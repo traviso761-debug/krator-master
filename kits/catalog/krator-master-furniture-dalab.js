@@ -56,8 +56,8 @@ FURN({
     for (let k = 0; k < 2; k++) F.box(0, 0.12 + k * 0.15, 0.432, 2.0, 0.008, 0.01, 0, F.col('earthDark'), 'stone');   /* its lift lines */
     F.box(0, 0.42, -0.02, 1.9, 0.03, 0.84, 0, F.col('reed'), 'reed');                                  /* the reed mat */
     F.box(0.25, 0.45, 0.0, 1.3, 0.05, 0.8, 0, F.pick(['redOchre', 'turquoise', 'cream']), 'cloth');
-    for (let i = 0; i < 4; i++) F.box(0.25, 0.5, -0.3 + i * 0.2, 1.3, 0.004, 0.05, 0, F.col(i % 2 ? 'black' : 'cream'), 'cloth');
-    F.box(-0.72, 0.45, -0.1, 0.4, 0.14, 0.5, 0, F.col('cream'), 'cloth');                              /* a rolled blanket for a pillow */
+    for (let i = 0; i < 4; i++) F.box(0.25, 0.502, -0.3 + i * 0.2, 1.3, 0.006, 0.05, 0, F.col(i % 2 ? 'black' : 'cream'), 'cloth');
+    F.bolster(-0.72, 0.52, -0.06, 0.54, 0.075, F.TAU / 4, F.col('cream'), 'cloth');                   /* a rolled blanket bolster */
   }
 });
 FURN({
@@ -416,3 +416,208 @@ FURN({
     for (let i = 0; i < 6; i++) F.box(-0.4 + i * 0.16, 0.12, -0.012, 0.05, 0.14, 0.008, 0, F.col('gold'), 'cloth');
   }
 });
+
+/* ---------------------------------------------------------------- Tier 4 Dalab custom pieces (expedition, Daranch/inn, Temple Giants & Span) */
+FURN({
+  key: 'dalab_court_prompt_lectern', name: 'Lectern of the Five Holy Prompts', culture: 'dalab', tier: 'court', type: 'desk', role: 'lectern', job: 'worship', setting: 'indoor',
+  rooms: ['temple', 'shrine', 'study', 'library', 'court', 'hall'], anchor: 'floor', clearance: { front: 0.9, back: 0.7 },
+  materials: ['stone', 'metal', 'gold', 'emissive', 'glass', 'cloth'], w: 0.96, d: 0.72, h: 1.48, variants: 1,
+  build: function (F) {
+    /* Battered Tiwanaku grey-andesite & sacred-red lectern pedestal crowned with white-alloy terminal prompt plates and cold God-light */
+    F.box(0, 0, 0, 0.92, 0.14, 0.68, 0, F.col('stoneDark'), 'stone');
+    F.frustum(0, 0.14, 0, 0.34, 0.26, 0.84, 0, F.col('stone'), 'stone', 4);
+    DALAB_FX.fret(F, -0.26, 0.44, 0.305, 0.52, 0.16, 0.014, F.col('turquoise'), 'stone');
+    F.box(0, 0.98, 0, 0.88, 0.08, 0.62, 0, F.col('sacred'), 'stone');
+    /* Sloped stone book-rest draped with holy red runner + backlit Ancient terminal prompt tablet */
+    F.box(0, 0.74, 0.315, 0.56, 0.28, 0.016, 0, F.col('redOchre'), 'cloth');
+    F.beam(0, 1.06, 0.24, 0, 1.24, -0.20, 0.78, 0.06, F.col('plate'), 'metal');
+    F.box(0, 1.24, -0.22, 0.82, 0.16, 0.08, 0, F.col('stoneLight'), 'stone');
+    /* Cold teal-white God's Light bar (strictly court/sacred!) & gold Eye crest */
+    F.box(0, 0.14, 0, 0.80, 0.05, 0.56, 0, F.col('sacred'), 'stone');
+    F.box(0, 1.27, -0.175, 0.68, 0.035, 0.012, 0, F.col('god'), 'glow');
+    F.lathe(0, 1.40, -0.22, [[0.032, 0], [0.052, 0.03], [0.022, 0.075]], 0, F.col('gold'), 'gold', { nu: 12 });
+    const bg = F.css(F.col('glassDark')), gd = F.css(F.col('god')), cr = F.css(F.col('cream')), gld = F.css(F.col('gold'));
+    F.decal(0, 1.08, 0.26, 0.68, 0.16, 0, 'dalab-prompt-front', function (g, W, H) {
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = gld; g.lineWidth = 3; g.strokeRect(3, 3, W - 6, H - 6);
+      /* Canonical Ancient / Dalab sacred terminal prompt glyphs + Rayed Eye emblem (zero English text!) */
+      DALAB_FX.eye(g, W * 0.14, H * 0.50, H * 0.30, gd, gld);
+      const drawGlyphRow = function (x0, y0, gh, blocks, col) {
+        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(2, gh * 0.16);
+        let cx = x0;
+        for (let i = 0; i < blocks.length; i++) {
+          const k = blocks[i], gw = gh * 0.72;
+          if (k === 0) { g.strokeRect(cx, y0, gw, gh); g.fillRect(cx + gw * 0.32, y0 + gh * 0.32, gw * 0.36, gh * 0.36); }
+          else if (k === 1) { g.beginPath(); g.moveTo(cx, y0 + gh); g.lineTo(cx + gw * 0.5, y0); g.lineTo(cx + gw, y0 + gh); g.moveTo(cx + gw * 0.2, y0 + gh * 0.62); g.lineTo(cx + gw * 0.8, y0 + gh * 0.62); g.stroke(); }
+          else if (k === 2) { g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx + gw, y0); g.moveTo(cx + gw * 0.5, y0); g.lineTo(cx + gw * 0.5, y0 + gh); g.moveTo(cx + gw * 0.15, y0 + gh * 0.52); g.lineTo(cx + gw * 0.85, y0 + gh * 0.52); g.stroke(); }
+          else if (k === 3) { g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx + gw * 0.75, y0); g.lineTo(cx + gw, y0 + gh * 0.5); g.lineTo(cx + gw * 0.75, y0 + gh); g.lineTo(cx, y0 + gh); g.closePath(); g.stroke(); }
+          else { g.beginPath(); g.moveTo(cx, y0 + gh * 0.2); g.lineTo(cx + gw * 0.5, y0 + gh * 0.5); g.lineTo(cx, y0 + gh * 0.8); g.stroke(); g.fillRect(cx + gw * 0.62, y0 + gh * 0.15, gw * 0.34, gh * 0.70); }
+          cx += gw * 1.32;
+        }
+      };
+      drawGlyphRow(W * 0.27, H * 0.18, H * 0.26, [0, 2, 1, 3, 0, 2, 1], gd);
+      drawGlyphRow(W * 0.27, H * 0.58, H * 0.24, [4, 1, 0, 3, 2, 4], cr);
+    }, 'glass');
+    F.lamp(0, 1.32, 0.12, 0.65, 5);
+  }
+});
+
+FURN({
+  key: 'dalab_common_hearthseed_drying_rack', name: 'Oak fret-carved hearthseed and acorn drying rack', culture: 'dalab', tier: 'common', type: 'rack', role: 'larder', job: 'farming', setting: 'both',
+  rooms: ['store', 'kitchen', 'yard', 'workshop'], anchor: 'wall', clearance: { front: 0.65 },
+  materials: ['timber', 'wicker', 'reed', 'food', 'rope'], w: 1.64, d: 0.58, h: 1.82, variants: 1,
+  build: function (F) {
+    /* Sprawl-oak post frame with turquoise-and-ochre fret header, 3 tiered woven reed trays of crimson hearthseed pods & leached acorns (zero God-light!) */
+    for (const sx of [-0.74, 0.74]) {
+      F.box(sx, 0, -0.02, 0.08, 1.78, 0.48, 0, F.col('oakDark'), 'wood');
+    }
+    F.box(0, 1.66, -0.02, 1.60, 0.12, 0.50, 0, F.col('oak'), 'wood');
+    DALAB_FX.fret(F, -0.68, 1.68, 0.235, 1.36, 0.08, 0.012, F.col('turquoise'), 'wood');
+    for (let t = 0; t < 3; t++) {
+      const y = 0.28 + t * 0.46;
+      F.box(0, y, -0.02, 1.44, 0.04, 0.46, 0, F.col('reed'), 'reed');
+      for (const sx of [-0.42, 0, 0.42]) {
+        F.lathe(sx, y + 0.04, -0.02, [[0.12, 0], [0.18, 0.045], [0.19, 0.075]], 0, F.col('thatch'), 'wicker', { nu: 14 });
+        const podCol = (t + (sx > 0 ? 1 : 0)) % 2 ? 'redOchre' : 'maize';
+        F.dome(sx, y + 0.06, -0.02, 0.14, 0.055, 0, F.col(podCol), 'food');
+      }
+    }
+    /* Hanging bunches of dried rattlepods under the top rail */
+    for (let i = 0; i < 4; i++) {
+      const x = -0.54 + i * 0.36;
+      F.rod(x, 1.50, 0.18, x, 1.66, 0.18, 0.006, F.col('reed'), 'rope');
+      F.ell(x, 1.44, 0.18, 0.045, 0.075, 0.045, 0, F.col('bean'), 'food');
+    }
+  }
+});
+
+FURN({
+  key: 'dalab_common_rattlepod_roaster', name: 'Clayhearth rattlepod coffee roaster and mortar', culture: 'dalab', tier: 'common', type: 'stove', job: 'brewing', setting: 'both',
+  rooms: ['kitchen', 'tavern', 'shop', 'yard', 'living'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['stone', 'terracotta', 'bronze', 'timber', 'food', 'emissive'], w: 1.22, d: 0.88, h: 0.94, variants: 1,
+  build: function (F) {
+    /* Rammed-earth roasting hearth with painted cream-and-ochre stepped band, wood fire (no God-light!), copper roasting pan & oak mortar */
+    F.box(-0.16, 0, 0, 0.82, 0.48, 0.76, 0, F.col('earth'), 'stone');
+    F.box(-0.16, 0.48, 0, 0.86, 0.06, 0.80, 0, F.col('stone'), 'stone');
+    DALAB_FX.fret(F, -0.52, 0.22, 0.385, 0.72, 0.14, 0.012, F.col('cream'), 'stone');
+    /* Firebox opening with wood embers & flame */
+    F.box(-0.16, 0.10, 0.36, 0.34, 0.24, 0.06, 0, F.col('black'), 'stone');
+    F.blob(-0.16, 0.16, 0.35, 0.12, 0.04, 0, F.col('ember'), 'glow');
+    F.cone(-0.16, 0.18, 0.35, 0.07, 0.14, 0, F.col('flame'), 'glow');
+    /* Fluted copper roasting basin full of dark rattlepod coffee beans + wooden stirring paddle */
+    F.lathe(-0.16, 0.54, 0, [[0.18, 0], [0.29, 0.07], [0.31, 0.13]], 0, F.col('clayPot'), 'bronze', { nu: 18, lobes: { n: 12, amp: 0.02 } });
+    F.cyl(-0.16, 0.63, 0, 0.26, 0.02, 0, F.col('bean'), 'food');
+    F.beam(-0.10, 0.65, 0, 0.24, 0.82, 0.16, 0.04, 0.02, F.col('oak'), 'wood');
+    /* Side oak mortar & pestle + two Tiwanaku stepped-fret coffee gourds */
+    F.lathe(0.42, 0, -0.10, [[0.13, 0], [0.11, 0.22], [0.15, 0.44], [0.13, 0.50]], 0, F.col('oakDark'), 'wood', { nu: 14 });
+    F.rod(0.42, 0.44, -0.10, 0.48, 0.72, -0.06, 0.022, F.col('stoneLight'), 'stone');
+    for (let m = 0; m < 2; m++) {
+      F.lathe(0.38 + m * 0.14, 0, 0.22, [[0.04, 0], [0.055, 0.08], [0.05, 0.15]], 0, F.col(m ? 'turquoise' : 'redOchre'), 'terracotta', { nu: 12 });
+    }
+    F.lamp(-0.16, 0.32, 0.44, 0.5, 4);
+  }
+});
+
+FURN({
+  key: 'dalab_common_lizard_stall_trough', name: 'Daranch oak lizard-stall partition and stone manger', culture: 'dalab', tier: 'common', type: 'pen', role: 'stall', job: 'herding', setting: 'both',
+  rooms: ['stable', 'yard'], anchor: 'wall', clearance: { front: 1.2 },
+  materials: ['timber', 'stone', 'bronze', 'reed', 'food', 'glass'], w: 2.36, d: 2.64, h: 1.56, variants: 1,
+  build: function (F) {
+    /* Sized for 2.4 m striped Dalab draft/mount lizards: heavy Sprawl-oak stall cheek walls, fret rail, reed bedding & carved stone water/pod trough */
+    for (const sx of [-1.12, 1.12]) {
+      F.box(sx, 0, -1.24, 0.12, 1.54, 0.12, 0, F.col('oakDark'), 'wood');
+      F.box(sx, 0, 1.22, 0.12, 1.28, 0.12, 0, F.col('oakDark'), 'wood');
+      F.box(sx, 0.18, 0, 0.06, 0.88, 2.38, 0, F.col('oak'), 'wood');
+      F.box(sx, 1.12, 0, 0.08, 0.08, 2.42, 0, F.col('oakDark'), 'wood');
+      F.ball(sx, 1.33, 1.22, 0.055, F.col('clayPot'), 'wood');
+    }
+    /* Back tie-beam with bronze nose-ring tether & stone feed/water trough */
+    F.box(0, 1.32, -1.26, 2.24, 0.12, 0.08, 0, F.col('oakDark'), 'wood');
+    const ring = [];
+    for (let i = 0; i <= 12; i++) { const a = i * F.TAU / 12; ring.push([Math.cos(a) * 0.05, 1.18 + Math.sin(a) * 0.05, -1.20]); }
+    F.tube(ring, 0.010, F.col('gold'), 'bronze', { seg: 6 });
+    F.box(-0.46, 0, -1.00, 1.04, 0.44, 0.44, 0, F.col('stone'), 'stone');
+    F.cyl(-0.68, 0.42, -1.00, 0.18, 0.02, 0, F.col('turquoise'), 'glass');
+    F.dome(-0.22, 0.40, -1.00, 0.20, 0.09, 0, F.col('maize'), 'food');
+    /* Thick reed-and-thatch basking litter on the stall floor */
+    F.box(0.10, 0, 0.12, 1.96, 0.04, 2.04, 0, F.col('thatch'), 'reed');
+  }
+});
+
+FURN({
+  key: 'dalab_court_giant_arm_rack', name: 'Four-armed Temple Giant shield and polearm rack', culture: 'dalab', tier: 'court', type: 'weapon', setting: 'indoor',
+  rooms: ['barracks', 'armoury', 'guard', 'temple', 'hall', 'court'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['stone', 'timber', 'bronze', 'hide', 'metal', 'emissive'], w: 2.16, d: 0.54, h: 2.42, variants: 1,
+  build: function (F) {
+    /* Megalithic stone plinth & oak uprights holding a Temple Giant's 4-limb panoply: 2 Tiwanaku Eye parma shields + 2 Giant rhomphaia/spear arms */
+    F.box(0, 0, -0.02, 2.12, 0.16, 0.48, 0, F.col('stoneDark'), 'stone');
+    for (const sx of [-0.94, 0.94]) F.box(sx, 0.16, -0.08, 0.12, 2.18, 0.28, 0, F.col('stone'), 'stone');
+    F.box(0, 2.22, -0.06, 2.12, 0.16, 0.34, 0, F.col('stoneLight'), 'stone');
+    F.box(0, 2.28, 0.115, 1.64, 0.035, 0.012, 0, F.col('god'), 'glow');
+    for (const y of [0.72, 1.58]) F.rod(-0.92, y, -0.04, 0.92, y, -0.04, 0.028, F.col('oakDark'), 'wood');
+    /* Four oversized Giant weapons (2 rhomphaia-breakers + 2 bronze-shod temple spears) */
+    for (let i = 0; i < 4; i++) {
+      const x = -0.66 + i * 0.44;
+      F.rod(x, 0.16, -0.08, x, 1.96, -0.10, 0.022, F.col('oak'), 'wood');
+      if (i % 2 === 0) {
+        F.tube([[x, 1.94, -0.10], [x + 0.04, 2.18, -0.08], [x + 0.12, 2.38, -0.06]], 0.024, F.col('plate'), 'metal', { seg: 6 });
+      } else {
+        F.cone(x, 1.96, -0.10, 0.038, 0.38, 0, F.col('gold'), 'bronze');
+      }
+    }
+    /* Twin stepped Tiwanaku boiled-lizard-hide & bronze Eye of Dalab tower shields (for L1 & L2 arms!) */
+    const sac = F.css(F.col('sacred')), cr = F.css(F.col('cream')), tq = F.css(F.col('turquoise')), gld = F.css(F.col('gold')), blk = F.css(F.col('black'));
+    for (const sx of [-0.46, 0.46]) {
+      F.box(sx, 0.44, 0.06, 0.56, 0.86, 0.045, 0, F.col('sacred'), 'hide');
+      F.box(sx, 1.30, 0.06, 0.38, 0.08, 0.045, 0, F.col('gold'), 'bronze');
+      F.decal(sx, 0.48, 0.088, 0.50, 0.78, 0, 'dalab-giant-shield', function (g, W, H) {
+        DALAB_FX.eye(g, W, H, sac, gld, tq, cr, blk);
+      }, 'hide');
+    }
+  }
+});
+
+FURN({
+  key: 'dalab_court_span_champion_trophy', name: 'Span ritual-arena champion relief stele', culture: 'dalab', tier: 'court', type: 'monument', setting: 'both',
+  rooms: ['hall', 'court', 'temple', 'barracks', 'plaza'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['stone', 'gold', 'bone', 'emissive'], w: 1.18, d: 0.58, h: 2.34, variants: 1,
+  build: function (F) {
+    /* Stepped terracotta-and-andesite ziggurat trophy stele from Span's arena, crowned with cold-teal Eye lantern & crossed bone-gladii */
+    F.box(0, 0, 0, 1.16, 0.18, 0.56, 0, F.col('stoneDark'), 'stone');
+    F.box(0, 0.18, 0, 0.94, 0.14, 0.46, 0, F.col('stone'), 'stone');
+    F.box(0, 0.32, 0, 0.80, 1.56, 0.32, 0, F.col('sacred'), 'stone');
+    F.box(0, 1.88, 0, 0.64, 0.14, 0.28, 0, F.col('cream'), 'stone');
+    F.box(0, 2.02, 0, 0.44, 0.22, 0.22, 0, F.col('turquoise'), 'stone');
+    F.box(0, 2.08, 0.114, 0.26, 0.10, 0.012, 0, F.col('god'), 'glow');
+    F.frustum(0, 2.24, 0, 0.16, 0.05, 0.10, 0, F.col('gold'), 'gold', 4);
+    DALAB_FX.fret(F, -0.36, 0.38, 0.166, 0.72, 0.16, 0.014, F.col('cream'), 'stone');
+    DALAB_FX.fret(F, -0.36, 1.66, 0.166, 0.72, 0.16, 0.014, F.col('turquoise'), 'stone');
+    /* Crossed Span arena bone-gladii & gold solar laurel mounted on the chest of the stele */
+    for (const sx of [-1, 1]) {
+      F.beam(sx * 0.26, 0.68, 0.18, -sx * 0.26, 1.24, 0.18, 0.045, 0.02, F.col('cream'), 'bone');
+    }
+    const sac = F.css(F.col('sacred')), gld = F.css(F.col('gold')), tq = F.css(F.col('turquoise')), cr = F.css(F.col('cream')), blk = F.css(F.col('black'));
+    F.decal(0, 1.12, 0.168, 0.52, 0.50, 0, 'dalab-span-trophy', function (g, W, H) {
+      DALAB_FX.eye(g, W, H, sac, gld, tq, cr, blk);
+    }, 'stone');
+    F.lamp(0, 2.12, 0.20, 0.55, 4);
+  }
+});
+
+/* Dalab trade, works & training sets (fire-lit common tier, zero God-light, serving smithies, potteries, weaveries, healers & scribes) */
+const DALAB_COMMON_KIT = {
+  emblem: { field: 'sacred', edge: 'cream', band: 'turquoise', ink: 'gold', ink2: 'black' },
+  wood: 'oak', woodDark: 'oakDark', woodLight: 'woodGrey', woodFam: 'wood',
+  cloth: ['cream', 'redOchre', 'turquoise', 'gold'], clothFam: 'cloth',
+  accent: 'turquoise', accentFam: 'ceramic', metal: 'plate', metalFam: 'metal',
+  clay: 'clayPot', clayFam: 'terracotta', stone: 'stone', stoneFam: 'stone', rope: 'reed',
+  flame: 'flame', ember: 'ember',
+  legs: 'block', motif: 'step', bedBase: 'woven', seat: 'plank', finial: 'disc',
+  hearth: 'mud', fire: 'bowl', lamp: 'oil', rug: 'reed', screen: 'carved', store: 'jars'
+};
+FK.set({ culture: 'dalab', tier: 'common', roles: 'training', prefix: 'dalab_training_', S: DALAB_COMMON_KIT, names: {
+  training_dummy: 'Oak-and-hide arena post', archery_butt: 'Sling and javelin target' } });
+FK.set({ culture: 'dalab', tier: 'common', roles: 'trade', prefix: 'dalab_trade_', S: DALAB_COMMON_KIT, names: {
+  forge: 'Scrap-plate smithy hearth', anvil: 'Ancient-plate anvil on oak block', trough: 'Rammed-earth watering trough', stall: 'Lizard stall', hayrack: 'Fodder rack', display: 'Stepped market display', armour_stand: 'Boiled-lizard-hide armour stand', weapon_rack: 'Rhomphaia and staff-sling rack', vat: 'Ochre and turquoise dye vat', still: 'Manzanita cider still', bin: 'Maize and acorn bins', larder: 'Hanging gourd larder', bunk: 'Guard\'s timber bunk', locker: 'Fret-carved oak locker', lathe: 'Oak-turner\'s lathe', press: 'Acorn-oil press', kiln: 'Terracotta beehive kiln', grindstone: 'Andesite grindstone', altar: 'Stepped household Eye altar', barrel: 'Cider jar cradle' } });
+FK.set({ culture: 'dalab', tier: 'common', roles: 'works', prefix: 'dalab_works_', S: DALAB_COMMON_KIT, names: {
+  bread_oven: 'Earthen comal bread oven', butcher_block: 'Ranch butcher\'s block', meat_rack: 'Lizard-meat smoking rack', herb_bench: 'Dalab healer\'s compounding bench', sickbed: 'Healer\'s recovery cot', scribe_desk: 'High-tongue clerk\'s desk', hull_stocks: 'Lake barge on its stocks', quarry_block: 'Andesite mason\'s block', weigh_scale: 'Toll-gate steelyard', tally_board: 'Monospace toll tally board', churn: 'Seed-paste churn', cheese_press: 'Bean-curd press' } });

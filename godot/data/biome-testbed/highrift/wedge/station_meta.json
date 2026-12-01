@@ -1,0 +1,55 @@
+{
+  "biome": "highrift",
+  "station": "wedge",
+  "page": "biomes/highrift/dist/highrift-wedge.html",
+  "box": [
+    -1128,
+    -200,
+    -648,
+    280
+  ],
+  "hero_view": {
+    "name": "The crest",
+    "pos": [
+      -1100,
+      4216.9,
+      60
+    ],
+    "target": [
+      600,
+      4258.18,
+      0
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The crest",
+      "pos": [
+        -1100,
+        4216.9,
+        60
+      ],
+      "target": [
+        600,
+        4258.18,
+        0
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 8981,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 5,
+    "textures": 3,
+    "records": 6,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

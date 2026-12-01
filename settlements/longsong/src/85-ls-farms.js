@@ -98,47 +98,28 @@ const FARMDRAW=(function(){const F=LS.FARMS,SEED=KRAND.child(5150,'longsong-farm
     const y=BL?BL.y:o.kind==='pools'?poolLevel(s)-.05:terrainH(x,z)+base;
     cross(x,y-.05,z,h*1.2*(.85+.3*u(gi,s.i,k,3)),h*(.85+.3*u(gi,s.i,k,4)),u(gi,s.i,k,5)*Math.PI,cell,.82+.18*u(gi,s.i,k,6));}});});
  CURC=0;
- // the trees: orchards and groves (branching trunks & boughs with layered foliage clusters; bamboo drawn as multi-tiered canes below)
- const TREES=[];
- const limbBox=(x0,y0,z0,x1,y1,z1,r,col)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,hz=Math.hypot(dx,dz)||1e-4,L=Math.hypot(hz,dy);if(L<.05)return;
-  const n=Math.max(2,Math.ceil(L/.85));for(let s=0;s<n;s++){const t=(s+.5)/n,rt=r*(1-.45*t);
-   ARCH.cyl('wood',x0+dx*t,y0+dy*(s/n),z0+dz*t,rt,rt*.82,Math.max(.22,Math.abs(dy)/n+.28),{seg:5,col});}};
- F.GROUPS.forEach(o=>{if(o.kind!=='orchard'&&o.kind!=='grove')return;F.trees(o).forEach((t,k)=>{if(t.crop==='bamboo'){TREES.push(t);return;}const cell=cellOf(t.crop);if(cell<0)return;
-  const y=terrainH(t.x,t.z),weep=t.crop==='willow',big=weep?1.35:1.05,H=4.8*t.s*big,W=4.2*t.s*big,wc=weep?0x584434:0x4e3a2c;
-  const hTrunk=H*(weep?.42:.38),r0=.2*t.s*big;
-  ARCH.cyl('wood',t.x,y-.25,t.z,r0*1.25,r0*.72,hTrunk+.25,{seg:7,col:wc});
-  const nb=weep?6:5,a0=u(9,t.x|0,t.z|0)*Math.PI*2,kk=.84+.16*u(10,t.x|0,t.z|0);
-  for(let b=0;b<nb;b++){const a=a0+b/nb*Math.PI*2+(u(11,k,b,1)-.5)*.45,reach=W*(.32+.18*u(11,k,b,2)),topY=y+hTrunk+H*(weep?.26:.22)+H*.12*u(11,k,b,3);
-   const bx=t.x+Math.cos(a)*reach,bz=t.z+Math.sin(a)*reach;
-   limbBox(t.x,y+hTrunk*.88,t.z,bx,topY,bz,r0*.45,wc);
-   if(weep){const hangH=H*(.46+.16*u(11,k,b,4));
-    cross(bx,topY-hangH*.88,bz,W*.34,hangH,a+.3,cell,kk*(.92+.1*u(11,k,b,5)),2);
-    cross(t.x+Math.cos(a)*reach*.55,topY-hangH*.62,t.z+Math.sin(a)*reach*.55,W*.3,hangH*.78,a+1.1,cell,kk,2);}
-   else{cross(bx,topY-H*.16,bz,W*.46,H*.42,a+.4,cell,kk*(.9+.12*u(11,k,b,5)),3);}}
-  cross(t.x,y+hTrunk+(weep?H*.02:H*.1),t.z,W*(weep?.42:.54),H*(weep?.52:.48),a0+.7,cell,kk*1.04,3);});});
- // the chorten garden's junipers and incense cedars, between the rows of chortens
- {const G=LS.CHORTEN_GARDEN,cell=cellOf('juniper');if(cell>=0)for(let k=0;k<28;k++){const x=lerp(G.x0+4,G.x1-4,u(31,k,1)),z=lerp(G.z0+4,G.z1-4,u(31,k,2));
+ // the trees, shrubs & bamboo: grown as REAL 3D Oidong biome species (fluted trunks, forked boughs & wind-animated 3D foliage via OIDONG.plantSpecimens)
+ const SPEC=[];window.LS_SPECIMENS=SPEC;
+ const CROP_SP={cherry:2,apricot:6,crabapple:2,persimmon:10,mulberry:13,willow:7,bamboo:11,juniper:14,camphor:15};
+ F.GROUPS.forEach((o,gi)=>{if(o.kind!=='orchard'&&o.kind!=='grove')return;F.trees(o).forEach((t,k)=>{
+  if(F.WHEELS.some(w=>Math.hypot(t.x-w.x,t.z-w.z)<7.5)||Math.hypot(t.x-F.MILL.x,t.z-F.MILL.z)<8.5)return;
+  const sp=CROP_SP[t.crop]!=null?CROP_SP[t.crop]:2,y=terrainH(t.x,t.z),sd=KRAND.hash(SEED,81,gi,k)&0x7fffff;
+  if(t.crop==='bamboo'){
+   SPEC.push({sp:11,x:t.x,y,z:t.z,H:(9.5+3.5*u(41,k,1,3))*t.s,crownR:2.4*t.s,rb:.09*t.s,seed:sd,lv:2});
+   return;}
+  const weep=t.crop==='willow',sc=t.s*(weep?1.15:.95);
+  SPEC.push({sp,x:t.x,y,z:t.z,H:(weep?9.2:6.4)*sc,crownR:(weep?4.6:3.3)*sc,rb:(weep?.28:.20)*sc,seed:sd,lv:2});});});
+ // the chorten garden's incense cedars & cloud pines (real 3D Oidong conifers between the rows of chortens)
+ {const G=LS.CHORTEN_GARDEN;for(let k=0;k<28;k++){const x=lerp(G.x0+4,G.x1-4,u(31,k,1)),z=lerp(G.z0+4,G.z1-4,u(31,k,2));
    const rowZ=r=>G.z0+10+r*(G.z1-G.z0-20)/(G.rows-1);let near=false;for(let r=0;r<G.rows;r++)if(Math.abs(z-rowZ(r))<3.2)near=true;if(near)continue;
-   const y=terrainH(x,z),s=.85+.65*u(31,k,3),a0=u(31,k,4)*Math.PI;
-   ARCH.cyl('wood',x,y-.2,z,.14*s,.05*s,3.4*s,{seg:6,col:0x4a3628});
-   for(let tier=0;tier<3;tier++){const f=tier/2,tw=(2.4-1.0*f)*s,th=(2.1-.45*f)*s;cross(x,y+(.25+1.15*tier)*s,z,tw,th,a0+tier*.9,cell,1.35+.12*tier,3);}}}
- // the held cherry's crown (64's Garden of Held Water)
- {const Hc=LS.HELD.cherry,cell=cellOf('cherry');if(cell>=0){const a0=.3;
-  for(let b=0;b<5;b++){const a=a0+b/5*Math.PI*2;cross(Hc.x+Math.cos(a)*1.6,LS.ROCK.top+1.9,Hc.z+Math.sin(a)*1.6,3.2,2.8,a,cell,1.02,3);}
-  cross(Hc.x,LS.ROCK.top+2.6,Hc.z,3.8,3.2,.8,cell,1.06,3);}}
- // the field shrines' juniper sprigs
- F.SHRINES.forEach((S,k)=>{const cell=cellOf('juniper');if(cell>=0)cross(S.x,terrainH(S.x,S.z)+2.3,S.z,1.3,1.5,k,cell,1.4,3);});
- // the bamboo: dense canes in clumps (instanced), with multi-tiered foliage sprays from mid-culm to tip
- let canes=null;
- if(TREES.length){const P=[],cell=cellOf('willow');TREES.forEach((t,k)=>{const y=terrainH(t.x,t.z);for(let q=0;q<9;q++){const a=u(41,k,q,1)*6.28,r=u(41,k,q,2)*1.05,H=(8.5+5.5*u(41,k,q,3))*t.s;
-   const cx=t.x+Math.cos(a)*r,cz=t.z+Math.sin(a)*r,lean=(u(41,k,q,4)-.5)*.14;
-   P.push([cx,y-.2,cz,H,lean]);
-   if(cell>=0&&q%2===0){for(let tr=0;tr<3;tr++){const yf=y+H*(.46+.2*tr);cross(cx+lean*H*(.5+.2*tr),yf-1.1*t.s,cz+lean*.7*H*(.5+.2*tr),1.9*t.s,2.3*t.s,a+tr*1.1,cell,.82+.08*tr,2);}}}
-  if(cell>=0)cross(t.x,y+5.2*t.s,t.z,2.8*t.s,3.6*t.s,u(41,k,9)*Math.PI,cell,.88,3);});
-  const cg=new THREE.CylinderGeometry(.032,.055,1,6,1);cg.translate(0,.5,0);const cm=new THREE.MeshLambertMaterial({color:0x8ab07a});
-  canes=new THREE.InstancedMesh(cg,cm,P.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(),V=new THREE.Vector3();
-  P.forEach((p,i)=>{E.set(p[4],0,p[4]*.7);Q.setFromEuler(E);S.set(1,p[3],1);V.set(p[0],p[1],p[2]);M.compose(V,Q,S);canes.setMatrixAt(i,M);});
-  canes.userData.host=true;canes.userData.arch=true;canes.userData.cls='flora';canes.userData.inspectLabel='The bamboo grove (the paper mill\'s canes)';scene.add(canes);}
+   const y=terrainH(x,z),s=.78+.48*u(31,k,3),sp=k%3===0?4:14;
+   SPEC.push({sp,x,y,z,H:(sp===14?8.5:6.8)*s,crownR:(sp===14?2.4:2.8)*s,rb:.22*s,seed:KRAND.hash(SEED,82,k)&0x7fffff,lv:2});}}
+ // the held cherry in the Garden of Held Water (real 3D Oidong blossoming cherry over the frozen petals!)
+ {const Hc=LS.HELD.cherry;SPEC.push({sp:2,x:Hc.x,y:LS.ROCK.top,z:Hc.z,H:6.8,crownR:3.8,rb:.28,seed:73011,lv:2});}
+ // the field shrines' gnarled cloud pines & cedars beside each shrine
+ F.SHRINES.forEach((S,k)=>{const a=k*1.9+.6,px=S.x+Math.cos(a)*2.3,pz=S.z+Math.sin(a)*2.3;
+  SPEC.push({sp:k%2?4:14,x:px,y:terrainH(px,pz),z:pz,H:4.4,crownR:2.1,rb:.16,seed:KRAND.hash(SEED,83,k)&0x7fffff,lv:2});});
+ const canes=null;
  let cardMesh=null;
  if(cards.pos.length){const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cards.pos,3));cg.setAttribute('normal',new THREE.Float32BufferAttribute(cards.nor,3));
   cg.setAttribute('uv',new THREE.Float32BufferAttribute(cards.uv,2));cg.setAttribute('color',new THREE.Float32BufferAttribute(cards.col,3));
@@ -176,39 +157,179 @@ const FARMDRAW=(function(){const F=LS.FARMS,SEED=KRAND.child(5150,'longsong-farm
   ARCH.box('drystone',cx,L.lo-.2,cz,s.x1-s.x0+.2,L.y+.03-(L.lo-.2),s.z1-s.z0+.2,{col:0xd0ccc0,top:false});}));
 
  // ---------------------------------------------------------------- the water: the leat and the tail race; the mills' wheels
- // The canal's line and its falling levels are the stage's (45: CANAL, its bed cut by canalCut); its water is core/water's
- // (89w-ls-water.js). Here its stonework: where the land stands over the water, a low kerb at the cut's lip; where the
- // land lies lower (the ward, the bank by the Mirror), a raised race, its walls from the ground to 0.35 m over the water
- const canal=(P,w)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(len/3)),ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
-  for(let k=0;k<n;k++){const t=(k+.5)/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),y=lerp(a[3],b[3],t);
-   for(const sd of [-1,1]){const kx=x+nx*sd*(w/2+.3),kz=z+nz*sd*(w/2+.3),g=terrainH(kx,kz),top=Math.max(g+.15,y+.35);
-    ARCH.box('drystone',kx,Math.min(g,y-.6)-.2,kz,len/n+.08,top-(Math.min(g,y-.6)-.2),.6,{ry,col:0xd8d4c8,topCol:0xc0bcb0});}
-   ARCH.box('drystone',x,y-.62,z,len/n+.08,.1,w+.1,{ry,col:0x8a8478,sides:''});}}};   // the bed's lining
+ // Mitered continuous drystone canal trough: exact bisector miters at every corner (including [-186, -193.5]) so zero outer
+ // corner gap ever opens and water stays strictly inside the 0.72 m stone walls.
+ const canal=(P,w)=>{if(P.length<2)return;const tw=.72,hw=w/2;
+  const segN=[];for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dz=P[i][1]-P[i-1][1],L=Math.hypot(dx,dz)||1;segN.push([-dz/L,dx/L]);}
+  const miters=P.map((p,i)=>{const nA=segN[Math.max(0,i-1)],nB=segN[Math.min(segN.length-1,i)];
+   let mx=nA[0]+nB[0],mz=nA[1]+nB[1],ml=Math.hypot(mx,mz);
+   if(ml<1e-4){mx=nA[0];mz=nA[1];ml=1;}else{mx/=ml;mz/=ml;}
+   const sc=1/Math.max(.38,mx*nA[0]+mz*nA[1]);return [mx*sc,mz*sc];});
+  for(let i=1;i<P.length;i++){
+   const a=P[i-1],b=P[i],mA=miters[i-1],mB=miters[i],nrm=segN[i-1];
+   const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(len/2.0));
+   for(let k=0;k<n;k++){
+    const t0=k/n,t1=(k+1)/n;
+    const stAt=t=>{const x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),y=lerp(a[3],b[3],t),mx=lerp(mA[0],mB[0],t),mz=lerp(mA[1],mB[1],t);return {x,z,y,mx,mz};};
+    const s0=stAt(t0),s1=stAt(t1);
+    const xm=(s0.x+s1.x)/2,zm=(s0.z+s1.z)/2;
+    // Where the elevated leat crosses over the Great Gate's front causeway (|x| < 5.6, z ≈ -243), carry it as an open granite aqueduct arch so walkers pass freely underneath!
+    const overCauseway=P===CANAL.leat&&Math.abs(xm)<5.6&&zm<-225&&zm>-260;
+    for(const sd of [-1,1]){
+     const i0=[s0.x+s0.mx*sd*hw,s0.z+s0.mz*sd*hw],o0=[s0.x+s0.mx*sd*(hw+tw),s0.z+s0.mz*sd*(hw+tw)];
+     const i1=[s1.x+s1.mx*sd*hw,s1.z+s1.mz*sd*hw],o1=[s1.x+s1.mx*sd*(hw+tw),s1.z+s1.mz*sd*(hw+tw)];
+     const yBot0=overCauseway?s0.y-.88:Math.min(terrainH(o0[0],o0[1]),terrainH(i0[0],i0[1]),s0.y-.65)-.35;
+     const yBot1=overCauseway?s1.y-.88:Math.min(terrainH(o1[0],o1[1]),terrainH(i1[0],i1[1]),s1.y-.65)-.35;
+     const yTop0=overCauseway?s0.y+.44:Math.max(terrainH(o0[0],o0[1])+.16,s0.y+.38);
+     const yTop1=overCauseway?s1.y+.44:Math.max(terrainH(o1[0],o1[1])+.16,s1.y+.38);
+     const fam=overCauseway?'ashlar':'drystone',cOut=overCauseway?LSP.granite:0xd8d4c8,cTop=overCauseway?LSP.granite2:0xc4bfb2;
+     const nOut=[nrm[0]*sd,0,nrm[1]*sd],nIn=[-nrm[0]*sd,0,-nrm[1]*sd];
+     ARCH.face(fam,[o0[0],yBot0,o0[1]],[o1[0],yBot1,o1[1]],[o1[0],yTop1,o1[1]],[o0[0],yTop0,o0[1]],nOut,cOut);
+     ARCH.face(fam,[i0[0],yBot0,i0[1]],[i1[0],yBot1,i1[1]],[i1[0],yTop1,i1[1]],[i0[0],yTop0,i0[1]],nIn,0xbab4a6);
+     ARCH.face(fam,[i0[0],yTop0,i0[1]],[i1[0],yTop1,i1[1]],[o1[0],yTop1,o1[1]],[o0[0],yTop0,o0[1]],[0,1,0],cTop);
+     if(i===1&&k===0){const tx=(b[0]-a[0])/len,tz=(b[1]-a[1])/len;ARCH.face(fam,[i0[0],yBot0,i0[1]],[o0[0],yBot0,o0[1]],[o0[0],yTop0,o0[1]],[i0[0],yTop0,i0[1]],[-tx,0,-tz],cTop);}
+     if(i===P.length-1&&k===n-1){const tx=(b[0]-a[0])/len,tz=(b[1]-a[1])/len;ARCH.face(fam,[i1[0],yBot1,i1[1]],[o1[0],yBot1,o1[1]],[o1[0],yTop1,o1[1]],[i1[0],yTop1,i1[1]],[tx,0,tz],cTop);}
+    }
+    // Continuous stone canal bed floor across the full inner width + wall seat (plus granite soffit when bridging over the front causeway!)
+    const bL0=[s0.x-s0.mx*(hw+.25),s0.y-.62,s0.z-s0.mz*(hw+.25)],bR0=[s0.x+s0.mx*(hw+.25),s0.y-.62,s0.z+s0.mz*(hw+.25)];
+    const bL1=[s1.x-s1.mx*(hw+.25),s1.y-.62,s1.z-s1.mz*(hw+.25)],bR1=[s1.x+s1.mx*(hw+.25),s1.y-.62,s1.z+s1.mz*(hw+.25)];
+    ARCH.face('drystone',bL0,bR0,bR1,bL1,[0,1,0],0x8a8478);
+    if(overCauseway){
+     const sL0=[s0.x-s0.mx*(hw+tw),s0.y-.88,s0.z-s0.mz*(hw+tw)],sR0=[s0.x+s0.mx*(hw+tw),s0.y-.88,s0.z+s0.mz*(hw+tw)];
+     const sL1=[s1.x-s1.mx*(hw+tw),s1.y-.88,s1.z-s1.mz*(hw+tw)],sR1=[s1.x+s1.mx*(hw+tw),s1.y-.88,s1.z+s1.mz*(hw+tw)];
+     ARCH.face('ashlar',sL0,sR0,sR1,sL1,[0,-1,0],LSP.granite2);
+    }
+   }
+  }
+ };
  canal(CANAL.leat,CANAL.w);canal(CANAL.tail,CANAL.wt);
- // the culverts under the outer wall (a dark opening through it) and the slabs where the track crosses the canal
+ // Seal the width step between leat (w = 2.2) and tail race (wt = 1.8) at [-150, -193.5]
+ {const j=CANAL.tail[0];for(const sd of [-1,1])ARCH.box('drystone',j[0],j[3]-.9,j[1]+sd*((CANAL.w+CANAL.wt)/4+.36),.8,1.3,.95,{col:0xd0ccc0});}
+ // Dressed granite aqueduct piers & corbelled arch haunches flanking the Great Gate causeway where the leat spans overhead; plus flat stone bridges on side tracks!
  for(const P of [CANAL.leat,CANAL.tail])for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
-  if((a[1]+200)*(b[1]+200)<0){const t=(-200-a[1])/(b[1]-a[1]),x=lerp(a[0],b[0],t),y=lerp(a[3],b[3],t);ARCH.box('dark',x,y-.6,LS.GROUNDS.z0,CANAL.w+.5,1.2,LS.WALL.t+.5,{col:LSP.black});}
-  // (and under the causeway from the bridge to the gate, on the avenue's line)
-  if(a[0]*b[0]<0){const t=-a[0]/(b[0]-a[0]),z=lerp(a[1],b[1],t),y=lerp(a[3],b[3],t);if(z>BRIDGE.z+BRIDGE.L/2&&z<LS.GROUNDS.z0)ARCH.box('dark',0,y-.6,z,LS.BRIDGE.w+1.6,1.2,CANAL.w+.5,{col:LSP.black});}
+  if(P===CANAL.leat&&a[0]*b[0]<0){const t=-a[0]/(b[0]-a[0]),zc=lerp(a[1],b[1],t),yc=lerp(a[3],b[3],t);
+   if(zc>BRIDGE.z+BRIDGE.L/2&&zc<LS.GROUNDS.z0){
+    const ryA=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),dp=CANAL.w+1.65;
+    for(const sx of [-1,1]){
+     const px=sx*6.2,pz=lerp(a[1],b[1],(px-a[0])/(b[0]-a[0])),gp=Math.min(terrainH(px,pz),yc-5.8)-.6;
+     ARCH.box('ashlar',px,gp,pz,1.5,yc-.82-gp,dp,{ry:ryA,col:LSP.granite,batter:.14});
+     ARCH.box('ashlar',px-sx*.95,yc-1.55,pz-(b[1]-a[1])/(b[0]-a[0])*sx*.95,1.1,.68,dp-.12,{ry:ryA,col:LSP.granite2,bottom:true});
+     ARCH.box('ashlar',px-sx*1.65,yc-1.18,pz-(b[1]-a[1])/(b[0]-a[0])*sx*1.65,.9,.34,dp-.16,{ry:ryA,col:LSP.granite2,bottom:true});}}}
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=1){const x=lerp(a[0],b[0],s/L),z=lerp(a[1],b[1],s/L);
-   if(LS.trackD(x,z)<1){ARCH.box('ashlar',x,Math.max(terrainH(x,z),lerp(a[3],b[3],s/L)+.35),z,CANAL.w+1.6,.3,CANAL.w+1.6,{col:LSP.granite});break;}}}
- // a water wheel: rim, spokes and paddles in the plane through (x,y,z) along (ax,az) (the flow), axle across it
- const wheel=(x,y,z,r,ax,az)=>{const N=12,nx=-az,nz=ax,P=(a,rr,o)=>[x+ax*Math.cos(a)*rr+nx*o,y+Math.sin(a)*rr,z+az*Math.cos(a)*rr+nz*o];
-  for(let i=0;i<N;i++){const a=i/N*Math.PI*2,b=(i+1)/N*Math.PI*2;
-   for(const o of [-.35,.35]){ARCH.quad('wood',P(a,r,o),P(b,r,o),P(b,r-.2,o),P(a,r-.2,o),LSP.woodDark);ARCH.quad('wood',P(b,r,o),P(a,r,o),P(a,r-.2,o),P(b,r-.2,o),LSP.woodDark);}
-   ARCH.quad('wood',P(a,r+.25,-.4),P(a,r+.25,.4),P(a,r-.4,.4),P(a,r-.4,-.4),LSP.wood);ARCH.quad('wood',P(a,r+.25,.4),P(a,r+.25,-.4),P(a,r-.4,-.4),P(a,r-.4,.4),LSP.wood);
-   ARCH.quad('wood',P(a,.1,.05),P(a,r-.2,.05),P(a,r-.2,-.05),P(a,.1,-.05),LSP.woodDark);ARCH.quad('wood',P(a,r-.2,.05),P(a,.1,.05),P(a,.1,-.05),P(a,r-.2,-.05),LSP.woodDark);}};
- // the wheels: undershot, their lowest paddles 0.45 m into the canal's water where they stand, turned along its flow; the
- // axle across the race to its mill (a bearing on a stone pier on the far side)
+   if(Math.abs(x)>8&&LS.trackD(x,z)<1){ARCH.box('ashlar',x,Math.max(terrainH(x,z),lerp(a[3],b[3],s/L)+.38),z,CANAL.w+1.8,.3,CANAL.w+1.8,{col:LSP.granite,bottom:true});break;}}}
+ // Build an animated waterwheel + integral rotating drive axle mesh centered at its hub so it spins with the moving canal water!
+ const WHEEL_MESHES=[];
+ const buildWheelMesh=(Wh,x,y,z,r,ax,az,nx,nz,toward,reach,farSpan)=>{
+  const pos=[],nor=[],uv=[],col=[],cWood=C(LSP.wood),cDark=C(LSP.woodDark),cIron=C(0x3b3530);
+  const addTri=(a,b,c,n,cl)=>{for(const p of [a,b,c]){pos.push(p[0],p[1],p[2]);nor.push(n[0],n[1],n[2]);uv.push(p[0]*.6+p[2]*.6,p[1]*.6);col.push(cl.r,cl.g,cl.b);}};
+  const addFace=(p,q,r2,s,out,cl)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r2[0]-p[0],vy=r2[1]-p[1],vz=r2[2]-p[2];
+   const d=(uy*vz-uz*vy)*out[0]+(uz*vx-ux*vz)*out[1]+(ux*vy-uy*vx)*out[2];const nm=Math.hypot(out[0],out[1],out[2])||1,nn=[out[0]/nm,out[1]/nm,out[2]/nm];
+   if(d<0){addTri(p,s,r2,nn,cl);addTri(p,r2,q,nn,cl);}else{addTri(p,q,r2,nn,cl);addTri(p,r2,s,nn,cl);}};
+  const P=(a,rr,o)=>[ax*Math.cos(a)*rr+nx*o,Math.sin(a)*rr,az*Math.cos(a)*rr+nz*o];
+  const N=16;
+  for(let i=0;i<N;i++){
+   const a=i/N*Math.PI*2,b=(i+1)/N*Math.PI*2,am=(a+b)/2,rx=ax*Math.cos(am),ry2=Math.sin(am),rz=az*Math.cos(am);
+   const tx=-ax*Math.sin(am),ty=Math.cos(am),tz=-az*Math.sin(am);
+   // Twin heavy wooden rim shrouds + inner sole plate
+   for(const o of [-.38,.38]){const sg=o<0?-1:1;
+    addFace(P(a,r,o-.04),P(b,r,o-.04),P(b,r-.24,o-.04),P(a,r-.24,o-.04),[-nx,0,-nz],cDark);
+    addFace(P(a,r,o+.04),P(b,r,o+.04),P(b,r-.24,o+.04),P(a,r-.24,o+.04),[nx,0,nz],cDark);
+    addFace(P(a,r,o-.04),P(b,r,o-.04),P(b,r,o+.04),P(a,r,o+.04),[rx,ry2,rz],cIron);
+    void sg;}
+   addFace(P(a,r-.24,-.38),P(b,r-.24,-.38),P(b,r-.24,.38),P(a,r-.24,.38),[rx,ry2,rz],cDark);
+   addFace(P(a,r-.28,-.38),P(b,r-.28,-.38),P(b,r-.28,.38),P(a,r-.28,.38),[-rx,-ry2,-rz],cDark);
+   // Angled undershot bucket paddles catching the stream + radial spokes
+   const aTip=a-.12;
+   addFace(P(aTip,r+.26,-.42),P(aTip,r+.26,.42),P(a,r-.24,.42),P(a,r-.24,-.42),[tx,ty,tz],cWood);
+   addFace(P(aTip,r+.26,-.42),P(aTip,r+.26,.42),P(a-.03,r-.24,.42),P(a-.03,r-.24,-.42),[-tx,-ty,-tz],cDark);
+   if(i%2===0)for(const o of [-.34,.34]){
+    const bSp=a+.055;
+    addFace(P(a,.22,o-.04),P(bSp,.22,o-.04),P(bSp,r-.22,o-.04),P(a,r-.22,o-.04),[tx,ty,tz],cDark);
+    addFace(P(a,.22,o+.04),P(bSp,.22,o+.04),P(bSp,r-.22,o+.04),P(a,r-.22,o+.04),[-tx,-ty,-tz],cDark);
+    addFace(P(a,.22,o-.04),P(a,r-.22,o-.04),P(a,r-.22,o+.04),P(a,.22,o+.04),[nx,0,nz],cWood);
+    addFace(P(bSp,.22,o-.04),P(bSp,r-.22,o-.04),P(bSp,r-.22,o+.04),P(bSp,.22,o+.04),[-nx,0,-nz],cWood);}
+  }
+  // Octagonal timber axle shaft spanning continuously from the far stone pier bearing right into the millhouse wall!
+  const sA=-toward*farSpan,sB=toward*reach,NS=8,rAx=.19,rHub=.34;
+  for(let i=0;i<NS;i++){const a=i/NS*Math.PI*2,b=(i+1)/NS*Math.PI*2,am=(a+b)/2;
+   const Q=(ang,rr,o)=>[ax*Math.cos(ang)*rr+nx*o,Math.sin(ang)*rr,az*Math.cos(ang)*rr+nz*o];
+   const outN=[ax*Math.cos(am),Math.sin(am),az*Math.cos(am)];
+   addFace(Q(a,rAx,sA),Q(b,rAx,sA),Q(b,rAx,sB),Q(a,rAx,sB),outN,cDark);
+   addFace(Q(a,rHub,-.52),Q(b,rHub,-.52),Q(b,rHub,.52),Q(a,rHub,.52),outN,cIron);}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  geo.computeBoundingSphere();
+  const matW=(ARCH.MATS.wood||ARCH.MATS.wall)();
+  const mesh=new THREE.Mesh(geo,matW);
+  mesh.name='waterwheel:'+Wh.id;
+  mesh.position.set(x,y,z);
+  const axis=new THREE.Vector3(nx,0,nz).normalize(),speed=.85/r; // positive omega around (-az,0,ax) drives bottom paddles downstream at canal speed!
+  mesh.userData={host:true,arch:true,cls:'fixture',inspectLabel:Wh.name,
+   waterwheel:{id:Wh.id,x,y,z,ax,az,nx:axis.x,nz:axis.z,r,speed}};
+  scene.add(mesh);
+  WHEEL_MESHES.push({mesh,axis,speed});
+ };
+ // the wheels: undershot, their lowest paddles 0.45 m into the canal's water where they stand; far stone bearing pier + millhouse bearing boss!
  const WHEELDRAW=F.WHEELS.map(Wh=>{let best=null;for(const P of [CANAL.leat])for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,
    t=clamp(((Wh.x-a[0])*dx+(Wh.z-a[1])*dz)/l,0,1),d=Math.hypot(Wh.x-a[0]-dx*t,Wh.z-a[1]-dz*t);if(!best||d<best.d)best={d,x:a[0]+dx*t,z:a[1]+dz*t,y:lerp(a[3],b[3],t),ax:dx/Math.sqrt(l),az:dz/Math.sqrt(l)};}
-  const yc=best.y+Wh.r-.45;wheel(best.x,yc,best.z,Wh.r,best.ax,best.az);
-  const nx=-best.az,nz=best.ax,mill=Wh.id==='wheel-paper'?LS.building('paper-mill'):F.MILL,toward=Math.sign((mill.x-best.x)*nx+(mill.z-best.z)*nz)||1,reach=Wh.id==='wheel-paper'?4.6:7.4;
-  ARCH.box('wood',best.x+nx*toward*reach/2,yc-.18,best.z+nz*toward*reach/2,Math.abs(nx)*reach+Math.abs(nz)*.36,.36,Math.abs(nz)*reach+Math.abs(nx)*.36,{col:LSP.woodDark});
-  const px=best.x-nx*toward*(CANAL.w/2+.7),pz=best.z-nz*toward*(CANAL.w/2+.7),gp=terrainH(px,pz);ARCH.box('drystone',px,gp-.3,pz,.9,yc-gp+.3,.9,{col:0xd8d4c8});
+  const yc=best.y+Wh.r-.45;
+  const nx=-best.az,nz=best.ax,mill=Wh.id==='wheel-paper'?LS.building('paper-mill'):F.MILL,toward=Math.sign((mill.x-best.x)*nx+(mill.z-best.z)*nz)||1;
+  // Exact distance from wheel center into the millhouse's facing north masonry wall + bearing housing
+  const millFaceZ=toward>0?(mill.z-mill.d/2):(mill.z+mill.d/2);
+  const millFaceDist=Math.abs(millFaceZ-best.z);
+  const reach=millFaceDist+.65,farSpan=CANAL.w/2+.85;
+  buildWheelMesh(Wh,best.x,yc,best.z,Wh.r,best.ax,best.az,nx,nz,toward,reach,farSpan);
+  // Far-side stone bearing pier + bronze journal pillow block
+  const px=best.x-nx*toward*(CANAL.w/2+.78),pz=best.z-nz*toward*(CANAL.w/2+.78),gp=terrainH(px,pz);
+  ARCH.box('drystone',px,gp-.4,pz,1.05,yc-gp+.55,1.05,{col:0xd8d4c8,topCol:0xc0bcb0});
+  ARCH.box('bronze',px,yc-.26,pz,.52,.52,.52,{col:0x6a5438});
+  // Millhouse-side stone & timber axle bearing housing anchored directly onto the mill wall!
+  const bx=best.x+nx*toward*(millFaceDist-.08),bz=best.z+nz*toward*(millFaceDist-.08),gb=terrainH(bx,bz);
+  ARCH.box('ashlar',bx,Math.min(gb,yc-2.2)-.4,bz,1.5,yc-(Math.min(gb,yc-2.2)-.4)+.75,1.1,{col:LSP.granite,topCol:LSP.granite2});
+  ARCH.box('wood',bx,yc-.34,bz,.74,.68,.84,{col:LSP.woodDark});
+  ARCH.box('bronze',bx-nx*toward*.38,yc-.26,bz-nz*toward*.38,.46,.52,.46,{col:0x6a5438});
   return {id:Wh.id,x:best.x,y:yc,z:best.z,r:Wh.r,water:best.y,dist:best.d};});
- {const M=F.MILL,g0=terrainH(M.x,M.z);lsBlock(M.x,M.z,M.w,M.d,g0-.5,g0,1,3.8,{batter:.25,win:{spacing:3}});
-  const W=WHEELDRAW[0];REGISTER({name:M.name,cls:'building',kind:'mill',key:'longsong_'+M.id,x:M.x,z:(M.z+W.z)/2,y:Math.min(g0,W.water)-1.5,r:8,h:9,tags:{culture:'order',types:['industry','farm']}});}
+ TICKS.push((dt,t)=>{const tt=t==null?performance.now()*.001:t;WHEEL_MESHES.forEach(w=>w.mesh.setRotationFromAxisAngle(w.axis,tt*w.speed));});
+ // Tsampa Mill on the south bank of the leat beside the valley track (ROOMS.md 5.1: "roasting pans and a water-driven stone")
+ {const M=F.MILL,W=WHEELDRAW[0],g0=minG(M.x,M.z,M.w,M.d),fl=M.floors||1,st=M.storey||4.6;
+  const sDoor=[{u0:M.w/2-.9,u1:M.w/2+.9,v0:g0,v1:g0+2.7,ry:g0,depth:.85}];
+  lsBlock(M.x,M.z,M.w,M.d,g0-.8,g0,fl,st,{batter:.26,winSides:'nsew',win:{spacing:3.4},extraDoors:{s:sDoor}});
+  lsDoor(M.x,g0,M.z+M.d/2+.05,0,1,1.8,2.7,{curtain:LSP.saffron});
+  // Complete interior: stone floor, limewashed inner lining, timber roof soffit, crown gear + vertical iron spindle from waterwheel shaft, paired granite millstones, barley-roasting hearth & iron pan, flour bins!
+  const iw=M.w-1.3,id2=M.d-1.3;
+  ARCH.box('paving',M.x,g0-.18,M.z,iw,.2,id2,{col:LSP.granite});
+  ARCH.box('wall',M.x,g0,M.z,iw-.04,fl*st-.12,id2-.04,{col:0xefe8da,inside:true,top:true,topCol:LSP.woodDark,
+   faceHoles:{s:[{u0:iw/2-.9,u1:iw/2+.9,v0:g0,v1:g0+2.7}]}});
+  // Crown bevel gear on horizontal waterwheel shaft + vertical iron drive spindle down to the granite millstones
+  const gyGear=Math.max(g0+1.6,Math.min(g0+fl*st-.65,W.y));
+  ARCH.cyl('wood',W.x,gyGear-.48,M.z-id2/2+.65,.56,.56,.26,{seg:14,col:LSP.woodDark,bottom:true});
+  ARCH.cyl('bronze',W.x,g0+.85,M.z-.55,.09,.09,Math.max(.6,gyGear-g0-.85),{seg:8,col:0x4a3b2c});
+  ARCH.box('wood',W.x,gyGear-.12,M.z-.1,.24,.18,id2*.48,{col:LSP.woodDark,bottom:true});
+  ARCH.cyl('ashlar',W.x,g0,M.z-.55,1.08,1.08,.52,{seg:16,col:LSP.granite});
+  ARCH.cyl('ashlar',W.x,g0+.53,M.z-.55,.98,.98,.34,{seg:16,col:LSP.granite2});
+  ARCH.cyl('wood',W.x,g0+1.05,M.z-.55,.52,.18,.62,{seg:10,col:LSP.wood,bottom:true});   // grain hopper
+  // Stone barley-roasting hearth with wide iron roasting pan & glowing embers + wooden tsampa flour bins
+  ARCH.box('ashlar',M.x-2.5,g0,M.z-.7,2.1,.82,1.6,{col:LSP.granite2});
+  ARCH.cyl('bronze',M.x-2.5,g0+.82,M.z-.7,.78,.68,.22,{seg:14,col:0x36302c});
+  ARCH.cyl('glow',M.x-2.5,g0+.32,M.z+.08,.22,.22,.18,{seg:8,col:0xff9838});
+  ARCH.box('wood',M.x+2.7,g0,M.z-.9,1.8,.88,1.1,{col:LSP.wood});
+  ARCH.cyl('glow',M.x,g0+fl*st-.55,M.z+.4,.11,.11,.24,{seg:8,col:0xffe8b0});
+  REGISTER({name:M.name,cls:'building',kind:'mill',key:'longsong_'+M.id,x:M.x,z:(M.z+W.z)/2,y:Math.min(g0,W.water)-1.5,r:9,h:fl*st+4,tags:{culture:'order',types:['industry','farm']}});}
+ // Tea pickers' shelter on the north edge of the tea garden (ROOMS.md 5.1: "the tea garden ... a pickers' shelter")
+ {const tx=-118,tz=533,tw=7.6,td=4.8,gy=minG(tx,tz,tw,td);
+  ARCH.box('paving',tx,gy-.25,tz,tw+.4,.32,td+.4,{col:LSP.granite});
+  ARCH.box('drystone',tx,gy,tz+td/2-.28,tw,2.55,.56,{col:0xd8d4c8});
+  for(const sx of [-1,1])ARCH.box('drystone',tx+sx*(tw/2-.28),gy,tz,.56,2.55,td,{col:0xd8d4c8});
+  for(const u of [-2.4,0,2.4])ARCH.cyl('wood',tx+u,gy,tz-td/2+.28,.12,.11,2.55,{seg:6,col:LSP.woodDark});
+  ARCH.box('wood',tx,gy+2.52,tz,tw+.8,.24,td+1.1,{col:LSP.woodDark,topCol:LSP.roof,bottom:true,botCol:LSP.woodDark});
+  ARCH.box('wood',tx-1.8,gy+.05,tz+.9,2.6,.46,.52,{col:LSP.wood});
+  for(let b=0;b<3;b++)ARCH.cyl('slat',tx+1.4+b*.85,gy+.05,tz+.8,.34,.26,.58,{seg:8,col:0xc8ae74});
+  ARCH.box('ashlar',tx,gy+.05,tz-.4,.85,.32,.85,{col:LSP.granite2});
+  ARCH.cyl('bronze',tx,gy+.37,tz-.4,.22,.18,.28,{seg:10,col:0x9a6438});
+  REGISTER({name:'The tea pickers\' shelter (baskets and a kettle hearth by the tea garden)',cls:'building',kind:'shelter',key:'longsong_tea_shelter',x:tx,z:tz,y:gy-.5,r:5,h:3.6,tags:{culture:'order',types:['farm']}});}
 
  // ---------------------------------------------------------------- the works: threshing floors, field shrines, the bee wall, the dye house's poles
  F.THRESH.forEach(T=>{const y=terrainH(T.x,T.z);ARCH.cyl('paving',T.x,y-.3,T.z,T.r,T.r,.45,{seg:28,col:0xc4bcaa});
@@ -228,10 +349,23 @@ const FARMDRAW=(function(){const F=LS.FARMS,SEED=KRAND.child(5150,'longsong-farm
   [LSP.saffron,LSP.blue,0x6a2018,LSP.saffron].forEach((c,k)=>{const zz=D.z-3.4+k*2.2;ARCH.quad('cloth',[x0,y+3.05,zz-.9],[x0,y+3.05,zz+.9],[x0,y+.9,zz+.9],[x0,y+.9,zz-.9],c);});}
 
  // ---------------------------------------------------------------- the pastures: the herders' tents and pens; the herds
- F.TENTS.forEach(T=>{const y=terrainH(T.x,T.z),w=7,d=5,h=2.6,K=0x2a2622;
+ F.TENTS.forEach(T=>{const y=terrainH(T.x,T.z),w=7,d=5,h=2.6,K=0x2a2622,Kin=0x38322c;
   const a=[T.x-w/2,y,T.z-d/2],b=[T.x+w/2,y,T.z-d/2],c=[T.x+w/2,y,T.z+d/2],e=[T.x-w/2,y,T.z+d/2],r0=[T.x-w/2+1,y+h,T.z],r1=[T.x+w/2-1,y+h,T.z];
-  ARCH.quad('cloth',b,a,r0,r1,K);ARCH.quad('cloth',e,c,r1,r0,K);ARCH.tri('cloth',a,e,r0,ARCH.col(K));ARCH.tri('cloth',c,b,r1,ARCH.col(K));
+  // Outer & inner yak-hair cloth slopes + north entrance doorway flap + furnished interior (rugs, stone hearth, butter churn, bedrolls)
+  const dnL=[T.x-.75,y,T.z-d/2],dnR=[T.x+.75,y,T.z-d/2],dnTL=[T.x-.55,y+1.85,T.z-d/2+1.42],dnTR=[T.x+.55,y+1.85,T.z-d/2+1.42];
+  ARCH.quad('cloth',dnL,a,r0,dnTL,K);ARCH.quad('cloth',a,dnL,dnTL,r0,Kin);
+  ARCH.quad('cloth',b,dnR,dnTR,r1,K);ARCH.quad('cloth',dnR,b,r1,dnTR,Kin);
+  ARCH.quad('cloth',dnTR,dnTL,r0,r1,K);ARCH.quad('cloth',dnTL,dnTR,r1,r0,Kin);
+  ARCH.quad('cloth',e,c,r1,r0,K);ARCH.quad('cloth',c,e,r0,r1,Kin);
+  ARCH.tri('cloth',a,e,r0,ARCH.col(K));ARCH.tri('cloth',e,a,r0,ARCH.col(Kin));
+  ARCH.tri('cloth',c,b,r1,ARCH.col(K));ARCH.tri('cloth',b,c,r1,ARCH.col(Kin));
   ARCH.box('wood',T.x,y+h,T.z,w-1.6,.1,.1,{col:LSP.woodDark});
+  for(const sx of [-1.6,1.6])ARCH.cyl('wood',T.x+sx,y,T.z,.07,.06,h,{seg:6,col:LSP.woodDark});
+  ARCH.box('cloth',T.x-1.6,y+.04,T.z+.4,1.9,.08,2.2,{col:LSP.maroon});
+  ARCH.box('cloth',T.x+1.6,y+.04,T.z+.4,1.9,.08,2.2,{col:0x8e5c2c});
+  ARCH.box('drystone',T.x,y+.02,T.z+.2,.92,.26,.92,{col:0x8a8478});
+  ARCH.cyl('glow',T.x,y+.28,T.z+.2,.18,.18,.12,{seg:8,col:0xff9838});
+  ARCH.cyl('wood',T.x+.95,y+.04,T.z-.8,.18,.16,.88,{seg:8,col:LSP.wood});   // yak-butter tea churn
   REGISTER({name:'A herder\'s black tent (yak hair)',cls:'building',kind:'tent',key:'longsong_'+T.id,x:T.x,z:T.z,y:y-1,r:4.5,h:5,tags:{culture:'order',types:['dwelling-single','farm']}});});
  F.PENS.forEach(Pn=>{const N=Math.ceil(Pn.r*2*Math.PI/3);for(let i=0;i<N;i++){if(i===0)continue;const a=(i+.5)/N*Math.PI*2,x=Pn.x+Math.cos(a)*Pn.r,z=Pn.z+Math.sin(a)*Pn.r,y=terrainH(x,z);
    ARCH.box('drystone',x,y-.3,z,Pn.r*2*Math.PI/N+.1,1.5,.8,{ry:-a+Math.PI/2,col:0xd8d4c8,topCol:0x5a4a3a});}   // dung cakes drying on the top

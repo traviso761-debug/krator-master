@@ -40,10 +40,83 @@ from ..types.accoutrements import (
 from .xanadu import _dorsal_pad
 from .catch_caravans import (
     _install_caravaneer_motifs, _as, _head_landmarks, _box,
-    _goggles, _fingerless_gloves, _full_gloves
+    _goggles, _fingerless_gloves, _full_gloves,
+    _open_brow_kulah, _low_nape_turban, _low_nape_tower_hat,
+    _dense_surface_pts, _proud_band, _proud_crossed_sash,
+    _proud_belt, _proud_pouch_belt, _snap_to_part,
 )
 
 _install_caravaneer_motifs()
+
+
+def _proud_sash_with_tail(gid, paint, tail_paint, host_parts, tail=0.28, clearance=0.0088):
+    """Proud 56-col waist cummerbund + sculpted hip-knot + double-sided silk sash ribbon clear of coat skirts."""
+    sash_band = _proud_belt(gid + '_sash', core.WAIST - 0.046, core.WAIST + 0.034, paint, host_parts, clearance=clearance, n=56, rows=7)
+    d = np.array([0.85, -0.50, 0.0])
+    d /= np.linalg.norm(d)
+    side = np.cross(np.array([0.0, 0.0, 1.0]), d)
+    side /= np.linalg.norm(side)
+    mid_row = sash_band.P[sash_band.P.shape[0] // 2]
+    c2 = spine_at(core.WAIST - 0.006)[:2]
+    rel = mid_row[:, :2] - c2[None, :]
+    best_j = int(np.argmax((rel[:, 0] * d[0] + rel[:, 1] * d[1]) / np.maximum(np.hypot(rel[:, 0], rel[:, 1]), 1e-6)))
+    knot_pos = mid_row[best_j] + d * 0.006
+    knot_pt = blob(gid + '_sash_knot', knot_pos, (0.064, 0.034, 0.062), paint, n=12, rows=6, out=d, role='trinket')
+    knot_pt.no_conform = True
+
+    # Closed 3D double-sided volumetric sash ribbon conformed outside host_parts by core.py sash_tail rule
+    _, _, t_pt = sash_with_tail(gid, paint, tail_paint, ease=0.023, tail=tail)
+    return [sash_band, knot_pt, t_pt]
+
+
+def _proud_front_apron(name, z_bot, z_top, paint, host_parts, width=0.28, clearance=0.0095):
+    """High-density (`28 x 31`) contoured front work-apron seated +9.5mm outside dense coat surface with zero chord bleed."""
+    z0, z1 = max(z_bot, z_top), min(z_bot, z_top)
+    half_ang = max(0.20, min(0.56, width * 1.42))
+    rows, cols = 28, 31
+    zs = np.linspace(z0, z1, rows)
+    angs = np.linspace(math.pi - half_ang, math.pi + half_ang, cols)
+    surf = _dense_surface_pts(host_parts)
+    Q = np.zeros((rows, cols, 3), dtype=np.float64)
+    for r_i, zz in enumerate(zs):
+        c_sp = spine_at(max(zz, core.CROTCH + 0.04))
+        c2 = c_sp[:2]
+        z_m = (np.abs(surf[:, 2] - zz) <= 0.024) if surf is not None else np.zeros(0, dtype=bool)
+        tv = surf[z_m] if (surf is not None and z_m.any()) else surf
+        tv_d = (tv[:, :2] - c2[None, :]) if tv is not None else None
+        tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1]) if tv_d is not None else None
+        for c_i, an in enumerate(angs):
+            u_dir = np.array([math.sin(an), math.cos(an)])
+            h_sk = first_hit(c_sp, np.array([u_dir[0], u_dir[1], 0.0]), bvh=core.BVH_T) or 0.125
+            r_req = float(h_sk) + 0.025
+            if tv_d is not None and len(tv_d):
+                sec = (tv_d @ u_dir) / np.maximum(tv_r, 1e-6) >= math.cos(0.14)
+                if sec.any():
+                    r_req = max(r_req, float(tv_r[sec].max()) + clearance)
+            Q[r_i, c_i] = [c2[0] + u_dir[0] * r_req, c2[1] + u_dir[1] * r_req, zz]
+    # Enforce monotonic outward drape below waist so skirt folds never pull apron inward
+    r_waist = int(np.argmin(np.abs(zs - (core.WAIST - 0.02))))
+    for r_i in range(r_waist + 1, rows):
+        c_cur = spine_at(max(zs[r_i], core.CROTCH + 0.04))[:2]
+        c_prv = spine_at(max(zs[r_i - 1], core.CROTCH + 0.04))[:2]
+        dz_step = max(0.0, float(zs[r_i - 1] - zs[r_i]))
+        for c_i in range(cols):
+            d_cur = Q[r_i, c_i, :2] - c_cur
+            d_prv = Q[r_i - 1, c_i, :2] - c_prv
+            rc = float(np.linalg.norm(d_cur))
+            rp = float(np.linalg.norm(d_prv))
+            want_r = rp + 0.11 * dz_step
+            if rc < want_r and rc > 1e-6:
+                Q[r_i, c_i, :2] = c_cur + d_cur * (want_r / rc)
+    grp = ['helper-skirt' if float(Q[i, :, 2].mean()) < (core.CROTCH + 0.02) else 'body' for i in range(rows)]
+    pt = Part(name, Q, False, grp, paint, role='drape')
+    pt.no_conform = True
+    if z1 < core.CROTCH + 0.02:
+        z_sp_mid = 0.5 * (float(core.J('Spine')[2]) + float(core.J('Spine1')[2])) - 0.015
+        r_cl = int(np.argmin(np.abs(zs - z_sp_mid)))
+        if r_cl < rows - 2:
+            pt.cloth = {'start': r_cl, 'stiff': 0.12, 'layer': 2}
+    return pt
 
 
 def _build_chest_chain(gid_prefix, z_neck, w_loop, drop_z, coat_ease, link_paint, n_links=31):
@@ -90,14 +163,14 @@ def _build_b1_xan_yuni_envoy(sex, body_id):
         B('bottom', 0.0, 0.018, 'solid', 'silver'),
         B('top', 0.0, 0.024, 'solid', 'yuniyellow'),
     ], [PN(0.0, 1.0, 'trencadis', 'turq', 'peacock', 0.12)], fabric='cloth.silk')
-    parts_h.append(tower_hat(gid_h + '_kalpak', 0.160,
-                             lambda s: 0.95 + 0.16 * math.sin(s * math.pi * 0.80) - 0.10 * (s ** 2.0),
-                             kalpak_p, f=0.50, ease=0.020, rows=10, n=36))
+    parts_h.append(_low_nape_tower_hat(gid_h + '_kalpak', 0.160,
+                                       lambda s: 0.95 + 0.16 * math.sin(s * math.pi * 0.80) - 0.10 * (s ** 2.0),
+                                       kalpak_p, f=0.56, f_low=0.14, ease=0.020))
     wrap_p = P('yuniyellow', 0.03, [
         B('top', 0.0, 0.008, 'solid', 'silver'),
         B('bottom', 0.0, 0.008, 'solid', 'silver'),
     ], [PN(0.0, 1.0, 'xanadu_mosaic', 'turq', 'peacock', 0.10)], fabric='cloth.silk')
-    parts_h.append(crown_band(gid_h + '_turban_fold', wrap_p, f0=0.47, f1=0.75, ease=0.024, flare=0.009, rows=6, n=36))
+    parts_h.append(crown_band(gid_h + '_turban_fold', wrap_p, f0=0.52, f1=0.76, ease=0.024, flare=0.009, rows=6, n=38))
 
     c_br = a + (b - a) * (f_brow + 0.14)
     h_br = (first_hit(c_br, -bk) or 0.100) + 0.028
@@ -131,9 +204,10 @@ def _build_b1_xan_yuni_envoy(sex, body_id):
         PN(0.58, 0.61, 'solid', 'silver', 'peacock', 1.0),
         PN(0.42, 0.58, 'moonglass_opal', 'jade', 'sky', 0.16, down=0.42),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_kaftan', TOP, ANKLE + 0.08 if sex == 'f' else KNEE - 0.04, 0.022, kaf_p,
-                              n=48, rows=22, hang_from=WAIST + 0.01, flare=0.22,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    kaf_pt = torso_tube(gid_t + '_kaftan', TOP, ANKLE + 0.08 if sex == 'f' else KNEE - 0.04, 0.022, kaf_p,
+                        n=48, rows=22, hang_from=WAIST + 0.01, flare=0.22,
+                        group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(kaf_pt)
     parts_t.append(stand_collar(gid_t, P('jade', 0.03, [B('top', 0.0, 0.010, 'solid', 'silver'),
                                                         B('bottom', 0.0, 0.010, 'solid', 'moonglass')],
                                          fabric='cloth.silk'), high=0.038))
@@ -143,16 +217,19 @@ def _build_b1_xan_yuni_envoy(sex, body_id):
         B('top', 0.0, 0.010, 'solid', 'silver'),
         B('bottom', 0.0, 0.010, 'solid', 'silver'),
     ], [PN(0.0, 1.0, 'diamonds', 'jade', 'yuniyellow', 0.04)], fabric='cloth.silk')
-    parts_t.extend(sash_with_tail(gid_t, sash_p, sash_p, ease=0.023, tail=0.14))
+    sash_pts = _proud_sash_with_tail(gid_t, sash_p, sash_p, [kaf_pt], tail=0.14)
+    parts_t.extend(sash_pts)
 
     # Hip Yuni pocket-voltmeter dial
     d_vm = np.array([-0.75, -0.66, 0.0])
     d_vm /= np.linalg.norm(d_vm)
-    p_vm = surface_out(spine_at(WAIST - 0.012), d_vm, 0.023, bvh=core.BVH_T)
-    parts_t.append(rosette(gid_t + '_pocket_voltmeter', p_vm, d_vm, FRONT, 0.026,
-                           P('ivory', 0.01, [B('top', 0.0, 0.010, 'solid', 'silver'),
-                                             B('bottom', 0.0, 0.010, 'solid', 'turq')], fabric='metal.iron'),
-                           n=12, thick=0.010, rigid_joint='Hips'))
+    p_vm = _snap_to_part(sash_pts[0], surface_out(spine_at(WAIST - 0.012), d_vm, 0.026, bvh=core.BVH_T), out_push=0.006)
+    vm_pt = rosette(gid_t + '_pocket_voltmeter', p_vm, d_vm, FRONT, 0.026,
+                    P('ivory', 0.01, [B('top', 0.0, 0.010, 'solid', 'silver'),
+                                      B('bottom', 0.0, 0.010, 'solid', 'turq')], fabric='metal.iron'),
+                    n=12, thick=0.010, rigid_joint='Hips')
+    vm_pt.no_conform = True
+    parts_t.append(vm_pt)
     sl_p = P('peacock', 0.03, [
         B('bottom', 0.0, 0.025, 'solid', 'silver'),
         B('bottom', 0.025, 0.080, 'trencadis', 'yuniyellow', 'jade', 0.045),
@@ -228,13 +305,20 @@ def _build_b2_xan_geo_concession(sex, body_id):
     culture = 'xanadu_expats'
     entries = []
 
-    # 1. HEAD: Ventilated copper-mesh brow-rig + flip-up Lightwall moonglass & crystal-opal loupe goggles (F/F)
+    # 1. HEAD: Ventilated oiled-canvas & copper-mesh skullcap (`f_low=0.14`) + brow-rig + flip-up moonglass loupe goggles
     gid_h = f'xexp_{sex}_geocon_goggles'
+    cap_p = P('olive', 0.05, [
+        B('bottom', 0.0, 0.018, 'solid', 'brass'),
+        B('top', 0.0, 0.022, 'solid', 'nahhascopper'),
+    ], [PN(0.0, 1.0, 'topographic_strata', 'godteal', 'olive', 0.16)], fabric='cloth.canvas.oiled')
     rig_p = P('nahhascopper', 0.03, [
         B('top', 0.0, 0.008, 'solid', 'brass'),
         B('bottom', 0.0, 0.008, 'solid', 'brass'),
     ], [PN(0.0, 1.0, 'net_mesh', 'brass', 'nahhascopper', 0.035)], fabric='metal.bronze')
-    parts_h = [crown_band(gid_h + '_copper_brow_rig', rig_p, f0=0.56, f1=0.72, ease=0.009, flare=0.003, rows=5, n=36)]
+    parts_h = [
+        _open_brow_kulah(gid_h + '_skullcap', cap_p, f_brow=0.58, f_low=0.14, high=1.05, ease=0.017),
+        crown_band(gid_h + '_copper_brow_rig', rig_p, f0=0.56, f1=0.73, ease=0.021, flare=0.003, rows=5, n=38),
+    ]
     parts_h.extend(_goggles(
         gid_h, False,
         P('leather', 0.04, fabric='leather.polished'),
@@ -242,10 +326,10 @@ def _build_b2_xan_geo_concession(sex, body_id):
         P('brass', 0.02, fabric='metal.bronze'),
         P('moonglass', 0.01, [B('top', 0.0, 0.008, 'moonglass_opal', 'turq', 'lacrose', 0.03)],
           fabric='glass.moonglass.leaded'),
-        over=0.014, host_parts=parts_h, f_override=0.64
+        over=0.020, host_parts=parts_h, f_override=0.66
     ))
     entries.append(assemble_garment(gid_h, 'Qiblai Oilfield Copper-Mesh Brow-Rig & Moonglass Loupe Goggles',
-                                    'head', culture, parts_h, covers_hair=False, covers_face=False))
+                                    'head', culture, parts_h, covers_hair=True, covers_face=False))
 
     # 2. TORSO: Short-sleeved tropical-caldera waxed silk-canvas topographic coat w/ Qiblai 8-spoke stencil
     gid_t = f'xexp_{sex}_geocon_coat'
@@ -258,27 +342,31 @@ def _build_b2_xan_geo_concession(sex, body_id):
         # Qiblai 8-spoke Prismarchy concession stencil on front chest & back
         PN(0.38, 0.62, 'tocharian_wheel', 'saffron', 'olive', 0.20, down=0.30),
     ], fabric='cloth.canvas.oiled')
-    parts_t.append(torso_tube(gid_t + '_coat', TOP, CROTCH - 0.08, 0.017, coat_p,
-                              n=46, rows=18, hang_from=WAIST - 0.02, flare=0.09,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    coat_pt = torso_tube(gid_t + '_coat', TOP, CROTCH - 0.08, 0.017, coat_p,
+                         n=48, rows=18, hang_from=WAIST - 0.02, flare=0.09,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(coat_pt)
     parts_t.append(collar(gid_t + '_collar', P('ochre', 0.04, [B('top', 0.0, 0.008, 'solid', 'godteal')],
                                                fabric='cloth.canvas.oiled'), height=0.030, flare=0.012, ease=0.020, open_front=True))
     parts_t.extend(button_row(gid_t, CHEST + 0.04, WAIST - 0.02, n_buttons=4,
                               paint=P('brass', 0.02, fabric='metal.bronze'), ease=0.021))
     belt_p = P('soot', 0.04, [B('top', 0.0, 0.008, 'solid', 'brass'),
                               B('bottom', 0.0, 0.008, 'solid', 'brass')], fabric='leather.polished')
-    parts_t.extend(pouch_belt(gid_t, belt_p, P('leather', 0.04, [B('top', 0.0, 0.02, 'solid', 'brass')],
-                                               fabric='leather.polished'), ease=0.024))
+    pb_pts = _proud_pouch_belt(gid_t, belt_p, P('leather', 0.04, [B('top', 0.0, 0.02, 'solid', 'brass')],
+                                                fabric='leather.polished'), [coat_pt], clearance=0.0085)
+    parts_t.extend(pb_pts)
     # Glass crude-oil hydrometer vial at right hip
     d_hy = np.array([-0.78, -0.62, 0.0])
     d_hy /= np.linalg.norm(d_hy)
-    p_hy = surface_out(spine_at(WAIST - 0.015), d_hy, 0.024, bvh=core.BVH_T)
-    parts_t.append(tube(gid_t + '_oil_hydrometer',
-                        [p_hy + np.array([0.0, 0.0, 0.048]), p_hy - np.array([0.0, 0.0, 0.048])],
-                        0.013, P('soot', 0.01, [B('top', 0.0, 0.025, 'solid', 'amber'),
-                                                B('bottom', 0.0, 0.015, 'solid', 'brass')],
-                                 fabric='glass.moonglass.leaded'),
-                        n=10, rigid_joint='Hips'))
+    p_hy = _snap_to_part(pb_pts[0], surface_out(spine_at(WAIST - 0.015), d_hy, 0.026, bvh=core.BVH_T), out_push=0.006)
+    hy_pt = tube(gid_t + '_oil_hydrometer',
+                 [p_hy + np.array([0.0, 0.0, 0.048]), p_hy - np.array([0.0, 0.0, 0.048])],
+                 0.013, P('soot', 0.01, [B('top', 0.0, 0.025, 'solid', 'amber'),
+                                         B('bottom', 0.0, 0.015, 'solid', 'brass')],
+                          fabric='glass.moonglass.leaded'),
+                 n=10, rigid_joint='Hips')
+    hy_pt.no_conform = True
+    parts_t.append(hy_pt)
     sl_p = P('olive', 0.05, [B('bottom', 0.0, 0.032, 'solid', 'ochre')], fabric='cloth.canvas.oiled')
     parts_t.extend(sleeves(gid_t, 'elbow', 0.017, sl_p, ease_end=0.025, rows=6))
     entries.append(assemble_garment(gid_t, 'Qiblai Geomancer Waxed Topographic Concession Coat & Hydrometer',
@@ -368,13 +456,13 @@ def _build_b3_xan_izani_banker(sex, body_id):
     ski_p = P('plum', 0.03, [
         B('top', 0.0, 0.024, 'solid', 'gold'),
     ], [PN(0.0, 1.0, 'paisley_vine', 'gold', 'crimson', 0.12)], fabric='cloth.velvet.cut')
-    parts_h.append(tower_hat(gid_h + '_skiadion', 0.165,
-                             lambda s: 0.94 + 0.18 * math.sin(s * math.pi * 0.82),
-                             ski_p, f=0.60, ease=0.020, rows=10, n=36))
+    parts_h.append(_low_nape_tower_hat(gid_h + '_skiadion', 0.165,
+                                       lambda s: 0.94 + 0.18 * math.sin(s * math.pi * 0.82),
+                                       ski_p, f=0.60, f_low=0.14, ease=0.020))
     sl_fur = P('snowleopard', 0.08, [
         B('bottom', 0.0, 0.015, 'solid', 'charcoal'),
     ], [PN(0.0, 1.0, 'snowleopard_pelage', 'charcoal', 'snowleopard', 0.10)], fabric='fur.sable.sheared')
-    parts_h.append(crown_band(gid_h + '_leopard_brim', sl_fur, f0=0.58, f1=0.77, ease=0.022, flare=0.010, rows=6, n=36))
+    parts_h.append(crown_band(gid_h + '_leopard_brim', sl_fur, f0=0.58, f1=0.77, ease=0.024, flare=0.010, rows=6, n=38))
 
     # Worn right-eye moonglass assay-monocle: centered directly over right eye (`x_eye_ex, f_eyes_ex`).
     # Measure outer orbital-rim depth (`core.BP_GL` max Z_gl within 22mm of eye center) rather than
@@ -418,9 +506,10 @@ def _build_b3_xan_izani_banker(sex, body_id):
         PN(0.58, 0.61, 'snowleopard_pelage', 'charcoal', 'snowleopard', 0.08),
         PN(0.42, 0.58, 'xanadu_sun_wheel', 'gold', 'ebadindigo', 0.20),
     ], fabric='cloth.velvet.cut')
-    parts_t.append(torso_tube(gid_t + '_pelisse', TOP, ANKLE + 0.06 if sex == 'f' else KNEE - 0.06, 0.018, pel_p,
-                              n=50, rows=22, hang_from=WAIST - 0.02, flare=0.14,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    pel_pt = torso_tube(gid_t + '_pelisse', TOP, ANKLE + 0.06 if sex == 'f' else KNEE - 0.06, 0.018, pel_p,
+                        n=50, rows=22, hang_from=WAIST - 0.02, flare=0.14,
+                        group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(pel_pt)
     parts_t.append(collar_disc(gid_t + '_fleece_pelerine', 0.088, sl_fur,
                                drop=0.070, rows=8, scallop=0.05, ease=0.021))
     parts_t.append(pauldron(gid_t + '_sh_L', L, sl_fur, reach=0.32, ease=0.024, flare_end=0.96))
@@ -431,8 +520,7 @@ def _build_b3_xan_izani_banker(sex, body_id):
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.038, WAIST - 0.038, 0.022, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='belt'))
+    parts_t.append(_proud_belt(gid_t + '_sash', WAIST - 0.040, WAIST + 0.038, sash_p, [pel_pt], clearance=0.0088))
     sl_p = P('crimson', 0.03, [
         B('bottom', 0.0, 0.055, 'snowleopard_pelage', 'charcoal', 'snowleopard', 0.05),
         B('bottom', 0.055, 0.072, 'solid', 'gold'),
@@ -514,12 +602,12 @@ def _build_b4_xan_hired_musketeer(sex, body_id):
         B('top', 0.0, 0.009, 'solid', 'gold'),
         B('bottom', 0.0, 0.009, 'solid', 'gold'),
     ], [PN(0.0, 1.0, 'xanadu_sun_wheel', 'gold', 'holyred', 0.08)], fabric='cloth.silk')
-    bowl_pt = sculpted_cranium(gid_h + '_bowl', steel_p, f_top=1.04, f_bot=0.58, ease=0.015, rows=10, n=36)
+    bowl_pt = _open_brow_kulah(gid_h + '_bowl', steel_p, f_brow=0.58, f_low=0.14, high=1.08, ease=0.017, rows=14, n=38)
     parts_h = [
         bowl_pt,
-        brim(gid_h + '_morion_brim', 0.60, 0.062, steel_p, ease=0.016, rows=5, n=40, lift=0.028, scallop=0.14),
+        brim(gid_h + '_morion_brim', 0.60, 0.062, steel_p, ease=0.019, rows=5, n=40, lift=0.028, scallop=0.14),
         crest(gid_h + '_comb', 0.068, steel_p, rows=6, cols=19, sweep=0.015, a0=-0.78, a1=0.86, host_part=bowl_pt),
-        crown_band(gid_h + '_pay_scarf', scarf_p, f0=0.58, f1=0.74, ease=0.021, flare=0.006, rows=5, n=36),
+        crown_band(gid_h + '_pay_scarf', scarf_p, f0=0.57, f1=0.74, ease=0.022, flare=0.006, rows=6, n=38),
     ]
     parts_h[1].rigid_joint = 'Head'
     entries.append(assemble_garment(gid_h, "Sultan's Musketeer Steel Comb-Morion & Crimson-Gold Pay-Scarf",
@@ -532,51 +620,74 @@ def _build_b4_xan_hired_musketeer(sex, body_id):
         B('bottom', 0.0, 0.028, 'solid', 'gold'),
         B('bottom', 0.028, 0.090, 'xanadu_sun_wheel', 'gold', 'mongolblue', 0.075),
     ], [PN(0.0, 1.0, 'diamond_quilt', 'gold', 'holyred', 0.11)], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_khatangu_skirt', WAIST + 0.03, KNEE + 0.02, 0.017, skirt_p,
-                              n=48, rows=12, hang_from=WAIST - 0.01, flare=0.15,
-                              group_below=CROTCH + 0.02, hull_from=WAIST))
+    skirt_pt = torso_tube(gid_t + '_khatangu_skirt', WAIST + 0.016, KNEE + 0.02, 0.015, skirt_p,
+                          n=52, rows=14, hang_from=WAIST - 0.025, flare=0.15,
+                          group_below=CROTCH + 0.02, hull_from=WAIST - 0.02)
     cuirass_p = P('buck', 0.05, [
         B('top', 0.0, 0.022, 'solid', 'iron'),
         B('bottom', 0.0, 0.030, 'dentils', 'gold', 'buck', 0.04),
     ], [
         PN(0.32, 0.68, 'lamellar_scale', 'steel', 'iron', 0.10),
     ], fabric='leather.buckskin')
-    parts_t.append(torso_tube(gid_t + '_half_cuirass', TOP, WAIST - 0.02, 0.020, cuirass_p,
-                              n=46, rows=14, hull_from=WAIST))
-    parts_t.append(collar(gid_t + '_gorget', P('iron', 0.02, [B('top', 0.0, 0.008, 'solid', 'gold')],
-                                               fabric='metal.iron'), height=0.032, flare=0.010, ease=0.021))
+    cuir_pt = torso_tube(gid_t + '_half_cuirass', TOP, WAIST - 0.028, 0.023, cuirass_p,
+                         n=52, rows=16, hull_from=WAIST)
+    # Guarantee >= +12mm concentric outer separation of half_cuirass over khatangu_skirt across matched 52-col overlap
+    for r_c in range(cuir_pt.P.shape[0]):
+        pz_c = float(cuir_pt.P[r_c, :, 2].mean())
+        if pz_c <= WAIST + 0.028:
+            c2_c = spine_at(pz_c)[:2]
+            r_sk_row = int(np.argmin(np.abs(skirt_pt.P[:, :, 2].mean(axis=1) - pz_c)))
+            for j_c in range(52):
+                d_cu = cuir_pt.P[r_c, j_c, :2] - c2_c
+                d_sk = skirt_pt.P[r_sk_row, j_c, :2] - c2_c
+                rc_u = float(np.linalg.norm(d_cu))
+                rs_u = float(np.linalg.norm(d_sk))
+                if rc_u < rs_u + 0.012 and rc_u > 1e-6:
+                    cuir_pt.P[r_c, j_c, :2] = c2_c + d_cu * ((rs_u + 0.012) / rc_u)
+    gorg_pt = collar(gid_t + '_gorget', P('iron', 0.02, [B('top', 0.0, 0.008, 'solid', 'gold')],
+                                          fabric='metal.iron'), height=0.032, flare=0.010, ease=0.023)
+    sl_p = P('buck', 0.05, [
+        B('top', 0.25, 0.65, 'vstripes', 'holyred', 'mongolblue', 0.03),
+        B('bottom', 0.0, 0.035, 'solid', 'gold'),
+    ], fabric='leather.buckskin')
+    slvs = sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.026, rows=10)
+    parts_t.extend([skirt_pt, cuir_pt, gorg_pt])
+
     # Day-240 12-Dinar Solid-Gold Pay-Medallion flush at sternum
-    p_med = chest_front(CHEST + 0.025, 0.025, x=-0.052)
-    parts_t.append(rosette(gid_t + '_pay_medallion', p_med, FRONT, np.array([1.0, 0.0, 0.0]),
-                           0.028, P('gold', 0.02, [B('top', 0.0, 0.5, 'xanadu_sun_wheel', 'holyred', 'gold', 0.04)],
-                                    fabric='metal.gold'),
-                           n=12, thick=0.009, rigid_joint='Spine2'))
+    p_med = _snap_to_part(cuir_pt, chest_front(CHEST + 0.025, 0.028, x=-0.052), out_push=0.004)
+    med_pt = rosette(gid_t + '_pay_medallion', p_med, FRONT, np.array([1.0, 0.0, 0.0]),
+                     0.028, P('gold', 0.02, [B('top', 0.0, 0.5, 'xanadu_sun_wheel', 'holyred', 'gold', 0.04)],
+                              fabric='metal.gold'),
+                     n=12, thick=0.009, rigid_joint='Spine2')
+    med_pt.no_conform = True
+    parts_t.append(med_pt)
     # Diagonal bandolier carrying 8 Wooden Musket-Charge "Apostles" (4 front + 4 back)
     band_p = P('saddle', 0.04, [B('top', 0.0, 0.008, 'solid', 'gold'),
                                 B('bottom', 0.0, 0.008, 'solid', 'gold')], fabric='leather.polished')
-    parts_t.append(crossed_sash(gid_t + '_apostle_bandolier', band_p, width=0.048, ease=0.024))
+    bando_pt = _proud_crossed_sash(gid_t + '_apostle_bandolier', band_p, [cuir_pt, skirt_pt, gorg_pt] + slvs, width=0.050, clearance=0.0090)
+    parts_t.append(bando_pt)
     apos_p = P('umber', 0.04, [B('top', 0.0, 0.014, 'solid', 'brass'),
                                B('bottom', 0.0, 0.010, 'solid', 'gold')], fabric='leather.polished')
     for ka in range(4):
         ua = ka / 3.0
         zf = (CHEST + 0.040) * (1.0 - ua) + (WAIST + 0.055) * ua
         xf = 0.068 * (1.0 - ua) - 0.058 * ua
-        pf = chest_front(zf, 0.026, x=xf)
-        parts_t.append(tube(f'{gid_t}_apostle_f_{ka}',
-                            [pf + np.array([0.0, 0.0, 0.024]), pf - np.array([0.0, 0.0, 0.024])],
-                            0.010, apos_p, n=8, rigid_joint='Spine2'))
+        pf = _snap_to_part(bando_pt, chest_front(zf, 0.032, x=xf), out_push=0.005)
+        af_pt = tube(f'{gid_t}_apostle_f_{ka}',
+                     [pf + np.array([0.0, 0.0, 0.024]), pf - np.array([0.0, 0.0, 0.024])],
+                     0.010, apos_p, n=8, rigid_joint='Spine2')
+        af_pt.no_conform = True
+        parts_t.append(af_pt)
         cb = spine_at(zf) + np.array([-xf, 0.0, 0.0])
-        hb = (first_hit(cb, d_bk, bvh=core.BVH_T) or 0.095) + 0.026
-        pb = cb + d_bk * hb
-        parts_t.append(tube(f'{gid_t}_apostle_b_{ka}',
-                            [pb + np.array([0.0, 0.0, 0.024]), pb - np.array([0.0, 0.0, 0.024])],
-                            0.010, apos_p, n=8, rigid_joint='Spine2'))
-    parts_t.extend(sash_with_tail(gid_t, scarf_p, scarf_p, ease=0.023, tail=0.28))
-    sl_p = P('buck', 0.05, [
-        B('top', 0.25, 0.65, 'vstripes', 'holyred', 'mongolblue', 0.03),
-        B('bottom', 0.0, 0.035, 'solid', 'gold'),
-    ], fabric='leather.buckskin')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.026, rows=10))
+        hb = (first_hit(cb, d_bk, bvh=core.BVH_T) or 0.095) + 0.032
+        pb = _snap_to_part(bando_pt, cb + d_bk * hb, out_push=0.005)
+        ab_pt = tube(f'{gid_t}_apostle_b_{ka}',
+                     [pb + np.array([0.0, 0.0, 0.024]), pb - np.array([0.0, 0.0, 0.024])],
+                     0.010, apos_p, n=8, rigid_joint='Spine2')
+        ab_pt.no_conform = True
+        parts_t.append(ab_pt)
+    parts_t.extend(_proud_sash_with_tail(gid_t, scarf_p, scarf_p, [cuir_pt, skirt_pt, bando_pt], tail=0.28, clearance=0.0088))
+    parts_t.extend(slvs)
     entries.append(assemble_garment(gid_t, "Sultan's Musketeer Half-Cuirass, Khatangu & 8-Apostle Bandolier",
                                     'torso', culture, parts_t))
 
@@ -657,8 +768,12 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
     culture = 'xanadu_expats'
     entries = []
 
-    # 1. HEAD: Open-crown Brass & Moonglass Solar-Reflector Halo-Mitre (F/F — crown open to sun!)
+    # 1. HEAD: Brass & Moonglass Solar-Reflector Halo-Mitre w/ emerald-gold occipital skullcap (`f_low=0.14`, covers_hair=True)
     gid_h = f'xexp_{sex}_dalab_halo'
+    mcap_p = P('emerald', 0.04, [
+        B('bottom', 0.0, 0.018, 'solid', 'gold'),
+        B('top', 0.0, 0.022, 'solid', 'bronze'),
+    ], [PN(0.0, 1.0, 'dalab_solar_weave', 'gold', 'emerald', 0.14)], fabric='cloth.silk')
     diadem_p = P('bronze', 0.02, [
         B('top', 0.0, 0.010, 'dentils', 'gold', 'emerald', 0.03),
         B('bottom', 0.0, 0.010, 'solid', 'emerald'),
@@ -667,7 +782,8 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
         B('top', 0.0, 0.018, 'solid', 'bronze'),
         B('bottom', 0.0, 0.014, 'solid', 'emerald'),
     ], [PN(0.0, 1.0, 'moonglass_greenhouse', 'bronze', 'moonglass', 0.08)], fabric='glass.moonglass.leaded')
-    mitre_band = crown_band(gid_h + '_open_mitre_band', diadem_p, f0=0.56, f1=0.76, ease=0.011, flare=0.008, rows=6, n=40)
+    mitre_cap = _open_brow_kulah(gid_h + '_mitre_cap', mcap_p, f_brow=0.58, f_low=0.14, high=1.06, ease=0.016)
+    mitre_band = crown_band(gid_h + '_open_mitre_band', diadem_p, f0=0.56, f1=0.76, ease=0.020, flare=0.008, rows=6, n=40)
     # Build solar reflector halo rooted directly into `mitre_band`'s upper rim (0.0mm air gap + 5 bronze spoke struts!)
     c_halo_ref = a + (b - a) * 0.72
     n_hcols, n_hrows = 19, 7
@@ -696,7 +812,7 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
             for rt, dr in zip(halo_roots, halo_dirs)
         ])
     halo_part = Part(gid_h + '_solar_halo', np.array(halo_grid), False, ['body'] * n_hrows, halo_p, rigid_joint='Head')
-    parts_h = [mitre_band, halo_part]
+    parts_h = [mitre_cap, mitre_band, halo_part]
     strut_p = P('bronze', 0.02, [B('top', 0.0, 0.010, 'solid', 'gold')], fabric='metal.bronze')
     for si_h in (2, 5, 9, 13, 16):
         parts_h.append(horn(
@@ -705,14 +821,14 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
             0.0055, 0.0035, strut_p, n=8, rows=5, rigid_joint='Head'
         ))
     c_br = a + (b - a) * 0.65
-    h_br = (first_hit(c_br, -bk) or 0.098) + 0.016
+    h_br = (first_hit(c_br, -bk) or 0.098) + 0.024
     parts_h.extend(_as(eye_disc(gid_h + '_solar_eye', c_br - bk * h_br, -bk, 0.052,
                                 P('gold', 0.02, fabric='metal.gold'),
                                 P('godteal', 0.01, fabric='glass.moonglass.leaded')), 'headgear'))
     for pt_e in parts_h[-2:]:
         pt_e.rigid_joint = 'Head'
-    entries.append(assemble_garment(gid_h, 'Thalaba Dalab Open-Crown Moonglass Solar-Reflector Halo-Mitre',
-                                    'head', culture, parts_h, covers_hair=False, covers_face=False))
+    entries.append(assemble_garment(gid_h, 'Thalaba Dalab Moonglass Solar-Reflector Halo-Mitre',
+                                    'head', culture, parts_h, covers_hair=True, covers_face=False))
 
     # 2. TORSO: Photosynthetic Highland Hybrid Robe (maroon yak-wool + framed Lightwall moonglass greenhouse panels)
     gid_t = f'xexp_{sex}_dalab_robe'
@@ -728,9 +844,10 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
         PN(0.86, 1.0, 'moonglass_greenhouse', 'bronze', 'moonglass', 0.14, down=0.28),
         PN(0.42, 0.58, 'dalab_solar_weave', 'gold', 'emerald', 0.22),
     ], fabric=WOOL)
-    parts_t.append(torso_tube(gid_t + '_hybrid_robe', TOP, ANKLE + 0.06, 0.017, robe_p,
-                              n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    robe_pt = torso_tube(gid_t + '_hybrid_robe', TOP, ANKLE + 0.06, 0.017, robe_p,
+                         n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(robe_pt)
     parts_t.append(collar_disc(gid_t + '_greenhouse_collar', 0.078, halo_p,
                                drop=0.064, rows=8, scallop=0.05, ease=0.020))
     parts_t.append(pauldron(gid_t + '_skylight_sh_L', L, halo_p, reach=0.34, ease=0.023, flare_end=0.98))
@@ -747,16 +864,18 @@ def _build_b5_xan_dalab_envoy(sex, body_id):
         B('top', 0.0, 0.010, 'solid', 'gold'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_sash', WAIST + 0.038, WAIST - 0.038, 0.021, sash_p,
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='belt'))
+    sash_b = _proud_belt(gid_t + '_sash', WAIST - 0.040, WAIST + 0.038, sash_p, [robe_pt], clearance=0.0088)
+    parts_t.append(sash_b)
     # 3 Cold/altitude bio-graft ampoules at left front waist
     amp_p = P('mint', 0.01, [B('top', 0.0, 0.012, 'solid', 'gold'),
                              B('bottom', 0.0, 0.012, 'solid', 'gold')], fabric='glass.moonglass.leaded')
     for ka, xa in enumerate((0.045, 0.072, 0.098)):
-        pa = chest_front(WAIST - 0.005, 0.024, x=xa)
-        parts_t.append(tube(f'{gid_t}_biograft_ampoule_{ka}',
-                            [pa + np.array([0.0, 0.0, 0.026]), pa - np.array([0.0, 0.0, 0.026])],
-                            0.009, amp_p, n=8, rigid_joint='Hips'))
+        pa = _snap_to_part(sash_b, chest_front(WAIST - 0.005, 0.028, x=xa), out_push=0.005)
+        am_pt = tube(f'{gid_t}_biograft_ampoule_{ka}',
+                     [pa + np.array([0.0, 0.0, 0.026]), pa - np.array([0.0, 0.0, 0.026])],
+                     0.009, amp_p, n=8, rigid_joint='Hips')
+        am_pt.no_conform = True
+        parts_t.append(am_pt)
     sl_p = P('omaroon', 0.05, [
         B('top', 0.15, 0.55, 'moonglass_greenhouse', 'bronze', 'moonglass', 0.06),
         B('bottom', 0.0, 0.045, 'dalab_solar_weave', 'gold', 'emerald', 0.045),
@@ -840,10 +959,10 @@ def _build_b6_xan_glazier_steward(sex, body_id):
         B('bottom', 0.0, 0.008, 'solid', 'stewardorange'),
     ], [PN(0.0, 1.0, 'cholet_pangden', 'lacrose', 'turq', 0.05)], fabric='cloth.silk')
     parts_h = [
-        tower_hat(gid_h + '_turban', 0.150,
-                  lambda s: 0.96 + 0.17 * math.sin(s * math.pi * 0.78) - 0.10 * (s ** 2.0),
-                  turb_p, f=0.52, ease=0.020, rows=10, n=36),
-        crown_band(gid_h + '_turban_wrap', fold_p, f0=0.50, f1=0.76, ease=0.023, flare=0.009, rows=6, n=36),
+        _low_nape_tower_hat(gid_h + '_turban', 0.150,
+                            lambda s: 0.96 + 0.17 * math.sin(s * math.pi * 0.78) - 0.10 * (s ** 2.0),
+                            turb_p, f=0.56, f_low=0.14, ease=0.020),
+        crown_band(gid_h + '_turban_wrap', fold_p, f0=0.52, f1=0.76, ease=0.024, flare=0.009, rows=6, n=38),
     ]
     parts_h.extend(_goggles(
         gid_h, False,
@@ -878,9 +997,10 @@ def _build_b6_xan_glazier_steward(sex, body_id):
         PN(0.58, 1.0, 'glazier_vein_register', 'moonglass', 'alecappurple', 0.20),
         PN(0.42, 0.58, 'cholet_pangden', 'saffron', 'ebadindigo', 0.14),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_coat', TOP, KNEE + 0.02, 0.016, coat_p,
-                              n=48, rows=20, hang_from=WAIST - 0.02, flare=0.14,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    coat_pt = torso_tube(gid_t + '_coat', TOP, KNEE + 0.02, 0.016, coat_p,
+                         n=48, rows=20, hang_from=WAIST - 0.02, flare=0.14,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(coat_pt)
     parts_t.append(stand_collar(gid_t, P('ebadindigo', 0.03, [B('top', 0.0, 0.010, 'solid', 'stewardorange')],
                                          fabric='cloth.silk'), high=0.036))
 
@@ -889,7 +1009,8 @@ def _build_b6_xan_glazier_steward(sex, body_id):
         B('top', 0.0, 0.012, 'beads', 'brucitewhite', 'silver', 0.014),
         B('bottom', 0.0, 0.012, 'beads', 'brucitewhite', 'silver', 0.014),
     ], [PN(0.0, 1.0, 'beads', 'moonglass', 'stewardorange', 0.022)], fabric='beads.glass')
-    parts_t.extend(sash_with_tail(gid_t, steward_sash, steward_sash, ease=0.020, tail=0.30))
+    st_sash_pts = _proud_sash_with_tail(gid_t, steward_sash, steward_sash, [coat_pt], tail=0.30)
+    parts_t.extend(st_sash_pts)
 
     # Three Order-Blue enamel vein badges on left breast + brass Opal-Chip Click-Wheel at hip
     enam_p = P('orderblue', 0.01, [B('top', 0.0, 0.012, 'solid', 'brucitewhite'),
@@ -900,11 +1021,13 @@ def _build_b6_xan_glazier_steward(sex, body_id):
                                n=12, thick=0.006, rigid_joint='Spine2'))
     d_cw = np.array([-0.78, -0.62, 0.0])
     d_cw /= np.linalg.norm(d_cw)
-    p_cw = surface_out(spine_at(WAIST - 0.01), d_cw, 0.023, bvh=core.BVH_T)
-    parts_t.append(rosette(gid_t + '_opal_click_wheel', p_cw, d_cw, FRONT, 0.030,
-                           P('brass', 0.02, [B('top', 0.0, 0.5, 'xanadu_sun_wheel', 'moonglass', 'orderblue', 0.04)],
-                             fabric='metal.bronze'),
-                           n=16, thick=0.010, rigid_joint='Hips'))
+    p_cw = _snap_to_part(st_sash_pts[0], surface_out(spine_at(WAIST - 0.01), d_cw, 0.026, bvh=core.BVH_T), out_push=0.006)
+    cw_pt = rosette(gid_t + '_opal_click_wheel', p_cw, d_cw, FRONT, 0.030,
+                    P('brass', 0.02, [B('top', 0.0, 0.5, 'xanadu_sun_wheel', 'moonglass', 'orderblue', 0.04)],
+                      fabric='metal.bronze'),
+                    n=16, thick=0.010, rigid_joint='Hips')
+    cw_pt.no_conform = True
+    parts_t.append(cw_pt)
     sl_p = P('ebadindigo', 0.03, [
         B('bottom', 0.0, 0.065, 'cholet_pangden', 'lacrose', 'turq', 0.045),
     ], fabric='cloth.silk')
@@ -983,7 +1106,7 @@ def _build_b7_xan_glazier_cutter(sex, body_id):
         B('top', 0.0, 0.018, 'solid', 'brucitewhite'),
     ], fabric=COTTON)
     parts_h = [
-        turban(gid_h + '_work_turban', lime_p, f0=0.48, f1=1.06, bulge=0.036, ease=0.018),
+        _low_nape_turban(gid_h + '_work_turban', lime_p, bulge=0.036, high=1.08, f_brow=0.56, f_low=0.14, ease=0.018),
         sculpted_faceplate(gid_h + '_silica_veil', lime_p, f_top=0.42, f_bot=-0.05,
                            ease=0.013, span=0.45, rows=12, cols=21),
     ]
@@ -998,7 +1121,7 @@ def _build_b7_xan_glazier_cutter(sex, body_id):
     entries.append(assemble_garment(gid_h, 'Laitwal Cutter Lime-White Silica-Veil Turban & Opal Goggles',
                                     'head', culture, parts_h, covers_hair=True, covers_face=True))
 
-    # 2. TORSO: Hearth-waxed canvas long coat + pale fungus-leather glass-cutter's apron + amber lamp badge
+    # 2. TORSO: Hearth-waxed canvas long coat + pale fungus-leather glass-cutter's apron (+9.5mm proud) + amber lamp badge
     gid_t = f'xexp_{sex}_gcutter_coat'
     parts_t = []
     coat_p = P('charcoal', 0.05, [
@@ -1006,42 +1129,47 @@ def _build_b7_xan_glazier_cutter(sex, body_id):
     ], [
         PN(0.48, 0.52, 'buttons', 'brass', 'charcoal', 0.08, down=0.36),
     ], fabric='cloth.canvas.oiled')
-    parts_t.append(torso_tube(gid_t + '_wax_coat', TOP, KNEE - 0.04, 0.016, coat_p,
-                              n=46, rows=20, hang_from=WAIST - 0.02, flare=0.11,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
-    parts_t.append(collar(gid_t + '_collar', P('charcoal', 0.04, [B('top', 0.0, 0.008, 'solid', 'amber')],
-                                               fabric='cloth.canvas.oiled'), height=0.030, flare=0.010, ease=0.019))
+    wax_coat = torso_tube(gid_t + '_wax_coat', TOP, KNEE - 0.04, 0.016, coat_p,
+                          n=48, rows=20, hang_from=WAIST - 0.02, flare=0.11,
+                          group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    col_pt = collar(gid_t + '_collar', P('charcoal', 0.04, [B('top', 0.0, 0.008, 'solid', 'amber')],
+                                         fabric='cloth.canvas.oiled'), height=0.030, flare=0.010, ease=0.019)
+    sl_p = P('charcoal', 0.05, [
+        B('bottom', 0.0, 0.045, 'cholet_pangden', 'lacrose', 'turq', 0.04),
+    ], fabric='cloth.canvas.oiled')
+    slvs = sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.026, rows=9)
     apron_p = P('shroudoat', 0.05, [
         B('top', 0.0, 0.024, 'solid', 'taupe'),
         B('bottom', 0.0, 0.028, 'cholet_pangden', 'lacrose', 'turq', 0.05),
     ], [PN(0.15, 0.85, 'quilt', 'taupe', 'shroudoat', 0.12)], fabric='leather.buckskin')
-    parts_t.extend(tabard(gid_t + '_cutter_apron', KNEE + 0.06, CHEST + 0.02, apron_p,
-                          width=0.28, ease=0.023, front=True, back=False))
-    parts_t.append(band(gid_t + '_apron_halter', CHEST + 0.02, SHOULDER + 0.012, 0.022, 0.025,
-                        P('taupe', 0.05, fabric='leather.buckskin'), high=0.0, rows=3))
+    apron_pt = _proud_front_apron(gid_t + '_cutter_apron', KNEE + 0.06, CHEST + 0.02, apron_p, [wax_coat], width=0.28, clearance=0.0095)
+    halter_pt = _proud_band(gid_t + '_apron_halter', P('taupe', 0.05, fabric='leather.buckskin'),
+                            [wax_coat, col_pt, apron_pt] + slvs, width=0.026, high=0.0,
+                            z_bot=CHEST + 0.02, z_top=SHOULDER + 0.012, clearance=0.0088, n=56, rows=6)
+    parts_t.extend([wax_coat, col_pt, apron_pt, halter_pt])
 
-    # Amber lamp-code work badge at right collar + tool belt strictly outside apron (ease=0.036 > 0.023!)
+    # Amber lamp-code work badge at right collar + proud tool belt outside apron
     parts_t.append(rosette(gid_t + '_amber_lamp_badge', chest_front(TOP - 0.035, 0.024, x=-0.052),
                            FRONT, np.array([1.0, 0.0, 0.0]), 0.016,
                            P('amber', 0.01, [B('bottom', 0.0, 0.006, 'solid', 'brass')], fabric='beads.glass'),
                            n=12, thick=0.006, rigid_joint='Spine2'))
     belt_p = P('taupe', 0.05, [B('top', 0.0, 0.008, 'solid', 'brass'),
                                B('bottom', 0.0, 0.008, 'solid', 'brass')], fabric='leather.buckskin')
-    parts_t.extend(pouch_belt(gid_t, belt_p,
-                              P('yakbrown', 0.05, [B('top', 0.0, 0.02, 'solid', 'lacrose')], fabric='leather.buckskin'),
-                              ease=0.036))
+    pb_pts = _proud_pouch_belt(gid_t, belt_p,
+                               P('yakbrown', 0.05, [B('top', 0.0, 0.02, 'solid', 'lacrose')], fabric='leather.buckskin'),
+                               [wax_coat, apron_pt], clearance=0.0088)
+    parts_t.extend(pb_pts)
     # Potch-slicing diamond knife at right hip
     d_kn = np.array([-0.88, -0.46, 0.0])
     d_kn /= np.linalg.norm(d_kn)
-    p_kn = surface_out(spine_at(WAIST - 0.02), d_kn, 0.042, bvh=core.BVH_T)
-    parts_t.append(tube(gid_t + '_potch_knife',
-                        [p_kn + np.array([0.0, 0.0, 0.045]), p_kn - np.array([0.0, 0.0, 0.085])],
-                        0.009, P('steel', 0.02, [B('top', 0.0, 0.035, 'solid', 'amber')], fabric='metal.iron'),
-                        n=8, rigid_joint='Hips'))
-    sl_p = P('charcoal', 0.05, [
-        B('bottom', 0.0, 0.045, 'cholet_pangden', 'lacrose', 'turq', 0.04),
-    ], fabric='cloth.canvas.oiled')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.017, sl_p, ease_end=0.026, rows=9))
+    p_kn = _snap_to_part(pb_pts[0], surface_out(spine_at(WAIST - 0.02), d_kn, 0.042, bvh=core.BVH_T), out_push=0.006)
+    kn_pt = tube(gid_t + '_potch_knife',
+                 [p_kn + np.array([0.0, 0.0, 0.045]), p_kn - np.array([0.0, 0.0, 0.085])],
+                 0.009, P('steel', 0.02, [B('top', 0.0, 0.035, 'solid', 'amber')], fabric='metal.iron'),
+                 n=8, rigid_joint='Hips')
+    kn_pt.no_conform = True
+    parts_t.append(kn_pt)
+    parts_t.extend(slvs)
     entries.append(assemble_garment(gid_t, 'Laitwal Cutter Waxed Coat, Fungus-Leather Apron & Potch Knife',
                                     'torso', culture, parts_t))
 
@@ -1126,9 +1254,9 @@ def _build_b8_xan_saffron_prismarch(sex, body_id):
     ], [PN(0.0, 1.0, 'tocharian_wheel', 'gold', 'osaffron', 0.14)], fabric='cloth.silk')
     lappet_p = P('orderblue', 0.04, [B('bottom', 0.0, 0.018, 'solid', 'osaffron')], fabric='cloth.silk')
     parts_h = [
-        tower_hat(gid_h + '_pandita_mitre', 0.180,
-                  lambda s: 0.98 * (1.0 - 0.52 * (s ** 1.85)),
-                  mitre_p, f=0.52, ease=0.020, rows=11, n=36),
+        _low_nape_tower_hat(gid_h + '_pandita_mitre', 0.180,
+                            lambda s: 0.98 * (1.0 - 0.52 * (s ** 1.85)),
+                            mitre_p, f=0.56, f_low=0.14, ease=0.020),
         wing(gid_h + '_lappet_L', 1.0, 0.020, 0.115, lappet_p, rows=6, cols=7, rise=-0.03, curl=0.02, f=0.46),
         wing(gid_h + '_lappet_R', -1.0, 0.020, 0.115, lappet_p, rows=6, cols=7, rise=-0.03, curl=0.02, f=0.46),
     ]
@@ -1153,9 +1281,10 @@ def _build_b8_xan_saffron_prismarch(sex, body_id):
         PN(0.56, 1.0, 'tocharian_wheel', 'gold', 'orderblue', 0.22),
         PN(0.44, 0.56, 'tocharian_wheel', 'osaffron', 'omaroon', 0.18),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_chuba', TOP, ANKLE + 0.06, 0.015, chuba_p,
-                              n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    chuba_pt = torso_tube(gid_t + '_chuba', TOP, ANKLE + 0.06, 0.015, chuba_p,
+                          n=48, rows=22, hang_from=WAIST - 0.02, flare=0.17,
+                          group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
+    parts_t.append(chuba_pt)
     parts_t.append(stand_collar(gid_t, P('orderblue', 0.03, [B('top', 0.0, 0.010, 'solid', 'osaffron')],
                                          fabric='cloth.silk'), high=0.034))
     # Asymmetrical sleeves: Right luminous osaffron silk, Left orderblue/omaroon Prismarchy brocade
@@ -1171,12 +1300,16 @@ def _build_b8_xan_saffron_prismarch(sex, body_id):
         B('top', 0.0, 0.010, 'solid', 'osaffron'),
         B('bottom', 0.0, 0.010, 'solid', 'gold'),
     ], fabric='cloth.silk')
-    parts_t.extend(sash_with_tail(gid_t, cord_sash, cord_sash, ease=0.020, tail=0.30))
+    pr_sash_pts = _proud_sash_with_tail(gid_t, cord_sash, cord_sash, [chuba_pt], tail=0.30)
+    parts_t.extend(pr_sash_pts)
     # Three-Evidentials seal beads (jade, turquoise, amber) flush on front sash
     for ke, (xe, col_e) in enumerate(((-0.038, 'jade'), (0.0, 'godteal'), (0.038, 'amber'))):
-        parts_t.append(blob(f'{gid_t}_evidential_seal_{ke}', chest_front(WAIST - 0.005, 0.023, x=xe),
-                            (0.022, 0.014, 0.026), P(col_e, 0.01, fabric='beads.glass'),
-                            n=10, rows=4, out=FRONT, rigid_joint='Hips'))
+        ps_e = _snap_to_part(pr_sash_pts[0], chest_front(WAIST - 0.005, 0.026, x=xe), out_push=0.004)
+        ev_pt = blob(f'{gid_t}_evidential_seal_{ke}', ps_e,
+                     (0.022, 0.014, 0.026), P(col_e, 0.01, fabric='beads.glass'),
+                     n=10, rows=4, out=FRONT, rigid_joint='Hips')
+        ev_pt.no_conform = True
+        parts_t.append(ev_pt)
     entries.append(assemble_garment(gid_t, 'Qiblai Saffron-Prismarch Asymmetrical Chuba & 3-Evidentials Sash',
                                     'torso', culture, parts_t))
 
@@ -1402,8 +1535,8 @@ def _build_b10_xan_citadel_envoy(sex, body_id):
         B('bottom', 0.0, 0.010, 'solid', 'repblack'),
     ], [PN(0.0, 1.0, 'circuit_schematic', 'gold', 'bronze', 0.06)], fabric='metal.bronze')
     parts_h = [
-        tower_hat(gid_h + '_futou', 0.150, lambda s: 0.96 + 0.06 * math.sin(s * math.pi),
-                  futou_p, f=0.52, ease=0.019, rows=10, n=36),
+        _low_nape_tower_hat(gid_h + '_futou', 0.150, lambda s: 0.96 + 0.06 * math.sin(s * math.pi),
+                            futou_p, f=0.56, f_low=0.14, ease=0.019),
         wing(gid_h + '_filigree_wing_L', 1.0, 0.125, 0.038, wing_p, rows=5, cols=9, rise=0.015, curl=0.015, f=0.66),
         wing(gid_h + '_filigree_wing_R', -1.0, 0.125, 0.038, wing_p, rows=5, cols=9, rise=0.015, curl=0.015, f=0.66),
     ]
@@ -1430,46 +1563,52 @@ def _build_b10_xan_citadel_envoy(sex, body_id):
         PN(0.62, 1.0, 'circuit_schematic', 'celadon', 'repblack', 0.22),
         PN(0.38, 0.62, 'xanadu_mosaic', 'porcelain', 'celadon', 0.20),
     ], fabric='cloth.silk')
-    parts_t.append(torso_tube(gid_t + '_court_robe', TOP, ANKLE + 0.06, 0.017, robe_p,
-                              n=50, rows=22, hang_from=WAIST - 0.02, flare=0.17,
-                              group_below=CROTCH + 0.02, hull_from=CHEST + 0.02))
+    robe_pt = torso_tube(gid_t + '_court_robe', TOP, ANKLE + 0.06, 0.017, robe_p,
+                         n=50, rows=22, hang_from=WAIST - 0.02, flare=0.17,
+                         group_below=CROTCH + 0.02, hull_from=CHEST + 0.02)
     fox_p = P('lilywhite', 0.08, [
         B('bottom', 0.0, 0.020, 'snowleopard_pelage', 'charcoal', 'snowleopard', 0.08),
     ], fabric='fur.sable.sheared')
-    parts_t.append(collar_disc(gid_t + '_fox_pelerine', 0.086, fox_p,
-                               drop=0.068, rows=8, scallop=0.05, ease=0.021))
-    parts_t.append(pauldron(gid_t + '_fox_sh_L', L, fox_p, reach=0.31, ease=0.024, flare_end=0.96))
-    parts_t.append(pauldron(gid_t + '_fox_sh_R', R, fox_p, reach=0.31, ease=0.024, flare_end=0.96))
+    fox_col = collar_disc(gid_t + '_fox_pelerine', 0.086, fox_p,
+                          drop=0.068, rows=8, scallop=0.05, ease=0.021)
+    fox_l = pauldron(gid_t + '_fox_sh_L', L, fox_p, reach=0.31, ease=0.024, flare_end=0.96)
+    fox_r = pauldron(gid_t + '_fox_sh_R', R, fox_p, reach=0.31, ease=0.024, flare_end=0.96)
+    sl_p = P('repblack', 0.03, [
+        B('bottom', 0.0, 0.075, 'circuit_schematic', 'celadon', 'bronze', 0.05),
+    ], fabric='cloth.silk')
+    slvs = sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.028, rows=10, wide=True)
 
     # Sultan's Hall-of-Gifts diplomatic sash + jade Hall-of-Audience tally-tablet + Yusar induction cell-loupe
     gifts_sash = P('pomegranate', 0.03, [
         B('top', 0.0, 0.008, 'solid', 'gold'),
         B('bottom', 0.0, 0.008, 'solid', 'gold'),
     ], [PN(0.0, 1.0, 'xanadu_sun_wheel', 'gold', 'pomegranate', 0.07)], fabric='cloth.silk')
-    parts_t.append(band(gid_t + '_hall_of_gifts_sash', WAIST + 0.01, SHOULDER + 0.012, 0.052, 0.022,
-                        gifts_sash, high=math.pi * 0.45, rows=5))
-    parts_t.append(torso_tube(gid_t + '_obi_belt', WAIST + 0.038, WAIST - 0.038, 0.021,
-                              P('celadon', 0.03, [B('top', 0.0, 0.01, 'solid', 'bronze'),
-                                                  B('bottom', 0.0, 0.01, 'solid', 'bronze')], fabric='cloth.silk'),
-                              rows=5, n=42, hull_from=WAIST + 0.08, role='belt'))
+    sash_pt = _proud_crossed_sash(gid_t + '_hall_of_gifts_sash', gifts_sash, [robe_pt, fox_col, fox_l, fox_r] + slvs,
+                                  width=0.054, clearance=0.0090)
+    obi_pt = _proud_belt(gid_t + '_obi_belt', WAIST - 0.040, WAIST + 0.038,
+                         P('celadon', 0.03, [B('top', 0.0, 0.01, 'solid', 'bronze'),
+                                             B('bottom', 0.0, 0.01, 'solid', 'bronze')], fabric='cloth.silk'),
+                         [robe_pt, sash_pt], clearance=0.0088)
+    parts_t.extend([robe_pt, fox_col, fox_l, fox_r, sash_pt, obi_pt])
     d_tab = np.array([0.76, -0.65, 0.0])
     d_tab /= np.linalg.norm(d_tab)
-    p_tab = surface_out(spine_at(WAIST - 0.015), d_tab, 0.024, bvh=core.BVH_T)
-    parts_t.append(_box(gid_t + '_jade_tally_tablet', p_tab - np.array([0.0, 0.0, 0.045]), d_tab,
-                        0.046, 0.115, 0.012,
-                        P('jade', 0.02, [B('top', 0.0, 0.018, 'solid', 'gold')], fabric='beads.glass'),
-                        rigid_joint='Hips'))
+    p_tab = _snap_to_part(obi_pt, surface_out(spine_at(WAIST - 0.015), d_tab, 0.026, bvh=core.BVH_T), out_push=0.006)
+    tab_pt = _box(gid_t + '_jade_tally_tablet', p_tab - np.array([0.0, 0.0, 0.045]), d_tab,
+                  0.046, 0.115, 0.012,
+                  P('jade', 0.02, [B('top', 0.0, 0.018, 'solid', 'gold')], fabric='beads.glass'),
+                  rigid_joint='Hips')
+    tab_pt.no_conform = True
+    parts_t.append(tab_pt)
     d_lp = np.array([-0.76, -0.65, 0.0])
     d_lp /= np.linalg.norm(d_lp)
-    p_lp = surface_out(spine_at(WAIST - 0.015), d_lp, 0.024, bvh=core.BVH_T)
-    parts_t.append(rosette(gid_t + '_induction_loupe', p_lp, d_lp, FRONT, 0.026,
-                           P('cybercyan', 0.01, [B('top', 0.0, 0.012, 'solid', 'bronze')],
-                             fabric='glass.moonglass.leaded'),
-                           n=12, thick=0.010, rigid_joint='Hips'))
-    sl_p = P('repblack', 0.03, [
-        B('bottom', 0.0, 0.075, 'circuit_schematic', 'celadon', 'bronze', 0.05),
-    ], fabric='cloth.silk')
-    parts_t.extend(sleeves(gid_t, 'wrist', 0.018, sl_p, ease_end=0.028, rows=10, wide=True))
+    p_lp = _snap_to_part(obi_pt, surface_out(spine_at(WAIST - 0.015), d_lp, 0.026, bvh=core.BVH_T), out_push=0.006)
+    lp_pt = rosette(gid_t + '_induction_loupe', p_lp, d_lp, FRONT, 0.026,
+                    P('cybercyan', 0.01, [B('top', 0.0, 0.012, 'solid', 'bronze')],
+                      fabric='glass.moonglass.leaded'),
+                    n=12, thick=0.010, rigid_joint='Hips')
+    lp_pt.no_conform = True
+    parts_t.append(lp_pt)
+    parts_t.extend(slvs)
     entries.append(assemble_garment(gid_t, 'Citadel Eternian Celadon Circuit-Maze Robe & Fox Pelerine',
                                     'torso', culture, parts_t))
 

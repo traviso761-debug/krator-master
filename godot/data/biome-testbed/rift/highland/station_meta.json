@@ -1,0 +1,55 @@
+{
+  "biome": "rift",
+  "station": "highland",
+  "page": "biomes/rift/dist/rift-highland.html",
+  "box": [
+    -2536,
+    176,
+    -2056,
+    656
+  ],
+  "hero_view": {
+    "name": "The cloud foot",
+    "pos": [
+      -2508,
+      225.7,
+      300
+    ],
+    "target": [
+      -1800,
+      340.05,
+      600
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cloud foot",
+      "pos": [
+        -2508,
+        225.7,
+        300
+      ],
+      "target": [
+        -1800,
+        340.05,
+        600
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 92,
+    "instances": 47366,
+    "buckets": 12,
+    "triangles": 117257,
+    "materials": 41,
+    "textures": 32,
+    "records": 318,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

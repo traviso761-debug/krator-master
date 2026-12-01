@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "gorge",
+  "page": "biomes/riftrim/dist/riftrim-gorge.html",
+  "box": [
+    320,
+    -1952,
+    800,
+    -1472
+  ],
+  "hero_view": {
+    "name": "Mist frills on the shoulder",
+    "pos": [
+      557.39,
+      2117.27,
+      -1701
+    ],
+    "target": [
+      572.69,
+      2122.61,
+      -1722.02
+    ],
+    "agl": 9.3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Mist frills on the shoulder",
+      "pos": [
+        557.39,
+        2117.27,
+        -1701
+      ],
+      "target": [
+        572.69,
+        2122.61,
+        -1722.02
+      ],
+      "agl": 9.3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 9470,
+    "buckets": 3,
+    "triangles": 17856,
+    "materials": 24,
+    "textures": 21,
+    "records": 96,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

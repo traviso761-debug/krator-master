@@ -1,0 +1,55 @@
+{
+  "biome": "godthrone",
+  "station": "rim",
+  "page": "biomes/godthrone/dist/godthrone-rim.html",
+  "box": [
+    -440,
+    -1608,
+    40,
+    -1128
+  ],
+  "hero_view": {
+    "name": "The crest",
+    "pos": [
+      -310.97,
+      10904.1,
+      -1580
+    ],
+    "target": [
+      -18.69,
+      10901.72,
+      611.83
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The crest",
+      "pos": [
+        -310.97,
+        10904.1,
+        -1580
+      ],
+      "target": [
+        -18.69,
+        10901.72,
+        611.83
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 982,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 1,
+    "textures": 1,
+    "records": 3,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

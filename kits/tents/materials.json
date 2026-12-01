@@ -771,6 +771,524 @@
    "specular": 0.3,
    "mapOnly": true,
    "size": 256
+  },
+  "f_ceramic": {
+   "lib": "ceramic.terracotta",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_terracotta": {
+   "lib": "ceramic.terracotta",
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.56
+   },
+   "roughLift": 0.3,
+   "specular": 0.25
+  },
+  "f_leather": {
+   "lib": "leather.cuir_bouilli",
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.55
+   },
+   "roughLift": 0.25,
+   "specular": 0.35
+  },
+  "f_fur": {
+   "lib": "fur.wolf",
+   "scale": [
+    0.32,
+    0.32
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.56
+   },
+   "roughLift": 0.4,
+   "specular": 0.15
+  },
+  "f_reed": {
+   "lib": "fibre.reedmat",
+   "scale": [
+    0.5,
+    0.5
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_plaster": {
+   "lib": "earth.floor.packed",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_plank": {
+   "lib": "wood.lamppost",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_mahogany": {
+   "lib": "wood.mahogany",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.5,
+    "mean": 0.5
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_jade": {
+   "lib": "stone.amazonite",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_obsidian": {
+   "lib": "stone.obsidian",
+   "scale": [
+    0.5,
+    0.5
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.4,
+    "mean": 0.4
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_shell": {
+   "lib": "shell.conch",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.65
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_nacre": {
+   "lib": "shell.nacre",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.65
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_glass": {
+   "lib": "glass.clear",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_glow": {
+   "lib": "patterns/common/lantern-horn",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.4,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_thatch": {
+   "lib": "roof.thatch",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_bark": {
+   "lib": "bark.bark_brown_01",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_rust": {
+   "lib": "metal.rusty_metal_04",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.5
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_concrete": {
+   "lib": "concrete.board",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_plastic": {
+   "lib": "plastic.moulded",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.65
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_antler": {
+   "lib": "bone.antler",
+   "scale": [
+    0.28,
+    0.28
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.62
+   },
+   "roughLift": 0.3,
+   "specular": 0.25
+  },
+  "f_tallow": {
+   "lib": "wax.tallow",
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.75
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "f_ivory": {
+   "lib": "bone.ivory",
+   "scale": [
+    0.32,
+    0.32
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.64
+   },
+   "roughLift": 0.2,
+   "specular": 0.35
+  },
+  "f_carapace": {
+   "lib": "leather.chitin.carapace",
+   "scale": [
+    0.34,
+    0.34
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.56
+   },
+   "roughLift": 0.2,
+   "specular": 0.38
+  },
+  "f_horn": {
+   "lib": "bone.horn",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.58
+   },
+   "roughLift": 0.25,
+   "specular": 0.32
+  },
+  "f_chaosStone": {
+   "lib": "rock.basalt.vesicular",
+   "scale": [
+    0.55,
+    0.55
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.52
+   },
+   "roughLift": 0.35,
+   "specular": 0.22
+  },
+  "f_adobe": {
+   "lib": "earth.adobe",
+   "scale": [
+    0.65,
+    0.65
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.6
+   },
+   "roughLift": 0.4,
+   "specular": 0.18
+  },
+  "f_bronzePatina": {
+   "lib": "metal.bronze.verdigris",
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.56
+   },
+   "roughLift": 0.15,
+   "specular": 0.48
+  },
+  "f_malachite": {
+   "lib": "rock.malachite",
+   "scale": [
+    0.28,
+    0.28
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.55
+   },
+   "roughLift": 0.15,
+   "specular": 0.42
+  },
+  "f_turquoise": {
+   "lib": "rock.turquoise.vein",
+   "scale": [
+    0.28,
+    0.28
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.58
+   },
+   "roughLift": 0.18,
+   "specular": 0.4
+  },
+  "f_slate": {
+   "lib": "wall.slate.coursed",
+   "scale": [
+    0.55,
+    0.55
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.52
+   },
+   "roughLift": 0.3,
+   "specular": 0.25
+  },
+  "f_brass": {
+   "lib": "metal.brass.braid",
+   "scale": [
+    0.28,
+    0.28
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.62
+   },
+   "roughLift": 0.05,
+   "specular": 0.5
+  },
+  "f_rosewood": {
+   "lib": "wood.carved.reddish",
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.54
+   },
+   "roughLift": 0.2,
+   "specular": 0.38
+  },
+  "f_larch": {
+   "lib": "wood.weathered_brown_planks",
+   "scale": [
+    0.55,
+    0.55
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.55
+   },
+   "roughLift": 0.32,
+   "specular": 0.25
+  },
+  "f_burlap": {
+   "lib": "cloth.weave.burlap",
+   "scale": [
+    0.26,
+    0.26
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.58
+   },
+   "roughLift": 0.38,
+   "specular": 0.18
+  },
+  "f_wool": {
+   "lib": "cloth.wool.fulled",
+   "scale": [
+    0.32,
+    0.32
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.58
+   },
+   "roughLift": 0.38,
+   "specular": 0.18
+  },
+  "f_felt": {
+   "lib": "cloth.felt.boiled",
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.6
+   },
+   "roughLift": 0.38,
+   "specular": 0.18
+  },
+  "f_water": {
+   "lib": "ice.glacier.verdigris",
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.62
+   },
+   "roughLift": 0.08,
+   "specular": 0.48
   }
  }
 }

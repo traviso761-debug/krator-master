@@ -449,7 +449,9 @@ static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instan
 	var kind: String = m["kind"]
 	if kind == "leaf":
 		sm.shader = FOLIAGE
-		sm.set_shader_parameter("alpha_test", float(m["alphaTest"]) if float(m["alphaTest"]) > 0.0 else 0.42)
+		var opt_at := float(o["alphaTest"]) if o.get("alphaTest") != null else 0.0
+		var raw_at := float(m["alphaTest"]) if m.get("alphaTest") != null else 0.0
+		sm.set_shader_parameter("alpha_test", opt_at if opt_at > 0.05 else (raw_at if raw_at > 0.05 else 0.42))
 		sm.set_shader_parameter("sway_a", float(o.get("swayA", 0.06)) if o.get("swayA") != null else 0.06)
 		sm.set_shader_parameter("sway_axis", int(o.get("axis", 0)) if o.get("axis") != null else 0)
 		sm.set_shader_parameter("use_an", bool(o.get("aN", false)))
@@ -538,7 +540,8 @@ static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instan
 # additive) as the anim shader's uniforms, rounded as three writes them into its GLSL (toFixed)
 static func anim_material(sm: ShaderMaterial, o: Dictionary) -> void:
 	sm.shader = ANIM_ADD if o.get("basic") and o.get("additive") else ANIM
-	sm.set_shader_parameter("mode", {"orbit": 0, "flit": 1, "walk": 2}.get(str(o.get("mode", "orbit")), 0))
+	var mode_id: int = int({"orbit": 0, "flit": 1, "walk": 2, "breath": 3}.get(str(o.get("mode", "orbit")), 3))
+	sm.set_shader_parameter("mode", mode_id)
 	sm.set_shader_parameter("billboard", bool(o.get("billboard", false)))
 	var fl = o.get("flap")
 	sm.set_shader_parameter("flap_on", fl is Dictionary)
@@ -553,3 +556,9 @@ static func anim_material(sm: ShaderMaterial, o: Dictionary) -> void:
 		sm.set_shader_parameter("legs_top", snappedf(float(lg.get("top", 0.5) if lg.get("top") else 0.5), 0.001))
 		sm.set_shader_parameter("legs_amp", snappedf(amp, 0.001))
 		sm.set_shader_parameter("legs_lift", snappedf(amp * 0.35, 0.001))
+	var br = o.get("breath")
+	if mode_id == 3 and br is Dictionary and sm.shader == ANIM:
+		var sh_id: int = int({"bulge": 1, "stream": 2, "fold": 3}.get(str(br.get("shape", "bulge")), 1))
+		sm.set_shader_parameter("breath_shape", sh_id)
+		sm.set_shader_parameter("breath_amp", float(br.get("amp", 0.05) if br.get("amp") != null else 0.05))
+		sm.set_shader_parameter("breath_albedo", float(br.get("albedo", 0.0) if br.get("albedo") != null else 0.0))

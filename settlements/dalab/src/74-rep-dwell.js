@@ -75,7 +75,7 @@ function buildHlRepPoorA(G,o){reseed(20101+(o.v|0));const W=6.4,D=6.8,H=2.7,F=.4
  vnWin(0,F+H+.9,D/2+.02,0,.55,.6,'open','hPaint',trim);                                      // attic window in the gable
  vnDoor(W/2,F,1.3,Math.PI/2,.95,1.9,'vWood',log,hC(0x6a5040),false);
  vB('vWood',W/2+.8,F-.2,1.3,1.6,.2,1.9,0,log);vnStairs(W/2+1.9,0,1.3,Math.PI/2,1.1,F,3,'vWood',log);   // porch deck + steps
- for(const s of[-1,1])vPst('vPost',W/2+1.45,F,1.3+s*.85,.08,2.2,log);vnShedRoof(W/2+.9,F+2.2,1.3,1.8,2,.35,-Math.PI/2,'vShingleB',sh,.2,.1);
+ for(const s of[-1,1])vPst('vPost',W/2+1.45,F,1.3+s*.85,.08,2.2,log);vnShedRoof(W/2+.9,F+2.2,1.3,2,1.8,.35,Math.PI/2,'vShingleB',sh,.2,.1);
  if(rng()<.6){kput('vSheet',[-1.2,F+H+1.3,-1.1],vQ(Math.PI,-Math.atan(1.25),0),[2.2,1.6,1],null);}   // a salvage sheet over a leak (the Iziz note)
  hnStoneChimney(-1.2,F+H+.6,-.9,2.1,.6);
  hnWoodpile(-W/2-.8,0,-.6,Math.PI/2,2.6,1.4);vnBarrel(W/2+.9,0,-1.9,.35,.9,log);
@@ -89,7 +89,7 @@ function buildHlRepPoorB(G,o){reseed(20111+(o.v|0));const W=8.2,D=5.4,H=2.6,F=.3
  for(let k=0;k<4;k++)beam('vWood',[-W/2-.4+k*(W+.8)/3,F+H+.35,-D/2-.5],[-W/2-.4+k*(W+.8)/3,F+H+.35,D/2+.5],.08,.08,log);   // roof poles laid over the plank
  vnDoor(-1.2,F,D/2,0,.95,1.9,'vWood',log,hC(0x5a4a3a),false);hnNal(1.4,F+.95,D/2,0,.75,.95,'shut',trim);hnNal(-3.1,F+.95,D/2,0,.7,.9,'open',trim);
  // lean-to workshop: board walls, salvage roof
- vnFrame(W/2+1.4,0,0,2.6,2.3,D-.6,0,log,.1);vB('vWood',W/2+1.4,0,-D/2+.4,2.6,2.2,.1,0,log);vnShedRoof(W/2+1.4,2.3,0,2.8,D-.2,.6,Math.PI/2,'vCorr',null,.3,.1);
+ vnFrame(W/2+1.4,0,0,2.6,2.3,D-.6,0,log,.1);vB('vWood',W/2+1.4,0,-D/2+.4,2.6,2.2,.1,0,log);vnShedRoof(W/2+1.4,2.3,0,D-.2,2.8,.6,Math.PI/2,'vCorr',null,.3,.1);
  vnPatch(W/2+2.7,0,0,Math.PI/2,D-.8,2.1,2);vnCrate(W/2+1.2,0,1,.8,.2);vnBarrel(W/2+2,0,-.8,.3,.8,log);
  hnStoneChimney(2.6,F+H+.3,-.6,2.2,.55);vnDryingRack(-W/2-1.3,0,1.2,Math.PI/2,2.6);vnFolk(0,D/2+2.4,2,1.5);}
 
@@ -193,7 +193,7 @@ function buildHlRepPoorC(G,o){reseed(20121+(o.v|0));const N=3,U=3.8,W=U*N,D=5,F=
  hnRARoofPatch('vRustB',0,Y,0,0,sp,P,-1,rr(-2,2),1.5,2.2,1.6);
  // yard life: a drying line, hand cart, water butt, a bamboo lean-to store at the end
  vnDryingRack(1,0,-D/2-1.6,0,4);vnWaterButt(W/2+.6,0,D/2-.8,.38,.95);
- {const lx=-W/2-1.1;hnBambooBox(lx,0,0,1.9,2.1,D-1,0,bam,mat);vnShedRoof(lx,2.1,0,2.1,D-.6,.35,-Math.PI/2,'vCorr',null,.25,.08);hnWoodpile(lx-1.3,0,0,Math.PI/2,2.6,1.2);}
+ {const lx=-W/2-1.1;hnBambooBox(lx,0,0,1.9,2.1,D-1,0,bam,mat);vnShedRoof(lx,2.1,0,D-.6,2.1,.35,-Math.PI/2,'vCorr',null,.25,.08);hnWoodpile(lx-1.3,0,0,Math.PI/2,2.6,1.2);}
  {const cx=W/2+1.4,cz=1.2;vB('vWood',cx,.55,cz,1,.08,1.6,.25,log);for(const s of[-1,1]){const p=loc(cx,cz,s*.58,.2,.25);kput('vHoop',[p[0],.42,p[1]],qEuler(0,.25+Math.PI/2,0),[.42,.42,1.4],hC(0x3a3028));}
   for(const s of[-1,1]){const a=loc(cx,cz,s*.3,-.8,.25),b=loc(cx,cz,s*.3,-1.9,.25);beam('vWood',[a[0],.6,a[1]],[b[0],.15,b[1]],.05,.05,log);}}
  vnFolk(0,D/2+3.4,3,2.5);}

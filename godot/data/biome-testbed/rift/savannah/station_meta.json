@@ -1,0 +1,55 @@
+{
+  "biome": "rift",
+  "station": "savannah",
+  "page": "biomes/rift/dist/rift-savannah.html",
+  "box": [
+    104,
+    1040,
+    584,
+    1520
+  ],
+  "hero_view": {
+    "name": "Krator rising",
+    "pos": [
+      132,
+      20.8,
+      1492
+    ],
+    "target": [
+      1890,
+      1300,
+      590
+    ],
+    "agl": 18.48,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Krator rising",
+      "pos": [
+        132,
+        20.8,
+        1492
+      ],
+      "target": [
+        1890,
+        1300,
+        590
+      ],
+      "agl": 18.48,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 105,
+    "instances": 15029,
+    "buckets": 6,
+    "triangles": 11480,
+    "materials": 35,
+    "textures": 27,
+    "records": 108,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

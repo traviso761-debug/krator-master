@@ -11,6 +11,30 @@
 
 const mcTmpM=new THREE.Matrix4(),mcTmpS=new THREE.Vector3();
 
+function mcRecordRimGap(x0,x1,z0,z1,y){
+ if(CURREC&&CURREC._mcRimGaps){
+  CURREC._mcRimGaps.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),y});
+ }
+}
+
+const mcDefBase=defBuilding;
+defBuilding=function(d){
+ const inner=d.build;
+ if(inner){
+  d.build=function(o){
+   const prevRims=CURREC?CURREC._mcRims:null,prevGaps=CURREC?CURREC._mcRimGaps:null;
+   if(CURREC){CURREC._mcRims=[];CURREC._mcRimGaps=[];}
+   try{
+    inner.call(this,o);
+    if(CURREC&&CURREC._mcRims&&CURREC._mcRims.length)mcFlushSkywellRims(CURREC._mcRims,CURREC._mcRimGaps||[]);
+   }finally{
+    if(CURREC){CURREC._mcRims=prevRims;CURREC._mcRimGaps=prevGaps;}
+   }
+  };
+ }
+ return mcDefBase(d);
+};
+
 function mcNoCut(fn){const keep=CUTC;CUTC=[keep[0],keep[1],keep[2],0];try{fn();}finally{CUTC=keep;}}
 
 function mcBelowGrade(fn){const keepSB=SB;SB=null;try{mcNoCut(()=>svNoWalk(fn));}finally{SB=keepSB;}}
@@ -192,6 +216,7 @@ function mcStair(x0,y0,z0,x1,y1,z1,w,o){
   const ux=dx/run,uz=dz/run;
   wkPad(x0-ux*.38,z0-uz*.38,Math.max(1.15,w),Math.max(1.15,w),y0);
   wkPad(x1+ux*.38,z1+uz*.38,Math.max(1.15,w),Math.max(1.15,w),y1);
+  mcRecordRimGap(x1-w*.7-.45,x1+w*.7+.45,z1-w*.7-.45,z1+w*.7+.45,y1);
  });
 }
 
@@ -385,7 +410,49 @@ function mcWallRing(x0,z0,x1,z1,y0,h,o){
  mcRoom(x0,z0,x1,z1,y0,h,o);
 }
 
-/* Fired-brick or dressed-dolomite sky-well & roof-terrace safety parapet (strictly svNoWalk & non-blocking by default). */
+/* Fired-brick or dressed-dolomite sky-well & roof-terrace safety parapet (strictly svNoWalk & non-blocking by default).
+   Deferred until end of defBuilding so mcCourtyardStair, mcStair, and mcTerraceLink automatically cut aligned terrace landing openings. */
+function mcDrawSkywellRim(r,gaps){
+ const x0=r.x0,z0=r.z0,x1=r.x1,z1=r.z1,yBench=r.yBench,L=r.L,yaw=r.yaw,h=r.h,t=r.t;
+ const mx=(x0+x1)/2,mz=(z0+z1)/2,tx=(x1-x0)/L,tz=(z1-z0)/L;
+ const cuts=[];
+ for(const g of (gaps||[])){
+  if(Math.abs(g.y-yBench)>.45)continue;
+  let t0=-L/2,t1=L/2,ok=true;
+  for(const [p0,d,b0,b1] of [[mx,tx,g.x0,g.x1],[mz,tz,g.z0,g.z1]]){
+   if(Math.abs(d)<1e-6){if(p0<b0||p0>b1){ok=false;break;}}
+   else{const a=(b0-p0)/d,b=(b1-p0)/d;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));}
+  }
+  if(ok&&t1>t0-.05){const mid=(t0+t1)/2,hw=Math.max((t1-t0)/2+.14,.74);cuts.push([mid-hw,mid+hw]);}
+ }
+ if(!cuts.length&&r.skipMid){
+  if(Array.isArray(r.skipMid))cuts.push([r.skipMid[0]-r.skipMid[1],r.skipMid[0]+r.skipMid[1]]);
+  else cuts.push([-r.skipMid,r.skipMid]);
+ }
+ cuts.sort((a,b)=>a[0]-b[0]);
+ const spans=[];let cur=-L/2;
+ for(const [ca,cb] of cuts){if(ca>cur+.25)spans.push([cur,Math.min(L/2,ca)]);cur=Math.max(cur,cb);}
+ if(L/2>cur+.25)spans.push([cur,L/2]);
+ W(mx,0,mz,yaw,()=>{
+  svNoWalk(()=>{
+   for(const [sa,sb] of spans){
+    const sl=sb-sa;if(sl<.25)continue;
+    const sc=(sa+sb)/2;
+    box(r.bodyMk,sc,yBench+.025,0,sl,.16,t,r.bodyCol);
+    const nP=Math.max(2,Math.round(sl/.95)+1);
+    for(let i=0;i<nP;i++){
+     const px=lerp(sa+.12,sb-.12,nP===1?.5:i/(nP-1));
+     box(r.bodyMk,px,yBench+.185,0,.22,h-.27,t-.02,r.bodyCol);
+    }
+    box(r.capMk,sc,yBench+h-.085,0,sl+.04,.085,t+.06,r.capCol);
+   }
+  });
+  if(r.block){
+   for(const [sa,sb] of spans){if(sb-sa>=.25)mcWallBlock((sa+sb)/2,yBench,0,sb-sa,h,.22,0);}
+  }
+ });
+}
+function mcFlushSkywellRims(rims,gaps){for(const r of rims)mcDrawSkywellRim(r,gaps);}
 function mcSkywellRim(x0,z0,x1,z1,yBench,o){
  o=o||{};
  const L=Math.hypot(x1-x0,z1-z0);
@@ -393,24 +460,9 @@ function mcSkywellRim(x0,z0,x1,z1,yBench,o){
  const yaw=Math.atan2(z0-z1,x1-x0),h=o.h==null?.76:o.h,t=o.t==null?.24:o.t;
  const bodyMk=o.mk||(o.style==='bonduwe'?'dolomite':'kilnbrick'),bodyCol=P(bodyMk);
  const capMk=o.capMk||(o.style==='bonduwe'?'basalt':'dolomite'),capCol=P(capMk);
- W((x0+x1)/2,0,(z0+z1)/2,yaw,()=>{
-  svNoWalk(()=>{
-   const spans=o.skipMid?[[-L/2,-o.skipMid],[o.skipMid,L/2]]:[[-L/2,L/2]];
-   for(const [sa,sb] of spans){
-    const sl=sb-sa;if(sl<.25)continue;
-    const sc=(sa+sb)/2;
-    box(bodyMk,sc,yBench+.025,0,sl,.16,t,bodyCol);
-    /* Open brick/stone lattice piers along the sky-well rim for steppe wind & courtyard sightlines */
-    const nP=Math.max(2,Math.round(sl/.95)+1);
-    for(let i=0;i<nP;i++){
-     const px=lerp(sa+.12,sb-.12,nP===1?.5:i/(nP-1));
-     box(bodyMk,px,yBench+.185,0,.22,h-.27,t-.02,bodyCol);
-    }
-    box(capMk,sc,yBench+h-.085,0,sl+.04,.085,t+.06,capCol);
-   }
-  });
-  if(o.block)mcWallBlock(0,yBench,0,L,h,.22,0);
- });
+ const rec={x0,z0,x1,z1,yBench,L,yaw,h,t,bodyMk,bodyCol,capMk,capCol,skipMid:o.skipMid,block:!!o.block};
+ if(CURREC&&CURREC._mcRims)CURREC._mcRims.push(rec);
+ else mcDrawSkywellRim(rec,[]);
 }
 
 /* Complete hollowed Yaodong / Bonduwe Loess Vault-Bank Wing [x0..x1, z0..z1] rising from y0 to yBench = y0 + hBank:
@@ -446,6 +498,7 @@ function mcTerraceLink(cx,cz,yBench,w,d,o){
   box(mk,cx,yBench-.19,cz,w-.08,.16,d-.08,P(mk));
  });
  wkPad(cx,cz,Math.max(1.4,w),Math.max(1.4,d),yBench);
+ mcRecordRimGap(cx-w/2-.35,cx+w/2+.35,cz-d/2-.58,cz+d/2+.58,yBench);
 }
 
 /* Bracketed dark-cedar & dolomite sunken-arcade shelter gallery (open to KWALK, block: false). */

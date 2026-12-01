@@ -67,7 +67,7 @@ function buildDalabBathhouse(G,o){reseed(8831+(o.v|0));const R=5.2,H=3.8,CW=22,C
   for(let k=0;k<5;k++)kput('dGlow',[rr(-3.5,3.5),.7+rr(0,.5),pz+rr(-2,2)],null,[1.2,.5,1.2],vC(0xdfe8e4));                      // steam
   for(const x of[-7,7]){vB('vStone',x,0,pz,1.4,.5,5,0,st);for(const z of[-2,0,2])dnJar(x,.5,pz+z,.24);}
   for(let k=0;k<5;k++){vPst('vPostS',-CW/2+2.2,0,-CD/2+4+k*2.6,.24,3.0,st);}vB('vWood',-CW/2+2.2,3.0,-CD/2+4+5.2,.4,.25,12,0,wood);
-  vnShedRoof(-CW/2+3.4,3.2,-CD/2+9.2,2.6,12,.7,Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);}
+  vnShedRoof(-CW/2+1.2,2.55,-CD/2+9.2,12,2.6,.7,-Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);}
  vnPaving(0,.02,CD/2-3,10,4,0,st,10);dnFirePit(CW/2-4,0,CD/2-4,.6);dnChecker(0,.03,hz+R+1.0,5,1.6,0);
  dnStele(-4.5,0,CD/2+1.6,0,2.4,st,true);dnStele(4.5,0,CD/2+1.6,0,2.4,st,true);
  dnFolk(0,CD/2+4,3,1.6);dnFolk(3,hz+R+4.4,2,1.2);}
@@ -104,7 +104,7 @@ function buildDalabInn(G,o){reseed(8851+(o.v|0));const CW=27,CD=24;const wood=dC
  // the stalls: a lean-to along the +x wall, lizards tethered in them
  {const sx=CW/2-2.6;for(let k=0;k<4;k++){const z=-CD/2+5+k*3.6;vPst('vPost',sx-2.4,0,z,.11,2.2,wood);vB('vWood',sx-1.2,0,z+1.8,2.6,1.1,.12,0,wood);
    if(k<3)dnAnimal('lizard',sx-1.2,0,z,rr(-.4,.4)-Math.PI/2,rr(1.1,1.5),{c:dCol([0x8a4a2a,0x6a5a2a,0x4f4f36])});}
-  vnShedRoof(sx-1.2,2.3,-CD/2+9.6,3.2,14.4,.7,Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);vB('vWood',sx-2.4,2.2,-CD/2+9.6,.16,.16,14.4,0,wood);
+  vnShedRoof(sx-1.2,2.3,-CD/2+9.6,14.4,3.2,.7,-Math.PI/2,'vShingleB',dCol(DPAL.shingle),.3,.2);vB('vWood',sx-2.4,2.2,-CD/2+9.6,.16,.16,14.4,0,wood);
   vB('vStone',sx-1.2,0,CD/2-4.6,2.4,.5,1.2,0,st);vB('vDarkB',sx-1.2,.42,CD/2-4.6,2.0,.1,.9,0,vC(0x2a4a48));}   // the trough
  // the yard: a fire, benches, crates and sacks unloaded, the well, folk and a priest passing through
  dnFirePit(-4,0,2,.8);for(let k=0;k<3;k++)vB('vWood',-4+Math.cos(k*2.1)*2.2,.35,2+Math.sin(k*2.1)*2.2,1.6,.1,.35,k*2.1,wood);

@@ -1,0 +1,55 @@
+{
+  "biome": "xanadu",
+  "station": "cloud",
+  "page": "biomes/xanadu/dist/xanadu-cloud.html",
+  "box": [
+    328,
+    1016,
+    808,
+    1496
+  ],
+  "hero_view": {
+    "name": "Into the fog",
+    "pos": [
+      378.15,
+      2093.65,
+      1226.67
+    ],
+    "target": [
+      873.12,
+      1982.67,
+      1297.38
+    ],
+    "agl": 12.05,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Into the fog",
+      "pos": [
+        378.15,
+        2093.65,
+        1226.67
+      ],
+      "target": [
+        873.12,
+        1982.67,
+        1297.38
+      ],
+      "agl": 12.05,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 65,
+    "instances": 22037,
+    "buckets": 11,
+    "triangles": 114552,
+    "materials": 66,
+    "textures": 53,
+    "records": 381,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

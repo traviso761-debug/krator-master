@@ -129,7 +129,10 @@ func configure_from_kchar(rec: Dictionary, kit: Dictionary = {}) -> void:
 		installed_mods.append(String(m))
 	var people_id := String(rec.get("people", "") if rec.get("people") != null else "").to_lower()
 	var body_id := String(rec.get("body", kit.get("body", ""))).to_lower()
-	if body_id.contains("giant"):
+	var spec_in := String(rec.get("species", "") if rec.get("species") != null else "").to_lower()
+	if spec_in != "":
+		set_species(spec_in)
+	elif body_id.contains("giant"):
 		set_species("giant")
 	elif people_id != "" and SPECIES_LIMB_MULT.has(people_id):
 		set_species(people_id)
@@ -138,6 +141,98 @@ func configure_from_kchar(rec: Dictionary, kit: Dictionary = {}) -> void:
 	var tier_id := String(rec.get("tier", "") if rec.get("tier") != null else "").to_lower()
 	if tier_id in ["singularity_archon", "ophanim_seraph", "abyssal_medusa", "censer_revenant", "accretion_djinn"]:
 		is_hover_entity = true
+	for num_k in ["strength", "dexterity", "toughness", "martial_arts", "melee_attack", "melee_defense", "dodge", "ranged", "armor_weight_kg"]:
+		if rec.has(num_k):
+			set(num_k, float(rec[num_k]))
+	if rec.has("melee_atk"):
+		melee_attack = float(rec["melee_atk"])
+	if rec.has("melee_def"):
+		melee_defense = float(rec["melee_def"])
+	_apply_equipped_armor_ratings(rec)
+	recalculate_derived(true)
+
+
+func _apply_equipped_armor_ratings(rec: Dictionary) -> void:
+	# Explicit preset armor ratings override or seed all 7 limbs when present
+	if rec.has("armor_cut") or rec.has("armor_pierce") or rec.has("armor_blunt"):
+		var pc := clampf(float(rec.get("armor_cut", 0.0)), 0.0, 0.90)
+		var pp := clampf(float(rec.get("armor_pierce", 0.0)), 0.0, 0.90)
+		var pb := clampf(float(rec.get("armor_blunt", 0.0)), 0.0, 0.90)
+		for l in LIMBS:
+			if limbs.has(l):
+				limbs[l]["armor_cut"] = pc
+				limbs[l]["armor_pierce"] = pp
+				limbs[l]["armor_blunt"] = pb
+		return
+
+	var arm: Dictionary = rec.get("armour", {}) if rec.get("armour") is Dictionary else {}
+	var tier_id := String(rec.get("tier", "") if rec.get("tier") != null else "").to_lower()
+	if arm.is_empty() and tier_id == "":
+		return
+
+	# Reset limb mitigation before accumulating per-slot armor profiles
+	for l in LIMBS:
+		if limbs.has(l):
+			limbs[l]["armor_cut"] = 0.0
+			limbs[l]["armor_pierce"] = 0.0
+			limbs[l]["armor_blunt"] = 0.0
+
+	var tier_profile := ""
+	if tier_id in ["tal_cataphract", "praetorian", "pc_legatus", "shl_siege_guard", "forgemaster_pilot", "rc6", "crab_marine"]:
+		tier_profile = "heavy_plate"
+	elif tier_id in ["legionary", "watch", "tal_pass_guard", "pyl_decurion_guard", "pyl_dust_vexillarius", "marr_classiarius", "dil_cut_guard", "warden", "lancer", "skywatch_guard", "ardent_silk_guard"]:
+		tier_profile = "medium_plate"
+	elif tier_id in ["skirmisher", "tal_highland_auxilia", "dil_aidol_voltigeur", "marr_corsair", "shl_enforcer"]:
+		tier_profile = "light_brigandine"
+
+	var slot_zones := {
+		"head": ["head"],
+		"torso": ["chest", "stomach", "left_arm", "right_arm"],
+		"gloves": ["left_arm", "right_arm"],
+		"legs": ["left_leg", "right_leg"],
+		"feet": ["left_leg", "right_leg"],
+	}
+	var slot_weights := {"head": 0.16, "torso": 0.48, "gloves": 0.10, "legs": 0.16, "feet": 0.10}
+	var total_w_kg := 0.0
+	var any_worn := false
+	for slot_k: String in slot_zones.keys():
+		var pid_v = arm.get(slot_k, null)
+		if pid_v == null or String(pid_v) == "":
+			if tier_profile == "":
+				continue
+		any_worn = true
+		var pid := String(pid_v if pid_v != null else "").to_lower()
+		var prof := tier_profile
+		if prof == "":
+			if pid.contains("cataphract") or pid.contains("cuirass") or pid.contains("praetorian") or pid.contains("legatus") or pid.contains("siege") or pid.contains("plate") or pid.contains("greave") or pid.contains("cassis") or pid.contains("galea") or pid.contains("burgonet") or pid.contains("helm"):
+				prof = "heavy_plate" if (pid.contains("cataphract") or pid.contains("praetorian") or pid.contains("legatus") or pid.contains("siege")) else "medium_plate"
+			elif pid.contains("segmentata") or pid.contains("hamata") or pid.contains("squamata") or pid.contains("mail") or pid.contains("lamellar") or pid.contains("vambrace"):
+				prof = "medium_plate"
+			elif pid.contains("linothorax") or pid.contains("brigandine") or pid.contains("subarmalis") or pid.contains("buff") or pid.contains("leather") or pid.contains("carapace") or pid.contains("scale"):
+				prof = "light_brigandine"
+			else:
+				prof = "cloth"
+
+		var rc := 0.08
+		var rp := 0.05
+		var rb := 0.06
+		var full_suit_kg := 2.5
+		match prof:
+			"heavy_plate":
+				rc = 0.74; rp = 0.64; rb = 0.46; full_suit_kg = 24.0
+			"medium_plate":
+				rc = 0.56; rp = 0.46; rb = 0.34; full_suit_kg = 15.0
+			"light_brigandine":
+				rc = 0.36; rp = 0.28; rb = 0.22; full_suit_kg = 9.0
+		total_w_kg += full_suit_kg * float(slot_weights[slot_k])
+		for z: String in slot_zones[slot_k]:
+			if limbs.has(z):
+				limbs[z]["armor_cut"] = maxf(float(limbs[z]["armor_cut"]), rc)
+				limbs[z]["armor_pierce"] = maxf(float(limbs[z]["armor_pierce"]), rp)
+				limbs[z]["armor_blunt"] = maxf(float(limbs[z]["armor_blunt"]), rb)
+
+	if any_worn and not rec.has("armor_weight_kg"):
+		armor_weight_kg = maxf(1.5, total_w_kg)
 
 
 func set_species(new_species: String, base_hp: float = 100.0) -> void:

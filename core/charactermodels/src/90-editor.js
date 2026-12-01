@@ -468,7 +468,10 @@
     frogmen: 'Frogmen',
     captives_and_arena: 'Captives & Arena',
     hazmat_and_trades: 'Hazmat & Trades',
-    valley_mutants: 'Mutants & Cults'
+    valley_mutants: 'Mutants & Cults',
+    timpar_kuran: 'Timpar-Kuran',
+    hueru_kuran: 'Hueru-Kuran',
+    hayrant: 'Hayrant'
   };
   function escHtml(s){
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1035,21 +1038,38 @@
      character; the Animation Lab picks props by clip instead (data/clips.json hold) */
   var HAND_LABEL = { R:'Right hand', L:'Left hand', R2:'Lower right hand', L2:'Lower left hand' }, showAllProps = false;
   var WARDROBE_PROP_CULTURES = {
-    rustic_clansmen: ['talovolci', 'dalabites'],
-    painted_men: ['talovolci'],
-    kimr: ['talovolci', 'eternian'],
-    fellgangs: ['talovolci'],
+    rustic_clansmen: ['rustic_clansmen', 'talovolci', 'dalabites'],
+    painted_men: ['painted_men', 'coyote_men'],
+    timpar_kuran: ['timpar_kuran', 'khaayken'],
+    hueru_kuran: ['hueru_kuran', 'khaayken'],
+    hayrant: ['hayrant', 'eternian'],
+    kimr: ['kimr', 'talovolci', 'eternian'],
+    fellgangs: ['fellgangs', 'talovolci'],
     giants: ['dalabites', 'izani'],
     free_giants: ['dalabites', 'talovolci'],
-    voth_arcologies: ['chichani', 'scyvoi', 'hykkousoi'],
-    beast_riders: ['scyvoi', 'xanadu', 'chichani'],
-    dasri: ['xanadu', 'tabisti'],
-    xanadu_expats: ['xanadu', 'coyote_men', 'yuni'],
-    frogmen: ['lizardmen', 'chichani', 'tabisti'],
-    screamers: ['chichani', 'eternian', 'khaayken'],
-    islanders: ['hykkousoi', 'tabisti', 'chichani'],
-    ring_sea_mariners: ['hykkousoi', 'izani', 'xanadu'],
-    captives_and_arena: ['izani', 'dalabites', 'chichani']
+    voth_arcologies: ['voth_arcologies', 'chichani', 'scyvoi', 'hykkousoi'],
+    beast_riders: ['beast_riders', 'zeijani', 'scyvoi', 'xanadu', 'chichani'],
+    dasri: ['dasri', 'andaru', 'xanadu', 'tabisti'],
+    xanadu_expats: ['xanadu', 'coyote_men', 'yuni', 'iron_republic'],
+    frogmen: ['frogmen', 'lizardmen', 'chichani', 'tabisti'],
+    screamers: ['screamers', 'chichani', 'eternian', 'khaayken'],
+    islanders: ['islanders', 'hykkousoi', 'tabisti', 'chichani'],
+    ring_sea_mariners: ['ring_sea_mariners', 'hykkousoi', 'izani', 'xanadu'],
+    captives_and_arena: ['captives_and_arena', 'izani', 'dalabites', 'chichani'],
+    historians: ['historians', 'eternian'],
+    jimjam: ['jimjam', 'xanadu'],
+    geomancers: ['geomancers', 'yuni'],
+    yusar: ['yusar', 'shumar', 'eternian'],
+    valley_mutants: ['valley_mutants', 'cyber_liches', 'yuni'],
+    tungang: ['tungang', 'iron_republic'],
+    catch_twins_caravaneers: ['catch_twins_caravaneers', 'dasri', 'andaru', 'xanadu'],
+    bandits: ['bandits', 'dasri', 'andaru', 'voth_arcologies', 'coyote_men'],
+    hazmat_and_trades: ['hazmat_and_trades', 'iron_republic', 'eternian'],
+    cyber_liches: ['cyber_liches', 'yuni', 'yusar'],
+    cyberliches: ['cyber_liches', 'yuni', 'yusar'],
+    ancients_valley: ['cyber_liches', 'yuni', 'valley_mutants'],
+    glaziers: ['glaziers', 'dasri', 'xanadu'],
+    extraplanar: ['extraplanar', 'cyber_liches', 'eternian']
   };
   function handChips(gear){
     var all = D.props || [];
@@ -1335,12 +1355,20 @@
         morph:{ height:0.28, muscle:0.48 } },
       { id:'jrrmiah_chorus_lord', name:'Chorus-Lord of Jrrmiah (Frogmen)', char_type:'important_npc', people:'frogmen', tier:'hero_jrrmiah_chorus_lord', body:'mpfb_male', seed:367,
         morph:{ height:0.10, weight:0.30 } },
+      { id:'stormbird_warleader', name:'Chasi-Noow Storm-Bird Warleader (Timpar-Kuran)', char_type:'important_npc', people:'timpar_kuran', tier:'hero_stormbird_warleader', body:'mpfb_male', seed:368,
+        morph:{ height:0.30, muscle:0.56 } },
 
       // Recruitable PCs
       { id:'pc_izani_legatus', name:'Aurelius (Izani Solar Legatus)', char_type:'pc', people:'izani', tier:'pc_legatus', body:'mpfb_male', seed:408,
         morph:{ height:0.26, muscle:0.46, age:-0.05 } },
-      { id:'pc_raven_reiver', name:'Kaa-Tl\'aaw (Painted Men Raven Reiver)', char_type:'pc', people:'painted_men', tier:'pc_raven_reiver', body:'mpfb_female', seed:409,
+      { id:'pc_raven_reiver', name:'Kaa-Payntja (Payntja-Mana Cliff Reiver)', char_type:'pc', people:'painted_men', tier:'pc_raven_reiver', body:'mpfb_female', seed:409,
         morph:{ height:0.20, muscle:0.45, age:-0.08 } },
+      { id:'pc_kanopi_reiver', name:'Kamuy-K\'apac (Kanopi Mist-Stalker · Timpar-Kuran)', char_type:'pc', people:'timpar_kuran', tier:'pc_kanopi_reiver', body:'mpfb_female', seed:411,
+        morph:{ height:0.22, muscle:0.46, age:-0.06 } },
+      { id:'pc_whalebone_corsair', name:'Ukor-Mina (Crookshore Harpoon-Captain · Hueru-Kuran)', char_type:'pc', people:'hueru_kuran', tier:'pc_whalebone_corsair', body:'mpfb_male', seed:412,
+        morph:{ height:0.24, muscle:0.50 } },
+      { id:'pc_veilpass_fence', name:'Sutar-Rik (Veilpass Contraband Runner · Hayrant)', char_type:'pc', people:'hayrant', tier:'pc_veilpass_fence', body:'mpfb_female', seed:413,
+        morph:{ height:0.18, muscle:0.36, age:-0.10 } },
       { id:'pc_thunderdome_frog', name:'Krrk-Tlan (Thunderdome Brave · Frogmen)', char_type:'pc', people:'frogmen', tier:'pc_thunderdome_champion', body:'mpfb_male', seed:410,
         morph:{ height:0.15, muscle:0.55 } },
       { id:'pc_floral_envoy', name:'Sora (Xanadu Peony Envoy)', char_type:'pc', people:'xanadu', tier:'pc_floral_envoy', body:'mpfb_female', seed:401,
@@ -2210,7 +2238,11 @@
     KCharFigure.props = PROP;
     Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function(b){
       b.addEventListener('click', function(){
-        fig.play(b.dataset.clip || null);
+        var ck = b.dataset.clip || null;
+        if(fig && fig.held){
+          fig.held.both = wantTwoHandsClip(fig.held.R, fig.held.L, ck);
+        }
+        fig.play(ck);
         Array.prototype.forEach.call(document.querySelectorAll('[data-clip]'), function(o){ o.setAttribute('aria-pressed', o === b); });
       });
     });
@@ -2271,6 +2303,23 @@
 
   function note(t){ $('note').textContent = t; }
 
+  function currentClipKey(){
+    var btn = document.querySelector('[data-clip][aria-pressed="true"]');
+    return btn ? (btn.dataset.clip || null) : 'idle';
+  }
+
+  function wantTwoHandsClip(rId, lId, clipKey){
+    if(!rId || lId || !clipKey) return false;
+    var propsById = KCharFigure.props || {};
+    var rKind = propsById[rId] && propsById[rId].kind;
+    var info = KCharFigure.clipData && KCharFigure.clipData[clipKey];
+    var th = info && info.two_hands;
+    if(!th) return false;
+    return th.indexOf(rId) >= 0 || (rKind && th.indexOf(rKind) >= 0) ||
+      (rKind === 'scimitar' && th.indexOf('sword') >= 0) ||
+      (rKind === 'crossbow' && th.indexOf('rifle') >= 0);
+  }
+
   function apply(){
     syncPanel();
     return fig.apply(rec).then(function(){
@@ -2280,13 +2329,12 @@
       if(lPropId && propsById[lPropId] && propsById[lPropId].kind === 'bow' && !rPropId){
         rPropId = propsById[lPropId].arrow || 'arrow';
       }
-      var rKind = rPropId && propsById[rPropId] && propsById[rPropId].kind;
       return fig.hold({
         R: rPropId,
         L: lPropId,
         R2: h.R2 || null,
         L2: h.L2 || null,
-        both: !!(rPropId && !lPropId && (rKind === 'rifle' || rKind === 'crossbow'))
+        both: wantTwoHandsClip(rPropId, lPropId, currentClipKey())
       }).then(function(){
         var p = fig.pose, n = Object.keys(fig.live).filter(function(k){ return fig.live[k].visible; }).length;
         if(p.stature){

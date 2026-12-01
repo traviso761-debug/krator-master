@@ -40,6 +40,38 @@
     IX.KIND_ALIAS.studio = ['workshop'];
     IX.KIND_WEIGHT.studio = 1.6;
   }
+  const FOOD = IX.FOOD_ROLES;
+  const vasKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  vasKind('iz_vassal_hall', {
+    require: [{ need: 'governor seat', types: ['chair', 'seating'], n: 1 }, { need: 'council table', types: ['table'], n: 1 }],
+    optional: [{ types: ['desk'], max: 1 }, { types: ['shrine', 'altar'], max: 2 }, { types: ['statue', 'banner', 'art'], max: 4 }, { types: SEATS, max: 4 }, { types: ['lamp', 'brazier'], max: 3 }, { types: ['storage', 'shelf'], max: 2 }, SURFACE],
+    extra: 6
+  }, ['hall', 'audience', 'antechamber'], 1.8);
+  vasKind('iz_vassal_court', {
+    require: [{ need: 'impluvium', types: ['fountain'], n: 1 }],
+    optional: [{ types: SEATS, max: 3 }, { types: ['statue', 'planter', 'banner'], max: 3 }, { types: ['lamp'], max: 2 }],
+    extra: 6
+  }, ['court', 'bath', 'antechamber', 'garden'], 1.2);
+  vasKind('iz_vassal_signals', {
+    require: [{ need: 'desk', types: ['desk'], n: 1 }, { need: 'signal gear', types: ['workstation', 'tool'], n: 1 }],
+    optional: [{ types: ['tool', 'workstation'], max: 2 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['chair', 'table'], max: 2 }, { types: ['statue', 'banner'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['study', 'signals', 'rooftop', 'workshop', 'hall'], 1.1);
+  vasKind('iz_vassal_kitchen', {
+    require: [{ need: 'hearth and spit', types: ['stove'], n: 2 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+    optional: [{ types: ['stove'], max: 1 }, { types: ['storage', 'shelf', 'rack', 'stack'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['kitchen', 'yard'], 1.2);
+  vasKind('iz_vassal_lockup', {
+    require: [{ need: 'cell grate', types: ['screen'], n: 1 }, { need: 'manacles', types: ['tool'], n: 1 }],
+    optional: [{ types: ['bed'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 2 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }],
+    extra: 5
+  }, ['cell', 'guard', 'barracks', 'store'], 1.0);
+  vasKind('iz_vassal_map', {
+    require: [{ need: 'map table', types: ['table'], n: 1 }, { need: 'shelves', types: ['shelf'], n: 1 }],
+    optional: [{ types: ['desk'], max: 2 }, { types: ['statue', 'tool', 'storage'], max: 3 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['library', 'study', 'hall'], 1.5);
   const L = [];
   const add = function (it) { it.culture = it.culture || 'talia'; L.push(it); return it; };
   /* a body of n storeys of height h drawn as one vnBody per storey (each storey's floor drawn): levels of h - .25 */
@@ -388,13 +420,14 @@
     PAV.forEach(function (P) {
       P.arch.forEach(function (A) { const a = yaw(P, A[1]); addDoor(P.id + A[0], { at: [P.c[0] + Math.sin(a) * P.ri, P.c[1] + Math.cos(a) * P.ri], w: P.ww, to: 'terrace' }); });
     });
+    const VASSAL_KINDS = { hall: 'iz_vassal_hall', guardR: 'iz_vassal_lockup', sec: 'iz_vassal_signals', serv: 'iz_vassal_kitchen', famH: 'iz_vassal_court', map: 'iz_vassal_map', shrA: 'shrine' };
     CELLS.forEach(function (C) {
       if (!C[7]) return;
       const b = inner(C), L = LV[C[1]], fx = [];
       if (C[0] === 'hall') fx.push({ id: 'dais', kind: 'dais', x: 0, z: -13.35, w: 6, d: 1.5, ry: 0, reach: false });   /* the cabinet's door behind it */
       if (C[0] === 'pstG') fx.push({ id: 'stair', kind: 'stair', x: 6.85, z: -19.73, w: 1.3, d: 5.5, ry: 0, reach: false });
       if (C[0] === 'serv') fx.push({ id: 'stair', kind: 'stair', x: 14.73, z: -16.7, w: 5.5, d: 1.1, ry: 0, reach: false });
-      rooms.push({ id: C[0], name: C[6], kind: C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
+      rooms.push({ id: C[0], name: C[6], kind: VASSAL_KINDS[C[0]] || C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
         doors: doorsOf[C[0]] || [], fixtures: fx });
     });
     PAV.forEach(function (P) {

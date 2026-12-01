@@ -1,7 +1,7 @@
 # Building & Object Kits — Individualized Survey for the Stage 8 All-Builds Rebuild
 
 **Branch:** `claude/vertical-stack`  
-**Companion Docs:** `GRAPHICS-TERRAIN-PROPOSAL.md` (§6, §8, §11, §12c–12d), `TODO.md` (*"Ride along with the next all-builds rebuild"*), `STAGE-5-REPORT.md`, `STAGE-6-7-REPORT.md`  
+**Companion Docs:** `GRAPHICS-TERRAIN-PROPOSAL.md` (§6, §8, §11, §12c–12d), `KIT-RIDE-ALONG-BUILDINGS.md` (**Approved Wave 1–3 missing cultural & economic buildings to build as ride-alongs**), `TODO.md` (*"Ride along with the next all-builds rebuild"*), `STAGE-5-REPORT.md`, `STAGE-6-7-REPORT.md`  
 **Scope:** All **36** active building, interior, vehicle, watercraft, creature, and world-content kits under `kits/` (excluding `kits/furniture`, which is `SPEC.md` scaffolding only).
 
 ---

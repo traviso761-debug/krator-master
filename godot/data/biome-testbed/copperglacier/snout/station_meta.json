@@ -1,0 +1,71 @@
+{
+  "biome": "copperglacier",
+  "station": "snout",
+  "page": "biomes/copperglacier/dist/copperglacier.html",
+  "box": [
+    1408,
+    -328,
+    1888,
+    152
+  ],
+  "hero_view": {
+    "name": "Crevasses",
+    "pos": [
+      1630.01,
+      2712.95,
+      -97.9
+    ],
+    "target": [
+      1670.01,
+      2704.49,
+      -67.9
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Down the ice",
+      "pos": [
+        1800,
+        2760.96,
+        -24.42
+      ],
+      "target": [
+        -300,
+        2380.52,
+        -16.28
+      ],
+      "agl": 40,
+      "wet": false
+    },
+    {
+      "name": "Crevasses",
+      "pos": [
+        1630.01,
+        2712.95,
+        -97.9
+      ],
+      "target": [
+        1670.01,
+        2704.49,
+        -67.9
+      ],
+      "agl": 14,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 12,
+    "textures": 10,
+    "records": 92,
+    "errors": 0,
+    "hazards": 92
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

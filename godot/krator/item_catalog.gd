@@ -1,0 +1,778 @@
+# KratorItemCatalog: Shared Physical Prop, Modular Pan-Cultural Cargo & Storage Container Registry (`res://krator/item_catalog.gd`).
+# Generalizes SkywatchItemCatalog across all Godot-native settlements and streamed open-world regions:
+#   - Auto-indexes all 520+ character props in `res://data/characters/props.json` so any `fig.detach_prop_slot()`
+#     return string (`mapped_prop_id`) can be spawned directly onto benches, altars, market stalls, or shelves!
+#   - Loads pan-cultural generic trade parcels (`res://data/props/trade/<id>.glb`) and bulk containers
+#     (`res://data/props/trade/container_<kind>.glb`) at exact 1:1 metre scale with `(0, 0, 0)` resting plane (`min_y = 0.000 m`),
+#     preserving standardized `Socket_Emblem_Front`, `Socket_Seal_Top`, and `Socket_Flourish_Tie` attachment sockets!
+#   - Dynamically brands any generic cargo parcel or bulk container for ANY settlement/corridor culture using swappable
+#     modular emblems, wax/lead/ivory seals, and cordage flourishes from `res://data/props/trade/cultural_packaging_kit.glb`!
+class_name KratorItemCatalog
+extends RefCounted
+
+const TRADE_PROPS_DIR := "res://data/props/trade"
+const CULTURAL_PACKAGING_GLB := "res://data/props/trade/cultural_packaging_kit.glb"
+const CHAR_PROPS_DIR := "res://data/characters/pieces/props"
+const CHAR_PROPS_JSON := "res://data/characters/props.json"
+
+const PACKAGING_CULTURE_ALIASES: Dictionary = {
+	"jimjam": "jimjam",
+	"skywatch": "jimjam",
+	"xanadu": "xanadu",
+	"xanadu_expats": "xanadu",
+	"oidong": "oidong",
+	"historians": "oidong",
+	"izani": "izani",
+	"iziz": "izani",
+	"dilihan": "izani",
+	"ardent": "ardent",
+	"freeclans": "ardent",
+	"free_clans": "ardent",
+	"rustic_clansmen": "ardent",
+	"iron_republic": "iron_republic",
+	"roketstad": "iron_republic",
+	"dasri": "dasri",
+	"catch": "dasri",
+	"twins": "dasri",
+	"catch_twins_caravaneers": "dasri",
+	"lizardmen": "lizardmen",
+	"dalab": "dalab",
+	"dalabites": "dalab",
+	"fellgangs": "fellgangs",
+	"boatmurder": "fellgangs",
+	"bandits": "fellgangs",
+	"kimr": "kimr",
+	"sasquatch": "sasquatch",
+	"khaayken": "sasquatch",
+	"leng": "sasquatch",
+}
+
+const BASE_CONTAINER_SPECS: Dictionary = {
+	"grain_bin": {
+		"label": "Banded Granary Bin", "cat_proto": "generic_trade_bin", "trade_glb": "container_grain_bin",
+		"size": Vector3(1.05, 0.86, 1.05), "cap_m3": 0.64, "cap_kg": 480.0, "tare_kg": 38.0,
+	},
+	"banded_barrel": {
+		"label": "Iron-Hooped Provision Cask", "cat_proto": "generic_trade_barrel", "trade_glb": "container_banded_barrel",
+		"size": Vector3(0.68, 0.88, 0.68), "cap_m3": 0.22, "cap_kg": 240.0, "tare_kg": 24.0,
+	},
+	"slatted_crate": {
+		"label": "Stamped Cargo Crate", "cat_proto": "", "trade_glb": "container_slatted_crate",
+		"size": Vector3(0.92, 0.72, 0.76), "cap_m3": 0.36, "cap_kg": 380.0, "tare_kg": 26.0,
+	},
+	"optic_strongbox": {
+		"label": "Brass-Bound Optical & Almanac Chest", "cat_proto": "", "trade_glb": "container_optic_strongbox",
+		"size": Vector3(0.86, 0.56, 0.58), "cap_m3": 0.16, "cap_kg": 260.0, "tare_kg": 32.0,
+	},
+	"corded_bale": {
+		"label": "Corded Caravan Fibre Bale", "cat_proto": "job_bales", "trade_glb": "container_corded_bale",
+		"size": Vector3(0.96, 0.68, 0.74), "cap_m3": 0.44, "cap_kg": 220.0, "tare_kg": 10.0,
+	},
+	"larder_chest": {
+		"label": "Carved Household Pantry Larder", "cat_proto": "generic_trade_larder", "trade_glb": "container_larder_chest",
+		"size": Vector3(0.88, 0.84, 0.62), "cap_m3": 0.30, "cap_kg": 220.0, "tare_kg": 28.0,
+	},
+	"fuel_rick": {
+		"label": "Stacked Charcoal & Cedar Fuel Rick", "cat_proto": "hl_rus_woodpile", "trade_glb": "container_fuel_rick",
+		"size": Vector3(1.15, 0.78, 0.82), "cap_m3": 0.68, "cap_kg": 320.0, "tare_kg": 18.0,
+	},
+	"treasury_coffer": {
+		"label": "Seal Subsidy Strongbox", "cat_proto": "", "trade_glb": "container_treasury_coffer",
+		"size": Vector3(0.76, 0.52, 0.52), "cap_m3": 0.11, "cap_kg": 420.0, "tare_kg": 44.0,
+	},
+}
+
+static var _char_prop_specs_loaded: bool = false
+static var _char_prop_specs: Dictionary = {}   # prop_id -> Dictionary from props.json
+static var _packaging_loaded: bool = false
+static var _packaging_parts: Dictionary = {}   # node_name ("Emblem_jimjam", etc.) -> Array[Dictionary {mesh, xform, mat}]
+static var _shared_default: KratorItemCatalog = null
+
+var vehicles_loader: RefCounted = null
+var mat_lib: RefCounted = null
+var default_culture: String = ""
+
+var item_specs: Dictionary = {}
+var tool_specs: Dictionary = {}
+var container_specs: Dictionary = BASE_CONTAINER_SPECS.duplicate(true)
+
+var _item_mesh_cache: Dictionary = {}          # item_id -> Array[Dictionary {mesh: Mesh, xform: Transform3D, mat: Material}]
+var _item_socket_cache: Dictionary = {}        # item_id -> Dictionary {socket_name: Transform3D}
+var _item_source_kind: Dictionary = {}         # item_id -> "trade_glb" | "char_prop_glb" | "vehicles_proto" | "compound_mesh"
+var _container_mesh_cache: Dictionary = {}     # container_kind -> Array[Dictionary {mesh: Mesh, xform: Transform3D, mat: Material}]
+var _container_socket_cache: Dictionary = {}   # container_kind -> Dictionary {socket_name: Transform3D}
+var _tinted_mat_cache: Dictionary = {}         # key -> StandardMaterial3D
+
+
+static func shared() -> KratorItemCatalog:
+	if _shared_default == null:
+		_shared_default = KratorItemCatalog.new()
+		_ensure_char_prop_specs()
+	return _shared_default
+
+
+static func clear_static_caches() -> void:
+	_packaging_loaded = false
+	_packaging_parts.clear()
+	_shared_default = null
+
+
+static func resolve_packaging_culture(raw_culture: String) -> String:
+	var key := raw_culture.strip_edges().to_lower().replace("-", "_")
+	if key == "":
+		return ""
+	return String(PACKAGING_CULTURE_ALIASES.get(key, key))
+
+
+static func _ensure_packaging_kit() -> void:
+	if _packaging_loaded:
+		return
+	if not FileAccess.file_exists(CULTURAL_PACKAGING_GLB) or KratorGalleryNav.is_lfs_pointer(CULTURAL_PACKAGING_GLB):
+		return
+	_packaging_loaded = true
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(CULTURAL_PACKAGING_GLB), st) != OK:
+		return
+	var scene_root := doc.generate_scene(st) as Node3D
+	if scene_root == null:
+		return
+	for ch: Node in scene_root.get_children():
+		if not (ch is Node3D):
+			continue
+		var part_root := ch as Node3D
+		var key := String(part_root.name)
+		var arr: Array = []
+		if part_root is MeshInstance3D and (part_root as MeshInstance3D).mesh != null:
+			arr.append({"mesh": (part_root as MeshInstance3D).mesh, "xform": Transform3D.IDENTITY, "mat": (part_root as MeshInstance3D).material_override})
+		for mn: Node in part_root.find_children("*", "MeshInstance3D", true, false):
+			var mi := mn as MeshInstance3D
+			if mi != null and mi.mesh != null:
+				arr.append({"mesh": mi.mesh, "xform": _accum_local_xform(part_root, mi), "mat": mi.material_override})
+		if not arr.is_empty():
+			_packaging_parts[key] = arr
+	scene_root.free()
+
+
+static func has_packaging_piece(piece_name: String) -> bool:
+	_ensure_packaging_kit()
+	return _packaging_parts.has(piece_name)
+
+
+static func available_packaging_cultures() -> PackedStringArray:
+	_ensure_packaging_kit()
+	var out := PackedStringArray()
+	for k: String in _packaging_parts.keys():
+		if k.begins_with("Emblem_"):
+			var c := k.trim_prefix("Emblem_")
+			if not out.has(c):
+				out.append(c)
+	return out
+
+
+static func _ensure_char_prop_specs() -> void:
+	if _char_prop_specs_loaded:
+		return
+	_char_prop_specs_loaded = true
+	if FileAccess.file_exists(CHAR_PROPS_JSON):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CHAR_PROPS_JSON))
+		if parsed is Dictionary:
+			for p in parsed.get("props", []):
+				if p is Dictionary and p.has("id"):
+					_char_prop_specs[String(p["id"])] = p
+
+
+static func get_char_prop_spec(prop_id: String) -> Dictionary:
+	_ensure_char_prop_specs()
+	return _char_prop_specs.get(prop_id, {}) as Dictionary
+
+
+static func has_char_prop(prop_id: String) -> bool:
+	_ensure_char_prop_specs()
+	return _char_prop_specs.has(prop_id) or FileAccess.file_exists("%s/%s.glb" % [CHAR_PROPS_DIR, prop_id])
+
+
+func register_specs(p_items: Dictionary, p_tools: Dictionary = {}, p_containers: Dictionary = {}) -> void:
+	for k in p_items.keys():
+		item_specs[k] = p_items[k]
+	for k in p_tools.keys():
+		tool_specs[k] = p_tools[k]
+	for k in p_containers.keys():
+		var merged: Dictionary = (BASE_CONTAINER_SPECS.get(k, {}) as Dictionary).duplicate(true)
+		var incoming: Dictionary = p_containers[k] as Dictionary
+		for ik in incoming.keys():
+			merged[ik] = incoming[ik]
+		container_specs[k] = merged
+
+
+func setup(p_vehicles_loader: RefCounted = null, p_mat_lib: RefCounted = null) -> void:
+	_ensure_char_prop_specs()
+	_ensure_packaging_kit()
+	vehicles_loader = p_vehicles_loader
+	mat_lib = p_mat_lib
+	_warm_all_prototypes()
+
+
+func _warm_all_prototypes() -> void:
+	for item_id: String in item_specs.keys():
+		_ensure_item_parts(item_id)
+	for tool_id: String in tool_specs.keys():
+		_ensure_tool_parts(tool_id)
+	for c_kind: String in container_specs.keys():
+		_ensure_container_parts(c_kind)
+
+
+func has_physical_representation(id: String) -> bool:
+	if _item_mesh_cache.has(id):
+		return not (_item_mesh_cache[id] as Array).is_empty()
+	_ensure_any_parts(id)
+	return _item_mesh_cache.has(id) and not (_item_mesh_cache[id] as Array).is_empty()
+
+
+func get_item_source_kind(id: String) -> String:
+	if not _item_source_kind.has(id):
+		_ensure_any_parts(id)
+	return str(_item_source_kind.get(id, ""))
+
+
+func _ensure_any_parts(id: String) -> void:
+	if _item_mesh_cache.has(id):
+		return
+	if item_specs.has(id):
+		_ensure_item_parts(id)
+	elif tool_specs.has(id):
+		_ensure_tool_parts(id)
+	else:
+		_ensure_char_prop_parts(id)
+
+
+func _infer_item_culture(id: String, explicit_culture: String) -> String:
+	if explicit_culture != "":
+		return resolve_packaging_culture(explicit_culture)
+	if item_specs.has(id):
+		var spec: Dictionary = item_specs[id] as Dictionary
+		var sc := String(spec.get("culture", ""))
+		if sc != "":
+			return resolve_packaging_culture(sc)
+		var orig := String(spec.get("origin", "")).to_lower()
+		if orig.contains("sasquatch") or orig.contains("khaayken") or orig.contains("silent"):
+			return "sasquatch"
+		if orig.contains("roketstad") or orig.contains("republic"):
+			return "iron_republic"
+		if orig.contains("ardent") or orig.contains("free clan"):
+			return "ardent"
+		if orig.contains("boatmurder") or orig.contains("fell"):
+			return "fellgangs"
+		if orig.contains("jimjam") or orig.contains("skywatch") or orig.contains("subsidy"):
+			return "jimjam"
+	return resolve_packaging_culture(default_culture)
+
+
+func instantiate_item_prop(id: String, scale_f: float = 1.0, culture: String = "") -> Node3D:
+	_ensure_any_parts(id)
+	var parts: Array = _item_mesh_cache.get(id, []) as Array
+	var sockets: Dictionary = _item_socket_cache.get(id, {}) as Dictionary
+	var root := Node3D.new()
+	root.name = ("ItemProp_" + id).validate_node_name()
+	root.scale = Vector3.ONE * scale_f
+	var p_spec := get_char_prop_spec(id)
+	var eff_cult := _infer_item_culture(id, culture)
+	root.set_meta("krator_piece_record", {
+		"id": id,
+		"name": String(p_spec.get("name", (item_specs.get(id, {}) as Dictionary).get("label", id.replace("_", " ").capitalize()))),
+		"key": id,
+		"family": "prop",
+		"culture": eff_cult,
+	})
+	for pv: Variant in parts:
+		var pd: Dictionary = pv as Dictionary
+		var mi := MeshInstance3D.new()
+		mi.mesh = pd["mesh"] as Mesh
+		mi.transform = pd["xform"] as Transform3D
+		if pd.get("mat") != null:
+			mi.material_override = pd["mat"] as Material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 48.0
+		mi.visibility_range_end_margin = 4.0
+		root.add_child(mi)
+	for sk_name: String in sockets.keys():
+		var sn := Node3D.new()
+		sn.name = sk_name
+		sn.transform = sockets[sk_name] as Transform3D
+		root.add_child(sn)
+	if eff_cult != "" and eff_cult != "none":
+		apply_cultural_packaging(root, eff_cult)
+	return root
+
+
+# Dynamically attaches or swaps modular cultural emblems, seals, and cordage flourishes onto any socketed parcel or container!
+static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -> int:
+	if target_node == null:
+		return 0
+	var cult := resolve_packaging_culture(raw_culture)
+	var socket_map := {
+		"Socket_Emblem_Front": "Emblem_" + cult,
+		"Socket_Seal_Top": "Seal_" + cult,
+		"Socket_Flourish_Tie": "Flourish_" + cult,
+	}
+	var attached := 0
+	_ensure_packaging_kit()
+	for sock_name: String in socket_map.keys():
+		for sn_v: Node in target_node.find_children(sock_name, "Node3D", true, false):
+			var sock := sn_v as Node3D
+			if sock == null:
+				continue
+			for old_ch: Node in sock.get_children():
+				old_ch.free()
+			if cult == "" or cult == "none":
+				continue
+			var piece_key: String = socket_map[sock_name]
+			if not _packaging_parts.has(piece_key):
+				continue
+			var badge := Node3D.new()
+			badge.name = piece_key
+			for pv: Variant in (_packaging_parts[piece_key] as Array):
+				var pd: Dictionary = pv as Dictionary
+				var mi := MeshInstance3D.new()
+				mi.mesh = pd["mesh"] as Mesh
+				mi.transform = pd["xform"] as Transform3D
+				if pd.get("mat") != null:
+					mi.material_override = pd["mat"] as Material
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visibility_range_end = 26.0
+				mi.visibility_range_end_margin = 3.0
+				badge.add_child(mi)
+			sock.add_child(badge)
+			attached += 1
+	return attached
+
+
+func instantiate_storage_container(container_kind: String, stored_items: Dictionary, contents_visible: bool = false, bay_count: int = 1, culture: String = "") -> Node3D:
+	if not _container_mesh_cache.has(container_kind):
+		_ensure_container_parts(container_kind)
+	var root := Node3D.new()
+	root.name = ("Storage_" + container_kind).validate_node_name()
+	var csz: Vector3 = (container_specs.get(container_kind, {}) as Dictionary).get("size", Vector3(0.85, 0.70, 0.70)) as Vector3
+	var csockets: Dictionary = _container_socket_cache.get(container_kind, {}) as Dictionary
+
+	var shell := Node3D.new()
+	shell.name = "ContainerShell"
+	root.add_child(shell)
+	var vis_units: int = clampi(bay_count, 1, 3)
+	if vis_units >= 2:
+		var pal_bm := BoxMesh.new()
+		pal_bm.size = Vector3(csz.x * float(vis_units) * 0.94 + 0.16, 0.08, csz.z + 0.16)
+		var pal_mi := MeshInstance3D.new()
+		pal_mi.mesh = pal_bm
+		pal_mi.position = Vector3(0.0, 0.04, 0.0)
+		pal_mi.material_override = _mat("timber_dark", Color(0.32, 0.22, 0.14))
+		pal_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pal_mi.visibility_range_end = 68.0
+		pal_mi.visibility_range_end_margin = 6.0
+		shell.add_child(pal_mi)
+	var lift_pal: float = 0.08 if vis_units >= 2 else 0.0
+	for ui: int in range(vis_units):
+		var ux: float = (float(ui) - float(vis_units - 1) * 0.5) * (csz.x * 0.96)
+		var u_off := Transform3D(Basis.IDENTITY, Vector3(ux, lift_pal, 0.0))
+		var unit_node := Node3D.new()
+		unit_node.name = "ContainerUnit_%d" % ui
+		unit_node.transform = u_off
+		shell.add_child(unit_node)
+		for pv: Variant in (_container_mesh_cache.get(container_kind, []) as Array):
+			var pd: Dictionary = pv as Dictionary
+			var mi := MeshInstance3D.new()
+			mi.mesh = pd["mesh"] as Mesh
+			mi.transform = pd["xform"] as Transform3D
+			if pd.get("mat") != null:
+				mi.material_override = pd["mat"] as Material
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 68.0
+			mi.visibility_range_end_margin = 6.0
+			unit_node.add_child(mi)
+		for sk_name: String in csockets.keys():
+			var sn := Node3D.new()
+			sn.name = sk_name
+			sn.transform = csockets[sk_name] as Transform3D
+			unit_node.add_child(sn)
+
+	var eff_cult := resolve_packaging_culture(culture if culture != "" else default_culture)
+	if eff_cult == "" and not stored_items.is_empty():
+		for gk_v in stored_items.keys():
+			if float(stored_items[gk_v]) >= 0.25:
+				eff_cult = _infer_item_culture(str(gk_v), "")
+				if eff_cult != "":
+					break
+	if eff_cult != "" and eff_cult != "none":
+		apply_cultural_packaging(shell, eff_cult)
+
+	var contents := Node3D.new()
+	contents.name = "StoredContents"
+	contents.visible = contents_visible
+	contents.position = Vector3(0.0, lift_pal + csz.y * 0.62, 0.0)
+	root.add_child(contents)
+	root.set_meta("container_culture", eff_cult)
+	sync_container_contents(root, stored_items, contents_visible)
+	return root
+
+
+func sync_container_contents(container_node: Node3D, stored_items: Dictionary, contents_visible: bool) -> void:
+	if container_node == null:
+		return
+	var contents := container_node.get_node_or_null("StoredContents") as Node3D
+	if contents == null:
+		return
+	contents.visible = contents_visible
+	var cont_cult := str(container_node.get_meta("container_culture", ""))
+	var want_ids: Array[String] = []
+	for gk_v: Variant in stored_items.keys():
+		var gk: String = str(gk_v)
+		if float(stored_items[gk]) >= 0.25 and (item_specs.has(gk) or tool_specs.has(gk) or has_char_prop(gk)):
+			want_ids.append(gk)
+	want_ids.sort()
+
+	var existing: Dictionary = {}
+	for ch: Node in contents.get_children():
+		var gid: String = str(ch.get_meta("item_id", ""))
+		if gid == "" or not want_ids.has(gid):
+			ch.free()
+		else:
+			existing[gid] = ch
+
+	var n_items: int = want_ids.size()
+	for idx: int in range(n_items):
+		var gid2: String = want_ids[idx]
+		var qty_f: float = float(stored_items.get(gid2, 0.0))
+		var prop_n: Node3D = existing.get(gid2, null) as Node3D
+		if prop_n == null:
+			prop_n = instantiate_item_prop(gid2, 0.72, cont_cult)
+			prop_n.set_meta("item_id", gid2)
+			contents.add_child(prop_n)
+		var ring_r: float = 0.0 if n_items == 1 else 0.18
+		var ang: float = TAU * float(idx) / float(maxi(1, n_items))
+		var stack_sc: float = clampf(0.62 + log(qty_f + 1.0) * 0.09, 0.62, 0.96)
+		prop_n.position = Vector3(cos(ang) * ring_r, 0.02 * float(idx % 2), sin(ang) * ring_r)
+		prop_n.rotation.y = ang * 0.5
+		prop_n.scale = Vector3.ONE * stack_sc
+		prop_n.set_meta("qty", qty_f)
+
+
+func _ensure_char_prop_parts(prop_id: String) -> void:
+	if _item_mesh_cache.has(prop_id):
+		return
+	_ensure_char_prop_specs()
+	var trade_cand := "%s/%s.glb" % [TRADE_PROPS_DIR, prop_id]
+	var t_res := _extract_glb_meshes_and_sockets(trade_cand, 0.0, true)
+	if not (t_res["parts"] as Array).is_empty():
+		_item_mesh_cache[prop_id] = t_res["parts"]
+		_item_socket_cache[prop_id] = t_res["sockets"]
+		_item_source_kind[prop_id] = "trade_glb"
+		return
+	var char_cand := "%s/%s.glb" % [CHAR_PROPS_DIR, prop_id]
+	var c_res := _extract_glb_meshes_and_sockets(char_cand, 0.42, false)
+	if not (c_res["parts"] as Array).is_empty():
+		_item_mesh_cache[prop_id] = c_res["parts"]
+		_item_socket_cache[prop_id] = c_res["sockets"]
+		_item_source_kind[prop_id] = "char_prop_glb"
+		return
+	_item_mesh_cache[prop_id] = _build_tailored_good_parts(prop_id, {"tint": Color(0.76, 0.68, 0.52)})
+	_item_socket_cache[prop_id] = {"Socket_Emblem_Front": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.15, 0.152))}
+	_item_source_kind[prop_id] = "compound_mesh"
+
+
+func _ensure_item_parts(item_id: String) -> void:
+	if _item_mesh_cache.has(item_id):
+		return
+	var spec: Dictionary = item_specs.get(item_id, {}) as Dictionary
+	var t_glb: String = str(spec.get("trade_glb", item_id))
+
+	# Priority 1A: Exact-scale modular pan-cultural trade `.glb` in `res://data/props/trade/` (preserves authored `size_m` & `min_y = 0.0`!)
+	for trade_cand: String in [
+		"%s/%s.glb" % [TRADE_PROPS_DIR, item_id],
+		"%s/%s.glb" % [TRADE_PROPS_DIR, t_glb],
+	]:
+		var tr := _extract_glb_meshes_and_sockets(trade_cand, 0.0, true)
+		if not (tr["parts"] as Array).is_empty():
+			_item_mesh_cache[item_id] = tr["parts"]
+			_item_socket_cache[item_id] = tr["sockets"]
+			_item_source_kind[item_id] = "trade_glb"
+			return
+
+	# Priority 1B: Bespoke character prop `.glb` in `res://data/characters/pieces/props/<t_glb>.glb` (recentered from palm grip to resting base)
+	if t_glb != "":
+		var cr := _extract_glb_meshes_and_sockets("%s/%s.glb" % [CHAR_PROPS_DIR, t_glb], 0.55, false)
+		if not (cr["parts"] as Array).is_empty():
+			_item_mesh_cache[item_id] = cr["parts"]
+			_item_socket_cache[item_id] = cr["sockets"]
+			_item_source_kind[item_id] = "trade_glb"
+			return
+
+	# Priority 2: Prototype in `resources.glb` or `catalog-props.glb`
+	if vehicles_loader != null:
+		var r_proto: String = str(spec.get("res_proto", ""))
+		if r_proto != "":
+			var vp := _extract_vehicle_proto_parts("resources", r_proto, 0.42)
+			if not vp.is_empty():
+				_item_mesh_cache[item_id] = vp
+				_item_socket_cache[item_id] = {}
+				_item_source_kind[item_id] = "vehicles_proto"
+				return
+		var c_proto: String = str(spec.get("cat_proto", ""))
+		if c_proto != "" and item_id in ["charcoal_fuel", "ancient_salvage", "poultice"]:
+			var cp := _extract_vehicle_proto_parts("catalog-props", c_proto, 0.48)
+			if not cp.is_empty():
+				_item_mesh_cache[item_id] = cp
+				_item_socket_cache[item_id] = {}
+				_item_source_kind[item_id] = "vehicles_proto"
+				return
+
+	# Priority 3: Character hand-prop `.glb`
+	var h_prop: String = str(spec.get("hand_prop", ""))
+	if h_prop != "":
+		var hr := _extract_glb_meshes_and_sockets("%s/%s.glb" % [CHAR_PROPS_DIR, h_prop], 0.48, false)
+		if not (hr["parts"] as Array).is_empty():
+			_item_mesh_cache[item_id] = hr["parts"]
+			_item_socket_cache[item_id] = hr["sockets"]
+			_item_source_kind[item_id] = "char_prop_glb"
+			return
+
+	# Priority 4: Tailored compound mesh
+	_item_mesh_cache[item_id] = _build_tailored_good_parts(item_id, spec)
+	_item_socket_cache[item_id] = {"Socket_Emblem_Front": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.14, 0.152))}
+	_item_source_kind[item_id] = "compound_mesh"
+
+
+func _ensure_tool_parts(tool_id: String) -> void:
+	if _item_mesh_cache.has(tool_id):
+		return
+	var spec: Dictionary = tool_specs.get(tool_id, {}) as Dictionary
+	var t_glb: String = str(spec.get("trade_glb", ""))
+	if t_glb != "":
+		var r0 := _extract_glb_meshes_and_sockets("%s/%s.glb" % [CHAR_PROPS_DIR, t_glb], 0.50, false)
+		if not (r0["parts"] as Array).is_empty():
+			_item_mesh_cache[tool_id] = r0["parts"]
+			_item_socket_cache[tool_id] = r0["sockets"]
+			_item_source_kind[tool_id] = "trade_glb"
+			return
+	var g_id: String = str(spec.get("glb", tool_id))
+	var r1 := _extract_glb_meshes_and_sockets("%s/%s.glb" % [CHAR_PROPS_DIR, g_id], 0.50, false)
+	if (r1["parts"] as Array).is_empty():
+		_item_mesh_cache[tool_id] = _build_tailored_good_parts(tool_id, {"cat": "upkeep_good", "tint": Color(0.75, 0.65, 0.40)})
+		_item_socket_cache[tool_id] = {}
+		_item_source_kind[tool_id] = "compound_mesh"
+	else:
+		_item_mesh_cache[tool_id] = r1["parts"]
+		_item_socket_cache[tool_id] = r1["sockets"]
+		_item_source_kind[tool_id] = "char_prop_glb"
+
+
+func _ensure_container_parts(c_kind: String) -> void:
+	if _container_mesh_cache.has(c_kind):
+		return
+	var spec: Dictionary = container_specs.get(c_kind, {"size": Vector3(0.85, 0.70, 0.70)}) as Dictionary
+	var c_tglb := str(spec.get("trade_glb", "container_" + c_kind))
+	if c_tglb != "":
+		var tc := _extract_glb_meshes_and_sockets("%s/%s.glb" % [TRADE_PROPS_DIR, c_tglb], 0.0, true)
+		if not (tc["parts"] as Array).is_empty():
+			_container_mesh_cache[c_kind] = tc["parts"]
+			_container_socket_cache[c_kind] = tc["sockets"]
+			return
+
+	var sz: Vector3 = spec.get("size", Vector3(0.86, 0.68, 0.68)) as Vector3
+	_container_socket_cache[c_kind] = {
+		"Socket_Emblem_Front": Transform3D(Basis.IDENTITY, Vector3(0.0, sz.y * 0.52, sz.z * 0.5 + 0.006)),
+		"Socket_Seal_Top": Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, sz.y + 0.006, 0.0)),
+	}
+	var c_proto: String = str(spec.get("cat_proto", ""))
+	if vehicles_loader != null and c_proto != "":
+		var vparts: Array = _extract_vehicle_proto_parts("catalog-props", c_proto, 1.15)
+		if not vparts.is_empty():
+			_container_mesh_cache[c_kind] = vparts
+			return
+
+	var parts: Array = []
+	var body_bm := BoxMesh.new()
+	body_bm.size = Vector3(sz.x, sz.y * 0.86, sz.z)
+	var lid_bm := BoxMesh.new()
+	lid_bm.size = Vector3(sz.x + 0.04, sz.y * 0.16, sz.z + 0.04)
+	var is_metal_box: bool = c_kind in ["optic_strongbox", "treasury_coffer"]
+	var main_mat: Material = _mat("timber_dark" if is_metal_box else "timber_warm", Color(0.30, 0.21, 0.13) if is_metal_box else Color(0.52, 0.36, 0.20))
+	var trim_mat: Material = _mat("gilt_bronze" if c_kind == "treasury_coffer" else "brass", Color(0.88, 0.70, 0.28))
+	parts.append({"mesh": body_bm, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, sz.y * 0.43, 0.0)), "mat": main_mat})
+	parts.append({"mesh": lid_bm, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, sz.y * 0.92, 0.0)), "mat": trim_mat if is_metal_box else main_mat})
+	var strap_bm := BoxMesh.new()
+	strap_bm.size = Vector3(0.06, sz.y + 0.02, sz.z + 0.05)
+	for sx: float in [-0.28, 0.28]:
+		parts.append({"mesh": strap_bm, "xform": Transform3D(Basis.IDENTITY, Vector3(sx * sz.x, sz.y * 0.50, 0.0)), "mat": trim_mat})
+	_container_mesh_cache[c_kind] = parts
+
+
+func _build_tailored_good_parts(item_id: String, spec: Dictionary) -> Array:
+	var tint: Color = spec.get("tint", Color(0.80, 0.72, 0.55)) as Color
+	var parts: Array = []
+	if item_id == "lens_blanks":
+		var ring := CylinderMesh.new()
+		ring.top_radius = 0.20; ring.bottom_radius = 0.21; ring.height = 0.08; ring.radial_segments = 16
+		var glass := CylinderMesh.new()
+		glass.top_radius = 0.17; glass.bottom_radius = 0.17; glass.height = 0.09; glass.radial_segments = 16
+		parts.append({"mesh": ring, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.04, 0.0)), "mat": _mat("brass", Color(0.86, 0.68, 0.26))})
+		parts.append({"mesh": glass, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.045, 0.0)), "mat": _mat("lens_glass", tint)})
+	elif item_id in ["precision_parts", "brass_optics"]:
+		var box := BoxMesh.new()
+		box.size = Vector3(0.38, 0.20, 0.28)
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.055; tube.bottom_radius = 0.070; tube.height = 0.36; tube.radial_segments = 12
+		parts.append({"mesh": box, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.10, 0.0)), "mat": _mat("timber_dark", Color(0.28, 0.18, 0.11))})
+		parts.append({"mesh": tube, "xform": Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(0.0, 0.23, 0.0)), "mat": _mat("brass", tint)})
+	elif item_id in ["cloth", "cotton_bale"]:
+		var roll := CylinderMesh.new()
+		roll.top_radius = 0.13; roll.bottom_radius = 0.13; roll.height = 0.48; roll.radial_segments = 14
+		var m_cloth := _tinted_std(tint, 0.85, 0.0)
+		parts.append({"mesh": roll, "xform": Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(0.0, 0.13, -0.07)), "mat": m_cloth})
+		parts.append({"mesh": roll, "xform": Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(0.0, 0.13, 0.09)), "mat": m_cloth})
+	elif item_id == "bronze_ingots":
+		var bar := BoxMesh.new()
+		bar.size = Vector3(0.34, 0.08, 0.12)
+		var m_brz := _mat("gilt_bronze", tint)
+		for bi: int in range(3):
+			parts.append({"mesh": bar, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.04 + float(bi / 2) * 0.08, (-0.07 if bi == 0 else (0.07 if bi == 1 else 0.0)))), "mat": m_brz})
+	else:
+		var parcel := BoxMesh.new()
+		parcel.size = Vector3(0.38, 0.28, 0.30)
+		parts.append({"mesh": parcel, "xform": Transform3D(Basis.IDENTITY, Vector3(0.0, 0.14, 0.0)), "mat": _tinted_std(tint, 0.82, 0.05)})
+	return parts
+
+
+# When `preserve_exact_origin == true` (`res://data/props/trade/*.glb`), preserves exact 1:1 metre scale and `(0,0,0)` bottom-center origin + sockets!
+func _extract_glb_meshes_and_sockets(res_path: String, max_extent_target: float, preserve_exact_origin: bool = false) -> Dictionary:
+	if not FileAccess.file_exists(res_path) or KratorGalleryNav.is_lfs_pointer(res_path):
+		return {"parts": [], "sockets": {}}
+	var root: Node = null
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(res_path), st) == OK:
+		root = doc.generate_scene(st)
+	elif ResourceLoader.exists(res_path):
+		var sc_res := load(res_path)
+		if sc_res is PackedScene:
+			root = (sc_res as PackedScene).instantiate()
+	if root == null:
+		return {"parts": [], "sockets": {}}
+
+	var raw: Array = []
+	var sockets: Dictionary = {}
+	var bmin := Vector3(1e9, 1e9, 1e9)
+	var bmax := Vector3(-1e9, -1e9, -1e9)
+	for n_v: Node in root.find_children("*", "Node3D", true, false):
+		var nd := n_v as Node3D
+		if nd == null:
+			continue
+		if String(nd.name).begins_with("Socket_"):
+			sockets[String(nd.name)] = _accum_local_xform(root, nd)
+		if nd is MeshInstance3D:
+			var mi := nd as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			var nm_low := mi.name.to_lower()
+			if nm_low.ends_with("-convcolonly") or nm_low.contains("collider"):
+				continue
+			var xf: Transform3D = _accum_local_xform(root, mi)
+			var ab: AABB = xf * mi.mesh.get_aabb()
+			bmin = bmin.min(ab.position)
+			bmax = bmax.max(ab.end)
+			raw.append({"mesh": mi.mesh, "xform": xf, "mat": mi.material_override})
+	if root is MeshInstance3D and (root as MeshInstance3D).mesh != null:
+		var mroot := root as MeshInstance3D
+		var ab0: AABB = mroot.mesh.get_aabb()
+		bmin = bmin.min(ab0.position)
+		bmax = bmax.max(ab0.end)
+		raw.append({"mesh": mroot.mesh, "xform": Transform3D.IDENTITY, "mat": mroot.material_override})
+	root.free()
+	if raw.is_empty():
+		return {"parts": [], "sockets": {}}
+
+	if preserve_exact_origin:
+		return {"parts": raw, "sockets": sockets}
+
+	var span: Vector3 = bmax - bmin
+	var max_dim: float = maxf(0.05, maxf(span.x, maxf(span.y, span.z)))
+	var sc: float = clampf(max_extent_target / max_dim, 0.35, 1.85) if max_extent_target > 0.0 else 1.0
+	var center_xz := Vector3((bmin.x + bmax.x) * 0.5, bmin.y, (bmin.z + bmax.z) * 0.5)
+	for rd_v: Variant in raw:
+		var rd: Dictionary = rd_v as Dictionary
+		var xf0: Transform3D = rd["xform"] as Transform3D
+		xf0.origin = (xf0.origin - center_xz) * sc
+		xf0.basis = xf0.basis.scaled(Vector3.ONE * sc)
+		rd["xform"] = xf0
+	for sk_k: String in sockets.keys():
+		var sxf: Transform3D = sockets[sk_k] as Transform3D
+		sxf.origin = (sxf.origin - center_xz) * sc
+		sockets[sk_k] = sxf
+	return {"parts": raw, "sockets": sockets}
+
+
+func _extract_glb_meshes(res_path: String, max_extent_target: float) -> Array:
+	return _extract_glb_meshes_and_sockets(res_path, max_extent_target, false)["parts"] as Array
+
+
+func _extract_vehicle_proto_parts(col_id: String, key: String, max_extent_target: float) -> Array:
+	if vehicles_loader == null or not vehicles_loader.has_method("get_proto"):
+		return []
+	var proto: Dictionary = vehicles_loader.call("get_proto", col_id, key, 0) as Dictionary
+	if proto.is_empty():
+		return []
+	var surfs: Array = proto.get("surfaces", []) as Array
+	if surfs.is_empty():
+		return []
+	var bmin := Vector3(1e9, 1e9, 1e9)
+	var bmax := Vector3(-1e9, -1e9, -1e9)
+	var meshes: Array[ArrayMesh] = []
+	for si: int in range(surfs.size()):
+		var sd: Dictionary = surfs[si] as Dictionary
+		var am: ArrayMesh = sd.get("array_mesh", null) as ArrayMesh
+		if am == null or am.get_surface_count() == 0:
+			continue
+		var ab: AABB = am.get_aabb()
+		bmin = bmin.min(ab.position)
+		bmax = bmax.max(ab.end)
+		meshes.append(am)
+	if meshes.is_empty():
+		return []
+	var span: Vector3 = bmax - bmin
+	var max_d: float = maxf(0.1, maxf(span.x, maxf(span.y, span.z)))
+	var sc: float = clampf(max_extent_target / max_d, 0.18, 1.25)
+	var off := Vector3(-(bmin.x + bmax.x) * 0.5 * sc, -bmin.y * sc, -(bmin.z + bmax.z) * 0.5 * sc)
+	var xform := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * sc), off)
+	var out: Array = []
+	for am_use: ArrayMesh in meshes:
+		out.append({"mesh": am_use, "xform": xform, "mat": null})
+	return out
+
+
+static func _accum_local_xform(anc: Node, leaf: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = leaf
+	while cur != null and cur != anc:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+func _mat(mat_key: String, fallback_col: Color) -> Material:
+	if mat_lib != null and mat_lib.has_method("get_mat"):
+		var m: Material = mat_lib.call("get_mat", mat_key) as Material
+		if m != null:
+			return m
+	return _tinted_std(fallback_col, 0.55, 0.25)
+
+
+func _tinted_std(col: Color, rough: float, met: float) -> StandardMaterial3D:
+	var ck := "%s|%.2f|%.2f" % [col.to_html(false), rough, met]
+	if _tinted_mat_cache.has(ck):
+		return _tinted_mat_cache[ck] as StandardMaterial3D
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = col
+	sm.roughness = rough
+	sm.metallic = met
+	_tinted_mat_cache[ck] = sm
+	return sm

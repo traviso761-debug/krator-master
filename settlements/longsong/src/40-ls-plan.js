@@ -160,6 +160,7 @@ b({id:'hall-of-forms',name:'The Hall of Forms (the operatives\' drill hall; the 
  note:'ROOMS.md 2.2: the sprung floor, the weapons racks, the Room of Slow Water (a basin whose falling water is held), the masters\' room'});
 b({id:'dye-house',name:'The dye house (the vats; the robes\' saffron and the Order\'s blue)',kind:'house',x:-45,z:-111,w:22,d:9,floors:1,storey:4.2,base:'ward',types:['industry'],sheet:'L0'});
 b({id:'dairy',name:'The dairy',kind:'house',x:86,z:-56,w:34,d:16,floors:1,storey:4.5,base:'ward',types:['farm','industry'],sheet:'L0'});
+b({id:'raked-shed',name:'The gardener\'s shed (the rakes of the raked court)',kind:'house',x:-68,z:-148,w:10,d:7.5,floors:1,storey:3.8,base:'ward',types:['infrastructure','farm'],sheet:'L0'});
 // --- the gate, the corner towers are drawn from P.WALL; the gate's house over the parabolic arch
 b({id:'gatehouse',name:'The Great Gate: the parabolic arch between two pylons (the Order\'s), the gatehouse over it',kind:'gate',x:0,z:-200,w:46,d:16,floors:2,storey:5,base:'ward',types:['civic','infrastructure'],sheet:'L0'});
 // --- the Lower Gate at the head of the Great Stair, flanked by the paired drums (the chapterhouses' form)
@@ -192,6 +193,7 @@ b({id:'rear-shrine',name:'The rear shrine and the spring house',kind:'house',x:5
 // --- the Closed Ward (L1: the people held, kindly) and the specimen hall beside it, on the rock's west shoulder
 b({id:'closed-ward',name:'The Closed Ward (one door, one warden; a garden open to the sky)',kind:'court',x:-130,z:70,w:56,d:46,floors:2,storey:4.2,base:'rock',types:['civic','dwelling-multi'],sheet:'L1',contain:'LS-P'});
 b({id:'specimen-hall',name:'The specimen hall',kind:'house',x:-132,z:120,w:40,d:18,floors:2,storey:4.2,base:'rock',types:['civic'],sheet:'L1',contain:'LS-S'});
+b({id:'physic-shelter',name:'The herbalist\'s shelter (the drying racks of the physic terraces)',kind:'house',x:-142,z:102,w:11,d:7.5,floors:1,storey:3.8,base:'rock',types:['infrastructure','farm'],sheet:'L1'});
 // the hermits' cells on the east cliff (reached by ladders)
 P.HERMITS=[[160,30,14],[163,52,22],[158,74,9],[162,96,26],[157,118,16],[160,140,30]].map((c,i)=>({id:'hermit-'+i,x:c[0],z:c[1],y:c[2]}));
 P.BUILDINGS=B;
@@ -201,7 +203,7 @@ P.topY=o=>P.baseY(o)+o.floors*o.storey;
 
 // ---------------------------------------------------------------- the sacred furniture of the grounds
 // chortens (white stupas, gilt finials): at the gate, at the stair's foot, at the kora's corners
-P.CHORTENS=[{x:-26,z:-185,s:1},{x:26,z:-185,s:1},{x:-20,z:-17,s:1.4},{x:20,z:-17,s:1.4},{x:-215,z:-160,s:.9},{x:215,z:-160,s:.9},{x:-232,z:240,s:1.1},{x:150,z:255,s:1.1},{x:0,z:-150,s:2.2,name:'The Great Chorten (the Order\'s founders\' first relics)'}];
+P.CHORTENS=[{x:-26,z:-185,s:1},{x:26,z:-185,s:1},{x:-20,z:-17,s:1.4},{x:20,z:-17,s:1.4},{x:-215,z:-160,s:.9},{x:215,z:-160,s:.9},{x:-232,z:240,s:1.1},{x:150,z:255,s:1.1},{x:42,z:-135,s:2.2,name:'The Great Chorten (the Order\'s founders\' first relics)'}];
 // prayer-wheel galleries: the drum rows along the avenue and round the rock's foot (the kora's inner edge)
 // each wheel's turning (rad/s; 0: nobody has passed it lately): a third stand still, the rest turn clockwise seen from
 // above (as the pilgrims walk) at their own pace; seeded per wheel (core/rand), so a row built alone turns the same
@@ -491,6 +493,7 @@ P.plantable=function(x,z){
    if(z<26&&Math.abs(x)<80)return 0;for(const H of P.HERMITS){const hx=H.drawn?H.drawn.x:H.x;if(Math.abs(x-hx)<12&&Math.abs(z-H.z)<6)return 0;}return Z.zone==='top'?.35:1;}
   return 0;}
  if(P.trackD(x,z)<9)return 0;
+ if(Math.abs(x)<19&&z>-224&&z<-195)return 0;   // keep the Great Gate's carved glyph pylons & forecourt apron clear of wild trees
  if(Math.hypot(x-P.POND.x,z-P.POND.z)<P.POND.r+4)return 0;
  if(Math.abs(x-P.BRIDGE.x)<P.BRIDGE.w&&Math.abs(z-P.BRIDGE.z)<P.BRIDGE.L/2+6)return 0;
  // the kora outside the wall: a band clear round the rock (the pilgrims' path)

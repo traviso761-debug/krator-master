@@ -86,12 +86,13 @@ const RD=id=>Y.V.roads.find(r=>r.id===id),TR=BOWL_TUNE.trade.map(r=>r.id);
   got.map(id=>id.replace('trade.','')+' '+Math.round(RD(id).minutes/1440)+' d').join(', '));
  T.neg('a road with no passage time is not a measured road',
   x=>x.every(r=>r.minutes>0),TR.map(id=>Object.assign({},RD(id),{minutes:0})),TR.map(id=>RD(id)));}
-/* Esper's market is the arcology, not Jabal: its own record says "72 km from Arcbeam" and the model agrees to the
-   kilometre, while Jabal is 486 km off. A village of 220 does not haul dates past a nearer buyer. */
+/* Esper's market is the arcology, not Jabal: 68 km off in a straight line since edit 41 moved it down to the Bruk cedra
+   (it was 72 km from its old pin), while Jabal is about 480 km off. A village of 220 does not haul dates past a nearer
+   buyer. */
 {const E=RD('trade.esper.arcology'),km=E?Math.round(E.minutes/1440*BOWL_TUNE.speed):0;
- T.ok('S2: Esper sells into the arcology 90 km away, not Jabal 486 km away',!!E&&km>=70&&km<=110,
-  'Esper to the arcology '+km+' km by road ('+Math.round(E.minutes/1440)+' d); its record says 72 km straight');
- T.neg('a road of 486 km is not the 72 km the record gives',
+ T.ok('S2: Esper sells into the arcology 85 km away by road, not Jabal 486 km away',!!E&&km>=70&&km<=110,
+  'Esper to the arcology '+km+' km by road ('+Math.round(E.minutes/1440)+' d); 68 km straight from its pin by the Bruk cedra');
+ T.neg('a road of 486 km is not the arcology road',
   x=>x>=70&&x<=110,486,km);}
 /* WHAT THE BOWL STILL CANNOT GROW, now that it can grow its bread. Until 2026-11-25 this check recorded the opposite:
    the province was ~15 % short of grain and Jabal had 15,000 people with no hinterland and no source in the province,
@@ -151,6 +152,25 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
   'Solta salt '+seasonOf(ID.solta,'salt')+', Mantis dates '+seasonOf(ID.mantis,'dates')+', Jabal brick '+(seasonOf(ID.jabal,'brick')||'all year')
   +'; the windows '+JSON.stringify(BOWL_TUNE.calendar.windows));
  T.neg('a pan worked all year is not the Bowl\'s',x=>x==='pans',undefined,seasonOf(ID.solta,'salt'));}
+// the outdoor heat turn (the owner, 2026-11-29): in the dead heat the floor's outdoor works make k of their rate, the
+// indoor trades and the uplands run on, and a year's make stands. Read on the run's own clock, SIM.season and SIM.seasonK
+{const work=(id,g)=>(Y.V.settlements.find(s=>s.id===id).works||[]).find(q=>q.out[0]===g);
+ const ring=(id,g)=>(Y.V.settlements.find(s=>s.id===id+'.ring').works||[]).find(q=>q.out[0]===g);
+ const hotDays=[],coolDays=[];for(let d=0;d<365;d++){const m=d*1440+720,S=SIM.season(m);(S&&S.windows.deadheat?hotDays:coolDays).push(m);}
+ const kAt=(w,m)=>SIM.seasonK(w,m),k=BOWL_TUNE.heat.k;
+ const yearShare=w=>{let s=0;for(let d=0;d<365;d++)s+=kAt(w,d*1440+720);return s/365;};
+ const br=work(ID.jabal,'brick'),cl=work(ID.jabal,'cloth'),eb=work(ID.arco,'brick'),rg=ring(ID.jabal,'grain'),mg=ring(ID.mantis,'grain');
+ const plain=Object.assign({},br,{seasonRate:undefined,rate:br.rate});
+ /* the tune raised the rate by comp = 1 / (1 - (1-k) x the window's share of the year), so the year's mean factor on the
+    run's clock times comp should be 1: the year's brick kept */
+ const W=BOWL_TUNE.calendar.windows.deadheat,comp=1/(1-(1-k)*((W[1]-W[0]+365)%365)/365);
+ const kept=Math.abs(yearShare(br)*comp-1);
+ const good=hotDays.length>=40&&hotDays.length<=60&&kAt(br,hotDays[0])===k&&kAt(br,coolDays[0])===1
+  &&kAt(rg,hotDays[0])===k&&kAt(cl,hotDays[0])===1&&kAt(eb,hotDays[0])===1&&kAt(mg,hotDays[0])===1&&kept<.02;
+ T.ok('S2: the floor\'s outdoor works turn to the night in the dead heat -- Jabal\'s brick and its fields at '+k+' -- while its looms and the uplands run on, and a year\'s brick stands',good,
+  hotDays.length+' dead-heat days; Jabal brick '+kAt(br,hotDays[0])+' in the heat, '+kAt(br,coolDays[0])+' out of it; cloth '+kAt(cl,hotDays[0])
+  +', Eidolon brick '+kAt(eb,hotDays[0])+', Jabal ring grain '+kAt(rg,hotDays[0])+', Mantis ring grain '+kAt(mg,hotDays[0])+'; the year off by '+(kept*100).toFixed(2)+' %');
+ T.neg('a kiln that works the dead heat at full rate has not turned',w=>kAt(w,hotDays[0])===k,plain,br);}
 // Jabal waters the trains: the Train of Jabal's home needs caravanserai wells and fodder yards of its own, or its rounds
 // cannot set out (its two funduqs are in kits/dasri's urban register, so the tune owes them their water)
 {const w=(Y.V.settlements.find(s=>s.id===ID.jabal).works||[]).filter(q=>/serai/.test(q.id));
@@ -187,12 +207,12 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
  /* the faulty input has to be a town that genuinely has no countryside: it used to be Jabal, and Jabal having one is
     what this change is. Solta's salt works is the honest example now. */
  T.neg('a place with no countryside has no lane to one',x=>!!x,lane('s0zgu7u6yb'),lane('sa5o6dvjdv'));}
-// ---- the north road's arcology is a place whose NAME is unknown, not a place whose site is unknown: Arcbeam left on
-//      2026-11-25 and its census, its market and its road stayed behind (bowl-tune.js's header)
+// ---- the north road's arcology: Arcbeam left on 2026-11-25 and its census, its market and its road stayed behind;
+//      the place is Eidolon since 2026-11-29 (bowl-tune.js's header)
 {const A=BOWL_TUNE.places.find(p=>p.id==='skz25tuq0w');
- const good=!!A&&A.tbd===true&&A.people===10000&&A.px===1016&&A.py===1058&&!!A.ring&&A.site===undefined;
- T.ok('S2: the north road keeps its arcology\'s 10,000 and 6,000 at px 1016,1058 with only its name to be given',good,
+ const good=!!A&&/^Eidolon/.test(A.name)&&!A.tbd&&A.people===10000&&A.px===1016&&A.py===1058&&!!A.ring&&A.site===undefined;
+ T.ok('S2: the north road keeps its arcology\'s 10,000 and 6,000 at px 1016,1058, named Eidolon',good,
   A?'"'+A.name.split(':')[0]+'", '+A.people+' + '+A.ring.people+' at px '+A.px+','+A.py+', tbd '+A.tbd:'missing');
- T.neg('a place still marked as having an open SITE is not one merely waiting for a name',
-  x=>x.tbd===true&&x.site===undefined,Object.assign({},A,{site:'open'}),A);}
+ T.neg('a place still waiting for its name, or with an open SITE, is not Eidolon settled',
+  x=>/^Eidolon/.test(x.name)&&!x.tbd&&x.site===undefined,Object.assign({},A,{tbd:true}),A);}
 T.done();

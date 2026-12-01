@@ -75,9 +75,17 @@ function parasols(x,y,z,lv){const n=lv===2?ri(4,9):2,sc=rodCol(0xb8402a);
   if(i&&BIO.mask(px,pz)<=0)continue;
   BIO.beam('rod',[px,y-.05,pz],[px+lean[0],y+h,pz+lean[1]],.035,.025,sc);
   BIO.put('parasol',[px+lean[0],y+h,pz+lean[1]],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[r,r,r],leafCol(PAL.parasol,1.35,.02,.06,.04));}}
-// fan cups: ribbed brown funnels in a group, the tallest at the middle (alien3)
-function fans(x,y,z,lv){const n=lv===2?ri(3,7):2;for(let i=0;i<n;i++){const a=rr(0,TAU),d=i?rr(.4,1.5):0,s=(i?rr(.4,.8):rr(.8,1.2)),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;
- if(i&&BIO.mask(px,pz)<=0)continue;BIO.put('funnel',[px,y-.05,pz],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[s*.8,s,s*.8],leafCol(PAL.fan,1.2,.02,.06,.05));}}
+// fan cups: ribbed brown funnels in a group, the tallest at the middle, spaced so rims never clip neighbours (alien3)
+function fans(x,y,z,lv){const n=lv===2?ri(3,6):2,a0=rr(0,TAU),placed=[];
+ for(let i=0;i<n;i++){const s=i?rr(.42,.76):rr(.82,1.15),rRim=s*.86,a=a0+i*2.39996+rr(-.22,.22);
+  let d=i?Math.max((placed[0]?placed[0].r:0)+rRim+.22,rr(.95,2.2)):0,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;
+  if(i){for(let t=0;t<5;t++){let hit=false;for(let j=0;j<placed.length;j++){const q=placed[j];if(Math.hypot(px-q.x,pz-q.z)<rRim+q.r+.18){hit=true;break;}}
+   if(!hit)break;d+=rRim*.55+.2;px=x+Math.cos(a)*d;pz=z+Math.sin(a)*d;}}
+  let ok=true;for(let j=0;j<placed.length;j++)if(Math.hypot(px-placed[j].x,pz-placed[j].z)<rRim+placed[j].r+.12){ok=false;break;}
+  if(!ok||(i&&BIO.mask(px,pz)<=0))continue;
+  const py=Y(px,pz),outTilt=i?.14:.06;
+  BIO.put('funnel',[px,py-.05,pz],qEuler(Math.sin(a)*outTilt+rr(-.06,.06),rr(0,TAU),-Math.cos(a)*outTilt+rr(-.06,.06)),[s*.8,s,s*.8],leafCol(PAL.fan,1.2,.02,.06,.05));
+  placed.push({x:px,z:pz,r:rRim});}}
 function fern(x,y,z,lv){const n=lv===2?ri(5,8):3,hc=vary(pick(PAL.fern),.03,.08,.05),L=rr(.6,1.2);
  for(let k=0;k<n;k++){const a=k/n*TAU+rr(-.3,.3);BIO.put('fern',[x,y+.05,z],qEuler(rr(-.1,.1),-a,rr(.2,.6)),[L,L*.8,L*rr(.9,1.2)],bright(vary(hc,.02,.05,.05),1.3));}}
 function moss(x,y,z,set){const R=rr(.4,1.1);BIO.put('lichen',[x,y+.03,z],qEuler(rr(-.05,.05),rr(0,TAU),rr(-.05,.05)),[R,1,R],leafCol(set||PAL.moss,1.0,.02));}

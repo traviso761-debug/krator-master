@@ -36,44 +36,89 @@ uniform bool srgb_vcol = false;
 // the export form's wind fields in the mesh's second UV set (core/biome aWind; krator/world_import.gd _wind): u the
 // vertex's stiffness (1 a trunk, 0 a twig's tip), v its branch's phase. Off, a branch stands still, as it always has
 uniform bool wind_uv2 = false;
-uniform float wind_a = 0.035;                // metres a twig's tip moves in a calm breeze             // true when GLTFDocument converted glTF COLOR_0 from linear to sRGB
+uniform float wind_a = 0.035;                // metres a twig's tip moves in a calm breeze
+uniform vec2 dist_fade = vec2(0.0);          // (fade_start, fade_end) smooth staggered distance taper (0 = off)
 
 varying vec3 v_wp;
 varying vec3 v_wn;
 varying float v_lod;
 varying float v_local_y;
+varying float v_dist_alpha;
+
+vec3 bark_safe_n(vec3 v, vec3 fb) {
+	float l2 = dot(v, v);
+	return l2 > 1e-6 ? v * inversesqrt(l2) : fb;
+}
+
+// Exact inverse of orthogonal scaled basis `mat3(M)` so a world-space wind displacement `push_w` lands on the exact
+// world-space metre offset whether the node is an unscaled bucket or a 25 m scaled MultiMesh tree instance!
+vec3 bark_world_to_local(vec3 push_w, mat4 m) {
+	vec3 c0 = m[0].xyz;
+	vec3 c1 = m[1].xyz;
+	vec3 c2 = m[2].xyz;
+	return vec3(
+		dot(push_w, c0) / max(dot(c0, c0), 1e-6),
+		dot(push_w, c1) / max(dot(c1, c1), 1e-6),
+		dot(push_w, c2) / max(dot(c2, c2), 1e-6)
+	);
+}
 
 void vertex() {
 	v_local_y = VERTEX.y;
+	v_dist_alpha = 1.0;
+	vec3 origin0 = MODEL_MATRIX[3].xyz;
+	if (dist_fade.y > 0.0) {
+		float h_inst = fract(sin(dot(origin0, vec3(12.9898, 4.1414, 78.233))) * 43758.5453);
+		float stag = (h_inst - 0.5) * 48.0;
+		float cd = distance(origin0, CAMERA_POSITION_WORLD);
+		float df = 1.0 - smoothstep(dist_fade.x + stag * 0.6, dist_fade.y + stag, cd);
+		v_dist_alpha = df;
+		VERTEX *= mix(0.28, 1.0, df);
+	}
 	if (mode == 5) {   // 50-biome-nhighlands-species.js: the bulbs sway on their threads (local, before the instance matrix)
-		VERTEX = bark_hang(VERTEX, MODEL_MATRIX[3].xyz, atm_time, hang_a);
+		VERTEX = bark_hang(VERTEX, origin0, atm_time, hang_a);
 	}
 	if (wind_uv2) {
-		// a branch swings as one (its phase), a twig more than a bough (its stiffness), harder in a wind and downwind.
-		// Small on purpose: the leaves on it sway by their own rule (lib/foliage.gdshaderinc) and must not part from it
-		float give = (1.0 - clamp(UV2.x, 0.0, 1.0));
-		give *= give;
-		float ph = UV2.y * 6.2831853;
-		float wk = max(1.0, length(atm_wind));
-		vec2 dir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
-		float s = sin(atm_time * 1.7 + ph) + 0.4 * sin(atm_time * 3.1 + ph * 2.3);
-		vec3 push = vec3(dir.x, 0.0, dir.y) * (wind_a * give * wk * (0.35 * (wk - 1.0) + s * 0.7));
-		VERTEX += push * mat3(MODEL_MATRIX);   // the push is in the world; a bucket's own frame is a turn and a place
+		// Coupled 1:1 with foliage.gdshader (`coupled_tree = true`) so tree limbs and foliage crowns sway as one connected unit!
+		vec3 origin = origin0;
+		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
+		float on = step(1e-4, length(atm_wind));
+		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		vec3 push = vec3(0.0);
+		if (UV2.y < -0.5) {
+			float h_u = clamp(v_local_y, 0.0, 1.0);
+			float wg = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
+			float sc = length(MODEL_MATRIX[0].xyz);
+			vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+			vec3 carrier = vec3(
+				sin(atm_time * 0.9 + root_ph),
+				0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
+				cos(atm_time * 0.7 + root_ph * 1.3)
+			) * wk + lean;
+			push = wg * sc * carrier * wind_a;
+		} else {
+			float give = (1.0 - clamp(UV2.x, 0.0, 1.0));
+			give *= give;
+			float ph = root_ph + UV2.y * 1.25;
+			vec2 dir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
+			float s = sin(atm_time * 0.9 + ph) + 0.22 * sin(atm_time * 2.1 + ph * 1.7);
+			push = vec3(dir.x, 0.0, dir.y) * (wind_a * give * wk * (0.30 * (wk - 1.0) + s * 0.65));
+		}
+		VERTEX += bark_world_to_local(push, MODEL_MATRIX);
 	}
-	v_lod = klod(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD, INSTANCE_ID);
-	if (v_lod > 1.5) {
+	v_lod = klod(origin0, CAMERA_POSITION_WORLD, INSTANCE_ID);
+	if (v_lod > 1.5 || v_dist_alpha <= 0.002) {
 		VERTEX = vec3(0.0);   // past its range: every vertex at the origin, nothing rasterized (lib/lod.gdshaderinc)
 	}
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 raw_wn = mat3(MODEL_MATRIX) * NORMAL;
-	v_wn = length(raw_wn) > 1e-5 ? normalize(raw_wn) : vec3(0.0, 1.0, 0.0);
+	v_wn = bark_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
 }
 
 void fragment() {
 	vec2 tuv = UV * uv_repeat + uv_offset;   // three's uv transform (repeat, then offset), then its flipY
 	vec2 uv = vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y);
 	vec4 tx = has_tex ? texture(albedo_tex, uv) : vec4(1.0);
-	vec3 tx_lin = k_tex(tx.rgb);
+	vec3 tx_lin = k_tex(max(tx.rgb, vec3(0.0)));
 	float luma = dot(tx_lin, vec3(0.2126, 0.7152, 0.0722));
 	// GLSL ES 3.00: evaluate derivatives in uniform control flow BEFORE klod_drop's discard
 	vec3 dpdx = dFdx(v_wp);
@@ -83,37 +128,51 @@ void fragment() {
 	if (klod_drop(v_lod, FRAGCOORD.xy)) {
 		discard;
 	}
-	vec3 vcol = srgb_vcol ? k_s2l(COLOR.rgb) : COLOR.rgb;
+	if (v_dist_alpha < 0.999 && klod_drop(1.0 - v_dist_alpha, FRAGCOORD.xy)) {
+		discard;
+	}
+	vec3 col_raw = max(COLOR.rgb, vec3(0.0));
+	vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
 	vec3 c = tx_lin * vcol * colour;
 	vec3 to_cam = CAMERA_POSITION_WORLD - v_wp;
 	float depth = length(to_cam);
-	vec3 V = to_cam / max(depth, 1e-4);
+	vec3 V = depth > 1e-4 ? (to_cam / depth) : vec3(0.0, 0.0, 1.0);
 	bool is_impostor = (mode == 3 || mode == 4);
-	vec3 base_wn = length(v_wn) > 1e-5 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0);
-	vec3 N = bark_furrow_normal(base_wn, dpdx, dpdy, dlx, dly, depth, has_tex && !is_impostor && mode != 5);
+	// Guard interpolated v_wn against zero-crossings across thin cylindrical twigs & simplified LOD meshes (prevents NaN glow blooms!)
+	vec3 wn_safe = bark_safe_n(v_wn, vec3(0.0, 1.0, 0.0));
+	vec3 sdir_safe = bark_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0));
+	vec3 N = bark_safe_n(bark_furrow_normal(wn_safe, dpdx, dpdy, dlx, dly, depth, has_tex && !is_impostor && mode != 5), wn_safe);
 	vec3 bar = bark_ao_rough(luma, v_local_y, is_impostor || mode == 5);
+	vec3 em_out = vec3(0.0);
 	if (mode == 1) {
 		c *= bark_irid(N, V, v_wp, atm_time, irid_a, irid_b);
 	} else if (mode == 2) {
 		vec4 d = has_tex ? texture(data_tex, uv) : vec4(gloss_mean, 0.0, 0.0, 1.0);
-		float bl = d.r / gloss_mean;
+		float bl = d.r / max(gloss_mean, 1e-4);
 		float bm = d.g;
 		c = colour * mix(vcol, gloss_alt, bm) * bl * gloss_gain;
 		bar.y = mix(0.46, 0.84, bm);
-		EMISSION = gloss_k * bark_sun_spec(N, V, atm_sun_dir) * vec3(1.0, 0.93, 0.8) * (1.0 - bm * 0.8) * bl * atm_light;
+		vec3 nf = dot(N, V) < 0.0 ? -N : N;
+		vec3 hv = bark_safe_n(sdir_safe + V, nf);
+		float bspec = pow(max(dot(nf, hv), 0.0), 26.0) * step(0.0, dot(nf, sdir_safe));
+		em_out = gloss_k * bspec * vec3(1.0, 0.93, 0.8) * (1.0 - bm * 0.8) * bl * max(atm_light, 0.0);
 	} else if (mode == 3 && UV.y > 0.5) {   // RIFT.farMat
-		c = mix(c, bark_c2_unpack(UV.x), bark_far_k(N, V, atm_sun_dir, v_wp, atm_time, UV.y));
+		c = mix(c, bark_c2_unpack(UV.x), bark_far_k(N, V, sdir_safe, v_wp, atm_time, UV.y));
 	} else if (mode == 4 && UV.x > 0.0) {   // SWLOW.farMat
-		EMISSION = UV.x * bark_sun_spec(N, V, atm_sun_dir) * vec3(1.0, 0.93, 0.8) * atm_light;
+		vec3 nf4 = dot(N, V) < 0.0 ? -N : N;
+		vec3 hv4 = bark_safe_n(sdir_safe + V, nf4);
+		float bspec4 = pow(max(dot(nf4, hv4), 0.0), 26.0) * step(0.0, dot(nf4, sdir_safe));
+		em_out = UV.x * bspec4 * vec3(1.0, 0.93, 0.8) * max(atm_light, 0.0);
 	} else if (mode == 5) {
-		EMISSION = emissive * mix(night_k.x, night_k.y, atm_night);
+		em_out = emissive * mix(night_k.x, night_k.y, atm_night);
 	}
-	c *= bar.z;
+	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
+	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));
 	ALBEDO = k_albedo(c);
-	NORMAL = normalize((VIEW_MATRIX * vec4(FRONT_FACING ? N : -N, 0.0)).xyz);
-	ROUGHNESS = bar.y;
+	NORMAL = bark_safe_n((VIEW_MATRIX * vec4(FRONT_FACING ? N : -N, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
+	ROUGHNESS = clamp(bar.y, 0.08, 1.0);
 	SPECULAR = is_impostor ? 0.14 : 0.28;
-	AO = bar.x;
+	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.52;
 	if (alpha_test > 0.0) {
 		ALPHA = tx.a;

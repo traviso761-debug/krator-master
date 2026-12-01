@@ -1,0 +1,85 @@
+{
+  "biome": "seouterwall",
+  "station": "ambertarn",
+  "page": "biomes/seouterwall/dist/seouterwall-ambertarn.html",
+  "box": [
+    88,
+    -568,
+    568,
+    -88
+  ],
+  "hero_view": {
+    "name": "The amber spring",
+    "pos": [
+      340,
+      5.99,
+      -320
+    ],
+    "target": [
+      300,
+      0.26,
+      -350
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The amber spring",
+      "pos": [
+        340,
+        5.99,
+        -320
+      ],
+      "target": [
+        300,
+        0.26,
+        -350
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "Down the sinter terraces to the tarn",
+      "pos": [
+        200,
+        5.56,
+        -330
+      ],
+      "target": [
+        -1000,
+        -0.01,
+        -140
+      ],
+      "agl": 3.76,
+      "wet": true
+    },
+    {
+      "name": "Hearth trees on the warm ground",
+      "pos": [
+        520,
+        6.08,
+        -200
+      ],
+      "target": [
+        320,
+        6.39,
+        -80
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 26,
+    "instances": 48397,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 24,
+    "textures": 13,
+    "records": 1253,
+    "errors": 1
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

@@ -1,0 +1,989 @@
+{
+  "props": [
+    {
+      "id": "xan_hand_mani_wheel",
+      "label": "Qiblai Copper-Gilt Sound-Grid Hand Mani Wheel",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/xan_hand_mani_wheel.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "glazier_opal_click_wheel",
+      "label": "Laitwal Mara Opal-Inlaid Ratchet Click-Wheel & Silica Chimes",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/glazier_opal_click_wheel.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "glaziers",
+      "culture_label": "Laitwal Glaziers",
+      "subset": "Mara Glassguild & Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "azure_hooded_keeper_lamp",
+      "label": "Order of Azure Dream Downward-Shaded Blue-Moonglass Vigil Lamp",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/azure_hooded_keeper_lamp.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "azure_wax_tablet_diptych",
+      "label": "Azure Dream Hinged Walnut & Blue-Beeswax Sound-Grid Diptych",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/azure_wax_tablet_diptych.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "soundgrid_stylus",
+      "label": "Turned Bone & Gilt-Brass Sound-Grid Wax Stylus",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/soundgrid_stylus.glb",
+      "grip": "pinch",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "iridescent_opal_prism",
+      "label": "Iridescent Order Gilt-Fork Crystal-Opal Dispersion Prism",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/iridescent_opal_prism.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "crimson_speculum_spyglass",
+      "label": "Crimson Order 3-Draw Brass Spyglass & Sun-Flash Speculum Mirror",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/crimson_speculum_spyglass.glb",
+      "grip": "fist",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "white_lily_nushtar_lancet",
+      "label": "Order of the White Lily 4-Bladed Sky-Poppy Nushtar Lancet",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/white_lily_nushtar_lancet.glb",
+      "grip": "pinch",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "poppy_sap_bowl",
+      "label": "Kirstabal Hammered Copper Sky-Poppy Sap Bowl & Raw White Latex",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/poppy_sap_bowl.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Contents_0": "raw_poppy_latex"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu & Prismarchy Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_cham_phurba",
+      "label": "Longsong Cham Triple-Edged Bronze & Gilt Makara Ritual Phurba",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/hist_cham_phurba.glb",
+      "grip": "fist",
+      "blade": [
+        0.07,
+        0.225
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Monastic & Cham Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_cham_damaru",
+      "label": "Longsong Cham Hourglass Brocade Damaru Clapper-Drum",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/hist_cham_damaru.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Monastic & Cham Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_woodblock_matrix",
+      "label": "Longsong Shol Carved Pearwood Pecha Printing Matrix",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/hist_woodblock_matrix.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_ink_brayer",
+      "label": "Longsong Shol Turned Hardwood & Horsehair Ink Brayer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_ink_brayer.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_pecha_sutra_bundle",
+      "label": "Longsong Cinnabar-Board & Saffron-Wrapped Dar-ling Pecha Sutra",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/hist_pecha_sutra_bundle.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_lead_relic_caddy",
+      "label": "Longsong Quiet-Cells Octagonal Lead LS-nnn Relic Containment Caddy",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_lead_relic_caddy.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_acoustic_ear_horn",
+      "label": "Singing Gjar Spun-Brass & High-Rift Quartz Acoustic Ear-Horn",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_acoustic_ear_horn.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_courier_seal_baton",
+      "label": "Oidong Relay Order-Blue Lacquered Dispatch Baton & Pass-Bell",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_courier_seal_baton.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_gimbal_hourglass",
+      "label": "Hall of Hours Gimballed Brass Escapement Sand-Chronometer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_gimbal_hourglass.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "hist_courtyard_broom",
+      "label": "Longsong Bound Mountain-Bamboo Courtyard Whisk Broom",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/hist_courtyard_broom.glb",
+      "grip": "wide",
+      "support": [
+        0.0,
+        0.2,
+        0.0,
+        0.0,
+        0.58,
+        0.0
+      ],
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Scholarly & Printing Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_santur_mallets",
+      "label": "Pleasure Dome Curved Walnut & Abalone Santur Mezrab Mallets",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/xan_santur_mallets.glb",
+      "grip": "pinch",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_rabab_lute",
+      "label": "Xanadui Carved Mulberry, Goatskin & Abalone-Nacre Rabab Lute",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/xan_rabab_lute.glb",
+      "grip": "wide",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_vizier_decree_seal",
+      "label": "Divan of Xanadu Gold, Lapis & Fire-Opal Imperial Decree Seal",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/xan_vizier_decree_seal.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_mint_assay_balance",
+      "label": "Gihon Mint Precision Brass Assay Balance with Gold Bullion & Qud Coins",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/xan_mint_assay_balance.glb",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Pan_L": "gold_bullion_ingot",
+        "Slot_Pan_R": "qud_coin_stack"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_qud_die_hammer",
+      "label": "Gihon Mint Damascened Octagonal Coin-Striking Hammer & Qud Die",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/xan_qud_die_hammer.glb",
+      "grip": "fist",
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "xan_batea_gold_pan",
+      "label": "Kold-Lod & Golden Tears Conical Copper-Hardwood Batea Gold Pan",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/xan_batea_gold_pan.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.28
+      ],
+      "slots": {
+        "Slot_Contents_0": "placer_gold_paydirt"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "glazier_potch_wire_saw",
+      "label": "Laitwal Mara Wet-Abrasive Copper & Birch Potch-Opal Wire Saw",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/glazier_potch_wire_saw.glb",
+      "grip": "fist",
+      "people": "glaziers",
+      "culture_label": "Laitwal Glaziers",
+      "subset": "Mara Glassguild & Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "moonglass_pane",
+      "label": "Laitwal Bevel-Cut Milky Potch-Opal & Copper-Came Moonglass Pane",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/moonglass_pane.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "glaziers",
+      "culture_label": "Laitwal Glaziers",
+      "subset": "Mara Glassguild & Ritual Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "twins_glyptodont_goad",
+      "label": "Brotherhood of Two Horns Basalt-and-Bronze Glyptodont Carapace Goad",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/twins_glyptodont_goad.glb",
+      "grip": "wide",
+      "support": [
+        0.0,
+        0.22,
+        0.0,
+        0.0,
+        0.58,
+        0.0
+      ],
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Caravaneers of the Catch & The Twins",
+      "subset": "Twins Crossing & Caravan Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "split_tally_stick",
+      "label": "Sinter-Gate Notched 4%-Bond Split Wooden Tally Stick",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/split_tally_stick.glb",
+      "grip": "fist",
+      "people": "catch_twins_caravaneers",
+      "culture_label": "Caravaneers of the Catch & The Twins",
+      "subset": "Twins Crossing & Caravan Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "viridian_tea_tray",
+      "label": "Order of Viridian Thought Lotus Lacquer Tray with Celadon Teapot & Bowls",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/viridian_tea_tray.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.28
+      ],
+      "slots": {
+        "Slot_Pot_0": "celadon_teapot",
+        "Slot_Cup_0": "celadon_tea_bowl",
+        "Slot_Cup_1": "celadon_tea_bowl"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "pleasure_banquet_tray",
+      "label": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/pleasure_banquet_tray.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.28
+      ],
+      "slots": {
+        "Slot_Cup_0": "pleasure_sorbet_goblet",
+        "Slot_Cup_1": "pher_spiced_cacao_cup",
+        "Slot_Food_0": "pher_cacao_cake_wedge"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "strongbow_porter_yoke",
+      "label": "Strongbow Curved Ash Shoulder Porter Yoke with Tea-Brick & Paper Bales",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/strongbow_porter_yoke.glb",
+      "grip": "wide",
+      "support": [
+        0.0,
+        -0.32,
+        0.0,
+        0.0,
+        0.32,
+        0.0
+      ],
+      "slots": {
+        "Slot_Load_F": "tea_brick_bale",
+        "Slot_Load_B": "darling_paper_bale"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "oidong_butter_tea_bowl",
+      "label": "Oidong Silver-Lined Burl-Walnut Pora Bowl of Yak-Butter Tea",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/oidong_butter_tea_bowl.glb",
+      "grip": "flat",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.055,
+        0.045
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "celadon_tea_bowl",
+      "label": "Viridian Misty-Green Crackle Celadon Chawan of Spring-Flush Tea",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/celadon_tea_bowl.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.035,
+        0.055,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "azure_lotus_dream_cup",
+      "label": "Gret-Ail Cobalt-Glazed Sacrament Cup of Honeyed Milk & Blue Lotus",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/azure_lotus_dream_cup.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.035,
+        0.056,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "pleasure_sorbet_goblet",
+      "label": "Pleasure Dome Gilt Coupe of Caves-of-Ice Saffron & Pomegranate Sorbet",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/pleasure_sorbet_goblet.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.036,
+        0.092,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "pher_spiced_cacao_cup",
+      "label": "Pher Fair Terracotta & Gold Cup of Foaming Spiced Cacao",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/pher_spiced_cacao_cup.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.036,
+        0.058,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "pher_cacao_cake_wedge",
+      "label": "Pher Stamped Grooved Spiced Cacaocake Slab",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/pher_cacao_cake_wedge.glb",
+      "grip": "wide",
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "xanadu_expats",
+      "culture_label": "Xanadu Expats & Dalab Caravan",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    },
+    {
+      "id": "tungang_bait_tin_open",
+      "label": "Tungang & Mara Hinged Enamel Miners Bait Tin & Crimped Fungus Pasty",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/tungang_bait_tin_open.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "glaziers",
+      "culture_label": "Laitwal Glaziers",
+      "subset": "Oidong & Xanadu Edible & Drinkable Props",
+      "src": "procedural_pbr_xanadu_oidong"
+    }
+  ],
+  "peoples_hold_updates": {
+    "xanadu": {
+      "town": {
+        "R": "xan_hand_mani_wheel"
+      },
+      "guild": {
+        "R": "strongbow_porter_yoke"
+      },
+      "rich": {
+        "R": "celadon_tea_bowl",
+        "L": "viridian_tea_tray"
+      },
+      "magnate": {
+        "R": "pher_spiced_cacao_cup",
+        "L": "split_tally_stick"
+      },
+      "priest": {
+        "R": "xan_hand_mani_wheel",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "pleasure": {
+        "R": "xan_santur_mallets",
+        "L": "pleasure_banquet_tray"
+      },
+      "vizier": {
+        "R": "xan_vizier_decree_seal",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "sultan_court": {
+        "R": "xan_vizier_decree_seal",
+        "L": "pleasure_banquet_tray"
+      },
+      "monk_crimson": {
+        "R": "crimson_speculum_spyglass"
+      },
+      "monk_beacon": {
+        "R": "crimson_speculum_spyglass",
+        "L": "moonglass_pane"
+      },
+      "monk_viridian": {
+        "R": "celadon_tea_bowl",
+        "L": "viridian_tea_tray"
+      },
+      "monk_iridescent": {
+        "R": "iridescent_opal_prism",
+        "L": "moonglass_pane"
+      },
+      "monk_azure": {
+        "R": "azure_hooded_keeper_lamp",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "monk_violet_storm": {
+        "R": "azure_lotus_dream_cup",
+        "L": "xan_rabab_lute"
+      },
+      "monk_white_lily": {
+        "R": "white_lily_nushtar_lancet",
+        "L": "poppy_sap_bowl"
+      },
+      "house_golden_tears": {
+        "R": "xan_qud_die_hammer",
+        "L": "xan_batea_gold_pan"
+      },
+      "house_rare_devisers": {
+        "R": "hist_lead_relic_caddy",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "house_two_horns": {
+        "R": "twins_glyptodont_goad",
+        "L": "split_tally_stick"
+      },
+      "mint_assessor": {
+        "R": "xan_qud_die_hammer",
+        "L": "xan_mint_assay_balance"
+      },
+      "glazier_mara": {
+        "R": "glazier_opal_click_wheel",
+        "L": "moonglass_pane"
+      },
+      "lake_boatman": {
+        "R": "azure_hooded_keeper_lamp"
+      },
+      "koldlod_miner": {
+        "R": "glazier_potch_wire_saw",
+        "L": "xan_batea_gold_pan"
+      },
+      "pc_floral_envoy": {
+        "R": "pleasure_sorbet_goblet",
+        "L": "xan_rabab_lute"
+      }
+    },
+    "xanadu_expats": {
+      "xan_yuni_envoy": {
+        "R": "soundgrid_stylus",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "xan_geo_concession": {
+        "R": "glazier_potch_wire_saw",
+        "L": "tungang_bait_tin_open"
+      },
+      "xan_izani_banker": {
+        "R": "xan_qud_die_hammer",
+        "L": "xan_mint_assay_balance"
+      },
+      "xan_dalab_envoy": {
+        "R": "pher_spiced_cacao_cup",
+        "L": "pher_cacao_cake_wedge"
+      },
+      "xan_glazier_steward": {
+        "R": "glazier_opal_click_wheel",
+        "L": "split_tally_stick"
+      },
+      "xan_glazier_cutter": {
+        "R": "glazier_potch_wire_saw",
+        "L": "moonglass_pane"
+      },
+      "xan_saffron_prismarch": {
+        "R": "xan_hand_mani_wheel",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "xan_pearl_comprador": {
+        "R": "celadon_tea_bowl",
+        "L": "xan_mint_assay_balance"
+      },
+      "xan_citadel_envoy": {
+        "R": "xan_vizier_decree_seal"
+      }
+    },
+    "historians": {
+      "cham": {
+        "R": "hist_cham_phurba",
+        "L": "hist_cham_damaru"
+      },
+      "novice": {
+        "R": "oidong_butter_tea_bowl",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "monk": {
+        "R": "xan_hand_mani_wheel",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "servant": {
+        "R": "hist_courtyard_broom"
+      },
+      "elder": {
+        "R": "oidong_butter_tea_bowl",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "abbot_chronicler": {
+        "R": "soundgrid_stylus",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "printer_artisan": {
+        "R": "hist_ink_brayer",
+        "L": "hist_woodblock_matrix"
+      },
+      "oidong_courier": {
+        "R": "hist_courier_seal_baton"
+      },
+      "listener": {
+        "R": "hist_acoustic_ear_horn",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "keeper": {
+        "R": "hist_lead_relic_caddy"
+      },
+      "maritime_almanacker": {
+        "R": "hist_gimbal_hourglass",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "astronomer_monk": {
+        "R": "iridescent_opal_prism",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "lu_tze_melon_monk": {
+        "R": "hist_courtyard_broom"
+      },
+      "cartographer": {
+        "R": "crimson_speculum_spyglass",
+        "L": "azure_wax_tablet_diptych"
+      },
+      "agent": {
+        "R": "hist_courier_seal_baton",
+        "L": "split_tally_stick"
+      },
+      "verge_chronicler": {
+        "R": "soundgrid_stylus",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "puna_excavator": {
+        "R": "hist_lead_relic_caddy",
+        "L": "tungang_bait_tin_open"
+      },
+      "ria_expeditionary": {
+        "R": "crimson_speculum_spyglass",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "lux_envoy": {
+        "R": "celadon_tea_bowl",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "tethis_diver": {
+        "R": "hist_gimbal_hourglass"
+      },
+      "voth_underground": {
+        "R": "azure_hooded_keeper_lamp",
+        "L": "hist_pecha_sutra_bundle"
+      },
+      "skywatch_visiting_scholar": {
+        "R": "hist_gimbal_hourglass",
+        "L": "hist_pecha_sutra_bundle"
+      }
+    },
+    "glaziers": {
+      "xan_glazier_steward": {
+        "R": "glazier_opal_click_wheel",
+        "L": "tungang_bait_tin_open"
+      },
+      "xan_glazier_cutter": {
+        "R": "glazier_potch_wire_saw",
+        "L": "moonglass_pane"
+      }
+    },
+    "catch_twins_caravaneers": {
+      "two_horns_guide": {
+        "R": "twins_glyptodont_goad",
+        "L": "split_tally_stick"
+      },
+      "jabal_salt_syndic": {
+        "R": "oidong_butter_tea_bowl",
+        "L": "xan_mint_assay_balance"
+      },
+      "jabal_camel_drover": {
+        "R": "twins_glyptodont_goad"
+      },
+      "geo_convoy_blaster": {
+        "R": "azure_hooded_keeper_lamp",
+        "L": "tungang_bait_tin_open"
+      },
+      "stair_oasis_bailiff": {
+        "R": "soundgrid_stylus",
+        "L": "split_tally_stick"
+      },
+      "stair_bore_diver": {
+        "R": "azure_hooded_keeper_lamp"
+      },
+      "gills_salt_peddler": {
+        "R": "strongbow_porter_yoke",
+        "L": "split_tally_stick"
+      }
+    }
+  }
+}

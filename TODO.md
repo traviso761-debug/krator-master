@@ -195,6 +195,17 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 
   `biomes/twins/PLAN.md:90` already has Xanadui lacquerware as caravan cargo.
 
+## Post-rebuild master direction: Godot `.exe` host, Great Biome Port & Continental Open-World Expansion *(the owner, 2026-11-29)*
+
+1. **Final HTML refresh -> packaged Godot `.exe` viewing host:** The upcoming all-builds rebuild refreshes all `.html` pages one final time as the authoritative fidelity reference, after which standalone `.html` viewers are phased out in favor of a **single packaged Godot `.exe` viewing host** containing a unified browser/viewer for all builds.
+2. **The Great Godot Biome Port (`>= Oidong / High Rift` quality):** Once the all-builds rebuild completes, port **all biomes** to native Godot 4.7.2 using Godot Forward+ features and graphical headroom to the fullest:
+   - **Higher density, thicker 3D foliage (zero "stick plants"), and all plant growth stages** (seedling, sapling, juvenile, mature, ancient/emergent, snag & nurse-log deadfall), plus chunk-streaming scaffolding for cut open-world segments.
+   - **Mandatory "100% Biome Features on Open-World Map" check:** **Every biome feature** (travertines, prismatic springs, geysers, fumaroles, mudpots, karst windows, lava tubes/skylights, stacks, seracs, salt polygons, thermal/bioluminescent flora, etc.) **must appear at `>= 1` appropriate locations on the open-world map** — verified by an automated feature-parity & Oidong/High-Rift quality check across all biome showcases and open-world deployments.
+   - **Refresh previously ported building & object/vehicle kits** (`godot/data/kits/*.glb`, `godot/data/vehicles/*.glb`) at the same time *(character models & props are owned by the dedicated character/props session)*.
+3. **Settlement porting policy & continental slice order -> One Grand Sim:**
+   - **Do not port standalone settlements in isolation** unless already Godot-native (e.g. Skywatch) or on an active open-world cut; port settlements **when seated onto an open-world slice with live running simulation and economy**.
+   - **Expansion sequence:** Extend **`Oidong / High Rift` -> `Xanadu`** (full Godot port + live sim/economy) -> East & North to **`Catch / Bowl`** -> **`West Rift`**, with parallel mechanics testbeds (e.g. **`Jimjam` & environs**) annealed into the contiguous world and economy as borders meet — ultimately forming **one unified Grand Simulation across the whole map**.
+
 ## Post-merge graphics expansion: build out Xanadu on the Stages 3–7 stack *(the owner, 2026-11-22; `GRAPHICS-TERRAIN-PROPOSAL.md` §12c)*
 
 Once the other collected sessions are merged into `main` and Stage 8's all-builds rebuild (below) is green, the next graphics & terrain expansion builds out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`) on the vertical-stack upgrades:
@@ -203,6 +214,18 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 - **Sultanate & Erewhon Interiors (`I1`–`I4`, Gate 5):** Export `interiors.json` v2 (`KROOMLIGHT.buildTable` + doorway `portals` + `vertexCornerAO`) for Erewhon and `kits/xanadu` interiors (`89y-xa-interiors.js`, `kits/interiors/sets/xanadu.js`), wire native Godot `KInteriorsLight` (`INDOOR_LAYER = 2` sun/sky mask, discrete room-table daylight/lamp bounce, room-gated `OmniLight3D` pool with 2 shadowed hero lamps, baked corner AO), and add a `xanadu` deterministic route + Gate 5 Sun-Leak Probe.
 
 ## Ride along with the next all-builds rebuild
+
+- **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
+  - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
+  - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.
+  - **Migrate `tiguantin` (`1138, 858`) -> `biomes/ehighlands/stations/tiguantin/` & relocate out-of-polygon stations:** Move `biomes/nhighlands/stations/tiguantin/` (`710.2 km` SE outside `nhighlands`, `43.8 km` inside `ehighlands` on *Lesser Throne*, `18 km` ESE of `ehighlands/stations/lesser`) into `biomes/ehighlands/stations/tiguantin/` on `EHIGH` wet cloud-forest species + `throne` kin (coordinating `tube_lesser_06` skylight with `lesser` and setting `SITE.sky` to `(866, 528)`); relocate/reconcile `veiledmountains --station southvale` (`228, 948` in `SW outer wall`) and `nsemiarid --station high` (`848, 564` in `n highlands`); clean up the 5 wrong-biome `PLAN.md` specs (Tharn Tarn `1375, 1525`, Dam-Relic Strandlines `942, 452 -> 775, 424`, Crookshore/Horst-Gate in `arch`/`riavalley`, Talon Coquina-Bluff `1026, 760`); and subtract `[272, 330]` in `biomes/nhighlands/stations/{alpine,bogs,foothills,montane}` `SITE.sky`.
+
+- **Build approved Wave 1–3 missing cultural & economic kit buildings (`KIT-RIDE-ALONG-BUILDINGS.md`)** (2026-11-28, owner-approved):
+  - Build the **~118 targeted ride-along buildings** specified in `KIT-RIDE-ALONG-BUILDINGS.md` across Waves 1–3 before running the final topological rebuild:
+    - **Wave 1 (Critical Continental Scope):** `dalab` (`dalab_biogel_vat`, `dalab_crucible_works`, `dalab_cryo_sanctum`, `dalab_funerary_court` + 12 `DALAB_TRADES` closures), `xanadu` (fold `extra/` first + `xa_lacquer_works`, `xa_moonglass_furnace`, `xa_paper_mill` + `XA_TRADES` closures), `yuni`/`locus`/`eastern-abyssal` (`ind_rare_earth_separator`, `ind_crucible_retort_works`, `ind_cableway_head`, `YU_TRADES`/`MUNGO_TRADES` closures, and fix `settlements/locus` `check_trades.py` failure), `highlands-republican` (`hl_rep_clockwork_optics`, `hl_rep_glassworks`, `hl_rep_nauen_boatyard`/`hl_rep_lake_quay`, 4 urban trades, `hl_rep_magistrate_gaol`), plus surgical additions to `eternian` (`et_lacquer_works`, `et_rare_earth_works`, `et_quarantine_fondaco`), `ria` (`ra_superconductor_delve`, `ra_pioneer_dynamo_lodge`, `ra_black_tally_cellar`), `iziz-vernacular` (`vern_brick_tile_kiln`, `vern_crucible_works`, `vern_cable_oil_rig`, `vern_magistrate_gaol`, `vern_clearinghouse`, `vern_funerary_columbarium`), and `voth` (`voth_crucible_kiln`, `voth_paper_mill`, `voth_artificer_vault`, `voth_magistrate_gaol`).
+    - **Wave 2 (Regional Completeness):** `hykkousoi` (`YS_TRADES` + *Sideros* smelter), `zeijani` (`ZT_TRADES` + `zj_beetle_pen`), `pylon`/`talia`/`dilihan` systemic venues, `kimr` (`1 -> 7` pieces + `materials.json`), `tungang` (3 pieces), `yeti` (`YT_TRADES` + `yt_prohibition_gate` for `Whitelake`), `beast-riders` (3 Ruling pieces), `lizardmen` (`lz-calamine-foundry`).
+    - **Wave 3 (Frontier/Nomad/Swamp/Pirate):** texture-split `ash-nomads`/`desert-nomads` first, then shared nomad tents (`scyvoi`/`ash-nomads`/`desert-nomads`), `dasri`/`shade` (+ `ds_jabal_mezcal_still`, `ds_salt_pan_works`), `screamers` (`scr_hypertree_rite_altar`, `scr_talk_good_lodge`, `scr_raider_barge_slip`, etc.), `reedlake`, `noahs-regret` (`nr_rum_still`), and `port` (`pk_quarantine_lock`).
+  - After building, verify `python3 tools/check_trades.py --all` (`0` failures), run `python3 tools/kit_pack.py --manifest` (sync to `godot/data/kits/kits-manifest.json`), and run `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits`.
 
 - **Promote macrotidal, floating-ward & multikit skirt-stripping extensions** (2026-11-27, Floating City V3 & Arcoforte P0–P7):
   - Fold `{stripBelowGrade: 0.045}` (`stripBelowGradeFaces` from `settlements/floating-city/src/85-fc-world-scene.js`: strips
@@ -235,6 +258,17 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   `kits/resources` ore veins stay textured); swap the order in `27-mat.js` during the `core/engine` `fingerprint.py` pass, fold
   `CROPS.BIOMES` entries for `veiledmountains`, `matronscoast`, `swouterwall`, and `ricochetpeaks` into `kits/crops/src/`, and add
   `"timpar_kuran"` alongside `"hush_kin"` in `core/charactermodels/data/peoples.json`.
+- **Refresh downstream `.html` pages & `PORT-BASELINE.json` for upstream kit/core/world fixes from `catch-bowl-gpu` & `pinnacle-corridors`**
+  (2026-11-28, Godot 4.7.2 All-78 Kits / Skywatch / Biome Testbed & Pinnacle Corridors merge `0ffff25b5`):
+  - Upstream JS architectural & geometry fixes landed in `core/engine/30-geo.js` (`prism`/`cyl` UV/normal hygiene), `core/terrain/37-core-stacks.js`,
+    `core/world/{84-world-nursery,85-world-flora,88s-world-sites}.js` (cross-tile-edge keep-clear), and `20+` building kits (`kits/xanadu`,
+    `kits/highlands`, `kits/iziz-vernacular`, `kits/pylon`, `kits/talia`, `kits/islanders`, `kits/molu-che`, `kits/spider-lake`, `kits/tabisti`,
+    `kits/tents` outward `tnOutFlip` apse normals, `kits/yonni`, `settlements/dalab`, `settlements/locus`, `settlements/longsong`,
+    `settlements/skywatch`, `settlements/tempest`, `settlements/thalaba`, `settlements/xanadu`, including `22` `vnShedRoof`/`vnGableRoof`
+    `90°` double-rotation fixes). Rebuilding in topological order refreshes every consuming `.html` page and `PORT-BASELINE.json`.
+  - After rebuilding `kits/*` or `settlements/*` architectural `src/`, run `python3 tools/kit_pack.py --manifest` (copying `kits/kits-manifest.json`
+    to `godot/data/kits/kits-manifest.json`) and `python3 tools/kit_pack.py --export-glb <changed-kits> --out godot/data/kits` so Godot's
+    prototype libraries stay in lockstep with Web.
 - **Sync `77-sim-6d-decrees.js`, `77-sim-6p-pilgrims.js` & NE-Rim coupled `JJ_TUNE` + `FC_TUNE` in the all-builds pass** (2026-11-28,
   Jimjam `P0`–`P5` & 27-Settlement Economy): register `core/simulation/77-sim-6d-decrees.js` (`SIM.observance`) and
   `core/simulation/77-sim-6p-pilgrims.js` (`SIM.pilgrimage`, `SIM.pilgrimMarket`) in `core/PORT.md` + `godot/tools/sync_core.py` (noting

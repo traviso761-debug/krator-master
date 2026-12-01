@@ -393,7 +393,8 @@ func _init() -> void:
 		for k in 30:
 			fig._process(1.0 / 30.0)
 		var cq: Quaternion = (fig._gp(int(fig.skel["hands"]["L"]["bone"])) * fig._grip_t("L")).basis.get_rotation_quaternion()
-		ok((cq * Vector3.UP).y > 0.95, "drink at 1 s: the cup stands upright")
+		var mq: Quaternion = (fig._holders["L"].get_child(0) as Node3D).transform.basis.get_rotation_quaternion()
+		ok(((cq * mq) * Vector3.UP).y > 0.95 and (cq * Vector3.DOWN).y > 0.95, "drink at 1 s: the cup stands upright with left thumb on top")
 		fig.hold({"R": "bowl", "L": "bread"})
 		fig.play("ual_consume")
 		for k in 21:

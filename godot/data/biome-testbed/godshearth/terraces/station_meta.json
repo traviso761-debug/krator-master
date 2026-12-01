@@ -1,0 +1,56 @@
+{
+  "biome": "godshearth",
+  "station": "terraces",
+  "page": "biomes/godshearth/dist/godshearth.html",
+  "box": [
+    -320,
+    288,
+    160,
+    768
+  ],
+  "hero_view": {
+    "name": "The terraces down to the lake",
+    "pos": [
+      -5,
+      28.74,
+      505
+    ],
+    "target": [
+      -197.89,
+      3.2,
+      561
+    ],
+    "agl": 26,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The terraces down to the lake",
+      "pos": [
+        -5,
+        28.74,
+        505
+      ],
+      "target": [
+        -197.89,
+        3.2,
+        561
+      ],
+      "agl": 26,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 3,
+    "instances": 5986,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 3,
+    "records": 7,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

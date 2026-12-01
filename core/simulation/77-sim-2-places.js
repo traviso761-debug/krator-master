@@ -28,8 +28,58 @@
   SIM.place = function(o){
     if(o.x==null || o.z==null) throw new Error('SIM.place '+o.id+': needs x, z');
     o.layer = o.layer || 'pedestrian'; o.activities = o.activities || {}; o.occ = {}; o.who = {};
-    if(!o.door) o.door = { x:o.x, z:o.z, y:o.y||0 };
+    o.rentBeds = o.rentBeds == null ? 0 : Math.max(0, o.rentBeds | 0);
+    o.rentOcc = 0; o.rentWho = {};
+    if(!o.door) o.door = { x:o.x, z:o.z, y:o.y==null ? 0 : o.y };
     return SIM.add('place', o);
+  };
+  SIM.freeRentBeds = function(P){
+    if(typeof P==='string') P = SIM.R.place && SIM.R.place[P];
+    if(!P || P.closed) return 0;
+    return Math.max(0, (P.rentBeds == null ? 0 : P.rentBeds) - (P.rentOcc == null ? 0 : P.rentOcc));
+  };
+  SIM.rentBed = function(who, P, opt){
+    if(typeof P==='string') P = SIM.R.place && SIM.R.place[P];
+    if(!P) return false;
+    var n = (opt && opt.count != null) ? Math.max(1, opt.count | 0) : 1;
+    if(SIM.freeRentBeds(P) < n) return false;
+    var a = typeof who==='object' ? who : (SIM.R.actor && SIM.R.actor[who]);
+    var key = a ? a.id : String(who);
+    if(a && a.rentedBed) SIM.releaseRentBed(a);
+    P.rentOcc = (P.rentOcc == null ? 0 : P.rentOcc) + n;
+    P.rentWho = P.rentWho || {}; P.rentWho[key] = (P.rentWho[key] == null ? 0 : P.rentWho[key]) + n;
+    if(a) a.rentedBed = { place:P.id, n:n, price:P.rentPrice == null ? 0 : P.rentPrice };
+    if(opt && opt.pay && SIM.MONEY && P.rentPrice > 0 && opt.fromAcct){
+      var dst = opt.toAcct || ('wp:' + P.id);
+      if(SIM.acct(opt.fromAcct) && SIM.acct(dst)) SIM.pay(opt.fromAcct, dst, Math.round(P.rentPrice * n), 'bed rent');
+    }
+    return true;
+  };
+  SIM.releaseRentBed = function(who){
+    var a = typeof who==='object' ? who : (SIM.R.actor && SIM.R.actor[who]);
+    if(a && a.rentedBed){
+      var P0 = SIM.R.place[a.rentedBed.place], k0 = a.id, c0 = a.rentedBed.n == null ? 1 : a.rentedBed.n;
+      a.rentedBed = null;
+      if(P0){ P0.rentOcc = Math.max(0, (P0.rentOcc == null ? 0 : P0.rentOcc) - c0); if(P0.rentWho) delete P0.rentWho[k0]; }
+      return;
+    }
+    var key = a ? a.id : String(who);
+    SIM.all('place').forEach(function(P){
+      if(P.rentWho && P.rentWho[key]){ P.rentOcc = Math.max(0, (P.rentOcc == null ? 0 : P.rentOcc) - P.rentWho[key]); delete P.rentWho[key]; }
+    });
+  };
+  SIM.settlementRentBeds = function(settlement){
+    var tot = 0, free = 0, inns = 0, taverns = 0, camps = 0;
+    SIM.all('place').forEach(function(P){
+      if(settlement != null && P.settlement !== settlement) return;
+      var rb = P.rentBeds == null ? 0 : P.rentBeds;
+      if(rb <= 0) return;
+      tot += rb; free += SIM.freeRentBeds(P);
+      if(P.kind==='inn' || P.kind==='caravanserai' || P.kind==='hostel') inns++;
+      else if(P.kind==='tavern') taverns++;
+      else camps++;
+    });
+    return { total:tot, free:free, inns:inns, taverns:taverns, camps:camps };
   };
   SIM.offers = function(P, act){ return (P.activities && P.activities[act]) || 0; };
   function inHours(h, w){ if(!w) return true; var a=w[0], b=w[1]; return a<=b ? (h>=a && h<b) : (h>=a || h<b); }

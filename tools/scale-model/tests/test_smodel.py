@@ -351,7 +351,7 @@ check('Great Chasm northern slope towards S Outlands is gradual (Y=790:%.0fm > Y
 gv_reg = next((r for r in R if r.get('id') == 'rmw5n1w1rx0u2'), None)
 check('Greenstep region rmw5n1w1rx0u2 is present in regions', gv_reg is not None and gv_reg.get('name') == 'Greenstep')
 for pol_id, pol_nm, pol_npts in [
-    ('rmw5ruqmv60t3', 'Realm of Dalab', 36),
+    ('rmx1m5448gchj', 'Realm of Dalab', 21),
     ('rmw5rzefnfapk', 'Vothic Kingdom', 51),
     ('rmw5s3ktxgv0d', 'Shumar', 8),
     ('rmw5sayxeskra', 'Vrivolci', 16),
@@ -840,8 +840,10 @@ r9102_20 = next(r for r in D['rivers'] if str(r['id']) == '9102')
 r9101_20 = next(r for r in D['rivers'] if str(r['id']) == '9101')
 # the reshape's Spider Lake crater and SW spillway gave way to continental-scope's Ria hydrology (its 9101 needs that
 # ground: the owner's order, 2026-11-23); its check is dropped, lf_spider_crater with it
-check('SE Tharn 108 km crater (1375,1525) holds its 6,910 m cryo-fumarole tarn and fumarole vent',
-      bool(whas[1525, 1375]) and abs(float(wlev[1525, 1375]) - 6910.0) <= 2.0
+# edit 37 (2026-11-27) retuned the crater as Ricochet Peaks' Old Ice-Bowl, its floor at 5,100 m (was the 6,910 m tarn)
+check('SE Tharn crater (1375,1525), edit 37\'s Old Ice-Bowl, holds its cryo-fumarole tarn at ~5,100 m (%.0f m) and its vent'
+      % (float(wlev[1525, 1375]) if whas[1525, 1375] else -1),
+      bool(whas[1525, 1375]) and 5000.0 <= float(wlev[1525, 1375]) <= 5200.0
       and any(v.get('name') == 'Tharn Cryo-Fumarole Cauldron' and v.get('kind') == 'fumarole' for v in D['vents']))
 # the reshape's Crookshore twin bays gave way to Crook/Ria's Crook (the owner's order, 2026-11-23): their check dropped
 check('n semiarid closed dam-relic salt lakes are recorded as salt lake basins',
@@ -990,8 +992,8 @@ check('Wave 0 polygons: Zeijani, Yusar enclaves, Eternal State Farside/Bastion, 
       and bool(regs_w0['ryusarhenge1'][735, 457]) and not bool(regs_w0['rmvg89rejmqat'][735, 457])
       and bool(regs_w0['rmvg89rejmqat'][627, 536]) and bool(regs_w0['rmvg89rejmqat'][516, 315])
       and not bool(regs_w0['rmvg89rejmqat'][418, 346])
-      and bool(regs_w0['rmv9g32xg2gqt'][470, 776]) and bool(regs_w0['rmv9g32xg2gqt'][478, 826])
-      and not bool(regs_w0['rmv9g32xg2gqt'][553, 830]) and not bool(regs_w0['rmuwd2cwvipmq'][553, 830])
+      and bool(regs_w0['rmx1oc3uori4t'][470, 776]) and bool(regs_w0['rmx1oc3uori4t'][478, 826])
+      and not bool(regs_w0['rmx1oc3uori4t'][553, 830]) and not bool(regs_w0['rmuwd2cwvipmq'][553, 830])
       and bool(regs_w0['rmvkkra7o3ep4'][554, 490])
       and bool(regs_w0['rmucc476rj9ie'][652, 1165]) and bool(regs_w0['rmucc476rj9ie'][639, 1276])
       and not bool(regs_w0['rmucc476rj9ie'][678, 1280]) and not bool(regs_w0['rmucc476rj9ie'][828, 1322]))
@@ -1062,7 +1064,7 @@ check('East Bluff Kuruneva pin sriasound1 (649,141) stands dry at %.0f m inside 
       and _rs_pin.get('polity') == 'Arcflow Republics'
       and not bool(whas[141, 649]) and float(E[141, 649]) >= 80.0
       and bool(whas[140, 649]) and float(E[140, 649]) <= -12.0
-      and bool(regs_w0['r27arcflow1'][141, 649]) and not bool(regs_w0['r27lowria01'][141, 649]))
+      and bool(regs_w0['r27arcflow1'][141, 649]) and not bool(regs_w0['rmx1neldts3fy'][141, 649]))
 # ---- 28. 5.1e38 (2026-11-28): Hayrant Circuit E6 provincial capital Kuran-Horu and towns Kep-Kotan & Cink-Kotan
 et_mask_t = regs_w0['rmvg89rejmqat']
 for hy_sid, hy_name, hy_type, hy_xy, hy_min_e in (
@@ -1077,6 +1079,52 @@ for hy_sid, hy_name, hy_type, hy_xy, hy_min_e in (
           and (int(s_hy['px']), int(s_hy['py'])) == hy_xy
           and not bool(whas[hy_xy[1], hy_xy[0]]) and bool(et_mask_t[hy_xy[1], hy_xy[0]])
           and float(E[hy_xy[1], hy_xy[0]]) >= hy_min_e)
+# ---- 29. 5.1 edit 39 (edit_539_lore_records.py, 2026-11-29): the owner's lore, pins and polygons
+_regs39 = {r['id']: r for r in P.regions()}
+check('5.1e39 five redrawn polygons take their new ids and the old ids are retired',
+      all(n in _regs39 for n in ('rmwzq1pa88m7q', 'rmwzq292w0qc9', 'rmx1m5448gchj', 'rmx1neldts3fy', 'rmx1oc3uori4t'))
+      and not any(o in _regs39 for o in ('rmwx28eysqk2e', 'rmw4wizrk66e1', 'rmw5ruqmv60t3', 'r27lowria01', 'rmv9g32xg2gqt')))
+check('5.1e39 the Ikkis, Arc Head, Mo-Veche and the Hill People carry the owner\'s lore',
+      all('the owner, 2026-11-29' in (_regs39.get(i) or {}).get('notes', '') for i in
+          ('rmx1nf77tfr5b', 'rmx1nhpy1ucz6', 'rmx1noz1z2bio', 'rmx1njk3em7bi', 'rmx1ni8pak2gt', 'rmx1ngefr9z1y', 'rmx1ngwbd2nk1')))
+check('5.1e39 renames: Spear-Queens, Shrouded Hills, Floating City (inhabited ruin), Yonni a town',
+      _regs39['r27yonnishr']['name'] == 'Spear-Queens' and _regs39['rmwetizlzivnz']['name'] == 'Shrouded Hills'
+      and setts_w0['sriasound1']['name'] == 'Floating City' and setts_w0['sriasound1']['type'] == 'inhabited ruin'
+      and setts_w0['svd298453u']['type'] == 'town')
+for s39, n39, p39 in (('sx575v3pm5', 'Torque', None), ('sl03a4q4f6', 'Jamrock', 'Jimjam'), ('s5je984z4w', 'Hub 02', None),
+                      ('spkx2b91v8', 'North Citadel', 'Society of the Needle'), ('sbbosjej30', 'Arc Head', 'Arc Head Rep.'),
+                      ('s9o1n70zuk', 'Lake Reavers', 'Free Clans'), ('s3h76edig2', 'Dimer', None)):
+    r39 = setts_w0.get(s39)
+    check('5.1e39 pin %s (%s) is in the model with its lore' % (n39, s39),
+          r39 is not None and r39['name'] == n39 and r39.get('polity') == p39 and 'the owner, 2026-11-29' in r39.get('notes', ''))
+# ---- 30. 5.1 edit 39c: the Hām-Tsēk past Silkbranch in the gorge south of its old course; Kōmpa-Ēsta through Lodestone
+_rv39 = {str(r_['id']): r_ for r_ in D['rivers']}
+_h39 = np.array(_rv39['9102']['px']); _k39 = np.array(_rv39['9220']['px'])
+_hb39 = np.array(_rv39['9102']['bed_m'])
+check('5.1e39c Hām-Tsēk passes Silkbranch (%.1f px) and north of the Korona village at 1063,345 (%.1f px), into the Rīwa-Wāta, bed falling'
+      % (np.hypot(_h39[:, 0] - 912, _h39[:, 1] - 189).min(), np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).min()),
+      np.hypot(_h39[:, 0] - 912, _h39[:, 1] - 189).min() <= 4.0 and np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).min() <= 16.0
+      and _h39[np.hypot(_h39[:, 0] - 1063, _h39[:, 1] - 345).argmin(), 1] < 345 and str(_rv39['9102']['to']['id']) == '9101'
+      and bool(np.all(np.diff(_hb39) <= 0)))
+check('5.1e39c Kōmpa-Ēsta (9220) runs the old lower course through Lodestone (1058,224) as a smaller river (%.0f m3/s)'
+      % _rv39['9220']['q_mouth_m3s'],
+      np.hypot(_k39[:, 0] - 1058, _k39[:, 1] - 224).min() <= 1.5 and _rv39['9220']['q_mouth_m3s'] < 500
+      and all(str(_rv39[t_]['to']['id']) == '9220' for t_ in ('9218', '9219', '9221')))
+# ---- 31. 5.1 edit 39b: Region 177's eight branch valleys off edit 37's chain
+_v39 = [float(E[y_ - 3:y_ + 4, x_ - 3:x_ + 4].min()) for x_, y_ in ((286, 880), (294, 916), (297, 992), (258, 964))]
+check('5.1e39b Region 177 branch valleys cut into the wall (floors mid-branch %s m, the wall round them 6-9.5 km)' % [round(v) for v in _v39],
+      _v39[0] <= 3600 and _v39[1] <= 3900 and _v39[2] <= 4600 and _v39[3] <= 4400)
+# ---- 32. 5.1 edit 40: Eidolon on Arcbeam's old pin, Arcbeam at its gorge
+_ei = setts_w0.get('skz25tuq0w'); _ab = setts_w0.get('sarcbeam1120')
+check('5.1e40 Eidolon at 1016,1058 (skz25tuq0w) and Arcbeam on dry ground at its gorge, 1120,190',
+      _ei is not None and _ei['name'] == 'Eidolon' and (_ei['px'], _ei['py']) == (1016, 1058)
+      and _ab is not None and _ab['name'] == 'Arcbeam' and (_ab['px'], _ab['py']) == (1120, 190) and not bool(whas[190, 1120])
+      and not any(s_['name'] == 'Arcbeam' and s_['id'] != 'sarcbeam1120' for s_ in setts_w0.values()))
+# ---- 33. 5.1 edit 41: Esper moved down beside the Bruk cedra
+_es = setts_w0.get('sq11desertw7')
+check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
+      _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
+      and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
 print('%d checks passed' % ok)
 
 

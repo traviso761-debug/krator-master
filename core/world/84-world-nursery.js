@@ -62,11 +62,11 @@ const _m=new THREE.Matrix4(),_nm=new THREE.Matrix3(),_v=new THREE.Vector3(),_n=n
 function harvest(kn,ox,oz,anchor){const R=BIO.kits[kn],G=new Map();
  const grp=m=>{const w=worldMat(m);if(!w)return null;let g=G.get(w);if(!g){g={mat:w,P:[],N:[],U:[],C:[],AN:[],AC:[],A:[],aN:false,aC2:false};G.set(w,g);}return g;};
  for(const name of R.order){const it=R.items[name];if(!it.count)continue;const def=R.defs[name],g=grp(def.mat);
-  if(g){const geo=def.geo,P=geo.attributes.position.array,N=geo.attributes.normal?geo.attributes.normal.array:null,U=geo.attributes.uv?geo.attributes.uv.array:null,VC=geo.attributes.color?geo.attributes.color.array:null,nv=geo.attributes.position.count;
+  if(g){const geo=def.geo,P=geo.attributes.position.array,N=geo.attributes.normal?geo.attributes.normal.array:null,U=geo.attributes.uv?geo.attributes.uv.array:null,VC=geo.attributes.color?geo.attributes.color.array:null,IX=geo.index?geo.index.array:null,nv=IX?IX.length:geo.attributes.position.count;
    const hasN=def.attrs&&def.attrs.indexOf('aN')>=0,hasC2=def.attrs&&def.attrs.indexOf('aC2')>=0;if(hasN)g.aN=true;if(hasC2)g.aC2=true;
    const IM=it.m.a,IC=it.c.a,INN=it.n.a,IC2=it.c2.a;
    for(let i=0;i<it.count;i++){_m.fromArray(IM,i*16);_nm.getNormalMatrix(_m);const tx=IM[i*16+12]-ox,tz=IM[i*16+14]-oz;
-    for(let k=0;k<nv;k++){_v.set(P[k*3],P[k*3+1],P[k*3+2]).applyMatrix4(_m);g.P.push(_v.x-ox,_v.y,_v.z-oz);
+    for(let q=0;q<nv;q++){const k=IX?IX[q]:q;_v.set(P[k*3],P[k*3+1],P[k*3+2]).applyMatrix4(_m);g.P.push(_v.x-ox,_v.y,_v.z-oz);
      if(N){_n.set(N[k*3],N[k*3+1],N[k*3+2]).applyMatrix3(_nm).normalize();g.N.push(_n.x,_n.y,_n.z);}else g.N.push(0,1,0);
      g.U.push(U?U[k*2]:0,U?U[k*2+1]:0);
      const r=IC[i*3],gg=IC[i*3+1],b=IC[i*3+2];if(VC)g.C.push(r*VC[k*3],gg*VC[k*3+1],b*VC[k*3+2]);else g.C.push(r,gg,b);

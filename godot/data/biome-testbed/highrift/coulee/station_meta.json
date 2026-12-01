@@ -1,0 +1,55 @@
+{
+  "biome": "highrift",
+  "station": "coulee",
+  "page": "biomes/highrift/dist/highrift-coulee.html",
+  "box": [
+    -568,
+    -104,
+    -88,
+    376
+  ],
+  "hero_view": {
+    "name": "The Gill's channel",
+    "pos": [
+      -540,
+      3269.3,
+      -4.95
+    ],
+    "target": [
+      600,
+      3261.96,
+      358.78
+    ],
+    "agl": 20,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Gill's channel",
+      "pos": [
+        -540,
+        3269.3,
+        -4.95
+      ],
+      "target": [
+        600,
+        3261.96,
+        358.78
+      ],
+      "agl": 20,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 6,
+    "instances": 5216,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 16,
+    "textures": 4,
+    "records": 6,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

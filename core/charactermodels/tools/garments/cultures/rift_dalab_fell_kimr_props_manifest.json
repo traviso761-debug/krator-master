@@ -1,0 +1,943 @@
+{
+  "props": [
+    {
+      "id": "liz_oracle_bone_stylus_slab",
+      "label": "Tender Caste Oxblood-Lacquered Hexapod Plastron Tablet, Bone Stylus & Leiwen Bronze Stamp",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/liz_oracle_bone_stylus_slab.glb",
+      "grip": "flat",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Seal_0": "liz_leiwen_stamp_seal"
+      }
+    },
+    {
+      "id": "liz_bronze_salt_rake_adze",
+      "label": "Skink Tender 7-Tooth Patinated Bronze Halite-Pan Rake & Salt Adze",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/liz_bronze_salt_rake_adze.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.22,
+        0.0,
+        0.0,
+        0.42,
+        0.0
+      ]
+    },
+    {
+      "id": "liz_barbed_bronze_harpoon",
+      "label": "Iguana & Basilisk Lacquered Cane 3-Barbed Shang Leiwen Toggle Harpoon",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/liz_barbed_bronze_harpoon.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.78,
+        0.0
+      ],
+      "blade": [
+        0.85,
+        1.82
+      ]
+    },
+    {
+      "id": "liz_crucible_bronze_ingot_tongs",
+      "label": "Maker Caste Cast-Bronze Crucible Jaw Tongs & Verdigris Cupro-Tin Oxhide Ingot",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/liz_crucible_bronze_ingot_tongs.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "slots": {
+        "Slot_Ingot_0": "liz_copper_tin_ingot"
+      }
+    },
+    {
+      "id": "liz_gila_sledge_venom_goad",
+      "label": "Drover Caste Gila-Lacquered Hexapod Sledge Prod & Caustic Spore-Venom Gourd",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/liz_gila_sledge_venom_goad.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.2,
+        0.0,
+        0.0,
+        0.48,
+        0.0
+      ],
+      "slots": {
+        "Slot_Pod_0": "liz_caustic_spore_gourd"
+      }
+    },
+    {
+      "id": "liz_tuatara_coil_bell_staff",
+      "label": "Tuatara Interpreter 7-Turn Leiwen Bronze Coil Staff & Clapperless Bianzhong Chime",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/liz_tuatara_coil_bell_staff.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.76,
+        0.0
+      ]
+    },
+    {
+      "id": "liz_lakecake_reed_platter",
+      "label": "Allotment Rhombic Oxblood-Lacquered Reed Platter, Algal Lakecakes & Bronze Sauce Gui",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/liz_lakecake_reed_platter.glb",
+      "grip": "flat",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Cake_0": "liz_pressed_lakecake_stack",
+        "Slot_Vessel_0": "liz_spore_sauce_cup"
+      }
+    },
+    {
+      "id": "liz_shang_jue_spore_cup",
+      "label": "Archaic Shang 3-Legged Bronze Jue Tripod Vessel of Warm Spore-Yam Broth",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/liz_shang_jue_spore_cup.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.0,
+        0.085,
+        0.125
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "liz_pressed_lakecake_skewer",
+      "label": "Snout-Safe Carved Hexapod-Bone Skewer of Pressed Algal Lakecake & Pink Frillpod Coins",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/liz_pressed_lakecake_skewer.glb",
+      "grip": "fist",
+      "people": "lizardmen",
+      "culture_label": "Lizardmen",
+      "subset": "Lizardmen Shang-Bronze & Chitin Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "point": [
+        0.0,
+        0.235,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "dalab_tiwanaku_eye_shield",
+      "label": "Dalab & Temple-Giant Stepped Tiwanaku Boiled-Hide & Bronze Eye Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/dalab_tiwanaku_eye_shield.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "low_turn": 90
+    },
+    {
+      "id": "dalab_solar_eye_staff",
+      "label": "Dalab Genepriest Gilt-Bronze Rayed Sun-Halo & Godteal Eye Staff",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/dalab_solar_eye_staff.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.74,
+        0.0
+      ],
+      "lit": true
+    },
+    {
+      "id": "dalab_gene_splicer_lancet",
+      "label": "Hall of Reformation Ancient White-Ceramic & Gold Godteal Gene-Splicer Lancet",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_gene_splicer_lancet.glb",
+      "grip": "pinch",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "lit": true
+    },
+    {
+      "id": "dalab_specimen_cryo_caddy",
+      "label": "Arch-Biologist Ancient White-Alloy Godteal Gene-Vial & Hearthseed Cryo-Caddy",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_specimen_cryo_caddy.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.115,
+        0.08,
+        0.34
+      ],
+      "slots": {
+        "Slot_Vial_0": "dalab_godteal_gene_vial",
+        "Slot_Seed_0": "dalab_hearthseed_pod"
+      },
+      "lit": true
+    },
+    {
+      "id": "dalab_trader_steelyard_tablet",
+      "label": "Dalab Trader Monospace Tally Tablet, Brass Steelyard & Turquoise Bead Pouch",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_trader_steelyard_tablet.glb",
+      "grip": "flat",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Pouch_0": "dalab_turq_bead_pouch"
+      }
+    },
+    {
+      "id": "dalab_lizard_drover_hook",
+      "label": "Daranch Sprawl-Oak Lizard-Herding Crook with Repousse Copper Collar & Rattlepods",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_lizard_drover_hook.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.22,
+        0.0,
+        0.0,
+        0.44,
+        0.0
+      ]
+    },
+    {
+      "id": "dalab_rammed_earth_tamper",
+      "label": "Cahokian Dressed-Andesite Stepped Rammed-Earth Wall Tamper & Bronze Mound-Hoe",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_rammed_earth_tamper.glb",
+      "grip": "fist",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.24,
+        0.0,
+        0.0,
+        0.46,
+        0.0
+      ]
+    },
+    {
+      "id": "dalab_rattle_coffee_gourd",
+      "label": "Dalab Stepped-Fret Terracotta Kero Mug of Dark Roasted Rattlepod Coffee",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_rattle_coffee_gourd.glb",
+      "grip": "wide",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.038,
+        0.082,
+        0.045
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "dalab_acorn_flamecake_wedge",
+      "label": "Sprawl-Oak Leached Acorn Solar Flatbread Glazed with Crimson Flame-Parasol",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/dalab_acorn_flamecake_wedge.glb",
+      "grip": "wide",
+      "people": "dalabites",
+      "culture_label": "Dalab",
+      "subset": "Dalab Sacred & Civic Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "point": [
+        0.025,
+        0.0,
+        0.095
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "fg_stairman_rope_gin_hook",
+      "label": "Blakhed Chimes-Gorge Stairman Tyre-Brake Gin Hook & Hemp Vote-Rope Coil",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/fg_stairman_rope_gin_hook.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.18,
+        0.0,
+        0.0,
+        0.36,
+        0.0
+      ],
+      "slots": {
+        "Slot_Coil_0": "fg_hemp_vote_coil"
+      }
+    },
+    {
+      "id": "fg_glacier_ice_saw_tongs",
+      "label": "Fowler-Icecutter Scissor Bog-Iron Ice-Saw Tongs & 12 kg Glacier Ice Block",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/fg_glacier_ice_saw_tongs.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "slots": {
+        "Slot_Ice_0": "fg_glacier_ice_block"
+      }
+    },
+    {
+      "id": "fg_fowler_ash_egg_creel",
+      "label": "Blakhed Cliff-Fowler Plaited Willow Ash-Bedded Egg Creel & Wall-Honey Crock",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/fg_fowler_ash_egg_creel.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.135,
+        0.08,
+        0.34
+      ],
+      "slots": {
+        "Slot_Egg_0": "fg_cliff_flyer_eggs",
+        "Slot_Crock_0": "fg_wall_honey_crock"
+      }
+    },
+    {
+      "id": "fg_slate_splitting_maul_crook",
+      "label": "Slatebank Quarry Splitting Chisel-Maul & Copper-Bound Fell-Drover Crook",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/fg_slate_splitting_maul_crook.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.26,
+        0.0,
+        0.0,
+        0.54,
+        0.0
+      ]
+    },
+    {
+      "id": "fg_malachite_cold_planish_hammer",
+      "label": "Copper-Glacier Cold-Work Planishing Hammer & Malachite-Rimmed Copper Dish",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/fg_malachite_cold_planish_hammer.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "slots": {
+        "Slot_Plate_0": "fg_hammered_copper_sheet"
+      }
+    },
+    {
+      "id": "fg_traveller_tinsmith_wares",
+      "label": "Winterings Traveller Harlequin Vardo Tinsmith Yoke, Mended Kettle & Lobelia Lamp",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/fg_traveller_tinsmith_wares.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.14,
+        0.08,
+        0.38
+      ],
+      "slots": {
+        "Slot_Kettle_0": "fg_mended_copper_kettle",
+        "Slot_Lamp_0": "fg_lobelia_tin_lamp"
+      }
+    },
+    {
+      "id": "fg_kradz_fungus_lamp_and_map",
+      "label": "Kradz Blind-Caver Bone & Cybercyan Glow-Fungus Cage-Lantern with Scratched Enamel Waymap",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/fg_kradz_fungus_lamp_and_map.glb",
+      "grip": "fist",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.1,
+        0.07,
+        0.32
+      ],
+      "slots": {
+        "Slot_Map_0": "fg_scratched_enamel_waymap"
+      },
+      "lit": true
+    },
+    {
+      "id": "fg_wildcat_boast_aurochs_horn",
+      "label": "Wildcat Roadsign-Banded (`NO SKABS`) Aurochs Horn of Alecap Boast-Draught",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/fg_wildcat_boast_aurochs_horn.glb",
+      "grip": "wide",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.118,
+        0.058
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "fg_bellseed_starberry_bannock",
+      "label": "Fellgang Griddle-Baked Bellfir-Seed & Frostoat Bannock with Violet-Teal Starberry Compote",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/fg_bellseed_starberry_bannock.glb",
+      "grip": "flat",
+      "people": "fellgangs",
+      "culture_label": "Fellgangs",
+      "subset": "Fellgang Mountain & Salvage Props",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "point": [
+        0.032,
+        0.0,
+        0.068
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    },
+    {
+      "id": "kimr_mammoth_ivory_greatsword",
+      "label": "Hawrog Canon Bleid Split Mammoth-Ivory & Obsidian-Toothed Greatsword",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/kimr_mammoth_ivory_greatsword.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.08,
+        0.0,
+        0.0,
+        0.12,
+        0.0
+      ],
+      "blade": [
+        0.18,
+        1.38
+      ]
+    },
+    {
+      "id": "kimr_ivory_crossbar_megafauna_spear",
+      "label": "Kimr Keeper Peeled-Larch, Aurochs-Horn Crossbar & Obsidian Megafauna Spear",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/kimr_ivory_crossbar_megafauna_spear.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        0.28,
+        0.0,
+        0.0,
+        0.95,
+        0.0
+      ],
+      "blade": [
+        1.55,
+        2.35
+      ]
+    },
+    {
+      "id": "kimr_doedicurus_tail_mace",
+      "label": "Bogi Mammoth-Femur & Spiked Doedicurus Osteoderm Tail-Club Mace",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/kimr_doedicurus_tail_mace.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        -0.02,
+        0.0,
+        0.0,
+        0.34,
+        0.0
+      ],
+      "blade": [
+        0.48,
+        0.92
+      ]
+    },
+    {
+      "id": "kimr_sabretooth_canine_dagger",
+      "label": "Hemr Berserker Ivory-Hilted Smilodon (`Semr`) Sabre-Canine Dagger",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/kimr_sabretooth_canine_dagger.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "blade": [
+        0.07,
+        0.36
+      ]
+    },
+    {
+      "id": "kimr_glyptodont_rosette_shield",
+      "label": "Kimr Glib Glyptodont-Osteoderm Dome Shield with 7-Ring Tapu'at Labyrinth & Awrog Emblem",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/kimr_glyptodont_rosette_shield.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "low_turn": 90
+    },
+    {
+      "id": "kimr_counter_turquoise_tally_staff",
+      "label": "First-Keeper Kaolin Tally Staff with Copper-Glacier Turquoise & Sacred Hall-Metal Strip",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/kimr_counter_turquoise_tally_staff.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.76,
+        0.0
+      ]
+    },
+    {
+      "id": "kimr_teller_osteoderm_rattle_dol",
+      "label": "Telyn Bard Glyptodont-Osteoderm & Elk-Hoof Rattle with Mammoth-Ivory Memory Sliver",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/kimr_teller_osteoderm_rattle_dol.glb",
+      "grip": "fist",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "slots": {
+        "Slot_Charm_0": "kimr_ivory_memory_sliver"
+      }
+    },
+    {
+      "id": "kimr_hirw_ancestor_doll",
+      "label": "Carved Poplar-Root Kaolin & Ochre `Dol Hirw` Ancestor Doll with Miniature Aurochs Horns",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/kimr_hirw_ancestor_doll.glb",
+      "grip": "wide",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "kimr_mimbres_killhole_offering_bowl",
+      "label": "Kimr Mimbres Black-on-Kaolin Ceremonial Kill-Hole Bowl with Horn Cup & Saffron Melyn",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/kimr_mimbres_killhole_offering_bowl.glb",
+      "grip": "flat",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "slots": {
+        "Slot_Cup_0": "kimr_mini_horn_libation_cup",
+        "Slot_Melon_0": "kimr_saffron_melyn_slice"
+      }
+    },
+    {
+      "id": "kimr_melyn_horn_cup",
+      "label": "Kimr Etched Aurochs Horn Cup Foaming with Saffron Fermented `Melyn Brw` Melon Beer",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/kimr_melyn_horn_cup.glb",
+      "grip": "wide",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.096,
+        0.042
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "kimr_wild_melyn_wedge",
+      "label": "Labyrinth Ribbed Green-Rind Crescent Wedge of Giant Saffron `Melyn` Melon",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/kimr_wild_melyn_wedge.glb",
+      "grip": "wide",
+      "people": "kimr",
+      "culture_label": "Kimr",
+      "subset": "Kimr Zero-Metal Megafauna Panoply",
+      "src": "procedural_pbr_rift_dalab_fell_kimr",
+      "point": [
+        0.068,
+        0.045,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      }
+    }
+  ],
+  "peoples_hold_updates": {
+    "lizardmen": {
+      "skink_forager": {
+        "R": "liz_bronze_salt_rake_adze",
+        "L": "liz_oracle_bone_stylus_slab"
+      },
+      "iguana_fisher": {
+        "R": "liz_barbed_bronze_harpoon",
+        "L": "liz_crucible_bronze_ingot_tongs"
+      },
+      "gila_venom_spitter": {
+        "R": "liz_gila_sledge_venom_goad",
+        "L": "msh_lizardman_round_shield"
+      },
+      "basilisk_stalker": {
+        "R": "liz_barbed_bronze_harpoon",
+        "L": "msh_lizardman_narrow_shield"
+      },
+      "komodo_juggernaut": {
+        "R": "msh_lizardman_fang_macuahuitl",
+        "L": "msh_lizardman_tall_shield"
+      },
+      "tuatara_crest_priest": {
+        "R": "liz_tuatara_coil_bell_staff",
+        "L": "liz_lakecake_reed_platter"
+      }
+    },
+    "dalabites": {
+      "trade": {
+        "R": "dalab_lizard_drover_hook",
+        "L": "dalab_trader_steelyard_tablet"
+      },
+      "noble": {
+        "R": "dalab_solar_eye_staff"
+      },
+      "arch_biologist": {
+        "R": "dalab_gene_splicer_lancet",
+        "L": "dalab_specimen_cryo_caddy"
+      }
+    },
+    "fellgangs": {
+      "blakhed_stairman": {
+        "R": "fg_stairman_rope_gin_hook",
+        "L": "fg_fowler_ash_egg_creel"
+      },
+      "fowler_icecutter": {
+        "R": "msh_fell_blakhed_cliff_crossbow",
+        "L": "fg_glacier_ice_saw_tongs"
+      },
+      "drover_slate": {
+        "R": "fg_slate_splitting_maul_crook",
+        "L": "fg_bellseed_starberry_bannock"
+      },
+      "coppersmith": {
+        "R": "fg_malachite_cold_planish_hammer",
+        "L": "fg_bellseed_starberry_bannock"
+      },
+      "traveller": {
+        "R": "fg_wildcat_boast_aurochs_horn",
+        "L": "fg_traveller_tinsmith_wares"
+      },
+      "kradz_caver": {
+        "L": "fg_kradz_fungus_lamp_and_map"
+      }
+    },
+    "kimr": {
+      "keeper": {
+        "R": "kimr_ivory_crossbar_megafauna_spear",
+        "L": "kimr_glyptodont_rosette_shield"
+      },
+      "first_keeper": {
+        "R": "kimr_counter_turquoise_tally_staff",
+        "L": "kimr_mimbres_killhole_offering_bowl"
+      },
+      "teller": {
+        "R": "kimr_teller_osteoderm_rattle_dol",
+        "L": "kimr_hirw_ancestor_doll"
+      },
+      "hero_dwsgr": {
+        "R": "kimr_teller_osteoderm_rattle_dol",
+        "L": "kimr_glyptodont_rosette_shield"
+      },
+      "hero_hemr": {
+        "R": "kimr_sabretooth_canine_dagger",
+        "L": "msh_kimr_labyrinth_shield"
+      },
+      "clown": {
+        "R": "kimr_melyn_horn_cup",
+        "L": "kimr_mimbres_killhole_offering_bowl"
+      },
+      "bogi": {
+        "R": "kimr_doedicurus_tail_mace",
+        "L": "msh_kimr_labyrinth_shield"
+      },
+      "hawrog": {
+        "R": "kimr_mammoth_ivory_greatsword",
+        "L": "msh_kimr_labyrinth_shield"
+      }
+    }
+  },
+  "giants_hold_updates": {
+    "patrol": {
+      "L": "dalab_tiwanaku_eye_shield"
+    },
+    "temple": {
+      "L": "dalab_tiwanaku_eye_shield",
+      "L2": "dalab_tiwanaku_eye_shield"
+    }
+  }
+}

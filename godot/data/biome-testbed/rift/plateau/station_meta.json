@@ -1,0 +1,55 @@
+{
+  "biome": "rift",
+  "station": "plateau",
+  "page": "biomes/rift/dist/rift-plateau.html",
+  "box": [
+    -1080,
+    -88,
+    -600,
+    392
+  ],
+  "hero_view": {
+    "name": "The Pile from the forest",
+    "pos": [
+      -1052,
+      292.1,
+      250
+    ],
+    "target": [
+      0,
+      530,
+      0
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Pile from the forest",
+      "pos": [
+        -1052,
+        292.1,
+        250
+      ],
+      "target": [
+        0,
+        530,
+        0
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 132,
+    "instances": 9415,
+    "buckets": 14,
+    "triangles": 51366,
+    "materials": 41,
+    "textures": 33,
+    "records": 134,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

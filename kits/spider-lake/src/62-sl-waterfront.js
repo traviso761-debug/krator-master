@@ -65,8 +65,8 @@ defBuilding({key:'sl_barge_quay',name:'Princely Barge-Quay and Customs Pavilion'
     },()=>{
      psurf('brocade',(u,v)=>[(u-.5)*5.2,2.25+.32*Math.sin(PI*v),(v-.5)*1.56],8,6,WHITE,{up:true});
     });
-    slCocoonLantern(-2.5,2.2,0,.35,false);
-    slCocoonLantern(2.5,2.2,0,.35,false);
+    slCocoonLantern(-2.5,2.55,0,.42,false,true);
+    slCocoonLantern(2.5,2.55,0,.42,false,true);
    });
   });
   svStripWalk([0,0,7.35],[0,py,6.1],3.4);

@@ -1,0 +1,71 @@
+{
+  "biome": "godshearth",
+  "station": "prismbasin",
+  "page": "biomes/godshearth/dist/godshearth.html",
+  "box": [
+    -432,
+    -240,
+    48,
+    240
+  ],
+  "hero_view": {
+    "name": "Across the lake",
+    "pos": [
+      -171.08,
+      5.87,
+      0
+    ],
+    "target": [
+      -231.08,
+      -1.52,
+      0
+    ],
+    "agl": 4,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The west wall across the lake",
+      "pos": [
+        -263.89,
+        5.45,
+        -200
+      ],
+      "target": [
+        -14000,
+        700,
+        -1500
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "Across the lake",
+      "pos": [
+        -171.08,
+        5.87,
+        0
+      ],
+      "target": [
+        -231.08,
+        -1.52,
+        0
+      ],
+      "agl": 4,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 3,
+    "instances": 902,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 3,
+    "records": 42,
+    "errors": 0,
+    "hazards": 35
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

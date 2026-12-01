@@ -1,0 +1,115 @@
+{
+  "biome": "godthrone",
+  "station": "blood",
+  "page": "biomes/godthrone/dist/godthrone-blood.html",
+  "box": [
+    7816,
+    7112,
+    8296,
+    7592
+  ],
+  "hero_view": {
+    "name": "The bloodfalls",
+    "pos": [
+      8070,
+      5349.52,
+      7389.83
+    ],
+    "target": [
+      8040,
+      5380.43,
+      7290.83
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bloodfalls",
+      "pos": [
+        8070,
+        5349.52,
+        7389.83
+      ],
+      "target": [
+        8040,
+        5380.43,
+        7290.83
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "The falls, close",
+      "pos": [
+        8050,
+        5346.81,
+        7322.83
+      ],
+      "target": [
+        8040,
+        5351.58,
+        7293.83
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "The red pool and the terraces",
+      "pos": [
+        8000,
+        5356.53,
+        7384.83
+      ],
+      "target": [
+        8040,
+        5345.35,
+        7334.83
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "Dawn, the falls",
+      "pos": [
+        8100,
+        5369.38,
+        7434.83
+      ],
+      "target": [
+        8040,
+        5355.54,
+        7294.83
+      ],
+      "agl": 10,
+      "wet": false
+    },
+    {
+      "name": "Night, the falls",
+      "pos": [
+        8080,
+        5354.91,
+        7404.83
+      ],
+      "target": [
+        8040,
+        5350.54,
+        7294.83
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 357,
+    "buckets": 1,
+    "triangles": 132,
+    "materials": 3,
+    "textures": 1,
+    "records": 5,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

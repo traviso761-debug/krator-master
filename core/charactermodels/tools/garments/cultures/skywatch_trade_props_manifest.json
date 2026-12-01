@@ -1,0 +1,260 @@
+{
+  "props": [
+    {
+      "id": "brass_astrolabe",
+      "label": "Jamtokku Calamine-Brass Planispheric Astrolabe",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/brass_astrolabe.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "brass_spyglass",
+      "label": "Jamtokku Collapsible Leather-Bound Brass Spyglass",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/brass_spyglass.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "chai_kettle",
+      "label": "Jamtokku Fluted Copper-and-Brass Masala Chai Kettle",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/chai_kettle.glb",
+      "grip": "fist",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.095,
+        0.06,
+        0.22
+      ],
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "serving_tray",
+      "label": "Jamtokku Engraved Brass Thali Tray with Chai & Naan",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/serving_tray.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "carry": [
+        -0.14,
+        0.02,
+        0.28
+      ],
+      "slots": {
+        "Slot_Cup_0": "chai_glass",
+        "Slot_Cup_1": "chai_glass",
+        "Slot_Food_0": "tandoori_naan",
+        "Slot_Food_1": "tandoori_naan"
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "smith_tongs",
+      "label": "Jamtokku Crucible Tongs with Glowing Calamine Lens Blank",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/smith_tongs.glb",
+      "grip": "fist",
+      "slots": {
+        "Slot_Workpiece_0": "calamine_lens_blank"
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "baker_peel",
+      "label": "Jamtokku Tandoor Ash-Wood Baker's Peel & Flatbread",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/baker_peel.glb",
+      "grip": "fist",
+      "support": [
+        0,
+        -0.34,
+        0,
+        0,
+        0.54,
+        0
+      ],
+      "slots": {
+        "Slot_Food_0": "tandoori_naan"
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "mortar_pestle",
+      "label": "Cempu Greenstone Apothecary Mortar & Brass Pestle",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/mortar_pestle.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "slots": {
+        "Slot_Tool_0": "brass_pestle",
+        "Slot_Contents_0": "goldroot_paste"
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "abacus_ledger",
+      "label": "Jamtokku Walnut Abacus & Stamped Customs Tally Ledger",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/abacus_ledger.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "copper_lota",
+      "label": "Jamtokku Hammered Copper-and-Brass Lota Water Pot",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/copper_lota.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "edible": {
+        "kind": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "pruning_shears",
+      "label": "Jamtokku Bronze-and-Steel Apricot Orchard Secateurs",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/pruning_shears.glb",
+      "grip": "trigger",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "chai_glass",
+      "label": "Jamtokku Fluted Masala-Chai Cutting Glass",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/chai_glass.glb",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "edible": {
+        "kind": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "tandoori_naan",
+      "label": "Jamtokku Folded Blistered Tandoori Naan Wedge",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/tandoori_naan.glb",
+      "grip": "wide",
+      "edible": {
+        "kind": "food",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    },
+    {
+      "id": "apricot_laddoo",
+      "label": "Cempu Glazed Apricot, Frostoat & Pistachio Laddoo Bun",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/apricot_laddoo.glb",
+      "grip": "wide",
+      "edible": {
+        "kind": "food",
+        "stages": [
+          "Bite_0",
+          "Bite_1"
+        ]
+      },
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Skywatch Civic & Trade Props",
+      "src": "procedural_pbr_skywatch_trades"
+    }
+  ]
+}

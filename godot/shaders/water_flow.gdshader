@@ -6,7 +6,7 @@
 // host's own function: the ribbon fades out where other water lies); cf_n discs (x, z, r, feather) fading the ribbon out inside each
 // confluence it belongs to (WATER.fadeRibbons; twin KWater.confluence_ribbon_fade); the breakup with the current (lib/water_breakup).
 shader_type spatial;
-render_mode blend_mix, cull_back, depth_draw_opaque;
+render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
@@ -24,26 +24,26 @@ uniform vec2 flow_origin = vec2(0.0);
 uniform int cf_n = 0;
 uniform vec4 cf_disc[4];
 
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+
 varying vec4 v_f;
 varying vec2 v_w;
+varying vec2 v_p;   // Camera-anchored high-precision local world XZ (eliminates float32 ULP quantization at >150 km!)
 varying float v_k;
 
 void vertex() {
 	v_f = CUSTOM0;
 	v_k = use_keep ? CUSTOM1.x : 1.0;
-	v_w = use_flow_origin ? (VERTEX.xz + flow_origin) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	vec2 w_abs = use_flow_origin ? (VERTEX.xz + flow_origin) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	v_w = w_abs;
+	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
+	v_p = w_abs - cam_tile;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
 	vec2 v = v_f.xy;
-	float p0 = fract(atm_wave_t * wk_flow_t.x);
-	float w0 = 1.0 - abs(2.0 * p0 - 1.0);
-	float nz = mix(wk_noise((v_w - v * fract(p0 + 0.5) * wk_flow_t.y) * 0.55 + 7.3), wk_noise((v_w - v * p0 * wk_flow_t.y) * 0.55), w0);
-	float fo = wk_flow_foam(v_f.z, v_f.w);
-	float fk = fo * smoothstep(0.42, 0.82, nz + 0.15 * fo);
-	vec3 c = mix(shallow, deep, smoothstep(0.3, 3.5, v_f.w));
-	c = mix(c, vec3(0.86, 0.9, 0.9), fk);
 	float k = v_k;
 	for (int i = 0; i < cf_n; i++) {
 		k *= smoothstep(cf_disc[i].z - cf_disc[i].w, cf_disc[i].z, length(v_w - cf_disc[i].xy));
@@ -51,13 +51,78 @@ void fragment() {
 	if (!transparent && k < 0.5) {
 		discard;
 	}
-	ALBEDO = k_albedo(c);
-	ALPHA = transparent ? mix(0.78, 0.95, smoothstep(0.0, 3.0, v_f.w)) * smoothstep(-margin, 0.25, v_f.w) * k : 1.0;
-	ROUGHNESS = mix(roughness, 0.8, fk);
-	METALLIC = metal;
-	vec3 n = wk_flow_n(v_w, v, v_f.z);
+
+	// Derivative-filtered multi-octave advected current normal + Toksvig roughness variance
+	vec4 n4 = wk_flow_n_aa(v_p, v, v_f.z);
+	vec3 n = n4.xyz;
 	if (bk_on) {
-		n = wb_breakup_f(n, v_w, v);
+		n = wb_breakup_f(n, v_p, v);
 	}
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	if (!FRONT_FACING) {
+		vn = -vn;
+		NORMAL = vn;
+		float ndv_u = clamp(dot(vn, VIEW), 0.0, 1.0);
+		float snell = smoothstep(0.56, 0.74, ndv_u);
+		vec3 sky_thr = textureLod(screen_tex, clamp(SCREEN_UV + vn.xz * 0.025, vec2(0.002), vec2(0.998)), 0.4).rgb;
+		vec3 tir_col = mix(deep * 1.4, shallow * 1.6 + vec3(0.04, 0.14, 0.18), 0.55);
+		ALBEDO = k_albedo(mix(tir_col, sky_thr * vec3(0.72, 0.92, 0.98), snell * 0.85));
+		ALPHA = clamp(mix(0.94, 0.52, snell) * smoothstep(-margin, 0.25, v_f.w) * k, 0.0, 1.0);
+		ROUGHNESS = 0.08;
+		METALLIC = 0.05;
+		SPECULAR = 0.9;
+	} else {
+	NORMAL = vn;
+
+	// Advected organic foam on rapids and bank eddies
+	float p0 = fract(atm_wave_t * wk_flow_t.x);
+	float w0 = 1.0 - abs(2.0 * p0 - 1.0);
+	float nz = mix(wk_noise((v_p - v * fract(p0 + 0.5) * wk_flow_t.y) * 0.55 + 7.3), wk_noise((v_p - v * p0 * wk_flow_t.y) * 0.55), w0);
+	float fo = wk_flow_foam(v_f.z, v_f.w);
+	float fk = fo * smoothstep(0.42, 0.82, nz + 0.15 * fo);
+
+	// Reconstruct linear riverbed depth for Beer-Lambert absorption & depth-gated refraction
+	float frag_z = -VERTEX.z;
+	float raw_d0 = texture(depth_tex, SCREEN_UV).r;
+	vec4 up0 = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d0, 1.0);
+	float bed_z0 = -up0.z / max(1e-5, up0.w);
+	float col_depth = max(0.0, bed_z0 - frag_z);
+	if (raw_d0 <= 1e-6 || col_depth > 40.0) {
+		col_depth = clamp(v_f.w * 0.65, 0.15, 6.0);
+	}
+
+	vec2 refr_ofs = vn.xz * 0.032 * clamp(col_depth * 0.45, 0.05, 1.0) / max(1.0, frag_z * 0.06);
+	vec2 refr_uv = clamp(SCREEN_UV + refr_ofs, vec2(0.002), vec2(0.998));
+	float raw_dr = texture(depth_tex, refr_uv).r;
+	vec4 upr = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, raw_dr, 1.0);
+	float bed_zr = -upr.z / max(1e-5, upr.w);
+	if (bed_zr < frag_z) {
+		refr_uv = SCREEN_UV;
+		bed_zr = bed_z0;
+	}
+	float w_depth = clamp(max(bed_zr - frag_z, v_f.w * 0.25), 0.04, 14.0);
+
+	// Beer-Lambert exponential depth absorption + natural alpine glacial sediment scatter
+	vec3 water_tint = mix(shallow, deep, smoothstep(0.35, 4.2, w_depth));
+	vec3 sigma = vec3(1.15, 0.48, 0.42);
+	vec3 trans = exp(-sigma * w_depth);
+	vec3 c = water_tint;
+	if (transparent) {
+		vec3 bed_rgb = textureLod(screen_tex, refr_uv, clamp(w_depth * 0.25, 0.0, 1.5)).rgb;
+		c = mix(water_tint, bed_rgb * mix(vec3(1.0), shallow * 3.2 + vec3(0.35), 0.55), trans * 0.78);
+	}
+	c = mix(c, vec3(0.86, 0.90, 0.92), fk);
+
+	// Schlick Fresnel reflectance (grazing views reflect sky cleanly; steep views see into the refracted riverbed)
+	float ndv = clamp(dot(vn, VIEW), 0.0, 1.0);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+
+	ALBEDO = k_albedo(c);
+	float edge_fade = smoothstep(-margin, 0.25, v_f.w) * k;
+	ALPHA = transparent ? clamp(mix(0.84, 0.98, max(fresnel, smoothstep(0.15, 3.2, w_depth))) * edge_fade, 0.0, 1.0) : 1.0;
+	float rough_aa = sqrt(roughness * roughness + clamp(n4.w * 1.85, 0.0, 0.18));
+	ROUGHNESS = mix(rough_aa, 0.82, fk);
+	METALLIC = metal * (1.0 - fk * 0.8);
+	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	}
 }

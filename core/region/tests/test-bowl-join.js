@@ -36,12 +36,16 @@ const sid=V=>V.settlements.map(s=>s.id),rid=V=>V.roads.map(r=>r.id);
 const road=(V,id)=>V.roads.find(r=>r.id===id);
 
 // 1: the Bowl's places and roads are all there, on top of everything the Catch join already had
-{const ids=sid(V0),want=['sa5o6dvjdv','slw9dufqfs','s0zgu7u6yb','skz25tuq0w','scyeauyek7','sq11desertw7',
-  'slw9dufqfs.ring','skz25tuq0w.ring'];
- const roads=rid(V0),trade=BOWL_TUNE.trade.map(r=>r.id).concat(['lane.slw9dufqfs','lane.skz25tuq0w']);
+/* thirteen settlements since 2026-11-25 (Jabal's hinterland and the four Dasri bands were added after this check was
+   written for eight): the six places, three hinterlands, four bands; and twelve roads: the five trade roads, three lanes
+   and the bands' four roads home */
+{const ids=sid(V0),bands=[1,2,3,4].map(i=>'sa5o6dvjdv:dasri:'+i),want=['sa5o6dvjdv','slw9dufqfs','s0zgu7u6yb','skz25tuq0w','scyeauyek7','sq11desertw7',
+  'sa5o6dvjdv.ring','slw9dufqfs.ring','skz25tuq0w.ring'].concat(bands);
+ const roads=rid(V0),trade=BOWL_TUNE.trade.map(r=>r.id).concat(['lane.sa5o6dvjdv','lane.slw9dufqfs','lane.skz25tuq0w'])
+  .concat(bands.map(b=>'home.'+b));
  const good=want.every(x=>ids.indexOf(x)>=0)&&trade.every(x=>roads.indexOf(x)>=0)
   &&ids.length===sid(CV0).length+want.length-1;   /* -1: the pool goes */
- T.ok('S2: the Bowl\'s eight settlements and seven roads join the Catch-joined valley, and the valley grows by exactly those less the pool',good,
+ T.ok('S2: the Bowl\'s thirteen settlements and twelve roads join the Catch-joined valley, and the valley grows by exactly those less the pool',good,
   sid(CV0).length+' settlements joined -> '+ids.length+'; the Bowl\'s roads: '+trade.filter(x=>roads.indexOf(x)>=0).length+' of '+trade.length);
  T.neg('a join that dropped a Bowl place is not the whole Bowl',
   x=>want.every(w=>x.indexOf(w)>=0),ids.filter(x=>x!=='scyeauyek7'),ids);}

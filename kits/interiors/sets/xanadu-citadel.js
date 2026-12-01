@@ -128,8 +128,8 @@
     optional: [{ types: ['seating'], max: 6 }, { types: ['table'], max: 2 }, { types: ['desk'], max: 2 }, { types: ['storage'], max: 2 }, hang(6), { types: ['brazier'], max: 4 },
       ceil(2), lamps(4), { types: ['statue'], max: 2 }, { types: ['rug'], max: 4 }, { types: ['art'], max: 2 }, surf(6)], extra: 6 });
   xc('xc_treasury', { require: [{ need: 'chests', types: ['storage'], n: 4 }],
-    optional: [{ types: ['storage'], max: 10 }, { types: ['stack'], max: 4 }, { types: ['shelf'], max: 2 }, lamps(2), ceil(1), hang(2), { types: ['rug'], max: 2 },
-      { types: ['art'], max: 2 }, surf(4)], extra: 3 });
+    optional: [{ types: ['storage'], max: 10 }, { types: ['shrine'], max: 1 }, { types: ['stack'], max: 4 }, { types: ['shelf'], max: 2 }, lamps(2), ceil(1), hang(2), { types: ['rug'], max: 2 },
+      { types: ['art'], max: 2 }, surf(4)], extra: 3 }, ['still-room', 'apothecary', 'vault']);
   xc('xc_gifts', { require: [{ need: 'the gifts', types: ['stack'], n: 2 }],
     optional: [{ types: ['stack'], max: 4 }, { types: ['rack'], max: 4 }, { types: ['statue'], max: 4 }, { types: ['storage'], max: 3 }, { types: ['seating'], max: 4 }, hang(6),
       { types: ['brazier'], max: 3 }, lamps(4), ceil(2), { types: ['rug'], max: 3 }, { types: ['art'], max: 3 }, { types: ['planter'], max: 3 }, surf(4)], extra: 5 });

@@ -344,7 +344,7 @@ function buildHlRepSmithyLarge(G,o){reseed(20491+(o.v|0));const W=16,D=10,H=4.4,
  for(const u of[-3.6,2.8]){hlRngSkip(16);vnChimney(HX+u,5.3,-D/2+1.2,H+5.5-2.5,.3,true);rng();}
  hlRngSkip(14);
  // bellows house at −x: a log shed, the great bellows seen through its open side, the rocker beam through the wall
- {const bx=HX-W/2-2.2;hnLogBox(bx,0,-1.5,3.6,3,4.4,0,log,.2);vnShedRoof(bx,3,-1.5,4,4.8,.7,-Math.PI/2,'vCorr',null,.3);
+ {const bx=HX-W/2-2.2;hnLogBox(bx,0,-1.5,3.6,3,4.4,0,log,.2);vnShedRoof(bx,3,-1.5,4.8,4,.7,-Math.PI/2,'vCorr',null,.3);
   hnRoom(bx,.4,-1.5+2.21,2.4,2.2,.04,0);kput('vTarpB',[bx,1.2,.9],qEuler(-.25,0,0),[1.8,.35,1.3],hC(0x6a4a30));vB('vWood',bx,.8,.9,1.9,.12,1.4,0,log);
   beam('vWood',[bx+1.8,2.6,-1.2],[bx-.6,2.2,.6],.14,.14,log);vPst('vRope',bx-.6,1.2,.6,.03,1,hC(0xa89878));kput('vStone',[bx-.6,1.05,.6],null,[.4,.3,.4],rub);}
  // jib crane over the yard, hoisting a salvaged panel

@@ -21,6 +21,48 @@
   const POOR = 0.2, MID = 0.5, RICH = 0.8, CIVIC = 0.65;
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'];
   if (!IX.CULTURE_FAMILY.pylon) IX.CULTURE_FAMILY.pylon = ['iziz', 'post-apoc', 'scrap', 'generic'];
+  const SEATS = IX.SEAT_TYPES, FOOD = IX.FOOD_ROLES, SURFACE = IX.SURFACE_GROUP;
+  const pylKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  pylKind('pyl_assay', {
+    require: [{ need: 'assay scale', types: ['workstation'], n: 1 }, { need: 'counter', types: ['counter'], n: 1 }, { need: 'parts rack', types: ['shelf', 'rack'], n: 1 }],
+    optional: [{ types: ['shelf', 'rack', 'storage'], max: 3 }, { types: ['banner'], max: 1 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['shop', 'study', 'workshop', 'store'], 1.5);
+  pylKind('pyl_council', {
+    require: [{ need: 'council table', types: ['table'], n: 1 }, { need: 'city banner', types: ['banner'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
+    optional: [{ types: ['shelf', 'storage'], max: 2 }, { types: ['desk', 'statue'], max: 2 }, { types: SEATS, max: 4 }, { types: ['lamp', 'brazier'], max: 2 }, SURFACE],
+    extra: 6
+  }, ['hall', 'study', 'antechamber'], 1.8);
+  pylKind('iz_vassal_hall', {
+    require: [{ need: 'governor seat', types: ['chair', 'seating'], n: 1 }, { need: 'council table', types: ['table'], n: 1 }],
+    optional: [{ types: ['desk'], max: 1 }, { types: ['shrine', 'altar'], max: 2 }, { types: ['statue', 'banner', 'art'], max: 4 }, { types: SEATS, max: 4 }, { types: ['lamp', 'brazier'], max: 3 }, { types: ['storage', 'shelf'], max: 2 }, SURFACE],
+    extra: 6
+  }, ['hall', 'audience', 'antechamber'], 1.8);
+  pylKind('iz_vassal_court', {
+    require: [{ need: 'impluvium', types: ['fountain'], n: 1 }],
+    optional: [{ types: SEATS, max: 3 }, { types: ['statue', 'planter', 'banner'], max: 3 }, { types: ['lamp'], max: 2 }],
+    extra: 6
+  }, ['court', 'bath', 'antechamber', 'garden'], 1.2);
+  pylKind('iz_vassal_signals', {
+    require: [{ need: 'desk', types: ['desk'], n: 1 }, { need: 'signal gear', types: ['workstation', 'tool'], n: 1 }],
+    optional: [{ types: ['tool', 'workstation'], max: 2 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['chair', 'table'], max: 2 }, { types: ['statue', 'banner'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['study', 'signals', 'rooftop', 'workshop', 'hall'], 1.1);
+  pylKind('iz_vassal_kitchen', {
+    require: [{ need: 'hearth and spit', types: ['stove'], n: 2 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+    optional: [{ types: ['stove'], max: 1 }, { types: ['storage', 'shelf', 'rack', 'stack'], max: 3 }, { types: ['table'], max: 1 }, SURFACE],
+    extra: 5
+  }, ['kitchen', 'yard'], 1.2);
+  pylKind('iz_vassal_lockup', {
+    require: [{ need: 'cell grate', types: ['screen'], n: 1 }, { need: 'manacles', types: ['tool'], n: 1 }],
+    optional: [{ types: ['bed'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 2 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }],
+    extra: 5
+  }, ['cell', 'guard', 'barracks', 'store'], 1.0);
+  pylKind('iz_vassal_map', {
+    require: [{ need: 'map table', types: ['table'], n: 1 }, { need: 'shelves', types: ['shelf'], n: 1 }],
+    optional: [{ types: ['desk'], max: 2 }, { types: ['statue', 'tool', 'storage'], max: 3 }, { types: ['lamp'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['library', 'study', 'hall'], 1.5);
   const L = [];
   const add = function (it) { it.culture = it.culture || 'pylon'; L.push(it); return it; };
 
@@ -88,7 +130,7 @@
     note: 'the repair floor and its store behind the corrugate shutter (drawn shut); the fuel tank and the ramp are open' });
   add({ key: 'pyl_assay_office', name: 'Assay office', wealth: CIVIC, types: ['civic', 'market/shop'], lot: [14, 14],
     bodies: [{ id: 'office', poly: rect(11, 9, 0, -1.8), y: 0, levels: [{ h: 5.6 }], wall: 0.3, roof: 'flat',
-      doors: [{ at: [3.4, 2.7], w: 1.1 }], program: ['shop', 'study', 'store'] }],
+      doors: [{ at: [3.4, 2.7], w: 1.1 }], program: ['pyl_assay', 'study', 'store'] }],
     note: 'the weighing hall (a counter room), the assayer\'s study and the strong store; the weighbridge is open' });
 
   /* ---------------- CIVIC */
@@ -98,7 +140,7 @@
     note: 'two storeys of classrooms; the court is open' });
   add({ key: 'pyl_salvagers_guild', name: 'Salvagers\' Guild', wealth: CIVIC, types: ['civic'], lot: [40, 24],
     bodies: [{ id: 'hall', poly: rect(26, 14, 0, -4.5), y: 0.35, levels: [{ h: 5.32 }, { h: 3.93 }], wall: 0.4, roof: 'flat',
-      doors: [{ at: [0, 2.5], w: 2.4 }], program: [['hall', 'study', 'store'], ['library', 'study', 'study']] }],
+      doors: [{ at: [0, 2.5], w: 2.4 }], program: [['pyl_council', 'iz_vassal_signals', 'store'], ['library', 'study', 'study']] }],
     note: 'the guild hall behind the arcade (the masters\' hall, the clerk, the store) and the porthole storey over it (the ' +
       'records and two masters\' rooms); the tower and the vault of finds are solid' });
   add({ key: 'pyl_cult_shrine', name: 'Shrine of the Ancients', wealth: CIVIC, types: ['religious'], lot: [14, 12],
@@ -187,12 +229,13 @@
     };
     /* the private stair's square is the spiral's (the builder's), not a room: its doors are ways out of the rooms beside it */
     const STAIR = { pstair: 1, 'pstair-up': 1 };
+    const PYL_PAL_KINDS = { hall: 'iz_vassal_hall', 'court-r': 'iz_vassal_court', 'court-l': 'iz_vassal_court', 'guard-r': 'iz_vassal_lockup', secretary: 'iz_vassal_signals', assay: 'pyl_assay', 'shrine-ante': 'shrine', maps: 'iz_vassal_map' };
     Object.keys(byId).forEach(function (id) {
       if (STAIR[id]) return;
       const c = byId[id], lv = c[1];
       const u0 = c[9] ? c[4] : inset('u', c[4], 1), u1 = c[9] ? c[5] : inset('u', c[5], -1);
       const v0 = c[9] ? c[6] : inset('v', c[6], 1), v1 = c[9] ? c[7] : inset('v', c[7], -1);
-      const r = { id: id, kind: c[2], name: c[3], level: lv, y: lv ? R1 : T, h: c[8] != null ? c[8] : (lv ? UH : GH),
+      const r = { id: id, kind: PYL_PAL_KINDS[id] || c[2], name: c[3], level: lv, y: lv ? R1 : T, h: c[8] != null ? c[8] : (lv ? UH : GH),
         poly: rect(v1 - v0, u1 - u0, -(v0 + v1) / 2, 1 - (u0 + u1) / 2), doors: doorOf(id) };
       rooms.push(r);
     });

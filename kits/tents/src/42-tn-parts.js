@@ -47,11 +47,14 @@ function tnPanelCol(i,n){const C=TN_CUR,p=C.dress.pattern;if(!C.alt)return C.cov
  if(p==='stripes')return i%2?C.alt:C.cover;if(p==='panels')return (i%3===1)?C.alt:C.cover;return C.cover;}
 /* S(u, v): u round or along the cover, v from the hem (0) up (1). o: {key, panels (along u), u0, u1, col (one colour: no
    pattern), band (true: the dress's band along v in [bv0, bv1]), out (the patches' outward point: [x, y, z])} */
+function tnOutFlip(S,um,vm,cx){if(!cx)return false;const p=S(um,vm),e=.005,pu=S(Math.min(1,um+e),vm),qu=S(Math.max(0,um-e),vm),pv=S(um,Math.min(1,vm+e)),qv=S(um,Math.max(0,vm-e));
+ const du=[pu[0]-qu[0],pu[1]-qu[1],pu[2]-qu[2]],dv=[pv[0]-qv[0],pv[1]-qv[1],pv[2]-qv[2]],nx=du[1]*dv[2]-du[2]*dv[1],ny=du[2]*dv[0]-du[0]*dv[2],nz=du[0]*dv[1]-du[1]*dv[0];
+ return ((p[0]-cx[0])*nx+(p[1]-cx[1])*ny+(p[2]-cx[2])*nz)<0;}
 function tnCloth(S,nu,nv,o){o=o||{};const C=TN_CUR,key=o.key||C.coverKey,n=o.panels==null?1:o.panels,u0=o.u0==null?0:o.u0,u1=o.u1==null?1:o.u1;
- for(let i=0;i<n;i++){const a=lerp(u0,u1,i/n),b=lerp(u0,u1,(i+1)/n),col=o.col!=null?o.col:tnPanelCol(i,n);
-  psurf(key,(u,v)=>S(lerp(a,b,u),v),Math.max(1,Math.round(nu/n)),nv,col);}
- if(o.band&&C.dress.band){const bv0=o.bv0==null?.04:o.bv0,bv1=o.bv1==null?.22:o.bv1,cx=o.out||[0,0,0];
-  psurf(C.dress.band,(u,v)=>tnLift(S,lerp(u0,u1,u),lerp(bv0,bv1,v),.012,cx),Math.max(4,nu),1,null);}
+ for(let i=0;i<n;i++){const a=lerp(u0,u1,i/n),b=lerp(u0,u1,(i+1)/n),col=o.col!=null?o.col:tnPanelCol(i,n),fl=tnOutFlip(S,(a+b)*.5,.5,o.out);
+  psurf(key,(u,v)=>S(lerp(a,b,u),v),Math.max(1,Math.round(nu/n)),nv,col,fl?{flip:true}:undefined);}
+ if(o.band&&C.dress.band){const bv0=o.bv0==null?.04:o.bv0,bv1=o.bv1==null?.22:o.bv1,cx=o.out||[0,0,0],S2=(u,v)=>tnLift(S,lerp(u0,u1,u),lerp(bv0,bv1,v),.012,cx),flB=tnOutFlip(S2,.5,.5,cx);
+  psurf(C.dress.band,S2,Math.max(4,nu),1,null,flB?{flip:true}:undefined);}
  if(o.patches!==false)tnPatches(S,o);}
 /* a point on S lifted d metres off the surface, away from cx */
 function tnLift(S,u,v,d,cx){const p=S(u,v),e=.002,pu=S(Math.min(1,u+e),v),qu=S(Math.max(0,u-e),v),pv=S(u,Math.min(1,v+e)),qv=S(u,Math.max(0,v-e));
@@ -64,8 +67,9 @@ function tnPatches(S,o){o=o||{};const C=TN_CUR;if(!C||(C.wear!=='patched'&&C.wea
  const np=C.wear==='ragged'?5:3,nt=C.wear==='ragged'?3:0,u0=o.u0==null?0:o.u0,u1=o.u1==null?1:o.u1,cx=o.out||[0,0,0];
  const r=k=>KRAND.unit(KRAND.hash(C.seed,salt,k));
  for(let i=0;i<np+nt;i++){const tear=i>=np,du=(tear?.03:.06)+r(i*5)*.05,dv=(tear?.05:.12)+r(i*5+1)*.12,uc=lerp(u0+du,u1-du,r(i*5+2)),vc=lerp(.12+dv,.85-dv,r(i*5+3));
-  const col=tear?0x1a1612:(C.alt&&r(i*5+4)<.5?C.alt:tnWorn(C.cover,'ragged'));
-  psurf(tear?'plain':(o.key||C.coverKey),(u,v)=>tnLift(S,uc+(u-.5)*2*du,vc+(v-.5)*2*dv,tear?.006:.01,cx),2,2,col);
+  const col=tear?tnWorn(C.cover,'ragged'):(C.alt&&r(i*5+4)<.5?C.alt:tnWorn(C.cover,'ragged'));
+  const Sp=(u,v)=>tnLift(S,uc+(u-.5)*2*du,vc+(v-.5)*2*dv,tear?.008:.012,cx),flP=tnOutFlip(Sp,.5,.5,cx);
+  psurf(o.key||C.coverKey,Sp,2,2,tear?((col&0xfefefe)>>1):col,flP?{flip:true}:undefined);
   if(tear)C.tears++;else C.patches++;}}
 /* ---------------------------------------------------------------- the door, the pole top, the pennant, the floor */
 function tnFlap(x,z,yaw,w,h,form){const C=TN_CUR,st=C.dress.door||TN_FORMS[form||C.form].door;if(!st||st==='leaf')return null;
@@ -80,8 +84,9 @@ function tnFinial(x,y,z){const F=TN_CUR.dress.finial||{kind:'none'};if(F.kind===
  else if(F.kind==='spear'){sph(k,x,y+.05,z,.05,c,1,8);cone(k,x,y+.09,z,.045,.32,c,6);}
  else if(F.kind==='horns'){for(const s of [-1,1])beam(k,[x,y+.02,z],[x+s*.16,y+.22,z+.03],.035,c,true,5,.012),beam(k,[x+s*.16,y+.22,z+.03],[x+s*.1,y+.36,z+.02],.022,c,true,5,.008);}}
 function tnPennant(x,y,z,len){const D=TN_CUR.dress;if(!D.emblem)return;const k='emb_'+D.key;if(!MAT[k])return;len=len==null?.9:len;const tl=TILE[k]==null?1:TILE[k];
+ const pCol=MAT[k].map?0xffffff:parseInt(String(D.field||'#c8b48a').replace('#',''),16);
  beam(TN_CUR.poleKey,[x,y-.6,z],[x,y+.08,z],.025,TN_CUR.poleCol,true,6);
- withCloth(clothFlag(len),()=>W(x,y,z,0,()=>psurf(k,(u,v)=>[u*len,-v*len*.6*(1-u*.4),0],6,3,0xffffff,{uvf:(u,v)=>[u*tl,(1-v)*tl]})));}
+ withCloth(clothFlag(len),()=>W(x,y,z,0,()=>psurf(k,(u,v)=>[u*len,-v*len*.6*(1-u*.4),0],6,3,pCol,{uvf:(u,v)=>[u*tl,(1-v)*tl]})));}
 function tnFloorOf(){const F=TN_CUR.dress.floor||{key:'earth'};return {key:F.key,col:F.col==null?null:tnWorn(F.col,TN_CUR.wear==='new'?'new':'worn')};}
 /* a scalloped valance in the dress's colours (or none), along a polyline */
 function tnValance(pts,drop,per){const V=TN_CUR.dress.valance;if(!V)return;tkValance(pts,drop,'flag',tnWorn(tnPick(V.cols,TN_CUR.seed,7),TN_CUR.wear),{per:per==null?1.6:per,tassels:V.tassels});}

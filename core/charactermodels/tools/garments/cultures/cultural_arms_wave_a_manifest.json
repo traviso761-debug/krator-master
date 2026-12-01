@@ -1,0 +1,308 @@
+{
+  "props": [
+    {
+      "id": "msh_isl_tebutebu_sword",
+      "label": "Islander Tebutebu Shark-Tooth Greatsword",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_isl_tebutebu_sword.glb",
+      "grip": "fist",
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.08,
+        0.84
+      ]
+    },
+    {
+      "id": "msh_isl_valapo_war_paddle",
+      "label": "Islander Hinggi-Ikat Valapo War-Paddle Spear",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_isl_valapo_war_paddle.glb",
+      "grip": "fist",
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.45,
+        0.0
+      ],
+      "blade": [
+        0.48,
+        1.22
+      ]
+    },
+    {
+      "id": "msh_isl_kapkap_shield",
+      "label": "Islander Kapkap Sunburst Rattan Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_isl_kapkap_shield.glb",
+      "grip": "fist",
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_dasri_nimcha_sabre",
+      "label": "Dasri Silver-Niello Nimcha Sabre",
+      "hand": "R",
+      "kind": "scimitar",
+      "glb": "pieces/props/msh_dasri_nimcha_sabre.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri Confederacy",
+      "subset": "Dasri Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.068,
+        0.83
+      ]
+    },
+    {
+      "id": "msh_dasri_jezail_musket",
+      "label": "Dasri Pearl-Inlaid Jezail Flintlock Musket",
+      "hand": "R",
+      "kind": "rifle",
+      "glb": "pieces/props/msh_dasri_jezail_musket.glb",
+      "grip": "trigger",
+      "people": "dasri",
+      "culture_label": "Dasri Confederacy",
+      "subset": "Dasri Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        0.06,
+        0.16,
+        0.0,
+        0.06,
+        0.44
+      ],
+      "stock": [
+        0.0,
+        0.0,
+        -0.08,
+        0.0,
+        0.0,
+        -0.37,
+        0.045,
+        0.02,
+        0.06
+      ]
+    },
+    {
+      "id": "msh_dasri_oryx_buckler",
+      "label": "Dasri Boiled-Oryx & Sadu Round Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_dasri_oryx_buckler.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri Confederacy",
+      "subset": "Dasri Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_hist_procrastinator_staff",
+      "label": "Historian Procrastinator Chronometer Staff",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_hist_procrastinator_staff.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Monastic Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.7,
+        0.0
+      ],
+      "blade": [
+        0.8,
+        1.25
+      ]
+    },
+    {
+      "id": "msh_hist_ink_hook_sword",
+      "label": "Historian Blued-Steel Monastic Hook-Sword",
+      "hand": "R",
+      "kind": "sword",
+      "glb": "pieces/props/msh_hist_ink_hook_sword.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Monastic Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.08,
+        0.75
+      ]
+    },
+    {
+      "id": "msh_hist_mandala_buckler",
+      "label": "Historian Dharma-Gear Mandala Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_hist_mandala_buckler.glb",
+      "grip": "fist",
+      "people": "historians",
+      "culture_label": "Order of Historians",
+      "subset": "Longsong Monastic Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_jimjam_katar_dagger",
+      "label": "Jimjam Koftgari Horological Katar Dagger",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/msh_jimjam_katar_dagger.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Concordance Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "blade": [
+        0.06,
+        0.36
+      ]
+    },
+    {
+      "id": "msh_jimjam_talwar_sabre",
+      "label": "Jimjam Teal-Enamel Gear Talwar Sabre",
+      "hand": "R",
+      "kind": "scimitar",
+      "glb": "pieces/props/msh_jimjam_talwar_sabre.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Concordance Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "blade": [
+        0.065,
+        0.82
+      ]
+    },
+    {
+      "id": "msh_jimjam_dhal_shield",
+      "label": "Jimjam Black-Lacquer Optical-Lens Dhal Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_jimjam_dhal_shield.glb",
+      "grip": "fist",
+      "people": "jimjam",
+      "culture_label": "Jimjam",
+      "subset": "Jimjam Concordance Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "low_turn": 90
+    },
+    {
+      "id": "msh_geo_tuning_fork_staff",
+      "label": "Geomancer Opal-Geode Tuning-Fork Staff",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/msh_geo_tuning_fork_staff.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Lithomancer Guild Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.7,
+        0.0
+      ],
+      "blade": [
+        0.82,
+        1.26
+      ]
+    },
+    {
+      "id": "msh_geo_strata_pick_hammer",
+      "label": "Geomancer Contour-Basalt Strata Pick-Hammer",
+      "hand": "R",
+      "kind": "axe",
+      "glb": "pieces/props/msh_geo_strata_pick_hammer.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Lithomancer Guild Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "support": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.42,
+        0.0
+      ],
+      "blade": [
+        0.5,
+        0.73
+      ]
+    },
+    {
+      "id": "msh_geo_astrolabe_shield",
+      "label": "Geomancer Contour-Basalt Astrolabe Shield",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/msh_geo_astrolabe_shield.glb",
+      "grip": "fist",
+      "people": "geomancers",
+      "culture_label": "Geomancers",
+      "subset": "Lithomancer Guild Arms",
+      "src": "build_cultural_arms_wave_a.py",
+      "low_turn": 90
+    }
+  ]
+}

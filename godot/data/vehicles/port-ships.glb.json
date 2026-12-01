@@ -1,0 +1,3883 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "port-ships",
+  "category": "vessel",
+  "waterline": true,
+  "texDirs": [
+    "kits/port/tex",
+    "kits/ancients/tex"
+  ],
+  "glbFile": "port-ships.glb",
+  "bytes": 19863260,
+  "protoCount": 10,
+  "totalTris": 272380,
+  "prototypes": {
+    "slCarrier#0": {
+      "node": "slCarrier__v0",
+      "key": "slCarrier",
+      "v": 0,
+      "variantName": "Intact (Ancient)",
+      "w": 83.4,
+      "d": 328.1,
+      "h": 77.515,
+      "airH": 66.515,
+      "draft": 11,
+      "deckY": 21.2,
+      "bounds": [
+        -39,
+        -11,
+        -160,
+        44.4,
+        66.515,
+        168.1
+      ],
+      "tris": 27114,
+      "fixtures": [
+        {
+          "pos": [
+            -23.87,
+            66.2,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -25.13,
+            66.2,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -18.82,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.314,
+            0.251
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -19.38,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.314,
+            0.251
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -29.993,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.376,
+            1,
+            0.502
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -10.117,
+            27.9,
+            168
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            5.883,
+            27.9,
+            168
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            22.76,
+            9.158,
+            -135.72
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 3072,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 9310,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 3828,
+          "fam": "slDeck",
+          "lib": null,
+          "texDir": null,
+          "genTex": "port_slDeck.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 276,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 5,
+          "tris": 112,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 1368,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 7,
+          "tris": 432,
+          "fam": "strip",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 816,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 1632,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 10,
+          "tris": 1368,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 192,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 12,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 132,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 48,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 400,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 3432,
+          "fam": "slDrone",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 660,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "slCarrier#1": {
+      "node": "slCarrier__v1",
+      "key": "slCarrier",
+      "v": 1,
+      "variantName": "Reclaimed (Floating Town)",
+      "w": 83.4,
+      "d": 328.1,
+      "h": 77.515,
+      "airH": 66.515,
+      "draft": 11,
+      "deckY": 21.2,
+      "bounds": [
+        -39,
+        -11,
+        -160,
+        44.4,
+        66.515,
+        168.1
+      ],
+      "tris": 27114,
+      "fixtures": [
+        {
+          "pos": [
+            -23.87,
+            66.2,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -25.13,
+            66.2,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -18.82,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.314,
+            0.251
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -19.38,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.314,
+            0.251
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -29.993,
+            56.7,
+            -22.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.376,
+            1,
+            0.502
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -10.117,
+            27.9,
+            168
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            5.883,
+            27.9,
+            168
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            22.76,
+            9.158,
+            -135.72
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 3072,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 9310,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 3828,
+          "fam": "slDeck",
+          "lib": null,
+          "texDir": null,
+          "genTex": "port_slDeck.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 276,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 5,
+          "tris": 112,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 1368,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 7,
+          "tris": 432,
+          "fam": "strip",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 816,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 1632,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 10,
+          "tris": 1368,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 192,
+          "fam": "winDead",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 12,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 132,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 48,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 400,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 3432,
+          "fam": "slDrone",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 660,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "slSub#0": {
+      "node": "slSub__v0",
+      "key": "slSub",
+      "v": 0,
+      "variantName": "Intact (Ancient)",
+      "w": 13.6,
+      "d": 152.5,
+      "h": 29.425,
+      "airH": 19.525,
+      "draft": 9.9,
+      "deckY": 3.5,
+      "bounds": [
+        -6.8,
+        -9.9,
+        -77.5,
+        6.8,
+        19.525,
+        75
+      ],
+      "tris": 5870,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            19.35,
+            20
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -1.702,
+            11.5,
+            30.144
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            1.498,
+            11.5,
+            30.256
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -39.8
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -30.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -20.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -10.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -0.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 3216,
+          "fam": "slSub",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 108,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 30,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 36,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 216,
+          "fam": "strip",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 5,
+          "tris": 96,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 288,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 576,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 1280,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "slSub#1": {
+      "node": "slSub__v1",
+      "key": "slSub",
+      "v": 1,
+      "variantName": "Reclaimed (Floating Town)",
+      "w": 13.6,
+      "d": 152.5,
+      "h": 29.425,
+      "airH": 19.525,
+      "draft": 9.9,
+      "deckY": 3.5,
+      "bounds": [
+        -6.8,
+        -9.9,
+        -77.5,
+        6.8,
+        19.525,
+        75
+      ],
+      "tris": 5870,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            19.35,
+            20
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -1.702,
+            11.5,
+            30.144
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            1.498,
+            11.5,
+            30.256
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -39.8
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -30.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -20.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -10.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -2.62,
+            3.4,
+            -0.067
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 3216,
+          "fam": "slSub",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 108,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 30,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 36,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 216,
+          "fam": "strip",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 5,
+          "tris": 96,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 288,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 576,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 8,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 1280,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsFeeder#0": {
+      "node": "vsFeeder__v0",
+      "key": "vsFeeder",
+      "v": 0,
+      "variantName": "Intact (Ancient)",
+      "w": 22.8,
+      "d": 140,
+      "h": 39.44,
+      "airH": 31.94,
+      "draft": 7.5,
+      "deckY": 10,
+      "bounds": [
+        -11.4,
+        -7.5,
+        -70,
+        11.4,
+        31.94,
+        70
+      ],
+      "tris": 12180,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            12,
+            -28
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            12,
+            4.3
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            12,
+            35.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            2.545,
+            6.6,
+            -57.376
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            4,
+            6.6,
+            -56.871
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.419,
+            9.4,
+            -49.827
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.295,
+            6.6,
+            -53.001
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.489,
+            6.6,
+            -51.812
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1728,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 344,
+          "fam": "vsBootR",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1624,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 576,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 508,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 72,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 1702,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 512,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 26,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 348,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 1440,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 80,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 72,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 48,
+          "fam": "rust",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 48,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 84,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 18,
+          "tris": 1752,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 19,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsFeeder#1": {
+      "node": "vsFeeder__v1",
+      "key": "vsFeeder",
+      "v": 1,
+      "variantName": "Reclaimed (Floating Town)",
+      "w": 22.8,
+      "d": 140,
+      "h": 39.44,
+      "airH": 31.94,
+      "draft": 7.5,
+      "deckY": 10,
+      "bounds": [
+        -11.4,
+        -7.5,
+        -70,
+        11.4,
+        31.94,
+        70
+      ],
+      "tris": 12180,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            12,
+            -28
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            12,
+            4.3
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            12,
+            35.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            2.545,
+            6.6,
+            -57.376
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            4,
+            6.6,
+            -56.871
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.419,
+            9.4,
+            -49.827
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.295,
+            6.6,
+            -53.001
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            9.489,
+            6.6,
+            -51.812
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            0.498,
+            0.957,
+            1
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1728,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 344,
+          "fam": "vsBootR",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1624,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 576,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 508,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 72,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 1702,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 512,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 26,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 348,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 1440,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 80,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 72,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 48,
+          "fam": "rust",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 48,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 84,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 18,
+          "tris": 1752,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 19,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsGiant#0": {
+      "node": "vsGiant__v0",
+      "key": "vsGiant",
+      "v": 0,
+      "variantName": "Intact (Ancient)",
+      "w": 58.8,
+      "d": 368,
+      "h": 72.94,
+      "airH": 57.94,
+      "draft": 15,
+      "deckY": 10,
+      "bounds": [
+        -29.4,
+        -15,
+        -184,
+        29.4,
+        57.94,
+        184
+      ],
+      "tris": 67168,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -154.4
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -127.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -87.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -60.8
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -34
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -7.2
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            19.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            65.3
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2880,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 592,
+          "fam": "vsBootT",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2584,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 960,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2020,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 264,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 3356,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 1200,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 52,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 708,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 3488,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 160,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 24,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 47640,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsGiant#1": {
+      "node": "vsGiant__v1",
+      "key": "vsGiant",
+      "v": 1,
+      "variantName": "Reclaimed (Floating Town)",
+      "w": 58.8,
+      "d": 368,
+      "h": 72.94,
+      "airH": 57.94,
+      "draft": 15,
+      "deckY": 10,
+      "bounds": [
+        -29.4,
+        -15,
+        -184,
+        29.4,
+        57.94,
+        184
+      ],
+      "tris": 67168,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -154.4
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -127.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -87.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -60.8
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -34
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            -7.2
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            19.6
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            23.6,
+            65.3
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2880,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 592,
+          "fam": "vsBootT",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 2584,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 960,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2020,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 264,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 3356,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 1200,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 52,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 708,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 3488,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 160,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 24,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 47640,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsPanamax#0": {
+      "node": "vsPanamax__v0",
+      "key": "vsPanamax",
+      "v": 0,
+      "variantName": "Intact (Ancient)",
+      "w": 32.8,
+      "d": 260,
+      "h": 54.34,
+      "airH": 42.34,
+      "draft": 12,
+      "deckY": 10,
+      "bounds": [
+        -16.4,
+        -12,
+        -130,
+        16.4,
+        42.34,
+        130
+      ],
+      "tris": 23858,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -99.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -40.25
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -13.45
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            13.35
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            40.15
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            67.05
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            66.85
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            93.75
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2160,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 416,
+          "fam": "vsBootB",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1984,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 720,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1320,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 168,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2460,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 752,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 26,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 492,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 2464,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 80,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 36,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 9540,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "vsPanamax#1": {
+      "node": "vsPanamax__v1",
+      "key": "vsPanamax",
+      "v": 1,
+      "variantName": "Reclaimed (Floating Town)",
+      "w": 32.8,
+      "d": 260,
+      "h": 54.34,
+      "airH": 42.34,
+      "draft": 12,
+      "deckY": 10,
+      "bounds": [
+        -16.4,
+        -12,
+        -130,
+        16.4,
+        42.34,
+        130
+      ],
+      "tris": 23858,
+      "fixtures": [
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -99.5
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -40.25
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            -13.45
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            13.35
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            40.15
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            67.05
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            66.85
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        },
+        {
+          "pos": [
+            -0.117,
+            14.2,
+            93.75
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.957,
+            0.847
+          ],
+          "range": 10,
+          "amp": 1.1
+        }
+      ],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2160,
+          "fam": "vsBottom",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 416,
+          "fam": "vsBootB",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1984,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 720,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 1320,
+          "fam": "pkSteel",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 168,
+          "fam": "whiteWorn",
+          "lib": "metal.worn",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2460,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 752,
+          "fam": "winIntact",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": true,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 8,
+          "tris": 26,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 9,
+          "tris": 492,
+          "fam": "dot",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 10,
+          "tris": 2464,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 11,
+          "tris": 80,
+          "fam": "pipe",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 12,
+          "tris": 192,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 13,
+          "tris": 384,
+          "fam": "fig",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 14,
+          "tris": 24,
+          "fam": "dark",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 15,
+          "tris": 36,
+          "fam": "white",
+          "lib": "metal.ancient.white",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 16,
+          "tris": 9540,
+          "fam": "pkCont",
+          "lib": "metal.container",
+          "texDir": "kits/port/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 17,
+          "tris": 640,
+          "fam": "pkIron",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    }
+  }
+}

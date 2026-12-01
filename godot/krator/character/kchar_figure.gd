@@ -22,18 +22,43 @@ class_name KCharFigure
 extends Node3D
 
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
+const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
 const KP_KIND := {"none": 0, "spots": 1, "net": 2, "marble": 3}
 const PUSH_SHADER := preload("res://krator/character/kchar_push.gdshader")
+const PUSH_CUTOUT_SHADER := preload("res://krator/character/kchar_push_cutout.gdshader")
 const FUR_SHADER := preload("res://krator/character/kchar_fur.gdshader")
+const KratorDetailScript := preload("res://krator/kdetail.gd")
+const KratorWeatherScript := preload("res://krator/kweather.gd")
 
-static var _cache := {}                  # piece path -> Array of built meshes (see _build)
+const CACHE_MAX := 64
+const LIVE_MAX := 32
+const SLOT_DEBUG_HEX := {
+	"skin": "#FF00FF",
+	"legs": "#00D4FF",
+	"feet": "#FFAA00",
+	"torso": "#22EE55",
+	"gloves": "#FFEE00",
+	"back": "#9944FF",
+	"head": "#FF4422",
+	"implant": "#44FFCC",
+	"hair": "#FF88AA",
+	"beard": "#FF88AA",
+}
+
+static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
+static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
+static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
+static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
+static var _globals_ready := false
 
 var dir := ""
 var body := ""
 var kit := {}
+var _item_by_glb := {}
 var skel := {}
 var skeleton: Skeleton3D
 var player: AnimationPlayer
@@ -48,13 +73,77 @@ var size := 1.0                          # kit.scale: a giant's whole figure
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size)
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
+var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
+var _debug_mats: Array = []
+var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var _shadow_casting := true
+
+
+static func _ensure_char_globals() -> void:
+	if _globals_ready:
+		return
+	_globals_ready = true
+	RenderingServer.global_shader_parameter_set("k_detail_arr", KratorDetailScript.texture_array())
+	RenderingServer.global_shader_parameter_set("k_weather_noise", KratorWeatherScript.noise_texture())
 
 
 func load_body(data_dir: String, body_id: String) -> void:
+	_ensure_char_globals()
+	if crowd_lite:
+		set_process(false)
 	dir = data_dir
 	body = body_id
-	skel = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
-	kit = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body]))
+	var meta_key := "%s|%s" % [dir, body]
+	if not _body_meta_cache.has(meta_key):
+		var sk_d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [dir, body]))
+		var kt_d: Dictionary = KCharNativeKits.merge_kit(dir, body, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [dir, body])))
+		var ibg := {}
+		for it_entry in kt_d.get("items", []):
+			if it_entry is Dictionary and it_entry.has("glb"):
+				ibg[String(it_entry["glb"])] = it_entry
+		var pr_d := {}
+		if FileAccess.file_exists(dir + "/props.json"):
+			for p in JSON.parse_string(FileAccess.get_file_as_string(dir + "/props.json"))["props"]:
+				pr_d[p["id"]] = p
+		KCharNativeKits.merge_props_map(dir, pr_d)
+		var cd_d := {}
+		var fc_d := {}
+		var afc_d := {}
+		var lk_d := {}
+		if FileAccess.file_exists(dir + "/clips.json"):
+			var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
+			for c in cj.get("clips", []):
+				cd_d[c["key"]] = c
+			afc_d = cj.get("faces", {})
+			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
+			lk_d = cj.get("look", {})
+		var fur_d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/fur.json")) if FileAccess.file_exists(dir + "/fur.json") else {}
+		var post_d: Dictionary = {}
+		var pframe: String = "figure"
+		var pcframes: Dictionary = {}
+		var pclips: Dictionary = {}
+		if FileAccess.file_exists(dir + "/posture.json"):
+			var pj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/posture.json"))
+			var pb: Dictionary = pj["bodies"]
+			var pk: String = kt_d.get("body", "") if pb.has(kt_d.get("body", "")) else "mpfb_male"
+			post_d = pb.get(pk, {})
+			pframe = str(pj.get("frame", "figure"))
+			pcframes = pj.get("clipFrames", {})
+			var pc: Dictionary = pj.get("clips", {})
+			for c in pc:
+				if pc[c].has(pk):
+					pclips[c] = pc[c][pk]
+		_body_meta_cache[meta_key] = {
+			"skel": sk_d, "kit": kt_d, "ibg": ibg, "props": pr_d,
+			"clip_data": cd_d, "faces": fc_d, "all_faces": afc_d, "look": lk_d,
+			"fur": fur_d, "posture": post_d, "posture_frame": pframe,
+			"posture_clip_frames": pcframes, "posture_clips": pclips,
+			"morph0": KChar.morph_joints(sk_d, kt_d, KChar.morph_weights({}, kt_d)),
+		}
+	var bm: Dictionary = _body_meta_cache[meta_key]
+	skel = bm["skel"]
+	kit = bm["kit"]
+	_item_by_glb = bm["ibg"]
 	skeleton = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	add_child(skeleton)
@@ -70,46 +159,36 @@ func load_body(data_dir: String, body_id: String) -> void:
 	player = AnimationPlayer.new()
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	add_child(player)
-	var lib := AnimationLibrary.new()
 	# a giant (kit.scale, core/charactermodels/tools/giant.py) plays the man's clips (kit.anims), slower by the square root
 	# of its scale; the whole skeleton is scaled, and everything below works in its (unscaled) space
 	size = float(kit.get("scale", 1.0))
 	cadence = 1.0 / sqrt(size)
 	skeleton.scale = Vector3.ONE * size
-	var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
-	var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
-	if src:
-		for lib_name in src.get_animation_library_list():
-			var from := src.get_animation_library(lib_name)
-			for nm in from.get_animation_list():
-				lib.add_animation(nm, _retarget(from.get_animation(nm)))
-	player.add_animation_library("", lib)
-	anims.free()
-	morph = KChar.morph_joints(skel, kit, KChar.morph_weights({}, kit))
+	var anim_key := "%s|%s|%d" % [dir, String(kit.get("anims", body)), J.size()]
+	if not _anim_lib_cache.has(anim_key):
+		var lib := AnimationLibrary.new()
+		var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
+		var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
+		if src:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					lib.add_animation(nm, _retarget(from.get_animation(nm)))
+		anims.free()
+		_anim_lib_cache[anim_key] = lib
+	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
+	morph = bm["morph0"]
 	_low_setup()
-	if FileAccess.file_exists(dir + "/props.json"):
-		for p in JSON.parse_string(FileAccess.get_file_as_string(dir + "/props.json"))["props"]:
-			props[p["id"]] = p
-	if FileAccess.file_exists(dir + "/clips.json"):
-		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
-		for c in cj.get("clips", []):
-			clip_data[c["key"]] = c
-		var fcs: Dictionary = cj.get("faces", {})
-		faces = fcs.get(kit.get("body", ""), fcs.get("mpfb_male", {}))
-		look = cj.get("look", {})
-	if FileAccess.file_exists(dir + "/fur.json"):
-		fur = JSON.parse_string(FileAccess.get_file_as_string(dir + "/fur.json"))
-	if FileAccess.file_exists(dir + "/posture.json"):
-		var pj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/posture.json"))
-		var pb: Dictionary = pj["bodies"]
-		var pk: String = kit.get("body", "") if pb.has(kit.get("body", "")) else "mpfb_male"
-		posture = pb.get(pk, {})
-		posture_frame = pj.get("frame", "figure")
-		posture_clip_frames = pj.get("clipFrames", {})
-		var pc: Dictionary = pj.get("clips", {})
-		for c in pc:
-			if pc[c].has(pk):
-				posture_clips[c] = pc[c][pk]
+	props = bm["props"]
+	clip_data = bm["clip_data"]
+	faces = bm["faces"]
+	all_faces = bm["all_faces"]
+	look = bm["look"]
+	fur = bm["fur"]
+	posture = bm["posture"]
+	posture_frame = bm["posture_frame"]
+	posture_clip_frames = bm["posture_clip_frames"]
+	posture_clips = bm["posture_clips"]
 
 
 static func _scene(path: String) -> Node:
@@ -148,21 +227,39 @@ static func _gsh(path: String) -> Dictionary:
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String) -> Array:
-	if _cache.has(glb):
-		return _cache[glb]
-	var g := _gsh(glb.trim_suffix(".glb") + ".gshapes.bin")
-	var H: Dictionary = g["h"]
-	var B: PackedByteArray = g["b"]
-	var o0: int = g["base"]
+static func _build(glb: String, lite: bool = false) -> Array:
+	if lite:
+		if _lite_cache.has(glb):
+			return _lite_cache[glb]
+	elif _cache.has(glb):
+		var hit: Array = _cache[glb]
+		_cache.erase(glb)
+		_cache[glb] = hit
+		return hit
+	var is_base_glb := glb.ends_with("/base.glb")
+	var H: Dictionary = {"meshes": {}, "whole": false}
+	var B := PackedByteArray()
+	var o0: int = 0
+	if (not lite) or is_base_glb:
+		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
+		if is_base_glb:
+			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
+			if FileAccess.file_exists(nat_gsh):
+				gsh_path = nat_gsh
+		if FileAccess.file_exists(gsh_path):
+			var g := _gsh(gsh_path)
+			H = g["h"]
+			B = g["b"]
+			o0 = g["base"]
 	var scene := _scene(glb)
-	var gen: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	var sks := scene.find_children("*", "Skeleton3D", true, false)
+	var gen: Skeleton3D = sks[0] if not sks.is_empty() else null
 	var built := []
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		var src: Mesh = mi.mesh
 		var m0 := src.surface_get_material(0)
 		var info: Dictionary = H["meshes"].get(m0.resource_name if m0 else "", {"shapes": [], "surfaces": []})
-		var shapes := PackedInt32Array(info["shapes"])
+		var shapes := PackedInt32Array() if lite else PackedInt32Array(info["shapes"])
 		var mesh := ArrayMesh.new()
 		# whole shapes (make_mpfb.py godot_shapes): NORMALIZED blends base * (1 - sum w) + sum w * shape, so the
 		# normals blend linearly too; an older file has offsets, blended RELATIVE with the base's normals
@@ -173,7 +270,7 @@ static func _build(glb: String) -> Array:
 		# a shape the piece itself carries (a therian's lids: 'blink', tools/heads.py), after the morphs' (_blinks)
 		var blink := -1
 		var am := src as ArrayMesh
-		if am != null:
+		if (not lite) and am != null:
 			for i in am.get_blend_shape_count():
 				if am.get_blend_shape_name(i) == "blink":
 					blink = i
@@ -191,7 +288,7 @@ static func _build(glb: String) -> Array:
 			var nm := mat.resource_name if mat else ""
 			var mine := []
 			for sf in info["surfaces"]:
-				if sf["material"] == nm:
+				if sf["material"] == nm and (sf.has("keep") or int(sf.get("n", -1)) == arrays[Mesh.ARRAY_VERTEX].size()):
 					mine.append(sf)
 			if mine.is_empty():
 				mine.append({"n": arrays[Mesh.ARRAY_VERTEX].size(), "region": null, "pos": []})
@@ -201,6 +298,15 @@ static func _build(glb: String) -> Array:
 					var keep := B.slice(o0 + int(sf["keep"]), o0 + int(sf["keep"]) + 4 * int(sf["n"])).to_int32_array()
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
+				var is_outfit_glb: bool = (not lite) and (not bool(sf.has("keep"))) and (not is_base_glb) and (arr[Mesh.ARRAY_TEX_UV2] == null)
+				if is_outfit_glb and mat is BaseMaterial3D:
+					var bmat := mat as BaseMaterial3D
+					if bmat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+						is_outfit_glb = false
+				if is_outfit_glb and arr[Mesh.ARRAY_NORMAL] != null:
+					arr = arr.duplicate()
+					var old_n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+					arr[Mesh.ARRAY_NORMAL] = _bevel_surface_normals(arr[Mesh.ARRAY_VERTEX], old_n, arr[Mesh.ARRAY_INDEX])
 				var bs := []
 				for k in shapes.size():
 					var sh := []
@@ -288,7 +394,7 @@ static func _build(glb: String) -> Array:
 		if skin:
 			for k in skin.get_bind_count():
 				var bn := skin.get_bind_name(k)
-				if bn == "":
+				if bn == "" and gen != null:
 					bn = gen.get_bone_name(skin.get_bind_bone(k))
 				skin.set_bind_name(k, bn.trim_prefix("mixamorig:").trim_prefix("mixamorig_"))
 		var ground = null                 # the skin's mesh carries the ground
@@ -299,6 +405,19 @@ static func _build(glb: String) -> Array:
 			"whole": whole, "cover": H.get("cover", []), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": shapes.size() if blink >= 0 else -1})
 	scene.free()
+	if lite:
+		_lite_cache[glb] = built
+		return built
+	while _cache.size() >= CACHE_MAX:
+		var evicted := false
+		for old_k in _cache.keys():
+			var sk_str := String(old_k)
+			if not sk_str.ends_with("/base.glb") and not sk_str.contains("/mod_"):
+				_cache.erase(old_k)
+				evicted = true
+				break
+		if not evicted:
+			break
 	_cache[glb] = built
 	return built
 
@@ -388,7 +507,7 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 # ---- a character ----
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]])
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
 	var out := []
 	for n in built.size():
 		var id: String = part["key"] + "|" + str(n)
@@ -420,6 +539,23 @@ func _live_meshes(part: Dictionary) -> Array:
 				mi.set_meta("bind0", bind0)
 				if not cl.is_empty():
 					cl["meshes"].append(mi)
+			if crowd_lite:
+				var prole := String(part.get("role", ""))
+				var pslot := String(part.get("slot", ""))
+				if prole in ["eyes", "eyebrows", "lashes", "teeth"]:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 28.0
+					mi.visibility_range_end_margin = 4.0
+					mi.set_meta("no_shadow", true)
+				elif prole in ["hair", "beard"] or pslot in ["head", "gloves"]:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 68.0
+					mi.visibility_range_end_margin = 7.0
+					mi.set_meta("no_shadow", true)
+				else:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _shadow_casting else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 105.0
+					mi.visibility_range_end_margin = 10.0
 			mi.set_meta("part", part)
 			mi.set_meta("built", b)
 			skeleton.add_child(mi)
@@ -429,18 +565,55 @@ func _live_meshes(part: Dictionary) -> Array:
 	return out
 
 
+func set_shadow_casting(on: bool) -> void:
+	if _shadow_casting == on:
+		return
+	_shadow_casting = on
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for id in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi != null and not mi.has_meta("no_shadow"):
+			mi.cast_shadow = mode
+
+
 func apply(rec: Dictionary) -> void:
+	if crowd_lite:
+		set_process(false)
 	record = rec
+	var base_sc := float(kit.get("scale", 1.0))
+	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
+	size = base_sc * rec_sc
+	cadence = 1.0 / sqrt(maxf(0.1, size))
+	skeleton.scale = Vector3.ONE * size
+	_face_off.clear()
 	_push_mats.clear()
+	_debug_mats.clear()
 	_eye_mats.clear()
 	_look_chest = null
 	var want := {}
 	for p in KChar.parts(rec, kit):
 		for mi in _live_meshes(p):
 			want[mi] = true
+	var prune_ids: Array = []
 	for id in _live:
-		_live[id].visible = want.has(_live[id])
-	var w := KChar.morph_weights(rec, kit)
+		var mi_cur: MeshInstance3D = _live[id]
+		if want.has(mi_cur):
+			mi_cur.visible = true
+		else:
+			mi_cur.visible = false
+			if _live.size() - prune_ids.size() > LIVE_MAX and mi_cur.has_meta("part"):
+				var pt_m: Dictionary = mi_cur.get_meta("part")
+				if String(pt_m.get("role", "")) == "armour":
+					prune_ids.append(id)
+	for pid in prune_ids:
+		var mi_rm: MeshInstance3D = _live[pid]
+		_live.erase(pid)
+		var pt_rm: Dictionary = mi_rm.get_meta("part")
+		if _cloth.has(pt_rm["key"]):
+			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
+		skeleton.remove_child(mi_rm)
+		mi_rm.free()
+	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
 	for i in skel["joints"].size():
@@ -449,9 +622,13 @@ func apply(rec: Dictionary) -> void:
 	# the items worn, by index in kit.items: the skin regions they cover hide
 	var worn := {}
 	var items: Array = kit["items"]
+	var worn_ids := {}
+	for sl_k in KChar.SLOTS:
+		var w_it = KChar.item(rec, kit, sl_k)
+		if w_it != null:
+			worn_ids[w_it["id"]] = w_it["slot"]
 	for i in items.size():
-		var it = KChar.item(rec, kit, items[i]["slot"])
-		if it != null and it["id"] == items[i]["id"]:
+		if worn_ids.get(items[i]["id"]) == items[i]["slot"]:
 			worn[i] = true
 	for m in KChar.mods(rec, kit):            # a mod that replaces part of the body covers its skin too
 		var mi := items.find(m)
@@ -541,7 +718,8 @@ func apply(rec: Dictionary) -> void:
 					mi.skin.set_bind_pose(k, bind0[k] * Transform3D(Basis(), -d[bone]))
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
-			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain)
+			var surf_fmt: int = mi.mesh.surface_get_format(s)
+			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain, surf_fmt)
 			if part["role"] == "base" and (hide_parts.has(mi.mesh.surface_get_name(s)) or _coat_hides(rec).has(mi.mesh.surface_get_name(s))):
 				m = _nothing()          # the nipples under a top (kit hide_parts) or a coat
 			elif crest_out != "" and mi.mesh.surface_get_name(s) == crest_out:
@@ -585,9 +763,16 @@ func apply(rec: Dictionary) -> void:
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"
-				var fmt: int = mi.mesh.surface_get_format(s)
-				_fur(m, _item_of(part), Vector2(feet_top if legs else -1000.0, hem if legs else 1000.0),
-					(fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0, (fmt & Mesh.ARRAY_FORMAT_COLOR) != 0)
+				var fur_it := _item_of(part)
+				var fur_uv2: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and part["role"] == "mod" and not bool(fur_it.get("crease_uv2", false))
+				_fur(m, fur_it, Vector2(feet_top if legs else -1000.0, hem if legs else 1000.0),
+					fur_uv2, (surf_fmt & Mesh.ARRAY_FORMAT_COLOR) != 0)
+			if m is ShaderMaterial and (
+				(m as ShaderMaterial).shader == PUSH_SHADER
+				or (m as ShaderMaterial).shader == PUSH_CUTOUT_SHADER
+				or (m as ShaderMaterial).shader == SKIN_SHADER
+			):
+				_debug_mats.append({"mat": m, "next_pass": m.next_pass})
 			mi.set_surface_override_material(s, m)
 		if b["ground"] != null:
 			var G: Dictionary = b["ground"]
@@ -601,6 +786,8 @@ func apply(rec: Dictionary) -> void:
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
+	if debug_mode != 0:
+		set_debug_mode(debug_mode)
 	if _clip == "":
 		rest_pose()
 
@@ -610,7 +797,7 @@ func _lin(hex: String, g: float) -> Color:
 	return Color(c.r * g, c.g * g, c.b * g).linear_to_srgb()
 
 
-func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary) -> Material:
+func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
 	if mat == null:
 		return null
 	if role == "eye":
@@ -639,12 +826,11 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 		var ec = rec.get("eye_color") if rec.get("eye_color") != null else pat.get("eye_color", "#5a3a22")
 		m2.albedo_color = _lin(ec, 1.0)
 		return m2
-	if part["role"] == "armour" and (part["slot"] == "torso" or part["slot"] == "legs"):
+	if part["role"] == "armour":
 		var dye0 = rec.get("dye", {}).get(part["slot"])
-		m2.albedo_color = Color(dye0) if dye0 != null else Color.WHITE
-		return _garment(m2, part, rec)
-	if part["role"] == "armour" and part["slot"] == "feet":
-		return _garment(m2, part, rec)                  # boots: the squeeze under a long robe, no push
+		if part["slot"] != "feet":
+			m2.albedo_color = Color(dye0) if dye0 != null else Color.WHITE
+		return _garment(m2, part, rec, surf_fmt)
 	if role == "skin":
 		var sk = _pattern_colours(rec)["skin"] if not _pattern_of(rec).is_empty() else (rec.get("skin") if rec.get("skin") != null else "#d6ad8f")
 		m2.albedo_color = _lin(sk, float(gain.get("skin", 1.0)))
@@ -675,6 +861,7 @@ var held := {"R": null, "L": null, "R2": null, "L2": null, "both": false}
 var props := {}                          # data/props.json by id
 var clip_data := {}                      # data/clips.json clips by key: hold, two_hands, face, nock, lead_left
 var faces := {}                          # data/clips.json faces for this body (the man's for a body without its own)
+var all_faces := {}                      # full data/clips.json faces dict (includes mod_head_lizard snout overrides)
 var face_w := 0.0                        # how far _to_face took the clip's hand to the face (0..1)
 var blade_need: Array = []               # _blade_clear: how deep the blade was in, per pass (tools, tests)
 var stock_need: Array = []               # _blade_clear: how deep a gun's stock was in the upper arms, per pass
@@ -685,6 +872,9 @@ var drawn := false                       # the bow string is pulled
 var _holders := {}
 var _bow := {}
 var _hangs := {}                         # side -> {pivot, axis}: a prop that hangs or stands level (_hang)
+var _tassel_map := {}                    # side -> dynamic 2-segment weapon tassel state (_tassels)
+var auto_edible := true                  # live mouth-contact bite/sip progression in _to_face
+var _edible_state := {}                  # side -> {step, was_at_mouth, last_t, clip}
 var _blade_kept := {}                    # side -> the wrist's turn kept from the frame before (_blade_clear)
 var _face_off := {}                      # face point -> its offset in the head joint's frame
 var _saved: Array[Quaternion] = []
@@ -732,9 +922,28 @@ func hold(want: Dictionary) -> void:
 				(_bow["hand_arrow"] as Node3D).get_parent().remove_child(_bow["hand_arrow"])
 			_bow = {}
 		_hangs.erase(side)
+		_tassel_map.erase(side)
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
-			var m := _scene("%s/pieces/props/%s.glb" % [dir, id])
+			var prop_path := "%s/pieces/props/%s.glb" % [dir, id]
+			if not _prop_cache.has(prop_path):
+				_prop_cache[prop_path] = _scene(prop_path)
+			var m: Node = (_prop_cache[prop_path] as Node).duplicate()
+			if crowd_lite and m != null:
+				for pmi in m.find_children("*", "MeshInstance3D", true, false):
+					var gmi := pmi as MeshInstance3D
+					gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					gmi.visibility_range_end = 58.0
+					gmi.visibility_range_end_margin = 6.0
 			holder.add_child(m)
+			var ts_root := m.find_child("Tassel_0", true, false) as Node3D if m != null else null
+			var ts_tip := m.find_child("Tassel_0_tip", true, false) as Node3D if m != null else null
+			if ts_root != null:
+				var l1_v := ts_tip.position.z if (ts_tip != null and ts_tip.position.z > 0.01) else 0.132
+				var l2_v := 0.205
+				if ts_root.has_meta("extras") and typeof(ts_root.get_meta("extras")) == TYPE_DICTIONARY and ts_root.get_meta("extras").has("l2"):
+					l2_v = float(ts_root.get_meta("extras")["l2"])
+				_tassel_map[side] = {"root": ts_root, "tip": ts_tip, "l1": l1_v, "l2": l2_v, "init": false, "p0": Vector3.ZERO, "w1": Vector3.ZERO, "p1": Vector3.ZERO, "w2": Vector3.ZERO, "p2": Vector3.ZERO}
 			# a prop that hangs (a bucket, a lantern) or stands level (a bowl) turns on a pivot at the grip (_hang)
 			var hg = props.get(id, {}).get("hang")
 			if hg != null and side.length() == 1 and m is Node3D:
@@ -752,9 +961,167 @@ func hold(want: Dictionary) -> void:
 			var turn := float(props.get(id, {}).get("low_turn", 0))
 			if side.length() > 1 and turn != 0.0 and m is Node3D:
 				(m as Node3D).rotation.y = (1.0 if side[0] == "L" else -1.0) * deg_to_rad(turn)
+			elif side.length() == 1 and String(props.get(id, {}).get("kind", "")) == "shield" and m is Node3D:
+				var sh_sgn := 1.0 if side == "L" else -1.0
+				(m as Node3D).rotation_order = EULER_ORDER_XYZ
+				(m as Node3D).rotation = Vector3(0.0, sh_sgn * 0.36, -sh_sgn * 0.20)
+				(m as Node3D).position.x = -0.015 * sh_sgn
+			elif side[0] == "L" and props.get(id, {}).get("upright") != null and float(props[id]["upright"][1]) != 0.0 and m is Node3D:
+				(m as Node3D).rotation.x = PI
+			_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+			_apply_edible_step(side, 0)
 			if side == "L" and props.get(id, {}).has("string"):
 				_make_bow(holder, props[id])
 	_after_clip(-1.0)
+
+
+# ---- detachable carrier slots (Slot_*) & progressive bite/sip edibles (Bite_*, Sip_*; twin of 50-figure.js) ----
+# - For "food" (stages = ["Bite_0", "Bite_1", "Bite_2"], N = stages.size()): eaten = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   stages[0 .. eaten-1] are hidden and stages[eaten .. N-1] stay visible (1.0 whole -> 0.0 completely eaten).
+# - For "drink" (stages = ["Sip_0", "Sip_1", "Sip_2"], N = stages.size()): drunk = clampi(roundi((1.0 - fraction) * N), 0, N);
+#   ONLY stages[drunk] is visible when drunk < N, and ALL stages are hidden when drunk == N, eliminating internal
+#   liquid-meniscus Z-fighting while stepping cleanly from full -> mid -> low -> empty glass.
+func _walk_prop_nodes(root: Node, out: Array) -> void:
+	if root == null:
+		return
+	for ch in root.get_children():
+		if ch is Node3D:
+			out.append(ch)
+		_walk_prop_nodes(ch, out)
+
+
+func set_prop_slot(side: String, slot_name: String, vis: bool) -> void:
+	if not _holders.has(side) or slot_name == "":
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name) == slot_name:
+			(nd as Node3D).visible = vis
+
+
+func detach_prop_slot(side: String, slot_name: String) -> String:
+	var found: Node3D = null
+	if _holders.has(side) and slot_name != "":
+		var nodes: Array = []
+		_walk_prop_nodes(_holders[side], nodes)
+		for nd in nodes:
+			if String((nd as Node3D).name) == slot_name:
+				(nd as Node3D).visible = false
+				if found == null:
+					found = nd as Node3D
+	var id = held.get(side)
+	var mapped := ""
+	if id != null and props.has(id):
+		var slots = props[id].get("slots", {})
+		if slots is Dictionary:
+			mapped = String(slots.get(slot_name, ""))
+	if mapped == "" and found != null and found.has_meta("extras") and typeof(found.get_meta("extras")) == TYPE_DICTIONARY:
+		mapped = String((found.get_meta("extras") as Dictionary).get("prop_id", ""))
+	return mapped
+
+
+func reset_prop_slots(side: String) -> void:
+	if not _holders.has(side):
+		return
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		if String((nd as Node3D).name).begins_with("Slot_"):
+			(nd as Node3D).visible = true
+
+
+func _edible_spec(side: String) -> Dictionary:
+	var id = held.get(side)
+	if id != null and props.has(id):
+		var ed = props[id].get("edible")
+		if ed is Dictionary and ed.get("stages") is Array and not (ed["stages"] as Array).is_empty():
+			return ed
+	if not _holders.has(side):
+		return {}
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	var sips: Array = []
+	var bites: Array = []
+	for nd in nodes:
+		var nm := String((nd as Node3D).name)
+		if nm.begins_with("Sip_") and nm.substr(4).is_valid_int() and not (nm in sips):
+			sips.append(nm)
+		elif nm.begins_with("Bite_") and nm.substr(5).is_valid_int() and not (nm in bites):
+			bites.append(nm)
+	if not sips.is_empty():
+		sips.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(4)) < int(b.substr(4)))
+		return {"kind": "drink", "stages": sips}
+	if not bites.is_empty():
+		bites.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(5)) < int(b.substr(5)))
+		return {"kind": "food", "stages": bites}
+	return {}
+
+
+func _apply_edible_step(side: String, step: int) -> void:
+	if not _holders.has(side):
+		return
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var k := clampi(step, 0, n)
+	var is_drink := String(ed.get("kind", "")) == "drink"
+	var nodes: Array = []
+	_walk_prop_nodes(_holders[side], nodes)
+	for nd in nodes:
+		var idx := stages.find(String((nd as Node3D).name))
+		if idx >= 0:
+			(nd as Node3D).visible = (k < n and idx == k) if is_drink else (idx >= k)
+
+
+func set_prop_edible(side: String, fraction: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0:
+		return
+	var f := clampf(fraction, 0.0, 1.0)
+	var step := clampi(roundi((1.0 - f) * float(n)), 0, n)
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": step, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
+	else:
+		_edible_state[side]["step"] = step
+	_apply_edible_step(side, step)
+
+
+func _update_auto_edible(side: String, w: float) -> void:
+	var ed := _edible_spec(side)
+	var stages: Array = ed.get("stages", [])
+	var n := stages.size()
+	if n == 0 or player == null or _clip == "":
+		return
+	var is_loop := bool(_clip_info().get("loop", false))
+	var cur_t := player.current_animation_position
+	if not _edible_state.has(side):
+		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": cur_t, "clip": _clip}
+	var st: Dictionary = _edible_state[side]
+	if String(st.get("clip", "")) != _clip:
+		st["clip"] = _clip
+		st["was_at_mouth"] = false
+		st["last_t"] = cur_t
+	else:
+		var prev_t := float(st.get("last_t", -1.0))
+		if is_loop and prev_t >= 0.0 and cur_t < prev_t - 0.05:
+			st["was_at_mouth"] = false
+			if int(st.get("step", 0)) > n:
+				st["step"] = 0
+				_apply_edible_step(side, 0)
+		st["last_t"] = cur_t
+	var was_m := bool(st.get("was_at_mouth", false))
+	if not was_m and w >= 0.78:
+		st["was_at_mouth"] = true
+	elif was_m and w < 0.45:
+		st["was_at_mouth"] = false
+		var cur_step := int(st.get("step", 0))
+		st["step"] = mini(cur_step + 1, n + 1) if is_loop else mini(cur_step + 1, n)
+		_apply_edible_step(side, mini(int(st["step"]), n))
 
 
 # posture (50-figure.js posture): after each clip Spine, Spine1, Spine2, Neck and Head are pitched (degrees in the
@@ -928,6 +1295,7 @@ func _after_clip(dt: float) -> void:
 	_leg_caps()
 	_bow_string(dt)
 	_hang(dt)
+	_tassels(dt)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -1435,9 +1803,13 @@ func _slide() -> void:
 # the face's points (data/clips.json faces, metres from the head joint in the skeleton's frame at rest): turned with
 # the head. Returns [point, radius] (the radius 0 when the entry has none), or [] for a point the body lacks
 func _face_point(nm: String) -> Array:
-	if not faces.has(nm) or _head < 0:
+	if _head < 0:
 		return []
-	var o: Array = faces[nm]
+	var r_mods: Array = record.get("mods", []) if record is Dictionary else []
+	var lz_faces: Dictionary = all_faces.get("mod_head_lizard", {}) if r_mods.has("mod_head_lizard") else {}
+	var o = lz_faces.get(nm) if lz_faces.has(nm) else faces.get(nm)
+	if o == null:
+		return []
 	if not _face_off.has(nm):
 		_face_off[nm] = skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse() * Vector3(o[0], o[1], o[2])
 	var h := _gp(_head)
@@ -1750,10 +2122,13 @@ func _to_face() -> void:
 	if fp.is_empty():
 		return
 	var pt: Array = fc.get("point", [0, 0, 0])
-	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], pt[1], pt[2])
+	var flip_l := String(fc["hand"]) == "L" and held.get("L") != null and props.get(held["L"], {}).get("upright") != null and float(props[held["L"]]["upright"][1]) != 0.0
+	var P := (_gp(int(h["bone"])) * _grip_t(fc["hand"])) * Vector3(pt[0], -float(pt[1]) if flip_l else float(pt[1]), pt[2])
 	var T: Vector3 = fp[0]
 	var w := _face_weight(fc, player.current_animation_position, player.current_animation_length, P.distance_to(T))
 	face_w = w
+	if auto_edible:
+		_update_auto_edible(String(fc["hand"]), w)
 	if w <= 0.0:
 		return
 	var arm: Array = h["arm"]
@@ -1845,8 +2220,12 @@ func _carry() -> void:
 # up, as far as the hand is not at the face (_to_face's weight); first a carried prop's arm (_carry)
 func _stand_up() -> void:
 	_carry()
-	var fc = _clip_info().get("face")
+	var ci := _clip_info()
+	var fc = ci.get("face")
+	var no_up = ci.get("no_upright")
 	for side in ["R", "L"]:
+		if no_up is Array and side in (no_up as Array):
+			continue
 		var id = held[side]
 		var up = props.get(id, {}).get("upright") if id != null else null
 		if up == null or not _holders.has(side):
@@ -1855,7 +2234,7 @@ func _stand_up() -> void:
 		if w <= 0.0:
 			continue
 		var gq := (_gp(int(skel["hands"][side]["bone"])) * _grip_t(side)).basis.get_rotation_quaternion()
-		var q := Quaternion(gq * Vector3(up[0], up[1], up[2]).normalized(), Vector3.UP)
+		var q := Quaternion(gq * Vector3(up[0], -float(up[1]) if side == "L" else float(up[1]), up[2]).normalized(), Vector3.UP)
 		if w < 1.0:
 			q = Quaternion().slerp(q, w)
 		_turn(int(skel["hands"][side]["bone"]), q)
@@ -2041,6 +2420,85 @@ func _hang(dt: float) -> void:
 		hang_need = maxf(hang_need, need)
 		h["last"] = h.get("tot", 0.0)
 		h["push"] = ((h["q0"] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(up)).normalized()
+
+
+# twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
+func _tassels(dt: float) -> void:
+	if _tassel_map.is_empty():
+		return
+	var u: float = global_transform.basis.x.length() * size
+	for side in _tassel_map:
+		var ts: Dictionary = _tassel_map[side]
+		var holder: Node3D = _holders.get(side)
+		var root_n: Node3D = ts.get("root")
+		if holder == null or root_n == null or root_n.get_parent() == null:
+			continue
+		var par_n := root_n.get_parent() as Node3D
+		var p0 := par_n.global_transform * root_n.position
+		var s_ax := holder.global_transform.basis.y.normalized()
+		var s_org := holder.global_transform.origin
+		var l1: float = float(ts["l1"]) * u
+		var l2: float = float(ts["l2"]) * u
+		var r_keep: float = 0.032 * u
+		var w1: Vector3 = ts["w1"]
+		var p1: Vector3 = ts["p1"]
+		var w2: Vector3 = ts["w2"]
+		var p2: Vector3 = ts["p2"]
+		if not bool(ts["init"]) or p0.distance_to(ts["p0"]) > 0.8 * u:
+			var rx := p0 - s_org
+			rx -= s_ax * rx.dot(s_ax)
+			rx = Vector3(0.0, 0.0, 1.0) if rx.length_squared() < 1e-8 else rx.normalized()
+			var d0 := (Vector3(0.0, -1.0, 0.0) + rx * 0.25).normalized()
+			w1 = p0 + d0 * l1
+			p1 = w1
+			w2 = w1 + d0 * l2
+			p2 = w2
+			ts["p0"] = p0
+			ts["init"] = true
+		elif dt > 0.0:
+			var sdt := minf(dt, 0.05)
+			var damp := pow(0.94, sdt * 60.0)
+			var grav: float = 9.8 * u * sdt * sdt
+			var v1 := (w1 - p1) * damp
+			p1 = w1
+			w1 += v1 + Vector3(0.0, -grav, 0.0)
+			var v2 := (w2 - p2) * damp
+			p2 = w2
+			w2 += v2 + Vector3(0.0, -grav, 0.0)
+			ts["p0"] = p0
+		for _it in 3:
+			var d_1 := w1 - p0
+			d_1 = Vector3(0.0, -1.0, 0.0) if d_1.length_squared() < 1e-10 else d_1.normalized()
+			w1 = p0 + d_1 * l1
+			var r1 := w1 - s_org
+			r1 -= s_ax * r1.dot(s_ax)
+			var rl1 := r1.length()
+			if rl1 < r_keep:
+				r1 = Vector3(1.0, 0.0, 0.0) if rl1 < 1e-6 else (r1 / rl1)
+				w1 += r1 * (r_keep - rl1)
+				w1 = p0 + (w1 - p0).normalized() * l1
+			var d_2 := w2 - w1
+			d_2 = Vector3(0.0, -1.0, 0.0) if d_2.length_squared() < 1e-10 else d_2.normalized()
+			w2 = w1 + d_2 * l2
+			var r2 := w2 - s_org
+			r2 -= s_ax * r2.dot(s_ax)
+			var rl2 := r2.length()
+			if rl2 < r_keep:
+				r2 = Vector3(1.0, 0.0, 0.0) if rl2 < 1e-6 else (r2 / rl2)
+				w2 += r2 * (r_keep - rl2)
+				w2 = w1 + (w2 - w1).normalized() * l2
+		ts["w1"] = w1
+		ts["p1"] = p1
+		ts["w2"] = w2
+		ts["p2"] = p2
+		var par_q := par_n.global_transform.basis.get_rotation_quaternion()
+		var loc_d1 := (par_q.inverse() * (w1 - p0).normalized()).normalized()
+		root_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d1)
+		var tip_n: Node3D = ts.get("tip")
+		if tip_n != null:
+			var root_q := root_n.global_transform.basis.get_rotation_quaternion()
+			var loc_d2 := (root_q.inverse() * (w2 - w1).normalized()).normalized()
+			tip_n.quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), loc_d2)
 
 
 # twin of bowString: the string between the bow's limb tips through the drawing hand while it is behind the bow, the
@@ -3035,8 +3493,12 @@ var _push_mats := []
 
 
 func _item_of(part: Dictionary) -> Dictionary:
+	var g_key := "pieces/%s.glb" % part["key"]
+	if _item_by_glb.has(g_key):
+		return _item_by_glb[g_key]
 	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"]:
+		if g_key == x["glb"]:
+			_item_by_glb[g_key] = x
 			return x
 	return {}
 
@@ -3045,60 +3507,131 @@ func _is_loose(part: Dictionary) -> bool:
 	return _item_of(part).get("loose", false)
 
 
-# a top or trousers as kchar_push.gdshader: the imported material's look, and the push and tuck (pushOut in 50-figure.js)
+# Garment & armor shader binding (`kchar_push.gdshader` opaque vs `kchar_push_cutout.gdshader` cutout + Phase 1 PBR/Bevel metadata)
 const TUCK := 0.025
 const TUCK_UP := "Spine1"
 const SQUEEZE := 0.008
 const SQUEEZE_FEET := 0.014
-func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary) -> ShaderMaterial:
+func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: int = 0) -> ShaderMaterial:
+	var it := _item_of(part)
+	var alpha_cut_v := m2.alpha_scissor_threshold if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else float(it.get("alpha_cut", 0.0))
+	var use_cutout := alpha_cut_v > 0.001
 	var pm := ShaderMaterial.new()
-	pm.shader = PUSH_SHADER
+	pm.shader = PUSH_CUTOUT_SHADER if use_cutout else PUSH_SHADER
 	pm.set_shader_parameter("tex", m2.albedo_texture)
 	pm.set_shader_parameter("albedo", m2.albedo_color)
-	if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-		pm.set_shader_parameter("alpha_cut", m2.alpha_scissor_threshold)
+	if use_cutout:
+		pm.set_shader_parameter("alpha_cut", alpha_cut_v)
 	if m2.normal_enabled and m2.normal_texture != null:
 		pm.set_shader_parameter("ntex", m2.normal_texture)
 		pm.set_shader_parameter("nscale", m2.normal_scale)
 	pm.set_shader_parameter("rough", m2.roughness)
 	pm.set_shader_parameter("metal", m2.metallic)
-	var loose := _is_loose(part)
-	var ip0: Array = _item_of(part).get("cloth", {}).get("parts", [])
-	pm.set_shader_parameter("kcL", 1.0 if loose else (0.25 if not ip0.is_empty() and int(ip0[0].get("layer", 0)) >= 4 else 0.0))
-	pm.set_shader_parameter("kcEO", 1.0 if loose and _item_of(part).get("cloth") == null else 0.0)
-	var top = KChar.item(rec, kit, "torso")
-	var legs = KChar.item(rec, kit, "legs")
-	var feet = KChar.item(rec, kit, "feet")
-	# a loose top pushes 2 cm further, so a robe's hem lies over the skirt it covers, and up to 3.5 cm more over trousers
-	# with the stride (PAD_TOP, PAD_OVER in 50-figure.js; kcM in _leg_caps)
-	var pad := 0.0
-	var pad_over := 0.0
-	var slot0: String = _item_of(part).get("over", part["slot"])     # pteruges push as the top they hang over does
-	if loose and slot0 == "torso":
-		pad = 0.02
-		if part["slot"] == "torso":          # not the pteruges themselves
-			if legs != null and legs.get("loose", false):
-				pad += 0.02
-			if (legs != null and not legs.get("loose", false)) or (feet != null and top != null and top.get("long", false)):
-				pad_over = 0.035
-	elif loose:
-		pad = 0.02           # a skirt, as a robe (PAD_SKIRT): at 0 a run's knee came through a wrap skirt
-	pm.set_shader_parameter("kcP", pad)
-	pm.set_shader_parameter("kcPO", pad_over)
-	var slit := -1.0                        # a slit's top above the knee (kit part slit)
-	for cp in _item_of(part).get("cloth", {}).get("parts", []):
-		slit = maxf(slit, float(cp.get("slit", -1.0)))
-	pm.set_shader_parameter("kcSl", slit)
-	pm.set_shader_parameter("kcT", TUCK if slot0 == "legs" and top != null and top.get("tucks", false) else 0.0)
-	# trousers under a loose top are drawn in to the legs (SQUEEZE in 50-figure.js): all the way under one that reaches
-	# below the knees, else down to its hem (kit item hem)
-	var squeeze: bool = slot0 == "legs" and top != null and top.get("loose", false) \
-		and legs != null and (not legs.get("loose", false) or (top.get("long", false) and not top.has("cloth")))
-	# boots under one, whatever the legs wear (SQUEEZE_FEET)
-	var long_top: bool = top != null and top.get("loose", false) and top.get("long", false)
-	pm.set_shader_parameter("kcS", SQUEEZE if squeeze else SQUEEZE_FEET if part["slot"] == "feet" and long_top else 0.0)
-	pm.set_shader_parameter("kcSH", float(top.get("hem", 0.0)) if squeeze and not long_top else 1000.0)
-	_push_mats.append(pm)
+	var orm_t: Texture2D = m2.orm_texture if m2 is ORMMaterial3D else m2.roughness_texture
+	if orm_t == null and m2 is StandardMaterial3D:
+		orm_t = m2.metallic_texture
+	if orm_t != null:
+		pm.set_shader_parameter("has_orm", true)
+		pm.set_shader_parameter("orm_tex", orm_t)
+	if m2.emission_enabled:
+		pm.set_shader_parameter("has_emissive", true)
+		if m2.emission_texture != null:
+			pm.set_shader_parameter("etex", m2.emission_texture)
+		pm.set_shader_parameter("emissive_col", Vector3(m2.emission.r, m2.emission.g, m2.emission.b) * m2.emission_energy_multiplier)
+
+	# Phase 1 UV2 procedural edge beveling, engine TANGENT frame, mip-variance specular AA & Forward+ lobes
+	var has_uv2_attr: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TEX_UV2) != 0
+	var use_crease: bool = bool(it.get("crease_uv2", false)) and has_uv2_attr
+	pm.set_shader_parameter("crease_uv2", use_crease)
+	pm.set_shader_parameter("edge_bevel", float(it.get("edge_bevel", 0.006)))
+	var has_tan_attr: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TANGENT) != 0 or bool(it.get("mesh_tangents", false))
+	pm.set_shader_parameter("mesh_tangents", has_tan_attr)
+
+	var mv_lo = it.get("mip_var_lo")
+	if mv_lo is Array and (mv_lo as Array).size() >= 4:
+		pm.set_shader_parameter("mip_var_lo", Vector4(float(mv_lo[0]), float(mv_lo[1]), float(mv_lo[2]), float(mv_lo[3])))
+	var mv_hi = it.get("mip_var_hi")
+	if mv_hi is Array and (mv_hi as Array).size() >= 4:
+		pm.set_shader_parameter("mip_var_hi", Vector4(float(mv_hi[0]), float(mv_hi[1]), float(mv_hi[2]), float(mv_hi[3])))
+
+	var cc_v = it.get("clearcoat")
+	var cc_k := float(it.get("clearcoat_k", 0.0))
+	var cc_r := float(it.get("clearcoat_rough", 0.10))
+	if cc_v is Array and (cc_v as Array).size() >= 2:
+		cc_k = float(cc_v[0])
+		cc_r = float(cc_v[1])
+	if cc_k > 0.001:
+		pm.set_shader_parameter("clearcoat_k", cc_k)
+		pm.set_shader_parameter("clearcoat_rough", cc_r)
+
+	var an_v = it.get("anisotropy")
+	var an_k := float(it.get("anisotropy_k", 0.0))
+	var an_flow := Vector2(1.0, 0.0)
+	if an_v is Array and (an_v as Array).size() >= 1:
+		an_k = float(an_v[0])
+		if (an_v as Array).size() >= 3:
+			an_flow = Vector2(float(an_v[1]), float(an_v[2]))
+	if an_k > 0.001:
+		pm.set_shader_parameter("anisotropy_k", an_k)
+		pm.set_shader_parameter("anisotropy_flow", an_flow)
+
+	var bl_v = it.get("backlight")
+	if bl_v is Array and (bl_v as Array).size() >= 3:
+		pm.set_shader_parameter("backlight_col", Vector3(float(bl_v[0]), float(bl_v[1]), float(bl_v[2])))
+
+	var det_layer := float(it.get("detail_layer", -99.0))
+	if det_layer < -50.0:
+		det_layer = -1.0 if cc_k > 0.35 else (3.0 if m2.metallic > 0.5 else 4.0)
+	pm.set_shader_parameter("detail_layer", det_layer)
+	var det_sc = it.get("detail_scale")
+	if det_sc is Array and (det_sc as Array).size() >= 2:
+		pm.set_shader_parameter("detail_scale", Vector2(float(det_sc[0]), float(det_sc[1])))
+	else:
+		pm.set_shader_parameter("detail_scale", Vector2(10.0, 10.0))
+
+	var slot_str := String(part.get("slot", ""))
+	var d_col := Color(SLOT_DEBUG_HEX.get(slot_str, "#FFFFFF")).srgb_to_linear()
+	pm.set_shader_parameter("debug_rgb", Vector3(d_col.r, d_col.g, d_col.b))
+
+	var needs_push: bool = slot_str in ["torso", "legs", "feet"]
+	if needs_push:
+		var loose := _is_loose(part)
+		var ip0: Array = it.get("cloth", {}).get("parts", [])
+		pm.set_shader_parameter("kcL", 1.0 if loose else (0.25 if not ip0.is_empty() and int(ip0[0].get("layer", 0)) >= 4 else 0.0))
+		pm.set_shader_parameter("kcEO", 1.0 if loose and it.get("cloth") == null else 0.0)
+		var top = KChar.item(rec, kit, "torso")
+		var legs = KChar.item(rec, kit, "legs")
+		var feet = KChar.item(rec, kit, "feet")
+		# a loose top pushes 2 cm further, so a robe's hem lies over the skirt it covers, and up to 3.5 cm more over trousers
+		# with the stride (PAD_TOP, PAD_OVER in 50-figure.js; kcM in _leg_caps)
+		var pad := 0.0
+		var pad_over := 0.0
+		var slot0: String = it.get("over", slot_str)     # pteruges push as the top they hang over does
+		if loose and slot0 == "torso":
+			pad = 0.02
+			if slot_str == "torso":          # not the pteruges themselves
+				if legs != null and legs.get("loose", false):
+					pad += 0.02
+				if (legs != null and not legs.get("loose", false)) or (feet != null and top != null and top.get("long", false)):
+					pad_over = 0.035
+		elif loose:
+			pad = 0.02           # a skirt, as a robe (PAD_SKIRT): at 0 a run's knee came through a wrap skirt
+		pm.set_shader_parameter("kcP", pad)
+		pm.set_shader_parameter("kcPO", pad_over)
+		var slit := -1.0                        # a slit's top above the knee (kit part slit)
+		for cp in it.get("cloth", {}).get("parts", []):
+			slit = maxf(slit, float(cp.get("slit", -1.0)))
+		pm.set_shader_parameter("kcSl", slit)
+		pm.set_shader_parameter("kcT", TUCK if slot0 == "legs" and top != null and top.get("tucks", false) else 0.0)
+		# trousers under a loose top are drawn in to the legs (SQUEEZE in 50-figure.js): all the way under one that reaches
+		# below the knees, else down to its hem (kit item hem)
+		var squeeze: bool = slot0 == "legs" and top != null and top.get("loose", false) \
+			and legs != null and (not legs.get("loose", false) or (top.get("long", false) and not top.has("cloth")))
+		# boots under one, whatever the legs wear (SQUEEZE_FEET)
+		var long_top: bool = top != null and top.get("loose", false) and top.get("long", false)
+		pm.set_shader_parameter("kcS", SQUEEZE if squeeze else SQUEEZE_FEET if slot_str == "feet" and long_top else 0.0)
+		pm.set_shader_parameter("kcSH", float(top.get("hem", 0.0)) if squeeze and not long_top else 1000.0)
+		_push_mats.append(pm)
 	return pm
 
 
@@ -3126,7 +3659,7 @@ func _fur(m: Material, it: Dictionary, band: Vector2, uv2 := false, colored := f
 			if not by_kind.has(r[2]):
 				by_kind[r[2]] = []
 			by_kind[r[2]].append(r)
-	var pushed := m is ShaderMaterial and (m as ShaderMaterial).shader == PUSH_SHADER
+	var pushed := m is ShaderMaterial and ((m as ShaderMaterial).shader == PUSH_SHADER or (m as ShaderMaterial).shader == PUSH_CUTOUT_SHADER) and (String(it.get("slot", "")) in ["torso", "legs", "feet"])
 	var last := m
 	for kind in by_kind:
 		var K: Dictionary = kinds[kind]
@@ -3474,7 +4007,23 @@ func _skin_mat(m2: BaseMaterial3D, hide: Image) -> ShaderMaterial:
 		sm.set_shader_parameter("nscale", m2.normal_scale)
 	sm.set_shader_parameter("rough", m2.roughness)
 	sm.set_shader_parameter("hide_tex", ImageTexture.create_from_image(hide))
+	var sk_dbg := Color(SLOT_DEBUG_HEX["skin"]).srgb_to_linear()
+	sm.set_shader_parameter("debug_rgb", Vector3(sk_dbg.r, sk_dbg.g, sk_dbg.b))
 	return sm
+
+
+func set_debug_mode(mode: int) -> void:
+	debug_mode = clampi(mode, 0, 4)
+	for entry in _debug_mats:
+		var d: Dictionary = entry
+		var sm := d.get("mat") as ShaderMaterial
+		if sm == null:
+			continue
+		sm.set_shader_parameter("debug_mode", debug_mode)
+		if debug_mode == 0:
+			sm.next_pass = d.get("next_pass") as Material
+		else:
+			sm.next_pass = null
 
 
 func _leg_caps() -> void:
@@ -3782,9 +4331,9 @@ func _body_fix() -> void:
 	_bf_clip = {}
 	for nm in _bf_kept:
 		var bi := skeleton.find_bone(nm)
-		_bf_clip[nm] = skeleton.get_bone_pose_rotation(bi)
-		_bf_kept[nm] = (_bf_kept[nm] as Quaternion).slerp(Quaternion(), relax)
-		skeleton.set_bone_pose_rotation(bi, (_bf_clip[nm] as Quaternion) * (_bf_kept[nm] as Quaternion))
+		_bf_clip[nm] = skeleton.get_bone_pose_rotation(bi).normalized()
+		_bf_kept[nm] = (_bf_kept[nm] as Quaternion).normalized().slerp(Quaternion(), relax)
+		skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * (_bf_kept[nm] as Quaternion)).normalized())
 	var trunk := []
 	var legs := []
 	var chest = null
@@ -3965,12 +4514,12 @@ func _body_fix() -> void:
 	# what this frame turned, kept for the next (a thigh's at most LEGSWING, an arm's BFARM)
 	for nm in _bf_clip:
 		var bi := skeleton.find_bone(nm)
-		var k: Quaternion = (_bf_clip[nm] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(bi)
+		var k: Quaternion = ((_bf_clip[nm] as Quaternion).normalized().inverse() * skeleton.get_bone_pose_rotation(bi).normalized()).normalized()
 		var lim := LEGSWING if String(nm).ends_with("UpLeg") else BFARM
 		var ang := 2.0 * acos(minf(1.0, absf(k.w)))
 		if ang > lim:
-			k = k.slerp(Quaternion(), 1.0 - lim / ang)
-			skeleton.set_bone_pose_rotation(bi, (_bf_clip[nm] as Quaternion) * k)
+			k = k.slerp(Quaternion(), 1.0 - lim / ang).normalized()
+			skeleton.set_bone_pose_rotation(bi, ((_bf_clip[nm] as Quaternion) * k).normalized())
 		_bf_kept[nm] = k
 
 
@@ -4658,3 +5207,90 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+
+
+# Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
+func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
+	if _clip == "":
+		return
+	if not _shifted.is_empty():
+		_unshift()
+	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
+	player.advance(dt * cadence)
+	_pose_fade += dt * cadence
+	if not player.is_playing() and _clip != looping:
+		play(looping)
+		return
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
+	if not near_ik:
+		return
+	_grip()
+	_leg_caps()
+	if held["R"] != null or held["L"] != null:
+		_two_hands(dt)
+		_to_face()
+		_stand_up()
+	if not _hangs.is_empty():
+		_hang(dt)
+	if not _tassel_map.is_empty():
+		_tassels(dt)
+
+
+# Welds coincident 0.25 mm vertices on procedural low-poly outfit meshes (`nv <= 10000`) to round off sharp 90° edges & facet seams
+# without bleeding across opposite 180° faces of thin two-sided hems (`dot > -0.35`), skipping dense 100k+ Meshy sculpts.
+static func _bevel_surface_normals(verts: PackedVector3Array, norms: PackedVector3Array, indices: Variant) -> PackedVector3Array:
+	var nv := verts.size()
+	if nv == 0 or nv > 10000 or norms.size() != nv:
+		return norms
+	var weights := PackedFloat32Array()
+	weights.resize(nv)
+	weights.fill(1e-5)
+	if indices is PackedInt32Array and (indices as PackedInt32Array).size() >= 3:
+		var ix: PackedInt32Array = indices
+		var nt := ix.size() / 3
+		for t in nt:
+			var i0 := ix[t * 3]
+			var i1 := ix[t * 3 + 1]
+			var i2 := ix[t * 3 + 2]
+			var w := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0]).length()
+			weights[i0] += w
+			weights[i1] += w
+			weights[i2] += w
+	else:
+		var nt2 := nv / 3
+		for t in nt2:
+			var j0 := t * 3
+			var w2 := (verts[j0 + 1] - verts[j0]).cross(verts[j0 + 2] - verts[j0]).length()
+			weights[j0] += w2
+			weights[j0 + 1] += w2
+			weights[j0 + 2] += w2
+
+	var buckets := {}
+	for i in nv:
+		var v := verts[i]
+		var key := Vector3i(int(roundf(v.x * 4000.0)), int(roundf(v.y * 4000.0)), int(roundf(v.z * 4000.0)))
+		if buckets.has(key):
+			(buckets[key] as Array).append(i)
+		else:
+			buckets[key] = [i]
+
+	var out := norms.duplicate()
+	for key in buckets:
+		var grp: Array = buckets[key]
+		if grp.size() <= 1:
+			continue
+		for a_raw in grp:
+			var a_idx: int = int(a_raw)
+			var n0 := norms[a_idx]
+			var acc := Vector3.ZERO
+			for b_raw in grp:
+				var b_idx: int = int(b_raw)
+				var nb := norms[b_idx]
+				var d := n0.dot(nb)
+				if d > -0.35:
+					var k_ang := smoothstep(-0.35, 0.55, d)
+					acc += nb * (weights[b_idx] * k_ang)
+			if acc.length_squared() > 1e-10:
+				var n_bev := acc.normalized()
+				out[a_idx] = n0.lerp(n_bev, 0.80).normalized()
+	return out

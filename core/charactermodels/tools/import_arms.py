@@ -525,6 +525,9 @@ def orient_and_place(P, N, UV, T, kind, length, is_spliced_shield=False):
         # Match make_props.py shield(): board back at x = -0.042, rear handle bar at x = -0.010, front boss toward -X
         grip = np.array([board_back + 0.042, 0.5 * (P[:, 1].min() + P[:, 1].max()), 0.5 * (P[:, 2].min() + P[:, 2].max())])
         P -= grip
+        # In skel.hands.L.grip, +Y points downward in world space; rotate 180 deg around X so shield top (-Y) stands upright
+        Rx180 = rot_x(180)
+        P = P @ Rx180.T; N = N @ Rx180.T
         return P, N, UV, T, None, None
 
     if kind in ('rifle', 'pistol'):
@@ -568,28 +571,42 @@ def orient_and_place(P, N, UV, T, kind, length, is_spliced_shield=False):
         return P, N, UV, T, None, support
 
     if kind == 'crossbow':
-        # Stock along Z, prod (wide bow limbs) along X, height along Y
+        # Stock along Z (prod at +Z, butt at -Z), prod (wide bow limbs) along X, height along Y
         exts = [np.ptp(P[:, 0]), np.ptp(P[:, 1]), np.ptp(P[:, 2])]
-        order = np.argsort(exts)  # [thin(Y), mid(X or Z), long(Z or X)]
+        order = np.argsort(exts)  # [thin(Y), h1, h2]
         R0 = np.zeros((3, 3), dtype=float)
-        R0[1, order[0]] = 1.0     # thinnest -> Y
-        R0[0, order[1]] = 1.0     # prod -> X
-        R0[2, order[2]] = 1.0     # stock -> Z
+        R0[1, order[0]] = 1.0 if order[0] == 1 else 1.0  # thinnest -> Y
+        R0[0, order[1]] = 1.0
+        R0[2, order[2]] = 1.0
         if np.linalg.det(R0) < 0:
             R0[0, :] *= -1.0
         P = P @ R0.T; N = N @ R0.T
-        P *= length / max(1e-4, np.ptp(P[:, 2]))
+        # Distinguish stock axis vs prod axis by front-vs-rear width asymmetry (a wide-limb crossbow can have prod_X > stock_Z!)
+        z_m0 = 0.5 * (P[:, 2].min() + P[:, 2].max())
+        dx_by_z = abs(np.ptp(P[P[:, 2] >= z_m0, 0]) - np.ptp(P[P[:, 2] < z_m0, 0]))
+        x_m0 = 0.5 * (P[:, 0].min() + P[:, 0].max())
+        dz_by_x = abs(np.ptp(P[P[:, 0] >= x_m0, 2]) - np.ptp(P[P[:, 0] < x_m0, 2]))
+        if dz_by_x > dx_by_z:
+            # Prod was placed on Z and stock on X: rotate 90 deg around Y so prod -> +Z
+            z_px = np.ptp(P[P[:, 0] >= x_m0, 2])
+            z_nx = np.ptp(P[P[:, 0] < x_m0, 2])
+            R_sw = rot_y(90 if z_nx > z_px else -90)
+            P = P @ R_sw.T; N = N @ R_sw.T
+        else:
+            x_front = np.ptp(P[P[:, 2] >= z_m0, 0])
+            x_rear = np.ptp(P[P[:, 2] < z_m0, 0])
+            if x_rear > x_front:
+                R_sw = rot_y(180)
+                P = P @ R_sw.T; N = N @ R_sw.T
+        P *= (0.80 * length) / max(1e-4, np.ptp(P[:, 2]))
         z_mid = 0.5 * (P[:, 2].min() + P[:, 2].max())
-        x_front = np.ptp(P[P[:, 2] >= z_mid, 0])
-        x_rear = np.ptp(P[P[:, 2] < z_mid, 0])
-        if x_rear > x_front:
-            R = rot_y(180)
-            P = P @ R.T; N = N @ R.T
+        rear_pts = P[P[:, 2] < z_mid]
+        x_stock = float(np.median(rear_pts[:, 0])) if len(rear_pts) else 0.0
+        y_stock = float(np.median(rear_pts[:, 1])) if len(rear_pts) else 0.0
         zlo, zhi = P[:, 2].min(), P[:, 2].max()
-        ylo, yhi = P[:, 1].min(), P[:, 1].max()
-        grip = np.array([0.0, ylo + 0.40 * (yhi - ylo), zlo + 0.32 * (zhi - zlo)])
+        grip = np.array([x_stock, y_stock - 0.012, zlo + 0.52 * (zhi - zlo)])
         P -= grip
-        support = [0.0, 0.075, 0.10, 0.0, 0.075, 0.30]
+        support = [0.0, 0.045, 0.08, 0.0, 0.045, 0.24]
         return P, N, UV, T, None, support
 
     if kind == 'arrow':
@@ -830,8 +847,8 @@ def render_prop_thumb(out_png, P, N, UV, T, base_pil=None, vtx_rgb=None, kind='s
     P_v = P.copy()
     N_v = N.copy()
     if kind == 'shield':
-        # Shield front face points toward -X; rot_y(+102) rotates -X toward +Z camera, tilted slightly for 3D depth
-        R = rot_x(10) @ rot_y(102)
+        # Shield front face points toward -X and top is -Y in LeftHand grip frame; rot_x(180) puts top upright in thumb
+        R = rot_x(10) @ rot_y(102) @ rot_x(180)
     elif kind in ('rifle', 'pistol', 'crossbow', 'arrow'):
         # Barrel/shaft is +Z, grip/fletching is Y; rotate so side profile (+Z to right, +Y up) faces +Z camera at a 28 deg angle
         R = rot_z(28) @ rot_x(14) @ rot_y(-75)
@@ -1163,15 +1180,15 @@ def import_all():
             N_f[:, 0] /= np.maximum(sx_l, 1e-4)
             N_f[:, 2] /= np.maximum(sz_l, 1e-4)
             N_f /= np.maximum(np.linalg.norm(N_f, axis=1, keepdims=True), 1e-8)
-        elif pid.startswith('msh_coyoteman_') and kind == 'shield':
-            if pid == 'msh_coyoteman_small_round_shield':
-                x_med = float(np.median(P_f[:, 0]))
-                if abs(P_f[:, 0].min() - x_med) > abs(P_f[:, 0].max() - x_med):
-                    Ry180 = rot_y(180)
-                    P_f = P_f @ Ry180.T; N_f = N_f @ Ry180.T
-                    P_f[:, 0] -= (float(np.percentile(P_f[:, 0], 88)) + 0.042)
-            Rx180 = rot_x(180)
-            P_f = P_f @ Rx180.T; N_f = N_f @ Rx180.T
+        elif pid == 'msh_coyoteman_small_round_shield':
+            x_med = float(np.median(P_f[:, 0]))
+            if abs(P_f[:, 0].min() - x_med) > abs(P_f[:, 0].max() - x_med):
+                Ry180 = rot_y(180)
+                P_f = P_f @ Ry180.T; N_f = N_f @ Ry180.T
+                P_f[:, 0] -= (float(np.percentile(P_f[:, 0], 88)) + 0.042)
+        elif pid in ('msh_xanadu_shamshir', 'msh_dalab_falx'):
+            Ry180 = rot_y(180)
+            P_f = P_f @ Ry180.T; N_f = N_f @ Ry180.T
         glb_path = os.path.join(OUT_PROPS, f"{pid}.glb")
         write_prop_glb(glb_path, pid, P_f, N_f, UV_f, T_f, tex_blobs)
         thumb_path = os.path.join(OUT_THUMBS, f"{pid}.png")

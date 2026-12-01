@@ -38,22 +38,69 @@ const GH_MWET=(x,z)=>{const M=GH_MODEL,n=2*M.R+1,i=Math.round(clamp(x/M.cell+M.R
 const GH_VLINE=GH_LINE_V.pts,GH_DEAD={x:640,z:640,name:'A dead spring (its vent gone cold; rings of dead stalks where the heat was)'};
 // the meadow's ground (75: FIELDFLORA's accept): 1 on the cool floor, 0 on ground over 12 degC (KTHERM's discs, the geyser kit's warm ground), the
 // sinter, the run-off's film, the acid ground, the springs, the beach and the steep
-function ghMeadow(x,z){const g=GEYSER.at(x,z);if(g.spring>0||g.sinter>.15||g.film>.1||g.acid>.1||g.mud>.05||g.dead>.2)return 0;if(x<shoreX(z)+40)return 0;{const q=GH_TER.at(x,z);if(q.s>-60&&q.s<GH_TER.L+30&&Math.abs(q.a)<GH_TER.w/2+40)return 0;}
+function ghMeadow(x,z){const g=GEYSER.at(x,z);if(g.spring>0||g.sinter>.15||g.film>.1||g.acid>.1||g.mud>.05||g.dead>.2)return 0;if(x<shoreX(z)+40)return 0;{const q=GH_TER.at(x,z);if(q.s>-65&&q.s<GH_TER.L+36&&Math.abs(q.a)<GH_TER.w/2+46)return 0;}
  const t=Math.max(g.T,typeof GH_HEAT==='function'?GH_HEAT(x,z):STATION_SITE.amb);if(t>12)return 0;return FIELD.slope(x,z)>.6?0:smooth(12,9,t);}
-// THE TERRACES: a straight line from the spring (A) to the shore (B), eight treads at the levels below, 2.2 m risers between (WATER.terraces' own
-// layout of equal treads), 22 m wide; the land under them is the spring's built mound: the pools' beds 0.6 m under their levels, rims 0.3 m over,
-// the flanks falling to the floor over 60 m (ghLand); the ground there is sinter (STATION_GROUND.paint)
+// THE TERRACES: Mammoth / Pamukkale-style multi-lobed crescentic travertine / silica-sinter rimstone basins (gours) stepping down
+// from the spring (A) to the lake shore (B): 8 primary meandering scalloped fan-basins at `levels` plus 10 staggered lateral
+// flanking gour lobes, each surrounded by a submerged sinter shelf (so 2 m terrain triangles never notch the curved water rims)
+// and a raised cream-ochre rimstone dam lip; `GHC.terr()`'s centerline beds and left-rim crests stay exact.
 const GH_TER=(function(){const A=[-60,540],z1=575,B=[shoreX(z1)-4,z1],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
  const levels=[6.4,5.6,4.8,4.0,3.2,2.4,1.6,.9],n=levels.length,riser=2.2,w=22,tl=(L-(n-1)*riser)/n;
  const at=(x,z)=>{const rx=x-A[0],rz=z-A[1];return{s:rx*ux+rz*uz,a:-rx*uz+rz*ux};};
+ const toXZ=(s,a)=>[A[0]+ux*s-uz*a,A[1]+uz*s+ux*a];
  const lv=s=>{const k=Math.max(0,Math.min(L,s)),i=Math.min(n-1,Math.floor(k/(tl+riser))),o=k-i*(tl+riser);
   return o<=tl||i===n-1?{y:levels[i],tread:true,i}:{y:mix(levels[i],levels[i+1],(o-tl)/riser),tread:false,i};};
- return{A,B,L,levels,riser,w,tl,at,lv,name:'The terrace spring\'s rimstone pools (sinter, stepping down to the lake)'};})();
-function ghTer(x,z,h){const q=GH_TER.at(x,z),aa=Math.abs(q.a),hw=GH_TER.w/2;if(q.s<-70||q.s>GH_TER.L+40||aa>hw+70)return h;
- const v=GH_TER.lv(q.s),end=smooth(-70,-8,q.s)*smooth(GH_TER.L+40,GH_TER.L+2,q.s);
- const rim=v.y+.3,mound=rim-Math.max(0,aa-hw)*.09-Math.max(0,-q.s)*.06,flank=Math.max(h,mix(h,mound,end*smooth(hw+70,hw,aa)));
- if(aa<hw-1&&q.s>=0&&q.s<=GH_TER.L)return v.tread?v.y-.6:Math.min(flank,v.y-.1);   /* the pool's bed, and the riser's face */
- return flank;}
+ const acM=[-.6,2.4,-1.1,2.9,-1.2,2.2,-.8,1.9],wLM=[6.6,8.8,6.2,9.2,6.1,8.6,6.4,8.4],wRM=[11.5,9.8,13.4,10.6,14.2,11.2,13.0,10.4];
+ const raw=[];
+ for(let i=0;i<n;i++){const sc=i*(tl+riser)+tl*.48;
+  raw.push({id:i,main:true,sc,ac:acM[i],rsB:tl*.52,rsF:tl*.60,wL:wLM[i],wR:wRM[i],bow:2.6+(i%3)*.5,y:levels[i],ph:i*1.91+.4});}
+ // Staggered lateral travertine gour lobes on right (+a) and outer-left (a < -16, clear of GHC.terr's a = -12.5 rim check)
+ const sides=[[0.85,15.5,7.2,5.6,7.4,6.05],[1.65,-22.2,6.8,6.4,5.6,5.22],[2.15,17.8,8.0,6.2,8.2,5.15],
+  [2.95,15.0,6.8,5.4,7.0,4.42],[3.55,-23.0,7.4,6.8,5.8,3.62],[4.20,18.4,8.2,6.4,8.4,3.55],
+  [4.85,-22.4,6.8,6.2,5.6,2.78],[5.40,16.2,7.6,5.8,7.8,2.72],[6.15,17.0,7.2,5.6,7.4,1.95],[6.75,-21.8,6.4,6.0,5.2,1.22]];
+ sides.forEach((S,k)=>{raw.push({id:n+k,main:false,sc:S[0]*(tl+riser)+tl*.5,ac:S[1],rsB:S[2]*.92,rsF:S[2]*1.08,wL:S[3],wR:S[4],bow:1.9,y:S[5],ph:k*2.37+1.1});});
+ const rawRad=(b,ang)=>{const cs=Math.cos(ang),sn=Math.sin(ang),rs=cs>=0?b.rsF:b.rsB,ra=sn>=0?b.wR:b.wL;
+  const base=1/Math.hypot(cs/rs,sn/ra);
+  const bowK=1+.13*Math.max(0,cs)*(1-sn*sn*.65);
+  const scal=1+.065*Math.sin(3*ang+b.ph)+.042*Math.cos(5*ang-b.ph*1.3)+.024*Math.sin(8*ang+b.ph*.7);
+  return base*bowK*scal;};
+ const insideRaw=(b,s,a)=>{const ds=s-b.sc-b.bow*.18,da=a-b.ac,r=Math.hypot(ds,da);if(r<1e-6)return -b.rsF;const ang=Math.atan2(da,ds);return r-rawRad(b,ang);};
+ // Clip each basin's star radius cleanly outside strictly higher basins so lower pools crescent around upper rimstone dams!
+ const NSEG=56;
+ const basins=raw.map(b=>{const cx=b.sc+b.bow*.18,ca=b.ac,rad=new Float32Array(NSEG);
+  for(let k=0;k<NSEG;k++){const ang=k/NSEG*TAU,cs=Math.cos(ang),sn=Math.sin(ang);let rMax=rawRad(b,ang);
+   for(let j=0;j<raw.length;j++){const hi=raw[j];if(hi.y<=b.y+.02)continue;
+    for(let stp=2.0;stp<=rMax;stp+=.6){if(insideRaw(hi,cx+cs*stp,ca+sn*stp)<1.25){rMax=Math.min(rMax,Math.max(1.8,stp-.35));break;}}}
+   rad[k]=rMax;}
+  // 3-tap circular smooth on rad[] so clipped crescents have smooth rounded shoulders
+  const srad=new Float32Array(NSEG);
+  for(let k=0;k<NSEG;k++)srad[k]=.25*rad[(k+NSEG-1)%NSEG]+.5*rad[k]+.25*rad[(k+1)%NSEG];
+  const poly=[];for(let k=0;k<NSEG;k++){const ang=k/NSEG*TAU;poly.push(toXZ(cx+Math.cos(ang)*srad[k],ca+Math.sin(ang)*srad[k]));}
+  return Object.assign({},b,{cx,ca,rad:srad,poly});});
+ const radInterp=(b,ang)=>{let u=(ang/TAU)*NSEG;u-=Math.floor(u/NSEG)*NSEG;const i0=Math.floor(u)%NSEG,i1=(i0+1)%NSEG,f=u-Math.floor(u);return b.rad[i0]*(1-f)+b.rad[i1]*f;};
+ const basinDist=(b,s,a)=>{const ds=s-b.cx,da=a-b.ca,r=Math.hypot(ds,da);if(r<1e-6)return -b.rad[0];return r-radInterp(b,Math.atan2(da,ds));};
+ // Sorted highest-level first so upper rimstone dams take precedence over lower pools
+ const sorted=basins.slice().sort((p,q)=>q.y-p.y);
+ const poolAt=(s,a)=>{for(let i=0;i<sorted.length;i++){const b=sorted[i],d=basinDist(b,s,a);if(d<=0)return b;}return null;};
+ return{A,B,L,ux,uz,toXZ,levels,riser,w,tl,at,lv,basins,sorted,basinDist,poolAt,name:'The terrace spring\'s rimstone pools (sinter, stepping down to the lake)'};})();
+function ghTer(x,z,h){const q=GH_TER.at(x,z),aa=Math.abs(q.a);if(q.s<-72||q.s>GH_TER.L+44||aa>68)return h;
+ const v=GH_TER.lv(q.s),end=smooth(-72,-8,q.s)*smooth(GH_TER.L+44,GH_TER.L+4,q.s);
+ // Broad convex travertine apron dome beneath all basins
+ const apronW=28,domeY=v.y+.24-Math.max(0,aa-11)*.085-Math.max(0,-q.s)*.055;
+ let out=Math.max(h,mix(h,domeY,end*smooth(66,apronW,aa)));
+ // Carve each scalloped basin bed + 2.3 m submerged anti-aliasing shelf + raised +0.34 m travertine rimstone dam lip!
+ const S=GH_TER.sorted;
+ for(let i=0;i<S.length;i++){const b=S[i];if(Math.abs(q.s-b.cx)>b.rsF+8||Math.abs(q.a-b.ca)>Math.max(b.wL,b.wR)+8)continue;
+  const d=GH_TER.basinDist(b,q.s,q.a);
+  if(d<2.35){
+   const shelf=b.y-.65+.56*smooth(.2,2.30,d);
+   return Math.min(out,shelf);
+  }
+  if(d<6.2){
+   const lipW=smooth(2.35,3.25,d)*(1-smooth(4.3,6.2,d));
+   out=Math.max(out,mix(out,b.y+.34,lipW*end));
+  }}
+ return out;}
 function ghLand(x,z){return ghTer(x,z,ghLand0(x,z));}
 function ghLand0(x,z){const d=x-shoreX(z),n=fbm(x*.0016+4,z*.0016-2,8102,3)-.5,n2=fbm(x*.008,z*.008,8103,2)-.5;
  if(d>=0)return .3+d*.0042+3*smooth(40,520,d)+6*n*smooth(80,600,d)+.5*n2*smooth(0,60,d)+.004*Math.max(0,Math.abs(z)-3000);   /* the floor rises gently inland */
@@ -66,7 +113,7 @@ const STATION_SITE={region:'Godshearth: the hot lake\'s sinter shore (station 1,
  cold:.25,wet:.45,climate:{cold:true},skyGround:0x3a3a2e,uplandH:30,
  field:{x:GH_FIELD_V.x,z:GH_FIELD_V.z,r:430,e:.72},   /* the model's geyser field record (5.1 edit 2) */
  land:ghLand,
- waterH:(x,z)=>{const q=GH_TER.at(x,z);if(q.s>=0&&q.s<=GH_TER.L&&Math.abs(q.a)<GH_TER.w/2-1)return GH_TER.lv(q.s).y;   /* the terraces' pools */
+ waterH:(x,z)=>{const q=GH_TER.at(x,z);if(q.s>-25&&q.s<GH_TER.L+25&&Math.abs(q.a)<42){const bp=GH_TER.poolAt(q.s,q.a);if(bp)return bp.y;}   /* the scalloped rimstone pools */
   if(x>shoreX(z)+80)return -1e9;return ghLand(x,z)<GH_LAKE.level+.2?GH_LAKE.level:-1e9;},
  sink:(x,z)=>x<shoreX(z)+4,   /* the run-off ends in the lake */
  far:{label:'The caldera floor and the hot lake (Godshearth); the walls 40-90 km off, past the haze',haze:[176,184,192],
@@ -127,13 +174,13 @@ const STATION_GROUND={
  /* the fine meshes: the field's (the field stage's default: its ellipse's box, 2 m) and, abutting it south (the showcase's floor and Stair abut so), the
     terraces' (1 m: 22 m pools on 25 m treads) */
  patches:[{name:'The hot lake\'s sinter shore',x0:-536,z0:-296,x1:616,z1:536,cs:2,tol:.04,fine:true},
-  {name:'The terraces',x0:Math.floor(Math.min(GH_TER.A[0],GH_TER.B[0])-48),z0:536,x1:Math.ceil(Math.max(GH_TER.A[0],GH_TER.B[0])+48),z1:Math.ceil(Math.max(GH_TER.A[1],GH_TER.B[1])+48),cs:1,tol:.03,fine:true}],
- paint:(x,z,y,g,c,GA,slope)=>{const tq=GH_TER.at(x,z),ter=smooth(GH_TER.w/2+30,GH_TER.w/2+4,Math.abs(tq.a))*smooth(-50,-10,tq.s)*smooth(GH_TER.L+30,GH_TER.L,tq.s);g=ter>0?Object.assign({},g,{sinter:Math.max(g.sinter,ter)}):g;const d=x-shoreX(z),beach=smooth(70,8,d)*(1-g.sinter)*(1-g.spring),t=typeof GH_HEAT==='function'?GH_HEAT(x,z):STATION_SITE.amb;
+  {name:'The terraces',x0:Math.floor(Math.min(GH_TER.A[0],GH_TER.B[0])-56),z0:488,x1:Math.ceil(Math.max(GH_TER.A[0],GH_TER.B[0])+56),z1:Math.ceil(Math.max(GH_TER.A[1],GH_TER.B[1])+64),cs:1,tol:.03,fine:true}],
+ paint:(x,z,y,g,c,GA,slope)=>{const tq=GH_TER.at(x,z),ter=smooth(44,18,Math.abs(tq.a))*smooth(-54,-10,tq.s)*smooth(GH_TER.L+34,GH_TER.L,tq.s);g=ter>0?Object.assign({},g,{terr:Math.max(g.terr||0,ter),sinter:Math.max(g.sinter,ter*.6)}):g;const d=x-shoreX(z),beach=smooth(70,8,d)*(1-g.sinter)*(1-g.terr)*(1-g.spring),t=typeof GH_HEAT==='function'?GH_HEAT(x,z):STATION_SITE.amb;
   const rock=smooth(.55,.8,slope),warm=smooth(14,30,t),turf=clamp((1-rock)*(1-beach)*(1-g.sinter)*(1-g.acid)*(1-g.mud)*(1-g.terr)*(1-g.spring)*(1-warm),0,1);
   c.lerp(GH_TURF,turf*.75);   /* the high meadow's turf, cured yellow-green */
   c.lerp(GH_BEAD,beach*.85);   /* the bead sand: amber glass and black, washed and sorted by the lake */
   c.lerp(GH_COAL,warm*(1-g.spring)*.8);   /* the warm discs: the coal moss's black ground */
-  GA.sinter=Math.max(GA.sinter||0,ter*.95);GA.r=c.r;GA.g=c.g;GA.b=c.b;GA.grass=Math.max(GA.grass||0,turf);GA.sand=Math.max(GA.sand||0,beach);},
+  GA.terr=Math.max(GA.terr||0,ter*.95);GA.sinter=Math.max(GA.sinter||0,ter*.45);GA.r=c.r;GA.g=c.g;GA.b=c.b;GA.grass=Math.max(GA.grass||0,turf);GA.sand=Math.max(GA.sand||0,beach);},
  layers:[['litter','0.5'],['grass','grass*0.9','mix(vec3(1.0),base*3.0,0.35)','turf'],
   ['moss','grass*smoothstep(0.03,0.09,heat)*(1.0-smoothstep(0.2,0.32,heat))*0.8'],['rock','rock'],['sand','sand','mix(vec3(1.0),base*2.6,0.55)','bead sand'],
   ['sinter','dead*0.7','vec3(0.78,0.76,0.72)','dead sinter'],['sinter','sin_','mix(vec3(0.74,0.72,0.68),vec3(1.0,0.98,0.94),_sk)'],

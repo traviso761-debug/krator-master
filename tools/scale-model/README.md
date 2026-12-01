@@ -1560,6 +1560,63 @@ dendritic ria with East Bluff as the southernmost assimilated Kuruneva town (`se
   *Suur-Neva* arms, 1 cell south of -28 m harbor water, inside `r27arcflow1` (*Arcflow Republics* / Kulanewa Free-Towns) as
   *Suudme-Kuluuna* (`tests/test_smodel.py` section 27).
 
+## 5.1 edit 39 (2026-11-29): the owner's lore, the Hām-Tsēk past Silkbranch, Region 177's valleys
+
+Key `5.1e39`. `tests/test_smodel.py` sections 29-31.
+- **39, the records** (`edit_539_lore_records.py`, from `edit_539_live.json`, the live map read on 2026-11-29):
+  - 27 new pins with the owner's lore in their notes: Torque (the graveyard of dynasties, a no-man's land on the White
+    Pass trade), Noviziz, Jamrock, Hub 02 with Hush House and the Ancient Mines (the Line's tunnels), the Society of the
+    Needle's North, East and West Citadels (no South Citadel pin yet), Arc Head, Aku, Broadknuckle, Irongate, Monomer and
+    Dimer (Leng's notes too: the three tunnel-linked arcologies; the Spear-Queens come from Dimer), Lake Reavers,
+    Silkbranch, Redbranch, Ruby Hill, Dido, Bulkhead, Farcliff, Sorrow Fork, Lament Fork, the Purified Zone, the
+    Perimeter and Siren's Hall.
+  - 15 regions: Arc Head Rep., Mo-Veche Rep. (the owner's "Mo Veche Rep,." tidied), the Skeleton, Aku, Glorious and Tide
+    Ikkis, the Hill People, the Arch Tribes, the Fleetborn's ports of call, Region 177, and five the owner redrew under new
+    ids: the Veiled Mountains, the silent vale, the Realm of Dalab, the Lower Ria Dynasty and Jimjam. Their old ids
+    (`rmwx28eysqk2e`, `rmw4wizrk66e1`, `rmw5ruqmv60t3`, `r27lowria01`, `rmv9g32xg2gqt`) are retired: the regMerged block
+    deletes them. Documents and biome kits elsewhere in the repo still name the old ids.
+  - Renames: `r27yonnishr` is the Spear-Queens; `rmwetizlzivnz` is the Shrouded Hills; Yonni is a town; `sriasound1` is
+    the Floating City, an inhabited ruin, at East Bluff (649,141; the live map held a stale 626,140); Mo-Veche's pin takes
+    the Mo-Veche Rep.
+- **39b, Region 177** (`edit_539b_region177_valleys.py`): eight branch valleys off edit 37's chain of tarns. Five run east
+  to cols on the region's east edge (floors 2,950-4,900 m, walls ~1-1.5 km at the col); three run west into the crest as
+  troughs ending in cirques. The floors are worn megabreccia as in the Veiled Mountains, and the valleys are weathered.
+  The climate is not forced: the floors come out boreal (Dfb/Dfc) low and tundra (ET) high.
+- **39c, the Hām-Tsēk** (`edit_539c_ham_tsek.py`): from the Web-Cleaver Gorge's elbow (1155,279) the river now runs the
+  gorge already carved south of its old course. It passes about 26 km north of the Korona village at 1063,345, comes out
+  onto the plain, and passes Silkbranch (912,189) into the Rīwa-Wāta. No valley was laid: only the channel was kept
+  downhill (a ~200 m sill at the elbow, ~15 m elsewhere). The old lower course is Kōmpa-Ēsta (9220): a smaller river
+  (~350 m3/s) through Lodestone to the old junction by Siren's Hall, with the tributaries 9218, 9219 and 9221. The
+  Ria's flow below both junctions is rebalanced.
+
+## 5.1 edit 40 (2026-11-29): Eidolon and Arcbeam
+
+`edit_540_eidolon_arcbeam.py`, records only, key `5.1e40`, `tests/test_smodel.py` section 32. Two decisions of
+2026-11-25 had not reached the map. `skz25tuq0w` at 1016,1058 is renamed **Eidolon** (`settlements/eidolon/PLAN.md`:
+the refurbished Arckibuz and its walled town). Its census stays the Bowl's 10,000 + 6,000 (`core/region/data/
+bowl-tune.js`, no longer `tbd`); the plan's ~7,860 is the older figure. **Arcbeam** gets a new pin, `sarcbeam1120`, at
+its gorge in the arachnoid canyons, px 1120,190 (`openworld/catch-bowl/PLAN-SITES.md` 7c; its carve and road are still
+to do). `openworld/SITES.json` names the site Eidolon.
+
+## 5.1 edit 41 (2026-11-29): Esper beside its river
+
+`edit_541_esper.py`, records only, key `5.1e41`, `tests/test_smodel.py` section 33. `sq11desertw7` (**Esper**) moves
+from 1042,1083 (895 m, 231 m above the Bruk cedra 10 km off) to **1037,1085**: 763 m, 15 m above the river's bed and 2
+km from it, 16 km2 draining through the cell where the old pin had a 164 km2 wadi within 3 km, 68 km from Eidolon. The
+owner, 2026-11-29: "we can move esper by its river". The survey is `openworld/catch-bowl/PLAN-BLUEPRINTS.md` section 8
+(`openworld/catch-bowl/tools/site_survey.py`). `core/region/data/bowl-tune.js` moves the place with it.
+
+## 5.1 edit 42 (2026-11-29): seven cold nights, the page budget, a stale test
+
+- `edit_542_cold_nights.py` (raster only): 7 crater-floor cells from edit 37 (Ricochet Peaks, x 1132-1133 and 1462-1470,
+  y 1542-1558) had their coldest night `tl` at the -89 C airless floor under a -17 to -25 C cold month. Each now takes
+  the cold-night offset of its valid neighbours (tl -28 to -37 C). test_smodel's "th and tl on every land cell" check
+  passes.
+- `model/BUDGETS.json`: the single `scale-model.html` (21.3 MB) is the model's working copy, which every tool loads.
+  Its cap is 24 MB. The published page is `build.py --split`, every file under 16 MB.
+- test_smodel's SE Tharn check follows edit 37, which retuned that crater as the Old Ice-Bowl (floor 5,100 m; it was
+  the 6,910 m tarn).
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

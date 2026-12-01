@@ -7,6 +7,9 @@
 # command that fetches it instead of an Open button that would fail.
 extends Control
 
+const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
+const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const BG := Color(0.071, 0.063, 0.051)
 const PANEL := Color(0.112, 0.098, 0.074, 0.96)
 const BORDER := Color(0.44, 0.31, 0.21, 0.85)
@@ -24,7 +27,18 @@ var body: VBoxContainer
 var scroll: ScrollContainer
 var section_btns := {}
 var cards: Array = []             # [{entry, node}] in the order drawn
+var biomes_nav: Dictionary = {}
+var btn_biomes_nav: Button = null
+var _open_biomes_on_start := false
+var objects_nav: Dictionary = {}
+var btn_objects_nav: Button = null
+var _open_objects_on_start := false
+var avatar_opt: OptionButton = null
+var avatar_meta_lbl: Label = null
+var _avatar_ids: Array[String] = []
 var _status_t := 0.0
+var _shot_path := ""
+var _shot_frames := 0
 
 
 class Emblem extends Control:
@@ -56,9 +70,29 @@ func _ready() -> void:
 	KratorGalleryNav.pending_entry = {}
 	KratorGalleryNav.opened_from_gallery = false
 	entries = KratorGalleryNav.discover_entries()
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.begins_with("--section="):
+			var sf := arg.trim_prefix("--section=").strip_edges()
+			section_filter = "vehicle" if sf in ["objects", "krator-objects"] else sf
+		elif arg.begins_with("--search="):
+			pass
+		elif arg.begins_with("--shot="):
+			_shot_path = arg.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
+		elif arg == "--biomes-nav":
+			_open_biomes_on_start = true
+		elif arg == "--objects-nav":
+			_open_objects_on_start = true
 	_build()
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.begins_with("--search=") and search != null:
+			search.text = arg.trim_prefix("--search=").strip_edges()
 	_refresh()
-	search.grab_focus.call_deferred()
+	if _open_biomes_on_start:
+		toggle_biomes_nav(true)
+	elif _open_objects_on_start:
+		toggle_objects_nav(true)
+	elif _shot_path == "":
+		search.grab_focus.call_deferred()
 
 
 static func _sb(bg: Color, border: Color, radius := 6, px := 12, py := 10) -> StyleBoxFlat:
@@ -103,9 +137,116 @@ func _build() -> void:
 	count_lbl.add_theme_font_size_override("font_size", 13)
 	count_lbl.add_theme_color_override("font_color", INK)
 	tv.add_child(count_lbl)
+	if FileAccess.file_exists("res://biome_testbed.tscn") or FileAccess.file_exists(BiomeTestbedNav.MANIFEST_PATH):
+		var bmf := BiomeTestbedNav.load_manifest()
+		var nb := int(bmf.get("biome_count", 15))
+		btn_biomes_nav = KratorHostUI._make_btn(
+			"Biomes Testbed (%d)  ▾" % (nb if nb > 0 else 15),
+			"Open the Alphabetical Biome Name → Stations Navigation Menu for the 15-Biome Godot Look Testbed (B)",
+			true
+		)
+		btn_biomes_nav.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
+		btn_biomes_nav.add_theme_stylebox_override("normal", _sb(Color(0.14, 0.24, 0.11, 0.98), Color(0.54, 0.80, 0.34, 0.98), 5, 12, 6))
+		btn_biomes_nav.toggled.connect(func(on: bool): toggle_biomes_nav(on))
+		hdr.add_child(btn_biomes_nav)
+	if FileAccess.file_exists("res://kits_inspector.tscn"):
+		var b_ki := KratorHostUI._make_btn("Kits Inspector  →", "Open the walkable 3D Kits Inspector & Interior Lighting Host for all ported building kits")
+		b_ki.add_theme_color_override("font_color", Color(1.0, 0.90, 0.58))
+		b_ki.add_theme_stylebox_override("normal", _sb(Color(0.28, 0.19, 0.08, 0.98), Color(0.84, 0.64, 0.26, 0.98), 5, 12, 6))
+		b_ki.pressed.connect(func():
+			for e in entries:
+				if str(e.get("id", "")) == "kit:inspector":
+					open(e)
+					return
+			KratorGalleryNav.open_entry(get_tree(), {"id": "kit:inspector", "name": "Kits Inspector", "scene": "res://kits_inspector.tscn"})
+		)
+		hdr.add_child(b_ki)
+	if FileAccess.file_exists("res://vehicles_inspector.tscn") or FileAccess.file_exists(ObjectsNav.MANIFEST_PATH):
+		var omf := ObjectsNav.load_manifest()
+		var nc := int(omf.get("collection_count", 10))
+		var nobj := int(omf.get("object_count", 0))
+		btn_objects_nav = KratorHostUI._make_btn(
+			"Krator Objects (%d)  ▾" % (nc if nc > 0 else 10),
+			"Open the Alphabetical Krator Objects Navigation Menu (%d collections, %d placeable objects: vessels, mechs, vehicles, fauna, resources, plants & catalog props) (O)" % [nc, nobj],
+			true
+		)
+		btn_objects_nav.add_theme_color_override("font_color", Color(0.68, 0.96, 0.98))
+		btn_objects_nav.add_theme_stylebox_override("normal", _sb(Color(0.09, 0.22, 0.25, 0.98), Color(0.32, 0.76, 0.84, 0.98), 5, 12, 6))
+		btn_objects_nav.toggled.connect(func(on: bool): toggle_objects_nav(on))
+		hdr.add_child(btn_objects_nav)
+
+		var b_vi := KratorHostUI._make_btn("Objects Inspector  →", "Open the walkable & flyable 3D Krator Objects Inspector (Harbor Basin + Proving Ground + Menagerie)")
+		b_vi.add_theme_color_override("font_color", Color(0.78, 0.94, 0.96))
+		b_vi.add_theme_stylebox_override("normal", _sb(Color(0.08, 0.17, 0.20, 0.98), Color(0.28, 0.62, 0.70, 0.95), 5, 10, 6))
+		b_vi.pressed.connect(func():
+			for e in entries:
+				if str(e.get("id", "")) == "vehicle:inspector":
+					open(e)
+					return
+			KratorGalleryNav.open_entry(get_tree(), {"id": "vehicle:inspector", "name": "Krator Objects Inspector", "scene": "res://vehicles_inspector.tscn"})
+		)
+		hdr.add_child(b_vi)
+	if FileAccess.file_exists("res://demo_launcher.tscn"):
+		var b_dh := KratorHostUI._make_btn("Demo Hub  →", "Open the 3-card Playable Demo Hub (Skywatch Priory, Oidong & Longsong, and Monk vs Monk Combat Lab)")
+		b_dh.add_theme_color_override("font_color", Color(0.96, 0.86, 1.0))
+		b_dh.add_theme_stylebox_override("normal", _sb(Color(0.18, 0.12, 0.26, 0.98), Color(0.68, 0.48, 0.88, 0.96), 5, 10, 6))
+		b_dh.pressed.connect(func():
+			get_tree().change_scene_to_file("res://demo_launcher.tscn")
+		)
+		hdr.add_child(b_dh)
 	var bq := KratorHostUI._make_btn("Quit", "Close Godot")
 	bq.pressed.connect(func(): get_tree().quit())
 	hdr.add_child(bq)
+
+	# Player Avatar & Preset Selector Bar
+	var av_bar := PanelContainer.new()
+	av_bar.add_theme_stylebox_override("panel", _sb(Color(0.135, 0.110, 0.072, 0.97), Color(0.74, 0.56, 0.26, 0.92), 6, 12, 7))
+	col.add_child(av_bar)
+	var av_row := HBoxContainer.new()
+	av_row.add_theme_constant_override("separation", 10)
+	av_bar.add_child(av_row)
+
+	var av_lbl := Label.new()
+	av_lbl.text = "ACTIVE 3RD-PERSON AVATAR:"
+	av_lbl.add_theme_font_size_override("font_size", 12)
+	av_lbl.add_theme_color_override("font_color", BRASS)
+	av_row.add_child(av_lbl)
+
+	avatar_opt = OptionButton.new()
+	avatar_opt.custom_minimum_size = Vector2(250, 0)
+	avatar_opt.tooltip_text = "Select which saved Adventurer preset spawns as your 3rd-person character across Krator worlds"
+	KratorHostUI._style_btn(avatar_opt)
+	avatar_opt.item_selected.connect(_on_avatar_preset_selected)
+	av_row.add_child(avatar_opt)
+
+	avatar_meta_lbl = Label.new()
+	avatar_meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	avatar_meta_lbl.clip_text = true
+	avatar_meta_lbl.add_theme_font_size_override("font_size", 12)
+	avatar_meta_lbl.add_theme_color_override("font_color", MUTED)
+	av_row.add_child(avatar_meta_lbl)
+
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var b_cc := KratorHostUI._make_btn(
+			"Character Creator (C)  →",
+			"Open the 3D Character Creator to customize faces, bodies, hairstyles & cultural caravaneer presets (C)"
+		)
+		b_cc.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58))
+		b_cc.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.21, 0.08, 0.98), Color(0.90, 0.70, 0.28, 0.98), 5, 12, 6))
+		b_cc.pressed.connect(_open_character_creator)
+		av_row.add_child(b_cc)
+
+	if FileAccess.file_exists("res://character_lab.tscn"):
+		var b_spar := KratorHostUI._make_btn(
+			"Spar Preset  →",
+			"Test your Active Avatar preset in a 1v1 Kenshi+ Sparring Ring duel!"
+		)
+		b_spar.add_theme_color_override("font_color", Color(1.0, 0.84, 0.74))
+		b_spar.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.12, 0.09, 0.98), Color(0.88, 0.44, 0.32, 0.95), 5, 12, 6))
+		b_spar.pressed.connect(_open_spar_active_preset)
+		av_row.add_child(b_spar)
+
+	_refresh_avatar_selector()
 
 	# Toolbar
 	var bar := PanelContainer.new()
@@ -154,8 +295,84 @@ func _build() -> void:
 	status_lbl = Label.new()
 	status_lbl.add_theme_font_size_override("font_size", 12)
 	status_lbl.add_theme_color_override("font_color", MUTED)
-	status_lbl.text = "Click a card to open it. Data that is still a Git LFS pointer shows the command that fetches it."
+	status_lbl.text = "Click a card to open it, or press 'Biomes Testbed ▾' (B) / 'Krator Objects ▾' (O) for alphabetical navigation menus."
 	col.add_child(status_lbl)
+
+	# Alphabetical Biomes & Stations Navigation Menu overlay
+	biomes_nav = BiomeTestbedNav.build_nav_drawer(
+		"BIOME LOOK TESTBED — ALPHABETICAL BIOMES & STATIONS (A → Z)",
+		func(bid: String, sid: String) -> void:
+			_status("Opening Biome Testbed: %s / %s…" % [bid, sid])
+			BiomeTestbedNav.open_station(get_tree(), bid, sid),
+		func() -> void: toggle_biomes_nav(false),
+		true,
+		func() -> void: BiomeTestbedNav.open_station(get_tree(), "xanadu", "steppe")
+	)
+	var nav_panel: PanelContainer = biomes_nav["panel"]
+	nav_panel.anchor_left = 0.5
+	nav_panel.anchor_right = 0.5
+	nav_panel.anchor_top = 0.0
+	nav_panel.anchor_bottom = 1.0
+	nav_panel.offset_left = -440.0
+	nav_panel.offset_right = 440.0
+	nav_panel.offset_top = 88.0
+	nav_panel.offset_bottom = -28.0
+	add_child(nav_panel)
+
+	# Alphabetical Krator Objects Navigation Menu overlay
+	objects_nav = ObjectsNav.build_nav_drawer(
+		"KRATOR OBJECTS — ALPHABETICAL COLLECTIONS & ITEMS (A → Z)",
+		func(cid: String, pkey: String, walk: bool) -> void:
+			_status("Opening Krator Objects: %s%s…" % [cid, (" / " + pkey if pkey != "" else "")])
+			ObjectsNav.open_object(get_tree(), cid, pkey, walk),
+		func() -> void: toggle_objects_nav(false),
+		true,
+		func() -> void: ObjectsNav.open_object(get_tree(), "ringsea", "")
+	)
+	var obj_panel: PanelContainer = objects_nav["panel"]
+	obj_panel.anchor_left = 0.5
+	obj_panel.anchor_right = 0.5
+	obj_panel.anchor_top = 0.0
+	obj_panel.anchor_bottom = 1.0
+	obj_panel.offset_left = -460.0
+	obj_panel.offset_right = 460.0
+	obj_panel.offset_top = 88.0
+	obj_panel.offset_bottom = -28.0
+	add_child(obj_panel)
+
+
+func toggle_biomes_nav(force_state: Variant = null) -> void:
+	if biomes_nav.is_empty():
+		return
+	var panel: PanelContainer = biomes_nav["panel"]
+	var next_vis: bool = bool(force_state) if force_state is bool else not panel.visible
+	if next_vis and not objects_nav.is_empty() and (objects_nav["panel"] as Control).visible:
+		toggle_objects_nav(false)
+	panel.visible = next_vis
+	if btn_biomes_nav != null and btn_biomes_nav.button_pressed != next_vis:
+		btn_biomes_nav.set_pressed_no_signal(next_vis)
+	if next_vis:
+		var rf: Callable = biomes_nav["refresh"]
+		rf.call("", "")
+		if _shot_path == "":
+			(biomes_nav["search"] as LineEdit).grab_focus.call_deferred()
+
+
+func toggle_objects_nav(force_state: Variant = null) -> void:
+	if objects_nav.is_empty():
+		return
+	var panel: PanelContainer = objects_nav["panel"]
+	var next_vis: bool = bool(force_state) if force_state is bool else not panel.visible
+	if next_vis and not biomes_nav.is_empty() and (biomes_nav["panel"] as Control).visible:
+		toggle_biomes_nav(false)
+	panel.visible = next_vis
+	if btn_objects_nav != null and btn_objects_nav.button_pressed != next_vis:
+		btn_objects_nav.set_pressed_no_signal(next_vis)
+	if next_vis:
+		var rf: Callable = objects_nav["refresh"]
+		rf.call("", "")
+		if _shot_path == "":
+			(objects_nav["search"] as LineEdit).grab_focus.call_deferred()
 
 
 func _set_section(key: String) -> void:
@@ -280,6 +497,16 @@ func _card(e: Dictionary) -> Control:
 		b.add_theme_color_override("font_color", Color(1.0, 0.90, 0.60))
 		b.pressed.connect(func(): open(e))
 		act.add_child(b)
+		if str(e.get("id", "")) == "biome:testbed":
+			var b_st := KratorHostUI._make_btn("Stations Menu (A→Z) ▾", "Browse all 15 biomes alphabetically and jump directly to any station")
+			b_st.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
+			b_st.pressed.connect(func(): toggle_biomes_nav(true))
+			act.add_child(b_st)
+		elif str(e.get("id", "")) in ["lab:character_creator", "lab:characters"]:
+			var b_sp := KratorHostUI._make_btn("Spar Preset  →", "Launch Kenshi+ Sparring Arena with your Active Avatar preset")
+			b_sp.add_theme_color_override("font_color", Color(1.0, 0.84, 0.72))
+			b_sp.pressed.connect(_open_spar_active_preset)
+			act.add_child(b_sp)
 	else:
 		var hint := str(e.get("lfs_hint", ""))
 		var b2 := KratorHostUI._make_btn("Copy fetch command", hint)
@@ -314,6 +541,72 @@ func _badge(txt: String, bg: Color, fg: Color) -> Control:
 	return pc
 
 
+func _refresh_avatar_selector() -> void:
+	if avatar_opt == null:
+		return
+	var st := PlayerAvatar.load_store()
+	var sel_id := String(st.get("selected_id", ""))
+	var list: Array = st.get("presets", [])
+	avatar_opt.clear()
+	_avatar_ids.clear()
+	var sel_idx := 0
+	for i in list.size():
+		var p: Dictionary = list[i]
+		var pid := String(p.get("id", ""))
+		var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
+		var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
+		avatar_opt.add_item("★ %s (%s)" % [String(p.get("name", "Wayfarer")), short_cult] if pid == sel_id else "%s (%s)" % [String(p.get("name", "Wayfarer")), short_cult])
+		_avatar_ids.append(pid)
+		if pid == sel_id:
+			sel_idx = i
+	if avatar_opt.item_count > 0:
+		avatar_opt.select(sel_idx)
+	var act := PlayerAvatar.get_active_preset()
+	var act_meta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
+	if avatar_meta_lbl != null:
+		avatar_meta_lbl.text = "%s  ·  %s (%s)  ·  Idle: %s" % [
+			String(act_meta.get("outfit_label", "Adventurer")),
+			String(act_meta.get("label", "")),
+			String(act.get("gender", "male")).capitalize(),
+			PlayerAvatar.get_idle_clip_label(String(act.get("idle_clip", "idle")))
+		]
+
+
+func _on_avatar_preset_selected(idx: int) -> void:
+	if idx < 0 or idx >= _avatar_ids.size():
+		return
+	var pid := _avatar_ids[idx]
+	PlayerAvatar.set_active_preset_id(pid)
+	_refresh_avatar_selector()
+	var act := PlayerAvatar.get_active_preset()
+	var cmeta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
+	_status("Active exploration avatar set to: %s (%s)" % [String(act.get("name", "")), String(cmeta.get("label", ""))])
+
+
+func _open_character_creator() -> void:
+	for e in entries:
+		if str(e.get("id", "")) == "lab:character_creator":
+			open(e)
+			return
+	KratorGalleryNav.open_entry(get_tree(), {
+		"id": "lab:character_creator",
+		"name": "Character Creator — Custom Adventurer & Presets",
+		"scene": "res://character_creator.tscn",
+	})
+
+
+func _open_spar_active_preset() -> void:
+	var act := PlayerAvatar.get_active_preset()
+	KratorGalleryNav.open_entry(get_tree(), {
+		"id": "lab:character_creator_spar",
+		"name": "Sparring Arena — " + String(act.get("name", "Adventurer")),
+		"scene": "res://character_lab.tscn",
+		"mode": "combat",
+		"preset": "player_preset_duel",
+		"user_preset_id": String(act.get("id", "")),
+	})
+
+
 func open(e: Dictionary) -> void:
 	_status("Opening %s…" % str(e.get("name", "")))
 	KratorGalleryNav.open_entry(get_tree(), e)
@@ -335,12 +628,39 @@ func _status(t: String) -> void:
 func _process(dt: float) -> void:
 	if _status_t > 0.0:
 		_status_t -= dt
+	if _shot_path != "":
+		_shot_frames += 1
+		if _shot_frames >= 6:
+			var img := get_viewport().get_texture().get_image()
+			if img != null:
+				var abs_p := ProjectSettings.globalize_path(_shot_path) if _shot_path.begins_with("res://") else _shot_path
+				DirAccess.make_dir_recursive_absolute(abs_p.get_base_dir())
+				img.save_png(abs_p)
+				print("WROTE_SHOT " + abs_p)
+			_shot_path = ""
+			get_tree().quit(0)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE:
-		search.text = ""
-		_refresh()
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		var kc := (ev as InputEventKey).keycode
+		if kc == KEY_ESCAPE:
+			if not objects_nav.is_empty() and (objects_nav["panel"] as Control).visible:
+				toggle_objects_nav(false)
+				return
+			if not biomes_nav.is_empty() and (biomes_nav["panel"] as Control).visible:
+				toggle_biomes_nav(false)
+				return
+			search.text = ""
+			_refresh()
+		elif kc == KEY_B and (search == null or not search.has_focus()):
+			toggle_biomes_nav()
+		elif kc == KEY_O and (search == null or not search.has_focus()):
+			toggle_objects_nav()
+		elif kc == KEY_C and (search == null or not search.has_focus()):
+			var fo := get_viewport().gui_get_focus_owner()
+			if not (fo is LineEdit):
+				_open_character_creator()
 
 
 func _input(ev: InputEvent) -> void:

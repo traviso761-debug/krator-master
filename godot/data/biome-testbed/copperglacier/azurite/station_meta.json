@@ -1,0 +1,55 @@
+{
+  "biome": "copperglacier",
+  "station": "azurite",
+  "page": "biomes/copperglacier/dist/copperglacier-azurite.html",
+  "box": [
+    -2376,
+    424,
+    -1896,
+    904
+  ],
+  "hero_view": {
+    "name": "The braided outwash",
+    "pos": [
+      -2348,
+      2387.5,
+      730.76
+    ],
+    "target": [
+      -1666.52,
+      2382.15,
+      554
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The braided outwash",
+      "pos": [
+        -2348,
+        2387.5,
+        730.76
+      ],
+      "target": [
+        -1666.52,
+        2382.15,
+        554
+      ],
+      "agl": 12,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 13179,
+    "buckets": 1,
+    "triangles": 270964,
+    "materials": 12,
+    "textures": 10,
+    "records": 141,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-11-27"
+}

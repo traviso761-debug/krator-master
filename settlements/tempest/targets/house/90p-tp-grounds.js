@@ -23,9 +23,9 @@ function tpGroundsBuild(G,o){reseed(32711);const C=xfCols('march'),P=TP_PLAN,nm=
    seat(p,b[2],mid,gy(b[2],mid));continue;}
   const x=p.at[0],z=p.at[1],y=gy(x,z);seat(p,x,z,y);
   if(p.kind==='shed'){const alongZ=p.d>p.w,L=alongZ?p.d:p.w,D=alongZ?p.w:p.d,ry=alongZ?Math.PI/2:0,Q=(u,v)=>loc(x,z,u,v,ry);   /* the fort's open shed (xfSmall's stables): a back wall, posts in front, a lean-to roof */
-   const bq=Q(0,-(D/2-.4));vB('xRubB',bq[0],y,bq[1],alongZ?.8:L,p.h,alongZ?L:.8,0,C.rubble);
+   const bq=Q(0,-(D/2-.4));vB('xRubB',bq[0],y,bq[1],alongZ?.8:L,p.h+.35,alongZ?L:.8,0,C.rubble);
    for(let i=0;i<=Math.round(L/3.5);i++){const q=Q(-L/2+.3+(L-.6)*i/Math.round(L/3.5),D/2-.3);vPst('vPost',q[0],y,q[1],.12,p.h-.4,C.tim);}
-   vnShedRoof(x,y+p.h-.4,z,alongZ?D:L,alongZ?L:D,.8,alongZ?-Math.PI/2:Math.PI,'xTilesB',C.tile,.4);
+   vnShedRoof(x,y+p.h-.4,z,L,D,.8,alongZ?Math.PI/2:0,'xTilesB',C.tile,.4);
    reg(nm+' — '+p.id.replace(/\./g,' '),x,z,L/2,p.h+1,'shed',y);}
   else if(p.kind==='rick'){for(let k=0;k<3;k++){const s=1-k*.3;vB('xRubB',x,y+k*p.h/3,z,p.r*2*s,p.h/3,p.r*2*s,k*.4,hay);}reg(nm+' — a hay rick',x,z,p.r,p.h,'rick',y);}
   else if(p.kind==='tank'){const w=p.w,d=p.d,rim=.8;for(const e of[[0,d/2,w,rim],[0,-d/2,w,rim],[w/2,0,rim,d],[-w/2,0,rim,d]])vB('vStone',x+e[0],y-.2,z+e[1],e[2],1.1,e[3],0,C.stone);

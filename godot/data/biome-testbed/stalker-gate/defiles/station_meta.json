@@ -1,0 +1,58 @@
+{
+  "station": "defiles",
+  "source": "biomes/stalker-gate/PLAN.md (synthesized tectonic station)",
+  "box": [
+    -240.0,
+    -240.0,
+    240.0,
+    240.0
+  ],
+  "hero_view": {
+    "name": "Defile Floor & Sheer Walls",
+    "pos": [
+      -92.0,
+      1487.5,
+      26.0
+    ],
+    "target": [
+      48.0,
+      1483.4,
+      -2.0
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Defile Floor & Sheer Walls",
+      "pos": [
+        -92.0,
+        1487.5,
+        26.0
+      ],
+      "target": [
+        48.0,
+        1483.4,
+        -2.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "East Bend & Brook",
+      "pos": [
+        64.0,
+        1489.5,
+        -18.0
+      ],
+      "target": [
+        -70.0,
+        1481.3,
+        12.0
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-11-27"
+}

@@ -169,7 +169,7 @@ function buildXaHarbourWarehouse(G,o){reseed(34361+(o.v|0));const V=xV(o),W=30,D
  const xd=-W/2+2.6+2*5;vnDoor(xd,y-H1+.2,D/2-.2,0,1.8,2.4,'vWood',timD,tim,false);
  vB('vWood',xd,y+.3,D/2+.3,.4,.4,2.2,0,timD);xnMember('vWood',[xd,y-.8,D/2-.1],[xd,y+.2,D/2+1.1],.18,.18,[1,0,0],timD);vBall('vIron',xd,y+.15,D/2+1.3,.16,xC(0x2a2826));
  vBeam([xd,y+.1,D/2+1.3],[xd,1.9,D/2+1.3],.03,xC(0x3a3026),'vRope');vB('vClothB',xd,1.3,D/2+1.3,.9,.6,.7,0,xC(0xc8b898));
- vnGableRoof(0,y,0,W+1.2,D+1.4,3.6,0,'xGableT',tile,.7);
+ vnGableRoof(0,y,0,W+1.2,D+1.4,3.6,0,'xTilesB',tile,.7,'vGablePl',wash);
  /* the loading platform along the front, its steps; v 2 a timber arcade over it */
  vB('vWood',0,.5,D/2+1.4,W-1,.45,2.6,0,tim);for(let k=0;k<3;k++)vB('vStone',W/2-2.5,.5-(k+1)*.16,D/2+2.9+k*.36,2.4,.16,.36,0,stone);
  if(V===2){for(let k=0;k<7;k++)vPst('vPost',-W/2+1+k*(W-2)/6,.95,D/2+2.5,.16,3.2,timD);vnAwning(0,4.1,D/2,0,W-.6,3,tile);}
@@ -199,7 +199,7 @@ function buildXaDrydock(G,o){reseed(34371+(o.v|0));const L=48,B=14,T=4,WL=-2.4,s
  for(const s of[-1,1]){for(let k=0;k<6;k++){const z=-10+k*4;vPst('vPost',s*4.6,WL,z,.1,4.6,timD);}vB('vWood',s*4.6,WL+2.7,0,1,.1,21,0,tim);vB('vWood',s*4.6,WL+4.4,0,.1,.1,21,0,timD);
   for(let k=0;k<4;k++){const z=-8+k*5.5;xnMember('vWood',[s*(B/2-1.6),-1.6,z],[s*3.4,WL+1.8,z],.18,.18,[0,0,1],timD);}}
  /* the pump house on the east rim: a stone room, a tiled roof, its treadwheel; the sheerlegs over the head */
- {const x=B/2+T/2,z=-L/2+7;vB('vStone',x,0,z,3.6,3,4.6,0,stone);vnGableRoof(x,3,z,4.2,5.2,1.4,0,'xGableT',tile,.4);
+ {const x=B/2+T/2,z=-L/2+7;vB('vStone',x,0,z,3.6,3,4.6,0,stone);vnGableRoof(x,3,z,4.2,5.2,1.4,0,'xTilesB',tile,.4,'vGableSt',stone);
   kput('vHoop',[x,2.4,z+4.2],qEuler(0,Math.PI/2,0),[2.2,2.2,1.6],tim);for(let k=0;k<6;k++)kput('vWood',[x,2.4,z+4.2],qEuler(k*Math.PI/6,0,0),[.12,4.3,.12],timD);
   vPst('vPost',x-.9,0,z+4.2,.14,2.6,timD);vPst('vPost',x+.9,0,z+4.2,.14,2.6,timD);vPst('vPipe',x-1.6,-2.6,z+1,.18,2.6,xC(0x3a3430));}
  for(const s of[-1,1])xnMember('vWood',[s*(B/2+1.2),0,-L/2+2],[0,9,-L/2+5.5],.3,.3,[1,0,0],timD);vBeam([0,9,-L/2+5.5],[0,1,-L/2+5.5],.04,xC(0x8a7a58),'vRope');
@@ -220,16 +220,16 @@ XA.def({key:'xa_garden_wall',name:'Garden wall',family:'Garden tiles',tags:{type
 
 // ---------------------------------------------------------------- the wind-catchers: badgir twins of the common houses
 const XH_BADGIR=['xa_poor_b','xa_mid_a','xa_mid_b','xa_rich_a','xa_rich_c','xa_house_turk_a','xa_house_turk_b'];
-function xhBadgir(x,z,top,ry){const wash=xC(xPick(XPAL.wash)),tim=xC(0x5a4632),W=2.2,V=1.9,yv=top-V-.6;
+function xhBadgir(x,z,top,ry){const wash=xC(xPick(XPAL.wash)),tim=xC(0x5a4632),W=2.2,V=1.9,yv=top-V-.6,y0=Math.max(1.2,top-6.4);
  const P=(u,v)=>loc(x,z,u,v,ry),c=P(0,0);
- vB('vPlaster',c[0],0,c[1],W,top-.4,W,ry,wash);                                        /* the shaft, from the ground to over the roof */
- for(let k=0;k<4;k++){const a=ry+k*Math.PI/2,f=loc(c[0],c[1],0,W/2+.01,a);            /* the vents: three slots a face, louvred */
+ vB('vPlaster',c[0],y0,c[1],W,top-.4-y0,W,ry,wash);                                     /* the shaft, emerging cleanly through the roof clear of exterior walls */
+ for(let k=0;k<4;k++){const a=ry+k*Math.PI/2,f=loc(c[0],c[1],0,W/2+.02,a);             /* the vents: three slots a face, louvred */
   for(const u of[-.6,0,.6]){const q=loc(f[0],f[1],u,0,a);vB('vDarkB',q[0],yv,q[1],.42,V,.06,a);for(let j=0;j<5;j++)vB('vWood',q[0],yv+.2+j*.36,q[1],.46,.06,.1,a,tim);}}
  vB('vPlaster',c[0],top-.4,c[1],W+.3,.25,W+.3,ry,wash);vB('vPlaster',c[0],top-.15,c[1],W-.2,.4,W-.2,ry,wash.clone().multiplyScalar(.96));   /* the cap */
  for(const s of[[-1,-1],[-1,1],[1,-1],[1,1]]){const q=loc(c[0],c[1],s[0]*(W/2+.05),s[1]*(W/2+.05),ry);kput('xConeP',[q[0],top-.15,q[1]],null,[.16,.5,.16],wash);}}
 for(const k of XH_BADGIR){const D=VERN.defs[k];if(!D)continue;
  XA.def({key:k+'_badgir',baseKey:k,name:D.name+' (wind-catcher)',family:D.family,tags:Object.assign({},D.tags),w:D.w,d:D.d,h:D.h+2,fw:D.fw,fd:D.fd,nv:D.nv,
-  build:function(G,o){D.build(G,o);reseed(34391+(o.v|0));const fw=D.fw||D.w*.9,fd=D.fd||D.d*.9;xhBadgir(fw/2-1.3,-fd/2+1.3,D.h+1.6,0);}});}
+  build:function(G,o){D.build(G,o);reseed(34391+(o.v|0));const fw=D.fw||D.w*.9,fd=D.fd||D.d*.9;xhBadgir(Math.max(0,fw/2-2.2),Math.min(0,-fd/2+2.2),D.h+1.8,0);}});}
 
 // ---------------------------------------------------------------- the White Monastery's dress
 // the walls, the battered storeys and the red walls of the Tibetan great house go lime-white; the gilt, the dark window frames,
