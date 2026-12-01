@@ -70,7 +70,7 @@ const AD_SIGNAL=(function(){const S=[845.05,1504.35],G=[846.075,1508.493-484/200
   px=-uy,py=ux,on=(s,off)=>[G[0]+(ux*s+px*off)/2000,G[1]+(uy*s+py*off)/2000];
  return{summit:S,gate:G,len:L*2000,dir:[ux,uy],ry:Math.atan2(px,py),on,chorten:on(1000,9),relay:on(1000,-9),
   watch:[845.05-76.2/2000,1504.35+13.8/2000,322.4],   /* the Station Watch's lamp: its tower's roof (89qc), the summit page's (-76.2, 13.8) */
-  hall:[846.075,1508.493-440.4/2000,133.5]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13) */
+  hall:[846.075,1508.493-440.4/2000,138.0]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13: the terrace 125.0 on the region cut through core/world's fields of 2026-12-01, 120.5 when this was written) */
 // the relay lamp's height over the lake: its pad's level (adPut's rule: its footprint turned to the road, plus 3 m) and the lamp
 function adRelayY(){const x=adWx(AD_SIGNAL.relay[0])-AD.WX,z=adWz(AD_SIGNAL.relay[1])-AD.WZ,D=VERN.defs.qb_ad_relay_lamp,b=adPadBox(D.fw,D.fd,AD_SIGNAL.ry);
  return adLevel(x-b[0],z-b[1],x+b[0],z+b[1])+AD_RELAY_LAMP_H;}

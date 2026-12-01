@@ -9,6 +9,14 @@ The page's first pass (2026-11-16, the owner: "build the page next"). What it do
 - [ ] **The region cut came from the scale-model line**, with edit 517 and `tools/scale-model/edit_517_azure.py` applied on a
       scratch copy (`region/source` holds its inputs: the Xanadu regions dump with the site's box added, no settlements).
       Re-cut it when the scale-model line lands the cove's records (the cut does not carry landforms today).
+      **The pages stand on that cut, not on the current model (Stage 8 round 5, 2026-12-01).** Stage 8 step 18 (b36dc066d)
+      re-cut `region/data` on the re-run model, where the long isle is no longer where the pages are pinned: the shore cell
+      846,1508 (189.6 m over the lake in edit_517_azure.report.json) is under the lake, the summit's pin 845.05,1504.35 stands
+      at -542 m (22 m under the lake; +308 m over it before), the lake's south shore moved about 16 km north into mountains
+      (+1,280 m over the lake at 846,1513) and land fills the north channel at py 1498-1502. Every page failed on it
+      (summit-crest, the villages' "no dry flat ground" and "no water within 600 m", the isle's Terrace stairs empty).
+      `region/data` is restored to the cut before b36dc066d until the owner says where the isle and the monastery are on the
+      current model (then re-site the pins, re-run edit_517_azure.py on that model and re-cut).
 - [ ] **Stand-ins among the buildings.** The Hall of Fasting is the grammarians' college (`qb_college`); the refectory and the
       dream-keepers' house are pilgrims' hostels (`qb_hostel`); the dairy is two workshops; the Lotus Garden is two Xanadu
       gardens (`xa_garden`) without its four still lotus ponds; the net loft is a Xanadu warehouse.
