@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|fight|aim> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -413,8 +413,9 @@ func _process(dt: float) -> void:
 			vel = vel.normalized()
 		vel *= 4.4 if Input.is_key_pressed(KEY_SHIFT) else 1.9
 		var lead: Node3D = party.call("leader")
-		if lead != null and vel.length() < 0.1 and bool(combat.call("can_walk", lead)):
-			lead.set("yaw", fp_yaw)
+		# her body faces the way she looks, whichever way she steps (mid blow it stays as the blow has it)
+		if lead != null:
+			lead.set("look_yaw", fp_yaw if bool(combat.call("can_walk", lead)) else NAN)
 		# what she looks at, and what a click would do with it
 		var c := get_viewport().get_visible_rect().size * 0.5
 		var rc := _ray(c)
@@ -554,6 +555,39 @@ func _run_demo(dt: float) -> void:
 				fp_yaw = PI
 				fp_pitch = -0.25
 				_shot_at = _t + 0.8
+		"body":
+			# from her own eyes, looking down at herself: her arms, what she holds, her feet
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				party.call("select", kira)
+				_first_person(true)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				fp_yaw = PI
+				fp_pitch = -0.85
+				_shot_at = _t + 1.0
+		"guard":
+			# from her own eyes with a raider before her: her guard up, his head under the crosshair
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				party.call("select", kira)
+				var came2: Array = raid(1, 5.2, 0.5)
+				if came2.is_empty():
+					get_tree().quit(1)
+					return
+				ids["aim_foe"] = came2[0]
+				_first_person(true)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if _step >= 1 and ids.has("aim_foe"):
+				var foe2 := ids["aim_foe"] as Node3D
+				var eye2: Vector3 = party.call("eye")
+				var at2: Vector3 = (foe2.call("feet") as Vector3) + Vector3(0.0, 1.25, 0.0)
+				fp_yaw = atan2(at2.x - eye2.x, at2.z - eye2.z)
+				fp_pitch = atan2(at2.y - eye2.y, Vector2(at2.x - eye2.x, at2.z - eye2.z).length())
+				if _step == 1 and _t > 1.2 and Vector2(at2.x - eye2.x, at2.z - eye2.z).length() < 2.2:
+					_step = 2
+					_shot_at = _t + 0.5
+				if _step == 1 and _t > 30.0:
+					get_tree().quit(1)
 		_:
 			if _step == 0 and _t > 0.5:
 				_step = 1

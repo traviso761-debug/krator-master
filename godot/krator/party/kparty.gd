@@ -40,6 +40,10 @@ var selected: Array = []
 var things: Dictionary = {}
 var hauls: Array = []                       # [{thing, members, offsets, path, yaw, state}]
 var first_person := false
+var own_body := true                        # from her own eyes her body is drawn (her arms, what she holds), her head's pieces not
+const EYE_UP := 0.115                       # the eyes over the head's joint, metres (of a figure of size 1)
+const EYE_FWD := 0.15                       # ... and before it: just off the nose, so nothing of her own face is before the eye
+var _eye_at := Vector3(NAN, NAN, NAN)
 var hover_text := ""
 var hover_id := ""
 var _seq := 0
@@ -110,11 +114,42 @@ func select_all() -> void:
 
 
 func _set_manual(who: Node3D) -> void:
+	_eye_at = Vector3(NAN, NAN, NAN)
 	for m_v: Variant in members:
-		(m_v as Node3D).set("manual", first_person and m_v == who)
+		var mine: bool = first_person and m_v == who
+		(m_v as Node3D).set("manual", mine)
+		if not mine:
+			(m_v as Node3D).set("look_yaw", NAN)
 		if (m_v as Node3D).get("fig") != null:
-			# seen from its own eyes, a character's own body is not drawn
-			((m_v as Node3D).get("fig") as Node3D).visible = not (first_person and m_v == who)
+			# seen from her own eyes a character's body is drawn and her head's pieces are not (own_body); or none of her
+			((m_v as Node3D).get("fig") as Node3D).visible = own_body or not mine
+			own_eyes((m_v as Node3D).get("fig") as KCharFigure, mine and own_body)
+
+
+## a figure seen from its own eyes (`on`), or as others see it: its hair, beard, headgear, eyes, brows, lashes and teeth
+## are not drawn (they would hang before the eye), though hair and headgear still cast their shadow. Its body, clothes,
+## arms and what it holds are drawn as ever. Safe to call every frame (a figure dressed again gets new pieces)
+static func own_eyes(fig: KCharFigure, on: bool) -> void:
+	if fig == null:
+		return
+	for id: Variant in fig._live:
+		var mi := fig._live[id] as MeshInstance3D
+		if mi == null or not mi.has_meta("part"):
+			continue
+		var part: Dictionary = mi.get_meta("part")
+		var of_head := String(part.get("role", "")) in ["eyes", "eyebrows", "lashes", "teeth", "hair", "beard"] or String(part.get("slot", "")) == "head"
+		if not of_head:
+			continue
+		if on and not mi.has_meta("own_eyes"):
+			mi.set_meta("own_eyes", mi.cast_shadow)
+			if String(part.get("role", "")) in ["hair", "beard"] or String(part.get("slot", "")) == "head":
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			else:
+				mi.visible = false
+		elif not on and mi.has_meta("own_eyes"):
+			mi.cast_shadow = int(mi.get_meta("own_eyes")) as GeometryInstance3D.ShadowCastingSetting
+			mi.visible = true
+			mi.remove_meta("own_eyes")
 
 
 ## walk the leader by hand, seeing from its eyes (and back)
@@ -698,6 +733,11 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	for m_v: Variant in members:
 		var m: Node3D = m_v
 		m.call("step", dt, manual_vel if bool(m.get("manual")) else Vector3.ZERO)
+	if first_person and own_body and leader() != null:
+		own_eyes(leader().get("fig") as KCharFigure, true)
+		# the eye rides her head as her body moves it (a lunge carries it forward), eased so a step does not jolt it
+		var want := _eye_of(leader())
+		_eye_at = want if is_nan(_eye_at.x) or _eye_at.distance_to(want) > 1.5 else _eye_at.lerp(want, 1.0 - exp(-dt * 22.0))
 	# the carts being pulled: each follows the hands on its shafts, rolling only the way its wheels point
 	for h_v2: Variant in hauls:
 		var hp: Dictionary = h_v2
@@ -730,4 +770,21 @@ func _process(dt: float) -> void:
 ## the eyes of the one walked by hand (world), for a host's first-person camera
 func eye() -> Vector3:
 	var m := leader()
-	return ((m.call("feet") as Vector3) + Vector3(0.0, 1.62, 0.0)) if m != null else Vector3.ZERO
+	if m == null:
+		return Vector3.ZERO
+	if own_body and first_person:
+		return _eye_at if not is_nan(_eye_at.x) else _eye_of(m)
+	return (m.call("feet") as Vector3) + Vector3(0.0, 1.62, 0.0)
+
+
+## where a member's eyes are now: over and before her head's joint as her pose has it, before her the way she faces
+func _eye_of(m: Node3D) -> Vector3:
+	var fig := m.get("fig") as KCharFigure
+	var feet: Vector3 = m.call("feet")
+	if fig == null or fig.skeleton == null or fig._head < 0:
+		return feet + Vector3(0.0, 1.62, 0.0)
+	var sk := fig.skeleton
+	var xf := sk.global_transform if sk.is_inside_tree() else (m.transform * fig.transform * sk.transform)
+	var head := xf * sk.get_bone_global_pose(fig._head).origin
+	var yaw := float(m.get("yaw"))
+	return head + Vector3(0.0, EYE_UP * fig.size, 0.0) + Vector3(sin(yaw), 0.0, cos(yaw)) * EYE_FWD * fig.size
