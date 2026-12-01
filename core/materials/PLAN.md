@@ -2158,6 +2158,21 @@ colours); the Islanders' variant keys `patGableW2`, `patGableE2` and `patHinggi`
 aliases onto three `city*` families (Verge leaves them out); Ys gives `pipeRust` world UVs (2 m) in 79z, not in the
 vendored files.
 
+#### Delivered 2026-12-01 and processed: the first Meshy run (9 sets, 1024 px PNG)
+
+Generated through Meshy (gpt-image-2, the owner's credits) by `tools/textures/gen_meshy.py` from `PROMPTS-NEEDED.md`'s
+prompts in their 600-character form; processed by `tools/textures/batches/meshy-2026-12-01.json` and `-cards.json`; the
+prompts moved to `PROMPTS-archived.md` section 86. In the library, **not wired**:
+- `rock.ironstone.banded` (`biomes/compasshills`); `ground.cloudforest.litter`
+  (`biomes/rift` station 3); `bark.mangrove.tealsap` (`biomes/drownlands`); `ground.glass.trinitite` (`biomes/ancientsvalley`,
+  the `ground.glass` family; glossy, dark areas smoother).
+- `tile.dome.bannai` (Xanadu's domes, as a pattern sheet cropped to its period; its seam across stays 1.9, watch a long wall),
+  `patterns/jimjam/astral-silk-brocade` (`core/charactermodels`, Jimjam; check its crimson holds under the build's tint).
+- `cyber.plate.bronze` (`core/charactermodels`, the bronze cyber arms; metal 1, roughness 0.4; its panels read large at 0.25 m).
+- `plaster.voth.ochre` (`settlements/voth`, the common cantons' walls; tintable).
+- `card.rosette.night` (`biomes/rift` station 3, a 3 x 3 sheet).
+`card.web.chasmcable` (arachnoids) came back as orb webs on rope, off its prompt, and was not installed.
+
 #### Delivered 2026-11-28 and processed: Utari-Kuran totem triad, Cyber-Hayrant, Painted Men & Dzagh-Vardzi (15 sets, 1024 px PNG)
 
 Supplied by the owner (`tools/textures/batches/totem-kits-2026-11-28.json`, 8 prompts from section 72 plus 7 `.b`/`.c` alternates = 15 sets, processed via `tools/textures/process.py` and wired + packed into their five kits):

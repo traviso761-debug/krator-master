@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.909,
+    0.873
+   ],
+   "seam_before": [
+    1.043,
+    1.3
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.8,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "bark",
+  "id": "bark.mangrove.tealsap",
+  "metal": 0,
+  "roughness": 0.8,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "bark.mangrove.tealsap.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-9103-777f-844f-947642864e62), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the bark of a mangrove prop-root, dark grey-brown (#3a3430, #4a423a) and fairly smooth with fine lengthwise fissures and small raised corky lenticels, dusted in patches with dry white salt crust (#d8d6cc); crossing it on the diagonal, several narrow storm-checks and chafe scars where the bark has split open, and from each one a bright opaque turquoise-teal latex (#1fb3a8, #2fc8b8, darker #137a72 where it has dried) has wept and run down in thick beads and drips, pooling and drying into glossy crusts in the fissures below the scar. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: mangrove prop-root bark, dark grey-brown (#3a3430), fairly smooth with fine lengthwise fissures and small raised corky lenticels, patches of dry white salt crust; crossing it diagonally, narrow storm-checks and chafe scars where the bark split, each weeping bright opaque turquoise-teal latex (#1fb3a8, dried #137a72) in thick beads and drips, drying into glossy crusts in the fissures below. Full colour.",
+  "sha1": "65f6e5b5df7e8eec97d51679f037cbc9cd74d68c"
+ }
+}

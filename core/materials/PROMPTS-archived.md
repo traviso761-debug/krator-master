@@ -1670,3 +1670,78 @@ Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Caucasian Akhtamar-style architectural stone relief band built of warm apricot-rose volcanic tuff (#d6896b) framed top and bottom by dressed charcoal basalt mouldings (#34363c): deep crisp stone carving (~20 mm relief) of interlaced apricot and pomegranate vines enclosing roundels of seven-string panduri lutes, buried qvevri wine-amphorae, and inlaid polished emerald-nephrite cross medallions (#28865a) with golden skarn bosses (#d8a85a). Full colour: not tinted.
 ```
+
+---
+
+## 86. Delivered 2026-12-01 by Meshy (gpt-image-2, the owner's credits; `tools/textures/gen_meshy.py`'s first run)
+
+Sent in Meshy's 600-character form (`tools/textures/meshy-short.json` or the shortened boilerplate; the form sent is each set's `meta.json` `prompt_sent`); processed by `tools/textures/batches/meshy-2026-12-01.json` and `-cards.json`. In the library, **not wired**: each build takes its set at its next pack. The chasm-web card (card.web.chasmcable) came back off-prompt (orb webs on rope) and stays owed.
+
+`rock.ironstone.banded` (the jet-black banded-ironstone tors, the `lodestonespire` crags, the station 2 scarp and the gorge's
+river palisades: the `rock.ironstone` and `rock.banded` families, under the `banded-ironstone` KSTRATA recipe; the stand-ins now are
+`rock.hematite.mirror` and `rock.gneiss.banded`; full colour; 2.4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on rock face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a weathered outcrop of banded iron formation, the bands running roughly horizontally across the whole frame: dense iron-black magnetite and steel-grey specular hematite bands (#1c1d21, #2e3036, #44474e) with a faint metallic grain, alternating with blood-red to brick-red jasper and chert bands (#8a2a22, #a8402e) and thinner pale grey chert seams (#9a8e86), the bands from a few millimetres to several centimetres thick, gently wavy, pinching and swelling, with one or two small tight crumpled folds; a few hairline joints crossing the bands at right angles, rust-brown and ochre staining (#8a4a26, #a8742e) bleeding down from them, the surface rough-weathered rather than polished. Full colour: not tinted.
+```
+- Delivered 2026-12-01: `rock.ironstone.banded`.
+
+`ground.cloudforest.litter` (band B's floor, 1.5-1.9 km in the cloud core: wet litter and moss under the comb frills and the old
+stock; the stand-in now is the `ground.moss` family (`ground.moss002`); full colour (the Rift's ground families keep 1.0); 3 m a
+tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the sodden floor of a high cloud forest, a thick layer of wet fallen leaves, small twigs and fine hanging-lichen threads matted together with low cushions of grey-green and moss-green moss (#4e6a3e, #7c8a70), the leaves dark brown and grey-brown and half rotted (#5a4a36, #6a5a40), scattered among them small fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some fresh and some wilted brown, tiny clear water droplets beaded on the moss and the fins, dark wet soil (#2e2a22) showing in a few gaps. Damp, cool, matte. Full colour: not tinted.
+```
+- Delivered 2026-12-01: `ground.cloudforest.litter`.
+
+`bark.mangrove.tealsap` (the prop-root and trunk bark of the teal-sap nickel mangroves, `verdigrismangrove`, on the shoal and
+skerry stations, weeping latex from storm scars; the stand-in now is `bark.prismgum` tinted #24b8b0; full colour; about 1 m a
+tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the bark of a mangrove prop-root, dark grey-brown (#3a3430, #4a423a) and fairly smooth with fine lengthwise fissures and small raised corky lenticels, dusted in patches with dry white salt crust (#d8d6cc); crossing it on the diagonal, several narrow storm-checks and chafe scars where the bark has split open, and from each one a bright opaque turquoise-teal latex (#1fb3a8, #2fc8b8, darker #137a72 where it has dried) has wept and run down in thick beads and drips, pooling and drying into glossy crusts in the fissures below the scar. Full colour: not tinted.
+```
+- Delivered 2026-12-01: `bark.mangrove.tealsap`.
+
+`tile.dome.bannai` (the domes' and drums' glazed brick, laid in banna'i pattern: the Pleasure Dome, the temples' drums; 2 m a
+tile; full colour; the glazed class, so its normals are packed at 8 bits on the web):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a Persian banna'i wall of small fired bricks laid in running bond with thin pale mortar joints, about a third of the bricks glazed in deep turquoise and cobalt blue and the rest left plain warm buff, the glazed bricks set to form a repeating angular geometric pattern of interlocking squares and stepped diamonds; the glaze slightly uneven with fine crazing and a few chipped corners showing the buff body beneath, the plain bricks a little rough and sandy. Full colour: turquoise #2aa3a0, cobalt #1f3f8a, buff brick #c9a77a, mortar #d8cdb8.
+```
+- Delivered 2026-12-01: `tile.dome.bannai (processed as a pattern sheet: cropped to its period)`.
+
+#### `patterns/jimjam/astral-silk-brocade`
+- Used by: `jimjam.py` (`raja_concordance`, *Wanderer* astronomical schools). Full colour.
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Indian-astral woven silk brocade panel: deep vermilion-crimson (#9a1e22) and saffron-gold (#d89c28) silk ground woven with repeating geometric astrolabe medallions, eight-pointed lotus stars, and delicate golden orbital arcs in metallic gold thread (#e2be58) and alabaster cream (#ece6d4), fine silk weft sheen throughout. Full colour.
+```
+- Delivered 2026-12-01: `patterns/jimjam/astral-silk-brocade`.
+
+`cyber.plate.bronze` (the bronze pair's machined armour plate, `mod_arms_cyber`'s plate; the stand-in now is the synthesized bronze over
+`metal.steel.hammered`; full colour, metal; 0.25 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of machined bronze armour plate (#b08d57), the whole image about 25 cm across, a satin finish with fine circular machining marks, thin engraved panel lines in a loose grid about 6 to 8 cm apart, a few small countersunk screw heads about 4 mm across, dark brown oxidation (#4a3318) settled in the panel lines, and edge wear along the panel lines showing brighter polished bronze (#d2ad72). Metal. Full colour: not tinted.
+```
+- Delivered 2026-12-01: `cyber.plate.bronze`.
+
+`plaster.voth.ochre` (thick lime plaster walls of the common cantons and the Foreign canton, replacing `int_ashlar` and `int_stucco`; the
+stand-ins now are `stone.sandstone.ashlar` and `plaster.white_stucco_02`; tintable; 3 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an interior wall of thick hand-trowelled lime plaster over stone, broad soft trowel sweeps, faint hairline cracks, a few shallow chips showing coarse plaster beneath, a light bloom of grey volcanic ash settled in the hollows; a pale warm grey with no strong hue. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
+```
+- Delivered 2026-12-01: `plaster.voth.ochre`.
+
+`ground.glass.trinitite` (the vitrified floors of the seven blast basins, the `ground.glass` family; the stand-in now is `ground.obsidian`;
+full colour; 4 m a tile):
+```
+Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: ground fused into glass by an enormous heat, like trinitite: a continuous glassy crust of dark green-black melt glass (#1e2a22) with deeper bottle-green (#2f4a34) and olive (#4c5a3a) swirls where it flowed, its glossy surface pocked with small round gas bubbles and burst blisters from 2 mm to 2 cm across, fine crazing over the whole surface, and the crust cracked into irregular flat plates 20 to 60 cm across by thin dark fissures, the plate edges a little paler and frostier grey-green (#7e8f7a) where the glass has spalled, a few half-melted pale sand grains and dark slag inclusions. No plants. Full colour: not tinted.
+```
+- Delivered 2026-12-01: `ground.glass.trinitite`.
+
+`card.rosette.night` (the night rosette: 1-2 m furred rosettes on the crest's ledges, open by day and closed into a ball at
+night by the host clock; not built yet, so nothing stands in; full colour (black-violet with red veins); a sheet of nine
+cut-outs, six open and three closed):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject: the leaves are so dark a violet they read as black, never bright purple or pink; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: the top two rows, six open alpine rosettes seen straight down from above, each a flat radial rosette of twenty to thirty broad lance-shaped fleshy leaves, the leaves black-violet (#1e1622, #2a1a2e, #3a2240) with a network of dark blood-red veins (#8a1e2a), their edges and undersides thickly furred with silver-white hair (#c8c6cc) that shows as a pale rim round every leaf, a tight silver-haired bud at the centre; the bottom row, three of the same rosettes closed for the night, every leaf folded up and inward into a tight round ball so only the silver-furred leaf backs show, a hint of black-violet between them. Full colour: not tinted. No text, no border, no watermark.
+```
+- Delivered 2026-12-01: `card.rosette.night (cards.py, a 3 x 3 sheet, anchor none)`.
+
