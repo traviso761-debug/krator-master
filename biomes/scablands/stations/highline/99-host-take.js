@@ -13,10 +13,10 @@ const gcs=(s,d,dy)=>{const C=HLC;s=clamp(s,0,C.len);let k=1;while(k<C.cum.length
  const x=a[0]+(b[0]-a[0])*t-tz*(d||0),z=a[1]+(b[1]-a[1])*t+tx*(d||0);return[x,terrainH(x,z)+(dy||0),z];};
 const L0=LINE[Math.floor(LINE.length*.6)]||[600,300],L1=LINE[Math.floor(LINE.length*.3)]||[600,-900];
 // the wrack's thickest drift on the line (the view frames it), and a container
-const WD=(function(){let best=WRACK[0]||{x:L0[0],z:L0[1]},bn=-1;for(let i=0;i<WRACK.length;i+=3){let n=0;for(const q of WRACK)if(Math.abs(q.x-WRACK[i].x)<40&&Math.abs(q.z-WRACK[i].z)<40)n++;if(n>bn){bn=n;best=WRACK[i];}}return best;})();
+const WRACKAT=(function(){let best=WRACK[0]||{x:L0[0],z:L0[1]},bn=-1;for(let i=0;i<WRACK.length;i+=3){let n=0;for(const q of WRACK)if(Math.abs(q.x-WRACK[i].x)<40&&Math.abs(q.z-WRACK[i].z)<40)n++;if(n>bn){bn=n;best=WRACK[i];}}return best;})();
 // the longest hulk (its view: from down the slope and off its bow or stern, over it, the hull heeled toward the eye)
 const HK=HULKS.slice().sort((a,b)=>b.L-a.L)[0]||null;
-const WC=WRACK.find(r=>r.kind==='container'&&Math.hypot(r.x-L0[0],r.z-L0[1])<1500)||WRACK.find(r=>r.kind==='container')||WD;
+const WC=WRACK.find(r=>r.kind==='container'&&Math.hypot(r.x-L0[0],r.z-L0[1])<1500)||WRACK.find(r=>r.kind==='container')||WRACKAT;
 const PLACE3=(function(){const S={cone:[0,0],steppe:[0,0],bar:[0,0]},bs={cone:-1e9,steppe:-1e9,bar:-1e9};
  for(let z=-2700;z<=2700;z+=40)for(let x=-2700;x<=2700;x+=40){const ld=BIO.lodD(x,z),Z=NSEMIARID.zones(x,z);
   const v={cone:FIELD.bed(x,z)*FIELD.silt(x,z)*(Z.desert+Z.steppe)-ld/3000,steppe:(1-FIELD.bed(x,z))*Z.steppe-ld/3000,bar:FIELD.bar(x,z)*(1-FIELD.scour(x,z))-ld/3000};
@@ -24,7 +24,7 @@ const PLACE3=(function(){const S={cone:[0,0],steppe:[0,0],bar:[0,0]},bs={cone:-1
 const VIEWS={
  'From afar':[3300,terrainH(3000,3000)+420,3300,-300,760,-300],
  'The high line from below':look(L0[0]-260,L0[1]+90,3,L0[0]+40,L0[1]-30,6),
- 'The wrack line and its rafted wreckage':look(WD.x-30,WD.z+22,4,WD.x,WD.z,1),
+ 'The wrack line and its rafted wreckage':look(WRACKAT.x-30,WRACKAT.z+22,4,WRACKAT.x,WRACKAT.z,1),
  'A container stranded on the line':look(WC.x-14,WC.z+10,3,WC.x,WC.z,1),
  'A hulk on the high line':HK?(()=>{const g=terrainH,e=4,gx=(g(HK.x+e,HK.z)-g(HK.x-e,HK.z))/(2*e),gz=(g(HK.x,HK.z+e)-g(HK.x,HK.z-e))/(2*e),gl=Math.hypot(gx,gz)||1,
   fx=Math.sin(HK.heading),fz=Math.cos(HK.heading),cx=HK.x+fx*HK.L*.5-gx/gl*HK.L*.9,cz=HK.z+fz*HK.L*.5-gz/gl*HK.L*.9,y0=g(HK.x,HK.z);

@@ -17,8 +17,8 @@ const gcs=(s,d,dy)=>{const C=HLC;s=clamp(s,0,C.len);let k=1;while(k<C.cum.length
 const L0=LINE[Math.floor(LINE.length*.62)]||[-700,600],L1=LINE[Math.floor(LINE.length*.82)]||[-700,1800];
 const TREES=NWLOW.TREES,SILT_T=TREES.filter(T=>T.overlay==='silt'),ROCK_T=TREES.filter(T=>T.overlay==='rock');
 // the wrack's thickest drift on the line (the view frames it), and a container among the trees
-const WD=(function(){let best=WRACK[0]||{x:L0[0],z:L0[1]},bn=-1;for(let i=0;i<WRACK.length;i+=3){let n=0;for(const q of WRACK)if(Math.abs(q.x-WRACK[i].x)<40&&Math.abs(q.z-WRACK[i].z)<40)n++;if(n>bn){bn=n;best=WRACK[i];}}return best;})();
-const WC=(function(){let best=null,bs=-1;for(const r of WRACK){if(r.kind!=='container')continue;let n=0;for(const T of SILT_T)if(Math.abs(T.x-r.x)<30&&Math.abs(T.z-r.z)<30)n++;const s=n-Math.hypot(r.x-L0[0],r.z-L0[1])/400;if(s>bs){bs=s;best=r;}}return best||WD;})();
+const WRACKAT=(function(){let best=WRACK[0]||{x:L0[0],z:L0[1]},bn=-1;for(let i=0;i<WRACK.length;i+=3){let n=0;for(const q of WRACK)if(Math.abs(q.x-WRACK[i].x)<40&&Math.abs(q.z-WRACK[i].z)<40)n++;if(n>bn){bn=n;best=WRACK[i];}}return best;})();
+const WC=(function(){let best=null,bs=-1;for(const r of WRACK){if(r.kind!=='container')continue;let n=0;for(const T of SILT_T)if(Math.abs(T.x-r.x)<30&&Math.abs(T.z-r.z)<30)n++;const s=n-Math.hypot(r.x-L0[0],r.z-L0[1])/400;if(s>bs){bs=s;best=r;}}return best||WRACKAT;})();
 // the places the views look for: the youngest and the oldest silt stands near the spine, the rock's floor, the bars, the hills
 const PLACE=(function(){const S={young:[1500,800],old:[L0[0]+150,L0[1]],rock:[STRAIT.x,STRAIT.z],bar:[FAN.x,FAN.z],hills:[-1800,800]},bs={young:-1e9,old:-1e9,rock:-1e9,bar:-1e9,hills:-1e9};
  for(let z=-2700;z<=2700;z+=40)for(let x=-2700;x<=2700;x+=40){const ld=BIO.lodD(x,z)/3000,sk=OVK?OVK.siltK(x,z):FIELD.silt(x,z),rk=OVK?OVK.rockK(x,z):FIELD.rock(x,z),yd=FIELD.yearsDry(x,z);
@@ -29,7 +29,7 @@ const viewT=(T,dist,h,lookK,fb)=>{if(!T)return fb;const a=Math.atan2(950,1100)+.
 const VIEWS={
  'From afar':[3300,eyeH(2900,2900)+420,3300,-500,860,-300],
  'The high line from below':look(L0[0]+260,L0[1]+90,3,L0[0]-40,L0[1]-30,8),
- 'The wrack line among the young trees':look(WD.x+30,WD.z+22,3,WD.x,WD.z,1),
+ 'The wrack line among the young trees':look(WRACKAT.x+30,WRACKAT.z+22,3,WRACKAT.x,WRACKAT.z,1),
  'A container in the young forest':look(WC.x+14,WC.z+10,2.5,WC.x,WC.z,1),
  'Along the high line':look(L1[0]+40,L1[1]+60,14,L0[0],L0[1],2),
  'Young forest on the old bed':look(PLACE.young[0]+70,PLACE.young[1]+45,3,PLACE.young[0]-20,PLACE.young[1]-15,7),
