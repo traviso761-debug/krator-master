@@ -284,6 +284,85 @@
     "views": 7
    }
   },
+  "biomes/greenstep/dist/greenstep-rilleforge.html": {
+   "packs": {
+    "greenstep": [
+     "begonia",
+     "fern",
+     "grass",
+     "ground.grass",
+     "ground.moss",
+     "ground.redsoil",
+     "groundDetail",
+     "mossH",
+     "rock",
+     "sedge"
+    ],
+    "shigh": [
+     "bark.ribbed",
+     "bark.rind",
+     "bark.scars",
+     "bark.wrung",
+     "fern",
+     "leaf.groundsel",
+     "leaf.moss",
+     "leaf.small"
+    ],
+    "swlowlands": [
+     "bk.furrow",
+     "bk.pale",
+     "lance",
+     "oakleaf",
+     "veil"
+    ]
+   },
+   "record": {
+    "at": "2026-12-01",
+    "carried": {
+     "greenstep": 14,
+     "shigh": 21,
+     "swlowlands": 42
+    },
+    "command": "build.py --station rilleforge",
+    "compile": "compiled",
+    "drawn": {
+     "greenstep": [
+      "begonia",
+      "fern",
+      "grass",
+      "ground.grass",
+      "ground.moss",
+      "ground.redsoil",
+      "groundDetail",
+      "mossH",
+      "rock",
+      "sedge"
+     ],
+     "shigh": [
+      "bark.ribbed",
+      "bark.rind",
+      "bark.scars",
+      "bark.wrung",
+      "fern",
+      "leaf.groundsel",
+      "leaf.moss",
+      "leaf.small"
+     ],
+     "swlowlands": [
+      "bk.furrow",
+      "bk.pale",
+      "lance",
+      "oakleaf",
+      "veil"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator biome — Greenstep",
+    "views": 8
+   }
+  },
   "biomes/greenstep/dist/greenstep.html": {
    "packs": {
     "greenstep": [

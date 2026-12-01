@@ -153,7 +153,10 @@ def page_row():
                                   if p.endswith('.html') and '/dist/' in p)
             except (OSError, ValueError):
                 outs = []
-            got = sorted(p for p, r in rows.items() if r['record'].get('command') == me) or [p for p in outs if p in rows]
+            # both: a page recorded under its own command ('build.py --target roketstad') is still this command's when it writes it
+            # too (Highlands' plain build.py writes highlands.html and roketstad.html: Stage 8, 2026-12-01, roketstad carried all
+            # 61 nhighlands families after the consolidated rebuild, since only highlands.html's row was read)
+            got = sorted(set(p for p, r in rows.items() if r['record'].get('command') == me) | set(p for p in outs if p in rows))
             lack = [p for p in outs if p not in rows]
             if got and lack:
                 sys.exit('matlib_pack: this command writes %s, but page-packs.json records only %s: record the rest too '
