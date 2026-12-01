@@ -1,5 +1,15 @@
 # Pinnacle: known issues
 
+- [ ] **2026-11-30: the page's plan is not the baked plan** (verify: "baked 406fd308, made here 85e2218e"; before the
+      re-cut 6061ab9b against 06dfccac). Only the Shade-Coyote Canyon link parts: from its point 10907 (x 409,960,
+      z -298,733) to its end, its heights 1-2 cm apart and one point more on the page. Ruled out: the rasters (the page's
+      canvas decode equals the PNGs' bytes), the JS engine (bake_sites.py's own script run in Chromium gives the node
+      bake's 406fd308), the landform records' placement order, the relief and micro versions, the towns. Found: the land
+      without roads (WORLD.Hbare) differs by up to 9 cm there at every minWave, and the coast of water body 16 (level
+      -392.7 m, 8 islets, x 405-477 km) differs (c 1.54 against 1.76 at 411318,-301452; 9045 against 9044 shore texels)
+      while its samplers (rock, wet, temp, channel, geology) read the same on both. The cause inside the coast build is
+      not found yet. The highways check passes (0 off the ground, steepest 8.0 %).
+
 - [ ] **The flora's spacing across tile edges fails once here** (verify, 2026-11-12: 1 of 294 trees inside a stronger
       tree's keep-clear, at -167295,8241, 49 m from a tile edge). A core/world bug: `85-world-flora.js` places the
       neighbouring cells only within `MARGIN` (64 m) of a tile, but a cell's tree is jittered up to a whole cell (165 m in

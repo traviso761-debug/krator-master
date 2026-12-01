@@ -45,8 +45,9 @@ REGION = r"""(neg)=>{const R=[],M=WORLD_DATA.meta,F=M.frame,S=(M.sites||[])[0],b
    if(!(WORLD.kitW(HJ,x,z)>.5))bad.push('the hyperjungle kit weighs '+WORLD.kitW(HJ,x,z).toFixed(2)+' there');}}
  R.push({name:'the region: the site where the cut put it, on dry land in the savage hyperjungle, its kit growing there',ok:!bad.length,
   detail:bad.length?bad.join('; '):S.name+' ('+S.id+') at px '+S.px+','+S.py+' (the frame\'s origin px '+F.origin_px+'); '+WORLD.biomeAt(S.x,S.z).name+', the hyperjungle kit weighs '+WORLD.kitW(HJ,S.x,S.z).toFixed(2)});
- /* the partners: each at its pixel, inside the cut (the negative reads Coyote Canyon 40 km east, out of the box) */
- const want={ski7uk8fjc:[918,698],sghb3jlsk5:[1026,760],s1kaqxmg10:[1049,736],s5c6ysqazg:[1060,831],skukf2qmmq:[1049,841],
+ /* the partners: each at its pixel, inside the cut (the negative reads Coyote Canyon 40 km east, out of the box).
+    Port Goto at the final model's 920,703 (moved from 918,698 by the scale model's re-run; re-cut 2026-11-30) */
+ const want={ski7uk8fjc:[920,703],sghb3jlsk5:[1026,760],s1kaqxmg10:[1049,736],s5c6ysqazg:[1060,831],skukf2qmmq:[1049,841],
   s2199308wr:[996,870],soksvzt1h9:[1265,500],slfozs6c7z:[1085,683]},bad2=[],lines=[];
  for(const id in want){const T=(M.sites||[]).find(s=>s.id===id);if(!T){bad2.push('no site '+id);continue;}
   const x=neg==='partner'&&id==='soksvzt1h9'?T.x+40000:T.x;

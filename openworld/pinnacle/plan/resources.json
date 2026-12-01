@@ -301,13 +301,13 @@
    }
   },
   "farm": {
-   "mean": 0.293,
-   "good_km2": 8912,
-   "best_km2": 4272,
+   "mean": 0.265,
+   "good_km2": 7792,
+   "best_km2": 3632,
    "peak": {
-    "score": 0.985,
-    "x": 436000,
-    "z": -318000
+    "score": 0.966,
+    "x": 44000,
+    "z": 258000
    }
   },
   "placers": {
@@ -380,16 +380,6 @@
    "why": "warm, watered, flat and deep-soiled (Aw)"
   },
   {
-   "id": "res-farm-60-54",
-   "kind": "farm",
-   "family": "farmland",
-   "x": 60000,
-   "z": 54000,
-   "score": 0.82,
-   "label": "Farmland: the best (82%, 1396 mm, 29 °C)",
-   "why": "warm, watered, flat and deep-soiled (Am)"
-  },
-  {
    "id": "res-farm-4-358",
    "kind": "farm",
    "family": "farmland",
@@ -400,13 +390,23 @@
    "why": "warm, watered, flat and deep-soiled (XA)"
   },
   {
+   "id": "res-farm-92-286",
+   "kind": "farm",
+   "family": "farmland",
+   "x": 92000,
+   "z": 286000,
+   "score": 0.8,
+   "label": "Farmland: the best (80%, 1020 mm, 30 °C)",
+   "why": "warm, watered, flat and deep-soiled (Aw)"
+  },
+  {
    "id": "res-farm-12-82",
    "kind": "farm",
    "family": "farmland",
    "x": 12000,
    "z": 82000,
-   "score": 0.8,
-   "label": "Farmland: the best (80%, 1475 mm, 29 °C)",
+   "score": 0.77,
+   "label": "Farmland: the best (77%, 1475 mm, 29 °C)",
    "why": "warm, watered, flat and deep-soiled (Am)"
   },
   {
