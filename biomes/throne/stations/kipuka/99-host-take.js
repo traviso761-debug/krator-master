@@ -32,7 +32,7 @@ const VIEWS={
  'Lava casts at the forest\'s edge':(function(){for(let k=0;k<12;k++){const d=40+k*6,V=across(RIM[0]+Math.sin(RIMA)*d,RIM[1]-Math.cos(RIMA)*d,RIMA-.4,90+k*6,2.5,4);
    if(!REG.some(r=>r.key==='cast'&&Math.hypot(r.x-V[0],r.z-V[2])<(r.r||0)+4))return V;}return across(RIM[0]+Math.sin(RIMA)*40,RIM[1]-Math.cos(RIMA)*40,RIMA-.4,90,2.5,4);})(),
  /* the rille (47): from its rim, looking down its middle */
- 'The rille (the tube\'s fallen roof)':(function(){if(!RILLE)return[0,gh(0,0,30),0,100,gh(100,0,0),0];   /* ?rille=0 */const S=RILLE.spans[0],P=TUBE.pts;let s=0,a=P[0],b=P[1];const m=(S.s0+S.s1)/2;
+ 'The rille (the fallen roof of the tube)':(function(){if(!RILLE)return[0,gh(0,0,30),0,100,gh(100,0,0),0];   /* ?rille=0 */const S=RILLE.spans[0],P=TUBE.pts;let s=0,a=P[0],b=P[1];const m=(S.s0+S.s1)/2;
   for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(s+d>=m){a=P[i-1];b=P[i];break;}s+=d;}
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,cx=a[0]-dz/l*(RILLE.w+14)-dx/l*40,cz=a[1]+dx/l*(RILLE.w+14)-dz/l*40;
   return[cx,gh(cx,cz,14),cz,a[0]+dx/l*60,gh(a[0]+dx/l*60,a[1]+dz/l*60,-6),a[1]+dz/l*60];})(),

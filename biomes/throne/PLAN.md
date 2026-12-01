@@ -59,7 +59,7 @@ fragments no station overrides, so every page takes it the same way; each piece 
   kipuka's 'nothing rooted under the water' check skips a moss skirt on a hyperjungle giant's buttress (on bark, not rooted: a 200 m tree's
   buttresses reach over a stream's bank). **The rille** (KRELIEF.tube and KRELIEF.tubeRille, `38`/`38b` in `terrain`): over the tube's middle and
   lower reach (52-70% of its length) its roof has fallen, a trench down to its floor between the skylights (the pit chain); the view 'The rille
-  (the tube's fallen roof)'; `?rille=0` none. **The caldera's floor:** the lake's overflow, eleven years old, 1.5 Mm3 from its far lip (away from
+  (the fallen roof of the tube)' (no apostrophe in a view name: check_views); `?rille=0` none. **The caldera's floor:** the lake's overflow, eleven years old, 1.5 Mm3 from its far lip (away from
   the breach), the pit walled off for the bake; 1.7 s at load; a check with a negative.
   **Left, and why:** the tube's surface (station 11 is underground: its surface shows only through the skylights, and a flow over it would move the
   skylights' rims and every check on them for nothing seen); lava steps (KRELIEF has no step form yet: a core addition).
