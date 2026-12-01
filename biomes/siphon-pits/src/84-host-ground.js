@@ -60,7 +60,10 @@ const LAYERS={
  pitfloor:[['rock.basalt.polygonal','vGL.x',.75,'column tops on the rim'],['rock.basalt.vesicular','vGL.y',.85,'talus'],['cloth.felt','vGL.z',.75,'siphon felt (stand-in: cloth.felt, tinted by the paint)','_gT'],['ground.sinter','vGL.w',.85,'sinter on the hot ground']],
  polynya:[['rock.loess','vGL.x',.75,'loess (the bluff\'s risers)'],['ground.wadi.cobble','vGL.y',.8,'the beach\'s shingle'],['ground.terrace.field','vGL.z',.85,'the fields'],['ground.tundra','vGL.w*0.7',.55,'turf']],
  arete:[['rock.basalt.polygonal','vGL.x',.75,'column tops'],['rock.basalt.vesicular','vGL.y',.85,'breccia'],['ground.snow.drift','vGL.z',.85,'drifted snow'],['ground.lichen.crust','vGL.w*0.6',.5,'lichen']]}[SKEY];
-if(USE_KG)KGROUND.hook(MAT_GROUND,{key:'siphon-'+SKEY+'-ground',at:'/*KGROUND*/',relief:KG_RELIEF?{bump:.075,cavity:.8,mesh:1}:null,layers:
+/* the polynya's ground takes 17 texture units with its four layers on plain samplers (the fog's mist, the rain's cover, the snow that
+   lies, the horizon's two, the strata's two, the detail, the noise, the map, the shadow): on a GPU of 16 (the Arc lane) its program
+   never linked and the ground did not draw (Stage 8's verify, 2026-12-01). KGROUND's array puts the four in one unit (14) */
+if(USE_KG)KGROUND.hook(MAT_GROUND,{key:'siphon-'+SKEY+'-ground',at:'/*KGROUND*/',array:SKEY==='polynya'?true:undefined,relief:KG_RELIEF?{bump:.075,cavity:.8,mesh:1}:null,layers:
  LAYERS.map(l=>KGROUND.layer('siphon',l[0],{w:l[1],amt:l[2],gain:1.0,tint:l[4]||'vec3(1.0)',name:l[3]})).concat(
  SKEY==='scarp'||SKEY==='arete'?[{kind:'clast',w:'gSteep*0.85',amt:.7,proj:'tri',size:.8,matrix:.12,matrixColor:0x3e3a38,sub:.2,fleck:0,jitter:.9,vary:.35,palette:[0x4a4644,0x56524e,0x3e3a38,0x625c56,0x4e4844],seed:9842,name:'talus'}]:[])});
 // THE GROUND MESH: N x N quads over the page's square; the Arete's rows warped toward the edge

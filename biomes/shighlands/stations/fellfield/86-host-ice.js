@@ -30,7 +30,9 @@ const ICE=(function(){if(new URLSearchParams(location.search).get('ice')==='0')r
    const gs=smooth(.9,1,Math.abs(Math.sin(u*9+s*.004)))*smooth(.35,.8,f)*.5;for(let q=0;q<3;q++)c[q]=c[q]+(GRIT[q]-c[q])*gs;
    col[o*3]=c[0];col[o*3+1]=c[1];col[o*3+2]=c[2];}
   const k=Math.floor(s/lam);if(k!==lastK){crev++;lastK=k;}}
- const idx=[];for(let r=0;r+1<rows;r++)for(let j=0;j<N;j++){const a=r*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ /* wound up: a row runs down the flow (t), a column across it to the left (n = (-tz, tx)), and n x t points up (a, b, a+1 was t x n,
+    every face toward the ground: the inside-out check, Stage 8's verify 2026-12-01) */
+ const idx=[];for(let r=0;r+1<rows;r++)for(let j=0;j<N;j++){const a=r*(N+1)+j,b=a+N+1;idx.push(a,a+1,b,b,a+1,b+1);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
  g.setIndex(idx);g.computeVertexNormals();
  const L=typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed?KMAT.packed('shigh','ice.glacier'):null,map=L?KMAT.textures(L,{aniso:8}).map:null;

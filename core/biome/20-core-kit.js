@@ -1009,7 +1009,11 @@ BIO.guardNegatives=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare
  const fake={userData:{card:{base:'top',once:true}}};
  R.push({name:'a library fern on a frond with no base',failed:!!cardWhy(fake,{lib:'card.fern',plants:1,anchor:'bottom'}),detail:'the card guard on a made-up slot'});
  R.push({name:'a one-plant card cut into a sheet\'s cells',failed:!!cardWhy({userData:{card:{kind:'clump'},cells:true}},{lib:'card.broadleaf',plants:1,anchor:'center'}),detail:'the card guard on a made-up slot'});
- {const T=BIO.host.THREE;if(T&&o.ground){const g=new T.PlaneGeometry(4,4);g.rotateX(Math.PI/2);const fk=new T.Mesh(g,new T.MeshLambertMaterial());fk.position.set(0,o.ground(0,0)+2,0);
+ /* the disc stands 2 m over the highest ground AS DRAWN under it (a metre grid), the height BIO.insideOut measures against
+    (2026-12-01: placed 2 m over the defined ground at the origin, batteredisle's plug, drawn rock, stood higher than the disc, and on
+    shighlands' Shumar the ground climbs more than 2 m across it, so the probe never counted it and the negative passed) */
+ {const T=BIO.host.THREE;if(T&&o.ground){const g=new T.PlaneGeometry(4,4);g.rotateX(Math.PI/2);const fk=new T.Mesh(g,new T.MeshLambertMaterial()),gd=BIO.drawnGround(o.ground);
+  let gy=-Infinity;for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const y=gd(x,z);if(isFinite(y))gy=Math.max(gy,y);}fk.position.set(0,(isFinite(gy)?gy:0)+2,0);
   R.push({name:'a made-up disc 2 m up, wound toward the ground',failed:BIO.insideOut({ground:o.ground,meshes:[fk]}).length===1,detail:'the inside-out probe'});}}
  {const T=BIO.host.THREE;if(T){const sm=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshLambertMaterial(),1),c=new T.Color(0x161618).convertSRGBToLinear();   /* as BIO.put stores it */
   sm.instanceColor=new T.InstancedBufferAttribute(new Float32Array([c.r,c.g,c.b]),3);sm.material.userData.bio={kind:'item',key:'sail'};
@@ -1020,8 +1024,13 @@ BIO.guardNegatives=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare
  /* the stem negative needs stem-held clumps the audit judges at 0.4 m: lifted 6 m, every low shrub on the ground counts, so a.stemmed
     alone let pages whose stem-held clumps all stand under 2 m (highrift, siphon-pits, slabfields: 14 pages of Stage 8's verify) push a
     negative over none, which "failed" nothing (0 of 0). Nothing to lift: no negative, as the stem check itself is then not listed */
+ /* ALONG A STEM (2026-12-01, Stage 8's verify: seouterwall's Mirror Scarp): a clump on an upright rod (the thorn's canes) lifted along
+    the rod stays on it, so "0 of 16 miss". The clumps are also pushed 0.4 m sideways; the negative fails as it must when either move
+    loses them (a twig lies along at most one of the two) */
  if(!a.note&&a.stemmed){const s=BIO.attachAudit(Object.assign({},o,{offset:[0,.4,0]}));
-  if(s.stemmed)R.push({name:'every stem-held clump lifted 0.4 m off its twig',failed:s.stemFloat/s.stemmed>mx,detail:s.stemFloat+' of '+s.stemmed+' miss'});}
+  if(s.stemmed){const miss=x=>x.stemmed&&x.stemFloat/x.stemmed>mx;let f=miss(s),d=s.stemFloat+' of '+s.stemmed+' miss';
+   if(!f){const w=BIO.attachAudit(Object.assign({},o,{offset:[.4,0,0]}));f=miss(w);d+='; pushed 0.4 m sideways '+w.stemFloat+' of '+w.stemmed;}
+   R.push({name:'every stem-held clump lifted 0.4 m off its twig',failed:f,detail:d});}}
  const b=BIO.attachAudit(Object.assign({},o,{rangeK:4}));
  if(!b.note&&b.paired>0)R.push({name:'every card reaching four times its range',failed:b.lodShare>mx,detail:(b.split+b.outrange)+' of '+(b.audited-b.floating)+' switch apart'});
  return R;};

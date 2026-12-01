@@ -515,7 +515,7 @@
     "biomes/siphon-pits/src/60-biome-siphon-place.js": "129796f26f3f29171bd2f22cbf09eac9655c83a8509e170c59929b221cc3dcb0",
     "biomes/siphon-pits/src/70-biome-siphon.js": "f67588cf011d8a96b76bf3c44e81afdee592e54e47543d73a6d815dc62f227ba",
     "biomes/siphon-pits/src/80-host-plan.js": "d9ccc35f63cca1ef9ecdab6fd8aada3e9ddd02a1c36e1a8405575df51f633b96",
-    "biomes/siphon-pits/src/84-host-ground.js": "fe5283ee4ca3ab950b3f2a7e161d72f69e40766771cd70445578fdcd0c979a08",
+    "biomes/siphon-pits/src/84-host-ground.js": "3b62b66970edb9b67d808ad6ca2cd78742e3dea7839de2cd1e4f0448dde51c63",
     "biomes/siphon-pits/src/85-host-far.js": "804d53e4a7c29b2d1b7961c8c7efbdc6f4d5f16ac354a3f67e2e2e71c194b47f",
     "biomes/siphon-pits/src/88-host-place.js": "ed69ff63654a4911a9a7a23525ef79e91781dc0eceb832cef4f0178d5261f070",
     "biomes/siphon-pits/src/89-host-sky.js": "7c9f878c343c20be8b7d3d3cf9a43948bf89a21031f674b197be002383839bc7",
@@ -565,7 +565,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -648,7 +648,7 @@
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
     "kits/fauna/krator-fauna-wild.js": "e11125e9fa646e6d3638d159b332b8daf8968e5f81332bf5dadbfec67ba33273",
     "kits/fauna/krator-fauna-xeno.js": "bf188fb40fead45a00ad74747a1f84ae8118b4ee6621b89f0b39f42a96851452",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -659,10 +659,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "6f3454b7b1a62fb29fe3d733dfc153ae2f5af5dec2b8508eeb108fefbf1250c4"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "aefa2933777d1f66c0abf298eaf605730679c73dd87cc5c24ddf804d80bdcd93"
    },
    "outputs_raw": {
-    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "6f3454b7b1a62fb29fe3d733dfc153ae2f5af5dec2b8508eeb108fefbf1250c4"
+    "biomes/siphon-pits/dist/siphon-pits-polynya.html": "aefa2933777d1f66c0abf298eaf605730679c73dd87cc5c24ddf804d80bdcd93"
    }
   },
   "build.py --station scarp": {

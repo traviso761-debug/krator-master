@@ -1,5 +1,95 @@
 {
  "pages": {
+  "biomes/slabfields/dist/slabfields-halves.html": {
+   "packs": {
+    "oidong": [],
+    "siphon-pits": [],
+    "slabfields": [
+     "blockRock",
+     "fern",
+     "grass",
+     "ground.lichen.crust",
+     "ground.reedbed",
+     "ground.steppe",
+     "reed",
+     "rock.rubble.sturzstrom"
+    ]
+   },
+   "record": {
+    "at": "2026-12-01",
+    "carried": {
+     "oidong": 21,
+     "siphon-pits": 1,
+     "slabfields": 8
+    },
+    "command": "build.py --station halves",
+    "compile": "compiled",
+    "drawn": {
+     "oidong": [],
+     "siphon-pits": [],
+     "slabfields": [
+      "blockRock",
+      "fern",
+      "grass",
+      "ground.lichen.crust",
+      "ground.reedbed",
+      "ground.steppe",
+      "reed",
+      "rock.rubble.sturzstrom"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator biome — the Slabfields",
+    "views": 7
+   }
+  },
+  "biomes/slabfields/dist/slabfields-leaner.html": {
+   "packs": {
+    "oidong": [],
+    "siphon-pits": [],
+    "slabfields": [
+     "blockRock",
+     "fern",
+     "grass",
+     "ground.lichen.crust",
+     "ground.reedbed",
+     "ground.steppe",
+     "reed",
+     "rock.rubble.sturzstrom"
+    ]
+   },
+   "record": {
+    "at": "2026-12-01",
+    "carried": {
+     "oidong": 21,
+     "siphon-pits": 1,
+     "slabfields": 8
+    },
+    "command": "build.py --station leaner",
+    "compile": "compiled",
+    "drawn": {
+     "oidong": [],
+     "siphon-pits": [],
+     "slabfields": [
+      "blockRock",
+      "fern",
+      "grass",
+      "ground.lichen.crust",
+      "ground.reedbed",
+      "ground.steppe",
+      "reed",
+      "rock.rubble.sturzstrom"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator biome — the Slabfields",
+    "views": 9
+   }
+  },
   "biomes/slabfields/dist/slabfields.html": {
    "packs": {
     "oidong": [
