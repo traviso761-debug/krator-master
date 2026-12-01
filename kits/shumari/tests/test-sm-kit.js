@@ -136,6 +136,7 @@ T.neg(
 
 /* 6. Host consumer manifest (shumari.py), smDims(), multi-variant defs, and sealed SMK closure bundle (kit_bundle.py) */
 const cp=require('child_process');
+const SMK_TMP=path.join(require('os').tmpdir(),'test_smk_bundle.'+process.pid+'.js');   /* not /tmp: Windows has none */
 const bundleMetaJson=cp.execFileSync('python3',['-c',[
  'import json, os, sys',
  'sys.path.insert(0, ' + JSON.stringify(HERE) + ')',
@@ -143,14 +144,14 @@ const bundleMetaJson=cp.execFileSync('python3',['-c',[
  'js, files = kit_bundle.bundle("SMK", resources=True)',
  'side = {}',
  'pf = kit_bundle.pack_fragment(side=side)',
- 'open("/tmp/test_smk_bundle.js", "w", encoding="utf-8").write(js)',
+ 'open(' + JSON.stringify(SMK_TMP) + ', "w", encoding="utf-8").write(js)',
  'print(json.dumps({"files": shumari.FILES, "dwell": shumari.set_files("dwellings"), "bundle_files": files, "bytes": len(js), "pack_loader": "KMAT.pack" in pf, "side_shumari": "shumari" in side and len(side["shumari"]) > 10000}))'
 ].join('; ')],{encoding:'utf8'});
 const bMeta=JSON.parse(bundleMetaJson);
 T.ok('shumari.py exports 17 foundation+building files and set_files subset',bMeta.files.length===17&&bMeta.dwell.length===10,'files='+bMeta.files.length+' dwell='+bMeta.dwell.length);
 T.ok('kit_bundle.pack_fragment emits KMAT.pack sidecar loader and Shumari texture body',bMeta.pack_loader&&bMeta.side_shumari);
-const smkJs=fs.readFileSync('/tmp/test_smk_bundle.js','utf8');
-fs.unlinkSync('/tmp/test_smk_bundle.js');
+const smkJs=fs.readFileSync(SMK_TMP,'utf8');
+fs.unlinkSync(SMK_TMP);
 let smkSyntaxOk=false;
 try{
  new vm.Script(smkJs,{filename:'SMK-bundle.js'});
@@ -201,7 +202,11 @@ for(const m of catBlock.matchAll(/families:\s*\[([^\]]*)\]/g)){
   if(s[1]&&s[1]!=='glow'&&s[1]!=='glass')reqFurnFams.add(s[1]);
  }
 }
-for(const m of splitBlock.matchAll(/'([A-Za-z0-9_]+)'\s*\]/g)){
+/* each row is [re, [from families], 'to'(, [cultures])]: the split family is the third element, and a row that names its
+   cultures (the Tungangs' tg* rows) applies only to them (krator-furniture-core.js, the FAMILY_SPLITS loop), not to Shumari */
+for(const m of splitBlock.matchAll(/\]\s*,\s*'([A-Za-z0-9_]+)'\s*(?:,\s*\[([^\]]*)\])?\s*\]/g)){
+ const cults=m[2]==null?null:[...m[2].matchAll(/'([^']*)'/g)].map(c=>c[1]);
+ if(cults&&cults.indexOf('shumari')<0)continue;
  if(m[1]!=='glow'&&m[1]!=='glass')reqFurnFams.add(m[1]);
 }
 const missFurnFams=[...reqFurnFams].sort().filter(fn=>!matsJson['f_'+fn]||!hasPackedMap('f_'+fn,packJson));

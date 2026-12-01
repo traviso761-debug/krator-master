@@ -8,7 +8,8 @@
    Run by verify.py --assert; alone:
      node tests/test-fixtures.js dist/interiors-core.js       exit 0 = pass */
 'use strict';
-const IX = require(require('path').resolve(process.argv[2] || 'dist/interiors-core.js'));
+/* with no argument the kit's own dist/, wherever it is run from (tools/test_all.py runs it from the repo root) */
+const IX = require(process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', 'dist', 'interiors-core.js'));
 const P = [
   { key: 'q_altar', culture: 'q', type: 'altar', setting: 'indoor', rooms: ['shrine'], anchor: 'floor', clearance: { front: 0.9 }, variants: 1, dims: [[1.4, 0.8, 1.0]] },
   { key: 'q_lamp', culture: 'q', type: 'lamp', setting: 'indoor', rooms: ['shrine', 'hall'], anchor: 'ceiling', clearance: {}, variants: 1, dims: [[0.6, 0.6, 0.4]] },
