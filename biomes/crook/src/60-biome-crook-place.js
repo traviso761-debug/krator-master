@@ -334,6 +334,12 @@ BIO.kit('crook');
        const ss=0.9+0.6*H(seed,cx,cz,13,0x522);
        BIO.put('ck_sedge',[ux,uy,uz],qEuler(0,H(seed,cx,cz,14,0x522)*TAU,0),[ss,ss*0.85,ss],PAL.sedge[Math.abs(cx+cz)%4]);
        recPlace('morainesedge',ux,uy,uz,uasl,'leeslope');
+      }else if(ac.zoneBand==='gorge'&&H(seed,cx,cz,1,0x526)<0.35&&slopeOf(ux,uz).slope<0.4&&claim('sedge',ux,uz,0.75)){
+       /* the gorge's fens: tuft-sedge on the gentler ground (PLAN.md section 4, morainesedge: "tarn, gorge fens"). The lee slopes lie
+          past the understory's reach on the wash (2026-12-01, Stage 8's verify: no morainesedge on the wash) */
+       const ss=0.8+0.5*H(seed,cx,cz,2,0x526);
+       BIO.put('ck_sedge',[ux,uy,uz],qEuler(0,H(seed,cx,cz,3,0x526)*TAU,0),[ss,ss*0.85,ss],PAL.sedge[Math.abs(cx+cz)%4]);
+       recPlace('morainesedge',ux,uy,uz,uasl,'gorge');
       }else if(claim('fern',ux,uz,0.75)){
        const fs=1.0+0.65*H(seed,cx,cz,13,0x522);
        BIO.put('ck_swordfern',[ux,uy,uz],qEuler(0,H(seed,cx,cz,14,0x522)*TAU,0),[fs,fs*0.85,fs],PAL.fern[Math.abs(cx+cz)%4]);

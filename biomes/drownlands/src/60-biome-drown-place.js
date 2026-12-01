@@ -15,7 +15,10 @@
   if(j)c.offsetHSL(rr(-j,j)*0.3,rr(-j,j),rr(-j,j));
   return c;
  };
- const Y=(x,z)=>BIO.host.terrainH(x,z);
+ /* seated on the ground AS DRAWN (84's grid, KDRAWN, cells about 22 m) where the page registers it, else the defined ground: over the
+    tidal guts the grid's cells run under the -2.2 m shelf terrainH holds, and seagrass, fans and coin-alga set on the shelf stood up
+    to 8 m over the drawn bed (Stage 8's verify, 2026-12-01: 41 of 3084 cards floating on the Skerry) */
+ const Y=(x,z)=>BIO.drawnH(x,z,BIO.host.terrainH);
 
  DROWN.buildDrown=function(R,q,o){
   o=o||{};

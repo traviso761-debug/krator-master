@@ -434,7 +434,7 @@ var CROOK={PHYS:CROOK_PHYS,SITES:CROOK_SITES,FAUNA:CROOK_PHYS.FAUNA,CROPS:CROOK_
  BIO.def('ck_maple_fol',BIO.geo.clump(),M.maple,{attrs:['aN'],label:'Bigleaf maple foliage'});
  BIO.def('ck_larch_fol',BIO.geo.clump(),M.larch,{attrs:['aN'],label:'Subalpine krummholz larch needles'});
  BIO.def('ck_rhodo_fol',BIO.geo.clump(),M.rhodo,{attrs:['aN'],label:'Chasm rhododendron evergreen leaves'});
- BIO.def('ck_rhodo_bloom',BIO.geo.bloom(),M.blossom,{label:'Chasm rhododendron flower trusses'});
+ BIO.def('ck_rhodo_bloom',BIO.geo.bloom(),M.blossom,{label:'Chasm rhododendron flower trusses',onLeaf:true});   /* the trusses sit in the leaf mass (CROOK.growRhodo), not on the bare stem tips: held by the leaf card's body (core attach audit, onLeaf) */
  BIO.def('ck_palmate',BIO.geo.clump(),M.palmate,{label:'Thorny gorge-panax umbrellas'});
  BIO.def('ck_treefern_stem',BIO.fung.stalk({r0:0.14,r1:0.09,bend:0.12,ribs:7,ribA:0.08,seg:7,rings:5}),M['bark.cypress'],{label:'Fiordland tree-fern fibrous trunk'});
  BIO.def('ck_treefern_frond',BIO.geo.frond(4),M.treefern,{label:'Fiordland tree-fern arching frond'});

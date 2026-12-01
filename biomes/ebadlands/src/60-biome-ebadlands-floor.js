@@ -56,7 +56,9 @@ function phlox(x,y,z,lv){const R=rr(.3,.7);BIO.put('lobe',[x,y-.05,z],qEuler(0,r
 function buck(x,y,z,lv){const hc=leafCol(PAL.buckLeaf,1.2,.02),Rs=rr(.3,.6);card('small',x,y+Rs*.4,z,Rs*1.4,Rs*.6,hc,.2);
  if(lv>=1)blooms(x,y+Rs*.7,z,Rs*.8,lv===2?ri(5,10):3,PAL.buck,[.1,.18]);}
 function pear(x,y,z,lv){const hc=vary(pick(PAL.pear),.03,.08,.05);
- around(x,z,lv===2?ri(3,6):2,.3,1.1,(px,pz)=>{const h=rr(.3,1.1);card('paddle',px,y+h,pz,rr(.9,1.5),rr(.8,1.2),bright(vary(hc,.02,.06,.05),1.3),.35);});
+ /* each pad on its own ground (Y at the pad), not the clump's: off a ledge the clump's height left a pad 2 m over the ground below
+    (Stage 8's verify, 2026-12-01: the core attach audit's one floating pad on the waste) */
+ around(x,z,lv===2?ri(3,6):2,.3,1.1,(px,pz)=>{const h=rr(.3,1.1);card('paddle',px,Y(px,pz)+h,pz,rr(.9,1.5),rr(.8,1.2),bright(vary(hc,.02,.06,.05),1.3),.35);});
  if(lv===2&&rng()<.35)blooms(x,y+1.3,z,.7,ri(2,4),[0xe8c030,0xe07070,0xf09050],[.12,.2]);
  // tunas: red fruit along the pads' upper edges (generic_fruit_tuna)
  if(lv>=1&&rng()<.55)around(x,z,ri(3,7),.2,.9,(px,pz)=>{const r=rr(.045,.065);BIO.put('fruit',[px,y+rr(.9,1.6),pz],qEuler(rr(-.3,.3),rr(0,TAU),0),[r,r*1.35,r],bright(vary(pick(PAL.tuna),.02,.06,.05),1.05));});}
