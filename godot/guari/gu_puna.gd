@@ -6,12 +6,13 @@ extends "res://esper/es_desert.gd"
 ##   THE OPEN PUNA     ichu (`savanna_grass`, the golden bunchgrass) a stride or two apart in clumps, thinning with the cold up
 ##                     the blocks; yareta (`shear_cushion`) in lumpy clusters of three to seven domes, as it grows, most on the
 ##                     rocky ground; poppies; the giant puya (`giant_puya`) in its own stands where a 600 m field says so.
-##                     No tola yet: the region's flora has no low resinous shrub (its saltbush and broom both draw as little
-##                     fan-crowned trees on the GPU), so the tola waits for a native mesh (PLAN-PLATEAU.md, G1)
+##                     The tola (`tola`, krator/catch_bowl_flora.gd's own: the resinous dark-olive dome of fine scale leaves)
+##                     in its tolares, patches on a 320 m field over the dry, milder ground, thinning out with the cold;
+##                     three LODs, each plant tagged by its distance from the eye when the ring is built (TOLA_LODS)
 ##   THE BOFEDALES     the cushion bogs along the streams and round the lagunas (the wet field): sedge (`bobby_sedge`),
 ##                     cushions, poppies; nothing in a laguna's water
 ##   THE ROCKY SLOPES  the megabreccia's block faces: queñua (`gate_krummholz`, the twisted Polylepis) in sheltered stands,
-##                     puya, yareta clusters in the rock, thin ichu; nothing on a cliff
+##                     puya, yareta clusters in the rock, a tola here and there on the gentler faces, thin ichu; nothing on a cliff
 ##   THE STONES        the stone fields round the eye take their block's rock (the ground shader's lithology palette)
 ## Placed in Guari's frame by core/rand's hashes (KRand), never on the capital's ground once the town is laid (G6: the
 ## exclusion grid is empty until then).
@@ -21,7 +22,7 @@ const PUNA_CELL := 3.0
 ## the stones' colours by the block's rock (the ground shader's litho_colour, as instance colours)
 const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.33, 0.18), Color(0.58, 0.47, 0.35), Color(0.22, 0.22, 0.25)]
 
-var counts := {"yareta_clusters": 0, "on_cliffs": 0}
+var counts := {"yareta_clusters": 0, "on_cliffs": 0, "tola": 0, "tola_lods": {}}
 
 
 ## G1 has no town: an empty exclusion grid (the town's lots, platforms, canals and roads go in it in G6)
@@ -66,10 +67,16 @@ func _puna_species(x: float, z: float, u: float, wet: float, slope: float, cold:
 			return "giant_puya"
 		if u > 0.73:
 			return "shear_cushion"
+		if u > 0.62 and cold < 0.75 and slope < 0.6:
+			return "tola"
 		return "savanna_grass" if u < 0.40 else ""
 	var puya_stand: float = smoothstep(0.66, 0.82, _vnoise(x, z, 600.0, 31))
 	if u > 1.0 - 0.06 * puya_stand:
 		return "giant_puya"
+	# the tolares: the shrub in patches over the dry, milder puna, a third of the ground where the field is strongest
+	var tolar: float = smoothstep(0.48, 0.70, _vnoise(x, z, 320.0, 47)) * (1.0 - smoothstep(0.12, 0.35, wet)) * (1.0 - smoothstep(0.55, 0.9, cold))
+	if u > 0.55 and u < 0.55 + 0.34 * tolar:
+		return "tola"
 	if u < 0.93 - 0.25 * cold:
 		return "savanna_grass"
 	if u < 0.955:
@@ -88,6 +95,8 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 	var r2 := PUNA_R * PUNA_R
 	var count := 0
 	var clusters := 0
+	var tolas := 0
+	var tola_lods := {}
 	for dj in range(-n, n + 1):
 		for di in range(-n, n + 1):
 			var i := ci + di
@@ -130,6 +139,17 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 			if sp_key == "savanna_grass":
 				col = Color(sh * 1.08, sh * (0.94 + 0.10 * wet), sh * (0.70 + 0.16 * wet))
 			var tag := "lv2" if str(sp["tier"]) == "tree" else "u"
+			if sp_key == "tola":
+				# its level by its distance from the eye (the ring is rebuilt as the eye moves)
+				var dd := sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z))
+				for L_v: Variant in FloraScript.TOLA_LODS:
+					if dd >= float((L_v as Array)[1]):
+						tag = String((L_v as Array)[0])
+				tola_lods[tag] = int(tola_lods.get(tag, 0)) + 1
+				tolas += 1
+				# resin-dark olive, some yellower
+				var ol := 0.86 + 0.26 * KRand.unit(KRand.mix32(h + 9))
+				col = Color(sh * ol, sh * (0.94 + 0.08 * ol), sh * 0.82)
 			if sp_key == "shear_cushion" and wet < 0.35:
 				# YARETA: a lumpy cluster of three to seven domes, lime green, grown together round the first (a cushion
 				# centuries old), each dome seated on the ground under it
@@ -155,13 +175,15 @@ func _compute_scrub(p: Vector3) -> Dictionary:
 	var bufs := {}
 	for bid: String in lists.keys():
 		bufs[bid] = PackedFloat32Array(lists[bid])
-	return {"origin": origin, "bufs": bufs, "count": count, "clusters": clusters}
+	return {"origin": origin, "bufs": bufs, "count": count, "clusters": clusters, "tola": tolas, "tola_lods": tola_lods}
 
 
 func _apply(res: Dictionary) -> void:
 	super._apply(res)
 	if res.has("scrub"):
 		counts["yareta_clusters"] = int((res["scrub"] as Dictionary).get("clusters", 0))
+		counts["tola"] = int((res["scrub"] as Dictionary).get("tola", 0))
+		counts["tola_lods"] = (res["scrub"] as Dictionary).get("tola_lods", {})
 
 
 ## the stones round the eye, in their block's rock (the desert module's stone ring, its colours from the bake's lithology)
