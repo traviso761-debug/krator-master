@@ -24,7 +24,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
     "core/city/cavern/10-city-cavern.js": "27d6c6843118a68870e44cfe0da391741b8eb5df03df198b880aa9a713f1aa23",
@@ -219,7 +219,7 @@
     "kits/tungang/src/54-fg-stores.js": "1e7dd9f1339e158f12b8180dcef8e968b83fe6a8148f2cf366c2180c1c6be6bc",
     "kits/tungang/src/56-fg-works.js": "abac9aa163931d2e9cfe088b86458dfc00df6b1557bc3348f19a7f5b0f516396",
     "kits/tungang/src/56-tg-works.js": "23e515ddd8a01c7ab0532286a7bb94ee8daefd3901db4676015a38349d49f2b7",
-    "kits/tungang/src/58-fg-town.js": "86fc8b343137440b362690af43719d6f5da5551431b3ea7aee0a0e3fe1677b78",
+    "kits/tungang/src/58-fg-town.js": "f0bae5aa2392f9fb655e1ab80a4dee31d31097a4ab7361f0829978834ef31c22",
     "kits/tungang/src/60-fg-road.js": "042f0971c60b3cd4b9c4c01320f4dfd1971219e0e8397f096d53be4de373a33f",
     "kits/tungang/src/62-gz-kit.js": "1abf8a9e4a76cadc01051bcee9d9563e86952276d6d239d7402210e278ce03cf",
     "kits/tungang/src/63-gz-homes.js": "b5c7844acee1700d14742b53e930ffef8f99d5e82971710f68725d133beb4f47",
@@ -360,7 +360,7 @@
     "kits/tungang/tex/wood.albedo.webp": "af92ec5a90da3fb61efe4e041c3232dd7c10ae1e5484b016fc079799a2750966",
     "kits/tungang/tex/wood.normal.webp": "795ef401ec856aa70ef2659626f11e433e6bf0e39a3a4c2b4e21d7366950005b",
     "kits/tungang/tex/wood.rough.webp": "a0aaf35beedc4ad83f8ab4cd611e6a65ebd332b1fcfab7c33f2ad886bd0a7e17",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -382,14 +382,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tungang/build-manifest.json": "4e5a98cbc23e7a213c70975d2712e757f97724901e4109f771722adee9d65fb7",
-    "kits/tungang/dist/tungang.html": "fa4a39bb1cf16a56ae67402cae76e5d0ef14db4b7a2539a622c559f1daa80f4b",
+    "kits/tungang/build-manifest.json": "792583b70fa2fe46d9b0f4ed52904db191f34ed93dacb83488b90f9119e55f3f",
+    "kits/tungang/dist/tungang.html": "3be4edbc3a8b57b7cdc0e03173894fcb9267407ab9a7c94f5a004c6d0a730092",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    },
    "outputs_raw": {
-    "kits/tungang/build-manifest.json": "4e5a98cbc23e7a213c70975d2712e757f97724901e4109f771722adee9d65fb7",
-    "kits/tungang/dist/tungang.html": "fa4a39bb1cf16a56ae67402cae76e5d0ef14db4b7a2539a622c559f1daa80f4b",
+    "kits/tungang/build-manifest.json": "792583b70fa2fe46d9b0f4ed52904db191f34ed93dacb83488b90f9119e55f3f",
+    "kits/tungang/dist/tungang.html": "3be4edbc3a8b57b7cdc0e03173894fcb9267407ab9a7c94f5a004c6d0a730092",
     "kits/tungang/dist/tungang.tex.tungang-2.js": "ab87c83897a8f8dc02152f299453914b573834df2519af0062c021a2de63f8ab",
     "kits/tungang/dist/tungang.tex.tungang.js": "17137393bdcfddca568f5d517a23da3c67fc382371148681e8cc8f2f8e30aa89"
    }

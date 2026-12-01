@@ -172,7 +172,8 @@ defBuilding({key:'fg-ropewalk',name:'A town rope-walk range',seed:9155,cut:true,
   fgFurn('generic_floor_basket',0,null,S.z0+.48,0);
   fgSign('HOLD FAST',0,S.fe-.68,S.hd-.08,0,C,{ch:.17});}});
 
-defBuilding({key:'fg-great-icehouse',name:'A great ice house',seed:9156,cut:true,w:20,d:13,h:5.8,budget:11000,
+/* budget 12500 (11000 when drawn, 2026-11-16): the engine's base AO band (K1, 2026-11-23) draws each grounded box as two, 12362 kept */
+defBuilding({key:'fg-great-icehouse',name:'A great ice house',seed:9156,cut:true,w:20,d:13,h:5.8,budget:12500,
  tags:{types:['industry'],wealth:'middle',style:'drystone',role:'works',job:'warehousing'},
  note:'a town-scale turf-banked corbelled ice vault: buttressed drystone facade faced in salvage plate, double-door airlock passage, timber loading chute, and five deep tiers of pond and lake ice packed in sawdust and snow',
  build(o){const C=fgCx(o),B=fgFillBox(TG.fg.BOX['fg-great-icehouse'],C,[.84,1],[.86,1],[.84,1]),rw=B.w/2,rd=B.d/2,H=B.h,dent=2.7*Math.min(1,B.d/13);
