@@ -25,7 +25,8 @@
   "what": "pages listed but never verified, with why (globs on the repo path)",
   "*.artifact.html": "an artifact copy of the page beside it; not checked (HANDOFF-REBUILD.md:126)",
   "*/publish/*.html": "a publish copy of a page verified at its build path",
-  "kits/sw-arcology/dist/*.html": "kits/sw-arcology has no verify.py yet (found by verify_all.py, 2026-11-23): owed by its build"
+  "kits/sw-arcology/dist/*.html": "kits/sw-arcology has no verify.py yet (found by verify_all.py, 2026-11-23): owed by its build",
+  "core/charactermodels/dist/cosmetic-live.html": "a frozen snapshot of a live artifact (.garment-live/scripts/patchwork.py copies it in), not built from src; not checked (the owner's choice, 2026-12-01)"
  },
 
  "pages": {
