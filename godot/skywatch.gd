@@ -2412,6 +2412,12 @@ func clear_selected_target() -> void:
 		_selection_ring.visible = false
 	if host_ui != null and host_ui.status_window != null:
 		host_ui.status_window.call("clear_selection")
+	# nobody selected: their inventory and equipment screens close with the status window, and the picture stops
+	if _inv_win != null:
+		_inv_win.visible = false
+		_eq_win.visible = false
+	if _portrait_cam != null:
+		_portrait_cam.call("unwatch")
 
 
 func _select_npc_by_id(npc_id: String) -> bool:

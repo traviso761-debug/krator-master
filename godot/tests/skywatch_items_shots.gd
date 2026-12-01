@@ -17,6 +17,8 @@ var wait := 0
 var shots: Array = ["dock", "porter", "crate", "stall", "evening", "visitor"]
 var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
 var suffix := ""
+var track: Dictionary = {}   # a citizen the camera keeps with while its pictures are taken (the sim goes on at walking pace)
+var track_off := Vector3.ZERO  # the eye from it: x to its left, y up, z ahead of it
 
 
 func _initialize() -> void:
@@ -69,9 +71,22 @@ func _next_view(frames: int) -> bool:
 		return false
 	var v: Array = views.pop_front()
 	suffix = str(v[0])
-	_look(v[1] as Vector3, v[2] as Vector3)
+	if track.is_empty():
+		_look(v[1] as Vector3, v[2] as Vector3)
+	else:
+		track_off = v[1] as Vector3
+		_follow()
 	wait = frames
 	return true
+
+
+func _follow() -> void:
+	var lp: Vector3 = track["pos"]
+	var yw := float(track["yaw"])
+	var fwd := Vector3(sin(yw), 0.0, cos(yw))
+	var left := Vector3(cos(yw), 0.0, -sin(yw))
+	var mid: Vector3 = lp - fwd * 0.9 + Vector3(0.0, 0.9, 0.0)
+	_look(mid + left * track_off.x + Vector3(0.0, track_off.y, 0.0) + fwd * track_off.z, mid)
 
 
 func _physics_process(_dt: float) -> bool:
@@ -85,14 +100,17 @@ func _physics_process(_dt: float) -> bool:
 		if ui != null:
 			ui.call("set_chrome_visible", false)
 	if wait > 0:
+		if not track.is_empty():
+			_follow()
 		wait -= 1
 		if wait == 0:
 			var path := "%s/skywatch-%s%s.png" % [out_dir, str(shots[stage]), suffix]
 			root.get_texture().get_image().save_png(path)
 			print("shot ", path)
 		return false
-	if _next_view(70):
+	if _next_view(45 if not track.is_empty() else 70):
 		return false
+	track = {}
 	stage += 1
 	if stage >= shots.size():
 		sw.queue_free()
@@ -129,14 +147,22 @@ func _physics_process(_dt: float) -> bool:
 					var away: Vector3 = (pp - rest_at)
 					away.y = 0.0
 					away = away.normalized() if away.length() > 0.1 else Vector3(0, 0, 1)
-					views = [["", rest_at - away * 3.4 + Vector3(0.0, 2.0, 0.0), pp + Vector3(0.0, 1.0, 0.0)]]
+					views = [["", pp + away * 4.4 + Vector3(0.0, 2.7, 0.0), pp + Vector3(0.0, 0.8, 0.0)]]
+					# the status window (its picture corner and load) is what this one is of: the host's chrome back
+					# on for it, its big panels put away
+					var ui2: Object = sw.get("host_ui")
+					if ui2 != null:
+						ui2.call("set_chrome_visible", true)
+						for pn: String in ["left_panel", "right_panel", "minimap_panel"]:
+							if ui2.get(pn) is Control:
+								(ui2.get(pn) as Control).visible = false
 					print("porter ", pc["name"], " at ", pp)
 					break
 			if not _next_view(110):
 				print("porter: none waiting")
 		"crate":
 			sw.call("clear_selected_target")
-			sw.call("toggle_citizen_screens", false, false)
+			(sw.get("host_ui") as Object).call("set_chrome_visible", false)
 			var pa: Dictionary = {}
 			var pb: Dictionary = {}
 			for pi_v2: Variant in (sim.call("_porters") as Array):
@@ -158,16 +184,10 @@ func _physics_process(_dt: float) -> bool:
 				sim.set("sim_minute", t0 + waited + 0.07)
 				sim.call("_evaluate_all_poses", t0 + waited + 0.07)
 				_hold_clock()
-				var lp: Vector3 = pa["pos"]
-				var yw := float(pa["yaw"])
-				var fwd := Vector3(sin(yw), 0.0, cos(yw))
-				var side := Vector3(cos(yw), 0.0, -sin(yw))
-				var mid: Vector3 = lp - fwd * 0.9 + Vector3(0.0, 0.9, 0.0)
-				print("crate lead at ", lp, " yaw ", yw, " waited ", waited)
-				views = [["", mid + side * 4.2 + Vector3(0.0, 1.0, 0.0), mid],
-					["-b", mid - side * 4.2 + Vector3(0.0, 1.0, 0.0), mid],
-					["-c", mid + fwd * 3.6 + side * 2.6 + Vector3(0.0, 1.6, 0.0), mid]]
-				_next_view(120)
+				print("crate lead at ", pa["pos"], " waited ", waited)
+				track = pa
+				views = [["", Vector3(3.6, 1.2, 0.6), Vector3.ZERO], ["-b", Vector3(-3.4, 1.0, -1.6), Vector3.ZERO], ["-c", Vector3(1.6, 3.4, 3.2), Vector3.ZERO]]
+				_next_view(45)
 		"stall":
 			sw.call("clear_selected_target")
 			sw.call("toggle_citizen_screens", false, false)
