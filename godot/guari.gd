@@ -151,6 +151,7 @@ func _setup_world() -> void:
 		var mats: Dictionary = GuMaterials.new().build(repo_root)
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
+		town.call("build_streets", town_root, repo_root, ground)
 		metrics["town_loaded"] = true
 		for k3: String in (town.get("stats") as Dictionary).keys():
 			stats["town_" + k3] = (town.get("stats") as Dictionary)[k3]
@@ -375,6 +376,20 @@ func site_pois() -> Array:
 				if a.length() > 140.0 and a.length() < 320.0:
 					tv.append({"label": "A street of compounds (walk)", "walk": true, "walk_pos": Vector3(a.x, 0.0, a.y), "yaw_deg": rad_to_deg(atan2(-(b.x - a.x), -(b.y - a.y))), "pitch_deg": -3.0})
 					break
+		# outside: the storehouses on the rise, a canal with its terraces below it
+		var stores: Array = laid.get("stores", [])
+		if not stores.is_empty():
+			var q: Dictionary = stores[int(stores.size() / 2)]
+			var qp := Vector2(float(q["x"]), float(q["z"]))
+			var e2 := qp * 0.93 + Vector2(qp.y, -qp.x).normalized() * 14.0
+			tv.append({"label": "The storehouses on the rise north of the town", "eye": Vector3(e2.x, y.call(e2.x, e2.y) + 6.0, e2.y), "target": Vector3(qp.x, float(q["y"]) + 2.0, qp.y)})
+		var ters: Array = laid.get("terraces", [])
+		if not ters.is_empty():
+			var t: Dictionary = ters[0]
+			var tp := Vector2(float(t["x"]), float(t["z"]))
+			var nd := Vector2(sin(float(t["yaw"])), cos(float(t["yaw"])))
+			var e3 := tp + nd * 22.0 + Vector2(nd.y, -nd.x) * 18.0
+			tv.append({"label": "A canal and its terraces", "eye": Vector3(e3.x, y.call(e3.x, e3.y) + 7.0, e3.y), "target": Vector3(tp.x - nd.x * 20.0, float(t["y"]) + 3.0, tp.y - nd.y * 20.0)})
 		for i in range(tv.size()):
 			out.insert(i, tv[i])
 	# the morning first: a shot batch runs its jobs in order, and a job that turns the clock back from noon to dawn drew black

@@ -9,6 +9,7 @@ extends RefCounted
 
 const GuArch := preload("res://guari/gu_arch.gd")
 const KBuild := preload("res://krator/kbuild.gd")
+const EsTown := preload("res://esper/es_town.gd")
 const CHUNK := 120.0
 
 var laid: Dictionary = {"centre": [0.0, 0.0]}
@@ -33,6 +34,10 @@ func records() -> Array:
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
 		out.append([str(e["kind"]), {"id": e["id"], "x": float(e["x"]), "z": float(e["z"]), "yaw": float(e["yaw"])}])
+	for key: String in ["canals", "terraces", "stores"]:
+		for r_v: Variant in (laid.get(key, []) as Array):
+			var r: Dictionary = (r_v as Dictionary).duplicate()
+			out.append([str(r["kind"]), r])
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		out.append([str(L["kind"]), {"id": L["id"], "x": float(L["x"]), "z": float(L["z"]), "yaw": float(L["ry"]), "v": str(L["v"]),
@@ -70,3 +75,24 @@ func build(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
 		stats["shapes"] = int(stats["shapes"]) + int(B.stats["shapes"])
 	stats["chunks"] = chunks.size()
 	stats["ms"] = Time.get_ticks_msec() - t0
+
+
+## the streets and the plaza as packed earth on the ground (G6b): Esper's street strips (esper/es_town.gd build_streets, taken,
+## not copied) over the laid ways, with the plaza laid as strips 10 m wide across it
+func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted) -> void:
+	var es: RefCounted = EsTown.new()
+	es.set("repo_root", repo_root)
+	es.set("ground", ground_ref)
+	var lw: Dictionary = laid.duplicate()
+	var ways: Array = (laid.get("ways", []) as Array).duplicate()
+	var pz: Dictionary = laid.get("plaza", {"hx": 60.0, "hz": 45.0})
+	var hz := float(pz["hz"])
+	var hx := float(pz["hx"])
+	var n := int(ceil(2.0 * hz / 10.0))
+	for i in range(n):
+		var z := -hz + (float(i) + 0.5) * (2.0 * hz / float(n))
+		ways.append({"id": "gu.plaza.%d" % i, "cls": "plaza", "w": 2.0 * hz / float(n) + 0.3, "pts": [[-hx, z], [hx, z]]})
+	lw["ways"] = ways
+	es.set("laid", lw)
+	es.call("build_streets", town_root)
+	stats["street_strips"] = int((es.get("stats") as Dictionary).get("street_strips", 0))

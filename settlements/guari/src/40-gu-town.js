@@ -17,7 +17,7 @@
 // GU_TOWN.make({dims, ground}) -> {lots, fixed, ways, extras, census, notes}: dims(key) the builders' footprints, ground(x, z)
 // the baked heights. Every record keyed by a stable id 'gu.*'.
 var GU_TOWN=(function(){
- const CENTRE=[0,0],RX=478,RZ=412;
+ const CENTRE=[0,0],RX=412,RZ=355;
  const hypot=Math.hypot;
  /* the town's edge: an oval of 800 x 690 m, its radius wobbling by place (the same everywhere), every 6 degrees */
  const ZONE=(()=>{const out=[];for(let i=0;i<60;i++){const a=i/60*2*Math.PI,w=1+.06*Math.sin(3*a+1.1)+.04*Math.cos(5*a+.4);
@@ -41,7 +41,7 @@ var GU_TOWN=(function(){
  const VACANT=.04;
  const tune=()=>({
   cell:2.5,rasterHalf:540,maxSlope:.16,exact:true,
-  width:{avenue:9,main:6,side:4.5,alley:3,highway:9,lane:3.5},
+  width:{avenue:9,main:5,side:3.6,alley:3,highway:9,lane:3.2},
   lot:{side:1.6,setback:1.0,rear:1.6,inset:1,step:3},
   classes:{manor:[['gu_cancha_lord',0]],rich:[['gu_cancha_lord',0],['gu_cancha_mid',0]],
    middle:[['gu_cancha_mid',0],['gu_cancha_mid',0],['gu_cancha_small',0]],
@@ -49,8 +49,8 @@ var GU_TOWN=(function(){
    shop:[['gu_cancha_small',0]],tavern:[['gu_cancha_small',0]],industrial:[['gu_cancha_small',0]],farm:[['gu_cancha_small',0]]},
   fallback:{manor:'rich',rich:'middle',middle:'poor',shop:'poor',tavern:'poor',industrial:'poor',poor:null,farm:null},
   civic:['ne','se','sw','nw'].flatMap(q=>Array.from({length:6},()=>({key:'gu_cancha_lord',v:0,near:q}))),civicSpacing:30,civicJitter:12,
-  voidMax:30,voidIters:14,voidBatch:8,sideSpacing:36,sideMax:220,alleyFrac:.15,blindMax:60,interiorDepth:8,interiorRounds:2,
-  avenueSnap:28,ringGap:6,verge:3,reach:520,centre:[0,0],mapHalf:540,
+  voidMax:70,voidIters:14,voidBatch:8,sideSpacing:130,sideMax:220,alleyFrac:.15,blindMax:60,interiorDepth:8,interiorRounds:2,
+  avenueSnap:28,ringGap:6,verge:1,reach:520,centre:[0,0],mapHalf:540,
   plazaArt:{rich:[],middle:[],poor:[],commerce:[]}});
  /* the zone's point at angle a: the middle of the run nearest that angle */
  const onEdge=a=>{let best=null,bd=1e9;
@@ -85,7 +85,35 @@ var GU_TOWN=(function(){
    {name:'avenues',run(){for(const r of roads)SL.addWay('avenue',avenue(r),3,{tag:r.name});SL.note(3,'four roads from the plaza');}},
    {name:'highways',run(){SL.note(4,'the roads out begin at the town\'s edge (G6c)');}},
    {name:'the wall and its gates',run(){PLAN.gates=roads.map(r=>({id:r.id,x:toL(r.x,r.z)[0],z:toL(r.x,r.z)[1]}));SL.note(5,'no wall: the roads\' ends are the gates');}}
-  ].concat(KCITY.defaultSteps().slice(6));
+  ].concat(KCITY.defaultSteps().slice(6)).concat([
+   /* THE CANCHA LANES (G6b): the streets' passes line the blocks and leave their middles open (18 ha built of 62). An Andean
+      town reaches its inner compounds by narrow lanes: where a void stands (a point with 11 m of free ground every way), a
+      lane runs from the nearest way through it and on until it meets something built, knocking out the frontage it must
+      cross (core/city's rule 8), and both its sides are lined with compounds. Rounds until no void is left. */
+   {name:'lanes into the blocks',run(){
+    const R=SL.R,rs=SL.stream(1300001),live=()=>PLAN.lots.filter(L=>L.died==null).length,n0=live(),half=TUNE.width.lane/2+.4;
+    const free=(x,z)=>{const i=R.ix(x),j=R.ix(z);return i>=0&&j>=0&&i<R.n&&j<R.n&&R.occ[j*R.n+i]===OCC.FREE;};
+    const voidAt=(x,z,r)=>{if(!free(x,z))return false;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(!free(x+Math.cos(a)*r,z+Math.sin(a)*r))return false;}return true;};
+    /* a lane may cross streets, verges and lots (which it knocks out), never the plaza, a civic lot, a green or the zone's edge */
+    const passable=(a,b)=>{let ok=true;R.eachNearSeg(a,b,half,k=>{const o=R.occ[k];if(o!==OCC.FREE&&o!==OCC.STREET&&o!==OCC.LOT&&o!==OCC.VERGE)ok=false;});return ok;};
+    let lanes=0;const VOID_R=9;
+    for(let round=0;round<3;round++){
+     const cands=[];
+     for(let x=-RX*1.12;x<=RX*1.12;x+=10)for(let z=-RZ*1.12;z<=RZ*1.12;z+=10)if(voidAt(x,z,VOID_R))cands.push([x,z,rs.rnd()]);
+     cands.sort((a,b)=>a[2]-b[2]);
+     for(const c of cands){
+      if(!voidAt(c[0],c[1],VOID_R))continue;
+      const q=KCITY.site.nearestWay([c[0],c[1]]);if(!q||q.d>90)continue;
+      const L=Math.hypot(c[0]-q.p[0],c[1]-q.p[1]),d=[(c[0]-q.p[0])/L,(c[1]-q.p[1])/L];
+      let t=L;
+      while(t<110){let stop=false;R.eachNearSeg([q.p[0]+d[0]*t,q.p[1]+d[1]*t],[q.p[0]+d[0]*(t+2.5),q.p[1]+d[1]*(t+2.5)],half,k=>{if(R.occ[k]!==OCC.FREE)stop=true;});
+       if(stop)break;t+=2.5;}
+      if(t-L<10)continue;
+      const pts=[q.p.slice(),[q.p[0]+d[0]*t,q.p[1]+d[1]*t]];
+      if(!passable(pts[0],pts[1]))continue;
+      const w=SL.addWay('lane',pts,13,{tag:'cancha lane'});lanes++;
+      [-1,1].forEach(side=>SL.lineLots(w,side,SL.choosers.alley,13));}}
+    SL.note(13,lanes+' lanes into the blocks, '+(live()-n0)+' compounds more');}}]);
   const rules={
    /* rich by the plaza, poorer outward; a little noise so the rings are not rings */
    wealth:p=>{const w=toW(p[0],p[1]),r=hypot(w[0]/RX,w[1]/RZ);return clamp(1.08-1.0*r+.08*slFbm(p[0]/70+2,p[1]/70-3,2),0,1);},
@@ -119,8 +147,67 @@ var GU_TOWN=(function(){
    dropped.push({id:lots[i].id,key:lots[i].key,why:'gives way to '+e.id});lots.splice(i,1);}}
   const census={buildings:lots.length,people:0,byKey:{},byBench:{}};
   for(const L of lots){census.people+=L.people;census.byKey[L.key]=(census.byKey[L.key]||0)+1;census.byBench[L.bench]=(census.byBench[L.bench]||0)+L.people;}
+  const out=outside(o,roads);
   return {lots,fixed,ways,extras,census,dropped,notes:PL.notes||notes,centre:CENTRE,zone:ZONE,plaza:PLAZA,
+   canals:out.canals,terraces:out.terraces,stores:out.stores,
    roads:roads.map(r=>({id:r.id,name:r.name,x:r.x,z:r.z,y:o.ground(r.x,r.z),to:r.to}))};
+ }
+ /* ---------------------------------------------------------------- OUTSIDE THE TOWN (G6b)
+    THE CANALS   the water is where the bake put it: no stream and no wet ground stands above the town (the nearest stream runs
+                 973 m south-west, 110 m under the plaza), so the canals tap the streams near the basin upstream (a weir lifts
+                 the water into the channel) and run along the contour with a fall of 3 mm a metre: a stone channel standing on
+                 the ground, its water 0.35 to 1.4 m over the ground under it, traced 6 m a step, a chain of segments each with
+                 its water's level
+    THE TERRACES flights hung below a canal on the slope, their top tread under its water, every 48 m along it
+    THE STORES   rows of qollqa (round stone storehouses) along the contour on the rise north of the town, their doors to it */
+ function outside(o,roads){
+  const G=o.ground,canals=[],terraces=[],stores=[];
+  const lakeAt=(x,z)=>(o.lakes||[]).some(L=>x>L.box[0]-40&&x<L.box[2]+40&&z>L.box[1]-40&&z<L.box[3]+40);
+  /* the zone's own measure: under 1 inside the town's edge */
+  const zoneR=(x,z)=>{const a=Math.atan2(z-CENTRE[1],x-CENTRE[0]),w=1+.06*Math.sin(3*a+1.1)+.04*Math.cos(5*a+.4);return hypot((x-CENTRE[0])/(RX*w),(z-CENTRE[1])/(RZ*w));};
+  const grad=(x,z)=>{const e=4;return [(G(x+e,z)-G(x-e,z))/(2*e),(G(x,z+e)-G(x,z-e))/(2*e)];};
+  const unit=v=>{const l=hypot(v[0],v[1])||1;return [v[0]/l,v[1]/l];};
+  const nearRoad=(x,z,r)=>roads.some(R=>{const e=[R.x,R.z],f=[R.x*1.6,R.z*1.6],dx=f[0]-e[0],dz=f[1]-e[1],l2=dx*dx+dz*dz,
+   t=Math.max(0,Math.min(1,((x-e[0])*dx+(z-e[1])*dz)/l2));return hypot(x-e[0]-t*dx,z-e[1]-t*dz)<r;});
+  /* a canal from a tap, along the contour one way (sgn), each step the turn that keeps its water nearest 0.6 m over the ground */
+  const trace=(p0,sgn)=>{const g0=unit(grad(p0[0],p0[1]));let p=p0.slice(),d=[-g0[1]*sgn,g0[0]*sgn],lv=G(p[0],p[1])+0.5;const pts=[[p[0],p[1],lv]];
+   for(let k=0;k<130;k++){let best=null;
+    for(let a=-0.5;a<=0.5001;a+=0.1){const c=Math.cos(a),s=Math.sin(a),dd=[d[0]*c-d[1]*s,d[0]*s+d[1]*c],q=[p[0]+dd[0]*6,p[1]+dd[1]*6],lq=lv-0.018,clr=lq-G(q[0],q[1]);
+     if(clr<0.35||clr>1.4||lakeAt(q[0],q[1])||zoneR(q[0],q[1])<1.1||nearRoad(q[0],q[1],14))continue;
+     const sc=Math.abs(clr-0.6)+Math.abs(a)*0.6;if(!best||sc<best.sc)best={sc,q,dd,lq};}
+    if(!best)break;p=best.q;d=best.dd;lv=best.lq;pts.push([p[0],p[1],lv]);}
+   return pts;};
+  /* the streams that come within 2 km of the seat: each tapped where it stands highest within 2.5 km, traced both ways, the
+     longer kept (and only if it runs 120 m) */
+  let ci=0,ti=0;
+  for(const S of (o.streams||[])){
+   const P=S.pts||[];let near=1e9;for(const p of P)near=Math.min(near,hypot(p[0]-CENTRE[0],p[1]-CENTRE[1]));if(near>2000)continue;
+   let tap=null;for(const p of P){const r=hypot(p[0],p[1]);if(r<500||r>2500)continue;if(!tap||G(p[0],p[1])>G(tap[0],tap[1]))tap=p;}
+   if(!tap)continue;
+   const A=trace(tap,1),B=trace(tap,-1),C=A.length>=B.length?A:B;
+   if(C.length<21)continue;
+   const id='gu.canal.'+(ci++);
+   /* the chain in segments of two steps (12 m), each its own record, 0.6 m overlapping the next */
+   for(let i=0;i+2<C.length;i+=2){const a=C[i],b=C[i+2],dx=b[0]-a[0],dz=b[1]-a[1],len=hypot(dx,dz);
+    canals.push({id:id+'.'+(i/2),canal:id,kind:'canal',x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(-dz,dx),len:len+0.6,level:(a[2]+b[2])/2,w:1.1});}
+   /* the terraces below it: every 48 m, a flight of five falling away from the canal down the slope, kept where the ground
+      under it falls 2.5 to 9 m, clear of the others, the town and the roads */
+   for(let i=4;i<C.length;i+=8){const c=C[i],g=grad(c[0],c[1]),n=unit([-g[0],-g[1]]),L=5*5.5;
+    const o2=[c[0]+n[0]*(L+2.5),c[1]+n[1]*(L+2.5)],top=G(c[0]+n[0]*2.5,c[1]+n[1]*2.5),fall=top-G(o2[0],o2[1]);
+    if(fall<2.5||fall>9||zoneR(o2[0],o2[1])<1.12||nearRoad(o2[0],o2[1],30)||lakeAt(o2[0],o2[1]))continue;
+    if(terraces.some(t=>hypot(t.x-o2[0],t.z-o2[1])<40))continue;
+    terraces.push({id:'gu.terraces.'+(ti++),kind:'terraces',x:o2[0],z:o2[1],yaw:Math.atan2(n[0],n[1]),w:30,steps:5,tread:5.5,rise:1.3,canal:id});}}
+  /* the storehouses: four rows on the rise north of the town, 9 m apart along the contour */
+  let si=0;
+  for(let row=0;row<4;row++)for(let a=-2.55;a<=-0.6;a+=0.0001){
+   const rho=1.09+0.03*row,w=1+.06*Math.sin(3*a+1.1)+.04*Math.cos(5*a+.4),x=CENTRE[0]+RX*w*rho*Math.cos(a),z=CENTRE[1]+RZ*w*rho*Math.sin(a);
+   const step=9/(hypot(RX,RZ)*0.75*w*rho);
+   const sl=hypot(...grad(x,z));
+   if(sl>0.03&&sl<0.3&&G(x,z)>G(0,0)+4&&!nearRoad(x,z,16)&&!lakeAt(x,z)&&stores.length<72)
+    stores.push({id:'gu.qollqa.'+(si++),kind:'qollqa',x,z,yaw:Math.atan2(CENTRE[0]-x,CENTRE[1]-z)});
+   a+=step-0.0001;}
+  for(const r of canals.concat(terraces,stores))r.y=G(r.x,r.z);
+  return {canals,terraces,stores};
  }
  return {make,PEOPLE,ZONE,ROADS,FIXED,CENTRE,PLAZA};
 })();

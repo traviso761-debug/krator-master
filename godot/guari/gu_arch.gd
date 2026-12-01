@@ -35,6 +35,8 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return cancha(rec, mats, parent, ground)
 		"tollhouse":
 			return tollhouse(rec, mats, parent, ground)
+		"qollqa":
+			return qollqa(rec, mats, parent, ground)
 	return null
 
 
@@ -51,6 +53,12 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			cancha(rec, mats, chunk, ground, B, origin)
 		"tollhouse":
 			tollhouse(rec, mats, chunk, ground, B, origin)
+		"terraces":
+			terraces(rec, mats, chunk, ground, B, origin)
+		"canal":
+			canal(rec, mats, chunk, ground, B, origin)
+		"qollqa":
+			qollqa(rec, mats, chunk, ground, B, origin)
 
 
 static func ground_span(ground: Callable, x: float, z: float, yaw: float, hx: float, hz: float) -> Vector2:
@@ -458,7 +466,7 @@ static func hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Call
 # ------------------------------------------------------------------------------------------------------------ the terraces
 ## a flight of terraces climbing toward local -z from the record's point: each tread a fill to its level, soil on top, the
 ## drystone riser proud of it by a lip
-static func terraces(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func terraces(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var w := float(rec.get("w", 34.0))
 	var n := int(rec.get("steps", 5))
 	var rise := float(rec.get("rise", 1.3))
@@ -481,7 +489,7 @@ static func terraces(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 		var top := clampf(gk + 0.25, prev + 0.45, prev + rise)
 		tops.append(top)
 		prev = top
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	for k in range(n):
 		var top: float = tops[k]
 		var z0 := -k * tread
@@ -493,6 +501,9 @@ static func terraces(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 		for k in range(n):
 			var top: float = tops[k]
 			B.box("drystone", Vector3(e * w * 0.5, (top + 0.25 - 0.6) * 0.5, -k * tread - tread * 0.5), Vector3(0.5, top + 0.85, tread), 0.0, true, ["bottom"])
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	var root := _root(B, parent, mats, "GuariTerraces", rec, y, w * 0.5 + 0.5, L * 0.5 + 0.5)
 	var kc := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -L * 0.5)
 	root.set_meta("keep_out", [x + kc.x, z + kc.z, w * 0.5 + 0.5, L * 0.5 + 0.5, yaw])
@@ -501,29 +512,49 @@ static func terraces(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: 
 
 # ------------------------------------------------------------------------------------------------------------ the canal
 ## a stone-lined canal along local x (length L), its water at the record's level (default: just under the lowest ground)
-static func canal(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+## a stone-lined canal along local x (length L): its channel built up on the ground, its lining walls down to the lowest ground
+## under it; its water at the record's `level` (a chain's segment: guari/gu_town.gd) or 0.41 m over the highest ground under it;
+## the water core/water's still surface, drawn into the builder (one surface a chunk)
+static func canal(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var L := float(rec.get("len", 40.0))
 	var cw := float(rec.get("w", 1.1))
 	var x := float(rec.get("x", 0.0))
 	var z := float(rec.get("z", 0.0))
 	var yaw := float(rec.get("yaw", 0.0))
-	# the channel built up along the contour: its bed over the highest ground under it, its lining walls down to the lowest
 	var span := ground_span(ground, x, z, yaw, L * 0.5, cw * 0.5 + 0.6)
-	var y := span.y + 0.55
-	var foot := y - span.x + 0.3
-	var B := KBuild.new()
+	var y := (float(rec["level"]) + 0.14) if rec.has("level") else span.y + 0.55
+	var foot := maxf(y - span.x + 0.3, 0.7)
+	var B := _begin(into, rec, y, origin)
 	B.box("ashlar", Vector3(0.0, (-foot - 0.4) * 0.5, 0.0), Vector3(L, foot - 0.4, cw + 1.2), 0.0, true, ["top"])
 	B.box("ashlar", Vector3(0.0, -0.5, 0.0), Vector3(L, 0.2, cw), 0.0, true)
 	for e: float in [-1.0, 1.0]:
 		B.box("ashlar", Vector3(0.0, (-0.4 + 0.1) * 0.5, e * (cw * 0.5 + 0.3)), Vector3(L, 0.5, 0.6), 0.0, true)
-	var root := _root(B, parent, mats, "GuariCanal", rec, y, L * 0.5 + 0.6, cw * 0.5 + 0.7)
-	var water := MeshInstance3D.new()
-	water.name = "Water"
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(L - 0.05, cw)
-	water.mesh = pm
-	water.material_override = mats.get("water")
-	water.position = Vector3(0.0, -0.14, 0.0)
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(water)
-	return root
+	var hl := L * 0.5 - 0.02
+	var hw := cw * 0.5
+	B.quad_uv("water", Vector3(-hl, -0.14, -hw), Vector3(hl, -0.14, -hw), Vector3(hl, -0.14, hw), Vector3(-hl, -0.14, hw), Vector3.UP, 0.0, L / 4.0)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariCanal", rec, y, L * 0.5 + 0.6, cw * 0.5 + 0.7)
+
+
+# ------------------------------------------------------------------------------------------------------------ the qollqa
+## a qollqa: a round drystone storehouse on its footing, its door (a lintelled gap) on the front (+z), a conical ichu roof
+static func qollqa(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := ground_span(ground, x, z, yaw, 2.8, 2.8)
+	var y := span.y + 0.15
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.cone("drystone", 0.0, 0.0, -foot, 0.0, 2.75, 2.6, 20, true, false, true)
+	B.shell("drystone", 0.0, 0.0, 0.0, 2.4, 2.4, 2.3, 1.9, 1.85, 20, PI * 0.5, 0.2, true, true)
+	B.box("wood_beam", Vector3(0.0, 2.0, 2.12), Vector3(1.5, 0.22, 0.6), 0.0, false)
+	B.box("drystone", Vector3(0.0, 2.25, 2.12), Vector3(1.5, 0.28, 0.6), 0.0, true)
+	B.cone("thatch", 0.0, 0.0, 2.4, 4.5, 2.85, 0.12, 20, true, true, true)
+	B.door_ramp("drystone", ground, rec, y, Vector2(0.0, 2.75), Vector2(0.0, 1.0), 1.4)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _root(B, parent, mats, "GuariQollqa", rec, y, 3.0, 3.0)

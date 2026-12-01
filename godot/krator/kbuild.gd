@@ -495,7 +495,7 @@ func commit(parent: Node3D, mats: Dictionary, name: String, cast := true) -> Nod
 		var mat: Variant = mats.get(key)
 		if mat is Material:
 			mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if cast and key != "water" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 	if not shapes.is_empty():
 		var body := StaticBody3D.new()

@@ -42,6 +42,18 @@ func _build_exclusion() -> void:
 		for q: Vector2 in zp:
 			bb = bb.expand(q)
 		_mark_rect(bb, func(x: float, z: float) -> bool: return Geometry2D.is_point_in_polygon(Vector2(x, z), zp))
+	# the town's works outside it (G6b): the canals' channels, the terrace flights, the storehouses
+	for c_v: Variant in (laid.get("canals", []) as Array):
+		var c: Dictionary = c_v
+		_mark_obb(float(c["x"]), float(c["z"]), float(c["len"]) * 0.5 + 1.0, 2.2, float(c["yaw"]))
+	for t_v: Variant in (laid.get("terraces", []) as Array):
+		var t: Dictionary = t_v
+		var L := int(t.get("steps", 5)) * float(t.get("tread", 5.5))
+		var yw := float(t["yaw"])
+		_mark_obb(float(t["x"]) - sin(yw) * L * 0.5, float(t["z"]) - cos(yw) * L * 0.5, float(t.get("w", 30.0)) * 0.5 + 2.0, L * 0.5 + 2.0, yw)
+	for q_v: Variant in (laid.get("stores", []) as Array):
+		var q: Dictionary = q_v
+		_mark_obb(float(q["x"]), float(q["z"]), 4.0, 4.0, 0.0)
 	for k_v: Variant in (ground.get_meta("keep_outs", []) as Array):
 		var k: Array = k_v
 		_mark_obb(float(k[0]), float(k[1]), float(k[2]) + 2.0, float(k[3]) + 2.0, float(k[4]))

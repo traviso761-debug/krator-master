@@ -61,6 +61,30 @@ const pieces=X.lots.concat(X.fixed,X.extras);
 {const band=c=>c.people>=8000&&c.people<=8800;
  T.ok('the census: '+X.census.people+' people in '+X.census.buildings+' compounds (8,000-8,800)',band(X.census),JSON.stringify(X.census.byKey));
  T.neg('a census of 5,900 is caught',band,{people:5900},X.census);}
+// 9. the blocks filled (G6b: the cancha lanes): the compounds cover at least 35 % of the town's ground
+{const area=P=>{let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2;};
+ const cover=rs=>rs.reduce((n,r)=>n+r.w*r.d,0)/area(X.zone);
+ const dense=rs=>cover(rs)>=0.35;
+ T.ok('the blocks are filled: compounds cover '+(100*cover(X.lots)).toFixed(1)+' % of the town ('+X.ways.filter(w=>w.cls==='lane').length+' cancha lanes)',dense(X.lots));
+ T.neg('a town with every other compound gone is caught',dense,X.lots.filter((r,i)=>i%2===0),X.lots);}
+// 10. the canals fall by gravity: along each chain the water never rises, and stands 0.25-1.6 m over the ground at each segment
+{const chains=cs=>{const m={};for(const c of cs)(m[c.canal]=m[c.canal]||[]).push(c);return Object.values(m);};
+ const bad=cs=>{const out=[];for(const ch of chains(cs)){for(let i=1;i<ch.length;i++)if(ch[i].level>ch[i-1].level+1e-6)out.push(ch[i].id+' rises');
+   for(const c of ch){const clr=c.level-L.ground(c.x,c.z);if(clr<0.25||clr>1.6)out.push(c.id+' water '+clr.toFixed(2)+' m over the ground');}}return out;};
+ const n=chains(X.canals).length;
+ T.ok('the '+n+' canals ('+X.canals.length+' segments) fall by gravity, their water on the ground\'s shoulder',n>=1&&bad(X.canals).length===0,bad(X.canals).slice(0,4).join(', '));
+ const up=X.canals.map((c,i)=>i===5?Object.assign({},c,{level:c.level+2}):c);
+ T.neg('a canal whose water climbs is caught',cs=>bad(cs).length===0,up,X.canals);}
+// 11. every terrace flight under its canal: the ground at its top below the canal's water at the nearest segment
+{const under=ts=>ts.filter(t=>{const cs=X.canals.filter(c=>c.canal===t.canal);let best=null,bd=1e9;for(const c of cs){const d=hyp(c.x-t.x,c.z-t.z);if(d<bd){bd=d;best=c;}}
+   const n=[Math.sin(t.yaw),Math.cos(t.yaw)],top=[t.x-n[0]*t.steps*t.tread,t.z-n[1]*t.steps*t.tread];return !best||L.ground(top[0],top[1])>best.level;});
+ T.ok('the '+X.terraces.length+' terrace flights stand under their canals\' water',X.terraces.length>=6&&under(X.terraces).length===0,under(X.terraces).map(t=>t.id).join(', '));
+ T.neg('a flight tied to the lower canal, its top above that water, is caught',ts=>under(ts).length===0,X.terraces.map(t=>t===X.terraces.find(u=>u.canal!==X.canals[0].canal)?Object.assign({},t,{canal:X.canals[0].canal}):t),X.terraces);}
+// 12. outside the town: the storehouses, the terraces and the canals stand off its compounds
+{const outs=X.stores.concat(X.terraces,X.canals);
+ const inTown=rs=>rs.filter(r=>inPoly([r.x,r.z],X.zone));
+ T.ok('the '+X.stores.length+' storehouses, the terraces and the canals stand outside the town',X.stores.length>=24&&inTown(outs).length===0,inTown(outs).map(r=>r.id).join(', '));
+ T.neg('a storehouse in the town is caught',rs=>inTown(rs).length===0,outs.concat([Object.assign({},X.stores[0],{id:'gu.in',x:30,z:80})]),outs);}
 // 8. the same town twice (core/rand: the plan is a function of its seed)
 {const Y=L.make(),key=t=>JSON.stringify(t.lots.map(r=>[r.id,r.key,Math.round(r.x*100),Math.round(r.z*100)]));
  T.ok('the same seed lays the same town',key(X)===key(Y));

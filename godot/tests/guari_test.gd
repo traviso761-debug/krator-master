@@ -325,7 +325,9 @@ func _check_town() -> void:
 	var town: RefCounted = scene.get("town")
 	var laid: Dictionary = town.get("laid") if town != null else {}
 	var st: Dictionary = town.get("stats") if town != null else {}
-	var want := (laid.get("lots", []) as Array).size() + (laid.get("fixed", []) as Array).size() + (laid.get("extras", []) as Array).size()
+	var want := 0
+	for key: String in ["lots", "fixed", "extras", "canals", "terraces", "stores"]:
+		want += (laid.get(key, []) as Array).size()
 	ok("the town is laid and drawn: %d of %d pieces (%d compounds, %d people) in %d chunks, %d triangles, in %d ms (materials %d ms)" % [int(st.get("pieces", 0)), want,
 		(laid.get("lots", []) as Array).size(), int((laid.get("census", {}) as Dictionary).get("people", 0)), int(st.get("chunks", 0)), int(st.get("tris", 0)), int(st.get("ms", -1)), int(m.get("town_mats_ms", -1))],
 		bool(m.get("town_loaded", false)) and want > 700 and int(st.get("pieces", 0)) == want)
@@ -339,6 +341,9 @@ func _check_town() -> void:
 		if (cs as CollisionShape3D).shape is ConcavePolygonShape3D:
 			trimesh += 1
 	ok("the town's bodies are volumetric (%d shapes, %d trimesh)" % [shapes, trimesh], shapes > 5000 and trimesh == 0)
+	ok("the town's works outside it are drawn: %d canal segments, %d terrace flights, %d storehouses; the streets and the plaza as packed earth (%d strips)" % [
+		(laid.get("canals", []) as Array).size(), (laid.get("terraces", []) as Array).size(), (laid.get("stores", []) as Array).size(), int(st.get("street_strips", 0))],
+		(laid.get("canals", []) as Array).size() > 20 and (laid.get("terraces", []) as Array).size() >= 6 and (laid.get("stores", []) as Array).size() >= 24 and int(st.get("street_strips", 0)) > 100)
 
 
 ## the sward uploads over its first frames: checked at the end

@@ -48,8 +48,15 @@ courtyard, the llamas' corral in a corner) on a grid bent to the ground, quarter
 | Stage | What | Done when |
 |---|---|---|
 | **G6a** | the layout (core/city) and its bake; the town drawn in chunks by the kit's builders; the plaza, the huaca, the halls, the canchas, the tollhouse; the flora off it; a walk from the edge to the plaza and up the huaca | **done (2026-12-01)**: 823 compounds (33 lords', 196 larger households', the rest commoners') for 8,719 people, the huaca, four halls, the tollhouse; drawn in 55 chunks (829k triangles, 440 draws, 22,100 volumetric shapes) in about 6 s; `test-gu-town.js` 16/16; `guari_test.gd` walks 578 m in by the south road, across the plaza and up into the huaca's shrine; GPU shots read |
-| G6b | the storehouses, the terraces and the canals outside, the plaza's basin, the crafts' yards; **the blocks denser** (the compounds line the streets and leave the blocks' middles open: 18 ha built of 62; the blocks to core/city's `frontage-courts` infill once the plan gives its blocks as polygons); the streets as packed earth | the same, plus water reaching every canal by gravity |
+| **G6b** | the blocks denser, the streets, the storehouses, the terraces and the canals outside | **done (2026-12-01)**: fewer and narrower streets (side streets 130 m apart, 3.6 m wide; main 5 m) and the **cancha lanes** (a step after core/city's own: a lane from the nearest way through each void, both its sides lined with compounds): 784 compounds for 8,516 people now cover 38.6 % of a 46 ha town (they covered 29 % of 62 ha); the streets and the plaza as packed earth (Esper's street strips, `esper/es_town.gd`); 72 **qollqa** (round stone storehouses) in four rows on the rise north of the town; two **canals** tapping the streams upstream and traced 780 m each along the contour with a 3 mm/m fall (130 segments, each its water's level), 19 **terrace** flights hung below them; the puna and the sward kept off all of it. `test-gu-town.js` 24/24 (density, gravity, terraces under their water, nothing outside in the town); `guari_test.gd` 38/38 |
 | G6c | the roads out (to Qoripata, Kallpamarca, Chakipunku, Viejo) on the ground, the hamlets (`core/hamlet`) | roads walkable to the bake's edge |
+
+**The owner's call (water).** No stream and no wet ground stands above the town in the bake (the nearest stream runs 973 m
+south-west, 110 m under the plaza; the bofedales lie lower too), so nothing can feed the plaza's basin or the town's channels
+by gravity, and G6b leaves them out: the canals water the terraces from the streams where they are. A contact spring at the foot
+of the northern blocks (the megabreccia's permeable block over a tight one) would be geologically sound and would give the
+town its water and a bofedal under it, but it changes the ground's bake (`tools/bake_ground.py`: a spring, its stream and its
+wet field). Proposed, not made.
 
 ## 5. Checks
 

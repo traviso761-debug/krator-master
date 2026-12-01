@@ -1,7 +1,8 @@
 // node settlements/guari/bake_guari.js [--check]: Guari's layout for Godot (stage G6a, settlements/guari/PLAN.md section 4).
 // GU_TOWN.make (src/40-gu-town.js, core/city) on the baked ground (godot/data/guari/ground.json) with the canchas' footprints,
 // written as plain records to godot/data/guari/guari-laid.json: the compounds (each its kind, variant, bench and people), the
-// fixed pieces (the huaca, the Four Benches' halls), the ways, the roads' ends, the extras (the tollhouse), the census.
+// fixed pieces (the huaca, the Four Benches' halls), the ways (the cancha lanes among them), the roads' ends, the extras (the
+// tollhouse), outside the town the canals (segments with their water's level), the terraces and the storehouses, the census.
 // --check makes it again and fails when the written file differs.
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -17,6 +18,9 @@ const laid={format:'krator-laid-town',version:1,from:'settlements/guari/src/40-g
   w:r2(r.w),d:r2(r.d),people:r.people})),
  fixed:X.fixed.map(f=>Object.assign({},f,{x:r2(f.x),z:r2(f.z),y:r2(f.y),yaw:r4(f.yaw)})),
  extras:X.extras.map(e=>Object.assign({},e,{x:r2(e.x),z:r2(e.z),y:r2(e.y),yaw:r4(e.yaw)})),
+ canals:X.canals.map(c=>Object.assign({},c,{x:r2(c.x),z:r2(c.z),y:r2(c.y),yaw:r4(c.yaw),len:r2(c.len),level:r2(c.level)})),
+ terraces:X.terraces.map(t=>Object.assign({},t,{x:r2(t.x),z:r2(t.z),y:r2(t.y),yaw:r4(t.yaw)})),
+ stores:X.stores.map(q=>Object.assign({},q,{x:r2(q.x),z:r2(q.z),y:r2(q.y),yaw:r4(q.yaw)})),
  dropped:X.dropped,
  ways:X.ways.map(w=>({id:w.id,cls:w.cls,w:w.w,tag:w.tag,pts:w.pts.map(p=>[r2(p[0]),r2(p[1])])})),
  roads:X.roads.map(r=>({id:r.id,name:r.name,x:r2(r.x),z:r2(r.z),y:r2(r.y),to:r.to}))};
@@ -25,4 +29,4 @@ if(process.argv.includes('--check')){const old=fs.existsSync(OUT)?fs.readFileSyn
  console.log((old===js?'fresh':'STALE')+': godot/data/guari/guari-laid.json');process.exit(old===js?0:1);}
 fs.writeFileSync(OUT,js);
 console.log('wrote godot/data/guari/guari-laid.json: '+laid.lots.length+' compounds ('+X.dropped.length+' dropped), '+laid.fixed.length+' fixed, '+
- laid.ways.length+' ways, '+laid.extras.length+' extras; '+X.census.people+' people; '+(js.length>>10)+' KB');
+ laid.ways.length+' ways, '+laid.extras.length+' extras, '+laid.canals.length+' canal segments, '+laid.terraces.length+' terrace flights, '+laid.stores.length+' storehouses; '+X.census.people+' people; '+(js.length>>10)+' KB');
