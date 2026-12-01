@@ -27,8 +27,8 @@ const STATION=(function(){
  // the box canyons, cut into the benches (their floors from the benched ground): one south of the road, one north
  const GU=[KRELIEF.gully({pts:[[-900,1350],[-100,1150],[800,1250],[1700,1500],[2800,1700]],ground:g1,depth:120,w:16,tops:'yuan',branches:1.6,blen:[160,420],orders:1,head:2.2,wall:.12,seed:99220}),
   KRELIEF.gully({pts:[[-300,-1500],[600,-1650],[1500,-1800],[2800,-2000]],ground:g1,depth:95,w:14,tops:'yuan',branches:1.4,blen:[140,360],orders:1,head:2.1,wall:.12,seed:99221})];
- const guAt=(x,z)=>{for(const G of GU){const a=KRELIEF.at(G,x,z,g1(x,z));if(a&&a.part!=='yuan')return a;}return null;};
- function ground(x,z){let h=g1(x,z);for(const G of GU)h=KRELIEF.shape(G,x,z,h);
+ const guAt=(x,z)=>{if(z>400){const a=KRELIEF.at(GU[0],x,z,g1(x,z));if(a&&a.part!=='yuan')return a;}if(z<-850){const a=KRELIEF.at(GU[1],x,z,g1(x,z));if(a&&a.part!=='yuan')return a;}return null;};
+ function ground(x,z){let h=g1(x,z);if(z>400)h=KRELIEF.shape(GU[0],x,z,h);if(z<-850)h=KRELIEF.shape(GU[1],x,z,h);
   const rd=roadD(x,z);if(rd<ROAD.w)h-=.35*smooth(ROAD.w,0,rd);
   const dp=Math.hypot(x-PAD.x,z-PAD.z);if(dp<PAD.r+PAD.fade)h=mix(PAD.y,h,smooth(PAD.r,PAD.r+PAD.fade,dp));
   return h;}

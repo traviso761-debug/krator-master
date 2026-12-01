@@ -145,16 +145,16 @@
    "sha256": "3ffe9fcb05d5f96eb9b8fab2f21bcac88c98a2ca7bf9e255567d68a14334dc2d"
   },
   "biomes/clivobredos/dist/clivobredos-bells.html": {
-   "bytes": 8633673,
-   "sha256": "b30c7d6adaf94fe0fd298cdb29909b592cbfb73f0e17bb28f0eea742a3070031"
+   "bytes": 6961269,
+   "sha256": "28d76d8853f0168b5c810ec027ad79232cec30159219ad0977b738f1e30225ed"
   },
   "biomes/clivobredos/dist/clivobredos-stair.html": {
-   "bytes": 7387870,
-   "sha256": "c908dab643c9a7b88c45c186f9f41062312c6ed1e51ae6d22ae752abc1709be3"
+   "bytes": 7466365,
+   "sha256": "7c1e68298f0a33004a002e5ecaa4b8f37f4213d5c0a7919b123745f1a5f50f8a"
   },
   "biomes/clivobredos/dist/clivobredos.html": {
-   "bytes": 7381873,
-   "sha256": "850678c02dcf06a5d9ccb81f77c2126502dcc2a076ae92bc83a231b699e3937b"
+   "bytes": 7402308,
+   "sha256": "8f45416dc3fc9ea7d07fff11983b7207eaf798cdd34f9da7f2f0d3df57172fd5"
   },
   "biomes/compasshills/dist/compasshills-cuesta.html": {
    "bytes": 7309239,
@@ -377,16 +377,16 @@
    "sha256": "43a529de2448943b6bbfacaa24b1ea394a94587b12ff893cd1c75420902e3dc5"
   },
   "biomes/galvanic/dist/galvanic-deep.html": {
-   "bytes": 3352508,
-   "sha256": "73dc071f98416415eac2af72422184907e222b48197472a72685ab8c0a58ff6a"
+   "bytes": 2965779,
+   "sha256": "c8e13e4f0e3291edecb2ae748d031148202df0f7de8330cc2108fa1da6fbe82f"
   },
   "biomes/galvanic/dist/galvanic-gossan.html": {
-   "bytes": 3352520,
-   "sha256": "b2c9ab4fbc28ae48bcf4d6c29509e7fc66d414d85f1bb60ec5878e433def3b55"
+   "bytes": 2923911,
+   "sha256": "dc198348c73c090582711aab57bac270774ac2cea83012b1d3b200f1b281e9cf"
   },
   "biomes/galvanic/dist/galvanic.html": {
-   "bytes": 3352280,
-   "sha256": "d4119da925239618f3941ca3666e0832fd8cd2df8ca53dcac709e0ea08f6fa17"
+   "bytes": 2965551,
+   "sha256": "e224221191dd0183c87152b0cf0a9bfda9890ad8f2d6d54846cbd7a27e8194f9"
   },
   "biomes/geyser/dist/geyser-basin.html": {
    "bytes": 1300468,
@@ -653,24 +653,24 @@
    "sha256": "fc8c78f4d74cc61ae158e57fa9c1bc42e64a41e1b569d94437b834723a080545"
   },
   "biomes/loom-chasms/dist/loom-chasms-caelum.html": {
-   "bytes": 6766993,
-   "sha256": "b69935e388cdd1839a369b83dbcf487bca59d457954279295b713399b3663dc6"
+   "bytes": 3673664,
+   "sha256": "9bca1da43b19bf66408ab044d95c6c64dfbd0ec861c4ebe3b6931b0cdf08a009"
   },
   "biomes/loom-chasms/dist/loom-chasms-cradle.html": {
-   "bytes": 11292917,
-   "sha256": "451424ce56b8ab456f5b053e3c802d9f2ed816c3f666a22c79bd02d63fe0409d"
+   "bytes": 5532064,
+   "sha256": "02720c634f48e8c6819789d4477bbe31f320b604cb2c0c784a50be554772239a"
   },
   "biomes/loom-chasms/dist/loom-chasms-monocline.html": {
-   "bytes": 6776094,
-   "sha256": "dd4c1ff1f1cdae1dc39882168640df3b2f12e24a8c6e8312998fac7b49ceb2de"
+   "bytes": 4921144,
+   "sha256": "bca09130080960b779233719361d55457f7198ec7aedb607528238020336c96e"
   },
   "biomes/loom-chasms/dist/loom-chasms-whiteloom.html": {
-   "bytes": 7165842,
-   "sha256": "d2e5c513080ce29dd304b9a8351e6ffcb44607c2bce1cffd8143b88bbb47f5ea"
+   "bytes": 3894901,
+   "sha256": "59364afb25033b66af64d4cd3e3177fa34bc6f77de0f8e020df091214fba2de2"
   },
   "biomes/loom-chasms/dist/loom-chasms.html": {
-   "bytes": 7156050,
-   "sha256": "9e2a7ce822ec20623caa530289b63861b984616277a6c11399f5dde0791c8c40"
+   "bytes": 5303989,
+   "sha256": "9d821f3c9189e114ae9da4bb048b6d017d95dc982991ef7aa6a0a747723dc485"
   },
   "biomes/necanyons/dist/necanyons-benches.html": {
    "bytes": 1597720,
@@ -797,8 +797,8 @@
    "sha256": "e13f30072defce3c9ca1d3a267de5c28c02c5bb0e3f6e7f00d1140e55c11a18d"
   },
   "biomes/outlands/dist/outlands.html": {
-   "bytes": 1859185,
-   "sha256": "66832b76c6ed2d20196dc2abb77ef7ad109853f162ad10888bebd557a1832241"
+   "bytes": 2291524,
+   "sha256": "83e685684270bb97d31a62fb205eb0219dcd19af6693a5ca6e41c885114f9cb2"
   },
   "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": {
    "bytes": 5806462,
@@ -969,36 +969,36 @@
    "sha256": "322309a3df660577e2e6688327d9a6418de23de22adc9c89fbf2d4e7adeb6ff9"
   },
   "biomes/siphon-pits/dist/siphon-pits-arete.html": {
-   "bytes": 5043991,
-   "sha256": "842cf1320717985581d724594e12a6a4cc6fc6826407ee0c0fe2ca298c0c671a"
+   "bytes": 3038137,
+   "sha256": "d8b7a5a8ead289aad7702239576a0c3f5c45e9af97ce919d990e41d99ec0f92b"
   },
   "biomes/siphon-pits/dist/siphon-pits-polynya.html": {
-   "bytes": 5155062,
-   "sha256": "dad4a415cd6f4a4b1793439d20eeee46cf5128427d0f01490679264d803cc800"
+   "bytes": 3702307,
+   "sha256": "a6bcd1c55ab61ad6776fe9c1bb555de2b8e202717bf47143848098eaf8e58c91"
   },
   "biomes/siphon-pits/dist/siphon-pits-scarp.html": {
-   "bytes": 5043991,
-   "sha256": "580cd790e35edba34bb42c31be17260848bd322ffcf70cfaa930e48c2b459fd1"
+   "bytes": 3168350,
+   "sha256": "0f0b727047aa893a689b848ecbceea47112d847e74daa9fd9356b6b1cbf48931"
   },
   "biomes/siphon-pits/dist/siphon-pits-terraces.html": {
-   "bytes": 5088195,
-   "sha256": "c20771befe68b554be7375a61f87e0787b1192169edbef63fc83e2e30b04e73e"
+   "bytes": 3730555,
+   "sha256": "7bfe89175fa92300af327bb4a3b2c81ec0adfd45006023a44102fa6714c613a2"
   },
   "biomes/siphon-pits/dist/siphon-pits.html": {
-   "bytes": 5598448,
-   "sha256": "ac3117a18a9be106455216c3f91a0ac64b7f16274ab415d3bb1ce5cfaaaf60c2"
+   "bytes": 4281110,
+   "sha256": "001e47328f0f91614fe165df1884299158a9d77b807f60a3baea47f9b7c33e57"
   },
   "biomes/slabfields/dist/slabfields-halves.html": {
-   "bytes": 5770380,
-   "sha256": "4fa6b9ee7833e3415cc0aeee406f6a84db258a03a3941da17438ed25046d60a0"
+   "bytes": 5949762,
+   "sha256": "fee2a862fc677dd1ef48783b5b2492365d2508d61ec45d67a97e1446418c5bb5"
   },
   "biomes/slabfields/dist/slabfields-leaner.html": {
-   "bytes": 5780520,
-   "sha256": "7223c5d027c23e77a04a4f253263bc119ef864478e85eb111219163c84b2999e"
+   "bytes": 5959902,
+   "sha256": "cabae32affdd373d27b76d01cb86f894a98aede344a0c3ae90420711998c9c1c"
   },
   "biomes/slabfields/dist/slabfields.html": {
-   "bytes": 5509779,
-   "sha256": "0d3000d74b5d64f32f34bc31a7debe8fad1f814df16ab7146a4c85a50a855bf0"
+   "bytes": 5664824,
+   "sha256": "552a3d836f0d05c7dc6a36ff2393874f7f9bdf9549c3277672a70e1ba1ce4a0d"
   },
   "biomes/spiderlake/dist/spiderlake-dolomite.html": {
    "bytes": 7277577,
@@ -1193,28 +1193,28 @@
    "sha256": "3a54e471538eeab317c50e9629acac7fbcaae91499b65e506298904914b7c476"
   },
   "biomes/twins/dist/twins-brazier.html": {
-   "bytes": 2883366,
-   "sha256": "271414409f5b206872f7e517584938af6edcf9f373dc08659de6eccc2f6c6361"
+   "bytes": 3434154,
+   "sha256": "636713e3e6ca8e92bb24afd155281787fc7354c50b892a5a83f102a5f353ca48"
   },
   "biomes/twins/dist/twins-catchlookout.html": {
-   "bytes": 2818608,
-   "sha256": "dc07c6c98e86460fe01c8198d9f069693b1e8097475af0f950880a856c5b833d"
+   "bytes": 3314583,
+   "sha256": "a3abdf1f234e83693463631b5997fa1874626b39de88ccd1d72f92a14686e1e6"
   },
   "biomes/twins/dist/twins-erebustwin.html": {
-   "bytes": 2465026,
-   "sha256": "e9a824d4fe672a55b690790f5d934bfe31b038cff919274b6d73b2a8bdb5db1c"
+   "bytes": 3042911,
+   "sha256": "273a41244c636f165bcf76c7a18c69bef90067361f1c8071f8d9667eb5b7ab67"
   },
   "biomes/twins/dist/twins-lavasump.html": {
-   "bytes": 2339650,
-   "sha256": "3840c9c0ca78c323c5fe762e4b795c9e0871177a6a194b64d24b92763b40c6cf"
+   "bytes": 2795740,
+   "sha256": "d69157b9e8c0f10d98d7b8606ed0115a6a56e08213573ea67b3a4a1883c8b181"
   },
   "biomes/twins/dist/twins-shroudvale.html": {
-   "bytes": 2465596,
-   "sha256": "c809afdc238595079bd75e979247681316b77ca09b57b53056099003587893ce"
+   "bytes": 3273513,
+   "sha256": "a7e0de946937f2eb22f6a897a74753fbb29cb676f973c5ca411bd74034a8b289"
   },
   "biomes/twins/dist/twins.html": {
-   "bytes": 2311663,
-   "sha256": "a0c8165a4ad1c8121fa205b6dcfbd903851729b35c9b70227bf427526f2a8ef5"
+   "bytes": 2687090,
+   "sha256": "aedc2fd665934d9362b04426ca976ec6646a45ec2921e41bc62eb39d73563210"
   },
   "biomes/wouterwall/dist/wouterwall-edge.html": {
    "bytes": 1666229,

@@ -84,17 +84,18 @@ for f in ('44-core-farfield-draw.js', '45-core-horizon-shade.js'):
     PATH.setdefault(f, J('core', 'terrain', 'host', f))
 # the strata's three.js half reads KSTRATA when it loads: keyed to sort AFTER 35-core-strata.js (as godthrone's build does)
 PATH.setdefault('35s-core-strata-shade.js', J('core', 'terrain', 'host', '35-core-strata-shade.js'))
-# core/biome: the kit's items and their bake; the leafset (31b: the cards' stem path the kit's calls reach); the traps' one clock (37)
-CORE_BIOME = ['10-core-head.js', '20-core-kit.js', '30-core-foliage.js', '31b-core-leafset.js', '37-core-traps.js', '40-core-place.js', '42-core-export.js', '43-core-export-host.js', '44-core-stage.js']
+# core/biome: the kit's items and their bake; the leafset (31b: the cards' stem path the kit's calls reach); fungoid parts (33); the traps' one clock (37)
+CORE_BIOME = ['10-core-head.js', '20-core-kit.js', '30-core-foliage.js', '31b-core-leafset.js', '33-core-fungoid.js', '37-core-traps.js', '40-core-place.js', '42-core-export.js', '43-core-export-host.js', '44-core-stage.js']
 for f in CORE_BIOME:
     PATH.setdefault(f, J('core', 'biome', f))
 # core/rand and core/tags: with BIO.init({tags}) every item set, instance and registered volume is a core/tags record
 CORE_TAGS = {'08-core-rand.js': 'rand', '50-core-tags.js': 'tags', '52-core-tags-vocab.js': 'tags', '53-core-tags-host.js': 'tags'}
 for f, d in CORE_TAGS.items():
     PATH.setdefault(f, J('core', d, f))
-# core/export (the krator-world container) and core/space (KSPACE)
+# core/export (the krator-world container), core/drawn (KDRAWN) and core/space (KSPACE)
 for f in ('07-core-export.js', '09-core-export-adapters.js'):
     PATH.setdefault(f, J('core', 'export', f))
+PATH.setdefault('10-core-drawn.js', J('core', 'drawn', '10-core-drawn.js'))
 PATH.setdefault('20-core-space.js', J('core', 'space', '20-core-space.js'))
 # core/shadow (KSHADOW: toggleable, OFF at page load, ?shadow=1; src/89zz-host-shadow.js)
 PATH.setdefault('10-core-shadow.js', J('core', 'shadow', '10-core-shadow.js'))
@@ -111,10 +112,11 @@ for f in ('23-mat-record.js', '25-matlib-host.js'):
 sys.path.insert(0, J('tools', 'textures'))
 import matlib_pack
 # THE PAGE'S TEXTURE SETS: what every station takes and what its station.json "tex" adds (a station's sets do not ride on every page)
-BASE_TEX = ['groundDetail', 'rockFace', 'rock', 'obsidian', 'snow']
+BASE_TEX = ['groundDetail', 'rockFace', 'rock', 'obsidian', 'snow', 'cushion']
+STATION_EXCLUDE = {'catchlookout': ['snow']}
 _pj = os.path.join(HERE, 'tex', 'pack.json')
 _fams = list(json.load(open(_pj, encoding='utf-8')).get('families', {})) if os.path.isfile(_pj) else []
-_take = set(BASE_TEX) | set(STN.get('tex', []))
+_take = (set(BASE_TEX) | set(STN.get('tex', []))) - set(STATION_EXCLUDE.get(STATION, []))
 VIRTUAL = {'44-host-matlib-pack.js': matlib_pack.fragment(HERE, 'twins', exclude=[f for f in _fams if f not in _take]), khost.EDITS_JS: khost.edits_js(HERE, 'twins')}
 # A STATION'S REGION (station.json "region": written by biomes/godthrone/tools/region.py --kit biomes/twins from scale model 5.1): its
 # far country's heights round the site, inlined as REGION_DATA (45-host-stage.js reads it: the ground past the station's own model)

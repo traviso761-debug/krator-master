@@ -129,7 +129,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/arch`](biomes/arch/INDEX.md) | 19 | 283 | 88 | Biome kit: see `biomes/README.md`. |
 | [`biomes/batteredisle`](biomes/batteredisle/INDEX.md) | 20 | 177 | 47 | Biome kit: see `biomes/README.md`. |
 | [`biomes/catch`](biomes/catch/INDEX.md) | 21 | 107 | 16 | Biome kit: see `biomes/README.md`. |
-| [`biomes/clivobredos`](biomes/clivobredos/INDEX.md) | 16 | 98 | 22 | Biome kit: see `biomes/README.md`. |
+| [`biomes/clivobredos`](biomes/clivobredos/INDEX.md) | 17 | 138 | 33 | Biome kit: see `biomes/README.md`. |
 | [`biomes/compasshills`](biomes/compasshills/INDEX.md) | 20 | 170 | 41 | Biome kit: see `biomes/README.md`. |
 | [`biomes/copperglacier`](biomes/copperglacier/INDEX.md) | 16 | 90 | 19 | Biome kit: see `biomes/README.md`. |
 | [`biomes/crater-drylands`](biomes/crater-drylands/INDEX.md) | 16 | 191 | 46 | Biome kit: see `biomes/README.md`. |
@@ -143,7 +143,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/ehighlands`](biomes/ehighlands/INDEX.md) | 20 | 206 | 51 | Biome kit: see `biomes/README.md`. |
 | [`biomes/farside`](biomes/farside/INDEX.md) | 18 | 161 | 39 | Biome kit: see `biomes/README.md`. |
 | [`biomes/firebliss`](biomes/firebliss/INDEX.md) | 18 | 114 | 16 | Biome kit: see `biomes/README.md`. |
-| [`biomes/galvanic`](biomes/galvanic/INDEX.md) | 19 | 119 | 22 | Biome kit: see `biomes/README.md`. |
+| [`biomes/galvanic`](biomes/galvanic/INDEX.md) | 19 | 152 | 25 | Biome kit: see `biomes/README.md`. |
 | [`biomes/geyser`](biomes/geyser/INDEX.md) | 20 | 183 | 27 | Biome kit: see `biomes/README.md`. |
 | [`biomes/godshearth`](biomes/godshearth/INDEX.md) | 7 | 45 | 17 | Godshearth, the caldera in the Godthrone's south flank (PLAN.md): no engine of its own; a station is a geyser field on its ground, the geyser kit (src/ and its field stage) and the Hearths read in place. Station 1, the Hot Lake (stations/prismbasin, dist/godshearth.html): the hot lake's sinter shore at 842,1394 (3,642 m, 1.01 atm, the owner's climate), a still WATER.open lake, a geyser field, a vent line on KTHERM with the Hearths' grove along it (HEARTH.layout) and ghost rings round a dead spring. Verified: build.py, verify.py --assert. |
 | [`biomes/godstep`](biomes/godstep/INDEX.md) | 20 | 92 | 18 | Biome kit: see `biomes/README.md`. |
@@ -158,7 +158,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/korona`](biomes/korona/INDEX.md) | 16 | 164 | 42 | Biome kit: see `biomes/README.md`. |
 | [`biomes/labyrinth`](biomes/labyrinth/INDEX.md) | 20 | 127 | 20 | Biome kit: see `biomes/README.md`. |
 | [`biomes/line`](biomes/line/INDEX.md) | 57 | 221 | 18 | Biome kit: see `biomes/README.md`. |
-| [`biomes/loom-chasms`](biomes/loom-chasms/INDEX.md) | 18 | 111 | 27 | The Loom-Chasms: a rift basin of basalt mesas split by a net of chasms a kilometre deep, Lake Nim's playa on the floor, Mount Caelum's shield in the middle, and the region's invention, the living cables (the cable spinner) across the slots. Built so far: station 3, the Loom (a slot on a Shuttle Mesa's rim, its canopy of grown cables in tiers and pioneer shoots on their bladders, KSPAN, anchors by rays at the drawn walls) and station 1, the Weavers' Cradle (Aina Bruk's spring, a Yuni farming village on core/hamlet, terraced fields of kits/crops' crops, a contour canal), station 2, the Weave-Step (basalt benches, box canyons, a Yuni waystation), station 4, Mount Caelum (the summit caldera's fumaroles, the parent colony across the rifts) and station 5, the White Loom (Lake Nim's playa, brine pools, halite sifters), on the Great Chasm's host and ground cover read in place; the cable-stryder and halite sifter in kits/fauna. |
+| [`biomes/loom-chasms`](biomes/loom-chasms/INDEX.md) | 19 | 151 | 27 | The Loom-Chasms: a rift basin of basalt mesas split by a net of chasms a kilometre deep, Lake Nim's playa on the floor, Mount Caelum's shield in the middle, and the region's invention, the living cables (the cable spinner) across the slots. Built so far: station 3, the Loom (a slot on a Shuttle Mesa's rim, its canopy of grown cables in tiers and pioneer shoots on their bladders, KSPAN, anchors by rays at the drawn walls) and station 1, the Weavers' Cradle (Aina Bruk's spring, a Yuni farming village on core/hamlet, terraced fields of kits/crops' crops, a contour canal), station 2, the Weave-Step (basalt benches, box canyons, a Yuni waystation), station 4, Mount Caelum (the summit caldera's fumaroles, the parent colony across the rifts) and station 5, the White Loom (Lake Nim's playa, brine pools, halite sifters), on the Great Chasm's host and ground cover read in place; the cable-stryder and halite sifter in kits/fauna. |
 | [`biomes/matronscoast`](biomes/matronscoast/INDEX.md) | 20 | 161 | 39 | Biome kit: see `biomes/README.md`. |
 | [`biomes/necanyons`](biomes/necanyons/INDEX.md) | 18 | 155 | 35 | Biome kit: see `biomes/README.md`. |
 | [`biomes/neouterwall`](biomes/neouterwall/INDEX.md) | 14 | 113 | 33 | Biome kit: see `biomes/README.md`. |
@@ -169,7 +169,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/nwouterwall`](biomes/nwouterwall/INDEX.md) | 15 | 139 | 34 | Biome kit: see `biomes/README.md`. |
 | [`biomes/oidong`](biomes/oidong/INDEX.md) | 15 | 231 | 74 | Biome kit: see `biomes/README.md`. |
 | [`biomes/opalvalley`](biomes/opalvalley/INDEX.md) | 19 | 140 | 24 | Biome kit: see `biomes/README.md`. |
-| [`biomes/outlands`](biomes/outlands/INDEX.md) | 15 | 82 | 16 | The Outlands (PLAN.md): the walled basin beyond the Outer Wall, its native flora colonial (the Outlands only: a buried mycelium raises three or four forms by role; colonies wall each other off along seams). Station 1, the Fog Wall (dist/outlands.html): one slope from the fog belt (ATMOS.fogBelt, 3.5-4.4 km) to the gem shoulder (2.3 km), veil, mast, copper and wadi colonies on the colony pass (src/48-outl-colony.js, OUTLCOL; tests/test-colony.js), the strata's copper beds (KSTRATA 'outland'), wadis and an open-cast pit (KRELIEF), every form on BIO.fung. Verified: build.py, verify.py --assert. Read BIOME-API.md |
+| [`biomes/outlands`](biomes/outlands/INDEX.md) | 15 | 107 | 29 | The Outlands (PLAN.md): the walled basin beyond the Outer Wall, its native flora colonial (the Outlands only: a buried mycelium raises three or four forms by role; colonies wall each other off along seams). Station 1, the Fog Wall (dist/outlands.html): one slope from the fog belt (ATMOS.fogBelt, 3.5-4.4 km) to the gem shoulder (2.3 km), veil, mast, copper and wadi colonies on the colony pass (src/48-outl-colony.js, OUTLCOL; tests/test-colony.js), the strata's copper beds (KSTRATA 'outland'), wadis and an open-cast pit (KRELIEF), every form on BIO.fung. Verified: build.py, verify.py --assert. Read BIOME-API.md |
 | [`biomes/paintedhighlands`](biomes/paintedhighlands/INDEX.md) | 19 | 116 | 17 | Biome kit: see `biomes/README.md`. |
 | [`biomes/rheolith`](biomes/rheolith/INDEX.md) | 18 | 109 | 21 | The Rheoliths (PLAN.md): a non-terran mineral-siloxane biosphere (Four-Day panspermia) confined to 180-550 degC dry-acid volcanic throats, leaving eight dead or dormant surface byproducts, fugitive cyclic siloxane and organoselenium vapours that set Ranj fruiting, and reagent choke control ([Gag / Salt / Dross / Reset]). Station 1, the Breached Throat (stations/throat, dist/rheolith.html): a collapsed fumarole skylight in a SE Throne rift graben (1,380 m, 1.18 atm), live chokecoral, wirevein, foamreef and fluxcreeper inside the glowing throat, bismuth hoppers (KGEODE), wild vs sterile Ranj (throne kin read in place). Verified: build.py, tests/test-rheolith.js, verify.py --assert. Read BIOME-API.md |
 | [`biomes/ricochetpeaks`](biomes/ricochetpeaks/INDEX.md) | 19 | 159 | 25 | Biome kit: see `biomes/README.md`. |
@@ -181,8 +181,8 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/seouterwall`](biomes/seouterwall/INDEX.md) | 14 | 123 | 41 | Biome kit: see `biomes/README.md`. |
 | [`biomes/shighlands`](biomes/shighlands/INDEX.md) | 14 | 171 | 52 | Biome kit: see `biomes/README.md`. |
 | [`biomes/shroudhills`](biomes/shroudhills/INDEX.md) | 21 | 192 | 36 | Biome kit: see `biomes/README.md`. |
-| [`biomes/siphon-pits`](biomes/siphon-pits/INDEX.md) | 20 | 128 | 19 | Biome kit: see `biomes/README.md`. |
-| [`biomes/slabfields`](biomes/slabfields/INDEX.md) | 17 | 70 | 16 | Biome kit: see `biomes/README.md`. |
+| [`biomes/siphon-pits`](biomes/siphon-pits/INDEX.md) | 20 | 154 | 22 | Biome kit: see `biomes/README.md`. |
+| [`biomes/slabfields`](biomes/slabfields/INDEX.md) | 17 | 79 | 16 | Biome kit: see `biomes/README.md`. |
 | [`biomes/spiderlake`](biomes/spiderlake/INDEX.md) | 20 | 227 | 53 | Biome kit: see `biomes/README.md`. |
 | [`biomes/springhollows`](biomes/springhollows/INDEX.md) | 19 | 193 | 37 | Biome kit: see `biomes/README.md`. |
 | [`biomes/swbay`](biomes/swbay/INDEX.md) | 22 | 272 | 58 | Biome kit: see `biomes/README.md`. |
@@ -192,7 +192,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`biomes/thedome`](biomes/thedome/INDEX.md) | 21 | 218 | 37 | Biome kit: see `biomes/README.md`. |
 | [`biomes/throne`](biomes/throne/INDEX.md) | 23 | 334 | 98 | The Throne: the central volcano. Station 1, the plume's edge on the south-east shoulder: a rift of cones, an acid lake, lava flows of every age (the kit's flow model), the shoulder's familiar trees giving way under the plume to Krator's own glowing life. |
 | [`biomes/tiers`](biomes/tiers/INDEX.md) | 21 | 178 | 30 | Biome kit: see `biomes/README.md`. |
-| [`biomes/twins`](biomes/twins/INDEX.md) | 18 | 98 | 17 | Biome kit: see `biomes/README.md`. |
+| [`biomes/twins`](biomes/twins/INDEX.md) | 18 | 127 | 30 | Biome kit: see `biomes/README.md`. |
 | [`biomes/veiledmountains`](biomes/veiledmountains/INDEX.md) | 19 | 175 | 40 | Biome kit: see `biomes/README.md`. |
 | [`biomes/wouterwall`](biomes/wouterwall/INDEX.md) | 16 | 119 | 40 | Biome kit: see `biomes/README.md`. |
 | [`biomes/xanadu`](biomes/xanadu/INDEX.md) | 22 | 262 | 86 | Biome kit: see `biomes/README.md`. |

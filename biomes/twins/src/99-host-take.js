@@ -44,7 +44,10 @@ const HCHK={
  rock(samples){const bad=samples.filter(s=>s.recipe!=='tibasalt');const kinds={};samples.forEach(s=>kinds[s.kind]=(kinds[s.kind]||0)+1);
   return{ok:samples.length>20&&!bad.length&&kinds.flow>0&&!kinds.bead,detail:samples.length+' face samples: '+JSON.stringify(kinds)+(bad.length?'; '+bad.length+' not tibasalt':'')};},
  // the cold: outside the warm places the air is below freezing and core/hazard's ambient cold is on; inside (a tube, an oasis) it is warm
- cold(out,inn){const ok=!!(out&&out.t<0&&out.cold&&inn&&inn.t>8&&!inn.cold);return{ok,detail:'outside '+(out?out.t.toFixed(1)+' C, cold '+(out.cold?'on':'off'):'?')+'; inside '+(inn?inn.t.toFixed(1)+' C, cold '+(inn.cold?'on':'off'):'?')};}};
+ cold(out,inn){const ok=!!(out&&out.t<0&&out.cold&&inn&&inn.t>8&&!inn.cold);return{ok,detail:'outside '+(out?out.t.toFixed(1)+' C, cold '+(out.cold?'on':'off'):'?')+'; inside '+(inn?inn.t.toFixed(1)+' C, cold '+(inn.cold?'on':'off'):'?')};},
+ // PLAN.md section 5, zone 5: strictly zero biological flora on the frozen scree (FIELD.warm <= 0)
+ barren(items,posOf,warm){let tot=0,cold=0;for(const k of items){const P=posOf(k,1);tot+=P.length;for(const p of P)if(warm(p[0],p[2])<=0)cold++;}
+  return{ok:tot>0&&cold===0,detail:tot+' flora instances across '+items.length+' items: '+cold+' on frozen scree (warm <= 0)'};}};
 /* the faces: where the ground is steeper than the inspector's rock (.75): scanned on each inset at its own step, then over the map at 20 m */
 const faceSamples=()=>{const o=[],take=(x,z)=>{if(o.length>=300||slopeAt(x,z)<.75)return;const y=terrainH(x,z),a=STRATA.at(x,y,z);o.push({recipe:a.recipe,kind:a.kind});};
  INSETS.forEach(I=>{for(let z=I.box[1];z<I.box[3];z+=I.st*2)for(let x=I.box[0];x<I.box[2];x+=I.st*2)take(x,z);});
@@ -55,6 +58,7 @@ function biomeChecks(){return{items:window._biome,phases:window._phases,horizon:
 function hostChecks(){const R=[],add=(n,r)=>R.push(Object.assign({name:n},r)),pres=y=>ATMOS.airPressureAt(SKY.preset||{air:{pressure:1.6,thin:{y0:0,scale:8000}}},y);
  add('the station stands on scale model 5.1',HCHK.site(terrainH(0,0),REGION.y0,farOffMap()));
  (STN.items||['boulder','stone']).forEach(n=>add('the '+n+'s rest on the ground',HCHK.rests(itemPositions(n,5),terrainH,FIELD.face)));
+ add('zero flora on the frozen scree (PLAN.md zone 5)',HCHK.barren(TWINS.FLORA_ITEMS||['fern','cushion'],itemPositions,FIELD.warm));
  add('the air (the sky and core/hazard agree with the law)',HCHK.air(pres(REGION.y0),REGION.y0));
  add('the faces are titanium basalt',HCHK.rock(faceSamples()));
  if(STN.coldProbe){const P=STN.coldProbe();add('the cold outside, the warm within',HCHK.cold(coldAt(...P.out),coldAt(...P.inn)));}
@@ -64,6 +68,7 @@ function hostChecks(){const R=[],add=(n,r)=>R.push(Object.assign({name:n},r)),pr
 function hostNegatives(){const R=[],add=(n,r)=>R.push({name:n,failed:!r.ok,detail:r.detail});
  add('the station 500 m off the map',HCHK.site(terrainH(0,0)+500,REGION.y0,0));
  add('the blocks lifted 3 m off the ground',HCHK.rests(itemPositions('boulder',5).map(p=>[p[0],p[1]+3,p[2],p[3]]),terrainH,FIELD.face));
+ add('flora planted out on the frozen scree',HCHK.barren(['cushion'],()=>[[TERR.X0+120,terrainH(TERR.X0+120,TERR.Z0+120),TERR.Z0+120,1]],()=>0));
  add('sea-level pressure on the station',HCHK.air(1.6,REGION.y0));
  add('the faces turned to another rock',HCHK.rock(faceSamples().map(s=>Object.assign({},s,{recipe:'canyon'}))));
  if(STN.coldProbe){const P=STN.coldProbe();add('the tube as cold as the scree',HCHK.cold(coldAt(...P.out),coldAt(...P.out)));}

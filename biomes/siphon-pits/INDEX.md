@@ -29,21 +29,21 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `40-biome-siphon-sites.js` | 8 |  |
 | `45-host-stage.js` | 19 | the land (34); the climate fields (the field contract's units:  (156); the air as fields (core/hazard's ambient bridge) (188); the host binding (196) |
 | `48-host-therm.js` | 4 |  |
-| `50-biome-siphon-species.js` | 10 | palettes (sRGB hex) (14); the species (22); textures and materials. The library swaps in by  (46); the items (66) |
-| `60-biome-siphon-place.js` | 9 | station 3: the groves, the felt, the galls (20); stations 2 and 4: the cold ground's small life ( (52); station 1: the crops, the willow, the sedge (63) |
+| `50-biome-siphon-species.js` | 22 | palettes (sRGB hex; all lit unmapped-safe tones  (19); the 18 species (disjoint items; 14 native xeno + (38); textures and materials. The library swaps in by  (120); the items (single-line BIO.def calls; sward: fal (156) |
+| `60-biome-siphon-place.js` | 20 | station 3: the maar-floor inversion guild (22); stations 2 and 4 (and slabfields): the cold scar (113); stations 1 and 14: terraces, meltwater braids &  (156) |
 | `70-biome-siphon.js` | 2 |  |
 | `80-host-plan.js` | 5 |  |
-| `84-host-ground.js` | 11 |  |
+| `84-host-ground.js` | 12 |  |
 | `85-host-far.js` | 5 |  |
 | `88-host-place.js` | 3 |  |
 | `89-host-sky.js` | 3 |  |
 | `89a-host-atmos.js` | 3 |  |
-| `89b-host-steam.js` | 4 |  |
+| `89b-host-steam.js` | 3 |  |
 | `89s-host-sites.js` | 11 |  |
 | `89w-host-water.js` | 4 |  |
 | `89y-host-fauna.js` | 5 |  |
 | `89z-host-build.js` | 6 |  |
-| `99-host-take.js` | 16 |  |
+| `99-host-take.js` | 17 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/
