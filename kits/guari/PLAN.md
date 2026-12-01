@@ -3,7 +3,7 @@
 The people of the **Principality of Tiguantin**, the eastern highlands' one polity (scale model region `rmwelk4p0dng5`), and the
 look, things and life they are to be built with, **Godot-native** (section 9). Andean in body, crops and land; **Moche** in their
 art, regalia and rites, so they stand apart from the Tabisti and Reed Lake, who hold the chakana, the step-fret, the tocapu
-checkerboard, the reed boats and the puma prows. This plan is for the owner to approve before anything is built; its land and
+checkerboard, the reed boats and the puma prows. **Approved by the owner, 2026-11-30**; the names marked as proposals are still the owner's to give; its land and
 its neighbours are `biomes/ehighlands/PLAN-PLATEAU.md`.
 
 ## The owner's answers (2026-11-30)

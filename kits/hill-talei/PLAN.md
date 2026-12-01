@@ -4,7 +4,7 @@ A sparse people for the empty upland south-south-west of Tiguantin, between the 
 `biomes/ehighlands/PLAN-PLATEAU.md` section 4). The **Talei** founded Talia and assimilated to Iziz ("the Veii to Iziz's Rome",
 `LORE.md`, Talia; `kits/talia/PLAN.md`); the **Hill Talei** are the clans who never came down the passes and kept the old faith. Their flavour is
 **European but not Indo-European**: Etruscan, with Tartessian, Basque and Old European (pre-Indo-European) elements, a look no
-other people in Krator has. To be built **Godot-native** with the Guari (`kits/guari/PLAN.md`). Every name here is a proposal.
+other people in Krator has. To be built **Godot-native** with the Guari (`kits/guari/PLAN.md`). **Approved by the owner, 2026-11-30**; every name here is still a proposal.
 
 ## The owner's answers (2026-11-30)
 

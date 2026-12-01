@@ -3,7 +3,7 @@
 The whole e highlands polygon (`rmvkaq9fftvpp`, ~105,000 km²) as one place with three lands and two peoples, built
 **Godot-native**: the Principality of Tiguantin in the middle (the Guari, `kits/guari/PLAN.md`), the **Apu's Pasture** on the high
 puna to the north, and the **Hill Talei** upland to the south-south-west (`kits/hill-talei/PLAN.md`). The stations this kit
-already draws (`PLAN-STATIONS.md`) are its HTML reference. This plan is for the owner to approve before the build.
+already draws (`PLAN-STATIONS.md`) are its HTML reference. **Approved by the owner, 2026-11-30**; the scale-model edits of section 6 went to the map session the same day.
 
 ## 1. The owner's answers (2026-11-30)
 
