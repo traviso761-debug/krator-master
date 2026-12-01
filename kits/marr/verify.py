@@ -2,7 +2,7 @@
 """Headless verification of the Marr kit sheet: the page is built on the Iziz Vernacular's (build.py), so its probe
 (window._api), invariants and views are Iziz's, and settlements/iziz/verify.py runs it unchanged (on tools/harness.py).
 
-    python3 verify.py dist/marr.html --assert --views "Overview,Mixed street — middle — eye level" --out shots
+    python3 verify.py dist/marr-kit.html --assert --views "Overview,Mixed street — middle — eye level" --out shots
 """
 import os, runpy, sys
 

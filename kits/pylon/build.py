@@ -9,7 +9,7 @@ too. The port lint runs on this folder first.
 
     python3 build.py                 # dist/pylon.html, the kit sheet (the Vernacular is on it too: the mixed street)
     python3 build.py --no-checks     # skip the lint and the build rules
-    python3 verify.py dist/pylon.html --assert --views "Overview,Mixed street — eye level"
+    python3 verify.py dist/pylon.html --assert --views "Overview,Mixed street — middle — eye level"
 """
 import os, sys                                   # item 25 (the survey): a plain run goes through tools/build.py
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools')); import buildlib; sys.path.pop(0)

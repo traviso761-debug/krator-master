@@ -7,7 +7,7 @@ governor's palace blueprint is `palace/BLUEPRINT.md`; the owner's reference pict
 
 ```
 cd kits/pylon && python3 build.py                     # dist/pylon.html: the kit sheet, with the Vernacular beside it
-python3 verify.py dist/pylon.html --assert --views "Overview,Mixed street — eye level" --out shots
+python3 verify.py dist/pylon.html --assert --views "Overview,Mixed street — middle — eye level" --out shots
 ```
 
 **How it builds.** The kit is written on the Vernacular's contract (`VERN.def`, the `vn*` helpers, the `v*` kit items;

@@ -15,6 +15,6 @@ Built on the **Iziz Vernacular contract** ([`settlements/iziz/VASSAL-KITS.md`](.
 
 ```bash
 python3 kits/marr/build.py
-python3 kits/marr/verify.py dist/marr.html --assert --views "Overview,Mixed street — middle — eye level,Mixed street — docks — eye level"
+python3 kits/marr/verify.py dist/marr-kit.html --assert --views "Overview,Mixed street — middle — eye level,Mixed street — docks — eye level"
 python3 tools/check_trades.py kits/marr --src kits/iziz-vernacular/src --src settlements/iziz/src
 ```
