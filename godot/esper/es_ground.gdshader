@@ -58,6 +58,10 @@ uniform vec3 puna_olive = vec3(0.22, 0.19, 0.06);
 uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
 // the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
 uniform float rock_triplanar = 0.0;
+// the rock of the land past the baked rings (the climate pass; it carries no rock of its own there): the megabreccia's five
+// by a 2 km field unless a site names its own two (far_rock_a.x >= 0: mixed by the same field; the valley's basalt and gneiss)
+uniform vec3 far_rock_a = vec3(-1.0);
+uniform vec3 far_rock_b = vec3(0.3);
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -179,7 +183,7 @@ void fragment() {
 			float tl = dot(tx * bw.x + ty * bw.y + tz * bw.z, vec3(0.3, 0.5, 0.2));
 			rgrain = mix(grain, clamp(tl / 0.30, 0.45, 1.7), max(rocky, steep));
 		}
-		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : litho_colour(lit)) * rgrain;
+		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : (far_rock_a.x >= 0.0 ? mix(far_rock_a, far_rock_b, smoothstep(0.25, 0.75, lit)) : litho_colour(lit))) * rgrain;
 		if (strata_k > 0.001) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
 			// packet of beds its own, a dark parting between beds

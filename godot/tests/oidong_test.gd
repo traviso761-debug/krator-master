@@ -75,6 +75,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_flora()
 		_check_no_text()
 		_check_shrines()
+		_check_hamlets()
 		if STATIONS[si] == "cataract":
 			_check_cataract()
 		scene.call("_place_walker", 0.0, 0.0)
@@ -291,12 +292,62 @@ func _check_shrines() -> void:
 	ok("%s: a pole's head 9 m in the air would be caught" % s, absf(bad_head.y - 3.4 - float(scene.call("height_at", bad_head.x, bad_head.z))) > 0.05)
 
 
+## the hamlets: the plan's pieces each on its ground and out of the water, no plant in a house (with a negative), and the
+## kit's pack drawing them where the checkout has one (godot/data/kits/*.glb is git-ignored: with none, nothing is drawn)
+func _check_hamlets() -> void:
+	var s: String = STATIONS[si]
+	var hs: Array = scene.get("hamlets")
+	if s != "longsong":
+		ok("%s: no hamlet is laid at this station" % s, hs.is_empty())
+		return
+	var g: RefCounted = scene.get("ground")
+	var V = load("res://oidong/ov_village.gd")
+	var lots := 0
+	var bad := 0
+	var boxes: Array = []
+	for P_v: Variant in hs:
+		var P: Dictionary = P_v
+		boxes.append_array(P["boxes"] as Array)
+		for L_v: Variant in (P["lots"] as Array):
+			var L: Dictionary = L_v
+			lots += 1
+			var gy: float = scene.call("height_at", float(L["x"]), float(L["z"]))
+			if float(L["y"]) > gy + 0.01 or float(L["y"]) < gy - 1.9 or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
+				bad += 1
+	ok("longsong: a hamlet is laid: %d pieces, each on its ground (its foot at or under the ground at its centre, by no more than the 1.8 m its footprint may fall) and out of the water" % lots,
+		hs.size() >= 1 and lots >= 10 and bad == 0, "%d wrong" % bad)
+	var fl: Node = scene.get("flora")
+	var in_house := 0
+	if fl != null:
+		var pools: Dictionary = fl.get("pools")
+		for pkey: String in pools.keys():
+			var nodes: Array = pools[pkey]
+			if nodes.is_empty() or not (nodes[0] as MultiMeshInstance3D).visible:
+				continue
+			var mm := (nodes[0] as MultiMeshInstance3D).multimesh
+			var buf := mm.buffer
+			var stride := 16 if mm.use_colors else 12
+			for k in range(mm.instance_count):
+				if V.inside(boxes, buf[k * stride + 3], buf[k * stride + 11]):
+					in_house += 1
+	ok("longsong: no plant stands in a house", in_house == 0, "%d inside" % in_house)
+	var b0: Array = boxes[0]
+	ok("longsong: a plant at a house's centre would be caught", V.inside(boxes, float(b0[0]), float(b0[1])))
+	var drawn := int((scene.get("metrics") as Dictionary).get("hamlets_drawn", 0))
+	if V.pack_present():
+		var node: Node3D = (hs[0] as Dictionary).get("node")
+		var batches := node.get_node("Buildings").get_child_count() if node != null and node.get_node_or_null("Buildings") != null else 0
+		ok("longsong: the Xanadu kit draws the hamlet (%d surface batches, none missing)" % batches, drawn >= 1 and batches > 50 and (node.get_meta("missing") as Array).is_empty())
+	else:
+		ok("longsong: no kit pack in this checkout (godot/data/kits/xanadu.glb): the hamlet is planned, not drawn", drawn == 0)
+
+
 func _check_cataract() -> void:
 	var g: RefCounted = scene.get("ground")
 	var m: Dictionary = g.get("meta")
 	var C: Dictionary = m.get("cataract", {})
 	var cat: Node = scene.get("cataract")
-	ok("cataract: the fall is drawn (the curtain and its veil, the plunge, the mist)", cat != null and int((cat.get("stats") as Dictionary)["curtain_tris"]) > 2000
+	ok("cataract: the fall is drawn (the curtain, the plunge, the mist)", cat != null and int((cat.get("stats") as Dictionary)["curtain_tris"]) > 2000
 		and cat.get_node_or_null("Plunge") != null and int((cat.get("stats") as Dictionary)["mist"]) > 100)
 	if C.is_empty():
 		return

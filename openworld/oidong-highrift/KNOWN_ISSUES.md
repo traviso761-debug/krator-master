@@ -27,13 +27,22 @@
 - [ ] **Three stations.** `longsong`, `cataract` and `mirror` (the High Rift by Lake Verdigris). Owed: the High Rift's
   head (the pass), the Opaline staircase where the High Rift opens into the valley, a lake-shore station on the 2,000 m
   lake, a bench village's.
-- [ ] **No villages are drawn in the Godot valley yet, and none is moved.** `tools/valley_places.py` writes a first-cut
-  proposal (`godot/data/oidong-valley/places-proposal.json`: a site of the kind each of Longsong's fifteen villages' names
-  means, and shrines on knolls, bench lips, the passes' cols and the Cataract's table); its readings of the names and its
-  20 km reach are the proposal's own, for the owner to correct. The shrines drawn so far (`godot/oidong/ov_shrine.gd`: a
-  whitewashed chorten and its prayer flags by each seat and on the cauldron's rim) are Godot-native stand-ins: the
-  Order's own architecture is not a kit. The passes are found and recorded (`tools/valley_passes.py`,
-  `godot/data/oidong-valley/passes.json`) but not cut as tracks. Strongbow's elevator is a record only.
+- [ ] **One hamlet is drawn, and no village is moved.** `tools/valley_places.py` writes a first-cut proposal
+  (`godot/data/oidong-valley/places-proposal.json`: a site of the kind each of Longsong's fifteen villages' names means, and
+  shrines on knolls, bench lips, the passes' cols and the Cataract's table); its readings of the names and its 20 km reach
+  are the proposal's own, for the owner to correct. `godot/oidong/ov_village.gd` draws Shar at its proposed site (the
+  river's terrace 2 km north-east of Longsong) from the Xanadu kit's pack: a lane, thirteen pieces, no people, no fields,
+  no interiors; the pack is git-ignored, so a checkout without it plans the hamlet and draws nothing. The region's ring,
+  the sim's books and the web page are as they were. The shrines (`ov_shrine.gd`: a whitewashed chorten and its prayer
+  flags by each seat and on the cauldron's rim) are Godot-native stand-ins: the Order's own architecture is not a kit.
+  The passes are found and recorded (`tools/valley_passes.py`, `godot/data/oidong-valley/passes.json`) but not cut as
+  tracks. Strongbow's elevator is a record only.
+- [ ] **A cliff on a heightfield stripes.** The cauldron's and the canyon's walls stand at 67-84 degrees on 4 m and 32 m
+  cells: seen along the wall, the columns of long triangles shade in vertical bands. Wants the wall as its own mesh.
+- [ ] **Esper's and Guari's fog lines do nothing.** `esper.gd` and `guari.gd` set `sky.preset["air"]["fogDensity"]`;
+  `krator/sky_model.gd` reads the preset's top-level `fogDensity` (0.00011), so both scenes run at the standard preset's
+  fog, five to seven times what their comments intend. The valley sets the key that is read. Theirs to change (their
+  looks were judged at the thick fog).
 - [ ] **The plants are the kit's species standing in for a Himalayan valley's.** The Oidong kit has no rhododendron, no
   jacaranda and no rice (its brief was "no paddies"): the owner's references show all three. Haze blossom and cherry
   stand where jacaranda and rhododendron would; the terraced fields are not built. New species go in `biomes/oidong`.

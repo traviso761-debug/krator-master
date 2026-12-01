@@ -115,7 +115,8 @@ side, with a dramatic ledge/tabling where the Oidong Cataract falls"). Guari's b
   Canyon to the Ricochet, and Strongbow's elevator as a record.
 - `godot/oidong.gd` and `godot/oidong/`: the scene (`--at=<station>`), the plants by belt from the streamed world's flora
   library (`ov_flora.gd`), the meadow's sward, the Cataract's water (`ov_cataract.gd`, on core/water's fall and plunge),
-  the weather cells and the volumetric clouds. Test: `godot/tests/oidong_test.gd`.
+  the first shrines (`ov_shrine.gd`: a chorten and its prayer flags) and a first hamlet from the Xanadu kit's pack
+  (`ov_village.gd`), the weather cells and the volumetric clouds. Test: `godot/tests/oidong_test.gd`.
 
 What it changes against the model, and what is owed, is in `KNOWN_ISSUES.md`.
 

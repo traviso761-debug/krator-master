@@ -4,7 +4,7 @@ extends Node3D
 ## cauldron's pool. Drawn on core/water's own kinds, as krator/water_import.gd draws an exported fall:
 ##   THE CURTAIN   shaders/water_fall.gdshader (wk_streak, wk_fall_foam): a sheet from the lip to the foot, UV = (u across
 ##                 the lip, f down the fall); it leaves the lip as a parabola (its foot `foot` out from under the lip) and
-##                 widens to `foot_w`, a second thinner veil behind it torn wider (a fall this high comes down as rain)
+##                 widens to `foot_w` (a second, wider veil behind it drew as a sheet of blocks seen from the side: left out)
 ##   THE PLUNGE    shaders/water_plunge.gdshader: the churned disc on the pool at the curtain's foot, its rings running out
 ##   THE MIST      two emitters of soft sprites: the cauldron's cloud boiling up from the foot, and the spray the curtain
 ##                 sheds down its lower half, both drifting on the fall's own draught
@@ -27,7 +27,6 @@ func build(C: Dictionary) -> void:
 	var drop := lip.y - foot.y
 	var out := Vector2(foot.x - lip.x, foot.z - lip.z).length()
 	add_child(_curtain("Curtain", lip, d, drop, out, lip_w, foot_w, 0.95, 0.0))
-	add_child(_curtain("Veil", lip - d * 4.0 + Vector3(0, -1.0, 0), d, drop, out * 0.86, lip_w * 1.06, foot_w * 1.22, 0.42, 1.0))
 	# the plunge on the pool
 	var pr := minf(float(C.get("pool_r", 400.0)) * 0.62, foot_w * 1.5)
 	var disc := MeshInstance3D.new()
@@ -152,6 +151,7 @@ func _mist(nm: String, at: Vector3, ext: Vector3, amount: int, life: float, dir:
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true          # without it a particle's sprite is the quad's own 1 m, whatever its scale
 	sm.vertex_color_use_as_albedo = true
 	sm.albedo_color = Color(0.93, 0.96, 0.98, 1.0)
 	var rg := Gradient.new()

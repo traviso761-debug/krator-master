@@ -20,7 +20,8 @@ The land is valley_land.py's (the model, the walls drawn in, the foothills, the 
      (350 m over 3.2 km, 120 m over 1.1 km), its bed made to fall all the way; a channel `w` wide cut 2.6 m under its banks,
      and a flood plain eased to it over 1.4 km with a terrace riser of 7 m wandering 350-900 m out;
   2. THE LAKES the model holds: each one's outline smoothed off the model's cells (a 1.2 km blur), its bed drawn down under
-     the level (2 % to 25 m) and its shore up (1 % over 600 m), and its water as rows of boxes 1 km deep (a box over the whole
+     the level (2 % to 25 m) and its shore up (1 % over 600 m), the outline set wandering in bays and points (the model's lakes
+     are rectangles of cells), and its water as rows of boxes 1 km deep (a box over the whole
      lake would also flood the lower reach beyond its outlet);
   2b. THE CATARACT (the station that has one): THE TABLE, the valley's floor within 2.6 km of the fall eased to a rock ledge
      (the river's level there, rising 0.6 % up the valley; the ground more than 250 m over it left alone); THE CAULDRON, a
@@ -166,7 +167,7 @@ class ValleyGround(GB.Ground):
         dth = np.arctan2(-qx * c['dz'] + qz * c['dx'], -(qx * c['dx'] + qz * c['dz']))
         sl = 4.0 + 6.0 * np.exp(-(dth / 0.6) ** 2)
         shoe = floor + wall(rq - (r_rim - tall / sl), sl)
-        canyon = np.where(q_al > 0.0, floor + wall(q_pe - c['cw'] * 0.5 * (1.0 + 0.10 * np.sin(q_al / 230.0)), 3.2), 1e9)
+        canyon = np.where(q_al > 0.0, floor + wall(q_pe - c['cw'] * 0.5 * (1.0 + 0.24 * (VL.vn(X + self.ox, Z + self.oz, 700.0, 128) - 0.5)), 2.4), 1e9)
         return np.minimum(H, np.minimum(shoe, canyon))
 
     def cat_rock(self, X, Z):
@@ -275,7 +276,10 @@ class ValleyGround(GB.Ground):
         px = np.clip(np.round(self.st['px'][0] + X / M).astype(int), 0, self.L.whas.shape[1] - 1)
         py = np.clip(np.round(self.st['px'][1] + Z / M).astype(int), 0, self.L.whas.shape[0] - 1)
         raw = self.L.whas[py, px]
-        soft = ndimage.gaussian_filter(raw.astype(float), 1200.0 / c, mode='nearest') > 0.5
+        # the outline smoothed off the cells, then set wandering (the model's lakes are rectangles of cells: a shore has bays
+        # and points; the blur's own 0.5 line moved by two fields, 6 km and 1.6 km: up to ~1 km in and out)
+        blur = ndimage.gaussian_filter(raw.astype(float), 1700.0 / c, mode='nearest')
+        soft = blur > 0.5 + 0.34 * (VL.vn(X + self.ox, Z + self.oz, 6000.0, 141) - 0.5) + 0.16 * (VL.vn(X + self.ox, Z + self.oz, 1600.0, 142) - 0.5)
         lev = np.where(raw, self.L.wlev[py, px], np.nan)
         self.lk = dict(c=c, half=half, n=n, has=bool(soft.any()))
         self.model_lakes = []
@@ -481,7 +485,7 @@ def bake(land, sid):
         keep &= sd > -200.0
         idx = np.flatnonzero(keep)[::3]
         if idx.size > 4:
-            lines.append({'id': 'ov.river.' + r['id'], 'name': r['name'], 'w': w, 'lift': 1.3, 'km2': -1,
+            lines.append({'id': 'ov.river.' + r['id'], 'name': r['name'], 'w': w, 'lift': 1.3, 'bed_y': True, 'km2': -1,
                           'pts': [[round(float(r['x'][i]), 1), round(float(r['z'][i]), 1), round(float(r['bed'][i]), 2)] for i in idx]})
     meta = {'format': 'krator-esper-ground', 'version': 2, 'site': 'oidong-valley/' + sid, 'name': st['name'], 'kit': st.get('kit', 'oidong'),
             'from': 'openworld/oidong-highrift/tools/bake_valley.py', 'px': st['px'], 'm_per_px': M, 'datum_m': at(0.0, 0.0),

@@ -708,7 +708,9 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 		var line: Array = []
 		for p_v: Variant in (S["pts"] as Array):
 			var p: Array = p_v
-			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
+			# a line that carries its own bed (`bed_y`: the valley's rivers, whose bake makes the bed fall all the way and holds
+			# it level to a fall's rim) is drawn on it; any other on the ground under each point
+			line.append([float(p[0]), float(p[1]), float(p[2]) if bool(S.get("bed_y", false)) else height_at(float(p[0]), float(p[1]))])
 		# a stream's own lift (a river in a channel cut for it: the valley's, bake_valley.py); a hand's breadth otherwise
 		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), float(S.get("lift", 0.14)), Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
 	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across), where the site has them

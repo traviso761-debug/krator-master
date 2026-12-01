@@ -28,12 +28,16 @@ const MOVE := 220.0
 const GLADE_R := 70.0      # the seat stands in the open
 const Smp := preload("res://krator/biome_testbed_sampler.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+const Village := preload("res://oidong/ov_village.gd")
 
 var scene: Node3D = null
 var ground: RefCounted = null
 var cam: Camera3D = null
 var floor_m := 2085.0
 var kit := "oidong"       # ground.json's kit: "highrift" is the High Rift's treeless steppe
+## the hamlets' footprints (oidong/ov_village.gd plan().boxes) and their centres [x, z, r]: nothing grows in a house
+var keep_out: Array = []
+var keep_out_near: Array = []
 var snow_m := 4244.0
 var protos := {}          # pkey -> {H, crown_r, parts}
 var by_species := {}      # species -> {"hero": [pkey...], "mid": [pkey...]} (trees), or {"ug": [pkey...]}
@@ -151,8 +155,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "giantlotus"
 		return ""
 	var wet := float(ground.call("wet_at", x, z))
-	if wet > 0.985 or Vector2(x, z).length() < GLADE_R:
-		return ""       # the river's own channel (the bake's wet field is 1 across it), and the seat's glade
+	if wet > 0.985 or Vector2(x, z).length() < GLADE_R or _in_house(x, z, 3.0):
+		return ""       # the river's own channel (the bake's wet field is 1 across it), the seat's glade, a hamlet's houses
 	if kit == "highrift":
 		# THE HIGH RIFT grows no trees (biomes/highrift): a cloud pine or a bell-pod willow by the water, one cell in thirty
 		if wet > 0.5 and sl < 0.2 and u < 0.035:
@@ -225,8 +229,17 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	return ""
 
 
+## in a hamlet's footprint (or within `pad` of its houses' boxes, which carry 1.5 m already)
+func _in_house(x: float, z: float, _pad: float) -> bool:
+	for c_v: Variant in keep_out_near:
+		var c: Array = c_v
+		if absf(x - float(c[0])) < float(c[2]) and absf(z - float(c[1])) < float(c[2]):
+			return Village.inside(keep_out, x, z)
+	return false
+
+
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
-	if not (ground.call("lake_at", x, z) as Dictionary).is_empty() or y > snow_m:
+	if not (ground.call("lake_at", x, z) as Dictionary).is_empty() or y > snow_m or _in_house(x, z, 0.0):
 		return ""
 	var sl := _slope(x, z, y)
 	if sl > 0.7:

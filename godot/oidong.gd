@@ -19,6 +19,10 @@ const ValleyFlora := preload("res://oidong/ov_flora.gd")
 const ValleySampler := preload("res://oidong/ov_sampler.gd")
 const ValleyCataract := preload("res://oidong/ov_cataract.gd")
 const ValleyShrine := preload("res://oidong/ov_shrine.gd")
+const ValleyVillage := preload("res://oidong/ov_village.gd")
+## the hamlets drawn at a station: [id, x, z] in its frame. Shar on the river's terrace north-east of Longsong is the site
+## tools/valley_places.py proposes for it (godot/data/oidong-valley/places-proposal.json): a proposal drawn, nothing moved
+const HAMLETS := {"longsong": [["shar", 1000.0, -1700.0]]}
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
 const DATA := "res://data/oidong-valley/"
@@ -38,6 +42,7 @@ var sampler: RefCounted = null
 var grass: Node3D = null
 var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
+var hamlets: Array = []       # the hamlets' plans (oidong/ov_village.gd plan()), each with "node" where the kit's pack drew it
 var _pois_held := false
 var _meta: Dictionary = {}
 
@@ -144,6 +149,9 @@ func _setup_world() -> void:
 		mat.set_shader_parameter("strata_k", 1.0)          # the rift's flows and the high rock's beds on the faces
 		mat.set_shader_parameter("strata_m", 11.0)
 		mat.set_shader_parameter("rock_triplanar", 1.0)
+		# the far land's rock (past the baked rings the shader has no rock of the valley's: its fallback is Guari's megabreccia)
+		mat.set_shader_parameter("far_rock_a", Vector3(0.125, 0.115, 0.108))
+		mat.set_shader_parameter("far_rock_b", Vector3(0.285, 0.270, 0.255))
 		# THE MEADOW in the climate pass's cover (its tussock gold is Guari's puna): fresh pasture green and the paler
 		# seeding grass, the dark of the hollows and the hedges, and the worn turf (the puna's bare soil patches are 290 m
 		# across: brown there, they read as fields of earth under a sward that has not streamed in yet)
@@ -193,6 +201,8 @@ func _setup_world() -> void:
 	_setup_weather()
 	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-shrines"):
 		_setup_shrines()
+	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-villages"):
+		_setup_hamlets()
 	town = EsperTown.new()
 	town.set("laid", {"centre": [0.0, 0.0]})
 	metrics["town_loaded"] = false
@@ -241,6 +251,43 @@ func _setup_shrines() -> void:
 	stats["shrines"] = shrines.size()
 
 
+## THE HAMLETS (oidong/ov_village.gd: the Xanadu kit's houses along a lane, on the ground under them). The lane runs along
+## the contour at its centre. With no kit pack in the checkout the plan is still made (the plants and the sward keep out of
+## its footprints) and nothing is drawn: metrics.hamlets_drawn says which
+func _setup_hamlets() -> void:
+	var t0 := Time.get_ticks_msec()
+	var drawn := 0
+	for h_v: Variant in (HAMLETS.get(station, []) as Array):
+		var h: Array = h_v
+		var c := Vector2(float(h[1]), float(h[2]))
+		var gx := height_at(c.x + 30.0, c.y) - height_at(c.x - 30.0, c.y)
+		var gz := height_at(c.x, c.y + 30.0) - height_at(c.x, c.y - 30.0)
+		var yaw := atan2(gx, -gz) if Vector2(gx, gz).length() > 0.3 else 0.3
+		var P: Dictionary = ValleyVillage.plan(str(h[0]), c, yaw, Callable(self, "height_at"), Callable(ground, "wet_at"), Callable(ground, "lake_at"))
+		P["id"] = str(h[0])
+		if not _cli_no_desert:
+			var node: Node3D = ValleyVillage.build(town_root, P["lots"])
+			if node != null:
+				P["node"] = node
+				drawn += 1
+		hamlets.append(P)
+	metrics["hamlets"] = hamlets.size()
+	metrics["hamlets_drawn"] = drawn
+	metrics["hamlets_ms"] = Time.get_ticks_msec() - t0
+
+
+## every hamlet's footprints, and a box round each hamlet for the quick test
+func hamlet_keep_out() -> Array:
+	var boxes: Array = []
+	var near: Array = []
+	for P_v: Variant in hamlets:
+		var P: Dictionary = P_v
+		boxes.append_array(P["boxes"] as Array)
+		var c: Vector2 = P["centre"]
+		near.append([c.x, c.y, 140.0])
+	return [boxes, near]
+
+
 func _setup_sim() -> void:
 	pass
 
@@ -256,10 +303,14 @@ func _setup_desert() -> void:
 		flora = ValleyFlora.new()
 		flora.name = "ValleyFlora"
 		flora_root.add_child(flora)
+		var ko := hamlet_keep_out()
+		flora.set("keep_out", ko[0])
+		flora.set("keep_out_near", ko[1])
 		metrics["flora_loaded"] = bool(flora.call("setup", self, ground, cam))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var t1 := Time.get_ticks_msec()
 		sampler = ValleySampler.new(ground)
+		sampler.set("keep_out", hamlet_keep_out()[0])
 		if str(_meta.get("kit", "oidong")) == "highrift":
 			sampler.set("biome_id", "highrift")          # the grass module's alpine turf (eco 3)
 			sampler.set("grass_density", 0.5)
@@ -398,6 +449,14 @@ func site_pois() -> Array:
 		var sp: Vector3 = (g_v as Node3D).get_meta("at")
 		var off := Vector3(sp.x, 0.0, sp.z).normalized() * 17.0 if Vector2(sp.x, sp.z).length() > 1.0 else Vector3(17.0, 0.0, 0.0)
 		out.append({"label": "A chorten and its flags", "eye": Vector3(sp.x + off.x + 4.0, sp.y + 2.4, sp.z + off.z - 3.0), "target": Vector3(sp.x, sp.y + 3.4, sp.z)})
+	for P_v: Variant in hamlets:
+		var P: Dictionary = P_v
+		var la: Vector2 = (P["lane"] as Array)[0]
+		var lb: Vector2 = (P["lane"] as Array)[1]
+		var hc: Vector2 = P["centre"]
+		var back := la + (la - lb).normalized() * 16.0
+		out.append({"label": "The hamlet's lane (walk)", "walk": true, "walk_pos": Vector3(back.x, 0, back.y), "yaw_deg": rad_to_deg(atan2(-(lb.x - la.x), -(lb.y - la.y))), "pitch_deg": 2.0})
+		out.append({"label": "The hamlet on the river's terrace", "eye": Vector3(hc.x - 150.0, y.call(hc.x, hc.y) + 46.0, hc.y + 120.0), "target": Vector3(hc.x, y.call(hc.x, hc.y) + 4.0, hc.y)})
 	var rv := river_near()
 	if rv.x != INF:
 		out.append({"label": "The river", "eye": Vector3(rv.x + 90.0, rv.y + 9.0, rv.z + 60.0), "target": Vector3(rv.x - 600.0, rv.y + 40.0, rv.z - 300.0)})
