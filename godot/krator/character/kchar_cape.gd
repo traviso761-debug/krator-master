@@ -66,6 +66,9 @@ var _tex_n: ImageTexture = null
 var _buf_d := PackedFloat32Array()
 var _buf_n := PackedFloat32Array()
 var wind := Vector3.ZERO                 # the world's wind, m/s (a host sets it)
+var _sway_air := Vector3.ZERO
+var _sway_prev := false
+var _sway_on := false
 var last_ms := 0.0
 
 
@@ -199,6 +202,30 @@ func off() -> void:
 	if ok and is_instance_valid(mi) and mat != null:
 		mat.set_shader_parameter("kcape_wh", Vector3(float(cols), float(rows), 0.0))
 	_has_prev = false
+	_sway_prev = false
+
+
+## the distance tier: no simulation, the shader leans the sheet with the air (kchar_push_body.gdshaderinc, z 3). A figure
+## stepped as a crowd figure calls this in place of `step`: one transform and two uniforms a frame
+func sway(dt: float) -> void:
+	if not ok or not is_instance_valid(mi):
+		return
+	var xf := sk.global_transform
+	var air := Vector3.ZERO
+	if _sway_prev and dt > 1e-5:
+		var m := xf.affine_inverse() * _prev_xf
+		if m.origin.length() < TELEPORT:
+			air = m.origin / dt
+	_prev_xf = xf
+	_sway_prev = true
+	_has_prev = false
+	air += xf.basis.inverse() * wind
+	_sway_air = _sway_air.lerp(air, 1.0 - exp(-dt * 4.0))
+	mat.set_shader_parameter("kcape_air", Vector4(_sway_air.x, _sway_air.y, _sway_air.z, _nsign))
+	if not _sway_on:
+		_sway_on = true
+		mat.set_shader_parameter("kcape_ph", float(mi.get_instance_id() % 628) * 0.01)
+	mat.set_shader_parameter("kcape_wh", Vector3(float(cols), float(rows), 3.0))
 
 
 func _animated() -> void:
@@ -236,6 +263,7 @@ func step(dt: float, caps: Array) -> void:
 	if not ok or not is_instance_valid(mi):
 		return
 	var t0 := Time.get_ticks_usec()
+	_sway_prev = false
 	_animated()
 	var n := cols * rows
 	var xf := sk.global_transform

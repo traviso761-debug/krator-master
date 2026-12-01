@@ -5,6 +5,9 @@ extends SceneTree
 ## moves: stand, walk off, run, stop dead, turn on the spot, run again. A picture every CAPE_STEP seconds (0.25) from
 ## behind and to the side (CAPE_YAW degrees round the figure from its front, 150; CAPE_DIST metres, 4.6), the camera following and turning with it. CAPE_SHOT: the path stem.
 ## CAPE_VIEW 1: the RGB layer audit view. CAPE_OFF 1: the cape's simulation off (the skinned cape as it was).
+## CAPE_LOOK: the height looked at (1.05; 0.75 for a kilt). SKIRT_OFF 1: the kilt's simulation off. CAPE_HERO: the
+## distance within which the figure is stepped in full (30; 0.5 to see the distance tier up close).
+## CAPE_FULL 1: the same person as a figure built in full (blend shapes), not the crowd's build.
 var crowd: Node3D = null
 var cam: Camera3D = null
 var f := 0
@@ -14,6 +17,8 @@ var step_s := 0.25
 var pos := Vector3.ZERO
 var yaw := 0.0
 var shot := 0
+var full: KCharFigure = null
+var full_clip := ""
 # [seconds, clip, speed m/s, turn deg/s]
 const SCRIPT := [[1.0, "idle", 0.0, 0.0], [2.0, "walk", 1.5, 0.0], [2.0, "run", 4.6, 0.0], [1.0, "idle", 0.0, 0.0], [1.0, "idle", 0.0, 180.0], [2.0, "run", 4.6, 0.0], [1.0, "idle", 0.0, 0.0]]
 
@@ -49,7 +54,7 @@ func _initialize() -> void:
 	cam.make_current()
 	crowd = KratorSimCrowd.new()
 	crowd.set("external_sim_driven", true)
-	crowd.set("cloth_hero_dist", 30.0)
+	crowd.set("cloth_hero_dist", float(OS.get_environment("CAPE_HERO")) if OS.get_environment("CAPE_HERO") != "" else 30.0)
 	var env_or := func(k: String, d: String) -> String: return OS.get_environment(k) if OS.get_environment(k) != "" else d
 	var specs: Array[Dictionary] = []
 	specs.append({"id": "CAPE_00", "people": env_or.call("CAPE_PEOPLE", "yonni"), "tier": env_or.call("CAPE_TIER", "trident_reef_champion"),
@@ -70,7 +75,15 @@ func _process(dt: float) -> bool:
 			fig0.call("set_debug_mode", int(OS.get_environment("CAPE_VIEW")))
 		if OS.get_environment("CAPE_OFF") != "" and "cape_sim" in fig0:
 			fig0.set("cape_sim", false)
+		if OS.get_environment("SKIRT_OFF") != "" and "skirt_sim" in fig0:
+			fig0.set("skirt_sim", false)
 		print("figure: ", fig0.get("record") if "record" in fig0 else "?")
+		if OS.get_environment("CAPE_FULL") != "":
+			# the same person built in full (every body shape a blend shape: the Character Lab's build), in the crowd figure's place
+			full = KCharFigure.new()
+			root.add_child(full)
+			full.load_body("res://data/characters", String((fig0.get("record") as Dictionary).get("body", "mpfb_female")))
+			full.apply((fig0.get("record") as Dictionary).duplicate(true))
 	if f < 30:
 		t = 0.0
 	else:
@@ -90,22 +103,31 @@ func _process(dt: float) -> bool:
 		pos += Vector3(sin(yaw), 0.0, cos(yaw)) * float(seg[2]) * dt
 	var npcs: Array = crowd.get("npcs")
 	var en: Dictionary = npcs[0]
-	en["world_pos"] = pos
+	en["world_pos"] = pos + (Vector3(0.0, -50.0, 0.0) if full != null else Vector3.ZERO)
+	if full != null:
+		full.global_position = pos
+		full.rotation.y = yaw
+		if full_clip != str(seg[1]):
+			full_clip = str(seg[1])
+			full.play(full_clip)
 	en["yaw"] = yaw
 	en["moving"] = str(seg[1]) == "walk"
 	en["idle_clip"] = str(seg[1]) if str(seg[1]) != "walk" else "idle"
 	en["exact_y"] = true
 	var a := deg_to_rad(float(OS.get_environment("CAPE_YAW")) if OS.get_environment("CAPE_YAW") != "" else 150.0)
 	var cd := float(OS.get_environment("CAPE_DIST")) if OS.get_environment("CAPE_DIST") != "" else 4.6
-	cam.look_at_from_position(pos + Vector3(sin(a + yaw), 0.0, cos(a + yaw)) * cd + Vector3(0.0, 1.4, 0.0), pos + Vector3(0.0, 1.05, 0.0))
+	var look_y := float(OS.get_environment("CAPE_LOOK")) if OS.get_environment("CAPE_LOOK") != "" else 1.05
+	cam.look_at_from_position(pos + Vector3(sin(a + yaw), 0.0, cos(a + yaw)) * cd + Vector3(0.0, look_y + 0.35, 0.0), pos + Vector3(0.0, look_y, 0.0))
 	crowd.call("step_external_pool", dt, cam.global_position, {0: "c0"})
 	if f >= 30 and t >= nxt:
 		root.get_texture().get_image().save_png("%s-%03d.png" % [OS.get_environment("CAPE_SHOT"), shot])
 		shot += 1
 		nxt += step_s
 	if done and f > 40:
-		var fg: Node = ((crowd.get("npcs") as Array)[0] as Dictionary)["fig"]
+		var fg: Node = full if full != null else ((crowd.get("npcs") as Array)[0] as Dictionary)["fig"]
 		for cp_v: Variant in (fg.get("_capes") as Array if "_capes" in fg else []):
 			print("cape: ", (cp_v as RefCounted).call("report"))
+		for sk_v: Variant in (fg.get("_skirts") as Array if "_skirts" in fg else []):
+			print("kilt: ", (sk_v as RefCounted).call("report", fg.call("_skirt_caps")))
 		quit(0)
 	return false

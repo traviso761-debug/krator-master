@@ -40,18 +40,54 @@ are untouched; off, the cape is the skinned board it was.
   across and on the diagonals; max distance growing to the hem (1.45 m per metre of cloth above); a 4 mm backstop,
   applied last; the thighs', shins' and arms' capsules with friction.
 - `KCharFigure.cape_sim` (on), `cape_wind` (the world's wind); only a figure stepped in full with `cloth` on (the hero
-  tier) runs it. A crowd figure wears the skinned cape.
+  tier) runs it. A crowd figure near enough for its near pose takes the distance tier, below.
 
 `cape_test.gd` (headless, 7/7): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
 0.22 m; nothing goes in past the backstop (4.0 mm); stopped it settles; off, the shader is not handed it. About 0.8 ms a
 step headless, 2.3 ms in the windowed run. `cape_shots.gd` shoots a script of moves (stand, walk, run, stop, turn, run).
 
+## The distance tier (2026-12-01)
+
+A figure stepped as a crowd figure (`step_crowd_lod`, near enough for its near pose) calls `KCharCape.sway`: no
+simulation. The shader (mode 3) leans the sheet out along its own normal by the air the figure's motion makes, more
+toward the hem, lifts it as it leans and ripples it with the air's speed; air from behind does nothing, so it never
+leans into the body. One transform and two uniforms a frame. Beyond the near pose the cape is the skinned board.
+
+## Kilts and skirts: `krator/character/kchar_skirt.gd` (2026-12-01)
+
+The owner: "that skirt looks god awful too, lumpy and stiff like a diaper". Measured on the reef champion's kilt
+(`plate_forge.forged_pteruges_skirt`): the tube is a 65 by 16 grid in its own strip of the atlas; where the garment has
+thigh plates (tassets, rigid to each thigh) the compiler wrapped the tube OVER them, so its rest shape stands 4 cm out
+at the thighs and steps back in below (the lumps), and the tube is skinned a third to each thigh (the stiffness: two
+bulbs in a stride). The plates were never seen. The same builder makes about 90 legs pieces a body, in many cultures;
+about half have the plates (`skirt_sweep.gd` lists them).
+
+- **The variant** (once a built piece, both the full and the crowd build): the tube is found (a closed grid in UV round
+  the axis, its hem 16 cm or more below the hip joints: a trouser's seat is not one); down each column the cloth comes
+  in to the line of everything below it, never closer than 1 cm to what the piece wears beneath, never outward; the
+  plates it hid are left out; `still` keeps the piece's weights, `sim` gives the tube's leg weights to the hips; each
+  tube vertex's place in the grid goes in CUSTOM2.
+- **The ring** (a figure stepped in full): every fourth column and every other row (16 by 8), the cape's solver closed
+  round the hips. Differences from the cape: a weak pull to the hanging cone in place of max-distance and backstop;
+  round the ring the cloth may open toward the hem (45 %: straps and pleats part); bending down a column; the legs as
+  tapered capsules with the bent knee's corner; **along its own way out a particle is never behind a leg** (taken square
+  to the limb, and the limb's own top as the limb comes to point along it), which is what keeps the ring round both
+  legs through a turn or a high knee; the length down a column is a limit applied last (cloth does not stretch).
+- **The shader** (mode 2): the displacement read at CUSTOM2, then each vertex kept out of the thighs and shins itself
+  (`kcA`, `kcB`, `kcR` and the knee), so no leg shows between two particles.
+- A figure not stepped in full wears `still`: the repaired tube riding the thighs as before.
+- Not taken: a `loose` piece (the hull in `kc_push` has those) and a piece with cloth joints.
+
+`skirt_test.gd` (headless, 15/15); about 0.7 ms a step headless, 1.2 ms windowed. `cape_shots.gd` shoots it
+(`CAPE_LOOK` the height looked at, `SKIRT_OFF`).
+
 ## Not done
 
-- The **twin banner** and other back pieces whose UV is not the grid (516 vertices, an atlas) are not made sheets.
-- **Ribbons and tassels**: nothing yet (two-chain strips with twist, by the research).
-- **Skirts and kilts** (the reef champion's is skinned a third to each thigh and reads as bloomers): the same solver
-  wants a ring round the hips, a target carried by the hips alone and a parameter a vertex can be found by; its mesh is
-  an atlas of parts, not a grid.
-- The **crowd tier**: no sway or baked cycle; the cape is the board at a distance.
-- GDScript: a few caped heroes, not a crowd.
+- **The twin banner** is two poles and two finials, rigid to the spine: there is no cloth on it. Every soft back piece
+  without cloth joints on the female body (40) is a single grid and is taken as a sheet.
+- A kilt's **hidden plates** are left out, not hung: belt-hung plates over the kilt want the garment rebuilt (they are
+  rigid to the thighs and would cut through cloth that hangs from the hips).
+- A long skirt's hem has no **foot** capsule; ankle-length pieces are held out by the shins only.
+- At a full knee lift the hem rides up the thigh (the ring is a tube, not straps): the lower thigh shows.
+- **Weapon tassels** (`KCharFigure._tassels`: two segments, kept out of the shaft) do not collide with the body.
+- GDScript: a few caped or kilted heroes, not a crowd (the hero tier is 7.5 m, in front).
