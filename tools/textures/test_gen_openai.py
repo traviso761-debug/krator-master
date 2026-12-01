@@ -75,7 +75,14 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d' % srv.server_port
     out = tempfile.mkdtemp(prefix='gen-openai-test-')
-    ids = 'metal.brass.burnished,card.krummholz,patterns/jimjam/astral-silk-brocade'
+    # examples taken from what the file still owes (ids leave it as they are delivered): a surface, a card, a pattern sheet
+    owed = [e for e in g.parse_prompts(open(g.NEEDED, encoding='utf-8').read())[0]
+            if not g.delivered(e['id'], g.batch_ids(), g.archived_ids())]
+    plain = [e['id'] for e in owed if not e['id'].startswith(('card.', 'patterns/')) and e['prompt'].startswith('Seamless tileable')]
+    surface = plain[0]
+    card = next(e['id'] for e in owed if e['id'].startswith('card.'))
+    pattern = next(e['id'] for e in owed if e['id'].startswith('patterns/'))
+    ids = ','.join([surface, card, pattern])
 
     rc, txt = run('--ids', ids, '--out', out, '--api-base', base, '--price', '0.5', key=False)
     assert rc == 0 and 'dry run' in txt and 'about $1.50' in txt and not calls, txt
@@ -84,14 +91,15 @@ def main():
     rc, txt = run('--ids', ids, '--out', out, '--api-base', base, '--go')
     assert rc == 0, txt
     assert len(calls) == 3 and all(c['n'] == 1 and c['model'] for c in calls), calls
-    for f in ('metal.brass.burnished.png', 'card.krummholz.png', 'patterns/jimjam/astral-silk-brocade.png'):
+    for f in (surface + '.png', card + '.png', pattern + '.png'):
         assert os.path.getsize(os.path.join(out, *f.split('/'))) > 0, f
     surf = json.load(open(os.path.join(out, 'batch-surfaces.json'), encoding='utf-8'))
     cards = json.load(open(os.path.join(out, 'batch-cards.json'), encoding='utf-8'))
-    assert sorted(j['record']['id'] for j in surf) == ['metal.brass.burnished', 'patterns/jimjam/astral-silk-brocade']
-    assert [j for j in surf if j['record']['id'].startswith('patterns/')][0]['options'].get('pattern') is True
-    assert cards[0]['record']['id'] == 'card.krummholz' and cards[0]['options']['key'] == '#ff00ff'
-    assert surf[0]['record']['_source']['prompt'].startswith('Seamless tileable')
+    # a pattern sheet's record is keyed <culture>/<name>, as the library's are
+    assert sorted(j['record']['id'] for j in surf) == sorted([surface, pattern[len('patterns/'):]])
+    assert [j for j in surf if j['out'].startswith('core/materials/patterns/')][0]['options'].get('pattern') is True
+    assert cards[0]['record']['id'] == card and cards[0]['options']['key'] == '#ff00ff'
+    assert [j for j in surf if j['record']['id'] == surface][0]['record']['_source']['prompt'].startswith('Seamless tileable')
     assert len(json.load(open(os.path.join(out, 'gen-log.json'), encoding='utf-8'))) == 3
     assert 'test-key-not-real' not in txt and 'test-key-not-real' not in open(os.path.join(out, 'gen-log.json'), encoding='utf-8').read()
     ok += 1
@@ -100,7 +108,7 @@ def main():
     assert rc == 0 and len(calls) == 3 and txt.count('already in the output folder') == 3, txt
     ok += 1
 
-    rc, txt = run('--ids', 'ground.brine.mud,ground.sherds,ground.paddy.wet', '--max', '1', '--out', out, '--api-base', base)
+    rc, txt = run('--ids', ','.join(plain[1:4]), '--max', '1', '--out', out, '--api-base', base)
     assert 'over --max 1' in txt and txt.count('would send') == 1, txt
     rc, txt = run('--models', '--api-base', base)
     assert rc == 0 and 'gpt-image-1' in txt and 'gpt-4o' not in txt, txt

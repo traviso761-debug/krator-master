@@ -194,7 +194,7 @@ def draft_job(pid, fname, prompt, model, day):
     fam = pid.split('/')[1] if pid.startswith('patterns/') else pid.split('.')[0]
     src = {'generator': 'OpenAI Images API (%s), %s, by tools/textures/gen_openai.py' % (model, day),
            'prompt': prompt, 'licence': 'generated for this project by its owner'}
-    rec = {'id': pid, 'family': fam, 'colour': '#ffffff', 'roughness': 0.85, 'metal': 1 if fam == 'metal' else 0,
+    rec = {'id': pid[len('patterns/'):] if pid.startswith('patterns/') else pid, 'family': fam, 'colour': '#ffffff', 'roughness': 0.85, 'metal': 1 if fam == 'metal' else 0,
            'scale': [1, 1], 'tint': MUTED in prompt, '_source': src}
     out = os.path.relpath(set_dir(pid), ROOT).replace(os.sep, '/')
     if card:
