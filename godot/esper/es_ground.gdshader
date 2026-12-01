@@ -19,6 +19,11 @@ uniform sampler2D tex_scree_albedo : source_color, filter_linear_mipmap_anisotro
 uniform sampler2D tex_scree_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_scree_tile = 1.4;
 uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a green cast
+// A SITE'S OWN GROUND (Guari's puna: godot/guari.gd): a tint over the whole ground, and a colour the wet ground is drawn
+// toward (the bofedales' green, which a multiply on pale turf cannot reach). The defaults change nothing (Esper, Solta, Mantis).
+uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
+uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
+uniform float wet_mix = 0.0;
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -102,7 +107,12 @@ void fragment() {
 	alb = mix(alb, a_rock, rocky);
 	nr = mix(nr, n_rock, rocky);
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
+	alb *= ground_tint;
 	alb = mix(alb, alb * wet_tint, wet * 0.85);
+	if (wet_mix > 0.001) {
+		float wl = dot(alb, vec3(0.3, 0.5, 0.2));
+		alb = mix(alb, wet_color * (0.55 + wl * 2.2), smoothstep(0.15, 0.75, wet) * wet_mix);
+	}
 	alb *= 0.86 + 0.28 * macro;
 	if (verdure > 0.001) {
 		float gk = verdure * (1.0 - rocky) * (1.0 - steep * 0.7);

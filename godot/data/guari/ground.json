@@ -1,0 +1,57 @@
+{
+ "format": "krator-esper-ground",
+ "version": 1,
+ "site": "guari",
+ "from": "settlements/guari/tools/bake_ground.py",
+ "px": [
+  1095.0,
+  911.0
+ ],
+ "m_per_px": 2000.0,
+ "datum_m": 3503.13,
+ "frame": "metres east (x) and south (z) of Guari's seat (px 1095,911); y metres above sea level; Godot -Z is north",
+ "near": {
+  "file": "near.bin",
+  "n": 1201,
+  "cell": 4.0,
+  "half": 2400.0,
+  "dtype": "float32le",
+  "min": 3438.37,
+  "max": 3557.76,
+  "wet": "near_wet.bin"
+ },
+ "mid": {
+  "file": "mid.bin",
+  "n": 601,
+  "cell": 32.0,
+  "half": 9600.0,
+  "dtype": "float32le",
+  "min": 2965.43,
+  "max": 3668.98,
+  "wet": "mid_wet.bin"
+ },
+ "region": "res://data/ehighlands/",
+ "layers": {
+  "dir": "res://data/ground_layers/ehighlands/",
+  "slots": {
+   "puna": "tex_base",
+   "turf": "tex_sand",
+   "ignimbrite": "tex_rock",
+   "scree": "tex_scree"
+  }
+ },
+ "far": {
+  "file": "res://data/ehighlands/height.png",
+  "note": "the plateau region's 2 km heights (biomes/ehighlands/tools/export_region.py)"
+ },
+ "zone": {
+  "r": 700.0,
+  "note": "the capital's ground: relief eased, no stream cut (the town is laid in G6)"
+ },
+ "streams": {
+  "km2": 1.5,
+  "cells": 9645,
+  "max_km2": 116.3
+ },
+ "tracks": {}
+}

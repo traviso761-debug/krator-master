@@ -1,0 +1,26 @@
+{
+ "region": "ehighlands",
+ "from": "biomes/ehighlands/tools/export_region.py",
+ "note": "the scale model 5.1 at 2 km a pixel over the eastern highlands plateau; the far ring of every plateau site",
+ "box_px": [
+  945,
+  645,
+  1250,
+  1160
+ ],
+ "step": 1,
+ "m_per_sample": 2000.0,
+ "size": [
+  305,
+  515
+ ],
+ "km": [
+  610,
+  1030
+ ],
+ "height": {
+  "lo": -2596.0,
+  "hi": 6881.0
+ },
+ "water_px": 15806
+}

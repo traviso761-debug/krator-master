@@ -35,6 +35,12 @@ var leat: Array = []
 var river: Array = []
 ## the site's data folder (Solta's ground runs on this module: settlements/solta/PLAN.md section 3); Esper's by default
 var data_dir := DATA
+## the far land's region and the ground's texture set: ground.json may name its own (`region`: a godot/data folder with
+## height.png and meta.json; `layers`: {dir, slots: {layer name: shader slot}}), so a site off the catch-bowl's box (the
+## eastern highlands' Guari) runs on this module unchanged; Esper, Solta and Mantis name none and keep these
+var region_dir := REGION
+var layers_dir := LAYERS
+var layer_slots := {"reg_gravel": "tex_base", "sand_dune": "tex_sand", "slickrock": "tex_rock", "scree": "tex_scree"}
 var site_px := Vector2(1037.0, 1085.0)   # the frame's origin on the scale model, read from ground.json's px
 var near_crust := PackedByteArray()      # the salt crust (0..255), when the site has one (Solta's sabkha)
 var mid_crust := PackedByteArray()
@@ -71,14 +77,21 @@ func load_data() -> bool:
 		site_px = Vector2(float((meta["px"] as Array)[0]), float((meta["px"] as Array)[1]))
 	leat = (meta["leat"] as Dictionary)["pts"] as Array if meta.has("leat") else []
 	river = (meta["river"] as Dictionary)["pts"] as Array if meta.has("river") else []
-	var rmeta: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGION + "meta.json"))
+	if meta.get("region") is String:
+		region_dir = str(meta["region"])
+	if meta.get("layers") is Dictionary:
+		var ly: Dictionary = meta["layers"]
+		layers_dir = str(ly.get("dir", LAYERS))
+		if ly.get("slots") is Dictionary:
+			layer_slots = (ly["slots"] as Dictionary).duplicate()
+	var rmeta: Variant = JSON.parse_string(FileAccess.get_file_as_string(region_dir + "meta.json"))
 	if rmeta is Dictionary:
 		var bp: Array = (rmeta as Dictionary)["box_px"]
 		far_box = [int(bp[0]), int(bp[1])]
 		far_lo = float(((rmeta as Dictionary)["height"] as Dictionary)["lo"])
 		far_hi = float(((rmeta as Dictionary)["height"] as Dictionary)["hi"])
 		far_img = Image.new()
-		if far_img.load(REGION + "height.png") != OK:
+		if far_img.load(region_dir + "height.png") != OK:
 			far_img = null
 	return near.size() == n_near * n_near and mid.size() == n_mid * n_mid
 
@@ -164,8 +177,8 @@ func _nearest_on(line: Array, x: float, z: float) -> Vector2:
 func _layers_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYERS + "layers.json"))
-	var want := {"reg_gravel": "tex_base", "sand_dune": "tex_sand", "slickrock": "tex_rock", "scree": "tex_scree"}
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(layers_dir + "layers.json"))
+	var want := layer_slots.duplicate()
 	if not near_crust.is_empty():
 		want["salt_crust"] = "tex_salt"   # only a site with a crust loads it (Esper's material is unchanged)
 	if doc is Dictionary:
@@ -174,8 +187,8 @@ func _layers_material() -> ShaderMaterial:
 			var slot: String = str(want.get(str(L["name"]), ""))
 			if slot == "":
 				continue
-			var alb := _webp(LAYERS + str(L["albedo"]))
-			var nr := _webp(LAYERS + str(L["normal_rough"]))
+			var alb := _webp(layers_dir + str(L["albedo"]))
+			var nr := _webp(layers_dir + str(L["normal_rough"]))
 			if alb != null:
 				m.set_shader_parameter(slot + "_albedo", alb)
 			if nr != null:
