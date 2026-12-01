@@ -3438,6 +3438,171 @@
    "group": "work",
    "seconds": 2.4,
    "loop": true
+  },
+  {
+   "name": "camel_ride",
+   "label": "Ride camel astride (idle)",
+   "group": "move",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "camel_ride_walk",
+   "label": "Ride camel astride (marching)",
+   "group": "move",
+   "seconds": 1.6,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.516
+   ]
+  },
+  {
+   "name": "camel_mount",
+   "label": "Mount couched camel",
+   "group": "move",
+   "seconds": 2.2,
+   "loop": false
+  },
+  {
+   "name": "camel_dismount",
+   "label": "Dismount camel",
+   "group": "move",
+   "seconds": 2.1,
+   "loop": false
+  },
+  {
+   "name": "walk_lead_camel",
+   "label": "Lead camel by halter rope",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.343
+   ]
+  },
+  {
+   "name": "camel_load_lift",
+   "label": "Lift load onto couched camel",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "camel_lash",
+   "label": "Lash load onto pack camel",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "tent_pole_raise",
+   "label": "Raise or lower tent pole",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "tent_cloth_fold",
+   "label": "Fold and roll tent cloth",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "tent_peg_hammer",
+   "label": "Drive tent peg with mallet",
+   "group": "work",
+   "seconds": 2.1,
+   "loop": true
+  },
+  {
+   "name": "walk_herd_goad",
+   "label": "Herd flock with goad stick",
+   "group": "work",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.256
+   ]
+  },
+  {
+   "name": "rake_salt",
+   "label": "Rake salt pan",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "shovel_salt",
+   "label": "Shovel salt into basket",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "walk_head_basket",
+   "label": "Carry basket on head",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.256
+   ]
+  },
+  {
+   "name": "walk_shoulder_basket",
+   "label": "Carry basket on shoulder",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.3
+   ]
+  },
+  {
+   "name": "quarry_pick_face",
+   "label": "Swing pickaxe at quarry face",
+   "group": "work",
+   "seconds": 1.7,
+   "loop": true
+  },
+  {
+   "name": "quarry_wedge_maul",
+   "label": "Split stone with wedge and maul",
+   "group": "work",
+   "seconds": 1.9,
+   "loop": true
+  },
+  {
+   "name": "kiln_feed_brush",
+   "label": "Feed brushwood into kiln",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "kiln_rake_ash",
+   "label": "Rake ash under kiln",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "sit_crosslegged",
+   "label": "Sit cross-legged on rug (majlis)",
+   "group": "life",
+   "seconds": 4.4,
+   "loop": true
   }
  ],
  "hands": {

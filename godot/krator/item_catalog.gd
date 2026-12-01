@@ -32,6 +32,8 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"iron_republic": "iron_republic",
 	"roketstad": "iron_republic",
 	"dasri": "dasri",
+	"esper": "dasri",
+	"solta": "dasri",
 	"catch": "dasri",
 	"twins": "dasri",
 	"catch_twins_caravaneers": "dasri",
@@ -79,6 +81,10 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"treasury_coffer": {
 		"label": "Seal Subsidy Strongbox", "cat_proto": "", "trade_glb": "container_treasury_coffer",
 		"size": Vector3(0.76, 0.52, 0.52), "cap_m3": 0.11, "cap_kg": 420.0, "tare_kg": 44.0,
+	},
+	"matted_salt_bale": {
+		"label": "Palm-Matted Solta Salt Bale", "cat_proto": "solta_salt_bale_matted", "trade_glb": "matted_salt_bale",
+		"size": Vector3(0.56, 0.34, 0.34), "cap_m3": 0.065, "cap_kg": 75.0, "tare_kg": 3.5,
 	},
 }
 

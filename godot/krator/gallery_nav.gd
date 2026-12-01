@@ -37,9 +37,18 @@ const SECTIONS := [
 	{
 		"key": "lab",
 		"title": "Labs & Tools",
-		"note": "Interactive character morphing & animation lab (MPFB2 peoples) and the library surface weathering & lighting Look Lab."
+		"note": "Interactive 5-Lab Character, Wardrobe, Animation, Arsenal, Kenshi+ Combat & Caravan Trade Studio, Material & Weathering Look Lab, and 3D World Inspectors."
 	},
 ]
+
+const ALIASES := {
+	"lab:characters": "lab:wardrobe",
+	"lab:cosmetic": "lab:wardrobe",
+	"lab:studio": "lab:wardrobe",
+	"lab:anim": "lab:animation",
+	"lab:arms": "lab:arsenal",
+	"lab:jobs": "lab:trade",
+}
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
@@ -335,28 +344,128 @@ const CURATED := {
 		"data_dir": "res://data/characters",
 		"blurb": "Studio-lit 3D Character Creator for custom human Adventurer & Caravaneer presets across 17 verified cultures: facial & body morph sliders, hairstyles, beards, persistent presets, 3rd-person world avatar & Sparring Arena duels."
 	},
-	"lab:characters": {
-		"name": "Cosmetic & Character Lab",
+	"lab:wardrobe": {
+		"name": "Character & Wardrobe Studio",
+		"subtitle": "59 Peoples · 6,600+ 1K PBR Garments · Named NPC Baker",
 		"section": "lab",
-		"source": "core/charactermodels",
-		"tag": "MPFB2 + Clips",
+		"source": "godot/character_lab.gd",
+		"tag": "STUDIO",
+		"badge": "STUDIO",
+		"accent": Color(0.96, 0.78, 0.34),
 		"scene": "res://character_lab.tscn",
-		"data_dir": "res://data/characters",
-		"blurb": "Godot twin of core/charactermodels: MakeHuman MPFB2 male, female, and Giant bodies, cultural peoples, morphs, skin/hair tint, and retargeted animations."
+		"tab": "wardrobe",
+		"blurb": "MPFB2 male, female, Giant, therian & 4-arm studio: per-slot 1K PBR garment mixer, morphs, RGB layer audit, comments, and peoples.json preset baking."
+	},
+	"lab:animation": {
+		"name": "Animation & 6-Body Posture Lab",
+		"subtitle": "230+ Clips · 6 Body Rigs · Live Posture & Gait",
+		"section": "lab",
+		"source": "godot/character_lab.gd · tab_anim_posture.gd",
+		"tag": "230+ CLIPS",
+		"badge": "230+ CLIPS",
+		"accent": Color(0.46, 0.84, 0.96),
+		"scene": "res://character_lab.tscn",
+		"tab": "anim",
+		"blurb": "Simultaneous 6-body lineup (Male, Female, Stocky, Tall, Giant, 4-Arm), frame stepper, spine/limb posture offsets, and posture.json round-trip tuning."
+	},
+	"lab:arsenal": {
+		"name": "Arsenal, Grip & Livery Lab",
+		"subtitle": "638 Props · Two-Hand & Shield Grips · Heraldry",
+		"section": "lab",
+		"source": "godot/character_lab.gd · tab_arsenal.gd",
+		"tag": "638 PROPS",
+		"badge": "638 PROPS",
+		"accent": Color(0.94, 0.64, 0.32),
+		"scene": "res://character_lab.tscn",
+		"tab": "arms",
+		"blurb": "Cultural blades, polearms, shields, bows, firearms, hip sheaths, live Verlet tassel physics, R/L grip XYZ gizmo tuner, and military livery matcher."
+	},
+	"lab:combat": {
+		"name": "Kenshi+ Combat & Extraplanar Arena",
+		"subtitle": "Cultural Duels · 4-Arm · 24 Extraplanar Entities",
+		"section": "lab",
+		"source": "godot/character_lab.gd · tab_combat.gd",
+		"tag": "ARENA",
+		"badge": "ARENA",
+		"accent": Color(0.94, 0.44, 0.34),
+		"scene": "res://character_lab.tscn",
+		"tab": "combat",
+		"blurb": "Paired Kenshi+ 1v1 combat arena with 7-limb health, Poise, timed Parry & Riposte, RTWP pause, Monk vs Monk duels, 4-arm guards & Extraplanar entities."
+	},
+	"lab:trade": {
+		"name": "Jobs, Hero Stations & Caravan Trade Lab",
+		"subtitle": "Work Loops · Animated Stations · Trade Cargo",
+		"section": "lab",
+		"source": "godot/character_lab.gd · tab_trade.gd",
+		"tag": "WORLD JOBS",
+		"badge": "WORLD JOBS",
+		"accent": Color(0.54, 0.88, 0.54),
+		"scene": "res://character_lab.tscn",
+		"tab": "trade",
+		"blurb": "Citizen job loops, Sip/Bite edible hand props, 44 animated KratorHeroStationRig workshops, and caravan trade cargo across 12+ packaging cultures."
 	},
 	"lab:look": {
-		"name": "Material & Weathering Look Lab",
+		"name": "Material, Bevel & Weathering Look Lab",
+		"subtitle": "1K PBR Library · UV2 Edge Bevels · Dust & Wear",
 		"section": "lab",
-		"source": "core/materials",
-		"tag": "Shaders",
+		"source": "godot/look_lab.gd",
+		"tag": "SHADERS",
+		"badge": "SHADERS",
+		"accent": Color(0.78, 0.66, 0.96),
 		"scene": "res://look_lab.tscn",
 		"data_dir": "res://data/world-oidong-highrift/places/sq80bzd7ep",
-		"blurb": "Swatches of Krator's heaviest library surfaces (wall, ledge, 35 deg slab, sphere) under low/high/photo lighting tiers and weathering."
+		"blurb": "Swatches of Krator's heaviest library surfaces (wall, ledge, 35° pitched slab, sphere) under low/high/photo lighting tiers, raking sun, and weathering."
+	},
+	"lab:kits": {
+		"name": "Building Kits & Vehicles Inspector",
+		"subtitle": "51 Cultural Kits · Day/Night Sky · Interior Lamps",
+		"section": "lab",
+		"source": "godot/kits_inspector.gd",
+		"tag": "51 KITS",
+		"badge": "51 KITS",
+		"accent": Color(0.92, 0.74, 0.36),
+		"scene": "res://kits_inspector.tscn",
+		"blurb": "Walkable 3D street plaza & interior lighting host for all 51 cultural building kits with Day/Dusk/Night sky clock, Electrified vs Flame lamps & Minimap."
+	},
+	"lab:objects": {
+		"name": "Props, Furniture & Trade Cargo Inspector",
+		"subtitle": "10 Collections · 624 Vessels, Mechs, Fauna & Props",
+		"section": "lab",
+		"source": "godot/vehicles_inspector.gd",
+		"tag": "624 OBJECTS",
+		"badge": "624 OBJECTS",
+		"accent": Color(0.42, 0.86, 0.88),
+		"scene": "res://vehicles_inspector.tscn",
+		"collection_id": "ringsea",
+		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie: ships at waterline, war-walkers, carts, 209 fauna, resource nodes, plants & catalog props."
+	},
+	"lab:biomes": {
+		"name": "15-Biome Flora, Wind & Landform Testbed",
+		"subtitle": "15 Biomes A→Z · 3D Wind Grass · Tree Cohorts",
+		"section": "lab",
+		"source": "godot/biome_testbed.gd",
+		"tag": "15 BIOMES",
+		"badge": "15 BIOMES",
+		"accent": Color(0.68, 0.90, 0.44),
+		"scene": "res://biome_testbed.tscn",
+		"blurb": "Walkable 3D look-dev testbed across all 15 open-world biomes organized A→Z with stations, 3D wind grass, 5-stage tree cohorts, understory & landforms."
+	},
+	"lab:skywatch": {
+		"name": "Skywatch & Planetary Observatory",
+		"subtitle": "Live 6-Moon Optical Telescopes · 8 Almanac Dates",
+		"section": "lab",
+		"source": "godot/skywatch",
+		"tag": "OBSERVATORY",
+		"badge": "OBSERVATORY",
+		"accent": Color(0.96, 0.82, 0.46),
+		"scene": "res://skywatch.tscn",
+		"blurb": "Interactive astrological observatory spire (+3,817 m ASL): walk-up optical moon telescopes [E], Ringed Sovereign sky shader, and 8 Almanac dates."
 	},
 }
 
 const SKIP_DIRS := {
 	"biome-testbed": true,
+	"characters": true,
 	"ground_layers": true,
 	"isle": true,
 	"kits": true,
@@ -366,6 +475,21 @@ const SKIP_DIRS := {
 	"vehicles": true,
 	"world-lod": true,
 }
+
+
+static func res_exists(res_path: String) -> bool:
+	if res_path == "":
+		return false
+	return ResourceLoader.exists(res_path) or FileAccess.file_exists(res_path)
+
+
+static func dir_exists(res_dir: String) -> bool:
+	if res_dir == "":
+		return false
+	var d := DirAccess.open(res_dir)
+	if d != null:
+		return true
+	return DirAccess.dir_exists_absolute(res_dir)
 
 
 static func is_lfs_pointer(res_path: String) -> bool:
@@ -385,11 +509,14 @@ static func inspect_data_dir(dir_path: String) -> Dictionary:
 	var ptr_files := PackedStringArray()
 	var d := DirAccess.open(dir)
 	if d == null:
+		for sent in ["/world.json", "/index.json", "/biome.json", "/region.glb", "/meta.json"]:
+			if res_exists(dir + sent) and not is_lfs_pointer(dir + sent):
+				return {"exists": true, "ready": true, "mb": 0.1, "pointers": ptr_files}
 		return {"exists": false, "ready": false, "mb": 0.0, "pointers": ptr_files}
 	d.list_dir_begin()
 	var nm := d.get_next()
 	while nm != "":
-		if not nm.begins_with(".") and not nm.ends_with(".import") and not nm.ends_with(".uid"):
+		if not nm.begins_with(".") and not nm.ends_with(".import") and not nm.ends_with(".uid") and not nm.ends_with(".remap"):
 			var full := dir + "/" + nm
 			if d.current_is_dir():
 				var sub := DirAccess.open(full)
@@ -398,7 +525,7 @@ static func inspect_data_dir(dir_path: String) -> Dictionary:
 					var snm := sub.get_next()
 					var checked := 0
 					while snm != "":
-						if not snm.begins_with(".") and not snm.ends_with(".import") and not snm.ends_with(".uid"):
+						if not snm.begins_with(".") and not snm.ends_with(".import") and not snm.ends_with(".uid") and not snm.ends_with(".remap"):
 							var sfull := full + "/" + snm
 							if not sub.current_is_dir() and FileAccess.file_exists(sfull):
 								var sf := FileAccess.open(sfull, FileAccess.READ)
@@ -425,6 +552,56 @@ static func inspect_data_dir(dir_path: String) -> Dictionary:
 		"mb": float(total_bytes) / (1024.0 * 1024.0),
 		"pointers": ptr_files,
 	}
+
+
+static func _has_character_base_mesh() -> bool:
+	return ResourceLoader.exists("res://data/characters/pieces/mpfb_male/base.glb") or FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb")
+
+
+static func _is_entry_ready(e: Dictionary) -> bool:
+	var id := str(e.get("id", ""))
+	var scene_p := str(e.get("scene", ""))
+	if scene_p != "" and not res_exists(scene_p):
+		return false
+	if scene_p == "res://character_lab.tscn" or id in ["lab:wardrobe", "lab:animation", "lab:arsenal", "lab:combat", "lab:trade", "lab:characters"]:
+		return _has_character_base_mesh() and not is_lfs_pointer("res://data/characters/pieces/mpfb_male/base.glb")
+	if id == "lab:look" or scene_p == "res://look_lab.tscn":
+		var lk_case := "res://data/world-oidong-highrift/places/sq80bzd7ep/world.json"
+		return res_exists(lk_case) and not is_lfs_pointer(lk_case)
+	if id == "kit:inspector" or id == "lab:kits":
+		return res_exists("res://data/kits/kits-manifest.json") and res_exists("res://data/kits/islanders.glb") and res_exists("res://data/kits/xanadu.glb") and not is_lfs_pointer("res://data/kits/islanders.glb")
+	if id.begins_with("kit:"):
+		var kid := str(e.get("kit_id", id.trim_prefix("kit:")))
+		var kglb := "res://data/kits/%s.glb" % kid
+		return res_exists(kglb) and not is_lfs_pointer(kglb)
+	if id == "vehicle:inspector" or id == "lab:objects":
+		return res_exists("res://data/vehicles/vehicles-manifest.json") and res_exists("res://data/vehicles/ringsea.glb") and res_exists("res://data/vehicles/mechs.glb") and res_exists("res://data/vehicles/motor-vehicles.glb") and not is_lfs_pointer("res://data/vehicles/ringsea.glb")
+	if id.begins_with("vehicle:"):
+		var vcid := str(e.get("collection_id", id.trim_prefix("vehicle:")))
+		var vglb := "res://data/vehicles/%s.glb" % vcid
+		return res_exists(vglb) and not is_lfs_pointer(vglb)
+	if id == "biome:testbed" or id == "lab:biomes":
+		var bmf_p := "res://data/biome-testbed/manifest.json"
+		if not res_exists(bmf_p) or is_lfs_pointer(bmf_p):
+			return false
+		var binfo := inspect_data_dir("res://data/biome-testbed")
+		return bool(binfo["ready"]) if bool(binfo["exists"]) else true
+	if id == "native:skywatch" or id == "lab:skywatch":
+		return res_exists("res://skywatch.tscn")
+	var data_dir := str(e.get("data_dir", ""))
+	if data_dir == "":
+		return true
+	var info := inspect_data_dir(data_dir)
+	return bool(info["exists"]) and bool(info["ready"])
+
+
+static func find_entry(id: String, entries_in: Array = []) -> Dictionary:
+	var canon_id := str(ALIASES.get(id, id))
+	var pool: Array = entries_in if not entries_in.is_empty() else discover_entries()
+	for ev in pool:
+		if ev is Dictionary and str((ev as Dictionary).get("id", "")) == canon_id:
+			return ev as Dictionary
+	return {}
 
 
 static func _pretty_slug(raw: String) -> String:
@@ -461,26 +638,27 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 				e["tris"] = int(st.get("triangles", 0))
 				e["records"] = int(st.get("records", 0))
 
-	var info := inspect_data_dir(data_dir) if (data_dir != "" and id != "kit:inspector" and id != "vehicle:inspector") else {"exists": true, "ready": true, "mb": 0.1, "pointers": PackedStringArray()}
-	if id == "biome:testbed":
-		var bm_exists := FileAccess.file_exists("res://data/biome-testbed/manifest.json")
+	var info := inspect_data_dir(data_dir) if (data_dir != "" and not id in ["kit:inspector", "vehicle:inspector", "lab:kits", "lab:objects", "lab:biomes"]) else {"exists": true, "ready": true, "mb": 0.1, "pointers": PackedStringArray()}
+	if id == "biome:testbed" or id == "lab:biomes":
+		var bm_exists := res_exists("res://data/biome-testbed/manifest.json")
 		info["exists"] = bm_exists
-		if bm_exists:
+		if bm_exists and FileAccess.file_exists("res://data/biome-testbed/manifest.json"):
 			var bm = KData.read_json("res://data/biome-testbed/manifest.json")
 			if bm is Dictionary:
 				e["records"] = int((bm as Dictionary).get("station_count", 0))
+		info["ready"] = _is_entry_ready(e)
 		if not bool(info["ready"]):
 			e["lfs_hint"] = "python3 godot/tools/export_biome_testbed.py"
-	if id == "kit:inspector":
+	if id == "kit:inspector" or id == "lab:kits":
 		var km = KData.read_json("res://data/kits/kits-manifest.json") if FileAccess.file_exists("res://data/kits/kits-manifest.json") else null
 		if km is Dictionary:
 			e["records"] = int((km as Dictionary).get("totalPieces", 0))
-		var has_glbs := FileAccess.file_exists("res://data/kits/islanders.glb") and FileAccess.file_exists("res://data/kits/xanadu.glb")
-		info["exists"] = FileAccess.file_exists("res://data/kits/kits-manifest.json")
+		var has_glbs := _is_entry_ready(e)
+		info["exists"] = res_exists("res://data/kits/kits-manifest.json")
 		info["ready"] = has_glbs
 		if not has_glbs:
 			e["lfs_hint"] = "python3 tools/kit_pack.py --export-glb --out godot/data/kits"
-	if id == "vehicle:inspector":
+	if id == "vehicle:inspector" or id == "lab:objects":
 		var vm = KData.read_json("res://data/vehicles/vehicles-manifest.json") if FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json") else null
 		var v_bytes := 0.0
 		if vm is Dictionary:
@@ -489,25 +667,32 @@ static func _finalize_entry(id: String, base: Dictionary) -> Dictionary:
 			var vcols: Dictionary = (vm as Dictionary).get("collections", {})
 			for vcid in vcols:
 				v_bytes += float((vcols[vcid] as Dictionary).get("bytes", 0))
-		var has_v_glbs := FileAccess.file_exists("res://data/vehicles/ringsea.glb") and FileAccess.file_exists("res://data/vehicles/mechs.glb") and FileAccess.file_exists("res://data/vehicles/motor-vehicles.glb")
-		info["exists"] = FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json")
+		var has_v_glbs := _is_entry_ready(e)
+		info["exists"] = res_exists("res://data/vehicles/vehicles-manifest.json")
 		info["ready"] = has_v_glbs
 		info["mb"] = v_bytes / (1024.0 * 1024.0) if v_bytes > 0.0 else 0.1
 		if not has_v_glbs:
 			e["lfs_hint"] = "python3 tools/vehicles_pack.py --export-glb --out godot/data/vehicles"
-	# Character lab needs at least one body's pieces (`res://data/characters/mpfb_male` or `pieces/`) not to be LFS pointers
-	if id == "lab:characters" or id == "lab:character_creator":
-		# the bodies' pieces are gitignored (built by make_mpfb.py, copied in by godot/tools/sync_core.py), not LFS
-		var has_pieces := FileAccess.file_exists("res://data/characters/pieces/mpfb_male/body.glb") or DirAccess.dir_exists_absolute("res://data/characters/pieces/mpfb_male")
-		info["ready"] = bool(info["ready"]) and has_pieces
+	# the Character Creator needs a body's pieces (gitignored: built by make_mpfb.py, copied in by godot/tools/sync_core.py)
+	if id == "lab:character_creator":
+		var has_cc := FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb") or DirAccess.dir_exists_absolute("res://data/characters/pieces/mpfb_male")
+		info["ready"] = bool(info["ready"]) and has_cc
+	# Character Studio labs need the MPFB2 base mesh (`res://data/characters/pieces/mpfb_male/base.glb`)
+	if str(e.get("scene", "")) == "res://character_lab.tscn" or id in ["lab:wardrobe", "lab:animation", "lab:arsenal", "lab:combat", "lab:trade", "lab:characters"]:
+		var has_pieces := _is_entry_ready(e)
+		info["exists"] = res_exists("res://character_lab.tscn")
+		info["ready"] = has_pieces
 		if not has_pieces:
 			e["lfs_hint"] = "python3 core/charactermodels/tools/make_mpfb.py && python3 godot/tools/sync_core.py"
+	if id == "lab:look":
+		info["exists"] = res_exists("res://look_lab.tscn")
+		info["ready"] = _is_entry_ready(e)
 	e["exists"] = bool(info["exists"])
 	e["ready"] = bool(info["ready"])
 	e["mb"] = float(info["mb"])
 	e["pointers"] = info["pointers"]
 	if not e["ready"] and not e.has("lfs_hint"):
-		var rel_dir := data_dir.replace("res://", "godot/")
+		var rel_dir := data_dir.replace("res://", "godot/") if data_dir != "" else "godot/data"
 		e["lfs_hint"] = "git lfs pull --include=\"%s/**\"" % rel_dir
 	return e
 
@@ -516,11 +701,11 @@ static func discover_entries() -> Array:
 	var entries: Array = []
 	var covered_dirs := {}
 
-	# 1. Add all curated entries whose files/scenes exist in the checkout
+	# 1. Add all curated entries whose files/scenes exist in the checkout or .pck
 	for id in CURATED:
 		var raw: Dictionary = CURATED[id]
 		var scene_p := str(raw.get("scene", ""))
-		if scene_p != "" and not FileAccess.file_exists(scene_p):
+		if scene_p != "" and not res_exists(scene_p):
 			continue
 		var fin := _finalize_entry(id, raw)
 		if not bool(fin["exists"]):
@@ -602,7 +787,7 @@ static func discover_entries() -> Array:
 			}))
 
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
-	if FileAccess.file_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
+	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
 		var km_raw = KData.read_json("res://data/kits/kits-manifest.json")
 		if km_raw is Dictionary and (km_raw as Dictionary).get("kits") is Dictionary:
 			var kits_map: Dictionary = (km_raw as Dictionary)["kits"]
@@ -613,9 +798,9 @@ static func discover_entries() -> Array:
 				var kid := str(kid0)
 				var kinfo: Dictionary = kits_map[kid]
 				var glb_p := "res://data/kits/%s.glb" % kid
-				var glb_ok := FileAccess.file_exists(glb_p) and not is_lfs_pointer(glb_p)
+				var glb_ok := res_exists(glb_p) and not is_lfs_pointer(glb_p)
 				var mb_sz := 0.0
-				if glb_ok:
+				if glb_ok and FileAccess.file_exists(glb_p):
 					var gf := FileAccess.open(glb_p, FileAccess.READ)
 					if gf != null:
 						mb_sz = float(gf.get_length()) / (1024.0 * 1024.0)
@@ -649,7 +834,7 @@ static func discover_entries() -> Array:
 				})
 
 	# 5. Auto-discover all ported vessel, mech & vehicle collections in `res://data/vehicles/vehicles-manifest.json`
-	if FileAccess.file_exists("res://vehicles_inspector.tscn") and FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json"):
+	if res_exists("res://vehicles_inspector.tscn") and FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json"):
 		var vm_raw = KData.read_json("res://data/vehicles/vehicles-manifest.json")
 		if vm_raw is Dictionary and (vm_raw as Dictionary).get("collections") is Dictionary:
 			var vcols_map: Dictionary = (vm_raw as Dictionary)["collections"]
@@ -660,9 +845,9 @@ static func discover_entries() -> Array:
 					continue
 				var vcinfo: Dictionary = vcols_map[vcid]
 				var vglb_p := "res://data/vehicles/%s.glb" % vcid
-				var vglb_ok := FileAccess.file_exists(vglb_p) and not is_lfs_pointer(vglb_p)
+				var vglb_ok := res_exists(vglb_p) and not is_lfs_pointer(vglb_p)
 				var vmb := float(vcinfo.get("bytes", 0)) / (1024.0 * 1024.0)
-				if vglb_ok and vmb <= 0.01:
+				if vglb_ok and vmb <= 0.01 and FileAccess.file_exists(vglb_p):
 					var vgf := FileAccess.open(vglb_p, FileAccess.READ)
 					if vgf != null:
 						vmb = float(vgf.get_length()) / (1024.0 * 1024.0)
@@ -696,9 +881,19 @@ static func discover_entries() -> Array:
 static func open_entry(tree: SceneTree, entry: Dictionary) -> int:
 	if tree == null or entry.is_empty():
 		return ERR_INVALID_PARAMETER
-	pending_entry = entry.duplicate(true)
+	var resolved := entry.duplicate(true)
+	var raw_id := str(resolved.get("id", ""))
+	if raw_id != "":
+		var canon_id := str(ALIASES.get(raw_id, raw_id))
+		if CURATED.has(canon_id):
+			var merged: Dictionary = (CURATED[canon_id] as Dictionary).duplicate(true)
+			merged["id"] = canon_id
+			for k in resolved:
+				merged[k] = resolved[k]
+			resolved = merged
+	pending_entry = resolved
 	opened_from_gallery = true
-	var scene_path := str(entry.get("scene", "res://main.tscn"))
+	var scene_path := str(resolved.get("scene", "res://main.tscn"))
 	return tree.change_scene_to_file(scene_path)
 
 
@@ -706,12 +901,12 @@ static func return_to_gallery(tree: SceneTree) -> int:
 	if tree == null:
 		return ERR_INVALID_PARAMETER
 	pending_entry = {}
-	if opened_from_demo_hub and FileAccess.file_exists("res://demo_launcher.tscn"):
+	if opened_from_demo_hub and res_exists("res://demo_launcher.tscn"):
 		opened_from_gallery = false
 		return tree.change_scene_to_file("res://demo_launcher.tscn")
 	opened_from_gallery = false
-	if FileAccess.file_exists("res://demo_launcher.tscn") and str(ProjectSettings.get_setting("application/run/main_scene", "")) == "res://demo_launcher.tscn":
+	if res_exists("res://demo_launcher.tscn") and str(ProjectSettings.get_setting("application/run/main_scene", "")) == "res://demo_launcher.tscn":
 		return tree.change_scene_to_file("res://demo_launcher.tscn")
-	if FileAccess.file_exists("res://gallery.tscn"):
+	if res_exists("res://gallery.tscn"):
 		return tree.change_scene_to_file("res://gallery.tscn")
 	return ERR_FILE_NOT_FOUND

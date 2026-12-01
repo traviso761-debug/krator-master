@@ -113,6 +113,16 @@
      ],
      "enter": "ual_sit_down",
      "exit": "ual_sit_up"
+    },
+    "rug": {
+     "clips": [
+      "sit_crosslegged"
+     ]
+    },
+    "diwan": {
+     "clips": [
+      "sit_crosslegged"
+     ]
     }
    }
   },
@@ -517,12 +527,14 @@
   },
   "LODGE": {
    "clips": [
-    "sit_floor",
-    "ual_sit"
+    "sit_crosslegged",
+    "ual_sit",
+    "sit_floor"
    ]
   },
   "CAMP": {
    "clips": [
+    "sit_crosslegged",
     "sit_floor"
    ]
   },
@@ -730,13 +742,24 @@
   },
   "QUARRY": {
    "clips": [
-    "dig",
-    "hammer_anvil"
+    "quarry_pick_face",
+    "quarry_wedge_maul",
+    "dig"
    ],
    "prop": {
     "R": "pickaxe"
    },
-   "gap": "a maul or sledge swing; wedge and mallet"
+   "by_role": {
+    "splitter": {
+     "clips": [
+      "quarry_wedge_maul"
+     ],
+     "prop": {
+      "R": "quarry_maul",
+      "L": "quarry_wedge"
+     }
+    }
+   }
   },
   "CUT_STONE": {
    "alias": "QUARRY"
@@ -1437,24 +1460,32 @@
   },
   "HERD": {
    "clips": [
-    "walk_lead",
-    "walk"
+    "walk_herd_goad",
+    "walk_herd_goad",
+    "walk_lead_camel",
+    "walk_lead"
    ],
    "prop": {
-    "R": "lead"
+    "R": "goad"
    },
    "by_role": {
     "drover": {
      "clips": [
-      "walk_lead",
-      "walk"
+      "walk_herd_goad"
      ],
      "prop": {
       "R": "goad"
      }
+    },
+    "leader": {
+     "clips": [
+      "walk_lead_camel"
+     ],
+     "prop": {
+      "R": "camel_lead_rope"
+     }
     }
-   },
-   "gap": "driving beasts with a goad (a clip of its own)"
+   }
   },
   "WATER_CAMELS": {
    "clips": [
@@ -1602,6 +1633,125 @@
     "milk"
    ],
    "about": "milking a beast, on a stool beside it"
+  },
+  "RIDE_CAMEL": {
+   "clips": [
+    "camel_ride",
+    "camel_ride_walk"
+   ],
+   "enter": "camel_mount",
+   "exit": "camel_dismount",
+   "prop": {
+    "R": "lead"
+   },
+   "about": "seated astride a camel's shadad hump saddle (resting or marching)"
+  },
+  "LEAD_CAMEL": {
+   "clips": [
+    "walk_lead_camel"
+   ],
+   "prop": {
+    "R": "camel_lead_rope"
+   },
+   "about": "leading a file of pack camels by the halter rope"
+  },
+  "LOAD_CAMEL": {
+   "clips": [
+    "camel_load_lift",
+    "camel_lash"
+   ],
+   "about": "heaving saddlebags/tent-rolls onto a couched camel and lashing the load"
+  },
+  "STRIKE_TENT": {
+   "clips": [
+    "tent_cloth_fold",
+    "tent_pole_raise",
+    "camel_load_lift",
+    "camel_lash"
+   ],
+   "about": "lowering poles, folding the goat-hair bayt roof, and loading couched camels"
+  },
+  "PITCH_TENT": {
+   "clips": [
+    "tent_pole_raise",
+    "tent_peg_hammer",
+    "tent_cloth_fold"
+   ],
+   "by_role": {
+    "pegger": {
+     "clips": [
+      "tent_peg_hammer"
+     ],
+     "prop": {
+      "R": "tent_mallet",
+      "L": "tent_peg"
+     }
+    }
+   },
+   "about": "raising bayt poles and driving tent pegs with a wooden mallet"
+  },
+  "RAKE_SALT": {
+   "clips": [
+    "rake_salt",
+    "rake_salt",
+    "shovel_salt"
+   ],
+   "prop": {
+    "R": "salt_rake"
+   },
+   "by_role": {
+    "shoveller": {
+     "clips": [
+      "shovel_salt"
+     ],
+     "prop": {
+      "R": "salt_shovel"
+     }
+    }
+   },
+   "about": "pushing/pulling a wooden salt rake across Solta's crystalliser pans and shovelling into baskets"
+  },
+  "SHOVEL_SALT": {
+   "clips": [
+    "shovel_salt"
+   ],
+   "prop": {
+    "R": "salt_shovel"
+   },
+   "about": "scraping and shovelling raked salt into palm-leaf baskets"
+  },
+  "CARRY_BASKET": {
+   "clips": [
+    "walk_head_basket",
+    "walk_shoulder_basket"
+   ],
+   "prop": {
+    "R": "salt_basket"
+   },
+   "about": "carrying a palm-leaf basket of salt, dates, or water jar on the head or shoulder"
+  },
+  "TEND_KILN": {
+   "clips": [
+    "kiln_feed_brush",
+    "kiln_rake_ash"
+   ],
+   "by_role": {
+    "raker": {
+     "clips": [
+      "kiln_rake_ash"
+     ],
+     "prop": {
+      "R": "kiln_rake"
+     }
+    }
+   },
+   "about": "feeding thorn brushwood and raking ash at Solta's gypsum kilns"
+  },
+  "MAJLIS": {
+   "clips": [
+    "sit_crosslegged"
+   ],
+   "about": "sitting cross-legged on rugs round the hearth or in Esper's diwan"
   }
  }
 }
