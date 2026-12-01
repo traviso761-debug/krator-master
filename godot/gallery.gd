@@ -36,9 +36,23 @@ var _open_objects_on_start := false
 var avatar_opt: OptionButton = null
 var avatar_meta_lbl: Label = null
 var _avatar_ids: Array[String] = []
+var btn_studio_menu: Button = null
+var studio_popup: PopupMenu = null
 var _status_t := 0.0
 var _shot_path := ""
 var _shot_frames := 0
+
+const STUDIO_MENU_ITEMS := [
+	{"id": 0, "entry_id": "lab:wardrobe", "scene": "res://character_lab.tscn", "tab": "wardrobe", "label": "1. Character & Wardrobe Studio  —  59 Peoples · 6,600+ Garments"},
+	{"id": 1, "entry_id": "lab:animation", "scene": "res://character_lab.tscn", "tab": "anim", "label": "2. Animation & 6-Body Posture Lab  —  230+ Clips · 6 Body Rigs"},
+	{"id": 2, "entry_id": "lab:arsenal", "scene": "res://character_lab.tscn", "tab": "arms", "label": "3. Arsenal, Grip & Livery Lab  —  638 Props · Grips & Tassels"},
+	{"id": 3, "entry_id": "lab:combat", "scene": "res://character_lab.tscn", "tab": "combat", "label": "4. Kenshi+ Combat & Extraplanar Arena  —  Duels · 4-Arm · 24 Entities"},
+	{"id": 4, "entry_id": "lab:trade", "scene": "res://character_lab.tscn", "tab": "trade", "label": "5. Jobs, Hero Stations & Caravan Trade Lab  —  Stations · Cargo"},
+	{"id": -1},
+	{"id": 5, "entry_id": "lab:look", "scene": "res://look_lab.tscn", "tab": "", "label": "Material, Bevel & Weathering Look Lab  —  1K PBR · Shaders"},
+	{"id": -1},
+	{"id": 6, "entry_id": "__filter_labs__", "label": "Filter Gallery: All Labs & Tools"},
+]
 
 
 class Emblem extends Control:
@@ -70,10 +84,16 @@ func _ready() -> void:
 	KratorGalleryNav.pending_entry = {}
 	KratorGalleryNav.opened_from_gallery = false
 	entries = KratorGalleryNav.discover_entries()
-	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
-		if arg.begins_with("--section="):
+	var jump_entry_id := ""
+	var jump_demo := false
+	var all_cli := OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for raw_arg in all_cli:
+		var arg := String(raw_arg).strip_edges()
+		if arg == "--labs" or arg == "--section=labs":
+			section_filter = "lab"
+		elif arg.begins_with("--section="):
 			var sf := arg.trim_prefix("--section=").strip_edges()
-			section_filter = "vehicle" if sf in ["objects", "krator-objects"] else sf
+			section_filter = "vehicle" if sf in ["objects", "krator-objects"] else ("lab" if sf == "labs" else sf)
 		elif arg.begins_with("--search="):
 			pass
 		elif arg.begins_with("--shot="):
@@ -82,11 +102,39 @@ func _ready() -> void:
 			_open_biomes_on_start = true
 		elif arg == "--objects-nav":
 			_open_objects_on_start = true
+		elif arg in ["--studio", "--wardrobe"]:
+			jump_entry_id = "lab:wardrobe"
+		elif arg in ["--anim", "--animation"]:
+			jump_entry_id = "lab:animation"
+		elif arg in ["--arms", "--arsenal"]:
+			jump_entry_id = "lab:arsenal"
+		elif arg == "--combat":
+			jump_entry_id = "lab:combat"
+		elif arg in ["--trade", "--jobs"]:
+			jump_entry_id = "lab:trade"
+		elif arg == "--look":
+			jump_entry_id = "lab:look"
+		elif arg == "--kits":
+			jump_entry_id = "kit:inspector"
+		elif arg in ["--objects", "--vehicles"]:
+			jump_entry_id = "vehicle:inspector"
+		elif arg in ["--biomes", "--biome-testbed"]:
+			jump_entry_id = "biome:testbed"
+		elif arg in ["--demo", "--hub"]:
+			jump_demo = true
 	_build()
-	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
-		if arg.begins_with("--search=") and search != null:
-			search.text = arg.trim_prefix("--search=").strip_edges()
+	for raw_arg2 in all_cli:
+		var arg2 := String(raw_arg2).strip_edges()
+		if arg2.begins_with("--search=") and search != null:
+			search.text = arg2.trim_prefix("--search=").strip_edges().trim_prefix("\"").trim_suffix("\"")
 	_refresh()
+	if _shot_path == "":
+		if jump_demo and KratorGalleryNav.res_exists("res://demo_launcher.tscn"):
+			get_tree().change_scene_to_file.call_deferred("res://demo_launcher.tscn")
+			return
+		if jump_entry_id != "":
+			_launch_by_id.call_deferred(jump_entry_id)
+			return
 	if _open_biomes_on_start:
 		toggle_biomes_nav(true)
 	elif _open_objects_on_start:
@@ -137,7 +185,45 @@ func _build() -> void:
 	count_lbl.add_theme_font_size_override("font_size", 13)
 	count_lbl.add_theme_color_override("font_color", INK)
 	tv.add_child(count_lbl)
-	if FileAccess.file_exists("res://biome_testbed.tscn") or FileAccess.file_exists(BiomeTestbedNav.MANIFEST_PATH):
+	var hdr_actions := VBoxContainer.new()
+	hdr_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr_actions.add_theme_constant_override("separation", 6)
+	hdr.add_child(hdr_actions)
+
+	var hdr_row1 := HBoxContainer.new()
+	hdr_row1.alignment = BoxContainer.ALIGNMENT_END
+	hdr_row1.add_theme_constant_override("separation", 8)
+	hdr_actions.add_child(hdr_row1)
+
+	var hdr_row2 := HBoxContainer.new()
+	hdr_row2.alignment = BoxContainer.ALIGNMENT_END
+	hdr_row2.add_theme_constant_override("separation", 8)
+	hdr_actions.add_child(hdr_row2)
+
+	if KratorGalleryNav.res_exists("res://character_lab.tscn"):
+		btn_studio_menu = KratorHostUI._make_btn(
+			"Character Studio  ▾",
+			"Instant 1-click launch into any of the 5 Character Studio Labs (Wardrobe, Animation, Arsenal, Kenshi+ Arena, Caravan Trade) + Material Look Lab (C)"
+		)
+		btn_studio_menu.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
+		btn_studio_menu.add_theme_stylebox_override("normal", _sb(Color(0.26, 0.17, 0.07, 0.98), Color(0.92, 0.72, 0.28, 0.98), 5, 11, 5))
+		studio_popup = PopupMenu.new()
+		studio_popup.add_theme_stylebox_override("panel", _sb(Color(0.10, 0.088, 0.068, 0.98), Color(0.84, 0.64, 0.28, 0.96), 6, 10, 8))
+		studio_popup.add_theme_color_override("font_color", INK)
+		studio_popup.add_theme_color_override("font_hover_color", Color(1.0, 0.92, 0.60))
+		studio_popup.add_theme_font_size_override("font_size", 13)
+		for item in STUDIO_MENU_ITEMS:
+			var iid := int(item.get("id", -1))
+			if iid < 0:
+				studio_popup.add_separator()
+			else:
+				studio_popup.add_item(str(item["label"]), iid)
+		studio_popup.id_pressed.connect(_on_studio_menu_id_pressed)
+		btn_studio_menu.add_child(studio_popup)
+		btn_studio_menu.pressed.connect(_popup_studio_menu)
+		hdr_row1.add_child(btn_studio_menu)
+
+	if KratorGalleryNav.res_exists("res://biome_testbed.tscn") or KratorGalleryNav.res_exists(BiomeTestbedNav.MANIFEST_PATH):
 		var bmf := BiomeTestbedNav.load_manifest()
 		var nb := int(bmf.get("biome_count", 15))
 		btn_biomes_nav = KratorHostUI._make_btn(
@@ -146,22 +232,11 @@ func _build() -> void:
 			true
 		)
 		btn_biomes_nav.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
-		btn_biomes_nav.add_theme_stylebox_override("normal", _sb(Color(0.14, 0.24, 0.11, 0.98), Color(0.54, 0.80, 0.34, 0.98), 5, 12, 6))
+		btn_biomes_nav.add_theme_stylebox_override("normal", _sb(Color(0.14, 0.24, 0.11, 0.98), Color(0.54, 0.80, 0.34, 0.98), 5, 11, 5))
 		btn_biomes_nav.toggled.connect(func(on: bool): toggle_biomes_nav(on))
-		hdr.add_child(btn_biomes_nav)
-	if FileAccess.file_exists("res://kits_inspector.tscn"):
-		var b_ki := KratorHostUI._make_btn("Kits Inspector  →", "Open the walkable 3D Kits Inspector & Interior Lighting Host for all ported building kits")
-		b_ki.add_theme_color_override("font_color", Color(1.0, 0.90, 0.58))
-		b_ki.add_theme_stylebox_override("normal", _sb(Color(0.28, 0.19, 0.08, 0.98), Color(0.84, 0.64, 0.26, 0.98), 5, 12, 6))
-		b_ki.pressed.connect(func():
-			for e in entries:
-				if str(e.get("id", "")) == "kit:inspector":
-					open(e)
-					return
-			KratorGalleryNav.open_entry(get_tree(), {"id": "kit:inspector", "name": "Kits Inspector", "scene": "res://kits_inspector.tscn"})
-		)
-		hdr.add_child(b_ki)
-	if FileAccess.file_exists("res://vehicles_inspector.tscn") or FileAccess.file_exists(ObjectsNav.MANIFEST_PATH):
+		hdr_row1.add_child(btn_biomes_nav)
+
+	if KratorGalleryNav.res_exists("res://vehicles_inspector.tscn") or KratorGalleryNav.res_exists(ObjectsNav.MANIFEST_PATH):
 		var omf := ObjectsNav.load_manifest()
 		var nc := int(omf.get("collection_count", 10))
 		var nobj := int(omf.get("object_count", 0))
@@ -171,32 +246,41 @@ func _build() -> void:
 			true
 		)
 		btn_objects_nav.add_theme_color_override("font_color", Color(0.68, 0.96, 0.98))
-		btn_objects_nav.add_theme_stylebox_override("normal", _sb(Color(0.09, 0.22, 0.25, 0.98), Color(0.32, 0.76, 0.84, 0.98), 5, 12, 6))
+		btn_objects_nav.add_theme_stylebox_override("normal", _sb(Color(0.09, 0.22, 0.25, 0.98), Color(0.32, 0.76, 0.84, 0.98), 5, 11, 5))
 		btn_objects_nav.toggled.connect(func(on: bool): toggle_objects_nav(on))
-		hdr.add_child(btn_objects_nav)
+		hdr_row1.add_child(btn_objects_nav)
 
-		var b_vi := KratorHostUI._make_btn("Objects Inspector  →", "Open the walkable & flyable 3D Krator Objects Inspector (Harbor Basin + Proving Ground + Menagerie)")
-		b_vi.add_theme_color_override("font_color", Color(0.78, 0.94, 0.96))
-		b_vi.add_theme_stylebox_override("normal", _sb(Color(0.08, 0.17, 0.20, 0.98), Color(0.28, 0.62, 0.70, 0.95), 5, 10, 6))
-		b_vi.pressed.connect(func():
-			for e in entries:
-				if str(e.get("id", "")) == "vehicle:inspector":
-					open(e)
-					return
-			KratorGalleryNav.open_entry(get_tree(), {"id": "vehicle:inspector", "name": "Krator Objects Inspector", "scene": "res://vehicles_inspector.tscn"})
-		)
-		hdr.add_child(b_vi)
-	if FileAccess.file_exists("res://demo_launcher.tscn"):
-		var b_dh := KratorHostUI._make_btn("Demo Hub  →", "Open the 3-card Playable Demo Hub (Skywatch Priory, Oidong & Longsong, and Monk vs Monk Combat Lab)")
-		b_dh.add_theme_color_override("font_color", Color(0.96, 0.86, 1.0))
-		b_dh.add_theme_stylebox_override("normal", _sb(Color(0.18, 0.12, 0.26, 0.98), Color(0.68, 0.48, 0.88, 0.96), 5, 10, 6))
-		b_dh.pressed.connect(func():
-			get_tree().change_scene_to_file("res://demo_launcher.tscn")
-		)
-		hdr.add_child(b_dh)
 	var bq := KratorHostUI._make_btn("Quit", "Close Godot")
 	bq.pressed.connect(func(): get_tree().quit())
-	hdr.add_child(bq)
+	hdr_row1.add_child(bq)
+
+	if KratorGalleryNav.res_exists("res://kits_inspector.tscn"):
+		var b_ki := KratorHostUI._make_btn("Kits Inspector  →", "Open the walkable 3D Kits Inspector & Interior Lighting Host for all ported building kits")
+		b_ki.add_theme_color_override("font_color", Color(1.0, 0.90, 0.58))
+		b_ki.add_theme_stylebox_override("normal", _sb(Color(0.28, 0.19, 0.08, 0.98), Color(0.84, 0.64, 0.26, 0.98), 5, 10, 5))
+		b_ki.pressed.connect(func(): _launch_by_id("kit:inspector", {"id": "kit:inspector", "name": "Kits Inspector", "scene": "res://kits_inspector.tscn"}))
+		hdr_row2.add_child(b_ki)
+
+	if KratorGalleryNav.res_exists("res://vehicles_inspector.tscn") or KratorGalleryNav.res_exists(ObjectsNav.MANIFEST_PATH):
+		var b_vi := KratorHostUI._make_btn("Objects Inspector  →", "Open the walkable & flyable 3D Krator Objects Inspector (Harbor Basin + Proving Ground + Menagerie)")
+		b_vi.add_theme_color_override("font_color", Color(0.78, 0.94, 0.96))
+		b_vi.add_theme_stylebox_override("normal", _sb(Color(0.08, 0.17, 0.20, 0.98), Color(0.28, 0.62, 0.70, 0.95), 5, 10, 5))
+		b_vi.pressed.connect(func(): _launch_by_id("vehicle:inspector", {"id": "vehicle:inspector", "name": "Krator Objects Inspector", "scene": "res://vehicles_inspector.tscn"}))
+		hdr_row2.add_child(b_vi)
+
+	if KratorGalleryNav.res_exists("res://look_lab.tscn"):
+		var b_lk := KratorHostUI._make_btn("Look Lab  →", "Open the Material, Bevel & Weathering Look Lab (1K PBR swatches & shaders)")
+		b_lk.add_theme_color_override("font_color", Color(0.88, 0.80, 1.0))
+		b_lk.add_theme_stylebox_override("normal", _sb(Color(0.16, 0.12, 0.24, 0.98), Color(0.62, 0.48, 0.86, 0.95), 5, 10, 5))
+		b_lk.pressed.connect(func(): _launch_by_id("lab:look", {"id": "lab:look", "name": "Material, Bevel & Weathering Look Lab", "scene": "res://look_lab.tscn"}))
+		hdr_row2.add_child(b_lk)
+
+	if KratorGalleryNav.res_exists("res://demo_launcher.tscn"):
+		var b_dh := KratorHostUI._make_btn("Demo Hub  →", "Open the 3-card Playable Demo Hub (Skywatch Priory, Oidong & Longsong, and Monk vs Monk Combat Lab)")
+		b_dh.add_theme_color_override("font_color", Color(0.96, 0.86, 1.0))
+		b_dh.add_theme_stylebox_override("normal", _sb(Color(0.18, 0.12, 0.26, 0.98), Color(0.68, 0.48, 0.88, 0.96), 5, 10, 5))
+		b_dh.pressed.connect(func(): get_tree().change_scene_to_file("res://demo_launcher.tscn"))
+		hdr_row2.add_child(b_dh)
 
 	# Player Avatar & Preset Selector Bar
 	var av_bar := PanelContainer.new()
@@ -228,8 +312,8 @@ func _build() -> void:
 
 	if FileAccess.file_exists("res://character_creator.tscn"):
 		var b_cc := KratorHostUI._make_btn(
-			"Character Creator (C)  →",
-			"Open the 3D Character Creator to customize faces, bodies, hairstyles & cultural caravaneer presets (C)"
+			"Character Creator (N)  →",
+			"Open the 3D Character Creator to customize faces, bodies, hairstyles & cultural caravaneer presets (N)"
 		)
 		b_cc.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58))
 		b_cc.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.21, 0.08, 0.98), Color(0.90, 0.70, 0.28, 0.98), 5, 12, 6))
@@ -256,8 +340,8 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 6)
 	bar.add_child(row)
 	search = LineEdit.new()
-	search.placeholder_text = "Search builds: name, source, tag…  (Enter opens the first, Esc clears)"
-	search.custom_minimum_size = Vector2(380, 0)
+	search.placeholder_text = "Search builds: name, source, tag…  (Enter opens first, Esc clears)"
+	search.custom_minimum_size = Vector2(300, 0)
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(_t: String): _refresh())
 	search.text_submitted.connect(func(_t: String): _open_first())
@@ -269,6 +353,8 @@ func _build() -> void:
 	for s in KratorGalleryNav.SECTIONS:
 		var key := str(s["key"])
 		var b := KratorHostUI._make_btn(str(s["title"]), str(s["note"]), true)
+		if key == "lab":
+			b.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
 		b.pressed.connect(func(): _set_section(key))
 		section_btns[key] = b
 		row.add_child(b)
@@ -295,7 +381,7 @@ func _build() -> void:
 	status_lbl = Label.new()
 	status_lbl.add_theme_font_size_override("font_size", 12)
 	status_lbl.add_theme_color_override("font_color", MUTED)
-	status_lbl.text = "Click a card to open it, or press 'Biomes Testbed ▾' (B) / 'Krator Objects ▾' (O) for alphabetical navigation menus."
+	status_lbl.text = "Click a card to open it, or press 'Character Studio ▾' (C), 'Labs & Tools' (L), 'Biomes Testbed ▾' (B), or 'Krator Objects ▾' (O)."
 	col.add_child(status_lbl)
 
 	# Alphabetical Biomes & Stations Navigation Menu overlay
@@ -375,6 +461,41 @@ func toggle_objects_nav(force_state: Variant = null) -> void:
 			(objects_nav["search"] as LineEdit).grab_focus.call_deferred()
 
 
+func _popup_studio_menu() -> void:
+	if studio_popup == null or btn_studio_menu == null:
+		return
+	toggle_biomes_nav(false)
+	toggle_objects_nav(false)
+	var gp := btn_studio_menu.global_position
+	var sz := btn_studio_menu.size
+	studio_popup.popup(Rect2i(Vector2i(int(gp.x), int(gp.y + sz.y + 4.0)), Vector2i(420, 0)))
+
+
+func _on_studio_menu_id_pressed(menu_id: int) -> void:
+	for item in STUDIO_MENU_ITEMS:
+		if int(item.get("id", -1)) == menu_id:
+			var eid := str(item.get("entry_id", ""))
+			if eid == "__filter_labs__":
+				_set_section("lab")
+				return
+			_launch_by_id(eid, {
+				"id": eid,
+				"name": str(item.get("label", eid)).split("—")[0].strip_edges(),
+				"scene": str(item.get("scene", "res://character_lab.tscn")),
+				"tab": str(item.get("tab", "")),
+			})
+			return
+
+
+func _launch_by_id(entry_id: String, fallback: Dictionary = {}) -> void:
+	var found := KratorGalleryNav.find_entry(entry_id, entries)
+	if not found.is_empty():
+		open(found)
+		return
+	if not fallback.is_empty():
+		KratorGalleryNav.open_entry(get_tree(), fallback)
+
+
 func _set_section(key: String) -> void:
 	section_filter = key
 	_refresh()
@@ -388,7 +509,15 @@ func matches(e: Dictionary, q: String) -> bool:
 		return false
 	if q == "":
 		return true
-	var hay := " ".join([str(e.get("name", "")), str(e.get("source", "")), str(e.get("tag", "")), str(e.get("blurb", "")), str(e.get("id", ""))]).to_lower()
+	var hay := " ".join([
+		str(e.get("name", "")),
+		str(e.get("subtitle", "")),
+		str(e.get("source", "")),
+		str(e.get("tag", "")),
+		str(e.get("badge", "")),
+		str(e.get("blurb", "")),
+		str(e.get("id", "")),
+	]).to_lower()
 	for w in q.to_lower().split(" ", false):
 		if not hay.contains(w):
 			return false
@@ -396,6 +525,22 @@ func matches(e: Dictionary, q: String) -> bool:
 
 
 func _refresh() -> void:
+	var sec_totals := {}
+	for s in KratorGalleryNav.SECTIONS:
+		sec_totals[str(s["key"])] = 0
+	for e0 in entries:
+		var sk := str(e0.get("section", ""))
+		if sec_totals.has(sk) and (not ready_only or bool(e0.get("ready", false))):
+			sec_totals[sk] = int(sec_totals[sk]) + 1
+	if section_btns.has(""):
+		var total_vis := 0
+		for sk2 in sec_totals:
+			total_vis += int(sec_totals[sk2])
+		(section_btns[""] as Button).text = "All (%d)" % total_vis
+	for s2 in KratorGalleryNav.SECTIONS:
+		var k2 := str(s2["key"])
+		if section_btns.has(k2):
+			(section_btns[k2] as Button).text = "%s (%d)" % [str(s2["title"]), int(sec_totals.get(k2, 0))]
 	for k in section_btns:
 		section_btns[k].button_pressed = (k == section_filter)
 	for c in body.get_children():
@@ -440,18 +585,21 @@ func _refresh() -> void:
 		none.text = "No build matches \"%s\"." % q
 		none.add_theme_color_override("font_color", MUTED)
 		body.add_child(none)
-	count_lbl.text = "%d ported builds, %d ready to open in this checkout%s" % [entries.size(), n_ready,
+	count_lbl.text = "%d ported builds & labs, %d ready to open in this checkout%s" % [entries.size(), n_ready,
 		("  —  showing %d" % shown) if shown != entries.size() else ""]
 
 
 func _card(e: Dictionary) -> Control:
 	var ready := bool(e.get("ready", false))
+	var has_accent: bool = e.get("accent") is Color
+	var accent_col: Color = (e["accent"] as Color) if has_accent else BRASS
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(340, 196)
-	p.add_theme_stylebox_override("panel", _sb(PANEL, BORDER if ready else Color(0.35, 0.28, 0.22, 0.7), 8, 12, 10))
+	p.custom_minimum_size = Vector2(376, 184)
+	var border_c := (Color(accent_col.r, accent_col.g, accent_col.b, 0.72) if has_accent else BORDER) if ready else Color(0.35, 0.28, 0.22, 0.7)
+	p.add_theme_stylebox_override("panel", _sb(PANEL, border_c, 8, 12, 9))
 	p.tooltip_text = str(e.get("id", ""))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 5)
+	v.add_theme_constant_override("separation", 4)
 	p.add_child(v)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
@@ -460,21 +608,33 @@ func _card(e: Dictionary) -> Control:
 	nm.text = str(e.get("name", e.get("id", "?")))
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nm.custom_minimum_size = Vector2(200, 0)
+	nm.custom_minimum_size = Vector2(220, 0)
 	nm.add_theme_font_size_override("font_size", 15)
 	nm.add_theme_color_override("font_color", INK if ready else MUTED)
 	top.add_child(nm)
-	top.add_child(_badge(str(e.get("tag", "")), Color(0.30, 0.22, 0.10), BRASS))
+	var badge_txt := str(e.get("badge", e.get("tag", "")))
+	if badge_txt != "":
+		var badge_bg := Color(accent_col.r * 0.25, accent_col.g * 0.25, accent_col.b * 0.25, 0.96) if has_accent else Color(0.30, 0.22, 0.10)
+		var badge_fg := accent_col.lightened(0.18) if has_accent else BRASS
+		top.add_child(_badge(badge_txt, badge_bg, badge_fg))
 	if not ready:
 		top.add_child(_badge("needs data", Color(0.32, 0.12, 0.08), Color(1.0, 0.62, 0.45)))
+	var subtitle_txt := str(e.get("subtitle", "")).strip_edges()
+	if subtitle_txt != "":
+		var sub_l := Label.new()
+		sub_l.text = subtitle_txt
+		sub_l.clip_text = true
+		sub_l.add_theme_font_size_override("font_size", 11)
+		sub_l.add_theme_color_override("font_color", accent_col.lightened(0.12) if ready else MUTED)
+		v.add_child(sub_l)
 	var bl := Label.new()
 	bl.text = str(e.get("blurb", ""))
 	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bl.custom_minimum_size = Vector2(310, 0)
+	bl.custom_minimum_size = Vector2(348, 0)
 	bl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bl.add_theme_font_size_override("font_size", 12)
 	bl.add_theme_color_override("font_color", Color(0.84, 0.80, 0.72))
-	bl.max_lines_visible = 4
+	bl.max_lines_visible = 3 if subtitle_txt != "" else 4
 	v.add_child(bl)
 	var meta := PackedStringArray()
 	if str(e.get("source", "")) != "":
@@ -487,6 +647,7 @@ func _card(e: Dictionary) -> Control:
 		meta.append("%s records" % _thousands(int(e["records"])))
 	var ml := Label.new()
 	ml.text = "  ·  ".join(meta)
+	ml.clip_text = true
 	ml.add_theme_font_size_override("font_size", 11)
 	ml.add_theme_color_override("font_color", MUTED)
 	v.add_child(ml)
@@ -532,6 +693,7 @@ static func _thousands(n: int) -> String:
 
 func _badge(txt: String, bg: Color, fg: Color) -> Control:
 	var pc := PanelContainer.new()
+	pc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pc.add_theme_stylebox_override("panel", _sb(bg, fg.darkened(0.3), 4, 6, 2))
 	var l := Label.new()
 	l.text = txt
@@ -658,6 +820,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif kc == KEY_O and (search == null or not search.has_focus()):
 			toggle_objects_nav()
 		elif kc == KEY_C and (search == null or not search.has_focus()):
+			_popup_studio_menu()
+		elif kc == KEY_L and (search == null or not search.has_focus()):
+			_set_section("lab" if section_filter != "lab" else "")
+		elif kc == KEY_N and (search == null or not search.has_focus()):
 			var fo := get_viewport().gui_get_focus_owner()
 			if not (fo is LineEdit):
 				_open_character_creator()

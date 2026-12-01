@@ -152,7 +152,8 @@ func _run_all_gates() -> void:
 		"xanadu", "Studio Test Envoy", "important_npc", "mpfb_male", tw.current_rec, {"R": null, "L": null}
 	)
 	_check(bool(bake_res.get("ok", false)), "Named NPC Preset Baker writes cleanly (%s)" % str(bake_res.get("tier_id", "")))
-	var reloaded_peoples_doc: Dictionary = StudioData.read_json_dict("peoples.json")
+	var bake_file: String = str(bake_res.get("file", "peoples.json"))
+	var reloaded_peoples_doc: Dictionary = StudioData.read_json_dict(bake_file)
 	var last_tier_ok: bool = false
 	for pv: Variant in (reloaded_peoples_doc.get("peoples", []) as Array):
 		var pd: Dictionary = pv as Dictionary
@@ -162,11 +163,11 @@ func _run_all_gates() -> void:
 				var tail: Array = t_arr[t_arr.size() - 1] as Array
 				last_tier_ok = (str(tail[0]) == str(bake_res.get("tier_id", "")) and is_equal_approx(float(tail[1]), 0.0))
 			break
-	_check(last_tier_ok, "Named NPC Baker appends 0.0 crowd share strictly at the END of peoples.json tiers")
+	_check(last_tier_ok, "Named NPC Baker appends 0.0 crowd share strictly at the END of %s tiers" % bake_file)
 
 	# Restore immediately and verify byte-identical restoration
 	_restore_data_files()
-	for rel_chk: String in ["comments.json", "posture.json", "peoples.json"]:
+	for rel_chk: String in ["comments.json", "posture.json", "peoples.json", "godot_native_peoples.json"]:
 		var cur_bytes: PackedByteArray = FileAccess.get_file_as_bytes(StudioData.abs_data_path(rel_chk))
 		var orig_bytes: PackedByteArray = (_backups[rel_chk] as Dictionary)["bytes"] as PackedByteArray
 		_check(cur_bytes == orig_bytes, "Restored %s matches exact original bytes" % rel_chk)
