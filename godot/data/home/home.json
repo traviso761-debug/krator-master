@@ -1,55 +1,200 @@
 {
-  "about": "The home screen (godot/home.gd): four quadrants and what each holds. Entry ids are KratorGalleryNav's (godot/krator/gallery_nav.gd); a group is either a list of entries or a whole gallery section. `near` under a major settlement lists the smaller places and related builds shown as plain links under it (an id, or {id, label}). Which settlement is major and what lies near it is a first sorting: edit it here.",
+  "about": "The home screen (godot/home.gd): four quadrants and what each holds. Entry ids are KratorGalleryNav's (godot/krator/gallery_nav.gd); a group is a list of entries or a whole gallery section. On the home view a quadrant shows its entries as small buttons (a group marked \"fold\", or a long one, as one button that opens the full list). `near` under a major settlement lists the smaller places shown as plain links under it (an id, or {id, label}); for the Catch-Bowl they are each small place's nearest major on the map (godot/data/catch-bowl/meta.json sites). Which settlement is major is a first sorting: edit it here.",
   "quadrants": [
     {
-      "id": "characters", "key": "1", "title": "Characters + Combat", "color": "#a8402c",
+      "id": "characters",
+      "key": "1",
+      "title": "Characters + Combat",
+      "color": "#a8402c",
       "blurb": "Make your character, then dress, pose, arm and fight them.",
       "groups": [
-        {"title": "Your character", "kind": "card", "entries": ["lab:character_creator"]},
-        {"title": "Labs", "kind": "card", "entries": ["lab:wardrobe", "lab:animation", "lab:combat", "lab:arsenal", "lab:trade"],
-          "labels": {"lab:wardrobe": "Outfits", "lab:animation": "Animation", "lab:combat": "Combat", "lab:arsenal": "Props & arms", "lab:trade": "Jobs & trade"}}
+        {
+          "title": "Your character",
+          "kind": "card",
+          "entries": [
+            "lab:character_creator"
+          ]
+        },
+        {
+          "title": "Labs",
+          "kind": "card",
+          "entries": [
+            "lab:wardrobe",
+            "lab:animation",
+            "lab:combat",
+            "lab:arsenal",
+            "lab:trade"
+          ],
+          "labels": {
+            "lab:wardrobe": "Outfits",
+            "lab:animation": "Animation",
+            "lab:combat": "Combat",
+            "lab:arsenal": "Props & arms",
+            "lab:trade": "Jobs & trade"
+          }
+        }
       ]
     },
     {
-      "id": "world", "key": "2", "title": "Biomes + World", "color": "#3c7a48",
+      "id": "world",
+      "key": "2",
+      "title": "Biomes + World",
+      "color": "#3c7a48",
       "blurb": "Walk the provinces, the towns and the wild country between them.",
       "groups": [
-        {"title": "Open-world provinces", "kind": "wide", "entries": ["native:catch-bowl", "stream:world-oidong-highrift"]},
-        {"title": "Major settlements", "kind": "major", "entries": [
-          {"id": "native:esper", "near": ["native:solta"]},
-          {"id": "native:mantis", "near": ["native:mantis-estates"]},
-          {"id": "native:skywatch"},
-          {"id": "case:world-longsong", "near": ["place:sq80bzd7ep-monastery", {"id": "place_world:scaldronhouse01", "label": "Cauldron House"}, {"id": "place_world:smirrorgrange01", "label": "Mirror Grange"}, {"id": "place_world:ssinggjar01", "label": "Singgjar"}]},
-          {"id": "place:sfgtxw10kr-arcology", "near": [{"id": "place_world:sfgtxw10kr", "label": "the site alone"}]},
-          {"id": "case:world-iziz", "near": ["case:iziz"]},
-          {"id": "case:world-yuni", "near": ["case:yuni"]},
-          {"id": "case:world-isle-kautoa", "near": ["case:world-isle-valapo"]},
-          {"id": "case:qiblai"},
-          {"id": "case:verge"},
-          {"id": "case:girder"},
-          {"id": "case:dhelv"}
-        ]},
-        {"title": "Biomes", "kind": "card", "section": "biome"}
+        {
+          "title": "Open-world provinces",
+          "kind": "wide",
+          "entries": [
+            "native:catch-bowl",
+            "stream:world-oidong-highrift"
+          ]
+        },
+        {
+          "title": "Major settlements",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:esper"
+            },
+            {
+              "id": "native:mantis",
+              "near": [
+                "native:mantis-estates"
+              ]
+            },
+            {
+              "id": "bookmark:catch-bowl:sa5o6dvjdv",
+              "near": [
+                "native:solta",
+                "bookmark:catch-bowl:sz85a8i5js"
+              ]
+            },
+            {
+              "id": "bookmark:catch-bowl:s2o8f4p123",
+              "near": [
+                "bookmark:catch-bowl:scatchbitta01",
+                "bookmark:catch-bowl:svhmyhf33w",
+                "bookmark:catch-bowl:scatchlasso01",
+                "bookmark:catch-bowl:scatcharfwai01",
+                "bookmark:catch-bowl:scatchkolli01",
+                "bookmark:catch-bowl:sttkxo9ndy"
+              ]
+            },
+            {
+              "id": "bookmark:catch-bowl:scyeauyek7",
+              "near": [
+                "bookmark:catch-bowl:sbabalhawa01"
+              ]
+            },
+            {
+              "id": "bookmark:catch-bowl:skz25tuq0w"
+            },
+            {
+              "id": "native:skywatch"
+            },
+            {
+              "id": "place:sq80bzd7ep-monastery",
+              "near": [
+                "place:ssinggjar01",
+                "place:smirrorgrange01",
+                "place:scaldronhouse01"
+              ]
+            },
+            {
+              "id": "place:sfgtxw10kr-arcology"
+            },
+            {
+              "id": "case:world-isle-kautoa"
+            }
+          ]
+        },
+        {
+          "title": "Biomes",
+          "kind": "card",
+          "section": "biome"
+        }
       ]
     },
     {
-      "id": "kits", "key": "3", "title": "Kits, Fauna + Objects", "color": "#2d6a92",
+      "id": "kits",
+      "key": "3",
+      "title": "Kits, Fauna + Objects",
+      "color": "#2d6a92",
       "blurb": "Every culture's buildings, the vehicles and vessels, the beasts and the things people own.",
       "groups": [
-        {"title": "Inspectors", "kind": "card", "entries": ["kit:inspector", "vehicle:inspector", "lab:look"]},
-        {"title": "Vehicles & vessels", "kind": "card", "entries": ["vehicle:ringsea", "vehicle:port-ships", "vehicle:motor-vehicles", "vehicle:carts-sleds", "vehicle:mechs", "vehicle:extraplanar"]},
-        {"title": "Fauna", "kind": "card", "entries": ["vehicle:fauna"]},
-        {"title": "Objects & resources", "kind": "card", "entries": ["vehicle:catalog-props", "vehicle:plants", "vehicle:resources"]},
-        {"title": "Settlement & building kits", "kind": "link", "section": "kit", "skip": ["kit:inspector"]}
+        {
+          "title": "Inspectors",
+          "kind": "card",
+          "entries": [
+            "kit:inspector",
+            "vehicle:inspector",
+            "lab:look"
+          ]
+        },
+        {
+          "title": "Vehicles & vessels",
+          "kind": "card",
+          "entries": [
+            "vehicle:ringsea",
+            "vehicle:port-ships",
+            "vehicle:motor-vehicles",
+            "vehicle:carts-sleds",
+            "vehicle:mechs",
+            "vehicle:extraplanar"
+          ]
+        },
+        {
+          "title": "Fauna",
+          "kind": "card",
+          "entries": [
+            "vehicle:fauna"
+          ]
+        },
+        {
+          "title": "Objects & resources",
+          "kind": "card",
+          "entries": [
+            "vehicle:catalog-props",
+            "vehicle:plants",
+            "vehicle:resources"
+          ]
+        },
+        {
+          "title": "Settlement & building kits",
+          "kind": "link",
+          "section": "kit",
+          "skip": [
+            "kit:inspector"
+          ],
+          "fold": true
+        }
       ]
     },
     {
-      "id": "lore", "key": "4", "title": "Lore", "color": "#6b4a8e",
+      "id": "lore",
+      "key": "4",
+      "title": "Lore",
+      "color": "#6b4a8e",
       "blurb": "The tongues, the sky, the map of the world, and a short encyclopedia.",
       "links": [
-        {"title": "Tongues of Krator", "note": "The languages and scripts", "file": "../lore/tongues-of-krator.html"},
-        {"title": "The Krator System", "note": "The sun, the planets and the moons", "file": "../gallery/krator-system/dist/krator-system.html", "build": "python gallery/krator-system/build.py"},
-        {"title": "The Globe", "note": "The scale model of the world", "file": "../gallery/krator-globe/dist/krator-globe.html", "build": "python gallery/krator-globe/build.py"}
+        {
+          "title": "Tongues of Krator",
+          "note": "The languages and scripts",
+          "file": "../lore/tongues-of-krator.html"
+        },
+        {
+          "title": "The Krator System",
+          "note": "The sun, the planets and the moons",
+          "file": "../gallery/krator-system/dist/krator-system.html",
+          "build": "python gallery/krator-system/build.py"
+        },
+        {
+          "title": "The Globe",
+          "note": "The scale model of the world",
+          "file": "../gallery/krator-globe/dist/krator-globe.html",
+          "build": "python gallery/krator-globe/build.py"
+        }
       ],
       "encyclopedia": "res://data/lore/encyclopedia.json"
     }

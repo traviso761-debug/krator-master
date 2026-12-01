@@ -1,14 +1,13 @@
 extends Control
-## THE HOME SCREEN (the owner, 2026-11-30): four large square areas of different colours, one a quadrant, and the
-## character button where they meet. Clicking an area (or 1-4, or C for the character) MAXIMIZES it: it grows to fill
-## the window and shows what it holds; Esc or its Back button brings the four back.
-##   Characters + Combat   the Character Creator and the outfit, animation, combat, prop and trade labs
-##   Biomes + World        the open-world provinces, the major settlements (a small picture each) with the minor ones
-##                         near them as plain links, and the ported biomes
-##   Kits, Fauna + Objects the settlement and building kits, the vehicles and vessels, the fauna, the objects
-##   Lore                  the Tongues, the Krator System, the globe, and the encyclopedia (krator/lore.gd: an entry is one
-##                         paragraph, and is what a lore term's tooltip shows anywhere in the game)
-## What each holds is data: res://data/home/home.json, on KratorGalleryNav's entries. G opens the full Gallery.
+## THE HOME SCREEN (the owner, 2026-11-30).
+##   - across the top, the CHARACTER STRIP: the saved characters and recruitable PCs as cards, each with its portrait,
+##     scrolling without end either way (the wheel, or the arrows at its ends); a click picks who you play
+##   - under it a thin MENU BAR: Characters (the full character screen), the Gallery, options, exit
+##   - the rest of the window is FOUR AREAS of different colours, one a quadrant: Characters + Combat, Biomes + World,
+##     Kits, Fauna + Objects, and Lore. Each shows its main things as small buttons, and scrolls inside when they do not
+##     fit; a click on the area (or 1-4) MAXIMIZES it to the full list, Esc or Back restores the four
+## What each holds is data: res://data/home/home.json, on KratorGalleryNav's entries. The lore's paragraphs
+## (krator/lore.gd) are the tooltips of the places and peoples named here.
 ##   godot --path godot res://home.tscn -- [--open=characters|world|kits|lore|character] [--shot=<png>]
 const KratorLore := preload("res://krator/lore.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -16,9 +15,12 @@ const CFG_PATH := "res://data/home/home.json"
 const THUMB_DIR := "res://data/home/thumbs"
 const BG := Color(0.071, 0.063, 0.051)
 const INK := Color(0.96, 0.93, 0.86)
-const GAP := 18.0
-const HEAD := 64.0
+const GAP := 12.0
+const STRIP_H := 92.0
+const MENU_H := 34.0
+const CARD_W := 176.0
 const GROW_S := 0.22
+const FOLD_OVER := 14                       # a group with more entries than this shows as one button on the home view
 
 var cfg: Dictionary = {}
 var by_id: Dictionary = {}                 # entry id -> the Gallery's entry
@@ -30,8 +32,15 @@ var _grow_from := 0.0
 var _grow_to := 0.0
 var _grow_t := 1.0
 var _hover := ""
-var title_lbl: Label
+var strip: Control                           # the character strip
+var strip_inner: Control                     # the window the cards pass through, between the two arrows
+var strip_cards: Array = []                  # its pool of cards (Button)
+var strip_presets: Array = []
+var strip_off := 0.0                         # pixels scrolled; any value, the cards wrap
+var strip_to := 0.0
+var menu: HBoxContainer
 var hint_lbl: Label
+var options_popup: PopupMenu
 var _shot_path := ""
 var _shot_frames := 0
 var _lore_ui: Dictionary = {}
@@ -48,27 +57,16 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	title_lbl = Label.new()
-	title_lbl.text = "KRATOR"
-	title_lbl.add_theme_font_size_override("font_size", 30)
-	title_lbl.add_theme_color_override("font_color", Color(0.90, 0.79, 0.52))
-	add_child(title_lbl)
-	hint_lbl = Label.new()
-	hint_lbl.text = "Click an area to open it  ·  1-4  ·  C character  ·  G the full Gallery  ·  Esc back"
-	hint_lbl.add_theme_font_size_override("font_size", 12)
-	hint_lbl.add_theme_color_override("font_color", Color(0.70, 0.63, 0.50))
-	add_child(hint_lbl)
+	_build_strip()
+	_build_menu()
 	for q_v: Variant in (cfg.get("quadrants", []) as Array):
 		var q: Dictionary = q_v
 		var qid := str(q.get("id", ""))
 		order.append(qid)
 		tiles[qid] = _make_tile(qid, str(q.get("title", qid)), str(q.get("blurb", "")), Color(str(q.get("color", "#555555"))), q)
-		# the lower two carry their words at the foot, clear of the character button that stands on their upper corners
-		if order.size() > 2:
-			(tiles[qid] as Dictionary)["low"] = true
-			((tiles[qid] as Dictionary)["vbox"] as VBoxContainer).alignment = BoxContainer.ALIGNMENT_END
-	tiles["character"] = _make_tile("character", "Character", "", Color(0.80, 0.63, 0.24), {})
-	_refresh_character_face()
+	tiles["character"] = _make_tile("character", "Your characters", "", Color(0.80, 0.63, 0.24), {})
+	for qid2: String in order:
+		_build_compact(qid2, tiles[qid2] as Dictionary)
 	resized.connect(_layout)
 	var open_at := ""
 	for raw: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
@@ -127,13 +125,13 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 	head.add_child(back)
 	var tl := Label.new()
 	tl.text = title
-	tl.add_theme_font_size_override("font_size", 30 if id != "character" else 17)
+	tl.add_theme_font_size_override("font_size", 26)
 	tl.add_theme_color_override("font_color", INK)
 	tl.clip_text = true
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
 	var key := Label.new()
-	key.text = str(q.get("key", "C" if id == "character" else ""))
+	key.text = ("%s   open  ▸" % str(q.get("key", ""))) if id != "character" else ""
 	key.add_theme_font_size_override("font_size", 15)
 	key.add_theme_color_override("font_color", Color(INK.r, INK.g, INK.b, 0.55))
 	head.add_child(key)
@@ -141,15 +139,20 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 	bl.text = blurb
 	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bl.custom_minimum_size = Vector2(100.0, 0.0)
-	bl.add_theme_font_size_override("font_size", 15 if id != "character" else 12)
+	bl.add_theme_font_size_override("font_size", 13)
 	bl.add_theme_color_override("font_color", Color(INK.r, INK.g, INK.b, 0.86))
 	v.add_child(bl)
-	var holder := ScrollContainer.new()
+	var compact := ScrollContainer.new()          # the home view: its main things as small buttons, scrolling inside
+	compact.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	compact.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	compact.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(compact)
+	var holder := ScrollContainer.new()           # maximized: the full list
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	holder.visible = false
 	v.add_child(holder)
-	var t := {"id": id, "panel": p, "color": col, "title": tl, "blurb": bl, "back": back, "holder": holder, "built": false, "q": q, "key": key, "vbox": v, "low": false}
+	var t := {"id": id, "panel": p, "color": col, "title": tl, "blurb": bl, "back": back, "holder": holder, "compact": compact, "built": false, "q": q, "key": key, "vbox": v}
 	p.gui_input.connect(func(ev: InputEvent):
 		if maxed == "" and ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			maximize(id)
@@ -171,28 +174,29 @@ func _paint() -> void:
 		var is_max: bool = maxed == id
 		var lit: bool = _hover == id and maxed == ""
 		var bg := col.darkened(0.62) if is_max else (col.lightened(0.10) if lit else col)
-		var radius := 12 if is_max else (26 if id == "character" else 22)
-		(t["panel"] as PanelContainer).add_theme_stylebox_override("panel", _sb(bg, col.lightened(0.35 if lit or is_max else 0.18), radius, 22 if id != "character" or is_max else 14))
+		var radius := 12 if is_max else 18
+		(t["panel"] as PanelContainer).add_theme_stylebox_override("panel", _sb(bg, col.lightened(0.35 if lit or is_max else 0.18), radius, 20 if is_max else 14))
 		(t["panel"] as Control).mouse_default_cursor_shape = Control.CURSOR_ARROW if is_max else Control.CURSOR_POINTING_HAND
 
 
-## where the four stand, and the one that is growing
+## where everything stands, and the area that is growing
 func _layout() -> void:
 	var w := size.x
 	var h := size.y
-	title_lbl.position = Vector2(GAP + 4.0, 12.0)
-	hint_lbl.position = Vector2(GAP + 150.0, 26.0)
-	var side := floorf(minf((w - GAP * 3.0) * 0.5, (h - HEAD - GAP * 2.0) * 0.5))
-	var x0 := floorf((w - side * 2.0 - GAP) * 0.5)
-	var y0 := HEAD
-	var full := Rect2(GAP, HEAD - 8.0, w - GAP * 2.0, h - HEAD - GAP + 8.0)
+	strip.position = Vector2(GAP, 8.0)
+	strip.size = Vector2(w - GAP * 2.0, STRIP_H)
+	menu.position = Vector2(GAP, 8.0 + STRIP_H + 4.0)
+	menu.size = Vector2(w - GAP * 2.0, MENU_H)
+	_layout_strip()
+	var top := 8.0 + STRIP_H + 4.0 + MENU_H + 8.0
+	var full := Rect2(GAP, top, w - GAP * 2.0, h - top - GAP)
+	var tw := floorf((full.size.x - GAP) * 0.5)
+	var th := floorf((full.size.y - GAP) * 0.5)
 	var a := smoothstep(0.0, 1.0, grow)
 	for i in range(order.size()):
-		var home := Rect2(x0 + float(i % 2) * (side + GAP), y0 + float(i / 2) * (side + GAP), side, side)
-		_place(order[i], home, full, a)
-	var cs := clampf(side * 0.42, 140.0, 210.0)
-	var mid := Vector2(x0 + side + GAP * 0.5, y0 + side + GAP * 0.5)
-	_place("character", Rect2(mid - Vector2(cs, cs) * 0.5, Vector2(cs, cs)), full, a)
+		_place(order[i], Rect2(full.position.x + float(i % 2) * (tw + GAP), full.position.y + float(i / 2) * (th + GAP), tw, th), full, a)
+	# the character screen grows out of its button on the menu bar
+	_place("character", Rect2(menu.position, Vector2(150.0, MENU_H)), full, a)
 	_paint()
 
 
@@ -210,8 +214,8 @@ func _place(id: String, home: Rect2, full: Rect2, a: float) -> void:
 		p.position = home.position
 		p.size = home.size
 		p.modulate.a = 1.0 - a
-		p.visible = a < 0.999
-		p.z_index = 1 if id == "character" else 0
+		p.visible = a < 0.999 and id != "character"
+		p.z_index = 0
 
 
 func maximize(id: String, at_once: bool = false) -> void:
@@ -224,13 +228,12 @@ func maximize(id: String, at_once: bool = false) -> void:
 		_build_contents(id, t)
 	(t["back"] as Button).visible = true
 	(t["holder"] as Control).visible = true
-	(t["vbox"] as VBoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
+	(t["compact"] as Control).visible = false
 	(t["blurb"] as Control).visible = id != "character"
 	(t["key"] as Control).visible = false
 	if id == "character":
-		(t["title"] as Label).text = "Your characters"
-		(t["title"] as Label).add_theme_font_size_override("font_size", 30)
-	hint_lbl.text = "Esc back to the four areas  ·  G the full Gallery"
+		_build_character(((t["holder"] as ScrollContainer).get_child(0) as VBoxContainer), t["color"] as Color)
+	hint_lbl.text = "Esc back to the four areas"
 	_grow_from = grow
 	_grow_to = 1.0
 	_grow_t = 1.0 if at_once else 0.0
@@ -251,14 +254,12 @@ func _restored() -> void:
 	var t: Dictionary = tiles[maxed]
 	(t["back"] as Button).visible = false
 	(t["holder"] as Control).visible = false
-	(t["vbox"] as VBoxContainer).alignment = BoxContainer.ALIGNMENT_END if bool(t["low"]) else BoxContainer.ALIGNMENT_BEGIN
+	(t["compact"] as Control).visible = true
 	(t["blurb"] as Control).visible = true
 	(t["key"] as Control).visible = true
-	if maxed == "character":
-		(t["title"] as Label).add_theme_font_size_override("font_size", 17)
-		_refresh_character_face()
 	maxed = ""
-	hint_lbl.text = "Click an area to open it  ·  1-4  ·  C character  ·  G the full Gallery  ·  Esc back"
+	hint_lbl.text = "Click an area to open its full list  ·  1-4  ·  C characters  ·  G Gallery"
+	_refresh_strip()
 	_layout()
 
 
@@ -269,8 +270,9 @@ func _process(dt: float) -> void:
 		if _grow_t >= 1.0 and _grow_to == 0.0 and maxed != "":
 			grow = 0.0
 			_restored()
+	strip_off = lerpf(strip_off, strip_to, 1.0 - exp(-dt * 12.0))
 	# every frame: a wrapping label has no height of its own until it has a width, and a panel laid out once took the
-	# label's first, tall guess (the areas came out taller than square, the character button a pillar)
+	# label's first, tall guess
 	_layout()
 	if _shot_path != "":
 		_shot_frames += 1
@@ -291,6 +293,12 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		restore()
 	elif k.keycode == KEY_G:
 		_open_gallery()
+	elif k.keycode == KEY_F11:
+		_toggle_fullscreen()
+	elif maxed == "" and k.keycode == KEY_LEFT:
+		strip_to -= CARD_W
+	elif maxed == "" and k.keycode == KEY_RIGHT:
+		strip_to += CARD_W
 	elif maxed == "":
 		if k.keycode >= KEY_1 and k.keycode <= KEY_4 and int(k.keycode - KEY_1) < order.size():
 			maximize(order[int(k.keycode - KEY_1)])
@@ -555,16 +563,6 @@ func _open_gallery() -> void:
 # the character button: the active character on its face; maximized, the saved characters to pick from
 # ---------------------------------------------------------------------------
 
-func _refresh_character_face() -> void:
-	if not tiles.has("character") or maxed == "character":
-		return
-	var t: Dictionary = tiles["character"]
-	var act := PlayerAvatar.get_active_preset()
-	(t["title"] as Label).text = str(act.get("name", "Character"))
-	var meta := PlayerAvatar.get_culture_meta(str(act.get("culture", "")))
-	(t["blurb"] as Label).text = "%s\nclick to choose" % str(meta.get("label", "")).get_slice("(", 0).strip_edges()
-
-
 func _build_character(v: VBoxContainer, col: Color) -> void:
 	for c in v.get_children():
 		c.queue_free()
@@ -586,8 +584,11 @@ func _build_character(v: VBoxContainer, col: Color) -> void:
 		b.add_theme_font_size_override("font_size", 15)
 		b.tooltip_text = KratorLore.tip_for_name(str(meta.get("label", "")).get_slice("(", 0).strip_edges())
 		_button_style(b, col if pid == sel else col.darkened(0.25), true)
+		b.icon = PlayerAvatar.get_preset_thumbnail_texture(p)
+		b.expand_icon = true
 		b.pressed.connect(func():
 			PlayerAvatar.set_active_preset_id(pid)
+			_refresh_strip()
 			_build_character(v, col))
 		flow.add_child(b)
 	v.add_child(_group_title("Do"))
@@ -618,10 +619,8 @@ func _character_action(what: String) -> void:
 			var keep := tiles["character"] as Dictionary
 			(keep["back"] as Button).visible = false
 			(keep["holder"] as Control).visible = false
-			(keep["key"] as Control).visible = true
-			(keep["title"] as Label).add_theme_font_size_override("font_size", 17)
+			(keep["compact"] as Control).visible = true
 			maxed = ""
-			_refresh_character_face()
 			maximize("characters", true)
 
 
@@ -765,3 +764,254 @@ func _lore_show(id: String) -> void:
 				(_lore_ui["list"] as ItemList).ensure_current_is_visible()
 			_lore_show(sid))
 		see.add_child(b)
+
+
+# ---------------------------------------------------------------------------
+# the character strip: the saved characters as cards, wrapping without end; and the menu bar under it
+# ---------------------------------------------------------------------------
+
+func _build_strip() -> void:
+	strip = Control.new()
+	strip.name = "CharacterStrip"
+	strip.clip_contents = true
+	strip.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(strip)
+	var bg := Panel.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_theme_stylebox_override("panel", _sb(Color(0.10, 0.088, 0.066), Color(0.44, 0.31, 0.21, 0.85), 10, 0))
+	strip.add_child(bg)
+	strip_inner = Control.new()
+	strip_inner.name = "Cards"
+	strip_inner.clip_contents = true
+	strip_inner.mouse_filter = Control.MOUSE_FILTER_PASS
+	strip.add_child(strip_inner)
+	strip.gui_input.connect(func(ev: InputEvent):
+		var mb := ev as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
+			strip_to -= CARD_W
+		elif mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT]:
+			strip_to += CARD_W)
+	for side in 2:
+		var ab := Button.new()
+		ab.name = "StripArrow%d" % side
+		ab.text = "‹" if side == 0 else "›"
+		ab.tooltip_text = "More characters (the strip goes round)"
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.z_index = 3
+		ab.add_theme_font_size_override("font_size", 26)
+		ab.add_theme_stylebox_override("normal", _sb(Color(0.07, 0.06, 0.05, 0.92), Color(0.44, 0.31, 0.21), 8, 4))
+		ab.pressed.connect(func(): strip_to += -CARD_W * 2.0 if side == 0 else CARD_W * 2.0)
+		strip.add_child(ab)
+	_refresh_strip()
+
+
+func _refresh_strip() -> void:
+	strip_presets = (PlayerAvatar.load_store().get("presets", []) as Array).duplicate()
+	for c_v: Variant in strip_cards:
+		(c_v as Button).set_meta("shown", -1)
+
+
+func _strip_card() -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_contents = true
+	b.mouse_filter = Control.MOUSE_FILTER_PASS        # the wheel goes on to the strip
+	b.set_meta("shown", -1)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 6.0
+	row.offset_top = 5.0
+	row.offset_right = -6.0
+	row.offset_bottom = -5.0
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	var tr := TextureRect.new()
+	tr.name = "Portrait"
+	tr.custom_minimum_size = Vector2(58.0, 0.0)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(tr)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(names)
+	var n1 := Label.new()
+	n1.name = "Name"
+	n1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n1.max_lines_visible = 2
+	n1.custom_minimum_size = Vector2(90.0, 0.0)
+	n1.add_theme_font_size_override("font_size", 14)
+	n1.add_theme_color_override("font_color", INK)
+	names.add_child(n1)
+	var n2 := Label.new()
+	n2.name = "Sub"
+	n2.clip_text = true
+	n2.add_theme_font_size_override("font_size", 11)
+	n2.add_theme_color_override("font_color", Color(INK.r, INK.g, INK.b, 0.65))
+	names.add_child(n2)
+	b.pressed.connect(func():
+		var at := int(b.get_meta("shown"))
+		if at >= 0 and at < strip_presets.size():
+			PlayerAvatar.set_active_preset_id(str((strip_presets[at] as Dictionary).get("id", "")))
+			_refresh_strip())
+	strip_inner.add_child(b)
+	return b
+
+
+## the cards across the strip: as many as its width holds, each showing the character its place in the endless row falls on
+func _layout_strip() -> void:
+	var n := strip_presets.size()
+	strip_inner.position = Vector2(38.0, 0.0)
+	strip_inner.size = Vector2(maxf(0.0, strip.size.x - 76.0), strip.size.y)
+	var w := strip_inner.size.x
+	for side in 2:
+		var ab := strip.get_node_or_null("StripArrow%d" % side) as Button
+		if ab != null:
+			ab.position = Vector2(4.0 if side == 0 else strip.size.x - 34.0, 8.0)
+			ab.size = Vector2(30.0, STRIP_H - 16.0)
+			ab.visible = n > 0 and maxed == ""
+	var need := (int(ceil(w / CARD_W)) + 2) if n > 0 else 0
+	while strip_cards.size() < need:
+		strip_cards.append(_strip_card())
+	var first := int(floor(strip_off / CARD_W))
+	var frac := strip_off - float(first) * CARD_W
+	var active := str(PlayerAvatar.load_store().get("selected_id", "")) if n > 0 else ""
+	for i in range(strip_cards.size()):
+		var b := strip_cards[i] as Button
+		b.visible = i < need
+		if i >= need:
+			continue
+		b.position = Vector2(float(i) * CARD_W - frac + 3.0, 5.0)
+		b.size = Vector2(CARD_W - 6.0, STRIP_H - 10.0)
+		var at := posmod(first + i, n)
+		if int(b.get_meta("shown")) == at:
+			continue
+		b.set_meta("shown", at)
+		var p: Dictionary = strip_presets[at]
+		var is_act := str(p.get("id", "")) == active
+		(b.find_child("Portrait", true, false) as TextureRect).texture = PlayerAvatar.get_preset_thumbnail_texture(p)
+		(b.find_child("Name", true, false) as Label).text = ("●  " if is_act else "") + str(p.get("name", "Wayfarer"))
+		var meta := PlayerAvatar.get_culture_meta(str(p.get("culture", "")))
+		var sub := str(p.get("subtitle", "")) if str(p.get("subtitle", "")) != "" else str(meta.get("label", "")).get_slice("(", 0).strip_edges()
+		(b.find_child("Sub", true, false) as Label).text = sub
+		b.tooltip_text = "%s\n%s\n%s" % [str(p.get("name", "")), sub, "The character you play now" if is_act else "Click to play as this character"]
+		var gold := Color(0.80, 0.63, 0.24)
+		_button_style(b, gold if is_act else Color(0.30, 0.25, 0.18), true)
+
+
+func _build_menu() -> void:
+	menu = HBoxContainer.new()
+	menu.name = "MenuBar"
+	menu.add_theme_constant_override("separation", 8)
+	add_child(menu)
+	var title := Label.new()
+	title.text = "KRATOR"
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.90, 0.79, 0.52))
+	menu.add_child(title)
+	menu.add_child(_menu_button("Characters", "The full character screen: every saved character, the Creator, sparring (C)", func(): maximize("character")))
+	hint_lbl = Label.new()
+	hint_lbl.text = "Click an area to open its full list  ·  1-4  ·  C characters  ·  G Gallery"
+	hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_lbl.clip_text = true
+	hint_lbl.add_theme_font_size_override("font_size", 12)
+	hint_lbl.add_theme_color_override("font_color", Color(0.70, 0.63, 0.50))
+	menu.add_child(hint_lbl)
+	menu.add_child(_menu_button("Gallery", "Everything in one searchable list (G)", _open_gallery))
+	var ob := _menu_button("Options", "Display options", func(): pass)
+	menu.add_child(ob)
+	options_popup = PopupMenu.new()
+	options_popup.add_check_item("Fullscreen  (F11)", 1)
+	options_popup.add_item("Open the save folder", 2)
+	options_popup.id_pressed.connect(func(id: int):
+		if id == 1:
+			_toggle_fullscreen()
+		elif id == 2:
+			OS.shell_open(ProjectSettings.globalize_path("user://")))
+	add_child(options_popup)
+	ob.pressed.connect(func():
+		options_popup.set_item_checked(0, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+		options_popup.position = Vector2i(ob.global_position + Vector2(0.0, ob.size.y))
+		options_popup.popup())
+	menu.add_child(_menu_button("Exit", "Quit to the desktop", func(): get_tree().quit(0)))
+
+
+func _menu_button(txt: String, tip: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.name = "Menu_" + txt
+	b.text = txt
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 13)
+	b.pressed.connect(on_press)
+	return b
+
+
+func _toggle_fullscreen() -> void:
+	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+# ---------------------------------------------------------------------------
+# an area's home view: its main things as small buttons (a long or folded group as one button that opens the full list)
+# ---------------------------------------------------------------------------
+
+func _build_compact(id: String, t: Dictionary) -> void:
+	var sc := t["compact"] as ScrollContainer
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 6)
+	flow.mouse_filter = Control.MOUSE_FILTER_PASS
+	sc.add_child(flow)
+	var col: Color = t["color"]
+	var q: Dictionary = t["q"]
+	for l_v: Variant in (q.get("links", []) as Array):
+		var l: Dictionary = l_v
+		var abs_path := ProjectSettings.globalize_path("res://").path_join(str(l.get("file", ""))).simplify_path()
+		var there := FileAccess.file_exists(abs_path)
+		var lb := _small(str(l.get("title", "")), col, there)
+		lb.tooltip_text = (str(l.get("note", "")) + "\nOpens in your browser") if there else ("Not built here. Run in the repo root:\n" + str(l.get("build", "")))
+		lb.pressed.connect(func():
+			if there:
+				OS.shell_open(abs_path))
+		flow.add_child(lb)
+	if q.has("encyclopedia"):
+		var eb := _small("Encyclopedia  (%d)  ▸" % KratorLore.entries().size(), col, true)
+		eb.tooltip_text = "Short entries on the world, its peoples and places"
+		eb.pressed.connect(func(): maximize(id))
+		flow.add_child(eb)
+	for g_v: Variant in (q.get("groups", []) as Array):
+		var g: Dictionary = g_v
+		var items := _group_items(g)
+		if items.is_empty():
+			continue
+		if bool(g.get("fold", false)) or items.size() > FOLD_OVER:
+			var fb := _small("%s  (%d)  ▸" % [str(g.get("title", "")), items.size()], col, true)
+			fb.tooltip_text = "Open the full list"
+			fb.pressed.connect(func(): maximize(id))
+			flow.add_child(fb)
+			continue
+		var labels: Dictionary = g.get("labels", {}) as Dictionary
+		for it_v: Variant in items:
+			var e: Dictionary = (it_v as Dictionary)["entry"]
+			var txt := str(labels.get(str(e.get("id", "")), short_name(e)))
+			var b := _small(txt, col, bool(e.get("ready", false)))
+			b.tooltip_text = _tip(e)
+			b.pressed.connect(func(): open_entry(e))
+			flow.add_child(b)
+
+
+func _small(txt: String, col: Color, ready: bool) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.add_theme_font_size_override("font_size", 15)
+	b.custom_minimum_size = Vector2(0.0, 38.0)
+	_button_style(b, col, ready)
+	b.add_theme_stylebox_override("normal", _sb(col.darkened(0.34 if ready else 0.55), col.lightened(0.22), 8, 9))
+	return b
