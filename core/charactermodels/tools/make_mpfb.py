@@ -1811,6 +1811,9 @@ def clip_pack(pack, bodies):
         out = os.path.join(gch, name, 'clip-packs-private' if spec.get('private') else 'clip-packs', pack + '.glb')
         meta = mp.write_clip_pack(out, mp.load(base), spec['clips'])
         print(name, pack, [(m['name'], m['seconds']) for m in meta], os.path.getsize(out) // 1024, 'KB')
+        for m in meta:
+            if m.get('mocap'):
+                print('  ', m['name'], m['mocap'])
 
 
 def rebind_chains(body, ids=None, tol=0.0015):

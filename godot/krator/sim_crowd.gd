@@ -1124,6 +1124,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
 		for c in cj.get("clips", []):
 			clip_data_map[c["key"]] = c
+		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
 		all_faces_map = cj.get("faces", {})
 		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})

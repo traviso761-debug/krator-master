@@ -48,6 +48,10 @@ CC-BY 4.0 and need this attribution wherever the page or its pieces are shown.
 
 Clips: Quaternius's Universal Animation Library 1 and 2 are CC0 (no attribution needed; `donors/anims/UAL_License.txt`).
 The Meshy library clips were generated with the owner's Meshy account.
+The karate takes (`donors/anims/cmu`, clip pack `cmu-karate`) are from the Carnegie Mellon University motion capture
+database (mocap.cs.cmu.edu, subject 135; created with funding from NSF EIA-0196217): "This data is free for use in research
+and commercial projects worldwide." Converted from Bruce Hahne's BVH release (github.com/una-dinosauria/cmu-mocap), which
+adds no restriction; only the converted `.glb` files are kept here, not the `.bvh`.
 Mesh2Motion's human and horse clips (`donors/anims/m2m`, github.com/Mesh2Motion/mesh2motion-app) are CC0 (`donors/anims/m2m/LICENSE-CC0.md`:
 "All 3d models, blend files, rigs, animations"); only its animation and skeleton files are taken, none of its model variations.
 

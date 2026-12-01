@@ -657,6 +657,16 @@ def retarget(src, clip, c):
         ch = CHILD.get(n)
         if n in by_canon and ch and ch in by_canon and ch in c.J and n not in ('Head',):
             ds = W0[by_canon[ch]][:3, 3] - W0[by_canon[n]][:3, 3]
+            # a source whose child joint sits on its parent (the CMU captures' lower back starts at the hips): the way
+            # on to the next joint down the chain
+            ch2 = ch
+            while np.linalg.norm(ds) < 1e-6 and CHILD.get(ch2) in by_canon:
+                ch2 = CHILD[ch2]
+                ds = W0[by_canon[ch2]][:3, 3] - W0[by_canon[n]][:3, 3]
+            if np.linalg.norm(ds) < 1e-6:
+                p = c.parents[i]
+                A[n] = A[c.joints[p]] if p >= 0 else np.eye(3)
+                continue
             dc = c.jpos[c.J[ch]] - c.jpos[i]
             A[n] = rot_between(dc, ds)
         else:
@@ -1793,6 +1803,140 @@ def write_anims(out, c):
     return meta
 
 
+def _clip_fk(c, rots, hips, want):
+    """the world positions of the joints `want` per frame, from a clip's local rotations and hips positions (as
+    write_anims and write_clip_pack keep them): {joint: (F, 3)}. A joint the clip does not turn keeps its rest turn"""
+    F = len(hips)
+    order = sorted(range(len(c.joints)), key=lambda i: depth(c, i))
+    need = set()
+    for n in want:
+        i = c.J[n]
+        while i >= 0:
+            need.add(i)
+            i = c.parents[i]
+    Rw, Pw = {}, {}
+    for i in order:
+        if i not in need:
+            continue
+        n, p = c.joints[i], c.parents[i]
+        if n in rots:
+            L = np.stack([_qm(q) for q in rots[n]])
+        else:
+            L = np.tile((c.jrot[p].T @ c.jrot[i]) if p >= 0 else c.jrot[i], (F, 1, 1))
+        if p < 0 or p not in Rw:
+            Rw[i] = L
+            Pw[i] = np.array(hips, float) if n == 'Hips' else np.tile(c.jpos[i], (F, 1))
+        else:
+            Rw[i] = np.einsum('fij,fjk->fik', Rw[p], L)
+            off = c.jrot[p].T @ (c.jpos[i] - c.jpos[p])
+            Pw[i] = (np.array(hips, float) if n == 'Hips' else Pw[p] + np.einsum('fij,j->fi', Rw[p], off))
+    return {n: Pw[c.J[n]] for n in want}
+
+
+def mocap_clean(c, times, rots, hips, o):
+    """a motion capture's cut made fit to play (the CMU karate takes, donors/anims/cmu): returns times, rots, hips and
+    a report. In turn:
+      - ORIGIN: the cut starts over the origin facing +Z (a capture walks about the floor; a cut out of its middle
+        starts wherever the performer had got to, facing wherever). Off with o['origin'] false.
+      - FLOOR: the lowest an ankle comes in the cut is its rest height (a retarget onto other legs leaves the feet in
+        the floor or over it).
+      - PLANT: a foot that is down and still stays where it came down. The body is carried so that it does (the whole
+        figure moved, not the leg bent: the pose is the capture's, only where it stands is ours), by the foot nearer
+        under the hips when both are down; between steps the carry holds. This is what takes the skating out.
+      - EASE: the first and last o['ease'] seconds (0.12) are eased from and to the cut's own first and last pose, so a
+        cut made mid-movement does not start with a jerk.
+    """
+    hips = np.array(hips, float)
+    rots = {n: np.array(q, float) for n, q in rots.items()}
+    rep = {}
+    if o.get('origin', True) and 'Hips' in rots:
+        fwd = _qm(rots['Hips'][0]) @ (c.jrot[c.J['Hips']].T @ np.array([0.0, 0.0, 1.0]))
+        yaw = np.arctan2(fwd[0], fwd[2])
+        cy, sy = np.cos(-yaw), np.sin(-yaw)
+        T = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+        p0 = hips[0].copy()
+        hips = (hips - np.array([p0[0], 0.0, p0[2]])) @ T.T
+        tq = glbio.mat_quat(T)
+        rots['Hips'] = np.array([glbio.mat_quat(T @ _qm(q)) for q in rots['Hips']])
+        for f in range(1, len(rots['Hips'])):
+            if np.dot(rots['Hips'][f - 1], rots['Hips'][f]) < 0:
+                rots['Hips'][f] = -rots['Hips'][f]
+        rep['turned_deg'] = round(float(np.degrees(-yaw)), 1)
+    feet = ('LeftFoot', 'RightFoot')
+    P = _clip_fk(c, rots, hips, feet)
+    rest_y = float(np.mean([c.jpos[c.J[n]][1] for n in feet]))
+    low = min(float(P[n][:, 1].min()) for n in feet)
+    hips[:, 1] += rest_y - low
+    rep['floor_shift_m'] = round(rest_y - low, 3)
+    for n in feet:
+        P[n] = P[n] + np.array([0.0, rest_y - low, 0.0])
+    if o.get('plant', True) and len(times) > 3:
+        dt = float(times[1] - times[0])
+        down = {}
+        for n in feet:
+            v = np.zeros(len(times))
+            v[1:] = np.linalg.norm(np.diff(P[n][:, [0, 2]], axis=0), axis=1) / dt
+            v[0] = v[1]
+            dn = (P[n][:, 1] < rest_y + float(o.get('plant_y', 0.045))) & (v < float(o.get('plant_v', 0.55)))
+            # a contact of one or two frames is noise; a gap of one or two in a contact is too
+            for k in range(1, len(dn) - 1):
+                if dn[k - 1] and dn[k + 1]:
+                    dn[k] = True
+            run = 0
+            for k in range(len(dn) + 1):
+                if k < len(dn) and dn[k]:
+                    run += 1
+                else:
+                    if 0 < run < 3:
+                        dn[k - run:k] = False
+                    run = 0
+            down[n] = dn
+        corr = np.zeros((len(times), 2))
+        pin = {n: None for n in feet}
+        slide0 = 0.0
+        for k in range(len(times)):
+            cur = corr[k - 1] if k else np.zeros(2)
+            want, wsum = np.zeros(2), 0.0
+            for n in feet:
+                if down[n][k]:
+                    raw = P[n][k, [0, 2]]
+                    if pin[n] is None:
+                        pin[n] = raw + cur                     # where it came down, in the carried figure
+                    w = 1.0 / (0.05 + float(np.linalg.norm(raw - hips[k, [0, 2]])))
+                    want += w * (pin[n] - raw)
+                    wsum += w
+                    if k:
+                        slide0 += float(np.linalg.norm(P[n][k, [0, 2]] - P[n][k - 1, [0, 2]])) if down[n][k - 1] else 0.0
+                else:
+                    pin[n] = None
+            corr[k] = want / wsum if wsum > 0 else cur
+        # the carry eased over three frames, so a change of standing foot is not a jolt
+        ker = np.array([0.25, 0.5, 0.25])
+        for ax in range(2):
+            corr[:, ax] = np.convolve(np.pad(corr[:, ax], 1, mode='edge'), ker, mode='valid')
+        hips[:, 0] += corr[:, 0]
+        hips[:, 2] += corr[:, 1]
+        P2 = _clip_fk(c, rots, hips, feet)
+        slide1 = 0.0
+        for n in feet:
+            for k in range(1, len(times)):
+                if down[n][k] and down[n][k - 1]:
+                    slide1 += float(np.linalg.norm(P2[n][k, [0, 2]] - P2[n][k - 1, [0, 2]]))
+        rep['planted_frames'] = {n: int(down[n].sum()) for n in feet}
+        rep['slide_m'] = [round(slide0, 3), round(slide1, 3)]
+    ez = float(o.get('ease', 0.12))
+    if ez > 0 and len(times) > 6:
+        ne = max(1, int(round(ez / float(times[1] - times[0]))))
+        for k in range(ne):
+            a = (k + 1) / float(ne + 1)
+            a = a * a * (3 - 2 * a)
+            for arr in list(rots.values()):
+                for (kk, ref) in ((k, 0), (len(times) - 1 - k, len(times) - 1)):
+                    q = arr[ref] * (1 - a) + arr[kk] * a if np.dot(arr[ref], arr[kk]) >= 0 else -arr[ref] * (1 - a) + arr[kk] * a
+                    arr[kk] = q / np.linalg.norm(q)
+    return times, rots, hips, rep
+
+
 def write_clip_pack(out, c, clips):
     """a CLIP PACK: the canonical skeleton and a few clips more, retargeted as write_anims does, in a file of their own
     beside anims.glb (godot/data/characters/<body>/clip-packs/<pack>.glb; KCharFigure adds every pack it finds to the
@@ -1818,6 +1962,10 @@ def write_clip_pack(out, c, clips):
             keep = (times >= d['trim'][0] - 1e-6) & (times <= d['trim'][1] + 1e-6)
             times, hips = times[keep] - times[keep][0], hips[keep]
             rots = {n: q[keep] for n, q in rots.items()}
+        report = None
+        if d.get('mocap'):
+            # a motion capture's cut (mocap_clean below): over the origin facing +Z, on the floor, the standing foot still
+            times, rots, hips, report = mocap_clean(c, times, rots, hips, d['mocap'] if isinstance(d['mocap'], dict) else {})
         if d.get('loop') and len(times) > 1:
             # a loop plays in place, and closes: the hips' drift over the cycle comes out
             hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])
@@ -1831,6 +1979,8 @@ def write_clip_pack(out, c, clips):
         anims.append({'name': d['key'], 'channels': chans, 'samplers': samps})
         meta.append({'name': d['key'], 'label': d.get('label', d['key']), 'group': d.get('group', 'work'),
                      'seconds': round(float(times[-1]), 2), 'loop': bool(d.get('loop'))})
+        if report:
+            meta[-1]['mocap'] = report
     g.j['nodes'], g.j['animations'] = nodes, anims
     g.j['scenes'], g.j['scene'] = [{'nodes': [0]}], 0
     os.makedirs(os.path.dirname(out), exist_ok=True)

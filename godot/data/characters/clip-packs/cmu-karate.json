@@ -1,0 +1,243 @@
+{
+ "about": "A trial of the Carnegie Mellon motion capture database's karate takes (subject 135; mocap.cs.cmu.edu, free for research and commercial use; BVH conversion github.com/una-dinosauria/cmu-mocap) on our bodies: core/charactermodels/tools/bvh_to_glb.py makes donors/anims/cmu/*.glb, python3 tools/make_mpfb.py clip-pack cmu-karate builds this. Keys cmu_<technique>. Each technique is one repetition cut from its take (trim) and cleaned (mocap: over the origin, on the floor, the standing foot planted); the *_take clips are the whole takes, as captured.",
+ "clips": [
+  {
+   "key": "cmu_mae_geri_r",
+   "glb": "cmu/135_04_front_kick.glb:front_kick",
+   "label": "Front kick (mae geri), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    5.82,
+    8.7
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_mae_geri_l",
+   "glb": "cmu/135_04_front_kick.glb:front_kick",
+   "label": "Front kick (mae geri), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    3.95,
+    5.97
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_mawashi_geri_r",
+   "glb": "cmu/135_07_mawashi_geri.glb:mawashi_geri",
+   "label": "Roundhouse kick (mawashi geri), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    5.55,
+    8.67
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_mawashi_geri_l",
+   "glb": "cmu/135_07_mawashi_geri.glb:mawashi_geri",
+   "label": "Roundhouse kick (mawashi geri), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    8.48,
+    10.47
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_yoko_geri_r",
+   "glb": "cmu/135_11_yoko_geri.glb:yoko_geri",
+   "label": "Side kick (yoko geri), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    6.35,
+    9.57
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_yoko_geri_l",
+   "glb": "cmu/135_11_yoko_geri.glb:yoko_geri",
+   "label": "Side kick (yoko geri), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    14.48,
+    16.87
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_oi_zuki_r",
+   "glb": "cmu/135_09_oi_zuki.glb:oi_zuki",
+   "label": "Lunge punch (oi zuki), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    9.92,
+    11.43
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_oi_zuki_l",
+   "glb": "cmu/135_09_oi_zuki.glb:oi_zuki",
+   "label": "Lunge punch (oi zuki), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    11.62,
+    13.23
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_gedan_barai_r",
+   "glb": "cmu/135_05_gedan_barai.glb:gedan_barai",
+   "label": "Low block (gedan barai), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    7.78,
+    9.33
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_gedan_barai_l",
+   "glb": "cmu/135_05_gedan_barai.glb:gedan_barai",
+   "label": "Low block (gedan barai), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    9.42,
+    10.97
+   ],
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_shuto_uke_r",
+   "glb": "cmu/135_10_shuto_uke.glb:shuto_uke",
+   "label": "Knife-hand block (shuto uke), right",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    9.35,
+    10.8
+   ],
+   "mocap": true
+  },
+  {
+   "key": "cmu_shuto_uke_l",
+   "glb": "cmu/135_10_shuto_uke.glb:shuto_uke",
+   "label": "Knife-hand block (shuto uke), left",
+   "group": "unarmed",
+   "loop": false,
+   "trim": [
+    7.38,
+    8.93
+   ],
+   "mocap": true
+  },
+  {
+   "key": "cmu_front_kick_take",
+   "glb": "cmu/135_04_front_kick.glb:front_kick",
+   "label": "Front kick (mae geri), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_mawashi_geri_take",
+   "glb": "cmu/135_07_mawashi_geri.glb:mawashi_geri",
+   "label": "Roundhouse kick (mawashi geri), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_yoko_geri_take",
+   "glb": "cmu/135_11_yoko_geri.glb:yoko_geri",
+   "label": "Side kick (yoko geri), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_oi_zuki_take",
+   "glb": "cmu/135_09_oi_zuki.glb:oi_zuki",
+   "label": "Lunge punch (oi zuki), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_gedan_barai_take",
+   "glb": "cmu/135_05_gedan_barai.glb:gedan_barai",
+   "label": "Low block (gedan barai), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_shuto_uke_take",
+   "glb": "cmu/135_10_shuto_uke.glb:shuto_uke",
+   "label": "Knife-hand block (shuto uke), the take",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "cmu_heian_shodan",
+   "glb": "cmu/135_06_heian_shodan.glb:heian_shodan",
+   "label": "Heian Shodan (kata)",
+   "group": "unarmed",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  }
+ ]
+}
