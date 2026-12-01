@@ -7,6 +7,7 @@ extends SceneTree
 ##   crate       two porters with a crate between them, staged at the dock
 ##   stall       a bazaar stall from the street and from behind: what holds its counter and awning up
 ##   evening     a caravan standing for the night at its depot, its people about the town
+##   trade       a caravan selected: the news it carries and what that news is doing to its trade
 ##   visitor     one of a caravan's people in the town, as near as the camera can be put
 var sw: Node3D = null
 var sim: Node3D = null
@@ -14,7 +15,7 @@ var out_dir := ""
 var pf := 0
 var stage := -1
 var wait := 0
-var shots: Array = ["dock", "porter", "crate", "stall", "evening", "visitor"]
+var shots: Array = ["dock", "porter", "crate", "stall", "evening", "trade", "visitor"]
 var views: Array = []        # the pictures still to take of this stage: [suffix, eye, at]
 var suffix := ""
 var track: Dictionary = {}   # a citizen the camera keeps with while its pictures are taken (the sim goes on at walking pace)
@@ -222,7 +223,40 @@ func _physics_process(_dt: float) -> bool:
 				break
 			if not _next_view(150):
 				print("evening: no caravan standing")
+		"trade":
+			# the caravan whose trade the news is moving, if there is one this evening; else the first that stands
+			var rep_t: Dictionary = sim.call("get_trade_report")
+			var want_id := str(((rep_t["rows"] as Array)[0] as Dictionary)["caravan"]) if not (rep_t["rows"] as Array).is_empty() else ""
+			var cvs_t: Array = sim.get("caravans")
+			var wag_t: Array = sim.get("_caravan_wagon_nodes")
+			var pick := -1
+			for vi_t in range(cvs_t.size()):
+				if str((cvs_t[vi_t] as Dictionary)["state"]) != "trading":
+					continue
+				if pick < 0 or str((cvs_t[vi_t] as Dictionary)["id"]) == want_id:
+					pick = vi_t
+			print("trade: rows ", (rep_t["rows"] as Array).size(), " prices off ", (rep_t["prices"] as Dictionary).size(), " caravan ", pick)
+			if pick >= 0:
+				sw.call("select_caravan", pick)
+				var ui_t: Object = sw.get("host_ui")
+				ui_t.call("set_chrome_visible", true)
+				for pn_t: String in ["left_panel", "right_panel", "minimap_panel"]:
+					if ui_t.get(pn_t) is Control:
+						(ui_t.get(pn_t) as Control).visible = false
+				var mid_t := Vector3.ZERO
+				var n_t := 0
+				for w_t: Variant in ((wag_t[pick] as Array) if pick < wag_t.size() else []):
+					if w_t is Node3D and (w_t as Node3D).visible:
+						mid_t += (w_t as Node3D).global_position
+						n_t += 1
+				if n_t > 0:
+					mid_t /= float(n_t)
+					views = [["", mid_t + Vector3(8.0, 4.5, 9.0), mid_t + Vector3(0.0, 1.0, 0.0)]]
+			if not _next_view(120):
+				print("trade: no caravan standing")
 		"visitor":
+			sw.call("clear_selected_target")
+			(sw.get("host_ui") as Object).call("set_chrome_visible", false)
 			var k := 0
 			for v_v: Variant in (sim.get("visitors") as Array):
 				var v: Dictionary = v_v

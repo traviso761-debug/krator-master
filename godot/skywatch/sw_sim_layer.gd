@@ -24,6 +24,20 @@ const KNews := preload("res://krator/news.gd")
 const NEWS_EVERY_MIN := 10.0               # townsfolk in company pass news on this often
 const NEWS_STAPLES: Array = ["rice", "flatbread", "salt", "charcoal_fuel", "spiced_chai", "palm_paper"]
 const NEWS_ABOUT: Array = ["raja", "day_keepers", "jimjam", "iron_republic", "frontier", "iziz", "historians", "skywatch"]
+const NEWS_ACTS_DAYS := 6.0                # news of this town's stores moves a caravan's trade for this long after its home has it
+## what each convoy lands here ("in") and takes away ("out") at its depot (as _execute_caravan_exchange has it)
+const CARAVAN_TRADE: Dictionary = {
+	"royal_subsidy": {"in": ["rice", "salt", "tea_leaves", "charcoal_fuel", "cotton_bale", "palm_paper"], "out": ["almanacs"]},
+	"precision_guild": {"in": ["lens_blanks", "precision_parts", "fine_tools", "bronze_ingots", "charcoal_fuel"], "out": ["brass_optics", "qiviut_wool", "ancient_salvage", "poultice"]},
+	"north_frontier": {"in": ["qiviut_wool", "ancient_salvage", "ivanchai", "salt"], "out": ["flatbread", "spiced_chai", "cloth"]},
+	"izani_caravan": {"in": ["tea_leaves", "cotton_bale", "spirits", "rice"], "out": ["almanacs", "amber"]},
+	"historian_courier": {"in": ["birch_tar", "amber", "placer_gold", "palm_paper"], "out": ["brass_optics", "almanacs"]},
+}
+const PRICE_MEMORY_H := 72.0               # the town's sense of its usual stock of a good: an average over about this many hours
+const PRICE_MIN := 0.7
+const PRICE_MAX := 1.6
+const PRICE_SHORT := 1.3                   # at this price and over a staple is short, and the town says so
+const PRICE_GLUT := 0.8                    # at this and under it goes cheap
 
 ## the share of what a porter's strength carries freely that is a porter's load (the rest is the stair and the day)
 const PORTER_LOAD_SHARE := 0.42
@@ -295,8 +309,11 @@ var visitors: Array = []                   # a caravan's people in town while it
 var news: KNews = null                     # what is known in the town, who has heard it, and what has gone out with the caravans
 var news_enabled: bool = true
 var _last_news_bucket: int = -1
-var _news_holdings0: Dictionary = {}       # the town's holdings of the staples when the count began
 var _news_flags: Dictionary = {}           # local events already told of, and the day
+var news_trade_enabled: bool = true        # the news moves what the caravans bring, take and pay
+var prices_enabled: bool = true            # a good's price moves with the town's stock of it
+var _price_ref: Dictionary = {}            # good -> the stock of it the town has lately been used to
+var _price_fac: Dictionary = {}            # good -> its price now, as a multiple of the usual
 var _porter_idx: Array = []                # the porters' citizen indices
 var _team_crate_tpl: Node3D = null
 var _team_crate_half := Vector3(0.45, 0.35, 0.3)
@@ -4119,8 +4136,9 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	# the clock set by hand: what was being said belongs to another day
 	news = null
 	_news_flags.clear()
-	_news_holdings0.clear()
 	_last_news_bucket = -1
+	_price_ref.clear()
+	_price_fac.clear()
 	for cv_n: Dictionary in caravans:
 		cv_n.erase("news_day")
 
@@ -4243,6 +4261,8 @@ func _step_slice(dt_m: float) -> void:
 		_last_hour_bucket = hr_bucket
 		_restock_workshops_and_stalls_conservatively()
 		_tick_hourly_production(hrs_elapsed)
+		if prices_enabled:
+			_tick_prices(hrs_elapsed)
 		_tick_hourly_pilgrims(hrs_elapsed)
 
 	var day_bucket: int = int(floorf(sim_minute / 1440.0))
@@ -4381,6 +4401,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 			# Strictly conservative transfer from shop/granary stock -> household pantry within household `larder_chest` `m³` & `kg` capacity! (`0` conjured food!)
 			var hid_b: String = str(c["home_id"])
 			var total_b: float = 0.0
+			var cost_b: float = 0.0
 			var last_fg: String = ""
 			for fg: String in FOOD_GOODS:
 				if total_b >= 5.0:
@@ -4395,10 +4416,11 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 						bag_b[fg] = float(bag_b.get(fg, 0.0)) + pulled
 						_carry_in(c, fg, pulled)
 						total_b += pulled
+						cost_b += pulled * 0.35 * price_factor(fg)
 						last_fg = fg
 			c["carrying_good"] = last_fg
 			c["carrying_qty"] = total_b
-			_citizen_spend_internal(c, total_b * 0.35)
+			_citizen_spend_internal(c, cost_b)
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
@@ -4406,7 +4428,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				c["carrying_good"] = "fine_tools"
 				_carry_in(c, "fine_tools", 1.0)
 				c["carrying_qty"] = got_t
-				_citizen_spend_internal(c, 1.8)
+				_citizen_spend_internal(c, 1.8 * price_factor("fine_tools"))
 		elif ekind == "clothes":
 			var got_c: float = _draw_good_from_place_or_warehouses(pid, "cloth", 1.0, true)
 			if got_c >= 0.5:
@@ -4414,14 +4436,14 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				c["carrying_good"] = "cloth"
 				_carry_in(c, "cloth", 1.0)
 				c["carrying_qty"] = got_c
-				_citizen_spend_internal(c, 1.5)
+				_citizen_spend_internal(c, 1.5 * price_factor("cloth"))
 		elif ekind == "poultice":
 			var got_p: float = _draw_good_from_place_or_warehouses(pid, "poultice", 1.0, true)
 			if got_p >= 0.5:
 				c["carrying_good"] = "poultice"
 				_carry_in(c, "poultice", 1.0)
 				c["carrying_qty"] = got_p
-				_citizen_spend_internal(c, 1.2)
+				_citizen_spend_internal(c, 1.2 * price_factor("poultice"))
 		needs["material"] = maxf(0.0, float(needs["material"]) - 38.0)
 		var hh_done: int = int(c.get("household_id", -1))
 		if hh_done >= 0 and hh_done < households.size() and int((households[hh_done] as Dictionary).get("active_shopper_idx", -1)) == int(c["idx"]):
@@ -5695,11 +5717,20 @@ func _visitor_arrived(v: Dictionary, now_min: float) -> void:
 	var wares: Array = (pl.get("shop", []) as Array).duplicate()
 	if task == "tavern":
 		wares = ["spiced_chai", "flatbread", "spirits"]
+	var cv_b: Dictionary = caravans[int(v["vi"])]
+	var first_w: int = int(v["visits"])
+	for w_j: int in range(wares.size()):
+		if float(_trade_bias(cv_b, str(wares[w_j]), "out")["qty"]) > 1.05:
+			first_w = w_j                # what is dear at home is what they look for first
+			break
 	for w_i: int in range(wares.size()):
-		var good: String = str(wares[(w_i + int(v["visits"])) % wares.size()])
+		var good: String = str(wares[(w_i + first_w) % wares.size()])
 		var got: float = _book_export_from_stores([pid], good, 1.0, 3.0)
 		if got > 0.01:
-			var price: float = float((SkywatchItemCatalogScript.ITEM_SPECS.get(good, {}) as Dictionary).get("price_t", 1.0))
+			var over: float = float(_trade_bias(cv_b, good, "out", [pid])["price"])
+			var price: float = float((SkywatchItemCatalogScript.ITEM_SPECS.get(good, {}) as Dictionary).get("price_t", 1.0)) * price_factor(good) * over
+			if over > 1.01:
+				_news_count("news_premium_sales", 1)
 			_book_money_in("market_talents", got * price, "export_revenue")
 			v["bought"] = good
 			metrics["visitor_purchases"] = int(metrics.get("visitor_purchases", 0)) + 1
@@ -5773,67 +5804,67 @@ func _execute_caravan_exchange(cv: Dictionary) -> void:
 	var ckind: String = str(cv["convoy_kind"])
 	if ckind == "royal_subsidy":
 		var sub_stores: Array = ["sw_mesa_cliff_vault", "sw_town_granary", "sw_caravanserai", "sw_mesa_provisions_cellar"]
-		_land_import_across_stores(sub_stores, "rice", 68.0)
-		_land_import_across_stores(sub_stores, "salt", 16.0)
-		_land_import_across_stores(sub_stores, "tea_leaves", 16.0)
-		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0)
-		_land_import_across_stores(sub_stores, "cotton_bale", 12.0)
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0, 14.0)
+		_land_import_across_stores(sub_stores, "rice", 68.0 * _tq(cv, "rice", "in"))
+		_land_import_across_stores(sub_stores, "salt", 16.0 * _tq(cv, "salt", "in"))
+		_land_import_across_stores(sub_stores, "tea_leaves", 16.0 * _tq(cv, "tea_leaves", "in"))
+		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0 * _tq(cv, "charcoal_fuel", "in"))
+		_land_import_across_stores(sub_stores, "cotton_bale", 12.0 * _tq(cv, "cotton_bale", "in"))
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0 * _tq(cv, "palm_paper", "in"), 14.0)
 		_book_money_in("treasury_talents", 240.0, "subsidy_received")
-		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0, 6.0)
+		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0 * _tq(cv, "almanacs", "out"), 6.0)
 		metrics["royal_subsidy_convoys"] = int(metrics["royal_subsidy_convoys"]) + 1
 	elif ckind == "precision_guild":
 		var prec_stores: Array = ["sw_customs_warehouse", "sw_mesa_cliff_vault", "sw_mesa_optics_cellar"]
-		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0, 12.0)
-		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5, 11.0)
-		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0)
-		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0)
-		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0)
-		var bill: float = l_lens * 4.5 + l_gear * 5.2 + l_tool * 3.0 + l_brnz * 2.2
+		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0 * _tq(cv, "lens_blanks", "in"), 12.0)
+		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5 * _tq(cv, "precision_parts", "in"), 11.0)
+		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0 * _tq(cv, "fine_tools", "in"))
+		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0 * _tq(cv, "bronze_ingots", "in"))
+		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0 * _tq(cv, "charcoal_fuel", "in"))
+		var bill: float = l_lens * 4.5 * _tp(cv, "lens_blanks", "in") + l_gear * 5.2 * _tp(cv, "precision_parts", "in") + l_tool * 3.0 * _tp(cv, "fine_tools", "in") + l_brnz * 2.2 * _tp(cv, "bronze_ingots", "in")
 		_book_money_out("treasury_talents", bill, "import_bills_paid")
 		_book_money_in("treasury_talents", 36.0, "customs_received")
-		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0, 5.0)
-		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0, 4.0)
-		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0, 4.0)
-		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0, 4.0)
-		_book_money_in("market_talents", ex_opt * 12.0 + ex_qiv * 7.0 + ex_sal * 8.0 + ex_plt * 4.5, "export_revenue")
+		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0 * _tq(cv, "qiviut_wool", "out"), 4.0)
+		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0 * _tq(cv, "ancient_salvage", "out"), 4.0)
+		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0 * _tq(cv, "poultice", "out"), 4.0)
+		_book_money_in("market_talents", ex_opt * 12.0 * _tp(cv, "brass_optics", "out") + ex_qiv * 7.0 * _tp(cv, "qiviut_wool", "out") + ex_sal * 8.0 * _tp(cv, "ancient_salvage", "out") + ex_plt * 4.5 * _tp(cv, "poultice", "out"), "export_revenue")
 		metrics["precision_guild_convoys"] = int(metrics["precision_guild_convoys"]) + 1
 	elif ckind == "north_frontier":
 		var fr_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0)
-		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0)
-		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0)
-		_land_import_across_stores(fr_stores, "salt", 8.0)
-		_book_money_out("market_talents", l_qiv * 2.2 + l_sal * 2.5 + l_ivc * 1.4, "import_bills_paid")
+		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0 * _tq(cv, "qiviut_wool", "in"))
+		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0 * _tq(cv, "ancient_salvage", "in"))
+		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0 * _tq(cv, "ivanchai", "in"))
+		_land_import_across_stores(fr_stores, "salt", 8.0 * _tq(cv, "salt", "in"))
+		_book_money_out("market_talents", l_qiv * 2.2 * _tp(cv, "qiviut_wool", "in") + l_sal * 2.5 * _tp(cv, "ancient_salvage", "in") + l_ivc * 1.4 * _tp(cv, "ivanchai", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 26.0, "customs_received")
-		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0, 8.0)
-		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0, 6.0)
-		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0, 6.0)
-		_book_money_in("market_talents", ex_fb * 2.1 + ex_ch * 2.6 + ex_cl * 5.2, "export_revenue")
+		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0 * _tq(cv, "flatbread", "out"), 8.0)
+		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0 * _tq(cv, "spiced_chai", "out"), 6.0)
+		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0 * _tq(cv, "cloth", "out"), 6.0)
+		_book_money_in("market_talents", ex_fb * 2.1 * _tp(cv, "flatbread", "out") + ex_ch * 2.6 * _tp(cv, "spiced_chai", "out") + ex_cl * 5.2 * _tp(cv, "cloth", "out"), "export_revenue")
 		metrics["frontier_convoys"] = int(metrics["frontier_convoys"]) + 1
 	elif ckind == "izani_caravan":
 		var iz_stores: Array = ["sw_customs_warehouse", "sw_caravanserai", "sw_town_granary"]
-		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0)
-		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0)
-		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0)
-		_land_import_across_stores(iz_stores, "rice", 32.0)
-		_book_money_out("market_talents", l_tea * 1.8 + l_cot * 2.0 + l_spr * 2.4, "import_bills_paid")
+		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0 * _tq(cv, "tea_leaves", "in"))
+		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0 * _tq(cv, "cotton_bale", "in"))
+		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0 * _tq(cv, "spirits", "in"))
+		_land_import_across_stores(iz_stores, "rice", 32.0 * _tq(cv, "rice", "in"))
+		_book_money_out("market_talents", l_tea * 1.8 * _tp(cv, "tea_leaves", "in") + l_cot * 2.0 * _tp(cv, "cotton_bale", "in") + l_spr * 2.4 * _tp(cv, "spirits", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 28.0, "customs_received")
-		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0, 6.0)
-		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0, 3.0)
-		_book_money_in("market_talents", ex_alm * 11.0 + ex_amb * 9.5, "export_revenue")
+		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0 * _tq(cv, "almanacs", "out"), 6.0)
+		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0 * _tq(cv, "amber", "out"), 3.0)
+		_book_money_in("market_talents", ex_alm * 11.0 * _tp(cv, "almanacs", "out") + ex_amb * 9.5 * _tp(cv, "amber", "out"), "export_revenue")
 		metrics["izani_convoys"] = int(metrics["izani_convoys"]) + 1
 	else:
 		var hi_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0)
-		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0)
-		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0)
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0, 14.0)
-		_book_money_out("treasury_talents", l_tar * 1.6 + l_amb * 3.5 + l_gld * 6.0, "import_bills_paid")
+		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0 * _tq(cv, "birch_tar", "in"))
+		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0 * _tq(cv, "amber", "in"))
+		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0 * _tq(cv, "placer_gold", "in"))
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0 * _tq(cv, "palm_paper", "in"), 14.0)
+		_book_money_out("treasury_talents", l_tar * 1.6 * _tp(cv, "birch_tar", "in") + l_amb * 3.5 * _tp(cv, "amber", "in") + l_gld * 6.0 * _tp(cv, "placer_gold", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 22.0, "customs_received")
-		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0, 5.0)
-		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0, 5.0)
-		_book_money_in("market_talents", ex_op2 * 12.0 + ex_al2 * 11.0, "export_revenue")
+		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0 * _tq(cv, "almanacs", "out"), 5.0)
+		_book_money_in("market_talents", ex_op2 * 12.0 * _tp(cv, "brass_optics", "out") + ex_al2 * 11.0 * _tp(cv, "almanacs", "out"), "export_revenue")
 		metrics["historian_convoys"] = int(metrics["historian_convoys"]) + 1
 
 
@@ -8255,25 +8286,17 @@ func _tick_news_daily(day_n: int, now_min: float) -> void:
 			for c: Dictionary in citizens:
 				if str(c["role"]).contains("Heliograph"):
 					_news_count("news_by_heliograph", news.tell(hh, "c:%d" % int(c["idx"]), now_min, 2, 1.0).size())
-	# the stores: a staple running out or piling up, against what the town held when the count began
-	var hold: Dictionary = get_total_city_holdings()
+	# the stores: a staple short or going cheap, by its price (which is its stock against what the town is used to)
 	var at_market: Array = []
 	for c2: Dictionary in citizens:
 		if places.has(str(c2["work_id"])) and not ((places[str(c2["work_id"])] as Dictionary).get("shop", []) as Array).is_empty():
 			at_market.append(int(c2["idx"]))
-	if _news_holdings0.is_empty():
-		for g: String in NEWS_STAPLES:
-			_news_holdings0[g] = float(hold.get(g, 0.0))
-	else:
-		for g2: String in NEWS_STAPLES:
-			var h0: float = float(_news_holdings0.get(g2, 0.0))
-			if h0 < 1.0:
-				continue
-			var ratio: float = float(hold.get(g2, 0.0)) / h0
-			var kind: String = "shortage" if ratio < 0.35 else ("glut" if ratio > 1.9 else "")
-			if kind != "" and int(_news_flags.get(kind + g2, -99)) < day_n - 3:
-				_news_flags[kind + g2] = day_n
-				_news_event(kind, {"good": g2.replace("_", " ")}, "l:%s:%s:%d" % [kind, g2, day_n], at_market)
+	for g2: String in NEWS_STAPLES:
+		var pf: float = price_factor(g2)
+		var kind: String = "shortage" if pf >= PRICE_SHORT else ("glut" if pf <= PRICE_GLUT else "")
+		if kind != "" and int(_news_flags.get(kind + g2, -99)) < day_n - 3:
+			_news_flags[kind + g2] = day_n
+			_news_event(kind, {"good": g2.replace("_", " "), "data": {"good": g2, "dir": 1 if kind == "shortage" else -1}, "topic": "stores:" + g2}, "l:%s:%s:%d" % [kind, g2, day_n], at_market)
 	# the subsidy: late by three days and more, the town says so
 	if not _news_flags.has("subsidy_day"):
 		_news_flags["subsidy_day"] = day_n
@@ -8291,6 +8314,166 @@ func _tick_news_daily(day_n: int, now_min: float) -> void:
 			if role3.contains("Astronomer") or role3.contains("Watcher") or role3.contains("Observer") or role3.contains("Heliograph") or role3.contains("Sight-Keeper"):
 				watchers.append(int(c3["idx"]))
 		_news_event("sky", {"title": str(occ.get("title", "the night"))}, "l:sky:%s:%d" % [str(occ.get("id", "")), day_n], watchers)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# News moves trade. Three things, none of which makes or loses a measure or a coin (every landing, sale and payment is
+# booked as before; only how much and for how much changes):
+#  1. A price for every good that moves with the town's stock of it: against what the town has lately been used to
+#     holding (a slow average), half the stock is about 1.4 times the price and double is about 0.7. Citizens pay it at
+#     the stalls, a caravan's people pay it there too, and a good far enough off its usual price is itself news
+#     (short, or going cheap), which leaves with the caravans.
+#  2. A caravan trades by what it knows of its own home's market (it carries that news in: dear at home, it takes more
+#     of it from here and brings less; cheap at home, the other way) and by what its home has heard of this town's
+#     stores (a shortage heard there brings more on the caravans from there, for some days after the news got there,
+#     which is days after it happened: relief comes late, and keeps coming a while after it is needed).
+#  3. Knowing is worth money: a caravan pays over the usual price for what is dear at its home only to a seller who
+#     has heard that it is (the caravan's own people tell it in the town; a stallkeeper who has not heard sells as ever).
+# ---------------------------------------------------------------------------------------------------------------------
+
+## once an hour: the town's stock of each good against its slow average, and the price that makes
+func _tick_prices(hrs: float) -> void:
+	var hold: Dictionary = get_total_city_holdings()
+	var k: float = clampf(hrs / PRICE_MEMORY_H, 0.0, 1.0)
+	for g: String in ALL_GOODS:
+		var h: float = float(hold.get(g, 0.0))
+		if not _price_ref.has(g):
+			_price_ref[g] = h
+			_price_fac[g] = 1.0
+			continue
+		var ref: float = float(_price_ref[g]) + (h - float(_price_ref[g])) * k
+		_price_ref[g] = ref
+		_price_fac[g] = clampf(sqrt(ref / maxf(h, maxf(0.08 * ref, 0.5))), PRICE_MIN, PRICE_MAX) if ref >= 2.0 else 1.0
+
+
+## what a good costs here now, as a multiple of its usual price
+func price_factor(good: String) -> float:
+	return float(_price_fac.get(good, 1.0))
+
+
+## does anyone who sells at one of these places know this piece of news
+func _news_seller_knows(place_list: Array, news_id: String) -> bool:
+	for c: Dictionary in citizens:
+		if place_list.has(str(c["work_id"])) and news.knows("c:%d" % int(c["idx"]), news_id):
+			return true
+	for pid_v: Variant in place_list:
+		if news.knows("notice:" + str(pid_v), news_id):
+			return true
+	return false
+
+
+## what the news does to a caravan's trade in a good. `role` "in": the caravan lands it here; "out": it takes it
+## away. `sellers`: the places it deals at (for what their people have heard). -> {qty, price}: multiples of how much
+## it would bring or take and of the usual price, and `why`: the news that did it
+func _trade_bias(cv: Dictionary, good: String, role: String, sellers: Array = []) -> Dictionary:
+	var out: Dictionary = {"qty": 1.0, "price": 1.0, "why": []}
+	if news == null or not news_trade_enabled:
+		return out
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return out
+	var q: float = 1.0
+	var p: float = 1.0
+	var holder: String = "cv:" + str(cv["id"])
+	# what the caravan knows of its home's market
+	for id: String in news.what(holder):
+		var r: Dictionary = news.items.get(id, {})
+		var d: Dictionary = r.get("data", {})
+		if r.is_empty() or str(r["source"]) == "local" or str(d.get("good", "")) != good:
+			continue
+		var dir: float = float(d.get("dir", 0.0))
+		var f: float = news.fresh(id, sim_minute)
+		if role == "out":
+			q *= 1.0 + 0.45 * dir * f
+			if dir < 0.0:
+				p *= 1.0 + 0.15 * dir * f
+			elif _news_seller_knows(sellers, id):
+				p *= 1.0 + 0.25 * dir * f
+		else:
+			q *= 1.0 - 0.35 * dir * f
+			p *= 1.0 + 0.25 * dir * f
+		(out["why"] as Array).append(id)
+	# what its home has heard of this town's stores
+	for k_v: Variant in news.known_abroad(str(src["id"]), sim_minute):
+		var k: Dictionary = k_v
+		var rec: Dictionary = k["rec"]
+		var kind: String = str(rec["kind"])
+		if not (kind in ["shortage", "glut"]) or str((rec.get("data", {}) as Dictionary).get("good", "")) != good:
+			continue
+		var f2: float = clampf(1.0 - (sim_minute - float(k["arrive"])) / (NEWS_ACTS_DAYS * 1440.0), 0.0, 1.0) * float(k["fid"])
+		if f2 <= 0.0:
+			continue
+		var short: bool = kind == "shortage"
+		if role == "in":
+			q *= 1.0 + (0.6 if short else -0.4) * f2
+		else:
+			q *= 1.0 + (-0.5 if short else 0.4) * f2
+		(out["why"] as Array).append(str(k["id"]))
+	out["qty"] = clampf(q, 0.3, 2.2)
+	out["price"] = clampf(p, 0.7, 1.6)
+	return out
+
+
+## the goods the news could be moving a caravan's trade in (those its own news and its home's news of this town name)
+func _trade_goods(cv: Dictionary) -> Array:
+	var out: Array = []
+	if news == null:
+		return out
+	for id: String in news.what("cv:" + str(cv["id"])):
+		var g: String = str(((news.items.get(id, {}) as Dictionary).get("data", {}) as Dictionary).get("good", ""))
+		if g != "" and not out.has(g):
+			out.append(g)
+	for id2: String in (news.abroad.get(str(_news_src(cv).get("id", "")), {}) as Dictionary):
+		var rec: Dictionary = ((news.abroad[str(_news_src(cv)["id"])] as Dictionary)[id2] as Dictionary)["rec"]
+		var g2: String = str((rec.get("data", {}) as Dictionary).get("good", ""))
+		if g2 != "" and not out.has(g2):
+			out.append(g2)
+	return out
+
+
+## how much of a good a caravan lands or takes, for the usual measure of it (and the count kept of what the news did)
+func _tq(cv: Dictionary, good: String, role: String) -> float:
+	var b: float = float(_trade_bias(cv, good, role)["qty"])
+	if b > 1.02:
+		_news_count("news_trades_more", 1)
+	elif b < 0.98:
+		_news_count("news_trades_less", 1)
+	return b
+
+
+## the price a caravan pays or asks for a good, as a multiple of the usual (it deals at its depot)
+func _tp(cv: Dictionary, good: String, role: String) -> float:
+	var b: float = float(_trade_bias(cv, good, role, [str(cv["depot_id"])])["price"])
+	if absf(b - 1.0) > 0.01:
+		_news_count("news_prices_moved", 1)
+	return b
+
+
+## what the news is doing to trade now, for a panel or a test: a row for each caravan and good it has moved
+func get_trade_report() -> Dictionary:
+	var rows: Array = []
+	if news != null:
+		for cv: Dictionary in caravans:
+			for g: String in _trade_goods(cv):
+				for role: String in ["in", "out"]:
+					if not (((CARAVAN_TRADE.get(str(cv["convoy_kind"]), {}) as Dictionary).get(role, []) as Array).has(g)):
+						continue
+					var b: Dictionary = _trade_bias(cv, g, role, [str(cv["depot_id"])])
+					if absf(float(b["qty"]) - 1.0) > 0.01 or absf(float(b["price"]) - 1.0) > 0.01:
+						var why: Array = []
+						for id_v: Variant in (b["why"] as Array):
+							var rec: Dictionary = news.items.get(str(id_v), {})
+							if rec.is_empty():
+								for sk: String in news.abroad:
+									if (news.abroad[sk] as Dictionary).has(str(id_v)):
+										rec = ((news.abroad[sk] as Dictionary)[str(id_v)] as Dictionary)["rec"]
+							why.append(str(rec.get("text", id_v)))
+						rows.append({"caravan": str(cv["id"]), "good": g, "role": role, "qty": float(b["qty"]), "price": float(b["price"]), "why": why})
+	var prices: Dictionary = {}
+	for g2: String in _price_fac:
+		if absf(float(_price_fac[g2]) - 1.0) > 0.02:
+			prices[g2] = float(_price_fac[g2])
+	return {"rows": rows, "prices": prices}
 
 
 ## what a citizen would say if asked for news ("" with none worth telling)
@@ -8564,7 +8747,7 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 	var cq: float = float(cv["qty"])
 	var mv: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume({cg: cq})
 	var depot_nm: String = str((places[str(cv["depot_id"])] as Dictionary)["name"]) if places.has(str(cv["depot_id"])) else str(cv["depot_id"])
-	return {
+	var data: Dictionary = {
 		"kind": "object",
 		"sim_caravan_idx": cv_idx,
 		"id": str(cv["id"]),
@@ -8583,6 +8766,21 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 			{"label": "Vol L", "cur": roundf(float(mv["vol_liters"])), "max": CARAVAN_CAP_M3 * 1000.0, "color": Color(0.88, 0.68, 0.28)},
 		],
 	}
+	# the news it carries, and what that news is doing to its trade
+	if news != null:
+		var props_c: Array = data["properties"]
+		var holder: String = "cv:" + str(cv["id"])
+		var tops: Array = news.top(holder, sim_minute, 2)
+		for t_i: int in range(tops.size()):
+			props_c.append(["News" if t_i == 0 else "Also heard", str((news.items[str(tops[t_i])] as Dictionary)["text"])])
+		for g: String in _trade_goods(cv):
+			for role: String in ["in", "out"]:
+				if not (((CARAVAN_TRADE.get(str(cv["convoy_kind"]), {}) as Dictionary).get(role, []) as Array).has(g)):
+					continue
+				var b: Dictionary = _trade_bias(cv, g, role, [str(cv["depot_id"])])
+				if absf(float(b["qty"]) - 1.0) > 0.03 or absf(float(b["price"]) - 1.0) > 0.03:
+					props_c.append(["Brings" if role == "in" else "Takes", "%s: %d %% of the usual, at %d %% of the usual price" % [str(GOOD_LABELS.get(g, g)), int(roundf(float(b["qty"]) * 100.0)), int(roundf(float(b["price"]) * 100.0))]])
+	return data
 
 
 func _format_moot_slab_status_data(slab_idx: int) -> Dictionary:
@@ -8638,6 +8836,14 @@ func _format_place_status_data(pid: String, _base_pick: Dictionary = {}) -> Dict
 		var qv: float = float(stk_p.get(gk_p, 0.0))
 		if qv >= 1.0 and bars_p.size() < 4:
 			bars_p.append({"label": str(GOOD_LABELS.get(gk_p, gk_p)).split(" ")[-1], "cur": qv, "max": maxf(40.0, qv * 1.4), "color": Color(0.46, 0.78, 0.44)})
+	# what it sells that is off the usual price today
+	var off_p: Array = []
+	for w_v: Variant in (pl.get("shop", []) as Array):
+		var pf_w: float = price_factor(str(w_v))
+		if absf(pf_w - 1.0) >= 0.08:
+			off_p.append("%s %d %%" % [str(GOOD_LABELS.get(str(w_v), str(w_v))), int(roundf(pf_w * 100.0))])
+	if not off_p.is_empty():
+		props_p.append(["Prices (of usual)", ", ".join(off_p)])
 	return {
 		"kind": "object",
 		"place_id": pid,

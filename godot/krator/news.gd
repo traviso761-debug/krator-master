@@ -328,6 +328,8 @@ func local(kind: String, vals: Dictionary, born: float, id: String = "") -> Stri
 		"weight": float(t.get("weight", 0.3)), "tone": float(t.get("tone", 0.0)), "power": float(t.get("power", 0.0)),
 		"ttl_days": float(t.get("ttl_days", 3.0)), "source": "local", "official": bool(t.get("official", false)), "text": text,
 		"topic": str(vals.get("topic", t.get("topic", "")))}
+	if vals.has("data"):
+		r["data"] = (vals["data"] as Dictionary).duplicate(true)
 	return add(r)
 
 
