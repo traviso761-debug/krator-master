@@ -51,7 +51,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var n_outcrops := 0
 	var n_boulders := 0
 	# a sampler may tune the outcrops (godot/guari/gu_sampler.gd: the megabreccia's clasts, blocky and sparse): outcrop_density,
-	# outcrop_height, outcrop_width, multipliers; a sampler without them (every testbed station) keeps 1
+	# outcrop_height, outcrop_width, multipliers; the testbed's sampler takes outcrop_density from the station (default 1), a sampler without one keeps 1
 	var od: Variant = sampler.get("outcrop_density")
 	var oh: Variant = sampler.get("outcrop_height")
 	var ow: Variant = sampler.get("outcrop_width")

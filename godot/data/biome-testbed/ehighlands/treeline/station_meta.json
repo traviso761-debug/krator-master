@@ -1,0 +1,55 @@
+{
+  "biome": "ehighlands",
+  "station": "treeline",
+  "page": "biomes/ehighlands/dist/ehighlands-treeline.html",
+  "box": [
+    -960,
+    -440,
+    -480,
+    40
+  ],
+  "hero_view": {
+    "name": "The treeline from below",
+    "pos": [
+      -932,
+      240,
+      -200
+    ],
+    "target": [
+      1200,
+      499.77,
+      -200
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The treeline from below",
+      "pos": [
+        -932,
+        240,
+        -200
+      ],
+      "target": [
+        1200,
+        499.77,
+        -200
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 14749,
+    "buckets": 3,
+    "triangles": 61951,
+    "materials": 26,
+    "textures": 20,
+    "records": 1531,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-01"
+}

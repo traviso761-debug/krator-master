@@ -1,6 +1,6 @@
 # Biome Testbed 3D Wind-Animated Grass Sward, Seed Plumes & Underfoot Litter (`godot/krator/biome_testbed_grass.gd`).
 # Adapts sward density, blade stature, patchiness, ecological palette, and underfoot stones/twigs/litter/flowers across
-# all 15 biomes while strictly suppressing grass on glacial ice, active volcanic cones, boiling sinter, cliffs, and water.
+# all 16 biomes while strictly suppressing grass on glacial ice, active volcanic cones, boiling sinter, cliffs, and water.
 extends Node3D
 
 const GRASS_SHADER := preload("res://shaders/grass_sward.gdshader")
