@@ -32,29 +32,46 @@ const NICHE_H := 11.0
 
 const SEALS := [
 	{"id": "LS-001", "name": "The Hungry Hour", "cls": "HELD", "form": "shade",
-		"tier": "ocular_umbra", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.35, "seed": 81001},
+		"tier": "ocular_umbra", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.35, "seed": 81001,
+		"species": "medusa", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 78.0, "def": 68.0, "ma": 82.0, "dodge": 74.0, "str": 80.0,
+		"ability": {"id": "chrono_lunge", "cd": 6.0, "range": 10.0, "dmg": 34.0, "poise_dmg": 28.0}},
 	{"id": "LS-002", "name": "The Bell That Rings Backward", "cls": "SLOWED", "form": "bell",
-		"tier": "clockwork_aeon", "body": "mpfb_male", "scale": 1.85, "pose_clip": "idle", "pose_t": 0.25, "seed": 81002},
+		"tier": "clockwork_aeon", "body": "mpfb_male", "scale": 1.85, "pose_clip": "idle", "pose_t": 0.25, "seed": 81002,
+		"species": "archon", "stance": KCombatBrain.Stance.GUARD, "atk": 70.0, "def": 85.0, "ma": 72.0, "dodge": 64.0, "str": 76.0,
+		"ability": {"id": "retrograde_toll", "cd": 8.0, "range": 12.0, "dmg": 26.0, "poise_dmg": 42.0}},
 	{"id": "LS-003", "name": "The Unfinished Fire", "cls": "SLOWED", "form": "fire",
-		"tier": "ashen_calamity", "body": "mpfb_female", "scale": 2.05, "pose_clip": "attack", "pose_t": 0.28, "seed": 81003},
+		"tier": "ashen_calamity", "body": "mpfb_female", "scale": 2.05, "pose_clip": "attack", "pose_t": 0.28, "seed": 81003,
+		"species": "revenant", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 82.0, "def": 66.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
+		"ability": {"id": "black_flame_sweep", "cd": 7.0, "range": 9.0, "dmg": 38.0, "poise_dmg": 24.0}},
 	{"id": "LS-004", "name": "The Moth of Many Eyes", "cls": "HELD", "form": "moth",
-		"tier": "ophanim_seraph", "body": "mpfb_female", "scale": 2.25, "pose_clip": "idle", "pose_t": 0.50, "seed": 81004},
+		"tier": "ophanim_seraph", "body": "mpfb_female", "scale": 2.25, "pose_clip": "idle", "pose_t": 0.50, "seed": 81004,
+		"species": "seraph", "stance": KCombatBrain.Stance.EVASIVE, "atk": 74.0, "def": 72.0, "ma": 76.0, "dodge": 88.0, "str": 70.0,
+		"ability": {"id": "myriad_gaze", "cd": 6.5, "range": 14.0, "dmg": 28.0, "poise_dmg": 36.0}},
 	{"id": "LS-005", "name": "The Falling Drop", "cls": "STILL", "form": "drop",
-		"tier": "neutrino_phantom", "body": "mpfb_female", "scale": 1.75, "pose_clip": "idle", "pose_t": 0.15, "seed": 81005},
+		"tier": "neutrino_phantom", "body": "mpfb_female", "scale": 1.75, "pose_clip": "idle", "pose_t": 0.15, "seed": 81005,
+		"species": "djinn", "stance": KCombatBrain.Stance.BALANCED, "atk": 76.0, "def": 74.0, "ma": 80.0, "dodge": 82.0, "str": 72.0,
+		"ability": {"id": "phase_deluge", "cd": 7.5, "range": 11.0, "dmg": 32.0, "poise_dmg": 38.0}},
 	{"id": "LS-006", "name": "The Second Sun", "cls": "HELD", "form": "sun",
-		"tier": "singularity_archon", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.40, "seed": 81006},
+		"tier": "singularity_archon", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.40, "seed": 81006,
+		"species": "archon", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 88.0, "def": 80.0, "ma": 86.0, "dodge": 72.0, "str": 92.0,
+		"ability": {"id": "solar_flare_nova", "cd": 9.0, "range": 15.0, "dmg": 46.0, "poise_dmg": 48.0}},
 	{"id": "LS-007", "name": "The Smiling Door", "cls": "HELD", "form": "door",
-		"tier": "vox_solus", "body": "mpfb_male", "scale": 1.95, "pose_clip": "walk", "pose_t": 0.30, "seed": 81007},
+		"tier": "vox_solus", "body": "mpfb_male", "scale": 1.95, "pose_clip": "walk", "pose_t": 0.30, "seed": 81007,
+		"species": "extraplanar", "stance": KCombatBrain.Stance.BALANCED, "atk": 80.0, "def": 78.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
+		"ability": {"id": "threshold_pull", "cd": 7.0, "range": 12.0, "dmg": 30.0, "poise_dmg": 40.0}},
 	{"id": "LS-008", "name": "(left blank)", "cls": "UNWRITTEN", "form": "empty",
 		"tier": "", "body": "", "scale": 1.0, "pose_clip": "", "pose_t": 0.0, "seed": 81008},
 ]
 
 var monastery_node: Node3D = null
 var root: Node3D = null
+var combat_director: KCombatDirector = null
+var combat_links: KCombatLinks = null
+var ops_wing: Node3D = null # notified on Procrastinator breach/restore
 var wheel_pivot: Node3D = null
 var glyph_mats: Array = []
 var lattice_colliders: Array = []
-var entities: Array = [] # Array[Dictionary]: hostile extraplanar NPC records
+var entities: Array = [] # Array[Dictionary]: hostile extraplanar NPC records with KCombatBrain & abilities
 var procrastinator_intact := true
 var t_accum := 0.0
 
@@ -62,7 +79,9 @@ var stats := {
 	"seals": 0,
 	"extraplanar": 0,
 	"hostile_npcs": 0,
+	"combat_brains": 0,
 	"temporal_frozen": 0,
+	"ability_casts": 0,
 	"colliders": 0,
 	"field_tris_cleared": 0,
 	"wheel_turning": false,
@@ -81,6 +100,12 @@ func build(p_monastery_node: Node3D) -> Dictionary:
 	root = Node3D.new()
 	root.name = "ProcrastinatorVault"
 	monastery_node.add_child(root)
+
+	combat_links = KCombatLinks.new()
+	combat_director = KCombatDirector.new(combat_links)
+	combat_director.name = "VaultCombatDirector"
+	combat_director.set_process(false) # ticked explicitly in update() when procrastinator is breached
+	root.add_child(combat_director)
 
 	stats["field_tris_cleared"] = _clear_opaque_seal_fields()
 	_build_turning_wheel()
@@ -182,6 +207,8 @@ func set_procrastinator_intact(intact: bool) -> void:
 		if bool(ent.get("temporal_frozen", false)):
 			frozen_cnt += 1
 	stats["temporal_frozen"] = frozen_cnt
+	if ops_wing != null and ops_wing.has_method("notify_procrastinator_breach"):
+		ops_wing.call("notify_procrastinator_breach", intact)
 
 
 func _apply_temporal_freeze_status(ent: Dictionary, frozen: bool) -> void:
@@ -191,6 +218,11 @@ func _apply_temporal_freeze_status(ent: Dictionary, frozen: bool) -> void:
 	if holder != null:
 		holder.set_meta("temporal_frozen", frozen)
 		holder.set_meta("status", ent["status"])
+
+	var brain := ent.get("combat_brain") as KCombatBrain
+	if brain != null:
+		brain.hitstop_remaining = 999999.0 if frozen else 0.0
+		brain.set_process(not frozen)
 
 	var fig: KCharFigure = ent.get("fig") as KCharFigure
 	if fig != null:
@@ -231,17 +263,23 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 			if sm != null:
 				sm.emission_energy_multiplier = 2.4 * pulse
 
-	# Hostile NPC AI: completely frozen while procrastinator_intact; live aggro/chase/attack if broken!
+	# Hostile NPC AI & KCombatDirector: completely frozen while procrastinator_intact; live combat & abilities if broken!
 	if procrastinator_intact or dt <= 0.0:
 		return
+	if combat_director != null:
+		combat_director.tick(dt)
 	for ent_v: Variant in entities:
 		var ent: Dictionary = ent_v
 		if bool(ent.get("temporal_frozen", false)):
 			continue
 		var holder := ent.get("node") as Node3D
 		var fig: KCharFigure = ent.get("fig") as KCharFigure
+		var brain := ent.get("combat_brain") as KCombatBrain
 		if holder == null:
 			continue
+		if brain != null:
+			brain.tick(dt)
+		ent["ability_cd_rem"] = maxf(0.0, float(ent.get("ability_cd_rem", 0.0)) - dt)
 		if player_page_pos.x == INF:
 			continue
 		var to_p := player_page_pos - holder.position
@@ -249,8 +287,18 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 		if absf(to_p.y) < 12.0 and dist_xz <= float(ent.get("aggro_range", 28.0)):
 			var yaw := atan2(to_p.x, to_p.z)
 			holder.rotation.y = lerp_angle(holder.rotation.y, yaw, clampf(dt * 6.0, 0.0, 1.0))
+			var ab: Dictionary = ent.get("ability", {})
+			if not ab.is_empty() and float(ent["ability_cd_rem"]) <= 0.0 and dist_xz <= float(ab.get("range", 10.0)):
+				ent["ability_cd_rem"] = float(ab.get("cd", 7.0))
+				ent["last_ability"] = str(ab["id"])
+				ent["ai_state"] = "ability:%s" % str(ab["id"])
+				stats["ability_casts"] = int(stats["ability_casts"]) + 1
+				if fig != null:
+					fig.play("attack")
+					ent["anim"] = "attack"
 			if dist_xz > float(ent.get("attack_range", 2.8)):
-				ent["ai_state"] = "chase"
+				if not str(ent.get("ai_state", "")).begins_with("ability:"):
+					ent["ai_state"] = "chase"
 				var dir := Vector3(to_p.x, 0.0, to_p.z).normalized()
 				holder.position += dir * float(ent.get("move_speed", 4.0)) * dt
 				if fig != null and str(ent.get("anim", "")) != "run":
@@ -423,20 +471,54 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 	kfig.cloth = false
 	kfig.set_process(false)
 
+	# Build KCombatStats (7-limb HP, hover species, high-tier skills) + KCombatBrain on KCombatDirector
+	var cstats := KCombatStats.new()
+	cstats.species = str(E.get("species", "extraplanar"))
+	cstats.is_hover_entity = cstats.species in KCombatStats.HOVER_SPECIES
+	cstats.melee_attack = float(E.get("atk", 78.0))
+	cstats.melee_defense = float(E.get("def", 72.0))
+	cstats.martial_arts = float(E.get("ma", 78.0))
+	cstats.dodge = float(E.get("dodge", 74.0))
+	cstats.strength = float(E.get("str", 80.0))
+	cstats.toughness = 82.0
+	cstats.max_poise = 120.0
+	cstats.poise = 120.0
+	cstats.max_focus = 120.0
+
+	var brain := KCombatBrain.new()
+	brain.name = "CombatBrain_%s" % str(E["id"]).replace("-", "_")
+	brain.setup(str(E["id"]), cstats, combat_links, combat_director, kfig)
+	brain.actor_3d = holder
+	brain.stance = int(E.get("stance", KCombatBrain.Stance.AGGRESSIVE))
+	brain.hitstop_remaining = 999999.0
+	brain.set_process(false)
+	holder.add_child(brain)
+	if combat_director != null:
+		combat_director.register_fighter(brain)
+	stats["combat_brains"] = int(stats["combat_brains"]) + 1
+
 	# Collect every MeshInstance3D, put on layers=3 (lit by vault OmniLights), and build per-mesh red-shifted freeze materials
 	var meshes: Array = []
 	_collect_freeze_meshes(kfig, meshes)
+
+	var ab: Dictionary = (E.get("ability", {}) as Dictionary).duplicate()
+	holder.set_meta("combat_ability", str(ab.get("id", "")))
 
 	return {
 		"id": str(E["id"]),
 		"name": str(E["name"]),
 		"tier": str(E["tier"]),
+		"species": cstats.species,
 		"hostile": true,
 		"faction": "extraplanar",
-		"hp": 250.0,
 		"aggro_range": 28.0,
 		"attack_range": 3.0,
 		"move_speed": 4.2,
+		"ability": ab,
+		"ability_cd_rem": 0.0,
+		"last_ability": "",
+		"combat_stats": cstats,
+		"combat_brain": brain,
 		"temporal_frozen": true,
 		"status": "temporal_frozen",
 		"ai_state": "frozen",

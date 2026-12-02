@@ -1,84 +1,125 @@
 extends Node3D
-## Longsong Monastery Radio Room & Global Operations Wing (seated in rw.k2.map-room + lr.watch rooftop aerial):
-##   - World Space (page frame, layers=3 indoor, zero English text in 3D):
-##       * Illuminated Krator World-Map Table (72.0, 49.0, 124.5) with 8 live glowing region pins
-##         reflecting active expedition status across the game world
-##       * 4 Brass & Bakelite Shortwave Radio / Spark-Gap Transceiver Consoles with copper induction coils
-##         and pulsing vacuum-tube signal lamps along the east wall of rw.k2.map-room
-##       * 3 Operative Cipher & News-Triage Desks along the west wall
-##       * Rooftop Copper Cage Radio Aerial Mast rising above lr.watch (96.0, 73.2, 118.0)
-##   - Sim Behavior:
-##       * Actively seeks out news & intelligence across Krator from 3 channels:
-##           1. Caravan News (pushed by ov_monastery_econ.gd on trade, Gifts of Fealty & Gifts of Esteem)
-##           2. Shortwave Radio Transmissions from Order chapterhouses across Krator
-##           3. Field Operative Intel Reports from deployed Historians operatives
-##       * Plans, outfits, dispatches, tracks, and debriefs expeditions across the whole game world
-##         (planning -> outfitting -> deployed -> returning -> completed), updating the map-table pins live.
+## Longsong Monastery Radio Room, Global Operations Wing & Shingkha Geomancers' Lodge
+## Grounded in LORE.md §6.15, BLUEPRINT.md, and ROOMS.md:
+##   - Radio Room & Operations Hall in rw.k2.map-room (100% navmesh-reachable):
+##       * Illuminated Krator World-Map Table with 12 live glowing theater pins
+##       * 4 Brass & Bakelite Shortwave Radio / Spark-Gap Transceiver Consoles (generator-powered)
+##       * 3 Operative Cipher & Hall-of-Testimony Triage Desks
+##   - Rooftop Copper Cage Radio Aerial Mast on Eastern Watch (lr.watch) + Lizardmen spacetime-anomaly meter
+##     (the needle, the chime, the slow pendulum from ROOMS.md)
+##   - Yuni Geomancers' Lodge placed OUTSIDE the monastery walls in Shingkha (closest hamlet, world (96, y, 896))
+##   - Canonical Order Epistemology: every news & intel record tagged SEEN | SAID | INFERRED
+##   - Active Contact with Xanadu Prismatic Orders & Qiblai's 8 Orders (governing seat + revenue share)
+##   - Curated Information Trading with visiting delegates (booked into ov_monastery_econ.gd closed ledger)
+##   - Global Expedition Planning & Outfitting across the whole game world (booked into closed ledger).
 
 const ROOM_ID := "rw.k2.map-room"
 const ROOM_FLOOR_Y := 49.0
 const MAP_TABLE_POS := Vector3(72.0, 49.0, 124.5)
 const MAST_POS := Vector3(96.0, 73.2, 118.0)
+const SHINGKHA_WORLD_XZ := Vector2(96.0, 896.0) # closest hamlet to Longsong (901 m, outside monastery walls)
 
 const WORLD_REGIONS := [
-	{"id": "skywatch", "name": "Skywatch Observatory & Jimjam", "pin": Vector2(-1.4, -0.7), "chapterhouse": "Skywatch Priory"},
-	{"id": "xanadu", "name": "Xanadu Sultanate", "pin": Vector2(-0.5, -0.8), "chapterhouse": "Xanadu Scriptorium"},
-	{"id": "esper", "name": "Esper & the Catch-Bowl", "pin": Vector2(0.8, 0.7), "chapterhouse": "Esper Listening Post"},
+	{"id": "keepwell", "name": "Keepwell at Talia (Operational Command)", "pin": Vector2(-0.8, 0.2), "chapterhouse": "Keepwell Command"},
+	{"id": "yuni", "name": "Yuni (The Ear & Grand Vault)", "pin": Vector2(0.1, 0.7), "chapterhouse": "Yuni Ear & Geomancers"},
+	{"id": "qiblai", "name": "Qiblai (Eight Orders Council)", "pin": Vector2(-0.4, -0.5), "chapterhouse": "Qiblai Eighth-Order Seat"},
+	{"id": "xanadu", "name": "Xanadu Sultanate & Prismatic Orders", "pin": Vector2(-0.9, -0.7), "chapterhouse": "Xanadu Prismatic Liaison"},
+	{"id": "white_gills", "name": "White Gills Hermitage (Catch Crossing)", "pin": Vector2(0.5, 0.5), "chapterhouse": "White Gills Hermitage"},
+	{"id": "singing_gjar", "name": "Singing Gjar Outpost (High Rift)", "pin": Vector2(0.4, -0.3), "chapterhouse": "Singing Gjar Watch"},
+	{"id": "skywatch", "name": "Skywatch Observatory & Jimjam", "pin": Vector2(-1.5, -0.6), "chapterhouse": "Skywatch Priory"},
+	{"id": "esper", "name": "Esper & the Catch-Bowl", "pin": Vector2(0.9, 0.6), "chapterhouse": "Esper Listening Post"},
 	{"id": "strongbow", "name": "Strongbow Cliff Arcology", "pin": Vector2(-0.2, -0.2), "chapterhouse": "Strongbow Scarp Watch"},
-	{"id": "highrift", "name": "High Rift & Lake Verdigris", "pin": Vector2(0.2, -0.4), "chapterhouse": "Mirror Grange Relay"},
-	{"id": "ringsea", "name": "Ring Sea & Port Visas", "pin": Vector2(-1.6, 0.5), "chapterhouse": "Port Visas Chapterhouse"},
-	{"id": "dilihan", "name": "Dilihan & Iziz Corridor", "pin": Vector2(1.5, -0.3), "chapterhouse": "Dalab Relay"},
-	{"id": "fellgangs", "name": "Fellgangs & Kimr Frontier", "pin": Vector2(1.3, 0.8), "chapterhouse": "Fellgangs Margin Post"},
+	{"id": "ys", "name": "Ys & the Hykkousoi League", "pin": Vector2(-1.6, 0.5), "chapterhouse": "Ys Chapterhouse"},
+	{"id": "dalab", "name": "Dalab & Iziz Corridor", "pin": Vector2(1.4, -0.2), "chapterhouse": "Dalab Chapterhouse"},
+	{"id": "rift_lizardmen", "name": "Lizardmen Rift & The Pile", "pin": Vector2(1.5, 0.8), "chapterhouse": "Eastern Watch Telemetry"},
 ]
 
 const RADIO_BULLETINS := [
-	{"region": "skywatch", "source": "chapterhouse", "text": "Skywatch Priory reports clear meridian transit; almanac press running at full cadence."},
-	{"region": "esper", "source": "chapterhouse", "text": "Esper Listening Post logs heightened dune-raider movement along the north track."},
-	{"region": "strongbow", "source": "operative", "text": "Operative dispatch from Strongbow: elevator counterweight inspected; lower scarp fog heavy."},
-	{"region": "ringsea", "source": "chapterhouse", "text": "Port Visas Chapterhouse reports Ring Sea merchant fleet delayed by seasonal squalls."},
-	{"region": "dilihan", "source": "operative", "text": "Field operative near Iziz reports pre-Cataclysm brass casing recovered from dry cut."},
-	{"region": "fellgangs", "source": "operative", "text": "Fellgangs Margin Post warns of early pass snow and Screamer skirmish near Vaktberg."},
-	{"region": "highrift", "source": "chapterhouse", "text": "Mirror Grange Relay confirms salt-train departure and stable Lake Verdigris waterline."},
-	{"region": "xanadu", "source": "chapterhouse", "text": "Xanadu Scriptorium requests fresh Chronicle folios and reports Sultanate envoy en route."},
+	{"region": "keepwell", "source": "chapterhouse", "evidence": "SEEN",
+		"text": "Keepwell operational command confirms three veteran operatives rotating north to Longsong for School of Forms."},
+	{"region": "yuni", "source": "chapterhouse", "evidence": "SEEN",
+		"text": "Yuni Ear telemetry logged faint orbital carrier; Grand Vault geothermal output dipped 1.4% this week."},
+	{"region": "qiblai", "source": "chapterhouse", "evidence": "SEEN",
+		"text": "Qiblai Prismarchy (8 Orders Council) voted on river customs; Saffron Historians' seat secured its eighth share of income."},
+	{"region": "xanadu", "source": "chapterhouse", "evidence": "SAID",
+		"text": "Order of Viridian Thought & Order of the Flashing Eye relayed Rift scout notes and requested Chronicle folios."},
+	{"region": "white_gills", "source": "chapterhouse", "evidence": "SAID",
+		"text": "White Gills Hermitage reports caravans sighted pairs of silent white walkers emerging from the Stalker Peaks."},
+	{"region": "esper", "source": "operative", "evidence": "INFERRED",
+		"text": "Operations analysts infer Stalker raids on the Catch crossing originate from an unmapped Ancient facility in the peaks."},
+	{"region": "singing_gjar", "source": "chapterhouse", "evidence": "SEEN",
+		"text": "Singing Gjar Outpost recorded harmonic pitch shift in crystal fissures following High Rift katabatic gust."},
+	{"region": "dalab", "source": "chapterhouse", "evidence": "SAID",
+		"text": "Dalab Chapterhouse reports Genepriests remain cordial but guarded regarding Eternal State border rumours."},
+	{"region": "ys", "source": "chapterhouse", "evidence": "SAID",
+		"text": "Ys Chapterhouse reports Archon Jathrocles reinforcing Ring Sea triremes against Vothic coastal pressure."},
+	{"region": "rift_lizardmen", "source": "operative", "evidence": "INFERRED",
+		"text": "Eastern Watch needle and slow pendulum show minor spacetime drag toward the Lizardmen country."},
+	{"region": "skywatch", "source": "chapterhouse", "evidence": "SEEN",
+		"text": "Skywatch Priory confirms clear meridian transit; Jimjam almanac chronologies synced with Hall of Hours."},
+	{"region": "strongbow", "source": "operative", "evidence": "SEEN",
+		"text": "Operative dispatch from Strongbow: cliff-scarp elevator counterweight inspected; Xanadu road clear."},
+]
+
+const DELEGATES := [
+	{"id": "xanadu_prismatic", "name": "Xanadu Prismatic Orders Delegate", "silver": 140.0, "goods": {"pine_ink": 6.0, "incense": 5.0}},
+	{"id": "qiblai_council", "name": "Qiblai Eight-Orders Envoy", "silver": 165.0, "goods": {"tea_bricks": 6.0}},
+	{"id": "yuni_geomancers", "name": "Yuni Geomancers Delegation (Shingkha Lodge)", "silver": 110.0, "goods": {"lamp_oil": 8.0, "relic_seals": 1.0}},
+	{"id": "rare_devisers", "name": "Rare Devisers Artifact & Reagent Liaison (Theodiga)", "silver": 150.0, "goods": {"reagents": 8.0}},
+	{"id": "skywatch_priory", "name": "Skywatch & Jimjam Almanac Envoy", "silver": 130.0, "goods": {"bark_paper": 8.0}},
 ]
 
 const EXPEDITION_OBJECTIVES := [
-	"Survey pre-Cataclysm archive vault & verify register entries",
-	"Escort chronometer calibration team & establish relay cipher",
-	"Investigate temporal anomaly report & collect sealed specimens",
-	"Deliver sealed Chronicle volumes & audit chapterhouse holdings",
+	"Survey pre-Cataclysm archive vault & classify findings (SEEN/INFERRED)",
+	"Escort chronometer calibration team & establish shortwave relay cipher",
+	"Investigate spacetime drift & collect sealed specimens for the Vault",
+	"Deliver Printing House Chronicle crates & audit chapterhouse registers",
 ]
 
 var monastery: RefCounted = null
 var econ: Node3D = null
 var root: Node3D = null
-var _pin_mats := {}          # region_id -> StandardMaterial3D
-var _signal_mats: Array = [] # pulsing vacuum-tube / beacon materials
+var geomancer_lodge: Node3D = null
+var _pin_mats := {}
+var _signal_mats: Array = []
 var _last_hour := -1
 var _t := 0.0
 var _exp_seq := 0
 
-var news_inbox: Array = []   # {day, hour, source, sender, region, priority, text}
+var news_inbox: Array = []
 var by_source := {"caravan": 0, "chapterhouse": 0, "operative": 0, "radio_query": 0}
-var seeking_targets: Array = ["skywatch", "esper", "strongbow", "ringsea", "dilihan", "fellgangs"]
-var expeditions: Array = []  # {id, region, region_name, chapterhouse, objective, status, phase_h, operatives}
+var by_evidence := {"SEEN": 0, "SAID": 0, "INFERRED": 0}
+var seeking_targets: Array = ["keepwell", "yuni", "qiblai", "xanadu", "white_gills", "esper", "rift_lizardmen", "ys", "dalab", "skywatch"]
+var expeditions: Array = []
+var qiblai_council_votes: Array = []
+var lizardmen_anomaly_index := 0.14
+var vault_breach_alert := false
 
 var metrics := {
 	"loaded": false,
 	"room_id": ROOM_ID,
+	"geomancer_hamlet": "shingkha",
+	"geomancer_lodge_outside_walls": false,
 	"world_fixtures": 0,
 	"news_total": 0,
 	"caravan_news": 0,
 	"chapterhouse_news": 0,
 	"operative_news": 0,
+	"evidence_seen": 0,
+	"evidence_said": 0,
+	"evidence_inferred": 0,
 	"radio_queries_sent": 0,
+	"qiblai_votes_cast": 0,
+	"prismatic_contacts": 0,
+	"info_trades_brokered": 0,
 	"expeditions_planned": 0,
 	"expeditions_active": 0,
 	"expeditions_completed": 0,
+	"lizardmen_anomaly": 0.14,
 }
 
 
-func setup(p_monastery: RefCounted, p_econ: Node3D = null, start_day: int = 0, start_hour: float = 13.0) -> bool:
+func setup(p_monastery: RefCounted, p_econ: Node3D = null, p_world_root: Node3D = null, p_height_fn: Callable = Callable(), start_day: int = 0, start_hour: float = 13.0) -> bool:
 	monastery = p_monastery
 	econ = p_econ
 	if monastery == null or monastery.get("node") == null:
@@ -88,34 +129,54 @@ func setup(p_monastery: RefCounted, p_econ: Node3D = null, start_day: int = 0, s
 	(monastery.get("node") as Node3D).add_child(root)
 
 	var fixtures := _build_radio_room()
+	if p_world_root != null:
+		fixtures += _build_shingkha_geomancer_lodge(p_world_root, p_height_fn)
+
 	metrics["loaded"] = true
 	metrics["world_fixtures"] = fixtures
 
-	# Seed 2 initial world expeditions already in progress so the map table is alive on frame 1
-	_plan_expedition("strongbow", start_day, int(start_hour), "deployed")
-	_plan_expedition("skywatch", start_day, int(start_hour), "planning")
+	_plan_expedition("keepwell", start_day, int(start_hour), "deployed")
+	_plan_expedition("yuni", start_day, int(start_hour), "planning")
 	_refresh_map_pins()
 	step(0.0, start_day, start_hour)
 	return true
 
 
-## Called by ov_monastery_econ.gd whenever a trade caravan, Gifts of Fealty, or Gifts of Esteem docks
 func ingest_caravan_news(sender: String, text: String, region: String = "oidong", priority: String = "normal") -> void:
-	_record_news(0, maxi(0, _last_hour), "caravan", sender, region, priority, text)
+	_record_news(0, maxi(0, _last_hour), "caravan", sender, region, "SAID", priority, text)
 
 
-func _record_news(day: int, hour_i: int, source: String, sender: String, region: String, priority: String, text: String) -> void:
+func ingest_qiblai_remittance(silver: float) -> void:
+	var vote := "Qiblai 8-Orders Council: Historians' seat voted for river-customs stability; received %.0f silver share." % silver
+	qiblai_council_votes.append(vote)
+	metrics["qiblai_votes_cast"] = qiblai_council_votes.size()
+	_record_news(0, maxi(0, _last_hour), "chapterhouse", "qiblai", "qiblai", "SEEN", "normal", vote)
+
+
+func notify_procrastinator_breach(intact: bool) -> void:
+	vault_breach_alert = not intact
+	var msg := "BREACH ALERT: Procrastinator halted — temporal freeze failed on seals LS-001..LS-007; alerting Keepwell & Yuni!" if not intact else "ALL CLEAR: Procrastinator restored — temporal freeze re-established on all seals."
+	_record_news(0, maxi(0, _last_hour), "operative", "vault_watch", "longsong_vault", "SEEN", "critical" if not intact else "high", msg)
+	_refresh_map_pins()
+
+
+func _record_news(day: int, hour_i: int, source: String, sender: String, region: String, evidence: String, priority: String, text: String) -> void:
+	var ev := evidence if evidence in ["SEEN", "SAID", "INFERRED"] else "SAID"
 	news_inbox.append({
 		"day": day, "hour": hour_i, "source": source, "sender": sender,
-		"region": region, "priority": priority, "text": text,
+		"region": region, "evidence": ev, "priority": priority, "text": text,
 	})
 	if news_inbox.size() > 160:
 		news_inbox.pop_front()
 	by_source[source] = int(by_source.get(source, 0)) + 1
+	by_evidence[ev] = int(by_evidence.get(ev, 0)) + 1
 	metrics["news_total"] = int(metrics["news_total"]) + 1
 	metrics["caravan_news"] = int(by_source["caravan"])
 	metrics["chapterhouse_news"] = int(by_source["chapterhouse"])
 	metrics["operative_news"] = int(by_source["operative"])
+	metrics["evidence_seen"] = int(by_evidence["SEEN"])
+	metrics["evidence_said"] = int(by_evidence["SAID"])
+	metrics["evidence_inferred"] = int(by_evidence["INFERRED"])
 
 
 func _plan_expedition(region_id: String, day: int, hour_i: int, init_status: String = "planning") -> Dictionary:
@@ -148,32 +209,47 @@ func step(dt: float, day: int, hour: float) -> void:
 		return
 	_t += dt
 
-	# Pulse radio console vacuum tubes & rooftop aerial beacon
+	# Pulse radio console vacuum tubes & rooftop aerial beacon (faster red pulse on Vault breach!)
 	for i in range(_signal_mats.size()):
 		var sm := _signal_mats[i] as StandardMaterial3D
 		if sm != null:
-			var wave := 0.55 + 0.45 * sin(_t * (2.6 + float(i) * 0.7) + float(i) * 1.4)
-			sm.emission_energy_multiplier = 1.2 + 2.4 * wave
+			var spd := 8.5 if vault_breach_alert else (2.6 + float(i) * 0.7)
+			var wave := 0.55 + 0.45 * sin(_t * spd + float(i) * 1.4)
+			sm.emission_energy_multiplier = (2.5 if vault_breach_alert else 1.2) + 2.4 * wave
 
 	var hi := int(floor(fposmod(hour, 24.0)))
 	if hi == _last_hour:
 		return
 	_last_hour = hi
 
-	# 1. Seek out news via scheduled shortwave radio polling every 2 hours
+	# 1. Eastern Watch (lr.watch) Lizardmen spacetime-anomaly meter
+	lizardmen_anomaly_index = clampf(0.12 + 0.10 * sin(float(day * 24 + hi) * 0.35) + (0.65 if vault_breach_alert else 0.0), 0.02, 1.0)
+	metrics["lizardmen_anomaly"] = snappedf(lizardmen_anomaly_index, 0.001)
+
+	# 2. Active news-seeking via shortwave radio polling every 2 hours
 	if hi % 2 == 0:
 		var target_reg := str(seeking_targets[(day * 12 + hi / 2) % seeking_targets.size()])
 		by_source["radio_query"] = int(by_source["radio_query"]) + 1
 		metrics["radio_queries_sent"] = int(by_source["radio_query"])
-		# Receive matching chapterhouse or field operative bulletin
 		var bul: Dictionary = RADIO_BULLETINS[(day * 7 + hi) % RADIO_BULLETINS.size()]
 		for b_v: Variant in RADIO_BULLETINS:
 			if str((b_v as Dictionary)["region"]) == target_reg:
 				bul = b_v
 				break
-		_record_news(day, hi, str(bul["source"]), str(bul["region"]), str(bul["region"]), "normal", str(bul["text"]))
+		if str(bul["region"]) == "xanadu":
+			metrics["prismatic_contacts"] = int(metrics["prismatic_contacts"]) + 1
+		_record_news(day, hi, str(bul["source"]), str(bul["region"]), str(bul["region"]), str(bul["evidence"]), "normal", str(bul["text"]))
 
-	# 2. Advance global expedition lifecycle & emit operative field reports
+	# 3. Curated Information Trading with visiting delegates (every 6 hours during daytime)
+	if hi in [10, 16] and econ != null and econ.has_method("trade_information_with_delegate") and not news_inbox.is_empty():
+		var dlg: Dictionary = DELEGATES[(day * 2 + (0 if hi == 10 else 1)) % DELEGATES.size()]
+		var latest: Dictionary = news_inbox[news_inbox.size() - 1]
+		econ.call("trade_information_with_delegate", str(dlg["id"]), str(latest["text"]), float(dlg["silver"]), dlg["goods"] as Dictionary)
+		metrics["info_trades_brokered"] = int(metrics["info_trades_brokered"]) + 1
+		if str(dlg["id"]) == "xanadu_prismatic":
+			metrics["prismatic_contacts"] = int(metrics["prismatic_contacts"]) + 1
+
+	# 4. Advance global expedition lifecycle & outfit via closed-ledger econ
 	var active_n := 0
 	var completed_n := 0
 	for exp_v: Variant in expeditions:
@@ -187,16 +263,18 @@ func step(dt: float, day: int, hour: float) -> void:
 		if st == "planning" and ph >= 2:
 			exp["status"] = "outfitting"
 			exp["phase_h"] = 0
+			if econ != null and econ.has_method("outfit_expedition"):
+				econ.call("outfit_expedition", str(exp["id"]))
 		elif st == "outfitting" and ph >= 2:
 			exp["status"] = "deployed"
 			exp["phase_h"] = 0
-			_record_news(day, hi, "operative", str(exp["id"]), str(exp["region"]), "high",
+			_record_news(day, hi, "operative", str(exp["id"]), str(exp["region"]), "SEEN", "high",
 				"Expedition %s deployed to %s (%s)." % [str(exp["id"]), str(exp["region_name"]), str(exp["objective"])])
 		elif st == "deployed" and ph >= 4:
 			exp["status"] = "returning"
 			exp["phase_h"] = 0
-			_record_news(day, hi, "operative", str(exp["id"]), str(exp["region"]), "high",
-				"Field report from %s in %s: survey complete, returning with sealed records." % [str(exp["id"]), str(exp["region_name"])])
+			_record_news(day, hi, "operative", str(exp["id"]), str(exp["region"]), "SEEN", "high",
+				"Hall of Testimony debrief queued for %s returning from %s with sealed records." % [str(exp["id"]), str(exp["region_name"])])
 		elif st == "returning" and ph >= 2:
 			exp["status"] = "completed"
 			exp["phase_h"] = 0
@@ -204,9 +282,8 @@ func step(dt: float, day: int, hour: float) -> void:
 			continue
 		active_n += 1
 
-	# Always keep 2-3 expeditions planned/deployed across Krator
 	if active_n < 3:
-		var next_reg := str(WORLD_REGIONS[(_exp_seq) % WORLD_REGIONS.size()]["id"])
+		var next_reg := str(WORLD_REGIONS[_exp_seq % WORLD_REGIONS.size()]["id"])
 		_plan_expedition(next_reg, day, hi, "planning")
 		active_n += 1
 
@@ -224,6 +301,11 @@ func _refresh_map_pins() -> void:
 	for reg_id: String in _pin_mats.keys():
 		var sm := _pin_mats[reg_id] as StandardMaterial3D
 		if sm == null:
+			continue
+		if vault_breach_alert:
+			sm.albedo_color = Color(1.0, 0.18, 0.14)
+			sm.emission = Color(1.0, 0.12, 0.10)
+			sm.emission_energy_multiplier = 4.0
 			continue
 		var st := str(status_by_reg.get(reg_id, "idle"))
 		if st == "deployed":
@@ -248,13 +330,17 @@ func get_ops_report() -> Dictionary:
 	return {
 		"metrics": metrics.duplicate(true),
 		"by_source": by_source.duplicate(true),
+		"by_evidence": by_evidence.duplicate(true),
+		"lizardmen_anomaly": lizardmen_anomaly_index,
+		"vault_breach_alert": vault_breach_alert,
 		"expeditions": expeditions.slice(maxi(0, expeditions.size() - 8)),
 		"recent_news": news_inbox.slice(maxi(0, news_inbox.size() - 10)),
 	}
 
 
 # ---------------------------------------------------------------------------
-# World-Space Radio Room (rw.k2.map-room) & Rooftop Copper Aerial (lr.watch)
+# World-Space Radio Room (rw.k2.map-room), Eastern Watch Mast (lr.watch),
+# and Shingkha Hamlet Yuni Geomancers' Lodge (outside monastery walls)
 # ---------------------------------------------------------------------------
 
 func _build_radio_room() -> int:
@@ -271,7 +357,7 @@ func _build_radio_room() -> int:
 	map_mat.albedo_color = Color(0.74, 0.66, 0.50); map_mat.roughness = 0.78
 	map_mat.emission_enabled = true; map_mat.emission = Color(0.28, 0.22, 0.14); map_mat.emission_energy_multiplier = 0.45
 
-	# 1. Grand Illuminated Krator World-Map Table in center of rw.k2.map-room
+	# 1. Illuminated Krator World-Map Table in rw.k2.map-room
 	var tbl := Node3D.new()
 	tbl.name = "KratorWorldMapTable"
 	tbl.position = MAP_TABLE_POS
@@ -283,7 +369,6 @@ func _build_radio_room() -> int:
 	var smesh := BoxMesh.new(); smesh.size = Vector3(4.5, 0.08, 2.5)
 	slab.mesh = smesh; slab.material_override = map_mat; slab.position.y = 0.96; slab.layers = 3
 	tbl.add_child(slab)
-	# Brass compass ring & 8 live expedition pins on the map table
 	var ring := MeshInstance3D.new()
 	var rmesh := TorusMesh.new(); rmesh.inner_radius = 0.95; rmesh.outer_radius = 1.02
 	ring.mesh = rmesh; ring.material_override = brass; ring.position.y = 1.02; ring.layers = 3
@@ -295,13 +380,13 @@ func _build_radio_room() -> int:
 		pmat.emission_enabled = true
 		_pin_mats[str(reg["id"])] = pmat
 		var pin := MeshInstance3D.new()
-		var cm := CylinderMesh.new(); cm.top_radius = 0.06; cm.bottom_radius = 0.02; cm.height = 0.24; cm.radial_segments = 10
+		var cm := CylinderMesh.new(); cm.top_radius = 0.055; cm.bottom_radius = 0.02; cm.height = 0.24; cm.radial_segments = 10
 		pin.mesh = cm; pin.material_override = pmat; pin.position = Vector3(p2.x, 1.12, p2.y); pin.layers = 3
 		tbl.add_child(pin)
 	root.add_child(tbl)
 	n += 1
 
-	# 2. 4 Shortwave Radio / Spark-Gap Transceiver Consoles along the east wall (x = 81.2)
+	# 2. 4 Shortwave Radio / Spark-Gap Transceiver Consoles along east wall (x = 81.2)
 	for i in range(4):
 		var zc := 115.0 + float(i) * 6.0
 		var con := Node3D.new()
@@ -315,16 +400,13 @@ func _build_radio_room() -> int:
 		var cmesh := BoxMesh.new(); cmesh.size = Vector3(0.65, 0.95, 2.0)
 		cab.mesh = cmesh; cab.material_override = bakelite; cab.position = Vector3(0.22, 1.32, 0.0); cab.layers = 3
 		con.add_child(cab)
-		# Copper induction coil & brass tuning dials
 		var coil := MeshInstance3D.new()
 		var coil_m := CylinderMesh.new(); coil_m.top_radius = 0.14; coil_m.bottom_radius = 0.14; coil_m.height = 0.42
 		coil.mesh = coil_m; coil.material_override = copper; coil.position = Vector3(0.18, 1.98, -0.55); coil.layers = 3
 		con.add_child(coil)
 		var tube_mat := StandardMaterial3D.new()
 		tube_mat.albedo_color = Color(0.35, 0.92, 1.0) if i % 2 == 0 else Color(1.0, 0.72, 0.22)
-		tube_mat.emission_enabled = true
-		tube_mat.emission = tube_mat.albedo_color
-		tube_mat.emission_energy_multiplier = 2.4
+		tube_mat.emission_enabled = true; tube_mat.emission = tube_mat.albedo_color; tube_mat.emission_energy_multiplier = 2.4
 		_signal_mats.append(tube_mat)
 		var tube := MeshInstance3D.new()
 		var tmesh := SphereMesh.new(); tmesh.radius = 0.09; tmesh.height = 0.18
@@ -333,7 +415,7 @@ func _build_radio_room() -> int:
 		root.add_child(con)
 		n += 1
 
-	# 3. 3 Operative Cipher & News-Triage Desks along the west wall (x = 63.4)
+	# 3. 3 Operative Cipher & Hall-of-Testimony Triage Desks along west wall (x = 63.4)
 	for i in range(3):
 		var zc := 117.5 + float(i) * 7.0
 		var cdesk := Node3D.new()
@@ -350,7 +432,7 @@ func _build_radio_room() -> int:
 		root.add_child(cdesk)
 		n += 1
 
-	# 4. Rooftop Copper Cage Radio Aerial Mast rising above lr.watch
+	# 4. Rooftop Copper Cage Radio Aerial Mast rising above Eastern Watch (lr.watch)
 	var mast := Node3D.new()
 	mast.name = "RadioAerialMast"
 	mast.position = MAST_POS
@@ -372,5 +454,48 @@ func _build_radio_room() -> int:
 	mast.add_child(beacon)
 	root.add_child(mast)
 	n += 1
-
 	return n
+
+
+## Yuni Geomancers' Lodge placed OUTSIDE the monastery walls in Shingkha (closest hamlet, 901 m away)
+func _build_shingkha_geomancer_lodge(world_root: Node3D, height_fn: Callable) -> int:
+	var wy := 2092.0
+	if height_fn.is_valid():
+		wy = float(height_fn.call(SHINGKHA_WORLD_XZ.x, SHINGKHA_WORLD_XZ.y))
+	var lodge := Node3D.new()
+	lodge.name = "ShingkhaGeomancersLodge"
+	lodge.position = Vector3(SHINGKHA_WORLD_XZ.x, wy, SHINGKHA_WORLD_XZ.y)
+	lodge.set_meta("faction", "yuni_geomancers")
+	lodge.set_meta("hamlet", "shingkha")
+	lodge.set_meta("outside_monastery_walls", true)
+
+	# Yuni-style ochre plinth + blue mosaic frieze + brass geomantic astrolabe finial (0 English text)
+	var ochre := StandardMaterial3D.new()
+	ochre.albedo_color = Color(0.66, 0.48, 0.30); ochre.roughness = 0.85
+	var yuni_blue := StandardMaterial3D.new()
+	yuni_blue.albedo_color = Color(0.14, 0.34, 0.68); yuni_blue.roughness = 0.45
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.78, 0.60, 0.24); brass.metallic = 0.85; brass.roughness = 0.28
+
+	var hall := MeshInstance3D.new()
+	var hb := BoxMesh.new(); hb.size = Vector3(11.0, 5.2, 8.5)
+	hall.mesh = hb; hall.material_override = ochre; hall.position.y = 2.6
+	lodge.add_child(hall)
+	var band := MeshInstance3D.new()
+	var bb := BoxMesh.new(); bb.size = Vector3(11.2, 0.55, 8.7)
+	band.mesh = bb; band.material_override = yuni_blue; band.position.y = 4.95
+	lodge.add_child(band)
+	var dome := MeshInstance3D.new()
+	var ds := SphereMesh.new(); ds.radius = 2.4; ds.height = 2.6
+	dome.mesh = ds; dome.material_override = ochre; dome.position.y = 5.4
+	lodge.add_child(dome)
+	var ring := MeshInstance3D.new()
+	var tr := TorusMesh.new(); tr.inner_radius = 0.85; tr.outer_radius = 0.95
+	ring.mesh = tr; ring.material_override = brass; ring.position.y = 7.4; ring.rotation.x = 0.4
+	lodge.add_child(ring)
+
+	world_root.add_child(lodge)
+	geomancer_lodge = lodge
+	var inside_mon := float(monastery.call("inside", SHINGKHA_WORLD_XZ.x, SHINGKHA_WORLD_XZ.y))
+	metrics["geomancer_lodge_outside_walls"] = inside_mon < 0.0
+	return 1

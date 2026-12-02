@@ -17,10 +17,13 @@ const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
 const BELL_HOURS := {5: "Dawn Matins", 12: "Midday Offering", 16: "Afternoon Chanting", 19: "Vespers", 23: "Night Watch"}
 const DECREES := ["archive_expansion", "granary_reserve", "vault_vigil", "festival_prep", "envoy_hospitality"]
 const ENVOYS := [
-	{"id": "xanadu_sultanate", "title": "Xanadu Sultanate Envoy", "topic": "tea_tariff_and_chronicle_exchange"},
-	{"id": "oidong_headmen", "title": "Oidong Valley Headmen", "topic": "harvest_tithe_and_irrigation"},
-	{"id": "highrift_stewards", "title": "High Rift Mining Stewards", "topic": "salt_caravan_safe_conduct"},
+	{"id": "qiblai_prismarchy", "title": "Qiblai Prismarchy Delegate (Order of Viridian Thought)", "topic": "eighth_order_revenue_and_tea_flush"},
+	{"id": "flashing_eye", "title": "Order of the Flashing Eye Liaison", "topic": "rift_lizardmen_scout_reports"},
+	{"id": "yuni_geomancers", "title": "Yuni Geomancers (via Shingkha Lodge)", "topic": "vault_inspection_and_ear_telemetry"},
+	{"id": "xanadu_sultanate", "title": "Xanadu Sultanate Chancery Envoy", "topic": "singing_gjar_pilgrimage_safe_conduct"},
+	{"id": "oidong_headmen", "title": "Oidong Valley Headmen (Shingkha & Serpo)", "topic": "harvest_tithe_and_irrigation"},
 ]
+const PILGRIM_ORIGINS := ["Qiblai Rainbow Temple", "Theodiga", "Erehwon (Azure Dream)", "Viridian Tea Scarp", "Gihon Portage"]
 const DEBATE_TOPICS := [
 	"On the Unidirectional Flow of the Register",
 	"Whether a Slowed Second Holds Weight",
@@ -58,6 +61,10 @@ var state := {
 	"drills_held": 0,
 	"council_sessions": 0,
 	"vault_inspections": 0,
+	"xanadu_pilgrims_arrived": 0,
+	"xanadu_pilgrim_parties": 0,
+	"hostel_pilgrims_current": 6,
+	"gjar_bound_pilgrims": 0,
 }
 
 var affairs_log: Array = []
@@ -70,6 +77,8 @@ var metrics := {
 	"drills_held": 0,
 	"council_sessions": 0,
 	"vault_inspections": 0,
+	"xanadu_pilgrims_arrived": 0,
+	"xanadu_pilgrim_parties": 0,
 	"log_entries": 0,
 }
 
@@ -160,6 +169,19 @@ func step(dt: float, day: int, hour: float) -> void:
 		state["dispatches_sealed"] = int(state["dispatches_sealed"]) + 1
 		metrics["audiences_held"] = int(state["audiences_held"])
 		_log(day, hi, "diplomacy", "Audience with %s (%s)" % [str(envoy["title"]), str(envoy["topic"])])
+
+	# 4b. Year-round Xanadu Pilgrims (washing at Mirror of Longsong, walking outer kora, lodging in hostel, continuing to Singing Gjar)
+	if hi in [9, 14, 18]:
+		var party_sz := 3 + ((day * 5 + hi) % 5)
+		var orig := str(PILGRIM_ORIGINS[(day + hi) % PILGRIM_ORIGINS.size()])
+		state["xanadu_pilgrims_arrived"] = int(state["xanadu_pilgrims_arrived"]) + party_sz
+		state["xanadu_pilgrim_parties"] = int(state["xanadu_pilgrim_parties"]) + 1
+		state["hostel_pilgrims_current"] = clampi(int(state["hostel_pilgrims_current"]) + party_sz - 2, 4, 48)
+		if hi == 9:
+			state["gjar_bound_pilgrims"] = int(state["gjar_bound_pilgrims"]) + maxi(1, party_sz / 2)
+		metrics["xanadu_pilgrims_arrived"] = int(state["xanadu_pilgrims_arrived"])
+		metrics["xanadu_pilgrim_parties"] = int(state["xanadu_pilgrim_parties"])
+		_log(day, hi, "pilgrimage", "%d Xanadu pilgrims from %s washed at the Mirror, walked the outer kora & lodged at the hostel." % [party_sz, orig])
 
 	# 5. Internal Affairs: Abbot's Council & Vault Keeper Watch
 	var council_on := (hi == 8 or hi == 17)

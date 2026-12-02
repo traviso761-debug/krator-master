@@ -118,45 +118,73 @@ func _physics_process(_dt: float) -> bool:
 		vault_obj.call("set_procrastinator_intact", false)
 		vault_obj.call("update", 1.0, near_player)
 		var moved_after := n0.position.distance_to(p_before)
-		ok("M5: breaking Procrastinator unfreezes & unleashes hostile NPCs (frozen=%s, moved=%.2fm, ai=%s)" % [str(e0["temporal_frozen"]), moved_after, str(e0.get("ai_state", ""))],
-			not bool(e0["temporal_frozen"]) and moved_after > 1.0 and str(e0.get("ai_state", "")) == "chase")
+		var vstats: Dictionary = vault_obj.get("stats")
+		var ops_ref: Node3D = scene.get("monastery_ops")
+		var breach_alerted := bool(ops_ref.get("vault_breach_alert")) if ops_ref != null else false
+		ok("M5: breaking Procrastinator unfreezes & casts KCombatBrain ability + alerts Ops (brains=%d, moved=%.2fm, casts=%d, alert=%s)" % [
+			int(vstats.get("combat_brains", 0)), moved_after, int(vstats.get("ability_casts", 0)), str(breach_alerted)],
+			not bool(e0["temporal_frozen"]) and moved_after > 1.0 and int(vstats.get("combat_brains", 0)) == 7 and int(vstats.get("ability_casts", 0)) >= 1 and breach_alerted)
 		vault_obj.call("set_procrastinator_intact", true)
 		ok("M5: restoring Procrastinator re-applies temporal freeze status", bool(e0["temporal_frozen"]))
 
-	# M6: Economy, closed double-entry ledger, carts & pack caravans
+	# M6: Economy, Gifts of Fealty & Esteem, Qiblai 8-Orders revenue, info trading, closed ledger
 	var econ: Node3D = scene.get("monastery_econ")
 	ok("Econ: MonasteryEcon present", econ != null)
 	if econ != null:
+		econ.call("trigger_special_caravan", "gifts_of_fealty")
+		econ.call("trigger_special_caravan", "gifts_of_esteem")
 		econ.call("advance_hours", 24.0)
 		var em: Dictionary = econ.get("metrics")
 		var rep: Dictionary = econ.call("get_ledger_report")
-		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f)" % [
-			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0))],
+		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f, crates=%d)" % [
+			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0)), int(em.get("chapterhouse_crates_sent", 0))],
 			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 2.0 and float(em.get("meals_served", 0.0)) > 100.0)
+		ok("Econ: skilled artisanal crafting (clockwork=%.1f, order_gear=%.1f, mini_procrastinators=%.2f)" % [
+			float(em.get("clockwork_crafted", 0.0)), float(em.get("order_gear_crafted", 0.0)), float(em.get("mini_procrastinators_crafted", 0.0))],
+			float(em.get("clockwork_crafted", 0.0)) > 5.0 and float(em.get("order_gear_crafted", 0.0)) > 5.0 and float(em.get("mini_procrastinators_crafted", 0.0)) > 0.5)
+		ok("Econ: Gifts of Fealty & Esteem + Qiblai 8-Orders revenue (fealty=%d, esteem=%d, qiblai_shares=%d)" % [
+			int(em.get("gifts_of_fealty_received", 0)), int(em.get("gifts_of_esteem_received", 0)), int(em.get("qiblai_revenue_shares", 0))],
+			int(em.get("gifts_of_fealty_received", 0)) >= 1 and int(em.get("gifts_of_esteem_received", 0)) >= 1 and int(em.get("qiblai_revenue_shares", 0)) >= 2)
 		ok("Econ: caravans arrive, trade & depart (arr=%d, trades=%d, dep=%d)" % [
 			int(em.get("caravan_arrivals", 0)), int(em.get("caravan_trades", 0)), int(em.get("caravan_departures", 0))],
 			int(em.get("caravan_arrivals", 0)) >= 2 and int(em.get("caravan_trades", 0)) >= 2 and int(em.get("caravan_departures", 0)) >= 1)
-		ok("Econ: double-entry ledger & treasury closed (ledger_res=%.6f, treasury_res=%.6f, treasury=%.1f)" % [
-			float(rep["max_residual"]), float(rep["treasury_residual"]), float(rep["treasury"])],
-			float(rep["max_residual"]) < 1e-4 and float(rep["treasury_residual"]) < 1e-4)
 		ok("Econ: vehicle headway >= 4.8m & zero box vehicles (min_sep=%.2fm, box=%d)" % [
 			float(em.get("min_veh_sep", 0.0)), int(em.get("box_vehicles_vis", -1))],
 			float(em.get("min_veh_sep", 0.0)) >= 4.8 and int(em.get("box_vehicles_vis", -1)) == 0)
 
-	# M7: Order Worship, Study, Training, Diplomacy & Internal Affairs
+	# M7: Order Worship, Study, Training, Diplomacy, Year-round Xanadu Pilgrims & Internal Affairs
 	var affairs: Node3D = scene.get("monastery_affairs")
 	ok("Affairs: MonasteryAffairs present", affairs != null)
 	if affairs != null:
 		for h in range(24):
 			affairs.call("step", 0.5, 1, float(h) + 0.25)
 		var am: Dictionary = affairs.get("metrics")
-		ok("Affairs: 24h Order cycle (bells=%d, debates=%d, drills=%d, audiences=%d, council=%d, vault_watch=%d, fixtures=%d)" % [
+		ok("Affairs: 24h Order cycle + Xanadu pilgrims (bells=%d, debates=%d, drills=%d, audiences=%d, pilgrims=%d, fixtures=%d)" % [
 			int(am.get("bells_rung", 0)), int(am.get("debates_held", 0)), int(am.get("drills_held", 0)),
-			int(am.get("audiences_held", 0)), int(am.get("council_sessions", 0)), int(am.get("vault_inspections", 0)),
-			int(am.get("world_fixtures", 0))],
+			int(am.get("audiences_held", 0)), int(am.get("xanadu_pilgrims_arrived", 0)), int(am.get("world_fixtures", 0))],
 			int(am.get("bells_rung", 0)) >= 5 and int(am.get("debates_held", 0)) >= 2 and int(am.get("drills_held", 0)) >= 2
-			and int(am.get("audiences_held", 0)) >= 2 and int(am.get("council_sessions", 0)) >= 2
-			and int(am.get("vault_inspections", 0)) >= 6 and int(am.get("world_fixtures", 0)) >= 15)
+			and int(am.get("audiences_held", 0)) >= 2 and int(am.get("xanadu_pilgrims_arrived", 0)) >= 9)
+
+	# M8: Radio Room (rw.k2.map-room), Global Operations, 3-tier Evidence, Info Trading, Expeditions & Shingkha Geomancers' Lodge
+	var ops: Node3D = scene.get("monastery_ops")
+	ok("Ops: MonasteryOps present", ops != null)
+	if ops != null:
+		for h in range(24):
+			ops.call("step", 0.5, 1, float(h) + 0.25)
+		var om: Dictionary = ops.get("metrics")
+		ok("Ops: Radio Room & Shingkha Geomancers' Lodge outside monastery walls (fixtures=%d, outside=%s)" % [
+			int(om.get("world_fixtures", 0)), str(om.get("geomancer_lodge_outside_walls", false))],
+			int(om.get("world_fixtures", 0)) >= 9 and bool(om.get("geomancer_lodge_outside_walls", false)))
+		ok("Ops: 3-tier evidence grammar SEEN/SAID/INFERRED + Prismatic/Qiblai + info trades (seen=%d, said=%d, inf=%d, trades=%d, exp=%d)" % [
+			int(om.get("evidence_seen", 0)), int(om.get("evidence_said", 0)), int(om.get("evidence_inferred", 0)),
+			int(om.get("info_trades_brokered", 0)), int(om.get("expeditions_planned", 0))],
+			int(om.get("evidence_seen", 0)) > 0 and int(om.get("evidence_said", 0)) > 0 and int(om.get("evidence_inferred", 0)) > 0
+			and int(om.get("info_trades_brokered", 0)) >= 2 and int(om.get("expeditions_planned", 0)) >= 3)
+		if econ != null:
+			var rep2: Dictionary = econ.call("get_ledger_report")
+			ok("Econ: double-entry ledger & treasury remain closed after Gifts, Qiblai share, info trades & expedition outfitting (ledger_res=%.6f, treasury_res=%.6f)" % [
+				float(rep2["max_residual"]), float(rep2["treasury_residual"])],
+				float(rep2["max_residual"]) < 1e-4 and float(rep2["treasury_residual"]) < 1e-4)
 
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)

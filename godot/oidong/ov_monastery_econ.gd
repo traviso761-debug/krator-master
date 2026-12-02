@@ -19,6 +19,7 @@ const ALL_GOODS := [
 	"barley", "butter", "tea_bricks", "salt", "yak_wool", "bark_paper",
 	"pine_ink", "incense", "lamp_oil", "timber", "charcoal",
 	"tsampa", "butter_tea", "sutras", "chronicles", "relic_seals",
+	"reagents", "clockwork", "order_gear", "mini_procrastinator",
 ]
 
 const BASE_PRICE := {
@@ -26,6 +27,7 @@ const BASE_PRICE := {
 	"yak_wool": 1.50, "bark_paper": 1.80, "pine_ink": 2.20, "incense": 2.40,
 	"lamp_oil": 1.65, "timber": 0.70, "charcoal": 0.65, "tsampa": 0.90,
 	"butter_tea": 1.25, "sutras": 5.50, "chronicles": 12.00, "relic_seals": 18.00,
+	"reagents": 14.00, "clockwork": 28.00, "order_gear": 22.00, "mini_procrastinator": 180.00,
 }
 
 const PRICE_MEMORY_H := 72.0
@@ -68,6 +70,12 @@ const CARAVAN_TRADE := {
 		"period_h": 14.0, "phase_h": 4.0, "beasts": 4, "beast_proto": "mule", "cart_proto": "hl_rep_farm_cart",
 		"in": {"barley": 55.0, "butter": 20.0, "charcoal": 25.0},
 		"out": ["sutras", "incense"],
+	},
+	"rare_devisers_exchange": {
+		"name": "Rare Devisers Artifact & Reagent Convoy (Theodiga)",
+		"period_h": 28.0, "phase_h": 11.0, "beasts": 4, "beast_proto": "mule", "cart_proto": "scyvoi_cart_supply",
+		"in": {"reagents": 18.0, "lamp_oil": 14.0},
+		"out": ["clockwork", "chronicles", "order_gear"],
 	},
 }
 
@@ -129,6 +137,13 @@ const DEPOT_DEFS := {
 		"recipes": [
 			{"in": {"incense": 0.6, "lamp_oil": 0.4}, "out": {"relic_seals": 0.25}, "per_hour": 0.8},
 		]},
+	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
+	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
+		"recipes": [
+			{"in": {"timber": 1.0, "lamp_oil": 0.5, "reagents": 0.6}, "out": {"clockwork": 0.7}, "per_hour": 0.9},
+			{"in": {"yak_wool": 1.5, "pine_ink": 0.4, "reagents": 0.3}, "out": {"order_gear": 0.8}, "per_hour": 0.9},
+			{"in": {"clockwork": 2.0, "reagents": 1.5, "relic_seals": 0.5}, "out": {"mini_procrastinator": 0.15}, "per_hour": 0.35},
+		]},
 }
 
 # Waypoints along the valley approach road & ward avenues (page frame)
@@ -177,6 +192,9 @@ var metrics := {
 	"info_trades_completed": 0,
 	"expeditions_outfitted": 0,
 	"chapterhouse_crates_sent": 0,
+	"clockwork_crafted": 0.0,
+	"order_gear_crafted": 0.0,
+	"mini_procrastinators_crafted": 0.0,
 	"sutras_printed": 0.0,
 	"chronicles_printed": 0.0,
 	"meals_served": 0.0,
@@ -228,6 +246,7 @@ func _init_depots_and_stocks() -> void:
 		"market": {"tsampa": 45.0, "butter_tea": 35.0, "incense": 28.0, "sutras": 16.0, "yak_wool": 22.0, "salt": 24.0},
 		"caravanserai": {"barley": 50.0, "tea_bricks": 30.0, "salt": 30.0, "sutras": 20.0, "chronicles": 8.0, "yak_wool": 30.0, "bark_paper": 24.0},
 		"assembly": {"incense": 40.0, "lamp_oil": 45.0, "relic_seals": 14.0},
+		"restoration_halls": {"timber": 24.0, "lamp_oil": 18.0, "yak_wool": 22.0, "pine_ink": 12.0, "reagents": 28.0, "relic_seals": 8.0, "clockwork": 10.0, "order_gear": 8.0, "mini_procrastinator": 1.0},
 		"gardens": {"barley": 30.0, "bark_paper": 14.0},
 		"orchard": {"butter": 16.0, "timber": 20.0},
 	}
@@ -450,6 +469,12 @@ func _step_economy_slice(dt_min: float) -> void:
 						metrics["sutras_printed"] = float(metrics["sutras_printed"]) + prod
 					elif og == "chronicles":
 						metrics["chronicles_printed"] = float(metrics["chronicles_printed"]) + prod
+					elif og == "clockwork":
+						metrics["clockwork_crafted"] = float(metrics["clockwork_crafted"]) + prod
+					elif og == "order_gear":
+						metrics["order_gear_crafted"] = float(metrics["order_gear_crafted"]) + prod
+					elif og == "mini_procrastinator":
+						metrics["mini_procrastinators_crafted"] = float(metrics["mini_procrastinators_crafted"]) + prod
 
 	# 2. Monastery Daily Consumption (1,494 residents eating tsampa & butter_tea; shrines burning lamp_oil & incense)
 	var ref_stk: Dictionary = (depots["refectory"] as Dictionary)["stock"]

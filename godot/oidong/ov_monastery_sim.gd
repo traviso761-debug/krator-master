@@ -182,7 +182,8 @@ func _configure_pool() -> void:
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 4)
-	crowd.set("far_mesh_dist", 60.0)
+	crowd.set("mid_mesh_dist", 20.0)
+	crowd.set("far_mesh_dist", 42.0)
 	for i in range(specs.size()):
 		_slot_group[i] = str(specs[i]["group"])
 
@@ -360,7 +361,11 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		e["yaw"] = float(p["yaw"]) + mry
 		e["moving"] = bool(p["moving"])
 		var act := str(p["activity"])
-		e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "STUDY", "SLEEP"] else "idle"
+		if act == "DRILL" and _last_hour == 12:
+			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
+			e["idle_clip"] = "attack"
+		else:
+			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "STUDY", "SLEEP"] else "idle"
 		bound[i] = str(p["id"])
 	crowd.call("step_external_pool", dt, viewer_world, bound)
 
