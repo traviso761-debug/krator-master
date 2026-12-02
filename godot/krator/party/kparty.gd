@@ -794,6 +794,11 @@ func haul_speed(h: Dictionary) -> float:
 
 
 func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
+	# a body whose figure is gone (a raider taken back by the crowd once the raid is away) is no longer there to search
+	for id_b: Variant in things.keys():
+		var tb: Dictionary = things[id_b]
+		if tb.has("body_of") and not is_instance_valid(tb["body_of"]):
+			remove_thing(str(id_b))
 	if _marker_t > 0.0:
 		_marker_t -= dt
 		_marker.visible = _marker_t > 0.0

@@ -374,6 +374,10 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 		if bool(spec.get("guard", false)):
 			m.set_meta("guard", true)
 		spawned.append(m)
+		if bool(spec.get("thief", false)) and law != null and stance != "player":
+			var tgt := str(law.call("add_thief", m))
+			if tgt != "":
+				hud.call("say", "%s has an eye on the %s" % [str(m.get("who")), str(((party.get("things") as Dictionary)[tgt] as Dictionary).get("label", "store"))])
 		hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
 	return m
 

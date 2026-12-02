@@ -111,6 +111,20 @@ func _process(_dt: float) -> bool:
 	take(kira, b1, "msh_dalab_axe")
 	ok("with none of his own to see it, taking his axe costs nothing; it is out of his hand and in her pack", float(law.call("standing", "fellgangs")) == s0 and held_before == "msh_dalab_axe" and fig1.held.get("R") == null
 		and int((kira.get("inv") as RefCounted).call("count", "msh_dalab_axe")) == 1)
+	# a garment taken off him comes off his figure
+	var g_slot := ""
+	var g_id := ""
+	for sl: Variant in (fig1.record.get("armour", {}) as Dictionary):
+		var gid: Variant = (fig1.record["armour"] as Dictionary)[sl]
+		if gid != null and int(loot.call("count", str(gid))) > 0:
+			g_slot = str(sl)
+			g_id = str(gid)
+			break
+	if g_id != "":
+		take(kira, b1, g_id)
+		ok("his %s taken (%s), it is off his body: the figure is dressed again without it" % [g_slot, g_id], (fig1.record["armour"] as Dictionary).get(g_slot) == null and int((kira.get("inv") as RefCounted).call("count", g_id)) >= 1)
+	else:
+		ok("he wore something to take", false, "no garment in the loot")
 
 	# seen by one of his own
 	var r2: Node3D = spawn("fellgangs", "neutral", (thing(b1)["pos"] as Vector3) + Vector3(0.0, 0.0, -8.0))
@@ -184,6 +198,26 @@ func _process(_dt: float) -> bool:
 	run(0.2)
 	ok("a thing lying about that is a people's is theft to pick up (a guard comes: %d); fought, it is resisting: standing with the Izani %d" % [coming, int(float(law.call("standing", "izani")))],
 		coming == 1 and (law.get("cases") as Array).is_empty() and float(law.call("standing", "izani")) == -(float(KCrime.COST["theft"]) + float(KCrime.COST["resist"])))
+
+	# a thief who is not the party's: he makes for another people's things, is seen, a guard takes him, the goods go
+	# back, and the player's standing does not move
+	var xbox: String = party.call("add_item", "bread", 3, Vector3(14.0, 0.0, -14.0), 0.0)
+	law.call("own", xbox, "xanadu")
+	var xg: Node3D = spawn("xanadu", "neutral", Vector3(14.0, 0.0, -8.0), {"guard": true, "skill": 0.5, "hold": {}})
+	xg.set("yaw", PI)                                # (facing -z: the bread)
+	var sx0 := float(law.call("standing", "xanadu"))
+	var thief: Node3D = spawn("fellgangs", "neutral", Vector3(17.5, 0.0, -14.0), {"thief": true, "skill": 0.5, "hold": {}})
+	var went := (law.get("thieves") as Array).size()
+	var most := [0]                                  # (a lambda gets a copy of a local: a container it can write into)
+	run(40.0, func() -> bool:
+		most[0] = maxi(int(most[0]), int((thief.get("inv") as RefCounted).call("count", "bread")))
+		return (law.get("held") as Dictionary).has(thief))
+	var stole_n := int(most[0])
+	var said_steal := heard.filter(func(h: Variant) -> bool: return str(h).contains("steal from them") and str(h).contains(str(thief.get("who")))).size()
+	ok("an NPC thief makes for the Xanadu's bread (%d sent), takes it (%d), is seen (%d said), and their guard takes him: held %s" % [went, stole_n, said_steal, str((law.get("held") as Dictionary).has(thief))],
+		went == 1 and stole_n == 3 and said_steal >= 1 and (law.get("held") as Dictionary).has(thief))
+	ok("the bread back where it was owned (he has %d), and the player's standing with the Xanadu unmoved (%d)" % [int((thief.get("inv") as RefCounted).call("count", "bread")), int(float(law.call("standing", "xanadu")))],
+		int((thief.get("inv") as RefCounted).call("count", "bread")) == 0 and float(law.call("standing", "xanadu")) == sx0)
 
 	print("party_law_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

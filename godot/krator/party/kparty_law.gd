@@ -43,10 +43,14 @@ var combat: Node = null
 var crime: KCrime = null
 var t_s := 0.0
 var bodies: Dictionary = {}      # member -> thing id
+var _npc_taking := false         # an NPC thief is taking (npc_steal): the store's change is not the party's taking
 var _snap: Dictionary = {}       # thing id -> {item id -> n}: what was in an owned thing when last looked at
 var stolen: Array = []           # [{id, n, inv (KInventory or null), faction, by, pos}]: what was taken and not yet given back
 var cases: Array = []            # [{guard, by, odds, kind, faction, t0}]: a guard on his way
 var held: Dictionary = {}        # member -> second it is let go
+var thieves: Array = []          # [{m, target, state ("go" | "flee" | "done"), t}]: people (not the party's) out to steal (add_thief)
+const THIEF_REACH_M := 1.7       # near enough to a store to take from it
+const THIEF_FLEE_M := 22.0       # how far a thief runs off with what was taken
 var day_s := DAY_S
 
 
@@ -173,6 +177,16 @@ func _on_down(m: Node3D, _by: Node3D, _zone: String) -> void:
 			for e: Variant in page:
 				if e is Dictionary:
 					have.append([str(e["id"]), int((e as Dictionary).get("n", 1))])
+	elif m.get("fig") is KCharFigure:
+		# one with no inventory of its own (a raider brought in from the crowd, KFightBody): what his figure wears and holds
+		var fg := m.get("fig") as KCharFigure
+		for sl: Variant in (fg.record.get("armour", {}) as Dictionary):
+			var gid: Variant = (fg.record["armour"] as Dictionary)[sl]
+			if gid != null and KItems.has_item(str(gid)):
+				have.append([str(gid), 1])
+		for hs: String in ["R", "L"]:
+			if fg.held.get(hs) != null and KItems.has_item(str(fg.held[hs])):
+				have.append([str(fg.held[hs]), 1])
 	loot.body.resize(have.size() + 4)
 	for h: Array in have:
 		loot.add(str(h[0]), int(h[1]), "body")
@@ -198,6 +212,32 @@ func _strip_hands(m: Node3D, inv: KInventory) -> void:
 		fig.hold(want)
 
 
+## what was worn on a body is off it once it is taken: its figure is dressed again without it (and put back, on again)
+func _strip_worn(m: Node3D, inv: KInventory) -> void:
+	var fig := m.get("fig") as KCharFigure
+	if fig == null or not (fig.record.get("armour") is Dictionary):
+		return
+	var arm: Dictionary = fig.record["armour"]
+	var was: Dictionary = m.get_meta("worn_at_fall", {}) as Dictionary
+	if was.is_empty():
+		was = arm.duplicate()
+		m.set_meta("worn_at_fall", was)
+	var dirty := false
+	for slot: Variant in was:
+		var id: Variant = was[slot]
+		if id == null:
+			continue
+		var want: Variant = id if inv.count(str(id)) > 0 else null
+		if arm.get(slot) != want:
+			arm[slot] = want
+			dirty = true
+	if dirty:
+		var held := fig.held.duplicate()
+		fig.hold({})
+		fig.apply(fig.record)
+		fig.hold(held)
+
+
 # ---------------------------------------------------------------------------
 # takings
 # ---------------------------------------------------------------------------
@@ -208,11 +248,15 @@ func _on_inv(thing_id: String) -> void:
 		return
 	var t: Dictionary = things[thing_id]
 	var inv := t["inv"] as KInventory
+	if _npc_taking:
+		_snap[thing_id] = _counts(inv)
+		return
 	var now := _counts(inv)
 	var was: Dictionary = _snap.get(thing_id, {})
 	_snap[thing_id] = now
 	if t.has("body_of") and is_instance_valid(t["body_of"]):
 		_strip_hands(t["body_of"] as Node3D, inv)
+		_strip_worn(t["body_of"] as Node3D, inv)
 	var by: Node3D = t.get("opened_by") if t.get("opened_by") is Node3D else party.call("leader")
 	var owner := str(t.get("owner", ""))
 	# put back: what was taken from here and is here again is no longer held against the return
@@ -347,11 +391,152 @@ func _offence(kind: String, by: Node3D, faction: String, at: Vector3, n: int) ->
 
 
 # ---------------------------------------------------------------------------
+# thieves who are not the party's: the same law for them (seen by the owners' people, a guard sent, arrested, the
+# goods back), the player's standing untouched
+# ---------------------------------------------------------------------------
+
+## someone not of the party sets out to steal: the nearest thing a people owns that is not theirs and has something in
+## it. -> the thing's id, or "" when there is nothing to steal from
+func add_thief(m: Node3D) -> String:
+	var target := _thief_target(m)
+	if target == "":
+		return ""
+	thieves.append({"m": m, "target": target, "state": "go", "t": 0.0})
+	m.set("activity", "Stealing")
+	return target
+
+
+func _thief_target(m: Node3D) -> String:
+	var things: Dictionary = party.get("things")
+	var me := faction_of(m)
+	var best := ""
+	var bd := 1e9
+	var at: Vector3 = m.call("feet")
+	for id: String in things:
+		var t: Dictionary = things[id]
+		var owner := str(t.get("owner", ""))
+		if owner == "" or owner == me or t.has("body_of"):
+			continue
+		if t.get("inv") is KInventory and _counts(t["inv"] as KInventory).is_empty():
+			continue
+		var d := (t["pos"] as Vector3).distance_to(at)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+func _step_thieves(dt: float) -> void:
+	var things: Dictionary = party.get("things")
+	for th_v: Variant in thieves:
+		var th: Dictionary = th_v
+		var m: Node3D = th["m"]
+		if not is_instance_valid(m) or not _up(m) or held.has(m) or str(th["state"]) == "done":
+			th["state"] = "done"
+			continue
+		th["t"] = float(th["t"]) + dt
+		if str(th["state"]) == "go":
+			if not things.has(str(th["target"])):
+				th["state"] = "done"
+				continue
+			var t: Dictionary = things[str(th["target"])]
+			var tp: Vector3 = t["pos"]
+			var at: Vector3 = m.call("feet")
+			if Vector2(tp.x - at.x, tp.z - at.z).length() <= THIEF_REACH_M:
+				npc_steal(m, str(th["target"]))
+				th["state"] = "flee"
+				var away := Vector3(at.x - tp.x, 0.0, at.z - tp.z)
+				away = (away.normalized() if away.length() > 0.05 else Vector3.BACK) * THIEF_FLEE_M
+				m.call("go_to", [at + away])
+				m.set("activity", "Running off")
+			elif (m.get("path") as Array).is_empty():
+				var gap := Vector3(at.x - tp.x, 0.0, at.z - tp.z)
+				m.call("go_to", [tp + (gap.normalized() if gap.length() > 0.05 else Vector3.BACK) * (THIEF_REACH_M * 0.6)])
+		elif str(th["state"]) == "flee" and (m.get("path") as Array).is_empty():
+			th["state"] = "done"
+			m.set("activity", "Idle")
+	thieves = thieves.filter(func(x: Dictionary) -> bool: return str(x["state"]) != "done")
+
+
+## one not of the party takes from a thing a people owns: a stack out of it (or the thing itself, an item on the
+## ground) into the thief's own inventory; then, as for the player, those of the owners who see it, the alarm, a guard.
+## -> how many were taken
+func npc_steal(m: Node3D, thing_id: String) -> int:
+	var things: Dictionary = party.get("things")
+	if not things.has(thing_id):
+		return 0
+	var t: Dictionary = things[thing_id]
+	var owner := str(t.get("owner", ""))
+	var minv: Variant = m.get("inv")
+	if owner == "" or not (minv is KInventory):
+		return 0
+	var got_id := ""
+	var n := 0
+	if t.get("inv") is KInventory:
+		var src := t["inv"] as KInventory
+		for page_nm: String in ["body", "pack"]:
+			var pg: Array = src.page(page_nm)
+			for i in range(pg.size()):
+				if pg[i] is Dictionary:
+					_npc_taking = true
+					var st: Dictionary = src.take_at(page_nm, i)
+					_npc_taking = false
+					got_id = str(st.get("id", ""))
+					n = int(st.get("n", 0))
+					break
+			if n > 0:
+				break
+		_snap[thing_id] = _counts(src)     # (taken here, not by the party: not counted again as the party's taking)
+		if n > 0:
+			stolen.append({"id": got_id, "n": n, "inv": src, "faction": owner, "by": m, "pos": t["pos"]})
+	elif t.has("item_id"):
+		got_id = str(t["item_id"])
+		n = int(t.get("n", 1))
+		party.call("remove_thing", thing_id)
+		stolen.append({"id": got_id, "n": n, "inv": null, "faction": owner, "by": m, "pos": t["pos"]})
+	if n <= 0:
+		return 0
+	(minv as KInventory).add(got_id, n)
+	_npc_offence(m, owner, t["pos"] as Vector3, n)
+	return n
+
+
+func _npc_offence(by: Node3D, faction: String, at: Vector3, _n: int) -> void:
+	var wits := witnesses(at, faction)
+	if wits.is_empty():
+		return
+	var first: Node3D = wits[0]
+	for w_v: Variant in wits:
+		_turn_to(w_v as Node3D, by.call("feet") as Vector3)
+	said.emit("%s saw %s steal from them" % [str(first.get("who")), str(by.get("who"))])
+	offence_seen.emit("theft", by, faction, wits)
+	var guard: Node3D = null
+	var gd := 1e9
+	var by_at: Vector3 = by.call("feet")
+	for m_v: Variant in others():
+		var g: Node3D = m_v
+		if g == by or not is_guard(g) or faction_of(g) != faction or not _up(g) or str(combat.call("stance_of", g)) == "hostile":
+			continue
+		var d := (g.call("feet") as Vector3).distance_to(by_at)
+		if d < gd:
+			gd = d
+			guard = g
+	if guard == null or crime.arrest_odds(gd) <= 0.0:
+		return
+	for c_v: Variant in cases:
+		if (c_v as Dictionary)["by"] == by:
+			return
+	cases.append({"guard": guard, "by": by, "odds": crime.arrest_odds(gd), "kind": "theft", "faction": faction, "t0": t_s, "repath": 0.0, "npc": true})
+	said.emit("The alarm is up: %s is coming for %s" % [str(guard.get("who")), str(by.get("who"))])
+
+
+# ---------------------------------------------------------------------------
 # each frame: the guards on their way, and those held
 # ---------------------------------------------------------------------------
 
 func step(dt: float) -> void:
 	t_s += dt
+	_step_thieves(dt)
 	var keep: Array = []
 	for c_v: Variant in cases:
 		var c: Dictionary = c_v
@@ -359,7 +544,7 @@ func step(dt: float) -> void:
 		var by: Node3D = c["by"]
 		if not is_instance_valid(guard) or not is_instance_valid(by) or not _up(guard) or not _up(by) or held.has(by):
 			continue
-		if str(combat.call("stance_of", guard)) == "hostile":
+		if str(combat.call("stance_of", guard)) == "hostile" and not bool(c.get("npc", false)):
 			# she fought him: resisting. He and his turn on the party
 			crime.offence("resist", "player", str(c["faction"]), true, minute())
 			for m_v: Variant in others():
@@ -374,7 +559,8 @@ func step(dt: float) -> void:
 			_arrest(c)
 			continue
 		if t_s - float(c["t0"]) > CHASE_S:
-			crime.add_standing(str(c["faction"]), -float(KCrime.COST["escape"]))
+			if not bool(c.get("npc", false)):
+				crime.add_standing(str(c["faction"]), -float(KCrime.COST["escape"]))
 			guard.call("stop")
 			said.emit("%s gives up the chase" % str(guard.get("who")))
 			continue
@@ -407,7 +593,8 @@ func _arrest(c: Dictionary) -> void:
 	guard.set("activity", "Idle")
 	var res: Dictionary = crime.arrest(str(by.get("who")), str(c["kind"]), minute(), float(c["odds"]), false, faction)
 	if not bool(res["arrested"]):
-		crime.add_standing(faction, -float(KCrime.COST["escape"]))
+		if not bool(c.get("npc", false)):
+			crime.add_standing(faction, -float(KCrime.COST["escape"]))
 		said.emit("%s slips %s" % [str(by.get("who")), str(guard.get("who"))])
 		return
 	# what she took from them goes back

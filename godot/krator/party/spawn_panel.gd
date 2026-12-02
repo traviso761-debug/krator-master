@@ -28,6 +28,7 @@ var skill_btn: OptionButton
 var stance_btn: OptionButton
 var status_boxes: Dictionary = {}      # status id -> CheckBox
 var guard_box: CheckBox                # keeps their people's law: comes for one who is seen stealing from them
+var thief_box: CheckBox                # comes in to steal: makes for the nearest thing another people owns
 var place_btn: Button
 var stance_set_btn: Button
 var hint: Label
@@ -115,6 +116,11 @@ func _ready() -> void:
 	guard_box.add_theme_font_size_override("font_size", 11)
 	guard_box.focus_mode = Control.FOCUS_NONE
 	v.add_child(guard_box)
+	thief_box = CheckBox.new()
+	thief_box.text = "A thief (makes for another people's things)"
+	thief_box.add_theme_font_size_override("font_size", 11)
+	thief_box.focus_mode = Control.FOCUS_NONE
+	v.add_child(thief_box)
 
 	stance_btn = _row(v, "Stance")
 	for st: String in KPartyCombat.STANCES:
@@ -276,7 +282,7 @@ func spec() -> Dictionary:
 			status.append(sid)
 	var sex: String = ["", "female", "male"][sex_btn.selected]
 	return {"people": str(culture.get("id", "jimjam")), "sex": sex, "hold": hold, "skill": float(SKILLS[skill_btn.selected][1]),
-		"status": status, "stance": stance(), "guard": guard_box.button_pressed, "n": _n}
+		"status": status, "stance": stance(), "guard": guard_box.button_pressed, "thief": thief_box.button_pressed, "n": _n}
 
 
 ## set from a dictionary of the same shape (a test or a demo): {people, sex, right, left, skill, status, stance}
@@ -302,6 +308,8 @@ func set_spec(d: Dictionary) -> void:
 			(status_boxes[sid] as CheckBox).button_pressed = (d["status"] as Array).has(sid)
 	if d.has("guard"):
 		guard_box.button_pressed = bool(d["guard"])
+	if d.has("thief"):
+		thief_box.button_pressed = bool(d["thief"])
 	if d.has("stance"):
 		stance_btn.select(maxi(0, _index_of_meta(stance_btn, str(d["stance"]))))
 

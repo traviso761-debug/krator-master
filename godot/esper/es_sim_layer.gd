@@ -92,6 +92,7 @@ var _slot_to_cit := {}
 const EsFight := preload("res://esper/es_fight.gd")
 var live_fights := true
 var fight: Node = null
+var fight_party: Node3D = null   # the player's party (esper.gd): it fights the raid with the lancers
 var _viewer := Vector3(INF, INF, INF)
 var _in_frame := false           # the sim is being ticked by a drawn frame (a fight needs frames: step_minutes alone has none)
 var _blend := {}                 # actor id -> [where the fight left it, seconds since]: walked from there back to the sim's place
@@ -533,6 +534,12 @@ func _populate() -> void:
 			c2["group"] = "guard"
 			c2["work"] = _guard_post(ci + k)
 			c2["shift"] = "night" if k % 2 == 1 else "day"
+			if k == 0:
+				# the cohort's captain: the one the player can talk to about the raiders (talk_index_for, get_talk_actions)
+				c2["name"] = "Rigo"
+				c2["title"] = "captain"          # (still a lancer: the cohort is counted by role)
+				c2["hero"] = "rigo"
+				c2["shift"] = "day"
 			citizens.append(c2)
 			(hh2["members"] as Array).append(c2["id"])
 			ci += 1
@@ -1290,6 +1297,8 @@ const RAIDER_SIDE := 5.0
 
 var band := {}
 var raid := {}
+signal hero_recruited(ci: int)       # the player said yes to a hero's ask (Rigo: to help hold the fields); the host makes the party
+var rigo_joined := false
 var raids: Array = []
 var alarm := false
 var gates_open := true
@@ -1641,6 +1650,7 @@ func _fight_ready() -> bool:
 		return false
 	if fight == null:
 		fight = EsFight.new(self)
+		fight.set("party", fight_party)
 		crowd.get_parent().add_child(fight)
 	return bool(fight.call("ready_for", raid))
 
@@ -2066,6 +2076,58 @@ func off_bed_sleepers() -> int:
 	return n
 
 
+# ================================================================================================================ talk
+# Esper's people talk through the shared talk window (krator/npc_talk.gd, bound by esper.gd): its crowd entry for a hero
+# carries the lines (set in _update_embodiment), and these are the window's hooks for the hero's own asks.
+const RIGO_LINES := [
+	"Rigo, captain of the lancers here. Stand easy.",
+	"The Bani Qaht have been at the outer gardens again: their scouts were on the ridge at first light.",
+	"If they come today I have twenty lancers and the militia on the wall. Another spear in the fields would not go amiss.",
+]
+const RIGO_AFTER := ["We hold the fields together. Keep close, and keep your feet."]
+
+
+## the citizen a talk window's crowd entry is drawn for, by the entry's id; -1 for none
+func talk_index_for(npc_id: String) -> int:
+	if crowd == null:
+		return -1
+	var npcs: Array = crowd.get("npcs")
+	for i in range(npcs.size()):
+		if str((npcs[i] as Dictionary).get("id", "")) == npc_id and _slot_to_cit.has(i):
+			var cid := str(_slot_to_cit[i])
+			for k in range(citizens.size()):
+				if str((citizens[k] as Dictionary)["id"]) == cid:
+					return k
+	return -1
+
+
+func hero_index(hero: String) -> int:
+	for k in range(citizens.size()):
+		if str((citizens[k] as Dictionary).get("hero", "")) == hero:
+			return k
+	return -1
+
+
+func get_talk_actions(ci: int) -> Array:
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo" or rigo_joined:
+		return []
+	return [{"id": "defend", "label": "I'll stand with you", "tip": "Rigo joins your party, and the raiders come for the fields"},
+		{"id": "decline", "label": "Not today", "tip": ""}]
+
+
+func do_talk_action(ci: int, id: String) -> Dictionary:
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo":
+		return {"line": ""}
+	if id == "defend" and not rigo_joined:
+		rigo_joined = true
+		(citizens[ci] as Dictionary)["in_party"] = true
+		hero_recruited.emit(ci)
+		return {"line": "Good. Then they will find two of us in the gardens. Follow me: they come within the quarter hour."}
+	if id == "decline":
+		return {"line": "As you will. If you hear the horn, the gardens are east of the wall."}
+	return {"line": ""}
+
+
 # ================================================================================================================ embodiment
 const POOL_TOWN := 62            # the perf gate (E5) cut the pool to 48 rigged slots from 84; the crowd's far meshes (krator/character/kchar_far.gd, tests/perf/crowd_stress.gd) give them back: 84 again
 const FAR_MESH_M := 22.0          # past this a figure is its far mesh (one draw call for its fourteen)
@@ -2149,6 +2211,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var outdoor := 0
 		for c_v: Variant in citizens:
 			var c: Dictionary = c_v
+			if bool(c.get("in_party", false)):
+				continue                         # (drawn by the player's party now)
 			var cp := citizen_pos(c)
 			if not bool(cp["outdoor"]):
 				continue
@@ -2216,6 +2280,15 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+			# a hero talks (krator/npc_talk.gd); nobody else has lines
+			if str(c2.get("hero", "")) == "rigo":
+				e["talk_lines"] = RIGO_AFTER if rigo_joined else RIGO_LINES
+				e["talk_name"] = str(c2["name"])
+				e["talk_role"] = "Captain of the Lancers"
+				e["priority"] = true
+			elif e.has("talk_lines"):
+				e.erase("talk_lines")
+				e.erase("priority")
 		if ride:
 			# a rider: seated (the `sit` clip, whose seat is RIDER_SEAT over the figure's feet) on the saddle, held at that
 			# height (exact_y: the pool must not snap it to the ground), facing the camel's way, not walking

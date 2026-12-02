@@ -7,8 +7,11 @@ extends Node
 ##
 ## Far from the player, headless, or with nobody drawn to fight, the roll stands as it was.
 ##
+## The player's party (esper.gd, once a hero has asked for help and been told yes) fights on the town's side: its
+## members are mustered by the combat (side "party", with the lancers), the one walked by hand by the player's clicks.
+##
 ## What it does not do yet: no citizen dies (a lancer who goes down lies there until the all-clear, then is up again);
-## the militia keep the wall and take no part; the player is not in it.
+## the militia keep the wall and take no part.
 
 const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 
@@ -28,6 +31,7 @@ const RAIDER_HOLD := {"R": "sword"}
 
 var sim: Node = null
 var combat: Node = null
+var party: Node3D = null         # the player's party (krator/party/kparty.gd), or null: the town's lancers alone
 var active := false              # the two sides are at it now
 var forming := false             # the raid is to be fought, and they are not yet both there
 var pinned := {}                 # crowd slot -> actor id: the sim must not hand these slots to anyone else
@@ -122,8 +126,12 @@ func _open() -> void:
 	combat = KPartyCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
-	combat.call("setup", null, DisplayServer.get_name() != "headless")
+	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", _say)
+	# the player's party is in it from the start, on the town's side (the lancers and raiders come in by add_body,
+	# which does not muster it)
+	if party != null:
+		combat.call("_muster")
 	enlisted_raiders = 0
 	enlisted_lancers = 0
 	_t = 0.0
