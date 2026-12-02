@@ -33,6 +33,56 @@ class CloudDown(RuntimeError):
     """The machine does not answer, or no cloud lane is configured."""
 
 
+# The stall watchdogs (harness.run_watched on this PC, r_run on the machine) count progress, not bytes: a line that only
+# says a step timed out (Playwright's "Timeout 600000ms exceeded." and the call log under it), that a step is still
+# running, or nothing at all, is no progress. ancientsvalley-stilled, 2026-12-02: eight screenshots timed out at 10 min
+# each, and their failure lines kept the 25-minute watchdog quiet for 98 min.
+NO_PROGRESS = re.compile(r"Timeout \d+ ?ms exceeded|^\s*Call log:\s*$|still running after \d+ ?s\s*$|^\s*$")
+CALL_LOG = re.compile(r"^\s*Call log:\s*$")
+CALL_LOG_ENTRY = re.compile(r"^\s+- ")
+
+
+class Progress:
+    """One output stream's judge: feed(bytes) is True when they finish a line that is progress (not NO_PROGRESS, and not
+    an entry of a 'Call log:' block). A partial line waits for its end; one over 4 KB with no end counts as it is."""
+
+    def __init__(self):
+        self.carry, self.call_log = b"", False
+
+    def feed(self, b):
+        lines = (self.carry + b).replace(b"\r", b"\n").split(b"\n")   # a CRLF gives a blank line, which changes nothing
+        self.carry = lines.pop()
+        if len(self.carry) > 4096:
+            lines.append(self.carry)
+            self.carry = b""
+        moved = False
+        for ln in lines:
+            s = ln.decode("utf-8", "replace")
+            if not s.strip() or (self.call_log and CALL_LOG_ENTRY.match(s)):
+                continue
+            self.call_log = bool(CALL_LOG.match(s))
+            if not NO_PROGRESS.search(s):
+                moved = True
+        return moved
+
+
+def newest(dirs, cap=20000):
+    """The newest modification time of a file under `dirs` (at most `cap` files looked at): a file written is progress."""
+    best, n = 0, 0
+    for d in dirs:
+        for dp, dn, fn in os.walk(d):
+            for f in fn:
+                n += 1
+                with contextlib.suppress(OSError):
+                    best = max(best, os.path.getmtime(os.path.join(dp, f)))
+                if n > cap:
+                    return best
+    return best
+
+
+OUT_FLAGS = ("--out", "--shots", "--outdir", "--out-dir")
+
+
 def is_cloud_lane(lane):
     return bool(lane and CLOUD_RE.match(lane))
 
@@ -156,6 +206,47 @@ def call(cfg, cmd, *args, data=b"", timeout=900, tries=4):
             return r
         time.sleep(5 * (i + 1))
     return r
+
+
+def call_watched(cfg, cmd, *args, stall_s=1500, beat=None):
+    """`call` for a long download (the results' tar), under a stall watchdog: the bytes coming in are its progress, and
+    none for `stall_s` seconds kills the SSH and returns exit 124. `beat()` runs once a minute while it moves (the lane's
+    heartbeat). Run 20261201-231028: two jobs sat 42 and 53 min in a results call with a 3600 s timeout, out of reach of
+    the watchdog and with their lane's heartbeat stopped."""
+    argv, src = remote_argv(cfg, cmd, *args)
+    p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         **({} if os.name == "nt" else {"start_new_session": True}))   # _kill_group's group
+    out, err, last = [], [], [time.time()]
+
+    def read(src_, dst):
+        for b in iter(lambda: src_.read1(65536), b""):
+            last[0] = time.time()
+            dst.append(b)
+
+    def feed():
+        with contextlib.suppress(OSError):
+            p.stdin.write(src)
+            p.stdin.close()
+    th = [threading.Thread(target=read, args=(p.stdout, out), daemon=True), threading.Thread(target=read, args=(p.stderr, err), daemon=True),
+          threading.Thread(target=feed, daemon=True)]
+    for t in th:
+        t.start()
+    beaten, code = time.time(), None
+    while code is None:
+        try:
+            code = p.wait(timeout=min(5.0, max(0.2, stall_s / 4)))
+        except subprocess.TimeoutExpired:
+            now = time.time()
+            if now - last[0] > stall_s:
+                _kill_group(p)
+                code = 124
+            elif beat and now - beaten >= 60:
+                beaten = now
+                with contextlib.suppress(Exception):
+                    beat()
+    for t in th[:2]:
+        t.join(5)
+    return subprocess.CompletedProcess(argv, code, b"".join(out), b"".join(err))
 
 
 def _err(r):
@@ -382,9 +473,11 @@ def _remote_args(args, cwd, root, cfg, lane):
     return out, extra
 
 
-def run_job(lane, script, args, cwd=None, cfg=None, run_watched=None, stall_min=None, log=print):
+def run_job(lane, script, args, cwd=None, cfg=None, run_watched=None, stall_min=None, log=print, beat=None):
     """Run verify.py `script` with `args` on cloud lane `lane` (its local lock already held). Returns (code, info): info has
-    the files the run read (repo-relative), their hashes on the machine, the lane and the renderer, for the verify cache."""
+    the files the run read (repo-relative), their hashes on the machine, the lane and the renderer, for the verify cache.
+    The run and the results' download are each under the stall watchdog (`stall_min`); a stall returns 124 and says
+    STALLED. `beat()`: the lane's heartbeat, run once a minute during the download."""
     cfg = cfg or machine_of(lane)
     if not cfg:
         raise CloudDown("no machine that is on serves lane %s (%s)" % (lane, config_path()))
@@ -422,7 +515,11 @@ def run_job(lane, script, args, cwd=None, cfg=None, run_watched=None, stall_min=
             mark_down(cfg, "the connection dropped during a run")
             log("harness: cloud %s: the connection to the machine dropped (ssh exit 255); rerun the verify" % lane, flush=True)
             return 75, None
-        res = call(cfg, "results", lane, timeout=3600)
+        res = call_watched(cfg, "results", lane, stall_s=(stall_min or 25) * 60, beat=beat)
+        if res.returncode == 124:
+            log("\nharness: cloud %s: STALLED fetching the results: no bytes for %.0f min; the SSH was killed. Rerun it."
+                % (lane, stall_min or 25), flush=True)
+            return 124, None
         if res.returncode:
             log("harness: cloud %s: could not fetch the results: %s" % (lane, "; ".join(_err(res))), flush=True)
             return (code or 75), None
@@ -936,11 +1033,17 @@ def r_run(argv):
     start = time.time()
     p = subprocess.Popen(cmd, cwd=os.path.join(clone, cwd_rel), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                          env=env if os.name == "nt" else None, **({} if os.name == "nt" else {"start_new_session": True}))
-    last, why = [time.time()], []
+    last, out_t, said, why, prog = [time.time()], [time.time()], [0.0], [], Progress()
+    # the job's own files are progress too: its output folders (an --out outside the repo is one of the job's) and the job
+    # folder, where its reads are noted
+    watch = [job] + [os.path.join(clone, cwd_rel, args[i + 1]) for i, a in enumerate(args[:-1])
+                     if a in OUT_FLAGS and not os.path.isabs(args[i + 1])]
+    seen, looked = newest(watch), time.time()
 
     def relay():
         for b in iter(lambda: p.stdout.read1(65536), b""):
-            last[0] = time.time()
+            if prog.feed(b):
+                last[0] = out_t[0] = time.time()
             with contextlib.suppress(Exception):
                 sys.stdout.buffer.write(b)
                 sys.stdout.buffer.flush()
@@ -960,13 +1063,22 @@ def r_run(argv):
         try:
             code = p.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            if time.time() - last[0] > stall * 60:
+            now = time.time()
+            if now - looked >= min(30.0, stall * 15):
+                looked, nw = now, newest(watch)
+                if nw > seen:
+                    seen, last[0] = nw, now
+                    if now - max(said[0], out_t[0]) > stall * 20:   # silent a third of the window but writing files: say so (the PC's watchdog sees lines only)
+                        said[0] = now
+                        print("harness: cloud %s: the job is writing files (no output line for %.0f min)" % (lane, (now - out_t[0]) / 60), flush=True)
+            if now - last[0] > stall * 60:
                 why.append("stalled")
                 _kill_group(p)
                 code = 124
     th.join(5)
     if "stalled" in why:
-        print("\nharness: cloud %s: STALLED on the machine: no output for %.0f min; the job was killed. Rerun it." % (lane, stall), flush=True)
+        print("\nharness: cloud %s: STALLED on the machine: no progress (an output line or a file written) for %.0f min; the job "
+              "was killed. Rerun it." % (lane, stall), flush=True)
         code = 124
     elif why:
         code = 130

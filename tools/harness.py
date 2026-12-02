@@ -96,9 +96,13 @@ the run's KRATOR_GPU_STALL_MIN. Timing runs and `lock` stay local. With
 no config the harness behaves exactly as before.
 
 The stall watchdog: `lock` runs its command, and a verify.py that imports this harness at its top re-runs itself as a
-child (verify_wrap), under run_watched: no output and no file written in its --out folder for KRATOR_GPU_STALL_MIN
-(default 25) minutes kills the job's process tree, releases its lock and exits 124 ("STALLED": rerun it). While the
-job progresses the owner file is touched each minute: the 30-minute heartbeat. The verify cache: an --assert run that
+child (verify_wrap), under run_watched: no progress for KRATOR_GPU_STALL_MIN (default 25) minutes kills the job's
+process tree, releases its lock and exits 124 ("STALLED": rerun it). Progress is an output line that is not only a
+timeout's report (Playwright's "Timeout ...ms exceeded" and its call log), a "still running" note or blank, or a file
+written in its --out folder; on a cloud lane, the machine's watchdog counts the job's own output lines and files the
+same way, and the results' download is watched too (2026-12-02: a page whose every screenshot timed out, and jobs
+stuck fetching their results, had sat 42 to 98 min). While the job runs the owner file is touched each minute: the
+30-minute heartbeat. The verify cache: an --assert run that
 passed on the same bytes (the page and every file it loaded, the verify.py, this harness, the arguments) prints
 "cached pass" and is skipped; --no-cache reruns; failures are never cached (see "The verify wrapper" below).
 
@@ -617,25 +621,28 @@ def out_dirs(argv, cwd=None):
 
 
 def _newest(dirs, cap=20000):
-    best, n = 0, 0
-    for d in dirs:
-        for dp, dn, fn in os.walk(d):
-            for f in fn:
-                n += 1
-                with contextlib.suppress(OSError):
-                    best = max(best, os.path.getmtime(os.path.join(dp, f)))
-                if n > cap:
-                    return best
-    return best
+    return _cloud().newest(dirs, cap)
+
+
+def _beat(*pids):
+    """The heartbeat: touch the owner file of every lane lock held by `pids` (default this process)."""
+    pids = pids or (os.getpid(),)
+    for lk in all_locks():
+        if re.match(r"harness pid=(%s)\b" % "|".join(str(p) for p in pids), _lock_owner(lk)):
+            with contextlib.suppress(OSError):
+                os.utime(os.path.join(lk, "owner"))
 
 
 def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
-    """Run `argv`, relaying its output, under the stall watchdog: when it writes nothing to stdout or stderr and no file
-    in `watch` for `stall_min` minutes (KRATOR_GPU_STALL_MIN, default 25), kill its whole process tree (kill_tree),
-    release any GPU lock it holds and return 124. While it progresses, touch the owner file of a lock it or this process
-    holds once a minute: the 30-minute heartbeat (CLAUDE.md). `feed`: bytes written to its stdin, which then stays open
-    until it ends (a cloud lane's SSH job stops when its stdin closes)."""
+    """Run `argv`, relaying its output, under the stall watchdog: when it makes no progress for `stall_min` minutes
+    (KRATOR_GPU_STALL_MIN, default 25), kill its whole process tree (kill_tree), release any GPU lock it holds, say
+    STALLED and return 124 (verify_all.py reruns it once). Progress is an output line on stdout or stderr that is not
+    only a timeout's report, a "still running" note or blank (cloud_lane.Progress), or a file written in `watch`: a page
+    whose every screenshot times out prints a line each time, and is still stalled. While it progresses, touch the
+    owner file of a lock it or this process holds once a minute: the 30-minute heartbeat (CLAUDE.md). `feed`: bytes
+    written to its stdin, which then stays open until it ends (a cloud lane's SSH job stops when its stdin closes)."""
     stall = (STALL_MIN if stall_min is None else stall_min) * 60
+    Progress = _cloud().Progress
     p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
                          **({} if feed is None else {"stdin": subprocess.PIPE}))
     if feed is not None:
@@ -645,11 +652,13 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
     last = [time.time()]
 
     def relay(src, dst):
+        prog = Progress()
         while True:
             b = src.read1(65536)
             if not b:
                 return
-            last[0] = time.time()
+            if prog.feed(b):
+                last[0] = time.time()
             with contextlib.suppress(Exception):
                 dst.write(b)
                 dst.flush()
@@ -675,15 +684,13 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None):
                 p.wait(timeout=10)
             for lk in all_locks():
                 _release(lk, p.pid)
-            print("\nharness: STALLED: no output and no file written for %.0f min; killed the job's process tree (%s) and released "
-                  "its GPU lock. Rerun it (a stall is the GPU hanging, not a failed check)." % (stall / 60, pids), flush=True)
+            print("\nharness: STALLED: no progress (an output line other than a timeout's, or a file written) for %.0f min; killed "
+                  "the job's process tree (%s) and released its GPU lock. Rerun it (a stall is the GPU hanging, not a failed check)."
+                  % (stall / 60, pids), flush=True)
             return 124
         if now - beat >= 60:
             beat = now
-            for lk in all_locks():
-                if re.match(r"harness pid=(%d|%d)\b" % (os.getpid(), p.pid), _lock_owner(lk)):
-                    with contextlib.suppress(OSError):
-                        os.utime(os.path.join(lk, "owner"))
+            _beat(os.getpid(), p.pid)
     for t in th:
         t.join(5)
     if feed is not None:
@@ -2477,7 +2484,7 @@ NOT_IN_KEY = frozenset((
     "BROWSERS_DIR", "CHROME_NAMES", "_MY_BROWSERS",
     "lock_path", "all_locks", "_cloud", "_proc_table", "pid_alive", "_proc_start", "_kill_pids", "reap_orphans", "_descendants",
     "_record_browsers", "_forget_browsers", "GpuLockTimeout", "_lock_owner", "_release", "timing_run", "pick_lane", "_ticket_live",
-    "lane_queue", "_owner_note", "_lanes_for", "gpu_lock", "_tree", "kill_tree", "out_dirs", "_newest", "run_watched", "lock_main",
+    "lane_queue", "_owner_note", "_lanes_for", "gpu_lock", "_tree", "kill_tree", "out_dirs", "_newest", "_beat", "run_watched", "lock_main",
     "lanes_main", "NOT_IN_KEY", "result_fingerprint", "_touched", "_sha_file", "_rel", "cache_args", "cache_entry_path", "cache_hash",
     "cache_lookup", "cache_record", "verify_wrap", "_verify_routed", "_cache_cloud_pass", "_run_child", "_imported_at_top_of_main",
     "_maybe_wrap_verify", "_watch_parent"))
@@ -2660,7 +2667,7 @@ def _verify_routed(script, args, cacheable):
                     return _run_child(script, args, cacheable)
                 print("harness: on the %s lane (the cloud machine)" % got, flush=True)
                 # the machine's own watchdog takes this run's limit (KRATOR_GPU_STALL_MIN), not its default of 25 minutes
-                code, info = cl.run_job(got, script, args, cwd=os.getcwd(), run_watched=run_watched, stall_min=STALL_MIN)
+                code, info = cl.run_job(got, script, args, cwd=os.getcwd(), run_watched=run_watched, stall_min=STALL_MIN, beat=_beat)
         except GpuLockTimeout as e:
             print("FAILED: " + str(e), flush=True)
             return 3

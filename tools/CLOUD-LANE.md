@@ -89,9 +89,14 @@ lanes need them.
     python3 tools/harness.py cloud off --machine 60169974      # or no --machine: every machine
     python3 tools/harness.py cloud status                      # every machine
 
-**The watchdog.** The local side is `run_watched` on the SSH process, as for a local job: 25 minutes with no output
-kills it and frees the lane (exit 124). The machine's runner stops the verify when the SSH connection closes, and
-has its own 25-minute watchdog.
+**The watchdog.** The local side is `run_watched` on the SSH process, as for a local job: 25 minutes with no progress
+kills it and frees the lane (exit 124, STALLED). The machine's runner stops the verify when the SSH connection closes, and
+has its own watchdog on the run's KRATOR_GPU_STALL_MIN. Both count progress, not bytes (`cloud_lane.Progress`): a line
+that only reports a timeout (Playwright's "Timeout ...ms exceeded" and its call log), a "still running" note or a blank
+line is none. The runner also counts a file the job writes (its --out folders, the job folder) and, when the job is
+silent a third of the window but writing, prints a line saying so for this PC's watchdog. The results' download is
+watched as well (`call_watched`: no bytes for the window kills the SSH, exit 124, STALLED), with the lane's heartbeat
+kept while it moves; it had a fixed 3600 s timeout, out of the watchdog's reach (run 20261201-231028: 42 and 53 min).
 
 **When the machine is stopped or unreachable.** Before a job and in `auto`'s choice the PC checks the machine with
 an SSH no-op (10 s timeout, the answer kept for two minutes). An unreachable machine drops out of `auto`; asking for

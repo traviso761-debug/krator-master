@@ -130,6 +130,40 @@ def test_watchdog():
     r = subprocess.run([PY, HARNESS, 'lock', '--lane', 'rtx', '--stall', '0.05', '--', PY, '-c', job, '--out', out], env=ENV,
                        capture_output=True, text=True, encoding='utf-8', timeout=90)
     check('a job that writes files in --out runs on', r.returncode == 0, '%s %s' % (r.returncode, r.stdout[-300:]))
+    # ancientsvalley-stilled, 2026-12-02: every screenshot timed out at 10 min and printed its failure; the lines are no progress
+    job = ('import sys, time\nfor i in range(60):\n'
+           '    print("view failed: v%d Page.screenshot: Timeout 600000ms exceeded.\\nCall log:\\n  - taking page screenshot\\n'
+           '  - waiting for fonts to load...\\n  - fonts loaded\\n" % i, flush=True)\n'
+           '    print("harness: universal packed still running after 60 s", file=sys.stderr, flush=True); time.sleep(1)')
+    t0 = time.time()
+    r = subprocess.run([PY, HARNESS, 'lock', '--lane', 'rtx', '--stall', '0.05', '--', PY, '-c', job], env=ENV,
+                       capture_output=True, text=True, encoding='utf-8', timeout=90)
+    check('a job that prints only timeouts is stopped as STALLED', r.returncode == 124 and 'STALLED' in r.stdout
+          and time.time() - t0 < 30, '%s %.0f s %s' % (r.returncode, time.time() - t0, r.stdout[-300:]))
+
+
+def test_progress():
+    import cloud_lane
+    P = cloud_lane.Progress
+    p = P()
+    check('a line split across reads counts once it ends', not p.feed(b'shot: view_a.png  calls 9') and p.feed(b'37\n'))
+    p = P()
+    check("a timeout's report and its call log are no progress, split anywhere",
+          not p.feed(b'view failed: x Page.screenshot: Timeout 6000') and not p.feed(b'00ms exceeded.\r\nCall log:\n  - taking page screenshot\n')
+          and not p.feed(b'  - fonts loaded\n\n') and not p.feed(b'harness: universal packed still running after 60 s\n'))
+    check('the next real line is progress', p.feed(b'  PASS  no-nan-geometry : clean\n'))
+    p = P()
+    check('CRLF and a CR split from its LF change nothing', not p.feed(b'x Timeout 30000ms exceeded.\r\nCall log:\r') and not p.feed(b'\n  - fonts loaded\r\n\r\n'))
+    check('a dash line outside a call log is progress', P().feed(b'  - a list item the verify printed\n'))
+    check('a long line with no end counts', P().feed(b'x' * 5000))
+    cfg = {'ssh': [PY, '-c', 'import time; time.sleep(60)'], 'python': PY, 'workspace': TMP.replace(os.sep, '/')}
+    t0 = time.time()
+    r = cloud_lane.call_watched(cfg, 'results', 'vast0', stall_s=2)
+    check('a results download with no bytes is stopped, 124', r.returncode == 124 and time.time() - t0 < 20, '%s %.0f s' % (r.returncode, time.time() - t0))
+    beats = []
+    cfg['ssh'] = [PY, '-c', 'import sys, time\nsys.stdin.buffer.read()\nfor i in range(6):\n    sys.stdout.buffer.write(b"tar"); sys.stdout.flush(); time.sleep(0.5)']
+    r = cloud_lane.call_watched(cfg, 'results', 'vast0', stall_s=1.5, beat=lambda: beats.append(1))
+    check('one that keeps sending runs on and keeps what it got', r.returncode == 0 and r.stdout == b'tar' * 6, '%s %r' % (r.returncode, r.stdout[:40]))
 
 
 FAKE = '''import os, sys
@@ -205,7 +239,7 @@ def test_cache():
 
 if __name__ == '__main__':
     try:
-        for t in (test_queue_order, test_stale_tickets, test_holders, test_watchdog, test_cache):
+        for t in (test_queue_order, test_stale_tickets, test_holders, test_watchdog, test_progress, test_cache):
             t()
     finally:
         shutil.rmtree(TMP, ignore_errors=True)

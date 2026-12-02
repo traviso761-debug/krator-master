@@ -49,6 +49,14 @@ if os.environ.get('FAKE_SLEEP'):
     open(os.environ['FAKE_SLEEP'], 'w').write(str(os.getpid()))
     for i in range(300):
         print(i, flush=True); time.sleep(1)
+if os.environ.get('FAKE_QUIET_FILES'):
+    import time
+    for i in range(10):
+        open(os.path.join('shots', 'q%d.txt' % i), 'w').write('x'); time.sleep(1)
+if os.environ.get('FAKE_TIMEOUTS'):
+    import time
+    for i in range(60):
+        print('view failed: v%d Page.screenshot: Timeout 600000ms exceeded.' % i, flush=True); time.sleep(1)
 if harness.is_lfs_pointer(tex):
     print('tex is a pointer', flush=True)
     sys.exit(1)
@@ -226,13 +234,41 @@ def test_connection_closed():
     check('the runner stops the job when the connection closes', code == 130 and not harness.pid_alive(child), 'code %s, child alive %s' % (code, harness.pid_alive(child)))
 
 
+def test_machine_watchdog():
+    """The machine's watchdog counts progress: a job printing nothing but writing files in its --out runs on (and says so
+    for this PC's watchdog); one printing only screenshot timeouts is stopped, STALLED, exit 124 (2026-12-02)."""
+    import cloud_lane
+
+    def run(extra):
+        argv, src = cloud_lane.remote_argv(cloud_lane.machine_of('vast0'), 'run', 'vast0', 0, 'build', 'build/verify.py', 0.05,
+                                           '--', 'page.html', '--out', 'shots')
+        p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(ENV, **extra))
+        p.stdin.write(src)
+        p.stdin.flush()   # stdin stays open: the connection
+        try:
+            out = p.stdout.read().decode('utf-8', 'replace')
+            code = p.wait(120)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            return None, ''
+        return code, out
+    t0 = time.time()
+    code, out = run({'FAKE_QUIET_FILES': '1'})
+    check('a job that writes files but prints nothing runs on, and says so', code in (0, 1) and 'STALLED' not in out
+          and 'is writing files' in out and time.time() - t0 >= 9, 'code %s, %.0f s: %s' % (code, time.time() - t0, out[-600:]))
+    t0 = time.time()
+    code, out = run({'FAKE_TIMEOUTS': '1'})
+    check('a job that prints only timeouts is stopped: STALLED, 124', code == 124 and 'STALLED on the machine' in out
+          and time.time() - t0 < 40, 'code %s, %.0f s: %s' % (code, time.time() - t0, out[-600:]))
+
+
 if __name__ == '__main__':
     if subprocess.run(['git', 'lfs', 'version'], capture_output=True).returncode:
         print('SKIP: git-lfs is not installed')
         sys.exit(0)
     try:
         setup()
-        for t in (test_routed, test_auto_and_down, test_two_machines, test_connection_closed):
+        for t in (test_routed, test_auto_and_down, test_two_machines, test_connection_closed, test_machine_watchdog):
             t()
     finally:
         shutil.rmtree(TMP, ignore_errors=True)
