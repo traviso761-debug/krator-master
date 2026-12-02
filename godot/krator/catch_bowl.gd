@@ -75,6 +75,7 @@ var _btn_shimmer: Button
 var walk_mode := false
 var first_person := false
 var walker_pos := Vector3.ZERO
+var hazard_world: KHazardWorld = null     # the bowl's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var _walker_holder: Node3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var chase_dist := 9.0
@@ -1736,6 +1737,12 @@ func _step_walk(dt: float) -> void:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
 	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if hazard_world == null:
+		hazard_world = KHazardWorld.attach(self, self)
+	if not driving:
+		var hzd := hazard_world.step(dt, walker_pos)
+		spd *= float(hzd["speed"])
+		walker_pos += (hzd["pull"] as Vector3) * dt
 	walker_pos += dir * (spd * dt)
 	walker_pos.x = clampf(walker_pos.x, 0.0, float(_nx - 1) * _m)
 	walker_pos.z = clampf(walker_pos.z, 0.0, float(_nz - 1) * _m)
