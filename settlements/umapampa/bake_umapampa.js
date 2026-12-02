@@ -1,4 +1,4 @@
-// node settlements/umapampa/bake_umapampa.js [--check]: Umapampa Stage U2 layout baker -> godot/data/umapampa/umapampa-laid.json
+// node settlements/umapampa/bake_umapampa.js [--check]: Umapampa Stage U2+U3 layout baker -> godot/data/umapampa/umapampa-laid.json
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -9,11 +9,12 @@ const r2 = v => Math.round(v * 100) / 100;
 const r4 = v => Math.round(v * 1e4) / 1e4;
 
 const X = L.make();
+const C = L.country(X);
 
 const laid = {
   format: 'krator-laid-town',
   version: 1,
-  from: 'settlements/umapampa/src/40-um-town.js',
+  from: 'settlements/umapampa/src/40-um-town.js + 42-um-country.js',
   frame: "metres east (x) and south (z) of Umapampa's seat (px " + L.META.px.join(',') + '); y metres above sea level',
   ground: 'godot/data/umapampa/ground.json',
   census: X.census,
@@ -36,8 +37,20 @@ const laid = {
     house: Object.assign({}, X.spring.house, { x: r2(X.spring.house.x), z: r2(X.spring.house.z), y: r2(X.spring.house.y), yaw: r4(X.spring.house.yaw), level: r2(X.spring.house.level) }),
     basin: Object.assign({}, X.spring.basin, { x: r2(X.spring.basin.x), z: r2(X.spring.basin.z), y: r2(X.spring.basin.y), level: r2(X.spring.basin.level) }),
   } : null,
-  roads_out: [],
-  hamlets: [],
+  roads_out: C.roads.map(r => Object.assign({}, r, { pts: (r.pts || []).map(p => [r2(p[0]), r2(p[1]), r2(p[2])]) })),
+  hamlets: C.hamlets.map(h => Object.assign({}, h, {
+    site: h.site && { x: r2(h.site.x), z: r2(h.site.z) },
+    link: h.link && { x: r2(h.link.x), z: r2(h.link.z) },
+    records: (h.records || []).map(r => Object.assign({}, r, { x: r2(r.x), z: r2(r.z), y: r2(r.y), ry: r4(r.ry), w: r2(r.w), d: r2(r.d) })),
+    lanes: (h.lanes || []).map(l => Object.assign({}, l, { pts: l.pts.map(q => [r2(q[0]), r2(q[1])]) })),
+  })),
+  cairns: C.cairns.map(cr => Object.assign({}, cr, { x: r2(cr.x), z: r2(cr.z), y: r2(cr.y), yaw: r4(cr.yaw) })),
+  camps: C.camps.map(cp => Object.assign({}, cp, {
+    site: { x: r2(cp.site.x), z: r2(cp.site.z), y: r2(cp.site.y) },
+    hearth: { x: r2(cp.hearth.x), z: r2(cp.hearth.z), y: r2(cp.hearth.y) },
+    records: cp.records.map(r => Object.assign({}, r, { x: r2(r.x), z: r2(r.z), y: r2(r.y), ry: r4(r.ry), w: r2(r.w), d: r2(r.d), h: r2(r.h) })),
+  })),
+  country: C.census,
   dropped: X.dropped,
   ways: X.ways.map(w => ({ id: w.id, cls: w.cls, w: w.w, tag: w.tag, pts: w.pts.map(p => [r2(p[0]), r2(p[1])]) })),
   roads: X.roads.map(r => ({ id: r.id, name: r.name, x: r2(r.x), z: r2(r.z), y: r2(r.y), to: r.to })),
@@ -55,5 +68,7 @@ console.log(
   laid.lots.length + ' compounds (' + X.dropped.length + ' dropped), ' +
   laid.fixed.length + ' fixed, ' + laid.megaliths.length + ' megaliths, ' +
   laid.maidan.length + ' maidan, ' + laid.stores.length + ' stores, ' +
-  laid.ways.length + ' ways; ' + X.census.people + ' people (' + JSON.stringify(X.census.byDistrict) + '); ' + (js.length >> 10) + ' KB'
+  laid.roads_out.length + ' roads out, ' + laid.hamlets.filter(h => !h.error).length + ' hamlets (' + C.census.people + ' rural people), ' +
+  laid.camps.length + ' camps (' + C.census.campPeople + ' camp people), ' + laid.cairns.length + ' cairns; ' +
+  X.census.people + ' urban people; ' + (js.length >> 10) + ' KB'
 );

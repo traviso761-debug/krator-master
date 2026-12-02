@@ -37,6 +37,10 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			jj_maidan_pier(rec, mats, chunk, ground, B, origin)
 		"gu_warden_gate":
 			gu_warden_gate(rec, mats, chunk, ground, B, origin)
+		"puna_tent":
+			puna_tent(rec, mats, chunk, ground, B, origin)
+		"puna_cairn":
+			puna_cairn(rec, mats, chunk, ground, B, origin)
 		_:
 			GuArch.draw_into(kind, rec, mats, chunk, ground, B, origin)
 
@@ -547,3 +551,74 @@ static func gu_warden_gate(rec: Dictionary, mats: Dictionary, parent: Node3D, gr
 		_end(into, parent, rec, y, origin, panels)
 		return null
 	return B.commit(parent, mats, "WardenGate")
+
+
+## High-puna seasonal ridge tent (wormwick / shearing / sulfur camps, Stage U3) over drystone windbreak ring-kerb
+static func puna_tent(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var focus := str(rec.get("focus", "shearing"))
+	var role := str(rec.get("roleKind", "dwelling"))
+	var w := float(rec.get("w", 6.2))
+	var d := float(rec.get("d", 4.6))
+	var h := float(rec.get("h", 3.0))
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := KBuild.ground_span(ground, x, z, yaw, w * 0.5 + 0.4, d * 0.5 + 0.4)
+	var y := span.y + 0.14
+	var foot := y - span.x + 0.40
+	var B := _begin(into, rec, y, origin)
+
+	var canopy := "jj_tent_dasri"
+	if focus == "wormwick":
+		canopy = "jj_awning_bright"
+	elif focus == "sulfur":
+		canopy = "jj_awning_rust"
+
+	# Battered drystone platform & 3-sided wind-kerb against puna gales (+Z doorway gap)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.55, d + 0.55, w + 0.15, d + 0.15, true, true, false, "flags")
+	B.wall("drystone", Vector2(-w * 0.5 + 0.18, -d * 0.5 + 0.18), Vector2(w * 0.5 - 0.18, -d * 0.5 + 0.18), 0.0, 0.60, 0.36)
+	for s: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(s * (w * 0.5 - 0.18), -d * 0.5 + 0.36), Vector2(s * (w * 0.5 - 0.18), d * 0.5 - 0.20), 0.0, 0.60, 0.36)
+		B.wall("drystone", Vector2(s * (w * 0.5 - 0.18), d * 0.5 - 0.20), Vector2(s * 0.95, d * 0.5 - 0.20), 0.0, 0.55, 0.34)
+		B.box("jj_jali_wood", Vector3(s * (w * 0.5 - 0.26), h * 0.5, 0.0), Vector3(0.16, h, 0.16), 0.0, true)
+
+	var eave_h := maxf(1.15, h * 0.42)
+	B.box(canopy, Vector3(0.0, (0.55 + eave_h) * 0.5, -d * 0.5 + 0.20), Vector3(w - 0.24, eave_h - 0.50, 0.08), 0.0, true)
+	for s: float in [-1.0, 1.0]:
+		B.box(canopy, Vector3(s * (w * 0.5 - 0.20), (0.55 + eave_h) * 0.5, 0.0), Vector3(0.08, eave_h - 0.50, d - 0.36), 0.0, true)
+		B.box(canopy, Vector3(s * (w * 0.25 + 0.45), (0.50 + eave_h) * 0.5, d * 0.5 - 0.20), Vector3(w * 0.5 - 1.15, eave_h - 0.45, 0.08), 0.0, true)
+
+	B.box("jj_jali_wood", Vector3(0.0, h - 0.08, 0.0), Vector3(w + 0.10, 0.14, 0.14), 0.0, false)
+	var ry := B.gable_roof(canopy, canopy, 0.0, 0.0, eave_h, w - 0.16, d - 0.24, maxf(0.95, h - eave_h), 0.36, 0.30)
+	if role == "chief":
+		B.box("jj_copper_gilt", Vector3(0.0, ry + 0.28, 0.0), Vector3(0.24, 0.55, 0.24), 0.0, false)
+		B.box("jj_ember_glow", Vector3(0.0, 0.35, d * 0.5 + 0.70), Vector3(0.55, 0.40, 0.55), 0.0, true)
+
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.commit(parent, mats, "PunaTent")
+
+
+## Northern Apu's Pasture boundary cairn (Guari apacheta marker with red/white painted courses & staff, Stage U3)
+static func puna_cairn(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := KBuild.ground_span(ground, x, z, yaw, 2.4, 2.4)
+	var y := span.y + 0.08
+	var foot := y - span.x + 0.45
+	var B := _begin(into, rec, y, origin)
+
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.55, 4.2, 4.2, 3.6, 3.6, true, true, false, "flags")
+	B.frustum("ashlar", 0.0, 0.0, 0.55, 1.45, 3.0, 3.0, 2.4, 2.4, true, false, false)
+	B.frustum("paint_red", 0.0, 0.0, 1.45, 2.15, 2.1, 2.1, 1.7, 1.7, true, false, false)
+	B.frustum("lime_white", 0.0, 0.0, 2.15, 2.95, 1.5, 1.5, 1.1, 1.1, true, true, false, "flags")
+	B.frustum("drystone", 0.0, 0.0, 2.95, 3.85, 0.85, 0.80, 0.55, 0.50, true, false, false)
+	B.box("jj_jali_wood", Vector3(0.32, 3.55, 0.0), Vector3(0.14, 2.8, 0.14), 0.0, false)
+	B.box("paint_red", Vector3(0.76, 4.65, 0.0), Vector3(0.86, 0.44, 0.06), 0.0, false)
+
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.commit(parent, mats, "PunaCairn")

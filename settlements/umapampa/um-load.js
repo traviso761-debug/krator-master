@@ -34,6 +34,11 @@ KCITY.lib = {
 };
 
 load('settlements/umapampa/src/40-um-town.js');
+fs.readdirSync(path.join(ROOT, 'core', 'hamlet')).filter(f => /^\d\d-hamlet-.*\.js$/.test(f)).sort().forEach(f => load('core/hamlet/' + f));
+load('core/hamlet/ext/21-hamlet-guari.js');
+load('core/world/42-world-roads.js');
+['10-camp-cultures.js', '20-camp-census.js', '30-camp-pitch.js', '50-camp-tents.js'].forEach(f => load('core/camp/' + f));
+load('settlements/umapampa/src/42-um-country.js');
 
 const GD = path.join(ROOT, 'godot', 'data', 'umapampa');
 const META = JSON.parse(fs.readFileSync(path.join(GD, 'ground.json'), 'utf8'));
@@ -67,6 +72,11 @@ const water = (x, z) => {
   }
   return -1e9;
 };
+global.WORLD = {
+  box: () => [-META.wide.half + 4000, -META.wide.half + 4000, META.wide.half - 4000, META.wide.half - 4000],
+  Hland: (x, z) => ground(x, z),
+  water,
+};
 
 const DIMS = {
   gu_cancha_lord: { w: 28, d: 22, h: 6.2 },
@@ -93,6 +103,7 @@ module.exports = {
     lakes: META.lakes || [],
     springs: META.springs || [],
   }, o || {})),
+  country: T => UM_COUNTRY.make({ ground, wet, lakes: META.lakes || [], roads: T.roads }),
 };
 
 if (require.main === module) {

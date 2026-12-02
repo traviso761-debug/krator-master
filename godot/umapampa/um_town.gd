@@ -11,6 +11,13 @@ const EsTown := preload("res://esper/es_town.gd")
 const CHUNK := 120.0
 const ROAD_DRAWN_M := 9000.0
 
+## core/hamlet's keys (core/hamlet/ext/21-hamlet-guari.js) to GuArch builders and their fields
+const HAMLET_KINDS := {
+	"gu_cancha_small": ["cancha", {"v": "small"}], "gu_cancha_mid": ["cancha", {"v": "mid"}], "gu_cancha_lord": ["cancha", {"v": "lord"}],
+	"gu_shrine": ["shrine", {}], "gu_hall_small": ["hall", {"w": 12.0, "d": 7.0}], "gu_qollqa": ["qollqa", {}],
+	"gu_corral": ["corral", {"w": 14.0, "d": 10.0}], "gu_chuno": ["chuno", {"w": 12.0, "d": 8.0}],
+}
+
 var laid: Dictionary = {"centre": [0.0, 0.0]}
 var stats := {"chunks": 0, "pieces": 0, "tris": 0, "inverted": 0, "shapes": 0, "ms": 0}
 var chunks: Array = []
@@ -62,6 +69,44 @@ func records() -> Array:
 		if L.has("plaque"):
 			rec["plaque"] = L["plaque"]
 		out.append([str(L["kind"]), rec])
+	# Stage U3 rural Guari puna hamlets (core/hamlet/ext/21-hamlet-guari.js)
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		var h: Dictionary = h_v as Dictionary
+		for r_v: Variant in (h.get("records", []) as Array):
+			var r: Dictionary = r_v as Dictionary
+			var kv: Array = HAMLET_KINDS.get(str(r.get("key", "")), [])
+			if kv.is_empty():
+				continue
+			var yaw := float(r["ry"])
+			var rec := {"id": r["id"], "x": float(r["x"]), "z": float(r["z"]), "yaw": yaw}
+			rec.merge(kv[1] as Dictionary)
+			if str(kv[0]) == "hall":
+				rec["x"] = float(rec["x"]) - sin(yaw) * 1.8
+				rec["z"] = float(rec["z"]) - cos(yaw) * 1.8
+			out.append([str(kv[0]), rec])
+	# Stage U3 northern Apu's Pasture boundary cairns
+	for c_v: Variant in (laid.get("cairns", []) as Array):
+		var c: Dictionary = (c_v as Dictionary).duplicate()
+		out.append([str(c.get("kind", "puna_cairn")), c])
+	# Stage U3 seasonal wormwick / shearing / sulfur camps (core/camp)
+	for cm_v: Variant in (laid.get("camps", []) as Array):
+		var cm: Dictionary = cm_v as Dictionary
+		var focus := str(cm.get("focus", "shearing"))
+		for t_v: Variant in (cm.get("records", []) as Array):
+			var t: Dictionary = t_v as Dictionary
+			var kind := str(t.get("kind", "puna_tent"))
+			var rec := {
+				"id": str(t["id"]),
+				"x": float(t["x"]),
+				"z": float(t["z"]),
+				"yaw": float(t.get("ry", 0.0)),
+				"w": float(t.get("w", 6.2)),
+				"d": float(t.get("d", 4.6)),
+				"h": float(t.get("h", 3.0)),
+				"focus": str(t.get("focus", focus)),
+				"roleKind": str(t.get("roleKind", "dwelling")),
+			}
+			out.append([kind, rec])
 	return out
 
 
@@ -124,6 +169,9 @@ func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted)
 			pts.append([float(p[0]), float(p[1])])
 		if pts.size() >= 2:
 			ways.append({"id": str(r["id"]), "cls": "avenue", "w": float(r.get("w", 6.0)), "pts": pts})
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		for l_v: Variant in ((h_v as Dictionary).get("lanes", []) as Array):
+			ways.append({"id": "um.hamlet.lane", "cls": "main", "w": float((l_v as Dictionary).get("w", 6.0)), "pts": (l_v as Dictionary)["pts"]})
 	lw["ways"] = ways
 	es.set("laid", lw)
 	es.call("build_streets", town_root)

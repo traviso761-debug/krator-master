@@ -22,6 +22,10 @@ var _walk_check_done := false
 var _walk_start_z := 0.0
 var _sanct_x := 0.0
 var _sanct_z := 0.0
+var _ham_x := 0.0
+var _ham_z := 0.0
+var _cmp_x := 0.0
+var _cmp_z := 0.0
 
 
 func ok(label: String, good: bool, detail := "") -> void:
@@ -79,12 +83,32 @@ func _physics_process(_dt: float) -> bool:
 		var ws2: CharacterBody3D = scene.get("walker")
 		ws2.velocity = Vector3(0.0, -3.0, 0.0)
 		ws2.move_and_slide()
-	if frame == 190 and not _walk_check_done:
-		_walk_check_done = true
+	if frame == 190:
 		var w3: CharacterBody3D = scene.get("walker")
 		var gy3: float = scene.call("height_at", w3.global_position.x, w3.global_position.z)
 		ok("walker settles on NE Sanctuary Ridge beside Vigil Hall (on_floor=%s, %.2f m)" % [w3.is_on_floor(), w3.global_position.y - gy3],
 			w3.is_on_floor() and absf(w3.global_position.y - gy3) < 0.8)
+		scene.call("_place_walker", _ham_x, _ham_z)
+	if frame > 190 and frame < 250:
+		var ws3: CharacterBody3D = scene.get("walker")
+		ws3.velocity = Vector3(0.0, -3.0, 0.0)
+		ws3.move_and_slide()
+	if frame == 250:
+		var w4: CharacterBody3D = scene.get("walker")
+		var gy4: float = scene.call("height_at", w4.global_position.x, w4.global_position.z)
+		ok("walker settles at outlying Guari hamlet (on_floor=%s, %.2f m)" % [w4.is_on_floor(), w4.global_position.y - gy4],
+			w4.is_on_floor() and absf(w4.global_position.y - gy4) < 0.8)
+		scene.call("_place_walker", _cmp_x, _cmp_z)
+	if frame > 250 and frame < 310:
+		var ws4: CharacterBody3D = scene.get("walker")
+		ws4.velocity = Vector3(0.0, -3.0, 0.0)
+		ws4.move_and_slide()
+	if frame == 310 and not _walk_check_done:
+		_walk_check_done = true
+		var w5: CharacterBody3D = scene.get("walker")
+		var gy5: float = scene.call("height_at", w5.global_position.x, w5.global_position.z)
+		ok("walker settles at seasonal wormwick/shearing camp (on_floor=%s, %.2f m)" % [w5.is_on_floor(), w5.global_position.y - gy5],
+			w5.is_on_floor() and absf(w5.global_position.y - gy5) < 0.8)
 		print("Umapampa: %d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)
 		return true
@@ -145,6 +169,30 @@ func _check_town() -> void:
 		mg_l != null and ms_l != null and
 		float(mg_l.get_shader_parameter("lunar_phase")) >= 0.0 and float(mg_l.get_shader_parameter("lunar_phase")) <= 1.0 and
 		float(ms_l.get_shader_parameter("lunar_phase")) >= 0.0 and float(ms_l.get_shader_parameter("lunar_phase")) <= 1.0)
+
+	var roads_out: Array = laid.get("roads_out", []) as Array
+	var hamlets: Array = laid.get("hamlets", []) as Array
+	var cairns: Array = laid.get("cairns", []) as Array
+	var camps: Array = laid.get("camps", []) as Array
+	ok("Stage U3 country data present (roads=%d, hamlets=%d, cairns=%d, camps=%d, pieces=%d)" % [roads_out.size(), hamlets.size(), cairns.size(), camps.size(), pieces],
+		roads_out.size() == 4 and hamlets.size() == 18 and cairns.size() == 6 and camps.size() == 12 and pieces >= 700)
+	if not hamlets.is_empty():
+		var hs: Dictionary = (hamlets[0] as Dictionary).get("site", {}) as Dictionary
+		_ham_x = float(hs.get("x", -1100.0))
+		_ham_z = float(hs.get("z", -1100.0))
+	if not camps.is_empty():
+		var cs: Dictionary = (camps[0] as Dictionary).get("site", {}) as Dictionary
+		_cmp_x = float(cs.get("x", -1650.0))
+		_cmp_z = float(cs.get("z", -1270.0))
+
+	var bright_p := float(scene.call("set_festival_mode", "double-bright"))
+	var ember_mat: StandardMaterial3D = tmats.get("jj_ember_glow") as StandardMaterial3D
+	var bright_e := ember_mat.emission_energy_multiplier if ember_mat != null else 0.0
+	var dark_p := float(scene.call("set_festival_mode", "double-dark"))
+	var dark_e := ember_mat.emission_energy_multiplier if ember_mat != null else 9.0
+	scene.call("set_festival_mode", "live")
+	ok("Festival mode toggle drives Megalith lunar_phase & Double-Dark shuttering (bright=%.2f/%.2f, dark=%.2f/%.2f)" % [bright_p, bright_e, dark_p, dark_e],
+		is_equal_approx(bright_p, 1.0) and bright_e >= 2.5 and is_equal_approx(dark_p, 0.0) and dark_e <= 0.2)
 
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("zero ConcavePolygonShape3D under Umapampa world root (%d)" % trimesh_n, trimesh_n == 0)

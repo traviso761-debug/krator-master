@@ -10,6 +10,7 @@ const KMegalith := preload("res://krator/kmegalith.gd")
 
 const UMAPAMPA_DECK_M := 2500.0
 var _want_um_town := false
+var festival_mode := "live"
 
 
 func _init() -> void:
@@ -19,6 +20,9 @@ func _init() -> void:
 
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--festival="):
+			festival_mode = a.substr(11).strip_edges().to_lower()
 	_want_um_town = build_town and FileAccess.file_exists(_site_data_dir() + _site_laid_file())
 	build_town = false   # prevent GuariTown from loading in super._setup_world()
 
@@ -61,6 +65,7 @@ func _setup_world() -> void:
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
 		_register_outskirt_keepouts()
+		set_festival_mode(festival_mode)
 		metrics["town_loaded"] = true
 		var ts: Dictionary = town.get("stats") as Dictionary
 		for k3: String in ts.keys():
@@ -90,12 +95,52 @@ func _register_outskirt_keepouts() -> void:
 				var mid := (a + b) * 0.5
 				var dvec := b - a
 				ko.append([mid.x, mid.y, hw, dvec.length() * 0.5 + 2.0, atan2(dvec.x, dvec.y)])
+	for c_v: Variant in (laid.get("cairns", []) as Array):
+		var c: Dictionary = c_v as Dictionary
+		ko.append([float(c["x"]), float(c["z"]), 4.0, 4.0, float(c.get("yaw", 0.0))])
+	for cm_v: Variant in (laid.get("camps", []) as Array):
+		var cm: Dictionary = cm_v as Dictionary
+		var site: Dictionary = cm.get("site", {}) as Dictionary
+		if site.has("x"):
+			ko.append([float(site["x"]), float(site["z"]), 9.0, 9.0, 0.0])
+		for t_v: Variant in (cm.get("records", []) as Array):
+			var t: Dictionary = t_v as Dictionary
+			ko.append([float(t["x"]), float(t["z"]), float(t.get("w", 6.0)) * 0.5 + 1.5, float(t.get("d", 5.0)) * 0.5 + 1.5, float(t.get("ry", 0.0))])
 	ground.set_meta("keep_outs", ko)
+
+
+func set_festival_mode(mode: String) -> float:
+	festival_mode = mode.strip_edges().to_lower()
+	var mats: Dictionary = get_meta("town_mats", {}) as Dictionary
+	var phase := 0.65
+	var ember_mult := 2.4
+	if festival_mode == "double-bright":
+		phase = 1.0
+		ember_mult = 2.8
+	elif festival_mode == "double-dark":
+		phase = 0.0
+		ember_mult = 0.15
+	elif festival_mode == "rust-cinder":
+		phase = 0.62
+		ember_mult = 2.2
+	else:
+		phase = KMegalith.update_lunar_phase(mats, sky, "double")
+		ember_mult = 2.4
+	if festival_mode != "live":
+		for k: String in ["mega_lunar_cyan", "mega_slit_lunar"]:
+			if mats.has(k) and mats[k] is ShaderMaterial:
+				(mats[k] as ShaderMaterial).set_shader_parameter("lunar_phase", phase)
+	if mats.has("jj_ember_glow") and mats["jj_ember_glow"] is StandardMaterial3D:
+		(mats["jj_ember_glow"] as StandardMaterial3D).emission_energy_multiplier = ember_mult
+	metrics["festival_mode"] = festival_mode
+	metrics["lunar_phase"] = phase
+	return phase
 
 
 func _process(dt: float) -> void:
 	super._process(dt)
-	KMegalith.update_lunar_phase(get_meta("town_mats", {}), sky, "double")
+	if festival_mode == "live":
+		KMegalith.update_lunar_phase(get_meta("town_mats", {}), sky, "double")
 
 
 func _find_laid_rec(arr_key: String, rec_id: String) -> Dictionary:
@@ -138,4 +183,23 @@ func site_pois() -> Array:
 		var px0 := float(p0["x"])
 		var pz0 := float(p0["z"])
 		out.append({"label": "SE Bright-Fair & Red-Pass Maidan piers", "hour": 11.8, "eye": Vector3(px0 - 28.0, y.call(px0 - 28.0, pz0 - 22.0) + 6.5, pz0 - 22.0), "target": Vector3(px0 + 18.0, y.call(px0 + 18.0, pz0 + 14.0) + 2.0, pz0 + 14.0)})
+	var cairns: Array = (town.get("laid") as Dictionary).get("cairns", []) as Array if town != null else []
+	var hamlets: Array = (town.get("laid") as Dictionary).get("hamlets", []) as Array if town != null else []
+	if not cairns.is_empty() and not hamlets.is_empty():
+		var c0: Dictionary = cairns[0]
+		var cx := float(c0["x"])
+		var cz := float(c0["z"])
+		var h0: Dictionary = hamlets[0]
+		var hs: Dictionary = h0.get("site", {}) as Dictionary
+		var hmx := float(hs.get("x", cx - 18.0))
+		var hmz := float(hs.get("z", cz - 18.0))
+		out.append({"label": "Apu Pasture Boundary Cairn", "hour": 15.0, "eye": Vector3(cx + 9.0, y.call(cx + 9.0, cz + 11.0) + 3.2, cz + 11.0), "target": Vector3(cx, y.call(cx, cz) + 2.4, cz)})
+		out.append({"label": "Outlying Guari Puna Hamlet", "hour": 10.2, "eye": Vector3(hmx - 42.0, y.call(hmx - 42.0, hmz + 34.0) + 18.0, hmz + 34.0), "target": Vector3(hmx, y.call(hmx, hmz) + 3.0, hmz)})
+	var camps: Array = (town.get("laid") as Dictionary).get("camps", []) as Array if town != null else []
+	if not camps.is_empty():
+		var cm0: Dictionary = camps[0]
+		var cs: Dictionary = cm0.get("site", {}) as Dictionary
+		var cmx := float(cs.get("x", 0.0))
+		var cmz := float(cs.get("z", 0.0))
+		out.append({"label": "Seasonal Wormwick & Shearing Puna Camp", "hour": 16.5, "eye": Vector3(cmx + 26.0, y.call(cmx + 26.0, cmz + 24.0) + 9.5, cmz + 24.0), "target": Vector3(cmx, y.call(cmx, cmz) + 2.0, cmz)})
 	return out
