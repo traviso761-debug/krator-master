@@ -66,11 +66,24 @@ func bare() -> void:
 	var wm := _mid(r, weak)
 	var fell := {}
 	r.load_at(Vector3(sm.x, sm.y, sm.z), 2.0)
-	for i in 12:
-		var got := r.load_at(Vector3(wm.x, wm.y - 0.06, wm.z), 0.05)
+	for i in 40:
+		var got := r.load_at(Vector3(wm.x, wm.y - 0.12, wm.z), 0.05)
 		if not got.is_empty():
 			fell = got
-	ok("a weak piece gives way after half a second underfoot; a sound one holds", not fell.is_empty() and String(_sound(r, 1).get("state", "")) == "intact" and not hz.by_id.has(String(weak["id"])),
+	# the cracks: drawn on every weak piece, and the more there are the sooner it goes and the plainer it is
+	var drawn := true
+	for p: Dictionary in r.pieces:
+		if not bool(p["weak"]):
+			continue
+		var cn := (p["node"] as Node3D).get_node_or_null("Cracks") as MeshInstance3D
+		drawn = drawn and int(p["cracks"]) >= 1 and cn != null and cn.mesh.get_faces().size() > 6
+	ok("cracks are drawn on every weak slab; more cracks, a shorter hold and a plainer sight", drawn and KRuin.give_s(1) > KRuin.give_s(3) and KRuin.give_s(3) > KRuin.give_s(6)
+		and absf(KRuin.give_s(3) - 0.5) < 0.05 and KRuin.subtle_of(1) > KRuin.subtle_of(6), "hold %.2f / %.2f / %.2f s" % [KRuin.give_s(1), KRuin.give_s(3), KRuin.give_s(6)])
+	var gt := {}
+	for pc2: Dictionary in r.pieces:
+		if bool(pc2["weak"]):
+			gt[pc2["id"]] = [int(pc2["cracks"]), float(pc2["give_s"])]
+	ok("a weak piece gives way after its hold underfoot; a sound one holds", not fell.is_empty() and String(_sound(r, 1).get("state", "")) == "intact" and not hz.by_id.has(String(weak["id"])),
 		str(fell.get("state", "-")))
 	for i in 60:
 		r.step(0.05)
@@ -160,8 +173,8 @@ func valley() -> void:
 	var wc := r2.transform * (weak_pc["c"] as Vector3)
 	ok("its weak floors are hazard records a side can spot", hz2.by_id.has(String(weak_pc["id"])) and KHazardSet.subtlety(hz2.by_id[String(weak_pc["id"])], {"state": "steady"}) > 0.0)
 	var gave := {}
-	for i in 12:
-		var got := r2.load_at(Vector3(wc.x, wc.y - 0.06, wc.z), 0.05)
+	for i in 40:
+		var got := r2.load_at(Vector3(wc.x, wc.y - 0.12, wc.z), 0.05)
 		if not got.is_empty():
 			gave = got
 	ok("a weak floor in a Valley tower gives way underfoot", not gave.is_empty() and not hz2.by_id.has(String(weak_pc["id"])), String(weak_pc["id"]))

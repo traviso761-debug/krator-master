@@ -22,7 +22,7 @@ extends Node3D
 ## steps round it), so a side that has seen the cracks walks round them.
 ##
 ##   r.floor_at(x, z, feet_y)       the highest standing surface under the feet (a step up of STEP at most), -INF for none
-##   r.load_at(feet, dt, mass)      a walker's weight on a piece this step (a weak one gives way after GIVE_S)
+##   r.load_at(feet, dt, mass)      a walker's weight on a piece this step (a weak one gives way after its give_s)
 ##   r.way(from, to_y)              the route's points from a point to another height (the door, the stair, the floors)
 ##   r.damage(at, radius, force), r.collapse(from), r.step(dt)
 ##   signal piece_fell(piece), crushed(at: Vector3, radius: float, damage: float), collapsed()
@@ -32,7 +32,19 @@ signal crushed(at: Vector3, radius: float, damage: float)
 signal collapsed()
 
 const STEP := 0.7              # the highest step up a walker takes (core/host's stand)
-const GIVE_S := 0.5            # how long a weak piece holds a walker (the page's half a second)
+const GIVE_S := 0.5            # the page's half a second: a weak piece of three cracks; give_s(n) for n cracks
+const SAG := 0.12              # how far a weak piece sags
+const CRACK_C := Color(0.05, 0.045, 0.04)
+
+
+## how long a weak piece of n cracks holds a walker: 1.4 s at one crack, 0.5 at three, 0.35 at six
+static func give_s(n: int) -> float:
+	return clampf(1.4 / (1.0 + 0.9 * float(maxi(n, 1) - 1)), 0.3, 1.4)
+
+
+## how hidden a weak piece of n cracks is (KHazardSet.subtlety): the more it is cracked, the plainer it is to see
+static func subtle_of(n: int) -> float:
+	return clampf(0.55 - 0.06 * float(n), 0.15, 0.55)
 const THICK := 0.28            # a floor's thickness
 const RAMP_W := 2.0
 const GRAVITY := 9.8
@@ -247,7 +259,11 @@ func _add_piece(pid: String, pts: PackedVector2Array, y: float, weak: bool, stor
 	c /= maxf(1.0, float(pts.size()))
 	var pc := {"id": pid, "pts": pts, "y": y, "weak": weak, "storey": storey, "state": "intact", "load_t": 0.0, "landing": landing,
 		"c": Vector3(c.x, y, c.y), "x0": lo.x, "x1": hi.x, "z0": lo.y, "z1": hi.y}
-	pc["node"] = _slab(pts, y, _weak_mat if weak else _mat, weak)
+	# a weak piece's cracks: one to six, by hash; they set how long it holds and how plain it is to see
+	var nc := 1 + int(_h(pieces.size(), 61) * 6.0) if weak else 0
+	pc["cracks"] = mini(nc, 6)
+	pc["give_s"] = give_s(int(pc["cracks"]))
+	pc["node"] = _slab(pts, y, _weak_mat if weak else _mat, weak, int(pc["cracks"]))
 	pieces.append(pc)
 	if weak and hazards != null:
 		var at := to_global(Vector3(c.x, y, c.y)) if is_inside_tree() else transform * Vector3(c.x, y, c.y)
@@ -255,7 +271,7 @@ func _add_piece(pid: String, pts: PackedVector2Array, y: float, weak: bool, stor
 		for q2: Vector2 in pts:
 			(shape["pts"] as Array).append([q2.x - c.x, q2.y - c.y])
 		hazards.add(KHazard.record(pid, at, {"kind": "collapse", "floor": true, "shape": shape,
-			"tell": {"subtle": 0.45, "sign": "the floor is cracked and sags, darker than the rest"}}, -rotation.y))
+			"tell": {"subtle": subtle_of(int(pc["cracks"])), "sign": "the floor is cracked and sags, darker than the rest"}}, -rotation.y))
 	return pc
 
 
@@ -289,7 +305,7 @@ func _box(pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 
 ## a floor piece: its polygon extruded THICK down from y (a weak one sagging a little and leaning), its node at the
 ## polygon's centre so it can fall and turn about it
-func _slab(pts: PackedVector2Array, y: float, mat: Material, weak: bool) -> MeshInstance3D:
+func _slab(pts: PackedVector2Array, y: float, mat: Material, weak: bool, cracks: int = 0) -> MeshInstance3D:
 	var c := Vector2.ZERO
 	for q: Vector2 in pts:
 		c += q
@@ -306,10 +322,10 @@ func _slab(pts: PackedVector2Array, y: float, mat: Material, weak: bool) -> Mesh
 	for i in range(1, n - 1):
 		var tri := [0, i, i + 1] if ccw > 0.0 else [0, i + 1, i]
 		st.set_normal(Vector3.UP)
-		for k: int in [tri[0], tri[2], tri[1]]:
+		for k: int in [tri[0], tri[1], tri[2]]:
 			st.add_vertex(top.call(k))
 		st.set_normal(Vector3.DOWN)
-		for k: int in [tri[0], tri[1], tri[2]]:
+		for k: int in [tri[0], tri[2], tri[1]]:
 			st.add_vertex(bot.call(k))
 	for i in n:
 		var j := (i + 1) % n
@@ -317,14 +333,19 @@ func _slab(pts: PackedVector2Array, y: float, mat: Material, weak: bool) -> Mesh
 		var nrm := Vector3(e.y, 0.0, -e.x).normalized() * (1.0 if ccw > 0.0 else -1.0)
 		st.set_normal(nrm)
 		var quad := [top.call(i), top.call(j), bot.call(j), bot.call(i)] if ccw > 0.0 else [top.call(j), top.call(i), bot.call(i), bot.call(j)]
-		for k2: int in [0, 1, 2, 0, 2, 3]:
+		for k2: int in [0, 2, 1, 0, 3, 2]:
 			st.add_vertex(quad[k2])
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
-	mi.position = Vector3(c.x, y - (0.06 if weak else 0.0), c.y)
+	mi.position = Vector3(c.x, y - (SAG if weak else 0.0), c.y)
 	if weak:
 		mi.rotation = Vector3(0.025 * (_h(pieces.size(), 3) - 0.5), 0.0, 0.03 * (_h(pieces.size(), 5) - 0.5))
+	if weak and cracks > 0:
+		var pts_c := PackedVector2Array()
+		for q2: Vector2 in pts:
+			pts_c.append(q2 - c)
+		mi.add_child(_cracks(pts_c, cracks, pieces.size()))
 	add_child(mi)
 	return mi
 
@@ -376,7 +397,7 @@ func floor_at(x: float, z: float, feet_y: float) -> float:
 			continue
 		if l.x < float(pc["x0"]) or l.x > float(pc["x1"]) or l.z < float(pc["z0"]) or l.z > float(pc["z1"]) or not _in_poly(pc["pts"], l.x, l.z):
 			continue
-		var top := _world_y(float(pc["y"]) - (0.06 if bool(pc["weak"]) else 0.0))
+		var top := _world_y(float(pc["y"]) - (SAG if bool(pc["weak"]) else 0.0))
 		if top <= feet_y + STEP and top > best:
 			best = top
 	if not down:
@@ -400,7 +421,7 @@ func load_at(feet: Vector3, dt: float, _mass: float = 80.0) -> Dictionary:
 		if absf(feet.y - _world_y(float(pc["y"]))) > 0.35:
 			continue
 		pc["load_t"] = float(pc["load_t"]) + dt
-		if float(pc["load_t"]) >= GIVE_S:
+		if float(pc["load_t"]) >= float(pc.get("give_s", GIVE_S)):
 			_drop_piece(pc, 0.0)
 			return pc
 	return {}
@@ -559,3 +580,57 @@ func step(dt: float) -> void:
 
 func is_settled() -> bool:
 	return _falling.is_empty()
+
+
+
+## a weak piece's cracks: from a weak spot near its middle, n fissures run out, wandering, branching, tapering, until
+## they reach the edge; dark ribbons just over the slab's top (local to the slab, so they fall with it)
+func _cracks(pts: PackedVector2Array, n: int, salt: int) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q: Vector2 in pts:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var size := (hi - lo).length()
+	var o := Vector2((_h(salt, 71) - 0.5) * (hi.x - lo.x) * 0.3, (_h(salt, 73) - 0.5) * (hi.y - lo.y) * 0.3)
+	var k := 0
+	var queue: Array = []
+	for i in n:
+		queue.append([o, TAU * (float(i) + _h(salt * 7 + i, 79) * 0.6) / float(n), 0.09, 0])
+	while not queue.is_empty() and k < 400:
+		var cr: Array = queue.pop_front()
+		var at: Vector2 = cr[0]
+		var ang := float(cr[1])
+		var wid := float(cr[2])
+		var gen := int(cr[3])
+		for s_i in 40:
+			k += 1
+			var seg := clampf(size * 0.06, 0.25, 0.9) * (0.6 + 0.8 * _h(salt * 131 + k, 83))
+			ang += (_h(salt * 137 + k, 89) - 0.5) * 0.9
+			var nxt := at + Vector2(cos(ang), sin(ang)) * seg
+			if not _in_poly(pts, nxt.x, nxt.y):
+				break
+			var side := Vector2(-sin(ang), cos(ang))
+			var w2 := wid * 0.8
+			var quad := [Vector3(at.x + side.x * wid, 0.012, at.y + side.y * wid), Vector3(nxt.x + side.x * w2, 0.012, nxt.y + side.y * w2),
+				Vector3(nxt.x - side.x * w2, 0.012, nxt.y - side.y * w2), Vector3(at.x - side.x * wid, 0.012, at.y - side.y * wid)]
+			for idx: int in [0, 2, 1, 0, 3, 2]:
+				st.add_vertex(quad[idx])
+			at = nxt
+			wid = maxf(0.018, w2)
+			# (a branch now and then, thinner, off at an angle)
+			if gen < 2 and _h(salt * 151 + k, 97) < 0.16:
+				queue.append([at, ang + (0.6 + _h(salt * 157 + k, 101) * 0.6) * (1.0 if _h(k, 103) < 0.5 else -1.0), wid * 0.7, gen + 1])
+	var mi := MeshInstance3D.new()
+	mi.name = "Cracks"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = CRACK_C
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi

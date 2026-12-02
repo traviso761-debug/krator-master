@@ -67,6 +67,28 @@ func _process(_dt: float) -> bool:
 	ok("both sides see the lava pool", (kn["foe"] as Dictionary).has("fight-lava") and (kn["party"] as Dictionary).has("fight-lava"), str(kn))
 	ok("the raider reaches the sisters round it, never stepping in", into == 0 and (closest < 3.0 or int(combat.get("exchanges")) >= 1),
 		"%d steps in, came within %.1f m of a sister, %d exchanges" % [into, closest, int(combat.get("exchanges"))])
+	# a grove barred to the raiders' people (their culture the fight's `cultures`), between a raider and the sisters: its
+	# way goes round it; the party's (no culture of its own here) goes through
+	combat.get("cultures")["foe"] = "raider"
+	var ra: Vector3 = Vector3(k0.x, 0.0, k0.z + 14.0)
+	var mid2 := (ra + k0) * 0.5
+	hz.add_taboo("fight-grove", mid2, {"type": "poly", "pts": [[-9, -2.5], [9, -2.5], [9, 2.5], [-9, 2.5]], "h": 2.0}, ["raider"], "the grove")
+	var ai_r := (combat.call("fighter", r) as Dictionary)["ai"] as KCombatAI
+	var foe_way: Array = ai_r.route.call(ra, k0)
+	var crosses := func(way: Array, from: Vector3) -> bool:
+		var a := from
+		for q_v: Variant in way:
+			for k in 41:
+				var q := a.lerp(q_v as Vector3, float(k) / 40.0)
+				if not hz.forbids(q.x, q.z, "raider").is_empty():
+					return true
+			a = q_v
+		return false
+	var party_way: Array = combat.call("_round_known", ra, [k0], "party")
+	ok("a raider's way goes round a grove barred to its people; the party's goes through", not foe_way.is_empty() and not bool(crosses.call(foe_way, ra))
+		and bool(crosses.call(party_way, ra)), "raider %d points, party %d" % [foe_way.size(), party_way.size()])
+	hz.taboos.clear()
+	combat.get("cultures")["foe"] = ""
 	# a mine nobody knows, where the raider stands: it goes off
 	var booms: Array = []
 	hz.detonated.connect(func(_rec: Dictionary, _a: Vector3, load: String, _l: Dictionary): booms.append(load))

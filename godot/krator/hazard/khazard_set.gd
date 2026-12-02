@@ -24,12 +24,17 @@ var looks := DisplayServer.get_name() != "headless"    # draw each record as it 
 var _looks: Dictionary = {}             # id -> Node3D (null: its kind has no look)
 var _marks: Dictionary = {}             # id -> MeshInstance3D
 var _n := 0
+var taboos: Array = []                  # the taboo areas: [{id, at, ry, taboo: {of, why}, shape}] (KHAZ.export's `areas`)
 var fields: Dictionary = {}             # ambient field -> Callable(p: Vector3, t: float) -> float (KHAZ.provide)
 
 
 static func from_import(node: Node3D) -> KHazardSet:
 	var s := KHazardSet.new()
 	s.name = "HazardSet"
+	# the export's taboo areas (KHAZ.export's `areas`, present only on a page that has any)
+	if node.has_meta("areas"):
+		for a_v: Variant in node.get_meta("areas"):
+			s.taboos.append((a_v as Dictionary).duplicate(true))
 	for a_v: Variant in node.get_children():
 		var a := a_v as Area3D
 		if a != null and a.has_meta("krator_hazard"):
@@ -573,3 +578,101 @@ func _line_cost(a: Vector3, b: Vector3, known: Dictionary) -> float:
 			return INF
 		c += k
 	return c * (L / CELL) / float(n + 1)
+
+
+
+# ---- taboo areas (KHAZ.taboo, forbids, tabooOk, tabooAudit: biomes/outlands/PLAN.md C6) ----
+# An area a people will not build in, nor walk through if it can help it: {of: null (every people) | [culture or faction],
+# why, shape (a hazard's, from its `at`)}. A record of a people the area names is barred; a record of no people is not.
+
+## an area: `at` a Vector3 or [x, y, z], shape as a hazard's (cyl, sphere, box, poly; from `at`), of: [] for every people
+func add_taboo(tid: String, at: Variant, shape: Dictionary, of: Array = [], why: String = "", ry: float = 0.0) -> Dictionary:
+	var a: Array = [at.x, at.y, at.z] if at is Vector3 else at
+	var rec := {"id": tid, "at": a, "ry": ry, "taboo": {"of": null if of.is_empty() else of.duplicate(), "why": why}, "shape": shape.duplicate(true)}
+	taboos.append(rec)
+	return rec
+
+
+## who a record or a name is, as a taboo reads it: a string as given; a record's tags.faction, else tags.culture; null
+static func who_of(who: Variant) -> Variant:
+	if who == null:
+		return null
+	if who is String:
+		return null if String(who) == "" else who
+	var d: Dictionary = who
+	var t: Dictionary = d.get("tags", d) if d.get("tags") is Dictionary else d
+	return t.get("faction") if t.get("faction") != null else t.get("culture")
+
+
+## the taboo areas barring `who` at (x, z): their ids; [] for no people
+func forbids(x: float, z: float, who: Variant) -> Array:
+	var c: Variant = who_of(who)
+	var out: Array = []
+	if c == null:
+		return out
+	for r_v: Variant in taboos:
+		var r: Dictionary = r_v
+		var of: Variant = r["taboo"].get("of")
+		if of is Array and not (of as Array).has(c):
+			continue
+		if KHazard.inside(r, Vector3(x, 0.0, z), false) >= 0.0:
+			out.append(r["id"])
+	return out
+
+
+## a placement predicate (KHAZ.tabooOk): fn(o) false where a taboo bars `who`. o: [x, z], {x, z, r} (a disc: its middle and
+## eight points on its rim), or core/city's footprint {c: [x, z], u, v, hw, hd} (its middle, corners and edges' middles; a
+## taboo whose middle falls inside the footprint bars it too)
+func taboo_ok(who: Variant) -> Callable:
+	return func(o: Variant) -> bool:
+		var P: Array = []
+		var foot := o is Dictionary and (o as Dictionary).has("c") and (o as Dictionary).has("u")
+		if o is Array:
+			P.append([float(o[0]), float(o[1])])
+		elif foot:
+			var c: Array = o["c"]
+			var u: Array = o["u"]
+			var v: Array = o["v"]
+			var A := [float(u[0]) * float(o["hw"]), float(u[1]) * float(o["hw"])]
+			var B := [float(v[0]) * float(o["hd"]), float(v[1]) * float(o["hd"])]
+			P.append([float(c[0]), float(c[1])])
+			for k: Array in [[1, 1], [-1, 1], [-1, -1], [1, -1]]:
+				P.append([float(c[0]) + k[0] * A[0] + k[1] * B[0], float(c[1]) + k[0] * A[1] + k[1] * B[1]])
+			for i in 4:
+				P.append([(P[1 + i][0] + P[1 + (i + 1) % 4][0]) / 2.0, (P[1 + i][1] + P[1 + (i + 1) % 4][1]) / 2.0])
+		else:
+			var rr := float(o.get("r", 0.0))
+			P.append([float(o["x"]), float(o["z"])])
+			if rr > 0.0:
+				for i in 8:
+					P.append([float(o["x"]) + rr * cos(i * PI / 4.0), float(o["z"]) + rr * sin(i * PI / 4.0)])
+		for q: Array in P:
+			if not forbids(q[0], q[1], who).is_empty():
+				return false
+		if foot:
+			var cw: Variant = who_of(who)
+			if cw != null:
+				for r_v: Variant in taboos:
+					var r: Dictionary = r_v
+					var of: Variant = r["taboo"].get("of")
+					if of is Array and not (of as Array).has(cw):
+						continue
+					var dx := float(r["at"][0]) - float(o["c"][0])
+					var dz := float(r["at"][2]) - float(o["c"][1])
+					if absf(dx * float(o["u"][0]) + dz * float(o["u"][1])) <= float(o["hw"]) and absf(dx * float(o["v"][0]) + dz * float(o["v"][1])) <= float(o["hd"]):
+						return false
+		return true
+
+
+## the check after placement (KHAZ.tabooAudit): every record of a people ({id, at, tags}) standing inside a taboo that
+## bars it: [{id, taboo, who}]
+func taboo_audit(recs: Array) -> Array:
+	var out: Array = []
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		if not (r.get("at") is Array) or (r.get("tags") is Dictionary and (r["tags"] as Dictionary).has("taboo")):
+			continue
+		var F := forbids(float(r["at"][0]), float(r["at"][2]), r)
+		if not F.is_empty():
+			out.append({"id": r["id"], "taboo": F[0], "who": who_of(r)})
+	return out

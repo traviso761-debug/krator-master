@@ -951,6 +951,8 @@ static func hazards(hz: Dictionary, by_id: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Hazards"
 	root.set_meta("kinds", hz.get("kinds", {}))
+	if hz.get("areas") is Array:
+		root.set_meta("areas", hz["areas"])       # the taboo areas (KHazardSet.from_import reads them)
 	root.set_meta("layers", hz.get("layers", {}))
 	var rep := {"records": 0, "shapes": {}, "unresolved": 0, "bad": []}
 	for h in hz.get("records", []):

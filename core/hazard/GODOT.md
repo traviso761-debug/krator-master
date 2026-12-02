@@ -27,7 +27,18 @@ knows (`nav` from the record or the kind's row; avoid is impassable, travel a co
 and `notice(p, sight, known, dt, probe, faction)` is how a side learns them (seen within sight, felt, a hidden mine found
 by probing beside it, its own side's mines from anywhere). Gaps the ports name: `GODT.lake`'s pit volume table and
 `WATER.tsunami`'s solver are not in the export; `GILLS.suck` reads `gills_days`, not the page clock; `KFIRE.run`'s
-per-cell radiant heat uses the record's own radiant. Taboos are not ported. `KHazard.shutdown()` lets every bound
+per-cell radiant heat uses the record's own radiant. Taboos are ported (`KHazardSet.add_taboo`, `forbids`, `taboo_ok`,
+`taboo_audit`; the export's `areas` through `from_import`; checked against the page in golden.json).
+
+**Navigation, as built (2026-12-02).** `godot/krator/hazard/knav.gd` (`KNav`) bakes a navigation mesh per side with
+`NavigationServer3D.bake_from_source_geometry_data`: the ground, every ruin's standing floor pieces and flights (so a tower's
+storeys are mesh and its stair the way up), the ruins' walls and columns as obstructions, the side's known avoid records
+(a weak floor only on its own storey) and the taboos barring its culture kept off by the agent's radius, and its known
+hard-going records cut out and laid back as polygons costed by their `nav.travel` (Godot's travel_cost, done by hand).
+The path is A* over the baked polygons and a funnel, run here: the server's map syncs only on a physics frame. The fight
+(`kparty_combat`) keeps one per side, rebaked at most once a second when what the side knows, the taboos or the ruins
+change. Ruins: `godot/krator/hazard/kruin.gd` (`KRuin`), from a spec or from the Valley's climbs
+(`godot/tools/valley_climbs.js` runs `AV.lobbies` and writes `godot/data/valley/climbs.json`). `KHazard.shutdown()` lets every bound
 Callable go (Godot crashes at exit holding them in static vars): KHazardSet calls it when the last set leaves the tree. The port also carries
 the Ancient's Valley kinds (rad, gravity, lift, phase, taint, emp), which the page's VOCAB does not have yet.
 

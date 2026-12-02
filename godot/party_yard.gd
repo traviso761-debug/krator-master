@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -658,6 +658,20 @@ func _run_demo(dt: float) -> void:
 			if _step == 2 and _t > 9.4:
 				_step = 3
 				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-3.0, 0.0, 0.0))
+		"cracks":
+			# a one-storey ruin seen from above: its weak slabs sag, darker, cracked (one to six cracks each)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var k0: Vector3 = kira.call("feet")
+				var r := KRuin.new()
+				r.name = "Ruin"
+				add_child(r)
+				r.build({"id": "crack-ruin", "at": k0 + Vector3(0.0, 0.0, 0.0), "w": 14.0, "d": 10.0, "storeys": 1, "seed": 9, "weak": 0.55, "hp": 100.0, "nx": 4, "nz": 3},
+					combat.get("hazards"))
+				cam_dist = 13.0
+				cam_yaw = 0.3
+				cam_pitch = -1.05
+				_shot_at = _t + 0.6
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

@@ -156,10 +156,65 @@ func _on_crushed(at: Vector3, radius: float, damage: float) -> void:
 		fx.dust(at, radius + 1.0)
 
 
+## a side's navigation mesh (KNav), baked over the fight (every fighter, every ruin, the ends asked for, padded) and baked
+## again when what the side knows, the taboos or the ruins' standing pieces change, at most once a NAV_REBAKE_S
+var navs: Dictionary = {}          # side -> KNav
+var cultures: Dictionary = {"party": "", "foe": ""}   # side -> the culture or faction its taboos read ("" none)
+const NAV_REBAKE_S := 1.0
+const NAV_PAD := 20.0
+
+
+func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
+	var lo := Vector2(minf(a.x, b.x), minf(a.z, b.z))
+	var hi := Vector2(maxf(a.x, b.x), maxf(a.z, b.z))
+	for f_v: Variant in fighters:
+		var p: Vector3 = ((f_v as Dictionary)["member"] as Node3D).position
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	var standing := 0
+	for r_v: Variant in ruins:
+		var r := r_v as KRuin
+		var rp := r.global_position if r.is_inside_tree() else r.position
+		var ext := maxf(r.w, r.d) * 0.5 + 6.0
+		lo = lo.min(Vector2(rp.x - ext, rp.z - ext))
+		hi = hi.max(Vector2(rp.x + ext, rp.z + ext))
+		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000)
+	lo -= Vector2(NAV_PAD, NAV_PAD)
+	hi += Vector2(NAV_PAD, NAV_PAD)
+	lo = (lo / 10.0).floor() * 10.0
+	hi = (hi / 10.0).ceil() * 10.0
+	var rect := Rect2(lo, hi - lo)
+	var kn: Dictionary = known.get(side, {})
+	var key := "%d|%d|%d|%s" % [kn.size(), hazards.taboos.size(), standing, str(rect)]
+	var nav: KNav = navs.get(side)
+	if nav == null:
+		nav = KNav.new()
+		navs[side] = nav
+	if nav.key != key and (_clock - nav.baked_at >= NAV_REBAKE_S or nav.polys.is_empty() or not nav.rect.encloses(rect)):
+		var g: Variant = party.get("ground_y") if party != null else Callable()
+		nav.bake(hazards, ruins, g if g is Callable else Callable(), rect, kn, cultures.get(side, ""))
+		nav.key = key
+		nav.baked_at = _clock
+	return nav.path(a, b)
+
+
 ## a walk's legs, each taken round what `side` knows
 func _round_known(from: Vector3, pts: Array, side: String) -> Array:
-	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty()):
+	var barred := hazards != null and not hazards.taboos.is_empty() and String(cultures.get(side, "")) != ""
+	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty() and not barred):
 		return pts
+	# the side's navigation mesh first: the ground, the ruins' floors and stairs, round what it knows and its taboos
+	var via_nav: Array = []
+	var a0 := from
+	for p_v: Variant in pts:
+		var leg := _nav_path(side, a0, p_v as Vector3)
+		if leg.is_empty():
+			via_nav = []
+			break
+		via_nav.append_array(leg)
+		a0 = p_v
+	if not via_nav.is_empty():
+		return via_nav
 	var out: Array = []
 	var a := from
 	for p_v: Variant in pts:
