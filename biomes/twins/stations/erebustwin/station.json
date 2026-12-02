@@ -23,6 +23,14 @@
  "tex": [
   "scree",
   "ice",
-  "lichenCrust"
+  "lichenCrust",
+  "fern",
+  "mossSurf",
+  "chaliceSurf",
+  "fleeceSurf",
+  "thermalMat",
+  "waxySurf",
+  "opalineSurf",
+  "alumSurf"
  ]
 }

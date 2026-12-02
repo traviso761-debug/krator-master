@@ -11,7 +11,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 
 From `core/terrain/` (shared; see `core/README.md`): `30-core-field.js`, `35-core-strata.js`, `38-core-relief.js`, `42-core-frost.js`, `43-core-ground.js`, `44-core-farfield.js`, `45-core-horizon.js`
 
-From `core/biome/` (shared; see `core/README.md`): `10-core-head.js`, `20-core-kit.js`, `30-core-foliage.js`, `31b-core-leafset.js`, `37-core-traps.js`, `40-core-place.js`, `42-core-export.js`, `43-core-export-host.js`, `44-core-stage.js`
+From `core/biome/` (shared; see `core/README.md`): `10-core-head.js`, `20-core-kit.js`, `30-core-foliage.js`, `31b-core-leafset.js`, `33-core-fungoid.js`, `37-core-traps.js`, `40-core-place.js`, `42-core-export.js`, `43-core-export-host.js`, `44-core-stage.js`
 
 ## src/
 
@@ -21,19 +21,19 @@ From `core/biome/` (shared; see `core/README.md`): `10-core-head.js`, `20-core-k
 | `45-host-stage.js` | 4 | the frame (35) |
 | `45a5-host-region.js` | 1 |  |
 | `45a7-host-oasis.js` | 7 |  |
-| `45c-host-field.js` | 9 | the fields (cached on a 20 m lattice) (31); the host binding (76) |
-| `50-biome-twins-species.js` | 13 | the species (PLAN.md section 5): the warm collar (13); the ground classes (sRGB; PLAN.md sections 1, 3  (22); the items (57) |
-| `60-biome-twins-ground.js` | 10 | THE OASES (stations 2 and 6: PLAN.md section 5's (56) |
+| `45c-host-field.js` | 9 | the fields (cached on a 20 m lattice) (34); the host binding (79) |
+| `50-biome-twins-species.js` | 30 **big** | the 18 species (PLAN.md sections 5, 5.1, 5.2): w (13); the ground classes (sRGB; PLAN.md sections 1, 3  (53); the items and palettes (83) |
+| `60-biome-twins-ground.js` | 21 | THE OASES, SEEPS, SUMPS AND ICE-TOWER COLLARS (s (84) |
 | `70-biome-twins.js` | 2 |  |
 | `82-host-far.js` | 4 | light modes (35) |
-| `84-host-ground.js` | 17 |  |
+| `84-host-ground.js` | 18 |  |
 | `88-host-build.js` | 2 |  |
 | `89-host-sky.js` | 1 |  |
 | `89a-host-atmos.js` | 2 |  |
 | `89b-host-twins.js` | 3 |  |
 | `89c-host-oasis.js` | 10 |  |
 | `89zz-host-shadow.js` | 1 |  |
-| `99-host-take.js` | 10 | the inspector's words (9); the probe's budgets and the kit's own checks (ve (29); the page, handed to the host (72) |
+| `99-host-take.js` | 11 | the inspector's words (9); the probe's budgets and the kit's own checks (ve (29); the page, handed to the host (77) |
 | `99-tail.html` | <1 |  |
 
 ## stations/
@@ -42,9 +42,9 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 
 | Station | Fragments | KB |
 |---|---|---|
-| brazier | 44a-host-station.js, 45b-host-model.js, 87-host-brazier.js, 98-host-brazier.js | 26 |
-| catchlookout | 44a-host-station.js, 45b-host-model.js, 87-host-lookout.js, 89d-host-terraces.js, 98-host-lookout.js | 23 |
+| brazier | 44a-host-station.js, 45b-host-model.js, 87-host-brazier.js, 98-host-brazier.js | 27 |
+| catchlookout | 44a-host-station.js, 45b-host-model.js, 87-host-lookout.js, 89d-host-terraces.js, 98-host-lookout.js | 24 |
 | erebustwin | 44a-host-station.js, 45b-host-model.js, 87-host-rime.js, 98-host-rime.js | 26 |
-| lavasump | 44a-host-station.js, 45b-host-model.js, 55-biome-twins-sump.js, 87-host-sump.js, 89d-host-sump.js, 98-host-sump.js | 36 |
-| pyroduct | 44a-host-station.js, 45b-host-model.js, 87-host-tube.js, 98-host-pyroduct.js | 38 |
+| lavasump | 44a-host-station.js, 45b-host-model.js, 55-biome-twins-sump.js, 87-host-sump.js, 89d-host-sump.js, 98-host-sump.js | 37 |
+| pyroduct | 44a-host-station.js, 45b-host-model.js, 87-host-tube.js, 98-host-pyroduct.js | 39 |
 | shroudvale | 44a-host-station.js, 45b-host-model.js, 87-host-shroud.js, 89d-host-shroud-water.js, 98-host-shroud.js | 32 |

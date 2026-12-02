@@ -102,6 +102,8 @@ for f,d in CORE_TAGS.items(): PATH.setdefault(f,J('core',d,f))
 for f in ['07-core-export.js','09-core-export-adapters.js']: PATH.setdefault(f,J('core','export',f))
 # core/space (KSPACE): the colony pass's index (48) and the biome core's keep-clear
 PATH.setdefault('20-core-space.js',J('core','space','20-core-space.js'))
+# core/drawn (KDRAWN): the ground as drawn for BIO.drawnH and the in-page audits
+PATH.setdefault('10-core-drawn.js',J('core','drawn','10-core-drawn.js'))
 # core/shadow (KSHADOW): off at page load, ?shadow=1 (the owner, 2026-11-03)
 PATH.setdefault('10-core-shadow.js',J('core','shadow','10-core-shadow.js'))
 PATH.setdefault('12-core-shadow-host.js',J('core','shadow','host','12-core-shadow-host.js'))

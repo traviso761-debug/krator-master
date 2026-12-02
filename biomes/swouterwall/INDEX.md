@@ -20,8 +20,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `45-host-stage.js` | 17 | 4-station glacial U-troughs, lakes, moraines & K (76) |
 | `46-swow-vstack.js` | 8 |  |
 | `47z-host-kin.js` | 12 |  |
-| `50-swow-species.js` | 22 |  |
-| `60-swow-place.js` | 17 |  |
+| `50-swow-species.js` | 34 **big** |  |
+| `60-swow-place.js` | 21 |  |
 | `70-swow.js` | <1 |  |
 | `84-host-ground.js` | 13 |  |
 | `85-host-far.js` | 4 |  |

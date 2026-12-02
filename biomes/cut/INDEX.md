@@ -23,9 +23,9 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `41-cut-field.js` | 12 |  |
 | `45-host-stage.js` | 10 |  |
 | `46-biome-cut-warp.js` | 11 |  |
-| `47-host-land.js` | 11 | the ground (25); the far ground (the whole bowl: out to STAGE.far (69) |
-| `50-biome-cut-species.js` | 14 | the geometries (33); textures and materials (82); the items (113) |
-| `55-biome-cut-natives.js` | 12 |  |
+| `47-host-land.js` | 12 | the ground (28); the far ground (the whole bowl: out to STAGE.far (72) |
+| `50-biome-cut-species.js` | 20 | the geometries (59); textures and materials (110); the items (143) |
+| `55-biome-cut-natives.js` | 15 |  |
 | `57-biome-cut-melon-lichen.js` | 9 |  |
 | `60-biome-cut-camp.js` | 6 |  |
 | `70-biome-cut.js` | 1 |  |

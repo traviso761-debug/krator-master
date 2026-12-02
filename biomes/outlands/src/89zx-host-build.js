@@ -6,7 +6,7 @@ window._biome=null;
  // ?q=0.5 builds at a lower quality; ?nobake=1 measures the build without drawing it
  const Q=new URLSearchParams(location.search),q=Q.has('q')?+Q.get('q'):1;
  OUTL.SEEDS=WADI_SEEDS;
- try{window._biome=OUTL.build({R:TERR.R-150,quality:q,pools:POOLS.map(P=>({x:P.x,z:P.z,r:P.r,l:P.l}))});}catch(e){reportErr('biome: '+e.stack);}
+ try{window._biome=OUTL.build({R:TERR.R-150,quality:q,pools:POOLS.map(P=>({x:P.x,z:P.z,r:P.r,l:P.l,brine:P.brine,seep:P.seep}))});}catch(e){reportErr('biome: '+e.stack);}
  if(Q.has('nobake')){window._stats=JSON.parse(JSON.stringify(BIO.stats));window._instances=0;window._bakeCalls=0;return;}
  const b=BIO.bake();
  if(BIO.setA2C)BIO.setA2C(renderer);

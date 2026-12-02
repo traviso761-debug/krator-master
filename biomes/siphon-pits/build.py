@@ -103,7 +103,8 @@ PATH.setdefault('35s-core-strata-shade.js',J('core','terrain','host','35-core-st
 CORE_BIOME=['10-core-head.js','20-core-kit.js','30-core-foliage.js','31b-core-leafset.js','31j-core-joint.js','32-core-variants.js','33-core-fungoid.js','34-core-impostor.js',
  '35-core-anim.js','40-core-place.js','41-core-env.js','42-core-export.js','43-core-export-host.js','44-core-stage.js']
 for f in CORE_BIOME: PATH.setdefault(f,J('core','biome',f))
-# core/space (KSPACE), core/rand, core/tags, core/export, core/mask (KMASK: the farm plan and the camp as a raster, PLAN.md section 6)
+# core/space (KSPACE), core/drawn (KDRAWN), core/rand, core/tags, core/export, core/mask (KMASK: the farm plan and the camp as a raster, PLAN.md section 6)
+PATH.setdefault('10-core-drawn.js',J('core','drawn','10-core-drawn.js'))
 PATH.setdefault('20-core-space.js',J('core','space','20-core-space.js'))
 CORE_TAGS={'08-core-rand.js':'rand','50-core-tags.js':'tags','52-core-tags-vocab.js':'tags','53-core-tags-host.js':'tags'}
 for f,d in CORE_TAGS.items(): PATH.setdefault(f,J('core',d,f))
@@ -142,11 +143,23 @@ import fauna_bundle as _fb
 VIRTUAL['86f-host-fauna-bundle.js']=_fb.bundle(['hyperjungle','wild','xeno'],tex=False)
 PATH.setdefault('86g-fauna-lands.js',J('kits','fauna','fauna-lands.js'))
 PATH.setdefault('86h-fauna-lands-host.js',J('kits','fauna','fauna-lands-host.js'))
-# the material library (core/materials/record) and the pack of the sets materials.json names (tools/textures/pack.py)
+# the material library (core/materials/record) and the pack of the sets materials.json names (tools/textures/pack.py); STATION_EXCLUDE keeps BIO.packUnsampled 0
 for f in ['23-mat-record.js','25-matlib-host.js']: PATH.setdefault(f,J('core','materials','record',f))
 sys.path.insert(0,J('tools','textures'))
 import matlib_pack
-VIRTUAL['44-host-matlib-pack.js']=matlib_pack.fragment(HERE,'siphon',own=True)
+_all_fams=set()
+_sp_pj=os.path.join(HERE,'tex','pack.json')
+if os.path.isfile(_sp_pj):
+    with open(_sp_pj,encoding='utf-8') as _fh: _all_fams=set(_json.load(_fh).get('families',{}))
+STATION_FAMILIES={
+ 'pitfloor':('rock.basalt.polygonal','rock.basalt.vesicular','cloth.felt','ground.sinter','basalt','agate','amethyst','fleece','felt','gall','waxpot','bellows','ventcollar','chimneyspore'),
+ 'scarp':('rock.basalt.polygonal','rock.basalt.vesicular','ground.lichen.crust','ground.tundra','cushion','lichen','sedge','rimcrust','gall','fleece','polyrib','chimneyspore','rimebush'),
+ 'arete':('rock.basalt.polygonal','rock.basalt.vesicular','ground.snow.drift','ground.lichen.crust','cushion','lichen','sedge','rimcrust','gall','fleece','polyrib','chimneyspore','rimebush'),
+ 'terraces':('rock.loess','ground.wadi.cobble','ground.terrace.field','ground.tundra','grain','pulse','tuber','willow','chimneyspore','braidstraw','steambladder','sedge','cushion','polyrib','gall','rimebush'),
+ 'polynya':('rock.loess','ground.wadi.cobble','ground.terrace.field','ground.tundra','grain','pulse','tuber','willow','chimneyspore','braidstraw','steambladder','sedge','cushion'),
+}
+STATION_EXCLUDE={_st:tuple(sorted(_all_fams-set(_fs))) for _st,_fs in STATION_FAMILIES.items()}
+VIRTUAL['44-host-matlib-pack.js']=matlib_pack.fragment(HERE,'siphon',own=True,exclude=STATION_EXCLUDE.get(STATION,()))
 VIRTUAL[khost.EDITS_JS]=khost.edits_js(HERE,'siphon-pits')
 # THE NEIGHBOURS' KITS, read in place (highrift's lines): station.json "kin": {"<kit>": [[fragments], "<API>", [pack families kept]]}; each kit's
 # fragments slot after the host stage (45) and before this kit (50), in their own registry, closed by a one-line kitEnd

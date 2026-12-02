@@ -25,6 +25,13 @@
   "travertine",
   "sedge",
   "fern",
-  "lichenCrust"
+  "lichenCrust",
+  "chaliceSurf",
+  "thermalMat",
+  "liverwort",
+  "opalineSurf",
+  "quill",
+  "alumSurf",
+  "heath"
  ]
 }

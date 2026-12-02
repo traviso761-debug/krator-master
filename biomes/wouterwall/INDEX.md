@@ -31,9 +31,9 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `44s-host-site.js` | 13 | one record a point (memo of the last): the heigh (80) |
 | `45-host-stage.js` | 10 | the station, its air and its season (22); the model's ground (bicubic over its 1 km cells) (36); the ground's height (71); renderer, light, camera (89) |
 | `46-biome-wow-layout.js` | 9 |  |
-| `47-host-land.js` | 40 **big** | the near box and a coarse look at the ground (7); the brook (its line, its water level never climb (19); the cave houses' mouths (core/terrain KCARVE alc (30); the water: the brook, the model's water (a sag p (65); the stacks (core/terrain KSTACKS): the station's (82); the fields (biomes/WORLD.md; BIOME-API.md) (94); the host binding (before the meshes: their paint (128); the library layers (or procedural without the pa (141); the ground material (one shader for the near and (175); the near ground: the baked field's own grid, one (259) |
-| `50-biome-wow-species.js` | 7 | textures (procedural, the fallback without the p (24); geometries and materials (34); the terraces' crops (kits/crops: the wouterwall  (46) |
-| `60-biome-wow-natives.js` | 3 | the terraces' crops (kits/crops, the wouterwall  (18) |
+| `47-host-land.js` | 40 **big** | the near box and a coarse look at the ground (7); the brook (its line, its water level never climb (19); the cave houses' mouths (core/terrain KCARVE alc (30); the water: the brook, the model's water (a sag p (65); the stacks (core/terrain KSTACKS): the station's (82); the fields (biomes/WORLD.md; BIOME-API.md) (94); the host binding (before the meshes: their paint (128); the library layers (or procedural without the pa (144); the ground material (one shader for the near and (178); the near ground: the baked field's own grid, one (262) |
+| `50-biome-wow-species.js` | 12 | textures (procedural, the fallback without the p (39); geometries and materials (50); the terraces' crops (kits/crops: the wouterwall  (82) |
+| `60-biome-wow-natives.js` | 4 | the terraces' crops (kits/crops, the wouterwall  (29) |
 | `70-biome-wow.js` | 1 |  |
 | `88c-host-crops.js` | 2 |  |
 | `88k-host-lowlands.js` | 5 |  |

@@ -44,26 +44,35 @@ const NIM=(function(){const S=STATION,W=99520;
    g.position.set(s.x,s.y,s.z);g.rotation.y=s.yaw;try{KratorFauna.animate(g,0,'graze',{phase:s.seed%10});}catch(e){}
    g.traverse(m=>{if(m.isMesh)m.userData.inspectLabel='Halite sifter (kits/fauna)';});   /* counted by the probe: its core/tags volume holds it */g.userData.fauna=true;scene.add(g);s.g=g;out.sifters++;}
   window._nim=out;return out;}
+ function plant(){
+  if(LOOM.DATA&&LOOM.drawWhiteLoomGuilds){
+   out.brinePlan=LOOM.DATA.whiteloomGuilds({W:99581,R:TERR.R-160,pools:S.POOLS,level:S.LEVEL,shoreX:S.shoreX,camp:S.CAMP,salt:S.salt,mats:S.mats,drawnH,drawnNorm:DRAWN.normal,waterH});
+   out.halophytes=LOOM.drawWhiteLoomGuilds(out.brinePlan,drawnH);}
+  return out;}
  function hazards(){const H=[];
   for(const p of S.POOLS){H.push({name:'The crust over a brine pool (it breaks underfoot)',kind:'sink',x:p.x,z:p.z,y:p.level-2,r:p.r*1.7,h:3,danger:.6,tell:{sign:'the crust rings hollow and darkens'}});
    H.push({name:'A brine pool (hypersaline: it burns, and it is deeper than it looks)',kind:'drown',x:p.x,z:p.z,y:p.level-p.depth,r:p.r,h:p.depth+.5,danger:.5,effects:[{effect:'drown',dose:0},{effect:'poison',dose:.15}],tell:{sign:'the mats\' colours round still water'}});}
   for(let z=-2200;z<=2200;z+=880)H.push({name:'The lake\'s margin (a crust over brine mud)',kind:'sink',x:S.shoreX-40,z,y:S.LEVEL-2,r:160,h:3,danger:.5,tell:{sign:'grey slush under the white'}});
   return H;}
- // ---------------------------------------------------------------- the checks, each fed a broken input that must fail
  const CK={
-  /* each pool shows: its water over the drawn ground in its bowl, the drawn rim over its level, the mats round it, a sink hazard on its crust */
   pools(P,Hz){const bad=P.filter(p=>{const c=drawnH(p.x,p.z),rim=Math.min(...[0,1,2,3,4,5].map(k=>drawnH(p.x+Math.cos(k*1.05)*p.r*1.45,p.z+Math.sin(k*1.05)*p.r*1.45)));
-    return !(c<p.level-.25)||!(rim>p.level-.05)||S.mats(p.x+p.r*1.3,p.z)<.3||!Hz.some(h=>h.kind==='sink'&&Math.hypot(h.x-p.x,h.z-p.z)<2);});
+    return !(c<p.level-.25)||!(rim>p.level-.05)||S.mats(p.x+p.r*1.3,p.z)<.3||!Hz.some(h=>h.kind==='sink'&&Math.hypot(h.x-p.x,p.z-p.z)<2);});
    return{ok:P.length>=4&&!bad.length,detail:bad.length?bad.length+' brine pools that do not show in their bowls, or lack their mats or their crust\'s hazard (first '+bad[0].id+')':P.length+' brine pools, each its water over the drawn bowl under its rim, ringed by the mats, its crust a sink hazard'};},
+  halophytes(P,H){if(!P||!H)return{ok:false,detail:'no White Loom halophytes or brine mats placed'};
+   const want=['brinemat','glassreed','bladderwart','mirabilitecush'],miss=want.filter(k=>!(H[k]>0));
+   const all=(P.mats||[]).concat(P.reeds||[],P.warts||[],P.cushions||[]);
+   const bad=all.filter(r=>Math.abs(r.p[1]-drawnH(r.p[0],r.p[2]))>.05||r.p[1]<=waterH(r.p[0],r.p[2])+.02||(S.salt(r.p[0],r.p[2])<.05&&S.mats(r.p[0],r.p[2])<.1));
+   return{ok:!miss.length&&!bad.length,detail:miss.length?'missing White Loom species: '+miss.join(', '):bad.length?bad.length+' halophytes/mats underwater, off drawnH, or off saline ground':
+    want.map(k=>k+' '+H[k]).join(', ')+' on saline margins and brine-pool rims'};},
   sifters(F){if(typeof KratorFauna==='undefined')return{ok:true,detail:'no fauna bundle (--no-fauna): none placed'};const p=big,bad=F.filter(s=>Math.abs((s.y==null?drawnH(s.x,s.z):s.y)-drawnH(s.x,s.z))>.3||Math.hypot(s.x-p.x,s.z-p.z)<p.r*1.05||Math.hypot(s.x-p.x,s.z-p.z)>p.r*2.2);
    return{ok:F.length>0&&!bad.length,detail:bad.length?bad.length+' sifters off the pool\'s rim or the drawn ground (first '+bad[0].id+')':F.length+' halite sifters on the drawn ground round the biggest pool\'s rim (r '+p.r.toFixed(0)+' m), grazing its mats'};},
   camp(Rs){const bad=Rs.filter(r=>{const e=4,s=Math.hypot(drawnH(r.x+e,r.z)-drawnH(r.x-e,r.z),drawnH(r.x,r.z+e)-drawnH(r.x,r.z-e))/(2*e);return s>.04||S.salt(r.x,r.z)<.3;}),pend=Rs.filter(r=>r.pending).length;
    return{ok:Rs.length>6&&!bad.length&&pend===Rs.length,detail:bad.length?bad.length+' camp records off the flat crust (first '+bad[0].id+')':Rs.length+' Yuni records on the flat salt crust (under 4% on the drawn ground), every one pending: drawn as stand-ins'};}};
- function checks(add){add('the brine pools show in their bowls, ringed by their mats',CK.pools(S.POOLS,hazards()));add('the halite sifters graze the biggest pool\'s rim (kits/fauna)',CK.sifters(SIFT));add('the salt camp is Yuni records on the flat crust, pending stand-ins',CK.camp(R));}
- function negatives(add){const p=S.POOLS[0];if(p){add('a pool standing over its rim',CK.pools([Object.assign({},p,{level:p.level+3})],hazards()));add('a pool with no crust hazard',CK.pools([p],[]));}
-  if(SIFT.length)add('a sifter out in the water',CK.sifters([Object.assign({},SIFT[0],{x:big.x,z:big.z,y:null})]));
+ function checks(add){add('the brine pools show in their bowls, ringed by their mats',CK.pools(S.POOLS,hazards()));add('3D living archaeal brine-mats and halophytes placed on saline margins',CK.halophytes(out.brinePlan,out.halophytes));add('the halite sifters graze the biggest pool\'s rim (kits/fauna)',CK.sifters(SIFT));add('the salt camp is Yuni records on the flat crust, pending stand-ins',CK.camp(R));}
+ function negatives(add){const p=S.POOLS[0];if(p){add('a pool standing over its rim',CK.pools([Object.assign({},p,{level:p.level+3})],hazards()));add('a pool with no crust hazard',CK.pools([p],[]));
+   if(out.halophytes)add('a brine-mat submerged at the bottom of a brine pool',CK.halophytes({mats:[{p:[p.x,drawnH(p.x,p.z),p.z]}],reeds:[],warts:[],cushions:[]},out.halophytes));}
+  if(SIFT.length&&typeof KratorFauna!=='undefined')add('a sifter out in the water',CK.sifters([Object.assign({},SIFT[0],{x:big.x,z:big.z,y:null})]));
   add('a camp on the scarp\'s slope',CK.camp([Object.assign({},R[0],{x:2500,z:-2500})]));}
- // ---------------------------------------------------------------- the views (each camera over the drawn ground: 99's check)
  function views(H){const {look}=H,V={};
   V['Across the playa to Lake Nim']=look(S.shoreX+900,200,1.8,S.shoreX-3000,0,0);
   if(big){V['A brine pool and its mats']=look(big.x+big.r*2.6,big.z+big.r*1.2,1.8,big.x,big.z,0);
@@ -73,4 +82,4 @@ const NIM=(function(){const S=STATION,W=99520;
   V['Mount Caelum far west']=look(400,600,2.5,-150000,-20000,4000);
   V['From afar']=look(2600,2600,380,-400,0,0);
   return V;}
- return{build,hazards,checks,negatives,views,R,SIFT};})();
+ return{build,plant,hazards,checks,negatives,views,R,SIFT};})();

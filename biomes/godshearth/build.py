@@ -77,6 +77,10 @@ PATH={f:os.path.join(SRC,f) for f in os.listdir(SRC) if re.match(r'\d',f)}
 _bd=os.path.join(GEY,'stations',SJ.get('base','field'))
 for f in os.listdir(_bd):
     if re.match(r'\d',f): PATH[f]=os.path.join(_bd,f)
+_own_src=os.path.join(HERE,'src')
+if os.path.isdir(_own_src):
+    for f in os.listdir(_own_src):
+        if re.match(r'\d',f): PATH[f]=os.path.join(_own_src,f)
 for f in os.listdir(_sd):
     if re.match(r'\d',f): PATH[f]=os.path.join(_sd,f)
 for f,pth in SJ.get('core',{}).items(): PATH.setdefault(f,J(pth))

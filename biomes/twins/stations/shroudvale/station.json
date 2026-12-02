@@ -23,6 +23,13 @@
  "tex": [
   "scree",
   "ice",
-  "lichenCrust"
+  "lichenCrust",
+  "fern",
+  "sedge",
+  "mossSurf",
+  "fleeceSurf",
+  "liverwort",
+  "quill",
+  "heath"
  ]
 }

@@ -38,7 +38,7 @@ const STATION=(function(){
   geo,cinder:(x,z)=>partAt(x,z)?cinder(x,z)*.4:cinder(x,z),snowAt,
   strata:GCH_STRATA({seed:99410}),
   spine:[[0,0],CAL.c,[1250,-1150],[-1000,950],[-1600,-1200],[1600,1400],[2200,-200],[-2200,0]]});
- Object.assign(L,{CAL,CUT,RIFT_NE,RIFT_SW,RC,partAt,pitOf,VENTS,geo,base,g0});return L;})();
+ Object.assign(L,{CAL,CUT,RIFT_NE,RIFT_SW,RC,partAt,pitOf,VENTS,geo,cinder,snowAt,base,g0});return L;})();
 const DRAWN_CELL=2600*2.2/720;   /* the ground mesh's cell (45: TERR.R x 2.2 over groundN) */
 const TERR=STATION.TERR,LAKES=STATION.LAKES,RIVER_SPEC=null,FALLS=[],SPINE=STATION.SPINE,STRATA=STATION.STRATA,ROCK=STATION.ROCK;
 function terrainH(x,z){return STATION.terrainH(x,z);}
@@ -56,6 +56,7 @@ const LAND={name:'Mount Caelum (loom-chasms station 4)',title:'Krator biome — 
  farLabel:'Mount Caelum\'s summit, the chasm net east to the Loom and the White Loom, the Cradle\'s fans west (the scale model 5.1)',
  kin:[],
  prebuild:()=>typeof CAELUM!=='undefined'?CAELUM.build():null,
+ build:()=>typeof CAELUM!=='undefined'?CAELUM.plant():null,
  hazards:()=>typeof CAELUM!=='undefined'?CAELUM.hazards():[],
  hazardMin:10,
  views:H=>typeof CAELUM!=='undefined'?CAELUM.views(H):{'From afar':H.look(-2600,2600,450,0,0,0)},

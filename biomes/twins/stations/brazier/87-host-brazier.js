@@ -32,7 +32,12 @@ function stationBuild(){const t0=performance.now(),out={};
  // ---- the pocket-hearths (the Hearths read in place)
  if(typeof HEARTH!=='undefined'&&HEARTH.layout){const q=+(new URLSearchParams(location.search).get('q')||1);
   const mask=(x,z)=>{if(OASIS.wet(x,z)||nearShrine(x,z)||MODEL.pathAt(x,z)>.2)return 0;const c=OASIS.classAt(x,z,{});if(c.sinter>.35||c.mud>.2||c.mat>.5)return 0;return BIO.mask(x,z);};
-  HEARTH.parts('cold');BIO.cur='hearths/field';
+  HEARTH.parts('cold');
+  if(TWINS.MAT&&TWINS.MAT.rock&&TWINS.MAT.rock.map){const hr=TWINS.MAT.rock.clone();hr.vertexColors=true;hr.userData=Object.assign({},TWINS.MAT.rock.userData);
+   ['hfoot','hstalk','hdead','hstoker','hfin','htallow'].forEach(k=>{if(BIO.defs[k])BIO.defs[k].mat=hr;});}
+  if(TWINS.MAT&&TWINS.MAT.thermalMat&&TWINS.MAT.thermalMat.map){const hm=TWINS.MAT.thermalMat.clone();hm.vertexColors=true;hm.userData=Object.assign({},TWINS.MAT.thermalMat.userData);
+   ['hember','hcoal'].forEach(k=>{if(BIO.defs[k])BIO.defs[k].mat=hm;});}
+  BIO.cur='hearths/field';
   try{const F=HEARTH.layout({therm:OASIS.bakeTherm(),at:[0,30],R:470,dress:'cold',seed:KRAND.hash(WORLD,1016,1479),toward:{az:0,alt:45},ground:terrainH,mask,q:q*.3});   /* q .3: the dwarf hearths stand apart in the oasis's wind (and the fans' triangles stay in the budget) */
    STN_BUILT.hearths=F;out.hearths=F.counts;}catch(e){reportErr('hearths: '+e.stack);}
   BIO.cur=null;

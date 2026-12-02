@@ -11,14 +11,29 @@
 BIO.kit('wouterwall');   // this kit's own registry of items and buckets (core/biome: kits)
 (function(){const {TAU}=BIO.fn;const T3=BIO.host.THREE;
 const HV=(wood,edible,med,note)=>({wood,edible,medicinal:med,note});
-const PK=(name,climate,aridity,koppen,zone,hv,extra)=>Object.assign({name,tags:{climate,aridity,abyssal:false,riparian:'no',koppen,zone,harvest:hv}},extra||{});
+const KT=(climate,aridity,koppen,zone,harvest)=>({climate,aridity,abyssal:false,riparian:'no',koppen,zone,harvest});
 WOW.SPECIES=[
- Object.assign({key:'puya'},PK('Puya spike','cold','semiarid',['Dsc','Dfc','ET'],['steppe','tundra','scarp','hummock'],
-  HV('none',[],false,'The century spike\'s dry stalk is a roof beam; its spears a thatch the Hayrant cut only from the dead.'),{native:true,ref:'refs/02'})),
- Object.assign({key:'dusttower'},PK('Dust tower','cold','semiarid',['Dsb','Dsc'],['yuan','steppe'],
-  HV('none',[],false,'Colonies that cement the wind\'s dust into towers: the plateau\'s own builders. Not cut: a broken tower is a bad omen.'),{native:true,ref:'refs/01',body:'KSTACKS mound'}))];
+ {key:'puya',name:'Puya spike',native:true,ref:'refs/02',items:['puya','puyaspike'],tags:KT('cold','semiarid',['Dsc','Dfc','ET'],['steppe','tundra','scarp','hummock'],HV('none',[],false,'The century spike\'s dry stalk is a roof beam; its spears a thatch the Hayrant cut only from the dead.'))},
+ {key:'dusttower',name:'Dust tower',native:true,ref:'refs/01',body:'KSTACKS mound',tags:KT('cold','semiarid',['Dsb','Dsc'],['yuan','steppe'],HV('none',[],false,'Colonies that cement the wind\'s dust into towers: the plateau\'s own builders. Not cut: a broken tower is a bad omen.'))},
+ {key:'loesssage',name:'Yuan silver-sage',native:true,items:['wowsage'],tags:KT('cold','semiarid',['Dsb','Dsc','ET'],['yuan','steppe','scarp'],HV('kindling',[],true,'Aromatic grey-white steppe shrub anchoring loess tableland rims; leaves steeped for colds.'))},
+ {key:'dustfescue',name:'Loess needle-fescue',native:true,items:['wowfescue'],tags:KT('cold','semiarid',['Dsb','Dsc','ET'],['yuan','steppe','tundra'],HV('thatch; fodder',[],false,'Dense golden-grey steppe bunchgrass stabilising wind-cut silt.'))},
+ {key:'scarpcushion',name:'Bench-lip cushion',native:true,items:['wowcushion'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['scarp','tundra','hummock'],HV('none',[],false,'Rock-hard olive-ochre alpine cushion on 4.5 km windswept scarps.'))},
+ {key:'towerlichen',name:'Dust-tower crust-lichen',native:true,items:['wowlichen'],tags:KT('cold','semiarid',['Dsb','Dsc'],['yuan','steppe'],HV('dye (ochre)',[],false,'Bright sulphur-and-ochre crustose lichen plating the cemented walls of Dust Towers.'))},
+ {key:'slumpwillow',name:'Slump-hollow dwarf willow',native:true,items:['wowwillow'],tags:KT('cold..polar','subhumid',['Dsc','Dfc','ET'],['steppe','tundra','hummock'],HV('kindling; wicker',[],true,'Gnarled ankle-high willow catching snowmelt in loess slump bowls.'))},
+ {key:'hayrantthyme',name:'Hayrant ridge-thyme',native:true,items:['wowthyme'],tags:KT('cold','semiarid',['Dsb','Dsc'],['yuan','steppe','scarp'],HV('seasoning',['leaves'],true,'Purple-flowered culinary thyme carpeting sunny dry bench slopes.'))},
+ {key:'siltpoppy',name:'Yellow loess-poppy',native:true,items:['wowpoppy'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['steppe','scarp','hummock'],HV('none',[],true,'Papery saffron-yellow pioneer poppy blooming on fresh slump scars.'))},
+ {key:'sturzstromfern',name:'Runout rock-fern',native:true,items:['wowfern'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['scarp','hummock','tundra'],HV('none',[],false,'Tough leathery cliff-fern tucked beneath tilted sturzstrom boulders.'))},
+ {key:'benchgentian',name:'Frost-bench gentian',native:true,items:['wowgentian'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['steppe','tundra'],HV('none',[],true,'Deep azure trumpets opening in high steppe meadows; bitter tonic root.'))},
+ {key:'tablewormwood',name:'Silver yuan-wormwood',native:true,items:['wowwormwood'],tags:KT('cold','semiarid',['Dsb','Dsc'],['yuan','steppe'],HV('smudge; kindling',[],true,'Bitter silvery steppe sub-shrub burned by Hayrant herders as insect smudge.'))},
+ {key:'loessvetch',name:'Silt-binding milkvetch',native:true,items:['wowvetch'],tags:KT('cold','semiarid',['Dsb','Dsc','Dfc'],['yuan','steppe','scarp'],HV('fodder',[],false,'Sprawling purple-flowered nitrogen-fixer gripping gullied loess cliffs.'))},
+ {key:'rimjuniper',name:'Prostrate edge-juniper',native:true,items:['wowjuniper'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['scarp','tundra','hummock'],HV('incense; kindling',['berries'],true,'Dark resinous mat-juniper hugging the 5 km outer wall edge.'))},
+ {key:'dustonion',name:'Wild bench-chive',native:true,items:['wowchive'],tags:KT('cold','semiarid',['Dsb','Dsc','Dfc'],['yuan','steppe','hummock'],HV('none',['bulbs','chives'],false,'Slender hollow-leaved wild allium prized by Hayrant herders.'))},
+ {key:'hummockmoss',name:'Runout gravel-moss',native:true,items:['wowmoss'],tags:KT('cold..polar','semiarid',['Dsc','Dfc','ET'],['tundra','hummock'],HV('chinking',[],false,'Bronze-green frost-hardy moss crusting shaded north-side hummocks.'))},
+ {key:'coldastragalus',name:'Spiny cushion-tragacanth',native:true,items:['wowtrag'],tags:KT('cold','semiarid',['Dsb','Dsc','ET'],['yuan','steppe','scarp'],HV('gum (tragacanth); fuel',[],true,'Dome-shaped spiny gum-yielding shrub of the dry steppe.'))},
+ {key:'loesspuffball',name:'Steppe dust-puffball',native:true,items:['wowpuff'],tags:KT('cold','semiarid',['Dsb','Dsc'],['yuan','steppe'],HV('styptic spores',['young fruiting body'],true,'Tan papery steppe fungoid fruiting after autumn rains on the yuan.'))}];
 WOW.byKeyS={};WOW.SPECIES.forEach(S=>WOW.byKeyS[S.key]=S);
 WOW.PLANTS={puya:{name:'Puya spike',items:['puya','puyaspike'],tags:WOW.SPECIES[0].tags}};
+WOW.SPECIES.slice(2).forEach(S=>{WOW.PLANTS[S.key]={name:S.name,items:S.items,tags:S.tags};});
 WOW.plantOfItem=item=>{for(const k in WOW.PLANTS)if(WOW.PLANTS[k].items.indexOf(item)>=0)return WOW.PLANTS[k];return null;};
 
 // ---------------------------------------------------------------- textures (procedural, the fallback without the pack)
@@ -29,6 +44,7 @@ const TX={
    g.lineWidth=dead?2:3;g.beginPath();g.moveTo(w/2,h*.92);g.lineTo(w/2+Math.cos(a)*r,h*.92+Math.sin(a)*r*(dead?-.45:1));g.stroke();}}),
  spike:BIO.canvasTex(32,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let y=4;y<h;y+=4){const s=1-y/h*.4;g.fillStyle=y%8?'rgba(200,210,150,1)':'rgba(170,186,120,1)';
   g.beginPath();g.ellipse(w/2,y,w*.42*s+1,3,0,0,TAU);g.fill();}})};
+const WHITE2=BIO.canvasTex(2,2,g=>{g.fillStyle='#fff';g.fillRect(0,0,2,2);});
 WOW.TX=TX;
 
 // ---------------------------------------------------------------- geometries and materials
@@ -36,12 +52,32 @@ WOW.TX=TX;
 const tuft=function(){const pos=[],uv=[],nor=[];for(let k=0;k<3;k++){const a=k/3*Math.PI+.2,ca=Math.cos(a),sa=Math.sin(a);
   const P=[[-.5,0],[.5,0],[.5,1],[-.5,1]].map(q=>[ca*q[0],q[1],sa*q[0],q[0]+.5,1-q[1]]);
   [0,1,2,0,2,3].forEach(i=>{pos.push(P[i][0],P[i][1],P[i][2]);uv.push(P[i][3],P[i][4]);nor.push(-sa,.3,ca);});}return BIO.geo._make(pos,nor,uv);};
+const mound=f=>{const g=new T3.IcosahedronGeometry(.5,1);g.scale(1,f,1);g.translate(0,f*.35,0);return g;};
+const spikeG=()=>{const g=new T3.ConeGeometry(.18,1,7,2);g.translate(0,.5,0);return g;};
+const culmG=()=>{const g=new T3.CylinderGeometry(.045,.065,1,6,2);g.translate(0,.5,0);return g;};
 const M=WOW.MAT={puya:BIO.leafMat(TX.puya,'puya',{swayW:'(position.y)',swayA:.012,alphaTest:.4}),
- puyaspike:BIO.leafMat(TX.spike,'puyaspike',{swayW:'(position.y)',swayA:.02,alphaTest:.4})};
+ puyaspike:BIO.leafMat(TX.spike,'puyaspike',{swayW:'(position.y)',swayA:.02,alphaTest:.4}),
+ solid:BIO.solidMat(WHITE2,0xffffff)};
 // THE LIBRARY (core/materials/PLAN.md): materials.json's puya and puyaspike take card.puya's cells
 WOW.LIB=BIO.libSwap('wouterwall',M);
 BIO.def('puya',tuft(),M.puya,{label:'Puya spike (a giant rosette of grey spears; the dead ones a brown skirt)'});
 BIO.def('puyaspike',tuft(),M.puyaspike,{label:'A puya\'s century spike (8-12 m of pale green bracts: it blooms once and dies)'});
+BIO.def('wowsage',mound(.55),M.solid,{label:'Yuan silver-sage'});
+BIO.def('wowfescue',culmG(),M.solid,{label:'Loess needle-fescue'});
+BIO.def('wowcushion',mound(.38),M.solid,{label:'Bench-lip cushion'});
+BIO.def('wowlichen',mound(.12),M.solid,{label:'Dust-tower crust-lichen'});
+BIO.def('wowwillow',mound(.48),M.solid,{label:'Slump-hollow dwarf willow'});
+BIO.def('wowthyme',mound(.22),M.solid,{label:'Hayrant ridge-thyme'});
+BIO.def('wowpoppy',spikeG(),M.solid,{label:'Yellow loess-poppy'});
+BIO.def('wowfern',mound(.42),M.solid,{label:'Runout rock-fern'});
+BIO.def('wowgentian',spikeG(),M.solid,{label:'Frost-bench gentian'});
+BIO.def('wowwormwood',mound(.52),M.solid,{label:'Silver yuan-wormwood'});
+BIO.def('wowvetch',mound(.3),M.solid,{label:'Silt-binding milkvetch'});
+BIO.def('wowjuniper',mound(.36),M.solid,{label:'Prostrate edge-juniper'});
+BIO.def('wowchive',culmG(),M.solid,{label:'Wild bench-chive'});
+BIO.def('wowmoss',mound(.2),M.solid,{label:'Runout gravel-moss'});
+BIO.def('wowtrag',mound(.44),M.solid,{label:'Spiny cushion-tragacanth'});
+BIO.def('wowpuff',mound(.75),M.solid,{label:'Steppe dust-puffball'});
 
 // ---------------------------------------------------------------- the terraces' crops (kits/crops: the wouterwall records, 2026-11-10)
 // The Hayrant's terraced fields (station 1), each field one crop (60: WOW.buildCrops; the host gives the fields). A crop's item is

@@ -29,7 +29,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `45-host-stage.js` | 17 | the map (47); the stream (87); terrain (129); the climate fields (151); the host binding (182) |
 | `50-biome-nhighlands-species.js` | 65 **big** | palettes (24); the tree species (70); leaf and frond textures (220); bark textures (329); geometries local to this biome (365); an iridescent bark (422); materials (425); instanced items (507); the new flora (HANDOFF-FLORA.md) (551) |
 | `55-biome-nhighlands-trees.js` | 67 **big** | zones from the fields (26); colour (50); polyline helpers (71); keep-clear between trees (82); foliage and epiphyte helpers (88); the builders (159); the new habits (HANDOFF-FLORA.md) (409); impostors (the far canopy) (505); the pass (536) |
-| `60-biome-nhighlands-floor.js` | 26 | small plants (27); the zone planters (94); the pass (178); the new flora (HANDOFF-FLORA.md) (211) |
+| `60-biome-nhighlands-floor.js` | 26 | small plants (28); the zone planters (95); the pass (179); the new flora (HANDOFF-FLORA.md) (212) |
 | `65-biome-nhighlands-dress.js` | 7 |  |
 | `70-biome-nhighlands.js` | 2 |  |
 | `82-host-sky.js` | 11 | the fog (7); the far country (17); light modes (109) |
@@ -55,4 +55,4 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 | bogs | 45-host-stage.js, 62-biome-nhighlands-bog.js, 83-host-bog-ground.js, 88-host-build.js, 89-host-sky.js, 89w-host-water.js, 98-host-bog-take.js | 51 |
 | foothills | 44z-host-site.js, 62-biome-nhighlands-station.js, 83-host-station-ground.js, 87-host-station-kin.js, 98-host-station-take.js | 14 |
 | montane | 44z-host-site.js, 45-host-stage.js, 62-biome-nhighlands-station.js, 83-host-station-ground.js, 88-host-build.js, 89-host-sky.js, 98-host-station-take.js | 38 |
-| tiguantin | 44z-host-site.js, 62-biome-nhighlands-station.js, 83-host-station-ground.js, 87-host-station-kin.js, 88t-host-tiguantin.js, 89a-host-atmos.js, 89w2-host-cisterns.js, 98-host-station-take.js, 98z-host-floor.js | 68 |
+| tiguantin | 44z-host-site.js, 62-biome-nhighlands-station.js, 83-host-station-ground.js, 87-host-station-kin.js, 88t-host-tiguantin.js, 89a-host-atmos.js, 89w2-host-cisterns.js, 98-host-station-take.js, 98z-host-floor.js | 67 |

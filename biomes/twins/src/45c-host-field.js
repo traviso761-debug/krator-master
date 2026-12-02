@@ -23,6 +23,9 @@ const GROUND_F=(function(){const t0=performance.now(),st=FIELD_STEP,nx=Math.roun
  INSETS.forEach(I=>{const G=KFIELD.create({x0:I.box[0],z0:I.box[1],step:I.st,nx:I.nx,nz:I.nz,heights:bakeGrid(I.box[0],I.box[1],I.st,I.nx,I.nz,(x,z)=>F.h(x,z)),name:'twins-'+I.name});
   F.addInset(G);I.field=G;});
  window._fieldMs=Math.round(performance.now()-t0);return F;})();
+if(typeof KDRAWN!=='undefined'&&KDRAWN.grid){KDRAWN.clear();
+ const _dg=F=>KDRAWN.grid({x0:F.x0,z0:F.z0,dx:F.step,dz:F.step,nx:F.nx-1,nz:F.nz-1,h:F.heights}),_baseD=_dg(GROUND_F),_insD=INSETS.map(I=>({box:I.box,g:_dg(I.field)}));
+ KDRAWN.add({kind:'grid',box:[TERR.X0,TERR.Z0,TERR.X1,TERR.Z1],h:(x,z)=>{for(const I of _insD)if(x>=I.box[0]&&x<=I.box[2]&&z>=I.box[1]&&z<=I.box[3]){const y=I.g.h(x,z);if(y!=null)return y;}return _baseD.h(x,z);}});}
 const inMap=(x,z)=>x>=TERR.X0&&x<=TERR.X1&&z>=TERR.Z0&&z<=TERR.Z1;
 function terrainH(x,z){return inMap(x,z)?GROUND_F.h(x,z):baseH(x,z);}
 function slopeAt(x,z){const n=GROUND_F.normal(x,z);return Math.sqrt(Math.max(0,1-n[1]*n[1]))/Math.max(.05,n[1]);}

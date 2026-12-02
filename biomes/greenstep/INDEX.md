@@ -30,9 +30,9 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `00-head.html` | 1 |  |
 | `44v-host-landlib.js` | 8 |  |
 | `45-host-stage.js` | 30 | the climate fields, cached (the land's fieldsAt: (32); the host binding (49); the ground (63); the rock bodies (KSTACKS, 44w: the plateau's sli (221); the water (243) |
-| `50-biome-greenstep-species.js` | 9 | palettes (sRGB, written a stop dark: the sun and (19); the plants (each a record: its items, its tags) (25); textures (the procedural fallbacks; the library' (42); geometries local to this kit (60); materials (the slots are materials.json's famili (79); instanced items (93) |
+| `50-biome-greenstep-species.js` | 13 | palettes (sRGB, written a stop dark: the sun and (19); the 18 native floor plants (each a record: its i (29); textures (the procedural fallbacks; the library' (57); geometries local to this kit (76); materials (the slots are materials.json's famili (98); instanced items (112) |
 | `55-biome-greenstep-zones.js` | 4 | colour (the maths is the core's, BIO.col) (26) |
-| `60-biome-greenstep-floor.js` | 6 | the plants (17); the planter: (x,z,Z,lv,st) (26); the pass (35) |
+| `60-biome-greenstep-floor.js` | 9 | the plants (17); the planter: (x,z,Z,lv,st) (36); the pass (47) |
 | `70-biome-greenstep.js` | <1 |  |
 | `83-host-far.js` | 3 |  |
 | `86-host-cavern.js` | 6 |  |

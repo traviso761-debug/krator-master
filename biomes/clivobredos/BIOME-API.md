@@ -34,15 +34,15 @@ their state at breath b, and `LUNG.now()` the clock the host hands them (`[t, W]
 `LUNG.sites(L)` -> `{format: 'krator-lung-sites', mouths, hamlet, stairs}`: the wells, the hamlet's place at the greatest live mouth and the stairs'
 rests, plain data for `core/hamlet` (PLAN.md section 9, `LUNG_SITES`; the page sets `window.LUNG_SITES` and exports it as "sites").
 
-## The drawing
+## The drawing and the 20 native species
 
-`LUNG.build({layout, ground, normal, deckY, quality})` (72) draws the records: the rings as 10 m sub-segments of one unit tube whose ribs climb a
+`LUNG.build({layout, ground, station, clip, normal, deckY, quality})` (72) draws the records from `LUNG.layout` (41) and `LUNG.flora` (50): the rings as 10 m sub-segments of one unit tube whose ribs climb a
 right-handed helix (x negated on the mirror lung), the bores, the sphincter joints, the mouths with their collars, combs and drip, the bells with
-their holdfasts and fringes, the husks, and the breath meadows (fall-out lawns, dew coils, rime caps). The breath reaches the items through
+their holdfasts, combs and fringes, the husks and shed `huscos` ring drums, the breath meadows (fall-out lawns, dew coils, rime caps), and the ten bespoke breath-coupled fungoid guild forms (`holdclaw` *Garbocingos*, `mistfunnel` *Nantocornos*, `sumpfilter` *Lutosagros*, `ribwalk` *Costovijos*, `ventvalve` *Anatlovos*, `gutterskin` *Rinolinos*, `huskmoss` *Marvosamos*, `sporesail` *Venosaglos*, `warmcup` *Tepekrateros*, `frostlip` *Argantolavos*). The breath reaches the items through
 `BIO.breathState(key).value` (core/biome's breath mode), which the host sets once a frame: `lungsheen`, `lungslack`, `lungdraw`, `lungcold`, `lungdrip`.
 Nothing is emissive or additive: nothing glows. The skin's and bore's wet term is held to a band of rings (`LUNG.SHEEN_W`, a KHOOK layer;
 `LUNG.sheenK(s, lag, w)` its arithmetic), and with `walk` (a KWALK) every drawn segment writes its bore's floor as a strip.
 
-`LUNG.SPECIES`, `LUNG.PLANTS`, `LUNG.HARVEST`, `LUNG.byKey`, `LUNG.plantOfItem`, `LUNG.SPIRALS`, `LUNG.TAGS` are the contract's tables; every record is tagged
-(climate, aridity, Koppen, spiral, harvest, `alien`, `breath`). `LUNG.buildStair(L, o)` (the Stair station's own, `stations/stair/73`) lashes a
+`LUNG.SPECIES`, `LUNG.PLANTS`, `LUNG.BOTANY_SPECIES`, `LUNG.HARVEST`, `LUNG.GUILDS`, `LUNG.flora`, `LUNG.byKey`, `LUNG.plantOfItem`, `LUNG.SPIRALS`, `LUNG.TAGS` are the contract's tables (`src/41-biome-lung-data.js` and `src/50-biome-lung-species.js`, both `[G data]`); every one of the 20 native forms is tagged
+(climate, aridity, Koppen, right-handed spiral chirality, woodless `HV` harvest, `alien`, `breath`, zero emissive). `LUNG.buildStair(L, o)` (the Stair station's own, `stations/stair/73`) lashes a
 lung-stair to the best live lung and lays a husk across a ravine.

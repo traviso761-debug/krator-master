@@ -24,6 +24,8 @@ const SHADOW_ON=new URLSearchParams(location.search).get('shadow')==='1'&&typeof
  if(typeof STATION_BUILD==='function'){try{window._station=STATION_BUILD(q);window._biome=window._station;}catch(e){reportErr('station: '+e.stack);}}   /* the station's passes (88-host-vents.js) */
  if(Q.has('nobake')){window._stats=JSON.parse(JSON.stringify(BIO.stats));window._instances=0;window._bakeCalls=0;return;}
  const b=BIO.bake();
+ {const wTex=BIO.canvasTex(2,2,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);});
+  scene.traverse(o=>{const mt=o.material;if(o.isMesh&&mt&&!Array.isArray(mt)&&mt.userData&&mt.userData.bio&&!mt.map&&!mt.emissiveMap){mt.map=wTex;mt.needsUpdate=true;}});}
  window._instances=b.inst;window._bakeCalls=b.calls;
  BIO.setA2C(renderer);{const G=TERR.R*1.1;BIO.setGround(TEX_GROUND,[-G,G,G,-G]);}   /* R7; R5: the floor's cover takes the ground's colour at its root; the paint's v runs z1..z0 */
  if(BIO.impostorLook)BIO.impostorLook({gain:+(Q.get('impgain')||IMP_GAIN),wrap:+(Q.get('impwrap')||1)});

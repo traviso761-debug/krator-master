@@ -16,4 +16,6 @@ const STN={key:'pyroduct',title:'Krator Twins: the First Breath',
  items:['boulder','block','obsidian','stone'],minimap:'The First Breath (Route A)',
  /* the kit's pass (88-host-build.js): the cairns along the sprint; the warm collars' boxes (the skylight, the portal's mouth) */
  route:()=>ROUTE.pts.slice(0,-8),warm:()=>[[SKYL.x-45,SKYL.z-45,SKYL.x+45,SKYL.z+45],[PORT.x-50,PORT.z-50,PORT.x+50,PORT.z+50]],
+ brows:()=>[{x:SKYL.x,z:SKYL.z,r:SKYL.r+18,hang:(x,z)=>{const C=CAVE.C;if(!C)return null;const d=Math.hypot(x-SKYL.x,z-SKYL.z);if(d<SKYL.r-3.5||d>SKYL.r+2.5)return null;return C.ceilingAt(x,z,SKYL.floor+2);}},
+  {x:PORT.x,z:PORT.z,r:28,hang:(x,z)=>{const C=CAVE.C;if(!C)return null;const q=along(PORT,x,z);if(q[0]<-2||q[0]>12||q[1]>PORT.r-1.2)return null;return C.ceilingAt(x,z,PORT.floor+2);}}],
  spine:()=>[[SKYL.x,SKYL.z],[PORT.x,PORT.z],[(SKYL.x+PORT.x)/2,(SKYL.z+PORT.z)/2],[SKYL.x-SKYL.d[0]*500,SKYL.z-SKYL.d[1]*500],[0,0]]};

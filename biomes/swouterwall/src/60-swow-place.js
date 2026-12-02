@@ -1,10 +1,9 @@
 // ================================================================= SW OUTER WALL — deterministic cell-seeded placement & BIO.kin ([G data])
 // Pure deterministic placement across all 4 stations (boreallakes, morainetarn, trigemini, breathvale):
-//   - Places all 8 native SWOW species (paternoster_spruce, quaking_sphagnum, moraine_birch, lungcushion, glassbell,
-//     ice_waterweed, sunblood_crust, bog_rosemary_sw) + BIO.kin cousins from nwouterwall (fur larch, creeping stone pine
+//   - Places all 18 native SWOW species + BIO.kin cousins from nwouterwall (fur larch, creeping stone pine
 //     krummholz, cottongrass, woolly willow, crowberry) and copperglacier (alpine cushion, rock lichen).
 //   - Enforces the < 0.60 atm hypoxia ceiling on Station 4 (breathvale): zero vascular flora above HYPOXIA_CEILING_M,
-//     endolithic sunblood_crust surviving down to 0.58 atm on the megabreccia headwall, and 100% airless barren above 0.58 atm!
+//     endolithic sunblood_crust & rime_crust surviving down to 0.58 atm on the megabreccia headwall, and 100% airless barren above 0.58 atm!
 //   - Places KFROST sorted stone ring boulders along polygon troughs and buoyant quaking_sphagnum rafts over boreal fen bays.
 //   - Zero THREE, zero DOM, zero Math.random, zero || numeric fallbacks; deterministic on KRAND.cell / KRAND.hash.
 (function(){
@@ -49,6 +48,16 @@
    ice_waterweed:0,
    sunblood_crust:0,
    bog_rosemary_sw:0,
+   veil_larch:0,
+   fen_cloudberry:0,
+   tarn_sedge:0,
+   moraine_willow:0,
+   aufeis_saxifrage:0,
+   trigemini_poppy:0,
+   frost_avens:0,
+   breath_moss:0,
+   rime_crust:0,
+   tarn_cranberry:0,
    kinTotal:0,
    stoneRingBoulders:0,
    erratics:0
@@ -112,148 +121,180 @@
      const surfY=gy+0.02;
      const mSc=rr(0.95,1.85);
      BIO.put('sw_sphagnum_mat',[fx,surfY-0.02,fz],qEuler(0,rr(0,TAU),0),[mSc,1,mSc],pickC(PAL.sphagnum,0.04));
-     if(rng()<0.48){
-      const sSc=rr(0.18,0.34);
-      BIO.put('sw_sundew_gem',[fx+rr(-0.3,0.3),surfY+0.01,fz+rr(-0.3,0.3)],qEuler(0,rr(0,TAU),0),[sSc,1,sSc],pickC(PAL.sundew,0.03));
-     }
-     if(KIN&&KIN.cottongrass&&rng()<0.55){
-      const ct=KIN.cottongrass.make(fx+rr(-0.4,0.4),gy,fz+rr(-0.4,0.4),KRAND.hash(seed+120+b,i,2));
-      KIN.cottongrass.grow(ct,2);
-      SWOW.KIN_COUNTS.cottongrass++;
-      st.kinTotal++;
-     }
-     recordPlaced('quaking_sphagnum',fx,surfY,fz,'sphagnum_fen',{floating:wy>-1e5});
-     st.quaking_sphagnum++;
-    }
-    if(reg){
-     reg({
-      tagId:'swow:quaking-fen-'+b,
-      name:'Buoyant Quaking Sphagnum & Sundew Peat-Raft ('+fb.id+')',
-      tagClass:'flora',
-      x:fb.x,y:fb.lvl-1.0,z:fb.z,r:Math.max(fb.rx,fb.rz),h:5,
-      tags:{biome:'swouterwall',zone:'sphagnum_fen'}
-     });
-    }
-   }
-  }
-
-  // Sub-ice tarn quillwort (ice_waterweed) in shallow lake margins across Stations 1-3 (and seep rim on Station 4)
-  {
-   const tarnRings=skey==='boreallakes'
-    ?[{x:-106,z:-14,rx:68,rz:46,lvl:12.40},{x:102,z:12,rx:78,rz:54,lvl:0.40}]
-    :skey==='morainetarn'
-    ?[{x:-16,z:-6,rx:86,rz:58,lvl:4.60}]
-    :skey==='trigemini'
-    ?[{x:0,z:4,rx:96,rz:66,lvl:2.20}]
-    :[{x:-8,z:18,rx:23,rz:18,lvl:1.40}];
-
-   for(let t=0;t<tarnRings.length;t++){
-    const tr=tarnRings[t],nW=skey==='breathvale'?24:32;
-    for(let i=0;i<nW;i++){
-     reseed(KRAND.hash(seed+180+t*29,i,1));
-     const a=(i/nW)*TAU+rr(-0.06,0.06),jit=rr(0.0,0.04);
-     let wx=0,wz=0,gy=0,found=false;
-     for(let s=0;s<=12;s++){
-      const fr=lerp(0.55,1.18,s/12)+jit;
-      const tx=tr.x+Math.cos(a)*tr.rx*fr,tz=tr.z+Math.sin(a)*tr.rz*fr;
-      const ty=Y(tx,tz);
-      if(ty<=tr.lvl+0.12&&ty>=tr.lvl-2.20){
-       wx=tx;wz=tz;gy=ty;found=true;break;
+      if(rng()<0.48){
+       const sSc=rr(0.18,0.34);
+       BIO.put('sw_sundew_gem',[fx+rr(-0.3,0.3),surfY+0.01,fz+rr(-0.3,0.3)],qEuler(0,rr(0,TAU),0),[sSc,1,sSc],pickC(PAL.sundew,0.03));
       }
-     }
-     if(!found||nearCam(wx,wz,4.0))continue;
-     const wSc=rr(0.26,0.48);
-     BIO.put('sw_waterweed',[wx,gy-0.03,wz],qEuler(0,rr(0,TAU),0),[wSc*1.15,wSc,wSc*1.15],pickC(PAL.waterweed,0.03));
-     recordPlaced('ice_waterweed',wx,gy,wz,'glacial_tarn',{submerged:gy<tr.lvl});
-     st.ice_waterweed++;
-    }
-   }
-  }
-
-  // ---------------------------------------------------------------- 2. BOREAL CONIFER CANOPY, FUR LARCH, KRUMMHOLZ & MORAINE BIRCH
-  if(skey==='boreallakes'||skey==='morainetarn'){
-   const cell=skey==='boreallakes'?15.5:18.5,N=Math.ceil((R*2)/cell);
-   for(let iz=0;iz<N;iz++)for(let ix=0;ix<N;ix++){
-    const cx=-R+(ix+0.5)*cell,cz=-R+(iz+0.5)*cell;
-    if(Math.hypot(cx,cz)>R*0.95)continue;
-    reseed(KRAND.cell(seed+310,ix,iz));
-    const px=cx+rr(-0.42,0.42)*cell,pz=cz+rr(-0.42,0.42)*cell;
-    if(inReserveCore(px,pz)||nearCam(px,pz,8.5))continue;
-    const py=Y(px,pz),wy=W(px,pz);
-    if(wy>-1e5&&py<=wy+0.48)continue;
-    const rk=BIO.field('rock',px,pz);
-    if(rk>0.74)continue;
-    const asl=site.baseElevM+py;
-    const dCam=BIO.lodD(px,pz);
-    const tSeed=KRAND.hash(seed+310,ix,iz);
-
-    if(skey==='boreallakes'){
-     // Dense Veil-spill boreal taiga: Tarn Spire-Spruce + NWOW Fur Larch + Silver-Peel Moraine Birch & Woolly Willow along shore
-     const wetV=BIO.field('wet',px,pz);
-     if(wetV>0.14&&rng()<0.58*q&&free(px,pz,2.6)){
-      claim('shrub',px,pz,2.6);
-      if(KIN&&KIN.woolwillow&&rng()<0.48){
-       const ww=KIN.woolwillow.make(px,py,pz,tSeed);
-       KIN.woolwillow.grow(ww,2);
-       SWOW.KIN_COUNTS.woolwillow++;
+      if(rng()<0.34){
+       const cbSc=rr(0.24,0.44);
+       BIO.put('sw_cloudberry',[fx+rr(-0.35,0.35),surfY-0.01,fz+rr(-0.35,0.35)],qEuler(0,rr(0,TAU),0),[cbSc*1.2,cbSc*0.75,cbSc*1.2],C(PAL.cloudberry[i&1]));
+       BIO.put('sw_cloudberry_fruit',[fx+rr(-0.18,0.18),surfY+cbSc*0.36,fz+rr(-0.18,0.18)],qEuler(0,rr(0,TAU),0),[0.10,0.10,0.10],C(PAL.cloudberry[2+(i&1)]));
+       recordPlaced('fen_cloudberry',fx,surfY,fz,'sphagnum_fen',{});
+       st.fen_cloudberry++;
+      }else if(rng()<0.36){
+       const crSc=rr(0.22,0.42);
+       BIO.put('sw_cranberry',[fx+rr(-0.35,0.35),surfY-0.01,fz+rr(-0.35,0.35)],qEuler(0,rr(0,TAU),0),[crSc*1.3,crSc*0.55,crSc*1.3],C(PAL.cranberry[i&1]));
+       BIO.put('sw_cranberry_fruit',[fx+rr(-0.15,0.15),surfY+crSc*0.24,fz+rr(-0.15,0.15)],qEuler(0,rr(0,TAU),0),[0.09,0.09,0.09],C(PAL.cranberry[2+(i&1)]));
+       recordPlaced('tarn_cranberry',fx,surfY,fz,'sphagnum_fen',{});
+       st.tarn_cranberry++;
+      }
+      if(KIN&&KIN.cottongrass&&rng()<0.55){
+       const ct=KIN.cottongrass.make(fx+rr(-0.4,0.4),gy,fz+rr(-0.4,0.4),KRAND.hash(seed+120+b,i,2));
+       KIN.cottongrass.grow(ct,2);
+       SWOW.KIN_COUNTS.cottongrass++;
        st.kinTotal++;
-      }else{
-       SWOW.growMoraineBirch(px,py,pz,tSeed,rr(0.85,1.18));
-       recordPlaced('moraine_birch',px,py,pz,'boreal_lake',{});
-       st.moraine_birch++;
       }
-      continue;
+      recordPlaced('quaking_sphagnum',fx,surfY,fz,'sphagnum_fen',{floating:wy>-1e5});
+      st.quaking_sphagnum++;
      }
-     if(rng()>0.68*q||!free(px,pz,4.4))continue;
-     claim('tree',px,pz,4.4);
-     const sc=rr(0.84,1.16);
-     if(KIN&&KIN.furlarch&&rng()<0.42&&dCam<NEAR_TREE_R){
-      const fl=KIN.furlarch.make(px,py,pz,tSeed);
-      KIN.furlarch.grow(fl,2);
-      SWOW.KIN_COUNTS.furlarch++;
-      st.kinTotal++;
-     }else{
-      if(dCam<NEAR_TREE_R||!IMP){
-       SWOW.growSpruce(px,py,pz,tSeed,sc,{});
-      }else{
-       BIO.impostorPut('sw_imp_trees',IMP.spruce,[px,py,pz],rr(0,TAU),sc,null);
+     if(reg){
+      reg({
+       tagId:'swow:quaking-fen-'+b,
+       name:'Buoyant Quaking Sphagnum & Sundew Peat-Raft ('+fb.id+')',
+       tagClass:'flora',
+       x:fb.x,y:fb.lvl-1.0,z:fb.z,r:Math.max(fb.rx,fb.rz),h:5,
+       tags:{biome:'swouterwall',zone:'sphagnum_fen'}
+      });
+     }
+    }
+   }
+
+   // Sub-ice tarn quillwort (ice_waterweed) & riffle-edge glacial sedge (tarn_sedge) in lake margins
+   {
+    const tarnRings=skey==='boreallakes'
+     ?[{x:-106,z:-14,rx:68,rz:46,lvl:12.40},{x:102,z:12,rx:78,rz:54,lvl:0.40}]
+     :skey==='morainetarn'
+     ?[{x:-16,z:-6,rx:86,rz:58,lvl:4.60}]
+     :skey==='trigemini'
+     ?[{x:0,z:4,rx:96,rz:66,lvl:2.20}]
+     :[{x:-8,z:18,rx:23,rz:18,lvl:1.40}];
+
+    for(let t=0;t<tarnRings.length;t++){
+     const tr=tarnRings[t],nW=skey==='breathvale'?24:32;
+     for(let i=0;i<nW;i++){
+      reseed(KRAND.hash(seed+180+t*29,i,1));
+      const a=(i/nW)*TAU+rr(-0.06,0.06),jit=rr(0.0,0.04);
+      let wx=0,wz=0,gy=0,found=false;
+      for(let s=0;s<=12;s++){
+       const fr=lerp(0.55,1.18,s/12)+jit;
+       const tx=tr.x+Math.cos(a)*tr.rx*fr,tz=tr.z+Math.sin(a)*tr.rz*fr;
+       const ty=Y(tx,tz);
+       if(ty<=tr.lvl+0.12&&ty>=tr.lvl-2.20){
+        wx=tx;wz=tz;gy=ty;found=true;break;
+       }
       }
-      recordPlaced('paternoster_spruce',px,py,pz,'boreal_lake',{});
-      st.paternoster_spruce++;
+      if(!found||nearCam(wx,wz,4.0))continue;
+      const wSc=rr(0.26,0.48);
+      BIO.put('sw_waterweed',[wx,gy-0.03,wz],qEuler(0,rr(0,TAU),0),[wSc*1.15,wSc,wSc*1.15],pickC(PAL.waterweed,0.03));
+      recordPlaced('ice_waterweed',wx,gy,wz,'glacial_tarn',{submerged:gy<tr.lvl});
+      st.ice_waterweed++;
+      if((skey==='boreallakes'||skey==='morainetarn')&&i%2===0){
+       const sx=wx+Math.cos(a)*1.8,sz=wz+Math.sin(a)*1.8,sy=Y(sx,sz);
+       if(sy>tr.lvl+0.08&&!nearCam(sx,sz,4.0)){
+        const tsSc=rr(0.45,0.86);
+        BIO.put('sw_tarnsedge',[sx,sy-0.03,sz],qEuler(0,rr(0,TAU),0),[tsSc*0.95,tsSc,tsSc*0.95],pickC(PAL.tarnSedge,0.04));
+        recordPlaced('tarn_sedge',sx,sy,sz,'boreal_lake',{});
+        st.tarn_sedge++;
+       }
+      }
      }
-    }else{
-     // Station 2 (morainetarn, +4,360 m treeline ecotone): sheltered stunted spruce/larch pockets below +4,378 m giving way upward
-     // to wind-sheared Creeping Stone-Pine krummholz (nwouterwall.pinemat) and flame-gold Silver-Peel Moraine Birch!
-     const auf=BIO.field('aufeis',px,pz);
-     if(auf>0.25)continue;
-     if(py<16.0&&asl<4376&&rng()<0.22*q&&free(px,pz,4.0)){
-      claim('subalpine_tree',px,pz,4.0);
-      if(KIN&&KIN.furlarch&&rng()<0.50&&dCam<NEAR_TREE_R){
+    }
+   }
+
+   // ---------------------------------------------------------------- 2. BOREAL CONIFER CANOPY, VEIL LARCH, FUR LARCH, KRUMMHOLZ, MORAINE BIRCH & WILLOW
+   if(skey==='boreallakes'||skey==='morainetarn'){
+    const cell=skey==='boreallakes'?15.5:18.5,N=Math.ceil((R*2)/cell);
+    for(let iz=0;iz<N;iz++)for(let ix=0;ix<N;ix++){
+     const cx=-R+(ix+0.5)*cell,cz=-R+(iz+0.5)*cell;
+     if(Math.hypot(cx,cz)>R*0.95)continue;
+     reseed(KRAND.cell(seed+310,ix,iz));
+     const px=cx+rr(-0.42,0.42)*cell,pz=cz+rr(-0.42,0.42)*cell;
+     if(inReserveCore(px,pz)||nearCam(px,pz,8.5))continue;
+     const py=Y(px,pz),wy=W(px,pz);
+     if(wy>-1e5&&py<=wy+0.48)continue;
+     const rk=BIO.field('rock',px,pz);
+     if(rk>0.74)continue;
+     const asl=site.baseElevM+py;
+     const dCam=BIO.lodD(px,pz);
+     const tSeed=KRAND.hash(seed+310,ix,iz);
+
+     if(skey==='boreallakes'){
+      // Dense Veil-spill boreal taiga: Tarn Spire-Spruce + Veil-Spill Tarn Larch + NWOW Fur Larch + Silver-Peel Moraine Birch & Woolly Willow
+      const wetV=BIO.field('wet',px,pz);
+      if(wetV>0.14&&rng()<0.58*q&&free(px,pz,2.6)){
+       claim('shrub',px,pz,2.6);
+       if(KIN&&KIN.woolwillow&&rng()<0.44){
+        const ww=KIN.woolwillow.make(px,py,pz,tSeed);
+        KIN.woolwillow.grow(ww,2);
+        SWOW.KIN_COUNTS.woolwillow++;
+        st.kinTotal++;
+       }else{
+        SWOW.growMoraineBirch(px,py,pz,tSeed,rr(0.85,1.18));
+        recordPlaced('moraine_birch',px,py,pz,'boreal_lake',{});
+        st.moraine_birch++;
+       }
+       continue;
+      }
+      if(rng()>0.68*q||!free(px,pz,4.4))continue;
+      claim('tree',px,pz,4.4);
+      const sc=rr(0.84,1.16);
+      const tRoll=rng();
+      if(KIN&&KIN.furlarch&&tRoll<0.34&&dCam<NEAR_TREE_R){
        const fl=KIN.furlarch.make(px,py,pz,tSeed);
        KIN.furlarch.grow(fl,2);
        SWOW.KIN_COUNTS.furlarch++;
        st.kinTotal++;
+      }else if(tRoll<0.58&&dCam<NEAR_TREE_R){
+       SWOW.growVeilLarch(px,py,pz,tSeed,sc,{});
+       recordPlaced('veil_larch',px,py,pz,'boreal_lake',{});
+       st.veil_larch++;
       }else{
-       SWOW.growSpruce(px,py,pz,tSeed,rr(0.55,0.78),{});
-       recordPlaced('paternoster_spruce',px,py,pz,'moraine_bench',{krummholzEdge:true});
+       if(dCam<NEAR_TREE_R||!IMP){
+        SWOW.growSpruce(px,py,pz,tSeed,sc,{});
+       }else{
+        BIO.impostorPut('sw_imp_trees',IMP.spruce,[px,py,pz],rr(0,TAU),sc,null);
+       }
+       recordPlaced('paternoster_spruce',px,py,pz,'boreal_lake',{});
        st.paternoster_spruce++;
       }
-     }else if(py<42.0&&rng()<0.52*q&&free(px,pz,3.0)){
-      claim('krummholz',px,pz,3.0);
-      if(KIN&&KIN.pinemat&&rng()<0.58){
-       const pm=KIN.pinemat.make(px,py,pz,tSeed);
-       KIN.pinemat.grow(pm,2);
-       SWOW.KIN_COUNTS.pinemat++;
-       st.kinTotal++;
-      }else{
-       SWOW.growMoraineBirch(px,py,pz,tSeed,rr(0.68,0.98));
-       recordPlaced('moraine_birch',px,py,pz,'moraine_bench',{});
-       st.moraine_birch++;
+     }else{
+      // Station 2 (morainetarn, +4,360 m treeline ecotone): sheltered stunted spruce/larch pockets giving way upward
+      // to Creeping Stone-Pine krummholz, Rock-Flour Felt Willow & flame-gold Silver-Peel Moraine Birch!
+      const auf=BIO.field('aufeis',px,pz);
+      if(auf>0.25)continue;
+      if(py<16.0&&asl<4376&&rng()<0.22*q&&free(px,pz,4.0)){
+       claim('subalpine_tree',px,pz,4.0);
+       if(KIN&&KIN.furlarch&&rng()<0.50&&dCam<NEAR_TREE_R){
+        const fl=KIN.furlarch.make(px,py,pz,tSeed);
+        KIN.furlarch.grow(fl,2);
+        SWOW.KIN_COUNTS.furlarch++;
+        st.kinTotal++;
+       }else{
+        SWOW.growSpruce(px,py,pz,tSeed,rr(0.55,0.78),{});
+        recordPlaced('paternoster_spruce',px,py,pz,'moraine_bench',{krummholzEdge:true});
+        st.paternoster_spruce++;
+       }
+      }else if(py<42.0&&rng()<0.52*q&&free(px,pz,3.0)){
+       claim('krummholz',px,pz,3.0);
+       const kRoll=rng();
+       if(KIN&&KIN.pinemat&&kRoll<0.48){
+        const pm=KIN.pinemat.make(px,py,pz,tSeed);
+        KIN.pinemat.grow(pm,2);
+        SWOW.KIN_COUNTS.pinemat++;
+        st.kinTotal++;
+       }else if(kRoll<0.74){
+        SWOW.growMoraineWillow(px,py,pz,tSeed,rr(0.75,1.15));
+        recordPlaced('moraine_willow',px,py,pz,'moraine_bench',{});
+        st.moraine_willow++;
+       }else{
+        SWOW.growMoraineBirch(px,py,pz,tSeed,rr(0.68,0.98));
+        recordPlaced('moraine_birch',px,py,pz,'moraine_bench',{});
+        st.moraine_birch++;
+       }
       }
      }
     }
    }
-  }
 
   // ---------------------------------------------------------------- 3. KFROST SORTED STONE RINGS, LUNGCUSHION DOMES, GLASSBELL, HEATH & SUNBLOOD CRUSTS
   {
@@ -276,14 +317,20 @@
     const cSeed=KRAND.hash(seed+510,ix,iz);
 
     // Above < 0.60 atm lethal hypoxia ceiling (upper Breath-Vale headwall!): ZERO vascular plants!
-    // Endolithic sunblood_crust survives down to 0.58 atm (~6,550 m ASL); above 0.58 atm is 100% airless barren megabreccia!
+    // Endolithic sunblood_crust & rime_crust survive down to 0.58 atm (~6,550 m ASL); above 0.58 atm is 100% airless barren megabreccia!
     if(pAtm<SWOW_PHYS.HYPOXIA_LETHAL_ATM){
      const sb=SWOW_PHYS.sunbloodViableAt(asl,Math.max(0.5,rk));
      if(sb.viable&&rng()<0.64*q){
       const crSc=rr(0.45,1.05);
-      BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
-      recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
-      st.sunblood_crust++;
+      if(rng()<0.38){
+       BIO.put('sw_rimecrust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.rimeCrust,0.03));
+       recordPlaced('rime_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
+       st.rime_crust++;
+      }else{
+       BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
+       recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
+       st.sunblood_crust++;
+      }
      }
      if(rng()<0.18*q){
       const bSc=rr(0.9,2.2);
@@ -304,13 +351,19 @@
      }
     }
 
-    // Steep megabreccia crags & erratics: sunblood_crust (Belt C & high Belt B) + copperglacier rock lichen
+    // Steep megabreccia crags & erratics: sunblood_crust & rime_crust (Belt C & high Belt B) + copperglacier rock lichen
     if(rk>0.46){
      if((skey==='trigemini'||skey==='breathvale'||(skey==='morainetarn'&&asl>4372))&&rng()<0.56*q){
       const crSc=rr(0.42,0.96);
-      BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
-      recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{});
-      st.sunblood_crust++;
+      if(rng()<0.38){
+       BIO.put('sw_rimecrust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.rimeCrust,0.03));
+       recordPlaced('rime_crust',px,py,pz,'megabreccia_crag',{});
+       st.rime_crust++;
+      }else{
+       BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
+       recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{});
+       st.sunblood_crust++;
+      }
      }else if(KIN&&KIN.lichen&&rng()<0.55*q){
       const lc=KIN.lichen.make(px,py,pz,cSeed);
       KIN.lichen.grow(lc,2);
@@ -325,7 +378,7 @@
      continue;
     }
 
-    // Belt B & Belt C floor (+4,200..+6,460 m, P >= 0.60 atm): lungcushion O2 bellows domes, glassbell ice-gentians & alpine cushions
+    // Belt B & Belt C floor (+4,200..+6,460 m, P >= 0.60 atm): lungcushion O2 domes, glassbell, aufeis_saxifrage, trigemini_poppy, frost_avens & breath_moss
     if(skey!=='boreallakes'){
      const lcPhys=SWOW_PHYS.lungcushionAt(asl,0.88,0.30);
      if(lcPhys.viable&&rng()<(skey==='trigemini'?0.48:skey==='breathvale'?0.42:0.32)*q){
@@ -337,6 +390,33 @@
       SWOW.putGlassbell(px+rr(-0.4,0.4),py,pz+rr(-0.4,0.4),KRAND.hash(cSeed,2,1),rr(0.85,1.28));
       recordPlaced('glassbell',px,py,pz,'frost_polygons',{});
       st.glassbell++;
+     }
+     if((auf>0.04||wetV>0.14)&&rng()<0.30*q){
+      const axSc=rr(0.16,0.32);
+      BIO.put('sw_aufeis_sax',[px+rr(-0.3,0.3),py-0.02,pz+rr(-0.3,0.3)],qEuler(0,rr(0,TAU),0),[axSc*1.2,axSc,axSc*1.2],C(PAL.aufeisSax[0]));
+      BIO.put('sw_aufeis_bud',[px,py+axSc*0.42,pz],qEuler(0,rr(0,TAU),0),[0.08,0.12,0.08],C(PAL.aufeisSax[2]));
+      recordPlaced('aufeis_saxifrage',px,py,pz,'frost_polygons',{});
+      st.aufeis_saxifrage++;
+     }
+     if(polyW>0.18&&rng()<0.34*q){
+      const avSc=rr(0.24,0.48);
+      BIO.put('sw_avens',[px+rr(-0.3,0.3),py-0.02,pz+rr(-0.3,0.3)],qEuler(0,rr(0,TAU),0),[avSc*1.4,avSc*0.6,avSc*1.4],C(PAL.frostAvens[0]));
+      BIO.put('sw_avens_plume',[px,py+avSc*0.36,pz],qEuler(0,rr(0,TAU),0),[0.08,0.14,0.08],C(PAL.frostAvens[2]));
+      recordPlaced('frost_avens',px,py,pz,'frost_polygons',{});
+      st.frost_avens++;
+     }
+     if((skey==='trigemini'||skey==='breathvale')&&rng()<0.28*q){
+      const bmSc=rr(0.24,0.52);
+      BIO.put('sw_breathmoss',[px+rr(-0.35,0.35),py-0.02,pz+rr(-0.35,0.35)],qEuler(0,rr(0,TAU),0),[bmSc,bmSc*0.48,bmSc],pickC(PAL.breathMoss,0.03));
+      recordPlaced('breath_moss',px,py,pz,'hypoxic_pass',{});
+      st.breath_moss++;
+     }
+     if((skey==='trigemini'||skey==='morainetarn')&&rk>0.16&&rng()<0.28*q){
+      const ppSc=rr(0.18,0.34);
+      BIO.put('sw_icepoppy',[px,py-0.02,pz],qEuler(0,rr(0,TAU),0),[ppSc,ppSc,ppSc],C(PAL.icePoppy[0]));
+      BIO.put('sw_poppy_cup',[px,py+ppSc*0.52,pz],qEuler(0.08,rr(0,TAU),0),[ppSc*0.48,ppSc*0.52,ppSc*0.48],C(PAL.icePoppy[1+(ix&1)]));
+      recordPlaced('trigemini_poppy',px,py,pz,'hypoxic_pass',{});
+      st.trigemini_poppy++;
      }
      if(KIN&&KIN.cushion&&rng()<0.30*q){
       const cu=KIN.cushion.make(px+rr(-0.5,0.5),py,pz+rr(-0.5,0.5),KRAND.hash(cSeed,3,1));

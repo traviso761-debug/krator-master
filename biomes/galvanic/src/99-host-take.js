@@ -2,7 +2,7 @@
 // The checks are the plan's invariants (PLAN.md section 16, G4), each with a negative: the masts stand in acid water, nothing native grows where the acid
 // never reaches and no Rift tree where it does, the living skins keep above the flood line the store can bridge, every jar lies below the year's highest
 // water, the terraces lie where the stream's pH has crossed 2.8, nothing glows, the sea stands at the season's level.
-const gh=(x,z,dy)=>terrainH(x,z)+(dy==null?0:dy);
+const gh=(x,z,dy)=>Math.max(terrainH(x,z),typeof DRAWN_H==='function'?DRAWN_H(x,z):terrainH(x,z))+(dy==null?0:dy);
 const look=(cx,cz,dyc,tx,tz,dyt)=>[cx,gh(cx,cz,dyc),cz,tx,gh(tx,tz,dyt),tz];
 // the views: station 1's own; stations 2 and 3 theirs from their shapes (a jar's view at the jar nearest the page's centre)
 const nearJar=()=>{let b=null;for(const r of GALV.PLACED)if(r[0]==='jar'&&(!b||Math.hypot(r[1],r[3])<Math.hypot(b[1],b[3])))b=r;return b||['jar',0,0,0];};
@@ -39,6 +39,13 @@ const SP_AT=(x,z)=>{const q=ORE.F.at(x,z),d=q.s>ORE.sx?Math.hypot(q.d,q.s-ORE.sx
 const FLOODY=r=>FLOOD_T(OVER(r[1],r[2],r[3]));   /* a placed record's flood days, read against the site's datum */
 const HCHK={
  placed(st){const need=['runners','crusts','masts','reefs','jars'],zero=need.filter(k=>!(st&&st[k]>0));return{ok:!zero.length,detail:zero.length?'none: '+zero.join(', '):need.map(k=>k+' '+st[k]).join(', ')};},
+ // all 18 electro-trophic species across the 5 guilds (16 on upland gossan, where marine brine towers and shunts stay 0)
+ guilds(st,sk){const brineOnly={cathodetower:1,brineshunt:1},want=GALV.SPECIES.map(s=>s.key).filter(k=>sk!=='gossan'||!brineOnly[k]);
+  const miss=want.filter(k=>!(st&&st[k]>0)),leak=sk==='gossan'?['cathodetower','brineshunt'].filter(k=>st&&st[k]>0):[];
+  return{ok:!miss.length&&!leak.length,detail:miss.length?'missing: '+miss.join(', '):leak.length?'brine species on hill: '+leak.join(', '):want.length+' native species placed ('+(sk==='gossan'?'0 marine brine forms on upland hill':'all 18 active')+')'};},
+ // low/moderate stature (0.05-3.2 m millennial cathodic accretion; no tall trees inside the acid zone)
+ stature(R){const bad=R.filter(r=>!(r[6]>0&&r[6]<=3.2));let mx=0;for(const r of R)if(r[6]>mx)mx=r[6];
+  return{ok:R.length>0&&!bad.length,detail:bad.length?bad.length+' over 3.2 m (first '+bad[0][0]+' '+bad[0][6]+' m)':R.length+' colonies, max stature '+mx.toFixed(2)+' m (<= 3.2 m)'};},
  // the masts stand in acid water (pH under 4, in the stream: GALV_PHYS.stream)
  masts(R){const bad=R.filter(r=>r[0]==='mast'&&!(PH_AT(r[1],r[3])<4&&waterH(r[1],r[3])>r[2]));const n=R.filter(r=>r[0]==='mast').length;
   return{ok:n>0&&!bad.length,detail:bad.length?bad.length+' of '+n+' out of acid water (first at '+bad[0].slice(1,4).map(v=>v|0)+')':n+' masts, all in water under pH 4'};},
@@ -76,6 +83,9 @@ const HCHK={
  shelf(level){const a=SITE.sea+DP.shelf[0],b=SITE.sea+DP.shelf[1];return{ok:level>a&&level<b,detail:'the brine at '+(+level).toFixed(2)+' m on the shelf\'s '+a.toFixed(1)+' to '+b.toFixed(1)+' m'};},
  // station 3: no battery life on the iron hat (its sulfides are leached: no couple)
  hat(P){const bad=P.filter(p=>/^biome:gv/.test(p[3])&&HAT_AT(p[0],p[2])>.5);return{ok:!bad.length,detail:bad.length?bad.length+' battery items on the iron hat (first '+bad[0][3]+')':'nothing of the battery\'s on the iron hat'};},
+ // station 3: gossanseep collars sit strictly at the wet redox toe below the gossan water-table line, never on the dry cap
+ gossanToe(R){const G0=R.filter(r=>r[0]==='gossanseep'),bad=G0.filter(r=>r[3]<HILL.zl-6||HAT_AT(r[1],r[3])>=.12||PH_AT(r[1],r[3])>=4.0);
+  return{ok:G0.length>0&&!bad.length,detail:bad.length?bad.length+' gossanseep collars off the wet redox toe':G0.length+' gossanseep collars strictly at the wet redox toe'};},
  // station 3: the seeps lie where the water table's swing reaches the surface (flooded 1-364 days a year on the slope)
  seeps(S){const bad=S.filter(m=>{const d=FLOOD_T(OVER(m.x,terrainH(m.x,m.z),m.z));return d<=0||d>=365;});
   return{ok:S.length>0&&!bad.length,detail:bad.length?bad.length+' seeps off the table\'s line (first at '+bad[0].x+','+bad[0].z+')':S.length+' seeps, each where the table reaches the surface ('+S.map(m=>FLOOD_T(OVER(m.x,terrainH(m.x,m.z),m.z))).join(', ')+' days a year)'};},
@@ -83,10 +93,12 @@ const HCHK={
  sp(top,far){return{ok:top<-.15&&top>-.8&&far>-.06,detail:'over the hat '+top.toFixed(3)+' V, 800 m off '+far.toFixed(3)+' V'};},
  // station 3: the table at the season's level (the flood's datum, as the sea on the strand)
  table(level){const want=GALV_PHYS.level(DAY,{amp:SWING});return{ok:Math.abs(level-want)<1e-6,detail:'the table '+(+level).toFixed(3)+' m off its mean (day '+DAY+': '+want.toFixed(3)+')'};},
- camerasOut(C){const bad=C.filter(c=>c.y<terrainH(c.x,c.z)+.5);return{ok:!bad.length,detail:bad.length?'under the ground: '+bad.map(c=>c.view).join(', '):C.length+' cameras above the ground'};}};
+ camerasOut(C){const bad=C.filter(c=>c.y<Math.max(terrainH(c.x,c.z),typeof DRAWN_H==='function'?DRAWN_H(c.x,c.z):terrainH(c.x,c.z))+.5);return{ok:!bad.length,detail:bad.length?'under the ground: '+bad.map(c=>c.view).join(', '):C.length+' cameras above the ground'};}};
 const litMats=()=>{const out=[];scene.traverse(o=>{if(!o.isMesh||o.userData.farField)return;const m=o.material;if(!m||(o.userData.sky))return;(Array.isArray(m)?m:[m]).forEach(x=>{if(x.isMeshStandardMaterial||x.isMeshLambertMaterial||x.isMeshPhongMaterial)out.push(x);});});return out;};
 function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P=instPoints(),G=GALV.PLACED;
  add('the battery\'s life placed',HCHK.placed(window._station));
+ add('all electro-trophic guilds placed',HCHK.guilds(window._station,SKEY));
+ add('native stature within 0.05-3.2 m',HCHK.stature(G));
  add('the masts stand in acid water (pH under 4)',HCHK.masts(G));
  add('the battery on acid ground, the Rift\'s trees off it',HCHK.acidLine(P,window._kinTrees));
  add('living skins above the flood line the store bridges',HCHK.floodLine(G));
@@ -99,18 +111,20 @@ function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P
   add('the brine on the shelf in its season (the bathtub ring)',HCHK.shelf(SEA_LEVEL));
   add('the terraces into the Deep meet their flow',HCHK.noClimb(STREAMS.filter(S=>{const p=S.F.point(S.F.L);return Math.hypot(p[0]-DP.x,p[1]-DP.z)<DP.r*1.05;})));
   add('the streams into the Deep reach its brine',HCHK.inDeep(STREAMS.map(S=>S.F.point(S.F.L)).filter(p=>Math.hypot(p[0]-DP.x,p[1]-DP.z)<DP.r*1.05)));}
- if(ORE){const hp=ORE.F.point(ORE.sx*.5),q=ORE.F.point(ORE.sx*.5);add('no battery life on the iron hat',HCHK.hat(P));add('the seeps on the line of the water table',HCHK.seeps(SEEPS));
+ if(ORE){const hp=ORE.F.point(ORE.sx*.5),q=ORE.F.point(ORE.sx*.5);add('no battery life on the iron hat',HCHK.hat(P));add('gossan seep collars strictly at the wet redox toe',HCHK.gossanToe(G));add('the seeps on the line of the water table',HCHK.seeps(SEEPS));
   add('the self-potential over the ore (the geobattery)',HCHK.sp(SP_AT(hp[0],hp[1]),SP_AT(q[0]+800,q[1])));}
  add('the tidal pump on the giant\'s clock (ATMOS.libration)',HCHK.tide(window._tide));
  add('preset cameras above the ground',HCHK.camerasOut(Object.keys(VIEWS).map(k=>({view:k,x:VIEWS[k][0],y:VIEWS[k][1],z:VIEWS[k][2]}))));
  return R;}
 function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,detail:r.detail});
  add('no masts',HCHK.placed(Object.assign({},window._station,{masts:0})));
- {const S=STREAMS[0],p=S.F.point(10);add('a mast on dry ground',HCHK.masts([['mast',p[0]+300,terrainH(p[0]+300,p[1]),p[1],1]]));}
+ add('a missing electro-trophic guild species',HCHK.guilds(Object.assign({},window._station,{vitriolmat:0}),SKEY));
+ add('a 12 m tree inside the acid circuit',HCHK.stature([['mast',0,0,0,1,'stream',12]]));
+ {const S=STREAMS[0],p=S.F.point(10);add('a mast on dry ground',HCHK.masts([['mast',p[0]+300,terrainH(p[0]+300,p[1]),p[1],1,'stream',.8]]));}
  add('a crust on the hills',HCHK.acidLine([[0,0,-2400,'biome:gvcrust']],[]));
  {const M0=MOUNDS[0]||SEEPS[0];add('a Rift tree beside a spring',HCHK.acidLine([],[[M0.x+M0.r,M0.z]]));}
- add('a living reef drowned 200 days a year',HCHK.floodLine([['reef',0,DATUM(0,0)-CUT(0,0)-.2,0,1]]));
- add('a jar above the highest water',HCHK.jars([['jar',0,DATUM(0,0)-CUT(0,0)+SWING+.2,0,1]]));
+ add('a living reef drowned 200 days a year',HCHK.floodLine([['reef',0,DATUM(0,0)-CUT(0,0)-.2,0,1,'terrace',1.2]]));
+ add('a jar above the highest water',HCHK.jars([['jar',0,DATUM(0,0)-CUT(0,0)+SWING+.2,0,1,'flood',.2]]));
  add('a terrace at the spring',HCHK.terraces([Object.assign({},STREAMS[0],{T:[{s0:0,s1:20,y:0,w:8}]})]));
  add('a glowing material',HCHK.noGlow([new THREE.MeshStandardMaterial({emissive:0x404020})]));
  if(SITE.shore!==false)add('the sea at the wrong season',HCHK.sea(SITE.sea+GALV_PHYS.level(DAY+180)));
@@ -118,6 +132,8 @@ function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,deta
  if(SITE.smokers){const c=CHIMNEYS[0];add('a chimney 2 m in the air',HCHK.chimneys([Object.assign({},c,{y0:c.y0+2.3})]));
   add('a steam column over the cold strand',HCHK.steam([[DP.x,SEA_LEVEL,DP.z-DP.r-500,'steam']]));add('the brine over the rim',HCHK.shelf(SITE.sea+DP.shelf[1]+2));add('a brook ending on the dry shelf',HCHK.inDeep([[800,-280]]));{const S=STREAMS[0];if(S.T.length)add('a last tread sunk 0.7 m under its flow',HCHK.noClimb([Object.assign({},S,{T:S.T.slice(0,-1).concat([Object.assign({},S.T[S.T.length-1],{y:S.T[S.T.length-1].y-.7})])})]));}}
  if(ORE){const hp=ORE.F.point(ORE.sx*.5);add('a crust on the iron hat',HCHK.hat([[hp[0],terrainH(hp[0],hp[1]),hp[1],'biome:gvcrust']]));
+  add('a gossan seep collar on the dry iron hat',HCHK.gossanToe([['gossanseep',hp[0],terrainH(hp[0],hp[1]),hp[1],1,'hat',.4]]));
+  add('a deep-brine tower on the upland hill',HCHK.guilds(Object.assign({},window._station,{cathodetower:2}),'gossan'));
   {const p=ORE.F.point(Math.max(0,ORE.sx-260));add('a seep up the hill',HCHK.seeps([{x:p[0]+60,z:p[1],r:3}]));}
   add('a self-potential with no ore under it',HCHK.sp(GALV_PHYS.sp(0,{ehDeep:2}),0));}
  add('a pump a quarter-day out',HCHK.tide(window._tide?{t:window._tide.t,pump:GALV_PHYS.tide(window._tide.t+.25)+(Math.abs(GALV_PHYS.tide(window._tide.t+.25)-window._tide.pump)<1e-6?.5:0),peakHour:0}:null));
@@ -142,7 +158,7 @@ const HINT=SKEY==='deep'?"Station 2 of the Rift battery, the Deep (scale model 5
  "the vent's crater (the Deep) full of hot metal brine. The life lives on the current between pyrite and sphalerite: sulfur runners, wire crusts, brass masts, cell reefs, "+
  "store jars on the flood line. Day "+DAY+" (?day=0-364 moves the sea and the jars). Once a day, at the top of the giant's nod, the tidal pump opens the ore: the springs rise and the current swells to 1.6x (the inspector shows it). Nothing glows. The Rift's baobabs and dragon trees on the hills, past the acid.";
 KHOST.take({build:'galvanic'+(SKEY==='strand'?'':'-'+SKEY),title:'Krator biome — the Rift battery: '+SITE.name,hint:HINT,
- scene,camera,renderer,ground:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,
+ scene,camera,renderer,ground:typeof DRAWN_H==='function'?DRAWN_H:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,
  clock:{hour:ATMOS.SKY.viewHour},draw:MIRROR?()=>{MIRROR.update();SKY.draw();}:SKY.draw,
  inspect:describe,stats:()=>'inst '+window._instances,
  layers:{'flora':{match:o=>!!(o.userData&&o.userData.biome)},'structures':{match:o=>!!(o.userData&&o.userData.host)},'rings':{objects:()=>[giantRing]}},
