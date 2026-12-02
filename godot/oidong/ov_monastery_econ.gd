@@ -71,6 +71,40 @@ const CARAVAN_TRADE := {
 	},
 }
 
+# Special event caravans: Gifts of Fealty (tribute from subordinate houses/hamlets) & Gifts of Esteem (sovereign patrons)
+const SPECIAL_CARAVAN_EVENTS := {
+	"gifts_of_fealty": {
+		"name": "Gifts of Fealty Tribute Train",
+		"kind": "fealty",
+		"donors": [
+			"Oidong Valley Hamlets (Shingkha & Serpo)", "Keepwell at Talia",
+			"White Gills Hermitage", "Singing Gjar Outpost", "Qiblai Eighth-Order Treasury",
+		],
+		"period_h": 36.0, "phase_h": 8.0, "beasts": 6, "beast_proto": "yak", "cart_proto": "hl_rep_wagon",
+		"in": {"barley": 80.0, "butter": 35.0, "lamp_oil": 40.0, "yak_wool": 30.0, "bark_paper": 25.0},
+		"tribute_silver": 420.0,
+		"news_region": "oidong_valley",
+		"news_summary": "Tribute census, White Gills crossing rumours, and Qiblai eighth-order revenue share delivered in fealty.",
+	},
+	"gifts_of_esteem": {
+		"name": "Gifts of Esteem Diplomatic Train",
+		"kind": "esteem",
+		"donors": [
+			"Xanadu Prismatic Orders", "Yuni Geomancers (via Shingkha Lodge)",
+			"Skywatch Observatory Priory", "Izani Imperial Chancery",
+			"Hykkousoi Archon of Ys", "Dalab Genepriests",
+		],
+		"period_h": 48.0, "phase_h": 14.0, "beasts": 5, "beast_proto": "horse", "cart_proto": "xanadu_court_palanquin",
+		"in": {"incense": 32.0, "pine_ink": 24.0, "tea_bricks": 30.0, "relic_seals": 6.0},
+		"tribute_silver": 650.0,
+		"news_region": "xanadu_prismatic",
+		"news_summary": "Sovereign & Prismatic Order envoy delivered Gifts of Esteem with diplomatic dispatches and trade assurances.",
+	},
+}
+
+# Printing House chapterhouse dispatch destinations (ROOMS.md §2.2 + Qiblai)
+const CHAPTERHOUSE_CRATES := ["Yuni", "Iziz", "Dalab", "Ys", "Verge", "Keepwell", "Qiblai"]
+
 # Economic depots & workshops in the monastery's page frame
 const DEPOT_DEFS := {
 	"caravanserai": {"name": "The Caravanserai", "kind": "serai", "pos": Vector3(148.0, -7.5, -172.0), "bay": Vector3(140.0, -7.5, -162.0), "cap": 900.0},
@@ -120,6 +154,11 @@ var caravans: Array = []
 var clock_min := 780.0  # starts at 13:00 day 0
 var _slice_acc := 0.0
 var _vloader: RefCounted = null
+var ops_wing: Node3D = null # optional ov_monastery_ops.gd receiver for caravan news & special events
+var special_event_log: Array = []
+var info_trade_log: Array = []
+var qiblai_remit_accum_h := 0.0
+var _crate_seq := 0
 
 var metrics := {
 	"loaded": false,
@@ -131,6 +170,13 @@ var metrics := {
 	"caravan_arrivals": 0,
 	"caravan_trades": 0,
 	"caravan_departures": 0,
+	"gifts_of_fealty_received": 0,
+	"gifts_of_esteem_received": 0,
+	"qiblai_revenue_shares": 0,
+	"qiblai_silver_received": 0.0,
+	"info_trades_completed": 0,
+	"expeditions_outfitted": 0,
+	"chapterhouse_crates_sent": 0,
 	"sutras_printed": 0.0,
 	"chronicles_printed": 0.0,
 	"meals_served": 0.0,
@@ -299,13 +345,45 @@ func _spawn_initial_caravans() -> void:
 		var state := "approach" if i == 0 else ("docked" if i == 1 else "away")
 		var start_m := clock_min - (8.0 if i == 0 else 25.0)
 		var cv := {
-			"id": cid, "name": str(spec["name"]), "spec": spec, "lane": i,
+			"id": cid, "name": str(spec["name"]), "spec": spec, "lane": i, "special": "",
 			"state": state, "state_min": start_m, "next_min": clock_min + float(spec["phase_h"]) * 60.0,
 			"traded": false, "animals": animals, "positions": [],
 		}
 		caravans.append(cv)
 		if state == "docked":
 			metrics["caravan_arrivals"] = int(metrics["caravan_arrivals"]) + 1
+
+	# Register the two special event caravans (Gifts of Fealty & Gifts of Esteem)
+	var sp_idx := keys.size()
+	for ev_id: String in SPECIAL_CARAVAN_EVENTS.keys():
+		var spec: Dictionary = SPECIAL_CARAVAN_EVENTS[ev_id]
+		var animals: Array = []
+		var n_b := int(spec["beasts"])
+		for b in range(n_b):
+			var col := "carts-sleds" if b == n_b - 1 else "fauna"
+			var pkey := str(spec["cart_proto"]) if b == n_b - 1 else str(spec["beast_proto"])
+			var nd := _make_vehicle_node(col, pkey, "SpecialCaravan_%s_%d" % [ev_id, b])
+			nd.visible = false
+			animals.append(nd)
+		caravans.append({
+			"id": ev_id, "name": str(spec["name"]), "spec": spec, "lane": sp_idx, "special": str(spec["kind"]),
+			"donor_idx": 0, "state": "away", "state_min": clock_min,
+			"next_min": clock_min + float(spec["phase_h"]) * 60.0,
+			"traded": false, "animals": animals, "positions": [],
+		})
+		sp_idx += 1
+
+
+## Trigger a Gifts of Fealty or Gifts of Esteem special event caravan immediately (starts approaching on the road)
+func trigger_special_caravan(event_id: String) -> bool:
+	for cv_v: Variant in caravans:
+		var cv: Dictionary = cv_v
+		if str(cv["id"]) == event_id:
+			cv["state"] = "approach"
+			cv["state_min"] = clock_min
+			cv["traded"] = false
+			return true
+	return false
 
 
 func step(dt_sec: float, sim_min_per_sec: float = 0.5) -> void:
@@ -401,11 +479,62 @@ func _step_economy_slice(dt_min: float) -> void:
 		var ratio := clampf(float(stock_ema[g]) / maxf(1.0, h), PRICE_MIN, PRICE_MAX)
 		prices[g] = float(BASE_PRICE[g]) * ratio
 
-	# 4. Dispatch idle carts
+	# 4. Qiblai 8-Orders Revenue Share (the Order of Historians is one of the 8 Orders of Qiblai; remitted every 12 h)
+	qiblai_remit_accum_h += dt_h
+	if qiblai_remit_accum_h >= 12.0:
+		qiblai_remit_accum_h -= 12.0
+		var share := 185.0
+		money["treasury"] = float(money["treasury"]) + share
+		money["revenue"] = float(money["revenue"]) + share
+		metrics["qiblai_revenue_shares"] = int(metrics["qiblai_revenue_shares"]) + 1
+		metrics["qiblai_silver_received"] = float(metrics["qiblai_silver_received"]) + share
+		if ops_wing != null and ops_wing.has_method("ingest_qiblai_remittance"):
+			ops_wing.call("ingest_qiblai_remittance", share)
+
+	# 5. Dispatch idle carts
 	for ct_v: Variant in carts:
 		var ct: Dictionary = ct_v
 		if str(ct["state"]) in ["idle_serai", "idle_home"]:
 			_dispatch_idle_cart(ct)
+
+
+## Trade curated intelligence (SEEN / INFERRED dossiers from ov_monastery_ops.gd) to visiting delegates
+## (Xanadu Prismatic Orders, Qiblai delegates, Yuni Geomancers, Skywatch, Izani/Hykkousoi) in exchange for
+## silver and/or rare goods — strictly booked into the closed double-entry ledger (0.000000 residual).
+func trade_information_with_delegate(delegate_id: String, dossier_summary: String, silver_gain: float = 120.0, goods_in: Dictionary = {}) -> Dictionary:
+	var serai_stk: Dictionary = (depots["caravanserai"] as Dictionary)["stock"]
+	if silver_gain > 0.0:
+		money["treasury"] = float(money["treasury"]) + silver_gain
+		money["revenue"] = float(money["revenue"]) + silver_gain
+	for g: String in goods_in.keys():
+		if not serai_stk.has(g):
+			continue
+		var qty := float(goods_in[g])
+		if qty > 0.0:
+			serai_stk[g] = float(serai_stk[g]) + qty
+			(ledger["imported"] as Dictionary)[g] = float((ledger["imported"] as Dictionary)[g]) + qty
+	metrics["info_trades_completed"] = int(metrics["info_trades_completed"]) + 1
+	var rec := {"delegate": delegate_id, "dossier": dossier_summary, "silver": silver_gain, "goods": goods_in.duplicate(), "clock_min": clock_min}
+	info_trade_log.append(rec)
+	if info_trade_log.size() > 80:
+		info_trade_log.pop_front()
+	return rec
+
+
+## Outfit a global expedition with real monastery provisions (strictly booked in ledger["consumed"])
+func outfit_expedition(exp_id: String, provisions: Dictionary = {"tsampa": 4.0, "butter_tea": 3.0, "chronicles": 1.0}) -> bool:
+	var ref_stk: Dictionary = (depots["refectory"] as Dictionary)["stock"]
+	var prt_stk: Dictionary = (depots["printing_house"] as Dictionary)["stock"]
+	var asm_stk: Dictionary = (depots["assembly"] as Dictionary)["stock"]
+	for g: String in provisions.keys():
+		var need := float(provisions[g])
+		var src := ref_stk if g in ["tsampa", "butter_tea"] else (prt_stk if g in ["sutras", "chronicles"] else asm_stk)
+		var take := minf(float(src.get(g, 0.0)), need)
+		if take > 0.0:
+			src[g] = float(src[g]) - take
+			(ledger["consumed"] as Dictionary)[g] = float((ledger["consumed"] as Dictionary)[g]) + take
+	metrics["expeditions_outfitted"] = int(metrics["expeditions_outfitted"]) + 1
+	return true
 
 
 func _dispatch_idle_cart(ct: Dictionary) -> void:
@@ -555,6 +684,31 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 	var spec: Dictionary = cv["spec"]
 	var serai_stk: Dictionary = (depots["caravanserai"] as Dictionary)["stock"]
 	var imports: Dictionary = spec["in"]
+	var sp_kind := str(cv.get("special", ""))
+	if sp_kind != "":
+		# Gifts of Fealty / Gifts of Esteem: zero-cost tribute/gift imports + silver endowment (strictly closed ledger!)
+		for g: String in imports.keys():
+			var qty := float(imports[g])
+			serai_stk[g] = float(serai_stk[g]) + qty
+			(ledger["imported"] as Dictionary)[g] = float((ledger["imported"] as Dictionary)[g]) + qty
+		var silver := float(spec.get("tribute_silver", 0.0))
+		if silver > 0.0:
+			money["treasury"] = float(money["treasury"]) + silver
+			money["revenue"] = float(money["revenue"]) + silver
+		var donors: Array = spec.get("donors", ["Allied House"])
+		var di := int(cv.get("donor_idx", 0))
+		var donor := str(donors[di % donors.size()])
+		cv["donor_idx"] = di + 1
+		if sp_kind == "fealty":
+			metrics["gifts_of_fealty_received"] = int(metrics["gifts_of_fealty_received"]) + 1
+		elif sp_kind == "esteem":
+			metrics["gifts_of_esteem_received"] = int(metrics["gifts_of_esteem_received"]) + 1
+		special_event_log.append({"kind": sp_kind, "donor": donor, "silver": silver, "clock_min": clock_min})
+		if ops_wing != null and ops_wing.has_method("ingest_caravan_news"):
+			ops_wing.call("ingest_caravan_news", str(cv["id"]), "%s from %s: %s" % [str(spec["name"]), donor, str(spec.get("news_summary", ""))], str(spec.get("news_region", "oidong")), "high")
+		metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
+		return
+
 	var exports: Array = spec["out"]
 	# Book imports into Caravanserai & ledger["imported"]
 	for g: String in imports.keys():
@@ -575,6 +729,11 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 			var rev := take * float(prices[g]) * 1.15
 			money["treasury"] = float(money["treasury"]) + rev
 			money["revenue"] = float(money["revenue"]) + rev
+			if g in ["sutras", "chronicles"]:
+				_crate_seq += 1
+				metrics["chapterhouse_crates_sent"] = int(metrics["chapterhouse_crates_sent"]) + 1
+	if ops_wing != null and ops_wing.has_method("ingest_caravan_news"):
+		ops_wing.call("ingest_caravan_news", str(cv["id"]), "%s docked at Caravanserai with regional road & market news." % str(cv["name"]), "oidong_trade_corridor", "normal")
 	metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 
 
