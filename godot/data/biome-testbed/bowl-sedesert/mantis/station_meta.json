@@ -42,14 +42,14 @@
   ],
   "stats": {
     "items": 29,
-    "instances": 22009,
-    "buckets": 5,
-    "triangles": 116159,
-    "materials": 37,
+    "instances": 22010,
+    "buckets": 6,
+    "triangles": 116417,
+    "materials": 38,
     "textures": 28,
     "records": 84,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-11-27"
+  "exported": "2026-12-02"
 }

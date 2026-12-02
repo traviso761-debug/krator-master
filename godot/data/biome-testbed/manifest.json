@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-11-27T20:25:50",
+  "generated": "2026-12-02T12:47:10",
   "biome_count": 15,
   "station_count": 69,
   "biomes": [
@@ -76,10 +76,10 @@
           "landform": "pedestal",
           "stats": {
             "items": 29,
-            "instances": 22009,
-            "buckets": 5,
-            "triangles": 116159,
-            "materials": 37,
+            "instances": 22010,
+            "buckets": 6,
+            "triangles": 116417,
+            "materials": 38,
             "textures": 28,
             "records": 84,
             "errors": 0
@@ -153,10 +153,10 @@
           "landform": "hoodoo",
           "stats": {
             "items": 82,
-            "instances": 18345,
+            "instances": 18343,
             "buckets": 10,
             "triangles": 125441,
-            "materials": 43,
+            "materials": 46,
             "textures": 31,
             "records": 180,
             "errors": 0
@@ -216,9 +216,9 @@
           "stats": {
             "items": 22,
             "instances": 1146,
-            "buckets": 3,
-            "triangles": 5970,
-            "materials": 27,
+            "buckets": 4,
+            "triangles": 10762,
+            "materials": 28,
             "textures": 20,
             "records": 40,
             "errors": 0
@@ -280,7 +280,7 @@
             "instances": 257,
             "buckets": 0,
             "triangles": 0,
-            "materials": 37,
+            "materials": 38,
             "textures": 28,
             "records": 9,
             "errors": 0
@@ -685,7 +685,7 @@
             "items": 7,
             "instances": 1413,
             "buckets": 4,
-            "triangles": 68184,
+            "triangles": 101146,
             "materials": 132,
             "textures": 4,
             "records": 48,
@@ -1486,10 +1486,10 @@
           "landform": "breccia",
           "stats": {
             "items": 155,
-            "instances": 38088,
+            "instances": 38080,
             "buckets": 24,
             "triangles": 81450,
-            "materials": 62,
+            "materials": 65,
             "textures": 49,
             "records": 175,
             "errors": 0
@@ -1548,7 +1548,7 @@
           "landform": "evaporite",
           "stats": {
             "items": 44,
-            "instances": 6314,
+            "instances": 6315,
             "buckets": 7,
             "triangles": 37781,
             "materials": 50,
@@ -1613,7 +1613,7 @@
             "instances": 1062,
             "buckets": 1,
             "triangles": 160,
-            "materials": 62,
+            "materials": 65,
             "textures": 49,
             "records": 16,
             "errors": 0
@@ -1706,13 +1706,13 @@
           "understory_density": 0.3,
           "landform": "hydrothermal",
           "stats": {
-            "items": 3,
-            "instances": 902,
+            "items": 18,
+            "instances": 1062,
             "buckets": 0,
             "triangles": 0,
-            "materials": 13,
-            "textures": 3,
-            "records": 42,
+            "materials": 14,
+            "textures": 4,
+            "records": 57,
             "errors": 0,
             "hazards": 35
           }
@@ -1784,13 +1784,13 @@
           "understory_density": 0.58,
           "landform": "hydrothermal",
           "stats": {
-            "items": 10,
-            "instances": 25931,
+            "items": 25,
+            "instances": 27475,
             "buckets": 0,
             "triangles": 0,
-            "materials": 13,
-            "textures": 3,
-            "records": 734,
+            "materials": 14,
+            "textures": 4,
+            "records": 749,
             "errors": 1
           }
         },
@@ -1846,13 +1846,13 @@
           "understory_density": 0.22,
           "landform": "hydrothermal",
           "stats": {
-            "items": 3,
-            "instances": 5986,
+            "items": 18,
+            "instances": 7204,
             "buckets": 0,
             "triangles": 0,
-            "materials": 13,
-            "textures": 3,
-            "records": 7,
+            "materials": 14,
+            "textures": 4,
+            "records": 22,
             "errors": 0,
             "hazards": 4
           }
@@ -1929,13 +1929,13 @@
           "understory_density": 0.62,
           "landform": "basalt",
           "stats": {
-            "items": 10,
-            "instances": 2769,
+            "items": 16,
+            "instances": 2867,
             "buckets": 1,
             "triangles": 9960,
-            "materials": 18,
-            "textures": 13,
-            "records": 73,
+            "materials": 19,
+            "textures": 14,
+            "records": 79,
             "errors": 0
           }
         },
@@ -1991,13 +1991,13 @@
           "understory_density": 0.8,
           "landform": "basalt",
           "stats": {
-            "items": 14,
-            "instances": 1208,
+            "items": 36,
+            "instances": 2549,
             "buckets": 0,
             "triangles": 0,
-            "materials": 4,
-            "textures": 3,
-            "records": 5,
+            "materials": 11,
+            "textures": 4,
+            "records": 16,
             "errors": 0
           }
         },
@@ -2053,13 +2053,13 @@
           "understory_density": 0.66,
           "landform": "mesa",
           "stats": {
-            "items": 5,
-            "instances": 9,
+            "items": 7,
+            "instances": 15,
             "buckets": 0,
             "triangles": 0,
-            "materials": 15,
-            "textures": 11,
-            "records": 5,
+            "materials": 16,
+            "textures": 12,
+            "records": 7,
             "errors": 0
           }
         },
@@ -2115,13 +2115,13 @@
           "understory_density": 0.74,
           "landform": "basalt",
           "stats": {
-            "items": 14,
-            "instances": 606,
+            "items": 36,
+            "instances": 1398,
             "buckets": 0,
             "triangles": 0,
-            "materials": 3,
-            "textures": 3,
-            "records": 5,
+            "materials": 4,
+            "textures": 4,
+            "records": 16,
             "errors": 0
           }
         },
@@ -2222,13 +2222,13 @@
           "understory_density": 0.82,
           "landform": "hydrothermal",
           "stats": {
-            "items": 13,
-            "instances": 24637,
+            "items": 22,
+            "instances": 24944,
             "buckets": 0,
             "triangles": 0,
-            "materials": 12,
-            "textures": 3,
-            "records": 966,
+            "materials": 251,
+            "textures": 4,
+            "records": 975,
             "errors": 1
           }
         }
@@ -2729,6 +2729,21 @@
               "wet": false
             },
             {
+              "name": "A rust collar",
+              "pos": [
+                43.75,
+                5532.14,
+                -286.84
+              ],
+              "target": [
+                34.55,
+                5534.26,
+                -294.62
+              ],
+              "agl": 67.53,
+              "wet": false
+            },
+            {
               "name": "Night, the gill",
               "pos": [
                 120,
@@ -2847,13 +2862,13 @@
           "understory_density": 0.82,
           "landform": "basalt",
           "stats": {
-            "items": 5,
-            "instances": 7704,
+            "items": 14,
+            "instances": 11183,
             "buckets": 0,
             "triangles": 0,
-            "materials": 13,
-            "textures": 2,
-            "records": 92,
+            "materials": 18,
+            "textures": 7,
+            "records": 101,
             "errors": 0
           }
         },
@@ -2909,13 +2924,13 @@
           "understory_density": 0.78,
           "landform": "breccia",
           "stats": {
-            "items": 5,
-            "instances": 8981,
+            "items": 8,
+            "instances": 15790,
             "buckets": 0,
             "triangles": 0,
-            "materials": 5,
-            "textures": 3,
-            "records": 6,
+            "materials": 7,
+            "textures": 5,
+            "records": 9,
             "errors": 0
           }
         },
@@ -2971,13 +2986,13 @@
           "understory_density": 0.84,
           "landform": "tor",
           "stats": {
-            "items": 2,
-            "instances": 1023,
+            "items": 5,
+            "instances": 1290,
             "buckets": 0,
             "triangles": 0,
-            "materials": 13,
-            "textures": 2,
-            "records": 2,
+            "materials": 18,
+            "textures": 7,
+            "records": 5,
             "errors": 0
           }
         },
@@ -3033,13 +3048,13 @@
           "understory_density": 0.64,
           "landform": "basalt",
           "stats": {
-            "items": 6,
-            "instances": 5216,
+            "items": 10,
+            "instances": 8674,
             "buckets": 0,
             "triangles": 0,
-            "materials": 16,
-            "textures": 4,
-            "records": 6,
+            "materials": 20,
+            "textures": 8,
+            "records": 10,
             "errors": 0
           }
         },
@@ -3110,13 +3125,13 @@
           "understory_density": 0.62,
           "landform": "basalt",
           "stats": {
-            "items": 10,
-            "instances": 7745,
+            "items": 17,
+            "instances": 14652,
             "buckets": 0,
             "triangles": 0,
-            "materials": 18,
-            "textures": 4,
-            "records": 13,
+            "materials": 21,
+            "textures": 7,
+            "records": 20,
             "errors": 0
           }
         }
@@ -3226,85 +3241,40 @@
           "far_terrain_path": "res://data/biome-testbed/oidong/valley/far_terrain.json",
           "ready": true,
           "box": [
-            1576,
-            -192,
-            2056,
-            288
+            -232,
+            376,
+            248,
+            856
           ],
           "hero_view": {
-            "name": "The headwall from the plunge pool",
+            "name": "The raked flats",
             "pos": [
-              1658,
-              1945.28,
-              -5.56
+              -116,
+              1933.25,
+              726.42
             ],
             "target": [
-              2080,
-              2380.98,
-              142.75
+              210,
+              1921.77,
+              444.42
             ],
-            "agl": 14,
+            "agl": 9,
             "wet": false
           },
           "views": [
             {
-              "name": "The moss garden",
+              "name": "The raked flats",
               "pos": [
-                1650,
-                1933.04,
-                100
+                -116,
+                1933.25,
+                726.42
               ],
               "target": [
-                1668.12,
-                1935.18,
-                53.4
+                210,
+                1921.77,
+                444.42
               ],
-              "agl": 2,
-              "wet": false
-            },
-            {
-              "name": "The marble grove",
-              "pos": [
-                1760.53,
-                1934.11,
-                123.23
-              ],
-              "target": [
-                1750.55,
-                1942.83,
-                103.63
-              ],
-              "agl": 2.7,
-              "wet": false
-            },
-            {
-              "name": "Moss-ball trees",
-              "pos": [
-                1772.32,
-                1934.11,
-                102.88
-              ],
-              "target": [
-                1758.28,
-                1938.21,
-                110.55
-              ],
-              "agl": 2.57,
-              "wet": false
-            },
-            {
-              "name": "The headwall from the plunge pool",
-              "pos": [
-                1658,
-                1945.28,
-                -5.56
-              ],
-              "target": [
-                2080,
-                2380.98,
-                142.75
-              ],
-              "agl": 14,
+              "agl": 9,
               "wet": false
             }
           ],
@@ -3314,13 +3284,13 @@
           "understory_density": 0.95,
           "landform": "karst",
           "stats": {
-            "items": 40,
-            "instances": 86997,
+            "items": 41,
+            "instances": 33878,
             "buckets": 9,
-            "triangles": 927881,
+            "triangles": 284731,
             "materials": 49,
             "textures": 41,
-            "records": 500,
+            "records": 524,
             "errors": 0
           }
         },
@@ -3569,7 +3539,7 @@
             "instances": 5121,
             "buckets": 9,
             "triangles": 26893,
-            "materials": 47,
+            "materials": 50,
             "textures": 35,
             "records": 123,
             "errors": 0
@@ -3631,7 +3601,7 @@
             "instances": 54470,
             "buckets": 17,
             "triangles": 233792,
-            "materials": 59,
+            "materials": 62,
             "textures": 45,
             "records": 476,
             "errors": 0
@@ -3691,9 +3661,9 @@
           "stats": {
             "items": 132,
             "instances": 9415,
-            "buckets": 14,
-            "triangles": 51366,
-            "materials": 41,
+            "buckets": 15,
+            "triangles": 51369,
+            "materials": 42,
             "textures": 33,
             "records": 134,
             "errors": 0
@@ -4003,7 +3973,7 @@
           "landform": "breccia",
           "stats": {
             "items": 19,
-            "instances": 24579,
+            "instances": 24577,
             "buckets": 4,
             "triangles": 102434,
             "materials": 34,
@@ -4065,7 +4035,7 @@
           "landform": "breccia",
           "stats": {
             "items": 17,
-            "instances": 9470,
+            "instances": 9469,
             "buckets": 3,
             "triangles": 17856,
             "materials": 24,
@@ -4146,16 +4116,16 @@
           "far_terrain_path": "res://data/biome-testbed/riftrim/barrens/far_terrain.json",
           "ready": true,
           "box": [
-            3168,
+            2808,
             -88,
-            3648,
+            3288,
             392
           ],
           "hero_view": {
             "name": "The trough's edge",
             "pos": [
-              3196,
-              3090.2,
+              2836,
+              3406.4,
               0
             ],
             "target": [
@@ -4170,8 +4140,8 @@
             {
               "name": "The trough's edge",
               "pos": [
-                3196,
-                3090.2,
+                2836,
+                3406.4,
                 0
               ],
               "target": [
@@ -4189,13 +4159,13 @@
           "understory_density": 0.52,
           "landform": "tor",
           "stats": {
-            "items": 0,
-            "instances": 0,
+            "items": 5,
+            "instances": 11,
             "buckets": 0,
             "triangles": 0,
             "materials": 15,
             "textures": 12,
-            "records": 0,
+            "records": 5,
             "errors": 0
           }
         }
@@ -4301,13 +4271,13 @@
           "understory_density": 0.7,
           "landform": "tor",
           "stats": {
-            "items": 26,
-            "instances": 48397,
+            "items": 33,
+            "instances": 54019,
             "buckets": 0,
             "triangles": 0,
-            "materials": 24,
-            "textures": 13,
-            "records": 1253,
+            "materials": 31,
+            "textures": 18,
+            "records": 1260,
             "errors": 1
           }
         },
@@ -4367,8 +4337,8 @@
             "instances": 0,
             "buckets": 0,
             "triangles": 0,
-            "materials": 28,
-            "textures": 24,
+            "materials": 38,
+            "textures": 30,
             "records": 0,
             "errors": 1
           }
@@ -4429,8 +4399,8 @@
             "instances": 0,
             "buckets": 0,
             "triangles": 0,
-            "materials": 28,
-            "textures": 24,
+            "materials": 39,
+            "textures": 30,
             "records": 0,
             "errors": 0
           }
@@ -4487,13 +4457,13 @@
           "understory_density": 0.48,
           "landform": "breccia",
           "stats": {
-            "items": 14,
-            "instances": 36250,
+            "items": 17,
+            "instances": 40853,
             "buckets": 1,
             "triangles": 588,
-            "materials": 18,
-            "textures": 14,
-            "records": 36,
+            "materials": 26,
+            "textures": 20,
+            "records": 39,
             "errors": 0,
             "hazards": 1
           }
@@ -4550,13 +4520,13 @@
           "understory_density": 0.68,
           "landform": "breccia",
           "stats": {
-            "items": 8,
-            "instances": 146,
+            "items": 10,
+            "instances": 152,
             "buckets": 0,
             "triangles": 0,
-            "materials": 30,
-            "textures": 25,
-            "records": 17,
+            "materials": 42,
+            "textures": 32,
+            "records": 19,
             "errors": 0
           }
         }
@@ -4881,55 +4851,40 @@
           "far_terrain_path": "res://data/biome-testbed/xanadu/floor/far_terrain.json",
           "ready": true,
           "box": [
-            -1680,
-            1232,
-            -1200,
-            1712
+            -1568,
+            -384,
+            -1088,
+            96
           ],
           "hero_view": {
-            "name": "A creek bed",
+            "name": "The Vale's tall trees",
             "pos": [
-              -1600,
-              106.9,
-              1684
+              -1280,
+              77.06,
+              -110
             ],
             "target": [
-              -900,
-              78.23,
-              600
+              -1400,
+              97.55,
+              -200
             ],
-            "agl": 5,
+            "agl": 6.01,
             "wet": false
           },
           "views": [
             {
-              "name": "A creek bed",
+              "name": "The Vale's tall trees",
               "pos": [
-                -1600,
-                106.9,
-                1684
+                -1280,
+                77.06,
+                -110
               ],
               "target": [
-                -900,
-                78.23,
-                600
+                -1400,
+                97.55,
+                -200
               ],
-              "agl": 5,
-              "wet": false
-            },
-            {
-              "name": "A creek bed",
-              "pos": [
-                -1600,
-                107.1,
-                1700
-              ],
-              "target": [
-                -900,
-                78.23,
-                600
-              ],
-              "agl": 5,
+              "agl": 6.01,
               "wet": false
             }
           ],
@@ -4939,13 +4894,13 @@
           "understory_density": 0.96,
           "landform": "karst",
           "stats": {
-            "items": 59,
-            "instances": 15882,
+            "items": 93,
+            "instances": 29286,
             "buckets": 10,
-            "triangles": 19833,
+            "triangles": 107027,
             "materials": 58,
             "textures": 45,
-            "records": 100,
+            "records": 191,
             "errors": 0
           }
         },
@@ -5002,7 +4957,7 @@
           "landform": "karst",
           "stats": {
             "items": 65,
-            "instances": 22037,
+            "instances": 22060,
             "buckets": 11,
             "triangles": 114552,
             "materials": 66,
@@ -5021,16 +4976,16 @@
           "ready": true,
           "box": [
             -304,
-            104,
+            1920,
             176,
-            584
+            2400
           ],
           "hero_view": {
             "name": "The glacier",
             "pos": [
               -100,
-              4803.9,
-              556
+              5520.4,
+              1948
             ],
             "target": [
               0,
@@ -5045,8 +5000,8 @@
               "name": "The glacier",
               "pos": [
                 -100,
-                4803.9,
-                556
+                5520.4,
+                1948
               ],
               "target": [
                 0,
@@ -5063,13 +5018,13 @@
           "understory_density": 0.78,
           "landform": "karst",
           "stats": {
-            "items": 19,
-            "instances": 1572,
+            "items": 13,
+            "instances": 530,
             "buckets": 1,
-            "triangles": 540,
+            "triangles": 96,
             "materials": 32,
             "textures": 27,
-            "records": 14,
+            "records": 10,
             "errors": 0
           }
         },
@@ -5234,7 +5189,7 @@
           "landform": "karst",
           "stats": {
             "items": 196,
-            "instances": 110663,
+            "instances": 110675,
             "buckets": 31,
             "triangles": 197116,
             "materials": 61,
@@ -5252,40 +5207,40 @@
           "far_terrain_path": "res://data/biome-testbed/xanadu/steppe/far_terrain.json",
           "ready": true,
           "box": [
-            -2296,
-            -488,
-            -1816,
-            -8
+            -696,
+            1744,
+            -216,
+            2224
           ],
           "hero_view": {
-            "name": "A fairy ring",
+            "name": "The chasm",
             "pos": [
-              -2043.94,
-              105.1,
-              -89.17
+              -361.8,
+              192.94,
+              1952.07
             ],
             "target": [
-              -2066.9,
-              100.74,
-              -108.5
+              -604.59,
+              213.51,
+              2031.59
             ],
-            "agl": 7,
+            "agl": 9.97,
             "wet": false
           },
           "views": [
             {
-              "name": "A fairy ring",
+              "name": "The chasm",
               "pos": [
-                -2043.94,
-                105.1,
-                -89.17
+                -361.8,
+                192.94,
+                1952.07
               ],
               "target": [
-                -2066.9,
-                100.74,
-                -108.5
+                -604.59,
+                213.51,
+                2031.59
               ],
-              "agl": 7,
+              "agl": 9.97,
               "wet": false
             }
           ],
@@ -5295,13 +5250,13 @@
           "understory_density": 0.9,
           "landform": "karst",
           "stats": {
-            "items": 50,
-            "instances": 48098,
-            "buckets": 11,
-            "triangles": 179201,
+            "items": 77,
+            "instances": 46785,
+            "buckets": 10,
+            "triangles": 109112,
             "materials": 60,
             "textures": 50,
-            "records": 544,
+            "records": 391,
             "errors": 0
           }
         }

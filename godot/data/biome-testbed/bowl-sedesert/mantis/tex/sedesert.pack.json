@@ -2,6 +2,8 @@
  "build": "sedesert",
  "families": {
   "aloe": {
+   "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [
@@ -16,6 +18,7 @@
    "lib": "card.sword",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -174,6 +177,7 @@
    }
   },
   "bloom": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -182,11 +186,13 @@
    "lib": "card.flower.bloom",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 2,
    "roughLift": 0.0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "58bdf40e12ff7f3b3eed696097cab12462be5946"
@@ -228,6 +234,7 @@
    }
   },
   "feather": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -236,6 +243,7 @@
    "lib": "card.acacia",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -316,6 +324,7 @@
    }
   },
   "grass": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -330,6 +339,7 @@
    "lib": "card.grass.dry",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -516,6 +526,7 @@
    }
   },
   "hang": {
+   "anchor": "top",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -531,6 +542,7 @@
    "lib": "card.vine.hanging.0",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 1,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -549,6 +561,7 @@
    }
   },
   "needle": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -557,11 +570,13 @@
    "lib": "card.pine",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "09bd6b96b7fb7ecec51689c38a5fb138fa07e1a2"
@@ -575,6 +590,7 @@
    }
   },
   "paddle": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -583,6 +599,7 @@
    "lib": "card.paddle",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -663,6 +680,7 @@
    }
   },
   "palmfrond": {
+   "anchor": "center",
    "base": "bottom",
    "breakup": null,
    "card": true,
@@ -678,6 +696,7 @@
    "lib": "card.palm",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -696,6 +715,7 @@
    }
   },
   "pods": {
+   "anchor": "center",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -711,6 +731,7 @@
    "lib": "card.pods",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -729,6 +750,7 @@
    }
   },
   "reed": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -743,6 +765,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -760,35 +783,8 @@
     "sourceMean": 0.3545
    }
   },
-  "rock": {
-   "breakup": null,
-   "card": false,
-   "files": {
-    "map": "rock.albedo.webp"
-   },
-   "lib": "rock.rock_boulder_dry",
-   "metal": 0,
-   "normalScale": 1.0,
-   "roughLift": 0.3,
-   "scale": [
-    6,
-    6
-   ],
-   "size": 512,
-   "source": {
-    "albedo": "93a207d770b265ea55db416c930085c89f509811",
-    "normal": "83ef9491be57a16e92c7da96811068d6f02e210f",
-    "roughness": "2b5e6c986a6570fd7ae14d6397a0f5f3f2083e52"
-   },
-   "specular": 0.5,
-   "tint": {
-    "contrast": 1.0,
-    "keep": 0.0,
-    "mean": 0.446,
-    "sourceMean": 0.6156
-   }
-  },
   "small": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -797,6 +793,7 @@
    "lib": "card.sage",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -877,6 +874,8 @@
    }
   },
   "strap": {
+   "anchor": "center",
+   "base": "centre",
    "breakup": null,
    "card": true,
    "cell": [
@@ -891,6 +890,7 @@
    "lib": "card.sword",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,

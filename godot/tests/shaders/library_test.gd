@@ -24,7 +24,15 @@ func _initialize() -> void:
 		var p := KHooks.include(id)
 		if not FileAccess.file_exists(p) or FileAccess.get_file_as_string(p).find("#ifndef K_") < 0:
 			missing.append(id)
-	ok(missing.is_empty() and KHooks.TABLE.size() == 12, "%d hooks, each with a guarded include in %s: %s" % [KHooks.TABLE.size(), KHooks.LIB, ", ".join(PackedStringArray(KHooks.TABLE.keys()))])
+	# 17 since 2026-11-24: the twelve library hooks and the KHOOK layers the exports name (core/biome/42-core-export.js)
+	ok(missing.is_empty() and KHooks.TABLE.size() == 17, "%d hooks, each with a guarded include in %s: %s" % [KHooks.TABLE.size(), KHooks.LIB, ", ".join(PackedStringArray(KHooks.TABLE.keys()))])
+	var r5 := KHooks.resolve("leaf+lodfade+khorizon+atmos-cloudshade+atmos-heightfog")
+	var r6 := KHooks.resolve("ground-ao+atmos-cloudshade")
+	ok(r5["unknown"].is_empty() and r5["ids"] == ["foliage", "lodfade", "khorizon", "atmos-cloudshade", "atmos-heightfog"] and r6["unknown"].is_empty() and r6["ids"] == ["ground-ao", "atmos-cloudshade"],
+		"the KHOOK layers the export names resolve: a leaf card's 'leaf+lodfade+khorizon+atmos-cloudshade+atmos-heightfog', a grounded rock's 'ground-ao+atmos-cloudshade'")
+	var r7 := KHooks.resolve("unnamed+atmos-cloudshade-0.4")
+	ok(r7["unknown"] == ["unnamed", "atmos-cloudshade-0.4"] and r7["ids"].is_empty(),
+		"negative: a raw hook ('unnamed') and a layer with its parameter left on ('atmos-cloudshade-0.4') are unknown, not guessed")
 	var r1 := KHooks.resolve("world-uv+cloth-sway")
 	var r2 := KHooks.resolve("leaf")
 	var r3 := KHooks.resolve("irid+gloss")
@@ -44,12 +52,30 @@ func _initialize() -> void:
 	var w := KratorWorld.build(CASE + "world.json")
 	root.add_child(w)
 	var rep: Dictionary = w.get_meta("report")
+	# since 2026-11-24 a hook is a kind joined with its KHOOK layers ('leaf+lodfade+khorizon+...'), so the leaf cards are
+	# found by what they resolve to (the foliage shader), not by a bare 'leaf' key
 	var unk := []
+	var leafy := false
 	for h in rep["hooks"]:
 		if (rep["hooks"][h] as Array).is_empty():
 			unk.append(h)
-	ok(not rep["gaps"].has("hooks") and unk.is_empty() and rep["hooks"].has("world-uv") and rep["hooks"].has("leaf"),
+		if "foliage" in (rep["hooks"][h] as Array):
+			leafy = true
+	ok(not rep["gaps"].has("hooks") and unk.is_empty() and rep["hooks"].has("world-uv") and leafy,
 		"every material's hook in the tile resolves to the library: %s" % JSON.stringify(rep["hooks"]))
+	# alpha-to-coverage (B4): a coverage card's cut-off travels as alphaCut beside the page's 0.02 test, and the foliage
+	# shader takes the cut-off as its scissor (with ALPHA_ANTIALIASING_EDGE), never the 0.02
+	var a2c := []
+	for m in d["materials"]:
+		if m.get("kind") == "leaf" and bool(m.get("alphaToCoverage", false)):
+			a2c.append(m)
+	var cut_ok := not a2c.is_empty()
+	for m in a2c:
+		cut_ok = cut_ok and is_equal_approx(KratorBiome.leaf_cut(m), float(m.get("alphaCut", -1.0))) and KratorBiome.leaf_cut(m) > 0.05
+	var bare: Dictionary = (a2c[0] as Dictionary).duplicate() if not a2c.is_empty() else {"alphaTest": 0.02, "alphaToCoverage": true}
+	bare.erase("alphaCut")
+	ok(cut_ok and is_equal_approx(KratorBiome.leaf_cut(bare), 0.02),
+		"%d alpha-to-coverage leaf cards draw their cut-off (%s), not the page's 0.02 test; negative: without alphaCut the card would take 0.02" % [a2c.size(), str(a2c[0].get("alphaCut")) if not a2c.is_empty() else "?"])
 
 	# 2a. the ground's layers
 	var grec: Dictionary = {}
@@ -102,9 +128,17 @@ func _initialize() -> void:
 	var wm := pond.material_override as ShaderMaterial
 	var bed: Texture2D = wm.get_shader_parameter("wtr_bed")
 	var S0: Dictionary = d["water"]["surfaces"][0]
+	# the look as the export gives it: since 2026-10-27 WATER.draw draws the pond, lit (biomes/sedesert 89w-host-water.js), and
+	# the record is WATER.draw's material; the export of 2026-10-13 had the page's own unlit shader and flat sky (grazing 0.62)
+	var LK: Dictionary = S0.get("look", {}) if S0.get("look") is Dictionary else {}
+	var sky_ok := true
+	if LK.get("sky") is Dictionary:
+		sky_ok = is_equal_approx((wm.get_shader_parameter("sky_k") as Vector2).y, float(LK["sky"].get("grazing", 0.0)))
 	ok(int(wm.get_shader_parameter("wtr_n")) == 3 and bool(wm.get_shader_parameter("wtr_has_bed")) and bed.get_width() == int(S0["bed"]["nx"])
-		and is_equal_approx(float(wm.get_shader_parameter("wtr_level")), float(S0["level"])) and bool(wm.get_shader_parameter("transparent"))
-		and bool(wm.get_shader_parameter("unlit")) and is_equal_approx((wm.get_shader_parameter("sky_k") as Vector2).y, 0.62),
+		and is_equal_approx(float(wm.get_shader_parameter("wtr_level")), float(S0["level"])) and not LK.is_empty()
+		and bool(wm.get_shader_parameter("transparent")) == bool(LK.get("transparent", false))
+		and bool(wm.get_shader_parameter("unlit")) == bool(LK.get("unlit", false)) and sky_ok
+		and is_equal_approx(float(wm.get_shader_parameter("roughness")), float(LK.get("roughness", 0.2))),
 		"its three ripples, its bed (%d x %d texels), its level %.3f m and its look are the shader's uniforms" % [bed.get_width(), bed.get_height(), float(S0["level"])])
 	var pr: Dictionary = wr.get("probes", {})
 	ok(pr.get("points", 0) == 108 and pr.get("max_abs_m", 1.0) < 1e-9,

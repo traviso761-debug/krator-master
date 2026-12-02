@@ -2,6 +2,7 @@
  "build": "sedesert-steppe",
  "families": {
   "bunch": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -16,6 +17,7 @@
    "lib": "card.grass.dry",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -174,6 +176,7 @@
    }
   },
   "stipa": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -188,6 +191,7 @@
    "lib": "card.stipa",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,

@@ -2470,7 +2470,12 @@ def main() -> int:
     ap.add_argument("--only", default="", help="Comma-separated biome IDs to export")
     ap.add_argument("--skip-existing", action="store_true")
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--src-root", default="", help="read the built pages from another checkout (the integration line's); write here")
     args = ap.parse_args()
+    if args.src_root:
+        global ROOT
+        ROOT = os.path.abspath(args.src_root)
+        print(f"pages from {ROOT} -> {OUT_ROOT}", flush=True)
     if args.manifest_only:
         nb, ns = _write_manifests()
         print(f"Wrote manifest for {nb} biomes, {ns} stations.", flush=True)
