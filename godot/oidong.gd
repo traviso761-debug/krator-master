@@ -21,6 +21,7 @@ const ValleyCataract := preload("res://oidong/ov_cataract.gd")
 const ValleyShrine := preload("res://oidong/ov_shrine.gd")
 const ValleyVillage := preload("res://oidong/ov_village.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
+const ValleyMonasterySim := preload("res://oidong/ov_monastery_sim.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -41,6 +42,7 @@ var flora: Node3D = null
 var sampler: RefCounted = null
 var grass: Node3D = null
 var monastery: RefCounted = null      # oidong/ov_monastery.gd: Longsong's own house, seated at the seat
+var monastery_sim: Node3D = null      # oidong/ov_monastery_sim.gd: Longsong's people, schedules & crowd embodiment
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
@@ -219,6 +221,7 @@ func _setup_world() -> void:
 	town = EsperTown.new()
 	town.set("laid", {"centre": [0.0, 0.0]})
 	metrics["town_loaded"] = false
+	_setup_sim()
 
 
 ## THE MONASTERY (oidong/ov_monastery.gd): Longsong's own house, its Godot case seated at the seat on the site the
@@ -405,7 +408,14 @@ func hamlet_keep_out() -> Array:
 
 
 func _setup_sim() -> void:
-	pass
+	if monastery == null or OS.get_cmdline_user_args().has("--no-life"):
+		return
+	var ms := ValleyMonasterySim.new()
+	ms.name = "MonasterySim"
+	add_child(ms)
+	if ms.call("setup", monastery, people_root, 0, shot_hour):
+		monastery_sim = ms
+		metrics["monastery_sim"] = ms.get("metrics")
 
 
 ## THE VALLEY'S LIFE AND AIR: the plants (oidong/ov_flora.gd: the Oidong kit's and the High Rift's whole prototypes by belt),
@@ -433,6 +443,7 @@ func _setup_desert() -> void:
 		sampler = ValleySampler.new(ground)
 		sampler.set("keep_out", hamlet_keep_out()[0])
 		sampler.set("keep_out_near", hamlet_keep_out()[1])
+		sampler.set("monastery", monastery)
 		if str(_meta.get("kit", "oidong")) == "highrift":
 			sampler.set("biome_id", "highrift")          # the grass module's alpine turf (eco 3)
 			sampler.set("grass_density", 0.5)
@@ -667,8 +678,11 @@ func site_pois() -> Array:
 
 func _process(dt: float) -> void:
 	super._process(dt)
+	var cp_m := cam.global_position if cam != null else Vector3(INF, INF, INF)
 	if monastery != null and sky != null and sky.sun != null:
-		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0))
+		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0), cp_m, dt)
+	if monastery_sim != null and sky != null and cam != null:
+		monastery_sim.call("step", dt, 0, float(sky.hour), cp_m)
 	if cam == null:
 		return
 	var cp := cam.global_position

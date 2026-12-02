@@ -45,16 +45,34 @@ Object.keys(BAKE.rooms).sort().forEach(function (rid) {
 var W = LSS.world(), kinds = {};
 G.edges.forEach(function (e) { kinds[e.kind] = (kinds[e.kind] || 0) + 1; });
 var count = function (v) { return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; };
+var kcharPath = path.join(HERE, 'people-kchar.json');
+var kcharPeople = fs.existsSync(kcharPath) ? (JSON.parse(fs.readFileSync(kcharPath, 'utf8')).people || {}) : {};
+var places = LSS.placeRecs().map(function (pl) {
+  return {
+    id: pl.id, name: pl.name, x: r3(pl.x), y: r3(pl.y), z: r3(pl.z),
+    door: pl.door ? { x: r3(pl.door.x), y: r3(pl.door.y), z: r3(pl.door.z), node: idx[pl.door.node] } : null,
+    activities: pl.activities, indoor: !!pl.indoor, cap: pl.cap,
+    spots: pl.spots ? pl.spots.slice(0, 120).map(function (s) { return [r3(s[0]), r3(s[1]), r3(s[2])]; }) : []
+  };
+});
+var people = (LS.PEOPLE || []).map(function (Pn) {
+  var kc = kcharPeople[Pn.id] || {};
+  return {
+    id: Pn.id, role: LSS.roleOf(Pn), base_role: Pn.role, home: LSS.HOME[Pn.role] || 'cells',
+    cham: !!Pn.cham, people: kc.people || 'historians', tier: kc.tier || Pn.role,
+    body: kc.body || 'mpfb_male', seed: kc.seed || 0
+  };
+});
 var doc = {
-  format: 'krator-longsong-sim', version: 1, from: 'settlements/longsong/tools/export-godot-sim.js (src/40d-ls-sim.js LSS.graph, LSS.world)',
+  format: 'krator-longsong-sim', version: 2, from: 'settlements/longsong/tools/export-godot-sim.js (src/40d-ls-sim.js LSS.graph, LSS.world, LSS.placeRecs, LS.PEOPLE)',
   frame: "the page's: metres; the origin the rock's foot on its north face; y 0 the avenue's head, the rock's top y 40. In the valley scene a point p stands at Basis(UP, ry) * p + (0, y, 0) (ground.json monastery)",
   stats: { nodes: G.nodes.length, edges: G.edges.length, edge_kinds: kinds, reached_from_gate: reached, rooms: Object.keys(rooms).length, rooms_cut_off: roomsCut,
-    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length,
+    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length, places: places.length, people: people.length,
     world: Object.keys(W).reduce(function (o, k) { o[k] = count(W[k]); return o; }, {}) },
   patched: LSS.patched || [], problems: LSS.problems || [],
   nodes: G.nodes.map(function (n) { return [n.id, r3(n.x), r3(n.y), r3(n.z), n.tag == null ? null : n.tag]; }),
   edges: G.edges.map(function (e) { return [idx[e.a], idx[e.b], e.kind, r3(e.len), e.w]; }),
-  rooms: rooms, beds: beds, world: W
+  rooms: rooms, beds: beds, places: places, people: people, festival: LS.FESTIVAL || { week: 7, day: 6, cycle: 1 }, world: W
 };
 var text = JSON.stringify(doc) + '\n';
 console.log(JSON.stringify(doc.stats, null, 1));

@@ -15,6 +15,7 @@ var landform_kind := "none"
 ## the hamlets' footprints (oidong/ov_village.gd): the sward keeps out of the houses (read as water by the grass module)
 var keep_out: Array = []
 var keep_out_near: Array = []       # [x, z, half, clearing, mask] a hamlet: its footprints as a mask (ov_village.gd mask), read only inside its square
+var monastery: RefCounted = null
 const Village := preload("res://oidong/ov_village.gd")
 
 
@@ -23,11 +24,19 @@ func _init(p_ground: RefCounted) -> void:
 
 
 func terrain_h(x: float, z: float) -> float:
+	if monastery != null:
+		var mh: float = monastery.call("terrain_h", x, z)
+		if not is_nan(mh):
+			return mh
 	return float(ground.call("height_at", x, z))
 
 
 ## a lake's or a tarn's level where its water covers the point, else far below (no water)
 func water_h(x: float, z: float) -> float:
+	if monastery != null and float(monastery.call("inside", x, z)) >= 0.0:
+		if not bool(monastery.call("is_meadow_world", x, z)):
+			return terrain_h(x, z) + 1.0
+		return -1e9
 	var L: Dictionary = ground.call("lake_at", x, z)
 	if not L.is_empty():
 		return float(L["level"])

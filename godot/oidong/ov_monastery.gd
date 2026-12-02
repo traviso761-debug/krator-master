@@ -20,6 +20,9 @@ extends RefCounted
 ## `room_at` names the room a world point is in (interiors.json's boxes), `views` gives the case's named views in the world.
 
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
+const MonasteryProps := preload("res://oidong/ov_monastery_props.gd")
+const MonasteryVault := preload("res://oidong/ov_monastery_vault.gd")
+const LAMP_POOL_SIZE := 16
 
 var node: Node3D = null
 var M: Dictionary = {}
@@ -32,6 +35,12 @@ var gz0 := 0.0
 var gstep := 2.0
 var gnx := 0
 var gnz := 0
+var _meadow_mask := PackedByteArray() # 1 = unpaved, non-rock, non-building meadow cell on terrain grid
+var _lamp_pool: Array = []            # Array[OmniLight3D] in page frame
+var _lamp_accum := 0.0
+var _last_lamp_pos := Vector3(INF, INF, INF)
+var props: RefCounted = null
+var vault: RefCounted = null
 var stats := {}
 
 
@@ -65,6 +74,7 @@ func build(parent: Node3D, meta: Dictionary) -> bool:
 		node.set_meta("interiors_meta", imeta)
 	_read_grid(case + "/world.json")
 	stats["shaft_tris"] = _open_shafts()
+	stats["deep_stair_verts"] = _trim_deep_stair_collar()
 	stats["paved_cells"] = _retexture()
 	stats["doors_opened"] = _open_doors()
 	parent.add_child(node)
@@ -72,6 +82,12 @@ func build(parent: Node3D, meta: Dictionary) -> bool:
 		KInteriorsLight.setup_monastery(node, imeta)
 		KInteriorsLight.set_room_ambient(node, true)
 	KratorWorldStream.collide_case(node)
+	_build_meadow_mask()
+	_setup_lamp_pool()
+	props = MonasteryProps.new()
+	stats["props"] = props.call("build", node)
+	vault = MonasteryVault.new()
+	stats["vault"] = vault.call("build", node)
 	var items := node.get_node_or_null("Items")
 	stats["items"] = items.get_child_count() if items != null else 0
 	stats["rooms"] = (imeta.get("rooms", []) as Array).size()
@@ -128,6 +144,52 @@ func _open_shafts() -> int:
 		nm.surface_set_material(0, mat)
 		mi.mesh = nm
 	return dropped
+
+
+## lv.deep-stair's shaft walls run from y=-14 to y=44 (66-ls-vault.js) with no door at y=40, rising 4 m into
+## rp.k0.deep-stair and sealing its doorways at x=40/48. Clamping those shaft-wall vertices to y=39.95 keeps
+## the underground shaft watertight while opening the y=40 entry to physical walkers and the navmesh.
+func _trim_deep_stair_collar() -> int:
+	var mo: Array = node.get_meta("origin", [0.0, 0.0, 0.0])
+	var clamped := 0
+	for grp in ["Buckets", "IndoorShells"]:
+		var g := node.get_node_or_null(grp)
+		if g == null:
+			continue
+		for bk in g.get_children():
+			var mi := bk as MeshInstance3D
+			if mi == null or mi.mesh == null or mi.mesh.get_surface_count() != 1:
+				continue
+			var arr := mi.mesh.surface_get_arrays(0)
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if V.is_empty():
+				continue
+			var off := mi.position + Vector3(float(mo[0]), float(mo[1]), float(mo[2]))
+			var changed := false
+			for i in range(V.size()):
+				var p := V[i] + off
+				if p.y > 40.05 and p.y < 44.3 and p.x >= 40.05 and p.x <= 47.95 and p.z >= 96.05 and p.z <= 149.95:
+					var on_shaft_wall := absf(p.x - 40.14) < 0.08 or absf(p.x - 47.86) < 0.08 or absf(p.z - 96.14) < 0.08 or absf(p.z - 149.86) < 0.08
+					if on_shaft_wall:
+						V[i].y = 39.95 - off.y
+						changed = true
+						clamped += 1
+			if not changed:
+				continue
+			arr[Mesh.ARRAY_VERTEX] = V
+			var mat := mi.mesh.surface_get_material(0)
+			var fmt: int = mi.mesh.surface_get_format(0)
+			var nm := ArrayMesh.new()
+			var cflags := 0
+			for ch in range(4):
+				var sh := Mesh.ARRAY_FORMAT_CUSTOM_BASE + ch * Mesh.ARRAY_FORMAT_CUSTOM_BITS
+				cflags |= fmt & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << sh)
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, cflags)
+			nm.surface_set_material(0, mat)
+			for mk in mi.mesh.get_meta_list():
+				nm.set_meta(mk, mi.mesh.get_meta(mk))
+			mi.mesh = nm
+	return clamped
 
 
 ## THE DOORS STAND OPEN. The case draws every door closed: a wooden leaf in the opening (the page swings them as people
@@ -449,9 +511,54 @@ func add_nav(tiles: Array) -> int:
 		rg.navigation_mesh = t_v
 		holder.add_child(rg)
 		n += (t_v as NavigationMesh).get_polygon_count()
+	stats["nav_links"] = _add_nav_links(holder)
 	stats["nav_tiles"] = tiles.size()
 	stats["nav_polygons"] = n
 	return n
+
+
+## Bridge narrow interior staircases, the Deep Stair entry, and the Assembly Hall porch with NavigationLink3D
+## so the navmesh connects every storey and the Vault seamlessly without requiring a coarser agent radius.
+const SIM_PATH := "res://data/oidong-valley/longsong/monastery-sim.json"
+
+
+func _add_nav_links(holder: Node3D) -> int:
+	var cnt := [0]
+	var add_link := func(a: Vector3, b: Vector3) -> void:
+		var lk := NavigationLink3D.new()
+		lk.bidirectional = true
+		lk.start_position = a
+		lk.end_position = b
+		holder.add_child(lk)
+		cnt[0] = int(cnt[0]) + 1
+	# Deep Stair top entry (rp.k0.front-e.lobby -> Deep Stair top -> bottom at y=-14), Long Stair (y=-14 -> y=-62), and Assembly Hall porch
+	add_link.call(Vector3(38.5, 40.0, 100.0), Vector3(44.0, 40.0, 98.2))
+	add_link.call(Vector3(44.0, 40.0, 98.2), Vector3(45.5, -14.0, 98.2))
+	add_link.call(Vector3(-9.0, -14.0, 117.8), Vector3(0.0, -62.0, 132.0))
+	add_link.call(Vector3(0.0, 40.0, 64.5), Vector3(0.0, 40.0, 71.0))
+	# Interior stair & landing transitions from monastery-sim.json
+	if FileAccess.file_exists(SIM_PATH):
+		var doc: Variant = KData.read_json(SIM_PATH)
+		if doc is Dictionary:
+			var nodes: Array = (doc as Dictionary).get("nodes", [])
+			var edges: Array = (doc as Dictionary).get("edges", [])
+			for e_v: Variant in edges:
+				var e: Array = e_v
+				var kind := str(e[2])
+				if kind != "stair" and kind != "landing":
+					continue
+				var na: Array = nodes[int(e[0])]
+				var nb: Array = nodes[int(e[1])]
+				var ida := str(na[0])
+				var idb := str(nb[0])
+				# Skip the Great Stair (already continuous on the navmesh) and abstract vault shortcut
+				if ida.begins_with("s") or idb.begins_with("s") or ida == "deep-stair" or idb == "deep-stair":
+					continue
+				var pa := Vector3(float(na[1]), float(na[2]), float(na[3]))
+				var pb := Vector3(float(nb[1]), float(nb[2]), float(nb[3]))
+				if pa.distance_to(pb) > 0.3:
+					add_link.call(pa, pb)
+	return int(cnt[0])
 
 
 ## a path on the navmesh between two world points, the polygons searched uncapped
@@ -529,9 +636,170 @@ func views() -> Array:
 	return out
 
 
-## the rooms' light follows the sun (called each frame by the scene)
-func update(sun_up: float) -> void:
-	if node != null:
-		# the walk scene adds a pool of lamps round the eye (walk.gd); here the rooms have their own baked light alone, so
-		# its lamp share is doubled or the halls are too dark to read (the lamp pool is owed: PLAN-MONASTERY.md)
-		KInteriorsLight.update_uniforms(node, sun_up * 1.5, 2.2 + 0.6 * (1.0 - sun_up), true, true)
+## the rooms' light, live lamp pool, and Procrastinator wheel (called each frame by the scene)
+func update(sun_up: float, eye_world: Vector3 = Vector3(INF, INF, INF), dt: float = 0.0) -> void:
+	if node == null:
+		return
+	KInteriorsLight.update_uniforms(node, sun_up * 1.4, 1.85 + 0.6 * (1.0 - sun_up), true, true)
+	if vault != null and dt > 0.0:
+		var lp_v := to_page(eye_world) if eye_world.x != INF else Vector3(INF, INF, INF)
+		vault.call("update", dt, lp_v)
+	if eye_world.x != INF:
+		_lamp_accum += dt
+		if _lamp_accum >= 0.25 or eye_world.distance_squared_to(_last_lamp_pos) > 4.0:
+			_lamp_accum = 0.0
+			_last_lamp_pos = eye_world
+			_update_lamp_pool(eye_world, sun_up)
+
+
+func _setup_lamp_pool() -> void:
+	var holder := Node3D.new()
+	holder.name = "MonasteryLampPool"
+	node.add_child(holder)
+	_lamp_pool.clear()
+	for i in range(LAMP_POOL_SIZE):
+		var ol := OmniLight3D.new()
+		ol.name = "MonLamp%02d" % i
+		ol.visible = false
+		ol.light_energy = 0.0
+		ol.shadow_enabled = false
+		ol.light_cull_mask = KInteriorsLight.INDOOR_LAYER | 1
+		holder.add_child(ol)
+		_lamp_pool.append(ol)
+
+
+func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
+	if _lamp_pool.is_empty() or imeta.is_empty():
+		return
+	var lp := to_page(eye_world)
+	var rinfo := room_at(eye_world, 0.55)
+	var rid := str(rinfo.get("id", ""))
+	var in_vault := bool(rinfo.get("vault", false)) or lp.y < -9.5
+	var Ldict: Dictionary = imeta.get("lights", {})
+	var chosen := []
+	var night_k := 1.0 - smoothstep(0.15, 0.72, sun_up)
+	if in_vault:
+		var pulse := 0.88 + 0.18 * sin(Time.get_ticks_msec() * 0.0012)
+		var v_cand := []
+		for vl_v: Variant in (Ldict.get("vault", []) as Array):
+			var vl: Array = vl_v
+			var vp := Vector3(float(vl[0]), float(vl[1]), float(vl[2]))
+			var d := vp.distance_to(lp)
+			if d <= 165.0:
+				var col := KData.colour(str(vl[3]), true)
+				var raw_k := float(vl[4])
+				var raw_r := float(vl[5])
+				var vfade := 1.0 - smoothstep(125.0, 165.0, d)
+				var en := raw_k * 2.55 * (pulse if vp.y < -30.0 else 1.0) * vfade
+				var rng := maxf(11.0, raw_r * 1.4)
+				var score := (d + 3.5) / maxf(0.35, raw_k * (raw_r / 11.0))
+				v_cand.append({"score": score, "pos": vp, "color": col, "energy": en, "range": rng, "shadow": false})
+		v_cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) < float(b["score"]))
+		for vi in range(mini(LAMP_POOL_SIZE, v_cand.size())):
+			var vd: Dictionary = v_cand[vi]
+			if vi < 2:
+				vd["shadow"] = true
+			chosen.append(vd)
+	elif rid != "":
+		var raw_c: Array = KInteriorsLight.pick_pool(imeta, {"at": [0.0, 0.0, 0.0], "ry": 0.0}, lp, rid, sun_up, LAMP_POOL_SIZE, 2)
+		for rc_v: Variant in raw_c:
+			var rc: Dictionary = rc_v
+			chosen.append({
+				"pos": rc["reg_pos"], "color": rc["color"], "energy": float(rc["energy"]),
+				"range": float(rc["range"]), "shadow": bool(rc.get("shadow", false)),
+			})
+	else:
+		var o_cand := []
+		for rl_v: Variant in (Ldict.get("lamps", []) as Array):
+			var rl: Array = rl_v
+			if rl.size() < 6:
+				continue
+			var rp := Vector3(float(rl[0]), float(rl[1]), float(rl[2]))
+			var ld2 := rp.distance_squared_to(lp)
+			if ld2 > 110.0 * 110.0:
+				continue
+			var ld := sqrt(ld2)
+			var ofade := 1.0 - smoothstep(80.0, 110.0, ld)
+			var amp := float(rl[3])
+			o_cand.append({
+				"score": ld2 / maxf(0.35, amp), "pos": rp,
+				"color": Color(1.0, 0.76, 0.44),
+				"energy": amp * (0.65 + 1.1 * night_k) * ofade,
+				"range": maxf(7.5, float(rl[4]) * 1.15), "shadow": false,
+			})
+		o_cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) < float(b["score"]))
+		for oi in range(mini(LAMP_POOL_SIZE / 2, o_cand.size())):
+			chosen.append(o_cand[oi])
+
+	for i in range(_lamp_pool.size()):
+		var ol := _lamp_pool[i] as OmniLight3D
+		if i < chosen.size():
+			var c: Dictionary = chosen[i]
+			ol.position = c["pos"] as Vector3
+			ol.light_color = c["color"] as Color
+			ol.light_energy = float(c["energy"])
+			ol.omni_range = float(c["range"])
+			ol.omni_attenuation = 0.92 if in_vault else 1.55
+			ol.light_specular = 0.14 if in_vault else 0.03
+			ol.light_cull_mask = (KInteriorsLight.INDOOR_LAYER | 1) if in_vault else KInteriorsLight.INDOOR_LAYER
+			ol.shadow_enabled = bool(c.get("shadow", false))
+			ol.visible = true
+		else:
+			ol.visible = false
+			ol.shadow_enabled = false
+			ol.light_energy = 0.0
+
+
+## Precompute a read-only meadow mask on the terrain grid (1 = unpaved, non-rock, non-building grass cell)
+## so ov_sampler.gd can restore valley sward on the monastery's lawns, orchards, and gardens from worker threads.
+func _build_meadow_mask() -> void:
+	if gnx <= 0 or gnz <= 0 or grid.is_empty():
+		return
+	var mask := PackedByteArray()
+	mask.resize(gnx * gnz)
+	var g: Variant = node.get_meta("ground") if node.has_meta("ground") else null
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else ((g as Node3D).get_node_or_null("Terrain") as MeshInstance3D if g is Node3D else null)
+	var pz := PackedByteArray()
+	var ar := PackedByteArray()
+	if mi != null and mi.has_meta("grid"):
+		var gd: Dictionary = mi.get_meta("grid")
+		pz = gd.get("pz", PackedByteArray())
+		ar = gd.get("ar", PackedByteArray())
+	for j in range(gnz):
+		for i in range(gnx):
+			var s := j * gnx + i
+			var is_m := true
+			if pz.size() == gnx * gnz * 4:
+				if pz[s * 4] > 40 or pz[s * 4 + 1] > 40:
+					is_m = false
+			if is_m and ar.size() == gnx * gnz * 4:
+				if ar[s * 4 + 3] > 90:
+					is_m = false
+			mask[s] = 1 if is_m else 0
+	# Clear every room/building footprint (with 1.5 m margin)
+	for r_v: Variant in (imeta.get("rooms", []) as Array):
+		var r: Dictionary = r_v
+		if bool(r.get("vault", false)):
+			continue
+		var b: Array = r.get("box", [])
+		if b.size() != 6:
+			continue
+		var i0 := clampi(int(floor((float(b[0]) - 1.5 - gx0) / gstep)), 0, gnx - 1)
+		var i1 := clampi(int(ceil((float(b[3]) + 1.5 - gx0) / gstep)), 0, gnx - 1)
+		var j0 := clampi(int(floor((float(b[2]) - 1.5 - gz0) / gstep)), 0, gnz - 1)
+		var j1 := clampi(int(ceil((float(b[5]) + 1.5 - gz0) / gstep)), 0, gnz - 1)
+		for jj in range(j0, j1 + 1):
+			for ii in range(i0, i1 + 1):
+				mask[jj * gnx + ii] = 0
+	_meadow_mask = mask
+
+
+func is_meadow_world(x: float, z: float) -> bool:
+	if _meadow_mask.is_empty():
+		return false
+	var p := to_page(Vector3(x, y, z))
+	var i := int(roundf((p.x - gx0) / gstep))
+	var j := int(roundf((p.z - gz0) / gstep))
+	if i < 0 or i >= gnx or j < 0 or j >= gnz:
+		return false
+	return _meadow_mask[j * gnx + i] == 1
