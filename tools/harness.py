@@ -434,15 +434,29 @@ def _ticket_live(path):
             return False
         st = _proc_start(t["pid"])
         return not (st and t.get("start") and abs(st - t["start"]) > 2)
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
+        return False
+    except OSError:   # short of resources, or locked for a moment: never drop a live waiter on a passing failure
+        return True
+    except (ValueError, KeyError, TypeError):
         return False
 
 
 def lane_queue(lane):
     """The lane's live tickets, first come first: <lock>.queue/<time_ns>-<pid>.ticket. Dead waiters' tickets are removed."""
     q = lock_path(lane) + ".queue"
-    out = []
-    for n in sorted(os.listdir(q)) if os.path.isdir(q) else []:
+    out, names = [], []
+    for i in range(6):   # a passing failure (WinError 1450, short of resources, 2026-12-02) must not end a waiter's hours in the queue
+        try:
+            names = sorted(os.listdir(q)) if os.path.isdir(q) else []
+            break
+        except FileNotFoundError:
+            break
+        except OSError:
+            if i == 5:
+                raise
+            time.sleep(2 * (i + 1))
+    for n in names:
         if not n.endswith(".ticket"):
             continue
         if _ticket_live(os.path.join(q, n)):
