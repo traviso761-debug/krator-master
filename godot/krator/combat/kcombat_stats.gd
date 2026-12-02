@@ -358,7 +358,7 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 	st["hp"] = float(st["hp"]) - final_dmg
 
 	# Bleed buildup on biological limbs from cut/pierce strikes
-	var is_robotic := String(st["prosthetic_id"]) != "" or species in ["skeleton", "aidol"]
+	var is_robotic := String(st["prosthetic_id"]) != "" or species in ["skeleton", "aidol", "mech"]
 	if not is_robotic and final_dmg > 0.0:
 		if dmg_type == "cut":
 			st["bleed_rate"] = float(st["bleed_rate"]) + final_dmg * 0.045

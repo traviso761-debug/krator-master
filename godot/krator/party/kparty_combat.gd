@@ -265,6 +265,47 @@ func add_body(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {
 	return f
 
 
+## an animal or a machine taken into the fight on a side (krator/combat/kcombat_creature.gd: a fauna rig, a Mechs kit
+## walker), stepped here from now on: its stats and strikes are its species' (KCombatBestiary), `skill` scales its
+## fighting skills. It poses itself (its clips are on its own player); it is not a member, so it has no figure to aim at
+## or ragdoll. Returns its record ({} if the bestiary has nothing for it)
+func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dictionary:
+	if by_member.has(c):
+		return by_member[c]
+	if c == null or c.spec.is_empty():
+		return {}
+	for row_v: Variant in KCombatBestiary.links_for(c.spec):
+		var row: Dictionary = row_v
+		if not links.has_link(String(row["attack"])):
+			links._register_link(KCombatLinks._normalize_link(row))
+	var st := KCombatBestiary.stats_for(c.spec)
+	st.melee_attack *= skill
+	st.melee_defense *= skill
+	st.dodge *= skill
+	var br := KCombatBrain.new()
+	br.name = "Brain"
+	c.add_child(br)
+	br.setup(c.pid, st, links, director, null)
+	br.anim_player = c.ap
+	br.actor_3d = c
+	br.idle_clip = c.idle_clip
+	br.drive_figure = false
+	br.set_stance(KCombatBrain.Stance.AGGRESSIVE if c.spec.get("family") in ["cat", "giant", "mech_large"] else KCombatBrain.Stance.BALANCED)
+	director.register_fighter(br)
+	c.brain = br
+	var ai := KCombatAI.new().setup(br, c, side, String(c.spec["style"]), c.who)
+	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	var f := {"member": c, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
+	fighters.append(f)
+	by_member[c] = f
+	by_brain[br] = f
+	if not bodies.has(c):
+		bodies.append(c)
+	if side == "foe" and not foes.has(c):
+		foes.append(c)
+	return f
+
+
 ## a fighter let go (the fight is done with it): its brain and what the brain hung on its skeleton are taken off, and
 ## its figure is its keeper's again. A body added here is no longer stepped
 func discharge(m: Node3D) -> void:
