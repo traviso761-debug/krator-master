@@ -118,6 +118,9 @@ func _check_ground() -> void:
 	var clim: Dictionary = meta.get("climate", {})
 	ok("the climate is the wet face's (%.0f mm, %.1f C)" % [float(clim.get("rain_mm", 0.0)), float(clim.get("tm", 0.0))], float(clim.get("rain_mm", 0.0)) > 2500.0)
 	ok("V2 terraced town is laid and drawn (loaded=%s)" % str(m.get("town_loaded", false)), bool(m.get("town_loaded", false)))
+	var tv_host: Variant = scene.get("host")
+	var tv_title := str(tv_host.get("map_title")) if tv_host != null else ""
+	ok("Tiguantin Viejo dedicated host mounted (%s)" % tv_title, tv_host != null and tv_title.find("TIGUANTIN VIEJO") >= 0)
 	var town: RefCounted = scene.get("town")
 	if town != null:
 		var ts: Dictionary = town.get("stats")

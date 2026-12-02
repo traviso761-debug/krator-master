@@ -414,6 +414,8 @@ func _check_town() -> void:
 		if (cs as CollisionShape3D).shape is ConcavePolygonShape3D:
 			trimesh += 1
 	ok("the town's bodies are volumetric (%d shapes, %d trimesh)" % [shapes, trimesh], shapes > 5000 and trimesh == 0)
+	var hs_n := int(m.get("hero_stations", 0))
+	ok("Guari Stage G3 hero stations mounted (count=%d)" % hs_n, hs_n == 2)
 	ok("the town's works outside it are drawn: %d canal segments, %d terrace flights, %d storehouses; the streets and the plaza as packed earth (%d strips)" % [
 		(laid.get("canals", []) as Array).size(), (laid.get("terraces", []) as Array).size(), (laid.get("stores", []) as Array).size(), int(st.get("street_strips", 0))],
 		(laid.get("canals", []) as Array).size() > 20 and (laid.get("terraces", []) as Array).size() >= 6 and (laid.get("stores", []) as Array).size() >= 24 and int(st.get("street_strips", 0)) > 100)

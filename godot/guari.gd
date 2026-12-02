@@ -13,7 +13,9 @@ const GuMaterials := preload("res://guari/gu_materials.gd")
 const GuariHost := preload("res://guari/gu_host.gd")
 const CloudDeck := preload("res://krator/clouddeck.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
+const KratorHeroStationRig := preload("res://krator/hero_station_rig.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
+var hero_stations: Array = []
 
 ## the season's snow (--snow=lingering|winter|permanent|none): ground.json's lines from the model's temperatures (bake_ground.py)
 var snow_mode := "lingering"
@@ -153,6 +155,9 @@ func _setup_world() -> void:
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
+		if str(get_script().resource_path).ends_with("/guari.gd"):
+			hero_stations = KratorHeroStationRig.place_world_stations(town_root, "guari", Callable(self, "height_at"))
+			metrics["hero_stations"] = hero_stations.size()
 		metrics["town_loaded"] = true
 		for k3: String in (town.get("stats") as Dictionary).keys():
 			stats["town_" + k3] = (town.get("stats") as Dictionary)[k3]

@@ -67,6 +67,8 @@ func _physics_process(_dt: float) -> bool:
 		var wm: CharacterBody3D = scene.get("walker")
 		wm.velocity = Vector3(0.0, -3.0, -4.5)
 		wm.move_and_slide()
+	var fn: Variant = scene.get("fauna")
+	var fn_done: bool = fn == null or bool(fn.call("poll"))
 	if frame == 140 and not _walk_check_done:
 		_walk_check_done = true
 		var w2: CharacterBody3D = scene.get("walker")
@@ -74,6 +76,16 @@ func _physics_process(_dt: float) -> bool:
 		var dz := _walk_start_z - w2.global_position.z
 		ok("walker crosses fairground toward sanctuary (dz=%.1f m, on_floor=%s)" % [dz, w2.is_on_floor()],
 			w2.is_on_floor() and dz > 2.5 and absf(w2.global_position.y - gy2) < 0.8)
+	if _walk_check_done and (fn_done or frame >= 900):
+		var fst: Dictionary = fn.get("stats") as Dictionary if fn != null else {}
+		var miss: Array = fst.get("missing", []) as Array
+		var species_arr: Array = fn.get("SPECIES") as Array if fn != null else []
+		ok("Hill Talei upland fauna ready (flocks=%d, sheep=%d, goats=%d, ponies=%d, ibex=%d, eagles=%d, missing=%d)" % [
+			int(fst.get("flocks", 0)), int(fst.get("sheep", 0)), int(fst.get("goats", 0)),
+			int(fst.get("ponies", 0)), int(fst.get("ibex", 0)), int(fst.get("eagles", 0)), miss.size()],
+			fn_done and int(fst.get("total", 0)) >= 30 and not species_arr.has("cushion-llama") and miss.is_empty())
+		var trimesh_n := _count_trimesh(scene.get("world_root"))
+		ok("zero ConcavePolygonShape3D under Airuna world root after Stage A4 (%d)" % trimesh_n, trimesh_n == 0)
 		print("Airuna: %d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)
 		return true
@@ -95,7 +107,12 @@ func _check_ground() -> void:
 
 
 func _check_life() -> void:
-	ok("Airuna omits Guari llama fauna (fauna == null)", scene.get("fauna") == null)
+	var fn: Variant = scene.get("fauna")
+	var ai_host: Variant = scene.get("host")
+	var host_title := str(ai_host.get("map_title")) if ai_host != null else ""
+	ok("Airuna mounts HtFauna (zero llamas) & HtHost (%s)" % host_title,
+		fn != null and str(fn.get_script().resource_path).ends_with("ht_fauna.gd") and
+		ai_host != null and host_title.find("AIRUNA") >= 0)
 
 
 func _check_town() -> void:
@@ -143,6 +160,8 @@ func _check_town() -> void:
 	ok("Talei house & stele plaques carved (plaques=%d)" % plaques, plaques >= 100)
 	var wheels := get_nodes_in_group("kspin").size()
 	ok("Burdinola forge waterwheels registered in kspin (wheels=%d)" % wheels, wheels >= 4)
+	var hs_n := int(m.get("hero_stations", 0))
+	ok("Airuna Stage A4 hero stations mounted (count=%d)" % hs_n, hs_n == 2)
 
 
 func _count_class(n: Node, cls: String) -> int:
