@@ -34,6 +34,10 @@ var deck: MeshInstance3D = null
 var build_town := true
 
 
+func _settlement_polity_id() -> String:
+	return "guari"
+
+
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	for a: String in OS.get_cmdline_user_args():
@@ -144,6 +148,13 @@ func _setup_world() -> void:
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
+	# THE CLOUDS' HEIGHT over this ground (walk.gd's rule): the presets' base is an altitude, and the plateau stands above it, so
+	# from here the sky had no cumulus at all; the base 1,650 m over the seat, the cirrus 7,200 m
+	if metrics["ground_loaded"] and sky != null and sky.preset is Dictionary and (sky.preset as Dictionary).get("clouds") is Dictionary:
+		var base_y: float = float((ground.get("meta") as Dictionary).get("datum_m", 0.0))
+		(sky.preset["clouds"] as Dictionary)["height"] = maxf(1800.0, base_y + 1650.0)
+		(sky.preset["clouds"] as Dictionary)["cirrusHeight"] = maxf(9000.0, base_y + 7200.0)
+		sky._update()
 	_setup_clouds()
 	# THE TOWN (G6a): the laid records, drawn chunk by chunk by the kit's builders; the puna's exclusion reads its zone
 	town = GuariTown.new()

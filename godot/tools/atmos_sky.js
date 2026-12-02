@@ -15,14 +15,17 @@ const GOLD = path.join(__dirname, '..', 'tests', 'sky', 'golden.json');
 const DATA = path.join(__dirname, '..', 'data', 'sky');   // what krator/sky.gd reads: the constants and presets, the noise volume
 
 function load() {
+  // THE WEATHER CELLS (W5) before the sky's chunk: the cells' data file sets ATMOS.wxOn, so the sky, the volumes and the cloud
+  // shade compile with the coverage map's lines (atmWx, atmCloudCoverAt). With no host the box's w is 0 and they are the old sky
   const files = [path.join(ROOT, 'core', 'rand', '08-core-rand.js')].concat(['89-atmos-0-core.js', '89-atmos-0p-presets.js'].map(f => path.join(ATM, f)))
+    .concat([path.join(ATM, 'wx', '89-atmos-wx-cells.js')])
     .concat(fs.readdirSync(path.join(ATM, 'sky')).filter(f => /^89-atmos-.*\.js$/.test(f)).sort().map(f => path.join(ATM, 'sky', f)));
   global.window = global;
   eval(files.map(f => fs.readFileSync(f, 'utf8')).join('\n') + ';global.ATMOS=ATMOS;');
   return global.ATMOS;
 }
 
-const HINTS = { uNoise: 'repeat_enable, filter_linear', uRidgeTex: 'filter_nearest', uMoonMaps: 'repeat_enable, filter_linear_mipmap', uDetail: 'repeat_enable, filter_linear' };
+const HINTS = { uWxMap: 'filter_linear, repeat_disable', uNoise: 'repeat_enable, filter_linear', uRidgeTex: 'filter_nearest', uMoonMaps: 'repeat_enable, filter_linear_mipmap', uDetail: 'repeat_enable, filter_linear' };
 
 // GLSL ES 3 to Godot shading language: one uniform a line with its sampler hints (the rest of the chunk is the same language)
 function translate(src) {
@@ -46,7 +49,39 @@ function translate(src) {
 // same march as the pages' with the footprint computed in place from the sky's field; included after atmos_sky.gdshaderinc
 function volinc(A) {
   if (!A.volGLSL) return null;
-  const body = translate(A.volGLSL.sky()).replace(/\bpow\(/g, 'atmSkyPow(');
+  let body = translate(A.volGLSL.sky()).replace(/\bpow\(/g, 'atmSkyPow(');
+  // THE WEATHER CELLS in the volumes: the sky's own footprint (atmVSM) is the pages' mask pass computed in place, and the
+  // pages' mask reads the cells' map (volGLSL.mask, with ATMOS.wxOn); volGLSL.sky() does not yet, so its one line is replaced
+  // here by the mask's arithmetic (cover from atmCloudCoverAt, the storm's darkness in g, the precipitation in b). Done in
+  // the generator so core/atmos's file, which every page with the volumes embeds, keeps its bytes; with no host it is the old line
+  if (A.wxOn) {
+    const VSM = 'vec4 atmVSM(vec2 xz){float n=atmCloudField(xz,3);return vec4(atmCloudCover(n)*uCloud.y,0.0,0.0,clamp((n-(1.0-uCloud.x))/0.45,0.0,1.0));}';
+    if (body.split(VSM).length !== 2) throw new Error('the volumes chunk no longer holds exactly one atmVSM as known');
+    body = body.replace(VSM, 'vec4 atmVSM(vec2 xz){float n=atmCloudField(xz,3);vec4 wm;float m=atmCloudCoverAt(n,xz,wm);float c=clamp(uCloud.x+wm.r*(1.0-uCloud.x),0.0,1.0);n+=0.15*wm.g;'
+      + 'return vec4(m*uCloud.y,wm.g,wm.b,clamp((n-(1.0-c))/0.45,0.0,1.0));}');
+  }
+  // THE MARCH REFINED FOR GODOT (the owner, 2026-12-01: "those clouds still look sort of pixelated"). The pages march 56 coarse
+  // steps from a jittered start and average the grain away over frames (their history blend); Godot's sky pass keeps no history,
+  // so a coarse step of up to 1 km decided hit or miss a pixel at a time and every edge drew as speckle. Here a ray seen from
+  // outside the layer marches coarse only through empty air: at its first sample inside a cloud's column (the footprint, within
+  // that column's own thickness: a wide, smooth test no coarse step misses) it steps back to the last sample before it and goes
+  // on in eighths of a step until nine samples running are out of every column. The fine samples sit on shells shared by every
+  // pixel (multiples of the fine step from the eye, a third of a step of jitter), so neighbours sample a thin lobe at the same
+  // depth and agree on it. The loop's budget grows 2.3x (128 at most). Done in the generator, as the cells' line above, so
+  // core/atmos's file keeps its bytes.
+  {
+    const R = [
+      [' float t=t0+ds*jit,T=1.0,K=0.0,Am=0.0,F=0.0,Zs=0.0;',
+        ' float t=t0+ds*jit,T=1.0,K=0.0,Am=0.0,F=0.0,Zs=0.0;float dsc=ds,dsf=max(0.12*du,30.0);int gap=9;if(!ins)N=min(N*2.3,128.0);'],
+      ['if(M.r>0.003){float sg=atmVDens(p,M,true);if(sg>0.0){float tau=atmVTau(p,L);',
+        'bool hit=M.r>0.003&&p.y>hb&&p.y-hb<atmVTh(M);if(hit&&!ins&&ds>dsf*1.5){t=(floor((t-ds)/dsf)+1.0+0.3*jit)*dsf;ds=dsf;gap=0;continue;}'
+        + 'if(M.r>0.003){float sg=atmVDens(p,M,true);if(sg>0.0){float tau=atmVTau(p,L);'],
+      ['  t+=ds;}', '  if(!ins){if(hit)gap=0;else{gap++;if(gap>8)ds=dsc;}}t+=ds;}']];
+    for (const [a, b] of R) {
+      if (body.split(a).length !== 2) throw new Error('the volumes march no longer holds exactly one: ' + a);
+      body = body.replace(a, b);
+    }
+  }
   for (const bad of [/\bprecision\b/, /\bgl_\w+/, /#include/, /\bhighp\b/, /\btexture2D\b/, /\btexture\(/])
     if (bad.test(body)) throw new Error('untranslated GLSL in the volumes chunk: ' + bad);
   return ['// GENERATED by godot/tools/atmos_sky.js from core/atmos/sky/89-atmos-m-volclouds.js (ATMOS.volGLSL.sky()). Do not edit.',
@@ -136,16 +171,19 @@ function golden(A) {
 // shader parameters (project.godot) that krator/sky.gd sets each frame. In a spatial shader's light():
 //   ATTENUATION *= atmCloudShade((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
 // and the wet: ALBEDO *= 1.0 - 0.38 * atm_wet * porosity; ROUGHNESS *= 1.0 - 0.55 * atm_wet (fragment()).
-const CS_GLOBALS = { uNoise: 'atm_sky_noise', uCloud: 'atm_cloud', uCloudH: 'atm_cloud_h', uWind: 'atm_cloud_wind', uTime: 'atm_time', uWet: 'atm_wet', uVolMidH: 'atm_vol_mid_h' };
+const CS_GLOBALS = { uNoise: 'atm_sky_noise', uCloud: 'atm_cloud', uCloudH: 'atm_cloud_h', uWind: 'atm_cloud_wind', uTime: 'atm_time', uWet: 'atm_wet', uVolMidH: 'atm_vol_mid_h',
+  uWxMap: 'atm_wx_map', uWxBox: 'atm_wx_box', uWxMean: 'atm_wx_mean' };   /* the weather cells' map: the globals krator/atmos_wx_host.gd sets */
 function cloudshadeinc(A) {
   let body = A.cloudShadeGLSL().split('\n').filter(l => !/^uniform /.test(l)).join('\n');
   for (const [k, v] of Object.entries(CS_GLOBALS)) body = body.replace(new RegExp('\\b' + k + '\\b', 'g'), v);
-  const types = { atm_sky_noise: 'sampler3D', atm_cloud: 'vec4', atm_cloud_h: 'vec4', atm_cloud_wind: 'vec2', atm_time: 'float', atm_wet: 'float', atm_vol_mid_h: 'float' };
+  const types = { atm_sky_noise: 'sampler3D', atm_cloud: 'vec4', atm_cloud_h: 'vec4', atm_cloud_wind: 'vec2', atm_time: 'float', atm_wet: 'float', atm_vol_mid_h: 'float',
+    atm_wx_map: 'sampler2D', atm_wx_box: 'vec4', atm_wx_mean: 'vec4' };
+  const hints = { atm_sky_noise: ' : repeat_enable, filter_linear', atm_wx_map: ' : filter_linear, repeat_disable' };
   const used = Object.values(CS_GLOBALS).filter(v => new RegExp('\\b' + v + '\\b').test(body));   /* atm_vol_mid_h only with the volumes */
   return ['// GENERATED by godot/tools/atmos_sky.js from core/atmos/sky/89-atmos-g-sky.js (ATMOS.cloudShadeGLSL()). Do not edit.',
     "// float atmCloudShade(vec3 worldPos, vec3 worldLightDir): the sky's clouds shading a ground or plant point (1 in the open).",
     '#ifndef ATMOS_CLOUDSHADE_INC', '#define ATMOS_CLOUDSHADE_INC']
-    .concat(used.map(v => 'global uniform ' + types[v] + ' ' + v + (v === 'atm_sky_noise' ? ' : repeat_enable, filter_linear' : '') + ';'), [body, '#endif', '']).join('\n');
+    .concat(used.map(v => 'global uniform ' + types[v] + ' ' + v + (hints[v] || '') + ';'), [body, '#endif', '']).join('\n');
 }
 
 module.exports = { load, gdshaderinc, golden, cloudshadeinc, volinc };

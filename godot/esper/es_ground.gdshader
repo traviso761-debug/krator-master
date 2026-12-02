@@ -24,6 +24,8 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// how much the wet ground shines (Esper's damp silt: 0.25); a meadow's wet ground is grass, not a sheet (the valley: 0.05)
+uniform float wet_gloss = 0.25;
 // THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
 // three bytes a cell arrive in UV (rain / 4080 mm, (mean temperature + 40) / 63.75) and UV2.x (the block's lithology); past
 // the baked rings UV is -1 and the far land's climate is the site's, carried by the lapse rate to the vertex's height.
@@ -56,6 +58,10 @@ uniform vec3 puna_olive = vec3(0.22, 0.19, 0.06);
 uniform vec3 puna_soil = vec3(0.12, 0.075, 0.045);
 // the rock seen from the side on a face (the climate pass): the rock texture projected three ways, not smeared down the face
 uniform float rock_triplanar = 0.0;
+// the rock of the land past the baked rings (the climate pass; it carries no rock of its own there): the megabreccia's five
+// by a 2 km field unless a site names its own two (far_rock_a.x >= 0: mixed by the same field; the valley's basalt and gneiss)
+uniform vec3 far_rock_a = vec3(-1.0);
+uniform vec3 far_rock_b = vec3(0.3);
 // optional circular skylight hole (x, z, radius_m; radius 0 = disabled; used by Tiguantin Viejo V3)
 uniform vec3 skylight_hole = vec3(0.0, 0.0, 0.0);
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
@@ -182,7 +188,7 @@ void fragment() {
 			float tl = dot(tx * bw.x + ty * bw.y + tz * bw.z, vec3(0.3, 0.5, 0.2));
 			rgrain = mix(grain, clamp(tl / 0.30, 0.45, 1.7), max(rocky, steep));
 		}
-		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : litho_colour(lit)) * rgrain;
+		vec3 rockc = (v_lith.a > 0.5 ? v_lith.rgb : (far_rock_a.x >= 0.0 ? mix(far_rock_a, far_rock_b, smoothstep(0.25, 0.75, lit)) : litho_colour(lit))) * rgrain;
 		if (strata_k > 0.001) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
 			// packet of beds its own, a dark parting between beds
@@ -285,7 +291,7 @@ void fragment() {
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * 0.25, 0.3, 1.0);
+	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0);
 	SPECULAR = 0.35;
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }

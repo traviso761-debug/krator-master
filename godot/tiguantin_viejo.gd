@@ -34,6 +34,10 @@ func _parse_cli_args() -> void:
 		build_town = false
 
 
+func _settlement_polity_id() -> String:
+	return "tiguantin_viejo"
+
+
 func _site_px() -> Vector2:
 	return Vector2(1093.0, 860.0)
 

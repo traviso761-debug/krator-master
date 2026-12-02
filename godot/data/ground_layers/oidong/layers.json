@@ -1,0 +1,60 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "meadow",
+      "library": "ground.grass.lush",
+      "tile_m": 1.65,
+      "mean_linear": [
+        0.10691,
+        0.25238,
+        0.02085
+      ],
+      "albedo": "tex/layer_0_meadow.albedo.webp",
+      "normal_rough": "tex/layer_0_meadow.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "turf",
+      "library": "ground.turf.native",
+      "tile_m": 1.75,
+      "mean_linear": [
+        0.17032,
+        0.16232,
+        0.08953
+      ],
+      "albedo": "tex/layer_1_turf.albedo.webp",
+      "normal_rough": "tex/layer_1_turf.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "gneiss",
+      "library": "rock.gneiss.banded",
+      "tile_m": 4.0,
+      "mean_linear": [
+        0.24496,
+        0.22207,
+        0.20335
+      ],
+      "albedo": "tex/layer_2_gneiss.albedo.webp",
+      "normal_rough": "tex/layer_2_gneiss.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "scree",
+      "library": "ground.gravel019",
+      "tile_m": 1.4,
+      "mean_linear": [
+        0.24633,
+        0.21667,
+        0.16349
+      ],
+      "albedo": "tex/layer_3_scree.albedo.webp",
+      "normal_rough": "tex/layer_3_scree.nr.webp"
+    }
+  ],
+  "set": "oidong"
+}

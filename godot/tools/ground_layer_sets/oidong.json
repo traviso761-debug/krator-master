@@ -1,0 +1,29 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "The Oidong Valley's and the High Rift's ground-layer set (godot/oidong.gd, the Godot-native valley, 2026-12-01): a green rift floor under snow walls. Read by Esper's ground module (godot/esper/es_ground.gd) through ground.json's `layers` (dir and slots), so the four names below are its four shader slots: base, sand (the gentle ground's patches), rock, scree.",
+ "set": "oidong",
+ "style": {
+  "overlay": "oidong",
+  "worldStyle": "himalayan rift",
+  "palette": "oidong",
+  "where": "godot/oidong.gd; every valley station (openworld/oidong-highrift/tools/bake_valley.py)"
+ },
+ "regions": ["godot/data/oidong-valley/region"],
+ "out": "godot/data/ground_layers/oidong/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "meadow", "library": "ground.grass.lush", "tile_m": 1.65,
+   "ground": "the valley's meadow and pasture: the floor, the benches, the side valleys' floors",
+   "note": "the Xanadu set's valley_floor, the same grass"},
+  {"index": 1, "role": "gentle", "name": "turf", "library": "ground.turf.native", "tile_m": 1.75,
+   "ground": "the short grazed turf of the gentle ground: the village commons, the alps over the tree line",
+   "note": "the shader's sand slot: it settles on gentle ground in patches (COLOR.g and its macro field)"},
+  {"index": 2, "role": "rock", "name": "gneiss", "library": "rock.gneiss.banded", "tile_m": 4.0,
+   "ground": "the rift's scarps and the mountains' faces: banded gneiss, the walls' basement rock",
+   "note": "tiled large, a scarp seen from a kilometre; the shader's strata draw the flows and beds over it"},
+  {"index": 3, "role": "scree", "name": "scree", "library": "ground.gravel019", "tile_m": 1.4,
+   "ground": "the talus under the scarps, the moraines and the becks' gravel",
+   "note": "the catch-bowl set's scree, reused (the same talus)"}
+ ]
+}

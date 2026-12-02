@@ -1,0 +1,341 @@
+{
+ "format": "krator-valley-hamlets",
+ "version": 1,
+ "from": "openworld/oidong-highrift/tools/valley_places.py",
+ "status": "PROPOSED sites, drawn in godot/oidong.gd: nothing is moved in the region's plan, the sim or the scale model",
+ "station": "longsong",
+ "frame": "metres east (x) and south (z) of the seat (px 1228.88,1621.23); y metres above sea level; Godot -Z is north",
+ "reach_m": 9000.0,
+ "apart_m": 1600.0,
+ "hamlets": [
+  {
+   "id": "shar",
+   "name": "Shar",
+   "kind": "terrace",
+   "reading": "east",
+   "x": 992.0,
+   "z": -1696.0,
+   "m": 2098.6,
+   "over_floor_m": 12,
+   "from_seat_km": 1.96,
+   "sees": 0.33,
+   "score": 1.0,
+   "px": [
+    1229.376,
+    1620.382
+   ],
+   "fixed": "drawn at the first proposal's site"
+  },
+  {
+   "id": "tsomo",
+   "name": "Tsomo",
+   "kind": "lake",
+   "reading": "the lake",
+   "x": -1504.0,
+   "z": -736.0,
+   "m": 2087.6,
+   "over_floor_m": 1,
+   "from_seat_km": 1.67,
+   "sees": 0.33,
+   "score": 0.78,
+   "px": [
+    1228.128,
+    1620.862
+   ],
+   "water": [
+    -1792.0,
+    -960.0
+   ],
+   "water_level": 2084.04
+  },
+  {
+   "id": "ngonpo",
+   "name": "Ngonpo",
+   "kind": "lake",
+   "reading": "blue: by blue water",
+   "x": -1984.0,
+   "z": 7104.0,
+   "m": 2274.3,
+   "over_floor_m": 188,
+   "from_seat_km": 7.38,
+   "sees": 0.54,
+   "score": 0.67,
+   "px": [
+    1227.888,
+    1624.782
+   ],
+   "water": [
+    -2112.0,
+    7456.0
+   ],
+   "water_level": 2268.03
+  },
+  {
+   "id": "chumig",
+   "name": "Chumig",
+   "kind": "spring",
+   "reading": "the spring: where a beck comes out of the hills",
+   "x": -3968.0,
+   "z": 6304.0,
+   "m": 2238.3,
+   "over_floor_m": 152,
+   "from_seat_km": 7.45,
+   "sees": 0.04,
+   "score": 0.54,
+   "px": [
+    1226.896,
+    1624.382
+   ]
+  },
+  {
+   "id": "shingkha",
+   "name": "Shingkha",
+   "kind": "terrace",
+   "reading": "the fields",
+   "x": 96.0,
+   "z": 896.0,
+   "m": 2099.0,
+   "over_floor_m": 12,
+   "from_seat_km": 0.9,
+   "sees": 0.42,
+   "score": 0.83,
+   "px": [
+    1228.928,
+    1621.678
+   ]
+  },
+  {
+   "id": "serpo",
+   "name": "Serpo",
+   "kind": "terrace",
+   "reading": "golden: the grain terraces",
+   "x": 1536.0,
+   "z": -160.0,
+   "m": 2098.0,
+   "over_floor_m": 11,
+   "from_seat_km": 1.54,
+   "sees": 0.33,
+   "score": 0.79,
+   "px": [
+    1229.648,
+    1621.15
+   ]
+  },
+  {
+   "id": "nub",
+   "name": "Nub",
+   "kind": "terrace",
+   "reading": "west",
+   "x": -3072.0,
+   "z": -1056.0,
+   "m": 2089.6,
+   "over_floor_m": 3,
+   "from_seat_km": 3.25,
+   "sees": 0.42,
+   "score": 0.76,
+   "px": [
+    1227.344,
+    1620.702
+   ]
+  },
+  {
+   "id": "lho",
+   "name": "Lho",
+   "kind": "foot",
+   "reading": "south",
+   "x": -384.0,
+   "z": 5056.0,
+   "m": 2213.9,
+   "over_floor_m": 127,
+   "from_seat_km": 5.07,
+   "sees": 0.54,
+   "score": 0.57,
+   "px": [
+    1228.688,
+    1623.758
+   ]
+  },
+  {
+   "id": "jang",
+   "name": "Jang",
+   "kind": "terrace",
+   "reading": "north: across the river",
+   "x": -512.0,
+   "z": -2272.0,
+   "m": 2093.4,
+   "over_floor_m": 7,
+   "from_seat_km": 2.33,
+   "sees": 0.42,
+   "score": 0.79,
+   "px": [
+    1228.624,
+    1620.094
+   ]
+  },
+  {
+   "id": "nyima",
+   "name": "Nyima",
+   "kind": "foot",
+   "reading": "the sun: an open foot of the hills",
+   "x": -1664.0,
+   "z": 4064.0,
+   "m": 2189.7,
+   "over_floor_m": 103,
+   "from_seat_km": 4.39,
+   "sees": 0.5,
+   "score": 0.56,
+   "px": [
+    1228.048,
+    1623.262
+   ]
+  },
+  {
+   "id": "ribo",
+   "name": "Ribo",
+   "kind": "balcony",
+   "reading": "the mountain",
+   "x": -8928.0,
+   "z": 384.0,
+   "m": 2223.9,
+   "over_floor_m": 137,
+   "from_seat_km": 8.94,
+   "sees": 0.75,
+   "score": 0.18,
+   "px": [
+    1224.416,
+    1621.422
+   ]
+  },
+  {
+   "id": "dongkar",
+   "name": "Dongkar",
+   "kind": "balcony",
+   "reading": "white: the white house on the bench",
+   "x": -5504.0,
+   "z": 7104.0,
+   "m": 2362.5,
+   "over_floor_m": 276,
+   "from_seat_km": 8.99,
+   "sees": 0.46,
+   "score": 0.07,
+   "px": [
+    1226.128,
+    1624.782
+   ]
+  },
+  {
+   "id": "drokri",
+   "name": "Drok-ri",
+   "kind": "knoll",
+   "reading": "the pasture hill",
+   "x": -2560.0,
+   "z": 5536.0,
+   "m": 2296.6,
+   "over_floor_m": 210,
+   "from_seat_km": 6.1,
+   "sees": 0.75,
+   "score": 0.62,
+   "px": [
+    1227.6,
+    1623.998
+   ]
+  },
+  {
+   "id": "dzoling",
+   "name": "Dzo-ling",
+   "kind": "knoll",
+   "reading": "the dzo's place: the high pasture",
+   "x": -5408.0,
+   "z": 5472.0,
+   "m": 2402.9,
+   "over_floor_m": 316,
+   "from_seat_km": 7.69,
+   "sees": 0.58,
+   "score": 0.13,
+   "px": [
+    1226.176,
+    1623.966
+   ]
+  },
+  {
+   "id": "darling",
+   "name": "Dar-ling",
+   "kind": "knoll",
+   "reading": "the flags' place",
+   "x": -7232.0,
+   "z": 5344.0,
+   "m": 2535.7,
+   "over_floor_m": 449,
+   "from_seat_km": 8.99,
+   "sees": 0.71,
+   "score": 0.06,
+   "px": [
+    1225.264,
+    1623.902
+   ]
+  }
+ ],
+ "shrines": [
+  {
+   "what": "a chorten on a foothill's top",
+   "kind": "knoll",
+   "x": -3296.0,
+   "z": 7072.0,
+   "m": 2295.2,
+   "over_floor_m": 209,
+   "from_seat_km": 7.8,
+   "sees": 0.58,
+   "score": 0.16,
+   "px": [
+    1227.232,
+    1624.766
+   ]
+  },
+  {
+   "what": "a chorten on a bench's lip",
+   "kind": "balcony",
+   "x": -8064.0,
+   "z": 960.0,
+   "m": 2225.4,
+   "over_floor_m": 139,
+   "from_seat_km": 8.12,
+   "sees": 0.46,
+   "score": 0.06,
+   "px": [
+    1224.848,
+    1621.71
+   ]
+  },
+  {
+   "what": "a chorten by the water",
+   "kind": "lake",
+   "x": 256.0,
+   "z": -5600.0,
+   "m": 2062.2,
+   "over_floor_m": -24,
+   "from_seat_km": 5.61,
+   "sees": 0.08,
+   "score": 0.63,
+   "px": [
+    1229.008,
+    1618.43
+   ]
+  },
+  {
+   "what": "a chorten on a foothill's top",
+   "kind": "knoll",
+   "x": -4352.0,
+   "z": 5376.0,
+   "m": 2342.8,
+   "over_floor_m": 256,
+   "from_seat_km": 6.92,
+   "sees": 0.58,
+   "score": 0.13,
+   "px": [
+    1226.704,
+    1623.918
+   ]
+  }
+ ],
+ "no_site": []
+}

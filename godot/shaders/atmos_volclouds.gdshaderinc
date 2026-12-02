@@ -12,7 +12,7 @@ uniform vec4 uVolC;
 uniform vec4 uBolt;
 uniform vec3 uFlashC;
 uniform float uFlash;
-vec4 atmVSM(vec2 xz){float n=atmCloudField(xz,3);return vec4(atmCloudCover(n)*uCloud.y,0.0,0.0,clamp((n-(1.0-uCloud.x))/0.45,0.0,1.0));}
+vec4 atmVSM(vec2 xz){float n=atmCloudField(xz,3);vec4 wm;float m=atmCloudCoverAt(n,xz,wm);float c=clamp(uCloud.x+wm.r*(1.0-uCloud.x),0.0,1.0);n+=0.15*wm.g;return vec4(m*uCloud.y,wm.g,wm.b,clamp((n-(1.0-c))/0.45,0.0,1.0));}
 float atmVNoise(vec3 x,uint s){vec3 o=vec3(float(s*7u%16u),float(s*11u%16u),float(s*13u%16u))+0.37*float(s/4u);
  vec4 t=textureLod(uNoise,(x+o)/16.0,0.0);uint c=s%4u;return (c==0u?t.r:c==1u?t.g:c==2u?t.b:t.a)*2.0-1.0;}
 float atmVTh(vec4 M){return mix(uVolT.x,uVolT.y,M.a)+uVolT.z*M.g*M.a*M.a;}
@@ -34,14 +34,14 @@ vec4 atmVMarch(vec3 o,vec3 d,float jit,out float Z){Z=0.0;float hb=uCloudH.x,ht=
  if(t1<=t0)return vec4(0.0);float N=mod(uVolS.w,100.0);bool ins=t0<1.0;if(ins)N=min(N*1.6,120.0);float du=max((t1-t0)/N,30.0),ds=ins?25.0:du;
  float kd=smoothstep(-0.08,0.02,uSunDir.y);vec3 L=normalize(mix(uGiantDir,uSunDir,kd));float ct=dot(d,L);
  float ph=mix(atmVHG(ct,uVolP.w),atmVHG(ct,-0.2),0.3);
- float t=t0+ds*jit,T=1.0,K=0.0,Am=0.0,F=0.0,Zs=0.0;
+ float t=t0+ds*jit,T=1.0,K=0.0,Am=0.0,F=0.0,Zs=0.0;float dsc=ds,dsf=max(0.12*du,30.0);int gap=9;if(!ins)N=min(N*2.3,128.0);
  for(int i=0;i<128;i++){if(float(i)>=N||t>t1||T<0.02)break;vec3 p=o+d*t;if(ins)ds=max(25.0,0.05*t);vec4 M=atmVSM(p.xz);
-  if(M.r>0.003){float sg=atmVDens(p,M,true);if(sg>0.0){float tau=atmVTau(p,L);float h=clamp((p.y-hb)/atmVTh(M),0.0,1.0);
+  bool hit=M.r>0.003&&p.y>hb&&p.y-hb<atmVTh(M);if(hit&&!ins&&ds>dsf*1.5){t=(floor((t-ds)/dsf)+1.0+0.3*jit)*dsf;ds=dsf;gap=0;continue;}if(M.r>0.003){float sg=atmVDens(p,M,true);if(sg>0.0){float tau=atmVTau(p,L);float h=clamp((p.y-hb)/atmVTh(M),0.0,1.0);
    float ms=0.0,ka=1.0,kb=1.0,kc=1.0;for(int o2=0;o2<3;o2++){ms+=ka*mix(1.0,ph,kc)*exp(-tau*kb);ka*=0.5;kb*=0.35;kc*=0.5;}
    float Ts=exp(-sg*ds),w=T*(1.0-Ts);K+=w*ms*(1.0-exp(-2.0*sg*120.0)*0.5);Am+=w*(uVolP.z+(1.0-uVolP.z)*h)*(1.0-0.55*M.g);
    if(uBolt.w>0.0){vec2 bd=p.xz-uBolt.xy;F+=w*exp(-dot(bd,bd)/(uBolt.z*uBolt.z))*(1.0-h);}
    Zs+=w*t;T*=Ts;}}
-  t+=ds;}
+  if(!ins){if(hit)gap=0;else{gap++;if(gap>8)ds=dsc;}}t+=ds;}
  float al=1.0-T;Z=al>0.002?Zs/al:0.0;return vec4(K,Am,F,al);}
 vec4 atmVolSky(vec3 d,vec3 o,float jit){float z;vec4 v=atmVMarch(o,d,jit,z);if(v.a<0.002)return vec4(0.0);
  float kd=smoothstep(-0.08,0.02,uSunDir.y);vec3 key=uSunC*uSunI*(1.0-uEclipse)*kd+uShineC*uShineI*0.8*(1.0-kd);vec3 amb=mix(uZen,uHor,0.55);

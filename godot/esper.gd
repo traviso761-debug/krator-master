@@ -81,9 +81,16 @@ var _batch_jobs: Array = []
 var _batch_i := -1
 var _batch_wait := 0
 var _shot_frames := 0
+var polities: KSimWorldPolities = null
+var governance: KSimGovernance = null
+var polity_hud: KSimPolityHud = null
 
 
 ## THE SITE (settlements/solta/PLAN.md section 3: Solta's scene extends this one and overrides these); Esper's by default
+func _settlement_polity_id() -> String:
+	return "esper"
+
+
 func _site_px() -> Vector2:
 	return SITE_PX
 
@@ -117,7 +124,19 @@ func _ready() -> void:
 	_setup_desert()
 	_setup_hud()
 	_setup_talk()
+	_setup_polity_governance()
 	_apply_initial_view()
+
+
+func _setup_polity_governance() -> void:
+	polities = KSimWorldPolities.build_canonical_world()
+	var pid := _settlement_polity_id()
+	governance = polities.governances.get(pid) as KSimGovernance
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, pid, not _cli_hide_ui)
 
 
 ## the talk window over Esper's crowd: E near Rigo talks; his "I'll stand with you" makes the party and calls the raid
@@ -430,6 +449,12 @@ func _setup_hud() -> void:
 	host.set_chrome(not _cli_hide_ui)
 
 
+## a walker more than 2 m under the ground is put back on it, unless the scene says it may be there (a vault, a cellar:
+## godot/oidong.gd, the monastery's rooms under its rock). Off by default
+func _under_ground_ok(_p: Vector3) -> bool:
+	return false
+
+
 func _place_walker(x: float, z: float) -> void:
 	walker.global_position = Vector3(x, height_at(x, z) + 0.6, z)
 	walker.velocity = Vector3.ZERO
@@ -513,6 +538,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				var hit: Dictionary = party.call("pick", cam.global_position, fw)
 				if not hit.is_empty() and str(hit.get("id", "")) != "":
 					party.call("order_interact", str(hit["id"]))
+		elif k == KEY_P and polity_hud != null:
+			polity_hud.toggle_panel()
 
 
 func _input(ev: InputEvent) -> void:
@@ -577,7 +604,8 @@ func _physics_process(dt: float) -> void:
 		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
 		var floor_y: float = _min_fly_y(cam.global_position.x, cam.global_position.z)
-		cam.global_position.y = maxf(cam.global_position.y, floor_y)
+		if not _under_ground_ok(cam.global_position):
+			cam.global_position.y = maxf(cam.global_position.y, floor_y)
 		return
 	if party != null:
 		_step_party(dt, wish, run)
@@ -599,8 +627,9 @@ func _physics_process(dt: float) -> void:
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
 	# never fall through the world: a walker under the floor bound is put back on the ground
+	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
 	var min_wy: float = _min_walker_y(walker.global_position.x, walker.global_position.z)
-	if walker.global_position.y < min_wy:
+	if walker.global_position.y < min_wy and not _under_ground_ok(walker.global_position):
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 

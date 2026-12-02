@@ -29,6 +29,10 @@ func _parse_cli_args() -> void:
 	build_town = false   # prevent GuariTown from loading in super._setup_world()
 
 
+func _settlement_polity_id() -> String:
+	return "airuna"
+
+
 func _site_px() -> Vector2:
 	return Vector2(1032.0, 1050.0)
 

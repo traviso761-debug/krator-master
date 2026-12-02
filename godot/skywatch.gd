@@ -80,6 +80,9 @@ var _underwater_fx: Node = null
 var _interact_hud: CanvasLayer = null
 var sim_crowd: Node3D = null
 var sim_layer: Node3D = null
+var polities: KSimWorldPolities = null
+var governance: KSimGovernance = null
+var polity_hud: KSimPolityHud = null
 var _npc_talk: CanvasLayer = null
 var _last_sky_update_h: float = -999.0
 var _last_sky_update_d: float = -99999.0
@@ -233,11 +236,22 @@ var _cli_perf_s: float = 0.0               # --perf-after-load=<s>: once loaded,
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
+	_setup_polity_governance()
 	if _wants_load_screen():
 		_load_staged()
 		return
 	for st: Array in LOAD_STEPS:
 		_load_step(str(st[0]))
+
+
+func _setup_polity_governance() -> void:
+	polities = KSimWorldPolities.build_canonical_world()
+	governance = polities.governances.get("skywatch") as KSimGovernance
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, "skywatch", not _cli_hide_ui)
 
 
 ## a loading screen when the player came here (this is the tree's own scene, on a real screen), not for a test or a
@@ -2426,6 +2440,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_set_first_person(not first_person)
 				KEY_G:
 					_drop_to_ground()
+				KEY_P:
+					if polity_hud != null:
+						polity_hud.toggle_panel()
 				KEY_T:
 					cycle_eyepiece(-1 if ke.shift_pressed else 1)
 				KEY_ESCAPE:
