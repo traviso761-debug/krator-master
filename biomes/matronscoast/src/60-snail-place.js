@@ -1,5 +1,5 @@
 // ================================================================= MATRONSCOAST — deterministic flora, BIO.kin & giant mollusc placement ([draw])
-// Places all 10 native snail-coevolved flora species, BIO.kin cousins from biomes/shroudhills & biomes/farside
+// Places all 19 native snail-coevolved flora species, BIO.kin cousins from biomes/shroudhills & biomes/farside
 // (strictly excluding Shroud-Ants & drum-galls on mucus-glazed lowland trunks!), coquina conch-clasts, KHAZ zones,
 // instanced mollusc herds, and 36-core-walker animated gliding Tower-Snails & Velvet Keel-Slugs.
 (function(){
@@ -37,6 +37,8 @@
   const counts={
    nacretree:0,radulathorn:0,conchorchid:0,bitterfern:0,scrapelichen:0,
    slimecup:0,shellreed:0,velvetkelp_stub:0,cloudpodocarp:0,murexwort:0,
+   chalkfig:0,opalthorn_briar:0,mucusmoss:0,tufalily:0,saltmyrtle:0,
+   shellginger:0,misttreefern:0,nacrebracket:0,wracksamphire:0,
    kinTrees:0,sisterCups:0,farsideKin:0,
    towerSnails:0,queenSnails:0,megachitons:0,keelSlugs:0,coneSnails:0,
    lanternSnails:0,shagSnails:0,anvilStorks:0,walkers:0,drumGalls:0
@@ -116,7 +118,7 @@
    const dLod=BIO.lodD(x,z);
 
    if(SKEY==='cloudslope'){
-    if(pickV<0.56){
+    if(pickV<0.50){
      if(dLod<250){
       const tr=MATRON.growCloudPodocarp(x,y,z,h,0.92+0.20*u(5));
       for(let ls=0;ls<tr.lanternSpots.length;ls++)lanternAnchors.push(tr.lanternSpots[ls]);
@@ -129,7 +131,11 @@
      }
      counts.cloudpodocarp++;
      MATRON.PLACED.push(['cloudpodocarp',x,y,z,h,1,{zone:'cloud_cataract'}]);
-    }else if(pickV<0.78&&KIN_KAURI&&dLod<310){
+    }else if(pickV<0.66&&dLod<240){
+     MATRON.growMistTreeFern(x,y,z,h,0.90+0.22*u(5));
+     counts.misttreefern++;
+     MATRON.PLACED.push(['misttreefern',x,y,z,h,1,{zone:'cloud_cataract'}]);
+    }else if(pickV<0.82&&KIN_KAURI&&dLod<310){
      reseed(h);
      const KT=KIN_KAURI.make(x,y,z);
      KIN_KAURI.grow(KT,1);
@@ -143,7 +149,7 @@
      counts.kinTrees++;
     }else continue;
    }else{
-    if(pickV<0.38){
+    if(pickV<0.34){
      if(dLod<250){
       const tr=MATRON.growNacreTree(x,y,z,h,0.90+0.22*u(5));
       for(let ls=0;ls<tr.lanternSpots.length;ls++)lanternAnchors.push(tr.lanternSpots[ls]);
@@ -156,7 +162,7 @@
      }
      counts.nacretree++;
      MATRON.PLACED.push(['nacretree',x,y,z,h,1,{zone:'browse_cathedral',browseSkirtM:2.20}]);
-    }else if(pickV<0.58&&dLod<240){
+    }else if(pickV<0.50&&dLod<240){
      const tr=MATRON.growRadulaThorn(x,y,z,h,0.92+0.20*u(5));
      if(regTreeCount<34){
       REGISTER({name:'Glass-Collar Silica Palm',key:'radulathorn',kind:'tree',x:x,y:y,z:z,r:3.8,h:tr.H,tags:{species:'radulathorn'}});
@@ -164,7 +170,11 @@
      }
      counts.radulathorn++;
      MATRON.PLACED.push(['radulathorn',x,y,z,h,1,{zone:'browse_cathedral',silicaArmour:true}]);
-    }else if(pickV<0.80&&KIN_KOHE&&dLod<300){
+    }else if(pickV<0.64&&dLod<240){
+     MATRON.growChalkFig(x,y,z,h,0.88+0.24*u(5));
+     counts.chalkfig++;
+     MATRON.PLACED.push(['chalkfig',x,y,z,h,1,{zone:'browse_cathedral',browseSkirtM:2.20}]);
+    }else if(pickV<0.82&&KIN_KOHE&&dLod<300){
      reseed(h);
      const KT=KIN_KOHE.make(x,y,z);
      KIN_KOHE.grow(KT,1);
@@ -249,6 +259,14 @@
      BIO.put('mc_orchid_pouch',[ox-0.06,oy+osc*0.34,oz+0.04],qEuler(-0.18,H(sd,11,0,1)*TAU+1.2,0),[osc*0.22,osc*0.26,osc*0.22],oCol);
      counts.conchorchid++;
      MATRON.PLACED.push(['conchorchid',ox,oy,oz,sd,osc,{zone:'coquina_midden'}]);
+    }else if(k%3===1){
+     const gx=x+0.55*(H(sd,7,1,1)-0.5),gz=z+0.55*(H(sd,8,1,1)-0.5);
+     const gy=DRAWN_H(gx,gz);
+     const gsc=0.95+0.65*H(sd,9,1,1);
+     BIO.put('mc_shellginger',[gx,gy,gz],qEuler(0,H(sd,10,1,1)*TAU,0),[gsc,gsc,gsc],C(PAL.shellGinger[k%2]));
+     BIO.put('mc_ginger_cone',[gx+0.08,gy+gsc*0.42,gz],qEuler(0.12,H(sd,11,1,1)*TAU,0),[gsc*0.18,gsc*0.32,gsc*0.18],C(PAL.shellGinger[2+(k%2)]));
+     counts.shellginger++;
+     MATRON.PLACED.push(['shellginger',gx,gy,gz,sd,gsc,{zone:'coquina_midden'}]);
     }
    }
 
@@ -356,7 +374,15 @@
     }
    }
 
-   /* Mucus-Trap Calcareous Pitchers (slimecup) lining the edges of Mucus Silver-Highways (distM 2.0..6.4 m) */
+   /* Intertidal Glass-Samphire (wracksamphire) in wave-washed skerry & kelpfront crevices */
+   if((SKEY==='skerry'||SKEY==='kelpfront')&&y>0.25&&y<3.6&&u(5)<0.32*q){
+    const wsc=0.35+0.35*u(6);
+    BIO.put('mc_samphire',[x,y,z],qEuler(0,u(7)*TAU,0),[wsc,wsc*0.85,wsc],C(PAL.samphire[(i+j)&3]));
+    counts.wracksamphire++;
+    MATRON.PLACED.push(['wracksamphire',x,y,z,sd,wsc,{zone:'kelp_front'}]);
+   }
+
+   /* Mucus-Trap Calcareous Pitchers (slimecup) & Silver-Trail Velour Moss (mucusmoss) lining Mucus Silver-Highways */
    if(mh.distM>=2.0&&mh.distM<=6.4&&mh.trail01<0.55&&u(6)<(SKEY==='cloudslope'?0.28:0.52)*q){
     const psc=0.48+0.38*u(7);
     const pCol=C(PAL.slimeCup[(i+j)&3]);
@@ -364,15 +390,38 @@
     BIO.put('mc_slimecup_lid',[x,y+psc*0.92,z],qEuler(0.32,u(8)*TAU,0),[psc*0.32,psc*0.26,psc*0.32],0xd85868);
     counts.slimecup++;
     MATRON.PLACED.push(['slimecup',x,y,z,sd,psc,{zone:'mucus_highway'}]);
+    if(u(9)<0.55){
+     const msc=0.42+0.38*u(10);
+     BIO.put('mc_mucusmoss',[x+0.42*(u(11)-0.5),y+0.01,z+0.42*(u(12)-0.5)],qEuler(0,u(13)*TAU,0),[msc,msc*0.42,msc],C(PAL.mucusMoss[(i+j)&3]));
+     counts.mucusmoss++;
+     MATRON.PLACED.push(['mucusmoss',x,y,z,sd,msc,{zone:'mucus_highway'}]);
+    }
     continue;
    }
 
-   /* Coquina Pool Sedge (shellreed) around pools, streams & damp coquina margins */
+   /* Coquina Pool Sedge (shellreed) & Cataract Tufa-Lily (tufalily) around pools, streams & damp coquina/tufa ledges */
    if(wet>0.38&&mh.trail01<0.25&&u(7)<0.46*q){
-    const ssc=1.05+0.75*u(8);
-    BIO.put('mc_sedge',[x,y,z],qEuler(0,u(9)*TAU,0),[ssc*0.85,ssc,ssc*0.85],C(PAL.shellReed[(i*3+j)&3]));
-    counts.shellreed++;
-    MATRON.PLACED.push(['shellreed',x,y,z,sd,ssc,{zone:'coquina_midden'}]);
+    if(SKEY==='cloudslope'&&u(8)<0.45){
+     const tsc=0.72+0.55*u(9);
+     BIO.put('mc_tufalily',[x,y,z],qEuler(0,u(10)*TAU,0),[tsc*0.85,tsc,tsc*0.85],C(PAL.tufaLily[i&1]));
+     BIO.put('mc_tufalily_bloom',[x,y+tsc*0.58,z],qEuler(0.18,u(10)*TAU,0),[tsc*0.26,tsc*0.34,tsc*0.26],C(PAL.tufaLily[2+(j&1)]));
+     counts.tufalily++;
+     MATRON.PLACED.push(['tufalily',x,y,z,sd,tsc,{zone:'cloud_cataract'}]);
+    }else{
+     const ssc=1.05+0.75*u(8);
+     BIO.put('mc_sedge',[x,y,z],qEuler(0,u(9)*TAU,0),[ssc*0.85,ssc,ssc*0.85],C(PAL.shellReed[(i*3+j)&3]));
+     counts.shellreed++;
+     MATRON.PLACED.push(['shellreed',x,y,z,sd,ssc,{zone:'coquina_midden'}]);
+    }
+    continue;
+   }
+
+   /* Skerry Spray-Myrtle (saltmyrtle) on wind-swept rocky coastal bluffs */
+   if((SKEY==='skerry'||SKEY==='kelpfront')&&y>1.4&&y<16.0&&(rock>0.20||spray>0.22)&&mh.trail01<0.30&&u(8)<0.18*q&&!SPACE.some(x,z,3.0,()=>true)){
+    MATRON.growSaltMyrtle(x,y,z,sd,0.85+0.30*u(9));
+    SPACE.insert({kind:'shrub',x:x,z:z},x,z,2.4);
+    counts.saltmyrtle++;
+    MATRON.PLACED.push(['saltmyrtle',x,y,z,sd,1,{zone:'skerry_intertidal'}]);
     continue;
    }
 
@@ -392,12 +441,26 @@
     continue;
    }
 
-   /* Alkaloid Shield-Fern (bitterfern): unpalatable saponin islands thriving untouched beside bare cathedral floors */
-   if(mh.trail01<0.18&&y>1.6&&u(10)<(SKEY==='browsewood'?0.44:0.34)*q){
-    const fsc=0.95+0.75*u(11);
-    BIO.put('mc_fern',[x,y,z],qEuler(0,u(12)*TAU,0),[fsc*1.05,fsc,fsc*1.05],C(PAL.bitterFern[(i+j*2)&3]));
-    counts.bitterfern++;
-    MATRON.PLACED.push(['bitterfern',x,y,z,sd,fsc,{zone:'browse_cathedral',alkaloid:true}]);
+   /* Alkaloid Shield-Fern (bitterfern), Radula-Bane Glass Briar (opalthorn_briar) & Pearl-Rim Shelf Fungus (nacrebracket) */
+   if(mh.trail01<0.18&&y>1.6&&u(10)<(SKEY==='browsewood'?0.48:0.36)*q){
+    const rPick=u(13);
+    if(rPick<0.24&&SKEY!=='cloudslope'){
+     const bsc=1.05+0.65*u(11);
+     BIO.put('mc_briar_fol',[x,y,z],qEuler(0,u(12)*TAU,0),[bsc*1.1,bsc,bsc*1.1],C(PAL.opalBriar[(i+j)&3]));
+     BIO.put('mc_briar_thorn',[x,y+bsc*0.32,z],qEuler(0,u(12)*TAU,0),[bsc*0.55,bsc*0.55,bsc*0.55],0xe8f6fa);
+     counts.opalthorn_briar++;
+     MATRON.PLACED.push(['opalthorn_briar',x,y,z,sd,bsc,{zone:'browse_cathedral',silicaArmour:true}]);
+    }else if(rPick<0.38){
+     const ksc=0.35+0.32*u(11);
+     BIO.put('mc_nacrebracket',[x,y+0.12,z],qEuler(0,u(12)*TAU,0),[ksc,ksc*0.55,ksc],C(PAL.nacreBracket[(i+j)&3]));
+     counts.nacrebracket++;
+     MATRON.PLACED.push(['nacrebracket',x,y,z,sd,ksc,{zone:'browse_cathedral'}]);
+    }else{
+     const fsc=0.95+0.75*u(11);
+     BIO.put('mc_fern',[x,y,z],qEuler(0,u(12)*TAU,0),[fsc*1.05,fsc,fsc*1.05],C(PAL.bitterFern[(i+j*2)&3]));
+     counts.bitterfern++;
+     MATRON.PLACED.push(['bitterfern',x,y,z,sd,fsc,{zone:'browse_cathedral',alkaloid:true}]);
+    }
    }
   }
 

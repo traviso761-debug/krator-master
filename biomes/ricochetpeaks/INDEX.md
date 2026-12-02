@@ -19,8 +19,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `24-ricochet-fauna.js` | 5 |  |
 | `45-host-stage.js` | 19 | 5-station crater heightfields, KRELIEF, KFROST,  (75) |
 | `46-rp-vstack.js` | 6 |  |
-| `50-ricochet-species.js` | 25 |  |
-| `60-ricochet-place.js` | 16 |  |
+| `50-ricochet-species.js` | 33 **big** |  |
+| `60-ricochet-place.js` | 20 |  |
 | `70-ricochet.js` | 1 |  |
 | `84-host-ground.js` | 16 |  |
 | `85-host-far.js` | 4 |  |

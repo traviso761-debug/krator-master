@@ -19,8 +19,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `24-snail-fauna.js` | 6 |  |
 | `45-host-stage.js` | 16 | 4-station coastal, rainforest & cataract heightf (72) |
 | `46-mc-vstack.js` | 7 |  |
-| `50-snail-species.js` | 39 **big** |  |
-| `60-snail-place.js` | 26 |  |
+| `50-snail-species.js` | 51 **big** |  |
+| `60-snail-place.js` | 29 |  |
 | `70-matronscoast.js` | <1 |  |
 | `84-host-ground.js` | 10 |  |
 | `85-host-far.js` | 3 |  |

@@ -1,5 +1,5 @@
-// ================================================================= RICOCHET PEAKS — 9 native species, library materials, BIO.flareJoin trees & impostors ([draw])
-// Registers BIO.kit('ricochetpeaks') -> RICOCHET (PLAN.md section 4.1):
+// ================================================================= RICOCHET PEAKS — 19 native species, library materials, BIO.flareJoin trees & impostors ([draw])
+// Registers BIO.kit('ricochetpeaks') -> RICOCHET (PLAN.md section 4.1 + crater-archipelago expansion):
 //   1. crater_spruce      (20-38 m narrow spire Black-Cone Crater Spruce; BIO.flareJoin; kin nhighlands)
 //   2. shatter_larch      (18-32 m deciduous Shatter-Cone Gold Larch; BIO.variantPool green + autumn gold; kin nwouterwall)
 //   3. glass_pine         (6-16 m twisted copper-barked Tagamite Melt-Pine on black impact-glass; BIO.leanTo; kin nwouterwall)
@@ -9,6 +9,16 @@
 //   7. shock_lichen       (silver-gold Star-Burst Reindeer Moss carpet on black suevite gravel; kin nwouterwall)
 //   8. frost_hollow_sedge (0.5-1.1 m Cold-Pool Tussock surviving -25 C crater-bottom inversions; kin highrift)
 //   9. steam_moss         (emerald Cryofumarole Ice-Moss & sinter mat in Erebus ice chimneys & hot vents; kin geyser)
+//  10. breccia_rowan      (5-12 m Shatter-Scree Rowan with scarlet winter berries on suevite talus aprons)
+//  11. crater_fireweed    (0.6-1.5 m Avalanche Flame-Weed carpeting Skippers Notch scree & pioneer clearings)
+//  12. rim_juniper        (0.6-1.6 m Notch-Wind Creeping Juniper hugging wind-blasted breach ledges)
+//  13. sinter_fern        (0.5-1.1 m Hearth-Steam Maidenhair thriving in East Hearth snowBare steam rings)
+//  14. melt_saxifrage     (0.15-0.4 m Tagamite Glass-Saxifrage wedging frost-cracked black impact-melt pavements)
+//  15. moat_buckbean      (0.3-0.6 m Ring-Lake Bogbean rimming sapphire annular crater-moat shorelines)
+//  16. iron_bilberry      (0.3-0.8 m Meteoric Cloud-Bilberry on iron-rich suevite aprons & thermal taiga floors)
+//  17. chimney_alga       (Erebus Amber Thermophile biofilm coating warm rime-ice chimney throats & sinter rims)
+//  18. katabatic_crowberry(0.2-0.5 m Frost-Pool Black Crowberry mat along -25 C crater-bottom inversion rims)
+//  19. rebound_alder      (4-9 m Moat-Shore Speckled Alder stabilizing snowmelt fans & central-island beaches)
 BIO.kit('ricochetpeaks');
 var RICOCHET={
  PHYS:RICOCHET_PHYS,
@@ -42,55 +52,105 @@ var RICOCHET={
   sedge:[0x8c8448,0x9e9454,0x78723e,0xa89252],
   steamMoss:[0x2e8648,0x3c9854,0x24743c,0x52a85e],
   sinterMat:[0xc88a32,0xd8a23e,0x588a62],
+  rowan:[0x4c7432,0xc85c28,0xb64224,0x5e823c],
+  rowanBerry:[0xd83228,0xe64434,0xc22820],
+  juniper:[0x244c3c,0x2e5846,0x1e4032],
+  sinterFern:[0x2c8244,0x3a9452,0x24703a],
+  saxifrage:[0x6e8274,0x829688,0xdce4e8],
+  buckbean:[0x3e7e56,0x4e8e64,0xf0e4ec],
+  bilberry:[0x3a5c36,0x7c3844,0x2e4c2e],
+  bilberryFruit:[0x343868,0x42487c,0x2a2e58],
+  chimneyAlga:[0xd69628,0xe6ae38,0x368c54],
+  crowberry:[0x2a4632,0x36523c,0x223828],
+  alder:[0x3c6c38,0x4a7a44,0x325e30],
   suevite:[0x6c6862,0x7a756e,0x5c5852],
   tagamite:[0x22242a,0x2c2f36,0x1b1d22],
   nickelBell:[0x5896dc,0x6caaff,0x4680c4]
  };
 
- // ---------------------------------------------------------------- 9 native species roster
+ // ---------------------------------------------------------------- 19 native species roster
  const SPECIES=RICOCHET.SPECIES=[
   {key:'crater_spruce',name:'Black-Cone Crater Spruce (Picea ricochetensis)',
    how:'Narrow 20-38 m spire conifer shedding heavy crater snow, dark blue-green needles absorbing low-angle ring-shadow sky light across thermal-belt aprons.',
-   items:['rp_spruce_fol','rp_log'],tags:K('boreal','humid','no',['Dfb','Dfc'],'thermal_taiga',{kin:'nhighlands'})},
+   items:['rp_spruce_fol','rp_log'],tags:K('cold','humid','no',['Dfb','Dfc'],'thermal_taiga',{kin:'nhighlands',
+    harvest:HV('timber, resin',['spruce tips'],true,'Straight Yuni pioneer house-logs & bandit notch palisades; antiscorbutic spruce-beer tips.')})},
   {key:'shatter_larch',name:'Shatter-Cone Gold Larch (Larix impacta)',
    how:'Deciduous 18-32 m boreal conifer turning fiery autumn gold across suevite crater walls and rebound islands.',
-   items:['rp_larch_fol','rp_larch_fol_gold'],tags:K('boreal','subhumid','no',['Dfb','Dfc'],'thermal_taiga',{kin:'nwouterwall'})},
+   items:['rp_larch_fol','rp_larch_fol_gold'],tags:K('cold','subhumid','no',['Dfb','Dfc'],'thermal_taiga',{kin:'nwouterwall',
+    harvest:HV('timber, shingle',[],false,'Rot-proof steep snow-shedding Yuni roof shingles and meteoritic placer sluice-boxes.')})},
   {key:'glass_pine',name:'Tagamite Melt-Pine (Pinus vitrifragrans)',
    how:'Twisted 6-16 m copper-barked five-needle pine whose organic-acid roots crack jet-black tagamite impact-glass pavements and wind-swept notch crags.',
-   items:['rp_pine_fol'],tags:K('boreal','semiarid','no',['Dfc','ET'],'tagamite_barren',{kin:'nwouterwall'})},
+   items:['rp_pine_fol'],tags:K('cold','semiarid','no',['Dfc','ET'],'tagamite_barren',{kin:'nwouterwall',
+    harvest:HV('timber, pitch',['pine nuts'],false,'Rich edible pine-nuts and amber-clear optical pitch glue prized by Yuni mosaicists.','nut')})},
   {key:'ejecta_birch',name:'Chalk-Bark Pioneer Birch (Betula suevitica)',
    how:'Graceful 10-22 m chalk-white pioneer broadleaf colonizing fresh avalanche talus, Yuni clearings, and warm lake margins alongside fireweed.',
-   items:['rp_birch_fol','rp_fern'],tags:K('boreal','humid','both',['Dfb','Dfc'],'thermal_taiga',{kin:'nhighlands'})},
+   items:['rp_birch_fol','rp_fern'],tags:K('cold','humid','both',['Dfb','Dfc'],'thermal_taiga',{kin:'nhighlands',
+    harvest:HV('timber, bark',['birch syrup'],true,'Tapped by Yuni homesteaders for sweet spring birch-syrup; waterproof betulin bark tar.')})},
   {key:'vent_willow',name:'Fumarole Plume-Willow (Salix fumarolica)',
    how:'Lush 3-8 m multi-stem emerald shrub forming frost-free thickets bathed in the warm condensing steam of East Hearth Crater.',
-   items:['rp_willow_fol'],tags:K('boreal','humid','yes',['Dfb','Dfc'],'hydrothermal_oasis',{kin:'highrift'})},
+   items:['rp_willow_fol'],tags:K('cold','humid','yes',['Dfb','Dfc'],'hydrothermal_oasis',{kin:'highrift',
+    harvest:HV('withes',[],true,'Salicin fever-bark steeped at East Hearth bath-claims; flexible basket & snowshoe withes.')})},
   {key:'nickel_heather',name:'Meteoric Bell-Heath (Calluna meteoritica)',
    how:'Compact 0.3-0.8 m cushion shrub hyperaccumulating meteoritic nickel and iron into metallic-blue bells — Yuni Geomancers indicator plant for impactor ore.',
-   items:['rp_heather','rp_nickel_bell'],tags:K('boreal','subhumid','no',['Dfc'],'tagamite_barren',{kin:'highrift'})},
+   items:['rp_heather','rp_nickel_bell'],tags:K('cold','subhumid','no',['Dfc'],'tagamite_barren',{kin:'highrift',
+    harvest:HV('none',[],false,'Calcined metallic-blue bells yield cobalt-nickel ceramic glaze flux and mark buried meteoric iron.','reagent')})},
   {key:'shock_lichen',name:'Star-Burst Reindeer Moss (Cladonia suevitica)',
    how:'Pale silver-gold radial cushion lichen blanketing frost-cracked black suevite gravel and shatter-cone boulder aprons.',
-   items:['rp_lichen_mat','rp_lichen_cushion'],tags:K('boreal','semiarid','no',['Dfc','ET'],'tagamite_barren',{kin:'nwouterwall'})},
+   items:['rp_lichen_mat','rp_lichen_cushion'],tags:K('cold','semiarid','no',['Dfc','ET'],'tagamite_barren',{kin:'nwouterwall',
+    harvest:HV('none',['lichen flour'],false,'Leached emergency winter flour and prime winter browse for Crater Caribou and pack-mules.')})},
   {key:'frost_hollow_sedge',name:'Cold-Pool Tussock Sedge (Carex katabatica)',
    how:'Dense 0.5-1.1 m insulated tussock sedge thriving in -25 C nighttime katabatic frost hollows on unheated crater bottoms where trees freeze out.',
-   items:['rp_sedge'],tags:K('boreal','humid','yes',['Dfb','Dfc','ET'],'frost_hollow',{kin:'highrift'})},
+   items:['rp_sedge'],tags:K('cold','humid','yes',['Dfb','Dfc','ET'],'frost_hollow',{kin:'highrift',
+    harvest:HV('none',[],false,'Cut and dried into double-wall thermal insulation thatch for Yuni frontier roofs and bandit boots.')})},
   {key:'steam_moss',name:'Cryofumarole Ice-Moss (Bryum erebus)',
    how:'Luminous emerald bryophyte and thermophile mat lining the warm inner rims of 5,100 m Erebus steam-ice chimneys and East Hearth sinter terraces.',
-   items:['rp_moss','rp_sinter_cushion'],tags:K('polar','humid','yes',['ET','Dfb','Dfc'],'cryofumarole_mouth',{kin:'geyser'})}
+   items:['rp_moss','rp_sinter_cushion'],tags:K('polar','humid','yes',['ET','Dfb','Dfc'],'cryofumarole_mouth',{kin:'geyser',
+    harvest:HV('none',[],true,'Warm mineral-rich bryophyte poultice used on frostbite and scalds around fumarole refuges.')})},
+  {key:'breccia_rowan',name:'Shatter-Scree Rowan (Sorbus suevitica)',
+   how:'Tough 5-12 m pioneer mountain-ash rooted in shattered suevite talus and crater-lake benches, hung with scarlet winter berries.',
+   items:['rp_rowan_fol','rp_rowan_berry'],tags:K('cold','subhumid','no',['Dfb','Dfc'],'thermal_taiga',{
+    harvest:HV('carving, bow-stave',['rowan berry'],true,'Springy tough wood for snowshoe frames and bow-staves; frost-sweetened berries ferment into tart pioneer cider.','fruit')})},
+  {key:'crater_fireweed',name:'Avalanche Flame-Weed (Chamaenerion impactum)',
+   how:'Tall 0.6-1.5 m magenta-spired pioneer herb carpeting Skippers Notch scree, Yuni clearings, and frost-hollow rims.',
+   items:['rp_fireweed','rp_fireweed_spire'],tags:K('cold','subhumid','both',['Dfb','Dfc'],'breach_notch',{
+    harvest:HV('fibre',['fireweed shoots','fireweed tea'],true,'Fermented leaves brew sweet frontier tea; silky seed-down stuffs winter boots and parkas.')})},
+  {key:'rim_juniper',name:'Notch-Wind Creeping Juniper (Juniperus venturi)',
+   how:'Gnarled 0.6-1.6 m prostrate evergreen hugging wind-blasted Skippers Notch ledges and tagamite boulder cracks.',
+   items:['rp_juniper_fol','rp_juniper_berry'],tags:K('cold..polar','semiarid','no',['Dfc','ET'],'breach_notch',{
+    harvest:HV('fuel, carving',['juniper berry'],true,'Resinous wind-twisted wood burns hot in thin air; blue-black berries spice dried caribou and purify camp water.','fruit')})},
+  {key:'sinter_fern',name:'Hearth-Steam Maidenhair (Adiantum thermale)',
+   how:'Lush 0.5-1.1 m arching emerald fern thriving in the snow-free snowBare ring around East Hearth boiling fumaroles and sinter terraces.',
+   items:['rp_sinter_fern'],tags:K('cold','humid','yes',['Dfb','Dfc'],'hydrothermal_oasis',{
+    harvest:HV('none',[],true,'Steamed fronds yield soothing respiratory syrup for winter coughs and sulfurous vent irritation.')})},
+  {key:'melt_saxifrage',name:'Tagamite Glass-Saxifrage (Saxifraga vitrea)',
+   how:'Compact 0.15-0.4 m silver-margined rosette wedging acid-secreting rootlets into frost-cracked black tagamite impact-melt pavements.',
+   items:['rp_saxifrage','rp_sax_rosette'],tags:K('cold..polar','semiarid','no',['Dfc','ET'],'tagamite_barren',{
+    harvest:HV('none',[],true,'Astringent mineral-rich leaf poultice slows bleeding and dissolves kidney grit.')})},
+  {key:'moat_buckbean',name:'Ring-Lake Bogbean (Menyanthes annularis)',
+   how:'Emergent 0.3-0.6 m trifoliate marsh herb with fringed white-pink blooms along sapphire annular crater-moat shorelines.',
+   items:['rp_buckbean'],tags:K('cold','humid','yes',['Dfb','Dfc'],'frost_hollow',{
+    harvest:HV('none',[],true,'Bitter rhizome steeped by Yuni settlers as a warming stomach tonic and fever-breaker.')})},
+  {key:'iron_bilberry',name:'Meteoric Cloud-Bilberry (Vaccinium ferrum)',
+   how:'Dark-leaved 0.3-0.8 m dwarf shrub producing deep indigo berries along iron-rich suevite aprons and thermal taiga floors.',
+   items:['rp_bilberry','rp_bilberry_fruit'],tags:K('cold','subhumid','no',['Dfb','Dfc'],'thermal_taiga',{
+    harvest:HV('none',['crater bilberry'],true,'Antioxidant indigo berries dried for outlaw trail pemmican and boiled into fast blue-violet wool dye.','fruit')})},
+  {key:'chimney_alga',name:'Erebus Amber Thermophile (Cyanidium fumarolicum)',
+   how:'Vivid ochre-and-emerald crustose biofilm coating warm wet rime-ice chimney throats and boiling sinter rims up to +5,100 m.',
+   items:['rp_chimney_alga'],tags:K('polar','humid','yes',['ET','Dfb','Dfc'],'cryofumarole_mouth',{
+    harvest:HV('none',[],false,'Scraped thermophile crust yields heat-stable saffron pigment and sulfur-fixing alchemical reagent.','reagent')})},
+  {key:'katabatic_crowberry',name:'Frost-Pool Black Crowberry (Empetrum katabaticum)',
+   how:'Dense 0.2-0.5 m mat-forming evergreen heath carpeting -25 C crater-bottom inversion rims and rocky alpine benches.',
+   items:['rp_crowberry','rp_crowberry_fruit'],tags:K('cold..polar','subhumid','no',['Dfc','ET'],'frost_hollow',{
+    harvest:HV('tinder',['black crowberry'],false,'Juicy winter-holding berries quench thirst on dry marches; resinous mats make instant wet-snow fire-starter.','fruit')})},
+  {key:'rebound_alder',name:'Moat-Shore Speckled Alder (Alnus reboundi)',
+   how:'Nitrogen-fixing 4-9 m multi-stem shoreline tree stabilizing snowmelt avalanche fans and central-island beaches.',
+   items:['rp_alder_fol'],tags:K('cold','humid','yes',['Dfb','Dfc'],'thermal_taiga',{
+    harvest:HV('fuel, charcoal',[],false,'Burns to fine high-heat smithing charcoal for forging meteoric iron; inner bark yields rich russet-brown leather tannin.')})}
  ];
  SPECIES.forEach((S,i)=>{S.i=i;});
 
- RICOCHET.HARVEST={
-  crater_spruce:HV('timber, resin',['spruce tips'],true,'Straight Yuni pioneer house-logs & bandit notch palisades; antiscorbutic spruce-beer tips.'),
-  shatter_larch:HV('timber, shingle',[],false,'Rot-proof steep snow-shedding Yuni roof shingles and meteoritic placer sluice-boxes.'),
-  glass_pine:HV('timber, pitch',['pine nuts'],false,'Rich edible pine-nuts and amber-clear optical pitch glue prized by Yuni mosaicists.','nut'),
-  ejecta_birch:HV('timber, bark',['birch syrup'],true,'Tapped by Yuni homesteaders for sweet spring birch-syrup; waterproof betulin bark tar.'),
-  vent_willow:HV('withes',[],true,'Salicin fever-bark steeped at East Hearth bath-claims; flexible basket & snowshoe withes.'),
-  nickel_heather:HV('none',[],false,'Calcined metallic-blue bells yield cobalt-nickel ceramic glaze flux and mark buried meteoric iron.','reagent'),
-  shock_lichen:HV('none',['lichen flour'],false,'Leached emergency winter flour and prime winter browse for Crater Caribou and pack-mules.'),
-  frost_hollow_sedge:HV('none',[],false,'Cut and dried into double-wall thermal insulation thatch for Yuni frontier roofs and bandit boots.'),
-  steam_moss:HV('none',[],true,'Warm mineral-rich bryophyte poultice used on frostbite and scalds around fumarole refuges.')
- };
- SPECIES.forEach(S=>{S.tags.harvest=RICOCHET.HARVEST[S.key];});
+ RICOCHET.HARVEST={};
+ SPECIES.forEach(S=>{RICOCHET.HARVEST[S.key]=S.tags.harvest;});
 
  const byKey={};
  SPECIES.forEach(S=>{byKey[S.key]=S;});
@@ -245,11 +305,27 @@ var RICOCHET={
  BIO.def('rp_fern',BIO.geo.clump(),M.fern,{label:'Hydrothermal crater fern frond'});
  BIO.def('rp_lichen_mat',BIO.geo.mat(),M.moss,{label:'Star-burst silver reindeer-lichen carpet'});
  BIO.def('rp_moss',BIO.geo.mat(),M.moss,{label:'Cryofumarole emerald ice-moss mat'});
+ BIO.def('rp_rowan_fol',BIO.geo.clump(),M.birch,{attrs:['aN'],label:'Shatter-scree rowan foliage crown'});
+ BIO.def('rp_fireweed',BIO.geo.clump(),M.sedge,{label:'Avalanche flame-weed pioneer stem clump'});
+ BIO.def('rp_juniper_fol',BIO.geo.clump(),M.pine,{attrs:['aN'],label:'Notch-wind creeping juniper evergreen pad'});
+ BIO.def('rp_sinter_fern',BIO.geo.clump(),M.fern,{label:'Hearth-steam maidenhair thermal fern'});
+ BIO.def('rp_saxifrage',BIO.geo.clump(),M.heather,{label:'Tagamite glass-saxifrage alpine cushion'});
+ BIO.def('rp_buckbean',BIO.geo.clump(),M.sedge,{label:'Ring-lake bogbean emergent shoreline tuft'});
+ BIO.def('rp_bilberry',BIO.geo.clump(),M.heather,{label:'Meteoric cloud-bilberry dwarf shrub'});
+ BIO.def('rp_crowberry',BIO.geo.clump(),M.heather,{label:'Frost-pool black crowberry evergreen mat'});
+ BIO.def('rp_alder_fol',BIO.geo.clump(),M.willow,{attrs:['aN'],label:'Moat-shore speckled alder crown'});
 
  // 3D BIO.fung cushions, metallic-blue bell clusters, nurse logs & suevite/tagamite boulders
  BIO.def('rp_nickel_bell',BIO.fung.crust({lobes:6,lobeA:0.26,seg:10,rings:3,seed:91101}),M.oreNickel,{label:'Metallic-blue meteoritic nickel bell-cluster'});
  BIO.def('rp_lichen_cushion',BIO.fung.cap({form:'dome',h:0.32,seg:9,rings:3,lump:0.28,under:'none',seed:91102}),M.stoneSinter,{label:'Star-burst Cladonia cushion'});
  BIO.def('rp_sinter_cushion',BIO.fung.crust({lobes:7,lobeA:0.22,seg:10,rings:3,seed:91103}),M.stoneSinter,{label:'Thermophile geyserite & bryophyte rim crust'});
+ BIO.def('rp_rowan_berry',BIO.fung.pod({tip:0.25,h:1.15,seg:7,rings:4,hang:true}),M.stoneSinter,{label:'Shatter-scree rowan scarlet berry cluster'});
+ BIO.def('rp_fireweed_spire',BIO.fung.pod({tip:0.42,h:1.65,seg:7,rings:4}),M.stoneSinter,{label:'Avalanche flame-weed magenta bloom spire'});
+ BIO.def('rp_juniper_berry',BIO.fung.pod({tip:0.22,h:1.05,seg:6,rings:3}),M.oreNickel,{label:'Notch-wind creeping juniper blue-black cone berry'});
+ BIO.def('rp_sax_rosette',BIO.fung.crust({lobes:6,lobeA:0.24,seg:10,rings:3,seed:91104}),M.stoneSinter,{label:'Tagamite glass-saxifrage silver-rimmed rosette'});
+ BIO.def('rp_bilberry_fruit',BIO.fung.pod({tip:0.20,h:1.0,seg:6,rings:3}),M.oreNickel,{label:'Meteoric cloud-bilberry indigo fruit cluster'});
+ BIO.def('rp_chimney_alga',BIO.fung.crust({lobes:7,lobeA:0.28,seg:12,rings:3,seed:91105}),M.stoneSinter,{label:'Erebus amber thermophile chimney biofilm'});
+ BIO.def('rp_crowberry_fruit',BIO.fung.pod({tip:0.22,h:0.95,seg:6,rings:3}),M.stoneTagamite,{label:'Frost-pool black crowberry fruit'});
  BIO.def('rp_log',BIO.fung.stalk({r0:0.16,r1:0.12,bend:0.06,ribs:7,ribA:0.05,seg:8,rings:5}),M['wood.log'],{label:'Mossy spruce & larch nurse log'});
  BIO.def('rp_rock_suevite',makeSpheroidalRockGeo(91201,0.74,3),M.rockSuevite,{label:'Shatter-cone striated suevite impact-breccia block'});
  BIO.def('rp_rock_tagamite',makeSpheroidalRockGeo(91202,0.52,2),M.stoneTagamite,{label:'Glazed jet-black tagamite impact-melt bomb'});
@@ -260,7 +336,10 @@ var RICOCHET={
   shatter_larch:{bucket:'rp_larch',fol:'rp_larch_fol',pal:PAL.larchGold,palAlt:PAL.larchGreen,barkCol:0x6a5040,H:[18,30],rK:0.025,tiers:6,droop:0.10,conifer:true},
   glass_pine:{bucket:'rp_pine',fol:'rp_pine_fol',pal:PAL.pine,barkCol:0x8c5238,H:[6.5,14.5],rK:0.036,tiers:4,droop:0.04,twisted:true,roots:true},
   ejecta_birch:{bucket:'rp_birch',fol:'rp_birch_fol',pal:PAL.birch,barkCol:0xe8e4dc,H:[10,20],rK:0.024,tiers:4,droop:0.08,broad:true},
-  vent_willow:{bucket:'rp_willow',fol:'rp_willow_fol',pal:PAL.willow,barkCol:0x5c624e,H:[3.5,7.5],rK:0.038,tiers:3,droop:0.06,shrub:true}
+  vent_willow:{bucket:'rp_willow',fol:'rp_willow_fol',pal:PAL.willow,barkCol:0x5c624e,H:[3.5,7.5],rK:0.038,tiers:3,droop:0.06,shrub:true},
+  breccia_rowan:{bucket:'rp_birch',fol:'rp_rowan_fol',pal:PAL.rowan,barkCol:0x76645a,H:[5.5,11.5],rK:0.028,tiers:4,droop:0.08,broad:true},
+  rim_juniper:{bucket:'rp_pine',fol:'rp_juniper_fol',pal:PAL.juniper,barkCol:0x6e4e3c,H:[1.2,2.4],rK:0.048,tiers:2,droop:0.04,shrub:true},
+  rebound_alder:{bucket:'rp_birch',fol:'rp_alder_fol',pal:PAL.alder,barkCol:0x5e584e,H:[4.2,8.6],rK:0.034,tiers:3,droop:0.06,shrub:true}
  };
 
  RICOCHET.growTree=function(kind,x,y,z,seed,scale,opt){

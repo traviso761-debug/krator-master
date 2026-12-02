@@ -10131,49 +10131,401 @@
   {
     "biome": "godstep",
     "file": "biomes/godstep/src/50-biome-godstep-species.js",
-    "key": "crust",
-    "name": "Crusts and lichens",
-    "harvest": null,
+    "key": "basaltsage",
+    "name": "Basalt-joint sage",
+    "harvest": {
+      "wood": "fragrant kindling fuel, insect repellent smudge",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Silvery-grey woody steppe wormwood rooting in basalt-joint soil; brewed as a bitter medicinal stomachic and burned to ward biting gnats at camp.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "basaltstonecrop",
+    "name": "Basalt-lip stonecrop",
+    "harvest": {
+      "wood": "water-reservoir trail quencher",
+      "edible": "['crisp succulent leaves']",
+      "medicinal": true,
+      "notes": "Plump bronze-green star rosettes storing meltwater in shallow basalt pockets; chewed raw as a thirst quencher or crushed as a cooling balm.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "water_reservoir"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "blacksandsedge",
+    "name": "Dune-foot black-sedge",
+    "harvest": {
+      "wood": "basketry and mat weaving fibre, tough sandal cordage",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Wiry dark-leaved sand-binding sedge anchoring the leeward toes of black basalt dunes; its tough blades weave into dust-screens and sandals.",
+      "fruit": "",
+      "reagent": "none"
+    },
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
-    "misc_domains": []
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "cinderbroom",
+    "name": "Cinder-slope ephedra",
+    "harvest": {
+      "wood": "light firewood fuel, tanbark tannin",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Leafless jointed green-russet broom-shrub on dry scoria and talus; steeped by couriers as a potent medicinal respiratory and stamina stimulant.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence",
+      "tannins_leather"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "crust",
+    "name": "Crusts and lichens",
+    "harvest": {
+      "wood": "rust-ochre and grey-green textile dyes, tinder scrapings",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Black, grey-green and orange glass-loving lichens gripping weathered titanium-basalt flows; scraped for fast wool dyes and a styptic wound powder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "textiles_cordage"
+    ]
   },
   {
     "biome": "godstep",
     "file": "biomes/godstep/src/50-biome-godstep-species.js",
     "key": "cushion",
     "name": "Cushion plants",
-    "harvest": null,
+    "harvest": {
+      "wood": "resinous kindling fuel, wind-packing insulation",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Tight wind-hard lava-pioneer domes rooted in weathered basalt joints; dried cushions burn hot on the treeless stair and brew a bitter altitude tea.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "endolith",
+    "name": "Palagonite glass-crust",
+    "harvest": {
+      "wood": "titanium-orange mineral pigment dye, glass-etching alchemical reagent",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Vivid tangerine-orange endolithic crust colonizing weathered palagonite rinds (PLAN.md section 3); harvested for permanent mineral paint and alchemical flux.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "frostheather",
+    "name": "Step-crest frost-heather",
+    "harvest": {
+      "wood": "smoky resinous camp fuel, dark leather tannin",
+      "edible": "['tart frost berries']",
+      "medicinal": false,
+      "notes": "Gnarled dark-evergreen dwarf heath with waxy bell-flowers on cold high-step benches; burns even damp and tans hide dark brown.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "tannins_leather"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "glasswort",
+    "name": "Silt-pan glasswort",
+    "harvest": {
+      "wood": "alkali glassmaking flux reagent, crimson dye",
+      "edible": "['crisp salty shoots']",
+      "medicinal": false,
+      "notes": "Jointed crimson-tipped fleshy stems along damp playa margins; crisp pickled shoots supply winter salt and its ash fluxes titanium glass.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "hearthbristle",
+    "name": "Hearth-rim bristle-moss",
+    "harvest": {
+      "wood": "thermal-seep indicator, soft wound sponge",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Velvety olive-gold moss thriving beside warm fault joints and fumarole margins; cools thermal burns as a medicinal poultice.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen",
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "ilmenitecup",
+    "name": "Ilmenite-cup lichen",
+    "harvest": {
+      "wood": "titanium-iron ore indicator, tinder",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Miniature stalked grey-silver goblet lichen accumulating titanium-iron dust on old benches; guides prospectors and yields an antibiotic wound wash.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "kipukafescue",
+    "name": "Kipuka wire-fescue",
+    "harvest": {
+      "wood": "twisted cordage and pack-rope fibre, boot-liner stuffing, thatch",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Stiff blue-straw cold-steppe bunchgrass on older kipuka benches; woven into durable pack-cordage and insulating straw boot-liners.",
+      "fruit": "",
+      "reagent": "none"
+    },
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
-    "misc_domains": []
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "godstep",
     "file": "biomes/godstep/src/50-biome-godstep-species.js",
     "key": "mossmat",
     "name": "Moss skins",
-    "harvest": null,
-    "is_medicinal": false,
+    "harvest": {
+      "wood": "absorbent wound dressing, hygiene padding, pale green dye",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Bright green moss carpets clinging to the shaded north faces of old scoria cones in step 2's black sand; prized as absorbent sphagnum-like dressing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "playasaltbush",
+    "name": "Playa alkali-bush",
+    "harvest": {
+      "wood": "soda-ash soap reagent and glass flux, dry twig fuel",
+      "edible": "['salty leaves','parched seeds']",
+      "medicinal": false,
+      "notes": "Silvery succulent-leaved halophyte ringing storm-flooded playas; burned to white soda-ash for soap and glassmaking, with edible salty greens.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "rillefern",
+    "name": "Rille-wall lip-fern",
+    "harvest": {
+      "wood": "dark brown-black ink and dye",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dark curled drought-resilient fern tucked inside shaded basalt column crevices; fronds steep into a warming medicinal chest-tea.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "scoriapink",
+    "name": "Scoria-cinder cushion-pink",
+    "harvest": {
+      "wood": "saponin cleansing soap root, pale-pink dye",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Tight grey-green rosette with pale rose blossoms on cinder cones; its crushed roots lather in cold water for trail hygiene and soothe skin chafing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "godstep",
+    "file": "biomes/godstep/src/50-biome-godstep-species.js",
+    "key": "stairthyme",
+    "name": "Godostera trail-thyme",
+    "harvest": {
+      "wood": "antiseptic hygiene wash",
+      "edible": "['aromatic trail spice','warming tea']",
+      "medicinal": true,
+      "notes": "Prostrate aromatic thyme cushions edging the cairned procession way; crushed leaves scent trail broth and yield an antiseptic oil.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "basaltbottle",
+    "name": "Basalt bottle-root",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tuber']",
+      "medicinal": true,
+      "notes": "Swollen cork-barked caudex bulbs wedged in colonnade scree; roasted as caravan staple, bitter outer bark used as antiseptic poultice.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "bunchgrass",
-    "name": "Dry bunch grass",
+    "name": "Wadi bunch-grass",
     "harvest": {
-      "wood": "thatch",
+      "wood": "thatch (and rope)",
       "edible": "['seed']",
       "medicinal": false,
-      "notes": "Tufts of dry grass in the wadis' floors, where the rare runoff soaks in.",
+      "notes": "Deep-rooted ochre tussocks in flash-flood wadi floors; cut for pack-frame lashing and parched seed pounded into meal.",
       "fruit": "",
       "reagent": "none"
     },
@@ -10182,19 +10534,65 @@
     "is_reagent": false,
     "is_edible": true,
     "misc_domains": [
-      "weaving_thatch_paper"
+      "dyes_pigments",
+      "textiles_cordage",
+      "weaving_thatch_paper",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "dikesilk",
+    "name": "Dike-rib silk-tuft",
+    "harvest": {
+      "wood": "fibre (fine tinder and cordage)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Plumed pale-gold wind-catching seed tufts wedged into vertical dike-rib fissures; gathered as instant flint-tinder and snare twine.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
     ]
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "ember",
-    "name": "Ember scrub",
+    "name": "Furnace ember-scrub",
     "harvest": {
-      "wood": "none",
+      "wood": "fuel (charcoal twigs)",
       "edible": "[]",
       "medicinal": false,
-      "notes": "Hard red-brown tubes that flush scarlet in the heat; a red dye.",
+      "notes": "Hard red-brown tubular scrub that flushes scarlet above 35 C; boiled for scarlet textile dye and burned for hot charcoal.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "frostpuff",
+    "name": "Rim frost-puff",
+    "harvest": {
+      "wood": "fibre (insulating wool)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "White woolly insulation spheres in the thin-air fellfield of the high chasm walls; plucked to stuff winter boots and saddle pads.",
       "fruit": "",
       "reagent": "none"
     },
@@ -10203,25 +10601,26 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": [
-      "dyes_pigments"
+      "hygiene_sunscreen",
+      "textiles_cordage"
     ]
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
-    "key": "frostpuff",
-    "name": "Frost puff",
+    "key": "furnacescale",
+    "name": "Furnace scale-crust",
     "harvest": {
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
-      "notes": "White woolly balls in the fellfield of the high walls.",
-      "fruit": "",
-      "reagent": "none"
+      "notes": "Dark bronze overlapping heat-shielding plates hugging the blistering komatiite floor; dried as sun-visor scales and mineral flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
     },
     "is_medicinal": false,
     "is_fuel": false,
-    "is_reagent": false,
+    "is_reagent": true,
     "is_edible": false,
     "misc_domains": []
   },
@@ -10229,12 +10628,54 @@
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "greycush",
-    "name": "Grey cushion",
+    "name": "Bench grey-cushion",
     "harvest": {
-      "wood": "none",
+      "wood": "fuel (resin-rich dry kindling)",
       "edible": "[]",
       "medicinal": false,
-      "notes": "A dense grey dome of fused stems, a rust heart. The goats' fodder.",
+      "notes": "Dense ash-grey dome of fused stems with a rust heart; grazed by goats and burned as smokeless watch-fire fuel.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "headwallthorn",
+    "name": "Headwall chaos-thorn",
+    "harvest": {
+      "wood": "fuel (hot thorn-wood)",
+      "edible": "['gum']",
+      "medicinal": true,
+      "notes": "Interlocking spine-domes on fractured mesa talus of the north headwall chaos; amber gum chewed for stamina and used as adhesive.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "needlefur",
+    "name": "Chasm needle-fur",
+    "harvest": {
+      "wood": "thatch (caravan bedding)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Fine fur of rusty silica-stiffened tubes grazed by Coyote riding-ostriches and cut for serai thatch.",
       "fruit": "",
       "reagent": "none"
     },
@@ -10242,22 +10683,24 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
-    "misc_domains": []
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
-    "key": "needlefur",
-    "name": "Needle fur",
+    "key": "obsidianmoss",
+    "name": "Obsidian glass-moss",
     "harvest": {
-      "wood": "thatch",
+      "wood": "none",
       "edible": "[]",
-      "medicinal": false,
-      "notes": "A fine fur of rusty tubes: the cold desert's \"grass\". Fodder.",
+      "medicinal": true,
+      "notes": "Desiccation-tolerant dark velvet mats in micro-cracks of floor obsidian reviving on night dew; used to pack trade glass and as respiratory balm.",
       "fruit": "",
       "reagent": "none"
     },
-    "is_medicinal": false,
+    "is_medicinal": true,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
@@ -10269,88 +10712,111 @@
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "pebblemat",
-    "name": "Pebble mat",
+    "name": "Komatiite pebble-mat",
     "harvest": {
       "wood": "none",
-      "edible": "[]",
+      "edible": "['leaf']",
       "medicinal": false,
-      "notes": "Living-pebble plates among the real stones.",
+      "notes": "Cryptic grey-violet stone-mimic plates flush with basalt desert pavement; crushed for emergency moisture on the dry sill.",
       "fruit": "",
       "reagent": "none"
     },
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
-    "is_edible": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
-    "key": "rosette",
-    "name": "Crust rosette",
+    "key": "pleatcolumn",
+    "name": "Dike pleat-column",
     "harvest": {
       "wood": "none",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "A flat spiral crust that opens after the rare rain.",
+      "edible": "['pulp']",
+      "medicinal": true,
+      "notes": "Fluted accordion-ribbed water-reservoir column in basalt dike shade; tapped by Coyote and Yuni caravans for sweet drinking water.",
       "fruit": "",
       "reagent": "none"
     },
-    "is_medicinal": false,
+    "is_medicinal": true,
     "is_fuel": false,
     "is_reagent": false,
-    "is_edible": false,
+    "is_edible": true,
+    "misc_domains": [
+      "water_reservoir"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "rosette",
+    "name": "Chasm crust-rosette",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Flat spiral grey-teal resurrection crust that uncurls after rare cloudbursts; steeped for heat-exhaustion tonic.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "sacbrush",
-    "name": "Sac brush",
+    "name": "Trench sac-brush",
     "harvest": {
       "wood": "none",
-      "edible": "[]",
-      "medicinal": false,
-      "notes": "A low bristle of sealed sacs on wiry stems. Fodder for the ostriches.",
+      "edible": "['sac']",
+      "medicinal": true,
+      "notes": "Wax-sealed water sacs on wiry stems chewed by bench-road travellers and riding birds; sap cools heat blisters.",
       "fruit": "",
       "reagent": "none"
     },
-    "is_medicinal": false,
+    "is_medicinal": true,
     "is_fuel": false,
     "is_reagent": false,
-    "is_edible": false,
-    "misc_domains": []
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
     "key": "salttuft",
-    "name": "Salt tuft",
+    "name": "Abyssal salt-tuft",
     "harvest": {
       "wood": "none",
-      "edible": "[]",
+      "edible": "['shoot']",
       "medicinal": false,
-      "notes": "Jointed, salt-tolerant tufts in the Deep's hollows and at the foot of the ramps: the abyssal desert's samphire, the only green on the floor.",
-      "fruit": "",
-      "reagent": "none"
+      "notes": "Jointed halophytic shoots thriving at 1.86 atm in the Deep's komatiite salt hollows; gathered for trail salt and potash flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
     },
     "is_medicinal": false,
     "is_fuel": false,
-    "is_reagent": false,
-    "is_edible": false,
+    "is_reagent": true,
+    "is_edible": true,
     "misc_domains": []
   },
   {
     "biome": "greatchasm",
     "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
-    "key": "walllichen",
-    "name": "Wall lichen",
+    "key": "sillspindle",
+    "name": "Sill wind-spindle",
     "harvest": {
-      "wood": "none",
+      "wood": "woodcraft (carved pegs, waymarks)",
       "edible": "[]",
       "medicinal": false,
-      "notes": "Orange, yellow and grey-green rosettes on the walls' rock and the boulders.",
+      "notes": "Twisted silver-barked dwarf shrub leaning into thermal updrafts across the south sill; carved into milestones and pack-toggles.",
       "fruit": "",
       "reagent": "none"
     },
@@ -10358,7 +10824,51 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
-    "misc_domains": []
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "thermalspear",
+    "name": "Thermal lance-leaf",
+    "harvest": {
+      "wood": "fibre (waxed bowstring)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Narrow vertical waxy blue-grey blades edge-on to midday sun along hot lower ramps; retted for heat-proof bowstrings and leaf wax.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "greatchasm",
+    "file": "biomes/greatchasm/src/50-biome-greatchasm-species.js",
+    "key": "walllichen",
+    "name": "Colonnade wall-lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Ochre, amber and sage rosettes crusting shaded basalt colonnades and fallen talus blocks; scraped for fast mineral dyes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
   },
   {
     "biome": "greenstep",
@@ -11044,6 +11554,72 @@
   {
     "biome": "highrift",
     "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "alkalispear",
+    "name": "Alkali spear",
+    "harvest": {
+      "wood": "fibre (stiff leaf cordage)",
+      "edible": "['heart']",
+      "medicinal": false,
+      "notes": "Roasted leaf hearts are salty travel fare; retted blades yield rot-proof cordage for lake nets.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "amethystcrust",
+    "name": "Amethyst crust",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Violet-edged crust scraped for royal-purple dye and used by prospectors as an epithermal silver-vein indicator.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "aufeisrush",
+    "name": "Aufeis rush",
+    "harvest": {
+      "wood": "thatch (and woven flood-bank matting)",
+      "edible": "['rhizome']",
+      "medicinal": false,
+      "notes": "Tough flood-scoured stems woven into baskets and sandals; starchy rhizomes dug in autumn.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
     "key": "beadcap",
     "name": "Bead cap",
     "harvest": {
@@ -11059,6 +11635,129 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "cinnabarmoss",
+    "name": "Cinnabar velvet",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Crimson mineral moss; dried mats give vermilion pigment and ore-vein prospecting indicators.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "metallophytes_mining",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "couleespindle",
+    "name": "Coulee spindle",
+    "harvest": {
+      "wood": "firewood (dense knotty kindling)",
+      "edible": "['nut']",
+      "medicinal": false,
+      "notes": "Oily dwarf-spindle nuts are roasted by Fellgang herders; its iron-hard wood burns slow and hot.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "geyserplume",
+    "name": "Geyser plume",
+    "harvest": {
+      "wood": "none",
+      "edible": "['shoot']",
+      "medicinal": true,
+      "notes": "Tender inner shoots are chewed for throat-soothing mucilage; dried plumes serve as fine hygrometer markers.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "gjarbell",
+    "name": "Gjar chime-bell",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dried silicate bells hung as wind-warning markers by Fellgangs; root infusion eases altitude headache.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "horstcushion",
+    "name": "Wedge cushion",
+    "harvest": {
+      "wood": "fuel (peaty cushion turf)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Resinous cushion hearts burn like peat in high-country camps; sap poultice seals frost-cracked skin.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "mirrorlichen",
+    "name": "Mirror-scarp lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Scraped from specular hematite faces for deep iron-red and slate textile dyes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage"
+    ]
   },
   {
     "biome": "highrift",
@@ -11082,13 +11781,34 @@
   {
     "biome": "highrift",
     "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "sintercup",
+    "name": "Sinter cup",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dried chalices hold water as travel cups; their mineral crust yields white silica abrasive powder.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
     "key": "steamheath",
     "name": "Steam heath",
     "harvest": {
       "wood": "fuel (kindling)",
       "edible": "[]",
       "medicinal": false,
-      "notes": "",
+      "notes": "Resinous twigs burn even damp from the cataract spray; Fellgang camp kindling.",
       "fruit": "",
       "reagent": "none"
     },
@@ -11101,13 +11821,32 @@
   {
     "biome": "highrift",
     "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "sulfurcrown",
+    "name": "Sulfur crown",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Sulfur-encrusted funnels harvested as alchemical flux and gunpowder reagent; caustic when fresh.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
     "key": "tussock",
     "name": "Rift tussock",
     "harvest": {
       "wood": "thatch (and bedding)",
       "edible": "[]",
       "medicinal": false,
-      "notes": "",
+      "notes": "Tawny bunch grass cut for shieling thatch, pack-saddle stuffing and dry bedding.",
       "fruit": "",
       "reagent": "none"
     },
@@ -11116,6 +11855,7 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": [
+      "textiles_cordage",
       "weaving_thatch_paper"
     ]
   },
@@ -11128,7 +11868,7 @@
       "wood": "none",
       "edible": "[]",
       "medicinal": true,
-      "notes": "Poisonous; burnt, its ash is a copper green pigment.",
+      "notes": "Poisonous; burnt, its ash is a copper green pigment and ore indicator.",
       "fruit": "",
       "reagent": "none"
     },
@@ -11140,6 +11880,25 @@
       "dyes_pigments",
       "metallophytes_mining"
     ]
+  },
+  {
+    "biome": "highrift",
+    "file": "biomes/highrift/src/50-biome-hrift-species.js",
+    "key": "vitreousfern",
+    "name": "Vitreous fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "['fiddlehead']",
+      "medicinal": true,
+      "notes": "Young fiddleheads boiled twice are edible greens; mature silica-veined fronds scour metal and horn.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "hyperjungle",
@@ -12972,6 +13731,28 @@
   {
     "biome": "matronscoast",
     "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "chalkfig",
+    "name": "Lime-Buttress Strangler Fig (Ficus calcifuga)",
+    "harvest": {
+      "wood": "timber, bast",
+      "edible": "['fig fruit']",
+      "medicinal": false,
+      "notes": "Salt-resistant curved boat ribs; inner bast twists into fishing cordage and small figs dry for coastal rations.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
     "key": "cloudpodocarp",
     "name": "Skerry Mist-Yew (Podocarpus nubicola)",
     "harvest": {
@@ -13014,6 +13795,49 @@
   {
     "biome": "matronscoast",
     "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "misttreefern",
+    "name": "Cloudslope Shag-Treefern (Dicksonia nubigena)",
+    "harvest": {
+      "wood": "carving, fibre",
+      "edible": "['fiddlehead']",
+      "medicinal": false,
+      "notes": "Rot-proof fibrous trunks carve into water conduits; coiled young fiddleheads are steamed as upland greens.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "mucusmoss",
+    "name": "Silver-Trail Velour Moss (Hypnum mucicola)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Antiseptic mucin-fed caulking moss used to pack skerry skiff seams and dress wet coastal blisters.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
     "key": "murexwort",
     "name": "Purple-Spore Fixative Liverwort (Marchantia purpurea)",
     "harvest": {
@@ -13027,6 +13851,27 @@
     "is_medicinal": false,
     "is_fuel": false,
     "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "nacrebracket",
+    "name": "Pearl-Rim Shelf Fungus (Trametes margarita)",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dried punk layer carries slow-burning kiln embers in driving rain; powdered bracket yields pearlescent pigment.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": true,
     "is_edible": false,
     "misc_domains": [
       "dyes_pigments"
@@ -13056,6 +13901,25 @@
   {
     "biome": "matronscoast",
     "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "opalthorn_briar",
+    "name": "Radula-Bane Glass Briar (Smilax opalescens)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['young briar shoots']",
+      "medicinal": true,
+      "notes": "Tender spring shoots boiled as crisp greens; thorny canes hedge Yonni taro plots against giant Tower-Snails.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
     "key": "radulathorn",
     "name": "Glass-Collar Silica Palm (Bactris opalina)",
     "harvest": {
@@ -13072,6 +13936,27 @@
     "is_edible": true,
     "misc_domains": [
       "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "saltmyrtle",
+    "name": "Skerry Spray-Myrtle (Metrosideros salina)",
+    "harvest": {
+      "wood": "fuel, carving",
+      "edible": "['myrtle berry']",
+      "medicinal": true,
+      "notes": "Dense aromatic firewood burning clean in wet fog; distilled leaf oil scents Yonni sealime-kiln smudges.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
     ]
   },
   {
@@ -13094,6 +13979,27 @@
     "misc_domains": [
       "dyes_pigments",
       "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "shellginger",
+    "name": "Coquina Shell-Ginger (Alpinia conchicola)",
+    "harvest": {
+      "wood": "weaving",
+      "edible": "['ginger rhizome']",
+      "medicinal": true,
+      "notes": "Aromatic rhizome seasons boiled snail stew and wards off chill; broad waxy leaves wrap steamed fish and weave rain-mats.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
     ]
   },
   {
@@ -13141,6 +14047,28 @@
   {
     "biome": "matronscoast",
     "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "tufalily",
+    "name": "Cataract Tufa-Lily (Crinum tufacola)",
+    "harvest": {
+      "wood": "fibre",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Silky leaf fibres weave fine ceremonial sashes; roasted bulb poultice draws sea-urchin and harpoon-snail venom.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
     "key": "velvetkelp_stub",
     "name": "Rasped Landkelp Holdfast (Macrocystis abrasa)",
     "harvest": {
@@ -13156,6 +14084,27 @@
     "is_reagent": true,
     "is_edible": true,
     "misc_domains": []
+  },
+  {
+    "biome": "matronscoast",
+    "file": "biomes/matronscoast/src/50-snail-species.js",
+    "key": "wracksamphire",
+    "name": "Intertidal Glass-Samphire (Salicornia radulivora)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['salty samphire stems']",
+      "medicinal": false,
+      "notes": "Crisp pickled coastal greens; dried ash supplies soda flux for coastal glassmaking and soap.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
   },
   {
     "biome": "necanyons",
@@ -13476,6 +14425,378 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "bladderpool",
+    "name": "Thermal bladderwort",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Delicate yellow-hooded marsh herb rooting along warm run-off channels and cooling mat edges; yields a gentle medicinal diuretic salve and yellow dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "cauldronliverwort",
+    "name": "Cauldron umbrella-liverwort",
+    "harvest": {
+      "wood": "hygiene wound dressing and cooling poultice",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Emerald leathery thallus mats with umbrella sporophytes on wet warm-spring aprons; prized as a medicinal cooling dressing for steam scalds.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "cloudberry",
+    "name": "Rim cloudberry",
+    "harvest": {
+      "wood": "pale gold dye",
+      "edible": "['amber cloudberries','vitamin-rich leaf tea']",
+      "medicinal": true,
+      "notes": "Low leafy bramble of the rain-soaked cauldron meadows; amber berries preserve in their own benzoic acid and ward off winter scurvy.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "cottongrass",
+    "name": "Cauldron cottongrass",
+    "harvest": {
+      "wood": "silky stuffing, lamp wicks, cordage fibre, tinder",
+      "edible": "['sweet stem bases']",
+      "medicinal": true,
+      "notes": "White silky-plumed sedge nodding over wet meadows, tarn shores and damp skarn gullies; plumes make warm quilting and steady oil-lamp wicks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "dikeplum",
+    "name": "Dike-ledge plum-pine",
+    "harvest": {
+      "wood": "dense carving wood, tanbark tannin, resinous firewood",
+      "edible": "['purple drupe-cones (cooked)']",
+      "medicinal": false,
+      "notes": "Gnarled dwarf mountain podocarp anchoring basalt dike shoulders and skarn talus benches; tough springy wood prized for tool hafts and bows.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "tannins_leather",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "epidotecushion",
+    "name": "Epidote skarn-cushion",
+    "harvest": {
+      "wood": "bio-ore ash reagent (copper-iron hyperaccumulator)",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Tight blue-green metallophyte cushion colonizing epidote and magnetite skarn gravel; a reliable ore-indicator whose ash concentrates trace metals.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "frostcoral",
+    "name": "Rim frost-coral",
+    "harvest": {
+      "wood": "tinder, boot insulation, pale grey dye",
+      "edible": "['leached famine starch']",
+      "medicinal": false,
+      "notes": "Pale branching fruticose lichen tufts clinging to wind-scoured rim fellfield and high tundra; boiled with ash for emergency trail starch.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "garnetlichen",
+    "name": "Garnet-crust lichen",
+    "harvest": {
+      "wood": "vivid rust-orange textile dye and pigment",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Flame-orange and chartreuse crustose lichen painting garnet-skarn talus and gneiss blocks; scraped for fast rust-orange wool dye and styptic powder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "marblethyme",
+    "name": "Marble-band thyme",
+    "harvest": {
+      "wood": "aromatic antiseptic wash, insect repellent hygiene oil",
+      "edible": "['aromatic herb','warming tea']",
+      "medicinal": true,
+      "notes": "Woody creeping mats with violet blooms on dry white-marble skarn ledges and talus; distilled for antiseptic thyme oil and trail seasoning.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "reed",
+    "name": "Warm-shore reed",
+    "harvest": {
+      "wood": "thatch, mats, arrow shafts",
+      "edible": "['young shoots','rhizome starch']",
+      "medicinal": false,
+      "notes": "Common reed in dense beds along the tarn's warm shore and round the springs' cooling run-off: green to autumn, then straw-gold plumes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "sintersedge",
+    "name": "Sinter tussock-sedge",
+    "harvest": {
+      "wood": "tough cordage fibre, rope, woven mats and baskets",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Stiff blue-green silica-tolerant tussock sedge ringing sinter pans and tarn margins; its fibrous blades twist into rot-proof harbour cordage.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "skarnpodo",
+    "name": "Cauldron podocarp",
+    "harvest": {
+      "wood": "fine joinery timber, planking, carving wood, pitch resin",
+      "edible": "['sweet red aril-cones']",
+      "medicinal": false,
+      "notes": "Evergreen podocarp of the sheltered cauldron floors: fluted cinnamon-brown bark, feathery sprays and fleshy red aril-cones under the dike walls.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "skarnwillow",
+    "name": "Skarn dwarf-willow",
+    "harvest": {
+      "wood": "flexible basketry withies, weaving rods, light kindling fuel",
+      "edible": "['young spring shoots']",
+      "medicinal": true,
+      "notes": "Low wind-sculpted willow with silvery catkins along tarn shores and badland gullies; its bark supplies medicinal salicin for fever and aches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "steambracken",
+    "name": "Cauldron bracken",
+    "harvest": {
+      "wood": "thatch, bedding, potash soap ash reagent",
+      "edible": "['roasted rhizome starch (leached)']",
+      "medicinal": false,
+      "notes": "Waist-high coarse bracken carpeting steam-warmed grove clearings; burned autumn fronds supply high-potash ash for soap and glass flux.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [
+      "hygiene_sunscreen",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "steamclubmoss",
+    "name": "Steam clubmoss",
+    "harvest": {
+      "wood": "flash-powder spores (tinder, alchemical reagent), yellow mordant dye",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Trailing golden-green clubmoss on warm mossy floor; resinous spores ignite cleanly as tinder or reagent and dust weeping wounds cleanly.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "treefern",
+    "name": "Steam tree fern",
+    "harvest": {
+      "wood": "fibre (root mantle: planters, walls, kindling)",
+      "edible": "['young croziers (boiled twice)','pith starch (famine food)']",
+      "medicinal": false,
+      "notes": "Soft tree fern of the warm cauldrons: a trunk of matted roots under arching fronds on the springs' warm, wet apron where snow does not lie.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "neouterwall",
+    "file": "biomes/neouterwall/src/52-biome-neow-species.js",
+    "key": "wallfern",
+    "name": "Skarn curtain fern",
+    "harvest": {
+      "wood": "weaving and packing fibre",
+      "edible": "['young fiddleheads (boiled)']",
+      "medicinal": true,
+      "notes": "Glossy arching curtain fern draping damp marble-and-epidote seepage ledges and dike bases; crushed fronds yield a cooling medicinal burn poultice.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
   },
   {
     "biome": "nhighlands",
@@ -18564,6 +19885,69 @@
   {
     "biome": "ricochetpeaks",
     "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "breccia_rowan",
+    "name": "Shatter-Scree Rowan (Sorbus suevitica)",
+    "harvest": {
+      "wood": "carving, bow-stave",
+      "edible": "['rowan berry']",
+      "medicinal": true,
+      "notes": "Springy tough wood for snowshoe frames and bow-staves; frost-sweetened berries ferment into tart pioneer cider.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "chimney_alga",
+    "name": "Erebus Amber Thermophile (Cyanidium fumarolicum)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Scraped thermophile crust yields heat-stable saffron pigment and sulfur-fixing alchemical reagent.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "crater_fireweed",
+    "name": "Avalanche Flame-Weed (Chamaenerion impactum)",
+    "harvest": {
+      "wood": "fibre",
+      "edible": "['fireweed shoots','fireweed tea']",
+      "medicinal": true,
+      "notes": "Fermented leaves brew sweet frontier tea; silky seed-down stuffs winter boots and parkas.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
     "key": "crater_spruce",
     "name": "Black-Cone Crater Spruce (Picea ricochetensis)",
     "harvest": {
@@ -18652,6 +20036,86 @@
   {
     "biome": "ricochetpeaks",
     "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "iron_bilberry",
+    "name": "Meteoric Cloud-Bilberry (Vaccinium ferrum)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['crater bilberry']",
+      "medicinal": true,
+      "notes": "Antioxidant indigo berries dried for outlaw trail pemmican and boiled into fast blue-violet wool dye.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "katabatic_crowberry",
+    "name": "Frost-Pool Black Crowberry (Empetrum katabaticum)",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "['black crowberry']",
+      "medicinal": false,
+      "notes": "Juicy winter-holding berries quench thirst on dry marches; resinous mats make instant wet-snow fire-starter.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "melt_saxifrage",
+    "name": "Tagamite Glass-Saxifrage (Saxifraga vitrea)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Astringent mineral-rich leaf poultice slows bleeding and dissolves kidney grit.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "moat_buckbean",
+    "name": "Ring-Lake Bogbean (Menyanthes annularis)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Bitter rhizome steeped by Yuni settlers as a warming stomach tonic and fever-breaker.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
     "key": "nickel_heather",
     "name": "Meteoric Bell-Heath (Calluna meteoritica)",
     "harvest": {
@@ -18668,6 +20132,48 @@
     "is_edible": false,
     "misc_domains": [
       "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "rebound_alder",
+    "name": "Moat-Shore Speckled Alder (Alnus reboundi)",
+    "harvest": {
+      "wood": "fuel, charcoal",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Burns to fine high-heat smithing charcoal for forging meteoric iron; inner bark yields rich russet-brown leather tannin.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "tannins_leather"
+    ]
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "rim_juniper",
+    "name": "Notch-Wind Creeping Juniper (Juniperus venturi)",
+    "harvest": {
+      "wood": "fuel, carving",
+      "edible": "['juniper berry']",
+      "medicinal": true,
+      "notes": "Resinous wind-twisted wood burns hot in thin air; blue-black berries spice dried caribou and purify camp water.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
     ]
   },
   {
@@ -18705,6 +20211,25 @@
       "reagent": "none"
     },
     "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "ricochetpeaks",
+    "file": "biomes/ricochetpeaks/src/50-ricochet-species.js",
+    "key": "sinter_fern",
+    "name": "Hearth-Steam Maidenhair (Adiantum thermale)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Steamed fronds yield soothing respiratory syrup for winter coughs and sulfurous vent irritation.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": true,
@@ -20587,6 +22112,357 @@
     ]
   },
   {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "alkalicrust",
+    "name": "Alkali glasswort",
+    "harvest": {
+      "wood": "none",
+      "edible": "['shoot']",
+      "medicinal": false,
+      "notes": "Jointed crimson-tipped succulent ringing the plunge lake's white alkali rim; salty shoots eaten pickled, ash yields soda flux.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "basaltstonecrop",
+    "name": "Coulee stonecrop",
+    "harvest": {
+      "wood": "none",
+      "edible": "['leaf']",
+      "medicinal": true,
+      "notes": "Fleshy bronze-green rosettes wedged in columnar basalt joints; juicy acid leaves quench thirst and soothe scrapes.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "calichecup",
+    "name": "Caliche cup-fungus",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Chalk-rimmed earthen cups fruiting in damp silt cracks under erratic boulders; spore powder used as pale mineral paint binder.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "cataractliver",
+    "name": "Cataract liverwort",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Dark emerald scalloped ribbons on dripping basalt shelves below the dry falls; steeped as a bitter fever-tea and green dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "erraticshade",
+    "name": "Erratic shade-moss",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Velvet moisture-trapping cushions tucked into the north shadow of dam-concrete and basalt erratics; absorbent wound dressing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "floodrush",
+    "name": "Bar-trough rush",
+    "harvest": {
+      "wood": "thatch (and basketry)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dense olive-tan reed clumps in silt troughs between giant flood-current ripples; woven into baskets, fish traps and lamp wicks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence",
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "interbedthyme",
+    "name": "Red-bed thyme",
+    "harvest": {
+      "wood": "none",
+      "edible": "['leaf']",
+      "medicinal": true,
+      "notes": "Woody mats of fragrant grey-green leaves spilling over ochre-red volcanic interbeds; culinary herb and antiseptic wash.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "hygiene_sunscreen",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "kolklily",
+    "name": "Kolk lily",
+    "harvest": {
+      "wood": "none",
+      "edible": "['rhizome']",
+      "medicinal": false,
+      "notes": "Only in the potholes that hold rain: its seed sleeps in the dry mud of an empty one for years; roasted rhizomes are starchy famine food.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "kolkmint",
+    "name": "Kolk pennyroyal",
+    "harvest": {
+      "wood": "none",
+      "edible": "['leaf']",
+      "medicinal": true,
+      "notes": "Aromatic creeping herb carpeting damp mud collars of receding potholes; brewed as tea and rubbed on skin as a gnat repellent.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "ledgebell",
+    "name": "Cliff-ledge harebell",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Nodding violet bells on wiry stems tucked into red-interbed benches along stepped coulee walls; petals yield pale blue ink.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "potholecress",
+    "name": "Pothole cress",
+    "harvest": {
+      "wood": "none",
+      "edible": "['leaf','seed']",
+      "medicinal": false,
+      "notes": "Peppery pale-green emergent tufts in shallow rainwater pockets at pothole margins; gathered as salad greens and mustard-hot seed.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "quill",
+    "name": "Pothole quills",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "A ring of stiff rosettes on the waterline; as the rain dries the ring is left standing on the rim, marking seasonal water levels.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "rebarlichen",
+    "name": "Rust-crust lichen",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Iron-orange crustose rosettes thriving on rusted rebar and weathered concrete of dam erratics; scraped for fast rust-orange textile dye.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "scourthistle",
+    "name": "Scour thistle",
+    "harvest": {
+      "wood": "fibre (bast cordage)",
+      "edible": "['root']",
+      "medicinal": true,
+      "notes": "Spiny silver-veined rosettes on flood-gravel bars; taproots roasted for winter fare and stems retted for tough cordage.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "screebroom",
+    "name": "Talus broom",
+    "harvest": {
+      "wood": "fuel (hot brushwood)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Low green-twigged shrubs gripping basalt talus under coulee rims; burns clean and hot as campfire fuel and binds into stiff brooms.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "sedge",
+    "name": "Seep sedge",
+    "harvest": {
+      "wood": "thatch (and rush matting)",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Cut from wet pothole rims and plunge-lake shores for coarse roof thatch and woven camp mats.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "scablands",
+    "file": "biomes/scablands/src/71-biome-scablands-species.js",
+    "key": "sprayfern",
+    "name": "Spray fern",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "In the seeps at the foot of the dry falls, where its spray once fell: the only fern for a hundred kilometres; frond poultice cools burns.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
     "biome": "sedesert",
     "file": "biomes/sedesert/src/50-biome-sedesert-species.js",
     "key": "agave",
@@ -21079,6 +22955,95 @@
   {
     "biome": "seouterwall",
     "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "bobbysocksedge",
+    "name": "Bobby-sock sedge",
+    "harvest": {
+      "wood": "woven thatch, insulation mats, tough cordage fibre, peat fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Tall peat-skirted tussock sedge lining warm seep shores and cirque meadows (PLAN.md Oasis 2); provides roof thatch and dry winter bedding.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen",
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "brimstonelily",
+    "name": "Brimstone-lily",
+    "harvest": {
+      "wood": "sulfur-yellow pigment dye, alchemical reagent",
+      "edible": "['roasted starchy bulb']",
+      "medicinal": false,
+      "notes": "Nodding sulfur-yellow bell-flowers on mineral-rich seep banks and sheltered moraines (PLAN.md Oasis 2); bulbs roast sweet and petals yield bright yellow pigment.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "coppermoss",
+    "name": "Waita copper-moss",
+    "harvest": {
+      "wood": "copper ore-indicator bio-ore reagent, verdigris mineral pigment",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Mielichhoferia: electric verdigris-green metallophyte cushions on copper-skarn scree and stream banks (PLAN.md Oasis 5); marks chalcopyrite and malachite veins.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "dyes_pigments",
+      "metallophytes_mining"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "crowberry",
+    "name": "Moraine crowberry",
+    "harvest": {
+      "wood": "purple-black berry dye, kindling fuel",
+      "edible": "['thirst-quenching black berries']",
+      "medicinal": true,
+      "notes": "Empetrum: mat-forming alpine heath carpeting moraine till and krummholz lees; glossy berries quench pass thirst and stain leather deep plum.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments",
+      "tannins_leather",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
     "key": "goldpoppy",
     "name": "Gold poppy",
     "harvest": {
@@ -21136,6 +23101,70 @@
   {
     "biome": "seouterwall",
     "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "ivanchai",
+    "name": "Pass fireweed (Ivan-chai)",
+    "harvest": {
+      "wood": "silky seed-fluff stuffing and cordage fibre",
+      "edible": "['young spring shoots','fermented leaf tea']",
+      "medicinal": true,
+      "notes": "Chamaenerion angustifolium: tall magenta-spiked pioneer colonizing meltwater fans and gravel bars (PLAN.md Oasis 5); brewed as a soothing caravan tea.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "mtnsorrel",
+    "name": "Gate-Bell mountain sorrel",
+    "harvest": {
+      "wood": "red-brown root dye",
+      "edible": "['tart vitamin-C leaves (salad)']",
+      "medicinal": true,
+      "notes": "Oxyria digyna: fleshy kidney-shaped crimson-rimmed leaves in wet snowmelt gravel and cirque ledges (PLAN.md Oasis 1); antiscorbutic trail greens.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "punagrass",
+    "name": "Godsgate ichu bunchgrass",
+    "harvest": {
+      "wood": "roofing thatch, twisted rope cordage, quick kindling fuel",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Stipa ichu: golden-straw wiry tussock grass dominating the outwash col and sunny puna slopes; twisted into pack-rope and adobe binder.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage",
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
     "key": "puya",
     "name": "Puya (the cordillera's giant bromeliad)",
     "harvest": {
@@ -21170,6 +23199,111 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "snowlotus",
+    "name": "Oidong snow lotus",
+    "harvest": {
+      "wood": "woolly tinder and padding fibre",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Saussurea: pale woolly hooded alpine flower on frosty jade-karst talus and fellfield (PLAN.md Oasis 4); prized medicinal altitude-sickness tonic.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "textiles_cordage"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "sweetroot",
+    "name": "Cordillera sweetroot",
+    "harvest": {
+      "wood": "soil-binding fodder",
+      "edible": "['sweet woody taproot']",
+      "medicinal": true,
+      "notes": "Hedysarum: fern-leaved alpine legume with rose-purple spikes on moraine turf and larch lees (PLAN.md Oasis 3); sweet root chewed for stamina and throat soothing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "tola",
+    "name": "God-Bore tola shrub",
+    "harvest": {
+      "wood": "resinous firewood fuel, aromatic varnish resin, green-gold dye",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Parastrephia: low wind-clipped evergreen resinous shrub on dry sunny puna and col edges; burns fiercely in high wind and brews an altitude tea.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "adhesives_resins",
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "woollywillow",
+    "name": "Mirror-Scarp woolly willow",
+    "harvest": {
+      "wood": "flexible basketry withies, weaving rods, kindling fuel",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Salix lanata: silver-felted dwarf willow hugging tarn strands and moraine hollows (PLAN.md Oasis 3); salicin bark treats pass fever and aches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "seouterwall",
+    "file": "biomes/seouterwall/src/50-biome-seow-species.js",
+    "key": "yareta",
+    "name": "Cordillera yareta",
+    "harvest": {
+      "wood": "resinous cushion fuel, caulking adhesive resin",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Azorella compacta: rock-hard emerald cushion domes on high wind-blasted scree and fellfield; burns hot as fuel where no timber grows and yields a medicinal altitude-lung balm.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "woodcraft_weapons"
+    ]
   },
   {
     "biome": "shighlands",
@@ -25214,6 +27348,25 @@
   {
     "biome": "swouterwall",
     "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "aufeis_saxifrage",
+    "name": "Aufeis Melt-Saxifrage (Saxifraga aufeis)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['tart saxifrage leaves']",
+      "medicinal": true,
+      "notes": "Crisp spring greens rich in minerals; crushed leaves soothe frost-cracked hands.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
     "key": "bog_rosemary_sw",
     "name": "Veil-Drift Bog Heath (Andromeda velata)",
     "harvest": {
@@ -25229,6 +27382,67 @@
     "is_reagent": false,
     "is_edible": true,
     "misc_domains": []
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "breath_moss",
+    "name": "Hypoxic Rim-Cushion Moss (Grimmia hypoxica)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Compressed pillow moss insulates courier ear-flaps and holds clean meltwater like a sponge.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "hygiene_sunscreen"
+    ]
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "fen_cloudberry",
+    "name": "Paternoster Cloudberry (Rubus paternostris)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['amber cloudberry']",
+      "medicinal": true,
+      "notes": "Vitamin-rich amber berries preserved in cold tarn-water casks to prevent winter scurvy among mountain drovers.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "frost_avens",
+    "name": "Polygon-Rim Mountain Avens (Dryas polygona)",
+    "harvest": {
+      "wood": "tinder",
+      "edible": "['avens leaf tea']",
+      "medicinal": true,
+      "notes": "Tannin-rich leaves brew a restorative mountain tea and tan small marmot pelts; dry seed-plumes catch flint sparks.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "tannins_leather"
+    ]
   },
   {
     "biome": "swouterwall",
@@ -25256,7 +27470,7 @@
     "name": "Sub-Ice Tarn Quillwort (Isoetes subglacialis)",
     "harvest": {
       "wood": "none",
-      "edible": "[' emergency starch corm']",
+      "edible": "['emergency starch corm']",
       "medicinal": false,
       "notes": "Crisp starchy quillwort corms hooked from tarn shallows as emergency courier rations.",
       "fruit": "",
@@ -25311,6 +27525,25 @@
   {
     "biome": "swouterwall",
     "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "moraine_willow",
+    "name": "Rock-Flour Felt Willow (Salix farinosa)",
+    "harvest": {
+      "wood": "withes, fuel",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Flexible willow withes lash courier sledges; inner bark brews analgesic fever tea on cold marches.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
     "key": "paternoster_spruce",
     "name": "Tarn Spire-Spruce (Picea paternostris)",
     "harvest": {
@@ -25352,6 +27585,29 @@
   {
     "biome": "swouterwall",
     "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "rime_crust",
+    "name": "Cobalt-Sky Frost Lichen (Rhizocarpon altissimum)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Slow-growing lichenometry marker used by Dalab surveyors to gauge rockfall age; yields yellow-green mineral dye.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": [
+      "bioluminescence",
+      "chronometer_marker",
+      "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
     "key": "sunblood_crust",
     "name": "Hyper-UV Hematite Lichen (Haematomma hyperboreum)",
     "harvest": {
@@ -25368,6 +27624,91 @@
     "is_edible": false,
     "misc_domains": [
       "dyes_pigments"
+    ]
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "tarn_cranberry",
+    "name": "Quaking-Bog Ruby Cranberry (Vaccinium palustris)",
+    "harvest": {
+      "wood": "none",
+      "edible": "['ruby bog cranberry']",
+      "medicinal": true,
+      "notes": "Tart berries dry light for high-pass courier rations and acidify boiled tarn-char stew.",
+      "fruit": "fruit",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "tarn_sedge",
+    "name": "Riffle-Edge Glacial Sedge (Carex glacialis)",
+    "harvest": {
+      "wood": "weaving",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Braided into insulated boot-liners, pack-saddle pads, and snow-blindness slit visors.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "weaving_thatch_paper"
+    ]
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "trigemini_poppy",
+    "name": "Pass-Scree Ice-Poppy (Papaver trigemini)",
+    "harvest": {
+      "wood": "none",
+      "edible": "[]",
+      "medicinal": true,
+      "notes": "Mild sedative seed-capsule infusion eases altitude headache and frostbite pain at Trigemini way-cairns.",
+      "fruit": "reagent",
+      "reagent": "reagent"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": true,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "swouterwall",
+    "file": "biomes/swouterwall/src/50-swow-species.js",
+    "key": "veil_larch",
+    "name": "Veil-Spill Tarn Larch (Larix velata)",
+    "harvest": {
+      "wood": "timber, shingle",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Dense water-resistant timber for lake-raft keels and Dalab trail bridges; boiled resin waterproofs leather boots.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": true,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": [
+      "adhesives_resins",
+      "dyes_pigments",
+      "tannins_leather",
+      "woodcraft_weapons"
     ]
   },
   {

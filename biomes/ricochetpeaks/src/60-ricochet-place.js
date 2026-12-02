@@ -50,6 +50,16 @@
    shock_lichen:0,
    frost_hollow_sedge:0,
    steam_moss:0,
+   breccia_rowan:0,
+   crater_fireweed:0,
+   rim_juniper:0,
+   sinter_fern:0,
+   melt_saxifrage:0,
+   moat_buckbean:0,
+   iron_bilberry:0,
+   chimney_alga:0,
+   katabatic_crowberry:0,
+   rebound_alder:0,
    kinKrummholz:0,
    boulders:0,
    logs:0
@@ -125,6 +135,19 @@
      }
      recordPlaced('steam_moss',px,py,pz,'cryofumarole_mouth',{heatLiftC:vt.T-site.soilTempC});
      st.steam_moss++;
+
+     if(rng()<0.42){
+      const aSc=rr(0.32,0.68);
+      BIO.put('rp_chimney_alga',[px+rr(-0.25,0.25),py+0.02,pz+rr(-0.25,0.25)],qEuler(0,rr(0,TAU),0),[aSc,aSc*0.35,aSc],pickC(PAL.chimneyAlga,0.03));
+      recordPlaced('chimney_alga',px,py,pz,'cryofumarole_mouth',{heatLiftC:vt.T-site.soilTempC});
+      st.chimney_alga++;
+     }
+     if(skey==='vents'&&i%2===1&&rad>vt.r*1.30){
+      const sfSc=rr(0.48,0.92);
+      BIO.put('rp_sinter_fern',[px+rr(-0.35,0.35),py-0.02,pz+rr(-0.35,0.35)],qEuler(0,rr(0,TAU),0),[sfSc,sfSc*0.90,sfSc],pickC(PAL.sinterFern,0.04));
+      recordPlaced('sinter_fern',px,py,pz,'hydrothermal_oasis',{heatLiftC:vt.T-site.soilTempC});
+      st.sinter_fern++;
+     }
 
      // Fumarole Plume-Willow thickets in East Hearth warm steam (vents) & dwarfed steam-willow cushions on Old Rim fumaroles (highbowl)
      if((skey==='vents'||skey==='highbowl')&&i%3===0&&rad>vt.r*1.35&&free(px,pz,2.4)){
@@ -242,17 +265,26 @@
      if(rng()>0.46*q||!free(px,pz,3.8))continue;
      claim('glass_pine',px,pz,3.8);
      const sc=rr(0.76,1.08);
-     if(KIN&&KIN.notchPine&&dCam<NEAR_TREE_R){
+     if(rng()<0.28&&dCam<NEAR_TREE_R){
+      RICOCHET.growTree('rim_juniper',px,py,pz,tSeed,rr(0.78,1.18),{leanRad:venturi.leanRad,windDir:venturi.dir});
+      BIO.put('rp_juniper_berry',[px,py+0.42,pz],qEuler(0,rr(0,TAU),0),[0.16,0.16,0.16],C(0x3a4c6e));
+      recordPlaced('rim_juniper',px,py,pz,'breach_notch',{band:bt.band,leanRad:venturi.leanRad});
+      st.rim_juniper++;
+     }else if(KIN&&KIN.notchPine&&dCam<NEAR_TREE_R){
       const T=KIN.notchPine.make(px,py,pz,tSeed,sc,{leanRad:venturi.leanRad,windDir:venturi.dir});
       KIN.notchPine.grow(T,2);
       st.kinKrummholz++;
+      recordPlaced('glass_pine',px,py,pz,'breach_notch',{band:bt.band,leanRad:venturi.leanRad});
+      st.glass_pine++;
      }else if(dCam<NEAR_TREE_R||!IMP){
       RICOCHET.growTree('glass_pine',px,py,pz,tSeed,sc,{leanRad:venturi.leanRad,windDir:venturi.dir});
+      recordPlaced('glass_pine',px,py,pz,'breach_notch',{band:bt.band,leanRad:venturi.leanRad});
+      st.glass_pine++;
      }else{
       BIO.impostorPut('rp_imp_trees',IMP.pine,[px,py,pz],rr(0,TAU),sc,null);
+      recordPlaced('glass_pine',px,py,pz,'breach_notch',{band:bt.band,leanRad:venturi.leanRad});
+      st.glass_pine++;
      }
-     recordPlaced('glass_pine',px,py,pz,'breach_notch',{band:bt.band,leanRad:venturi.leanRad});
-     st.glass_pine++;
      continue;
     }
 
@@ -260,14 +292,19 @@
     if(rng()>0.68*q||!free(px,pz,4.5))continue;
     const uRoll=rng();
     let kind='crater_spruce';
-    if(uRoll<0.30)kind='shatter_larch';
-    else if(uRoll<(skey==='vents'&&heatLift>5.0?0.62:0.52))kind='ejecta_birch';
-    else if(glass01>0.38&&uRoll<0.68)kind='glass_pine';
+    if(uRoll<0.26)kind='shatter_larch';
+    else if(uRoll<(skey==='vents'&&heatLift>5.0?0.52:0.44))kind='ejecta_birch';
+    else if(uRoll<0.56&&dCam<NEAR_TREE_R)kind='breccia_rowan';
+    else if(FIELD.wet(px,pz)>0.22&&uRoll<0.66&&dCam<NEAR_TREE_R)kind='rebound_alder';
+    else if(glass01>0.38&&uRoll<0.74)kind='glass_pine';
 
     claim(kind,px,pz,4.5);
     const sc=rr(0.84,1.16);
-    if(dCam<NEAR_TREE_R||!IMP){
-     RICOCHET.growTree(kind,px,py,pz,tSeed,sc,{leanRad:venturi.leanRad,windDir:venturi.dir});
+    if(dCam<NEAR_TREE_R||!IMP||kind==='breccia_rowan'||kind==='rebound_alder'){
+     const tr=RICOCHET.growTree(kind,px,py,pz,tSeed,sc,{leanRad:venturi.leanRad,windDir:venturi.dir});
+     if(kind==='breccia_rowan'&&tr.H>3.0){
+      BIO.put('rp_rowan_berry',[px+rr(-0.5,0.5),py+tr.H*0.58,pz+rr(-0.5,0.5)],qEuler(0,rr(0,TAU),0),[0.24,0.28,0.24],pickC(PAL.rowanBerry,0.03));
+     }
     }else{
      const slot=kind==='shatter_larch'?IMP.larch:(kind==='ejecta_birch'?IMP.birch:(kind==='glass_pine'?IMP.pine:IMP.spruce));
      BIO.impostorPut('rp_imp_trees',slot,[px,py,pz],rr(0,TAU),sc,null);
@@ -294,14 +331,32 @@
     const glass01=FIELD.glass(px,pz);
     const wetV=FIELD.wet(px,pz);
 
-    // Crater-bottom frost hollows & alpine turf: dense Cold-Pool Tussock Sedge!
+    // Crater-bottom frost hollows & alpine turf: Cold-Pool Tussock Sedge, Ring-Lake Bogbean, Avalanche Flame-Weed & Black Crowberry!
     if(bt.frostHollow01>0.48||wetV>0.38){
-     if(rng()<0.64*q){
+     const fRoll=rng();
+     if(wetV>0.42&&skey!=='highbowl'&&fRoll<0.24*q){
+      const mbSc=rr(0.38,0.68);
+      BIO.put('rp_buckbean',[px,py-0.02,pz],qEuler(0,rr(0,TAU),0),[mbSc,mbSc*0.85,mbSc],pickC(PAL.buckbean,0.03));
+      recordPlaced('moat_buckbean',px,py,pz,'frost_hollow',{wet:wetV});
+      st.moat_buckbean++;
+     }else if(fRoll<0.42*q&&skey!=='highbowl'){
+      const cwSc=rr(0.32,0.58);
+      BIO.put('rp_crowberry',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[cwSc*1.35,cwSc*0.65,cwSc*1.35],pickC(PAL.crowberry,0.03));
+      BIO.put('rp_crowberry_fruit',[px+rr(-0.1,0.1),py+cwSc*0.26,pz+rr(-0.1,0.1)],qEuler(0,rr(0,TAU),0),[0.12,0.12,0.12],C(0x1c1c24));
+      recordPlaced('katabatic_crowberry',px,py,pz,'frost_hollow',{frostHollow01:bt.frostHollow01});
+      st.katabatic_crowberry++;
+     }else if(fRoll<0.76*q){
       const sSc=rr(0.52,0.98);
-      const palS=(skey==='notch'&&rng()<0.25)?PAL.fireweed:PAL.sedge;
-      BIO.put('rp_sedge',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[sSc,sSc*0.92,sSc],pickC(palS,0.04));
-      recordPlaced('frost_hollow_sedge',px,py,pz,'frost_hollow',{frostHollow01:bt.frostHollow01});
-      st.frost_hollow_sedge++;
+      if(skey==='notch'&&rng()<0.38){
+       BIO.put('rp_fireweed',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[sSc*0.85,sSc*1.12,sSc*0.85],pickC(PAL.fireweed,0.04));
+       BIO.put('rp_fireweed_spire',[px,py+sSc*0.62,pz],qEuler(0,rr(0,TAU),0),[0.16,sSc*0.42,0.16],C(0xc84688));
+       recordPlaced('crater_fireweed',px,py,pz,'breach_notch',{});
+       st.crater_fireweed++;
+      }else{
+       BIO.put('rp_sedge',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[sSc,sSc*0.92,sSc],pickC(PAL.sedge,0.04));
+       recordPlaced('frost_hollow_sedge',px,py,pz,'frost_hollow',{frostHollow01:bt.frostHollow01});
+       st.frost_hollow_sedge++;
+      }
      }
      if(skey==='highbowl'&&rng()<0.24*q){
       const bSc=rr(0.75,1.85);
@@ -311,9 +366,21 @@
      continue;
     }
 
-    // Tagamite melt-sheet & stony aprons: silver-gold Star-Burst Reindeer Moss (shock_lichen), nurse logs & black melt bombs!
+    // Tagamite melt-sheet & stony aprons: silver-gold Star-Burst Reindeer Moss, Tagamite Glass-Saxifrage, Avalanche Flame-Weed & black melt bombs!
     if(glass01>0.36||skey==='glasssheet'||skey==='notch'){
-     if(rng()<0.58*q){
+     if(rng()<0.28*q){
+      const sxSc=rr(0.22,0.44);
+      BIO.put('rp_saxifrage',[px,py-0.02,pz],qEuler(0,rr(0,TAU),0),[sxSc*1.2,sxSc*0.75,sxSc*1.2],pickC(PAL.saxifrage,0.03));
+      BIO.put('rp_sax_rosette',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[sxSc*0.75,sxSc*0.32,sxSc*0.75],C(0xdce4e8));
+      recordPlaced('melt_saxifrage',px,py,pz,'tagamite_barren',{tagamite01:glass01});
+      st.melt_saxifrage++;
+     }else if(skey==='notch'&&rng()<0.28*q){
+      const fwSc=rr(0.58,1.08);
+      BIO.put('rp_fireweed',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[fwSc*0.85,fwSc*1.12,fwSc*0.85],pickC(PAL.fireweed,0.04));
+      BIO.put('rp_fireweed_spire',[px,py+fwSc*0.62,pz],qEuler(0,rr(0,TAU),0),[0.16,fwSc*0.42,0.16],C(0xc84688));
+      recordPlaced('crater_fireweed',px,py,pz,'breach_notch',{});
+      st.crater_fireweed++;
+     }else if(rng()<0.58*q){
       const lSc=rr(0.72,1.38);
       BIO.put('rp_lichen_mat',[px,py-0.02,pz],qEuler(0,rr(0,TAU),0),[lSc,lSc,lSc],pickC(PAL.lichen,0.03));
       if(rng()<0.38){
@@ -337,8 +404,14 @@
      continue;
     }
 
-    // Forested thermal-belt floor: ferns, reindeer-moss patches & cushions, nurse logs, suevite blocks & tagamite melt bombs
-    if(rng()<0.42*q){
+    // Forested thermal-belt floor: ferns, Meteoric Cloud-Bilberry, reindeer-moss patches, nurse logs & suevite blocks
+    if(rng()<0.32*q){
+     const bSc=rr(0.38,0.74);
+     BIO.put('rp_bilberry',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[bSc*1.2,bSc*0.85,bSc*1.2],pickC(PAL.bilberry,0.04));
+     BIO.put('rp_bilberry_fruit',[px+rr(-0.12,0.12),py+bSc*0.35,pz+rr(-0.12,0.12)],qEuler(0,rr(0,TAU),0),[0.14,0.14,0.14],pickC(PAL.bilberryFruit,0.03));
+     recordPlaced('iron_bilberry',px,py,pz,'thermal_taiga',{});
+     st.iron_bilberry++;
+    }else if(rng()<0.42*q){
      const fSc=rr(0.46,0.88);
      BIO.put('rp_fern',[px,py-0.03,pz],qEuler(0,rr(0,TAU),0),[fSc,fSc*0.86,fSc],pickC(PAL.willow,0.04));
     }

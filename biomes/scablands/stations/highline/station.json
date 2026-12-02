@@ -2,6 +2,7 @@
  "note": "Station 2, the flood lake's high line and the west breach's fan (PLAN.md section 3), over n semiarid's share of the flood lake: its own stage (45b), take (99), hulks (87h) and wrack (87w); the coulee's erratics drawn as there (87); the dam basins' flotsam and wreck kinds read in place (45a: DBF, DBW). Leaves out the coulee's pools flora and geodes.",
  "title": "Krator biome — the scablands: the flood lake's high line (station 2)",
  "drop": [
+  "71-biome-scablands-species.js",
   "72-biome-scablands-pools.js",
   "87a-host-pools.js",
   "87g-host-geodes.js"
