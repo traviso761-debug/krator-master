@@ -375,7 +375,9 @@ XL.SPECS={
    fields:{rows:9}},
   notes:'Two towns, one on the knoll and one on the water: the houses up the knoll, the mat sheds and reed racks at the shallows\' edge, the dugouts threading the channels.'},
  /* the west shore's market town and the lake's fish market (fish-market/PLAN.md): the largest fleet, the racks and
-    smokehouses along the beach, the market streets and the caravanserai where the west road comes in */
+    smokehouses along the beach, the market streets and the caravanserai where the west road comes in. Moved 2.6 km east
+    along its strand (the owner, 2026-12-01: "move the towns apart"); on the new shore's bend the han (56 m deep, turned
+    with the shore) reached row 1 at 110 m, so the rows above the shore road stand 6 m further back (116 m on) */
  'fish-market':{key:'fish-market',bearing:0,   /* 0 (was 45): the re-run's shore runs east-west here (2026-11-24; world.brg) */
  shore:'sand',wall:{rise:510,benches:2},
   world:{region:'xanadu-lake-shore',site:'sxanlkfish01',R:1800,band:600,smooth:60,islet:150,brg:0},
@@ -388,7 +390,7 @@ XL.SPECS={
    {key:'xa_smithy',n:2,at:'slope'},{key:'xa_wayside_shrine',n:4,at:'bench'}],
   craft:{dugouts:200,launches:4,barges:4},stalls:40,
   wealth:[.45,.40,.15],andean:.20,ruins:null,
-  layout:{half:900,road:40,rows:[40,110,176,242,308,374,440,506,572,638,704],stairs:[-600,-200,200,600],
+  layout:{half:900,road:40,rows:[40,116,182,248,314,380,446,512,578,644,710],stairs:[-600,-200,200,600],
    market:{x:-460,w:140,d:52},
    benches:[[780,890],[970,1080]],benchHalf:900,stream:null,
    core:{x:1020,d:1200,lake:180,fade:300},

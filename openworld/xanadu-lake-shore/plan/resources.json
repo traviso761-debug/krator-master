@@ -3,15 +3,15 @@
  "version": 1,
  "region": "xanadu-lake-shore",
  "census": {
-  "area_km2": 5968,
+  "area_km2": 6064,
   "step_m": 4000,
   "provinces": {
-   "rift": 3744,
-   "water": 2224
+   "rift": 3824,
+   "water": 2240
   },
   "families": {
    "iron": {
-    "mean": 43.9,
+    "mean": 44.1,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -19,21 +19,21 @@
      "x": -134000,
      "z": -70000
     },
-    "nodes": 114
+    "nodes": 117
    },
    "copper": {
-    "mean": 75.3,
-    "good_km2": 3744,
+    "mean": 75.7,
+    "good_km2": 3824,
     "rich_km2": 0,
     "peak": {
      "byte": 120,
      "x": -134000,
      "z": -70000
     },
-    "nodes": 110
+    "nodes": 112
    },
    "tin": {
-    "mean": 31.4,
+    "mean": 31.5,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -41,7 +41,7 @@
      "x": -134000,
      "z": -70000
     },
-    "nodes": 46
+    "nodes": 47
    },
    "nickel": {
     "mean": 0,
@@ -55,7 +55,7 @@
     "nodes": 0
    },
    "gold": {
-    "mean": 56.5,
+    "mean": 56.8,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -63,10 +63,10 @@
      "x": -134000,
      "z": -70000
     },
-    "nodes": 53
+    "nodes": 54
    },
    "silver": {
-    "mean": 50.2,
+    "mean": 50.4,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -74,18 +74,18 @@
      "x": -134000,
      "z": -70000
     },
-    "nodes": 47
+    "nodes": 48
    },
    "rare-earth": {
-    "mean": 119.2,
-    "good_km2": 3744,
-    "rich_km2": 3744,
+    "mean": 119.8,
+    "good_km2": 3824,
+    "rich_km2": 3824,
     "peak": {
      "byte": 190,
      "x": -134000,
      "z": -70000
     },
-    "nodes": 77
+    "nodes": 79
    },
    "coal": {
     "mean": 0,
@@ -99,15 +99,15 @@
     "nodes": 0
    },
    "oil": {
-    "mean": 51.8,
-    "good_km2": 1488,
+    "mean": 52.2,
+    "good_km2": 1520,
     "rich_km2": 0,
     "peak": {
      "byte": 110,
-     "x": 14000,
-     "z": -38000
+     "x": -70000,
+     "z": -46000
     },
-    "nodes": 48
+    "nodes": 50
    },
    "sulfur": {
     "mean": 0,
@@ -187,9 +187,9 @@
     "nodes": 0
    },
    "stone": {
-    "mean": 148.6,
-    "good_km2": 3648,
-    "rich_km2": 3376,
+    "mean": 149.2,
+    "good_km2": 3728,
+    "rich_km2": 3456,
     "peak": {
      "byte": 255,
      "x": -126000,
@@ -198,9 +198,9 @@
     "nodes": 0
    },
    "clay": {
-    "mean": 46.2,
-    "good_km2": 1200,
-    "rich_km2": 1200,
+    "mean": 47.3,
+    "good_km2": 1248,
+    "rich_km2": 1248,
     "peak": {
      "byte": 230,
      "x": -106000,
@@ -209,20 +209,20 @@
     "nodes": 0
    },
    "wood": {
-    "mean": 137.8,
-    "good_km2": 3744,
-    "rich_km2": 3520,
+    "mean": 138.8,
+    "good_km2": 3824,
+    "rich_km2": 3600,
     "peak": {
      "byte": 255,
-     "x": 14000,
-     "z": -38000
+     "x": -70000,
+     "z": -46000
     },
     "nodes": 0
    },
    "water": {
     "mean": 254.6,
-    "good_km2": 5968,
-    "rich_km2": 5968,
+    "good_km2": 6064,
+    "rich_km2": 6064,
     "peak": {
      "byte": 255,
      "x": -126000,
@@ -231,7 +231,7 @@
     "nodes": 0
    },
    "limestone": {
-    "mean": 43.9,
+    "mean": 44.1,
     "good_km2": 0,
     "rich_km2": 0,
     "peak": {
@@ -298,9 +298,9 @@
    }
   },
   "farm": {
-   "mean": 0.197,
-   "good_km2": 1216,
-   "best_km2": 864,
+   "mean": 0.199,
+   "good_km2": 1232,
+   "best_km2": 880,
    "peak": {
     "score": 0.985,
     "x": -106000,

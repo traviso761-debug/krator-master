@@ -11,7 +11,7 @@ from the owner, the lore or the tune is *proposed*.
 |---|---|
 | Id | `lk.fish-market` |
 | Name | Phish-Mārkiṭ (Fish Market) |
-| px | 815,1501 (the 5.1 canvas, 2 km a pixel); in the xanadu-oidong-highrift frame x -752,000 m, z -136,000 m |
+| px | 816.3,1497.88 (the 5.1 canvas, 2 km a pixel; the tune's, `XAN_TUNE.lake`); in the xanadu-lake-shore frame x -55,400 m, z -28,240 m. Planned at 815,1501; moved with the lake's re-run to 815,1497.88 (2026-11-24), then 2.6 km east along the same strand to 816.3 (the owner, 2026-12-01: "move the towns apart"), so its footprint and band clear Siṭāq's (the pins 5.64 km apart, R + band 2.4 km here and 3.2 km there) |
 | People | 4,000 (about 727 households of 5.5) |
 | Province | P1 (Lēk-Shor, the Lake Shore), hub Erehwon (`s57bkv9741`), 61 km by water (straight line) |
 | Diet | `lake`: 500 t of grain a year, 180 t of fish, 32 t of fruit |
@@ -81,7 +81,7 @@ The shared table (`../PLAN.md` section 7) holds for every town: `core/world`, `c
 
 | Need | Module | How |
 |---|---|---|
-| Its ground | `core/world`, `89zp-xl-site.js` | `xlH('fish-market', x, z)` fitted to the region's ground at 815,1501; shore bearing N; the wall's rise about 510 m in 7 km |
+| Its ground | `core/world`, `89zp-xl-site.js` | `xlH('fish-market', x, z)` fitted to the region's ground at 816.3,1497.88 (the landing 430 m north of the pin); shore bearing N; the wall's rise about 510 m in 7 km |
 | The west road | `core/world` (`ROADS`) | The road west over the rim: the region's road, its caravanserai at the town's gate |
 
 ## 6. Textures
@@ -90,7 +90,7 @@ the shared set (`../PLAN.md` section 8); `stone.ghat.wet` (section 59); `ground.
 
 ## 7. Pins (the scale-model queue; listed, not edited)
 
-- A records-only town pin, `sxanlkfish01`, "Phish-Mārkiṭ", type `town`, 815,1501, polity the Sultanate (the shared target's section 9 batch).
+- A records-only town pin, `sxanlkfish01`, "Phish-Mārkiṭ", type `town`, 816.3,1497.88 (was 815,1501; the owner moved it 2026-12-01), polity the Sultanate (the shared target's section 9 batch).
 
 ## 8. Open points (each with the default the build takes if the owner says nothing)
 

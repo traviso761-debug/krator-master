@@ -73,14 +73,18 @@ T.provinces=[
    its shore rising under 40 m in the first 430 m: Nēṭ 828.2,1487.9 and Qōqō 829.9,1488.26 side by side on the one wide
    strand between Malbari and Phēr (Nēṭ's own is a low bar with no foreshore behind it, Qōqō's 1 km wide, its footprint
    reaching Phēr's headland), Hāibh 812.84,1490.09
-   (4 km west: the notch at its old pin is 1.5 km across) */
+   (4 km west: the notch at its old pin is 1.5 km across).
+   Phish-Mārkiṭ moved 2.6 km east along its own strand, 815 to 816.3 (the owner, 2026-12-01: "move the towns apart"): at
+   815 its 1.8 km footprint lay 3.07 km from Siṭāq's pin, inside Siṭāq's 2.6 km one (39 of Siṭāq's shore points on its
+   ground); at 816.3 the two pins are 5.64 km apart, so neither footprint nor either band reaches the other's (2.6 + 0.6 +
+   1.8 + 0.6 km), its landing 430 m north of the pin on the same gentle sandy shore, short of the headland 3 km further east */
 T.lake=[
  ['alph-head','Ālph-Hēḍ',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Hoṭ-Bāṭh',16,876,1507.98,1800,{sulfur:40000},'p1'],
  ['tea-terraces','Ṭī-Ṭeras',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Pāṭari',35,880.98,1507.35,1500,{pottery:120000},'p1'],
  ['saffron','Saphran',51,857,1510.78,1800,{saffron:900},'p1'],['weaver','Wībhar',65,851.8,1509.76,2500,{brocade:0},'p1'],
  ['boatyard','Boṭ-Yārḍ',86,846,1509.88,2000,{},'p1'],['garden','Gārḍan',125,836,1506.91,1800,{fruit:300000},'p1'],
  ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrcharḍ',156,827,1503.79,1600,{fruit:420000},'p1'],
- ['lotus','Lōṭas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkiṭ',186,815,1497.88,4000,{},'p1'],
+ ['lotus','Lōṭas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkiṭ',186,816.3,1497.88,4000,{},'p1'],
  ['stack','Siṭāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
  ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēṭ',233,828.2,1487.9,1400,{},'p7'],
  ['cocoa','Qōqō',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1491,6000,{},'p7'],
