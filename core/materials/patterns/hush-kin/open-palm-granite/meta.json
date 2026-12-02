@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1016,
+    1015
+   ],
+   "seam_after": [
+    0.432,
+    0.341
+   ],
+   "seam_before": [
+    0.767,
+    0.673
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "stone",
+  "id": "hush-kin/open-palm-granite",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "open-palm-granite.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9120-7642-b484-38df04573813), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on decorative stone panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour.",
+  "sha1": "a8854bf51fc54e52a2627f985109bf2143991b4d"
+ }
+}

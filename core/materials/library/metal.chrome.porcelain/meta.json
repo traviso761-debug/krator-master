@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.358,
+    0.334
+   ],
+   "seam_before": [
+    1.248,
+    1.981
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.25,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "metal",
+  "id": "metal.chrome.porcelain",
+  "metal": 1,
+  "roughness": 0.25,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "metal.chrome.porcelain.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5b0b-7398-8f99-a5b05aacebce), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Smooth pale chrome-porcelain cybernetic armor shell: ultra-fine brushed satin pale silver-white alloy (#d4d8dc) divided by crisp razor-thin rectilinear panel seams and microscopic recessed fasteners, subtle directional machine-milled sheen, zero rust or dirt. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Smooth pale chrome-porcelain cybernetic armor shell: ultra-fine brushed satin pale silver-white alloy (#d4d8dc) divided by crisp razor-thin rectilinear panel seams and microscopic recessed fasteners, subtle directional machine-milled sheen, zero rust or dirt. Muted, even colour so it can be tinted.",
+  "sha1": "fe566709f32a40db8c635e4a09db023cdd1848a1"
+ }
+}

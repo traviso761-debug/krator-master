@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.94,
+    1.0
+   ],
+   "seam_before": [
+    1.224,
+    1.236
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.sponge.shoal",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "organic.sponge.shoal.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9749-71ca-9be3-dd4d5c26b0cd), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an intertidal pavement grown over completely by low encrusting sponges and coral, flat lumpy cushions 10 to 40 cm across fitted against each other like crazy paving, mottled ochre-gold (#c8962e, #a8781e) and turquoise (#3aa8a0, #5cbcb0) with a few smaller patches of dull violet-grey (#6e6478); each cushion dotted with small closed oscula, round puckered pores 5 to 15 mm across pinched shut, narrow cracks of pale carbonate sand and broken shell (#d8ccb0) between the cushions, the whole surface damp and matte. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: an intertidal pavement grown over by low encrusting sponges and coral, flat lumpy cushions 10 to 40 cm fitted like crazy paving, mottled ochre-gold (#c8962e) and turquoise (#3aa8a0) with a few smaller dull violet-grey patches; each cushion dotted with closed oscula, round puckered pores 5 to 15 mm pinched shut, narrow cracks of pale carbonate sand and broken shell between, all damp and matte. Full colour.",
+  "sha1": "a0b0a520b1002d4d301c5a4a3b0de987bfbd6a80"
+ }
+}
