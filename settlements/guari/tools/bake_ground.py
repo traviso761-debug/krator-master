@@ -76,6 +76,11 @@ PALETTE = [[0.28, 0.16, 0.19, 0.25, 'blue-grey basalt and andesite'], [0.45, 0.5
            [0.62, 0.44, 0.17, 0.065, 'rust: iron-stained breccia'], [0.86, 0.42, 0.32, 0.21, 'the tan matrix'],
            [1.01, 0.085, 0.085, 0.10, 'dark basalt']]
 REGION = 'res://data/ehighlands/'
+# THE SITE: what the bake says of the place and checks of it. Guari's here; another site on the plateau takes this bake and sets
+# its own (settlements/tiguantin-viejo/tools/bake_ground.py: Viejo on the wet face) with PX, PY and ZONE_R
+SITE = {'name': 'guari', 'label': "Guari's seat", 'out_rel': 'godot/data/guari', 'datum': (3300.0, 3800.0), 'zone_grade': 0.10,
+        'spring': True, 'lakes': True,
+        'zone_note': "the capital's basin: relief eased to 15 %, no stream cut (the town is laid in G6)"}
 LAYERS = {'dir': 'res://data/ground_layers/ehighlands/',
           'slots': {'puna': 'tex_base', 'turf': 'tex_sand', 'ignimbrite': 'tex_rock', 'scree': 'tex_scree'}}
 
@@ -449,7 +454,7 @@ def stream_lines(G, min_km2=4.0):
 def bake():
     G = Ground()
     out, wets, clims = {}, {}, {}
-    spring = spring_site(G)
+    spring = spring_site(G) if SITE['spring'] else None
     # the rings from the coarsest in: each finer ring's outer band eased into the coarser ring's own surface (its bilinear
     # sample there), so at the seam the two agree exactly and no skirt stands as a wall (near: its last 160 m; mid: 640 m)
     coarser = None
@@ -510,9 +515,9 @@ def bake():
     snow = e0 + (tc0 + 9.0) / LAPSE   # the lingering snow (cold month -9 C); the winter's at -7 C, the permanent where the year's mean is -3 C
     grid = lambda name, nn_, spec, H: {'file': name + '.bin', 'n': nn_, 'cell': spec['cell'], 'half': spec['half'], 'dtype': 'float32le',
                                        'min': round(float(H.min()), 2), 'max': round(float(H.max()), 2), 'clim': name + '_clim.bin'}
-    meta = {'format': 'krator-esper-ground', 'version': 2, 'site': 'guari', 'from': 'settlements/guari/tools/bake_ground.py',
+    meta = {'format': 'krator-esper-ground', 'version': 2, 'site': SITE['name'], 'from': SITE.get('from', 'settlements/guari/tools/bake_ground.py'),
             'px': [PX, PY], 'm_per_px': M, 'datum_m': at(0.0, 0.0),
-            'frame': 'metres east (x) and south (z) of Guari\'s seat (px %g,%g); y metres above sea level; Godot -Z is north' % (PX, PY),
+            'frame': 'metres east (x) and south (z) of %s (px %g,%g); y metres above sea level; Godot -Z is north' % (SITE['label'], PX, PY),
             'near': dict(grid('near', nn, nspec, NH), wet='near_wet.bin'),
             'mid': dict(grid('mid', mn, mspec, MH), wet='mid_wet.bin'),
             'wide': grid('wide', wn, wspec, WH),
@@ -526,7 +531,7 @@ def bake():
             'climate': {'rain_mm': round(rain0), 'tm': round(tm0, 1), 'tc': round(tc0, 1), 'lapse_c_per_km': LAPSE * 1000,
                         'tw': round(tw0, 1), 'snowline_m': round(snow), 'snowline_winter_m': round(e0 + (tc0 + 7.0) / LAPSE),
                         'snowline_permanent_m': round(e0 + (tm0 + 3.0) / LAPSE), 'clim': 'ten bytes a cell: rain / 16 mm, (mean temperature at the cell + 40) x 4, the block lithology (0-255), its bedding gradient (gx, gz: int16 little-endian / 16000), its rock colour (linear rgb x 255, from litho_palette, blurred over ~60 m)'},
-            'zone': {'r': ZONE_R, 'note': 'the capital\'s basin: relief eased to 15 %, no stream cut (the town is laid in G6)'},
+            'zone': {'r': ZONE_R, 'note': SITE['zone_note']},
             'streams': {'km2': STREAM_KM2, 'cells': int((S['L'] > math.log10(STREAM_KM2)).sum()), 'max_km2': round(float(10 ** S['L'].max()), 1)},
             'lakes': S['lakes'],
             'streams_lines': stream_lines(G),
@@ -538,21 +543,23 @@ def bake():
 def checks(meta, out, G):
     bad = []
     sp = (meta.get('springs') or [None])[0]
-    if sp is None:
+    if not SITE['spring']:
+        pass
+    elif sp is None:
         bad.append('no spring above the basin (spring_site found no block foot)')
     elif not (15 < sp['y'] - meta['datum_m'] < 100) or not (400 < math.hypot(sp['x'], sp['z']) < 1000):
         bad.append('the spring stands %.0f m over the seat, %.0f m from it' % (sp['y'] - meta['datum_m'], math.hypot(sp['x'], sp['z'])))
     NH, MH, WH = out['near'][2], out['mid'][2], out['wide'][2]
     if not (np.isfinite(NH).all() and np.isfinite(MH).all() and np.isfinite(WH).all()):
         bad.append('non-finite heights')
-    if not (3300 < meta['datum_m'] < 3800):
-        bad.append('the seat stands at %.0f m, not on the plateau' % meta['datum_m'])
+    if not (SITE['datum'][0] < meta['datum_m'] < SITE['datum'][1]):
+        bad.append('the seat stands at %.0f m, outside %.0f-%.0f m' % (meta['datum_m'], SITE['datum'][0], SITE['datum'][1]))
     for ax in (0, 1):
         t = np.arange(-ZONE_R * 0.6, ZONE_R * 0.6, 40.0)
         X, Z = (t, np.zeros_like(t)) if ax == 0 else (np.zeros_like(t), t)
         gr = np.abs(np.diff(G.height(X, Z))) / 40.0
-        if gr.max() > 0.10:
-            bad.append('the capital\'s basin climbs at %.1f %% along %s' % (gr.max() * 100, 'x' if ax == 0 else 'z'))
+        if gr.max() > SITE['zone_grade']:
+            bad.append('the town\'s ground climbs at %.1f %% along %s' % (gr.max() * 100, 'x' if ax == 0 else 'z'))
     if G.W[int(round(PY)), int(round(PX))]:
         bad.append('the model has water at the seat')
     if float(G.wet(np.array([0.0]), np.array([0.0]))[0]) > 0.3:
@@ -570,7 +577,7 @@ def checks(meta, out, G):
     meta['ground']['held_4km_m'] = round(max(abs(m) for m in means), 1)
     if max(abs(m) for m in means) > 60:
         bad.append('the blocks shift a 4 km square\'s mean by %.0f m (the model\'s heights must hold)' % max(abs(m) for m in means))
-    if not meta['lakes']:
+    if SITE['lakes'] and not meta['lakes']:
         bad.append('no laguna in the block hollows')
     # the grids agree with the function, and with each other where they share a point
     s = meta['mid']
@@ -600,15 +607,16 @@ def main(argv):
         blob[name + '_clim.bin'] = clims[name].tobytes()
         if name in wets:
             blob[name + '_wet.bin'] = wets[name].tobytes()
+    out_dir = os.path.join(ROOT, *SITE['out_rel'].split('/'))
     if '--check' in argv:
-        stale = [k for k, v in blob.items() if not os.path.exists(os.path.join(OUT, k)) or open(os.path.join(OUT, k), 'rb').read() != v]
+        stale = [k for k, v in blob.items() if not os.path.exists(os.path.join(out_dir, k)) or open(os.path.join(out_dir, k), 'rb').read() != v]
         print('STALE: ' + ', '.join(stale) if stale else 'fresh')
         sys.exit(1 if stale or bad else 0)
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     for k, v in blob.items():
-        with open(os.path.join(OUT, k), 'wb') as f:
+        with open(os.path.join(out_dir, k), 'wb') as f:
             f.write(v)
-    print('wrote godot/data/guari: near %.0f..%.0f m, mid %.0f..%.0f m, wide %.0f..%.0f m; the seat %.1f m; streams %d cells; '
+    print('wrote ' + SITE['out_rel'] + ': near %.0f..%.0f m, mid %.0f..%.0f m, wide %.0f..%.0f m; the seat %.1f m; streams %d cells; '
           '%d lagunas; rain %d mm, tm %.1f C, tc %.1f C, snowline %d m (winter %d, permanent %d); held at 4 km within %.0f m' % (
               meta['near']['min'], meta['near']['max'], meta['mid']['min'], meta['mid']['max'], meta['wide']['min'], meta['wide']['max'],
               meta['datum_m'], meta['streams']['cells'], len(meta['lakes']), meta['climate']['rain_mm'], meta['climate']['tm'],

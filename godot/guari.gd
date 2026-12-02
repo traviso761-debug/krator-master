@@ -167,6 +167,11 @@ func _setup_world() -> void:
 ## atm_wx_map) thickens the deck under fog and cloud cells and thins it between them. --no-clouds leaves the deck out,
 ## --weather=clear holds the eye's weather clear
 const CLOUD_DECK_M := 2400.0
+## the deck's height here (a site on Guari's scene sets its own: Tiguantin Viejo's town stands in its cloud)
+var cloud_deck_m := CLOUD_DECK_M
+## the weather cells' climate axes and cold flag (kits/crops' axes; empty: the plateau's, wxcells.json "ehighlands")
+var wx_axes: Dictionary = {}
+var wx_cold := true
 
 
 func _setup_clouds() -> void:
@@ -174,11 +179,13 @@ func _setup_clouds() -> void:
 	if doc is Dictionary:
 		var D: Dictionary = doc
 		var axes: Dictionary = (D.get("biomes", {}) as Dictionary).get("ehighlands", {"warmth": 0.1, "aridity": 0.44, "pressure": 0.6})
+		if not wx_axes.is_empty():
+			axes = wx_axes
 		wx = WxHost.new()
 		wx.name = "WeatherCells"
 		add_child(wx)
 		wx.set("mode", weather_mode)
-		wx.call("setup", D["preset"], {"seed": 1095911, "climate": {"cold": true}, "axes": axes}, D.get("wind_base", [0.8, 0.35]), sky)
+		wx.call("setup", D["preset"], {"seed": 1095911, "climate": {"cold": wx_cold}, "axes": axes}, D.get("wind_base", [0.8, 0.35]), sky)
 		wx.call("redraw_now", 0.0, 0.0)
 		metrics["wx_cells"] = true
 	if OS.get_cmdline_user_args().has("--no-clouds"):
@@ -194,7 +201,7 @@ func _setup_clouds() -> void:
 	var sd := Vector3(-0.6, 0.55, -0.4)
 	if sky != null and sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
 		sd = (sky.state as Dictionary)["sunDir"]
-	deck.call("setup", {"id": "gu.cloudsea", "y": CLOUD_DECK_M, "sun": [sd.x, sd.y, sd.z]}, P)
+	deck.call("setup", {"id": "gu.cloudsea", "y": cloud_deck_m, "sun": [sd.x, sd.y, sd.z]}, P)
 	world_root.add_child(deck)
 	stats["cloud_deck"] = 1
 
@@ -208,12 +215,22 @@ func _setup_desert() -> void:
 	if _cli_no_desert or not metrics.get("ground_loaded", false):
 		return
 	var t0 := Time.get_ticks_msec()
-	desert = GuariPuna.new()
+	desert = _make_flora()
 	desert.name = "Puna"
 	flora_root.add_child(desert)
 	desert.setup(self, ground, cam)
 	metrics["desert_ms"] = Time.get_ticks_msec() - t0
 	_setup_life()
+
+
+## the plants round the eye and the sward's sampler: the puna's here (a site on Guari's scene gives its own: Tiguantin Viejo's
+## cloud forest)
+func _make_flora() -> Node3D:
+	return GuariPuna.new()
+
+
+func _make_sampler() -> RefCounted:
+	return PunaSampler.new(ground)
 
 
 func _setup_hud() -> void:
@@ -345,10 +362,10 @@ func site_pois() -> Array:
 	out.append({"label": "The cairn and the condors on the summit crag", "eye": Vector3(top.x - 18.0, top.y + 4.0, top.z + 14.0), "target": Vector3(top.x + 4.0, top.y + 1.0, top.z)})
 	# the cloud sea from the escarpment's lip: the first point west of the seat where the ground is within 500 m of the deck
 	var lip_x := -9000.0
-	while lip_x > -38000.0 and y.call(lip_x, 0.0) > CLOUD_DECK_M + 500.0:
+	while lip_x > -38000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 500.0:
 		lip_x -= 160.0
 	var lx2 := lip_x + 1500.0
-	out.append({"label": "The cloud sea from the escarpment's lip", "eye": Vector3(lx2, y.call(lx2, 0.0) + 40.0, 0.0), "target": Vector3(lip_x - 14000.0, CLOUD_DECK_M, 2500.0)})
+	out.append({"label": "The cloud sea from the escarpment's lip", "eye": Vector3(lx2, y.call(lx2, 0.0) + 40.0, 0.0), "target": Vector3(lip_x - 14000.0, cloud_deck_m, 2500.0)})
 	# THE TOWN (G6a), first after the morning: the plaza and the huaca, the town from above, a lord's compound, a street
 	if bool(metrics.get("town_loaded", false)):
 		var laid: Dictionary = town.get("laid")
@@ -456,7 +473,7 @@ func _setup_life() -> void:
 	if OS.get_cmdline_user_args().has("--no-life") or not metrics.get("ground_loaded", false):
 		return
 	var t0 := Time.get_ticks_msec()
-	sampler = PunaSampler.new(ground)
+	sampler = _make_sampler()
 	sampler.set("excl", desert)
 	grass = TestbedGrass.new()
 	grass.name = "PunaSward"
