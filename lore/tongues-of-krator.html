@@ -719,6 +719,13 @@ section.tongue .word{flex-wrap:wrap;max-width:100%}
 :is(#zeijani,[data-tongue="zeijani"]) td.g .word svg{width:20px;height:24px}
 :is(#zeijani,[data-tongue="zeijani"]) .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
 :is(#zeijani,[data-tongue="zeijani"]) .cols>div{min-width:0}
+.clk path{fill:none;stroke:var(--ink,currentColor);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.clk .dt{fill:var(--ink,currentColor)} .clk .ab{stroke-width:1.1}
+#yuni .scribe.clerk textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);background:var(--panel,#fff);color:inherit}
+#yuni .scribe.clerk .out div{margin:4px 0}
+#yuni .ckxs{display:grid;gap:10px;margin-top:12px}
+#yuni .ckx{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+#yuni .ckx span{font-size:.85rem;color:var(--muted)}
 :root :is(#desert,[data-tongue="desert"]){
   --bg:#efe7da; --panel:#e6dccb; --ink:#3a2a1c; --muted:#76685a; --brass:#a77818; --abyss:#2f7f86; --line:#d3c6b0;
   --display:"Reem Kufi", "Trebuchet MS", sans-serif;
@@ -748,6 +755,7 @@ section.tongue .word{flex-wrap:wrap;max-width:100%}
 :is(#desert,[data-tongue="desert"]) .side .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 :is(#desert,[data-tongue="desert"]) .dz{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 :is(#desert,[data-tongue="desert"]) .dd{fill:var(--brass)}
+:is(#desert,[data-tongue="desert"]) .mv{fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round}
 :is(#desert,[data-tongue="desert"]) .ab{fill:none;stroke:var(--abyss);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 :is(#desert,[data-tongue="desert"]) .abf{fill:var(--abyss)}
 :is(#desert,[data-tongue="desert"]) .line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end}
@@ -1358,7 +1366,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="eyebrow">Tzintzuntzan · the script of the Realm of the Son of the Sun</div>
   <h1>Vothic Script</h1>
   <div class="hero-glyphs plain" id="vothic-hero" aria-label="Tzintzuntzan written in Vothic script"></div>
-  <p>Thirty-three letters, one for each sound of the tongue spoken from Shim to Zey'danin. Its letter skeletons and order come from the Izani capitals, bent into Georgian bowls and loops, while its hooked Daedric blades, cross-bars, syllable-cut hooks, diamond full stops, and raised gold <b>thorn</b> (<i>thon</i>) were taken from the older <button type="button" class="lnk" data-go="shumari" style="font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Shumari alphabet</button> of the conquered south-west lakeshore cities such as Driyan (formerly Shumari <i>Doriyan</i>). Vowels are round. Consonants end in a cut.</p>
+  <p>Thirty-three letters, one for each sound of the tongue spoken from Shim to Zey'danin. Every one of them is a <b>Latin letter</b>: the lowercase the Empire's clerks wrote under the Izani capitals, which Voth learned from its conquerors' ledgers and then made its own. The bowls were bent into Georgian rounds and loops, and every stroke was given an edge: a flag on each ascender, a spur at each foot, a hook on each descender, a spike on the <i>o</i>. Those blades, the cross-bars, the syllable-cut hooks, the diamond full stops and the raised gold <b>thorn</b> (<i>thon</i>) were taken from the older <button type="button" class="lnk" data-go="shumari" style="font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Shumari alphabet</button> of the conquered south-west lakeshore cities such as Driyan (formerly Shumari <i>Doriyan</i>). A sound written with two Latin letters became one letter by joining them (<i>ch</i>, <i>tz</i>) or by taking an older form (the long <i>ſ</i> for <i>sh</i>). Vowels are round. Consonants end in a cut. Anyone who reads Latin can find the letter in each, given time; nobody reads Vothic at a glance.</p>
 </header>
 
 <section class="scribe" aria-labelledby="vothic-scribe-h">
@@ -1376,7 +1384,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="vothic-chart-h">
   <h2 id="vothic-chart-h">The thirty-three</h2>
-  <p>In the order of the English letters they descend from, as the Daedric list keeps the Latin order. Each letter is named for a word that begins with it, and every name is an English word worn down by the sound changes below. Click a letter to write it in the scribe.</p>
+  <p>In the order of the English letters they descend from, as the Daedric list keeps the Latin order; under each, the Latin letter it was bent from. Each letter is named for a word that begins with it, and every name is an English word worn down by the sound changes below. Click a letter to write it in the scribe.</p>
   <div class="legend"><span><b>Gold</b> strokes are the added marks: the thorn (breath), the bar, the root (tail).</span></div>
   <div class="chart" id="vothic-chart" style="margin-top:14px"></div>
 </section>
@@ -1771,6 +1779,18 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="abc" id="yuni-abc"></div>
 </section>
 
+<section aria-labelledby="yuni-ck-h">
+  <h2 id="yuni-ck-h">The clerk hand</h2>
+  <p>The gate capitals are for doors, signs and the Emmo's decrees; nobody writes a receipt in them. What Yuni writes every day, in ledgers, letters and bills and on the market's slates, is the <b>clerk hand</b>: the college's own joined-up lowercase, which the Ancients wrote on their boards and in their notebooks, copied by the first clerks and run on ever since. The pen enters and leaves every letter on the line, so it never lifts inside a word, and the dots of <i>i</i> and <i>j</i> go on after. It keeps the walls' spelling, every vowel in place, and Yuni reads it aloud the new way; a word that speech has clipped may be written short, with a stroke over it.</p>
+  <p>The desert learned it from Yuni's clerks. The caravaneers ran it faster, on the move, until it became the <b>caravan hand</b>, and the abyssal people took the caravan hand and gave it back its vowels: the <b>marsh hand</b> (Desert &amp; Abyss). A Yuni clerk can puzzle out a caravan ledger; a caravaneer reads a marsh hand at sight.</p>
+  <div class="scribe clerk">
+    <label for="yuni-clerk-src">Write in the clerk hand</label>
+    <textarea id="yuni-clerk-src" rows="2" autocomplete="off" spellcheck="false">gdai mai. awyagoi?</textarea>
+    <div class="out" id="yuni-clerk"></div>
+  </div>
+  <div class="ckxs" id="yuni-clerk-ex"></div>
+</section>
+
 <section aria-labelledby="yuni-sp-h">
   <h2 id="yuni-sp-h">Yuni speech</h2>
   <div class="cols">
@@ -1780,7 +1800,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div class="ex-y"><div class="y1">“Gdai, mai. Awyagoi?” · “Doi. Wiyof da Vol disarvo.”</div><div class="y2">“G'day, mate. How are you going?” · “Fine. We're off to the Vault this afternoon.”</div></div>
     </div>
     <div>
-      <p>Several Yuni titles are campus words that kept their prestige after their meaning was lost. The ruler is the <b>Emmo</b>, from <i>Emeritus</i>, the title on the oldest office doors, which the old families now pass among themselves. Outsiders know the title in the desert nomads' mouths: the caravaneers say <i>Emīr</i>. Land-working valley folk are <b>Aggis</b>, from the college's Aggies. Where the <b>Geomancers</b> come from is your call; a geomatics or geomechanics department would fit.</p>
+      <p>Several Yuni titles are campus words that kept their prestige after their meaning was lost. The ruler is the <b>Emmo</b>, from <i>Emeritus</i>, the title on the oldest office doors, which the old families now pass among themselves. Outsiders know the title in the desert nomads' mouths: the caravaneers say <i>Emīr</i>. Land-working valley folk are <b>Aggis</b>, from the college's Aggies.</p>
     </div>
   </div>
   <div class="tbl"><table>
@@ -2218,7 +2238,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 </section>
 
 <section aria-labelledby="desert-ab-h">
-  <h2 id="desert-ab-h">Two hands from Yuni's letters</h2>
+  <h2 id="desert-ab-h">One running hand, and two for walls</h2>
+  <p>Both peoples learned their letters at Yuni, from its clerks, and both write every day in the same family of hands that grew from Yuni's <b>clerk hand</b>: the caravaneers' <b>caravan hand</b>, and the <b>marsh hand</b> the abyssal people made from it. For walls, sails, banners and anything painted large, each keeps a hand of its own, as Yuni keeps its stencilled gate capitals: the desert writes the caravan hand big and square on tent cloth and caravanserai walls; the marsh paints the <b>salt marks</b>.</p>
   <div class="pair">
     <div class="side d">
       <span class="k">the caravan hand · Dasrī</span>
@@ -2231,6 +2252,19 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div class="chart" id="desert-chartA"></div>
     </div>
   </div>
+  <h3>The marsh hand: Tabist on paper</h3>
+  <p>The salt marks are a brush script for lime-wash, too slow for a ledger. On tin, bark and paper the abyssal people write the <b>caravan hand</b>, which their traders learned on the road, but Tabist is packed with consonants and a word means nothing without its vowels. So they put the vowels back, as small marks taken from the salt marks' own vowels: a caret over the letter for <i>a</i>, a bar over it for <i>e</i>, a ring for <i>o</i>, a dot under it for <i>i</i>, a bar under it for <i>u</i>. A doubled consonant is written once with a small wave over it. A vowel that opens a word sits on the long stroke the caravan hand uses for <i>ā</i>.</p>
+  <div class="scribe">
+    <label for="desert-marsh-src">Write Tabist in the marsh hand</label>
+    <input id="desert-marsh-src" value="Idarnaq iqamalen awaṭar di Tašayt" autocomplete="off" spellcheck="false">
+    <div class="out" id="desert-marsh"></div>
+  </div>
+  <h3>One word, three hands</h3>
+  <p>Yuni's own words, as each people took them and writes them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Meaning</th><th>Yuni · clerk hand</th><th>Dasrī · caravan hand</th><th>Tabist · marsh hand</th></tr></thead>
+    <tbody id="desert-hands"></tbody>
+  </table></div>
 </section>
 
 <section aria-labelledby="desert-co-h">
@@ -4034,54 +4068,61 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 <script>
 /* Vothic */
 (()=>{
-/* Each glyph: [romanization, IPA, name, gloss, base strokes, marked strokes].
-   Drawn on a 60 x 86 grid: x-height 28, baseline 60, ascender 4, descender 86. */
+/* Each glyph: [romanization, IPA, name, gloss, base strokes, marked strokes, the Latin it comes from].
+   Drawn on a 60 x 86 grid: x-height 28, baseline 60, ascender 4, descender 86. Each letter is the Latin minuscule the
+   Empire's clerks wrote under the Izani capitals, worn far from it. Vowels stay round and curl, as Georgian letters do; a
+   consonant's bowl is broken into a lozenge, its ascender rolls into a spiral, a blade cuts across its stem, and its feet end in
+   horns swept back (the Shumari blade). */
 const T=(x,y)=>`M${x} ${y} l7 -11 l5 7`;
+/* the spiral that tops an ascender at x; the cut across a stem at (x, y); a horn swept from (x, y), d -1 left or 1 right */
+const SP=x=>`M${x} 22 L${x} 12 Q${x} 2 ${x+8} 3 Q${x+15} 6 ${x+12} 13 Q${x+9} 17 ${x+5} 13`;
+const CUT=(x,y)=>`M${x-7} ${y+5} L${x+7} ${y-5}`;
+const HO=(x,y,d)=>`M${x} ${y} Q${x+2*d} ${y+8} ${x+11*d} ${y+5}`;
 const B={
-  ch:"M30 30 L30 82 L23 86 M30 48 Q18 44 14 32 L8 29 M30 40 Q42 36 46 24 L54 21",
-  d:"M10 44 Q10 30 21 30 Q31 31 29 44 Q27 58 39 59 Q51 59 50 40 Q49 20 37 8 L28 4",
-  k:"M14 8 L20 4 L20 60 L12 64 M20 44 Q30 28 42 32 Q48 38 40 46 L30 48 L48 62",
-  l:"M8 42 Q8 30 17 31 Q25 33 22 45 Q19 58 30 59 Q41 58 38 45 Q35 33 44 31 Q53 30 52 42 L48 50",
-  n:"M16 28 Q8 42 15 53 Q21 62 31 58 Q41 52 37 39 Q35 31 41 26",
-  p:"M16 28 L16 82 L9 86 M16 30 L36 27 Q47 33 41 46 L16 50",
-  r:"M12 32 Q20 22 32 29 Q42 36 35 46 L46 52",
-  t:"M6 34 L12 28 L46 28 L52 34 M29 28 Q23 46 29 60 L40 63",
-  tz:"M44 30 Q34 23 24 30 Q14 38 18 50 Q23 60 35 58 L40 70 L33 84",
+  ch:"M36 32 L22 30 L10 44 L22 60 L36 55"+SP(40)+"M40 22 L40 58 M40 42 L50 32 L56 42 L56 58"+HO(56,58,1)+CUT(40,30),
+  d:"M40 36 L26 30 L12 44 L26 60 L40 54"+SP(40)+"M40 22 L40 58"+HO(40,58,1)+CUT(40,28),
+  k:SP(12)+"M12 22 L12 58"+HO(12,58,-1)+"M46 26 L30 38 L14 46 L30 50 L44 62"+CUT(12,30),
+  l:SP(24)+"M24 22 L24 50 L34 60 L48 52"+CUT(24,36),
+  n:"M6 30 L12 34 L12 58"+HO(12,58,-1)+"M12 42 L24 30 L38 34 L42 46 L42 58"+HO(42,58,1)+CUT(42,46),
+  p:"M6 30 L14 34 L14 76 Q14 88 4 84 Q0 80 6 76 M14 40 L30 30 L44 44 L30 58 L14 52"+CUT(14,68),
+  r:"M6 30 L14 34 L14 58"+HO(14,58,-1)+"M14 44 L28 30 L44 34 L52 28"+CUT(14,46),
+  t:"M24 12 L24 52 L34 60 L48 54 M8 30 L44 30 L50 24 M8 30 L4 36"+CUT(24,44),
+  tz:"M16 12 L16 52 L24 60 M6 30 L46 30 L22 60 L50 60 L56 52 M6 30 L2 36 M30 45 L42 45",
 };
 const G=[
- ["a","a","Ash","ash","M10 36 Q10 27 18 28 Q25 30 20 42 Q15 56 26 60 Q38 63 44 48 Q47 38 45 28 L53 21"],
- ["b","b","Bon","bone","M28 60 Q12 60 13 46 Q14 32 28 32 Q42 32 43 46 Q44 60 28 60 M20 34 Q14 20 22 8 L34 4 L38 12"],
- ["ch","tʃ","Chi","tree",B.ch],
- ["chh","tʃʰ","Chhit","street",B.ch,T(34,18)],
- ["d","d","Dok","dock",B.d],
- ["dh","ð","Dhai","they",B.d,"M36 23 L56 14"],
- ["e","e","Ek","egg","M44 34 Q34 25 22 30 Q10 37 13 49 Q17 61 31 60 Q41 59 46 52 M18 45 L38 44 L42 38"],
- ["g","g","Gol","gold","M12 32 Q24 22 37 28 Q49 35 45 49 Q41 61 27 60 Q17 58 19 49 Q22 42 30 45 M45 48 L46 80 L38 86"],
- ["h","h","Hom","home","M4 8 L10 4 L10 60 M10 40 Q18 28 30 32 Q40 36 38 48 L36 60 L46 64"],
- ["hl","ɬ","Hlev","slave",B.l,T(24,20)],
- ["i","i","Iv","eve","M12 60 L14 38 Q16 28 25 29 Q35 30 34 42 L33 56 Q33 62 42 60 L48 52"],
- ["k","k","Kip","keep",B.k],
- ["kh","kʰ","Khai","sky",B.k,T(36,18)],
- ["l","l","Lait","light",B.l],
- ["m","m","Mun","moon","M44 8 Q10 18 12 42 Q14 62 42 64 Q26 52 27 36 Q28 20 44 8"],
- ["n","n","Nai","night",B.n+" L45 4 L52 8"],
- ["ng","ŋ","Ang","anger",B.n+" L48 22","M31 58 L32 82 L24 86"],
- ["o","o","Ol","old","M30 60 Q12 60 12 44 Q12 28 30 28 Q48 28 48 44 Q48 56 36 56 Q27 55 29 46 L36 40"],
- ["p","p","Pot","pot",B.p],
- ["ph","pʰ","Phir","spear",B.p,T(38,18)],
- ["r","ɾ","Ret","red","M12 60 L12 32 "+B.r.slice(B.r.indexOf("Q"))],
- ["rh","ɽ","Irh","ear","M12 60 L12 32 "+B.r.slice(B.r.indexOf("Q")),"M12 60 L12 78 Q12 88 22 84"],
- ["s","s","Sip","ship","M6 42 Q12 60 30 60 Q48 60 54 42 M30 60 L30 10 L44 18 L30 26"],
- ["sh","ʃ","Shiv","chief","M4 26 L10 30 L10 48 Q10 60 20 60 Q28 60 28 48 L28 34 M28 48 Q28 60 38 60 Q46 60 46 48 L46 30 L53 23"],
- ["t","t","Tu","two",B.t],
- ["th","tʰ","Thon","thorn",B.t,T(32,18)],
- ["tz","ts","Tzun","sun",B.tz],
- ["tzh","tsʰ","Tzhon","stone",B.tz,T(42,20)],
- ["u","u","Un","one","M8 32 Q14 25 19 33 L19 47 Q21 60 31 60 Q43 60 43 46 L43 22 L50 15"],
- ["ï","ɨ","Ïs","us","M6 24 L12 28 L12 46 Q12 60 25 60 Q38 60 38 46 L38 28 M25 60 L25 80 L17 86"],
- ["v","v","Vorh","war","M6 28 L14 28 L28 60 L42 28 Q50 22 54 32"],
- ["y","j","Yu","you","M10 28 Q18 42 30 42 Q42 42 48 28 M30 42 L30 70 Q30 86 16 84"],
- ["z","z","Zil","zeal","M8 30 L44 28 L14 58 L50 60 M20 44 L38 44"],
+ ["a","a","Ash","ash","M44 38 Q36 26 24 30 Q12 36 14 48 Q16 60 28 60 Q38 60 44 48 L44 30 Q44 20 52 20 Q58 22 54 28 M44 48 L44 56 Q46 64 56 62",null,"a"],
+ ["b","b","Bon","bone",SP(14)+"M14 22 L14 58 M14 40 L30 30 L44 44 L30 60 L14 56"+CUT(14,26),null,"b"],
+ ["ch","tʃ","Chi","tree",B.ch,null,"c + h"],
+ ["chh","tʃʰ","Chhit","street",B.ch,T(50,18),"c + h"],
+ ["d","d","Dok","dock",B.d,null,"d"],
+ ["dh","ð","Dhai","they",B.d,"M30 20 L56 11","d"],
+ ["e","e","Ek","egg","M12 46 L46 42 Q44 26 28 29 Q12 33 14 48 Q18 62 32 60 Q42 58 46 52 Q50 48 54 52 M46 42 Q54 40 52 34 Q48 30 44 34",null,"e"],
+ ["g","g","Gol","gold","M42 36 L28 30 L14 42 L26 56 L42 50 M42 30 L42 74 Q42 88 28 86 Q16 84 18 74 Q22 66 30 72"+CUT(42,64),null,"g"],
+ ["h","h","Hom","home",SP(12)+"M12 22 L12 58"+HO(12,58,-1)+"M12 44 L24 30 L38 34 L42 46 L42 58"+HO(42,58,1)+CUT(12,30),null,"h"],
+ ["hl","ɬ","Hlev","slave",B.l,T(40,22),"l"],
+ ["i","i","Iv","eve","M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M26 14 L31 8 L36 14 L31 20 Z",null,"i"],
+ ["k","k","Kip","keep",B.k,null,"k"],
+ ["kh","kʰ","Khai","sky",B.k,T(28,22),"k"],
+ ["l","l","Lait","light",B.l,null,"l"],
+ ["m","m","Mun","moon","M2 30 L8 34 L8 58"+HO(8,58,-1)+"M8 42 L18 30 L28 36 L28 58 M28 42 L38 30 L48 36 L48 58"+HO(48,58,1)+CUT(28,48),null,"m"],
+ ["n","n","Nai","night",B.n,null,"n"],
+ ["ng","ŋ","Ang","anger",B.n,"M42 62 L42 76 Q42 88 32 86 Q26 84 28 78","n"],
+ ["o","o","Ol","old","M30 29 Q12 30 14 46 Q16 60 30 60 Q44 60 46 46 Q48 30 30 29 M30 29 Q30 16 40 14 Q46 14 44 20",null,"o"],
+ ["p","p","Pot","pot",B.p,null,"p"],
+ ["ph","pʰ","Phir","spear",B.p,T(44,20),"p"],
+ ["r","ɾ","Ret","red",B.r,null,"r"],
+ ["rh","ɽ","Irh","ear",B.r,"M14 64 L14 76 Q14 88 24 86 Q30 84 28 78","r"],
+ ["s","s","Sip","ship","M46 32 L30 28 L16 38 L42 48 L30 60 L12 56 L6 60 M46 32 L52 26"+CUT(29,43),null,"s"],
+ ["sh","ʃ","Shiv","chief","M48 14 Q46 2 36 4 Q26 8 28 22 L30 74 Q30 88 18 86 Q10 84 12 78 Q16 72 22 78 M16 36 L44 36 L50 31",null,"ſ, the long s"],
+ ["t","t","Tu","two",B.t,null,"t"],
+ ["th","tʰ","Thon","thorn",B.t,T(30,14),"t"],
+ ["tz","ts","Tzun","sun",B.tz,null,"t + z"],
+ ["tzh","tsʰ","Tzhon","stone",B.tz,T(44,18),"t + z"],
+ ["u","u","Un","one","M6 30 Q14 28 14 38 L14 48 Q16 60 28 60 Q40 60 40 48 L40 30 Q40 22 48 24 M40 48 L40 56 Q42 64 52 62",null,"u"],
+ ["ï","ɨ","Ïs","us","M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M20 20 L25 12 M40 20 L35 12",null,"ï"],
+ ["v","v","Vorh","war","M4 26 L10 32 L30 62 L50 32 Q54 24 46 22 Q40 22 42 30"+CUT(20,46),null,"v"],
+ ["y","j","Yu","you","M4 26 L10 32 L30 56 M52 26 L48 32 L24 78 Q18 90 8 84 Q2 80 8 74",null,"y"],
+ ["z","z","Zil","zeal","M8 30 L46 30 L14 60 L52 60 M18 45 L42 45 M8 30 L4 36 M46 30 L52 24 M52 60 L56 66",null,"z"],
 ];
 const BY=Object.fromEntries(G.map(g=>[g[0],g]));
 const PUNCT={"'":{d:"M26 52 L34 40"},".":{dia:"M30 44 L36 52 L30 60 L24 52 Z"},",":{d:"M30 50 L26 62"}};
@@ -4128,7 +4169,7 @@ go();
 render("Tzintzuntzan",document.getElementById("vothic-hero"));
 
 document.getElementById("vothic-chart").innerHTML=G.map(g=>`<button type="button" class="card" data-k="${g[0]}" aria-label="${g[0]}, named ${g[2]}">
-  ${svg(g)}<span class="rom">${g[0]}</span><span class="ipa">/${g[1]}/</span><span class="name">${g[2]}</span><span class="gloss">from “${g[3]}”</span></button>`).join("");
+  ${svg(g)}<span class="rom">${g[0]}</span><span class="ipa">/${g[1]}/</span><span class="name">${g[2]}</span><span class="gloss">from “${g[3]}”</span><span class="gloss lat">Latin ${g[6]}</span></button>`).join("");
 document.getElementById("vothic-chart").addEventListener("click",e=>{
   const c=e.target.closest(".card");if(!c)return;
   src.value+=c.dataset.k;go();src.scrollIntoView({block:"center",behavior:"smooth"});
@@ -4344,8 +4385,8 @@ const NAMES=[
  ["Mav","Maeve."],
  ["Porta Tobin","port + Tobin, a founder's name: Port Tobin. Said <i>Port'a Tobin</i>."],
  ["Forta Vaklu","fort + <i>Vaklu</i>, a Beast Rider word; Fort Vaklu. Said <i>Fort'a Vaklu</i>."],
- ["Talia","gateway to the east; origin open."],
- ["Dilihan","the loyalist city in the Cut; origin open."],
+ ["Talia","gateway to the east; nobody remembers why."],
+ ["Dilihan","the loyalist city in the Cut; nobody remembers why."],
  ["Chichani","<i>Chich-</i> + Izani <i>-ani</i>: the Empire's name for its southern clients."],
 ];
 document.getElementById("izani-names").innerHTML=NAMES.map(n=>`<tr><td class="m">${n[0]}</td><td class="g"></td><td>${n[1]}</td></tr>`).join("");
@@ -4753,6 +4794,61 @@ abc.addEventListener("click",e=>{const b=e.target.closest(".lt");if(!b)return;sr
 
 const CLIP=[["UNIV.","Yuni","the town; once University"],["EMER.","Emmo","the ruler chosen by the old families; once Professor Emeritus. Outsiders say Emir"],["AGRIC. & MECH.","Aggonmekki","the two old trades, run together: farming and machine-work"],["LAB.","Labbo","any Ancient room still sealed; the Reliquary is <i>da Labbo</i>"],["DEPT.","Deppo","a great family's tower-house and everyone in it"],["BLDG.","Bildo","a superblock of the Ancients"],["DORM.","Dommi","a caravanserai room"],["NO ENTRY","Nonchri","sacred, forbidden: what the Vault doors say"]];
 document.getElementById("yuni-clip").innerHTML=CLIP.map(c=>`<tr><td class="sg">${esc(c[0])}</td><td><i>${c[1]}</i></td><td>${c[2]}</td></tr>`).join("");
+/* the clerk hand: Yuni's everyday writing, joined lowercase on a baseline at y=60 (x-height 48, ascenders 32, descenders 72); each
+   [width, path, dot]. Every letter enters and leaves on the baseline, so the pen never lifts inside a word; i and j take their dot
+   after the word, and a clipped word written short takes a stroke over it. The caravan hand (Desert & Abyss) is this hand run faster. */
+const CL={
+ a:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 58 Q10 60 12 60"],
+ b:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L4 58 Q6 50 9 52 Q10 58 5 60 Q8 61 11 60"],
+ c:[10,"M0 60 Q3 58 8 51 Q4 48 2 54 Q2 60 7 60 L10 60"],
+ d:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 32 M9 50 L9 58 Q10 60 12 60"],
+ e:[10,"M0 60 Q4 57 8 54 Q8 48 4 50 Q1 54 3 59 Q6 61 10 60"],
+ f:[10,"M0 60 Q3 58 4 52 L4 36 Q5 30 8 33 M4 52 L4 72 M1 50 L8 50 M4 60 L10 60"],
+ g:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 70 Q8 76 3 73 M9 60 L12 60"],
+ h:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L3 60 M3 56 Q5 49 8 51 Q9 54 8 59 Q9 60 11 60"],
+ i:[6,"M0 60 Q2 58 3 52 L3 58 Q4 60 6 60",[3,45]],
+ j:[8,"M0 60 Q3 58 4 52 L4 70 Q3 76 0 72 M4 60 L8 60",[4,45]],
+ k:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L3 60 M3 56 Q8 48 8 52 Q6 55 4 55 Q7 58 9 60 L11 60"],
+ l:[7,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L4 58 Q5 60 7 60"],
+ m:[16,"M0 60 Q2 58 2 52 L2 60 M2 53 Q5 48 7 52 L7 60 M7 53 Q10 48 12 52 L12 58 Q13 60 16 60"],
+ n:[12,"M0 60 Q2 58 2 52 L2 60 M2 53 Q5 48 8 52 L8 58 Q9 60 12 60"],
+ o:[11,"M0 60 Q2 58 4 51 Q8 48 9 53 Q9 59 5 60 Q2 59 4 51 M5 60 L11 60"],
+ p:[11,"M0 60 Q2 58 3 52 L3 72 M3 54 Q6 48 9 52 Q10 58 5 60 Q8 61 11 60"],
+ q:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 72 Q10 64 12 60"],
+ r:[9,"M0 60 Q2 58 3 50 L3 60 M3 53 Q5 49 8 50 L9 60"],
+ s:[9,"M0 60 Q3 58 6 50 Q8 56 6 59 Q3 61 2 59 M6 59 Q8 60 9 60"],
+ t:[8,"M0 60 Q2 58 3 52 L3 38 M3 52 L3 58 Q4 60 8 60 M0 48 L7 48"],
+ u:[12,"M0 60 Q2 58 2 51 L2 58 Q4 61 8 57 L8 51 L8 58 Q9 60 12 60"],
+ v:[10,"M0 60 Q2 56 2 51 Q4 60 6 60 Q8 56 8 50 L10 52 M6 60 L10 60"],
+ w:[14,"M0 60 Q2 56 2 51 Q3 60 5 60 Q7 56 7 52 Q8 60 10 60 Q12 56 12 50 L14 52 M10 60 L14 60"],
+ x:[10,"M0 60 Q3 58 4 51 L8 60 L10 60 M8 51 L4 60"],
+ y:[11,"M0 60 Q2 58 2 51 L2 58 Q4 61 8 57 L8 51 L8 70 Q7 76 2 73 M8 60 L11 60"],
+ z:[10,"M0 60 Q3 58 3 51 L8 51 L3 60 L10 60"],
+ "0":[10,"M5 48 Q1 48 1 54 Q1 60 5 60 Q9 60 9 54 Q9 48 5 48"],"1":[7,"M1 51 L4 48 L4 60"],"2":[10,"M1 51 Q3 47 6 48 Q9 51 6 55 L1 60 L9 60"],
+ "3":[10,"M1 49 L8 49 L4 53 Q9 54 8 58 Q5 61 1 59"],"4":[10,"M6 60 L6 48 L1 56 L9 56"],"5":[10,"M8 48 L2 48 L2 53 Q8 52 8 56 Q7 61 1 59"],
+ "6":[10,"M7 48 Q2 50 2 56 Q2 60 5 60 Q8 60 8 56 Q8 53 5 53 Q2 53 2 56"],"7":[10,"M1 48 L8 48 L3 60"],
+ "8":[10,"M5 54 Q1 52 2 49 Q5 46 8 49 Q9 52 5 54 Q1 56 2 59 Q5 62 8 59 Q9 56 5 54"],"9":[10,"M8 52 Q8 48 5 48 Q2 48 2 51 Q2 54 5 54 Q8 54 8 52 L7 60"],
+ ",":[5,"M2 60 L1 63"],
+ "&":[12,"M0 60 L2 60 Q9 52 6 46 Q2 44 3 49 Q5 56 10 60 M4 54 Q1 60 6 60 Q9 59 10 55 L12 60"]
+};
+const CLMAP={"ā":"a","ē":"e","ī":"i","ō":"o","ū":"u","ḥ":"h","ṣ":"s","ṭ":"t","ḍ":"d","š":"s","'":""};
+function clerkWord(w){
+  const short=/\.$/.test(w),out=[];let x=2;const dots=[];
+  for(const raw of w.toLowerCase().replace(/\.$/,"")){const c=CLMAP[raw]!=null?CLMAP[raw]:raw,g=CL[c];if(!g)continue;
+    out.push(`<path transform="translate(${x} 0)" d="${g[1]}"/>`);if(g[2])dots.push([x+g[2][0],g[2][1]]);x+=g[0];}
+  const bar=short?`<path class="ab" d="M2 27 L${x} 25"/>`:"";
+  return {svg:out.join("")+dots.map(([a,b])=>`<circle class="dt" cx="${a}" cy="${b}" r="1.3"/>`).join("")+bar,w:x+2};
+}
+function clerk(text){
+  let x=0,g="";
+  String(text).split(/\s+/).filter(Boolean).forEach(w=>{const W=clerkWord(w);g+=`<g transform="translate(${x} 0)">${W.svg}</g>`;x+=W.w+7});
+  return `<svg class="clk" viewBox="0 22 ${Math.max(x,10)} 58" height="44" width="${(Math.max(x,10)*44/58).toFixed(1)}" role="img" aria-label="${String(text).replace(/"/g,"")}">${g}</svg>`;
+}
+window.KR=window.KR||{};KR.yuniClerk=clerk;
+const ck=document.getElementById("yuni-clerk"),cks=document.getElementById("yuni-clerk-src");
+if(ck&&cks){const go2=()=>{ck.innerHTML=cks.value.split(/\n/).map(l=>`<div>${clerk(l)}</div>`).join("")};cks.addEventListener("input",go2);go2()}
+const ckx=document.getElementById("yuni-clerk-ex");
+if(ckx)ckx.innerHTML=[["dommi. 3 nites, pd.","a caravanserai room, three nights, paid (a receipt)"],["fuel 12 drm & 2 tins oil","the Geomancers' pump: twelve drums of fuel and two tins of oil"],["to da emmo, from smitho of da deppo","a letter's address: to the Emmo, from Smitho of the tower-house"],["arvo.","this afternoon, written short"]].map(([t,g])=>`<div class="ckx">${clerk(t)}<span>${g}</span></div>`).join("");
 
 
 })();
@@ -5186,7 +5282,7 @@ const NM=[
  ["the Throne","Šrūnum","English <i>throne</i>, θ to š."],
  ["ash nomads","Andarū","their own name: <i>wanderers</i>, with the initial w lost, as late Babylonian lost it."],
  ["alecap","Elqappum","<i>ale-cap</i>, the purple beer mushroom; k before a went emphatic, the p doubled."],
- ["Ranj","Ranjum","the spice. Maybe English <i>orange</i>, for the resin's colour, with the first vowel lost; your call."],
+ ["Ranj","Ranjum","the spice. Perhaps English <i>orange</i>, for the resin's colour, with the first vowel lost."],
 ];
 document.getElementById("zeijani-names").innerHTML=NM.map(n=>`<tr><td>${n[0]}</td><td class="m">${n[1]}</td><td class="g plain"></td><td>${n[2]}</td></tr>`).join("");
 document.querySelectorAll("#zeijani-names td.g").forEach((td,i)=>render(NM[i][1],td));
@@ -5257,6 +5353,38 @@ function dRender(text,el,tokEl){
   el.innerHTML=ws.map(w=>dWord(w.letters)+w.unk.map(u=>`<span class="unk">${u}</span>`).join("")).join("");
   if(tokEl)tokEl.textContent=ws.map(w=>w.letters.join("")).join("  ")+"   (short vowels unwritten)";
 }
+
+/* ---------- the marsh hand (Tabist): the caravan hand with the vowels put back as marks from the salt marks ---------- */
+function mTok(w){
+  w=w.normalize("NFC").toLowerCase().replace(/sh/g,"š").replace(/kh/g,"x").replace(/g/g,"j").replace(/c/g,"k").replace(/p/g,"f").replace(/v/g,"b").replace(/ē/g,"e").replace(/ō/g,"o");
+  const out=[];
+  for(let i=0;i<w.length;){
+    const c=w[i];
+    if(/[-'.,!?;:]/.test(c)){i++;continue}
+    const V={a:"a",e:"e",i:"i",o:"o",u:"u","ā":"a","ī":"i","ū":"u"}[c];
+    if(V){const last=out[out.length-1];if(last&&!last.v&&last.k!=="ā")last.v=V;else out.push({k:"ā",v:V});i++;continue}
+    const k=["th","dh","ṣ","ḍ","ṭ","ḥ","š","x","b","t","n","y","j","d","r","z","s","f","q","k","l","m","h","w"].find(k=>w.startsWith(k,i));
+    if(k){const last=out[out.length-1];if(last&&last.k===k&&!last.v&&!last.sh)last.sh=true;else out.push({k});i+=k.length;continue}
+    i++;
+  }
+  return out;
+}
+const MK={a:x=>`<path class="mv" d="M${x-3} 44 L${x} 39 L${x+3} 44"/>`,e:x=>`<path class="mv" d="M${x-3.5} 41 L${x+3.5} 41"/>`,
+ o:x=>`<circle class="mv" cx="${x}" cy="40" r="2.4"/>`,i:x=>`<rect class="dd" x="${x-2}" y="76" width="4" height="4" transform="rotate(45 ${x} 78)"/>`,
+ u:x=>`<path class="mv" d="M${x-3.5} 80 L${x+3.5} 80"/>`};
+function mWord(items){
+  let x=4,out="";
+  items.forEach((it,i)=>{
+    const g=D[it.k];if(!g)return;const cx=x+Math.min(g[0]-3,7);
+    out+=`<g transform="translate(${x} 0)"><path class="dz" d="${g[1]}"/>${g[2].map(([a,b])=>`<rect class="dd" x="${a-2.2}" y="${b-2.2}" width="4.4" height="4.4" transform="rotate(45 ${a} ${b})"/>`).join("")}</g>`;
+    if(it.v)out+=MK[it.v](cx);
+    if(it.sh)out+=`<path class="mv" d="M${cx-4} 33 Q${cx-2} 37 ${cx} 33 Q${cx+2} 37 ${cx+4} 33"/>`;
+    x+=g[0]+(g[3]&&i<items.length-1?5:0);
+  });
+  return `<svg viewBox="0 14 ${x+4} 72" height="40" width="${((x+4)*40/72).toFixed(1)}" role="img" aria-label="marsh hand">${out}</svg>`;
+}
+const mSrc=document.getElementById("desert-marsh-src"),mOut=document.getElementById("desert-marsh");
+if(mSrc){const go=()=>{mOut.innerHTML=mSrc.value.split(/\s+/).filter(Boolean).map(w=>mWord(mTok(w))).join(" ")};mSrc.addEventListener("input",go);go()}
 
 /* ---------- the salt marks (Tabist): strokes, rings and dots in a 40 x 60 cell ---------- */
 const A={
@@ -5343,6 +5471,9 @@ aRender("Tabist",document.getElementById("desert-heroA"));
 const DL=[["ā","aː"],["b","b"],["t","t"],["th","θ"],["j","dʒ"],["ḥ","ħ"],["x","x"],["d","d"],["dh","ð"],["r","r"],["z","z"],["s","s"],["š","ʃ"],["ṣ","sˤ"],["ḍ","dˤ"],["ṭ","tˤ"],["f","f"],["q","q"],["k","k"],["l","l"],["m","m"],["n","n"],["h","h"],["w","w"],["ū","uː"],["y","j"],["ī","iː"]];
 document.getElementById("desert-chartD").innerHTML=DL.map(([k,i])=>`<div class="lc">${dWord([k])}<span class="r">${k}</span><span class="i">/${i}/</span></div>`).join("");
 const AL=[["a","a"],["e","ə"],["i","i"],["u","u"],["b","b"],["d","d"],["ḍ","dˤ"],["f","f"],["g","g"],["h","h"],["ḥ","ħ"],["j","dʒ"],["k","k"],["l","l"],["m","m"],["n","n"],["q","q"],["r","r"],["s","s"],["ṣ","sˤ"],["š","ʃ"],["t","t"],["ṭ","tˤ"],["w","w"],["x","x"],["y","j"],["z","z"]];
+const HANDS=[["a caravanserai room","dommi","Dummī","Tadummit"],["the ruler","emmo","Emīr","Amir"],["a sealed Ancient room","labbo","Labbū","Alabbu"],["a pump or oil depot","servo","Sarfū","Asarbu"],["a trading partner","mai","Mayy","Amay"],["the trading hours","arvo","Arfū","Tarbut"]];
+const hb=document.getElementById("desert-hands");
+if(hb)hb.innerHTML=HANDS.map(([m,y,d,t])=>`<tr><td>${m}</td><td>${window.KR&&KR.yuniClerk?KR.yuniClerk(y):y}<br><i>${y}</i></td><td>${dWord(dTok(d)[0].letters)}<br><i>${d}</i></td><td>${mWord(mTok(t))}<br><i>${t}</i></td></tr>`).join("");
 document.getElementById("desert-chartA").innerHTML=AL.map(([k,i])=>`<div class="lc">${aGlyph(k)}<span class="r">${k}</span><span class="i">/${i}/</span></div>`).join("");
 
 const SH=[
@@ -5368,7 +5499,7 @@ const NM=[
  ["Locus","Lūqus","Luqus","the Geomancers' oil town: a Yuni name."],
  ["the horns (the desert sign)","al-Ḥurn, pl. al-Ḥirān","Ahurn, pl. Ihurnen","horn."],
  ["the star (the abyss sign)","al-Istār","Tastart","star: a vowel before the cluster in both; feminine in the marsh."],
- ["the Khan (caravanserai)","al-Xān","Taxant","origin open: perhaps an Ancient sign, perhaps Yuni."],
+ ["the Khan (caravanserai)","al-Xān","Taxant","perhaps an Ancient sign, perhaps Yuni: the caravaneers disagree."],
 ];
 document.getElementById("desert-names").innerHTML=NM.map(n=>`<tr><td>${n[0]}</td><td class="md">${n[1]}</td><td class="ma">${n[2]}</td><td>${n[3]}</td></tr>`).join("");
 

@@ -504,7 +504,7 @@
     "name": "Mi-len Kām-Hau",
     "typed": "Mi-len Kām-Hau",
     "key": "milen kamhau",
-    "gloss": "mill + rain + a nation (canon)",
+    "gloss": "mill + rain + a nation",
     "sex": null,
     "given": "Mi"
    }
@@ -520,7 +520,7 @@
     "name": "Ai-kǒ Kām-Hau",
     "typed": "Ai-kǒ Kām-Hau",
     "key": "aiko kamhau",
-    "gloss": "iron + gold + a nation (canon)",
+    "gloss": "iron + gold + a nation",
     "sex": null,
     "given": "Ai"
    }
@@ -536,7 +536,7 @@
     "name": "Mi-sai Lōk-Hau",
     "typed": "Mi-sai Lōk-Hau",
     "key": "misai lokhau",
-    "gloss": "mill + the giant + a nation (canon)",
+    "gloss": "mill + the giant + a nation",
     "sex": null,
     "given": "Mi"
    }
@@ -552,7 +552,7 @@
     "name": "Ǔ-ǐ Hām-Hau",
     "typed": "Ǔ-ǐ Hām-Hau",
     "key": "ui hamhau",
-    "gloss": "earth + eagle + a nation (canon)",
+    "gloss": "earth + eagle + a nation",
     "sex": null,
     "given": "Ǔ"
    }
@@ -568,7 +568,7 @@
     "name": "Kí-kō Tōng-Hau",
     "typed": "Kí-kō Tōng-Hau",
     "key": "kiko tonghau",
-    "gloss": "cliff + coral + a nation (canon)",
+    "gloss": "cliff + coral + a nation",
     "sex": null,
     "given": "Kí"
    }
@@ -584,7 +584,7 @@
     "name": "Kē-kà Sī-Hau",
     "typed": "Kē-kà Sī-Hau",
     "key": "keka sihau",
-    "gloss": "clay + grass + a nation (canon)",
+    "gloss": "clay + grass + a nation",
     "sex": null,
     "given": "Kē"
    }
@@ -600,7 +600,7 @@
     "name": "Sān-ǐ Tōng-Hau",
     "typed": "Sān-ǐ Tōng-Hau",
     "key": "sani tonghau",
-    "gloss": "sun + eagle + a nation (canon)",
+    "gloss": "sun + eagle + a nation",
     "sex": null,
     "given": "Sān"
    }
@@ -617,7 +617,7 @@
     "name": "Mun-ko Lōk-Hau",
     "typed": "Mun-ko Lōk-Hau",
     "key": "munko lokhau",
-    "gloss": "moon + glory + a nation (canon)",
+    "gloss": "moon + glory + a nation",
     "sex": "f",
     "given": "Mun"
    }
@@ -636,7 +636,7 @@
     "name": "Kē-ǐ Sī-Hau",
     "typed": "Kē-ǐ Sī-Hau",
     "key": "kei sihau",
-    "gloss": "clay + eagle + a nation (canon)",
+    "gloss": "clay + eagle + a nation",
     "sex": null,
     "given": "Kē"
    }
@@ -652,7 +652,7 @@
     "name": "Hōm-tái Tōng-Hau",
     "typed": "Hōm-tái Tōng-Hau",
     "key": "homtai tonghau",
-    "gloss": "home + tide + a nation (canon)",
+    "gloss": "home + tide + a nation",
     "sex": null,
     "given": "Hōm"
    }
@@ -781,7 +781,7 @@
     "name": "Doctor Rebecca",
     "typed": "Doctor Rebecca",
     "key": "doctor rebecca",
-    "gloss": "a lab title: the senior priests (the owner, 2026-11-30) + Rebecca",
+    "gloss": "a lab title: the senior priests + Rebecca",
     "sex": "f",
     "given": "Doctor"
    }
@@ -1160,7 +1160,7 @@
     "name": "Barbra Dekmann of the Vinvolk",
     "typed": "Barbra Dekmann of the Vinvolk",
     "key": "barbra dekmann of the vinvolk",
-    "gloss": "Barbara + deck-man: a house of the Drum + of Drum (canon)",
+    "gloss": "Barbara + deck-man: a house of the Drum + of Drum",
     "sex": "f",
     "given": "Barbra"
    }
@@ -1176,7 +1176,7 @@
     "name": "Holli Vintmann of the Rinkvolk",
     "typed": "Holli Vintmann of the Rinkvolk",
     "key": "holli vintmann of the rinkvolk",
-    "gloss": "Holly + wind-man + of Torus (canon)",
+    "gloss": "Holly + wind-man + of Torus",
     "sex": "f",
     "given": "Holli"
    }
@@ -1192,7 +1192,7 @@
     "name": "Nel Tendermann of the Vinvolk",
     "typed": "Nel Tendermann of the Vinvolk",
     "key": "nel tendermann of the vinvolk",
-    "gloss": "Neil + tender-man: a house of the Tenders (canon niche) + of Drum (canon)",
+    "gloss": "Neil + tender-man: the house that keeps the Tenders niche + of Drum",
     "sex": "m",
     "given": "Nel"
    }
@@ -1208,7 +1208,7 @@
     "name": "Alvret Vintmann of the Vinvolk",
     "typed": "Alvret Vintmann of the Vinvolk",
     "key": "alvret vintmann of the vinvolk",
-    "gloss": "Alfred + wind-man + of Drum (canon)",
+    "gloss": "Alfred + wind-man + of Drum",
     "sex": "m",
     "given": "Alvret"
    }
@@ -1224,7 +1224,7 @@
     "name": "Mef Rinkmann of the Vinvolk",
     "typed": "Mef Rinkmann of the Vinvolk",
     "key": "mef rinkmann of the vinvolk",
-    "gloss": "Maeve + ring-man: a house of the Torus + of Drum (canon)",
+    "gloss": "Maeve + ring-man: a house of the Torus + of Drum",
     "sex": "f",
     "given": "Mef"
    }
@@ -1240,7 +1240,7 @@
     "name": "Olliver Dekmann of the Rinkvolk",
     "typed": "Olliver Dekmann of the Rinkvolk",
     "key": "olliver dekmann of the rinkvolk",
-    "gloss": "Oliver + deck-man: a house of the Drum + of Torus (canon)",
+    "gloss": "Oliver + deck-man: a house of the Drum + of Torus",
     "sex": "m",
     "given": "Olliver"
    }
@@ -1256,7 +1256,7 @@
     "name": "Errik Tendermann of the Rinkvolk",
     "typed": "Errik Tendermann of the Rinkvolk",
     "key": "errik tendermann of the rinkvolk",
-    "gloss": "Eric + tender-man: a house of the Tenders (canon niche) + of Torus (canon)",
+    "gloss": "Eric + tender-man: the house that keeps the Tenders niche + of Torus",
     "sex": "m",
     "given": "Errik"
    }
@@ -1273,7 +1273,7 @@
     "name": "Davni Vintmann of the Rinkvolk",
     "typed": "Davni Vintmann of the Rinkvolk",
     "key": "davni vintmann of the rinkvolk",
-    "gloss": "Daphne + wind-man + of Torus (canon)",
+    "gloss": "Daphne + wind-man + of Torus",
     "sex": "f",
     "given": "Davni"
    }
@@ -1292,7 +1292,7 @@
     "name": "Leienel Rinkmann of the Vinvolk",
     "typed": "Leienel Rinkmann of the Vinvolk",
     "key": "leienel rinkmann of the vinvolk",
-    "gloss": "Lionel + ring-man: a house of the Torus + of Drum (canon)",
+    "gloss": "Lionel + ring-man: a house of the Torus + of Drum",
     "sex": "m",
     "given": "Leienel"
    }
@@ -1308,7 +1308,7 @@
     "name": "Albert Vintmann of the Vinvolk",
     "typed": "Albert Vintmann of the Vinvolk",
     "key": "albert vintmann of the vinvolk",
-    "gloss": "Albert + wind-man + of Drum (canon)",
+    "gloss": "Albert + wind-man + of Drum",
     "sex": "m",
     "given": "Albert"
    }
@@ -1340,7 +1340,7 @@
     "name": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
     "typed": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
     "key": "dzaghmepe alfradi khoprtsoni",
-    "gloss": "valley king (canon) + Alfred + of the Copper house",
+    "gloss": "valley king + Alfred + of the Copper house",
     "sex": "m",
     "given": "Alfradi"
    }
@@ -1356,7 +1356,7 @@
     "name": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
     "typed": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
     "key": "tristani khoprtsoni ashughgmiri",
-    "gloss": "Tristan + of the Copper house + a hero-troubadour (canon)",
+    "gloss": "Tristan + of the Copper house + a hero-troubadour",
     "sex": "m",
     "given": "T'rist'ani"
    }
@@ -1388,7 +1388,7 @@
     "name": "Dzagh-Mep'e Balinda Rōz-tsoni",
     "typed": "Dzagh-Mep'e Balinda Rōz-tsoni",
     "key": "dzaghmepe balinda roztsoni",
-    "gloss": "valley king (canon) + Belinda + of the Rose house",
+    "gloss": "valley king + Belinda + of the Rose house",
     "sex": "f",
     "given": "Balinda"
    }
@@ -1404,7 +1404,7 @@
     "name": "P'erli Rōz-tsoni Ashugh-Gmiri",
     "typed": "P'erli Rōz-tsoni Ashugh-Gmiri",
     "key": "perli roztsoni ashughgmiri",
-    "gloss": "Pearl + of the Rose house + a hero-troubadour (canon)",
+    "gloss": "Pearl + of the Rose house + a hero-troubadour",
     "sex": "f",
     "given": "P'erli"
    }
@@ -1420,7 +1420,7 @@
     "name": "Lenerdi Āirn-tsoni",
     "typed": "Lenerdi Āirn-tsoni",
     "key": "lenerdi airntsoni",
-    "gloss": "Leonard + son of the Iron house (proposed -tsoni, from son)",
+    "gloss": "Leonard + son of the Iron house (-tsoni, from son)",
     "sex": "m",
     "given": "Lenerdi"
    }
@@ -1437,7 +1437,7 @@
     "name": "Dzagh-Mep'e Dorati Āirn-tsoni",
     "typed": "Dzagh-Mep'e Dorati Āirn-tsoni",
     "key": "dzaghmepe dorati airntsoni",
-    "gloss": "valley king (canon) + Dorothy + son of the Iron house (proposed -tsoni, from son)",
+    "gloss": "valley king + Dorothy + son of the Iron house (-tsoni, from son)",
     "sex": "f",
     "given": "Dorati"
    }
@@ -1456,7 +1456,7 @@
     "name": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
     "typed": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
     "key": "dzasperi dzedtsoni ashughgmiri",
-    "gloss": "Jasper + of the Jade house + a hero-troubadour (canon)",
+    "gloss": "Jasper + of the Jade house + a hero-troubadour",
     "sex": "m",
     "given": "Dzasp'eri"
    }
@@ -1472,7 +1472,7 @@
     "name": "Khlaransi Āirn-tsoni",
     "typed": "Khlaransi Āirn-tsoni",
     "key": "khlaransi airntsoni",
-    "gloss": "Clarence + son of the Iron house (proposed -tsoni, from son)",
+    "gloss": "Clarence + son of the Iron house (-tsoni, from son)",
     "sex": "m",
     "given": "Khlaransi"
    }
@@ -1832,7 +1832,7 @@
     "name": "Feth Kradz",
     "typed": "Feth Kradz",
     "key": "feth kradz",
-    "gloss": "Faith + the Kradz: dark said backwards (canon)",
+    "gloss": "Faith + the Kradz: dark said backwards",
     "sex": "f",
     "given": "Feth"
    }
@@ -1864,7 +1864,7 @@
     "name": "Irra Bil Helg",
     "typed": "Irra Bil Helg",
     "key": "irra bil helg",
-    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Billy + elk-swift: Kimr Helg",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (irras) + Billy + elk-swift: Kimr Helg",
     "sex": "m",
     "given": "Bil"
    }
@@ -1896,7 +1896,7 @@
     "name": "Triston Kradz",
     "typed": "Triston Kradz",
     "key": "triston kradz",
-    "gloss": "Tristan + the Kradz: dark said backwards (canon)",
+    "gloss": "Tristan + the Kradz: dark said backwards",
     "sex": "m",
     "given": "Triston"
    }
@@ -1929,7 +1929,7 @@
     "name": "Irra Ilizzabath Rainu",
     "typed": "Irra Ilizzabath Rainu",
     "key": "irra ilizzabath rainu",
-    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Elizabeth + the charge: Kimr Rainw",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (irras) + Elizabeth + the charge: Kimr Rainw",
     "sex": "f",
     "given": "Ilizzabath"
    }
@@ -1980,7 +1980,7 @@
     "name": "Anžl Patrkdotr Čin Torgo-Vulf",
     "typed": "Anzhl Patrkdotr Chin Torgo-Vulf",
     "key": "anzhl patrkdotr chin torgovulf",
-    "gloss": "Angela + father: Patrick + daughter + canon",
+    "gloss": "Angela + father: Patrick + daughter + a clan of the nine",
     "sex": "f",
     "given": "Anžl"
    }
@@ -1996,7 +1996,7 @@
     "name": "Rusl Brøkn-Čin",
     "typed": "Rusl Broekn-Chin",
     "key": "rusl broeknchin",
-    "gloss": "Russell + Broken-Kin: an outlawed band the clan denies (canon)",
+    "gloss": "Russell + Broken-Kin: an outlawed band the clan denies",
     "sex": "m",
     "given": "Rusl"
    }
@@ -2012,7 +2012,7 @@
     "name": "Gari Timtsn Čin Jern-Hors",
     "typed": "Gari Timtsn Chin Jern-Hors",
     "key": "gari timtsn chin jernhors",
-    "gloss": "Gary + father: Timothy + son + kin of the iron horse (canon)",
+    "gloss": "Gary + father: Timothy + son + kin of the iron horse",
     "sex": "m",
     "given": "Gari"
    }
@@ -2028,7 +2028,7 @@
     "name": "Toni Brøkn-Čin",
     "typed": "Toni Broekn-Chin",
     "key": "toni broeknchin",
-    "gloss": "Tony + Broken-Kin: an outlawed band the clan denies (canon)",
+    "gloss": "Tony + Broken-Kin: an outlawed band the clan denies",
     "sex": "m",
     "given": "Toni"
    }
@@ -2044,7 +2044,7 @@
     "name": "Sofi Rjedžnltdotr Čin Klip-Čip",
     "typed": "Sofi Rjedzhnltdotr Chin Klip-Chip",
     "key": "sofi rjedzhnltdotr chin klipchip",
-    "gloss": "Sophie + father: Reginald + daughter + kin of the cliff-keep (canon)",
+    "gloss": "Sophie + father: Reginald + daughter + kin of the cliff-keep",
     "sex": "f",
     "given": "Sofi"
    }
@@ -2060,7 +2060,7 @@
     "name": "Rit Brøkn-Čin",
     "typed": "Rit Broekn-Chin",
     "key": "rit broeknchin",
-    "gloss": "Rita + Broken-Kin: an outlawed band the clan denies (canon)",
+    "gloss": "Rita + Broken-Kin: an outlawed band the clan denies",
     "sex": "f",
     "given": "Rit"
    }
@@ -2076,7 +2076,7 @@
     "name": "Lio Majlssn Čin Bjelsmidt",
     "typed": "Lio Majlssn Chin Bjelsmidt",
     "key": "lio majlssn chin bjelsmidt",
-    "gloss": "Leo + father: Miles + son + kin of the bell-smith (canon)",
+    "gloss": "Leo + father: Miles + son + kin of the bell-smith",
     "sex": "m",
     "given": "Lio"
    }
@@ -2093,7 +2093,7 @@
     "name": "Anžl Brøkn-Čin",
     "typed": "Anzhl Broekn-Chin",
     "key": "anzhl broeknchin",
-    "gloss": "Angela + Broken-Kin: an outlawed band the clan denies (canon)",
+    "gloss": "Angela + Broken-Kin: an outlawed band the clan denies",
     "sex": "f",
     "given": "Anžl"
    }
@@ -2112,7 +2112,7 @@
     "name": "Hak Petersn Čin Sjelk-Vač",
     "typed": "Hak Petersn Chin Sjelk-Vach",
     "key": "hak petersn chin sjelkvach",
-    "gloss": "hawk + father's name + son + kin of the silk-watch (canon)",
+    "gloss": "hawk + father's name + son + kin of the silk-watch",
     "sex": "f",
     "given": "Hak"
    }
@@ -2128,7 +2128,7 @@
     "name": "Frans Brøkn-Čin",
     "typed": "Frans Broekn-Chin",
     "key": "frans broeknchin",
-    "gloss": "Francis + Broken-Kin: an outlawed band the clan denies (canon)",
+    "gloss": "Francis + Broken-Kin: an outlawed band the clan denies",
     "sex": "m",
     "given": "Frans"
    }
@@ -3176,7 +3176,7 @@
     "name": "Bell-Under-Hand (Sutiru-Kuran)",
     "typed": "Bell-Under-Hand (Sutiru-Kuran)",
     "key": "bellunderhand sutirukuran",
-    "gloss": "a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them (canon)",
+    "gloss": "a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them",
     "sex": null,
     "given": "Bell-Under-Hand"
    }
@@ -3948,7 +3948,7 @@
     "name": "Ix Rūbi Faivu Firaiḍē",
     "typed": "Ix Rūbi Faivu Firaidē",
     "key": "ix rubi faivu firaide",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Ruby + 5 + Friday",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Ruby + 5 + Friday",
     "sex": "f",
     "given": "Rūbi"
    }
@@ -3964,7 +3964,7 @@
     "name": "Ix Fōr Sanḍē Aul-Bōn",
     "typed": "Ix Fōr Sandē Aul-Bōn",
     "key": "ix for sande aulbon",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Sunday + owl + bone",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Sunday + owl + bone",
     "sex": "f",
     "given": "Ix"
    }
@@ -3980,7 +3980,7 @@
     "name": "Ah Harbarṭṭu Faivu Manḍē kaunṭavan",
     "typed": "Ah Harbarttu Faivu Mandē kauntavan",
     "key": "ah harbarttu faivu mande kauntavan",
-    "gloss": "he: the man's mark before his name (proposed) + Herbert + 5 + Monday + count-man: a day-keeper (canon)",
+    "gloss": "he: the man's mark before his name  + Herbert + 5 + Monday + count-man: a day-keeper",
     "sex": "m",
     "given": "Harbarṭṭu"
    }
@@ -3996,7 +3996,7 @@
     "name": "Ah Biraiyan Faivu Ṭyūsḍē",
     "typed": "Ah Biraiyan Faivu Tyūsdē",
     "key": "ah biraiyan faivu tyusde",
-    "gloss": "he: the man's mark before his name (proposed) + Brian + 5 + Tuesday",
+    "gloss": "he: the man's mark before his name  + Brian + 5 + Tuesday",
     "sex": "m",
     "given": "Biraiyan"
    }
@@ -4012,7 +4012,7 @@
     "name": "Ix Fōr Vensḍē Bēr-Sipīr",
     "typed": "Ix Fōr Vensdē Bēr-Sipīr",
     "key": "ix for vensde bersipir",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Wednesday + bear + spear",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Wednesday + bear + spear",
     "sex": "f",
     "given": "Ix"
    }
@@ -4028,7 +4028,7 @@
     "name": "Ah Ḍaṅkan Ilevan Firaiḍē kaunṭavan",
     "typed": "Ah Dangkan Ilevan Firaidē kauntavan",
     "key": "ah dangkan ilevan firaide kauntavan",
-    "gloss": "he: the man's mark before his name (proposed) + Duncan + 11 + Friday + count-man: a day-keeper (canon)",
+    "gloss": "he: the man's mark before his name  + Duncan + 11 + Friday + count-man: a day-keeper",
     "sex": "m",
     "given": "Ḍaṅkan"
    }
@@ -4044,7 +4044,7 @@
     "name": "Ah Geregari Ṭuvelvu Firaiḍē",
     "typed": "Ah Geregari Tuvelvu Firaidē",
     "key": "ah geregari tuvelvu firaide",
-    "gloss": "he: the man's mark before his name (proposed) + Gregory + 12 + Friday",
+    "gloss": "he: the man's mark before his name  + Gregory + 12 + Friday",
     "sex": "m",
     "given": "Geregari"
    }
@@ -4061,7 +4061,7 @@
     "name": "Ix Fōr Tarsḍē Saṭār-Bōn",
     "typed": "Ix Fōr Tharsdē Satār-Bōn",
     "key": "ix for tharsde satarbon",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + 4 + Thursday + star + bone",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Thursday + star + bone",
     "sex": "f",
     "given": "Ix"
    }
@@ -4080,7 +4080,7 @@
     "name": "Ix Lōri Ṭuvelvu Vensḍē kaunṭavan",
     "typed": "Ix Lōri Tuvelvu Vensdē kauntavan",
     "key": "ix lori tuvelvu vensde kauntavan",
-    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Lori + 12 + Wednesday + count-man: a day-keeper (canon)",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Lori + 12 + Wednesday + count-man: a day-keeper",
     "sex": "f",
     "given": "Lōri"
    }
@@ -4096,7 +4096,7 @@
     "name": "Ah Jesi Sevan Tarsḍē",
     "typed": "Ah Jesi Sevan Tharsdē",
     "key": "ah jesi sevan tharsde",
-    "gloss": "he: the man's mark before his name (proposed) + Jesse + 7 + Thursday",
+    "gloss": "he: the man's mark before his name  + Jesse + 7 + Thursday",
     "sex": "m",
     "given": "Jesi"
    }
@@ -4112,7 +4112,7 @@
     "name": "Beer Paayarken",
     "typed": "Beer Paayarken",
     "key": "beer paayarken",
-    "gloss": "bear + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "bear + the Fire (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Beer"
    }
@@ -4128,7 +4128,7 @@
     "name": "Khaay Chiip Saan Ïstoonken",
     "typed": "Khaay Chiip Saan Ïstoonken",
     "key": "khaay chiip saan istoonken",
-    "gloss": "High Chief (canon) + sand + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "High Chief + sand + the Stone (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Khaay Chiip"
    }
@@ -4144,7 +4144,7 @@
     "name": "Boor-bool Qaribuuken",
     "typed": "Boor-bool Qaribuuken",
     "key": "boorbool qaribuuken",
-    "gloss": "war + wall + the Caribou (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "war + wall + the Caribou (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Boor"
    }
@@ -4160,7 +4160,7 @@
     "name": "Khaay Chiip Khaard Lheekken",
     "typed": "Khaay Chiip Khaard Lheekken",
     "key": "khaay chiip khaard lheekken",
-    "gloss": "High Chief (canon) + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "High Chief + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Khaay Chiip"
    }
@@ -4176,7 +4176,7 @@
     "name": "Poqïs-diip Ïstoonken",
     "typed": "Poqïs-diip Ïstoonken",
     "key": "poqisdiip istoonken",
-    "gloss": "fox + deep + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "fox + deep + the Stone (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Poqïs"
    }
@@ -4192,7 +4192,7 @@
     "name": "Khaay Chiip Beeb Lheekken",
     "typed": "Khaay Chiip Beeb Lheekken",
     "key": "khaay chiip beeb lheekken",
-    "gloss": "High Chief (canon) + wave + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "High Chief + wave + the Lake (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Khaay Chiip"
    }
@@ -4208,7 +4208,7 @@
     "name": "Daark Lheekken",
     "typed": "Daark Lheekken",
     "key": "daark lheekken",
-    "gloss": "dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "dark + the Lake (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Daark"
    }
@@ -4225,7 +4225,7 @@
     "name": "Khaay Chiip Khooq Ïstoonken",
     "typed": "Khaay Chiip Khooq Ïstoonken",
     "key": "khaay chiip khooq istoonken",
-    "gloss": "High Chief (canon) + hawk + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "High Chief + hawk + the Stone (clan) + of: -ken after every vowel, outside the harmony",
     "sex": "f",
     "given": "Khaay Chiip"
    }
@@ -4244,7 +4244,7 @@
     "name": "Miis-ïstroŋ Beerken",
     "typed": "Miis-ïstrong Beerken",
     "key": "miisistrong beerken",
-    "gloss": "mist + strong + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "mist + strong + the Bear (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Miis"
    }
@@ -4260,7 +4260,7 @@
     "name": "Khaay Chiip Geet Ïstoonken",
     "typed": "Khaay Chiip Geet Ïstoonken",
     "key": "khaay chiip geet istoonken",
-    "gloss": "High Chief (canon) + gate + the Stone (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken)",
+    "gloss": "High Chief + gate + the Stone (clan) + of: -ken after every vowel, outside the harmony",
     "sex": null,
     "given": "Khaay Chiip"
    }
@@ -4456,7 +4456,7 @@
     "name": "Raasali Tastila of the Reet-Kilti",
     "typed": "Raasali Tastila of the Reet-Kilti",
     "key": "raasali tastila of the reetkilti",
-    "gloss": "Russell + dust + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "gloss": "Russell + dust + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
     "sex": "m",
     "given": "Raasali"
    }
@@ -4504,7 +4504,7 @@
     "name": "Juuni Tauerila of the Reet-Kilti",
     "typed": "Juuni Tauerila of the Reet-Kilti",
     "key": "juuni tauerila of the reetkilti",
-    "gloss": "June + tower + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "gloss": "June + tower + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
     "sex": "f",
     "given": "Juuni"
    }
@@ -4553,7 +4553,7 @@
     "name": "Liisu Suoltila of the Reet-Kilti",
     "typed": "Liisu Suoltila of the Reet-Kilti",
     "key": "liisu suoltila of the reetkilti",
-    "gloss": "Lizzie + salt + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30)",
+    "gloss": "Lizzie + salt + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
     "sex": "f",
     "given": "Liisu"
    }
@@ -4784,7 +4784,7 @@
     "name": "Mīko Ānčala Kulāną Wīną",
     "typed": "Mīko Ānčala Kulāną Wīną",
     "key": "miko ancala kulana wina",
-    "gloss": "high-king (canon) + Angela + clan (cl- broken, the n a nasal) + Wind",
+    "gloss": "high-king + Angela + clan (cl- broken, the n a nasal) + Wind",
     "sex": "f",
     "given": "Ānčala"
    }
@@ -4816,7 +4816,7 @@
     "name": "Mīko Dēwida Kulāną Dīra",
     "typed": "Mīko Dēwida Kulāną Dīra",
     "key": "miko dewida kulana dira",
-    "gloss": "high-king (canon) + David + clan (cl- broken, the n a nasal) + Deer",
+    "gloss": "high-king + David + clan (cl- broken, the n a nasal) + Deer",
     "sex": "m",
     "given": "Dēwida"
    }
@@ -4848,7 +4848,7 @@
     "name": "Mīko Timałi Kulāną Bāda",
     "typed": "Mīko Timalhi Kulāną Bāda",
     "key": "miko timalhi kulana bada",
-    "gloss": "high-king (canon) + Timothy + clan (cl- broken, the n a nasal) + Bird",
+    "gloss": "high-king + Timothy + clan (cl- broken, the n a nasal) + Bird",
     "sex": "m",
     "given": "Timałi"
    }
@@ -4881,7 +4881,7 @@
     "name": "Mīko Čēną Kulāną Sinēka",
     "typed": "Mīko Čēną Kulāną Sinēka",
     "key": "miko cena kulana sineka",
-    "gloss": "high-king (canon) + Jane + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "gloss": "high-king + Jane + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "f",
     "given": "Čēną"
    }
@@ -4916,7 +4916,7 @@
     "name": "Mīko Hāriyata Kulāną Sinēka",
     "typed": "Mīko Hāriyata Kulāną Sinēka",
     "key": "miko hariyata kulana sineka",
-    "gloss": "high-king (canon) + Harriet + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "gloss": "high-king + Harriet + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
     "sex": "f",
     "given": "Hāriyata"
    }
@@ -5424,7 +5424,7 @@
     "name": "Ēlanu Nazāru",
     "typed": "Ēlanu Nazāru",
     "key": "elanu nazaru",
-    "gloss": "Ellen + a Nazari (canon)",
+    "gloss": "Ellen + a Nazari",
     "sex": "f",
     "given": "Ēlanu"
    }
@@ -5440,7 +5440,7 @@
     "name": "Dūnaldu Nazāru",
     "typed": "Dūnaldu Nazāru",
     "key": "dunaldu nazaru",
-    "gloss": "Donald + a Nazari (canon)",
+    "gloss": "Donald + a Nazari",
     "sex": "m",
     "given": "Dūnaldu"
    }
@@ -5456,7 +5456,7 @@
     "name": "Ḫāri Nazāru",
     "typed": "Ḫāri Nazāru",
     "key": "hari nazaru",
-    "gloss": "Harry + a Nazari (canon)",
+    "gloss": "Harry + a Nazari",
     "sex": "m",
     "given": "Ḫāri"
    }
@@ -5472,7 +5472,7 @@
     "name": "Ēmali Nazāru",
     "typed": "Ēmali Nazāru",
     "key": "emali nazaru",
-    "gloss": "Emily + a Nazari (canon)",
+    "gloss": "Emily + a Nazari",
     "sex": "f",
     "given": "Ēmali"
    }
@@ -5488,7 +5488,7 @@
     "name": "Parsi Nazāru",
     "typed": "Parsi Nazāru",
     "key": "parsi nazaru",
-    "gloss": "Percy + a Nazari (canon)",
+    "gloss": "Percy + a Nazari",
     "sex": "m",
     "given": "Parsi"
    }
@@ -5504,7 +5504,7 @@
     "name": "Edgaru Nazāru",
     "typed": "Edgaru Nazāru",
     "key": "edgaru nazaru",
-    "gloss": "Edgar + a Nazari (canon)",
+    "gloss": "Edgar + a Nazari",
     "sex": "m",
     "given": "Edgaru"
    }
@@ -5520,7 +5520,7 @@
     "name": "Edmandu Nazāru",
     "typed": "Edmandu Nazāru",
     "key": "edmandu nazaru",
-    "gloss": "Edmund + a Nazari (canon)",
+    "gloss": "Edmund + a Nazari",
     "sex": "m",
     "given": "Edmandu"
    }
@@ -5537,7 +5537,7 @@
     "name": "Ānabelu Nazāru",
     "typed": "Ānabelu Nazāru",
     "key": "anabelu nazaru",
-    "gloss": "Annabel + a Nazari (canon)",
+    "gloss": "Annabel + a Nazari",
     "sex": "f",
     "given": "Ānabelu"
    }
@@ -5556,7 +5556,7 @@
     "name": "Mēbu Nazāru",
     "typed": "Mēbu Nazāru",
     "key": "mebu nazaru",
-    "gloss": "Maeve + a Nazari (canon)",
+    "gloss": "Maeve + a Nazari",
     "sex": "f",
     "given": "Mēbu"
    }
@@ -5572,7 +5572,7 @@
     "name": "Klāra Nazāru",
     "typed": "Klāra Nazāru",
     "key": "klara nazaru",
-    "gloss": "Clara + a Nazari (canon)",
+    "gloss": "Clara + a Nazari",
     "sex": "f",
     "given": "Klāra"
    }
@@ -5752,7 +5752,7 @@
     "name": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
     "typed": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
     "key": "rriipatjiwiita rritakulipangka",
-    "gloss": "reef + sweet + at Red Cliff hold (canon)",
+    "gloss": "reef + sweet + at Red Cliff hold",
     "sex": null,
     "given": "Rriipa"
    }
@@ -5768,7 +5768,7 @@
     "name": "Yuka-wiyla Tjarlta-Liyka-ngka",
     "typed": "Yuka-wiyla Tjarlta-Liyka-ngka",
     "key": "yukawiyla tjarltaliykangka",
-    "gloss": "hawk + whale + at Salt Lake (canon)",
+    "gloss": "hawk + whale + at Salt Lake",
     "sex": null,
     "given": "Yuka"
    }
@@ -5784,7 +5784,7 @@
     "name": "Yanta Rrita-Kulipa-ngka",
     "typed": "Yanta Rrita-Kulipa-ngka",
     "key": "yanta rritakulipangka",
-    "gloss": "hand + at Red Cliff hold (canon)",
+    "gloss": "hand + at Red Cliff hold",
     "sex": null,
     "given": "Yanta"
    }
@@ -5800,7 +5800,7 @@
     "name": "Rriywana Tjũna-Rringka-ngka",
     "typed": "Rriywana Tjũna-Rringka-ngka",
     "key": "rriywana tjunarringkangka",
-    "gloss": "raven + at the Stone Ring (canon)",
+    "gloss": "raven + at the Stone Ring",
     "sex": null,
     "given": "Rriywana"
    }
@@ -5816,7 +5816,7 @@
     "name": "Yay Tjũna-Rringka-ngka",
     "typed": "Yay Tjũna-Rringka-ngka",
     "key": "yay tjunarringkangka",
-    "gloss": "high + at the Stone Ring (canon)",
+    "gloss": "high + at the Stone Ring",
     "sex": null,
     "given": "Yay"
    }
@@ -5832,7 +5832,7 @@
     "name": "Aytja-liyka Rrita-Kulipa-ngka",
     "typed": "Aytja-liyka Rrita-Kulipa-ngka",
     "key": "aytjaliyka rritakulipangka",
-    "gloss": "ice + lake + at Red Cliff hold (canon)",
+    "gloss": "ice + lake + at Red Cliff hold",
     "sex": null,
     "given": "Aytja"
    }
@@ -5848,7 +5848,7 @@
     "name": "Pulata-tjiwiita Tjũna-Rringka-ngka",
     "typed": "Pulata-tjiwiita Tjũna-Rringka-ngka",
     "key": "pulatatjiwiita tjunarringkangka",
-    "gloss": "blood + sweet + at the Stone Ring (canon)",
+    "gloss": "blood + sweet + at the Stone Ring",
     "sex": null,
     "given": "Pulata"
    }
@@ -5865,7 +5865,7 @@
     "name": "Tatjka Tjũna-Rringka-ngka",
     "typed": "Tatjka Tjũna-Rringka-ngka",
     "key": "tatjka tjunarringkangka",
-    "gloss": "dusk + at the Stone Ring (canon)",
+    "gloss": "dusk + at the Stone Ring",
     "sex": "f",
     "given": "Tatjka"
    }
@@ -5884,7 +5884,7 @@
     "name": "Liipa-pulaka Tjũna-Rringka-ngka",
     "typed": "Liipa-pulaka Tjũna-Rringka-ngka",
     "key": "liipapulaka tjunarringkangka",
-    "gloss": "leaf + black + at the Stone Ring (canon)",
+    "gloss": "leaf + black + at the Stone Ring",
     "sex": null,
     "given": "Liipa"
    }
@@ -5900,7 +5900,7 @@
     "name": "Tjatu Tjarlta-Liyka-ngka",
     "typed": "Tjatu Tjarlta-Liyka-ngka",
     "key": "tjatu tjarltaliykangka",
-    "gloss": "shadow + at Salt Lake (canon)",
+    "gloss": "shadow + at Salt Lake",
     "sex": null,
     "given": "Tjatu"
    }
@@ -6128,7 +6128,7 @@
     "name": "Mav Maabin",
     "typed": "Mav Maabin",
     "key": "mav maabin",
-    "gloss": "Maeve (Izani, canon) + of (-in / -ün, by harmony)",
+    "gloss": "Maeve (Izani) + of (-in / -ün, by harmony)",
     "sex": "f",
     "given": "Mav"
    }
@@ -6408,7 +6408,7 @@
     "name": "Kassandra of the Howl-Culm brood",
     "typed": "Kassandra of the Howl-Culm brood",
     "key": "kassandra of the howlculm brood",
-    "gloss": "the old name (Yonni) + a brood (canon)",
+    "gloss": "the old name (Yonni) + a brood",
     "sex": null,
     "given": "Kassandra"
    }
@@ -6424,7 +6424,7 @@
     "name": "Ḥarī ṣan Awin of the Howl-Culm brood",
     "typed": "Ḥarī ṣan Awin of the Howl-Culm brood",
     "key": "hari san awin of the howlculm brood",
-    "gloss": "the old name (Dasrī) + a brood (canon)",
+    "gloss": "the old name (Dasrī) + a brood",
     "sex": null,
     "given": "Ḥarī ṣan Awin"
    }
@@ -6440,7 +6440,7 @@
     "name": "Pitr Valtrsn of the Rust-Skull brood",
     "typed": "Pitr Valtrsn of the Rust-Skull brood",
     "key": "pitr valtrsn of the rustskull brood",
-    "gloss": "the old name (Republic) + a brood (canon)",
+    "gloss": "the old name (Republic) + a brood",
     "sex": null,
     "given": "Pitr Valtrsn"
    }
@@ -6456,7 +6456,7 @@
     "name": "Kassandra of the Rust-Skull brood",
     "typed": "Kassandra of the Rust-Skull brood",
     "key": "kassandra of the rustskull brood",
-    "gloss": "the old name (Yonni) + a brood (canon)",
+    "gloss": "the old name (Yonni) + a brood",
     "sex": null,
     "given": "Kassandra"
    }
@@ -6472,7 +6472,7 @@
     "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "key": "hari san awin of the rustskull brood",
-    "gloss": "the old name (Dasrī) + a brood (canon)",
+    "gloss": "the old name (Dasrī) + a brood",
     "sex": null,
     "given": "Ḥarī ṣan Awin"
    }
@@ -6488,7 +6488,7 @@
     "name": "Ix Mēri of the Rust-Skull brood",
     "typed": "Ix Mēri of the Rust-Skull brood",
     "key": "ix meri of the rustskull brood",
-    "gloss": "the old name (Jimjam) + a brood (canon)",
+    "gloss": "the old name (Jimjam) + a brood",
     "sex": null,
     "given": "Ix Mēri"
    }
@@ -6504,7 +6504,7 @@
     "name": "Ḥarī ṣan Awin of the Scald-Mist brood",
     "typed": "Ḥarī ṣan Awin of the Scald-Mist brood",
     "key": "hari san awin of the scaldmist brood",
-    "gloss": "the old name (Dasrī) + a brood (canon)",
+    "gloss": "the old name (Dasrī) + a brood",
     "sex": null,
     "given": "Ḥarī ṣan Awin"
    }
@@ -6521,7 +6521,7 @@
     "name": "Kassandra of the Scald-Mist brood",
     "typed": "Kassandra of the Scald-Mist brood",
     "key": "kassandra of the scaldmist brood",
-    "gloss": "the old name (Yonni) + a brood (canon)",
+    "gloss": "the old name (Yonni) + a brood",
     "sex": "f",
     "given": "Kassandra"
    }
@@ -6540,7 +6540,7 @@
     "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "key": "hari san awin of the rustskull brood",
-    "gloss": "the old name (Dasrī) + a brood (canon)",
+    "gloss": "the old name (Dasrī) + a brood",
     "sex": null,
     "given": "Ḥarī ṣan Awin"
    }
@@ -6556,7 +6556,7 @@
     "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
     "key": "hari san awin of the rustskull brood",
-    "gloss": "the old name (Dasrī) + a brood (canon)",
+    "gloss": "the old name (Dasrī) + a brood",
     "sex": null,
     "given": "Ḥarī ṣan Awin"
    }
@@ -7228,7 +7228,7 @@
     "name": "Miranta of Chakipunku",
     "typed": "Miranta of Chakipunku",
     "key": "miranta of chakipunku",
-    "gloss": "Miranda + a highland place (proposal)",
+    "gloss": "Miranda + a highland place",
     "sex": "f",
     "given": "Miranta"
    }
@@ -7244,7 +7244,7 @@
     "name": "Liama of Chakipunku",
     "typed": "Liama of Chakipunku",
     "key": "liama of chakipunku",
-    "gloss": "Liam + a highland place (proposal)",
+    "gloss": "Liam + a highland place",
     "sex": "m",
     "given": "Liama"
    }
@@ -7260,7 +7260,7 @@
     "name": "Kiti of Umapampa",
     "typed": "Kiti of Umapampa",
     "key": "kiti of umapampa",
-    "gloss": "Kate + a highland place (proposal)",
+    "gloss": "Kate + a highland place",
     "sex": "f",
     "given": "Kiti"
    }
@@ -7276,7 +7276,7 @@
     "name": "Sitiwan of Qoripata",
     "typed": "Sitiwan of Qoripata",
     "key": "sitiwan of qoripata",
-    "gloss": "Stephen + a highland place (proposal)",
+    "gloss": "Stephen + a highland place",
     "sex": "m",
     "given": "Sitiwan"
    }
@@ -7292,7 +7292,7 @@
     "name": "Pilipi of Chakipunku",
     "typed": "Pilipi of Chakipunku",
     "key": "pilipi of chakipunku",
-    "gloss": "Philip + a highland place (proposal)",
+    "gloss": "Philip + a highland place",
     "sex": "m",
     "given": "Pilipi"
    }
@@ -7308,7 +7308,7 @@
     "name": "Marian of Qoripata",
     "typed": "Marian of Qoripata",
     "key": "marian of qoripata",
-    "gloss": "Marian + a highland place (proposal)",
+    "gloss": "Marian + a highland place",
     "sex": "f",
     "given": "Marian"
    }
@@ -7324,7 +7324,7 @@
     "name": "Iliata of Umapampa",
     "typed": "Iliata of Umapampa",
     "key": "iliata of umapampa",
-    "gloss": "Elliot + a highland place (proposal)",
+    "gloss": "Elliot + a highland place",
     "sex": "m",
     "given": "Iliata"
    }
@@ -7341,7 +7341,7 @@
     "name": "Pilura of Umapampa",
     "typed": "Pilura of Umapampa",
     "key": "pilura of umapampa",
-    "gloss": "Flora + a highland place (proposal)",
+    "gloss": "Flora + a highland place",
     "sex": "f",
     "given": "Pilura"
    }
@@ -7360,7 +7360,7 @@
     "name": "Wuran of Umapampa",
     "typed": "Wuran of Umapampa",
     "key": "wuran of umapampa",
-    "gloss": "Warren + a highland place (proposal)",
+    "gloss": "Warren + a highland place",
     "sex": "m",
     "given": "Wuran"
    }
@@ -7376,7 +7376,7 @@
     "name": "Sapastiyan of Kallpamarca",
     "typed": "Sapastiyan of Kallpamarca",
     "key": "sapastiyan of kallpamarca",
-    "gloss": "Sebastian + a highland place (proposal)",
+    "gloss": "Sebastian + a highland place",
     "sex": "m",
     "given": "Sapastiyan"
    }
@@ -7488,7 +7488,7 @@
     "name": "Senek-paru of the Timpar-K'uran",
     "typed": "Senek-paru of the Timpar-K'uran",
     "key": "senekparu of the timparkuran",
-    "gloss": "snake + pearl + the timber-clans (canon)",
+    "gloss": "snake + pearl + the timber-clans",
     "sex": null,
     "given": "Senek"
    }
@@ -7505,7 +7505,7 @@
     "name": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
     "typed": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
     "key": "ayan of the timparkuran holder of the urupkurest",
-    "gloss": "iron + the timber-clans (canon) + the Wolf Crest",
+    "gloss": "iron + the timber-clans + the Wolf Crest",
     "sex": "f",
     "given": "Ayan"
    }
@@ -7524,7 +7524,7 @@
     "name": "Hok-tasuk of the Timpar-K'uran",
     "typed": "Hok-tasuk of the Timpar-K'uran",
     "key": "hoktasuk of the timparkuran",
-    "gloss": "hawk + dusk + the timber-clans (canon)",
+    "gloss": "hawk + dusk + the timber-clans",
     "sex": null,
     "given": "Hok"
    }
@@ -7540,7 +7540,7 @@
     "name": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
     "typed": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
     "key": "wom of the timparkuran holder of the urupkurest",
-    "gloss": "warm + the timber-clans (canon) + the Wolf Crest",
+    "gloss": "warm + the timber-clans + the Wolf Crest",
     "sex": null,
     "given": "Wom"
    }
@@ -7752,7 +7752,7 @@
     "name": "Jiliyã Śaḍḍo Ṭū Xorn-āl-ab",
     "typed": "Jiliyã Shaddo Tū Xorn-āl-ab",
     "key": "jiliya shaddo tu xornalab",
-    "gloss": "Gillian + shadow + of the Two Horns (canon house; two > ṭū)",
+    "gloss": "Gillian + shadow + of the Two Horns (house; two > ṭū)",
     "sex": "f",
     "given": "Jiliyã"
    }
@@ -7768,7 +7768,7 @@
     "name": "Sar-Pīṭar Rishtowar-āl",
     "typed": "Sar-Pītar Rishtowar-āl",
     "key": "sarpitar rishtowaral",
-    "gloss": "the honorific (from sir) + Peter + of Rishtowar's line (canon: the Sultans)",
+    "gloss": "the honorific (from sir) + Peter + of Rishtowar's line (the Sultans)",
     "sex": "m",
     "given": "Pīṭar"
    }
@@ -7816,7 +7816,7 @@
     "name": "Jũ Kale Ghol Ṭiyar-āl",
     "typed": "Jũ Kale Ghol Tiyar-āl",
     "key": "ju kale ghol tiyaral",
-    "gloss": "June + clay + the Golden Tears (a merchant house, canon)",
+    "gloss": "June + clay + the Golden Tears (a merchant house)",
     "sex": "f",
     "given": "Jũ"
    }
@@ -7833,7 +7833,7 @@
     "name": "Sar-Lorī Rishtowar-āl",
     "typed": "Sar-Lorī Rishtowar-āl",
     "key": "sarlori rishtowaral",
-    "gloss": "the honorific (from sir) + Lori + of Rishtowar's line (canon: the Sultans)",
+    "gloss": "the honorific (from sir) + Lori + of Rishtowar's line (the Sultans)",
     "sex": "f",
     "given": "Lorī"
    }
@@ -7900,7 +7900,7 @@
     "name": "Khārth-Kandē Miranda Ainan-Khāt",
     "typed": "Khārth-Kandē Miranda Ainan-Khāt",
     "key": "kharthkande miranda ainankhat",
-    "gloss": "Hearth-Queen (canon) + Miranda + the elder twin (-a; her sister takes -ē) + Iron-Heart",
+    "gloss": "Hearth-Queen + Miranda + the elder twin (-a; her sister takes -ē) + Iron-Heart",
     "sex": "f",
     "given": "Khārth-Kandē"
    }
@@ -7916,7 +7916,7 @@
     "name": "Sōfa Lōni-Bōrna",
     "typed": "Sōfa Lōni-Bōrna",
     "key": "sofa loniborna",
-    "gloss": "Sophie + Lone-Born: a seer, not born a twin (canon)",
+    "gloss": "Sophie + Lone-Born: a seer, not born a twin",
     "sex": "f",
     "given": "Sōfa"
    }

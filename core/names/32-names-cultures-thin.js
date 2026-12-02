@@ -8,7 +8,7 @@
 /* ---------- The Rian dynasties: one river English, two dynastic tongues, as close as Castilian and Catalan ----------
    Low-Ria (Rīwa-Tōka) keeps p b m f and r, th > ł, a final n a nasal vowel. High-Ria (Līwa-Tōga) is the same words with regular
    differences: p b > kw gw, m > w, f v > hw w, r > l, th > hl, t > d between vowels, a final nasal > -na, -yi "place of". The clans are
-   one set, named in both tongues, and pass from the mother (proposed: the Muskogean and Cherokee clans are matrilineal). */
+   one set, named in both tongues, and pass from the mother (the Muskogean and Cherokee clans are matrilineal). */
 KNAMES.def({ id: 'lowria', tongue: 'Rīwa-Tōka (Low-Ria)', peoples: [], givenSlot: 'given', typed: { 'ł': 'lh' },
   lists: {
     given: KNAMES.gen('lowria', 'given', [['Pīta', 'Peter (High Kwīda)', 'm'], ['Rōbata', 'Robert (High Lōgwada)', 'm'], ['Simą', 'Simon (High Siwona)', 'm'], ['Bili', 'Billy (High Gwili)', 'm'],
@@ -17,7 +17,7 @@ KNAMES.def({ id: 'lowria', tongue: 'Rīwa-Tōka (Low-Ria)', peoples: [], givenSl
       ['Bēła', 'Beth (High Gwēhla)', 'f'], ['Hāna', 'Hannah (High Khāna)', 'f'], ['Māri', 'Mary (High Wāli)', 'f'], ['Pēgi', 'Peggy (High Kwēgi)', 'f']]),
     kulana: [['Kulāną', 'clan (cl- broken, the n a nasal)']],
     clan: [['Wīną', 'Wind'], ['Bēra', 'Bear'], ['Dīra', 'Deer'], ['Bāda', 'Bird'], ['Sinēka', 'Serpent (the Uktena)'], ['Āmpala', 'Amber'], ['Suwāną', 'Swan']],
-    miko: [['Mīko', 'high-king (canon)']]
+    miko: [['Mīko', 'high-king']]
   },
   patterns: [{ w: 5, p: 'given kulana clan', note: "given name and the mother's clan" },
     { w: 1, rank: 'noble', p: 'miko given kulana clan', note: 'the high-king' }] });
@@ -49,14 +49,14 @@ KNAMES.def({ id: 'kulaneva', tongue: 'Külaneva-Tooki', peoples: [], givenSlot: 
       ['Ruuna', 'Crown (cr- > r): for Ilma-Kuluuna, the Uncrowned', 'm'], ['Truuti', 'Truth (tr- > t, th > t, + i)', 'm']]),
     stead: KNAMES.gen('kulaneva', 'stead', [['Tooni', 'stone'], ['Hilli', 'hill'], ['Milli', 'mill'], ['Ruuki', 'brook (br- > r)'], ['Vuuti', 'wood (w > v)'], ['Rissi', 'bridge'], ['Vortti', 'ford (f > v)'], ['Piilti', 'field (f > p)']]),
     la: [[['la', 'lä'], 'land: a farmstead house name, -la / -lä by harmony']],
-    gild: [['of the Reet-Kilti', 'great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit\'s Estonian Suurgild (the owner, 2026-11-30)']]
+    gild: [['of the Reet-Kilti', 'great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit\'s Estonian Suurgild']]
   },
   sexed: ['pious'],
   patterns: [{ w: 5, p: 'given stead +^la', note: 'given name and the farmstead house in -la / -lä' },
     { w: 2, rank: 'merchant', p: 'given stead +^la gild', note: 'an Arc Head syndicate house' },
     { w: 4, rank: 'zealot', p: 'pious stead +^la', note: 'a zealous Ikki: a virtue name, after the Uncrowned Bell' }] });
 
-/* ---------- Sumi-Tōka (proposed name): the Lower Ria / Külaneva mixed tongue of Mo-Veche and the Skeleton Ikki ----------
+/* ---------- Sumi-Tōka : the Lower Ria / Külaneva mixed tongue of Mo-Veche and the Skeleton Ikki ----------
    Finnic words said the Low-Ria way, as the kit's suudme terms already are (tooka-vanemad > toka-wanema): long vowels shortened, double
    consonants single, ä ö ü > a o u, v > w, a final consonant lost; Rian names alongside the Finnic; the Finnic house kept and the
    mother's Rian clan beside it. */
@@ -72,7 +72,7 @@ KNAMES.def({ id: 'sumitoka', tongue: 'Sumi-Tōka (Low-Ria / Külaneva)', peoples
   },
   sexed: ['kgiven'],
   patterns: [{ w: 4, p: 'given house', note: 'given name and the Finnic house, said Rian' },
-    { w: 3, rank: 'skeleton', p: 'kgiven house', note: 'the Skeleton Ikki, bilingual: a Külaneva name at home with the house said Rian (the owner, 2026-11-30)' },
+    { w: 3, rank: 'skeleton', p: 'kgiven house', note: 'the Skeleton Ikki, bilingual: a Külaneva name at home with the house said Rian ' },
     { w: 2, rank: 'skeleton', p: 'given house kulana clan', note: 'the Skeleton Ikki: a Sumi-Tōka name in trade' },
     { w: 3, p: 'given house kulana clan', note: "with the mother's Rian clan beside it" },
     { w: 1, rank: 'noble', p: 'elder given house', note: 'a patrician of Mo-Veche' }] });
@@ -97,11 +97,11 @@ KNAMES.def({ id: 'moluche', tongue: 'Mōlü-Tōkü (and the ground-thump)', peop
   patterns: [
     { w: 5, p: "quality +kuga:lower '[' +@kuga '·' tail +']'", note: 'the spoken name (quality + lineage), and in brackets the ground-name: the lineage figure and the own tail' },
     { w: 1, rank: 'chief', p: "lonko quality +kuga:lower '[' +@kuga '·' tail +']'", note: 'a clan head' },
-    { w: 1, rank: 'keeper', p: "rian kuga '[' +@kuga '·' tail +']'", note: 'a bond-vault keeper: a Rian given name with the lineage (the owner, 2026-11-30: the Rian reach)' }
+    { w: 1, rank: 'keeper', p: "rian kuga '[' +@kuga '·' tail +']'", note: 'a bond-vault keeper: a Rian given name with the lineage ' }
   ] });
 
 /* ---------- The Yonni spear-queens (Sfīra-Kandētæ): Sarmatian riders, epic warrior princesses ----------
-   Rules (CROOK-RIA-SCOPE.md): sp, p > sf, f; w > v; h > kh; nn, dd; plural -tæ. Nine births in ten are identical twins, so (proposed) a pair
+   Rules (CROOK-RIA-SCOPE.md): sp, p > sf, f; w > v; h > kh; nn, dd; plural -tæ. Nine births in ten are identical twins, so  a pair
    shares one name-root, the elder ending -a and the younger -ē; the Lone-Born have a whole name and are seers. Women carry the spear and an
    epic byname (Xena-fashion: Warrior Princess, Spear-Breaker); men are named after their mother. */
 KNAMES.def({ id: 'yonni', tongue: 'Yonni-Zāg', peoples: ['yonni'], typed: { 'æ': 'ae' },
@@ -112,8 +112,8 @@ KNAMES.def({ id: 'yonni', tongue: 'Yonni-Zāg', peoples: ['yonni'], typed: { 'æ
     epithet: [['Vāriya-Frinsa', 'Warrior Princess (w > v, p > f)'], ['Sfīra-Brēka', 'Spear-Breaker (sp > sf)'], ['Khorsa-Rāida', 'Horse-Rider (h > kh)'],
       ['Shrūda-Vōka', 'Shroud-Walker'], ['Tvīn-Sfīra', 'Twin-Spear'], ['Ainan-Khāt', 'Iron-Heart'], ['Stōrm-Bōrna', 'Storm-Born']],
     brand: [['of the Sfīra-Tāmga', 'the spear brand'], ['of the Tvīn-Tāmga', 'the twin brand'], ['of the Khōra-Tāmga', 'the river brand']],
-    queen: [['Khārth-Kandē', 'Hearth-Queen (canon)'], ['Fīld-Kandē', 'Field-Queen (canon)']],
-    lone: [['Lōni-Bōrna', 'Lone-Born: a seer, not born a twin (canon)']],
+    queen: [['Khārth-Kandē', 'Hearth-Queen'], ['Fīld-Kandē', 'Field-Queen']],
+    lone: [['Lōni-Bōrna', 'Lone-Born: a seer, not born a twin']],
     men: KNAMES.gen('yonni', 'men', [['Fītar', 'Peter (p > f)', 'm'], ['Dāvid', 'David', 'm'], ['Kharold', 'Harold (h > kh)', 'm'], ['Vilam', 'William (w > v)', 'm'], ['Fīlip', 'Philip (ph > f)', 'm']]),
     sonna: [['sōnna', 'son (of): from son, the n doubled (nn)']],
     rian: KNAMES.gen('yonni', 'rian', [['Khāna', 'Hannah: a Rian name (Low-Ria Hāna) said Yonni, h > kh', 'f'], ['Fīta', 'Peter: Rian Pīta said Yonni, p > f', 'm'], ['Fulōra', 'Flora (Rian)', 'f'], ['Māri', 'Mary (Rian)', 'f']])
@@ -121,11 +121,11 @@ KNAMES.def({ id: 'yonni', tongue: 'Yonni-Zāg', peoples: ['yonni'], typed: { 'æ
   sexed: ['men', 'rian'],
   patterns: [
     { w: 4, sex: 'f', p: 'root +twin brand', note: 'a twin: the shared root, her own ending, and the brand' },
-    { w: 3, sex: 'f', p: 'root +twin epithet', note: 'a spear-woman: an epic byname, earned by a deed (the owner, 2026-11-30)' },
+    { w: 3, sex: 'f', p: 'root +twin epithet', note: 'a spear-woman: an epic byname, earned by a deed ' },
     { w: 4, sex: 'm', p: "men root +'a' -sonna", note: "a man: named for his mother, -sōnna" },
     { w: 1, rank: 'queen', sex: 'f', p: 'queen root +twin epithet', note: 'one of the twin queens of the dual throne' },
     { w: 1, rank: 'seer', sex: 'f', p: "root +'a' lone", note: 'one of the Lone-Born: a whole name, no twin' },
-    { w: 1, rank: 'rian', p: 'rian brand', note: 'a trade-town family with a Rian name (the owner, 2026-11-30: the Rian reach)' }
+    { w: 1, rank: 'rian', p: 'rian brand', note: 'a trade-town family with a Rian name ' }
   ] });
 
 /* Dzagh-Vardzi (the gorge kingdoms): Kartvelian dress, -i nominative, ejectives, j z > dz */
@@ -133,8 +133,8 @@ KNAMES.def({ id: 'dzagh', tongue: 'Vardzi-Ena', peoples: [], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('dzagh', 'given', [['Dzordzi', 'George (j > dz, -i)', 'm'], ["P'īt'eri", 'Peter (ejectives)', 'm'], ['Rōbērti', 'Robert', 'm'], ["T'omasi", 'Thomas', 'm'], ['Dāvidi', 'David', 'm'],
       ['Khēti', 'Kate (k > kh)', 'f'], ['Rōzi', 'Rose', 'f'], ['Dzēni', 'Jane', 'f'], ['Grēsi', 'Grace', 'f'], ['Ēleni', 'Helen', 'f']]),
-    house: [['Āirn-tsoni', 'son of the Iron house (proposed -tsoni, from son)'], ['Khōpr-tsoni', 'of the Copper house'], ['Dzēd-tsoni', 'of the Jade house'], ['Rōz-tsoni', 'of the Rose house']],
-    mepe: [["Dzagh-Mep'e", 'valley king (canon)']], ashugh: [['Ashugh-Gmiri', 'a hero-troubadour (canon)']]
+    house: [['Āirn-tsoni', 'son of the Iron house (-tsoni, from son)'], ['Khōpr-tsoni', 'of the Copper house'], ['Dzēd-tsoni', 'of the Jade house'], ['Rōz-tsoni', 'of the Rose house']],
+    mepe: [["Dzagh-Mep'e", 'valley king']], ashugh: [['Ashugh-Gmiri', 'a hero-troubadour']]
   },
   patterns: [{ w: 5, p: 'given house', note: 'given name and the house, Georgian-fashion' },
     { w: 1, rank: 'noble', p: 'mepe given house' }, { w: 1, rank: 'bard', p: 'given house ashugh' }] });
@@ -145,12 +145,12 @@ KNAMES.def({ id: 'frogmen', tongue: 'croak-roots', peoples: ['frogmen'], gendere
     root: [['Jrrm', 'great chorus'], ['Krrm', 'east chorus'], ['Grrm', 'deep'], ['Brrm', 'low'], ['Trrm', 'pillar'], ['Vrrm', 'reed'], ['Srrm', 'fen'], ['Drrm', 'sleep']],
     tail: [['iah', 'the great one'], ['t', 'small'], ['p', 'sump'], ['l', 'silk'], ['k', 'wash']]
   },
-  patterns: [{ w: 1, p: 'root +tail', note: 'a croak-root and its tail: said, not spelled (proposed)' }] });
+  patterns: [{ w: 1, p: 'root +tail', note: 'a croak-root and its tail: said, not spelled ' }] });
 
 /* The Coyote Men: names in the Hum, and the nation (core/simulation/PROPOSAL-COYOTE-OUTLANDS.md) */
 KNAMES.def({ id: 'coyote', tongue: 'Hām (Coyote nations)', peoples: ['coyote_men'], gendered: false,
   lists: {
     syl: KNAMES.gen('coyote', 'syl', KNAMES.CULTURES.hum.lists.syl),
-    nation: [['Lōk-Hau', 'a nation (canon)'], ['Hām-Hau', 'a nation (canon)'], ['Kām-Hau', 'a nation (canon)'], ['Tōng-Hau', 'a nation (canon)'], ['Sī-Hau', 'a nation (canon)']]
+    nation: [['Lōk-Hau', 'a nation'], ['Hām-Hau', 'a nation'], ['Kām-Hau', 'a nation'], ['Tōng-Hau', 'a nation'], ['Sī-Hau', 'a nation']]
   },
   patterns: [{ w: 1, p: 'syl -syl:lower nation', note: 'a Hum name and the nation, -Hau (the howl)' }] });
