@@ -29,6 +29,7 @@ const ValleyMonasteryCham := preload("res://oidong/ov_monastery_cham.gd")
 const ValleyMonasteryHud := preload("res://oidong/ov_monastery_hud.gd")
 const ValleyMonasteryInteract := preload("res://oidong/ov_monastery_interact.gd")
 const ValleyMonasteryAudio := preload("res://oidong/ov_monastery_audio.gd")
+const KSimWorldPolitiesScript := preload("res://krator/sim/ksim_world_polities.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -57,6 +58,8 @@ var monastery_cham: Node3D = null     # oidong/ov_monastery_cham.gd: Annual Mask
 var monastery_hud: CanvasLayer = null # oidong/ov_monastery_hud.gd: Order Operations & Chronicle drawer [M] + fast-travel
 var monastery_interact: RefCounted = null # oidong/ov_monastery_interact.gd: World-space [E] proximity interactions
 var monastery_audio: RefCounted = null    # oidong/ov_monastery_audio.gd: Procedural monastery bells, Vault hum, anomaly chime & Cham drum
+var monastery_polities: RefCounted = null # krator/sim/ksim_world_polities.gd: Shared Krator faction & interchangeable governance graph
+var monastery_governance: RefCounted = null # krator/sim/ksim_governance.gd: Longsong's MONASTIC_COUNCIL governance instance
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
@@ -463,6 +466,10 @@ func _setup_sim() -> void:
 		metrics["monastery_cham"] = mch.get("metrics")
 	monastery_audio = ValleyMonasteryAudio.new()
 	monastery_audio.call("setup", town_root, monastery)
+	monastery_polities = KSimWorldPolitiesScript.build_canonical_world()
+	if monastery_polities != null:
+		monastery_governance = (monastery_polities.get("governances") as Dictionary).get("longsong_monastery")
+		monastery_polities.call("step_world_day", 1)
 	if monastery_interact != null:
 		monastery_interact.call("setup", self, monastery_hud)
 
