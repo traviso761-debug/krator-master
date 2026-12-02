@@ -113,6 +113,9 @@ MECH({
       F.cb(0, 0.85, -0.1, 0.5, 0.08, 0.5, iron, 'metal');
       MP.ballista(F, R, 'bal', 'turret', 0, 1.05, 0.1, { len: 1.7, span: 0.95, h: 0.17, wood: woodDk, iron: iron, bronze: br, rope: c('rope'),
         skein: c('skein'), bolt: wood, flight: c('fScarlet') });
+      /* the loader stands behind the ballista on the roof, turning with it */
+      MP.stand(F, R, 'turret', 0, 0.12, -0.75, { id: 'ballista', role: 'gunner' });
+      R.on('body');
     } else {
       castraStores(F, R, v);
       castraHornblower(F, R);
@@ -235,51 +238,19 @@ function castraStores(F, R, v) {
 /* ---- the hornblower on the roof: a legionary in a crimson cape with a shofar. Bones: blower (his feet), blower_up
    (from the waist), blower_up_head, blower_horn (shoulders, arms and horn: built raised to the lips, rested lowered) */
 function castraHornblower(F, R) {
-  const c = F.col, br = c('bronze'), tunic = c('tunic'), skin = c('skin'), leather = c('leather');
+  /* 2026-12-02: the drawn hornblower is gone; his railed post on the roof is a rider's place (MP.stand) for a real
+     person with a horn. The bones stay (the horn call's clip names them) and carry nothing. */
+  const c = F.col, br = c('bronze');
   R.bone('blower', 'body', 0, 0.99, 0.75);
   R.on('blower');
   F.cy(0, 0.04, 0, 0.42, 0.45, 0.08, c('iron'), 'metal', 'y', 14);
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; F.rod(Math.cos(a) * 0.5, 0.08, Math.sin(a) * 0.5, Math.cos(a) * 0.5, 0.95, Math.sin(a) * 0.5, 0.02, br, 'bronze'); }
   F.tor(0, 0.95, 0, 0.5, 0.025, br, 'bronze', 'y', 16);
-  for (const s of [-1, 1]) {
-    F.cb(s * 0.1, 0.47, 0, 0.14, 0.76, 0.15, c('trousers'), 'cloth');
-    F.cb(s * 0.1, 0.07, 0.04, 0.16, 0.13, 0.27, leather, 'leather');
-  }
-  F.cy(0, 0.82, 0, 0.27, 0.21, 0.3, tunic, 'cloth', 'y', 10);
+  MP.stand(F, R, 'blower', 0, 0.08, 0, { id: 'horn', role: 'rider' });
   R.bone('blower_up', 'blower', 0, 0.95, 0);
-  R.on('blower_up');
-  F.cb(0, 0.26, 0, 0.4, 0.5, 0.24, tunic, 'cloth');
-  for (let k = 0; k < 4; k++) F.cb(0, 0.12 + k * 0.1, 0.0, 0.43, 0.075, 0.27, k % 2 ? c('steel') : c('steelLt'), 'metal');
-  F.cb(0, 0.03, 0, 0.44, 0.06, 0.28, leather, 'leather');
-  F.cb(0, 0.5, 0, 0.52, 0.1, 0.27, c('steel'), 'metal');
-  R.banner({ bone: 'blower_up', kind: 'hang', x: 0, y: 0.5, z: -0.15, w: 0.5, h: 0.82, paint: { field: c('crimson') }, flutter: 0.05 });
   R.bone('blower_up_head', 'blower_up', 0, 0.56, 0.0);
-  R.on('blower_up_head');
-  F.cy(0, 0.04, 0, 0.05, 0.05, 0.08, skin, 'skin', 'y', 8);
-  F.sph(0, 0.16, 0.01, 0.1, 0.12, 0.11, skin, 'skin', 10, 7);
-  F.sph(0, 0.18, 0, 0.12, 0.11, 0.125, br, 'bronze', 12, 6, 0, TAU, 0, Math.PI * 0.55);
-  F.cb(0, 0.13, -0.11, 0.24, 0.04, 0.08, br, 'bronze', -0.5, 0, 0);
-  for (const s of [-1, 1]) F.cb(s * 0.11, 0.1, 0.05, 0.02, 0.11, 0.08, br, 'bronze');
-  IZ.crest(F, 0, 0.3, 0, 0.34, 0.13, 'across');
-  /* the horn and the arms that hold it, drawn at the lips */
   R.bone('blower_horn', 'blower_up', 0, 0.45, 0.0, 1.15, 0, 0);
-  R.on('blower_horn');
-  const M = [0, 0.27, 0.12], N = 12, P = [];
-  for (let i = 0; i <= N; i++) { const p = castraHornPt(i / N); P.push([M[0] + p[0], M[1] + p[1], M[2] + p[2]]); }
-  for (let i = 0; i < N; i++) {
-    const t = (i + 0.5) / N, r = 0.016 + 0.05 * Math.pow(t, 1.7), col = t < 0.22 ? 0x5a4630 : t < 0.3 ? 0x9a8462 : 0xd8c49a;
-    F.rod(P[i][0], P[i][1], P[i][2], P[i + 1][0], P[i + 1][1], P[i + 1][2], r, col, 'bone');
-    if (i) F.knob(P[i][0], P[i][1], P[i][2], r * 1.01, col, 'bone');
-  }
-  const e = P[N], d = [e[0] - P[N - 1][0], e[1] - P[N - 1][1], e[2] - P[N - 1][2]];
-  F.taper(e[0], e[1], e[2], d[0], d[1], d[2], 0.066, 0.1, 0.07, 0xcbb489, 'bone', 12);
-  R.point('horn_bell', 'blower_horn', e[0] + d[0], e[1] + d[1], e[2] + d[2]);
-  const hands = [[0.07, 0.25, 0.22], [-0.02, P[5][1] - 0.04, P[5][2]]];
-  for (const s of [-1, 1]) {
-    const h = hands[s > 0 ? 0 : 1], sh = [s * 0.21, 0, 0], el = [s * 0.27, -0.06, 0.16];
-    F.rod(sh[0], sh[1], sh[2], el[0], el[1], el[2], 0.055, tunic, 'cloth');
-    F.rod(el[0], el[1], el[2], h[0], h[1], h[2], 0.048, skin, 'skin');
-    F.knob(h[0], h[1], h[2], 0.05, skin, 'skin');
-  }
+  R.point('horn_bell', 'blower_horn', 0, 0.9, 0.55);
+  R.on('body');
   R.point('stamp', 'body', 0, -3.55, 1.8);
 }

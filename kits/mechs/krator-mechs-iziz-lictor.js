@@ -70,16 +70,19 @@ MECH({
     R.bone('head', 'torso', 0, 1.55, 0.04);
     R.on('head');
     F.cy(0, 0.04, 0, 0.26, 0.3, 0.14, iron, 'metal', 'y', 12);
-    F.sph(0, 0.5, 0, 0.58, 0.7, 0.58, or, 'paint', 22, 14);
-    F.tor(0, 0.26, 0, 0.55, 0.045, steel, 'metal', 'y', 22);
-    F.chb(0, 0.58, 0.47, 0.48, 0.18, 0.24, 0.05, gun, 'metal', 'x');
-    F.cb(0, 0.58, 0.595, 0.38, 0.055, 0.02, c('eye'), 'glow');
-    F.cb(0, 0.7, 0.58, 0.5, 0.04, 0.04, br, 'bronze');
+    /* the egg is sized for a seated operator of 1.9 m (hips 0.12, crown 1.07, knees forward) */
+    F.sph(0, 0.52, 0, 0.66, 0.76, 0.66, or, 'paint', 22, 14);
+    F.tor(0, 0.24, 0, 0.62, 0.045, steel, 'metal', 'y', 22);
+    F.chb(0, 0.62, 0.53, 0.5, 0.18, 0.24, 0.05, gun, 'metal', 'x');
+    F.cb(0, 0.62, 0.655, 0.4, 0.055, 0.02, c('eye'), 'glow');
+    F.cb(0, 0.74, 0.64, 0.52, 0.04, 0.04, br, 'bronze');
     for (const s of [-1, 1]) {
-      IZ.phalera(F, s * 0.575, 0.5, 0.0, s, 0, 0, 0.13);
+      IZ.phalera(F, s * 0.655, 0.52, 0.0, s, 0, 0, 0.13);
       F.cy(s * 0.32, 0.28, -0.42, 0.04, 0.04, 0.3, c('copper'), 'copper', 'y', 8, 0, 0, s * 0.3);
     }
-    IZ.crest(F, 0, 1.17, -0.02, 1.0, 0.42, 'along');
+    IZ.crest(F, 0, 1.25, -0.02, 1.0, 0.42, 'along');
+    MP.seat(F, R, 'head', 0, 0.12, -0.08, { role: 'pilot', enclosed: true, iron: iron, trim: br, lean: 0.06 });
+    R.on('head');
 
     /* ---- the ram arm (right): a hooked pauldron, a thick upper arm, the ram housing, the fist */
     R.bone('arm_r_sh', 'torso', -0.92, 1.0, 0, 0, 0, -0.14);

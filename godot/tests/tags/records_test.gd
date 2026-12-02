@@ -28,10 +28,29 @@ func _init() -> void:
 	var tags: Dictionary = root.get_meta("tags", {})
 	ok(tags.size() > 0, "tags.json read: %d records" % tags.size())
 
-	# 1. every instance of every MultiMesh carries a uid, aligned with the instances (the importer's side table)
+	# 1. every instance of every MultiMesh carries a uid, aligned with the instances (the importer's side table).
+	# An LOD-chunked item is split into the importer's cells (KratorBiome, GODOT-PLAN.md finding 16), so a node names its
+	# item (krator.item) and the item's instances it draws (krator_sel): every exported instance is drawn exactly once
 	var items: Node = root.get_node("Items")
 	var mmis := items.get_children()
-	ok(mmis.size() == d["items"].size() and mmis.size() > 0, "one MultiMesh per exported item (%d)" % mmis.size())
+	var covered := {}
+	var cover_bad := 0
+	for n in mmis:
+		var k = (n.get_meta("krator", {}) as Dictionary).get("item")
+		var sel: PackedInt32Array = n.get_meta("krator_sel", PackedInt32Array())
+		if k == null or sel.size() != (n as MultiMeshInstance3D).multimesh.instance_count:
+			cover_bad += 1
+			continue
+		for i in sel:
+			var key := "%d#%d" % [int(k), i]
+			if covered.has(key):
+				cover_bad += 1
+			covered[key] = true
+	var want_inst := 0
+	for it in d["items"]:
+		want_inst += int(it["count"])
+	ok(mmis.size() >= d["items"].size() and mmis.size() > 0 and cover_bad == 0 and covered.size() == want_inst,
+		"every exported item's instances drawn once: %d items in %d MultiMeshes, %d of %d instances (%d bad)" % [d["items"].size(), mmis.size(), covered.size(), want_inst, cover_bad])
 	var instances := 0
 	var named := 0
 	var nodes_named := 0
@@ -56,19 +75,23 @@ func _init() -> void:
 	var neg := 0
 	var seen := {}
 	var dup := 0
-	for k in d["items"].size():
+	var mats := {}   # an item's matrices, read once for all its cells
+	for n in mmis:
+		var k: int = int(n.get_meta("krator")["item"])
 		var it: Dictionary = d["items"][k]
-		var n: Node = mmis[k]
 		var set_id: String = n.get_meta("krator_record", "")
 		if not tags.has(set_id):
 			unresolved += 1
 			continue
 		var rec: Dictionary = tags[set_id]
-		var M := KData.floats(it["matrices"])
+		if not mats.has(k):
+			mats[k] = KData.floats(it["matrices"])
+		var M: PackedFloat32Array = mats[k]
 		var side: PackedStringArray = n.get_meta("krator_records")
 		var idx: PackedInt32Array = n.get_meta("krator_index")
+		var sel: PackedInt32Array = n.get_meta("krator_sel")
 		for j in side.size():
-			var o := j * 16
+			var o := sel[j] * 16
 			var want := KTags.uid(rec["class"], rec["key"], [M[o + 12], M[o + 13], M[o + 14]])
 			checked += 1
 			if want != side[j]:
@@ -87,13 +110,15 @@ func _init() -> void:
 	ok(dup == 0 and seen.size() == instances, "every instance id <set>#<index> is unique (%d ids, %d repeated)" % [seen.size(), dup])
 	# the negative of the alignment check: the side table read one row out of step stops matching
 	var shifted := 0
-	var it0: Dictionary = d["items"][0]
+	var it0: Dictionary = d["items"][int(mmis[0].get_meta("krator")["item"])]
 	var side0: PackedStringArray = mmis[0].get_meta("krator_records")
+	var sel0: PackedInt32Array = mmis[0].get_meta("krator_sel")
 	var rec0: Dictionary = tags.get(mmis[0].get_meta("krator_record", ""), {})
 	if side0.size() > 1 and rec0.size() > 0:
 		var M0 := KData.floats(it0["matrices"])
 		for j in side0.size() - 1:
-			if KTags.uid(rec0["class"], rec0["key"], [M0[j * 16 + 12], M0[j * 16 + 13], M0[j * 16 + 14]]) == side0[j + 1]:
+			var o0 := sel0[j] * 16
+			if KTags.uid(rec0["class"], rec0["key"], [M0[o0 + 12], M0[o0 + 13], M0[o0 + 14]]) == side0[j + 1]:
 				shifted += 1
 	ok(side0.size() > 1 and shifted == 0, "negative: the side table one row out of step matches no instance (%d of %d)" % [shifted, side0.size() - 1])
 

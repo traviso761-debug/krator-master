@@ -149,6 +149,11 @@ func _initialize() -> void:
 	mule_a.position = Vector3(7, 0, 0)
 	mule_b.position = Vector3(-6, 0, 4)
 	mule_b.who = "Mule 2"
+	# (a walker works only with a pilot in its seat, kmech_crew.gd: a driver who is not in the fight sits in it)
+	var driver := Node3D.new()
+	driver.name = "Driver"
+	c2f.add_child(driver)
+	walker.crew.board(driver)
 	c2f.call("add_creature", walker, "foe")
 	c2f.call("add_creature", mule_a, "party")
 	c2f.call("add_creature", mule_b, "party")

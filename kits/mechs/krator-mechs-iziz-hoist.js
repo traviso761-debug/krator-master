@@ -54,7 +54,6 @@ MECH({
     MP.crate(F, -0.55, 0.85, -1.05, 0.55, 0.35, 0.45, c('wood'), iron, 0.15);
     F.cy(0, 0.96, -1.85, 0.22, 0.22, 1.6, c('canvas'), 'cloth', 'x', 10);
     /* the rigger on top */
-    F.cb(0, 0.9, -0.95, 0.5, 0.1, 0.45, c('leather'), 'leather');
     MP.pilot(F, R, 'body', 0, 0.95, -0.95, { tunic: c('tunic'), trousers: c('trousers'), skin: c('skin'), helm: br, harness: c('leather'), crest: c('crimson'), lean: 0.05 });
     R.on('body');
     /* ---- the cab: a cage of tube round it, lamp eyes, the operator */
@@ -73,7 +72,7 @@ MECH({
     IZ.sun(F, 0, -0.32, 0.94, 0, 0, 1, 0.2);
     F.cb(0, -0.54, 0.6, 1.4, 0.12, 0.6, dk, 'metal');
     F.cb(0, -0.6, 0.35, 1.2, 0.04, 0.6, gun, 'metal');
-    MP.pilot(F, R, 'head', 0, -0.52, 0.32, { tunic: c('tunic'), trousers: c('trousers'), skin: c('skin'), helm: br, harness: c('leather'), crest: null });
+    MP.pilot(F, R, 'head', 0, -0.34, 0.32, { tunic: c('tunic'), trousers: c('trousers'), skin: c('skin'), helm: br, harness: c('leather'), crest: null });
     R.on('head');
     MP.cage(F, 0, 0.05, 0.25, 1.08, 0.95, 0.95, Math.PI / 2 - 1.25, 2.5, 0.35, 2.2, 5, 4, 0.035, tl, 'paint');
     IZ.phalerae(F, -0.72, 0.62, 0.92, 0, 0, 1, 2, 0.2, 0.07);

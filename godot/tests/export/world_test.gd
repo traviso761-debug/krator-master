@@ -67,8 +67,19 @@ func _initialize() -> void:
 			for u in side:
 				if u.length() == 8:
 					named += 1
-	ok(items.size() == d["items"].size() and inst == int(d["stats"]["instances"]) and named == inst and inst > 0,
-		"%d MultiMeshes, %d instances (the page's count: %d), %d carry a uid" % [items.size(), inst, int(d["stats"]["instances"]), named])
+	# core/export splits a merged chunk mesh into one item per range, and the importer folds one chunk's ranges back into one
+	# node (world_import.gd _lod_rows): a node's krator_rows name its items, and every exported item is a row of exactly one
+	var row_of := {}
+	var row_bad := 0
+	for n in items:
+		for r in n.get_meta("krator_rows", []):
+			if row_of.has(int(r["item"])):
+				row_bad += 1
+			row_of[int(r["item"])] = true
+	var merged := int(rep.get("lod_rows", {}).get("merged", 0))
+	ok(items.size() == d["items"].size() - merged and row_of.size() == d["items"].size() and row_bad == 0
+		and inst == int(d["stats"]["instances"]) and named == inst and inst > 0,
+		"%d MultiMeshes for %d items (%d ranges folded into their chunk's node), %d instances (the page's count: %d), %d carry a uid" % [items.size(), d["items"].size(), merged, inst, int(d["stats"]["instances"]), named])
 
 	# 2. each uid recomputed in GDScript from the instance's translation as world.glb stores it (read here on its own)
 	var bytes := FileAccess.get_file_as_bytes(CASE + "world.glb")
@@ -82,47 +93,64 @@ func _initialize() -> void:
 	var neg_same := 0
 	var unresolved := 0
 	var misplaced := 0
+	var mm_neg := 0
+	var mm_caught := 0
 	var worst_pos := 0.0
-	for k in items.size():
-		var n: MultiMeshInstance3D = items[k]
-		var it: Dictionary = d["items"][k]
+	for n0 in items:
+		var n: MultiMeshInstance3D = n0
 		var set_id: String = n.get_meta("krator_record", "")
 		if not tags.has(set_id):
 			unresolved += 1
 			continue
 		var rec: Dictionary = tags[set_id]
-		var node: Dictionary = J["nodes"][_node_index(J, str(it["glb"]["node"]))]
-		var T := _acc(J, bytes, bin0, int(node["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]["TRANSLATION"]))
 		var side: PackedStringArray = n.get_meta("krator_records")
 		# the instance as Godot will draw it, read from the MultiMesh's buffer (headless, the dummy renderer keeps the
 		# buffer but answers get_instance_transform with the identity): rows of the 3x4, then colour, then custom data
 		var mm: MultiMesh = n.multimesh
 		var buf := mm.buffer
 		var stride := 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
-		for j in side.size():
-			var p := [T[j * 3], T[j * 3 + 1], T[j * 3 + 2]]
-			checked += 1
-			if KTags.uid(rec["class"], rec["key"], p) != side[j]:
-				differ += 1
-			if j % 40 == 0:   # the negative: 20 cm off, another uid
-				neg += 1
-				if KTags.uid(rec["class"], rec["key"], [p[0] + 0.2, p[1], p[2]]) == side[j]:
-					neg_same += 1
-			# the instance Godot draws stands where the record says
-			var g := n.position + Vector3(buf[j * stride + 3], buf[j * stride + 7], buf[j * stride + 11])
-			var e: float = (g - Vector3(p[0], p[1], p[2])).length()
-			worst_pos = max(worst_pos, e)
-			if e > 1e-4:
-				misplaced += 1
+		# each of the node's rows is one exported item, its instances from row["from"] in the node's buffer and side table
+		for row in n.get_meta("krator_rows"):
+			var it: Dictionary = d["items"][int(row["item"])]
+			var node: Dictionary = J["nodes"][_node_index(J, str(it["glb"]["node"]))]
+			var T := _acc(J, bytes, bin0, int(node["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]["TRANSLATION"]))
+			var from := int(row["from"])
+			for jj in int(row["count"]):
+				var j := from + jj
+				var p := [T[jj * 3], T[jj * 3 + 1], T[jj * 3 + 2]]
+				checked += 1
+				if KTags.uid(rec["class"], rec["key"], p) != side[j]:
+					differ += 1
+				if j % 40 == 0:   # the negative: 20 cm off, another uid
+					neg += 1
+					if KTags.uid(rec["class"], rec["key"], [p[0] + 0.2, p[1], p[2]]) == side[j]:
+						neg_same += 1
+				# the instance Godot draws stands where the record says
+				var lv := Vector3(buf[j * stride + 3], buf[j * stride + 7], buf[j * stride + 11])
+				var g := n.position + lv
+				var e: float = (g - Vector3(p[0], p[1], p[2])).length()
+				worst_pos = max(worst_pos, e)
+				# 0.1 mm, or float32's own step where it is coarser: an LOD-chunked item's node stands at its chunk's centre
+				# (world_import.gd _lod) and its instances are kept about it, so the drawn point is two float32 roundings
+				# (the offset, up to a few km, and the sum), half a step each per axis: 0.12 mm past 1024 m
+				var tol := maxf(1e-4, 0.8661 * (_ulp(lv.abs()[lv.abs().max_axis_index()]) + _ulp(g.abs()[g.abs().max_axis_index()])))
+				if e > tol:
+					misplaced += 1
+				if jj == 0:   # the negative: drawn 1 mm off, the tolerance does not cover it
+					mm_neg += 1
+					if ((g + Vector3(1e-3, 0.0, 0.0)) - Vector3(p[0], p[1], p[2])).length() > tol:
+						mm_caught += 1
 	ok(unresolved == 0, "every MultiMesh's item set resolves in the registry (%d unresolved)" % unresolved)
 	ok(checked == inst and differ == 0, "every uid recomputed in GDScript from world.glb's TRANSLATION matches: %d checked, %d differ" % [checked, differ])
 	ok(neg > 0 and neg_same == 0, "negative: 20 cm off, %d sampled instances all get another uid (%d kept it)" % [neg, neg_same])
-	ok(misplaced == 0, "every drawn instance stands at its record's position (worst %s m)" % str(worst_pos))
+	ok(misplaced == 0, "every drawn instance stands at its record's position (worst %s m; tolerance 0.1 mm or float32's step there)" % str(worst_pos))
+	ok(mm_neg > 0 and mm_caught == mm_neg, "negative: drawn 1 mm off, %d of %d sampled instances are caught" % [mm_caught, mm_neg])
 	var shifted := 0
 	var side0: PackedStringArray = items[0].get_meta("krator_records")
 	var rec0: Dictionary = tags.get(items[0].get_meta("krator_record", ""), {})
-	var T0 := _acc(J, bytes, bin0, int(J["nodes"][_node_index(J, str(d["items"][0]["glb"]["node"]))]["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]["TRANSLATION"]))
-	for j in side0.size() - 1:
+	var row0: Dictionary = items[0].get_meta("krator_rows")[0]
+	var T0 := _acc(J, bytes, bin0, int(J["nodes"][_node_index(J, str(d["items"][int(row0["item"])]["glb"]["node"]))]["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]["TRANSLATION"]))
+	for j in mini(side0.size(), int(row0["count"])) - 1:
 		if KTags.uid(rec0["class"], rec0["key"], [T0[j * 3], T0[j * 3 + 1], T0[j * 3 + 2]]) == side0[j + 1]:
 			shifted += 1
 	ok(side0.size() > 1 and shifted == 0, "negative: the side table read one row out of step matches no instance (%d of %d)" % [shifted, side0.size() - 1])
@@ -233,6 +261,11 @@ func _initialize() -> void:
 	quit(1 if fails else 0)
 
 
+# float32's step (one unit in the last place) at |x|
+static func _ulp(x: float) -> float:
+	return pow(2.0, floor(log(maxf(absf(x), 1e-30)) / log(2.0)) - 23.0)
+
+
 static func _node_index(J: Dictionary, name: String) -> int:
 	var nodes: Array = J["nodes"]
 	for i in nodes.size():
@@ -250,7 +283,8 @@ static func _acc(J: Dictionary, bytes: PackedByteArray, bin0: int, ix: int) -> P
 
 
 # GODOT-PLAN.md finding 16: the rift tile (krator-biome JSON route, whose convention has no lod entry, so the 150 m default
-# applies) is 175 item nodes and 47 bucket nodes over 12 cells; a 75 m cell must split it finer, and the cell comes back.
+# applies) is 191 item nodes and 42 bucket nodes over 11 cells (175, 47 and 12 on the export of 2026-10-12, before the rift
+# kit's rebuild re-ranged its LOD chunks: 53 items, 8 buckets); a 75 m cell must split it finer, and the cell comes back.
 func _rift_cells() -> void:
 	var path := "res://data/rift/biome.json"
 	if not FileAccess.file_exists(path):
@@ -284,6 +318,6 @@ func _rift_cells() -> void:
 		b.free()
 		DirAccess.remove_absolute(tmp)
 	print("rift cell counts (items, buckets, cells): ", counts)
-	ok(counts[150.0] == [175, 47, 12], "rift at cell 150: 175 item nodes, 47 bucket nodes, 12 cells (finding 16): %s" % [counts[150.0]])
+	ok(counts[150.0] == [191, 42, 11], "rift at cell 150: 191 item nodes, 42 bucket nodes, 11 cells (finding 16): %s" % [counts[150.0]])
 	ok(counts[75.0][0] > counts[150.0][0] and counts[75.0][2] > counts[150.0][2], "negative: a 75 m cell gives more nodes and cells: %s" % [counts[75.0]])
 	KratorBiome.cell = KratorBiome.CELL

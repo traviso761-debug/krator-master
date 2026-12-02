@@ -1700,15 +1700,19 @@ function loadMechStyleCollection(colId, srcFile, globalSym, genTexDir) {
 
       // Shift down slightly only if IK planted feet left any tiny float > 2cm
       const m0 = measureParts(outParts);
+      let dy = 0;
       if (Math.abs(m0.minY) > 0.03 && !E.key.includes('wasp') && !E.key.includes('haloed')) {
-        const dy = -m0.minY;
+        dy = -m0.minY;
         for (const pt of outParts) {
           const pa = pt.geo.attributes.position.array;
           for (let i = 1; i < pa.length; i += 3) pa[i] += dy;
         }
       }
       const fixtures = extractEmissiveFixtures(outParts, 6);
-      return { parts: outParts, deckY: 0, draft: 0, fixtures };
+      // the places aboard (KratorMechs.seats: pilot, rider, gunner) in the piece's space (the same shift), for KMechCrew
+      const seats = (typeof API.seats === 'function' ? API.seats(grp) : []).map(q => ({ id: q.id, role: q.role, pose: q.pose, bone: q.bone,
+        enclosed: !!q.enclosed, at: [r3(q.at[0]), r3(q.at[1] + dy), r3(q.at[2])], ry: r3(q.ry), board: [r3(q.board[0]), 0, r3(q.board[2])] }));
+      return { parts: outParts, deckY: 0, draft: 0, fixtures, seats };
     };
   }
 
@@ -2723,6 +2727,7 @@ async function run() {
             bounds: [m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ],
             tris: m.tris,
             fixtures: built.fixtures || [],
+            seats: built.seats || [],
             surfaces: surfSummaries
           };
         }

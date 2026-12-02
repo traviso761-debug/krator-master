@@ -277,6 +277,19 @@ library surface is a shader, so since 2026-11-23 the library has its own, by sur
 | `coursing` | `lib/coursing` | none yet: the TEX kind `coursing` (`core/materials/PLAN.md`, "From spiderbench") waits for its pilot, Voth's canton walls (the Voth branch's) | `coursing` {courseH, blockW, slide, joint, tone, seed} | none yet |
 | `water` | `lib/water` | `core/water/50-core-water-draw.js` `WATER.glsl` and `WATER.draw` | core/export's `water` section | `water` |
 | `anim` | `lib/anim` | `core/biome/35-core-anim.js` `BIO.animHook`: fauna on a path (orbit, flit), walkers' legs, flapping wings, billboard motes | `options`; per instance `aP0.w` (COLOR.a) and `aP1` (INSTANCE_CUSTOM) | `anim`, `anim_add` |
+| `atmos-cloudshade` | `lib/atmos-cloudshade` (the generated `atmos_cloudshade`) | the KHOOK layer `atmos-cloudshade-<porosity>`: `ATMOS.cloudShade` (`core/atmos/host/89-atmos-h-skyhost.js`), on the biome core's lit materials since V8 | `hookLayers` (the porosity) | `terrain`, `grass_sward`; owed: foliage, bark, library, the rain's darkening |
+| `atmos-heightfog` | `lib/atmos-heightfog` (empty by design) | the KHOOK layer `atmos-heightfog`: `ATMOS.heightFog` (`core/atmos/host/89-atmos-j-heightfog.js`) | none | the Environment's fog and `KAir`'s mist, no per-material code; owed: the page's settings by number |
+| `khorizon` | `lib/khorizon` | the KHOOK layer `khorizon`: `KHORIZON.shade` (`core/terrain/host/45-core-horizon-shade.js`) | none | `terrain`, `grass_sward`; owed: foliage, bark, library |
+| `lodfade` | `lib/lodfade` (empty by design: `lib/lod`'s `klod` draws it) | the KHOOK layer `lodfade`: `BIO.lodFade` (`core/biome/20-core-kit.js`) | the item's `lod` | `foliage`, `bark`, `visibility_range_fade_mode`; owed: the library surface |
+| `ground-ao` | `lib/ground-ao` (the term, unused) | `BIO._groundHook` (`core/biome/30-core-foliage.js`, M4), named by its mark `userData.grHook` | per instance `aGrY` (not exported yet) | none yet (a documented no-op) |
+
+Since 2026-11-24 `core/biome/42-core-export.js` names a material's KHOOK layers (`core/shader/06-core-khook.js`) instead of
+calling every hooked material `unnamed`: the record's `hook` is its biome kind, then the biome core's own page-slot hooks
+by their marks (`ground-ao`, `bio-fade`), then each layer less its parameter, `+`-joined; `hookLayers` keeps the layers'
+whole names. Only a hook in the page's own slot that nothing names is still `unnamed` (and `bio-fade` has no entry
+here: no page sets `BIO.FADE`, so an export carrying it is reported unknown until one does). An alpha-to-coverage leaf card
+(B4) carries `alphaToCoverage` and its cut-off `alphaCut` beside the page's 0.02 `alphaTest`; `KratorBiome.leaf_cut`
+gives `foliage.gdshader` the cut-off as its scissor (with `ALPHA_ANTIALIASING_EDGE`, Godot's alpha-to-coverage).
 
 What it proves: `tests/shaders/library_test.gd` (the table, the resolution, the sedesert case's ground and pond),
 `tests/water/water_test.gd` (KWater equals WATER to 1e-14 m), `tests/shaders/library_gpu_check.gd` (every include

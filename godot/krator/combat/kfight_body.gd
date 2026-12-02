@@ -78,6 +78,14 @@ func stop() -> void:
 
 func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 	var vel := Vector3.ZERO
+	if has_meta("krator_aboard"):
+		# (aboard a walker, kmech_crew.gd: it sits where its seat carries it, every way the walker turns and pitches)
+		moving = false
+		if holder != null and is_instance_valid(holder) and holder.is_inside_tree() and is_inside_tree():
+			holder.global_transform = global_transform
+		if fig != null and not (pose_by.is_valid() and bool(pose_by.call(self, vel, dt))):
+			fig._process(clampf(dt, 0.0, 0.05))
+		return
 	if not slaved and not path.is_empty():
 		var goal: Vector3 = path[0]
 		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)

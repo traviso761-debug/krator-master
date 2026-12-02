@@ -3,98 +3,53 @@
   "station": "valley",
   "page": "biomes/oidong/dist/oidong.html",
   "box": [
-    1576,
-    -192,
-    2056,
-    288
+    -232,
+    376,
+    248,
+    856
   ],
   "hero_view": {
-    "name": "The headwall from the plunge pool",
+    "name": "The raked flats",
     "pos": [
-      1658,
-      1945.28,
-      -5.56
+      -116,
+      1933.25,
+      726.42
     ],
     "target": [
-      2080,
-      2380.98,
-      142.75
+      210,
+      1921.77,
+      444.42
     ],
-    "agl": 14,
+    "agl": 9,
     "wet": false
   },
   "views": [
     {
-      "name": "The moss garden",
+      "name": "The raked flats",
       "pos": [
-        1650,
-        1933.04,
-        100
+        -116,
+        1933.25,
+        726.42
       ],
       "target": [
-        1668.12,
-        1935.18,
-        53.4
+        210,
+        1921.77,
+        444.42
       ],
-      "agl": 2,
-      "wet": false
-    },
-    {
-      "name": "The marble grove",
-      "pos": [
-        1760.53,
-        1934.11,
-        123.23
-      ],
-      "target": [
-        1750.55,
-        1942.83,
-        103.63
-      ],
-      "agl": 2.7,
-      "wet": false
-    },
-    {
-      "name": "Moss-ball trees",
-      "pos": [
-        1772.32,
-        1934.11,
-        102.88
-      ],
-      "target": [
-        1758.28,
-        1938.21,
-        110.55
-      ],
-      "agl": 2.57,
-      "wet": false
-    },
-    {
-      "name": "The headwall from the plunge pool",
-      "pos": [
-        1658,
-        1945.28,
-        -5.56
-      ],
-      "target": [
-        2080,
-        2380.98,
-        142.75
-      ],
-      "agl": 14,
+      "agl": 9,
       "wet": false
     }
   ],
   "stats": {
-    "items": 40,
-    "instances": 86997,
+    "items": 41,
+    "instances": 33878,
     "buckets": 9,
-    "triangles": 927881,
+    "triangles": 284731,
     "materials": 49,
     "textures": 41,
-    "records": 500,
+    "records": 524,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-11-27"
+  "exported": "2026-12-02"
 }

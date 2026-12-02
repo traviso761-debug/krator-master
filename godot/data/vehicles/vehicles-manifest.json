@@ -4,7 +4,7 @@
   "collectionCount": 10,
   "totalPieces": 1295,
   "totalPrototypes": 1295,
-  "totalTris": 4242761,
+  "totalTris": 4235269,
   "order": [
     "ringsea",
     "port-ships",
@@ -2054,7 +2054,7 @@
       "blurb": "All 31 articulated Ancient keepers/feigners, Iziz legionary war-walkers, and Stalker hunters across 42 variants, posed in grounded IK stance with chipped livery plate, greasy steel joints, bronze trim, and painted legion banners.",
       "pieceCount": 31,
       "protoCount": 31,
-      "totalTris": 254706,
+      "totalTris": 247214,
       "bytes": 0,
       "cultures": [
         "ancient",
@@ -2524,7 +2524,7 @@
           ],
           "waterline": false,
           "airH": 8.2,
-          "tris": 9684,
+          "tris": 9156,
           "bounds": [
             -2.776,
             0,
@@ -2559,7 +2559,7 @@
           ],
           "waterline": false,
           "airH": 7.059,
-          "tris": 9548,
+          "tris": 9020,
           "bounds": [
             -2.202,
             0,
@@ -2594,7 +2594,7 @@
           ],
           "waterline": false,
           "airH": 7.729,
-          "tris": 14350,
+          "tris": 13854,
           "bounds": [
             -1.696,
             0,
@@ -2661,7 +2661,7 @@
           ],
           "waterline": false,
           "airH": 6.965,
-          "tris": 9876,
+          "tris": 9380,
           "bounds": [
             -1.892,
             0,
@@ -2696,7 +2696,7 @@
           ],
           "waterline": false,
           "airH": 5.097,
-          "tris": 6692,
+          "tris": 6900,
           "bounds": [
             -1.947,
             0,
@@ -2731,7 +2731,7 @@
           ],
           "waterline": false,
           "airH": 6.273,
-          "tris": 12326,
+          "tris": 11798,
           "bounds": [
             -1.819,
             0,
@@ -2765,7 +2765,7 @@
           ],
           "waterline": false,
           "airH": 5.412,
-          "tris": 11106,
+          "tris": 10578,
           "bounds": [
             -1.184,
             -0.017,
@@ -2800,7 +2800,7 @@
           ],
           "waterline": false,
           "airH": 6.734,
-          "tris": 7710,
+          "tris": 7182,
           "bounds": [
             -1.748,
             -0.005,
@@ -2834,7 +2834,7 @@
           ],
           "waterline": false,
           "airH": 6.819,
-          "tris": 19452,
+          "tris": 18416,
           "bounds": [
             -2.575,
             -0.014,
@@ -2860,7 +2860,7 @@
           "blurb": "A pile breaker, tall as a gatehouse, with one arm a ram and a fist of iron. It walks before the column as a lictor walks before a magistrate, the fasces on its back.",
           "w": 3.312,
           "d": 2.556,
-          "h": 6.904,
+          "h": 6.984,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -2868,14 +2868,14 @@
             "Column Head"
           ],
           "waterline": false,
-          "airH": 6.904,
-          "tris": 7136,
+          "airH": 6.984,
+          "tris": 7344,
           "bounds": [
             -1.813,
             0,
             -1.195,
             1.499,
-            6.904,
+            6.984,
             1.361
           ]
         },
@@ -2904,7 +2904,7 @@
           ],
           "waterline": false,
           "airH": 7.254,
-          "tris": 10144,
+          "tris": 9616,
           "bounds": [
             -2.385,
             0,
@@ -2938,7 +2938,7 @@
           ],
           "waterline": false,
           "airH": 4.225,
-          "tris": 13628,
+          "tris": 13100,
           "bounds": [
             -2.656,
             -0.015,
@@ -2972,7 +2972,7 @@
           ],
           "waterline": false,
           "airH": 5.821,
-          "tris": 5380,
+          "tris": 5588,
           "bounds": [
             -1.008,
             0,
@@ -3006,7 +3006,7 @@
           ],
           "waterline": false,
           "airH": 5.699,
-          "tris": 17588,
+          "tris": 17060,
           "bounds": [
             -1.594,
             0.006,
@@ -3041,7 +3041,7 @@
           ],
           "waterline": false,
           "airH": 7.214,
-          "tris": 9100,
+          "tris": 9308,
           "bounds": [
             -2.404,
             0,
@@ -3075,7 +3075,7 @@
           ],
           "waterline": false,
           "airH": 16.421,
-          "tris": 15238,
+          "tris": 13166,
           "bounds": [
             -4.018,
             -0.022,

@@ -30,7 +30,7 @@ const CELL_MAX := 256.0
 const CELL_TRIS := 800                # the triangles a cell should hold on average: what a node and its draw are worth
 const MAX_NODES := 12000              # new nodes one call of split_items may make
 # per-instance side tables a node may carry: sliced with the instances (krator/world_import.gd, kinteriors_light.gd)
-const TABLES := ["krator_records", "krator_index", "krator_owners", "furn_pts"]
+const TABLES := ["krator_records", "krator_index", "krator_owners", "furn_pts", "krator_sel"]
 const LOD_INC := '#include "res://shaders/lib/lod.gdshaderinc"'
 
 static var _rowless := {}      # a shader -> the shader a cell draws on (its K_LOD_OFF twin, or itself)

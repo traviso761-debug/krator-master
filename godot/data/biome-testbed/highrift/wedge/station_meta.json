@@ -41,15 +41,15 @@
     }
   ],
   "stats": {
-    "items": 5,
-    "instances": 8981,
+    "items": 8,
+    "instances": 15790,
     "buckets": 0,
     "triangles": 0,
-    "materials": 5,
-    "textures": 3,
-    "records": 6,
+    "materials": 7,
+    "textures": 5,
+    "records": 9,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-11-27"
+  "exported": "2026-12-02"
 }

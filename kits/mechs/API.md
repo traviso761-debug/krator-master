@@ -27,6 +27,8 @@ KratorMechs.state(group)      // { mode, attacking, attackT, phase, walkW, stepp
 KratorMechs.speed(group)      // m/s: move the group at this while walking and the planted feet do not slide
 KratorMechs.feet(group)       // [{ name, planted, pos }] footprints, world
 KratorMechs.point(group, name)// a named point (muzzle, blade tip) in world, [x, y, z]
+KratorMechs.seats(group)      // the places aboard, now: [{ id, role ('pilot' | 'rider' | 'gunner'), pose ('sit' | 'stand'),
+                              //   bone, enclosed, at: [x,y,z], ry, board: [x,y,z] the ground spot beside it to climb on from }]
 KratorMechs.reset(group)      // standing, feet re-planted where the group now is
 KratorMechs.lights(group, on) // eye slits, lamps (the glow material)
 KratorMechs.projectile(kind)  // a THREE.Group to fly: 'bolt' (1.5 m), 'harpoon' (2.6 m, barbed), 'barb' (1 m, the Stalkers'), 'rivet' (glowing slug),
@@ -70,7 +72,7 @@ bones: [names], legs: [{ name, L1, L2, knee, splay, ankleH, rest }], points: { n
 
 Bone names a host can rely on: `body` (the pelvis or hull), `torso` and `head` where there is one, `arm_l_sh/_el/_wr`
 and `arm_r_*` on the arms, `leg_<n>_yaw/_hip/_knee/_ankle` per leg (`leg_l`, `leg_r`; `leg_fl`, `leg_fr`, `leg_rl`,
-`leg_rr`), `<bone>_pilotHead` for each pilot.
+`leg_rr`), `<bone>_pilotHead` for each pilot's seat (it carries nothing since 2026-12-02; kept for the idle's head turn).
 
 ## The entry
 
@@ -99,3 +101,21 @@ MECH({
 Keys are offsets from the rest pose (`b` Euler YXZ radians, `s` metres in the parent's frame, `sc` a scale; a bone
 missing from a key is at rest). Eases: `s` smooth, `l` linear, `i` in (a blow), `o` out, `b` overshoot. Speed is
 `stride / (duty * period)`.
+
+## Seats: no one drawn aboard (2026-12-02)
+
+The walkers carry no drawn pilot, legionaries or hornblower any more: a real person (core/charactermodels; in Godot
+`KMechCrew`, `godot/krator/combat/kmech_crew.gd`) climbs on, sits or stands, and climbs off. Each place is a record on the
+rig (`R.seat`, drawn by `MP.seat` for a seat, recorded by `MP.stand` for a post), with a point `seat_<id>`:
+
+- `MP.seat(F, R, bone, x, y, z, { id, role, enclosed, iron, trim, harness, lean, levers })`: a pan with a back, a foot bar
+  and (a pilot's) two drive levers, the pan's top at (x, y, z) facing +z; room is kept for a 1.75-1.9 m person (hips to
+  crown 0.95 m, knees 0.5 m ahead). `MP.pilot` (the old name) draws a pilot's seat where the drawn pilot sat.
+- `MP.stand(F, R, bone, x, y, z, { id, role, ry })`: a post on a gallery or a roof (the Turris' galleries and ballistae,
+  the Castra's ballista and its horn post).
+- Every walker whose tags name a pilot has a pilot's seat; one with `pilot: 'none'` has none; none has more places
+  than its `crew` (`tests/test-seats.js`). The Lictor's head pod was enlarged to hold its operator.
+- `tools/vehicles_pack.py` writes each prototype's `seats` (piece space) into `mechs.glb.json`.
+
+The rule in the game (the owner, 2026-12-02): a walker works only while a pilot who can act sits in a pilot's seat. A pilot
+killed or knocked out, paralysed or in stasis leaves it standing dead until another person takes the seat.
