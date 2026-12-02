@@ -16,19 +16,19 @@ const SCABLANDS={};
   {key:'sprayfern',name:'Spray fern',travel:'spores',items:['fernA','fernB'],
    tags:Object.assign(K('temperate','semiarid','yes',['BSk','Csa']),{harvest:HV('none',[],true,'In the seeps at the foot of the dry falls, where its spray once fell: the only fern for a hundred kilometres; frond poultice cools burns.')})},
   {key:'basaltstonecrop',name:'Coulee stonecrop',travel:'seed',items:['scStonecrop'],
-   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BWk','BSh']),{harvest:HV('none',['leaf'],true,'Fleshy bronze-green rosettes wedged in columnar basalt joints; juicy acid leaves quench thirst and soothe scrapes.')})},
+   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BSh','BWh']),{harvest:HV('none',['leaf'],true,'Fleshy bronze-green rosettes wedged in columnar basalt joints; juicy acid leaves quench thirst and soothe scrapes.')})},
   {key:'erraticshade',name:'Erratic shade-moss',travel:'spores',items:['scShadeMoss'],
    tags:Object.assign(K('temperate','semiarid','no',['BSk','Csa']),{harvest:HV('none',[],true,'Velvet moisture-trapping cushions tucked into the north shadow of dam-concrete and basalt erratics; absorbent wound dressing.')})},
   {key:'alkalicrust',name:'Alkali glasswort',travel:'seed',items:['scGlasswort'],
-   tags:Object.assign(K('temperate','arid..semiarid','both',['BSk','BSh','BWk']),{harvest:HV('none',['shoot'],false,'Jointed crimson-tipped succulent ringing the plunge lake\'s white alkali rim; salty shoots eaten pickled, ash yields soda flux.','reagent')})},
+   tags:Object.assign(K('temperate','arid..semiarid','both',['BSk','BSh','BWh']),{harvest:HV('none',['shoot'],false,'Jointed crimson-tipped succulent ringing the plunge lake\'s white alkali rim; salty shoots eaten pickled, ash yields soda flux.','reagent')})},
   {key:'cataractliver',name:'Cataract liverwort',travel:'spores',items:['scLiverwort'],
    tags:Object.assign(K('temperate','semiarid','yes',['BSk','Csa']),{harvest:HV('none',[],true,'Dark emerald scalloped ribbons on dripping basalt shelves below the dry falls; steeped as a bitter fever-tea and green dye.')})},
   {key:'scourthistle',name:'Scour thistle',travel:'seed',items:['scThistle'],
-   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BSh','BWk']),{harvest:HV('fibre (bast cordage)',['root'],true,'Spiny silver-veined rosettes on flood-gravel bars; taproots roasted for winter fare and stems retted for tough cordage.')})},
+   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BSh','BWh']),{harvest:HV('fibre (bast cordage)',['root'],true,'Spiny silver-veined rosettes on flood-gravel bars; taproots roasted for winter fare and stems retted for tough cordage.')})},
   {key:'kolkmint',name:'Kolk pennyroyal',travel:'seed',items:['scMint'],
    tags:Object.assign(K('temperate','semiarid','yes',['BSk','BSh','Csa']),{harvest:HV('none',['leaf'],true,'Aromatic creeping herb carpeting damp mud collars of receding potholes; brewed as tea and rubbed on skin as a gnat repellent.')})},
   {key:'rebarlichen',name:'Rust-crust lichen',travel:'spores',items:['scRustLich'],
-   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BWk','BSh']),{harvest:HV('none',[],false,'Iron-orange crustose rosettes thriving on rusted rebar and weathered concrete of dam erratics; scraped for fast rust-orange textile dye.')})},
+   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BSh','BWh']),{harvest:HV('none',[],false,'Iron-orange crustose rosettes thriving on rusted rebar and weathered concrete of dam erratics; scraped for fast rust-orange textile dye.')})},
   {key:'floodrush',name:'Bar-trough rush',travel:'seed',items:['scBarRush'],
    tags:Object.assign(K('temperate','semiarid','both',['BSk','BSh']),{harvest:HV('thatch (and basketry)',[],false,'Dense olive-tan reed clumps in silt troughs between giant flood-current ripples; woven into baskets, fish traps and lamp wicks.')})},
   {key:'ledgebell',name:'Cliff-ledge harebell',travel:'seed',items:['scLedgeBell'],
@@ -36,11 +36,11 @@ const SCABLANDS={};
   {key:'potholecress',name:'Pothole cress',travel:'seed',items:['scCress'],
    tags:Object.assign(K('temperate','semiarid','yes',['BSk','BSh','Csa']),{harvest:HV('none',['leaf','seed'],false,'Peppery pale-green emergent tufts in shallow rainwater pockets at pothole margins; gathered as salad greens and mustard-hot seed.')})},
   {key:'screebroom',name:'Talus broom',travel:'seed',items:['scBroom'],
-   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BWk','BSh']),{harvest:HV('fuel (hot brushwood)',[],false,'Low green-twigged shrubs gripping basalt talus under coulee rims; burns clean and hot as campfire fuel and binds into stiff brooms.')})},
+   tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','BSh','BWh']),{harvest:HV('fuel (hot brushwood)',[],false,'Low green-twigged shrubs gripping basalt talus under coulee rims; burns clean and hot as campfire fuel and binds into stiff brooms.')})},
   {key:'interbedthyme',name:'Red-bed thyme',travel:'seed',items:['scThyme'],
    tags:Object.assign(K('temperate','arid..semiarid','no',['BSk','Csa','BSh']),{harvest:HV('none',['leaf'],true,'Woody mats of fragrant grey-green leaves spilling over ochre-red volcanic interbeds; culinary herb and antiseptic wash.')})},
   {key:'calichecup',name:'Caliche cup-fungus',travel:'spores',items:['scCaliche'],
-   tags:Object.assign(K('temperate','semiarid','no',['BSk','BWk']),{harvest:HV('none',[],false,'Chalk-rimmed earthen cups fruiting in damp silt cracks under erratic boulders; spore powder used as pale mineral paint binder.','reagent')})}
+   tags:Object.assign(K('temperate','semiarid','no',['BSk','BSh']),{harvest:HV('none',[],false,'Chalk-rimmed earthen cups fruiting in damp silt cracks under erratic boulders; spore powder used as pale mineral paint binder.','reagent')})}
  ];
  SCABLANDS.PLANTS={};SCABLANDS.byKey={};
  SCABLANDS.SPECIES.forEach((S,i)=>{S.i=i;SCABLANDS.PLANTS[S.key]=S;SCABLANDS.byKey[S.key]=S;});

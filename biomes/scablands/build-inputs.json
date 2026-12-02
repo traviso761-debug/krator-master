@@ -59,7 +59,7 @@
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
     "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
     "biomes/scablands/src/45b-host-stage.js": "9500a434c1c3278fe6d80c3cb221283981f10059d08f4f6bb4ff09f88cd44623",
-    "biomes/scablands/src/71-biome-scablands-species.js": "ba10deb96cbd8b64712074d1c67aa0a94756a9d268cd93105d31580836a153a2",
+    "biomes/scablands/src/71-biome-scablands-species.js": "64c97b30d1bf9cf6fc04cf6c1c1aa621e23172b46ea70e1a99b883d624850f46",
     "biomes/scablands/src/72-biome-scablands-pools.js": "b60aee97d9b73fe73fed8c466ef9388f497cce60f6164f25902f967e964f13b1",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
     "biomes/scablands/src/87a-host-pools.js": "e802e23ac1effedb137a43fb403296ffbe1c904b3495713de691fc1906f1b46f",
@@ -176,10 +176,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/scablands/dist/coulee.html": "71230d251fda02c053547164398e5dc592ea198e4bc62a1a4f2c32c832543786"
+    "biomes/scablands/dist/coulee.html": "0bb32d540ea84d418660881b4d0b8e811aa354e53e8bd51813a0fb76db28c047"
    },
    "outputs_raw": {
-    "biomes/scablands/dist/coulee.html": "71230d251fda02c053547164398e5dc592ea198e4bc62a1a4f2c32c832543786"
+    "biomes/scablands/dist/coulee.html": "0bb32d540ea84d418660881b4d0b8e811aa354e53e8bd51813a0fb76db28c047"
    }
   },
   "build.py --station highline": {
@@ -241,7 +241,7 @@
     "biomes/scablands/PORT.md": "7bd9c0ecd7476ec08e9985de0ef59f41704b759498d92e3519e256ee16f90f8b",
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
     "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
-    "biomes/scablands/src/71-biome-scablands-species.js": "ba10deb96cbd8b64712074d1c67aa0a94756a9d268cd93105d31580836a153a2",
+    "biomes/scablands/src/71-biome-scablands-species.js": "64c97b30d1bf9cf6fc04cf6c1c1aa621e23172b46ea70e1a99b883d624850f46",
     "biomes/scablands/src/72-biome-scablands-pools.js": "b60aee97d9b73fe73fed8c466ef9388f497cce60f6164f25902f967e964f13b1",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
     "biomes/scablands/src/87a-host-pools.js": "e802e23ac1effedb137a43fb403296ffbe1c904b3495713de691fc1906f1b46f",
@@ -431,7 +431,7 @@
     "biomes/scablands/PORT.md": "7bd9c0ecd7476ec08e9985de0ef59f41704b759498d92e3519e256ee16f90f8b",
     "biomes/scablands/build.py": "1ade766c8d6b53e0ca06cb2c1195daf15e3764bcbc7dbccbe3e7bd4e4d42445d",
     "biomes/scablands/page-packs.json": "6b5b0576db5ed6a5bde8585b0ec337fbc8676f20de48cb43fd35e3492e1f4c01",
-    "biomes/scablands/src/71-biome-scablands-species.js": "ba10deb96cbd8b64712074d1c67aa0a94756a9d268cd93105d31580836a153a2",
+    "biomes/scablands/src/71-biome-scablands-species.js": "64c97b30d1bf9cf6fc04cf6c1c1aa621e23172b46ea70e1a99b883d624850f46",
     "biomes/scablands/src/72-biome-scablands-pools.js": "b60aee97d9b73fe73fed8c466ef9388f497cce60f6164f25902f967e964f13b1",
     "biomes/scablands/src/87-host-erratics.js": "2796b4b11c9fc10718edbc76be56d4e69768d3aa671345e0918765d9a314949e",
     "biomes/scablands/src/87a-host-pools.js": "e802e23ac1effedb137a43fb403296ffbe1c904b3495713de691fc1906f1b46f",
