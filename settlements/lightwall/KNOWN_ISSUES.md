@@ -105,15 +105,14 @@
 
 ## Open
 
-- [ ] **`world-ground` fails on the bake's own tolerance** (since the region's relief came in; Stage 8 verify 2026-11-30 and
-      2026-12-01: the bake vs WORLD.H at 16 m max 39.2 m, mean 0.61; the check asks under 3 and 0.5). Every other part of the
-      check holds (the edge 0.000 m, the patch 0.000 m, the lake 1,315.05 m). The region's ground round the pin now has
-      near-vertical steps no grid holds: 42 m within 2 m at -328,014,168,865 (on the cliff coast's land side, 46 m from the
-      shore) and 88 m within 4 m at -328,244,169,394 (under the lake, 240 m out). They are not the coast's shaping, the
-      benches, the landform records, the erosion filter or the region's hook (each turned off in node moves them by under 2
-      m). Finer grids (2026-12-01, node): 16 m at minWave 24 max 39.4, mean 0.54; 8 m max 33.3, mean 0.29; 4 m max 29.3, mean
-      0.15. So a finer bake passes the mean (8 m, 4x the data) but no cell passes the max: the check's max (or the land's
-      steps) is Lightwall's and the region's call, not a bake fault.
+- [x] **`world-ground` failed on the bake's own tolerance** (Stage 8 verify 2026-11-30 and 2026-12-01: the bake vs WORLD.H
+      at 16 m max 39.2 m, mean 0.61; the check asks under 3 and 0.5). Fixed 2026-12-01 (the owner: "hunt down the vertical
+      step"). The steps (42 m within 0.5 m at -328,016,168,863, 88 m under the lake at -328,246,169,394) were core/world 41's:
+      in a relief region the relief's benches fade out under the model's water (rm to 0), and where rm reached exactly 0 the
+      older non-relief terraces (120 m steps here) took over at full strength, so the ground jumped along that line round every
+      lake. 41 now runs no older terraces in a relief region. The ground then held WORLD.H on the 16 m grid to 5.9 m (a slot
+      stream's walls by the lake, ~11 m within 8 m), so the bake's fine level is 8 m now (`build.py` WORLD_LEVELS: within 1.8
+      m, mean 0.18; the page grows by about 1 MB).
 
 - [ ] **The scale-model edit owed** (PLAN.md section 10): the world has the lake's shore 4-5 km south of the pin and no cliff
       north of it. Until the scale-model session's queue runs the edit (the bay up to the bench, the scarp behind the bands)

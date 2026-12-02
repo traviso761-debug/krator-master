@@ -750,7 +750,10 @@ function H(x,z,minWave,P,nr,nt){minWave=minWave||0;MG[0]=MG[1]=MG[2]=0;
  if(MICRO&&rm>0)h+=rm*(1-.75*SC.w)*hk*WMICRO.hills(x,z,S,rel,minWave);   /* PLAN-MICRO.md M1: the hills a DEM shows, on a floor that drains */
  if(minWave<1700){const r=1-Math.abs(2*N2.fbm(x/1700,z/1700,3)-1);h+=(r*r-.35)*clamp(rel*.06,6,200)*S.ridge*rk;}
  // terraces where the relief allows mesas: flat treads, risers a fraction of each step
- if(RELIEF&&rm>0){const hb=WRELIEF.bench(h,x,z,S,rel,minWave);h+=rm*(hb-h);}
+ /* a relief region's are WRELIEF's benches only, faded by rm; where rm reached 0 (under the model's water) the older terraces
+    below took over at full strength, so the ground stepped 40-90 m within a metre round every lake's shore (Laitwal's lake,
+    2026-12-01: 42 m in 0.5 m at -328,016,168,863, 88 m under the water at -328,246,169,394) */
+ if(RELIEF){if(rm>0){const hb=WRELIEF.bench(h,x,z,S,rel,minWave);h+=rm*(hb-h);}}
  else if(S.terr>.01&&minWave<600){const tm=S.terr*smooth(40,250,rel)*smooth(4200,1800,rel);
   if(tm>.01){const step=S.step*(.75+.5*N6.vn(x/9000,z/9000)),t=h/step,fl=Math.floor(t),f=t-fl,k=.14;
    const g=f<1-k?0:smooth(1-k,1,f);h=lerp(h,(fl+g)*step,tm);}}

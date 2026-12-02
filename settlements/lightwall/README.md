@@ -26,7 +26,7 @@ monastery, its ground sets) and core/terrain's cavern (`KCAVERN`, its draw, its 
 | Fragment | What |
 |---|---|
 | `targets/town/89z-rows.js` | `window.CITY` (Xanadu's showcase is skipped), the title, no sheet rows |
-| `gen/41w-lw-world-ground.js` | GENERATED at build (`core/world/bake_ground.py`): the open world's ground round the pin, the region's `WORLD.H` on a 16 m and a 64 m grid (`LW_WORLD`) |
+| `gen/41w-lw-world-ground.js` | GENERATED at build (`core/world/bake_ground.py`): the open world's ground round the pin, the region's `WORLD.H` on an 8 m and a 64 m grid (`LW_WORLD`) |
 | `targets/town/89zl-lw-site.js` | the frame and the ground (`terrainH`: the open world's ground (`LW_WORLD`) with the scale-model edit owed (`lwPending`: the bay, the scarp), the town's own patch on it: the lake bed, the bench's profile, the wall's foot, the ramp under the bands held under the carved rooms); the wall's four bands and their sites (`LW_WALL`: the specials, then each band filled poor to rich by its place); the bench's streets and blocks laid on a core/city instance and filled by frontage-courts with the Xanadu kit's houses; the landmarks by hand (the Iridescent Order on the eastern spur); the people; the blocks' plots (`lwPlot`: kitchen gardens, orchards, yards, dooryards); the flora's mask |
 | `targets/town/90l-lw-world.js` | the Krator sky; the bench's mesh wearing a canvas painted from the records (never read back); the far ground round it (the north wall, the shore east and west, the lake's bed: 16 by 18 km); the lake's plane where core/water is missing |
 | `targets/town/90o-lw-opal.js` | the Great Potch Line: the Resources kit's opal nodes at the wall's foot (`TG.res`), each working of the wall linked to its nearest |
