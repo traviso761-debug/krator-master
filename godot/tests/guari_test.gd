@@ -476,7 +476,12 @@ func _check_tola(d: Node3D, fl: Node3D) -> void:
 		tris.append(t)
 	ok("the tola is the flora's own shrub (arch %s), three LODs each lighter (%s triangles)" % [str(sp.get("arch", "-")), str(tris)],
 		str(sp.get("arch", "")) == "tola" and tris.size() == 3 and int(tris[0]) > int(tris[1]) and int(tris[1]) > int(tris[2]) and int(tris[2]) > 0)
-	var pr := Vector3(0.0, scene.call("height_at", 0.0, 0.0), 0.0)
+	# rebuild on the open dry puna outside Guari's town exclusion zone so tolares aren't masked out
+	var bof_t: Vector3 = scene.call("bofedal_near", 900.0)
+	var pr := Vector3(bof_t.x, 0.0, bof_t.z) * (1.0 + 180.0 / maxf(Vector2(bof_t.x, bof_t.z).length(), 1.0))
+	if pr.length() < 900.0:
+		pr = Vector3(1150.0, 0.0, 150.0)
+	pr.y = scene.call("height_at", pr.x, pr.z)
 	d.call("rebuild", pr)
 	var cn: Dictionary = d.get("counts")
 	var lods: Dictionary = cn.get("tola_lods", {})
