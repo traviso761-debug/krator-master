@@ -94,20 +94,19 @@ void fragment() {
 	vec2 wall_seed = vec2(floor(dot(v_wp.xz, n2) * 0.5 + 0.5), floor(atan(n2.y, n2.x) * 3.0));
 	vec3 pat = sample_mural(puv, wall_seed + vec2(3.1, 7.7));
 
-	// Per-face monumental hero Megalith circle (~2x regular diameter), zero seams across door/window openings
+	// Per-face monumental hero Megalith circle (~2x regular diameter) + Mandelbrot bulb cascade with alpha knockout
 	vec2 h_local = v_hero_uv - vec2(100.0, 100.0);
-	vec2 huv = h_local * 0.34 + vec2(0.5);
+	vec2 huv = h_local * 0.21875 + vec2(0.5);
 	vec2 h_dx = dFdx(huv);
 	vec2 h_dy = dFdy(huv);
-	float h_dist = length(h_local);
-	if (h_dist < 1.48) {
+	if (abs(h_local.x) < 2.26 && abs(h_local.y) < 2.26) {
 		float h_layer = floor(hash21(wall_seed + vec2(19.3, 41.7)) * max(hero_layers, 1.0));
 		h_layer = clamp(h_layer, 0.0, max(hero_layers - 1.0, 0.0));
-		vec3 h_pat = textureGrad(hero_array, vec3(huv, h_layer), h_dx, h_dy).rgb;
-		float in_box = step(0.01, huv.x) * step(huv.x, 0.99) * step(0.01, huv.y) * step(huv.y, 0.99);
-		h_pat *= in_box;
-		float bg_keep = smoothstep(0.96, 1.24, h_dist);
-		pat = max(pat * bg_keep, h_pat);
+		vec4 h_sample = textureGrad(hero_array, vec3(huv, h_layer), h_dx, h_dy);
+		float in_box = step(0.008, huv.x) * step(huv.x, 0.992) * step(0.008, huv.y) * step(huv.y, 0.992);
+		vec3 h_pat = h_sample.rgb * in_box;
+		float h_mask = h_sample.a * in_box;
+		pat = max(pat * (1.0 - h_mask), h_pat);
 	}
 
 	vec3 wwn = abs(normalize(v_wn));

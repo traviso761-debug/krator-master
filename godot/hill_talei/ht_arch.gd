@@ -174,10 +174,10 @@ static func _make_hero_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float
 	var cz := (z0 + z1) * 0.5
 	var hx := (x1 - x0) * 0.5
 	var hz := (z1 - z0) * 0.5
-	var cap_x := 2.0 if hx >= hz else 0.8
-	var cap_z := 2.0 if hz >= hx else 0.8
-	var max_off_x := clampf(hx - hr * 1.28 - 0.5, 0.0, cap_x)
-	var max_off_z := clampf(hz - hr * 1.28 - 0.5, 0.0, cap_z)
+	var cap_x := 1.4 if hx >= hz else 0.5
+	var cap_z := 1.4 if hz >= hx else 0.5
+	var max_off_x := clampf(hx - hr * 1.92 - 0.3, 0.0, cap_x)
+	var max_off_z := clampf(hz - hr * 1.92 - 0.3, 0.0, cap_z)
 	var off_px := 0.0 if front_axis == "+x" else (float(u.call(1)) - 0.5) * 2.0 * max_off_z
 	var off_nx := (float(u.call(2)) - 0.5) * 2.0 * max_off_z
 	var off_pz := 0.0 if front_axis == "+z" else (float(u.call(3)) - 0.5) * 2.0 * max_off_x
@@ -240,7 +240,7 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var fx := L * 0.5 - t * 0.5
 	var wu_off := 2.4 if v == "small" else 3.2
 	var clear_h := h - 0.72
-	var hero_r := minf(2.34, clear_h * 0.415)
+	var hero_r := minf(2.22, clear_h * 0.40)
 	B.set_uv_fn(_make_hero_uv_fn(wm, rec, -L * 0.5, L * 0.5, -W * 0.5, W * 0.5, clear_h * 0.50, hero_r, "+x"))
 	# the gable front: the byre door, two windows upstairs (painted pre-Indo-European stone patterns)
 	B.wall_openings(wm, Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
