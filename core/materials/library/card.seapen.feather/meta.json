@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.seapen.feather",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.seapen.feather.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234fd-f8a2-76ed-83c6-175b0579a7d7), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate soft-coral sea creatures arranged in a 3 x 3 grid, each whole and upright in its own cell with a clear margin all round, its base at the bottom of the cell. Top row: three feather sea-pens, each a stiff central stalk rising from a short bare fleshy foot, the upper two-thirds carrying two rows of crowded leaf-like side branches like a quill feather, every side branch fringed with tiny polyps. Middle row: three wire-whip sea-pens, each a single very long slender whip a finger thick, gently curved, with small polyps set in a loose spiral along its length. Bottom row: three plume hydroid colonies, each a short stem branching into flat fern-like fans of fine feathery side twigs. All of them pale and near-colourless, ivory to light grey-beige with darker grey-brown stalks, so the form reads by light and shade. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat sheet of cut-outs, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine soft corals, 3x3 grid, each whole and upright in its own cell with a clear margin. Top: 3 feather sea-pens, stiff stalk, a quill of polyp-fringed branches. Middle: 3 thin curved wire-whip sea-pens. Bottom: 3 plume hydroids, feathery fern fans. All pale ivory-cream (#e8e2d0), stalks grey-tan; no pink, rose or coral tint. No text.",
+  "sha1": "2e2791e0a449ad8741d1c32386baadcad3e62dc7"
+ }
+}

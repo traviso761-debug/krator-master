@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.577,
+    0.697
+   ],
+   "seam_before": [
+    0.973,
+    3.539
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.3,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "cyber",
+  "id": "cyber.ceramic.surgical",
+  "metal": 0,
+  "roughness": 0.3,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "cyber.ceramic.surgical.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7ddd-73e6-a9bc-fe63a6438489), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of smooth white medical ceramic composite (#e6e4de), the whole image about 25 cm across, a very fine even matte surface, hairline seams forming long rounded-cornered panels about 10 cm long, a few tiny inset sensor dots about 2 mm across in pale teal (#3fc6c0), barely visible fingerprint smudges. Not metal; smooth. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of smooth white medical ceramic composite (#e6e4de), the whole image about 25 cm across, a very fine even matte surface, hairline seams forming long rounded-cornered panels about 10 cm long, a few tiny inset sensor dots about 2 mm across in pale teal (#3fc6c0), barely visible fingerprint smudges. Not metal; smooth. Full colour.",
+  "sha1": "6012dd6a6f853594d8572fc3dac93741ce4894b5"
+ }
+}

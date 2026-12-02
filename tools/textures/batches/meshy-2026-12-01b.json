@@ -1,0 +1,1367 @@
+[
+ {
+  "src": "rock.sulfide.chimney.png",
+  "out": "core/materials/library/rock.sulfide.chimney",
+  "record": {
+   "id": "rock.sulfide.chimney",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5b0d-7659-9ad1-b36cd74843aa), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: The weathered wall of a dead hydrothermal chimney, seen close: porous black sulfide (#1e1a18, #2c2622) in rough vertical layers and small flanges, a rust and ochre skin (#7a3a1c, #a8622a) over most of it, broken where black glittering pyrite shows through, white anhydrite (#d0c8b8) in the pores, a brassy chalcopyrite lining (#9a8240) in one cut channel. Macro, even light. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: the weathered wall of a dead hydrothermal chimney, seen close: porous black sulfide in rough vertical layers and small flanges, a rust and ochre skin over most of it, broken where black glittering pyrite shows through, white anhydrite in the pores, a brassy chalcopyrite lining in one cut channel. Macro, even light. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.brine.mud.png",
+  "out": "core/materials/library/ground.brine.mud",
+  "record": {
+   "id": "ground.brine.mud",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.55,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-60bd-71c8-9246-51f4c794acd8), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Banded metalliferous mud on the drying edge of a hot brine pool, seen from above: thin parallel bands of red-brown iron oxide (#7a3a22), black sulfide (#2a2622), olive-green iron silicate (#4e5236) and a pale anhydrite crust (#cfc6b4), cracked where it has dried, glossy-wet at one edge. Macro, even light. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Banded metalliferous mud on the drying edge of a hot brine pool, seen from above: thin parallel bands of red-brown iron oxide (#7a3a22), black sulfide (#2a2622), olive-green iron silicate (#4e5236) and a pale anhydrite crust (#cfc6b4), cracked where it has dried, glossy-wet at one edge. Macro, even light. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.55,
+   "rough_var": 0.2,
+   "dark_gloss": 0.1
+  }
+ },
+ {
+  "src": "metal.gilt.leaf.png",
+  "out": "core/materials/library/metal.gilt.leaf",
+  "record": {
+   "id": "metal.gilt.leaf",
+   "family": "metal",
+   "colour": "#ffffff",
+   "roughness": 0.3,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-629d-7066-bec6-6d2bcb292c7c), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: gold leaf laid over beaten copper sheet on a temple roof, in overlapping square leaves about 8 cm across with faint straight seams where leaf overlaps leaf, a few leaves slightly wrinkled or burnished brighter, here and there a small worn patch where the warm red-brown copper shows through, a faint trace of old lacquer in the seams, no dirt. Rich warm gold, evenly lit, the metal's sheen shown only as slight tone variation between leaves.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: gold leaf over beaten copper sheet on a temple roof, overlapping square leaves about 8 cm across with faint straight seams where leaf overlaps leaf, a few leaves slightly wrinkled or burnished brighter, a few small worn patches of warm red-brown copper, a faint trace of old lacquer in the seams, no dirt. Rich warm gold, evenly lit, sheen only as slight tone variation between leaves."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.3,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "inlay.opal.png",
+  "out": "core/materials/library/inlay.opal",
+  "record": {
+   "id": "inlay.opal",
+   "family": "inlay",
+   "colour": "#ffffff",
+   "roughness": 0.25,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-649a-7341-8375-b30b51d0787f), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a dense inlay of polished precious opal set in dark grey-black slate, the opal pieces cut as small irregular flat tesserae 1 to 4 cm across fitted closely in a loose geometric lattice of interlocking stars and hexagons, each piece showing opal's play of colour as patches of vivid green, blue, violet and flame orange within a milky white or deep blue-black body, the colours different from piece to piece, thin dark mortar lines between pieces, a few pieces of pale common opal (potch) among them, no gold, no glare.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on wall panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: dense inlay of polished precious opal in dark grey-black slate: irregular flat tesserae 1 to 4 cm, close-fitted in a loose lattice of interlocking stars and hexagons, each with opal's play of colour, vivid green, blue, violet and flame orange patches in a milky white or blue-black body, varying piece to piece; thin dark mortar lines, a few pale common opal pieces, no gold, no glare."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.25,
+   "rough_var": 0.25,
+   "dark_gloss": 0.15,
+   "pattern": true
+  }
+ },
+ {
+  "src": "stone.ghat.wet.png",
+  "out": "core/materials/library/stone.ghat.wet",
+  "record": {
+   "id": "stone.ghat.wet",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.45,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-671a-765d-8042-b08fea25b346), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on stone surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the worn grey-brown volcanic stone blocks of an old lake-shore landing stair, the blocks laid in rough courses with wide weathered joints, their edges rounded by centuries of feet and water; the stone dark and damp, with a band of slick green-black algae and pale lime scale in the joints, a few tiny snail shells and grit, small chips and pits in the surfaces. Muted dark greys, olive green and black, not glossy.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on stone surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: the worn grey-brown volcanic stone blocks of an old lake-shore landing stair, in rough courses with wide weathered joints, edges rounded by centuries of feet and water; the stone dark and damp, a band of slick green-black algae and pale lime scale in the joints, a few tiny snail shells and grit, small chips and pits. Muted dark greys, olive green and black, not glossy."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.45,
+   "rough_var": 0.25,
+   "dark_gloss": 0.15
+  }
+ },
+ {
+  "src": "ground.sherds.png",
+  "out": "core/materials/library/ground.sherds",
+  "record": {
+   "id": "ground.sherds",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-68d6-721d-bb69-e2675bb1ac2e), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trodden yard of an old potters' kiln works, packed reddish-brown earth thickly strewn and half buried with broken pottery sherds of every size, unglazed red and buff terracotta, a few pieces of dark smoked pot and pale cream slip, flat curved fragments and broken rims lying every which way, grey wood ash in patches near where the kilns would be, fine red clay dust. Earthy, warm, matte.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: the trodden yard of an old potters' kiln works, packed reddish-brown earth thickly strewn and half buried with broken pottery sherds of every size, unglazed red and buff terracotta, a few pieces of dark smoked pot and pale cream slip, flat curved fragments and broken rims lying every which way, grey wood ash in patches near where the kilns would be, fine red clay dust. Earthy, warm, matte."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "metal.chrome.porcelain.png",
+  "out": "core/materials/library/metal.chrome.porcelain",
+  "record": {
+   "id": "metal.chrome.porcelain",
+   "family": "metal",
+   "colour": "#ffffff",
+   "roughness": 0.25,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5b0b-7398-8f99-a5b05aacebce), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Smooth pale chrome-porcelain cybernetic armor shell: ultra-fine brushed satin pale silver-white alloy (#d4d8dc) divided by crisp razor-thin rectilinear panel seams and microscopic recessed fasteners, subtle directional machine-milled sheen, zero rust or dirt. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Smooth pale chrome-porcelain cybernetic armor shell: ultra-fine brushed satin pale silver-white alloy (#d4d8dc) divided by crisp razor-thin rectilinear panel seams and microscopic recessed fasteners, subtle directional machine-milled sheen, zero rust or dirt. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.25,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "armor.plate.fluted.png",
+  "out": "core/materials/library/armor.plate.fluted",
+  "record": {
+   "id": "armor.plate.fluted",
+   "family": "armor",
+   "colour": "#ffffff",
+   "roughness": 0.35,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5fe6-760a-a846-69ade7c53f29), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Fluted Gothic plate armor surface seen straight on: crisp parallel vertical raised ridges and shallow concave channels spaced two centimetres apart in satin-polished neutral grey steel (#94989e), subtle dark crease lining inside each flute valley and micro-scratches along the ridge crests, repeating cleanly both horizontally and vertically. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Fluted Gothic plate armor surface seen straight on: crisp parallel vertical raised ridges and shallow concave channels spaced two centimetres apart in satin-polished neutral grey steel (#94989e), subtle dark crease lining inside each flute valley and micro-scratches along the ridge crests, repeating cleanly both horizontally and vertically. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.35,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "patterns/painted-men/chilkat-totem-weave.png",
+  "out": "core/materials/patterns/painted-men/chilkat-totem-weave",
+  "record": {
+   "id": "painted-men/chilkat-totem-weave",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-618e-7631-8ff2-057c906bd3a4), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Pacific Northwest Chilkat twined wool-and-cedar-bark blanket weave: bold symmetrical ovoids, U-forms, and stylized raven-eye totem motifs outlined in charcoal black (#1a1818) and filled with mountain-goat wool ivory (#e6dfd0), mineral ochre-yellow (#c89a2e), and copper-turquoise (#2a7c7a), dense twined yarn texture visible across every band. Full colour.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. A flat, front-on decorative panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Flat, front-on decorative Pacific Northwest Chilkat twined wool-and-cedar-bark blanket weave: bold symmetrical ovoids, U-forms, and stylized raven-eye totem motifs outlined in charcoal black (#1a1818) and filled with mountain-goat wool ivory (#e6dfd0), mineral ochre-yellow (#c89a2e), and copper-turquoise (#2a7c7a), dense twined yarn texture visible across every band. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/islanders/kautoa-hinggi-ikat.png",
+  "out": "core/materials/patterns/islanders/kautoa-hinggi-ikat",
+  "record": {
+   "id": "islanders/kautoa-hinggi-ikat",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-6345-76e1-be23-74efde14a854), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Sumba hinggi warp-ikat woven cotton cloth: horizontal ceremonial bands in deep sea-indigo (#1e324a) and rust-madder red (#8a2c22) alternating with narrow ochre (#c69232) and bone-cream (#e4dac4) geometric diamond-and-hook borders, characteristic softly feathered ikat-dyed warp threads throughout. Full colour.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. A flat, front-on decorative panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Flat, front-on decorative Sumba hinggi warp-ikat woven cotton cloth: horizontal ceremonial bands in deep sea-indigo (#1e324a) and rust-madder red (#8a2c22) alternating with narrow ochre (#c69232) and bone-cream (#e4dac4) geometric diamond-and-hook borders, characteristic softly feathered ikat-dyed warp threads throughout. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/free-clans/ardent-tartan-plaid.png",
+  "out": "core/materials/patterns/free-clans/ardent-tartan-plaid",
+  "record": {
+   "id": "free-clans/ardent-tartan-plaid",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-66d7-77ad-9049-7f0f6f63a7c1), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative heavy fulled Highland wool tartan twill: bold intersecting sett of deep madder-crimson (#882420), highland bog-moss green (#2c4430), dark peat charcoal (#202224), and thin overcheck stripes of gorse-ochre (#cfa034), crisp diagonal 2/2 wool twill weave texture throughout. Full colour.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. A flat, front-on decorative panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Flat, front-on decorative heavy fulled Highland wool tartan twill: bold intersecting sett of deep madder-crimson (#882420), highland bog-moss green (#2c4430), dark peat charcoal (#202224), and thin overcheck stripes of gorse-ochre (#cfa034), crisp diagonal 2/2 wool twill weave texture throughout. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "cloth.linen.stained_apron.png",
+  "out": "core/materials/library/cloth.linen.stained_apron",
+  "record": {
+   "id": "cloth.linen.stained_apron",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-68a2-7221-ab1a-3f1f5ba8ec58), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Heavy unbleached coarse workshop canvas and linen apron cloth seen close up: sturdy plain-weave slubbed threads in neutral warm pale grey (#b4b0a6) with subtle soft weathered mottling, faint worn crease lines, and light workshop dusting, no bright colours or harsh stains. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Heavy unbleached coarse workshop canvas and linen apron cloth seen close up: sturdy plain-weave slubbed threads in neutral warm pale grey (#b4b0a6) with subtle soft weathered mottling, faint worn crease lines, and light workshop dusting, no bright colours or harsh stains. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.travertine.jadeiron.png",
+  "out": "core/materials/library/ground.travertine.jadeiron",
+  "record": {
+   "id": "ground.travertine.jadeiron",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5b0d-740c-b289-3e66ac891ca0), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: wet micro-terraced spring sinter from a cold iron-rich seep, small crescent rimstone dams and shallow pools 5 to 30 cm across stepping down across the surface, the deposit banded in terracotta red (#a24a2a), raw ochre (#c08a32) and pale celadon green (#9ab89a), the rims of the dams furred with short velvety moss cushions (#5a7a3a, #7a8a44) cemented into the stone, a thin film of clear water in the pools showing the banded floor, soft orange iron floc in the low corners. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: wet micro-terraced spring sinter from a cold iron-rich seep, small crescent rimstone dams and shallow pools 5 to 30 cm stepping down, banded terracotta red (#a24a2a), raw ochre (#c08a32) and pale celadon green (#9ab89a), dam rims furred with short velvety moss cushions (#5a7a3a) cemented into the stone, a thin film of clear water over the banded pool floors, soft orange iron floc in low corners. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.silk.broodpavilion.png",
+  "out": "core/materials/library/organic.silk.broodpavilion",
+  "record": {
+   "id": "organic.silk.broodpavilion",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-63e9-72c2-91af-37fbf8a66220), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a thick dense nonwoven felt of spider silk, not woven: countless fine silk fibres laid down in overlapping swirls and loops and matted together into a tough weatherproof sheet, the surface showing faint layered whorls where each layer was spun over the last, a few thicker reinforcing strands running across in loose arcs, small tufts and fuzz standing up off the felt, a soft silky sheen on the fibres, a few flecks of bark dust and seed husk caught in the outer layer. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: thick nonwoven felt of spider silk, not woven: fine fibres laid in overlapping swirls and loops, matted into a tough weatherproof sheet with faint layered whorls, a few thicker reinforcing strands in loose arcs, small tufts and fuzz, soft silky sheen, flecks of bark dust and seed husk. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "bark.willow.spindle.png",
+  "out": "core/materials/library/bark.willow.spindle",
+  "record": {
+   "id": "bark.willow.spindle",
+   "family": "bark",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-671a-7043-9908-74dd5f2a32fa), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the smooth thin bark of a young willow running vertically, fine and satiny with shallow lengthwise striations, small dark diamond-shaped lenticels and faint horizontal scars, no resin; crossing it horizontally, two narrow collars of wrapped spider silk where guy-lines are anchored, each a band 4 to 8 cm wide of many fine pale threads wound tightly round and round, a few loose threads trailing off at an angle from the band. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: smooth thin young willow bark running vertically, satiny with shallow lengthwise striations, small dark diamond lenticels, faint horizontal scars; crossing it, two collars of wrapped spider silk, each a band 4 to 8 cm wide of fine pale threads wound tightly round, a few loose threads trailing off at an angle. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.travertine.degum.png",
+  "out": "core/materials/library/ground.travertine.degum",
+  "record": {
+   "id": "ground.travertine.degum",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-68d8-73ab-b98a-ced98a2df9bb), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: creamy white warm-spring carbonate sinter (#ece4d0, #ddd2b8), smooth and finely layered, built into low rounded rims around shallow pools 10 to 50 cm across; along the wet edges of every rim and on the floors of the pools a thin slick film of golden-yellow diatom growth (#c8a030, #d8b44a, darker #9a7a28 in the thickest patches), feathering out into faint streaks where the water overflows, the dry tops of the rims staying pale and chalky. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: creamy white spring sinter (#ece4d0), smooth and finely layered, in low rounded rims round shallow pools 10 to 50 cm across; on wet rim edges and pool floors a thin slick film of golden-yellow diatoms (#c8a030, darker #9a7a28 where thickest), feathering into streaks at overflows; dry rim tops pale and chalky. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.cushion.fur.png",
+  "out": "core/materials/library/organic.cushion.fur",
+  "record": {
+   "id": "organic.cushion.fur",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-610c-70d9-ae12-0d49fbd03946), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the close-packed surface of a hard alpine cushion plant made of thousands of short, thick, blunt fin-tips 1 to 2 cm across, each a stubby rounded lobe with a faint central rib, packed edge to edge and overlapping like scales or fish fins, no gaps between them; the fin-tips a deep violet-black (#2e2236, #3a2a40, #4a2450), slightly paler wine-violet on their upper faces (#5a2a5a), each tip edged with a fringe of fine stiff silver-white hairs (#c8c8d0) that catch together into a frosty sheen, darker in the narrow creases. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: close-packed hard alpine cushion plant of thousands of short blunt fin-tips 1 to 2 cm, each a stubby lobe with faint rib, overlapping like scales, no gaps; deep violet-black (#2e2236, #4a2450), paler wine-violet on top (#5a2a5a), each tip fringed with stiff silver-white hairs (#c8c8d0) in a frosty sheen, darker in creases. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "rock.island.wet.png",
+  "out": "core/materials/library/rock.island.wet",
+  "record": {
+   "id": "rock.island.wet",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.5,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-629c-72db-91f3-54a441a5d359), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on cliff face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a permanently wet mountain cliff of two rocks in horizontal layers: dark, fine-grained basalt broken into rough blocky columns and angular joints, and between its beds thinner bands of fine bedded sandstone with thin parallel laminations; thin films of running water darkening long vertical streaks down the face, a faint pale mineral crust where the water has dried at the streaks' edges, and small cushions of moss and tiny ferns packed into every horizontal joint and ledge. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on cliff face filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: permanently wet mountain cliff in horizontal layers: dark fine basalt in rough blocky columns and angular joints, with thinner bands of finely laminated sandstone between; running water films darkening long vertical streaks, faint pale mineral crust at the streak edges, small moss cushions and tiny ferns in every horizontal joint and ledge. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.5,
+   "rough_var": 0.25,
+   "dark_gloss": 0.1
+  }
+ },
+ {
+  "src": "stone.ashlar.tuff.png",
+  "out": "core/materials/library/stone.ashlar.tuff",
+  "record": {
+   "id": "stone.ashlar.tuff",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-6665-7312-8271-49ccb986cefe), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a wall of coursed ashlar in porous volcanic tuff, rectangular blocks about 60 by 30 cm in level courses with staggered joints, thin pale lime mortar joints, fine diagonal chisel tooling on each face, small dark pores and pumice inclusions, soot darkening a few blocks; mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a wall of coursed ashlar in porous volcanic tuff, rectangular blocks about 60 by 30 cm in level courses with staggered joints, thin pale lime mortar joints, fine diagonal chisel tooling on each face, small dark pores and pumice inclusions, soot darkening a few blocks; mid grey. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "stone.flag.basalt.png",
+  "out": "core/materials/library/stone.flag.basalt",
+  "record": {
+   "id": "stone.flag.basalt",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-6869-7600-84d3-352987d27cfb), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an indoor floor of large irregular basalt flagstones, each 50 to 90 cm across, fitted closely with narrow joints packed with grey ash dust, the stones worn smooth and slightly polished by feet, a few fine cracks and small vesicle pits; dark to mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: an indoor floor of large irregular basalt flagstones, each 50 to 90 cm across, fitted closely with narrow joints packed with grey ash dust, the stones worn smooth and slightly polished by feet, a few fine cracks and small vesicle pits; dark to mid grey. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "wood.plank.smoked.png",
+  "out": "core/materials/library/wood.plank.smoked",
+  "record": {
+   "id": "wood.plank.smoked",
+   "family": "wood",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-6a0f-7264-aa68-7bb12a26e28d), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a floor of wide old hardwood planks, each about 25 cm wide, running vertically in the frame with staggered butt joints, darkened by years of lamp smoke, the grain worn into soft ridges along a walking path, square iron nail heads, a few dark knots; a mid grey-brown. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a floor of wide old hardwood planks, each about 25 cm wide, running vertically in the frame with staggered butt joints, darkened by years of lamp smoke, the grain worn into soft ridges along a walking path, square iron nail heads, a few dark knots; a mid grey-brown. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.tailings.ore.png",
+  "out": "core/materials/library/ground.tailings.ore",
+  "record": {
+   "id": "ground.tailings.ore",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-aa68-76d6-baac-a9ab5aaa19bc), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: mine tailings and crushed waste rock dumped from a hard-rock mine, angular grey and blue-grey broken rock from fist-sized lumps down to coarse sand and fine grey powder, streaked with rusty orange and ochre iron staining and a few pale quartz fragments, small patches of fine wet grey silt where water has run, no plants. Neutral greys with rust streaks, matte, dusty.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: mine tailings and crushed waste rock dumped from a hard-rock mine, angular grey and blue-grey broken rock from fist-sized lumps down to coarse sand and fine grey powder, streaked with rusty orange and ochre iron staining and a few pale quartz fragments, small patches of fine wet grey silt where water has run, no plants. Neutral greys with rust streaks, matte, dusty."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.paddy.wet.png",
+  "out": "core/materials/library/ground.paddy.wet",
+  "record": {
+   "id": "ground.paddy.wet",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-abfd-774c-bea9-7a8c0996b8c1), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the soft wet grey-brown mud of a flooded rice paddy after the harvest, a few centimetres of muddy water standing in shallow puddles between low smooth mud ridges, rows of short cut rice stubble poking up in loose lines, scattered straw, faint footprints and the pocked marks of rain, small patches of green algae scum. Muted earthy browns and olive greys, damp but not glossy.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, no reflections of sky or objects, no text, no border, no watermark. Edges wrap. Material: the soft wet grey-brown mud of a flooded rice paddy after the harvest, a few centimetres of muddy water standing in shallow puddles between low smooth mud ridges, rows of short cut rice stubble poking up in loose lines, scattered straw, faint footprints and the pocked marks of rain, small patches of green algae scum. Muted earthy browns and olive greys, damp but not glossy."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "stone.dome.mamluk.png",
+  "out": "core/materials/library/stone.dome.mamluk",
+  "record": {
+   "id": "stone.dome.mamluk",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-ad47-7499-8a50-f15f291a7507), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: dressed pale highland limestone and volcanic tuff carved in deep crisp Mamluk Cairo dome relief: an interlocking geometric star-and-polygon strapwork lattice (eight- and twelve-pointed stars) filled with tight chiselled split-palmette and arabesque scrollwork, recessed background pockets ~15 mm deep with fine tooth-chisel marks, weathered mortar hairlines following the ashlar blocks underneath. Keep colours natural warm stone grey-buff (#c8beaa to #9e9482, recesses #6e6658) and even, so the texture can be tinted without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: pale highland limestone and volcanic tuff carved in deep crisp Mamluk Cairo dome relief: star-and-polygon strapwork lattice (eight- and twelve-pointed stars) filled with tight split-palmette and arabesque scrollwork, recessed pockets ~15 mm deep with tooth-chisel marks, mortar hairlines along the ashlar blocks. Natural warm grey-buff stone. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "masonry.ablaq.basalt.png",
+  "out": "core/materials/library/masonry.ablaq.basalt",
+  "record": {
+   "id": "masonry.ablaq.basalt",
+   "family": "masonry",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-aec2-759a-8889-8eb8bdb4ffed), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: monumental Mamluk ablaq ashlar masonry built of highland stone in strict horizontal courses (six courses per tile): alternating courses of finely dressed charcoal-black vesicular basalt (#2c2e34 to #3d4048) and warm cream highland travertine limestone (#d8cdb6 to #c4b79e), separated every third course by a narrow dressed band of deep oxide-crimson ironstone (#7c2b28), tight lime mortar joints (#aba292), subtle chisel tooling and slight frost-spalled arrises. Full colour, do not mute.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Mamluk ablaq ashlar of highland stone in strict horizontal courses (six per tile): alternating courses of finely dressed charcoal-black vesicular basalt (#2c2e34) and warm cream travertine limestone (#d8cdb6), every third course separated by a narrow band of deep oxide-crimson ironstone (#7c2b28), tight lime mortar joints, subtle chisel tooling, slight frost-spalled arrises. Full colour, do not mute."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.8,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "rock.basalt.frostshatter.png",
+  "out": "core/materials/library/rock.basalt.frostshatter",
+  "record": {
+   "id": "rock.basalt.frostshatter",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-6c6a-7611-b69d-4d035481a55c), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a bed of freshly frost-shattered basalt talus, angular blocky fragments from fist to head sized packed edge to edge at every orientation, every face a sharp flat fracture plane with crisp unworn edges and no rounding whatsoever, the rock blue-black to charcoal (#2b2d31) with paler grey-green weathered faces (#6c7068) where a fragment has lain exposed, fine grey rock flour and splinters filling the gaps between blocks, a few faces showing thin pale frost-rime in their shadows. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a bed of freshly frost-shattered basalt talus, fist- to head-sized angular blocks packed edge to edge at every orientation, every face a sharp flat fracture with crisp unworn edges, no rounding, the rock blue-black to charcoal with paler grey-green weathered faces where exposed, grey rock flour and splinters in the gaps, a few faces with thin pale frost-rime in their shadows. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.rime.crust.png",
+  "out": "core/materials/library/ground.rime.crust",
+  "record": {
+   "id": "ground.rime.crust",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7083-7314-946d-aec9da3d76eb), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a mineral crust furred over with rime ice, a damp pale grey-buff sinter base (#b9b2a4) showing in patches between a growth of fine white feathery frost crystals that stand up off the surface in soft needle clusters, thicker and more matted in the hollows and thinning to bare wet crust on the high points, a faint warm ochre mineral staining (#8a7450) under the ice where the water has run. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a mineral crust furred over with rime ice, a damp pale grey-buff sinter base (#b9b2a4) showing in patches between a growth of fine white feathery frost crystals that stand up off the surface in soft needle clusters, thicker and more matted in the hollows and thinning to bare wet crust on the high points, a faint warm ochre mineral staining (#8a7450) under the ice where the water has run. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "metal.brass.burnished.png",
+  "out": "core/materials/library/metal.brass.burnished",
+  "record": {
+   "id": "metal.brass.burnished",
+   "family": "metal",
+   "colour": "#ffffff",
+   "roughness": 0.35,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7847-768d-ab2b-f59b0b43efa8), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Burnished hammered naval and clockwork brass plate: warm golden-yellow brass (#c8a048) with fine spun-metal brushing, subtle hand-hammered micro-facets, and light tarnished olive-brown (#6e5828) patina settled in tiny pores and micro-scratches, no green verdigris blobs. Full colour.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Burnished hammered naval and clockwork brass plate: warm golden-yellow brass (#c8a048) with fine spun-metal brushing, subtle hand-hammered micro-facets, and light tarnished olive-brown (#6e5828) patina settled in tiny pores and micro-scratches, no green verdigris blobs. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.35,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "organic.sponge.shoal.png",
+  "out": "core/materials/library/organic.sponge.shoal",
+  "record": {
+   "id": "organic.sponge.shoal",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9749-71ca-9be3-dd4d5c26b0cd), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an intertidal pavement grown over completely by low encrusting sponges and coral, flat lumpy cushions 10 to 40 cm across fitted against each other like crazy paving, mottled ochre-gold (#c8962e, #a8781e) and turquoise (#3aa8a0, #5cbcb0) with a few smaller patches of dull violet-grey (#6e6478); each cushion dotted with small closed oscula, round puckered pores 5 to 15 mm across pinched shut, narrow cracks of pale carbonate sand and broken shell (#d8ccb0) between the cushions, the whole surface damp and matte. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: an intertidal pavement grown over by low encrusting sponges and coral, flat lumpy cushions 10 to 40 cm fitted like crazy paving, mottled ochre-gold (#c8962e) and turquoise (#3aa8a0) with a few smaller dull violet-grey patches; each cushion dotted with closed oscula, round puckered pores 5 to 15 mm pinched shut, narrow cracks of pale carbonate sand and broken shell between, all damp and matte. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "bark.snag.oyster.png",
+  "out": "core/materials/library/bark.snag.oyster",
+  "record": {
+   "id": "bark.snag.oyster",
+   "family": "bark",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7a91-7786-9481-ae66fdb483d5), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk of a long-dead drowned hardwood tree, bark gone, the bare wood bleached silver-grey (#a8a8a0, #8c8c86) and hardened by minerals, with deep lengthwise grain cracks; over most of it a crust of oysters cemented to the wood and to each other, flat rough white and pale grey shells (#e4e0d4, #c8c4b8) 3 to 8 cm long with frilled overlapping edges, some open and empty showing a pearly inside, among them small cone barnacles and soft patches of rust-orange encrusting sponge (#b85a28, #9a4a22); a few gaps where bare silver wood shows through. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a long-dead drowned hardwood trunk, bark gone, wood bleached silver-grey (#a8a8a0), mineral-hardened, deep lengthwise grain cracks; over most of it a crust of cemented oysters, flat rough white and pale grey shells (#e4e0d4) 3 to 8 cm with frilled overlapping edges, some open and pearly inside, small cone barnacles, rust-orange encrusting sponge patches (#b85a28); a few gaps of bare wood. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.sponge.basalt.png",
+  "out": "core/materials/library/organic.sponge.basalt",
+  "record": {
+   "id": "organic.sponge.basalt",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-afe4-7353-b920-1369afa062a3), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a rock-hard stony sponge crust grown over wet black basalt, thick lumpy knobbed lobes with a rough gritty surface like coarse sandpaper, built of fused glassy spicules; scattered over it raised volcano-like oscular rims 2 to 6 cm across, each a stubby collar around a dark open hole, and between them a fine pitting of small inhalant pores; narrow gaps between the lobes show the bare dark basalt beneath, wet and smooth. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a rock-hard stony sponge crust over wet black basalt, thick lumpy knobbed lobes with a rough gritty sandpaper surface of fused glassy spicules; raised volcano-like oscular rims 2 to 6 cm, each a stubby collar round a dark open hole, between them a fine pitting of small inhalant pores; narrow gaps between lobes show bare dark basalt, wet and smooth. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "bark.cedar.rustscale.png",
+  "out": "core/materials/library/bark.cedar.rustscale",
+  "record": {
+   "id": "bark.cedar.rustscale",
+   "family": "bark",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-bd69-748a-ab5d-bf31b8d17b5a), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk bark of an old cedar running vertically, long fibrous strips peeling away in loose shreds between plates, and over the strips a crust of hard mineral scales 2 to 8 cm across like overlapping armour, some burnished copper-rust and bronze (#9a5428, #b8703a, #7a4a2a) with a dull metallic lustre, others dark gunmetal and magnetite grey (#3a3c40, #50545a), their edges curling and flaking, the fibrous bark showing between them in dark red-brown (#5a3424); a few scales freshly shed leaving paler patches. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: old cedar trunk bark running vertically, long fibrous strips peeling in shreds between plates, crusted with hard mineral scales 2 to 8 cm like overlapping armour, some burnished copper-rust and bronze (#9a5428) with a dull metallic lustre, others dark gunmetal and magnetite grey (#3a3c40), edges curling and flaking, dark red-brown bark (#5a3424) between; a few freshly shed scales leave paler patches. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.scour.cyanomat.png",
+  "out": "core/materials/library/organic.scour.cyanomat",
+  "record": {
+   "id": "organic.scour.cyanomat",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-6d58-73a5-887d-639f09fc35c0), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: pale rose-grey granite (#c8aca2) streaked with the dark crust of cyanobacteria that grow where rainwater runs down bare rock: long parallel streaks and shallow runnels running from the top edge to the bottom edge, 3 to 20 cm wide, covering most of the frame, a dense velvety slate-black to olive-black crust (#1e2024, #2c2e30, #3a3a30) that is darkest along each runnel's centre and feathers out into speckles at its edges, finely blistered and cracked where it has dried, a few curled flakes lifting, narrow strips of clean pale granite showing between the streaks. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: pale rose-grey granite (#c8aca2) streaked with dark cyanobacteria crust: long parallel streaks and runnels top edge to bottom, 3 to 20 cm wide, covering most of the frame, velvety slate-black to olive-black (#1e2024, #3a3a30), darkest at each centre, speckled at edges, blistered and cracked, a few curled flakes; clean granite strips between. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.moss.gnamma.png",
+  "out": "core/materials/library/organic.moss.gnamma",
+  "record": {
+   "id": "organic.moss.gnamma",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7179-7112-8f02-d77f0dadef0b), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a low dense carpet of resurrection spike-moss (Selaginella) on granite, thousands of tiny scale-leaved branching sprays a few centimetres long, some patches dried and curled tight into copper-russet and crimson-brown balls (#9c422c, #ac5034, #883826), others open, flat and rehydrated in fresh emerald green (#2e7e46, #388c50), the two grading into each other through olive and bronze; coarse pink-white feldspar and quartz grit 2 to 8 mm (#d6c2b4) showing in the gaps, a few bare patches of pale granite. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, no reflections, no text, no border, no watermark. Edges wrap. Material: low dense carpet of resurrection spike-moss (Selaginella) on granite, tiny scale-leaved branching sprays a few cm long; some dried and curled into copper-russet balls (#9c422c, #883826), others open and fresh emerald (#2e7e46), grading through olive and bronze; pink-white grit 2 to 8 mm (#d6c2b4) in gaps, a few bare pale granite patches. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "cyber.ceramic.surgical.png",
+  "out": "core/materials/library/cyber.ceramic.surgical",
+  "record": {
+   "id": "cyber.ceramic.surgical",
+   "family": "cyber",
+   "colour": "#ffffff",
+   "roughness": 0.3,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7ddd-73e6-a9bc-fe63a6438489), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of smooth white medical ceramic composite (#e6e4de), the whole image about 25 cm across, a very fine even matte surface, hairline seams forming long rounded-cornered panels about 10 cm long, a few tiny inset sensor dots about 2 mm across in pale teal (#3fc6c0), barely visible fingerprint smudges. Not metal; smooth. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of smooth white medical ceramic composite (#e6e4de), the whole image about 25 cm across, a very fine even matte surface, hairline seams forming long rounded-cornered panels about 10 cm long, a few tiny inset sensor dots about 2 mm across in pale teal (#3fc6c0), barely visible fingerprint smudges. Not metal; smooth. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.3,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "cyber.joint.rubber.png",
+  "out": "core/materials/library/cyber.joint.rubber",
+  "record": {
+   "id": "cyber.joint.rubber",
+   "family": "cyber",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-ae73-71e4-bdf1-6df2011e3b1e), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a dark graphite flexible joint sleeve, the whole image about 25 cm across, fine ribbed rubber bellows in straight parallel rings about 8 mm apart running horizontally across the whole frame, a slight soft sheen on the ridges, fine dust caught in the grooves. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of a dark graphite flexible joint sleeve, the whole image about 25 cm across, fine ribbed rubber bellows in straight parallel rings about 8 mm apart running horizontally across the whole frame, a slight soft sheen on the ridges, fine dust caught in the grooves. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.8,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "cyber.cable.bundle.png",
+  "out": "core/materials/library/cyber.cable.bundle",
+  "record": {
+   "id": "cyber.cable.bundle",
+   "family": "cyber",
+   "colour": "#ffffff",
+   "roughness": 0.7,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-b1e1-776c-9537-757c4f31913a), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of close-packed braided cable sheathing, the whole image about 25 cm across, woven black (#1c1d20) and dark grey (#3a3d42) nylon braid in a fine diagonal herringbone weave about 3 mm per strand, the weave continuous across the frame, a few single strands of teal tracer thread (#3fc6c0) running through it. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of close-packed braided cable sheathing, the whole image about 25 cm across, woven black (#1c1d20) and dark grey (#3a3d42) nylon braid in a fine diagonal herringbone weave about 3 mm per strand, the weave continuous across the frame, a few single strands of teal tracer thread (#3fc6c0) running through it. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.7,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "cyber.hydraulic.png",
+  "out": "core/materials/library/cyber.hydraulic",
+  "record": {
+   "id": "cyber.hydraulic",
+   "family": "cyber",
+   "colour": "#ffffff",
+   "roughness": 0.25,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-b6fc-77f5-b32d-0c0318e1ee42), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a hydraulic ram's surfaces, the whole image about 25 cm across, in two horizontal bands each running off the left and right edges: a polished chrome piston rod surface with a thin oil film and a few fine lengthwise scratches, and a dark steel cylinder with fine machining rings running across it every 2 to 3 mm; the chrome much smoother than the cylinder. Metal, neutral greys only. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: close-up of a hydraulic ram, image about 25 cm across, two horizontal bands running off left and right: polished chrome piston rod with thin oil film and fine lengthwise scratches, and dark steel cylinder with machining rings every 2 to 3 mm; chrome much smoother. Neutral greys only. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.25,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "mineral.quartz.milky.stepped.png",
+  "out": "core/materials/library/mineral.quartz.milky.stepped",
+  "record": {
+   "id": "mineral.quartz.milky.stepped",
+   "family": "mineral",
+   "colour": "#ffffff",
+   "roughness": 0.3,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8f50-7273-b603-b3e5569c3b02), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on stone surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: finely dressed courses of pure snow-white milky vein-quartz and semi-translucent rock-crystal ashlar blocks (#f5f4ef to #e4e8ec) laid with razor-thin silver-grey mortar hairlines (#b8c0c8); each block shows subtle natural crystalline cleavage facets, faint internal cool ice-grey quartz phantoms (#ccd6de), and crisp bevelled arrises that catch light cleanly without dirt or moss. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on stone surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: finely dressed courses of pure snow-white milky vein-quartz and semi-translucent rock-crystal ashlar blocks (#f5f4ef to #e4e8ec) laid with razor-thin silver-grey mortar hairlines (#b8c0c8); each block shows subtle natural crystalline cleavage facets, faint internal cool ice-grey quartz phantoms (#ccd6de), and crisp bevelled arrises that catch light cleanly without dirt or moss. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.3,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "patterns/hush-kin/open-palm-granite.png",
+  "out": "core/materials/patterns/hush-kin/open-palm-granite",
+  "record": {
+   "id": "hush-kin/open-palm-granite",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9120-7642-b484-38df04573813), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on decorative stone panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "organic.sponge.chimney.png",
+  "out": "core/materials/library/organic.sponge.chimney",
+  "record": {
+   "id": "organic.sponge.chimney",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9296-732d-95a3-3baa51ae8596), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the outer wall of a giant colonial sponge, a firm fibrous felt of spongin and fine glassy silica spicules: a dense close-set field of small round inhalant pores 2 to 5 mm across, each a clean dark pit with a slightly raised rim, scattered between them a few larger exhalant openings 1 to 2 cm across; the felt between the pores ridged in soft shallow vertical flutes and fine branching grooves, its surface faintly fuzzy with hair-thin spicule tips that catch a little light, a few patches of fine grey silt lodged in the grooves. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: the outer wall of a giant colonial sponge, firm fibrous felt of spongin and glassy silica spicules: a dense field of round inhalant pores 2 to 5 mm, each a clean dark pit with a slightly raised rim, a few exhalant openings 1 to 2 cm; the felt ridged in soft shallow vertical flutes and fine branching grooves, faintly fuzzy with spicule tips, grey silt in some grooves. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.gravel.vitrophyre.png",
+  "out": "core/materials/library/ground.gravel.vitrophyre",
+  "record": {
+   "id": "ground.gravel.vitrophyre",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.35,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-84e7-77e1-9edc-57bea05ef232), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: loose talus of broken volcanic glass and basalt from the chilled margin of a dyke, packed edge to edge: angular shards and flat flakes of jet-black obsidian-like glass from fingernail to palm size, every piece bounded by sharp curved conchoidal fracture faces and thin translucent edges, mixed with duller blue-black fine-grained basalt chips (#2c3038, #343840) and a few rusty brick-red baked fragments (#7a3a2a) from the contact zone; fine dark grit and glass splinters filling the gaps, a faint grey dust in the hollows, no plants. The glass a deep black (#121316, #1c1e22) with a faint grey sheen on the fracture faces, not glossy white highlights. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: loose talus packed edge to edge: angular shards and flakes of jet-black volcanic glass (#121316), fingernail to palm size, sharp conchoidal faces, thin translucent edges, faint grey sheen, no white highlights; duller blue-black basalt chips (#2c3038), a few brick-red baked bits (#7a3a2a); dark grit in gaps, grey dust in hollows, no plants. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.35,
+   "rough_var": 0.25,
+   "dark_gloss": 0.15
+  }
+ },
+ {
+  "src": "ground.sand.magnetite.png",
+  "out": "core/materials/library/ground.sand.magnetite",
+  "record": {
+   "id": "ground.sand.magnetite",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8a96-74a5-ae62-6f83222a6568), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a sheet of heavy black iron sand winnowed into small, regular wind ripples, the ripple crests straight and parallel, running from the left edge to the right edge, about 5 cm apart and evenly spaced, each crest sharp and slightly darker; the sand fine, dense magnetite grains, blue-black to iron-black (#141518, #1e2024, #2a2c30) with a dull metallic sub-lustre, thin lines of paler quartz grains and tiny dark-red garnet grains (#b8aa98, #6e2a24) collected in the troughs between the crests, a few small bristly clumps where the black grains stand up in spiky tufts. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: heavy black iron sand in small regular wind ripples, crests straight, parallel, left edge to right, about 5 cm apart, sharp and slightly darker; fine blue-black magnetite grains (#141518, #2a2c30) with dull metallic lustre; lines of pale quartz and dark-red garnet grains (#b8aa98, #6e2a24) in the troughs; a few spiky bristly tufts of grains. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "organic.lichen.isogauss.png",
+  "out": "core/materials/library/organic.lichen.isogauss",
+  "record": {
+   "id": "organic.lichen.isogauss",
+   "family": "organic",
+   "colour": "#ffffff",
+   "roughness": 0.9,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8d74-72cb-a940-3a426503eea8), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: dark iron-black rock (#1e1f22) almost covered by crustose lichen colonies, each colony a set of tight concentric rings like a contour map or a cut agate, the rings alternating between gunmetal grey-black (#3a3d42, #4e5258) and rust-gold to ochre (#b07a2e, #c8963a), each ring 2 to 6 mm wide, the colonies 5 to 30 cm across, some round and some stretched into long ovals, neighbouring colonies meeting and their rings bending to run side by side in parallel stripes; the lichen surface finely cracked into tiny areoles, slightly raised, matte. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: iron-black rock (#1e1f22) almost covered by crustose lichen colonies of tight concentric rings like a contour map, alternating gunmetal grey-black (#3a3d42) and rust-gold ochre (#b07a2e), rings 2 to 6 mm, colonies 5 to 30 cm, round or long ovals, neighbours' rings bending into parallel stripes; finely cracked areoles, slightly raised, matte. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.9,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "rock.granite.shell.png",
+  "out": "core/materials/library/rock.granite.shell",
+  "record": {
+   "id": "rock.granite.shell",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.6,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8e90-76e1-ba33-f469315a1eda), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the smooth weathered surface of a great bare granite dome, a pale rose-and-silver quartz-monzonite porphyry: a fine-grained pale rose-grey groundmass (#c8aca2, #d4bcb2) scattered with coarse rectangular pink potassium-feldspar crystals 1 to 4 cm long (#c08a7c, #b07466), small glassy grey quartz grains and fine black biotite flecks (#2e2a2a); two or three thin straight white aplite veins 1 to 3 cm wide (#e6e0d8) crossing the frame; the surface worn smooth and slightly polished by weather, with a few shallow pits, a faint hairline sheet-joint crack and a light grey weathering film in places. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: smooth weathered granite dome, pale rose-grey fine groundmass (#c8aca2) with coarse rectangular pink feldspar crystals 1 to 4 cm (#c08a7c), small grey quartz grains, black biotite flecks; two or three thin straight white aplite veins 1 to 3 cm (#e6e0d8); worn smooth, slightly polished, a few shallow pits, a hairline crack, light grey weathering film. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.6,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "stucco.voth.fret.png",
+  "out": "core/materials/library/stucco.voth.fret",
+  "record": {
+   "id": "stucco.voth.fret",
+   "family": "stucco",
+   "colour": "#ffffff",
+   "roughness": 0.9,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-84e5-716d-a23c-04fb0aa526f5), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a temple wall of fine smooth stucco carved in a shallow all-over relief of interlocking stepped-fret spirals (Mesoamerican greca), the relief about 1 cm deep, the motif repeating four times across and four times down, crisp carved edges a little softened by age, smoke grime gathered in the recesses; a pale bone grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a temple wall of fine smooth stucco carved in a shallow all-over relief of interlocking stepped-fret spirals (Mesoamerican greca), the relief about 1 cm deep, the motif repeating four times across and four times down, crisp carved edges a little softened by age, smoke grime gathered in the recesses; a pale bone grey. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.9,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "stone.fortress.block.png",
+  "out": "core/materials/library/stone.fortress.block",
+  "record": {
+   "id": "stone.fortress.block",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8875-76c8-91f2-5ec16de9c87f), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a fortress wall of massive rough-dressed black basalt blocks about 1.2 by 0.6 m, laid in heavy courses with deep dark joints, pitted faces with coarse punch-tool marks, an occasional iron cramp set into a joint with a rust stain below it; dark grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a fortress wall of massive rough-dressed black basalt blocks about 1.2 by 0.6 m, laid in heavy courses with deep dark joints, pitted faces with coarse punch-tool marks, an occasional iron cramp set into a joint with a rust stain below it; dark grey. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "stone.ancestor.niches.png",
+  "out": "core/materials/library/stone.ancestor.niches",
+  "record": {
+   "id": "stone.ancestor.niches",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8a92-755c-a133-540c0b62dd26), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an old wall of fitted grey stone with a regular grid of small shallow arched niches cut into it, four across and four down, each niche about the size of a hand and holding a smooth rounded stone urn shape, worn ash-dust in the niche floors, wax drips below a few of them; mid grey. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: an old wall of fitted grey stone with a regular grid of small shallow arched niches cut into it, four across and four down, each niche about the size of a hand and holding a smooth rounded stone urn shape, worn ash-dust in the niche floors, wax drips below a few of them; mid grey. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "patterns/voth/tile-ash-terracotta.png",
+  "out": "core/materials/patterns/voth/tile-ash-terracotta",
+  "record": {
+   "id": "voth/tile-ash-terracotta",
+   "family": "tile",
+   "colour": "#ffffff",
+   "roughness": 0.85,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8c6a-768d-bdc5-d93329027367), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a floor of unglazed terracotta tiles, elongated hexagons about 30 cm long in warm red-ochre, set with small square insets of black ash-glazed tile where four hexagons meet, thin dark grout lines, the terracotta worn paler along a walking line and slightly mottled from the kiln. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a floor of unglazed terracotta tiles, elongated hexagons about 30 cm long in warm red-ochre, set with small square insets of black ash-glazed tile where four hexagons meet, thin dark grout lines, the terracotta worn paler along a walking line and slightly mottled from the kiln. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "pattern": true
+  }
+ },
+ {
+  "src": "cyber.plate.loader.png",
+  "out": "core/materials/library/cyber.plate.loader",
+  "record": {
+   "id": "cyber.plate.loader",
+   "family": "cyber",
+   "colour": "#ffffff",
+   "roughness": 0.55,
+   "metal": 0.3,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8e0e-7005-b93f-4990228e14dc), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of heavy industrial steel plate painted mid grey, the whole image about 25 cm across, the paint chipped and scuffed to bare darker steel along the plate edges, faint stencil-like panel seams about 8 cm apart, rows of small round bolt heads about 6 mm across along the seams, grease smudges and fine dust. Painted metal. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of heavy industrial steel plate painted mid grey, the whole image about 25 cm across, the paint chipped and scuffed to bare darker steel along the plate edges, faint stencil-like panel seams about 8 cm apart, rows of small round bolt heads about 6 mm across along the seams, grease smudges and fine dust. Painted metal. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.55,
+   "rough_var": 0.2
+  }
+ }
+]

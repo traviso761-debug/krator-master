@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.969,
+    1.111
+   ],
+   "seam_before": [
+    1.29,
+    1.702
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.travertine.jadeiron",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.travertine.jadeiron.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-5b0d-740c-b289-3e66ac891ca0), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: wet micro-terraced spring sinter from a cold iron-rich seep, small crescent rimstone dams and shallow pools 5 to 30 cm across stepping down across the surface, the deposit banded in terracotta red (#a24a2a), raw ochre (#c08a32) and pale celadon green (#9ab89a), the rims of the dams furred with short velvety moss cushions (#5a7a3a, #7a8a44) cemented into the stone, a thin film of clear water in the pools showing the banded floor, soft orange iron floc in the low corners. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: wet micro-terraced spring sinter from a cold iron-rich seep, small crescent rimstone dams and shallow pools 5 to 30 cm stepping down, banded terracotta red (#a24a2a), raw ochre (#c08a32) and pale celadon green (#9ab89a), dam rims furred with short velvety moss cushions (#5a7a3a) cemented into the stone, a thin film of clear water over the banded pool floors, soft orange iron floc in low corners. Full colour.",
+  "sha1": "a7a8168f0926b3936dcc09518a49835dcf9f777a"
+ }
+}

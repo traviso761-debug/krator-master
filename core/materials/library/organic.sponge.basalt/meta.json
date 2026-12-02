@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.918,
+    0.92
+   ],
+   "seam_before": [
+    1.315,
+    1.407
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.sponge.basalt",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "organic.sponge.basalt.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-afe4-7353-b920-1369afa062a3), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a rock-hard stony sponge crust grown over wet black basalt, thick lumpy knobbed lobes with a rough gritty surface like coarse sandpaper, built of fused glassy spicules; scattered over it raised volcano-like oscular rims 2 to 6 cm across, each a stubby collar around a dark open hole, and between them a fine pitting of small inhalant pores; narrow gaps between the lobes show the bare dark basalt beneath, wet and smooth. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a rock-hard stony sponge crust over wet black basalt, thick lumpy knobbed lobes with a rough gritty sandpaper surface of fused glassy spicules; raised volcano-like oscular rims 2 to 6 cm, each a stubby collar round a dark open hole, between them a fine pitting of small inhalant pores; narrow gaps between lobes show bare dark basalt, wet and smooth. Muted, even colour so it can be tinted.",
+  "sha1": "a637279ae4d53003025ae045c64fca1585c0a9e5"
+ }
+}

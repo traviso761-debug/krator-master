@@ -2158,6 +2158,39 @@ colours); the Islanders' variant keys `patGableW2`, `patGableE2` and `patHinggi`
 aliases onto three `city*` families (Verge leaves them out); Ys gives `pipeRust` world UVs (2 m) in 79z, not in the
 vendored files.
 
+#### Delivered 2026-12-01 and processed: the second Meshy run (67 sets, 1024 px PNG)
+
+Every prompt `PROMPTS-NEEDED.md` then owed but the chasm-web card, generated through Meshy (gpt-image-2, 603 + 27 of the owner's
+credits) by `tools/textures/gen_meshy.py`; judged by the owner on contact sheets; processed by
+`tools/textures/batches/meshy-2026-12-01b.json` and `-b-cards.json`, and the three redos by `meshy-2026-12-01c.json` and
+`-c-cards.json`; the prompts moved to `PROMPTS-archived.md` section 87. In the library, **not wired**: each build takes its
+sets at its next pack (its `materials.json` family, as the prompt's lead line in the archive names it). By build:
+- `biomes/galvanic` (the Rift battery): `rock.sulfide.chimney`, `ground.brine.mud`. `settlements/gihon`: `metal.gilt.leaf`,
+  `inlay.opal` (a pattern sheet). Xanadu's lake towns and the vertical stack: `stone.ghat.wet`, `ground.sherds`,
+  `ground.tailings.ore`, `ground.paddy.wet`. `kits/shumari`: `stone.dome.mamluk`, `masonry.ablaq.basalt` (pattern sheets),
+  `stone.jali.blade` (a keyed cut-out that tiles; redone without a frame), `card.apricot.whorl`. Stalker Gate:
+  `rock.basalt.frostshatter`, `ground.rime.crust`, `card.krummholz`, `card.slotgrass`.
+- `core/charactermodels`: section 72's `metal.brass.burnished`, `metal.chrome.porcelain`, `armor.plate.fluted`; section 39's
+  `patterns/painted-men/chilkat-totem-weave`, `patterns/islanders/kautoa-hinggi-ikat`, `patterns/free-clans/ardent-tartan-plaid`
+  (all three are the new takes; `patterns/islander/kautoa-hinggi-ikat` and `patterns/painted-men/chilkat-raven-weave` are the
+  older ones), `cloth.linen.stained_apron`; the cybernetic arms' `cyber.plate.loader`, `cyber.stripe.hazard` (redone with an exact
+  stripe count and cropped to its period: the model will not draw tiling diagonals unaided), `cyber.ceramic.surgical`,
+  `cyber.joint.rubber`, `cyber.cable.bundle`, `cyber.hydraulic` (one set for the ram, as its prompt asked).
+- `kits/hush-kin`: `mineral.quartz.milky.stepped`, `patterns/hush-kin/open-palm-granite`. `settlements/voth` (the cantons):
+  `stone.ashlar.tuff`, `stone.flag.basalt`, `wood.plank.smoked`, `stucco.voth.fret`, `stone.fortress.block`,
+  `stone.ancestor.niches`, `patterns/voth/tile-ash-terracotta`.
+- The seven biomes of sections 74-80: doubledelta `organic.sponge.chimney`, `card.seapen.feather` (redone in ivory),
+  `card.byssus.penshell`; drownlands `organic.sponge.shoal`, `bark.snag.oyster`; crook `organic.sponge.basalt`,
+  `card.sponge.canopycup`, `card.fern.porcelain`, `bark.cedar.rustscale`, `ground.travertine.jadeiron`, `card.rosette.hearthring`;
+  spiderlake `card.silk.bridgecurtain`, `organic.silk.broodpavilion`, `bark.willow.spindle`, `ground.travertine.degum`;
+  arachnoids `ground.gravel.vitrophyre`, `card.lithophyte.dikeclaw`; compasshills `ground.sand.magnetite`,
+  `card.shrub.compassleaf`, `organic.lichen.isogauss`; thedome `rock.granite.shell`, `organic.scour.cyanomat`,
+  `organic.moss.gnamma`, `card.rosette.crownsilver`. The Rift's cloud forest (station 3): `card.fin.comb`, `card.hood.pleat`,
+  `card.fogthread`, `organic.cushion.fur`, `rock.island.wet`.
+Metals carry metal 1 (the loader's painted plate 0.3); the glazed, glassy and wet sets (opal, quartz, ghat, vitrophyre) a low
+roughness with their dark areas smoother. Cards are 3 x 3 sheets keyed with the key's tint taken out of every pixel (the pale and
+fine ones showed a magenta fringe at the edge-only setting), but the hearthring and the apricot, whose reds it would strip.
+
 #### Delivered 2026-12-01 and processed: the first Meshy run (9 sets, 1024 px PNG)
 
 Generated through Meshy (gpt-image-2, the owner's credits) by `tools/textures/gen_meshy.py` from `PROMPTS-NEEDED.md`'s
