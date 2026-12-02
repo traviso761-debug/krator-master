@@ -10,6 +10,8 @@ import base64, json, os, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# the tests read a fixture prompt file, not the real list (which runs down as textures are delivered)
+os.environ['KRATOR_PROMPTS_NEEDED'] = os.path.join(HERE, 'test_prompts_fixture.md')
 sys.path.insert(0, HERE)
 import gen_openai as g
 
