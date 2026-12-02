@@ -5,12 +5,15 @@ extends SceneTree
 ## texture set, the climate pass and the season's snowline), the streams' bofedales and the lagunas, the puna's plants round
 ## the camera (yareta in clusters), no text in the world, and the real walker onto a bofedal. Stage G6a: the town (every laid
 ## piece drawn in chunks, volumetric shapes only) and the real walker in from the south road's end along the avenue, across the
-## plaza and up the huaca's ramps into its shrine. Every check prints PASS or FAIL; any FAIL exits 1.
+## plaza and up the huaca's ramps into its shrine.
+## The fauna and props pass: the tola in its three LODs, the trails out of the seat and the apachetas on their crests
+## (guari/gu_apacheta.gd), and the animals rigged (krator/fauna_autorig.gd): every one skinned with its clips, then a run of
+## their life by the first herd (they graze, walk on and stay on their ground; the flamingos stay in the shallows). Every check prints PASS or FAIL; any FAIL exits 1.
 
 const REQUIRED_FILES := ["res://data/guari/ground.json", "res://data/guari/near.bin", "res://data/guari/mid.bin",
 	"res://data/guari/near_wet.bin", "res://data/guari/mid_wet.bin", "res://data/guari/wide.bin", "res://data/guari/near_clim.bin",
 	"res://data/guari/mid_clim.bin", "res://data/guari/wide_clim.bin", "res://data/ehighlands/height.png", "res://data/ehighlands/height.f32", "res://data/ehighlands/meta.json",
-	"res://data/ground_layers/ehighlands/layers.json", "res://data/guari/guari-laid.json", "res://guari.tscn"]
+	"res://data/ground_layers/ehighlands/layers.json", "res://data/guari/guari-laid.json", "res://data/guari/trails.json", "res://guari.tscn"]
 const PUNA := ["savanna_grass", "shear_cushion", "bobby_sedge", "alpine_poppy"]
 
 var scene: Node3D = null
@@ -111,6 +114,16 @@ func _physics_process(_dt: float) -> bool:
 		var fa: RefCounted = scene.get("fauna")
 		# the sward streams round the eye on workers: the eye came from the town (no grass there), so give it a few seconds
 		if (_waited > 600 and (fa == null or bool(fa.call("poll")))) or _waited > 3000:
+			if fa == null or not bool(fa.get("ready")):
+				_finish()
+				return true
+			_check_rigs()
+			_start_life()
+			_phase = 3
+	elif _phase == 3:
+		if _step_life():
+			_finish()
+			return true
 			_finish()
 			return true
 	if frame == 15000:
@@ -212,6 +225,7 @@ func _check_flora() -> void:
 	ok("the puna's species are all drawn (%s) and no desert plant is (%d)" % [str(have), desert], have.size() == PUNA.size() and desert == 0)
 	var cn: Dictionary = d.get("counts")
 	ok("the yareta grows in clusters (%d round the eye)" % int(cn.get("yareta_clusters", 0)), int(cn.get("yareta_clusters", 0)) > 20)
+	_check_tola(d, fl)
 
 
 ## the plateau's life and air (the benchmark pass: every Godot port that applies)
@@ -234,8 +248,7 @@ func _check_life() -> void:
 	var lf: Node = scene.get("landforms")
 	var lc: Dictionary = lf.get("landform_counts") if lf != null else {}
 	ok("the megabreccia's landforms (krator/biome_testbed_landforms.gd, breccia: %s)" % str(lc), lf != null and int(lc.get("total", 0)) > 20)
-	var sp: Node = scene.get("setpieces")
-	ok("the cairn on the summit crag (%d placed)" % ((sp.get("spawned_entries") as Array).size() if sp != null else 0), sp != null and (sp.get("spawned_entries") as Array).size() >= 1)
+	_check_trails()
 	ok("the weather's rain, the snow and the air are attached (%s, %s, %s)" % [str(scene.get("weather_fx") != null), str(scene.get("snow_fx") != null), str(scene.get("air") != null)],
 		scene.get("weather_fx") != null and scene.get("snow_fx") != null and scene.get("air") != null)
 	print("life: grass %d ms, landforms %d ms, fauna %d ms" % [int(m.get("grass_ms", -1)), int(m.get("landforms_ms", -1)), int(m.get("fauna_ms", -1))])
@@ -443,3 +456,228 @@ func _finish() -> void:
 	_check_animals()
 	print("guari_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## THE TOLA: its own mesh in three LODs (each lighter than the last), drawn in its tolares round the eye, each plant in the
+## LOD its distance asks for; the ring rebuilt at the seat (the dry, milder puna the tolares keep to)
+func _check_tola(d: Node3D, fl: Node3D) -> void:
+	var sp: Dictionary = KratorCatchBowlFlora.SPECIES.get("tola", {})
+	var buckets: Dictionary = fl.get("_buckets")
+	var tris := []
+	for L_v: Variant in KratorCatchBowlFlora.TOLA_LODS:
+		var tag := String((L_v as Array)[0])
+		var t := 0
+		for part: String in ["_bark", "_leaf"]:
+			var bid := "tola_" + tag + part
+			if buckets.has(bid):
+				var mesh: Mesh = (buckets[bid] as MultiMeshInstance3D).multimesh.mesh
+				for si in range(mesh.get_surface_count()):
+					t += int(mesh.surface_get_array_len(si) / 3)
+		tris.append(t)
+	ok("the tola is the flora's own shrub (arch %s), three LODs each lighter (%s triangles)" % [str(sp.get("arch", "-")), str(tris)],
+		str(sp.get("arch", "")) == "tola" and tris.size() == 3 and int(tris[0]) > int(tris[1]) and int(tris[1]) > int(tris[2]) and int(tris[2]) > 0)
+	var pr := Vector3(0.0, scene.call("height_at", 0.0, 0.0), 0.0)
+	d.call("rebuild", pr)
+	var cn: Dictionary = d.get("counts")
+	var lods: Dictionary = cn.get("tola_lods", {})
+	# the near LOD's plants all within its edge of the eye
+	var far_near := 0
+	var o: Vector3 = fl.global_position
+	if buckets.has("tola_u_leaf"):
+		var mm: MultiMesh = (buckets["tola_u_leaf"] as MultiMeshInstance3D).multimesh
+		for i in range(mm.instance_count):
+			var q: Vector3 = mm.get_instance_transform(i).origin + o
+			if Vector2(q.x - pr.x, q.z - pr.z).length() > float((KratorCatchBowlFlora.TOLA_LODS[0] as Array)[2]) + 1.0:
+				far_near += 1
+	ok("the tola grows in its tolares round the seat (%d plants, by LOD %s); the near LOD's all near (%d past its edge)" % [int(cn.get("tola", 0)), str(lods), far_near],
+		int(cn.get("tola", 0)) > 60 and lods.size() == 3 and far_near == 0)
+
+
+## THE TRAILS AND THE APACHETAS: the baked trails drawn out of the seat; a cairn on every crest the bake found, beside its
+## trail, at the top of the trail's profile, standing on the ground, built of stones, with a collider
+func _check_trails() -> void:
+	var ap: Node3D = scene.get("apachetas")
+	if ap == null:
+		ok("the trails and the apachetas are built", false)
+		return
+	var st: Dictionary = ap.get("stats")
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/guari/trails.json"))
+	var trails: Array = doc["trails"]
+	var from_seat := 0
+	var long := 0
+	for T_v: Variant in trails:
+		var P: Array = (T_v as Dictionary)["pts"]
+		if Vector2(float(P[0][0]), float(P[0][1])).length() < 1.0:
+			from_seat += 1
+		if float((T_v as Dictionary)["length_m"]) > 8000.0:
+			long += 1
+	ok("the trails run out of the seat (%d trails, %d from the seat, %d over 8 km, %d path pieces drawn)" % [trails.size(), from_seat, long, int(st.get("path_pieces", 0))],
+		trails.size() >= 4 and from_seat == trails.size() and long == trails.size() and int(st.get("path_pieces", 0)) > 50)
+	var cairns: Array = ap.get("cairns")
+	var want: int = (doc["apachetas"] as Array).size()
+	var off_trail := 0
+	var not_top := 0
+	var low_rise := 0
+	var floating := 0
+	var thin := 0
+	var no_body := 0
+	var g: RefCounted = scene.get("ground")
+	for C_v: Variant in cairns:
+		var C: Dictionary = C_v
+		var T: Dictionary = {}
+		for T_v: Variant in trails:
+			if String((T_v as Dictionary)["id"]) == String(C["trail"]):
+				T = T_v
+		var crest: Vector3 = C["crest"]
+		var pos: Vector3 = C["pos"]
+		var best := INF
+		var top := -INF
+		for p_v: Variant in (T["pts"] as Array):
+			var p: Array = p_v
+			var dd := Vector2(float(p[0]) - pos.x, float(p[1]) - pos.z).length()
+			best = minf(best, dd)
+			if Vector2(float(p[0]) - crest.x, float(p[1]) - crest.z).length() < 150.0:
+				top = maxf(top, float(p[2]))
+		if best > 3.0:
+			off_trail += 1
+		if crest.y < top - 0.01:
+			not_top += 1
+		var node: MeshInstance3D = C["node"]
+		if absf(node.global_position.y + 0.06 - float(g.height_at(pos.x, pos.z))) > 0.05:
+			floating += 1
+		if int(C["stones"]) < 40:
+			thin += 1
+		if _count_class(node, "CollisionShape3D") < 1:
+			no_body += 1
+	for A_v: Variant in (doc["apachetas"] as Array):
+		if float((A_v as Dictionary)["rise"]) < 18.0:
+			low_rise += 1
+	ok("an apacheta on every crest the trails top (%d of %d: %d stones; %d off its trail, %d not at the trail's top, %d under 18 m of rise, %d off the ground, %d thin, %d without a collider)" % [cairns.size(), want, int(st.get("stones", 0)), off_trail, not_top, low_rise, floating, thin, no_body],
+		cairns.size() == want and want >= 5 and off_trail == 0 and not_top == 0 and low_rise == 0 and floating == 0 and thin == 0 and no_body == 0)
+
+
+## THE RIGS: every animal placed is a rigged one (a skeleton, a skinned body, a player with the clips its kind has), none
+## left as a static MultiMesh; the grazers' muzzles reach the sward, the flamingo's bill the water
+const THIRD := {"cushion-llama": "graze", "alpaca": "graze", "vicuna": "graze", "plateau-viscacha": "graze", "flamingo": "filter",
+	"mountain-condor": "feed", "thin-air-puma": "crouch"}
+
+
+func _check_rigs() -> void:
+	var fa: RefCounted = scene.get("fauna")
+	var fs: Dictionary = fa.get("stats")
+	var animals: Array = fa.get("animals")
+	var placed := int(fs.get("llamas", 0)) + int(fs.get("vicunas", 0)) + int(fs.get("flamingos", 0)) + int(fs.get("viscachas", 0)) + int(fs.get("condors", 0)) + int(fs.get("pumas", 0))
+	var bad := 0
+	for A_v: Variant in animals:
+		var n: Node3D = (A_v as Dictionary).get("node")
+		if n == null:
+			bad += 1
+			continue
+		var sk := n.get_node_or_null("Skeleton3D") as Skeleton3D
+		var mi := n.get_node_or_null("Skeleton3D/Body") as MeshInstance3D
+		var ap := n.get_node_or_null("AnimationPlayer") as AnimationPlayer
+		if sk == null or mi == null or mi.skin == null or ap == null or sk.get_bone_count() < 10:
+			bad += 1
+	var root: Node = (scene.get("flora_root") as Node).get_node_or_null("Fauna")
+	var mm := _count_class(root, "MultiMeshInstance3D")
+	ok("every animal is rigged (%d of %d placed: %d not; rigging %d ms; %d static MultiMeshes left)" % [int(fs.get("rigged", 0)), placed, bad, int(fs.get("rig_ms", -1)), mm],
+		int(fs.get("rigged", 0)) == placed and placed == animals.size() and bad == 0 and mm == 0)
+	var lacking: Array = []
+	for k: String in THIRD:
+		var cl: PackedStringArray = fa.call("clips_of", k)
+		if not (cl.has("idle") and cl.has("walk") and cl.has(THIRD[k])):
+			lacking.append("%s %s" % [k, str(cl)])
+	ok("every kind idles, walks and has its third clip (graze, the flamingo's filter, the condor's feed, the puma's crouch): %s" % ("all" if lacking.is_empty() else str(lacking)), lacking.is_empty())
+	var rigs: Dictionary = fa.get("rigs")
+	var reach := {}
+	var short: Array = []
+	for k: String in ["cushion-llama", "alpaca", "vicuna", "plateau-viscacha", "flamingo"]:
+		if not rigs.has(k):
+			short.append(k)
+			continue
+		var r: Vector3 = (rigs[k] as Dictionary).get("graze_reach", Vector3(0, 9, 0))
+		reach[k] = snappedf(r.y, 0.01)
+		var want := float(((rigs[k] as Dictionary)["spec"] as Dictionary).get("graze_y", 0.1))
+		if r.y > want + 0.06:
+			short.append(k)
+	ok("the grazers' muzzles reach the sward and the flamingo's bill the water (the muzzle's height in the clip: %s)" % str(reach), short.is_empty(), str(short))
+	# the quadrupeds' legs join the body at its sides (shoulders, haunches, forearms, gaskins) and their necks flare into
+	# the chest: nine masses each (krator/fauna_autorig.gd, THE MASSES)
+	var bare: Array = []
+	var mass := {}
+	for k: String in ["cushion-llama", "alpaca", "vicuna", "plateau-viscacha", "thin-air-puma"]:
+		var R: Dictionary = rigs.get(k, {})
+		var nm := (((R.get("spec", {}) as Dictionary).get("masses", [])) as Array).size()
+		mass[k] = int(R.get("mass_verts", 0))
+		if nm != 9 or int(R.get("mass_verts", 0)) <= 0:
+			bare.append(k)
+	ok("the quadrupeds have shoulders, haunches and a neck's root (vertices grown: %s)" % str(mass), bare.is_empty(), str(bare))
+	ok("the wild vicunas run in bands on the open puna (%d bands, %d head)" % [int(fs.get("vicuna_bands", 0)), int(fs.get("vicunas", 0))],
+		int(fs.get("vicuna_bands", 0)) >= 2 and int(fs.get("vicunas", 0)) >= 10)
+
+
+## THE LIFE: the walker by the first herd (the eye there, so its animals run); a minute of the herd's round on a quickened
+## clock (fauna.update with 0.1 s steps besides the scene's own frames), then: animals walked, played their clips, stayed on
+## the ground and within their ground; the flamingos still in the shallows
+var _life_frames := 0
+var _life0 := {}
+var _pose0 := {}
+var _probe: Node3D = null
+
+
+func _start_life() -> void:
+	var herds: Array = scene.get_meta("herds", [])
+	var c: Vector2 = herds[0] if not herds.is_empty() else Vector2.ZERO
+	scene.call("_place_walker", c.x + 20.0, c.y + 20.0)
+	var fa: RefCounted = scene.get("fauna")
+	for A_v: Variant in (fa.get("animals") as Array):
+		var A: Dictionary = A_v
+		_life0[int(A["i"])] = A["pos"]
+		if _probe == null and String(A["role"]) == "herd" and (A["pos"] as Vector3).distance_to(Vector3(c.x, (A["pos"] as Vector3).y, c.y)) < 200.0:
+			_probe = A["node"]
+
+
+func _step_life() -> bool:
+	_life_frames += 1
+	var fa: RefCounted = scene.get("fauna")
+	var w: CharacterBody3D = scene.get("walker")
+	fa.call("update", w.global_position, 0.1)
+	if _life_frames == 20 and _probe != null:
+		var sk := _probe.get_node("Skeleton3D") as Skeleton3D
+		for b in range(sk.get_bone_count()):
+			_pose0[b] = sk.get_bone_pose_rotation(b)
+	if _life_frames < 620:
+		return false
+	var moved := 0
+	var off_ground := 0
+	var strayed := 0
+	var dry := 0
+	var near := 0
+	var g: RefCounted = scene.get("ground")
+	for A_v: Variant in (fa.get("animals") as Array):
+		var A: Dictionary = A_v
+		var p: Vector3 = A["pos"]
+		if Vector2(p.x - w.global_position.x, p.z - w.global_position.z).length() > 700.0:
+			continue
+		near += 1
+		if p.distance_to(_life0[int(A["i"])]) > 1.0:
+			moved += 1
+		if absf(p.y - (float(g.height_at(p.x, p.z)) + float(A["sink"]))) > 0.05:
+			off_ground += 1
+		var home: Vector2 = A["home"]
+		if Vector2(p.x, p.z).distance_to(home) > float(A["reach"]) + 8.0:
+			strayed += 1
+		if String(A["role"]) == "flock":
+			var dd := float(A["lake"]) - float(g.height_at(p.x, p.z))
+			if dd < 0.1 or dd > 0.6:
+				dry += 1
+	var turned := 0.0
+	if _probe != null:
+		var sk2 := _probe.get_node("Skeleton3D") as Skeleton3D
+		for b in range(sk2.get_bone_count()):
+			turned = maxf(turned, (_pose0.get(b, Quaternion()) as Quaternion).angle_to(sk2.get_bone_pose_rotation(b)))
+	ok("the animals by the eye live (%d near: %d walked on, a herd beast's bones turned %.2f rad over 600 frames)" % [near, moved, turned],
+		near >= 10 and moved >= 3 and turned > 0.02)
+	ok("they keep to the ground and to their own ground (%d off the ground, %d strayed past their reach)" % [off_ground, strayed], off_ground == 0 and strayed == 0)
+	ok("the flamingos stay in the shallows (%d out of them)" % dry, dry == 0)
+	return true
