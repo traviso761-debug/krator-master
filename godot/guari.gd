@@ -4,9 +4,12 @@ extends "res://esper.gd"
 ## air, Esper's ground module on godot/data/guari (ground.json and its grids, baked by settlements/guari/tools/bake_ground.py;
 ## the far land the plateau region's, godot/data/ehighlands, and the ground's texture set godot/data/ground_layers/ehighlands,
 ## both named by ground.json), and the puna's plants (guari/gu_puna.gd, on Esper's desert module and the region's flora).
-## Stage G1: the ground and the flora; the town (the painted platform, the benches' halls, the terraces and canals) is G6.
-## Same CLI and --shot-batch as Esper's.
+## Stage G1: the ground and the flora. Stage G6a: the town (guari/gu_town.gd from godot/data/guari/guari-laid.json, core/city
+## baked in node by settlements/guari/bake_guari.js): the plaza, the huaca, the Four Benches' halls, the compounds, the tollhouse,
+## drawn by the kit's builders (guari/gu_arch.gd); --no-town leaves it out. Same CLI and --shot-batch as Esper's.
 const GuariPuna := preload("res://guari/gu_puna.gd")
+const GuariTown := preload("res://guari/gu_town.gd")
+const GuMaterials := preload("res://guari/gu_materials.gd")
 const GuariHost := preload("res://guari/gu_host.gd")
 const CloudDeck := preload("res://krator/clouddeck.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
@@ -25,6 +28,8 @@ var shot_pois_dir := ""
 var _pois_held := false
 var shot_hour := 13.0
 var deck: MeshInstance3D = null
+## the town (G6a): built unless --no-town (the plateau kits' showcase stands its own pieces on the basin and sets it off)
+var build_town := true
 
 
 func _parse_cli_args() -> void:
@@ -40,6 +45,8 @@ func _parse_cli_args() -> void:
 			shot_pois_dir = a.get_slice("=", 1)
 		elif a.begins_with("--shot-hour="):
 			shot_hour = float(a.get_slice("=", 1))
+		elif a == "--no-town":
+			build_town = false
 
 
 func _site_px() -> Vector2:
@@ -64,7 +71,7 @@ func site_title() -> String:
 
 
 func site_subtitle() -> String:
-	return "Guari, the Principality of Tiguantin's seat · G1: the ground and the puna"
+	return "Guari, the Principality of Tiguantin's seat · G6a: the town on the puna"
 
 
 ## the puna's air: thin and clear, a little cloud from the cloud forest's edge to the west. The distance is the sky's colour
@@ -73,8 +80,8 @@ func _setup_sky() -> void:
 	super._setup_sky()
 	sky.cover = 0.16
 	sky.cloud_quality = cloud_quality
-	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.000016
+	if sky.preset is Dictionary:
+		(sky.preset as Dictionary)["fogDensity"] = 0.000016
 	sky._constants()
 	sky._update()
 	# THE LIGHT RIG BY TIER (krator/look.gd: shadows, SSAO and SSIL, the anti-aliasing, the aerial perspective; --look=<tier>)
@@ -143,9 +150,19 @@ func _setup_world() -> void:
 		(sky.preset["clouds"] as Dictionary)["cirrusHeight"] = maxf(9000.0, base_y + 7200.0)
 		sky._update()
 	_setup_clouds()
-	town = EsperTown.new()
-	town.set("laid", {"centre": [0.0, 0.0]})
+	# THE TOWN (G6a): the laid records, drawn chunk by chunk by the kit's builders; the puna's exclusion reads its zone
+	town = GuariTown.new()
 	metrics["town_loaded"] = false
+	if build_town and metrics.get("ground_loaded", false) and town.call("load_data", _site_data_dir() + _site_laid_file()):
+		var t1 := Time.get_ticks_msec()
+		var mats: Dictionary = GuMaterials.new().build(repo_root)
+		set_meta("town_mats", mats)
+		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
+		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
+		town.call("build_streets", town_root, repo_root, ground)
+		metrics["town_loaded"] = true
+		for k3: String in (town.get("stats") as Dictionary).keys():
+			stats["town_" + k3] = (town.get("stats") as Dictionary)[k3]
 
 
 ## THE CLOUD SEA under the western escarpment: core/atmos's cloud deck (krator/clouddeck.gd, shaders/clouddeck.gdshader: the
@@ -158,6 +175,11 @@ func _setup_world() -> void:
 ## atm_wx_map) thickens the deck under fog and cloud cells and thins it between them. --no-clouds leaves the deck out,
 ## --weather=clear holds the eye's weather clear
 const CLOUD_DECK_M := 2400.0
+## the deck's height here (a site on Guari's scene sets its own: Tiguantin Viejo's town stands in its cloud)
+var cloud_deck_m := CLOUD_DECK_M
+## the weather cells' climate axes and cold flag (kits/crops' axes; empty: the plateau's, wxcells.json "ehighlands")
+var wx_axes: Dictionary = {}
+var wx_cold := true
 
 
 func _setup_clouds() -> void:
@@ -165,11 +187,13 @@ func _setup_clouds() -> void:
 	if doc is Dictionary:
 		var D: Dictionary = doc
 		var axes: Dictionary = (D.get("biomes", {}) as Dictionary).get("ehighlands", {"warmth": 0.1, "aridity": 0.44, "pressure": 0.6})
+		if not wx_axes.is_empty():
+			axes = wx_axes
 		wx = WxHost.new()
 		wx.name = "WeatherCells"
 		add_child(wx)
 		wx.set("mode", weather_mode)
-		wx.call("setup", D["preset"], {"seed": 1095911, "climate": {"cold": true}, "axes": axes}, D.get("wind_base", [0.8, 0.35]), sky)
+		wx.call("setup", D["preset"], {"seed": 1095911, "climate": {"cold": wx_cold}, "axes": axes}, D.get("wind_base", [0.8, 0.35]), sky)
 		wx.call("redraw_now", 0.0, 0.0)
 		metrics["wx_cells"] = true
 	if OS.get_cmdline_user_args().has("--no-clouds"):
@@ -185,7 +209,7 @@ func _setup_clouds() -> void:
 	var sd := Vector3(-0.6, 0.55, -0.4)
 	if sky != null and sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
 		sd = (sky.state as Dictionary)["sunDir"]
-	deck.call("setup", {"id": "gu.cloudsea", "y": CLOUD_DECK_M, "sun": [sd.x, sd.y, sd.z]}, P)
+	deck.call("setup", {"id": "gu.cloudsea", "y": cloud_deck_m, "sun": [sd.x, sd.y, sd.z]}, P)
 	world_root.add_child(deck)
 	stats["cloud_deck"] = 1
 
@@ -199,12 +223,22 @@ func _setup_desert() -> void:
 	if _cli_no_desert or not metrics.get("ground_loaded", false):
 		return
 	var t0 := Time.get_ticks_msec()
-	desert = GuariPuna.new()
+	desert = _make_flora()
 	desert.name = "Puna"
 	flora_root.add_child(desert)
 	desert.setup(self, ground, cam)
 	metrics["desert_ms"] = Time.get_ticks_msec() - t0
 	_setup_life()
+
+
+## the plants round the eye and the sward's sampler: the puna's here (a site on Guari's scene gives its own: Tiguantin Viejo's
+## cloud forest)
+func _make_flora() -> Node3D:
+	return GuariPuna.new()
+
+
+func _make_sampler() -> RefCounted:
+	return PunaSampler.new(ground)
 
 
 func _setup_hud() -> void:
@@ -336,10 +370,77 @@ func site_pois() -> Array:
 	out.append({"label": "The cairn and the condors on the summit crag", "eye": Vector3(top.x - 18.0, top.y + 4.0, top.z + 14.0), "target": Vector3(top.x + 4.0, top.y + 1.0, top.z)})
 	# the cloud sea from the escarpment's lip: the first point west of the seat where the ground is within 500 m of the deck
 	var lip_x := -9000.0
-	while lip_x > -38000.0 and y.call(lip_x, 0.0) > CLOUD_DECK_M + 500.0:
+	while lip_x > -38000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 500.0:
 		lip_x -= 160.0
 	var lx2 := lip_x + 1500.0
-	out.append({"label": "The cloud sea from the escarpment's lip", "eye": Vector3(lx2, y.call(lx2, 0.0) + 40.0, 0.0), "target": Vector3(lip_x - 14000.0, CLOUD_DECK_M, 2500.0)})
+	out.append({"label": "The cloud sea from the escarpment's lip", "eye": Vector3(lx2, y.call(lx2, 0.0) + 40.0, 0.0), "target": Vector3(lip_x - 14000.0, cloud_deck_m, 2500.0)})
+	# THE TOWN (G6a), first after the morning: the plaza and the huaca, the town from above, a lord's compound, a street
+	if bool(metrics.get("town_loaded", false)):
+		var laid: Dictionary = town.get("laid")
+		var y0: float = y.call(0.0, 0.0)
+		var hx := -96.3
+		var hy: float = y.call(hx, 0.0)
+		var tv: Array = [
+			{"label": "The plaza and the huaca from the benches' halls", "eye": Vector3(30.0, y0 + 9.0, -38.0), "target": Vector3(hx, hy + 14.0, 0.0)},
+			{"label": "Over the plaza from the huaca's shrine", "eye": Vector3(hx + 4.0, hy + 23.0, 6.0), "target": Vector3(60.0, y0 + 2.0, 10.0)},
+			{"label": "Guari from above", "eye": Vector3(-520.0, y0 + 330.0, 560.0), "target": Vector3(0.0, y0, 0.0)},
+		]
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			var L: Dictionary = L_v
+			if str(L["key"]) == "gu_cancha_lord":
+				var f := Vector2(sin(float(L["ry"])), cos(float(L["ry"])))
+				var e := Vector2(float(L["x"]), float(L["z"])) + f * 17.0 + Vector2(f.y, -f.x) * 6.0
+				tv.append({"label": "A lord's compound by the plaza", "eye": Vector3(e.x, y.call(e.x, e.y) + 4.5, e.y), "target": Vector3(float(L["x"]), float(L["y"]) + 2.0, float(L["z"]))})
+				break
+		for w_v: Variant in (laid.get("ways", []) as Array):
+			var w: Dictionary = w_v
+			var wp: Array = w["pts"]
+			if str(w["cls"]) == "main" and wp.size() >= 3:
+				var a := Vector2(float(wp[0][0]), float(wp[0][1]))
+				var b := Vector2(float(wp[1][0]), float(wp[1][1]))
+				if a.length() > 140.0 and a.length() < 320.0:
+					tv.append({"label": "A street of compounds (walk)", "walk": true, "walk_pos": Vector3(a.x, 0.0, a.y), "yaw_deg": rad_to_deg(atan2(-(b.x - a.x), -(b.y - a.y))), "pitch_deg": -3.0})
+					break
+		# outside: the storehouses on the rise, a canal with its terraces below it
+		var stores: Array = laid.get("stores", [])
+		if not stores.is_empty():
+			var q: Dictionary = stores[int(stores.size() / 2)]
+			var qp := Vector2(float(q["x"]), float(q["z"]))
+			var e2 := qp * 0.93 + Vector2(qp.y, -qp.x).normalized() * 14.0
+			tv.append({"label": "The storehouses on the rise north of the town", "eye": Vector3(e2.x, y.call(e2.x, e2.y) + 6.0, e2.y), "target": Vector3(qp.x, float(q["y"]) + 2.0, qp.y)})
+		if laid.get("spring") is Dictionary:
+			var hs: Dictionary = (laid["spring"] as Dictionary)["house"]
+			var bs: Dictionary = (laid["spring"] as Dictionary)["basin"]
+			var dn := Vector2(sin(float(hs["yaw"])), cos(float(hs["yaw"])))
+			var e4 := Vector2(float(hs["x"]), float(hs["z"])) + dn * 14.0 + Vector2(dn.y, -dn.x) * 7.0
+			tv.append({"label": "The spring-house at the foot of the northern blocks", "eye": Vector3(e4.x, y.call(e4.x, e4.y) + 2.6, e4.y), "target": Vector3(float(hs["x"]), float(hs["y"]) + 1.4, float(hs["z"]))})
+			tv.append({"label": "The spring's canal down the north road to the plaza", "eye": Vector3(float(bs["x"]) + 7.0, float(bs["y"]) + 3.2, float(bs["z"]) + 9.0), "target": Vector3(float(bs["x"]), float(bs["y"]) + 1.0, float(bs["z"]) - 40.0)})
+		# the country (G6c): a herders' hamlet from its road, and the south road leaving the town toward Qoripata
+		for h_v: Variant in (laid.get("hamlets", []) as Array):
+			var h: Dictionary = h_v
+			if h.has("site") and str(h.get("focus", "")) == "ranch":
+				var hs2 := Vector2(float(h["site"]["x"]), float(h["site"]["z"]))
+				var lk := Vector2(float(h["link"]["x"]), float(h["link"]["z"]))
+				var e5 := hs2 + (lk - hs2).normalized() * 70.0 + (lk - hs2).normalized().orthogonal() * 25.0
+				tv.append({"label": "A herders' hamlet by its bofedal", "eye": Vector3(e5.x, y.call(e5.x, e5.y) + 9.0, e5.y), "target": Vector3(hs2.x, y.call(hs2.x, hs2.y) + 2.0, hs2.y)})
+				break
+		for r_v: Variant in (laid.get("roads_out", []) as Array):
+			var r: Dictionary = r_v
+			if str(r.get("to", "")) == "Qoripata" and (r.get("pts", []) as Array).size() > 30:
+				var rp: Array = r["pts"]
+				var a6 := Vector2(float(rp[3][0]), float(rp[3][1]))
+				var b6 := Vector2(float(rp[30][0]), float(rp[30][1]))
+				tv.append({"label": "The south road leaving for Qoripata", "eye": Vector3(a6.x, y.call(a6.x, a6.y) + 6.0, a6.y), "target": Vector3(b6.x, y.call(b6.x, b6.y), b6.y)})
+				break
+		var ters: Array = laid.get("terraces", [])
+		if not ters.is_empty():
+			var t: Dictionary = ters[0]
+			var tp := Vector2(float(t["x"]), float(t["z"]))
+			var nd := Vector2(sin(float(t["yaw"])), cos(float(t["yaw"])))
+			var e3 := tp + nd * 22.0 + Vector2(nd.y, -nd.x) * 18.0
+			tv.append({"label": "A canal and its terraces", "eye": Vector3(e3.x, y.call(e3.x, e3.y) + 7.0, e3.y), "target": Vector3(tp.x - nd.x * 20.0, float(t["y"]) + 3.0, tp.y - nd.y * 20.0)})
+		for i in range(tv.size()):
+			out.insert(i, tv[i])
 	# the morning first: a shot batch runs its jobs in order, and a job that turns the clock back from noon to dawn drew black
 	# (the sky's state after the jump); forward from the morning it draws as it should
 	out.push_front({"label": "Morning over the blocks", "hour": 7.6, "eye": Vector3(top.x, top.y + 20.0, top.z), "target": Vector3(-4000.0, y.call(-4000.0, 1500.0), 1500.0)})
@@ -380,7 +481,8 @@ func _setup_life() -> void:
 	if OS.get_cmdline_user_args().has("--no-life") or not metrics.get("ground_loaded", false):
 		return
 	var t0 := Time.get_ticks_msec()
-	sampler = PunaSampler.new(ground)
+	sampler = _make_sampler()
+	sampler.set("excl", desert)
 	grass = TestbedGrass.new()
 	grass.name = "PunaSward"
 	flora_root.add_child(grass)
@@ -394,8 +496,7 @@ func _setup_life() -> void:
 	landforms.call("bind", sampler, _lf_centre)
 	metrics["landforms_ms"] = Time.get_ticks_msec() - t1
 	var t2 := Time.get_ticks_msec()
-	fauna = GuariFauna.new()
-	fauna.call("build", self, ground, flora_root)
+	_setup_fauna()
 	metrics["fauna_ms"] = Time.get_ticks_msec() - t2
 	# the cairn on the summit crag
 	setpieces = KratorTrailsideSetpieces.new()
@@ -416,6 +517,11 @@ func _setup_life() -> void:
 	air = KratorAir.make(look)
 	add_child(air)
 	stats["life_ms"] = Time.get_ticks_msec() - t0
+
+
+func _setup_fauna() -> void:
+	fauna = GuariFauna.new()
+	fauna.call("build", self, ground, flora_root)
 
 
 ## the alpine snow emitter (skywatch.gd's, the same numbers), riding the camera; its rate the cells' snow at the eye

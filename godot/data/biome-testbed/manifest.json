@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-11-27T20:25:50",
-  "biome_count": 15,
-  "station_count": 69,
+  "generated": "2026-12-01T21:10:20",
+  "biome_count": 16,
+  "station_count": 76,
   "biomes": [
     {
       "id": "bowl-sedesert",
@@ -1412,6 +1412,572 @@
             "records": 285,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "ehighlands",
+      "name": "E Highlands",
+      "source": "biomes/ehighlands",
+      "default_station": "plateau",
+      "region_note": "The eastern Inner Wall: a cold dry puna on the crest's lee, a wet face climbing from cloud forest to krummholz, the Lesser Throne's caldera, and the Tiguantin cloud-terraces; every plant leans toward the giant.",
+      "sky_preset": {
+        "turbidity": 2.0,
+        "mie": 0.007,
+        "hour": 14.6,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.52,
+          0.52,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "face",
+          "name": "Cloud-Forest Foot & Slump Benches",
+          "summary": "The wet face's foot at 1.05-1.95 km: combed laurels heavy with moss and epiphyte gardens, the giant's tree ferns, sag ponds and three falls in slot gorges under the standing cloud bank.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-face.html",
+          "world_path": "res://data/biome-testbed/ehighlands/face/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/face/far_terrain.json",
+          "ready": true,
+          "box": [
+            -776,
+            -240,
+            -296,
+            240
+          ],
+          "hero_view": {
+            "name": "The cloud forest, combed to the giant",
+            "pos": [
+              -600,
+              368.47,
+              39.32
+            ],
+            "target": [
+              -425.08,
+              380.46,
+              -57.64
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The cloud forest, combed to the giant",
+              "pos": [
+                -600,
+                368.47,
+                39.32
+              ],
+              "target": [
+                -425.08,
+                380.46,
+                -57.64
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.18,
+          "understory_density": 0.96,
+          "landform": "breccia",
+          "stats": {
+            "items": 10,
+            "instances": 41972,
+            "buckets": 1,
+            "triangles": 202765,
+            "materials": 24,
+            "textures": 19,
+            "records": 1977,
+            "errors": 0
+          },
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "mixed",
+          "name": "Combed Beech Belt & Cloud-Bank Top",
+          "summary": "The face at 2.35-2.85 km: combed southern beeches in flat tiers, the last laurels and tree ferns at the foot and the first firs at the top, two slump benches.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-mixed.html",
+          "world_path": "res://data/biome-testbed/ehighlands/mixed/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/mixed/far_terrain.json",
+          "ready": true,
+          "box": [
+            -376,
+            816,
+            104,
+            1296
+          ],
+          "hero_view": {
+            "name": "The cool rainforest, combed to the giant",
+            "pos": [
+              -200,
+              567.7,
+              1094.55
+            ],
+            "target": [
+              -25.08,
+              588.75,
+              997.59
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The cool rainforest, combed to the giant",
+              "pos": [
+                -200,
+                567.7,
+                1094.55
+              ],
+              "target": [
+                -25.08,
+                588.75,
+                997.59
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.18,
+          "understory_density": 0.88,
+          "landform": "breccia",
+          "stats": {
+            "items": 11,
+            "instances": 32906,
+            "buckets": 2,
+            "triangles": 115832,
+            "materials": 29,
+            "textures": 24,
+            "records": 1067,
+            "errors": 0
+          },
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "plateau",
+          "name": "Dry Puna Plateau & Glass Towers",
+          "summary": "The crest's lee at 4.97 km and 0.86 atm: tussock puna, poured cushions over boulders, woolbacks, hoar cereus and glass towers leaning to the giant; a bog and a gully cliff hung with tower honey.",
+          "source_page": "biomes/ehighlands/dist/ehighlands.html",
+          "world_path": "res://data/biome-testbed/ehighlands/plateau/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/plateau/far_terrain.json",
+          "ready": true,
+          "box": [
+            -104,
+            -696,
+            376,
+            -216
+          ],
+          "hero_view": {
+            "name": "The Mother Cushion, under the giant",
+            "pos": [
+              -76,
+              228.5,
+              -246.08
+            ],
+            "target": [
+              571.96,
+              276.6,
+              -790
+            ],
+            "agl": 5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Mother Cushion, under the giant",
+              "pos": [
+                -76,
+                228.5,
+                -246.08
+              ],
+              "target": [
+                571.96,
+                276.6,
+                -790
+              ],
+              "agl": 5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.34,
+          "understory_density": 0.46,
+          "landform": "breccia",
+          "stats": {
+            "items": 14,
+            "instances": 21177,
+            "buckets": 3,
+            "triangles": 12286,
+            "materials": 20,
+            "textures": 13,
+            "records": 136,
+            "errors": 0
+          },
+          "outcrop_density": 0.15
+        },
+        {
+          "id": "lesser",
+          "name": "Lesser Throne Caldera & Fumarole Oases",
+          "summary": "The summit caldera at 6.1-6.9 km: ash, pumice and young lava, a cinder cone, steaming fumaroles ringed by the kit's hardiest plants, a frozen acid lake and the skylight of the buried archive's tube.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-lesser.html",
+          "world_path": "res://data/biome-testbed/ehighlands/lesser/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/lesser/far_terrain.json",
+          "ready": true,
+          "box": [
+            48,
+            -80,
+            528,
+            400
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              302.2,
+              206.6,
+              173
+            ],
+            "target": [
+              264,
+              187.8,
+              144
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                302.2,
+                206.6,
+                173
+              ],
+              "target": [
+                264,
+                187.8,
+                144
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "Into the cone's crater",
+              "pos": [
+                378.75,
+                235.11,
+                140
+              ],
+              "target": [
+                240,
+                192,
+                140
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "A fumarole oasis - cushions turned to the giant",
+              "pos": [
+                249.36,
+                187.81,
+                125.86
+              ],
+              "target": [
+                257.33,
+                186.07,
+                120.89
+              ],
+              "agl": 1.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.1,
+          "landform": "basalt",
+          "stats": {
+            "items": 21,
+            "instances": 4317,
+            "buckets": 3,
+            "triangles": 21248,
+            "materials": 17,
+            "textures": 13,
+            "records": 206,
+            "errors": 0
+          },
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "montane",
+          "name": "Montane Fir & Beech Patchwork",
+          "summary": "The face at 3.1-3.6 km: combed fir and beech stands in a patchwork, the firs gaining with height, rocky ribs and the stream falling at its scarp.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-montane.html",
+          "world_path": "res://data/biome-testbed/ehighlands/montane/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/montane/far_terrain.json",
+          "ready": true,
+          "box": [
+            -568,
+            -312,
+            -88,
+            168
+          ],
+          "hero_view": {
+            "name": "Fir and beech stands, combed to the giant",
+            "pos": [
+              -400,
+              263.45,
+              -31.37
+            ],
+            "target": [
+              -207.58,
+              286.71,
+              -138.02
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Fir and beech stands, combed to the giant",
+              "pos": [
+                -400,
+                263.45,
+                -31.37
+              ],
+              "target": [
+                -207.58,
+                286.71,
+                -138.02
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.22,
+          "understory_density": 0.78,
+          "landform": "breccia",
+          "stats": {
+            "items": 19,
+            "instances": 92820,
+            "buckets": 3,
+            "triangles": 128725,
+            "materials": 26,
+            "textures": 21,
+            "records": 1785,
+            "errors": 0
+          },
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "tiguantin",
+          "name": "Tiguantin Cloud-Terraces & Archive Tube",
+          "summary": "Tiguantin Viejo's pin at ~2.48 km: the History Monks' ruined terraces on the gully's flank, the Lesser Throne's burial sheet, cloud forest and beeches, the tube's skylight over the First Monastery's vault.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-tiguantin.html",
+          "world_path": "res://data/biome-testbed/ehighlands/tiguantin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/tiguantin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -296,
+            -184,
+            184,
+            296
+          ],
+          "hero_view": {
+            "name": "Across the gully to the terraces",
+            "pos": [
+              -112,
+              2532.42,
+              110.59
+            ],
+            "target": [
+              30,
+              2455.82,
+              -37.99
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Across the gully to the terraces",
+              "pos": [
+                -112,
+                2532.42,
+                110.59
+              ],
+              "target": [
+                30,
+                2455.82,
+                -37.99
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "The terraces under the red line",
+              "pos": [
+                -60,
+                2445.57,
+                -10.38
+              ],
+              "target": [
+                30,
+                2463.82,
+                -55.99
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The column at the cliff foot",
+              "pos": [
+                -10,
+                2460.32,
+                -54.79
+              ],
+              "target": [
+                60,
+                2470.47,
+                -56.81
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The skylight and the winches",
+              "pos": [
+                163.43,
+                2529.26,
+                -133.26
+              ],
+              "target": [
+                140,
+                2516.85,
+                -152
+              ],
+              "agl": 5,
+              "wet": false
+            },
+            {
+              "name": "Down the skylight",
+              "pos": [
+                143,
+                2536.85,
+                -150
+              ],
+              "target": [
+                139,
+                2492.55,
+                -153
+              ],
+              "agl": 13.84,
+              "wet": false
+            },
+            {
+              "name": "The fog belt from the spur",
+              "pos": [
+                -112,
+                2534.42,
+                110.59
+              ],
+              "target": [
+                260,
+                2540.08,
+                -120
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.2,
+          "understory_density": 0.86,
+          "landform": "breccia",
+          "stats": {
+            "items": 40,
+            "instances": 113347,
+            "buckets": 27,
+            "triangles": 674588,
+            "materials": 59,
+            "textures": 29,
+            "records": 1450,
+            "errors": 0
+          },
+          "outcrop_density": 0.4
+        },
+        {
+          "id": "treeline",
+          "name": "Treeline Krummholz & Crest Tarn",
+          "summary": "The face at 4.56-5.12 km: combed firs upright, then flagged, then krummholz mats stretched toward the giant; ragbark gullies, an avalanche-chute meadow, a tarn under the crest.",
+          "source_page": "biomes/ehighlands/dist/ehighlands-treeline.html",
+          "world_path": "res://data/biome-testbed/ehighlands/treeline/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ehighlands/treeline/far_terrain.json",
+          "ready": true,
+          "box": [
+            -960,
+            -440,
+            -480,
+            40
+          ],
+          "hero_view": {
+            "name": "The treeline from below",
+            "pos": [
+              -932,
+              240,
+              -200
+            ],
+            "target": [
+              1200,
+              499.77,
+              -200
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The treeline from below",
+              "pos": [
+                -932,
+                240,
+                -200
+              ],
+              "target": [
+                1200,
+                499.77,
+                -200
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.4,
+          "understory_density": 0.56,
+          "landform": "breccia",
+          "stats": {
+            "items": 17,
+            "instances": 14749,
+            "buckets": 3,
+            "triangles": 61951,
+            "materials": 26,
+            "textures": 20,
+            "records": 1531,
+            "errors": 0
+          },
+          "outcrop_density": 0.4
         }
       ]
     },

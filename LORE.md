@@ -155,6 +155,7 @@ The Ancients were the original civilization that colonized Krator, with roots, h
 - Huge **arcologies**, after Soleri: dam cities (**Veladiga**, **Theodiga**), the **Hexahedron** (1,100 m, 170,000 people), **Arcube**, **Arcbeam**, **Plymouth** ("the one people actually live in by the hundred thousand"), the cliff **Arcoindian**s, and the spomenik-style memorial cities (the Wing, the Drum, the Blades).
 - The **Hanging City**.
 - **The Unnamed**, a leaning 260 m prism "of unclear purpose".
+- **The Megaliths**: mysterious monumental structures of mixed metal-stone construction — dark cyclopean masonry fused with tarnished bronze and verdigris-patinated metal ribs, circular oculus portals, and narrow split slots — scattered spottily across Krator, with the Hill Talei upland holding almost as many as the rest of the crater combined. Most stand inert, and many are semi-intact, shattered, or knocked over, though a few faintly glow (pale cyan or rare warm amber) on occasion; even the Historians have only speculations on their use.
 - **The Engines**: ten cyclopean machines of unclear purpose on one plain (the Harrow, Strider, Breech, Gyre, Press, Sleeper, Carapace, Retorts, Needle and Ram).
 - **Roketstad's spaceport**: five launch pads. Four ships flew and left empty pads; one never flew.
 
@@ -184,6 +185,7 @@ The Ancients were the original civilization that colonized Krator, with roots, h
   - The Salvagers' guilds (of the Republic, Iziz and more) strip them.
   - The Screamers feed captives to one, that warps them into more Screamers.
   - The abyssal people recycle them "with pride and colour, not as squalor".
+  - The **Hill Talei (Ausari)** revere the Megaliths scattered through their upland and maintain a permanent keeper presence at the handful of most-intact ones near Airuna; they paint their drystone houses in linear pre-Indo-European spiral and circuit patterns copied from the Megaliths' inlays.
 1. **Electric light is power.** It is not entirely rare, but precious, tenuous, and jealously guarded.
   - Iziz: military, rich and civic buildings only, from hilltop generators.
   - Yuni and Locus: The only fully electrified cities in the world.

@@ -960,22 +960,22 @@
       "src": "ornate assault rifle 3d model.glb",
       "support": [
         0.0,
-        0.028,
-        0.11,
+        0.06,
+        0.16,
         0.0,
-        0.028,
-        0.285
+        0.06,
+        0.42
       ],
       "stock": [
         0.0,
         0.0,
-        -0.055,
+        -0.08,
         0.0,
         0.0,
-        -0.265,
-        0.024,
-        0.012,
-        0.042
+        -0.39,
+        0.045,
+        0.02,
+        0.06
       ]
     },
     {
@@ -1022,22 +1022,22 @@
       "src": "futuristic weapon 3d model.glb",
       "support": [
         0.0,
-        0.028,
-        0.11,
+        0.06,
+        0.16,
         0.0,
-        0.028,
-        0.285
+        0.06,
+        0.42
       ],
       "stock": [
         0.0,
         0.0,
-        -0.055,
+        -0.08,
         0.0,
         0.0,
-        -0.265,
-        0.024,
-        0.012,
-        0.042
+        -0.39,
+        0.045,
+        0.02,
+        0.06
       ]
     },
     {
@@ -8460,14 +8460,14 @@
       "glb": "pieces/props/pleasure_banquet_tray.glb",
       "grip": "flat",
       "upright": [
-        1,
         0,
+        1,
         0
       ],
       "carry": [
-        -0.15,
-        0.03,
-        0.27
+        -0.14,
+        0.02,
+        0.28
       ],
       "slots": {
         "Slot_Cup_0": "pleasure_sorbet_goblet",
@@ -10827,6 +10827,457 @@
       "subset": "Northern Pass Trade Props",
       "src": "procedural_pbr_northern_caravaneer_props",
       "name": "NW Silent-Moot Carved Cedar & Inlaid White Truce-Quartz Split Clapper"
+    },
+    {
+      "id": "guari_mace_club",
+      "label": "Guari Moche 6-Flanged Star Copper & Andesite Mace-Club",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/guari_mace_club.glb",
+      "grip": "fist",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Moche 6-Flanged Star Copper & Andesite Mace-Club",
+      "blade": [
+        0.44,
+        0.7
+      ],
+      "support": [
+        0.0,
+        -0.14,
+        0.0,
+        0.0,
+        0.36,
+        0.0
+      ]
+    },
+    {
+      "id": "guari_round_shield",
+      "label": "Guari Moche Owl-Warrior Gilded-Copper & Painted Buckler",
+      "hand": "L",
+      "kind": "shield",
+      "glb": "pieces/props/guari_round_shield.glb",
+      "grip": "fist",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Moche Owl-Warrior Gilded-Copper & Painted Buckler",
+      "low_turn": 90
+    },
+    {
+      "id": "guari_double_dark_goblet",
+      "label": "Guari Royal White-Kaolin Double Dark Wormwick Goblet",
+      "hand": "R",
+      "kind": "cup",
+      "glb": "pieces/props/guari_double_dark_goblet.glb",
+      "grip": "wide",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Royal White-Kaolin Double Dark Wormwick Goblet",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.038,
+        0.146,
+        0.058
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      }
+    },
+    {
+      "id": "guari_wormwick_flask",
+      "label": "Guari Pyrographed Highland Gourd Wormwick Tonic Flask",
+      "hand": "L",
+      "kind": "cup",
+      "glb": "pieces/props/guari_wormwick_flask.glb",
+      "grip": "wide",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Pyrographed Highland Gourd Wormwick Tonic Flask",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.046,
+        0.148,
+        0.022
+      ]
+    },
+    {
+      "id": "guari_khipu",
+      "label": "Guari Nutarana Knot-Runner 14-Cord Dyed Qori Message Khipu",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/guari_khipu.glb",
+      "grip": "fist",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Nutarana Knot-Runner 14-Cord Dyed Qori Message Khipu",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "guari_foot_plough",
+      "label": "Guari Andean Chakitaqlla Foot-Plough with Foot-Peg & Bronze Share",
+      "hand": "R",
+      "kind": "hoe",
+      "glb": "pieces/props/guari_foot_plough.glb",
+      "grip": "fist",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Andean Chakitaqlla Foot-Plough with Foot-Peg & Bronze Share",
+      "support": [
+        0.0,
+        0.22,
+        -0.01,
+        0.0,
+        0.56,
+        -0.06
+      ]
+    },
+    {
+      "id": "guari_drop_spindle",
+      "label": "Guari Turned Hardwood Pushka Drop-Spindle & Cushion-Wool Cop",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/guari_drop_spindle.glb",
+      "grip": "pinch",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Turned Hardwood Pushka Drop-Spindle & Cushion-Wool Cop",
+      "upright": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "guari_smelting_blowpipe",
+      "label": "Guari Qoripata Cane & Kaolin-Copper Huayra Silver-Smelting Blowpipe",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/guari_smelting_blowpipe.glb",
+      "grip": "fist",
+      "people": "tiguantin",
+      "culture_label": "Tiguantin (Guari Highlanders)",
+      "subset": "Guari Panoply & Crafts",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Guari Qoripata Cane & Kaolin-Copper Huayra Silver-Smelting Blowpipe",
+      "support": [
+        0.0,
+        0.24,
+        0.0,
+        0.0,
+        0.58,
+        0.0
+      ],
+      "point": [
+        0.0,
+        -0.18,
+        0.0
+      ]
+    },
+    {
+      "id": "htalei_seer_lituus",
+      "label": "Hill Talei Siarak Seer Burnished-Bronze Involute Lituus Staff",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/htalei_seer_lituus.glb",
+      "grip": "fist",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Siarak Seer Burnished-Bronze Involute Lituus Staff",
+      "blade": [
+        0.45,
+        0.87
+      ]
+    },
+    {
+      "id": "htalei_bronze_liver",
+      "label": "Hill Talei Cast-Bronze 16-House Sheep-Liver Divination Model",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/htalei_bronze_liver.glb",
+      "grip": "flat",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Cast-Bronze 16-House Sheep-Liver Divination Model",
+      "upright": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "htalei_txalaparta_baton",
+      "label": "Hill Talei Tapered Ashwood Txalaparta Percussion Baton",
+      "hand": "R",
+      "kind": "mace",
+      "glb": "pieces/props/htalei_txalaparta_baton.glb",
+      "grip": "fist",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Tapered Ashwood Txalaparta Percussion Baton",
+      "blade": [
+        0.12,
+        0.43
+      ]
+    },
+    {
+      "id": "htalei_shepherd_crook",
+      "label": "Hill Talei Tall Ashwood & Forged-Iron Shepherd Crook",
+      "hand": "R",
+      "kind": "spear",
+      "glb": "pieces/props/htalei_shepherd_crook.glb",
+      "grip": "fist",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Tall Ashwood & Forged-Iron Shepherd Crook",
+      "support": [
+        0.0,
+        -0.35,
+        0.0,
+        0.0,
+        0.45,
+        0.0
+      ]
+    },
+    {
+      "id": "htalei_sling",
+      "label": "Hill Talei Braided Cream & Iron-Red Wool Habaila Shepherd Sling",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/htalei_sling.glb",
+      "grip": "fist",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Braided Cream & Iron-Red Wool Habaila Shepherd Sling",
+      "hang": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "htalei_shears",
+      "label": "Hill Talei Forged U-Bow Spring Iron Sheep-Shearing Blades",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/htalei_shears.glb",
+      "grip": "fist",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Forged U-Bow Spring Iron Sheep-Shearing Blades",
+      "blade": [
+        0.07,
+        0.23
+      ]
+    },
+    {
+      "id": "htalei_pelota_ball",
+      "label": "Hill Talei Stitched Leather-Wrapped Wool Gable-Wall Pelota Ball",
+      "hand": "R",
+      "kind": "tool",
+      "glb": "pieces/props/htalei_pelota_ball.glb",
+      "grip": "wide",
+      "people": "talovolci",
+      "culture_label": "Hill Talei (Ausari)",
+      "subset": "Hill Talei Panoply & Rural Sports",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Hill Talei Stitched Leather-Wrapped Wool Gable-Wall Pelota Ball"
+    },
+    {
+      "id": "mn_mingaf_scoring_knife",
+      "label": "Mantis Double-Ended Iron Mingaf Frankincense Scoring & Scraping Knife",
+      "hand": "R",
+      "kind": "dagger",
+      "glb": "pieces/props/mn_mingaf_scoring_knife.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Mantis & Resinmonger Estates",
+      "subset": "Mantis Frankincense Trade",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Mantis Double-Ended Iron Mingaf Frankincense Scoring & Scraping Knife",
+      "blade": [
+        0.07,
+        0.145
+      ]
+    },
+    {
+      "id": "mn_resin_tapper_basket",
+      "label": "Mantis Plaited Palm-Leaf Tapper Basket of Amber & White Frankincense Tears",
+      "hand": "L",
+      "kind": "bucket",
+      "glb": "pieces/props/mn_resin_tapper_basket.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Mantis & Resinmonger Estates",
+      "subset": "Mantis Frankincense Trade",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Mantis Plaited Palm-Leaf Tapper Basket of Amber & White Frankincense Tears",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.15,
+        0.14,
+        0.33
+      ]
+    },
+    {
+      "id": "ds_dung_fuel_basket",
+      "label": "Dasri Conical Woven Palm-Rib Fuel Basket of Dry Brushwood & Dung Cakes",
+      "hand": "L",
+      "kind": "bucket",
+      "glb": "pieces/props/ds_dung_fuel_basket.glb",
+      "grip": "fist",
+      "people": "dasri",
+      "culture_label": "Dasri",
+      "subset": "Catch-Bowl Stage B3 Living Off the Land",
+      "src": "procedural_pbr_ehighlands_mantis_props",
+      "name": "Dasri Conical Woven Palm-Rib Fuel Basket of Dry Brushwood & Dung Cakes",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.17,
+        0.15,
+        0.41
+      ]
+    },
+    {
+      "id": "relic_ornate_assault_rifle",
+      "label": "Gilded Relic Assault Rifle",
+      "hand": "R",
+      "kind": "rifle",
+      "glb": "pieces/props/relic_ornate_assault_rifle.glb",
+      "grip": "trigger",
+      "people": "yuni",
+      "culture_label": "Yuni & Relics",
+      "subset": "Relic Firearms",
+      "src": "ornate assault rifle 3d model.glb",
+      "support": [
+        0.0,
+        0.028,
+        0.11,
+        0.0,
+        0.028,
+        0.285
+      ],
+      "stock": [
+        0.0,
+        0.0,
+        -0.055,
+        0.0,
+        0.0,
+        -0.265,
+        0.024,
+        0.012,
+        0.042
+      ]
+    },
+    {
+      "id": "relic_futuristic_carbine",
+      "label": "Relic Plasma Carbine",
+      "hand": "R",
+      "kind": "rifle",
+      "glb": "pieces/props/relic_futuristic_carbine.glb",
+      "grip": "trigger",
+      "people": "yuni",
+      "culture_label": "Yuni & Relics",
+      "subset": "Relic Firearms",
+      "src": "futuristic weapon 3d model.glb",
+      "support": [
+        0.0,
+        0.028,
+        0.11,
+        0.0,
+        0.028,
+        0.285
+      ],
+      "stock": [
+        0.0,
+        0.0,
+        -0.055,
+        0.0,
+        0.0,
+        -0.265,
+        0.024,
+        0.012,
+        0.042
+      ]
+    },
+    {
+      "id": "pleasure_banquet_tray",
+      "label": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake",
+      "hand": "L",
+      "kind": "tool",
+      "glb": "pieces/props/pleasure_banquet_tray.glb",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "carry": [
+        -0.15,
+        0.03,
+        0.27
+      ],
+      "slots": {
+        "Slot_Cup_0": "pleasure_sorbet_goblet",
+        "Slot_Cup_1": "pher_spiced_cacao_cup",
+        "Slot_Food_0": "pher_cacao_cake_wedge"
+      },
+      "people": "xanadu",
+      "culture_label": "Xanadu",
+      "subset": "Xanadu Court, Mint & Trade Props",
+      "src": "procedural_pbr_xanadu_oidong",
+      "name": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake"
     }
   ]
 }

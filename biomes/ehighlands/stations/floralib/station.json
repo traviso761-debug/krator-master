@@ -1,0 +1,11 @@
+{
+ "name": "The flora library (a station that exports): every species of the kit grown alone at the origin by core/world's nursery, for Godot (godot/tools/export_flora_lib.py)",
+ "out": "ehighlands-floralib.html",
+ "paths": {
+  "84n-world-nursery.js": "core/world/84-world-nursery.js"
+ },
+ "packSkip": [
+  "ground.ash",
+  "ground.scoria"
+ ]
+}

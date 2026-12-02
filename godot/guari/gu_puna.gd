@@ -24,11 +24,118 @@ const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.
 var counts := {"yareta_clusters": 0, "on_cliffs": 0}
 
 
-## G1 has no town: an empty exclusion grid (the town's lots, platforms, canals and roads go in it in G6)
+## the exclusion grid: the town's zone (G6a, the laid records: guari/gu_town.gd) pushed 10 m out, and the buildings a scene has
+## stood on the ground itself (the ground's meta "keep_outs": the plateau kits' showcase, plateau_kit.gd), 2 m round each
 func _build_exclusion() -> void:
 	ex_n = int(2.0 * EX_HALF / EX_CELL)
 	ex.resize(ex_n * ex_n)
 	ex.fill(0)
+	var town: RefCounted = scene.get("town")
+	var laid: Dictionary = town.get("laid") if town != null else {}
+	if (laid.get("zone", []) as Array).size() > 2:
+		var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+		var zp := PackedVector2Array()
+		for p_v: Variant in (laid["zone"] as Array):
+			var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			zp.append(p + (p - cen).normalized() * 10.0)
+		var bb := Rect2(zp[0], Vector2.ZERO)
+		for q: Vector2 in zp:
+			bb = bb.expand(q)
+		_mark_rect(bb, func(x: float, z: float) -> bool: return Geometry2D.is_point_in_polygon(Vector2(x, z), zp))
+	# the town's works outside it (G6b): the canals' channels, the terrace flights, the storehouses
+	for c_v: Variant in (laid.get("canals", []) as Array):
+		var c: Dictionary = c_v
+		_mark_obb(float(c["x"]), float(c["z"]), float(c["len"]) * 0.5 + 1.0, 2.2, float(c["yaw"]))
+	for t_v: Variant in (laid.get("terraces", []) as Array):
+		var t: Dictionary = t_v
+		var L := int(t.get("steps", 5)) * float(t.get("tread", 5.5))
+		var yw := float(t["yaw"])
+		_mark_obb(float(t["x"]) - sin(yw) * L * 0.5, float(t["z"]) - cos(yw) * L * 0.5, float(t.get("w", 30.0)) * 0.5 + 2.0, L * 0.5 + 2.0, yw)
+	# the roads out and the hamlets (G6c): in the grid where it reaches; beyond it a hash of their pieces (_far) the same test reads
+	_far.clear()
+	for r_v: Variant in (laid.get("roads_out", []) as Array):
+		var pts: Array = (r_v as Dictionary).get("pts", [])
+		var hw := float((r_v as Dictionary).get("w", 6.0)) * 0.5 + 2.0
+		for i in range(1, pts.size()):
+			var a := Vector2(float(pts[i - 1][0]), float(pts[i - 1][1]))
+			var b := Vector2(float(pts[i][0]), float(pts[i][1]))
+			if a.length() > 9600.0:
+				break
+			_mark_strip(a, b, hw * 2.0)
+			_far_add_seg(a, b, hw)
+	for h_v: Variant in (laid.get("hamlets", []) as Array):
+		var h: Dictionary = h_v
+		for r_v: Variant in (h.get("records", []) as Array):
+			var r: Dictionary = r_v
+			_mark_obb(float(r["x"]), float(r["z"]), float(r["w"]) * 0.5 + 2.0, float(r["d"]) * 0.5 + 2.0, float(r["ry"]))
+			_far_add_box(float(r["x"]), float(r["z"]), float(r["w"]) * 0.5 + 2.0, float(r["d"]) * 0.5 + 2.0, float(r["ry"]))
+		for l_v: Variant in (h.get("lanes", []) as Array):
+			var lp: Array = (l_v as Dictionary)["pts"]
+			for i in range(1, lp.size()):
+				var a2 := Vector2(float(lp[i - 1][0]), float(lp[i - 1][1]))
+				var b2 := Vector2(float(lp[i][0]), float(lp[i][1]))
+				_mark_strip(a2, b2, float((l_v as Dictionary).get("w", 6.0)) + 2.0)
+				_far_add_seg(a2, b2, float((l_v as Dictionary).get("w", 6.0)) * 0.5 + 1.0)
+	if laid.get("spring") is Dictionary:
+		var hs: Dictionary = (laid["spring"] as Dictionary)["house"]
+		_mark_obb(float(hs["x"]), float(hs["z"]), 4.5, 6.0, float(hs["yaw"]))
+	for q_v: Variant in (laid.get("stores", []) as Array):
+		var q: Dictionary = q_v
+		_mark_obb(float(q["x"]), float(q["z"]), 4.0, 4.0, 0.0)
+	for k_v: Variant in (ground.get_meta("keep_outs", []) as Array):
+		var k: Array = k_v
+		_mark_obb(float(k[0]), float(k[1]), float(k[2]) + 2.0, float(k[3]) + 2.0, float(k[4]))
+
+
+## beyond the exclusion grid (es_desert's 4 m cells over +-1,300 m): the roads out and the hamlets kept in a hash of 64 m cells, each
+## entry a segment [ax, az, bx, bz, half width] or a box [cx, cz, hx, hz, cos, sin]; read only after setup (the rings' workers read it)
+const FAR_CELL := 64.0
+var _far := {}
+
+
+func _far_cell(x: float, z: float) -> Vector2i:
+	return Vector2i(floori(x / FAR_CELL), floori(z / FAR_CELL))
+
+
+func _far_put(x0: float, z0: float, x1: float, z1: float, e: Array) -> void:
+	var a := _far_cell(minf(x0, x1), minf(z0, z1))
+	var b := _far_cell(maxf(x0, x1), maxf(z0, z1))
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
+			var k := Vector2i(i, j)
+			if not _far.has(k):
+				_far[k] = []
+			(_far[k] as Array).append(e)
+
+
+func _far_add_seg(a: Vector2, b: Vector2, hw: float) -> void:
+	_far_put(minf(a.x, b.x) - hw, minf(a.y, b.y) - hw, maxf(a.x, b.x) + hw, maxf(a.y, b.y) + hw, [a.x, a.y, b.x, b.y, hw])
+
+
+func _far_add_box(cx: float, cz: float, hx: float, hz: float, ry: float) -> void:
+	var r := sqrt(hx * hx + hz * hz)
+	_far_put(cx - r, cz - r, cx + r, cz + r, [cx, cz, hx, hz, cos(ry), sin(ry)])
+
+
+## the exclusion test: the grid inside +-1,300 m, then the far hash (the roads out and the hamlets)
+func _ex_at(x: float, z: float) -> bool:
+	if super._ex_at(x, z):
+		return true
+	var es: Variant = _far.get(_far_cell(x, z))
+	if es == null:
+		return false
+	for e: Array in es:
+		if e.size() == 5:
+			var a := Vector2(float(e[0]), float(e[1]))
+			var b := Vector2(float(e[2]), float(e[3]))
+			if Geometry2D.get_closest_point_to_segment(Vector2(x, z), a, b).distance_to(Vector2(x, z)) < float(e[4]):
+				return true
+		else:
+			var dx := x - float(e[0])
+			var dz := z - float(e[1])
+			if absf(dx * float(e[4]) - dz * float(e[5])) <= float(e[2]) and absf(dx * float(e[5]) + dz * float(e[4])) <= float(e[3]):
+				return true
+	return false
 
 
 func _litho(x: float, z: float) -> Color:

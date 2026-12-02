@@ -1,0 +1,55 @@
+{
+  "biome": "ehighlands",
+  "station": "plateau",
+  "page": "biomes/ehighlands/dist/ehighlands.html",
+  "box": [
+    -104,
+    -696,
+    376,
+    -216
+  ],
+  "hero_view": {
+    "name": "The Mother Cushion, under the giant",
+    "pos": [
+      -76,
+      228.5,
+      -246.08
+    ],
+    "target": [
+      571.96,
+      276.6,
+      -790
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Mother Cushion, under the giant",
+      "pos": [
+        -76,
+        228.5,
+        -246.08
+      ],
+      "target": [
+        571.96,
+        276.6,
+        -790
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 21177,
+    "buckets": 3,
+    "triangles": 12286,
+    "materials": 20,
+    "textures": 13,
+    "records": 136,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-01"
+}

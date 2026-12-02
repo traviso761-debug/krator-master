@@ -51,6 +51,6 @@ const DN_TRADES = [
   { trade: 'elephant bug handlers and station hands', na: 'no elephant bugs and no bug station: not in this culture\'s lore' },
   { trade: 'monks and lay brothers', na: 'no monastery: no monastic order among the nomads' },
   { trade: 'palace and canton staffs', na: 'no palace or cantons: the chief\'s household is the only staff (household service row)' },
-  { trade: 'herders of the camp (extra)', keys: ['goat-zariba', 'sheep-fold', 'cattle-zariba', 'tether-line'], note: 'the zaribas and folds, the camel line' },
+  { trade: 'herders of the camp (extra)', keys: ['goat-zariba', 'sheep-fold', 'cattle-zariba', 'tether-line', 'well-head'], note: 'the zaribas and folds, the camel line, the camp well and watering trough' },
 ];
 globalThis.DN_TRADES = DN_TRADES;

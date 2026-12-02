@@ -161,3 +161,34 @@ function tnScreen(S){const C=TN_CUR,W2=S.W/2,D2=S.D/2,h=S.h;
  box('plain',0,.005,-.1,.9,.02,.7,0x2a2018);door(W2/2,0,D2,0,W2-.1);for(const x of [-.3,.3])box('wood',x,.02,-.1,.18,.05,.9,0x7a5a3c);
  return {zf:D2,door:null};}
 const TN_BUILD={ridge:tnRidge,bell:tnBell,yurt:tnYurt,cone:tnCone,black:tnBlack,marquee:tnMarquee,wedge:tnWedge,fly:tnFly,awning:tnAwning,roundend:tnRoundend,wagon:tnWagon,screen:tnScreen};
+/* ---------------------------------------------------------------- struck pony load: mountain cross-buck pack-saddle carrying rolled
+   boiled-felt & stitched ox-hide covers, lashed ridge/shear poles, bundled iron tent stakes and coiled guy-ropes */
+function tnStruckPonyLoad(){const C=TN_CUR,pCol=C.poleCol||0x6b472c,sKey=C.dress.stake.key||'iron',sCol=C.dress.stake.col!=null?C.dress.stake.col:0x3b3835;
+ /* grounded oak resting skids & cross-buck Basque pack-saddle (basta) */
+ for(const sx of [-.34,.34])box('wood',sx,0,0,.09,.07,1.28,0x4f3824);
+ for(const sz of [-.42,.42]){box('wood',0,.07,sz,.78,.06,.08,0x5a402c);
+  for(const s of [-1,1])beam('wood',[s*.34,.11,sz],[0,.66,sz],.055,0x6b472c,false),beam('wood',[0,.52,sz],[s*.18,.82,sz],.042,pCol,true,6);}
+ for(const s of [-1,1])box('wood',s*.22,.34,0,.06,.045,1.02,pCol);
+ /* folded wool-felt sweat pad draped over the pack-saddle tree */
+ psurf('felt',(u,v)=>{const x=lerp(-.44,.44,u),y=.50-Math.pow(Math.abs(u-.5)*2,1.6)*.24;return [x,y,lerp(-.56,.56,v)];},8,4,C.alt||0x9e3322);
+ /* twin lashed bundles of ridge & shear tent poles protruding fore and aft */
+ for(const s of [-1,1]){const px=s*.46;
+  for(const [dy,dz,L] of [[.36,0,1.18],[.43,.04,1.06],[.39,-.04,1.02]])tnPole([px,dy,-L+dz],[px,dy,L+dz],.032,6);
+  for(const lz of [-.68,0,.68])ring('rope',px,.39,lz,.085,.016,C.rope,PI/2,0,0,12);}
+ /* two tight cylindrical rolls of undyed boiled felt (side bolsters) + upper stitched ox-hide ridge cover roll */
+ const roll=(mk,cx,cy,r,z0,z1,col)=>{psurf(mk,(u,v)=>{const a=u*TAU;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r,lerp(z0,z1,v)];},14,4,col);
+  for(const ez of [z0,z1])WX(cx,cy,ez,0,PI/2,0,()=>cyl(mk,0,0,0,r,.02,tnWorn(col,'worn'),12));};
+ for(const s of [-1,1])roll(C.coverKey,s*.26,.64,.19,-.78,.78,C.cover);
+ roll(C.roofKey,0,.88,.21,-.84,.84,C.roof);
+ if(C.dress.band){for(const bz of [-.44,.44])psurf(C.dress.band,(u,v)=>{const a=u*TAU;return [Math.cos(a)*.216,.88+Math.sin(a)*.216,lerp(bz-.08,bz+.08,v)];},14,1,null);}
+ /* rawhide & rope cinch straps with wrought-iron rings across the whole pack */
+ for(const cz of [-.34,.34]){const pts=[];for(let i=0;i<=12;i++){const t=i/12,a=lerp(-.25*PI,1.25*PI,t);
+   pts.push([Math.cos(a)*.48,.58+Math.sin(a)*.53,cz]);}cord('rope',pts,.018,C.rope);
+  for(const s of [-1,1])ring('iron',s*.45,.44,cz,.038,.010,0x3b3835,0,0,PI/2,10);}
+ /* front bundled tent stakes, coiled guy-rope hank & coopered wooden milk canteen (zero clay!) */
+ for(let i=0;i<5;i++){const a=i/5*TAU;beam(sKey,[-.16+Math.cos(a)*.03,.54+.03*Math.sin(a),.62],[.18+Math.cos(a)*.03,.54+.03*Math.sin(a),.62],.018,sCol,false);}
+ ring('rope',.01,.54,.62,.055,.014,C.rope,0,0,PI/2,10);
+ ring('rope',-.26,.72,.80,.11,.026,C.rope,0,0,0,14);
+ WX(.28,.62,.80,0,0,.18,()=>{cyl('wood',0,0,0,.095,.22,0x9c7b54,12,.082);cyl('iron',0,.05,0,.098,.018,0x3b3835,12);cyl('iron',0,.16,0,.088,.018,0x3b3835,12);});
+ door(0,0,1.22,0,.95);
+ return {zf:1.22,door:null};}

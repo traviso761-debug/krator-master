@@ -611,6 +611,23 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
+## a ring's heights for its collision, its samples more than two of its cells inside the finer ring's square (inner_half) sunk 90 m
+func _sunk(a: PackedFloat32Array, n: int, cell: float, half: float, inner_half: float) -> PackedFloat32Array:
+	var out := a.duplicate()
+	var lim := inner_half - 2.0 * cell
+	if lim <= 0.0:
+		return out
+	for j in range(n):
+		var z := -half + j * cell
+		if absf(z) >= lim:
+			continue
+		for i in range(n):
+			var x := -half + i * cell
+			if absf(x) < lim:
+				out[j * n + i] = a[j * n + i] - 90.0
+	return out
+
+
 func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int, cell: float) -> void:
 	var body := StaticBody3D.new()
 	body.name = name
@@ -629,6 +646,52 @@ func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int
 	cs.scale = Vector3(cell, cell, cell)
 	body.add_child(cs)
 	parent.add_child(body)
+
+
+func _heightmap_sub(parent: Node3D, sub_name: String, a: PackedFloat32Array, n: int, cell: float, half: float, i0: int, i1: int, j0: int, j1: int) -> void:
+	var w := i1 - i0 + 1
+	var d := j1 - j0 + 1
+	if w < 2 or d < 2:
+		return
+	var scaled := PackedFloat32Array()
+	scaled.resize(w * d)
+	for dj in range(d):
+		var src_row := (j0 + dj) * n + i0
+		var dst_row := dj * w
+		for di in range(w):
+			scaled[dst_row + di] = a[src_row + di] / cell
+	var body := StaticBody3D.new()
+	body.name = sub_name
+	body.position = Vector3(-half + float(i0 + i1) * 0.5 * cell, 0.0, -half + float(j0 + j1) * 0.5 * cell)
+	var cs := CollisionShape3D.new()
+	var hm := HeightMapShape3D.new()
+	hm.map_width = w
+	hm.map_depth = d
+	hm.map_data = scaled
+	cs.shape = hm
+	cs.scale = Vector3(cell, cell, cell)
+	body.add_child(cs)
+	parent.add_child(body)
+
+
+func _near_collision(near_body: Node3D) -> void:
+	var holes: Array = meta.get("holes", []) as Array
+	if holes.is_empty():
+		_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
+		return
+	var H: Dictionary = holes[0]
+	var hx := float(H.get("x", 0.0))
+	var hz := float(H.get("z", 0.0))
+	var hr := float(H.get("r", 8.0))
+	var pad := hr + c_near
+	var i0 := clampi(int(floor((hx - pad + h_near) / c_near)), 1, n_near - 2)
+	var i1 := clampi(int(ceil((hx + pad + h_near) / c_near)), 1, n_near - 2)
+	var j0 := clampi(int(floor((hz - pad + h_near) / c_near)), 1, n_near - 2)
+	var j1 := clampi(int(ceil((hz + pad + h_near) / c_near)), 1, n_near - 2)
+	_heightmap_sub(near_body, "NearHeightMap_N", near, n_near, c_near, h_near, 0, n_near - 1, 0, j0)
+	_heightmap_sub(near_body, "NearHeightMap_S", near, n_near, c_near, h_near, 0, n_near - 1, j1, n_near - 1)
+	_heightmap_sub(near_body, "NearHeightMap_W", near, n_near, c_near, h_near, 0, i0, j0, j1)
+	_heightmap_sub(near_body, "NearHeightMap_E", near, n_near, c_near, h_near, i1, n_near - 1, j0, j1)
 
 
 ## a flowing ribbon along a polyline of [x, z, level]: `width` across, its surface `lift` over the line's level, CUSTOM0 the
@@ -692,12 +755,15 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	var near_body := Node3D.new()
 	near_body.name = "GroundCollision"
 	terrain_root.add_child(near_body)
-	_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
-	_heightmap_body(near_body, "MidHeightMap", mid, n_mid, c_mid)
-	# the mid map sits under the near one where both cover: lower it a hand so the near map is the one walked on
+	_near_collision(near_body)
+	# a coarser map under a finer one: its coarse cells span the finer ground's hummocks, so lowered by only a hand it still stands
+	# over the ground where the ground dips (a ceiling the walker cannot leave: Guari's hamlets 6 km out, G6c). So its samples
+	# well inside the finer map's square sink 60 m; its band at the finer map's edge stays (a hand under, as before), so the two
+	# meet where the finer one ends
+	_heightmap_body(near_body, "MidHeightMap", _sunk(mid, n_mid, c_mid, h_mid, h_near), n_mid, c_mid)
 	(near_body.get_node("MidHeightMap") as Node3D).position.y = -0.35
 	if not wide.is_empty():
-		_heightmap_body(near_body, "WideHeightMap", wide, n_wide, c_wide)
+		_heightmap_body(near_body, "WideHeightMap", _sunk(wide, n_wide, c_wide, h_wide, h_mid), n_wide, c_wide)
 		(near_body.get_node("WideHeightMap") as Node3D).position.y = -0.7
 	for L_v: Variant in lakes:
 		_lake(water_root, L_v as Dictionary)

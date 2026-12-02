@@ -20,16 +20,41 @@ var outcrop_height := 0.5
 var outcrop_width := 1.5
 
 
+## the buildings' ground (the ground's meta "keep_outs": [cx, cz, hx, hz, yaw] boxes, krator/kbuild.gd's keep_out), each with
+## its bounding radius: read once here, never written after (the modules sample on worker threads)
+var keep: Array = []
+## the puna's exclusion grid (guari/gu_puna.gd: the town's zone, the pieces), when the scene has one: the sward keeps off it too
+var excl: Object = null
+
+
 func _init(p_ground: RefCounted) -> void:
 	ground = p_ground
+	for k_v: Variant in (ground.get_meta("keep_outs", []) as Array):
+		var k: Array = k_v
+		keep.append([float(k[0]), float(k[1]), float(k[2]), float(k[3]), cos(float(k[4])), sin(float(k[4])), Vector2(float(k[2]), float(k[3])).length()])
 
 
 func terrain_h(x: float, z: float) -> float:
 	return float(ground.call("height_at", x, z))
 
 
-## a laguna's level where its water covers the point, else far below (no water)
+## inside a building's footprint (its keep-out box)
+func kept_out(x: float, z: float) -> bool:
+	for k: Array in keep:
+		var dx: float = x - float(k[0])
+		var dz: float = z - float(k[1])
+		if absf(dx) > float(k[6]) or absf(dz) > float(k[6]):
+			continue
+		if absf(dx * float(k[4]) - dz * float(k[5])) <= float(k[2]) and absf(dx * float(k[5]) + dz * float(k[4])) <= float(k[3]):
+			return true
+	return false
+
+
+## a laguna's level where its water covers the point, else far below (no water); over a building's footprint a level above
+## the ground, which every module that reads it takes as "nothing grows here" (the sward, the plumes, the crags, the talus)
 func water_h(x: float, z: float) -> float:
+	if (not keep.is_empty() and kept_out(x, z)) or (excl != null and bool(excl.call("_ex_at", x, z))):
+		return terrain_h(x, z) + 1.0
 	var L: Dictionary = ground.call("lake_at", x, z)
 	return float(L["level"]) if not L.is_empty() else -1e9
 

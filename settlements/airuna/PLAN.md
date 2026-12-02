@@ -1,0 +1,36 @@
+# Airuna & the Hill Talei Upland — plan
+
+The warm south-western valley town of the **Ausari** (the Hill Talei), the clans of pre-Indo-European stone builders, herders, and ironworkers on the eastern highlands' south-western arm (`kits/hill-talei/PLAN.md`, `biomes/ehighlands/PLAN-PLATEAU.md` section 4). **Airuna** ("the iron", ~7,500 people in the town + ~2,500 in its valley farm hinterland) sits below the iron crest **Furtxa** and the painted cliff tombs **Tumak**, anchored to the three drove-road market villages (**Samarfera**, **Nurzkeita**, **Uintarfera**).
+
+Sources: `kits/hill-talei/PLAN.md` (sections 1–8), `biomes/ehighlands/PLAN-PLATEAU.md` (sections 4 & 7), `godot/hill_talei/ht_arch.gd`, `godot/hill_talei/ht_materials.gd`, and `kits/hill-talei/names.json`.
+
+## The sites (scale model 5.1, inside `godot/data/ehighlands/`)
+
+| Site | 5.1 px | Altitude & climate | Role |
+|---|---|---|---|
+| **Airuna** ("the iron") | `1032, 1050` | ~2,660 m, Dsb, ~500 mm, +12 C | Main warm valley town (~7,500) + farm hinterland (~2,500): sanctuary spur with Cancho Roano ox-hide altar, *Lurta* council hall, great autumn fairground, *burdinola* forge leats |
+| **Furtxa** ("the forge") | `1038, 1024` | ~3,620 m, highland iron crest | Wind-fed bloomery furnaces over top iron ore (`180/255`), guarded by cyclopean *nuraghe* towers |
+| **Tumak** ("the tombs") | `1030, 1027` | ~3,000 m, sandstone cliffs | Painted rock-cut chamber tombs with carved stepped doorways |
+| **Samarfera** (summer fair) | `1094, 990` | ~3,350 m, Dfb highland basin | ~300 permanent dwellers; herders' summer fairground, *txabola* huts, & cliff tombs nearby (`1083, 999`) |
+| **Nurzkeita** (north gate) | `1084, 954` | ~2,500 m, northern pass | ~300; toll market on the road down to Talia & the night iron-smuggling road north to Guari |
+| **Uintarfera** (winter fair) | `1080, 1052` | ~2,650 m, BSk lee valley | ~300; herders' winter meeting market |
+
+## Core adoption
+
+| Need | Module | How |
+|---|---|---|
+| Ground & geology bake | Guari's bake (`settlements/guari/tools/bake_ground.py`) | Imported by `settlements/airuna/tools/bake_ground.py` with Airuna pin `(1032, 1050)`, `ZONE_R = 650 m`, and sedimentary red/buff sandstone + iron-ore lithology palette |
+| Ground in Godot | `godot/esper/es_ground.gd` | Loaded via `godot/airuna.gd` (`extends "res://guari.gd"`) on `godot/data/airuna/` and shared `godot/data/ehighlands/` far terrain |
+| Architecture & materials | `godot/hill_talei/ht_arch.gd`, `ht_materials.gd`, `ht_patterns.gd` | World-metre triplanar PBR (`drystone`, painted `drystone_teal`/`_red`/`_ochre`/`_cream` with pre-Indo-European/Megalithic line patterns & frieze bands, `slab`, `cyclopean`, `tombrock`, `ashlar`, painted `timber_*`, `beam`, `thatch`, `flags`, `water`), Talei script lintel plaques (`kscript_plaques.gd`), `kspin` forge wheels, batched into 120 m chunks via `godot/hill_talei/ht_town.gd` |
+| Ancient Megaliths | `godot/krator/kmegalith.gd`, `kmegalith.gdshader` | Mixed metal-stone cyclopean Megaliths (with faint occasional glow on a few); 5 most-intact revered keeper precincts ringing Airuna and ~28 mostly inert/broken/toppled Megaliths across the countryside |
+| Town & hinterland layout | `core/city` (`KCITY`) + `settlements/airuna/ai-load.js` | Segmented Valley & Drove-Road layout on Airuna's 650 m basin (`ht_baserri` small/mid/lord, `sanctuary`, `council`, `forge`, `stele`, `store`, `circle`) |
+| Market villages & hamlets | `core/hamlet` + `core/hamlet/ext/22-hamlet-hill-talei.js` | Culture row `KHAMLET.CULTURES.hill_talei` covering `ranch` (pasture *txabola* & sheep folds), `farming` (hinterland threshing floors & stores), and `mining` (*burdinola* forges & ore stores) |
+| Drove & iron roads | `core/world/42-world-roads.js` (`ROADS`) | Grade-routed tracks from Airuna's market to Furtxa/Tumak, Samarfera, Nurzkeita, Uintarfera, and down toward Talia |
+| Weather, air & water | `krator/atmos_wx_host.gd`, `clouddeck.gd`, `krator/kbuild.gd` | Cloud deck at `2,150 m` over the Izani lowlands; warm mountain-valley air (`Dsb`); spring-fed forge leats |
+
+## Stages
+
+- **A1, the ground & scene.** Wrapped Guari ground bake at `(1032, 1050)` with sandstone/iron lithology (`tools/bake_ground.py`), `godot/airuna.gd` / `airuna.tscn` (no Guari llamas), shared `KHAMLET.CULTURES.hill_talei` + Node test, chunk-batching `ht_arch.gd` `draw_into` + `ht_town.gd`, and `godot/tests/airuna_test.gd`.
+- **A2, Airuna town & hinterland.** `40-ai-town.js` + `bake_airuna.js` + `test-ai-town.js`: ~7,500 townsfolk in *baserri* lanes round the fairground, ox-hide sanctuary, *Lurta* council hall, stream-side *burdinola* forges, and surrounding valley farm-steadings (~2,500).
+- **A3, the upland drove network & satellites.** `42-ai-country.js`: drove roads (`ROADS`) marked by *Estunerrina* stone circles and *Uriurestuna* warrior stelae, plus **Furtxa**, **Tumak**, **Samarfera**, **Nurzkeita**, and **Uintarfera**.
+- **A4, Ausari inhabitants, interiors & transhumance.** Furniture/stations from `kits/interiors/sets/hill-talei.js` and `godot/data/hill_talei/*.glb`, Ausari wardrobes/bodies, ponies/sheep/goats/guard dogs.

@@ -110,14 +110,23 @@ func _test_wave_a_activities_lizard_region_and_catalog() -> void:
 		var pkg_cults := KratorItemCatalogScript.available_packaging_cultures()
 		var sack_jj := sw_cat.instantiate_item_prop("rice", 1.0, "jimjam")
 		var sack_kimr := sw_cat.instantiate_item_prop("rice", 1.0, "kimr")
+		var sack_guari := sw_cat.instantiate_item_prop("rice", 1.0, "guari")
+		var sack_htalei := sw_cat.instantiate_item_prop("rice", 1.0, "hill-talei")
+		var sack_resin := sw_cat.instantiate_item_prop("rice", 1.0, "resinmongers")
 		var crate_liz := sw_cat.instantiate_storage_container("slatted_crate", {"salt": 4.0}, true, 1, "lizardmen")
-		check(pkg_cults.size() >= 12
+		check(pkg_cults.size() >= 15
 			and sack_jj.find_child("Emblem_jimjam", true, false) != null
 			and sack_kimr.find_child("Emblem_kimr", true, false) != null
+			and sack_guari.find_child("Emblem_guari", true, false) != null
+			and sack_htalei.find_child("Emblem_hill_talei", true, false) != null
+			and sack_resin.find_child("Emblem_resinmongers", true, false) != null
 			and crate_liz.find_child("Emblem_lizardmen", true, false) != null,
-			"Pan-cultural generic cargo & containers dynamically swap cultural emblems across %d cultures (jimjam, kimr, lizardmen verified)" % pkg_cults.size())
+			"Pan-cultural generic cargo & containers dynamically swap cultural emblems across %d cultures (incl. guari, hill_talei, resinmongers)" % pkg_cults.size())
 		sack_jj.free()
 		sack_kimr.free()
+		sack_guari.free()
+		sack_htalei.free()
+		sack_resin.free()
 		crate_liz.free()
 
 	# KratorSimCrowd 4-bearer Xanadu Palanquin check
@@ -146,12 +155,12 @@ func _test_wave_b_hero_stations_and_colliders() -> void:
 				conv_leaks += 1
 		if st_rig != null:
 			st_rig.free()
-	check(loaded_n == 44 and conv_leaks == 0 and body_total >= 44,
-		"Loaded all %d/44 Hero Stations, converted %d StaticBody3D colliders, 0 raw -convcolonly leaks" % [loaded_n, body_total])
+	check(loaded_n == specs.size() and loaded_n >= 48 and conv_leaks == 0 and body_total >= 48,
+		"Loaded all %d/%d Hero Stations, converted %d StaticBody3D colliders, 0 raw -convcolonly leaks" % [loaded_n, specs.size(), body_total])
 
 
 func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
-	print("\n[Wave C] KratorCaravanSpawner (25 fauna, 7 trailers), RideCars (7 watercraft), KratorTrailsideSetpieces (42 roots) & WHAZ")
+	print("\n[Wave C] KratorCaravanSpawner (32 fauna, 7 trailers), RideCars (7 watercraft), KratorTrailsideSetpieces (42 roots) & WHAZ")
 	var spawner := KratorCaravanSpawnerScript.new()
 	var fauna_ok := 0
 	for fk: String in KratorCaravanSpawnerScript.FAUNA_SPECS.keys():
@@ -159,7 +168,8 @@ func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
 		if fn.get("root") != null:
 			fauna_ok += 1
 			(fn["root"] as Node).free()
-	check(fauna_ok == 25, "KratorCaravanSpawner instantiates all %d/25 rigged fauna species" % fauna_ok)
+	check(fauna_ok == KratorCaravanSpawnerScript.FAUNA_SPECS.size() and fauna_ok >= 32,
+		"KratorCaravanSpawner instantiates all %d/%d rigged fauna species" % [fauna_ok, KratorCaravanSpawnerScript.FAUNA_SPECS.size()])
 
 	var presets_ok := 0
 	var track := PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 0, 20), Vector3(10, 0, 40)])
@@ -235,9 +245,9 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 			if KratorHeroStationRigScript.STATION_SPECS.has(sid):
 				covered_ids[sid] = true
 				total_placements += 1
-	check(world_reg.size() >= 13 and covered_ids.size() == 44,
-		"WORLD_STATION_PLACEMENTS maps all %d/44 Hero Stations across %d world/settlement regions (%d placements)" % [
-			covered_ids.size(), world_reg.size(), total_placements,
+	check(world_reg.size() >= 15 and covered_ids.size() == KratorHeroStationRigScript.STATION_SPECS.size(),
+		"WORLD_STATION_PLACEMENTS maps all %d/%d Hero Stations across %d world/settlement regions (%d placements)" % [
+			covered_ids.size(), KratorHeroStationRigScript.STATION_SPECS.size(), world_reg.size(), total_placements,
 		])
 
 	check(KratorHeroStationRigScript.resolve_world_key("res://data/world-oidong-highrift/index.json") == "oidong-highrift"

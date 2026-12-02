@@ -62,6 +62,8 @@ uniform float rock_triplanar = 0.0;
 // by a 2 km field unless a site names its own two (far_rock_a.x >= 0: mixed by the same field; the valley's basalt and gneiss)
 uniform vec3 far_rock_a = vec3(-1.0);
 uniform vec3 far_rock_b = vec3(0.3);
+// optional circular skylight hole (x, z, radius_m; radius 0 = disabled; used by Tiguantin Viejo V3)
+uniform vec3 skylight_hole = vec3(0.0, 0.0, 0.0);
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -121,6 +123,9 @@ float vn(vec2 p) {
 }
 
 void fragment() {
+	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
+		discard;
+	}
 	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
 	vec2 p = v_w.xz - cam_tile;

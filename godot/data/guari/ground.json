@@ -28166,5 +28166,20 @@
    ]
   }
  ],
+ "springs": [
+  {
+   "id": "gu.spring.0",
+   "x": 78.5,
+   "z": -483.7,
+   "y": 3534.94,
+   "down": [
+    -0.2182,
+    0.9759
+   ],
+   "face": 0.194,
+   "flow_ls": 12.0,
+   "note": "a contact spring at the foot of the block face north of the basin (bake_ground.py 8b): the water of the town"
+  }
+ ],
  "tracks": {}
 }
