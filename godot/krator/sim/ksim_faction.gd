@@ -2,8 +2,9 @@ class_name KSimFaction
 extends RefCounted
 ## Unified Krator Faction / Polity Model (Settlements, Tribes, Orders, Guilds & Countries)
 ## Provides one interchangeable representation and strictly balanced double-entry transfer
-## grammar so any settlement sim (Longsong, Skywatch, Esper, Guari, Airuna, Verge, etc.)
-## interacts uniformly with nomadic/highland tribes, orders, and larger countries.
+## grammar denominated in canonical Izani Talents (T) so every settlement sim (Longsong,
+## Skywatch, Esper, Guari, Airuna, Tiguantin Viejo, Solta, Mantis) interacts uniformly
+## with nomadic/highland tribes, orders, and sovereign countries.
 
 var id: String = ""
 var display_name: String = ""
@@ -12,7 +13,7 @@ var culture: String = "xanadu"
 var suzerain_id: String = ""    # optional parent polity (e.g. qiblai_prismarchy, xanadu_sultanate)
 var seat_share: float = 0.0     # e.g. 0.125 for 1/8 seat in Qiblai's 8-Orders Prismarchy
 
-var treasury_silver: float = 1000.0
+var treasury_talents: float = 1000.0
 var manpower: int = 100
 var stability: float = 0.75     # 0.0..1.0
 var legitimacy: float = 0.75    # 0.0..1.0
@@ -23,12 +24,12 @@ var intel_log: Array = []       # Array[Dictionary] {tier: SEEN|SAID|INFERRED, t
 var transfer_log: Array = []    # double-entry audit trail
 
 
-func _init(p_id: String = "", p_name: String = "", p_kind: String = "settlement", p_culture: String = "xanadu", p_silver: float = 1000.0) -> void:
+func _init(p_id: String = "", p_name: String = "", p_kind: String = "settlement", p_culture: String = "xanadu", p_talents: float = 1000.0) -> void:
 	id = p_id
 	display_name = p_name if p_name != "" else p_id
 	kind = p_kind
 	culture = p_culture
-	treasury_silver = p_silver
+	treasury_talents = p_talents
 
 
 func relation_with(other_id: String) -> float:
@@ -66,18 +67,18 @@ func record_intel(tier: String, topic: String, source_id: String, day: int = 0) 
 	return rec
 
 
-## Strictly conserved double-entry silver transfer between two factions (0.000000 residual)
-static func transfer_silver(from_f: KSimFaction, to_f: KSimFaction, amount: float, reason: String, day: int = 0, rel_delta: float = 2.0) -> Dictionary:
-	var amt := maxf(0.0, minf(amount, from_f.treasury_silver))
-	from_f.treasury_silver -= amt
-	to_f.treasury_silver += amt
+## Strictly conserved double-entry Talent transfer between two factions (0.000000 residual)
+static func transfer_talents(from_f: KSimFaction, to_f: KSimFaction, amount: float, reason: String, day: int = 0, rel_delta: float = 2.0) -> Dictionary:
+	var amt := maxf(0.0, minf(amount, from_f.treasury_talents))
+	from_f.treasury_talents -= amt
+	to_f.treasury_talents += amt
 	from_f.shift_relation(to_f.id, rel_delta)
 	to_f.shift_relation(from_f.id, rel_delta)
 	var entry := {
 		"day": day,
 		"from": from_f.id,
 		"to": to_f.id,
-		"amount": amt,
+		"amount_talents": amt,
 		"reason": reason,
 	}
 	from_f.transfer_log.append(entry)
@@ -93,8 +94,8 @@ static func establish_treaty(a: KSimFaction, b: KSimFaction, treaty_kind: String
 	b.shift_relation(a.id, rel_bonus)
 
 
-## Curated intelligence trade (SEEN/SAID/INFERRED) between any two factions with conserved payment
-static func trade_intel(provider: KSimFaction, buyer: KSimFaction, tier: String, topic: String, fee_silver: float, day: int = 0) -> Dictionary:
-	var tx := transfer_silver(buyer, provider, fee_silver, "intel_trade:" + topic, day, 3.0)
+## Curated intelligence trade (SEEN/SAID/INFERRED) between any two factions with conserved Talent payment
+static func trade_intel(provider: KSimFaction, buyer: KSimFaction, tier: String, topic: String, fee_talents: float, day: int = 0) -> Dictionary:
+	var tx := transfer_talents(buyer, provider, fee_talents, "intel_trade:" + topic, day, 3.0)
 	var intel := buyer.record_intel(tier, topic, provider.id, day)
 	return {"transfer": tx, "intel": intel}

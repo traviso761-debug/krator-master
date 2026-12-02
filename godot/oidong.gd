@@ -71,6 +71,10 @@ var fields: MeshInstance3D = null
 var _meta: Dictionary = {}
 
 
+func _settlement_polity_id() -> String:
+	return "longsong_monastery"
+
+
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	for a: String in OS.get_cmdline_user_args():
@@ -466,12 +470,14 @@ func _setup_sim() -> void:
 		metrics["monastery_cham"] = mch.get("metrics")
 	monastery_audio = ValleyMonasteryAudio.new()
 	monastery_audio.call("setup", town_root, monastery)
-	monastery_polities = KSimWorldPolitiesScript.build_canonical_world()
-	if monastery_polities != null:
-		monastery_governance = (monastery_polities.get("governances") as Dictionary).get("longsong_monastery")
-		monastery_polities.call("step_world_day", 1)
 	if monastery_interact != null:
 		monastery_interact.call("setup", self, monastery_hud)
+
+
+func _setup_polity_governance() -> void:
+	super._setup_polity_governance()
+	monastery_polities = polities
+	monastery_governance = governance
 
 
 ## Live gameplay/debug hook to break or restore the Procrastinator (unfreezes/re-freezes hostile extraplanar NPCs & alerts Operations)

@@ -32,6 +32,10 @@ var deck: MeshInstance3D = null
 var build_town := true
 
 
+func _settlement_polity_id() -> String:
+	return "guari"
+
+
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	for a: String in OS.get_cmdline_user_args():

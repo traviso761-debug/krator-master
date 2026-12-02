@@ -240,7 +240,7 @@ func _refresh_text() -> void:
 		+ "Procrastinator: %s\n" % vault_str
 		+ "Anomaly Meter: %.2f | Intel: %d SEEN / %d SAID / %d INF\n\n" % [float(t["anomaly_level"]), int(t["ops_seen"]), int(t["ops_said"]), int(t["ops_inferred"])]
 		+ "[b]CLOSED-LEDGER ECONOMY[/b]\n"
-		+ "Treasury: %.1f Ag | Residual: %.6f\n" % [float(t["treasury"]), float(t["ledger_res"])]
+		+ "Treasury: %.1f T (Talents) | Residual: %.6f\n" % [float(t["treasury"]), float(t["ledger_res"])]
 		+ "Caravans Active: %d | Mini-Procrastinators: %.2f\n\n" % [int(t["caravans_active"]), float(t["mini_procrastinators"])]
 		+ "[b]PILGRIMAGE & CHAM FESTIVAL[/b]\n"
 		+ "Xanadu Pilgrims: %d\n" % int(t["pilgrims"])

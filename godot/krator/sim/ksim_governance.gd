@@ -119,22 +119,22 @@ func step_day(day: int, world_factions: Dictionary) -> Dictionary:
 			enact_decree(next_d)
 			events.append("decree:" + next_d)
 
-	# 2. Suzerain / Qiblai Prismarchy revenue share or vassal tribute
+	# 2. Suzerain / Qiblai Prismarchy revenue share or vassal tribute (in Talents)
 	if faction.suzerain_id != "" and world_factions.has(faction.suzerain_id):
 		var suz: KSimFaction = world_factions[faction.suzerain_id]
 		if faction.seat_share > 0.0 and faction.has_treaty(suz.id, "prismarchy_seat"):
 			# Governing seat receives its canonical share of the Prismarchy's daily revenue pool
-			var share_amt := roundf(suz.treasury_silver * 0.004 * faction.seat_share * 100.0) * 0.01
+			var share_amt := roundf(suz.treasury_talents * 0.004 * faction.seat_share * 100.0) * 0.01
 			if share_amt > 0.0:
-				KSimFaction.transfer_silver(suz, faction, share_amt, "prismarchy_seat_share", day, 1.0)
+				KSimFaction.transfer_talents(suz, faction, share_amt, "prismarchy_seat_share", day, 1.0)
 				metrics["suzerain_transfers"] = int(metrics["suzerain_transfers"]) + 1
-				events.append("prismarchy_share:%.2f" % share_amt)
+				events.append("prismarchy_share:%.2f T" % share_amt)
 		elif archetype_id == "IMPERIAL_VASSAL" and faction.has_treaty(suz.id, "vassalage"):
-			var tithe := roundf(faction.treasury_silver * float(profile.get("tax_rate", 0.1)) * 0.1 * 100.0) * 0.01
+			var tithe := roundf(faction.treasury_talents * float(profile.get("tax_rate", 0.1)) * 0.1 * 100.0) * 0.01
 			if tithe > 0.0:
-				KSimFaction.transfer_silver(faction, suz, tithe, "imperial_vassal_tithe", day, 1.5)
+				KSimFaction.transfer_talents(faction, suz, tithe, "imperial_vassal_tithe", day, 1.5)
 				metrics["suzerain_transfers"] = int(metrics["suzerain_transfers"]) + 1
-				events.append("vassal_tithe:%.2f" % tithe)
+				events.append("vassal_tithe:%.2f T" % tithe)
 
 	# 3. Tribal interactions (pasture_rights, escort_pact, drove-road tolls)
 	for other_id: String in faction.treaties.keys():
@@ -144,7 +144,7 @@ func step_day(day: int, world_factions: Dictionary) -> Dictionary:
 		if other.kind == "tribe":
 			if faction.has_treaty(other_id, "escort_pact") or faction.has_treaty(other_id, "pasture_rights"):
 				var stipend := 12.0 if faction.has_treaty(other_id, "escort_pact") else 6.0
-				KSimFaction.transfer_silver(faction, other, stipend, "tribal_accord", day, 1.0)
+				KSimFaction.transfer_talents(faction, other, stipend, "tribal_accord", day, 1.0)
 				metrics["tribal_pacts_settled"] = int(metrics["tribal_pacts_settled"]) + 1
 				events.append("tribal_accord:" + other_id)
 

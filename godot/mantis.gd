@@ -14,6 +14,10 @@ var works: RefCounted = null
 var works_root: Node3D = null
 
 
+func _settlement_polity_id() -> String:
+	return "mantis"
+
+
 func _site_px() -> Vector2:
 	return Vector2(1112.425, 1164.0)
 

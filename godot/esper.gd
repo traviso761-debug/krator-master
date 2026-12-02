@@ -68,9 +68,16 @@ var _batch_jobs: Array = []
 var _batch_i := -1
 var _batch_wait := 0
 var _shot_frames := 0
+var polities: KSimWorldPolities = null
+var governance: KSimGovernance = null
+var polity_hud: KSimPolityHud = null
 
 
 ## THE SITE (settlements/solta/PLAN.md section 3: Solta's scene extends this one and overrides these); Esper's by default
+func _settlement_polity_id() -> String:
+	return "esper"
+
+
 func _site_px() -> Vector2:
 	return SITE_PX
 
@@ -103,7 +110,19 @@ func _ready() -> void:
 	_setup_walker_and_camera()
 	_setup_desert()
 	_setup_hud()
+	_setup_polity_governance()
 	_apply_initial_view()
+
+
+func _setup_polity_governance() -> void:
+	polities = KSimWorldPolities.build_canonical_world()
+	var pid := _settlement_polity_id()
+	governance = polities.governances.get(pid) as KSimGovernance
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, pid, not _cli_hide_ui)
 
 
 func height_at(x: float, z: float) -> float:
@@ -401,6 +420,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
 		elif k == KEY_H and host != null:
 			host.toggle_chrome()
+		elif k == KEY_P and polity_hud != null:
+			polity_hud.toggle_panel()
 
 
 func _input(ev: InputEvent) -> void:
