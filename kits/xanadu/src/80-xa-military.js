@@ -53,8 +53,15 @@ function buildXaGate(G,o){reseed(31421+(o.v|0));const V=xV(o),TH=V===2?17:13,GW=
  for(const s of[-1,1])kput('vWood',[s*1.5,0+3.2,GD/2+1.0],qEuler(0,s*.5,0),[2.6,6.2,.14],tim);for(let k=0;k<4;k++)vB('vIron',0,1+k*1.6,GD/2+1.1,5.2,.08,.04,0,xC(0x2e2a26));
  xnFlatRoof(0,GH,0,GW,GD,0,wash,{band:true,gold:true,parapet:false});xnCrenel(0,GH+.3,0,GW+.2,GD+.2,0,1.2,wash,{pointed:true});
  if(V===2)xnDome(0,GH+.5,0,2.8,'T',{drum:1.6,c:tile,fin:1.4});else xnGiltRoof(0,GH+.35,0,5.6,3.6,0,{frame:3.15,over:.9,noStair:true});xnRoundel(0,GH-1.0,GD/2+1.52,0,1.4);
- /* rear stone guard stair up to the gatehouse wall-walk & tower doors */
- {const nSt=Math.round((GH+.3)/.22),tr=.28;for(let k=0;k<nSt;k++)vB('vStone',GW/2+1.2,-0,-GD/2-.9-k*tr,1.6,(GH+.3)*(nSt-k)/nSt,tr+.02,0,stone);
+ /* rear stone guard stair up to the gatehouse wall-walk & tower doors: a switchback (the owner, 2026-12-01: "switch back the
+    stair"; the straight 12.5 m flight ran 4.4 m past the lot's back line). The top landing stands where the old top step did, at
+    the walk (GH+.3), clear of the tower's ground door; from it two xnFlight flights run out along the back of the right tower
+    and curtain and back, round a half-landing at the far end, to the ground beside the landing: all on the 38 x 26 lot */
+ {const R=GH+.3,h=R/2,W=1.6,X0=GW/2+1.2,zT=-GD/2-.75,zA=zT-1.7-W/2,zB=zA-W-.1,run=Math.max(2,Math.round(h/.17))*.34,X1=X0+W/2+run;
+  vB('vStone',X0,0,(zT+zA-W/2)/2,W,R,zT-(zA-W/2),0,stone);                 /* the top landing, at the walk */
+  vB('vStone',(X0+W/2+X1)/2,0,zA,run,h,W,0,stone);xnFlight(X1,h,zA,Math.PI/2,W,h,'vStone',stone);          /* the upper flight, on its wall */
+  vB('vStone',X1+.6,0,(zA+zB)/2,1.2,h,zA-zB+W,0,stone);                    /* the half-landing */
+  xnFlight(X0+W/2,0,zB,-Math.PI/2,W,h,'vStone',stone);                     /* the lower flight, from the ground beside the top landing */
   for(const s of[-1,1])vnDoor(s*(GW/2+.2),GH+.35,0,-s*Math.PI/2,1.0,2.1,'vStone',stone,tim,false);}
  for(const s of[-1,1])xnFlagpole(s*4.6,GH+.4,-1.6,4,xC(XPAL.saffron));
  xnPennants([-(GW/2+3.4),TH+3.6,0],[GW/2+3.4,TH+3.6,0],10);

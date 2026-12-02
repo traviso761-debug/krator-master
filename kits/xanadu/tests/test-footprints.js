@@ -31,23 +31,23 @@ const GARDENS = new Set(['xa_garden', 'xa_bath', 'xa_grand_bath', 'xa_teahouse']
    Trade, Farms and the rest. Each is recorded in KNOWN_ISSUES.md with what reaches over. The citadel (the palace, both Pleasure
    Domes, the vizier's, the palace gate) is held for the owner's references: its builders are other sessions' work */
 const KNOWN = {
-  xa_poor_a: 0.68, xa_mid_a: 0.36, xa_mid_b: 6.30, xa_mid_c: 0.75,
-  xa_rich_a: 2.90, xa_rich_c: 3.10, xa_shops: 12.32, xa_smithy: 2.02,
-  xa_farmhouse: 2.63, xa_windmill: 1.57, xa_dairy: 0.76, xa_watermill: 5.00,
-  xa_temple: 3.82, xa_monastery: 1.69, xa_grand_temple: 2.11, xa_guild_mine: 1.32,
+  // 2026-12-01: the three middle houses, the smithy, the farmhouse, the windmill, the temple and the monastery (and their
+  // paint and dress twins) measured back inside their lots and came off; the gate's rear stair became a switchback on its lot
+  xa_poor_a: 0.68, xa_rich_a: 2.90, xa_rich_c: 3.10, xa_shops: 12.32,
+  xa_dairy: 0.76, xa_watermill: 5.00, xa_grand_temple: 2.11, xa_guild_mine: 1.32,
   xa_guild_alch: 1.70, xa_guild_mason: 3.03, xa_generator: 1.70, xa_barracks: 4.30,
   xa_wall: 0.52, xa_gate: 1.50, xa_arena: 2.80, xa_amphitheatre: 6.00,
   xa_hillside: 16.00, xa_temple_ortakoy: 18.00, xa_house_turk_a: 0.79, xa_shop_turk_b: 0.28,
   xa_barge: 7.80, xa_quay: 1.53, xa_prison: 3.00, xa_ice_cave: 1.37,
-  xa_pleasure_dome_bay: 6.27, xa_poor_a_palopo: 0.68, xa_mid_a_palopo: 0.36, xa_mid_b_palopo: 6.30,
-  xa_mid_c_palopo: 0.75, xa_rich_a_palopo: 2.90, xa_rich_c_palopo: 3.10, xa_shops_palopo: 12.32,
-  xa_temple_palopo: 3.82, xa_house_turk_a_palopo: 0.79, xa_shop_turk_b_palopo: 0.28,
+  xa_pleasure_dome_bay: 6.27, xa_poor_a_palopo: 0.68,
+  xa_rich_a_palopo: 2.90, xa_rich_c_palopo: 3.10, xa_shops_palopo: 12.32,
+  xa_house_turk_a_palopo: 0.79, xa_shop_turk_b_palopo: 0.28,
   // the opt-in pieces in extra/, measured 2026-11-17 when the test began sealing them: the wind-catcher and white twins (88f)
   // carry their house's own overhang; the launch's sail-leaf and the stall's awning (88d, 88e: settlements/pher's) are theirs
-  xa_mid_a_badgir: 0.36, xa_mid_b_badgir: 6.30, xa_rich_a_badgir: 2.90, xa_rich_c_badgir: 3.10,
-  xa_house_turk_a_badgir: 0.79, xa_monastery_white: 1.69, xa_launch: 1.12, xa_stall: 1.02,
-  // Gihon's dress twins (88h, 2026-11-23): the gold-and-opal temple and the violet house carry their base def's overhang
-  xa_grand_temple_gold: 2.11, xa_monastery_violet: 1.69,
+  xa_rich_a_badgir: 2.90, xa_rich_c_badgir: 3.10,
+  xa_house_turk_a_badgir: 0.79, xa_launch: 1.12, xa_stall: 1.02,
+  // Gihon's dress twins (88h, 2026-11-23): the gold-and-opal temple carries its base def's overhang
+  xa_grand_temple_gold: 2.11,
   // the lake's trades (src/87k), sealed with the kit since Stage 8 B9 (2026-11-24) and measured then: the serai's iron
   // (vIron) and the fish racks' posts (vPost) reach past their lots
   xa_serai: 0.27, xa_fish_racks: 1.00

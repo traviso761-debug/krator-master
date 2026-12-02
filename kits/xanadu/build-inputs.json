@@ -96,7 +96,7 @@
     "kits/xanadu/src/78n-xa-citadel.js": "089d7c9db2ac5a5130b203bde62471547f25a7b32350b3cdf2085b929eceafb5",
     "kits/xanadu/src/78o-xa-golden-way.js": "77eb781a95966587d662f97e65a0069d6b13f4b1be80df1b36a0ef9b17dac0e0",
     "kits/xanadu/src/79-xa-guild.js": "28c5a5aa3c61afa493614ea45771b8953e7544ff08e740a0b19efe02634aafaa",
-    "kits/xanadu/src/80-xa-military.js": "aab0f40b94e1beaa8bab41daf450e4054b568d782c1e78de8073dc7acaa4996d",
+    "kits/xanadu/src/80-xa-military.js": "f9d729fe08d4a9442ae76445b63362792eb8e2ad5cc82e6c4546fc286a66e74e",
     "kits/xanadu/src/80f-xa-fort-data.js": "fb2658c1a6c3dcebebdb8b456690dce0629ccf2aa24e35cfc40db06bc9363295",
     "kits/xanadu/src/80g-xa-fort.js": "0b53de1476b568a9a4d91c76a0d0302901240528000db138af67d5e1b7fe61cc",
     "kits/xanadu/src/81-xa-public.js": "4097666e9e26d85cb1dcf20a5e2762e59c1401d2351c6428e88759fe06a2ed9b",
@@ -282,14 +282,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest.json": "8daf6332e205a9fe048ddf3267bcc8b1bc942f2c0e3cafc6c74f3a29d78d5c44",
-    "kits/xanadu/dist/xanadu.html": "73f5ac91ec29a2f7ba2b9a1e996f549ac1956b3d10010da3abbd90c249e6fd1d",
+    "kits/xanadu/build-manifest.json": "a364f6f10f7f7b8c9c3f628172aec9ed91fd8e22c1b4a4308144d1f6c69871a5",
+    "kits/xanadu/dist/xanadu.html": "d835367ccc5cc63290e5ea8ff36ffaa0b5e79fa563adc132d5f6189865f5fe6a",
     "kits/xanadu/dist/xanadu.tex.xanadu-2.js": "e5f0e6a76e4ac68063821174c1610642cfad7011ee7f4991be7b2e7c15e85e63",
     "kits/xanadu/dist/xanadu.tex.xanadu.js": "7f133e822644a4120ed1880b4445ce29f95b37ebf5763e32698342ba06ac8cfa"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest.json": "8daf6332e205a9fe048ddf3267bcc8b1bc942f2c0e3cafc6c74f3a29d78d5c44",
-    "kits/xanadu/dist/xanadu.html": "73f5ac91ec29a2f7ba2b9a1e996f549ac1956b3d10010da3abbd90c249e6fd1d",
+    "kits/xanadu/build-manifest.json": "a364f6f10f7f7b8c9c3f628172aec9ed91fd8e22c1b4a4308144d1f6c69871a5",
+    "kits/xanadu/dist/xanadu.html": "d835367ccc5cc63290e5ea8ff36ffaa0b5e79fa563adc132d5f6189865f5fe6a",
     "kits/xanadu/dist/xanadu.tex.xanadu-2.js": "e5f0e6a76e4ac68063821174c1610642cfad7011ee7f4991be7b2e7c15e85e63",
     "kits/xanadu/dist/xanadu.tex.xanadu.js": "7f133e822644a4120ed1880b4445ce29f95b37ebf5763e32698342ba06ac8cfa"
    }
