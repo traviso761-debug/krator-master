@@ -19,10 +19,10 @@ var mats := {}
 
 const PAINT := {"timber_red": Vector3(0.36, 0.085, 0.035), "timber_black": Vector3(0.04, 0.035, 0.03), "timber_cream": Vector3(0.62, 0.52, 0.36)}
 const STONE_PAINTS := {
-	"drystone_teal": [Vector3(0.018, 0.27, 0.25), Vector3(0.84, 0.81, 0.75), Color(0.025, 0.30, 0.28), Color(0.84, 0.81, 0.75)],
-	"drystone_red": [Vector3(0.44, 0.045, 0.022), Vector3(0.86, 0.82, 0.76), Color(0.48, 0.055, 0.028), Color(0.86, 0.82, 0.76)],
-	"drystone_ochre": [Vector3(0.50, 0.24, 0.025), Vector3(0.85, 0.81, 0.74), Color(0.54, 0.26, 0.032), Color(0.85, 0.81, 0.74)],
-	"drystone_cream": [Vector3(0.05, 0.075, 0.11), Vector3(0.88, 0.86, 0.81), Color(0.07, 0.095, 0.13), Color(0.88, 0.86, 0.81)],
+	"drystone_teal": [Vector3(0.02, 0.34, 0.31), Vector3(0.85, 0.82, 0.76), Color(0.03, 0.36, 0.33), Color(0.85, 0.82, 0.76), Vector3(0.028, 0.033, 0.040), Color(0.035, 0.040, 0.048)],
+	"drystone_red": [Vector3(0.50, 0.055, 0.025), Vector3(0.86, 0.83, 0.77), Color(0.54, 0.065, 0.030), Color(0.86, 0.83, 0.77), Vector3(0.036, 0.028, 0.026), Color(0.045, 0.035, 0.032)],
+	"drystone_ochre": [Vector3(0.58, 0.28, 0.03), Vector3(0.85, 0.82, 0.75), Color(0.62, 0.31, 0.038), Color(0.85, 0.82, 0.75), Vector3(0.046, 0.030, 0.020), Color(0.055, 0.036, 0.025)],
+	"drystone_cream": [Vector3(0.04, 0.14, 0.28), Vector3(0.88, 0.86, 0.81), Color(0.055, 0.17, 0.32), Color(0.88, 0.86, 0.81), Vector3(0.026, 0.028, 0.034), Color(0.032, 0.034, 0.042)],
 }
 
 
@@ -79,11 +79,12 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 		sm.set_shader_parameter("mural_layers", 8.0)
 		sm.set_shader_parameter("paint_col", spec[0])
 		sm.set_shader_parameter("wash_col", spec[1])
+		sm.set_shader_parameter("accent_col", spec[4])
 		mats[k] = sm
 
 		var fk := k.replace("drystone_", "frieze_")
 		var fm := StandardMaterial3D.new()
-		fm.albedo_texture = HtPatterns.frieze_band_tex(spec[2], spec[3])
+		fm.albedo_texture = HtPatterns.frieze_band_tex(spec[2], spec[3], spec[5])
 		fm.roughness = 0.85
 		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		mats[fk] = fm

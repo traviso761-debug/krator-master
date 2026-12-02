@@ -9,10 +9,11 @@ uniform sampler2DArray mural_array : filter_linear_mipmap_anisotropic, repeat_en
 uniform float mural_layers = 8.0;
 
 uniform vec2 tile_m = vec2(2.0, 2.0);
-uniform vec2 pattern_tile_m = vec2(4.6, 4.4);
+uniform vec2 pattern_tile_m = vec2(5.2, 5.0);
 uniform vec3 wash_col = vec3(0.85, 0.82, 0.76);
 uniform vec3 stone_tint = vec3(0.76, 0.74, 0.72);
-uniform vec3 paint_col = vec3(0.03, 0.30, 0.28);
+uniform vec3 paint_col = vec3(0.02, 0.34, 0.31);
+uniform vec3 accent_col = vec3(0.028, 0.033, 0.040);
 uniform float paint_strength = 0.96;
 uniform float normal_scale = 0.55;
 uniform float macro_var = 0.08;
@@ -35,14 +36,14 @@ float vnoise(vec2 p) {
 	           mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-vec2 sample_mural(vec2 puv, vec2 region_seed) {
+vec3 sample_mural(vec2 puv, vec2 region_seed) {
 	vec2 tid = floor(puv);
 	float layer = floor(hash21(tid + region_seed) * max(mural_layers, 1.0));
 	layer = clamp(layer, 0.0, max(mural_layers - 1.0, 0.0));
 	float flip = step(0.5, hash21(tid + region_seed + vec2(17.3, 9.1)));
 	vec2 fuv = fract(puv);
 	fuv.x = mix(fuv.x, 1.0 - fuv.x, flip);
-	return textureGrad(mural_array, vec3(fuv, layer), dFdx(puv), dFdy(puv)).rg;
+	return textureGrad(mural_array, vec3(fuv, layer), dFdx(puv), dFdy(puv)).rgb;
 }
 
 void vertex() {
@@ -86,21 +87,24 @@ void fragment() {
 	vec2 t2 = vec2(-n2.y, n2.x);
 	vec2 puv = vec2(dot(v_wp.xz, t2), -v_wp.y) / max(pattern_tile_m, vec2(0.1));
 	vec2 wall_seed = vec2(floor(dot(v_wp.xz, n2) * 0.5 + 0.5), floor(atan(n2.y, n2.x) * 3.0));
-	vec2 pat = sample_mural(puv, wall_seed + vec2(3.1, 7.7));
+	vec3 pat = sample_mural(puv, wall_seed + vec2(3.1, 7.7));
 
 	vec3 wwn = abs(normalize(v_wn));
-	float p_mask = smoothstep(0.16, 0.55, pat.r);
+	float c_mask = smoothstep(0.16, 0.54, pat.r);
 	float halo_m = smoothstep(0.12, 0.68, pat.g);
+	float d_mask = smoothstep(0.16, 0.54, pat.b);
 	float wall_only = 1.0 - smoothstep(0.35, 0.65, wwn.y);
 	float mortar_break = smoothstep(0.02, 0.11, dlum);
 	float weather = mix(0.88, 1.0, vnoise(v_wp.xz * 0.50 + vec2(v_wp.y * 0.40)));
-	float ink = clamp(p_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
+	float ink_c = clamp(c_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
+	float ink_d = clamp(d_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
 
-	vec3 soft_wash = mix(plaster, mix(plaster, paint_col, 0.18), halo_m * wall_only * 0.45);
-	ALBEDO = mix(soft_wash, paint_col * mix(0.86, 1.08, dlum), ink);
+	vec3 soft_wash = mix(plaster, mix(plaster, paint_col, 0.16), halo_m * wall_only * 0.42);
+	vec3 painted = mix(soft_wash, paint_col * mix(0.86, 1.08, dlum), ink_c);
+	ALBEDO = mix(painted, accent_col * mix(0.85, 1.05, dlum), ink_d);
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
-	ROUGHNESS = clamp(mix(0.88, 0.78, ink) + (rgh - 0.5) * 0.12, 0.12, 0.98);
+	ROUGHNESS = clamp(mix(0.88, 0.78, max(ink_c, ink_d)) + (rgh - 0.5) * 0.12, 0.12, 0.98);
 
 	vec2 nx = (texture(normal_tex, uv_x).rg * 2.0 - 1.0) * normal_scale;
 	vec2 ny = (texture(normal_tex, uv_y).rg * 2.0 - 1.0) * normal_scale;

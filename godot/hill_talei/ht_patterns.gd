@@ -98,18 +98,22 @@ static func _ring_clamped(buf: PackedFloat32Array, w: int, h: int, cx: float, cy
 					buf[idx] = a
 
 
-## Procedural Asymmetric Spiderweb & Concentric Megalith Medallion Painter (Wang-tile continuous across all 4 borders).
+## Procedural Asymmetric Two-Tone Concentric Megalith & Spiderweb Painter (Wang-tile continuous across all 4 borders).
+## Channel packing: R = primary mineral pigment, G = subtle pigment wash halo, B = dark charcoal/iron accent ink.
 static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	var h := KRand.hash_ints(7129, [seed_val])
 	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 149))
 	var fsz := float(sz)
-	var margin := 32.0
-	var buf := PackedFloat32Array()
+	var margin := 22.0
+	var buf_col := PackedFloat32Array()
+	var buf_dark := PackedFloat32Array()
 	var halo := PackedFloat32Array()
-	buf.resize(sz * sz)
+	buf_col.resize(sz * sz)
+	buf_dark.resize(sz * sz)
 	halo.resize(sz * sz)
 
-	# Canonical flip-invariant Wang edge ports (160 + 352 = 512, 144 / 368 match across L/R & T/B)
+	# Canonical flip-invariant Wang edge ports & flip-invariant channels:
+	# L0/R0 (y=144), T0/T1 (x=160/352), B0/B1 (x=160/352) -> dark accent; L1/R1 (y=368) -> primary color
 	var l0 := Vector2(-2.0, 144.0)
 	var l1 := Vector2(-2.0, 368.0)
 	var r0 := Vector2(fsz + 2.0, 144.0)
@@ -119,36 +123,33 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	var b0 := Vector2(160.0, fsz + 2.0)
 	var b1 := Vector2(352.0, fsz + 2.0)
 
-	# 3 strictly asymmetric interior Megalith medallion hubs with safe border clearance
+	# Place 2 monumental asymmetric Megalith medallions (~3x scale: r0 ~ 146..176 px, r1 ~ 62..86 px)
 	var flip_x := -1.0 if float(u.call(1)) > 0.5 else 1.0
 	var place_pt := func(x0: float, x1: float, y0: float, y1: float, k: int) -> Vector2:
 		var px := lerpf(x0, x1, float(u.call(k)))
 		var py := lerpf(y0, y1, float(u.call(k + 1)))
 		return Vector2(fsz - px if flip_x < 0.0 else px, py)
 
-	var h0: Vector2 = place_pt.call(112.0, 206.0, 118.0, 226.0, 2)
-	var h1: Vector2 = place_pt.call(306.0, 400.0, 138.0, 276.0, 4)
-	var h2: Vector2 = place_pt.call(154.0, 346.0, 316.0, 404.0, 6)
-	var hubs: Array = [h0, h1, h2]
+	var h0: Vector2 = place_pt.call(186.0, 248.0, 184.0, 256.0, 2)
+	var h1: Vector2 = place_pt.call(378.0, 426.0, 358.0, 420.0, 4)
+	var hubs: Array = [h0, h1]
 
 	var safe_edge := func(c: Vector2) -> float:
 		return minf(minf(c.x - margin, fsz - margin - c.x), minf(c.y - margin, fsz - margin - c.y))
-	var r0_outer := minf(lerpf(52.0, 70.0, float(u.call(82))), float(safe_edge.call(h0)))
-	var r1_outer := minf(minf(lerpf(32.0, 46.0, float(u.call(83))), float(safe_edge.call(h1))), maxf(24.0, h0.distance_to(h1) - r0_outer - 16.0))
-	var r2_outer := minf(minf(lerpf(18.0, 26.0, float(u.call(84))), float(safe_edge.call(h2))), maxf(16.0, minf(h0.distance_to(h2) - r0_outer, h1.distance_to(h2) - r1_outer) - 14.0))
-	var hub_radii := [r0_outer, r1_outer, r2_outer]
+	var r0_outer := minf(lerpf(146.0, 176.0, float(u.call(82))), float(safe_edge.call(h0)))
+	var r1_outer := minf(minf(lerpf(62.0, 86.0, float(u.call(83))), float(safe_edge.call(h1))), maxf(38.0, h0.distance_to(h1) - r0_outer - 16.0))
+	var hub_radii := [r0_outer, r1_outer]
 
-	# Randomize which hub each port connects to; cables terminate cleanly on the outer ring circumference
-	var variant := absi(KRand.mix32(h + 17)) % 3
+	# Link all 8 Wang edge ports cleanly onto the outer medallion rims on their side (0=h0, 1=h1, is_col=bool)
 	var raw_links := [
-		[l0, 0 if flip_x > 0.0 else 1, Vector2(82.0, l0.y + lerpf(-22.0, 22.0, float(u.call(10))))],
-		[l1, 2 if variant != 1 else 0, Vector2(96.0, l1.y + lerpf(-26.0, 26.0, float(u.call(11))))],
-		[r0, 1 if flip_x > 0.0 else 0, Vector2(fsz - 82.0, r0.y + lerpf(-22.0, 22.0, float(u.call(12))))],
-		[r1, 2 if variant != 2 else 1, Vector2(fsz - 96.0, r1.y + lerpf(-26.0, 26.0, float(u.call(13))))],
-		[t0, 0 if flip_x > 0.0 else 1, Vector2(t0.x + lerpf(-24.0, 24.0, float(u.call(14))), 78.0)],
-		[t1, 1 if flip_x > 0.0 else 0, Vector2(t1.x + lerpf(-24.0, 24.0, float(u.call(15))), 86.0)],
-		[b0, 2 if variant != 0 else 0, Vector2(b0.x + lerpf(-24.0, 24.0, float(u.call(16))), fsz - 82.0)],
-		[b1, 2 if variant != 2 else 1, Vector2(b1.x + lerpf(-24.0, 24.0, float(u.call(17))), fsz - 82.0)],
+		[l0, 0, Vector2(46.0, l0.y + lerpf(-18.0, 18.0, float(u.call(10)))), false],
+		[l1, 0 if flip_x > 0.0 else 1, Vector2(62.0, l1.y + lerpf(-22.0, 22.0, float(u.call(11)))), true],
+		[r0, 0, Vector2(fsz - 46.0, r0.y + lerpf(-18.0, 18.0, float(u.call(12)))), false],
+		[r1, 1 if flip_x > 0.0 else 0, Vector2(fsz - 62.0, r1.y + lerpf(-22.0, 22.0, float(u.call(13)))), true],
+		[t0, 0, Vector2(t0.x + lerpf(-20.0, 20.0, float(u.call(14))), 42.0), false],
+		[t1, 0, Vector2(t1.x + lerpf(-20.0, 20.0, float(u.call(15))), 46.0), false],
+		[b0, 0 if flip_x > 0.0 else 1, Vector2(b0.x + lerpf(-20.0, 20.0, float(u.call(16))), fsz - 46.0), false],
+		[b1, 1 if flip_x > 0.0 else 0, Vector2(b1.x + lerpf(-20.0, 20.0, float(u.call(17))), fsz - 46.0), false],
 	]
 	var port_links: Array = []
 	for rl: Array in raw_links:
@@ -156,120 +157,118 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 		var hi: int = rl[1]
 		var cp: Vector2 = rl[2]
 		var hc: Vector2 = hubs[hi]
-		var hr: float = hub_radii[hi]
-		var rim_pt := hc + (cp - hc).normalized() * hr
-		port_links.append([ep, rim_pt, cp])
+		var hr: float = float(hub_radii[hi])
+		var rim_pt: Vector2 = hc + (cp - hc).normalized() * hr
+		port_links.append([ep, rim_pt, cp, bool(rl[3])])
 
-	# Internal primary web bridges between medallions (trimmed at outer circumferences)
-	var bridges: Array = []
-	for pair: Array in [[0, 1, 20], [1, 2, 23], [2, 0, 26]]:
-		var ia: int = pair[0]
-		var ib: int = pair[1]
-		var pa: Vector2 = hubs[ia]
-		var pb: Vector2 = hubs[ib]
-		var mid := (pa + pb) * 0.5
-		var perp := Vector2(-(pb.y - pa.y), pb.x - pa.x).normalized()
-		var bow := lerpf(-40.0, 40.0, float(u.call(int(pair[2]))))
-		var cp := mid + perp * bow
-		var pa_rim: Vector2 = pa + (cp - pa).normalized() * float(hub_radii[ia])
-		var pb_rim: Vector2 = pb + (cp - pb).normalized() * float(hub_radii[ib])
-		bridges.append([pa_rim, cp, pb_rim, lerpf(5.4, 6.8, float(u.call(int(pair[2]) + 1)))])
+	# Asymmetric spiderweb bridge between giant primary & secondary medallions + outer silk ribs
+	var bridge_dir: Vector2 = (h1 - h0).normalized()
+	var br_mid := (h0 + h1) * 0.5 + Vector2(-bridge_dir.y, bridge_dir.x) * lerpf(-28.0, 28.0, float(u.call(20)))
+	var h0_br: Vector2 = h0 + (br_mid - h0).normalized() * r0_outer
+	var h1_br: Vector2 = h1 + (br_mid - h1).normalized() * r1_outer
 
-	# Spiderweb curved silk cross-ribs bridging spokes between outer rings
 	var silk_ribs: Array = []
 	var spoke_pts := [
-		l0.lerp(h0, 0.52), t0.lerp(h0, 0.50), h0.lerp(h1, 0.48),
-		t1.lerp(h1, 0.48), r0.lerp(h1, 0.52), h1.lerp(h2, 0.50),
-		r1.lerp(h2, 0.52), b1.lerp(h2, 0.48), b0.lerp(h2, 0.48), l1.lerp(h2, 0.52),
+		l0.lerp(h0 + Vector2(-r0_outer, 0.0), 0.55),
+		t0.lerp(h0 + Vector2(0.0, -r0_outer), 0.55),
+		t1.lerp(h0 + Vector2(0.0, -r0_outer), 0.55),
+		r0.lerp(h0 + Vector2(r0_outer, 0.0), 0.55),
+		r1.lerp(h1, 0.52),
+		b1.lerp(h1, 0.52),
+		b0.lerp(h0 + Vector2(0.0, r0_outer), 0.55),
+		l1.lerp(h0 + Vector2(-r0_outer, 0.0), 0.55),
 	]
 	for si in range(spoke_pts.size()):
-		if float(u.call(40 + si)) > 0.28:
+		if float(u.call(40 + si)) > 0.38:
 			var sa: Vector2 = spoke_pts[si]
 			var sb: Vector2 = spoke_pts[(si + 1) % spoke_pts.size()]
-			var ctr_h: Vector2 = h0 if si < 3 else (h1 if si < 6 else h2)
-			var mid_s := (sa + sb) * 0.5
-			var inward := (ctr_h - mid_s).normalized() * lerpf(12.0, 24.0, float(u.call(55 + si)))
-			var cp := mid_s + inward
-			cp.x = clampf(cp.x, margin, fsz - margin)
-			cp.y = clampf(cp.y, margin, fsz - margin)
-			silk_ribs.append([sa, cp, sb])
+			if sa.distance_to(h0) > r0_outer + 6.0 and sb.distance_to(h0) > r0_outer + 6.0:
+				var ctr_h: Vector2 = h1 if (si == 4 or si == 5) else h0
+				var mid_s := (sa + sb) * 0.5
+				var cp := mid_s + (ctr_h - mid_s).normalized() * lerpf(10.0, 22.0, float(u.call(55 + si)))
+				cp.x = clampf(cp.x, margin, fsz - margin)
+				cp.y = clampf(cp.y, margin, fsz - margin)
+				silk_ribs.append([sa, cp, sb, si % 2 == 0])
 
-	# 2 tapered asymmetric pre-IE spirals sprouting outward from web rings into open spaces
-	var spirals: Array = []
-	for ki in range(2):
-		var hb: Vector2 = hubs[ki + 1]
-		var hrad: float = hub_radii[ki + 1]
-		var ang: float = float(u.call(70 + ki)) * TAU
-		var sdir := -1.0 if ki % 2 == 0 else 1.0
-		var rad := lerpf(24.0, 42.0, float(u.call(75 + ki)))
-		var sc := hb + Vector2(cos(ang), sin(ang)) * (hrad + rad * 0.95)
-		sc.x = clampf(sc.x, margin + 22.0, fsz - margin - 22.0)
-		sc.y = clampf(sc.y, margin + 22.0, fsz - margin - 22.0)
-		var safe_r := minf(rad, minf(minf(sc.x - margin, fsz - margin - sc.x), minf(sc.y - margin, fsz - margin - sc.y)))
-		if safe_r >= 20.0 and sc.distance_to(h0) > r0_outer + safe_r + 8.0:
-			var rim_a := hb + Vector2(cos(ang), sin(ang)) * hrad
-			spirals.append([rim_a, sc, safe_r, ang + 0.4, lerpf(1.25, 1.65, float(u.call(80 + ki))), sdir])
+	# One asymmetric pre-IE spiral tucked into open corner opposite h1
+	var sp_corner: Vector2 = place_pt.call(388.0, 424.0, 82.0, 126.0, 70)
+	var sp_rad := minf(lerpf(30.0, 44.0, float(u.call(72))), float(safe_edge.call(sp_corner)))
+	var has_spiral: bool = sp_rad >= 24.0 and sp_corner.distance_to(h0) > r0_outer + sp_rad + 10.0
+	var sp_rim: Vector2 = h0 + (sp_corner - h0).normalized() * r0_outer
+	var sp_ang: float = float(u.call(73)) * TAU
 
+	var scheme := absi(KRand.mix32(h + 91)) % 3
 	var h0_arc_a: float = float(u.call(88)) * TAU
 	var h1_arc_a: float = float(u.call(89)) * TAU
 
-	for pass_spec: Array in [[buf, 0.0, 1.0], [halo, 3.0, 0.45]]:
-		var dst: PackedFloat32Array = pass_spec[0]
-		var ex: float = pass_spec[1]
-		var mul: float = pass_spec[2]
-		# Primary Wang-edge web cables (crossing tile borders at canonical 5.4 + ex)
+	# Mix & match color/dark ring channel selection per variant
+	var ring_is_col := func(slot: int) -> bool:
+		if scheme == 0:
+			return slot % 2 == 0
+		if scheme == 1:
+			return slot == 1 or slot == 2 or slot == 4
+		return slot == 0 or slot == 1 or slot == 3
+
+	for pass_idx in range(2):
+		var ex := 0.0 if pass_idx == 0 else 3.2
+		var mul := 1.0 if pass_idx == 0 else 0.45
+
+		# Wang-edge web cables (L0/R0/T0/T1/B0/B1 -> dark accent, L1/R1 -> primary color)
 		for pl_v: Variant in port_links:
 			var pl: Array = pl_v
-			_bezier_brush(dst, sz, sz, pl[0], pl[2], pl[1], 6.0 + ex, 5.4 + ex, 0.98 * mul, 24)
-		# Primary medallion-to-medallion bridges
-		for br_v: Variant in bridges:
-			var br: Array = br_v
-			_bezier_brush(dst, sz, sz, br[0], br[1], br[2], float(br[3]) + ex, 4.8 + ex, 0.98 * mul, 20)
-		# Curved spiderweb silk cross-ribs
+			var is_c := bool(pl[3])
+			var dst := halo if pass_idx == 1 else (buf_col if is_c else buf_dark)
+			var ew := 6.0 if is_c else 5.6
+			_bezier_brush(dst, sz, sz, pl[0], pl[2], pl[1], 6.4 + ex, ew + ex, 0.98 * mul, 22)
+
+		# Inter-medallion bridge & curved outer silk cross-ribs
+		var br_col := scheme != 1
+		var dst_br := halo if pass_idx == 1 else (buf_col if br_col else buf_dark)
+		_bezier_brush(dst_br, sz, sz, h0_br, br_mid, h1_br, 6.4 + ex, 5.2 + ex, 0.98 * mul, 20)
 		for sr_v: Variant in silk_ribs:
 			var sr: Array = sr_v
-			_bezier_brush(dst, sz, sz, sr[0], sr[1], sr[2], 3.9 + ex, 2.6 + ex * 0.6, 0.90 * mul, 18)
+			var dst_sr := halo if pass_idx == 1 else (buf_col if bool(sr[3]) else buf_dark)
+			_bezier_brush(dst_sr, sz, sz, sr[0], sr[1], sr[2], 4.2 + ex, 2.8 + ex * 0.5, 0.90 * mul, 16)
 
-		# Primary 4-ring Megalith concentric medallion at h0 + uneven radial key-ticks
-		_ring_clamped(dst, sz, sz, h0.x, h0.y, r0_outer, 5.6 + ex, 0.98 * mul)
-		_arc_brush(dst, sz, sz, h0.x, h0.y, r0_outer * 0.72, h0_arc_a, h0_arc_a + 4.95, 4.6 + ex, 0.97 * mul)
-		_ring_clamped(dst, sz, sz, h0.x, h0.y, r0_outer * 0.44, 4.0 + ex, 0.96 * mul)
-		_disc(dst, sz, sz, h0.x, h0.y, 8.2 + ex, 0.96 * mul)
-		for tk in range(4):
-			var ta := h0_arc_a + float(tk) * 1.48 + 0.3
-			var p_in := h0 + Vector2(cos(ta), sin(ta)) * (r0_outer * 0.44)
-			var p_out := h0 + Vector2(cos(ta), sin(ta)) * (r0_outer * 0.98)
-			_seg_tapered(dst, sz, sz, p_in.x, p_in.y, p_out.x, p_out.y, 3.8 + ex * 0.6, 4.2 + ex * 0.6, 0.92 * mul)
+		# Primary 5-layer monumental Megalith medallion at h0 (r0_outer ~ 146..176 px)
+		var d0 := halo if pass_idx == 1 else (buf_col if bool(ring_is_col.call(0)) else buf_dark)
+		var d1 := halo if pass_idx == 1 else (buf_col if bool(ring_is_col.call(1)) else buf_dark)
+		var d2 := halo if pass_idx == 1 else (buf_col if bool(ring_is_col.call(2)) else buf_dark)
+		var d3 := halo if pass_idx == 1 else (buf_col if bool(ring_is_col.call(3)) else buf_dark)
+		var d4 := halo if pass_idx == 1 else (buf_col if bool(ring_is_col.call(4)) else buf_dark)
 
-		# Secondary 3-ring Megalith concentric medallion at h1 + 2 radial ticks
-		_arc_brush(dst, sz, sz, h1.x, h1.y, r1_outer, h1_arc_a, h1_arc_a + 5.2, 5.0 + ex, 0.98 * mul)
-		_ring_clamped(dst, sz, sz, h1.x, h1.y, r1_outer * 0.56, 3.9 + ex, 0.96 * mul)
-		_disc(dst, sz, sz, h1.x, h1.y, 6.2 + ex, 0.95 * mul)
-		for tk2 in range(2):
-			var ta2 := h1_arc_a + float(tk2) * 2.5 + 0.5
-			_seg_tapered(dst, sz, sz, h1.x + cos(ta2) * (r1_outer * 0.56), h1.y + sin(ta2) * (r1_outer * 0.56),
-				h1.x + cos(ta2) * (r1_outer * 0.98), h1.y + sin(ta2) * (r1_outer * 0.98), 3.4 + ex * 0.5, 3.8 + ex * 0.5, 0.90 * mul)
+		_ring_clamped(d0, sz, sz, h0.x, h0.y, r0_outer, 7.6 + ex, 0.98 * mul)
+		_arc_brush(d1, sz, sz, h0.x, h0.y, r0_outer * 0.80, h0_arc_a, h0_arc_a + 5.15, 5.8 + ex, 0.97 * mul)
+		_ring_clamped(d2, sz, sz, h0.x, h0.y, r0_outer * 0.60, 6.4 + ex, 0.98 * mul)
+		_arc_brush(d3, sz, sz, h0.x, h0.y, r0_outer * 0.39, h0_arc_a + 1.8, h0_arc_a + 6.4, 5.0 + ex, 0.96 * mul)
+		_ring_clamped(d4, sz, sz, h0.x, h0.y, r0_outer * 0.20, 4.4 + ex, 0.96 * mul)
+		_disc(d1, sz, sz, h0.x, h0.y, 12.5 + ex, 0.96 * mul)
+		for tk in range(5):
+			var ta := h0_arc_a + float(tk) * 1.18 + 0.25
+			var dst_tk := d1 if tk % 2 == 0 else d2
+			var f_in := 0.39 if tk % 2 == 0 else 0.60
+			var f_out := 0.80 if tk % 2 == 0 else 0.99
+			_seg_tapered(dst_tk, sz, sz,
+				h0.x + cos(ta) * (r0_outer * f_in), h0.y + sin(ta) * (r0_outer * f_in),
+				h0.x + cos(ta) * (r0_outer * f_out), h0.y + sin(ta) * (r0_outer * f_out),
+				4.4 + ex * 0.6, 4.8 + ex * 0.6, 0.94 * mul)
 
-		# Tertiary double-ring Megalith node at h2
-		_ring_clamped(dst, sz, sz, h2.x, h2.y, r2_outer, 4.4 + ex, 0.96 * mul)
-		_disc(dst, sz, sz, h2.x, h2.y, 5.6 + ex, 0.94 * mul)
+		# Secondary 3-layer Megalith concentric medallion at h1 (contrasting primary/dark pairing)
+		_arc_brush(d1, sz, sz, h1.x, h1.y, r1_outer, h1_arc_a, h1_arc_a + 5.35, 6.2 + ex, 0.98 * mul)
+		_ring_clamped(d0, sz, sz, h1.x, h1.y, r1_outer * 0.56, 4.8 + ex, 0.97 * mul)
+		_disc(d1, sz, sz, h1.x, h1.y, 8.5 + ex, 0.96 * mul)
+		for tk2 in range(3):
+			var ta2 := h1_arc_a + float(tk2) * 1.95 + 0.4
+			_seg_tapered(d0, sz, sz,
+				h1.x + cos(ta2) * (r1_outer * 0.56), h1.y + sin(ta2) * (r1_outer * 0.56),
+				h1.x + cos(ta2) * (r1_outer * 0.98), h1.y + sin(ta2) * (r1_outer * 0.98),
+				3.8 + ex * 0.5, 4.2 + ex * 0.5, 0.92 * mul)
 
-		for sp_v: Variant in spirals:
-			var sp: Array = sp_v
-			var anch: Vector2 = sp[0]
-			var ctr: Vector2 = sp[1]
-			var mr: float = sp[2]
-			var sa: float = sp[3]
-			var trn: float = sp[4]
-			var sdir: float = sp[5]
-			var end_pt := ctr + Vector2(cos(sa + trn * TAU * sdir), sin(sa + trn * TAU * sdir)) * mr
-			_seg_tapered(dst, sz, sz, anch.x, anch.y, end_pt.x, end_pt.y, 4.4 + ex, 3.8 + ex, 0.92 * mul)
-			_spiral_brush(dst, sz, sz, ctr.x, ctr.y, sa, mr, trn, 4.5 + ex, 2.2 + ex * 0.5, sdir, 0.96 * mul)
-		# Subtle micro-dots near outer medallion rims
-		for di in range(3):
-			var da: float = h0_arc_a + float(di) * 0.85 - 0.6
-			var dp := h2 + Vector2(cos(da), sin(da)) * (r2_outer + 12.0 + float(di) * 9.0)
-			_disc(dst, sz, sz, clampf(dp.x, margin, fsz - margin), clampf(dp.y, margin, fsz - margin), 3.9 + ex * 0.5, 0.90 * mul)
+		if has_spiral:
+			var sp_dst := halo if pass_idx == 1 else (buf_col if scheme != 2 else buf_dark)
+			var end_pt: Vector2 = sp_corner + Vector2(cos(sp_ang + 1.45 * TAU), sin(sp_ang + 1.45 * TAU)) * sp_rad
+			_seg_tapered(sp_dst, sz, sz, sp_rim.x, sp_rim.y, end_pt.x, end_pt.y, 4.6 + ex, 4.0 + ex, 0.92 * mul)
+			_spiral_brush(sp_dst, sz, sz, sp_corner.x, sp_corner.y, sp_ang, sp_rad, 1.45, 4.6 + ex, 2.2 + ex * 0.5, 1.0, 0.96 * mul)
 
 	var bytes := PackedByteArray()
 	bytes.resize(sz * sz * 4)
@@ -277,12 +276,13 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 		for x in range(sz):
 			var i := y * sz + x
 			var grain := 0.90 + 0.10 * float(((x * 73856093) ^ (y * 19349663)) & 255) / 255.0
-			var v := clampi(int(round(clampf(buf[i] * grain, 0.0, 1.0) * 255.0)), 0, 255)
-			var hv := clampi(int(round(clampf(halo[i], 0.0, 1.0) * 255.0)), 0, 255)
+			var vc := clampi(int(round(clampf(buf_col[i] * grain, 0.0, 1.0) * 255.0)), 0, 255)
+			var vh := clampi(int(round(clampf(halo[i], 0.0, 1.0) * 255.0)), 0, 255)
+			var vd := clampi(int(round(clampf(buf_dark[i] * grain, 0.0, 1.0) * 255.0)), 0, 255)
 			var off := i * 4
-			bytes[off] = v
-			bytes[off + 1] = hv
-			bytes[off + 2] = v
+			bytes[off] = vc
+			bytes[off + 1] = vh
+			bytes[off + 2] = vd
 			bytes[off + 3] = 255
 	var img := Image.create_from_data(sz, sz, false, Image.FORMAT_RGBA8, bytes)
 	img.generate_mipmaps()
@@ -290,7 +290,7 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 
 
 static func mural_array_tex(variants := 8) -> Texture2DArray:
-	var key := "mural_web_rings_" + str(variants)
+	var key := "mural_web_bigrings_" + str(variants)
 	if _cache.has(key):
 		return _cache[key]
 	var imgs: Array[Image] = []
@@ -310,41 +310,45 @@ static func wall_tracery_tex() -> ImageTexture:
 	return tex
 
 
-static func frieze_band_tex(fg: Color, wash_bg := Color(0.84, 0.81, 0.75)) -> ImageTexture:
-	var key := "frieze_v4_%s_%s" % [fg.to_html(false), wash_bg.to_html(false)]
+static func frieze_band_tex(fg: Color, wash_bg := Color(0.84, 0.81, 0.75), dark_accent := Color(0.035, 0.038, 0.045)) -> ImageTexture:
+	var key := "frieze_v5_%s_%s_%s" % [fg.to_html(false), wash_bg.to_html(false), dark_accent.to_html(false)]
 	if _cache.has(key):
 		return _cache[key]
 	var w := 512
 	var h := 128
-	var buf := PackedFloat32Array()
-	buf.resize(w * h)
-	# Hand-painted undulating wave-scroll & uneven sprouting spirals on warm lime whitewash
+	var buf_c := PackedFloat32Array()
+	var buf_d := PackedFloat32Array()
+	buf_c.resize(w * h)
+	buf_d.resize(w * h)
+	# Hand-painted undulating wave-scroll & spirals (fg) accented with dark charcoal hairline & dot knots
 	var prev := Vector2(0.0, 74.0)
 	for i in range(1, 49):
 		var t := float(i) / 48.0
 		var nx := t * float(w)
 		var ny := 64.0 + 18.0 * sin(t * TAU * 2.0) + 7.0 * cos(t * TAU * 4.0 + 0.6)
-		_seg_wrap(buf, w, h, prev.x, prev.y, nx, ny, 4.4, 0.96)
+		_seg_wrap(buf_c, w, h, prev.x, prev.y, nx, ny, 4.4, 0.96)
 		prev = Vector2(nx, ny)
 	for sp: Array in [[88.0, 56.0, 26.0, 1.45, 1.0], [232.0, 72.0, 22.0, 1.35, -1.0], [368.0, 52.0, 28.0, 1.50, 1.0], [456.0, 78.0, 18.0, 1.25, -1.0]]:
-		_spiral_brush(buf, w, h, sp[0], sp[1], 0.4, sp[2], sp[3], 4.6, 2.2, sp[4], 0.96)
-	_seg_wrap(buf, w, h, 0.0, 110.0, float(w), 110.0, 3.4, 0.92)
+		_spiral_brush(buf_c, w, h, sp[0], sp[1], 0.4, sp[2], sp[3], 4.6, 2.2, sp[4], 0.96)
+		_disc(buf_d, w, h, sp[0], sp[1], 4.2, 0.95)
+	_seg_wrap(buf_d, w, h, 0.0, 110.0, float(w), 110.0, 3.6, 0.96)
 	for dx: float in [164.0, 304.0, 412.0]:
-		_disc(buf, w, h, dx, 30.0, 4.2, 0.90)
+		_ring(buf_d, w, h, dx, 30.0, 8.5, 2.8, 0.92)
+		_disc(buf_c, w, h, dx, 30.0, 3.8, 0.95)
 	var bytes := PackedByteArray()
 	bytes.resize(w * h * 4)
 	for y in range(h):
 		for x in range(w):
 			var idx := y * w + x
-			var m := clampf(buf[idx], 0.0, 1.0)
-			# Warm lime-plaster mottling so the frieze matches whitewashed walls seamlessly
+			var mc := clampf(buf_c[idx], 0.0, 1.0)
+			var md := clampf(buf_d[idx], 0.0, 1.0)
 			var n := float(((x * 73856093) ^ (y * 19349663)) & 255) / 255.0
 			var bg := Color(
 				wash_bg.r * (0.93 + 0.09 * n),
 				wash_bg.g * (0.93 + 0.09 * n),
 				wash_bg.b * (0.93 + 0.09 * n)
 			)
-			var col := bg.lerp(fg, m * 0.95)
+			var col := bg.lerp(fg, mc * 0.95).lerp(dark_accent, md * 0.96)
 			var off := idx * 4
 			bytes[off] = clampi(int(col.r * 255.0), 0, 255)
 			bytes[off + 1] = clampi(int(col.g * 255.0), 0, 255)
