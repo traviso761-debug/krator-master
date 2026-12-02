@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gihon.gd" id="1_gh"]
+
+[node name="Gihon" type="Node3D"]
+script = ExtResource("1_gh")

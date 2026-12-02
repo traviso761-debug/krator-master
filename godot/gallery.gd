@@ -240,8 +240,8 @@ func _build() -> void:
 		var bmf := BiomeTestbedNav.load_manifest()
 		var nb := int(bmf.get("biome_count", 15))
 		btn_biomes_nav = KratorHostUI._make_btn(
-			"Biomes Testbed (%d)  ▾" % (nb if nb > 0 else 15),
-			"Open the Alphabetical Biome Name → Stations Navigation Menu for the 16-Biome Godot Look Testbed (B)",
+			"Biomes Testbed (%d)  ▾" % (nb if nb > 0 else 18),
+			"Open the Alphabetical Biome Name → Stations Navigation Menu for the 18-Biome Godot Look Testbed (B)",
 			true
 		)
 		btn_biomes_nav.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
@@ -706,7 +706,7 @@ func _card(e: Dictionary) -> Control:
 		b.pressed.connect(func(): open(e))
 		act.add_child(b)
 		if str(e.get("id", "")) == "biome:testbed":
-			var b_st := KratorHostUI._make_btn("Stations Menu (A→Z) ▾", "Browse all 16 biomes alphabetically and jump directly to any station")
+			var b_st := KratorHostUI._make_btn("Stations Menu (A→Z) ▾", "Browse all 18 biomes alphabetically and jump directly to any station")
 			b_st.add_theme_color_override("font_color", Color(0.86, 0.98, 0.68))
 			b_st.pressed.connect(func(): toggle_biomes_nav(true))
 			act.add_child(b_st)

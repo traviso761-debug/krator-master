@@ -3,7 +3,8 @@ extends Node3D
 ## scale model px 1037,1085 (763 m), about 800 people, under raid by the Bani Qaht. Built in Godot from data made once in
 ## Python and node (godot/data/esper: ground.json, near.bin, mid.bin, esper-laid.json) and the packed kits; no HTML step.
 ## Skywatch's composition (godot/skywatch.gd): sky, ground, water, town, walker and avatar, CLI and --shot-batch.
-##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD.
+##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD, E talk (Rigo at
+##   his post, Kamal at the raiding camp 1.1 km NE) or search a body, L salt a body (two salt) so it keeps.
 ##   CLI (after '--'): --hour=  --day=  --eye=x,y,z --at=x,y,z  --walk=x,z  --yaw=deg  --fly  --hide-ui  --no-crowd
 ##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
 
@@ -20,6 +21,8 @@ const KCrime := preload("res://krator/crime.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
+const EsperHeroes := preload("res://esper/es_heroes.gd")
+const KItems := preload("res://krator/items/kitems.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -49,7 +52,9 @@ var talk: CanvasLayer = null    # the shared talk window (krator/npc_talk.gd): E
 var party: Node3D = null        # the player's party (krator/party/kparty.gd), made when a hero joins: the player walked by hand, the hero
 var party_hud: CanvasLayer = null
 var law: Node = null            # krator/party/kparty_law.gd: the fallen left as bodies to search, the town's law over them
-var hero: Node3D = null         # the hero who joined (Rigo)
+var hero: Node3D = null         # the hero who joined (Rigo, or Kamal)
+var heroes: Node3D = null       # esper/es_heroes.gd: Rigo and Kamal on their own figures, talked to, joining
+var venture := ""               # what the party is out for: "defence" (Rigo's) or "raid" (Kamal's); "" none
 const PARTY_WALK := 1.9         # m/s walked by hand in the party (the Party Yard's pace); shift runs
 const PARTY_RUN := 4.4
 var _lmb_down := Vector2(-1, -1)
@@ -140,7 +145,8 @@ func _setup_polity_governance() -> void:
 	polity_hud.setup(polities, pid, not _cli_hide_ui)
 
 
-## the talk window over Esper's crowd: E near Rigo talks; his "I'll stand with you" makes the party and calls the raid
+## the talk window over Esper's crowd and its heroes (es_heroes.gd): E near Rigo or Kamal talks; a yes to either makes
+## the party and sets the raid going, on that hero's side
 func _setup_talk() -> void:
 	if crowd == null or sim == null:
 		return
@@ -150,15 +156,28 @@ func _setup_talk() -> void:
 	talk.call("setup", crowd, cam, null)
 	talk.set("sim_layer", sim)
 	sim.connect("hero_recruited", _on_hero_recruited)
+	sim.connect("body_made", _on_body_made)
+	sim.connect("raid_struck", _on_raid_struck)
+	heroes = EsperHeroes.new()
+	people_root.add_child(heroes)
+	heroes.call("setup", self, sim, talk)
 
 
 func _on_hero_recruited(ci: int) -> void:
-	start_defence(ci)
+	if ci == int(sim.call("hero_index", "kamal")):
+		start_raid_with_kamal()
+	else:
+		start_defence(ci)
 
 
-## the hero (citizen `ci`) joins the player in a party, and the raiders are called on the fields: the two walk out to
-## meet them and fight beside the lancers (esper/es_fight.gd takes the party in). -> the raid, or {} if none could be made
-func start_defence(ci: int) -> Dictionary:
+## one who fell is a body now (es_dead.gd): what the party could search of him is searched there
+func _on_body_made(fallen: Node3D, body: Node3D) -> void:
+	if law != null:
+		law.call("rebind_body", fallen, body)
+
+
+## the player's party: the player walked by hand (first person, its own body), and the hero beside
+func _make_party(hero_id: String) -> void:
 	if party == null:
 		party = KParty.new()
 		party.name = "Party"
@@ -169,12 +188,6 @@ func start_defence(ci: int) -> Dictionary:
 		var me: Node3D = party.call("add_member", PlayerAvatar.get_active_preset(), Vector3(at.x, height_at(at.x, at.z), at.z), yaw + PI)
 		if me != null:
 			me.set("manual", true)
-		var c: Dictionary = (sim.get("citizens") as Array)[ci]
-		var cp: Dictionary = sim.call("citizen_pos", c)
-		var hp: Vector2 = cp["pos"]
-		var hero_preset := {"id": "esper_rigo", "name": str(c["name"]), "culture": "izani", "gender": "male", "tier": "legionary",
-			"preset_kind": "npc", "seed": 4107, "hold": {"R": "msh_izani_legion_hasta", "L": "msh_izani_legion_parma"}}
-		hero = party.call("add_member", hero_preset, Vector3(hp.x, height_at(hp.x, hp.y), hp.y), float(cp["yaw"]))
 		party.set("first_person", true)
 		party.set("own_body", true)
 		party_hud = PartyHud.new()
@@ -185,8 +198,28 @@ func start_defence(ci: int) -> Dictionary:
 		if ph_hint != null:
 			ph_hint.visible = false
 		sim.set("fight_party", party)
-		if sim.get("fight") != null:
-			(sim.get("fight") as Node).set("party", party)
+	if heroes != null:
+		hero = heroes.call("join", hero_id, party)
+	var dl: Node = sim.get("dead_layer")
+	if dl != null:
+		dl.set("party", party)
+
+
+## whose side the party fights on: the town's (Rigo) or the band's (Kamal); each hero is cold after to the other's friend
+func _set_side(side: String) -> void:
+	sim.set("sided", side)
+	sim.set("fight_side", side)
+	if sim.get("fight") != null:
+		(sim.get("fight") as Node).set("party", party)
+		(sim.get("fight") as Node).set("party_side", side)
+
+
+## Rigo joins the player in a party, and the raiders are called on the fields: the two walk out to meet them and fight
+## beside the lancers (esper/es_fight.gd takes the party in). -> the raid, or {} if none could be made
+func start_defence(_ci: int) -> Dictionary:
+	_make_party("rigo")
+	venture = "defence"
+	_set_side("town")
 	# the raid: the Bani Qaht at the outer gardens within the quarter hour (the clock set going if it was held)
 	if clock_rate <= 0.0:
 		clock_rate = 60.0
@@ -194,6 +227,102 @@ func start_defence(ci: int) -> Dictionary:
 	if party_hud != null:
 		party_hud.call("say", "Rigo joins you. The raiders come for the outer gardens: follow him out.")
 	return r
+
+
+## Kamal joins the player, and the band rides on the gardens now, from the raiding camp: the party runs in with them and
+## fights on the raiders' side. The clock goes at real time (the riders and the party keep the same pace), the contact
+## timed for a party that runs straight there
+func start_raid_with_kamal() -> Dictionary:
+	_make_party("kamal")
+	venture = "raid"
+	_set_side("raiders")
+	clock_rate = 1.0
+	var rc: Vector2 = sim.get("raid_camp")
+	# (the fields they go for are the ones nearest the camp: the distance is known before the raid is made)
+	var probe: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + 60.0, rc)
+	if probe.is_empty():
+		return probe
+	sim.set("raid", {})
+	(sim.get("raids") as Array).pop_back()
+	var dist: float = rc.distance_to(probe["target_pt"] as Vector2)
+	var lead_min: float = maxf(dist / (PARTY_RUN * 60.0) + 2.0, (dist - 260.0) / 300.0 + 260.0 / 150.0 + 0.5)
+	var r: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + lead_min, rc)
+	r["with_player"] = true
+	if party_hud != null:
+		party_hud.call("say", "Kamal rides with you: the band goes for the outer gardens now. Run with them (shift).")
+	return r
+
+
+## a raid struck with the player among the raiders: Kamal pays the cut out of the take, into the player's pack
+func _on_raid_struck(r: Dictionary) -> void:
+	if venture != "raid" or not bool(r.get("with_player", false)) or party == null:
+		return
+	var take: Dictionary = r.get("take", {})
+	var riders: float = maxf(1.0, float(r.get("riders", 30)))
+	var ms: Array = party.get("members")
+	var me: Node3D = ms[0] if not ms.is_empty() else null
+	var got: Array = []
+	if me != null:
+		var inv: RefCounted = me.get("inv")
+		for g: String in take:
+			var q: float = float(take[g]) / riders * float(sim.get("cut_shares"))
+			if q < 0.05:
+				continue
+			var gid := "esper_%s" % g
+			if not KItems.has_item(gid):
+				KItems.register_goods({gid: {"label": g.capitalize(), "unit_kg": 1.0, "food": g in ["grain", "dates", "bread"], "stack": 50}})
+			inv.call("add_bulk", gid, snappedf(q, 0.1))
+			got.append("%.1f %s" % [q, g])
+	var line := "The raid is %s. " % str(r.get("outcome", ""))
+	if got.is_empty():
+		line += "Nothing taken: there is no cut."
+	else:
+		line += "Kamal gives you your cut: %s." % ", ".join(got)
+	r["cut"] = got
+	if party_hud != null:
+		party_hud.call("say", line)
+
+
+## the raid gone home: the hero leaves the party and goes back to his post (the player walks on alone)
+func _end_venture() -> void:
+	if heroes != null and party != null:
+		heroes.call("release", party)
+	hero = null
+	venture = ""
+	if party_hud != null:
+		party_hud.call("say", "The raid is over: you are on your own again.")
+
+
+## P beside a body: salt it (two salt from the pack), and it keeps: it will not rot in three days
+func preserve_nearest_body() -> bool:
+	var dl: Node = sim.get("dead_layer") if sim != null else null
+	if dl == null:
+		return false
+	var at: Vector3 = walker.global_position
+	if party != null and party.call("leader") != null:
+		at = (party.call("leader") as Node3D).call("feet")
+	var id := str(dl.call("nearest", at, 2.6))
+	var say := func(t: String) -> void:
+		if party_hud != null:
+			party_hud.call("say", t)
+		elif host != null and host.has_method("toast"):
+			host.call("toast", t)
+	if id == "":
+		say.call("No body near enough to salt")
+		return false
+	var inv: RefCounted = null
+	if party != null and not (party.get("members") as Array).is_empty():
+		inv = ((party.get("members") as Array)[0] as Node3D).get("inv")
+	var have := 0.0
+	if inv != null:
+		have = float(inv.call("amount", "esper_salt"))
+	if have < 2.0:
+		say.call("Salting a body takes two salt (in the pack): you have %.1f" % have)
+		return false
+	inv.call("remove_bulk", "esper_salt", 2.0)
+	dl.call("preserve", id, "salted")
+	say.call("The body is salted: it will keep")
+	return true
 
 
 ## the party walked by hand: the player's body goes where the keys say, the eye rides in its head, the hero keeps close
@@ -217,6 +346,8 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 			law.connect("said", func(text: String): party_hud.call("say", text))
 	if law != null:
 		law.call("step", dt)
+	if venture != "" and (sim.get("raid") as Dictionary).is_empty():
+		_end_venture()
 	var feet: Vector3 = lead.call("feet")
 	walker.global_position = feet + Vector3(0.0, 0.05, 0.0)
 	walker.velocity = Vector3.ZERO
@@ -331,6 +462,10 @@ func _setup_sky() -> void:
 		sky.sun.shadow_bias = 0.03
 
 
+func _make_town() -> RefCounted:
+	return EsperTown.new()
+
+
 func _setup_world() -> void:
 	world_root = Node3D.new()
 	world_root.name = "EsperWorld"
@@ -358,7 +493,7 @@ func _setup_world() -> void:
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
 	var t1 := Time.get_ticks_msec()
-	town = EsperTown.new()
+	town = _make_town()
 	town.repo_root = repo_root
 	town.data_dir = _site_data_dir()
 	town.laid_file = _site_laid_file()
@@ -533,6 +668,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
 		elif k == KEY_H and host != null:
 			host.toggle_chrome()
+		elif k == KEY_L and walk_mode:
+			preserve_nearest_body()
 		elif k == KEY_E and walk_mode and talk != null and not bool(talk.call("is_open")):
 			var fw: Vector3 = -cam.global_transform.basis.z
 			if not bool(talk.call("talk_to_nearest", walker.global_position, 3.2, fw, 0.42)) and party != null:
@@ -682,6 +819,8 @@ func _process(dt: float) -> void:
 		sky._update()
 	if sim != null:
 		sim.tick_frame(dt, float(sky.day), float(sky.hour), cam.global_position)
+	if heroes != null:
+		heroes.call("frame", dt)
 	if host != null:
 		host.tick(dt)
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():

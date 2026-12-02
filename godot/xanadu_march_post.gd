@@ -1,0 +1,302 @@
+extends "res://xanadu/xa_scene_base.gd"
+## Parameterized Xanadu Marches Watch Fort & Frontier Post Host (`res://xanadu_march_post.tscn`, R2).
+## Supports `--post=<key>` and live HUD switching across:
+##   - `march-west`  (West Watch Fort — scarp bastion)
+##   - `march-south` (South Watch Fort — Gold March road fortress)
+##   - `beacon-fort` (Beacon Fort — precipitous Rift-edge signal tower)
+##   - `strongwall`  (Strongwall — Master of Mines' gorge-slot fort & bullion assay, px 912, 1640)
+
+const POST_CATALOG := {
+	"march-west": {
+		"title": "West Watch Fort",
+		"px": Vector2(818.0, 1554.0),
+		"elev": 1120.0,
+		"pressure": 1.24,
+		"landform": "ridge",
+		"garrison": 110,
+		"main_kit": "xa_fort_watch",
+		"aux_kits": ["xa_fort_gate", "xa_slate_tower", "mr_cistern", "mr_wayside_shrine"],
+		"signal_glb": "res://data/xanadu/flashing_eye_heliograph.glb",
+	},
+	"march-south": {
+		"title": "South Watch Fort",
+		"px": Vector2(920.0, 1665.0),
+		"elev": 680.0,
+		"pressure": 1.38,
+		"landform": "saddle",
+		"garrison": 140,
+		"main_kit": "xa_fort_march",
+		"aux_kits": ["xa_fort_post", "xa_slate_bastion", "mr_road", "mr_wayside_shrine"],
+		"signal_glb": "res://data/xanadu/beacon_shutter_searchlight.glb",
+	},
+	"beacon-fort": {
+		"title": "Beacon Fort over the Rift",
+		"px": Vector2(898.0, 1622.0),
+		"elev": 1480.0,
+		"pressure": 1.14,
+		"landform": "promontory",
+		"garrison": 85,
+		"main_kit": "xa_fort_beacon",
+		"aux_kits": ["xa_slate_tower", "xa_fort_post", "mr_cistern"],
+		"signal_glb": "res://data/xanadu/beacon_shutter_searchlight.glb",
+	},
+	"strongwall": {
+		"title": "Strongwall — Gorge Fort & Bullion Assay",
+		"px": Vector2(912.0, 1640.0),
+		"elev": -980.0,
+		"pressure": 1.72,
+		"landform": "gorge",
+		"garrison": 240,
+		"main_kit": "xa_fort_march",
+		"aux_kits": ["xa_cit_mines", "xa_slate_gate", "mr_cistern", "mr_road"],
+		"signal_glb": "res://data/xanadu/flashing_eye_heliograph.glb",
+	},
+}
+
+const POST_KEYS := ["march-west", "march-south", "beacon-fort", "strongwall"]
+
+var current_key := "march-west"
+var current_spec: Dictionary = {}
+var beacon_node: Node3D = null
+var money := {"crown_chest": 3400.0, "garrison_pay": 1200.0, "assay_fees": 650.0}
+var initial_sum := 0.0
+var signals_sent := 0
+var _sim_acc := 0.0
+
+
+func _compute_post_height(x: float, z: float) -> float:
+	var elev := float(current_spec.get("elev", 1120.0))
+	var lf := str(current_spec.get("landform", "ridge"))
+	var core_r := Vector2(x, z).length()
+	var plateau := clampf(1.0 - smoothstep(46.0, 88.0, core_r), 0.0, 1.0)
+	if lf == "gorge":
+		# Steep canyon walls pinching East/West on x, flat gorge road floor along z!
+		var walls := smoothstep(42.0, 125.0, absf(x)) * 185.0
+		var slope_z := -z * 0.035
+		return elev + lerpf(walls + slope_z, 0.0, plateau * 0.85)
+	elif lf == "promontory":
+		var drop_n := smoothstep(-32.0, -140.0, z) * -280.0
+		var sides := smoothstep(54.0, 145.0, absf(x)) * -120.0
+		return elev + lerpf(drop_n + sides + maxf(0.0, z - 60.0) * 0.14, 0.0, plateau)
+	elif lf == "saddle":
+		var hills := pow(absf(x) / 140.0, 1.6) * 55.0 + sin(x * 0.02 + z * 0.015) * 4.0
+		return elev + lerpf(hills, 0.0, plateau)
+	# Default ridge spur dropping down on north & west slopes
+	var drop := smoothstep(65.0, 220.0, core_r) * -95.0
+	return elev + lerpf(drop, 0.0, plateau)
+
+
+func _ready() -> void:
+	_parse_base_cli()
+	var start_key := _cli_post if POST_CATALOG.has(_cli_post) else "march-west"
+	if KratorGalleryNav.pending_entry.has("post"):
+		var pk := str(KratorGalleryNav.pending_entry["post"])
+		if POST_CATALOG.has(pk):
+			start_key = pk
+	_setup_sky_and_roots(Vector2(818.0, 1554.0), 1.24, 10.6, 260.0)
+	_setup_player_and_camera()
+
+	var cases: Array = []
+	for k: String in POST_KEYS:
+		cases.append({"label": str((POST_CATALOG[k] as Dictionary)["title"]), "path": k})
+	var pois := [
+		{"label": "Garrison Keep & Watch Hall Interior (walk)", "walk": true, "walk_pos": Vector3(0.0, 0.0, 32.0), "yaw_deg": 0.0},
+		{"label": "Watch Bastion Courtyard (walk)", "walk": true, "walk_pos": Vector3(0.0, 0.0, 56.0), "yaw_deg": 0.0},
+		{"label": "Signal Tower & Heliograph", "walk": true, "walk_pos": Vector3(18.0, 0.0, -24.0), "yaw_deg": 45.0},
+		{"label": "Fort & Scarp Overview", "eye": Vector3(115.0, 62.0, 130.0), "target": Vector3(0.0, 4.0, -8.0)},
+	]
+	_setup_standard_hud(pois, cases, start_key)
+	ui.case_selected.connect(func(new_key: String) -> void: load_post(new_key))
+	load_post(start_key)
+	_apply_cli_view_or_batch(Vector2(0.0, 34.0), 0.0)
+
+
+func load_post(key: String) -> bool:
+	if not POST_CATALOG.has(key):
+		return false
+	current_key = key
+	current_spec = POST_CATALOG[key] as Dictionary
+	stats["kit_lots"] = 0
+	stats["massing_lots"] = 0
+	stats["box_colliders"] = 0
+	stats["interior_halls"] = 0
+	stats["trees"] = 0
+	beacon_node = null
+
+	money = {"crown_chest": 3400.0, "garrison_pay": 1200.0, "assay_fees": 650.0}
+	initial_sum = 5250.0
+	signals_sent = 0
+	_sim_acc = 0.0
+
+	_clear_world_children()
+	var px_v: Vector2 = current_spec["px"]
+	if sky != null:
+		sky.site_px = px_v
+		sky.pressure = float(current_spec["pressure"])
+		sky._update()
+
+	build_heightfield_terrain(105, 12.0, Callable(self, "_compute_post_height"), "riftrim", -99999.0, {
+		"verdure": 0.36 if key != "strongwall" else 0.54,
+		"desert_variety": 0.28,
+		"ground_tint": Vector3(0.76, 0.72, 0.64),
+	})
+
+	var kit_dirs := {
+		"xanadu-citadel": "res://data/xanadu-marches/kits",
+		"marches": "res://data/xanadu-marches/kits",
+	}
+	var lots: Array = []
+	var add_lot := func(kit: String, pkey: String, x: float, z: float, ry: float, w: float, d: float, h: float) -> void:
+		var hy := height_at(x, z) - 0.1
+		lots.append({
+			"id": "mp.%s.%d" % [key, lots.size()],
+			"kit": kit, "key": pkey, "v": 0, "x": x, "y": hy, "z": z, "ry": ry, "w": w, "d": d, "h": h,
+		})
+
+	var main_k := str(current_spec["main_kit"])
+	var aux: Array = current_spec["aux_kits"] as Array
+	# Fort main citadel keep behind the courtyard + perimeter slate walls & bastions
+	add_lot.call("xanadu-citadel", main_k, -28.0, -24.0, 0.0, 22.0, 18.0, 14.0)
+	add_lot.call("xanadu-citadel", str(aux[0]), 28.0, -24.0, 0.0, 18.0, 16.0, 12.0)
+	add_lot.call("xanadu-citadel", "xa_slate_gate", 0.0, 48.0, PI, 16.0, 10.0, 12.0)
+	for wx: float in [-42.0, -22.0, 22.0, 42.0]:
+		add_lot.call("xanadu-citadel", "xa_slate_wall", wx, 48.0, 0.0, 18.0, 4.0, 8.0)
+	for sx: float in [-46.0, 46.0]:
+		add_lot.call("xanadu-citadel", "xa_slate_wall", sx, 16.0, PI * 0.5, 22.0, 4.0, 8.0)
+		add_lot.call("xanadu-citadel", "xa_slate_wall", sx, -18.0, PI * 0.5, 22.0, 4.0, 8.0)
+		add_lot.call("xanadu-citadel", "xa_slate_bastion", sx, 46.0, 0.0, 12.0, 12.0, 11.0)
+	add_lot.call("marches", "mr_cistern", -24.0, 24.0, 0.0, 10.0, 10.0, 4.0)
+	add_lot.call("marches", "mr_wayside_shrine", 24.0, 26.0, 0.0, 6.0, 6.0, 5.0)
+	add_lot.call("marches", "mr_road", 0.0, 72.0, 0.0, 12.0, 24.0, 1.0)
+	if key == "strongwall":
+		add_lot.call("xanadu-citadel", "xa_cit_mines", -28.0, -4.0, PI * 0.5, 16.0, 14.0, 10.0)
+	place_multidir_kit_lots(kit_dirs, lots, "MarchPost_" + key)
+
+	# Signal Searchlight / Heliograph mounted on a solid Ashlar Signal Plinth (18, -28)
+	var mats: Dictionary = XaPbrMaterials.get_palette()
+	var sx0 := 18.0
+	var sz0 := -28.0
+	var sy0 := height_at(sx0, sz0) + 1.8
+	var ped_bm := BoxMesh.new()
+	ped_bm.size = Vector3(3.6, 3.6, 3.6)
+	var ped_mi := MeshInstance3D.new()
+	ped_mi.name = "SignalTowerPlinth"
+	ped_mi.mesh = ped_bm
+	ped_mi.material_override = mats["ashlar_plinth"] as Material
+	ped_mi.position = Vector3(sx0, sy0 - 1.8, sz0)
+	town_root.add_child(ped_mi)
+	add_box_collider(Vector3(sx0, sy0 - 1.8, sz0), Vector3(3.6, 3.6, 3.6))
+	beacon_node = place_runtime_glb(town_root, str(current_spec["signal_glb"]), "SignalRig",
+		Vector3(sx0, sy0, sz0), 0.3, 1.0, Vector3(2.4, 3.0, 2.4))
+
+	# Gap-Free World-PBR Garrison Keep & Watch Hall Interior (0, 14)
+	var ibody := StaticBody3D.new()
+	ibody.name = "MarchPostInteriorColliders"
+	interiors_root.add_child(ibody)
+	var hy := height_at(0.0, 14.0) + 0.42
+	XaInteriorBuilder.build_hall(interiors_root, ibody, {
+		"name": "GarrisonWatchHall",
+		"origin": Vector3(0.0, hy, 14.0),
+		"w": 16.0, "d": 12.0, "h": 5.2, "plinth_depth": 4.8,
+		"cols_x": 4, "cols_z": 3,
+		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 1,
+		"floor_mat": "flagstone", "plinth_mat": "slate_wall", "pillar_mat": "sandstone_ashlar",
+		"wall_mat": "slate_wall", "mural_mat": "yeseria_trim", "beam_mat": "raw_beam",
+		"soffit_mat": "timber_beam", "roof_mat": "celadon_roof", "trim_mat": "bronze_trim",
+		"dado_mat": "sandstone_ashlar", "carpet_mat": "crimson_carpet",
+	}, mats)
+	stats["interior_halls"] = 1
+
+	var pkeys := ["xanadu_court_council_table", "generic_trade_bunk", "generic_trade_barrel", "generic_trade_bin", "dasri_qishr_brazier_hearth"]
+	var precs := [
+		{"key": "xanadu_court_council_table", "x": 0.0, "y": hy + 0.03, "z": 12.6, "ry": 0.0},
+		{"key": "generic_trade_bunk", "x": -5.6, "y": hy + 0.03, "z": 11.4, "ry": 1.57},
+		{"key": "generic_trade_bunk", "x": -5.6, "y": hy + 0.03, "z": 14.6, "ry": 1.57},
+		{"key": "generic_trade_barrel", "x": 5.4, "y": hy + 0.03, "z": 11.8, "ry": 0.2},
+		{"key": "generic_trade_bin", "x": 5.4, "y": hy + 0.03, "z": 14.8, "ry": 0.0},
+		{"key": "dasri_qishr_brazier_hearth", "x": 0.0, "y": hy + 0.03, "z": 16.5, "ry": 0.0},
+	]
+	place_catalog_props(interiors_root, precs, pkeys, ibody)
+	place_runtime_glb_node(town_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+		"Oidong_CourierRelayStele", "PostCourierStele", Vector3(-14.0, height_at(-14.0, 38.0), 38.0), 0.25, 1.0, Vector3(1.8, 2.8, 1.8))
+	place_runtime_glb(interiors_root, "res://data/props/trade/guild_tool_chest.glb",
+		"WatchArmorersChest", Vector3(-5.2, hy + 0.03, 17.2), 0.1, 1.0, Vector3(1.0, 0.8, 0.8), ibody)
+	place_runtime_glb(interiors_root, "res://data/props/trade/birch_tar_cask.glb",
+		"WatchPitchCask", Vector3(5.2, hy + 0.03, 17.2), -0.3, 1.0, Vector3(0.8, 0.9, 0.8), ibody)
+	if key == "strongwall":
+		place_runtime_glb(interiors_root, "res://data/xanadu/gihon_fifth_bullion_scale.glb",
+			"StrongwallAssayScale", Vector3(4.2, hy + 0.03, 13.5), 0.0, 1.0, Vector3(2.0, 2.0, 1.6), ibody)
+
+	# Sparse hardy scrub trees around post outside perimeter
+	var tree_pts := []
+	for ti in range(28):
+		var a := float(ti) * TAU / 28.0
+		var r := 68.0 + float(ti % 4) * 18.0
+		var tx := cos(a) * r
+		var tz := 10.0 + sin(a) * r
+		tree_pts.append({"pos": Vector3(tx, height_at(tx, tz) - 0.1, tz), "scale": 0.8 + float(ti % 3) * 0.2, "ry": a})
+	build_simple_trees(tree_pts)
+
+	var cits: Array = []
+	var y_g := height_at(0.0, 28.0)
+	for ci in range(18):
+		var a := float(ci) * TAU / 18.0
+		var p0 := Vector3(cos(a) * 18.0, y_g, 20.0 + sin(a) * 16.0)
+		var p1 := Vector3(-cos(a) * 16.0, y_g, 20.0 - sin(a) * 14.0)
+		cits.append({
+			"tier": "askari" if ci % 2 == 0 else "hired_musketeer",
+			"home": p0, "work": p1,
+		})
+	spawn_xanadu_crowd(cits, "MP_" + key)
+
+	if walker != null:
+		_place_walker(0.0, 32.0)
+	if ui != null:
+		var e_y := float(current_spec.get("elev", 1120.0))
+		ui.set_custom_pois([
+			{"label": "Garrison Watch Hall Interior (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 24.0) + 0.45, 24.0), "yaw_deg": 0.0},
+			{"label": "Watch Gate Courtyard (walk)", "walk": true, "walk_pos": Vector3(0.0, height_at(0.0, 38.0) + 0.45, 38.0), "yaw_deg": 180.0},
+			{"label": "Fort & Scarp Overview", "eye": Vector3(115.0, e_y + 62.0, 130.0), "target": Vector3(0.0, e_y + 4.0, -8.0)},
+		])
+	return true
+
+
+func _on_batch_hook(job: Dictionary) -> void:
+	if job.has("post"):
+		load_post(str(job["post"]))
+
+
+func step_post_sim(dt: float) -> void:
+	if beacon_node != null:
+		beacon_node.rotation.y = fposmod(beacon_node.rotation.y + dt * 0.28, TAU)
+	_sim_acc += dt
+	if _sim_acc >= 4.0:
+		_sim_acc -= 4.0
+		signals_sent += 1
+		var fee := 14.0
+		money["assay_fees"] = float(money["assay_fees"]) - fee + 14.0
+		money["crown_chest"] = float(money["crown_chest"]) + fee - 14.0
+		money["garrison_pay"] = float(money["garrison_pay"]) + 14.0 - 14.0
+
+
+func get_ledger_report() -> Dictionary:
+	var s := 0.0
+	for v: Variant in money.values():
+		s += float(v)
+	var err := absf(s - initial_sum)
+	return {"ok": err <= 0.05, "max_err": err, "sum": s, "initial": initial_sum}
+
+
+func _physics_process(dt: float) -> void:
+	_physics_step_walker(dt)
+	step_post_sim(dt)
+	step_crowd_safe(dt)
+
+
+func _process(dt: float) -> void:
+	var title := str(current_spec.get("title", "Marches Watch Fort"))
+	var rep := get_ledger_report()
+	var extra := "%s (%s)\nLots: %d kit · Signals: %d · Garrison: %d\nCrown Chest: %.0f qud · Ledger %s" % [
+		title, current_key, int(stats["kit_lots"]), signals_sent, int(current_spec.get("garrison", 0)),
+		float(money["crown_chest"]), "closed" if bool(rep.get("ok", false)) else "OFF"]
+	_tick_shots_and_cam(dt, "MARCHES · " + title.to_upper(), extra)

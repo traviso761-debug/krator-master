@@ -1,0 +1,133 @@
+extends "res://esper.gd"
+## Native Godot Erehwon (`res://erewhon.tscn`, R1): South-shore caldera capital on Lake Erehwon (-520 m)
+## at reconciled Edit-7 pin px 841.0, 1507.9 (legacy 841, 1517). Citadel plateau, Pleasure Dome & Bay Islet,
+## Caves of Ice, Great Caravan pack-glyptodont trains, Lake Erehwon watercraft, and embodied Xanadu sim.
+
+const ErewhonWorks := preload("res://erewhon/er_works.gd")
+const ErewhonInteriors := preload("res://erewhon/er_interiors.gd")
+const ErewhonSim := preload("res://erewhon/er_sim_layer.gd")
+const ErewhonHost := preload("res://erewhon/er_host.gd")
+const ErewhonTown := preload("res://erewhon/er_town.gd")
+
+var works: RefCounted = null
+var works_root: Node3D = null
+
+
+func _site_px() -> Vector2:
+	return Vector2(841.0, 1507.9)
+
+
+func _site_pressure() -> float:
+	return 1.48
+
+
+func _site_data_dir() -> String:
+	return "res://data/erewhon/"
+
+
+func _site_laid_file() -> String:
+	return "erewhon-laid.json"
+
+
+func site_title() -> String:
+	return "Erehwon — the Jewel of Lake Erehwon"
+
+
+func site_subtitle() -> String:
+	return "South-shore caldera capital (-518 m) · Citadel, Pleasure Dome of the Bay & Caves of Ice"
+
+
+func site_pois() -> Array:
+	var y := func(x: float, z: float) -> float: return height_at(x, z)
+	return [
+		{"label": "Waterfront Quays & Market (walk)", "walk": true, "walk_pos": Vector3(0.0, 0.0, -48.0), "yaw_deg": 0.0},
+		{"label": "Citadel Peacock Throne Hall (walk)", "walk": true, "walk_pos": Vector3(-14.0, 0.0, 316.0), "yaw_deg": 0.0},
+		{"label": "Pleasure Dome Court (walk)", "walk": true, "walk_pos": Vector3(14.0, 0.0, 316.0), "yaw_deg": 0.0},
+		{"label": "Pleasure Dome of the Bay Islet (walk)", "walk": true, "walk_pos": Vector3(32.0, 0.0, -604.0), "yaw_deg": 0.0},
+		{"label": "Great Caravan Halt (walk)", "walk": true, "walk_pos": Vector3(-308.0, 0.0, 145.0), "yaw_deg": 240.0},
+		{"label": "Caves of Ice Sanctuary (walk)", "walk": true, "walk_pos": Vector3(252.0, 0.0, 290.0), "yaw_deg": -35.0},
+		{"label": "Erehwon Bay & City Overview", "eye": Vector3(240.0, -410.0, -320.0), "target": Vector3(-10.0, y.call(-10.0, 80.0), 80.0)},
+		{"label": "Citadel & Great Isle Horizon", "eye": Vector3(-260.0, -395.0, 480.0), "target": Vector3(10.0, -505.0, -180.0)},
+	]
+
+
+func _make_town() -> RefCounted:
+	var t := ErewhonTown.new()
+	t.default_kit = "xanadu"
+	t.preload_camel_protos = false
+	t.kit_order = ["xanadu", "xanadu-citadel"]
+	return t
+
+
+func _setup_sky() -> void:
+	super._setup_sky()
+	sky.cover = 0.22
+	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
+		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.000028
+	sky._constants()
+	sky._update()
+
+
+func _setup_sim() -> void:
+	if not metrics.get("town_loaded", false):
+		return
+	# Configure lush Xanadu caldera ground material & deep Lake Erehwon turquoise tint
+	if ground != null:
+		ground.set("lake_colour", Vector3(0.022, 0.072, 0.115))
+		var gm: ShaderMaterial = ground.get("mat_ground")
+		if gm != null:
+			gm.set_shader_parameter("verdure", 0.72)
+			gm.set_shader_parameter("desert_variety", 0.12)
+			gm.set_shader_parameter("wet_color", Vector3(0.08, 0.22, 0.06))
+			gm.set_shader_parameter("wet_mix", 0.65)
+	works_root = Node3D.new()
+	works_root.name = "WorksRoot"
+	world_root.add_child(works_root)
+	works = ErewhonWorks.new()
+	works.build(town, ground, works_root, flora_root)
+	stats["works_trees"] = works.get("stats")["trees"]
+	stats["works_hero_props"] = works.get("stats")["hero_props"]
+
+	var t2 := Time.get_ticks_msec()
+	if enable_crowd and KratorSimCrowd.has_character_pieces():
+		crowd = KratorSimCrowd.new()
+		crowd.name = "ErewhonSimCrowd"
+		crowd.mode = "erewhon"
+		crowd.ground_fn = Callable(self, "height_at")
+		crowd.set("cloth_hero_dist", 0.0)
+	sim = ErewhonSim.new()
+	sim.name = "ErewhonSim"
+	people_root.add_child(sim)
+	var d0: float = _cli_day if _cli_day >= 0.0 else float(sky.day)
+	var h0: float = _cli_hour if _cli_hour >= 0.0 else 10.5
+	if _cli_hour < 0.0:
+		sky.hour = h0
+		sky._update()
+	sim.setup_simulation(town, ground, d0, h0, crowd, water_root)
+	if crowd != null:
+		people_root.add_child(crowd)
+	metrics["sim_ms"] = Time.get_ticks_msec() - t2
+
+	var t3 := Time.get_ticks_msec()
+	interiors = ErewhonInteriors.new()
+	interiors.build(town_root, ground)
+	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
+
+
+## Lush caldera site: do not spawn Basin desert scrub/cacti
+func _setup_desert() -> void:
+	metrics["desert_ms"] = 0
+
+
+func _setup_hud() -> void:
+	host = ErewhonHost.new()
+	host.name = "ErewhonHost"
+	add_child(host)
+	host.setup(self)
+	host.set_chrome(not _cli_hide_ui)
+
+
+func _apply_initial_view() -> void:
+	if _cli_walk.x == INF:
+		_cli_walk = Vector2(0.0, -48.0)
+	super._apply_initial_view()

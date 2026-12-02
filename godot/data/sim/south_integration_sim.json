@@ -1,0 +1,5988 @@
+{
+  "format": "krator-south-sim",
+  "version": 1,
+  "days": 120,
+  "tunes": [
+    "EAST_RIFT",
+    "CATCH_TUNE",
+    "BOWL_TUNE",
+    "STALKER_TUNE",
+    "WR_TUNE",
+    "LZ_TUNE"
+  ],
+  "metallurgy": {
+    "lizardmen": {
+      "alloy": "calamine_zinc_brass",
+      "tin_goodY": 0,
+      "copper_goodY": 5169.5,
+      "zinc_goodY": 4651.5,
+      "composition": "80-85% Cu / 15-20% Zn calamine brass + trace placer cassiterite & Ancient salvage",
+      "cast_chain_note": "SIM cast recipe remains bronze-denominated for Gila ledger continuity (GL_REC)"
+    }
+  },
+  "counts": {
+    "settlements": 373,
+    "roads": 371,
+    "caravans": 19,
+    "factions": 23,
+    "lizardmen_settlements": 17,
+    "allot_loads": 66,
+    "raids_completed": 4,
+    "problems": 0
+  },
+  "factions": [
+    {
+      "id": "xanadu",
+      "name": "The Sultanate of Xanadu"
+    },
+    {
+      "id": "gate",
+      "name": "The gateways (Iziz, Yuni, the Dasri, Dalab, the Geomancers)"
+    },
+    {
+      "id": "geomancer",
+      "name": "The Geomancers (the drilling guild of Locus)"
+    },
+    {
+      "id": "horns",
+      "name": "The Brotherhood of the Two Horns (the Twins' guides and merchant houses)"
+    },
+    {
+      "id": "tears",
+      "name": "The Golden Tears (a merchant house: armed prospecting in Lizard country, caravan escorts)"
+    },
+    {
+      "id": "devisers",
+      "name": "The Rare Devisers (a merchant house: the Godshearth expeditions)"
+    },
+    {
+      "id": "yuni",
+      "name": "Yuni (its mission at Qiblai's oil field)"
+    },
+    {
+      "id": "order",
+      "name": "The History Monks (the Order of Longsong)"
+    },
+    {
+      "id": "dalab",
+      "name": "Dalab (the genepriests' mission at Thalaba)"
+    },
+    {
+      "id": "stair",
+      "name": "The merchants of Stair (water, fodder, repairs and news)"
+    },
+    {
+      "id": "train",
+      "name": "The Train of Jabal (the Dasri's salt caravan company: the Catch's and Solta's salt works)"
+    },
+    {
+      "id": "getmastarz",
+      "name": "House Getmastarz, the Gatemasters (an Iziz merchant noble house: the treks past the Godsgate)"
+    },
+    {
+      "id": "goldanda",
+      "name": "House Goldanda, \"gold hand\" (an Iziz merchant noble house: the bankers of the eastern road)"
+    },
+    {
+      "id": "yuniguild",
+      "name": "The Yuni Merchants' Guild (on its own account, independent of the Geomancers)"
+    },
+    {
+      "id": "jabal",
+      "name": "The Jabal Sheikhdom (the Dasri's Bowl capital)"
+    },
+    {
+      "id": "mantishouses",
+      "name": "The Izani merchant houses of Mantis (frankincense, resin and the lake's take)"
+    },
+    {
+      "id": "iziz",
+      "name": "The Empire of Iziz (Arcbeam, Parabola and Esper)"
+    },
+    {
+      "id": "yunicrown",
+      "name": "The Yuni Emirate (the crown, not the Merchants' Guild and not the Geomancers)"
+    },
+    {
+      "id": "fellgang",
+      "name": "The Fellgangs of the Rift Rim (Blakhed's Market Peace, the fells, drovers, Fowlers, Ice-cutters, Coppersmiths, Pass-keepers and Travellers)"
+    },
+    {
+      "id": "wildcat",
+      "name": "Wildcat and the Barricade (the Fellgang-Kimr raiding band on the south-west rim)"
+    },
+    {
+      "id": "tungang",
+      "name": "The Tungang Union (Loj Twenny, the Hearth Hold, Loj Fower at Ledge's lifts and the Line)"
+    },
+    {
+      "id": "kimr",
+      "name": "The Kimr of the Labyrinth and the Hall of Heroes"
+    },
+    {
+      "id": "lizardmen",
+      "name": "The Lizardmen of the Rift floor"
+    }
+  ],
+  "great_caravan": {
+    "id": "caravan.great",
+    "stops": [
+      "dalab.shelf",
+      "s57bkv9741",
+      "s4zvgepuru",
+      "skm4jjo2vl",
+      "s57bkv9741",
+      "wr.blakhed",
+      "wr.nulab"
+    ],
+    "leg_count": 6,
+    "landed": {
+      "dalab.shelf>s57bkv9741": {
+        "salt": 84518,
+        "iron": 7950
+      },
+      "s57bkv9741>s4zvgepuru": {
+        "tea": 850
+      }
+    }
+  },
+  "lizardmen": {
+    "settlement_ids": [
+      "basilisk",
+      "tuatara",
+      "komodo",
+      "gila",
+      "iguana",
+      "skink",
+      "tubes",
+      "warrens-e1",
+      "warrens-e2",
+      "warrens-e3",
+      "warrens-e4",
+      "warrens-w1",
+      "warrens-w2",
+      "warrens-w3",
+      "warrens-w4",
+      "reliquary-west",
+      "reliquary-east"
+    ],
+    "allot_loads": 66,
+    "raids_completed": 4,
+    "raid_targets": [
+      "exp.rift-gold",
+      "prov.p8",
+      "march.s",
+      "march.w"
+    ]
+  },
+  "ledger_balance": {
+    "balanced": true,
+    "problem_count": 0
+  },
+  "settlements": [
+    {
+      "id": "s57bkv9741",
+      "name": "Erehwon",
+      "faction": "xanadu",
+      "pop": 25000,
+      "x": -700000,
+      "z": -104000
+    },
+    {
+      "id": "xan.citadel",
+      "name": "The Citadel (the Sultan's Treasury, the court and the gate company)",
+      "faction": "xanadu",
+      "pop": 1200,
+      "x": -702000,
+      "z": -102000
+    },
+    {
+      "id": "xan.dome",
+      "name": "The Pleasure Dome (the harem and the Dome of the Bay)",
+      "faction": "xanadu",
+      "pop": 260,
+      "x": -700200,
+      "z": -104400
+    },
+    {
+      "id": "skm4jjo2vl",
+      "name": "Qiblai",
+      "faction": "xanadu",
+      "pop": 14700,
+      "x": -538000,
+      "z": 52000
+    },
+    {
+      "id": "s4zvgepuru",
+      "name": "Theodiga",
+      "faction": "xanadu",
+      "pop": 6000,
+      "x": -566000,
+      "z": -68000
+    },
+    {
+      "id": "sfgtxw10kr",
+      "name": "Strongbow (the Royal Opal Gate)",
+      "faction": "xanadu",
+      "pop": 4000,
+      "x": -380000,
+      "z": 54000
+    },
+    {
+      "id": "sl758m2396",
+      "name": "Kirstabal",
+      "faction": "xanadu",
+      "pop": 3000,
+      "x": -404000,
+      "z": 62000
+    },
+    {
+      "id": "sxan7r1sln",
+      "name": "Strongwall (the Master of Mines' fort)",
+      "faction": "xanadu",
+      "pop": 250,
+      "x": -558000,
+      "z": 142000
+    },
+    {
+      "id": "xan.gihon",
+      "name": "Gihon (the Lower Lake's garrison town, at the Opal River's mouth)",
+      "faction": "xanadu",
+      "pop": 7060,
+      "x": -470600,
+      "z": 77800
+    },
+    {
+      "id": "xan.gihon.fort",
+      "name": "Gihon's forbidden city (the garrison fortress, the Sultan's Mint, the assessors' hall and the treasury)",
+      "faction": "xanadu",
+      "pop": 1000,
+      "x": -470360,
+      "z": 78000
+    },
+    {
+      "id": "xan.pher",
+      "name": "Phēr (the north shore's fair)",
+      "faction": "xanadu",
+      "pop": 6000,
+      "x": -696000,
+      "z": -156000
+    },
+    {
+      "id": "slaitwal0001",
+      "name": "Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)",
+      "faction": "xanadu",
+      "pop": 5000,
+      "x": -326000,
+      "z": 168000
+    },
+    {
+      "id": "xan.thalaba",
+      "name": "Thalaba (at the mouth of Godshearth, over the spillway)",
+      "faction": "xanadu",
+      "pop": 2400,
+      "x": -702000,
+      "z": -212000
+    },
+    {
+      "id": "smgxtultfq",
+      "name": "Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)",
+      "faction": "xanadu",
+      "pop": 950,
+      "x": -560000,
+      "z": 192000
+    },
+    {
+      "id": "sjuarjbku0",
+      "name": "Opal Valley Mines (the Sultan's factor)",
+      "faction": "xanadu",
+      "pop": 850,
+      "x": -306000,
+      "z": 186000
+    },
+    {
+      "id": "march.w",
+      "name": "The west watch fort",
+      "faction": "xanadu",
+      "pop": 150,
+      "x": -746000,
+      "z": -76000
+    },
+    {
+      "id": "march.s",
+      "name": "The south watch fort",
+      "faction": "xanadu",
+      "pop": 150,
+      "x": -696000,
+      "z": -46000
+    },
+    {
+      "id": "march.e",
+      "name": "The beacon fort over the Rift (the refurbished Ancient beacon, kept by the Yellow Monastery)",
+      "faction": "xanadu",
+      "pop": 150,
+      "x": -676000,
+      "z": -58000
+    },
+    {
+      "id": "xan.tempest",
+      "name": "The House of the Tempest (the Order of the Violet Storm's central monastery, on the West Arm)",
+      "faction": "xanadu",
+      "pop": 600,
+      "x": -610000,
+      "z": 100000
+    },
+    {
+      "id": "xan.beacon",
+      "name": "The Order of the Beacon's head house (the Yellow Monastery, below the beacon fort over the Rift)",
+      "faction": "xanadu",
+      "pop": 300,
+      "x": -676000,
+      "z": -58000
+    },
+    {
+      "id": "lk.alph-head",
+      "name": "Ālph-Hēḍ",
+      "faction": "xanadu",
+      "pop": 4000,
+      "x": -630000,
+      "z": -132000
+    },
+    {
+      "id": "lk.hot-bath",
+      "name": "Hoṭ-Bāṭh",
+      "faction": "xanadu",
+      "pop": 1800,
+      "x": -630000,
+      "z": -122040
+    },
+    {
+      "id": "lk.tea-terraces",
+      "name": "Ṭī-Ṭeras",
+      "faction": "xanadu",
+      "pop": 2000,
+      "x": -638000,
+      "z": -114080
+    },
+    {
+      "id": "lk.pottery",
+      "name": "Pāṭari",
+      "faction": "xanadu",
+      "pop": 1500,
+      "x": -620040,
+      "z": -123300
+    },
+    {
+      "id": "lk.saffron",
+      "name": "Saphran",
+      "faction": "xanadu",
+      "pop": 1800,
+      "x": -668000,
+      "z": -116440
+    },
+    {
+      "id": "lk.weaver",
+      "name": "Wībhar",
+      "faction": "xanadu",
+      "pop": 2500,
+      "x": -678400,
+      "z": -118480
+    },
+    {
+      "id": "lk.boatyard",
+      "name": "Boṭ-Yārḍ",
+      "faction": "xanadu",
+      "pop": 2000,
+      "x": -690000,
+      "z": -118240
+    },
+    {
+      "id": "lk.garden",
+      "name": "Gārḍan",
+      "faction": "xanadu",
+      "pop": 1800,
+      "x": -710000,
+      "z": -124180
+    },
+    {
+      "id": "lk.quarry",
+      "name": "Qorī",
+      "faction": "xanadu",
+      "pop": 1500,
+      "x": -718000,
+      "z": -126120
+    },
+    {
+      "id": "lk.orchard",
+      "name": "Ōrcharḍ",
+      "faction": "xanadu",
+      "pop": 1600,
+      "x": -728000,
+      "z": -130420
+    },
+    {
+      "id": "lk.lotus",
+      "name": "Lōṭas",
+      "faction": "xanadu",
+      "pop": 1500,
+      "x": -737080,
+      "z": -136200
+    },
+    {
+      "id": "lk.fish-market",
+      "name": "Phish-Mārkiṭ",
+      "faction": "xanadu",
+      "pop": 4000,
+      "x": -752000,
+      "z": -142240
+    },
+    {
+      "id": "lk.stack",
+      "name": "Siṭāq",
+      "faction": "xanadu",
+      "pop": 900,
+      "x": -755000,
+      "z": -141600
+    },
+    {
+      "id": "lk.hive",
+      "name": "Hāibh",
+      "faction": "xanadu",
+      "pop": 1200,
+      "x": -756320,
+      "z": -157820
+    },
+    {
+      "id": "lk.mulberry",
+      "name": "Malbari",
+      "faction": "xanadu",
+      "pop": 2200,
+      "x": -732000,
+      "z": -162000
+    },
+    {
+      "id": "lk.net",
+      "name": "Nēṭ",
+      "faction": "xanadu",
+      "pop": 1400,
+      "x": -725600,
+      "z": -162200
+    },
+    {
+      "id": "lk.cocoa",
+      "name": "Qōqō",
+      "faction": "xanadu",
+      "pop": 1800,
+      "x": -722200,
+      "z": -161480
+    },
+    {
+      "id": "lk.mouth",
+      "name": "Māuṭh",
+      "faction": "xanadu",
+      "pop": 1500,
+      "x": -678000,
+      "z": -150000
+    },
+    {
+      "id": "lk.old-thalaba",
+      "name": "Ōlḍ-Thalaba (the fishing village left on Thalaba's shore)",
+      "faction": "xanadu",
+      "pop": 600,
+      "x": -662000,
+      "z": -146000
+    },
+    {
+      "id": "lk.dyer",
+      "name": "Ḍāiyar",
+      "faction": "xanadu",
+      "pop": 1400,
+      "x": -642000,
+      "z": -138000
+    },
+    {
+      "id": "lk.great-isle",
+      "name": "Grēṭ-Āil (the long isle: the head monastery of the Order of the Azure Dream, Qiblai's blue monastery)",
+      "faction": "xanadu",
+      "pop": 304,
+      "x": -689850,
+      "z": -121014
+    },
+    {
+      "id": "lk.great-isle-west",
+      "name": "Wesṭ-Ēn (West End: the long isle's fishing village, on the west coast below the tip)",
+      "faction": "xanadu",
+      "pop": 250,
+      "x": -713000,
+      "z": -131000
+    },
+    {
+      "id": "lk.great-isle-north",
+      "name": "Nōṛ-Shōr (the long isle's north shore village, on the north-east coast facing Phēr)",
+      "faction": "xanadu",
+      "pop": 200,
+      "x": -682600,
+      "z": -135400
+    },
+    {
+      "id": "lk.great-isle-east",
+      "name": "Īsṭ-Ēn (East End: the long isle's fishing and herding village, on the south shore east of the cove)",
+      "faction": "xanadu",
+      "pop": 150,
+      "x": -679000,
+      "z": -120400
+    },
+    {
+      "id": "lk.bay-isle",
+      "name": "Bē-Āil (the Sultan's fishponds)",
+      "faction": "xanadu",
+      "pop": 300,
+      "x": -693800,
+      "z": -115000
+    },
+    {
+      "id": "lk.west-isle",
+      "name": "Wesṭ-Āil (the fishermen's isle)",
+      "faction": "xanadu",
+      "pop": 400,
+      "x": -720000,
+      "z": -148000
+    },
+    {
+      "id": "lk.east-isle",
+      "name": "Lāiṭ-Hāus (the light and the customs)",
+      "faction": "xanadu",
+      "pop": 200,
+      "x": -654000,
+      "z": -136000
+    },
+    {
+      "id": "ll.sekrid",
+      "name": "Sekriḍ (the Red Monastery's village)",
+      "faction": "xanadu",
+      "pop": 800,
+      "x": -410000,
+      "z": 38000
+    },
+    {
+      "id": "ll.phishari",
+      "name": "Phisharī (the fishery)",
+      "faction": "xanadu",
+      "pop": 1400,
+      "x": -432000,
+      "z": 36000
+    },
+    {
+      "id": "ll.kako-bagh",
+      "name": "Kāko-Bāgh (the cacao garden)",
+      "faction": "xanadu",
+      "pop": 1200,
+      "x": -456000,
+      "z": 34000
+    },
+    {
+      "id": "ll.rid",
+      "name": "Rīḍ (the reeds)",
+      "faction": "xanadu",
+      "pop": 700,
+      "x": -486000,
+      "z": 40000
+    },
+    {
+      "id": "ll.landing",
+      "name": "The Landing (the barges' stop and the portage road's head, on its stone piers either side of the outlet)",
+      "faction": "xanadu",
+      "pop": 2500,
+      "x": -518000,
+      "z": 62000
+    },
+    {
+      "id": "ll.timbar",
+      "name": "Ṭimbar (timber)",
+      "faction": "xanadu",
+      "pop": 700,
+      "x": -506000,
+      "z": 74000
+    },
+    {
+      "id": "ll.rais-teras",
+      "name": "Rāis-Ṭeras (the rice terraces)",
+      "faction": "xanadu",
+      "pop": 1000,
+      "x": -448000,
+      "z": 74000
+    },
+    {
+      "id": "ll.kattal",
+      "name": "Kaṭal (cattle)",
+      "faction": "xanadu",
+      "pop": 700,
+      "x": -424000,
+      "z": 72000
+    },
+    {
+      "id": "sopalford01",
+      "name": "Ōpal-Phōrḍ (the Opal Ford: the opal road's river town)",
+      "faction": "xanadu",
+      "pop": 1500,
+      "x": -444000,
+      "z": 130000
+    },
+    {
+      "id": "xan.flashingeye",
+      "name": "The Order of the Flashing Eye's head house (the Red Monastery, on the east volcano's south flank)",
+      "faction": "xanadu",
+      "pop": 320,
+      "x": -620000,
+      "z": -84000
+    },
+    {
+      "id": "s57bkv9741.hamlet.farm-1",
+      "name": "farming village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -696000,
+      "z": -98000
+    },
+    {
+      "id": "s57bkv9741.hamlet.farm-2",
+      "name": "farming village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -691592.77,
+      "z": -100921.82
+    },
+    {
+      "id": "s57bkv9741.hamlet.farm-3",
+      "name": "farming village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -698188.27,
+      "z": -97238.52
+    },
+    {
+      "id": "s57bkv9741.hamlet.farm-4",
+      "name": "farming village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -704301.82,
+      "z": -97856.36
+    },
+    {
+      "id": "s57bkv9741.hamlet.farm-5",
+      "name": "farming village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -708467.65,
+      "z": -102909.18
+    },
+    {
+      "id": "s57bkv9741.hamlet.ranch-1",
+      "name": "ranch village (Erehwon's ring)",
+      "faction": "xanadu",
+      "pop": 145,
+      "x": -702431.07,
+      "z": -90212.69
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.farm-1",
+      "name": "the Crimson estates, rice farm 1 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -538000,
+      "z": 45000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-2",
+      "name": "the Crimson estates, rice farm 2 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -536176.69,
+      "z": 41609.52
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-3",
+      "name": "the Crimson estates, rice farm 3 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -540310.67,
+      "z": 38192
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-4",
+      "name": "the Crimson estates, rice farm 4 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -535689.33,
+      "z": 38192
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-5",
+      "name": "the Crimson estates, rice farm 5 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -540888.33,
+      "z": 34740
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-6",
+      "name": "the Crimson estates, rice farm 6 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -535211.67,
+      "z": 34640
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-7",
+      "name": "the Crimson estates, rice farm 7 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -542604.85,
+      "z": 31511.09
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-dairy-1",
+      "name": "the Crimson estates, dairy 1 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -538000,
+      "z": 31000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-8",
+      "name": "the Crimson estates, rice farm 8 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -533395.15,
+      "z": 31511.09
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-dairy-2",
+      "name": "the Crimson estates, dairy 2 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -543372.33,
+      "z": 28096.27
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-9",
+      "name": "the Crimson estates, rice farm 9 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -538000,
+      "z": 27500
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-apiary-1",
+      "name": "the Crimson estates, hives 1 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -532627.67,
+      "z": 28096.27
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-apiary-2",
+      "name": "the Crimson estates, hives 2 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -544769.22,
+      "z": 25346.15
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-farming-10",
+      "name": "the Crimson estates, rice farm 10 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -540277.23,
+      "z": 24594.45
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-apiary-3",
+      "name": "the Crimson estates, hives 3 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -535722.77,
+      "z": 24594.45
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.crimson-dairy-3",
+      "name": "the Crimson estates, dairy 3 (the Flashing Eye) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -531230.78,
+      "z": 25346.15
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-1",
+      "name": "the Saffron estates, rice farm 1 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -533050.25,
+      "z": 47050.25
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-2",
+      "name": "the Saffron estates, rice farm 2 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -529398.9,
+      "z": 45977.45
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-3",
+      "name": "the Saffron estates, rice farm 3 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -529870.16,
+      "z": 40602.38
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-4",
+      "name": "the Saffron estates, rice farm 4 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -526602.38,
+      "z": 43870.16
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-5",
+      "name": "the Saffron estates, rice farm 5 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -527822.7,
+      "z": 37752.98
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-6",
+      "name": "the Saffron estates, rice farm 6 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -523752.98,
+      "z": 41837.7
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-7",
+      "name": "the Saffron estates, rice farm 7 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -526828.88,
+      "z": 34266.64
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-dairy-1",
+      "name": "the Saffron estates, dairy 1 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -523150.76,
+      "z": 37150.76
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-8",
+      "name": "the Saffron estates, rice farm 8 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520256.03,
+      "z": 40768.28
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-dairy-2",
+      "name": "the Saffron estates, dairy 2 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -524946.32,
+      "z": 31248.7
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-9",
+      "name": "the Saffron estates, rice farm 9 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520675.88,
+      "z": 34675.88
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-apiary-1",
+      "name": "the Saffron estates, hives 1 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -517298.7,
+      "z": 38896.32
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-apiary-2",
+      "name": "the Saffron estates, hives 2 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -523939.44,
+      "z": 28366.32
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-farming-10",
+      "name": "the Saffron estates, rice farm 10 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520231.59,
+      "z": 31011.11
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-apiary-3",
+      "name": "the Saffron estates, hives 3 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -517011.11,
+      "z": 34231.59
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.saffron-dairy-3",
+      "name": "the Saffron estates, dairy 3 (the History Monks) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -514366.32,
+      "z": 37939.44
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-1",
+      "name": "the Gold estates, rice farm 1 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -531000,
+      "z": 52000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-2",
+      "name": "the Gold estates, rice farm 2 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -527659.52,
+      "z": 53823.31
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-3",
+      "name": "the Gold estates, rice farm 3 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -524242,
+      "z": 49689.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-4",
+      "name": "the Gold estates, rice farm 4 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -524192,
+      "z": 54310.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-5",
+      "name": "the Gold estates, rice farm 5 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520740,
+      "z": 49111.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-6",
+      "name": "the Gold estates, rice farm 6 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520690,
+      "z": 54888.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-7",
+      "name": "the Gold estates, rice farm 7 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -517511.09,
+      "z": 47395.15
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-dairy-1",
+      "name": "the Gold estates, dairy 1 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -517000,
+      "z": 52000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-8",
+      "name": "the Gold estates, rice farm 8 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -517511.09,
+      "z": 56604.85
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-dairy-2",
+      "name": "the Gold estates, dairy 2 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -514096.27,
+      "z": 46627.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-9",
+      "name": "the Gold estates, rice farm 9 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -513500,
+      "z": 52000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-apiary-1",
+      "name": "the Gold estates, hives 1 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -514396.27,
+      "z": 56772.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-apiary-2",
+      "name": "the Gold estates, hives 2 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -511346.15,
+      "z": 45230.78
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-farming-10",
+      "name": "the Gold estates, rice farm 10 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -510594.45,
+      "z": 49722.77
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-apiary-3",
+      "name": "the Gold estates, hives 3 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -510894.45,
+      "z": 53677.23
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.gold-dairy-3",
+      "name": "the Gold estates, dairy 3 (the Beacon) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -513596.15,
+      "z": 56219.22
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-1",
+      "name": "the Green estates, rice farm 1 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -533050.25,
+      "z": 56949.75
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-2",
+      "name": "the Green estates, rice farm 2 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -531977.45,
+      "z": 60601.1
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-3",
+      "name": "the Green estates, rice farm 3 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -526602.38,
+      "z": 60129.84
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-4",
+      "name": "the Green estates, rice farm 4 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -529870.16,
+      "z": 63397.62
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-5",
+      "name": "the Green estates, rice farm 5 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -523752.98,
+      "z": 62162.3
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-6",
+      "name": "the Green estates, rice farm 6 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -527837.7,
+      "z": 66247.02
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-7",
+      "name": "the Green estates, rice farm 7 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520256.03,
+      "z": 63231.72
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-dairy-1",
+      "name": "the Green estates, dairy 1 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -523150.76,
+      "z": 66849.24
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-8",
+      "name": "the Green estates, rice farm 8 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -526768.28,
+      "z": 69743.97
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-dairy-2",
+      "name": "the Green estates, dairy 2 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -517298.7,
+      "z": 65103.68
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-9",
+      "name": "the Green estates, rice farm 9 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -520675.88,
+      "z": 69324.12
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-apiary-1",
+      "name": "the Green estates, hives 1 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -524896.32,
+      "z": 72701.3
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-apiary-2",
+      "name": "the Green estates, hives 2 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -514866.32,
+      "z": 66710.56
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-farming-10",
+      "name": "the Green estates, rice farm 10 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -517011.11,
+      "z": 69768.41
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-apiary-3",
+      "name": "the Green estates, hives 3 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -520231.59,
+      "z": 72988.89
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.green-dairy-3",
+      "name": "the Green estates, dairy 3 (Viridian Thought) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -523939.44,
+      "z": 75633.68
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-1",
+      "name": "the Turquoise estates, rice farm 1 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -538000,
+      "z": 59000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-2",
+      "name": "the Turquoise estates, rice farm 2 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -539812.7,
+      "z": 62401.09
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-3",
+      "name": "the Turquoise estates, rice farm 3 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -535639.33,
+      "z": 65858
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-4",
+      "name": "the Turquoise estates, rice farm 4 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -540310.67,
+      "z": 65808
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-5",
+      "name": "the Turquoise estates, rice farm 5 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -535111.67,
+      "z": 69260
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-6",
+      "name": "the Turquoise estates, rice farm 6 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -540988.33,
+      "z": 69010
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-7",
+      "name": "the Turquoise estates, rice farm 7 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -533445.15,
+      "z": 72488.91
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-dairy-1",
+      "name": "the Turquoise estates, dairy 1 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -538000,
+      "z": 73000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-8",
+      "name": "the Turquoise estates, rice farm 8 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -542604.85,
+      "z": 72488.91
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-dairy-2",
+      "name": "the Turquoise estates, dairy 2 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -532627.67,
+      "z": 75903.73
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-9",
+      "name": "the Turquoise estates, rice farm 9 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -538000,
+      "z": 76500
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-apiary-1",
+      "name": "the Turquoise estates, hives 1 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -543372.33,
+      "z": 75903.73
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-apiary-2",
+      "name": "the Turquoise estates, hives 2 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -531230.78,
+      "z": 78653.85
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-farming-10",
+      "name": "the Turquoise estates, rice farm 10 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -535722.77,
+      "z": 79405.55
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-apiary-3",
+      "name": "the Turquoise estates, hives 3 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -540277.23,
+      "z": 79405.55
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.turquoise-dairy-3",
+      "name": "the Turquoise estates, dairy 3 (the Turquoise monastery) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -544769.22,
+      "z": 78653.85
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-1",
+      "name": "the Blue estates, rice farm 1 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -542949.75,
+      "z": 56949.75
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-2",
+      "name": "the Blue estates, rice farm 2 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -546601.1,
+      "z": 58022.55
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-3",
+      "name": "the Blue estates, rice farm 3 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -546129.84,
+      "z": 63397.62
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-4",
+      "name": "the Blue estates, rice farm 4 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -549397.62,
+      "z": 60129.84
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-5",
+      "name": "the Blue estates, rice farm 5 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -548162.3,
+      "z": 66247.02
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-6",
+      "name": "the Blue estates, rice farm 6 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -552247.02,
+      "z": 62162.3
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-7",
+      "name": "the Blue estates, rice farm 7 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -549231.72,
+      "z": 69743.97
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-dairy-1",
+      "name": "the Blue estates, dairy 1 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -552849.24,
+      "z": 66849.24
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-8",
+      "name": "the Blue estates, rice farm 8 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555743.97,
+      "z": 63231.72
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-dairy-2",
+      "name": "the Blue estates, dairy 2 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -551103.68,
+      "z": 72701.3
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-9",
+      "name": "the Blue estates, rice farm 9 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555324.12,
+      "z": 69324.12
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-apiary-1",
+      "name": "the Blue estates, hives 1 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -558701.3,
+      "z": 65103.68
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-apiary-2",
+      "name": "the Blue estates, hives 2 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -552060.56,
+      "z": 75633.68
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-farming-10",
+      "name": "the Blue estates, rice farm 10 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555768.41,
+      "z": 72988.89
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-apiary-3",
+      "name": "the Blue estates, hives 3 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -558988.89,
+      "z": 69768.41
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.blue-dairy-3",
+      "name": "the Blue estates, dairy 3 (the Azure Dream) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -561633.68,
+      "z": 66060.56
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-1",
+      "name": "the Violet estates, rice farm 1 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -545000,
+      "z": 52000
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-2",
+      "name": "the Violet estates, rice farm 2 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -548340.48,
+      "z": 50176.69
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-3",
+      "name": "the Violet estates, rice farm 3 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -551808,
+      "z": 54310.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-4",
+      "name": "the Violet estates, rice farm 4 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -551808,
+      "z": 49689.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-5",
+      "name": "the Violet estates, rice farm 5 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555260,
+      "z": 54888.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-6",
+      "name": "the Violet estates, rice farm 6 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555260,
+      "z": 49111.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-7",
+      "name": "the Violet estates, rice farm 7 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -558488.91,
+      "z": 56604.85
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-dairy-1",
+      "name": "the Violet estates, dairy 1 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -558985,
+      "z": 51950
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-8",
+      "name": "the Violet estates, rice farm 8 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -558488.91,
+      "z": 47395.15
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-dairy-2",
+      "name": "the Violet estates, dairy 2 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -561853.73,
+      "z": 57372.33
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-9",
+      "name": "the Violet estates, rice farm 9 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -562500,
+      "z": 52050
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-apiary-1",
+      "name": "the Violet estates, hives 1 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -561903.73,
+      "z": 46627.67
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-apiary-2",
+      "name": "the Violet estates, hives 2 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -564653.85,
+      "z": 58769.22
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-farming-10",
+      "name": "the Violet estates, rice farm 10 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -565405.55,
+      "z": 54277.23
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-apiary-3",
+      "name": "the Violet estates, hives 3 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -565405.55,
+      "z": 49722.77
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.violet-dairy-3",
+      "name": "the Violet estates, dairy 3 (the Violet Storm) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -564653.85,
+      "z": 45230.78
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-1",
+      "name": "the White estates, rice farm 1 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -542949.75,
+      "z": 47050.25
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-2",
+      "name": "the White estates, rice farm 2 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -544022.55,
+      "z": 43398.9
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-3",
+      "name": "the White estates, rice farm 3 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -549397.62,
+      "z": 43870.16
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-4",
+      "name": "the White estates, rice farm 4 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -546129.84,
+      "z": 40602.38
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-5",
+      "name": "the White estates, rice farm 5 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -552247.02,
+      "z": 41802.7
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-6",
+      "name": "the White estates, rice farm 6 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -548162.3,
+      "z": 37752.98
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-7",
+      "name": "the White estates, rice farm 7 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -555643.97,
+      "z": 40768.28
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-dairy-1",
+      "name": "the White estates, dairy 1 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -552849.24,
+      "z": 37150.76
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-8",
+      "name": "the White estates, rice farm 8 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -549231.72,
+      "z": 34256.03
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-dairy-2",
+      "name": "the White estates, dairy 2 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -558701.3,
+      "z": 38896.32
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-9",
+      "name": "the White estates, rice farm 9 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -554617.01,
+      "z": 35382.99
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-apiary-1",
+      "name": "the White estates, hives 1 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -551103.68,
+      "z": 31298.7
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-apiary-2",
+      "name": "the White estates, hives 2 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -561633.68,
+      "z": 37889.44
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-farming-10",
+      "name": "the White estates, rice farm 10 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 290,
+      "x": -558988.89,
+      "z": 34231.59
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-apiary-3",
+      "name": "the White estates, hives 3 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 104,
+      "x": -555768.41,
+      "z": 31011.11
+    },
+    {
+      "id": "skm4jjo2vl.hamlet.white-dairy-3",
+      "name": "the White estates, dairy 3 (the White Lily) (Qiblai's ring)",
+      "faction": "xanadu",
+      "pop": 162,
+      "x": -552060.56,
+      "z": 28366.32
+    },
+    {
+      "id": "xan.pher.hamlet.farm-1",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -703260,
+      "z": -159380
+    },
+    {
+      "id": "xan.pher.hamlet.farm-2",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -702300,
+      "z": -165020
+    },
+    {
+      "id": "xan.pher.hamlet.farm-3",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -693420,
+      "z": -165660
+    },
+    {
+      "id": "xan.pher.hamlet.farm-4",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -689640,
+      "z": -162360
+    },
+    {
+      "id": "xan.pher.hamlet.farm-5",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -699760,
+      "z": -170000
+    },
+    {
+      "id": "xan.pher.hamlet.farm-6",
+      "name": "farming village (Phēr (the north shore's fair)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -684720,
+      "z": -160100
+    },
+    {
+      "id": "shvo49k0y2.hamlet.bridj",
+      "name": "Briḍj, the bridge ward (Thalaba (at the mouth of Godshearth, over the spillway)'s ring)",
+      "faction": "xanadu",
+      "pop": 120,
+      "x": -702000,
+      "z": -222000
+    },
+    {
+      "id": "shvo49k0y2.hamlet.bench-1",
+      "name": "the near Bēnch farms (Thalaba (at the mouth of Godshearth, over the spillway)'s ring)",
+      "faction": "xanadu",
+      "pop": 220,
+      "x": -691041.86,
+      "z": -211041.29
+    },
+    {
+      "id": "shvo49k0y2.hamlet.bench-2",
+      "name": "the far Bēnch farms (Thalaba (at the mouth of Godshearth, over the spillway)'s ring)",
+      "faction": "xanadu",
+      "pop": 220,
+      "x": -680334.23,
+      "z": -208179.74
+    },
+    {
+      "id": "slaitwal0001.hamlet.farm-1",
+      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -319572.83,
+      "z": 168127.07
+    },
+    {
+      "id": "slaitwal0001.hamlet.farm-2",
+      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -331512.17,
+      "z": 168227.07
+    },
+    {
+      "id": "slaitwal0001.hamlet.farm-3",
+      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "faction": "xanadu",
+      "pop": 220,
+      "x": -315663.38,
+      "z": 170762.22
+    },
+    {
+      "id": "slaitwal0001.hamlet.ranch-1",
+      "name": "ranch village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "faction": "xanadu",
+      "pop": 145,
+      "x": -337591.11,
+      "z": 171105.83
+    },
+    {
+      "id": "ks.ring.mil",
+      "name": "Mil (the mill) (Kirstabal's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -407000,
+      "z": 65600
+    },
+    {
+      "id": "ks.ring.kanal",
+      "name": "Kanāl (the canal) (Kirstabal's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -409000,
+      "z": 68000
+    },
+    {
+      "id": "ks.ring.grenz",
+      "name": "Grēnz (the grain) (Kirstabal's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -404400,
+      "z": 67200
+    },
+    {
+      "id": "ks.ring.baiyar",
+      "name": "Bāiyar (the byre) (Kirstabal's ring)",
+      "faction": "xanadu",
+      "pop": 145,
+      "x": -411000,
+      "z": 71000
+    },
+    {
+      "id": "gh.ring.padi",
+      "name": "Paḍī (the paddies) (Gihon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -476800,
+      "z": 78400
+    },
+    {
+      "id": "gh.ring.barli",
+      "name": "Bārlī (the barley) (Gihon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -474800,
+      "z": 80600
+    },
+    {
+      "id": "gh.ring.binz",
+      "name": "Bīnz (the beans) (Gihon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -471200,
+      "z": 82600
+    },
+    {
+      "id": "gh.ring.ots",
+      "name": "Ōṭs (the oats) (Gihon's ring)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -481200,
+      "z": 80200
+    },
+    {
+      "id": "gh.ring.bulak",
+      "name": "Bulak (the bullocks) (Gihon's ring)",
+      "faction": "xanadu",
+      "pop": 145,
+      "x": -465600,
+      "z": 81400
+    },
+    {
+      "id": "alph.weyar",
+      "name": "Wēyar (the weir) (on the Alph)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -509000,
+      "z": 33000
+    },
+    {
+      "id": "alph.medo",
+      "name": "Mēḍō (the meadow) (on the Alph)",
+      "faction": "xanadu",
+      "pop": 145,
+      "x": -523000,
+      "z": 9000
+    },
+    {
+      "id": "alph.gorj",
+      "name": "Gōrj-Phuṭ (the gorge's foot) (on the Alph)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -544000,
+      "z": -8000
+    },
+    {
+      "id": "alph.hil-ti",
+      "name": "Hil-Ṭī (the hill tea) (on the Alph)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -550000,
+      "z": -34000
+    },
+    {
+      "id": "alph.pheri",
+      "name": "Phērī (the ferry) (on the Alph)",
+      "faction": "xanadu",
+      "pop": 240,
+      "x": -559000,
+      "z": -56000
+    },
+    {
+      "id": "prov.p1",
+      "name": "Lēk-Shor (the Lake Shore): its countryside",
+      "faction": "xanadu",
+      "pop": 39501,
+      "x": -700000,
+      "z": -86000
+    },
+    {
+      "id": "prov.p2",
+      "name": "Bhēl (the Vale): its countryside",
+      "faction": "xanadu",
+      "pop": 74520,
+      "x": -642000,
+      "z": -78000
+    },
+    {
+      "id": "prov.p3",
+      "name": "Qāṭarāq (the Cataracts): its countryside",
+      "faction": "xanadu",
+      "pop": 78655,
+      "x": -522000,
+      "z": 32000
+    },
+    {
+      "id": "prov.p4",
+      "name": "Gōlḍ-Mārch (the Gold March): its countryside",
+      "faction": "xanadu",
+      "pop": 8450,
+      "x": -558000,
+      "z": 166000
+    },
+    {
+      "id": "prov.p5",
+      "name": "Siqārp (the Scarp): its countryside",
+      "faction": "xanadu",
+      "pop": 13405,
+      "x": -398000,
+      "z": 74000
+    },
+    {
+      "id": "prov.p6",
+      "name": "Ōpal-Bhālī (Opal Valley): its countryside",
+      "faction": "xanadu",
+      "pop": 1000,
+      "x": -310000,
+      "z": 198000
+    },
+    {
+      "id": "prov.p7",
+      "name": "Nōrth-Shor (the North Shore): its countryside",
+      "faction": "xanadu",
+      "pop": 4500,
+      "x": -692000,
+      "z": -170000
+    },
+    {
+      "id": "prov.p8",
+      "name": "Mārchiz (the Marches): its countryside",
+      "faction": "xanadu",
+      "pop": 5000,
+      "x": -732000,
+      "z": -56000
+    },
+    {
+      "id": "gate.iziz",
+      "name": "Iziz (by the Catch, the Twins and Strongbow) (off the map)",
+      "faction": "gate",
+      "pop": 0,
+      "x": -700000,
+      "z": -1104000
+    },
+    {
+      "id": "gate.yuni",
+      "name": "Yuni (from the north-east by the Geomancers' road, to Qiblai) (off the map)",
+      "faction": "gate",
+      "pop": 0,
+      "x": -700000,
+      "z": -1104000
+    },
+    {
+      "id": "gate.geomancers",
+      "name": "The Geomancers (their oil caravans from Locus, stopping at Qiblai) (off the map)",
+      "faction": "gate",
+      "pop": 0,
+      "x": -700000,
+      "z": -1104000
+    },
+    {
+      "id": "geo.oilfield",
+      "name": "The Geomancers' concession (Qiblai's oil field, beside Yuni's mission)",
+      "faction": "geomancer",
+      "pop": 300,
+      "x": -532000,
+      "z": 58000
+    },
+    {
+      "id": "yuni.mission",
+      "name": "Yuni's mission at the oil field (its cloister and lodging beside the Geomancers' wells)",
+      "faction": "yuni",
+      "pop": 40,
+      "x": -530000,
+      "z": 56000
+    },
+    {
+      "id": "qb.viridian",
+      "name": "The Order of Viridian Thought: its head monastery and tea estate on the scarp (Qiblai's green monastery)",
+      "faction": "xanadu",
+      "pop": 400,
+      "x": -458000,
+      "z": -14000
+    },
+    {
+      "id": "qb.order",
+      "name": "The Order's monastery at Qiblai (the History Monks: one of the eight great monasteries, under the Order's saffron banner)",
+      "faction": "order",
+      "pop": 300,
+      "x": -537786,
+      "z": 51786
+    },
+    {
+      "id": "qb.white.kirstabal",
+      "name": "The White Monastery's house at Kirstabal (Qiblai's white; it runs the latex house)",
+      "faction": "xanadu",
+      "pop": 150,
+      "x": -398000,
+      "z": 66000
+    },
+    {
+      "id": "qb.white.gihon",
+      "name": "The White Monastery's daughter house at Gihon (Qiblai's white)",
+      "faction": "xanadu",
+      "pop": 140,
+      "x": -471160,
+      "z": 77800
+    },
+    {
+      "id": "xan.gihon.violet",
+      "name": "The Violet Storm's daughter house at Gihon (the Tempest's: monks of sword and bow)",
+      "faction": "xanadu",
+      "pop": 140,
+      "x": -470240,
+      "z": 78120
+    },
+    {
+      "id": "devisers.theodiga",
+      "name": "The Rare Devisers: their guild house at Theodiga (the royal licence in scrap and rare artifacts)",
+      "faction": "devisers",
+      "pop": 80,
+      "x": -564000,
+      "z": -68000
+    },
+    {
+      "id": "devisers.thalaba",
+      "name": "The Rare Devisers' house at Thalaba (the Godshearth expeditions)",
+      "faction": "devisers",
+      "pop": 40,
+      "x": -700000,
+      "z": -212000
+    },
+    {
+      "id": "devisers.erehwon",
+      "name": "The Rare Devisers' factor house, Erehwon",
+      "faction": "devisers",
+      "pop": 15,
+      "x": -702000,
+      "z": -100000
+    },
+    {
+      "id": "exp.godshearth",
+      "name": "The Rare Devisers' expedition camp at Godshearth (Thalaba's summer road)",
+      "faction": "devisers",
+      "pop": 150,
+      "x": -704000,
+      "z": -342000
+    },
+    {
+      "id": "dalab.thalaba",
+      "name": "The Dalab mission at Thalaba (the genepriests' house, in Dalab's style)",
+      "faction": "dalab",
+      "pop": 30,
+      "x": -702000,
+      "z": -214000
+    },
+    {
+      "id": "exp.dalab",
+      "name": "The Dalab mission's party at the Grove (Godshearth station 2; hired Thalaba men)",
+      "faction": "dalab",
+      "pop": 40,
+      "x": -710000,
+      "z": -362000
+    },
+    {
+      "id": "tears.gihon",
+      "name": "The Golden Tears: their head house (in Gihon's forbidden city)",
+      "faction": "tears",
+      "pop": 160,
+      "x": -470100,
+      "z": 78240
+    },
+    {
+      "id": "tears.strongwall",
+      "name": "The Golden Tears' court in the Gold March (their forward post, inside Strongwall)",
+      "faction": "tears",
+      "pop": 40,
+      "x": -558000,
+      "z": 142000
+    },
+    {
+      "id": "tears.erehwon",
+      "name": "The Golden Tears' factor house, Erehwon",
+      "faction": "tears",
+      "pop": 30,
+      "x": -700000,
+      "z": -102000
+    },
+    {
+      "id": "exp.rift-gold",
+      "name": "The Golden Tears' armed prospecting camp in Lizard country (the Rift floor; approximate)",
+      "faction": "tears",
+      "pop": 120,
+      "x": -682000,
+      "z": 118000
+    },
+    {
+      "id": "horns.strongbow",
+      "name": "The Brotherhood of the Two Horns: the guild house at the Strongbow gate",
+      "faction": "horns",
+      "pop": 300,
+      "x": -380000,
+      "z": 56000
+    },
+    {
+      "id": "horns.erehwon",
+      "name": "The Two Horns' factor house, Erehwon",
+      "faction": "horns",
+      "pop": 40,
+      "x": -698000,
+      "z": -102000
+    },
+    {
+      "id": "horns.qiblai",
+      "name": "The Two Horns' factor house, Qiblai",
+      "faction": "horns",
+      "pop": 40,
+      "x": -538000,
+      "z": 50000
+    },
+    {
+      "id": "horns.theodiga",
+      "name": "The Two Horns' factor house, Theodiga",
+      "faction": "horns",
+      "pop": 20,
+      "x": -566000,
+      "z": -70000
+    },
+    {
+      "id": "horns.kirstabal",
+      "name": "The Two Horns' factor house, Kirstabal",
+      "faction": "horns",
+      "pop": 20,
+      "x": -404000,
+      "z": 60000
+    },
+    {
+      "id": "horns.pher",
+      "name": "The Two Horns' factor house, Phēr",
+      "faction": "horns",
+      "pop": 20,
+      "x": -696000,
+      "z": -158000
+    },
+    {
+      "id": "horns.thalaba",
+      "name": "The Two Horns' factor house, Thalaba",
+      "faction": "horns",
+      "pop": 20,
+      "x": -704000,
+      "z": -212000
+    },
+    {
+      "id": "sq80bzd7ep",
+      "name": "Longsong",
+      "faction": "order",
+      "pop": 1344,
+      "x": 75760,
+      "z": 104460
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.east",
+      "name": "Shar, the east village",
+      "faction": "order",
+      "pop": 220,
+      "x": 76398,
+      "z": 104877
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.west",
+      "name": "Nub, the west village",
+      "faction": "order",
+      "pop": 220,
+      "x": 74959,
+      "z": 104091
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.herders",
+      "name": "Dzo-ling, the herders' village",
+      "faction": "order",
+      "pop": 145,
+      "x": 75870,
+      "z": 105261
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.lho",
+      "name": "Lho, the south village",
+      "faction": "order",
+      "pop": 240,
+      "x": 75760,
+      "z": 108460
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.jang",
+      "name": "Jang, the north village",
+      "faction": "order",
+      "pop": 240,
+      "x": 75760,
+      "z": 99960
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.dongkar",
+      "name": "Dongkar",
+      "faction": "order",
+      "pop": 240,
+      "x": 80090.13,
+      "z": 101960
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.serpo",
+      "name": "Serpo",
+      "faction": "order",
+      "pop": 240,
+      "x": 80523.14,
+      "z": 107210
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.tsomo",
+      "name": "Tsomo",
+      "faction": "order",
+      "pop": 240,
+      "x": 71429.87,
+      "z": 106960
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.chumig",
+      "name": "Chumig",
+      "faction": "order",
+      "pop": 240,
+      "x": 70996.86,
+      "z": 101710
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.ngonpo",
+      "name": "Ngonpo",
+      "faction": "order",
+      "pop": 240,
+      "x": 83760,
+      "z": 104460
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.ribo",
+      "name": "Ribo",
+      "faction": "order",
+      "pop": 240,
+      "x": 67760,
+      "z": 104460
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.shingkha",
+      "name": "Shingkha",
+      "faction": "order",
+      "pop": 240,
+      "x": 80010,
+      "z": 111821.22
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.nyima",
+      "name": "Nyima",
+      "faction": "order",
+      "pop": 240,
+      "x": 79140.95,
+      "z": 97209.54
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.drokri",
+      "name": "Drok-ri, the high pastures",
+      "faction": "order",
+      "pop": 145,
+      "x": 69660,
+      "z": 94117.7
+    },
+    {
+      "id": "sq80bzd7ep.hamlet.darling",
+      "name": "Dar-ling, the silk and paper village",
+      "faction": "order",
+      "pop": 149,
+      "x": 72760,
+      "z": 109656.15
+    },
+    {
+      "id": "ssinggjar01",
+      "name": "The Singing Gjar",
+      "faction": "order",
+      "pop": 350,
+      "x": 762000,
+      "z": 148000
+    },
+    {
+      "id": "gj.beck",
+      "name": "The Beck Fields",
+      "faction": "order",
+      "pop": 180,
+      "x": 752038.05,
+      "z": 148871.56
+    },
+    {
+      "id": "gj.vein",
+      "name": "The Vein Camp",
+      "faction": "order",
+      "pop": 50,
+      "x": 765163.94,
+      "z": 144269.78
+    },
+    {
+      "id": "smirrorgrange01",
+      "name": "The Mirror Grange",
+      "faction": "order",
+      "pop": 260,
+      "x": 478000,
+      "z": 150000
+    },
+    {
+      "id": "mg.growers",
+      "name": "The grange's growers",
+      "faction": "order",
+      "pop": 200,
+      "x": 476973.94,
+      "z": 152819.08
+    },
+    {
+      "id": "mg.herders",
+      "name": "The graben's herders",
+      "faction": "order",
+      "pop": 145,
+      "x": 483196.15,
+      "z": 153000
+    },
+    {
+      "id": "scaldronhouse01",
+      "name": "The Caldron House",
+      "faction": "order",
+      "pop": 260,
+      "x": 350000,
+      "z": 198000
+    },
+    {
+      "id": "cl.shelf",
+      "name": "The Caldron shelf village",
+      "faction": "order",
+      "pop": 180,
+      "x": 352165.06,
+      "z": 199250
+    },
+    {
+      "id": "s2o8f4p123",
+      "name": "Stair (the crossing's entrepôt, in the Hill arcology's springs' hollow)",
+      "faction": "stair",
+      "pop": 690,
+      "x": -170000,
+      "z": -254000
+    },
+    {
+      "id": "horns.stair",
+      "name": "The Brotherhood of the Two Horns: the guild house at the Stair gate",
+      "faction": "horns",
+      "pop": 60,
+      "x": -169000,
+      "z": -253000
+    },
+    {
+      "id": "scatchkolli01",
+      "name": "Kolli, \"the cold one\": the Getmastarz well (snowmelt at the north fan's toe)",
+      "faction": "getmastarz",
+      "pop": 40,
+      "x": -266000,
+      "z": -404000
+    },
+    {
+      "id": "scatchkolli01.goldanda",
+      "name": "Kolli: the Goldanda well, across the reed bed",
+      "faction": "goldanda",
+      "pop": 40,
+      "x": -265000,
+      "z": -403000
+    },
+    {
+      "id": "scatcharfwai01",
+      "name": "Arfwai, \"halfway\": the Train of Jabal's lined well, by the road to the salt pans",
+      "faction": "train",
+      "pop": 60,
+      "x": -202000,
+      "z": -364000
+    },
+    {
+      "id": "scatchbitta01",
+      "name": "Bitta, \"bitter water\": the brackish well kept by Stair's pens",
+      "faction": "stair",
+      "pop": 40,
+      "x": -206000,
+      "z": -228000
+    },
+    {
+      "id": "scatchlasso01",
+      "name": "Lasso, \"the last water\": the Yuni Merchants' Guild's well, 4 km from the Rīfar al-Layl",
+      "faction": "yuniguild",
+      "pop": 50,
+      "x": -216000,
+      "z": -190000
+    },
+    {
+      "id": "scatchlasso01.geo",
+      "name": "Lasso: the Geomancers' well and pens",
+      "faction": "geomancer",
+      "pop": 50,
+      "x": -215000,
+      "z": -189000
+    },
+    {
+      "id": "svhmyhf33w",
+      "name": "Ṣalṭ al-Bān, the Catch salt works (the Train of Jabal's pans)",
+      "faction": "train",
+      "pop": 120,
+      "x": -222000,
+      "z": -282000
+    },
+    {
+      "id": "godsgate.babalhawa",
+      "name": "Bab al-Hawa, the Vent-Shaft Caravanserai (the Godsgate's only safe night)",
+      "faction": "stair",
+      "pop": 120,
+      "x": -328000,
+      "z": -622000
+    },
+    {
+      "id": "twins.sinter",
+      "name": "Sinter-Gate (Bāb al-Bukhār): Route B's south gate, the Brotherhood's south-west toll house",
+      "faction": "horns",
+      "pop": 20,
+      "x": -390000,
+      "z": -130000
+    },
+    {
+      "id": "twins.kettle",
+      "name": "Mud-Kettle Hollow (a maar crater of mud pots)",
+      "faction": "horns",
+      "pop": 10,
+      "x": -372000,
+      "z": -160000
+    },
+    {
+      "id": "twins.brazier",
+      "name": "The Brazier (Al-Miǧmarah): the mid-pass crossroads and the Shrine of the Split Horn",
+      "faction": "horns",
+      "pop": 30,
+      "x": -350000,
+      "z": -180000
+    },
+    {
+      "id": "twins.tarn",
+      "name": "Brimstone-Tarn (a sulfur tarn)",
+      "faction": "horns",
+      "pop": 10,
+      "x": -320000,
+      "z": -192000
+    },
+    {
+      "id": "twins.lookout",
+      "name": "Catch-Lookout Spring (where caravans wash the alkali from their eyes)",
+      "faction": "horns",
+      "pop": 20,
+      "x": -270000,
+      "z": -214000
+    },
+    {
+      "id": "twins.hall",
+      "name": "The Hall of the Tally-Marks (Route A's overnight cistern in tube A3)",
+      "faction": "horns",
+      "pop": 15,
+      "x": -354000,
+      "z": -210000
+    },
+    {
+      "id": "sttkxo9ndy",
+      "name": "The White Gills Hermitage (the History Monks' house in the White pipe field; it doubles as a caravan stop)",
+      "faction": "order",
+      "pop": 15,
+      "x": -352000,
+      "z": -278000
+    },
+    {
+      "id": "sa5o6dvjdv",
+      "name": "Jabal, the Sheikhdom's seat and the Train of Jabal's home",
+      "faction": "jabal",
+      "pop": 15000,
+      "x": 68000,
+      "z": -840000
+    },
+    {
+      "id": "slw9dufqfs",
+      "name": "Mantis, the Bowl's second city in its green pocket (an Iziz holding under Izani merchant houses)",
+      "faction": "mantishouses",
+      "pop": 15000,
+      "x": -156000,
+      "z": -810000
+    },
+    {
+      "id": "s0zgu7u6yb",
+      "name": "Solta, the Train of Jabal's Bowl salt works by the great salt lake",
+      "faction": "train",
+      "pop": 400,
+      "x": -44000,
+      "z": -838000
+    },
+    {
+      "id": "skz25tuq0w",
+      "name": "Eidolon: Iziz's garrison and caravan town round the refurbished Arckibuz on the north road (settlements/eidolon/PLAN.md; Arcbeam moved to the arachnoid canyons, 2026-11-25)",
+      "faction": "iziz",
+      "pop": 10000,
+      "x": -350000,
+      "z": -1022000
+    },
+    {
+      "id": "scyeauyek7",
+      "name": "Parabola, the Bowl arcology and the north road's mustering ground",
+      "faction": "iziz",
+      "pop": 450,
+      "x": -442000,
+      "z": -766000
+    },
+    {
+      "id": "sq11desertw7",
+      "name": "Esper, the walled town and caravan stop on the Bruk cedra",
+      "faction": "iziz",
+      "pop": 800,
+      "x": -308000,
+      "z": -968000
+    },
+    {
+      "id": "sa5o6dvjdv.ring",
+      "name": "Jabal's countryside",
+      "faction": "jabal",
+      "pop": 9500,
+      "x": 80000,
+      "z": -828000
+    },
+    {
+      "id": "slw9dufqfs.ring",
+      "name": "Mantis's countryside",
+      "faction": "mantishouses",
+      "pop": 9000,
+      "x": -144000,
+      "z": -798000
+    },
+    {
+      "id": "skz25tuq0w.ring",
+      "name": "Eidolon: Iziz's garrison and caravan town round the refurbished Arckibuz on the north road (settlements/eidolon/PLAN.md; Arcbeam moved to the arachnoid canyons's countryside",
+      "faction": "iziz",
+      "pop": 6000,
+      "x": -338000,
+      "z": -1010000
+    },
+    {
+      "id": "sa5o6dvjdv:dasri:1",
+      "name": "the Bani Ghubar (a Dasri band of the Bowl)",
+      "faction": "jabal",
+      "pop": 58,
+      "x": 16000,
+      "z": -894000
+    },
+    {
+      "id": "sa5o6dvjdv:dasri:2",
+      "name": "the Bani Sabkha (a Dasri band of the Bowl)",
+      "faction": "jabal",
+      "pop": 66,
+      "x": -6000,
+      "z": -828000
+    },
+    {
+      "id": "sa5o6dvjdv:dasri:3",
+      "name": "the Bani Rakhm (a Dasri band of the Bowl)",
+      "faction": "jabal",
+      "pop": 67,
+      "x": -38000,
+      "z": -804000
+    },
+    {
+      "id": "sa5o6dvjdv:dasri:4",
+      "name": "the Bani Thalj (a Dasri band of the Bowl)",
+      "faction": "jabal",
+      "pop": 58,
+      "x": 104000,
+      "z": -846000
+    },
+    {
+      "id": "sz85a8i5js",
+      "name": "Ranger HQ, the Yuni Emirate's Stalker-watch on Lake Vapora",
+      "faction": "yunicrown",
+      "pop": 500,
+      "x": 458000,
+      "z": -654000
+    },
+    {
+      "id": "gate.w1",
+      "name": "Wayhouse 1, the west trunk (90 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 422000,
+      "z": -738000
+    },
+    {
+      "id": "gate.w2",
+      "name": "Wayhouse 2, the west trunk (179 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 396000,
+      "z": -804000
+    },
+    {
+      "id": "gate.w3",
+      "name": "Wayhouse 3, the west trunk (269 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 362000,
+      "z": -880000
+    },
+    {
+      "id": "gate.w4",
+      "name": "Wayhouse 4, the west trunk (358 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 306000,
+      "z": -940000
+    },
+    {
+      "id": "gate.w5",
+      "name": "Wayhouse 5, the west trunk (448 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 224000,
+      "z": -958000
+    },
+    {
+      "id": "gate.e1",
+      "name": "The High Wayhouse, the east trunk (89 km out, the trunk's summit)",
+      "faction": "yunicrown",
+      "pop": 10,
+      "x": 542000,
+      "z": -676000
+    },
+    {
+      "id": "gate.ne1",
+      "name": "Wayhouse, the north-east branch beyond the fork",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 626000,
+      "z": -688000
+    },
+    {
+      "id": "gate.ne2",
+      "name": "The Loom Wayhouse, the north-east branch's last (272 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 636000,
+      "z": -768000
+    },
+    {
+      "id": "gate.se1",
+      "name": "Wayhouse, the south-east branch beyond the fork",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 628000,
+      "z": -598000
+    },
+    {
+      "id": "gate.se2",
+      "name": "The Slabfield Wayhouse, the south-east branch's last (357 km out)",
+      "faction": "yunicrown",
+      "pop": 8,
+      "x": 636000,
+      "z": -512000
+    },
+    {
+      "id": "crown.yuni",
+      "name": "The Yuni valley (the Emirate's own country, off this map)",
+      "faction": "yunicrown",
+      "pop": 0,
+      "x": 144000,
+      "z": -960000
+    },
+    {
+      "id": "wr.blakhed",
+      "name": "Blakhed (the rim's market town at the Blak Riba head, with its four river steadings)",
+      "faction": "fellgang",
+      "pop": 4850,
+      "x": -1500000,
+      "z": -338000
+    },
+    {
+      "id": "wr.stairhead",
+      "name": "The Stairhead (the Stairmen's ward and gin-wheel hoists at the falls' lip)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1484000,
+      "z": -352000
+    },
+    {
+      "id": "dalab.blakhed",
+      "name": "Dalab's mission at Blakhed and toll post at the Stairhead",
+      "faction": "dalab",
+      "pop": 160,
+      "x": -1483600,
+      "z": -352400
+    },
+    {
+      "id": "tears.blakhed",
+      "name": "The Golden Tears' mission at Blakhed (the Great Caravan escort's western compound)",
+      "faction": "tears",
+      "pop": 150,
+      "x": -1498880,
+      "z": -337640
+    },
+    {
+      "id": "bk.h.highgarth",
+      "name": "Highgarth (Fellgang farming hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1504000,
+      "z": -354000
+    },
+    {
+      "id": "bk.h.beckfoot",
+      "name": "Beckfoot (Fellgang farming hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1496000,
+      "z": -352000
+    },
+    {
+      "id": "bk.h.pondhead",
+      "name": "Pondhead (Fellgang ice hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1480000,
+      "z": -344000
+    },
+    {
+      "id": "bk.h.fallsfield",
+      "name": "Fallsfield (Fellgang farming hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1482000,
+      "z": -342000
+    },
+    {
+      "id": "bk.h.cragfold",
+      "name": "Cragfold (Fellgang ranch hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1484000,
+      "z": -330000
+    },
+    {
+      "id": "bk.h.hayfell",
+      "name": "Hayfell (Fellgang ranch hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1492000,
+      "z": -316000
+    },
+    {
+      "id": "bk.h.slatebank",
+      "name": "Slatebank (Fellgang quarry hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1496000,
+      "z": -320000
+    },
+    {
+      "id": "bk.h.highbyre",
+      "name": "Highbyre (Fellgang ranch hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1506000,
+      "z": -326000
+    },
+    {
+      "id": "bk.h.peatmoss",
+      "name": "Peatmoss (Fellgang farming hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1514000,
+      "z": -332000
+    },
+    {
+      "id": "bk.h.coldwater",
+      "name": "Coldwater (Fellgang ice hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1522000,
+      "z": -342000
+    },
+    {
+      "id": "bk.h.drovers-rest",
+      "name": "Drovers' Rest (Fellgang ranch hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1518000,
+      "z": -354000
+    },
+    {
+      "id": "bk.h.tarnside",
+      "name": "Tarnside (Fellgang farming hamlet)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1514000,
+      "z": -356000
+    },
+    {
+      "id": "wr.nulab",
+      "name": "Nulab (Dalab's lake city at the gorge stair's foot)",
+      "faction": "dalab",
+      "pop": 10000,
+      "x": -1496000,
+      "z": -420000
+    },
+    {
+      "id": "wr.drovers",
+      "name": "The western Fellgang drovers and the high salt basins",
+      "faction": "fellgang",
+      "pop": 300,
+      "x": -1596000,
+      "z": -462000
+    },
+    {
+      "id": "wr.icecutters",
+      "name": "The Ice-cutters on the frozen south-rim lake",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1442000,
+      "z": -96000
+    },
+    {
+      "id": "wr.fowlers",
+      "name": "The Fowlers on the north rim's cliffs",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1240000,
+      "z": -344000
+    },
+    {
+      "id": "wr.fells",
+      "name": "The Fellgang fells (scattered shielings, moor-sponge peat banks and upland steadings)",
+      "faction": "fellgang",
+      "pop": 3050,
+      "x": -1546000,
+      "z": -302000
+    },
+    {
+      "id": "wr.passkeepers",
+      "name": "The Pass-keepers at the Gould Riba ford and Copper Pass",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1678000,
+      "z": -614000
+    },
+    {
+      "id": "wr.coppersmiths",
+      "name": "The Coppersmiths by the Copper Glacier skarn",
+      "faction": "fellgang",
+      "pop": 200,
+      "x": -1730000,
+      "z": -658000
+    },
+    {
+      "id": "wr.goldcamp",
+      "name": "The Fellgang gold camp on the south-west rim (s08nld4zx3, worked in summer)",
+      "faction": "fellgang",
+      "pop": 150,
+      "x": -1506000,
+      "z": -242000
+    },
+    {
+      "id": "wr.wildcat",
+      "name": "Wildcat (the Fellgang-Kimr raiding band's scrap pueblo, syz1ps04fa)",
+      "faction": "wildcat",
+      "pop": 400,
+      "x": -1528000,
+      "z": -232000
+    },
+    {
+      "id": "wr.barricade",
+      "name": "Barricade (the Fellgang-Kimr pass fort watching the Firebliss approach)",
+      "faction": "wildcat",
+      "pop": 150,
+      "x": -1658000,
+      "z": -546000
+    },
+    {
+      "id": "gate.kimr",
+      "name": "The Hall of Heroes and the Kimr pueblos of the Labyrinth",
+      "faction": "kimr",
+      "pop": 1000,
+      "x": -1652000,
+      "z": -190000
+    },
+    {
+      "id": "wr.travellers",
+      "name": "The Travellers (the Fellgang road clans wintering at Blakhed's Winterings)",
+      "faction": "fellgang",
+      "pop": 650,
+      "x": -1500200,
+      "z": -337600
+    },
+    {
+      "id": "wr.kradz",
+      "name": "The Kradz (the underground-margin Traveller clan at the western Hearth vent caves)",
+      "faction": "fellgang",
+      "pop": 100,
+      "x": -1522000,
+      "z": -362000
+    },
+    {
+      "id": "tg.twenny",
+      "name": "Loj Twenny (the km 218 junction hold and Great Shaft foot, spbzmhdqqd)",
+      "faction": "tungang",
+      "pop": 2000,
+      "x": -1492000,
+      "z": -606000
+    },
+    {
+      "id": "tg.hearth",
+      "name": "The Hearth Hold (the hypogene cavern hold under the Hearth field)",
+      "faction": "tungang",
+      "pop": 2000,
+      "x": -1332000,
+      "z": -338000
+    },
+    {
+      "id": "tg.fower",
+      "name": "Loj Fower (the Tungang lift-hold operating Ledge's 1.3 km cliff lifts)",
+      "faction": "tungang",
+      "pop": 1500,
+      "x": -1507000,
+      "z": -477000
+    },
+    {
+      "id": "tg.saltpeter",
+      "name": "The Tungang cave saltpeter works (s4i2tk5zvf)",
+      "faction": "tungang",
+      "pop": 150,
+      "x": -1398000,
+      "z": -628000
+    },
+    {
+      "id": "wr.basin",
+      "name": "The Great Lake Basin (50,000 rural shore farms, fisheries and gene estates)",
+      "faction": "dalab",
+      "pop": 50000,
+      "x": -1492000,
+      "z": -442000
+    },
+    {
+      "id": "dalab.skarn",
+      "name": "Dalab's skarn mining hamlet (65 km WSW of Nulab, copper 240 and iron 210)",
+      "faction": "dalab",
+      "pop": 400,
+      "x": -1550000,
+      "z": -384000
+    },
+    {
+      "id": "dalab.ledge",
+      "name": "Ledge (Dalab's cliff-edge arcology and gene bank above the lake, sxyznayzgc)",
+      "faction": "dalab",
+      "pop": 10000,
+      "x": -1508000,
+      "z": -478000
+    },
+    {
+      "id": "dalab.shelf",
+      "name": "Shelf and Dalab's northern heartland gateway",
+      "faction": "dalab",
+      "pop": 2500,
+      "x": -1406000,
+      "z": -728000
+    },
+    {
+      "id": "basilisk",
+      "name": "Basilisk, the stone capital at the eastern sea",
+      "faction": "lizardmen",
+      "pop": 30000,
+      "x": -848800,
+      "z": 56500
+    },
+    {
+      "id": "tuatara",
+      "name": "Tuatara, on the volcanic savanna above the eastern sea",
+      "faction": "lizardmen",
+      "pop": 3000,
+      "x": -746000,
+      "z": -30000
+    },
+    {
+      "id": "komodo",
+      "name": "Komodo, at the eastern sea's far end",
+      "faction": "lizardmen",
+      "pop": 3000,
+      "x": -652000,
+      "z": 96000
+    },
+    {
+      "id": "gila",
+      "name": "Gila, the salt village on its lake",
+      "faction": "lizardmen",
+      "pop": 3000,
+      "x": -1076000,
+      "z": -168000
+    },
+    {
+      "id": "iguana",
+      "name": "Iguana, the granary town on the Pile's plateau",
+      "faction": "lizardmen",
+      "pop": 3000,
+      "x": -956000,
+      "z": 0
+    },
+    {
+      "id": "skink",
+      "name": "Skink, the salt village under the Pile",
+      "faction": "lizardmen",
+      "pop": 1500,
+      "x": -1000000,
+      "z": -96000
+    },
+    {
+      "id": "tubes",
+      "name": "The Tubes, the Rift line's ruined cavern",
+      "faction": "lizardmen",
+      "pop": 1000,
+      "x": -1166000,
+      "z": -44000
+    },
+    {
+      "id": "warrens-e1",
+      "name": "The Basilisk sabkha and south-strand warrens",
+      "faction": "lizardmen",
+      "pop": 6500,
+      "x": -834000,
+      "z": 72000
+    },
+    {
+      "id": "warrens-e2",
+      "name": "The Tuatara volcanic-savanna warrens",
+      "faction": "lizardmen",
+      "pop": 4500,
+      "x": -758000,
+      "z": -10000
+    },
+    {
+      "id": "warrens-e3",
+      "name": "The Komodo and cataract-shore warrens",
+      "faction": "lizardmen",
+      "pop": 3500,
+      "x": -666000,
+      "z": 78000
+    },
+    {
+      "id": "warrens-e4",
+      "name": "The north-strand and battery-coast warrens",
+      "faction": "lizardmen",
+      "pop": 3500,
+      "x": -826000,
+      "z": 20000
+    },
+    {
+      "id": "warrens-w1",
+      "name": "The Pile-plateau and beck-rim warrens",
+      "faction": "lizardmen",
+      "pop": 3500,
+      "x": -946000,
+      "z": 18000
+    },
+    {
+      "id": "warrens-w2",
+      "name": "The Gila salt-basin and Skink-corridor warrens",
+      "faction": "lizardmen",
+      "pop": 4000,
+      "x": -1054000,
+      "z": -154000
+    },
+    {
+      "id": "warrens-w3",
+      "name": "The Tkyoob-bench and Tubes-mouth warrens",
+      "faction": "lizardmen",
+      "pop": 2500,
+      "x": -1146000,
+      "z": -30000
+    },
+    {
+      "id": "warrens-w4",
+      "name": "The south-sea return-apron warrens",
+      "faction": "lizardmen",
+      "pop": 2000,
+      "x": -1060000,
+      "z": 6000
+    },
+    {
+      "id": "reliquary-west",
+      "name": "The west reliquary, on the south shore of Gila's spit",
+      "faction": "lizardmen",
+      "pop": 0,
+      "x": -1078200,
+      "z": -164600
+    },
+    {
+      "id": "reliquary-east",
+      "name": "The east reliquary, on the eastern sea's strand",
+      "faction": "lizardmen",
+      "pop": 0,
+      "x": -802000,
+      "z": 18000
+    }
+  ],
+  "roads": [
+    {
+      "id": "road.march.w",
+      "from": "s57bkv9741",
+      "to": "march.w",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.march.s",
+      "from": "s57bkv9741",
+      "to": "march.s",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.march.e",
+      "from": "s57bkv9741",
+      "to": "march.e",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-beacon",
+      "from": "s57bkv9741",
+      "to": "xan.beacon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.alph-head",
+      "from": "lk.alph-head",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.hot-bath",
+      "from": "lk.hot-bath",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.tea-terraces",
+      "from": "lk.tea-terraces",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.pottery",
+      "from": "lk.pottery",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.saffron",
+      "from": "lk.saffron",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.weaver",
+      "from": "lk.weaver",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.boatyard",
+      "from": "lk.boatyard",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.garden",
+      "from": "lk.garden",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.quarry",
+      "from": "lk.quarry",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.orchard",
+      "from": "lk.orchard",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.lotus",
+      "from": "lk.lotus",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.fish-market",
+      "from": "lk.fish-market",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.stack",
+      "from": "lk.stack",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.hive",
+      "from": "lk.hive",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.mulberry",
+      "from": "lk.mulberry",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.net",
+      "from": "lk.net",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.cocoa",
+      "from": "lk.cocoa",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.mouth",
+      "from": "lk.mouth",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.old-thalaba",
+      "from": "lk.old-thalaba",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.dyer",
+      "from": "lk.dyer",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.great-isle",
+      "from": "lk.great-isle",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.great-isle-west",
+      "from": "lk.great-isle-west",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.great-isle-north",
+      "from": "lk.great-isle-north",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.great-isle-east",
+      "from": "lk.great-isle-east",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.bay-isle",
+      "from": "lk.bay-isle",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.west-isle",
+      "from": "lk.west-isle",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.east-isle",
+      "from": "lk.east-isle",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.sekrid",
+      "from": "ll.sekrid",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.phishari",
+      "from": "ll.phishari",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.kako-bagh",
+      "from": "ll.kako-bagh",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.rid",
+      "from": "ll.rid",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.landing",
+      "from": "ll.landing",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.timbar",
+      "from": "ll.timbar",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.rais-teras",
+      "from": "ll.rais-teras",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lowerlake.kattal",
+      "from": "ll.kattal",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.gihon-opalford",
+      "from": "xan.gihon",
+      "to": "sopalford01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-eye",
+      "from": "s57bkv9741",
+      "to": "xan.flashingeye",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.eye-tea",
+      "from": "lk.tea-terraces",
+      "to": "xan.flashingeye",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lake.cross",
+      "from": "s57bkv9741",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.farm-1",
+      "from": "s57bkv9741.hamlet.farm-1",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.farm-2",
+      "from": "s57bkv9741.hamlet.farm-2",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.farm-3",
+      "from": "s57bkv9741.hamlet.farm-3",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.farm-4",
+      "from": "s57bkv9741.hamlet.farm-4",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.farm-5",
+      "from": "s57bkv9741.hamlet.farm-5",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.s57bkv9741.hamlet.ranch-1",
+      "from": "s57bkv9741.hamlet.ranch-1",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.farm-1",
+      "from": "skm4jjo2vl.hamlet.farm-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-2",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-3",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-4",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-5",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-6",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-7",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-dairy-1",
+      "from": "skm4jjo2vl.hamlet.crimson-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-8",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-dairy-2",
+      "from": "skm4jjo2vl.hamlet.crimson-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-9",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-apiary-1",
+      "from": "skm4jjo2vl.hamlet.crimson-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-apiary-2",
+      "from": "skm4jjo2vl.hamlet.crimson-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-farming-10",
+      "from": "skm4jjo2vl.hamlet.crimson-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-apiary-3",
+      "from": "skm4jjo2vl.hamlet.crimson-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.crimson-dairy-3",
+      "from": "skm4jjo2vl.hamlet.crimson-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-1",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-2",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-3",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-4",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-5",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-6",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-7",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-dairy-1",
+      "from": "skm4jjo2vl.hamlet.saffron-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-8",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-dairy-2",
+      "from": "skm4jjo2vl.hamlet.saffron-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-9",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-apiary-1",
+      "from": "skm4jjo2vl.hamlet.saffron-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-apiary-2",
+      "from": "skm4jjo2vl.hamlet.saffron-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-farming-10",
+      "from": "skm4jjo2vl.hamlet.saffron-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-apiary-3",
+      "from": "skm4jjo2vl.hamlet.saffron-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.saffron-dairy-3",
+      "from": "skm4jjo2vl.hamlet.saffron-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-1",
+      "from": "skm4jjo2vl.hamlet.gold-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-2",
+      "from": "skm4jjo2vl.hamlet.gold-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-3",
+      "from": "skm4jjo2vl.hamlet.gold-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-4",
+      "from": "skm4jjo2vl.hamlet.gold-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-5",
+      "from": "skm4jjo2vl.hamlet.gold-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-6",
+      "from": "skm4jjo2vl.hamlet.gold-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-7",
+      "from": "skm4jjo2vl.hamlet.gold-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-dairy-1",
+      "from": "skm4jjo2vl.hamlet.gold-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-8",
+      "from": "skm4jjo2vl.hamlet.gold-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-dairy-2",
+      "from": "skm4jjo2vl.hamlet.gold-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-9",
+      "from": "skm4jjo2vl.hamlet.gold-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-apiary-1",
+      "from": "skm4jjo2vl.hamlet.gold-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-apiary-2",
+      "from": "skm4jjo2vl.hamlet.gold-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-farming-10",
+      "from": "skm4jjo2vl.hamlet.gold-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-apiary-3",
+      "from": "skm4jjo2vl.hamlet.gold-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.gold-dairy-3",
+      "from": "skm4jjo2vl.hamlet.gold-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-1",
+      "from": "skm4jjo2vl.hamlet.green-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-2",
+      "from": "skm4jjo2vl.hamlet.green-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-3",
+      "from": "skm4jjo2vl.hamlet.green-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-4",
+      "from": "skm4jjo2vl.hamlet.green-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-5",
+      "from": "skm4jjo2vl.hamlet.green-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-6",
+      "from": "skm4jjo2vl.hamlet.green-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-7",
+      "from": "skm4jjo2vl.hamlet.green-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-dairy-1",
+      "from": "skm4jjo2vl.hamlet.green-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-8",
+      "from": "skm4jjo2vl.hamlet.green-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-dairy-2",
+      "from": "skm4jjo2vl.hamlet.green-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-9",
+      "from": "skm4jjo2vl.hamlet.green-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-apiary-1",
+      "from": "skm4jjo2vl.hamlet.green-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-apiary-2",
+      "from": "skm4jjo2vl.hamlet.green-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-farming-10",
+      "from": "skm4jjo2vl.hamlet.green-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-apiary-3",
+      "from": "skm4jjo2vl.hamlet.green-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.green-dairy-3",
+      "from": "skm4jjo2vl.hamlet.green-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-1",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-2",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-3",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-4",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-5",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-6",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-7",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-dairy-1",
+      "from": "skm4jjo2vl.hamlet.turquoise-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-8",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-dairy-2",
+      "from": "skm4jjo2vl.hamlet.turquoise-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-9",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-apiary-1",
+      "from": "skm4jjo2vl.hamlet.turquoise-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-apiary-2",
+      "from": "skm4jjo2vl.hamlet.turquoise-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-farming-10",
+      "from": "skm4jjo2vl.hamlet.turquoise-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-apiary-3",
+      "from": "skm4jjo2vl.hamlet.turquoise-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.turquoise-dairy-3",
+      "from": "skm4jjo2vl.hamlet.turquoise-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-1",
+      "from": "skm4jjo2vl.hamlet.blue-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-2",
+      "from": "skm4jjo2vl.hamlet.blue-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-3",
+      "from": "skm4jjo2vl.hamlet.blue-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-4",
+      "from": "skm4jjo2vl.hamlet.blue-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-5",
+      "from": "skm4jjo2vl.hamlet.blue-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-6",
+      "from": "skm4jjo2vl.hamlet.blue-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-7",
+      "from": "skm4jjo2vl.hamlet.blue-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-dairy-1",
+      "from": "skm4jjo2vl.hamlet.blue-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-8",
+      "from": "skm4jjo2vl.hamlet.blue-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-dairy-2",
+      "from": "skm4jjo2vl.hamlet.blue-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-9",
+      "from": "skm4jjo2vl.hamlet.blue-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-apiary-1",
+      "from": "skm4jjo2vl.hamlet.blue-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-apiary-2",
+      "from": "skm4jjo2vl.hamlet.blue-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-farming-10",
+      "from": "skm4jjo2vl.hamlet.blue-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-apiary-3",
+      "from": "skm4jjo2vl.hamlet.blue-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.blue-dairy-3",
+      "from": "skm4jjo2vl.hamlet.blue-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-1",
+      "from": "skm4jjo2vl.hamlet.violet-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-2",
+      "from": "skm4jjo2vl.hamlet.violet-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-3",
+      "from": "skm4jjo2vl.hamlet.violet-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-4",
+      "from": "skm4jjo2vl.hamlet.violet-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-5",
+      "from": "skm4jjo2vl.hamlet.violet-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-6",
+      "from": "skm4jjo2vl.hamlet.violet-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-7",
+      "from": "skm4jjo2vl.hamlet.violet-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-dairy-1",
+      "from": "skm4jjo2vl.hamlet.violet-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-8",
+      "from": "skm4jjo2vl.hamlet.violet-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-dairy-2",
+      "from": "skm4jjo2vl.hamlet.violet-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-9",
+      "from": "skm4jjo2vl.hamlet.violet-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-apiary-1",
+      "from": "skm4jjo2vl.hamlet.violet-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-apiary-2",
+      "from": "skm4jjo2vl.hamlet.violet-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-farming-10",
+      "from": "skm4jjo2vl.hamlet.violet-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-apiary-3",
+      "from": "skm4jjo2vl.hamlet.violet-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.violet-dairy-3",
+      "from": "skm4jjo2vl.hamlet.violet-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-1",
+      "from": "skm4jjo2vl.hamlet.white-farming-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-2",
+      "from": "skm4jjo2vl.hamlet.white-farming-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-3",
+      "from": "skm4jjo2vl.hamlet.white-farming-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-4",
+      "from": "skm4jjo2vl.hamlet.white-farming-4",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-5",
+      "from": "skm4jjo2vl.hamlet.white-farming-5",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-6",
+      "from": "skm4jjo2vl.hamlet.white-farming-6",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-7",
+      "from": "skm4jjo2vl.hamlet.white-farming-7",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-dairy-1",
+      "from": "skm4jjo2vl.hamlet.white-dairy-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-8",
+      "from": "skm4jjo2vl.hamlet.white-farming-8",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-dairy-2",
+      "from": "skm4jjo2vl.hamlet.white-dairy-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-9",
+      "from": "skm4jjo2vl.hamlet.white-farming-9",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-apiary-1",
+      "from": "skm4jjo2vl.hamlet.white-apiary-1",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-apiary-2",
+      "from": "skm4jjo2vl.hamlet.white-apiary-2",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-farming-10",
+      "from": "skm4jjo2vl.hamlet.white-farming-10",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-apiary-3",
+      "from": "skm4jjo2vl.hamlet.white-apiary-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.skm4jjo2vl.hamlet.white-dairy-3",
+      "from": "skm4jjo2vl.hamlet.white-dairy-3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-1",
+      "from": "xan.pher.hamlet.farm-1",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-2",
+      "from": "xan.pher.hamlet.farm-2",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-3",
+      "from": "xan.pher.hamlet.farm-3",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-4",
+      "from": "xan.pher.hamlet.farm-4",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-5",
+      "from": "xan.pher.hamlet.farm-5",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.xan.pher.hamlet.farm-6",
+      "from": "xan.pher.hamlet.farm-6",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.shvo49k0y2.hamlet.bridj",
+      "from": "shvo49k0y2.hamlet.bridj",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.shvo49k0y2.hamlet.bench-1",
+      "from": "shvo49k0y2.hamlet.bench-1",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.shvo49k0y2.hamlet.bench-2",
+      "from": "shvo49k0y2.hamlet.bench-2",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.slaitwal0001.hamlet.farm-1",
+      "from": "slaitwal0001.hamlet.farm-1",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.slaitwal0001.hamlet.farm-2",
+      "from": "slaitwal0001.hamlet.farm-2",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.slaitwal0001.hamlet.farm-3",
+      "from": "slaitwal0001.hamlet.farm-3",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.slaitwal0001.hamlet.ranch-1",
+      "from": "slaitwal0001.hamlet.ranch-1",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.ks.ring.mil",
+      "from": "ks.ring.mil",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.ks.ring.kanal",
+      "from": "ks.ring.kanal",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.ks.ring.grenz",
+      "from": "ks.ring.grenz",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.ks.ring.baiyar",
+      "from": "ks.ring.baiyar",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gh.ring.padi",
+      "from": "gh.ring.padi",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gh.ring.barli",
+      "from": "gh.ring.barli",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gh.ring.binz",
+      "from": "gh.ring.binz",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gh.ring.ots",
+      "from": "gh.ring.ots",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gh.ring.bulak",
+      "from": "gh.ring.bulak",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.alph.weyar",
+      "from": "alph.weyar",
+      "to": "ll.landing",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.alph.medo",
+      "from": "alph.medo",
+      "to": "ll.landing",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.alph.gorj",
+      "from": "alph.gorj",
+      "to": "ll.landing",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.alph.hil-ti",
+      "from": "alph.hil-ti",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.alph.pheri",
+      "from": "alph.pheri",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-qb",
+      "from": "s57bkv9741",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-th",
+      "from": "s57bkv9741",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.qb-th",
+      "from": "skm4jjo2vl",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.qb-sw",
+      "from": "skm4jjo2vl",
+      "to": "sxan7r1sln",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.qb-ks",
+      "from": "skm4jjo2vl",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.ks-sb",
+      "from": "sl758m2396",
+      "to": "sfgtxw10kr",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.sw-gold",
+      "from": "sxan7r1sln",
+      "to": "smgxtultfq",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.sw-tempest",
+      "from": "sxan7r1sln",
+      "to": "xan.tempest",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "mine.gold",
+      "from": "smgxtultfq",
+      "to": "sxan7r1sln",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "mine.opal",
+      "from": "sjuarjbku0",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.lw-gh",
+      "from": "slaitwal0001",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.sw-gh",
+      "from": "sxan7r1sln",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.gh-qb",
+      "from": "skm4jjo2vl",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.gh-fort",
+      "from": "xan.gihon",
+      "to": "xan.gihon.fort",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "treasury.gihon",
+      "from": "xan.gihon.fort",
+      "to": "xan.citadel",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "treasury.gihon.opal",
+      "from": "xan.gihon.fort",
+      "to": "xan.citadel",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.sw-er",
+      "from": "sxan7r1sln",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-cit",
+      "from": "s57bkv9741",
+      "to": "xan.citadel",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.er-dome",
+      "from": "s57bkv9741",
+      "to": "xan.dome",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p1",
+      "from": "prov.p1",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p2",
+      "from": "prov.p2",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p3",
+      "from": "prov.p3",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p4",
+      "from": "prov.p4",
+      "to": "sxan7r1sln",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p5",
+      "from": "prov.p5",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p6",
+      "from": "prov.p6",
+      "to": "slaitwal0001",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p7",
+      "from": "prov.p7",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p8",
+      "from": "prov.p8",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "caravan.great",
+      "from": "dalab.shelf",
+      "to": "wr.nulab",
+      "stops": [
+        "dalab.shelf",
+        "s57bkv9741",
+        "s4zvgepuru",
+        "skm4jjo2vl",
+        "s57bkv9741",
+        "wr.blakhed",
+        "wr.nulab"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "road.pher-thalaba",
+      "from": "xan.pher",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "round.south-east",
+      "from": "s57bkv9741",
+      "to": "lk.alph-head",
+      "stops": [
+        "s57bkv9741",
+        "lk.boatyard",
+        "lk.weaver",
+        "lk.saffron",
+        "lk.pottery",
+        "lk.tea-terraces",
+        "lk.hot-bath",
+        "lk.alph-head"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "round.west",
+      "from": "s57bkv9741",
+      "to": "lk.stack",
+      "stops": [
+        "s57bkv9741",
+        "lk.garden",
+        "lk.quarry",
+        "lk.orchard",
+        "lk.lotus",
+        "lk.fish-market",
+        "lk.stack"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "round.north-west",
+      "from": "xan.pher",
+      "to": "lk.hive",
+      "stops": [
+        "xan.pher",
+        "lk.cocoa",
+        "lk.net",
+        "lk.mulberry",
+        "lk.hive"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "round.north-east",
+      "from": "xan.pher",
+      "to": "lk.dyer",
+      "stops": [
+        "xan.pher",
+        "lk.mouth",
+        "lk.old-thalaba",
+        "lk.dyer"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "round.lower-north",
+      "from": "sl758m2396",
+      "to": "ll.landing",
+      "stops": [
+        "sl758m2396",
+        "ll.sekrid",
+        "ll.phishari",
+        "ll.kako-bagh",
+        "ll.rid",
+        "ll.landing"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "round.lower-south",
+      "from": "sl758m2396",
+      "to": "ll.timbar",
+      "stops": [
+        "sl758m2396",
+        "ll.kattal",
+        "ll.rais-teras",
+        "xan.gihon",
+        "ll.timbar"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "oil.qiblai",
+      "from": "geo.oilfield",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.council",
+      "from": "geo.oilfield",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.s57bkv9741",
+      "from": "geo.oilfield",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.s4zvgepuru",
+      "from": "geo.oilfield",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.sl758m2396",
+      "from": "geo.oilfield",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.sfgtxw10kr",
+      "from": "geo.oilfield",
+      "to": "sfgtxw10kr",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.xan.pher",
+      "from": "geo.oilfield",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.march.e",
+      "from": "geo.oilfield",
+      "to": "march.e",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "oil.licence.xan.gihon",
+      "from": "geo.oilfield",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "yuni.sell.mission",
+      "from": "yuni.mission",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.viridian",
+      "from": "qb.viridian",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "order.sell.order",
+      "from": "qb.order",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "xanadu.sell.white",
+      "from": "qb.white.kirstabal",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.prov.p5.latex",
+      "from": "prov.p5",
+      "to": "qb.white.kirstabal",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "white.opium",
+      "from": "qb.white.kirstabal",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "xanadu.sell.white.gihon",
+      "from": "qb.white.gihon",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "xanadu.sell.gihon",
+      "from": "xan.gihon.violet",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "devisers.sell.theodiga",
+      "from": "devisers.theodiga",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "devisers.sell.thalaba",
+      "from": "devisers.thalaba",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "devisers.sell.erehwon",
+      "from": "devisers.erehwon",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "devisers.scrap",
+      "from": "s4zvgepuru",
+      "to": "devisers.theodiga",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "expedition.godshearth",
+      "from": "exp.godshearth",
+      "to": "devisers.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "devisers.supply",
+      "from": "xan.thalaba",
+      "to": "devisers.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "dalab.sell.thalaba",
+      "from": "dalab.thalaba",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "expedition.dalab",
+      "from": "exp.dalab",
+      "to": "dalab.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "dalab.supply",
+      "from": "xan.thalaba",
+      "to": "dalab.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.sell.gihon",
+      "from": "tears.gihon",
+      "to": "xan.gihon",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.sell.strongwall",
+      "from": "tears.strongwall",
+      "to": "sxan7r1sln",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.sell.erehwon",
+      "from": "tears.erehwon",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.rift",
+      "from": "exp.rift-gold",
+      "to": "tears.strongwall",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.supply",
+      "from": "sxan7r1sln",
+      "to": "tears.strongwall",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.strongbow",
+      "from": "horns.strongbow",
+      "to": "sfgtxw10kr",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.erehwon",
+      "from": "horns.erehwon",
+      "to": "s57bkv9741",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.qiblai",
+      "from": "horns.qiblai",
+      "to": "skm4jjo2vl",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.theodiga",
+      "from": "horns.theodiga",
+      "to": "s4zvgepuru",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.kirstabal",
+      "from": "horns.kirstabal",
+      "to": "sl758m2396",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.pher",
+      "from": "horns.pher",
+      "to": "xan.pher",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "horns.sell.thalaba",
+      "from": "horns.thalaba",
+      "to": "xan.thalaba",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.east",
+      "from": "sq80bzd7ep.hamlet.east",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.west",
+      "from": "sq80bzd7ep.hamlet.west",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.herders",
+      "from": "sq80bzd7ep.hamlet.herders",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.lho",
+      "from": "sq80bzd7ep.hamlet.lho",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.jang",
+      "from": "sq80bzd7ep.hamlet.jang",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.dongkar",
+      "from": "sq80bzd7ep.hamlet.dongkar",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.serpo",
+      "from": "sq80bzd7ep.hamlet.serpo",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.tsomo",
+      "from": "sq80bzd7ep.hamlet.tsomo",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.chumig",
+      "from": "sq80bzd7ep.hamlet.chumig",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.ngonpo",
+      "from": "sq80bzd7ep.hamlet.ngonpo",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.ribo",
+      "from": "sq80bzd7ep.hamlet.ribo",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.shingkha",
+      "from": "sq80bzd7ep.hamlet.shingkha",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.nyima",
+      "from": "sq80bzd7ep.hamlet.nyima",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.drokri",
+      "from": "sq80bzd7ep.hamlet.drokri",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.sq80bzd7ep.hamlet.darling",
+      "from": "sq80bzd7ep.hamlet.darling",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.gj.beck",
+      "from": "gj.beck",
+      "to": "ssinggjar01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.gj.vein",
+      "from": "gj.vein",
+      "to": "ssinggjar01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.mg.growers",
+      "from": "mg.growers",
+      "to": "smirrorgrange01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.mg.herders",
+      "from": "mg.herders",
+      "to": "smirrorgrange01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tithe.cl.shelf",
+      "from": "cl.shelf",
+      "to": "scaldronhouse01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "order.grange-gjar",
+      "from": "smirrorgrange01",
+      "to": "ssinggjar01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "order.gjar-longsong",
+      "from": "ssinggjar01",
+      "to": "sq80bzd7ep",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "order.longsong-caldron",
+      "from": "sq80bzd7ep",
+      "to": "scaldronhouse01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "order.caldron-grange",
+      "from": "scaldronhouse01",
+      "to": "smirrorgrange01",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "caravan.longsong",
+      "from": "sq80bzd7ep",
+      "to": "sfgtxw10kr",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "road.horns.stair",
+      "from": "s2o8f4p123",
+      "to": "horns.stair",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "caravan.getmastarz",
+      "from": "gate.iziz",
+      "to": "godsgate.babalhawa",
+      "stops": [
+        "gate.iziz",
+        "godsgate.babalhawa",
+        "scatchkolli01",
+        "scatcharfwai01",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01",
+        "sttkxo9ndy",
+        "twins.hall",
+        "sfgtxw10kr",
+        "twins.hall",
+        "sttkxo9ndy",
+        "scatchlasso01",
+        "scatchbitta01",
+        "s2o8f4p123",
+        "scatcharfwai01",
+        "scatchkolli01",
+        "godsgate.babalhawa"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.goldanda",
+      "from": "gate.iziz",
+      "to": "godsgate.babalhawa",
+      "stops": [
+        "gate.iziz",
+        "godsgate.babalhawa",
+        "scatchkolli01.goldanda",
+        "scatcharfwai01",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01",
+        "sttkxo9ndy",
+        "twins.hall",
+        "sfgtxw10kr",
+        "twins.hall",
+        "sttkxo9ndy",
+        "scatchlasso01",
+        "scatchbitta01",
+        "s2o8f4p123",
+        "scatcharfwai01",
+        "scatchkolli01.goldanda",
+        "godsgate.babalhawa"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.train",
+      "from": "sa5o6dvjdv",
+      "to": "scatcharfwai01",
+      "stops": [
+        "sa5o6dvjdv",
+        "scatcharfwai01",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01",
+        "twins.lookout",
+        "twins.tarn",
+        "twins.brazier",
+        "twins.kettle",
+        "twins.sinter",
+        "sfgtxw10kr",
+        "twins.sinter",
+        "twins.kettle",
+        "twins.brazier",
+        "twins.tarn",
+        "twins.lookout",
+        "scatchlasso01",
+        "scatchbitta01",
+        "s2o8f4p123",
+        "scatcharfwai01"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.yuniguild",
+      "from": "gate.yuni",
+      "to": "godsgate.babalhawa",
+      "stops": [
+        "gate.yuni",
+        "godsgate.babalhawa",
+        "scatchkolli01",
+        "scatcharfwai01",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01",
+        "twins.lookout",
+        "twins.tarn",
+        "twins.brazier",
+        "twins.kettle",
+        "twins.sinter",
+        "sfgtxw10kr",
+        "skm4jjo2vl",
+        "sfgtxw10kr",
+        "twins.sinter",
+        "twins.kettle",
+        "twins.brazier",
+        "twins.tarn",
+        "twins.lookout",
+        "scatchlasso01",
+        "scatchbitta01",
+        "s2o8f4p123",
+        "scatcharfwai01",
+        "scatchkolli01",
+        "godsgate.babalhawa"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.geomancer",
+      "from": "gate.geomancers",
+      "to": "godsgate.babalhawa",
+      "stops": [
+        "gate.geomancers",
+        "godsgate.babalhawa",
+        "scatchkolli01",
+        "scatcharfwai01",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01.geo",
+        "twins.lookout",
+        "twins.tarn",
+        "twins.brazier",
+        "twins.kettle",
+        "twins.sinter",
+        "sfgtxw10kr",
+        "skm4jjo2vl",
+        "sfgtxw10kr",
+        "twins.sinter",
+        "twins.kettle",
+        "twins.brazier",
+        "twins.tarn",
+        "twins.lookout",
+        "scatchlasso01.geo",
+        "scatchbitta01",
+        "s2o8f4p123",
+        "scatcharfwai01",
+        "scatchkolli01",
+        "godsgate.babalhawa"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.train.salt",
+      "from": "svhmyhf33w",
+      "to": "s2o8f4p123",
+      "stops": [
+        "svhmyhf33w",
+        "s2o8f4p123",
+        "scatchbitta01",
+        "scatchlasso01",
+        "twins.lookout",
+        "twins.tarn",
+        "twins.brazier",
+        "twins.kettle",
+        "twins.sinter",
+        "sfgtxw10kr",
+        "twins.sinter",
+        "twins.kettle",
+        "twins.brazier",
+        "twins.tarn",
+        "twins.lookout",
+        "scatchlasso01",
+        "scatchbitta01",
+        "s2o8f4p123"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "lane.sa5o6dvjdv",
+      "from": "sa5o6dvjdv.ring",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lane.slw9dufqfs",
+      "from": "slw9dufqfs.ring",
+      "to": "slw9dufqfs",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "lane.skz25tuq0w",
+      "from": "skz25tuq0w.ring",
+      "to": "skz25tuq0w",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "trade.solta.jabal",
+      "from": "s0zgu7u6yb",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "trade.jabal.mantis",
+      "from": "sa5o6dvjdv",
+      "to": "slw9dufqfs",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "trade.esper.arcology",
+      "from": "sq11desertw7",
+      "to": "skz25tuq0w",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "trade.solta.arcology",
+      "from": "s0zgu7u6yb",
+      "to": "skz25tuq0w",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "trade.parabola.arcology",
+      "from": "scyeauyek7",
+      "to": "skz25tuq0w",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "home.sa5o6dvjdv:dasri:1",
+      "from": "sa5o6dvjdv:dasri:1",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "home.sa5o6dvjdv:dasri:2",
+      "from": "sa5o6dvjdv:dasri:2",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "home.sa5o6dvjdv:dasri:3",
+      "from": "sa5o6dvjdv:dasri:3",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "home.sa5o6dvjdv:dasri:4",
+      "from": "sa5o6dvjdv:dasri:4",
+      "to": "sa5o6dvjdv",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "caravan.rangers.west",
+      "from": "sz85a8i5js",
+      "to": "gate.w1",
+      "stops": [
+        "sz85a8i5js",
+        "gate.w1",
+        "gate.w2",
+        "gate.w3",
+        "gate.w4",
+        "gate.w5",
+        "gate.w4",
+        "gate.w3",
+        "gate.w2",
+        "gate.w1"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.rangers.ne",
+      "from": "sz85a8i5js",
+      "to": "gate.e1",
+      "stops": [
+        "sz85a8i5js",
+        "gate.e1",
+        "gate.ne1",
+        "gate.ne2",
+        "gate.ne1",
+        "gate.e1"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "caravan.rangers.se",
+      "from": "sz85a8i5js",
+      "to": "gate.e1",
+      "stops": [
+        "sz85a8i5js",
+        "gate.e1",
+        "gate.se1",
+        "gate.se2",
+        "gate.se1",
+        "gate.e1"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "wr.road.stairhead",
+      "from": "wr.blakhed",
+      "to": "wr.stairhead",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "dalab.supply.blakhed",
+      "from": "wr.blakhed",
+      "to": "dalab.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.supply.blakhed",
+      "from": "wr.blakhed",
+      "to": "tears.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "tears.sell.blakhed",
+      "from": "tears.blakhed",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.highgarth",
+      "from": "bk.h.highgarth",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.beckfoot",
+      "from": "bk.h.beckfoot",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.pondhead",
+      "from": "bk.h.pondhead",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.fallsfield",
+      "from": "bk.h.fallsfield",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.cragfold",
+      "from": "bk.h.cragfold",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.hayfell",
+      "from": "bk.h.hayfell",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.slatebank",
+      "from": "bk.h.slatebank",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.highbyre",
+      "from": "bk.h.highbyre",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.peatmoss",
+      "from": "bk.h.peatmoss",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.coldwater",
+      "from": "bk.h.coldwater",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.drovers-rest",
+      "from": "bk.h.drovers-rest",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.hamlet.tarnside",
+      "from": "bk.h.tarnside",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.stair",
+      "from": "wr.blakhed",
+      "to": "wr.nulab",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.toll-supply",
+      "from": "wr.nulab",
+      "to": "dalab.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.drove",
+      "from": "wr.drovers",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.ice",
+      "from": "wr.icecutters",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.north",
+      "from": "wr.fowlers",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.fells",
+      "from": "wr.fells",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.pass-drove",
+      "from": "wr.passkeepers",
+      "to": "wr.drovers",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.copper",
+      "from": "wr.coppersmiths",
+      "to": "wr.passkeepers",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.gold",
+      "from": "wr.goldcamp",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.kimr",
+      "from": "gate.kimr",
+      "to": "wr.wildcat",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.barricade",
+      "from": "wr.barricade",
+      "to": "wr.wildcat",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.firebliss",
+      "from": "wr.barricade",
+      "to": "wr.passkeepers",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.fair.wildcat",
+      "from": "wr.wildcat",
+      "to": "wr.blakhed",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.winterings",
+      "from": "wr.blakhed",
+      "to": "wr.travellers",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.kradz-bk",
+      "from": "wr.blakhed",
+      "to": "wr.kradz",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.ice.kradz",
+      "from": "wr.icecutters",
+      "to": "wr.kradz",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.shaft.twenny",
+      "from": "wr.kradz",
+      "to": "tg.twenny",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.hearth",
+      "from": "wr.fowlers",
+      "to": "tg.hearth",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.ice.hearth",
+      "from": "wr.icecutters",
+      "to": "tg.hearth",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.saltpeter",
+      "from": "tg.saltpeter",
+      "to": "tg.twenny",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.bore.fower",
+      "from": "tg.twenny",
+      "to": "tg.fower",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.bore.hearth",
+      "from": "tg.hearth",
+      "to": "tg.twenny",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.basin",
+      "from": "wr.basin",
+      "to": "wr.nulab",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.skarn",
+      "from": "dalab.skarn",
+      "to": "wr.nulab",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.ledge.salt",
+      "from": "wr.drovers",
+      "to": "dalab.ledge",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.lifts",
+      "from": "wr.nulab",
+      "to": "dalab.ledge",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.fower-ledge",
+      "from": "dalab.ledge",
+      "to": "tg.fower",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.road.line",
+      "from": "dalab.shelf",
+      "to": "dalab.ledge",
+      "stops": [
+        "dalab.shelf",
+        "tg.twenny",
+        "dalab.ledge"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "dalab.road.surface",
+      "from": "dalab.shelf",
+      "to": "dalab.ledge",
+      "stops": [],
+      "kind": "road"
+    },
+    {
+      "id": "wr.round.west",
+      "from": "wr.blakhed",
+      "to": "wr.drovers",
+      "stops": [
+        "wr.blakhed",
+        "wr.drovers",
+        "dalab.ledge",
+        "wr.passkeepers",
+        "wr.coppersmiths",
+        "wr.drovers"
+      ],
+      "kind": "caravan"
+    },
+    {
+      "id": "wr.round.rim",
+      "from": "wr.blakhed",
+      "to": "tg.hearth",
+      "stops": [
+        "wr.blakhed",
+        "wr.fowlers",
+        "tg.hearth"
+      ],
+      "kind": "caravan"
+    }
+  ]
+}

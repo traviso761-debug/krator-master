@@ -1,0 +1,4313 @@
+{
+  "format": "krator-xanadu-lake-towns",
+  "version": 1,
+  "count": 21,
+  "lake_level_m": -520,
+  "xanadu_keys": [
+    "xa_andean_mid",
+    "xa_andean_poor",
+    "xa_andean_rich",
+    "xa_apiary",
+    "xa_bath",
+    "xa_boatshed",
+    "xa_bridge",
+    "xa_caravanserai",
+    "xa_drydock",
+    "xa_dye_works",
+    "xa_farm",
+    "xa_fermentary",
+    "xa_fish_racks",
+    "xa_ghat",
+    "xa_governor",
+    "xa_granary",
+    "xa_harbour_quay",
+    "xa_house_turk_a",
+    "xa_house_turk_b",
+    "xa_kiln_yard",
+    "xa_loom_house",
+    "xa_mat_shed",
+    "xa_mid_a",
+    "xa_mid_b",
+    "xa_mid_c",
+    "xa_monastery",
+    "xa_net_loft",
+    "xa_poor_a",
+    "xa_poor_b",
+    "xa_poor_c",
+    "xa_quarry_yard",
+    "xa_quay",
+    "xa_reeling_house",
+    "xa_rich_a",
+    "xa_rich_b",
+    "xa_rich_c",
+    "xa_rill_garden",
+    "xa_river_span",
+    "xa_ruin_m",
+    "xa_ruin_s",
+    "xa_saffron_house",
+    "xa_serai_ruin",
+    "xa_shops",
+    "xa_slip",
+    "xa_slipway",
+    "xa_smithy",
+    "xa_sulfur_works",
+    "xa_tea_factory",
+    "xa_teahouse",
+    "xa_temple",
+    "xa_warehouse",
+    "xa_watermill",
+    "xa_wayside_shrine",
+    "xa_windmill",
+    "xa_workshop"
+  ],
+  "citadel_keys": [
+    "xa_timber_yard"
+  ],
+  "towns": [
+    {
+      "key": "mouth",
+      "name": "Māuṭh",
+      "subtitle": "The first lake town: the plain pattern the shared target is proved on (mouth/PLAN",
+      "px": [
+        852,
+        1494
+      ],
+      "pop": 1500,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 179.8,
+      "shore": "sand",
+      "rise_m": 510,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -50.75,
+          -35.85,
+          -23.7,
+          -14.45,
+          -8.74,
+          -4.55,
+          -2.29,
+          -0.88,
+          0,
+          0.99,
+          2.42,
+          5.09,
+          8.43,
+          12.94,
+          17.98,
+          23.6,
+          32.24,
+          45.43,
+          60.78,
+          78.89,
+          107.08,
+          142.07,
+          194.38,
+          272.45,
+          351.47
+        ]
+      },
+      "craft": {
+        "dugouts": 55,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 16,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.5,
+          "at": "slope"
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "stream",
+          "role": "residential",
+          "share": 0.1,
+          "at": "stream"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "bridge",
+          "key": "xa_bridge",
+          "at": "stream",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 8,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_granary",
+          "n": 1,
+          "at": "slope"
+        },
+        {
+          "key": "xa_smithy",
+          "n": 1,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 470,
+        "road": 26,
+        "rows": [
+          26,
+          92,
+          158,
+          224,
+          290,
+          356
+        ],
+        "benches": [
+          [
+            410,
+            520
+          ],
+          [
+            600,
+            710
+          ]
+        ],
+        "stream": {
+          "x": 430,
+          "drift": 0.06,
+          "to": 960
+        }
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "old-thalaba",
+      "name": "Ōlḍ-Thalaba (the fishing village left on Thalaba's shore)",
+      "subtitle": "A village inside a town too big for it: the fishers in the lower streets by the water, the temple still kept, a quay too long for its boats; above them the empty old town, its houses roofless, the caravan market a ruin",
+      "px": [
+        860,
+        1496
+      ],
+      "pop": 600,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 179.9,
+      "shore": "shingle",
+      "rise_m": 502,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -58.18,
+          -41.45,
+          -28.9,
+          -16.16,
+          -11.51,
+          -6.29,
+          -3.34,
+          -1.6,
+          0,
+          1.6,
+          3.79,
+          7.36,
+          12.3,
+          18.62,
+          27.49,
+          36.28,
+          45.65,
+          58.24,
+          73.41,
+          102.04,
+          122.44,
+          166.93,
+          222.28,
+          294.32,
+          365.38
+        ]
+      },
+      "craft": {
+        "dugouts": 25,
+        "launches": 1,
+        "barges": 0
+      },
+      "stalls": 10,
+      "wealth": [
+        0.75,
+        0.22,
+        0.03
+      ],
+      "ruins": {
+        "houses": 331,
+        "quarter": "ruins",
+        "note": "the old town of about 440 houses (old Thalaba's 2,400 people), less the village's 109"
+      },
+      "trade": {},
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "village",
+          "role": "residential",
+          "share": 0.5,
+          "at": "shore"
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "ruins",
+          "role": "ruin",
+          "share": 0,
+          "at": "slope",
+          "rest": true
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "serai",
+          "key": "xa_serai_ruin",
+          "at": "slope",
+          "q": "ruins"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 620,
+        "road": 26,
+        "rows": [
+          26,
+          92,
+          158,
+          224,
+          290,
+          356,
+          422,
+          488
+        ],
+        "benches": [
+          [
+            560,
+            670
+          ],
+          [
+            750,
+            860
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "dyer",
+      "name": "Ḍāiyar",
+      "subtitle": "Colour on the shore: five dye works along the water with their vats and cloth on lines down to the beach, the fishers' racks and sheds beyond them, the market and the temple a row up the slope, the dye plants on the two benches",
+      "px": [
+        870,
+        1500
+      ],
+      "pop": 1400,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 183.6,
+      "shore": "sand",
+      "rise_m": 510,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -51.1,
+          -38.13,
+          -24.7,
+          -15.81,
+          -9.04,
+          -4.83,
+          -2.74,
+          -0.91,
+          0,
+          1.3,
+          2.93,
+          4.98,
+          8.06,
+          12.07,
+          16.14,
+          23.98,
+          31.87,
+          43.16,
+          55.15,
+          77.73,
+          101.23,
+          141.51,
+          187.81,
+          246.31,
+          347.68
+        ]
+      },
+      "craft": {
+        "dugouts": 50,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 12,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "dyes",
+          "role": "industry",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "fields",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "market"
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "slope",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_dye_works",
+          "n": 5,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 520,
+        "road": 40,
+        "rows": [
+          40,
+          106,
+          172,
+          238,
+          304,
+          370
+        ],
+        "benches": [
+          [
+            450,
+            560
+          ],
+          [
+            640,
+            750
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "cocoa",
+      "name": "Qōqō",
+      "subtitle": "The cacao town on the bend: the fermentaries and the fishers' racks along the beach, the drying floors a row up, the market and the temple above them, the cacao groves under their shade trees on the two benches",
+      "px": [
+        829.9,
+        1488.26
+      ],
+      "pop": 1800,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 178.3,
+      "shore": "sand",
+      "rise_m": 548,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -85.55,
+          -51.38,
+          -27.86,
+          -18.55,
+          -12.54,
+          -7.5,
+          -4.15,
+          -1.55,
+          0,
+          2.19,
+          5.33,
+          11.26,
+          18.34,
+          29.16,
+          41.77,
+          52.63,
+          67.15,
+          81.22,
+          94.69,
+          109.41,
+          118.96,
+          129.13,
+          142.91,
+          174.14,
+          221.9
+        ]
+      },
+      "craft": {
+        "dugouts": 50,
+        "launches": 3,
+        "barges": 1
+      },
+      "stalls": 12,
+      "wealth": [
+        0.5,
+        0.38,
+        0.12
+      ],
+      "ruins": null,
+      "trade": {
+        "cacao": 50000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "ferment",
+          "role": "industry",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "groves",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "market"
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "slope",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fermentary",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_farm",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 3,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 600,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432
+        ],
+        "benches": [
+          [
+            520,
+            630
+          ],
+          [
+            710,
+            820
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "net",
+      "name": "Nēṭ",
+      "subtitle": "Net frames everywhere: the net lofts with their nets hung to dry along the beach, the racks and sheds beyond them, the town up behind the point",
+      "px": [
+        828.2,
+        1487.9
+      ],
+      "pop": 1400,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 170.5,
+      "shore": "shingle",
+      "rise_m": 532,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -48.13,
+          -37.37,
+          -26.24,
+          -17.04,
+          -10.24,
+          -5.81,
+          -3.11,
+          -1.42,
+          0,
+          1.39,
+          3.56,
+          6.87,
+          11.23,
+          16.96,
+          23.51,
+          31.59,
+          42.94,
+          57.76,
+          74.34,
+          95.11,
+          126.63,
+          167.11,
+          223.76,
+          290.45,
+          359.82
+        ]
+      },
+      "craft": {
+        "dugouts": 55,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 10,
+      "wealth": [
+        0.6,
+        0.32,
+        0.08
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "point",
+          "role": "harbour",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "lofts",
+          "role": "industry",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "slope"
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.05,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "market"
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "slope",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_net_loft",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 8,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 540,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366
+        ],
+        "benches": [
+          [
+            440,
+            550
+          ],
+          [
+            630,
+            740
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "mulberry",
+      "name": "Malbari",
+      "subtitle": "The north-west's largest town, on the flattest shore: the reeling houses, the watermills, the han and the market on its west edge toward the Qol Siṭrīm, the town up the gentle slope, the mulberry plots and the rearing houses on the benches",
+      "px": [
+        825,
+        1488
+      ],
+      "pop": 2200,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 214.3,
+      "shore": "marsh",
+      "rise_m": 495,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -38.51,
+          -33.07,
+          -20.23,
+          -12.79,
+          -7.31,
+          -4.15,
+          -2,
+          -0.91,
+          0,
+          0.89,
+          2.19,
+          4.46,
+          7.2,
+          10.53,
+          14.07,
+          17.65,
+          24.47,
+          31.93,
+          40.48,
+          48.8,
+          62.14,
+          81.91,
+          123.08,
+          187.93,
+          262.3
+        ]
+      },
+      "craft": {
+        "dugouts": 70,
+        "launches": 2,
+        "barges": 2
+      },
+      "stalls": 12,
+      "wealth": [
+        0.5,
+        0.38,
+        0.12
+      ],
+      "ruins": null,
+      "trade": {
+        "silk": 16000
+      },
+      "quarters": [
+        {
+          "id": "river",
+          "role": "industry",
+          "share": 0.2,
+          "at": "stream"
+        },
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.4,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "groves",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "road",
+          "role": "market",
+          "share": 0.1,
+          "at": "stream"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "han",
+          "key": "xa_caravanserai",
+          "at": "stream",
+          "q": "road"
+        },
+        {
+          "id": "bridge",
+          "key": "xa_river_span",
+          "at": "stream",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "stream",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_reeling_house",
+          "n": 6,
+          "at": "stream"
+        },
+        {
+          "key": "xa_watermill",
+          "n": 2,
+          "at": "stream"
+        },
+        {
+          "key": "xa_workshop",
+          "n": 8,
+          "at": "bench"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 8,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 3,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 700,
+        "road": 30,
+        "rows": [
+          30,
+          106,
+          182,
+          258,
+          334,
+          410,
+          486
+        ],
+        "benches": [
+          [
+            580,
+            700
+          ],
+          [
+            780,
+            900
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "hive",
+      "name": "Hāibh",
+      "subtitle": "A low, sunny town on a gentle shore: the honey houses and the racks by the landing, the market with the temple and the governor's house, the apiaries in rows on the benches",
+      "px": [
+        812.84,
+        1490.09
+      ],
+      "pop": 1200,
+      "prov": "p7",
+      "level_m": -520.07,
+      "bearing_deg": 180,
+      "shore": "shingle",
+      "rise_m": 495,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -55.56,
+          -41.71,
+          -26.65,
+          -16.54,
+          -10.01,
+          -5.44,
+          -2.65,
+          -1.05,
+          0,
+          0.98,
+          2.28,
+          4.19,
+          6.16,
+          9.25,
+          13.01,
+          16.51,
+          20.81,
+          23.74,
+          26.43,
+          31.31,
+          32.61,
+          32.76,
+          32.96,
+          33.21,
+          33.46
+        ]
+      },
+      "craft": {
+        "dugouts": 40,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 10,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {
+        "honey": 24000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.5,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "hives",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "fishers",
+          "role": "residential",
+          "share": 0.1,
+          "at": "shore"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_workshop",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 5,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_apiary",
+          "n": 12,
+          "at": "bench"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 500,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366
+        ],
+        "benches": [
+          [
+            440,
+            560
+          ],
+          [
+            640,
+            760
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "boatyard",
+      "name": "Boṭ-Yārḍ",
+      "subtitle": "The shipwrights' town: slipways with hulls on the stocks, the dry dock and the boat sheds along the beach, the timber yards and the workshops up the slope, the town above them under the steep south wall",
+      "px": [
+        846,
+        1509.88
+      ],
+      "pop": 2000,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 0,
+      "shore": "sand",
+      "rise_m": 730,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -76.64,
+          -40.35,
+          -19.33,
+          -15.1,
+          -14.11,
+          -10.24,
+          -6.05,
+          -2.69,
+          0,
+          2.7,
+          7.27,
+          16.59,
+          29.74,
+          46.74,
+          66.76,
+          86.98,
+          108.12,
+          128.92,
+          149.62,
+          178.61,
+          217.18,
+          262.14,
+          331.03,
+          440.9,
+          546.67
+        ]
+      },
+      "craft": {
+        "dugouts": 0,
+        "launches": 4,
+        "barges": 3
+      },
+      "stalls": 10,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "yards",
+          "role": "industry",
+          "share": 0.3,
+          "at": "shore"
+        },
+        {
+          "id": "timber",
+          "role": "industry",
+          "share": 0.1,
+          "at": "slope"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.05,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_slipway",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 4,
+          "at": "shore"
+        },
+        {
+          "key": "xa_drydock",
+          "n": 1,
+          "at": "shore"
+        },
+        {
+          "key": "xa_timber_yard",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_workshop",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 620,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432
+        ],
+        "benches": [
+          [
+            520,
+            630
+          ],
+          [
+            710,
+            820
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "weaver",
+      "name": "Wībhar",
+      "subtitle": "The busiest of the small towns, all clatter: ten long loom houses in rows up the slope, the dye works by the water staining the shallows, the silk store and the brocade house by the landing",
+      "px": [
+        851.8,
+        1509.76
+      ],
+      "pop": 2500,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 344.4,
+      "shore": "shelf",
+      "rise_m": 769,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -93.67,
+          -60.31,
+          -36.62,
+          -23.33,
+          -14.53,
+          -8.65,
+          -4.55,
+          -1.82,
+          0,
+          1.79,
+          4.42,
+          8.42,
+          14.06,
+          20.68,
+          27.88,
+          36.91,
+          47.7,
+          62.29,
+          76.28,
+          91.06,
+          117.26,
+          148.77,
+          194.39,
+          261.38,
+          322.59
+        ]
+      },
+      "craft": {
+        "dugouts": 0,
+        "launches": 2,
+        "barges": 2
+      },
+      "stalls": 12,
+      "wealth": [
+        0.5,
+        0.38,
+        0.12
+      ],
+      "ruins": null,
+      "trade": {
+        "brocade": 0
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "dyes",
+          "role": "industry",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "looms",
+          "role": "industry",
+          "share": 0.25,
+          "at": "slope"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.1,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "looms"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_dye_works",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_warehouse",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_loom_house",
+          "n": 10,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 3,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 700,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432,
+          498
+        ],
+        "benches": [
+          [
+            590,
+            700
+          ],
+          [
+            780,
+            890
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "saffron",
+      "name": "Saphran",
+      "subtitle": "A small, well-to-do town on a narrow shore under a wall that rises 770 m in 7 km: the saffron houses in a row on the first bench, the crocus terraces above them, the factor's strong house by the landing",
+      "px": [
+        857,
+        1510.78
+      ],
+      "pop": 1800,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 6.1,
+      "shore": "shelf",
+      "rise_m": 769,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -68.72,
+          -29.13,
+          -9.87,
+          -9.77,
+          -9.71,
+          -8.99,
+          -5.88,
+          -2.7,
+          0,
+          3.21,
+          8.97,
+          20.53,
+          36.88,
+          62.57,
+          93.93,
+          125.57,
+          157.76,
+          183.32,
+          204.08,
+          228.01,
+          264.08,
+          307.01,
+          368.63,
+          456.83,
+          590.92
+        ]
+      },
+      "craft": {
+        "dugouts": 50,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 10,
+      "wealth": [
+        0.45,
+        0.4,
+        0.15
+      ],
+      "ruins": null,
+      "trade": {
+        "saffron": 900
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "houses",
+          "role": "industry",
+          "share": 0.15,
+          "at": "slope"
+        },
+        {
+          "id": "fields",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "factor",
+          "key": "xa_warehouse",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "temple"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_saffron_house",
+          "n": 8,
+          "at": "bench"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 580,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432
+        ],
+        "benches": [
+          [
+            520,
+            630
+          ],
+          [
+            710,
+            820
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "pottery",
+      "name": "Pāṭari",
+      "subtitle": "Smoke and red ground: eight kiln yards in a row up the ravine on the town's east edge, the throwing sheds beside them, the town built of its own seconds and its lanes paved with sherds, the landing at the foot of a long stair",
+      "px": [
+        880.98,
+        1507.35
+      ],
+      "pop": 1500,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 0.8,
+      "shore": "shingle",
+      "rise_m": 350,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -68.88,
+          -61.06,
+          -49.99,
+          -37.3,
+          -23.27,
+          -14.03,
+          -7.92,
+          -3.75,
+          0,
+          2.67,
+          7.18,
+          15.6,
+          26.16,
+          41.48,
+          60.09,
+          82.68,
+          112.24,
+          158.74,
+          207.78,
+          273.61,
+          362.81,
+          469.25,
+          582.39,
+          673.74,
+          709.65
+        ]
+      },
+      "craft": {
+        "dugouts": 0,
+        "launches": 1,
+        "barges": 2
+      },
+      "stalls": 12,
+      "wealth": [
+        0.6,
+        0.32,
+        0.08
+      ],
+      "ruins": null,
+      "trade": {
+        "pottery": 120000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "kilns",
+          "role": "industry",
+          "share": 0.25,
+          "at": "stream"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "slope"
+        },
+        {
+          "id": "upper",
+          "role": "residential",
+          "share": 0.1,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "market"
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "slope",
+          "q": null
+        },
+        {
+          "id": "bridge",
+          "key": "xa_bridge",
+          "at": "stream",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_kiln_yard",
+          "n": 8,
+          "at": "stream"
+        },
+        {
+          "key": "xa_workshop",
+          "n": 4,
+          "at": "stream"
+        },
+        {
+          "key": "xa_warehouse",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 480,
+        "road": 30,
+        "rows": [
+          30,
+          96,
+          162,
+          228,
+          294,
+          360,
+          426
+        ],
+        "benches": [
+          [
+            500,
+            610
+          ],
+          [
+            690,
+            800
+          ]
+        ],
+        "stream": {
+          "x": 400,
+          "drift": 0.06,
+          "to": 960
+        }
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "tea-terraces",
+      "name": "Ṭī-Ṭeras",
+      "subtitle": "A town of stairs: the tea factories by the landing where the leaf comes down, the houses in rows on the contours, the gardens in narrow rows on the benches above, the pilgrims' inn by the upper stair to the Red Monastery's road",
+      "px": [
+        872,
+        1511.96
+      ],
+      "pop": 2000,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 16.6,
+      "shore": "shelf",
+      "rise_m": 565,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -62.35,
+          -47.22,
+          -32.92,
+          -22.04,
+          -13.42,
+          -8.31,
+          -4.66,
+          -1.91,
+          0,
+          2.09,
+          4.84,
+          9.49,
+          15.93,
+          25.4,
+          36.37,
+          49.96,
+          64.58,
+          84.97,
+          109.37,
+          141.22,
+          186.61,
+          243.43,
+          328.5,
+          449.69,
+          560.31
+        ]
+      },
+      "craft": {
+        "dugouts": 55,
+        "launches": 2,
+        "barges": 1
+      },
+      "stalls": 12,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {
+        "tea": 45000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "rows",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "gardens",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "gate",
+          "role": "civic",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "inn",
+          "key": "xa_teahouse",
+          "at": "slope",
+          "q": "rows"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_tea_factory",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_workshop",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 3,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 620,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432
+        ],
+        "benches": [
+          [
+            520,
+            630
+          ],
+          [
+            710,
+            820
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "hot-bath",
+      "name": "Hoṭ-Bāṭh",
+      "subtitle": "A spa town for Erewhon's court and its merchants: the bath house over the spring by the water, the inns and teahouses along the shore road, the sulfur works up on the bench where the crust forms, apart and downwind",
+      "px": [
+        876,
+        1507.98
+      ],
+      "pop": 1800,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 306.7,
+      "shore": "shelf",
+      "rise_m": 427,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -63.62,
+          -36.85,
+          -19.09,
+          -13.68,
+          -9.9,
+          -6.29,
+          -3.25,
+          -1.16,
+          0,
+          1.55,
+          4.02,
+          8.17,
+          14.58,
+          23.41,
+          34.69,
+          48.06,
+          64.49,
+          81.6,
+          96.73,
+          110.31,
+          124.77,
+          136.14,
+          146.66,
+          147.83,
+          148.08
+        ]
+      },
+      "craft": {
+        "dugouts": 50,
+        "launches": 3,
+        "barges": 1
+      },
+      "stalls": 14,
+      "wealth": [
+        0.45,
+        0.4,
+        0.15
+      ],
+      "ruins": null,
+      "trade": {
+        "sulfur": 40000
+      },
+      "quarters": [
+        {
+          "id": "baths",
+          "role": "civic",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.4,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "works",
+          "role": "industry",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "fishers",
+          "role": "residential",
+          "share": 0.15,
+          "at": "shore"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "bath",
+          "key": "xa_bath",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_teahouse",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_sulfur_works",
+          "n": 3,
+          "at": "bench"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 500,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432,
+          498
+        ],
+        "benches": [
+          [
+            590,
+            700
+          ],
+          [
+            780,
+            890
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "alph-head",
+      "name": "Ālph-Hēḍ",
+      "subtitle": "The largest of the twenty with Phish-Mārkiṭ, built wide: a long grain quay with the barges' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers' houses and the threshing floors on the benches, the windmills on the rim",
+      "px": [
+        876,
+        1503
+      ],
+      "pop": 4000,
+      "prov": "p1",
+      "level_m": -520.07,
+      "bearing_deg": 235.9,
+      "shore": "shingle",
+      "rise_m": 497,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -122.76,
+          -76.35,
+          -43.57,
+          -23.72,
+          -17.61,
+          -11.36,
+          -5.99,
+          -2.24,
+          0,
+          2.58,
+          6.73,
+          14.61,
+          24.68,
+          39.45,
+          58.46,
+          78.69,
+          100.75,
+          127.18,
+          148.62,
+          167.41,
+          174.25,
+          176.33,
+          180.62,
+          188.27,
+          203.41
+        ]
+      },
+      "craft": {
+        "dugouts": 110,
+        "launches": 3,
+        "barges": 8
+      },
+      "stalls": 24,
+      "wealth": [
+        0.5,
+        0.38,
+        0.12
+      ],
+      "ruins": null,
+      "trade": {
+        "grain": 900000
+      },
+      "quarters": [
+        {
+          "id": "quay",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "old",
+          "role": "residential",
+          "share": 0.4,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "mills",
+          "role": "industry",
+          "share": 0.15,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_slip",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 12,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_granary",
+          "n": 10,
+          "at": "slope"
+        },
+        {
+          "key": "xa_smithy",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_windmill",
+          "n": 4,
+          "at": "bench"
+        },
+        {
+          "key": "xa_farm",
+          "n": 6,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 4,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 900,
+        "road": 40,
+        "rows": [
+          40,
+          106,
+          172,
+          238,
+          304,
+          370,
+          436,
+          502,
+          568,
+          634,
+          700
+        ],
+        "benches": [
+          [
+            780,
+            890
+          ],
+          [
+            970,
+            1080
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "garden",
+      "name": "Gārḍan",
+      "subtitle": "A green town of garden walls: the fruit market and the stores by the landing, the merchants' summer houses and their rill gardens on the slope, the walled orchards up the benches",
+      "px": [
+        836,
+        1506.91
+      ],
+      "pop": 1800,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 20.4,
+      "shore": "shingle",
+      "rise_m": 796,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -48.78,
+          -15.33,
+          -11.41,
+          -11.31,
+          -11.25,
+          -9.38,
+          -6.21,
+          -3.2,
+          0,
+          3.08,
+          8.73,
+          20.61,
+          36.9,
+          58.9,
+          82.89,
+          111.11,
+          133.28,
+          155.66,
+          174.16,
+          194.77,
+          228.75,
+          272.58,
+          334.92,
+          430.25,
+          552.36
+        ]
+      },
+      "craft": {
+        "dugouts": 50,
+        "launches": 3,
+        "barges": 1
+      },
+      "stalls": 10,
+      "wealth": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "ruins": null,
+      "trade": {
+        "fruit": 300000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "orchards",
+          "role": "farm",
+          "share": 0.2,
+          "at": "bench"
+        },
+        {
+          "id": "villas",
+          "role": "residential",
+          "share": 0.15,
+          "at": "slope"
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "temple"
+        },
+        {
+          "id": "rill",
+          "key": "xa_rill_garden",
+          "at": "slope",
+          "q": "villas"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_warehouse",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 460,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366,
+          432,
+          498
+        ],
+        "benches": [
+          [
+            590,
+            700
+          ],
+          [
+            780,
+            890
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "quarry",
+      "name": "Qorī",
+      "subtitle": "A white town at the foot of the steepest wall: the stone slips at the water, the masons' yards up the slope where the blocks are dressed, a town of good ashlar for its size",
+      "px": [
+        832,
+        1505.94
+      ],
+      "pop": 1500,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 338.6,
+      "shore": "shelf",
+      "rise_m": 768,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -103.53,
+          -75.48,
+          -48.75,
+          -25.56,
+          -14.91,
+          -9.08,
+          -5.08,
+          -2.07,
+          0,
+          2.25,
+          5.63,
+          12.79,
+          21.49,
+          33.61,
+          45.62,
+          62.45,
+          83.41,
+          112.73,
+          156.58,
+          207.03,
+          268.6,
+          333.54,
+          437.72,
+          581.5,
+          685.24
+        ]
+      },
+      "craft": {
+        "dugouts": 0,
+        "launches": 1,
+        "barges": 4
+      },
+      "stalls": 10,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "yards",
+          "role": "industry",
+          "share": 0.2,
+          "at": "slope"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "upper",
+          "role": "residential",
+          "share": 0.1,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_slip",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_quarry_yard",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_smithy",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_workshop",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 480,
+        "road": 30,
+        "rows": [
+          30,
+          96,
+          162,
+          228,
+          294,
+          360
+        ],
+        "benches": [
+          [
+            440,
+            550
+          ],
+          [
+            630,
+            740
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "orchard",
+      "name": "Ōrcharḍ",
+      "subtitle": "Gārḍan's working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing",
+      "px": [
+        827,
+        1503.79
+      ],
+      "pop": 1600,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 90,
+      "shore": "shingle",
+      "rise_m": 682,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -94.97,
+          -56.25,
+          -27.35,
+          -24.98,
+          -23.21,
+          -14.47,
+          -7.85,
+          -4.61,
+          0,
+          1.24,
+          2.59,
+          5.07,
+          7.43,
+          12.1,
+          20.1,
+          38.79,
+          86.95,
+          164.08,
+          264.61,
+          300.97,
+          315.67,
+          315.82,
+          316.02,
+          316.27,
+          316.52
+        ]
+      },
+      "craft": {
+        "dugouts": 45,
+        "launches": 2,
+        "barges": 2
+      },
+      "stalls": 10,
+      "wealth": [
+        0.55,
+        0.35,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {
+        "fruit": 420000
+      },
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "town",
+          "role": "residential",
+          "share": 0.5,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "orchards",
+          "role": "farm",
+          "share": 0.25,
+          "at": "bench"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "shore"
+        },
+        {
+          "id": "hives",
+          "role": "farm",
+          "share": 0.05,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fermentary",
+          "n": 1,
+          "at": "shore"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_warehouse",
+          "n": 3,
+          "at": "slope"
+        },
+        {
+          "key": "xa_apiary",
+          "n": 4,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 420,
+        "road": 36,
+        "rows": [
+          36,
+          102,
+          168,
+          234,
+          300,
+          366
+        ],
+        "benches": [
+          [
+            440,
+            580
+          ],
+          [
+            650,
+            790
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "lotus",
+      "name": "Lōṭas",
+      "subtitle": "Two towns, one on the knoll and one on the water: the houses up the knoll, the mat sheds and reed racks at the shallows' edge, the dugouts threading the channels",
+      "px": [
+        822.46,
+        1500.9
+      ],
+      "pop": 1500,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 29.3,
+      "shore": "marsh",
+      "rise_m": 336,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -54.85,
+          -38.91,
+          -26.59,
+          -17.87,
+          -12.63,
+          -7.21,
+          -3.93,
+          -1.81,
+          0,
+          2.04,
+          4.33,
+          7.88,
+          12.64,
+          19.6,
+          27.66,
+          36.97,
+          48.6,
+          64.27,
+          81.46,
+          105.98,
+          136.98,
+          173.81,
+          224.91,
+          282.81,
+          317.12
+        ]
+      },
+      "craft": {
+        "dugouts": 45,
+        "launches": 1,
+        "barges": 1
+      },
+      "stalls": 10,
+      "wealth": [
+        0.6,
+        0.32,
+        0.08
+      ],
+      "ruins": null,
+      "trade": {
+        "mats": 60000,
+        "fruit": 120000
+      },
+      "quarters": [
+        {
+          "id": "knoll",
+          "role": "residential",
+          "share": 0.45,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "sheds",
+          "role": "industry",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "ponds",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.1,
+          "at": "slope"
+        },
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.1,
+          "at": "shore"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "market"
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "slope",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_mat_shed",
+          "n": 6,
+          "at": "slope"
+        },
+        {
+          "key": "xa_fish_racks",
+          "n": 5,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 480,
+        "road": 30,
+        "rows": [
+          30,
+          96,
+          162,
+          228,
+          294,
+          360
+        ],
+        "benches": [
+          [
+            440,
+            550
+          ],
+          [
+            630,
+            740
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "fish-market",
+      "name": "Phish-Mārkiṭ",
+      "subtitle": "Panajachel and Santiago Atitlán's market crowded together: the largest fleet's racks and smokehouses along the beach, the market streets and stalls, the merchants' houses and the caravanserai up the slope where the west road comes in",
+      "px": [
+        815,
+        1497.88
+      ],
+      "pop": 4000,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 0,
+      "shore": "sand",
+      "rise_m": 510,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -64.32,
+          -44.86,
+          -27.71,
+          -15.64,
+          -9.23,
+          -5.53,
+          -2.76,
+          -1.09,
+          0,
+          0.99,
+          2.67,
+          5.74,
+          9.35,
+          13.22,
+          15.79,
+          17.65,
+          21.04,
+          22.28,
+          22.36,
+          22.59,
+          22.71,
+          22.86,
+          33.96,
+          83.53,
+          196.66
+        ]
+      },
+      "craft": {
+        "dugouts": 200,
+        "launches": 4,
+        "barges": 4
+      },
+      "stalls": 40,
+      "wealth": [
+        0.45,
+        0.4,
+        0.15
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "harbour",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "market",
+          "role": "market",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "old",
+          "role": "residential",
+          "share": 0.4,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "merchants",
+          "role": "residential",
+          "share": 0.15,
+          "at": "slope"
+        },
+        {
+          "id": "bench",
+          "role": "farm",
+          "share": 0.1,
+          "at": "bench"
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.05,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "governor",
+          "key": "xa_governor",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "market",
+          "key": "xa_shops",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "serai",
+          "key": "xa_caravanserai",
+          "at": "shore",
+          "q": null
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 20,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 8,
+          "at": "shore"
+        },
+        {
+          "key": "xa_warehouse",
+          "n": 3,
+          "at": "slope"
+        },
+        {
+          "key": "xa_smithy",
+          "n": 2,
+          "at": "slope"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 4,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 900,
+        "road": 40,
+        "rows": [
+          40,
+          110,
+          176,
+          242,
+          308,
+          374,
+          440,
+          506,
+          572,
+          638,
+          704
+        ],
+        "benches": [
+          [
+            780,
+            890
+          ],
+          [
+            970,
+            1080
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "stack",
+      "name": "Siṭāq",
+      "subtitle": "A tight fishing village up the slope in the lake's north-west corner, the landing in the lee, the racks on the rocks, the terraces on the fans above",
+      "px": [
+        813.5,
+        1498.2
+      ],
+      "pop": 900,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 0,
+      "shore": "cliff",
+      "rise_m": 457,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -1200,
+          -800,
+          -500,
+          -300,
+          -180,
+          -100,
+          -50,
+          -20,
+          0,
+          20,
+          50,
+          100,
+          160,
+          240,
+          330,
+          430,
+          550,
+          700,
+          860,
+          1050,
+          1300,
+          1600,
+          2000,
+          2500,
+          3000
+        ],
+        "y": [
+          -55.37,
+          -40.39,
+          -26.68,
+          -18.59,
+          -10.99,
+          -5.82,
+          -2.98,
+          -1.31,
+          0,
+          1.28,
+          3.13,
+          6.87,
+          11.04,
+          16.67,
+          22.16,
+          27.42,
+          33.78,
+          39,
+          41.37,
+          42.97,
+          45.26,
+          45.41,
+          53.49,
+          94.47,
+          186.07
+        ]
+      },
+      "craft": {
+        "dugouts": 30,
+        "launches": 1,
+        "barges": 0
+      },
+      "stalls": 10,
+      "wealth": [
+        0.65,
+        0.3,
+        0.05
+      ],
+      "ruins": null,
+      "trade": {},
+      "quarters": [
+        {
+          "id": "landing",
+          "role": "harbour",
+          "share": 0.15,
+          "at": "shore"
+        },
+        {
+          "id": "village",
+          "role": "residential",
+          "share": 0.6,
+          "at": "slope",
+          "rest": true
+        },
+        {
+          "id": "fans",
+          "role": "farm",
+          "share": 0.15,
+          "at": "bench"
+        },
+        {
+          "id": "temple",
+          "role": "civic",
+          "share": 0.1,
+          "at": "slope"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "quay",
+          "key": "xa_quay",
+          "at": "shore",
+          "q": null
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope",
+          "q": "temple"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 3,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 2,
+          "at": "bench"
+        }
+      ],
+      "layout": {
+        "half": 380,
+        "road": 26,
+        "rows": [
+          26,
+          92,
+          158,
+          224,
+          290
+        ],
+        "benches": [
+          [
+            370,
+            480
+          ],
+          [
+            560,
+            670
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": false
+    },
+    {
+      "key": "great-isle",
+      "name": "Grēṭ-Āil",
+      "subtitle": "Head Monastery of the Order of the Azure Dream · South-Shore Cove facing Erehwon",
+      "px": [
+        846.075,
+        1508.493
+      ],
+      "pop": 900,
+      "monastery_pop": 300,
+      "village_pop": 600,
+      "cots": 256,
+      "prov": "p1",
+      "level_m": -520,
+      "bearing_deg": 195,
+      "shore": "cove",
+      "rise_m": 300,
+      "benches": 2,
+      "prof": {
+        "d": [
+          -800,
+          -400,
+          -150,
+          -40,
+          0,
+          28,
+          95,
+          185,
+          295,
+          430,
+          620,
+          950
+        ],
+        "y": [
+          -70,
+          -38,
+          -16,
+          -4.5,
+          0,
+          2.8,
+          12,
+          28,
+          52,
+          74,
+          122,
+          195
+        ]
+      },
+      "craft": {
+        "dugouts": 36,
+        "launches": 2,
+        "barges": 2
+      },
+      "stalls": 4,
+      "wealth": [
+        0.65,
+        0.25,
+        0.1
+      ],
+      "ruins": null,
+      "trade": {
+        "fish": 45000
+      },
+      "quarters": [
+        {
+          "id": "wharf",
+          "role": "harbour",
+          "share": 0.2,
+          "at": "shore"
+        },
+        {
+          "id": "villages",
+          "role": "residential",
+          "share": 0.65,
+          "at": "slope"
+        },
+        {
+          "id": "hall",
+          "role": "monastery",
+          "share": 0.15,
+          "at": "bench"
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "wharf",
+          "key": "xa_harbour_quay",
+          "at": "shore"
+        },
+        {
+          "id": "ghat",
+          "key": "xa_ghat",
+          "at": "shore"
+        },
+        {
+          "id": "boatshed",
+          "key": "xa_boatshed",
+          "at": "shore"
+        },
+        {
+          "id": "monastery",
+          "key": "xa_monastery",
+          "at": "bench"
+        },
+        {
+          "id": "temple",
+          "key": "xa_temple",
+          "at": "slope"
+        }
+      ],
+      "works": [
+        {
+          "key": "xa_fish_racks",
+          "n": 6,
+          "at": "shore"
+        },
+        {
+          "key": "xa_boatshed",
+          "n": 2,
+          "at": "shore"
+        },
+        {
+          "key": "xa_wayside_shrine",
+          "n": 3,
+          "at": "bench"
+        },
+        {
+          "key": "xa_teahouse",
+          "n": 1,
+          "at": "slope"
+        }
+      ],
+      "layout": {
+        "half": 420,
+        "road": 24,
+        "rows": [
+          26,
+          86,
+          148,
+          212
+        ],
+        "benches": [
+          [
+            310,
+            420
+          ],
+          [
+            500,
+            620
+          ]
+        ],
+        "stream": null
+      },
+      "is_monastery": true
+    }
+  ]
+}

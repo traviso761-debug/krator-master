@@ -1,0 +1,86 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "rim_turf",
+      "library": "ground.turf.native",
+      "tile_m": 1.75,
+      "mean_linear": [
+        0.17032,
+        0.16232,
+        0.08953
+      ],
+      "albedo": "tex/layer_0_rim_turf.albedo.webp",
+      "normal_rough": "tex/layer_0_rim_turf.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "peat_mire",
+      "library": "ground.peat.hag",
+      "tile_m": 1.8,
+      "mean_linear": [
+        0.04671,
+        0.02095,
+        0.01506
+      ],
+      "albedo": "tex/layer_1_peat_mire.albedo.webp",
+      "normal_rough": "tex/layer_1_peat_mire.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "fellfield",
+      "library": "ground.fellfield.fines",
+      "tile_m": 2.1,
+      "mean_linear": [
+        0.21117,
+        0.19272,
+        0.17326
+      ],
+      "albedo": "tex/layer_2_fellfield.albedo.webp",
+      "normal_rough": "tex/layer_2_fellfield.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "rim_scree",
+      "library": "ground.gravel019",
+      "tile_m": 1.45,
+      "mean_linear": [
+        0.24633,
+        0.21667,
+        0.16349
+      ],
+      "albedo": "tex/layer_3_rim_scree.albedo.webp",
+      "normal_rough": "tex/layer_3_rim_scree.nr.webp"
+    },
+    {
+      "index": 4,
+      "name": "rim_gneiss",
+      "library": "rock.gneiss.banded",
+      "tile_m": 2.8,
+      "mean_linear": [
+        0.24496,
+        0.22207,
+        0.20335
+      ],
+      "albedo": "tex/layer_4_rim_gneiss.albedo.webp",
+      "normal_rough": "tex/layer_4_rim_gneiss.nr.webp"
+    },
+    {
+      "index": 5,
+      "name": "rim_cobble",
+      "library": "paving.cobblestone_01",
+      "tile_m": 2.0,
+      "mean_linear": [
+        0.16625,
+        0.14472,
+        0.10179
+      ],
+      "albedo": "tex/layer_5_rim_cobble.albedo.webp",
+      "normal_rough": "tex/layer_5_rim_cobble.nr.webp"
+    }
+  ],
+  "set": "riftrim"
+}

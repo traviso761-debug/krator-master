@@ -159,6 +159,44 @@ func _process(_dt: float) -> bool:
 	ok("one brought in as the player's with a foe about joins the party and the fight, badly wounded (head %d of %d) and a champion (melee %.0f)" % [int(float(stp.limbs["head"]["hp"])), int(float(stp.limbs["head"]["max_hp"])), stp.melee_attack],
 		(party.get("members") as Array).has(pc) and str(fighter(pc)["side"]) == "party" and absf(float(stp.limbs["head"]["hp"]) - float(stp.limbs["head"]["max_hp"]) * 0.45) < 0.5)
 
+	# a wave: five at once, neutral, each with a pack of provisions on the back, kept together as one party
+	var panel2: CanvasLayer = yard.get("spawn_ui")
+	panel2.call("set_spec", {"people": "dasri", "sex": "male", "right": "own", "left": "own", "stance": "neutral", "count": 5, "packs": "provisions", "band": true, "status": []})
+	var sp2: Dictionary = panel2.call("spec")
+	var waves_before: int = (yard.get("waves") as Array).size()
+	var lead: Node3D = yard.call("spawn", sp2, Vector3(8.0, 0.0, -12.0))
+	var wv: Array = (yard.get("waves") as Array)
+	var wave: Array = (wv[wv.size() - 1] as Dictionary)["members"] if wv.size() > waves_before else []
+	var packed := 0
+	var food := 0
+	for m_v: Variant in wave:
+		var inv: RefCounted = (m_v as Node3D).get("inv")
+		if (inv.get("worn") as Dictionary).has("back"):
+			packed += 1
+		if int(inv.call("count", "bread")) >= 3:
+			food += 1
+	var min_gap := 1e9
+	for i in range(wave.size()):
+		for j in range(i + 1, wave.size()):
+			min_gap = minf(min_gap, ((wave[i] as Node3D).call("feet") as Vector3).distance_to((wave[j] as Node3D).call("feet")))
+	ok("the panel's wave (%d, packs %s, one party %s): %d come in at once in a wedge (%.1f m apart at the least), %d with a pack on the back, %d with bread in it" % [int(sp2["count"]), str(sp2["packs"]), str(sp2["band"]), wave.size(), min_gap, packed, food],
+		int(sp2["count"]) == 5 and wave.size() == 5 and lead == wave[0] and min_gap > 0.9 and packed == 5 and food == 5)
+	# the wave's first walks off; the rest follow him (no fight on: whoever is still hostile is made neutral)
+	for m_v2: Variant in combat.call("standing", "foe"):
+		combat.call("set_stance", m_v2, "neutral")
+	(lead as Node3D).call("go_to", [Vector3(14.0, 0.0, 2.0)], {})
+	var tt := 0.0
+	while tt < 14.0:
+		party.call("step", 0.05, Vector3.ZERO)
+		combat.call("step", 0.05)
+		yard.call("_step_waves")
+		tt += 0.05
+	var lf: Vector3 = lead.call("feet")
+	var far := 0.0
+	for m_v3: Variant in wave:
+		far = maxf(far, ((m_v3 as Node3D).call("feet") as Vector3).distance_to(lf))
+	ok("kept together: the first walked 15 m off and the rest followed (the farthest %.1f m from him)" % far, lf.distance_to(Vector3(14.0, 0.0, 2.0)) < 1.0 and far < 5.0)
+
 	print("party_spawn_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

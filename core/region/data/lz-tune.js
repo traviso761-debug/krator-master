@@ -28,11 +28,17 @@ const T={},D=1/365,yr=365;
 T.px=(px,py)=>({x:(px-1191)*2000,z:(py-1569)*2000});
 T.faction={id:'lizardmen',name:'The Lizardmen of the Rift floor'};
 T.goods={grain:{unit:'kg'},produce:{unit:'kg'},fish:{unit:'kg'},lakecake:{unit:'kg'},meat_hide:{unit:'kg'},salt:{unit:'kg'},
- evaporites:{unit:'kg'},copper:{unit:'kg'},tin:{unit:'kg'},bronze:{unit:'kg'},bronze_ware:{unit:'kg'},bone:{unit:'kg'},
+ evaporites:{unit:'kg'},copper:{unit:'kg'},tin:{unit:'kg'},zinc:{unit:'kg'},bronze:{unit:'kg'},bronze_ware:{unit:'kg'},bone:{unit:'kg'},
  reed_lacquer:{unit:'kg'},relics:{unit:'kg'},
  /* Z4: what the raids carry home, in Xanadu's units (the joint run merges the two lists): the Vale's tools and arms (steel, kept
     in the plunder warehouse and never used: DESIGN.md), its goldwork and the Golden Tears' ore (valuables) */
  tools:{unit:'kg'},arms:{unit:'piece'},goldwork:{unit:'piece'},goldore:{unit:'kg'}};
+/* Reconciliation (PROPOSAL-SOUTH-INTEGRATION.md §2): Rift-floor metallurgy uses calamine zinc-brass (zero primary tin deposit;
+   Cu 5,169.5 + Zn 4,651.5 => 80-85% Cu / 15-20% Zn brass + trace placer cassiterite & Ancient salvage). Kept as metadata beside
+   the bronze-denominated SIM cast recipe so Gila GL_REC & test-lizardmen.js stay intact. */
+T.metallurgy={alloy:'calamine_zinc_brass',tin_goodY:0,copper_goodY:5169.5,zinc_goodY:4651.5,
+ composition:'80-85% Cu / 15-20% Zn calamine brass + trace placer cassiterite & Ancient salvage',
+ cast_chain_note:'SIM cast recipe remains bronze-denominated for Gila ledger continuity (GL_REC)'};
 /* a person's year (kg). The town's is Gila's (GL_REC's needs over its 3,000: grain 700 t, produce 250, lakecake or fish 120,
    meat and hide 90, salt 25, bronze ware 6, bone 12, reed and lacquer 36); the warrens' a countryside's (less salt and
    bronze, more meat); the Tubes' a cavern's (its fungus beds count as produce: kits/crops pale-fungi, grown in the dark) */

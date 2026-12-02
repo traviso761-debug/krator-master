@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -41,6 +41,7 @@ var _orbiting := false
 var law: Node                              # whose things are, the fallen as bodies to search, and what comes of taking (kparty_law.gd)
 var spawn_ui: CanvasLayer                  # bring someone into the yard: who, what they hold, their state, their stance
 var spawned: Array = []
+var waves: Array = []                      # [{members: [Node3D], band: bool, stance}]: each wave brought in at once (spawn, count > 1)
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
 var _boxing := false                       # the drag has gone far enough to be a selection box
 var _cross: Control
@@ -349,9 +350,148 @@ func _ground_at(o: Vector3, d: Vector3) -> Variant:
 	return Vector3(p.x, ground(p.x, p.z), p.z)
 
 
-## one brought into the yard (the spawn panel's spec: {people, sex, hold, skill, status, stance}), standing at `at`
-## facing the party. Returns their node (null if no figure could be made)
+## one brought into the yard (the spawn panel's spec: {people, sex, hold, skill, status, stance, guard, thief, count,
+## packs, band}), standing at `at` facing the party. With count > 1 a wave: that many at once in a wedge behind the first,
+## each with the pack the spec says, kept together as one party when `band` (the rest follow the first; of the player's
+## stance, all of them the player's). Returns the first one's node (null if no figure could be made)
 func spawn(spec: Dictionary, at: Vector3) -> Node3D:
+	var count := clampi(int(spec.get("count", 1)), 1, 12)
+	var face := Vector3.ZERO
+	var ms0: Array = party.get("members")
+	if not ms0.is_empty():
+		face = (ms0[0] as Node3D).global_position
+	var fwd := Vector3(face.x - at.x, 0.0, face.z - at.z)
+	fwd = fwd.normalized() if fwd.length() > 0.1 else Vector3(0.0, 0.0, -1.0)
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	var wave: Array = []
+	for i in range(count):
+		var row := (i + 1) / 2
+		var off := -fwd * 1.5 * float(row) + side * 1.1 * float(row) * (1.0 if i % 2 == 1 else -1.0)
+		var p := at + off
+		p.x = clampf(p.x, -YARD + 0.8, YARD - 0.8)
+		p.z = clampf(p.z, -YARD + 0.8, YARD - 0.8)
+		p.y = ground(p.x, p.z)
+		var m := _spawn_one(spec, p, count > 1)
+		if m == null:
+			continue
+		_fill_pack(m, str(spec.get("packs", "")), spawned.size())
+		wave.append(m)
+	if count > 1 and not wave.is_empty():
+		waves.append({"members": wave, "band": bool(spec.get("band", true)), "stance": str(spec.get("stance", "hostile"))})
+		for m2: Node3D in wave:
+			m2.set_meta("wave", waves.size() - 1)
+		var what := str(spec.get("packs", ""))
+		hud.call("say", "A wave of %d comes in%s%s" % [wave.size(), (", led by " + str(wave[0].get("who"))) if bool(spec.get("band", true)) else "",
+			(" (packs: %s)" % what) if what != "" else ""])
+	return wave[0] if not wave.is_empty() else null
+
+
+## what each of a wave carries in a pack on the back: provisions, trade goods, plunder or spare arms ("" nothing)
+func _fill_pack(m: Node3D, kind: String, k: int) -> void:
+	if kind == "":
+		return
+	var inv: RefCounted = m.get("inv")
+	if inv == null:
+		return
+	var preset: Dictionary = m.get("preset")
+	var cut := "_f_" if str(preset.get("gender", "male")) == "female" else "_m_"
+	var packs: Array = KItems.ids_where("cat", "pack")
+	var pack_id := ""
+	for p_v: Variant in packs:
+		var it := KItems.get_item(str(p_v))
+		var slots := int((it.get("pack", {}) as Dictionary).get("slots", 0))
+		if str(p_v).contains(cut) and not it.has("est") and slots >= 12 and slots <= 24:
+			pack_id = str(p_v)
+			if (hash(str(p_v)) + k) % 3 == 0:
+				break
+	if pack_id != "" and not (inv.get("worn") as Dictionary).has("back"):
+		inv.call("add", pack_id, 1, "body")
+		var body: Array = inv.get("body")
+		for i in range(body.size()):
+			if body[i] != null and str((body[i] as Dictionary)["id"]) == pack_id:
+				inv.call("equip_from", "body", i, "back")
+				break
+	var rows: Array = []
+	match kind:
+		"provisions":
+			rows = [["bread", 3]]
+			var food: Array = KItems.ids_where("cat", "food")
+			for j in range(2):
+				if not food.is_empty():
+					rows.append([str(food[(k * 7 + j * 13) % food.size()]), 1])
+		"trade":
+			var gear: Array = KItems.ids_where("cat", "gear")
+			var tools: Array = KItems.ids_where("cat", "tool")
+			for j in range(3):
+				var pool: Array = gear if j % 2 == 0 else tools
+				if not pool.is_empty():
+					rows.append([str(pool[(k * 11 + j * 29) % pool.size()]), 1])
+		"plunder":
+			var dear: Array = []
+			for id_v: Variant in KItems.ids_where("cat", "gear") + KItems.ids_where("cat", "tool"):
+				if str(KItems.get_item(str(id_v)).get("mat", "")) in ["gold", "silver", "brass", "bronze", "copper"]:
+					dear.append(id_v)
+			for j in range(3):
+				if not dear.is_empty():
+					rows.append([str(dear[(k * 5 + j * 17) % dear.size()]), 1])
+		"arms":
+			for w: String in ["sword", "dagger", "shield"]:
+				if KItems.has_item(w):
+					rows.append([w, 1])
+			var arrow := _first("kind", "arrow")
+			if arrow != "":
+				rows.append([arrow, 12])
+	for r: Array in rows:
+		if KItems.has_item(str(r[0])):
+			inv.call("add", str(r[0]), int(r[1]), "pack")
+	m.set_meta("packs", kind)
+
+
+## a wave kept together: the rest go where the first is (in the wedge behind him); an allied wave's first keeps by the
+## party's leader. Not while a fight is on (then each fights), and not the player's own (the party's orders move them)
+func _step_waves() -> void:
+	if bool(combat.get("fighting")):
+		return
+	for w_v: Variant in waves:
+		var w: Dictionary = w_v
+		if not bool(w["band"]) or str(w["stance"]) in ["player", "hostile"]:
+			continue
+		var alive: Array = []
+		for m_v: Variant in w["members"]:
+			var m := m_v as Node3D
+			if m == null or not is_instance_valid(m):
+				continue
+			var f: Dictionary = combat.call("fighter", m)
+			if not f.is_empty() and (f["ai"] as KCombatAI).out:
+				continue
+			if str(m.get_meta("stance", w["stance"])) != str(w["stance"]):
+				continue                            # (its stance was set apart from the wave's: its own now)
+			alive.append(m)
+		if alive.size() < 1:
+			continue
+		var lead := alive[0] as Node3D
+		var lf: Vector3 = lead.call("feet")
+		if str(w["stance"]) == "ally":
+			var pl: Node3D = party.call("leader")
+			if pl != null:
+				var pf: Vector3 = pl.call("feet")
+				if lf.distance_to(pf) > 5.0 and (lead.get("path") as Array).is_empty():
+					var to := (lf - pf).normalized()
+					lead.call("go_to", [pf + to * 3.5], {})
+		var ly := float(lead.get("yaw"))
+		var fwd := Vector3(sin(ly), 0.0, cos(ly))
+		var side := Vector3(fwd.z, 0.0, -fwd.x)
+		for i in range(1, alive.size()):
+			var m3 := alive[i] as Node3D
+			var row := (i + 1) / 2
+			var slot := lf - fwd * 1.5 * float(row) + side * 1.1 * float(row) * (1.0 if i % 2 == 1 else -1.0)
+			var mf: Vector3 = m3.call("feet")
+			var path: Array = m3.get("path")
+			if Vector2(mf.x - slot.x, mf.z - slot.z).length() > 1.2 and (path.is_empty() or (path[path.size() - 1] as Vector3).distance_to(slot) > 1.5):
+				m3.call("go_to", [Vector3(slot.x, ground(slot.x, slot.z), slot.z)], {"yaw": ly})
+
+
+func _spawn_one(spec: Dictionary, at: Vector3, quiet: bool = false) -> Node3D:
 	var n := spawned.size() + 1
 	var sex := str(spec.get("sex", ""))
 	if sex == "":
@@ -390,7 +530,8 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 			var tgt := str(law.call("add_thief", m))
 			if tgt != "":
 				hud.call("say", "%s has an eye on the %s" % [str(m.get("who")), str(((party.get("things") as Dictionary)[tgt] as Dictionary).get("label", "store"))])
-		hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
+		if not quiet:
+			hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
 	return m
 
 
@@ -593,6 +734,7 @@ func _process(dt: float) -> void:
 		party.call("step", dt, vel)
 		combat.call("step", dt)
 		law.call("step", dt)
+		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
 	if _demo != "" or _shot != "":
@@ -684,6 +826,20 @@ func _run_demo(dt: float) -> void:
 				cam_pitch = -0.55
 				focus = Vector3(0.0, 0.0, -1.5)
 				_shot_at = _t + 2.4
+		"wave":
+			# a wave of six Dasri caravaneers, packs of trade goods on their backs, kept together as one party; the
+			# panel open on what made them
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.call("set_spec", {"people": "dasri", "sex": "male", "right": "own", "left": "own", "skill": 0.75, "status": [], "stance": "neutral", "count": 6, "packs": "trade", "band": true})
+				var lead: Node3D = spawn(spawn_ui.call("spec"), Vector3(1.0, 0.0, -4.0))
+				cam_dist = 10.0
+				cam_yaw = 0.55
+				cam_pitch = -0.42
+				focus = Vector3(0.6, 0.0, -6.0)
+				if lead != null:
+					hud.call("say", "%s leads a wave of %d, packs of trade goods" % [str(lead.get("who")), 6])
+				_shot_at = _t + 3.0
 		"loot":
 			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
 			if _step == 0 and _t > 0.5:

@@ -32,6 +32,7 @@ class BubbleIcon extends Control:
 
 var crowd: Node3D = null
 var sim_layer: Node = null   # the host sim the talk window asks (Skywatch's, or KValleyTemper in walk.gd)
+var extra_npcs: Array = []   # opt-in: talkable entries drawn outside the crowd's pool (a host's heroes on their own figures), same shape as crowd.npcs
 var main_cam: Camera3D = null
 var walker_hide_node: Node3D = null
 var suppressed: bool = false
@@ -342,9 +343,7 @@ func is_open() -> bool:
 
 
 func get_npc_by_id(npc_id: String) -> Dictionary:
-	if crowd == null or not ("npcs" in crowd):
-		return {}
-	var arr: Array = crowd.get("npcs")
+	var arr: Array = _all_npcs()
 	for e_raw in arr:
 		if e_raw is Dictionary:
 			var e := e_raw as Dictionary
@@ -353,14 +352,26 @@ func get_npc_by_id(npc_id: String) -> Dictionary:
 	return {}
 
 
+## the crowd's entries and the host's extra ones
+func _all_npcs() -> Array:
+	var arr: Array = []
+	if crowd != null and ("npcs" in crowd):
+		arr = crowd.get("npcs")
+	if extra_npcs.is_empty():
+		return arr
+	var out := arr.duplicate()
+	out.append_array(extra_npcs)
+	return out
+
+
 func find_nearest_talkable(viewer_world_pos: Vector3, max_dist: float = 3.5, cam_fwd: Vector3 = Vector3.ZERO, min_dot: float = -2.0) -> Dictionary:
-	if crowd == null or not ("npcs" in crowd):
+	if (crowd == null or not ("npcs" in crowd)) and extra_npcs.is_empty():
 		return {}
 	var use_cone := cam_fwd.length_squared() > 0.01 and min_dot > -1.5
 	var fwd_xz := Vector2(cam_fwd.x, cam_fwd.z).normalized() if use_cone and Vector2(cam_fwd.x, cam_fwd.z).length_squared() > 1e-4 else Vector2.ZERO
 	var best: Dictionary = {}
 	var best_score: float = max_dist
-	var arr: Array = crowd.get("npcs")
+	var arr: Array = _all_npcs()
 	for e_raw in arr:
 		if not (e_raw is Dictionary):
 			continue

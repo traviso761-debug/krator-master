@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export all 16 required Krator Biome Testbed biomes and their stations into godot/data/biome-testbed/.
+"""Export all 18 required Krator Biome Testbed biomes and their stations into godot/data/biome-testbed/.
 
 Usage:
   python godot/tools/export_biome_testbed.py [--workers 3] [--only xanadu,oidong] [--skip-existing] [--stations lesser,face]
@@ -32,7 +32,7 @@ import harness  # noqa: E402
 
 OUT_ROOT = os.path.join(ROOT, "godot", "data", "biome-testbed")
 
-# Strictly canonical 16-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
+# Strictly canonical 18-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
 BIOME_CATALOG: list[dict[str, Any]] = [
     {
         "id": "bowl-sedesert",
@@ -426,6 +426,60 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "firebliss",
+        "name": "Firebliss Range",
+        "source": "biomes/firebliss",
+        "default_station": "vale",
+        "region_note": "Geothermal alpine range with obsidian glassfields, fumarolic glens, volcanic mons, and warm eastern valley passes.",
+        "sky_preset": {"turbidity": 3.1, "mie": 0.012, "hour": 14.8, "fog_density": 0.00024, "grass_tint": [0.42, 0.56, 0.28]},
+        "stations": [
+            {
+                "id": "east",
+                "name": "Eastern Geothermal Valleys & Sinter Passes",
+                "page": "biomes/firebliss/dist/firebliss-east.html",
+                "summary": "Connected warm geothermal eastern valleys ringed by volcanic rims and birch-alder meadows.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.74,
+                "understory_density": 0.80,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "glen",
+                "name": "Fumarolic Glen & Climax Grove",
+                "page": "biomes/firebliss/dist/firebliss-glen.html",
+                "summary": "Sheltered steam-warmed glen with lush closed-canopy gallery woods and hot-spring sedge swards.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.84,
+                "understory_density": 0.90,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "mons",
+                "name": "Firebliss Mons & Alpine Caldera",
+                "page": "biomes/firebliss/dist/firebliss-mons.html",
+                "summary": "High volcanic mons flank of jagged basalt crags, windswept ash saddles, and sparse krummholz.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.16,
+                "understory_density": 0.34,
+                "landform": "basalt",
+            },
+            {
+                "id": "vale",
+                "name": "Firebliss Vale & Hot-Spring Steppe",
+                "page": "biomes/firebliss/dist/firebliss.html",
+                "summary": "Main warm montane valley with conifer stands, travertine terraces, and steaming meltwater streams.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.64,
+                "understory_density": 0.72,
+                "landform": "hydrothermal",
+            },
+        ],
+    },
+    {
         "id": "godshearth",
         "name": "God's Hearth",
         "source": "biomes/godshearth",
@@ -674,6 +728,60 @@ BIOME_CATALOG: list[dict[str, Any]] = [
                 "grass_density": 0.52,
                 "understory_density": 0.62,
                 "landform": "basalt",
+            },
+        ],
+    },
+    {
+        "id": "labyrinth",
+        "name": "Labyrinth",
+        "source": "biomes/labyrinth",
+        "default_station": "gate",
+        "region_note": "Flood-carved basalt maze of sunken river canyons, mesa caprocks, reed-choked paddocks, and breached ancient pits.",
+        "sky_preset": {"turbidity": 3.2, "mie": 0.013, "hour": 15.0, "fog_density": 0.00022, "grass_tint": [0.50, 0.54, 0.30]},
+        "stations": [
+            {
+                "id": "gate",
+                "name": "Labyrinth Gate & Sunken Channels",
+                "page": "biomes/labyrinth/dist/labyrinth.html",
+                "summary": "Braided sunken canyon channels threading stepped basalt coulees and drought-hardy acacia margins.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.44,
+                "understory_density": 0.58,
+                "landform": "basalt",
+            },
+            {
+                "id": "mesas",
+                "name": "Butte Mesas & Caprock Tiers",
+                "page": "biomes/labyrinth/dist/labyrinth-mesas.html",
+                "summary": "Towering flat-topped basalt caprock mesas isolated by dry anastomosing gravel chutes.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "acacia",
+                "grass_density": 0.28,
+                "understory_density": 0.46,
+                "landform": "mesa",
+            },
+            {
+                "id": "paddocks",
+                "name": "Reed-Choked Canyon Paddocks",
+                "page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
+                "summary": "Enclosed alluvial flood-basins trapped between shear canyon walls, wet reeds, and gallery trees.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.68,
+                "understory_density": 0.76,
+                "landform": "basalt",
+            },
+            {
+                "id": "pits",
+                "name": "Breached Sink Pits & Karst Scars",
+                "page": "biomes/labyrinth/dist/labyrinth-pits.html",
+                "summary": "Deep collapsed dissolution and flood-pluck pits ringed by broken rimrock and sparse pioneer scrub.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.18,
+                "understory_density": 0.36,
+                "landform": "karst",
             },
         ],
     },

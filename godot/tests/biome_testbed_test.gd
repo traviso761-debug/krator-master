@@ -1,10 +1,10 @@
-# Automated Verification Suite for the 16-Biome Godot Look-Dev Testbed (`godot/tests/biome_testbed_test.gd`).
+# Automated Verification Suite for the 18-Biome Godot Look-Dev Testbed (`godot/tests/biome_testbed_test.gd`).
 # Run headless:
 #   godot --headless --path godot --script res://tests/biome_testbed_test.gd
 # Verifies:
-#   1. All 16 required biomes exist, are ready (non-LFS), and are strictly alphabetical A -> Z.
+#   1. All 18 required biomes exist, are ready (non-LFS), and are strictly alphabetical A -> Z.
 #   2. Every biome has >= 2 walkable stations underneath it (also sorted A -> Z) with world.json + far_terrain.json.
-#   3. Main Godot Gallery (`res://gallery.tscn`) exposes the "Biomes Testbed (16)" nav menu with Biome -> Stations UI hierarchy.
+#   3. Main Godot Gallery (`res://gallery.tscn`) exposes the "Biomes Testbed (18)" nav menu with Biome -> Stations UI hierarchy.
 #   4. Loading climax, open-woodland, arid, tectonic, hydrothermal, volcanic, and glacial stations in `res://biome_testbed.tscn`
 #      builds PBR terrain, far_terrain, grass, understory, landforms, and ecologically weighted 5-stage tree growth cohorts.
 extends SceneTree
@@ -13,7 +13,7 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"godshearth", "godstep", "godthrone", "highrift", "oidong",
+	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
 
@@ -81,11 +81,11 @@ func _check_manifest_and_files() -> void:
 		if not seen.has(req):
 			missing.append(req)
 
-	ok("all 16 required biomes are present in manifest.json",
-		biomes.size() == 16 and missing.is_empty(),
+	ok("all 18 required biomes are present in manifest.json",
+		biomes.size() == 18 and missing.is_empty(),
 		"%d biomes, %d stations, missing=%s" % [biomes.size(), total_stations, str(missing)])
 
-	var alpha_ok := names.size() == 16
+	var alpha_ok := names.size() == 18
 	for i: int in range(1, names.size()):
 		if names[i - 1].to_lower() >= names[i].to_lower():
 			alpha_ok = false
@@ -120,8 +120,8 @@ func _check_gallery_biomes_menu() -> void:
 	var list_box: VBoxContainer = nav_d.get("list_box")
 	var st_dict: Dictionary = nav_d.get("state", {})
 	var rendered: PackedStringArray = st_dict.get("rendered_biomes", PackedStringArray())
-	ok("Gallery Biomes Nav Menu opens with all 16 biome groups and indented station lists",
-		panel != null and panel.visible and list_box != null and list_box.get_child_count() == 16 and rendered.size() == 16,
+	ok("Gallery Biomes Nav Menu opens with all 18 biome groups and indented station lists",
+		panel != null and panel.visible and list_box != null and list_box.get_child_count() == 18 and rendered.size() == 18,
 		"%d groups rendered" % (list_box.get_child_count() if list_box != null else 0))
 
 	# Test search filter inside nav menu
@@ -218,15 +218,15 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(cc_ex.get("total", 0)), int(gc_ex.get("near", 0)), int(lc_ex.get("total", 0))
 			])
 
-	# 5. Smoke-load default station of every remaining biome to guarantee 16/16 load with zero errors
+	# 5. Smoke-load default station of every remaining biome to guarantee 18/18 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):
 			var wr: Node3D = tb.get("world_root")
 			if wr != null and wr.has_meta("ground"):
 				loaded_all += 1
-	ok("all 16 biomes load their default 3D station cleanly in BiomeTestbed",
-		loaded_all == 16,
-		"%d / 16 loaded with ground" % loaded_all)
+	ok("all 18 biomes load their default 3D station cleanly in BiomeTestbed",
+		loaded_all == 18,
+		"%d / 18 loaded with ground" % loaded_all)
 
 	tb.queue_free()

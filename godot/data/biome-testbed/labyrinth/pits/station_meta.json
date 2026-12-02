@@ -1,0 +1,56 @@
+{
+  "biome": "labyrinth",
+  "station": "pits",
+  "page": "biomes/labyrinth/dist/labyrinth-pits.html",
+  "box": [
+    -1816,
+    -1120,
+    -1336,
+    -640
+  ],
+  "hero_view": {
+    "name": "Into a pit",
+    "pos": [
+      -1500,
+      2946.68,
+      -780
+    ],
+    "target": [
+      -1700,
+      2818,
+      -1050
+    ],
+    "agl": 20,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Into a pit",
+      "pos": [
+        -1500,
+        2946.68,
+        -780
+      ],
+      "target": [
+        -1700,
+        2818,
+        -1050
+      ],
+      "agl": 20,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 1302,
+    "buckets": 3,
+    "triangles": 12035,
+    "materials": 67,
+    "textures": 19,
+    "records": 50,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

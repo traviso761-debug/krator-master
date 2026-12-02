@@ -1,0 +1,16 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "Labyrinth and West-Basin canyon S4 ground-layer set (desert steppe, reedbed margins, mesa crust, chute gravel, flood basalt, packed earth).",
+ "set": "labyrinth",
+ "out": "godot/data/ground_layers/labyrinth/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "dry_steppe", "library": "ground.steppe", "tile_m": 1.9},
+  {"index": 1, "role": "wet", "name": "reed_margin", "library": "ground.reedbed", "tile_m": 1.7},
+  {"index": 2, "role": "high", "name": "mesa_crust", "library": "ground.tundra", "tile_m": 2.2},
+  {"index": 3, "role": "gravel", "name": "chute_gravel", "library": "ground.gravel042", "tile_m": 1.5},
+  {"index": 4, "role": "rock", "name": "canyon_basalt", "library": "rock.basalt.flowbanded", "tile_m": 3.0},
+  {"index": 5, "role": "pave", "name": "packed_earth", "library": "ground.dirt", "tile_m": 2.0}
+ ]
+}

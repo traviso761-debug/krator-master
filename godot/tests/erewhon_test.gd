@@ -1,0 +1,244 @@
+extends SceneTree
+## R1 Exit Gate Test: Erehwon + Parameterized Lake Towns + Gallery Registration.
+##   & godot_console --headless --path godot --script res://tests/erewhon_test.gd
+
+const REQUIRED_FILES := [
+	"res://data/erewhon/ground.json",
+	"res://data/erewhon/near.bin",
+	"res://data/erewhon/mid.bin",
+	"res://data/erewhon/erewhon-laid.json",
+	"res://data/erewhon/kits/xanadu.glb",
+	"res://data/erewhon/kits/xanadu-citadel.glb",
+	"res://data/xanadu-lake-shore/meta.json",
+	"res://data/xanadu-lake-shore/height.f32",
+	"res://data/xanadu-lake/towns.json",
+	"res://erewhon.tscn",
+	"res://xanadu_lake_town.tscn",
+]
+
+var fails := 0
+var passes := 0
+var phase := 0
+var frame := 0
+var er_scene: Node3D = null
+var lt_scene: Node3D = null
+var _walk_targets: Array = []
+var _walk_idx := 0
+var _walk_ticks := 0
+var _walk_grounded := 0
+
+
+func ok(label: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+		print("PASS  ", label, ("  (" + detail + ")") if detail != "" else "")
+	else:
+		fails += 1
+		print("FAIL  ", label, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _count_class(n: Node, cls_name: String) -> int:
+	return n.find_children("*", cls_name, true, false).size()
+
+
+func _count_trimesh(n: Node) -> int:
+	var c := 0
+	for ch in n.find_children("*", "CollisionShape3D", true, false):
+		if (ch as CollisionShape3D).shape is ConcavePolygonShape3D:
+			c += 1
+	return c
+
+
+func _is_untextured_opaque(m: Material) -> bool:
+	if not (m is StandardMaterial3D):
+		return false
+	var sm := m as StandardMaterial3D
+	if sm.albedo_texture != null:
+		return false
+	if sm.emission_enabled or sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return false
+	return true
+
+
+func _count_untextured_arch_meshes(n: Node) -> int:
+	if n == null:
+		return 0
+	var bad := 0
+	for ch in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := ch as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		if mi.material_override != null:
+			if _is_untextured_opaque(mi.material_override):
+				bad += 1
+		else:
+			for si in range(mi.mesh.get_surface_count()):
+				var ms: Material = mi.mesh.surface_get_material(si)
+				if _is_untextured_opaque(ms):
+					bad += 1
+	return bad
+
+
+func _initialize() -> void:
+	var missing: Array = []
+	for f: String in REQUIRED_FILES:
+		if not FileAccess.file_exists(f):
+			missing.append(f)
+	ok("R1 required files present", missing.is_empty(), ", ".join(missing))
+	if not missing.is_empty():
+		quit(1)
+		return
+	er_scene = (load("res://erewhon.tscn") as PackedScene).instantiate() as Node3D
+	er_scene.set("enable_crowd", false)   # headless checks focus on ground/kits/interiors/sim logic; GPU visual renders test full rigged crowd
+	root.add_child(er_scene)
+
+
+func _physics_process(_dt: float) -> bool:
+	frame += 1
+	if phase == 0 and frame == 4:
+		_check_erewhon_ground()
+		_check_erewhon_town_and_interiors()
+		_check_erewhon_sim()
+		phase = 1
+		_walk_targets = [
+			Vector2(0.0, -48.0),
+			Vector2(0.0, 45.0),
+			Vector2(-14.0, 310.0),
+			Vector2(32.0, -612.0),
+		]
+		_walk_idx = 0
+		_walk_ticks = 0
+		_walk_grounded = 0
+		_teleport_walker(_walk_targets[0])
+	elif phase == 1:
+		var wk: CharacterBody3D = er_scene.get("walker")
+		if wk != null:
+			if wk.is_on_floor():
+				_walk_grounded += 1
+		_walk_ticks += 1
+		if _walk_ticks >= 32:
+			ok("Walker grounded at checkpoint %d (%s)" % [_walk_idx, str(_walk_targets[_walk_idx])], _walk_grounded >= 2, "grounded=%d/32 y=%.2f" % [_walk_grounded, wk.global_position.y if wk != null else 0.0])
+			_walk_idx += 1
+			_walk_ticks = 0
+			_walk_grounded = 0
+			if _walk_idx < _walk_targets.size():
+				_teleport_walker(_walk_targets[_walk_idx])
+			else:
+				phase = 2
+				root.remove_child(er_scene)
+				er_scene.free()
+				er_scene = null
+				lt_scene = (load("res://xanadu_lake_town.tscn") as PackedScene).instantiate() as Node3D
+				lt_scene.set("enable_crowd", false)
+				root.add_child(lt_scene)
+	elif phase == 2:
+		_check_lake_towns()
+		_check_gallery()
+		print("\n=== R1 EXIT GATE SUMMARY: %d passed, %d failed ===" % [passes, fails])
+		quit(0 if fails == 0 else 1)
+		return true
+	return false
+
+
+func _teleport_walker(pt: Vector2) -> void:
+	er_scene.set("walk_mode", true)
+	er_scene.call("_place_walker", pt.x, pt.y)
+
+
+func _check_erewhon_ground() -> void:
+	var m: Dictionary = er_scene.get("metrics")
+	var g: RefCounted = er_scene.get("ground")
+	var gm: Dictionary = g.get("meta")
+	var px: Vector2 = g.get("site_px")
+	ok("Erehwon ground loaded (%d ms)" % int(m.get("ground_ms", -1)), bool(m.get("ground_loaded", false)))
+	ok("Erehwon reconciled pin (841.0, 1507.9)", px.distance_to(Vector2(841.0, 1507.9)) < 0.05, str(px))
+	var h_quay := float(g.height_at(0.0, -82.0))
+	var h_cit := float(g.height_at(0.0, 350.0))
+	var h_isl := float(g.height_at(-20.0, -613.0))
+	var h_chan := float(g.height_at(-20.0, -350.0))
+	ok("Erehwon bathymetry & terraces (quay=%.1f, cit=%.1f, isl=%.1f, chan=%.1f)" % [h_quay, h_cit, h_isl, h_chan],
+		h_quay > -519.0 and h_cit > -485.0 and h_isl > -515.0 and h_chan < -523.0)
+	var bad := 0
+	for zi in range(-24, 25, 2):
+		for xi in range(-24, 25, 2):
+			var h := float(g.height_at(float(xi) * 250.0, float(zi) * 250.0))
+			if is_nan(h) or h < -2400.0 or h > 7000.0:
+				bad += 1
+	ok("Erehwon zero NaN/wild terrain samples", bad == 0, "bad=%d" % bad)
+	var lake: Dictionary = gm.get("lake", {})
+	ok("Lake Erehwon at -520.0 m", absf(float(lake.get("level_m", 0.0)) + 520.0) < 0.1)
+
+
+func _check_erewhon_town_and_interiors() -> void:
+	var m: Dictionary = er_scene.get("metrics")
+	var st: Dictionary = er_scene.get("stats")
+	var it: RefCounted = er_scene.get("interiors")
+	var ist: Dictionary = it.get("stats") if it != null else {}
+	var wr: Node = er_scene.get("works_root")
+	var tr: Node = er_scene.get("town_root")
+	ok("Erehwon town built headless (%d ms)" % int(m.get("town_ms", -1)), bool(m.get("town_loaded", false)))
+	ok("All laid Erehwon lots from Xanadu kits, zero massing boxes",
+		int(st.get("kit_lots", 0)) >= 140 and int(st.get("massing_lots", 1)) == 0,
+		"kit=%d massing=%d" % [int(st.get("kit_lots", 0)), int(st.get("massing_lots", 0))])
+	ok("Zero English Label3D in Erehwon scene", _count_class(er_scene, "Label3D") == 0)
+	var trim := _count_trimesh(er_scene)
+	ok("Zero ConcavePolygonShape3D (trimesh) colliders in Erehwon", trim == 0, "trimesh=%d" % trim)
+	ok("Erehwon interiors populated with BoxShape3D colliders",
+		int(ist.get("halls", 0)) >= 4 and int(ist.get("pieces", 0)) >= 14 and int(ist.get("box_colliders", 0)) >= 30 and int(ist.get("trimesh_colliders", 1)) == 0,
+		"halls=%d pieces=%d boxes=%d" % [int(ist.get("halls", 0)), int(ist.get("pieces", 0)), int(ist.get("box_colliders", 0))])
+	ok("Erehwon hero props & flora built", int(st.get("works_hero_props", 0)) >= 5 and int(st.get("works_trees", 0)) >= 50,
+		"props=%d trees=%d" % [int(st.get("works_hero_props", 0)), int(st.get("works_trees", 0))])
+	if wr != null and tr != null:
+		var er_interiors: Node = tr.find_child("Interiors", true, false)
+		ok("Interiors and Works nodes attached cleanly", er_interiors != null and wr.find_child("HeroPropColliders", true, false) != null)
+		var er_untex := _count_untextured_arch_meshes(er_interiors)
+		ok("Zero untextured StandardMaterial3D meshes in Erehwon Interiors", er_untex == 0, "untextured=%d" % er_untex)
+
+
+func _check_erewhon_sim() -> void:
+	var sim: Node = er_scene.get("sim")
+	ok("Erehwon sim layer active", sim != null)
+	if sim == null:
+		return
+	sim.call("step_minutes", 1440.0)
+	sim.call("tick_frame", 0.1, float(sim.get("clock_min")) / 1440.0, fposmod(float(sim.get("clock_min")) / 60.0, 24.0), Vector3(-310.0, -507.0, 145.0))
+	var sm: Dictionary = sim.get("metrics")
+	var rep: Dictionary = sim.call("get_ledger_report")
+	ok("Erehwon population & nav clean (pop=%d, route_failures=%d)" % [int(sm.get("population", 0)), int(sm.get("route_failures", 0))],
+		int(sm.get("population", 0)) >= 200 and int(sm.get("route_failures", 0)) == 0)
+	ok("Erehwon goods + qud double-entry ledger closes cleanly", bool(rep.get("ok", false)) and float(rep.get("max_err", 99.0)) <= 0.05,
+		"max_err=%.5f" % float(rep.get("max_err", 99.0)))
+	ok("Pack-glyptodont caravans arrive/trade & keep >= 4.8 m headway",
+		int(sm.get("caravan_arrivals", 0)) >= 1 and int(sm.get("caravan_trades", 0)) >= 1 and float(sm.get("min_glyptodont_sep", 0.0)) >= 4.8,
+		"arr=%d trades=%d sep=%.2fm" % [int(sm.get("caravan_arrivals", 0)), int(sm.get("caravan_trades", 0)), float(sm.get("min_glyptodont_sep", 0.0))])
+	ok("Lake Erehwon watercraft splines active", int(sm.get("watercraft_count", 0)) >= 6, "vessels=%d" % int(sm.get("watercraft_count", 0)))
+	ok("Zero placeholder box NPCs", int(sm.get("box_npcs_vis", 0)) == 0)
+
+
+func _check_lake_towns() -> void:
+	ok("Lake Town host instantiated cleanly", lt_scene != null)
+	if lt_scene == null:
+		return
+	var lst: Dictionary = lt_scene.get("stats")
+	ok("Lake Towns catalog contains all 21 towns (20 + great-isle)", int(lst.get("towns_in_catalog", 0)) == 21, "count=%d" % int(lst.get("towns_in_catalog", 0)))
+	for tk: String in ["mouth", "cocoa", "dyer", "tea-terraces", "boatyard", "great-isle"]:
+		var loaded := bool(lt_scene.call("load_town", tk))
+		var s: Dictionary = lt_scene.get("stats")
+		var trim := _count_trimesh(lt_scene)
+		var lbls := _count_class(lt_scene, "Label3D")
+		var extra_ok := true
+		if tk == "great-isle":
+			var adh: Node = lt_scene.find_child("AzureDreamHall", true, false)
+			var adh_untex := _count_untextured_arch_meshes(adh)
+			ok("Zero untextured StandardMaterial3D meshes in AzureDreamHall", adh != null and adh_untex == 0, "untextured=%d" % adh_untex)
+			extra_ok = int(s.get("azure_cots", 0)) >= 16 and adh_untex == 0
+		ok("Lake Town '%s' builds cleanly (kit=%d, massing=%d, craft=%d, cots=%d)" % [
+			tk, int(s.get("kit_lots", 0)), int(s.get("massing_lots", 0)), int(s.get("watercraft_count", 0)), int(s.get("azure_cots", 0))],
+			loaded and int(s.get("kit_lots", 0)) >= 18 and int(s.get("massing_lots", 0)) == 0 and int(s.get("watercraft_count", 0)) >= 3 and trim == 0 and lbls == 0 and extra_ok)
+
+
+func _check_gallery() -> void:
+	var curated: Dictionary = KratorGalleryNav.CURATED
+	var has_er := curated.has("native:erewhon") and FileAccess.file_exists(str((curated["native:erewhon"] as Dictionary).get("scene", "")))
+	var has_lt := curated.has("native:xanadu-lake-town") and FileAccess.file_exists(str((curated["native:xanadu-lake-town"] as Dictionary).get("scene", "")))
+	ok("Gallery registers native:erewhon and native:xanadu-lake-town", has_er and has_lt)
