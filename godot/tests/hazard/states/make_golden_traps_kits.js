@@ -93,7 +93,9 @@ ex.records.forEach(function(r){if(tags[r.id])r.tags={trap:tags[r.id]};});
 // the fires rebound from the front as exported (the arrivals rounded to .01 s): what the port reads
 function fromFront(Fr){const N=Fr.N,cs=Fr.cs,x0=Fr.x0,z0=Fr.z0,A=new Map();Fr.cells.forEach(function(c,i){A.set(c,Fr.arrive[i]);});
   const near=(x,z)=>clamp(Math.round((z-z0)/cs),0,N-1)*N+clamp(Math.round((x-x0)/cs),0,N-1);
-  return {ok:true,order:Fr.cells,arrive:A,at:function(x,z){const c=near(x,z);return A.has(c)?A.get(c):Infinity;},
+  /* (the arrivals as the page's run holds them, a grid of N x N: KHAZ's per-cell radiant heat reads it) */
+  const grid=new Array(N*N).fill(Infinity);Fr.cells.forEach(function(c,i){grid[c]=Fr.arrive[i];});
+  return {ok:true,order:Fr.cells,arrive:grid,N:N,cs:cs,x0:x0,z0:z0,at:function(x,z){const c=near(x,z);return A.has(c)?A.get(c):Infinity;},
     range:function(t0,t1){const lo=function(t){let a=0,b=Fr.cells.length;while(a<b){const m=(a+b)>>1;if(Fr.arrive[m]<t)a=m+1;else b=m;}return a;};return [lo(t0),lo(t1)];}};}
 ex.records.forEach(function(r){if(r.front)H.bindFire(T.get(r.id),fromFront(r.front));});
 
@@ -123,6 +125,11 @@ const fts=[-10,0,4,5,6,20,35,60,90,130,200,300,420,560,700,900,1100,1300,1600,20
 [fireRec.id,fireRec2.id,idOf('An unbound fire')].forEach(function(id){const r=ex.records.find(q=>q.id===id),s=r.shape;
   fts.forEach(function(t){sample(id,t,1);
     for(let a=-1;a<=1;a+=.25)for(let b=-1;b<=1;b+=.25){const x=+(r.at[0]+a*(s.w/2+15)+.37).toFixed(3),z=+(r.at[2]+b*(s.d/2+15)-.21).toFixed(3);sample(id,t,1,[x,z]);}});});
+// the fire's radiant heat by its nearest burning cell (KHAZ radiantK's fire branch), at points round and beyond the box
+const radiant=[];
+[fireRec.id].forEach(function(id){const r=ex.records.find(q=>q.id===id),s=r.shape;
+  [20,60,130,300,560].forEach(function(t){for(let a=-1.4;a<=1.4;a+=.35)for(let b=-1.4;b<=1.4;b+=.35){
+    const x=+(r.at[0]+a*(s.w/2)+.41).toFixed(3),z=+(r.at[2]+b*(s.d/2)-.17).toFixed(3);radiant.push({id:id,t:t,p:[x,z],d:H.doses(T.get(id),x,z,t,1)});}});});
 // lava: three views of the sim's clock (now, an hour on, two days on), the cells written for the port's stand-in
 const lavaViews=[];const t0=sim.t;
 [0,3600,172800].forEach(function(dt){sim.t=t0+dt;const N=sim.nx*sim.nz,cells={h:[],dep:[],frozeAt:[],molten:[],pond:[]};
@@ -142,7 +149,7 @@ days.forEach(function(day,di){const s=LAKE.at(day);lakeAt.push({day:day,s:s});LA
 LAKE.state=null;sample(lakeRec.id,0,1,null,{lake:-1});
 const lake={VV:Array.from(LAKE.VV),n:LAKE.n,E:{Q0:E.Q0,tau:E.tau,T:E.T,days:E.days,crustDays:E.crustDays,L0:E.L0,coneTop:E.coneTop}};
 
-const out={records:ex.records,samples:samples,binds:{lava:[lavaA.id,'flow-b'],lake:lakeRec.id},geyserBound:{'gy-2':g2live},pits:pits,lavaViews:lavaViews,lake:lake,lakeAt:lakeAt};
+const out={records:ex.records,samples:samples,radiant:radiant,binds:{lava:[lavaA.id,'flow-b'],lake:lakeRec.id},geyserBound:{'gy-2':g2live},pits:pits,lavaViews:lavaViews,lake:lake,lakeAt:lakeAt};
 fs.writeFileSync(path.join(__dirname,'golden_traps_kits.json'),JSON.stringify(out)+'\n');
 const cnt={};samples.forEach(function(s){const r=ex.records.find(q=>q.id===s.id);const k=r.hazard.stateFn;cnt[k]=(cnt[k]||0)+1;});
 const st={};samples.forEach(function(s){const k=s.s.state;st[k]=(st[k]||0)+1;});

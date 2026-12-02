@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -287,6 +287,15 @@ func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
+	# a ruin the leader stands in is cut away above its storey, so the camera sees the floor it is on
+	if combat != null and lead != null:
+		var lf: Vector3 = lead.call("feet")
+		for r_v: Variant in combat.get("ruins"):
+			var r := r_v as KRuin
+			if r == null or not is_instance_valid(r):
+				continue
+			var inside := r.covers(lf.x, lf.z) and not r.down
+			r.set_cutaway(lf.y + r.storey_h * 0.85 if inside else INF)
 	if bool(party.get("first_person")) and lead != null:
 		cam.global_position = party.call("eye")
 		cam.rotation = Vector3(fp_pitch, fp_yaw + PI, 0.0)
@@ -672,6 +681,28 @@ func _run_demo(dt: float) -> void:
 				cam_yaw = 0.3
 				cam_pitch = -1.05
 				_shot_at = _t + 0.6
+		"artifacts":
+			# the Ancients' artifacts against a Stalker: Kira with a laser lance and a shield, Kiri a heat ray, a freeze ray and
+			# gravity grenades; the Stalker comes on through it. --blast-t: the picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var k0: Vector3 = kira.call("feet")
+				var stn := KCombatStalker.make("st_blade", combat.get("director"), combat.get("links"))
+				var body := KMechBody.new().take(stn, "Stalker", party.get("ground_y"))
+				party.add_child(body)
+				body.position = k0 + Vector3(2.0, 0.0, 10.0)
+				combat.call("enlist_mech", body, "foe")
+				for m: Node3D in [kira, kiri]:
+					combat.call("enlist", m, "party")
+				combat.call("arm", kira, "laser")
+				combat.call("arm", kira, "shield")
+				combat.call("arm", kiri, "heat_ray")
+				combat.call("arm", kiri, "freeze_ray")
+				combat.call("arm", kiri, "grenade", "gravity")
+				cam_dist = 11.0
+				cam_yaw = 0.9
+				cam_pitch = -0.3
+				_shot_at = _t + _blast_t
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

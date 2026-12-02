@@ -352,12 +352,77 @@ func _slab(pts: PackedVector2Array, y: float, mat: Material, weak: bool, cracks:
 
 # ---- standing on it ----------------------------------------------------------------------------------------------------
 
+## the world to the ruin's frame, cached (a ruin does not move once built; `moved()` after moving one)
+var _inv := Transform3D()
+var _inv_ok := false
+var _base_y := 0.0
+var _grid: Dictionary = {}      # cell key -> [piece index]: the pieces whose bounds touch a GRID-metre cell
+const GRID := 4.0
+
+
+func moved() -> void:
+	_inv_ok = false
+
+
+func _xf_inv() -> Transform3D:
+	# (in the tree it is cached; out of it, the node's own transform each time: a test builds ruins before the tree runs)
+	if not is_inside_tree():
+		_base_y = position.y
+		return transform.affine_inverse()
+	if not _inv_ok:
+		_inv = global_transform.affine_inverse()
+		_base_y = global_transform.origin.y
+		_inv_ok = true
+	return _inv
+
+
+var _grid_n := -1
+
+
+func _ensure_grid() -> void:
+	if _grid_n == pieces.size():
+		return
+	_grid_n = pieces.size()
+	_grid.clear()
+	for i in pieces.size():
+		var pc: Dictionary = pieces[i]
+		for gx in range(int(floor(float(pc["x0"]) / GRID)), int(floor(float(pc["x1"]) / GRID)) + 1):
+			for gz in range(int(floor(float(pc["z0"]) / GRID)), int(floor(float(pc["z1"]) / GRID)) + 1):
+				var k := Vector2i(gx, gz)
+				if not _grid.has(k):
+					_grid[k] = []
+				(_grid[k] as Array).append(i)
+	# (each cell's pieces by height, lowest first, with their heights packed: a lookup finds the first storey under the
+	# feet by a binary search and walks down from there, stopping at the first piece that holds the point)
+	for k2: Variant in _grid:
+		var ids: Array = _grid[k2]
+		ids.sort_custom(func(a: int, b: int) -> bool: return _eff_y(pieces[a]) < _eff_y(pieces[b]))
+		var ys := PackedFloat32Array()
+		var ii := PackedInt32Array()
+		for i2: int in ids:
+			ys.append(_eff_y(pieces[i2]))
+			ii.append(i2)
+		_grid[k2] = [ys, ii]
+
+
+static func _eff_y(pc: Dictionary) -> float:
+	return float(pc["y"]) - (SAG if bool(pc["weak"]) else 0.0)
+
+
 func _local(x: float, z: float, y: float = 0.0) -> Vector3:
-	return (to_local(Vector3(x, y, z)) if is_inside_tree() else transform.affine_inverse() * Vector3(x, y, z))
+	return _xf_inv() * Vector3(x, y, z)
 
 
 func _world_y(ly: float) -> float:
-	return ly + (global_position.y if is_inside_tree() else position.y)
+	_xf_inv()
+	return ly + _base_y
+
+
+## the pieces whose bounds may hold local (x, z)
+func _near_pieces(lx: float, lz: float) -> Array:
+	_ensure_grid()
+	var cell: Array = _grid.get(Vector2i(int(floor(lx / GRID)), int(floor(lz / GRID))), [])
+	return Array(cell[1]) if not cell.is_empty() else []
 
 
 static func _in_poly(P: PackedVector2Array, x: float, z: float) -> bool:
@@ -392,16 +457,30 @@ func _flight_y(fl: Dictionary, x: float, z: float) -> float:
 func floor_at(x: float, z: float, feet_y: float) -> float:
 	var l := _local(x, z)
 	var best := -INF
-	for pc: Dictionary in pieces:
+	var lim := feet_y + STEP - _world_y(0.0)
+	_ensure_grid()
+	var cell: Array = _grid.get(Vector2i(int(floor(l.x / GRID)), int(floor(l.z / GRID))), [])
+	var ys: PackedFloat32Array = cell[0] if not cell.is_empty() else PackedFloat32Array()
+	var ii: PackedInt32Array = cell[1] if not cell.is_empty() else PackedInt32Array()
+	var j := ys.bsearch(lim + 1e-4, true) - 1
+	while j >= 0:
+		var pc: Dictionary = pieces[ii[j]]
+		var py := ys[j]
+		j -= 1
 		if String(pc["state"]) != "intact":
 			continue
 		if l.x < float(pc["x0"]) or l.x > float(pc["x1"]) or l.z < float(pc["z0"]) or l.z > float(pc["z1"]) or not _in_poly(pc["pts"], l.x, l.z):
 			continue
-		var top := _world_y(float(pc["y"]) - (SAG if bool(pc["weak"]) else 0.0))
-		if top <= feet_y + STEP and top > best:
-			best = top
+		best = _world_y(py)
+		break                                                      # (highest first: the first that holds it is the one)
 	if not down:
+		var best_l := best - _world_y(0.0)
 		for fl: Dictionary in ramps:
+			# (a flight wholly above the feet, or wholly under the floor already found, is not the one)
+			var ya := float((fl["a"] as Vector3).y)
+			var yb := float((fl["b"] as Vector3).y)
+			if minf(ya, yb) > lim or maxf(ya, yb) <= best_l:
+				continue
 			var fy := _flight_y(fl, l.x, l.z)
 			if not is_nan(fy):
 				var wy := _world_y(fy)
@@ -413,7 +492,8 @@ func floor_at(x: float, z: float, feet_y: float) -> float:
 ## a walker's weight on the ruin this step: on a weak piece, after GIVE_S it gives way (returns the piece, or {})
 func load_at(feet: Vector3, dt: float, _mass: float = 80.0) -> Dictionary:
 	var l := _local(feet.x, feet.z)
-	for pc: Dictionary in pieces:
+	for pi: int in _near_pieces(l.x, l.z):
+		var pc: Dictionary = pieces[pi]
 		if String(pc["state"]) != "intact" or not bool(pc["weak"]):
 			continue
 		if l.x < float(pc["x0"]) or l.x > float(pc["x1"]) or l.z < float(pc["z0"]) or l.z > float(pc["z1"]) or not _in_poly(pc["pts"], l.x, l.z):
@@ -576,6 +656,26 @@ func step(dt: float) -> void:
 					pc["state"] = "rubble"
 					piece_fell.emit(pc)
 			_falling.remove_at(i)
+
+
+## a cutaway: everything above world height `y` hidden (the storeys over a walker inside, so the camera sees the floor
+## it is on); INF shows it all
+var cut_y := INF
+
+
+func set_cutaway(y: float) -> void:
+	if y == cut_y:
+		return
+	cut_y = y
+	var ly := y - _world_y(0.0)
+	for pc: Dictionary in pieces:
+		var n := pc.get("node") as Node3D
+		if n != null and is_instance_valid(n) and String(pc["state"]) == "intact":
+			n.visible = float(pc["y"]) <= ly + 0.3
+	for fl: Dictionary in ramps:
+		var n2 := fl.get("node") as Node3D
+		if n2 != null and is_instance_valid(n2) and not down:
+			n2.visible = minf(float((fl["a"] as Vector3).y), float((fl["b"] as Vector3).y)) <= ly
 
 
 func is_settled() -> bool:

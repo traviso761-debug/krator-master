@@ -50,17 +50,38 @@ static func _outline_world(shape: Dictionary, at: Vector3, ry: float) -> PackedV
 	return out
 
 
-func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: Dictionary, who: Variant = "") -> void:
+var baking := false             # an async bake under way (the last mesh answers until it lands)
+
+
+## bake the side's mesh. async: the server bakes it on a worker (the game: no hitch); the last mesh answers meanwhile.
+## Not async (a test, a headless run with no frames to land it in): baked here and now
+func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: Dictionary, who: Variant = "", async: bool = false) -> void:
 	var t0 := Time.get_ticks_usec()
 	rect = p_rect
 	var src := NavigationMeshSourceGeometryData3D.new()
 	var faces := PackedVector3Array()
-	# the ground, a grid of quads on its heights
+	# the ground, a grid of quads on its heights (one quad when it is flat: the yard, a plaza)
 	var nx := maxi(1, int(ceil(rect.size.x / GROUND_STEP)))
 	var nz := maxi(1, int(ceil(rect.size.y / GROUND_STEP)))
 	var gy := func(x: float, z: float) -> float: return float(ground.call(x, z)) if ground.is_valid() else 0.0
 	var lo_y := INF
 	var hi_y := -INF
+	var flat := true
+	var y00: float = gy.call(rect.position.x, rect.position.y)
+	for j in nz + 1:
+		for i in nx + 1:
+			if absf(float(gy.call(rect.position.x + i * GROUND_STEP, rect.position.y + j * GROUND_STEP)) - y00) > 0.02:
+				flat = false
+				break
+		if not flat:
+			break
+	if flat:
+		var e := rect.end
+		_tri(faces, Vector3(rect.position.x, y00, rect.position.y), Vector3(e.x, y00, rect.position.y), Vector3(e.x, y00, e.y))
+		_tri(faces, Vector3(rect.position.x, y00, rect.position.y), Vector3(e.x, y00, e.y), Vector3(rect.position.x, y00, e.y))
+		lo_y = y00
+		hi_y = y00
+		nz = 0
 	for j in nz:
 		for i in nx:
 			var x0 := rect.position.x + i * GROUND_STEP
@@ -147,7 +168,19 @@ func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: 
 	nm.agent_max_slope = SLOPE
 	nm.region_min_size = 1.0
 	nm.filter_baking_aabb = AABB(Vector3(rect.position.x, lo_y - 2.0, rect.position.y), Vector3(rect.size.x, hi_y - lo_y + 8.0, rect.size.y))
+	if async:
+		baking = true
+		NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void:
+			_finish(nm, zones, gy, hz, known)
+			baking = false
+			bake_ms = float(Time.get_ticks_usec() - t0) / 1000.0)
+		return
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	_finish(nm, zones, gy, hz, known)
+	bake_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _finish(nm: NavigationMesh, zones: Array, gy: Callable, hz: KHazardSet, known: Dictionary) -> void:
 	verts = nm.get_vertices()
 	polys = []
 	for i in nm.get_polygon_count():
@@ -169,7 +202,6 @@ func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: 
 			zone_cost[polys.size()] = float(z_v[1]) + float(z_v[2]) * 0.1
 			polys.append(PackedInt32Array([ci, base + (k + 1) % outl.size(), base + k]))
 	_link(hz, known, zone_cost)
-	bake_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
 ## the polygons' centres, costs and shared edges (by vertex index, and by position where a tile's seam split them)

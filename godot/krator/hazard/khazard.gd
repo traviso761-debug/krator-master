@@ -84,6 +84,14 @@ const MINES := {
 	"emp": {"effects": [{"effect": "emp", "dose": 100.0, "danger": 0.9}], "danger": 0.1, "blast": 8.0},
 	"stun": {"effects": [{"effect": "shock", "dose": 10.0}, {"effect": "paralysis", "dose": 8.0}], "danger": 0.5, "blast": 4.0},
 	"gas": {"effects": [{"effect": "suffocate", "dose": 5.0}], "blast": 3.0, "leaves": {"kind": "gas", "danger": 0.8, "dose": 1.0, "shape": {"type": "sphere", "r": 6.0}}, "life": 60.0},
+	# (PORT-ONLY, krator/combat/kcombat_arms.gd's loads: the page's MINES do not have these yet. `explosive` and `freeze` are
+	# the frag and the cryo by the names the party's kit gives them)
+	"toxic": {"effects": [{"effect": "poison", "dose": 18.0}, {"effect": "suffocate", "dose": 1.5}], "blast": 4.0,
+		"leaves": {"kind": "poison", "danger": 0.6, "dose": 2.5, "shape": {"type": "sphere", "r": 5.0}}, "life": 40.0},
+	"gravity": {"effects": [{"effect": "crushing", "dose": 6.0}], "blast": 6.0, "danger": 0.7,
+		"leaves": {"kind": "gravity", "danger": 0.7, "dose": 3.0, "shape": {"type": "cyl", "r": 5.0, "h": 4.0}, "move": {"speed": 0.4, "pull": 3.5, "still": 0.8}}, "life": 10.0},
+	"explosive": {"effects": [{"effect": "damage", "dose": 40.0}, {"effect": "bleed", "dose": 10.0}], "blast": 5.0},
+	"freeze": {"effects": [{"effect": "freeze", "dose": 15.0}, {"effect": "paralysis", "dose": 2.0}], "blast": 5.0, "leaves": {"kind": "slip", "danger": 0.3, "shape": {"type": "cyl", "r": 5.0, "h": 0.5}}, "life": 120.0},
 }
 
 ## KTAGS.VOCAB.ambientKinds: the air and the cold everywhere, sampled from fields (KHazardSet.provide), each ramped from
@@ -512,6 +520,42 @@ static func _radiant_k(rec: Dictionary, h: Dictionary, p: Vector3, t: float) -> 
 	if not h.has("radiant"):
 		return 0.0
 	var reach := float(h["radiant"]["reach"])
+	# a live fire's from its nearest burning (or smouldering) cell, inside its box or out (KHAZ radiantK's fire branch)
+	if h.get("fire") is Dictionary:
+		var fam := load("res://krator/hazard/states/traps_fire_lava.gd")
+		var run: Object = fam.call("fire_run", rec)
+		if run == null or not bool(run.get("ok")):
+			return 0.0
+		var F: Dictionary = h["fire"]
+		var u := t - float(_d(F.get("lit"), 0.0))
+		var burn := float(_d(F.get("burn"), 30.0))
+		var sm := float(_d(F.get("smoulder"), 400.0))
+		var sk := float(_d(F.get("smoulderK"), 0.3))
+		var N := int(run.get("N"))
+		var cs := float(run.get("cs"))
+		var x0 := float(run.get("x0"))
+		var z0 := float(run.get("z0"))
+		var at: Dictionary = run.get("_at")
+		var n := int(ceil(reach / cs))
+		var ci := int(floor((p.x - x0) / cs + 0.5))
+		var cj := int(floor((p.z - z0) / cs + 0.5))
+		var best := 0.0
+		for j in range(cj - n, cj + n + 1):
+			for i in range(ci - n, ci + n + 1):
+				if i < 0 or j < 0 or i >= N or j >= N:
+					continue
+				var A := float(at.get(j * N + i, INF))
+				if not (A <= u):
+					continue
+				var k := 1.0 if u < A + burn else (sk if u < A + burn + sm else 0.0)
+				if k <= 0.0:
+					continue
+				var e2 := Vector2(x0 + i * cs - p.x, z0 + j * cs - p.z).length()
+				if e2 >= reach:
+					continue
+				var q2 := 1.0 - e2 / reach
+				best = maxf(best, k * q2 * q2)
+		return best
 	var e := beyond(rec, p)
 	if e >= reach:
 		return 0.0

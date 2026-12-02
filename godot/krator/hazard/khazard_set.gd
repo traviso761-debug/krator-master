@@ -382,6 +382,8 @@ func aim(a: Vector3, b: Vector3) -> Dictionary:
 ##     times. A found mine is no longer hidden to anyone (KHAZ.find); a side's own mines it knows from anywhere
 const NOTICE_M := 30.0
 const PROBE_M := 1.4
+const ELITE_S := 0.9                  # a record hidden at least this well (tell.subtle) ...
+const ELITE_Q := 0.75                 # ... only a perception of 75 or more can spot at all
 const SUBTLE := {"trap": 0.7, "mine": 0.85, "pit": 0.6, "grab": 0.55, "hunter": 0.65, "collapse": 0.45, "sink": 0.4, "slip": 0.3, "thorn": 0.2}
 var light_fn: Callable = Callable()     # (p: Vector3, t) -> 0..1, how lit a point is (the Atmos night by default)
 
@@ -427,11 +429,17 @@ func notice(p: Vector3, sight_m: float, known: Dictionary, dt: float, perception
 			seen = true                                        # (its own side laid it, or was told)
 		elif s < 0.0:
 			seen = d <= reach and (bool(st["on"]) or bool(st.get("warn", false)) or not (h.get("cycle") is Dictionary))
+		elif s >= ELITE_S and q < ELITE_Q:
+			pass                                               # (hidden past what any but a keen eye sees: a buried Stalker)
 		elif not (String(st["state"]) in ["spent", "gone", "fallen", "broken", "disarmed", "dud"]):
+			# (past the elite bar the eye reads what others cannot: the deeper hidden, the more it is ahead of them)
+			var elite := s >= ELITE_S
+			if elite:
+				s = clampf(s - (q - ELITE_Q) * 2.4, 0.2, s)
 			var R := minf(sight_m, (1.5 + 12.0 * q) * (1.0 - 0.5 * s) * (0.35 + 0.65 * clampf(light, 0.0, 1.0)))
 			var rate := 0.0
 			if d < R:
-				rate += (0.3 + 3.0 * q * q) * (1.0 - s) * pow(1.0 - d / R, 1.5)
+				rate += (0.3 + 3.0 * q * q) * (1.0 - s) * pow(1.0 - d / R, 1.5) * (2.5 if elite else 1.0)
 			if d <= PROBE_M:
 				rate += 0.12 + 0.5 * q                          # (feeling for it underfoot, prodding ahead)
 			if rate > 0.0:

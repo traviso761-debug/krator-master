@@ -160,6 +160,18 @@ func _initialize() -> void:
 	KHazard.speed = 1.0
 	# (unbind what this test bound: a static var holding this script's objects at exit crashes the engine)
 	TFL.lava_sims.clear()
+	# the fire's radiant heat by its nearest burning cell (KHazard._radiant_k's fire branch)
+	var bad_r := PackedStringArray()
+	var recs_r := {}
+	for r_v: Variant in g["records"]:
+		recs_r[String(r_v["id"])] = r_v
+	for q_v: Variant in g.get("radiant", []):
+		var q: Dictionary = q_v
+		var got := KHazard.doses(recs_r[String(q["id"])], Vector3(float(q["p"][0]), 1.0, float(q["p"][1])), float(q["t"]))
+		var want := float((q["d"] as Dictionary).get("burn", 0.0))
+		if absf(float(got.get("burn", 0.0)) - want) > 1e-6 * maxf(1.0, want):
+			bad_r.append("%s t%s: %.5f vs %.5f" % [str(q["p"]), str(q["t"]), float(got.get("burn", 0.0)), want])
+	tally_r(bad_r, (g.get("radiant", []) as Array).size())
 	TFL.fire_runs.clear()
 	KITS.lakes.clear()
 	KITS.geysers.clear()
@@ -169,3 +181,8 @@ func _initialize() -> void:
 		ok("%s: %d of %d samples as the page" % [fn, int(n[fn]) - b.size(), int(n[fn])], b.is_empty(), "; ".join(b.slice(0, 5)))
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+
+func tally_r(bad: PackedStringArray, n: int) -> void:
+	ok("KFIRE's radiant heat by its nearest burning cell agrees with the page (%d samples)" % n, bad.is_empty() and n > 0, "; ".join(bad.slice(0, 3)))

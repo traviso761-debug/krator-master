@@ -52,6 +52,8 @@ signal limb_severed(limb: String)
 signal prosthetic_installed(limb: String, mod_id: String)
 signal guard_broken()
 signal xp_gained(skill_name: String, amount: float, new_value: float)
+signal shield_hit(absorbed: float, left: float)
+signal shield_down()
 
 var species := "human"
 var sever_mode := "frequent"              # "frequent" | "rare" | "never" (locked in: "frequent" active by default)
@@ -72,6 +74,17 @@ var toughness := 15.0
 var strength := 15.0
 var dexterity := 15.0
 var ranged := 15.0
+# a personal energy shield (an artifact: krator/combat/kcombat_arms.gd): it takes physical and energy harm before the body;
+# fire, cold and toxins pass it. It comes back at shield_regen a second after shield_delay s without a hit; an EMP drops it
+var shield := 0.0
+var shield_max := 0.0
+var shield_regen := 10.0
+var shield_delay := 3.0
+var _shield_quiet := 0.0
+const SHIELDED := ["blunt", "cut", "pierce", "blast", "laser", "shock", "arcane"]
+## how much of a kind of armour a damage type meets: blast is overpressure (a third of the blunt plate stops it), a laser
+## burns through half of what stops a point (pierce)
+const ARMOR_OF := {"blast": ["armor_blunt", 0.35], "laser": ["armor_pierce", 0.5]}
 var perception := 15.0       # spotting what hides: traps, buried mines, weak floors, a crust that rings hollow (KHazardSet.notice)
 
 var skill_xp: Dictionary = {
@@ -336,7 +349,7 @@ func is_incapacitated() -> bool:
 	return false
 
 
-func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt", defining_hit: bool = true) -> Dictionary:
+func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt", defining_hit: bool = true, armor_pen: float = 0.0) -> Dictionary:
 	var zone := limb if limbs.has(limb) else "chest"
 	# phased or in stasis: no physical harm reaches it (fire, frost, poison and the rest do)
 	if status.immune_physical() and KCombatStatus.PHYSICAL.has(dmg_type):
@@ -348,8 +361,26 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 		zone = "chest"
 		st = limbs[zone]
 
+	# the shield first: it takes what it can of the harm it stops
+	if shield > 0.0 and SHIELDED.has(dmg_type.to_lower()) and raw_dmg > 0.0:
+		var took := minf(shield, raw_dmg)
+		shield -= took
+		raw_dmg -= took
+		_shield_quiet = 0.0
+		shield_hit.emit(took, shield)
+		if shield <= 0.0:
+			shield_down.emit()
+		if raw_dmg <= 0.0:
+			return {"limb": zone, "damage": 0.0, "hp": float(st["hp"]), "max_hp": float(st["max_hp"]), "bleed_rate": float(st["bleed_rate"]),
+				"crippled": bool(st["crippled"]), "severed": bool(st["severed"]), "incapacitated": is_incapacitated(), "shielded": took}
+
 	var mit_key := "armor_" + dmg_type.to_lower()
-	var armor_mit := clampf(float(st.get(mit_key, 0.0)), 0.0, 0.90)
+	var mit_share := 1.0
+	if ARMOR_OF.has(dmg_type.to_lower()):
+		mit_key = String(ARMOR_OF[dmg_type.to_lower()][0])
+		mit_share = float(ARMOR_OF[dmg_type.to_lower()][1])
+	# (armour-piercing strips `armor_pen` of the plate: a hardened core through what turns a ball)
+	var armor_mit := clampf(float(st.get(mit_key, 0.0)) * mit_share * (1.0 - clampf(armor_pen, 0.0, 1.0)), 0.0, 0.90)
 	var toughness_mit := clampf(toughness * 0.003, 0.0, 0.30)
 	var final_dmg := maxf(0.0, raw_dmg * (1.0 - armor_mit) * (1.0 - toughness_mit))
 
@@ -405,6 +436,21 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 		"severed": bool(st["severed"]),
 		"incapacitated": is_incapacitated(),
 	}
+
+
+## the shield comes back after a quiet spell; an EMP holds it down
+func tick_shield(dt: float) -> void:
+	if shield_max <= 0.0:
+		return
+	if status.has("emp"):
+		if shield > 0.0:
+			shield = 0.0
+			shield_down.emit()
+		_shield_quiet = 0.0
+		return
+	_shield_quiet += dt
+	if _shield_quiet >= shield_delay and shield < shield_max:
+		shield = minf(shield_max, shield + shield_regen * dt)
 
 
 func tick_bleed(dt: float) -> void:
