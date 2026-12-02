@@ -41,6 +41,20 @@ func run(seconds: float, until: Callable = Callable()) -> float:
 	return t
 
 
+## a fighter made whole again between the test's sections (each tests its own thing, not how the last fight wore her)
+func whole(m: Node3D) -> void:
+	var f: Dictionary = combat.call("fighter", m)
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return
+	var st := f["stats"] as KCombatStats
+	for z: String in KCombatStats.LIMBS:
+		st.limbs[z]["hp"] = st.limbs[z]["max_hp"]
+		st.limbs[z]["bleed_rate"] = 0.0
+		st.limbs[z]["crippled"] = false
+	st.blood_pool = st.max_blood_pool
+	st.poise = st.max_poise
+
+
 func ai_of(m: Node3D) -> KCombatAI:
 	return (combat.call("fighter", m) as Dictionary).get("ai") as KCombatAI
 
@@ -79,7 +93,7 @@ func _process(_dt: float) -> bool:
 	ok("before any foe, nobody is enlisted", (combat.get("fighters") as Array).is_empty() and not (kira.get("pose_by") as Callable).is_valid())
 
 	# ---- a raid, and nobody at the keys
-	var raiders: Array = yard.call("raid", 3, 12.0, 0.7)
+	var raiders: Array = yard.call("raid", 3, 12.0, 0.6)
 	ok("three raiders stand at the gate, each a fighter with its own head", raiders.size() == 3 and (combat.get("fighters") as Array).size() == 5,
 		"%d raiders, %d fighters" % [raiders.size(), (combat.get("fighters") as Array).size()])
 	if raiders.size() < 3:
@@ -160,6 +174,8 @@ func _process(_dt: float) -> bool:
 	# ---- orders: a second raid, the clock stopped while they are given
 	var alive: Array = combat.call("standing", "party")
 	if alive.size() >= 1:
+		for w_v: Variant in alive:
+			whole(w_v as Node3D)
 		var raid2: Array = yard.call("raid", 2, 13.0, 0.45)
 		var her: Node3D = alive[0]
 		party.call("select", her)
@@ -217,6 +233,7 @@ func _process(_dt: float) -> bool:
 		for o_v: Variant in up:
 			if o_v != me:
 				ai_of(o_v as Node3D).hold_at(Vector3(-16.0, 0.0, -16.0))     # (her sister out of it: the blows counted are mine)
+		whole(me)
 		party.call("select", me)
 		party.call("set_first_person", true)
 		var thrown := ai_of(me).attacks

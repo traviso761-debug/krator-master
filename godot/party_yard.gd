@@ -265,7 +265,7 @@ func _stock() -> void:
 
 
 ## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
-func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.7) -> Array:
+func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	var out: Array = []
 	var mine: Array = party.get("members")
 	for i in range(n):

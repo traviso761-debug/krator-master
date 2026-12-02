@@ -423,6 +423,9 @@ func tick(dt: float) -> void:
 
 
 func _step_exchange(ex: Dictionary, dt: float) -> void:
+	# (one called off this tick, its defender felled by another's blow, does not land after all)
+	if bool(ex["done"]):
+		return
 	var atk: KCombatBrain = ex["attacker"]
 	var def: KCombatBrain = ex["defender"]
 	if not is_instance_valid(atk) or not is_instance_valid(def):

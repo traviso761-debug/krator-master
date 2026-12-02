@@ -1845,6 +1845,28 @@ def _clip_fk(c, rots, hips, want):
     return {n: Pw[c.J[n]] for n in want}
 
 
+_POSE_CACHE = {}
+
+
+def clip_first_pose(path, clip):
+    """a clip's first frame in a built anims.glb: {'rot': {joint: local quaternion}, 'hips': hips position}"""
+    key = (path, clip)
+    if key not in _POSE_CACHE:
+        j, b = glbio.read_glb(open(path, 'rb').read())
+        a = [x for x in j['animations'] if x['name'] == clip][0]
+        rot, hips = {}, None
+        for ch in a['channels']:
+            out = glbio.accessor(j, b, a['samplers'][ch['sampler']]['output'])
+            name = j['nodes'][ch['target']['node']].get('name', '')
+            if ch['target']['path'] == 'rotation':
+                q = np.array(out[0], float)
+                rot[name] = q / np.linalg.norm(q)
+            elif ch['target']['path'] == 'translation' and name == 'Hips':
+                hips = np.array(out[0], float)
+        _POSE_CACHE[key] = {'rot': rot, 'hips': hips}
+    return _POSE_CACHE[key]
+
+
 def mocap_clean(c, times, rots, hips, o):
     """a motion capture's cut made fit to play (the CMU karate takes, donors/anims/cmu): returns times, rots, hips and
     a report. In turn:
@@ -1862,6 +1884,10 @@ def mocap_clean(c, times, rots, hips, o):
         back that pace through the recovery).
       - EASE: the first and last o['ease'] seconds (0.12) are eased from and to the cut's own first and last pose, so a
         cut made mid-movement does not start with a jerk.
+      - SETTLE (o['settle'] = a clip in the body's anims.glb, its first frame the pose; o['settle_from'] seconds): from
+        then to the end the cut eases into that pose, every joint it turns and the hips' height, so it hands over to
+        the stance a fighter returns to (unarmed_guard) without a jump: a strike cut where the hand came back to the
+        chest otherwise ends in the performer's own guard, not ours.
     """
     hips = np.array(hips, float)
     rots = {n: np.array(q, float) for n, q in rots.items()}
@@ -1995,6 +2021,33 @@ def mocap_clean(c, times, rots, hips, o):
                 for (kk, ref) in ((k, 0), (len(times) - 1 - k, len(times) - 1)):
                     q = arr[ref] * (1 - a) + arr[kk] * a if np.dot(arr[ref], arr[kk]) >= 0 else -arr[ref] * (1 - a) + arr[kk] * a
                     arr[kk] = q / np.linalg.norm(q)
+    sp = o.get('settle_pose')
+    if sp and len(times) > 3:
+        t_from = float(o.get('settle_from', max(0.0, float(times[-1]) - 0.4)))
+        idx = [k for k in range(len(times)) if times[k] >= t_from]
+        span = max(1e-6, float(times[-1]) - t_from)
+        for k in idx:
+            a = (float(times[k]) - t_from) / span
+            a = a * a * (3 - 2 * a)
+            for jn, arr in rots.items():
+                if jn not in sp['rot']:
+                    continue
+                want = sp['rot'][jn]
+                if jn == 'Hips':
+                    # (the hips settle into the guard's lean, not its facing: after a spin kick the body faces where it
+                    # faces, and turning it to the guard's own way whipped it round)
+                    cur = _qm(arr[k])
+                    fwd = cur @ np.array([0.0, 0.0, 1.0])
+                    gm = _qm(want)
+                    gf = gm @ np.array([0.0, 0.0, 1.0])
+                    turn = math.atan2(fwd[0], fwd[2]) - math.atan2(gf[0], gf[2])
+                    want = glbio.mat_quat(_axis_rot(np.array([0.0, 1.0, 0.0]), turn) @ gm)
+                    if np.dot(want, arr[k]) < 0:
+                        want = -want
+                arr[k] = _slerp(arr[k], want, a)
+            if sp['hips'] is not None:
+                hips[k, 1] = (1 - a) * hips[k, 1] + a * float(sp['hips'][1])
+        rep['settled_s'] = round(span, 2)
     return times, rots, hips, rep
 
 
@@ -2028,7 +2081,13 @@ def write_clip_pack(out, c, clips):
         report = None
         if d.get('mocap'):
             # a motion capture's cut (mocap_clean below): over the origin facing +Z, on the floor, the standing foot still
-            times, rots, hips, report = mocap_clean(c, times, rots, hips, d['mocap'] if isinstance(d['mocap'], dict) else {})
+            mo = dict(d['mocap']) if isinstance(d['mocap'], dict) else {}
+            if mo.get('settle'):
+                # the pose it settles into: that clip's first frame in the body's own anims.glb
+                body = os.path.basename(os.path.dirname(os.path.dirname(out)))
+                anims_glb = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(out))), 'pieces', body, 'anims.glb')
+                mo['settle_pose'] = clip_first_pose(anims_glb, mo['settle'])
+            times, rots, hips, report = mocap_clean(c, times, rots, hips, mo)
         if d.get('loop') and len(times) > 1:
             # a loop plays in place, and closes: the hips' drift over the cycle comes out
             hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])

@@ -601,6 +601,10 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 				falls.append(fc)
 		var fall := "knock_down" if falls.is_empty() else String(falls[absi(hash(str(m.get("who")))) % falls.size()])
 		br.enter_downed(fall, "ual_get_up", 1e9, 0.65)
+		# (the brain's clip lookup knows a body's own clips, not always its clip packs': where it put another clip in the
+		# fall's place, an idle, the fall is played on the figure itself)
+		if fg0 != null and fg0._clip != fall and fg0.player.has_animation(fall):
+			fg0.play(fall)
 	# (the fall is where it rests: a clip played once goes back to the figure's standing clip when it ends, and the
 	# fallen stood up again, frozen in their guard)
 	var fig := m.get("fig") as KCharFigure
