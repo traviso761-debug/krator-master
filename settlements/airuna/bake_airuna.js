@@ -32,6 +32,7 @@ const laid = {
   folds: X.folds.map(f => Object.assign({}, f, { x: r2(f.x), z: r2(f.z), y: r2(f.y), yaw: r4(f.yaw) })),
   tombs: X.tombs.map(t => Object.assign({}, t, { x: r2(t.x), z: r2(t.z), y: r2(t.y), yaw: r4(t.yaw) })),
   nuraghi: X.nuraghi.map(n => Object.assign({}, n, { x: r2(n.x), z: r2(n.z), y: r2(n.y), yaw: r4(n.yaw) })),
+  megaliths: X.megaliths.concat(C.megaliths).map(m => Object.assign({}, m, { x: r2(m.x), z: r2(m.z), y: r2(m.y), yaw: r4(m.yaw) })),
   circles: C.circles.map(c => Object.assign({}, c, { x: r2(c.x), z: r2(c.z), y: r2(c.y), yaw: r4(c.yaw) })),
   stelae: C.stelae.map(s => Object.assign({}, s, { x: r2(s.x), z: r2(s.z), y: r2(s.y), yaw: r4(s.yaw) })),
   roads_out: C.roads.map(r => Object.assign({}, r, { pts: (r.pts || []).map(p => [r2(p[0]), r2(p[1]), r2(p[2])]) })),
@@ -60,6 +61,7 @@ console.log(
   laid.fixed.length + ' fixed, ' + laid.forges.length + ' forges, ' +
   laid.stores.length + ' stores, ' + laid.folds.length + ' folds, ' +
   laid.tombs.length + ' tombs, ' + laid.nuraghi.length + ' nuraghi, ' +
+  laid.megaliths.length + ' megaliths, ' +
   laid.circles.length + ' circles, ' + laid.stelae.length + ' stelae, ' +
   laid.roads_out.length + ' roads out, ' +
   laid.hamlets.filter(h => !h.error).length + ' hamlets (' + C.census.people + ' country people); ' +

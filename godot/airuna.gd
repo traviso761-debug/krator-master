@@ -98,10 +98,12 @@ func site_pois() -> Array:
 	var y0: float = y.call(0.0, 0.0)
 	var out: Array = [
 		{"label": "Morning over Airuna's valley town", "hour": 8.2, "eye": Vector3(-280.0, y.call(-280.0, -250.0) + 135.0, -250.0), "target": Vector3(0.0, y0 + 2.0, 0.0)},
-		{"label": "Autumn fairground, ox-hide sanctuary & Lurta hall", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 4.5, -72.0)},
-		{"label": "Baserri stone lanes & warrior stelae", "hour": 15.0, "eye": Vector3(-135.0, y.call(-135.0, -32.0) + 4.0, -32.0), "target": Vector3(0.0, y0 + 4.0, 0.0)},
+		{"label": "Autumn fairground, ox-hide sanctuary & North Ridge Megalith", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 8.0, -110.0)},
+		{"label": "Painted pre-IE baserri lanes & stelae", "hour": 15.0, "eye": Vector3(-118.0, y.call(-118.0, -26.0) + 3.2, -26.0), "target": Vector3(-68.0, y.call(-68.0, -22.0) + 3.8, -22.0)},
+		{"label": "Revered North Ridge Oculus Gate & keeper shrine", "hour": 15.5, "eye": Vector3(14.0, y.call(14.0, -500.0) + 6.5, -500.0), "target": Vector3(32.3, y.call(32.3, -539.0) + 10.5, -539.0)},
+		{"label": "Faintly glowing Split-Blade Megalith at twilight", "hour": 19.2, "eye": Vector3(506.0, y.call(506.0, 126.0) + 6.0, 126.0), "target": Vector3(541.6, y.call(541.6, 142.5) + 9.5, 142.5)},
+		{"label": "Shattered & toppled countryside Megaliths", "hour": 11.0, "eye": Vector3(-1566.0, y.call(-1566.0, 444.0) + 7.5, 444.0), "target": Vector3(-1542.0, y.call(-1542.0, 462.9) + 2.0, 462.9)},
 		{"label": "Burdinola waterwheel forges below town", "hour": 16.0, "eye": Vector3(322.0, y.call(322.0, 236.0) + 14.0, 236.0), "target": Vector3(382.0, y.call(382.0, 190.0) + 2.5, 190.0)},
-		{"label": "Sandstone cliff tombs above Airuna", "hour": 11.0, "eye": Vector3(-486.0, y.call(-486.0, -456.0) + 11.0, -456.0), "target": Vector3(-458.0, y.call(-458.0, -502.0) + 3.5, -502.0)},
 	]
 	var lip_x := -6000.0
 	while lip_x > -34000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 400.0:

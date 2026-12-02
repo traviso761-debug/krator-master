@@ -37,7 +37,7 @@ var AI_COUNTRY = (function () {
 
   function make(o) {
     const G = o.ground;
-    const roads = [], hamlets = [], circles = [], stelae = [];
+    const roads = [], hamlets = [], circles = [], stelae = [], megaliths = [];
     const census = { people: 0, byFocus: {} };
 
     ROADS.kind('talei-drove', KIND);
@@ -176,7 +176,29 @@ var AI_COUNTRY = (function () {
       }
     }
 
-    return { roads, hamlets, circles, stelae, census };
+    // Scattered countryside Megaliths (density much higher than the rest of Krator; mostly inert & broken/toppled)
+    const archs = ['toppled_field', 'split_blade', 'oculus_stele', 'arch_pylon', 'spiral_spire', 'sunken_vault'];
+    let mi = 0;
+    for (let ring = 0; ring < 34 && megaliths.length < 28; ring++) {
+      const a = ((ring * 2.39996) + 0.45) % (2 * Math.PI);
+      const r = 1180 + (ring % 17) * 430 + Math.floor(ring / 17) * 210;
+      const mx = Math.cos(a) * r, mz = Math.sin(a) * r;
+      if (Math.abs(mx) > 8600 || Math.abs(mz) > 8600 || lakeAt(mx, mz) || nearRoad(mx, mz) < 42) continue;
+      if (hamlets.some(h => h.site && hypot(mx - h.site.x, mz - h.site.z) < 260)) continue;
+      if (!flatAt(mx, mz, 0.28)) continue;
+      const arch = (mi % 3 === 0) ? 'toppled_field' : archs[(mi * 5 + 1) % archs.length];
+      const state = arch === 'toppled_field' ? 'ruined' : (mi % 10 === 0 ? 'intact' : (mi % 3 === 1 ? 'semi' : 'ruined'));
+      const glow = (mi === 2) ? 'cyan' : (mi === 11 ? 'amber' : (mi === 21 ? 'cyan' : 'none'));
+      megaliths.push({
+        id: 'ai.mega.country.' + mi, kind: 'megalith',
+        arch, state, glow, revered: false,
+        scale: 0.78 + ((mi * 37) % 10) * 0.045,
+        x: mx, z: mz, y: G(mx, mz), yaw: (mi * 1.17) % (2 * Math.PI),
+      });
+      mi++;
+    }
+
+    return { roads, hamlets, circles, stelae, megaliths, census };
   }
 
   return { make, SITES, EDGE };

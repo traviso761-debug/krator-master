@@ -18,6 +18,7 @@ const LIST_KINDS := {
 	"nuraghi": "nuraghe",
 	"folds": "fold",
 	"threshings": "threshing",
+	"megaliths": "megalith",
 }
 
 var laid: Dictionary = {"centre": [0.0, 0.0]}

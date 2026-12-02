@@ -20,6 +20,15 @@ extends RefCounted
 const KBuild := preload("res://krator/kbuild.gd")
 const Plaques := preload("res://krator/kscript_plaques.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+const KMegalith := preload("res://krator/kmegalith.gd")
+
+const WALL_PAINTS := ["drystone_teal", "drystone_red", "drystone_ochre", "drystone_cream"]
+const FRIEZE_FOR := {
+	"drystone_teal": "frieze_teal",
+	"drystone_red": "frieze_red",
+	"drystone_ochre": "frieze_ochre",
+	"drystone_cream": "frieze_teal",
+}
 
 const HOUSE_NAMES := [
 	"uintara", "aipastyara", "kultesprina", "plakuta", "lunerritxa",
@@ -36,6 +45,37 @@ static func _house_name(rec: Dictionary) -> String:
 	for i in range(id_s.length()):
 		h = int(((h ^ id_s.unicode_at(i)) * 16777619) & 0x7FFFFFFF)
 	return HOUSE_NAMES[h % HOUSE_NAMES.size()]
+
+
+static func _wall_mat(rec: Dictionary, mats: Dictionary) -> String:
+	var p := str(rec.get("paint", ""))
+	if p == "":
+		var id_s := str(rec.get("id", "uintara"))
+		var h := 2166136261
+		for i in range(id_s.length()):
+			h = int(((h ^ id_s.unicode_at(i)) * 16777619) & 0x7FFFFFFF)
+		p = WALL_PAINTS[h % WALL_PAINTS.size()]
+	elif not p.begins_with("drystone_"):
+		p = "drystone_" + p
+	return p if mats.has(p) else "drystone"
+
+
+static func _frieze_mat(wmat: String, mats: Dictionary) -> String:
+	var fk := str(FRIEZE_FOR.get(wmat, "frieze_teal"))
+	return fk if mats.has(fk) else ""
+
+
+static func _add_frieze_ring(B: KBuild, fk: String, hw: float, hd: float, y0: float, y1: float) -> void:
+	if fk == "":
+		return
+	var o := 0.025
+	var uw := maxf(1.0, (hw * 2.0) / 3.0)
+	var ud := maxf(1.0, (hd * 2.0) / 3.0)
+	# +x, -x, +z, -z perimeter spiral bands
+	B.quad_uv(fk, Vector3(hw + o, y0, hd), Vector3(hw + o, y0, -hd), Vector3(hw + o, y1, -hd), Vector3(hw + o, y1, hd), Vector3.RIGHT, 0.0, ud)
+	B.quad_uv(fk, Vector3(-hw - o, y0, -hd), Vector3(-hw - o, y0, hd), Vector3(-hw - o, y1, hd), Vector3(-hw - o, y1, -hd), Vector3.LEFT, 0.0, ud)
+	B.quad_uv(fk, Vector3(-hw, y0, hd + o), Vector3(hw, y0, hd + o), Vector3(hw, y1, hd + o), Vector3(-hw, y1, hd + o), Vector3.BACK, 0.0, uw)
+	B.quad_uv(fk, Vector3(hw, y0, -hd - o), Vector3(-hw, y0, -hd - o), Vector3(-hw, y1, -hd - o), Vector3(hw, y1, -hd - o), Vector3.FORWARD, 0.0, uw)
 
 
 static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
@@ -66,6 +106,8 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return threshing(rec, mats, parent, ground)
 		"stele":
 			return stele(rec, mats, parent, ground)
+		"megalith":
+			return KMegalith.build(rec, mats, parent, ground)
 	return null
 
 
@@ -97,6 +139,8 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			threshing(rec, mats, chunk, ground, B, origin)
 		"stele":
 			stele(rec, mats, chunk, ground, B, origin)
+		"megalith":
+			KMegalith.draw_into(rec, mats, chunk, ground, B, origin)
 
 
 static func _begin(into: KBuild, rec: Dictionary, y: float, origin: Vector3) -> KBuild:
@@ -159,32 +203,36 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var y := span.y + 0.2
 	var foot := y - span.x + 0.5
 	var B := _begin(into, rec, y, origin)
+	var wm := _wall_mat(rec, mats)
+	var fm := _frieze_mat(wm, mats)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.6, W + 0.6, L + 0.3, W + 0.3, true, true, false, "flags")
 	var fx := L * 0.5 - t * 0.5
 	var wu_off := 2.4 if v == "small" else 3.2
-	# the gable front: the byre door, two windows upstairs
-	B.wall_openings("drystone", Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
+	# the gable front: the byre door, two windows upstairs (painted pre-Indo-European stone patterns)
+	B.wall_openings(wm, Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
 		[[W * 0.5 - 1.3, W * 0.5 + 1.3, 0.0, 2.8], [W * 0.5 - wu_off, W * 0.5 - wu_off + 0.9, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0],
 		[W * 0.5 + wu_off - 0.9, W * 0.5 + wu_off, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0]])
-	B.wall_openings("drystone", Vector2(-fx, -W * 0.5), Vector2(-fx, W * 0.5), 0.0, h, t, [[W * 0.5 - 0.4, W * 0.5 + 0.4, 3.8 if v == "small" else 4.1, 4.6 if v == "small" else 4.9]])
+	B.wall_openings(wm, Vector2(-fx, -W * 0.5), Vector2(-fx, W * 0.5), 0.0, h, t, [[W * 0.5 - 0.4, W * 0.5 + 0.4, 3.8 if v == "small" else 4.1, 4.6 if v == "small" else 4.9]])
 	for e: float in [-1.0, 1.0]:
-		B.wall_openings("drystone", Vector2(-L * 0.5 + t, e * (W * 0.5 - t * 0.5)), Vector2(L * 0.5 - t, e * (W * 0.5 - t * 0.5)), 0.0, h, t,
+		B.wall_openings(wm, Vector2(-L * 0.5 + t, e * (W * 0.5 - t * 0.5)), Vector2(L * 0.5 - t, e * (W * 0.5 - t * 0.5)), 0.0, h, t,
 			[[2.6, 3.3, 1.2, 2.1], [5.4, 6.1, 3.6 if v == "small" else 4.0, 4.5 if v == "small" else 4.9]])
 	if v == "lord":
 		for sx: float in [-L * 0.5 + 0.25, L * 0.5 - 0.25]:
 			for sz: float in [-W * 0.5 + 0.25, W * 0.5 - 0.25]:
 				B.box("ashlar", Vector3(sx, h * 0.5, sz), Vector3(0.65, h, 0.65), 0.0, false)
+	# Painted spiral-and-meander eave frieze wrapping the house
+	_add_frieze_ring(B, fm, L * 0.5, W * 0.5, h - 0.72, h - 0.08)
 	# the lintel over the byre door: a long ashlar block, the house's name cut in it (the panel below), the sun-disc over it
 	B.box("ashlar", Vector3(fx + 0.12, 3.15, 0.0), Vector3(t + 0.24, 0.7, 3.4), 0.0, true)
 	var disc_y := h - 1.4
 	B.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3(L * 0.5 + 0.0, disc_y, 0.0)))
 	B.cone("ashlar", 0.0, 0.0, 0.0, 0.10, 0.48, 0.46, 20, true, false, false)
-	B.cone("ashlar", 0.0, 0.0, 0.10, 0.16, 0.30, 0.26, 16, true, false, false)
+	B.cone("timber_red", 0.0, 0.0, 0.10, 0.16, 0.30, 0.26, 16, true, false, false)
 	B.pop()
 	for k in range(4):
 		var a := PI * 0.25 + k * PI * 0.5
 		B.box("ashlar", Vector3(L * 0.5 + 0.07, disc_y + sin(a) * 0.34, cos(a) * 0.34), Vector3(0.1, 0.07, 0.24), a, false)
-	B.gable_roof("slab", "drystone", 0.0, 0.0, h, L, W, W * 0.27, 0.8, 0.3)
+	B.gable_roof("slab", wm, 0.0, 0.0, h, L, W, W * 0.27, 0.8, 0.3)
 	# the bench by the door
 	B.box("ashlar", Vector3(L * 0.5 + 0.3, 0.24, -2.2), Vector3(0.5, 0.48, 1.9), 0.0, true)
 	if has_yard:
@@ -318,10 +366,11 @@ static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 	var t := 0.6
 	var cz0 := -PD * 0.5 + 0.5
 	var cz1 := -1.0
-	B.wall_openings("drystone", Vector2(-5.5, cz1 - t * 0.5), Vector2(5.5, cz1 - t * 0.5), b, b + ch, t, [[4.4, 6.6, 0.0, 3.2]])
-	B.wall("drystone", Vector2(-5.5, cz0 + t * 0.5), Vector2(5.5, cz0 + t * 0.5), b, b + ch, t)
+	var swm := "drystone_red" if mats.has("drystone_red") else "drystone"
+	B.wall_openings(swm, Vector2(-5.5, cz1 - t * 0.5), Vector2(5.5, cz1 - t * 0.5), b, b + ch, t, [[4.4, 6.6, 0.0, 3.2]])
+	B.wall(swm, Vector2(-5.5, cz0 + t * 0.5), Vector2(5.5, cz0 + t * 0.5), b, b + ch, t)
 	for e: float in [-1.0, 1.0]:
-		B.wall("drystone", Vector2(e * (5.5 - t * 0.5), cz0 + t), Vector2(e * (5.5 - t * 0.5), cz1 - t), b, b + ch, t)
+		B.wall(swm, Vector2(e * (5.5 - t * 0.5), cz0 + t), Vector2(e * (5.5 - t * 0.5), cz1 - t), b, b + ch, t)
 	B.box("timber_red", Vector3(0.0, b + 2.95 + 0.15, cz1 - t * 0.5), Vector3(2.8, 0.3, t + 0.1), 0.0, false)
 	# the deep porch: two rows of four painted columns on stone bases, their capitals, the beams over them
 	var top_y := b + ch
@@ -560,13 +609,16 @@ static func council(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var y := span.y + 0.25
 	var foot := y - span.x + 0.5
 	var B := _begin(into, rec, y, origin)
+	var cwm := "drystone_teal" if mats.has("drystone_teal") else "drystone"
+	var cfm := _frieze_mat(cwm, mats)
 	B.frustum("ashlar", 0.0, porch * 0.5, -foot, 0.0, w + 0.8, d + porch + 0.8, w + 0.4, d + porch + 0.4, true, true, false, "flags")
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + porch + 0.25), Vector2(0.0, 1.0), 2.4)
-	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, 2.7]])
-	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
+	B.wall_openings(cwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, 2.7]])
+	B.wall(cwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
-		B.wall_openings("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t,
+		B.wall_openings(cwm, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t,
 			[[2.5, 3.6, 1.5, 2.6], [6.2, 7.3, 1.5, 2.6]])
+	_add_frieze_ring(B, cfm, w * 0.5, d * 0.5, h - 0.72, h - 0.08)
 	B.box("timber_red", Vector3(0.0, 2.85, d * 0.5 - t * 0.5), Vector3(3.0, 0.32, t + 0.14), 0.0, false)
 	var pz := d * 0.5 + porch - 0.45
 	for i in range(4):
@@ -620,13 +672,14 @@ static func store(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var y := span.y + 0.15
 	var foot := y - span.x + 0.45
 	var B := _begin(into, rec, y, origin)
+	var stwm := _wall_mat(rec, mats)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.4, d + 0.4, w + 0.2, d + 0.2, true, true, false, "flags")
-	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 0.65, w * 0.5 + 0.65, 0.0, 2.05]])
-	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
+	B.wall_openings(stwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 0.65, w * 0.5 + 0.65, 0.0, 2.05]])
+	B.wall(stwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
-		B.wall("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
+		B.wall(stwm, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
 	B.box("beam", Vector3(0.0, 2.18, d * 0.5 - t * 0.5), Vector3(1.8, 0.24, t + 0.08), 0.0, false)
-	B.gable_roof("slab", "drystone", 0.0, 0.0, h, w, d, d * 0.28, 0.5, 0.24)
+	B.gable_roof("slab", stwm, 0.0, 0.0, h, w, d, d * 0.28, 0.5, 0.24)
 	B.door_ramp("flags", ground, rec, y, Vector2(0.0, d * 0.5 + 0.15), Vector2(0.0, 1.0), 1.4)
 	if into != null:
 		_end(into, parent, rec, y, origin, [])

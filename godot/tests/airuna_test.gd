@@ -104,7 +104,14 @@ func _check_town() -> void:
 	var pieces := int(st.get("town_pieces", 0))
 	var shapes := int(st.get("town_shapes", 0))
 	ok("Airuna baked town builds into chunks (chunks=%d, pieces=%d, shapes=%d)" % [chunks, pieces, shapes],
-		bool(m.get("town_loaded", false)) and chunks >= 10 and pieces >= 500 and shapes >= 1000)
+		bool(m.get("town_loaded", false)) and chunks >= 10 and pieces >= 1000 and shapes >= 1000)
+	var tmats: Dictionary = scene.get_meta("town_mats", {})
+	ok("Painted Hill Talei stone & Megalith materials built",
+		tmats.has("drystone_teal") and tmats.has("drystone_red") and tmats.has("drystone_ochre") and tmats.has("frieze_teal") and
+		tmats.has("mega_inert") and tmats.has("mega_glow_cyan") and tmats.has("mega_glow_amber"))
+	var ht_town: RefCounted = scene.get("town")
+	var megas: Array = (ht_town.get("laid") as Dictionary).get("megaliths", []) as Array
+	ok("Airuna & countryside Megaliths baked (%d)" % megas.size(), megas.size() >= 25)
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("zero ConcavePolygonShape3D under Airuna world root (%d)" % trimesh_n, trimesh_n == 0)
 	var plaques := _count_named(scene.get("town_root"), "Plaque")

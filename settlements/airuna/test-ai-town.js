@@ -80,8 +80,18 @@ check('drove-road circles and stelae placed',
   C.circles.length >= 4 && C.stelae.length >= 4,
   `circles=${C.circles.length}, stelae=${C.stelae.length}`);
 
+const revMegas = X.megaliths.filter(m => m.revered);
+const cRuined = C.megaliths.filter(m => m.state === 'ruined').length;
+const allMegas = X.megaliths.concat(C.megaliths);
+const glowing = allMegas.filter(m => m.glow && m.glow !== 'none').length;
+check('revered capital Megaliths & broken/inert countryside Megaliths populated',
+  revMegas.length >= 4 && C.megaliths.length >= 20 && cRuined * 2 >= C.megaliths.length &&
+  C.megaliths.every(m => !m.revered) && glowing >= 2 && glowing * 3 < allMegas.length,
+  `capital=${revMegas.length}, country=${C.megaliths.length} (ruined=${cRuined}), glowing=${glowing}/${allMegas.length}`);
+
 check('baked JSON matches generator totals',
-  laid.lots.length === X.lots.length && laid.census.people === X.census.people && laid.country.people === C.census.people);
+  laid.lots.length === X.lots.length && laid.census.people === X.census.people &&
+  laid.country.people === C.census.people && laid.megaliths.length === allMegas.length);
 
 console.log(`Airuna Town & Country: ${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

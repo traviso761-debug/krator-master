@@ -271,16 +271,17 @@ var AI_TOWN = (function () {
     }
 
     const out = outside(o, roads);
+    for (const kex of out.extras) extras.push(kex);
     return {
       lots, fixed, ways, extras, census, dropped, notes: PL.notes || [], centre: CENTRE, zone: ZONE, plaza: PLAZA,
-      forges: out.forges, stores: out.stores, folds: out.folds, tombs: out.tombs, nuraghi: out.nuraghi,
+      forges: out.forges, stores: out.stores, folds: out.folds, tombs: out.tombs, nuraghi: out.nuraghi, megaliths: out.megaliths,
       roads: roads.map(r => ({ id: r.id, name: r.name, x: r.x, z: r.z, y: o.ground(r.x, r.z), to: r.to })),
     };
   }
 
   function outside(o, roads) {
     const G = o.ground;
-    const forges = [], stores = [], folds = [], tombs = [], nuraghi = [];
+    const forges = [], stores = [], folds = [], tombs = [], nuraghi = [], megaliths = [], extras = [];
     const lakeAt = (x, z) => (o.lakes || []).some(L => x > L.box[0] - 40 && x < L.box[2] + 40 && z > L.box[1] - 40 && z < L.box[3] + 40);
     const zoneR = (x, z) => {
       const a = Math.atan2(z - CENTRE[1], x - CENTRE[0]), w = 1 + 0.05 * Math.sin(3 * a + 0.7) + 0.03 * Math.cos(5 * a - 0.5);
@@ -397,7 +398,41 @@ var AI_TOWN = (function () {
       }
     }
 
-    return { forges, stores, folds, tombs, nuraghi };
+    // 6. The 5 revered capital Megaliths ringing Airuna (the most intact; permanent Hill Talei keeper presence at closest 3)
+    const megaSpecs = [
+      { id: 'ai.megalith.gate', arch: 'arch_pylon', state: 'intact', glow: 'cyan', scale: 1.15, dir: [0.06, -1.0], r0: 540, r1: 820 },
+      { id: 'ai.megalith.blades', arch: 'split_blade', state: 'intact', glow: 'amber', scale: 1.10, dir: [0.95, 0.25], r0: 560, r1: 860 },
+      { id: 'ai.megalith.vault', arch: 'sunken_vault', state: 'intact', glow: 'cyan', scale: 1.00, dir: [-0.92, -0.32], r0: 520, r1: 840 },
+      { id: 'ai.megalith.spire', arch: 'spiral_spire', state: 'intact', glow: 'none', scale: 1.05, dir: [0.22, 0.96], r0: 540, r1: 880 },
+      { id: 'ai.megalith.eye', arch: 'oculus_stele', state: 'semi', glow: 'none', scale: 1.05, dir: [-0.62, -0.78], r0: 580, r1: 920 },
+    ];
+    for (let mi = 0; mi < megaSpecs.length; mi++) {
+      const sp = megaSpecs[mi], dl = hypot(sp.dir[0], sp.dir[1]) || 1, dx = sp.dir[0] / dl, dz = sp.dir[1] / dl;
+      let best = null;
+      for (let r = sp.r0; r <= sp.r1; r += 40) {
+        const x = dx * r, z = dz * r;
+        if (lakeAt(x, z) || nearRoad(x, z, 36) || slope(x, z) > 0.24 || !clearOf(x, z, 55)) continue;
+        best = { x, z };
+        break;
+      }
+      if (!best) best = { x: dx * sp.r0, z: dz * sp.r0 };
+      const yaw = Math.atan2(-best.x, -best.z);
+      megaliths.push({
+        id: sp.id, kind: 'megalith', arch: sp.arch, state: sp.state, glow: sp.glow, scale: sp.scale, revered: true,
+        x: best.x, z: best.z, y: G(best.x, best.z), yaw,
+      });
+      addPlaced(best.x, best.z);
+      if (mi < 3) {
+        const kx = best.x - dz * 20, kz = best.z + dx * 20;
+        extras.push({
+          id: 'ai.keeper.' + mi, kind: mi % 2 === 0 ? 'shrine' : 'txabola',
+          x: kx, z: kz, y: G(kx, kz), yaw,
+        });
+        addPlaced(kx, kz);
+      }
+    }
+
+    return { forges, stores, folds, tombs, nuraghi, megaliths, extras };
   }
 
   return { make, PEOPLE, ZONE, ROADS, FIXED, CENTRE, PLAZA };
