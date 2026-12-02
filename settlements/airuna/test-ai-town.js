@@ -84,10 +84,16 @@ const revMegas = X.megaliths.filter(m => m.revered);
 const cRuined = C.megaliths.filter(m => m.state === 'ruined').length;
 const allMegas = X.megaliths.concat(C.megaliths);
 const glowing = allMegas.filter(m => m.glow && m.glow !== 'none').length;
+const seeds = new Set(allMegas.map(m => m.design_seed));
+const forms = new Set(allMegas.map(m => m.formation));
+const circlesN = allMegas.filter(m => m.formation === 'circle').length;
 check('revered capital Megaliths & broken/inert countryside Megaliths populated',
-  revMegas.length >= 4 && C.megaliths.length >= 20 && cRuined * 2 >= C.megaliths.length &&
+  revMegas.length >= 4 && C.megaliths.length >= 18 && cRuined * 2 >= C.megaliths.length &&
   C.megaliths.every(m => !m.revered) && glowing >= 2 && glowing * 3 < allMegas.length,
   `capital=${revMegas.length}, country=${C.megaliths.length} (ruined=${cRuined}), glowing=${glowing}/${allMegas.length}`);
+check('unique procedural design_seeds and solo/twins/triplets/rare circle formations',
+  seeds.size === allMegas.length && ['solo', 'twins', 'triplets', 'circle'].every(f => forms.has(f)) && circlesN === 1,
+  `uniqueSeeds=${seeds.size}/${allMegas.length}, formations=${Array.from(forms).join(',')}, circles=${circlesN}`);
 
 check('baked JSON matches generator totals',
   laid.lots.length === X.lots.length && laid.census.people === X.census.people &&

@@ -135,7 +135,7 @@ seating; the smithy's furnace, anvil-stone and blowpipes; the gourd-burner's ben
 | **Guari** | 1095,911 | 8,400 | the capital: the great painted platform and its plaza (duels, the Double Dark), the Four Benches' halls, the Izani tollhouse, terraces and canals round it |
 | **Qoripata** | 1097,919 | 2,100 | Guari's silver town: the blowpipe smelters, the smiths' quarter |
 | **Kallpamarca** | 1097,832 | 2,800 | the northern bench's seat; the road to the Apu's Pasture |
-| **Umapampa** | 1104,828 | 1,100 | the herders' town on the high puna, and the expeditions' muster |
+| **Umapampa** | 1104,828 | 1,100 | the herders' town on the high puna, and the expeditions' muster; near it stands a **moon-aligned Megalith stone circle** (`LORE.md` §4, §6.14), drawing a community of Jimjamites out to the plateau and making it a local center of their astrology-cult |
 | **Chakipunku** | 1170,867 | 1,300 | the oasis salt-fair town on the eastern fall (the Dasri fair) |
 | **Tiguantin Viejo** | **~1093,860** (moved) | 1,200 | **the cloud-forest town over the buried First Monastery**: the terraces, the skylight into `tube_lesser_06`, the History Monks' licensed dig. 2,680 m, Cfa, ~4,000 mm (it was pinned at 1138,858, 4,616 m tundra) |
 | **The white-clay pits** | ~1139,858 | seasonal | the Apu's kaolin field on the Throne's shoulder (the old Viejo pin) |

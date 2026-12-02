@@ -49,8 +49,9 @@ Taken, not copied (`README.md`, "CORE MODULES ARE NOT OPTIONAL"):
   the ground: Esper's ground module has none. Planned as a discard in the ground shader inside the skylight's ring and a gap
   in its height collision (a ring of volumetric shapes round the shaft), the shaft's walls drawn as rock.
 - **V4, the archive's vault and the tube.** The tube's segment under the town (15 x 10 m), the buried monastery's archive
-  chamber off it. Godot has no cave or tube module yet: one goes in `godot/krator/` taking `core/city/cavern`'s records
-  (KCAVERN) if it fits, not a bespoke mesh here.
+  chamber off it (`godot/krator/kcavern.gd` on KCAVERN), and a **partially excavated Ancient Megalith stone circle**
+  (`godot/krator/kmegalith.gd`, `state: "buried"`) half-sunk in the vault's breakdown floor, with timber excavation
+  frames around the partly cleared shafts.
 
 ## Owed
 

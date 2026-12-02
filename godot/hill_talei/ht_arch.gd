@@ -221,7 +221,7 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 			for sz: float in [-W * 0.5 + 0.25, W * 0.5 - 0.25]:
 				B.box("ashlar", Vector3(sx, h * 0.5, sz), Vector3(0.65, h, 0.65), 0.0, false)
 	# Painted spiral-and-meander eave frieze wrapping the house
-	_add_frieze_ring(B, fm, L * 0.5, W * 0.5, h - 0.72, h - 0.08)
+	_add_frieze_ring(B, fm, L * 0.5, W * 0.5, h - 0.72, h - 0.10)
 	# the lintel over the byre door: a long ashlar block, the house's name cut in it (the panel below), the sun-disc over it
 	B.box("ashlar", Vector3(fx + 0.12, 3.15, 0.0), Vector3(t + 0.24, 0.7, 3.4), 0.0, true)
 	var disc_y := h - 1.4

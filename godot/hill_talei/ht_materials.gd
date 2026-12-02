@@ -19,10 +19,10 @@ var mats := {}
 
 const PAINT := {"timber_red": Vector3(0.36, 0.085, 0.035), "timber_black": Vector3(0.04, 0.035, 0.03), "timber_cream": Vector3(0.62, 0.52, 0.36)}
 const STONE_PAINTS := {
-	"drystone_teal": [Vector3(0.14, 0.60, 0.52), Vector3(0.76, 0.74, 0.72), Color(0.14, 0.60, 0.52), Color(0.26, 0.25, 0.24)],
-	"drystone_red": [Vector3(0.64, 0.14, 0.055), Vector3(0.78, 0.76, 0.73), Color(0.64, 0.14, 0.055), Color(0.28, 0.25, 0.23)],
-	"drystone_ochre": [Vector3(0.74, 0.52, 0.13), Vector3(0.76, 0.74, 0.70), Color(0.74, 0.52, 0.13), Color(0.27, 0.25, 0.22)],
-	"drystone_cream": [Vector3(0.84, 0.80, 0.68), Vector3(0.56, 0.54, 0.52), Color(0.84, 0.80, 0.68), Color(0.20, 0.19, 0.18)],
+	"drystone_teal": [Vector3(0.05, 0.68, 0.60), Vector3(0.76, 0.74, 0.72), Color(0.06, 0.72, 0.64), Color(0.32, 0.31, 0.29)],
+	"drystone_red": [Vector3(0.74, 0.11, 0.04), Vector3(0.80, 0.77, 0.74), Color(0.78, 0.13, 0.045), Color(0.34, 0.32, 0.30)],
+	"drystone_ochre": [Vector3(0.84, 0.56, 0.08), Vector3(0.74, 0.72, 0.68), Color(0.86, 0.58, 0.09), Color(0.30, 0.29, 0.27)],
+	"drystone_cream": [Vector3(0.95, 0.91, 0.80), Vector3(0.56, 0.54, 0.52), Color(0.95, 0.91, 0.80), Color(0.24, 0.23, 0.22)],
 }
 
 

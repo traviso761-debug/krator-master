@@ -2,6 +2,7 @@ extends SceneTree
 ## Airuna Stages A1–A3 full town, upland drove network, & Hill Talei kit headless test:
 ##   & <godot> --headless --path godot --script res://tests/airuna_test.gd
 
+const KMegalith := preload("res://krator/kmegalith.gd")
 const D := "res://data/airuna/"
 const REQUIRED_FILES := [
 	D + "ground.json", D + "near.bin", D + "mid.bin", D + "wide.bin",
@@ -108,10 +109,30 @@ func _check_town() -> void:
 	var tmats: Dictionary = scene.get_meta("town_mats", {})
 	ok("Painted Hill Talei stone & Megalith materials built",
 		tmats.has("drystone_teal") and tmats.has("drystone_red") and tmats.has("drystone_ochre") and tmats.has("frieze_teal") and
-		tmats.has("mega_inert") and tmats.has("mega_glow_cyan") and tmats.has("mega_glow_amber"))
+		tmats.has("mega_inert") and tmats.has("mega_glow_cyan") and tmats.has("mega_glow_amber") and
+		tmats.has("mega_ruined_cyan") and tmats.has("mega_ruined_amber") and tmats.has("mega_lunar_cyan") and
+		tmats.has("mega_slit_cyan") and tmats.has("mega_slit_ruined_cyan") and tmats.has("mega_slit_lunar"))
+	var mg_c: Variant = tmats.get("mega_glow_cyan")
+	var ms_c: Variant = tmats.get("mega_slit_cyan")
+	var lunar_p := KMegalith.update_lunar_phase(tmats, scene.get("sky"))
+	var mg_l: ShaderMaterial = tmats.get("mega_lunar_cyan") as ShaderMaterial
+	ok("Megalith flickering & lunar shader uniforms wired (lunar_phase=%.3f)" % lunar_p,
+		mg_c is ShaderMaterial and ms_c is ShaderMaterial and mg_l != null and
+		(mg_c as ShaderMaterial).get_shader_parameter("activity_duty") != null and
+		(ms_c as ShaderMaterial).get_shader_parameter("flicker_amt") != null and
+		float(mg_l.get_shader_parameter("lunar_phase")) >= 0.0 and
+		float(mg_l.get_shader_parameter("lunar_phase")) <= 1.0)
 	var ht_town: RefCounted = scene.get("town")
 	var megas: Array = (ht_town.get("laid") as Dictionary).get("megaliths", []) as Array
-	ok("Airuna & countryside Megaliths baked (%d)" % megas.size(), megas.size() >= 25)
+	var seeds := {}
+	var forms := {}
+	for mv: Variant in megas:
+		var md: Dictionary = mv
+		seeds[int(md.get("design_seed", -1))] = true
+		forms[str(md.get("formation", "solo"))] = true
+	ok("Airuna procedural Megaliths unique & varied (%d sets, formations=%s)" % [megas.size(), ",".join(forms.keys())],
+		megas.size() >= 25 and seeds.size() == megas.size() and
+		forms.has("solo") and forms.has("twins") and forms.has("triplets") and forms.has("circle"))
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("zero ConcavePolygonShape3D under Airuna world root (%d)" % trimesh_n, trimesh_n == 0)
 	var plaques := _count_named(scene.get("town_root"), "Plaque")

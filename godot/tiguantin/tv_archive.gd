@@ -7,12 +7,13 @@ extends Node3D
 
 const KCavern := preload("res://krator/kcavern.gd")
 const KBuild := preload("res://krator/kbuild.gd")
+const KMegalith := preload("res://krator/kmegalith.gd")
 
 const BASALT_TEX_RES := "res://data/biome-testbed/ehighlands/tiguantin/tex/stone.basalt.albedo.webp"
 
 var stats: Dictionary = {
 	"chunks": 0, "tris": 0, "shapes": 0,
-	"lanterns": 0, "cells": 0, "racks": 0, "winches": 0, "cisterns": 0, "terraces": 0,
+	"lanterns": 0, "cells": 0, "racks": 0, "winches": 0, "cisterns": 0, "terraces": 0, "megaliths": 0,
 	"built": false,
 }
 var skylight_pos := Vector3.ZERO
@@ -54,7 +55,7 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 
 	var works: Dictionary = cavern.doc.get("works", {}) as Dictionary
 	var cone_top := float(works.get("cone_top", vault_floor_y + 7.8))
-	var mats := _prepare_materials(mats_in)
+	var mats := _prepare_materials(mats_in, _repo_root)
 	var B := KBuild.new()
 
 	# 2. Rim collar bridging the HeightMapShape3D NAN square opening -> solid circular lip + safety rail
@@ -78,6 +79,24 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 	# 6. Water basins inside the 4 contact-spring cisterns
 	var cisterns: Array = works.get("cisterns", []) as Array
 	_build_cistern_water(B, cisterns)
+
+	# 6b. Partially excavated Ancient Megalith Stone Circle inside the buried First Monastery vault
+	var circle_cnt := 7
+	KMegalith.draw_into({
+		"id": "tv.megalith.monastery_circle",
+		"formation": "circle",
+		"count": circle_cnt,
+		"radius": 8.5,
+		"design_seed": 70717,
+		"state": "buried",
+		"glow": "cyan",
+		"revered": false,
+		"scale": 0.45,
+		"x": vx - 22.0,
+		"z": vz,
+		"yaw": 0.25,
+	}, mats, self, func(_x: float, _z: float) -> float: return vault_floor_y, B, Vector3.ZERO)
+	stats["megaliths"] = circle_cnt
 
 	var built_node := B.commit(self, mats, "ArchiveWorks", true)
 	built_node.name = "ArchiveWorks"
@@ -126,8 +145,9 @@ func _load_webp_texture(res_path: String) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-func _prepare_materials(mats_in: Dictionary) -> Dictionary:
+func _prepare_materials(mats_in: Dictionary, repo_root: String) -> Dictionary:
 	var out: Dictionary = mats_in.duplicate()
+	KMegalith.build_materials(repo_root, out)
 	var brass := StandardMaterial3D.new()
 	brass.albedo_color = Color(0.58, 0.34, 0.08)
 	brass.metallic = 0.85

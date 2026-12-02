@@ -10,51 +10,39 @@ static func wall_tracery_tex() -> ImageTexture:
 	if _cache.has("wall_tracery"):
 		return _cache["wall_tracery"]
 	var buf := PackedFloat32Array()
+	var halo := PackedFloat32Array()
 	buf.resize(SZ * SZ)
-	# Vertical circuit rails (tile cleanly on x & y)
-	for x0: float in [28.0, 44.0, 256.0, 468.0, 484.0]:
-		_seg_wrap(buf, SZ, SZ, x0, 0.0, x0, float(SZ), 5.2, 1.0)
-	# Horizontal tie-bands & stepped key frets
-	_seg_wrap(buf, SZ, SZ, 0.0, 28.0, float(SZ), 28.0, 5.0, 1.0)
-	_seg_wrap(buf, SZ, SZ, 0.0, 256.0, 110.0, 256.0, 5.0, 1.0)
-	_seg_wrap(buf, SZ, SZ, 402.0, 256.0, float(SZ), 256.0, 5.0, 1.0)
-	_stepped_circuit(buf, SZ, SZ, 44.0, 128.0, 138.0, 128.0, 4.8, 1.0)
-	_stepped_circuit(buf, SZ, SZ, 374.0, 128.0, 468.0, 128.0, 4.8, 1.0)
-	_stepped_circuit(buf, SZ, SZ, 44.0, 392.0, 124.0, 392.0, 4.8, 1.0)
-	_stepped_circuit(buf, SZ, SZ, 388.0, 392.0, 468.0, 392.0, 4.8, 1.0)
-	# Vertical stepped circuit links between registers
-	_stepped_circuit(buf, SZ, SZ, 152.0, 28.0, 152.0, 92.0, 4.4, 0.95)
-	_stepped_circuit(buf, SZ, SZ, 360.0, 28.0, 360.0, 92.0, 4.4, 0.95)
-	_stepped_circuit(buf, SZ, SZ, 256.0, 180.0, 256.0, 315.0, 4.6, 0.98)
-	# Pre-Indo-European & Hylian double/triple spirals + sun rings
-	_spiral(buf, SZ, SZ, 152.0, 148.0, 56.0, 2.5, 5.2, 1.0, 1.0)
-	_spiral(buf, SZ, SZ, 360.0, 148.0, 56.0, 2.5, 5.2, -1.0, 1.0)
-	_spiral(buf, SZ, SZ, 136.0, 382.0, 52.0, 2.4, 5.0, -1.0, 1.0)
-	_spiral(buf, SZ, SZ, 376.0, 382.0, 52.0, 2.4, 5.0, 1.0, 1.0)
-	# Central diamond & concentric sun-disc
-	_ring(buf, SZ, SZ, 256.0, 256.0, 52.0, 5.4, 1.0)
-	_ring(buf, SZ, SZ, 256.0, 256.0, 32.0, 4.6, 1.0)
-	_disc(buf, SZ, SZ, 256.0, 256.0, 11.5, 1.0)
-	for k in range(8):
-		var a := TAU * float(k) / 8.0
-		_seg_wrap(buf, SZ, SZ, 256.0 + cos(a) * 54.0, 256.0 + sin(a) * 54.0, 256.0 + cos(a) * 78.0, 256.0 + sin(a) * 78.0, 4.4, 1.0)
-	# Diamond frame around central sun
-	_seg_wrap(buf, SZ, SZ, 256.0, 156.0, 344.0, 256.0, 4.6, 0.95)
-	_seg_wrap(buf, SZ, SZ, 344.0, 256.0, 256.0, 356.0, 4.6, 0.95)
-	_seg_wrap(buf, SZ, SZ, 256.0, 356.0, 168.0, 256.0, 4.6, 0.95)
-	_seg_wrap(buf, SZ, SZ, 168.0, 256.0, 256.0, 156.0, 4.6, 0.95)
-	# Small terminal circles
-	for p: Array in [[92.0, 88.0], [420.0, 88.0], [92.0, 444.0], [420.0, 444.0], [256.0, 82.0], [256.0, 442.0]]:
-		_ring(buf, SZ, SZ, float(p[0]), float(p[1]), 14.0, 4.0, 1.0)
-		_disc(buf, SZ, SZ, float(p[0]), float(p[1]), 5.5, 1.0)
+	halo.resize(SZ * SZ)
+	for pass_spec: Array in [[buf, 0.0, 1.0], [halo, 3.2, 0.55]]:
+		var dst: PackedFloat32Array = pass_spec[0]
+		var extra: float = pass_spec[1]
+		var mul: float = pass_spec[2]
+		# Clean horizontal datum lines framing each open masonry bay
+		_seg_wrap(dst, SZ, SZ, 0.0, 44.0, float(SZ), 44.0, 5.8 + extra, 0.96 * mul)
+		_seg_wrap(dst, SZ, SZ, 0.0, 468.0, float(SZ), 468.0, 5.8 + extra, 0.96 * mul)
+		# Spacious opposing pre-Indo-European spirals with generous bare stone between turns (~80% bare stone)
+		_spiral(dst, SZ, SZ, 164.0, 256.0, 86.0, 1.65, 6.2 + extra, 1.0, 1.0 * mul)
+		_spiral(dst, SZ, SZ, 348.0, 256.0, 86.0, 1.65, 6.2 + extra, -1.0, 1.0 * mul)
+		# Delicate central sun-ring & clean connecting bridge
+		_ring(dst, SZ, SZ, 256.0, 256.0, 24.0, 5.4 + extra, 1.0 * mul)
+		_seg_wrap(dst, SZ, SZ, 232.0, 256.0, 280.0, 256.0, 5.0 + extra, 0.95 * mul)
+		# Crisp open upper and lower stepped chevrons (corners and outer margins left clean bare stone)
+		for seg: Array in [
+			[212.0, 108.0, 256.0, 80.0],
+			[256.0, 80.0, 300.0, 108.0],
+			[212.0, 404.0, 256.0, 432.0],
+			[256.0, 432.0, 300.0, 404.0],
+		]:
+			_seg_wrap(dst, SZ, SZ, seg[0], seg[1], seg[2], seg[3], 5.2 + extra, 0.96 * mul)
 
 	var bytes := PackedByteArray()
 	bytes.resize(SZ * SZ * 4)
 	for i in range(SZ * SZ):
 		var v := clampi(int(round(clampf(buf[i], 0.0, 1.0) * 255.0)), 0, 255)
+		var hv := clampi(int(round(clampf(halo[i], 0.0, 1.0) * 255.0)), 0, 255)
 		var off := i * 4
 		bytes[off] = v
-		bytes[off + 1] = v
+		bytes[off + 1] = hv
 		bytes[off + 2] = v
 		bytes[off + 3] = 255
 	var img := Image.create_from_data(SZ, SZ, false, Image.FORMAT_RGBA8, bytes)
@@ -64,26 +52,24 @@ static func wall_tracery_tex() -> ImageTexture:
 	return tex
 
 
-static func frieze_band_tex(fg: Color, stone_bg := Color(0.28, 0.25, 0.22)) -> ImageTexture:
-	var key := "frieze_%s_%s" % [fg.to_html(false), stone_bg.to_html(false)]
+static func frieze_band_tex(fg: Color, stone_bg := Color(0.32, 0.30, 0.28)) -> ImageTexture:
+	var key := "frieze_v3_%s_%s" % [fg.to_html(false), stone_bg.to_html(false)]
 	if _cache.has(key):
 		return _cache[key]
 	var w := 512
 	var h := 128
 	var buf := PackedFloat32Array()
 	buf.resize(w * h)
-	# Top and bottom crisp double borders
-	for y0: float in [10.0, 20.0, 108.0, 118.0]:
-		_seg_wrap(buf, w, h, 0.0, y0, float(w), y0, 3.0, 1.0)
-	# Repeating interlocking S-spirals and key frets (4 bays of 128 px)
-	for b in range(4):
-		var bx := float(b) * 128.0
-		_spiral(buf, w, h, bx + 38.0, 64.0, 26.0, 2.1, 3.1, 1.0, 1.0)
-		_spiral(buf, w, h, bx + 90.0, 64.0, 26.0, 2.1, 3.1, -1.0, 1.0)
-		_seg_wrap(buf, w, h, bx + 38.0, 38.0, bx + 90.0, 90.0, 2.8, 0.95)
-		_ring(buf, w, h, bx + 64.0, 28.0, 6.0, 2.4, 0.9)
-		_ring(buf, w, h, bx + 64.0, 100.0, 6.0, 2.4, 0.9)
-		_seg_wrap(buf, w, h, bx + 128.0, 22.0, bx + 128.0, 106.0, 2.6, 0.85)
+	# Clean single top & bottom borders
+	for y0: float in [14.0, 114.0]:
+		_seg_wrap(buf, w, h, 0.0, y0, float(w), y0, 3.6, 1.0)
+	# Two spacious bays (256 px each) with open interlocking S-spirals & diamond divider
+	for b in range(2):
+		var bx := float(b) * 256.0
+		_spiral(buf, w, h, bx + 76.0, 64.0, 34.0, 1.55, 4.4, 1.0, 1.0)
+		_spiral(buf, w, h, bx + 180.0, 64.0, 34.0, 1.55, 4.4, -1.0, 1.0)
+		_seg_wrap(buf, w, h, bx + 76.0, 36.0, bx + 180.0, 92.0, 4.0, 0.96)
+		_ring(buf, w, h, bx + 256.0, 64.0, 12.0, 3.6, 0.95)
 	var bytes := PackedByteArray()
 	bytes.resize(w * h * 4)
 	for y in range(h):
@@ -97,7 +83,7 @@ static func frieze_band_tex(fg: Color, stone_bg := Color(0.28, 0.25, 0.22)) -> I
 				stone_bg.g * (0.86 + 0.24 * n),
 				stone_bg.b * (0.86 + 0.24 * n)
 			)
-			var col := bg.lerp(fg, m * 0.92)
+			var col := bg.lerp(fg, m * 0.96)
 			var off := idx * 4
 			bytes[off] = clampi(int(col.r * 255.0), 0, 255)
 			bytes[off + 1] = clampi(int(col.g * 255.0), 0, 255)

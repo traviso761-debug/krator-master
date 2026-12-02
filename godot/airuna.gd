@@ -7,6 +7,7 @@ extends "res://guari.gd"
 
 const HtMaterials := preload("res://hill_talei/ht_materials.gd")
 const HtTown := preload("res://hill_talei/ht_town.gd")
+const KMegalith := preload("res://krator/kmegalith.gd")
 
 const AIRUNA_DECK_M := 2150.0
 const AIRUNA_AXES := {"warmth": 0.42, "aridity": 0.52, "pressure": 0.76}
@@ -85,6 +86,7 @@ func _setup_fauna() -> void:
 
 func _process(dt: float) -> void:
 	super._process(dt)
+	KMegalith.update_lunar_phase(get_meta("town_mats", {}), sky)
 	for sp_v: Variant in get_tree().get_nodes_in_group("kspin"):
 		if sp_v is Node3D and sp_v.is_inside_tree():
 			var sp := sp_v as Node3D
@@ -98,10 +100,10 @@ func site_pois() -> Array:
 	var y0: float = y.call(0.0, 0.0)
 	var out: Array = [
 		{"label": "Morning over Airuna's valley town", "hour": 8.2, "eye": Vector3(-280.0, y.call(-280.0, -250.0) + 135.0, -250.0), "target": Vector3(0.0, y0 + 2.0, 0.0)},
-		{"label": "Autumn fairground, ox-hide sanctuary & North Ridge Megalith", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 8.0, -110.0)},
+		{"label": "Autumn fairground, ox-hide sanctuary & North Ridge Twins", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 8.0, -110.0)},
 		{"label": "Painted pre-IE baserri lanes & stelae", "hour": 15.0, "eye": Vector3(-118.0, y.call(-118.0, -26.0) + 3.2, -26.0), "target": Vector3(-68.0, y.call(-68.0, -22.0) + 3.8, -22.0)},
-		{"label": "Revered North Ridge Oculus Gate & keeper shrine", "hour": 15.5, "eye": Vector3(14.0, y.call(14.0, -500.0) + 6.5, -500.0), "target": Vector3(32.3, y.call(32.3, -539.0) + 10.5, -539.0)},
-		{"label": "Faintly glowing Split-Blade Megalith at twilight", "hour": 19.2, "eye": Vector3(506.0, y.call(506.0, 126.0) + 6.0, 126.0), "target": Vector3(541.6, y.call(541.6, 142.5) + 9.5, 142.5)},
+		{"label": "The rare Hill Talei Megalith Stone Circle", "hour": 15.5, "eye": Vector3(-452.0, y.call(-452.0, -158.0) + 12.0, -158.0), "target": Vector3(-486.4, y.call(-486.4, -183.8) + 6.5, -183.8)},
+		{"label": "Identical Triplet Megaliths glowing amber at twilight", "hour": 19.1, "eye": Vector3(776.0, y.call(776.0, 196.0) + 9.0, 196.0), "target": Vector3(812.3, y.call(812.3, 213.8) + 8.5, 213.8)},
 		{"label": "Shattered & toppled countryside Megaliths", "hour": 11.0, "eye": Vector3(-1566.0, y.call(-1566.0, 444.0) + 7.5, 444.0), "target": Vector3(-1542.0, y.call(-1542.0, 462.9) + 2.0, 462.9)},
 		{"label": "Burdinola waterwheel forges below town", "hour": 16.0, "eye": Vector3(322.0, y.call(322.0, 236.0) + 14.0, 236.0), "target": Vector3(382.0, y.call(382.0, 190.0) + 2.5, 190.0)},
 	]

@@ -8,10 +8,10 @@ uniform sampler2D rough_tex : hint_roughness_r, filter_linear_mipmap_anisotropic
 uniform sampler2D pattern_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec2 tile_m = vec2(2.0, 2.0);
-uniform vec2 pattern_tile_m = vec2(2.9, 2.5);
+uniform vec2 pattern_tile_m = vec2(5.4, 4.8);
 uniform vec3 stone_tint = vec3(0.76, 0.74, 0.72);
-uniform vec3 paint_col = vec3(0.14, 0.62, 0.54);
-uniform float paint_strength = 0.95;
+uniform vec3 paint_col = vec3(0.05, 0.68, 0.60);
+uniform float paint_strength = 1.0;
 uniform float normal_scale = 1.0;
 uniform float macro_var = 0.10;
 
@@ -68,16 +68,19 @@ void fragment() {
 	vec3 wwn = abs(normalize(v_wn));
 	float px_w = wwn.x / max(wwn.x + wwn.z, 1e-4);
 	float pz_w = wwn.z / max(wwn.x + wwn.z, 1e-4);
-	float p_mask = texture(pattern_tex, puv_x).r * px_w + texture(pattern_tex, puv_z).r * pz_w;
+	vec2 pat = texture(pattern_tex, puv_x).rg * px_w + texture(pattern_tex, puv_z).rg * pz_w;
+	float p_mask = smoothstep(0.24, 0.62, pat.r);
+	float halo_m = smoothstep(0.15, 0.68, pat.g);
 
 	float wall_only = 1.0 - smoothstep(0.35, 0.65, wwn.y);
 	float stone_lum = dot(stone, vec3(0.299, 0.587, 0.114));
-	float mortar_break = smoothstep(0.04, 0.16, stone_lum);
-	float weather = mix(0.86, 1.0, vnoise(v_wp.xz * 0.45 + vec2(v_wp.y * 0.35)));
-	float ink = clamp(p_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
+	float mortar_break = smoothstep(0.02, 0.10, stone_lum);
+	float weather = mix(0.92, 1.0, vnoise(v_wp.xz * 0.45 + vec2(v_wp.y * 0.35)));
+	float ink = clamp(p_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.98);
 
 	float mac = 1.0 + (vnoise(v_wp.xz * 0.22 + vec2(v_wp.y * 0.19)) - 0.5) * (macro_var * 2.0);
-	ALBEDO = mix(stone * mac, paint_col * mix(0.88, 1.15, stone_lum), ink);
+	vec3 base_stone = stone * mac * mix(1.0, 0.74, halo_m * wall_only);
+	ALBEDO = mix(base_stone, paint_col * mix(0.92, 1.10, stone_lum), ink);
 	METALLIC = 0.0;
 	SPECULAR = 0.40;
 	ROUGHNESS = clamp(mix(rgh + 0.08, 0.86, ink * 0.6), 0.10, 0.98);

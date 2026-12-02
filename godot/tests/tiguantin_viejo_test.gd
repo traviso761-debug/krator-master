@@ -130,11 +130,11 @@ func _check_ground() -> void:
 	ok("gully stream water ribbon built (ribbons=%d)" % int(st_d.get("water_ribbons", 0)), int(st_d.get("water_ribbons", 0)) >= 1)
 	var arch: Node3D = scene.get("archive")
 	var ast: Dictionary = arch.get("stats") if arch != null else {}
-	ok("V3/V4 KCavern & Station 7 ruins built (chunks=%d, tris=%d, shapes=%d, cells=%d, racks=%d, winches=%d, lanterns=%d, cisterns=%d)" % [
+	ok("V3/V4 KCavern & Station 7 ruins built (chunks=%d, tris=%d, shapes=%d, cells=%d, racks=%d, winches=%d, lanterns=%d, cisterns=%d, megaliths=%d)" % [
 		int(ast.get("chunks", 0)), int(ast.get("tris", 0)), int(ast.get("shapes", 0)),
 		int(ast.get("cells", 0)), int(ast.get("racks", 0)), int(ast.get("winches", 0)),
-		int(ast.get("lanterns", 0)), int(ast.get("cisterns", 0))],
-		bool(ast.get("built", false)) and int(ast.get("chunks", 0)) >= 50 and int(ast.get("tris", 0)) >= 20000 and int(ast.get("shapes", 0)) >= 40 and int(ast.get("cells", 0)) >= 5 and int(ast.get("racks", 0)) >= 6 and int(ast.get("winches", 0)) == 3 and int(ast.get("lanterns", 0)) >= 10 and int(ast.get("cisterns", 0)) >= 4)
+		int(ast.get("lanterns", 0)), int(ast.get("cisterns", 0)), int(ast.get("megaliths", 0))],
+		bool(ast.get("built", false)) and int(ast.get("chunks", 0)) >= 50 and int(ast.get("tris", 0)) >= 20000 and int(ast.get("shapes", 0)) >= 40 and int(ast.get("cells", 0)) >= 5 and int(ast.get("racks", 0)) >= 6 and int(ast.get("winches", 0)) == 3 and int(ast.get("lanterns", 0)) >= 10 and int(ast.get("cisterns", 0)) >= 4 and int(ast.get("megaliths", 0)) >= 5)
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("100%% volumetric colliders under world root (0 ConcavePolygonShape3D, found %d)" % trimesh_n, trimesh_n == 0)
 
