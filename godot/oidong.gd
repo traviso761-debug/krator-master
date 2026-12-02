@@ -25,6 +25,7 @@ const ValleyMonasterySim := preload("res://oidong/ov_monastery_sim.gd")
 const ValleyMonasteryEcon := preload("res://oidong/ov_monastery_econ.gd")
 const ValleyMonasteryAffairs := preload("res://oidong/ov_monastery_affairs.gd")
 const ValleyMonasteryOps := preload("res://oidong/ov_monastery_ops.gd")
+const ValleyMonasteryCham := preload("res://oidong/ov_monastery_cham.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -49,6 +50,7 @@ var monastery_sim: Node3D = null      # oidong/ov_monastery_sim.gd: Longsong's p
 var monastery_econ: Node3D = null     # oidong/ov_monastery_econ.gd: double-entry ledger, workshops, carts & yak caravans
 var monastery_affairs: Node3D = null  # oidong/ov_monastery_affairs.gd: worship, study, training, diplomacy & Order affairs
 var monastery_ops: Node3D = null      # oidong/ov_monastery_ops.gd: Radio Room, Global Operations, Qiblai/Prismatic Orders & Shingkha Geomancers' Lodge
+var monastery_cham: Node3D = null     # oidong/ov_monastery_cham.gd: Annual Masked Cham Dance of the Cataclysm (pilgrimage festival)
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
@@ -447,6 +449,12 @@ func _setup_sim() -> void:
 			vault_obj.set("ops_wing", mop)
 			if OS.get_cmdline_user_args().has("--break-procrastinator"):
 				vault_obj.call("set_procrastinator_intact", false)
+	var mch := ValleyMonasteryCham.new()
+	mch.name = "MonasteryCham"
+	add_child(mch)
+	if mch.call("setup", monastery, monastery_econ, monastery_affairs, OS.get_cmdline_user_args().has("--cham-festival")):
+		monastery_cham = mch
+		metrics["monastery_cham"] = mch.get("metrics")
 
 
 ## Live gameplay/debug hook to break or restore the Procrastinator (unfreezes/re-freezes hostile extraplanar NPCs & alerts Operations)
@@ -730,6 +738,8 @@ func _process(dt: float) -> void:
 		monastery_affairs.call("step", dt, 0, float(sky.hour))
 	if monastery_ops != null and sky != null:
 		monastery_ops.call("step", dt, 0, float(sky.hour))
+	if monastery_cham != null and sky != null:
+		monastery_cham.call("step", dt, 0, float(sky.hour))
 	if cam == null:
 		return
 	var cp := cam.global_position

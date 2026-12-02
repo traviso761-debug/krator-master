@@ -186,6 +186,22 @@ func _physics_process(_dt: float) -> bool:
 				float(rep2["max_residual"]), float(rep2["treasury_residual"])],
 				float(rep2["max_residual"]) < 1e-4 and float(rep2["treasury_residual"]) < 1e-4)
 
+	# M9: Annual Masked Cham Dance of the Cataclysm (Day 180, 5 acts, 8 rigged cham dancers, closed ledger offerings)
+	var cham: Node3D = scene.get("monastery_cham")
+	ok("Cham: MonasteryCham present", cham != null)
+	if cham != null:
+		for h_act in [8.5, 10.0, 11.5, 13.5, 15.0]:
+			cham.call("step", 0.5, 180, h_act)
+		var cm: Dictionary = cham.get("metrics")
+		ok("Cham: annual Day 180 masked Cham Dance performed all 5 Cataclysm acts (dancers=%d, acts=%d, pilgrims=%d)" % [
+			int(cm.get("dancers_spawned", 0)), int(cm.get("acts_performed", 0)), int(cm.get("festival_pilgrims", 0))],
+			int(cm.get("dancers_spawned", 0)) == 8 and int(cm.get("acts_performed", 0)) == 5 and int(cm.get("festival_pilgrims", 0)) >= 180)
+		if econ != null:
+			var rep3: Dictionary = econ.call("get_ledger_report")
+			ok("Cham: ledger remains strictly closed after festival offerings (ledger_res=%.6f, treasury_res=%.6f)" % [
+				float(rep3["max_residual"]), float(rep3["treasury_residual"])],
+				float(rep3["max_residual"]) < 1e-4 and float(rep3["treasury_residual"]) < 1e-4)
+
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true
