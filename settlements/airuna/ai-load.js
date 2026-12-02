@@ -21,6 +21,8 @@ fs.readdirSync(path.join(ROOT, 'core', 'hamlet'))
   .forEach(f => load('core/hamlet/' + f));
 load('core/hamlet/ext/22-hamlet-hill-talei.js');
 load('core/world/42-world-roads.js');
+load('settlements/airuna/src/40-ai-town.js');
+load('settlements/airuna/src/42-ai-country.js');
 
 const GD = path.join(ROOT, 'godot', 'data', 'airuna');
 const META = JSON.parse(fs.readFileSync(path.join(GD, 'ground.json'), 'utf8'));
@@ -57,5 +59,7 @@ global.WORLD = {
 
 const DIMS = KHAMLET.CULTURES.hill_talei.boxes;
 const dims = (k, v) => (DIMS[k] ? { key: k, v: v || 0, w: DIMS[k].w, d: DIMS[k].d, h: DIMS[k].h, fw: DIMS[k].w, fd: DIMS[k].d } : null);
+const make = o => AI_TOWN.make(Object.assign({ dims, ground, streams: META.streams_lines || [], lakes: META.lakes || [] }, o || {}));
+const country = X => AI_COUNTRY.make({ ground, wet, roads: X.roads, lakes: META.lakes || [] });
 
-module.exports = { ROOT, META, ground, wet, water, dims, DIMS, CULTURE: KHAMLET.CULTURES.hill_talei };
+module.exports = { ROOT, META, ground, wet, water, dims, DIMS, CULTURE: KHAMLET.CULTURES.hill_talei, make, country };

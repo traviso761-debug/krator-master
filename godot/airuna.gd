@@ -96,11 +96,12 @@ func _process(dt: float) -> void:
 func site_pois() -> Array:
 	var y := func(x: float, z: float) -> float: return height_at(x, z)
 	var y0: float = y.call(0.0, 0.0)
-	var top := summit_near(0.0, 0.0, 3000.0)
 	var out: Array = [
-		{"label": "Morning in Airuna's valley", "hour": 8.0, "eye": Vector3(top.x, top.y + 38.0, top.z), "target": Vector3(0.0, y0 + 4.0, 0.0)},
-		{"label": "The valley seat (walk)", "walk": true, "walk_pos": Vector3(0.0, 0.0, 0.0), "yaw_deg": 45.0, "pitch_deg": -4.0},
-		{"label": "Across Airuna's basin", "eye": Vector3(-360.0, y0 + 140.0, 320.0), "target": Vector3(0.0, y0, 0.0)},
+		{"label": "Morning over Airuna's valley town", "hour": 8.2, "eye": Vector3(-280.0, y.call(-280.0, -250.0) + 135.0, -250.0), "target": Vector3(0.0, y0 + 2.0, 0.0)},
+		{"label": "Autumn fairground, ox-hide sanctuary & Lurta hall", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 4.5, -72.0)},
+		{"label": "Baserri stone lanes & warrior stelae", "hour": 15.0, "eye": Vector3(-135.0, y.call(-135.0, -32.0) + 4.0, -32.0), "target": Vector3(0.0, y0 + 4.0, 0.0)},
+		{"label": "Burdinola waterwheel forges below town", "hour": 16.0, "eye": Vector3(322.0, y.call(322.0, 236.0) + 14.0, 236.0), "target": Vector3(382.0, y.call(382.0, 190.0) + 2.5, 190.0)},
+		{"label": "Sandstone cliff tombs above Airuna", "hour": 11.0, "eye": Vector3(-486.0, y.call(-486.0, -456.0) + 11.0, -456.0), "target": Vector3(-458.0, y.call(-458.0, -502.0) + 3.5, -502.0)},
 	]
 	var lip_x := -6000.0
 	while lip_x > -34000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 400.0:

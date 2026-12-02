@@ -9,6 +9,16 @@ const EsTown := preload("res://esper/es_town.gd")
 
 const CHUNK := 120.0
 const ROAD_DRAWN_M := 9000.0
+const LIST_KINDS := {
+	"forges": "forge",
+	"stores": "store",
+	"circles": "circle",
+	"stelae": "stele",
+	"tombs": "tombs",
+	"nuraghi": "nuraghe",
+	"folds": "fold",
+	"threshings": "threshing",
+}
 
 var laid: Dictionary = {"centre": [0.0, 0.0]}
 var stats := {"chunks": 0, "pieces": 0, "tris": 0, "shapes": 0, "ms": 0}
@@ -39,18 +49,21 @@ func load_data(path: String) -> bool:
 func records() -> Array:
 	var out: Array = []
 	for f_v: Variant in (laid.get("fixed", []) as Array):
-		var f: Dictionary = f_v
-		out.append([str(f["kind"]), {
-			"id": f["id"], "x": float(f["x"]), "z": float(f["z"]),
-			"yaw": float(f.get("yaw", 0.0)), "name": str(f.get("name", "airuna")),
-		}])
+		var f: Dictionary = (f_v as Dictionary).duplicate()
+		f["x"] = float(f.get("x", 0.0))
+		f["z"] = float(f.get("z", 0.0))
+		f["yaw"] = float(f.get("yaw", 0.0))
+		if not f.has("name"):
+			f["name"] = "airuna"
+		out.append([str(f["kind"]), f])
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
 		out.append([str(e["kind"]), e.duplicate()])
-	for key: String in ["forges", "stores", "circles", "stelae", "tombs"]:
+	for key: String in LIST_KINDS.keys():
+		var fallback_kind: String = str(LIST_KINDS[key])
 		for r_v: Variant in (laid.get(key, []) as Array):
 			var r: Dictionary = (r_v as Dictionary).duplicate()
-			out.append([str(r.get("kind", key.trim_suffix("s"))), r])
+			out.append([str(r.get("kind", fallback_kind)), r])
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		var kind := str(L.get("kind", "baserri"))
@@ -131,7 +144,8 @@ func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted)
 		while z <= pz0 + hz - 4.0:
 			ways.append({"id": "ht.plaza.%d" % int(z), "cls": "square", "w": 11.0, "pts": [[px - hx, z], [px + hx, z]]})
 			z += 10.0
-	for R_v: Variant in (laid.get("roadsOut", []) as Array):
+	var roads_raw: Variant = laid.get("roads_out", laid.get("roadsOut", []))
+	for R_v: Variant in (roads_raw as Array):
 		var R: Dictionary = R_v
 		if not R.has("pts"):
 			continue
@@ -141,7 +155,13 @@ func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted)
 	for h_v: Variant in (laid.get("hamlets", []) as Array):
 		var h: Dictionary = h_v
 		for l_v: Variant in (h.get("lanes", []) as Array):
-			ways.append({"id": h["id"], "cls": "lane", "w": 3.4, "pts": l_v})
+			if l_v is Dictionary:
+				var ld: Dictionary = l_v
+				var lpts: Array = ld.get("pts", [])
+				if lpts.size() >= 2:
+					ways.append({"id": h["id"], "cls": "lane", "w": float(ld.get("w", 3.4)), "pts": lpts})
+			elif l_v is Array and (l_v as Array).size() >= 2:
+				ways.append({"id": h["id"], "cls": "lane", "w": 3.4, "pts": l_v})
 	lw["ways"] = ways
 	es.set("laid", lw)
 	es.call("build_streets", town_root)
