@@ -1216,3 +1216,117 @@ check request here, with its negative control.
    - 20 (doors);
    - 12 (the apron);
    - 4c (export contracts for the kits read in place).
+
+## Survey of 2026-12-02 (survey 4): Godot hosts, land, grass, names and signs, the Stage 8 run (pitfalls, tips & check requests)
+
+The owner's fourth survey asked 25 sessions never surveyed, or with new work since survey 3, for their pitfalls, tips and the
+bugs they found and did not fix; 13 answered: Integration 2 (Stage 8), the scale-model edit queue (edits 39-45b), npc-names, kit
+words re-derived, Eternian signs, the Oidong Valley in Godot, the eastern highlands buildout (Guari, Tiguantin Viejo, floralib),
+the eastern highlands in the Godot biome testbed, the Guari fauna and props, grass inside settlements, and three Bowl sessions
+(sim and host, animation and combat, garment fits). The story is the skill's 5ae (`references/stories-rounds.md`); the
+character lessons are in the character skill's `references/pitfalls.md`; every unfixed bug is in `BUGS-2026-12-02.md`. Per the
+growth rule, each lesson two or more sessions hit, or one that recurred after a rule meant to stop it, is a numbered check
+request below, with where it lives and the negative control that must fail.
+
+**Pitfalls this round** (sessions in brackets; the long form is in 5ae):
+- **Frame counts are not time** (Oidong, Guari fauna, E highlands buildout, fits, sim-host): wait-N-frames checks and
+  wall-clock limits pass or fail with other sessions' load (`guari_test.gd` ground check 11-14 s idle, 38-59 s loaded, 25 s limit).
+- **GDScript parse errors are silent** (Guari fauna, E highlands buildout, fits): a `-s` script never quits; an untyped indexed
+  literal in the shared `krator/catch_bowl_flora.gd` built 0 puna plants; a redeclared parent constant loads the module null.
+- **A dead preset key** (E highlands buildout, Oidong): `sky.preset["air"]["fogDensity"]`; `krator/sky.gd` reads the top key.
+- **Streaming rings** (E highlands buildout, Guari fauna, Oidong): MultiMesh visibility measured to the AABB centre; coarse
+  HeightMapShape3D rings as a ceiling and through site terraces.
+- **Exports drop what nobody listed** (testbed, Eternian signs): instanced and `probeSkip` host meshes; a 0-item hero box;
+  `map:null` on canvas-drawn signs.
+- **Errno 22 on Windows writes** (Eternian signs, fits, grass, npc-names): a second writer each time, and two silent failures.
+- **Git-ignored Godot kit packs** (anims, E highlands buildout, Guari fauna): Esper and desert-graphics tests fail 6-7 checks in
+  every fresh worktree.
+- **Model data restored by delta** (scale-model edits, Integration 2): the knoll patch missed three summit cells; `cut_site.py`
+  drops `relief` keys.
+- **Lanes held by jobs that do nothing** (Integration 2, fits, Guari fauna): cloud jobs that never start a browser (56-59 min),
+  a broken Godot shot holding rtx for 10 min, GPU shots queued 10+ min.
+- **Agents on a shared run** (Integration 2): writes into the coordinator's checkout by relative path, two agents re-baking one
+  region, ceilings raised as "fixes" (Girder 84 to 88, Tungang ice house 11,000 to 12,500).
+
+**Tips worth a core home:**
+- `KGCOVER` (`core/groundcover`): priority stamps that never lower, `null` for "not mine", independent predicates and a raw
+  negative (`auditSward(C, {raw: true})`), RLE export for Godot (`krator-gcover` v1). Its `wrapTiles` placeholder is a workaround
+  for the sward-ring break (BUGS C1) and goes when that is fixed.
+- `KNAMES.person(culture, world, scope + id, ...)`: names drawn from the stable id, saves keep `SIM.rename` deltas; `core/script`
+  lifted from the chart with `--check` in the node test.
+- `SITE.caps = {'kit/item': [cap, why]}` as station data (`biomes/seouterwall/src/89z-host-build.js`), and `KSITES.coreOf` /
+  `channelAt` to take a stream into a site rather than steer round it (`core/world/48s`, `88s`).
+- `edit_532_sw_wall_trigemini.finish(...)` as the follow-up for any raster-only model edit; a model key per raster edit.
+- `krator/load_screen.gd` + `scene_loader.gd` (`LOAD_STEPS`, `_load_step(id)`) for every Godot host; `skywatch.gd`'s `_pmark`
+  per-part frame budget.
+- `godot/krator/fauna_autorig.gd` (run-time rig of a static pack prototype) and `ov_village.gd`'s `_mix`, `saffron_of`,
+  `swap_standins` (kit mixing, trim recolour, stand-in plant replacement) as shared Godot helpers.
+- Capsule-sweeping every walk-graph link (`cast_motion` + `get_rest_info`: 5 s for 16k links) before a `CharacterBody3D` walk.
+
+**Check requests:**
+
+- **62. Tests wait by the clock and say where they stuck** (five sessions). A shared Godot test helper (`godot/tests/kclock.gd`):
+  `wait_ms(ms)` on `Time.get_ticks_msec()`, `until(cond, ms)`, and a progress watch that fails "stuck at (x, z) for N frames" for
+  a walker; a wall-clock limit scales by the number of other Godot processes running (or skips with that reason). Negatives: a
+  walker held in place fails "stuck" within 300 frames instead of timing out; a 25 s limit under a fixture load of two busy Godot
+  processes does not fail a check that passes idle.
+- **63. A GDScript parse lint** (three sessions; the character skill had the rule). A `test_all.py` step: `godot --headless
+  --check-only --script <file>` over every `.gd` changed since the merge base (all of them nightly), with a timeout and kill by
+  PID; a `-s` runner (in `tools/harness.py`'s Godot path) that kills the run on `Parse Error` in stderr and says so. Negatives:
+  `var n := [9, 5, 0][lod]` in a fixture fails; a subclass redeclaring `FAR_CELL` fails; a `-s` script with a parse error ends
+  within its timeout as FAIL, not a hang.
+- **64. Godot packs: present, or SKIP by name** (three sessions). `tools/godot_packs.py [--link <checkout>]` lists the git-ignored
+  `godot/data/kits/*.glb` and vehicle packs a test needs and hard-links them from a named checkout; `esper_test` and the
+  desert-graphics test print "SKIP: kit packs missing (tools/godot_packs.py)" instead of 6-7 FAILs; `lfs_needs.py` follows a
+  pack's `.json` `lib` names into `core/materials/library` (the fauna coats). Negatives: a worktree without packs reports one SKIP
+  with the reason; with packs present, a placeholder town still FAILs; a pointer `fur.sloth` is named for the fauna pack.
+- **65. Sky presets refuse unknown keys** (two sessions). `krator/sky.gd` checks a preset's keys against the ones it reads and
+  warns once per unknown key with its path. Negative: `esper.gd`'s `preset["air"]["fogDensity"]` warns; `preset["fogDensity"]`
+  does not.
+- **66. One streaming-ring helper** (three sessions). `godot/krator/ring_lod.gd`: buckets a camera-centred MultiMesh ring per
+  instance by distance (no reliance on `visibility_range`, which measures to the AABB centre), and builds HeightMapShape3D rings
+  with each coarser ring's inner samples sunk (-60 m) and lowered inside registered site boxes. `tv_forest.gd`, `catch_bowl_flora.gd`,
+  `gu_puna.gd`, `es_ground.gd` and the Oidong host move onto it. Negatives: a ring test with the eye at the centre draws trees at
+  300 m; a walker stepping off the near ring stands on the mid ring, not under it; a site terrace is not pierced by the 32 m ring.
+- **67. Exports report what they skipped** (two sessions). `godot/tools/export_biome_testbed.py` prints per station the page's
+  non-flora meshes (label, `userData` keys, instanced, tris) against those exported, and fails a station whose hero box holds 0
+  items or whose page has instanced or `probeSkip` host meshes and exports none (take 463c61dc8's `host_export: "all"` onto
+  integration-4 first); `core/export` carries a canvas-drawn material's spec (`userData.sign` and the like) instead of `map:null`.
+  Negatives: Tiguantin without `host_export` fails; the Lesser Throne without `target_hint` fails items=0; an Eternian `sign_*`
+  bucket exported with no spec fails.
+- **68. A write that raises** (four sessions; extends item 47). `buildlib.write_text(path, s)` and the same in `tools/`: retries
+  Errno 22 (2 s, 5 tries), re-reads to confirm, and raises naming the file and the processes that hold it (by command line); every
+  `build.py` and generator (the tongues page, `isle-site.html`) writes through it. Negative: a fixture holding the file open makes
+  the call raise after its retries, never return.
+- **69. Model features restored whole, and re-cuts that keep their keys** (two sessions). A `tools/scale-model` helper
+  `restore_feature(rev, seed_px, min_h)` restoring the connected component from `git show <rev>:.../h.png` and listing cells that
+  still differ; warp edits read `settlements/*/ground/*.json` and layout relays and posts into their keep list; `cut_site.py`
+  carries existing `relief` keys (`micro`, `world_tiles`) through a re-cut; `smodel/volcanoes.py` refuses to rewrite tubes owned by
+  `model/data/tubes.json`. Negatives: replaying edit 45 from the knoll patch alone reports three summit cells differing; a re-cut of
+  `openworld/pinnacle` keeps `relief.micro`; a warp moving the Rim Post fails.
+- **70. Lanes free themselves** (three sessions; extends item 16). In `tools/harness.py`: a cloud job's progress counts browser
+  start and `--out` files on the remote, the watchdog fires on a stale lane heartbeat, and such a kill is STALLED so the driver
+  retries once; a Godot run under `lock` is killed on `Parse Error` (item 63); `verify_all.py --resume` recomputes workers from the
+  live lanes, and `--detach` with a run open asks for `--resume` or `--new`; the caller is judged from `verify.py`'s own process, not
+  the top one (`timeout ... verify.py` kept off the cloud lane: BUGS T2). Negatives: a fixture cloud job that never starts a browser
+  is STALLED within the watchdog time and retried; a resume planned for 10 lanes with 2 live starts 2 workers.
+- **71. Every Godot twin has a golden** (three sessions: khazard, knames, crime). A convention, `godot/tests/<module>/make_golden.js`
+  evaluating the core JS in node, and a nightly listing of core modules with a `.gd` twin and no golden (derived fields included,
+  as knames' keymap). Negatives: a twin without a golden is listed; a perturbed constant in `khazard.gd` fails its 1,192 samples.
+- **72. A rename tool** (kit words; the skill's rename rule did not cover its traps). `tools/rename.py <rules.json>`: an ordered rule
+  table (longest first), boundaries that count `-`, `/`, `.` as word characters for lowercase labels, skipping dot-files, `dist/`,
+  `tex/` and `build-inputs.json`, refusing view and check names (`check_views`' list), a per-file dry-run count, a per-kit slice of
+  `kits/kits-manifest.json` checked by `json.loads`, and a list of hits under `tools/scale-model` it will not touch. Negatives:
+  `suudme-` does not touch `70-kl-suudme-civic.js`; `'suudme-tooka-pontoons'` (a view) is refused; a hit in `rivers.json` is listed,
+  not written.
+- **73. Tools refuse unknown arguments** (the testbed: `check_stale.py --help` ran the full check; 5w: `test_all.py --help` ran the
+  suite). A lint over `tools/*.py` with a `__main__`: argparse (or an explicit refusal) for any argument it does not know.
+  Negative: a fixture tool reading `sys.argv[1:]` by hand fails the lint; `check_stale.py --help` prints usage and exits 0 at once.
+- **74. Conflict markers never staged** (Integration 2: 136 pages; merges recurred in 5x and 5y). `tools/check_text.py` refuses a
+  staged text file with a line starting `<<<<<<< `, `=======` between such markers, or `>>>>>>> `, and `tools/merge_generated.py`
+  (item 49) `git rm --cached`s deleted-by-us paths before a bulk side-take. Negatives: a staged page holding `<<<<<<< HEAD` fails; a
+  bulk `--ours` over a list with one deleted-by-us path completes.
+
+One conflict with an earlier request: kit words found a SwiftShader verify "takes no GPU lane, so it is safe on a busy
+machine", while the 11-27 survey asked for a SwiftShader lock because parallel SwiftShader runs saturate the CPU and trip the
+watchdog. Both hold: safe for one run, not for several.
