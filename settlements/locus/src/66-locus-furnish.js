@@ -130,10 +130,48 @@ var locfEmit = emitBuckets;
 /* the batch's vertex colours are the catalog's sRGB bytes; this renderer outputs sRGB from LINEAR colours (the kit converts
    its own instance colours), so they are converted here, through a 256-entry table, into a float attribute */
 var LOCF_LIN = KFURN.SRGB_LIN;
-emitBuckets = function(){ var g=LOCF.batch.flush(scene); g.traverse(function(m){ if(!m.isMesh) return;
+/* one draw per look, not one per family (the owner, 2026-12-01: the page was over its draw-call ceiling, 233 / 224; merge
+   materials, do not raise the ceiling). The batch makes one mesh per render family and per texture split (brass, burlap:
+   krator-furniture-core.js FAMILY_SPLITS), but this page carries no furniture detail maps (furniture_bundle without tex, no
+   KF_TEX) and nlMaterial's hook is the same for every family, so meshes whose materials agree (type, roughness, metalness,
+   opaque, no map) draw exactly alike: they are merged into one, the first one's material kept. The matte families (wood,
+   plank, stone, cloth, rope, ...) become one mesh, brass joins metal; glass, glow, rust and ceramic keep their own. */
+function locfMergeLooks(g){
+  var by = {}, order = [], nMerged = 0;
+  g.children.slice().forEach(function(m){
+    if(!m.isMesh || !m.userData.furniture || !m.geometry.index) return;
+    var t = m.material, A = m.geometry.attributes;
+    if(t.map || t.isMeshBasicMaterial || t.transparent || !A.position || !A.normal || !A.color) return;
+    if(Object.keys(A).length !== 3 || !(A.color.array instanceof Uint8Array)) return;
+    var k = [t.type, t.roughness, t.metalness, t.side, t.vertexColors].join('|');
+    if(!by[k]){ by[k] = []; order.push(k); }
+    by[k].push(m);
+  });
+  order.forEach(function(k){ var ms = by[k]; if(ms.length < 2) return;
+    var nv = 0, ni = 0;
+    ms.forEach(function(m){ nv += m.geometry.attributes.position.count; ni += m.geometry.index.count; });
+    var P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Uint8Array(nv * 3),
+        I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = 0, i = 0;
+    ms.forEach(function(m){ var G = m.geometry, A = G.attributes, ix = G.index.array;
+      P.set(A.position.array, v * 3); N.set(A.normal.array, v * 3); C.set(A.color.array, v * 3);
+      for(var j = 0; j < ix.length; j++) I[i + j] = ix[j] + v;
+      v += A.position.count; i += ix.length; });
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    geo.setIndex(new THREE.BufferAttribute(I, 1));
+    var m0 = ms[0], out = new THREE.Mesh(geo, m0.material);
+    out.name = 'furniture:' + ms.map(function(m){ return m.name.replace(/^furniture:/, ''); }).join('+');
+    out.userData.furniture = true; out.castShadow = m0.castShadow; out.receiveShadow = m0.receiveShadow;
+    ms.forEach(function(m){ g.remove(m); m.geometry.dispose(); if(m.material !== m0.material) m.material.dispose(); });
+    g.add(out); nMerged += ms.length - 1; });
+  return nMerged;
+}
+emitBuckets = function(){ var g=LOCF.batch.flush(scene); LOCF.mergedLooks = locfMergeLooks(g); g.traverse(function(m){ if(!m.isMesh) return;
     var c=m.geometry.attributes.color; if(c){ var a=c.array, f=new Float32Array(a.length); for(var i=0;i<a.length;i++) f[i]=LOCF_LIN[a[i]]; m.geometry.setAttribute('color', new THREE.BufferAttribute(f, 3)); }
     if(!m.material.isMeshBasicMaterial) nlMaterial(m.material, 'kf-'+m.material.userData.family); });
-  LOCF.group=g; window._furniture={ placed:LOCF.placed.length, deferred:LOCF.deferred, missing:LOCF.missing, meshes:g.children.length,
+  LOCF.group=g; window._furniture={ placed:LOCF.placed.length, deferred:LOCF.deferred, missing:LOCF.missing, meshes:g.children.length, mergedLooks:LOCF.mergedLooks,
     tris:Math.round(LOCF.batch.tris), interiors:LOCF.buildings.length,
     noItem:Object.keys(LOCF.unfurnished.noItem).reduce(function(a,k){ return a+LOCF.unfurnished.noItem[k]; },0) };
   return locfEmit(); };

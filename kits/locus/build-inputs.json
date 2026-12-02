@@ -9,7 +9,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -97,7 +97,7 @@
     "settlements/locus/src/47-texture.js": "2383b998b5204e9bf03dbf992ae3d65181cdc0740e1059c8cba7b8175346adf2",
     "settlements/locus/src/50-structure.js": "2a4598d5fc5b9d4c1a01bd2a3435da305878f80d45b180d59bf693c21ccedb91",
     "settlements/locus/src/53-assets.js": "10a1ac4cd09e4a3061f64d8852c54b3e3fdbd71898afeb4e4e60fe81eb752787",
-    "settlements/locus/src/66-locus-furnish.js": "4cd59126bee5ed34205cade002e1e143cde05a74d053ed75eed22e4749776695",
+    "settlements/locus/src/66-locus-furnish.js": "c356d79fc17a5a4d975867441441b07246377d2e58d629ee5c268303c6b6919e",
     "settlements/locus/src/72-lights.js": "082de309a96ec8051c480105c3346197a908229005eedc31cde9db1a24d64d8c",
     "settlements/locus/src/81-glow.js": "28303ea0de5daabb633f8bdd0ab064fdd2be0efda3c2190fd6879487552b08ac",
     "settlements/locus/src/86-inspect.js": "25d7b949f915f328e688ae3ee98da5ed82679314ff512248e2cedb64c131163d",
@@ -175,7 +175,7 @@
     "settlements/locus/tex/tinmirror.albedo.webp": "17a81269f496404296c591af9d32ea04fd0bf2810c543841825f837affa4360d",
     "settlements/locus/tex/tinmirror.normal.webp": "7546ebd86205682e39987e2599cd18343deff47117e0a5854e0927cc172f3792",
     "settlements/locus/tex/tinmirror.rough.webp": "9702d367cc4bcfd50ae07f76f3ce21660c59520b0044f52d30a83ea3cf4cbc04",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -195,13 +195,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/locus/build-manifest.json": "68b7964798356f13771268648c8e4e54188251bf9cce3efd31b72a1153d356a6",
-    "kits/locus/dist/locus.html": "576125b3b55bc3b011c4c0493dcccaa75e39d5495ac8338bd75f75968d04ab18",
+    "kits/locus/build-manifest.json": "0c05e197fe873731ae126a4f65453b90bd727d90b78939362871d70f164e5f77",
+    "kits/locus/dist/locus.html": "1e1af010278e71548916c267df43c94bdbcfe4a5e909fdb4d66c2fda9cd3dd82",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    },
    "outputs_raw": {
-    "kits/locus/build-manifest.json": "68b7964798356f13771268648c8e4e54188251bf9cce3efd31b72a1153d356a6",
-    "kits/locus/dist/locus.html": "576125b3b55bc3b011c4c0493dcccaa75e39d5495ac8338bd75f75968d04ab18",
+    "kits/locus/build-manifest.json": "0c05e197fe873731ae126a4f65453b90bd727d90b78939362871d70f164e5f77",
+    "kits/locus/dist/locus.html": "1e1af010278e71548916c267df43c94bdbcfe4a5e909fdb4d66c2fda9cd3dd82",
     "kits/locus/dist/locus.tex.locus.js": "e1d2481175aa51fdb4950c2739cfdc10e8f1dda399fe93d1dd878f06d452ec82"
    }
   }

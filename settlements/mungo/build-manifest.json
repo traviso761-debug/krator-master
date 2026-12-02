@@ -5,7 +5,7 @@
  ],
  "01-reedkit.html": [
   "virtual",
-  "696c34c10c46"
+  "2cb28ad195cf"
  ],
  "01b-build-open.html": [
   "mungo",
@@ -337,11 +337,11 @@
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "436f50e541a3"
+  "e8b729bae845"
  ],
  "66-locus-furnish.js": [
   "locus",
-  "8475badfea1f"
+  "7d222984236d"
  ],
  "66r-locus-roomlight.js": [
   "locus",
@@ -361,7 +361,7 @@
  ],
  "69a2-bio-core-kit.js": [
   "core/biome",
-  "b26c9c92c14b"
+  "5646bb70cd92"
  ],
  "69a3-bio-core-foliage.js": [
   "core/biome",
