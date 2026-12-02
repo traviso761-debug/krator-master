@@ -30,6 +30,7 @@ const InventoryWindow := preload("res://krator/items/inventory_window.gd")
 const EquipmentWindow := preload("res://krator/items/equipment_window.gd")
 const BiomeTestbedGrassScript := preload("res://krator/biome_testbed_grass.gd")
 const KratorWeatherFxScript := preload("res://krator/weather_fx.gd")
+const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
 
 const LIGHTING_CYCLE: Array[String] = ["auto", "electrified", "traditional", "off"]
 const WEATHER_MODES: Array[String] = ["auto", "clear", "rain", "storm", "fog", "snow"]
@@ -2317,6 +2318,16 @@ func _pick_best_e_interaction() -> Dictionary:
 				best_score = s_sc
 				best = {"kind": "store", "store_idx": st_i}
 
+	# 6. Animated Hero Stations (`jj_companion_bell_escapement_rig`, `jj_kauntavan_block_press_rig`)
+	if citadel_builder != null and not citadel_builder.hero_stations.is_empty():
+		var near_hs: Node3D = KratorHeroStationRigScript.find_nearest_interactable(citadel_builder.hero_stations, viewer_p, 3.8, fwd_xz)
+		if near_hs != null:
+			var hs_pos: Vector3 = near_hs.global_position if near_hs.is_inside_tree() else near_hs.position
+			var hs_sc: float = viewer_p.distance_to(hs_pos) - 0.5
+			if hs_sc < best_score:
+				best_score = hs_sc
+				best = {"kind": "hero_station", "rig": near_hs}
+
 	return best
 
 
@@ -2345,6 +2356,13 @@ func _execute_best_e_interaction() -> bool:
 		var nid_s: String = str(ne.get("id", ""))
 		_select_npc_by_id(nid_s)
 		return _npc_talk.talk_to_id(nid_s, viewer_p)
+	elif kind == "hero_station":
+		var hs_rig: Node3D = pick["rig"] as Node3D
+		if hs_rig != null and is_instance_valid(hs_rig):
+			var tr_hs: Dictionary = hs_rig.call("trigger_interaction") as Dictionary
+			if _interact_hud != null and str(tr_hs.get("title", "")) != "":
+				_interact_hud.show_toast(str(tr_hs["title"]), str(tr_hs.get("lore", "")))
+			return true
 	return false
 
 
@@ -3003,6 +3021,14 @@ func _process(dt: float) -> void:
 	var st: Dictionary = sky.get("state") as Dictionary if (sky != null and sky.get("state") is Dictionary) else {}
 	var live_planets: Array = _cached_planets
 	KratorKitDoors.tick(door_rig, dt)
+	if citadel_builder != null and not citadel_builder.hero_stations.is_empty():
+		var hr_hs: float = float(sky.hour) if sky != null else 12.0
+		var work_hs: bool = hr_hs >= 7.5 and hr_hs < 20.2
+		for hs_v: Variant in citadel_builder.hero_stations:
+			var hs_n := hs_v as Node3D
+			if hs_n != null and is_instance_valid(hs_n):
+				hs_n.set("occupied", work_hs)
+				hs_n.call("step_station", dt)
 	_pmark("doors")
 
 	if sim_layer != null:
@@ -3085,6 +3111,10 @@ func _process(dt: float) -> void:
 				elif ekind == "npc":
 					var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
 					_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
+				elif ekind == "hero_station":
+					var hs_p: Node3D = best_e["rig"] as Node3D
+					if hs_p != null and is_instance_valid(hs_p):
+						_interact_hud.set_prompt(str(hs_p.get("prompt")), str(hs_p.get("title")))
 				else:
 					_interact_hud.set_prompt("")
 	else:

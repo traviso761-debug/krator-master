@@ -1060,6 +1060,32 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		bool(r_terraces["ok"]),
 		"final_pos=%s hit=%s" % [str(r_terraces["pos"]), str(r_terraces.get("hit", "none"))])
 
+	var r_office: Dictionary = _simulate_walk_path(wlk_t, [
+		Vector3(0.0, 28.15, -32.0),
+		Vector3(0.0, 28.18, -38.0),
+		Vector3(0.0, 28.20, -40.8),
+		Vector3(-4.00, 28.20, -40.8),
+		Vector3(-5.90, 28.20, -39.7),
+		Vector3(-5.90, 33.48, -47.6),
+		Vector3(-3.20, 33.48, -47.4),
+		Vector3(0.0, 33.48, -43.8),
+		Vector3(0.0, 33.48, -37.5),
+	])
+	var r_print: Dictionary = _simulate_walk_path(wlk_t, [
+		Vector3(8.5, 4.55, 88.5),
+		Vector3(21.2, 4.55, 84.5),
+		Vector3(21.2, 4.64, 76.8),
+	])
+	_sw.call("apply_clock_preset", 45.0, 11.0)
+	var ambro_cit: Dictionary = (sim_n.get("citizens") as Array)[1] as Dictionary
+	var ambro_off_place: String = str(ambro_cit.get("place_id", ""))
+	var ambro_home_id: String = str(ambro_cit.get("home_id", ""))
+	ok("2-Story Chief Astronomer's Office & Chambers + Ground-Level Almanac Print Shop walkable, and Ambro resides & works in Office at 11:00 (place='%s')" % ambro_off_place,
+		bool(r_office["ok"]) and bool(r_print["ok"]) and ambro_off_place == "sw_chief_astronomer_office" and ambro_home_id == "sw_chief_astronomer_office",
+		"office=%s(%s) print=%s(%s) ambro='%s' home='%s'" % [
+			str(r_office["ok"]), str(r_office["pos"]), str(r_print["ok"]), str(r_print["pos"]), ambro_off_place, ambro_home_id
+		])
+
 	var off_bed_sleepers: int = 0
 	var bed_sleepers_seen: int = 0
 	var min_veh_sep: float = 999.0

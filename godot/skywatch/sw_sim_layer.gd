@@ -311,6 +311,7 @@ var metrics: Dictionary = {
 	"errands_completed": 0,
 	"porter_hauls": 0,
 	"goods_produced": 0.0,
+	"almanacs_printed": 0.0,
 	"cart_deliveries": 0,
 	"caravan_trades": 0,
 	"royal_subsidy_convoys": 0,
@@ -535,6 +536,16 @@ func _build_nav_graph() -> void:
 
 	_add_nav_node("mesa_torana", Vector3(0.0, 28.03, 49.5), false, false)
 	_link_nav("mesa_s", "mesa_torana", false, false)
+	_add_nav_node("mesa_chief_door", Vector3(0.0, 28.10, -37.6), false, false)
+	_add_nav_node("mesa_chief_in", Vector3(0.6, 28.16, -43.0), false, false)
+	_add_nav_node("mesa_chief_stair_bot", Vector3(-5.90, 28.16, -39.9), false, false)
+	_add_nav_node("mesa_chief_stair_top", Vector3(-5.90, 33.44, -46.9), false, false)
+	_add_nav_node("mesa_chief_up", Vector3(1.20, 33.44, -43.8), false, false)
+	_link_nav("mesa_n", "mesa_chief_door", false, false)
+	_link_nav("mesa_chief_door", "mesa_chief_in", false, false)
+	_link_nav("mesa_chief_in", "mesa_chief_stair_bot", false, false)
+	_link_nav("mesa_chief_stair_bot", "mesa_chief_stair_top", false, false, 1.15)
+	_link_nav("mesa_chief_stair_top", "mesa_chief_up", false, false)
 	_add_nav_node("mesa_tel_lunar", Vector3(41.5, 28.04, -14.0), false, false)
 	_add_nav_node("mesa_tel_app", Vector3(47.5, 28.04, 21.0), false, false)
 	_link_nav("mesa_ne", "mesa_tel_lunar", false, false)
@@ -646,6 +657,13 @@ func _build_nav_graph() -> void:
 	_link_nav("eter2_top", "mesa_se", false, false)
 	_link_nav("hearth_s", "priory_gate", true, false)
 	_link_nav("hearth_s", "hearth_cart_turn", true, false)
+	_add_nav_node("print_apron", Vector3(16.5, 4.52, 86.2), true, false)
+	_add_nav_node("print_door", Vector3(21.2, 4.56, 83.2), false, false)
+	_add_nav_node("print_in", Vector3(21.2, 4.60, 76.8), false, false)
+	_link_nav("hearth_s", "print_apron", true, false)
+	_link_nav("hearth_e", "print_door", false, false)
+	_link_nav("print_apron", "print_door", false, false)
+	_link_nav("print_door", "print_in", false, false)
 	_link_nav("hearth_cart_turn", "undercroft_queue_s", true, false)
 	_link_nav("undercroft_queue_s", "undercroft_dock_out", true, false)
 	_link_nav("hearth_w", "terrace_stair_bot", false, false)
@@ -1089,7 +1107,7 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_scholars_residence", "name": "Kaunṭavan Hōḷ — Scholars' Residence", "kind": "dormitory",
 		"pos": Vector3(-40.5, 28.18, 8.0), "door": Vector3(-33.0, 28.05, 8.0), "nav_id": "mesa_w",
-		"indoor": true, "walkable_interior": true, "beds": 48, "mess": true,
+		"indoor": true, "walkable_interior": true, "beds": 47, "mess": true,
 		"spots": [Vector3(-37.5, 28.18, 4.0), Vector3(-42.5, 28.18, 4.0), Vector3(-37.5, 28.18, 12.0), Vector3(-42.5, 28.18, 12.0), Vector3(-40.0, 28.18, 8.0)],
 		"bed_spots": [
 			[Vector3(-44.10, 28.74, 14.80), PI * 0.5],
@@ -1137,6 +1155,24 @@ func _register_all_places() -> void:
 		"posts": [
 			{"role": "Six-Moons Cantor-Priest", "count": 7, "shift": "day", "tier": "astronomer_priest", "people": "jimjam"},
 			{"role": "Vigil Star-Priest", "count": 4, "shift": "night", "tier": "astronomer_priest", "people": "jimjam"},
+		],
+	})
+	_add_place({
+		"id": "sw_chief_astronomer_office", "name": "Mahā-Jyōtiṣa Kāryālaya — Chief Astronomer's Office & Chambers", "kind": "office",
+		"pos": Vector3(0.0, 28.16, -44.0), "door": Vector3(0.0, 28.10, -38.2), "nav_id": "mesa_chief_in",
+		"indoor": true, "walkable_interior": true, "beds": 1, "rent_beds": 0, "mess": true,
+		"spots": [
+			Vector3(0.90, 28.16, -46.65),
+			Vector3(-1.75, 28.16, -42.85),
+			Vector3(3.55, 28.16, -42.85),
+			Vector3(1.20, 33.44, -43.80),
+		],
+		"bed_spots": [
+			[Vector3(5.20, 34.00, -46.60), -PI * 0.5],
+		],
+		"activities": ["SLEEP", "EAT", "WORK", "CONTEMPLATE", "RELAX", "SOCIALIZE"],
+		"posts": [
+			{"role": "Royal Ephemeris Clerk", "count": 2, "shift": "day", "tier": "skywatch_ephemerist", "people": "jimjam"},
 		],
 	})
 	_add_place({
@@ -1361,6 +1397,20 @@ func _register_all_places() -> void:
 		"spots": [Vector3(33.2, 3.28, 97.2), Vector3(33.2, 3.28, 99.8), Vector3(34.5, 3.25, 95.8), Vector3(34.5, 3.25, 101.2)],
 		"activities": ["DRINK", "RELAX", "SOCIALIZE"],
 	})
+	_add_place({
+		"id": "sw_almanac_print_shop", "name": "Raja-Pañcāṅga Mudraṇa-Śālā — Royal Almanac Print Shop", "kind": "workshop",
+		"pos": Vector3(21.2, 4.60, 76.2), "door": Vector3(21.2, 4.56, 82.6), "nav_id": "print_in",
+		"indoor": true, "walkable_interior": true, "beds": 0, "rent_beds": 0,
+		"budget_m3": 18.0, "budget_kg": 9500.0,
+		"spots": [Vector3(17.4, 4.60, 75.8), Vector3(21.4, 4.60, 75.2), Vector3(25.2, 4.60, 76.0)],
+		"activities": ["WORK", "BUY"],
+		"shop": ["almanacs"],
+		"posts": [
+			{"role": "Master Block-Printer", "count": 2, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+			{"role": "Almanac Folio-Binder", "count": 1, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+		],
+		"recipe": {"in": {"palm_paper": 0.22, "charcoal_fuel": 0.05}, "out": {"almanacs": 0.55}, "per_hr": 1.0},
+	})
 
 	# --- C. Walled `Karavan-Peṭ` Civic, Hospitality, Warehouses, Wells, Shops & Bazaar Stalls ---
 	_add_place({
@@ -1408,6 +1458,13 @@ func _register_all_places() -> void:
 			{"role": "Qiblai Silk Factor", "count": 5, "shift": "market", "tier": "ardent_silk_guard", "people": "northern_pass_caravaneers"},
 			{"role": "Convoy Muleteer", "count": 6, "shift": "early", "tier": "cempu_yak_teamster", "people": "northern_pass_caravaneers"},
 		],
+	})
+	_add_place({
+		"id": "sw_serai_cart_yard", "name": "Raja-Pāsu Serai Teamster Cart Yard", "kind": "yard",
+		"pos": Vector3(64.0, y0, 234.0), "door": Vector3(60.5, y0, 234.0), "nav_id": "tw_serai_court",
+		"indoor": false, "beds": 0, "rent_beds": 0,
+		"spots": [Vector3(58.0, y0 + 0.05, 231.0), Vector3(58.0, y0 + 0.05, 237.0), Vector3(99.0, y0, 222.0)],
+		"activities": ["WORK", "RELAX", "SOCIALIZE"],
 	})
 	_add_place({
 		"id": "sw_pilgrim_inn", "name": "Sēvan-Sṭār Coaching Inn & Hostel", "kind": "inn",
@@ -1959,7 +2016,7 @@ func _populate_village(target_n: int) -> void:
 			"id": "sw_priest_summit",
 			"name": "Ambro",
 			"hero_kind": "ambro",
-			"home_id": "sw_scholars_residence",
+			"home_id": "sw_chief_astronomer_office",
 			"work_id": "sw_ceremonial_sanctuary",
 			"role": "High Astronomer-Priest",
 			"shift": "day",
@@ -2844,6 +2901,9 @@ func _build_storage_containers() -> void:
 	_add_storage_bay("sw_hillside_artisan_ateliers", "Hillside Atelier Lens-Blank & Folio Strongbox", "optic_strongbox", Vector3(-25.6, 19.26, 59.5), PI * 0.5, 4, ["lens_blanks", "precision_parts", "palm_paper", "brass_optics", "almanacs"], false, "stock", "", ["brass_astrolabe", "reed_stylus"])
 	_add_storage_bay("sw_east_scribe_terrace", "East Scribe Terrace Folio & Ink Chest", "larder_chest", Vector3(25.8, 11.66, 68.2), -PI * 0.5, 3, ["palm_paper", "almanacs", "spiced_chai"], false, "stock", "", ["reed_stylus"])
 	_add_storage_bay("sw_historian_telegraph_atelier", "Historian Archive & Telegraph Battery Chest", "optic_strongbox", Vector3(25.6, 19.26, 59.5), -PI * 0.5, 3, ["almanacs", "precision_parts", "amber"], false, "stock", "", ["brass_astrolabe"])
+	_add_storage_bay("sw_chief_astronomer_office", "Chief Astronomer's Ephemeris & Folio Strongbox", "optic_strongbox", Vector3(5.85, 28.16, -40.65), -PI * 0.5, 3, ["almanacs", "palm_paper", "brass_optics"], false, "stock", "", ["brass_astrolabe", "reed_stylus"])
+	_add_storage_bay("sw_almanac_print_shop", "Print-Shop Folio Ream & Almanac Chest", "optic_strongbox", Vector3(28.4, 4.60, 73.2), -PI * 0.5, 8, ["palm_paper", "almanacs"], true, "stock", "", ["reed_stylus"])
+	_add_storage_bay("sw_almanac_print_shop", "Print-Shop Ink Charcoal & Ream Crates", "slatted_crate", Vector3(28.4, 4.60, 79.8), -PI * 0.5, 8, ["palm_paper", "charcoal_fuel", "almanacs"], true)
 
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Lens & Spyglass Bench", "optic_strongbox", Vector3(16.2, 2.82, 179.8), -PI * 0.5, 4, ["lens_blanks", "precision_parts", "brass_optics"], true, "stock", "", ["hammer"])
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Bronze & Charcoal Crate", "slatted_crate", Vector3(16.2, 2.82, 186.4), -PI * 0.5, 4, ["bronze_ingots", "charcoal_fuel", "fine_tools"], true)
@@ -3955,6 +4015,8 @@ func _book_make(pid: String, good_id: String, want_qty: float) -> float:
 		(ledger["made"] as Dictionary)[good_id] = float((ledger["made"] as Dictionary).get(good_id, 0.0)) + added
 		daily_production[good_id] = float(daily_production.get(good_id, 0.0)) + added
 		metrics["goods_produced"] = float(metrics["goods_produced"]) + added
+		if pid == "sw_almanac_print_shop" and good_id == "almanacs":
+			metrics["almanacs_printed"] = float(metrics.get("almanacs_printed", 0.0)) + added
 	return added
 
 
@@ -4044,6 +4106,7 @@ func _spawn_economy_carts_and_caravans() -> void:
 			"id": "cart_%02d" % ci,
 			"name": "Guild Hauling Cart #%d" % (ci + 1),
 			"home_wh": wh_id,
+			"is_handcart": (ci % 6 == 4),
 			"state": "idle",
 			"good": "",
 			"qty": 0.0,
@@ -4258,14 +4321,15 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 		ct_h.erase("bay")
 		ct_h.erase("bay_pid")
 	for ct_h2: Dictionary in carts:
+		var wait_pid: String = _cart_wait_place(ct_h2)
 		ct_h2["state"] = "idle"
-		ct_h2["place_id"] = str(ct_h2["home_wh"])
+		ct_h2["place_id"] = wait_pid
 		ct_h2["path_pts"] = []
 		ct_h2["travel_start_min"] = sim_minute
 		ct_h2["arrive_min"] = sim_minute
 		ct_h2["travel_end_min"] = sim_minute
 		ct_h2.erase("park_yaw")
-		var home_slot: Dictionary = _depot_dock_slot(str(ct_h2["home_wh"]), _cart_bay(ct_h2, str(ct_h2["home_wh"])))
+		var home_slot: Dictionary = _depot_dock_slot(wait_pid, _cart_bay(ct_h2, wait_pid))
 		ct_h2["pos"] = home_slot["pos"] as Vector3
 		ct_h2["yaw"] = float(home_slot["yaw"])
 	for ki: int in range(carts.size()):
@@ -4862,11 +4926,17 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 		var on_special_vigil: bool = not occ.is_empty()
 		var ambro_sleep_hr: bool = (hr_now >= 3.6 and hr_now < 8.0) if on_special_vigil else (hr_now >= 22.2 or hr_now < 5.7)
 		if (ambro_sleep_hr and not (on_special_vigil and initial_snap)) or float(needs["sleep"]) >= 84.0:
-			return {"act": "SLEEP", "place_id": "sw_scholars_residence", "dur": 90.0}
+			return {
+				"act": "SLEEP", "place_id": "sw_chief_astronomer_office", "dur": 90.0,
+				"custom_spot": Vector3(5.20, 34.00, -46.60), "exact_spot": true, "exact_y": true, "bed_slot_pref": 0,
+			}
 		if float(needs["drink"]) >= 66.0 and not initial_snap:
 			return {"act": "DRINK", "place_id": "sw_stepwell_kund", "dur": 13.0}
-		if (float(needs["eat"]) >= 58.0 or ((hr_now >= 7.2 and hr_now < 8.3 or hr_now >= 17.8 and hr_now < 18.8) and float(needs["eat"]) >= 32.0 and not on_special_vigil)) and not initial_snap:
-			return {"act": "EAT", "place_id": "sw_scholars_residence", "dur": 22.0}
+		if (float(needs["eat"]) >= 58.0 or ((hr_now >= 7.2 and hr_now < 8.3 or hr_now >= 17.0 and hr_now < 17.6) and float(needs["eat"]) >= 32.0 and not on_special_vigil)) and not initial_snap:
+			return {
+				"act": "EAT", "place_id": "sw_chief_astronomer_office", "dur": 22.0,
+				"custom_spot": Vector3(1.20, 33.44, -46.05), "exact_spot": true, "exact_y": true,
+			}
 
 		if on_special_vigil:
 			return {
@@ -4879,13 +4949,23 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"look_target": Vector3(-2.60, 4.66, 102.50),
 			}
 
-		if hr_now >= 5.7 and hr_now < 10.0:
+		if hr_now >= 5.7 and hr_now < 9.8:
 			return {"act": "WORK", "place_id": "sw_ceremonial_sanctuary", "dur": 42.0}
-		elif hr_now >= 10.0 and hr_now < 12.5:
-			return {"act": "WORK", "place_id": "sw_ephemeris_library", "dur": 40.0}
-		elif hr_now >= 12.5 and hr_now < 14.7:
+		elif hr_now >= 9.8 and hr_now < 12.2:
+			return {
+				"act": "WORK",
+				"place_id": "sw_chief_astronomer_office",
+				"dur": 42.0,
+				"custom_spot": Vector3(0.90, 28.16, -46.65),
+				"exact_spot": true,
+				"exact_y": true,
+				"look_target": Vector3(0.90, 28.95, -45.75),
+			}
+		elif hr_now >= 12.2 and hr_now < 13.4:
+			return {"act": "WORK", "place_id": "sw_ephemeris_library", "dur": 36.0}
+		elif hr_now >= 13.4 and hr_now < 14.7:
 			return {"act": "WORK", "place_id": "sw_orrery_rotunda", "dur": 38.0}
-		elif hr_now >= 14.7 and hr_now < 17.6:
+		elif hr_now >= 14.7 and hr_now < 17.0:
 			return {
 				"act": "WORK",
 				"place_id": "sw_summit_observatory",
@@ -4894,6 +4974,16 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"exact_spot": true,
 				"exact_y": true,
 				"look_target": Vector3(0.80, 77.14, 15.60),
+			}
+		elif hr_now >= 17.6 and hr_now < 20.2:
+			return {
+				"act": "WORK",
+				"place_id": "sw_chief_astronomer_office",
+				"dur": 42.0,
+				"custom_spot": Vector3(0.90, 28.16, -46.65),
+				"exact_spot": true,
+				"exact_y": true,
+				"look_target": Vector3(0.90, 28.95, -45.75),
 			}
 		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": 34.0}
 
@@ -5608,7 +5698,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			if float(ct["qty"]) <= 0.01 or now_min >= float(ct.get("unload_until", 0.0)):
 				_cart_drop_all(ct, now_min)
 		elif st_c == "to_home":
-			ct["place_id"] = str(ct["home_wh"])
+			ct["place_id"] = _cart_wait_place(ct)
 			ct["state"] = "idle"
 			ct["travel_end_min"] = now_min + 2.0
 		else:
@@ -6013,6 +6103,10 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			["sw_customs_warehouse", "sw_optics_smithy", "bronze_ingots"],
 			["sw_caravanserai", "sw_mesa_cliff_vault", "palm_paper"],
 			["sw_mesa_cliff_vault", "sw_caravanserai", "almanacs"],
+			["sw_caravanserai", "sw_almanac_print_shop", "palm_paper"],
+			["sw_mesa_cliff_vault", "sw_almanac_print_shop", "palm_paper"],
+			["sw_almanac_print_shop", "sw_caravanserai", "almanacs"],
+			["sw_almanac_print_shop", "sw_mesa_cliff_vault", "almanacs"],
 			["sw_town_granary", "sw_town_windmill", "rice"],
 			["sw_town_granary", "sw_west_windmill", "frostoat"],
 			["sw_town_windmill", "sw_shop_food", "flour"],
@@ -6033,12 +6127,12 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 				break
 
 	if best_src == "":
-		# nothing to haul: it goes home to its own depot to wait, and does not stand about where it last unloaded
-		var home_id: String = str(ct.get("home_wh", ""))
-		if home_id != "" and places.has(home_id) and str(ct.get("place_id", "")) != home_id and not immediate_midroute:
+		# nothing to haul: beast carts wait at the Caravanserai Cart Yard; handcarts wait near their home warehouse
+		var wait_id: String = _cart_wait_place(ct)
+		if wait_id != "" and places.has(wait_id) and str(ct.get("place_id", "")) != wait_id and not immediate_midroute:
 			ct["good"] = ""
 			ct["qty"] = 0.0
-			_route_cart(ct, home_id, now_min)
+			_route_cart(ct, wait_id, now_min)
 			ct["state"] = "to_home"
 			return
 		ct["state"] = "idle"
@@ -6114,6 +6208,12 @@ func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min
 # last of its old way, because its wait was kept in the same number as its trip's end.)
 # ---------------------------------------------------------------------------------------------------------------------
 
+func _cart_wait_place(ct: Dictionary) -> String:
+	if bool(ct.get("is_handcart", false)) or str(ct.get("proto_key", "")) == "hl_rep_hand_cart":
+		return str(ct.get("home_wh", "sw_caravanserai"))
+	return "sw_serai_cart_yard"
+
+
 func _cart_bay(ct: Dictionary, pid: String) -> int:
 	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
 		return int(ct["bay"])
@@ -6139,6 +6239,14 @@ func _bay_way(pid: String, idx: int) -> Array:
 		return [Vector3(-17.2, 4.52, 100.6), Vector3(-17.2, 4.52, slot.z + 3.6)]
 	if pid == "sw_caravanserai":
 		return [Vector3(96.0, 2.8, slot.z + 4.5)]
+	if pid == "sw_serai_cart_yard":
+		if idx == 20:
+			return [Vector3(96.0, 2.8, 281.0)]
+		if idx >= 12:
+			return [Vector3(96.0, 2.8, slot.z - 3.2)]
+		return [Vector3(96.0, 2.8, slot.z + 3.2)]
+	if pid == "sw_almanac_print_shop":
+		return [Vector3(9.6, 4.52, 98.2), Vector3(slot.x, 4.52, 96.5)]
 	if pid == "sw_south_wayfarer_inn":
 		return [Vector3(SkywatchTerrainFlora.highway_center_x(slot.z - 4.5), 2.2, slot.z - 4.5)]
 	if pid == "sw_nw_cedar_camp":
@@ -6158,7 +6266,7 @@ static func _mill_road_x(z: float) -> float:
 
 ## the road node a cart joins the road at from bay `idx` of a depot (and leaves it at, coming)
 func _bay_road_node(pid: String, idx: int) -> String:
-	if pid == DOCK:
+	if pid == DOCK or pid == "sw_almanac_print_shop":
 		return "hearth_s"
 	if pid == "sw_town_windmill":
 		return "nw_corner_out"
@@ -6176,7 +6284,7 @@ func _bay_road_node(pid: String, idx: int) -> String:
 ## a depot with no yard of its own: its bays stand along the road at its road node, on the side its door is on, clear
 ## of both lanes. -> {road_id, road_p, dir (along the road), perp (toward the door)}; {} for a depot with its own yard
 func _generic_bay_frame(pid: String) -> Dictionary:
-	if pid in [DOCK, "sw_caravanserai", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_town_windmill"]:
+	if pid in [DOCK, "sw_caravanserai", "sw_serai_cart_yard", "sw_almanac_print_shop", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_town_windmill"]:
 		return {}
 	var key: String = "frame|" + pid
 	if _bay_node_cache.has(key):
@@ -6435,8 +6543,8 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 
 
 func _snap_vehicle_ground_y(pos: Vector3) -> float:
-	# 1. Priory Forecourt & Mesa Cliff-Vault Freight Apron (`z = 50..103.5`)
-	if pos.x >= -33.2 and pos.x <= 8.0 and pos.z >= 77.5 and pos.z <= 103.5:
+	# 1. Priory Forecourt, Mesa Cliff-Vault Freight Apron & East Forecourt Print Shop Apron (`z = 50..103.5`)
+	if pos.x >= -33.2 and pos.x <= 32.0 and pos.z >= 77.5 and pos.z <= 103.5:
 		return 4.52
 	if pos.x > -28.0 and pos.x < -12.0 and pos.z < 78.0:
 		return 4.52
@@ -6474,6 +6582,23 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 	elif pid == "sw_caravanserai":
 		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
 		p = Vector3(92.6, 2.8, 209.0 - float(slot_idx) * 7.0)
+	elif pid == "sw_serai_cart_yard":
+		if slot_idx < 12:
+			# East Ring outer shoulder abreast of the Caravanserai, clear of caravans (x = 91.8 and x = 100.3, z >= 246)
+			p = Vector3(100.5, 2.8, 239.0 - float(slot_idx) * 5.6)
+			yaw = PI
+		elif slot_idx < 20:
+			# East Ring outer shoulder south of East Gate Blvd (`5.0 m` east of Customs caravan x=97.2)
+			p = Vector3(102.2, 2.8, 283.0 + float(slot_idx - 12) * 5.8)
+			yaw = 0.0
+		else:
+			# East Ring inner shoulder corner just south of East Gate Blvd (`z = 284.5`, north of sw_haveli_se)
+			p = Vector3(91.6, 2.8, 284.5)
+			yaw = 0.0
+	elif pid == "sw_almanac_print_shop":
+		# East Forecourt Print Shop Apron bays clear of East Stair (x <= 9.7), print shop south wall (z = 82.4), and stepwell (x >= 33.4)
+		p = Vector3(13.5 + float(slot_idx % 2) * 8.4, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.6)
+		yaw = PI
 	elif pid == "sw_south_wayfarer_inn":
 		var z_i: float = 354.0 + float(slot_idx) * 7.0
 		p = Vector3(SkywatchTerrainFlora.highway_center_x(z_i) - 5.0, 2.2, z_i)

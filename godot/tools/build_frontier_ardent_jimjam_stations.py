@@ -1768,7 +1768,7 @@ def build_01_jj_companion_bell_escapement_rig(atlases: Tuple[bytes, ...]) -> Dic
     # Left (-X) Constant-head Clepsydra bronze & Cut-marble water column (x = -1.18, z = -0.34)
     mb_base.add_cylinder("marble_brucite", 0.32, 0.30, 0.35, n_seg=24, center=(-1.18, 0.83, -0.34))
     mb_base.add_annulus("bronze", 0.23, 0.28, 1.00, 2.62, n_seg=28, offset=(-1.18, 0.0, -0.34))
-    mb_base.add_cylinder("water_brine", 0.225, 0.225, 0.04, n_seg=20, center=(-1.18, 2.48, -0.34))
+    mb_base.add_cylinder("water_brine", 0.225, 0.225, 0.04, n_seg=20, center=(-1.18, 2.06, -0.34))
     add_rivet_ring(mb_base, "brass", 0.282, 1.80, n_rivets=16, offset=(-1.18, 0.0, -0.34))
     add_rivet_ring(mb_base, "brass", 0.282, 2.52, n_rivets=16, offset=(-1.18, 0.0, -0.34))
     # Upper drip reservoir & lotus spout
@@ -1804,35 +1804,35 @@ def build_01_jj_companion_bell_escapement_rig(atlases: Tuple[bytes, ...]) -> Dic
 
     sb.add_collider("BaseCollider-convcolonly", build_convex_box_collider((3.16, 1.80, 2.36), (0.0, 0.90, 0.0)), parent=base_idx)
 
-    # Pivot_FloatBucket [-1.18, 2.15, -0.34] (Y travel)
+    # Pivot_FloatBucket [-1.18, 2.28, -0.34] (Y travel inside clepsydra column)
     mb_flt = MultiMatMeshBuilder("FloatBucket")
     mb_flt.add_cylinder("copper", 0.17, 0.18, 0.28, n_seg=20, center=(0.0, 0.0, 0.0))
     mb_flt.add_torus("brass", 0.175, 0.014, n_maj=20, n_min=6, offset=(0.0, 0.12, 0.0))
-    mb_flt.add_cylinder("brass", 0.018, 0.018, 1.05, n_seg=10, center=(0.0, 0.66, 0.0))
-    for rt in range(14):
-        mb_flt.add_box("bronze", (0.042, 0.014, 0.028), center=(0.022, 0.28 + rt * 0.058, 0.0))
-    sb.add_pivot_with_geom("Pivot_FloatBucket", mb_flt, parent=0, translation=(-1.18, 2.15, -0.34))
+    mb_flt.add_cylinder("brass", 0.018, 0.018, 0.68, n_seg=10, center=(0.0, 0.46, 0.0))
+    for rt in range(10):
+        mb_flt.add_box("bronze", (0.042, 0.014, 0.028), center=(0.022, 0.24 + rt * 0.058, 0.0))
+    sb.add_pivot_with_geom("Pivot_FloatBucket", mb_flt, parent=0, translation=(-1.18, 2.28, -0.34))
 
-    # Pivot_EscapementWheel [0.0, 3.10, -0.34] (13-tooth bronze ratchet Z rot)
+    # Pivot_EscapementWheel [0.0, 3.10, -0.34] (13-tooth bronze ratchet Z rot, clearing x = +-0.63 columns)
     mb_esc = MultiMatMeshBuilder("EscapementWheel")
-    add_toothed_gear(mb_esc, "bronze", "brass", r_root=0.62, tooth_h=0.085, thick=0.065, n_teeth=13, n_spokes=13, r_hub=0.11, axis="z", center=(0.0, 0.0, 0.0), ratchet=True)
-    mb_esc.add_annulus("brass_scale", 0.42, 0.54, -0.036, +0.036, n_seg=39, axis="z")
+    add_toothed_gear(mb_esc, "bronze", "brass", r_root=0.51, tooth_h=0.065, thick=0.065, n_teeth=13, n_spokes=13, r_hub=0.11, axis="z", center=(0.0, 0.0, 0.0), ratchet=True)
+    mb_esc.add_annulus("brass_scale", 0.36, 0.46, -0.036, +0.036, n_seg=39, axis="z")
     mb_esc.add_cylinder("dark_iron", 0.042, 0.042, 0.52, n_seg=14, axis="z", center=(0.0, 0.0, 0.0))
     # Coaxial rack pinion on -X side & 13 striker trip-pins on +Z face
     add_toothed_gear(mb_esc, "brass", "bronze", r_root=0.14, tooth_h=0.028, thick=0.05, n_teeth=13, n_spokes=5, r_hub=0.05, axis="z", center=(0.0, 0.0, -0.14))
     for k in range(13):
         a = k * TAU / 13.0
-        mb_esc.add_cylinder("brass", 0.014, 0.014, 0.11, n_seg=8, axis="z", center=(0.48 * math.cos(a), 0.48 * math.sin(a), 0.07))
+        mb_esc.add_cylinder("brass", 0.014, 0.014, 0.09, n_seg=8, axis="z", center=(0.41 * math.cos(a), 0.41 * math.sin(a), 0.06))
     sb.add_pivot_with_geom("Pivot_EscapementWheel", mb_esc, parent=0, translation=(0.0, 3.10, -0.34))
 
-    # Pivot_StrikerArm [0.64, 3.12, -0.22] (swing onto bronze gong)
+    # Pivot_StrikerArm [0.74, 3.04, -0.16] (Z-axis strike outward onto bronze gong at +1.08, clearing wheel & column)
     mb_str = MultiMatMeshBuilder("StrikerArm")
-    mb_str.add_cylinder("brass", 0.042, 0.042, 0.22, n_seg=14, axis="x", center=(0.0, 0.0, 0.0))
-    mb_str.add_tube_between("bronze", (-0.16, 0.0, 0.0), (+0.44, -0.58, -0.06), 0.022, n_seg=12)
-    mb_str.add_sphere("bronze", 0.065, center=(-0.18, 0.04, 0.0), n_seg=14, n_rings=8)
+    mb_str.add_cylinder("brass", 0.042, 0.042, 0.18, n_seg=14, axis="z", center=(0.0, 0.0, 0.0))
+    mb_str.add_tube_between("bronze", (-0.06, +0.16, 0.0), (+0.32, -0.56, -0.10), 0.022, n_seg=12)
+    mb_str.add_sphere("bronze", 0.058, center=(-0.07, +0.18, 0.0), n_seg=14, n_rings=8)
     # Lotus mallet head poised beside gong boss
-    mb_str.add_cylinder("brass", 0.058, 0.048, 0.14, n_seg=16, axis="z", center=(+0.44, -0.58, -0.08))
-    sb.add_pivot_with_geom("Pivot_StrikerArm", mb_str, parent=0, translation=(0.64, 3.12, -0.22))
+    mb_str.add_cylinder("brass", 0.055, 0.045, 0.13, n_seg=16, axis="z", center=(+0.32, -0.56, -0.10))
+    sb.add_pivot_with_geom("Pivot_StrikerArm", mb_str, parent=0, translation=(0.74, 3.04, -0.16))
 
     return sb.export_glb(DATA_DIR / "jimjam" / "jj_companion_bell_escapement_rig.glb", atlases)
 
@@ -1904,29 +1904,29 @@ def build_02_jj_kauntavan_block_press_rig(atlases: Tuple[bytes, ...]) -> Dict[st
     fr_idx = sb.add_visual("PressFrame", mb_fr, parent=0)
     sb.add_collider("FrameCollider-convcolonly", build_convex_box_collider((2.14, 1.95, 1.34), (0.0, 0.975, 0.0)), parent=fr_idx)
 
-    # Pivot_CapstanBar [0.0, 1.48, -0.18] (Y spin)
+    # Pivot_CapstanBar [0.0, 1.52, -0.18] (Y swing strictly inside front +Z operator sector, clearing cheeks & lamp!)
     mb_cap = MultiMatMeshBuilder("CapstanBar")
-    mb_cap.add_cylinder("bronze", 0.095, 0.095, 0.18, n_seg=18, center=(0.0, 0.0, 0.0))
-    add_helix_coil(mb_cap, "brass", 0.062, 0.014, 0.08, 0.42, turns=5.5, segs_per_turn=14, center=(0.0, 0.0, 0.0))
-    mb_cap.add_cylinder("brass", 0.056, 0.056, 0.52, n_seg=16, center=(0.0, 0.22, 0.0))
-    # Sweeping S-curved iron/brass lever bar w/ turned teak grip
-    mb_cap.add_tube_between("brass", (-0.18, 0.0, 0.0), (+0.52, -0.04, +0.34), 0.024, n_seg=12)
-    mb_cap.add_tube_between("timber", (+0.52, -0.04, +0.34), (+0.78, -0.06, +0.52), 0.034, 0.028, n_seg=14)
-    mb_cap.add_sphere("bronze", 0.048, center=(-0.20, 0.0, 0.0), n_seg=12, n_rings=6)
-    sb.add_pivot_with_geom("Pivot_CapstanBar", mb_cap, parent=0, translation=(0.0, 1.48, -0.18))
+    mb_cap.add_cylinder("bronze", 0.095, 0.095, 0.16, n_seg=18, center=(0.0, 0.0, 0.0))
+    add_helix_coil(mb_cap, "brass", 0.062, 0.014, 0.06, 0.36, turns=5.0, segs_per_turn=14, center=(0.0, 0.0, 0.0))
+    mb_cap.add_cylinder("brass", 0.056, 0.056, 0.46, n_seg=16, center=(0.0, 0.19, 0.0))
+    # Front-sweeping iron/brass lever arm & turned teak handle aimed forward toward +Z operator
+    mb_cap.add_tube_between("brass", (0.0, 0.0, -0.10), (+0.10, -0.03, +0.46), 0.024, n_seg=12)
+    mb_cap.add_tube_between("timber", (+0.10, -0.03, +0.46), (+0.14, -0.05, +0.82), 0.034, 0.028, n_seg=14)
+    mb_cap.add_sphere("bronze", 0.048, center=(0.0, 0.0, -0.12), n_seg=12, n_rings=6)
+    sb.add_pivot_with_geom("Pivot_CapstanBar", mb_cap, parent=0, translation=(0.0, 1.52, -0.18))
 
-    # Pivot_PlatenScrew [0.0, 1.24, -0.18] (Y drop)
-    mb_plt = MultiMatMeshBuilder("PlatenScrew")
+    # Pivot_PlatenBlock [0.0, 1.24, -0.18] (Pure linear -Y press travel, decoupled from capstan rotation!)
+    mb_plt = MultiMatMeshBuilder("PlatenBlock")
     mb_plt.add_box("timber", (0.64, 0.08, 0.50), center=(0.0, 0.0, 0.0))
     mb_plt.add_box("bronze", (0.66, 0.025, 0.52), center=(0.0, -0.045, 0.0))
     mb_plt.add_cylinder("bronze", 0.11, 0.14, 0.12, n_seg=18, center=(0.0, 0.09, 0.0))
     for sx in (-0.26, +0.26):
         for sz in (-0.19, +0.19):
             mb_plt.add_tube_between("brass", (sx, 0.04, sz), (0.0, 0.14, 0.0), 0.016, n_seg=8)
-            mb_plt.add_cylinder("brass", 0.014, 0.014, 0.42, n_seg=8, center=(sx, 0.24, sz))
-    sb.add_pivot_with_geom("Pivot_PlatenScrew", mb_plt, parent=0, translation=(0.0, 1.24, -0.18))
+            mb_plt.add_cylinder("brass", 0.014, 0.014, 0.34, n_seg=8, center=(sx, 0.20, sz))
+    sb.add_pivot_with_geom("Pivot_PlatenBlock", mb_plt, parent=0, translation=(0.0, 1.24, -0.18))
 
-    # Pivot_TympanFrame [0.0, 1.00, 0.39] (X fold — tilted open at ~62 deg)
+    # Pivot_TympanFrame [0.0, 1.00, 0.42] (X fold — reclined ~42 deg forward below capstan lever sweep!)
     mb_tym = MultiMatMeshBuilder("TympanFrame")
     # Frame rails around 0.64 x 0.52 m sheet extending along +Z from hinge
     mb_tym.add_box("timber", (0.64, 0.032, 0.045), center=(0.0, 0.0, 0.022))
@@ -1937,8 +1937,8 @@ def build_02_jj_kauntavan_block_press_rig(atlases: Tuple[bytes, ...]) -> Dict[st
         mb_tym.add_box("brass", (0.06, 0.038, 0.06), center=(sx, 0.0, 0.03))
         mb_tym.add_box("brass", (0.06, 0.038, 0.06), center=(sx, 0.0, 0.49))
     mb_tym.add_box("paper_rag", (0.50, 0.006, 0.40), center=(0.0, 0.008, 0.26))
-    tym_q = _quat_from_axis_angle((1.0, 0.0, 0.0), -math.radians(64.0))
-    tym_idx = sb.add_pivot_with_geom("Pivot_TympanFrame", mb_tym, parent=0, translation=(0.0, 1.00, 0.39), rotation_quat=tym_q)
+    tym_q = _quat_from_axis_angle((1.0, 0.0, 0.0), -math.radians(42.0))
+    tym_idx = sb.add_pivot_with_geom("Pivot_TympanFrame", mb_tym, parent=0, translation=(0.0, 1.00, 0.42), rotation_quat=tym_q)
     sb.add_empty("Slot_PaperSheet", parent=tym_idx, translation=(0.0, 0.015, 0.26))
 
     return sb.export_glb(DATA_DIR / "jimjam" / "jj_kauntavan_block_press_rig.glb", atlases)
@@ -1981,9 +1981,9 @@ def build_03_jj_kulam_shaduf_screw_rig(atlases: Tuple[bytes, ...]) -> Dict[str, 
     mb_pier.add_cylinder("bronze", 0.038, 0.038, 0.46, n_seg=14, axis="x", center=(-0.44, 2.88, -0.20))
 
     # Trestle bearing cradles for inclined Archimedean Screw on +X side (x = +0.40)
-    mb_pier.add_box("bronze", (0.28, 0.24, 0.26), center=(+0.40, 0.62, -1.80))
-    mb_pier.add_box("timber", (0.34, 0.48, 0.24), center=(+0.40, 1.18, -0.15))
-    mb_pier.add_box("bronze", (0.30, 0.28, 0.26), center=(+0.40, 1.98, +1.68))
+    mb_pier.add_box("bronze", (0.28, 0.20, 0.26), center=(+0.40, 0.56, -1.80))
+    mb_pier.add_box("timber", (0.34, 0.22, 0.24), center=(+0.40, 0.95, -0.15))
+    mb_pier.add_box("bronze", (0.30, 0.22, 0.26), center=(+0.40, 1.72, +1.68))
 
     pier_idx = sb.add_visual("BrickPierBase", mb_pier, parent=0)
     sb.add_collider("PierCollider-convcolonly", build_convex_box_collider((1.56, 1.92, 5.70), (0.0, 0.96, 0.0)), parent=pier_idx)
@@ -2006,7 +2006,7 @@ def build_03_jj_kulam_shaduf_screw_rig(atlases: Tuple[bytes, ...]) -> Dict[str, 
     mb_swp.add_tube_between("bronze", (0.0, 0.02, -2.25), (0.0, 0.32, -2.35), 0.026, 0.016, n_seg=12)
     mb_swp.add_torus("brass", 0.065, 0.016, n_maj=14, n_min=6, axis="x", offset=(0.0, 0.33, -2.35))
     swp_q = _quat_from_axis_angle((1.0, 0.0, 0.0), swp_a)
-    swp_idx = sb.add_pivot_with_geom("Pivot_SweepBeam", mb_swp, parent=0, translation=(-0.44, 2.88, -0.20), rotation_quat=swp_q)
+    swp_idx = sb.add_pivot_with_geom("Pivot_SweepBeam", mb_swp, parent=0, translation=(-0.50, 2.88, -0.20), rotation_quat=swp_q)
 
     # Pivot_BucketRope [0.0, 0.30, -2.35] under Pivot_SweepBeam (counter-rotated by -swp_a so rope hangs strictly plumb!)
     mb_bkt = MultiMatMeshBuilder("BucketRope")
@@ -2036,7 +2036,7 @@ def build_03_jj_kulam_shaduf_screw_rig(atlases: Tuple[bytes, ...]) -> Dict[str, 
         for hy in (-0.32, 0.0, +0.32):
             mb_scr.add_annulus("bronze", 0.202, 0.220, y_sec + hy - 0.025, y_sec + hy + 0.025, n_seg=22)
     # Top operator hand crank
-    y_top = 0.5 * screw_len + 0.18
+    y_top = 0.5 * screw_len + 0.30
     mb_scr.add_tube_between("bronze", (0.0, y_top, 0.0), (0.28, y_top, 0.0), 0.022, n_seg=10)
     mb_scr.add_tube_between("timber", (0.28, y_top, 0.0), (0.28, y_top + 0.24, 0.0), 0.026, n_seg=10)
     scr_q = _quat_from_axis_angle((1.0, 0.0, 0.0), theta_sc)
@@ -2434,9 +2434,9 @@ def build_08_ard_saltpeter_bronze_stamp_mill(atlases: Tuple[bytes, ...]) -> Dict
         mb.add_box("timber", (0.20, 2.66, 0.22), center=(fx, 1.55, 0.0))
         mb.add_tube_between("timber", (fx, 0.22, -0.82), (fx, 2.15, -0.08), 0.068, n_seg=10, smooth=False)
         mb.add_tube_between("timber", (fx, 0.22, +0.82), (fx, 2.15, +0.08), 0.068, n_seg=10, smooth=False)
-        # Camshaft pillow-block bearing on -Z side (z = -0.44, y = 1.62)
-        mb.add_box("timber", (0.22, 0.22, 0.42), center=(fx, 1.52, -0.32))
-        mb.add_annulus("bronze", 0.065, 0.125, -0.10, +0.10, n_seg=16, axis="x", offset=(fx, 1.66, -0.44))
+        # Camshaft pillow-block bearing on -Z side (z = -0.50, y = 1.66)
+        mb.add_box("timber", (0.22, 0.22, 0.50), center=(fx, 1.52, -0.36))
+        mb.add_annulus("bronze", 0.065, 0.125, -0.10, +0.10, n_seg=16, axis="x", offset=(fx, 1.66, -0.50))
 
     # Lower (y=1.24) & Upper (y=2.48) twin larch guide rails + crown cap beam (y=2.84)
     for yg in (1.24, 2.48):
@@ -2458,9 +2458,9 @@ def build_08_ard_saltpeter_bronze_stamp_mill(atlases: Tuple[bytes, ...]) -> Dict
     bed_idx = sb.add_visual("MortarBed", mb, parent=0)
     sb.add_collider("BedCollider-convcolonly", build_convex_box_collider((3.54, 2.10, 1.94), (0.0, 1.05, 0.0)), parent=bed_idx)
 
-    # Pivot_CamShaft [-0.40, 1.66, -0.44] (X spin — octagonal barrel w/ 8 bronze cams + spoked belt wheel!)
+    # Pivot_CamShaft [-0.40, 1.66, -0.50] (X spin — octagonal barrel w/ 8 bronze cams + spoked belt wheel!)
     mb_cam = MultiMatMeshBuilder("CamShaft")
-    mb_cam.add_cylinder("timber", 0.12, 0.12, 2.38, n_seg=8, smooth=False, axis="x", center=(0.0, 0.0, 0.0))
+    mb_cam.add_cylinder("timber", 0.11, 0.11, 2.38, n_seg=8, smooth=False, axis="x", center=(0.0, 0.0, 0.0))
     mb_cam.add_cylinder("bronze", 0.062, 0.062, 2.68, n_seg=16, axis="x", center=(0.0, 0.0, 0.0))
     add_spoked_wheel(mb_cam, "bronze", "timber", 0.54, 0.45, 0.14, 0.08, n_spokes=6, n_seg=28, axis="x", center=(-1.24, 0.0, 0.0))
     for i_s, sx in enumerate(stamp_xs):
@@ -2468,20 +2468,20 @@ def build_08_ard_saltpeter_bronze_stamp_mill(atlases: Tuple[bytes, ...]) -> Dict
         for pair in (0, 1):
             ang = (i_s * 0.25 + pair * 0.5) * TAU
             crot = _rot_x(ang)
-            mb_cam.add_annulus("bronze", 0.118, 0.150, lx - 0.04, lx + 0.04, n_seg=16, axis="x")
-            mb_cam.add_box("bronze", (0.065, 0.055, 0.24), center=(lx, 0.0, 0.0) + crot @ np.array([0.0, 0.04, +0.19], np.float32), rot=crot)
-    sb.add_pivot_with_geom("Pivot_CamShaft", mb_cam, parent=0, translation=(-0.40, 1.66, -0.44))
+            mb_cam.add_annulus("bronze", 0.108, 0.135, lx - 0.04, lx + 0.04, n_seg=16, axis="x")
+            mb_cam.add_box("bronze", (0.065, 0.050, 0.19), center=(lx, 0.0, 0.0) + crot @ np.array([0.0, 0.04, +0.16], np.float32), rot=crot)
+    sb.add_pivot_with_geom("Pivot_CamShaft", mb_cam, parent=0, translation=(-0.40, 1.66, -0.50))
 
     # Pivot_Stamp_0..3 (4 staggered non-sparking cast tin-bronze stamp pestles!)
-    lift_offsets = [0.02, 0.18, 0.08, 0.24]
+    lift_offsets = [0.02, 0.12, 0.05, 0.16]
     for i_s, (sx, dy_lift) in enumerate(zip(stamp_xs, lift_offsets)):
         mb_st = MultiMatMeshBuilder(f"Stamp{i_s}")
         # Squared larch stem + bronze tappet tongue + heavy cylindrical non-sparking cast tin-bronze pestle!
-        mb_st.add_box("timber", (0.11, 1.72, 0.11), center=(0.0, 0.96, 0.0))
-        mb_st.add_box("bronze", (0.14, 0.08, 0.34), center=(0.0, 0.86, -0.14))  # cam tappet collar
-        pestle_prof = [(0.0, -0.18), (0.105, -0.16), (0.125, -0.06), (0.125, +0.22), (0.085, +0.28), (0.0, +0.28)]
+        mb_st.add_box("timber", (0.11, 1.56, 0.11), center=(0.0, 0.90, 0.0))
+        mb_st.add_box("bronze", (0.14, 0.08, 0.22), center=(0.0, 0.86, -0.10))  # cam tappet collar
+        pestle_prof = [(0.0, -0.16), (0.105, -0.14), (0.125, -0.05), (0.125, +0.20), (0.085, +0.26), (0.0, +0.26)]
         mb_st.add_lathe("bronze", pestle_prof, n_seg=20, axis="y")
-        sb.add_pivot_with_geom(f"Pivot_Stamp_{i_s}", mb_st, parent=0, translation=(sx, 1.08 + dy_lift, 0.0))
+        sb.add_pivot_with_geom(f"Pivot_Stamp_{i_s}", mb_st, parent=0, translation=(sx, 1.12 + dy_lift, 0.0))
 
     return sb.export_glb(DATA_DIR / "ardent" / "ard_saltpeter_bronze_stamp_mill.glb", atlases)
 
@@ -2630,15 +2630,15 @@ def build_10_ard_vaktberg_screamer_cresset_rig(atlases: Tuple[bytes, ...]) -> Di
     mb_pyre.add_cylinder("glow_ember", 0.18, 0.04, 0.42, n_seg=14, center=(0.0, +0.18, 0.0))
     sb.add_visual("Glow_BeaconPyre", mb_pyre, parent=pl_idx, translation=(0.0, 2.92, 0.0))
 
-    # Pivot_DraftShutter [0.0, 2.72, -0.52] (X tilt — curved riveted bronze alpine wind-shield hood!)
+    # Pivot_DraftShutter [0.0, 2.72, -0.68] (X tilt — curved riveted bronze alpine wind-shield hood clear of antler roots!)
     mb_sh = MultiMatMeshBuilder("DraftShutter")
     mb_sh.add_lathe(
         "bronze", [(0.56, 0.0), (0.60, 0.36), (0.50, 0.72), (0.47, 0.72), (0.57, 0.36), (0.53, 0.0)],
-        n_seg=20, axis="y", theta0=0.65 * math.pi, theta1=1.35 * math.pi, offset=(0.0, 0.0, +0.52),
+        n_seg=20, axis="y", theta0=0.65 * math.pi, theta1=1.35 * math.pi, offset=(0.0, 0.0, +0.62),
     )
     mb_sh.add_cylinder("brass", 0.022, 0.022, 0.56, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))
     add_chain_span(mb_sh, "dark_iron", (0.0, 0.32, -0.08), (0.0, -1.15, -0.12), link_pitch=0.075, r_maj=0.026, r_min=0.008)
-    sb.add_pivot_with_geom("Pivot_DraftShutter", mb_sh, parent=0, translation=(0.0, 2.72, -0.52), rotation_quat=_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(10.0)))
+    sb.add_pivot_with_geom("Pivot_DraftShutter", mb_sh, parent=0, translation=(0.0, 2.72, -0.68), rotation_quat=_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-6.0)))
 
     # Pivot_TarTripLever [+0.54, 1.38, +0.28] (X pull — bronze & stag-antler quick-dump tar lever)
     mb_tl = MultiMatMeshBuilder("TarTripLever")
@@ -2700,6 +2700,9 @@ def build_11_dil_aidol_quiet_copy_lathe(atlases: Tuple[bytes, ...]) -> Dict[str,
     add_spoked_wheel(mb, "brass", "bronze", 0.13, 0.10, 0.035, 0.024, n_spokes=5, n_seg=18, axis="x", center=(+1.10, 1.18, 0.0), with_handle=True)
     # Mounted bronze/steel rifle barrel blank between centers (x = -0.58 .. +0.82, y = 1.18, z = 0.0)
     mb.add_cylinder("bronze", 0.034, 0.024, 1.38, n_seg=8, smooth=False, axis="x", center=(+0.12, 1.18, 0.0))
+    # Static leather drive belts from lower flywheel (-0.88, 0.46) up to headstock pulley (-0.88, 1.18)
+    for sz_b in (-0.10, +0.10):
+        mb.add_tube_between("bamboo_rope", (-0.88, 0.46, sz_b * 3.2), (-0.88, 1.18, sz_b * 1.0), 0.012, n_seg=8)
 
     bn_idx = sb.add_visual("LatheBench", mb, parent=0)
     sb.add_collider("BenchCollider-convcolonly", build_convex_box_collider((2.38, 1.25, 1.06), (0.0, 0.625, 0.0)), parent=bn_idx)
@@ -2708,20 +2711,18 @@ def build_11_dil_aidol_quiet_copy_lathe(atlases: Tuple[bytes, ...]) -> Dict[str,
     # Pivot_FootTreadle [0.0, 0.14, -0.32] (X rock)
     mb_trd = MultiMatMeshBuilder("FootTreadle")
     for sx_t in (-0.82, 0.0, +0.82):
-        mb_trd.add_tube_between("dark_iron", (sx_t, 0.0, 0.0), (sx_t, +0.08, +0.68), 0.018, n_seg=8)
+        mb_trd.add_tube_between("dark_iron", (sx_t, 0.0, 0.0), (sx_t, +0.06, +0.68), 0.018, n_seg=8)
     for sl in range(4):
         mb_trd.add_box("timber", (1.84, 0.024, 0.075), center=(0.0, 0.055 + sl * 0.012, +0.36 + sl * 0.095))
-    # Pitman crank rod rising from left treadle arm up to flywheel crankpin
-    mb_trd.add_tube_between("brass", (-0.72, 0.04, +0.28), (-0.72, 0.34, +0.26), 0.014, n_seg=8)
+    # Short treadle stirrup lug beneath pitman rod
+    mb_trd.add_tube_between("brass", (-0.64, 0.04, +0.26), (-0.64, 0.22, +0.26), 0.014, n_seg=8)
     sb.add_pivot_with_geom("Pivot_FootTreadle", mb_trd, parent=0, translation=(0.0, 0.14, -0.32))
 
-    # Pivot_Flywheel [-0.84, 0.46, 0.0] (X spin — heavy spoked flywheel + leather drive belt!)
+    # Pivot_Flywheel [-0.84, 0.46, 0.0] (X spin — heavy spoked flywheel, clear of static belt and treadle!)
     mb_fw = MultiMatMeshBuilder("Flywheel")
-    add_spoked_wheel(mb_fw, "dark_iron", "bronze", 0.38, 0.32, 0.08, 0.055, n_spokes=6, n_seg=32, axis="x", center=(0.0, 0.0, 0.0))
-    mb_fw.add_annulus("brass", 0.378, 0.392, -0.025, +0.025, n_seg=32, axis="x")
-    mb_fw.add_cylinder("dark_iron", 0.026, 0.026, 0.44, n_seg=12, axis="x", center=(0.0, 0.0, 0.0))
-    for sz_b in (-0.10, +0.10):
-        mb_fw.add_tube_between("bamboo_rope", (-0.04, 0.0, sz_b * 3.2), (-0.04, 0.72, sz_b * 1.0), 0.012, n_seg=8)
+    add_spoked_wheel(mb_fw, "dark_iron", "bronze", 0.36, 0.30, 0.08, 0.055, n_spokes=6, n_seg=32, axis="x", center=(0.0, 0.0, 0.0))
+    mb_fw.add_annulus("brass", 0.358, 0.372, -0.025, +0.025, n_seg=32, axis="x")
+    mb_fw.add_cylinder("dark_iron", 0.026, 0.026, 0.40, n_seg=12, axis="x", center=(0.0, 0.0, 0.0))
     sb.add_pivot_with_geom("Pivot_Flywheel", mb_fw, parent=0, translation=(-0.84, 0.46, 0.0))
 
     # Pivot_RiflingCarriage [+0.18, 0.99, 0.0] (X linear travel along V-ways!)
@@ -2770,16 +2771,16 @@ def build_12_dil_kotgeta_tin_stamp_mill(atlases: Tuple[bytes, ...]) -> Dict[str,
     mb.add_box("basalt", (2.76, 0.72, 0.78), center=(+1.35, 0.70, +0.36))
     stamp_xs = [+0.45, +1.05, +1.65, +2.25]
     for sx in stamp_xs:
-        mb.add_sphere("basalt", 0.16, center=(sx, 1.08, +0.36), n_seg=12, n_rings=6, scale_xyz=(1.2, 0.6, 1.1))
+        mb.add_sphere("basalt", 0.13, center=(sx, 1.03, +0.36), n_seg=12, n_rings=6, scale_xyz=(1.2, 0.55, 1.1))
 
     # Giant Lashed Quantized Hyperbamboo Stamp Guide Tower rising to y = 4.78 m!
     for fx in (-0.08, +2.78):
         add_hyperbamboo_culm(mb, (fx, 0.34, +0.12), (fx, 4.76, +0.12), r_culm=0.105, node_step=0.52)
         add_hyperbamboo_culm(mb, (fx, 0.34, +0.60), (fx, 4.76, +0.60), r_culm=0.105, node_step=0.52)
         add_hyperbamboo_culm(mb, (fx, 0.34, -0.95), (fx, 3.65, +0.12), r_culm=0.082, node_step=0.52)
-        # Camshaft bearing pedestal at (fx, 2.34, -0.18) —Wait: coaxial w/ waterwheel at z = 0.0, y = 2.34!
-        mb.add_box("basalt", (0.34, 1.98, 0.44), center=(fx, 1.33, 0.0))
-        mb.add_annulus("bronze", 0.08, 0.15, -0.12, +0.12, n_seg=16, axis="x", offset=(fx, 2.34, 0.0))
+        # Camshaft bearing pedestal at (fx, 2.34, -0.18)
+        mb.add_box("basalt", (0.34, 1.98, 0.44), center=(fx, 1.33, -0.10))
+        mb.add_annulus("bronze", 0.08, 0.15, -0.12, +0.12, n_seg=16, axis="x", offset=(fx, 2.34, -0.10))
     for yg in (1.72, 3.35, 4.62):
         add_hyperbamboo_culm(mb, (-0.22, yg, +0.18), (+2.92, yg, +0.18), r_culm=0.075, node_step=0.55)
         add_hyperbamboo_culm(mb, (-0.22, yg, +0.54), (+2.92, yg, +0.54), r_culm=0.075, node_step=0.55)
@@ -2787,55 +2788,49 @@ def build_12_dil_kotgeta_tin_stamp_mill(atlases: Tuple[bytes, ...]) -> Dict[str,
     fr_idx = sb.add_visual("MillFrame", mb, parent=0)
     sb.add_collider("FrameCollider-convcolonly", build_convex_box_collider((6.35, 2.40, 4.05), (0.0, 1.20, 0.0)), parent=fr_idx)
 
-    # Pivot_WaterWheel [-2.18, 2.34, 0.0] (z-axis? Wait: pit walls at z = +-0.82 -> axle along Z! Spins around Z!)
-    # Wait: let's check axle orientation! If wheel-pit walls are at z = -0.82 and +0.82, wheel is in X-Y plane? NO: if camshaft runs along X from x=-2.18 to x=+2.78, then the waterwheel AND camshaft share the SAME horizontal X-axis!
-    # Let's check! If waterwheel axle is along X, then the waterwheel lies in the Y-Z plane (spanning z = -1.90 .. +1.90, y = 0.44 .. 4.24, thickness along X = 0.88 m at x = -2.18)!
-    # Let's check the Pit walls for an X-axle waterwheel: pit side walls sit at x = -2.85 and x = -1.50, spanning z = -2.05 .. +2.05!
-    # Wait: in our code above we put pit walls at cz = +-0.82 AND camshaft along X — let's make them 100% COAXIAL along X!
-    # Wait: actually a Z-axle wheel w/ crown-bevel OR coaxial X-axle wheel: coaxial X-axle waterwheel is direct-drive (zero bevel gear needed!) and spans z = -1.90 .. +1.90 (`Ø 3.80 m`), which ALSO naturally fills the `4.2 m` Z-depth! Let's check: at `x = -2.18`, `z = +-0.82` walls would intersect a Y-Z plane wheel of `R = 1.90`! Good thing we just caught that! Let's orient `Pivot_WaterWheel` in the X-Y plane (axle along Z, spinning around Z) OR orient pit walls at `x = -2.85, -1.52`? Wait: if `Pivot_WaterWheel` is at `[-2.18, 2.28, 0.0]` with axle along `Z` (`z = -0.82 .. +0.82`), it sits cleanly BETWEEN the `z = -0.82` and `z = +0.82` stone pit walls, AND a classic wooden pit-wheel & lantern-gear meshes it 90° onto `Pivot_CamShaft` along `X`! Let's check: does `[-2.18, 2.28, 0.0]` with `R = 1.88 m` fit `x = -4.06`? Wait: `-2.18 - 1.88 = -4.06`, `+2.78 - (-4.06) = 6.84 m`! If `cx_wheel = -1.45` (`R = 1.78` -> `x_min = -3.23`, `x_max = +3.22` -> `6.45 m`!), OR if axle is along `X` at `x = -2.18` (wheel thickness `0.95 m` -> `x = -2.66 .. -1.70`, `R = 1.88 m` in Y-Z plane), how wide is X? `-3.20 .. +3.25 = 6.45 m`, Z = `-2.05 .. +2.12 = 4.17 m`, Y = `0.00 .. 4.78 m`!
-    # YES! Coaxial X-axis is SO clean — we just need the stone wheel-pit cheeks on `-X` (`x = -2.92`) and `+X` (`x = -1.44`) instead of `z = +-0.82`! Let's check: in `mb` above we already wrote `cz=sz` — wait, we can just build `Pivot_WaterWheel` with axle along `Z` at `x = -1.42`? No, `-2.18` already has `cz = +-0.82`, wait: we haven't run it yet, and we can either put a bevel gear OR let's check X bounds if wheel has axle along Z at `x = -1.55, R = 1.70`: `-1.55 - 1.70 = -3.25 m`, `+3.22 - (-3.25) = 6.47 m`! Let's check: at `x = -1.55`, `z = -0.52..+0.52` fits 100% cleanly between `z = -0.82` and `z = +0.82` stone pit walls WITH ZERO intersection, AND a wooden crown gear on the Z-axle meshes directly with a lantern pinion on the X-axle `Pivot_CamShaft`! That looks doubly awesome because you see the full circular 24-bucket overshot waterwheel face-on from the front `+Z` camera in the contact sheet!!
+    # Pivot_WaterWheel [-1.86, 2.34, 0.0] (Z spin in X-Y plane, shifted -X & R=1.50 to clear stamp tower column!)
     mb_ww = MultiMatMeshBuilder("WaterWheel")
-    # Ø 3.56 m (R = 1.78 m) spoked timber & iron-shrouded overshot waterwheel in X-Y plane (spins around Z!)
+    # Ø 3.00 m (R = 1.50 m) spoked timber & iron-shrouded overshot waterwheel in X-Y plane (spins around Z!)
     for sz_sh in (-0.42, +0.42):
-        mb_ww.add_annulus("timber", 1.48, 1.78, sz_sh - 0.045, sz_sh + 0.045, n_seg=36, axis="z")
-        mb_ww.add_annulus("dark_iron", 1.76, 1.80, sz_sh - 0.05, sz_sh + 0.05, n_seg=36, axis="z")
+        mb_ww.add_annulus("timber", 1.20, 1.48, sz_sh - 0.045, sz_sh + 0.045, n_seg=36, axis="z")
+        mb_ww.add_annulus("dark_iron", 1.46, 1.50, sz_sh - 0.05, sz_sh + 0.05, n_seg=36, axis="z")
         for k in range(8):
             a = k * TAU / 8.0
-            mb_ww.add_tube_between("timber", (0.22 * math.cos(a), 0.22 * math.sin(a), sz_sh), (1.50 * math.cos(a), 1.50 * math.sin(a), sz_sh), 0.055, n_seg=8, smooth=False)
-    mb_ww.add_cylinder("timber", 1.49, 1.49, 0.80, n_seg=32, axis="z", center=(0.0, 0.0, 0.0))  # sole drum
-    mb_ww.add_cylinder("dark_iron", 0.16, 0.16, 1.78, n_seg=18, axis="z", center=(0.0, 0.0, 0.0))
+            mb_ww.add_tube_between("timber", (0.22 * math.cos(a), 0.22 * math.sin(a), sz_sh), (1.22 * math.cos(a), 1.22 * math.sin(a), sz_sh), 0.055, n_seg=8, smooth=False)
+    mb_ww.add_cylinder("timber", 1.21, 1.21, 0.80, n_seg=32, axis="z", center=(0.0, 0.0, 0.0))  # sole drum
+    mb_ww.add_cylinder("dark_iron", 0.16, 0.16, 1.56, n_seg=18, axis="z", center=(0.0, 0.0, 0.0))
     # 24 angled overshot bucket blades around rim + bevel pit-gear at z = +0.58
     for k in range(24):
         a = k * TAU / 24.0
         brot = _rot_z(a + 0.42)
-        mb_ww.add_box("timber", (0.28, 0.032, 0.78), center=(1.63 * math.cos(a), 1.63 * math.sin(a), 0.0), rot=brot)
-    add_toothed_gear(mb_ww, "dark_iron", "timber", 0.56, 0.055, 0.09, n_teeth=20, n_spokes=6, r_hub=0.18, axis="z", center=(0.0, 0.0, 0.58))
-    sb.add_pivot_with_geom("Pivot_WaterWheel", mb_ww, parent=0, translation=(-1.46, 2.28, 0.0))
+        mb_ww.add_box("timber", (0.24, 0.032, 0.78), center=(1.35 * math.cos(a), 1.35 * math.sin(a), 0.0), rot=brot)
+    add_toothed_gear(mb_ww, "dark_iron", "timber", 0.46, 0.055, 0.09, n_teeth=20, n_spokes=6, r_hub=0.18, axis="z", center=(0.0, 0.0, 0.56))
+    sb.add_pivot_with_geom("Pivot_WaterWheel", mb_ww, parent=0, translation=(-1.86, 2.34, 0.0))
 
-    # Pivot_CamShaft [+1.35, 2.34, 0.0] (X spin — meshes w/ waterwheel pit-gear via -X lantern gear & drives 4 hyperbamboo stamps!)
+    # Pivot_CamShaft [+1.35, 2.34, -0.10] (X spin — meshes w/ waterwheel via -X pinion & drives 4 hyperbamboo stamps!)
     mb_cam = MultiMatMeshBuilder("CamShaft")
-    mb_cam.add_cylinder("timber", 0.16, 0.16, 2.86, n_seg=12, smooth=False, axis="x", center=(0.0, 0.0, 0.0))
-    mb_cam.add_cylinder("dark_iron", 0.075, 0.075, 3.85, n_seg=16, axis="x", center=(-0.38, 0.0, 0.0))
-    add_toothed_gear(mb_cam, "dark_iron", "bronze", 0.36, 0.05, 0.09, n_teeth=14, n_spokes=5, r_hub=0.11, axis="x", center=(-2.18, 0.0, 0.0))
+    mb_cam.add_cylinder("timber", 0.14, 0.14, 2.86, n_seg=12, smooth=False, axis="x", center=(0.0, 0.0, 0.0))
+    mb_cam.add_cylinder("dark_iron", 0.075, 0.075, 3.00, n_seg=16, axis="x", center=(-0.06, 0.0, 0.0))
+    add_toothed_gear(mb_cam, "dark_iron", "bronze", 0.30, 0.04, 0.09, n_teeth=14, n_spokes=5, r_hub=0.11, axis="x", center=(-1.56, 0.0, 0.0))
     for i_s, sx in enumerate(stamp_xs):
         lx = sx - 1.35
         for pair in (0, 1):
             ang = (i_s * 0.25 + pair * 0.5) * TAU
             crot = _rot_x(ang)
-            mb_cam.add_annulus("dark_iron", 0.158, 0.20, lx - 0.045, lx + 0.045, n_seg=16, axis="x")
-            mb_cam.add_box("dark_iron", (0.075, 0.065, 0.30), center=np.array([lx, 0.0, 0.0], np.float32) + crot @ np.array([0.0, 0.05, +0.23], np.float32), rot=crot)
-    sb.add_pivot_with_geom("Pivot_CamShaft", mb_cam, parent=0, translation=(+1.35, 2.34, 0.0))
+            mb_cam.add_annulus("dark_iron", 0.138, 0.175, lx - 0.045, lx + 0.045, n_seg=16, axis="x")
+            mb_cam.add_box("dark_iron", (0.075, 0.055, 0.24), center=np.array([lx, 0.0, 0.0], np.float32) + crot @ np.array([0.0, 0.05, +0.20], np.float32), rot=crot)
+    sb.add_pivot_with_geom("Pivot_CamShaft", mb_cam, parent=0, translation=(+1.35, 2.34, -0.10))
 
     # Pivot_Stamp_0..3 (4 iron-shod quantized hyperbamboo drop-stamps at z = +0.36!)
-    stagger_y = [0.02, 0.26, 0.12, 0.36]
+    stagger_y = [0.02, 0.14, 0.06, 0.18]
     for i_s, (sx, dy_l) in enumerate(zip(stamp_xs, stagger_y)):
         mb_st = MultiMatMeshBuilder(f"KotgetaStamp{i_s}")
-        add_hyperbamboo_culm(mb_st, (0.0, 0.22, 0.0), (0.0, 3.25, 0.0), r_culm=0.078, node_step=0.45)
-        mb_st.add_box("bronze", (0.18, 0.11, 0.38), center=(0.0, 1.32, -0.14))  # tappet tongue
+        add_hyperbamboo_culm(mb_st, (0.0, 0.22, 0.0), (0.0, 3.05, 0.0), r_culm=0.074, node_step=0.45)
+        mb_st.add_box("bronze", (0.18, 0.10, 0.28), center=(0.0, 1.32, -0.12))  # tappet tongue
         # Heavy forged dark-iron cassiterite crushing shoe
         mb_st.add_cylinder("dark_iron", 0.125, 0.115, 0.42, n_seg=16, center=(0.0, 0.05, 0.0))
         mb_st.add_annulus("bronze", 0.08, 0.13, 0.22, 0.29, n_seg=16)
-        sb.add_pivot_with_geom(f"Pivot_Stamp_{i_s}", mb_st, parent=0, translation=(sx, 1.18 + dy_l, +0.36))
+        sb.add_pivot_with_geom(f"Pivot_Stamp_{i_s}", mb_st, parent=0, translation=(sx, 1.30 + dy_l, +0.36))
 
     return sb.export_glb(DATA_DIR / "dilihan" / "dil_kotgeta_tin_stamp_mill.glb", atlases)
 
@@ -3269,10 +3264,10 @@ def build_18_dasri_saqiya_salt_rake_rig(atlases: Tuple[bytes, ...]) -> Dict[str,
     mb.add_cylinder("sinter_granite", 2.22, 2.24, 0.14, n_seg=32, center=(0.0, 0.07, 0.0))
     mb.add_annulus("marble_brucite", 1.82, 2.18, 0.135, 0.17, n_seg=32)  # beaten camel/donkey track ring!
 
-    # Brine Well-Curb (-1.05, z = -0.35) w/ dark shimmering brine down inside
-    mb.add_annulus("banded_brick", 0.68, 0.96, 0.14, 0.98, n_seg=24, offset=(-1.05, 0.0, -0.35))
-    mb.add_annulus("marble_brucite", 0.66, 1.00, 0.94, 1.06, n_seg=24, offset=(-1.05, 0.0, -0.35))
-    mb.add_cylinder("water_brine", 0.67, 0.67, 0.04, n_seg=20, center=(-1.05, 0.42, -0.35))
+    # Brine Well-Curb (-1.05, z = -0.35) w/ dark shimmering brine down inside (widened inner throat r_in = 0.78 for clean pot passage)
+    mb.add_annulus("banded_brick", 0.78, 1.00, 0.14, 0.98, n_seg=24, offset=(-1.05, 0.0, -0.35))
+    mb.add_annulus("marble_brucite", 0.76, 1.04, 0.94, 1.06, n_seg=24, offset=(-1.05, 0.0, -0.35))
+    mb.add_cylinder("water_brine", 0.77, 0.77, 0.04, n_seg=20, center=(-1.05, 0.42, -0.35))
 
     # Twin Juniper Gantry Columns & Overhead Cross-Beam (rising to y = 3.38 m!) straddling capstan (+0.78, -0.35) & well!
     for gx, gz in [(-1.92, -0.35), (+1.68, -0.35)]:
@@ -3281,9 +3276,10 @@ def build_18_dasri_saqiya_salt_rake_rig(atlases: Tuple[bytes, ...]) -> Dict[str,
         mb.add_tube_between("timber", (gx, 1.85, gz - 0.72), (gx, 3.12, gz), 0.065, n_seg=10)
         mb.add_tube_between("timber", (gx, 1.85, gz + 0.72), (gx, 3.12, gz), 0.065, n_seg=10)
     mb.add_box("timber", (3.92, 0.20, 0.24), center=(-0.12, 3.28, -0.35))
-    # PotWheel horizontal axle bearings at x = -1.68 and x = -0.18 (y = 2.12, z = -0.35)
-    for bx_p in (-1.68, -0.18):
-        mb.add_box("timber", (0.20, 1.18, 0.24), center=(bx_p, 1.58, -0.35))
+    # PotWheel axle bearings: outer at x = -1.78 on plinth, inner hung DOWN from overhead gantry at x = -0.22 (y = 2.12..3.28) so DrawbarSweep clears 360 deg!
+    mb.add_box("timber", (0.20, 1.18, 0.24), center=(-1.78, 1.58, -0.35))
+    mb.add_box("timber", (0.20, 1.18, 0.24), center=(-0.22, 2.68, -0.35))
+    for bx_p in (-1.78, -0.22):
         mb.add_annulus("bronze", 0.06, 0.11, -0.12, +0.12, n_seg=14, axis="x", offset=(bx_p, 2.12, -0.35))
 
     # Elevated Brine Launder Flume & Halite Evaporating Pan w/ Sluice Gate Frame (+Z/+X quadrant: z = +0.55..+2.05)
@@ -3302,44 +3298,44 @@ def build_18_dasri_saqiya_salt_rake_rig(atlases: Tuple[bytes, ...]) -> Dict[str,
     curb_idx = sb.add_visual("WellCurbAndChannel", mb, parent=0)
     sb.add_collider("CurbCollider-convcolonly", build_convex_cylinder_collider(2.18, 0.0, 1.15, 0.0, 0.0, n_seg=16), parent=curb_idx)
 
-    # Pivot_DrawbarSweep [+0.78, 0.14, -0.35] (Y spin — vertical juniper king-post & sweeping camel drawbar!)
+    # Pivot_DrawbarSweep [+0.78, 0.14, -0.35] (Y spin — raised drawbar above well curb/flume for unobstructed 360-deg sweep!)
     mb_swp = MultiMatMeshBuilder("DrawbarSweep")
     mb_swp.add_cylinder("timber", 0.11, 0.10, 3.06, n_seg=16, center=(0.0, 1.53, 0.0))
     mb_swp.add_annulus("bronze", 0.095, 0.135, 0.10, 0.22, n_seg=16)
-    # Sweeping juniper drawbar pole reaching r = 1.42 m (x = +2.20 m) w/ curved wooden camel yoke & driver perch seat!
-    mb_swp.add_tube_between("timber", (-0.25, 0.78, 0.0), (+1.38, 0.68, +0.28), 0.062, 0.046, n_seg=12)
-    mb_swp.add_box("timber", (0.34, 0.05, 0.28), center=(+0.58, 0.76, +0.12))  # driver seat!
-    mb_swp.add_torus("timber", 0.22, 0.028, n_maj=16, n_min=6, axis="z", arc0=0.15 * math.pi, arc1=0.85 * math.pi, offset=(+1.38, 0.62, +0.28))
+    # Sweeping juniper drawbar pole at y_local = 1.24 (world y = 1.38 m > 1.06 m flume) + hanging camel yoke!
+    mb_swp.add_tube_between("timber", (-0.18, 1.24, 0.0), (+1.38, 1.12, +0.28), 0.062, 0.046, n_seg=12)
+    mb_swp.add_box("timber", (0.34, 0.05, 0.28), center=(+0.58, 1.22, +0.12))  # driver seat!
+    mb_swp.add_torus("timber", 0.22, 0.028, n_maj=16, n_min=6, axis="z", arc0=0.15 * math.pi, arc1=0.85 * math.pi, offset=(+1.38, 1.02, +0.28))
     sb.add_pivot_with_geom("Pivot_DrawbarSweep", mb_swp, parent=0, translation=(+0.78, 0.14, -0.35))
 
     # Pivot_CrownGear [+0.78, 2.38, -0.35] (Y spin — Ø 1.58 m pegged juniper horizontal cog-wheel!)
     mb_cg = MultiMatMeshBuilder("CrownGear")
     add_spoked_wheel(mb_cg, "timber", "timber", 0.79, 0.64, 0.18, 0.09, n_spokes=8, n_seg=32, axis="y", center=(0.0, 0.0, 0.0))
     mb_cg.add_annulus("bronze", 0.785, 0.805, -0.04, +0.04, n_seg=32)
-    # 24 vertical downward wooden trundle pegs meshing with PotWheel's lantern pinion!
+    # 24 vertical downward wooden trundle pegs meshing cleanly above PotWheel's lantern pinion!
     for k in range(24):
         a = k * TAU / 24.0
-        mb_cg.add_cylinder("timber", 0.022, 0.018, 0.13, n_seg=8, center=(0.71 * math.sin(a), -0.09, 0.71 * math.cos(a)))
-    sb.add_pivot_with_geom("Pivot_CrownGear", mb_cg, parent=0, translation=(+0.78, 2.38, -0.35))
+        mb_cg.add_cylinder("timber", 0.020, 0.016, 0.08, n_seg=8, center=(0.71 * math.sin(a), -0.06, 0.71 * math.cos(a)))
+    sb.add_pivot_with_geom("Pivot_CrownGear", mb_cg, parent=0, translation=(+0.78, 2.40, -0.35))
 
-    # Pivot_PotWheel [-1.05, 2.12, -0.35] (X spin — lantern gear on +X shaft + Ø 2.36 m pot-garland wheel over well!)
+    # Pivot_PotWheel [-1.05, 2.12, -0.35] (X spin — lantern gear on +X shaft + Ø 1.96 m pot-garland wheel over well!)
     mb_pw = MultiMatMeshBuilder("PotWheel")
     mb_pw.add_cylinder("timber", 0.085, 0.085, 2.42, n_seg=14, axis="x", center=(+0.48, 0.0, 0.0))
-    # Wooden lantern cage pinion at x_local = +1.12 (world x = +0.07, right under CrownGear's -X rim!)
+    # Wooden lantern cage pinion at x_local = +1.12 (r = 0.15 m clear below CrownGear pegs!)
     for dx_l in (+0.98, +1.26):
-        mb_pw.add_cylinder("timber", 0.24, 0.24, 0.05, n_seg=20, axis="x", center=(dx_l, 0.0, 0.0))
+        mb_pw.add_cylinder("timber", 0.15, 0.15, 0.05, n_seg=20, axis="x", center=(dx_l, 0.0, 0.0))
     for k in range(10):
         a = k * TAU / 10.0
-        mb_pw.add_cylinder("timber", 0.020, 0.020, 0.28, n_seg=8, axis="x", center=(+1.12, 0.19 * math.cos(a), 0.19 * math.sin(a)))
-    # Ø 2.36 m (R = 1.18 m) Twin-Rim Juniper Saqiya Wheel + Rope Garland & 14 Brine Pots!
+        mb_pw.add_cylinder("timber", 0.016, 0.016, 0.28, n_seg=8, axis="x", center=(+1.12, 0.115 * math.cos(a), 0.115 * math.sin(a)))
+    # Ø 1.96 m (R = 0.98 m) Twin-Rim Juniper Saqiya Wheel + Rope Garland & 14 Brine Pots!
     for dx_r in (-0.20, +0.20):
-        add_spoked_wheel(mb_pw, "timber", "timber", 1.18, 1.04, 0.18, 0.06, n_spokes=8, n_seg=32, axis="x", center=(dx_r, 0.0, 0.0))
-        mb_pw.add_torus("bamboo_rope", 1.12, 0.022, n_maj=32, n_min=6, axis="x", offset=(dx_r * 0.75, 0.0, 0.0))
+        add_spoked_wheel(mb_pw, "timber", "timber", 0.98, 0.85, 0.18, 0.06, n_spokes=8, n_seg=32, axis="x", center=(dx_r, 0.0, 0.0))
+        mb_pw.add_torus("bamboo_rope", 0.92, 0.022, n_maj=32, n_min=6, axis="x", offset=(dx_r * 0.75, 0.0, 0.0))
     for k in range(14):
         a = k * TAU / 14.0
-        py, pz = 1.12 * math.cos(a), 1.12 * math.sin(a)
+        py, pz = 0.92 * math.cos(a), 0.92 * math.sin(a)
         prot = _rot_x(a + 0.35)
-        mb_pw.add_cylinder("copper" if k % 2 == 0 else "banded_brick", 0.075, 0.095, 0.24, n_seg=12, center=(0.0, py, pz), rot=prot)
+        mb_pw.add_cylinder("copper" if k % 2 == 0 else "banded_brick", 0.068, 0.085, 0.22, n_seg=12, center=(0.0, py, pz), rot=prot)
     sb.add_pivot_with_geom("Pivot_PotWheel", mb_pw, parent=0, translation=(-1.05, 2.12, -0.35))
 
     # Pivot_SluiceBoard [-0.68, 0.62, +1.38] (Y lift — notched juniper brine-pan sluice gate!)
@@ -3381,8 +3377,8 @@ def build_19_stalker_pneumatic_gategun_turret(atlases: Tuple[bytes, ...]) -> Dic
     mb_yaw.add_cylinder("dark_iron", 0.46, 0.42, 0.12, n_seg=28, center=(0.0, 0.06, 0.0))
     # Wide trunnion fork cheeks at x = +-0.58 rising to y_local = +0.62 (world y = 1.47 m) + outerflasks reaching X span 2.2 m!
     for sx in (-1.0, +1.0):
-        mb_yaw.add_box("dark_iron", (0.12, 0.62, 0.38), center=(sx * 0.58, 0.38, -0.04))
-        mb_yaw.add_annulus("bronze", 0.06, 0.12, -0.08, +0.08, n_seg=18, axis="x", offset=(sx * 0.58, 0.58, -0.04))
+        mb_yaw.add_box("dark_iron", (0.12, 0.62, 0.38), center=(sx * 0.68, 0.38, -0.04))
+        mb_yaw.add_annulus("bronze", 0.06, 0.12, -0.08, +0.08, n_seg=18, axis="x", offset=(sx * 0.68, 0.58, -0.04))
         # Wire-wound copper & brass high-pressure pneumatic air-flasks flanked at x = +-0.86 (overall X = 2.18 m!)
         mb_yaw.add_box("bronze", (0.28, 0.08, 0.28), center=(sx * 0.84, 0.24, +0.06))
         mb_yaw.add_cylinder("copper", 0.16, 0.16, 0.74, n_seg=20, center=(sx * 0.86, 0.52, +0.06))
@@ -3398,25 +3394,25 @@ def build_19_stalker_pneumatic_gategun_turret(atlases: Tuple[bytes, ...]) -> Dic
     mb_yaw.add_cylinder("timber", 0.18, 0.16, 0.06, n_seg=16, center=(0.0, 0.22, +0.92))
     yaw_idx = sb.add_pivot_with_geom("Pivot_TurretYaw", mb_yaw, parent=0, translation=(0.0, 0.85, 0.0))
 
-    # Pivot_WinchDrum [0.0, 0.24, +0.44] under Pivot_TurretYaw (X spin — steel harpoon-tether retrieval winch!)
+    # Pivot_WinchDrum [0.0, 0.20, +0.58] under Pivot_TurretYaw (Z spin — compact steel harpoon-tether retrieval winch!)
     mb_wd = MultiMatMeshBuilder("WinchDrum")
-    mb_wd.add_cylinder("dark_iron", 0.14, 0.14, 0.54, n_seg=20, axis="x", center=(0.0, 0.0, 0.0))
-    add_helix_coil(mb_wd, "mirror_silver", 0.152, 0.014, -0.22, +0.22, turns=9.0, segs_per_turn=14, rot=_rot_z(-0.5 * math.pi))
-    for sx_f in (-0.26, +0.26):
-        mb_wd.add_annulus("bronze", 0.12, 0.22, sx_f - 0.02, sx_f + 0.02, n_seg=20, axis="x")
-    add_toothed_gear(mb_wd, "brass", "dark_iron", 0.19, 0.024, 0.035, n_teeth=18, n_spokes=5, r_hub=0.05, axis="x", center=(+0.32, 0.0, 0.0), ratchet=True)
-    mb_wd.add_tube_between("dark_iron", (+0.36, 0.0, 0.0), (+0.36, +0.22, 0.0), 0.018, n_seg=8)
-    mb_wd.add_cylinder("timber", 0.022, 0.022, 0.16, n_seg=10, axis="x", center=(+0.44, +0.22, 0.0))
-    sb.add_pivot_with_geom("Pivot_WinchDrum", mb_wd, parent=yaw_idx, translation=(0.0, 0.24, +0.44))
+    mb_wd.add_cylinder("dark_iron", 0.12, 0.12, 0.44, n_seg=20, axis="x", center=(0.0, 0.0, 0.0))
+    add_helix_coil(mb_wd, "mirror_silver", 0.132, 0.012, -0.18, +0.18, turns=8.0, segs_per_turn=14, rot=_rot_z(-0.5 * math.pi))
+    for sx_f in (-0.22, +0.22):
+        mb_wd.add_annulus("bronze", 0.10, 0.18, sx_f - 0.02, sx_f + 0.02, n_seg=20, axis="x")
+    add_toothed_gear(mb_wd, "brass", "dark_iron", 0.16, 0.020, 0.032, n_teeth=16, n_spokes=5, r_hub=0.05, axis="x", center=(+0.26, 0.0, 0.0), ratchet=True)
+    mb_wd.add_tube_between("dark_iron", (+0.30, 0.0, 0.0), (+0.30, +0.16, 0.0), 0.016, n_seg=8)
+    mb_wd.add_cylinder("timber", 0.020, 0.020, 0.14, n_seg=10, axis="x", center=(+0.37, +0.16, 0.0))
+    sb.add_pivot_with_geom("Pivot_WinchDrum", mb_wd, parent=yaw_idx, translation=(0.0, 0.34, +0.54))
 
-    # Pivot_CradlePitch [0.0, 0.58, -0.04] under Pivot_TurretYaw (X pitch — twin pneumatic cradle & optical ring sight!)
+    # Pivot_CradlePitch [0.0, 0.64, -0.04] under Pivot_TurretYaw (X pitch — twin pneumatic cradle & optical ring sight!)
     mb_cr = MultiMatMeshBuilder("CradlePitch")
-    mb_cr.add_cylinder("dark_iron", 0.055, 0.055, 1.24, n_seg=16, axis="x", center=(0.0, 0.0, 0.0))
-    mb_cr.add_box("bronze", (0.98, 0.12, 0.56), center=(0.0, -0.02, +0.06))
+    mb_cr.add_cylinder("dark_iron", 0.055, 0.055, 1.10, n_seg=16, axis="x", center=(0.0, 0.0, 0.0))
+    mb_cr.add_box("bronze", (0.90, 0.12, 0.50), center=(0.0, 0.0, +0.02))
     # Rear twin spade-grips, pneumatic firing triggers & top brass spider ring-sight reaching y = 2.08 m!
     for sx_g in (-0.22, +0.22):
-        mb_cr.add_tube_between("dark_iron", (sx_g, 0.02, +0.34), (sx_g, 0.18, +0.62), 0.020, n_seg=10)
-        mb_cr.add_cylinder("timber", 0.022, 0.022, 0.18, n_seg=10, center=(sx_g, 0.18, +0.62))
+        mb_cr.add_tube_between("dark_iron", (sx_g, 0.02, +0.30), (sx_g, 0.16, +0.52), 0.020, n_seg=10)
+        mb_cr.add_cylinder("timber", 0.022, 0.022, 0.16, n_seg=10, center=(sx_g, 0.16, +0.52))
     mb_cr.add_cylinder("brass", 0.020, 0.016, 0.34, n_seg=10, center=(0.0, 0.24, +0.04))
     add_spoked_wheel(mb_cr, "brass", "brass", 0.13, 0.11, 0.02, 0.016, n_spokes=4, n_seg=20, axis="z", center=(0.0, 0.48, +0.04))
     cr_q = _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(10.0))  # elevated 10 deg toward -Z!
@@ -3494,22 +3490,22 @@ def build_20_siphon_arete_rim_windlass(atlases: Tuple[bytes, ...]) -> Dict[str, 
         mb_jib.add_tube_between("dark_iron", (0.0, 3.40, sz_t), (+2.28, 3.24, 0.0), 0.018, n_seg=8)
     add_spoked_wheel(mb_jib, "bronze", "dark_iron", 0.22, 0.16, 0.06, 0.05, n_spokes=6, n_seg=20, axis="z", center=(+2.32, 3.16, 0.0))
     # Drum cheek brackets on mast at y_local = 0.72 m + cable rising from drum to jib tip sheave
-    for sz_d in (-0.36, +0.36):
-        mb_jib.add_box("dark_iron", (0.52, 0.24, 0.08), center=(+0.26, 0.72, sz_d))
-    mb_jib.add_tube_between("bamboo_rope", (+0.34, 0.92, 0.0), (+2.24, 3.28, 0.0), 0.016, n_seg=8)
+    for sz_d in (-0.40, +0.40):
+        mb_jib.add_box("dark_iron", (0.64, 0.22, 0.07), center=(+0.36, 0.72, sz_d))
+    mb_jib.add_tube_between("bamboo_rope", (+0.44, 1.04, 0.0), (+2.24, 3.28, 0.0), 0.016, n_seg=8)
     jib_idx = sb.add_pivot_with_geom("Pivot_SlewingJib", mb_jib, parent=0, translation=(+0.18, 0.66, 0.0))
 
-    # Pivot_MainDrum [+0.32, 0.72, 0.0] under Pivot_SlewingJib (Z spin — 420 m capacity cliff windlass drum!)
+    # Pivot_MainDrum [+0.44, 0.72, 0.0] under Pivot_SlewingJib (Z spin — clear of mast & brackets!)
     mb_md = MultiMatMeshBuilder("MainDrum")
-    mb_md.add_cylinder("dark_iron", 0.20, 0.20, 0.64, n_seg=22, axis="z", center=(0.0, 0.0, 0.0))
-    add_helix_coil(mb_md, "bamboo_rope", 0.215, 0.018, -0.28, +0.28, turns=10.0, segs_per_turn=14, rot=_rot_x(0.5 * math.pi))
+    mb_md.add_cylinder("dark_iron", 0.17, 0.17, 0.64, n_seg=22, axis="z", center=(0.0, 0.0, 0.0))
+    add_helix_coil(mb_md, "bamboo_rope", 0.185, 0.018, -0.28, +0.28, turns=10.0, segs_per_turn=14, rot=_rot_x(0.5 * math.pi))
     for sz_f in (-0.30, +0.30):
-        mb_md.add_annulus("bronze", 0.16, 0.30, sz_f - 0.025, sz_f + 0.025, n_seg=22, axis="z")
-    add_toothed_gear(mb_md, "dark_iron", "bronze", 0.34, 0.038, 0.05, n_teeth=20, n_spokes=6, r_hub=0.09, axis="z", center=(0.0, 0.0, +0.44))
-    for sz_c, sgn in [(+0.52, 1.0), (-0.46, -1.0)]:
-        mb_md.add_tube_between("dark_iron", (0.0, 0.0, sz_c), (0.0, sgn * 0.32, sz_c), 0.022, n_seg=10)
-        mb_md.add_cylinder("timber", 0.026, 0.026, 0.24, n_seg=12, axis="z", center=(0.0, sgn * 0.32, sz_c + sgn * 0.12))
-    sb.add_pivot_with_geom("Pivot_MainDrum", mb_md, parent=jib_idx, translation=(+0.32, 0.72, 0.0))
+        mb_md.add_annulus("bronze", 0.14, 0.23, sz_f - 0.025, sz_f + 0.025, n_seg=22, axis="z")
+    add_toothed_gear(mb_md, "dark_iron", "bronze", 0.23, 0.032, 0.05, n_teeth=20, n_spokes=6, r_hub=0.08, axis="z", center=(0.0, 0.0, +0.48))
+    for sz_c, sgn in [(+0.54, 1.0), (-0.48, -1.0)]:
+        mb_md.add_tube_between("dark_iron", (0.0, 0.0, sz_c), (0.0, sgn * 0.18, sz_c), 0.022, n_seg=10)
+        mb_md.add_cylinder("timber", 0.026, 0.026, 0.20, n_seg=12, axis="z", center=(0.0, sgn * 0.18, sz_c + sgn * 0.10))
+    sb.add_pivot_with_geom("Pivot_MainDrum", mb_md, parent=jib_idx, translation=(+0.44, 0.72, 0.0))
 
     # Pivot_RoperBosunChair [+2.32, 1.72, 0.0] under Pivot_SlewingJib (Y descent — wax-roper bosun's plank chair!)
     mb_bc = MultiMatMeshBuilder("RoperBosunChair")

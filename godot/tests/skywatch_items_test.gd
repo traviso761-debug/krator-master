@@ -185,6 +185,7 @@ func _run() -> void:
 		bags_seen >= 1 and int(m.get("bags_brought_home", 0)) >= 5 and bag_kg_max > 5.0)
 	var led: Dictionary = sim.call("get_ledger_report")
 	ok("and the goods and the money still close to nothing (residual %.5f)" % float(led.get("max_residual", led.get("max_res", 0.0))), bool(led.get("ok", false)), str(led.keys()))
+	ok("the ground-level print shop prints sacred almanacs from palm_paper (%.2f printed)" % float(m.get("almanacs_printed", 0.0)), float(m.get("almanacs_printed", 0.0)) > 0.5)
 	# the crate is not lifted until the second porter has come to it
 	var pa: Dictionary = {}
 	var pb: Dictionary = {}

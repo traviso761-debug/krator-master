@@ -288,6 +288,49 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 	hud.free()
 	world_root.free()
 
+	# All 44 Hero Stations runtime spawn + 8-phase step audit & press handle/platen clearance invariant
+	var all_root := Node3D.new()
+	var specs: Dictionary = KratorHeroStationRigScript.STATION_SPECS
+	var ok_stations := 0
+	var finite_ok := true
+	var press_clear_ok := true
+	for sid: String in specs.keys():
+		var st_rig := KratorHeroStationRigScript.make(sid, Transform3D.IDENTITY)
+		if st_rig == null:
+			continue
+		all_root.add_child(st_rig)
+		st_rig.set("occupied", true)
+		var local_ok := true
+		for _step_i: int in range(8):
+			st_rig.call("step_station", 0.35)
+			for n: Node in st_rig.find_children("*", "Node3D", true, false):
+				var n3 := n as Node3D
+				if not n3.position.is_finite() or not n3.rotation.is_finite():
+					local_ok = false
+			if sid == "jj_kauntavan_block_press_rig":
+				var cap := st_rig.find_child("Pivot_CapstanBar", true, false) as Node3D
+				var plt := st_rig.find_child("Pivot_PlatenBlock", true, false) as Node3D
+				if cap == null or plt == null or absf(plt.rotation.y) > 1e-4:
+					press_clear_ok = false
+				else:
+					# Press handle tip is +0.46 m along +Z in cap local space; cheeks stand at |x| >= 0.46
+					var tip_pos: Vector3 = cap.transform * Vector3(0.0, 0.0, 0.46)
+					if absf(tip_pos.x) >= 0.46 or tip_pos.z <= 0.05:
+						press_clear_ok = false
+			elif sid == "longsong_woodblock_press":
+				var w_plt := st_rig.find_child("Pivot_PlatenBlock", true, false) as Node3D
+				if w_plt == null or absf(w_plt.rotation.y) > 1e-4:
+					press_clear_ok = false
+		if local_ok:
+			ok_stations += 1
+		else:
+			finite_ok = false
+	all_root.free()
+	check(ok_stations == 44 and finite_ok and press_clear_ok,
+		"All %d/44 Hero Stations spawned & stepped cleanly across 8 phases (finite=%s, press_clearance=%s)" % [
+			ok_stations, str(finite_ok), str(press_clear_ok),
+		])
+
 	# kits-manifest.json & catalog-props.glb integrity
 	var kits_mf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kits/kits-manifest.json"))
 	var kits_dict: Dictionary = kits_mf.get("kits", {})

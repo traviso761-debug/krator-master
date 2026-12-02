@@ -32,9 +32,10 @@ func _physics_process(_dt: float) -> bool:
 	var sim: Node3D = sw.get("sim_layer")
 	var nav: Dictionary = sim.get("nav_nodes")
 	var blocked := 0
-	for pid: String in ["sw_mesa_cliff_vault", "sw_customs_warehouse", "sw_caravanserai", "sw_town_granary", "sw_east_granary", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_optics_smithy",
+	for pid: String in ["sw_mesa_cliff_vault", "sw_customs_warehouse", "sw_caravanserai", "sw_serai_cart_yard", "sw_almanac_print_shop", "sw_town_granary", "sw_east_granary", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_optics_smithy",
 			"sw_town_windmill", "sw_west_windmill", "sw_shop_food", "sw_shop_textiles", "sw_shop_armor"]:
-		for i in range(5):
+		var n_bays: int = 21 if pid == "sw_serai_cart_yard" else 5
+		for i in range(n_bays):
 			var slot: Vector3 = (sim.call("_depot_dock_slot", pid, i) as Dictionary)["pos"]
 			var nid := str(sim.call("_bay_road_node", pid, i))
 			var pts: Array = [(nav[nid] as Dictionary)["pos"]]

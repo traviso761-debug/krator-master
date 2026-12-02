@@ -1092,7 +1092,7 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 			continue
 		var nm := n3.name
 		if nm.begins_with("Pivot_") or nm.ends_with("Pivot"):
-			var mode := _classify_pivot_mode(nm)
+			var mode := _classify_pivot_mode(nm, station_id)
 			var stamp_i := p_idx
 			if nm.begins_with("Pivot_Stamp_"):
 				stamp_i = int(nm.trim_prefix("Pivot_Stamp_"))
@@ -1107,32 +1107,62 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 			p_idx += 1
 
 
-static func _classify_pivot_mode(nm: String) -> String:
+static func _classify_pivot_mode(nm: String, st_id: String = "") -> String:
 	var low := nm.to_lower()
 	if low.begins_with("pivot_stamp_"):
 		return "cam_stamp"
-	if low.contains("flybar") or low.contains("pullbar") or low.contains("capstanbar"):
+	if low == "pivot_platenblock":
+		return "platen_drop_y"
+	if low.contains("flybar"):
 		return "whip_bar_y"
-	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("vernier"):
+	if low.contains("pullbar") or low.contains("capstanbar"):
+		return "press_bar_y"
+	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("brakedwheel") or low.contains("caskshell") or low.contains("corebarrel"):
 		return "spin_y"
+	if low.contains("vernier") or low.contains("escapementwheel") or low.contains("escapementwaterwheel") or low.contains("waterwheel") or low.contains("cabledrum") or low.contains("maindrum") or low.contains("sheavepulley") or low.contains("windlasscrank") or low.contains("bleedvalve") or low.contains("lynevalve"):
+		return "spin_z"
+	if low.contains("screwbarrel"):
+		return "spin_y_local"
 	if low.contains("spindle") or low.contains("platenscrew"):
 		return "screw_press_y"
-	if low.contains("wheel") or low.contains("camshaft") or low.contains("flywheel") or low.contains("drum") or low.contains("pulley") or low.contains("caskshell") or low.contains("crank") or low.contains("shutterwinch") or low.contains("screwbarrel") or low.contains("corebarrel"):
+	if low.contains("wheel") or low.contains("camshaft") or low.contains("flywheel") or low.contains("drum") or low.contains("pulley") or low.contains("crank") or low.contains("shutterwinch"):
 		return "spin_x"
+	if low.contains("chimestriker"):
+		return "striker_z"
 	if low.contains("striker") or low.contains("clapper"):
 		return "striker_x"
 	if low.contains("bellyoke"):
 		return "bell_yoke_x"
-	if low.contains("divercage") or low.contains("bosunchair") or low.contains("floatbucket") or low.contains("bucketrope") or low.contains("basaltslab") or low.contains("counterweightblock") or low.contains("pressurebell") or low.contains("pullrope") or low.contains("decksettle"):
+	if low.contains("beamtilt") or low.contains("balancebeam"):
+		return "lever_osc_z"
+	if low.contains("floatbucket"):
+		return "hoist_tiny_y"
+	if low.contains("decksettle"):
+		return "hoist_small_y"
+	if low.contains("pressurebell"):
+		return "hoist_up_y"
+	if low.contains("basaltslab"):
+		return "hoist_down_y"
+	if low.contains("divercage") or low.contains("bosunchair") or low.contains("bucketrope") or low.contains("counterweightblock") or low.contains("pullrope"):
 		return "hoist_y"
 	if low.contains("panpivot"):
 		return "scale_pan_y"
-	if low.contains("riflingcarriage") or low.contains("recoil"):
+	if low.contains("riflingcarriage"):
+		return "slide_x"
+	if low.contains("recoil"):
 		return "slide_z"
 	if low.contains("counterweightslide") or low.contains("hourjack"):
 		return "slide_x"
-	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib") or low.contains("fireboxdoor") or low.contains("peatfiredoor"):
+	if low.contains("fireboxdoor") or low.contains("peatfiredoor"):
+		return "door_osc_y"
+	if low.contains("draftshutter"):
+		return "door_flap_out_x"
+	if low.contains("soundgridshutter"):
+		return "shutter_gang_y"
+	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib"):
 		return "yaw_osc_y"
+	if low.contains("elevationtrunnion") or low.contains("speculummirror") or low.contains("sweepbeam") or low.contains("cradlepitch"):
+		return "lever_osc_x_tiny"
 	return "lever_osc_x"
 
 
@@ -1255,39 +1285,75 @@ func step_station(dt: float) -> void:
 		match mode:
 			"spin_y":
 				n3.rotation = Vector3(brot.x, wrapf(brot.y + clock_sec * 1.35, -PI, PI), brot.z)
+			"spin_y_local":
+				n3.transform.basis = Basis.from_euler(brot) * Basis(Vector3.UP, wrapf(clock_sec * 1.35, -PI, PI))
+			"spin_z_local":
+				n3.transform.basis = Basis.from_euler(brot) * Basis(Vector3.BACK, wrapf(clock_sec * 1.35, -PI, PI))
+			"spin_z":
+				n3.rotation = Vector3(brot.x, brot.y, wrapf(brot.z + clock_sec * 1.65, -PI, PI))
 			"spin_x":
 				n3.rotation = Vector3(wrapf(brot.x + clock_sec * 1.85, -PI, PI), brot.y, brot.z)
 			"cam_stamp":
-				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.22 * activity_amp
+				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.16 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y + lift, bpos.z)
+			"platen_drop_y":
+				var p_drop := (0.5 - 0.5 * cos(clock_sec * 2.4)) * 0.08 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y - p_drop, bpos.z)
 			"whip_bar_y":
 				var s_whip := sin(clock_sec * 2.4) * 1.35 * activity_amp
 				n3.rotation = Vector3(brot.x, brot.y + s_whip, brot.z)
+			"press_bar_y":
+				var s_press := sin(clock_sec * 2.4) * 0.48 * activity_amp
+				n3.rotation = Vector3(brot.x, brot.y + s_press, brot.z)
 			"screw_press_y":
 				var cyc := sin(clock_sec * 2.4) * activity_amp
 				n3.rotation = Vector3(brot.x, brot.y + cyc * 1.6, brot.z)
-				n3.position = Vector3(bpos.x, bpos.y - maxf(0.0, cyc) * 0.09, bpos.z)
+				n3.position = Vector3(bpos.x, bpos.y - maxf(0.0, cyc) * 0.07, bpos.z)
 			"striker_x":
-				var pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.42 * maxf(activity_amp, 0.35)
+				var pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.24 * maxf(activity_amp, 0.35)
 				n3.rotation = Vector3(brot.x - pulse, brot.y, brot.z)
+			"striker_z":
+				var z_pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.18 * maxf(activity_amp, 0.35)
+				n3.rotation = Vector3(brot.x, brot.y, brot.z - z_pulse)
 			"bell_yoke_x":
-				n3.rotation = Vector3(brot.x + sin(clock_sec * 2.6) * 0.46 * activity_amp, brot.y, brot.z)
+				n3.rotation = Vector3(brot.x + sin(clock_sec * 2.6) * 0.14 * activity_amp, brot.y, brot.z)
+			"hoist_tiny_y":
+				n3.position = Vector3(bpos.x, bpos.y + sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.025 * activity_amp, bpos.z)
+			"hoist_up_y":
+				n3.position = Vector3(bpos.x, bpos.y + (0.5 - 0.5 * cos(clock_sec * 1.4)) * 0.04 * activity_amp, bpos.z)
+			"hoist_down_y":
+				n3.position = Vector3(bpos.x, bpos.y - (0.5 - 0.5 * cos(clock_sec * 1.4)) * 0.16 * activity_amp, bpos.z)
+			"hoist_small_y":
+				var s_travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.055 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y + s_travel, bpos.z)
 			"hoist_y":
-				var travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.24 * activity_amp
+				var travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.14 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y + travel, bpos.z)
 			"scale_pan_y":
 				var sgn := 1.0 if (idx % 2) == 0 else -1.0
 				n3.position = Vector3(bpos.x, bpos.y + sgn * sin(clock_sec * 1.9) * 0.045 * maxf(activity_amp, 0.35), bpos.z)
 			"slide_z":
-				var dz := sin(ph * 1.5) * 0.11 * activity_amp
+				var dz := sin(ph * 1.5) * 0.09 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y, bpos.z + dz)
 			"slide_x":
-				var dx := sin(ph * 1.1) * 0.14 * activity_amp
+				var dx := sin(ph * 1.1) * 0.10 * activity_amp
 				n3.position = Vector3(bpos.x + dx, bpos.y, bpos.z)
+			"door_osc_y":
+				n3.rotation = Vector3(brot.x, brot.y + (0.5 - 0.5 * cos(ph * 0.7)) * 0.42 * activity_amp, brot.z)
+			"door_flap_out_x":
+				n3.rotation = Vector3(brot.x - (0.5 - 0.5 * cos(ph)) * 0.06 * activity_amp, brot.y, brot.z)
+			"shutter_gang_y":
+				n3.position = Vector3(bpos.x, bpos.y + sin(ph) * 0.022 * activity_amp, bpos.z)
 			"yaw_osc_y":
-				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.42 * maxf(activity_amp, 0.30), brot.z)
+				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.34 * maxf(activity_amp, 0.30), brot.z)
+			"lever_osc_z":
+				n3.rotation = Vector3(brot.x, brot.y, brot.z + sin(ph) * 0.14 * activity_amp)
+			"lever_osc_x_tiny":
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.05 * activity_amp, brot.y, brot.z)
+			"lever_osc_x_small":
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.14 * activity_amp, brot.y, brot.z)
 			_:
-				n3.rotation = Vector3(brot.x + sin(ph) * 0.28 * activity_amp, brot.y, brot.z)
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.20 * activity_amp, brot.y, brot.z)
 
 
 func trigger_interaction(interact_hud: Node = null) -> Dictionary:
