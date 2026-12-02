@@ -16,6 +16,8 @@
      "RightFoot",
      0.67
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.79,
     "home": 0.73
    },
    "hit_t": 0.67,
@@ -39,6 +41,8 @@
      "LeftFoot",
      0.63
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.75,
     "home": 0.69
    },
    "hit_t": 0.63,
@@ -62,6 +66,8 @@
      "RightFoot",
      0.63
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.75,
     "home": 0.69
    },
    "hit_t": 0.63,
@@ -85,6 +91,8 @@
      "LeftFoot",
      0.63
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.75,
     "home": 0.69
    },
    "hit_t": 0.63,
@@ -108,6 +116,8 @@
      "RightFoot",
      0.57
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.69,
     "home": 0.63
    },
    "hit_t": 0.57,
@@ -131,6 +141,8 @@
      "LeftFoot",
      0.5
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.62,
     "home": 0.56
    },
    "hit_t": 0.5,
@@ -154,6 +166,8 @@
      "RightHand",
      1.23
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.22,
     "home": 1.16
    },
    "hit_t": 1.1,
@@ -177,6 +191,8 @@
      "LeftHand",
      1.23
     ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.22,
     "home": 1.16
    },
    "hit_t": 1.1,
@@ -193,13 +209,15 @@
    "loop": false,
    "trim": [
     3.93,
-    5.37
+    5.57
    ],
    "mocap": {
     "aim": [
      "RightHand",
      1.23
-    ]
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.22
    },
    "hit_t": 1.1,
    "fist": [
@@ -215,13 +233,15 @@
    "loop": false,
    "trim": [
     5.83,
-    7.33
+    7.51
    ],
    "mocap": {
     "aim": [
      "LeftHand",
      1.3
-    ]
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.25
    },
    "hit_t": 1.13,
    "fist": [
@@ -237,13 +257,15 @@
    "loop": false,
    "trim": [
     6.03,
-    7.37
+    7.57
    ],
    "mocap": {
     "aim": [
      "RightHand",
      1.13
-    ]
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.12
    },
    "hit_t": 1.0
   },
@@ -255,13 +277,15 @@
    "loop": false,
    "trim": [
     4.5,
-    5.83
+    6.01
    ],
    "mocap": {
     "aim": [
      "LeftHand",
      1.13
-    ]
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 1.09
    },
    "hit_t": 0.97
   },

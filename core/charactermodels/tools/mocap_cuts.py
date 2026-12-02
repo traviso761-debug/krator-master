@@ -60,6 +60,11 @@ TAKES = {
     ],
 }
 JOINTS = ('LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Hips')
+# every cut ends settling into the guard a fighter goes back to (make_pieces.mocap_clean SETTLE): from SETTLE_GAP after
+# the hit, over at least SETTLE_S (the cut is lengthened into the take for it where it must be)
+SETTLE_INTO = 'unarmed_guard'
+SETTLE_GAP = 0.12
+SETTLE_S = 0.42
 # a technique's link: short name, skill it takes (the martial arts tiers: 0, 25, 50, 75), damage, poise damage
 LINK_STATS = {
     'oi_zuki': ('Lunge Punch', 20, 20, 22),
@@ -140,6 +145,90 @@ def hand_reps(t, P, home=False):
     return out
 
 
+# cmu-moves: takes with no hold between moves (punch and block sequences, kicks). A hand's move is a rise of its
+# reach from the chest to a peak and back; a kick is a foot's rise (kick_reps). take key, technique, kind, joints, best n
+MOVES = [
+    ('cmu_punch_sequence', 'punch', 'reach', ('RightHand', 'LeftHand'), 3),
+    ('cmu_left_punches', 'jab', 'reach', ('LeftHand',), 2),
+    ('cmu_punching', 'punch_b', 'reach', ('RightHand', 'LeftHand'), 2),
+    ('cmu_left_blocks', 'block', 'reach', ('LeftHand',), 3),
+    ('cmu_right_blocks', 'block', 'reach', ('RightHand',), 3),
+    ('cmu_kicking', 'kick_b', 'kick', (), 2),
+    ('cmu_punch_kick', 'kick_c', 'kick', (), 1),
+    ('cmu_jump_kick', 'jump_kick', 'whole', ('RightFoot',), 1),
+]
+MOVE_LABEL = {'punch': 'Punch', 'jab': 'Jab', 'punch_b': 'Punch, second boxer', 'block': 'Block',
+              'kick_b': 'Kick', 'kick_c': 'Kick', 'jump_kick': 'Jump kick', 'spin_kick': 'Jumping spin kick'}
+
+
+def reach_reps(t, P, joint, min_prom=0.14):
+    """[(t0, t1, peak t, prominence)] one per peak of the joint's reach from the chest: from the low before it to the
+    low after it"""
+    e = np.linalg.norm(P[joint] - P['Spine2'], axis=1)
+    k = np.ones(5) / 5.0
+    e = np.convolve(np.pad(e, 2, mode='edge'), k, mode='valid')
+    peaks = [i for i in range(3, len(e) - 3) if e[i] >= e[i - 3:i + 4].max()]
+    out = []
+    for n, i in enumerate(peaks):
+        lo = peaks[n - 1] if n else 0
+        hi = peaks[n + 1] if n + 1 < len(peaks) else len(e) - 1
+        a = lo + int(np.argmin(e[lo:i + 1]))
+        b = i + int(np.argmin(e[i:hi + 1]))
+        prom = float(e[i] - max(e[a], e[b]))
+        if prom >= min_prom and 0.35 <= t[b] - t[a] <= 1.6:
+            out.append((float(t[a]), float(t[b]), float(t[i]), prom))
+    return out
+
+
+def cut_moves(pack, rec):
+    by_key = {c['key']: c for c in rec['clips']}
+    j, b = glbio.read_glb(open(os.path.join(ROOT, 'godot', 'data', 'characters', 'mpfb_male', 'clip-packs', pack + '.glb'), 'rb').read())
+    cuts = []
+    for take, tech, kind, joints, best in MOVES:
+        t, F = fc.sample(j, b, take)
+        P = {n: np.array([f[n][:3, 3] for f in F]) for n in JOINTS + ('Spine2',)}
+        off = float((by_key[take].get('trim') or [0.0])[0])
+        found = []
+        if kind == 'reach':
+            for jn in joints:
+                for r in reach_reps(t, P, jn):
+                    found.append((jn, r[0], r[1], r[2], r[3]))
+        elif kind == 'whole':
+            # (a jump leaves both feet off the floor at once: the take is the move, struck where the foot is highest)
+            jn = joints[0]
+            found.append((jn, float(t[0]), float(t[-1]), float(t[int(np.argmax(P[jn][:, 1]))]), 1.0))
+        else:
+            for side, a, z, hit, _ in kick_reps(t, P):
+                found.append(('RightFoot' if side == 'r' else 'LeftFoot', a, z, hit, float(max(P['LeftFoot'][:, 1].max(), P['RightFoot'][:, 1].max()))))
+        found.sort(key=lambda r: -r[4])
+        taken = []
+        for r in found:
+            if len(taken) >= best:
+                break
+            if any(not (r[2] <= q[1] or r[1] >= q[2]) for q in taken):
+                continue                  # (no two cuts overlapping)
+            taken.append(r)
+        taken.sort(key=lambda r: r[1])
+        for n, (jn, a, z, hit, _) in enumerate(taken):
+            side = 'l' if jn.startswith('Left') else 'r'
+            key = 'cmu_%s_%s%d' % (tech, side, n + 1)
+            z = max(z, min(float(t[-1]), hit + SETTLE_GAP + SETTLE_S))      # (room after the hit to settle into the guard)
+            strike = tech != 'block'
+            c = {'key': key, 'glb': by_key[take]['glb'], 'label': '%s, %s (%s)' % (MOVE_LABEL[tech], 'left' if side == 'l' else 'right', by_key[take]['label'].split('(')[-1].rstrip(')')),
+                 'group': 'combat', 'loop': False, 'cut': True, 'trim': [round(a + off, 2), round(z + off, 2)],
+                 'mocap': {'aim': [jn, round(hit - a, 2)], 'settle': SETTLE_INTO, 'settle_from': round(hit - a + SETTLE_GAP, 2)},
+                 'hit_t': round(hit - a, 2)}
+            if strike:
+                c['mocap']['home'] = round(hit - a + 0.06, 2)
+            if kind == 'reach':
+                c['fist'] = ['R', 'L']
+            cuts.append(c)
+            print('  %-24s %6.2f..%6.2f  %.2f s  hit %.2f  %s' % (key, a + off, z + off, z - a, hit - a, jn))
+    made = set(c['key'] for c in cuts)
+    rec['clips'] = [c for c in rec['clips'] if c['key'] not in made and not c.get('cut')] + cuts
+    return cuts
+
+
 def write_links(pack, rec):
     gch = os.path.join(ROOT, 'godot', 'data', 'characters')
     path = os.path.join(gch, 'combat-links.json')
@@ -194,6 +283,12 @@ def main():
     if '--links' in sys.argv:
         write_links(pack, rec)
         return
+    if pack in ('cmu-moves',):
+        cuts = cut_moves(pack, rec)
+        if '--print' not in sys.argv:
+            io.open(rec_path, 'w', encoding='utf-8', newline='\n').write(json.dumps(rec, indent=1, ensure_ascii=False) + '\n')
+            print('wrote', len(cuts), 'cuts')
+        return
     by_key = {c['key']: c for c in rec['clips']}
     j, b = glbio.read_glb(open(os.path.join(ROOT, 'godot', 'data', 'characters', 'mpfb_male', 'clip-packs', pack + '.glb'), 'rb').read())
     cuts = []
@@ -210,7 +305,8 @@ def main():
             limb = ('Right' if side == 'r' else 'Left') + ('Foot' if kind == 'kick' else 'Hand')
             c = {'key': 'cmu_%s_%s' % (key, side), 'glb': by_key[take]['glb'],
                  'label': '%s, %s' % (label, 'right' if side == 'r' else 'left'), 'group': 'unarmed', 'loop': False,
-                 'trim': [round(t0, 2), round(t1, 2)], 'mocap': {'aim': [limb, round(aim - t0, 2)]},
+                 'trim': [round(t0, 2), round(max(t1, hit + SETTLE_GAP + SETTLE_S), 2)],
+                 'mocap': {'aim': [limb, round(aim - t0, 2)], 'settle': SETTLE_INTO, 'settle_from': round(hit - t0 + SETTLE_GAP, 2)},
                  'hit_t': round(hit - t0, 2)}
             if home:
                 c['mocap']['home'] = round(hit - t0 + 0.06, 2)

@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -51,6 +51,7 @@ var _shot := ""
 var _t := 0.0
 var _step := 0
 var _shot_at := -1.0
+var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
 static var _trade_cache: Dictionary = {}
 
 
@@ -59,6 +60,8 @@ func _ready() -> void:
 		var a := raw.strip_edges()
 		if a.begins_with("--demo="):
 			_demo = a.trim_prefix("--demo=")
+		elif a.begins_with("--blast-t="):
+			_blast_t = float(a.trim_prefix("--blast-t="))
 		elif a.begins_with("--shot="):
 			_shot = a.trim_prefix("--shot=").trim_prefix("\"").trim_suffix("\"")
 	_build_yard()
@@ -293,7 +296,7 @@ func _stock() -> void:
 
 
 ## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
-func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.7) -> Array:
+func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	var out: Array = []
 	var mine: Array = party.get("members")
 	for i in range(n):
@@ -723,6 +726,103 @@ func _run_demo(dt: float) -> void:
 			if _step == 1 and _t > 40.0:
 				print("party_yard: no exchange in 40 s")
 				get_tree().quit(1)
+		"blast":
+			# an incendiary among the raiders as they come on: the fireball, the near thrown down, the rest burning
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				ids["blast_foes"] = raid(3, 8.0)
+				cam_dist = 11.0
+				cam_yaw = 1.0
+				cam_pitch = -0.32
+			if _step == 1 and _t > 1.3:
+				_step = 2
+				var foes: Array = ids["blast_foes"]
+				var mid := Vector3.ZERO
+				for r_v: Variant in foes:
+					mid += (r_v as Node3D).call("feet") as Vector3
+				mid /= maxf(1.0, float(foes.size()))
+				combat.call("incendiary", mid + Vector3(0.4, 0.0, 0.3))
+				_shot_at = _t + _blast_t
+		"hazards":
+			# the yard's own hazards as they look (KHazardLook; --overlay adds the debug shapes): a lava pool and a gas cloud off to the side, and a cryo and a frag
+			# mine in the raiders' road (exposed, so the overlay shows them); the picture when the first goes off
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var hz := combat.get("hazards") as KHazardSet
+				hz.set_overlay(OS.get_cmdline_user_args().has("--overlay"))
+				var k0: Vector3 = kira.call("feet")
+				hz.add(KHazard.record("yard-lava", k0 + Vector3(-5.0, 0.0, 4.0), {"kind": "lava", "shape": {"type": "cyl", "r": 1.6, "h": 0.6}}))
+				hz.add(KHazard.record("yard-gas", k0 + Vector3(5.0, 0.0, 5.0), {"kind": "gas", "shape": {"type": "sphere", "r": 2.2, "y0": 1.0}}))
+				hz.lay_mine("cryo", k0 + Vector3(-0.8, 0.0, 4.2), {"exposed": true})
+				hz.lay_mine("frag", k0 + Vector3(1.2, 0.0, 5.0), {"exposed": true})
+				hz.detonated.connect(func(_r: Dictionary, _a: Vector3, _l: String, _left: Dictionary):
+					if _shot_at < 0.0:
+						_shot_at = _t + _blast_t)
+				raid(3, 8.0)
+				cam_dist = 11.0
+				cam_yaw = 1.0
+				cam_pitch = -0.36
+			if _step == 1 and _t > 40.0:
+				print("party_yard: no mine went off in 40 s")
+				get_tree().quit(1)
+		"storm":
+			# a hot dust storm over the yard (core/hazard's ambient air): the fog by the sight it leaves, the dust blowing,
+			# and the fighters short of breath and overheating as they close
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var hz := combat.get("hazards") as KHazardSet
+				hz.provide("dust", func(_p: Vector3, _tt: float) -> float: return 600.0)
+				hz.provide("temperature", func(_p: Vector3, _tt: float) -> float: return 56.0)
+				var air := KHazardAir.new()
+				air.name = "Air"
+				add_child(air)
+				ids["air"] = air
+				raid(3, 9.0)
+				cam_dist = 9.5
+				cam_yaw = 1.0
+				cam_pitch = -0.3
+				_shot_at = _t + 6.0
+			if ids.has("air"):
+				var we: WorldEnvironment = null
+				for c_v: Variant in get_children():
+					if c_v is WorldEnvironment:
+						we = c_v
+				if we != null:
+					(ids["air"] as KHazardAir).step(combat.get("hazards") as KHazardSet, cam, we.environment)
+		"ruin":
+			# an Ancient ruin beside the yard: the sisters on its first floor (Kiri on a weak piece), raiders coming up the
+			# ramp after them, and at 7 s two incendiaries inside bring it down. --blast-t: the picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var k0: Vector3 = kira.call("feet")
+				var r := KRuin.new()
+				r.name = "Ruin"
+				add_child(r)
+				r.build({"id": "yard-ruin", "at": k0 + Vector3(0.0, 0.0, 9.0), "w": 12.0, "d": 9.0, "storeys": 2, "seed": 3, "weak": 0.3, "hp": 100.0},
+					combat.get("hazards"))
+				combat.call("add_ruin", r)
+				ids["ruin"] = r
+				var spots: Array = []
+				for pc: Dictionary in r.pieces:
+					if int(pc["storey"]) == 1:
+						spots.append([bool(pc["weak"]), r.position + Vector3((float(pc["x0"]) + float(pc["x1"])) * 0.5, float(pc["y"]), (float(pc["z0"]) + float(pc["z1"])) * 0.5)])
+				spots.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+				raid(3, 4.0)
+				for pair: Array in [[kira, spots[0][1]], [kiri, spots[spots.size() - 1][1]]]:
+					(pair[0] as Node3D).position = pair[1]
+					var fd: Dictionary = combat.call("fighter", pair[0])
+					if not fd.is_empty():
+						fd["y"] = (pair[1] as Vector3).y
+				cam_dist = 17.0
+				cam_yaw = 0.7
+				cam_pitch = -0.28
+				_shot_at = _t + _blast_t
+			if _step == 1 and _t > 7.0 and ids.has("ruin"):
+				_step = 2
+				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(2.0, 0.0, 0.0))
+			if _step == 2 and _t > 7.4:
+				_step = 3
+				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-2.0, 0.0, 0.0))
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

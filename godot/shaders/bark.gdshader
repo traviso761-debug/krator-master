@@ -13,6 +13,9 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/bark.gdshaderinc"
 #include "res://shaders/lib/lod.gdshaderinc"
+#include "res://shaders/lib/fire.gdshaderinc"
+// (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
+instance uniform float fire_skip = 0.0;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D data_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // the same map, undecoded (gloss)
@@ -165,6 +168,11 @@ void fragment() {
 		em_out = UV.x * bspec4 * vec3(1.0, 0.93, 0.8) * max(atm_light, 0.0);
 	} else if (mode == 5) {
 		em_out = emissive * mix(night_k.x, night_k.y, atm_night);
+	}
+	// a live fire and its burn-regrowth cycle (lib/fire.gdshaderinc; off while fire_on is 0)
+	if (fire_skip < 0.5) {
+		c = fire_wood(v_wp, c);
+		em_out += fire_wood_glow(v_wp);
 	}
 	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
 	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));

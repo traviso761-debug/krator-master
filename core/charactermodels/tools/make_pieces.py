@@ -50,6 +50,14 @@ for _s, _S in (('l', 'Left'), ('r', 'Right')):
     for _f, _F in (('thumb', 'Thumb'), ('index', 'Index'), ('middle', 'Middle'), ('ring', 'Ring'), ('pinky', 'Pinky')):
         for _k in (1, 2, 3):
             NAME_MAP['%s_0%d_%s' % (_f, _k, _s)] = '%sHand%s%d' % (_S, _F, _k)
+# KayKit's Character Animations (CC0, donors/anims/kaykit): Rig_Medium's joints. It has no neck and one spine joint
+# under the chest; its wrist is the hand's joint (its 'hand' is a palm bone under it, and its 'handslot' the grip)
+NAME_MAP.update({'hips': 'Hips', 'spine': 'Spine', 'chest': 'Spine2'})
+for _s, _S in (('l', 'Left'), ('r', 'Right')):
+    # (its toes are left out: its foot bone runs from the ankle steeply down to the toe tip, and copied it would stand
+    # every figure on its toes; without it our foot keeps its own set to the shin)
+    NAME_MAP.update({'upperarm.' + _s: _S + 'Arm', 'lowerarm.' + _s: _S + 'ForeArm', 'wrist.' + _s: _S + 'Hand',
+                     'upperleg.' + _s: _S + 'UpLeg', 'lowerleg.' + _s: _S + 'Leg', 'foot.' + _s: _S + 'Foot'})
 NAME_MAP_API_SPINE = 'Spine2'      # the API rig's top spine bone is called plain 'Spine'
 
 # the bone each joint points along (its direction and length are fitted); others follow their parent's map
@@ -607,7 +615,7 @@ def _sample(j, b, ch_s, t):
     return a * (1 - f) + c * f
 
 
-def retarget(src, clip, c):
+def retarget(src, clip, c, by_legs=False):
     """clip `clip` of `src` as (times, {canonical joint: rotations (F,4) local}, hips positions (F,3)).
     Per frame: each source joint's world delta from its rest, D = W(t) inv(W_rest); the canonical joint's world
     rotation is D A R_c, where R_c is its rest rotation and A turns the canonical bone onto the source bone's rest
@@ -631,6 +639,10 @@ def retarget(src, clip, c):
     sname = {nd: canon_name(glbio.short(nodes[nd].get('name', '')), api) for nd in skin_nodes}
     by_canon = {v: k for k, v in sname.items()}
     k = height(c) / height(r)
+    if by_legs:
+        # (a rig built short in the leg, KayKit's: by the height ratio its hips drop too little to lay a body down)
+        leg = lambda q: q.jpos[q.J['Hips']][1] - 0.5 * (q.jpos[q.J['LeftFoot']][1] + q.jpos[q.J['RightFoot']][1])
+        k = np.array([k, leg(c) / leg(r), k])      # (up and down only: a step across the floor keeps the height ratio)
 
     def world_all(override):
         W = {}
@@ -1833,6 +1845,28 @@ def _clip_fk(c, rots, hips, want):
     return {n: Pw[c.J[n]] for n in want}
 
 
+_POSE_CACHE = {}
+
+
+def clip_first_pose(path, clip):
+    """a clip's first frame in a built anims.glb: {'rot': {joint: local quaternion}, 'hips': hips position}"""
+    key = (path, clip)
+    if key not in _POSE_CACHE:
+        j, b = glbio.read_glb(open(path, 'rb').read())
+        a = [x for x in j['animations'] if x['name'] == clip][0]
+        rot, hips = {}, None
+        for ch in a['channels']:
+            out = glbio.accessor(j, b, a['samplers'][ch['sampler']]['output'])
+            name = j['nodes'][ch['target']['node']].get('name', '')
+            if ch['target']['path'] == 'rotation':
+                q = np.array(out[0], float)
+                rot[name] = q / np.linalg.norm(q)
+            elif ch['target']['path'] == 'translation' and name == 'Hips':
+                hips = np.array(out[0], float)
+        _POSE_CACHE[key] = {'rot': rot, 'hips': hips}
+    return _POSE_CACHE[key]
+
+
 def mocap_clean(c, times, rots, hips, o):
     """a motion capture's cut made fit to play (the CMU karate takes, donors/anims/cmu): returns times, rots, hips and
     a report. In turn:
@@ -1850,6 +1884,10 @@ def mocap_clean(c, times, rots, hips, o):
         back that pace through the recovery).
       - EASE: the first and last o['ease'] seconds (0.12) are eased from and to the cut's own first and last pose, so a
         cut made mid-movement does not start with a jerk.
+      - SETTLE (o['settle'] = a clip in the body's anims.glb, its first frame the pose; o['settle_from'] seconds): from
+        then to the end the cut eases into that pose, every joint it turns and the hips' height, so it hands over to
+        the stance a fighter returns to (unarmed_guard) without a jump: a strike cut where the hand came back to the
+        chest otherwise ends in the performer's own guard, not ours.
     """
     hips = np.array(hips, float)
     rots = {n: np.array(q, float) for n, q in rots.items()}
@@ -1957,6 +1995,22 @@ def mocap_clean(c, times, rots, hips, o):
         hips[:, 0] -= u * end[0]
         hips[:, 2] -= u * end[1]
         rep['homed_m'] = round(float(np.hypot(end[0], end[1])), 2)
+    if o.get('ground') and len(times) > 1:
+        # GROUND: each frame the body rests on the floor by whatever part of it is lowest (a fall, a body lying, getting
+        # up): the lowest joint, less the flesh round it, is put on the floor. For clips that never leave the ground
+        gj = {'LeftFoot': None, 'RightFoot': None, 'LeftToeBase': 0.025, 'RightToeBase': 0.025, 'Head': 0.1, 'Hips': 0.11,
+              'Spine2': 0.12, 'Spine1': 0.12, 'LeftLeg': 0.055, 'RightLeg': 0.055, 'LeftForeArm': 0.045,
+              'RightForeArm': 0.045, 'LeftHand': 0.035, 'RightHand': 0.035, 'LeftArm': 0.06, 'RightArm': 0.06}
+        gj = {n: r for n, r in gj.items() if n in c.J}
+        P = _clip_fk(c, rots, hips, tuple(gj))
+        need = np.full(len(times), -1e9)
+        for n, r in gj.items():
+            rr = float(c.jpos[c.J[n]][1]) if r is None else r      # (an ankle stands at its own rest height)
+            need = np.maximum(need, rr - P[n][:, 1])
+        if len(need) > 4:
+            need = np.convolve(np.pad(need, 2, mode='edge'), np.ones(5) / 5.0, mode='valid')
+        hips[:, 1] += need
+        rep['ground_m'] = [round(float(need.min()), 3), round(float(need.max()), 3)]
     ez = float(o.get('ease', 0.12))
     if ez > 0 and len(times) > 6:
         ne = max(1, int(round(ez / float(times[1] - times[0]))))
@@ -1967,6 +2021,33 @@ def mocap_clean(c, times, rots, hips, o):
                 for (kk, ref) in ((k, 0), (len(times) - 1 - k, len(times) - 1)):
                     q = arr[ref] * (1 - a) + arr[kk] * a if np.dot(arr[ref], arr[kk]) >= 0 else -arr[ref] * (1 - a) + arr[kk] * a
                     arr[kk] = q / np.linalg.norm(q)
+    sp = o.get('settle_pose')
+    if sp and len(times) > 3:
+        t_from = float(o.get('settle_from', max(0.0, float(times[-1]) - 0.4)))
+        idx = [k for k in range(len(times)) if times[k] >= t_from]
+        span = max(1e-6, float(times[-1]) - t_from)
+        for k in idx:
+            a = (float(times[k]) - t_from) / span
+            a = a * a * (3 - 2 * a)
+            for jn, arr in rots.items():
+                if jn not in sp['rot']:
+                    continue
+                want = sp['rot'][jn]
+                if jn == 'Hips':
+                    # (the hips settle into the guard's lean, not its facing: after a spin kick the body faces where it
+                    # faces, and turning it to the guard's own way whipped it round)
+                    cur = _qm(arr[k])
+                    fwd = cur @ np.array([0.0, 0.0, 1.0])
+                    gm = _qm(want)
+                    gf = gm @ np.array([0.0, 0.0, 1.0])
+                    turn = math.atan2(fwd[0], fwd[2]) - math.atan2(gf[0], gf[2])
+                    want = glbio.mat_quat(_axis_rot(np.array([0.0, 1.0, 0.0]), turn) @ gm)
+                    if np.dot(want, arr[k]) < 0:
+                        want = -want
+                arr[k] = _slerp(arr[k], want, a)
+            if sp['hips'] is not None:
+                hips[k, 1] = (1 - a) * hips[k, 1] + a * float(sp['hips'][1])
+        rep['settled_s'] = round(span, 2)
     return times, rots, hips, rep
 
 
@@ -1992,7 +2073,7 @@ def write_clip_pack(out, c, clips):
         src = next((p for p in (os.path.join(IDLES, f), os.path.join(HERE, 'donors', 'anims-private', f)) if os.path.exists(p)), None)
         if src is None:
             sys.exit('write_clip_pack: no %s in donors/anims or donors/anims-private' % f)
-        times, rots, hips = elbow_limit(c, retarget(src, clip, c))
+        times, rots, hips = elbow_limit(c, retarget(src, clip, c, by_legs=bool(d.get('by_legs'))))
         if d.get('trim'):
             keep = (times >= d['trim'][0] - 1e-6) & (times <= d['trim'][1] + 1e-6)
             times, hips = times[keep] - times[keep][0], hips[keep]
@@ -2000,7 +2081,13 @@ def write_clip_pack(out, c, clips):
         report = None
         if d.get('mocap'):
             # a motion capture's cut (mocap_clean below): over the origin facing +Z, on the floor, the standing foot still
-            times, rots, hips, report = mocap_clean(c, times, rots, hips, d['mocap'] if isinstance(d['mocap'], dict) else {})
+            mo = dict(d['mocap']) if isinstance(d['mocap'], dict) else {}
+            if mo.get('settle'):
+                # the pose it settles into: that clip's first frame in the body's own anims.glb
+                body = os.path.basename(os.path.dirname(os.path.dirname(out)))
+                anims_glb = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(out))), 'pieces', body, 'anims.glb')
+                mo['settle_pose'] = clip_first_pose(anims_glb, mo['settle'])
+            times, rots, hips, report = mocap_clean(c, times, rots, hips, mo)
         if d.get('loop') and len(times) > 1:
             # a loop plays in place, and closes: the hips' drift over the cycle comes out
             hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])

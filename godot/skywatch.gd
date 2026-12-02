@@ -91,6 +91,7 @@ var _cached_moon_rep: Dictionary = {}
 
 # Walker & Camera
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null
 var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var grass_sward_node: Node3D = null
@@ -631,6 +632,7 @@ func _setup_walker_and_camera() -> void:
 	walker.add_child(walker_mesh)
 	avatar_rig = KratorPlayerAvatarScript.attach_to_walker(walker, 0.0, walker_mesh)
 	add_child(walker)
+	hazard_world = KHazardWorld.attach(self, self)     # (its own records, or none yet: KHazard.record + hazard_world.hazards.add)
 	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 	walker.global_position = Vector3(0.0, 4.75, 86.0)
 
@@ -2961,7 +2963,13 @@ func _physics_process(dt: float) -> void:
 			if not walker.test_move(up_xf, horiz_move):
 				walker.global_position.y += step_h * 0.65
 
-	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
+	# the place's hazards, live for the walker (krator/hazard/khazard_world.gd): its statuses slow it, a moving one drags it
+	var hz_pull := Vector3.ZERO
+	if hazard_world != null:
+		var hzd := hazard_world.step(dt, walker.global_position)
+		spd *= float(hzd["speed"])
+		hz_pull = hzd["pull"]
+	walker.velocity = Vector3(wish.x * spd + hz_pull.x, _vel_y, wish.z * spd + hz_pull.z)
 	walker.move_and_slide()
 	walker_mesh.rotation.y = yaw
 	if avatar_rig != null:

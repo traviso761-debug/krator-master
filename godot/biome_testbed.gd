@@ -53,6 +53,7 @@ var clock_rate := 0.0
 
 # Walker & Camera
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null       # the station's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
@@ -486,6 +487,10 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	sampler = SamplerScript.new()
 	sampler.call("setup", b_rec, s_rec, world_root, wpath, fpath)
 	_sanitize_imported_flora(world_root)
+	# 2b. The station's hazards (its export's `hazards` section), live for the walker
+	if hazard_world != null:
+		hazard_world.queue_free()
+	hazard_world = KHazardWorld.attach(self, world_root)
 
 	# 3. Upgrade core Terrain material to PBR `biome_testbed_ground.gdshader` + ensure StaticBody3D collision + water polish
 	_upgrade_core_terrain_and_water(world_root)
@@ -2058,9 +2063,14 @@ func _physics_process(dt: float) -> void:
 		move_in = move_in.normalized()
 
 	var sprint := 2.2 if Input.is_key_pressed(KEY_SHIFT) else 1.0
+	if hazard_world != null and not walk_mode:
+		hazard_world.hazards.step(dt)          # (their looks run while the camera flies; the walker's exposure only on foot)
 	if walk_mode:
 		var yaw_b := Basis(Vector3.UP, yaw)
 		var wish := (yaw_b.x * move_in.x + yaw_b.z * move_in.y) * (6.2 * speed_mult * sprint)
+		if hazard_world != null:
+			var hzd := hazard_world.step(dt, walker.global_position)
+			wish = wish * float(hzd["speed"]) + (hzd["pull"] as Vector3)
 		if walker.is_on_floor():
 			_vel_y = 6.2 if Input.is_key_pressed(KEY_SPACE) else -0.4
 		else:

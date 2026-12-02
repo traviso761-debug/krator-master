@@ -42,6 +42,7 @@ var wall_root: Node3D = null
 var people_root: Node3D = null
 
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null
 var cam: Camera3D = null
 var host: Node = null           # esper/es_host.gd (KratorHostUI)
 var talk: CanvasLayer = null    # the shared talk window (krator/npc_talk.gd): E near a hero
@@ -430,6 +431,7 @@ func _setup_walker_and_camera() -> void:
 	col.position = Vector3(0.0, 0.87, 0.0)
 	walker.add_child(col)
 	add_child(walker)
+	hazard_world = KHazardWorld.attach(self, self)     # (its own records, or none yet: KHazard.record + hazard_world.hazards.add)
 	cam = Camera3D.new()
 	cam.name = "MainCamera"
 	cam.fov = 66.0
@@ -624,7 +626,13 @@ func _physics_process(dt: float) -> void:
 			var up_xf: Transform3D = walker.global_transform.translated(Vector3(0.0, 0.65, 0.0))
 			if not walker.test_move(up_xf, horiz):
 				walker.global_position.y += 0.42
-	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
+	# the place's hazards, live for the walker (krator/hazard/khazard_world.gd): its statuses slow it, a moving one drags it
+	var hz_pull := Vector3.ZERO
+	if hazard_world != null:
+		var hzd := hazard_world.step(dt, walker.global_position)
+		spd *= float(hzd["speed"])
+		hz_pull = hzd["pull"]
+	walker.velocity = Vector3(wish.x * spd + hz_pull.x, _vel_y, wish.z * spd + hz_pull.z)
 	walker.move_and_slide()
 	# never fall through the world: a walker under the floor bound is put back on the ground
 	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
