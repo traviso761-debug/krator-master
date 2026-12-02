@@ -434,6 +434,14 @@
     [
      "throne_cinder_khan",
      0.05
+    ],
+    [
+     "hero_throne_plume_archon",
+     0.0
+    ],
+    [
+     "pc_staghorn_outrider",
+     0.0
     ]
    ],
    "tier_labels": {
@@ -446,7 +454,9 @@
     "nazca_plume_outrider": "Andaru Nazca-Plume Ash-Dune Outrider",
     "cagebulb_lantern_guide": "Andaru Cagebulb CO2-Hollow & Plume Guide",
     "rheolith_panel_vanguard": "Andaru Rheolith Obsidian-and-Chitin Vanguard",
-    "throne_cinder_khan": "Andaru Sovereign Cinder-Khan of the Plume"
+    "throne_cinder_khan": "Andaru Sovereign Cinder-Khan of the Plume",
+    "hero_throne_plume_archon": "Archon Sar-Ilum \u00b7 Throne Plume-Archon (Hero)",
+    "pc_staghorn_outrider": "Zeyra Ash-Stride \u00b7 Recruitable Staghorn Outrider (PC)"
    },
    "outfits": {
     "male": {
@@ -579,6 +589,66 @@
        "L": "msh_ash_nomad_curved_shield"
       },
       "godot_native": true
+     },
+     "hero_throne_plume_archon": {
+      "head": "and_m_cinder_khan_crown",
+      "torso": "and_m_cinder_khan_panoply",
+      "gloves": "and_m_cagebulb_guide_gloves",
+      "legs": "and_m_rheolith_vanguard_tassets",
+      "feet": "and_m_cinder_khan_sabatons",
+      "back": "and_m_cagebulb_guide_beacon",
+      "hold": {
+       "R": "andaru_plume_barometer_staff",
+       "L": "andaru_cagebulb_lantern"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#755d4b"
+      ],
+      "hair": "long01",
+      "hair_colors": [
+       "#26201c"
+      ],
+      "eye_colors": [
+       "#c97b28"
+      ],
+      "morph": {
+       "height": 0.28,
+       "muscle": 0.42,
+       "age": 0.36
+      },
+      "godot_native": true
+     },
+     "pc_staghorn_outrider": {
+      "head": "and_m_nazca_outrider_helm",
+      "torso": "and_m_nazca_outrider_coat",
+      "gloves": "and_m_fume_scout_bracers",
+      "legs": "and_m_nazca_outrider_chaps",
+      "feet": "and_m_nazca_outrider_boots",
+      "back": "and_m_nazca_outrider_cape",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "char_type": "pc",
+      "role": "pc",
+      "skin": [
+       "#8e735d"
+      ],
+      "hair": "ponytail01",
+      "hair_colors": [
+       "#181412"
+      ],
+      "eye_colors": [
+       "#b35c20"
+      ],
+      "morph": {
+       "height": 0.2,
+       "muscle": 0.48,
+       "weight": -0.05,
+       "age": -0.06
+      },
+      "godot_native": true
      }
     },
     "female": {
@@ -709,6 +779,595 @@
       "hold": {
        "R": "msh_ash_nomad_crescent_blade",
        "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     },
+     "hero_throne_plume_archon": {
+      "head": "and_f_cinder_khan_crown",
+      "torso": "and_f_cinder_khan_panoply",
+      "gloves": "and_f_cagebulb_guide_gloves",
+      "legs": "and_f_rheolith_vanguard_tassets",
+      "feet": "and_f_cinder_khan_sabatons",
+      "back": "and_f_cagebulb_guide_beacon",
+      "hold": {
+       "R": "andaru_plume_barometer_staff",
+       "L": "andaru_cagebulb_lantern"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#755d4b"
+      ],
+      "hair": "long01",
+      "hair_colors": [
+       "#26201c"
+      ],
+      "eye_colors": [
+       "#c97b28"
+      ],
+      "morph": {
+       "height": 0.28,
+       "muscle": 0.42,
+       "age": 0.36
+      },
+      "godot_native": true
+     },
+     "pc_staghorn_outrider": {
+      "head": "and_f_nazca_outrider_helm",
+      "torso": "and_f_nazca_outrider_coat",
+      "gloves": "and_f_fume_scout_bracers",
+      "legs": "and_f_nazca_outrider_chaps",
+      "feet": "and_f_nazca_outrider_boots",
+      "back": "and_f_nazca_outrider_cape",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "char_type": "pc",
+      "role": "pc",
+      "skin": [
+       "#8e735d"
+      ],
+      "hair": "ponytail01",
+      "hair_colors": [
+       "#181412"
+      ],
+      "eye_colors": [
+       "#b35c20"
+      ],
+      "morph": {
+       "height": 0.2,
+       "muscle": 0.48,
+       "weight": -0.05,
+       "age": -0.06
+      },
+      "godot_native": true
+     }
+    }
+   }
+  },
+  {
+   "id": "ashnomad",
+   "name": "Ash Nomads of the Plumelands",
+   "aliases": [
+    "plumelands_nomads",
+    "ashlanders"
+   ],
+   "region": "The Plumelands \u00b7 Volcanic Ash-Plains & Crater Drylands",
+   "godot_native": true,
+   "body_weights": {
+    "mpfb_male": 0.5,
+    "mpfb_female": 0.5
+   },
+   "note": "Mobile volcanic ash-plain pastoralists and staghorn-beetle cavalry of the Plumelands (kits/catalog/krator-master-furniture-ashnomad.js): kinsfolk of the Chichani and Dhelv Zeijani who herd giant millipedes for chitin and grub-wine and six-legged ash-runners for scaled hides, meat, and ash-incubated eggs, clad in charcoal-to-ash-grey peaked dust coats with yellow, vermilion, and slate-blue Nazca hummingbird/spiral panels & Dunmer step-frets, wrap-around ash-screen goggles, and glossy lacquered beetle/millipede carapace armor.",
+   "ancestry": {
+    "african": [
+     0.12,
+     0.32
+    ],
+    "asian": [
+     0.4,
+     0.65
+    ],
+    "caucasian": [
+     0.14,
+     0.36
+    ]
+   },
+   "skin": [
+    "#9e816b",
+    "#856d5b",
+    "#6e5849",
+    "#57453a"
+   ],
+   "hair": [
+    "#181412",
+    "#241e1b",
+    "#38302a",
+    "#504740"
+   ],
+   "eyes": [
+    "#c97b28",
+    "#a8521e",
+    "#d49a24",
+    "#472a1c"
+   ],
+   "grey": 0.48,
+   "beard": 0.25,
+   "morph": {
+    "cheek-bones-decr-incr": [
+     0.15,
+     0.58
+    ],
+    "eye-scale-decr-incr": [
+     0.05,
+     0.32
+    ],
+    "nose-hump-decr-incr": [
+     0.08,
+     0.52
+    ]
+   },
+   "styles": {
+    "male": [
+     "braid01",
+     "fourstrandbraid",
+     "long01",
+     "ponytail01",
+     "short02"
+    ],
+    "female": [
+     "braid01",
+     "elvs_reverse_french_braid_bun",
+     "long01",
+     "ponytail01",
+     "rehmanpolanski_hair_bun_brown"
+    ]
+   },
+   "tiers": [
+    [
+     "runner_herder",
+     0.16
+    ],
+    [
+     "grub_vintner",
+     0.13
+    ],
+    [
+     "chitin_wright",
+     0.12
+    ],
+    [
+     "ash_weaver",
+     0.11
+    ],
+    [
+     "plume_scout",
+     0.1
+    ],
+    [
+     "millipede_drover",
+     0.1
+    ],
+    [
+     "ancestor_shaman",
+     0.08
+    ],
+    [
+     "obsidian_skirmisher",
+     0.08
+    ],
+    [
+     "staghorn_lancer",
+     0.07
+    ],
+    [
+     "ash_chieftain",
+     0.05
+    ],
+    [
+     "hero_plumelands_beetle_khan",
+     0.0
+    ],
+    [
+     "hero_ancestor_triskele_seer",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "runner_herder": "Ash-Nomad Six-Legged Runner & Millipede Herder",
+    "grub_vintner": "Ash-Nomad Grub-Wine Brewer & Ash-Egg Tender",
+    "chitin_wright": "Ash-Nomad Carapace Cutter & Bow-Lathe Artisan",
+    "ash_weaver": "Ash-Nomad Nazca & Step-Fret Tent Weaver",
+    "plume_scout": "Ash-Nomad Crater-Drylands Ash-Screen Scout",
+    "millipede_drover": "Ash-Nomad Heavy Draught-Millipede Pack-Master",
+    "ancestor_shaman": "Ash-Nomad Triskele & Gas-Giant Ancestor Seer",
+    "obsidian_skirmisher": "Ash-Nomad Obsidian-Blade & Buckler Skirmisher",
+    "staghorn_lancer": "Ash-Nomad Lacquered Beetle-Elytra Staghorn Lancer",
+    "ash_chieftain": "Ash-Nomad Court Gilt-Chitin & Silk Warlord Chieftain",
+    "hero_plumelands_beetle_khan": "Khagan Voryn Staghorn \u00b7 Plumelands High Beetle-Khan (Hero)",
+    "hero_ancestor_triskele_seer": "Mother Naryu Three-Spirals \u00b7 Ancestor-Pole Triskele Seer (Hero)"
+   },
+   "outfits": {
+    "male": {
+     "runner_herder": {
+      "head": "ash_m_herder_hood",
+      "torso": "ash_m_herder_coat",
+      "gloves": "ash_m_herder_wraps",
+      "legs": "ash_m_herder_trews",
+      "feet": "ash_m_herder_boots",
+      "back": "ash_m_herder_creel",
+      "hold": {
+       "R": "ash_beetle_goad_crook",
+       "L": "ash_pickled_egg_bowl"
+      },
+      "godot_native": true
+     },
+     "grub_vintner": {
+      "head": "ash_m_vintner_hat",
+      "torso": "ash_m_vintner_apron",
+      "gloves": "ash_m_vintner_mitts",
+      "legs": "ash_m_vintner_trews",
+      "feet": "ash_m_vintner_boots",
+      "back": "ash_m_vintner_jars",
+      "hold": {
+       "R": "ash_grub_wine_goblet",
+       "L": "ash_chitin_tally_board"
+      },
+      "godot_native": true
+     },
+     "chitin_wright": {
+      "head": "ash_m_wright_goggles",
+      "torso": "ash_m_wright_jerkin",
+      "gloves": "ash_m_wright_vambraces",
+      "legs": "ash_m_wright_breeches",
+      "feet": "ash_m_wright_boots",
+      "back": "ash_m_wright_lathe",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "ash_chitin_tally_board"
+      },
+      "godot_native": true
+     },
+     "ash_weaver": {
+      "head": "ash_m_weaver_turban",
+      "torso": "ash_m_weaver_robe",
+      "gloves": "ash_m_weaver_cuffs",
+      "legs": "ash_m_weaver_skirt_trews",
+      "feet": "ash_m_weaver_boots",
+      "back": "ash_m_weaver_loom",
+      "hold": {
+       "R": "ash_smoked_runner_skewer",
+       "L": "ash_pickled_egg_bowl"
+      },
+      "godot_native": true
+     },
+     "plume_scout": {
+      "head": "ash_m_scout_screen",
+      "torso": "ash_m_scout_coat",
+      "gloves": "ash_m_scout_bracers",
+      "legs": "ash_m_scout_breeches",
+      "feet": "ash_m_scout_boots",
+      "back": "ash_m_scout_cloak",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_round_shield"
+      },
+      "godot_native": true
+     },
+     "millipede_drover": {
+      "head": "ash_m_drover_casque",
+      "torso": "ash_m_drover_harness",
+      "gloves": "ash_m_drover_gauntlets",
+      "legs": "ash_m_drover_tassets",
+      "feet": "ash_m_drover_greaves",
+      "back": "ash_m_drover_saddlebag",
+      "hold": {
+       "R": "ash_beetle_goad_crook",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "ancestor_shaman": {
+      "head": "ash_m_shaman_crown",
+      "torso": "ash_m_shaman_vestment",
+      "gloves": "ash_m_shaman_cuffs",
+      "legs": "ash_m_shaman_skirt",
+      "feet": "ash_m_shaman_boots",
+      "back": "ash_m_shaman_totem",
+      "hold": {
+       "R": "ash_gas_giant_censer",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "obsidian_skirmisher": {
+      "head": "ash_m_skirmisher_helm",
+      "torso": "ash_m_skirmisher_brigandine",
+      "gloves": "ash_m_skirmisher_vambraces",
+      "legs": "ash_m_skirmisher_tassets",
+      "feet": "ash_m_skirmisher_greaves",
+      "back": "ash_m_skirmisher_quiver",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "staghorn_lancer": {
+      "head": "ash_m_lancer_helm",
+      "torso": "ash_m_lancer_cuirass",
+      "gloves": "ash_m_lancer_gauntlets",
+      "legs": "ash_m_lancer_tassets",
+      "feet": "ash_m_lancer_boots",
+      "back": "ash_m_lancer_wings",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     },
+     "ash_chieftain": {
+      "head": "ash_m_chieftain_crown",
+      "torso": "ash_m_chieftain_cuirass",
+      "gloves": "ash_m_chieftain_gauntlets",
+      "legs": "ash_m_chieftain_tassets",
+      "feet": "ash_m_chieftain_sabatons",
+      "back": "ash_m_chieftain_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "godot_native": true
+     },
+     "hero_plumelands_beetle_khan": {
+      "head": "ash_m_chieftain_crown",
+      "torso": "ash_m_chieftain_cuirass",
+      "gloves": "ash_m_chieftain_gauntlets",
+      "legs": "ash_m_lancer_tassets",
+      "feet": "ash_m_chieftain_sabatons",
+      "back": "ash_m_chieftain_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#6e5849"
+      ],
+      "hair": "braid01",
+      "hair_colors": [
+       "#1e1a18"
+      ],
+      "eye_colors": [
+       "#c97b28"
+      ],
+      "morph": {
+       "height": 0.32,
+       "muscle": 0.56,
+       "weight": 0.18,
+       "age": 0.26
+      },
+      "godot_native": true
+     },
+     "hero_ancestor_triskele_seer": {
+      "head": "ash_m_shaman_crown",
+      "torso": "ash_m_shaman_vestment",
+      "gloves": "ash_m_weaver_cuffs",
+      "legs": "ash_m_shaman_skirt",
+      "feet": "ash_m_shaman_boots",
+      "back": "ash_m_shaman_totem",
+      "hold": {
+       "R": "ash_gas_giant_censer",
+       "L": "ash_chitin_tally_board"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#856d5b"
+      ],
+      "hair": "fourstrandbraid",
+      "hair_colors": [
+       "#2e2723"
+      ],
+      "eye_colors": [
+       "#d49a24"
+      ],
+      "morph": {
+       "height": 0.18,
+       "muscle": 0.28,
+       "weight": -0.08,
+       "age": 0.44
+      },
+      "godot_native": true
+     }
+    },
+    "female": {
+     "runner_herder": {
+      "head": "ash_f_herder_hood",
+      "torso": "ash_f_herder_coat",
+      "gloves": "ash_f_herder_wraps",
+      "legs": "ash_f_herder_trews",
+      "feet": "ash_f_herder_boots",
+      "back": "ash_f_herder_creel",
+      "hold": {
+       "R": "ash_beetle_goad_crook",
+       "L": "ash_pickled_egg_bowl"
+      },
+      "godot_native": true
+     },
+     "grub_vintner": {
+      "head": "ash_f_vintner_hat",
+      "torso": "ash_f_vintner_apron",
+      "gloves": "ash_f_vintner_mitts",
+      "legs": "ash_f_vintner_trews",
+      "feet": "ash_f_vintner_boots",
+      "back": "ash_f_vintner_jars",
+      "hold": {
+       "R": "ash_grub_wine_goblet",
+       "L": "ash_chitin_tally_board"
+      },
+      "godot_native": true
+     },
+     "chitin_wright": {
+      "head": "ash_f_wright_goggles",
+      "torso": "ash_f_wright_jerkin",
+      "gloves": "ash_f_wright_vambraces",
+      "legs": "ash_f_wright_breeches",
+      "feet": "ash_f_wright_boots",
+      "back": "ash_f_wright_lathe",
+      "hold": {
+       "R": "msh_ash_nomad_hatchet",
+       "L": "ash_chitin_tally_board"
+      },
+      "godot_native": true
+     },
+     "ash_weaver": {
+      "head": "ash_f_weaver_turban",
+      "torso": "ash_f_weaver_robe",
+      "gloves": "ash_f_weaver_cuffs",
+      "legs": "ash_f_weaver_skirt_trews",
+      "feet": "ash_f_weaver_boots",
+      "back": "ash_f_weaver_loom",
+      "hold": {
+       "R": "ash_smoked_runner_skewer",
+       "L": "ash_pickled_egg_bowl"
+      },
+      "godot_native": true
+     },
+     "plume_scout": {
+      "head": "ash_f_scout_screen",
+      "torso": "ash_f_scout_coat",
+      "gloves": "ash_f_scout_bracers",
+      "legs": "ash_f_scout_breeches",
+      "feet": "ash_f_scout_boots",
+      "back": "ash_f_scout_cloak",
+      "hold": {
+       "R": "msh_ash_nomad_herding_staff",
+       "L": "msh_ash_nomad_round_shield"
+      },
+      "godot_native": true
+     },
+     "millipede_drover": {
+      "head": "ash_f_drover_casque",
+      "torso": "ash_f_drover_harness",
+      "gloves": "ash_f_drover_gauntlets",
+      "legs": "ash_f_drover_tassets",
+      "feet": "ash_f_drover_greaves",
+      "back": "ash_f_drover_saddlebag",
+      "hold": {
+       "R": "ash_beetle_goad_crook",
+       "L": "msh_ash_nomad_oval_shell_shield"
+      },
+      "godot_native": true
+     },
+     "ancestor_shaman": {
+      "head": "ash_f_shaman_crown",
+      "torso": "ash_f_shaman_vestment",
+      "gloves": "ash_f_shaman_cuffs",
+      "legs": "ash_f_shaman_skirt",
+      "feet": "ash_f_shaman_boots",
+      "back": "ash_f_shaman_totem",
+      "hold": {
+       "R": "ash_gas_giant_censer",
+       "L": "msh_ash_nomad_tall_panel_shield"
+      },
+      "godot_native": true
+     },
+     "obsidian_skirmisher": {
+      "head": "ash_f_skirmisher_helm",
+      "torso": "ash_f_skirmisher_brigandine",
+      "gloves": "ash_f_skirmisher_vambraces",
+      "legs": "ash_f_skirmisher_tassets",
+      "feet": "ash_f_skirmisher_greaves",
+      "back": "ash_f_skirmisher_quiver",
+      "hold": {
+       "R": "msh_ash_nomad_obsidian_blade",
+       "L": "msh_ash_nomad_buckler"
+      },
+      "godot_native": true
+     },
+     "staghorn_lancer": {
+      "head": "ash_f_lancer_helm",
+      "torso": "ash_f_lancer_cuirass",
+      "gloves": "ash_f_lancer_gauntlets",
+      "legs": "ash_f_lancer_tassets",
+      "feet": "ash_f_lancer_boots",
+      "back": "ash_f_lancer_wings",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "godot_native": true
+     },
+     "ash_chieftain": {
+      "head": "ash_f_chieftain_crown",
+      "torso": "ash_f_chieftain_cuirass",
+      "gloves": "ash_f_chieftain_gauntlets",
+      "legs": "ash_f_chieftain_tassets",
+      "feet": "ash_f_chieftain_sabatons",
+      "back": "ash_f_chieftain_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_scabbard"
+      },
+      "godot_native": true
+     },
+     "hero_plumelands_beetle_khan": {
+      "head": "ash_f_chieftain_crown",
+      "torso": "ash_f_chieftain_cuirass",
+      "gloves": "ash_f_chieftain_gauntlets",
+      "legs": "ash_f_lancer_tassets",
+      "feet": "ash_f_chieftain_sabatons",
+      "back": "ash_f_chieftain_mantle",
+      "hold": {
+       "R": "msh_ash_nomad_crescent_blade",
+       "L": "msh_ash_nomad_curved_shield"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#6e5849"
+      ],
+      "hair": "braid01",
+      "hair_colors": [
+       "#1e1a18"
+      ],
+      "eye_colors": [
+       "#c97b28"
+      ],
+      "morph": {
+       "height": 0.32,
+       "muscle": 0.56,
+       "weight": 0.18,
+       "age": 0.26
+      },
+      "godot_native": true
+     },
+     "hero_ancestor_triskele_seer": {
+      "head": "ash_f_shaman_crown",
+      "torso": "ash_f_shaman_vestment",
+      "gloves": "ash_f_weaver_cuffs",
+      "legs": "ash_f_shaman_skirt",
+      "feet": "ash_f_shaman_boots",
+      "back": "ash_f_shaman_totem",
+      "hold": {
+       "R": "ash_gas_giant_censer",
+       "L": "ash_chitin_tally_board"
+      },
+      "char_type": "important_npc",
+      "skin": [
+       "#856d5b"
+      ],
+      "hair": "elvs_reverse_french_braid_bun",
+      "hair_colors": [
+       "#2e2723"
+      ],
+      "eye_colors": [
+       "#d49a24"
+      ],
+      "morph": {
+       "height": 0.18,
+       "muscle": 0.28,
+       "weight": -0.08,
+       "age": 0.44
       },
       "godot_native": true
      }
@@ -5333,6 +5992,480 @@
      }
     }
    },
+   "godot_native": true
+  },
+  {
+   "id": "dzagh_vardzi",
+   "name": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "note": "Seven archaic chivalric gorge-kingdoms of Vardzieti / Crookwash (K1-K7 + neutral Fl\u016bmi-Br\u012bdzi, LORE.md \u00a76.26): polychrome apricot-tuff & charcoal-basalt ablaq masonry, sawn emerald-nephrite cross-medallions & weregild slabs, 5:1 dark-slate koshki needle-towers, 12-pleat verdigris Akhtamar gumbat spires, 300-year heirloom tin-bronze & magnetite scale hauberks, century-buried Mep'e-Qvevri elixirs, chasm-wind pipe-organs, and the Order of Free-Roaming Hero-Troubadours (Ashugh-Gmiri) \u2014 strictly zero gunpowder and zero white-quartz.",
+   "ancestry": {
+    "caucasian": [
+     0.6,
+     0.95
+    ],
+    "asian": [
+     0.05,
+     0.3
+    ],
+    "african": [
+     0.0,
+     0.1
+    ]
+   },
+   "skin": [
+    "#eccab0",
+    "#dcb090",
+    "#c49472",
+    "#a87756"
+   ],
+   "hair": [
+    "#14100e",
+    "#261b15",
+    "#3d281c",
+    "#593420"
+   ],
+   "eyes": [
+    "#2c1c12",
+    "#45311e",
+    "#5e4526",
+    "#3b6648"
+   ],
+   "grey": 0.3,
+   "beard": 0.55,
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "Short_Hair_B",
+     "Low_Fade"
+    ],
+    "female": [
+     "braid01",
+     "elvs_braid_bun",
+     "long01",
+     "ponytail01",
+     "bob02"
+    ]
+   },
+   "tiers": [
+    [
+     "apricot_terracer",
+     0.16
+    ],
+    [
+     "fleece_sluicer",
+     0.13
+    ],
+    [
+     "qvevri_vintner",
+     0.12
+    ],
+    [
+     "flume_armourer",
+     0.11
+    ],
+    [
+     "weregild_factor",
+     0.1
+    ],
+    [
+     "gumbat_prelate",
+     0.08
+    ],
+    [
+     "koshki_warden",
+     0.1
+    ],
+    [
+     "ashugh_troubadour",
+     0.08
+    ],
+    [
+     "aznauri_bridge_knight",
+     0.08
+    ],
+    [
+     "dzagh_mepe_king",
+     0.04
+    ]
+   ],
+   "tier_labels": {
+    "apricot_terracer": "Cliff-Aul Sunny-Wall Apricot Orchardist & Madder Grower",
+    "fleece_sluicer": "Crookwash Golden-Fleece Placer-Gold Sluicer & Jade Wire-Sawyer",
+    "qvevri_vintner": "Century-Buried Mep'e-Qvevri Cellar-Master & Saffron Distiller",
+    "flume_armourer": "Crookwash Flume-Forge Tin-Bronze & Magnetite Scale Smith",
+    "weregild_factor": "Fl\u016bmi-Br\u012bdzi Emerald Nephrite-Slab Weregild Arbiter & Factor",
+    "gumbat_prelate": "Akhtamar 12-Pleat Fluted Gumbat Mitre & Verdigris Prelate",
+    "koshki_warden": "5:1 Dark-Slate Koshki Needle-Tower & Chasm-Organ Watchman",
+    "ashugh_troubadour": "Order of Free-Roaming Hero-Troubadours (Ashugh-Gmiri)",
+    "aznauri_bridge_knight": "Chivalric Sky-Bridge Cousin-Champion in 300-Year Scale",
+    "dzagh_mepe_king": "Dzagh-Mep'e Valley-King in Ablaq Brocade & Gilded Scale"
+   },
+   "outfits": {
+    "male": {
+     "apricot_terracer": {
+      "head": "dvz_m_terracer_kudi",
+      "torso": "dvz_m_terracer_chokha",
+      "gloves": "dvz_m_terracer_wraps",
+      "legs": "dvz_m_terracer_sharvali",
+      "feet": "dvz_m_terracer_kalamani",
+      "back": "dvz_m_terracer_basket",
+      "hold": {
+       "R": "dv_apricot_walnut_churchkhela"
+      }
+     },
+     "fleece_sluicer": {
+      "head": "dvz_m_sluicer_cap",
+      "torso": "dvz_m_sluicer_jerkin",
+      "gloves": "dvz_m_sluicer_gauntlets",
+      "legs": "dvz_m_sluicer_breeches",
+      "feet": "dvz_m_sluicer_boots",
+      "back": "dvz_m_sluicer_frame",
+      "hold": {
+       "R": "dv_nephrite_weregild_slab"
+      }
+     },
+     "qvevri_vintner": {
+      "head": "dvz_m_vintner_kudi",
+      "torso": "dvz_m_vintner_coat",
+      "gloves": "dvz_m_vintner_cuffs",
+      "legs": "dvz_m_vintner_trousers",
+      "feet": "dvz_m_vintner_boots",
+      "back": "dvz_m_vintner_amphora",
+      "hold": {
+       "R": "dv_mepe_qvevri_horn_cup"
+      }
+     },
+     "flume_armourer": {
+      "head": "dvz_m_armourer_coif",
+      "torso": "dvz_m_armourer_apron",
+      "gloves": "dvz_m_armourer_gauntlets",
+      "legs": "dvz_m_armourer_trousers",
+      "feet": "dvz_m_armourer_boots",
+      "back": "dvz_m_armourer_rack",
+      "hold": {
+       "R": "dv_kindjal_dagger",
+       "L": "dv_nephrite_bossed_buckler"
+      }
+     },
+     "weregild_factor": {
+      "head": "dvz_m_factor_hat",
+      "torso": "dvz_m_factor_kabani",
+      "gloves": "dvz_m_factor_gloves",
+      "legs": "dvz_m_factor_trousers",
+      "feet": "dvz_m_factor_boots",
+      "back": "dvz_m_factor_cape",
+      "hold": {
+       "R": "dv_nephrite_weregild_slab",
+       "L": "dv_broadsword_nephrite_scabbard"
+      }
+     },
+     "gumbat_prelate": {
+      "head": "dvz_m_prelate_mitre",
+      "torso": "dvz_m_prelate_phelonion",
+      "gloves": "dvz_m_prelate_epimanikia",
+      "legs": "dvz_m_prelate_cassock",
+      "feet": "dvz_m_prelate_boots",
+      "back": "dvz_m_prelate_mantle",
+      "hold": {
+       "R": "dv_mepe_qvevri_horn_cup"
+      }
+     },
+     "koshki_warden": {
+      "head": "dvz_m_warden_helm",
+      "torso": "dvz_m_warden_brigandine",
+      "gloves": "dvz_m_warden_bracers",
+      "legs": "dvz_m_warden_breeches",
+      "feet": "dvz_m_warden_boots",
+      "back": "dvz_m_warden_quiver",
+      "hold": {
+       "L": "dv_gorge_ibex_horn_bow"
+      }
+     },
+     "ashugh_troubadour": {
+      "head": "dvz_m_ashugh_beret",
+      "torso": "dvz_m_ashugh_chokha",
+      "gloves": "dvz_m_ashugh_gloves",
+      "legs": "dvz_m_ashugh_sharvali",
+      "feet": "dvz_m_ashugh_boots",
+      "back": "dvz_m_ashugh_cape",
+      "hold": {
+       "R": "dv_silver_chased_broadsword",
+       "L": "dv_panduri_lute"
+      }
+     },
+     "aznauri_bridge_knight": {
+      "head": "dvz_m_knight_helm",
+      "torso": "dvz_m_knight_hauberk",
+      "gloves": "dvz_m_knight_gauntlets",
+      "legs": "dvz_m_knight_cuisses",
+      "feet": "dvz_m_knight_greaves",
+      "back": "dvz_m_knight_cloak",
+      "hold": {
+       "R": "dv_skybridge_dueling_lance",
+       "L": "dv_nephrite_bossed_buckler"
+      }
+     },
+     "dzagh_mepe_king": {
+      "head": "dvz_m_king_crown",
+      "torso": "dvz_m_king_panoply",
+      "gloves": "dvz_m_king_gauntlets",
+      "legs": "dvz_m_king_breeches",
+      "feet": "dvz_m_king_boots",
+      "back": "dvz_m_king_mantle",
+      "hold": {
+       "R": "dv_skarn_flanged_mace",
+       "L": "dv_magnetite_heirloom_kite_shield"
+      }
+     }
+    },
+    "female": {
+     "apricot_terracer": {
+      "head": "dvz_f_terracer_kudi",
+      "torso": "dvz_f_terracer_chokha",
+      "gloves": "dvz_f_terracer_wraps",
+      "legs": "dvz_f_terracer_sharvali",
+      "feet": "dvz_f_terracer_kalamani",
+      "back": "dvz_f_terracer_basket",
+      "hold": {
+       "R": "dv_apricot_walnut_churchkhela"
+      }
+     },
+     "fleece_sluicer": {
+      "head": "dvz_f_sluicer_cap",
+      "torso": "dvz_f_sluicer_jerkin",
+      "gloves": "dvz_f_sluicer_gauntlets",
+      "legs": "dvz_f_sluicer_breeches",
+      "feet": "dvz_f_sluicer_boots",
+      "back": "dvz_f_sluicer_frame",
+      "hold": {
+       "R": "dv_nephrite_weregild_slab"
+      }
+     },
+     "qvevri_vintner": {
+      "head": "dvz_f_vintner_kudi",
+      "torso": "dvz_f_vintner_coat",
+      "gloves": "dvz_f_vintner_cuffs",
+      "legs": "dvz_f_vintner_trousers",
+      "feet": "dvz_f_vintner_boots",
+      "back": "dvz_f_vintner_amphora",
+      "hold": {
+       "R": "dv_mepe_qvevri_horn_cup"
+      }
+     },
+     "flume_armourer": {
+      "head": "dvz_f_armourer_coif",
+      "torso": "dvz_f_armourer_apron",
+      "gloves": "dvz_f_armourer_gauntlets",
+      "legs": "dvz_f_armourer_trousers",
+      "feet": "dvz_f_armourer_boots",
+      "back": "dvz_f_armourer_rack",
+      "hold": {
+       "R": "dv_kindjal_dagger",
+       "L": "dv_nephrite_bossed_buckler"
+      }
+     },
+     "weregild_factor": {
+      "head": "dvz_f_factor_hat",
+      "torso": "dvz_f_factor_kabani",
+      "gloves": "dvz_f_factor_gloves",
+      "legs": "dvz_f_factor_trousers",
+      "feet": "dvz_f_factor_boots",
+      "back": "dvz_f_factor_cape",
+      "hold": {
+       "R": "dv_nephrite_weregild_slab",
+       "L": "dv_broadsword_nephrite_scabbard"
+      }
+     },
+     "gumbat_prelate": {
+      "head": "dvz_f_prelate_mitre",
+      "torso": "dvz_f_prelate_phelonion",
+      "gloves": "dvz_f_prelate_epimanikia",
+      "legs": "dvz_f_prelate_cassock",
+      "feet": "dvz_f_prelate_boots",
+      "back": "dvz_f_prelate_mantle",
+      "hold": {
+       "R": "dv_mepe_qvevri_horn_cup"
+      }
+     },
+     "koshki_warden": {
+      "head": "dvz_f_warden_helm",
+      "torso": "dvz_f_warden_brigandine",
+      "gloves": "dvz_f_warden_bracers",
+      "legs": "dvz_f_warden_breeches",
+      "feet": "dvz_f_warden_boots",
+      "back": "dvz_f_warden_quiver",
+      "hold": {
+       "L": "dv_gorge_ibex_horn_bow"
+      }
+     },
+     "ashugh_troubadour": {
+      "head": "dvz_f_ashugh_beret",
+      "torso": "dvz_f_ashugh_chokha",
+      "gloves": "dvz_f_ashugh_gloves",
+      "legs": "dvz_f_ashugh_sharvali",
+      "feet": "dvz_f_ashugh_boots",
+      "back": "dvz_f_ashugh_cape",
+      "hold": {
+       "R": "dv_silver_chased_broadsword",
+       "L": "dv_panduri_lute"
+      }
+     },
+     "aznauri_bridge_knight": {
+      "head": "dvz_f_knight_helm",
+      "torso": "dvz_f_knight_hauberk",
+      "gloves": "dvz_f_knight_gauntlets",
+      "legs": "dvz_f_knight_cuisses",
+      "feet": "dvz_f_knight_greaves",
+      "back": "dvz_f_knight_cloak",
+      "hold": {
+       "R": "dv_skybridge_dueling_lance",
+       "L": "dv_nephrite_bossed_buckler"
+      }
+     },
+     "dzagh_mepe_king": {
+      "head": "dvz_f_king_crown",
+      "torso": "dvz_f_king_panoply",
+      "gloves": "dvz_f_king_gauntlets",
+      "legs": "dvz_f_king_breeches",
+      "feet": "dvz_f_king_boots",
+      "back": "dvz_f_king_mantle",
+      "hold": {
+       "R": "dv_skarn_flanged_mace",
+       "L": "dv_magnetite_heirloom_kite_shield"
+      }
+     }
+    }
+   },
+   "named_characters": [
+    {
+     "id": "rostom_mepe_rozi_vardzi",
+     "name": "King Dzagh-Mep'e Rostom of Rozi-Vardzi (K5)",
+     "char_type": "important_npc",
+     "type": "important_npc",
+     "role": "sovereign",
+     "people": "dzagh_vardzi",
+     "tier": "dzagh_mepe_king",
+     "sex": "m",
+     "body": "mpfb_male",
+     "seed": 6261,
+     "skin": "#dcb090",
+     "hair_color": "#261b15",
+     "eye_color": "#45311e",
+     "morph": {
+      "stature": 0.28,
+      "muscle": 0.45,
+      "weight": 0.18,
+      "age": 0.46,
+      "proportions": 0.24
+     },
+     "outfit": {
+      "head": "dvz_m_king_crown",
+      "torso": "dvz_m_king_panoply",
+      "gloves": "dvz_m_king_gauntlets",
+      "legs": "dvz_m_king_breeches",
+      "feet": "dvz_m_king_boots",
+      "back": "dvz_m_king_mantle"
+     },
+     "armour": {
+      "head": "dvz_m_king_crown",
+      "torso": "dvz_m_king_panoply",
+      "gloves": "dvz_m_king_gauntlets",
+      "legs": "dvz_m_king_breeches",
+      "feet": "dvz_m_king_boots",
+      "back": "dvz_m_king_mantle"
+     },
+     "hold": {
+      "R": "dv_skarn_flanged_mace",
+      "L": "dv_magnetite_heirloom_kite_shield"
+     }
+    },
+    {
+     "id": "tamar_ashugh_gmiri",
+     "name": "Grand Knight-Troubadour Tamar (Ashugh-Gmiri \u00b7 Hall of Seven Strings)",
+     "char_type": "important_npc",
+     "type": "important_npc",
+     "role": "hero_troubadour",
+     "people": "dzagh_vardzi",
+     "tier": "ashugh_troubadour",
+     "sex": "f",
+     "body": "mpfb_female",
+     "seed": 6262,
+     "skin": "#eccab0",
+     "hair_color": "#3d281c",
+     "eye_color": "#3b6648",
+     "morph": {
+      "stature": 0.2,
+      "muscle": 0.34,
+      "weight": 0.08,
+      "age": 0.27,
+      "proportions": 0.26
+     },
+     "outfit": {
+      "head": "dvz_f_ashugh_beret",
+      "torso": "dvz_f_ashugh_chokha",
+      "gloves": "dvz_f_ashugh_gloves",
+      "legs": "dvz_f_ashugh_sharvali",
+      "feet": "dvz_f_ashugh_boots",
+      "back": "dvz_f_ashugh_cape"
+     },
+     "armour": {
+      "head": "dvz_f_ashugh_beret",
+      "torso": "dvz_f_ashugh_chokha",
+      "gloves": "dvz_f_ashugh_gloves",
+      "legs": "dvz_f_ashugh_sharvali",
+      "feet": "dvz_f_ashugh_boots",
+      "back": "dvz_f_ashugh_cape"
+     },
+     "hold": {
+      "R": "dv_silver_chased_broadsword",
+      "L": "dv_panduri_lute"
+     }
+    },
+    {
+     "id": "pc_skybridge_champion",
+     "name": "Sky-Bridge Cousin-Champion of Fl\u016bmi-Br\u012bdzi (PC)",
+     "char_type": "pc",
+     "type": "pc",
+     "role": "pc",
+     "people": "dzagh_vardzi",
+     "tier": "aznauri_bridge_knight",
+     "sex": "m",
+     "body": "mpfb_male",
+     "seed": 6263,
+     "skin": "#c49472",
+     "hair_color": "#14100e",
+     "eye_color": "#523822",
+     "morph": {
+      "stature": 0.3,
+      "muscle": 0.56,
+      "weight": 0.16,
+      "age": 0.29,
+      "proportions": 0.26
+     },
+     "outfit": {
+      "head": "dvz_m_knight_helm",
+      "torso": "dvz_m_knight_hauberk",
+      "gloves": "dvz_m_king_gauntlets",
+      "legs": "dvz_m_knight_cuisses",
+      "feet": "dvz_m_knight_greaves",
+      "back": "dvz_m_ashugh_cape"
+     },
+     "armour": {
+      "head": "dvz_m_knight_helm",
+      "torso": "dvz_m_knight_hauberk",
+      "gloves": "dvz_m_king_gauntlets",
+      "legs": "dvz_m_knight_cuisses",
+      "feet": "dvz_m_knight_greaves",
+      "back": "dvz_m_ashugh_cape"
+     },
+     "hold": {
+      "R": "dv_silver_chased_broadsword",
+      "L": "dv_nephrite_bossed_buckler"
+     }
+    }
+   ],
    "godot_native": true
   },
   {
@@ -14871,6 +16004,730 @@
     }
    },
    "godot_native": true
+  },
+  {
+   "id": "kulanewa",
+   "name": "Kulanewa Free-Towns",
+   "aliases": [
+    "kulaneva",
+    "suur_neva",
+    "free_towns"
+   ],
+   "region": "Arcflow \u00b7 Suur-Neva, Mere-Upe & Ria Sound Estuary",
+   "godot_native": true,
+   "scale": 1.0,
+   "body_weights": {
+    "mpfb_male": 0.5,
+    "mpfb_female": 0.5
+   },
+   "note": "The Kulanewa Free-Towns ('Kaks Kuluunat, \u00dcks Raamat' / 'Two Crowns, One Ledger', ~125,000 souls across the Suur-Neva, Mere-Upe, Musta-J\u00f5gi, and Helme-Koski basin to Ria Sound \u2014 kits/kulanewa/PLAN.md): Finnic-Baltic Kulaneva-keel mercantile & foundry towns spanning all three cultural zones: (1) Kaarum-Linna Suurgild joint-stock merchant-banker syndicates, (2) Ilma-Kuluuna Talku-K\u00fcla egalitarian communes of The Uncrowned Bell, and (3) Suudme-Kaarum / Tooka-Hoov Rian-assimilated estuary towns (12 symmetric M+F 1K PBR tiers + 3 Named Heroes/PCs).",
+   "ancestry": {
+    "asian": [
+     0.35,
+     0.72
+    ],
+    "caucasian": [
+     0.22,
+     0.58
+    ],
+    "african": [
+     0.05,
+     0.25
+    ]
+   },
+   "skin": [
+    "#dfc09e",
+    "#cba177",
+    "#b68658",
+    "#9c6c42",
+    "#7d5133"
+   ],
+   "hair": [
+    "#1e1611",
+    "#332318",
+    "#4d3321",
+    "#6b472b",
+    "#8a5e36",
+    "#a87c44"
+   ],
+   "eyes": [
+    "#3b2414",
+    "#6b4722",
+    "#946b28",
+    "#4d6b3b",
+    "#396963",
+    "#486682",
+    "#727b86"
+   ],
+   "grey": 0.48,
+   "beard": 0.52,
+   "morph": {
+    "muscle": [
+     0.08,
+     0.58
+    ],
+    "weight": [
+     -0.12,
+     0.36
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01",
+     "fourstrandbraid",
+     "culturalibre_hair_02",
+     "Short_Hair_B",
+     "Low_Fade"
+    ],
+    "female": [
+     "braid01",
+     "fourstrandbraid",
+     "elvs_double_mh_braid",
+     "elvs_reverse_french_braid_bun",
+     "rehmanpolanski_hair_bun_brown",
+     "long01",
+     "ponytail01",
+     "bob02"
+    ]
+   },
+   "tiers": [
+    [
+     "karum_wharf_rigger",
+     0.11
+    ],
+    [
+     "karum_ampala_scribe",
+     0.09
+    ],
+    [
+     "karum_suurgild_syndic",
+     0.07
+    ],
+    [
+     "karum_pavise_captain",
+     0.08
+    ],
+    [
+     "ikki_talku_communard",
+     0.11
+    ],
+    [
+     "ikki_sampo_bellfounder",
+     0.09
+    ],
+    [
+     "ikki_vanem_elder",
+     0.07
+    ],
+    [
+     "ikki_maleva_pikeman",
+     0.09
+    ],
+    [
+     "suudme_tide_pilot",
+     0.09
+    ],
+    [
+     "suudme_clearing_broker",
+     0.07
+    ],
+    [
+     "suudme_kellakoda_cantor",
+     0.06
+    ],
+    [
+     "suudme_treaty_marine",
+     0.07
+    ],
+    [
+     "hero_suurgild_high_syndic",
+     0.0
+    ],
+    [
+     "hero_uncrowned_bell_marshal",
+     0.0
+    ],
+    [
+     "pc_suudme_treaty_envoy",
+     0.0
+    ]
+   ],
+   "tier_shares": {
+    "karum_wharf_rigger": 0.11,
+    "karum_ampala_scribe": 0.09,
+    "karum_suurgild_syndic": 0.07,
+    "karum_pavise_captain": 0.08,
+    "ikki_talku_communard": 0.11,
+    "ikki_sampo_bellfounder": 0.09,
+    "ikki_vanem_elder": 0.07,
+    "ikki_maleva_pikeman": 0.09,
+    "suudme_tide_pilot": 0.09,
+    "suudme_clearing_broker": 0.07,
+    "suudme_kellakoda_cantor": 0.06,
+    "suudme_treaty_marine": 0.07,
+    "hero_suurgild_high_syndic": 0.0,
+    "hero_uncrowned_bell_marshal": 0.0,
+    "pc_suudme_treaty_envoy": 0.0
+   },
+   "tier_labels": {
+    "karum_wharf_rigger": "Kaarum-Linna Kiyomizu Crane-Wharf Stevedore & Timber Raftsman",
+    "karum_ampala_scribe": "Suurgild 64-Sign Ampala-Kiri Clay-Envelope Notary & Raha Factor",
+    "karum_suurgild_syndic": "Kaarum-Linna Osakott Joint-Stock Merchant-Banker Alderman",
+    "karum_pavise_captain": "Suurgild Hired Keep-Guard & Willow-Pavise Captain",
+    "ikki_talku_communard": "Talku-K\u00fcla Zero-Usury Granary & Sanctuary Communard",
+    "ikki_sampo_bellfounder": "Sampo Dual-Wheel Valge-Vask Hydro-Forge & Kellakoda Bell-Founder",
+    "ikki_vanem_elder": "Ilma-Kuluuna Elected Vanem Lay-Elder of the Uncrowned Bell",
+    "ikki_maleva_pikeman": "MC-12 Uncrowned Bell Maleva Foundry Pikeman & Petardier",
+    "suudme_tide_pilot": "Tooka-Hoov Pontoon-Ward Boatman & Ria Sound Estuary Pilot",
+    "suudme_clearing_broker": "Suudme-Kaarum Bimetallic Paktong & Lapis-Silk Treaty Factor",
+    "suudme_kellakoda_cantor": "Suudme Bell-Mondop Liturgical Timekeeper & Truce Witness",
+    "suudme_treaty_marine": "Suudme-Kaarum Uktena-Crested Estuary Heavy Treaty Marine",
+    "hero_suurgild_high_syndic": "Alderman Lembit Merevaik \u00b7 Kaarum-Linna Suurgild High Syndic",
+    "hero_uncrowned_bell_marshal": "Vanem-Marshal Ilmar Raudkell (MC-12) \u00b7 Talku-K\u00fcla Uncrowned Bell",
+    "pc_suudme_treaty_envoy": "Aino Tooka-Vanem \u00b7 Suudme-Kaarum Bilingual Treaty Envoy (PC)"
+   },
+   "outfits": {
+    "male": {
+     "karum_wharf_rigger": {
+      "head": "kln_m_wharf_rigger_cap",
+      "torso": "kln_m_wharf_rigger_jerkin",
+      "gloves": "kln_m_wharf_rigger_mitts",
+      "legs": "kln_m_wharf_rigger_breeches",
+      "feet": "kln_m_wharf_rigger_boots",
+      "back": "kln_m_wharf_rigger_tackle",
+      "region": "karum",
+      "hold": {
+       "R": "kl_kalja_birch_tankard",
+       "L": "kl_raha_bark_draft_scroll"
+      }
+     },
+     "karum_ampala_scribe": {
+      "head": "kln_m_ampala_scribe_hat",
+      "torso": "kln_m_ampala_scribe_coat",
+      "gloves": "kln_m_ampala_scribe_cuffs",
+      "legs": "kln_m_ampala_scribe_trousers",
+      "feet": "kln_m_ampala_scribe_shoes",
+      "back": "kln_m_ampala_scribe_case",
+      "region": "karum",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_ampala_clay_tablet"
+      }
+     },
+     "karum_suurgild_syndic": {
+      "head": "kln_m_suurgild_syndic_kalpak",
+      "torso": "kln_m_suurgild_syndic_suba",
+      "gloves": "kln_m_suurgild_syndic_gloves",
+      "legs": "kln_m_suurgild_syndic_hose",
+      "feet": "kln_m_suurgild_syndic_boots",
+      "back": "kln_m_suurgild_syndic_mantle",
+      "region": "karum",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_raha_bark_draft_scroll"
+      },
+      "beard": "beard_s5_04_burgher_round"
+     },
+     "karum_pavise_captain": {
+      "head": "kln_m_pavise_captain_kettle",
+      "torso": "kln_m_pavise_captain_cuirass",
+      "gloves": "kln_m_pavise_captain_gauntlets",
+      "legs": "kln_m_pavise_captain_tassets",
+      "feet": "kln_m_pavise_captain_sabatons",
+      "back": "kln_m_pavise_captain_cape",
+      "region": "karum",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_pavise_shield"
+      }
+     },
+     "ikki_talku_communard": {
+      "head": "kln_m_talku_communard_cowl",
+      "torso": "kln_m_talku_communard_vammus",
+      "gloves": "kln_m_talku_communard_wraps",
+      "legs": "kln_m_talku_communard_hakama",
+      "feet": "kln_m_talku_communard_boots",
+      "back": "kln_m_talku_communard_hod",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_smoked_lamprey_rye_board",
+       "L": "kl_ampala_clay_tablet"
+      }
+     },
+     "ikki_sampo_bellfounder": {
+      "head": "kln_m_sampo_founder_cap",
+      "torso": "kln_m_sampo_founder_apron",
+      "gloves": "kln_m_sampo_founder_gauntlets",
+      "legs": "kln_m_sampo_founder_trews",
+      "feet": "kln_m_sampo_founder_boots",
+      "back": "kln_m_sampo_founder_mold",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_ikki_foundry_petard",
+       "L": "kur_ikki_buckler"
+      },
+      "beard": "beard_s4_04_square_spade"
+     },
+     "ikki_vanem_elder": {
+      "head": "kln_m_vanem_elder_mitre",
+      "torso": "kln_m_vanem_elder_robe",
+      "gloves": "kln_m_vanem_elder_cuffs",
+      "legs": "kln_m_vanem_elder_trousers",
+      "feet": "kln_m_vanem_elder_boots",
+      "back": "kln_m_vanem_elder_cloak",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell",
+       "L": "kl_raha_bark_draft_scroll"
+      },
+      "beard": "beard_s4_08_long_patriarch"
+     },
+     "ikki_maleva_pikeman": {
+      "head": "kln_m_maleva_pikeman_jingasa",
+      "torso": "kln_m_maleva_pikeman_brigandine",
+      "gloves": "kln_m_maleva_pikeman_kote",
+      "legs": "kln_m_maleva_pikeman_kusazuri",
+      "feet": "kln_m_maleva_pikeman_greaves",
+      "back": "kln_m_maleva_pikeman_sashimono",
+      "region": "ikki",
+      "hold": {
+       "R": "kur_ikki_naginata",
+       "L": "kur_ikki_tate_shield"
+      }
+     },
+     "suudme_tide_pilot": {
+      "head": "kln_m_tide_pilot_hat",
+      "torso": "kln_m_tide_pilot_jacket",
+      "gloves": "kln_m_tide_pilot_bracers",
+      "legs": "kln_m_tide_pilot_breeches",
+      "feet": "kln_m_tide_pilot_boots",
+      "back": "kln_m_tide_pilot_coil",
+      "region": "suudme",
+      "hold": {
+       "R": "kur_suud_spear",
+       "L": "kl_suudme_uktena_lantern"
+      }
+     },
+     "suudme_clearing_broker": {
+      "head": "kln_m_clearing_broker_mondop",
+      "torso": "kln_m_clearing_broker_kaftan",
+      "gloves": "kln_m_clearing_broker_cuffs",
+      "legs": "kln_m_clearing_broker_sampot_trews",
+      "feet": "kln_m_clearing_broker_boots",
+      "back": "kln_m_clearing_broker_coffer",
+      "region": "suudme",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_ampala_clay_tablet"
+      },
+      "beard": "beard_s1_07_babylonian_curls"
+     },
+     "suudme_kellakoda_cantor": {
+      "head": "kln_m_kellakoda_cantor_crown",
+      "torso": "kln_m_kellakoda_cantor_vestment",
+      "gloves": "kln_m_kellakoda_cantor_bangles",
+      "legs": "kln_m_kellakoda_cantor_robeskirt",
+      "feet": "kln_m_kellakoda_cantor_shoes",
+      "back": "kln_m_kellakoda_cantor_mantle",
+      "region": "suudme",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell",
+       "L": "kl_suudme_uktena_lantern"
+      }
+     },
+     "suudme_treaty_marine": {
+      "head": "kln_m_treaty_marine_casque",
+      "torso": "kln_m_treaty_marine_cuirass",
+      "gloves": "kln_m_treaty_marine_gauntlets",
+      "legs": "kln_m_treaty_marine_tassets",
+      "feet": "kln_m_treaty_marine_sabatons",
+      "back": "kln_m_treaty_marine_cloak",
+      "region": "suudme",
+      "hold": {
+       "R": "kur_suud_dha_sword",
+       "L": "kur_suud_rectangular_shield"
+      }
+     },
+     "hero_suurgild_high_syndic": {
+      "head": "kln_m_suurgild_syndic_kalpak",
+      "torso": "kln_m_suurgild_syndic_suba",
+      "gloves": "kln_m_pavise_captain_gauntlets",
+      "legs": "kln_m_suurgild_syndic_hose",
+      "feet": "kln_m_suurgild_syndic_boots",
+      "back": "kln_m_suurgild_syndic_mantle",
+      "region": "karum",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      },
+      "beard": "beard_s5_03_french_fork"
+     },
+     "hero_uncrowned_bell_marshal": {
+      "head": "kln_m_maleva_pikeman_jingasa",
+      "torso": "kln_m_maleva_pikeman_brigandine",
+      "gloves": "kln_m_sampo_founder_gauntlets",
+      "legs": "kln_m_maleva_pikeman_kusazuri",
+      "feet": "kln_m_maleva_pikeman_greaves",
+      "back": "kln_m_vanem_elder_cloak",
+      "region": "ikki",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "kur_ikki_katana",
+       "L": "kur_ikki_katana_scabbard"
+      },
+      "beard": "beard_s4_03_sharp_ducktail"
+     },
+     "pc_suudme_treaty_envoy": {
+      "head": "kln_m_clearing_broker_mondop",
+      "torso": "kln_m_clearing_broker_kaftan",
+      "gloves": "kln_m_treaty_marine_gauntlets",
+      "legs": "kln_m_treaty_marine_tassets",
+      "feet": "kln_m_clearing_broker_boots",
+      "back": "kln_m_kellakoda_cantor_mantle",
+      "region": "suudme",
+      "role": "pc",
+      "char_type": "pc",
+      "hold": {
+       "R": "kur_suud_dha_sword",
+       "L": "kur_suud_dha_scabbard"
+      }
+     }
+    },
+    "female": {
+     "karum_wharf_rigger": {
+      "head": "kln_f_wharf_rigger_cap",
+      "torso": "kln_f_wharf_rigger_jerkin",
+      "gloves": "kln_f_wharf_rigger_mitts",
+      "legs": "kln_f_wharf_rigger_breeches",
+      "feet": "kln_f_wharf_rigger_boots",
+      "back": "kln_f_wharf_rigger_tackle",
+      "region": "karum",
+      "hold": {
+       "R": "kl_smoked_lamprey_rye_board",
+       "L": "kl_raha_bark_draft_scroll"
+      }
+     },
+     "karum_ampala_scribe": {
+      "head": "kln_f_ampala_scribe_hat",
+      "torso": "kln_f_ampala_scribe_coat",
+      "gloves": "kln_f_ampala_scribe_cuffs",
+      "legs": "kln_f_ampala_scribe_trousers",
+      "feet": "kln_f_ampala_scribe_shoes",
+      "back": "kln_f_ampala_scribe_case",
+      "region": "karum",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_ampala_clay_tablet"
+      }
+     },
+     "karum_suurgild_syndic": {
+      "head": "kln_f_suurgild_syndic_kalpak",
+      "torso": "kln_f_suurgild_syndic_suba",
+      "gloves": "kln_f_suurgild_syndic_gloves",
+      "legs": "kln_f_suurgild_syndic_hose",
+      "feet": "kln_f_suurgild_syndic_boots",
+      "back": "kln_f_suurgild_syndic_mantle",
+      "region": "karum",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_raha_bark_draft_scroll"
+      }
+     },
+     "karum_pavise_captain": {
+      "head": "kln_f_pavise_captain_kettle",
+      "torso": "kln_f_pavise_captain_cuirass",
+      "gloves": "kln_f_pavise_captain_gauntlets",
+      "legs": "kln_f_pavise_captain_tassets",
+      "feet": "kln_f_pavise_captain_sabatons",
+      "back": "kln_f_pavise_captain_cape",
+      "region": "karum",
+      "hold": {
+       "R": "kur_rep_glaive",
+       "L": "kur_rep_pavise_shield"
+      }
+     },
+     "ikki_talku_communard": {
+      "head": "kln_f_talku_communard_cowl",
+      "torso": "kln_f_talku_communard_vammus",
+      "gloves": "kln_f_talku_communard_wraps",
+      "legs": "kln_f_talku_communard_hakama",
+      "feet": "kln_f_talku_communard_boots",
+      "back": "kln_f_talku_communard_hod",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_kalja_birch_tankard",
+       "L": "kl_ampala_clay_tablet"
+      }
+     },
+     "ikki_sampo_bellfounder": {
+      "head": "kln_f_sampo_founder_cap",
+      "torso": "kln_f_sampo_founder_apron",
+      "gloves": "kln_f_sampo_founder_gauntlets",
+      "legs": "kln_f_sampo_founder_trews",
+      "feet": "kln_f_sampo_founder_boots",
+      "back": "kln_f_sampo_founder_mold",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_ikki_foundry_petard",
+       "L": "kur_ikki_buckler"
+      }
+     },
+     "ikki_vanem_elder": {
+      "head": "kln_f_vanem_elder_mitre",
+      "torso": "kln_f_vanem_elder_robe",
+      "gloves": "kln_f_vanem_elder_cuffs",
+      "legs": "kln_f_vanem_elder_trousers",
+      "feet": "kln_f_vanem_elder_boots",
+      "back": "kln_f_vanem_elder_cloak",
+      "region": "ikki",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell",
+       "L": "kl_raha_bark_draft_scroll"
+      }
+     },
+     "ikki_maleva_pikeman": {
+      "head": "kln_f_maleva_pikeman_jingasa",
+      "torso": "kln_f_maleva_pikeman_brigandine",
+      "gloves": "kln_f_maleva_pikeman_kote",
+      "legs": "kln_f_maleva_pikeman_kusazuri",
+      "feet": "kln_f_maleva_pikeman_greaves",
+      "back": "kln_f_maleva_pikeman_sashimono",
+      "region": "ikki",
+      "hold": {
+       "R": "kur_ikki_yari",
+       "L": "kur_ikki_tate_shield"
+      }
+     },
+     "suudme_tide_pilot": {
+      "head": "kln_f_tide_pilot_hat",
+      "torso": "kln_f_tide_pilot_jacket",
+      "gloves": "kln_f_tide_pilot_bracers",
+      "legs": "kln_f_tide_pilot_breeches",
+      "feet": "kln_f_tide_pilot_boots",
+      "back": "kln_f_tide_pilot_coil",
+      "region": "suudme",
+      "hold": {
+       "R": "kur_suud_spear",
+       "L": "kl_suudme_uktena_lantern"
+      }
+     },
+     "suudme_clearing_broker": {
+      "head": "kln_f_clearing_broker_mondop",
+      "torso": "kln_f_clearing_broker_kaftan",
+      "gloves": "kln_f_clearing_broker_cuffs",
+      "legs": "kln_f_clearing_broker_sampot_trews",
+      "feet": "kln_f_clearing_broker_boots",
+      "back": "kln_f_clearing_broker_coffer",
+      "region": "suudme",
+      "hold": {
+       "R": "kl_suurgild_amber_balance",
+       "L": "kl_ampala_clay_tablet"
+      }
+     },
+     "suudme_kellakoda_cantor": {
+      "head": "kln_f_kellakoda_cantor_crown",
+      "torso": "kln_f_kellakoda_cantor_vestment",
+      "gloves": "kln_f_kellakoda_cantor_bangles",
+      "legs": "kln_f_kellakoda_cantor_robeskirt",
+      "feet": "kln_f_kellakoda_cantor_shoes",
+      "back": "kln_f_kellakoda_cantor_mantle",
+      "region": "suudme",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell",
+       "L": "kl_suudme_uktena_lantern"
+      }
+     },
+     "suudme_treaty_marine": {
+      "head": "kln_f_treaty_marine_casque",
+      "torso": "kln_f_treaty_marine_cuirass",
+      "gloves": "kln_f_treaty_marine_gauntlets",
+      "legs": "kln_f_treaty_marine_tassets",
+      "feet": "kln_f_treaty_marine_sabatons",
+      "back": "kln_f_treaty_marine_cloak",
+      "region": "suudme",
+      "hold": {
+       "R": "kur_suud_dha_sword",
+       "L": "kur_suud_curved_shield"
+      }
+     },
+     "hero_suurgild_high_syndic": {
+      "head": "kln_f_suurgild_syndic_kalpak",
+      "torso": "kln_f_suurgild_syndic_suba",
+      "gloves": "kln_f_pavise_captain_gauntlets",
+      "legs": "kln_f_suurgild_syndic_hose",
+      "feet": "kln_f_suurgild_syndic_boots",
+      "back": "kln_f_suurgild_syndic_mantle",
+      "region": "karum",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "kur_rep_longsword",
+       "L": "kur_rep_longsword_scabbard"
+      }
+     },
+     "hero_uncrowned_bell_marshal": {
+      "head": "kln_f_maleva_pikeman_jingasa",
+      "torso": "kln_f_maleva_pikeman_brigandine",
+      "gloves": "kln_f_sampo_founder_gauntlets",
+      "legs": "kln_f_maleva_pikeman_kusazuri",
+      "feet": "kln_f_maleva_pikeman_greaves",
+      "back": "kln_f_vanem_elder_cloak",
+      "region": "ikki",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "kur_ikki_katana",
+       "L": "kur_ikki_katana_scabbard"
+      }
+     },
+     "pc_suudme_treaty_envoy": {
+      "head": "kln_f_clearing_broker_mondop",
+      "torso": "kln_f_clearing_broker_kaftan",
+      "gloves": "kln_f_treaty_marine_gauntlets",
+      "legs": "kln_f_treaty_marine_tassets",
+      "feet": "kln_f_clearing_broker_boots",
+      "back": "kln_f_kellakoda_cantor_mantle",
+      "region": "suudme",
+      "role": "pc",
+      "char_type": "pc",
+      "hold": {
+       "R": "kur_suud_dha_sword",
+       "L": "kur_suud_dha_scabbard"
+      }
+     }
+    }
+   },
+   "named_characters": [
+    {
+     "id": "kulanewa_suurgild_high_syndic",
+     "name": "Alderman Lembit Merevaik (Suurgild High Syndic)",
+     "title": "Kaarum-Linna Suurgild \u00b7 High Syndic of the Osakott Clearing-House",
+     "char_type": "important_npc",
+     "role": "important_npc",
+     "people": "kulanewa",
+     "tier": "hero_suurgild_high_syndic",
+     "region": "karum",
+     "body": "mpfb_male",
+     "sex": "m",
+     "seed": 8101,
+     "ancestry": {
+      "asian": 0.45,
+      "caucasian": 0.48,
+      "african": 0.07
+     },
+     "skin": "#cba177",
+     "hair": "short02",
+     "hair_color": "#4d3321",
+     "eye_color": "#486682",
+     "beard": "beard_s5_03_french_fork",
+     "morph": {
+      "height": 0.16,
+      "muscle": 0.28,
+      "weight": 0.18,
+      "age": 0.38
+     },
+     "outfit": {
+      "head": "kln_m_suurgild_syndic_kalpak",
+      "torso": "kln_m_suurgild_syndic_suba",
+      "gloves": "kln_m_pavise_captain_gauntlets",
+      "legs": "kln_m_suurgild_syndic_hose",
+      "feet": "kln_m_suurgild_syndic_boots",
+      "back": "kln_m_suurgild_syndic_mantle"
+     },
+     "hold": {
+      "R": "kur_rep_longsword",
+      "L": "kur_rep_longsword_scabbard"
+     }
+    },
+    {
+     "id": "kulanewa_uncrowned_bell_marshal",
+     "name": "Vanem-Marshal Ilmar Raudkell (MC-12 \u00b7 The Uncrowned Bell)",
+     "title": "Talku-K\u00fcla Covenant-Communes \u00b7 Elected Vanem Marshal of the Maleva",
+     "char_type": "important_npc",
+     "role": "important_npc",
+     "people": "kulanewa",
+     "tier": "hero_uncrowned_bell_marshal",
+     "region": "ikki",
+     "body": "mpfb_male",
+     "sex": "m",
+     "seed": 8122,
+     "ancestry": {
+      "asian": 0.58,
+      "caucasian": 0.35,
+      "african": 0.07
+     },
+     "skin": "#b68658",
+     "hair": "ponytail01",
+     "hair_color": "#241811",
+     "eye_color": "#727b86",
+     "beard": "beard_s4_03_sharp_ducktail",
+     "morph": {
+      "height": 0.22,
+      "muscle": 0.56,
+      "weight": 0.12,
+      "age": 0.3
+     },
+     "outfit": {
+      "head": "kln_m_maleva_pikeman_jingasa",
+      "torso": "kln_m_maleva_pikeman_brigandine",
+      "gloves": "kln_m_sampo_founder_gauntlets",
+      "legs": "kln_m_maleva_pikeman_kusazuri",
+      "feet": "kln_m_maleva_pikeman_greaves",
+      "back": "kln_m_vanem_elder_cloak"
+     },
+     "hold": {
+      "R": "kur_ikki_katana",
+      "L": "kur_ikki_katana_scabbard"
+     }
+    },
+    {
+     "id": "pc_suudme_treaty_envoy",
+     "name": "Aino Tooka-Vanem (Suudme-Kaarum Treaty Envoy)",
+     "title": "Suudme-Kaarum & Tooka-Hoov \u00b7 Bilingual Finnic-Rian Treaty Factor (PC)",
+     "char_type": "pc",
+     "role": "pc",
+     "people": "kulanewa",
+     "tier": "pc_suudme_treaty_envoy",
+     "region": "suudme",
+     "body": "mpfb_female",
+     "sex": "f",
+     "seed": 8143,
+     "ancestry": {
+      "asian": 0.46,
+      "caucasian": 0.28,
+      "african": 0.26
+     },
+     "skin": "#9c6c42",
+     "hair": "elvs_reverse_french_braid_bun",
+     "hair_color": "#332318",
+     "eye_color": "#396963",
+     "beard": null,
+     "morph": {
+      "height": 0.08,
+      "muscle": 0.32,
+      "weight": -0.06,
+      "age": 0.12
+     },
+     "outfit": {
+      "head": "kln_f_clearing_broker_mondop",
+      "torso": "kln_f_clearing_broker_kaftan",
+      "gloves": "kln_f_treaty_marine_gauntlets",
+      "legs": "kln_f_treaty_marine_tassets",
+      "feet": "kln_f_clearing_broker_boots",
+      "back": "kln_f_kellakoda_cantor_mantle"
+     },
+     "hold": {
+      "R": "kur_suud_dha_sword",
+      "L": "kur_suud_dha_scabbard"
+     }
+    }
+   ]
   },
   {
    "id": "lizardmen",

@@ -22,6 +22,7 @@ const KIT_GLBS := [
 	"res://data/coyote/coyote_outlands_trailside_kit.glb",
 	"res://data/korona/cluster3_trailside_kit.glb",
 	"res://data/korona/korona_carnivore_traps.glb",
+	"res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -744,6 +745,61 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Neurotoxic Numbthorn Stinger Blossom",
 		"lore": "Five barbed violet bracts clamp inward as a hollow obsidian-hard style thrusts upward with paralytic numbthorn sap.",
 	},
+	# --- Ash Nomads / Andarū, Dzagh-Vardzi & Kulanewa (9) ---
+	"AshNomad_NazcaBeetleWayCairn": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "slope", "prompt": "Read Step-Fret Beetle Way-Cairn",
+		"title": "Ash Nomad Staghorn Carapace & Triskele Way-Cairn",
+		"lore": "Stacked Throne basalt boulders crowned by a lacquered staghorn beetle carapace and painted Nazca step-fret direction board.",
+	},
+	"AshNomad_ChitinAshScreenCamp": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.48, 0.18), "prompt": "Shelter Behind Chitin Ash-Screen",
+		"title": "Ash Nomad Chitin Windbreak & Grub-Wine Hearth",
+		"lore": "Three curved chitin scute panels lashed against stinging cinder-drift around a glowing basalt ember bowl and sealed grub-wine carboy.",
+	},
+	"Andaru_GasGiantFumeShrine": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.98, 0.84, 0.28), "prompt": "Venerate Lesser-Throne Fume Shrine",
+		"title": "Andarū Columnar Basalt & Electrum Ring Shrine",
+		"lore": "Hexagonal volcanic basalt altar ringed by obsidian prisms and an electrum planetary hoop honoring the banded Gas-Giant overhead.",
+	},
+	"Dzagh_SkyBridgeDuelStela": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Chivalric Sky-Bridge Stela",
+		"title": "Dzagh-Vardzi Ablaq & Verdigris Duel Stela",
+		"lore": "Apricot-tuff and charcoal-basalt stele capped by a twelve-pleat verdigris gumbat hood recording cliff-bridge single combats and nephrite weregild oaths.",
+	},
+	"Dzagh_AblaqNephriteCrossSpring": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Drink from Nephrite Cross-Spring",
+		"title": "Dzagh-Vardzi Polychrome Ablaq & Nephrite Spring",
+		"lore": "Cold mountain snowmelt spouting from a cast tin-bronze pipe into an emerald-nephrite basin beneath a carved Bolnisi cross-medallion.",
+	},
+	"Dzagh_KoshkiRopewayPost": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Koshki Cable Basket Post",
+		"title": "Dzagh-Vardzi Koshki Cliff-Ropeway Anchor Post",
+		"lore": "Battered masonry tower-stanchion carrying a bronze pulley sheave and woven wicker supply basket above the Crookwash abyss.",
+	},
+	"Kulanewa_KarumAmpalaBoundaryStone": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Suurgild Ampala-Kiri Charter Stone",
+		"title": "Kulanewa Karum Ampala-Kiri Boundary Stone",
+		"lore": "Pale Baltic limestone and lapis-glazed brick plinth inscribed in sixty-four-sign ampala-kiri commercial law and topped by a Baltic amber orb.",
+	},
+	"Kulanewa_IkkiUncrownedBellPost": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Strike Uncrowned Valge-Vask Bell",
+		"title": "Kulanewa Ikki Uncrowned Covenant Bell-Post",
+		"lore": "Twin bog-oak posts suspending a flat-sheared crownless valge-vask bell — sworn witness that no king wears a crown over the Kulanewa clearing.",
+	},
+	"Kulanewa_SuudmeGlazedTidePylon": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.96, 0.74, 0.26), "prompt": "Check Suudme Glazed Tide-Dial",
+		"title": "Kulanewa Suudme Lapis-Glazed Tide & Clearing Pylon",
+		"lore": "Octagonal Babylonian lapis-and-turquoise glazed brick beacon banded in paktong collars with an ampala-kiri estuary tide-dial.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1096,6 +1152,22 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		return "Locus_PipelineExpansionLoopAndGauge" if kind == "waystation-oasis" else "Locus_WildcatLeaseBoundaryObelisk"
 	if culture.contains("yuni") or reg.contains("yuni") or reg.contains("verge"):
 		return "Yuni_QanatMotherWellAndWindcatcher" if kind == "waystation-oasis" else "Yuni_GateStencilMilestoneAndArcPost"
+	if culture.contains("andaru") or reg.contains("andaru") or reg.contains("throne"):
+		return "Andaru_GasGiantFumeShrine"
+	if culture.contains("ashnomad") or culture.contains("ash_nomad") or culture.contains("ash-nomad") or reg.contains("ash-nomad") or reg.contains("ash_nomad"):
+		return "AshNomad_ChitinAshScreenCamp" if kind == "waystation-oasis" else "AshNomad_NazcaBeetleWayCairn"
+	if culture.contains("dzagh") or culture.contains("vardzi") or reg.contains("dzagh") or reg.contains("vardzi"):
+		if kind == "waystation-oasis" or role == "spring":
+			return "Dzagh_AblaqNephriteCrossSpring"
+		if role == "ropeway" or kind == "toll-gate":
+			return "Dzagh_KoshkiRopewayPost"
+		return "Dzagh_SkyBridgeDuelStela"
+	if culture.contains("kulanewa") or culture.contains("kuruneva") or reg.contains("kulanewa") or reg.contains("kuruneva"):
+		if role == "tide" or kind == "beacon":
+			return "Kulanewa_SuudmeGlazedTidePylon"
+		if kind == "shrine" or role == "bell":
+			return "Kulanewa_IkkiUncrownedBellPost"
+		return "Kulanewa_KarumAmpalaBoundaryStone"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1234,6 +1306,12 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 			pool = ["FreeClans_NineClanBoundaryPillar", "Ardent_TolboothDuelingRing", "Vaktberg_ScreamerAbatisAndHorn"]
 		elif rlow.contains("dilihan") or rlow.contains("cut") or rlow.contains("iziz"):
 			pool = ["Cut_HyperbambooCampSet", "PortVisas_BreachedCraneAndListeningHorn"]
+		elif rlow.contains("andaru") or rlow.contains("ash"):
+			pool = ["AshNomad_NazcaBeetleWayCairn", "AshNomad_ChitinAshScreenCamp", "Andaru_GasGiantFumeShrine"]
+		elif rlow.contains("dzagh") or rlow.contains("vardzi"):
+			pool = ["Dzagh_SkyBridgeDuelStela", "Dzagh_AblaqNephriteCrossSpring", "Dzagh_KoshkiRopewayPost"]
+		elif rlow.contains("kulanewa") or rlow.contains("kuruneva"):
+			pool = ["Kulanewa_KarumAmpalaBoundaryStone", "Kulanewa_IkkiUncrownedBellPost", "Kulanewa_SuudmeGlazedTidePylon"]
 		else:
 			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]
 

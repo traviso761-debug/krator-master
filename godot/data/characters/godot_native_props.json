@@ -186,6 +186,466 @@
    "godot_native": true
   },
   {
+   "label": "Ash-Nomad Lacquered Beetle-Chitin & Gold Goblet of Crimson Grub-Wine",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.116,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_grub_wine_goblet",
+   "name": "Ash-Nomad Lacquered Beetle-Chitin & Gold Goblet of Crimson Grub-Wine",
+   "glb": "pieces/props/ash_grub_wine_goblet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Smoked Six-Legged Runner Meat & Pyre-Herb Skewer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.238,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_smoked_runner_skewer",
+   "name": "Ash-Nomad Smoked Six-Legged Runner Meat & Pyre-Herb Skewer",
+   "glb": "pieces/props/ash_smoked_runner_skewer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Nazca Step-Fret Red-Clay Bowl of Pickled Runner Eggs",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.038,
+    0.082,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_pickled_egg_bowl",
+   "name": "Ash-Nomad Nazca Step-Fret Red-Clay Bowl of Pickled Runner Eggs",
+   "glb": "pieces/props/ash_pickled_egg_bowl.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Andaru Scarab-Chitin & Electrum Bioluminescent Cagebulb Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.084,
+    0.055,
+    0.3
+   ],
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "andaru_cagebulb_lantern",
+   "name": "Andaru Scarab-Chitin & Electrum Bioluminescent Cagebulb Lantern",
+   "glb": "pieces/props/andaru_cagebulb_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Blackened-Iron & Brass Gas-Giant Banded-Orb Incense Censer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_gas_giant_censer",
+   "name": "Ash-Nomad Blackened-Iron & Brass Gas-Giant Banded-Orb Incense Censer",
+   "glb": "pieces/props/ash_gas_giant_censer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Carved Beetle-Scute & Bone Herd-Counting Tally Board",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Tally_0": "ash_chitin_herd_tally_peg"
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_chitin_tally_board",
+   "name": "Ash-Nomad Carved Beetle-Scute & Bone Herd-Counting Tally Board",
+   "glb": "pieces/props/ash_chitin_tally_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Andaru Plume-Reader's Obsidian & Electrum Aneroid Barometer Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.22,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.315
+   ],
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "andaru_plume_barometer_staff",
+   "name": "Andaru Plume-Reader's Obsidian & Electrum Aneroid Barometer Staff",
+   "glb": "pieces/props/andaru_plume_barometer_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Staghorn-Beetle & Millipede Chitin Drover's Goad Crook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.22,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.9,
+    1.27
+   ],
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_beetle_goad_crook",
+   "name": "Ash-Nomad Staghorn-Beetle & Millipede Chitin Drover's Goad Crook",
+   "glb": "pieces/props/ash_beetle_goad_crook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Heirloom Kartvelian Silver-Niello & Nephrite-Pommel Khmali Broadsword",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "sword",
+   "blade": [
+    0.085,
+    0.865
+   ],
+   "sheath": "dv_broadsword_nephrite_scabbard",
+   "id": "dv_silver_chased_broadsword",
+   "name": "Heirloom Kartvelian Silver-Niello & Nephrite-Pommel Khmali Broadsword",
+   "glb": "pieces/props/dv_silver_chased_broadsword.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson-Leather, Gilt-Skarn & Sawn-Nephrite Broadsword Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "for_weapon": "dv_silver_chased_broadsword",
+   "id": "dv_broadsword_nephrite_scabbard",
+   "name": "Crimson-Leather, Gilt-Skarn & Sawn-Nephrite Broadsword Scabbard",
+   "glb": "pieces/props/dv_broadsword_nephrite_scabbard.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Caucasian Bronze & Magnetite Buckler w/ Cabochon Nephrite Boss",
+   "slot": "shield",
+   "hand": "L",
+   "kind": "shield",
+   "low_turn": 90,
+   "id": "dv_nephrite_bossed_buckler",
+   "name": "Caucasian Bronze & Magnetite Buckler w/ Cabochon Nephrite Boss",
+   "glb": "pieces/props/dv_nephrite_bossed_buckler.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Akhtamar Ablaq, Magnetite & Nephrite-Cross Heirloom Kite Shield",
+   "slot": "shield",
+   "hand": "L",
+   "kind": "shield",
+   "low_turn": 90,
+   "id": "dv_magnetite_heirloom_kite_shield",
+   "name": "Akhtamar Ablaq, Magnetite & Nephrite-Cross Heirloom Kite Shield",
+   "glb": "pieces/props/dv_magnetite_heirloom_kite_shield.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Red-Cypress & Tin-Bronze Sky-Bridge Dueling Lance w/ Silk Pennant",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "spear",
+   "blade": [
+    1.18,
+    1.62
+   ],
+   "support": [
+    0.0,
+    -0.32,
+    0.0,
+    0.0,
+    0.36,
+    0.0
+   ],
+   "id": "dv_skybridge_dueling_lance",
+   "name": "Red-Cypress & Tin-Bronze Sky-Bridge Dueling Lance w/ Silk Pennant",
+   "glb": "pieces/props/dv_skybridge_dueling_lance.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Dzagh-Mep'e Golden-Skarn & Magnetite-Banded Royal Flanged Mace",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "mace",
+   "blade": [
+    0.35,
+    0.585
+   ],
+   "id": "dv_skarn_flanged_mace",
+   "name": "Dzagh-Mep'e Golden-Skarn & Magnetite-Banded Royal Flanged Mace",
+   "glb": "pieces/props/dv_skarn_flanged_mace.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Archaic Composite Gorge-Ibex Horn & Red-Cypress Recurve Bow",
+   "slot": "hand",
+   "hand": "L",
+   "both": true,
+   "kind": "bow",
+   "arrow_arm": 1.65,
+   "arrow": "dv_gorge_arrow",
+   "string": [
+    0.0,
+    0.62,
+    -0.095,
+    0.0,
+    -0.62,
+    -0.095
+   ],
+   "id": "dv_gorge_ibex_horn_bow",
+   "name": "Archaic Composite Gorge-Ibex Horn & Red-Cypress Recurve Bow",
+   "glb": "pieces/props/dv_gorge_ibex_horn_bow.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Red-Cypress & Tin-Bronze Fletched Gorge Arrow",
+   "hand": "R",
+   "kind": "arrow",
+   "length": 0.78,
+   "for_weapon": "dv_gorge_ibex_horn_bow",
+   "id": "dv_gorge_arrow",
+   "name": "Red-Cypress & Tin-Bronze Fletched Gorge Arrow",
+   "glb": "pieces/props/dv_gorge_arrow.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Silver-Filigree, Ibex-Horn & Nephrite Caucasian Kindjal Dagger",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "dagger",
+   "blade": [
+    0.066,
+    0.425
+   ],
+   "id": "dv_kindjal_dagger",
+   "name": "Silver-Filigree, Ibex-Horn & Nephrite Caucasian Kindjal Dagger",
+   "glb": "pieces/props/dv_kindjal_dagger.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Ashugh-Gmiri Red-Cypress & Silver-Strung Three-String Panduri Lute",
+   "slot": "hand",
+   "hand": "L",
+   "kind": "tool",
+   "id": "dv_panduri_lute",
+   "name": "Ashugh-Gmiri Red-Cypress & Silver-Strung Three-String Panduri Lute",
+   "glb": "pieces/props/dv_panduri_lute.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Silver-and-Nephrite Khantsi Horn of Century-Buried Mep'e-Qvevri Brandy",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "cup",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.14,
+    0.025
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "id": "dv_mepe_qvevri_horn_cup",
+   "name": "Silver-and-Nephrite Khantsi Horn of Century-Buried Mep'e-Qvevri Brandy",
+   "glb": "pieces/props/dv_mepe_qvevri_horn_cup.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Sunny-Wall Apricot-Badagi & Walnut Churchkhela on Shotis Puri Skewer",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "food",
+   "point": [
+    0.0,
+    0.215,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "id": "dv_apricot_walnut_churchkhela",
+   "name": "Sunny-Wall Apricot-Badagi & Walnut Churchkhela on Shotis Puri Skewer",
+   "glb": "pieces/props/dv_apricot_walnut_churchkhela.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Sawn Polished Emerald-Nephrite Weregild Tally-Slab & Skarn Clasp",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Slab_0": "nephrite_tally_counterplate"
+   },
+   "id": "dv_nephrite_weregild_slab",
+   "name": "Sawn Polished Emerald-Nephrite Weregild Tally-Slab & Skarn Clasp",
+   "glb": "pieces/props/dv_nephrite_weregild_slab.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "godot_native": true
+  },
+  {
    "id": "msh_eternian_naginata",
    "label": "Eternian Naginata",
    "hand": "R",
@@ -448,6 +908,188 @@
    ],
    "id": "etno_archon_sarcophagus_cleaver",
    "glb": "pieces/props/etno_archon_sarcophagus_cleaver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kulanewa 64-Sign Ampala-Kiri Cylinder-Sealed Clay Contract Envelope & Case",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Tablet_0": "ampala_inner_tablet"
+   },
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
+   "id": "kl_ampala_clay_tablet",
+   "name": "Kulanewa 64-Sign Ampala-Kiri Cylinder-Sealed Clay Contract Envelope & Case",
+   "glb": "pieces/props/kl_ampala_clay_tablet.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Kulanewa Birch-Bark Raha Exchange Draft Scroll, Amber Seal & Paktong Stylus",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
+   "id": "kl_raha_bark_draft_scroll",
+   "name": "Kulanewa Birch-Bark Raha Exchange Draft Scroll, Amber Seal & Paktong Stylus",
+   "glb": "pieces/props/kl_raha_bark_draft_scroll.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Suurgild Paktong & Baltic-Amber Assay Balance Beam",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.095,
+    "l2": 0.085
+   },
+   "subset": "Kulanewa \u2014 Karum Civic & Trade",
+   "id": "kl_suurgild_amber_balance",
+   "name": "Suurgild Paktong & Baltic-Amber Assay Balance Beam",
+   "glb": "pieces/props/kl_suurgild_amber_balance.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Talku-K\u00fcla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "subset": "Kulanewa \u2014 Ikki Communes",
+   "id": "kl_ikki_uncrowned_bell",
+   "name": "Talku-K\u00fcla Valge-Vask Uncrowned Covenant Muster Hand-Bell",
+   "glb": "pieces/props/kl_ikki_uncrowned_bell.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "MC-12 Uncrowned Bell Hooped Cast-Bronze Foundry Petard",
+   "hand": "R",
+   "kind": "mace",
+   "subkind": "tool",
+   "blade": [
+    0.08,
+    0.295
+   ],
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.085,
+    "l2": 0.095
+   },
+   "subset": "Kulanewa \u2014 Ikki Communes",
+   "id": "kl_ikki_foundry_petard",
+   "name": "MC-12 Uncrowned Bell Hooped Cast-Bronze Foundry Petard",
+   "glb": "pieces/props/kl_ikki_foundry_petard.glb",
+   "grip": "fist",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Coopered Karelian Birch & Paktong-Hooped Kalja Malt-Beer Tankard",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.114,
+    0.074
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "subset": "Kulanewa \u2014 Civic & Tavern",
+   "id": "kl_kalja_birch_tankard",
+   "name": "Coopered Karelian Birch & Paktong-Hooped Kalja Malt-Beer Tankard",
+   "glb": "pieces/props/kl_kalja_birch_tankard.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Smoked Suur-Neva River-Lamprey & Dark Rye Karask on Alder Trencher",
+   "hand": "R",
+   "kind": "food",
+   "grip": "flat",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.028,
+    0.192
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "subset": "Kulanewa \u2014 Civic & Tavern",
+   "id": "kl_smoked_lamprey_rye_board",
+   "name": "Smoked Suur-Neva River-Lamprey & Dark Rye Karask on Alder Trencher",
+   "glb": "pieces/props/kl_smoked_lamprey_rye_board.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
+   "godot_native": true
+  },
+  {
+   "label": "Suudme-Kaarum Bimetallic Paktong, Lapis-Glaze & Uktena Wharf Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.08,
+    0.06,
+    0.25
+   ],
+   "subset": "Kulanewa \u2014 Suudme Estuary",
+   "id": "kl_suudme_uktena_lantern",
+   "name": "Suudme-Kaarum Bimetallic Paktong, Lapis-Glaze & Uktena Wharf Lantern",
+   "glb": "pieces/props/kl_suudme_uktena_lantern.glb",
+   "people": "kulanewa",
+   "culture_label": "Kulanewa Free-Towns",
    "godot_native": true
   },
   {

@@ -27,25 +27,26 @@ Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugg
 
 1. **Reproduce Exact Camera First**:
    - Copy the camera coordinates and heading/pitch from the user's inspector telemetry (`Cam: x, y, z`, `heading`, `pitch`) into a `--shot-batch` JSON (`"cam": "<x>,<y>,<z>,<heading>,<pitch>"`) before and after your fix.
-2. **Re-Export Affected Kits (When JS Kit Sources Changed)**:
+2. **Re-Export Affected Kits & Run Fast `3 s` Compile Gate**:
    ```powershell
-   Set-Location c:\Users\travi\Documents\krator-catch-bowl-gpu
+   Set-Location <repo-root>
    python tools/kit_pack.py --export-glb <kit1> <kit2> --out godot/data/kits
+   & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot --check-only -s res://<script>.gd
    ```
-   - Ensure sealers match upstream helper arities (`vnStall(x, z, ry, c)`, `vnSign`, guarded `MATLIB` declarations) and dump JSON with `allow_nan=False`.
-3. **Run Headless Physics, Sightline & Lighting Gate (`~4 s`)**:
+   - Ensure sealers match upstream helper arities (`vnStall(x, z, ry, c)`, `vnSign`, guarded `MATLIB` declarations), dump JSON with `allow_nan=False`, and keep `.godot/global_script_class_cache.cfg` strictly alphabetical by `"class"`.
+3. **Run Headless Physics, Sim, Sightline & Lighting Gate**:
    ```powershell
-   Set-Location c:\Users\travi\Documents\krator-catch-bowl-gpu
+   Set-Location <repo-root>
    & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -s res://tests/<scene>_test.gd
    & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -s res://tests/kits/kits_lighting_test.gd
    ```
-   - Every native settlement test should drive a real `CharacterBody3D` (`move_and_slide()`) across thresholds, stairs, circular landings (`90` vertical seam raycasts → `0` misses), interior vaults (upward raycast → open), and into walls/pilasters (proving solid stops).
-4. **Render Non-Headless Vulkan Forward+ Screenshots & Visually Inspect (`~6 s`)**:
+   - Every native settlement test should drive a real `CharacterBody3D` (`move_and_slide()`) across thresholds, stairs, circular landings (`90` vertical seam raycasts → `0` misses), interior vaults (upward raycast → open), and into walls/pilasters (proving solid stops), plus verify `box_npcs_vis == 0`, `off_bed_sleepers == 0`, `min_veh_sep >= 4.8 m`, `bldg_clips == 0`, and `ledger_res == 0.00000` when simulated.
+4. **Render Non-Headless Vulkan Forward+ Screenshots & Visually Inspect**:
    ```powershell
-   Set-Location c:\Users\travi\Documents\krator-catch-bowl-gpu
-   & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --path godot res://kits_inspector.tscn -- --shot-batch="<abs_path>.json"
+   Set-Location <repo-root>
+   & "C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe" --path godot res://kits_inspector.tscn '--' '--shot-batch=<abs_path>.json'
    ```
-   - **Mandatory**: Inspect every output `.png` with `read_file` to verify UV scale, roof alignment, upward sightlines, corner Z-fighting, lighting warmth, and script plaques.
+   - **Mandatory**: Quote `'--'` in PowerShell 5.1 (unquoted `--` is eaten by PowerShell stop-parsing!), and inspect every output `.png` with `read_file` to verify UV scale, roof alignment, upward sightlines, corner Z-fighting, lighting warmth, rigged NPCs/beasts, and script plaques.
 
 ## 3. Reference Checklist Before Calling Work Done
 

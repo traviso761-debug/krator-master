@@ -18,6 +18,7 @@ const FAUNA_PACK_RIFT := "res://data/vehicles/rift_labyrinth_fauna_rigged.glb"
 const FAUNA_PACK_ABYSS_OUTLANDS := "res://data/vehicles/abyss_outlands_fauna_rigged.glb"
 const FAUNA_PACK_BEAST_RIDERS := "res://data/vehicles/beast_riders_mounts_rigged.glb"
 const FAUNA_PACK_KORONA_PAINTED := "res://data/vehicles/korona_painted_fauna_rigged.glb"
+const FAUNA_PACK_ANDARU_DZAGH := "res://data/vehicles/andaru_dzagh_kulanewa_fauna_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
@@ -575,6 +576,53 @@ const FAUNA_SPECS: Dictionary = {
 		"flying": false,
 		"stride_mps": 1.95,
 	},
+
+	# --- Pack 7: `andaru_dzagh_kulanewa_fauna_rigged.glb` (5 Ash Nomads / Andarū & Dzagh-Vardzi species) ---
+	"ash_runner": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_runner",
+		"tack_slots": [],
+		"move_clip": "walk_cycle",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"ash_staghorn_beetle_mount": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_staghorn_beetle_mount",
+		"tack_slots": ["Slot_Tack_AshNomad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"ash_draught_millipede_herd": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_draught_millipede_herd",
+		"tack_slots": ["Slot_Tack_AshNomad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.20,
+	},
+	"dv_chivalric_destrier": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "dv_chivalric_destrier",
+		"tack_slots": ["Slot_Tack_DzaghVardzi"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.85,
+	},
+	"dv_crookwash_tur": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "dv_crookwash_tur",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
 }
 
 const TRAILER_SPECS: Dictionary = {
@@ -856,6 +904,24 @@ const CORRIDOR_PRESETS: Dictionary = {
 		"trailer": "",
 		"trailer_slots": [],
 	},
+	"ashnomad_beetle_patrol": {
+		"fauna": "ash_staghorn_beetle_mount",
+		"tack": ["Slot_Tack_AshNomad"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"ashnomad_millipede_train": {
+		"fauna": "ash_draught_millipede_herd",
+		"tack": ["Slot_Tack_AshNomad"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"dzagh_vardzi_destrier_retinue": {
+		"fauna": "dv_chivalric_destrier",
+		"tack": ["Slot_Tack_DzaghVardzi"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
 }
 
 static var _pack_cache: Dictionary = {}    # glb_path -> raw full Node3D scene
@@ -1004,6 +1070,7 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 						"alert", "bark_herd", "idle_trunk_weave", "roll_road_loop",
 						"idle_perch", "fly_soar", "fly_flap", "idle_weave", "calm_sway",
 						"idle_throat_pulse", "walk_hop", "swim_stroke", "bound_leap",
+						"walk_cycle", "idle_breathe",
 					] or an_low.ends_with("_loop")
 					new_anim.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 					var kept_tracks := 0

@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 1285,
-  "totalPrototypes": 1285,
-  "totalTris": 4233465,
+  "totalPieces": 1295,
+  "totalPrototypes": 1295,
+  "totalTris": 4242761,
   "order": [
     "ringsea",
     "port-ships",
@@ -13303,10 +13303,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 864,
-      "protoCount": 864,
-      "totalTris": 1263328,
-      "bytes": 0,
+      "pieceCount": 874,
+      "protoCount": 874,
+      "totalTris": 1272624,
+      "bytes": 62324520,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13315,6 +13315,7 @@
         "coyote",
         "dalab",
         "dasri",
+        "dzagh-vardzi",
         "eastabyss",
         "eternian",
         "fellgang",
@@ -13329,6 +13330,7 @@
         "khaayken",
         "kimr",
         "korona",
+        "kulanewa",
         "lizardmen",
         "nomad",
         "order",
@@ -14071,6 +14073,11 @@
         "dalab_trade_kiln",
         "dalab_works_bread_oven",
         "dalab_trade_forge",
+        "dzagh_vardzi_trade_stall",
+        "dzagh_vardzi_trade_kiln",
+        "dzagh_vardzi_trade_forge",
+        "dzagh_vardzi_court_gumbat_shrine",
+        "dzagh_vardzi_trade_press",
         "abyss_umbrella_canopy",
         "eastabyss_tent_rug",
         "abyss_crystal_ring",
@@ -14125,6 +14132,11 @@
         "khaayken_poor_robes",
         "khaayken_court_high_seat",
         "khaayken_court_clan_bench",
+        "kulanewa_trade_stall",
+        "kulanewa_trade_kiln",
+        "kulanewa_trade_forge",
+        "kulanewa_trade_press",
+        "kulanewa_court_suurgild_amber_table",
         "lizardmen_trade_stall",
         "lizardmen_works_hull_stocks",
         "lizardmen_trade_kiln",
@@ -34188,6 +34200,146 @@
             0.5
           ]
         },
+        "dzagh_vardzi_trade_stall": {
+          "key": "dzagh_vardzi_trade_stall",
+          "name": "Destrier & mountain-tur walnut stable stall",
+          "culture": "dzagh-vardzi",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Destrier & mountain-tur walnut stable stall (dzagh-vardzi, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 560,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "dzagh_vardzi_trade_kiln": {
+          "key": "dzagh_vardzi_trade_kiln",
+          "name": "Subterranean qvevri & red-tuff pottery kiln",
+          "culture": "dzagh-vardzi",
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Subterranean qvevri & red-tuff pottery kiln (dzagh-vardzi, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 480,
+          "bounds": [
+            -0.68,
+            0,
+            -0.68,
+            0.68,
+            2,
+            0.68
+          ]
+        },
+        "dzagh_vardzi_trade_forge": {
+          "key": "dzagh_vardzi_trade_forge",
+          "name": "Heirloom tin-bronze & magnetite scale-armourer's hearth",
+          "culture": "dzagh-vardzi",
+          "family": "stove",
+          "role": "trade: smithing",
+          "blurb": "Heirloom tin-bronze & magnetite scale-armourer's hearth (dzagh-vardzi, smithing).",
+          "w": 1.5,
+          "d": 1,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1108,
+          "bounds": [
+            -0.75,
+            0,
+            -0.5,
+            0.75,
+            2.2,
+            0.5
+          ]
+        },
+        "dzagh_vardzi_court_gumbat_shrine": {
+          "key": "dzagh_vardzi_court_gumbat_shrine",
+          "name": "Twelve-pleat verdigris-copper Akhtamar gumbat and nephrite khachkar shrine",
+          "culture": "dzagh-vardzi",
+          "family": "shrine",
+          "role": "trade: worship",
+          "blurb": "Twelve-pleat verdigris-copper Akhtamar gumbat and nephrite khachkar shrine (dzagh-vardzi, worship).",
+          "w": 1.1,
+          "d": 1.1,
+          "h": 2.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.24,
+          "tris": 2068,
+          "bounds": [
+            -0.55,
+            0,
+            -0.55,
+            0.55,
+            2.24,
+            0.55
+          ]
+        },
+        "dzagh_vardzi_trade_press": {
+          "key": "dzagh_vardzi_trade_press",
+          "name": "Walnut screw grape-must & beeswax press",
+          "culture": "dzagh-vardzi",
+          "family": "workstation",
+          "role": "trade: milling",
+          "blurb": "Walnut screw grape-must & beeswax press (dzagh-vardzi, milling).",
+          "w": 1.1,
+          "d": 0.9,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 384,
+          "bounds": [
+            -0.55,
+            0,
+            -0.45,
+            0.55,
+            2,
+            0.45
+          ]
+        },
         "abyss_umbrella_canopy": {
           "key": "abyss_umbrella_canopy",
           "name": "Umbrella canopy on wires",
@@ -35698,6 +35850,146 @@
             1.2,
             1.06,
             0.3
+          ]
+        },
+        "kulanewa_trade_stall": {
+          "key": "kulanewa_trade_stall",
+          "name": "Wharf-teamster's tarred-oak stall",
+          "culture": "kulanewa",
+          "family": "pen",
+          "role": "trade: trading",
+          "blurb": "Wharf-teamster's tarred-oak stall (kulanewa, trading).",
+          "w": 2.22,
+          "d": 2.79,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 696,
+          "bounds": [
+            -1.11,
+            0,
+            -1.395,
+            1.11,
+            1.6,
+            1.395
+          ]
+        },
+        "kulanewa_trade_kiln": {
+          "key": "kulanewa_trade_kiln",
+          "name": "Lapis-glaze brick & ampala-tablet muffle kiln",
+          "culture": "kulanewa",
+          "family": "stove",
+          "role": "trade: pottery",
+          "blurb": "Lapis-glaze brick & ampala-tablet muffle kiln (kulanewa, pottery).",
+          "w": 1.36,
+          "d": 1.36,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 480,
+          "bounds": [
+            -0.68,
+            0,
+            -0.68,
+            0.68,
+            2,
+            0.68
+          ]
+        },
+        "kulanewa_trade_forge": {
+          "key": "kulanewa_trade_forge",
+          "name": "Ikki-Linna valge-vask & paktong assay hearth",
+          "culture": "kulanewa",
+          "family": "stove",
+          "role": "trade: smithing",
+          "blurb": "Ikki-Linna valge-vask & paktong assay hearth (kulanewa, smithing).",
+          "w": 1.5,
+          "d": 1,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1108,
+          "bounds": [
+            -0.75,
+            0,
+            -0.5,
+            0.75,
+            2.2,
+            0.5
+          ]
+        },
+        "kulanewa_trade_press": {
+          "key": "kulanewa_trade_press",
+          "name": "Screw seal-press for clay bullae & flax bales",
+          "culture": "kulanewa",
+          "family": "workstation",
+          "role": "trade: milling",
+          "blurb": "Screw seal-press for clay bullae & flax bales (kulanewa, milling).",
+          "w": 1.1,
+          "d": 0.9,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 384,
+          "bounds": [
+            -0.55,
+            0,
+            -0.45,
+            0.55,
+            2,
+            0.45
+          ]
+        },
+        "kulanewa_court_suurgild_amber_table": {
+          "key": "kulanewa_court_suurgild_amber_table",
+          "name": "Suurgild Baltic-amber-inlaid bog-oak counting and clearing table",
+          "culture": "kulanewa",
+          "family": "table",
+          "role": "trade: customs",
+          "blurb": "Suurgild Baltic-amber-inlaid bog-oak counting and clearing table (kulanewa, customs).",
+          "w": 1.9,
+          "d": 0.96,
+          "h": 1.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.06,
+          "tris": 2028,
+          "bounds": [
+            -0.95,
+            0,
+            -0.48,
+            0.95,
+            1.06,
+            0.48
           ]
         },
         "lizardmen_trade_stall": {

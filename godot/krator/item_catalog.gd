@@ -103,6 +103,20 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"hoar_table": "korona",
 	"toad_men": "korona",
 	"silkhead": "silkhead",
+	"ashnomad": "ashnomad",
+	"ash_nomads": "ashnomad",
+	"ash-nomads": "ashnomad",
+	"ash": "ashnomad",
+	"andaru": "andaru",
+	"lesser_throne": "andaru",
+	"dzagh_vardzi": "dzagh_vardzi",
+	"dzagh-vardzi": "dzagh_vardzi",
+	"vardzieti": "dzagh_vardzi",
+	"dzagh": "dzagh_vardzi",
+	"kulanewa": "kulanewa",
+	"kuruneva": "kulanewa",
+	"suurgild": "kulanewa",
+	"suudme": "kulanewa",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -257,6 +271,30 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"ironwood_arena_beast_cage": {
 		"label": "Bronze-Barred Ironwood Drum Cauldron Arena Beast Cage", "cat_proto": "", "trade_glb": "ironwood_arena_beast_cage", "culture": "beast_riders",
 		"size": Vector3(0.58, 0.46, 0.46), "cap_m3": 0.095, "cap_kg": 68.0, "tare_kg": 18.0,
+	},
+	"chitin_scute_bale": {
+		"label": "Rawhide-Corded Staghorn Chitin Scute Bale", "cat_proto": "ashnomad_trade_chitin_bundle", "trade_glb": "chitin_scute_bale", "culture": "ashnomad",
+		"size": Vector3(0.52, 0.36, 0.40), "cap_m3": 0.058, "cap_kg": 46.0, "tare_kg": 4.2,
+	},
+	"grub_wine_carboy_crate": {
+		"label": "Straw-Cushioned Ash-Grub Wine & Rheolith Carboy Crate", "cat_proto": "ashnomad_trade_grub_wine_crate", "trade_glb": "grub_wine_carboy_crate", "culture": "andaru",
+		"size": Vector3(0.48, 0.44, 0.40), "cap_m3": 0.052, "cap_kg": 48.0, "tare_kg": 8.0,
+	},
+	"mepe_qvevri_wax_amphora": {
+		"label": "Beeswax-Sealed Mep'e-Qvevri Amber Wine Amphora", "cat_proto": "dzagh_vardzi_trade_qvevri_rack", "trade_glb": "mepe_qvevri_wax_amphora", "culture": "dzagh_vardzi",
+		"size": Vector3(0.42, 0.48, 0.42), "cap_m3": 0.048, "cap_kg": 54.0, "tare_kg": 11.0,
+	},
+	"nephrite_weregild_crate": {
+		"label": "Madder-Padded Emerald Nephrite Weregild Slab Crate", "cat_proto": "dzagh_vardzi_trade_nephrite_crate", "trade_glb": "nephrite_weregild_crate", "culture": "dzagh_vardzi",
+		"size": Vector3(0.54, 0.36, 0.40), "cap_m3": 0.050, "cap_kg": 115.0, "tare_kg": 9.5,
+	},
+	"valgevask_bell_ingot_chest": {
+		"label": "Bog-Oak Uncrowned Valge-Vask Bell Ingot Strongbox", "cat_proto": "kulanewa_trade_valgevask_chest", "trade_glb": "valgevask_bell_ingot_chest", "culture": "kulanewa",
+		"size": Vector3(0.50, 0.34, 0.38), "cap_m3": 0.044, "cap_kg": 135.0, "tare_kg": 12.0,
+	},
+	"ampala_tablet_coffer": {
+		"label": "Suurgild Ampala-Kiri Clay-Envelope & Amber Seal Coffer", "cat_proto": "kulanewa_trade_ampala_coffer", "trade_glb": "ampala_tablet_coffer", "culture": "kulanewa",
+		"size": Vector3(0.48, 0.32, 0.36), "cap_m3": 0.040, "cap_kg": 58.0, "tare_kg": 8.5,
 	},
 }
 
@@ -457,6 +495,14 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "geomancers"
 		if orig.contains("yuni") or orig.contains("verge"):
 			return "yuni"
+		if orig.contains("andaru") or orig.contains("throne"):
+			return "andaru"
+		if orig.contains("ash nomad") or orig.contains("ashnomad"):
+			return "ashnomad"
+		if orig.contains("dzagh") or orig.contains("vardzi"):
+			return "dzagh_vardzi"
+		if orig.contains("kulanewa") or orig.contains("kuruneva") or orig.contains("suurgild") or orig.contains("suudme"):
+			return "kulanewa"
 	if container_specs.has(id):
 		var cspec: Dictionary = container_specs[id] as Dictionary
 		var cc := String(cspec.get("culture", ""))

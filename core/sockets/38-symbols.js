@@ -174,10 +174,32 @@ Object.assign(SYMBOLS, {
   /* central split juniper tally stick with three V-notches */
   g.fillStyle=tl;g.fillRect(cx-R*.09,cy-R*.44,R*.075,R*.92);g.fillRect(cx+R*.015,cy-R*.44,R*.075,R*.92);
   g.fillStyle=hn;for(const dy of [-.22,0,.22]){g.fillRect(cx-R*.12,cy+dy*R,R*.24,R*.055);}},
+ // Dzagh-Vardzi (Vardzieti Gorge-Kingdoms): Bolnisi/khachkar flaring cross-medallion with emerald-nephrite boss & vine curls
+ dzaghcross:(g,cx,cy,R,c1,c2)=>{const cr=c1||'#2e8a62',ac=c2||'#d97b54';
+  g.strokeStyle=ac;g.lineWidth=Math.max(1.8,R*.07);g.beginPath();g.arc(cx,cy,R*.88,0,SYM_TAU);g.stroke();
+  g.fillStyle=cr;for(let k=0;k<4;k++){g.save();g.translate(cx,cy);g.rotate(k*SYM_PI/2);g.beginPath();
+   g.moveTo(-R*.10,-R*.14);g.lineTo(-R*.28,-R*.74);g.quadraticCurveTo(0,-R*.62,R*.28,-R*.74);g.lineTo(R*.10,-R*.14);g.closePath();g.fill();g.restore();}
+  g.strokeStyle=ac;g.lineCap='round';g.lineWidth=Math.max(1.4,R*.055);
+  for(let k=0;k<4;k++){const a=SYM_PI/4+k*SYM_PI/2;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.22,cy+Math.sin(a)*R*.22);
+   g.quadraticCurveTo(cx+Math.cos(a+.28)*R*.58,cy+Math.sin(a+.28)*R*.58,cx+Math.cos(a)*R*.64,cy+Math.sin(a)*R*.64);g.stroke();}
+  g.fillStyle=ac;g.beginPath();g.arc(cx,cy,R*.18,0,SYM_TAU);g.fill();g.fillStyle=cr;g.beginPath();g.arc(cx,cy,R*.08,0,SYM_TAU);g.fill();},
+ // Kulanewa Free-Towns: flat-topped valge-vask Uncrowned Bell (no crown loop!) over an ampala-kiri wedge-seal bar
+ uncrownedbell:(g,cx,cy,R,c1,c2)=>{const bl=c1||'#d8ddd8',am=c2||'#d88c28';
+  /* flat-sheared Uncrowned Bell silhouette (strictly flat top — never a royal crown!) */
+  g.fillStyle=bl;g.beginPath();
+  g.moveTo(cx-R*.30,cy-R*.62);g.lineTo(cx+R*.30,cy-R*.62);
+  g.bezierCurveTo(cx+R*.34,cy-R*.12,cx+R*.56,cy+R*.18,cx+R*.68,cy+R*.42);
+  g.lineTo(cx-R*.68,cy+R*.42);g.bezierCurveTo(cx-R*.56,cy+R*.18,cx-R*.34,cy-R*.12,cx-R*.30,cy-R*.62);g.closePath();g.fill();
+  g.strokeStyle=am;g.lineWidth=Math.max(1.8,R*.065);g.beginPath();g.moveTo(cx-R*.36,cy-R*.62);g.lineTo(cx+R*.36,cy-R*.62);g.stroke();
+  g.beginPath();g.moveTo(cx-R*.64,cy+R*.28);g.lineTo(cx+R*.64,cy+R*.28);g.stroke();
+  g.fillStyle=am;g.beginPath();g.arc(cx,cy+R*.48,R*.13,0,SYM_TAU);g.fill();
+  /* three ampala-kiri wedge-seal marks below */
+  for(const dx of [-.42,0,.42]){g.beginPath();g.moveTo(cx+(dx-.11)*R,cy+R*.70);g.lineTo(cx+(dx+.12)*R,cy+R*.76);g.lineTo(cx+(dx-.11)*R,cy+R*.82);g.closePath();g.fill();}},
 });
 // the symbol each culture pack draws (mkCulture's `sym`), for code that has a culture key and no pack
 const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
  'ringsea-islander':'moon', lizardmen:'serpent', eastabyss:'star', tabisti:'tabisti', nomad:'horns', rustic:'fir', painted:'handstencil', 'painted-men':'handstencil',
  'timpar-kuran':'raven', reedlake:'fish', screamer:'skull', 'post-apoc':'gear', scrap:'gear',
  zeijani:'spiralarch', order:'scroll', dalab:'eye', geomancer:'geomancer', qiblai:'wheel',
- coyote:'coyote', korona:'korona', silkhead:'silkhead', dasri:'twohorns', 'two-horns':'twohorns' };
+ coyote:'coyote', korona:'korona', silkhead:'silkhead', dasri:'twohorns', 'two-horns':'twohorns',
+ ashnomad:'triskele', 'dzagh-vardzi':'dzaghcross', kulanewa:'uncrownedbell' };

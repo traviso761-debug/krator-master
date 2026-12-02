@@ -186,7 +186,7 @@ def main() -> None:
         core_kit = json.loads((GODOT_CHAR_DIR / body_id / "kit.json").read_text(encoding="utf-8"))
         nat_items = list(nat_map.values())
         (GODOT_CHAR_DIR / body_id / "kit_godot_native.json").write_text(
-            json.dumps({"body": body_id, "items": nat_items, "roles": {}}, indent=1),
+            json.dumps({"body": body_id, "items": nat_items, "roles": {}}, separators=(",", ":")),
             encoding="utf-8",
             newline="\n",
         )

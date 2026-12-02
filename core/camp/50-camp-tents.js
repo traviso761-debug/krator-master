@@ -59,14 +59,17 @@
     yuni: row('yuni', over({family: 'ridge-m', sleeping: 'wedge-m', chief: 'ridge-l', council: 'roundend-m', mess: 'fly-l'}), {seer: 'bell-s'}),
     kimr: row('kimr', over({family: 'cone-m', sleeping: 'cone-l', chief: 'cone-l', council: 'cone-l', workshop: 'fly-m', supply: 'cone-s', mess: 'fly-l'}), {seer: 'cone-m'}),
     dalab: row('dalab', over({family: 'bell-m', sleeping: 'ridge-m', chief: 'marquee-l', council: 'marquee-m', supply: 'wagon-m', mess: 'roundend-m'}), {seer: 'bell-m'}),
-    fellgangs: row('fellgangs', over({family: 'roundend-m', sleeping: 'wedge-m', chief: 'roundend-l', council: 'roundend-m', workshop: 'fly-l', supply: 'wagon-m', mess: 'fly-l'}), {seer: 'ridge-s'})
+    fellgangs: row('fellgangs', over({family: 'roundend-m', sleeping: 'wedge-m', chief: 'roundend-l', council: 'roundend-m', workshop: 'fly-l', supply: 'wagon-m', mess: 'fly-l'}), {seer: 'ridge-s'}),
+    'dzagh-vardzi': row('dzagh-vardzi', over({family: 'bell-m', sleeping: 'ridge-m', chief: 'marquee-l', council: 'marquee-m', supply: 'ridge-l', mess: 'roundend-m'}), {seer: 'bell-m'}),
+    kulanewa: row('kulanewa', over({family: 'ridge-m', sleeping: 'ridge-m', chief: 'marquee-l', council: 'marquee-m', supply: 'wagon-m', mess: 'roundend-l'}), {seer: 'bell-s'})
   };
-  T.ALIAS = {nomad: 'desert', 'desert-nomad': 'desert', 'desert-nomads': 'desert', ashnomad: 'ash', 'ash-nomad': 'ash', 'ash-nomads': 'ash',
+  T.ALIAS = {nomad: 'desert', 'desert-nomad': 'desert', 'desert-nomads': 'desert', ashnomad: 'ash', 'ash-nomad': 'ash', 'ash-nomads': 'ash', andaru: 'ash',
     republic: 'republican', highlands: 'republican', rustic: 'republican', 'ringsea-islander': 'islander', islanders: 'islander', hykkousoi: 'islander',
     'post-apoc': 'postapoc', scrap: 'postapoc', screamer: 'postapoc', 'beast-riders': 'beast-rider', beastriders: 'beast-rider', lizardmen: 'beast-rider',
     izani: 'iziz', talia: 'iziz', pylon: 'iziz', eternians: 'eternian', sultanate: 'xanadu',
     'jim-jam': 'jimjam', 'free-clans': 'freeclans', freeland: 'freeclans', ardent: 'freeclans', sahelian: 'yuni', geomancer: 'yuni', order: 'yuni',
-    'kimr-clan': 'kimr', dalabites: 'dalab', 'dalab-theocracy': 'dalab', fellgang: 'fellgangs', 'fell-gangs': 'fellgangs', traveller: 'fellgangs', slevart: 'fellgangs'};
+    'kimr-clan': 'kimr', dalabites: 'dalab', 'dalab-theocracy': 'dalab', fellgang: 'fellgangs', 'fell-gangs': 'fellgangs', traveller: 'fellgangs', slevart: 'fellgangs',
+    dzagh_vardzi: 'dzagh-vardzi', vardzieti: 'dzagh-vardzi', kuruneva: 'kulanewa'};
   var rowOf = function (c) { var k = c == null ? 'generic' : String(c); return T.CULTURES[k] ? k : T.CULTURES[T.ALIAS[k]] ? T.ALIAS[k] : null; };
   var nearSize = function (form, size) {
     var have = T.FORM_SIZES[form] || 'm';

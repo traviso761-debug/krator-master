@@ -9,7 +9,7 @@
  "KF_DECALS (GENERATED)": "89ab0a63c324",
  "inspector.js": "b2c275da7b7d",
  "krator-asset-engine.js": "ea11ad7890ea",
- "krator-furniture-core.js": "dd996537d3c4",
+ "krator-furniture-core.js": "454705086d97",
  "krator-furniture-kit.js": "c5f17739d6b9",
  "krator-master-furniture-arms.js": "4f87b45e17c6",
  "krator-master-furniture-ashnomad.js": "8a95aa3a2ea4",
@@ -17,6 +17,7 @@
  "krator-master-furniture-coyote.js": "6f8d3c0ac167",
  "krator-master-furniture-dalab.js": "5fdb47b5e9d3",
  "krator-master-furniture-dasri.js": "46b2c908ef79",
+ "krator-master-furniture-dzagh-vardzi.js": "d0afbfe5db1c",
  "krator-master-furniture-eastabyss.js": "2ad3084927f8",
  "krator-master-furniture-eternian.js": "decc85c1d234",
  "krator-master-furniture-fellgang.js": "adb767d2dff3",
@@ -36,6 +37,7 @@
  "krator-master-furniture-khaayken.js": "89e8ed2cd1c9",
  "krator-master-furniture-kimr.js": "0a040df09436",
  "krator-master-furniture-korona.js": "f181f0e9ebaf",
+ "krator-master-furniture-kulanewa.js": "3f132ddd1480",
  "krator-master-furniture-lizardmen.js": "7c061f89e478",
  "krator-master-furniture-mantis-bowl.js": "8b2f05464b64",
  "krator-master-furniture-nomad.js": "1aaa3d4e12e7",
@@ -61,5 +63,5 @@
  "krator-master-furniture-yuni.js": "0d7814538dcc",
  "krator-master-furniture-zeijani.js": "78661fdbaf8f",
  "krator-master-furniture.js": "fa6c1cd1eab5",
- "krator-symbols.js": "91361bc1ca20"
+ "krator-symbols.js": "b3a3ef0e4130"
 }
