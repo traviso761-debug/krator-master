@@ -99,37 +99,6 @@ static func _ring_clamped(buf: PackedFloat32Array, w: int, h: int, cx: float, cy
 					buf[idx] = a
 
 
-static func _ribbon_bezier(
-	dst_rails: PackedFloat32Array, dst_beads: PackedFloat32Array, w: int, h: int,
-	p0: Vector2, p1: Vector2, p2: Vector2, half_gap := 7.0, r_rail := 3.4, bead_step := 4
-) -> void:
-	var steps := 20
-	var tan0 := (p1 - p0)
-	if tan0.length() < 1e-4:
-		tan0 = p2 - p0
-	tan0 = tan0.normalized()
-	var n0 := Vector2(-tan0.y, tan0.x) * half_gap
-	var prev_a := p0 + n0
-	var prev_b := p0 - n0
-	for i in range(1, steps + 1):
-		var t := float(i) / float(steps)
-		var it := 1.0 - t
-		var pt := p0 * (it * it) + p1 * (2.0 * it * t) + p2 * (t * t)
-		var tv := 2.0 * it * (p1 - p0) + 2.0 * t * (p2 - p1)
-		if tv.length() < 1e-4:
-			tv = p2 - p0
-		tv = tv.normalized()
-		var nv := Vector2(-tv.y, tv.x) * half_gap
-		var cur_a := pt + nv
-		var cur_b := pt - nv
-		_seg_tapered(dst_rails, w, h, prev_a.x, prev_a.y, cur_a.x, cur_a.y, r_rail, r_rail, 0.96)
-		_seg_tapered(dst_rails, w, h, prev_b.x, prev_b.y, cur_b.x, cur_b.y, r_rail, r_rail, 0.96)
-		if i > 1 and i < steps - 1 and (i % bead_step == 0):
-			_disc(dst_beads, w, h, clampf(pt.x, 4.0, float(w) - 4.0), clampf(pt.y, 4.0, float(h) - 4.0), r_rail * 1.15, 0.95)
-		prev_a = cur_a
-		prev_b = cur_b
-
-
 static func _ray_box_clear(origin: Vector2, mid_a: float, w: float, h: float, pad := 8.0) -> float:
 	var best := 1e6
 	for da: float in [-1.35, -0.68, 0.0, 0.68, 1.35]:
@@ -148,13 +117,6 @@ static func _ray_box_clear(origin: Vector2, mid_a: float, w: float, h: float, pa
 			ty = (pad - origin.y) / dy
 		best = minf(best, maxf(0.0, minf(tx, ty)))
 	return best
-
-
-static func _sample_bezier_pts(dst: Array[Vector2], p0: Vector2, p1: Vector2, p2: Vector2, steps := 8) -> void:
-	for i in range(steps + 1):
-		var t := float(i) / float(steps)
-		var it := 1.0 - t
-		dst.append(p0 * (it * it) + p1 * (2.0 * it * t) + p2 * (t * t))
 
 
 static func _disc_soft(buf: PackedFloat32Array, w: int, h: int, cx: float, cy: float, r_inner: float, r_outer: float) -> void:
@@ -377,34 +339,6 @@ static func _pre_ie_node_crest(
 				_disc(p_dst, w, h, clampf(pp.x, 6.0, fw - 6.0), clampf(pp.y, 6.0, fh - 6.0), radii[pi], 0.96)
 
 
-static func _attach_midpoint_crests(
-	angles: Array[float], hc: Vector2, r_outer: float, other_hc: Vector2, other_r: float,
-	buf_col: PackedFloat32Array, buf_third: PackedFloat32Array, dst_alt: PackedFloat32Array, buf_dark: PackedFloat32Array,
-	sz: int, fsz: float, target_lo: float, target_hi: float, scheme: int, u: Callable,
-	occupied: Array[Vector2], tile_circles: Array[Vector3], parent_idx: int
-) -> void:
-	var empty_mask := PackedFloat32Array()
-	for bi in range(angles.size()):
-		var a0: float = angles[bi]
-		var a1: float = angles[bi + 1] if bi + 1 < angles.size() else angles[0] + TAU
-		var gap: float = a1 - a0
-		if gap < 0.24:
-			continue
-		var mid_a: float = a0 + gap * 0.5
-		var mid_dir := Vector2(cos(mid_a), sin(mid_a))
-		var chord_to_strand: float = 2.0 * r_outer * sin(minf(gap * 0.25, PI * 0.45))
-		var r1_target: float = minf(lerpf(target_lo, target_hi, float(u.call(105 + bi * 3))), chord_to_strand - 12.0)
-		var grew := _grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, parent_idx, mid_a, r1_target, 1, 3, scheme, bi + scheme, tile_circles, occupied, 8.0)
-		if not grew:
-			var root: Vector2 = hc + mid_dir * r_outer
-			var strand_clear: float = chord_to_strand - 14.0
-			var box_clear: float = _ray_box_clear(root, mid_a, fsz, fsz, 8.0)
-			var other_clear: float = root.distance_to(other_hc) - other_r - 10.0
-			var max_r: float = minf(lerpf(target_lo, target_hi, float(u.call(105 + bi * 3))), minf(strand_clear, minf(box_clear - 6.0, other_clear)))
-			if max_r >= 13.0:
-				_pre_ie_node_crest(buf_third, dst_alt, buf_dark, sz, sz, hc, r_outer, mid_a, max_r, box_clear, (bi + scheme) % 3, false)
-
-
 static func _lauburu_heart(
 	dst_col: PackedFloat32Array, dst_dark: PackedFloat32Array, w: int, h: int,
 	cx: float, cy: float, rad: float, rot: float
@@ -453,105 +387,40 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	buf_third.resize(sz * sz)
 	buf_dark.resize(sz * sz)
 
-	# Canonical flip-invariant Wang edge ports (double-rail ribbons keep +-7.0 px symmetry on X/Y borders):
-	# L0/R0 (y=144), T0/T1 (x=160/352), B0/B1 (x=160/352) -> dark accent rails; L1/R1 (y=368) -> primary color rails
-	var l0 := Vector2(-2.0, 144.0)
-	var l1 := Vector2(-2.0, 368.0)
-	var r0 := Vector2(fsz + 2.0, 144.0)
-	var r1 := Vector2(fsz + 2.0, 368.0)
-	var t0 := Vector2(160.0, -2.0)
-	var t1 := Vector2(352.0, -2.0)
-	var b0 := Vector2(160.0, fsz + 2.0)
-	var b1 := Vector2(352.0, fsz + 2.0)
-
-	# Place 2 monumental asymmetric Megalith medallions with generous rim clearance for midpoint crests
+	# Place primary Megalith cardioid h0 and directly kissing secondary medallion h1
 	var flip_x := -1.0 if float(u.call(1)) > 0.5 else 1.0
 	var place_pt := func(x0: float, x1: float, y0: float, y1: float, k: int) -> Vector2:
 		var px := lerpf(x0, x1, float(u.call(k)))
 		var py := lerpf(y0, y1, float(u.call(k + 1)))
 		return Vector2(fsz - px if flip_x < 0.0 else px, py)
 
-	var h0: Vector2 = place_pt.call(196.0, 238.0, 196.0, 246.0, 2)
-	var h1: Vector2 = place_pt.call(378.0, 412.0, 366.0, 404.0, 4)
-	var hubs: Array = [h0, h1]
-
+	var h0: Vector2 = place_pt.call(200.0, 242.0, 198.0, 248.0, 2)
 	var safe_edge := func(c: Vector2) -> float:
 		return minf(minf(c.x - margin, fsz - margin - c.x), minf(c.y - margin, fsz - margin - c.y))
 	var r0_edge := float(safe_edge.call(h0))
-	var r1_edge := float(safe_edge.call(h1))
-	var r0_outer := minf(lerpf(104.0, 114.0, float(u.call(82))), r0_edge)
-	var r1_outer := minf(minf(lerpf(50.0, 60.0, float(u.call(83))), r1_edge), maxf(34.0, h0.distance_to(h1) - r0_outer - 22.0))
-	var hub_radii := [r0_outer, r1_outer]
+	var r0_outer := minf(lerpf(98.0, 110.0, float(u.call(82))), r0_edge)
 
-	# Link all 8 Wang edge ports with double-rail beaded ribbons onto medallion rims (0=h0, 1=h1, is_col=bool)
-	var raw_links := [
-		[l0, 0, Vector2(46.0, l0.y + lerpf(-16.0, 16.0, float(u.call(10)))), false],
-		[l1, 0 if flip_x > 0.0 else 1, Vector2(62.0, l1.y + lerpf(-18.0, 18.0, float(u.call(11)))), true],
-		[r0, 0, Vector2(fsz - 46.0, r0.y + lerpf(-16.0, 16.0, float(u.call(12)))), false],
-		[r1, 1 if flip_x > 0.0 else 0, Vector2(fsz - 62.0, r1.y + lerpf(-18.0, 18.0, float(u.call(13)))), true],
-		[t0, 0, Vector2(t0.x + lerpf(-18.0, 18.0, float(u.call(14))), 42.0), false],
-		[t1, 0, Vector2(t1.x + lerpf(-18.0, 18.0, float(u.call(15))), 46.0), false],
-		[b0, 0 if flip_x > 0.0 else 1, Vector2(b0.x + lerpf(-18.0, 18.0, float(u.call(16))), fsz - 46.0), false],
-		[b1, 1 if flip_x > 0.0 else 0, Vector2(b1.x + lerpf(-18.0, 18.0, float(u.call(17))), fsz - 46.0), false],
-	]
-	var port_links: Array = []
-	var h0_angles: Array[float] = []
-	var h1_angles: Array[float] = []
-	for rl: Array in raw_links:
-		var ep: Vector2 = rl[0]
-		var hi: int = rl[1]
-		var cp: Vector2 = rl[2]
-		var hc: Vector2 = hubs[hi]
-		var hr: float = float(hub_radii[hi])
-		var rim_dir: Vector2 = (cp - hc).normalized()
-		var rim_pt: Vector2 = hc + rim_dir * hr
-		var ang: float = fposmod(atan2(rim_dir.y, rim_dir.x), TAU)
-		if hi == 0:
-			h0_angles.append(ang)
-		else:
-			h1_angles.append(ang)
-		port_links.append([ep, rim_pt, cp, bool(rl[3])])
-
-	var bridge_dir: Vector2 = (h1 - h0).normalized()
-	var br_mid := (h0 + h1) * 0.5 + Vector2(-bridge_dir.y, bridge_dir.x) * lerpf(-26.0, 26.0, float(u.call(20)))
-	var h0_br: Vector2 = h0 + (br_mid - h0).normalized() * r0_outer
-	var h1_br: Vector2 = h1 + (br_mid - h1).normalized() * r1_outer
-	h0_angles.append(fposmod(atan2((br_mid - h0).y, (br_mid - h0).x), TAU))
-	h1_angles.append(fposmod(atan2((br_mid - h1).y, (br_mid - h1).x), TAU))
-	h0_angles.sort()
-	h1_angles.sort()
+	var main_ang: float = atan2((fsz - h0.y) - h0.y, (fsz - h0.x) - h0.x) + (float(u.call(20)) - 0.5) * 0.46
+	var main_dir := Vector2(cos(main_ang), sin(main_ang))
+	var r1_outer := lerpf(48.0, 58.0, float(u.call(83)))
+	var h1 := h0 + main_dir * (r0_outer + r1_outer - 1.5)
+	for _sh in range(4):
+		h1 = h0 + main_dir * (r0_outer + r1_outer - 1.5)
+		if h1.x - r1_outer >= 56.0 and h1.x + r1_outer <= fsz - 56.0 and h1.y - r1_outer >= 56.0 and h1.y + r1_outer <= fsz - 56.0:
+			break
+		r1_outer *= 0.88
 
 	var scheme := absi(KRand.mix32(h + 91)) % 3
 	var heart_kind := absi(KRand.mix32(h + 131)) % 3
 	var h0_arc_a: float = float(u.call(88)) * TAU
 	var h1_arc_a: float = float(u.call(89)) * TAU
 
-	var ring_is_col := func(slot: int) -> bool:
-		if scheme == 0:
-			return slot % 2 == 0
-		if scheme == 1:
-			return slot == 1 or slot == 2 or slot == 4
-		return slot == 0 or slot == 1 or slot == 3
+	var d0 := buf_col if _ring_is_col(scheme, 0) else buf_dark
+	var d1 := buf_col if _ring_is_col(scheme, 1) else buf_dark
+	var d2 := buf_col if _ring_is_col(scheme, 2) else buf_dark
+	var d3 := buf_col if _ring_is_col(scheme, 3) else buf_dark
 
-	var d0 := buf_col if bool(ring_is_col.call(0)) else buf_dark
-	var d1 := buf_col if bool(ring_is_col.call(1)) else buf_dark
-	var d2 := buf_col if bool(ring_is_col.call(2)) else buf_dark
-	var d3 := buf_col if bool(ring_is_col.call(3)) else buf_dark
-
-	# 1) Paired double-rail beaded Wang-edge web ribbons + inter-medallion bridge (sampling points for branch clearance)
-	var occupied: Array[Vector2] = []
-	for pl_v: Variant in port_links:
-		var pl: Array = pl_v
-		var is_c := bool(pl[3])
-		var rails_dst := buf_col if is_c else buf_dark
-		var beads_dst := buf_dark if is_c else (buf_third if scheme == 0 else buf_col)
-		_ribbon_bezier(rails_dst, beads_dst, sz, sz, pl[0], pl[2], pl[1], 6.8, 3.4, 4)
-		_sample_bezier_pts(occupied, pl[0], pl[2], pl[1], 8)
-
-	_ribbon_bezier(d0, buf_third, sz, sz, h0_br, br_mid, h1_br, 6.2, 3.2, 4)
-	_sample_bezier_pts(occupied, h0_br, br_mid, h1_br, 8)
-
-	# 2) Monumental banded Megalith medallion at h0 with rhythmic perimeter ladder-rungs + cultural centerpiece
+	# 1) Monumental banded Megalith medallion at h0 with rhythmic perimeter ladder-rungs + cultural centerpiece
 	_ring_clamped(d0, sz, sz, h0.x, h0.y, r0_outer, 6.0, 0.98)
 	_ring_clamped(d1, sz, sz, h0.x, h0.y, r0_outer * 0.84, 4.2, 0.97)
 	var rung_n := 16
@@ -581,7 +450,7 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 				h0.x + cos(sa) * (heart_r * 0.50), h0.y + sin(sa) * (heart_r * 0.50),
 				h0.x + cos(sa) * sr_len, h0.y + sin(sa) * sr_len, 4.2, 2.0, 0.96)
 
-	# 3) Secondary banded Megalith medallion at h1 with mini spiral heart
+	# 2) Secondary banded Megalith medallion h1 kissing h0 directly + cusp accents
 	_ring_clamped(d1, sz, sz, h1.x, h1.y, r1_outer, 5.2, 0.98)
 	_ring_clamped(d0, sz, sz, h1.x, h1.y, r1_outer * 0.72, 3.6, 0.97)
 	for rk2 in range(8):
@@ -590,11 +459,24 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 			h1.x + cos(ra2) * (r1_outer * 0.72), h1.y + sin(ra2) * (r1_outer * 0.72),
 			h1.x + cos(ra2) * (r1_outer * 0.98), h1.y + sin(ra2) * (r1_outer * 0.98), 2.8, 3.0, 0.94)
 	_spiral_brush(d1, sz, sz, h1.x, h1.y, h1_arc_a, r1_outer * 0.56, 1.5, 4.0, 2.0, -1.0, 0.97)
+	_kiss_cusp_accents(buf_third, buf_dark, sz, sz, h0, r0_outer, main_ang, r1_outer)
 
-	# 4) Mandelbrot-style tangent Pre-IE circle cascades budding off outer rims at every consecutive strand midpoint
+	# 3) Pure Mandelbrot-style tangent Pre-IE circle cascades budding off h1 and h0 (zero spiderweb lines)
 	var tile_circles: Array[Vector3] = [Vector3(h0.x, h0.y, r0_outer), Vector3(h1.x, h1.y, r1_outer)]
-	_attach_midpoint_crests(h0_angles, h0, r0_outer, h1, r1_outer, buf_col, buf_third, d0, buf_dark, sz, fsz, 26.0, 36.0, scheme, u, occupied, tile_circles, 0)
-	_attach_midpoint_crests(h1_angles, h1, r1_outer, h0, r0_outer, buf_col, buf_third, d1, buf_dark, sz, fsz, 20.0, 28.0, scheme + 1, u, occupied, tile_circles, 1)
+	var empty_occ: Array[Vector2] = []
+	var empty_mask := PackedFloat32Array()
+	_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 1, main_ang, r1_outer * 0.48, 2, 3, scheme, scheme + 1, tile_circles, empty_occ, 10.0)
+	for sgn: float in [-1.0, 1.0]:
+		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 1, main_ang + sgn * 1.00, r1_outer * 0.36, 2, 3, scheme, scheme + 2, tile_circles, empty_occ, 10.0)
+		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 1, main_ang + sgn * 1.56, r1_outer * 0.24, 2, 3, scheme, scheme + 3, tile_circles, empty_occ, 10.0)
+
+	var opp_ang := main_ang + PI + (float(u.call(21)) - 0.5) * 0.22
+	_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 0, opp_ang, lerpf(36.0, 44.0, float(u.call(22))), 1, 3, scheme, scheme + 4, tile_circles, empty_occ, 10.0)
+	var shoulder_angs: Array[float] = [main_ang - 0.78, main_ang + 0.78, main_ang + PI - 0.76, main_ang + PI + 0.76]
+	for si in range(shoulder_angs.size()):
+		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 0, shoulder_angs[si], lerpf(26.0, 36.0, float(u.call(24 + si))), 1, 3, scheme, scheme + 5 + si, tile_circles, empty_occ, 10.0)
+	for sgn: float in [-1.0, 1.0]:
+		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 0, main_ang + sgn * 1.58, lerpf(22.0, 30.0, float(u.call(30 if sgn < 0.0 else 31))), 1, 3, scheme, scheme + 9, tile_circles, empty_occ, 10.0)
 	return _pack_mural_image(buf_col, buf_third, buf_dark, sz)
 
 
@@ -758,7 +640,7 @@ static func hero_medallion_array_tex(variants := 4) -> Texture2DArray:
 
 
 static func mural_array_tex(variants := 8) -> Texture2DArray:
-	var key := "mural_mandel_web_" + str(variants)
+	var key := "mural_mandel_pure_" + str(variants)
 	if _cache.has(key):
 		return _cache[key]
 	var imgs: Array[Image] = []
