@@ -115,7 +115,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -186,7 +186,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -197,10 +197,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills.html": "9a698b99b1b7c056bebfcd52d6e0cc037a762b62b8d36b2baf12abfd3421ab94"
+    "biomes/compasshills/dist/compasshills.html": "acfa3f54a1b3b14ea3c715364bc2b4aecfd7ad51662b1f65a9df6f2f82a7b13d"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills.html": "9a698b99b1b7c056bebfcd52d6e0cc037a762b62b8d36b2baf12abfd3421ab94"
+    "biomes/compasshills/dist/compasshills.html": "acfa3f54a1b3b14ea3c715364bc2b4aecfd7ad51662b1f65a9df6f2f82a7b13d"
    }
   },
   "build.py --station cuesta": {
@@ -310,7 +310,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -381,7 +381,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -392,10 +392,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-cuesta.html": "9399e29b49635bcd15c351bc8984b08eb943e451e5b89fff7e0e1ae05648695b"
+    "biomes/compasshills/dist/compasshills-cuesta.html": "8fe4f985452cd76224a4922f0602ce0dd0d9369ccd4411640f15a3def9ddce02"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-cuesta.html": "9399e29b49635bcd15c351bc8984b08eb943e451e5b89fff7e0e1ae05648695b"
+    "biomes/compasshills/dist/compasshills-cuesta.html": "8fe4f985452cd76224a4922f0602ce0dd0d9369ccd4411640f15a3def9ddce02"
    }
   },
   "build.py --station foundry": {
@@ -512,7 +512,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -583,7 +583,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -594,10 +594,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills.html": "9a698b99b1b7c056bebfcd52d6e0cc037a762b62b8d36b2baf12abfd3421ab94"
+    "biomes/compasshills/dist/compasshills.html": "acfa3f54a1b3b14ea3c715364bc2b4aecfd7ad51662b1f65a9df6f2f82a7b13d"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills.html": "9a698b99b1b7c056bebfcd52d6e0cc037a762b62b8d36b2baf12abfd3421ab94"
+    "biomes/compasshills/dist/compasshills.html": "acfa3f54a1b3b14ea3c715364bc2b4aecfd7ad51662b1f65a9df6f2f82a7b13d"
    }
   },
   "build.py --station gorge": {
@@ -708,7 +708,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -779,7 +779,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -790,10 +790,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-gorge.html": "d4615131f86b1322b13fe8308d3a8a52a113adff421fcb693782632cb381d4f8"
+    "biomes/compasshills/dist/compasshills-gorge.html": "454a74fe17b7cd6c84cb967015880e6245369a49e29f0a382f01631710c532e9"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-gorge.html": "d4615131f86b1322b13fe8308d3a8a52a113adff421fcb693782632cb381d4f8"
+    "biomes/compasshills/dist/compasshills-gorge.html": "454a74fe17b7cd6c84cb967015880e6245369a49e29f0a382f01631710c532e9"
    }
   },
   "build.py --station tors": {
@@ -904,7 +904,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -975,7 +975,7 @@
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -986,10 +986,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/compasshills/dist/compasshills-tors.html": "0eb9a7f4028bf1030003d718e4402576fa201a59ab070f0db5312166e153d6a0"
+    "biomes/compasshills/dist/compasshills-tors.html": "18bd64526fbf6253f80d36b39a7a0f65ec7219d99c614de2380fa51723057a92"
    },
    "outputs_raw": {
-    "biomes/compasshills/dist/compasshills-tors.html": "0eb9a7f4028bf1030003d718e4402576fa201a59ab070f0db5312166e153d6a0"
+    "biomes/compasshills/dist/compasshills-tors.html": "18bd64526fbf6253f80d36b39a7a0f65ec7219d99c614de2380fa51723057a92"
    }
   }
  }

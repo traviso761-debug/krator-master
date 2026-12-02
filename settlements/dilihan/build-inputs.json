@@ -4,9 +4,9 @@
   "build.py": {
    "inputs": {
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
-    "biomes/cut/src/46-biome-cut-warp.js": "60ee73d1e7c1b6facb584118eb42fdf06886dd4be0a10d9783fb65958a4c180f",
-    "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
-    "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
+    "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
+    "biomes/cut/src/50-biome-cut-species.js": "1bdfdbb59bb99146638068af743574c53f44ef71ed1bce8793a613f29b9a85cb",
+    "biomes/cut/src/55-biome-cut-natives.js": "348e05a21290e68532f8d0ab844809a467bf653b7ad6dc540c9007cdc82b3269",
     "biomes/cut/src/57-biome-cut-melon-lichen.js": "b1257c7f8213efa71fa265d8e7dad21df8fcded37f212c07a05bbc36ebf5a2f6",
     "biomes/cut/src/60-biome-cut-camp.js": "fc1150132359bb29d4eaca9e5b0a8ab35b90620b6442e0df1e0922f4598956c5",
     "biomes/cut/src/70-biome-cut.js": "5d09b0884633e71f78bd6189813d98faef1daeb031fca0b27544f0f25d94f4cf",
@@ -22,7 +22,7 @@
     "biomes/nhighlands/src/65-biome-nhighlands-dress.js": "8c18d2c03f4b69ba9475dfb5f473d1dac976780796a0bfae13354e5ccb062417",
     "biomes/nhighlands/src/70-biome-nhighlands.js": "ede9e879b99d3946e4b304176b57969ef49e52d16b9f0ec1dd7fc6b30e60ccad",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/70-biome-nwlowlands.js": "099c64e24473674c8ba89f2158f4ac542977a3221b0eeead7aa4095685cf46c0",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
@@ -38,7 +38,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -55,7 +55,7 @@
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -301,7 +301,7 @@
     "kits/iziz-vernacular/src/73-vern-infra.js": "120a64a089eda108a28ddf267bd126808b3bd2d558794758b851c06f2878a850",
     "kits/iziz-vernacular/src/73b-vern-works.js": "e9b60359b827a44f88a3657084c69f8bab8b142cf251e68e9d1d812bb98cee7d",
     "kits/iziz-vernacular/src/73c-vern-land.js": "3f6e43e6b5a75b9d7e560a598a305a2166013b63933d8efc38384daf96d17a9f",
-    "kits/iziz-vernacular/src/73d-vern-docks.js": "3a28da6cef81d6975e3dcf087eaa7332d5535f8880b9fbb89fbdd971cddfbfac",
+    "kits/iziz-vernacular/src/73d-vern-docks.js": "ef534533e415778cafb5f949361d039e02e64078200cf4a5ed091ff186bc349e",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "2f8db095e3d23f3767f43777bdb64a7a5d222ec7b1d1b0cdfaf70df3da966603",
     "kits/iziz-vernacular/src/74b-vern-frontier.js": "2c5a4d2c56602b629c2646a3a33e19cbc000fefd964df427b94aeb1e220494f2",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "945843153f49ecbaaec8fe530ddf0c3efb8d2715e793693f91abbede5e3f48e5",
@@ -463,7 +463,7 @@
     "settlements/jimjam/tex/white.albedo.webp": "e592bdec67ae2049e7e4b64efb3598272182c4b02ba98611af2398a55714e0fa",
     "settlements/jimjam/tex/white.normal.webp": "993b50129d72da67df9db097ae3d313ae2a5082f5920541dc9fde9abc7946d15",
     "settlements/jimjam/tex/white.rough.webp": "f37b360b881a590c030870f69a1da83031e7aaa8301284ff6e239357bd3e6299",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -479,13 +479,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/dilihan/dist/dilihan.html": "1fdbee1c8b27b24200d9c74f5c7a67863192bac1c4def2413d304a392bf3e6c8",
+    "settlements/dilihan/dist/dilihan.html": "8be6d69f0c30a0d373a7e0919ef90bae7d31d35619299d2b9764643e4f1885d6",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"
    },
    "outputs_raw": {
-    "settlements/dilihan/dist/dilihan.html": "1fdbee1c8b27b24200d9c74f5c7a67863192bac1c4def2413d304a392bf3e6c8",
+    "settlements/dilihan/dist/dilihan.html": "8be6d69f0c30a0d373a7e0919ef90bae7d31d35619299d2b9764643e4f1885d6",
     "settlements/dilihan/dist/dilihan.tex.cut.js": "9d7becbdeba3bb929044840930dce40bad9e4066f34751883b578b10a529e7d6",
     "settlements/dilihan/dist/dilihan.tex.iziz-vernacular.js": "5020c7ea234df80e3d39ffa467c5a73ae386364e7dad7b96731194892d6780b6",
     "settlements/dilihan/dist/dilihan.tex.jimjam.js": "00f7391d65938c750eb71245baf78be41ec94042ea7819f6c98c62c01d0a2ce9"

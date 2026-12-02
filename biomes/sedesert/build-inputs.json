@@ -79,7 +79,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -144,7 +144,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-desert.js": "079ddbab1cfd05b7054f5f345ef78c410a1c1f288940e32dbcbd82b3fcec7191",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -154,10 +154,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert.html": "4e4d0e380ffc95f1fd3be73a8e3c1e369e0b0a97fa687044f2fdba9dde2398f9"
+    "biomes/sedesert/dist/sedesert.html": "7e8437bf5d73cf54737848313471f244be3e7902ca625974ee9739641ef4b47e"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert.html": "4e4d0e380ffc95f1fd3be73a8e3c1e369e0b0a97fa687044f2fdba9dde2398f9"
+    "biomes/sedesert/dist/sedesert.html": "7e8437bf5d73cf54737848313471f244be3e7902ca625974ee9739641ef4b47e"
    }
   },
   "build.py --station bowl": {
@@ -247,7 +247,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -313,7 +313,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-desert.js": "079ddbab1cfd05b7054f5f345ef78c410a1c1f288940e32dbcbd82b3fcec7191",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -324,10 +324,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "0d16c6b126d560d920a3b259a78206a4d319b018eff678ef32c5de44b7b07b4f"
+    "biomes/sedesert/dist/sedesert-bowl.html": "aa6cc863106355945d0f4a0aa884d80b9141e58b4739226e7f455c19ca3dd123"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-bowl.html": "0d16c6b126d560d920a3b259a78206a4d319b018eff678ef32c5de44b7b07b4f"
+    "biomes/sedesert/dist/sedesert-bowl.html": "aa6cc863106355945d0f4a0aa884d80b9141e58b4739226e7f455c19ca3dd123"
    }
   },
   "build.py --station mantis": {
@@ -421,7 +421,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -487,7 +487,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-desert.js": "079ddbab1cfd05b7054f5f345ef78c410a1c1f288940e32dbcbd82b3fcec7191",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -499,10 +499,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "b7760cb035a0b97b6c309542a149ab4e684337a91b8cc6c677588bd56212262a"
+    "biomes/sedesert/dist/sedesert-mantis.html": "63b4f40f5109faa28648c3ad2bfe6585205eeeb371ee76a01f30d562ecf93a67"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-mantis.html": "b7760cb035a0b97b6c309542a149ab4e684337a91b8cc6c677588bd56212262a"
+    "biomes/sedesert/dist/sedesert-mantis.html": "63b4f40f5109faa28648c3ad2bfe6585205eeeb371ee76a01f30d562ecf93a67"
    }
   },
   "build.py --station steppe": {
@@ -591,7 +591,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -657,7 +657,7 @@
     "kits/fauna/fauna_bundle.py": "4f62f56596ff8458b1655efc885efde66e84138e9668094248803e9829f5de56",
     "kits/fauna/krator-fauna-desert.js": "079ddbab1cfd05b7054f5f345ef78c410a1c1f288940e32dbcbd82b3fcec7191",
     "kits/fauna/krator-fauna-runtime.js": "7e9d01d231e21ccaf60b45ad886922bae719bac11367f03029c1ce2f029ea785",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -670,10 +670,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "10f943ec9872559f843fc028cc8e1eabe2696dae3bff0d6783b75155a045c818"
+    "biomes/sedesert/dist/sedesert-steppe.html": "c6a866321077367afbed27d25b69a6224287da28f12d691f55ba93124ddc169f"
    },
    "outputs_raw": {
-    "biomes/sedesert/dist/sedesert-steppe.html": "10f943ec9872559f843fc028cc8e1eabe2696dae3bff0d6783b75155a045c818"
+    "biomes/sedesert/dist/sedesert-steppe.html": "c6a866321077367afbed27d25b69a6224287da28f12d691f55ba93124ddc169f"
    }
   }
  }

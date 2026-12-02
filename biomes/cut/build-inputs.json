@@ -12,8 +12,8 @@
     "biomes/cut/src/45-host-stage.js": "3dcf7ef671c36b2ea29c52179d182d7c158716f3b4ae0af1eb2b75c94bdb6085",
     "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
-    "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
-    "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
+    "biomes/cut/src/50-biome-cut-species.js": "1bdfdbb59bb99146638068af743574c53f44ef71ed1bce8793a613f29b9a85cb",
+    "biomes/cut/src/55-biome-cut-natives.js": "348e05a21290e68532f8d0ab844809a467bf653b7ad6dc540c9007cdc82b3269",
     "biomes/cut/src/57-biome-cut-melon-lichen.js": "b1257c7f8213efa71fa265d8e7dad21df8fcded37f212c07a05bbc36ebf5a2f6",
     "biomes/cut/src/60-biome-cut-camp.js": "fc1150132359bb29d4eaca9e5b0a8ab35b90620b6442e0df1e0922f4598956c5",
     "biomes/cut/src/70-biome-cut.js": "5d09b0884633e71f78bd6189813d98faef1daeb031fca0b27544f0f25d94f4cf",
@@ -149,12 +149,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut.html": "a6aad46e3540d9cf61e962eaa642322817c10f64ac735a466d0d00eb118aebaf",
+    "biomes/cut/dist/cut.html": "ebc2ca2bdd84162f180ed9fedd7a34d8c0f82f0c126101d566525a41a9c83e87",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut.html": "a6aad46e3540d9cf61e962eaa642322817c10f64ac735a466d0d00eb118aebaf",
+    "biomes/cut/dist/cut.html": "ebc2ca2bdd84162f180ed9fedd7a34d8c0f82f0c126101d566525a41a9c83e87",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    }
@@ -168,8 +168,8 @@
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
     "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
-    "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
-    "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
+    "biomes/cut/src/50-biome-cut-species.js": "1bdfdbb59bb99146638068af743574c53f44ef71ed1bce8793a613f29b9a85cb",
+    "biomes/cut/src/55-biome-cut-natives.js": "348e05a21290e68532f8d0ab844809a467bf653b7ad6dc540c9007cdc82b3269",
     "biomes/cut/src/57-biome-cut-melon-lichen.js": "b1257c7f8213efa71fa265d8e7dad21df8fcded37f212c07a05bbc36ebf5a2f6",
     "biomes/cut/src/60-biome-cut-camp.js": "fc1150132359bb29d4eaca9e5b0a8ab35b90620b6442e0df1e0922f4598956c5",
     "biomes/cut/src/70-biome-cut.js": "5d09b0884633e71f78bd6189813d98faef1daeb031fca0b27544f0f25d94f4cf",
@@ -312,13 +312,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-face.html": "c96ef23ecfce09d79da74560080ef96aea6cd5aa1017582c4e9751cade880ab2",
+    "biomes/cut/dist/cut-face.html": "31b242200126d7b95cecec6017fe69d791e0fb922daaebbf1cafcfa7523f838e",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-face.html": "c96ef23ecfce09d79da74560080ef96aea6cd5aa1017582c4e9751cade880ab2",
+    "biomes/cut/dist/cut-face.html": "31b242200126d7b95cecec6017fe69d791e0fb922daaebbf1cafcfa7523f838e",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
@@ -333,8 +333,8 @@
     "biomes/cut/src/41-cut-field.js": "7cf070131b298c9ad339be56430f951f2fb48607a3f2cec9a6f6b25ff2a48175",
     "biomes/cut/src/46-biome-cut-warp.js": "a002ef6337bd0e1062d9939dc889c8e944328140514d13f7784d060bd12c4b7c",
     "biomes/cut/src/47-host-land.js": "73e44e1f7bb0317ad12ebcfb62cfc89cdb81a062f2ac9dcf7d0b216d88a58377",
-    "biomes/cut/src/50-biome-cut-species.js": "c54267c7e601d05328d79072b2df1bea8d2ccac34730e56ff4ddaad0ee4f7dd8",
-    "biomes/cut/src/55-biome-cut-natives.js": "733fcac4f03d33dac0fbeb32338b544188ab40c41d4eeb4be164a685e676258c",
+    "biomes/cut/src/50-biome-cut-species.js": "1bdfdbb59bb99146638068af743574c53f44ef71ed1bce8793a613f29b9a85cb",
+    "biomes/cut/src/55-biome-cut-natives.js": "348e05a21290e68532f8d0ab844809a467bf653b7ad6dc540c9007cdc82b3269",
     "biomes/cut/src/57-biome-cut-melon-lichen.js": "b1257c7f8213efa71fa265d8e7dad21df8fcded37f212c07a05bbc36ebf5a2f6",
     "biomes/cut/src/60-biome-cut-camp.js": "fc1150132359bb29d4eaca9e5b0a8ab35b90620b6442e0df1e0922f4598956c5",
     "biomes/cut/src/70-biome-cut.js": "5d09b0884633e71f78bd6189813d98faef1daeb031fca0b27544f0f25d94f4cf",
@@ -492,13 +492,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-wall.html": "bba8cb927b5eddd1dd07808d028b4714039adc6a8d82b34046d5cb3014d206bc",
+    "biomes/cut/dist/cut-wall.html": "1548a65992f907633a4f7cbd342d46204ce405847e2bfa2224ba339e79cb4bd5",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-wall.html": "bba8cb927b5eddd1dd07808d028b4714039adc6a8d82b34046d5cb3014d206bc",
+    "biomes/cut/dist/cut-wall.html": "1548a65992f907633a4f7cbd342d46204ce405847e2bfa2224ba339e79cb4bd5",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"

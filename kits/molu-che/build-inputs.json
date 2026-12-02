@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -270,7 +270,7 @@
     "kits/molu-che/tex/terracotta.albedo.webp": "22de69c6ec360536024e0b192462b39b1317d3755e0cb2d1bd5c9212e844eb8a",
     "kits/molu-che/tex/terracotta.normal.webp": "6a41845086c7a34032c6b89ae333eeb52aa09e132c2c13d83fbddb0cd9c36e5f",
     "kits/molu-che/tex/terracotta.rough.webp": "df06d589ac9beb75cdd7fd0f07884c35a0d471e3226a8372daf7f40e137ce8d1",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -290,14 +290,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/molu-che/build-manifest.json": "7a57a9a1612a35296215fcf14d5d5ea5a966f5a3bcf808ae002a6b1eb356ca8b",
-    "kits/molu-che/dist/molu-che.html": "080595f93e91cda8c025dba1e8cd183ace6c000f587f0b3e8a22fd8cacf9e677",
+    "kits/molu-che/build-manifest.json": "a3047060695dff8500eebb61ab443dc1a3b58b3287aa8fbdf850b70c26cdb8ae",
+    "kits/molu-che/dist/molu-che.html": "8a1e6db0fd3078ab36271d782dd76d9c80d56759578d17353c0f8acc9e6db1f5",
     "kits/molu-che/dist/molu-che.tex.molu-che-2.js": "3ae83595f6a983e6e5dcf1d4366fba84727b8d89944914168b531d0e75e0b182",
     "kits/molu-che/dist/molu-che.tex.molu-che.js": "20ad864ccaeb7823327198e8769693199ac426e261e1ac3840770be730195300"
    },
    "outputs_raw": {
-    "kits/molu-che/build-manifest.json": "7a57a9a1612a35296215fcf14d5d5ea5a966f5a3bcf808ae002a6b1eb356ca8b",
-    "kits/molu-che/dist/molu-che.html": "080595f93e91cda8c025dba1e8cd183ace6c000f587f0b3e8a22fd8cacf9e677",
+    "kits/molu-che/build-manifest.json": "a3047060695dff8500eebb61ab443dc1a3b58b3287aa8fbdf850b70c26cdb8ae",
+    "kits/molu-che/dist/molu-che.html": "8a1e6db0fd3078ab36271d782dd76d9c80d56759578d17353c0f8acc9e6db1f5",
     "kits/molu-che/dist/molu-che.tex.molu-che-2.js": "3ae83595f6a983e6e5dcf1d4366fba84727b8d89944914168b531d0e75e0b182",
     "kits/molu-che/dist/molu-che.tex.molu-che.js": "20ad864ccaeb7823327198e8769693199ac426e261e1ac3840770be730195300"
    }

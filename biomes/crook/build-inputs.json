@@ -356,8 +356,8 @@
     "biomes/crook/src/41-biome-crook-sites.js": "ebf22a2974722d67aa8444e2c28b0b5520d9afd41dac5a549f0ce71d6abe9b52",
     "biomes/crook/src/45-host-stage.js": "21de705d6ffc6c1dc12afaf40bf6e7d8c9e5e8b98b7803b7ebe17d02262e6247",
     "biomes/crook/src/46-vstack.js": "2d4f78e3c10e6a3f8be6910f0d0a1a8e688945475f57d5e518986330e0d79f21",
-    "biomes/crook/src/50-biome-crook-species.js": "8892aaa6dbc9bdc1c4ea390ab79d76bf79399ab59bca12b9922d5e440ec492d7",
-    "biomes/crook/src/60-biome-crook-place.js": "7621d88fe1873fa0a93e80d366581cbac3266bbce7d9c9d7eb6f1322ed40e421",
+    "biomes/crook/src/50-biome-crook-species.js": "150019e142c2c5d28fe5d7a7461af0b6ed209b1c82c8af800d48dd62f9e9d57a",
+    "biomes/crook/src/60-biome-crook-place.js": "9c1442ea18bb2517a56ec6bc8692f88947ed7c0f9fa498fc394ebd5fef39a8c6",
     "biomes/crook/src/70-biome-crook.js": "be6b96cfa209c06d41f7b0cbba454a3619982bd79a53ea3ae06e3495cbb147fe",
     "biomes/crook/src/84-host-ground.js": "d3271375667c2b1481d0a5a4cca092b5cf2f5355278ce65b569e676f066ac218",
     "biomes/crook/src/85-host-far.js": "edc1c33a70fd7d0bb3a99ada848e18caa81242f8aa044c37f86dae8cc92922d3",
@@ -432,7 +432,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -504,7 +504,7 @@
     "core/water/ext/58-core-water-shore.js": "c12cd38a0794b089f79e9543c60df355146973ec10ae928e3ed2ba7baee2102b",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "core/water/ext/61-core-water-plume.js": "3b1eb79ddcc511cd6c09dc145253e116ed8377252c7d7811d2d9b3fa35faf18f",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -514,10 +514,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/crook/dist/crook.html": "d86734aba9031b856c00d02adf2d0ed5f69761ae8a4da6e9bf71e35945f48c3c"
+    "biomes/crook/dist/crook.html": "c203ef0a3a89134ef0f5d7277ac61788fd67dfc86893fece0d9969bcb8c4e4de"
    },
    "outputs_raw": {
-    "biomes/crook/dist/crook.html": "d86734aba9031b856c00d02adf2d0ed5f69761ae8a4da6e9bf71e35945f48c3c"
+    "biomes/crook/dist/crook.html": "c203ef0a3a89134ef0f5d7277ac61788fd67dfc86893fece0d9969bcb8c4e4de"
    }
   },
   "build.py --station wash": {

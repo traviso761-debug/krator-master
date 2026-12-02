@@ -86,7 +86,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -160,7 +160,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -171,10 +171,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "b87be7e8e464d57ec3bc0480af88b3df1244af48667a2992f1ac043f6db5eb4d"
+    "biomes/tiers/dist/tiers.html": "61a415c0c02b66094d5b7838713a721f2570be40f5e30211dab5bb7feedf0d9c"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "b87be7e8e464d57ec3bc0480af88b3df1244af48667a2992f1ac043f6db5eb4d"
+    "biomes/tiers/dist/tiers.html": "61a415c0c02b66094d5b7838713a721f2570be40f5e30211dab5bb7feedf0d9c"
    }
   },
   "build.py --station canyon": {
@@ -266,7 +266,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -341,7 +341,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -352,10 +352,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-canyon.html": "09d0f7f0c4bdad6f8eecac81584881dfcbbd2f35362030b3403a9e63f6a5755a"
+    "biomes/tiers/dist/tiers-canyon.html": "993cc17c0d86812a614731d59b13137b2dff70bb57a9842d506ee1daca8aac12"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-canyon.html": "09d0f7f0c4bdad6f8eecac81584881dfcbbd2f35362030b3403a9e63f6a5755a"
+    "biomes/tiers/dist/tiers-canyon.html": "993cc17c0d86812a614731d59b13137b2dff70bb57a9842d506ee1daca8aac12"
    }
   },
   "build.py --station lake": {
@@ -443,7 +443,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -517,7 +517,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -528,16 +528,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers.html": "b87be7e8e464d57ec3bc0480af88b3df1244af48667a2992f1ac043f6db5eb4d"
+    "biomes/tiers/dist/tiers.html": "61a415c0c02b66094d5b7838713a721f2570be40f5e30211dab5bb7feedf0d9c"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers.html": "b87be7e8e464d57ec3bc0480af88b3df1244af48667a2992f1ac043f6db5eb4d"
+    "biomes/tiers/dist/tiers.html": "61a415c0c02b66094d5b7838713a721f2570be40f5e30211dab5bb7feedf0d9c"
    }
   },
   "build.py --station lip": {
    "inputs": {
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/tex/bigfrond.albedo.webp": "3fe28e79714072b2df39421ec7c9789a225b1d438dcda96a23c131984d9bc9c2",
     "biomes/nwlowlands/tex/bk.fern.albedo.webp": "ce342b077688f8add82c8c410de57acd10764cb2b4a8c179cb8bb07ac638b8c1",
     "biomes/nwlowlands/tex/bk.paper.albedo.webp": "2c01ac856581c44a1b10c446bf7ed67f7a332024192d00e19c3524dda20744f4",
@@ -625,7 +625,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -699,7 +699,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -710,10 +710,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-lip.html": "98cddc2140b95b69b7b4d46432a482dfc367008086b4defc1b2b8991c6da07a7"
+    "biomes/tiers/dist/tiers-lip.html": "b5b1557cacd95b4989475f07857dd9b839cae88823d4d42201bdae132769b918"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-lip.html": "98cddc2140b95b69b7b4d46432a482dfc367008086b4defc1b2b8991c6da07a7"
+    "biomes/tiers/dist/tiers-lip.html": "b5b1557cacd95b4989475f07857dd9b839cae88823d4d42201bdae132769b918"
    }
   },
   "build.py --station tread": {
@@ -787,7 +787,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -866,7 +866,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -877,10 +877,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/tiers/dist/tiers-tread.html": "8029ec10d9826edd65f450315f85635494a2d536738e6e24eb832aadb4d797ba"
+    "biomes/tiers/dist/tiers-tread.html": "b1263f1dfd0928cd6025112c7930b5e225be1e121af98eb4e3e8a2ef7582d7bf"
    },
    "outputs_raw": {
-    "biomes/tiers/dist/tiers-tread.html": "8029ec10d9826edd65f450315f85635494a2d536738e6e24eb832aadb4d797ba"
+    "biomes/tiers/dist/tiers-tread.html": "b1263f1dfd0928cd6025112c7930b5e225be1e121af98eb4e3e8a2ef7582d7bf"
    }
   }
  }

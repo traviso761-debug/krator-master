@@ -124,7 +124,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -199,7 +199,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -210,11 +210,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow.html": "157c2d8614df24ba88056b3987a24b899a8241362ebc9737ce5a8d66155b1a1b",
+    "biomes/arcflow/dist/arcflow.html": "3414df8006aa1048420670a6f6df7c7554367b2fcd678011f5bb05d484b2bbc9",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow.html": "157c2d8614df24ba88056b3987a24b899a8241362ebc9737ce5a8d66155b1a1b",
+    "biomes/arcflow/dist/arcflow.html": "3414df8006aa1048420670a6f6df7c7554367b2fcd678011f5bb05d484b2bbc9",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   },
@@ -341,7 +341,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -416,7 +416,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -427,11 +427,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow-auger.html": "04c278bc2d6a37c6ab02f0780d8ecc1b95bd4ae9eec0eb75e2a066180c631aa0",
+    "biomes/arcflow/dist/arcflow-auger.html": "cf051790003dd24657e1dccb3d5e3219e54a386505fd2afb6c20e4370755c14b",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow-auger.html": "04c278bc2d6a37c6ab02f0780d8ecc1b95bd4ae9eec0eb75e2a066180c631aa0",
+    "biomes/arcflow/dist/arcflow-auger.html": "cf051790003dd24657e1dccb3d5e3219e54a386505fd2afb6c20e4370755c14b",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   },
@@ -558,7 +558,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -633,7 +633,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -644,11 +644,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow.html": "157c2d8614df24ba88056b3987a24b899a8241362ebc9737ce5a8d66155b1a1b",
+    "biomes/arcflow/dist/arcflow.html": "3414df8006aa1048420670a6f6df7c7554367b2fcd678011f5bb05d484b2bbc9",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow.html": "157c2d8614df24ba88056b3987a24b899a8241362ebc9737ce5a8d66155b1a1b",
+    "biomes/arcflow/dist/arcflow.html": "3414df8006aa1048420670a6f6df7c7554367b2fcd678011f5bb05d484b2bbc9",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   },
@@ -775,7 +775,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -850,7 +850,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -861,11 +861,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow-koski.html": "1b8b36f04d3e5856032c5f678f9ab671afb485c1e9003a52465c947cc9462ac6",
+    "biomes/arcflow/dist/arcflow-koski.html": "d5882405c157c72c3b99acd7a67fc8522bd24c848935dac6e9938fd185afa498",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow-koski.html": "1b8b36f04d3e5856032c5f678f9ab671afb485c1e9003a52465c947cc9462ac6",
+    "biomes/arcflow/dist/arcflow-koski.html": "d5882405c157c72c3b99acd7a67fc8522bd24c848935dac6e9938fd185afa498",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   },
@@ -992,7 +992,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1067,7 +1067,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -1078,11 +1078,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow-neva.html": "d5e0b40a0dd043ab65fe7a130fcda8f47aa51eb65417798685ea290f6e0c3a7d",
+    "biomes/arcflow/dist/arcflow-neva.html": "3cfb506584d555e7e376a72d118ba473441682d2a28abed27dcccd3676cdb344",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow-neva.html": "d5e0b40a0dd043ab65fe7a130fcda8f47aa51eb65417798685ea290f6e0c3a7d",
+    "biomes/arcflow/dist/arcflow-neva.html": "3cfb506584d555e7e376a72d118ba473441682d2a28abed27dcccd3676cdb344",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   },
@@ -1209,7 +1209,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -1284,7 +1284,7 @@
     "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
     "kits/crops/src/22-crop-material.js": "c9e37782d292335fc40e5de6a9895f3f5e384ab522dd92defc9010b41546df85",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -1295,11 +1295,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/arcflow/dist/arcflow-seep.html": "9cfa23616850533859b74fa3888d547cf8a96b25db2371551e1e02fc9f1ee823",
+    "biomes/arcflow/dist/arcflow-seep.html": "a118f816dd86d7e3325da3dae2ccd544995e6ea9fb6a3dc56ea91a17a21c987d",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    },
    "outputs_raw": {
-    "biomes/arcflow/dist/arcflow-seep.html": "9cfa23616850533859b74fa3888d547cf8a96b25db2371551e1e02fc9f1ee823",
+    "biomes/arcflow/dist/arcflow-seep.html": "a118f816dd86d7e3325da3dae2ccd544995e6ea9fb6a3dc56ea91a17a21c987d",
     "biomes/arcflow/dist/arcflow.tex.arcflow.js": "66dcd96ed345d5607e66634fdecd104f0d9c89ec6248f6cfe04cb1485a8f4af4"
    }
   }

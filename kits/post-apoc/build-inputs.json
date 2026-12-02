@@ -6,7 +6,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -136,7 +136,7 @@
     "kits/post-apoc/tex/wood.albedo.webp": "a8fe722155b7b5a72082343d032a6aa1985886f842a65c68709cbfbb23cd5d6d",
     "kits/post-apoc/tex/wood.normal.webp": "ec842d0c977fc76893bc294bef755796ebb19b4c1e62bae0a02e7a79f714e7aa",
     "kits/post-apoc/tex/wood.rough.webp": "b73f445b980ee3e7d6db16429aa2af673acd88f22a60808648c06861a3e58553",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -156,12 +156,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/post-apoc/build-manifest.json": "82b32fed6ea51a20316a8278797132a24c04b972b94c71a0db87a5518cf1a13b",
-    "kits/post-apoc/dist/post-apoc.html": "e31469993ae40632059ecf62fc366c6021d8af877e8c385a09e652a92228fa0a"
+    "kits/post-apoc/build-manifest.json": "ca123ca145092aac201fd712a91a637907931681f470d675ce82e821c32f720c",
+    "kits/post-apoc/dist/post-apoc.html": "3021b13470c1beb6b387cd54e179ce366711b06b91930b54482915679c2ff7e0"
    },
    "outputs_raw": {
-    "kits/post-apoc/build-manifest.json": "1ffa4d2ee47c84a17e8f8751beeae22a98805ec25332a4d2e710fddff838fbf0",
-    "kits/post-apoc/dist/post-apoc.html": "e31469993ae40632059ecf62fc366c6021d8af877e8c385a09e652a92228fa0a"
+    "kits/post-apoc/build-manifest.json": "09f2ad85f2358f1977d0592b63347381cbc0e1ddaf5d0bddca1956d2d1dd6aa1",
+    "kits/post-apoc/dist/post-apoc.html": "3021b13470c1beb6b387cd54e179ce366711b06b91930b54482915679c2ff7e0"
    }
   }
  }

@@ -61,7 +61,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -80,7 +80,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -314,7 +314,7 @@
     "settlements/battered-port/tex/wood_drift.normal.webp": "ffd0eb4a7f6e8bd9e71cf5de47b6079d98144794e9ef5289bea520880b11a6c0",
     "settlements/battered-port/tex/wood_drift.rough.webp": "3f7e170776b15d0b9381b66405d2b9b556e3ebe44cd962536b7d0b34801b4bf2",
     "settlements/voth/ringsea.py": "2844e2c31501fea2707af2a35cde294f40087737c889e4373c6a6a78f8adcb16",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -327,7 +327,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "ab9453476d6c1bd84a4b1c1292ae3738b4d9ea3828cc25c7b6514c7ac308d8bb",
+    "settlements/battered-port/dist/battered-port.html": "11653f32f6e7e6268edf9f5144bf1bf6323ee8fc36c4b23ef3d697b33e995934",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",
@@ -335,7 +335,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "ab9453476d6c1bd84a4b1c1292ae3738b4d9ea3828cc25c7b6514c7ac308d8bb",
+    "settlements/battered-port/dist/battered-port.html": "11653f32f6e7e6268edf9f5144bf1bf6323ee8fc36c4b23ef3d697b33e995934",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",

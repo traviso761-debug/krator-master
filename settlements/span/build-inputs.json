@@ -17,7 +17,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
@@ -333,14 +333,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/span/dist/span.html": "1fc81cd489e7db350dba50f4cf168c679af841b938ae0e92e93f9a5eb047f4a0",
+    "settlements/span/dist/span.html": "5bb2b8c36f99bfdab8edc28f431e62e0a4ac27bcf89373021c5dcfd5ce96aa02",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",
     "settlements/span/dist/span.tex.span.js": "f71dd7d64211262fd6d14d8e71013c888ed706cb5419b4df8555c5552bb402b8"
    },
    "outputs_raw": {
-    "settlements/span/dist/span.html": "1fc81cd489e7db350dba50f4cf168c679af841b938ae0e92e93f9a5eb047f4a0",
+    "settlements/span/dist/span.html": "5bb2b8c36f99bfdab8edc28f431e62e0a4ac27bcf89373021c5dcfd5ce96aa02",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",

@@ -1,6 +1,6 @@
 {
 "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "228ce2ef8e7c4a23eaf3890779f577589993d10b",
-"biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "b42782c2aa69a8aa617b7d0b7362db22ca4ee8e0",
+"biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "a4a4dfbd98bf463b0eae2db66621e36d3784765c",
 "biomes/nwlowlands/src/70-biome-nwlowlands.js": "8b63610fbaba3cc6cf5c8493ff49fd216677c108",
 "biomes/swlowlands/src/50-biome-swlowlands-species.js": "7823ba4e979c42d3116c2b23d6352b06c5f09d78",
 "biomes/swlowlands/src/55-biome-swlowlands-trees.js": "83a77a1af414eecfdeb1102fb473f2e60f68c7c8",
@@ -14,7 +14,7 @@
 "core/atmos/sky/89-atmos-f-skypresets.js": "72730f4b6a4aecb6f5bff1163e903469d1fccfde",
 "core/atmos/sky/89-atmos-g-sky.js": "9cf37575de5413d4ff2369efb14be43e78411fa5",
 "core/biome/10-core-head.js": "04ef2d34a4e504bb53e7a2c67f6ac8868e916ff5",
-"core/biome/20-core-kit.js": "b26c9c92c14b35bf3f0636c06b6cfcc1e4f60685",
+"core/biome/20-core-kit.js": "5646bb70cd92adef9c072edb78f1ba757a138f2b",
 "core/biome/30-core-foliage.js": "a9b08966d21f69f0753db9fd4a078d1ea69066e1",
 "core/biome/31b-core-leafset.js": "ee705c2f52375182c57eddfcb3b5e320a927e6ee",
 "core/biome/34-core-impostor.js": "c3b58fe0271a820c61361265481d18b7efe73ccb",

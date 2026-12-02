@@ -330,6 +330,8 @@
     "settlements/xanadu-works/KNOWN_ISSUES.md": "50b63a4a0f0830b2b4e921559add21316eae0e131cc62d8fd512dc4a1bbc6f67",
     "settlements/xanadu-works/PORT.md": "d5b6c8a09f00e719bdeb82962fd5d58bf9ac1ef0adc633f106f3afc231959e2d",
     "settlements/xanadu-works/build.py": "6bd4d9c529e1a82b5924bb57dbcda224c8571133cd3e7536fc312dd75b8f155a",
+    "settlements/xanadu-works/gen/69w-works-core.js": "468000bad60cf8a560614cc46ef59c110ca5954d481cd51cdad093ba15c04c0b",
+    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74",
     "settlements/xanadu-works/kit.json": "897e0689069a188a8ba4ea8de9b94184ba3ac9e81350c7fbe6af8ee22760730d",
     "settlements/xanadu-works/targets/works/89z-rows.js": "668a51075cf5101b7e372be6c83a3ba9dced826559f2831d649263004f99fbce",
     "settlements/xanadu-works/targets/works/89zw-works-site.js": "4befc6a2064a3304651fb4382b6e07ac9827b8311c2c0a84108257729090af7b",
@@ -489,7 +491,7 @@
     "kits/interiors/sets": "3277dba49aa48b6b7ba4b61609e308f5113a4318c8c773f12b9d64cbacd096da",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
-    "settlements/xanadu-works": "b3d223cd5ade5b5ccaf7a40a80f15c53e82fc851c5dcdddec06f88631a45df01",
+    "settlements/xanadu-works": "3343729cff0e64c80e75ad86f78c6ba34d8d2b2a74bb1294621ff091ebdd0949",
     "settlements/xanadu-works/targets": "93f6e11d9ce3e407e0eef9c87aacabf3f31235a92403845bb5093b4c6f01f2e5",
     "settlements/xanadu-works/targets/works": "ef45447939f7327281cd0b8ae11ab287223cb7d7354d8c532e92ab51f3680ab8",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -503,17 +505,13 @@
     "settlements/xanadu-works/build-manifest-works.json": "20fa1340b54c0b96a15441e21516736d6ccd0c4cf9c946287a1101bc5bc0e54e",
     "settlements/xanadu-works/dist/xanadu-works.html": "93c2593af6f36981f402d8e103deddf109f51b244157e73eb69549c28e17e627",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
-    "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f",
-    "settlements/xanadu-works/gen/69w-works-core.js": "468000bad60cf8a560614cc46ef59c110ca5954d481cd51cdad093ba15c04c0b",
-    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74"
+    "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f"
    },
    "outputs_raw": {
     "settlements/xanadu-works/build-manifest-works.json": "20fa1340b54c0b96a15441e21516736d6ccd0c4cf9c946287a1101bc5bc0e54e",
     "settlements/xanadu-works/dist/xanadu-works.html": "93c2593af6f36981f402d8e103deddf109f51b244157e73eb69549c28e17e627",
     "settlements/xanadu-works/dist/xanadu-works.tex.tungang.js": "3a969b9cceb30d780d57f9cb6657eb4d19a938af9c4289e220a6d264d26c0f18",
-    "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f",
-    "settlements/xanadu-works/gen/69w-works-core.js": "468000bad60cf8a560614cc46ef59c110ca5954d481cd51cdad093ba15c04c0b",
-    "settlements/xanadu-works/gen/69w2-tungang-bundle.js": "e393af90b5fb1c42be4e6daa4f31c72f685d1e013d5729c95b18f56a69f88f74"
+    "settlements/xanadu-works/dist/xanadu-works.tex.xanadu.js": "5326556a12fa487f2c23c4f375ca1a06c8db449b28f632263008c48e61b0526f"
    }
   }
  }

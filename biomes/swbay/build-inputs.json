@@ -122,7 +122,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -169,7 +169,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -179,10 +179,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay.html": "313f050fc4f209582d6b3859342dcd7a40f1833881a9590d16587039ee32681d"
+    "biomes/swbay/dist/swbay.html": "b83753922355f32066aae0046f4e3e960ab5986dd2c6bf85bef06db892741000"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay.html": "313f050fc4f209582d6b3859342dcd7a40f1833881a9590d16587039ee32681d"
+    "biomes/swbay/dist/swbay.html": "b83753922355f32066aae0046f4e3e960ab5986dd2c6bf85bef06db892741000"
    }
   },
   "build.py --station skarn": {
@@ -270,7 +270,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -319,7 +319,7 @@
     "core/water/ext/54-core-water-kinds-ext.js": "49fd479da083e19d7cf2cdf1f1e98479045443c2949af363f89aa71fd3879863",
     "core/water/ext/54b-core-water-kinds-ext-draw.js": "fedae1f40b7dd51888fd5f25cc1a82cea377550321e5d71a13ce8bdf56c13fcb",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -330,10 +330,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/swbay/dist/swbay-skarn.html": "306a73afe432c6241b1173000c1e7de3fd801ed769b53a9426a6bc597e9c1a5b"
+    "biomes/swbay/dist/swbay-skarn.html": "8aafd19475b480932246f8f926a12bf85462f72a64d149a233ef1d93a79a5e00"
    },
    "outputs_raw": {
-    "biomes/swbay/dist/swbay-skarn.html": "306a73afe432c6241b1173000c1e7de3fd801ed769b53a9426a6bc597e9c1a5b"
+    "biomes/swbay/dist/swbay-skarn.html": "8aafd19475b480932246f8f926a12bf85462f72a64d149a233ef1d93a79a5e00"
    }
   }
  }

@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -165,7 +165,7 @@
     "kits/dasri/tex/timber.albedo.webp": "f9bf1d7706892fc3c45417c48a4751843f81cb3261251b782bb17830940339f2",
     "kits/dasri/tex/timber.normal.webp": "a0db357754270f04737c46ef1da35455a631e2eced33f85de061c398aa43f264",
     "kits/dasri/tex/timber.rough.webp": "172e7f0a971995e54d59db52f561a50ce10a50a7f6ecab22f27e362b7485f8de",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -185,13 +185,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dasri/build-manifest.json": "1a155c8c113182f45f5ffd8fb135e1e1033e0ee1a6a08d7bc4bdcd62f851a12b",
-    "kits/dasri/dist/dasri.html": "062961b24bd8ad7a3ffe6a7e23239da4c289882ae29a4cb739552ee9fbb90fbe",
+    "kits/dasri/build-manifest.json": "92b48d31284051fad994d13a0f144150d8ddfcb6965ad9abfc48336b4f4354c6",
+    "kits/dasri/dist/dasri.html": "6e7d85133b78cc3b3d6f163e1979ba59dc4ad6e32be7f36d085776a575a5c7b6",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    },
    "outputs_raw": {
-    "kits/dasri/build-manifest.json": "1a155c8c113182f45f5ffd8fb135e1e1033e0ee1a6a08d7bc4bdcd62f851a12b",
-    "kits/dasri/dist/dasri.html": "062961b24bd8ad7a3ffe6a7e23239da4c289882ae29a4cb739552ee9fbb90fbe",
+    "kits/dasri/build-manifest.json": "92b48d31284051fad994d13a0f144150d8ddfcb6965ad9abfc48336b4f4354c6",
+    "kits/dasri/dist/dasri.html": "6e7d85133b78cc3b3d6f163e1979ba59dc4ad6e32be7f36d085776a575a5c7b6",
     "kits/dasri/dist/dasri.tex.dasri.js": "2aaad2d269a7c2e9c6742e76f5219c95bb59a15231ff211e569a5ac5aadcc7e4"
    }
   }

@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -287,7 +287,7 @@
     "kits/tabisti/tex/zsolnay_fine.albedo.webp": "3c589894430a5c1b58fa2bf2f238a68d6171598af2276d88d28af899a77b6b1b",
     "kits/tabisti/tex/zsolnay_fine.normal.webp": "1debdf855ac890ca033f675cb20cf61181430254bd2f26121256b84cf502eca6",
     "kits/tabisti/tex/zsolnay_fine.rough.webp": "c394da7df1b4892f06b478ba8e53cf15f53e06f02e0db683d165971d46241eaf",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -307,14 +307,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tabisti/build-manifest.json": "666786621c7e8cf7bd3c0197497a1e222603db05e916c4b705070841680992d1",
-    "kits/tabisti/dist/tabisti.html": "e4c8a7ef1c52e6c240fd51f8a718b0dc34788e193710dbf6cfc405a0cf1881b3",
+    "kits/tabisti/build-manifest.json": "c0b59f696fd01273c692bffaf0e68c7db04a1d2c9cece82720bf86614e74b299",
+    "kits/tabisti/dist/tabisti.html": "e5e32340cb0cb5776378531ef8b88d764e1d2e9f864dc8a84d6ee9f329db2f3c",
     "kits/tabisti/dist/tabisti.tex.tabisti-2.js": "e7b961e64d49f406f228b93acfd3f426209b00cdfe9fe17f8179ce66d6a4f1d7",
     "kits/tabisti/dist/tabisti.tex.tabisti.js": "330a51670b78453a369bec76cd29107b8c1d776ca534fdb6672e43641c013184"
    },
    "outputs_raw": {
-    "kits/tabisti/build-manifest.json": "666786621c7e8cf7bd3c0197497a1e222603db05e916c4b705070841680992d1",
-    "kits/tabisti/dist/tabisti.html": "e4c8a7ef1c52e6c240fd51f8a718b0dc34788e193710dbf6cfc405a0cf1881b3",
+    "kits/tabisti/build-manifest.json": "c0b59f696fd01273c692bffaf0e68c7db04a1d2c9cece82720bf86614e74b299",
+    "kits/tabisti/dist/tabisti.html": "e5e32340cb0cb5776378531ef8b88d764e1d2e9f864dc8a84d6ee9f329db2f3c",
     "kits/tabisti/dist/tabisti.tex.tabisti-2.js": "e7b961e64d49f406f228b93acfd3f426209b00cdfe9fe17f8179ce66d6a4f1d7",
     "kits/tabisti/dist/tabisti.tex.tabisti.js": "330a51670b78453a369bec76cd29107b8c1d776ca534fdb6672e43641c013184"
    }

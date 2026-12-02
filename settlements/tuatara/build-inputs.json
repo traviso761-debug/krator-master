@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -336,10 +336,10 @@
     "settlements/tuatara/tex/gTill.albedo.webp": "b588fe10d9fa0eacb04616df7f6fa36c209bc1cbc6abfc86cd00150f35ad4e57",
     "settlements/tuatara/tex/gYard.albedo.webp": "eacebfa19026925ef0038dcfc03f2e2fecfda160d7b94754d10e6595e50e506a",
     "settlements/tuatara/tex/pack.json": "4be3b12488da7d78ba62b15f01aaca23f7c2fc0a7055722a135a202de04aeb0f",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "8da25848503989b5482ad3126d59de1cf68b3a8f1e52097dffd16e43ad4573d1"
+    "tools/scale-model/model/data/h.png": "73579c2d1a4819ee664141550069bbb55be1ff5bf62c813bef72db9ecbe00515"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -363,15 +363,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/tuatara/build-manifest.json": "db6bd7e662b13bb49483e6b6408438c0087c125dca5456a6c5721cd976e7a571",
-    "settlements/tuatara/dist/tuatara.html": "3899efd4cf53b3e0a2b78061df8483e712ce1040011fcdb2a73a81059df77665",
+    "settlements/tuatara/build-manifest.json": "a3e453418a67684b52a2d0b6354c22a6b447c1c2e854f6037c66b040ff41cdc4",
+    "settlements/tuatara/dist/tuatara.html": "6c5d86c3f3703e6c96d0f18b1463cfb346bffe5b143d49871deba759c3a90e03",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"
    },
    "outputs_raw": {
-    "settlements/tuatara/build-manifest.json": "db6bd7e662b13bb49483e6b6408438c0087c125dca5456a6c5721cd976e7a571",
-    "settlements/tuatara/dist/tuatara.html": "3899efd4cf53b3e0a2b78061df8483e712ce1040011fcdb2a73a81059df77665",
+    "settlements/tuatara/build-manifest.json": "a3e453418a67684b52a2d0b6354c22a6b447c1c2e854f6037c66b040ff41cdc4",
+    "settlements/tuatara/dist/tuatara.html": "6c5d86c3f3703e6c96d0f18b1463cfb346bffe5b143d49871deba759c3a90e03",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"

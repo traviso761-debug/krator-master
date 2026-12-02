@@ -68,7 +68,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier.html": "cf811054c3b78b85dc92442e1e1d3ec62e1eee38f19786a88dd7312462719ed3"
+    "biomes/copperglacier/dist/copperglacier.html": "65b54bc07ea574f4f3711b7659197dc0c64b489b47169ad00f141c80f017715a"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier.html": "cf811054c3b78b85dc92442e1e1d3ec62e1eee38f19786a88dd7312462719ed3"
+    "biomes/copperglacier/dist/copperglacier.html": "65b54bc07ea574f4f3711b7659197dc0c64b489b47169ad00f141c80f017715a"
    }
   },
   "build.py --station azurite": {
@@ -212,7 +212,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -288,10 +288,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-azurite.html": "4dd883cf763ad6601a9f13c11a5272aa317463aba8a5be784327cf8a74172afb"
+    "biomes/copperglacier/dist/copperglacier-azurite.html": "c3c0955a2707c41d88c3c87e2f209284db4ae75489c019a4a8c9cc1628d55ab1"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-azurite.html": "4dd883cf763ad6601a9f13c11a5272aa317463aba8a5be784327cf8a74172afb"
+    "biomes/copperglacier/dist/copperglacier-azurite.html": "c3c0955a2707c41d88c3c87e2f209284db4ae75489c019a4a8c9cc1628d55ab1"
    }
   },
   "build.py --station icefield": {
@@ -357,7 +357,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -431,10 +431,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-icefield.html": "77552f1a796754146cc76d2c35de5b7282628db6bad304219393d55d7b89ffbd"
+    "biomes/copperglacier/dist/copperglacier-icefield.html": "e674f092dccd0d503b5601fd314c5d5f101e71097460bee33afd2b00268fcb23"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-icefield.html": "77552f1a796754146cc76d2c35de5b7282628db6bad304219393d55d7b89ffbd"
+    "biomes/copperglacier/dist/copperglacier-icefield.html": "e674f092dccd0d503b5601fd314c5d5f101e71097460bee33afd2b00268fcb23"
    }
   },
   "build.py --station pass": {
@@ -506,7 +506,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -580,10 +580,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/copperglacier/dist/copperglacier-pass.html": "b1be8a9c6724b5bfaa40701e1b3178ccda7432b0dbfbd34b16826a67c3fd27e2"
+    "biomes/copperglacier/dist/copperglacier-pass.html": "b613585827ecd4c75e1385fefdfa9e3d13259883084d818b61ca1573d413b651"
    },
    "outputs_raw": {
-    "biomes/copperglacier/dist/copperglacier-pass.html": "b1be8a9c6724b5bfaa40701e1b3178ccda7432b0dbfbd34b16826a67c3fd27e2"
+    "biomes/copperglacier/dist/copperglacier-pass.html": "b613585827ecd4c75e1385fefdfa9e3d13259883084d818b61ca1573d413b651"
    }
   }
  }

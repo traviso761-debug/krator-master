@@ -13,7 +13,7 @@
     "biomes/ebadlands/src/45-host-stage.js": "91737642d6f210deabe55eaf7b72ac1d29a03bdaea607924177d2632b7b627e4",
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
-    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "d230ef358b4fab792092864349bba03665521b475bace8a32426c2f46d6b352c",
+    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "04def77a2c68bdfa996c2e6158dfc6faa2aacde9dc1a63bd0ac7696e2e9def9e",
     "biomes/ebadlands/src/65-biome-ebadlands-dress.js": "fd9ea3e0bc92cfd70fa141c67c9e3d4f3dda0521830dba314e0d4fec24ff6fd7",
     "biomes/ebadlands/src/70-biome-ebadlands.js": "9601338d93e1afe0dadfaceb209e8514b73fe151efea5c05407c200307b5170b",
     "biomes/ebadlands/src/83-host-far.js": "73d42c683d4f2d56ea090cec8514aca4a33b25143cdfcb3f0f5d6dccb403060c",
@@ -74,7 +74,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -138,7 +138,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -147,10 +147,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands.html": "05bd09da63de6fb3b3ac1ab6997dd90da4c4e379966ff574daec4181f699e77d"
+    "biomes/ebadlands/dist/ebadlands.html": "0bf281f8d4c307681c69301e83401b18f00f811338542e920ea23cc5697351d4"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands.html": "05bd09da63de6fb3b3ac1ab6997dd90da4c4e379966ff574daec4181f699e77d"
+    "biomes/ebadlands/dist/ebadlands.html": "0bf281f8d4c307681c69301e83401b18f00f811338542e920ea23cc5697351d4"
    }
   },
   "build.py --station canyons": {
@@ -165,7 +165,7 @@
     "biomes/ebadlands/src/45-host-stage.js": "91737642d6f210deabe55eaf7b72ac1d29a03bdaea607924177d2632b7b627e4",
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
-    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "d230ef358b4fab792092864349bba03665521b475bace8a32426c2f46d6b352c",
+    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "04def77a2c68bdfa996c2e6158dfc6faa2aacde9dc1a63bd0ac7696e2e9def9e",
     "biomes/ebadlands/src/65-biome-ebadlands-dress.js": "fd9ea3e0bc92cfd70fa141c67c9e3d4f3dda0521830dba314e0d4fec24ff6fd7",
     "biomes/ebadlands/src/70-biome-ebadlands.js": "9601338d93e1afe0dadfaceb209e8514b73fe151efea5c05407c200307b5170b",
     "biomes/ebadlands/src/83-host-far.js": "73d42c683d4f2d56ea090cec8514aca4a33b25143cdfcb3f0f5d6dccb403060c",
@@ -221,7 +221,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -285,7 +285,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -295,10 +295,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-canyons.html": "209a221554ec26e6989f445721a17b994b60cd56cb79492d2391ee75a4bb28fa"
+    "biomes/ebadlands/dist/ebadlands-canyons.html": "b3748d4818379f228b05e0689abb08497ab96c1fd59de458558c5a058e307e7a"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-canyons.html": "209a221554ec26e6989f445721a17b994b60cd56cb79492d2391ee75a4bb28fa"
+    "biomes/ebadlands/dist/ebadlands-canyons.html": "b3748d4818379f228b05e0689abb08497ab96c1fd59de458558c5a058e307e7a"
    }
   },
   "build.py --station montane": {
@@ -313,7 +313,7 @@
     "biomes/ebadlands/src/45-host-stage.js": "91737642d6f210deabe55eaf7b72ac1d29a03bdaea607924177d2632b7b627e4",
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
-    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "d230ef358b4fab792092864349bba03665521b475bace8a32426c2f46d6b352c",
+    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "04def77a2c68bdfa996c2e6158dfc6faa2aacde9dc1a63bd0ac7696e2e9def9e",
     "biomes/ebadlands/src/65-biome-ebadlands-dress.js": "fd9ea3e0bc92cfd70fa141c67c9e3d4f3dda0521830dba314e0d4fec24ff6fd7",
     "biomes/ebadlands/src/70-biome-ebadlands.js": "9601338d93e1afe0dadfaceb209e8514b73fe151efea5c05407c200307b5170b",
     "biomes/ebadlands/src/83-host-far.js": "73d42c683d4f2d56ea090cec8514aca4a33b25143cdfcb3f0f5d6dccb403060c",
@@ -368,7 +368,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -432,7 +432,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -442,10 +442,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-montane.html": "21231930d97ca4c2db3d0daf85a63ed45adebc34a0816d268e8d408459b05836"
+    "biomes/ebadlands/dist/ebadlands-montane.html": "e4ea8ff0cd671c170b40ae21005b94f7992ff64eae79000d44f1fb9ed2df55ee"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-montane.html": "21231930d97ca4c2db3d0daf85a63ed45adebc34a0816d268e8d408459b05836"
+    "biomes/ebadlands/dist/ebadlands-montane.html": "e4ea8ff0cd671c170b40ae21005b94f7992ff64eae79000d44f1fb9ed2df55ee"
    }
   },
   "build.py --station tundra": {
@@ -460,7 +460,7 @@
     "biomes/ebadlands/src/45-host-stage.js": "91737642d6f210deabe55eaf7b72ac1d29a03bdaea607924177d2632b7b627e4",
     "biomes/ebadlands/src/50-biome-ebadlands-species.js": "a94964fbaa666172683f84bacfa7fe2f25f9322c6aa2c1cbdfdce2eca93a60b4",
     "biomes/ebadlands/src/55-biome-ebadlands-trees.js": "b880f7b404a13572b9f80bb60da756de18e06811a401d6ff4bf8a07d4034e29b",
-    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "d230ef358b4fab792092864349bba03665521b475bace8a32426c2f46d6b352c",
+    "biomes/ebadlands/src/60-biome-ebadlands-floor.js": "04def77a2c68bdfa996c2e6158dfc6faa2aacde9dc1a63bd0ac7696e2e9def9e",
     "biomes/ebadlands/src/65-biome-ebadlands-dress.js": "fd9ea3e0bc92cfd70fa141c67c9e3d4f3dda0521830dba314e0d4fec24ff6fd7",
     "biomes/ebadlands/src/70-biome-ebadlands.js": "9601338d93e1afe0dadfaceb209e8514b73fe151efea5c05407c200307b5170b",
     "biomes/ebadlands/src/83-host-far.js": "73d42c683d4f2d56ea090cec8514aca4a33b25143cdfcb3f0f5d6dccb403060c",
@@ -509,7 +509,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
@@ -573,7 +573,7 @@
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -583,10 +583,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/ebadlands/dist/ebadlands-tundra.html": "d36dd90fa9f16de46b03eed0f8ec275bc03cf962b4278926acde79184527620d"
+    "biomes/ebadlands/dist/ebadlands-tundra.html": "c3681cbfb70dd376292cb48e12c17b9a234d9955ebae6ccc5bcc453b640bca04"
    },
    "outputs_raw": {
-    "biomes/ebadlands/dist/ebadlands-tundra.html": "d36dd90fa9f16de46b03eed0f8ec275bc03cf962b4278926acde79184527620d"
+    "biomes/ebadlands/dist/ebadlands-tundra.html": "c3681cbfb70dd376292cb48e12c17b9a234d9955ebae6ccc5bcc453b640bca04"
    }
   },
   "build.py --station waste": {

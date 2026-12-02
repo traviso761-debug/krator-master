@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -282,7 +282,7 @@
     "kits/ria/tex/travertine.albedo.webp": "3931b018776c6a475e5550e97f9a6c2d72dd8500e8df7414206385768df27ca1",
     "kits/ria/tex/travertine.normal.webp": "56209dc0d25fb1c19a0c27aa7d81fe9640b07f00fef6fa055d22cd79a040fdf9",
     "kits/ria/tex/travertine.rough.webp": "065078cf5ec8cf3f38597f81c55c6ab615b4f2442c6150b95c18166daef7b078",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -302,14 +302,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ria/build-manifest.json": "492d3cbc77c34930dbaf6ad13a76f5c83000a9a7bad034bbd079a383d8551eac",
-    "kits/ria/dist/ria.html": "38d71b4ac20fd0c7d7d8c281dd5b4564509010c36fc37bfda3ea12ba728f8d62",
+    "kits/ria/build-manifest.json": "3a8d208652c1a370d616427a58495f96f871e4113a737e198ae30744874e5c83",
+    "kits/ria/dist/ria.html": "7ccee778dc43b58dd88dcc623f0cf3999bfc95e3f0806e8b34ac3edb9148c5ca",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    },
    "outputs_raw": {
-    "kits/ria/build-manifest.json": "492d3cbc77c34930dbaf6ad13a76f5c83000a9a7bad034bbd079a383d8551eac",
-    "kits/ria/dist/ria.html": "38d71b4ac20fd0c7d7d8c281dd5b4564509010c36fc37bfda3ea12ba728f8d62",
+    "kits/ria/build-manifest.json": "3a8d208652c1a370d616427a58495f96f871e4113a737e198ae30744874e5c83",
+    "kits/ria/dist/ria.html": "7ccee778dc43b58dd88dcc623f0cf3999bfc95e3f0806e8b34ac3edb9148c5ca",
     "kits/ria/dist/ria.tex.ria-2.js": "d7380e623f7026035fe8c339bba094440bde12d578191addf38c6d256ec7b12b",
     "kits/ria/dist/ria.tex.ria.js": "a15750de0ce3993a2779bbb2cfce33c6772c7909b35622da5a7443ce01efcb8c"
    }

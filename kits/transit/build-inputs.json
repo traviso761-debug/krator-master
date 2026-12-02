@@ -76,7 +76,7 @@
     "kits/transit/src/85-tr-demo-plan.js": "e93a0134e3730320f4236d068c080fd4c66fe06775721e690d5f4f64d36867c8",
     "kits/transit/src/99-host-z-tr-stage.js": "b5dc7b662e741e8a65c8ff196e05edc7f8efe47e535b7d3d6a75032f8d453f9d",
     "kits/transit/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },

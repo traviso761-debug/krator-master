@@ -11,13 +11,13 @@
     "biomes/slabfields/KNOWN_ISSUES.md": "26bc122b2f33f8e6248539298a64e7718be85c8501856168e032917677bd324c",
     "biomes/slabfields/PORT.md": "71903b2021d381e94e5fdec3540d5f4e7615a12fd955bf7d1072f2ab4c4f7f0e",
     "biomes/slabfields/build.py": "7d5c205f03fe9361dd8f8a86ba052ef731a8a18648c3da0dbd763dad5255b441",
-    "biomes/slabfields/page-packs.json": "d7a7c654d3bd946c50023f67d2bd84d34397579e60a2b42d72db4c8ebb9a11f5",
+    "biomes/slabfields/page-packs.json": "9e689e0f3c2d5d59b57cd547655444278b7f9a8db77960147f1f0cb264bc49af",
     "biomes/slabfields/src/00-head.html": "026f9f7e01f2f64e6a0217aac5ecfce580170cf2fa1746904d3932b5930e80b3",
     "biomes/slabfields/src/40-biome-slab-sites.js": "feb81e7b9f10117d3c05713c218a5bcb1d0fc0abe81807427f89233d157426b2",
     "biomes/slabfields/src/41-biome-slab-strata.js": "0ddf141cea39a6cc4440003b4ac14895b92976888bdb8939b0b69a02b4e2627a",
     "biomes/slabfields/src/45-host-stage.js": "0151366bc8d3826dfe1cbd0012a08879da44412a04da16e747efb88ac9e55af7",
-    "biomes/slabfields/src/50-biome-slab-species.js": "dd850e8567f2a4c99100f919e07b64458eba6933887b6ae41adc4fae56a2b008",
-    "biomes/slabfields/src/60-biome-slab-place.js": "f3c44fe04d00a396b03f9edf7c4ae732e08765d2e01fde9d1a07ee27420c43d7",
+    "biomes/slabfields/src/50-biome-slab-species.js": "5db749dc985fd28a4e351fad18a3f01a2d4aea02098fe77be6445ef69577c49b",
+    "biomes/slabfields/src/60-biome-slab-place.js": "efa51659e121587e25fdbc3a84965bf410c0a44dadf284d8101e4005d6f045c9",
     "biomes/slabfields/src/70-biome-slab.js": "9a517e6ab959c05c0cbd9f6030d41e29df5308a7605269457f0dd0eabfc9fcb1",
     "biomes/slabfields/src/84-host-ground.js": "234cdac37302999d94730e33b7489ead87d55f96ae31e645d4aceac9b5313258",
     "biomes/slabfields/src/85-host-far.js": "e32d3e07a5b2b77adbff1d03954437f383ad07473792c927fc7fc58d414a12e6",
@@ -62,7 +62,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/31j-core-joint.js": "2b32f93de6dc08f1a5044449be80346697b2bb87cf764982ab6ab3c0a6847950",
@@ -132,7 +132,7 @@
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "core/water/ext/61-core-water-plume.js": "3b1eb79ddcc511cd6c09dc145253e116ed8377252c7d7811d2d9b3fa35faf18f",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -141,10 +141,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields.html": "fa674b0c54a70c4a1dad98960483d8b21932bb2f2f81537a7dc3b4d9de1cbb44"
+    "biomes/slabfields/dist/slabfields.html": "d3e0952dc75a12f06d2bcb554dc9a308361e65872011fb6f0e77b18fe1b8328c"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields.html": "fa674b0c54a70c4a1dad98960483d8b21932bb2f2f81537a7dc3b4d9de1cbb44"
+    "biomes/slabfields/dist/slabfields.html": "d3e0952dc75a12f06d2bcb554dc9a308361e65872011fb6f0e77b18fe1b8328c"
    }
   },
   "build.py --station halves": {
@@ -153,11 +153,11 @@
     "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/src/60-biome-oidong-floor.js": "7e453c9a7074e19b26d45c2b653edb72372a71ee4000e06f781ea46fd97fbe08",
     "biomes/oidong/tex/pack.json": "9b30b14494be59f39a3c2983e98d8d41670a0569e2ccce49ad5392606038e09a",
-    "biomes/siphon-pits/src/40-biome-siphon-sites.js": "9549e02485d93babc186393d053c1f78dff53a3057bb09fc1e79222d4c5f4e7f",
-    "biomes/siphon-pits/src/50-biome-siphon-species.js": "6d658aa0291c8fe1e4dfb0c873ea705d4d8ed6b3b0a5cccdf7f7346faeab1ca9",
-    "biomes/siphon-pits/src/60-biome-siphon-place.js": "129796f26f3f29171bd2f22cbf09eac9655c83a8509e170c59929b221cc3dcb0",
+    "biomes/siphon-pits/src/40-biome-siphon-sites.js": "45ef27774ff53accc5eaadde80f86be35231a3688ac193dd51af9b582d2d6ae3",
+    "biomes/siphon-pits/src/50-biome-siphon-species.js": "02c2359fa18aa25a0ebbc07efd17ff432b2c5559749d53579dc0108fdb410500",
+    "biomes/siphon-pits/src/60-biome-siphon-place.js": "f8a0665e9fd1f782bf40f83e237b167be649de588e34e8fef102a250a6671b1a",
     "biomes/siphon-pits/src/70-biome-siphon.js": "f67588cf011d8a96b76bf3c44e81afdee592e54e47543d73a6d815dc62f227ba",
-    "biomes/siphon-pits/tex/pack.json": "52dfe73b54b67e125de9e3df847820c3d894b602675b43d38b264364471bf92c",
+    "biomes/siphon-pits/tex/pack.json": "3ab01a8ac62ce369b0d06e2d4236060baa78934d50983d94b8a3165b71f5ee59",
     "biomes/slabfields/KNOWN_ISSUES.md": "26bc122b2f33f8e6248539298a64e7718be85c8501856168e032917677bd324c",
     "biomes/slabfields/PORT.md": "71903b2021d381e94e5fdec3540d5f4e7615a12fd955bf7d1072f2ab4c4f7f0e",
     "biomes/slabfields/build.py": "7d5c205f03fe9361dd8f8a86ba052ef731a8a18648c3da0dbd763dad5255b441",
@@ -165,8 +165,8 @@
     "biomes/slabfields/src/00-head.html": "026f9f7e01f2f64e6a0217aac5ecfce580170cf2fa1746904d3932b5930e80b3",
     "biomes/slabfields/src/40-biome-slab-sites.js": "feb81e7b9f10117d3c05713c218a5bcb1d0fc0abe81807427f89233d157426b2",
     "biomes/slabfields/src/41-biome-slab-strata.js": "0ddf141cea39a6cc4440003b4ac14895b92976888bdb8939b0b69a02b4e2627a",
-    "biomes/slabfields/src/50-biome-slab-species.js": "dd850e8567f2a4c99100f919e07b64458eba6933887b6ae41adc4fae56a2b008",
-    "biomes/slabfields/src/60-biome-slab-place.js": "f3c44fe04d00a396b03f9edf7c4ae732e08765d2e01fde9d1a07ee27420c43d7",
+    "biomes/slabfields/src/50-biome-slab-species.js": "5db749dc985fd28a4e351fad18a3f01a2d4aea02098fe77be6445ef69577c49b",
+    "biomes/slabfields/src/60-biome-slab-place.js": "efa51659e121587e25fdbc3a84965bf410c0a44dadf284d8101e4005d6f045c9",
     "biomes/slabfields/src/70-biome-slab.js": "9a517e6ab959c05c0cbd9f6030d41e29df5308a7605269457f0dd0eabfc9fcb1",
     "biomes/slabfields/src/88-host-place.js": "208b2d6f70079267e3d08cec4b767bc525d92ea8c0a2d7a43336fdbd94eb2caf",
     "biomes/slabfields/src/89-host-sky.js": "a7a16137484d7ba56921b67af384f5dbdf0beaeb05e7071345d806d48b0cac7f",
@@ -298,10 +298,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-halves.html": "6f192998aaeee0196db90a1ce40270ac58f60c009b610a2f1d1a5bfa385d0e13"
+    "biomes/slabfields/dist/slabfields-halves.html": "6af089177e7e638ca1237b86e370bf9d1b81733a957c376361455a1d4051cd61"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-halves.html": "6f192998aaeee0196db90a1ce40270ac58f60c009b610a2f1d1a5bfa385d0e13"
+    "biomes/slabfields/dist/slabfields-halves.html": "6af089177e7e638ca1237b86e370bf9d1b81733a957c376361455a1d4051cd61"
    }
   },
   "build.py --station leaner": {
@@ -310,11 +310,11 @@
     "biomes/oidong/src/55-biome-oidong-trees.js": "7e592d1b2fe025746bccdcb92cdda636c85827a02ee0491c177437875b806d5a",
     "biomes/oidong/src/60-biome-oidong-floor.js": "7e453c9a7074e19b26d45c2b653edb72372a71ee4000e06f781ea46fd97fbe08",
     "biomes/oidong/tex/pack.json": "9b30b14494be59f39a3c2983e98d8d41670a0569e2ccce49ad5392606038e09a",
-    "biomes/siphon-pits/src/40-biome-siphon-sites.js": "9549e02485d93babc186393d053c1f78dff53a3057bb09fc1e79222d4c5f4e7f",
-    "biomes/siphon-pits/src/50-biome-siphon-species.js": "6d658aa0291c8fe1e4dfb0c873ea705d4d8ed6b3b0a5cccdf7f7346faeab1ca9",
-    "biomes/siphon-pits/src/60-biome-siphon-place.js": "129796f26f3f29171bd2f22cbf09eac9655c83a8509e170c59929b221cc3dcb0",
+    "biomes/siphon-pits/src/40-biome-siphon-sites.js": "45ef27774ff53accc5eaadde80f86be35231a3688ac193dd51af9b582d2d6ae3",
+    "biomes/siphon-pits/src/50-biome-siphon-species.js": "02c2359fa18aa25a0ebbc07efd17ff432b2c5559749d53579dc0108fdb410500",
+    "biomes/siphon-pits/src/60-biome-siphon-place.js": "f8a0665e9fd1f782bf40f83e237b167be649de588e34e8fef102a250a6671b1a",
     "biomes/siphon-pits/src/70-biome-siphon.js": "f67588cf011d8a96b76bf3c44e81afdee592e54e47543d73a6d815dc62f227ba",
-    "biomes/siphon-pits/tex/pack.json": "52dfe73b54b67e125de9e3df847820c3d894b602675b43d38b264364471bf92c",
+    "biomes/siphon-pits/tex/pack.json": "3ab01a8ac62ce369b0d06e2d4236060baa78934d50983d94b8a3165b71f5ee59",
     "biomes/slabfields/KNOWN_ISSUES.md": "26bc122b2f33f8e6248539298a64e7718be85c8501856168e032917677bd324c",
     "biomes/slabfields/PORT.md": "71903b2021d381e94e5fdec3540d5f4e7615a12fd955bf7d1072f2ab4c4f7f0e",
     "biomes/slabfields/build.py": "7d5c205f03fe9361dd8f8a86ba052ef731a8a18648c3da0dbd763dad5255b441",
@@ -322,8 +322,8 @@
     "biomes/slabfields/src/00-head.html": "026f9f7e01f2f64e6a0217aac5ecfce580170cf2fa1746904d3932b5930e80b3",
     "biomes/slabfields/src/40-biome-slab-sites.js": "feb81e7b9f10117d3c05713c218a5bcb1d0fc0abe81807427f89233d157426b2",
     "biomes/slabfields/src/41-biome-slab-strata.js": "0ddf141cea39a6cc4440003b4ac14895b92976888bdb8939b0b69a02b4e2627a",
-    "biomes/slabfields/src/50-biome-slab-species.js": "dd850e8567f2a4c99100f919e07b64458eba6933887b6ae41adc4fae56a2b008",
-    "biomes/slabfields/src/60-biome-slab-place.js": "f3c44fe04d00a396b03f9edf7c4ae732e08765d2e01fde9d1a07ee27420c43d7",
+    "biomes/slabfields/src/50-biome-slab-species.js": "5db749dc985fd28a4e351fad18a3f01a2d4aea02098fe77be6445ef69577c49b",
+    "biomes/slabfields/src/60-biome-slab-place.js": "efa51659e121587e25fdbc3a84965bf410c0a44dadf284d8101e4005d6f045c9",
     "biomes/slabfields/src/70-biome-slab.js": "9a517e6ab959c05c0cbd9f6030d41e29df5308a7605269457f0dd0eabfc9fcb1",
     "biomes/slabfields/src/88-host-place.js": "208b2d6f70079267e3d08cec4b767bc525d92ea8c0a2d7a43336fdbd94eb2caf",
     "biomes/slabfields/src/89-host-sky.js": "a7a16137484d7ba56921b67af384f5dbdf0beaeb05e7071345d806d48b0cac7f",
@@ -455,10 +455,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "6b1d6644d8ccf10c78a5d413784dcda202018ec143e865c64975bfca8d2c6168"
+    "biomes/slabfields/dist/slabfields-leaner.html": "3b1a5d0fc2e8807415e3ac3914c55064cc0a67ee18d3b9ffa2bf1f309d4fb07a"
    },
    "outputs_raw": {
-    "biomes/slabfields/dist/slabfields-leaner.html": "6b1d6644d8ccf10c78a5d413784dcda202018ec143e865c64975bfca8d2c6168"
+    "biomes/slabfields/dist/slabfields-leaner.html": "3b1a5d0fc2e8807415e3ac3914c55064cc0a67ee18d3b9ffa2bf1f309d4fb07a"
    }
   }
  }

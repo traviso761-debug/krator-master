@@ -59,7 +59,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -116,10 +116,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone.html": "8a206678d9efc90e77d388f438143c04efb1c7d8c0b924ab2b75a54bc06066b5"
+    "biomes/godthrone/dist/godthrone.html": "19d3f42c5081229beff5a92659fbc2293f9ca5f2acf5773cbb20a8340577d894"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone.html": "8a206678d9efc90e77d388f438143c04efb1c7d8c0b924ab2b75a54bc06066b5"
+    "biomes/godthrone/dist/godthrone.html": "19d3f42c5081229beff5a92659fbc2293f9ca5f2acf5773cbb20a8340577d894"
    }
   },
   "build.py --station blood": {
@@ -184,7 +184,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -252,10 +252,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-blood.html": "db2334ca261d7eb6006c5ad65467e042c0c1c22b69d914c1d476d5e53e7ae7a9"
+    "biomes/godthrone/dist/godthrone-blood.html": "92bf343c6f7c72304dd95327d2e269d9ab992545bef47927bdbdd4efd5e55bda"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-blood.html": "db2334ca261d7eb6006c5ad65467e042c0c1c22b69d914c1d476d5e53e7ae7a9"
+    "biomes/godthrone/dist/godthrone-blood.html": "92bf343c6f7c72304dd95327d2e269d9ab992545bef47927bdbdd4efd5e55bda"
    }
   },
   "build.py --station flank": {
@@ -321,7 +321,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -379,10 +379,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-flank.html": "7a4cfd0cceaf6a06534ffc7a01c6f958addef137cd211e8c49168c75266b5bed"
+    "biomes/godthrone/dist/godthrone-flank.html": "a0e6dc301179715bd529f8f2d7b08453072c9c897e3918f7818beadc3f88c6c7"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-flank.html": "7a4cfd0cceaf6a06534ffc7a01c6f958addef137cd211e8c49168c75266b5bed"
+    "biomes/godthrone/dist/godthrone-flank.html": "a0e6dc301179715bd529f8f2d7b08453072c9c897e3918f7818beadc3f88c6c7"
    }
   },
   "build.py --station gills": {
@@ -453,7 +453,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -516,10 +516,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-gills.html": "d1e2a28105681db56a77553c2912599de2478439222ba51873a4f1e4d2974ffa"
+    "biomes/godthrone/dist/godthrone-gills.html": "dcbc9e5185b515e46555b0cea330bbeaca65d0e9d180ecb85371654aaea0e27f"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-gills.html": "d1e2a28105681db56a77553c2912599de2478439222ba51873a4f1e4d2974ffa"
+    "biomes/godthrone/dist/godthrone-gills.html": "dcbc9e5185b515e46555b0cea330bbeaca65d0e9d180ecb85371654aaea0e27f"
    }
   },
   "build.py --station gills-ladder": {
@@ -588,7 +588,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
@@ -651,10 +651,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-gills-ladder.html": "35bf9434bb19ef462d294fe8f22f3075f317eb52b37356335d954c7f44661a62"
+    "biomes/godthrone/dist/godthrone-gills-ladder.html": "3817b55905d86c394ced693b075f6c0124876ad286be0785e3d170fc6678b382"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-gills-ladder.html": "35bf9434bb19ef462d294fe8f22f3075f317eb52b37356335d954c7f44661a62"
+    "biomes/godthrone/dist/godthrone-gills-ladder.html": "3817b55905d86c394ced693b075f6c0124876ad286be0785e3d170fc6678b382"
    }
   },
   "build.py --station orange": {
@@ -717,7 +717,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -775,10 +775,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-orange.html": "013d7f6edea4cf8e03b6c540f63bb4f5f4107298ad392f592d00e1a27d9b588a"
+    "biomes/godthrone/dist/godthrone-orange.html": "d7d0aff4bd5beae2ae855c24493fae33a3b5040c6d136cc54183c6e527987457"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-orange.html": "013d7f6edea4cf8e03b6c540f63bb4f5f4107298ad392f592d00e1a27d9b588a"
+    "biomes/godthrone/dist/godthrone-orange.html": "d7d0aff4bd5beae2ae855c24493fae33a3b5040c6d136cc54183c6e527987457"
    }
   },
   "build.py --station rim": {
@@ -839,7 +839,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -897,10 +897,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-rim.html": "91baa4724a9f1bd177b4e406565f177d24df733e7cfd52a671fc679617aadfd1"
+    "biomes/godthrone/dist/godthrone-rim.html": "8f5d88e1b290b245a424c8dea0e4c587b8980c62dd70d6e273c01ef0a171a56b"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-rim.html": "91baa4724a9f1bd177b4e406565f177d24df733e7cfd52a671fc679617aadfd1"
+    "biomes/godthrone/dist/godthrone-rim.html": "8f5d88e1b290b245a424c8dea0e4c587b8980c62dd70d6e273c01ef0a171a56b"
    }
   },
   "build.py --station scarp": {
@@ -961,7 +961,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -1019,10 +1019,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-scarp.html": "34a9b51ee8d0ba192ea4a28f29e7aff449d5f4248efc794f8f02b1c5f89ac42a"
+    "biomes/godthrone/dist/godthrone-scarp.html": "b4f13fb9e856c7f422fc7f06edc3f40a3077c03547d36a8e3a3d98264cf88eb0"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-scarp.html": "34a9b51ee8d0ba192ea4a28f29e7aff449d5f4248efc794f8f02b1c5f89ac42a"
+    "biomes/godthrone/dist/godthrone-scarp.html": "b4f13fb9e856c7f422fc7f06edc3f40a3077c03547d36a8e3a3d98264cf88eb0"
    }
   },
   "build.py --station tube": {
@@ -1083,7 +1083,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -1142,10 +1142,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-tube.html": "6a50ec9eb7e0348e858456014be808e0430e3ba77840022290ad7a574a8ca1e6"
+    "biomes/godthrone/dist/godthrone-tube.html": "35000288b55b157d1153af33caf9c059f4934da23f5559625c63571d588c4c43"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-tube.html": "6a50ec9eb7e0348e858456014be808e0430e3ba77840022290ad7a574a8ca1e6"
+    "biomes/godthrone/dist/godthrone-tube.html": "35000288b55b157d1153af33caf9c059f4934da23f5559625c63571d588c4c43"
    }
   },
   "build.py --station wall": {
@@ -1204,7 +1204,7 @@
     "core/atmos/sky/89-atmos-f-skypresets.js": "cddc68ba850619dfc7c1f0e721b132c7bf2c3491c1de8cd44a28ecb6a1a57abc",
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/37-core-traps.js": "50e90f6c662ee4e92a19d48f8c2ed66497dd27574e3b81f02372f969f846b2d6",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
@@ -1262,10 +1262,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godthrone/dist/godthrone-wall.html": "608e793e94842264feef9bb846cd78559f00d7b89dfa76a0375ec3ae8149090b"
+    "biomes/godthrone/dist/godthrone-wall.html": "cbfca5478a3fb679c12807967348c5371a641c43461e5cf8b6a8f90731b3962a"
    },
    "outputs_raw": {
-    "biomes/godthrone/dist/godthrone-wall.html": "608e793e94842264feef9bb846cd78559f00d7b89dfa76a0375ec3ae8149090b"
+    "biomes/godthrone/dist/godthrone-wall.html": "cbfca5478a3fb679c12807967348c5371a641c43461e5cf8b6a8f90731b3962a"
    }
   }
  }

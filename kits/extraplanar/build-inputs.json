@@ -15,7 +15,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-k-cloudmood.js": "95ade1790b9515a96f3281502c1ae397dfe1a2904f7fafec55a8ed947e81f185",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -70,13 +70,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/extraplanar/build-manifest.json": "7ebe972f66436340051d53297cdc093c69209055b4b02740a2ddadb6119e86ee",
-    "kits/extraplanar/dist/extraplanar.html": "9284ce6916f56847ada024db29297730c71ffb1dd719d3aac04c6edb9c13ef3c",
+    "kits/extraplanar/build-manifest.json": "13b129cbc926bd64dcff6bdf0207a8d121962bfd8a1aba8ada0ee0e97ceea9c2",
+    "kits/extraplanar/dist/extraplanar.html": "9703be0f77f10dba11190807ad844dbdede08798e796ba58419b549e356e9059",
     "kits/extraplanar/dist/krator-extraplanar.js": "d1b1f32c90c5e6825489ad943857cc1f18696ac1ea26c906cb2c77a0e649ca5e"
    },
    "outputs_raw": {
-    "kits/extraplanar/build-manifest.json": "7ebe972f66436340051d53297cdc093c69209055b4b02740a2ddadb6119e86ee",
-    "kits/extraplanar/dist/extraplanar.html": "9284ce6916f56847ada024db29297730c71ffb1dd719d3aac04c6edb9c13ef3c",
+    "kits/extraplanar/build-manifest.json": "13b129cbc926bd64dcff6bdf0207a8d121962bfd8a1aba8ada0ee0e97ceea9c2",
+    "kits/extraplanar/dist/extraplanar.html": "9703be0f77f10dba11190807ad844dbdede08798e796ba58419b549e356e9059",
     "kits/extraplanar/dist/krator-extraplanar.js": "d1b1f32c90c5e6825489ad943857cc1f18696ac1ea26c906cb2c77a0e649ca5e"
    }
   }

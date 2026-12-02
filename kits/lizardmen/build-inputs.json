@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -285,7 +285,7 @@
     "kits/lizardmen/tex/wood.albedo.webp": "6d919ebfe2c5d79ef6c4453e5b5b36617dda4a74094505c499fd2703fce347c4",
     "kits/lizardmen/tex/wood.normal.webp": "1e344647c1e9f2c89ef1065e09890747a206e410f0843293298ddeabbf51a467",
     "kits/lizardmen/tex/wood.rough.webp": "1a493edca4ff52cdf93a4054b6124f6da3bc1a59a3177cb74a1b609140302835",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -306,14 +306,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/lizardmen/build-manifest.json": "38c2399313943dd4d75e4b3972e7c4f78e46ff45bab34890f3d81e7c8621dc25",
-    "kits/lizardmen/dist/lizardmen.html": "3c0e843b013820bf80f32c381029161d65567343a5e8432ae4f40c88dbad1235",
+    "kits/lizardmen/build-manifest.json": "41ae16e12460db5ed03763f90643e9e51c6eb45f63d9a458e0f106e6245fd4e3",
+    "kits/lizardmen/dist/lizardmen.html": "9946c75e4a07bd29936a87eac9f8a5a14ddd27b48ef48b923d2449cd987399c7",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    },
    "outputs_raw": {
-    "kits/lizardmen/build-manifest.json": "38c2399313943dd4d75e4b3972e7c4f78e46ff45bab34890f3d81e7c8621dc25",
-    "kits/lizardmen/dist/lizardmen.html": "3c0e843b013820bf80f32c381029161d65567343a5e8432ae4f40c88dbad1235",
+    "kits/lizardmen/build-manifest.json": "41ae16e12460db5ed03763f90643e9e51c6eb45f63d9a458e0f106e6245fd4e3",
+    "kits/lizardmen/dist/lizardmen.html": "9946c75e4a07bd29936a87eac9f8a5a14ddd27b48ef48b923d2449cd987399c7",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen-2.js": "94ab38ffee56884dd9fe088ff34055d13b9ea06e3b4a2a7ab2927c55dec6e320",
     "kits/lizardmen/dist/lizardmen.tex.lizardmen.js": "3abac4aff8b3502d0f26b5d4fd87a0f7562dfe2f8f9a11a83d7e30583dcd3260"
    }

@@ -20,7 +20,7 @@
     "biomes/nwlowlands/src/45-host-stage.js": "1eb4f32412b4c6dfcc889ab2d08517fb6fb9fff3c9b6cf351dc397530a6f1d02",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
     "biomes/nwlowlands/src/52-biome-nwlowlands-library.js": "55dc5b3e3ddf929209b0fdabb788f30b4453585a35fe75f3473066ef845b9b29",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/57-biome-nwlowlands-overlay.js": "b60cfafe83c726dda3aaf608c32cdc52b2bf6ca4131e333050726845dff103e3",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "4618eedd719ad77fe3cac9cef9b94747066e108af5a52c5b9ee8e369d7dc2388",
@@ -119,7 +119,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -171,7 +171,7 @@
     "core/water/ext/59-core-water-network.js": "c29d35b449dcc9b1b8e2863f8aacbdb41465e4038b014b300ed9df7a4b8794b1",
     "core/water/ext/59b-core-water-network-draw.js": "fe2e6f3b7d49c2522671d534a6badea0d3f3819287b141e67efa40cbc81cf593",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -180,10 +180,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwlowlands/dist/nwlowlands.html": "fa5eead0bc9d361021de8e9d7eeaab391ac2621109eed00ef5d260b049eccffd"
+    "biomes/nwlowlands/dist/nwlowlands.html": "72526a62d32fd197e094ceb30dbb0d01ea5c1b864fc3d4c4ee220b1c8fb5ee80"
    },
    "outputs_raw": {
-    "biomes/nwlowlands/dist/nwlowlands.html": "fa5eead0bc9d361021de8e9d7eeaab391ac2621109eed00ef5d260b049eccffd"
+    "biomes/nwlowlands/dist/nwlowlands.html": "72526a62d32fd197e094ceb30dbb0d01ea5c1b864fc3d4c4ee220b1c8fb5ee80"
    }
   },
   "build.py --station margins": {
@@ -205,7 +205,7 @@
     "biomes/nwlowlands/src/45-host-stage.js": "1eb4f32412b4c6dfcc889ab2d08517fb6fb9fff3c9b6cf351dc397530a6f1d02",
     "biomes/nwlowlands/src/50-biome-nwlowlands-species.js": "6523e945ffacb8c7725911dc3a6b1e7fe8fcb13309e9a8fc5cd128f813598d1c",
     "biomes/nwlowlands/src/52-biome-nwlowlands-library.js": "55dc5b3e3ddf929209b0fdabb788f30b4453585a35fe75f3473066ef845b9b29",
-    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "f447ea9f56fa6b74ee4757be2ddb0e22fe2bdbba6a43812e576c868ccf177a78",
+    "biomes/nwlowlands/src/55-biome-nwlowlands-trees.js": "6b56160529ab0234013140b50e457701015cf50c9655555313049f2632aaf920",
     "biomes/nwlowlands/src/57-biome-nwlowlands-overlay.js": "b60cfafe83c726dda3aaf608c32cdc52b2bf6ca4131e333050726845dff103e3",
     "biomes/nwlowlands/src/60-biome-nwlowlands-floor.js": "34d677fc1c928abac1c51fabb3c2f1beb257c8466321b1cf981ce859ede03422",
     "biomes/nwlowlands/src/65-biome-nwlowlands-dress.js": "4618eedd719ad77fe3cac9cef9b94747066e108af5a52c5b9ee8e369d7dc2388",
@@ -300,7 +300,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/32-core-variants.js": "523b7c9c5eeb01db68e0033656ec8400fbbf6f1b172989cbe986078053ac2a47",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -352,7 +352,7 @@
     "core/water/ext/59-core-water-network.js": "c29d35b449dcc9b1b8e2863f8aacbdb41465e4038b014b300ed9df7a4b8794b1",
     "core/water/ext/59b-core-water-network-draw.js": "fe2e6f3b7d49c2522671d534a6badea0d3f3819287b141e67efa40cbc81cf593",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -362,10 +362,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nwlowlands/dist/nwlowlands-margins.html": "a3369977d9582bc8a9814703d4c632810d139549b14e7ad7bd6e5dd797d84888"
+    "biomes/nwlowlands/dist/nwlowlands-margins.html": "ce6098c869a467c3b111e28e5f876e7bed354c5137b7604642e7eb42930ac727"
    },
    "outputs_raw": {
-    "biomes/nwlowlands/dist/nwlowlands-margins.html": "a3369977d9582bc8a9814703d4c632810d139549b14e7ad7bd6e5dd797d84888"
+    "biomes/nwlowlands/dist/nwlowlands-margins.html": "ce6098c869a467c3b111e28e5f876e7bed354c5137b7604642e7eb42930ac727"
    }
   }
  }

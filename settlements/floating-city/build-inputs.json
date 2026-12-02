@@ -47,7 +47,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -67,7 +67,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -460,7 +460,7 @@
     "settlements/floating-city/tex/travertine_stone.normal.webp": "56209dc0d25fb1c19a0c27aa7d81fe9640b07f00fef6fa055d22cd79a040fdf9",
     "settlements/floating-city/tex/travertine_stone.rough.webp": "cf0530c3df455f3d4d1decc1d68aefbfc68acef89850c8c45668e94ebdd72d5f",
     "settlements/voth/ringsea.py": "2844e2c31501fea2707af2a35cde294f40087737c889e4373c6a6a78f8adcb16",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -474,14 +474,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/floating-city/dist/floating-city.html": "a46406e956a4ccbce893960c163d506c4b430f4c8c8f2c53bf18ee4f3e07a8fe",
+    "settlements/floating-city/dist/floating-city.html": "d248102b0053ec1db6a5b532d9b05d7402a6669ee00afcf8fa1b92c3f5e43072",
     "settlements/floating-city/dist/floating-city.tex.doubledelta.js": "e318988a4a616b30d767d86ef3c1e05b1a2e5bd32450d854dee8aa99743d5f7e",
     "settlements/floating-city/dist/floating-city.tex.floating_city.js": "fe35a32f12c85af30076ce0e439481d81b989d8f4245f5bd5534ba755a81cf55",
     "settlements/floating-city/dist/floating-city.tex.kulanewa.js": "59d685dbb27ac79fe7b53e0a4bca428a8b6be4e0cdacd87b6b55caab8faff6de",
     "settlements/floating-city/dist/floating-city.tex.ria.js": "5509d35c24d38a76257eec5e222ecce6bd5abba9a26276498fdf73fa9a3c9315"
    },
    "outputs_raw": {
-    "settlements/floating-city/dist/floating-city.html": "a46406e956a4ccbce893960c163d506c4b430f4c8c8f2c53bf18ee4f3e07a8fe",
+    "settlements/floating-city/dist/floating-city.html": "d248102b0053ec1db6a5b532d9b05d7402a6669ee00afcf8fa1b92c3f5e43072",
     "settlements/floating-city/dist/floating-city.tex.doubledelta.js": "e318988a4a616b30d767d86ef3c1e05b1a2e5bd32450d854dee8aa99743d5f7e",
     "settlements/floating-city/dist/floating-city.tex.floating_city.js": "fe35a32f12c85af30076ce0e439481d81b989d8f4245f5bd5534ba755a81cf55",
     "settlements/floating-city/dist/floating-city.tex.kulanewa.js": "59d685dbb27ac79fe7b53e0a4bca428a8b6be4e0cdacd87b6b55caab8faff6de",

@@ -5,8 +5,8 @@
    "inputs": {
     "biomes/crook/src/40-biome-crook-phys.js": "c32feddfe0c722d01753d92b299d649a3a0f53c2a9529d5901941ccdf169206e",
     "biomes/crook/src/41-biome-crook-sites.js": "ebf22a2974722d67aa8444e2c28b0b5520d9afd41dac5a549f0ce71d6abe9b52",
-    "biomes/crook/src/50-biome-crook-species.js": "8892aaa6dbc9bdc1c4ea390ab79d76bf79399ab59bca12b9922d5e440ec492d7",
-    "biomes/crook/src/60-biome-crook-place.js": "7621d88fe1873fa0a93e80d366581cbac3266bbce7d9c9d7eb6f1322ed40e421",
+    "biomes/crook/src/50-biome-crook-species.js": "150019e142c2c5d28fe5d7a7461af0b6ed209b1c82c8af800d48dd62f9e9d57a",
+    "biomes/crook/src/60-biome-crook-place.js": "9c1442ea18bb2517a56ec6bc8692f88947ed7c0f9fa498fc394ebd5fef39a8c6",
     "biomes/crook/src/70-biome-crook.js": "be6b96cfa209c06d41f7b0cbba454a3619982bd79a53ea3ae06e3495cbb147fe",
     "biomes/crook/tex/bark.cedar.albedo.webp": "1e6ddd4156dd63616e76dc30c6ec3ce56ecfbe598a2f1205a7ad7cbba9dd21c7",
     "biomes/crook/tex/bark.cypress.albedo.webp": "150129373d0335b6c4de4bc9464e1a658785a8ef88aedefb4d7b92c669e657df",
@@ -53,7 +53,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31-core-dither.js": "4a37f1858f180a6558981be196997e11726832486a418a8c33bffceca4ef9872",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
@@ -73,7 +73,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/charactermodels/data/peoples.json": "aaf76080bfc65d9b20b4f4a7cafede636b00d83e3c17bba953267e51130c3026",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
@@ -564,7 +564,7 @@
     "settlements/arcodiga/tex/whalebone_bleached.normal.webp": "26e28967378d67653d24ce66e42566e90ea45e0dc7399ab4f49e6b0192d6a6b5",
     "settlements/arcodiga/tex/whalebone_bleached.rough.webp": "ae064aeaa81b142a8d53296bf764f653ec900fe4ff9efc5c725a5f7acb28fe59",
     "settlements/voth/ringsea.py": "2844e2c31501fea2707af2a35cde294f40087737c889e4373c6a6a78f8adcb16",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -581,7 +581,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/arcodiga/dist/arcodiga.html": "fc65a9da5b266eb4b8f59a64dbe64e580fdf5145e6c5cc3c5765518c16083421",
+    "settlements/arcodiga/dist/arcodiga.html": "ca52429c8cc76f8f51df4d06c3b29fa735a9c0b77714bc6f57e13bc8b0183005",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",
@@ -591,7 +591,7 @@
     "settlements/arcodiga/dist/arcodiga.tex.hueru-kuran.js": "750044a6bbe4a643d157e27719d553891ce008c035f3a0eddcc3b176ce889b19"
    },
    "outputs_raw": {
-    "settlements/arcodiga/dist/arcodiga.html": "fc65a9da5b266eb4b8f59a64dbe64e580fdf5145e6c5cc3c5765518c16083421",
+    "settlements/arcodiga/dist/arcodiga.html": "ca52429c8cc76f8f51df4d06c3b29fa735a9c0b77714bc6f57e13bc8b0183005",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",

@@ -9,7 +9,7 @@
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -124,7 +124,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/world/41-world-fields.js": "f84a28d8652ec5a5770eead2e853f69c1ce9b088118bc06dd7aa03c43761c1a4",
+    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ancients/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -566,7 +566,7 @@
     "kits/iziz-vernacular/src/73-vern-infra.js": "120a64a089eda108a28ddf267bd126808b3bd2d558794758b851c06f2878a850",
     "kits/iziz-vernacular/src/73b-vern-works.js": "e9b60359b827a44f88a3657084c69f8bab8b142cf251e68e9d1d812bb98cee7d",
     "kits/iziz-vernacular/src/73c-vern-land.js": "3f6e43e6b5a75b9d7e560a598a305a2166013b63933d8efc38384daf96d17a9f",
-    "kits/iziz-vernacular/src/73d-vern-docks.js": "3a28da6cef81d6975e3dcf087eaa7332d5535f8880b9fbb89fbdd971cddfbfac",
+    "kits/iziz-vernacular/src/73d-vern-docks.js": "ef534533e415778cafb5f949361d039e02e64078200cf4a5ed091ff186bc349e",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "2f8db095e3d23f3767f43777bdb64a7a5d222ec7b1d1b0cdfaf70df3da966603",
     "kits/iziz-vernacular/src/74b-vern-frontier.js": "2c5a4d2c56602b629c2646a3a33e19cbc000fefd964df427b94aeb1e220494f2",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "945843153f49ecbaaec8fe530ddf0c3efb8d2715e793693f91abbede5e3f48e5",
@@ -642,7 +642,7 @@
     "openworld/isle-demo/data/temp.png": "216aceb0b78ab360597ee8b329a9b9d032cc08f17a342c792f15a26ccd8653c6",
     "openworld/isle-demo/data/wlev.png": "14b59d76a29a97f7cf474f969a108ed79e3fa4e6c5e029154dd4cf557b48b720",
     "openworld/isle-demo/src/43-world-isles.js": "904b3de0ac62b684a6872f6975ba1e10760bb9b72f682e584237134b700545e6",
-    "settlements/girder/src/05-palette.js": "3afc1f53de2f208c548d951f99d96bc5517c9c33703b16b0f073846c6b14deb8",
+    "settlements/girder/src/05-palette.js": "d22613e62761dd7234e355a6efd516e114a44c57dd8f31c94b10e0e7e1f8820c",
     "settlements/girder/src/10-core.js": "fd5492097ae57c82d2bcdf540c179b6c6194dfdd71bb6c821db4787dc474589e",
     "settlements/girder/src/30-layout.js": "1d6d9b96a7b58677a1aa98a2fbef5f286297c03ed0927371f040cd389944d5bd",
     "settlements/girder/src/32-branches.js": "ae89119d742bc531e03e56e1698a10b92efe7700e96f8cd3d002ad0c920dba57",
@@ -1026,7 +1026,7 @@
     "settlements/ys/src/78-hyk-agri.js": "213155a0d24578e36ab3fce37f11197f6715a694b1ae8d6fa31a28e393cc1b69",
     "settlements/ys/src/79-hyk-markets.js": "7d799c2cf0f5214021b3ed42420f84b8e46aa21fdaef11fc830e8de47851194c",
     "settlements/ys/src/79z-ys-matlib.js": "4c49a4c02c89eda07d05b6dd45a4d3869af182fcc53c27fc9dc34c137dd5630e",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -1046,8 +1046,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "c03da816d5817408fd978601d2bc4dc24a772ef89bc89e49424d9399a54168e8",
-    "settlements/isle-demo/dist/isle-city.plan.js": "0eb540c9d0dadf79985545393f13483dad11331bf5ff47e46c6db84507a7b22e",
+    "settlements/isle-demo/dist/isle-city.html": "fa7182575f111b40139d76b23a7a1eb647dc3fc035ff8c071e06ade13642783d",
+    "settlements/isle-demo/dist/isle-city.plan.js": "8ba16861d9275a24d9638ac04b04530c676c675f996f71b1f18d5fd8f378d837",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -1056,11 +1056,11 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "fea705cd5d241e609b9e65f95743a1ee7a12e3d7dea4c7ccb7ea0dd796eea0ef",
-    "settlements/isle-demo/dist/isle-site.html": "2f2f778ce02f1923b4e0db38ef0f761a47518249549427f2971de59429938f99"
+    "settlements/isle-demo/dist/isle-site.html": "34820e492d0f4fc2f7ebf05b11eba6f6fa5363a357e990080977b5a63f0bf3f7"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "c03da816d5817408fd978601d2bc4dc24a772ef89bc89e49424d9399a54168e8",
-    "settlements/isle-demo/dist/isle-city.plan.js": "0eb540c9d0dadf79985545393f13483dad11331bf5ff47e46c6db84507a7b22e",
+    "settlements/isle-demo/dist/isle-city.html": "fa7182575f111b40139d76b23a7a1eb647dc3fc035ff8c071e06ade13642783d",
+    "settlements/isle-demo/dist/isle-city.plan.js": "8ba16861d9275a24d9638ac04b04530c676c675f996f71b1f18d5fd8f378d837",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -1069,7 +1069,7 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "fea705cd5d241e609b9e65f95743a1ee7a12e3d7dea4c7ccb7ea0dd796eea0ef",
-    "settlements/isle-demo/dist/isle-site.html": "2f2f778ce02f1923b4e0db38ef0f761a47518249549427f2971de59429938f99"
+    "settlements/isle-demo/dist/isle-site.html": "34820e492d0f4fc2f7ebf05b11eba6f6fa5363a357e990080977b5a63f0bf3f7"
    }
   },
   "build.py --accept": {
@@ -1080,7 +1080,7 @@
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
     "core/catalog/krator-furniture-detail.js": "486e0ebf0c9910043764063e48046cf1e518a6d8a7d6814a13dca9af16d64507",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
@@ -1195,7 +1195,7 @@
     "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/world/41-world-fields.js": "f84a28d8652ec5a5770eead2e853f69c1ce9b088118bc06dd7aa03c43761c1a4",
+    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "kits/ancients/src/10-core.js": "7c31cf7eb63a1666c0f1c8cd97fd810c1531d10e8d014c105f807a2ad521138b",
     "kits/ancients/src/12-stats.js": "67d17e87faa80d6e5503dd3dc0d53cb2b9e0d68ce77f256187968ee914f881bd",
@@ -1637,7 +1637,7 @@
     "kits/iziz-vernacular/src/73-vern-infra.js": "120a64a089eda108a28ddf267bd126808b3bd2d558794758b851c06f2878a850",
     "kits/iziz-vernacular/src/73b-vern-works.js": "e9b60359b827a44f88a3657084c69f8bab8b142cf251e68e9d1d812bb98cee7d",
     "kits/iziz-vernacular/src/73c-vern-land.js": "3f6e43e6b5a75b9d7e560a598a305a2166013b63933d8efc38384daf96d17a9f",
-    "kits/iziz-vernacular/src/73d-vern-docks.js": "3a28da6cef81d6975e3dcf087eaa7332d5535f8880b9fbb89fbdd971cddfbfac",
+    "kits/iziz-vernacular/src/73d-vern-docks.js": "ef534533e415778cafb5f949361d039e02e64078200cf4a5ed091ff186bc349e",
     "kits/iziz-vernacular/src/74-vern-guilds.js": "2f8db095e3d23f3767f43777bdb64a7a5d222ec7b1d1b0cdfaf70df3da966603",
     "kits/iziz-vernacular/src/74b-vern-frontier.js": "2c5a4d2c56602b629c2646a3a33e19cbc000fefd964df427b94aeb1e220494f2",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "945843153f49ecbaaec8fe530ddf0c3efb8d2715e793693f91abbede5e3f48e5",
@@ -1713,7 +1713,7 @@
     "openworld/isle-demo/data/temp.png": "216aceb0b78ab360597ee8b329a9b9d032cc08f17a342c792f15a26ccd8653c6",
     "openworld/isle-demo/data/wlev.png": "14b59d76a29a97f7cf474f969a108ed79e3fa4e6c5e029154dd4cf557b48b720",
     "openworld/isle-demo/src/43-world-isles.js": "904b3de0ac62b684a6872f6975ba1e10760bb9b72f682e584237134b700545e6",
-    "settlements/girder/src/05-palette.js": "3afc1f53de2f208c548d951f99d96bc5517c9c33703b16b0f073846c6b14deb8",
+    "settlements/girder/src/05-palette.js": "d22613e62761dd7234e355a6efd516e114a44c57dd8f31c94b10e0e7e1f8820c",
     "settlements/girder/src/10-core.js": "fd5492097ae57c82d2bcdf540c179b6c6194dfdd71bb6c821db4787dc474589e",
     "settlements/girder/src/30-layout.js": "1d6d9b96a7b58677a1aa98a2fbef5f286297c03ed0927371f040cd389944d5bd",
     "settlements/girder/src/32-branches.js": "ae89119d742bc531e03e56e1698a10b92efe7700e96f8cd3d002ad0c920dba57",
@@ -2096,7 +2096,7 @@
     "settlements/ys/src/78-hyk-agri.js": "213155a0d24578e36ab3fce37f11197f6715a694b1ae8d6fa31a28e393cc1b69",
     "settlements/ys/src/79-hyk-markets.js": "7d799c2cf0f5214021b3ed42420f84b8e46aa21fdaef11fc830e8de47851194c",
     "settlements/ys/src/79z-ys-matlib.js": "4c49a4c02c89eda07d05b6dd45a4d3869af182fcc53c27fc9dc34c137dd5630e",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -2116,8 +2116,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/isle-demo/dist/isle-city.html": "c03da816d5817408fd978601d2bc4dc24a772ef89bc89e49424d9399a54168e8",
-    "settlements/isle-demo/dist/isle-city.plan.js": "0eb540c9d0dadf79985545393f13483dad11331bf5ff47e46c6db84507a7b22e",
+    "settlements/isle-demo/dist/isle-city.html": "fa7182575f111b40139d76b23a7a1eb647dc3fc035ff8c071e06ade13642783d",
+    "settlements/isle-demo/dist/isle-city.plan.js": "8ba16861d9275a24d9638ac04b04530c676c675f996f71b1f18d5fd8f378d837",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -2126,12 +2126,12 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "fea705cd5d241e609b9e65f95743a1ee7a12e3d7dea4c7ccb7ea0dd796eea0ef",
-    "settlements/isle-demo/dist/isle-site.html": "2f2f778ce02f1923b4e0db38ef0f761a47518249549427f2971de59429938f99",
+    "settlements/isle-demo/dist/isle-site.html": "34820e492d0f4fc2f7ebf05b11eba6f6fa5363a357e990080977b5a63f0bf3f7",
     "settlements/isle-demo/voth-sources.json": "4154c89cfbd4872012e90dedfa9f727c1c6d72c48f1f7b7191321b70d82e17e5"
    },
    "outputs_raw": {
-    "settlements/isle-demo/dist/isle-city.html": "c03da816d5817408fd978601d2bc4dc24a772ef89bc89e49424d9399a54168e8",
-    "settlements/isle-demo/dist/isle-city.plan.js": "0eb540c9d0dadf79985545393f13483dad11331bf5ff47e46c6db84507a7b22e",
+    "settlements/isle-demo/dist/isle-city.html": "fa7182575f111b40139d76b23a7a1eb647dc3fc035ff8c071e06ade13642783d",
+    "settlements/isle-demo/dist/isle-city.plan.js": "8ba16861d9275a24d9638ac04b04530c676c675f996f71b1f18d5fd8f378d837",
     "settlements/isle-demo/dist/isle-city.tex.brtowns.js": "7e593dd1b45394583a5fb854cf7186f70472a71c929c365a495d3ef0748d6c5d",
     "settlements/isle-demo/dist/isle-city.tex.islanders-2.js": "c72fa3b1b843cced9cea17d5db49269befc6e5a3a719f0fd99aece5249cc12e7",
     "settlements/isle-demo/dist/isle-city.tex.islanders-3.js": "d752648ae8a0dff49cd9552ef801690ce291b9891838c23e2971c4daa3fb88de",
@@ -2140,7 +2140,7 @@
     "settlements/isle-demo/dist/isle-city.tex.iziz-2.js": "1501ea3027ac593230c6e8f907b9d4127826a5bed506999111c8d2da0243bc3e",
     "settlements/isle-demo/dist/isle-city.tex.iziz.js": "3585a02cf2c779eaa91e7b06b8f25848a7c6aa3e9ffcd6063f4cd96f58938bc6",
     "settlements/isle-demo/dist/isle-city.tex.kftex.js": "fea705cd5d241e609b9e65f95743a1ee7a12e3d7dea4c7ccb7ea0dd796eea0ef",
-    "settlements/isle-demo/dist/isle-site.html": "2f2f778ce02f1923b4e0db38ef0f761a47518249549427f2971de59429938f99",
+    "settlements/isle-demo/dist/isle-site.html": "34820e492d0f4fc2f7ebf05b11eba6f6fa5363a357e990080977b5a63f0bf3f7",
     "settlements/isle-demo/voth-sources.json": "4154c89cfbd4872012e90dedfa9f727c1c6d72c48f1f7b7191321b70d82e17e5"
    }
   }

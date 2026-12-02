@@ -123,7 +123,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -183,7 +183,7 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -193,12 +193,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons.html": "d887029b34175fdb7cd749b54725ddee16e94079a63f366a8d4b559bc5537244",
+    "biomes/necanyons/dist/necanyons.html": "e8cf9700fbc70b2aaf0190adc7dc3cb7fdb5adbeb53d55f96fcb24f53acb19b0",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons.html": "d887029b34175fdb7cd749b54725ddee16e94079a63f366a8d4b559bc5537244",
+    "biomes/necanyons/dist/necanyons.html": "e8cf9700fbc70b2aaf0190adc7dc3cb7fdb5adbeb53d55f96fcb24f53acb19b0",
     "biomes/necanyons/dist/necanyons.tex.hyperjungle.js": "88a537ac6f64053ddc13941a133d36e8d1802a313ed1873b3e6a1e73ec741b4d",
     "biomes/necanyons/dist/necanyons.tex.necanyons.js": "ded93b86c9c76702215a5839857bdb982d0da358450cabd25f8d02fb127c2f54"
    }
@@ -329,7 +329,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -389,7 +389,7 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -400,12 +400,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-benches.html": "28d1aaca5ad28f9dbccc2b80db2adcd9676961de38888f3868b7bf42cbd2d9ae",
+    "biomes/necanyons/dist/necanyons-benches.html": "a592783e7bf7d968736854014cb3362c2dee942ddf097e92c68421da387ff47a",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-benches.html": "28d1aaca5ad28f9dbccc2b80db2adcd9676961de38888f3868b7bf42cbd2d9ae",
+    "biomes/necanyons/dist/necanyons-benches.html": "a592783e7bf7d968736854014cb3362c2dee942ddf097e92c68421da387ff47a",
     "biomes/necanyons/dist/necanyons-benches.tex.hyperjungle.js": "b35e25046e177e19cc50917083c1b2ba2a3e9fdd8d880bcf1bced6d09d9da891",
     "biomes/necanyons/dist/necanyons-benches.tex.necanyons.js": "97909805bd73eef137bd665d170fe3a5f118dab059f2041f1df47d0e9454928b"
    }
@@ -529,7 +529,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
     "core/biome/34-core-impostor.js": "52f3909b101e71b4dce1d1d218b3320a9e74926d63ec88ab41dcd6cf232c510d",
@@ -589,7 +589,7 @@
     "core/water/ext/55b-core-water-confluence-draw.js": "515ca89b7772d1373880e43d66afd576e4dcc5435e049e748da519670af2571d",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/57-core-water-audit.js": "ad60dfd8b656fe89d42124871cbcfe1e47999e4ba9f970edb98a9404dbdccf21",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -600,12 +600,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "b7e4c34bfccef2e168110e5b9ea6bbf51f3f5d19ec52c40beac7942331657b45",
+    "biomes/necanyons/dist/necanyons-savanna.html": "b27ef9fc87426237107640b9e407a72e4f13733b67c7f9885a10a815f7676b10",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    },
    "outputs_raw": {
-    "biomes/necanyons/dist/necanyons-savanna.html": "b7e4c34bfccef2e168110e5b9ea6bbf51f3f5d19ec52c40beac7942331657b45",
+    "biomes/necanyons/dist/necanyons-savanna.html": "b27ef9fc87426237107640b9e407a72e4f13733b67c7f9885a10a815f7676b10",
     "biomes/necanyons/dist/necanyons-savanna.tex.hyperjungle.js": "261fc976d0fb474bde404a2250bc2a52a1c0021205f6669393dae2f3d3309b4a",
     "biomes/necanyons/dist/necanyons-savanna.tex.necanyons.js": "888ce36da4072e29e09b2bdc22fdbe24d277e5351b862834929c83bcce3496b4"
    }

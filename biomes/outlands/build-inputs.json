@@ -5,29 +5,29 @@
    "inputs": {
     "biomes/outlands/KNOWN_ISSUES.md": "f95bd347959462eef64e8882042b4374ba83863de1ca0f89aa48ead8f66b99ad",
     "biomes/outlands/PORT.md": "021bedc22e9135f8c807a0df83f42e7496a8c97150c42ef76e98d31a8aac05c6",
-    "biomes/outlands/build.py": "8347fa6290ad7acf8b3cd1a70602b60e29f4ddcbe980ecd1e828522898aeb00a",
+    "biomes/outlands/build.py": "60acc9a5d7b46ab89e5f7f27a46e54e0a2c5019421a0be650bcc884fb72b9225",
     "biomes/outlands/page-packs.json": "65cf5cb25b4ef9f8aebcd18d8c2c6d1efb1723220167f09b00738a6b9d392d43",
     "biomes/outlands/src/00-head.html": "977773f001eaa44f86a35a543bbce2eed5f5a4aabb3d3c70b51a033fe2576d2b",
-    "biomes/outlands/src/45-host-stage.js": "eb36fb71b221c328b7f33fc08c515bc5b4a47cdbaf1bd70d46cc4219b5a96cf1",
+    "biomes/outlands/src/45-host-stage.js": "a87d432217b65f3e564cf7d98b535826ec06d0f179dc2c902ac1a7e757297e08",
     "biomes/outlands/src/48-outl-colony.js": "1d0701724daf4fe668a632ce97e13049f2a5c8dd2ad9acb220143ac929964912",
-    "biomes/outlands/src/50-outl-species.js": "d17aa6024ae903c68002b04cebef09923c5638cb365d95704ed187817716b0b1",
-    "biomes/outlands/src/60-outl-colonies.js": "ab8ee382dcb0a69805eda01e4a68d9bd65a4cce4d90e7014f5480bd3d1618422",
-    "biomes/outlands/src/70-outl.js": "e89faac8b48c7393813972aaced413ac079dcf5537a75cc2960a2ff3aa64c05d",
-    "biomes/outlands/src/84-host-ground.js": "aebf3fdad39b223bf59701ffc30e6824355c039a2727273b793c4e86455ce40f",
+    "biomes/outlands/src/50-outl-species.js": "aa59b8aea6b6a37a485bec1ee61dc147585f8eb0d9da42ece22e8cd832ccd133",
+    "biomes/outlands/src/60-outl-colonies.js": "610024efec18b409c5a85a13facec81c2cc856c381861654e893ffae683df736",
+    "biomes/outlands/src/70-outl.js": "493289ab19604242060f7b9a7cc1dd6d8aaef96814a044dae76a793185bddf3c",
+    "biomes/outlands/src/84-host-ground.js": "4b72214c37b08811e0a02e06f610b5373b797d3546397b016370d3c85577576e",
     "biomes/outlands/src/85-host-far.js": "60ef66015146dd24ce8b4fdeda799b0592b402d8939861afd7409b7de62f5079",
     "biomes/outlands/src/89-host-sky.js": "780ce0ff57d9820c920983f62a536d117489c70330f50bdbc3f47cf6702d9089",
     "biomes/outlands/src/89z-host-atmos.js": "4293e1e7b329668913a6bcc6eed78e192df547d353838e48389db0b216051a55",
-    "biomes/outlands/src/89zw-host-water.js": "6ebccf5312b7ad2fc228dbda13323d87d9376ddba2e6d8fd4ba3c0bcb1154c44",
-    "biomes/outlands/src/89zx-host-build.js": "6832d1099f39976da78261e4e2e13579ebff23ad4b9a9958649e6261e4140d23",
-    "biomes/outlands/src/98-host-views.js": "63887145ea6034a1ee0465398ff03ccad6de799d77e63c1de3b0044ca30f7e81",
-    "biomes/outlands/src/99-host-take.js": "ca0126945902be8eb0a1367b83d8c8f8b7b6845d2e3bf7fdad8faaf9ffcd2fe2",
+    "biomes/outlands/src/89zw-host-water.js": "7b2c203614bc17f6629e2cf9344a8e2b3a7e1f2fed4269f19e36fb7ee9fdd994",
+    "biomes/outlands/src/89zx-host-build.js": "63bf1b0feec4e528f779e3450c5ff7526184cc2ab4c60ac07513918b0b13f0d5",
+    "biomes/outlands/src/98-host-views.js": "f5d3414a91c82f93fe8d203fe703189d82ad9dd9d6d1af7ba3d4600acb64d7cb",
+    "biomes/outlands/src/99-host-take.js": "fcb1ae80cb5cb291c28be8b3f7e1680fb4078bc65d061a74c92651680229306e",
     "biomes/outlands/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/outlands/tex/cap.violet.albedo.webp": "0893694d8b648a6ef267500b07b5de3beb386f92ee0f8f1e024eeb9479540f41",
     "biomes/outlands/tex/fogcomber.albedo.webp": "7401b257729280388d28954dabbe1a8a9a4706603a9369fd0fab60f5eca8f97d",
     "biomes/outlands/tex/ground.cobble.albedo.webp": "cf50e5f883e1be09c70ea203077214b45c78aedc611e295712da2bba6f66cda9",
     "biomes/outlands/tex/ground.fogcrust.albedo.webp": "cbe9520baa1048a940abce8e2a59e3a3963a575ad4a6146b0a950455cd24bab5",
     "biomes/outlands/tex/ground.gravel.albedo.webp": "7e738f3cd62b4d90a59485bd9e43e6cfc107dcffbf6693f0021b9ab87dc1aa3c",
-    "biomes/outlands/tex/pack.json": "3267ebc66cada74bab1fe85f5bafe12943dfcd4e94bf89c951e3ab5dc5bc23d5",
+    "biomes/outlands/tex/pack.json": "b45a8122879a8c4797d18611f379f113a923c61cc194bc91ad451c9b8024bfc4",
     "biomes/outlands/tex/pleat.skin.albedo.webp": "f623483bb6d293a28bb7ba774feafe3963dc6b4a99677273f8a4f1e11e5c5e9c",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
@@ -46,7 +46,7 @@
     "core/atmos/sky/89-atmos-g-sky.js": "792dc3d85d04f4d52dda3541ae1e5c3c1310e32b76e33745f960227d27fbe3af",
     "core/atmos/sky/89-atmos-j-fog.js": "5baa8f1a4b9dc1039bdbb200de98924d9ba3dd96d74bbe3d1ab139593f46401e",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/31b-core-leafset.js": "e58ebcc03d77e6da79d54c90eb7582fb806775454c8ed0879e1d7f2359a2788f",
     "core/biome/33-core-fungoid.js": "6061f919dc5e48663b51419dc46e8a8307cb556f9d04fa00ebba2b45d9a88dde",
@@ -54,6 +54,7 @@
     "core/biome/42-core-export.js": "ea06b22cfc1e04866475215fd800a9aa3f8ec363f0a22cb1d45ad5e3200a1ca7",
     "core/biome/43-core-export-host.js": "15e7613a6210a39203ee80a56eeb1ab21906645033925759db50da27c0757fde",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
+    "core/drawn/10-core-drawn.js": "f7f17295485bcfb259991ebd2a4a9677c5d14333c083e79d885e6cfd577a3b47",
     "core/edits/40-core-edits.js": "7eeb4220c100904bd42d761b29ad688a818620deaf2cb03dad8fb1bdff2b187b",
     "core/export/07-core-export.js": "53b82e58745840c3ec88a7a1f7c5b02b3d8d89e29be9ee4a4efff201772c819c",
     "core/export/09-core-export-adapters.js": "bb08d2140882dc07c0a9c33787d103c67301e4444b31dce0f6d53e4fd8938316",
@@ -98,7 +99,7 @@
     "core/water/ext/53b-core-water-terraces-draw.js": "205e1fd2259de319642164d581ac310d4a1f54fcd952eba91e5c462295b3d5d1",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -107,10 +108,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/outlands/dist/outlands.html": "b460066f313ad0c490d1656e4334871d6473eda319ec046680e8af61ceca0626"
+    "biomes/outlands/dist/outlands.html": "7bb7538a59da00ee802afb66559873ab48a8ab3c1a102b61579f4a81168061ae"
    },
    "outputs_raw": {
-    "biomes/outlands/dist/outlands.html": "b460066f313ad0c490d1656e4334871d6473eda319ec046680e8af61ceca0626"
+    "biomes/outlands/dist/outlands.html": "7bb7538a59da00ee802afb66559873ab48a8ab3c1a102b61579f4a81168061ae"
    }
   }
  }

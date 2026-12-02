@@ -18,14 +18,14 @@
     "core/atmos/89-atmos-9-host.js": "7cbe36a99725362e9c754e4812f3c6dae15c7febedde37e4830153dac640514d",
     "core/atmos/89-atmos-b-skylight.js": "fdd81ff12eb4e98d7d9bc07691b033a71cd2add1b8a0d23d7ffb6149d781c6d0",
     "core/biome/10-core-head.js": "de6e0a5426e205ccfc231c32fe0ceb6f58ff1aad2215d879721145f48802a265",
-    "core/biome/20-core-kit.js": "b331551544b2e7433931c6937d7c2c5f52718211c425f3c4f5df0545467adbbe",
+    "core/biome/20-core-kit.js": "5396605b08c74cc9c2fdacbe3e915c788b913516a5dcf8b6076fa11ba7ada0cb",
     "core/biome/30-core-foliage.js": "410f0e45dc64583107fa317781e135934fa7719dcbc6261ab881d737304afa65",
     "core/biome/35-core-anim.js": "22fb42a40a972749b03260cff244169c7148df6161cbc6171ebf2e4d537a2cef",
     "core/biome/36-core-walker.js": "84089426e2cc080bc64ce4b0d08210e56d98b2f6ce4e1822e2a70cd4f167544d",
     "core/biome/40-core-place.js": "6b2552a909cf93e9d832de578a27230fb3ccecd0b61b36d7264d18e7cd396552",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
     "core/city/15-city-ground.js": "d040a5d6736697ee5c0e1920f378412bf056e6a782abda0118260fc2b332a454",
@@ -120,7 +120,7 @@
     "kits/fauna/models/giant-archaeopteryx.json": "82dd754b8cffb76b4305a7c61dddb2b41bb8f91f56f46f358efb500472c90c7c",
     "kits/fauna/models/giant-bat.json": "9e89d61d4220655a2cda7de61807f90f996e4b37b160807a7c75e952d68239f7",
     "kits/fauna/models/giant-dragonfly.json": "2a0ec950d5fcd10cbaddd46df26040c0abb96a14f581fa3dbd15631191f46bd1",
-    "kits/fauna/models/giant-land-crab.json": "f78fd9958cfface657297caa3cae2b5c40d764cdd7ebf382ef2dcc8076834cf1",
+    "kits/fauna/models/giant-land-crab.json": "4c4c601033bfceb6a7f8fc829772b9e930f37ea05efcf354ba85e7099f62334f",
     "kits/fauna/models/goat.json": "a6f920286a43fed4046ae87b0e2f9fd6af78c6945b571d769b4d3911217fb1aa",
     "kits/fauna/models/goldbird.json": "ac7776d669d9438fd7ed24c36013512bfd03fe64ce9dd2b93988d63f5b1d9837",
     "kits/fauna/models/harvester-ant.json": "96ef81a008b1d688629553cb9c4c42fe85e2b33021afc40fee1fc51443ca6c18",
@@ -429,7 +429,7 @@
     "settlements/ys/src/61-hyk-shell.js": "f168d4c5e9251aaaac0bccfd08e4174141f860ba249ca6bd95164dbe14133735",
     "settlements/ys/src/62-hyk-helpers.js": "e9bf4fd8fc404da037b01642593a76873422680ed02cef34c754f013c0fb8c89",
     "settlements/ys/src/74f-hyk-civic-minor.js": "af47f332a6f9533464187400ef7c8a05ff0efc44c2b51c445ae7187d42c2ff93",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -447,12 +447,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/voth/dist/voth-city.html": "10f799458b36f9640315061ae42f78f038c89dc86f235de361be0e5c82c8d489",
+    "settlements/voth/dist/voth-city.html": "bd0d0925318998553c273952aafeb8e22697e56898891aecebc7b8a93f97fb11",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "b58c22c039389a2f2be0a24554ef005502c487103ba3b868730450a969d2f5d8"
    },
    "outputs_raw": {
-    "settlements/voth/dist/voth-city.html": "10f799458b36f9640315061ae42f78f038c89dc86f235de361be0e5c82c8d489",
+    "settlements/voth/dist/voth-city.html": "bd0d0925318998553c273952aafeb8e22697e56898891aecebc7b8a93f97fb11",
     "settlements/voth/dist/voth-city.tex.voth.js": "9d0fed84e1c0b0951f1333013b0d390fc97e010c537f3ef68ccdd83dbf05ca06",
     "settlements/voth/dist/voth-site.html": "b58c22c039389a2f2be0a24554ef005502c487103ba3b868730450a969d2f5d8"
    }

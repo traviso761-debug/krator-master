@@ -23,7 +23,7 @@
     "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/krator-furniture-core.js": "f2ece69f3cec5416b3dd825e4c95b0627ba63a8c264acd44b70acd3d916b6af9",
-    "core/catalog/krator-furniture-kit.js": "0a3d36baea27c07dc2356893893ea93ecc8eb64b472efeef84abaa961c352589",
+    "core/catalog/krator-furniture-kit.js": "6a59a8ee82447efa176e34c45cc18ce9d4dfe1bacb6c978d61c032c859b280f6",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -319,7 +319,7 @@
     "kits/hueru-kuran/tex/wood.rough.webp": "fe1eca3ea4a85497258ad703d9d9f21ed5b6cbc11f5f354c2ae4c811c8c96a88",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/44r-res-nodes.js": "c79138f7af41abcc96c581e667bf16a97bfa9e1d8675a30068633976620b67e8",
-    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -339,14 +339,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/hueru-kuran/build-manifest.json": "d6bb86da3bfa9ba65e324e914fa883395dd5f09bab9f3b15d04497b757259cde",
-    "kits/hueru-kuran/dist/hueru-kuran.html": "fee488d485b267e12eb6ac14cd474cc34a6a1bfd5e5e6720ebaa32a9c38defc3",
+    "kits/hueru-kuran/build-manifest.json": "51a6820e3c82a89310d9cc20f5bf5e69e1bf4fca0b0688bf9b3444dd61605383",
+    "kits/hueru-kuran/dist/hueru-kuran.html": "232c441f56efef2c1db2914e4dcf5b8dbbde2ccb04bcd6bdbf3c56d272dbfaa1",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran-2.js": "25c5d1996c6ba12098ea91b8d01b96c99176355cabd2da7d5045fcdeda9fd699",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran.js": "7c6eb67359ad1d3156a14627a06362f3d384afcdbfa78e09f94b39660c319085"
    },
    "outputs_raw": {
-    "kits/hueru-kuran/build-manifest.json": "d6bb86da3bfa9ba65e324e914fa883395dd5f09bab9f3b15d04497b757259cde",
-    "kits/hueru-kuran/dist/hueru-kuran.html": "fee488d485b267e12eb6ac14cd474cc34a6a1bfd5e5e6720ebaa32a9c38defc3",
+    "kits/hueru-kuran/build-manifest.json": "51a6820e3c82a89310d9cc20f5bf5e69e1bf4fca0b0688bf9b3444dd61605383",
+    "kits/hueru-kuran/dist/hueru-kuran.html": "232c441f56efef2c1db2914e4dcf5b8dbbde2ccb04bcd6bdbf3c56d272dbfaa1",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran-2.js": "25c5d1996c6ba12098ea91b8d01b96c99176355cabd2da7d5045fcdeda9fd699",
     "kits/hueru-kuran/dist/hueru-kuran.tex.hueru-kuran.js": "7c6eb67359ad1d3156a14627a06362f3d384afcdbfa78e09f94b39660c319085"
    }
