@@ -78,6 +78,20 @@ func _process(_dt: float) -> bool:
 		hz.lay_mine("stun", standing.call("feet") as Vector3, {"arm": 0.0})
 		run(0.2)
 	ok("an unknown mine under a fighter goes off", booms == ["stun"], str(booms))
+	# a throat's in-breath drags a fighter toward it, and holds it back
+	var dragged: Node3D = null
+	for fv2: Variant in combat.get("fighters") as Array:
+		if not ((fv2 as Dictionary)["ai"] as KCombatAI).out:
+			dragged = (fv2 as Dictionary)["member"]
+	if dragged != null:
+		var d0: Vector3 = dragged.call("feet")
+		hz.add(KHazard.record("fight-throat", d0 + Vector3(5.0, 0.0, 0.0), {"kind": "grab", "dose": 0.0, "falloff": "linear",
+			"shape": {"type": "cyl", "r": 9.0, "h": 4.0}, "move": {"speed": 0.4, "pull": 3.0}}))
+		dragged.call("stop")
+		run(1.0)
+		var d1: Vector3 = dragged.call("feet")
+		ok("a throat's in-breath drags a fighter toward it", d1.x - d0.x > 0.5, "%.2f m toward it" % (d1.x - d0.x))
+		hz.remove("fight-throat")
 	# a hot dust storm: everyone short of breath and slower, and blind past a few hundred metres
 	hz.provide("dust", func(_p: Vector3, _t: float) -> float: return 300.0)
 	hz.provide("temperature", func(_p: Vector3, _t: float) -> float: return 55.0)

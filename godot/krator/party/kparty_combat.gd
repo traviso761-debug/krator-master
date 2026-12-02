@@ -733,9 +733,16 @@ func _step_status(dt: float) -> void:
 			kn[id] = true
 		hazards.notice(feet, st.status.sight_m, kn, dt, PROBE_PER_S, side)
 		hazards.step_on(feet)
+		# a moving hazard drags it (a throat's in-breath, a race, a surge) and holds it back (a mire): the pull moves the
+		# body itself, as a CharacterBody3D adds it to its velocity
+		var dr := hazards.drift(feet + Vector3(0.0, 0.8, 0.0))
+		var pull: Vector3 = dr["pull"]
+		if pull.length() > 0.001 and not ragdolls.has(m):
+			m.position += Vector3(pull.x, 0.0, pull.z) * dt
+		f["drift_speed"] = float(dr["speed"])
 		# how fast it walks: its statuses and stance (a cart or a load set their own pace)
 		if not bool(m.get("carry_clip")) and not bool(m.get("pull_clip")):
-			m.set("pace", (f["brain"] as KCombatBrain).stance_move_speed_mult())
+			m.set("pace", (f["brain"] as KCombatBrain).stance_move_speed_mult() * float(f.get("drift_speed", 1.0)))
 		# a lift holds it up, and lets it fall
 		var fig := m.get("fig") as Node3D
 		if fig != null:
