@@ -286,6 +286,273 @@
      ]
     }
    ]
+  },
+  "cushion": {
+   "lib": "ground.moss001",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.65
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "mossSurf": {
+   "lib": "ground.moss002",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.65
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "chaliceSurf": {
+   "lib": "organic.chalicecap",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.72
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "fleeceSurf": {
+   "lib": "wool.fleece",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.82
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "thermalMat": {
+   "lib": "ground.mat.thermal",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.65,
+    "mean": 0.68
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "liverwort": {
+   "lib": "card.moss",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.66
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "waxySurf": {
+   "lib": "organic.tube.waxy",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.72
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "opalineSurf": {
+   "lib": "ground.sinter.opaline",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.78
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "alumSurf": {
+   "lib": "ground.moss.crimson",
+   "scale": [
+    2,
+    2
+   ],
+   "tint": {
+    "keep": 0.55,
+    "mean": 0.62
+   },
+   "size": 256,
+   "mapOnly": true
+  },
+  "quill": {
+   "lib": "card.seagrass",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.66
+   },
+   "size": 256,
+   "mapOnly": true,
+   "stems": [
+    {
+     "cell": [
+      0.036,
+      0.015,
+      0.321,
+      0.335
+     ],
+     "stem": [
+      0.0674,
+      0.3271
+     ],
+     "tip": [
+      0.2723,
+      0.0499
+     ],
+     "w": [
+      -0.125,
+      0.1171
+     ]
+    },
+    {
+     "cell": [
+      0.362,
+      0.347,
+      0.618,
+      0.653
+     ],
+     "stem": [
+      0.4111,
+      0.6436
+     ],
+     "tip": [
+      0.5933,
+      0.374
+     ],
+     "w": [
+      -0.151,
+      0.1079
+     ]
+    },
+    {
+     "cell": [
+      0.7,
+      0.669,
+      0.97,
+      0.984
+     ],
+     "stem": [
+      0.9053,
+      0.9775
+     ],
+     "tip": [
+      0.7291,
+      0.704
+     ],
+     "w": [
+      -0.0997,
+      0.1456
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "lib": "card.heath",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.66
+   },
+   "size": 256,
+   "mapOnly": true,
+   "stems": [
+    {
+     "cell": [
+      0.015,
+      0.026,
+      0.335,
+      0.323
+     ],
+     "stem": [
+      0.1699,
+      0.3193
+     ],
+     "tip": [
+      0.1699,
+      0.0322
+     ],
+     "w": [
+      -0.124,
+      0.1435
+     ]
+    },
+    {
+     "cell": [
+      0.347,
+      0.35,
+      0.661,
+      0.648
+     ],
+     "stem": [
+      0.518,
+      0.6416
+     ],
+     "tip": [
+      0.518,
+      0.3545
+     ],
+     "w": [
+      -0.1421,
+      0.1177
+     ]
+    },
+    {
+     "cell": [
+      0.673,
+      0.679,
+      0.982,
+      0.972
+     ],
+     "stem": [
+      0.8471,
+      0.9658
+     ],
+     "tip": [
+      0.8471,
+      0.6826
+     ],
+     "w": [
+      -0.1449,
+      0.1129
+     ]
+    }
+   ]
   }
  }
 }

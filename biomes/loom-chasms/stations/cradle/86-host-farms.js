@@ -51,13 +51,18 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
    const G=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),m=new THREE.InstancedMesh(G,new THREE.MeshLambertMaterial({color:0x6a6052}),Ms.length);Ms.forEach((M,i)=>m.setMatrixAt(i,M));
    m.userData.host=true;m.userData.post=true;m.userData.inspectLabel='The spring canal\'s stone kerb';scene.add(m);out.kerbs=Ms.length;}
   window._farms=out;return out;}
- // ---------------------------------------------------------------- the crops, planted after the kit's ground cover (89z: LAND.build)
+ // ---------------------------------------------------------------- the crops and piedmont xeno flora, planted after the kit's ground cover (89z: LAND.build)
  function plant(){const L=BIO.LOD(),c0=BIO.cur;BIO.cur='loom-chasms/fields';let n=0;
   try{BIO.grid('crops',2.2,(x,z)=>{if(BIO.lodD(x,z)>L.floor[0])return 0;return S.farm(x,z)>.6&&!occupied(x,z)?.85:0;},(x,y,z,seed)=>{
     const a=S.terAt(x,z);if(!a||a.part!=='tread')return;const F=cropOf(a.field);if(!F.crop)return;
     n+=LOOM.drawCrop({x,z,crop:F.crop,seed,k:KRAND.unit(KRAND.hash(seed,1,0x72))});out.crops[F.crop.id]=(out.crops[F.crop.id]||0)+1;},
-   {box:[-TERR.R,-TERR.R,TERR.R,TERR.R],patch:.15,noMask:true});}
-  finally{BIO.cur=c0;}out.clumps=n;out.fields=Object.keys(FIELD).length;return out;}
+   {box:[-260,-TERR.R,TERR.R,960],patch:.15,noMask:true});}
+  finally{BIO.cur=c0;}
+  if(LOOM.DATA&&LOOM.drawCradleGuilds){const cix=lineIndex(S.CANAL.pts);
+   const blocked=(x,z)=>S.farm(x,z)>.08||occupied(x,z)||!!cix.near(x,z,S.CANAL.cut+S.CANAL.ease+2)||S.laneD(x,z)<2;
+   out.xenoPlan=LOOM.DATA.cradleGuilds({W:99571,R:TERR.R-160,wadis:[S.APA,S.NORTA],pool:S.POOL,drawnH,drawnNorm:DRAWN.normal,waterH,blocked});
+   out.xeno=LOOM.drawCradleGuilds(out.xenoPlan,drawnH);}
+  out.clumps=n;out.fields=Object.keys(FIELD).length;return out;}
  // ---------------------------------------------------------------- the dangers: the river and the spring (deep, cold), the wadis' floods (owed)
  function hazards(){const H=[{name:'The spring\'s pool (deep, cold)',kind:'drown',x:S.POOL.x,z:S.POOL.z,r:S.POOL.r,h:4,y:S.POOL.level-3,danger:.5,tell:{sign:'the dark water over the vent'}}];
   for(let i=4;i<S.RLEV.length;i+=10){const p=S.RLEV[i];if(Math.abs(p[0])<TERR.R&&Math.abs(p[1])<TERR.R)H.push({name:'Aina Bruk (a cold, fast river)',kind:'drown',x:p[0],z:p[1],r:S.RIVW*.6,h:3,y:p[2]-2,danger:.45,tell:{sign:'the current over the cobbles'}});}
@@ -68,6 +73,10 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
    return{ok,detail:V&&!V.error?V.records.length+' Yuni records (pop '+V.census.pop+', '+V.census.households+' households), every one pending: drawn as stand-ins':'no village: '+(V?V.error:'none')};},
   crops(F){const ids=CROPS.at(BANDS).map(r=>r.crop.id),bad=Object.values(F).filter(f=>f.crop&&ids.indexOf(f.crop.id)<0),n=Object.keys(F).length;
    return{ok:n>0&&!bad.length,detail:bad.length?bad.length+' fields growing a crop the Cradle\'s bands do not ('+bad[0].crop.id+')':n+' fields, each a crop kits/crops gives the Cradle\'s bands: '+[...new Set(Object.values(F).map(f=>f.crop&&f.crop.id))].join(', ')};},
+  xeno(P,X){if(!P||!X)return{ok:false,detail:'no Cradle xeno guilds placed'};
+   const want=['anchorclaw','balloonspore','dewcomb','slotshelf','seepribbon','cryptcup'],miss=want.filter(k=>!(X[k]>0));
+   const all=(P.rims||[]).concat(P.crypts||[]),inFarm=all.filter(r=>S.farm(r.p[0],r.p[2])>.08||Math.abs(r.p[1]-drawnH(r.p[0],r.p[2]))>.05);
+   return{ok:!miss.length&&!inFarm.length,detail:miss.length?'missing Cradle xeno species: '+miss.join(', '):inFarm.length?inFarm.length+' xeno plants inside Yuni fields or off drawnH':want.map(k=>k+' '+X[k]).join(', ')+' along wadis and spring, clear of terraced fields'};},
   /* the canal: its water falls downstream, and shows: over the drawn ground in its channel (the cutting's floor), by at most 0.8 m (its kerbs hold .75) */
   canal(C,f){if(!C||C.pts.length<3)return{ok:false,detail:'no canal'};let up=0,hid=0,high=0;const P=C.pts;
    for(let i=1;i<P.length;i++)if(P[i][2]>P[i-1][2]+1e-6)up++;
@@ -75,9 +84,11 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
    let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
    return{ok:!up&&!hid&&!high,detail:up?up+' places the canal climbs':hid?hid+' places the drawn ground over the canal\'s water (hidden)':high?high+' places the canal\'s water over 0.8 m above the drawn ground':'the spring canal, '+(len/1000).toFixed(2)+' km falling '+(P[0][2]-P[P.length-1][2]).toFixed(2)+' m, its water over the drawn ground in its kerbed channel'};},
   water(L){let up=0;for(let i=1;i<L.length;i++)if(L[i][2]>L[i-1][2]+1e-6)up++;return{ok:L.length>2&&!up,detail:up?up+' places Aina Bruk climbs downstream':L.length+' points, the water never climbing downstream ('+L[0][2].toFixed(1)+' to '+L[L.length-1][2].toFixed(1)+' m)'};}};
- function checks(add){add('the Yuni farms are core/hamlet records (the Yuni row), pending stand-ins',CK.village(V));add('every field\'s crop fits the Cradle\'s bands (kits/crops)',CK.crops(FIELD));add('Aina Bruk runs downhill',CK.water(S.RLEV));add('the spring canal falls and its water shows in its channel (the fields\' irrigation)',CK.canal(S.CANAL,drawnH));}
+ function checks(add){add('the Yuni farms are core/hamlet records (the Yuni row), pending stand-ins',CK.village(V));add('every field\'s crop fits the Cradle\'s bands (kits/crops)',CK.crops(FIELD));add('wadi-bank and spring xeno flora placed clear of the Yuni fields',CK.xeno(out.xenoPlan,out.xeno));add('Aina Bruk runs downhill',CK.water(S.RLEV));add('the spring canal falls and its water shows in its channel (the fields\' irrigation)',CK.canal(S.CANAL,drawnH));}
  function negatives(add){add('a village with no culture row',CK.village(KHAMLET.village({id:'x',world:1,culture:'nonesuch',focus:'farming',site:{x:0,z:0}})));
   const hot=CROPS.LIST.find(c=>CROPS.at(BANDS).every(r=>r.crop.id!==c.id));add('a field of a crop from another climate',CK.crops({x:{crop:hot}}));
+  if(out.xenoPlan&&out.xeno){let fx=0,fz=0;for(let x=-2000;x<=2000;x+=60)for(let z=-2000;z<=2000;z+=60)if(S.farm(x,z)>.7){fx=x;fz=z;break;}
+   add('a xeno holdfast inside a Yuni crop terrace',CK.xeno({rims:[{p:[fx,drawnH(fx,fz),fz]}],crypts:[]},out.xeno));}
   add('a river climbing',CK.water([[0,0,10],[10,0,9],[20,0,11]]));
   add('a canal standing 3 m over its channel',CK.canal(Object.assign({},S.CANAL,{pts:S.CANAL.pts.map(p=>[p[0],p[1],p[2]+3])}),drawnH));
   add('a canal buried under the ground',CK.canal(Object.assign({},S.CANAL,{pts:S.CANAL.pts.map(p=>[p[0],p[1],p[2]-2])}),drawnH));}

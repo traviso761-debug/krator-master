@@ -57,19 +57,24 @@ MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};
   (STRATA_SH?'diffuseColor.rgb=mix(diffuseColor.rgb,strataColor(vSWP,vSWN),gSteep*(1.0-vGL.z)*0.85);':'')+
   'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.6,0.56,0.52),vWet);}');
  if(USE_KG)sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.35,vWet);');};
-if(USE_KG)KGROUND.hook(MAT_GROUND,{key:'galvanic-'+SKEY+'-ground',at:'/*KGROUND*/',relief:KG_RELIEF?{bump:.07,cavity:.8,mesh:1}:null,layers:[
+if(USE_KG){const _kgL=[
  KGROUND.layer('galvanic','ground.brown_mud_02',{w:'vGL.x*0.85',amt:.8,gain:1.0,tint:'_gT*vec3(0.5,0.46,0.42)',name:'the strand\'s sulfide mud (stand-in, tinted dark)'}),
  KGROUND.layer('galvanic','ground.rust.terrace',{w:'vGL.y',amt:.9,gain:1.05,tint:'vec3(1.0)',name:'the iron terraces'}),
  KGROUND.layer('galvanic','rock.gossan',{w:'vGL.z',amt:.9,gain:1.0,tint:'vec3(1.0)',name:'gossan'}),
  KGROUND.layer('galvanic','ground.efflorescence',{w:'vGL.w',amt:.7,gain:1.0,tint:'vec3(1.0)',name:'the vitriol bloom'}),
- KGROUND.layer('galvanic','ground.salt',{w:'vSalt',amt:.7,gain:1.0,tint:'_gT',name:'the flooded strand\'s salt'})]});
+ KGROUND.layer('galvanic','ground.salt',{w:'vSalt',amt:.7,gain:1.0,tint:'_gT',name:'the flooded strand\'s salt'})];
+ KGROUND.hook(MAT_GROUND,{key:'galvanic-'+SKEY+'-ground',at:'/*KGROUND*/',relief:KG_RELIEF?{bump:.07,cavity:.8,mesh:1}:null,layers:_kgL});
+ MAT_GROUND.uniforms={};_kgL.forEach((l,i)=>{if(l&&l.map)MAT_GROUND.uniforms['uKG'+i]={value:l.map};});}
+let DRAWN_SRC=null;
+function DRAWN_H(x,z){const h=DRAWN_SRC?DRAWN_SRC.h(x,z):null;return h==null?terrainH(x,z):h;}
 const GROUND=(function(){const N=560,S=TERR.R*2.2,cs=S/N,nx=N+1,m5=[0,0,0,0,0];
- const pos=new Float32Array(nx*nx*3),uv=new Float32Array(nx*nx*2),gl=new Float32Array(nx*nx*4),salt=new Float32Array(nx*nx);
- for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=-S/2+i*cs,z=-S/2+j*cs,y=terrainH(x,z);pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;uv[k*2]=x/S+.5;uv[k*2+1]=.5-z/S;
+ const pos=new Float32Array(nx*nx*3),uv=new Float32Array(nx*nx*2),gl=new Float32Array(nx*nx*4),salt=new Float32Array(nx*nx),hh=new Float32Array(nx*nx);
+ for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=-S/2+i*cs,z=-S/2+j*cs,y=terrainH(x,z);pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;hh[k]=y;uv[k*2]=x/S+.5;uv[k*2+1]=.5-z/S;
   masksAt(x,z,y,m5);gl[k*4]=m5[0];gl[k*4+1]=m5[1];gl[k*4+2]=m5[2];gl[k*4+3]=m5[3];salt[k]=m5[4];}
+ if(typeof KDRAWN!=='undefined'){DRAWN_SRC=KDRAWN.grid({x0:-S/2,z0:-S/2,dx:cs,dz:cs,nx:N,nz:N,h:hh});KDRAWN.add(DRAWN_SRC);}
  const idx=new Uint32Array(N*N*6);let t=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*nx+i,b=a+nx,c=b+1,d=a+1;idx[t++]=a;idx[t++]=b;idx[t++]=d;idx[t++]=b;idx[t++]=c;idx[t++]=d;}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
  g.setAttribute('aGL',new THREE.BufferAttribute(gl,4));g.setAttribute('aSalt',new THREE.BufferAttribute(salt,1));g.setAttribute('aWet',new THREE.BufferAttribute(new Float32Array(nx*nx),1));
- g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();const m=new THREE.Mesh(g,MAT_GROUND);if(KG_RELIEF)KGROUND.cavityMesh(m);m.receiveShadow=true;m.userData.probeSkip=true;m.userData.inspectLabel=SITE.name;scene.add(m);return m;})();
+ g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();const m=new THREE.Mesh(g,MAT_GROUND);m.userData.heightAt=DRAWN_H;if(KG_RELIEF)KGROUND.cavityMesh(m);m.receiveShadow=true;m.userData.probeSkip=true;m.userData.inspectLabel=SITE.name;scene.add(m);return m;})();
 REGISTER({name:SITE.name,x:0,z:0,y:terrainH(0,0)-40,r:600,h:200});

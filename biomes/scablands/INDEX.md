@@ -16,7 +16,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `45b-host-stage.js` | 16 | the water (core/water still records) (48); the climate fields (cached below; these are the  (80); the erratics (records; drawn by 87-host-erratics (110); the host binding (123); the inspector's volumes (151) |
-| `72-biome-scablands-pools.js` | 9 |  |
+| `71-biome-scablands-species.js` | 6 |  |
+| `72-biome-scablands-pools.js` | 15 |  |
 | `87-host-erratics.js` | 5 |  |
 | `87a-host-pools.js` | 1 |  |
 | `87g-host-geodes.js` | 8 |  |

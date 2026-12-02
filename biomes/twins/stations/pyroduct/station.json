@@ -5,5 +5,13 @@
  "reads": {
   "39-core-cavern.js": "core/terrain/39-core-cavern.js"
  },
- "tex": ["scree", "lichenCrust", "fern"]
+ "tex": [
+  "scree",
+  "lichenCrust",
+  "fern",
+  "mossSurf",
+  "liverwort",
+  "waxySurf",
+  "heath"
+ ]
 }

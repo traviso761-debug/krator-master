@@ -26,13 +26,13 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `40-galvanic-cell.js` | 16 |  |
+| `40-galvanic-cell.js` | 18 |  |
 | `45-host-stage.js` | 20 | the land (44); the climate fields (the field contract's units:  (161); the host binding (191) |
 | `48-host-therm.js` | 3 |  |
-| `50-galvanic-species.js` | 6 | palettes (sRGB hex; the colour maths is the core (14); the species (21); materials (no maps: the forms are small and read (40); the items (46) |
-| `60-galvanic-place.js` | 9 |  |
+| `50-galvanic-species.js` | 18 |  |
+| `60-galvanic-place.js` | 25 |  |
 | `70-galvanic.js` | <1 |  |
-| `84-host-ground.js` | 9 |  |
+| `84-host-ground.js` | 10 |  |
 | `85-host-far.js` | 5 |  |
 | `87-host-kin.js` | 3 |  |
 | `88-host-place.js` | 1 |  |
@@ -42,7 +42,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89u-host-steam.js` | 2 |  |
 | `89w-host-water.js` | 8 |  |
 | `89z-host-build.js` | 5 |  |
-| `99-host-take.js` | 22 |  |
+| `99-host-take.js` | 24 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/

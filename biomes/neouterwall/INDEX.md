@@ -34,7 +34,8 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `46-biome-neow-layout.js` | 7 |  |
 | `47-host-land.js` | 33 **big** | the near box and a coarse look at the ground (7); the springs' heat (core/terrain KTHERM, 47-core- (15); the caves' mouths (core/terrain KCARVE alcoves;  (31); the water: the tarn, the springs' pools, the sta (63); the fields (biomes/WORLD.md; BIOME-API.md) (83); the host binding (before the meshes: their paint (115); the library layers (or procedural without the pa (130); the ground material (one shader for the near and (156); the near ground: the baked field's own grid, one (230); the mid ground: the model's country to 20 km, th (273) |
 | `50-biome-neow-cauldron.js` | 11 | palettes (sRGB) (16); the species and the plants, tagged (20); textures (procedural, greyscale: the fallback wh (35); the tree fern's builder: (T, st, lv) with lv 2 n (57); the passes (data: zone, cell, acceptance by the  (71) |
-| `70-biome-neow.js` | 1 |  |
+| `52-biome-neow-species.js` | 21 | palettes (sRGB) (16); the 17 native species (literal objects for check (35); procedural textures (greyscale alpha cards + bar (116); materials & instanced items (143); podocarp tree builder (skarnpodo & dikeplum) (172); native understory, skarn, meadow & crest floor p (212) |
+| `70-biome-neow.js` | 2 |  |
 | `89a-host-atmos.js` | 3 |  |
 | `89s-host-sky.js` | 4 |  |
 | `89w-host-water.js` | 5 | the water records (core/water): the tarn, the sp (10) |

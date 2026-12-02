@@ -128,9 +128,19 @@ khost.resolve(PATH, CORE_HOST)
 for f in ('23-mat-record.js', '25-matlib-host.js'): PATH.setdefault(f, J('core', 'materials', 'record', f))
 sys.path.insert(0, J('tools', 'textures'))
 import matlib_pack
-VIRTUAL = {'44-host-matlib-pack.js': matlib_pack.fragment(HERE, 'lung', own=True) +
-           (matlib_pack.fragment(SHIGH_DIR, 'shigh') if SJ.get('shigh', True) else '') +
-           (matlib_pack.fragment(J('biomes', 'hyperjungle'), 'hyperjungle') if SJ.get('jungle') else ''),   # the Bells read the canopy in place
+STATION_EXCLUDE = {
+    None: ('lung.funnel', 'lung.sieve'),
+    'bells': ('lung.collar', 'lung.vane', 'lung.chalice', 'lung.crust'),
+    'stair': (),
+}
+SHIGH_EXCLUDE = {
+    None: ('ground.wetmoss',),
+    'stair': ('ground.wetmoss',),
+}
+JUNGLE_EXCLUDE = ('ground.litter', 'limb', 'rock', 'towerConcrete', 'towerRust')
+VIRTUAL = {'44-host-matlib-pack.js': matlib_pack.fragment(HERE, 'lung', own=True, exclude=STATION_EXCLUDE.get(STATION, ())) +
+           (matlib_pack.fragment(SHIGH_DIR, 'shigh', exclude=SHIGH_EXCLUDE.get(STATION, ('ground.wetmoss',))) if SJ.get('shigh', True) else '') +
+           (matlib_pack.fragment(J('biomes', 'hyperjungle'), 'hyperjungle', exclude=JUNGLE_EXCLUDE) if SJ.get('jungle') else ''),   # the Bells read the canopy in place
 
            khost.EDITS_JS: khost.edits_js(HERE, 'clivobredos' + ('-' + STATION if STATION else ''))}
 for f in VIRTUAL: PATH[f] = None

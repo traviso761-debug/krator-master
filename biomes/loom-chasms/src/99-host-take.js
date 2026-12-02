@@ -29,7 +29,7 @@ function describe(hit){const p=hit.point,o=hit.object;
 const BUDGET={
  showcase:{tris:9000000,calls:500},
  cls:{pass:6000000,host:3000000},
- type:{'greatchasm/floor':'pass','loom-chasms/cables':'pass','loom-chasms/walls':'pass','loom-chasms/kin':'pass','host':'host'},
+ type:{'greatchasm/floor':'pass','loom-chasms/cables':'pass','loom-chasms/walls':'pass','loom-chasms/xeno':'pass','loom-chasms/fields':'pass','loom-chasms/kin':'pass','host':'host'},
 };
 const instPoints=()=>{const o=[],m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
  scene.traverse(M=>{if(!M.isInstancedMesh||!M.userData.biome)return;for(let i=0;i<M.count;i++){M.getMatrixAt(i,m);m.decompose(p,q,sc);o.push([p.x,p.y,p.z,M.name]);}});return o;};
@@ -47,6 +47,12 @@ const HCHK={
  tagged(PL){const reg=Object.keys(LOOM.KOPPEN),bad=[];
   for(const k in PL){const t=PL[k].tags||{},kp=t.koppen||[];if(!t.climate||!t.aridity||t.abyssal==null||!t.riparian||!kp.length||kp.some(c=>reg.indexOf(c)<0||GCH.BARREN.indexOf(c)>=0))bad.push(k);}
   return{ok:!bad.length,detail:bad.length?'untagged or tagged outside the region: '+bad.join(', '):Object.keys(PL).length+' plants tagged (climate, aridity, abyssal, riparian, Koppen)'};},
+ // all 18-20 native xeno species carry complete HV harvest records and disjoint item arrays
+ disjoint(SP){const seen={},clash=[],noHv=[];
+  for(const s of SP||[]){const h=s.tags&&s.tags.harvest;if(!h||!h.wood||!Array.isArray(h.edible)||typeof h.medicinal!=='boolean'||!h.note)noHv.push(s.key);
+   for(const it of s.items||[]){if(seen[it])clash.push(it+' ('+seen[it]+' vs '+s.key+')');else seen[it]=s.key;}}
+  return{ok:(SP||[]).length>=18&&(SP||[]).length<=20&&!clash.length&&!noHv.length,
+   detail:clash.length?'shared item(s): '+clash.join(', '):noHv.length?'missing HV: '+noHv.join(', '):(SP||[]).length+' native xeno species with complete HV and disjoint items'};},
  // nothing grows on barren ground (over 8.8 km, the ice)
  barren(P,bf){bf=bf||FIELD.barren;const bad=P.filter(p=>bf(p[0],p[2])>.95);
   return{ok:!bad.length,detail:bad.length?bad.length+' on barren ground (first '+bad[0][3]+' at '+bad[0].slice(0,3).map(v=>v|0)+')':P.length+' instances, none on barren ground'};},
@@ -76,6 +82,7 @@ const HCHK={
 function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P=instPoints(),st=(window._biome&&window._biome.under)||{};
  add('the station\'s ground cover placed',HCHK.placedIn(LAND.plants||[],st));
  add('every plant tagged with its Koppen classes',HCHK.tagged(Object.assign({},GCH.PLANTS,LOOM.PLANTS)));
+ add('18-20 native xeno species with complete HV and disjoint items',HCHK.disjoint(LOOM.SPECIES));
  add('nothing grows on barren ground',HCHK.barren(P));
  add('no tree on a bedded cliff face',HCHK.cliffs(KINREG()));
  if(ROCK.length)add('nothing rooted on a rock body (a mesa, a fin, a knob)',HCHK.offRock(P));
@@ -90,6 +97,7 @@ function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,deta
  if((LAND.plants||[]).length){const st=Object.assign({},(window._biome&&window._biome.under)||{});st[LAND.plants[0]]=0;add('a kind of ground cover never placed',HCHK.placedIn(LAND.plants,st));}
  add('a plant with no Koppen classes',HCHK.tagged({x:{tags:Object.assign({},GCH.PLANTS.needlefur.tags,{koppen:[]})}}));
  add('a plant tagged with the ice cap',HCHK.tagged({x:{tags:Object.assign({},GCH.PLANTS.needlefur.tags,{koppen:['EF']})}}));
+ add('two xeno species sharing an item key',HCHK.disjoint((LOOM.SPECIES||[]).slice(0,18).concat([{key:'dup',items:['cable'],tags:LOOM.SPECIES[0].tags}])));
  add('a tree on a cliff face',HCHK.cliffs([{x:0,z:0,key:'test'}],()=>1,()=>1));
  add('a plant on barren ground',HCHK.barren([[0,9500,0,'test']],()=>1));
  if(ROCK.length){const B=ROCK[0];add('a plant on a rock body',HCHK.offRock([[B.x,B.top,B.z,'test']]));}

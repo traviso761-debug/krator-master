@@ -89,10 +89,25 @@
       CUT.putM('hleaf'+(k%3),M4(c.m,[c.x+lp[0],c.y+lp[1],c.z+lp[2]],RS(a,sz,sz*1.15,sz)),new BIO.host.THREE.Color(col(PAL.leaf,(u*7+k*.13)%1)));st.sprays++;}}}
    BIO.owner=null;}
   range(o.floorRange==null?900:o.floorRange);
-  for(const s of P.shoots){CUT.putM('hshoot',M4(s.m,[s.x,s.y-.1,s.z],RS(0,.35*s.h/2,s.h,.35*s.h/2)),new BIO.host.THREE.Color(0x8a9a5a));st.shoots++;}
-  for(const r of P.reeds){CUT.putM('reed'+r.v,M4(r.m,[r.x,r.y-.1,r.z],RS(r.yaw,r.w,r.h,r.w)),new BIO.host.THREE.Color(col(PAL.reed,(r.x*.37+r.z*.11)%1)));st.reeds++;}
+  for(const s of P.shoots){CUT.putM('hshoot',M4(s.m,[s.x,s.y-.1,s.z],RS(0,.35*s.h/2,s.h,.35*s.h/2)),new BIO.host.THREE.Color(0x8a9a5a));st.shoots++;
+   const u0=KRAND.unit(KRAND.hash(CUT.SEED,s.x*10|0,s.z*10|0,81));
+   if(u0<.45){CUT.putM('cutfern',M4(s.m,[s.x+.8,s.y-.04,s.z+.6],RS(u0*TAU,.9,.85,.9)),new BIO.host.THREE.Color(col(PAL.cutfern,u0)));st.cutfern=(st.cutfern||0)+1;}
+   else if(u0<.72){CUT.putM('cutdew',M4(s.m,[s.x-.5,s.y-.02,s.z+.4],RS(u0*TAU,.24,.18,.24)),new BIO.host.THREE.Color(col(PAL.cutdew,u0)));st.cutdew=(st.cutdew||0)+1;}
+   else if(u0<.88){CUT.putM('cutclover',M4(s.m,[s.x+.6,s.y-.02,s.z-.5],RS(u0*TAU,.55,.2,.55)),new BIO.host.THREE.Color(col(PAL.cutclover,u0)));st.cutclover=(st.cutclover||0)+1;}
+   else{CUT.putM('cutpuff',M4(s.m,[s.x-.6,s.y-.02,s.z-.4],RS(u0*TAU,.22,.22,.22)),new BIO.host.THREE.Color(col(PAL.cutpuff,u0)));st.cutpuff=(st.cutpuff||0)+1;}
+   if(u0<.25){CUT.putM('cutfungus',M4(s.m,[s.x-.2,s.y+.35,s.z+.2],RS(u0*TAU,.32,.18,.32)),new BIO.host.THREE.Color(col(PAL.cutfungus,u0)));st.cutfungus=(st.cutfungus||0)+1;}}
+  for(const r of P.reeds){CUT.putM('reed'+r.v,M4(r.m,[r.x,r.y-.1,r.z],RS(r.yaw,r.w,r.h,r.w)),new BIO.host.THREE.Color(col(PAL.reed,(r.x*.37+r.z*.11)%1)));st.reeds++;
+   const u1=KRAND.unit(KRAND.hash(CUT.SEED,r.x*10|0,r.z*10|0,82));
+   if(u1<.12){CUT.putM('cutlily',M4(r.m,[r.x+.4,r.y-.04,r.z-.4],RS(r.yaw,.35,.65,.35)),new BIO.host.THREE.Color(col(PAL.cutlily,u1)));st.cutlily=(st.cutlily||0)+1;}
+   else if(u1<.24){CUT.putM('cutsedge',M4(r.m,[r.x-.4,r.y-.05,r.z+.4],RS(r.yaw,.75,1.15,.75)),new BIO.host.THREE.Color(col(PAL.cutsedge,u1)));st.cutsedge=(st.cutsedge||0)+1;}
+   else if(u1<.32){CUT.putM('cutmoss',M4(r.m,[r.x+.3,r.y-.02,r.z+.3],RS(r.yaw,.45,.26,.45)),new BIO.host.THREE.Color(col(PAL.cutmoss,u1)));st.cutmoss=(st.cutmoss||0)+1;}}
   for(const t of P.rank){CUT.putM('rank'+t.v,M4(t.m,[t.x,t.y-.05,t.z],RS(t.yaw,t.h*1.3,t.h,t.h*1.3)),new BIO.host.THREE.Color(col(PAL.rank,Math.abs(t.x*.13+t.z*.07)%1)));st.rank++;
-}
+   const u2=KRAND.unit(KRAND.hash(CUT.SEED,t.x*10|0,t.z*10|0,83));
+   if(u2<.14){CUT.putM('cutglass',M4(t.m,[t.x+.45,t.y-.02,t.z+.25],RS(t.yaw,.25,.35,.25)),new BIO.host.THREE.Color(col(PAL.cutglass,u2)));st.cutglass=(st.cutglass||0)+1;}
+   else if(u2<.22){CUT.putM('cutthyme',M4(t.m,[t.x-.4,t.y-.02,t.z-.25],RS(t.yaw,.45,.2,.45)),new BIO.host.THREE.Color(col(PAL.cutthyme,u2)));st.cutthyme=(st.cutthyme||0)+1;}
+   else if(u2<.26){CUT.putM('cutgourd',M4(t.m,[t.x+.35,t.y-.02,t.z-.35],RS(t.yaw,.35,.3,.35)),new BIO.host.THREE.Color(col(PAL.cutgourd,u2)));st.cutgourd=(st.cutgourd||0)+1;}
+   else if(u2<.30){CUT.putM('cutsax',M4(t.m,[t.x-.35,t.y-.02,t.z+.35],RS(t.yaw,.32,.2,.32)),new BIO.host.THREE.Color(col(PAL.cutsax,u2)));st.cutsax=(st.cutsax||0)+1;}
+   else if(u2<.33){CUT.putM('cutvine',M4(t.m,[t.x+.2,t.y-.02,t.z+.4],RS(t.yaw,.22,.9,.22)),new BIO.host.THREE.Color(col(PAL.cutvine,u2)));st.cutvine=(st.cutvine||0)+1;}}
   if(CUT.drawMelons)Object.assign(st,CUT.drawMelons(P.melons,st));
   if(CUT.drawLichen)Object.assign(st,CUT.drawLichen(P.lichen,st));
   range(null);return st;};

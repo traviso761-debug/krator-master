@@ -55,7 +55,7 @@ function baseH(x,z){let g=pitAt(x,z,trenchAt(x,z,preH(x,z)));return REGION?REGIO
 // ---------------------------------------------------------------- what the kit's fields read
 const MODEL={
  /* warm: the amphitheatre (snow-free, the lava's heat) and the portal's breath (+22 C air wafting out) */
- warmAt(x,z){const r=Math.hypot(x,z),q=along(PORT,x,z),dp=Math.hypot(Math.max(0,q[0]),Math.max(0,q[1]-TRENCH.half))+Math.max(0,-q[0]-50);return Math.max(smooth(PIT.wall0+6,PIT.wall0-2,r),smooth(24,4,dp)*(q[0]>-70?.85:0));},
+ warmAt(x,z){const r=Math.hypot(x,z),q=along(PORT,x,z),dp=Math.hypot(Math.max(0,q[0]),Math.max(0,q[1]-TRENCH.half))+Math.max(0,-q[0]-50);return Math.max(smooth(PIT.rim+16,PIT.rim-4,r),smooth(24,4,dp)*(q[0]>-70?.85:0));},
  heatAt(x,z){const r=Math.hypot(x,z);return r<POND.r?POND.T:r<POND.crust[1]?mix(900,300,smooth(POND.r,POND.crust[1],r)):-8+80*smooth(PIT.rim+20,POND.crust[1],r);},
  classAt(x,z,o){const r=Math.hypot(x,z),q=tq(x,z),n=vn(x*.08,z*.08,WORLD+74);
   o.crust=Math.max(o.crust||0,smooth(POND.r-1,POND.r+1,r)*smooth(POND.crust[1]+1,POND.crust[1]-1,r),.9*smooth(PIT.wall0+8,PIT.wall0,r));   /* old crust under the floor's ash */

@@ -7,17 +7,25 @@
 // ?kground=0 the plain ground.
 const KG_ON=typeof KGROUND!=='undefined'&&new URLSearchParams(location.search).get('kground')!=='0';
 const KGL=(function(){if(!KG_ON)return[];
- const L=[KGROUND.layer('shigh','ground.moss',{w:'vGL.x',amt:.55,gain:1.3,tint:'diffuse',name:'forest moss'}),
-  KGROUND.layer('shigh','ground.paramo',{w:'vGL.y',amt:.5,gain:1.3,tint:'diffuse',name:'paramo grass'}),
-  KGROUND.layer('shigh','ground.sphagnum',{w:'vGL.z',amt:.85,gain:1.3,tint:'diffuse',name:'sphagnum'}),
-  KGROUND.layer('lung','ground.breccia',{w:'vRF.x',amt:.75,gain:1.15,tint:'diffuse',name:'megabreccia'}),
-  KGROUND.layer('lung','ground.fan',{w:'vRF.y',amt:.7,gain:1.1,tint:'diffuse',name:'the collar\'s wet fan'})];
- return L.filter(Boolean);})();
+ const defs=[
+  ['shigh','ground.moss',{w:'vGL.x',amt:.55,gain:1.3,tint:'diffuse',name:'forest moss'}],
+  ['shigh','ground.paramo',{w:'vGL.y',amt:.5,gain:1.3,tint:'diffuse',name:'paramo grass'}],
+  ['shigh','ground.sphagnum',{w:'vGL.z',amt:.85,gain:1.3,tint:'diffuse',name:'sphagnum'}],
+  ['lung','ground.breccia',{w:'vRF.x',amt:.75,gain:1.15,tint:'diffuse',name:'megabreccia'}],
+  ['lung','ground.fan',{w:'vRF.y',amt:.7,gain:1.1,tint:'diffuse',name:'the collar\'s wet fan'}]
+ ];
+ const out=[];
+ for(let i=0;i<defs.length;i++){
+  const d=defs[i],ly=KGROUND.layer(d[0],d[1],d[2]);
+  if(ly){out.push(ly);if(typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed){const pk=KMAT.packed(d[0],d[1]);if(pk&&pk.map)(KMAT.imaged=KMAT.imaged||[]).push(pk.map);}}
+ }
+ return out;})();
 const MAT_GROUND=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.96,metalness:0});
 MAT_GROUND.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aGL;varying vec3 vGL;attribute vec2 aRF;varying vec2 vRF;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\nvGL=aGL;vRF=aRF;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGL;varying vec2 vRF;');};
 if(KG_ON&&KGL.length)KGROUND.hook(MAT_GROUND,{layers:KGL,key:'clivobredos-ground'});
+let DRAWN_H=terrainH;
 const GROUND=(function(){const N=480,S=TERR.R*2.2,cs=S/N,nx=N+1;
  const pos=new Float32Array(nx*nx*3),col=new Float32Array(nx*nx*3),gl=new Float32Array(nx*nx*3),rf=new Float32Array(nx*nx*2);
  const C=h=>new THREE.Color(h).convertSRGBToLinear(),GOLD=C(0xb89a5a),OLIVE=C(0x84834a),RUST=C(0x96683c),MOSS=C(0x6e8c34),MOSSD=C(0x445e2a),LOAM=C(0x3e3828),
@@ -25,6 +33,7 @@ const GROUND=(function(){const N=480,S=TERR.R*2.2,cs=S/N,nx=N+1;
  for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=-S/2+i*cs,z=-S/2+j*cs,y=terrainH(x,z);pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;
   const fog=FG.fog.h(x,z),rock=FG.rock.h(x,z),bog=FG.oasis.h(x,z),lw=FG.lawn.h(x,z),n=KRAND.fbm(x*.013,.5,z*.013,2,0x84),n2=KRAND.fbm(x*.0035,.5,z*.0035,2,0x85);
   let fan=0;for(const W of WELLS){const d=Math.hypot(x-W.x,z-W.z)/(W.r*3);if(d<1)fan=Math.max(fan,(1-d)*(W.live?1:.3));}
+  for(const B of LUNG_L.bells){const d=Math.hypot(x-B.x,z-B.z)/(B.r*2.4);if(d<1)fan=Math.max(fan,(1-d)*(B.live?.85:.25));}
   c.copy(GOLD).lerp(OLIVE,smooth(.42,.62,n2)*.8).lerp(RUST,smooth(.6,.75,n)*.5);
   t.copy(MOSS).lerp(MOSSD,smooth(.35,.6,n)).lerp(LOAM,smooth(.55,.75,n2)*.4);c.lerp(t,smooth(.3,.65,fog));
   t.copy(SPH).lerp(PEAT,smooth(.6,.8,n)*.5);c.lerp(t,smooth(.45,.8,bog));
@@ -34,6 +43,10 @@ const GROUND=(function(){const N=480,S=TERR.R*2.2,cs=S/N,nx=N+1;
   const kk=.92+.16*n;col[k*3]=c.r*kk;col[k*3+1]=c.g*kk;col[k*3+2]=c.b*kk;
   const open=(1-smooth(.3,.7,rock))*(1-smooth(.45,.8,bog)),f=smooth(.32,.62,fog);gl[k*3]=f*open*(1-lw);gl[k*3+1]=(1-f)*open*(1-lw)*(1-fan);gl[k*3+2]=smooth(.45,.8,bog);
   rf[k*2]=smooth(.3,.7,rock);rf[k*2+1]=smooth(.2,.8,fan);}
+ DRAWN_H=function(x,z){const u=(x+S/2)/cs,v=(z+S/2)/cs;if(u<0||u>=N||v<0||v>=N)return terrainH(x,z);
+  const i=Math.min(N-1,u|0),j=Math.min(N-1,v|0),fu=u-i,fv=v-j,a=j*nx+i,b=a+nx,d=a+1,c2=b+1;
+  const ya=pos[a*3+1],yb=pos[b*3+1],yd=pos[d*3+1],yc=pos[c2*3+1];
+  return fu+fv<=1?ya+fu*(yd-ya)+fv*(yb-ya):yc+(1-fu)*(yb-yc)+(1-fv)*(yd-yc);};
  const idx=new Uint32Array(N*N*6);let q=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*nx+i,b=a+nx,c2=b+1,d=a+1;idx[q++]=a;idx[q++]=b;idx[q++]=d;idx[q++]=b;idx[q++]=c2;idx[q++]=d;}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));

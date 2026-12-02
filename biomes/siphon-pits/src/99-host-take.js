@@ -1,5 +1,5 @@
 // ================================================================= HOST — the station's views, inspector words and probe checks, handed to core/host (highrift's 99)
-const gh=(x,z,dy)=>terrainH(x,z)+(dy==null?0:dy);
+const gh=(x,z,dy)=>(typeof DRAWN_H==='function'?DRAWN_H(x,z):terrainH(x,z))+(dy==null?0:dy);
 const look=(cx,cz,dyc,tx,tz,dyt)=>[cx,gh(cx,cz,dyc),cz,tx,gh(tx,tz,dyt),tz];
 const VIEWS=(function(){const V0=VIEWS0();if(FAUNA&&FAUNA.first){const f=FAUNA.first,lab={terraces:'A Ghaunt-Ox yoke',scarp:'Ghaunt-Ox on the ledges',pitfloor:'Ghaunt-Ox on the felt',arete:'A flenser at the rim',polynya:'A Ghaunt-Ox team'}[SKEY];
  V0[lab]=look(f.x+18,f.z+14,4,f.x,f.z,1);}return V0;})();
@@ -42,7 +42,12 @@ const HCHK={
  // the station's record against the model's air law (PLAN.md section 0): its pressure, and the page's air field at the station's point
  air(S,P,T){const law=1.6*Math.exp(-S.base/8000),pa=P(0,S.base,0),ta=T(0,S.base,0);const ok=Math.abs(S.atm-law)<.006&&Math.abs(pa-S.atm)<.006&&Math.abs(ta-S.mean)<.05;
   return{ok,detail:'record '+S.atm+' atm, law '+law.toFixed(3)+', the page\'s field '+pa.toFixed(3)+'; '+ta.toFixed(1)+' degC (record '+S.mean+')'};},
- placed(st){const need={terraces:['crops','willow','sedge'],polynya:['crops','willow','sedge'],scarp:['cushion','lichen','sedge'],pitfloor:['trees','pelts','felt','galls'],arete:['cushion','lichen']}[SKEY],
+ placed(st){const need={
+   terraces:['crops','willow','sedge','cushion','braidstraw','polynyabladder','polygonrib','rimefeatherbush'],
+   polynya:['crops','willow','sedge','cushion','braidstraw','polynyabladder'],
+   scarp:['cushion','lichen','sedge','rimwaxcrust','frostsiphon','polygonrib','rimefeatherbush'],
+   pitfloor:['trees','pelts','felt','galls','waxpot','bellowsroot','acidventcollar','chimneyspore','condensateveil'],
+   arete:['cushion','lichen','sedge','rimwaxcrust','frostsiphon','polygonrib','rimefeatherbush']}[SKEY],
   zero=need.filter(k=>!(st&&st[k]>0));return{ok:!zero.length,detail:zero.length?'none: '+zero.join(', '):need.map(k=>k+' '+st[k]).join(', ')};},
  trees(station,list,P){const r=SIPHON.treeRule(station,list),items=P.filter(p=>TREE_ITEMS.indexOf(p[3])>=0).length,cap=SIPHON.TREECAP[station];
   const ok=r.ok&&(cap===0?items===0:true);return{ok,detail:r.detail+'; '+items+' tree-item instances'};},
@@ -64,7 +69,7 @@ const HCHK={
    const onIce=ice.some(I=>I.contains(p[0],p[1]));if(onIce)midIce++;look(p[0],p[1],onIce);}
   const lv=waterH(SI.c[0],SI.c[1]),ok=!deep&&!warm&&!neither&&midIce>0&&midIce>=mid*.9&&openN>=n*.8&&Math.abs(lv-LV)<1e-6&&LV===1850;
   return{ok,detail:n+' lake points: '+openN+' open, '+iceN+' ice, '+neither+' neither; '+midIce+' of '+mid+' midline points of the fringe iced; '+deep+' ice over '+dMax.toFixed(2)+' m of water, '+warm+' ice over '+tMax+' degC; '+SI.leads+' leads; the lake at '+lv+' m'};},
- camerasOut(C){const bad=C.filter(c=>c.y<terrainH(c.x,c.z)+.5);return{ok:!bad.length,detail:bad.length?'under the ground: '+bad.map(c=>c.view).join(', '):C.length+' cameras above the ground'};}};
+ camerasOut(C){const bad=C.filter(c=>c.y<gh(c.x,c.z,0)+.5);return{ok:!bad.length,detail:bad.length?'under the ground: '+bad.map(c=>c.view).join(', '):C.length+' cameras above the ground'};}};
 function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P=instPoints();
  add('the station\'s air agrees with the corrected plan (the air law, the page\'s fields)',HCHK.air(SITE,AIR_P,AIR_T));
  add('the station\'s own life placed',HCHK.placed(window._station));
@@ -89,18 +94,18 @@ function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,deta
  if(SKEY==='pitfloor')add('felt on the vent',HCHK.felt([[SITE.geyser.x,0,SITE.geyser.z,'biome:spfelt']]));
  add('no site',HCHK.sites([]));
  add('no hexapods',HCHK.fauna({byRole:{},keys:[],drawn:0}));
- add('a camera under the ground',HCHK.camerasOut([{view:'under',x:0,y:terrainH(0,0)-5,z:0}]));
+ add('a camera under the ground',HCHK.camerasOut([{view:'under',x:0,y:gh(0,0,0)-5,z:0}]));
  return R;}
 KHOST.on(SKY.view,'view');
 KHOST.on(deckView,'view');   /* after the sky: the deck's light, the sun dimmed and the sky's light amber (89b) */
 KHOST.on(function lodTick(){camera.updateMatrixWorld();if(BIO.lodTick)BIO.lodTick(camera);},'view');
-const HINT={terraces:"Station 1 of Region 98 (scale model 5.1, px 1519,1453; 2,157 m, 1.22 atm, +15 degC mean, Cwb): the Ostrukh Terraces, the cold arable graben. The braided meltwater from the Stalker glaciers on its cobble bed, loess terraces stepping up both sides with the crops kits/crops gives the station, dwarf blue willow on the bars, farmstead sites (ideal type)",
- scarp:"Station 2 (px 1559,1457; 3,289 m, 1.06 atm, +4 degC, Dsc): the Scarp Pass, the Ostrukh Wall's ravine and scree fan with the caravan road switchbacking up it, the tollhouse site, beacon baskets, frost polygons on the plateau, cushion moss and lichen; no trees (ideal type)",
- pitfloor:"Station 3 (px 1687,1555; 2,277 m, 1.20 atm, +18 degC, Cfa): the Siphon Maar Floor, a maar 420 m deep in the sink, under the amber deck (to 2,580 m). Woolly siphon groves (the Throne's siphon as a kin, in machine-wax pelts) on the warm ground, siphon felt, suture galls at the walls' foot, the vent well's geyser and mud pots, the roper camp (ideal type)",
- polynya:"Station 14 (Gemini's 5.1 showcase; px 1520,1465, Ostrukh-on-Water's pin as the owner moved it onto the shore; 1,925 m, 1.26 atm, +18 degC mean, Cwb): the geothermal shore at a winter dawn. The village's loess terraces step 75 m down to Lake Ostrukh (1,850 m, the model's level), open and steaming in frost smoke over the fault springs that warm the bay; a fringe of shore ice in the shallows, leads at the springs and the qanats' mouths; hot springs on the beach, the quay, the granaries and the wax-caravan yard (placeholders) (ideal type)",
- arete:"Station 4 (px 1678,1542; 4,269 m, 0.94 atm, -5 degC, ET): the Arete Way, a 6 m knife-edge of basalt between two 420 m pits, crossed on iron stanchions and chains in the blizzard (?weather=clear for a clear day); the rim gantry, the flensers' lairs under the rims; no trees (ideal type)"}[SKEY];
+const HINT={terraces:"Station 1 of Region 98 (scale model 5.1, px 1519,1453; 2,157 m, 1.22 atm, +15 degC mean, Cwb): the Ostrukh Terraces, the cold arable graben. The braided meltwater from the Stalker glaciers on its cobble bed, loess terraces stepping up both sides with the crops kits/crops gives the station, dwarf blue willow and wax-sheathed braid-straw on the bars, farmstead sites (ideal type)",
+ scarp:"Station 2 (px 1559,1457; 3,289 m, 1.06 atm, +4 degC, Dsc): the Scarp Pass, the Ostrukh Wall's ravine and scree fan with the caravan road switchbacking up it, the tollhouse site, beacon baskets, frost polygons with insulating cord-ribs, dwarf frost-siphons, rime-feather wirebushes, rim-wax crusts, cushion moss and lichen; no trees (ideal type)",
+ pitfloor:"Station 3 (px 1687,1555; 2,277 m, 1.20 atm, +18 degC, Cfa): the Siphon Maar Floor, a maar 420 m deep in the sink, under the amber deck (to 2,580 m). Woolly siphon groves (the Throne's siphon as a kin, in machine-wax pelts) with wax-pot cisterns, bellows-root bladders, sulfur-wax vent collars, chimney-spore candles, siphon felt, suture galls and condensate-veil curtains, the vent well's geyser and mud pots, the roper camp (ideal type)",
+ polynya:"Station 14 (Gemini's 5.1 showcase; px 1520,1465, Ostrukh-on-Water's pin as the owner moved it onto the shore; 1,925 m, 1.26 atm, +18 degC mean, Cwb): the geothermal shore at a winter dawn. The village's loess terraces step 75 m down to Lake Ostrukh (1,850 m, the model's level), open and steaming in frost smoke over the fault springs that warm the bay; a fringe of shore ice in the shallows, steam-lead wax bladders and wax-sheathed braid-straw at the springs and the qanats' mouths; hot springs on the beach, the quay, the granaries and the wax-caravan yard (placeholders) (ideal type)",
+ arete:"Station 4 (px 1678,1542; 4,269 m, 0.94 atm, -5 degC, ET): the Arete Way, a 6 m knife-edge of basalt between two 420 m pits, crossed on iron stanchions and chains in the blizzard (?weather=clear for a clear day); rim-wax crusts, dwarf frost-siphons, frost-polygon cord-ribs and rime-feather wirebushes in lee pockets, the rim gantry, the flensers' lairs under the rims; no trees (ideal type)"}[SKEY];
 KHOST.take({build:SKEY==='pitfloor'?'siphon-pits':'siphon-pits-'+SKEY,title:'Krator biome — Siphon Pits: '+SITE.title,hint:HINT,
- scene,camera,renderer,ground:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,
+ scene,camera,renderer,ground:typeof DRAWN_H==='function'?DRAWN_H:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,
  /* the page opens at 14:00: at these longitudes the giant eclipses the sun at the sky's view hour (11:00, day 0), so the stations loaded in its dark */
  clock:{hour:SKEY==='polynya'?SITE.dawn:14},draw:SKY.draw,
  inspect:describe,stats:()=>'inst '+window._instances+' · trees '+SIPHON.TREES.length,

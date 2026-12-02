@@ -19,8 +19,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `44r-biome-greatchasm-strata.js` | 2 |  |
 | `44v-host-landlib.js` | 6 |  |
 | `45-host-stage.js` | 25 | the climate fields, cached (the land's fieldsAt: (32); the host binding (50); the ground (61); the rock bodies (KSTACKS, 44w: the chaos's mesas (187); the water (211) |
-| `50-biome-greatchasm-species.js` | 10 | palettes (the cards keep their own colour: keep  (21); the ground cover (60 places them), tagged as flo (29); zones from the fields (the host's: biomes/WORLD. (49); procedural cards (the fallback when the page car (68); geometries (76); materials (the slots are materials.json's famili (88); instanced items (108) |
-| `60-biome-greatchasm-floor.js` | 6 | the planters, by zone: (x,z,Z,lv,st) (24); the pass (45) |
+| `50-biome-greatchasm-species.js` | 16 | palettes (the cards keep their own colour: keep  (17); the 18 bespoke Great Chasm species (10 original  (28); zones from the fields (the host's: biomes/WORLD. (72); procedural cards (the fallback when the page car (91); geometries (103); materials (the slots are materials.json's famili (115); instanced items (10 preserved + 8 new bespoke fu (140) |
+| `60-biome-greatchasm-floor.js` | 7 | the planters, by zone: (x,z,Z,lv,st) (24); the pass (55) |
 | `70-biome-greatchasm.js` | <1 |  |
 | `83-host-far.js` | 4 |  |
 | `87-host-kin.js` | 3 |  |

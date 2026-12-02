@@ -2,7 +2,7 @@
 // Each page is a 5.2 km ideal type (R 2600 m) of its station: it takes the model's numbers (SIPHON_STATIONS, the survey's records that build.py inlines
 // from stations/*/station.json: heights, pressure by the air law, the temperatures, rain, class, wind), not its pixels. Page metres: x east, z south,
 // the origin the station's point (its height is the record's base). Plain data: no THREE, no DOM; the stage (45) draws the land from these records.
-var SIPHON_SITES=(function(){const S=SIPHON_STATIONS,o=(k,lay)=>Object.assign({key:k,zone:{terraces:1,scarp:2,pitfloor:3,arete:4,polynya:14}[k]},S[k],{temp:{mean:S[k].mean,warm:S[k].warm,cold:S[k].cold,high:S[k].high,low:S[k].low}},lay);
+var SIPHON_SITES=(function(){const S=SIPHON_STATIONS,o=(k,lay)=>{const r=S[k]||{};return Object.assign({key:k,zone:{terraces:1,scarp:2,pitfloor:3,arete:4,polynya:14}[k]},r,{temp:{mean:r.mean,warm:r.warm,cold:r.cold,high:r.high,low:r.low}},lay);};
  return{
  // STATION 1: the Ostrukh Terraces. The graben's floor at 2,157 m (level within 16 km on the model), falling gently east; the braided meltwater from the
  // Stalker glaciers running west to east through the middle on a cobble bed (KRELIEF.wadi's bars); loess terraces up both sides, the north-facing

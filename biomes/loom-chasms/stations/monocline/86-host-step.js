@@ -34,9 +34,13 @@ const STEP=(function(){const S=STATION,P=S.PAD,W=99250;
  add({id:'way:palisade-n',name:'A windbreak palisade (poles and woven brush)',role:'windbreak',kind:'palisade',key:'palisade',lx:-6,lz:-gz*(H+10),w:2*H+20,d:1.2,h:2.6});
  const RECT=R.map(r=>({x:r.x,z:r.z,c:Math.cos(r.ry),s:Math.sin(r.ry),w:r.w/2+1.5,d:r.d/2+1.5}));
  function occupied(x,z){for(const q of RECT){const dx=x-q.x,dz=z-q.z,lx=dx*q.c-dz*q.s,lz=dx*q.s+dz*q.c;if(Math.abs(lx)<q.w&&Math.abs(lz)<q.d)return true;}return false;}
+ const CANYON=typeof slotCanopy==='function'?slotCanopy({slot:{pts:S.GU[0].lines[0].pts.map(p=>[p[0],p[1]]),w:S.GU[0].w},cut:{edge:28},W:99261,
+  prefix:'canyon-cable',stationStep:18,band:[34,76],tiers:3,low:[12,102],minDepth:52,shootShare:.28,stryders:0,grownR:[.075,.14],expose:false,
+  label:'the box-canyon canopy',lipName:'A box canyon\'s lip',lipSign:'the bench breaks off into the gorge',
+  skip:(x,z)=>S.roadD(x,z)<40||occupied(x,z)}):null;
  const COL={adobe:0xb48a5e,band:0x2e2622,wood:0x6a4e36,brush:0x8a7a52,stone:0x7a7064};
  const out={records:R.length,pending:0};
- // ---------------------------------------------------------------- the build: register every record, then the stand-ins
+ // ---------------------------------------------------------------- the build: register every record, then the stand-ins and box-canyon canopy
  function build(){const acc={},add2=(k,g,M)=>{(acc[k]=acc[k]||[]).push({g,M});};
   const BOX=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),CYL=new THREE.CylinderGeometry(.5,.5,1,8).translate(0,.5,0),Q=new THREE.Quaternion(),E=new THREE.Euler();
   const put=(k,g,x,y,z,r,sx,sy,sz)=>add2(k,g,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),Q.clone().setFromEuler(E.set(0,r,0)),new THREE.Vector3(sx,sy,sz)));
@@ -55,6 +59,7 @@ const STEP=(function(){const S=STATION,P=S.PAD,W=99250;
   for(const k in acc){const byG=new Map();for(const e of acc[k]){if(!byG.has(e.g))byG.set(e.g,[]);byG.get(e.g).push(e.M);}
    for(const [g,Ms] of byG){const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:COL[k]}),Ms.length);Ms.forEach((M,i)=>m.setMatrixAt(i,M));m.userData.host=true;m.userData.post=true;
     m.userData.inspectLabel={adobe:'Banco adobe (a stand-in: the Yuni kit\'s)',band:'Tiebele band (a stand-in)',wood:'Poles',brush:'Woven brush (a windbreak)',stone:'The cistern\'s kerb'}[k];scene.add(m);}}
+  if(CANYON)out.canyon=CANYON.build();
   window._step=out;return out;}
  // ---------------------------------------------------------------- the dangers: the canyons' rims and walls, the benches' risers
  function hazards(){const Hz=[];
@@ -82,11 +87,13 @@ const STEP=(function(){const S=STATION,P=S.PAD,W=99250;
      if(Math.max(Math.abs(x),Math.abs(z),Math.abs(x2),Math.abs(z2))>TERR.R-60)continue;const g=Math.abs(f(x2,z2)-f(x,z))/(l/n);if(g>worst){worst=g;at=[x|0,z|0];}}}
    return{ok:worst<.2,detail:'the road\'s steepest 10 m on the drawn ground: '+(worst*100).toFixed(1)+'% at '+at+' (under 20%, a pack train\'s grade: the notches through the risers; the model\'s ramp is 13% in the page\'s west)'};}};
  function checks(add){add('the waystation is Yuni records on its level pad, pending stand-ins',CK.waystation(R,drawnH));add('the benches stand as steps (risers on the fall line)',CK.benches(drawnH));
-  add('the box canyons\' floors never climb downstream',CK.canyons(S.GU));add('the road keeps a pack train\'s grade through the benches',CK.road(drawnH));}
+  add('the box canyons\' floors never climb downstream',CK.canyons(S.GU));add('the road keeps a pack train\'s grade through the benches',CK.road(drawnH));
+  if(CANYON)CANYON.checks(add);}
  function negatives(add){add('a waystation off its pad',CK.waystation([Object.assign({},R[0],{x:R[0].x+400})],drawnH));
   add('a ramp with no benches',CK.benches(S.g0));
   add('a box canyon climbing',CK.canyons([{lines:[{pts:[[0,0,10],[10,0,9],[20,0,12]]}]}]));
-  add('a road over the benches\' risers',CK.road(S.g1Raw||((x,z)=>KRELIEF.shape(S.TER,x,z,S.g0(x,z)))));}
+  add('a road over the benches\' risers',CK.road(S.g1Raw||((x,z)=>KRELIEF.shape(S.TER,x,z,S.g0(x,z)))));
+  if(CANYON)CANYON.negatives(add);}
  // ---------------------------------------------------------------- the views (each camera over the drawn ground: 99's check)
  function views(H){const {look}=H,G0=S.GU[0],hd=G0.heads&&G0.heads[0],tr=G0.lines[0].pts,mid=tr[Math.floor(tr.length*.45)],gw=toW(0,gz*(23+40)),gate=toW(0,gz*23);
   const V={};
