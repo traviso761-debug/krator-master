@@ -1,6 +1,7 @@
 {
  "what": "What a shared fragment needs on its page: tools/check_assembly.py, rule NEEDS. `needs`: on the page and before it. `after`: before it, if the page has it at all. Each module's own header says these in prose; this file is what is checked.",
  "fragments": {
+  "core/script/90-script-canvas.js": {"after": ["core/script/30-script-eternian.js"]},
   "core/names/40-names-sim.js": {"needs": ["core/simulation/77-sim-0-core.js", "core/names/10-names-core.js", "core/names/36-names-for.js"]},
   "core/names/36-names-for.js": {"needs": ["core/names/10-names-core.js", "core/names/30-names-cultures.js"], "after": ["core/names/32-names-cultures-thin.js", "core/names/34-names-more.js"]},
   "core/water/tide/23-core-water-tide.js": {"after": ["core/water/20-core-water.js"]},

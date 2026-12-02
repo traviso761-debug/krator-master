@@ -1609,16 +1609,16 @@
    "sha256": "c38cbacb8fbdf58a4cc21700f2f3a3e309ba56250ffe5897615421b61c0f604e"
   },
   "kits/eternian/dist/eternian.html": {
-   "bytes": 1605053,
-   "sha256": "5f0e8a34d2624f85ab6cb880effb85f4305ff6f36dda6e563097c1bdcc63ce08"
+   "bytes": 1648927,
+   "sha256": "c758510c992f10af9d728b5829fec583ba879ac451bf3bd7551a0581087919f2"
   },
   "kits/fauna/dist/fauna.html": {
    "bytes": 1220864,
    "sha256": "b3ed09afe1ec34207fc92228aaeb54e8354e9b0a9a80ca1fb69604503dcec6db"
   },
   "kits/hayrant/dist/hayrant.html": {
-   "bytes": 1574918,
-   "sha256": "50e0fb7966d944fc1672f82a7936269463f79178ac3e5fd85b24766e753d0cd3"
+   "bytes": 1671903,
+   "sha256": "657312350537de5887a7d5e35f9928a37f415ae3a2bfe71b97757309ca242e6f"
   },
   "kits/highlands/dist/highlands.html": {
    "bytes": 1974534,
@@ -1848,6 +1848,10 @@
    "bytes": 1910387,
    "sha256": "4ea0b40fc570efc9216532f07bc62aed0bed24a8bf10581bef14eb254732c3b2"
   },
+  "kits/timpar-kuran/dist/timpar-kuran.html": {
+   "bytes": 1546916,
+   "sha256": "edbb8698890c9a86260d93c5c891abff36f007c011d67ba1b6f2d30a858dbea4"
+  },
   "kits/tungang/dist/tungang.html": {
    "bytes": 1346055,
    "sha256": "1bfd8796f0eee236883b6e51e669602b10d6cb0bfe358ae35c8bc3b57b5035df"
@@ -2037,8 +2041,8 @@
    "sha256": "7216145e7a4349521c0a4ed9f2f4478f5a709cb771ad7fa4c30270d0df288196"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
-   "bytes": 4935209,
-   "sha256": "aa6c2285b0bf1b4dc484aaee3905696da130770a0efb03f429dd64114a34b8c4"
+   "bytes": 5022823,
+   "sha256": "e0c0dc7085d1ff6fe2cf2e36227d59b96a21a5de2f827fd2f6db8e457091a5de"
   },
   "settlements/azure-dream/dist/azure-dream-east-end.html": {
    "bytes": 13551285,
@@ -2065,8 +2069,8 @@
    "sha256": "750c33a4b7d54313a0d31ec1252277f2b3722a63e49e37d173d77af465568908"
   },
   "settlements/battered-port/dist/battered-port.html": {
-   "bytes": 3766089,
-   "sha256": "9848bf3570a1222fb13fa20463d360d54d0ed73078e1683c8d28e6c31925726f"
+   "bytes": 3778020,
+   "sha256": "1d2bfdb3d625af7ca25435a19b4dfeda7ac98198135d312246d5b92ba91bf77a"
   },
   "settlements/beacon/dist/beacon.html": {
    "bytes": 9673672,
@@ -2095,6 +2099,10 @@
   "settlements/drum/dist/drum.html": {
    "bytes": 4120233,
    "sha256": "32f4a3b1902fd0ce570baa0cbad25385d9141330352615f2b6e544655cbc88d3"
+  },
+  "settlements/eternian-canal/dist/eternian-canal.html": {
+   "bytes": 3073097,
+   "sha256": "781ec4f82237c49c3f01864d898ebda8d6418cc27a5a30fb2c997ddb68354bd9"
   },
   "settlements/flashing-eye/dist/flashing-eye.html": {
    "bytes": 13826402,
@@ -2241,8 +2249,8 @@
    "sha256": "925fcc5b5c8a758db54db2e2e7705325e0bfb0e2340bf68a388af71b3b6d9cae"
   },
   "settlements/mirabilis/dist/mirabilis.html": {
-   "bytes": 3560079,
-   "sha256": "05490254f003dc9f5e4a773ccd132f748452d4751e02c3a909bba6efecb45428"
+   "bytes": 3568096,
+   "sha256": "d2e6cfaf1bf03ce638b2a82e18c2ea5ba18ef408ced9bd9e071c3b59e40427e8"
   },
   "settlements/mungo/dist/mungo.html": {
    "bytes": 5327426,

@@ -48,8 +48,9 @@ defBuilding({key:'et_ministry',name:'Ministry',seed:7101,cut:true,w:27,d:22,h:46
    R.niches.forEach((q,i)=>{box('stone',q[0],q[1]-.12,q[2]+.12,R.pw*.6,.16,.5,P('stoneD'));etFigure(q[0],q[1]+.04,q[2]+.14,R.pw*.85,{metal:ranks[i],pose:i===4?'folded':'stand'});});   /* on a ledge before the niche */
    etLancets(0,6.0,2.78,{n:5,w:1.1,gap:.35,h:7.5,step:.7,oculus:1.1,light:'glass',headMk:'brick',headCol:brD});
    etMazeBand(0,15.2,2.78,20.5,.75);
-   for(const s of [-1,1])etBanner(s*7.3,15.0,2.78,1.4,5.2);
+   for(const s of [-1,1])etBanner(s*7.3,15.0,2.78,1.4,5.2,{look:'state',items:['office:high','loop']});   /* the State's white cloth: the high office, eternal */
    etCivicDoor(0,2.5,2.4,4.6,{metal:'gold'});
+   for(const s of [-1,1])etPlaque(s*4.6,1.6,2.5,.6,.6,{items:['office:high']});   /* the porcelain plaques beside the door, on the flush piers clear of the ancestors */
   popM();}});
 
 /* the registry: the land and census registry, a long hall of pale brick on a podium, seven lancets in its front between
@@ -79,7 +80,8 @@ defBuilding({key:'et_registry',name:'Registry',seed:7102,cut:true,w:30,d:18,h:17
   for(const x of [-11,-7.5,6.5,10])FURNISH('eternian_common_archive_shelf',x,G,-D/2+.52,0);
   FURNISH('eternian_common_bench',-6,G,1.6,PI);FURNISH('eternian_common_table',7,G,1.0,0);
   FURNISH('eternian_court_alabaster_lamp',-12.2,G,3.8,0);FURNISH('eternian_court_alabaster_lamp',12.2,G,3.8,0);
-  FURNISH('generic_writing_supplies',7.6,G+.76,1.0,0);}});
+  FURNISH('generic_writing_supplies',7.6,G+.76,1.0,0);
+  for(const s of [-1,1])etPlaque(s*3.6,G+.55,D/2,.5,.5,{items:['office:paper']});}});   /* the office of records: a plaque under each lancet beside the door */
 
 /* the examination hall, where the ministers are made: a hexagon of cells round a paved court, each cell a desk and a
    stool, its door on the court; a hexagonal tower over the court's middle, its cap a celadon ogee; the gate through the
@@ -95,7 +97,8 @@ defBuilding({key:'et_examination_hall',name:'Examination hall',seed:7103,cut:tru
    const xi=c=>-RI/2+c*RI/5,xo=c=>-RO/2+c*RO/5,inner=[],outer=[];
    for(let c=0;c<5;c++){if(front&&c===2)continue;inner.push({x:-(xi(c)+RI/10),w:.8,h:2.1,door:true,mask:false,leaf:P('timber')});outer.push({x:xo(c)+RO/10,w:.5,h:.8,y:1.6,dark:true,head:'flat',shut:false});}
    if(front){inner.push({x:0,w:1.8,h:2.8,gap:true});outer.push({x:0,w:1.8,h:2.8,gap:true});
-    etStepHead(0,G+3.2,dep/2+.05,2.4,{mk:'brick',col:br});box('paving',0,G-.02,0,1.8,.06,dep,P('paving'));}
+    etStepHead(0,G+3.2,dep/2+.05,2.4,{mk:'brick',col:br});box('paving',0,G-.02,0,1.8,.06,dep,P('paving'));
+    etPlaque(-1.6,G+1.1,dep/2,.55,.55,{items:['office:book']});}   /* the State's office of learning, beside the gate */
    pushM(TF(0,0,zi,PI));etWall(RI,G,H,'block',bl,inner,{frame:bl});popM();
    pushM(TF(0,0,zo));etWall(RO,G,H,'block',bl,outer,{frame:bl});popM();
    for(let c=0;c<=5;c++){if(front&&(c===2||c===3))continue;beam('block',[xi(c),yc,zi],[xo(c),yc,zo],c%5?.2:.3,bl,false,undefined,H);}
@@ -126,6 +129,7 @@ defBuilding({key:'et_customs_house',name:'Customs house',seed:7104,cut:true,w:21
    etOculus(0,8.2,.37,1.25,{mk:'brick',col:brD,lit:true});
    for(const s of [-1,1])etLancet(s*4.2,5.6,.37,.8,4.4,{light:'glass'});
    box('bronze',0,0,.2,3.0,4.6,.08,P('bronze'));door(0,0,.4,0,3.0);
+   etPlaque(-2.4,1.4,.35,.6,.6,{items:['office:scale']});etPlaque(2.4,1.4,.35,.6,.6,{items:['office:coin']});   /* the offices of weighing and of money, either side of the gate */
    etMazeBand(0,10.2,.37,11,.6);
   popM();
   box('stone',0,G+H,0,W+.06,.3,D+.06,sd);etHip(W,D,G+H+.3,4.2,{mk:'celadon',ov:.6,flare:.4,under:P('timber'),cap:P('celadon')});
