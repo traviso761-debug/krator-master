@@ -9477,6 +9477,27 @@
    "attribution": "\"High-Voltage Electric Zap\" by JoelAudio, https://freesound.org/s/136542/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "lotsofsounds-fs-145363",
+   "title": "KleAudio_CrackingBone2_msST.wav",
+   "creator": "kleanthism",
+   "source": "https://freesound.org/s/145363/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bone",
+    "combat",
+    "crack",
+    "cripple"
+   ],
+   "notes": "Combat event [bone_crack] - A limb crippled. Freesound HQ preview (mp3). Onset 266 ms, peak -3.1 dB, rms -35.9 dB. Not auditioned. SHA256: e1e99bff1afdd16637f06673d45149818416d148837be96e5a4523583fe05016",
+   "duration": 0.669,
+   "file": "library/fs-145363.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"KleAudio_CrackingBone2_msST.wav\" by kleanthism, https://freesound.org/s/145363/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-145786",
    "title": "Rope Cracking Tension",
    "creator": "Lots of Sounds / Freesound #145786",
@@ -10420,6 +10441,27 @@
    "origFile": "320642.mp3"
   },
   {
+   "id": "lotsofsounds-fs-321810",
+   "title": "Blocking Arm With Hand",
+   "creator": "mmasonghi",
+   "source": "https://freesound.org/s/321810/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "block",
+    "combat",
+    "flesh",
+    "forearm"
+   ],
+   "notes": "Combat event [block_forearm] - A blow met on the forearm: flesh on flesh, no wood or metal. Freesound HQ preview (mp3). Onset 99 ms, peak -11.4 dB, rms -38.2 dB. Not auditioned. SHA256: c187bcd1d83998a6854e7a0d95103580c796e1474410ca55d83641de454389d4",
+   "duration": 0.431,
+   "file": "library/fs-321810.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Blocking Arm With Hand\" by mmasonghi, https://freesound.org/s/321810/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-322990",
    "title": "Glass Aquaphone Drone (Ice & Water Memory)",
    "creator": "Lots of Sounds / Freesound #322990",
@@ -10563,6 +10605,27 @@
    "status": "approved",
    "attribution": "\"Jungle River Daytime\" via Lots of Sounds / Freesound #344204, dedicated to the Public Domain under CC0 1.0 Universal.",
    "origFile": "lotsofsounds-fs-344204.mp3"
+  },
+  {
+   "id": "lotsofsounds-fs-346692",
+   "title": "Body fall_04.wav",
+   "creator": "deleted_user_2104797",
+   "source": "https://freesound.org/s/346692/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bodyfall",
+    "combat",
+    "ground",
+    "knockdown"
+   ],
+   "notes": "Combat event [body_fall] - A body going down: sweeps, knock-downs, the fallen. Freesound HQ preview (mp3). Onset 488 ms, peak -3.3 dB, rms -24.1 dB. Not auditioned. SHA256: 64114d1860d23f017dd036f6cf9209db6470a1c4ff7a984d2a62885e68f5d7d4",
+   "duration": 1.372,
+   "file": "library/fs-346692.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Body fall_04.wav\" by deleted_user_2104797, https://freesound.org/s/346692/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-351367",
@@ -10941,6 +11004,69 @@
    "status": "approved",
    "attribution": "\"Boot Footsteps (Rhythmic Stomping)\" via Lots of Sounds / Freesound #392483, dedicated to the Public Domain under CC0 1.0 Universal.",
    "origFile": "392483.mp3"
+  },
+  {
+   "id": "lotsofsounds-fs-395331",
+   "title": "Body falling on the ground 1",
+   "creator": "ihitokage",
+   "source": "https://freesound.org/s/395331/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bodyfall",
+    "combat",
+    "ground",
+    "knockdown"
+   ],
+   "notes": "Combat event [body_fall] - A body going down: sweeps, knock-downs, the fallen. Freesound HQ preview (mp3). Onset 79 ms, peak -0.2 dB, rms -20.8 dB. Not auditioned. SHA256: 791434afa4bf205129e7364a7228094106c3c6045d30361733ed0fcf8a089893",
+   "duration": 0.828,
+   "file": "library/fs-395331.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Body falling on the ground 1\" by ihitokage, https://freesound.org/s/395331/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-395335",
+   "title": "Woosh 1",
+   "creator": "ihitokage",
+   "source": "https://freesound.org/s/395335/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arm",
+    "combat",
+    "swing",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_punch] - A fast arm through the air. Freesound HQ preview (mp3). Onset 21 ms, peak -12.8 dB, rms -27.8 dB. Not auditioned. SHA256: fe27562ec1326dd48c93d92bcb2bbbc648e375c6341d07b5aa208d3ea56946f3",
+   "duration": 0.323,
+   "file": "library/fs-395335.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Woosh 1\" by ihitokage, https://freesound.org/s/395335/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-395339",
+   "title": "Woosh 4",
+   "creator": "ihitokage",
+   "source": "https://freesound.org/s/395339/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arm",
+    "combat",
+    "swing",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_punch] - A fast arm through the air. Freesound HQ preview (mp3). Onset 43 ms, peak -12.6 dB, rms -28.8 dB. Not auditioned. SHA256: a8344ad74b33b8136c82bd2d71096a66ed58aea866274f4ea33b0187dd22d331",
+   "duration": 0.325,
+   "file": "library/fs-395339.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Woosh 4\" by ihitokage, https://freesound.org/s/395339/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-401161",
@@ -11404,6 +11530,113 @@
    "origFile": "459561.mp3"
   },
   {
+   "id": "lotsofsounds-fs-464485",
+   "title": "Male Attack Grunt",
+   "creator": "elynch0901",
+   "source": "https://freesound.org/s/464485/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "grunt",
+    "male",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt] - A man throwing a heavy blow. Freesound HQ preview (mp3). Onset 228 ms, peak -0.3 dB, rms -19.7 dB. Not auditioned. SHA256: 770d119a1a627200fc636bd7aedbc10671703d1849096993446c9f78f3c1695c",
+   "duration": 0.877,
+   "file": "library/fs-464485.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Male Attack Grunt\" by elynch0901, https://freesound.org/s/464485/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-464486",
+   "title": "Male Grunting In Pain",
+   "creator": "elynch0901",
+   "source": "https://freesound.org/s/464486/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "grunt",
+    "male",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt] - A man taking a blow. Freesound HQ preview (mp3). Onset 94 ms, peak -4.3 dB, rms -20.2 dB. Not auditioned. SHA256: ad2727f3bc69029b479e657b3daf4add0f2448a045d1664343ed056c88eb5b68",
+   "duration": 0.574,
+   "file": "library/fs-464486.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Male Grunting In Pain\" by elynch0901, https://freesound.org/s/464486/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-464492",
+   "title": "Face/Body Being Punched",
+   "creator": "elynch0901",
+   "source": "https://freesound.org/s/464492/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "impact",
+    "light",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_light] - A light blow landing: jab, slap, knife-hand. Freesound HQ preview (mp3). Onset 295 ms, peak -2.6 dB, rms -29.2 dB. Not auditioned. SHA256: f884783164cc2572c7e73e137079cb3f8a834507d30865e4e5e1d617c2f0c3cf",
+   "duration": 0.936,
+   "file": "library/fs-464492.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Face/Body Being Punched\" by elynch0901, https://freesound.org/s/464492/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-464498",
+   "title": "Punch/Kick Being Blocked",
+   "creator": "elynch0901",
+   "source": "https://freesound.org/s/464498/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "block",
+    "combat",
+    "flesh",
+    "forearm"
+   ],
+   "notes": "Combat event [block_forearm] - A blow met on the forearm: flesh on flesh, no wood or metal. Freesound HQ preview (mp3). Onset 255 ms, peak -2.4 dB, rms -26.1 dB. Not auditioned. SHA256: 79f8869ddf7b1cb546f57c96ee4ef8b3cb9c67527573a0eb573f4cde56bbd928",
+   "duration": 0.699,
+   "file": "library/fs-464498.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Punch/Kick Being Blocked\" by elynch0901, https://freesound.org/s/464498/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-464499",
+   "title": "Punch/Kick Being Blocked 2",
+   "creator": "elynch0901",
+   "source": "https://freesound.org/s/464499/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "block",
+    "combat",
+    "flesh",
+    "forearm"
+   ],
+   "notes": "Combat event [block_forearm] - A blow met on the forearm: flesh on flesh, no wood or metal. Freesound HQ preview (mp3). Onset 216 ms, peak -2.5 dB, rms -24.4 dB. Not auditioned. SHA256: 165d21135ca6dbd3adb5934c955726f49e4ed5380198442367bd63d12a696aa1",
+   "duration": 0.816,
+   "file": "library/fs-464499.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Punch/Kick Being Blocked 2\" by elynch0901, https://freesound.org/s/464499/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-476663",
    "title": "Vocal Chops with Harmony (Tonal Language)",
    "creator": "Lots of Sounds / Freesound #476663",
@@ -11426,6 +11659,216 @@
    "status": "approved",
    "attribution": "\"Vocal Chops with Harmony (Tonal Language)\" via Lots of Sounds / Freesound #476663, dedicated to the Public Domain under CC0 1.0 Universal.",
    "origFile": "476663.mp3"
+  },
+  {
+   "id": "lotsofsounds-fs-483981",
+   "title": "Punch 1_1",
+   "creator": "Joao_Janz",
+   "source": "https://freesound.org/s/483981/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "heavy",
+    "impact",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_heavy] - A heavy blow landing on the body. Freesound HQ preview (mp3). Onset 55 ms, peak -4.0 dB, rms -37.7 dB. Not auditioned. SHA256: 1099048573c1c241458b807f1b9b5b41cc2a0370ee436613ebc5e130db9852fb",
+   "duration": 0.569,
+   "file": "library/fs-483981.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Punch 1_1\" by Joao_Janz, https://freesound.org/s/483981/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-483992",
+   "title": "Punch 2_3",
+   "creator": "Joao_Janz",
+   "source": "https://freesound.org/s/483992/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "heavy",
+    "impact",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_heavy] - A heavy blow landing on the body. Freesound HQ preview (mp3). Onset 66 ms, peak -16.5 dB, rms -47.4 dB. Not auditioned. SHA256: 0cea0fb691b468938ac8b08d2cbffa42f227e4f18dd5a5eb21092537159a1a40",
+   "duration": 0.531,
+   "file": "library/fs-483992.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Punch 2_3\" by Joao_Janz, https://freesound.org/s/483992/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-483999",
+   "title": "Soft Punch 1_6",
+   "creator": "Joao_Janz",
+   "source": "https://freesound.org/s/483999/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "impact",
+    "light",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_light] - A light blow landing: jab, slap, knife-hand. Freesound HQ preview (mp3). Onset 50 ms, peak -24.9 dB, rms -46.5 dB. Not auditioned. SHA256: c9a2f7475e55e6f985886ec104f6df4712d4390c8eca972030ee05803a3ab6f2",
+   "duration": 0.531,
+   "file": "library/fs-483999.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Soft Punch 1_6\" by Joao_Janz, https://freesound.org/s/483999/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-484020",
+   "title": "Hand Smack 1_5",
+   "creator": "Joao_Janz",
+   "source": "https://freesound.org/s/484020/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "impact",
+    "light",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_light] - A light blow landing: jab, slap, knife-hand. Freesound HQ preview (mp3). Onset 34 ms, peak -4.5 dB, rms -40.1 dB. Not auditioned. SHA256: 097a2ad1f371740b2a4c3edca81b0e9b9e8cf60af68008deaf22d658aa9e0bff",
+   "duration": 0.973,
+   "file": "library/fs-484020.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Hand Smack 1_5\" by Joao_Janz, https://freesound.org/s/484020/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-484025",
+   "title": "Bone Cracking 1_5",
+   "creator": "Joao_Janz",
+   "source": "https://freesound.org/s/484025/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bone",
+    "combat",
+    "crack",
+    "cripple"
+   ],
+   "notes": "Combat event [bone_crack] - A limb crippled. Freesound HQ preview (mp3). Onset 6 ms, peak -14.0 dB, rms -43.7 dB. Not auditioned. SHA256: d23c2d3e1c522eb8c54f52f7b5d3a166a974992e954570b1305b0b47890ecbe8",
+   "duration": 0.379,
+   "file": "library/fs-484025.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Bone Cracking 1_5\" by Joao_Janz, https://freesound.org/s/484025/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-490769",
+   "title": "Punch 2 - Heavy.ogg",
+   "creator": "steveuk87",
+   "source": "https://freesound.org/s/490769/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "heavy",
+    "impact",
+    "punch"
+   ],
+   "notes": "Combat event [hit_punch_heavy] - A heavy blow landing on the body. Freesound HQ preview (mp3). Onset 37 ms, peak -1.3 dB, rms -14.4 dB. Not auditioned. SHA256: c535b00f101ab8f230526eb89b6a31b6f198630a66c808f9ccae689a093d2124",
+   "duration": 0.267,
+   "file": "library/fs-490769.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Punch 2 - Heavy.ogg\" by steveuk87, https://freesound.org/s/490769/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-494791",
+   "title": "Jacket/Cloth Rustle 1",
+   "creator": "brandondelehoy",
+   "source": "https://freesound.org/s/494791/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "cloth",
+    "combat",
+    "leg",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_kick] - A leg through the air, cloth with it. Freesound HQ preview (mp3). Onset 166 ms, peak -2.2 dB, rms -30.8 dB. Not auditioned. SHA256: e61cc9a3d3c32f8eaf211b9f9ccfde3b2257ff5aa098f64570bcac3dc8ca53d6",
+   "duration": 1.225,
+   "file": "library/fs-494791.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Jacket/Cloth Rustle 1\" by brandondelehoy, https://freesound.org/s/494791/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-494795",
+   "title": "Jacket/Cloth Rustle 5",
+   "creator": "brandondelehoy",
+   "source": "https://freesound.org/s/494795/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "cloth",
+    "combat",
+    "leg",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_kick] - A leg through the air, cloth with it. Freesound HQ preview (mp3). Onset 285 ms, peak -5.3 dB, rms -31.4 dB. Not auditioned. SHA256: 26d3d46261222a3855d3f80f9d8a18860b400e2f936ba5ef79fb46c97103b0f2",
+   "duration": 1.106,
+   "file": "library/fs-494795.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Jacket/Cloth Rustle 5\" by brandondelehoy, https://freesound.org/s/494795/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-494797",
+   "title": "Jacket/Cloth Rustle 9",
+   "creator": "brandondelehoy",
+   "source": "https://freesound.org/s/494797/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "cloth",
+    "combat",
+    "leg",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_kick] - A leg through the air, cloth with it. Freesound HQ preview (mp3). Onset 46 ms, peak -24.9 dB, rms -43.3 dB. Not auditioned. SHA256: 3b4eb613109d5f565a838e22a2910db9d721443d6ccfebc7026d6fc755a28539",
+   "duration": 0.335,
+   "file": "library/fs-494797.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Jacket/Cloth Rustle 9\" by brandondelehoy, https://freesound.org/s/494797/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-504626",
+   "title": "BODY FALL - V HVY - DIRT",
+   "creator": "leonelmail",
+   "source": "https://freesound.org/s/504626/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bodyfall",
+    "combat",
+    "ground",
+    "knockdown"
+   ],
+   "notes": "Combat event [body_fall] - A body going down: sweeps, knock-downs, the fallen. Freesound HQ preview (mp3). Onset 144 ms, peak -0.7 dB, rms -24.6 dB. Not auditioned. SHA256: 336a44d95279173764073a9b2d4d7e12f4167cfb0c1ad5c58e316895e129c6bb",
+   "duration": 1.634,
+   "file": "library/fs-504626.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"BODY FALL - V HVY - DIRT\" by leonelmail, https://freesound.org/s/504626/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-511863",
@@ -11474,6 +11917,72 @@
    "origFile": "520148.mp3"
   },
   {
+   "id": "lotsofsounds-fs-520270",
+   "title": "Kali, Attack, Pant Short, Move, Decent_2.wav",
+   "creator": "hisoul",
+   "source": "https://freesound.org/s/520270/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "female",
+    "grunt",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt_f] - A woman throwing a heavy blow. Freesound HQ preview (mp3). Onset 27 ms, peak -3.3 dB, rms -22.1 dB. Not auditioned. SHA256: a5108f31c9fe57ae8cfc81e52d8eede3ed0f58487e206a05be0438695746487e",
+   "duration": 0.389,
+   "file": "library/fs-520270.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Kali, Attack, Pant Short, Move, Decent_2.wav\" by hisoul, https://freesound.org/s/520270/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-520275",
+   "title": "Zisa, Pain, Shout Short, Impact_6.wav",
+   "creator": "hisoul",
+   "source": "https://freesound.org/s/520275/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "female",
+    "grunt",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt_f] - A woman taking a blow. Freesound HQ preview (mp3). Onset 2 ms, peak -3.2 dB, rms -15.9 dB. Not auditioned. SHA256: 8a1cc01beb7d409be43dfacad584084ba9292b94397923d02042e710b9a2ed5a",
+   "duration": 0.481,
+   "file": "library/fs-520275.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Zisa, Pain, Shout Short, Impact_6.wav\" by hisoul, https://freesound.org/s/520275/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-520282",
+   "title": "Zisa, Attack, Growl, High Pitched, Angry_7.wav",
+   "creator": "hisoul",
+   "source": "https://freesound.org/s/520282/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "female",
+    "grunt",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt_f] - A woman throwing a heavy blow. Freesound HQ preview (mp3). Onset 89 ms, peak -3.1 dB, rms -20.3 dB. Not auditioned. SHA256: a286d0ba2488b05d81d0f7b139adee7d734fff22a770983744320fc89bac3146",
+   "duration": 0.779,
+   "file": "library/fs-520282.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Zisa, Attack, Growl, High Pitched, Angry_7.wav\" by hisoul, https://freesound.org/s/520282/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-529019",
    "title": "Perfect Parry Sword Shing",
    "creator": "Euphrosyyn",
@@ -11519,6 +12028,50 @@
    "origFile": "535541.mp3"
   },
   {
+   "id": "lotsofsounds-fs-536750",
+   "title": "GruntF.ogg",
+   "creator": "egomassive",
+   "source": "https://freesound.org/s/536750/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "female",
+    "grunt",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt_f] - A woman throwing a heavy blow. Freesound HQ preview (mp3). Onset 82 ms, peak -9.7 dB, rms -26.5 dB. Not auditioned. SHA256: d8b8fce5865bdace684a26f62fcc79b13ea75301cf5fb9e0dc335c28bb9d3d72",
+   "duration": 1.06,
+   "file": "library/fs-536750.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"GruntF.ogg\" by egomassive, https://freesound.org/s/536750/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-536751",
+   "title": "GruntM.ogg",
+   "creator": "egomassive",
+   "source": "https://freesound.org/s/536751/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "grunt",
+    "male",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt] - A man throwing a heavy blow. Freesound HQ preview (mp3). Onset 77 ms, peak -7.4 dB, rms -19.8 dB. Not auditioned. SHA256: 2ba54ef5a1096d8e3e10d431a60abde416c542ff862c1e7a64fe726c71af5af3",
+   "duration": 1.125,
+   "file": "library/fs-536751.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"GruntM.ogg\" by egomassive, https://freesound.org/s/536751/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-545744",
    "title": "Mandolin Porch Loop (Acoustic Pluck)",
    "creator": "Lots of Sounds / Freesound #545744",
@@ -11541,6 +12094,28 @@
    "status": "approved",
    "attribution": "\"Mandolin Porch Loop (Acoustic Pluck)\" via Lots of Sounds / Freesound #545744, dedicated to the Public Domain under CC0 1.0 Universal.",
    "origFile": "545744.mp3"
+  },
+  {
+   "id": "lotsofsounds-fs-547209",
+   "title": "Voice_AdultMale_PainGrunts_09.wav",
+   "creator": "MrFossy",
+   "source": "https://freesound.org/s/547209/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "grunt",
+    "male",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt] - A man taking a blow. Freesound HQ preview (mp3). Onset 21 ms, peak -1.8 dB, rms -18.3 dB. Not auditioned. SHA256: 0aeee713079cd7e3b2578a0748cf4b63d20ac0c8fd302027b5850a8a8d1b7e83",
+   "duration": 0.32,
+   "file": "library/fs-547209.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Voice_AdultMale_PainGrunts_09.wav\" by MrFossy, https://freesound.org/s/547209/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-555737",
@@ -12166,6 +12741,49 @@
    "attribution": "\"Evasive Step & Cloth Snap\" by BlondPanda, https://freesound.org/s/778503/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "lotsofsounds-fs-796094",
+   "title": "Woman getting pain",
+   "creator": "Guinamun",
+   "source": "https://freesound.org/s/796094/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "female",
+    "grunt",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt_f] - A woman taking a blow. Freesound HQ preview (mp3). Onset 30 ms, peak -0.2 dB, rms -17.0 dB. Not auditioned. SHA256: 8d65616f5f250d041a80448f09b45bdb3e2b74f3dfa43ade6571544544b5133e",
+   "duration": 0.469,
+   "file": "library/fs-796094.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Woman getting pain\" by Guinamun, https://freesound.org/s/796094/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-802458",
+   "title": "Stick - Whoosh 16 (sharp punch)",
+   "creator": "Sadiquecat",
+   "source": "https://freesound.org/s/802458/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "arm",
+    "combat",
+    "swing",
+    "whoosh"
+   ],
+   "notes": "Combat event [whoosh_punch] - A fast arm through the air. Freesound HQ preview (mp3). Onset 56 ms, peak -0.3 dB, rms -16.4 dB. Not auditioned. SHA256: 04765027e2e9a58b9a4841b0c7a14773b9eebf76c22678fadbf88b4f4d1b384c",
+   "duration": 0.217,
+   "file": "library/fs-802458.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Stick - Whoosh 16 (sharp punch)\" by Sadiquecat, https://freesound.org/s/802458/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-8067",
    "title": "Low Vocal Drone",
    "creator": "Lots of Sounds / Freesound #8067",
@@ -12233,6 +12851,50 @@
    "status": "approved",
    "attribution": "\"Deep Reverb Flute\" via Lots of Sounds / Freesound #814710, dedicated to the Public Domain under CC0 1.0 Universal.",
    "origFile": "814710.mp3"
+  },
+  {
+   "id": "lotsofsounds-fs-818199",
+   "title": "Sadiquecat MKE600 - Pain - Oof 1",
+   "creator": "Sadiquecat",
+   "source": "https://freesound.org/s/818199/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "grunt",
+    "male",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt] - A man taking a blow. Freesound HQ preview (mp3). Onset 1 ms, peak -3.2 dB, rms -16.0 dB. Not auditioned. SHA256: 568a2ae6884ca85876e7cd1226e864e36f44f3b81115dd7c73539102ceacde85",
+   "duration": 0.296,
+   "file": "library/fs-818199.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Sadiquecat MKE600 - Pain - Oof 1\" by Sadiquecat, https://freesound.org/s/818199/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-823246",
+   "title": "Short male scream",
+   "creator": "ihitokage",
+   "source": "https://freesound.org/s/823246/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "effort",
+    "grunt",
+    "male",
+    "voice"
+   ],
+   "notes": "Combat event [effort_grunt] - A man throwing a heavy blow. Freesound HQ preview (mp3). Onset 193 ms, peak -0.1 dB, rms -13.9 dB. Not auditioned. SHA256: 942f1b92e9abac3fc98c4b32a4533732eaa69e05b2d6da9b960c49a4c45253c3",
+   "duration": 1.588,
+   "file": "library/fs-823246.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Short male scream\" by ihitokage, https://freesound.org/s/823246/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-839571",
@@ -12333,6 +12995,27 @@
    "biome": "Siphon Pits"
   },
   {
+   "id": "lotsofsounds-fs-872378",
+   "title": "Bone Crack",
+   "creator": "cb9382",
+   "source": "https://freesound.org/s/872378/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "bone",
+    "combat",
+    "crack",
+    "cripple"
+   ],
+   "notes": "Combat event [bone_crack] - A limb crippled. Freesound HQ preview (mp3). Onset 66 ms, peak -2.4 dB, rms -32.0 dB. Not auditioned. SHA256: 5d18846731bc5c862f1552c7142e7f34a1372866801c9eaf39e9ca1cda998ccd",
+   "duration": 0.333,
+   "file": "library/fs-872378.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"Bone Crack\" by cb9382, https://freesound.org/s/872378/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "lotsofsounds-fs-873747",
    "title": "Void Sub-Bass Burst",
    "creator": "The_Elementus",
@@ -12353,6 +13036,28 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"Void Sub-Bass Burst\" by The_Elementus, https://freesound.org/s/873747/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "lotsofsounds-fs-874437",
+   "title": "VA FR - Mom - Pack rapide - Onomatopées - Expiration hit - NT5",
+   "creator": "Sadiquecat",
+   "source": "https://freesound.org/s/874437/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.combat",
+   "tags": [
+    "combat",
+    "female",
+    "grunt",
+    "pain",
+    "voice"
+   ],
+   "notes": "Combat event [pain_grunt_f] - A woman taking a blow. Freesound HQ preview (mp3). Onset 2 ms, peak -0.3 dB, rms -19.1 dB. Not auditioned. SHA256: 5cb7ab607b2077080aec2a6126587810f9e6fc87f632efaadbe62049e00c7f44",
+   "duration": 0.567,
+   "file": "library/fs-874437.mp3",
+   "share": true,
+   "status": "candidate",
+   "attribution": "\"VA FR - Mom - Pack rapide - Onomatopées - Expiration hit - NT5\" by Sadiquecat, https://freesound.org/s/874437/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "lotsofsounds-fs-877976",

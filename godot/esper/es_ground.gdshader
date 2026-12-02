@@ -70,7 +70,7 @@ uniform sampler2D tex_salt_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_salt_tile = 3.0;
 // THE GREEN POCKET (Mantis; settlements/mantis/PLAN.md section 9): `verdure` 0..1 turns the desert floor toward red-brown loam
 // under grass, in patches, where the ground is not rock. A STAND-IN for a savanna-loam layer the region does not have yet
-// (core/materials/PROMPTS-NEEDED.md 74). 0 by default: Esper's and Solta's ground is unchanged.
+// (core/materials/PROMPTS-NEEDED.md 75). 0 by default: Esper's and Solta's ground is unchanged.
 uniform float verdure = 0.0;
 uniform float macro_scale = 0.0035;
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal

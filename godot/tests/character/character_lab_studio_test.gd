@@ -109,12 +109,17 @@ func _run_all_gates() -> void:
 	for req_c: String in ["scyvoi", "zeijani", "shumari", "xanadu", "historians", "extraplanar"]:
 		_check(peoples_map.has(req_c), "Merged peoples includes '%s'" % req_c)
 
-	# 3) Tab 1 (Wardrobe) + Debug View Modes (`PBR`, `RGB_AUDIT`, `NORMALS`, `ORM`, `BEVEL`, `WIREFRAME`)
+	# 3) Tab 1 (Wardrobe) + Default A-Pose + Phil Meshy Override + Debug View Modes
 	lab.call("switch_studio_tab", "wardrobe")
 	var tw = lab.get("tab_wardrobe")
 	_check(tw != null and tw.fig != null, "Tab 1 (Wardrobe) spawns figure cleanly")
+	_check(tw != null and String(tw.current_clip) == "a_pose", "Tab 1 (Wardrobe) defaults to static 'a_pose' (got '%s')" % (String(tw.current_clip) if tw != null else "null"))
+	tw.select_culture_and_tier("izani", "phil", "mpfb_male")
+	tw.step_tab(0.05)
+	_check(tw.hero_glb_fig != null and tw.hero_glb_fig.visible and not tw.fig.visible, "izani.phil activates intact full Meshy hero GLB override cleanly")
 	tw.select_culture_and_tier("scyvoi", "", "mpfb_male")
 	tw.step_tab(0.05)
+	_check(tw.fig.visible and (tw.hero_glb_fig == null or not tw.hero_glb_fig.visible), "Switching away from izani.phil restores modular KCharFigure cleanly")
 	for dm: int in range(DebugViews.DEBUG_MODE_LABELS.size()):
 		lab.call("set_debug_view_mode", dm)
 	lab.call("set_debug_view_mode", DebugViews.DebugMode.PBR)
@@ -152,7 +157,8 @@ func _run_all_gates() -> void:
 		"xanadu", "Studio Test Envoy", "important_npc", "mpfb_male", tw.current_rec, {"R": null, "L": null}
 	)
 	_check(bool(bake_res.get("ok", false)), "Named NPC Preset Baker writes cleanly (%s)" % str(bake_res.get("tier_id", "")))
-	var reloaded_peoples_doc: Dictionary = StudioData.read_json_dict("peoples.json")
+	var bake_file: String = str(bake_res.get("file", "peoples.json"))
+	var reloaded_peoples_doc: Dictionary = StudioData.read_json_dict(bake_file)
 	var last_tier_ok: bool = false
 	for pv: Variant in (reloaded_peoples_doc.get("peoples", []) as Array):
 		var pd: Dictionary = pv as Dictionary
@@ -162,11 +168,11 @@ func _run_all_gates() -> void:
 				var tail: Array = t_arr[t_arr.size() - 1] as Array
 				last_tier_ok = (str(tail[0]) == str(bake_res.get("tier_id", "")) and is_equal_approx(float(tail[1]), 0.0))
 			break
-	_check(last_tier_ok, "Named NPC Baker appends 0.0 crowd share strictly at the END of peoples.json tiers")
+	_check(last_tier_ok, "Named NPC Baker appends 0.0 crowd share strictly at the END of %s tiers" % bake_file)
 
 	# Restore immediately and verify byte-identical restoration
 	_restore_data_files()
-	for rel_chk: String in ["comments.json", "posture.json", "peoples.json"]:
+	for rel_chk: String in ["comments.json", "posture.json", "peoples.json", "godot_native_peoples.json"]:
 		var cur_bytes: PackedByteArray = FileAccess.get_file_as_bytes(StudioData.abs_data_path(rel_chk))
 		var orig_bytes: PackedByteArray = (_backups[rel_chk] as Dictionary)["bytes"] as PackedByteArray
 		_check(cur_bytes == orig_bytes, "Restored %s matches exact original bytes" % rel_chk)
@@ -229,6 +235,14 @@ func _run_all_gates() -> void:
 		if ttr.set_packaging_culture(pkg_c) > 0:
 			pkg_ok_cnt += 1
 	_check(pkg_ok_cnt >= 12, "KratorItemCatalog attaches cultural packaging sockets across all %d cultures" % pkg_ok_cnt)
+
+	# Verify direct-to-disk Trade Piece comment save & clear (restored safely via _restore_data_files)
+	_snapshot_data_files()
+	ttr.save_current_trade_comment("Unit test trade parcel review note")
+	var trade_key: String = str(ttr.active_trade_comment_info().get("key", ""))
+	var after_trade_c: Dictionary = StudioData.load_comments_map()
+	_check(trade_key != "" and after_trade_c.has(trade_key), "Tab 5 Trade piece comment saves directly to comments.json (%s)" % trade_key)
+	_restore_data_files()
 
 	# 9) CLI `--rgb-audit` headless structural & layer-segmentation verification
 	var tmp_audit_json: String = ProjectSettings.globalize_path("user://test_scyvoi_rgb_audit.json")

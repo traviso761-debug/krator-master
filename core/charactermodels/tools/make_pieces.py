@@ -657,6 +657,16 @@ def retarget(src, clip, c):
         ch = CHILD.get(n)
         if n in by_canon and ch and ch in by_canon and ch in c.J and n not in ('Head',):
             ds = W0[by_canon[ch]][:3, 3] - W0[by_canon[n]][:3, 3]
+            # a source whose child joint sits on its parent (the CMU captures' lower back starts at the hips): the way
+            # on to the next joint down the chain
+            ch2 = ch
+            while np.linalg.norm(ds) < 1e-6 and CHILD.get(ch2) in by_canon:
+                ch2 = CHILD[ch2]
+                ds = W0[by_canon[ch2]][:3, 3] - W0[by_canon[n]][:3, 3]
+            if np.linalg.norm(ds) < 1e-6:
+                p = c.parents[i]
+                A[n] = A[c.joints[p]] if p >= 0 else np.eye(3)
+                continue
             dc = c.jpos[c.J[ch]] - c.jpos[i]
             A[n] = rot_between(dc, ds)
         else:
@@ -1771,7 +1781,9 @@ def write_anims(out, c):
                 speed = [round(float(x), 3) for x in drift / times[-1]]
             else:
                 # Locomotion clips authored in-place still move through the air at stride/sprint speed so capes trail behind
-                in_place_z = {'walk': 1.85, 'run': 5.8, 'ual_jog': 3.5, 'ual_crouch_walk': 1.0, 'walk_injured': 0.9}.get(name)
+                in_place_z = {'walk': 1.85, 'run': 5.8, 'ual_jog': 3.5, 'ual_crouch_walk': 1.0, 'walk_injured': 0.9,
+                              'walk_lead_camel': 1.55, 'walk_herd_goad': 1.45, 'walk_head_basket': 1.45,
+                              'walk_shoulder_basket': 1.50, 'camel_ride_walk': 1.75}.get(name)
                 if in_place_z:
                     speed = [0.0, 0.0, round(in_place_z * (height(c) / 1.543), 3)]
         ia = g.acc(times.astype(np.float32), 'SCALAR', minmax=True)
@@ -1791,11 +1803,180 @@ def write_anims(out, c):
     return meta
 
 
+def _clip_fk(c, rots, hips, want):
+    """the world positions of the joints `want` per frame, from a clip's local rotations and hips positions (as
+    write_anims and write_clip_pack keep them): {joint: (F, 3)}. A joint the clip does not turn keeps its rest turn"""
+    F = len(hips)
+    order = sorted(range(len(c.joints)), key=lambda i: depth(c, i))
+    need = set()
+    for n in want:
+        i = c.J[n]
+        while i >= 0:
+            need.add(i)
+            i = c.parents[i]
+    Rw, Pw = {}, {}
+    for i in order:
+        if i not in need:
+            continue
+        n, p = c.joints[i], c.parents[i]
+        if n in rots:
+            L = np.stack([_qm(q) for q in rots[n]])
+        else:
+            L = np.tile((c.jrot[p].T @ c.jrot[i]) if p >= 0 else c.jrot[i], (F, 1, 1))
+        if p < 0 or p not in Rw:
+            Rw[i] = L
+            Pw[i] = np.array(hips, float) if n == 'Hips' else np.tile(c.jpos[i], (F, 1))
+        else:
+            Rw[i] = np.einsum('fij,fjk->fik', Rw[p], L)
+            off = c.jrot[p].T @ (c.jpos[i] - c.jpos[p])
+            Pw[i] = (np.array(hips, float) if n == 'Hips' else Pw[p] + np.einsum('fij,j->fi', Rw[p], off))
+    return {n: Pw[c.J[n]] for n in want}
+
+
+def mocap_clean(c, times, rots, hips, o):
+    """a motion capture's cut made fit to play (the CMU karate takes, donors/anims/cmu): returns times, rots, hips and
+    a report. In turn:
+      - ORIGIN: the cut starts over the origin facing +Z (a capture walks about the floor; a cut out of its middle
+        starts wherever the performer had got to, facing wherever). Off with o['origin'] false.
+        o['aim'] = [joint, seconds into the cut] turns it so that joint, then, is along +Z from the cut's origin: a kick
+        or a punch lands on what stands in front of the figure.
+      - FLOOR: the lowest an ankle commonly comes in the cut is its rest height (a retarget onto other legs leaves the
+        feet in the floor or over it); the few frames under that are lifted out.
+      - PLANT: a foot that is down and still stays where it came down. The body is carried so that it does (the whole
+        figure moved, not the leg bent: the pose is the capture's, only where it stands is ours), by the foot nearer
+        under the hips when both are down; between steps the carry holds. This is what takes the skating out.
+      - HOME (o['home'] = seconds into the cut, the strike): from then on the travel is eased out, so the cut ends over
+        the origin (a drill's kick lands a pace on, where in a fight the opponent stands; the standing foot slides
+        back that pace through the recovery).
+      - EASE: the first and last o['ease'] seconds (0.12) are eased from and to the cut's own first and last pose, so a
+        cut made mid-movement does not start with a jerk.
+    """
+    hips = np.array(hips, float)
+    rots = {n: np.array(q, float) for n, q in rots.items()}
+    rep = {}
+    if o.get('origin', True) and 'Hips' in rots:
+        fwd = _qm(rots['Hips'][0]) @ (c.jrot[c.J['Hips']].T @ np.array([0.0, 0.0, 1.0]))
+        if o.get('aim'):
+            # a technique faces its target, not where the hips happened to point at the cut (a stance stands half
+            # turned): the joint that strikes, at the moment it strikes, lies along +Z from where the cut begins
+            aj, at = o['aim'][0], float(o['aim'][1])
+            ak = int(np.clip(np.searchsorted(times, at), 0, len(times) - 1))
+            ap = _clip_fk(c, rots, hips, (aj,))[aj][ak] - hips[0]
+            if float(np.hypot(ap[0], ap[2])) > 0.15:
+                fwd = ap
+                rep['aim'] = aj
+        yaw = np.arctan2(fwd[0], fwd[2])
+        cy, sy = np.cos(-yaw), np.sin(-yaw)
+        T = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+        p0 = hips[0].copy()
+        hips = (hips - np.array([p0[0], 0.0, p0[2]])) @ T.T
+        tq = glbio.mat_quat(T)
+        rots['Hips'] = np.array([glbio.mat_quat(T @ _qm(q)) for q in rots['Hips']])
+        for f in range(1, len(rots['Hips'])):
+            if np.dot(rots['Hips'][f - 1], rots['Hips'][f]) < 0:
+                rots['Hips'][f] = -rots['Hips'][f]
+        rep['turned_deg'] = round(float(np.degrees(-yaw)), 1)
+    feet = ('LeftFoot', 'RightFoot')
+    P = _clip_fk(c, rots, hips, feet)
+    rest_y = float(np.mean([c.jpos[c.J[n]][1] for n in feet]))
+    lo = np.minimum(P[feet[0]][:, 1], P[feet[1]][:, 1])
+    low = float(np.percentile(lo, 5))
+    # (the 5th percentile, not the lowest: one low frame of a long take would stand the whole of it off the floor.
+    # What does come under the floor is lifted out, the lift widened and eased over a few frames)
+    lift = np.maximum(0.0, low - lo)
+    if len(lift) > 9:
+        lift = np.array([lift[max(0, k - 3):k + 4].max() for k in range(len(lift))])
+        lift = np.convolve(np.pad(lift, 3, mode='edge'), np.ones(7) / 7.0, mode='valid')
+    dy = rest_y - low + lift
+    hips[:, 1] += dy
+    rep['floor_shift_m'] = round(rest_y - low, 3)
+    rep['lifted_m'] = round(float(lift.max()), 3)
+    for n in feet:
+        P[n] = P[n] + np.stack([np.zeros(len(dy)), dy, np.zeros(len(dy))], axis=1)
+    if o.get('plant', True) and len(times) > 3:
+        dt = float(times[1] - times[0])
+        down = {}
+        for n in feet:
+            v = np.zeros(len(times))
+            v[1:] = np.linalg.norm(np.diff(P[n][:, [0, 2]], axis=0), axis=1) / dt
+            v[0] = v[1]
+            dn = (P[n][:, 1] < rest_y + float(o.get('plant_y', 0.045))) & (v < float(o.get('plant_v', 0.55)))
+            # a contact of one or two frames is noise; a gap of one or two in a contact is too
+            for k in range(1, len(dn) - 1):
+                if dn[k - 1] and dn[k + 1]:
+                    dn[k] = True
+            run = 0
+            for k in range(len(dn) + 1):
+                if k < len(dn) and dn[k]:
+                    run += 1
+                else:
+                    if 0 < run < 3:
+                        dn[k - run:k] = False
+                    run = 0
+            down[n] = dn
+        corr = np.zeros((len(times), 2))
+        pin = {n: None for n in feet}
+        slide0 = 0.0
+        for k in range(len(times)):
+            cur = corr[k - 1] if k else np.zeros(2)
+            want, wsum = np.zeros(2), 0.0
+            for n in feet:
+                if down[n][k]:
+                    raw = P[n][k, [0, 2]]
+                    if pin[n] is None:
+                        pin[n] = raw + cur                     # where it came down, in the carried figure
+                    w = 1.0 / (0.05 + float(np.linalg.norm(raw - hips[k, [0, 2]])))
+                    want += w * (pin[n] - raw)
+                    wsum += w
+                    if k:
+                        slide0 += float(np.linalg.norm(P[n][k, [0, 2]] - P[n][k - 1, [0, 2]])) if down[n][k - 1] else 0.0
+                else:
+                    pin[n] = None
+            corr[k] = want / wsum if wsum > 0 else cur
+        # the carry eased over three frames, so a change of standing foot is not a jolt
+        ker = np.array([0.25, 0.5, 0.25])
+        for ax in range(2):
+            corr[:, ax] = np.convolve(np.pad(corr[:, ax], 1, mode='edge'), ker, mode='valid')
+        hips[:, 0] += corr[:, 0]
+        hips[:, 2] += corr[:, 1]
+        P2 = _clip_fk(c, rots, hips, feet)
+        slide1 = 0.0
+        for n in feet:
+            for k in range(1, len(times)):
+                if down[n][k] and down[n][k - 1]:
+                    slide1 += float(np.linalg.norm(P2[n][k, [0, 2]] - P2[n][k - 1, [0, 2]]))
+        rep['planted_frames'] = {n: int(down[n].sum()) for n in feet}
+        rep['slide_m'] = [round(slide0, 3), round(slide1, 3)]
+    if o.get('home') is not None and len(times) > 3:
+        # a strike made at an opponent does not walk on through them: after the moment of the strike the travel is
+        # eased out, and the cut ends over the origin it began on
+        th = float(o['home'])
+        u = np.clip((times - th) / max(1e-6, float(times[-1]) - th), 0.0, 1.0)
+        u = u * u * (3 - 2 * u)
+        end = hips[-1, [0, 2]].copy()
+        hips[:, 0] -= u * end[0]
+        hips[:, 2] -= u * end[1]
+        rep['homed_m'] = round(float(np.hypot(end[0], end[1])), 2)
+    ez = float(o.get('ease', 0.12))
+    if ez > 0 and len(times) > 6:
+        ne = max(1, int(round(ez / float(times[1] - times[0]))))
+        for k in range(ne):
+            a = (k + 1) / float(ne + 1)
+            a = a * a * (3 - 2 * a)
+            for arr in list(rots.values()):
+                for (kk, ref) in ((k, 0), (len(times) - 1 - k, len(times) - 1)):
+                    q = arr[ref] * (1 - a) + arr[kk] * a if np.dot(arr[ref], arr[kk]) >= 0 else -arr[ref] * (1 - a) + arr[kk] * a
+                    arr[kk] = q / np.linalg.norm(q)
+    return times, rots, hips, rep
+
+
 def write_clip_pack(out, c, clips):
     """a CLIP PACK: the canonical skeleton and a few clips more, retargeted as write_anims does, in a file of their own
     beside anims.glb (godot/data/characters/<body>/clip-packs/<pack>.glb; KCharFigure adds every pack it finds to the
     body's library). `clips`: [{key, glb: '<file>:<clip>' (in donors/anims, or donors/anims-private), label, group, loop,
-    trim: [t0, t1] seconds (optional)}]. For a clip that should not wait for, or cannot go into, the one anims.glb: a
+    trim: [t0, t1] seconds (optional), mocap: true or {aim: [joint, seconds]} (optional: mocap_clean above, for a cut
+    of a motion capture; tools/mocap_cuts.py finds the cuts)}]. A record's other fields (fist, hold, contact: as
+    data/clips.json's) reach the figure with the clip (KCharFigure.clip_pack_data). For a clip that should not wait for, or cannot go into, the one anims.glb: a
     trial (Meshy's Text to Motion), or a source whose licence keeps it out of a public repo (clip-packs-private/, which
     git ignores). Returns the clips' list, as write_anims."""
     names, parents, jnodes, W = skeleton_nodes(c, {f[0]: c.jpos[c.J['Head']] for f in FACE})
@@ -1816,6 +1997,10 @@ def write_clip_pack(out, c, clips):
             keep = (times >= d['trim'][0] - 1e-6) & (times <= d['trim'][1] + 1e-6)
             times, hips = times[keep] - times[keep][0], hips[keep]
             rots = {n: q[keep] for n, q in rots.items()}
+        report = None
+        if d.get('mocap'):
+            # a motion capture's cut (mocap_clean below): over the origin facing +Z, on the floor, the standing foot still
+            times, rots, hips, report = mocap_clean(c, times, rots, hips, d['mocap'] if isinstance(d['mocap'], dict) else {})
         if d.get('loop') and len(times) > 1:
             # a loop plays in place, and closes: the hips' drift over the cycle comes out
             hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])
@@ -1829,6 +2014,8 @@ def write_clip_pack(out, c, clips):
         anims.append({'name': d['key'], 'channels': chans, 'samplers': samps})
         meta.append({'name': d['key'], 'label': d.get('label', d['key']), 'group': d.get('group', 'work'),
                      'seconds': round(float(times[-1]), 2), 'loop': bool(d.get('loop'))})
+        if report:
+            meta[-1]['mocap'] = report
     g.j['nodes'], g.j['animations'] = nodes, anims
     g.j['scenes'], g.j['scene'] = [{'nodes': [0]}], 0
     os.makedirs(os.path.dirname(out), exist_ok=True)

@@ -27,7 +27,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -41,7 +41,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -73,7 +73,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -105,7 +105,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
@@ -128,7 +128,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -151,7 +151,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -166,7 +166,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -179,14 +179,15 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true,
    "tassel": {
     "node": "Tassel_0",
     "tip": "Tassel_0_tip",
     "l1": 0.072,
     "l2": 0.095
-   }
+   },
+   "for_weapon": "kur_rep_bow"
   },
   {
    "label": "Kuruneva Republican Willow-Stream Rectangular Tower Shield",
@@ -200,7 +201,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -215,7 +216,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -230,7 +231,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -245,7 +246,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   },
   {
@@ -260,7 +261,7 @@
    "grip": "fist",
    "people": "hueru_kuran",
    "culture_label": "Kuruneva (Republican)",
-   "subset": "Kuruneva \u2014 Republican",
+   "subset": "Kuruneva — Republican",
    "godot_native": true
   }
  ]

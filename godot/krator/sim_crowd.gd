@@ -213,6 +213,16 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				actor.visible = false
 			continue
 
+		# one in a fight (e["fight"], krator/combat/kfight_body.gd) is placed and posed by the fight for as long as it
+		# lasts: here it is only kept in sight, on its own live meshes
+		if bool(e.get("fight", false)):
+			if not actor.visible:
+				actor.visible = true
+			if far_mesh_dist > 0.0 and bool(e.get("far_on", false)):
+				_far_swap(e, fig, 0.0, true)
+				e["far_d"] = 0.0
+			continue
+
 		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
 		# stale at most at sixty frames a second: under a hand's width at a walk)
 		if far_mesh_dist > 0.0 and not is_talking and bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 and (_far_frame + i) % 3 != 0:
@@ -230,7 +240,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				fig.play(_resolve_anim(fig, want_clip))
@@ -460,7 +470,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		# Ensure clip matches current talking/moving/dwelling state (steps through natural conversational gestures!)
 		var talk_clip_s := String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())])
-		var want_clip: String = talk_clip_s if is_talking else ("walk" if bool(e["moving"]) else String(e["idle_clip"]))
+		var want_clip: String = talk_clip_s if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
 		var in_front := true
 		if cam_fwd.length_squared() > 0.01 and cam_dist > 7.5:
 			var to_npc := (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
@@ -1124,6 +1134,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
 		for c in cj.get("clips", []):
 			clip_data_map[c["key"]] = c
+		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
 		all_faces_map = cj.get("faces", {})
 		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
 		look_map = cj.get("look", {})

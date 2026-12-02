@@ -1482,6 +1482,16 @@ func _build_bazaar_stall(parent: Node3D, pos: Vector3, yaw_r: float, red_stripe:
 		citadel._add_box(st, Vector3(0.0, 0.86, 0.0), Vector3(4.2, 0.07, 1.55), "timber_warm", true)
 		var roof: MeshInstance3D = citadel._add_box(st, Vector3(0.0, 2.88, 0.05), Vector3(4.5, 0.10, 2.4), "awning_red" if red_stripe else "awning_teal", false) as MeshInstance3D
 		roof.rotation.x = 0.19
+		# what holds it up (this stall is drawn only when the Jimjam kit's pack is absent): four legs under the
+		# counter, four posts to the awning's corners (the front pair shorter: the awning falls to the front), a
+		# rail along each pair for the cloth to lie on
+		for lx: float in [-1.95, 1.95]:
+			for lz: float in [-0.64, 0.64]:
+				citadel._add_box(st, Vector3(lx, 0.4125, lz), Vector3(0.09, 0.825, 0.09), "timber_warm", false)
+			citadel._add_box(st, Vector3(lx, 2.64 * 0.5, 1.05), Vector3(0.10, 2.64, 0.10), "timber_warm", true)
+			citadel._add_box(st, Vector3(lx, 3.02 * 0.5, -0.95), Vector3(0.10, 3.02, 0.10), "timber_warm", true)
+		citadel._add_box(st, Vector3(0.0, 2.64 - 0.035, 1.05), Vector3(4.0, 0.07, 0.07), "timber_warm", false)
+		citadel._add_box(st, Vector3(0.0, 3.02 - 0.035, -0.95), Vector3(4.0, 0.07, 0.07), "timber_warm", false)
 		for ax: float in [-1.1, -0.35, 0.35, 1.1]:
 			interiors._box(st, Vector3(ax, 0.94, 0.0), Vector3(0.36, 0.08, 0.28), "palm_paper")
 	else:

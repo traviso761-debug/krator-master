@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 874,
-  "totalPrototypes": 1003,
-  "totalTris": 4081699,
+  "totalPieces": 905,
+  "totalPrototypes": 1034,
+  "totalTris": 4153333,
   "order": [
     "ringsea",
     "port-ships",
@@ -13274,10 +13274,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 454,
-      "protoCount": 454,
-      "totalTris": 591146,
-      "bytes": 30516588,
+      "pieceCount": 485,
+      "protoCount": 485,
+      "totalTris": 662780,
+      "bytes": 33494128,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13359,6 +13359,37 @@
         "dasri_halite_tally_scale",
         "dasri_incense_sorting_table",
         "dasri_gypsum_cupboard",
+        "dasri_khurj_saddlebags",
+        "dasri_qirba_waterskin_full",
+        "dasri_qirba_waterskin_empty",
+        "dasri_packed_rug_roll",
+        "dasri_packed_loom_bundle",
+        "dasri_packed_quern_stones",
+        "dasri_packed_pots_net",
+        "dasri_packed_travel_chest",
+        "dasri_packed_grain_sacks",
+        "dasri_household_travel_load",
+        "solta_salt_rake",
+        "solta_salt_shovel",
+        "solta_salt_basket",
+        "solta_salt_sack",
+        "solta_salt_bale_matted",
+        "solta_salt_bale_stack",
+        "solta_salt_rick_cover",
+        "solta_pond_sluice_gate",
+        "solta_halite_block_rough",
+        "solta_halite_block_squared",
+        "solta_halite_drag_sledge",
+        "solta_salt_beam_scale",
+        "solta_gypsum_brush_stack",
+        "solta_gypsum_plaster_sacks",
+        "solta_gypsum_crushing_stone",
+        "solta_salt_handcart",
+        "solta_donkey_salt_panniers",
+        "dasri_floor_bed_roll",
+        "dasri_sleeping_mat_stack",
+        "dasri_water_jar_stand",
+        "dasri_khan_bunk",
         "fellgang_poor_fur_bed",
         "fellgang_poor_stool",
         "fellgang_poor_fire_ring",
@@ -14866,6 +14897,874 @@
             0.64,
             1.96,
             0.234
+          ]
+        },
+        "dasri_khurj_saddlebags": {
+          "key": "dasri_khurj_saddlebags",
+          "name": "Sadu-woven twin khurj saddlebags",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Sadu-woven twin khurj saddlebags (dasri).",
+          "w": 0.952,
+          "d": 0.46,
+          "h": 0.566,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.566,
+          "tris": 3792,
+          "bounds": [
+            -0.476,
+            0,
+            -0.23,
+            0.476,
+            0.566,
+            0.23
+          ]
+        },
+        "dasri_qirba_waterskin_full": {
+          "key": "dasri_qirba_waterskin_full",
+          "name": "Full tanned goat-hide qirba waterskin",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Full tanned goat-hide qirba waterskin (dasri).",
+          "w": 0.643,
+          "d": 0.44,
+          "h": 0.352,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.352,
+          "tris": 1140,
+          "bounds": [
+            -0.321,
+            0,
+            -0.22,
+            0.322,
+            0.352,
+            0.22
+          ]
+        },
+        "dasri_qirba_waterskin_empty": {
+          "key": "dasri_qirba_waterskin_empty",
+          "name": "Empty deflated goat-hide qirba waterskin",
+          "culture": "dasri",
+          "family": "supply",
+          "role": "supply",
+          "blurb": "Empty deflated goat-hide qirba waterskin (dasri).",
+          "w": 0.68,
+          "d": 0.412,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.106,
+          "tris": 2000,
+          "bounds": [
+            -0.34,
+            0,
+            -0.206,
+            0.34,
+            0.106,
+            0.206
+          ]
+        },
+        "dasri_packed_rug_roll": {
+          "key": "dasri_packed_rug_roll",
+          "name": "Bound sadu carpet travel roll",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Bound sadu carpet travel roll (dasri).",
+          "w": 1.524,
+          "d": 0.352,
+          "h": 0.378,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.378,
+          "tris": 1366,
+          "bounds": [
+            -0.762,
+            0,
+            -0.176,
+            0.762,
+            0.378,
+            0.176
+          ]
+        },
+        "dasri_packed_loom_bundle": {
+          "key": "dasri_packed_loom_bundle",
+          "name": "Lashed horizontal ground-loom bundle",
+          "culture": "dasri",
+          "family": "loom",
+          "role": "trade: weaving",
+          "blurb": "Lashed horizontal ground-loom bundle (dasri, weaving).",
+          "w": 1.624,
+          "d": 0.38,
+          "h": 0.368,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.368,
+          "tris": 1218,
+          "bounds": [
+            -0.812,
+            0,
+            -0.19,
+            0.812,
+            0.368,
+            0.19
+          ]
+        },
+        "dasri_packed_quern_stones": {
+          "key": "dasri_packed_quern_stones",
+          "name": "Cord-lashed rotary basalt quern stones",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: milling",
+          "blurb": "Cord-lashed rotary basalt quern stones (dasri, milling).",
+          "w": 0.529,
+          "d": 0.526,
+          "h": 0.333,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.333,
+          "tris": 1740,
+          "bounds": [
+            -0.264,
+            0,
+            -0.263,
+            0.265,
+            0.333,
+            0.263
+          ]
+        },
+        "dasri_packed_pots_net": {
+          "key": "dasri_packed_pots_net",
+          "name": "Nested copper and clay cookpots in cargo net",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Nested copper and clay cookpots in cargo net (dasri).",
+          "w": 0.615,
+          "d": 0.598,
+          "h": 0.514,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.514,
+          "tris": 2332,
+          "bounds": [
+            -0.308,
+            0,
+            -0.299,
+            0.308,
+            0.514,
+            0.299
+          ]
+        },
+        "dasri_packed_travel_chest": {
+          "key": "dasri_packed_travel_chest",
+          "name": "Brass-studded acacia caravan travel chest",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Brass-studded acacia caravan travel chest (dasri).",
+          "w": 1.05,
+          "d": 0.557,
+          "h": 0.581,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.581,
+          "tris": 1022,
+          "bounds": [
+            -0.525,
+            0,
+            -0.279,
+            0.525,
+            0.581,
+            0.278
+          ]
+        },
+        "dasri_packed_grain_sacks": {
+          "key": "dasri_packed_grain_sacks",
+          "name": "Tied sadu-striped grain sacks",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Tied sadu-striped grain sacks (dasri).",
+          "w": 0.885,
+          "d": 0.484,
+          "h": 0.706,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.706,
+          "tris": 1728,
+          "bounds": [
+            -0.442,
+            0,
+            -0.242,
+            0.442,
+            0.706,
+            0.242
+          ]
+        },
+        "dasri_household_travel_load": {
+          "key": "dasri_household_travel_load",
+          "name": "Staged Dasri caravan household load",
+          "culture": "dasri",
+          "family": "stack",
+          "role": "stack",
+          "blurb": "Staged Dasri caravan household load (dasri).",
+          "w": 1.5,
+          "d": 1.04,
+          "h": 0.942,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.942,
+          "tris": 1320,
+          "bounds": [
+            -0.75,
+            0,
+            -0.52,
+            0.75,
+            0.942,
+            0.52
+          ]
+        },
+        "solta_salt_rake": {
+          "key": "solta_salt_rake",
+          "name": "Hardwood toothless salt-pan scraper rake",
+          "culture": "dasri",
+          "family": "tool",
+          "role": "trade: salt",
+          "blurb": "Hardwood toothless salt-pan scraper rake (dasri, salt).",
+          "w": 0.76,
+          "d": 1.707,
+          "h": 0.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.32,
+          "tris": 588,
+          "bounds": [
+            -0.38,
+            0,
+            -0.853,
+            0.38,
+            0.32,
+            0.854
+          ]
+        },
+        "solta_salt_shovel": {
+          "key": "solta_salt_shovel",
+          "name": "Carved hardwood salt scoop shovel",
+          "culture": "dasri",
+          "family": "tool",
+          "role": "trade: salt",
+          "blurb": "Carved hardwood salt scoop shovel (dasri, salt).",
+          "w": 0.384,
+          "d": 1.379,
+          "h": 0.291,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.291,
+          "tris": 1132,
+          "bounds": [
+            -0.192,
+            0,
+            -0.689,
+            0.192,
+            0.291,
+            0.69
+          ]
+        },
+        "solta_salt_basket": {
+          "key": "solta_salt_basket",
+          "name": "Woven palm-leaf khus salt carrier basket",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "trade: salt",
+          "blurb": "Woven palm-leaf khus salt carrier basket (dasri, salt).",
+          "w": 0.635,
+          "d": 0.604,
+          "h": 0.51,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.51,
+          "tris": 1316,
+          "bounds": [
+            -0.318,
+            0,
+            -0.302,
+            0.318,
+            0.51,
+            0.302
+          ]
+        },
+        "solta_salt_sack": {
+          "key": "solta_salt_sack",
+          "name": "Filled salt-crusted woven sack",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "trade: salt",
+          "blurb": "Filled salt-crusted woven sack (dasri, salt).",
+          "w": 0.516,
+          "d": 0.522,
+          "h": 0.75,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.75,
+          "tris": 1116,
+          "bounds": [
+            -0.258,
+            0,
+            -0.261,
+            0.258,
+            0.75,
+            0.261
+          ]
+        },
+        "solta_salt_bale_matted": {
+          "key": "solta_salt_bale_matted",
+          "name": "Palm-matted camel-trade salt bale",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "trade: salt",
+          "blurb": "Palm-matted camel-trade salt bale (dasri, salt).",
+          "w": 1.101,
+          "d": 0.609,
+          "h": 0.696,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.696,
+          "tris": 1060,
+          "bounds": [
+            -0.55,
+            0,
+            -0.305,
+            0.55,
+            0.696,
+            0.304
+          ]
+        },
+        "solta_salt_bale_stack": {
+          "key": "solta_salt_bale_stack",
+          "name": "Three-tier yard pallet of matted salt bales",
+          "culture": "dasri",
+          "family": "stack",
+          "role": "trade: salt",
+          "blurb": "Three-tier yard pallet of matted salt bales (dasri, salt).",
+          "w": 2.32,
+          "d": 1.3,
+          "h": 2.125,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.125,
+          "tris": 9144,
+          "bounds": [
+            -1.16,
+            0,
+            -0.65,
+            1.16,
+            2.125,
+            0.65
+          ]
+        },
+        "solta_salt_rick_cover": {
+          "key": "solta_salt_rick_cover",
+          "name": "Stone-weighted palm-thatch salt rick cap",
+          "culture": "dasri",
+          "family": "shelter",
+          "role": "trade: salt",
+          "blurb": "Stone-weighted palm-thatch salt rick cap (dasri, salt).",
+          "w": 2.788,
+          "d": 2.755,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 2020,
+          "bounds": [
+            -1.394,
+            0,
+            -1.377,
+            1.394,
+            1.7,
+            1.377
+          ]
+        },
+        "solta_pond_sluice_gate": {
+          "key": "solta_pond_sluice_gate",
+          "name": "Salt-bleached timber pond-bund sluice gate",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: salt",
+          "blurb": "Salt-bleached timber pond-bund sluice gate (dasri, salt).",
+          "w": 1.4,
+          "d": 0.92,
+          "h": 1.46,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.46,
+          "tris": 1124,
+          "bounds": [
+            -0.7,
+            0,
+            -0.46,
+            0.7,
+            1.46,
+            0.46
+          ]
+        },
+        "solta_halite_block_rough": {
+          "key": "solta_halite_block_rough",
+          "name": "Rough-split banded rock-salt quarry block",
+          "culture": "dasri",
+          "family": "supply",
+          "role": "trade: quarrying",
+          "blurb": "Rough-split banded rock-salt quarry block (dasri, quarrying).",
+          "w": 0.917,
+          "d": 0.762,
+          "h": 0.615,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.615,
+          "tris": 664,
+          "bounds": [
+            -0.459,
+            0,
+            -0.381,
+            0.459,
+            0.615,
+            0.381
+          ]
+        },
+        "solta_halite_block_squared": {
+          "key": "solta_halite_block_squared",
+          "name": "Dressed squared halite ashlar pallet",
+          "culture": "dasri",
+          "family": "stack",
+          "role": "trade: salt",
+          "blurb": "Dressed squared halite ashlar pallet (dasri, salt).",
+          "w": 1.18,
+          "d": 0.801,
+          "h": 0.747,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.747,
+          "tris": 592,
+          "bounds": [
+            -0.59,
+            0,
+            -0.4,
+            0.59,
+            0.747,
+            0.4
+          ]
+        },
+        "solta_halite_drag_sledge": {
+          "key": "solta_halite_drag_sledge",
+          "name": "Hardwood quarry drag-sledge with halite blocks",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: quarrying",
+          "blurb": "Hardwood quarry drag-sledge with halite blocks (dasri, quarrying).",
+          "w": 0.88,
+          "d": 1.546,
+          "h": 0.702,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.702,
+          "tris": 1204,
+          "bounds": [
+            -0.44,
+            0,
+            -0.773,
+            0.44,
+            0.702,
+            0.773
+          ]
+        },
+        "solta_salt_beam_scale": {
+          "key": "solta_salt_beam_scale",
+          "name": "Train of Jabal loading-yard salt balance scale",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: salt",
+          "blurb": "Train of Jabal loading-yard salt balance scale (dasri, salt).",
+          "w": 1.8,
+          "d": 0.88,
+          "h": 2.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.12,
+          "tris": 2442,
+          "bounds": [
+            -0.9,
+            0,
+            -0.44,
+            0.9,
+            2.12,
+            0.44
+          ]
+        },
+        "solta_gypsum_brush_stack": {
+          "key": "solta_gypsum_brush_stack",
+          "name": "Tied desert tamarisk kiln-brush stack",
+          "culture": "dasri",
+          "family": "stack",
+          "role": "trade: pottery",
+          "blurb": "Tied desert tamarisk kiln-brush stack (dasri, pottery).",
+          "w": 1.442,
+          "d": 0.93,
+          "h": 1.046,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.046,
+          "tris": 3088,
+          "bounds": [
+            -0.721,
+            0,
+            -0.465,
+            0.721,
+            1.046,
+            0.465
+          ]
+        },
+        "solta_gypsum_plaster_sacks": {
+          "key": "solta_gypsum_plaster_sacks",
+          "name": "Calcined white juss gypsum plaster sacks",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "trade: masonry",
+          "blurb": "Calcined white juss gypsum plaster sacks (dasri, masonry).",
+          "w": 1.04,
+          "d": 0.793,
+          "h": 0.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.8,
+          "tris": 2804,
+          "bounds": [
+            -0.52,
+            0,
+            -0.396,
+            0.52,
+            0.8,
+            0.397
+          ]
+        },
+        "solta_gypsum_crushing_stone": {
+          "key": "solta_gypsum_crushing_stone",
+          "name": "Circular stone madar gypsum crushing mill",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: masonry",
+          "blurb": "Circular stone madar gypsum crushing mill (dasri, masonry).",
+          "w": 1.873,
+          "d": 1.8,
+          "h": 1.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.26,
+          "tris": 1728,
+          "bounds": [
+            -0.936,
+            0,
+            -0.9,
+            0.936,
+            1.26,
+            0.9
+          ]
+        },
+        "solta_salt_handcart": {
+          "key": "solta_salt_handcart",
+          "name": "Two-wheeled spoked wooden salt-yard handcart",
+          "culture": "dasri",
+          "family": "workstation",
+          "role": "trade: salt",
+          "blurb": "Two-wheeled spoked wooden salt-yard handcart (dasri, salt).",
+          "w": 1.06,
+          "d": 1.63,
+          "h": 0.983,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.983,
+          "tris": 2792,
+          "bounds": [
+            -0.53,
+            0,
+            -0.815,
+            0.53,
+            0.983,
+            0.815
+          ]
+        },
+        "solta_donkey_salt_panniers": {
+          "key": "solta_donkey_salt_panniers",
+          "name": "Twin woven palm-matting donkey salt panniers",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "trade: salt",
+          "blurb": "Twin woven palm-matting donkey salt panniers (dasri, salt).",
+          "w": 1.05,
+          "d": 0.495,
+          "h": 0.672,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.672,
+          "tris": 2728,
+          "bounds": [
+            -0.525,
+            0,
+            -0.248,
+            0.525,
+            0.672,
+            0.248
+          ]
+        },
+        "dasri_floor_bed_roll": {
+          "key": "dasri_floor_bed_roll",
+          "name": "Unrolled Dasri firash floor mattress and sadu quilt",
+          "culture": "dasri",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Unrolled Dasri firash floor mattress and sadu quilt (dasri).",
+          "w": 0.94,
+          "d": 1.94,
+          "h": 0.303,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.303,
+          "tris": 2724,
+          "bounds": [
+            -0.47,
+            0,
+            -0.97,
+            0.47,
+            0.303,
+            0.97
+          ]
+        },
+        "dasri_sleeping_mat_stack": {
+          "key": "dasri_sleeping_mat_stack",
+          "name": "Daytime stack of rolled hasir mats and sadu blankets",
+          "culture": "dasri",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Daytime stack of rolled hasir mats and sadu blankets (dasri).",
+          "w": 1.08,
+          "d": 0.45,
+          "h": 0.747,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.747,
+          "tris": 4074,
+          "bounds": [
+            -0.54,
+            0,
+            -0.225,
+            0.54,
+            0.747,
+            0.225
+          ]
+        },
+        "dasri_water_jar_stand": {
+          "key": "dasri_water_jar_stand",
+          "name": "Turned mashrabiya lattice stand and porous zir water jar",
+          "culture": "dasri",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Turned mashrabiya lattice stand and porous zir water jar (dasri).",
+          "w": 0.633,
+          "d": 0.552,
+          "h": 1.175,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.175,
+          "tris": 4532,
+          "bounds": [
+            -0.316,
+            0,
+            -0.276,
+            0.317,
+            1.175,
+            0.276
+          ]
+        },
+        "dasri_khan_bunk": {
+          "key": "dasri_khan_bunk",
+          "name": "Two-tier Dasri caravanserai rope-strung khan bunk",
+          "culture": "dasri",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Two-tier Dasri caravanserai rope-strung khan bunk (dasri).",
+          "w": 0.98,
+          "d": 1.98,
+          "h": 1.77,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.77,
+          "tris": 7104,
+          "bounds": [
+            -0.49,
+            0,
+            -0.99,
+            0.49,
+            1.77,
+            0.99
           ]
         },
         "fellgang_poor_fur_bed": {

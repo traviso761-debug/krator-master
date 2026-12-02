@@ -2533,8 +2533,8 @@ function loadCatalogPropsCollection(genTexDir) {
   const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
-    // Skip carts/sleds already in carts-sleds
-    if (/cart|wagon|sled/i.test(A.key)) continue;
+    // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
+    if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
     if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_)/.test(A.key)) {
       seen.add(A.key);
