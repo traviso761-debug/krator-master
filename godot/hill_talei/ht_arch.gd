@@ -162,7 +162,38 @@ static func _end(into: KBuild, parent: Node3D, rec: Dictionary, y: float, origin
 			n.position = xf * (E[2] as Vector3)
 			n.rotation.y += yaw + float(E[3])
 			parent.add_child(n)
+	into.clear_uv_fn()
 	into.pop()
+
+
+static func _make_hero_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float, z0: float, z1: float, hero_y: float, hr: float, front_axis := "+x") -> Callable:
+	var id_s := str(rec.get("id", "uintara"))
+	var h := KRand.hash_ints(5381, [id_s.hash()])
+	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 97))
+	var cx := (x0 + x1) * 0.5
+	var cz := (z0 + z1) * 0.5
+	var hx := (x1 - x0) * 0.5
+	var hz := (z1 - z0) * 0.5
+	var cap_x := 2.0 if hx >= hz else 0.8
+	var cap_z := 2.0 if hz >= hx else 0.8
+	var max_off_x := clampf(hx - hr * 1.28 - 0.5, 0.0, cap_x)
+	var max_off_z := clampf(hz - hr * 1.28 - 0.5, 0.0, cap_z)
+	var off_px := 0.0 if front_axis == "+x" else (float(u.call(1)) - 0.5) * 2.0 * max_off_z
+	var off_nx := (float(u.call(2)) - 0.5) * 2.0 * max_off_z
+	var off_pz := 0.0 if front_axis == "+z" else (float(u.call(3)) - 0.5) * 2.0 * max_off_x
+	var off_nz := (float(u.call(4)) - 0.5) * 2.0 * max_off_x
+	return func(key: String, p: Vector3, ctr: Vector3, n: Vector3) -> Vector2:
+		if key != wmat or absf(n.y) > 0.25:
+			return Vector2.ZERO
+		if n.x > 0.7 and ctr.x > x1 - 0.35:
+			return Vector2((p.z - (cz + off_px)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
+		if n.x < -0.7 and ctr.x < x0 + 0.35:
+			return Vector2(-(p.z - (cz + off_nx)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
+		if n.z > 0.7 and ctr.z > z1 - 0.35:
+			return Vector2(-(p.x - (cx + off_pz)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
+		if n.z < -0.7 and ctr.z < z0 + 0.35:
+			return Vector2((p.x - (cx + off_nz)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
+		return Vector2.ZERO
 
 
 static func _span(rec: Dictionary, ground: Callable, ox: float, oz: float, hx: float, hz: float) -> Vector2:
@@ -208,6 +239,9 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.6, W + 0.6, L + 0.3, W + 0.3, true, true, false, "flags")
 	var fx := L * 0.5 - t * 0.5
 	var wu_off := 2.4 if v == "small" else 3.2
+	var clear_h := h - 0.72
+	var hero_r := minf(2.34, clear_h * 0.415)
+	B.set_uv_fn(_make_hero_uv_fn(wm, rec, -L * 0.5, L * 0.5, -W * 0.5, W * 0.5, clear_h * 0.50, hero_r, "+x"))
 	# the gable front: the byre door, two windows upstairs (painted pre-Indo-European stone patterns)
 	B.wall_openings(wm, Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
 		[[W * 0.5 - 1.3, W * 0.5 + 1.3, 0.0, 2.8], [W * 0.5 - wu_off, W * 0.5 - wu_off + 0.9, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0],
@@ -216,6 +250,7 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	for e: float in [-1.0, 1.0]:
 		B.wall_openings(wm, Vector2(-L * 0.5 + t, e * (W * 0.5 - t * 0.5)), Vector2(L * 0.5 - t, e * (W * 0.5 - t * 0.5)), 0.0, h, t,
 			[[2.6, 3.3, 1.2, 2.1], [5.4, 6.1, 3.6 if v == "small" else 4.0, 4.5 if v == "small" else 4.9]])
+	B.clear_uv_fn()
 	if v == "lord":
 		for sx: float in [-L * 0.5 + 0.25, L * 0.5 - 0.25]:
 			for sz: float in [-W * 0.5 + 0.25, W * 0.5 - 0.25]:
@@ -367,10 +402,13 @@ static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 	var cz0 := -PD * 0.5 + 0.5
 	var cz1 := -1.0
 	var swm := "drystone_red" if mats.has("drystone_red") else "drystone"
+	var hr_s := minf(2.05, ch * 0.41)
+	B.set_uv_fn(_make_hero_uv_fn(swm, rec, -5.5, 5.5, cz0, cz1, b + ch * 0.50, hr_s, "+z"))
 	B.wall_openings(swm, Vector2(-5.5, cz1 - t * 0.5), Vector2(5.5, cz1 - t * 0.5), b, b + ch, t, [[4.4, 6.6, 0.0, 3.2]])
 	B.wall(swm, Vector2(-5.5, cz0 + t * 0.5), Vector2(5.5, cz0 + t * 0.5), b, b + ch, t)
 	for e: float in [-1.0, 1.0]:
 		B.wall(swm, Vector2(e * (5.5 - t * 0.5), cz0 + t), Vector2(e * (5.5 - t * 0.5), cz1 - t), b, b + ch, t)
+	B.clear_uv_fn()
 	B.box("timber_red", Vector3(0.0, b + 2.95 + 0.15, cz1 - t * 0.5), Vector3(2.8, 0.3, t + 0.1), 0.0, false)
 	# the deep porch: two rows of four painted columns on stone bases, their capitals, the beams over them
 	var top_y := b + ch
@@ -613,11 +651,15 @@ static func council(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var cfm := _frieze_mat(cwm, mats)
 	B.frustum("ashlar", 0.0, porch * 0.5, -foot, 0.0, w + 0.8, d + porch + 0.8, w + 0.4, d + porch + 0.4, true, true, false, "flags")
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + porch + 0.25), Vector2(0.0, 1.0), 2.4)
+	var clear_ch := h - 0.72
+	var hr_c := minf(2.10, clear_ch * 0.42)
+	B.set_uv_fn(_make_hero_uv_fn(cwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, clear_ch * 0.50, hr_c, "+z"))
 	B.wall_openings(cwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, 2.7]])
 	B.wall(cwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
 		B.wall_openings(cwm, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t,
 			[[2.5, 3.6, 1.5, 2.6], [6.2, 7.3, 1.5, 2.6]])
+	B.clear_uv_fn()
 	_add_frieze_ring(B, cfm, w * 0.5, d * 0.5, h - 0.72, h - 0.08)
 	B.box("timber_red", Vector3(0.0, 2.85, d * 0.5 - t * 0.5), Vector3(3.0, 0.32, t + 0.14), 0.0, false)
 	var pz := d * 0.5 + porch - 0.45
@@ -673,11 +715,14 @@ static func store(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var foot := y - span.x + 0.45
 	var B := _begin(into, rec, y, origin)
 	var stwm := _wall_mat(rec, mats)
+	var hr_st := minf(1.10, h * 0.40)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.4, d + 0.4, w + 0.2, d + 0.2, true, true, false, "flags")
+	B.set_uv_fn(_make_hero_uv_fn(stwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h * 0.50, hr_st, "+z"))
 	B.wall_openings(stwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 0.65, w * 0.5 + 0.65, 0.0, 2.05]])
 	B.wall(stwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
 		B.wall(stwm, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
+	B.clear_uv_fn()
 	B.box("beam", Vector3(0.0, 2.18, d * 0.5 - t * 0.5), Vector3(1.8, 0.24, t + 0.08), 0.0, false)
 	B.gable_roof("slab", stwm, 0.0, 0.0, h, w, d, d * 0.28, 0.5, 0.24)
 	B.door_ramp("flags", ground, rec, y, Vector2(0.0, d * 0.5 + 0.15), Vector2(0.0, 1.0), 1.4)

@@ -470,7 +470,7 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 		return minf(minf(c.x - margin, fsz - margin - c.x), minf(c.y - margin, fsz - margin - c.y))
 	var r0_edge := float(safe_edge.call(h0))
 	var r1_edge := float(safe_edge.call(h1))
-	var r0_outer := minf(lerpf(122.0, 136.0, float(u.call(82))), r0_edge)
+	var r0_outer := minf(lerpf(106.0, 118.0, float(u.call(82))), r0_edge)
 	var r1_outer := minf(minf(lerpf(52.0, 64.0, float(u.call(83))), r1_edge), maxf(34.0, h0.distance_to(h1) - r0_outer - 22.0))
 	var hub_radii := [r0_outer, r1_outer]
 
@@ -585,7 +585,10 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	# 4) Prominent Pre-IE crescent crests branching deep into open spaces between nodes and web strands
 	_attach_midpoint_crests(h0_angles, h0, r0_outer, h1, r1_outer, buf_third, d0, buf_dark, sz, fsz, 36.0, 46.0, scheme, u, occupied)
 	_attach_midpoint_crests(h1_angles, h1, r1_outer, h0, r0_outer, buf_third, d1, buf_dark, sz, fsz, 28.0, 38.0, scheme + 1, u, occupied)
+	return _pack_mural_image(buf_col, buf_third, buf_dark, sz)
 
+
+static func _pack_mural_image(buf_col: PackedFloat32Array, buf_third: PackedFloat32Array, buf_dark: PackedFloat32Array, sz: int) -> Image:
 	var bytes := PackedByteArray()
 	bytes.resize(sz * sz * 4)
 	for y in range(sz):
@@ -605,8 +608,131 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	return img
 
 
+static func _ring_is_col(scheme: int, slot: int) -> bool:
+	if scheme == 0:
+		return slot % 2 == 0
+	if scheme == 1:
+		return slot == 1 or slot == 2 or slot == 4
+	return slot == 0 or slot == 1 or slot == 3
+
+
+## Paint one monumental stand-alone hero Megalith circle (~2x diameter of regular mural nodes).
+## Channel packing matches paint_mural_image: R = primary pigment, G = 3rd color, B = dark accent ink.
+static func paint_hero_medallion_image(seed_val: int, sz := SZ) -> Image:
+	var h := KRand.hash_ints(8821, [seed_val])
+	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 149))
+	var fsz := float(sz)
+	var buf_col := PackedFloat32Array()
+	var buf_third := PackedFloat32Array()
+	var buf_dark := PackedFloat32Array()
+	buf_col.resize(sz * sz)
+	buf_third.resize(sz * sz)
+	buf_dark.resize(sz * sz)
+
+	var hc := Vector2(fsz * 0.5, fsz * 0.5)
+	var r_rim := 174.0
+	var scheme := absi(seed_val) % 3
+	var heart_kind := absi(seed_val) % 4
+	var rot := float(u.call(2)) * TAU
+
+	var d0 := buf_col if _ring_is_col(scheme, 0) else buf_dark
+	var d1 := buf_col if _ring_is_col(scheme, 1) else buf_dark
+	var d2 := buf_col if _ring_is_col(scheme, 2) else buf_dark
+	var d3 := buf_col if _ring_is_col(scheme, 3) else buf_dark
+
+	# 1) Outer banded Megalith rim with 24 radial ladder rungs + alternating pearl dots
+	_ring_clamped(d0, sz, sz, hc.x, hc.y, r_rim, 5.4, 0.98)
+	_ring_clamped(d1, sz, sz, hc.x, hc.y, r_rim * 0.85, 4.0, 0.97)
+	var rung_n := 24
+	for rk in range(rung_n):
+		var ra := rot + float(rk) * (TAU / float(rung_n))
+		var r_dst := d1 if rk % 2 == 0 else buf_third
+		_seg_tapered(r_dst, sz, sz,
+			hc.x + cos(ra) * (r_rim * 0.85), hc.y + sin(ra) * (r_rim * 0.85),
+			hc.x + cos(ra) * (r_rim * 0.99), hc.y + sin(ra) * (r_rim * 0.99),
+			2.8, 3.0, 0.96)
+		if rk % 2 == 1:
+			var pa := ra + TAU / 48.0
+			_disc(d0, sz, sz, hc.x + cos(pa) * (r_rim * 0.925), hc.y + sin(pa) * (r_rim * 0.925), 3.4, 0.94)
+
+	# 2) Middle gallery: broken concentric arc, 8 alternating spiral curls / pearl rosettes, inner sanctuary ring
+	_arc_brush(d2, sz, sz, hc.x, hc.y, r_rim * 0.72, rot, rot + 5.35, 4.4, 0.97)
+	for gk in range(8):
+		var ga := rot + float(gk) * (TAU / 8.0)
+		var gp := hc + Vector2(cos(ga), sin(ga)) * (r_rim * 0.69)
+		if gk % 2 == 0:
+			var sp_d := buf_third if gk % 4 == 0 else d1
+			_spiral_brush(sp_d, sz, sz, gp.x, gp.y, ga + 0.5, 12.0, 1.2, 2.6, 1.6, 1.0 if gk % 4 == 0 else -1.0, 0.96)
+		else:
+			_ring_clamped(d0, sz, sz, gp.x, gp.y, 9.0, 2.4, 0.95)
+			_disc(buf_third, sz, sz, gp.x, gp.y, 4.2, 0.96)
+	_ring_clamped(d3, sz, sz, hc.x, hc.y, r_rim * 0.55, 4.0, 0.97)
+
+	# 3) Monumental cultural centerpiece (4 distinct variants)
+	var heart_r := r_rim * 0.50
+	if heart_kind == 0:
+		_lauburu_heart(buf_col, buf_dark, sz, sz, hc.x, hc.y, heart_r, rot)
+		for ck in range(4):
+			var ca := rot + (float(ck) + 0.5) * PI * 0.5
+			_arc_brush(buf_third, sz, sz, hc.x, hc.y, heart_r * 0.62, ca - 0.29, ca + 0.29, 3.8, 0.96)
+	elif heart_kind == 1:
+		_triskelion_heart(buf_col, buf_dark, sz, sz, hc.x, hc.y, heart_r, rot)
+		for tk in range(3):
+			var ta := rot + (float(tk) + 0.5) * (TAU / 3.0)
+			_disc(buf_third, sz, sz, hc.x + cos(ta) * (heart_r * 0.66), hc.y + sin(ta) * (heart_r * 0.66), 5.2, 0.97)
+	elif heart_kind == 2:
+		_ring_clamped(d1, sz, sz, hc.x, hc.y, heart_r * 0.48, 3.8, 0.97)
+		_ring_clamped(d0, sz, sz, hc.x, hc.y, heart_r * 0.24, 3.2, 0.97)
+		_disc(buf_third, sz, sz, hc.x, hc.y, 10.0, 0.98)
+		for sr in range(12):
+			var sa := rot + float(sr) * (TAU / 12.0)
+			var sr_len := heart_r * (0.96 if sr % 2 == 0 else 0.72)
+			_seg_tapered(d0 if sr % 2 == 0 else buf_third, sz, sz,
+				hc.x + cos(sa) * (heart_r * 0.49), hc.y + sin(sa) * (heart_r * 0.49),
+				hc.x + cos(sa) * sr_len, hc.y + sin(sa) * sr_len, 4.2, 2.0, 0.97)
+			if sr % 2 == 1:
+				_disc(buf_dark, sz, sz, hc.x + cos(sa) * (heart_r * 0.90), hc.y + sin(sa) * (heart_r * 0.90), 3.6, 0.95)
+	else:
+		_ring_clamped(d1, sz, sz, hc.x, hc.y, 12.0, 3.4, 0.97)
+		_disc(buf_third, sz, sz, hc.x, hc.y, 5.5, 0.97)
+		for sk in range(4):
+			var sa := rot + float(sk) * PI * 0.5
+			var s_dst := buf_col if sk % 2 == 0 else buf_dark
+			var sc := hc + Vector2(cos(sa), sin(sa)) * (heart_r * 0.52)
+			_seg_tapered(s_dst, sz, sz, hc.x, hc.y, sc.x, sc.y, 4.2, 3.2, 0.96)
+			_spiral_brush(s_dst, sz, sz, sc.x, sc.y, sa + 0.35, heart_r * 0.42, 1.45, 2.0, 4.0, 1.0, 0.97)
+			var pa := sa + PI * 0.25
+			_disc(buf_third, sz, sz, hc.x + cos(pa) * (heart_r * 0.66), hc.y + sin(pa) * (heart_r * 0.66), 4.6, 0.96)
+
+	# 4) Monumental outer Pre-IE scallop crown (8 rim-flush crests) + 8 web-socket stubs
+	for k in range(8):
+		var ang := float(k) * (TAU / 8.0)
+		_pre_ie_node_crest(buf_third, d0, buf_dark, sz, sz, hc, r_rim, ang, 46.0, 74.0, (k + scheme) % 3, false)
+		var sa := (float(k) + 0.5) * (TAU / 8.0)
+		var sdir := Vector2(cos(sa), sin(sa))
+		var p0 := hc + sdir * (r_rim - 1.0)
+		var p2 := hc + sdir * (r_rim + 34.0)
+		var s_rails := buf_dark if k % 2 == 0 else buf_col
+		_ribbon_bezier(s_rails, buf_third, sz, sz, p0, (p0 + p2) * 0.5, p2, 6.5, 3.2, 4)
+
+	return _pack_mural_image(buf_col, buf_third, buf_dark, sz)
+
+
+static func hero_medallion_array_tex(variants := 4) -> Texture2DArray:
+	var key := "hero_medallion_array_" + str(variants)
+	if _cache.has(key):
+		return _cache[key]
+	var imgs: Array[Image] = []
+	for i in range(variants):
+		imgs.append(paint_hero_medallion_image(i, SZ))
+	var arr := Texture2DArray.new()
+	arr.create_from_images(imgs)
+	_cache[key] = arr
+	return arr
+
+
 static func mural_array_tex(variants := 8) -> Texture2DArray:
-	var key := "mural_branching_crests_" + str(variants)
+	var key := "mural_branching_v2_" + str(variants)
 	if _cache.has(key):
 		return _cache[key]
 	var imgs: Array[Image] = []

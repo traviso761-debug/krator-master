@@ -7,6 +7,8 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D rough_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray mural_array : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float mural_layers = 8.0;
+uniform sampler2DArray hero_array : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float hero_layers = 4.0;
 
 uniform vec2 tile_m = vec2(2.0, 2.0);
 uniform vec2 pattern_tile_m = vec2(5.2, 5.0);
@@ -24,6 +26,7 @@ varying vec3 v_ln;
 varying vec3 v_wp;
 varying vec3 v_wn;
 varying vec2 v_ioff;
+varying vec2 v_hero_uv;
 
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -54,6 +57,7 @@ void vertex() {
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_ioff = vec2(dot(MODEL_MATRIX[3].xz, vec2(0.618, 0.382)), dot(MODEL_MATRIX[3].xz, vec2(0.382, 0.854)));
+	v_hero_uv = UV;
 }
 
 void fragment() {
@@ -89,6 +93,22 @@ void fragment() {
 	vec2 puv = vec2(dot(v_wp.xz, t2), -v_wp.y) / max(pattern_tile_m, vec2(0.1));
 	vec2 wall_seed = vec2(floor(dot(v_wp.xz, n2) * 0.5 + 0.5), floor(atan(n2.y, n2.x) * 3.0));
 	vec3 pat = sample_mural(puv, wall_seed + vec2(3.1, 7.7));
+
+	// Per-face monumental hero Megalith circle (~2x regular diameter), zero seams across door/window openings
+	vec2 h_local = v_hero_uv - vec2(100.0, 100.0);
+	vec2 huv = h_local * 0.34 + vec2(0.5);
+	vec2 h_dx = dFdx(huv);
+	vec2 h_dy = dFdy(huv);
+	float h_dist = length(h_local);
+	if (h_dist < 1.48) {
+		float h_layer = floor(hash21(wall_seed + vec2(19.3, 41.7)) * max(hero_layers, 1.0));
+		h_layer = clamp(h_layer, 0.0, max(hero_layers - 1.0, 0.0));
+		vec3 h_pat = textureGrad(hero_array, vec3(huv, h_layer), h_dx, h_dy).rgb;
+		float in_box = step(0.01, huv.x) * step(huv.x, 0.99) * step(0.01, huv.y) * step(huv.y, 0.99);
+		h_pat *= in_box;
+		float bg_keep = smoothstep(0.96, 1.24, h_dist);
+		pat = max(pat * bg_keep, h_pat);
+	}
 
 	vec3 wwn = abs(normalize(v_wn));
 	float c_mask = smoothstep(0.16, 0.54, pat.r);

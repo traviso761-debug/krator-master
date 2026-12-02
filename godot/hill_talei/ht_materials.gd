@@ -65,6 +65,7 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 	var nrm: Texture2D = KratorKmat._tex(nrm_p, sw.tex_cache) if FileAccess.file_exists(nrm_p) else null
 	var rgh: Texture2D = KratorKmat._tex(rgh_p, sw.tex_cache) if FileAccess.file_exists(rgh_p) else null
 	var murals := HtPatterns.mural_array_tex(8)
+	var heroes := HtPatterns.hero_medallion_array_tex(4)
 	for k: String in STONE_PAINTS.keys():
 		var spec: Array = STONE_PAINTS[k]
 		var sm := ShaderMaterial.new()
@@ -77,6 +78,8 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 			sm.set_shader_parameter("rough_tex", rgh)
 		sm.set_shader_parameter("mural_array", murals)
 		sm.set_shader_parameter("mural_layers", 8.0)
+		sm.set_shader_parameter("hero_array", heroes)
+		sm.set_shader_parameter("hero_layers", 4.0)
 		sm.set_shader_parameter("paint_col", spec[0])
 		sm.set_shader_parameter("wash_col", spec[1])
 		sm.set_shader_parameter("accent_col", spec[4])
