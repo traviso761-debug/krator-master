@@ -334,7 +334,7 @@
     "settlements/beacon/KNOWN_ISSUES.md": "dfb62262d7436262f2da7e5f28cfdcc21c7d2c9a495fc09465824b14441092e2",
     "settlements/beacon/PORT.md": "dae2f023741a68f3a548f2ecbd78eb8ff1ebcf3c8066b7c8eee06b8d7aa0274f",
     "settlements/beacon/build.py": "8ac716d48ac9610a06c8b06cf991e0e9a4f4709d64874a0003757a04265c1522",
-    "settlements/beacon/gen/69wb-bc-ground.js": "0d58124ec278a6f492468fe652c06bbdc5045f8305a9d94a41e3e20fd2166381",
+    "settlements/beacon/gen/69wb-bc-ground.js": "d0a0af5e83b1a16af67cd7176f4a4ced7102901b1b7e8644e24f1f1dad4646c2",
     "settlements/beacon/ground/knoll-patch.json": "a964460b79e25218bd7f9538c3c5dbbd04e68e9728e88eae98f1e2d00d5454f7",
     "settlements/beacon/kit.json": "70fccb7ec9189335fddaea05883d5a7cd5bb3781b9e366a0bc57926821e5d211",
     "settlements/beacon/src/30-bc-layout.js": "9c54ea6f7d9dad99a98a03499d14ec62c394e608c76ddbd8c70abb3f0f9ca7af",
@@ -540,7 +540,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "73579c2d1a4819ee664141550069bbb55be1ff5bf62c813bef72db9ecbe00515",
+    "tools/scale-model/model/data/h.png": "7230958f13c52a92092f997f9775251c5ae69c927885f833a4179258bc38a7dd",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -570,15 +570,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/beacon/build-manifest-house.json": "37f3754e66789899cf0c59d004f079baaead0a8d03b95ea8595cac454af1ccc9",
-    "settlements/beacon/dist/beacon.html": "df52b519785cd145588e03efc8d6a89e2b62fb28d6d24513b07954cf16beb11e",
+    "settlements/beacon/build-manifest-house.json": "2bdf4a69b86132ea74cb16e85c1f9bb87e380a44c81536c848c62f9aa46f098a",
+    "settlements/beacon/dist/beacon.html": "a2ff92677353168b34940a81d447a5eb1dfeaa7efe8bcb4eb6ea1e71ee3c14dd",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu-2.js": "e502d705bcc4098e21e1c49a6bf9d6bbd5337b311509dd2b27b2f0e952520cb6",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "0f2394fafe5c1c8632aa6e660aab867a6703a2cfebbe9e762903432df2601624"
    },
    "outputs_raw": {
-    "settlements/beacon/build-manifest-house.json": "37f3754e66789899cf0c59d004f079baaead0a8d03b95ea8595cac454af1ccc9",
-    "settlements/beacon/dist/beacon.html": "df52b519785cd145588e03efc8d6a89e2b62fb28d6d24513b07954cf16beb11e",
+    "settlements/beacon/build-manifest-house.json": "2bdf4a69b86132ea74cb16e85c1f9bb87e380a44c81536c848c62f9aa46f098a",
+    "settlements/beacon/dist/beacon.html": "a2ff92677353168b34940a81d447a5eb1dfeaa7efe8bcb4eb6ea1e71ee3c14dd",
     "settlements/beacon/dist/beacon.tex.qiblai.js": "28e029539d6b009d4130122a11febd0abe275a0ced9bafb939c3a5a3668b75c9",
     "settlements/beacon/dist/beacon.tex.xanadu-2.js": "e502d705bcc4098e21e1c49a6bf9d6bbd5337b311509dd2b27b2f0e952520cb6",
     "settlements/beacon/dist/beacon.tex.xanadu.js": "0f2394fafe5c1c8632aa6e660aab867a6703a2cfebbe9e762903432df2601624"
