@@ -86,6 +86,16 @@ stands on the water at the village's `level` (`88s`: its deck over it, a footing
 bake loads a region's `src/NN-site-*.js` (such records, generated) before its spec, and the Xanadu row by name
 (core/hamlet/xanadu/23), which a spec registers as a row of its own.
 
+**A site's streams** (2026-12-01; the owner: "we should be able to have streams on sites if they are integrated into the
+design"). The streams' tracer does not dodge a site; the site takes in every carved stream run within its core
+(`KSITES.coreOf`: the spec's `core` m, else a city 800, a town 500, anything else 250; runs from 41's `WORLD.streamsNear`) as
+a CHANNEL in its plan record (`site.channels`): the course walled in stone (`bank` from the centreline), a culvert or bridge
+wherever one of the site's roads meets it, and a footbridge where it passes the site's own point, which stands on it.
+`KSITES.channelAt(plan, x, z)` names the channel and crossing at a point; `KSITES.check` fails a road meeting a channel with
+no crossing, the point in a channel with no footbridge, a building within the walls; 88s draws the walls and the crossings
+and checks that every stream through a site's core is one of its channels (negative `channels`). A site with no stream in
+its core is planned as before. `node core/world/test-site-channels.js`.
+
 **Pitched camps (KWCAMPS)** (`48w` lays, `bake_sites.py` bakes, `88s` draws; Stage 8 T26, 2026-11-24; the owner: "there could be
 many options here. add as much flexibility as possible"). A camp pitched for a season and struck at its end, of any people: an
 army's lines, a caravan's halt, a prospecting camp, a fair, refugees. Everything about one is open and data-driven; the full

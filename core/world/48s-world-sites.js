@@ -19,9 +19,11 @@
 //                                   programs(tribe) -> a band's program} (a tent camp takes its boxes from the Tents kit: 48w)
 //   KSITES.hash(plan)               FNV-1a of the plan's canonical text (no log, no hash): the bake and a re-plan agree
 //   KSITES.check(plan)              the plan against the world as it stands: {ok, problems, counts}
+//   KSITES.coreOf(site, siteSpec)   the radius (m) of a site's core: the streams within it are its channels (channels() below)
+//   KSITES.channelAt(plan, x, z)    the site channel whose walls hold (x, z), and the crossing there: {site, channel, crossing} | null
 //
 // THE PLAN (format 'krator-site-plan'; metres in the region's frame, rounded to the centimetre):
-//   {format, version, region, map, world, sites: [{id, name, type, x, z, camps: [CAMP], roads: [ROAD]}], errors, hash}
+//   {format, version, region, map, world, sites: [{id, name, type, x, z, camps: [CAMP], roads: [ROAD], channels?: [CHANNEL]}], errors, hash}
 //   VERSION 2 (Stage 8 T26, 2026-11-24): the pitched tent camps (core/world 48w KWCAMPS; its CAMP record there, with a `kind`):
 //   a site's spec camp with a `kind` is laid beside the bands in its site's `camps`; the region's own list (SITE_SPEC.camps:
 //   [CAMP SPEC], each naming its site, a point or a place on the canvas) goes to the plan's `camps`, and a camp whose point the
@@ -64,6 +66,37 @@ const loop=L=>L?{key:L.key,v:L.v,gateV:L.gateV,pts:L.pts.map(p=>[r2(p[0]),r2(p[1
 /* a camp's ground: the disc a band's ring, pens and pasture take (its program's pasture hectares as a square, the ring
    about 60 m), searched round the spec's point */
 const campR=prog=>{const ha=prog&&prog.pasture&&prog.pasture.ha||0;return Math.max(90,60+Math.sqrt(ha*1e4)*.8);};
+/* THE STREAMS A SITE TAKES IN (the owner, 2026-12-01: "we should be able to have streams on sites if they are integrated into
+   the design"). Every carved stream run within the site's core (its spec's `core` m, else CORE by its type) is a CHANNEL of
+   the site: its course walled in stone (`bank`: the walls' distance from the centreline), a crossing wherever one of the
+   site's roads meets it (a culvert under a narrow stream, a bridge over a wider), and, where the course passes the site's own
+   point, a footbridge that point stands on. The streams' tracer is not asked to dodge a site. A site with no stream in its
+   core is planned as before (no `channels`, so its plan's hash stands).
+   CHANNEL {id: '<site>/channel/<n>', line, wet, hw, bank, wall: 'stone', pts: [[x, z, bed]], crossings: [CROSSING]}
+   CROSSING {kind: 'culvert'|'bridge'|'footbridge', x, z, ry (the stream's heading there; the deck spans across it), span,
+             road?: the road's id, at?: 'pin' (the site's point stands on it)} */
+const CORE={city:800,town:500},CORE_ELSE=250,BANK_PAD=.8,CULVERT_HW=1.5;
+function coreOf(S,SP){return SP&&SP.core!=null?SP.core:CORE[S.type]==null?CORE_ELSE:CORE[S.type];}
+function segX(a,b,c,d){const r0=b[0]-a[0],r1=b[1]-a[1],s0=d[0]-c[0],s1=d[1]-c[1],den=r0*s1-r1*s0;if(Math.abs(den)<1e-9)return null;
+ const t=((c[0]-a[0])*s1-(c[1]-a[1])*s0)/den,u=((c[0]-a[0])*r1-(c[1]-a[1])*r0)/den;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+r0*t,a[1]+r1*t]:null;}
+/* the nearest point of a polyline to (x, z): {d, x, z, ry: the line's heading there} */
+function nearOn(P,x,z){let b={d:1e18,x:0,z:0,ry:0};for(let j=0;j<P.length-1;j++){const a=P[j],c=P[j+1],dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz;
+  let t=l2>0?((x-a[0])*dx+(z-a[1])*dz)/l2:0;t=t<0?0:t>1?1:t;const px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(px-x,pz-z);if(d<b.d)b={d,x:px,z:pz,ry:Math.atan2(dx,dz)};}
+ return b;}
+const r4=v=>Math.round(v*1e4)/1e4;
+function channels(S,SP,site){if(typeof WORLD.streamsNear!=='function')return [];const out=[];
+ WORLD.streamsNear(S.x,S.z,coreOf(S,SP)).forEach((U,n)=>{let hw=0;for(const p of U.pts){const a=WORLD.streamAt(p[0],p[1]);if(a&&a.d<3&&a.hw>hw)hw=a.hw;}
+  hw=r2(Math.max(hw,.5));const bank=r2(hw+BANK_PAD),span=r2(2*bank+2);
+  const C={id:site.id+'/channel/'+n,line:U.line,wet:U.wet,hw,bank,wall:'stone',pts:U.pts.map(p=>[r2(p[0]),r2(p[1]),r2(p[2])]),crossings:[]};
+  for(const Rd of site.roads){const P=Rd.pts;for(let i=0;i<P.length-1;i++)for(let j=0;j<C.pts.length-1;j++){const q=segX(P[i],P[i+1],C.pts[j],C.pts[j+1]);
+   if(q)C.crossings.push({kind:hw<=CULVERT_HW?'culvert':'bridge',x:r2(q[0]),z:r2(q[1]),ry:r4(Math.atan2(C.pts[j+1][0]-C.pts[j][0],C.pts[j+1][1]-C.pts[j][1])),span,road:Rd.id});}}
+  const pn=nearOn(C.pts,S.x,S.z);if(pn.d<=bank)C.crossings.push({kind:'footbridge',at:'pin',x:r2(S.x),z:r2(S.z),ry:r4(pn.ry),span});
+  out.push(C);});
+ return out;}
+/* the channel of a plan's site whose walls hold (x, z), and the crossing over it there: {site, channel, crossing} | null */
+function channelAt(P,x,z){for(const St of (P&&P.sites)||[])for(const C of St.channels||[]){const q=nearOn(C.pts,x,z);if(q.d>C.bank)continue;
+  const X=C.crossings.find(k=>Math.hypot(k.x-x,k.z-z)<=k.span/2+1)||null;return {site:St.id,channel:C,crossing:X};}
+ return null;}
 function plan(spec,kit){const out={format:'krator-site-plan',version:1,region:spec.region,map:(WORLD_DATA.meta.cut||{}).map||null,
   world:spec.world,sites:[],errors:[]};
  const sites=WORLD_DATA.meta.sites||[];
@@ -128,6 +161,8 @@ function plan(spec,kit){const out={format:'krator-site-plan',version:1,region:sp
    site.camps.forEach(C=>{if(!C.kind||C.road)lay(C.id,C.gate);});   /* a tent camp's road only when its spec asks (road: true) */
    (site.hamlets||[]).forEach(V=>{if(!V.noRoad)lay(V.id,V.end);});}
   if(spec.bridges)site.roads=site.roads.map(R=>bridged(R,spec,out));
+  /* the streams through the site's core, taken into its design (channels() below); none: planned as before */
+  {const ch=channels(S,SP,site);if(ch.length)site.channels=ch;}
   out.sites.push(site);}
  /* a site's tent camps whose site the cut does not hold yet: uncut (the region's next recut lays them) */
  for(const k of Object.keys(spec.sites||{}).sort())if(!sites.some(s=>s.id===k))for(const C of (spec.sites[k].camps||[]))if(C.kind)
@@ -393,7 +428,15 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
    if(ov)problems.push(V.id+': '+ov+' overlapping boxes');if(off)problems.push(V.id+': '+off+' boxes off good ground');
    if(!(V.census.pop>0&&V.records.length>0))problems.push(V.id+': '+V.census.pop+' people, '+V.records.length+' buildings');}
   for(const R of S.roads){counts.roads++;const a=R.pts[0],C=S.camps.find(c=>c.id===R.from),V=(S.hamlets||[]).find(h=>h.id===R.from),p=C?C.gate:V?V.end:null;
-   if(!p||Math.hypot(a[0]-p.x,a[1]-p.z)>5)problems.push(R.id+': does not start at its '+(V?'village\'s lane end':'camp\'s gate'));}}
+   if(!p||Math.hypot(a[0]-p.x,a[1]-p.z)>5)problems.push(R.id+': does not start at its '+(V?'village\'s lane end':'camp\'s gate'));}
+  /* its channels: every road of the site that meets one crosses it on a crossing, the site's point on its footbridge where
+     the course passes it, and no building of the site within its walls */
+  for(const C of S.channels||[]){counts.channels=(counts.channels||0)+1;counts.crossings=(counts.crossings||0)+C.crossings.length;
+   for(const R of S.roads)for(let i=0;i<R.pts.length-1;i++)for(let j=0;j<C.pts.length-1;j++){const q=segX(R.pts[i],R.pts[i+1],C.pts[j],C.pts[j+1]);
+    if(q&&!C.crossings.some(k=>k.road===R.id&&Math.hypot(k.x-q[0],k.z-q[1])<1))problems.push(C.id+': '+R.id+' meets it with no crossing');}
+   if(nearOn(C.pts,S.x,S.z).d<=C.bank&&!C.crossings.some(k=>k.at==='pin'))problems.push(C.id+': the site\'s point stands in it with no footbridge');
+   const inC=[];for(const V of (S.hamlets||[]).concat(S.camps))for(const r of V.records||[])if(!r.on&&nearOn(C.pts,r.x,r.z).d<C.bank+Math.hypot(r.w,r.d)/2)inC.push(r.id);
+   if(inC.length)problems.push(C.id+': '+inC.length+' buildings within its walls ('+inC.slice(0,3).join(', ')+')');}}
  for(const L of P.links||[]){counts.links=(counts.links||0)+1;const A=P.sites.find(s=>s.id===L.from),B=P.sites.find(s=>s.id===L.to),a=L.pts[0],b=L.pts[L.pts.length-1];
   if(!A||!B||Math.hypot(a[0]-A.x,a[1]-A.z)>4000||Math.hypot(b[0]-B.x,b[1]-B.z)>4000)problems.push(L.id+': its ends are not at its towns');
   /* its stops: each building on good ground at its corners and middle and clear of the carriageway */
@@ -418,4 +461,4 @@ function check(P,opt){opt=opt||{};const problems=[],counts={sites:0,camps:0,reco
  if((P.hazards||P.hazardWays)&&typeof WHAZ!=='undefined'){const Hk=WHAZ.check(P,opt);counts.hazards=Hk.counts.hazards;counts.hazardWays=Hk.counts.ways;Hk.problems.forEach(q=>problems.push(q));}
  if(P.fixtures&&typeof WFIX!=='undefined'){const Fk=WFIX.check(P,opt);counts.fixtures=Fk.counts.fixtures;counts.fixtureSlots=Fk.counts.slots;Fk.problems.forEach(q=>problems.push(q));}
  return{ok:!problems.length,problems,counts};}
-return{VERSION:3,SLOPE,groundOk,discOk,siteFor,plan,hash,check,slopeAt,holdGrade};})();
+return{VERSION:3,SLOPE,groundOk,discOk,siteFor,plan,hash,check,slopeAt,holdGrade,coreOf,channelAt};})();

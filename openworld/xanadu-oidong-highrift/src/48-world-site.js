@@ -65,8 +65,9 @@ var QIBLAI_ESTATES=(function(){
   RINGS=[[7,['farming']],[10.5,['farming']],[14,['farming','farming']],[17.5,['farming','farming']],[21,['farming','dairy','farming']],
    [24.5,['dairy','farming','apiary']],[27.5,['apiary','farming','apiary','dairy']]],
   /* a village moved off its ring where its road would not lie on the land (the highways check: white-farming-9's lane
-     stood 0.8 m off the ground at 24.5 km, 2026-11-16) */
-  NUDGE={'white-farming-9':{km:23.5}},
+     stood 0.8 m off the ground at 24.5 km, 2026-11-16; blue-farming-1's road stood 0.61 m off where it joins its neighbour's
+     at 7 km, -538253,59174, 2026-12-01) */
+  NUDGE={'white-farming-9':{km:23.5},'blue-farming-1':{km:7.5}},
   POP={farming:300,dairy:240,apiary:180},WHAT={farming:'rice farm',dairy:'dairy',apiary:'hives'},out=[];
  for(let i=0;i<8;i++){const n={};RINGS.forEach((R,k)=>{const c=R[1].length;R[1].forEach((f,j)=>{n[f]=(n[f]||0)+1;
   const off=c===1?(k%2?10:0):((j+.5)/c-.5)*38,id=i===0&&k===0?'farm-1':COL[i].toLowerCase()+'-'+f+'-'+n[f];

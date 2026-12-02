@@ -9,8 +9,8 @@
    "volcanic": 9792,
    "water": 11680,
    "sedimentary": 52848,
-   "granite": 41904,
-   "crystalline": 69760,
+   "granite": 41952,
+   "crystalline": 69712,
    "rift": 111648,
    "evaporite": 96,
    "basalt": 96,
@@ -26,7 +26,7 @@
      "x": -416000,
      "z": -92000
     },
-    "nodes": 13963
+    "nodes": 13962
    },
    "copper": {
     "mean": 74.1,
@@ -41,14 +41,14 @@
    },
    "tin": {
     "mean": 61.6,
-    "good_km2": 41904,
-    "rich_km2": 41904,
+    "good_km2": 41952,
+    "rich_km2": 41952,
     "peak": {
      "byte": 200,
      "x": -740000,
      "z": -264000
     },
-    "nodes": 4496
+    "nodes": 4498
    },
    "nickel": {
     "mean": 0,
@@ -84,7 +84,7 @@
     "nodes": 3558
    },
    "rare-earth": {
-    "mean": 118.1,
+    "mean": 118.2,
     "good_km2": 223312,
     "rich_km2": 111648,
     "peak": {
@@ -129,14 +129,14 @@
    },
    "saltpeter": {
     "mean": 81.8,
-    "good_km2": 135248,
-    "rich_km2": 54592,
+    "good_km2": 135184,
+    "rich_km2": 54384,
     "peak": {
      "byte": 200,
      "x": -696000,
      "z": -276000
     },
-    "nodes": 5973
+    "nodes": 5969
    },
    "halite": {
     "mean": 3.1,
@@ -216,7 +216,7 @@
     "nodes": 0
    },
    "wood": {
-    "mean": 73.2,
+    "mean": 73.3,
     "good_km2": 102976,
     "rich_km2": 71440,
     "peak": {
@@ -227,8 +227,8 @@
     "nodes": 0
    },
    "water": {
-    "mean": 120.1,
-    "good_km2": 148176,
+    "mean": 120.2,
+    "good_km2": 148240,
     "rich_km2": 117504,
     "peak": {
      "byte": 255,

@@ -22,10 +22,11 @@ const CATK=(typeof CAT!=='undefined'&&CAT&&CAT.ASSET_BY_KEY)||{};
 const H=(x,z)=>WORLD.H(x,z);
 const TAGS=KTAGS.create({build:(PLAN.region||'region')+':sites'});
 /* ---------------------------------------------------------------- the records: heights, tags, the cleared ground */
-const X=[];
+const X=[],SITE_TAG={};
 for(const St of PLAN.sites){S.roads+=St.roads.length;
  const site=TAGS.add({class:'landmark',kind:'settlement',key:St.id,name:St.name,at:[St.x,H(St.x,St.z),St.z],r:600,h:40,
   tags:{culture:'beast-rider',types:['civic'],role:'site'},note:'a site of the scale model ('+St.type+'): '+St.camps.length+' camps planned on the world\'s ground'});
+ SITE_TAG[St.id]=site.id;
  for(const c of St.camps){if(c.kind)continue;   /* a pitched tent camp (48w KWCAMPS): drawn below, "the pitched tent camps" */
   const base=TAGS.child(site.id,{class:'landmark',kind:'camp',key:c.id,name:c.name,at:[c.site.x,H(c.site.x,c.site.z),c.site.z],r:c.R+40,h:12,
    tags:{culture:'beast-rider',types:['civic'],role:'camp'},note:c.census.pop+' people, '+c.census.mounts+' mounts, '+c.census.households+' households'});
@@ -333,6 +334,32 @@ HOST.TICKS.push(()=>update());
    2026-11-16); a camp coming near now only places its instances */
 {const t1=performance.now();if(typeof isleProto==='function')for(const C of X){for(const r of C.recs)isleProto('cat',r.key,r.v,CACHE);for(const p of C.runs)isleProto('cat',p.key,p.v,CACHE);}
  S.protoMs=Math.round(performance.now()-t1);}
+/* ---------------------------------------------------------------- the sites' channels (48s channels(): the streams a site's
+   design takes in; the owner, 2026-12-01): each course walled in dressed stone on both banks, from under its bed to a little
+   over the ground there, and its crossings: a plank footbridge with its rails where the site's point stands over the stream,
+   a road's culvert or bridge its parapets either side of the carriageway. Tagged under the site (infrastructure) */
+{const lin=c=>new THREE.Color(c).convertSRGBToLinear(),stoneM=new THREE.MeshLambertMaterial({color:lin(0x9a9080)}),deckM=new THREE.MeshLambertMaterial({color:lin(0x7a5a3a)});
+ const box=new THREE.BoxGeometry(1,1,1),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e4=new THREE.Euler(),v3=new THREE.Vector3(),s3=new THREE.Vector3();
+ let walls,decks,ox=0,oz=0;   /* each site's pieces about its own point (no float jitter a few hundred km out) */
+ const put=(L,x,y,z,ry,sx,sy,sz)=>{q4.setFromEuler(e4.set(0,ry,0));L.push(m4.compose(v3.set(x-ox,y,z-oz),q4,s3.set(sx,sy,sz)).clone());};
+ S.channels=0;S.crossings=0;const GS=[];
+ for(const St of PLAN.sites){if(!(St.channels||[]).length)continue;walls=[];decks=[];ox=St.x;oz=St.z;
+ for(const C of St.channels){S.channels++;
+  for(const side of [-1,1])for(let j=0;j<C.pts.length-1;j++){const a=C.pts[j],b=C.pts[j+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.01)continue;
+   const nx=-dz/L*side*C.bank,nz=dx/L*side*C.bank,ax=a[0]+nx,az=a[1]+nz,bx=b[0]+nx,bz=b[1]+nz,top=Math.max(H(ax,az),H(bx,bz))+.35,bot=Math.min(a[2],b[2])-.4;
+   put(walls,(ax+bx)/2,(top+bot)/2,(az+bz)/2,Math.atan2(dx,dz),.6,Math.max(.5,top-bot),L+.6);}
+  TAGS.child(SITE_TAG[St.id],{class:'infrastructure',kind:'channel',key:C.id,at:[C.pts[0][0],H(C.pts[0][0],C.pts[0][1]),C.pts[0][1]],size:[2*C.bank,2*C.bank,1],
+   tags:{types:['infrastructure'],role:'water'},note:'a stream through '+St.name+' walled in stone: '+(2*C.hw).toFixed(1)+' m of '+(C.wet?'water':'dry bed')+' between walls '+(2*C.bank).toFixed(1)+' m apart'});
+  for(const K of C.crossings){S.crossings++;const cs=Math.cos(K.ry),sn=Math.sin(K.ry),px=cs,pz=-sn;   /* across the stream: its heading turned a right angle */
+   const y=Math.max(H(K.x+px*K.span/2,K.z+pz*K.span/2),H(K.x-px*K.span/2,K.z-pz*K.span/2),WORLD.water(K.x,K.z)+.4);
+   if(K.kind==='footbridge'){put(decks,K.x,y-.15,K.z,K.ry,K.span,.3,2.4);for(const s of [-1,1])put(walls,K.x+sn*s*1.1,y+.35,K.z+cs*s*1.1,K.ry,K.span,.7,.25);}
+   else{const o=K.kind==='bridge'?4:3.2;for(const s of [-1,1])put(walls,K.x+sn*s*o,y+.4,K.z+cs*s*o,K.ry,K.span,.8,.5);}
+   TAGS.child(SITE_TAG[St.id],{class:'infrastructure',kind:K.kind,key:C.id+'/'+K.kind+'/'+(K.at||K.road),at:[K.x,y,K.z],ry:K.ry,size:[K.span,2.4,1],
+    tags:{types:['infrastructure'],role:'crossing'},note:K.at==='pin'?'the footbridge '+St.name+'\'s point stands on':'where '+K.road+' crosses the stream'});}}
+ const G=new THREE.Group();G.name='channels '+St.id;G.position.set(ox,0,oz);
+ for(const [L,M] of [[walls,stoneM],[decks,deckM]]){if(!L.length)continue;const im=new THREE.InstancedMesh(box,M,L.length);L.forEach((m,i)=>im.setMatrixAt(i,m));im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;G.add(im);}   /* r128: no instance bounds; the walls run a few hundred metres */
+ if(G.children.length){if(HOST.shadow)HOST.shadow.cast(G);scene.add(G);GS.push(G);}}
+ window._siteChannels=GS;}
 S.ms=Math.round(performance.now()-t0);
 /* ---------------------------------------------------------------- the checks verify.py reads (each with its negative)
    plan: the baked plan made again here, in the browser, on the page's own land: the same hash (a stale bake fails)
@@ -357,6 +384,13 @@ function checks(neg){const R=[];
   const A2=TCS.tags?TCS.tags():null;if(A2&&A2.unknown)bad.push(A2.unknown+' unknown tag values in the tent camps');
   if(S.missing.length&&!neg)bad.push('no piece for '+S.missing.join(', '));
   R.push({name:'the sites drawn: cleared of flora, tagged, every piece the kit\'s',ok:!bad.length&&(X.length+VIL.length+TCG.length)>0,detail:bad.length?bad.join('; '):X.length+' camps, '+VIL.length+' villages, '+TCG.length+' tent camps, '+S.records+' buildings, tents and pens, '+S.pieces+' hedge and rail pieces, '+S.roads+' roads'});}
+ /* every stream through a site's core (KSITES.coreOf) is one of the site's channels, its design taking it in (48s channels());
+    the negative reads the plan with no channel taken in */
+ {const bad=[];let n=0,k=0;
+  for(const St of PLAN.sites){const SP=typeof SITE_SPEC!=='undefined'&&SITE_SPEC&&SITE_SPEC.sites?SITE_SPEC.sites[St.id]:null,ch=neg==='channels'?[]:(St.channels||[]);
+   const runs=typeof WORLD.streamsNear==='function'?WORLD.streamsNear(St.x,St.z,KSITES.coreOf(St,SP)):[];n+=runs.length;k+=ch.reduce((a,C)=>a+C.crossings.length,0);
+   for(const U of runs)if(!ch.some(C=>C.line===U.line))bad.push(St.id+': stream '+U.line+' crosses its core outside its design');}
+  R.push({name:'the sites: every stream through a site\'s core is one of its channels',ok:!bad.length,detail:bad.length?bad.slice(0,4).join('; '):(n?n+' streams through the sites\' cores, each a channel walled in stone ('+k+' crossings)':'no stream through a site\'s core')});}
  return R;}
 /* the pitched tent camps' checks (verify.py reads them as window._worldCamps.checks; each with its negative: 'plan' lays one
    tent on another, 'season' reads the season backwards): whole on the world's ground, its form (its formation's check, its marks

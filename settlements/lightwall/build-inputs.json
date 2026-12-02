@@ -119,7 +119,7 @@
     "core/water/51-core-water-kinds.js": "cbc0dce8cf09b7fe9bf84d1ac68b0c66d806825ecd54aea560c84a9ceb8ceff4",
     "core/water/ext/56-core-water-breakup.js": "30c6de1a8913f7fa59ac92cd40526eb148d683b02dc31b6b521a3a768a2926bb",
     "core/world/40-world-smooth.js": "e8c66b277bbf6c21e2c677b4506b5ef5a14448281fec08f2e7e4f487f137b116",
-    "core/world/41-world-fields.js": "17d3f9c8e3453a88ffe581a67462a383e724306b771b8c89d6193de14a30bfca",
+    "core/world/41-world-fields.js": "10ead64662bd1d340adc4a8afffa377ba90088218e8e7df4e42c503bb654fcad",
     "core/world/42-world-roads.js": "84d1f55b68f2dbf570b0a95ea1146d4cec0f23e1933b9abac925ec62679928a6",
     "core/world/42b-world-bridges.js": "7ae6820d9836875b6209f5f490496ebd0ded627eb555bb9e0ac2ccf56129a785",
     "core/world/43-world-relief.js": "cfee26708b5726657518bf9b78155b6bbf7f401ca0673dfed3f18cc6d7e60d97",
@@ -435,17 +435,17 @@
     "openworld/xanadu-oidong-highrift/data/elev.png": "895a545a3f05621f09b488f987ddeb7803d9876cf37d63a73e0f4a91aac4c48a",
     "openworld/xanadu-oidong-highrift/data/mask.png": "958b1f3f1f105f64a3dcf4a94618b008dc0df7108f1d0e819a0ec7c99469590a",
     "openworld/xanadu-oidong-highrift/data/rain.png": "5a5536181f48af50b78319030dc71fdc49666284e62e6b1385b8e700d686bdc7",
-    "openworld/xanadu-oidong-highrift/data/region.json": "1f4aaf5e94bd06f53c191cdc5e849c15a7ce3c126356eef7cbeeb0e4f6db0f93",
+    "openworld/xanadu-oidong-highrift/data/region.json": "e616f248a598065ff2e99ee7d0a6fce61287495300206d5f2a8fe28b55d010b2",
     "openworld/xanadu-oidong-highrift/data/scarpl.png": "99b2a9926daf1232284c62153cb1b60e7831c726e298482bb849e8042baa49cd",
     "openworld/xanadu-oidong-highrift/data/scarpu.png": "a6220b6a4c3294d49469a8845f1adabf28fc83d4ce68bbf09f1b89e5bb7b988e",
     "openworld/xanadu-oidong-highrift/data/scarpw.png": "53d909fc30a2c486da6ffa1eb59dc4e9973f84ac195e7730b4c3f9fc600db369",
     "openworld/xanadu-oidong-highrift/data/temp.png": "356c71c1f1cf3ab530a3f81e0d092137df6780e37dc3473d610e60fba78c9584",
     "openworld/xanadu-oidong-highrift/data/wlev.png": "0db6aabf2d776af4d7e3c69c28777f6b09a5d2096949d117cc5fab2110703842",
-    "openworld/xanadu-oidong-highrift/plan/sites.json": "1982cf8ffecbcf31d1fc23baf7d5b4e666fc9fddb1a07f74bfe13ca3afba4136",
+    "openworld/xanadu-oidong-highrift/plan/sites.json": "05cbeed83067e2631bbd8f63be9d244edeb5dd821afe001e9dc280a8e08200e3",
     "openworld/xanadu-oidong-highrift/src/43-world-xoh.js": "ffe53c5cfdb12bb07a03fdf3e3f6bb8c18e76962605d6e8866b3cdc52875ba24",
     "openworld/xanadu-oidong-highrift/src/44-world-landforms.js": "5c78fff2d3d5cd77f19c993306180676b6c483afdd0905003ec02fb7a3486fc1",
     "openworld/xanadu-oidong-highrift/src/47g-site-gihon-landing.js": "28131bd7a4426cb082e07c71f7aa697c75f347f4eba2fee0dcc4d52e84f0ad45",
-    "openworld/xanadu-oidong-highrift/src/48-world-site.js": "58df4072d552b05b2c47b1690a666976ca8d69c438e7b440e2c0c00de1d19151",
+    "openworld/xanadu-oidong-highrift/src/48-world-site.js": "e6f7ff6a4918254d0b088df6baa5f20e951b13c024efac85c00ab674a582e83f",
     "settlements/lightwall/KNOWN_ISSUES.md": "fcd5bbc6aa34c4e0e6154816a5e0055fc83021b8dd96fe1291c2c0e56fc76e22",
     "settlements/lightwall/PORT.md": "ce22c18ba74545c17d67c599f13718c571084117bd9d50a91a64bcdac5b733e8",
     "settlements/lightwall/build.py": "37f174f5ef4c503a64a40f831e9745e8db10399a80cb6c05cd0e563fba5fa914",
@@ -631,24 +631,24 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/lightwall/build-manifest-town.json": "222859c8efefcf2cd2e06912e023091b1229c1f3962542a12b7fe1046b8d5654",
-    "settlements/lightwall/dist/lightwall.html": "4ab11922cf2178f21ce498a7057f7ddfbe8010fc322b0be9bf708a69988ac00d",
+    "settlements/lightwall/build-manifest-town.json": "9d3a40d08bbba0aa5e8c82b28f7fa92f1a5a9f0acc546df9b52332671ce53c8c",
+    "settlements/lightwall/dist/lightwall.html": "efd233e6fb71340c1f7e9aa1c9679e8921aeca6cb59ada4685dd59ec7fc1c0d3",
     "settlements/lightwall/dist/lightwall.tex.catalog-furniture.js": "dc40e2e567558c29f19f45d53447e8625fe86e0f53b9176313e276a26bd01698",
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
     "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/41w-lw-world-ground.js": "02dc12f77af357bad2a96a0b94b74398d6f20c41b2411c2b7d519dbeb650f00a"
+    "settlements/lightwall/gen/41w-lw-world-ground.js": "1691c0f8c8e6bc6a147e80df1b446f38538a0085116529c561cdfd1a1655c7ca"
    },
    "outputs_raw": {
-    "settlements/lightwall/build-manifest-town.json": "222859c8efefcf2cd2e06912e023091b1229c1f3962542a12b7fe1046b8d5654",
-    "settlements/lightwall/dist/lightwall.html": "4ab11922cf2178f21ce498a7057f7ddfbe8010fc322b0be9bf708a69988ac00d",
+    "settlements/lightwall/build-manifest-town.json": "9d3a40d08bbba0aa5e8c82b28f7fa92f1a5a9f0acc546df9b52332671ce53c8c",
+    "settlements/lightwall/dist/lightwall.html": "efd233e6fb71340c1f7e9aa1c9679e8921aeca6cb59ada4685dd59ec7fc1c0d3",
     "settlements/lightwall/dist/lightwall.tex.catalog-furniture.js": "dc40e2e567558c29f19f45d53447e8625fe86e0f53b9176313e276a26bd01698",
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
     "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/41w-lw-world-ground.js": "02dc12f77af357bad2a96a0b94b74398d6f20c41b2411c2b7d519dbeb650f00a"
+    "settlements/lightwall/gen/41w-lw-world-ground.js": "1691c0f8c8e6bc6a147e80df1b446f38538a0085116529c561cdfd1a1655c7ca"
    }
   }
  }

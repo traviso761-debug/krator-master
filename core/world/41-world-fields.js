@@ -593,6 +593,18 @@ W.streamWaterLine=function(pc,step){step=step==null?8:step;const Ln=STLN[pc.line
 // probe or a test: the page keeps only its segments)
 W.streams=()=>{const out=[];if(M.streams&&M.streams.lines){let i=0;streamCurves(M.streams,(L,P,Q)=>{out.push({wet:STLN[i]?STLN[i].wet?1:0:L.w,end:L.e,pts:P,verts:Q});i++;});}return out;};
 W.streamAt=(x,z)=>{if(!STHASH)return null;const c=streamAt(x,z,H(x,z,150,null,true,true),styleAt(x,z),STW);return c.d<1e9?Object.assign({},c):null;};
+/* the streams' runs within r of (x, z), from the carved segments (what a site's design takes in: core/world 48s channels):
+   [{line, wet, pts: [[x, z, bed]...]}], one run per stretch of a line whose segments come within r, in the lines' order */
+W.streamsNear=(x,z,r)=>{const out=[];if(!STHASH)return out;const keep=new Set();
+ for(let iz=Math.floor((z-r)/STCELL)-STG.z0;iz<=Math.floor((z+r)/STCELL)-STG.z0;iz++)for(let ix=Math.floor((x-r)/STCELL)-STG.x0;ix<=Math.floor((x+r)/STCELL)-STG.x0;ix++){
+  if(ix<0||iz<0||ix>=STG.nx||iz>=STG.nz)continue;const c=iz*STG.nx+ix;
+  for(let i=STHASH[c];i<STHASH[c+1];i++){const s=STIDX[i];if(keep.has(s))continue;const o=s*9,ax=STSEG[o],az=STSEG[o+1],dx=STSEG[o+2]-ax,dz=STSEG[o+3]-az,l2=dx*dx+dz*dz;
+   let t=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;if(Math.hypot(ax+dx*t-x,az+dz*t-z)<=r)keep.add(s);}}
+ const segs=[...keep].sort((a,b)=>a-b);let li=0,run=null,last=-2;
+ for(const s of segs){while(li<STLN.length-1&&STLN[li].s0+STLN[li].n<=s)li++;const o=s*9;
+  if(!run||run.line!==li||s!==last+1){run={line:li,wet:0,pts:[[STSEG[o],STSEG[o+1],STSEG[o+6]]]};out.push(run);}
+  run.pts.push([STSEG[o+2],STSEG[o+3],STSEG[o+7]]);if(STSEG[o+8])run.wet=1;last=s;}
+ return out;};
 // the flow surface at (x,z), for the streams' bake (core/world/bake_streams.py): out {h: the land as drawn down to 150 m
 // (its hills, ridges, benches, roughness and gullies, the channels carved; no streams, no finer detail), K: 0 land, 1 a
 // lake or the sea, 2 a channel or river's bed, 3 outside the region, rain: mm}. Traced on the land's large form alone, the

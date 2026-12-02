@@ -19,7 +19,9 @@ The checks, each with a negative:
   - the sites (core/world/88s-world-sites.js _sites.checks): the baked plan is the plan made again in the browser (the
     negative changes the world seed), every village whole, its buildings apart and on good ground, every road at its lane
     end (the negative stacks two buildings), every village cleared of flora, tagged and drawn with the kit's pieces (the
-    negative reads the world without the villages' clearing).
+    negative reads the world without the villages' clearing), every stream through a site's core one of its channels (the
+    negative reads the plan with none taken in); Lāiṭwāl's point dry or on the footbridge over its brook (the negative
+    'brook' reads it with no channel taken in), and a shot of the brook there (laitwal-brook.png).
   - the pitched camps (core/world 48w KWCAMPS, 88s; settlements/xanadu/WORKS-PLAN.md W2: _worldCamps.checks): each camp pitched whole on the
     world's ground, its form (the Tears' ring: one gate, the gold room, the sluices in the bed; the caravan's laager: its wagons and
     the escort's ring), pitched in its season and struck out of it, with the negatives `plan` and `season`; a camp whose site the
@@ -66,12 +68,16 @@ REGION = r"""(neg)=>{const R=[],M=WORLD_DATA.meta,bad=[],lines=[];
  R.push({name:'the region: each site where the cut put it, on dry land, its kit growing there',ok:!bad.length,detail:bad.length?bad.join('; '):lines.join('; ')});
  /* Lāiṭwāl (settlements/lightwall/PLAN.md, steps L0 and L5): on the bench, the great lake at its feet to the south, the north
     boundary fault's wall rising behind it (Opal Valley grows no kit here yet: KNOWN_ISSUES.md). The negative reads it 40 km out
-    in the lake's middle */
+    in the lake's middle. Its point stands dry, or over a stream its design has taken in (the owner, 2026-12-01: "we should be
+    able to have streams on sites if they are integrated into the design"): on the footbridge of one of its channels (core/world
+    48s channels(), KSITES.channelAt). The negative 'brook' reads it with no channel taken in: the brook there is water again */
  {const S=(M.sites||[]).find(s=>s.id==='slaitwal0001');if(!S)R.push({name:'Lāiṭwāl on its bench under the wall, the lake at its feet',ok:false,detail:'no site slaitwal0001'});
-  else{const x=S.x,z=S.z+(neg==='site'?14000:0),dry=WORLD.at(x,z).depth<0,h=WORLD.H(x,z);let lake=null;for(let d=500;d<=8000&&lake==null;d+=250){const B=WORLD.at(x,z+d);if(B.depth>0)lake=d;}
+  else{const x=S.x,z=S.z+(neg==='site'?14000:0),wet=!(WORLD.at(x,z).depth<0),h=WORLD.H(x,z);let lake=null;for(let d=500;d<=8000&&lake==null;d+=250){const B=WORLD.at(x,z+d);if(B.depth>0)lake=d;}
+   const CH=wet&&neg!=='brook'&&WORLD_DATA.sites?KSITES.channelAt(WORLD_DATA.sites,x,z):null,onBridge=!!(CH&&CH.site==='slaitwal0001'&&CH.crossing&&CH.crossing.at==='pin'),dry=!wet||onBridge;
    const wall=Math.max(...[3000,6000,9000].map(d=>WORLD.H(x,z-d)))-h;
    R.push({name:'Lāiṭwāl on its bench under the wall, the lake at its feet',ok:S.px===1028&&S.py===1653&&dry&&lake!=null&&wall>1500,
-    detail:'px '+S.px+','+S.py+', ground '+Math.round(h)+' m'+(dry?' (dry)':' (in water)')+', the lake '+(lake==null?'not within 8 km south':(lake/1000).toFixed(2)+' km south')+', the wall '+Math.round(wall)+' m higher within 9 km north'});}}
+    detail:'px '+S.px+','+S.py+', ground '+Math.round(h)+' m'+(!wet?' (dry)':onBridge?' (on the footbridge over its brook: '+CH.channel.id+', '+(2*CH.channel.hw).toFixed(1)+' m of water walled in stone '+(2*CH.channel.bank).toFixed(1)+' m apart, '+CH.channel.crossings.length+' crossings)':' (in water'+(neg==='brook'?', no channel taken in':'')+')')+
+     ', the lake '+(lake==null?'not within 8 km south':(lake/1000).toFixed(2)+' km south')+', the wall '+Math.round(wall)+' m higher within 9 km north'});}}
  /* the lake's small islands (src/44): each stands over its lake at its centre, the lake goes on round it (1.9 radii out,
     four ways), and the Pleasure Dome's isle is the Erewhon page's island (its ISLAND_C, 70,-613 m from the page's centre
     on Erehwon's pin). The negative reads each island 3 km out toward the lake's middle (px 810,1499.5), in open water: every
@@ -341,19 +347,29 @@ async def run(a):
                 if say(r): fails.append(r['name'])
             await VW.negatives(pg, has, fails)   # the world's negatives, each must fail (core/world verify_world.py; S3-26)
             print('--- the region ---')
-            for neg in (None, 'site', 'landforms'):
+            for neg in (None, 'site', 'landforms', 'brook'):
                 for r in await pg.evaluate(REGION, neg):
                     # a negative is judged on the check it breaks: the site's on the region (and Gihon's: its Landing read
-                    # without the south bank), the stamp's on the islands
-                    if neg and (neg == 'landforms') != ('islands' in r['name']):
+                    # without the south bank), the stamp's on the islands, the brook's (no channel taken in) on Lāiṭwāl
+                    if neg == 'brook' and 'Lāiṭwāl' not in r['name']:
+                        continue
+                    if neg in ('site', 'landforms') and (neg == 'landforms') != ('islands' in r['name']):
                         continue
                     if say(r, neg): fails.append(('negative ' + neg + ' ' if neg else '') + r['name'])
             print('--- the sites (core/world 48s, 88s: the baked plan) ---')
             for r in await pg.evaluate('_sites.checks()'):
                 if say(r): fails.append(r['name'])
-            for neg, key in (('plan', 'the baked plan'), ('ground', "on the world's ground"), ('clear', 'cleared of flora')):
+            for neg, key in (('plan', 'the baked plan'), ('ground', "on the world's ground"), ('clear', 'cleared of flora'), ('channels', 'every stream through')):
                 r = [x for x in await pg.evaluate('_sites.checks(%r)' % neg) if key in x['name']][0]
                 if say(r, neg): fails.append('negative ' + neg)
+            # Lāiṭwāl's brook through the town's point, walled in stone, its footbridge (core/world 48s channels, 88s): a shot
+            S0 = await pg.evaluate("(()=>{const S=(WORLD_DATA.meta.sites||[]).find(s=>s.id==='slaitwal0001');return S?[S.x,S.z]:null;})()")
+            if S0:
+                await pg.evaluate("([x,z])=>{CAM.st.walk=false;CAM.setView(x+26,z+20,10,.9,-.3);CAM.lookAt(x,WORLD.H(x,z)+1,z);_api.settle(120000);}", S0)
+                await pg.wait_for_timeout(1500)
+                out = os.path.join(a.out, 'laitwal-brook.png')
+                await V.shot(out, view='laitwal-brook')
+                print('view laitwal-brook: ' + out)
             # the pitched camps (core/world 48w KWCAMPS, 88s; settlements/xanadu/WORKS-PLAN.md W2): baked or planned at load, each with its negatives
             print('--- the pitched camps (core/world 48w KWCAMPS, 88s: core/camp) ---')
             for r in await pg.evaluate('_worldCamps.checks()'):
