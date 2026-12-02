@@ -20,8 +20,14 @@ AD.WX=adWx(AD.PX[0]);AD.WZ=adWz(AD.PX[1]);   /* the page's origin in world metre
 const AD_P=(u,v)=>[v,-u];
 const adSm=(a,b,x)=>{let t=(x-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
 // ---------------------------------------------------------------- the cove's headlands (world metres)
-const AD_ARMS=[{id:'lf_azure_cove_west',x:adWx(845.91),z:adWz(1508.568),r:220,crest:-490},
- {id:'lf_azure_cove_east',x:adWx(846.24),z:adWz(1508.568),r:220,crest:-486}];
+// AD_HEAD: the cove's head, the scarp's toe on the 1:1 waterline of the long isle's south shore (the isle page's origin, its
+// targets/isle/89z-rows.js), on the current scale model's cut (2026-12-01, the owner: "Move to the new isle"): the column whose
+// ground north of the shore best matches the 2026-11-16 site's (u 0-600 m, v -170..300 m: 9.9 m rms), 6.0 px north and 1.0 px
+// west of the 11-16 head (846.075, 1508.493). The two headlands keep edit_517_azure.py's offsets from the head (330 m either
+// side, 150 m out), so their records are px 844.91 and 845.24, py 1502.568
+const AD_HEAD=[845.075,1502.493];
+const AD_ARMS=[{id:'lf_azure_cove_west',x:adWx(AD_HEAD[0]-.165),z:adWz(AD_HEAD[1]+.075),r:220,crest:-490},
+ {id:'lf_azure_cove_east',x:adWx(AD_HEAD[0]+.165),z:adWz(AD_HEAD[1]+.075),r:220,crest:-486}];
 WORLD.landHook=(x,z,h)=>{for(const L of AD_ARMS){const d=Math.hypot(x-L.x,z-L.z);if(d>=L.r*1.8*1.15)continue;   /* 41l: the first record in reach stamps */
   const u=d/L.r;if(u>=1.8)return h;const rise=L.crest-AD.LAKE,cap=1-adSm(.15,1,u),t=AD.LAKE+rise*cap-8*adSm(1,1.6,u);return Math.max(h,h+(t-h)*(1-adSm(1.3,1.8,u)));}
  return h;};
@@ -65,12 +71,16 @@ function adZigzag(id,uTop,vc,yTop,yFoot,n,S){const r=(yTop-yFoot)/n,L=qnStairPla
 // by the relay lamp by the Dream Road's first chorten (on the isle's page), which the Hall of Dreaming's lantern roof sees. In
 // scale-model px and metres over the lake, the same on every page: each page places its own end against these and its verify
 // checks both sight lines over the 1:1 ground. The Dream Road runs straight from the monastery's back gate (the isle page's u
-// 484 on its axis) to the summit's crest; its first chorten 1 km up on the east side, the relay opposite it on the west.
-const AD_SIGNAL=(function(){const S=[845.05,1504.35],G=[846.075,1508.493-484/2000],dx=S[0]-G[0],dy=S[1]-G[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
+// 484 on its axis) to the summit's crest, 4.7 km and 13 degrees west of north; its first chorten 850 m up on the east side, the
+// relay opposite it on the west. On the current model's isle (2026-12-01) the summit is the crown of the isle's flat top that the
+// relay sees: 844.545, 1499.98, +303.4 m (the top's highest crown, 843.52, 1499.94, is 0.9 m higher but 1.0 km further west,
+// and no relay on the road sees a lamp there over the top); 850 m up, the relay sees the Watch with 5.9 m to spare and the
+// Hall's lantern roof with 3.5 m (1 km up it would not see the Hall)
+const AD_SIGNAL=(function(){const S=[844.545,1499.98],G=[AD_HEAD[0],AD_HEAD[1]-484/2000],dx=S[0]-G[0],dy=S[1]-G[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
   px=-uy,py=ux,on=(s,off)=>[G[0]+(ux*s+px*off)/2000,G[1]+(uy*s+py*off)/2000];
- return{summit:S,gate:G,len:L*2000,dir:[ux,uy],ry:Math.atan2(px,py),on,chorten:on(1000,9),relay:on(1000,-9),
-  watch:[845.05-76.2/2000,1504.35+13.8/2000,322.4],   /* the Station Watch's lamp: its tower's roof (89qc), the summit page's (-76.2, 13.8) */
-  hall:[846.075,1508.493-440.4/2000,138.0]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13: the terrace 125.0 on the region cut through core/world's fields of 2026-12-01, 120.5 when this was written) */
+ return{summit:S,gate:G,len:L*2000,dir:[ux,uy],ry:Math.atan2(px,py),on,at:850,chorten:on(850,9),relay:on(850,-9),
+  watch:[S[0]-76.2/2000,S[1]+13.8/2000,317.4],   /* the Station Watch's lamp: its tower's roof (89qc), the summit page's (-76.2, 13.8): its pad +301.5 and the lamp 15.9 m over it */
+  hall:[AD_HEAD[0],AD_HEAD[1]-440.4/2000,136.5]};})();   /* the Hall of Dreaming's lantern roof (89qa: its head, 24.4 m behind its centre; the terrace +13: the terrace 123.5 on the current model's cut through core/world's fields, 2026-12-01) */
 // the relay lamp's height over the lake: its pad's level (adPut's rule: its footprint turned to the road, plus 3 m) and the lamp
 function adRelayY(){const x=adWx(AD_SIGNAL.relay[0])-AD.WX,z=adWz(AD_SIGNAL.relay[1])-AD.WZ,D=VERN.defs.qb_ad_relay_lamp,b=adPadBox(D.fw,D.fd,AD_SIGNAL.ry);
  return adLevel(x-b[0],z-b[1],x+b[0],z+b[1])+AD_RELAY_LAMP_H;}
@@ -93,7 +103,7 @@ function adBioMask(x,z){const B=AD.BOX;if(x<B[0]+20||x>B[2]-20||z<B[1]+20||z>B[3
  for(const [k,w,P] of AD_WAYS)for(let i=0;i+1<P.length;i++)if(adSegD(x,z,P[i],P[i+1])<w/2+2)return 0;
  return h<12?.8:1;}
 // The fields as the biome reads them (biomes/xanadu 55's zones): 'upland' is the vale's mountain flank, and its forest, parkland and
-// shore all fade out above upland .22, so the isle (a low island, +308 m at its crest) reads as lowland throughout (its height
+// shore all fade out above upland .22, so the isle (a low island, +305 m at its crest) reads as lowland throughout (its height
 // over 5 km); 'wet' sets forest (over .64, full at .78) against open parkland (under .80, full at .62), so a slow noise over 600 m
 // gives the isle woods with glades in them, and the shore's band is wetter still
 const AD_WOODN=KRELIEF.noise(34158);

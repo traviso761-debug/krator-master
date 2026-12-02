@@ -1,9 +1,9 @@
 // ================================================================= GRĒṬ-ĀIL — the isle's site: the cove, the terraces, the places
 // settlements/azure-dream/PLAN.md sections 1 and 4. The page's origin is the cove's head on the 1:1 waterline, scale-model px
-// 846.075, 1508.493 (AD_SITE, 89z-rows.js; tools/scale-model/edit_517_azure.report.json); x east, z south (the lake), y 0 the
+// 845.075, 1502.493 (AD_SITE, 89z-rows.js; AD_HEAD, 89zaa: the current model's isle); x east, z south (the lake), y 0 the
 // lake's level (-520 m). The plan's frame (u up the slope from the cove's head, due north; v east along the shore) is
-// AD_P(u, v) = [v, -u]. At 1:1 the isle's south shore here is a flat half drowned, about 400 m wide, under a steep scarp;
-// the cove's head is the scarp's toe. The ground, the pads and the placement are src/89zaa-ad-ground.js's.
+// AD_P(u, v) = [v, -u]. At 1:1 the isle's south shore here runs straight east and west under a scarp, a drowned shelf 5-8 m
+// deep before it and low flats west of it; the cove's head is the scarp's toe. The ground, the pads and the placement are src/89zaa-ad-ground.js's.
 //   the terraces the upper precinct's four on the slope above the scarp (the gate court, the monastery, the Lotus Garden, the
 //                Hall), each one level, and a pad under every building of the ward and the wharf
 //   the places   AD_PLACE: every building as a record {key, x, z, ry, o: {v, y, ...}, kind, id}, placed by 90ae
@@ -93,8 +93,8 @@ const AD_WALLS=[];
 for(const W of AD_WALLS){const L=Math.hypot(W.b[0]-W.a[0],W.b[1]-W.a[1]),m=[(W.a[0]+W.b[0])/2,(W.a[1]+W.b[1])/2];
  AD_PLACE.push({key:'qb_wall',x:m[0],z:m[1],ry:W.face,o:{v:1,len:L,y:W.y},kind:'wall',id:'wall:'+m[0].toFixed(0)+','+m[1].toFixed(0),h:5});}
 // the Dream Road: out of the back gate and straight up the isle to the summit (AD_SIGNAL, 89zaa), to the near ground's edge;
-// its first chorten 1 km up, and opposite it the relay lamp that answers the Station Watch (PLAN.md Q15)
-const AD_DREAM=(function(){const s1=(-AD.BOX[1]-30-484)/-AD_SIGNAL.dir[1];
+// its first chorten 850 m up (AD_SIGNAL.at), and opposite it the relay lamp that answers the Station Watch (PLAN.md Q15)
+const AD_DREAM=(function(){const s1=Math.min((-AD.BOX[1]-30-484)/-AD_SIGNAL.dir[1],(AD.BOX[2]-30)/Math.abs(AD_SIGNAL.dir[0]));   /* to the near ground's north edge, or its side */
  const c=adPx(AD_SIGNAL.chorten),r=adPx(AD_SIGNAL.relay);
  adAt('qb_chorten',c[0],c[1],AD_SIGNAL.ry+Math.PI,{v:1},'way','dream-road-chorten:1',true);
  const R=adAt('qb_ad_relay_lamp',r[0],r[1],AD_SIGNAL.ry,{},'sacred','relay-lamp',true);

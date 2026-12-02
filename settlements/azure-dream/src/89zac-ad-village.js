@@ -28,7 +28,7 @@ function adShore(x,z){let best=null;for(let i=0;i<32;i++){const a=i/32*2*Math.PI
  return best;}
 function adVillage(V){const B=AD.BOX,sh=adShore(0,0);if(!sh)return{error:'no water within 600 m of '+V.id};
  /* the coast's run toward the monastery: of the two along the shore, the one nearer the cove's head */
- const m=adPx([846.075,1508.493]),px=-sh.dz,pz=sh.dx,s=(m[0]*px+m[1]*pz)>0?1:-1,link={x:px*s*260,z:pz*s*260};
+ const m=adPx(AD_HEAD),px=-sh.dz,pz=sh.dx,s=(m[0]*px+m[1]*pz)>0?1:-1,link={x:px*s*260,z:pz*s*260};
  const ok=(x,z)=>{if(x<B[0]+60||x>B[2]-60||z<B[1]+60||z>B[3]-60)return false;const h=adBase(x,z);if(h<1.5)return false;
   return Math.max(Math.abs(adBase(x+3,z)-adBase(x-3,z)),Math.abs(adBase(x,z+3)-adBase(x,z-3)))/6<=AD_VILLAGE_ROW.slopeMax;};
  const v=KHAMLET.village({id:V.id,world:34160,culture:AD_VILLAGE_ROW,focus:'fishing',site:{x:0,z:0},link,resource:{x:sh.x,z:sh.z,workers:999},

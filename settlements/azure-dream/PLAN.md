@@ -107,9 +107,16 @@ cells' Catmull-Rom, which put the waterline at py 1508.70:
 - above the toe: +4 m at 25 m in, +17 at 75, +34 at 125, **+58 at 150** (the scarp's steepest stretch, about 100 %), +73 at
   200, +95 at 300, +121 at 400, +131 at 500, +144 at 600.
 
+**Moved onto the current model's isle (2026-12-01, the owner: "Move to the new isle").** On the re-run scale model (Stage 8)
+the long isle is thinner and lies further north; `region/data` is its cut, and the cove's head moved to **px 845.075,
+1502.493**, the south shore's column whose ground matches the measures above best (+7 at 25 m in, +15 at 50, +37 at 100, +60
+at 150, +80 at 200, +104 at 300, +121 at 400, +136 at 500, +154 at 600; a drowned shelf 5-8 m deep before the toe, low flats
+west of it). The summit, the villages and the signal line moved with it (KNOWN_ISSUES.md, "The cove's records").
+
 **The frame.** The sheets and the page use the cove's frame:
-- The origin is the cove's head at the scarp's toe, **px 846.075, 1508.493** (`edit_517_azure.report.json`).
-- u runs inland and uphill, due north (the shore here runs along row 1508, east and west).
+- The origin is the cove's head at the scarp's toe, **px 845.075, 1502.493** on the current model (846.075, 1508.493 on the
+  11-16 cut of `edit_517_azure.report.json`, which the sheets in `floors/` were drawn on).
+- u runs inland and uphill, due north (the shore here runs east and west).
 - v runs along the shore, positive toward the isle's east tip.
 - Metres. u < 0 is the lake.
 
@@ -502,8 +509,9 @@ on every new record before it goes on a sheet.
 ## 8. The fishing villages
 
 West End, North Shore and East End are **`core/hamlet` fishing villages** (`KHAMLET.village`), placed with what they
-work (built 2026-11-16 as three pages: `src/89zac-ad-village.js`; at 1:1 they stand at px 834.5, 1503.5, 849.7, 1501.3 and
-851.5, 1508.8, the gentle shores nearest the first pins):
+work (built 2026-11-16 as three pages: `src/89zac-ad-village.js`; at 1:1 they stood at px 834.5, 1503.5, 849.7, 1501.3 and
+851.5, 1508.8, the gentle shores nearest the first pins; on the current model's isle, 2026-12-01, at 834.72, 1498.14, 851.48,
+1499.2 and 856.16, 1501.75, East End now on the east tip):
 - the shore and its shallows;
 - the dawn-redwood woods for the boats;
 - East End's meadows for the Order's herds.

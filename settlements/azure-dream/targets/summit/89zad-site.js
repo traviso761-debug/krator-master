@@ -1,7 +1,7 @@
 // ================================================================= GRĒṬ-ĀIL — the summit's site: the High Kora and its places
-// settlements/azure-dream/PLAN.md section 4e. The page's origin is the crest of the isle's dome (AD_SITE, 89z-rows.js), +308 m
-// over the lake; x east, z south, y 0 the lake's level (-520 m), as on the isle's page. At 1:1 the dome is broad and nearly flat
-// here: the ground 260 m out lies within 8 m of the crest all round. The ground, the pads and the placement are
+// settlements/azure-dream/PLAN.md section 4e. The page's origin is the crest of the isle's top (AD_SITE, 89z-rows.js), +303 m
+// over the lake; x east, z south, y 0 the lake's level (-520 m), as on the isle's page. At 1:1 the top is broad and nearly flat
+// here: the ground 260 m out lies within 7 m of the crest all round. The ground, the pads and the placement are
 // src/89zaa-ad-ground.js's.
 //   the summit     the Summit Chorten (qb_chorten, the large) on the crest, the isle's one gilt crown seen from every shore;
 //                  the great wheel's house (qb_great_wheel) north of it across a paved court; the Station Watch
@@ -10,11 +10,11 @@
 //                  (qb_hostel) east, for the Station's festival
 //   the High Kora  a ring 260 m out (1.6 km round), sixteen wheel houses (qb_wheel_house) on its inner side, each open onto it;
 //                  the Dream Road meets it between two of them, its chorten (the eighth) beside the meeting
-//   the Dream Road from the monastery's back gate (the isle page's u 484 on its axis, 9 km down the isle) to the summit's court
+//   the Dream Road from the monastery's back gate (the isle page's u 484 on its axis, 4.7 km down the isle) to the summit's court
 // Nothing here draws. [G data]: no THREE, no DOM.
 reseed(34151);
-// the Dream Road's line: toward the monastery's back gate (scale-model px 846.075, 1508.493 less the isle page's u 484)
-const AD_ROAD=(function(){const gx=adWx(846.075)-AD.WX,gz=adWz(1508.493-484/2000)-AD.WZ,L=Math.hypot(gx,gz),dx=gx/L,dz=gz/L,B=AD.BOX;
+// the Dream Road's line: toward the monastery's back gate (AD_SIGNAL.gate, 89zaa: the cove's head less the isle page's u 484)
+const AD_ROAD=(function(){const gx=adWx(AD_SIGNAL.gate[0])-AD.WX,gz=adWz(AD_SIGNAL.gate[1])-AD.WZ,L=Math.hypot(gx,gz),dx=gx/L,dz=gz/L,B=AD.BOX;
  const end=Math.min((B[2]-20)/Math.abs(dx),(B[3]-20)/Math.abs(dz));return{dx,dz,L,end,ang:Math.atan2(dx,dz),at:s=>[dx*s,dz*s]};})();
 // ---------------------------------------------------------------- the summit
 adAt('qb_chorten',0,0,0,{v:2,scale:2},'sacred','summit-chorten',true);   /* the kit's large chorten at twice its size: about 40 m to the crown, over the great wheel's house (28 m) */

@@ -6,17 +6,22 @@ The page's first pass (2026-11-16, the owner: "build the page next"). What it do
       page reads its fields from `core/world/41-world-fields.js`, but `src/89zaa-ad-ground.js` still stamps the two headland
       records (`lf_azure_cove_west`, `lf_azure_cove_east`) through `WORLD.landHook` with a copy of 41l's island profile, without
       its waterline's noise wobble. Next: take `core/world/41l-world-landforms.js` with the records, and delete the page's copy.
-- [ ] **The region cut came from the scale-model line**, with edit 517 and `tools/scale-model/edit_517_azure.py` applied on a
-      scratch copy (`region/source` holds its inputs: the Xanadu regions dump with the site's box added, no settlements).
-      Re-cut it when the scale-model line lands the cove's records (the cut does not carry landforms today).
-      **The pages stand on that cut, not on the current model (Stage 8 round 5, 2026-12-01).** Stage 8 step 18 (b36dc066d)
-      re-cut `region/data` on the re-run model, where the long isle is no longer where the pages are pinned: the shore cell
-      846,1508 (189.6 m over the lake in edit_517_azure.report.json) is under the lake, the summit's pin 845.05,1504.35 stands
-      at -542 m (22 m under the lake; +308 m over it before), the lake's south shore moved about 16 km north into mountains
-      (+1,280 m over the lake at 846,1513) and land fills the north channel at py 1498-1502. Every page failed on it
-      (summit-crest, the villages' "no dry flat ground" and "no water within 600 m", the isle's Terrace stairs empty).
-      `region/data` is restored to the cut before b36dc066d until the owner says where the isle and the monastery are on the
-      current model (then re-site the pins, re-run edit_517_azure.py on that model and re-cut).
+- [ ] **The cove's records are not in the scale model.** `region/data` is the current model's cut (settled 2026-12-01, the
+      owner: "Move to the new isle"): `tools/scale-model/extract_region.py` on `tools/scale-model/model/data` with `region/source`
+      (`--upsample 8`), the same rasters as Stage 8 step 18's re-cut (b36dc066d); its frame names the canvas (`map` 5.1). On it
+      the long isle is thinner and further north than on the 2026-11-16 cut the pages were first pinned on (edit_517_azure.py's),
+      so every pin moved onto it, by the new cut's heights at 1:1 (core/world's fields, read in node), not by a constant:
+      - the cove's head (`AD_HEAD`, the isle page's origin) 846.075,1508.493 -> **845.075,1502.493**: the south shore's column
+        whose ground north of the waterline best matches the old site's (u 0-600, v -170..300 m: 9.9 m rms); the terraces 76,
+        95, 108 and 123.5 m (81.5, 101.5, 113.5, 125 before), the Stair's rise 36 m, the cove 5-8 m deep 60-160 m out;
+      - the headlands keep their offsets from the head: 844.91 and 845.24, py 1502.568 (845.91, 846.24, 1508.568 before);
+      - the summit 845.05,1504.35 -> **844.545,1499.98** (+303.4 m): a crown of the isle's flat top, 0.9 m under its highest
+        (843.52,1499.94, +304.3), which no relay on the road sees over the top; the Dream Road 4.7 km (8.1 km before), 13
+        degrees west of north (15 before); the relay lamp and the first chorten 850 m up it (1 km before: from there the relay
+        would not see the Hall's lantern roof); `AD_SIGNAL.hall` +136.5, `AD_SIGNAL.watch` +317.4;
+      - the villages: see below.
+      `edit_517_azure.py` and its report still name the 11-16 head and records: the scale-model session's queue (PLAN.md AD1b)
+      takes the new pins and the cove's two records; the model has no settlement pin for Grēṭ-Āil or its villages yet.
 - [ ] **Stand-ins among the buildings.** The Hall of Fasting is the grammarians' college (`qb_college`); the refectory and the
       dream-keepers' house are pilgrims' hostels (`qb_hostel`); the dairy is two workshops; the Lotus Garden is two Xanadu
       gardens (`xa_garden`) without its four still lotus ponds; the net loft is a Xanadu warehouse.
@@ -52,14 +57,17 @@ The page's first pass (2026-11-16, the owner: "build the page next"). What it do
 - [ ] **The Dream Road is on the pages at its two ends only:** its first 1.5 km out of the back gate (the isle's page, with its
       first chorten and the relay lamp) and its last 800 m (the summit's page, with the chorten at the kora). Its other six
       chortens and the Quiet Walk are on neither page. The signal line (the Station Watch, the relay, the Hall's lantern roof:
-      `AD_SIGNAL`, `src/89zaa`) clears the 1:1 ground by a metre or two only, so a re-cut of the region can break it:
+      `AD_SIGNAL`, `src/89zaa`) clears the 1:1 ground by a few metres only (3.5 m over the Hall's line, 5.9 m over the Watch's), so a re-cut of the region can break it:
       `verify.py`'s `signal-lamp` and `signal-relay` say so. No far form of the summit is drawn from the cove (the dome hides it
-      there), and the summit's page does not draw the monastery 9 km off.
-- [ ] **The fishing villages stand where the 1:1 shore allows, not on the plan's pins.** At 1:1 most of the isle's coast is steep;
-      a probe over the whole isle for ground dry and gentle 120 m round with the water near found 15 spots. West End is on the west
-      coast (834.5, 1503.5: the tip itself is low islets), North Shore on the north-east coast (849.7, 1501.3), and East End on the
-      south shore 5.4 km east of the cove (851.5, 1508.8): the true east end is a steep coast. The scale-model session's queue
-      holds the old pins. The fishers' hall is the Farmers' Guild's (`xa_guild_farm`, a stand-in). East End's meadow for the
+      there), and the summit's page does not draw the monastery 4.7 km off.
+- [ ] **The fishing villages stand where the 1:1 shore allows, not on the plan's pins.** At 1:1 most of the isle's coast is a
+      steep scarp; a probe of the current model's isle (20 m cells) for ground dry and gentle 120 m round (slope 0.2) with the
+      water within 450 m found gentle aprons 20-50 m up over the water near each end. West End is on the south-west coast below
+      the west tip (834.72, 1498.14; 834.5, 1503.5 on the 11-16 cut), North Shore on the north-east coast (851.48, 1499.2;
+      849.7, 1501.3), and East End on the east tip, as the plan has it (856.16, 1501.75; on the 11-16 cut the east end was steep
+      and it stood on the south shore at 851.5, 1508.8). The other choices the probe gave: a low flat on the north coast facing
+      Phēr (845.33, 1497.45, +5 m, smaller) for North Shore, the south shore 5.6 km east of the cove (847.87, 1503.27) for East
+      End. The scale-model session's queue holds the old pins. The fishers' hall is the Farmers' Guild's (`xa_guild_farm`, a stand-in). East End's meadow for the
       Order's herds has its corral and pens but no animals. The footpath round the isle is drawn only on each village's near
       ground.
 - [ ] **Not on the page:** the bay isle's Threshold Light, the people asleep in the

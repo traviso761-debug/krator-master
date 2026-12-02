@@ -3,7 +3,7 @@
 The head monastery of the Order of the Azure Dream, Qiblai's blue monastery (`LORE.md` §6.13), on the long isle in
 Erehwon's lake. It has a fishermonks' wharf in a cove facing Erehwon, a lower ward of pilgrims' hostels under a scarp, the
 Stair of Lowered Eyes up the scarp, and a walled precinct on four terraces climbing the slope. At the top is the Hall of
-Dreaming, where 256 sleepers wait for a dream. A second page, `dist/azure-dream-summit.html`, is the isle's summit 9 km up the
+Dreaming, where 256 sleepers wait for a dream. A second page, `dist/azure-dream-summit.html`, is the isle's summit 4.7 km up the
 Dream Road: the Summit Chorten, the great wheel, the Station Watch and the High Kora with its sixteen wheel houses. Three more are the isle's fishing villages, West End, North Shore and East End
 (`dist/azure-dream-west-end.html` and so on), laid out by core/hamlet. All five pages share `src/` and stand on the same 1:1
 ground. `PLAN.md` is the design and the owner's answers; `BLUEPRINT.md` explains the
@@ -48,10 +48,10 @@ The page reads the Qiblai and Xanadu texture packs and the Vale of Xanadu's (`bi
 | `targets/isle/90ai-ad-interiors.js` | every other building's ground storey walked into, on demand: Qiblai's lot-interiors host (its 90u) over this page's places, the kit's `qnShellOf`, `qnIxProgram`, `qnIxType` (kits/interiors' plans, the catalog's textured pieces: `kit.json` `interiors`, `furniture`, `interiorSets`), `qnIxWalk`; the great monastery's cell ranges on the monks' programme; `_adIx.walkIn()` |
 | `targets/isle/90aj-ad-great-rooms.js` | the great monastery's great rooms (Qiblai's 90t, its monastery part): the court and the flight to its gate in core/walk, the assembly hall (`qb_ix_assembly`) and the gate hall (`qb_ix_gatehall`) drawn, furnished and lit on demand, their doors unlocked; `_adGreat.walkIn()` |
 | `targets/isle/91z-views.js` | the isle's views and budgets |
-| `targets/summit/89z-rows.js` | the summit's page (`dist/azure-dream-summit.html`): `AD_SITE` the crest of the isle's dome, +308 m, 9 km up the Dream Road |
+| `targets/summit/89z-rows.js` | the summit's page (`dist/azure-dream-summit.html`): `AD_SITE` the crest of the isle's top, +303 m, 4.7 km up the Dream Road |
 | `targets/summit/89zad-site.js` | the summit's places: the Summit Chorten on the crest, the great wheel's house, the Station Watch, the pilgrims' shelter, the High Kora (a ring 260 m out with sixteen wheel houses), the Dream Road toward the monastery's back gate and its chorten at the kora |
 | `targets/summit/91z-views.js` | the summit's views and budgets |
 | `targets/west-end/`, `north-shore/`, `east-end/` | the three fishing villages (`dist/azure-dream-<name>.html`): each its site (probed on the 1:1 shore) and its people (250, 200, 150), its id and name the economy's record (`lk.great-isle-west` Wesṭ-Ēn, `-north` Nōṛ-Shōr, `-east` Īsṭ-Ēn), the village placed by `adVillage` |
 | `verify.py` | Xanadu's verify plus each page's invariants: the isle's `azure-laid`, `dream-cots`, `cove-water`, `terraces-climb`, `stair-climbs`, `hall-walk-in`, `lotus-ponds`, `lamps`, `signal-relay`, `night-schedule`, `orchards`, `interiors`, `walk-in-rooms`, `great-rooms`; the summit's `summit-laid`, `high-kora`, `summit-crest`, `signal-lamp`; each village's `village-laid`, `village-dry`, `village-clear`, `landing` (and East End's `herds`) |
-| `region/` | the scale model's cut round the cove (`data/`, by `tools/scale-model/extract_region.py` on the scale-model line with edit 517 and the cove applied; `source/` its inputs) |
+| `region/` | the scale model's cut round the cove (`data/`, by `tools/scale-model/extract_region.py --upsample 8` on the current model, `tools/scale-model/model/data`, 2026-12-01; `source/` its inputs) |
 | `export_records.py` | the built pages' records, terraces, ways, lake and axis profile to `floors/page-isle.json` and `floors/page-summit.json` (the shared harness); `azure_blueprint.py` draws sheets G, W, S and the section from them |

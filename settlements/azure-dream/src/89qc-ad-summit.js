@@ -6,7 +6,7 @@
 //   qb_ad_station_watch  the Station Watch: four monks keep the Station's passes and signal the monastery by lamp when it is
 //                        due. A blue-dressed cube of two storeys round a small court, a stair tower at its south-east corner
 //                        carrying a roof platform, and on it the signal lamp in a gilt cage (adLamp 'signal'), turned south
-//                        toward the monastery 9 km down the Dream Road
+//                        toward the monastery 4.7 km down the Dream Road
 function buildAdStationWatch(G,o){reseed(34131);const W=22,D=22,P=.7,hs=[3.2,3.0],wash=xC(xPick(XPAL.wash)),blue=xC(AD_BLUE),band=xC(AD_BAND),stone=xC(xPick(QSTONE)),
   g=xC(xPick(XPAL.gold)),red=xC(XPAL.red),dark=xC(0x3a2c22);
  vnReg('The Station Watch',0,0,13,P+16);

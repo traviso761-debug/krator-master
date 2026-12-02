@@ -10,8 +10,8 @@ const VIEWS=(function(){
  /* on the kora between two wheel houses, along it to the next but one */
  {const h=AD_KORA.houses[5],a=Math.atan2(h.x,h.z)+Math.PI/16,t=AD_KORA.houses[7];V['On the High Kora']=adEye(260*Math.sin(a),260*Math.cos(a),t.x*1.02,t.z*1.02,0);}
  V['The High Kora from above']=[0,C+520,420,0,C,0];
- /* the monastery down the isle, 9 km south-south-east, and Erehwon beyond the water */
- V['Toward the monastery']=[R.dx*40,C+24,R.dz*40,R.dx*9000,0,R.dz*9000];
- V['Toward Erehwon']=[0,C+30,60,adWx(841)-AD.WX,0,adWz(1517)-AD.WZ];
+ /* the monastery down the isle, 4.7 km south-south-east, and Erehwon (its scale-model pin, 841,1507.9) beyond the water */
+ V['Toward the monastery']=[R.dx*40,C+24,R.dz*40,R.dx*R.L,0,R.dz*R.L];
+ V['Toward Erehwon']=[0,C+30,60,adWx(841)-AD.WX,0,adWz(1507.9)-AD.WZ];
  return V;})();
 BUDGET.showcase={tris:16000000,calls:2400};BUDGET.cls.city=16000000;for(const k in TSTAT.by)BUDGET.type[k.split('/')[0]]='city';
