@@ -68,25 +68,24 @@ func _process(dt: float) -> bool:
 		t = 0.0
 		return false
 	if stage == 1:
-		# stand two metres in front of him, looking at him, and let the crowd draw him
-		var c: Dictionary = (sim.get("citizens") as Array)[ci]
-		var cp: Dictionary = sim.call("citizen_pos", c)
-		var hp: Vector2 = cp["pos"]
+		# stand two metres in front of him (his own figure: es_heroes.gd, the pc_rigo preset), looking at him
+		var heroes: Node = es.get("heroes")
+		var rigo_m: Node3D = (heroes.get("members") as Dictionary).get("rigo") if heroes != null else null
+		var hp3: Vector3 = rigo_m.call("feet") if rigo_m != null else Vector3.ZERO
+		var hp := Vector2(hp3.x, hp3.z)
+		var cp: Dictionary = {"outdoor": rigo_m != null and rigo_m.visible}
 		var w: CharacterBody3D = es.get("walker")
 		var stand := hp + Vector2(0.0, 2.0)
 		es.call("_place_walker", stand.x, stand.y)
 		es.call("_look_from", Vector3(stand.x, es.call("height_at", stand.x, stand.y) + 1.62, stand.y), Vector3(hp.x, es.call("height_at", hp.x, hp.y) + 1.3, hp.y))
 		t += dt
-		var rigo_e: Dictionary = {}
-		for e_v: Variant in ((es.get("crowd") as Node).get("npcs") as Array):
-			if str((e_v as Dictionary).get("talk_name", "")) == "Rigo" and (e_v as Dictionary).get("actor") != null:
-				rigo_e = e_v
-		if (not rigo_e.is_empty() and t > 1.0) or t > 40.0:
-			if not rigo_e.is_empty():
-				var ap: Vector3 = (rigo_e["actor"] as Node3D).global_position
-				print("      Rigo drawn at %s (visible %s); the walker at %s" % [str(ap.snappedf(0.1)), str((rigo_e["actor"] as Node3D).visible), str(w.global_position.snappedf(0.1))])
+		if (rigo_m != null and rigo_m.visible and t > 1.0) or t > 40.0:
+			if rigo_m != null:
+				var pt := rigo_m.get("portrait") as Texture2D
+				print("      Rigo (%s, portrait %s) at %s (visible %s); the walker at %s" % [str(rigo_m.get("pid")), str(pt.get_size()) if pt != null else "none", str(hp3.snappedf(0.1)), str(rigo_m.visible), str(w.global_position.snappedf(0.1))])
+				ok("Rigo is his own character: the pc_rigo preset, with the portrait made for him (not the 144x176 silhouette)", str(rigo_m.get("pid")) == "pc_rigo" and pt != null and pt.get_width() != 144)
 			else:
-				print("      Rigo not drawn after %.0f s" % t)
+				print("      Rigo has no figure")
 			key(KEY_E)
 			var talk: Object = es.get("talk")
 			var open: bool = talk != null and bool(talk.call("is_open"))

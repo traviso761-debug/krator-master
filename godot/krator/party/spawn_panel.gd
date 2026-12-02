@@ -17,6 +17,7 @@ const STANCE_LABELS := {"player": "Player-controlled", "ally": "Allied", "neutra
 const SKILLS := [["Novice", 0.5], ["Trained", 0.75], ["Veteran", 1.0], ["Champion", 1.25]]
 const RIGHT_KINDS := ["sword", "axe", "mace", "spear", "dagger"]
 const LEFT_KINDS := ["shield", "dagger"]
+const PACKS := {"": "Nothing", "provisions": "Provisions", "trade": "Trade goods", "plunder": "Plunder", "arms": "Spare arms"}
 
 var armed := ""
 var panel: PanelContainer
@@ -29,6 +30,9 @@ var stance_btn: OptionButton
 var status_boxes: Dictionary = {}      # status id -> CheckBox
 var guard_box: CheckBox                # keeps their people's law: comes for one who is seen stealing from them
 var thief_box: CheckBox                # comes in to steal: makes for the nearest thing another people owns
+var count_spin: SpinBox                # a wave: how many come in at once (1: one)
+var packs_btn: OptionButton            # what each carries in a pack on the back
+var band_box: CheckBox                 # the wave keeps together as one party (the rest follow the first)
 var place_btn: Button
 var stance_set_btn: Button
 var hint: Label
@@ -121,6 +125,37 @@ func _ready() -> void:
 	thief_box.add_theme_font_size_override("font_size", 11)
 	thief_box.focus_mode = Control.FOCUS_NONE
 	v.add_child(thief_box)
+
+	var wl := Label.new()
+	wl.text = "A wave"
+	wl.add_theme_font_size_override("font_size", 12)
+	v.add_child(wl)
+	var chb := HBoxContainer.new()
+	v.add_child(chb)
+	var cl := Label.new()
+	cl.text = "How many"
+	cl.custom_minimum_size = Vector2(78, 0)
+	cl.add_theme_font_size_override("font_size", 12)
+	chb.add_child(cl)
+	count_spin = SpinBox.new()
+	count_spin.min_value = 1
+	count_spin.max_value = 12
+	count_spin.step = 1
+	count_spin.value = 1
+	count_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	count_spin.focus_mode = Control.FOCUS_NONE
+	count_spin.get_line_edit().focus_mode = Control.FOCUS_CLICK
+	chb.add_child(count_spin)
+	packs_btn = _row(v, "Packs")
+	for k: String in PACKS:
+		packs_btn.add_item(str(PACKS[k]))
+		packs_btn.set_item_metadata(packs_btn.item_count - 1, k)
+	band_box = CheckBox.new()
+	band_box.text = "Keep together as one party"
+	band_box.button_pressed = true
+	band_box.add_theme_font_size_override("font_size", 11)
+	band_box.focus_mode = Control.FOCUS_NONE
+	v.add_child(band_box)
 
 	stance_btn = _row(v, "Stance")
 	for st: String in KPartyCombat.STANCES:
@@ -282,10 +317,12 @@ func spec() -> Dictionary:
 			status.append(sid)
 	var sex: String = ["", "female", "male"][sex_btn.selected]
 	return {"people": str(culture.get("id", "jimjam")), "sex": sex, "hold": hold, "skill": float(SKILLS[skill_btn.selected][1]),
-		"status": status, "stance": stance(), "guard": guard_box.button_pressed, "thief": thief_box.button_pressed, "n": _n}
+		"status": status, "stance": stance(), "guard": guard_box.button_pressed, "thief": thief_box.button_pressed, "n": _n,
+		"count": int(count_spin.value), "packs": str(packs_btn.get_item_metadata(packs_btn.selected)), "band": band_box.button_pressed}
 
 
-## set from a dictionary of the same shape (a test or a demo): {people, sex, right, left, skill, status, stance}
+## set from a dictionary of the same shape (a test or a demo): {people, sex, right, left, skill, status, stance, guard,
+## thief, count, packs, band}
 func set_spec(d: Dictionary) -> void:
 	if d.has("people"):
 		people_btn.select(maxi(0, _index_of_meta(people_btn, str(d["people"]))))
@@ -312,6 +349,12 @@ func set_spec(d: Dictionary) -> void:
 		thief_box.button_pressed = bool(d["thief"])
 	if d.has("stance"):
 		stance_btn.select(maxi(0, _index_of_meta(stance_btn, str(d["stance"]))))
+	if d.has("count"):
+		count_spin.value = clampi(int(d["count"]), 1, 12)
+	if d.has("packs"):
+		packs_btn.select(maxi(0, _index_of_meta(packs_btn, str(d["packs"]))))
+	if d.has("band"):
+		band_box.button_pressed = bool(d["band"])
 
 
 func is_over(at: Vector2) -> bool:

@@ -197,6 +197,22 @@ func _on_down(m: Node3D, _by: Node3D, _zone: String) -> void:
 	_watch(id)
 
 
+## one who fell has a new body (a host's dead: a still copy of the figure, which it keeps): the thing to search, and the
+## law's note of it, follow it there. `body` is a Node3D with feet() and fig
+func rebind_body(fallen: Node3D, body: Node3D) -> void:
+	if not bodies.has(fallen) or body == null:
+		return
+	var id: String = bodies[fallen]
+	bodies.erase(fallen)
+	bodies[body] = id
+	var things: Dictionary = party.get("things")
+	if things.has(id):
+		var t: Dictionary = things[id]
+		t["body_of"] = body
+		var at: Vector3 = body.call("feet")
+		t["pos"] = at
+
+
 ## what was in a body's hands is out of them once it is taken
 func _strip_hands(m: Node3D, inv: KInventory) -> void:
 	var fig := m.get("fig") as KCharFigure
