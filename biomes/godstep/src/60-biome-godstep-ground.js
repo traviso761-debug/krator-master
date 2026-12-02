@@ -43,19 +43,21 @@ GSTEP.buildGround=function(R,q,box){const K=KRAND,F=BIO.host.fields,H=BIO.host.t
   cells(4,0x3055,(i,j,x0,z0,h)=>{const x=x0+4*u(h,1),z=z0+4*u(h,2);if(!inBox(x,z))return;const w=F.moss(x,z);if(u(h,3)>w*.8*q)return;
    const s=mix(.6,2.2,u(h,4));BIO.range=420;BIO.put('mossmat',[x,H(x,z)+.02,z],qEuler(0,u(h,6)*TAU,0),[s,1,s*mix(.7,1.2,u(h,7))],pick(P.moss,h));st.moss++;});
   // ---- 14 native basalt-plateau, rille, kipuka, playa-edge, scoria-cone & thermal-hearth species (KRAND deterministic)
+  // the playa is a cached field (45c: a ~30 m grid, bilinear), so it reads about .7 15 m inside a pan's edge: the edge species stop at .5, the rest
+  // keep off it (.3) as the kit's other passes do (bare): nothing on the pan but its crust (stations/redlands/98)
   const fOf=(k,x,z)=>F[k]?F[k](x,z):0;
   const NAT=[
-   ['endolith',7,0xE1D0,200,P.endolith,[.28,1.0],[1,1],(x,z)=>fOf('face',x,z)<.45&&fOf('snow',x,z)<.5?(fOf('palag',x,z)*.55+fOf('skin',x,z)*.12)*.14:0],
+   ['endolith',7,0xE1D0,200,P.endolith,[.28,1.0],[1,1],(x,z)=>fOf('face',x,z)<.45&&fOf('snow',x,z)<.5&&fOf('playa',x,z)<.3?(fOf('palag',x,z)*.55+fOf('skin',x,z)*.12)*.14:0],
    ['basaltsage',8,0xB5A6,240,P.sage,[.35,.85],[.8,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.28&&fOf('sand',x,z)<.35?(fOf('soil',x,z)*.45+fOf('talus',x,z)*.2)*smooth(.55,.18,fOf('slope',x,z))*.16:0],
    ['kipukafescue',7,0xF35C,220,P.fescue,[.3,.72],[.85,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.25&&fOf('sand',x,z)<.3?fOf('soil',x,z)*smooth(.45,.12,fOf('slope',x,z))*.18:0],
    ['scoriapink',6,0x5C09,190,P.pink,[.18,.45],[.7,1.1],(x,z)=>bare(x,z)&&fOf('face',x,z)<.35?(fOf('cone',x,z)*.55+fOf('talus',x,z)*.15)*smooth(.65,.25,fOf('slope',x,z))*.16:0],
-   ['playasaltbush',8,0x5A17,260,P.saltbush,[.4,.95],[.85,1.2],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.06&&pl<.65?.22*(1-Math.abs(pl-.35)/.35):0;}],
-   ['glasswort',6,0x61A5,180,P.glasswort,[.16,.38],[.8,1.15],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.12&&pl<.72?.18:0;}],
+   ['playasaltbush',8,0x5A17,260,P.saltbush,[.4,.95],[.85,1.2],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.06&&pl<.5?.22*(1-Math.abs(pl-.35)/.35):0;}],
+   ['glasswort',6,0x61A5,180,P.glasswort,[.16,.38],[.8,1.15],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.12&&pl<.5?.18:0;}],
    ['rillefern',7,0x811E,190,P.rillefern,[.25,.55],[.8,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.42?(fOf('talus',x,z)*.45+fOf('soil',x,z)*.12)*smooth(.7,.25,fOf('slope',x,z))*.14:0],
    ['ilmenitecup',6,0x11C9,150,P.ilmenitecup,[.16,.38],[.8,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.3&&fOf('sand',x,z)<.35?(fOf('lichen',x,z)*.5+fOf('soil',x,z)*.1)*smooth(.6,.2,fOf('slope',x,z))*.12:0],
    ['blacksandsedge',7,0xB5ED,220,P.sandsedge,[.32,.7],[.85,1.2],(x,z)=>{const sd=fOf('sand',x,z);return fOf('snow',x,z)<.5&&sd>.18&&sd<.82?.18:0;}],
-   ['hearthbristle',6,0x4E87,190,P.hearthbristle,[.22,.58],[.75,1.15],(x,z)=>fOf('snow',x,z)<.5&&fOf('face',x,z)<.35?(fOf('moss',x,z)*.45+fOf('palag',x,z)*.25)*.16:0],
-   ['stairthyme',6,0x7473,170,P.thyme,[.22,.56],[1,1],(x,z)=>{const pt=fOf('path',x,z);return fOf('snow',x,z)<.5&&fOf('face',x,z)<.25&&(pt>.08&&pt<.75?.22:fOf('soil',x,z)*.04);}],
+   ['hearthbristle',6,0x4E87,190,P.hearthbristle,[.22,.58],[.75,1.15],(x,z)=>fOf('snow',x,z)<.5&&fOf('face',x,z)<.35&&fOf('playa',x,z)<.3?(fOf('moss',x,z)*.45+fOf('palag',x,z)*.25)*.16:0],
+   ['stairthyme',6,0x7473,170,P.thyme,[.22,.56],[1,1],(x,z)=>{const pt=fOf('path',x,z);return fOf('snow',x,z)<.5&&fOf('face',x,z)<.25&&fOf('playa',x,z)<.3&&(pt>.08&&pt<.75?.22:fOf('soil',x,z)*.04);}],
    ['cinderbroom',9,0xC1B8,260,P.broom,[.5,1.15],[.85,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.35?(fOf('cone',x,z)*.45+fOf('talus',x,z)*.25)*smooth(.65,.2,fOf('slope',x,z))*.16:0],
    ['basaltstonecrop',6,0x570C,170,P.stonecrop,[.16,.4],[.8,1.1],(x,z)=>bare(x,z)&&fOf('face',x,z)<.3&&fOf('sand',x,z)<.35?(fOf('lichen',x,z)*.35+fOf('soil',x,z)*.25)*smooth(.65,.2,fOf('slope',x,z))*.12:0],
    ['frostheather',8,0xF8E7,230,P.heather,[.3,.72],[.8,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.28&&fOf('sand',x,z)<.3?(fOf('soil',x,z)*.32+fOf('moss',x,z)*.25)*smooth(.55,.18,fOf('slope',x,z))*.14:0]

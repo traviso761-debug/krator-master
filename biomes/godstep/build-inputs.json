@@ -15,7 +15,7 @@
     "biomes/godstep/src/45c-host-field.js": "771a61cc32aff31f8776edc0a4ffe0160a5463b564633444bf3da5dd26acae83",
     "biomes/godstep/src/50-biome-godstep-species.js": "c33cb1920c300715e8da0aa86d44425feaf4e57683fccf8f2788bf92e9a1a624",
     "biomes/godstep/src/51-biome-godstep-stalk.js": "977738a1441cc5686c5d803889f627637199ceca122a1aab337b7df796b63686",
-    "biomes/godstep/src/60-biome-godstep-ground.js": "4793f30ca7ef93e33f372adbd738547f3eb751f580566bc52d8c0d0703fc3cc5",
+    "biomes/godstep/src/60-biome-godstep-ground.js": "2f758c57dcc145e18f0e4fb99cd4a55975c9d741282a6a2112047a1c52854773",
     "biomes/godstep/src/70-biome-godstep.js": "099558e7fdbf8dc3656338d7cfa406e93ce1c9a8a054f8f58f994f350ff249e7",
     "biomes/godstep/src/82-host-sky.js": "3090079b6b427bfe422315d5700eca22d6030fd012e75dc6911f11c302ec585a",
     "biomes/godstep/src/84-host-ground.js": "9bd60c02784678eaea6a31413ea8aba4ccf4c785d8b60905b36ef030db30793b",
@@ -128,10 +128,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep.html": "9b6facbd39dbc626a4bcd328703391a184dc6de6047a582a5f912cea93a7d6cb"
+    "biomes/godstep/dist/godstep.html": "7463b487edbc3327b591dd1457ab6082ff9e60333f287c85194a96333b0dc436"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep.html": "9b6facbd39dbc626a4bcd328703391a184dc6de6047a582a5f912cea93a7d6cb"
+    "biomes/godstep/dist/godstep.html": "7463b487edbc3327b591dd1457ab6082ff9e60333f287c85194a96333b0dc436"
    }
   },
   "build.py --station hearths": {
@@ -148,7 +148,7 @@
     "biomes/godstep/src/45c-host-field.js": "771a61cc32aff31f8776edc0a4ffe0160a5463b564633444bf3da5dd26acae83",
     "biomes/godstep/src/50-biome-godstep-species.js": "c33cb1920c300715e8da0aa86d44425feaf4e57683fccf8f2788bf92e9a1a624",
     "biomes/godstep/src/51-biome-godstep-stalk.js": "977738a1441cc5686c5d803889f627637199ceca122a1aab337b7df796b63686",
-    "biomes/godstep/src/60-biome-godstep-ground.js": "4793f30ca7ef93e33f372adbd738547f3eb751f580566bc52d8c0d0703fc3cc5",
+    "biomes/godstep/src/60-biome-godstep-ground.js": "2f758c57dcc145e18f0e4fb99cd4a55975c9d741282a6a2112047a1c52854773",
     "biomes/godstep/src/70-biome-godstep.js": "099558e7fdbf8dc3656338d7cfa406e93ce1c9a8a054f8f58f994f350ff249e7",
     "biomes/godstep/src/82-host-sky.js": "3090079b6b427bfe422315d5700eca22d6030fd012e75dc6911f11c302ec585a",
     "biomes/godstep/src/84-host-ground.js": "9bd60c02784678eaea6a31413ea8aba4ccf4c785d8b60905b36ef030db30793b",
@@ -276,10 +276,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-hearths.html": "538c897b6622f191d19a9d5c6e41d134867b3443577a3a1099f474ac318428f9"
+    "biomes/godstep/dist/godstep-hearths.html": "a16a275e5d368e11ef13b91a412a1e6d648c2c8b89d24ef9e6d29763d76bdd07"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-hearths.html": "538c897b6622f191d19a9d5c6e41d134867b3443577a3a1099f474ac318428f9"
+    "biomes/godstep/dist/godstep-hearths.html": "a16a275e5d368e11ef13b91a412a1e6d648c2c8b89d24ef9e6d29763d76bdd07"
    }
   },
   "build.py --station redlands": {
@@ -296,7 +296,7 @@
     "biomes/godstep/src/45c-host-field.js": "771a61cc32aff31f8776edc0a4ffe0160a5463b564633444bf3da5dd26acae83",
     "biomes/godstep/src/50-biome-godstep-species.js": "c33cb1920c300715e8da0aa86d44425feaf4e57683fccf8f2788bf92e9a1a624",
     "biomes/godstep/src/51-biome-godstep-stalk.js": "977738a1441cc5686c5d803889f627637199ceca122a1aab337b7df796b63686",
-    "biomes/godstep/src/60-biome-godstep-ground.js": "4793f30ca7ef93e33f372adbd738547f3eb751f580566bc52d8c0d0703fc3cc5",
+    "biomes/godstep/src/60-biome-godstep-ground.js": "2f758c57dcc145e18f0e4fb99cd4a55975c9d741282a6a2112047a1c52854773",
     "biomes/godstep/src/70-biome-godstep.js": "099558e7fdbf8dc3656338d7cfa406e93ce1c9a8a054f8f58f994f350ff249e7",
     "biomes/godstep/src/82-host-sky.js": "3090079b6b427bfe422315d5700eca22d6030fd012e75dc6911f11c302ec585a",
     "biomes/godstep/src/84-host-ground.js": "9bd60c02784678eaea6a31413ea8aba4ccf4c785d8b60905b36ef030db30793b",
@@ -424,10 +424,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-redlands.html": "c78b0d606f3081e1e34f7adf72be4583e143e7161519e31d9179363da0855201"
+    "biomes/godstep/dist/godstep-redlands.html": "25ced6c5b53dd480ae17476d807f6d80a330dc9ebc26ed7ab50361a59c1a35dc"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-redlands.html": "c78b0d606f3081e1e34f7adf72be4583e143e7161519e31d9179363da0855201"
+    "biomes/godstep/dist/godstep-redlands.html": "25ced6c5b53dd480ae17476d807f6d80a330dc9ebc26ed7ab50361a59c1a35dc"
    }
   },
   "build.py --station rille": {
@@ -444,7 +444,7 @@
     "biomes/godstep/src/45c-host-field.js": "771a61cc32aff31f8776edc0a4ffe0160a5463b564633444bf3da5dd26acae83",
     "biomes/godstep/src/50-biome-godstep-species.js": "c33cb1920c300715e8da0aa86d44425feaf4e57683fccf8f2788bf92e9a1a624",
     "biomes/godstep/src/51-biome-godstep-stalk.js": "977738a1441cc5686c5d803889f627637199ceca122a1aab337b7df796b63686",
-    "biomes/godstep/src/60-biome-godstep-ground.js": "4793f30ca7ef93e33f372adbd738547f3eb751f580566bc52d8c0d0703fc3cc5",
+    "biomes/godstep/src/60-biome-godstep-ground.js": "2f758c57dcc145e18f0e4fb99cd4a55975c9d741282a6a2112047a1c52854773",
     "biomes/godstep/src/70-biome-godstep.js": "099558e7fdbf8dc3656338d7cfa406e93ce1c9a8a054f8f58f994f350ff249e7",
     "biomes/godstep/src/82-host-sky.js": "3090079b6b427bfe422315d5700eca22d6030fd012e75dc6911f11c302ec585a",
     "biomes/godstep/src/84-host-ground.js": "9bd60c02784678eaea6a31413ea8aba4ccf4c785d8b60905b36ef030db30793b",
@@ -566,10 +566,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-rille.html": "5d4b70becc77aa565507cc1d3dd3408ff4f1cef13abbb1dae9ffa4bc828c517d"
+    "biomes/godstep/dist/godstep-rille.html": "9463576d0b198a3e5e92a2299520efd0d96fe828fc961d5d4f32cd999a191179"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-rille.html": "5d4b70becc77aa565507cc1d3dd3408ff4f1cef13abbb1dae9ffa4bc828c517d"
+    "biomes/godstep/dist/godstep-rille.html": "9463576d0b198a3e5e92a2299520efd0d96fe828fc961d5d4f32cd999a191179"
    }
   },
   "build.py --station wall": {
@@ -586,7 +586,7 @@
     "biomes/godstep/src/45c-host-field.js": "771a61cc32aff31f8776edc0a4ffe0160a5463b564633444bf3da5dd26acae83",
     "biomes/godstep/src/50-biome-godstep-species.js": "c33cb1920c300715e8da0aa86d44425feaf4e57683fccf8f2788bf92e9a1a624",
     "biomes/godstep/src/51-biome-godstep-stalk.js": "977738a1441cc5686c5d803889f627637199ceca122a1aab337b7df796b63686",
-    "biomes/godstep/src/60-biome-godstep-ground.js": "4793f30ca7ef93e33f372adbd738547f3eb751f580566bc52d8c0d0703fc3cc5",
+    "biomes/godstep/src/60-biome-godstep-ground.js": "2f758c57dcc145e18f0e4fb99cd4a55975c9d741282a6a2112047a1c52854773",
     "biomes/godstep/src/70-biome-godstep.js": "099558e7fdbf8dc3656338d7cfa406e93ce1c9a8a054f8f58f994f350ff249e7",
     "biomes/godstep/src/82-host-sky.js": "3090079b6b427bfe422315d5700eca22d6030fd012e75dc6911f11c302ec585a",
     "biomes/godstep/src/84-host-ground.js": "9bd60c02784678eaea6a31413ea8aba4ccf4c785d8b60905b36ef030db30793b",
@@ -722,10 +722,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-wall.html": "9d9240a2455364cd82fbac35914073ba2b8a5d83e0bb87cd7bb4212344389297"
+    "biomes/godstep/dist/godstep-wall.html": "f7fce003557e4557dd99a5afd91a9be34a1eb7fe98f0505fd8ff058632937862"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-wall.html": "9d9240a2455364cd82fbac35914073ba2b8a5d83e0bb87cd7bb4212344389297"
+    "biomes/godstep/dist/godstep-wall.html": "f7fce003557e4557dd99a5afd91a9be34a1eb7fe98f0505fd8ff058632937862"
    }
   }
  }
