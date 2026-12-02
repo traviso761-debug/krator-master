@@ -7,6 +7,7 @@ extends SceneTree
 ## CAPE_VIEW 1: the RGB layer audit view. CAPE_OFF 1: the cape's simulation off (the skinned cape as it was).
 ## CAPE_LOOK: the height looked at (1.05; 0.75 for a kilt). SKIRT_OFF 1: the kilt's simulation off. CAPE_HERO: the
 ## distance within which the figure is stepped in full (30; 0.5 to see the distance tier up close).
+## CAPE_ARMOUR slot=piece,...: the outfit changed (an empty piece takes the slot off).
 ## CAPE_FULL 1: the same person as a figure built in full (blend shapes), not the crowd's build.
 var crowd: Node3D = null
 var cam: Camera3D = null
@@ -77,6 +78,15 @@ func _process(dt: float) -> bool:
 			fig0.set("cape_sim", false)
 		if OS.get_environment("SKIRT_OFF") != "" and "skirt_sim" in fig0:
 			fig0.set("skirt_sim", false)
+		if OS.get_environment("CHAIN_OFF") != "" and "chain_sway" in fig0:
+			fig0.set("chain_sway", false)
+		if OS.get_environment("CAPE_ARMOUR") != "":
+			# slot=piece,slot=piece (an empty piece takes the slot off)
+			var arec: Dictionary = (fig0.get("record") as Dictionary).duplicate(true)
+			for pair in OS.get_environment("CAPE_ARMOUR").split(","):
+				var kv := pair.split("=")
+				(arec["armour"] as Dictionary)[kv[0]] = kv[1] if kv.size() > 1 and kv[1] != "" else null
+			fig0.call("apply", arec)
 		print("figure: ", fig0.get("record") if "record" in fig0 else "?")
 		if OS.get_environment("CAPE_FULL") != "":
 			# the same person built in full (every body shape a blend shape: the Character Lab's build), in the crowd figure's place

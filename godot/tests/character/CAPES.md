@@ -119,12 +119,23 @@ such a part, most are trouser legs. What hangs, and what moves it:
   rigid gear (strongboxes, packs, racks, a shield, a signal dish), which would sag as cloth. A cape is one connected
   sheet; every such piece is two parts or more on one bone. `KCharCape` now takes one part only (42 left, all capes,
   mantles, shawls and cloaks). `cape_test.gd` checks a strongbox is not taken.
-- **The widest reach left is the crowd.** The ~720 chain garments are stepped only for a figure in full (the hero tier,
-  7.5 m in front); a crowd figure's chains are not stepped. The cape's distance tier (a lean with the figure's own air,
-  in the shader or on the chain bones) would reach every robe, skirt and cloak in a crowd.
+- **The crowd, done (2026-12-01):** the ~720 chain garments were stepped only for a figure in full (the hero tier,
+  7.5 m in front); a crowd figure's chains hung as they last were. See "The cloth chains' crowd tier" below.
 - **Next by size:** the 6 open skirts and clouts skinned to the legs want the kilt's treatment for open panels (the
   panels' leg weights to the hips, a sheet a panel, the legs pushing out); the narrow panels and the ribbons, a sheet a
   part; the Meshy coats, chains or a retopology (not this solver).
 
 Scripts (scratch, not committed): the sweep reads each piece's GLB in Python (connected parts by welded triangles,
 UV grid per part, weights by bone name).
+
+## The cloth chains' crowd tier: `KCharFigure._chains_sway` (2026-12-01)
+
+A figure stepped as a crowd figure (`step_crowd_lod`) near enough for its near pose leans each cloth chain out from the
+body by the air its own motion makes on that chain's side: a third of the lean at the chain's top joint, the rest shared
+down it so it curves (0.11 rad a m/s, 0.75 rad at most), eased in and out over about a quarter second. A chain the air
+comes onto from behind does not lean in (the legs are there): in a run the back of a robe swings out behind and the
+front stays where it hangs. Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped
+in full again starts its chains from their rest. The bones are written only when the air has changed by 6 cm/s or more,
+so a standing crowd or a steady walk costs nothing: 0.007 ms a frame for a 21-chain robe in a steady run (0.09 ms while
+the air is changing). `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out 0.15 m in a run and
+the front does not swing in; back at rest when stopped, when far off and with it off.

@@ -629,6 +629,9 @@ func apply(rec: Dictionary) -> void:
 	_skirts_off()
 	_skirts_set = false
 	_skirts.clear()
+	_chain_fresh = true
+	_chain_leaning = false
+	_chain_has_prev = false
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
@@ -5625,6 +5628,7 @@ func _process(dt: float) -> void:
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
+	_chain_fresh = true
 
 
 # ---- kilts and skirts as a ring of cloth (kchar_skirt.gd): a legs piece that is a closed tube, a grid in UV, with no
@@ -5766,6 +5770,108 @@ func _capes_off() -> void:
 		(cape_v as RefCounted).call("off")
 
 
+# ---- the cloth chains' crowd tier (the owner, 2026-12-01: "Crowd tier for chains"). A figure stepped as a crowd figure
+# does not run the chains (_cloth_step): its robes, skirts and cloaks hung as they last were. Near enough for its near
+# pose, each chain now leans out from the body by the air the figure's own motion makes on its side (the air from in
+# front of a runner pushes the back of a robe out behind it; a chain the air comes onto from behind does not lean in:
+# the legs are there), the lean shared down the chain so it curves, and eased in and out. Farther off, or with
+# `chain_sway` off, the chains hang at their rest. A figure stepped in full again starts its chains from their rest.
+var chain_sway := true
+const CHAIN_LEAN := 0.11              # radians a chain leans a (m/s) of air onto its side
+const CHAIN_LEAN_MAX := 0.75          # radians at most, the whole chain
+var _chain_air := Vector3.ZERO
+var _chain_prev := Transform3D()
+var _chain_has_prev := false
+var _chain_leaning := false
+var _chain_fresh := true              # the full step (or a new outfit) last set the chain bones
+var _chain_applied := Vector3.ZERO    # the air the lean on the bones was worked out for
+const CHAIN_AIR_EPS := 0.06           # m/s: a change of air smaller than this leaves the bones as they are
+
+
+func _chains_sway(dt: float) -> void:
+	if _cloth.is_empty() or spring_sim:
+		return
+	if dt < 0.0 or not chain_sway:
+		# at rest (once): what the full step or the lean left on the bones goes
+		_chain_has_prev = false
+		if _chain_leaning or _chain_fresh:
+			_chain_leaning = false
+			_chain_fresh = false
+			for key in _cloth:
+				var c0: Dictionary = _cloth[key]
+				if not c0["on"]:
+					continue
+				for ch in c0["chains"]:
+					_chain_rest(ch)
+				c0["reset"] = true
+		return
+	var xf := skeleton.global_transform
+	var air := Vector3.ZERO
+	if _chain_has_prev and dt > 1e-5:
+		var m := xf.affine_inverse() * _chain_prev
+		if m.origin.length() < 0.9:
+			air = m.origin / dt                     # the air a still world makes on the moving figure, in its own space
+	_chain_prev = xf
+	_chain_has_prev = true
+	air += xf.basis.inverse() * cape_wind
+	_chain_air = _chain_air.lerp(air, 1.0 - exp(-dt * 4.0))
+	# (a standing crowd, or a steady walk or run: the air has settled and the bones already lean for it)
+	if _chain_leaning and not _chain_fresh and _chain_air.distance_to(_chain_applied) < CHAIN_AIR_EPS:
+		return
+	_chain_applied = _chain_air
+	_chain_leaning = true
+	_chain_fresh = false
+	var hip := _gp(_hips).origin
+	for key in _cloth:
+		var c: Dictionary = _cloth[key]
+		if not c["on"]:
+			continue
+		c["reset"] = true                           # (the full step starts again from the rest)
+		for ch in c["chains"]:
+			_chain_rest(ch)
+			var bones: Array = ch["bones"]
+			if bones.is_empty():
+				continue
+			# the chain's way out from the body's axis, level, as it hangs now (its top bone's place)
+			var g0 := _gp(int(bones[0]))
+			var o := g0.origin - hip
+			o.y = 0.0
+			if o.length_squared() < 1e-6:
+				continue
+			o = o.normalized()
+			var on := _chain_air.dot(o)
+			if on <= 0.0:
+				continue
+			var lean := minf(CHAIN_LEAN * on, CHAIN_LEAN_MAX)
+			# about the level axis square to the way out: the chain swings out and up that way
+			var ax_w := Vector3.UP.cross(o)
+			if ax_w.length_squared() < 1e-8:
+				continue
+			ax_w = -ax_w.normalized()
+			var n := bones.size()
+			# a third at the top joint, the rest shared down the chain (it curves, as cloth blown out does)
+			var top := lean * (0.35 if n > 1 else 1.0)
+			var each := (lean - top) / float(maxi(n - 1, 1))
+			var pq := _gp(int(ch["parent"])).basis.get_rotation_quaternion()
+			var ax0 := (pq.inverse() * ax_w).normalized()
+			skeleton.set_bone_pose_rotation(bones[0], (Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized())
+			if n > 1:
+				var bq := (pq * Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized()
+				var axk := (bq.inverse() * ax_w).normalized()     # (a turn about one axis leaves it where it is)
+				for k in range(1, n):
+					skeleton.set_bone_pose_rotation(bones[k], Quaternion(axk, each))
+
+
+## a chain at its rest: the top joint on its parent as bound, the rest along it
+func _chain_rest(ch: Dictionary) -> void:
+	var bones: Array = ch["bones"]
+	var R: Array = ch["rest"]
+	for k in bones.size():
+		skeleton.set_bone_pose_rotation(bones[k], ch["q0"] if k == 0 else Quaternion())
+		if k > 0 and R.size() > k:
+			skeleton.set_bone_pose_position(bones[k], (R[k] as Vector3) - (R[k - 1] as Vector3))
+
+
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
@@ -5774,6 +5880,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	else:
 		_capes_off()
 	_skirts_off()
+	_chains_sway(dt if near_ik else -1.0)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():
