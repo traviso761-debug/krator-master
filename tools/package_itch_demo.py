@@ -370,9 +370,9 @@ def main() -> int:
 
     proj_file = gd_dst / "project.godot"
     proj_txt = proj_file.read_text(encoding="utf-8")
-    proj_txt = proj_txt.replace('config/name="Krator spike"', 'config/name="Krator — Playable Demo"')
-    proj_txt = proj_txt.replace('run/main_scene="res://main.tscn"', 'run/main_scene="res://demo_launcher.tscn"')
-    proj_file.write_text(proj_txt, encoding="utf-8")
+    proj_txt = re.sub(r'config/name="[^"]*"', 'config/name="Krator — Playable Demo"', proj_txt)
+    proj_txt = re.sub(r'run/main_scene="[^"]*"', 'run/main_scene="res://demo_launcher.tscn"', proj_txt)
+    proj_file.write_text(proj_txt, encoding="utf-8", newline="\n")
 
     dot_src = gd_src / ".godot"
     dot_dst = gd_dst / ".godot"

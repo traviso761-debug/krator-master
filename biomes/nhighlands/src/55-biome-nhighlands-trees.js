@@ -538,6 +538,8 @@ function buildFar(T,fi,st,lite){const K=BIO.bucket('nfar');if(!ICO){ICO=new T3.I
 // It is made and keeps its ground as before (its draws, its keep-clear), so no other tree moves; a page that sets no SHORE (Roketstad, nwlowlands' reads)
 // draws it as before
 const offShore=(x,z)=>!!NHL.SHORE&&NHL.SHORE(x,z)<.7;
+const cliffSlope=(x,z)=>Math.hypot(Y(x+2,z)-Y(x-2,z),Y(x,z+2)-Y(x,z))*.25;
+const onCliffFace=(x,z)=>cliffSlope(x,z)>1.35||(BIO.field('rock',x,z)>.82&&cliffSlope(x,z)>1.05);
 NHL.buildTrees=function(R,q,box,opt){for(const k in FUN)delete FUN[k];
  reseed(550031);q=q==null?1:q;R=R||3300;means();
  const st={trunk:0,limb:0,far:0,clumps:0,sprays:0,snow:0,moss:0,drapes:0,glow:0,fins:0,heroes:0,fars:0,colonies:0,byS:SP.map(()=>0)};
@@ -546,7 +548,7 @@ NHL.buildTrees=function(R,q,box,opt){for(const k in FUN)delete FUN[k];
  const lvOf=(x,z,hero,mid)=>{const ld=BIO.lodD(x,z);return ld<hero?2:(ld<mid?1:0);};
  function pass(key,cell,accept,opt){opt=opt||{};const sp=KEY[key];let n=0;
   BIO.grid(cell,0,R,(x,z)=>{const Z=zones(x,z);const a=accept(Z,x,z);if(a<=0)return 0;return a*(opt.lodK?lerp(1,BIO.lod(x,z),opt.lodK):1)*q;},
-   (x,y,z)=>{if(BIO.depth(x,z)>-.25||blocked(x,z,opt.pad==null?4:opt.pad))return;if(!BIO.clearOf(x,z,(opt.pad==null?4:opt.pad)+2))return;
+   (x,y,z)=>{if(BIO.depth(x,z)>-.25||onCliffFace(x,z)||blocked(x,z,opt.pad==null?4:opt.pad))return;if(!BIO.clearOf(x,z,(opt.pad==null?4:opt.pad)+2))return;
     const T=mk(x,y,z,sp);if(opt.mod)opt.mod(T,zones(x,z));
     T.lv=lvOf(x,z,opt.hero,opt.mid);if(T.lv===0&&!opt.far)return;
     if(!offShore(x,z))TREES.push(T);hadd({x,z,r:T.rb*1.4+(opt.own||1)});n++;},{patch:opt.patch==null?.55:opt.patch,patchScale:opt.patchScale||.01,pad:1,box});

@@ -1451,4 +1451,22 @@ function world(seed){
  ok('a stage eases back only '+H.S.UNREST.cfg.hyst+' points over its line (the pool 35, 42, 46, 53, 60: '+seq.join(', ')+')',seq.join(',')==='demand,demand,grumble,grumble,calm',seq[1]!=='demand');
 }
 
+// rentable beds (77-sim-2-places.js): transient lodging separate from resident SLEEP slots across inns, taverns, settlements & camps
+{const {S}=world(223);
+ ['EAT','DRINK'].forEach(a=>S.activity({id:a,indoor:true}));
+ S.settlement({id:'passTown',faction:'town'});
+ S.place({id:'pInn',kind:'inn',x:10,z:0,settlement:'passTown',rentBeds:8,rentPrice:12,activities:{EAT:6,SOCIALIZE:6}});
+ S.place({id:'pTavA',kind:'tavern',x:30,z:0,settlement:'passTown',rentBeds:3,rentPrice:8,activities:{DRINK:8,SOCIALIZE:8}});
+ S.place({id:'pTavB',kind:'tavern',x:50,z:0,settlement:'passTown',activities:{DRINK:8,SOCIALIZE:8}});
+ const t1=S.actor({id:'trav1',role:'rider'});
+ const sum0=S.settlementRentBeds('passTown');
+ ok('inns and selected taverns advertise rentable beds separate from resident SLEEP slots',
+   sum0.total===11&&sum0.free===11&&sum0.inns===1&&sum0.taverns===1&&S.offers(S.R.place.pInn,'SLEEP')===0,sum0.total!==11);
+ const rOk=S.rentBed(t1,'pTavA',{count:2}),rFull=S.rentBed('cohortX','pTavA',{count:2});
+ ok('rentBed reserves free rentable beds and rejects overflow beyond capacity',
+   rOk&&!rFull&&S.freeRentBeds('pTavA')===1&&t1.rentedBed&&t1.rentedBed.place==='pTavA',!rOk||rFull);
+ S.releaseRentBed(t1);
+ ok('releaseRentBed restores free rentable bed capacity cleanly',S.freeRentBeds('pTavA')===3&&!t1.rentedBed,S.freeRentBeds('pTavA')!==3);
+}
+
 console.log(bad?bad+' FAILED':'all passed');if(bad&&typeof process!=='undefined')process.exit(1);

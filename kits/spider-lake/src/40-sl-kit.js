@@ -14,7 +14,7 @@ function slFurnList(list){
  for(const e of list)FURNISH(e[0],e[1],e[2],e[3],e[4]==null?0:e[4],e[5]);
 }
 
-const _slDefBuilding=defBuilding;
+const slDefBase=defBuilding;
 defBuilding=function(d){
  const inner=d.build;
  if(inner){
@@ -25,7 +25,7 @@ defBuilding=function(d){
    finally{if(CURREC){CURREC._slCanopies=pc;CURREC._slFloors=pf;}}
   };
  }
- return _slDefBuilding(d);
+ return slDefBase(d);
 };
 function slRegFloor(x0,z0,x1,z1,y){
  if(CURREC&&CURREC._slFloors)CURREC._slFloors.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),y});

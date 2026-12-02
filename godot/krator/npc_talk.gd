@@ -31,6 +31,7 @@ class BubbleIcon extends Control:
 
 
 var crowd: Node3D = null
+var sim_layer: Node3D = null
 var main_cam: Camera3D = null
 var walker_hide_node: Node3D = null
 var suppressed: bool = false
@@ -49,12 +50,17 @@ var _role_lbl: Label = null
 var _say_lbl: Label = null
 var _more_lbl: Label = null
 var _spar_btn: Button = null
+var _chai_btn: Button = null
+var _vouch_btn: Button = null
+var _gossip_btn: Button = null
 var _portrait_light: OmniLight3D = null
 
 var _open_npc: Dictionary = {}
 var _step_idx: int = -1
 var _saved_walker_vis: bool = false
 var _walker_hidden_for_portrait: bool = false
+var _hover_acc: float = 99.0
+var _cached_hover_npc: Dictionary = {}
 
 
 func _init() -> void:
@@ -282,6 +288,13 @@ func _ready() -> void:
 	_spar_btn.pressed.connect(_launch_combat_invite)
 	footer_hb.add_child(_spar_btn)
 
+	_chai_btn = _make_action_btn("TalkChaiBtn", "☕ Share Chai", _on_share_chai_pressed, spar_sb, spar_hover_sb)
+	footer_hb.add_child(_chai_btn)
+	_vouch_btn = _make_action_btn("TalkVouchBtn", "🤝 Vouch", _on_vouch_pressed, spar_sb, spar_hover_sb)
+	footer_hb.add_child(_vouch_btn)
+	_gossip_btn = _make_action_btn("TalkGossipBtn", "💬 Family & Gossip", _on_gossip_pressed, spar_sb, spar_hover_sb)
+	footer_hb.add_child(_gossip_btn)
+
 	_more_lbl = Label.new()
 	_more_lbl.name = "TalkMore"
 	_more_lbl.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -477,6 +490,9 @@ func close_talk() -> void:
 		_talk_box.visible = false
 	if _spar_btn != null:
 		_spar_btn.visible = false
+	for abtn: Button in [_chai_btn, _vouch_btn, _gossip_btn]:
+		if abtn != null:
+			abtn.visible = false
 	if _portrait_vp != null:
 		_portrait_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if _portrait_light != null:
@@ -535,6 +551,11 @@ func _show_current_step() -> void:
 	if _spar_btn != null:
 		var c_preset := String(_open_npc.get("combat_preset", ""))
 		_spar_btn.visible = c_preset != ""
+	var cit_idx_open: int = _resolve_open_citizen_idx()
+	var has_sim_social: bool = (cit_idx_open >= 0 and sim_layer != null and sim_layer.has_method("player_share_chai_with_citizen"))
+	for abtn2: Button in [_chai_btn, _vouch_btn, _gossip_btn]:
+		if abtn2 != null:
+			abtn2.visible = has_sim_social
 	var is_last := (_step_idx >= lines.size() - 1)
 	if is_last:
 		_more_lbl.text = "click / E / Space to close ▸"
@@ -611,7 +632,7 @@ func _pick_hovered_talk_npc() -> Dictionary:
 	return {}
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if is_open():
 		_talk_tag.visible = false
 		var actor_o := _open_npc.get("actor") as Node3D
@@ -633,8 +654,12 @@ func _process(_dt: float) -> void:
 			_talk_tag.visible = false
 		return
 
-	# Show `.ktag.talk` overhead pill on hovered NPC (up to 42 m) or closest nearby talkable NPC (within 24 m)
-	var target_e := _pick_hovered_talk_npc()
+	# Show `.ktag.talk` overhead pill on hovered NPC (up to 42 m, raycast throttled to 12 Hz) or closest nearby talkable NPC (within 22 m)
+	_hover_acc += dt
+	if _hover_acc >= 0.085:
+		_hover_acc = 0.0
+		_cached_hover_npc = _pick_hovered_talk_npc()
+	var target_e := _cached_hover_npc
 	if target_e.is_empty():
 		var ref_tag_p := walker_hide_node.global_position if (walker_hide_node != null and is_instance_valid(walker_hide_node)) else main_cam.global_position
 		target_e = find_nearest_talkable(ref_tag_p, 22.0)
@@ -656,3 +681,59 @@ func _process(_dt: float) -> void:
 	_talk_tag.visible = true
 	var tsz := _talk_tag.get_combined_minimum_size()
 	_talk_tag.position = Vector2(sp.x - tsz.x * 0.5, sp.y - tsz.y)
+
+
+static func _make_action_btn(nm: String, txt: String, cb: Callable, sb_norm: StyleBoxFlat, sb_hov: StyleBoxFlat) -> Button:
+	var b := Button.new()
+	b.name = nm
+	b.visible = false
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = txt
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", 11)
+	b.add_theme_color_override("font_color", Color("#ffe08a"))
+	b.add_theme_color_override("font_hover_color", Color("#fff6d6"))
+	b.add_theme_stylebox_override("normal", sb_norm)
+	b.add_theme_stylebox_override("hover", sb_hov)
+	b.add_theme_stylebox_override("pressed", sb_hov)
+	b.pressed.connect(cb)
+	return b
+
+
+func _resolve_open_citizen_idx() -> int:
+	if _open_npc.is_empty():
+		return -1
+	if _open_npc.has("sim_citizen_idx"):
+		return int(_open_npc["sim_citizen_idx"])
+	var act_n := _open_npc.get("actor") as Node
+	if act_n != null and is_instance_valid(act_n) and act_n.has_meta("krator_piece_record"):
+		var rec_d: Dictionary = act_n.get_meta("krator_piece_record") as Dictionary
+		if rec_d.has("sim_citizen_idx"):
+			return int(rec_d["sim_citizen_idx"])
+	return -1
+
+
+func _on_share_chai_pressed() -> void:
+	var ci := _resolve_open_citizen_idx()
+	if ci >= 0 and sim_layer != null and sim_layer.has_method("player_share_chai_with_citizen"):
+		var rep: Dictionary = sim_layer.call("player_share_chai_with_citizen", ci) as Dictionary
+		if _say_lbl != null and rep.has("line"):
+			_say_lbl.text = String(rep["line"])
+
+
+func _on_vouch_pressed() -> void:
+	var ci := _resolve_open_citizen_idx()
+	if ci >= 0 and sim_layer != null and sim_layer.has_method("vouch_with_citizen"):
+		var rep: Dictionary = sim_layer.call("vouch_with_citizen", ci) as Dictionary
+		if _say_lbl != null and rep.has("line"):
+			_say_lbl.text = String(rep["line"])
+
+
+func _on_gossip_pressed() -> void:
+	var ci := _resolve_open_citizen_idx()
+	if ci >= 0 and sim_layer != null and sim_layer.has_method("build_citizen_family_gossip_lines"):
+		var glines: Array = sim_layer.call("build_citizen_family_gossip_lines", ci) as Array
+		if not glines.is_empty():
+			_open_npc["talk_lines"] = glines
+			_step_idx = 0
+			_show_current_step()

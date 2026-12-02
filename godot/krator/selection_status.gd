@@ -8,6 +8,9 @@ class_name KratorSelectionStatus
 extends PanelContainer
 
 signal closed()
+signal citizen_selected(cit_idx: int)
+signal equipment_requested()
+signal inventory_requested()
 
 
 class BarMeter extends Control:
@@ -71,10 +74,25 @@ var _combat_hdr_lbl: Label
 var _combat_bar_rows: Array = []   # [{lbl, bar}]
 var _limb_cells: Array = []        # [{lbl, bar}]
 var _need_cells: Array = []        # [{lbl, bar}]
+var _ties_box: VBoxContainer
+var _household_lbl: Label
+var _ties_flow: HFlowContainer
 
 var _obj_box: VBoxContainer
 var _prop_grid: GridContainer
 var _obj_bars_box: VBoxContainer
+
+var _disp_box: VBoxContainer
+var _heat_box: VBoxContainer
+var _heat_val_lbl: Label
+var _heat_bar: BarMeter
+var _heat_air_lbl: Label
+var _who_box: HBoxContainer
+var _who_portrait: TextureRect
+var _who_load_lbl: Label
+var _who_load_bar: BarMeter
+var _who_equip_btn: Button
+var _who_inv_btn: Button
 
 
 func _init() -> void:
@@ -154,6 +172,29 @@ func _init() -> void:
 	_subtitle_lbl.clip_text = true
 	root_vb.add_child(_subtitle_lbl)
 
+	# 1b. Body Heat (Esper's climate, settlements/esper/PLAN.md section 6): a bipolar bar, cold left, comfortable at the tick,
+	# hot right, with the air and the felt temperature. Shown only when the data carries `heat` (Skywatch's never does).
+	_heat_box = VBoxContainer.new()
+	_heat_box.name = "BodyHeatBox"
+	_heat_box.visible = false
+	_heat_box.add_theme_constant_override("separation", 2)
+	root_vb.add_child(_heat_box)
+	var heat_hdr := HBoxContainer.new()
+	_heat_box.add_child(heat_hdr)
+	var heat_tag := _sec_lbl("BODY HEAT")
+	heat_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heat_hdr.add_child(heat_tag)
+	_heat_val_lbl = Label.new()
+	_heat_val_lbl.name = "BodyHeatLabel"
+	_heat_val_lbl.add_theme_font_size_override("font_size", 10)
+	heat_hdr.add_child(_heat_val_lbl)
+	_heat_bar = BarMeter.new(12.0)
+	_heat_box.add_child(_heat_bar)
+	_heat_air_lbl = Label.new()
+	_heat_air_lbl.add_theme_font_size_override("font_size", 9)
+	_heat_air_lbl.add_theme_color_override("font_color", Color(0.78, 0.74, 0.62))
+	_heat_box.add_child(_heat_air_lbl)
+
 	# 2. NPC Status Body (`Activity`, `Disposition`, `Combat Health & 7-Limb Bars`, `Need Bars`)
 	_npc_box = VBoxContainer.new()
 	_npc_box.name = "NpcBody"
@@ -182,6 +223,7 @@ func _init() -> void:
 
 	# Disposition Row
 	var disp_vb := VBoxContainer.new()
+	_disp_box = disp_vb
 	disp_vb.add_theme_constant_override("separation", 2)
 	_npc_box.add_child(disp_vb)
 
@@ -263,6 +305,27 @@ func _init() -> void:
 		need_grid.add_child(n_hb)
 		_need_cells.append({"lbl": nlbl, "bar": nbar})
 
+	# Household & Social Ties Section (clickable jump-to-citizen pills)
+	_ties_box = VBoxContainer.new()
+	_ties_box.name = "HouseholdAndTiesBox"
+	_ties_box.visible = false
+	_ties_box.add_theme_constant_override("separation", 3)
+	_npc_box.add_child(_ties_box)
+	_ties_box.add_child(_sec_lbl("HOUSEHOLD & TIES"))
+
+	_household_lbl = Label.new()
+	_household_lbl.name = "HouseholdSummaryLabel"
+	_household_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_household_lbl.add_theme_font_size_override("font_size", 10)
+	_household_lbl.add_theme_color_override("font_color", Color(0.88, 0.84, 0.72))
+	_ties_box.add_child(_household_lbl)
+
+	_ties_flow = HFlowContainer.new()
+	_ties_flow.name = "SocialTiesFlow"
+	_ties_flow.add_theme_constant_override("h_separation", 4)
+	_ties_flow.add_theme_constant_override("v_separation", 3)
+	_ties_box.add_child(_ties_flow)
+
 	# 3. Selected World Object Body (`Properties` + `Cargo/Stock Bars`)
 	_obj_box = VBoxContainer.new()
 	_obj_box.name = "ObjectBody"
@@ -279,6 +342,58 @@ func _init() -> void:
 	_obj_bars_box = VBoxContainer.new()
 	_obj_bars_box.add_theme_constant_override("separation", 3)
 	_obj_box.add_child(_obj_bars_box)
+
+	# 4. Who or what is selected, bottommost left: its picture, what it carries against what it can, and the buttons that
+	# open its equipment and its inventory. Shown only when the data carries `portrait` (a host with a party sends it).
+	_who_box = HBoxContainer.new()
+	_who_box.name = "WhoBox"
+	_who_box.visible = false
+	_who_box.add_theme_constant_override("separation", 8)
+	root_vb.add_child(_who_box)
+	var pf := PanelContainer.new()
+	var pfs := StyleBoxFlat.new()
+	pfs.bg_color = Color(0.05, 0.045, 0.04, 0.95)
+	pfs.border_color = Color(0.76, 0.58, 0.26, 0.92)
+	pfs.set_border_width_all(1)
+	pfs.set_corner_radius_all(4)
+	pf.add_theme_stylebox_override("panel", pfs)
+	_who_box.add_child(pf)
+	_who_portrait = TextureRect.new()
+	_who_portrait.name = "Portrait"
+	_who_portrait.custom_minimum_size = Vector2(72.0, 72.0)
+	_who_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_who_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pf.add_child(_who_portrait)
+	var who_vb := VBoxContainer.new()
+	who_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who_vb.alignment = BoxContainer.ALIGNMENT_END
+	who_vb.add_theme_constant_override("separation", 4)
+	_who_box.add_child(who_vb)
+	_who_load_lbl = Label.new()
+	_who_load_lbl.add_theme_font_size_override("font_size", 10)
+	_who_load_lbl.add_theme_color_override("font_color", Color(0.86, 0.80, 0.68))
+	who_vb.add_child(_who_load_lbl)
+	_who_load_bar = BarMeter.new(13.0)
+	who_vb.add_child(_who_load_bar)
+	var who_btns := HBoxContainer.new()
+	who_btns.add_theme_constant_override("separation", 6)
+	who_vb.add_child(who_btns)
+	_who_equip_btn = Button.new()
+	_who_equip_btn.name = "EquipmentButton"
+	_who_equip_btn.text = "Equipment"
+	_who_equip_btn.tooltip_text = "What is worn and held: drag things on and off the body (E)"
+	_who_equip_btn.focus_mode = Control.FOCUS_NONE
+	_who_equip_btn.add_theme_font_size_override("font_size", 11)
+	_who_equip_btn.pressed.connect(func() -> void: equipment_requested.emit())
+	who_btns.add_child(_who_equip_btn)
+	_who_inv_btn = Button.new()
+	_who_inv_btn.name = "InventoryButton"
+	_who_inv_btn.text = "Inventory"
+	_who_inv_btn.tooltip_text = "What is carried (I)"
+	_who_inv_btn.focus_mode = Control.FOCUS_NONE
+	_who_inv_btn.add_theme_font_size_override("font_size", 11)
+	_who_inv_btn.pressed.connect(func() -> void: inventory_requested.emit())
+	who_btns.add_child(_who_inv_btn)
 
 
 static func _sec_lbl(txt: String) -> Label:
@@ -316,6 +431,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 	var is_npc: bool = str(data.get("kind", "")) == "npc"
 	_npc_box.visible = is_npc
 	_obj_box.visible = not is_npc
+	_show_heat(data.get("heat", {}) as Dictionary)
 
 	if is_npc:
 		_act_lbl.text = "Activity: %s" % str(data.get("activity_text", "Idle"))
@@ -326,6 +442,9 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 		_disp_val_lbl.add_theme_color_override("font_color", d_col.lightened(0.22))
 		_disp_bar.set_bar(disp_r, d_col, "", true)
 
+		# a host without dispositions or combat (Esper) sends none: those rows hide (Skywatch always sends both)
+		_disp_box.visible = data.has("disposition")
+		_combat_hdr_lbl.visible = not (data.get("combat_bars", []) as Array).is_empty() or not (data.get("limbs", []) as Array).is_empty()
 		var csum: String = str(data.get("combat_summary", ""))
 		_combat_hdr_lbl.text = "COMBAT HEALTH  ·  %s" % csum if csum != "" else "COMBAT HEALTH & BARS"
 
@@ -373,6 +492,44 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				(nlbl.get_parent() as Control).visible = true
 			else:
 				(nlbl.get_parent() as Control).visible = false
+
+		var hh_sum: String = str(data.get("household_summary", ""))
+		var sties: Array = data.get("social_ties", []) as Array
+		if _ties_box != null:
+			for ch_t: Node in _ties_flow.get_children():
+				ch_t.queue_free()
+			var has_social: bool = (hh_sum != "") or (not sties.is_empty())
+			_ties_box.visible = has_social
+			if has_social:
+				_household_lbl.text = hh_sum
+				_household_lbl.visible = hh_sum != ""
+				for tv: Variant in sties:
+					if not (tv is Dictionary):
+						continue
+					var td: Dictionary = tv as Dictionary
+					var tidx: int = int(td.get("idx", -1))
+					var aff_v: int = int(roundf(float(td.get("affinity", 50.0))))
+					var tbtn := Button.new()
+					tbtn.focus_mode = Control.FOCUS_NONE
+					tbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+					tbtn.text = "%s: %s (%+d)" % [str(td.get("label", "Kin")), str(td.get("name", "Citizen")), aff_v]
+					tbtn.tooltip_text = "Select %s (%s)" % [str(td.get("name", "")), str(td.get("role", ""))]
+					tbtn.add_theme_font_size_override("font_size", 9)
+					var is_neg: bool = aff_v < 0
+					tbtn.add_theme_color_override("font_color", Color(1.0, 0.72, 0.68) if is_neg else Color(0.98, 0.90, 0.66))
+					var tsb := StyleBoxFlat.new()
+					tsb.bg_color = Color(0.22, 0.10, 0.10, 0.92) if is_neg else Color(0.16, 0.13, 0.08, 0.92)
+					tsb.border_color = Color(0.76, 0.34, 0.30, 0.85) if is_neg else Color(0.68, 0.54, 0.26, 0.85)
+					tsb.set_border_width_all(1)
+					tsb.set_corner_radius_all(3)
+					tsb.content_margin_left = 5.0
+					tsb.content_margin_right = 5.0
+					tsb.content_margin_top = 1.0
+					tsb.content_margin_bottom = 1.0
+					tbtn.add_theme_stylebox_override("normal", tsb)
+					if tidx >= 0:
+						tbtn.pressed.connect(func() -> void: citizen_selected.emit(tidx))
+					_ties_flow.add_child(tbtn)
 	else:
 		for ch: Node in _prop_grid.get_children():
 			ch.queue_free()
@@ -415,9 +572,42 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				ohb.add_child(obar)
 				_obj_bars_box.add_child(ohb)
 
+	# who or what it is, bottommost left: {portrait: Texture2D, carry: {cur, max} kg, equipment: bool (it has things to wear)}
+	_who_box.visible = data.has("portrait")
+	if _who_box.visible:
+		_who_portrait.texture = data.get("portrait") as Texture2D
+		var carry: Dictionary = data.get("carry", {}) as Dictionary
+		var c_cur: float = float(carry.get("cur", 0.0))
+		var c_max: float = maxf(1.0, float(carry.get("max", 1.0)))
+		_who_load_lbl.visible = not carry.is_empty()
+		_who_load_bar.visible = not carry.is_empty()
+		_who_load_lbl.text = "Carrying %.1f of %.0f kg%s" % [c_cur, c_max, ("  ·  slowed to %d %%" % int(round(float(carry.get("speed", 1.0)) * 100.0))) if c_cur > c_max else ""]
+		_who_load_bar.set_bar(c_cur / c_max, Color(0.86, 0.26, 0.24) if c_cur > c_max else Color(0.60, 0.66, 0.36), "%d%%" % int(round(c_cur / c_max * 100.0)))
+		_who_equip_btn.visible = bool(data.get("equipment", true))
+		_who_inv_btn.visible = bool(data.get("equipment", true))
+
 	visible = chrome_vis
 	place_bottom_left()
 	call_deferred("place_bottom_left")
+
+
+## heat: {value: -1 (cold) .. 0 (comfortable) .. +1 (hot), label, air_c, felt_c, where}
+func _show_heat(h: Dictionary) -> void:
+	if _heat_box == null:
+		return
+	_heat_box.visible = not h.is_empty()
+	if h.is_empty():
+		return
+	var v: float = clampf(float(h.get("value", 0.0)), -1.0, 1.0)
+	var col: Color
+	if v >= 0.0:
+		col = Color(0.92, 0.80, 0.32).lerp(Color(0.92, 0.26, 0.16), clampf(v, 0.0, 1.0)) if v > 0.25 else Color(0.40, 0.80, 0.46)
+	else:
+		col = Color(0.40, 0.80, 0.46).lerp(Color(0.34, 0.56, 0.96), clampf(-v * 1.4, 0.0, 1.0))
+	_heat_bar.set_bar((v + 1.0) * 0.5, col, "", true)
+	_heat_val_lbl.text = str(h.get("label", ""))
+	_heat_val_lbl.add_theme_color_override("font_color", col.lightened(0.25))
+	_heat_air_lbl.text = "Air %+.0f °C  ·  feels %+.0f °C  ·  %s" % [float(h.get("air_c", 0.0)), float(h.get("felt_c", 0.0)), str(h.get("where", ""))]
 
 
 func place_bottom_left() -> void:

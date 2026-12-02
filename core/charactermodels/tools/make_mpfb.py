@@ -1797,6 +1797,25 @@ def refresh_anims(bodies):
         print(name, len(clips), 'clips')
 
 
+def clip_pack(pack, bodies):
+    """python3 tools/make_mpfb.py clip-pack <pack> [male female]: godot/data/characters/clip-packs/<pack>.json (its
+    clips, make_pieces.write_clip_pack) retargeted onto each body's skeleton -> godot/data/characters/mpfb_<body>/
+    clip-packs/<pack>.glb, or clip-packs-private/ when the pack says "private": true (git ignores those: a source whose
+    licence keeps its files out of a public repo). anims.glb and data/clips.json are not touched."""
+    import make_pieces as mp
+    gch = os.path.join(HERE, '..', '..', 'godot', 'data', 'characters')
+    spec = json.load(open(os.path.join(gch, 'clip-packs', pack + '.json'), encoding='utf-8'))
+    for body in bodies:
+        name = 'mpfb_' + body
+        base = next(p for p in (os.path.join(HERE, 'pieces', name, 'base.glb'), os.path.join(gch, 'pieces', name, 'base.glb')) if os.path.exists(p))
+        out = os.path.join(gch, name, 'clip-packs-private' if spec.get('private') else 'clip-packs', pack + '.glb')
+        meta = mp.write_clip_pack(out, mp.load(base), spec['clips'])
+        print(name, pack, [(m['name'], m['seconds']) for m in meta], os.path.getsize(out) // 1024, 'KB')
+        for m in meta:
+            if m.get('mocap'):
+                print('  ', m['name'], m['mocap'])
+
+
 def rebind_chains(body, ids=None, tol=0.0015):
     """python3 tools/make_mpfb.py anchors <body> [id,id]: every cloth chain bone's inverse bind put back on the vertex it
     anchors (cloth_bones: T(-p) at pts[k]). The settle pass moved the vertices of ten legacy garments after their
@@ -1865,6 +1884,8 @@ if __name__ == '__main__':
         refresh_hides(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == 'gshapes':
         refresh_gshapes(sys.argv[2])
+    elif sys.argv[1] == 'clip-pack':
+        clip_pack(sys.argv[2], sys.argv[3:] or ['male', 'female'])
     elif sys.argv[1] == 'anims':
         refresh_anims(sys.argv[2:] or ['male', 'female'])
     else:

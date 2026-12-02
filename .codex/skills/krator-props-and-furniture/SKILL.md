@@ -1,0 +1,42 @@
+---
+name: krator-props-and-furniture
+description: >-
+  Design standards, coordinate contracts, modular cultural-socket architecture, and Waves A-D
+  runtime-integration runbook for Krator catalog furniture (kits/catalog/), interior pick-pools
+  (kits/interiors/), pan-cultural trade cargo & bulk containers (godot/data/props/trade/),
+  animated multi-node hero stations (godot/krator/hero_station_rig.gd), rigged fauna tack, and
+  trailside setpieces. Activate whenever scoping, modeling, upgrading, or wiring furniture,
+  trade goods, containers, workshop stations, or world props in JS or Godot.
+---
+
+# Krator Props, Masterwork Furniture & Runtime Integration
+
+This skill captures the quality bar, coordinate laws, modular packaging pattern, and end-to-end runtime wiring workflow established across the Skywatch, Xanadu/Oidong, Frontier/Ardent/Jimjam, and Rift/Dalab/Fellgangs/Kimr prop & furniture expansions.
+
+Read [references/pitfalls-and-wiring.md](./references/pitfalls-and-wiring.md) before authoring catalog `FURN` pieces, `.glb` cargo/stations, or interior sets.
+
+## 1. Masterwork Catalog Furniture Bar (`kits/catalog/krator-master-furniture-<culture>.js`)
+- **No `F.box` Slab Soup**: Every common and court `FURN({...})` piece must match the Wave 1/3 sculpted silhouette bar:
+  - **Turned & Curved Primitives**: Use `F.lathe` for spindle legs, vessels, alembics, fluted drums, and lotus pedestals; use `F.tube` for cabriole legs, curved dugout ribs, bentwood frames, and double-reflexed bows.
+  - **Architectural Joinery & Surface Art**: Include mortised stretchers, stepped moldings, *dougong*/*jali*/carved brackets, hardware bosses, and `128 px/m` `F.decal` panels for canonical in-world calligraphy (`lore/tongues-of-krator.html`), woven altar frontals, and instrument dials (`0` English text).
+  - **Strict `SPEC.md` Frame**: Origin `(0,0,0)` at footprint center on the anchor plane (`+Z` front, `-Z` back); `wall` pieces sit flush to `z = -d/2` with zero geometry behind; `ceiling` pieces reach `y = h`; `surface` pieces rest at `y = 0`.
+  - **Cultural Material Laws**: Enforce culture-wide material taboos everywhere (e.g. **Kimr** = `0.00` metalness — bone, mammoth ivory, *Doedicurus* carapace, obsidian, hide only; **Lizardmen & Zeijani** = zero ferrous iron/steel, zero woven plant cloth on Lizardmen).
+
+## 2. Pan-Cultural Modular Trade Cargo & Socketed Emblems (`godot/data/props/trade/`)
+Never build bespoke duplicate sacks, barrels, or crates per settlement. Separate **generic physical containers** from **swappable cultural identity**:
+1. **Clean Pan-Cultural Base Props & Bulk Containers**:
+   - Scale `1.0 = 1.00 m`, `+Y` up, `+Z` front clasp/label face, **origin `(0, 0, 0)` centered in XZ on the exact bottom resting plane (`min_y = 0.00000 m`)** — never palm-centered like character hand props (`pieces/props/`).
+   - **Cart-Bed 2-Column Grid Footprint**: Keep cargo units within `0.32–0.62 m (L/W) × 0.22–0.52 m (H)` (`250–900` tris) so 2–6 units pack onto `0.46 × 0.52 m` cart/wagon/barge slots and barter cairns without rail clipping.
+   - Author clean neutral burlap, cedar, coopered staves, raw fleece, or stoneware with empty child `Node3D`s: `Socket_Emblem` (`+Z` front face), `Socket_Seal` (top lid/neck tie), and `Socket_Flourish` (corner/handle).
+2. **Swappable Cultural Packaging Library (`cultural_packaging_kit.glb`)**:
+   - Export lightweight (`40–180` tri) per-culture `Emblem_<culture>`, `Seal_<culture>`, and `Flourish_<culture>` root nodes (wax/clay seals, carved bone tallies, lotus stencils, bronze tags) attached dynamically at spawn time by `KratorItemCatalog.instantiate_good(good_key, culture_id)` based on convoy origin or settlement polity.
+
+## 3. Animated Multi-Node Hero Stations (`godot/data/<region>/*.glb`)
+- Measure the target room/courtyard envelope (`1.0 = 1.00 m`, ceiling vaults, doorway clearances, operator walk-up spot) *before* modeling (e.g., `rajas_eye_telescope.glb`, water trip-hammers, qanat windlasses, woodblock presses).
+- Author separate articulated child nodes driven by embedded `AnimationPlayer` clips (`idle_loop`, `work_cycle`, `interact_burst`) + operator anchor markers so `KratorHeroStationRig` binds live NPC crews and `[E]` player interactions (`trigger_interaction`).
+
+## 4. Mandatory "Zero-Orphan" Runtime Wiring Checklist
+Never leave newly built props, furniture, vehicles, or stations sitting unreferenced on disk. Complete all applicable waves ([pitfalls-and-wiring.md §3](./references/pitfalls-and-wiring.md)):
+1. **Catalog & Interiors**: Run `kits/catalog/build.py` + `verify.py --assert` (`test-form`, `test-segments`, `test-hangings`), wire **100%** of indoor/both `FURN` keys into `kits/interiors/src/30-programs.js` + `kits/interiors/sets/<culture>.js`, rebuild `kits/interiors/build.py` (`0` audit errors), and re-export `godot/data/vehicles/catalog-props.glb` + `godot/data/kits/kits-manifest.json`.
+2. **Sim, Caravans & Stations**: Bind hand props in `data/activities.json` / `props.json`, trade `.glb`s in `KratorItemCatalog` + `KratorCaravanSpawner`, trailside roots in `KratorTrailsideSetpieces`, and landmark coordinates in `KratorHeroStationRig.WORLD_STATION_PLACEMENTS` (`godot/walk.gd`).
+3. **Headless + Vulkan Visual Gates**: Run `pick_pool_test.gd`, `stage7_interiors_test.gd`, `waves_abc_integration_test.gd`, and inspect a non-headless Vulkan Forward+ contact sheet via `read_file`.

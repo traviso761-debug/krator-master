@@ -223,13 +223,23 @@ FURN({
   w: 1.84, d: 2.66, h: 0.77, variants: 1,
   build: function (F) {
     F.shift(0, 0.3375);
-    const dk = F.shade('timberTar', 0.08);
-    /* solid plank blocks, as the inn sets them out under its balcony: wall bench, table, front bench */
-    F.box(0, 0, -1.45, 1.8, 0.45, 0.4, 0, dk, 'wood');
-    F.box(0, 0, 0, 1.8, 0.75, 0.8, 0, dk, 'wood');
-    F.box(0, 0.73, 0, 1.84, 0.04, 0.84, 0, F.shade(dk, 0.1), 'wood');
-    F.box(0, 0, 0.8, 1.8, 0.45, 0.35, 0, dk, 'wood');
-    for (const z of [-1.45, 0.8]) F.box(0, 0.43, z, 1.82, 0.03, z < 0 ? 0.42 : 0.37, 0, F.shade(dk, 0.1), 'wood');
+    const dk = F.shade('timberTar', 0.08), top = F.col('timberLarch');
+    /* mortised trestle table + pair of heavy plank benches under the inn balcony */
+    for (const sx of [-0.68, 0.68]) {
+      F.box(sx, 0, 0, 0.12, 0.08, 0.72, 0, dk, 'wood');
+      F.beam(sx, 0.06, -0.24, sx, 0.71, -0.10, 0.09, 0.09, dk, 'wood');
+      F.beam(sx, 0.06, 0.24, sx, 0.71, 0.10, 0.09, 0.09, dk, 'wood');
+    }
+    F.box(0, 0.26, 0, 1.62, 0.07, 0.10, 0, dk, 'wood');
+    F.box(0, 0.71, 0, 1.84, 0.06, 0.84, 0, top, 'wood');
+    for (const [z, bd] of [[-1.45, 0.40], [0.80, 0.37]]) {
+      for (const sx of [-0.70, 0.70]) {
+        F.box(sx, 0, z, 0.10, 0.06, bd - 0.02, 0, dk, 'wood');
+        F.lathe(sx, 0.06, z, [[0.065, 0], [0.048, 0.18], [0.062, 0.35]], 0, dk, 'wood', { nu: 10 });
+      }
+      F.box(0, 0.22, z, 1.56, 0.06, 0.07, 0, dk, 'wood');
+      F.box(0, 0.41, z, 1.82, 0.05, bd, 0, top, 'wood');
+    }
   }
 });
 
@@ -302,13 +312,19 @@ FURN({
   materials: ['timber', 'metal'], source: 'settlements/highlands/src/81-rus-village.js buildHlRusSmithy (back boards and tool rack)',
   w: 2.2, d: 0.2, h: 1.82, variants: 1,
   build: function (F) {
-    const wd = F.col('timberAged'), iron = F.col('ironBlack');
-    F.box(0, 0, -0.05, 2.2, 1.5, 0.1, 0, wd, 'wood');                                     /* the half-height back boards */
-    for (let i = 1; i < 4; i++) F.box(-1.1 + i * 0.55, 0, 0.01, 0.06, 1.5, 0.03, 0, F.shade(wd, -0.2), 'wood');
+    const wd = F.col('timberAged'), iron = F.col('ironBlack'), sh = F.col('timberShaft');
+    F.box(0, 0, -0.06, 2.2, 1.5, 0.07, 0, wd, 'wood');                                     /* tongue-and-groove back boards */
+    F.box(0, 1.46, -0.02, 2.2, 0.06, 0.11, 0, F.shade(wd, -0.15), 'wood');                 /* pegged tool rail */
+    for (let i = 1; i < 4; i++) F.box(-1.1 + i * 0.55, 0, -0.015, 0.06, 1.46, 0.03, 0, F.shade(wd, -0.2), 'wood');
     for (let k = 0; k < 6; k++) {
-      const x = -0.88 + k * 0.35, h = F.rr(0.5, 0.8);
-      F.box(x, 1.0, 0.04, 0.05, h, 0.04, 0, iron, 'metal');                                /* handles, hung on the boards */
-      if (k % 2 === 0) F.box(x, 1.0 + h - 0.04, 0.04, 0.16, 0.06, 0.06, 0, iron, 'metal'); /* a hammer head, a pair of jaws */
+      const x = -0.88 + k * 0.35, h = F.rr(0.52, 0.78);
+      F.cyl(x, 1.48, 0.04, 0.014, 0.04, Math.PI / 2, iron, 'metal');
+      if (k % 2 === 0) {
+        F.rod(x, 1.0, 0.045, x, 1.0 + h - 0.05, 0.045, 0.018, sh, 'wood');                 /* turned ash hammer shaft */
+        F.box(x, 1.0 + h - 0.06, 0.045, 0.17, 0.065, 0.065, 0, iron, 'metal');             /* cross-peen hammer head */
+      } else {
+        for (const dx of [-0.018, 0.018]) F.rod(x + dx, 0.98, 0.045, x - dx * 0.6, 1.0 + h, 0.045, 0.011, iron, 'metal'); /* smith's jaw tongs */
+      }
     }
   }
 });
@@ -548,9 +564,15 @@ FURN({
   build: function (F) {
     const L = F.variant === 1 ? 2.2 : 1.4, D = F.variant === 1 ? 0.4 : 0.36, H = F.variant === 1 ? 0.45 : 0.42;
     const c = F.variant === 1 ? F.col('timberTar') : F.col('timberAged');
-    F.box(0, H - 0.06, 0, L, 0.06, D, 0, F.shade(c, 0.08), 'wood');                       /* the seat plank */
-    for (const s of [-1, 1]) F.box(s * (L / 2 - 0.08), 0, 0, 0.1, H - 0.06, D - 0.04, 0, c, 'wood');   /* slab ends */
-    F.box(0, H - 0.2, D / 2 - 0.04, L - 0.2, 0.14, 0.04, 0, F.shade(c, -0.1), 'wood');    /* the apron */
+    F.box(0, H - 0.06, 0, L, 0.06, D, 0, F.shade(c, 0.08), 'wood');                       /* the adzed seat plank */
+    for (const s of [-1, 1]) {
+      const lx = s * (L / 2 - 0.12);
+      F.box(lx, 0, 0, 0.10, 0.05, D - 0.03, 0, c, 'wood');
+      F.lathe(lx, 0.05, -D * 0.24, [[0.045, 0], [0.034, (H - 0.11) * 0.5], [0.046, H - 0.11]], 0, c, 'wood', { nu: 8 });
+      F.lathe(lx, 0.05, D * 0.24, [[0.045, 0], [0.034, (H - 0.11) * 0.5], [0.046, H - 0.11]], 0, c, 'wood', { nu: 8 });
+    }
+    F.box(0, 0.16, 0, L - 0.14, 0.055, 0.06, 0, F.shade(c, -0.08), 'wood');               /* wedged tusk-tenon stretcher */
+    F.box(0, H - 0.16, D / 2 - 0.04, L - 0.24, 0.10, 0.035, 0, F.shade(c, -0.1), 'wood'); /* notched front apron */
   }
 });
 

@@ -465,6 +465,15 @@ static func _sample_h(snap: Dictionary, wx: float, wz: float) -> float:
 
 
 static func _append_inst(lists: Dictionary, bid: String, b: Basis, pos: Vector3, col: Color) -> void:
+	# a host's cleared grounds (`snap.clear_discs`: [Vector3(x, z, r)] in world metres; the bands' camp grounds): nothing
+	# grows on them. Absent for every host that sets none, as before
+	if lists.has("__clear"):
+		var o: Vector3 = lists["__origin"]
+		for d: Vector3 in (lists["__clear"] as Array):
+			var dx: float = pos.x + o.x - d.x
+			var dz: float = pos.z + o.z - d.y
+			if dx * dx + dz * dz < d.z * d.z:
+				return
 	var arr: Array
 	if lists.has(bid):
 		arr = lists[bid]
@@ -511,6 +520,16 @@ static func _build_flora_buffers(snap: Dictionary, cam_pos: Vector3) -> Dictiona
 	var therm_sites: Array = snap["thermal_sites"]
 
 	var lists := {}   # bucket_id -> Array
+	var clear_all: Array = snap.get("clear_discs", [])
+	if not clear_all.is_empty():
+		# only the discs within the flora's reach of the camera
+		var near_d: Array = []
+		for d: Vector3 in clear_all:
+			if Vector2(d.x - cam_pos.x, d.y - cam_pos.z).length() < 6000.0 + d.z:
+				near_d.append(d)
+		if not near_d.is_empty():
+			lists["__clear"] = near_d
+			lists["__origin"] = origin_v
 
 	# --- PASS 1: MACRO TREE & TALL SUCCULENT / KRUMMHOLZ GRID (`0..2420 m`, split into Hero `lv2` + Mid `lv1`) ---
 	var cx := int(floorf(cam_pos.x / TREE_CELL))
@@ -861,6 +880,8 @@ static func _build_flora_buffers(snap: Dictionary, cam_pos: Vector3) -> Dictiona
 
 	var out_bufs := {}
 	for bid: String in lists:
+		if bid.begins_with("__"):
+			continue
 		out_bufs[bid] = PackedFloat32Array(lists[bid] as Array)
 	return {"origin": origin_v, "bufs": out_bufs}
 

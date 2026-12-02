@@ -48,6 +48,22 @@ CC-BY 4.0 and need this attribution wherever the page or its pieces are shown.
 
 Clips: Quaternius's Universal Animation Library 1 and 2 are CC0 (no attribution needed; `donors/anims/UAL_License.txt`).
 The Meshy library clips were generated with the owner's Meshy account.
+The karate takes (`donors/anims/cmu`, clip pack `cmu-karate`) are from the Carnegie Mellon University motion capture
+database (mocap.cs.cmu.edu, subject 135). It is NOT CC0: it carries CMU's own terms, read off the site on 2026-12-01.
+The home page: "This dataset of motions is free for all uses." and "You may include this data in commercially-sold
+products, but you may not resell this data directly, even in converted form." The FAQ: "The motion capture data may be
+copied, modified, or redistributed without permission." So: free in the game, sold or not, and in this repo; never sold
+as an animation pack on its own. The acknowledgement CMU asks for: "The data used in this project was obtained from
+mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." Converted from Bruce Hahne's BVH release
+(github.com/una-dinosauria/cmu-mocap); only the converted `.glb` files are kept here, not the `.bvh`. The same terms cover
+the further CMU takes in `donors/anims/cmu` (clip pack `cmu-moves`, 2026-12-01): subjects 2, 13, 14, 74 to 77, 85, 87, 88,
+90, 111, 134, 139 to 141, 143 and 144 (get-ups, falls, ducks, a roll, blocks, punches, kicks, boxing, swordplay).
+KayKit Character Animations 1.1 (`donors/anims/kaykit`, clip pack `kaykit-combat`) by Kay Lousberg, www.kaylousberg.com:
+CC0 1.0 (`donors/anims/kaykit/LICENSE-CC0.txt`: "This content is free to use in personal, educational and commercial
+projects"; credit welcome, not required). The free tier from kaylousberg.itch.io/kaykit-character-animations, its
+Rig_Medium clips only.
+Mesh2Motion's human and horse clips (`donors/anims/m2m`, github.com/Mesh2Motion/mesh2motion-app) are CC0 (`donors/anims/m2m/LICENSE-CC0.md`:
+"All 3d models, blend files, rigs, animations"); only its animation and skeleton files are taken, none of its model variations.
 
 The page's Record tab carries a short version of this. Adding a CC-BY item means adding a row here and keeping that
 line current.

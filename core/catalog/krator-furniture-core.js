@@ -38,7 +38,8 @@ const _matCache = new Map();
    read as what they are only through these: CATALOG_MATERIALS below names each. */
 const MAT_FAMILY_LOOK = {
   metal: [0.4, 0.7], gold: [0.22, 0.9], bronze: [0.42, 0.75], rust: [0.85, 0.35],
-  nacre: [0.18, 0.35], lacquer: [0.22, 0.05], ceramic: [0.3, 0.05], obsidian: [0.12, 0.15], jade: [0.35, 0.05],
+  nacre: [0.18, 0.35], lacquer: [0.22, 0.0], ceramic: [0.3, 0.0], obsidian: [0.12, 0.0], jade: [0.35, 0.0],
+  terracotta: [0.78, 0.0], leather: [0.58, 0.0], fur: [0.92, 0.0], antler: [0.55, 0.0],
   plastic: [0.5, 0.0], bone: [0.6, 0.0]
 };
 /* `family` may carry a texture split, 'tex/base' (furnFamily below): the material keeps the base family's look and
@@ -952,6 +953,24 @@ const FAMILY_SPLITS = [
      the second and olive scale skins, the second plumage, and the shell sets: abalone, soft abalone and the pearls on a nacre
      part, conch on the shell family (a part on the shell family keeps the conch; its whites take the second nacre) */
   [/^waxBone$/, ['food', 'cloth', 'plastic', 'plaster'], 'tallow'],
+  [/^(tallow|tallowCream|ghee)$/, ['food', 'wax', 'plaster', 'stone', 'cloth'], 'tallow'],
+  [/^(ivory|ivoryPale|boneIvory)$/, ['bone', 'stone', 'ceramic'], 'ivory'],
+  [/^(shellRosette|chitinDark|chitinPlate)$/, ['shell', 'bone', 'hide', 'lacquer'], 'carapace'],
+  [/^horn(Root|Mid|Tip|Grey|Bone|Pale)?$/, ['bone', 'hide', 'wood'], 'horn'],
+  [/^(chaosStone|chaosDark|stoneBasalt|basaltLight|basaltDark)$/, ['stone', 'concrete'], 'chaosStone'],
+  [/^(adobe|adobeDark|adobePale|bancoMud|earth|earthDark)$/, ['stone', 'plaster', 'terracotta', 'ceramic'], 'adobe'],
+  [/^(bronzeVerdigris|bronzePatina|verdigris)$/, ['bronze', 'metal', 'rust'], 'bronzePatina'],
+  [/^(malachite|azurite)$/, ['stone', 'jade', 'ceramic'], 'malachite'],
+  [/^turquoise$/, ['stone', 'jade', 'ceramic'], 'turquoise'],
+  [/^slate$/, ['stone', 'ceramic', 'roof'], 'slate'],
+  [/^brass(Hammered|Tag)?$/, ['bronze', 'gold', 'metal'], 'brass'],
+  [/^rosewood$/, ['wood', 'mahogany', 'plank'], 'rosewood'],
+  [/^(larch|larchDark|timberLarch\w*)$/, ['wood', 'plank', 'bark'], 'larch'],
+  [/^(reed|reedBundle|reedDark|reedPale|madderReed)$/, ['wicker', 'thatch', 'rope', 'wood'], 'reed'],
+  [/^sack(ing)?(Tan|Dark|Pale|Burlap)$/, ['cloth', 'rope', 'wicker'], 'burlap'],
+  [/^(wool(Dun|Dark|Cream)|cloth(Wool|GreyWool|Loden|RedCheck))$/, ['cloth', 'hide', 'fur'], 'wool'],
+  [/^felt(Red)?$/, ['cloth', 'hide'], 'felt'],
+  [/^(springWater|poolWater|water)$/, ['glass', 'ceramic', 'stone'], 'water'],
   [/^wax(Honey|Red)$/, ['food', 'cloth', 'plastic', 'plaster'], 'wax'],
   [/^rope(Hemp|Jute|Flax|Coir|Twine|Tan|Pale|Rush|Vine)$/, ['rope'], 'ropeTwist'],
   [/^linen/, ['cloth'], 'linen'],

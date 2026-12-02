@@ -1,0 +1,268 @@
+{
+ "compiler_version": 2,
+ "culture": "hueru_kuran",
+ "module": "kuruneva_republican_arms",
+ "compile_seconds": 30.95,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 13,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 6.9,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Kuruneva Republican Maki-e & Amber-Guard Tachi Longsword",
+   "hand": "R",
+   "kind": "sword",
+   "sheath": "kur_rep_longsword_scabbard",
+   "blade": [
+    0.11,
+    0.795
+   ],
+   "id": "kur_rep_longsword",
+   "name": "Kuruneva Republican Maki-e & Amber-Guard Tachi Longsword",
+   "glb": "pieces/props/kur_rep_longsword.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Willow-Stream Maki-e Tachi Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "for_weapon": "kur_rep_longsword",
+   "id": "kur_rep_longsword_scabbard",
+   "name": "Kuruneva Republican Willow-Stream Maki-e Tachi Scabbard",
+   "glb": "pieces/props/kur_rep_longsword_scabbard.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true,
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.085,
+    "l2": 0.115
+   }
+  },
+  {
+   "label": "Kuruneva Republican Maki-e & Amber Leaf Spear",
+   "hand": "R",
+   "kind": "spear",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.89,
+    1.28
+   ],
+   "id": "kur_rep_spear",
+   "name": "Kuruneva Republican Maki-e & Amber Leaf Spear",
+   "glb": "pieces/props/kur_rep_spear.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true,
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.082,
+    "l2": 0.11
+   }
+  },
+  {
+   "label": "Kuruneva Republican Maki-e Curved Naginata Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.76,
+    1.3
+   ],
+   "id": "kur_rep_glaive",
+   "name": "Kuruneva Republican Maki-e Curved Naginata Glaive",
+   "glb": "pieces/props/kur_rep_glaive.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true,
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.085,
+    "l2": 0.115
+   }
+  },
+  {
+   "label": "Kuruneva Republican Amber-Guard Fullered Tanto Dagger",
+   "hand": "R",
+   "kind": "sword",
+   "blade": [
+    0.078,
+    0.312
+   ],
+   "id": "kur_rep_dagger",
+   "name": "Kuruneva Republican Amber-Guard Fullered Tanto Dagger",
+   "glb": "pieces/props/kur_rep_dagger.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Maki-e & Spiral-Bone Reflex Bow",
+   "hand": "L",
+   "kind": "bow",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.705,
+    -0.082,
+    0.0,
+    -0.705,
+    -0.082
+   ],
+   "arrow": "kur_rep_arrow",
+   "id": "kur_rep_bow",
+   "name": "Kuruneva Republican Maki-e & Spiral-Bone Reflex Bow",
+   "glb": "pieces/props/kur_rep_bow.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Maki-e & Barred-Feather Arrow",
+   "hand": "R",
+   "kind": "arrow",
+   "length": 0.78,
+   "for_weapon": "kur_rep_bow",
+   "id": "kur_rep_arrow",
+   "name": "Kuruneva Republican Maki-e & Barred-Feather Arrow",
+   "glb": "pieces/props/kur_rep_arrow.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Willow-Stream Maki-e Hip Quiver",
+   "hand": "L",
+   "kind": "sheath",
+   "id": "kur_rep_quiver",
+   "name": "Kuruneva Republican Willow-Stream Maki-e Hip Quiver",
+   "glb": "pieces/props/kur_rep_quiver.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true,
+   "tassel": {
+    "node": "Tassel_0",
+    "tip": "Tassel_0_tip",
+    "l1": 0.072,
+    "l2": 0.095
+   },
+   "for_weapon": "kur_rep_bow"
+  },
+  {
+   "label": "Kuruneva Republican Willow-Stream Rectangular Tower Shield",
+   "hand": "L",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "kur_rep_tall_rect_shield",
+   "name": "Kuruneva Republican Willow-Stream Rectangular Tower Shield",
+   "glb": "pieces/props/kur_rep_tall_rect_shield.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Sun-Umbo & Amber Round Shield",
+   "hand": "L",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "kur_rep_round_shield",
+   "name": "Kuruneva Republican Sun-Umbo & Amber Round Shield",
+   "glb": "pieces/props/kur_rep_round_shield.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Split-Register Elliptical Shield",
+   "hand": "L",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "kur_rep_oval_shield",
+   "name": "Kuruneva Republican Split-Register Elliptical Shield",
+   "glb": "pieces/props/kur_rep_oval_shield.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Cross-Quartered Sun-Boss Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "kur_rep_buckler",
+   "name": "Kuruneva Republican Cross-Quartered Sun-Boss Buckler",
+   "glb": "pieces/props/kur_rep_buckler.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  },
+  {
+   "label": "Kuruneva Republican Lobed-Arch Willow-Stream Tower Pavise",
+   "hand": "L",
+   "kind": "shield",
+   "slot": "shield",
+   "low_turn": 90,
+   "id": "kur_rep_pavise_shield",
+   "name": "Kuruneva Republican Lobed-Arch Willow-Stream Tower Pavise",
+   "glb": "pieces/props/kur_rep_pavise_shield.glb",
+   "grip": "fist",
+   "people": "hueru_kuran",
+   "culture_label": "Kuruneva (Republican)",
+   "subset": "Kuruneva — Republican",
+   "godot_native": true
+  }
+ ]
+}

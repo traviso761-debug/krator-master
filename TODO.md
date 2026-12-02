@@ -195,6 +195,17 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 
   `biomes/twins/PLAN.md:90` already has Xanadui lacquerware as caravan cargo.
 
+## Post-rebuild master direction: Godot `.exe` host, Great Biome Port & Continental Open-World Expansion *(the owner, 2026-11-29)*
+
+1. **Final HTML refresh -> packaged Godot `.exe` viewing host:** The upcoming all-builds rebuild refreshes all `.html` pages one final time as the authoritative fidelity reference, after which standalone `.html` viewers are phased out in favor of a **single packaged Godot `.exe` viewing host** containing a unified browser/viewer for all builds.
+2. **The Great Godot Biome Port (`>= Oidong / High Rift` quality):** Once the all-builds rebuild completes, port **all biomes** to native Godot 4.7.2 using Godot Forward+ features and graphical headroom to the fullest:
+   - **Higher density, thicker 3D foliage (zero "stick plants"), and all plant growth stages** (seedling, sapling, juvenile, mature, ancient/emergent, snag & nurse-log deadfall), plus chunk-streaming scaffolding for cut open-world segments.
+   - **Mandatory "100% Biome Features on Open-World Map" check:** **Every biome feature** (travertines, prismatic springs, geysers, fumaroles, mudpots, karst windows, lava tubes/skylights, stacks, seracs, salt polygons, thermal/bioluminescent flora, etc.) **must appear at `>= 1` appropriate locations on the open-world map** — verified by an automated feature-parity & Oidong/High-Rift quality check across all biome showcases and open-world deployments.
+   - **Refresh previously ported building & object/vehicle kits** (`godot/data/kits/*.glb`, `godot/data/vehicles/*.glb`) at the same time *(character models & props are owned by the dedicated character/props session)*.
+3. **Settlement porting policy & continental slice order -> One Grand Sim:**
+   - **Do not port standalone settlements in isolation** unless already Godot-native (e.g. Skywatch) or on an active open-world cut; port settlements **when seated onto an open-world slice with live running simulation and economy**.
+   - **Expansion sequence:** Extend **`Oidong / High Rift` -> `Xanadu`** (full Godot port + live sim/economy) -> East & North to **`Catch / Bowl`** -> **`West Rift`**, with parallel mechanics testbeds (e.g. **`Jimjam` & environs**) annealed into the contiguous world and economy as borders meet — ultimately forming **one unified Grand Simulation across the whole map**.
+
 ## Post-merge graphics expansion: build out Xanadu on the Stages 3–7 stack *(the owner, 2026-11-22; `GRAPHICS-TERRAIN-PROPOSAL.md` §12c)*
 
 Once the other collected sessions are merged into `main` and Stage 8's all-builds rebuild (below) is green, the next graphics & terrain expansion builds out **Xanadu** (`settlements/xanadu` / Erewhon, `kits/xanadu` & `XAK`, `biomes/xanadu`, `openworld/xanadu-lake-shore`, `openworld/xanadu-north-shore`, `openworld/xanadu-oidong-highrift`, `settlements/pher`, `settlements/kirstabal`) on the vertical-stack upgrades:
@@ -203,6 +214,22 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 - **Sultanate & Erewhon Interiors (`I1`–`I4`, Gate 5):** Export `interiors.json` v2 (`KROOMLIGHT.buildTable` + doorway `portals` + `vertexCornerAO`) for Erewhon and `kits/xanadu` interiors (`89y-xa-interiors.js`, `kits/interiors/sets/xanadu.js`), wire native Godot `KInteriorsLight` (`INDOOR_LAYER = 2` sun/sky mask, discrete room-table daylight/lamp bounce, room-gated `OmniLight3D` pool with 2 shadowed hero lamps, baked corner AO), and add a `xanadu` deterministic route + Gate 5 Sun-Leak Probe.
 
 ## Ride along with the next all-builds rebuild
+
+- **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
+  record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached
+  builds whose pages matched their sources are rebuilt (`biomes/arcflow`, `compasshills`, `spiderlake`, `springhollows`: 21 pages,
+  each differing from its old page by that one record). The other 32 reached builds were **already behind their sources on
+  `claude/esper-godot`** for other reasons, so a rebuild there carried unrelated changes (and `settlements/azure-dream` then fails its
+  16 MB page cap at 20.4 MB); their pages were left as committed: `biomes/ancientsvalley` (terraces), `arachnoids`, `batteredisle`,
+  `doubledelta`, `drownlands`, `loom-chasms` (cradle), `matronscoast`, `nwouterwall`, `ricochetpeaks`, `siphon-pits` (terraces),
+  `swouterwall`, `thedome`, `veiledmountains`, `wouterwall`; `kits/cascade`; `settlements/arcodiga`, `azure-dream`, `basilisk`,
+  `battered-port`, `dilihan`, `eternian-canal`, `floating-city`, `gila`, `iguana`, `jimjam`, `komodo`, `longsong`, `mirabilis`,
+  `skink`, `torus`, `tuatara`, `xanadu-lake`. `python tools/reach.py kits/crops/src/20-crop-records.js --commands` lists the commands.
+
+- **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
+  - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.
+  - **Proper surface snow accumulation:** Add dynamic/climate-driven snow accumulation on upward-facing terrain, roofs, walls, and props alongside falling snow weather particles.
+  - **Migrate `tiguantin` (`1138, 858`) -> `biomes/ehighlands/stations/tiguantin/` & relocate out-of-polygon stations:** Move `biomes/nhighlands/stations/tiguantin/` (`710.2 km` SE outside `nhighlands`, `43.8 km` inside `ehighlands` on *Lesser Throne*, `18 km` ESE of `ehighlands/stations/lesser`) into `biomes/ehighlands/stations/tiguantin/` on `EHIGH` wet cloud-forest species + `throne` kin (coordinating `tube_lesser_06` skylight with `lesser` and setting `SITE.sky` to `(866, 528)`); relocate/reconcile `veiledmountains --station southvale` (`228, 948` in `SW outer wall`) and `nsemiarid --station high` (`848, 564` in `n highlands`); clean up the 5 wrong-biome `PLAN.md` specs (Tharn Tarn `1375, 1525`, Dam-Relic Strandlines `942, 452 -> 775, 424`, Crookshore/Horst-Gate in `arch`/`riavalley`, Talon Coquina-Bluff `1026, 760`); and subtract `[272, 330]` in `biomes/nhighlands/stations/{alpine,bogs,foothills,montane}` `SITE.sky`.
 
 - **Build approved Wave 1–3 missing cultural & economic kit buildings (`KIT-RIDE-ALONG-BUILDINGS.md`)** (2026-11-28, owner-approved):
   - Build the **~118 targeted ride-along buildings** specified in `KIT-RIDE-ALONG-BUILDINGS.md` across Waves 1–3 before running the final topological rebuild:

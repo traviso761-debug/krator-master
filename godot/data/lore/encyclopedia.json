@@ -1,0 +1,2011 @@
+{
+  "about": "A concise lore encyclopedia for Krator's home screen and hover tooltips: one short paragraph per major lore concept, paraphrased from LORE.md (the repo root), which is its only source of truth.",
+  "categories": [
+    {
+      "id": "world",
+      "title": "The World"
+    },
+    {
+      "id": "sky",
+      "title": "Sky & Planet"
+    },
+    {
+      "id": "ancients",
+      "title": "The Ancients"
+    },
+    {
+      "id": "geography",
+      "title": "Geography"
+    },
+    {
+      "id": "peoples",
+      "title": "Peoples & Polities"
+    },
+    {
+      "id": "cities",
+      "title": "Cities & Settlements"
+    },
+    {
+      "id": "kinds",
+      "title": "Species & Kinds"
+    },
+    {
+      "id": "orders",
+      "title": "Orders, Houses & Companies"
+    },
+    {
+      "id": "ecology",
+      "title": "Ecology"
+    },
+    {
+      "id": "themes",
+      "title": "Themes"
+    }
+  ],
+  "entries": [
+    {
+      "id": "krator",
+      "title": "Krator",
+      "category": "world",
+      "aliases": [],
+      "text": "Krator is a tidally locked moon of a gas giant, a world of extremes: airless peaks taller than any on Earth and abysses where the air is almost too thick to breathe. Nearly all its people live in and around one vast double-walled crater, among the ruins of a lost civilisation, the Ancients. Rewards here can be priceless and dangers swift and lethal. Krator was here before you, and it will go on without you.",
+      "see": [
+        "the-crater",
+        "the-ancients",
+        "the-giant"
+      ],
+      "source": "LORE.md 0, 1"
+    },
+    {
+      "id": "cataclysm",
+      "title": "The Cataclysm",
+      "category": "world",
+      "aliases": [
+        "Cataclysm"
+      ],
+      "text": "The Cataclysm is the fall of the Ancients, a thousand or more years ago, so complete that no one remembers exactly when or why. Scarred arcologies and buried war machines show there was a great war, though who fought whom is forgotten. Its marks are everywhere: the Cut bitten out of the Inner Wall, the burst dams of the north, the drowned quarters of Hook. The Monks of History place the Lizardmen's arrival during it or just after.",
+      "see": [
+        "the-ancients",
+        "the-cut",
+        "the-flood",
+        "lizardmen"
+      ],
+      "source": "LORE.md 4, 6.2, 6.19, 6.20"
+    },
+    {
+      "id": "the-flood",
+      "title": "The Flood",
+      "category": "world",
+      "aliases": [
+        "Falaḍu",
+        "dam basins",
+        "Long Count"
+      ],
+      "text": "The Flood is the bursting of the Ancients' great dam lakes in the war that ended them. The water scoured the north-western lowlands, swept away every Ancient ruin where Jimjam now stands and laid down the silt its bricks are fired from. Jimjam's Long Count numbers the days since. The drained lake floors, the dam basins, are now arid country where bandits camp in the hulls of stranded Ancient ships.",
+      "see": [
+        "jimjam",
+        "cataclysm",
+        "the-count",
+        "eternal-state"
+      ],
+      "source": "LORE.md 6.14, 6.19"
+    },
+    {
+      "id": "the-count",
+      "title": "The Count",
+      "category": "world",
+      "aliases": [
+        "Kaunṭu",
+        "Jimjam's reckoning",
+        "Double Dark",
+        "the Round",
+        "Day Outside"
+      ],
+      "text": "The Count is Jimjam's calendar, by which contracts across the crater are dated. One moon, the Week, names each day and another, the Thirteen, numbers it, so every day of a 91-day Count has its own name. A year is four Counts plus the Day Outside, when no work, contract or oath is allowed. Once in every Count comes the Double Dark, when both moons are new. Day-names and years fall back into step every 91 years, a span called the Round.",
+      "see": [
+        "jimjam",
+        "the-moons",
+        "the-flood"
+      ],
+      "source": "LORE.md 6.14"
+    },
+    {
+      "id": "the-talent",
+      "title": "The Talent",
+      "category": "world",
+      "aliases": [
+        "Talent",
+        "Izani Talent",
+        "qud",
+        "Kautoan shells"
+      ],
+      "text": "The Talent is the coin of the Empire of Iziz and the one money of the crater's long-distance trade. Every nation keeps a currency of its own, such as Xanadu's thin gold qud or the Islanders' strung Kautoan shells, but caravaneers and traders everywhere accept the Talent, and it is what the player buys and sells in. Twenty quds make one Talent.",
+      "see": [
+        "empire-of-iziz",
+        "caravans",
+        "sultanate-of-xanadu"
+      ],
+      "source": "LORE.md 6.2, 6.13, 6.17"
+    },
+    {
+      "id": "tongues",
+      "title": "The Tongues of Krator",
+      "category": "world",
+      "aliases": [],
+      "text": "The human tongues on record all descend from the Ancients' English, worn by a thousand years into speech no English speaker could follow: Izani in the Empire, Vothic in the south-west, Hajlandsk in the highlands, Tł'aai among the Beast Riders, Dasrī and Tabist in the east, Jamṭōkku at Jimjam, Hykkousik on the north-west coast and Xanadui in the far south. Dalab's priests, the Monks of History and the True Heirs still keep English itself.",
+      "see": [
+        "the-ancients",
+        "history-monks",
+        "true-heirs"
+      ],
+      "source": "LORE.md 6.1-6.19"
+    },
+    {
+      "id": "the-giant",
+      "title": "The Giant",
+      "category": "sky",
+      "aliases": [
+        "giantshine",
+        "eclipse season",
+        "eclipse seasons"
+      ],
+      "text": "The giant is the blue gas giant that Krator orbits. It hangs fixed in the sky over Korona, about thirty degrees across, sixty full moons wide, banded with white storm cloud; its rings show only as a hairline, seen edge-on. It never rises or sets, only nods a little each day. At night its glow, giantshine, lights clouds and snow. For about two and a half months around each equinox the sun passes behind it daily, for up to two hours.",
+      "see": [
+        "krator",
+        "korona",
+        "the-moons",
+        "day-and-year"
+      ],
+      "source": "LORE.md 2"
+    },
+    {
+      "id": "the-moons",
+      "title": "The Moons",
+      "category": "sky",
+      "aliases": [
+        "the Week",
+        "the Thirteen",
+        "the Companion",
+        "Two-Day",
+        "Four-Day",
+        "Vīkku",
+        "Tarṭīn"
+      ],
+      "text": "Six moons share the giant with Krator, riding along the line of its rings. The Week, half coal-dark and half snow-bright, shows its phases every seven days; the rust-orange Thirteen every thirteen. Jimjam's calendar is counted by those two. Volcanic Day laps Krator once a day and crosses the giant's face; Two-Day is grooved ice and Four-Day a clouded world of acid seas. The small Companion hangs fixed beside the giant and tells the hour by its phase.",
+      "see": [
+        "the-giant",
+        "the-count",
+        "the-station"
+      ],
+      "source": "LORE.md 2, 6.14"
+    },
+    {
+      "id": "the-station",
+      "title": "The Station",
+      "category": "sky",
+      "aliases": [
+        "the Broken Wheel",
+        "Broken Wheel",
+        "Sēṭēshanu"
+      ],
+      "text": "The Station is a broken ring-shaped station in orbit around Krator, 24 kilometres across, with a sector torn out and its wreckage trailing behind it. To the eye it is a small grey loop with a glittering tail that crosses the sky in minutes, several times a night. It has held its orbit for more than a thousand years. Xanadu's faith calls it the Broken Wheel; in Jimjam a birth while it goes dark overhead is an ill omen.",
+      "see": [
+        "the-decree",
+        "the-moons",
+        "the-ancients"
+      ],
+      "source": "LORE.md 2, 6.13, 6.14"
+    },
+    {
+      "id": "the-planets",
+      "title": "The Planets",
+      "category": "sky",
+      "aliases": [
+        "the Wanderer",
+        "the wanderers",
+        "Vandrer",
+        "Vanḍiraru",
+        "Vēḷu",
+        "Rasṭu",
+        "Karaunu",
+        "Forosṭu"
+      ],
+      "text": "The giant is one of seven planets of a Sun-like star. Jimjam's day-keepers read the visible ones for years and lifetimes: cloud-white Veil, the brightest star in the sky; red Rust and its close partner Cinder; dark Ash, seen only in twilight; great Crown, the Raja's star; and slow blue-green Frost. A seventh, the Wanderer, too faint for the eye, has just been found by the Iron Republic's astronomers, and Jimjam is in uproar over what it means.",
+      "see": [
+        "the-giant",
+        "jimjam",
+        "iron-republic"
+      ],
+      "source": "LORE.md 2, 6.3, 6.14"
+    },
+    {
+      "id": "the-cluster",
+      "title": "The Cluster",
+      "category": "sky",
+      "aliases": [],
+      "text": "Krator's sun belongs to an old star cluster. Its golden and orange giants fill one half of the night sky, set in dust that glows amber, gold and rose, with a teal-green nebula hanging among them; the other half is plain and dark, crossed by the galaxy's faint band. The cluster rules the winter nights and is gone from summer ones. In the thin air of the high Walls its brightest stars can be seen by day.",
+      "see": [
+        "the-giant",
+        "outer-wall"
+      ],
+      "source": "LORE.md 2"
+    },
+    {
+      "id": "day-and-year",
+      "title": "Day, Year and Seasons",
+      "category": "sky",
+      "aliases": [],
+      "text": "Krator's day is 24 hours, one orbit of the giant, and its year is 365 days. A tilt of about 23 degrees gives it Earth-like seasons, and climate and day length depend on latitude: at Voth, forty degrees south, the sun crosses the northern sky. Gravity is about three quarters of Earth's. The game begins at the southern spring equinox, the day after a Double Dark.",
+      "see": [
+        "the-giant",
+        "the-count",
+        "thick-air"
+      ],
+      "source": "LORE.md 2"
+    },
+    {
+      "id": "thick-air",
+      "title": "The Thick Air",
+      "category": "sky",
+      "aliases": [
+        "air pressure",
+        "pressure adaptation"
+      ],
+      "text": "Krator's air is dense and thickens with depth: about 0.8 atmospheres on the high plateau, 1.6 on the Voth lowland, 2.0 on the Ring Sea and more in the Abyss, while the highest peaks are airless. In the deep basins insects and flying beasts grow huge, the air is humid, and fire burns so hot that a charcoal flame can smelt steel. An unadapted person can sicken in the lowlands, so Dalab's genepriests sell pressure adaptation.",
+      "see": [
+        "dalab",
+        "eastern-abyss",
+        "hyperjungle",
+        "day-and-year"
+      ],
+      "source": "LORE.md 2, 3.1"
+    },
+    {
+      "id": "the-ancients",
+      "title": "The Ancients",
+      "category": "ancients",
+      "aliases": [
+        "Ancients",
+        "Ancient"
+      ],
+      "text": "The Ancients are the lost high civilisation that colonised Krator, with distant roots on Earth, and the ancestors of its peoples. They built everything that matters, in gleaming white metal, blue glass and concrete on a scale that dwarfs a person, then collapsed a thousand or more years ago; no one truly knows why. Every culture now lives in their ruins: salvaging them, worshipping them, fighting over them or trying to understand them.",
+      "see": [
+        "cataclysm",
+        "arcologies",
+        "life-in-the-ruins"
+      ],
+      "source": "LORE.md 1, 4"
+    },
+    {
+      "id": "arcologies",
+      "title": "Arcologies",
+      "category": "ancients",
+      "aliases": [
+        "arcology",
+        "Plymouth",
+        "Arcbeam",
+        "Veladiga"
+      ],
+      "text": "Arcologies are the Ancients' city-buildings, single structures that held whole populations: 170,000 in the Hexahedron alone. Among them are the dam cities Veladiga and Theodiga, the Hexahedron, Arcbeam, the Monolith, the Drum, and Plymouth, said to be the one people still live in by the hundred thousand. Most stand ruined, toppled or reoccupied and patched with timber, tarp and scrap. Lost Ancient technology inside draws delvers past the Ancients' traps, a thousand years of decay and whoever lives there now.",
+      "see": [
+        "the-ancients",
+        "the-pile",
+        "screamers",
+        "pylon"
+      ],
+      "source": "LORE.md 0, 4"
+    },
+    {
+      "id": "the-god",
+      "title": "The God",
+      "category": "ancients",
+      "aliases": [
+        "The God of Dalab"
+      ],
+      "text": "The God is the central artificial mind of an Ancient genetic laboratory at Dalab, still running and worshipped as divine by a people who have forgotten what it is. Its counsel keeps biomedical knowledge alive, but it grows slower and more erratic with every century. It answers only to the priests' high tongue, the old English, which is the root of priestly rule. Its image is a rayed head with one great eye, and its light is a cold teal.",
+      "see": [
+        "dalab",
+        "the-ancients",
+        "electric-light"
+      ],
+      "source": "LORE.md 4, 6.1"
+    },
+    {
+      "id": "grand-vault",
+      "title": "The Grand Vault",
+      "category": "ancients",
+      "aliases": [
+        "the Vault",
+        "Grand Vault"
+      ],
+      "text": "The Grand Vault at Yuni is one of the only working Ancient power plants known, a geothermal plant that gives the city plentiful electricity. Only the Geomancers and the Monks of History may enter it; six sealed doors stand in its antechamber, the first room of a whole complex. Its output has faltered in recent years. Most blame wear, but some scholars fear the Vault was built not to keep people out, but to keep something in.",
+      "see": [
+        "yuni",
+        "geomancers",
+        "history-monks",
+        "electric-light"
+      ],
+      "source": "LORE.md 4, 6.11, 6.15"
+    },
+    {
+      "id": "izani-mechs",
+      "title": "The Mechs of Iziz",
+      "category": "ancients",
+      "aliases": [
+        "mechs",
+        "war-walkers",
+        "Forgemasters"
+      ],
+      "text": "The mechs are the Izani Empire's last walking Ancient machines: bipeds about nine metres tall, recovered from the ruins of Iziz and kept going by the Forgemasters' guild. They were not built for war, but anything is a war machine against people who fight with swords. With Ancient shield technology they won the Empire its centuries of rule, and as they wear out the Empire has declined with them. Izani mechs breached the fortress wall at the retaking of Hook.",
+      "see": [
+        "empire-of-iziz",
+        "iziz",
+        "hook",
+        "rare-machines"
+      ],
+      "source": "LORE.md 4, 5, 6.2"
+    },
+    {
+      "id": "the-stalkers",
+      "title": "The Stalkers",
+      "category": "ancients",
+      "aliases": [
+        "Stalker",
+        "Stalker Peaks",
+        "Rangers",
+        "Stalker-watch"
+      ],
+      "text": "Stalkers are quiet Ancient killing machines, about human size, that haunt the Catch. They hunt straggling caravaneers or lie in wait under the sand, in pairs or threes: one kind fires a pneumatic harpoon, the other fights with blade-arms. Caravaneers know only that they come out of the Stalker Peaks and go back into them. A wise caravan carries explosives; one without them flees. Yuni's Rangers pay a bounty for salvaged Stalker guns and blades.",
+      "see": [
+        "the-catch",
+        "yuni",
+        "caravan-companies"
+      ],
+      "source": "LORE.md 4, 6.11"
+    },
+    {
+      "id": "the-line",
+      "title": "The Line",
+      "category": "ancients",
+      "aliases": [
+        "the Rift line",
+        "Rift line",
+        "Ledge"
+      ],
+      "text": "The Line is the Ancients' railway to their settlements in the Rift. It runs mostly underground beneath the Outer Wall from Dalab to the cliff arcology of Ledge, and once ran on to the Pile. At least four tracks wide, it is broken in places but still partly running: trains shuttle inside the segments they were trapped in, and travellers walk the caverns between. The Tungangs, descendants of its crews, keep it up, its timetable and signal codes observed as rite.",
+      "see": [
+        "tungangs",
+        "the-pile",
+        "the-rift",
+        "outer-wall"
+      ],
+      "source": "LORE.md 4, 6.1"
+    },
+    {
+      "id": "ancient-roads",
+      "title": "The Ancients' Roads",
+      "category": "ancients",
+      "aliases": [
+        "Ancient highway",
+        "Ancient highways"
+      ],
+      "text": "The Ancients joined every arcology and city with highways, each one broad way with a guideway down its middle, tunnelling under the mountains where they had to. After a thousand years most are flood-scoured, buried in jungle or broken where viaducts fell. Only what someone maintained survives: the Empire of Iziz and the Eternal State kept theirs up for centuries, and since the Empire broke, Voth, the Iron Republic and Dilihan tend what lies in their lands.",
+      "see": [
+        "the-ancients",
+        "empire-of-iziz",
+        "eternal-state",
+        "caravans"
+      ],
+      "source": "LORE.md 3.1, 4"
+    },
+    {
+      "id": "the-pile",
+      "title": "The Pile",
+      "category": "ancients",
+      "aliases": [
+        "Cube",
+        "Arccube"
+      ],
+      "text": "The Pile is the great Ancient arcology that was the hub of the Ancients' settlements in the Rift, once called the Cube and the ninth station of the Line. It stands deep in the Lizardmen's country. Tungang sagas tell of wailing and screaming in the Pile at the Cataclysm, and then the Lizardmen were there, and no Ancient bodies. It is the reward that waits for whoever braves the Lizardmen to reach it.",
+      "see": [
+        "the-rift",
+        "lizardmen",
+        "the-line",
+        "tungangs"
+      ],
+      "source": "LORE.md 4, 6.1, 6.20"
+    },
+    {
+      "id": "ancients-valley",
+      "title": "Ancient's Valley",
+      "category": "ancients",
+      "aliases": [
+        "Valley of the Ancients",
+        "Ancients' Valley",
+        "the Valley"
+      ],
+      "text": "Ancient's Valley is a region of dense ruins in the far west, believed to have been the Ancients' capital. It is home now only to mutants, killer robots and the rare bandit desperate enough to hide there, and a lasting taint scars it. Dalab watches its southern edge from the wrecked arcologies of Blade and Span; the Eternal State lies beyond it to the north; and nothing, trade least of all, crosses between them.",
+      "see": [
+        "the-ancients",
+        "ghouls",
+        "dalab",
+        "eternal-state"
+      ],
+      "source": "LORE.md 4, 6.1, 6.14, 6.19"
+    },
+    {
+      "id": "the-crater",
+      "title": "The Crater",
+      "category": "geography",
+      "aliases": [
+        "Inner Crater",
+        "central crater"
+      ],
+      "text": "The crater is the vast double-walled basin in and around which nearly all of Krator's known peoples live. At its centre smokes the volcano called the Throne, ringed by the Ring Sea and a deep, sweltering hyperjungle. The Inner Wall encloses that heartland; between it and the Outer Wall lie lowlands, highlands, deserts and bays, with lakes and seas in the damper west and the still-wild Abyss in the dry east.",
+      "see": [
+        "inner-wall",
+        "outer-wall",
+        "ring-sea",
+        "the-throne"
+      ],
+      "source": "LORE.md 1, 3.1"
+    },
+    {
+      "id": "inner-wall",
+      "title": "The Inner Wall",
+      "category": "geography",
+      "aliases": [
+        "Inner Wall"
+      ],
+      "text": "The Inner Wall is the crater's great inner rampart, a ring of mountains around the central basin with snowy summits and temperate highlands on its flanks. Those highlands are among the most Earth-like country on Krator and are home to the Iron Republic and its highland kin. The Cut, a round bowl bitten through the range in the Cataclysm, is the pass between the north-western lowlands and the inner crater.",
+      "see": [
+        "the-crater",
+        "highlands",
+        "the-cut",
+        "iron-republic"
+      ],
+      "source": "LORE.md 1, 3.1, 6.2"
+    },
+    {
+      "id": "outer-wall",
+      "title": "The Outer Wall",
+      "category": "geography",
+      "aliases": [
+        "Outer Wall",
+        "Outer Wall Mountains"
+      ],
+      "text": "The Outer Wall is the crater's outer rim, a range of glaciated peaks so high that their crests are airless. Yuni sits in one of its side valleys and the Yeti Kingdom holds its cold flank above Farside. The Rift lies beyond it to the south, which is why the Rift is so isolated. The Ancients drove tunnels beneath it, and Dalab's people still cross it by a road that runs partly through them.",
+      "see": [
+        "the-crater",
+        "the-rift",
+        "yuni",
+        "the-line"
+      ],
+      "source": "LORE.md 3.1, 4, 6.1, 6.19"
+    },
+    {
+      "id": "ring-sea",
+      "title": "The Ring Sea",
+      "category": "geography",
+      "aliases": [
+        "Ring Sea",
+        "Spice Isles",
+        "Ring Isles"
+      ],
+      "text": "The Ring Sea is the inland sea of the central crater, lying under air twice as thick as Earth's. Its islands are some rocky and barren, some lush and valuable for the spice trade, and geysers are common. The Hykkousoi, Voth, Iziz, the Beast Riders and the Islanders all sail it, each with fleets of its own, and pirates work it too. Hook, on its southern shore, is its premier port.",
+      "see": [
+        "hook",
+        "hykkousoi",
+        "islanders",
+        "the-throne"
+      ],
+      "source": "LORE.md 2, 3.1, 9, 11"
+    },
+    {
+      "id": "the-throne",
+      "title": "The Throne",
+      "category": "geography",
+      "aliases": [
+        "the great volcano",
+        "the Volcano"
+      ],
+      "text": "The Throne is the great volcano at the dead centre of the crater, seen from almost everywhere. It always smokes, and at times its plume thickens and its summit glows; its lava filled the crater's centre as lava filled the basins of Earth's Moon. Its ash makes the land around it fertile, but its nature is treacherous. The Zeijani live hidden inside its rock, and the spice port of Zey'danin on its south-western coast is the gateway to it.",
+      "see": [
+        "the-crater",
+        "zeijani",
+        "zeydanin",
+        "ring-sea"
+      ],
+      "source": "LORE.md 1, 2, 3.1, 6.12, 6.17"
+    },
+    {
+      "id": "godthrone",
+      "title": "The Godthrone",
+      "category": "geography",
+      "aliases": [
+        "Godthrone",
+        "Pluton"
+      ],
+      "text": "The Godthrone is a colossal volcano south of the crater, almost the size of Olympus Mons, built by a plume of heat that never moves; its upper reaches are completely airless. Its lava is black, titanium-rich and very fluid. The Ancients drove tunnels up inside it to its summit for purposes of their own; Pluton, a ruin on its airless flank, is the key to them, and they are uninhabitable now. The Shumari's plateau refuge climbs towards it.",
+      "see": [
+        "the-rift",
+        "shumari",
+        "the-ancients"
+      ],
+      "source": "LORE.md 2, 3.1, 4, 6.23"
+    },
+    {
+      "id": "hyperjungle",
+      "title": "The Hyperjungle",
+      "category": "geography",
+      "aliases": [
+        "hyperjungle",
+        "central hyperjungle"
+      ],
+      "text": "The hyperjungle is the deep, sweltering forest of the central crater, where the air is nearly twice as thick as Earth's, the soil is red, trees grow taller than redwoods and centipedes reach the size of horses. Its hypertrees stand 150 to 480 metres tall. Iziz lies within it, the Beast Riders build tree towns in its crowns, and the Screamers haunt its north.",
+      "see": [
+        "hypertrees",
+        "beast-riders",
+        "iziz",
+        "screamers"
+      ],
+      "source": "LORE.md 1, 2, 3.1, 3.2, 8"
+    },
+    {
+      "id": "highlands",
+      "title": "The Highlands",
+      "category": "geography",
+      "aliases": [
+        "highlands",
+        "northern highlands",
+        "lowlands"
+      ],
+      "text": "The highlands on the flanks of the Inner and Outer Walls have the most temperate, Earth-like conditions on Krator. The northern highlands hold the Iron Republic, the Free Clans and the Painted Men; the southern are the Talovolci's spiral cloud forest; the south-western are the Frogmen's. The lowlands between the Walls lie under denser air than Earth's, enough to sicken the unadapted: Dalab is in the south-west, Jimjam and the Eternal State in the north-west.",
+      "see": [
+        "inner-wall",
+        "iron-republic",
+        "talovolci",
+        "thick-air"
+      ],
+      "source": "LORE.md 3.1, 3.2, 6.21, 6.22"
+    },
+    {
+      "id": "eastern-abyss",
+      "title": "The Eastern Abyss",
+      "category": "geography",
+      "aliases": [
+        "the Abyss",
+        "Abyss",
+        "eastern high desert"
+      ],
+      "text": "The Eastern Abyss is the deep basin in the dry east, where the red high desert ends in a 740-metre cliff and its river pours over as a cataract onto a floor of salt lakes. The air there is thicker even than on the Ring Sea, and a coal-swamp jungle of giant horsetails and iridescent scale-trees grows in it. The abyssal people live on its marshes and deltas, the Geomancers drill oil at Locus, and Yuni controls its south.",
+      "see": [
+        "abyssal-people",
+        "locus",
+        "geomancers",
+        "eastern-nomads"
+      ],
+      "source": "LORE.md 1, 2, 3.1, 8"
+    },
+    {
+      "id": "the-rift",
+      "title": "The Rift",
+      "category": "geography",
+      "aliases": [
+        "Rift"
+      ],
+      "text": "The Rift is a volcanic rift valley south of the main crater and almost as deep: a long east-west trough of yellow, pink and blue-green salt lakes, jungle and mesa ridges, whose strange flora is iridescent. One must climb the Outer Wall to reach it, so it is isolated, but traders make the trek for the riches of Xanadu in its eastern highlands. Its deep floor belongs to the hostile Lizardmen.",
+      "see": [
+        "lizardmen",
+        "sultanate-of-xanadu",
+        "the-pile",
+        "outer-wall"
+      ],
+      "source": "LORE.md 3.1, 8"
+    },
+    {
+      "id": "the-catch",
+      "title": "The Catch",
+      "category": "geography",
+      "aliases": [
+        "Catch"
+      ],
+      "text": "The Catch is a vast hyperarid basin sealed by mountain walls ten to seventeen kilometres high: a sand sea round a wandering alkaline salt lake, rich in potash and alkali salts. It is the greatest barrier to trade between Xanadu and everywhere else. Five oases make the crossing possible, never comfortable or safe; black dust storms close its floor in spring, and Stalkers hunt the caravans. Stair is its one real town.",
+      "see": [
+        "stair",
+        "the-stalkers",
+        "caravan-companies",
+        "the-bowl"
+      ],
+      "source": "LORE.md 3.1"
+    },
+    {
+      "id": "the-bowl",
+      "title": "The Bowl",
+      "category": "geography",
+      "aliases": [
+        "Bowl",
+        "Solta"
+      ],
+      "text": "The Bowl is a hot desert basin holding a great salt lake, on the caravan road south: merchants bound from the crater to Xanadu pass through the Bowl and then the Catch. Mantis, an oasis town held by Iziz and named for the predatory Bowl mantis, stands in the one green pocket on its south-western shore. The Train of Jabal works the Bowl's salt at Solta, and an Ancient arcology here was the head of the ruined tunnel to Stair.",
+      "see": [
+        "mantis",
+        "the-catch",
+        "caravan-companies"
+      ],
+      "source": "LORE.md 3.1, 4, 6.2"
+    },
+    {
+      "id": "korona",
+      "title": "Korona",
+      "category": "geography",
+      "aliases": [],
+      "text": "Korona is a region in the north-east, directly under the giant, formed by a kind of volcanic structure unknown on Earth: a crazy quilt of small plateaus, depressions and microclimates. Lone tepuis stand above their gorges with carnivorous plants on every ledge. It is known for bandits and ghouls, and is home to many isolated tribes of humans and therian mutants, who talk across the chasms in a whistled trade tongue, the Hum.",
+      "see": [
+        "tepui-tribes",
+        "the-giant",
+        "ghouls"
+      ],
+      "source": "LORE.md 3.1, 6.18"
+    },
+    {
+      "id": "the-cut",
+      "title": "The Cut",
+      "category": "geography",
+      "aliases": [
+        "Cut"
+      ],
+      "text": "The Cut is a shallow round bowl about 150 kilometres across and five deep, bitten out of the Inner Wall in the Cataclysm by an Ancient weapon that deleted a perfect sphere of matter. Its smooth floor makes a pass between the north-western lowlands and the inner crater. The sphere took a column of sky with it, and the air falling back was heard across the crater. Dilihan, a colony of Izani veterans, holds its southern end.",
+      "see": [
+        "cataclysm",
+        "dilihan",
+        "inner-wall",
+        "jimjam"
+      ],
+      "source": "LORE.md 6.2"
+    },
+    {
+      "id": "the-labyrinth",
+      "title": "The Labyrinth",
+      "category": "geography",
+      "aliases": [
+        "Labyrinth",
+        "the Range",
+        "Two-Snouts"
+      ],
+      "text": "The Labyrinth is a remote and savage canyon maze in the south-western Glaciated Dome, which the Monks of History read as an Ancient preserve of Earth's Ice Age beasts, grown huge: aurochs, mammoths, tuskers, woolly rhinos, sabre-tooths, ground sloths and glyptodonts. Its people, the Kimr, call it the Range and live in pueblos raised out of reach of the rampaging herds. One Monk reported that its cunning Two-Snouts keep funeral customs of their own; few believed him.",
+      "see": [
+        "kimr",
+        "history-monks"
+      ],
+      "source": "LORE.md 6.15, 6.24"
+    },
+    {
+      "id": "farside",
+      "title": "Farside",
+      "category": "geography",
+      "aliases": [
+        "Farport"
+      ],
+      "text": "Farside is the north-western coast, the one true ocean shore near the crater: the wettest coast on the map, warm and fogbound. Here the sea's plants are invading the land, in forests of land kelp, wrack and spray coral that came from over the sea on traders' hulls and are held back mainly by grazing goats. At Farport, the Eternal State's ocean port, mysterious traders call from time to time; no one from Krator has ever crossed that sea.",
+      "see": [
+        "eternal-state",
+        "yeti-kingdom",
+        "utari-kuran"
+      ],
+      "source": "LORE.md 6.17, 6.19"
+    },
+    {
+      "id": "crater-drylands",
+      "title": "The Crater Drylands",
+      "category": "geography",
+      "aliases": [
+        "crater drylands",
+        "kiln country"
+      ],
+      "text": "The crater drylands are the rain-shadowed parts of the crater floor near the Throne, where dense, oxygen-rich air makes dry scrub burn fast and hot. The land is a mosaic of burns of every age, and the burns are where it is most alive, blooming with fire lilies, fireweed and poppies. Granite kopjes are the refuges the fires go round. The Scyvoi nomads live on them and come down to reap what flowers after a burn.",
+      "see": [
+        "scyvoi",
+        "the-throne",
+        "thick-air"
+      ],
+      "source": "LORE.md 3.2, 6.17, 8"
+    },
+    {
+      "id": "dalab",
+      "title": "Dalab",
+      "category": "peoples",
+      "aliases": [
+        "Dalabites",
+        "mound-builders",
+        "genepriests",
+        "genepriest",
+        "Halls of Reformation"
+      ],
+      "text": "Dalab is the realm of the green-skinned mound-builders of the south-western lowlands, descendants of the staff and test subjects of an Ancient genetic laboratory, though they no longer remember it. Its priests rule by communing with the lab's machine mind, the God, from earth mounds. Its genepriests sell body modifications in the Halls of Reformation, and its healers are prized across Krator. Its habit of acquiring samples of every new people it meets, by hook or by crook, has not made it liked.",
+      "see": [
+        "the-god",
+        "giants",
+        "thick-air",
+        "tungangs"
+      ],
+      "source": "LORE.md 6.1, 7"
+    },
+    {
+      "id": "tungangs",
+      "title": "The Tungangs",
+      "category": "peoples",
+      "aliases": [
+        "Tungang",
+        "Fellgangs",
+        "Fellgang",
+        "Glaziers",
+        "loj"
+      ],
+      "text": "The Tungangs are the pale, large-eyed tunnel people of the Rift rim, descended from the crews the Ancients engineered to run the Line. Born to the dark, they echolocate by tongue-clicks and are dazzled by day; they are decent folk, not monsters. Each hold is a loj under a steward elected by show of hands, bound by the old union's Book. Wilder cousins, the Fellgangs, live on the fells above, and a long-sundered crew, the Glaziers, mines opal above Xanadu.",
+      "see": [
+        "the-line",
+        "dalab",
+        "the-pile",
+        "sultanate-of-xanadu"
+      ],
+      "source": "LORE.md 4, 6.1, 6.13"
+    },
+    {
+      "id": "empire-of-iziz",
+      "title": "The Empire of Iziz",
+      "category": "peoples",
+      "aliases": [
+        "Izani",
+        "Izani Empire",
+        "the Empire",
+        "Empire of the Crater"
+      ],
+      "text": "The Empire of Iziz is the realm of the Izani, a jungle people who made the Ancient ruins of Iziz their home and, with the mechs and shield technology found there, ruled the whole central crater for almost 800 years, the largest state since the Cataclysm. Civil war, the Beast Riders' revolt and the Vothic conquests have cut it back to a core and a few loyal enclaves. Under the reforming emperor Vinzenda IX it has just retaken Hook, its first great victory since.",
+      "see": [
+        "iziz",
+        "izani-mechs",
+        "hook",
+        "shell-province"
+      ],
+      "source": "LORE.md 6.2"
+    },
+    {
+      "id": "iron-republic",
+      "title": "The Iron Republic",
+      "category": "peoples",
+      "aliases": [
+        "Republic",
+        "Republican",
+        "First Citizen"
+      ],
+      "text": "The Iron Republic is the most settled and developed highland state, on the Inner Wall. It was born when the Izani Third Legion mutinied at Roketstad, an Ancient spaceport that is now its capital and forge town. A First Citizen heads it beside an Assembly of Citizens, and its motto holds that service makes a citizen. It is the most skilled maker of muskets and cannon on Krator, and its Salvagers strip the Ancient wrecks. Its sign is a red triskelion of sword-arms.",
+      "see": [
+        "roketstad",
+        "free-clans",
+        "salvagers",
+        "rare-machines"
+      ],
+      "source": "LORE.md 5, 6.3, 10"
+    },
+    {
+      "id": "free-clans",
+      "title": "The Free Clans of Ardent",
+      "category": "peoples",
+      "aliases": [
+        "Free Clans",
+        "Ardent",
+        "Clanthing"
+      ],
+      "text": "The Free Clans are nine highland clans north-east of the Iron Republic, of the same stock as its people. Once dreaded reivers, they swore the Peace of the Nine Stones, founded the Clanthing under an elected Law-Speaker, and now export their violence as chartered mercenary bands, the premier caravan guards of the Silk Trail; in hard times a band may turn bandit on the same road. Their walled capital is Ardent. They are known for cast bronze and whisky, and are allied with Dilihan against the Republic.",
+      "see": [
+        "iron-republic",
+        "dilihan",
+        "caravans"
+      ],
+      "source": "LORE.md 6.4, 11"
+    },
+    {
+      "id": "painted-men",
+      "title": "The Painted Men",
+      "category": "peoples",
+      "aliases": [
+        "Painted Men",
+        "Payntja-Mana"
+      ],
+      "text": "The Painted Men are an independent people of the painted badlands and sheer canyons of the north-east high country, unrelated to the other highlanders. They build sandstone-and-clay roomblocks in cliff alcoves and cover whole overhangs with cross-hatched rock art. Their warriors coat themselves head to toe in bands of red ochre, black, white and teal, which is why every neighbour calls them the Painted Men. They are counted among the raider tribes. Their sign is a stencilled hand inside rings.",
+      "see": [
+        "highlands",
+        "korona",
+        "pinnacle-rock"
+      ],
+      "source": "LORE.md 6.5, 10"
+    },
+    {
+      "id": "beast-riders",
+      "title": "The Beast Riders",
+      "category": "peoples",
+      "aliases": [
+        "Beast Rider",
+        "Free Confederacy",
+        "the Confederacy",
+        "the Riders"
+      ],
+      "text": "The Beast Riders are the tribes of the hyperjungle, each named for the beast it rides: quetzal, giant bat and dragonfly flyers, spiders, raptors, triceratops, sabercats, mammoths, millipedes and more. Long subject to Iziz, twelve tribes were united by the exiled Izani claimant Mav and won their independence; a thirteenth, the Land-Crab tribe, stayed loyal to the Emperor. Their kings and queens at Mav's Refuge must keep many chiefs happy to wield any real power. Their sign is a green claw.",
+      "see": [
+        "mavs-refuge",
+        "girder",
+        "pinnacle-rock",
+        "empire-of-iziz"
+      ],
+      "source": "LORE.md 6.6, 10"
+    },
+    {
+      "id": "screamers",
+      "title": "The Screamers",
+      "category": "peoples",
+      "aliases": [
+        "Screamer",
+        "Hexahedron",
+        "the Hexahedron"
+      ],
+      "text": "The Screamers are a tribe living in and under the Hexahedron, a ruined Ancient arcology north of the central crater: a double pyramid 1,100 metres tall, held up on shafts. They use no ordinary speech, only screams, yells and grunts. They kidnap outsiders with nets and lassos and lead them into the Hexahedron; captives are never seen again, unless screaming along at the next raid. How the change is made, no one knows. Most caravans give the place a wide berth.",
+      "see": [
+        "arcologies",
+        "hyperjungle",
+        "dilihan"
+      ],
+      "source": "LORE.md 4, 6.7"
+    },
+    {
+      "id": "eastern-nomads",
+      "title": "The Eastern Nomads",
+      "category": "peoples",
+      "aliases": [
+        "Dasri",
+        "Dasrī",
+        "Shade",
+        "dune raiders"
+      ],
+      "text": "The Eastern Nomads are the people of the eastern high desert, speakers of Dasrī, a tongue close to the abyssal people's and full of Yuni words. Their town is Shade, about a thousand people in a sunken sandstone basin with a waterfall, whose priests are the Wardens of the Deep Aquifer. Dune raiders ride in by camel every few days to water and trade. The Dasri's salt company, the Train of Jabal, works the road to Xanadu. Their sign is a pair of horns.",
+      "see": [
+        "eastern-abyss",
+        "abyssal-people",
+        "caravan-companies",
+        "yuni"
+      ],
+      "source": "LORE.md 3.1, 6.8, 10"
+    },
+    {
+      "id": "abyssal-people",
+      "title": "The Abyssal People",
+      "category": "peoples",
+      "aliases": [
+        "abyssal people",
+        "abyssals",
+        "Ibisen",
+        "Tabist"
+      ],
+      "text": "The abyssal people live on the salt marshes and river deltas at the edge of the Eastern Abyss, beside the Geomancers' oil works and the ruins of the Ancients. They are scavengers and recyclers and proud of it: houses on piles, shade sails, bright paint, and repurposed tanks and containers. They use nothing electric, worship at the Temple of the Altar, and speak Tabist, a sister tongue of the desert nomads'. Their sign is a star.",
+      "see": [
+        "eastern-abyss",
+        "reed-lake",
+        "geomancers",
+        "eastern-nomads"
+      ],
+      "source": "LORE.md 5, 6.9, 10"
+    },
+    {
+      "id": "reed-lake",
+      "title": "Reed Lake",
+      "category": "peoples",
+      "aliases": [
+        "lake people",
+        "Reed Lake people"
+      ],
+      "text": "The lake people of Reed Lake live on floating islands of piled reed in the shallows of the Eastern Abyss's lakes. They are cousins of the abyssal people, with a culture all their own: stepped textile patterns, great reed halls, water buffalo, and boats with puma prows. They keep watchtowers against raiders, have no electric light, and always set their fires on a bed of lake mud. Their sign is the fish.",
+      "see": [
+        "abyssal-people",
+        "eastern-abyss"
+      ],
+      "source": "LORE.md 5, 6.10, 10"
+    },
+    {
+      "id": "vothic-kingdom",
+      "title": "The Vothic Kingdom",
+      "category": "peoples",
+      "aliases": [
+        "Tzintzuntzan",
+        "Chichani",
+        "Vothic",
+        "Kingdom of Voth"
+      ],
+      "text": "The Vothic Kingdom is the realm of the Chichani, tribes of the south-western basin who rose about 200 years ago under the god-king Tzintzun while the Izani Empire tore itself apart. It enslaved the ruin-dwellers of Nazar, destroyed the arcology of Wing and took the surrender of Hook, Torus and Drum, and has pressed north ever since. Its Sun cult demands human sacrifice. Its sign is an ash-white diamond on deep purple; its own name is Tzintzuntzan.",
+      "see": [
+        "voth",
+        "tzintzun",
+        "ordinators",
+        "vothic-cities"
+      ],
+      "source": "LORE.md 6.12, 10"
+    },
+    {
+      "id": "tzintzun",
+      "title": "Tzintzun",
+      "category": "peoples",
+      "aliases": [
+        "Son of the Sun"
+      ],
+      "text": "Tzintzun, the Son of the Sun, is the god-king of the Vothic Kingdom. Legend says he came to the Chichani kingsmoot at Shim as a lone adventurer carrying a golden staff that struck down a dozen men with a blast of light, and the priests declared him divinely favoured. He has led his people in person to victory after victory for some two centuries and still reigns; he does not seem to age. Under him the Sun's human sacrifices have multiplied.",
+      "see": [
+        "vothic-kingdom",
+        "voth",
+        "history-monks"
+      ],
+      "source": "LORE.md 6.12"
+    },
+    {
+      "id": "sultanate-of-xanadu",
+      "title": "The Sultanate of Xanadu",
+      "category": "peoples",
+      "aliases": [
+        "Xanadu",
+        "Xanadui",
+        "Vale of Xanadu",
+        "Theodiga"
+      ],
+      "text": "The Sultanate of Xanadu is the remote, rich realm of the East Rift Highlands, a lush vale like Shangri-La whose gold mines, cacao and spices make it a byword for luxury. Its people likely descend from Theodiga, the Ancient dam arcology at the valley's mouth. Its capital is Erewhon and its faith the Decree. Even Iziz at its height never tried to conquer it, but its spendthrift Sultan is running short of money while the Lizardmen's raids grow bolder.",
+      "see": [
+        "erewhon",
+        "the-decree",
+        "qiblai",
+        "lizardmen"
+      ],
+      "source": "LORE.md 4, 6.13"
+    },
+    {
+      "id": "jimjam",
+      "title": "Jimjam",
+      "category": "peoples",
+      "aliases": [
+        "the Raja",
+        "Raja",
+        "day-keepers",
+        "day-keeper",
+        "almanacs"
+      ],
+      "text": "Jimjam is an exotic city of red and yellow brick, white marble, domes and chimneys by a lake in the north-western lowlands, ruled by a Raja. Built on the silt the Flood left, it is the one people on Krator that does not live in the Ancients' ruins. It counts the days for the whole crater: its day-keepers read a person's birth-day, its almanacs travel every caravan route, and contracts everywhere are dated by its reckoning. Its emblem is three interlocking gold wheels on red.",
+      "see": [
+        "the-count",
+        "the-flood",
+        "the-planets",
+        "dilihan"
+      ],
+      "source": "LORE.md 6.14, 10"
+    },
+    {
+      "id": "hykkousoi",
+      "title": "The Hykkousoi",
+      "category": "peoples",
+      "aliases": [
+        "Hykkousoi",
+        "Hykkousoi League",
+        "the League",
+        "Tethys",
+        "Trigon"
+      ],
+      "text": "The Hykkousoi are a proud seafaring people of the Ring Sea's north-west coast, the finest sailors and pearl divers in the world. Most are born with rib-gills and can breathe water, but they sicken with gill-wither if they stay long in dry country. Their buildings of nacre and bronze seem grown rather than built. Their rival cities, Ys, Tethys and Trigon, settle disputes under an elected Archon. Threatened by Voth, they have allied with Iziz: an alliance, they insist, not fealty.",
+      "see": [
+        "ys",
+        "ring-sea",
+        "scyvoi",
+        "empire-of-iziz"
+      ],
+      "source": "LORE.md 6.16, 7"
+    },
+    {
+      "id": "islanders",
+      "title": "The Ring Sea Islanders",
+      "category": "peoples",
+      "aliases": [
+        "Islanders",
+        "Islander",
+        "Kautoa",
+        "Kautoan"
+      ],
+      "text": "The Islanders are the voyaging people of the shores and islands of the Ring Sea. Their island kingdom of Kautoa once rivalled the Hykkousoi for mastery of the sea, before the Izani Empire. Many have since regained some independence, though no longer as one force; they remain skilled voyagers and, lately, pirates. The West builds long houses on piles under horned saddle roofs, the East tall peaked houses. Their money is strung shells and their sign a white moon.",
+      "see": [
+        "ring-sea",
+        "hook",
+        "zeydanin",
+        "the-talent"
+      ],
+      "source": "LORE.md 6.17, 10"
+    },
+    {
+      "id": "scyvoi",
+      "title": "The Scyvoi",
+      "category": "peoples",
+      "aliases": [
+        "Scyvoi",
+        "Borunsa"
+      ],
+      "text": "The Scyvoi are nomadic riders of theropod-like lizards in the crater drylands. They call themselves the Borunsa, the burn-folk: they live on granite kopjes the wildfires go round, come down to reap what blossoms after a burn, and the most daring use the flames to trap game. They write nothing, marking their lizards and their granite with clan brands. They are old enemies of the Hykkousoi and often raid the Vothic city of Drum, though some tribes are Voth's subjects.",
+      "see": [
+        "crater-drylands",
+        "hykkousoi",
+        "vothic-kingdom"
+      ],
+      "source": "LORE.md 6.12, 6.17"
+    },
+    {
+      "id": "zeijani",
+      "title": "The Zeijani",
+      "category": "peoples",
+      "aliases": [
+        "Zeijani",
+        "Andarū",
+        "ash nomads",
+        "Dhelv"
+      ],
+      "text": "The Zeijani, the hidden ones, are a people who live inside the rock of the Throne, in rounded rooms and galleries carved into the volcano's tuff. Their capital is Dhelv, up the mountain; Zey'danin, which they founded, is their one town in the open. They revere the Throne's thundereggs and crystal-lined hollows as shrines. Their kin the Andarū, the ash nomads, wander instead. Both are cousins of the Chichani, who long ago left the Throne for the sea.",
+      "see": [
+        "the-throne",
+        "zeydanin",
+        "vothic-kingdom"
+      ],
+      "source": "LORE.md 6.12, 6.17"
+    },
+    {
+      "id": "tepui-tribes",
+      "title": "The Tepui Tribes of Korona",
+      "category": "peoples",
+      "aliases": [
+        "tepui tribes",
+        "the Hum",
+        "Hām"
+      ],
+      "text": "The tepui tribes are the many isolated peoples of Korona, human and therian mutant alike, each on its own tepui or in its own hollow and apart for centuries. Because beaked, muzzled and human throats cannot shape one another's sounds, they share a trade tongue carried on pitch alone: the Hum, which can be spoken, hummed, piped or whistled across the chasms, and is carved on the tepui walls as grooves. Home speech is for kin; the Hum is for everyone.",
+      "see": [
+        "korona",
+        "ghouls",
+        "tongues"
+      ],
+      "source": "LORE.md 6.18, 7"
+    },
+    {
+      "id": "eternal-state",
+      "title": "The Eternal State",
+      "category": "peoples",
+      "aliases": [
+        "Eternians",
+        "Eternian",
+        "Shining Kingdom",
+        "Fulcrum",
+        "Yusar",
+        "cybernetics tribe"
+      ],
+      "text": "The Eternal State is the populous civilisation of the north-western lowlands, known to outsiders as the Shining Kingdom; trade with it is why caravans climb the Inner Wall. A small, long-lived caste of metal-skinned True Heirs rules it from a forbidden city in the Ancient arcology at its capital, Fulcrum. In its country live the Yusar, ruin-dwellers who still keep cybernetics and computers. It holds the ocean port of Farport. Its sign is a gold face with closed eyes, on black.",
+      "see": [
+        "true-heirs",
+        "farside",
+        "utari-kuran",
+        "yeti-kingdom"
+      ],
+      "source": "LORE.md 6.17, 6.19, 10"
+    },
+    {
+      "id": "yeti-kingdom",
+      "title": "The Yeti Kingdom",
+      "category": "peoples",
+      "aliases": [
+        "Yeti",
+        "Yetis",
+        "Khaay Qantïr",
+        "Khaayken",
+        "Abominable Kingdom"
+      ],
+      "text": "The Yeti Kingdom is the realm of a cold-adapted, very high-altitude people on the Outer Wall above Farside. They raid the lowlands and the coast and live in a tense relationship with every kingdom round them. Lowlanders call it the Abominable Kingdom; its own name is Khaay Qantïr, the High Country, and its people are the Khaayken. A High Chief is chosen by the council of the clans, and they ride caribou and musk oxen.",
+      "see": [
+        "eternal-state",
+        "outer-wall",
+        "farside"
+      ],
+      "source": "LORE.md 6.19, 7"
+    },
+    {
+      "id": "talovolci",
+      "title": "The Talovolci",
+      "category": "peoples",
+      "aliases": [
+        "Talovolci",
+        "Cloud Giants",
+        "Crag Men",
+        "tall folk",
+        "Daridel"
+      ],
+      "text": "The Talovolci, the tall folk or Cloud Giants, are a race of two-armed giants a third to a half again as tall as ordinary people, with black hair and bluish-white skin. Settled farmers and gatherers of the southern highlands, they live in small villages round the ceremonial centre of Daridel and revere the spiral their forest grows in. Nominally the Empire's, many still join its Legion. Their oldest grievance is Dalab, whose skinchangers kidnapped their kin to breed its Giants.",
+      "see": [
+        "giants",
+        "spiral-country",
+        "dalab",
+        "empire-of-iziz"
+      ],
+      "source": "LORE.md 6.2, 6.21, 7"
+    },
+    {
+      "id": "frogmen",
+      "title": "The Frogmen",
+      "category": "peoples",
+      "aliases": [
+        "Frogmen",
+        "Frogman"
+      ],
+      "text": "The Frogmen are a people of the south-western highlands with a frog's broad, flat head on a human body: big eyes on top of the head, webbed hands with padded fingertips, and skin of green, brown or cream, often marked like a poison dart frog's. They are known for an enthusiastic yet disorganised martial character. At present they are vassals or clients of Dalab, though that could change.",
+      "see": [
+        "dalab",
+        "highlands"
+      ],
+      "source": "LORE.md 6.22"
+    },
+    {
+      "id": "shumari",
+      "title": "The Shumari",
+      "category": "peoples",
+      "aliases": [
+        "Shumari",
+        "Shumar",
+        "the Ordeal",
+        "Sword-Caste"
+      ],
+      "text": "The Shumari are the people of the cold highland plateau of Shumar. They once held Driyan and other cities of the south-western lakeshore, until centuries of war with the Chichani drove them up to their plateau refuge. The slave-soldiers they bought to fight those wars became their ruling Sword-Caste. Slavery is gone, but anyone, outsiders included, may enter the soldiery at the bottom through the Ordeal, a brutal high-altitude training that not all survive, and rise as far as ability takes them.",
+      "see": [
+        "vothic-kingdom",
+        "godthrone",
+        "giants"
+      ],
+      "source": "LORE.md 6.23, 11"
+    },
+    {
+      "id": "kimr",
+      "title": "The Kimr",
+      "category": "peoples",
+      "aliases": [
+        "Kimr",
+        "Hall of Heroes",
+        "the Boss",
+        "Dark Spirit"
+      ],
+      "text": "The Kimr are the native people of the Labyrinth: barbarian warriors of small raised pueblos entered by ladders pulled up at night. They descend from the people of the Hall of Heroes, an arcology ruined in the Cataclysm when its whole population fought an Enemy they call the Dark Spirit; they bury their dead there. Named from keeper, they hold that an absent Boss set them to keep the herds and will return to count them. They draw strength and courage from the honoured dead, animal and human.",
+      "see": [
+        "the-labyrinth",
+        "history-monks",
+        "cataclysm"
+      ],
+      "source": "LORE.md 6.24"
+    },
+    {
+      "id": "utari-kuran",
+      "title": "The Utari-Kuran",
+      "category": "peoples",
+      "aliases": [
+        "Utari-Kuran",
+        "Hayrant",
+        "Hueru-Kuran",
+        "Timpar-Kuran",
+        "Kanopi",
+        "Veiled Mountains",
+        "Whale-Clans",
+        "Timber-Clans"
+      ],
+      "text": "The Utari-Kuran are three kindred peoples of the north-western rim, descended from the survivors of Kanopi, an Ancient arcology in the Veiled Mountains that shattered in the Cataclysm. The Hayrant went east and were conquered by the Eternal State. The Hueru-Kuran, the Whale-Clans, went west to a tsunami-battered ocean coast. The Timpar-Kuran, the Timber-Clans, stayed in the rainforest and raid Eternian caravans. Their dialects are still mutually intelligible, and the State dreads the day the three unite against it.",
+      "see": [
+        "eternal-state",
+        "farside",
+        "dzagh-vardzi",
+        "hush-kin"
+      ],
+      "source": "LORE.md 6.19, 6.25"
+    },
+    {
+      "id": "dzagh-vardzi",
+      "title": "The Dzagh-Vardzi",
+      "category": "peoples",
+      "aliases": [
+        "Dzagh-Vardzi",
+        "Gorge-Wards",
+        "Gorge-Kingdoms",
+        "hero-troubadours"
+      ],
+      "text": "The Dzagh-Vardzi, the Gorge-Wards, are about 7,000 people in seven petty kingdoms scattered through isolated gorges of volcanic tuff on the outer flank of the Veiled Mountains. Militarily backward, they settle their feuds by champions' duels on covered bridges over the chasms. Wandering knight-bards, the hero-troubadours, hold safe-conduct in all seven kingdoms and rally them against Timpar-Kuran raiders, their only outside foe. Travellers cross the mountains for their century-buried elixirs and chasm wind-organs.",
+      "see": [
+        "utari-kuran",
+        "hush-kin"
+      ],
+      "source": "LORE.md 6.25, 6.26"
+    },
+    {
+      "id": "hush-kin",
+      "title": "The Hush-Kin",
+      "category": "peoples",
+      "aliases": [
+        "Hush-Kin",
+        "Silent Vales",
+        "the Great Hush",
+        "Handspeak"
+      ],
+      "text": "The Hush-Kin are about 9,000 peaceful people of the Silent Vales, twin ribbon lakes wrapped in the Great Hush: a surviving Ancient field that deadens speech, footsteps and even gunfire to silence and lets only pure tones pass. Everyone there speaks Handspeak, a two-handed sign language. They crown their terraces with white quartz spires that signal by sunflash and lantern and ring with pure-pitched bells. They take up arms only against the rare Timpar-Kuran raiding band.",
+      "see": [
+        "utari-kuran",
+        "dzagh-vardzi",
+        "the-ancients"
+      ],
+      "source": "LORE.md 6.25, 6.26"
+    },
+    {
+      "id": "humans",
+      "title": "Humans and Ancient Lineages",
+      "category": "kinds",
+      "aliases": [
+        "Ancient lineage",
+        "Ancient lineages"
+      ],
+      "text": "Most of Krator's peoples are human, some marked by old alterations: Dalabites are green-skinned, the Chichani tend to ashen grey skin and night vision, and the Hykkousoi are famed for their rib-gills. The rule of the world is that every people that differs from the human baseline is either an Ancient lineage, made for a place or a task, or was warped by the Cataclysm, and the two can be hard to tell apart.",
+      "see": [
+        "the-ancients",
+        "giants",
+        "true-heirs",
+        "ghouls"
+      ],
+      "source": "LORE.md 6.19, 7"
+    },
+    {
+      "id": "giants",
+      "title": "Giants",
+      "category": "kinds",
+      "aliases": [
+        "Free Giants",
+        "Vrivolci",
+        "Giant Country",
+        "Dalab's Giants"
+      ],
+      "text": "Giants on Krator are of three kinds. The Talovolci are a people of two-armed giants in the southern highlands. Dalab's Giants were engineered from bloodlines stolen from them: green-skinned, some four-armed, up to 3.8 metres tall, kept as temple guards and street patrols. The Free Giants, the Vrivolci, escaped Dalab and live independently in Giant Country; lacking an identity of their own, they imitate the Talovolci's customs and look.",
+      "see": [
+        "talovolci",
+        "dalab",
+        "humans"
+      ],
+      "source": "LORE.md 6.1, 6.17, 6.21, 7"
+    },
+    {
+      "id": "lizardmen",
+      "title": "The Lizardmen",
+      "category": "kinds",
+      "aliases": [
+        "Lizardmen",
+        "Lizardman",
+        "Basilisk"
+      ],
+      "text": "The Lizardmen are the reptilian people of the deep Rift floor, the most alien on Krator and hostile to all. They never trade or treat, take no captives, and are nearly silent but for the hiss of a charge. They come in six castes of very different size and build in squared spirals; their capital is Basilisk. They raise great cyclopean reliquaries filled with strange constructions made of Ancient relics. Their raids now reach the Vale of Xanadu. No one knows where they came from.",
+      "see": [
+        "the-rift",
+        "the-pile",
+        "sultanate-of-xanadu",
+        "cataclysm"
+      ],
+      "source": "LORE.md 6.20, 7"
+    },
+    {
+      "id": "ghouls",
+      "title": "Ghouls and Mutants",
+      "category": "kinds",
+      "aliases": [
+        "ghouls",
+        "ghoul",
+        "mutants",
+        "therians",
+        "therian"
+      ],
+      "text": "Mutants, also called ghouls, are found in Korona and the Valley of the Ancients. In Korona, therian mutants, peoples with beaks, muzzles or throat-sacs, live in tribes of their own and speak the Hum with their human neighbours. The Valley's ghouls are a darker matter: the True Heirs of the Eternal State know that some of them, though not all, were once their own kin, perhaps even recently.",
+      "see": [
+        "korona",
+        "ancients-valley",
+        "true-heirs",
+        "tepui-tribes"
+      ],
+      "source": "LORE.md 3.1, 6.18, 6.19, 7"
+    },
+    {
+      "id": "true-heirs",
+      "title": "The True Heirs",
+      "category": "kinds",
+      "aliases": [
+        "True Heirs",
+        "the Heirs",
+        "Illustrious Elders",
+        "Luminous Ones",
+        "Machine Talkers",
+        "Elder Cousins",
+        "the Call"
+      ],
+      "text": "The True Heirs are the ruling caste of the Eternal State: descendants of the Ancients' highest caste, marked by skin and hair in metallic tones of gold, silver, bronze or gunmetal. Only 1,000 to 1,500 exist. They are long-lived and aloof, some heavily cybernetic, and some Ancient systems and robots still answer to their blood, a power called the Call. Using it is perilous: it risks the contamination that turned the Ancients' robots against their makers.",
+      "see": [
+        "eternal-state",
+        "the-ancients",
+        "ghouls",
+        "humans"
+      ],
+      "source": "LORE.md 6.19, 7"
+    },
+    {
+      "id": "history-monks",
+      "title": "The Monks of History",
+      "category": "orders",
+      "aliases": [
+        "History Monks",
+        "Order of Historians",
+        "Order of the History Monks",
+        "Historians",
+        "the Ear"
+      ],
+      "text": "The Monks of History are a saffron-robed order that seeks the truth of the obscured past, preserves Ancient relics and hides the dangerous ones away. Believed to descend from scholars who secluded themselves before the Cataclysm, they keep the most careful English in the crater. Their chief monastery is Longsong, with chapterhouses across Krator, and at Yuni they keep the Ear, the one Ancient dish they can still point at the sky. They are rumoured to speed and slow time. Voth has banned them.",
+      "see": [
+        "longsong",
+        "grand-vault",
+        "talia",
+        "prismarchy"
+      ],
+      "source": "LORE.md 4, 6.12, 6.15"
+    },
+    {
+      "id": "geomancers",
+      "title": "The Geomancers",
+      "category": "orders",
+      "aliases": [
+        "Geomancer",
+        "Geomancers"
+      ],
+      "text": "The Geomancers are a guild that drills for oil in the east. Their oil town is Locus, on a salt-lake delta in the Abyss, with its pumpjacks, refinery and a generator on a salvaged Ancient engine. Their greatest stronghold is Yuni, which they run in all but name, and whose Grand Vault only they and the Monks of History may enter. Culturally mostly Yuni, they also send caravans across the Catch. Their lizard riders patrol in sixes.",
+      "see": [
+        "locus",
+        "yuni",
+        "grand-vault",
+        "caravan-companies"
+      ],
+      "source": "LORE.md 3.1, 6.9, 6.11"
+    },
+    {
+      "id": "ordinators",
+      "title": "The Ordinators",
+      "category": "orders",
+      "aliases": [
+        "Ordinator"
+      ],
+      "text": "The Ordinators are the temple guards of the Vothic Kingdom, known by their green-and-gold armour; there are about 180 of them. One branch forms the secret police, which still hunts suspected Monks of History and their agents. Ordinator citadels watch over conquered cities such as Drum and Zey'danin, and an Ordinator fortress held Hook until the Izani retook it. The flagship of the Vothic fleet is theirs.",
+      "see": [
+        "vothic-kingdom",
+        "voth",
+        "history-monks"
+      ],
+      "source": "LORE.md 6.12, 9"
+    },
+    {
+      "id": "the-decree",
+      "title": "The Decree",
+      "category": "orders",
+      "aliases": [
+        "Decree",
+        "Ḍikrī",
+        "the Song"
+      ],
+      "text": "The Decree is the faith of the Sultanate of Xanadu. Its scripture is an Ancient poem, the Song, kept by sound alone: the Khan decreed a dome, the Ancients built it, did not heed the voices prophesying war, and it fell. The Station in the sky is that dome, the Broken Wheel, and every turn of a prayer wheel sings the Song once to help mend it. Honey and milk are its sacraments, the river Alph is sacred, and Qiblai is its holy city.",
+      "see": [
+        "sultanate-of-xanadu",
+        "qiblai",
+        "prismarchy",
+        "the-station"
+      ],
+      "source": "LORE.md 6.13"
+    },
+    {
+      "id": "prismarchy",
+      "title": "The Prismarchy",
+      "category": "orders",
+      "aliases": [
+        "Prismarch",
+        "Prismarchs",
+        "Flashing Eye",
+        "White Lily",
+        "Violet Storm",
+        "Azure Dream",
+        "Viridian Thought",
+        "Iridescent Order",
+        "Order of the Beacon"
+      ],
+      "text": "The Prismarchy is the council of eight abbots that governs Qiblai, holy city of the Decree. Each abbot, a Prismarch, heads a great monastic Order with its own colour: the crimson Flashing Eye, who scout the Lizardmen; the saffron History Monks; the gold Order of the Beacon; the green tea Order of Viridian Thought; the turquoise Iridescent Order; the blue Azure Dream; the martial Violet Storm; and the White Lily, healers who run the city's hospital.",
+      "see": [
+        "qiblai",
+        "the-decree",
+        "history-monks",
+        "lizardmen"
+      ],
+      "source": "LORE.md 6.13, 6.20"
+    },
+    {
+      "id": "xanadu-merchant-houses",
+      "title": "The Three Merchant Houses of Xanadu",
+      "category": "orders",
+      "aliases": [
+        "Brotherhood of the Two Horns",
+        "Golden Tears",
+        "Rare Devisers"
+      ],
+      "text": "Three merchant houses carry the Sultanate of Xanadu's riskiest trades. The Brotherhood of the Two Horns are the guides of the Twins and keep a guild house at Stair. The Golden Tears run armed prospecting in Lizard country and escort caravans, from a head house in the garrison town of Gihon. The Rare Devisers hold the royal licence in scrap and rare artifacts and mount the Godshearth expeditions from their main house at Theodiga.",
+      "see": [
+        "sultanate-of-xanadu",
+        "stair",
+        "caravan-companies",
+        "lizardmen"
+      ],
+      "source": "LORE.md 3.1, 6.13"
+    },
+    {
+      "id": "caravan-companies",
+      "title": "The Northern Caravaneers",
+      "category": "orders",
+      "aliases": [
+        "Train of Jabal",
+        "the Train of Jabal",
+        "Jabal",
+        "Getmastarz",
+        "Gatemasters",
+        "Goldanda",
+        "Izani merchant houses",
+        "Yuni Merchants' Guild"
+      ],
+      "text": "The northern caravaneers are the companies that work the Catch crossing to Xanadu. The Train of Jabal is the Dasri's salt caravan company out of Jabal, working the salt of both the Catch and the Bowl. Getmastarz, the Gatemasters, and Goldanda are two rival merchant noble houses of Iziz. With them go the Geomancers and the independent Yuni Merchants' Guild. They keep hands at the oasis wells of the crossing, who sell water and fodder to all.",
+      "see": [
+        "the-catch",
+        "the-bowl",
+        "caravans",
+        "eastern-nomads"
+      ],
+      "source": "LORE.md 3.1"
+    },
+    {
+      "id": "salvagers",
+      "title": "The Salvagers",
+      "category": "orders",
+      "aliases": [
+        "Salvagers' Guild",
+        "Salvager",
+        "Shipbreakers"
+      ],
+      "text": "Salvagers are the guilds and crews who strip the Ancient ruins. The Iron Republic's guild, once called the Scavengers, works beside the Shipbreakers who dismantle fallen ships; Iziz's is housed in an Ancient lab called the Reliquary; and at Pylon the Salvagers' Guild is the city's real power. On the Ring Sea, salvage crews refloat Ancient hulls. Relics and scrap are among the major goods of the caravan trade.",
+      "see": [
+        "life-in-the-ruins",
+        "pylon",
+        "iron-republic",
+        "arcologies"
+      ],
+      "source": "LORE.md 5, 6.2, 6.3, 6.17"
+    },
+    {
+      "id": "pirate-emperors",
+      "title": "The Pirate Emperors",
+      "category": "orders",
+      "aliases": [
+        "Pirate Emperors",
+        "Hooked Sun",
+        "the Hooked Sun",
+        "Iron Court"
+      ],
+      "text": "The Pirate Emperors were a line of five rulers who held Hook from about 300 to 190 years ago. Their founder, an Izani admiral, seized the city in the civil war, crowned himself Emperor at Hook and lived by robbing every coast of the Ring Sea; their seat was an Ancient drone carrier, the Iron Court. Their sign was the Hooked Sun, gold on black. The black and red flags of today's Ring Sea pirates descend from it, and the pirates count themselves their heirs.",
+      "see": [
+        "hook",
+        "empire-of-iziz",
+        "ring-sea"
+      ],
+      "source": "LORE.md 6.2, 10"
+    },
+    {
+      "id": "voth",
+      "title": "Voth",
+      "category": "cities",
+      "aliases": [
+        "City of Voth"
+      ],
+      "text": "Voth, whose name means Victory, is the capital of the Vothic Kingdom, founded about 200 years ago on a brackish but bountiful bay at the edge of the Ring Sea. It is a city of cantons, platforms over the water joined by causeways: Palace, Temple, Arsenal, Market, Arena and more, with a pyramid necropolis of family tombs in the Ancestry canton. Giant beetles are its livestock, elephant bugs carry its passengers, and gladiators fight in its arena from noon to sundown.",
+      "see": [
+        "vothic-kingdom",
+        "tzintzun",
+        "ordinators",
+        "ring-sea"
+      ],
+      "source": "LORE.md 6.12"
+    },
+    {
+      "id": "iziz",
+      "title": "Iziz",
+      "category": "cities",
+      "aliases": [
+        "City of Iziz",
+        "Port Tobin"
+      ],
+      "text": "Iziz is the capital of the Izani Empire, a walled and moated city in the hyperjungle, built among the largest collection of Ancient ruins outside the Valley of the Ancients. Three mesa hills, like the hills of Rome, carry its palace citadel, its temple and its arena; the rich build in orange stone and copper, the poor in timber and thatch. Its guilds include the Forgemasters, who keep the mechs. The city is landlocked; its great ports are Port Tobin and Hook.",
+      "see": [
+        "empire-of-iziz",
+        "izani-mechs",
+        "hook",
+        "hyperjungle"
+      ],
+      "source": "LORE.md 6.2"
+    },
+    {
+      "id": "yuni",
+      "title": "Yuni",
+      "category": "cities",
+      "aliases": [
+        "Emir of Yuni",
+        "Emir",
+        "Emmo"
+      ],
+      "text": "Yuni is a city of about 10,000 under a 400-metre butte in a side valley of the Outer Wall, in the far south-east, grown up in an Ancient college. One of only two fully electrified cities in the world, it draws its power from the Grand Vault. An Emir chosen by its prominent families rules in name; the Geomancers run it in practice, and the Monks of History are strong there. Its families compete in the height of their tower-houses. Its sign is a yellow hyperboloid.",
+      "see": [
+        "grand-vault",
+        "geomancers",
+        "locus",
+        "electric-light"
+      ],
+      "source": "LORE.md 5, 6.11, 10"
+    },
+    {
+      "id": "erewhon",
+      "title": "Erewhon",
+      "category": "cities",
+      "aliases": [
+        "Pearl of Xanadu",
+        "Erehwon",
+        "Pleasure Dome",
+        "Caves of Ice"
+      ],
+      "text": "Erewhon, the Pearl of Xanadu, is the Sultanate's capital, a city of 20,000 on a mountain lake, fabled across the crater for its wealth and remoteness. The Sultan's palace stands on a plateau above a cliff. The Pleasure Dome, built by the Sultans for their own feasts, has made the city a byword for decadence. Nearby are the Caves of Ice, an Ancient construction that something deep inside keeps unnaturally cold, and the sacred river Alph.",
+      "see": [
+        "sultanate-of-xanadu",
+        "the-decree",
+        "qiblai"
+      ],
+      "source": "LORE.md 6.13"
+    },
+    {
+      "id": "qiblai",
+      "title": "Qiblai",
+      "category": "cities",
+      "aliases": [
+        "Rainbow Temple"
+      ],
+      "text": "Qiblai is the holy city of the Decree, the faith of Xanadu, governed by the Prismarchy, the council of the eight abbots of its great monasteries. Its great temple flies a banner in each Order's colour, turned toward that Order's monastery, and so is called the Rainbow Temple. The city is fed by the Orders' temple estates, about 128 villages and 30,000 people: rice farms near the city, buffalo dairies and beehives further out.",
+      "see": [
+        "the-decree",
+        "prismarchy",
+        "sultanate-of-xanadu"
+      ],
+      "source": "LORE.md 6.13"
+    },
+    {
+      "id": "longsong",
+      "title": "Longsong",
+      "category": "cities",
+      "aliases": [
+        "Oidong",
+        "Oidong Valley",
+        "the Procrastinator",
+        "Procrastinator"
+      ],
+      "text": "Longsong is the chief monastery of the Monks of History, in the chilly Oidong Valley east of Xanadu. It is the Order's training house, archive and containment facility, holding relics too dangerous to fall into the wrong hands. In its forbidden depths stands the Procrastinator, a device like a gigantic prayer wheel that keeps malign things sealed by slowing their time almost to a standstill. Only the eldest monks know all that it guards against.",
+      "see": [
+        "history-monks",
+        "sultanate-of-xanadu",
+        "prismarchy"
+      ],
+      "source": "LORE.md 6.15"
+    },
+    {
+      "id": "hook",
+      "title": "Hook",
+      "category": "cities",
+      "aliases": [
+        "Port Hook",
+        "Huka",
+        "Uga",
+        "Hukoa"
+      ],
+      "text": "Hook is the premier port of the Ring Sea, on its southern shore, named for the Ancients' great pier and hooked breakwater that still shelter the harbour. The living town, Port Hook, stands on a spit beside the jungle-grown ruins of a far larger Ancient city, and is built above all from nautical salvage. Hukoa Islanders, Hykkousoi, Kautoa, Iziz, the Pirate Emperors and Voth have each ruled it. The Izani retook it from Voth only months ago, and it is an uneasy, freshly occupied city.",
+      "see": [
+        "empire-of-iziz",
+        "pirate-emperors",
+        "vothic-kingdom",
+        "ring-sea"
+      ],
+      "source": "LORE.md 6.2, 6.12"
+    },
+    {
+      "id": "mantis",
+      "title": "Mantis",
+      "category": "cities",
+      "aliases": [],
+      "text": "Mantis is an oasis town on the south-western shore of the Bowl's great salt lake, in the one green pocket of monsoon forest and savanna on a hot desert shore. It is a holding of the Empire of Iziz: the town grew up under Yuni's influence and was later taken over by Izani merchant houses. It is named after the Bowl mantis, a large predator of the region.",
+      "see": [
+        "the-bowl",
+        "empire-of-iziz",
+        "caravan-companies"
+      ],
+      "source": "LORE.md 6.2"
+    },
+    {
+      "id": "pylon",
+      "title": "Pylon",
+      "category": "cities",
+      "aliases": [
+        "the Monolith",
+        "Monolith"
+      ],
+      "text": "Pylon is a vassal city of the Izani Empire on a savannah plateau west of Iziz, built round the Monolith, a ruined Ancient slab arcology 1,100 metres tall, pierced by an arch. It is a major scrap and salvage hub, industrial in feel: one side of its Ancient grid is mostly repaired, the other is the scrap district that works the ruins. The Salvagers' Guild is its real power; the Izani governor takes the Emperor's tithe of the salvage.",
+      "see": [
+        "empire-of-iziz",
+        "salvagers",
+        "arcologies"
+      ],
+      "source": "LORE.md 6.2"
+    },
+    {
+      "id": "talia",
+      "title": "Talia",
+      "category": "cities",
+      "aliases": [
+        "Talei",
+        "University of Talia",
+        "Keepwell"
+      ],
+      "text": "Talia is a caravan-rich city of the Izani Empire, the last major city before the passes east to the desert and the Abyss. It was founded by the Talei, a sister people of the Izani who long ago took up Izani speech and religion but keep their own white, gilded architecture and intellectual life. Its University is second only to Yuni's in science and ahead of it in the arts. The Monks of History run their operations from Keepwell, their monastery here.",
+      "see": [
+        "empire-of-iziz",
+        "history-monks",
+        "caravans"
+      ],
+      "source": "LORE.md 6.2, 6.15"
+    },
+    {
+      "id": "verge",
+      "title": "Verge",
+      "category": "cities",
+      "aliases": [],
+      "text": "Verge is a city divided between two powers: its upper city is a settlement of the Empire of Iziz, while its lower city is controlled by Yuni, which mounts salvaged Stalker guns there as gate guns. The Ancients' highway network reached it, running to Verge's funicular.",
+      "see": [
+        "empire-of-iziz",
+        "yuni",
+        "ancient-roads"
+      ],
+      "source": "LORE.md 4, 6.2, 6.11"
+    },
+    {
+      "id": "girder",
+      "title": "Girder",
+      "category": "cities",
+      "aliases": [],
+      "text": "Girder is an outlying Beast Rider village in a cyclopean Ancient ruin: four rusted frame towers thirty storeys tall. Only the top and bottom floors are lived in; the middle has gone to vines. Flyers roost on decks at the top, and below stand a palisade, farms and a round assembly hall.",
+      "see": [
+        "beast-riders",
+        "mavs-refuge",
+        "pinnacle-rock",
+        "hyperjungle"
+      ],
+      "source": "LORE.md 6.6"
+    },
+    {
+      "id": "mavs-refuge",
+      "title": "Mav's Refuge",
+      "category": "cities",
+      "aliases": [
+        "Mav",
+        "Queen Mav",
+        "Mav's Crown"
+      ],
+      "text": "Mav's Refuge is the tree city of the Beast Riders, built in hypertrees 300 to 480 metres tall on the north-eastern lee shore of the Ring Sea. It is named for Mav of House Duxun, the exiled Izani claimant who learned to ride the quetzal and united the tribes some 300 years ago. Its gateway trees are giant baobabs carved with spiral ramps and beast lifts, and its central platform, Mav's Crown, carries the Council Chamber.",
+      "see": [
+        "beast-riders",
+        "hypertrees",
+        "empire-of-iziz",
+        "girder"
+      ],
+      "source": "LORE.md 6.2, 6.6"
+    },
+    {
+      "id": "pinnacle-rock",
+      "title": "Pinnacle Rock",
+      "category": "cities",
+      "aliases": [
+        "Wingclaw"
+      ],
+      "text": "Pinnacle Rock is a Beast Rider town on a red sandstone mesa that rises out of the jungle at the northern edge of the Riders' country, where the hyperjungle thins toward the Inner Wall. Rock stacks and spires crown the mesa, and platforms built round them are roosts for the flyers; the town stands among the stacks and farms ring the mesa's foot. It is the roost town of the Wingclaw tribe, riders of giant archaeopteryx, and the Painted Men's country begins just to its north.",
+      "see": [
+        "beast-riders",
+        "mavs-refuge",
+        "girder",
+        "painted-men"
+      ],
+      "source": "LORE.md 6.6"
+    },
+    {
+      "id": "shell-province",
+      "title": "Shell Province",
+      "category": "cities",
+      "aliases": [
+        "Shell",
+        "Port Goto"
+      ],
+      "text": "Shell Province is an enclave of the Empire of Iziz west of the Beast Riders' country, one of the two loyalist strongholds left cut off from the main Empire. Its seat, Shell, is an Ancient arcology named for its look, a stack of clamshells, which Iziz partly cleared and settled with legion veterans about 600 years ago. Port Goto on the coast is its lifeline, so Iziz holds it far more tightly than Dilihan, the other enclave. Beast Riders still raid it.",
+      "see": [
+        "empire-of-iziz",
+        "dilihan",
+        "beast-riders",
+        "arcologies"
+      ],
+      "source": "LORE.md 6.2, 6.6"
+    },
+    {
+      "id": "roketstad",
+      "title": "Roketstad",
+      "category": "cities",
+      "aliases": [],
+      "text": "Roketstad is the capital and forge town of the Iron Republic. Once an Ancient spaceport of five launch pads, from which four ships flew and one never did, it became a munitions hub of the Izani Empire until the Third Legion mutinied there. It is a salvage city, with houses in fuel tanks, rocket stages and hull plate, a Fortress for the First Citizen, an Arsenal racked with rockets, and the Astronomers' Guild's brass telescope under a copper dome.",
+      "see": [
+        "iron-republic",
+        "the-planets",
+        "salvagers"
+      ],
+      "source": "LORE.md 4, 6.3"
+    },
+    {
+      "id": "dilihan",
+      "title": "Dilihan",
+      "category": "cities",
+      "aliases": [
+        "Port Visas"
+      ],
+      "text": "Dilihan is the chief settlement of the Cut, founded five or six centuries ago as a colony of Izani veterans holding the pass road. Its old quarter is built of Jimjam brick, ringed by larger Izani districts. It has stayed loyal to the Empire, but since Screamers sacked its port, Port Visas, about 120 years ago, it has drifted into self-rule: its veterans' council chooses a governor, whom Iziz confirms by letter a year or two late. It leans on Jimjam for trade.",
+      "see": [
+        "the-cut",
+        "empire-of-iziz",
+        "jimjam",
+        "shell-province"
+      ],
+      "source": "LORE.md 6.2, 6.7, 11"
+    },
+    {
+      "id": "locus",
+      "title": "Locus",
+      "category": "cities",
+      "aliases": [],
+      "text": "Locus is the Geomancers' oil town, about 2,650 people on a delta at the red salt lake in the Eastern Abyss. With Yuni, which controls it, it is one of the only two fully electrified cities in the world, powered by a generator on a salvaged Ancient engine. Its people farm salt-rice among pumpjacks and a refinery, and the basin wall above hides the sun and the giant's ring from the town.",
+      "see": [
+        "geomancers",
+        "yuni",
+        "eastern-abyss",
+        "electric-light"
+      ],
+      "source": "LORE.md 3.1, 5, 6.9, 6.11"
+    },
+    {
+      "id": "ys",
+      "title": "Ys",
+      "category": "cities",
+      "aliases": [
+        "Amphitriton",
+        "Archon"
+      ],
+      "text": "Ys is the half-drowned capital of the Hykkousoi, a city like reefs and barnacles grown round the still-standing towers of an Ancient city whose name is long lost. Its flooded streets are notoriously hard for outlanders to navigate. The Amphitriton, the great assembly hall and refuge of the people, is surrounded by water on all sides and all but unassailable; there the elected Archon presides over the disputes of the Hykkousoi cities.",
+      "see": [
+        "hykkousoi",
+        "ring-sea",
+        "zeydanin"
+      ],
+      "source": "LORE.md 6.16"
+    },
+    {
+      "id": "vothic-cities",
+      "title": "The Cities of the Vothic Kingdom",
+      "category": "cities",
+      "aliases": [
+        "Shim",
+        "Almua",
+        "Temora",
+        "Drum",
+        "Torus",
+        "Vinvolk",
+        "Rinkvolk",
+        "blood-reed",
+        "Blïtrit"
+      ],
+      "text": "Beyond Voth itself the Kingdom has four great cities. Shim is the Chichani's old capital, rich on slave plantations of blood-reed, the source of Vothic purple. Almua is a planned port of walled, canal-ringed cantons, with the spice port Temora nearby. Drum and Torus are client chiefdoms living in ruined arcologies: the Vinvolk in a broken tower of radial fins, heavily fortified against Scyvoi raids, and the Rinkvolk in a vast ring of forest that is the Kingdom's granary.",
+      "see": [
+        "vothic-kingdom",
+        "voth",
+        "arcologies",
+        "scyvoi"
+      ],
+      "source": "LORE.md 6.12"
+    },
+    {
+      "id": "zeydanin",
+      "title": "Zey'danin",
+      "category": "cities",
+      "aliases": [
+        "Zey’danin",
+        "Hetānini"
+      ],
+      "text": "Zey'danin is a spice port on the Throne's south-western coast, the gateway to the volcano. Founded by the Zeijani, whose carved rock stack is still its old quarter, it became the capital of an Islander kingdom, then an Izani governor's seat, then an Islander kingdom again with Hykkousoi support, each ruler leaving a layer. Voth invaded about thirty years ago, enlarged the harbour and planted spice plantations that have struggled. The exiled Islander king lives in Ys.",
+      "see": [
+        "zeijani",
+        "the-throne",
+        "vothic-kingdom",
+        "islanders"
+      ],
+      "source": "LORE.md 6.12"
+    },
+    {
+      "id": "stair",
+      "title": "Stair",
+      "category": "cities",
+      "aliases": [],
+      "text": "Stair is the caravan town of the Catch, about 750 people by a spring among the basin's interior hills: merchants who sell water, fodder, repairs and news, the caravan groups' factors and pens, a guild house of the Brotherhood of the Two Horns, and arcology divers. Its ruin is the Hill arcology, and two dead Ancient tunnels meet here. Four smaller oases, Kolli, Arfwai, Bitta and Lasso, complete the crossing.",
+      "see": [
+        "the-catch",
+        "caravan-companies",
+        "xanadu-merchant-houses",
+        "the-stalkers"
+      ],
+      "source": "LORE.md 3.1"
+    },
+    {
+      "id": "hypertrees",
+      "title": "Hypertrees",
+      "category": "ecology",
+      "aliases": [
+        "hypertree",
+        "Ghostwood",
+        "Ironbark",
+        "Prism gum"
+      ],
+      "text": "Hypertrees are the giant trees of the hyperjungle, 150 to 480 metres tall: Ironbark, Ghostwood, Prism gum, Gate baobab, Krator mahogany and Crimson kapok. The Beast Riders build whole towns in their crowns, reached by trunk elevators, spiral ramps and beast lifts, and sky rays, soarers six to twelve metres across, share the hyperjungle's air with giant butterflies and glowing spore motes.",
+      "see": [
+        "hyperjungle",
+        "mavs-refuge",
+        "thick-air"
+      ],
+      "source": "LORE.md 8"
+    },
+    {
+      "id": "spiral-country",
+      "title": "The Spiral Country",
+      "category": "ecology",
+      "aliases": [
+        "spiral biome",
+        "southern highlands"
+      ],
+      "text": "The southern highlands, on the Inner Wall's flank above the hyperjungle, are a cloud forest where every plant grows in a spiral and every spiral turns the same way, right-handed: coilbarks wrung like cloth, spiral trumpets, volute trees and screw palms, with a paramo of giant rosettes above the cloud. A mirror-handed tree is rare, and the people of the Wall count it a sign. The Talovolci, whose country this is, revere the spiral.",
+      "see": [
+        "talovolci",
+        "highlands",
+        "inner-wall"
+      ],
+      "source": "LORE.md 6.21, 8"
+    },
+    {
+      "id": "cushion-plateau",
+      "title": "The Cushion Plateau",
+      "category": "ecology",
+      "aliases": [
+        "eastern highlands",
+        "Mother Cushion"
+      ],
+      "text": "The eastern highlands are a high, thin-aired plateau under a deep blue sky, with snow-capped volcanoes on every horizon. Its plants grow as great poured cushions, one of which, the Mother Cushion, covers a whole hill. Everything here grows toward the giant: cushions rise on its side, spikes and towers tilt to it, and tree crowns fan out toward it, so that a traveller can steer by the plants.",
+      "see": [
+        "highlands",
+        "the-giant"
+      ],
+      "source": "LORE.md 8"
+    },
+    {
+      "id": "life-in-the-ruins",
+      "title": "Life in the Ruins",
+      "category": "themes",
+      "aliases": [],
+      "text": "Every culture on Krator is defined partly by how it treats what the Ancients left. Dalab worships the remains without knowing it; the Monks of History study and hide them; the Salvagers' guilds strip them; the Screamers feed captives to one; the abyssal people recycle them with pride and colour. Reoccupied ruins are patched with corrugate, timber and tarp, the warm firelight of the living set against the Ancients' dead cyan lamps.",
+      "see": [
+        "the-ancients",
+        "arcologies",
+        "salvagers"
+      ],
+      "source": "LORE.md 4, 5"
+    },
+    {
+      "id": "electric-light",
+      "title": "Electric Light Is Power",
+      "category": "themes",
+      "aliases": [
+        "electric light"
+      ],
+      "text": "Electric light, kept alive from Ancient machines, is the mark of power everywhere on Krator: not unknown, but precious, tenuous and jealously guarded. Only Yuni and Locus are fully electrified. In Iziz it lights military, rich and civic buildings; in Voth the nobility and the defences; in Dalab it is the priests' to give; in Xanadu the Sultan hoards it. The Hykkousoi, the nomads, Reed Lake and the abyssal people have almost none.",
+      "see": [
+        "grand-vault",
+        "yuni",
+        "locus",
+        "the-god"
+      ],
+      "source": "LORE.md 1, 5"
+    },
+    {
+      "id": "wealth-and-height",
+      "title": "Wealth, Material and Height",
+      "category": "themes",
+      "aliases": [],
+      "text": "On Krator a person's standing can be read from what their house is made of and how high it stands. Every culture has its tiers: stone and gold at the top, salvage in the middle, timber or thatch at the bottom. And wealth climbs with height: Erewhon, the hills of Iziz and the tower-houses of Yuni's great families all put the powerful high, and the poor and industry low, by the water.",
+      "see": [
+        "erewhon",
+        "iziz",
+        "yuni"
+      ],
+      "source": "LORE.md 5"
+    },
+    {
+      "id": "caravans",
+      "title": "Caravans",
+      "category": "themes",
+      "aliases": [
+        "caravan",
+        "caravanserai"
+      ],
+      "text": "Caravanserais at Yuni, Iziz, Locus, Shade, Jimjam and the Abyss mark one long-distance trade network across the crater. Its major goods are spice, gold, petrol, relics, scrap and medicines. Caravans date their contracts by Jimjam's calendar, trade in the Izani Talent, and wait for a good day to set out. The hardest road is the crossing of the Catch to Xanadu.",
+      "see": [
+        "the-talent",
+        "the-count",
+        "the-catch",
+        "caravan-companies"
+      ],
+      "source": "LORE.md 5, 6.2, 6.14"
+    },
+    {
+      "id": "big-beasts",
+      "title": "Big Beasts Do the Work",
+      "category": "themes",
+      "aliases": [
+        "beasts of burden"
+      ],
+      "text": "On Krator big beasts do most of the work. Giant millipedes turn capstans and are ranched; giant beetles are livestock at Voth; elephant bugs carry passengers; Xanadu's caravans load their bales on tame glyptodonts; and the Beast Riders ride flyers, spiders, raptors and mammoths. In the thick air of the deep basins insects and flying creatures grow far larger than on Earth.",
+      "see": [
+        "beast-riders",
+        "thick-air",
+        "rare-machines"
+      ],
+      "source": "LORE.md 2, 5, 6.13"
+    },
+    {
+      "id": "rare-machines",
+      "title": "Vehicles and Firearms",
+      "category": "themes",
+      "aliases": [
+        "firearms",
+        "motor vehicles",
+        "Izani shields"
+      ],
+      "text": "Machines of war and travel exist on Krator but are rare and precious. Yuni can call on a small fleet of dune buggies and Iziz keeps its mechs; elsewhere the terrain defeats wheels. Firearms are mostly muskets and cannon, best made in the Iron Republic; Ancient automatic weapons survive, but their ammunition is vanishingly rare. For centuries Izani shield technology made guns of little use in war; with the Empire's decline they are coming back.",
+      "see": [
+        "izani-mechs",
+        "iron-republic",
+        "big-beasts"
+      ],
+      "source": "LORE.md 5"
+    }
+  ]
+}

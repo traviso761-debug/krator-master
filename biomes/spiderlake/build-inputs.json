@@ -164,6 +164,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -207,9 +208,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -217,10 +221,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake.html": "ca90e5d6249ee72c8caae975f1e1a0ef8b278c282945f157c82468e6d985e4f4"
+    "biomes/spiderlake/dist/spiderlake.html": "a81dbd08f235ddb5f3e69567c9238ce8f9d91d040c8326c6967bbc7ee5cecaa8"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake.html": "ca90e5d6249ee72c8caae975f1e1a0ef8b278c282945f157c82468e6d985e4f4"
+    "biomes/spiderlake/dist/spiderlake.html": "a81dbd08f235ddb5f3e69567c9238ce8f9d91d040c8326c6967bbc7ee5cecaa8"
    }
   },
   "build.py -- --station dolomite": {
@@ -390,6 +394,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -433,9 +438,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -443,10 +451,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "54a953a7391b7aca3e266486f06b23a8a6d1e5579472cabd0dfcdd08f5f3a984"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "550223a65e958b954539a0f245c92380534a413aeda3e8ad7d7c01fdb03376ed"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "54a953a7391b7aca3e266486f06b23a8a6d1e5579472cabd0dfcdd08f5f3a984"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "550223a65e958b954539a0f245c92380534a413aeda3e8ad7d7c01fdb03376ed"
    }
   },
   "build.py -- --station fen": {
@@ -608,6 +616,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -651,9 +660,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -661,10 +673,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "ebe67091b439db2691aa4b85d095e1b4f64fface79fce97d475d10609163e312"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "4b0684413e6124777fc657529e0d4c25acd7918fae2f8fd85b78c1ff03e00820"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "ebe67091b439db2691aa4b85d095e1b4f64fface79fce97d475d10609163e312"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "4b0684413e6124777fc657529e0d4c25acd7918fae2f8fd85b78c1ff03e00820"
    }
   },
   "build.py -- --station haugel": {
@@ -826,6 +838,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -869,9 +882,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -879,10 +895,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "513ea5aa502c0e9f408cde9836bc5857266c0df8350e590539ecefc6c0494005"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3c1528823335f092efb2ec9d1dadaf3d3add2920904bd9db6d56543d6d2faee3"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "513ea5aa502c0e9f408cde9836bc5857266c0df8350e590539ecefc6c0494005"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3c1528823335f092efb2ec9d1dadaf3d3add2920904bd9db6d56543d6d2faee3"
    }
   },
   "build.py -- --station narrows": {
@@ -1045,6 +1061,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -1088,9 +1105,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -1098,10 +1118,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "2ceeb58cc2cad96a6ac53ef2f5665a372a0118c27c54146ffb541ca91203b6eb"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "172e60df4407ee92332155d7bc145f14660404cd2049b8496efc21531b475943"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "2ceeb58cc2cad96a6ac53ef2f5665a372a0118c27c54146ffb541ca91203b6eb"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "172e60df4407ee92332155d7bc145f14660404cd2049b8496efc21531b475943"
    }
   },
   "build.py -- --station pavilion": {
@@ -1256,6 +1276,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -1299,9 +1320,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -1309,10 +1333,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "d5b66ab5d20cb5ee4cbf3b0cf17d0f062925aec0f02cd2c1bfa676e8207c2ebd"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "940c2a70656007946fc91c412ba94cc126c688ebd1a67900b50cb2429193fb6f"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "d5b66ab5d20cb5ee4cbf3b0cf17d0f062925aec0f02cd2c1bfa676e8207c2ebd"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "940c2a70656007946fc91c412ba94cc126c688ebd1a67900b50cb2429193fb6f"
    }
   },
   "build.py -- --station rampart": {
@@ -1425,6 +1449,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -1468,9 +1493,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -1478,10 +1506,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "ce101173fc1785a3c673f9e6b034ca54e4a54d4400259f3acbcddc42d860ab44"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "842fed3a3c5c3d6a441d8331b958f4abdab7b675c4591e377b6e2f336b937337"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "ce101173fc1785a3c673f9e6b034ca54e4a54d4400259f3acbcddc42d860ab44"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "842fed3a3c5c3d6a441d8331b958f4abdab7b675c4591e377b6e2f336b937337"
    }
   },
   "build.py --station dolomite": {
@@ -1651,6 +1679,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -1694,9 +1723,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -1704,10 +1736,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "54a953a7391b7aca3e266486f06b23a8a6d1e5579472cabd0dfcdd08f5f3a984"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "550223a65e958b954539a0f245c92380534a413aeda3e8ad7d7c01fdb03376ed"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "54a953a7391b7aca3e266486f06b23a8a6d1e5579472cabd0dfcdd08f5f3a984"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "550223a65e958b954539a0f245c92380534a413aeda3e8ad7d7c01fdb03376ed"
    }
   },
   "build.py --station fen": {
@@ -1869,6 +1901,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -1912,9 +1945,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -1922,10 +1958,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "ebe67091b439db2691aa4b85d095e1b4f64fface79fce97d475d10609163e312"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "4b0684413e6124777fc657529e0d4c25acd7918fae2f8fd85b78c1ff03e00820"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "ebe67091b439db2691aa4b85d095e1b4f64fface79fce97d475d10609163e312"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "4b0684413e6124777fc657529e0d4c25acd7918fae2f8fd85b78c1ff03e00820"
    }
   },
   "build.py --station haugel": {
@@ -2087,6 +2123,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -2130,9 +2167,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -2140,10 +2180,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "513ea5aa502c0e9f408cde9836bc5857266c0df8350e590539ecefc6c0494005"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3c1528823335f092efb2ec9d1dadaf3d3add2920904bd9db6d56543d6d2faee3"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "513ea5aa502c0e9f408cde9836bc5857266c0df8350e590539ecefc6c0494005"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3c1528823335f092efb2ec9d1dadaf3d3add2920904bd9db6d56543d6d2faee3"
    }
   },
   "build.py --station narrows": {
@@ -2306,6 +2346,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -2349,9 +2390,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -2359,10 +2403,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "2ceeb58cc2cad96a6ac53ef2f5665a372a0118c27c54146ffb541ca91203b6eb"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "172e60df4407ee92332155d7bc145f14660404cd2049b8496efc21531b475943"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "2ceeb58cc2cad96a6ac53ef2f5665a372a0118c27c54146ffb541ca91203b6eb"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "172e60df4407ee92332155d7bc145f14660404cd2049b8496efc21531b475943"
    }
   },
   "build.py --station pavilion": {
@@ -2517,6 +2561,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -2560,9 +2605,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -2570,10 +2618,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "d5b66ab5d20cb5ee4cbf3b0cf17d0f062925aec0f02cd2c1bfa676e8207c2ebd"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "940c2a70656007946fc91c412ba94cc126c688ebd1a67900b50cb2429193fb6f"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "d5b66ab5d20cb5ee4cbf3b0cf17d0f062925aec0f02cd2c1bfa676e8207c2ebd"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "940c2a70656007946fc91c412ba94cc126c688ebd1a67900b50cb2429193fb6f"
    }
   },
   "build.py --station rampart": {
@@ -2686,6 +2734,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -2729,9 +2778,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -2739,10 +2791,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "ce101173fc1785a3c673f9e6b034ca54e4a54d4400259f3acbcddc42d860ab44"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "842fed3a3c5c3d6a441d8331b958f4abdab7b675c4591e377b6e2f336b937337"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "ce101173fc1785a3c673f9e6b034ca54e4a54d4400259f3acbcddc42d860ab44"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "842fed3a3c5c3d6a441d8331b958f4abdab7b675c4591e377b6e2f336b937337"
    }
   },
   "build.py --station spillway": {
@@ -2908,6 +2960,7 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
+    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "ebf298a55125d46ddc5231959fbd009ca81c9e868a6d63a7310b8b3b73877bc5",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
@@ -2951,9 +3004,12 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/build_sources.py": "30e45c589b466ccf6f67f5efa801021ac245d05ef22700c1d51ff794dae900e2",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "1b52c8d572be81c62d6615f168922754b262e233694b207ae266d678bd4212c8"
    },
    "listings": {
     "biomes/spiderlake/src": "0a819bb9ef543819d85c96aef7bf537974d4fae6c8edda0f8f41184bf5d04e0e",
@@ -2961,10 +3017,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake.html": "ca90e5d6249ee72c8caae975f1e1a0ef8b278c282945f157c82468e6d985e4f4"
+    "biomes/spiderlake/dist/spiderlake.html": "a81dbd08f235ddb5f3e69567c9238ce8f9d91d040c8326c6967bbc7ee5cecaa8"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake.html": "ca90e5d6249ee72c8caae975f1e1a0ef8b278c282945f157c82468e6d985e4f4"
+    "biomes/spiderlake/dist/spiderlake.html": "a81dbd08f235ddb5f3e69567c9238ce8f9d91d040c8326c6967bbc7ee5cecaa8"
    }
   }
  }

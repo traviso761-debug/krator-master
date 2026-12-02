@@ -39,26 +39,35 @@ PAIRS += [("kits/kits-manifest.json", "godot/data/kits/kits-manifest.json")]
 PAIRS += [(f"core/water/tide/{f}", f"godot/tests/water/{f}") for f in ("ktide.gd", "ktide_test.gd", "golden-tide.json")]
 # core/water/ext: KratorTsunami (WATER.tsunami) GDScript 4.7.2 twin, headless test and golden vectors
 PAIRS += [(f"core/water/ext/{f}", f"godot/tests/water/{f}") for f in ("ktsunami.gd", "ktsunami_test.gd", "golden-tsunami.json")]
-# core/charactermodels: the MakeHuman bodies' data, the peoples and the golden (tracked), and their pieces (GLBs and GSH1
-# blend-shape files, gitignored: ~200 MB; make_mpfb.py writes them), read at runtime by krator/character/ (res:// cannot reach
-# the kit). tests/make-golden.js writes the golden.
+# Character data: godot/data/characters/ is now the SINGLE CANONICAL HOME (HTML character viewers are phasing out
+# in favor of res://character_lab.tscn). Sync character JSONs ONE-WAY from godot/data/characters -> core/charactermodels/data
+# so legacy scripts stay in step without ever overwriting Godot-saved peoples/props/posture/comments/kits.
 _CH = "core/charactermodels"
-_BODIES = sorted(b for b in os.listdir(os.path.join(REPO, _CH, "data")) if b.startswith("mpfb_"))
-PAIRS += [(f"{_CH}/data/{b}/{f}.json", f"godot/data/characters/{b}/{f}.json") for b in _BODIES for f in ("skeleton", "kit")]
-PAIRS += [(f"{_CH}/data/{f}.json", f"godot/data/characters/{f}.json") for f in ("peoples", "clips", "props", "posture", "fur", "activities", "combat-links")]
-_PP = os.path.join(REPO, _CH, "pieces", "props")   # gitignored: absent on CI, so the props are copied only where built
-PAIRS += [(f"{_CH}/pieces/props/{f}", f"godot/data/characters/pieces/props/{f}")
-          for f in (sorted(os.listdir(_PP)) if os.path.isdir(_PP) else []) if f.endswith(".glb")]
-PAIRS += [(f"{_CH}/tests/golden-mpfb.json", "godot/data/characters/golden-mpfb.json")]
+_GCH = "godot/data/characters"
+_BODIES = sorted(b for b in os.listdir(os.path.join(REPO, _GCH)) if b.startswith("mpfb_") and os.path.isdir(os.path.join(REPO, _GCH, b)))
+PAIRS += [(f"{_GCH}/{b}/{f}.json", f"{_CH}/data/{b}/{f}.json") for b in _BODIES for f in ("skeleton", "kit")]
+PAIRS += [(f"{_GCH}/{f}.json", f"{_CH}/data/{f}.json")
+          for f in ("peoples", "clips", "props", "posture", "fur", "activities", "combat-links",
+                    "sliders", "comments", "anim_reviews", "combat-cues", "donors")
+          if os.path.exists(os.path.join(REPO, _GCH, f"{f}.json"))]
+PAIRS += [(f"{_GCH}/golden-mpfb.json", f"{_CH}/tests/golden-mpfb.json")]
+# Piece GLBs & GSH1 shapes (gitignored): seed missing legacy pieces into godot/data/characters/pieces/ ONLY when
+# not yet present in godot/data/characters/pieces/, so Godot-native 1K PBR re-bakes are never overwritten by 512px WebGL pieces!
+_PP = os.path.join(REPO, _CH, "pieces", "props")
+PAIRS += [(f"{_CH}/pieces/props/{f}", f"{_GCH}/pieces/props/{f}")
+          for f in (sorted(os.listdir(_PP)) if os.path.isdir(_PP) else [])
+          if f.endswith(".glb") and not os.path.exists(os.path.join(REPO, _GCH, "pieces", "props", f))]
 for _b in _BODIES:
     _pd = os.path.join(REPO, _CH, "pieces", _b)
     if os.path.isdir(_pd):
-        PAIRS += [(f"{_CH}/pieces/{_b}/{f}", f"godot/data/characters/pieces/{_b}/{f}")
-                  for f in sorted(os.listdir(_pd)) if f.endswith(".glb") or f.endswith(".gshapes.bin")]
-for _src, _dst in ((f"{_CH}/pieces/phil.glb", "godot/data/characters/phil.glb"),
+        PAIRS += [(f"{_CH}/pieces/{_b}/{f}", f"{_GCH}/pieces/{_b}/{f}")
+                  for f in sorted(os.listdir(_pd))
+                  if (f.endswith(".glb") or f.endswith(".gshapes.bin"))
+                  and not os.path.exists(os.path.join(REPO, _GCH, "pieces", _b, f))]
+for _src, _dst in ((f"{_CH}/pieces/phil.glb", f"{_GCH}/phil.glb"),
                    (f"{_CH}/pieces/vehicles/fauna_rigged.glb", "godot/data/vehicles/fauna_rigged.glb"),
                    (f"{_CH}/pieces/vehicles/xanadu_palanquin.glb", "godot/data/vehicles/xanadu_palanquin.glb")):
-    if os.path.exists(os.path.join(REPO, _src)):
+    if os.path.exists(os.path.join(REPO, _src)) and not os.path.exists(os.path.join(REPO, _dst)):
         PAIRS.append((_src, _dst))
 
 drift = [(a, b) for a, b in PAIRS if not os.path.exists(os.path.join(REPO, b))

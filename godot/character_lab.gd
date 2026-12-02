@@ -14,6 +14,7 @@
 # or from GDScript via `KratorGalleryNav.open_entry(tree, {"scene": "res://character_lab.tscn", "preset": "monk_vs_monk"})`.
 extends Node3D
 
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
 
@@ -183,19 +184,63 @@ const MONK_BOUT_SCRIPT := [
 	{"attacker": 0, "attack": "counterstrike", "outcome": "hit", "note": "Instant Riposte palm-strike drives defender back"},
 ]
 
+const StudioData := preload("res://krator/character_lab/studio_data.gd")
+const DebugViews := preload("res://krator/character_lab/debug_views.gd")
+const TabWardrobeScript := preload("res://krator/character_lab/tab_wardrobe.gd")
+const TabAnimScript := preload("res://krator/character_lab/tab_anim_posture.gd")
+const TabArsenalScript := preload("res://krator/character_lab/tab_arsenal.gd")
+const TabCombatScript := preload("res://krator/character_lab/tab_combat.gd")
+const TabTradeScript := preload("res://krator/character_lab/tab_trade.gd")
+const CliBatchScript := preload("res://krator/character_lab/cli_batch.gd")
+
+const STUDIO_TABS := [
+	{"id": "wardrobe", "label": "1. Wardrobe"},
+	{"id": "anim", "label": "2. Anim & Posture"},
+	{"id": "arms", "label": "3. Arsenal & Grips"},
+	{"id": "combat", "label": "4. Kenshi+ Combat"},
+	{"id": "trade", "label": "5. Jobs & Trade"},
+]
+
 var cam: Camera3D
+var env_ref: Environment
+var psm_ref: ProceduralSkyMaterial
+var key_light: DirectionalLight3D
+var rim_light: DirectionalLight3D
+var bounce_light: OmniLight3D
 var floor_mi: MeshInstance3D
 var ring_root: Node3D
 var lab_root: Node3D
+var anim_root: Node3D
+var arms_root: Node3D
 var combat_root: Node3D
+var trade_root: Node3D
 var vfx_root: Node3D
 
 var fig: KCharFigure = null
 var peoples: Array = []
 var peoples_by_id: Dictionary = {}
+var props_all: Array = []
 
-# UI common
+# Modular 5-Tab Studio sub-controllers
+var tab_wardrobe: TabWardrobeScript = null
+var tab_anim: TabAnimScript = null
+var tab_arsenal: TabArsenalScript = null
+var tab_combat: TabCombatScript = null
+var tab_trade: TabTradeScript = null
+var cli_batch: CliBatchScript = null
+
+# UI common & Shared Top Bar
 var ui_layer: CanvasLayer
+var _studio_ui_root: Control
+var _topbar_panel: PanelContainer
+var _combat_panel: PanelContainer
+var _tab_btns: Dictionary = {}
+var _weather_opt: OptionButton
+var _weather_slider: HSlider
+var _light_opt: OptionButton
+var _debug_opt: OptionButton
+var _quick_shot_lbl: Label = null
+var _quick_shot_timer: float = 0.0
 var _title_lbl: Label
 var _mode_btn: Button
 var _btn_insp: Button = null
@@ -205,7 +250,7 @@ var _lab_box: VBoxContainer
 var _combat_box: VBoxContainer
 var _combat_hud_root: Control
 
-# Character Lab controls
+# Legacy compatibility controls
 var body_opt: OptionButton
 var people_opt: OptionButton
 var clip_opt: OptionButton
@@ -213,21 +258,35 @@ var info_lbl: Label
 var seed_val := 7
 
 # Camera orbit + combat impact shake state
-var _yaw := 0.6
-var _pitch := -0.12
-var _dist := 4.2
+var _yaw := 0.42
+var _pitch := -0.10
+var _dist := 3.65
 var _drag := false
 var _target := Vector3(0, 0.95, 0)
 var _cam_punch := Vector3.ZERO
 var _inspect_on := false
 
-# Mode & CLI options
-var _mode := "lab"                          # "lab" | "combat"
+# Studio Tab, Weather, Lighting, Debug & CLI options
+var active_tab := "wardrobe"                # "wardrobe" | "anim" | "arms" | "combat" | "trade"
+var _mode := "lab"                          # "lab" | "combat" (kept for backward compatibility)
+var _init_tab_override := ""
+var _init_people := ""
+var _init_tier := ""
+var _init_body := ""
 var _active_preset := "monk_vs_monk"
+var _requested_user_preset_id := ""
 var _demo_action := ""                      # optional CLI showcase: "sweep" | "spear" | "hit" | "block" | "dodge"
 var _shot_path := ""
 var _shot_frames := 0
 var _shot_saved := false
+var _combat_fighters_all: Array[Dictionary] = []
+var _combat_presets_all: Array[Dictionary] = []
+
+var weather_preset_idx: int = 0             # 0 = Clean Showroom (k_weather == Vector4.ZERO)
+var weather_intensity: float = 1.0
+var current_weather_v4: Vector4 = Vector4.ZERO
+var lighting_preset_idx: int = 0
+var debug_view_mode: int = 0
 
 # Kenshi+ Combat Screen runtime state
 var combat_links: KCombatLinks = null
@@ -292,56 +351,156 @@ static var _spear_anim_cache: Dictionary = {}     # body_id -> Dictionary[clip_n
 
 
 func _ready() -> void:
+	# Mandatory Showroom Default: Clean Showroom (`k_weather == Vector4.ZERO`)
+	RenderingServer.global_shader_parameter_set("k_weather", Vector4.ZERO)
+	current_weather_v4 = DebugViews.apply_weather(0, 1.0)
+	weather_preset_idx = 0
+	weather_intensity = 1.0
+
 	_parse_launch_options()
 	_stage()
-	var pj = KData.read_json(DIR + "/peoples.json") if FileAccess.file_exists(DIR + "/peoples.json") else null
-	if pj is Dictionary:
-		peoples = pj.get("peoples", [])
-		for p in peoples:
-			if p is Dictionary and p.has("id"):
-				peoples_by_id[String(p["id"])] = p
+
+	peoples = StudioData.load_merged_peoples()
+	peoples_by_id = StudioData.build_peoples_by_id(peoples)
+	props_all = StudioData.load_merged_props_list()
+
 	_build_ui()
 	if not has_pieces():
 		if info_lbl != null:
 			info_lbl.text = "The MakeHuman pieces are not in this checkout.\nThey are gitignored and built locally:\n  python3 core/charactermodels/tools/make_mpfb.py\n  python3 godot/tools/sync_core.py\nthen reopen the lab."
 		return
 
-	if _mode == "combat":
-		_enter_combat_mode(_active_preset)
+	if _mode == "combat" or _init_tab_override == "combat":
+		switch_studio_tab("combat", _active_preset)
 		if _shot_path != "":
 			_warmup_combat_for_shot()
+	elif _init_tab_override != "":
+		switch_studio_tab(_init_tab_override)
 	else:
-		_enter_lab_mode()
+		switch_studio_tab("wardrobe")
+	_apply_initial_entry_filters()
 
 
 func _parse_launch_options() -> void:
-	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
-	for raw in args:
-		var a := String(raw).strip_edges()
+	var args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for raw: String in args:
+		var a: String = raw.strip_edges()
 		if a == "--monk-vs-monk" or a == "--preset=monk_vs_monk" or a == "--preset=monk-vs-monk":
 			_mode = "combat"
+			_init_tab_override = "combat"
 			_active_preset = "monk_vs_monk"
 		elif a.begins_with("--preset="):
 			_mode = "combat"
-			_active_preset = a.trim_prefix("--preset=").strip_edges().trim_prefix("\"").trim_suffix("\"").replace("-", "_")
+			_init_tab_override = "combat"
+			_active_preset = _clean_cli_val(a.trim_prefix("--preset=")).replace("-", "_")
 		elif a.begins_with("--demo-action="):
 			_mode = "combat"
-			_demo_action = a.trim_prefix("--demo-action=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			_init_tab_override = "combat"
+			_demo_action = _clean_cli_val(a.trim_prefix("--demo-action="))
 		elif a == "--mode=combat" or a == "--combat":
 			_mode = "combat"
+			_init_tab_override = "combat"
+		elif a.begins_with("--user-preset-id="):
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_requested_user_preset_id = _clean_cli_val(a.trim_prefix("--user-preset-id="))
+			if _active_preset == "monk_vs_monk":
+				_active_preset = "player_preset_duel"
+		elif a in ["--studio", "--wardrobe", "--cosmetic"]:
+			_init_tab_override = "wardrobe"
+		elif a in ["--anim", "--animation", "--posture"]:
+			_init_tab_override = "anim"
+		elif a in ["--arms", "--arsenal"]:
+			_init_tab_override = "arms"
+		elif a in ["--trade", "--jobs"]:
+			_init_tab_override = "trade"
+		elif a.begins_with("--people="):
+			_init_people = _clean_cli_val(a.trim_prefix("--people="))
+		elif a.begins_with("--tier="):
+			_init_tier = _clean_cli_val(a.trim_prefix("--tier="))
+		elif a.begins_with("--body="):
+			_init_body = _clean_cli_val(a.trim_prefix("--body="))
+		elif a.begins_with("--user-preset-id="):
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_requested_user_preset_id = _clean_cli_val(a.trim_prefix("--user-preset-id="))
+			if _active_preset == "monk_vs_monk":
+				_active_preset = "player_preset_duel"
 		elif a.begins_with("--shot="):
-			_shot_path = a.trim_prefix("--shot=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			_shot_path = _clean_cli_val(a.trim_prefix("--shot="))
 
-	var pend_preset := String(KratorGalleryNav.pending_entry.get("preset", "")).strip_edges()
-	if pend_preset != "":
-		_mode = "combat"
-		_active_preset = pend_preset.replace("-", "_")
-	elif String(KratorGalleryNav.pending_entry.get("mode", "")) == "combat":
-		_mode = "combat"
+	cli_batch = CliBatchScript.new()
+	var batch_cfg: Dictionary = cli_batch.parse_and_prepare(self, args)
+	var cli_tab: String = String(batch_cfg.get("init_tab", ""))
+	if cli_tab != "":
+		_init_tab_override = cli_tab
+		if cli_tab == "combat":
+			_mode = "combat"
+
+	var pe: Dictionary = KratorGalleryNav.pending_entry
+	if not pe.is_empty():
+		var pend_uid: String = String(pe.get("user_preset_id", "")).strip_edges()
+		if pend_uid != "":
+			_requested_user_preset_id = pend_uid
+		var pend_preset: String = String(pe.get("preset", "")).strip_edges()
+		var pend_tab: String = String(pe.get("tab", "")).strip_edges().to_lower()
+		var pend_people: String = String(pe.get("people", "")).strip_edges()
+		var pend_tier: String = String(pe.get("tier", "")).strip_edges()
+		var pend_body: String = String(pe.get("body", "")).strip_edges()
+		if pend_people != "":
+			_init_people = pend_people
+		if pend_tier != "":
+			_init_tier = pend_tier
+		if pend_body != "":
+			_init_body = pend_body
+		if pend_preset != "":
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_active_preset = pend_preset.replace("-", "_")
+		elif pend_uid != "":
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_active_preset = "player_preset_duel"
+		elif String(pe.get("mode", "")) == "combat":
+			_mode = "combat"
+			_init_tab_override = "combat"
+		if pend_tab != "":
+			_init_tab_override = pend_tab
+			if pend_tab == "combat":
+				_mode = "combat"
+
+
+static func _clean_cli_val(s: String) -> String:
+	return s.strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
+
+
+func _apply_initial_entry_filters() -> void:
+	if _init_people == "" and _init_tier == "" and _init_body == "":
+		return
+	var b_use := _init_body if _init_body != "" else "mpfb_male"
+	match active_tab:
+		"wardrobe":
+			if tab_wardrobe != null and _init_people != "":
+				tab_wardrobe.select_culture_and_tier(_init_people, _init_tier, b_use)
+				fig = tab_wardrobe.fig
+		"arms":
+			if tab_arsenal != null and _init_people != "":
+				tab_arsenal.current_livery_people = _init_people
+				tab_arsenal._populate_livery_tiers(_init_people)
+				if _init_tier != "":
+					tab_arsenal.current_livery_tier = _init_tier
+				tab_arsenal._apply_livery_outfit()
+		"trade":
+			if tab_trade != null and _init_people != "":
+				tab_trade.set_packaging_culture(_init_people)
 
 
 static func has_pieces(body := "mpfb_male") -> bool:
-	return DirAccess.dir_exists_absolute("%s/pieces/%s" % [DIR, body])
+	var base_glb := "%s/pieces/%s/base.glb" % [DIR, body]
+	if ResourceLoader.exists(base_glb) or FileAccess.file_exists(base_glb):
+		return true
+	var d := DirAccess.open("%s/pieces/%s" % [DIR, body])
+	return d != null or DirAccess.dir_exists_absolute("%s/pieces/%s" % [DIR, body])
 
 
 # ---------------------------------------------------------------------------
@@ -350,49 +509,50 @@ static func has_pieces(body := "mpfb_male") -> bool:
 
 func _stage() -> void:
 	var we := WorldEnvironment.new()
-	var env := Environment.new()
+	env_ref = Environment.new()
 	var sky := Sky.new()
-	var psm := ProceduralSkyMaterial.new()
-	psm.sky_top_color = Color(0.18, 0.22, 0.31)
-	psm.sky_horizon_color = Color(0.50, 0.44, 0.37)
-	psm.ground_horizon_color = Color(0.28, 0.25, 0.22)
-	sky.sky_material = psm
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.78
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	we.environment = env
+	psm_ref = ProceduralSkyMaterial.new()
+	psm_ref.sky_top_color = Color(0.18, 0.22, 0.31)
+	psm_ref.sky_horizon_color = Color(0.50, 0.44, 0.37)
+	psm_ref.ground_horizon_color = Color(0.28, 0.25, 0.22)
+	sky.sky_material = psm_ref
+	env_ref.background_mode = Environment.BG_SKY
+	env_ref.sky = sky
+	env_ref.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env_ref.ambient_light_energy = 0.78
+	env_ref.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	we.environment = env_ref
 	add_child(we)
 
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-38, 34, 0)
-	key.light_color = Color(1.0, 0.96, 0.89)
-	key.light_energy = 1.65
-	key.shadow_enabled = true
-	add_child(key)
+	key_light = DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-38, 34, 0)
+	key_light.light_color = Color(1.0, 0.96, 0.89)
+	key_light.light_energy = 1.65
+	key_light.shadow_enabled = true
+	add_child(key_light)
 
-	var rim := DirectionalLight3D.new()
-	rim.rotation_degrees = Vector3(-22, -155, 0)
-	rim.light_color = Color(0.76, 0.86, 1.0)
-	rim.light_energy = 0.62
-	add_child(rim)
+	rim_light = DirectionalLight3D.new()
+	rim_light.rotation_degrees = Vector3(-22, -155, 0)
+	rim_light.light_color = Color(0.76, 0.86, 1.0)
+	rim_light.light_energy = 0.62
+	add_child(rim_light)
 
-	var bounce := OmniLight3D.new()
-	bounce.position = Vector3(0.0, 2.2, 2.2)
-	bounce.light_color = Color(1.0, 0.88, 0.72)
-	bounce.light_energy = 0.45
-	bounce.omni_range = 8.5
-	add_child(bounce)
+	bounce_light = OmniLight3D.new()
+	bounce_light.position = Vector3(0.0, 2.2, 2.2)
+	bounce_light.light_color = Color(1.0, 0.88, 0.72)
+	bounce_light.light_energy = 0.45
+	bounce_light.omni_range = 10.5
+	add_child(bounce_light)
 
 	floor_mi = MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 3.0
-	cyl.bottom_radius = 3.0
+	cyl.top_radius = 5.4
+	cyl.bottom_radius = 5.5
+	cyl.radial_segments = 64
 	cyl.height = 0.04
 	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.30, 0.26, 0.21)
-	fm.roughness = 0.88
+	fm.albedo_color = Color(0.29, 0.25, 0.20)
+	fm.roughness = 0.86
 	cyl.material = fm
 	floor_mi.mesh = cyl
 	floor_mi.position.y = -0.02
@@ -403,8 +563,18 @@ func _stage() -> void:
 	add_child(ring_root)
 
 	lab_root = Node3D.new()
-	lab_root.name = "LabRoot"
+	lab_root.name = "WardrobeStageRoot"
 	add_child(lab_root)
+
+	anim_root = Node3D.new()
+	anim_root.name = "AnimLineupStageRoot"
+	anim_root.visible = false
+	add_child(anim_root)
+
+	arms_root = Node3D.new()
+	arms_root.name = "ArsenalStageRoot"
+	arms_root.visible = false
+	add_child(arms_root)
 
 	combat_root = Node3D.new()
 	combat_root.name = "CombatRoot"
@@ -415,11 +585,20 @@ func _stage() -> void:
 	vfx_root.name = "CombatVfxRoot"
 	combat_root.add_child(vfx_root)
 
+	trade_root = Node3D.new()
+	trade_root.name = "TradeStageRoot"
+	trade_root.visible = false
+	add_child(trade_root)
+
 	cam = Camera3D.new()
-	cam.fov = 40.0
+	cam.fov = 39.0
 	add_child(cam)
 	cam.current = true
 	_place_cam()
+
+	DebugViews.apply_lighting_preset(
+		0, env_ref, psm_ref, key_light, rim_light, bounce_light, get_viewport(), Vector4.ZERO
+	)
 
 
 func _build_combat_sparring_ring() -> Node3D:
@@ -532,42 +711,154 @@ func _build_ui() -> void:
 	ui_layer = CanvasLayer.new()
 	add_child(ui_layer)
 
-	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 10)
-	panel.add_theme_stylebox_override("panel", KratorHostUI._box_style(Color(0.090, 0.078, 0.058, 0.92), Color(0.46, 0.33, 0.21, 0.88), 6, 10, 8))
-	ui_layer.add_child(panel)
+	_studio_ui_root = Control.new()
+	_studio_ui_root.name = "StudioUIRoot"
+	_studio_ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_studio_ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(_studio_ui_root)
 
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 5)
-	panel.add_child(v)
+	# --- Shared Top Bar Across All 5 Tabs (`y = 4..46`) ---
+	_topbar_panel = PanelContainer.new()
+	_topbar_panel.name = "StudioTopBar"
+	_topbar_panel.anchor_left = 0.0
+	_topbar_panel.anchor_right = 1.0
+	_topbar_panel.anchor_top = 0.0
+	_topbar_panel.anchor_bottom = 0.0
+	_topbar_panel.offset_left = 10
+	_topbar_panel.offset_right = -10
+	_topbar_panel.offset_top = 4
+	_topbar_panel.offset_bottom = 46
+	_topbar_panel.add_theme_stylebox_override(
+		"panel",
+		KratorHostUI._box_style(Color(0.082, 0.070, 0.052, 0.94), Color(0.52, 0.39, 0.24, 0.90), 6, 8, 5)
+	)
+	_studio_ui_root.add_child(_topbar_panel)
 
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 5)
-	v.add_child(hdr)
+	var top_hb := HBoxContainer.new()
+	top_hb.add_theme_constant_override("separation", 5)
+	_topbar_panel.add_child(top_hb)
 
-	var bg := _nofocus(KratorHostUI._make_btn("<< Gallery (F2)", "Back to the Krator Worlds Gallery (F2)")) as Button
-	bg.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56))
-	bg.pressed.connect(func(): KratorGalleryNav.return_to_gallery(get_tree()))
-	hdr.add_child(bg)
+	var bg := _nofocus(KratorHostUI._make_btn("← Gallery (F2)", "Return to Krator Worlds Gallery / Demo Hub (F2 / Esc)")) as Button
+	bg.add_theme_color_override("font_color", Color(1.0, 0.90, 0.58))
+	bg.add_theme_stylebox_override(
+		"normal",
+		KratorHostUI._box_style(Color(0.22, 0.15, 0.07, 0.96), Color(0.84, 0.64, 0.26, 0.96), 5, 10, 4)
+	)
+	bg.pressed.connect(_return_to_launcher_or_gallery)
+	top_hb.add_child(bg)
 
 	_title_lbl = Label.new()
-	_title_lbl.text = "CHARACTER LAB"
-	_title_lbl.add_theme_font_size_override("font_size", 12)
-	_title_lbl.add_theme_color_override("font_color", Color(0.92, 0.80, 0.52))
-	hdr.add_child(_title_lbl)
+	_title_lbl.text = "STUDIO"
+	_title_lbl.add_theme_font_size_override("font_size", 11)
+	_title_lbl.add_theme_color_override("font_color", Color(0.94, 0.82, 0.52))
+	top_hb.add_child(_title_lbl)
 
-	_mode_btn = _nofocus(KratorHostUI._make_btn("Kenshi+ Combat (K)", "Toggle between Single-Character Lab and Kenshi+ 1v1 Tactical Combat Screen (K)")) as Button
-	_mode_btn.add_theme_color_override("font_color", Color(0.62, 0.92, 1.0))
-	_mode_btn.pressed.connect(_toggle_mode)
-	hdr.add_child(_mode_btn)
+	_tab_btns.clear()
+	for t_meta: Dictionary in STUDIO_TABS:
+		var tid: String = String(t_meta["id"])
+		var tlbl: String = String(t_meta["label"])
+		var tb := _nofocus(KratorHostUI._make_btn(tlbl, "Switch Studio Tab: " + tlbl, true)) as Button
+		tb.custom_minimum_size = Vector2(106, 0)
+		var captured_tid: String = tid
+		tb.pressed.connect(func(): switch_studio_tab(captured_tid))
+		top_hb.add_child(tb)
+		_tab_btns[tid] = tb
 
-	_btn_insp = _nofocus(KratorHostUI._make_btn("Inspect (I)", "Hover figure to inspect character body, outfit, stats & clip status (I)", true)) as Button
+	if FileAccess.file_exists("res://character_creator.tscn"):
+		var cc_btn := _nofocus(KratorHostUI._make_btn("Creator", "Open the 3D Character Creator to customize your own Adventurer preset")) as Button
+		cc_btn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.54))
+		cc_btn.pressed.connect(func():
+			KratorGalleryNav.open_entry(get_tree(), {
+				"id": "lab:character_creator",
+				"name": "Character Creator",
+				"scene": "res://character_creator.tscn",
+			})
+		)
+		top_hb.add_child(cc_btn)
+
+	var top_spacer := Control.new()
+	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_hb.add_child(top_spacer)
+
+	# Weather Preset (`Clean Showroom k_weather=0` default) + Intensity Slider
+	var w_lbl := KratorHostUI._tag_lbl("Weather:")
+	top_hb.add_child(w_lbl)
+	_weather_opt = OptionButton.new()
+	_weather_opt.custom_minimum_size = Vector2(124, 0)
+	_weather_opt.clip_text = true
+	_weather_opt.focus_mode = Control.FOCUS_NONE
+	KratorHostUI._style_btn(_weather_opt)
+	for wp: Dictionary in DebugViews.WEATHER_PRESETS:
+		_weather_opt.add_item(String(wp["label"]))
+	_weather_opt.select(0)
+	_weather_opt.item_selected.connect(func(idx: int): set_weather_preset(idx, weather_intensity))
+	top_hb.add_child(_weather_opt)
+
+	_weather_slider = HSlider.new()
+	_weather_slider.min_value = 0.0
+	_weather_slider.max_value = 1.25
+	_weather_slider.step = 0.05
+	_weather_slider.value = 1.0
+	_weather_slider.custom_minimum_size = Vector2(58, 0)
+	_weather_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weather_slider.tooltip_text = "Weather Intensity Multiplier (0.0 .. 1.25)"
+	_weather_slider.focus_mode = Control.FOCUS_NONE
+	_weather_slider.value_changed.connect(func(v_int: float): set_weather_preset(weather_preset_idx, v_int))
+	top_hb.add_child(_weather_slider)
+
+	# Lighting / KratorLook Stage Switcher
+	var l_lbl := KratorHostUI._tag_lbl("Light:")
+	top_hb.add_child(l_lbl)
+	_light_opt = OptionButton.new()
+	_light_opt.custom_minimum_size = Vector2(120, 0)
+	_light_opt.clip_text = true
+	_light_opt.focus_mode = Control.FOCUS_NONE
+	KratorHostUI._style_btn(_light_opt)
+	for lp: Dictionary in DebugViews.LIGHTING_PRESETS:
+		_light_opt.add_item(String(lp["label"]))
+	_light_opt.select(0)
+	_light_opt.item_selected.connect(func(idx: int): set_lighting_preset(idx))
+	top_hb.add_child(_light_opt)
+
+	# Debug View Mode (`PBR`, `RGB Layer Audit`, `Normals`, `ORM`, `Edge Bevel`, `Wireframe`)
+	var d_lbl := KratorHostUI._tag_lbl("View:")
+	top_hb.add_child(d_lbl)
+	_debug_opt = OptionButton.new()
+	_debug_opt.custom_minimum_size = Vector2(126, 0)
+	_debug_opt.clip_text = true
+	_debug_opt.focus_mode = Control.FOCUS_NONE
+	KratorHostUI._style_btn(_debug_opt)
+	for dlbl: String in DebugViews.DEBUG_MODE_LABELS:
+		_debug_opt.add_item(dlbl)
+	_debug_opt.select(0)
+	_debug_opt.item_selected.connect(func(idx: int): set_debug_view_mode(idx))
+	top_hb.add_child(_debug_opt)
+
+	_btn_insp = _nofocus(KratorHostUI._make_btn("Inspect", "Hover figure to inspect body, outfit, stats & clip status (I)", true)) as Button
 	_btn_insp.toggled.connect(func(on: bool):
 		_inspect_on = on
 		if not on and _tip_panel != null:
 			_tip_panel.visible = false
 	)
-	hdr.add_child(_btn_insp)
+	top_hb.add_child(_btn_insp)
+
+	var shot_btn := _nofocus(KratorHostUI._make_btn("Shot", "Capture high-res PNG screenshot of viewport to user://screenshots/")) as Button
+	shot_btn.add_theme_color_override("font_color", Color(0.66, 0.96, 0.78))
+	shot_btn.pressed.connect(_save_quick_screenshot)
+	top_hb.add_child(_shot_btn_ref(shot_btn))
+
+	_quick_shot_lbl = Label.new()
+	_quick_shot_lbl.visible = false
+	_quick_shot_lbl.anchor_left = 1.0
+	_quick_shot_lbl.anchor_right = 1.0
+	_quick_shot_lbl.offset_left = -420
+	_quick_shot_lbl.offset_right = -14
+	_quick_shot_lbl.offset_top = 50
+	_quick_shot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_quick_shot_lbl.add_theme_font_size_override("font_size", 11)
+	_quick_shot_lbl.add_theme_color_override("font_color", Color(0.66, 0.98, 0.76))
+	_studio_ui_root.add_child(_quick_shot_lbl)
 
 	_tip_panel = PanelContainer.new()
 	_tip_panel.visible = false
@@ -580,68 +871,59 @@ func _build_ui() -> void:
 	_tip_panel.add_child(_tip_lbl)
 	ui_layer.add_child(_tip_panel)
 
-	# --- 1) Single-Stranger Lab Controls ---
+	# Legacy hidden compatibility box so existing callers never touch null controls
+	_mode_btn = Button.new()
+	_mode_btn.visible = false
 	_lab_box = VBoxContainer.new()
-	_lab_box.add_theme_constant_override("separation", 5)
-	v.add_child(_lab_box)
-
+	_lab_box.visible = false
+	_studio_ui_root.add_child(_lab_box)
 	body_opt = _row(_lab_box, "Body:")
 	for b in BODIES:
-		if has_pieces(b) and FileAccess.file_exists("%s/%s/kit.json" % [DIR, b]):
-			body_opt.add_item(b)
-	if body_opt.item_count == 0:
-		for b_fb in BODIES:
-			body_opt.add_item(b_fb)
-	body_opt.item_selected.connect(func(_i: int): _rebuild())
-
+		body_opt.add_item(b)
 	people_opt = _row(_lab_box, "People:")
 	for p in peoples:
-		people_opt.add_item(str(p.get("name", p.get("id", "?"))))
-	people_opt.item_selected.connect(func(_i: int): _rebuild())
-
+		people_opt.add_item(str((p as Dictionary).get("name", (p as Dictionary).get("id", "?"))))
 	clip_opt = _row(_lab_box, "Clip:")
-	clip_opt.item_selected.connect(func(i: int):
-		if fig != null:
-			fig.play(clip_opt.get_item_text(i))
-	)
-
-	var lab_btns := HBoxContainer.new()
-	lab_btns.add_theme_constant_override("separation", 6)
-	_lab_box.add_child(lab_btns)
-	var roll := _nofocus(KratorHostUI._make_btn("Roll new stranger (R)", "Draw another stranger from the same people")) as Button
-	roll.pressed.connect(_roll)
-	lab_btns.add_child(roll)
-	var mvm_btn := _nofocus(KratorHostUI._make_btn("Monk vs Monk Duel", "Launch Order of Historians Monk vs Monk in the Kenshi+ Combat Screen")) as Button
-	mvm_btn.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48))
-	mvm_btn.pressed.connect(func(): _enter_combat_mode("monk_vs_monk"))
-	lab_btns.add_child(mvm_btn)
-
 	info_lbl = KratorHostUI._tag_lbl("")
-	info_lbl.custom_minimum_size = Vector2(310, 0)
-	info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lab_box.add_child(info_lbl)
-	_lab_box.add_child(KratorHostUI._tag_lbl("Drag: orbit | Wheel: zoom | K: Kenshi+ Combat"))
 
-	# --- 2) Kenshi+ Combat Control Box (Left Panel) ---
+	# --- Tab 4: Kenshi+ Combat Control Panel (`top=52 .. bottom=-232` so zero overlap with Fighter Card A!) ---
+	_combat_panel = PanelContainer.new()
+	_combat_panel.name = "CombatControlPanel"
+	_combat_panel.visible = false
+	_combat_panel.anchor_left = 0.0
+	_combat_panel.anchor_right = 0.0
+	_combat_panel.anchor_top = 0.0
+	_combat_panel.anchor_bottom = 1.0
+	_combat_panel.offset_left = 10
+	_combat_panel.offset_right = 342
+	_combat_panel.offset_top = 52
+	_combat_panel.offset_bottom = -232
+	_combat_panel.add_theme_stylebox_override(
+		"panel",
+		KratorHostUI._box_style(Color(0.086, 0.075, 0.056, 0.93), Color(0.46, 0.34, 0.22, 0.88), 6, 8, 7)
+	)
+	_studio_ui_root.add_child(_combat_panel)
+
+	var combat_sc := ScrollContainer.new()
+	combat_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	combat_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	combat_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_combat_panel.add_child(combat_sc)
+
 	_combat_box = VBoxContainer.new()
-	_combat_box.visible = false
+	_combat_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_combat_box.add_theme_constant_override("separation", 5)
-	v.add_child(_combat_box)
+	combat_sc.add_child(_combat_box)
 
 	_preset_opt = _row(_combat_box, "Preset:", 236)
-	for pr in COMBAT_PRESETS:
-		_preset_opt.add_item(String(pr["label"]))
-	_preset_opt.item_selected.connect(func(idx: int):
-		if idx >= 0 and idx < COMBAT_PRESETS.size():
-			_apply_combat_preset(String(COMBAT_PRESETS[idx]["id"]))
-	)
-
 	_fa_opt = _row(_combat_box, "Monk A:", 236)
 	_fb_opt = _row(_combat_box, "Monk B:", 236)
-	for cf in COMBAT_FIGHTERS:
-		var lbl := "%s (%s)" % [String(cf["name"]), String(cf["id"]).replace("_", " ")]
-		_fa_opt.add_item(lbl)
-		_fb_opt.add_item(lbl)
+	_refresh_combat_rosters()
+	_preset_opt.item_selected.connect(func(idx: int):
+		if idx >= 0 and idx < _combat_presets_all.size():
+			_apply_combat_preset(String(_combat_presets_all[idx]["id"]))
+	)
 	_fa_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 	_fb_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 
@@ -677,7 +959,7 @@ func _build_ui() -> void:
 		sl_row.add_child(cb)
 		_slot_btns.append(cb)
 
-	_pause_btn = _nofocus(KratorHostUI._make_btn("RTWP Pause (Space)", "Toggle Real-Time-with-Pause tactical command queue (Space)", true)) as Button
+	_pause_btn = _nofocus(KratorHostUI._make_btn("RTWP Pause", "Toggle Real-Time-with-Pause tactical command queue (Space)", true)) as Button
 	_pause_btn.toggled.connect(func(on: bool):
 		if combat_director != null:
 			combat_director.set_tactical_pause(on)
@@ -744,8 +1026,33 @@ func _build_ui() -> void:
 
 	_combat_box.add_child(KratorHostUI._tag_lbl("J: Strike | U: Kick | L: Sweep | F: Parry | D: Dodge"))
 
-	# --- 3) Full-Viewport Kenshi+ Overlay (Top Banner, 7-Limb Fighter Cards & Exchange Log) ---
+	# Custom Cross-Culture, 4-Arm Giant & Extraplanar Matchup Selectors
+	tab_combat = TabCombatScript.new()
+	tab_combat.setup(self, _combat_box, peoples, props_all)
+
+	# --- Full-Viewport Kenshi+ Overlay (Top Banner, 7-Limb Fighter Cards & Exchange Log) ---
 	_build_combat_overlay()
+
+	# --- Instantiate Tabs 1, 2, 3, and 5 Sub-Controllers ---
+	tab_wardrobe = TabWardrobeScript.new()
+	tab_wardrobe.setup(self, lab_root, _studio_ui_root, peoples, props_all)
+	tab_wardrobe.set_active(false)
+
+	tab_anim = TabAnimScript.new()
+	tab_anim.setup(self, anim_root, _studio_ui_root, peoples)
+	tab_anim.set_active(false)
+
+	tab_arsenal = TabArsenalScript.new()
+	tab_arsenal.setup(self, arms_root, _studio_ui_root, peoples, props_all)
+	tab_arsenal.set_active(false)
+
+	tab_trade = TabTradeScript.new()
+	tab_trade.setup(self, trade_root, _studio_ui_root, peoples, props_all)
+	tab_trade.set_active(false)
+
+
+static func _shot_btn_ref(b: Button) -> Button:
+	return b
 
 
 func _build_combat_overlay() -> void:
@@ -753,7 +1060,7 @@ func _build_combat_overlay() -> void:
 	_combat_hud_root.visible = false
 	_combat_hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_combat_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_layer.add_child(_combat_hud_root)
+	_studio_ui_root.add_child(_combat_hud_root)
 
 	_banner_panel = PanelContainer.new()
 	_banner_panel.anchor_left = 0.56
@@ -762,7 +1069,7 @@ func _build_combat_overlay() -> void:
 	_banner_panel.anchor_bottom = 0.0
 	_banner_panel.offset_left = -265
 	_banner_panel.offset_right = 265
-	_banner_panel.offset_top = 10
+	_banner_panel.offset_top = 52
 	_banner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner_sb = KratorHostUI._box_style(Color(0.082, 0.070, 0.054, 0.92), Color(0.78, 0.58, 0.26, 0.92), 6, 14, 7) as StyleBoxFlat
 	_banner_panel.add_theme_stylebox_override("panel", _banner_sb)
@@ -888,12 +1195,14 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 		p.offset_right = -12
 	p.offset_top = -226
 	p.offset_bottom = -12
+	p.clip_contents = true
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var border_col := Color(0.82, 0.54, 0.24, 0.90) if is_left else Color(0.38, 0.72, 0.92, 0.90)
 	p.add_theme_stylebox_override("panel", KratorHostUI._box_style(Color(0.078, 0.070, 0.056, 0.92), border_col, 6, 10, 7))
 	_combat_hud_root.add_child(p)
 
 	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 3)
 	p.add_child(v)
 
@@ -901,6 +1210,7 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 	v.add_child(top_r)
 	var name_lbl := Label.new()
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_lbl.clip_text = true
 	name_lbl.add_theme_font_size_override("font_size", 13)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.58) if is_left else Color(0.72, 0.90, 1.0))
 	top_r.add_child(name_lbl)
@@ -911,14 +1221,29 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 	top_r.add_child(state_lbl)
 
 	var sub_lbl := Label.new()
+	sub_lbl.clip_text = true
 	sub_lbl.add_theme_font_size_override("font_size", 10)
 	sub_lbl.add_theme_color_override("font_color", Color(0.78, 0.76, 0.70))
 	v.add_child(sub_lbl)
 
 	var skill_lbl := Label.new()
+	skill_lbl.clip_text = true
 	skill_lbl.add_theme_font_size_override("font_size", 10)
 	skill_lbl.add_theme_color_override("font_color", Color(0.86, 0.88, 0.78))
 	v.add_child(skill_lbl)
+
+	# the animation the fighter is playing now, and the move it belongs to with its numbers (the owner, 2026-11-30)
+	var anim_lbl := Label.new()
+	anim_lbl.clip_text = true
+	anim_lbl.add_theme_font_size_override("font_size", 10)
+	anim_lbl.add_theme_color_override("font_color", Color(0.62, 0.86, 0.98))
+	v.add_child(anim_lbl)
+	var move_lbl := Label.new()
+	move_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	move_lbl.custom_minimum_size = Vector2(0.0, 26.0)
+	move_lbl.add_theme_font_size_override("font_size", 10)
+	move_lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.56))
+	v.add_child(move_lbl)
 
 	var gauge_row := HBoxContainer.new()
 	gauge_row.add_theme_constant_override("separation", 8)
@@ -943,6 +1268,8 @@ func _create_fighter_card(is_left: bool) -> Dictionary:
 		"state_lbl": state_lbl,
 		"sub_lbl": sub_lbl,
 		"skill_lbl": skill_lbl,
+		"anim_lbl": anim_lbl,
+		"move_lbl": move_lbl,
 		"poise": poise_bar,
 		"focus": focus_bar,
 		"limbs": limb_widgets,
@@ -1009,61 +1336,200 @@ func _row(parent: Control, label: String, opt_w: float = 240.0) -> OptionButton:
 
 
 # ---------------------------------------------------------------------------
-# Mode Switching: Single-Stranger Lab <-> Kenshi+ Combat Screen
+# 5-Tab Studio Switching, Weather, Lighting, Debug Views & Camera Helpers
 # ---------------------------------------------------------------------------
 
+func _return_to_launcher_or_gallery() -> void:
+	KratorGalleryNav.return_to_gallery(get_tree())
+
+
 func _toggle_mode() -> void:
-	if _mode == "combat":
-		_enter_lab_mode()
+	if active_tab == "combat":
+		switch_studio_tab("wardrobe")
 	else:
-		_enter_combat_mode(_active_preset if _active_preset != "" else "monk_vs_monk")
+		switch_studio_tab("combat", _active_preset if _active_preset != "" else "monk_vs_monk")
 
 
 func _enter_lab_mode() -> void:
-	_mode = "lab"
-	if combat_director != null:
-		combat_director.set_tactical_pause(true)
-	lab_root.visible = true
-	combat_root.visible = false
-	floor_mi.visible = true
-	ring_root.visible = false
-	_lab_box.visible = true
-	_combat_box.visible = false
-	_combat_hud_root.visible = false
-	_title_lbl.text = "CHARACTER LAB"
-	_mode_btn.text = "Kenshi+ Combat (K)"
-	_yaw = 0.6
-	_pitch = -0.12
-	if fig == null and has_pieces():
-		_rebuild()
-	elif fig != null:
-		_target = Vector3(0, 0.95 * fig.size, 0)
-		_dist = 4.2 * fig.size
-		_place_cam()
+	switch_studio_tab("wardrobe")
 
 
 func _enter_combat_mode(preset_id: String = "monk_vs_monk") -> void:
-	_mode = "combat"
-	_active_preset = preset_id
-	lab_root.visible = false
-	combat_root.visible = true
-	floor_mi.visible = false
-	ring_root.visible = true
-	_lab_box.visible = false
-	_combat_box.visible = true
-	_combat_hud_root.visible = true
-	_title_lbl.text = "KENSHI+ COMBAT"
-	_mode_btn.text = "Character Lab (K)"
+	switch_studio_tab("combat", preset_id)
 
-	_ensure_combat_systems()
-	_apply_combat_preset(preset_id)
+func switch_studio_tab(tab_id: String, combat_preset: String = "") -> void:
+	var norm_id: String = tab_id.strip_edges().to_lower()
+	if norm_id in ["cosmetic", "lab", "studio", "characters"]:
+		norm_id = "wardrobe"
+	elif norm_id in ["animation", "posture"]:
+		norm_id = "anim"
+	elif norm_id in ["arsenal", "weapons"]:
+		norm_id = "arms"
+	elif norm_id in ["arena"]:
+		norm_id = "combat"
+	elif norm_id in ["jobs", "stations"]:
+		norm_id = "trade"
+	if not (norm_id in ["wardrobe", "anim", "arms", "combat", "trade"]):
+		norm_id = "wardrobe"
 
-	cam.fov = 39.0
-	_yaw = 0.12
-	_pitch = -0.14
-	_dist = 3.95
-	_target = Vector3(-0.06, 0.86, 0.0)
+	active_tab = norm_id
+	_mode = "combat" if norm_id == "combat" else "lab"
+
+	for k_v: Variant in _tab_btns.keys():
+		var k_id: String = str(k_v)
+		var btn: Button = _tab_btns[k_id] as Button
+		if btn != null:
+			var is_sel: bool = (k_id == norm_id)
+			btn.set_pressed_no_signal(is_sel)
+			btn.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.90, 0.56) if is_sel else Color(0.84, 0.86, 0.90)
+			)
+
+	if norm_id != "combat" and combat_director != null:
+		combat_director.set_tactical_pause(true)
+
+	# Show/hide stage roots & sub-controller UIs cleanly
+	if tab_wardrobe != null:
+		tab_wardrobe.set_active(norm_id == "wardrobe")
+		fig = tab_wardrobe.fig
+	if tab_anim != null:
+		tab_anim.set_active(norm_id == "anim")
+	if tab_arsenal != null:
+		tab_arsenal.set_active(norm_id == "arms")
+	if tab_trade != null:
+		tab_trade.set_active(norm_id == "trade")
+
+	var in_combat: bool = (norm_id == "combat")
+	combat_root.visible = in_combat
+	ring_root.visible = in_combat
+	floor_mi.visible = not in_combat
+	if _combat_panel != null:
+		_combat_panel.visible = in_combat
+	if _combat_box != null:
+		_combat_box.visible = in_combat
+	if _combat_hud_root != null:
+		_combat_hud_root.visible = in_combat
+
+	if in_combat:
+		_ensure_combat_systems()
+		if combat_preset != "":
+			_active_preset = combat_preset
+			_refresh_combat_rosters()
+			_apply_combat_preset(_active_preset)
+		elif fighter_a.is_empty() or fighter_b.is_empty():
+			_refresh_combat_rosters()
+			_apply_combat_preset(_active_preset if _active_preset != "" else "monk_vs_monk")
+		else:
+			combat_director.set_tactical_pause(false)
+			if _pause_btn != null:
+				_pause_btn.set_pressed_no_signal(false)
+		cam.fov = 39.0
+		_yaw = 0.12
+		_pitch = -0.14
+		_dist = 3.95
+		_target = Vector3(-0.06, 0.86, 0.0)
+		_place_cam()
+	else:
+		cam.fov = 39.0
+
+	refresh_active_debug_mode()
+
+
+func set_studio_camera(target_pt: Vector3, dist_m: float, yaw_rad: float, pitch_rad: float) -> void:
+	_target = target_pt
+	_dist = clampf(dist_m, 0.7, 40.0)
+	_yaw = yaw_rad
+	_pitch = clampf(pitch_rad, -1.2, 0.6)
+	_cam_punch = Vector3.ZERO
 	_place_cam()
+
+
+func set_weather_preset(preset_idx: int, intensity: float = 1.0) -> void:
+	weather_preset_idx = clampi(preset_idx, 0, DebugViews.WEATHER_PRESETS.size() - 1)
+	weather_intensity = clampf(intensity, 0.0, 1.5)
+	if _weather_opt != null and _weather_opt.selected != weather_preset_idx:
+		_weather_opt.select(weather_preset_idx)
+	if _weather_slider != null and absf(_weather_slider.value - weather_intensity) > 0.01:
+		_weather_slider.set_value_no_signal(weather_intensity)
+	current_weather_v4 = DebugViews.apply_weather(weather_preset_idx, weather_intensity)
+
+
+func set_lighting_preset(preset_idx: int) -> void:
+	lighting_preset_idx = clampi(preset_idx, 0, DebugViews.LIGHTING_PRESETS.size() - 1)
+	if _light_opt != null and _light_opt.selected != lighting_preset_idx:
+		_light_opt.select(lighting_preset_idx)
+	DebugViews.apply_lighting_preset(
+		lighting_preset_idx, env_ref, psm_ref, key_light, rim_light, bounce_light, get_viewport(), current_weather_v4
+	)
+
+
+func set_debug_view_mode(mode: int) -> void:
+	debug_view_mode = clampi(mode, 0, DebugViews.DEBUG_MODE_LABELS.size() - 1)
+	if _debug_opt != null and _debug_opt.selected != debug_view_mode:
+		_debug_opt.select(debug_view_mode)
+	refresh_active_debug_mode()
+
+
+func refresh_active_debug_mode() -> void:
+	DebugViews.apply_debug_mode_to_viewport_and_figures(get_viewport(), _active_tab_figures(), debug_view_mode)
+
+
+func _active_tab_figures() -> Array:
+	match active_tab:
+		"wardrobe":
+			return tab_wardrobe.get_active_figures() if tab_wardrobe != null else []
+		"anim":
+			return tab_anim.get_active_figures() if tab_anim != null else []
+		"arms":
+			return tab_arsenal.get_active_figures() if tab_arsenal != null else []
+		"combat":
+			var out: Array = []
+			if not fighter_a.is_empty() and fighter_a.get("fig") != null:
+				out.append(fighter_a["fig"])
+			if not fighter_b.is_empty() and fighter_b.get("fig") != null:
+				out.append(fighter_b["fig"])
+			return out
+		"trade":
+			return tab_trade.get_active_figures() if tab_trade != null else []
+	return []
+
+
+func set_studio_chrome_visible(vis: bool) -> void:
+	if _studio_ui_root != null:
+		_studio_ui_root.visible = vis
+	if not vis and _tip_panel != null:
+		_tip_panel.visible = false
+
+
+func spawn_custom_combat_pair(spec_a: Dictionary, spec_b: Dictionary) -> void:
+	if active_tab != "combat":
+		switch_studio_tab("combat")
+	_ensure_combat_systems()
+	if _banner_title_lbl != null:
+		_banner_title_lbl.text = "KENSHI+ CUSTOM DUEL — %s VS %s" % [
+			String(spec_a.get("name", "A")).to_upper(),
+			String(spec_b.get("name", "B")).to_upper(),
+		]
+	_spawn_combat_pair(spec_a, spec_b)
+
+
+func _save_quick_screenshot() -> void:
+	var vp: Viewport = get_viewport()
+	if vp == null or vp.get_texture() == null:
+		return
+	var img: Image = vp.get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	var dir_abs: String = ProjectSettings.globalize_path("user://screenshots")
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	var stamp: String = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	var out_p: String = "%s/character_studio_%s_%s.png" % [dir_abs, active_tab, stamp]
+	var err: int = img.save_png(out_p)
+	if _quick_shot_lbl != null and err == OK:
+		_quick_shot_lbl.text = "Saved PNG -> " + out_p.get_file()
+		_quick_shot_lbl.visible = true
+		_quick_shot_timer = 3.2
 
 
 func _ensure_combat_systems() -> void:
@@ -1659,19 +2125,81 @@ static func _install_combat_clips_on(fig_node: KCharFigure) -> void:
 # Fighter Pair Spawning & Warmup
 # ---------------------------------------------------------------------------
 
+func _refresh_combat_rosters() -> void:
+	_combat_fighters_all.clear()
+	for cf in COMBAT_FIGHTERS:
+		var cd := (cf as Dictionary).duplicate(true)
+		cd["selector_label"] = "%s (%s)" % [String(cd["name"]), String(cd["id"]).replace("_", " ")]
+		_combat_fighters_all.append(cd)
+
+	var st := PlayerAvatar.load_store()
+	var active_pid := String(st.get("selected_id", ""))
+	var p_list: Array = st.get("presets", [])
+	for pv in p_list:
+		if not (pv is Dictionary):
+			continue
+		var cspec := PlayerAvatar.build_combat_spec_from_preset(pv as Dictionary)
+		var star := "★ " if String((pv as Dictionary).get("id", "")) == active_pid else ""
+		cspec["selector_label"] = "%s%s [Preset]" % [star, String(cspec["name"])]
+		_combat_fighters_all.append(cspec)
+
+	var target_pid := _requested_user_preset_id if _requested_user_preset_id != "" else active_pid
+	var target_fid := "user_preset_" + target_pid
+	var has_target := false
+	for fs in _combat_fighters_all:
+		if String(fs.get("id", "")) == target_fid:
+			has_target = true
+			break
+	if not has_target:
+		target_fid = "user_preset_" + active_pid
+		for fs2 in _combat_fighters_all:
+			if String(fs2.get("id", "")) == target_fid:
+				has_target = true
+				break
+	if not has_target:
+		target_fid = "senior_history_monk"
+
+	_combat_presets_all.clear()
+	for pr in COMBAT_PRESETS:
+		_combat_presets_all.append((pr as Dictionary).duplicate(true))
+	_combat_presets_all.append({
+		"id": "player_preset_duel",
+		"label": "★ Active Player Preset vs Senior Monk",
+		"banner": "PLAYER ADVENTURER PRESET VS SENIOR MONK",
+		"a": target_fid,
+		"b": "senior_history_monk",
+	})
+
+	if _preset_opt != null:
+		_preset_opt.clear()
+		for pr2 in _combat_presets_all:
+			_preset_opt.add_item(String(pr2["label"]))
+
+	if _fa_opt != null and _fb_opt != null:
+		_fa_opt.clear()
+		_fb_opt.clear()
+		for cf2 in _combat_fighters_all:
+			var lbl := String(cf2.get("selector_label", "%s (%s)" % [String(cf2["name"]), String(cf2["id"]).replace("_", " ")]))
+			_fa_opt.add_item(lbl)
+			_fb_opt.add_item(lbl)
+
+
 func _find_fighter_spec_idx(fid: String) -> int:
-	for i in COMBAT_FIGHTERS.size():
-		if String(COMBAT_FIGHTERS[i]["id"]) == fid:
+	if _combat_fighters_all.is_empty():
+		_refresh_combat_rosters()
+	for i in _combat_fighters_all.size():
+		if String(_combat_fighters_all[i]["id"]) == fid:
 			return i
 	return 0
 
 
 func _apply_combat_preset(preset_id: String) -> void:
-	var chosen: Dictionary = COMBAT_PRESETS[0]
+	_refresh_combat_rosters()
+	var chosen: Dictionary = _combat_presets_all[0]
 	var p_idx := 0
-	for i in COMBAT_PRESETS.size():
-		if String(COMBAT_PRESETS[i]["id"]) == preset_id:
-			chosen = COMBAT_PRESETS[i]
+	for i in _combat_presets_all.size():
+		if String(_combat_presets_all[i]["id"]) == preset_id:
+			chosen = _combat_presets_all[i]
 			p_idx = i
 			break
 	_active_preset = String(chosen["id"])
@@ -1685,14 +2213,16 @@ func _apply_combat_preset(preset_id: String) -> void:
 		_fb_opt.select(idx_b)
 	if _banner_title_lbl != null:
 		_banner_title_lbl.text = "KENSHI+ TACTICAL COMBAT — " + String(chosen["banner"])
-	_spawn_combat_pair(COMBAT_FIGHTERS[idx_a], COMBAT_FIGHTERS[idx_b])
+	_spawn_combat_pair(_combat_fighters_all[idx_a], _combat_fighters_all[idx_b])
 
 
 func _rebuild_combat_pair_from_selectors() -> void:
-	var idx_a := clampi(_fa_opt.selected, 0, COMBAT_FIGHTERS.size() - 1)
-	var idx_b := clampi(_fb_opt.selected, 0, COMBAT_FIGHTERS.size() - 1)
-	var sa: Dictionary = COMBAT_FIGHTERS[idx_a]
-	var sb: Dictionary = COMBAT_FIGHTERS[idx_b]
+	if _combat_fighters_all.is_empty():
+		_refresh_combat_rosters()
+	var idx_a := clampi(_fa_opt.selected, 0, _combat_fighters_all.size() - 1)
+	var idx_b := clampi(_fb_opt.selected, 0, _combat_fighters_all.size() - 1)
+	var sa: Dictionary = _combat_fighters_all[idx_a]
+	var sb: Dictionary = _combat_fighters_all[idx_b]
 	_banner_title_lbl.text = "KENSHI+ TACTICAL COMBAT — %s VS %s" % [String(sa["name"]).to_upper(), String(sb["name"]).to_upper()]
 	_spawn_combat_pair(sa, sb)
 
@@ -1704,9 +2234,13 @@ func _clear_fighter_slot(slot: Dictionary) -> void:
 	if br != null and is_instance_valid(br):
 		if combat_director != null:
 			combat_director.unregister_fighter(br)
+		if br.get_parent() != null:
+			br.get_parent().remove_child(br)
 		br.queue_free()
 	var fg := slot.get("fig") as KCharFigure
 	if fg != null and is_instance_valid(fg):
+		if fg.get_parent() != null:
+			fg.get_parent().remove_child(fg)
 		fg.queue_free()
 
 
@@ -1735,9 +2269,22 @@ func _spawn_combat_pair(spec_a: Dictionary, spec_b: Dictionary) -> void:
 		_pause_btn.set_pressed_no_signal(false)
 
 	var is_polearm_duel := String(spec_a.get("style", "")) == "polearm" or String(spec_b.get("style", "")) == "polearm"
-	var half_sep := 0.82 if is_polearm_duel else 0.56
+	var sc_max_est: float = maxf(float(spec_a.get("scale", 1.0)), float(spec_b.get("scale", 1.0)))
+	var half_sep := (0.82 if is_polearm_duel else 0.56) * lerpf(1.0, maxf(1.0, sc_max_est), 0.35)
 	fighter_a = _build_combatant(spec_a, "monk_a", Vector3(-half_sep, 0.0, 0.0), PI * 0.5)
 	fighter_b = _build_combatant(spec_b, "monk_b", Vector3(half_sep, 0.0, 0.0), -PI * 0.5)
+
+	var fga_sz: float = (fighter_a["fig"] as KCharFigure).size
+	var fgb_sz: float = (fighter_b["fig"] as KCharFigure).size
+	var max_fig_sz: float = maxf(fga_sz, fgb_sz)
+	if max_fig_sz > 1.25:
+		_dist = 3.95 * lerpf(1.0, max_fig_sz, 0.78)
+		_target = Vector3(-0.04, 0.88 * lerpf(1.0, max_fig_sz, 0.68), 0.0)
+		_place_cam()
+	elif active_tab == "combat":
+		_dist = 3.95
+		_target = Vector3(-0.06, 0.86, 0.0)
+		_place_cam()
 
 	var ba := fighter_a["brain"] as KCombatBrain
 	var bb := fighter_b["brain"] as KCombatBrain
@@ -1770,6 +2317,7 @@ func _spawn_combat_pair(spec_a: Dictionary, spec_b: Dictionary) -> void:
 	]
 	_sync_stance_buttons()
 	_sync_combat_hud()
+	refresh_active_debug_mode()
 
 
 func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_rad: float) -> Dictionary:
@@ -1784,9 +2332,21 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 	_install_combat_clips_on(fg)
 	combat_root.add_child(fg)
 
-	var rec := KratorSimCrowd.build_cultural_record(sd, fg.kit, people_id, tier_id)
-	if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
-		rec["armour"]["back"] = null
+	var rec: Dictionary = {}
+	if bool(spec.get("is_user_preset", false)) and spec.get("preset_data") is Dictionary:
+		rec = PlayerAvatar.build_kchar_record(spec["preset_data"] as Dictionary, fg.kit)
+		if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
+			rec["armour"]["back"] = null
+	else:
+		rec = KratorSimCrowd.build_cultural_record(sd, fg.kit, people_id, tier_id)
+		if peoples_by_id.has(people_id):
+			StudioData.apply_outfit_set_overrides(rec, peoples_by_id[people_id] as Dictionary, body_id, tier_id)
+		if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
+			rec["armour"]["back"] = null
+	if spec.get("mods") is Array and not (spec["mods"] as Array).is_empty():
+		rec["mods"] = (spec["mods"] as Array).duplicate()
+	if spec.has("scale") and float(spec.get("scale", 1.0)) > 0.05:
+		rec["scale"] = float(spec["scale"])
 	if spec.get("morph") is Dictionary:
 		if not (rec.get("morph") is Dictionary):
 			rec["morph"] = {}
@@ -1797,7 +2357,7 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 	var hold_spec: Dictionary = spec.get("hold", {}) if spec.get("hold") is Dictionary else {}
 	if not hold_spec.is_empty():
 		var clean_hold := {}
-		for side in ["R", "L"]:
+		for side in ["R", "L", "R2", "L2"]:
 			var pid = hold_spec.get(side)
 			if pid != null and FileAccess.file_exists("%s/pieces/props/%s.glb" % [DIR, String(pid)]):
 				clean_hold[side] = pid
@@ -1847,7 +2407,10 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 
 
 static func clean_hold_is_two_handed_spear(fg: KCharFigure) -> bool:
-	return fg != null and bool(fg.held.get("both", false)) and fg.held.get("R") != null and String(fg.held["R"]).contains("spear")
+	if fg == null or not bool(fg.held.get("both", false)) or fg.held.get("R") == null:
+		return false
+	var rid := String(fg.held["R"])
+	return rid.contains("spear") or String(fg.props.get(rid, {}).get("kind", "")) == "spear"
 
 
 func _preferred_idle_for_fig(fg: KCharFigure, style_name: String) -> String:
@@ -2815,7 +3378,29 @@ func _update_fighter_card(card: Dictionary, slot: Dictionary) -> void:
 	var state_lbl_ctrl := card["state_lbl"] as Label
 	state_lbl_ctrl.text = "[%s · %s]" % [st_short, sname]
 	state_lbl_ctrl.add_theme_color_override("font_color", Color(1.0, 0.36, 0.30) if is_ko_out else Color(0.95, 0.95, 0.98))
-	(card["sub_lbl"] as Label).text = "%s  |  Clip: %s" % [String(spec["title"]), br.current_clip]
+	(card["sub_lbl"] as Label).text = String(spec["title"])
+	# the animation now: its name, where it is in it and its length; then the move it belongs to with the numbers the
+	# exchange uses (combat-links.json), kept on the card until the next move so it can be read
+	var fig_c: Variant = slot.get("fig")
+	var pos_s := 0.0
+	var len_s := br.get_clip_duration(br.current_clip) if br.current_clip != "" else 0.0
+	if fig_c is KCharFigure and (fig_c as KCharFigure).player != null and (fig_c as KCharFigure).player.current_animation != "":
+		pos_s = (fig_c as KCharFigure).player.current_animation_position
+		len_s = (fig_c as KCharFigure).player.current_animation_length
+	(card["anim_lbl"] as Label).text = "Anim: %s   %.2f / %.2f s" % [br.current_clip if br.current_clip != "" else "-", pos_s, len_s]
+	var lk: Dictionary = br.active_attack_link
+	if not lk.is_empty():
+		card["last_move"] = lk
+	elif card.get("last_move") is Dictionary:
+		lk = card["last_move"]
+	if lk.is_empty():
+		(card["move_lbl"] as Label).text = "Move: -"
+	else:
+		(card["move_lbl"] as Label).text = "%s: %s (%s) · dmg %.0f %s · poise %.0f · aims %s
+lands %.2f s at %.2f m up · reach %.2f m · skill %.0f+" % [
+			"Move" if not br.active_attack_link.is_empty() else "Last move", String(lk.get("label", lk.get("attack", "?"))), String(lk.get("style", "?")),
+			float(lk.get("base_dmg", 0.0)), String(lk.get("dmg_type", "")), float(lk.get("poise_dmg", 0.0)), String(lk.get("target_zone", "?")).replace("_", " "),
+			float(lk.get("hit_t", 0.0)), float(lk.get("hit_y", 0.0)), float(lk.get("dist_m", 0.0)), float(lk.get("skill_min", 0.0))]
 	(card["skill_lbl"] as Label).text = "MA %.0f · ATK %.0f · DEF %.0f · DOD %.0f · TGH %.0f" % [
 		st.martial_arts, st.melee_attack, st.melee_defense, st.dodge, st.toughness
 	]
@@ -2855,8 +3440,12 @@ func _set_bar_value(w: Dictionary, val: float, max_val: float, is_limb: bool, cr
 # ---------------------------------------------------------------------------
 
 func _roll() -> void:
-	if _mode == "combat":
+	if active_tab == "combat":
 		_reset_combat_duel()
+		return
+	if active_tab == "wardrobe" and tab_wardrobe != null:
+		tab_wardrobe.roll_stranger()
+		fig = tab_wardrobe.fig
 		return
 	seed_val += 1
 	_rebuild()
@@ -2868,6 +3457,8 @@ func _rebuild() -> void:
 		info_lbl.text = "No pieces for %s in res://data/characters/pieces/ (make_mpfb.py, then sync_core.py)." % body
 		return
 	if fig != null:
+		if fig.get_parent() != null:
+			fig.get_parent().remove_child(fig)
 		fig.queue_free()
 		fig = null
 	fig = KCharFigure.new()
@@ -2897,8 +3488,26 @@ func _rebuild() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Input, Per-Frame Loop, Hover Inspector & GPU `--shot=` Capture
+# Input, Per-Frame Loop, Hover Inspector & GPU `--shot=` / Batch Capture
 # ---------------------------------------------------------------------------
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton:
+		var mb := e as InputEventMouseButton
+		if not mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			_drag = false
+	elif e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_F2:
+		get_viewport().set_input_as_handled()
+		KratorGalleryNav.return_to_gallery(get_tree())
+
+
+func _is_typing_in_text_control() -> bool:
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return false
+	var fc: Control = vp.gui_get_focus_owner()
+	return fc is LineEdit or fc is TextEdit
+
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
@@ -2906,7 +3515,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			_drag = mb.pressed
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_dist = maxf(0.8, _dist / 1.1)
+			_dist = maxf(0.7, _dist / 1.1)
 			_place_cam()
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_dist = minf(40.0, _dist * 1.1)
@@ -2918,8 +3527,28 @@ func _unhandled_input(e: InputEvent) -> void:
 		_place_cam()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var k := (e as InputEventKey).keycode
-		if k == KEY_F2:
-			KratorGalleryNav.return_to_gallery(get_tree())
+		if k == KEY_F2 or k == KEY_ESCAPE:
+			if k == KEY_ESCAPE and _is_typing_in_text_control():
+				var fc_esc: Control = get_viewport().gui_get_focus_owner()
+				if fc_esc != null:
+					fc_esc.release_focus()
+				return
+			_return_to_launcher_or_gallery()
+			return
+
+		if _is_typing_in_text_control():
+			return
+
+		if k == KEY_1:
+			switch_studio_tab("wardrobe")
+		elif k == KEY_2:
+			switch_studio_tab("anim")
+		elif k == KEY_3:
+			switch_studio_tab("arms")
+		elif k == KEY_4:
+			switch_studio_tab("combat")
+		elif k == KEY_5:
+			switch_studio_tab("trade")
 		elif k == KEY_K or k == KEY_M:
 			_toggle_mode()
 		elif k == KEY_R:
@@ -2930,7 +3559,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				_btn_insp.set_pressed_no_signal(_inspect_on)
 			if not _inspect_on and _tip_panel != null:
 				_tip_panel.visible = false
-		elif _mode == "combat":
+		elif active_tab == "trade" and k == KEY_E and tab_trade != null:
+			tab_trade.trigger_active_station()
+		elif active_tab == "combat":
 			if k == KEY_SPACE and combat_director != null:
 				var p := combat_director.toggle_tactical_pause()
 				if _pause_btn != null:
@@ -2949,10 +3580,34 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	if _mode == "combat":
-		if _shot_path == "":
-			_step_combat_frame(clampf(dt, 0.0, 0.05))
-		_sync_combat_hud()
+	if _quick_shot_timer > 0.0:
+		_quick_shot_timer -= dt
+		if _quick_shot_timer <= 0.0 and _quick_shot_lbl != null:
+			_quick_shot_lbl.visible = false
+
+	if cli_batch != null and cli_batch.active:
+		cli_batch.tick_batch()
+		return
+
+	var sdt: float = clampf(dt, 0.0, 0.05)
+	match active_tab:
+		"wardrobe":
+			if tab_wardrobe != null:
+				tab_wardrobe.step_tab(sdt)
+				fig = tab_wardrobe.fig
+		"anim":
+			if tab_anim != null:
+				tab_anim.step_tab(sdt)
+		"arms":
+			if tab_arsenal != null:
+				tab_arsenal.step_tab(sdt)
+		"combat":
+			if _shot_path == "":
+				_step_combat_frame(sdt)
+			_sync_combat_hud()
+		"trade":
+			if tab_trade != null:
+				tab_trade.step_tab(sdt)
 
 	_handle_shot_capture()
 	_update_hover_inspector()
@@ -2988,7 +3643,7 @@ func _update_hover_inspector() -> void:
 	var ro := cam.project_ray_origin(mpos)
 	var rd := cam.project_ray_normal(mpos)
 
-	if _mode == "combat":
+	if active_tab == "combat":
 		for slot in [fighter_a, fighter_b]:
 			if slot.is_empty() or slot.get("fig") == null:
 				continue
@@ -3011,23 +3666,21 @@ func _update_hover_inspector() -> void:
 		_tip_panel.visible = false
 		return
 
-	if fig == null:
-		_tip_panel.visible = false
-		return
-	var fbox := AABB(Vector3(-0.55 * fig.size, 0.0, -0.45 * fig.size), Vector3(1.10 * fig.size, 1.95 * fig.size, 0.90 * fig.size))
-	var hit_f: Variant = fbox.intersects_ray(ro, rd)
-	if hit_f is Vector3:
-		var body_s: String = body_opt.get_item_text(maxi(0, body_opt.selected)) if (body_opt != null and body_opt.item_count > 0) else "mpfb_male"
-		var ppl: Variant = peoples[people_opt.selected] if (people_opt != null and people_opt.selected >= 0 and people_opt.selected < peoples.size()) else null
-		var pname := str((ppl as Dictionary).get("name", "stranger")) if ppl is Dictionary else "stranger"
-		var pid := str((ppl as Dictionary).get("id", "generic")) if ppl is Dictionary else "generic"
-		var cname := clip_opt.get_item_text(clip_opt.selected) if (clip_opt != null and clip_opt.selected >= 0) else "idle"
-		var mesh_n := fig.find_children("*", "MeshInstance3D", true, false).size()
-		_tip_lbl.text = "%s — %s (seed %d)\nTags: class:character · body:%s · people:%s\nStatus: clip:%s · scale:%.2f · %d mesh pieces · %.1f m away" % [
-			pname, body_s, seed_val, body_s, pid, cname, fig.size, mesh_n, ro.distance_to(hit_f as Vector3)
-		]
-		_tip_panel.reset_size()
-		_tip_panel.position = mpos + Vector2(16, 16)
-		_tip_panel.visible = true
-	else:
-		_tip_panel.visible = false
+	var figs_arr: Array = _active_tab_figures()
+	for fv: Variant in figs_arr:
+		var fg: KCharFigure = fv as KCharFigure
+		if fg == null or not is_instance_valid(fg):
+			continue
+		var fbox := AABB(fg.global_position + Vector3(-0.55 * fg.size, 0.0, -0.45 * fg.size), Vector3(1.10 * fg.size, 1.95 * fg.size, 0.90 * fg.size))
+		var hit_f: Variant = fbox.intersects_ray(ro, rd)
+		if hit_f is Vector3:
+			var mesh_n: int = fg.find_children("*", "MeshInstance3D", true, false).size()
+			var cur_c: String = fg.player.current_animation if (fg.player != null and fg.player.current_animation != "") else fg.looping
+			_tip_lbl.text = "Tab: %s · Node: %s\nClip: %s · Scale: %.2f · %d mesh pieces · %.1f m away" % [
+				active_tab, fg.name, cur_c, fg.size, mesh_n, ro.distance_to(hit_f as Vector3)
+			]
+			_tip_panel.reset_size()
+			_tip_panel.position = mpos + Vector2(16, 16)
+			_tip_panel.visible = true
+			return
+	_tip_panel.visible = false

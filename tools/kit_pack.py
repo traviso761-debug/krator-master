@@ -309,6 +309,15 @@ def _seal_core_engine(spec):
                 for f in sorted(os.listdir(cd)):
                     if f[0].isdigit() and f.endswith('.js'):
                         fs[f] = os.path.join(cd, f)
+    if kit_id == 'tents':
+        for d in ('tags', 'furnish'):
+            cd = os.path.join(ROOT, 'core', d)
+            if os.path.isdir(cd):
+                for f in sorted(os.listdir(cd)):
+                    if f[0].isdigit() and f.endswith('.js') and not f.startswith('9'):
+                        fs[f] = os.path.join(cd, f)
+        fs['40-tk-tentkit.js'] = os.path.join(ROOT, 'kits', 'scyvoi', 'src', '40-tk-tentkit.js')
+        fs['38-symbols.js'] = os.path.join(ROOT, 'core', 'sockets', '38-symbols.js')
     if spec.get('needs_covered'):
         fs['36-city-covered.js'] = os.path.join(ROOT, 'core', 'city', '36-city-covered.js')
     if spec.get('needs_hamlet'):
@@ -328,8 +337,13 @@ def _seal_core_engine(spec):
 
     skip_prefixes = ('39-', '89-', '9') if spec.get('skip_39') else ('89-', '9')
     for f in sorted(os.listdir(src_dir)):
+        if kit_id == 'tents' and f == '88-tn-emblem.js':
+            continue
         if f[0].isdigit() and f.endswith('.js') and f not in CE_SKIP and not f.startswith(skip_prefixes):
             fs[f] = os.path.join(src_dir, f)
+    if kit_id == 'tents':
+        fs['91f-furnish.js'] = os.path.join(ROOT, 'core', 'engine', '91f-furnish.js')
+        fs['91t-tn-interiors.js'] = os.path.join(src_dir, '91t-tn-interiors.js')
 
     for rf in spec.get('resources', ()):
         fs[rf] = os.path.join(ROOT, 'kits', 'resources', 'src', rf)
@@ -349,9 +363,31 @@ def _seal_core_engine(spec):
         ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
         extra_head += '/* ---- kits/interiors ---- */' + NL + ix_bundle.bundle(spec['interiors']) + NL + 'var KratorInteriors = _KP_WIN.KratorInteriors || KratorInteriors;' + NL
         sources.append('kits/interiors/kit_bundle.py')
+    if kit_id == 'tents':
+        fb_mod = _load_mod('_tn_furn_bundle', os.path.join(ROOT, 'kits', 'catalog', 'furniture_bundle.py'))
+        ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
+        tn_furn_cultures = ['generic', 'generic-goods', 'scyvoi', 'nomad', 'ashnomad', 'beast-rider', 'iziz',
+                            'republican', 'xanadu', 'islander', 'scrap', 'post-apoc', 'eternian',
+                            'jimjam', 'rustic', 'kimr', 'dalab', 'fellgang']
+        extra_head += (
+            '/* ---- kits/catalog ---- */' + NL + fb_mod.bundle(tn_furn_cultures) + NL +
+            'var KratorFurniture = _KP_WIN.KratorFurniture || KratorFurniture;' + NL +
+            'if (KratorFurniture && KratorFurniture.setForm) KratorFurniture.setForm({ chamfer: 0.006, grain: true });' + NL +
+            '/* ---- kits/interiors (tents) ---- */' + NL + ix_bundle.bundle(['tents']) + NL +
+            'var KratorInteriors = _KP_WIN.KratorInteriors || KratorInteriors;' + NL +
+            'var ROOM = _KP_WIN.ROOM || (typeof ROOM !== "undefined" ? ROOM : null);' + NL +
+            'var furnishRoom = _KP_WIN.furnishRoom || (typeof furnishRoom !== "undefined" ? furnishRoom : null);' + NL
+        )
+        sources.extend(['kits/catalog/furniture_bundle.py', 'kits/interiors/kit_bundle.py'])
 
     trades = load_trades_map(spec)
     b_only_js = 'if (d.cls === "resource" || /^node-/.test(k) || /^res[_-]/.test(k)) return;' if spec.get('buildings_only') else ''
+    furn_stub_js = '' if kit_id == 'tents' else (
+        'var SVF = { WEALTH: {}, missing: {}, placed: [] };' + NL +
+        'function svfNewBatch() {} function FURNISH() { return null; } function FURNISH_HANG() { return null; }' + NL +
+        'function svfH(key, v, dflt) { return dflt; }' + NL +
+        'var KratorFurniture = { FURN_BY_KEY: {}, has: function () { return false; }, entryDims: function () { return { w: 1, d: 1, h: 1 }; }, setDetail: function () {} };' + NL
+    )
     head = (
         WINDOW_PROXY_HEAD +
         'var scene = new THREE.Group(), renderer = { capabilities: { getMaxAnisotropy: function () { return 4; } } };' + NL +
@@ -359,13 +395,22 @@ def _seal_core_engine(spec):
         '_KP_WIN.KCITY = KCITY; _KP_WIN.KCAMP = KCAMP; _KP_WIN.KHAMLET = KHAMLET; _KP_WIN.KRUINS = KRUINS;' + NL +
         'var buildWorld = function () { return null; }, WORLD = new THREE.Group();' + NL +
         'var IS_SEA = { level: -0.9, floor: -3.8, shoreZ: null, beach: 5, slope: 9 };' + NL +
-        'var SVF = { WEALTH: {}, missing: {}, placed: [] };' + NL +
-        'function svfNewBatch() {} function FURNISH() { return null; } function FURNISH_HANG() { return null; }' + NL +
-        'function svfH(key, v, dflt) { return dflt; }' + NL +
-        'var KratorFurniture = { FURN_BY_KEY: {}, has: function () { return false; }, entryDims: function () { return { w: 1, d: 1, h: 1 }; }, setDetail: function () {} };' + NL
+        furn_stub_js
+    )
+    tents_dress_js = '' if kit_id != 'tents' else (
+        'var _TN_DRESS_PROTOS = {' + NL +
+        '  "tn-dress-kimr":      { base: "tn-cone-m",     dress: "kimr",      role: "family", name: "Kimr Twsgr-Hide & Mammoth-Bone Lodge" },' + NL +
+        '  "tn-dress-dalab":     { base: "tn-marquee-m",  dress: "dalab",     role: "chief",  name: "Dalab Stepped-Fret Expedition Pavilion" },' + NL +
+        '  "tn-dress-fellgangs": { base: "tn-roundend-m", dress: "fellgangs", role: "family", name: "Fellgangs Tarred-Oilcloth & Maud-Plaid Tent" },' + NL +
+        '  "tn-dress-jimjam":    { base: "tn-marquee-m",  dress: "jimjam",    role: "chief",  name: "Jimjam Monsoon-Cotton Caravan Pavilion" },' + NL +
+        '  "tn-dress-freeclans": { base: "tn-bell-m",     dress: "freeclans", role: "family", name: "Free Clans Greased-Wool & Tartan Bell Tent" },' + NL +
+        '  "tn-dress-freeland":  { base: "tn-roundend-m", dress: "freeclans", role: "chief",  name: "Freeland Clan-Moot Tartan Long-Tent" },' + NL +
+        '  "tn-dress-yuni":      { base: "tn-ridge-m",    dress: "yuni",      role: "family", name: "Yuni Ranger Ochre-Oilskin Ridge Tent" }' + NL +
+        '};' + NL
     )
     tail = (
         'reportErr = function (m) { _KP_ERRS.push(String(m).slice(0, 500)); };' + NL +
+        tents_dress_js +
         'if (typeof svLeaf === "function") {' + NL +
         '  var _svLeafOrig = svLeaf;' + NL +
         '  svLeaf = function (x, y, z, yaw, w, h, o) {' + NL +
@@ -387,12 +432,20 @@ def _seal_core_engine(spec):
         '        types: [].concat(d.types || (d.tags && d.tags.types) || (d.tags && d.tags.type) || []), wealth: d.wealth != null ? d.wealth : (d.tags && d.tags.wealth != null ? d.tags.wealth : 0.5),' + NL +
         '        variants: d.variants || d.alts || 2 };' + NL +
         '    });' + NL +
+        '    if (typeof _TN_DRESS_PROTOS !== "undefined") {' + NL +
+        '      Object.keys(_TN_DRESS_PROTOS).forEach(function (dk) {' + NL +
+        '        var info = _TN_DRESS_PROTOS[dk], bd = DEFS[info.base]; if (!bd) return;' + NL +
+        '        out[dk] = { w: +(bd.w || 6), d: +(bd.d || 6), h: +(bd.h || 4), name: info.name, family: "dressed-tent", types: ["dwelling", "tent", info.dress], wealth: 0.6, variants: 1 };' + NL +
+        '      });' + NL +
+        '    }' + NL +
         '  }' + NL +
         '  return out;' + NL +
         '}' + NL +
         'function _ceProto(key, v) {' + NL +
-        '  if (typeof DEFS === "undefined" || !DEFS[key] || typeof place !== "function") return null;' + NL +
-        '  var d = DEFS[key], G = new THREE.Group(); G.name = key + "#" + (v | 0);' + NL +
+        '  var dpInfo = (typeof _TN_DRESS_PROTOS !== "undefined" && _TN_DRESS_PROTOS[key]) || null;' + NL +
+        '  var bkey = dpInfo ? dpInfo.base : key;' + NL +
+        '  if (typeof DEFS === "undefined" || !DEFS[bkey] || typeof place !== "function") return null;' + NL +
+        '  var d = DEFS[bkey], G = new THREE.Group(); G.name = key + "#" + (v | 0);' + NL +
         '  if (typeof GB !== "undefined") { GB = {}; GTARGET = GB; }' + NL +
         '  if (typeof REG !== "undefined") REG.length = 0;' + NL +
         '  if (typeof SV_LIFE !== "undefined") SV_LIFE.length = 0;' + NL +
@@ -404,13 +457,27 @@ def _seal_core_engine(spec):
         '  if (typeof resetCM === "function") resetCM();' + NL +
         '  if (typeof saReset === "function") saReset();' + NL +
         '  if (typeof IE_MILLS !== "undefined") IE_MILLS.length = 0;' + NL +
+        '  if (typeof svOpenReset === "function") svOpenReset();' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  if (typeof SV_OPEN !== "undefined" && SV_OPEN && SV_OPEN.leaves) SV_OPEN.leaves.length = 0;' + NL +
-        '  var dry = typeof PLACE_DRY !== "undefined" ? PLACE_DRY : 0; if (typeof PLACE_DRY !== "undefined") PLACE_DRY = 1;' + NL +
-        '  var rec = null;' + NL +
-        '  try { rec = place(key, 0, 0, 0, { y: 0, v: v | 0 }); } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
+        '  var furnishTent = (typeof _TN_DRESS_PROTOS !== "undefined") && !/^tn-camp-/.test(bkey);' + NL +
+        '  if (furnishTent) { if (typeof svTagsReset === "function") svTagsReset(); if (typeof svfNewBatch === "function") svfNewBatch(); }' + NL +
+        '  var dry = typeof PLACE_DRY !== "undefined" ? PLACE_DRY : 0; if (typeof PLACE_DRY !== "undefined") PLACE_DRY = furnishTent ? 0 : 1;' + NL +
+        '  var rec = null, po = dpInfo ? { y: 0, v: v | 0, dress: dpInfo.dress, role: dpInfo.role, world: 7, cell: 3, index: 1 } : { y: 0, v: v | 0 };' + NL +
+        '  try { rec = place(bkey, 0, 0, 0, po); } catch (e) { _KP_ERRS.push(key + ": " + String(e && e.message || e)); return null; }' + NL +
         '  finally { if (typeof PLACE_DRY !== "undefined") PLACE_DRY = dry; }' + NL +
         '  if (typeof flushBuckets === "function") flushBuckets(GB, G, false);' + NL +
+        '  if (furnishTent && typeof SVF !== "undefined" && SVF && SVF.batch && typeof SVF.batch.flush === "function") {' + NL +
+        '    var fg = SVF.batch.flush(G);' + NL +
+        '    if (fg) fg.traverse(function (m) {' + NL +
+        '      if (!m.isMesh || !m.material) return;' + NL +
+        '      if (typeof KFURN !== "undefined" && KFURN.linearColours) KFURN.linearColours(m.geometry);' + NL +
+        '      m.material.userData = m.material.userData || {};' + NL +
+        '      var tf = m.material.userData.texFamily, ff = m.material.userData.family;' + NL +
+        '      m.material.userData.fam = "f_" + (tf || ff || "wood");' + NL +
+        '      m.material.userData.fallbackFam = "f_" + (ff || "wood");' + NL +
+        '    });' + NL +
+        '  }' + NL +
         '  if (typeof IE_MILLS !== "undefined" && IE_MILLS.length && typeof ieMillFlush === "function") ieMillFlush(G);' + NL +
         '  if (typeof saFlush === "function") saFlush(G);' + NL +
         '  var kdoors = (typeof KDOOR !== "undefined" && KDOOR && Array.isArray(KDOOR.list)) ? KDOOR.list.map(function (R) {' + NL +
@@ -1958,7 +2025,7 @@ function cleanMaterial(THREE, mat, packKey, matCache, packFamilies, forceDoubleS
   if (matCache.has(uid)) return matCache.get(uid);
   const c = (src && src.color) ? src.color.clone() : new THREE.Color(0xffffff);
   const ud = (src && src.userData) || {};
-  const fam = ud.fam || ud.family || (src && src.name) || null;
+  let fam = ud.fam || ud.family || (src && src.name) || null;
   const famStr = String(fam || '');
   let lib = null;
   const cleanFam = fam ? String(fam).replace(/^(?:mp\.|av\.|tr\.|transit:)/, '') : '';
@@ -1966,6 +2033,22 @@ function cleanMaterial(THREE, mat, packKey, matCache, packFamilies, forceDoubleS
   else if (ud.lib && ud.lib.lib) lib = ud.lib.lib;
   else if (fam && packFamilies && packFamilies[fam] && packFamilies[fam].lib) lib = packFamilies[fam].lib;
   else if (cleanFam && packFamilies && packFamilies[cleanFam] && packFamilies[cleanFam].lib) lib = packFamilies[cleanFam].lib;
+  else if (ud.fallbackFam && packFamilies && packFamilies[ud.fallbackFam] && packFamilies[ud.fallbackFam].lib) {
+    fam = ud.fallbackFam;
+    lib = packFamilies[ud.fallbackFam].lib;
+  } else if (packKey === 'tents' && ({ brass: 'f_bronze', bone: 'f_bone', plain: 'wood', flag: 'canvas' })[cleanFam] && packFamilies) {
+    const tfk = ({ brass: 'f_bronze', bone: 'f_bone', plain: 'wood', flag: 'canvas' })[cleanFam];
+    if (packFamilies[tfk] && packFamilies[tfk].lib) {
+      fam = tfk;
+      lib = packFamilies[tfk].lib;
+    }
+  } else if (packKey === 'tents' && /^emb_/.test(cleanFam) && packFamilies && packFamilies.canvas) {
+    fam = 'canvas';
+    lib = packFamilies.canvas.lib;
+  } else if (packKey === 'tents' && /^f_/.test(cleanFam) && packFamilies && packFamilies.f_wood) {
+    fam = 'f_wood';
+    lib = packFamilies.f_wood.lib;
+  }
   const libStr = String(lib || '');
 
   const isCeramicOrTile = /^(ceramic\.|roof\.tile|tile\.)/i.test(libStr) || /^(xBTile|bathLens|bathlens|panel)$/i.test(cleanFam);
@@ -3354,7 +3437,8 @@ async function run() {
 
     const matCache = new Map();
     const order = (kitMeta ? kitMeta.order : Object.keys(api.dims() || {}));
-    const keys = cfg.maxPieces > 0 ? order.slice(0, cfg.maxPieces) : order;
+    const keys0 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
+    const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
     let builtProtos = 0, totalTris = 0;
@@ -3529,14 +3613,14 @@ def validate_glb_bytes(data):
     return json.loads(jtxt)
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -3571,6 +3655,7 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
                 'preload': preload,
                 'manifestPath': MANIFEST_OUT,
                 'maxPieces': int(max_pieces or 0),
+                'onlyKeys': list(only_keys or []),
                 'variants': int(variants or 1),
                 'items': items,
             }, fh)
@@ -3609,6 +3694,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='KIT', help='Phase 4: export per-kit Godot prototype .glb + .glb.json')
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
+    ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -3669,7 +3755,8 @@ def main(argv=None):
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (

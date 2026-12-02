@@ -74,7 +74,13 @@ H.simValley = function (V) {
     SIM.role({ id: s + '.worker', org: s + '.folk', sched: [[0, 'SLEEP'], [6, 'WORK'], [18, 'REST'], [21, 'SLEEP']] });
     SIM.role({ id: s + '.beast', org: s + '.folk', sched: [[0, 'REST']] });
     SIM.economy({ goods: V.goods, every: 60, window: 7, imports: { days: 3, scan: 60 }, exports: { minDays: Sd.keepDays == null ? 30 : Sd.keepDays, made: true } }, { settlement: s });
-    var first = node(x0, z0), home = SIM.place({ id: s + '.home', kind: 'home', x: x0, z: z0, activities: { SLEEP: 1e4, REST: 1e4 }, indoor: true, settlement: s });
+    var first = node(x0, z0), isCampS = !!(Sd.camp || Sd.band || /\bcamp\b/i.test(String(s || '') + ' ' + String(Sd.name || '')));
+    var vRentBeds = Sd.rentBeds != null ? (Sd.rentBeds | 0) :
+      (!(Sd.people > 0) ? 0 : (isCampS ? (Sd.people < 32 ? 0 : (Sd.people >= 56 ? Math.max(1, Math.floor(Sd.people / 40)) : (((Sd.people * 37 + s.length * 13) % 2 === 0) ? 1 : 0))) : Math.max(1, Math.round(Sd.people / 60))));
+    var homeSpec = { id: s + '.home', kind: 'home', x: x0, z: z0, activities: { SLEEP: 1e4, REST: 1e4 }, indoor: true, settlement: s };
+    if (vRentBeds > 0) homeSpec.rentBeds = vRentBeds;
+    var home = SIM.place(homeSpec);
+    X.rentBeds = vRentBeds;
     X.places.push(home);
     Sd.works.forEach(function (Wk, i) {
       var x = x0 + 30 * (i + 1), z = z0, n = node(x, z); edges.push({ id: edges.length, a: first, b: n, kind: 'ground', len: 30 * (i + 1), w: 4 });

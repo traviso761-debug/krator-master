@@ -1,0 +1,163 @@
+// Esper's ground (godot/esper/es_ground.gd): the Catch-Bowl ground-layer pack (godot/data/ground_layers/catch-bowl), projected
+// from above in world metres. Gravelly reg is the base; dune sand settles on the gentle dry ground (COLOR.g); slickrock and
+// scree take the slopes; the ground darkens and greens a little where the river or the leat wets it (COLOR.r). COLOR.b is the
+// ring (0 near, .5 mid, 1 far): the detail normals fade out with it. nr textures: rg = tangent normal xy, b = roughness.
+// No pow() on possibly-zero bases (pitfalls 14): every weight is products and clamps.
+shader_type spatial;
+render_mode blend_mix, cull_back, depth_draw_opaque;
+
+uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_base_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_base_tile = 1.9;
+uniform sampler2D tex_sand_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_sand_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_sand_tile = 2.4;
+uniform sampler2D tex_rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_rock_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_rock_tile = 4.2;
+uniform sampler2D tex_scree_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_scree_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_scree_tile = 1.4;
+uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a green cast
+// THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
+// The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
+// Voronoi edge), with damp dark patches where the brine is near the surface
+uniform sampler2D tex_salt_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_salt_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tex_salt_tile = 3.0;
+// THE GREEN POCKET (Mantis; settlements/mantis/PLAN.md section 9): `verdure` 0..1 turns the desert floor toward red-brown loam
+// under grass, in patches, where the ground is not rock. A STAND-IN for a savanna-loam layer the region does not have yet
+// (core/materials/PROMPTS-NEEDED.md 75). 0 by default: Esper's and Solta's ground is unchanged.
+uniform float verdure = 0.0;
+uniform float macro_scale = 0.0035;
+uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
+
+varying vec3 v_w;
+varying vec4 v_c;
+varying vec3 v_n;
+
+void vertex() {
+	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_c = COLOR;
+	v_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+// an integer hash of the lattice cell: exact, so two cells agree on the corner they share (the fract(sin(x) * 43758) hash
+// does not: the compiler forms a neighbour's corner as dot(i, k) + k.x, a few ulps off the neighbour's own dot(i', k), and
+// the sine's 43758x gain turns that into a different value, so the noise breaks into hard squares at its lattice)
+float hsh(vec2 p) {
+	uint h = uint(int(p.x) * 73856093) ^ uint(int(p.y) * 19349663);
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	h = h ^ (h >> 16u);
+	return float(h & 16777215u) / 16777215.0;
+}
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	float a = hsh(i);
+	float b = hsh(i + vec2(1.0, 0.0));
+	float c = hsh(i + vec2(0.0, 1.0));
+	float d = hsh(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+void fragment() {
+	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
+	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
+	vec2 p = v_w.xz - cam_tile;
+	float up = clamp(v_n.y, 0.0, 1.0);
+	float steep = clamp((0.93 - up) / 0.12, 0.0, 1.0);
+	float rocky = clamp((0.80 - up) / 0.15, 0.0, 1.0);
+	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
+	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
+	vec3 a_base = texture(tex_base_albedo, p / tex_base_tile).rgb;
+	vec3 a_sand = texture(tex_sand_albedo, p / tex_sand_tile).rgb;
+	vec3 a_rock = texture(tex_rock_albedo, p / tex_rock_tile).rgb;
+	vec3 a_scree = texture(tex_scree_albedo, p / tex_scree_tile).rgb;
+	vec4 n_base = texture(tex_base_nr, p / tex_base_tile);
+	vec4 n_sand = texture(tex_sand_nr, p / tex_sand_tile);
+	vec4 n_rock = texture(tex_rock_nr, p / tex_rock_tile);
+	vec4 n_scree = texture(tex_scree_nr, p / tex_scree_tile);
+	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
+	// make the flats read as country, not one sheet: dark desert pavement where the wind took the sand off the gravel
+	// (varnished stone, browner), pale drifted sand in the low lee ground, ruddy iron-stained patches. And the textures'
+	// repeat is broken at distance by blending each with itself at 6.3x its scale (anti-tiling).
+	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
+	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
+	a_base = mix(a_base, texture(tex_base_albedo, p / (tex_base_tile * 6.3)).rgb, far_k);
+	a_sand = mix(a_sand, texture(tex_sand_albedo, p / (tex_sand_tile * 6.3)).rgb, far_k);
+	float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
+	float pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep);
+	float drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep);
+	float ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0)));
+	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
+	vec3 alb = mix(a_base, a_sand, sand);
+	vec4 nr = mix(n_base, n_sand, sand);
+	alb = mix(alb, alb * vec3(0.62, 0.53, 0.45), pave * 0.62);
+	alb = mix(alb, alb * vec3(1.10, 1.06, 0.98), drift * 0.45);
+	alb = mix(alb, alb * vec3(1.13, 0.91, 0.76), ruddy * 0.40);
+	alb = mix(alb, a_scree, steep * (1.0 - rocky));
+	nr = mix(nr, n_scree, steep * (1.0 - rocky));
+	alb = mix(alb, a_rock, rocky);
+	nr = mix(nr, n_rock, rocky);
+	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky);
+	alb = mix(alb, alb * wet_tint, wet * 0.85);
+	alb *= 0.86 + 0.28 * macro;
+	if (verdure > 0.001) {
+		float gk = verdure * (1.0 - rocky) * (1.0 - steep * 0.7);
+		float patchy = smoothstep(0.30, 0.72, vn(v_w.xz * 0.021 + vec2(5.0, 61.0)) * 0.55 + vn(v_w.xz * 0.11 + vec2(23.0, 7.0)) * 0.45);
+		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
+		vec3 loam = vec3(0.170, 0.092, 0.055) * (0.55 + lum * 1.9);
+		vec3 grass = vec3(0.085, 0.150, 0.040) * (0.55 + lum * 1.9);
+		alb = mix(alb, mix(loam, grass, patchy * (0.78 + 0.22 * wet)), gk);
+	}
+	float crust = clamp(1.0 - v_c.a, 0.0, 1.0);
+	if (crust > 0.001) {
+		vec3 a_salt = texture(tex_salt_albedo, p / tex_salt_tile).rgb;
+		// its repeat broken as the others' are: blended with itself at 5.7x and 23x by distance, and toned by a 40 m field
+		a_salt = mix(a_salt, texture(tex_salt_albedo, p / (tex_salt_tile * 5.7)).rgb, far_k * 1.4);
+		a_salt = mix(a_salt, texture(tex_salt_albedo, p / (tex_salt_tile * 23.0)).rgb, smoothstep(120.0, 600.0, eye_d0) * 0.6);
+		a_salt *= 0.90 + 0.20 * vn(v_w.xz * 0.025 + vec2(11.0, 29.0));
+		vec4 n_salt = texture(tex_salt_nr, p / tex_salt_tile);
+		// the polygons: distance to the nearest cell edge of a 2.6 m jittered lattice (pressure ridges of the crust)
+		vec2 g = p / 2.6;
+		vec2 gi = floor(g);
+		float d1 = 9.0;
+		float d2 = 9.0;
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec2 c = gi + vec2(float(i), float(j));
+				vec2 o = vec2(hsh(c), hsh(c + vec2(57.0, 113.0)));
+				float dd = length(c + o - g);
+				if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) { d2 = dd; }
+			}
+		}
+		float ridge = 1.0 - smoothstep(0.0, 0.09, d2 - d1);
+		float damp = smoothstep(0.55, 0.85, vn(v_w.xz * 0.012 + vec2(7.0, 3.0)));
+		vec3 salt = a_salt * vec3(1.32, 1.30, 1.24);
+		salt = mix(salt, salt * vec3(1.12, 1.12, 1.10), ridge * 0.6);
+		salt = mix(salt, salt * vec3(0.62, 0.60, 0.58), damp * 0.55);
+		alb = mix(alb, salt, crust);
+		nr = mix(nr, n_salt, crust);
+	}
+	ALBEDO = alb;
+	// the detail normal only near the eye: at distance its mip-averaged bias would light the ground in blocks by layer mix
+	float eye_d = length(v_w - INV_VIEW_MATRIX[3].xyz);
+	float detail = (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d));
+	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail;
+	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
+	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	ROUGHNESS = clamp(mix(0.92, nr.b, 0.6) - wet * 0.25, 0.3, 1.0);
+	SPECULAR = 0.35;
+	if (debug_mode == 1) { ALBEDO = vec3(macro); }
+	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 2) { ALBEDO = vec3(sand); }
+	if (debug_mode == 3) { ALBEDO = vec3(wet); }
+	if (debug_mode == 4) { ALBEDO = a_base; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 5) { ALBEDO = nw * 0.5 + 0.5; }
+	if (debug_mode == 6) { ALBEDO = vec3(macro); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 8) { ALBEDO = vec3(0.8); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 7) { ALBEDO = vec3(fract(v_w.xz * macro_scale * 3.7), 0.0); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+}

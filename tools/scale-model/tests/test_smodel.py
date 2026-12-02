@@ -840,8 +840,10 @@ r9102_20 = next(r for r in D['rivers'] if str(r['id']) == '9102')
 r9101_20 = next(r for r in D['rivers'] if str(r['id']) == '9101')
 # the reshape's Spider Lake crater and SW spillway gave way to continental-scope's Ria hydrology (its 9101 needs that
 # ground: the owner's order, 2026-11-23); its check is dropped, lf_spider_crater with it
-check('SE Tharn 108 km crater (1375,1525) holds its 6,910 m cryo-fumarole tarn and fumarole vent',
-      bool(whas[1525, 1375]) and abs(float(wlev[1525, 1375]) - 6910.0) <= 2.0
+# edit 37 (2026-11-27) retuned the crater as Ricochet Peaks' Old Ice-Bowl, its floor at 5,100 m (was the 6,910 m tarn)
+check('SE Tharn crater (1375,1525), edit 37\'s Old Ice-Bowl, holds its cryo-fumarole tarn at ~5,100 m (%.0f m) and its vent'
+      % (float(wlev[1525, 1375]) if whas[1525, 1375] else -1),
+      bool(whas[1525, 1375]) and 5000.0 <= float(wlev[1525, 1375]) <= 5200.0
       and any(v.get('name') == 'Tharn Cryo-Fumarole Cauldron' and v.get('kind') == 'fumarole' for v in D['vents']))
 # the reshape's Crookshore twin bays gave way to Crook/Ria's Crook (the owner's order, 2026-11-23): their check dropped
 check('n semiarid closed dam-relic salt lakes are recorded as salt lake basins',
@@ -1118,6 +1120,11 @@ check('5.1e40 Eidolon at 1016,1058 (skz25tuq0w) and Arcbeam on dry ground at its
       _ei is not None and _ei['name'] == 'Eidolon' and (_ei['px'], _ei['py']) == (1016, 1058)
       and _ab is not None and _ab['name'] == 'Arcbeam' and (_ab['px'], _ab['py']) == (1120, 190) and not bool(whas[190, 1120])
       and not any(s_['name'] == 'Arcbeam' and s_['id'] != 'sarcbeam1120' for s_ in setts_w0.values()))
+# ---- 33. 5.1 edit 41: Esper moved down beside the Bruk cedra
+_es = setts_w0.get('sq11desertw7')
+check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
+      _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
+      and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
 print('%d checks passed' % ok)
 
 

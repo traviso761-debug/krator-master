@@ -26,3 +26,10 @@ Read `.agents/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls
 
 5. **Telescopic & Sky Shaders**:
    - Never multiply unbounded time/day counters by latitude functions (`lon + day_t * f(lat)` winds clouds into barber-pole stripes at `Day 40+`). Use rigid rotation + bounded oscillatory Rossby/3D phase orbits, 32-bit float quintic gradient noise (not 8-bit `sampler3D` finite differences) under telescopic zoom, isotropic `1:1:1` coordinates for Earth-like synoptic clouds, and cast surface drop-shadows.
+
+6. **Godot-Native 1K PBR Characters, Modular Cargo & Zero-Orphan World Wiring**:
+   - Activate `character-modeling` for `krator/character/` or `tools/godot_native_garments/`: keep HTML-parity `core/charactermodels/` untouched on native overlay builds (`KCharNativeKits`), supply Lengyel `TANGENT`s + `orm_tex` (`R=AO, G=Rough, B=Metal`) to `kchar_push.gdshader`, encode 1K Albedo/Normal as JPEG Q95 + `512×512` ORM, and evict `KCharFigure._cache` in bulk sweeps.
+   - Activate `krator-props-and-furniture` for `data/props/trade/`, `hero_station_rig.gd`, `caravan_spawner.gd`, and interiors: rest cargo/station `.glb`s at `min_y = 0.000 m`, attach cultural emblems dynamically via `Socket_*` from `cultural_packaging_kit.glb`, and wire every new prop/furniture/station through Waves A–D (`walk.gd`, `catalog-props.glb`, `pick_pool_test.gd`).
+
+7. **Embodied Simulation, Vehicles, Flora/Weather & Avatar Invariants**:
+   - Activate `painting-to-3d-world` (`5ad`) and `godot-worldbuilding` (`§19–§20`) for settlement sims, vehicles, flora/weather, and player avatars: **zero placeholder box `MultiMesh` NPCs/carts**, `0` off-bed sleepers, `0.00000` goods/money ledger residual, `Node.duplicate()` template sharing for runtime `GLTFDocument` rigs (`fauna_rigged.glb`), sequential invariant vehicle headway (`>= 4.8 m`, `0` building clips), empty-handed instrument peering, **3rd-person-walk-only** player avatar visibility, coupled 3D bark+foliage + settlement lawn/verge 3D grass + surface snow accumulation, strictly alphabetical `.godot/global_script_class_cache.cfg`, and quoted `'--'` CLI args in PowerShell.

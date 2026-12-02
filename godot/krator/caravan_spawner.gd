@@ -11,6 +11,9 @@
 class_name KratorCaravanSpawner
 extends Node3D
 
+## how a trailer moves behind its beast: an axle on a drawbar, no sideways slip (krator/wheeled.gd)
+const KWheeled := preload("res://krator/wheeled.gd")
+
 const FAUNA_PACK_CORE := "res://data/vehicles/fauna_rigged.glb"
 const FAUNA_PACK_FRONTIER := "res://data/vehicles/frontier_endemic_fauna_rigged.glb"
 const FAUNA_PACK_RIFT := "res://data/vehicles/rift_labyrinth_fauna_rigged.glb"
@@ -251,6 +254,10 @@ const FAUNA_SPECS: Dictionary = {
 	},
 }
 
+## `steer_lock_deg` (four-wheelers): how far the front axle is drawn turned. The vardo's is its own `steer_turn_cycle`
+## clip's range (its front axle is a node, `Pivot_Axle_F`, shafts and all). The Yuni wagon and the sledge dray have no
+## steering axle and no room for one (a turned front wheel goes into the bed: looked at, 2026-12-01), so theirs is 0:
+## they move as wagons do, their front wheels drawn square to the body.
 const TRAILER_SPECS: Dictionary = {
 	# --- `frontier_barges_wagons_artillery.glb` (5 land vehicles) ---
 	"jj_royal_state_howdah_cart": {
@@ -307,6 +314,7 @@ const TRAILER_SPECS: Dictionary = {
 		"wheelbase_m": 2.75,
 		"wheel_radius": 0.62,
 		"yaw_offset": 0.0,
+		"steer_lock_deg": 18.0,
 		"slots": ["Slot_WinterTyreRunners", "Slot_Variant_Kradz"],
 	},
 	"fg_tyre_runner_ice_sledge": {
@@ -580,6 +588,49 @@ static func apply_slot_visibility(root: Node3D, active_slots: Array) -> void:
 			n3.visible = wanted.has(n3.name)
 
 
+static var _fauna_clip_libs := {}
+
+
+## the animal's clips more (godot/tools/fauna_clips.py: data/vehicles/fauna_clips/<node>.glb, retargeted from Mesh2Motion's
+## CC0 horse) as the library "m2m": m2m/eat, m2m/sleep, m2m/idle_stand, m2m/couch, m2m/couched, m2m/rise. Absent: nothing
+func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
+	var path := "res://data/vehicles/fauna_clips/%s.glb" % node_name
+	if ap.has_animation_library("m2m") or not FileAccess.file_exists(path):
+		return
+	# where the animal's own tracks point ("<skeleton path>:<bone>"): the new ones point there too
+	var prefix := ""
+	for nm in ap.get_animation_list():
+		var a0 := ap.get_animation(nm)
+		if a0.get_track_count() > 0 and String(a0.track_get_path(0)).contains(":"):
+			prefix = String(a0.track_get_path(0)).get_slice(":", 0)
+			break
+	if prefix == "":
+		return
+	var key := path + "|" + prefix
+	if not _fauna_clip_libs.has(key):
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(path, st) != OK:
+			return
+		var scene := doc.generate_scene(st)
+		var lib := AnimationLibrary.new()
+		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
+		if src != null:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					var b := from.get_animation(nm).duplicate(true) as Animation
+					for ti in range(b.get_track_count()):
+						var tp := String(b.track_get_path(ti))
+						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
+						b.track_set_path(ti, NodePath(prefix + ":" + bone))
+					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched"] else Animation.LOOP_NONE
+					lib.add_animation(nm, b)
+		scene.free()
+		_fauna_clip_libs[key] = lib
+	ap.add_animation_library("m2m", _fauna_clip_libs[key] as AnimationLibrary)
+
+
 func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
 	if not FAUNA_SPECS.has(species_key):
 		push_warning("KratorCaravanSpawner: unknown fauna species '%s'" % species_key)
@@ -602,6 +653,7 @@ func spawn_fauna(species_key: String, active_slots: Array = []) -> Dictionary:
 	if not aps.is_empty():
 		ap = aps[0] as AnimationPlayer
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_add_fauna_clips(ap, str(fspec["node_name"]))
 
 	var hitch := root.find_child("HitchSocket", true, false) as Node3D
 	var idle_clip := str(fspec.get("idle_clip", "idle_graze"))
@@ -673,6 +725,11 @@ func spawn_trailer(trailer_key: String, active_slots: Array = []) -> Dictionary:
 			wheels.append(axle)
 
 	var collider_bodies := root.find_children("*", "StaticBody3D", true, false)
+	var w_radius := maxf(0.12, float(tspec.get("wheel_radius", 0.55)))
+	var yaw_offset := float(tspec.get("yaw_offset", 0.0))
+	# the wheels as KWheeled reads them off the nodes (each wheel's side, axle and own radius; the axle that steers)
+	var wheel_rig := KWheeled.rig_of(root, yaw_offset, w_radius, hitch_node)
+	wheel_rig["steer_max"] = deg_to_rad(float(tspec.get("steer_lock_deg", 0.0)))
 	return {
 		"trailer": trailer_key,
 		"root": root,
@@ -680,9 +737,11 @@ func spawn_trailer(trailer_key: String, active_slots: Array = []) -> Dictionary:
 		"hitch_node": hitch_node,
 		"wheels": wheels,
 		"wheelbase_m": float(tspec.get("wheelbase_m", 2.6)),
-		"wheel_radius": maxf(0.12, float(tspec.get("wheel_radius", 0.55))),
-		"yaw_offset": float(tspec.get("yaw_offset", 0.0)),
+		"wheel_radius": w_radius,
+		"yaw_offset": yaw_offset,
 		"collider_count": collider_bodies.size(),
+		# pose_along_polyline keeps the trailer's kinematic state beside this, under "kin"
+		"wheel_rig": wheel_rig,
 	}
 
 
@@ -836,13 +895,16 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 		if dt > 0.0:
 			ap.advance(dt * anim_rate)
 
-	# Articulate hitched trailer toward `HitchSocket` and roll `Pivot_Wheel_*`
+	# The hitched trailer is wheeled (krator/wheeled.gd): its fixed axle follows the beast's hitch point at the drawbar's
+	# length and rolls only along its own heading, so it comes round a turn inside the beast's line and never slides
+	# sideways; each `Pivot_Wheel_*` turns by what it rolled, and a wagon's front axle steers toward the hitch.
 	var trl_root := rig.get("trailer_root") as Node3D
 	var trl: Dictionary = rig.get("trailer", {}) as Dictionary
 	if trl_root == null or not is_instance_valid(trl_root) or trl.is_empty():
 		return
 
 	var wb := maxf(0.8, float(trl.get("wheelbase_m", 2.6)))
+	# (the track `wheelbase_m` behind the beast still gives the trailer its ground height and the road's pitch)
 	var t_sample := _sample_polyline(pts_3d, dist_s - wb, loop_path)
 	var t_pos := t_sample["pos"] as Vector3
 
@@ -850,10 +912,32 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var container := rig.get("container") as Node3D
 	var hitch_world := _get_node_world_or_local_pos(hitch_sock, container) if hitch_sock != null else (b_pos + b_basis.z * 0.45 + Vector3(0.0, 1.15, 0.0))
 
-	# Anchor ground height at `t_pos`, yawing horizontally toward `hitch_world` and pitching drawbar mildly toward terrain/yoke slope
+	var wrig: Dictionary = trl.get("wheel_rig", {}) as Dictionary
+	var axle_fwd := float(wrig.get("axle_fwd", 0.0))
+	var kin: Dictionary = trl.get("kin", {}) as Dictionary
+	if kin.is_empty():
+		# the drawbar's length: on a straight the trailer's origin rides `wheelbase_m` behind the beast's, as it always has
+		var origin_to_hitch := wb + Vector2(hitch_world.x - b_pos.x, hitch_world.z - b_pos.z).dot(Vector2(sin(b_yaw), cos(b_yaw)))
+		var w_rad := maxf(0.12, float(trl.get("wheel_radius", 0.55)))
+		if bool(wrig.get("four", false)):
+			var front_fwd := float(wrig["front_fwd"])
+			kin = KWheeled.new_wagon(origin_to_hitch - front_fwd, front_fwd - axle_fwd, float(wrig.get("front_radius", w_rad)), float(wrig.get("track", 1.4)), float(wrig.get("radius", w_rad)))
+		else:
+			kin = KWheeled.new_trailer(origin_to_hitch - axle_fwd, float(wrig.get("radius", w_rad)), float(wrig.get("track", 1.4)))
+		trl["kin"] = kin
+	if KWheeled.needs_seat(kin, hitch_world):
+		# first placement, or a jump along the track: straight behind the hitch, in line with its place on the track
+		var seat_dir := hitch_world - t_pos
+		KWheeled.seat(kin, hitch_world, atan2(seat_dir.x, seat_dir.z) if Vector2(seat_dir.x, seat_dir.z).length() > 1e-4 else b_yaw)
+	else:
+		KWheeled.step(kin, hitch_world, dt, b_yaw)
+	var t_yaw := float(kin["yaw"])
+	var axle_pos := kin["pos"] as Vector3
+	t_pos = Vector3(axle_pos.x - sin(t_yaw) * axle_fwd, t_pos.y, axle_pos.z - cos(t_yaw) * axle_fwd)
+
+	# Ground height from the track, pitching the drawbar mildly toward the terrain/yoke slope
 	var to_hitch := hitch_world - t_pos
 	var h_xz := Vector2(to_hitch.x, to_hitch.z).length()
-	var t_yaw := atan2(to_hitch.x, to_hitch.z) if h_xz > 1e-4 else b_yaw
 	var t_tan := t_sample["tan"] as Vector3
 	var t_horiz := Vector2(t_tan.x, t_tan.z).length()
 	var road_pitch := atan2(t_tan.y, maxf(t_horiz, 1e-4))
@@ -870,20 +954,13 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var t_basis := Basis(Vector3.UP, t_yaw + yaw_off) * Basis(Vector3.RIGHT, pitch_sign * final_pitch)
 	_set_node_world_or_local(trl_root, Transform3D(t_basis, t_pos))
 
-	# Spin trailer wheels by `ds / wheel_radius`
-	var ds := speed_mps * dt
-	if absf(ds) > 1e-6:
-		var w_rad := maxf(0.12, float(trl.get("wheel_radius", 0.55)))
-		var spin_sign := 1.0 if absf(yaw_off) < 1.5 else -1.0
-		var d_theta := spin_sign * (ds / w_rad)
-		var wheels: Array = trl.get("wheels", []) as Array
-		for w_v: Variant in wheels:
-			var wn := w_v as Node3D
-			if wn != null and is_instance_valid(wn):
-				wn.rotation.x = wrapf(wn.rotation.x + d_theta, -PI, PI)
+	# Each wheel turns by the distance it rolled over its own radius (backwards when backing, the outer wheel more in a turn)
+	KWheeled.spin_wheels(kin, wrig)
 
+	# (a pack's `roll_road_loop` turns wheels and axle by the clock, against the distance rolled: it plays only on a rig
+	# with no wheel nodes, where it works the sledge's brake claw)
 	var t_ap := trl.get("anim_player") as AnimationPlayer
-	if t_ap != null and is_instance_valid(t_ap) and dt > 0.0 and absf(speed_mps) >= 0.05:
+	if t_ap != null and is_instance_valid(t_ap) and (wrig.get("wheels", []) as Array).is_empty() and dt > 0.0 and absf(speed_mps) >= 0.05:
 		if t_ap.has_animation("roll_road_loop") and not t_ap.is_playing():
 			t_ap.play("roll_road_loop")
 		if t_ap.is_playing():

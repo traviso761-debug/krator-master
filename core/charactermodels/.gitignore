@@ -4,3 +4,6 @@ dist/thumbs/
 dist/.check.js
 # made by tools/make_kit.py from donors/ (deterministic); rebuild rather than commit
 pieces/
+
+# animation sources that may not be redistributed (Mixamo and the like): kept on the machine, never committed
+donors/anims-private/

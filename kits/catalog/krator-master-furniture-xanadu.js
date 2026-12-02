@@ -356,7 +356,7 @@ FURN({
 FURN({
   key: 'xanadu_common_planter', name: 'Celadon planter', culture: 'xanadu', tier: 'common', type: 'planter', setting: 'both',
   rooms: ['hall', 'antechamber', 'court', 'shrine', 'study', 'garden', 'library'], anchor: 'floor', clearance: {},
-  materials: ['ceramic', 'foliage'],
+  materials: ['ceramic', 'foliage', 'timber'],
   w: 0.8, d: 0.8, h: 1.3, variants: 2,
   build: function (F) {
     F.frustum(0, 0, 0, 0.24, 0.34, 0.5, 0, F.col('clayCeladon'), 'ceramic', 14);
@@ -373,11 +373,11 @@ FURN({
       }
     } else {
       // Sculpted gnarled Oidong cloud-pine bonsai with woody trunk, forked limbs & flat needle pads (never a dummy sphere blob!)
-      F.rod(0, 0.49, 0, 0.05, 0.74, -0.03, 0.042, F.col('woodDark'), 'timber');
+      F.rod(0, 0.49, 0, 0.05, 0.74, -0.03, 0.042, F.col('timberRoseDark'), 'wood');
       const boughs = [[0.05, 0.72, -0.03, -0.18, 0.94, 0.10, 0.22], [0.05, 0.74, -0.03, 0.19, 1.04, -0.08, 0.20], [0.03, 0.68, -0.02, 0.02, 0.86, -0.20, 0.18], [0.04, 0.74, -0.03, -0.04, 1.18, 0.03, 0.21]];
       for (let b = 0; b < boughs.length; b++) {
         const q = boughs[b];
-        F.rod(q[0], q[1], q[2], q[3], q[4], q[5], 0.022, F.col('woodDark'), 'timber');
+        F.rod(q[0], q[1], q[2], q[3], q[4], q[5], 0.022, F.col('timberRoseDark'), 'wood');
         F.ell(q[3], q[4] + 0.03, q[5], q[6], 0.065, q[6] * 0.88, b * 0.8, F.col(b % 2 ? 'leaf' : 'leafDark'), 'plant');
         F.ell(q[3] * 0.85, q[4] + 0.075, q[5] * 0.85, q[6] * 0.68, 0.05, q[6] * 0.65, b * 1.1, F.col('leaf'), 'plant');
       }
@@ -856,7 +856,7 @@ FURN({
    1 m. The hangings' pictures are PAINTED STAND-INS (canvas decals) for the generated tapestries owed in
    core/materials/PROMPTS-NEEDED.md section 57; each decal key is its texture id, and each picture keeps the image's aspect
    (2:3, 3:2, 1:1), so a delivered image replaces the painting unstretched: kits/catalog/materials.json "decals" lists all ten,
-   tools/textures/pack.py kits/catalog packs each once delivered, and core/catalog's mkDecal shows it on Erewhon and the sheet.
+   tools/textures/pack.py kits/catalog packs each once delivered, and core/catalog's F.decal shows it on Erewhon and the sheet.
    The rooms lists name the citadel's room kinds (xc_*, kits/interiors/sets/xanadu-citadel.js), which take ONLY the pieces
    that list them (no aliases): the curation of every room is the rooms lists here and the table at the end of this section.
    ====================================================================== */

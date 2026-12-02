@@ -54,6 +54,7 @@ func build_all(
 
 	_build_forecourt_and_bridge(citadel_root, people_root, placards_root)
 	_build_mesa_basement_undercroft(citadel_root, people_root, placards_root)
+	_build_hillside_live_work_terraces(citadel_root, people_root, placards_root)
 	_build_tier1_residences_and_piazza(citadel_root, people_root, placards_root)
 	_build_tier2_library_and_sanctuary(citadel_root, people_root, placards_root)
 	_build_tier3_grand_orrery_rotunda(citadel_root, people_root, placards_root)
@@ -175,32 +176,84 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 		"sw_mesa_undercroft", Vector3.ZERO, 62.0, 102.0, 24.0, 0, true
 	)
 
-	# --- 1. Ground-Level Cart & Porter Loading Apron + Cliff-Foot Portal (`x = -20.0, y = +4.52, z = 78.0`) ---
-	# Continuous flagstone floor from Forecourt cart apron (`z = 85.5`) straight into the Lower Freight Vault (`z = 43.5`)!
-	_add_box(bgrp, Vector3(-20.0, 4.30, 64.5), Vector3(21.6, 0.44, 42.0), "floor_flagstone", true)
-	# Raised porter loading platforms (`h = 0.52 m`) flanking a `4.5 m`-wide central cart roll-bay (`x = -22.25..-17.75`)
-	_add_box(bgrp, Vector3(-23.65, 4.78, 81.2), Vector3(1.6, 0.52, 5.2), "marble_warm", true)
-	_add_box(bgrp, Vector3(-16.35, 4.78, 81.2), Vector3(1.6, 0.52, 5.2), "marble_warm", true)
-	# Timber & brass covered loading-dock canopy (`y = 9.45 m` — `4.9 m` clear height for camel carts & wagons!)
-	_add_box(bgrp, Vector3(-20.0, 9.45, 80.8), Vector3(9.4, 0.28, 5.2), "timber_dark", false)
-	for sx_p: float in [-24.1, -15.9]:
-		_add_box(bgrp, Vector3(sx_p, 7.10, 83.0), Vector3(0.36, 4.6, 0.36), "timber_dark", true)
-		_spawn_lantern(bgrp, Vector3(sx_p, 8.20, 83.25), true)
+	# --- 1. Coherent Observatory Vault Gatehouse, Deep Vaulted Arch & Multi-Bay Freight Forecourt (`x = -20.0, y = +4.52, z = 78.0`) ---
+	# Broad flagstone freight forecourt (`x = -32.6..-7.4, z = 43.5..98.5`, top = `+4.52 m`) joining Hearth Plaza seamlessly!
+	_add_box(bgrp, Vector3(-20.0, 4.30, 71.0), Vector3(25.2, 0.44, 55.0), "floor_flagstone", true)
+	# Subtle inlaid warm-marble lane & echelon waiting-bay strips (`+2.5 cm` proud above `4.52 m` flagstone, stopping clear of `r = 18.5 m` Hearth Court!)
+	_add_box(bgrp, Vector3(-23.4, 4.530, 89.5), Vector3(0.26, 0.03, 16.0), "marble_warm", false)
+	for bay_z: float in [85.0, 91.8, 98.4]:
+		_add_box(bgrp, Vector3(-27.6, 4.530, bay_z), Vector3(7.6, 0.03, 0.24), "marble_warm", false)
+	# Western forecourt wheel-kerb, brass-capped stone bollards & lantern piers (`x = -32.1`)
+	_add_box(bgrp, Vector3(-32.1, 4.78, 90.0), Vector3(0.70, 0.52, 16.4), "marble", true)
+	for bz_k: float in [82.6, 88.0, 93.4, 98.2]:
+		_add_cyl(bgrp, Vector3(-32.1, 5.26, bz_k), 0.20, 0.26, 0.46, 10, "basalt_plinth", true)
+		_add_dome(bgrp, Vector3(-32.1, 5.49, bz_k), 0.21, 0.16, "brass")
+	_spawn_lantern(bgrp, Vector3(-32.1, 5.55, 82.6), true)
+	_spawn_lantern(bgrp, Vector3(-32.1, 5.55, 98.2), false)
 
-	# Watertight sandstone cliff-cheek retaining walls sealing the `[-24..-16] x [68..84]` terrain portal cutout
-	_add_box(bgrp, Vector3(-24.75, 16.25, 75.8), Vector3(1.6, 23.8, 17.6), "rubble", true)
-	_add_box(bgrp, Vector3(-15.25, 16.25, 75.8), Vector3(1.6, 23.8, 17.6), "rubble", true)
-	# Portal facade at `z = 78.0` with wide `4.40 m x 4.26 m` cart & porter archway (`x = -22.2..-17.8`)
-	_add_box(bgrp, Vector3(-23.1, 6.75, 78.0), Vector3(1.8, 4.5, 1.4), "band_brick", true)
-	_add_box(bgrp, Vector3(-16.9, 6.75, 78.0), Vector3(1.8, 4.5, 1.4), "band_brick", true)
-	_add_box(bgrp, Vector3(-20.0, 9.25, 78.0), Vector3(8.8, 0.96, 1.6), "marble", true)
-	_add_box(bgrp, Vector3(-20.0, 9.95, 78.1), Vector3(9.0, 0.48, 1.5), "teal_frieze", false)
-	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Vōḷṭu.", Vector3(-20.0, 10.65, 78.92), 0.0)
-	_register_portal_door(bgrp, "mesa_basement_cart_door", "Mesa Basement Freight Portal", Vector3(-20.0, 4.54, 78.0), 0.0, 4.40, 4.24)
-	# Stepped rock-cut cliff headwall above `y = 9.7 m` up to `y = 28.02 m` Mesa rim
-	_add_box(bgrp, Vector3(-20.0, 14.40, 72.8), Vector3(9.6, 9.4, 10.8), "rubble", true)
-	_add_box(bgrp, Vector3(-20.0, 23.52, 70.8), Vector3(9.6, 9.04, 6.8), "rubble", true)
-	_add_box(bgrp, Vector3(-20.0, 28.35, 73.9), Vector3(9.8, 0.70, 0.65), "marble", true)
+	# Monumental Jimjam Banded-Brick & White-Marble Observatory Freight Gatehouse (`x = -31.2..-10.4, z = 77.6..82.8, y = 4.52..11.52 m`, leaving `x > -10.2` Lower East Stair 100% clear!)
+	# Left (`x = -31.2..-22.6`) & Right (`x = -17.4..-10.4`) battered masonry wings sealing the Mesa portal cutout cleanly!
+	for wing_spec: Array in [[-26.9, 8.6], [-13.9, 7.0]]:
+		var wx_g: float = float(wing_spec[0])
+		var ww_g: float = float(wing_spec[1])
+		_add_box(bgrp, Vector3(wx_g, 5.06, 77.8), Vector3(ww_g + 0.4, 1.12, 10.6), "basalt_plinth", true)
+		_add_box(bgrp, Vector3(wx_g, 8.20, 77.8), Vector3(ww_g, 5.56, 10.2), "band_brick", true)
+		_add_box(bgrp, Vector3(wx_g, 5.66, 82.96), Vector3(ww_g + 0.3, 0.22, 0.36), "marble_warm", false)
+		_add_box(bgrp, Vector3(wx_g, 8.35, 82.96), Vector3(ww_g + 0.24, 0.18, 0.30), "marble", false)
+		# Gatehouse tally-clerk casement windows + carved rosewood jambs + Three-Wheels silk court banners
+		_add_box(bgrp, Vector3(wx_g, 7.25, 82.95), Vector3(2.35, 1.85, 0.08), "lit_window", false)
+		_add_box(bgrp, Vector3(wx_g, 6.24, 83.04), Vector3(2.75, 0.16, 0.34), "marble_warm", false)
+		_add_box(bgrp, Vector3(wx_g, 8.28, 83.08), Vector3(2.85, 0.22, 0.44), "timber_dark", false)
+		interiors.build_three_wheels_banner(bgrp, Vector3(wx_g + (2.4 if wx_g < -20.0 else -2.4), 6.10, 82.98), 0.0, 0.88)
+
+	# Four Articulated Relief-Carved Marble Columns (`shaft_spiral` & `shaft_chevron`) framing the Grand Vault Arch!
+	var col_xs: Array = [[-30.4, "shaft_chevron"], [-23.15, "shaft_spiral"], [-16.85, "shaft_spiral"], [-10.75, "shaft_chevron"]]
+	for cs_v: Variant in col_xs:
+		var csa: Array = cs_v as Array
+		interiors.add_articulated_column(bgrp, Vector3(float(csa[0]), 4.52, 83.05), 0.36, 5.86, str(csa[1]), true)
+	_spawn_lantern(bgrp, Vector3(-23.15, 7.65, 83.55), true)
+	_spawn_lantern(bgrp, Vector3(-16.85, 7.65, 83.55), true)
+
+	# Smooth 20-Segment Curved Parabolic Marble & Banded-Brick Barrel Vault (`5.20 m` clear width x `5.35 m` crown height at `y = 9.87 m`!)
+	var v_arch := Node3D.new()
+	v_arch.name = "VaultPortalBarrelArch"
+	v_arch.position = Vector3(-20.0, 4.52, 80.35)
+	v_arch.rotation.y = PI * 0.5
+	bgrp.add_child(v_arch)
+	var st_vb := SurfaceTool.new()
+	st_vb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_vm := SurfaceTool.new()
+	st_vm.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var a_segs: int = 20
+	var span_w: float = 5.20
+	for ai: int in range(a_segs):
+		var u0: float = float(ai) / float(a_segs)
+		var u1: float = float(ai + 1) / float(a_segs)
+		var lz0: float = (u0 - 0.5) * span_w
+		var lz1: float = (u1 - 0.5) * span_w
+		var arch_y0: float = 2.75 + pow(sin(u0 * PI), 0.78) * 2.60
+		var arch_y1: float = 2.75 + pow(sin(u1 * PI), 0.78) * 2.60
+		_emit_bridge_arch_slice(st_vb, 2.55, 6.46, arch_y0 + 0.34, lz0, 6.46, arch_y1 + 0.34, lz1, ai == 0, ai == a_segs - 1)
+		_emit_bridge_arch_slice(st_vm, 2.68, arch_y0 + 0.38, arch_y0, lz0, arch_y1 + 0.38, arch_y1, lz1, ai == 0, ai == a_segs - 1)
+	var mi_vb := MeshInstance3D.new()
+	mi_vb.name = "VaultPortalSpandrel"
+	mi_vb.mesh = st_vb.commit()
+	mi_vb.material_override = mat_lib.get_mat("band_brick")
+	v_arch.add_child(mi_vb)
+	var mi_vm := MeshInstance3D.new()
+	mi_vm.name = "VaultPortalArchivolt"
+	mi_vm.mesh = st_vm.commit()
+	mi_vm.material_override = mat_lib.get_mat("marble")
+	v_arch.add_child(mi_vm)
+
+	# Continuous Entablature, Teal Ceramic Frieze & Proud Front Fascia (`y = 10.25..11.52 m`, `x = -31.5..-10.3` clear of East Stair;
+	# soffit sits at `y <= 11.06 m` strictly underneath Terrace I's `11.08..11.52 m` flagstone deck so `y = 11.52 m` NEVER Z-fights!)
+	_add_box(bgrp, Vector3(-20.9, 10.46, 80.35), Vector3(20.8, 0.42, 5.55), "marble", true)
+	_add_box(bgrp, Vector3(-20.9, 10.87, 80.35), Vector3(21.0, 0.38, 5.75), "marble_warm", true)
+	_add_box(bgrp, Vector3(-20.9, 10.94, 83.14), Vector3(21.1, 0.34, 0.32), "teal_frieze", false)
+	_add_box(bgrp, Vector3(-20.9, 11.30, 83.06), Vector3(21.2, 0.44, 0.50), "marble_warm", true)
+	_spawn_sign_board(bgrp, "Mēsa Aṇḍar-Vōḷṭu.", Vector3(-20.0, 10.58, 83.24), 0.0)
+	_register_portal_door(bgrp, "mesa_basement_cart_door", "Mesa Basement Freight Portal", Vector3(-20.0, 4.54, 78.0), 0.0, 4.80, 4.35)
 
 	# --- 2. Lower Cliff-Foot Bonded Freight Vault (`sw_mesa_cliff_vault`, `x = -30..-10, z = 44..78, y = 4.52..10.80`) ---
 	_add_box(bgrp, Vector3(-30.4, 7.75, 61.0), Vector3(0.9, 6.6, 35.0), "brick", true)
@@ -220,6 +273,11 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.add_bordered_rug(bgrp, Vector3(-12.8, 4.54, 72.0), 3.2, 4.2, PI * 0.5, "rug_saffron")
 	interiors.build_scholar_reading_table(bgrp, Vector3(-12.8, 4.54, 72.0), PI * 0.5, 2.6, 1.15, 0)
 	interiors.build_five_wick_brass_lamp(bgrp, Vector3(-12.8, 4.54, 69.2))
+	# Bonded Salt-Bond & Relic Assay Alcove (`sw_mesa_salt_relic_vault`) along West Lower Vault Wall
+	_spawn_sign_board(bgrp, "Uppu-Rēlikku Vōḷṭu.", Vector3(-29.82, 8.35, 61.0), PI * 0.5)
+	interiors.build_scholar_reading_table(bgrp, Vector3(-27.4, 4.54, 61.0), PI * 0.5, 2.6, 1.15, 1)
+	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 56.2), PI * 0.5)
+	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 65.8), PI * 0.5)
 
 	# --- 3. Internal Rock-Cut Porter Ramp-Stair (`x = -20.0, z = 44.0 -> 20.90, y = +4.52 -> +16.52 m`, flush with Vault slab!) ---
 	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 34)
@@ -310,7 +368,306 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	walk_audit_waypoints["mesa_basement_upper_vault"] = Vector3(-14.0, 16.56, 0.0)
 	walk_audit_waypoints["mesa_basement_top_stair"] = Vector3(22.5, 28.06, 40.6)
 	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
-	_spawn_placard(placards_root, "Mēsa Aṇḍar-Hōḷ · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 81.0))
+	_spawn_placard(placards_root, "Mēsa Aṇḍar-Hōḷ · Undercroft Vaults & Freight Dock", "Ground-Level Cart Dock (+4.5 m) & Sub-Observatory Vaults (+16.5 m)", Vector3(-20.0, 14.5, 84.0))
+
+
+# ---------------------------------------------------------------------------
+# Stepped Hillside Live/Work Terraces Above the Vault Gatehouse (`y = +11.52 m` & `y = +19.12 m`):
+# Ties the Ground-Level Observatory Freight Portal organically up the SW sandstone cliff into the `+28 m` Mesa!
+# ---------------------------------------------------------------------------
+func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, placards_root: Node3D) -> void:
+	# --- TIER I (`y = +11.52 m`): `sw_hillside_porter_lodge` (Aṇḍar-Kāval Hōḷ — Factors' & Porters' Live/Work Terrace) ---
+	var y1: float = 11.52
+	var t1_grp := _make_record_group(
+		root, "sw_hillside_porter_lodge",
+		"Aṇḍar-Kāval Hōḷ — Hillside Vault-Factors' & Porters' Live/Work Lodge",
+		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
+	)
+	# Continuous Terrace I stone deck (`x = -32.8..-9.8, z = 62.2..82.8`, top = `11.52 m`) + East Stair Landing + East Bridge (non-overlapping X seams!)
+	_add_box(t1_grp, Vector3(-21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
+	_add_box(t1_grp, Vector3(-8.29, y1 - 0.22, 69.1), Vector3(2.98, 0.44, 13.8), "floor_flagstone", true)
+	_add_box(t1_grp, Vector3(-4.90, y1 - 0.22, 74.5), Vector3(3.76, 0.44, 3.4), "floor_flagstone", true)
+	# Retaining battered banded-brick cheek walls anchoring Terrace I cleanly to the cliff & Forecourt (`x = -32.6` & `x = -6.9`)
+	_add_box(t1_grp, Vector3(-32.4, 7.90, 72.5), Vector3(0.85, 7.24, 20.4), "band_brick", true)
+	_add_box(t1_grp, Vector3(-7.1, 7.90, 68.7), Vector3(0.85, 7.24, 12.8), "band_brick", true)
+
+	# Carved White-Marble Terrace I Balustrade (`z = 82.62` south overlook + non-overlapping side guards stopping at `z = 82.43`)
+	_add_box(t1_grp, Vector3(-21.3, y1 + 0.48, 82.62), Vector3(23.0, 0.96, 0.34), "marble", true)
+	_add_box(t1_grp, Vector3(-21.3, y1 + 1.00, 82.62), Vector3(23.1, 0.08, 0.44), "marble_warm", false)
+	_add_box(t1_grp, Vector3(-9.85, y1 + 0.48, 79.31), Vector3(0.30, 0.96, 6.22), "marble", true)
+	_add_box(t1_grp, Vector3(-9.85, y1 + 1.00, 79.31), Vector3(0.38, 0.08, 6.20), "marble_warm", false)
+	_add_box(t1_grp, Vector3(-32.62, y1 + 0.48, 79.26), Vector3(0.34, 0.96, 6.32), "marble", true)
+	_add_box(t1_grp, Vector3(-32.62, y1 + 1.00, 79.26), Vector3(0.42, 0.08, 6.30), "marble_warm", false)
+	# Twin Corner Domed Chhatri Pavilions (`(-27.4, 11.52, 80.6)` & `(-12.2, 11.52, 80.6)`) framing the Vault Portal Crown while keeping West Stair approach clear!
+	for ch_spec: Array in [[-27.4, "domeGold"], [-12.2, "domeTerracotta"]]:
+		var chx: float = float(ch_spec[0])
+		var dmat: String = str(ch_spec[1])
+		for cx_p: float in [-1.15, 1.15]:
+			for cz_p: float in [-1.15, 1.15]:
+				interiors.add_articulated_column(t1_grp, Vector3(chx + cx_p, y1, 80.6 + cz_p), 0.16, 3.10, "marble", false)
+		_add_box(t1_grp, Vector3(chx, y1 + 3.22, 80.6), Vector3(2.95, 0.28, 2.95), "marble", false)
+		_add_dome(t1_grp, Vector3(chx, y1 + 3.36, 80.6), 1.38, 1.45, dmat)
+		_spawn_lantern(t1_grp, Vector3(chx, y1 + 2.45, 80.6), chx < -20.0)
+
+	# Outdoor Manifest & Assay Work-Loggia on Terrace I Promenade (`z = 77.6..80.4`)
+	interiors.build_scholar_reading_table(t1_grp, Vector3(-25.2, y1 + 0.02, 78.6), 0.0, 2.5, 1.15, 1)
+	interiors.build_palm_almanac_shelf(t1_grp, Vector3(-15.2, y1 + 0.02, 79.2), PI)
+	interiors.build_water_jars_stand(t1_grp, Vector3(-13.2, y1 + 0.02, 79.2), PI)
+
+	# Walkable Terrace I Live/Work Hall (`pos = (-20.5, 11.52, 68.4)`, `w = 17.6, d = 11.6, h = 7.16` -> roof deck at `y = +19.12 m`!)
+	var p1_c := Vector3(-20.5, y1, 68.4)
+	var w1: float = 17.6
+	var d1: float = 11.6
+	var h1: float = 7.16
+	var wt1: float = 0.80
+	var lodge := Node3D.new()
+	lodge.name = "PorterLodgeShell"
+	lodge.position = p1_c
+	t1_grp.add_child(lodge)
+	_add_box(lodge, Vector3(0.0, 0.07, 0.0), Vector3(w1, 0.14, d1), "wood_floor", true)
+	_add_box(lodge, Vector3(0.0, h1 * 0.5, -d1 * 0.5 + wt1 * 0.5), Vector3(w1, h1, wt1), "brick", true)
+	_add_box(lodge, Vector3(-w1 * 0.5 + wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(lodge, Vector3(w1 * 0.5 - wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	# South Front Wall (`+Z`) with `3.8 m x 4.0 m` Arched Portal (`x_loc = -1.9..+1.9` -> `world x = -22.4..-18.6, z = 74.2`)
+	_add_box(lodge, Vector3(-5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(lodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(lodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
+	_add_box(lodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
+	_spawn_sign_board(lodge, "Aṇḍar-Kāval Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_register_portal_door(t1_grp, "hillside_porter_lodge_door", "Hillside Factors' & Porters' Lodge Door", p1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
+	interiors.add_room_shell_trim(lodge, w1, d1, h1 - 0.06, wt1, 3.8, 0.0, 5, false)
+	# Projecting Carved Rosewood Jharokha Windows on South Facade + Patterned Jimjam Brick Chimney!
+	for sx_j: float in [-5.35, 5.35]:
+		_add_box(lodge, Vector3(sx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
+		_add_box(lodge, Vector3(sx_j, 1.78, d1 * 0.5 + 0.20), Vector3(3.6, 0.16, 0.38), "marble_warm", false)
+		_add_box(lodge, Vector3(sx_j, 3.98, d1 * 0.5 + 0.34), Vector3(3.8, 0.22, 0.68), "timber_dark", false)
+	_add_cyl(lodge, Vector3(-7.2, h1 + 2.1, -4.4), 0.44, 0.58, 3.6, 10, "shaft_diamond", true)
+	_add_cyl(lodge, Vector3(-7.2, h1 + 3.98, -4.4), 0.54, 0.46, 0.24, 10, "marble", false)
+
+	# Lodge Interior Furnishings: Hearth, Rugs, Work Table, Wardrobes & 6 Real 3D Beds (`4` Canopy Beds + `2` Takht Divans)!
+	interiors.add_bordered_rug(lodge, Vector3(0.0, 0.14, 0.8), 4.8, 6.4, 0.0, "rug_saffron")
+	interiors.build_banded_brick_hearth(lodge, Vector3(0.0, 0.14, -d1 * 0.5 + wt1 + 0.28), 0.0, h1 - 0.35, dynamic_fire_lights)
+	for bx1: float in [-6.5, -3.5, 3.5, 6.5]:
+		interiors.build_canopy_bed(lodge, Vector3(bx1, 0.14, -3.1), 0.0, "robe_saffron" if bx1 < 0.0 else "robe_crimson", "silk_turquoise")
+	interiors.build_takht_divan(lodge, Vector3(-6.4, 0.14, 2.4), PI * 0.5)
+	interiors.build_takht_divan(lodge, Vector3(6.4, 0.14, 2.4), -PI * 0.5)
+	interiors.build_scholar_reading_table(lodge, Vector3(3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 0)
+	interiors.build_refectory_trestle_table(lodge, Vector3(-3.4, 0.14, 1.6), 0.0, 2.6, 1.10)
+	interiors.build_teak_almirah(lodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
+	interiors.build_teak_almirah(lodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
+	interiors.build_brass_chandelier(lodge, Vector3(-3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.70, true)
+	interiors.build_brass_chandelier(lodge, Vector3(3.8, h1 - 0.55, 0.2), 2.3, 0.68, interior_lights, 1.60, false)
+
+	# --- TIER II (`y = +19.12 m`): `sw_hillside_artisan_ateliers` (Giḷāsu-Śilpi Hōḷ — Opticians' & Ephemeris Artisans' Live/Work Terrace) ---
+	var y2: float = 19.12
+	var t2_grp := _make_record_group(
+		root, "sw_hillside_artisan_ateliers",
+		"Giḷāsu-Śilpi Hōḷ — Hillside Opticians' & Ephemeris Artisans' Live/Work Terrace",
+		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
+	)
+	# Continuous Terrace II stone deck (`x = -29.6..-7.4, z = 50.4..74.2`, top = `19.12 m`) + West Stair Landing (non-overlapping X seam!)
+	_add_box(t2_grp, Vector3(-18.5, y2 - 0.22, 62.3), Vector3(22.2, 0.44, 23.8), "marble", true)
+	_add_box(t2_grp, Vector3(-31.11, y2 - 0.22, 58.0), Vector3(2.98, 0.44, 15.2), "marble", true)
+	# Solid masonry sub-plinth under the northern Atelier footprint (`z = 50.6..62.6, y = 11.40..18.90`) + cliff headwall (`x = -29.8..-11.2`, leaving Upper East Stair at `x = -10.3..-7.5` 100% clear!)
+	_add_box(t2_grp, Vector3(-20.0, 15.15, 56.6), Vector3(24.8, 7.50, 12.2), "band_brick", true)
+	_add_box(t2_grp, Vector3(-20.5, 23.56, 49.6), Vector3(18.6, 8.92, 2.8), "rubble", true)
+	# Carved White-Marble Sundial Roof-Terrace Balustrade (`z = 74.02` south edge + non-overlapping stairwell guard stopping at `z = 73.84`)
+	_add_box(t2_grp, Vector3(-19.6, y2 + 0.48, 74.02), Vector3(20.1, 0.96, 0.32), "marble", true)
+	_add_box(t2_grp, Vector3(-19.6, y2 + 1.00, 74.02), Vector3(20.2, 0.08, 0.42), "marble_warm", false)
+	_add_box(t2_grp, Vector3(-29.55, y2 + 0.48, 69.72), Vector3(0.30, 0.96, 8.24), "marble", true)
+	_add_box(t2_grp, Vector3(-29.55, y2 + 1.00, 69.72), Vector3(0.38, 0.08, 8.22), "marble_warm", false)
+	# Inlaid Radial Sunray Courtyard Disc + Brass Equatorial Calibration Sundial & Terracotta Planters (`(-20.0, 19.13, 68.4)`)
+	interiors.add_uv_disc(t2_grp, Vector3(-20.0, y2 + 0.015, 68.4), 3.8, 28, "sunray_disc")
+	_add_cyl(t2_grp, Vector3(-20.0, y2 + 0.48, 68.4), 0.34, 0.44, 0.92, 12, "marble_warm", true)
+	interiors._torus(t2_grp, Vector3(-20.0, y2 + 1.32, 68.4), 0.36, 0.40, "brass", Vector3(0.42, 0.0, 0.0))
+	interiors._torus(t2_grp, Vector3(-20.0, y2 + 1.32, 68.4), 0.32, 0.35, "gilt_bronze", Vector3(0.0, 0.0, PI * 0.5))
+	for px_pl: float in [-26.2, -13.8]:
+		_add_box(t2_grp, Vector3(px_pl, y2 + 0.28, 72.8), Vector3(1.8, 0.52, 1.2), "terracotta_pot", true)
+		_add_dome(t2_grp, Vector3(px_pl, y2 + 0.56, 72.8), 0.72, 0.65, "verdigris")
+		_spawn_lantern(t2_grp, Vector3(px_pl, y2 + 1.02, 73.95), px_pl > -20.0)
+
+	# Walkable Twin-Domed Artisan Live/Work Pavilion (`pos = (-20.0, 19.12, 56.5)`, `w = 17.2, d = 11.4, h = 6.6` -> cornice `25.95 m`, domes `28.4 m`!)
+	var p2_c := Vector3(-20.0, y2, 56.5)
+	var w2: float = 17.2
+	var d2: float = 11.4
+	var h2: float = 6.60
+	var wt2: float = 0.80
+	var atel := Node3D.new()
+	atel.name = "ArtisanAtelierShell"
+	atel.position = p2_c
+	t2_grp.add_child(atel)
+	_add_box(atel, Vector3(0.0, 0.07, 0.0), Vector3(w2, 0.14, d2), "interior_paving", true)
+	_add_box(atel, Vector3(0.0, h2 * 0.5, -d2 * 0.5 + wt2 * 0.5), Vector3(w2, h2, wt2), "brick", true)
+	_add_box(atel, Vector3(-w2 * 0.5 + wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(atel, Vector3(w2 * 0.5 - wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(atel, Vector3(-5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(atel, Vector3(5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(atel, Vector3(0.0, 5.35, d2 * 0.5 - wt2 * 0.5), Vector3(3.8, 2.50, wt2 - 0.02), "marble", true)
+	_add_box(atel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
+	_add_dome(atel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeSlate")
+	_add_dome(atel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
+	_spawn_sign_board(atel, "Giḷāsu-Śilpi Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_register_portal_door(t2_grp, "hillside_artisan_door", "Hillside Opticians' Atelier Door", p2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
+	interiors.add_room_shell_trim(atel, w2, d2, h2 - 0.06, wt2, 3.8, 0.0, 5, true)
+	for sx_a: float in [-5.25, 5.25]:
+		_add_box(atel, Vector3(sx_a, 2.75, d2 * 0.5 + 0.07), Vector3(3.1, 1.90, 0.09), "lit_window", false)
+		_add_box(atel, Vector3(sx_a, 1.70, d2 * 0.5 + 0.18), Vector3(3.5, 0.15, 0.34), "marble", false)
+
+	# Atelier Interior Furnishings: Live-Studio Lens/Ephemeris Worktables + Bookcase + Hearth + 4 Silk Canopy Beds!
+	interiors.add_bordered_rug(atel, Vector3(-3.8, 0.14, 1.5), 3.8, 4.2, 0.0, "rug_indigo")
+	interiors.add_bordered_rug(atel, Vector3(3.8, 0.14, 1.5), 3.8, 4.2, 0.0, "rug_crimson")
+	interiors.build_banded_brick_hearth(atel, Vector3(0.0, 0.14, -d2 * 0.5 + wt2 + 0.28), 0.0, h2 - 0.30, dynamic_fire_lights)
+	for bx2: float in [-6.3, -3.4, 3.4, 6.3]:
+		interiors.build_canopy_bed(atel, Vector3(bx2, 0.14, -2.9), 0.0, "robe_indigo" if bx2 < 0.0 else "silk_rose", "silk_turquoise")
+	interiors.build_carved_jali_screen(atel, Vector3(-2.0, 0.14, -2.6), 0.15)
+	interiors.build_carved_jali_screen(atel, Vector3(2.0, 0.14, -2.6), -0.15)
+	interiors.build_sunray_table(atel, Vector3(-4.2, 0.14, 1.7))
+	interiors.build_scholar_reading_table(atel, Vector3(4.2, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
+	interiors.build_longsong_bookcase(atel, Vector3(-7.45, 0.14, 1.8), PI * 0.5, 3.1, 3.35, 0.52, false, 0.0, true)
+	interiors.build_teak_almirah(atel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
+	interiors.build_brass_chandelier(atel, Vector3(-4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.75, true)
+	interiors.build_brass_chandelier(atel, Vector3(4.0, h2 - 0.52, 0.3), 2.2, 0.65, interior_lights, 1.65, false)
+
+	# --- CONTINUOUS ZIGZAG HILLSIDE MARBLE STAIRWAYS (`+4.52 m Forecourt -> +11.52 m Terrace I -> +19.12 m Terrace II -> +28.03 m Mesa`) ---
+	var hs_grp := Node3D.new()
+	hs_grp.name = "HillsideTerraceStairs"
+	root.add_child(hs_grp)
+	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.8)`
+	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.8), 2.8, 22)
+	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.4)`
+	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.4), 2.6, 22)
+	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.2)` + flush Mesa landing!
+	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.2), 2.8, 25)
+	_add_box(hs_grp, Vector3(-8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
+
+	walk_audit_waypoints["hillside_terrace_1"] = Vector3(-20.5, y1 + 0.16, 69.5)
+	walk_audit_waypoints["hillside_terrace_2"] = Vector3(-20.0, y2 + 0.16, 57.5)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
+	_spawn_placard(placards_root, "Aṇḍar-Kāval & Giḷāsu-Śilpi Terraces", "Stepped Hillside Live/Work Lodges Above the Vault (+11.5 m & +19.1 m)", Vector3(-20.0, 29.8, 66.0))
+
+	# --- MIRROR EAST STEPWELL-SCARP LIVE/WORK TERRACES (`x = +8.3..+32.8`, `+11.52 m` & `+19.12 m`, `HM-13` Historian Cell & `PN-08` Telegraph!) ---
+	var et1_grp := _make_record_group(
+		root, "sw_east_scribe_terrace",
+		"Paṭṭi-Eḻuttu Hōḷ — East Scarp Folio-Scribes' & Engravers' Live/Work Lodge",
+		"sw_hillside_lodge", Vector3.ZERO, 26.0, 22.0, 8.2, 1, true
+	)
+	_add_box(et1_grp, Vector3(21.3, y1 - 0.22, 72.5), Vector3(23.0, 0.44, 20.6), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(8.29, y1 - 0.22, 69.1), Vector3(2.98, 0.44, 13.8), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(4.90, y1 - 0.22, 74.5), Vector3(3.76, 0.44, 3.4), "floor_flagstone", true)
+	_add_box(et1_grp, Vector3(32.4, 7.90, 72.5), Vector3(0.85, 7.24, 20.4), "band_brick", true)
+	_add_box(et1_grp, Vector3(7.1, 7.90, 68.7), Vector3(0.85, 7.24, 12.8), "band_brick", true)
+	_add_box(et1_grp, Vector3(21.3, y1 + 0.48, 82.62), Vector3(23.0, 0.96, 0.34), "marble", true)
+	_add_box(et1_grp, Vector3(21.3, y1 + 1.00, 82.62), Vector3(23.1, 0.08, 0.44), "marble_warm", false)
+	_add_box(et1_grp, Vector3(9.85, y1 + 0.48, 79.31), Vector3(0.30, 0.96, 6.22), "marble", true)
+	_add_box(et1_grp, Vector3(9.85, y1 + 1.00, 79.31), Vector3(0.38, 0.08, 6.20), "marble_warm", false)
+	_add_box(et1_grp, Vector3(32.62, y1 + 0.48, 79.26), Vector3(0.34, 0.96, 6.32), "marble", true)
+	_add_box(et1_grp, Vector3(32.62, y1 + 1.00, 79.26), Vector3(0.42, 0.08, 6.30), "marble_warm", false)
+	for ech_spec: Array in [[12.2, "domeTerracotta"], [27.4, "verdigris"]]:
+		var echx: float = float(ech_spec[0])
+		var edmat: String = str(ech_spec[1])
+		for ecx_p: float in [-1.15, 1.15]:
+			for ecz_p: float in [-1.15, 1.15]:
+				interiors.add_articulated_column(et1_grp, Vector3(echx + ecx_p, y1, 80.6 + ecz_p), 0.16, 3.10, "marble", false)
+		_add_box(et1_grp, Vector3(echx, y1 + 3.22, 80.6), Vector3(2.95, 0.28, 2.95), "marble", false)
+		_add_dome(et1_grp, Vector3(echx, y1 + 3.36, 80.6), 1.38, 1.45, edmat)
+		_spawn_lantern(et1_grp, Vector3(echx, y1 + 2.45, 80.6), echx > 20.0)
+
+	var ep1_c := Vector3(20.5, y1, 68.4)
+	var elodge := Node3D.new()
+	elodge.name = "EastScribeLodgeShell"
+	elodge.position = ep1_c
+	et1_grp.add_child(elodge)
+	_add_box(elodge, Vector3(0.0, 0.07, 0.0), Vector3(w1, 0.14, d1), "wood_floor", true)
+	_add_box(elodge, Vector3(0.0, h1 * 0.5, -d1 * 0.5 + wt1 * 0.5), Vector3(w1, h1, wt1), "brick", true)
+	_add_box(elodge, Vector3(-w1 * 0.5 + wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(elodge, Vector3(w1 * 0.5 - wt1 * 0.5, h1 * 0.5, 0.0), Vector3(wt1, h1, d1 - wt1 * 2.0), "band_brick", true)
+	_add_box(elodge, Vector3(-5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(elodge, Vector3(5.35, h1 * 0.5, d1 * 0.5 - wt1 * 0.5), Vector3(6.9, h1, wt1), "band_brick", true)
+	_add_box(elodge, Vector3(0.0, 5.65, d1 * 0.5 - wt1 * 0.5), Vector3(3.8, 3.02, wt1 - 0.02), "marble", true)
+	_add_box(elodge, Vector3(0.0, h1 - 0.32, d1 * 0.5 + 0.06), Vector3(w1 + 0.2, 0.42, 0.18), "teal_frieze", false)
+	_spawn_sign_board(elodge, "Paṭṭi-Eḻuttu Hōḷ.", Vector3(0.0, 4.82, d1 * 0.5 + 0.14), 0.0)
+	_register_portal_door(et1_grp, "east_scribe_lodge_door", "East Scarp Folio-Scribes' Lodge Door", ep1_c + Vector3(0.0, 0.04, d1 * 0.5 - wt1 * 0.5), 0.0, 3.60, 3.85)
+	for esx_j: float in [-5.35, 5.35]:
+		_add_box(elodge, Vector3(esx_j, 2.85, d1 * 0.5 + 0.08), Vector3(3.2, 1.95, 0.10), "lit_window", false)
+		_add_box(elodge, Vector3(esx_j, 1.78, d1 * 0.5 + 0.20), Vector3(3.6, 0.16, 0.38), "marble_warm", false)
+	interiors.add_bordered_rug(elodge, Vector3(0.0, 0.14, 0.8), 4.8, 6.4, 0.0, "rug_crimson")
+	interiors.build_banded_brick_hearth(elodge, Vector3(0.0, 0.14, -d1 * 0.5 + wt1 + 0.28), 0.0, h1 - 0.35, dynamic_fire_lights)
+	for ebx1: float in [-6.5, -3.5, 3.5, 6.5]:
+		interiors.build_canopy_bed(elodge, Vector3(ebx1, 0.14, -3.1), 0.0, "robe_indigo" if ebx1 < 0.0 else "robe_saffron", "silk_turquoise")
+	interiors.build_takht_divan(elodge, Vector3(-6.4, 0.14, 2.4), PI * 0.5)
+	interiors.build_takht_divan(elodge, Vector3(6.4, 0.14, 2.4), -PI * 0.5)
+	interiors.build_scholar_reading_table(elodge, Vector3(-3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 0)
+	interiors.build_scholar_reading_table(elodge, Vector3(3.4, 0.14, 1.6), 0.0, 2.4, 1.15, 1)
+	interiors.build_palm_almanac_shelf(elodge, Vector3(-7.5, 0.14, -0.3), PI * 0.5)
+	interiors.build_palm_almanac_shelf(elodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
+	interiors.build_brass_chandelier(elodge, Vector3(0.0, h1 - 0.55, 0.2), 2.4, 0.68, interior_lights, 1.70, true)
+
+	# East Tier II (`y = +19.12 m`): `sw_historian_telegraph_atelier` (`HM-13` Historian Long-Count Cell & `PN-08` Pioneers Telegraph Repeater!)
+	var et2_grp := _make_record_group(
+		root, "sw_historian_telegraph_atelier",
+		"Kāla-Tanti Hōḷ — Order of Historians Archive Cell & Pioneers Pass Telegraph Repeater",
+		"sw_hillside_atelier", Vector3.ZERO, 25.4, 24.0, 9.4, 1, true
+	)
+	_add_box(et2_grp, Vector3(18.5, y2 - 0.22, 62.3), Vector3(22.2, 0.44, 23.8), "marble", true)
+	_add_box(et2_grp, Vector3(31.11, y2 - 0.22, 58.0), Vector3(2.98, 0.44, 15.2), "marble", true)
+	_add_box(et2_grp, Vector3(20.0, 15.15, 56.6), Vector3(24.8, 7.50, 12.2), "band_brick", true)
+	_add_box(et2_grp, Vector3(20.5, 23.56, 49.6), Vector3(18.6, 8.92, 2.8), "rubble", true)
+	_add_box(et2_grp, Vector3(19.6, y2 + 0.48, 74.02), Vector3(20.1, 0.96, 0.32), "marble", true)
+	_add_box(et2_grp, Vector3(19.6, y2 + 1.00, 74.02), Vector3(20.2, 0.08, 0.42), "marble_warm", false)
+	_add_box(et2_grp, Vector3(29.55, y2 + 0.48, 69.72), Vector3(0.30, 0.96, 8.24), "marble", true)
+	_add_box(et2_grp, Vector3(29.55, y2 + 1.00, 69.72), Vector3(0.38, 0.08, 8.22), "marble_warm", false)
+
+	# `PN-08` Pioneers Pass Brass Telegraph & Heliograph Repeater Station on South Overlook `(20.0, 19.12, 70.2)`!
+	_add_box(et2_grp, Vector3(20.0, y2 + 0.32, 70.2), Vector3(2.2, 0.60, 1.8), "basalt_plinth", true)
+	_add_cyl(et2_grp, Vector3(20.0, y2 + 3.10, 70.2), 0.12, 0.16, 5.2, 10, "timber_dark", false)
+	_add_box(et2_grp, Vector3(20.0, y2 + 5.15, 70.2), Vector3(2.4, 0.12, 0.16), "timber_warm", false)
+	for ins_x: float in [-0.95, -0.35, 0.35, 0.95]:
+		_add_cyl(et2_grp, Vector3(20.0 + ins_x, y2 + 5.32, 70.2), 0.06, 0.07, 0.22, 8, "marble", false)
+	_add_cyl(et2_grp, Vector3(20.0, y2 + 1.15, 69.6), 0.32, 0.32, 0.10, 14, "brass", false)
+	_add_orrery_rod(et2_grp, Vector3(20.0, y2 + 5.38, 70.2), Vector3(36.0, 11.2, 148.0), 0.018, "brass_dark", 6)
+
+	var ep2_c := Vector3(20.0, y2, 56.5)
+	var eatel := Node3D.new()
+	eatel.name = "HistorianTelegraphShell"
+	eatel.position = ep2_c
+	et2_grp.add_child(eatel)
+	_add_box(eatel, Vector3(0.0, 0.07, 0.0), Vector3(w2, 0.14, d2), "interior_paving", true)
+	_add_box(eatel, Vector3(0.0, h2 * 0.5, -d2 * 0.5 + wt2 * 0.5), Vector3(w2, h2, wt2), "brick", true)
+	_add_box(eatel, Vector3(-w2 * 0.5 + wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(eatel, Vector3(w2 * 0.5 - wt2 * 0.5, h2 * 0.5, 0.0), Vector3(wt2, h2, d2 - wt2 * 2.0), "brick_ochre", true)
+	_add_box(eatel, Vector3(-5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(eatel, Vector3(5.25, h2 * 0.5, d2 * 0.5 - wt2 * 0.5), Vector3(6.7, h2, wt2), "band_brick", true)
+	_add_box(eatel, Vector3(0.0, 5.35, d2 * 0.5 - wt2 * 0.5), Vector3(3.8, 2.50, wt2 - 0.02), "marble", true)
+	_add_box(eatel, Vector3(0.0, h2 + 0.24, 0.0), Vector3(w2 + 0.8, 0.48, d2 + 0.8), "marble", true)
+	_add_dome(eatel, Vector3(-4.8, h2 + 0.48, 0.0), 2.75, 2.35, "verdigris")
+	_add_dome(eatel, Vector3(4.8, h2 + 0.48, 0.0), 2.75, 2.35, "domeGold")
+	_spawn_sign_board(eatel, "Kāla-Tanti Hōḷ.", Vector3(0.0, 4.65, d2 * 0.5 + 0.14), 0.0)
+	_register_portal_door(et2_grp, "east_historian_door", "Historian & Telegraph Atelier Door", ep2_c + Vector3(0.0, 0.04, d2 * 0.5 - wt2 * 0.5), 0.0, 3.60, 3.85)
+	for esx_a: float in [-5.25, 5.25]:
+		_add_box(eatel, Vector3(esx_a, 2.75, d2 * 0.5 + 0.07), Vector3(3.1, 1.90, 0.09), "lit_window", false)
+		_add_box(eatel, Vector3(esx_a, 1.70, d2 * 0.5 + 0.18), Vector3(3.5, 0.15, 0.34), "marble", false)
+	interiors.add_bordered_rug(eatel, Vector3(0.0, 0.14, 1.5), 5.6, 4.2, 0.0, "rug_saffron")
+	interiors.build_banded_brick_hearth(eatel, Vector3(0.0, 0.14, -d2 * 0.5 + wt2 + 0.28), 0.0, h2 - 0.30, dynamic_fire_lights)
+	for ebx2: float in [-6.3, -3.4, 3.4, 6.3]:
+		interiors.build_canopy_bed(eatel, Vector3(ebx2, 0.14, -2.9), 0.0, "robe_saffron" if ebx2 < 0.0 else "robe_crimson", "silk_turquoise")
+	interiors.build_scholar_reading_table(eatel, Vector3(-4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 0)
+	interiors.build_scholar_reading_table(eatel, Vector3(4.0, 0.14, 1.7), 0.0, 2.4, 1.15, 1)
+	interiors.build_teak_almirah(eatel, Vector3(-7.45, 0.14, 1.8), PI * 0.5)
+	interiors.build_palm_almanac_shelf(eatel, Vector3(7.45, 0.14, 1.8), -PI * 0.5)
+	interiors.build_brass_chandelier(eatel, Vector3(0.0, h2 - 0.52, 0.3), 2.3, 0.65, interior_lights, 1.75, true)
+
+	var ehs_grp := Node3D.new()
+	ehs_grp.name = "EastHillsideTerraceStairs"
+	root.add_child(ehs_grp)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.8), 2.8, 22)
+	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.4), 2.6, 22)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.2), 2.8, 25)
+	_add_box(ehs_grp, Vector3(8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
+
+	walk_audit_waypoints["east_terrace_1"] = Vector3(20.5, y1 + 0.16, 69.5)
+	walk_audit_waypoints["east_terrace_2"] = Vector3(20.0, y2 + 0.16, 57.5)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
+	_spawn_placard(placards_root, "Paṭṭi-Eḻuttu & Kāla-Tanti Terraces", "East Scarp Scribe Hall, HM-13 Historian Cell & PN-08 Telegraph (+11.5 m & +19.1 m)", Vector3(20.0, 29.8, 66.0))
 
 
 # ---------------------------------------------------------------------------
@@ -785,6 +1142,9 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 			_add_box(bay_node, Vector3(0.0, 0.055, pz_f), Vector3(3.98, 0.05, 0.64), "marble_warm", false)
 			if bi == 0:
 				_spawn_sign_board(bay_node, "Gerēṭṭu Raunḍu Vanḍiraru Hōḷ.", Vector3(0.0, 5.2, wall_thick * 0.5 + 0.14), 0.0)
+			_spawn_lantern(bay_node, Vector3(-2.45, 4.35, wall_thick * 0.5 + 0.32), true)
+			_spawn_lantern(bay_node, Vector3(2.45, 4.35, wall_thick * 0.5 + 0.32), false)
+			_spawn_spire_wash_light(bay_node, Vector3(0.0, 9.8, wall_thick * 0.5 + 2.4), 2.05, 22.0)
 			# `3.38 x 4.20 m` rabbeted double doors overlap the `0.34 m` jambs & transom by `3 cm` — ZERO air/light gap!
 			_register_portal_door(grp, "orrery_door_%d" % bi, "Grand Orrery Portal", dir * (r_mid + pz_f) + Vector3(0.0, 0.05, 0.0), ang, 3.38, 4.16)
 		else:
@@ -800,6 +1160,8 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 	# Setback Meridian Roof-Gallery at `y = +52.8 m` (local `+21.50 m`): `56`-gon Annular ring (`R = 13.85 .. 20.60 m`) for watertight stair-landing seam!
 	_add_annulus_ring(grp, Vector3(0.0, 21.50, 0.0), 13.85, 20.60, 20.40, 0.60, 56, "floor_flagstone", true)
 	_add_parapet_ring_gated(grp, 21.82, 20.2, 28, 1.05, "marble", [-26.5 / 56.0 * TAU, 25.0 / 56.0 * TAU], 4.2)
+	for card_a: float in [0.0, PI * 0.5, -PI * 0.5]:
+		_spawn_lantern(grp, Vector3(sin(card_a) * 20.2, 22.88, cos(card_a) * 20.2), true)
 
 	for py_i: int in range(4):
 		var py_a: float = PI * 0.25 + PI * 0.5 * float(py_i)
@@ -810,7 +1172,7 @@ func _build_tier3_grand_orrery_rotunda(root: Node3D, people_root: Node3D, placar
 		grp.add_child(pyl)
 		_add_box(pyl, Vector3(0.0, 2.0, 0.0), Vector3(1.8, 4.0, 1.8), "marble", true)
 		_add_dome(pyl, Vector3(0.0, 4.15, 0.0), 0.72, 0.44, "ember_glow")
-		_spawn_bonfire_particles_and_light(pyl, Vector3(0.0, 4.4, 0.0), 2.8, 28.0)
+		_spawn_bonfire_particles_and_light(pyl, Vector3(0.0, 4.4, 0.0), 3.8, 36.0)
 
 	# 3-Tier Pantheon Coffered Marble & Brass Cornice (`R = 10.32 .. 17.68 m`) + Unobstructed Star-Vault Dome (`R = 10.35 m < 10.55 m` turret inner radius!)
 	_add_annulus_ring(grp, Vector3(0.0, 19.92, 0.0), 14.80, 17.68, 17.68, 0.78, 28, "marble", false)
@@ -1173,9 +1535,16 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		ocu.rotation.x = PI * 0.5
 		ocu.rotation.y = ma
 
+	for dw_i: int in range(6):
+		var dw_a: float = TAU * float(dw_i) / 6.0
+		_spawn_spire_wash_light(grp, Vector3(sin(dw_a) * 17.6, 11.2, cos(dw_a) * 17.6), 2.35, 26.0)
+
 	# Flush Summit Catwalk at `y = +77.125 m` (local `+24.0 m`, `h = 0.65` -> top `24.325 m`; `56`-gon exact seam match with `Flight 3` landing!)
 	_add_annulus_ring(grp, Vector3(0.0, 24.0, 0.0), 0.25, 14.72, 14.40, 0.65, 56, "floor_flagstone", true)
 	_add_parapet_ring_gated(grp, 24.325, 14.42, 28, 1.02, "marble", [0.0], 4.2)
+	for kp_l: int in range(8):
+		var ap_l: float = (float(kp_l) + 0.5) * TAU / 8.0
+		_spawn_lantern(grp, Vector3(sin(ap_l) * 14.42, 25.38, cos(ap_l) * 14.42), true)
 
 	# Walkable Interior Floor of the *Raja's Eye* Summit Observatory Dome Chamber (`R = 10.95 m`, raised `+3.5 cm` to `24.36 m` — zero Z-fight!)
 	_add_cyl(grp, Vector3(0.0, 24.345, 0.0), 10.95, 10.95, 0.03, 28, "wood_floor", true)
@@ -1250,6 +1619,11 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 
 	# Grand Double-Walled Ribbed Slotted Observatory Dome (`rad = 11.85 m`, `h = 13.8 m` -> apex `+96.5 m`!)
 	_build_slotted_observatory_dome(dome_shell_root, 11.85, 13.8, "verdigris", "brass")
+	for dc_i: int in range(6):
+		var dc_a: float = TAU * float(dc_i) / 6.0
+		_spawn_lantern(grp, Vector3(sin(dc_a) * 11.98, 28.22, cos(dc_a) * 11.98), false)
+		_spawn_spire_wash_light(grp, Vector3(sin(dc_a) * 14.2, 33.4, cos(dc_a) * 14.2), 2.65, 26.0, Color(1.0, 0.70, 0.32))
+	_spawn_spire_wash_light(grp, Vector3(0.0, 44.2, 0.0), 2.15, 18.0, Color(1.0, 0.76, 0.36))
 
 	# Slot the bespoke 2048x2048 PBR `rajas_eye_telescope.glb` (`RajasEyeTelescopeRoot`) onto the Dome Floor (`y_local = 24.36 m`),
 	# reparenting its `AzimuthPivot` (`+4.09 m` = `28.45 m`) into `dome_piv` and binding `AltitudePivot` + `ObjectiveTipMarker`!
@@ -1264,7 +1638,9 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 			var tel_scene := tel_doc.generate_scene(tel_st) as Node3D
 			if tel_scene != null:
 				tel_scene.name = "RajasEyeGreatRefractor"
-				tel_scene.position = Vector3(0.0, 24.36, 0.0)
+				# Sink `0.18 m` into the `0.56 m` masonry dome slab (`y_local = 24.18 m`) so the Coudé ocular (`~1.44 m` above floor)
+				# aligns dead-on with `mpfb` `peer_eyepiece` eye height while keeping `AzimuthPivot` (`-0.18 m` in `dome_piv`) seated on the pier!
+				tel_scene.position = Vector3(0.0, 24.18, 0.0)
 				grp.add_child(tel_scene)
 				var tel_rec := {
 					"id": "tel_rajas_eye",
@@ -1286,8 +1662,14 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					if strip_n.get_parent() != null:
 						strip_n.get_parent().remove_child(strip_n)
 					strip_n.free()
-				# Invisible physics colliders matching the carved Makrana marble pier plinth (`R=2.55, h=2.75`) & Coudé console (`R=0.40, h=1.42`)
-				for c_spec: Array in [[Vector3(0.0, 24.36 + 1.38, 0.0), 2.55, 2.76], [Vector3(0.0, 24.36 + 0.71, 3.85), 0.40, 1.42]]:
+				for tel_mi_n: Node in tel_scene.find_children("*", "MeshInstance3D", true, false):
+					var tel_mi := tel_mi_n as MeshInstance3D
+					tel_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var diag_t: float = tel_mi.mesh.get_aabb().size.length() if tel_mi.mesh != null else 0.0
+					tel_mi.visibility_range_end = 42.0 if diag_t < 0.90 else 260.0
+					tel_mi.visibility_range_end_margin = 5.0 if diag_t < 0.90 else 20.0
+				# Invisible physics colliders matching the carved Makrana marble pier plinth (`R=2.55, h=2.58`) & Coudé console (`R=0.31, h=1.28`)
+				for c_spec: Array in [[Vector3(0.0, 24.36 + 1.29, 0.0), 2.55, 2.58], [Vector3(0.0, 24.36 + 0.64, 3.85), 0.31, 1.28]]:
 					var sb_p := StaticBody3D.new()
 					sb_p.position = c_spec[0] as Vector3
 					sb_p.set_meta("krator_piece_record", tel_rec)
@@ -1305,7 +1687,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 					if az_piv.get_parent() != null:
 						az_piv.get_parent().remove_child(az_piv)
 					dome_piv.add_child(az_piv)
-					az_piv.position = Vector3.ZERO
+					az_piv.position = Vector3(0.0, -0.18, 0.0)
 					barrel_piv = alt_piv
 					if obj_tip != null:
 						ep_main = obj_tip
@@ -1314,7 +1696,8 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 						ep_main.name = "Eyepiece_RajasEye"
 						ep_main.position = Vector3(0.0, 0.0, -15.4)
 						barrel_piv.add_child(ep_main)
-					interiors.build_cane_mora(grp, Vector3(0.0, 24.36, 4.85))
+					# Place cane mora stool cleanly to the side (`x = -0.95`) so observers step right up to `(0.0, 77.16, 4.26)`!
+					interiors.build_cane_mora(grp, Vector3(-0.95, 24.36, 4.52))
 					loaded_rajas_glb = true
 
 	var coude_m: Node3D = grp.find_child("CoudeEyepieceMarker", true, false) as Node3D if loaded_rajas_glb else null
@@ -1345,7 +1728,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 	if coude_m == null:
 		coude_m = Node3D.new()
 		coude_m.name = "CoudeEyepieceMarker"
-		coude_m.position = Vector3(0.0, 24.36 + 1.50, 4.05)
+		coude_m.position = Vector3(0.0, 24.36 + 1.44, 4.05)
 		grp.add_child(coude_m)
 
 	# Longsong-Grade Observatory Chamber Furnishings (Ephemeris Bookcases, Star-Atlas Tables, Brass Diya Lamps & Wall-Davit Chained Chandeliers!)
@@ -1371,7 +1754,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 		"barrel_pivot": barrel_piv,
 		"eyepiece_node": ep_main,
 		"coude_marker": coude_m,
-		"walk_station_pos": Vector3(0.0, base_y + 24.38, 4.8),
+		"walk_station_pos": Vector3(0.0, base_y + 24.38, 4.28),
 		"target_kind": "visible_moons",
 		"default_az": 66.0,
 		"default_alt": 28.0,
@@ -1535,7 +1918,8 @@ func _build_secondary_telescope_turret(
 		_add_box(porch, Vector3(sx_tp * 0.68, 1.22, 0.18), Vector3(0.16, 2.44, 0.22), "timber_dark", true)
 	_add_box(porch, Vector3(0.0, 2.40, 0.18), Vector3(1.56, 0.18, 0.24), "timber_dark", false)
 	_add_box(porch, Vector3(0.0, 2.68, 0.04), Vector3(1.96, 0.16, 0.68), "marble_warm", false)
-	_spawn_lantern(porch, Vector3(-0.92, 2.05, 0.28), false)
+	_spawn_lantern(porch, Vector3(-0.92, 2.05, 0.28), true)
+	_spawn_spire_wash_light(tur, out_dir * (rad + 1.8) + Vector3(0.0, drum_h + rad * 0.6, 0.0), 1.85, 16.0)
 	# Walk-Up Brass Coudé Eyepiece Pedestal right beside the turret entrance!
 	_add_cyl(porch, Vector3(1.18, 0.50, 0.55), 0.20, 0.28, 1.00, 10, "marble", true)
 	var tur_oc := _add_cyl(porch, Vector3(1.18, 1.18, 0.65), 0.07, 0.05, 0.42, 10, "copper_tube", false)
@@ -1935,6 +2319,8 @@ func _build_aligned_helical_minarets(minarets_root: Node3D, people_root: Node3D,
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 4.05, 0.0), 3.15, 2.85, 0.45, 20, "marble_warm", false)
 		_add_dome(mgrp, Vector3(0.0, top_y_loc + 4.30, 0.0), 2.65, 2.75, str(ms["dome_mat"]))
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 7.50, 0.0), 0.05, 0.16, 1.4, 8, "brass", false)
+		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 3.68, 0.0), 0.19, 0.15, 0.34, 8, "ember_glow", false)
+		_spawn_spire_wash_light(mgrp, Vector3(0.0, top_y_loc + 3.50, 0.0), 2.45, 22.0)
 
 		_add_cyl(mgrp, Vector3(0.0, top_y_loc + 0.55, 0.0), 0.20, 0.30, 1.1, 10, "brass_dark", true)
 		var al_piv := Node3D.new()
@@ -2052,8 +2438,8 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 			c_mi.rotation.x = pitch_x
 
 		if i == 6 or i == 21:
-			_spawn_lantern(bgrp, Vector3(-1.78, ym + 1.04, zm), false)
-			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), false)
+			_spawn_lantern(bgrp, Vector3(-1.78, ym + 1.04, zm), i == 6)
+			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), i == 21)
 
 	var mi_deck := MeshInstance3D.new()
 	mi_deck.name = "SkybridgeDeck"
@@ -2608,6 +2994,7 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 	ring_tor.rings = 14
 	ring_tor.ring_segments = 6
 
+	var joinery_cache: Dictionary = {}
 	for ev: Variant in (door_rig["doors"] as Array):
 		if not (ev is Dictionary):
 			continue
@@ -2629,6 +3016,9 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 			if mi == null:
 				continue
 			mi.material_override = teak_mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 185.0
+			mi.visibility_range_end_margin = 16.0
 			# Strip flat untextured default `hardware` / `handle` / `glass` children
 			var old_ch: Array[Node] = []
 			for ch: Node in mi.get_children():
@@ -2637,12 +3027,6 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 				mi.remove_child(ch2)
 				ch2.free()
 
-			var det := Node3D.new()
-			det.name = "JimjamDoorJoinery"
-			# Counter-scale `KDoor.leaf_transform`'s `(lw, lh, lt)` so `1.0` inside `det` == `1.0` true world metre!
-			det.scale = Vector3(1.0 / lw, 1.0 / lh, 1.0 / lt)
-			mi.add_child(det)
-
 			var hinge_sgn: float = -1.0
 			if is_pair:
 				hinge_sgn = -1.0 if li == 0 else 1.0
@@ -2650,98 +3034,111 @@ func upgrade_all_doors_to_jimjam_pbr() -> void:
 				hinge_sgn = 1.0 if dsign < 0.0 else -1.0
 			var latch_sgn: float = -hinge_sgn
 
-			var stile_w: float = clampf(lw * 0.14, 0.08, 0.21)
-			var ft: float = lt + 0.028 # Stiles & rails stand 1.4 cm proud on both faces
-			var pt: float = lt + 0.012 # Recessed field panels stand 0.6 cm proud of core, 0.8 cm behind stiles
-
-			# 1. Vertical Perimeter Stiles (`-X`, `+X`) & Horizontal Cross-Rails (Top, Upper, Lock, Kick)
-			for sx_s: float in [-1.0, 1.0]:
-				_door_sub_box(det, Vector3(sx_s * (lw * 0.5 - stile_w * 0.5), 0.0, 0.0), Vector3(stile_w, lh, ft), rose_mat)
-
-			var top_rh: float = stile_w * 1.10
-			var bot_rh: float = stile_w * 1.35
-			var mid_rh: float = stile_w * 0.86
-			var in_w: float = maxf(0.12, lw - stile_w * 2.0 + 0.01)
-			var y_top_r: float = lh * 0.5 - top_rh * 0.5
-			var y_bot_r: float = -lh * 0.5 + bot_rh * 0.5
-			var y_lock_r: float = -lh * 0.08
-			var y_up_r: float = lh * 0.20
-
-			_door_sub_box(det, Vector3(0.0, y_top_r, 0.0), Vector3(in_w, top_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_bot_r, 0.0), Vector3(in_w, bot_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_lock_r, 0.0), Vector3(in_w, mid_rh, ft), rose_mat)
-			_door_sub_box(det, Vector3(0.0, y_up_r, 0.0), Vector3(in_w, mid_rh * 0.88, ft), rose_mat)
-
-			# 2. Three Coffered Panel Bays (Upper bay glazed with brass muntins on Summit Observatory doors!)
-			var bay_ranges: Array = [
-				[y_bot_r + bot_rh * 0.5 + 0.03, y_lock_r - mid_rh * 0.5 - 0.03, false],
-				[y_lock_r + mid_rh * 0.5 + 0.03, y_up_r - mid_rh * 0.44 - 0.03, false],
-				[y_up_r + mid_rh * 0.44 + 0.03, y_top_r - top_rh * 0.5 - 0.03, is_glazed],
+			var jkey: String = "%.2f|%.2f|%.2f|%d|%d|%d" % [
+				lw, lh, lt, 1 if hinge_sgn > 0.0 else 0, 1 if (is_pair and li == 0) else 0, 1 if is_glazed else 0
 			]
-			var pw_f: float = maxf(0.08, in_w - 0.07)
-			for br_v: Variant in bay_ranges:
-				var br: Array = br_v as Array
-				var by0: float = float(br[0])
-				var by1: float = float(br[1])
-				var bh_f: float = by1 - by0
-				if bh_f <= 0.08:
-					continue
-				var bcy: float = (by0 + by1) * 0.5
-				if bool(br[2]):
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, lt + 0.010), glass_mat)
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(0.026, bh_f, ft + 0.004), brass_mat)
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, 0.026, ft + 0.004), brass_mat)
-				else:
-					_door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, pt), panel_mat)
-					if lw >= 0.75 and bh_f >= 0.26:
-						var med_sz: float = minf(pw_f, bh_f) * 0.28
-						var med := _door_sub_box(det, Vector3(0.0, bcy, 0.0), Vector3(med_sz, med_sz, pt + 0.012), gilt_mat)
-						med.rotation.z = PI * 0.25
+			if not joinery_cache.has(jkey):
+				var tmp := Node3D.new()
+				var stile_w: float = clampf(lw * 0.14, 0.08, 0.21)
+				var ft: float = lt + 0.028
+				var pt: float = lt + 0.012
 
-			# 3. Center Meeting Astragal Moulding on Double Doors (`li == 0`) so center seam is 100% sealed!
-			if is_pair and li == 0:
-				_door_sub_box(det, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.068, lh, ft + 0.014), rose_mat)
-				_door_sub_box(det, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.024, lh - 0.12, ft + 0.022), brass_mat)
+				for sx_s: float in [-1.0, 1.0]:
+					_door_sub_box(tmp, Vector3(sx_s * (lw * 0.5 - stile_w * 0.5), 0.0, 0.0), Vector3(stile_w, lh, ft), rose_mat)
 
-			# 4. Wrought-Brass Strap Hinges & Rows of Brass Boss Studs
-			var strap_len: float = clampf(lw * 0.44, 0.24, 0.78)
-			var hinge_ys: Array = [-lh * 0.36, 0.0, lh * 0.36] if lh >= 2.7 else [-lh * 0.33, lh * 0.33]
-			for hy_v: Variant in hinge_ys:
-				var hy: float = float(hy_v)
-				_door_sub_box(det, Vector3(hinge_sgn * (lw * 0.5 - strap_len * 0.5), hy, 0.0), Vector3(strap_len, 0.055, ft + 0.014), brass_mat)
-				# Knuckle barrel right on hinge axis
-				_door_sub_box(det, Vector3(hinge_sgn * (lw * 0.5 - 0.018), hy, 0.0), Vector3(0.042, 0.14, ft + 0.026), gilt_mat)
+				var top_rh: float = stile_w * 1.10
+				var bot_rh: float = stile_w * 1.35
+				var mid_rh: float = stile_w * 0.86
+				var in_w: float = maxf(0.12, lw - stile_w * 2.0 + 0.01)
+				var y_top_r: float = lh * 0.5 - top_rh * 0.5
+				var y_bot_r: float = -lh * 0.5 + bot_rh * 0.5
+				var y_lock_r: float = -lh * 0.08
+				var y_up_r: float = lh * 0.20
 
-			var n_studs: int = 4 if lw >= 1.2 else 3
-			for ry_s: float in [y_top_r, y_lock_r]:
-				for si_st: int in range(n_studs):
-					var st_x: float = lerpf(-lw * 0.34, lw * 0.34, float(si_st) / float(n_studs - 1))
-					for fz_s: float in [-1.0, 1.0]:
-						var smi := MeshInstance3D.new()
-						smi.mesh = stud_sph
-						smi.position = Vector3(st_x, ry_s, fz_s * (ft * 0.5 + 0.004))
-						smi.scale = Vector3(1.0, 1.0, 0.55)
-						smi.material_override = brass_mat
-						smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						det.add_child(smi)
+				_door_sub_box(tmp, Vector3(0.0, y_top_r, 0.0), Vector3(in_w, top_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_bot_r, 0.0), Vector3(in_w, bot_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_lock_r, 0.0), Vector3(in_w, mid_rh, ft), rose_mat)
+				_door_sub_box(tmp, Vector3(0.0, y_up_r, 0.0), Vector3(in_w, mid_rh * 0.88, ft), rose_mat)
 
-			# 5. Ornate Gilt-Bronze Escutcheon Plate + Hanging Brass Ring-Knocker on both faces!
-			var hnd_x: float = latch_sgn * (lw * 0.5 - maxf(stile_w * 0.62, 0.11))
-			var hnd_y: float = y_lock_r
-			_door_sub_box(det, Vector3(hnd_x, hnd_y, 0.0), Vector3(0.095, 0.26, ft + 0.016), gilt_mat)
-			var r_sc: float = 1.15 if lh >= 3.2 else 0.78
-			for fz_r: float in [-1.0, 1.0]:
-				var rmi := MeshInstance3D.new()
-				rmi.mesh = ring_tor
-				rmi.position = Vector3(hnd_x, hnd_y - 0.035 * r_sc, fz_r * (ft * 0.5 + 0.022))
-				rmi.rotation.x = PI * 0.5
-				rmi.scale = Vector3.ONE * r_sc
-				rmi.material_override = brass_mat
-				rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				det.add_child(rmi)
+				var bay_ranges: Array = [
+					[y_bot_r + bot_rh * 0.5 + 0.03, y_lock_r - mid_rh * 0.5 - 0.03, false],
+					[y_lock_r + mid_rh * 0.5 + 0.03, y_up_r - mid_rh * 0.44 - 0.03, false],
+					[y_up_r + mid_rh * 0.44 + 0.03, y_top_r - top_rh * 0.5 - 0.03, is_glazed],
+				]
+				var pw_f: float = maxf(0.08, in_w - 0.07)
+				for br_v: Variant in bay_ranges:
+					var br: Array = br_v as Array
+					var by0: float = float(br[0])
+					var by1: float = float(br[1])
+					var bh_f: float = by1 - by0
+					if bh_f <= 0.08:
+						continue
+					var bcy: float = (by0 + by1) * 0.5
+					if bool(br[2]):
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, lt + 0.010), glass_mat)
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(0.026, bh_f, ft + 0.004), brass_mat)
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, 0.026, ft + 0.004), brass_mat)
+					else:
+						_door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(pw_f, bh_f, pt), panel_mat)
+						if lw >= 0.75 and bh_f >= 0.26:
+							var med_sz: float = minf(pw_f, bh_f) * 0.28
+							var med := _door_sub_box(tmp, Vector3(0.0, bcy, 0.0), Vector3(med_sz, med_sz, pt + 0.012), gilt_mat)
+							med.rotation.z = PI * 0.25
 
-			# Batch all ~35 joinery sub-meshes on this door leaf into 1 multi-surface ArrayMesh (~4,676 -> 134 draw calls!)
-			_batch_node_child_meshes(det, 95.0)
+				if is_pair and li == 0:
+					_door_sub_box(tmp, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.068, lh, ft + 0.014), rose_mat)
+					_door_sub_box(tmp, Vector3(latch_sgn * (lw * 0.5), 0.0, 0.0), Vector3(0.024, lh - 0.12, ft + 0.022), brass_mat)
+
+				var strap_len: float = clampf(lw * 0.44, 0.24, 0.78)
+				var hinge_ys: Array = [-lh * 0.36, 0.0, lh * 0.36] if lh >= 2.7 else [-lh * 0.33, lh * 0.33]
+				for hy_v: Variant in hinge_ys:
+					var hy: float = float(hy_v)
+					_door_sub_box(tmp, Vector3(hinge_sgn * (lw * 0.5 - strap_len * 0.5), hy, 0.0), Vector3(strap_len, 0.055, ft + 0.014), brass_mat)
+					_door_sub_box(tmp, Vector3(hinge_sgn * (lw * 0.5 - 0.018), hy, 0.0), Vector3(0.042, 0.14, ft + 0.026), gilt_mat)
+
+				var n_studs: int = 4 if lw >= 1.2 else 3
+				for ry_s: float in [y_top_r, y_lock_r]:
+					for si_st: int in range(n_studs):
+						var st_x: float = lerpf(-lw * 0.34, lw * 0.34, float(si_st) / float(n_studs - 1))
+						for fz_s: float in [-1.0, 1.0]:
+							var smi := MeshInstance3D.new()
+							smi.mesh = stud_sph
+							smi.position = Vector3(st_x, ry_s, fz_s * (ft * 0.5 + 0.004))
+							smi.scale = Vector3(1.0, 1.0, 0.55)
+							smi.material_override = brass_mat
+							tmp.add_child(smi)
+
+				var hnd_x: float = latch_sgn * (lw * 0.5 - maxf(stile_w * 0.62, 0.11))
+				var hnd_y: float = y_lock_r
+				_door_sub_box(tmp, Vector3(hnd_x, hnd_y, 0.0), Vector3(0.095, 0.26, ft + 0.016), gilt_mat)
+				var r_sc: float = 1.15 if lh >= 3.2 else 0.78
+				for fz_r: float in [-1.0, 1.0]:
+					var rmi := MeshInstance3D.new()
+					rmi.mesh = ring_tor
+					rmi.position = Vector3(hnd_x, hnd_y - 0.035 * r_sc, fz_r * (ft * 0.5 + 0.022))
+					rmi.rotation.x = PI * 0.5
+					rmi.scale = Vector3.ONE * r_sc
+					rmi.material_override = brass_mat
+					tmp.add_child(rmi)
+
+				_batch_node_child_meshes(tmp, 82.0)
+				var built_mi := tmp.get_node_or_null("CombinedJoinery") as MeshInstance3D
+				joinery_cache[jkey] = built_mi.mesh if built_mi != null else null
+				tmp.free()
+
+			var det := Node3D.new()
+			det.name = "JimjamDoorJoinery"
+			det.scale = Vector3(1.0 / lw, 1.0 / lh, 1.0 / lt)
+			var j_mesh: ArrayMesh = joinery_cache[jkey] as ArrayMesh
+			if j_mesh != null:
+				var j_mi := MeshInstance3D.new()
+				j_mi.name = "CombinedJoinery"
+				j_mi.mesh = j_mesh
+				j_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				j_mi.visibility_range_end = 82.0
+				j_mi.visibility_range_end_margin = 10.0
+				det.add_child(j_mi)
+			mi.add_child(det)
 
 
 static func _batch_node_child_meshes(container: Node3D, vis_end: float = 0.0) -> void:
@@ -2808,11 +3205,6 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	var dome_sh := citadel_root.find_child("RajasEyeDomeShell", true, false)
 	if dome_sh != null:
 		skip_roots[dome_sh.get_instance_id()] = true
-	for sp_pl in sign_plaques:
-		if sp_pl is Dictionary and sp_pl.get("node") is Node:
-			skip_roots[(sp_pl["node"] as Node).get_instance_id()] = true
-		elif sp_pl is Node:
-			skip_roots[(sp_pl as Node).get_instance_id()] = true
 
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
@@ -2830,6 +3222,12 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	for top_root: Node3D in [citadel_root, minarets_root]:
 		if top_root == null:
 			continue
+		for lt_n: Node in top_root.find_children("*", "OmniLight3D", true, false):
+			var olt := lt_n as OmniLight3D
+			olt.shadow_enabled = false
+			olt.distance_fade_enabled = true
+			olt.distance_fade_begin = 420.0
+			olt.distance_fade_length = 140.0
 		for grp_node in top_root.get_children():
 			if grp_node is Node3D:
 				_batch_static_group(grp_node as Node3D, skip_roots, unit_box, unit_cyls)
@@ -2933,7 +3331,17 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 			proto_mesh = unit_cyls["dome"] as ArrayMesh
 			local_scale = Vector3(drh.x, drh.y, drh.x)
 		else:
-			# Never touch custom ArrayMeshes (stair landings, tambour rings, slotted observatory domes, skybridges), TorusMesh, or QuadMesh!
+			# Cull small unbatched indoor details (rugs, cups, plaques) at distance while keeping stairs/vaults untouched!
+			if grp.name != "SpirePilgrimStairways" and mi.visibility_range_end <= 0.0 and not (mi.mesh is QuadMesh):
+				var long_d: float = (mi.transform * mi.mesh.get_aabb()).get_longest_axis_size()
+				if long_d <= 1.65:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 72.0
+					mi.visibility_range_end_margin = 8.0
+				elif long_d <= 5.2:
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.visibility_range_end = 135.0
+					mi.visibility_range_end_margin = 12.0
 			continue
 
 		var rel_mi := _rel_xf_to_ancestor(mi, grp)
@@ -2962,7 +3370,9 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 		var lay: int = mi.layers
 		var vis_i: int = int(round(mi.visibility_range_end))
 		var mid := mat.get_instance_id() if mat != null else 0
-		var bkey := "%d|%d|%d|%s|%d" % [sh_mode, lay, vis_i, shape_key, mid]
+		var mdim: float = maxf(local_scale.x, maxf(local_scale.y, local_scale.z))
+		var size_tier: int = 0 if mdim <= 0.72 else (1 if mdim <= 2.25 else 2)
+		var bkey := "%d|%d|%d|%d|%s|%d" % [sh_mode, lay, vis_i, size_tier, shape_key, mid]
 		if not buckets.has(bkey):
 			buckets[bkey] = {
 				"mesh": proto_mesh,
@@ -2971,6 +3381,7 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 				"lay": lay,
 				"vis_end": mi.visibility_range_end,
 				"vis_margin": mi.visibility_range_end_margin,
+				"size_tier": size_tier,
 				"xfs": [],
 			}
 			bucket_keys.append(bkey)
@@ -2992,19 +3403,38 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "InstancedArch_" + bkey2.replace("|", "_")
 		mmi.multimesh = mm
-		mmi.material_override = b["mat"] as Material
-		mmi.cast_shadow = b["sh"] as GeometryInstance3D.ShadowCastingSetting
+		var b_mat: Material = b["mat"] as Material
+		mmi.material_override = b_mat
+		var stier: int = int(b["size_tier"])
+		var is_ornament: bool = bkey2.contains("|torus_") or bkey2.contains("|sphere|")
+		var is_emissive: bool = (b_mat is StandardMaterial3D and (b_mat as StandardMaterial3D).emission_enabled) or b_mat is ShaderMaterial and (b_mat == _lit_or_stained_check(b_mat))
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (is_ornament or stier < 2 or is_emissive) else (b["sh"] as GeometryInstance3D.ShadowCastingSetting)
 		mmi.layers = int(b["lay"])
 		var ve: float = float(b["vis_end"])
 		if ve > 0.0:
 			mmi.visibility_range_end = ve
 			mmi.visibility_range_end_margin = float(b["vis_margin"])
+		elif not is_emissive:
+			if stier == 0:
+				mmi.visibility_range_end = 56.0
+				mmi.visibility_range_end_margin = 6.0
+			elif is_ornament or stier == 1:
+				mmi.visibility_range_end = 115.0
+				mmi.visibility_range_end_margin = 10.0
 		grp.add_child(mmi)
 
 	for old_mi in to_remove:
 		if old_mi.get_parent() != null:
 			old_mi.get_parent().remove_child(old_mi)
 		old_mi.free()
+
+
+static func _lit_or_stained_check(m: Material) -> Material:
+	if m is ShaderMaterial:
+		var sm := m as ShaderMaterial
+		if sm.get_shader_parameter("night_glow") != null or sm.get_shader_parameter("back_glow") != null:
+			return m
+	return null
 
 
 static func _door_sub_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> MeshInstance3D:
@@ -3015,6 +3445,8 @@ static func _door_sub_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Materi
 	mi.position = pos
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 90.0
+	mi.visibility_range_end_margin = 8.0
 	parent.add_child(mi)
 	return mi
 
@@ -3038,6 +3470,18 @@ func _spawn_lantern(parent: Node3D, pos: Vector3, cast_omni: bool) -> void:
 		ol.visible = false
 		ln.add_child(ol)
 		dynamic_fire_lights.append({"light": ol, "base_energy": 1.85, "phase": float(dynamic_fire_lights.size()) * 0.9, "always_on": false})
+
+
+func _spawn_spire_wash_light(parent: Node3D, pos: Vector3, energy: float, lrange: float, col: Color = Color(1.0, 0.65, 0.27)) -> void:
+	var ol := OmniLight3D.new()
+	ol.position = pos
+	ol.light_color = col
+	ol.omni_range = lrange
+	ol.omni_attenuation = 1.18
+	ol.light_energy = 0.0
+	ol.visible = false
+	parent.add_child(ol)
+	dynamic_fire_lights.append({"light": ol, "base_energy": energy, "phase": float(dynamic_fire_lights.size()) * 0.85, "always_on": false})
 
 
 func _spawn_bonfire_particles_and_light(parent: Node3D, pos: Vector3, energy: float, lrange: float) -> void:

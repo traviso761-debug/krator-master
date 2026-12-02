@@ -1,0 +1,1192 @@
+"""Godot-Native Fellgangs (*West Rift, Blakhed, Wildcat & Kradz*) Expansion Builder (`fellgangs_native.py`).
+
+Expands `fellgangs` from 8 -> 12 symmetric `mpfb_male` + `mpfb_female` tiers:
+  - Preserves all 8 existing `peoples.json` tiers (`fg_*`, `fell_*` merged from `kit.json` via `KCharNativeKits.merge_kit`)
+  - Compiles 4 new bespoke Godot-native v2 1K PBR + `UV2` beveled M+F tiers (`4 x 6 x 2 = 48` garments, `fgn_{m,f}_*`):
+      9. `rift_cable_winchman`     — West-Rift Cable-Haul Winchman & Brake-Rigger (`fg_stairman_rope_gin_hook`)
+     10. `roadsign_buckler_reiver` — Highway-Sign Plaid & Spiked-Targe Reiver (`msh_fell_lochaber_axe` + `msh_fell_slate_targe`)
+     11. `blakhed_peat_burner`     — Blakhed Turf-Kiln Peat-Burner & Charcoalier (`fg_slate_splitting_maul_crook`)
+     12. `kradz_deep_lamp_warden`  — Kradz Deep-Karst Glow-Lamp & Chitin Warden (`msh_fell_icecutter_war_pick` + `fg_kradz_fungus_lamp_and_map`)
+  - Emits isolated manifest `godot/tools/godot_native_garments/out/fellgangs_manifest.json` (`0` files in `core/charactermodels/`).
+
+Run standalone from repo root:
+    python -u godot/tools/godot_native_garments/fellgangs_native.py
+"""
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+from contextlib import contextmanager
+import copy
+import gc
+import json
+import math
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+from PIL import Image
+from scipy.spatial import cKDTree
+
+HERE = Path(__file__).resolve().parent
+GODOT_DIR = HERE.parents[1]
+REPO_ROOT = GODOT_DIR.parent
+CHAR_TOOLS = REPO_ROOT / "core" / "charactermodels" / "tools"
+PATTERNS_ROOT = REPO_ROOT / "core" / "materials" / "patterns"
+GODOT_CHAR_DIR = GODOT_DIR / "data" / "characters"
+
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+if str(CHAR_TOOLS) not in sys.path:
+    sys.path.insert(0, str(CHAR_TOOLS))
+
+import compiler as _compiler
+from compiler import (
+    compile_godot_garment,
+    register_palette,
+    write_culture_manifest,
+)
+from garments import core
+from garments import paint as paint_mod
+from garments.core import Part, J, L, R, set_body, spine_at, first_hit, head_frame, frame
+from garments.paint import P, B, PN, WOOL, COTTON, leathery
+from garments.types.torso import torso_tube, stand_collar, collar_disc, band, cape
+from garments.types.limbs import limb_tube, sleeve, trousers, full_gloves
+from garments.types.footwear import boots
+from garments.types.headgear import head_landmarks_exact, brim, horn
+from garments.types.accoutrements import blob, tube as _acc_tube, rosette
+from garments.types import plate_forge as pf
+
+BACK_DIR = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+
+
+def tube(name: str, path: Sequence[Any], r: Any, paint: Any, n: int = 8, rigid_joint: Optional[str] = None) -> Part:
+    if isinstance(r, (list, tuple)):
+        pts = np.asarray(path, dtype=np.float64)
+        r0, r1 = float(r[0]), float(r[-1])
+        d0 = pts[1] - pts[0]
+        d0 /= max(float(np.linalg.norm(d0)), 1e-9)
+        d1 = pts[-1] - pts[-2]
+        d1 /= max(float(np.linalg.norm(d1)), 1e-9)
+        body_part = horn(name, pts, r0, r1, paint, n=n, rows=max(5, len(pts) * 2), rigid_joint=rigid_joint)
+        Q_body = body_part.P
+        c_top = pts[0] - d0 * (r0 * 0.06)
+        c_bot = pts[-1] + d1 * (r1 * 0.06)
+        Q_cap = np.concatenate([
+            [c_top + (Q_body[0] - pts[0]) * 0.02, c_top + (Q_body[0] - pts[0]) * 0.94],
+            Q_body,
+            [c_bot + (Q_body[-1] - pts[-1]) * 0.94, c_bot + (Q_body[-1] - pts[-1]) * 0.02],
+        ], axis=0)
+        return Part(name, Q_cap, True, ["body"] * len(Q_cap), paint, rigid_joint=rigid_joint)
+    return _acc_tube(name, path, float(r), paint, n=n, rigid_joint=rigid_joint)
+
+
+# ===========================================================================================================
+# 1. FELLGANGS PALETTE & ON-DISK PATTERN SHEETS (`patterns/fellgang/*`, `patterns/free-clans/*`)
+# ===========================================================================================================
+FGN_PALETTE_HEX = {
+    "fgn_road_ochre":     "#d89a28",
+    "fgn_road_black":     "#1e1d1c",
+    "fgn_sign_red":       "#a83224",
+    "fgn_falu_red":       "#862c22",
+    "fgn_fir_green":      "#2e4534",
+    "fgn_slate_wool":     "#4b5660",
+    "fgn_slate_dark":     "#2c343c",
+    "fgn_peat_umber":     "#4b3628",
+    "fgn_turf_soot":      "#241d19",
+    "fgn_daub_ochre":     "#9c7d58",
+    "fgn_beaten_copper":  "#b8683c",
+    "fgn_verdigris":      "#4f7d69",
+    "fgn_bog_iron":       "#44474d",
+    "fgn_tyre_black":     "#222326",
+    "fgn_hemp_rope":      "#a88f64",
+    "fgn_pigskin":        "#76533a",
+    "fgn_karst_chitin":   "#d4cfc2",
+    "fgn_karst_slate":    "#596f8e",
+    "fgn_fungus_cyan":    "#4ee8df",
+    "fgn_ember_ash":      "#cf6828",
+}
+
+FGN_PATTERNS = {
+    "fgn_roadsign_plaid": "fellgang/roadsign-plaid-salvage",
+    "fgn_daub":           "fellgang/daub",
+    "fgn_falu_check":     "free-clans/falu-fir-check",
+    "fgn_hazard":         "port/hazard",
+    "fgn_rivet_patch":    "bandits/shipbreaker-riveted-patchwork",
+}
+_FGN_MOTIF_CACHE: Dict[str, np.ndarray] = {}
+
+
+def _lfs_real(p: Path) -> Optional[Path]:
+    if not p.exists():
+        return None
+    rp = paint_mod._resolve_lfs(p)
+    if rp.is_file() and rp.stat().st_size >= 512:
+        return rp
+    return None
+
+
+def verify_fgn_patterns() -> None:
+    for k, rel in FGN_PATTERNS.items():
+        rp = _lfs_real(PATTERNS_ROOT / rel / "albedo.jpg") or _lfs_real(PATTERNS_ROOT / rel / "albedo.png")
+        if rp is None or rp.stat().st_size < 1024:
+            raise FileNotFoundError(f"Missing Fellgang pattern sheet for {k}: {PATTERNS_ROOT / rel}")
+
+
+def _sample_fgn_motif(key: str, w: int, h: int, fg: Any, bg: Any, aspect: float = 1.0, blend: float = 0.24) -> np.ndarray:
+    if key not in _FGN_MOTIF_CACHE:
+        rel = FGN_PATTERNS[key]
+        ap = _lfs_real(PATTERNS_ROOT / rel / "albedo.jpg") or _lfs_real(PATTERNS_ROOT / rel / "albedo.png")
+        assert ap is not None
+        px = np.asarray(Image.open(ap).convert("RGB"), dtype=np.float32) / 255.0
+        _FGN_MOTIF_CACHE[key] = np.power(np.clip(px, 0.0, 1.0), 2.2)
+    src = _FGN_MOTIF_CACHE[key]
+    H, W = max(int(h), 1), max(int(w), 1)
+    sh, sw = src.shape[:2]
+    rx = max(1.0, round(max(aspect, 0.5) * 1.5))
+    ry = max(1.0, round(1.5 / max(aspect, 0.5)))
+    yy = ((np.linspace(0.0, ry, H, endpoint=False) % 1.0) * sh).astype(int) % sh
+    xx = ((np.linspace(0.0, rx, W, endpoint=False) % 1.0) * sw).astype(int) % sw
+    samp = src[np.ix_(yy, xx)].astype(np.float64)
+    lum = 0.299 * samp[..., 0] + 0.587 * samp[..., 1] + 0.114 * samp[..., 2]
+    p10, p90 = float(np.percentile(lum, 10)), float(np.percentile(lum, 90))
+    t = np.clip((lum - p10) / max(p90 - p10, 0.06), 0.0, 1.0)[..., None]
+    pal = np.asarray(bg)[None, None, :] * (1.0 - t) + np.asarray(fg)[None, None, :] * t
+    return np.clip((1.0 - blend) * samp + blend * pal, 0.0, 1.0)
+
+
+@contextmanager
+def fgn_motif_scope():
+    verify_fgn_patterns()
+    register_palette(FGN_PALETTE_HEX)
+    orig_motif = paint_mod.motif
+
+    def _wrapped(style, w, h, fg, bg, aspect=1.0):
+        base = style.split(":")[0] if isinstance(style, str) else ""
+        if base in FGN_PATTERNS:
+            return _sample_fgn_motif(base, w, h, fg, bg, aspect=aspect)
+        return orig_motif(style, w, h, fg, bg, aspect=aspect)
+
+    paint_mod.motif = _wrapped
+    try:
+        yield
+    finally:
+        paint_mod.motif = orig_motif
+
+
+# ===========================================================================================================
+# 2. GEOMETRY & LAYER-AUDIT CONFORMANCE HELPERS
+# ===========================================================================================================
+def _flat(items: Sequence[Any]) -> List[Part]:
+    out: List[Part] = []
+    for it in items:
+        if it is None:
+            continue
+        if isinstance(it, (list, tuple)):
+            out.extend(_flat(it))
+        else:
+            out.append(it)
+    return out
+
+
+def _tag_pbr(parts_or_part: Any, **pbr_kwargs: Any) -> Any:
+    for pt in _flat([parts_or_part]):
+        cur = dict(getattr(pt, "pbr", None) or {})
+        cur.update(pbr_kwargs)
+        pt.pbr = cur
+    return parts_or_part
+
+
+def _dense_surface_pts(host_parts: Any) -> Optional[np.ndarray]:
+    chunks = []
+    for hp in _flat([host_parts]):
+        if getattr(hp, "P", None) is None or hp.P.ndim != 3:
+            continue
+        Pg = hp.P
+        Pw = np.concatenate([Pg, Pg[:, :1]], axis=1) if getattr(hp, "closed", False) else Pg
+        chunks.append(Pg.reshape(-1, 3))
+        if Pw.shape[1] >= 2:
+            for uc in (0.25, 0.50, 0.75):
+                chunks.append(((1.0 - uc) * Pw[:, :-1] + uc * Pw[:, 1:]).reshape(-1, 3))
+        if Pw.shape[0] >= 2:
+            for ur in (0.25, 0.50, 0.75):
+                Pr = (1.0 - ur) * Pw[:-1] + ur * Pw[1:]
+                chunks.append(Pr[:, :-1].reshape(-1, 3) if getattr(hp, "closed", False) else Pr.reshape(-1, 3))
+                if Pr.shape[1] >= 2:
+                    chunks.append((0.5 * (Pr[:, :-1] + Pr[:, 1:])).reshape(-1, 3))
+    return np.vstack(chunks) if chunks else None
+
+
+def _pre_expand_trunk_for_sleeves(trunk_pt: Part, slv_parts: Sequence[Part]) -> None:
+    if not slv_parts or trunk_pt is None:
+        return
+    SHOULDER, TOP = core.SHOULDER, core.TOP
+    x_sh_piv = abs(float(J("LeftArm")[0]))
+    n_ang = 72
+    ang_grid = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+    R_t = trunk_pt.P.shape[0]
+    zs_t = np.array([float(trunk_pt.P[r, :, 2].mean()) for r in range(R_t)])
+    order_z = np.argsort(zs_t)
+    zs_s = zs_t[order_z]
+    r_prof = np.zeros((R_t, n_ang), dtype=np.float64)
+    xmax_s = np.zeros(R_t, dtype=np.float64)
+    for idx_r, r in enumerate(order_z):
+        c2 = spine_at(zs_s[idx_r])[:2]
+        dx = trunk_pt.P[r, :, 0] - c2[0]
+        dy = trunk_pt.P[r, :, 1] - c2[1]
+        rr = np.hypot(dx, dy)
+        aa = np.mod(np.arctan2(dx, dy), 2.0 * math.pi)
+        ord_a = np.argsort(aa)
+        aa_ext = np.concatenate([aa[ord_a] - 2.0 * math.pi, aa[ord_a], aa[ord_a] + 2.0 * math.pi])
+        rr_ext = np.tile(rr[ord_a], 3)
+        r_prof[idx_r] = np.interp(ang_grid, aa_ext, rr_ext)
+        xmax_s[idx_r] = float(np.abs(trunk_pt.P[r, :, 0]).max())
+
+    def _eval_r(pz: float, ang: float) -> float:
+        z_cl = float(np.clip(pz, zs_s[0], zs_s[-1]))
+        i_hi = int(np.searchsorted(zs_s, z_cl, side="right"))
+        i_lo = max(0, min(len(zs_s) - 1, i_hi - 1))
+        i_hi = max(0, min(len(zs_s) - 1, i_hi))
+        tz = 0.0 if i_lo == i_hi else (z_cl - zs_s[i_lo]) / max(zs_s[i_hi] - zs_s[i_lo], 1e-9)
+        a_f = (float(ang) % (2.0 * math.pi)) / (2.0 * math.pi) * n_ang
+        j0 = int(math.floor(a_f)) % n_ang
+        j1 = (j0 + 1) % n_ang
+        ta = a_f - math.floor(a_f)
+        r0 = (1.0 - ta) * r_prof[i_lo, j0] + ta * r_prof[i_lo, j1]
+        r1 = (1.0 - ta) * r_prof[i_hi, j0] + ta * r_prof[i_hi, j1]
+        return (1.0 - tz) * r0 + tz * r1
+
+    for sp in slv_parts:
+        if sp.P.shape[0] < 1:
+            continue
+        for c_i in range(sp.P.shape[1]):
+            px, py, pz = float(sp.P[0, c_i, 0]), float(sp.P[0, c_i, 1]), float(sp.P[0, c_i, 2])
+            ax = abs(px)
+            if ax < x_sh_piv + 0.008 and pz >= SHOULDER - 0.045:
+                c2 = spine_at(min(pz, TOP))[:2]
+                dx, dy = px - c2[0], py - c2[1]
+                r_cur = math.hypot(dx, dy)
+                ang = math.atan2(dx, dy) % (2.0 * math.pi)
+                r_lim = _eval_r(min(pz, float(zs_s[-1])), ang) - 0.0058
+                if r_cur > r_lim > 0.04 and r_cur > 1e-6:
+                    sp.P[0, c_i, 1] = c2[1] + dy * (r_lim / r_cur)
+                if abs(dy) < 0.064:
+                    valid_zm = zs_s[xmax_s >= ax - 0.005]
+                    if len(valid_zm):
+                        z_roof_m = float(valid_zm.max()) - 0.0048
+                        if pz > z_roof_m:
+                            sp.P[0, c_i, 2] = z_roof_m
+
+    chunks_s = []
+    for sp in slv_parts:
+        if sp.P.shape[0] < 2:
+            continue
+        P_top = sp.P[:min(5, sp.P.shape[0])]
+        P_w = np.concatenate([P_top, P_top[:, :1]], axis=1)
+        chunks_s.extend([P_top.reshape(-1, 3), (0.5 * (P_w[:, :-1] + P_w[:, 1:])).reshape(-1, 3)])
+        for ur_s in (0.25, 0.50, 0.75):
+            Pr_s = (1.0 - ur_s) * P_w[:-1] + ur_s * P_w[1:]
+            chunks_s.append(Pr_s[:, :-1].reshape(-1, 3))
+            chunks_s.append((0.5 * (Pr_s[:, :-1] + Pr_s[:, 1:])).reshape(-1, 3))
+    if not chunks_s:
+        return
+    slv_root_pts = np.vstack(chunks_s)
+    slv_med = slv_root_pts[(np.abs(slv_root_pts[:, 0]) <= 0.295) & (slv_root_pts[:, 2] >= SHOULDER - 0.095)]
+    if len(slv_med):
+        slv_tree = cKDTree(slv_med)
+        for r_m_i in range(trunk_pt.P.shape[0]):
+            for c_m_i in range(trunk_pt.P.shape[1]):
+                mp_pt = trunk_pt.P[r_m_i, c_m_i]
+                if abs(float(mp_pt[0])) >= 0.085 and float(mp_pt[2]) >= SHOULDER - 0.090:
+                    d_s, idx_s = slv_tree.query(mp_pt)
+                    if float(d_s) < 0.042:
+                        sp_v = slv_med[int(idx_s)]
+                        c2 = spine_at(min(float(mp_pt[2]), TOP))[:2]
+                        dx_m, dy_m = float(mp_pt[0] - c2[0]), float(mp_pt[1] - c2[1])
+                        r_m_cur = math.hypot(dx_m, dy_m)
+                        r_s_cur = math.hypot(float(sp_v[0] - c2[0]), float(sp_v[1] - c2[1]))
+                        if r_m_cur < r_s_cur + 0.0130 and r_m_cur > 1e-6:
+                            scale_m = (r_s_cur + 0.0130) / r_m_cur
+                            trunk_pt.P[r_m_i, c_m_i, 0] = c2[0] + dx_m * scale_m
+                            trunk_pt.P[r_m_i, c_m_i, 1] = c2[1] + dy_m * scale_m
+                        if abs(dy_m) < 0.078 and float(mp_pt[2]) < float(sp_v[2]) + 0.0090:
+                            trunk_pt.P[r_m_i, c_m_i, 2] = float(sp_v[2]) + 0.0090
+
+
+def _tapered_sleeves(gid: str, paint: Any, ease: float = 0.016, ease_end: float = 0.0078, f_end: float = 0.84) -> List[Part]:
+    out = []
+    for s in (L, R):
+        a, e, h = J(s + "Arm"), J(s + "ForeArm"), J(s + "Hand")
+        path = [a, e, e + (h - e) * f_end] if f_end > 0.52 else [a, a + (e - a) * (f_end / 0.50)]
+        out.append(limb_tube(
+            f"{gid}_slv_{s[0]}", None, None, ease, paint, n=28, rows=14,
+            ease_end=ease_end, start_back=0.055, path=path, bvh=core.BVH_A,
+            rmax=0.135, role="sleeve", side=s[0],
+        ))
+    return out
+
+
+def _proud_shawl(name: str, width: float, paint: Any, host_parts: Any, drop: float = 0.088, scallop: float = 0.0, clearance: float = 0.0098) -> Part:
+    sh = collar_disc(name, min(float(width), 0.120), paint, drop=min(float(drop), 0.100), rows=9, n=52, scallop=scallop, ease=0.022)
+    sh.P[0, :, 2] += 0.006
+    sh.P[1, :, 2] += 0.003
+    R_s, C_s = sh.P.shape[:2]
+    x_acromion = abs(float(J("LeftArm")[0])) - 0.006
+    for r_i in range(R_s):
+        u_r = r_i / float(max(R_s - 1, 1))
+        x_cap = 0.092 + (x_acromion - 0.092) * (u_r ** 0.75)
+        for c_i in range(C_s):
+            px, py, pz = float(sh.P[r_i, c_i, 0]), float(sh.P[r_i, c_i, 1]), float(sh.P[r_i, c_i, 2])
+            if abs(px) > x_cap:
+                sh.P[r_i, c_i, 0] = math.copysign(x_cap, px)
+                c2_cl = spine_at(min(pz, core.TOP))[:2]
+                if abs(py - float(c2_cl[1])) <= 0.065 and pz >= core.SHOULDER - 0.035:
+                    ro = np.array([sh.P[r_i, c_i, 0], py, core.TOP + 0.12])
+                    hd = first_hit(ro, np.array([0.0, 0.0, -1.0]), maxd=0.28, bvh=core.BVH_T)
+                    if hd is not None:
+                        sh.P[r_i, c_i, 2] = (core.TOP + 0.12 - float(hd)) + 0.022
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf):
+        surf = surf[np.abs(surf[:, 0]) <= abs(float(J("LeftArm")[0])) + 0.040]
+    if surf is not None and len(surf) >= 16:
+        tree = cKDTree(surf)
+        for r_i in range(R_s):
+            clr = clearance + 0.0020 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+            for c_i in range(C_s):
+                px, py, pz = float(sh.P[r_i, c_i, 0]), float(sh.P[r_i, c_i, 1]), float(sh.P[r_i, c_i, 2])
+                c2 = spine_at(min(pz, core.TOP))[:2]
+                c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.024)], dtype=np.float64)
+                v_out = sh.P[r_i, c_i] - c_ref
+                L_out = float(np.linalg.norm(v_out))
+                req_L = L_out
+                if L_out > 1e-6:
+                    u_out = v_out / L_out
+                    d_nn, i_nn = tree.query(sh.P[r_i, c_i], k=min(48, len(surf)))
+                    nb = surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.11]]
+                    if len(nb):
+                        nb_v = nb - c_ref[None, :]
+                        nb_L = np.linalg.norm(nb_v, axis=1)
+                        ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.38)
+                        if ok.any():
+                            req_L = max(req_L, float((nb_v[ok] @ u_out).max()) + clr)
+                if req_L > L_out and L_out > 1e-6:
+                    sh.P[r_i, c_i] = c_ref + (v_out / L_out) * req_L
+                px2, py2, pz2 = float(sh.P[r_i, c_i, 0]), float(sh.P[r_i, c_i, 1]), float(sh.P[r_i, c_i, 2])
+                if pz2 < core.TOP - 0.018:
+                    dx, dy = px2 - float(c2[0]), py2 - float(c2[1])
+                    rc = math.hypot(dx, dy)
+                    if rc > 1e-6:
+                        u_xy = np.array([dx / rc, dy / rc])
+                        z_m = np.abs(surf[:, 2] - pz2) <= 0.022
+                        if z_m.any():
+                            tv = surf[z_m]
+                            tv_d = tv[:, :2] - c2[None, :]
+                            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                            sec = (tv_d @ u_xy) / np.maximum(tv_r, 1e-6) >= math.cos(0.32)
+                            if sec.any():
+                                r_req = float(tv_r[sec].max()) + clr
+                                if rc < r_req:
+                                    sh.P[r_i, c_i, 0] = c2[0] + u_xy[0] * r_req
+                                    sh.P[r_i, c_i, 1] = c2[1] + u_xy[1] * r_req
+        sh.no_conform = True
+    sh.role = "band"
+    return sh
+
+
+def _proud_crossed_sash(name: str, paint: Any, host_parts: Any, width: float = 0.056, clearance: float = 0.0098) -> Part:
+    s = band(name, core.WAIST - 0.024, core.SHOULDER + 0.015, width, 0.032, paint, high=math.pi * 0.45, rows=7, n=64)
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf):
+        surf = surf[np.abs(surf[:, 0]) <= abs(float(J("LeftArm")[0])) + 0.040]
+    if surf is not None and len(surf) >= 16:
+        tree = cKDTree(surf)
+        R_s, C_s = s.P.shape[:2]
+        for r_i in range(R_s):
+            clr = clearance + 0.0022 * math.sin(math.pi * r_i / max(R_s - 1, 1))
+            for c_i in range(C_s):
+                px, py, pz = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+                u_sh = min(1.0, max(0.0, (pz - core.WAIST) / max(0.05, (core.TOP - 0.04) - core.WAIST)))
+                x_lim = (1.0 - u_sh) * 0.144 + u_sh * 0.104
+                if abs(px) > x_lim:
+                    px = math.copysign(x_lim, px)
+                    s.P[r_i, c_i, 0] = px
+                c2 = spine_at(min(pz, core.TOP))[:2]
+                c_ref = np.array([c2[0], c2[1], min(pz, core.SHOULDER - 0.020)], dtype=np.float64)
+                v_out = s.P[r_i, c_i] - c_ref
+                L_out = float(np.linalg.norm(v_out))
+                if L_out > 1e-6:
+                    u_out = v_out / L_out
+                    d_nn, i_nn = tree.query(s.P[r_i, c_i], k=min(48, len(surf)))
+                    nb = surf[np.atleast_1d(i_nn)[np.atleast_1d(d_nn) <= 0.085]]
+                    if len(nb):
+                        nb_v = nb - c_ref[None, :]
+                        nb_L = np.linalg.norm(nb_v, axis=1)
+                        ok = ((nb_v @ u_out) / np.maximum(nb_L, 1e-6)) >= math.cos(0.42)
+                        if ok.any():
+                            proj = float((nb_v[ok] @ u_out).max())
+                            s.P[r_i, c_i] = c_ref + u_out * (proj + clr)
+                px2, py2, pz2 = float(s.P[r_i, c_i, 0]), float(s.P[r_i, c_i, 1]), float(s.P[r_i, c_i, 2])
+                if pz2 < core.TOP - 0.025:
+                    dx, dy = px2 - float(c2[0]), py2 - float(c2[1])
+                    rc = math.hypot(dx, dy)
+                    if rc > 1e-6:
+                        u_xy = np.array([dx / rc, dy / rc])
+                        z_m = np.abs(surf[:, 2] - pz2) <= 0.020
+                        if z_m.any():
+                            tv = surf[z_m]
+                            tv_d = tv[:, :2] - c2[None, :]
+                            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+                            sec = (tv_d @ u_xy) / np.maximum(tv_r, 1e-6) >= math.cos(0.30)
+                            if sec.any():
+                                r_req = float(tv_r[sec].max()) + clr
+                                if rc < r_req:
+                                    s.P[r_i, c_i, 0] = c2[0] + u_xy[0] * r_req
+                                    s.P[r_i, c_i, 1] = c2[1] + u_xy[1] * r_req
+        s.no_conform = True
+    s.role = "band"
+    return s
+
+
+def _proud_belt(name: str, z_bot: float, z_top: float, paint: Any, host_parts: Any, clearance: float = 0.0094) -> Part:
+    z0, z1 = max(float(z_bot), float(z_top)), min(float(z_bot), float(z_top))
+    b_pt = torso_tube(name, z0, z1, 0.035, paint, n=52, rows=7, hull_from=z0, role="band")
+    surf = _dense_surface_pts(host_parts)
+    if surf is not None and len(surf) >= 16:
+        R_b, C_b = b_pt.P.shape[:2]
+        for r_i in range(R_b):
+            pz = float(np.median(b_pt.P[r_i, :, 2]))
+            b_pt.P[r_i, :, 2] = pz
+            bolster = 0.0022 * math.sin(math.pi * r_i / max(R_b - 1, 1))
+            c2 = spine_at(min(pz, core.TOP))[:2]
+            z_m = np.abs(surf[:, 2] - pz) <= 0.024
+            tv = surf[z_m] if z_m.any() else surf
+            tv_d = tv[:, :2] - c2[None, :]
+            tv_r = np.hypot(tv_d[:, 0], tv_d[:, 1])
+            for c_i in range(C_b):
+                dx = float(b_pt.P[r_i, c_i, 0] - c2[0])
+                dy = float(b_pt.P[r_i, c_i, 1] - c2[1])
+                rc = math.hypot(dx, dy)
+                if rc > 1e-6:
+                    u_dir = np.array([dx / rc, dy / rc])
+                    sec = (tv_d @ u_dir) / np.maximum(tv_r, 1e-6) >= math.cos(0.32)
+                    if sec.any():
+                        r_req = float(tv_r[sec].max()) + clearance + bolster
+                        b_pt.P[r_i, c_i, 0] = c2[0] + u_dir[0] * r_req
+                        b_pt.P[r_i, c_i, 1] = c2[1] + u_dir[1] * r_req
+        b_pt.no_conform = True
+    b_pt.role = "band"
+    return b_pt
+
+
+def _centerline_disc(name: str, z_pos: float, radius: float, paint: Any, host_parts: Any, x_off: float = 0.0) -> Part:
+    surf = _dense_surface_pts(host_parts)
+    c2 = spine_at(min(float(z_pos), core.TOP))[:2]
+    tx = float(c2[0]) + float(x_off)
+    y_front = -0.140
+    if surf is not None and len(surf):
+        m = (np.abs(surf[:, 0] - tx) <= 0.016) & (np.abs(surf[:, 2] - float(z_pos)) <= 0.020) & (surf[:, 1] < -0.03)
+        if not m.any():
+            m = (np.abs(surf[:, 0] - tx) <= 0.028) & (np.abs(surf[:, 2] - float(z_pos)) <= 0.028) & (surf[:, 1] < -0.03)
+        if m.any():
+            y_front = float(np.percentile(surf[m, 1], 8))
+    n_out = np.array([float(x_off) * 1.8, -1.0, 0.0], dtype=np.float64)
+    n_out /= np.linalg.norm(n_out)
+    side_v = np.cross(np.array([0.0, 0.0, 1.0]), n_out)
+    side_v /= np.linalg.norm(side_v)
+    p_ctr = np.array([tx, y_front - 0.0040, float(z_pos)], dtype=np.float64)
+    pt = rosette(name, p_ctr, n_out, side_v, float(radius), paint, n=16, thick=0.011)
+    pt.role = "band"
+    pt.no_conform = True
+    return pt
+
+
+def _sealed_gloves(gid: str, cuff_paint: Any, hand_paint: Any, finger_paint: Any = None, f0: float = 0.44, ease: float = 0.0155) -> List[Part]:
+    raw = list(full_gloves(gid, cuff_paint, hand_paint, finger_paint=finger_paint, f0=f0, ease=ease))
+    pts = []
+    for pt in raw:
+        nm = getattr(pt, "name", "")
+        if "_cuff_" in nm:
+            side = L if nm.endswith("_L") else R
+            c28 = sleeve(nm, side, cuff_paint or hand_paint, f0=f0, f1=1.00, ease=ease, flare=0.004, rows=9, n=28)
+            c28.role = "cuff"
+            c28.side = side[0]
+            R_c = c28.P.shape[0]
+            for r_i in range(R_c):
+                ctr = c28.P[r_i].mean(axis=0)
+                d = c28.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                if r_i == R_c - 1:
+                    c28.P[r_i] = ctr + d * 0.58
+                elif r_i == R_c - 2:
+                    c28.P[r_i] = ctr + d * ((nrm + 0.0038) / np.maximum(nrm, 1e-6))
+                elif r_i == 0:
+                    c28.P[r_i] = ctr + d * ((nrm + 0.0080) / np.maximum(nrm, 1e-6))
+                else:
+                    c28.P[r_i] = ctr + d * ((nrm + 0.0073) / np.maximum(nrm, 1e-6))
+            pts.append(c28)
+        elif "_palm_" in nm:
+            for r_i in (0, 1, 2):
+                ctr = pt.P[r_i].mean(axis=0)
+                d = pt.P[r_i] - ctr
+                nrm = np.linalg.norm(d, axis=1, keepdims=True)
+                pt.P[r_i] = ctr + d * ((nrm + 0.0040) / np.maximum(nrm, 1e-6))
+            pts.append(pt)
+        else:
+            pts.append(pt)
+    return pts
+
+
+def _tucked_trousers(gid: str, paint: Any, ease: float = 0.012, ease_end: float = 0.0078, bag: float = 0.006) -> List[Part]:
+    pts = list(trousers(gid, paint, ease=ease, ease_end=ease_end, cuff=core.ANKLE + 0.026, bag=bag))
+    if pts and pts[0].P.ndim == 3 and pts[0].P.shape[0] >= 2:
+        pts[0].P[0, :, 2] = np.maximum(pts[0].P[0, :, 2], core.WAIST + 0.020)
+    return pts
+
+
+def _welt_boots(gid: str, sole_paint: Any, shaft_paint: Any, cuff_paint: Any = None, top: float = 0.36, ease_top: float = 0.0090) -> List[Part]:
+    bt = list(boots(f"{gid}_ft", sole_paint, shaft_paint, top=top, ease_top=ease_top, cuff_paint=cuff_paint))
+    for pt in bt:
+        if getattr(pt, "P", None) is not None:
+            pt.P[..., 2] = np.maximum(pt.P[..., 2], 0.000)
+    return bt
+
+
+def _spherical_skull_dome(
+    name: str,
+    paint: Any,
+    f_brow: float = 0.64,
+    f_low: float = -0.09,
+    ease: float = 0.0175,
+    crown_lift: float = 0.0180,
+    bulge: float = 0.0,
+    rows: int = 16,
+    n: int = 40,
+) -> Part:
+    a, b, up, bk, left, _, f_eyes, _, _, _ = head_landmarks_exact()
+    f_brow_use = max(float(f_brow), float(f_eyes) + 0.10, 0.635)
+    ease_use = max(float(ease), 0.0165)
+    z_skull_apex = float(core.CO[:, 2].max())
+    z_cap_max = z_skull_apex + min(float(crown_lift), 0.0205)
+
+    c_sph = a + (b - a) * 0.54
+    h_top = first_hit(c_sph, up)
+    r_top = (float(h_top) if (h_top is not None and 0.05 < h_top < 0.18) else 0.112) + min(float(crown_lift), 0.0190)
+    apex = c_sph + up * r_top
+    if float(apex[2]) > z_cap_max:
+        apex[2] = z_cap_max
+
+    angles = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ds = [bk * math.cos(an) + left * math.sin(an) for an in angles]
+
+    f_rim = np.full(n, float(f_low), dtype=np.float64)
+    half_span = 0.54 * math.pi
+    for j, an in enumerate(angles):
+        af = abs(an - math.pi)
+        if af < half_span:
+            w = 0.5 + 0.5 * math.cos(math.pi * af / half_span)
+            f_rim[j] = float(f_low) + (f_brow_use - float(f_low)) * (w ** 0.78)
+
+    rim_pts = np.zeros((n, 3), dtype=np.float64)
+    r_eq = np.zeros(n, dtype=np.float64)
+    for j, d in enumerate(ds):
+        he = first_hit(c_sph, d)
+        r_eq[j] = (float(he) if (he is not None and 0.045 < he < 0.155) else 0.096) + ease_use
+        f0 = float(f_rim[j])
+        c_ray0 = a + (b - a) * max(f0, 0.18)
+        h0 = first_hit(c_ray0, d)
+        r0 = (float(h0) if (h0 is not None and 0.040 < h0 < 0.155) else (r_eq[j] - ease_use)) + ease_use
+        rim_pts[j] = (a + (b - a) * f0) + d * r0
+
+    Q = np.zeros((rows, n, 3), dtype=np.float64)
+    Q[0] = rim_pts
+    for j, d in enumerate(ds):
+        v0 = rim_pts[j] - c_sph
+        z0_rel = float(np.dot(v0, up))
+        r0_hor = float(np.dot(v0, d))
+        phi0 = math.atan2(z0_rel, max(r0_hor, 1e-4))
+        phi_top = 0.5 * math.pi - 0.035
+        for i in range(1, rows):
+            u = i / float(rows - 1)
+            phi = phi0 + (phi_top - phi0) * u
+            lat_swell = float(bulge) * (math.sin(math.pi * min(1.0, max(0.0, (u - 0.12) / 0.76))) ** 0.90) * math.cos(max(0.0, phi))
+            if phi < 0.04:
+                z_cur = float(c_sph[2]) + math.tan(phi) * r_eq[j] if phi > -0.65 else (float(rim_pts[j, 2]) + (float(c_sph[2]) - float(rim_pts[j, 2])) * (u / 0.45))
+                z_cur = max(float(rim_pts[j, 2]), min(float(c_sph[2]) + 0.008, z_cur))
+                f_eqv = (z_cur - float(a[2])) / max(float(b[2] - a[2]), 0.16)
+                c_ray = a + (b - a) * max(f_eqv, 0.18)
+                hh = first_hit(c_ray, d)
+                rr = (float(hh) if (hh is not None and 0.040 < hh < 0.155) else (r_eq[j] - ease_use)) + ease_use + lat_swell
+                pt = np.array([float(c_sph[0]), float(c_sph[1]), z_cur]) + d * rr
+            else:
+                u_sph = d * math.cos(phi) + up * math.sin(phi)
+                u_sph /= max(float(np.linalg.norm(u_sph)), 1e-9)
+                hs = first_hit(c_sph, u_sph)
+                rs_base = float(hs) if (hs is not None and 0.045 < hs < 0.165) else (r_eq[j] - ease_use)
+                s_top = math.sin(phi) ** 2
+                clr_s = (1.0 - s_top) * ease_use + s_top * min(float(crown_lift), 0.0190)
+                pt = c_sph + u_sph * (rs_base + clr_s) + d * lat_swell
+            if float(pt[2]) > z_cap_max:
+                pt[2] = z_cap_max
+            Q[i, j] = pt
+
+    Q[-1] = apex + (Q[-1] - apex) * 0.05
+    Q[-1, :, 2] = np.minimum(Q[-1, :, 2], z_cap_max)
+    return Part(name, Q, True, ["body"] * rows, paint, rigid_joint="Head")
+
+
+def _outside_in_faceplate(name: str, paint: Any, f_top: float, f_bot: float = -0.06, span_pi: float = 0.48, clearance: float = 0.0195, solid: bool = True) -> Part:
+    a, b, up, bk, left = head_frame()
+    fwd = -bk
+    rgt = -left
+    h_span = max(0.16, float(b[2] - a[2]))
+    R_v, C_v = 11, 23
+    Q = np.zeros((R_v, C_v, 3), dtype=np.float64)
+    az_vals = np.linspace(-span_pi * math.pi, span_pi * math.pi, C_v)
+    for ri in range(R_v):
+        vf = ri / float(R_v - 1)
+        f_cur = f_top * (1.0 - vf) + f_bot * vf
+        c_ax = a + up * (f_cur * h_span)
+        for cj, az in enumerate(az_vals):
+            d_r = math.cos(az) * fwd + math.sin(az) * rgt
+            t_in = first_hit(c_ax + d_r * 0.30, -d_r, maxd=0.30, bvh=core.BVH)
+            h_hit = (0.30 - float(t_in)) if t_in is not None else None
+            r_skin = float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.190) else 0.112
+            keel = 0.0085 * (max(0.0, math.cos(az)) ** 4.0) * math.sin(math.pi * vf)
+            Q[ri, cj] = c_ax + d_r * (r_skin + clearance + keel)
+    if solid:
+        orig_fab = paint.get("fabric") if isinstance(paint, dict) else None
+        hc = a + up * (0.50 * h_span)
+        pt = pf.solidify_plate_grid(name, Q, paint, ref_origin=hc, thick=0.0040, rim_lip=0.0016, rigid_joint="Head")
+        if orig_fab:
+            pt.paint["fabric"] = orig_fab
+        return pt
+    return Part(name, Q, False, ["body"] * R_v, paint, rigid_joint="Head")
+
+
+def _dorsal_pad(gid: str, pad_paint: Any, size: Tuple[float, float, float] = (0.19, 0.042, 0.23), z_center: Optional[float] = None) -> Tuple[List[Part], np.ndarray]:
+    zc = (core.CHEST - 0.012) if z_center is None else float(z_center)
+    hw = 0.5 * float(size[0])
+    hh = 0.5 * float(size[2])
+    sc_m = (
+        (core.CO[:, 1] > 0.03)
+        & (np.abs(core.CO[:, 0]) <= hw + 0.025)
+        & (core.CO[:, 2] >= zc - hh - 0.045)
+        & (core.CO[:, 2] <= zc + hh + 0.055)
+    )
+    y_bare_p95 = float(np.percentile(core.CO[sc_m, 1], 95)) if sc_m.any() else 0.115
+    y_mount = y_bare_p95 + 0.055
+
+    rows_p, n_half = 9, 8
+    Q = np.zeros((rows_p, 2 * n_half, 3), dtype=np.float64)
+    xs_f = np.linspace(-hw, hw, n_half)
+    xs_b = xs_f[::-1]
+    for r_i in range(rows_p):
+        v = r_i / float(rows_p - 1)
+        zz = (zc + hh) - 2.0 * hh * v
+        taper = 0.90 + 0.10 * math.sin(math.pi * v)
+        for j, x_raw in enumerate(xs_f):
+            xx = x_raw * taper
+            camber = -0.0020 * ((x_raw / max(hw, 1e-4)) ** 2)
+            Q[r_i, j] = [xx, y_mount + camber, zz]
+        for j, x_raw in enumerate(xs_b):
+            xx = x_raw * taper * 0.92
+            ro = np.array([xx, 0.36, zz], dtype=np.float64)
+            hd = first_hit(ro, np.array([0.0, -1.0, 0.0]), maxd=0.34, bvh=core.BVH_T)
+            y_skin = (0.36 - float(hd)) if hd is not None else (y_bare_p95 - 0.006)
+            Q[r_i, n_half + j] = [xx, min(y_skin + 0.012, y_mount - 0.016), zz]
+
+    pad = Part(f"{gid}_dorsal_pad", Q, True, ["body"] * rows_p, pad_paint, rigid_joint="Spine2", role="drape")
+    pad.no_conform = True
+
+    rows_m, cols_m = 5, 7
+    Q_m = np.zeros((rows_m, cols_m, 3), dtype=np.float64)
+    for rm in range(rows_m):
+        uz = (rm / float(rows_m - 1) - 0.5) * 2.0
+        for cm in range(cols_m):
+            ux = (cm / float(cols_m - 1) - 0.5) * 2.0
+            Q_m[rm, cm] = [ux * hw * 0.84, y_mount + 0.001 - 0.0022 * (ux * ux + uz * uz), zc - uz * hh * 0.84]
+    lashmat = Part(f"{gid}_lashmat", Q_m, False, ["body"] * rows_m, pad_paint, rigid_joint="Spine2", role="drape")
+    lashmat.no_conform = True
+
+    return [pad, lashmat], np.array([0.0, y_mount, zc], dtype=np.float64)
+
+
+def _dorsal_box(name: str, p_mount: np.ndarray, dz: float, dx: float, width: float, height: float, depth: float, paint: Any, sink: float = 0.0030) -> Tuple[Part, np.ndarray]:
+    cy = float(p_mount[1]) + 0.5 * float(depth) - float(sink)
+    c = np.array([float(p_mount[0]) + float(dx), cy, float(p_mount[2]) + float(dz)], dtype=np.float64)
+    n = 16
+    ring = []
+    for ang in np.linspace(0.0, 2.0 * math.pi, n, endpoint=False):
+        ca, sa = math.cos(ang), math.sin(ang)
+        k = 0.82 * (1.0 / max(abs(ca), abs(sa))) + 0.18 * (1.0 / math.hypot(ca, sa))
+        ring.append([-ca * k * width * 0.5, sa * k * depth * 0.5, 0.0])
+    ring_arr = np.array(ring, dtype=np.float64)
+    rows = []
+    for z_off, sc in (
+        (height * 0.5, 0.04), (height * 0.5, 1.0), (height * 0.25, 1.0),
+        (0.0, 1.0), (-height * 0.25, 1.0), (-height * 0.5, 1.0), (-height * 0.5, 0.04),
+    ):
+        rows.append(c + np.array([0.0, 0.0, z_off]) + ring_arr * sc)
+    pt = Part(name, np.array(rows), True, ["body"] * len(rows), paint, rigid_joint="Spine2", role="drape")
+    pt.no_conform = True
+    return pt, c
+
+
+def _mount_blob_on_pad(name: str, p_mount: np.ndarray, dz: float, dx: float, size: Tuple[float, float, float], paint: Any, sink: float = 0.0030) -> Tuple[Part, np.ndarray]:
+    c = np.array([
+        float(p_mount[0]) + float(dx),
+        float(p_mount[1]) + 0.125 * float(size[1]) - float(sink),
+        float(p_mount[2]) + float(dz),
+    ], dtype=np.float64)
+    pt = blob(name, c, size, paint, n=14, rows=7, out=BACK_DIR, rigid_joint="Spine2", role="drape")
+    pt.no_conform = True
+    return pt, c
+
+
+def _lock_dorsal(parts: Sequence[Any]) -> List[Part]:
+    flat = _flat(parts)
+    for pt in flat:
+        pt.no_conform = True
+        pt.role = "drape"
+        pt.rigid_joint = "Spine2"
+    return flat
+
+
+def _fgn_compile(gid: str, label: str, slot: str, parts: Sequence[Any], covers_hair: bool = False, covers_face: bool = False, legged: bool = False, open_torso: bool = False) -> Dict[str, Any]:
+    flat_pts = _flat(parts)
+    for pt in flat_pts:
+        pbr_d = dict(getattr(pt, "pbr", None) or {})
+        pbr_d.setdefault("disable_auto_band_metal", True)
+        pt.pbr = pbr_d
+    ent = compile_godot_garment(
+        gid=gid,
+        label=label,
+        slot=slot,
+        parts=flat_pts,
+        culture="fellgangs",
+        covers_hair=covers_hair,
+        covers_face=covers_face,
+        legged=legged,
+        open_torso=open_torso,
+    )
+    if open_torso:
+        ent["open_torso"] = True
+        if "hide_parts" in ent:
+            ent["hide_parts"] = [hp for hp in ent["hide_parts"] if hp != "Human.nipple"]
+    return ent
+
+
+# ===========================================================================================================
+# 3. SHARED FELLGANGS PAINTS (`patterns/fellgang/*`, `patterns/free-clans/*`)
+# ===========================================================================================================
+def _p_roadsign_salvage(base: str = "fgn_road_ochre", trim: str = "fgn_road_black") -> Any:
+    return P(base, 0.04, [
+        B("top", 0.0, 0.018, "solid", trim),
+        B("bottom", 0.0, 0.022, "solid", trim),
+    ], [
+        PN(0.0, 1.0, "fgn_roadsign_plaid", trim, base, 0.22),
+    ], fabric="armor.salvage.tread_plate")
+
+
+def _p_falu_check(base: str = "fgn_falu_red", trim: str = "fgn_fir_green") -> Any:
+    return P(base, 0.06, [
+        B("top", 0.0, 0.018, "solid", "fgn_peat_umber"),
+        B("bottom", 0.0, 0.032, "fgn_falu_check", trim, base),
+    ], [
+        PN(0.0, 1.0, "fgn_falu_check", trim, base, 0.24),
+    ], fabric="cloth.wool.fulled")
+
+
+def _p_daub_canvas(base: str = "fgn_daub_ochre", trim: str = "fgn_peat_umber") -> Any:
+    return P(base, 0.05, [
+        B("top", 0.0, 0.016, "solid", trim),
+        B("bottom", 0.0, 0.024, "solid", trim),
+    ], [
+        PN(0.0, 1.0, "fgn_daub", trim, base, 0.22),
+    ], fabric="cloth.canvas.oiled")
+
+
+def _p_beaten_copper() -> Any:
+    return P("fgn_beaten_copper", 0.03, [
+        B("top", 0.0, 0.014, "solid", "fgn_verdigris"),
+        B("bottom", 0.0, 0.018, "solid", "fgn_verdigris"),
+    ], fabric="metal.bronze.verdigris")
+
+
+def _p_bog_iron() -> Any:
+    return P("fgn_bog_iron", 0.04, [
+        B("top", 0.0, 0.014, "solid", "fgn_road_black"),
+        B("bottom", 0.0, 0.016, "solid", "fgn_beaten_copper"),
+    ], fabric="metal.iron")
+
+
+def _p_tyre_rubber() -> Any:
+    return leathery(P("fgn_tyre_black", 0.05, [
+        B("top", 0.0, 0.012, "solid", "fgn_beaten_copper"),
+        B("bottom", 0.0, 0.012, "solid", "fgn_road_black"),
+    ], fabric="rubber.tyre"))
+
+
+def _p_pigskin() -> Any:
+    return P("fgn_pigskin", 0.05, [
+        B("top", 0.0, 0.014, "solid", "fgn_turf_soot"),
+        B("bottom", 0.0, 0.016, "solid", "fgn_beaten_copper"),
+    ], fabric="leather.foundry.pigskin")
+
+
+def _p_karst_chitin() -> Any:
+    return P("fgn_karst_chitin", 0.04, [
+        B("top", 0.0, 0.014, "solid", "fgn_verdigris"),
+        B("bottom", 0.0, 0.018, "solid", "fgn_karst_slate"),
+    ], fabric="leather.chitin.carapace")
+
+
+# ===========================================================================================================
+# 4. FOUR NEW V2 1K PBR TIERS (`rift_cable_winchman`, `roadsign_buckler_reiver`, `blakhed_peat_burner`, `kradz_deep_lamp_warden`)
+# ===========================================================================================================
+def build_fellgangs_expansion_for_sex(s: str) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    p_cop = _p_beaten_copper()
+    p_iron = _p_bog_iron()
+    p_tyre = _p_tyre_rubber()
+    p_pig = _p_pigskin()
+    p_check = _p_falu_check()
+    p_sign = _p_roadsign_salvage()
+    p_daub = _p_daub_canvas()
+    p_chitin = _p_karst_chitin()
+    p_hemp = P("fgn_hemp_rope", 0.06, [B("bottom", 0.0, 0.016, "solid", "fgn_peat_umber")], fabric="straw.plaited")
+    p_slate_wool = P("fgn_slate_wool", 0.06, [
+        B("top", 0.0, 0.018, "solid", "fgn_peat_umber"),
+        B("bottom", 0.0, 0.032, "fgn_roadsign_plaid", "fgn_road_ochre", "fgn_slate_wool"),
+    ], [PN(0.0, 1.0, "fgn_roadsign_plaid", "fgn_road_ochre", "fgn_slate_wool", 0.22)], fabric="cloth.wool.fulled")
+
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 9: `rift_cable_winchman` — West-Rift Cable-Haul Winchman & Brake-Rigger
+    # -------------------------------------------------------------------------------------------------------
+    gid = f"fgn_{s}_winchman_copper_brim"
+    dome_w = _tag_pbr(_spherical_skull_dome(f"{gid}_dome", p_daub, f_brow=0.65, f_low=-0.08, ease=0.0175, crown_lift=0.0175), pattern="fellgang/daub")
+    brim_w = _tag_pbr(brim(f"{gid}_brim", 0.64, 0.034, p_cop, ease=0.018, droop=0.010, rows=4), metallic=0.84, roughness=0.34)
+    brim_w.rigid_joint = "Head"
+    band_pts = dome_w.P[2:5].copy()
+    for ri in range(band_pts.shape[0]):
+        ctr = band_pts[ri].mean(axis=0)
+        band_pts[ri] = ctr + (band_pts[ri] - ctr) * 1.028
+    hatband_w = _tag_pbr(Part(f"{gid}_band", band_pts, True, ["body"] * len(band_pts), p_tyre, rigid_joint="Head"), roughness=0.60)
+    items.append(_fgn_compile(gid, "West-Rift Oiled Daub & Beaten-Copper Spark-Visor Winch Cap", "head", [dome_w, brim_w, hatband_w], covers_hair=True))
+
+    gid = f"fgn_{s}_winchman_brake_jerkin"
+    trunk_w = _tag_pbr(torso_tube(f"{gid}_trunk", core.TOP - 0.004, core.WAIST - 0.056, 0.022, p_check, n=52, rows=22), pattern="free-clans/falu-fir-check")
+    slv_w = _tag_pbr(_tapered_sleeves(gid, p_daub, ease=0.016, ease_end=0.0078), pattern="fellgang/daub")
+    _pre_expand_trunk_for_sleeves(trunk_w, slv_w)
+    col_w = _tag_pbr(_proud_shawl(f"{gid}_yoke", 0.098, p_tyre, [trunk_w], drop=0.076), roughness=0.58)
+    sash_w = _tag_pbr(_proud_crossed_sash(f"{gid}_baldric", p_pig, [trunk_w, col_w], width=0.054), roughness=0.52)
+    belt_w = _tag_pbr(_proud_belt(f"{gid}_belt", core.WAIST + 0.024, core.WAIST - 0.038, p_tyre, [trunk_w, sash_w]), roughness=0.58)
+    buck_w = _tag_pbr(_centerline_disc(f"{gid}_buckle", core.WAIST - 0.006, 0.034, p_cop, [trunk_w, belt_w]), metallic=0.86, roughness=0.30)
+    paul_w = _tag_pbr(pf.forged_pauldrons(gid, p_cop, trim_paint=p_iron, lames=2, haute_piece=False, ease=0.025), metallic=0.84, roughness=0.34)
+    items.append(_fgn_compile(gid, "Falu-Check Cable-Haul Jerkin & Tyre-Brake Shoulder Guard", "torso", [trunk_w, slv_w, col_w, sash_w, belt_w, buck_w, paul_w]))
+
+    gid = f"fgn_{s}_winchman_tyre_gauntlets"
+    glv_w = _sealed_gloves(gid, p_tyre, p_pig, finger_paint=p_pig, f0=0.42, ease=0.0165)
+    items.append(_fgn_compile(gid, "Vulcanized Tyre-Tread & Pigskin Cable-Friction Gauntlets", "gloves", glv_w))
+
+    gid = f"fgn_{s}_winchman_daub_breeches"
+    tr_w = _tag_pbr(_tucked_trousers(gid, p_daub, ease=0.013, ease_end=0.0078, bag=0.008), pattern="fellgang/daub")
+    items.append(_fgn_compile(gid, "Greased Gorge-Daub Canvas Cable Breeches", "legs", tr_w, legged=True))
+
+    gid = f"fgn_{s}_winchman_cleat_boots"
+    bt_w = _welt_boots(gid, p_iron, p_pig, cuff_paint=p_cop, top=0.36, ease_top=0.0090)
+    items.append(_fgn_compile(gid, "Bog-Iron Cleat & Copper-Cuff Winchman Boots", "feet", bt_w))
+
+    gid = f"fgn_{s}_winchman_drum_spool"
+    pad_w, pm_w = _dorsal_pad(gid, p_pig, size=(0.20, 0.042, 0.24))
+    frame_box, c_fr = _dorsal_box(f"{gid}_frame", pm_w, 0.0, 0.0, 0.20, 0.26, 0.055, p_iron, sink=0.003)
+    spool_coil, _ = _mount_blob_on_pad(f"{gid}_coil", pm_w, 0.01, 0.0, (0.17, 0.13, 0.17), p_hemp, sink=-0.032)
+    flange_l = tube(f"{gid}_flng_l", [c_fr + np.array([-0.085, 0.045, -0.09]), c_fr + np.array([-0.085, 0.045, 0.09])], 0.018, p_cop, n=10, rigid_joint="Spine2")
+    flange_r = tube(f"{gid}_flng_r", [c_fr + np.array([0.085, 0.045, -0.09]), c_fr + np.array([0.085, 0.045, 0.09])], 0.018, p_cop, n=10, rigid_joint="Spine2")
+    items.append(_fgn_compile(gid, "Dorsal A-Frame Hawser Drum-Spool & Copper Ratchet", "back", _lock_dorsal([pad_w, frame_box, spool_coil, flange_l, flange_r])))
+
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 10: `roadsign_buckler_reiver` — Highway-Sign Plaid & Spiked-Targe Reiver
+    # -------------------------------------------------------------------------------------------------------
+    gid = f"fgn_{s}_reiver_sign_kettlehelm"
+    dome_r = _tag_pbr(_spherical_skull_dome(f"{gid}_dome", p_sign, f_brow=0.64, f_low=-0.09, ease=0.0180, crown_lift=0.0185), pattern="fellgang/roadsign-plaid-salvage", metallic=0.82, roughness=0.38)
+    brim_r = _tag_pbr(brim(f"{gid}_brim", 0.63, 0.042, p_iron, ease=0.0185, droop=0.014, rows=4), metallic=0.88, roughness=0.36)
+    brim_r.rigid_joint = "Head"
+    crest_pts = [dome_r.P[r_i, dome_r.P.shape[1] // 2] + np.array([0.0, 0.0, 0.003]) for r_i in range(3, dome_r.P.shape[0] - 1)]
+    comb_r = _tag_pbr(tube(f"{gid}_comb", crest_pts, 0.008, p_cop, n=8, rigid_joint="Head"), metallic=0.86, roughness=0.30)
+    items.append(_fgn_compile(gid, "Sheared Highway-Sign Kettle-Sallet & Copper Comb", "head", [dome_r, brim_r, comb_r], covers_hair=True))
+
+    gid = f"fgn_{s}_reiver_plaid_jack"
+    cuir_r, ov_fn_r = pf.forged_cuirass(gid, p_sign, trim_paint=p_cop, style="uruk_slab", ease=0.024, plackart=True, rivets=True)
+    _tag_pbr(cuir_r, pattern="fellgang/roadsign-plaid-salvage", metallic=0.80, roughness=0.40)
+    slv_r = _tag_pbr(_tapered_sleeves(gid, p_slate_wool, ease=0.016, ease_end=0.0078), pattern="fellgang/roadsign-plaid-salvage")
+    _pre_expand_trunk_for_sleeves(cuir_r, slv_r)
+    ov_pts_r = _tag_pbr(ov_fn_r(cuir_r), metallic=0.86, roughness=0.32)
+    shawl_r = _tag_pbr(_proud_shawl(f"{gid}_plaid_shawl", 0.106, p_check, [cuir_r] + _flat([ov_pts_r]), drop=0.084), pattern="free-clans/falu-fir-check")
+    belt_r = _tag_pbr(_proud_belt(f"{gid}_belt", core.WAIST + 0.024, core.WAIST - 0.040, p_pig, [cuir_r] + _flat([ov_pts_r])), roughness=0.50)
+    boss_r = _tag_pbr(_centerline_disc(f"{gid}_boss", core.WAIST - 0.008, 0.036, p_cop, [cuir_r, belt_r]), metallic=0.88, roughness=0.28)
+    paul_r = _tag_pbr(pf.forged_pauldrons(gid, p_sign, trim_paint=p_cop, lames=3, haute_piece=True, ease=0.025), pattern="fellgang/roadsign-plaid-salvage", metallic=0.82, roughness=0.38)
+    items.append(_fgn_compile(gid, "Sheared Roadsign Brigandine Cuirass & Salvage-Plaid Maud", "torso", [cuir_r, slv_r, ov_pts_r, shawl_r, belt_r, boss_r, paul_r]))
+
+    gid = f"fgn_{s}_reiver_copper_vambraces"
+    glv_r = _sealed_gloves(gid, p_cop, p_pig, finger_paint=p_tyre, f0=0.40, ease=0.0165)
+    vamb_r = _tag_pbr(pf.forged_vambraces(gid, p_cop, trim_paint=p_iron, couter=True), metallic=0.86, roughness=0.32)
+    items.append(_fgn_compile(gid, "Verdigris-Copper Splint Vambraces & Reiver Gauntlets", "gloves", glv_r + vamb_r))
+
+    gid = f"fgn_{s}_reiver_plaid_trews_tassets"
+    kilt_r = pf.forged_pteruges_skirt(gid, p_slate_wool, p_check, metal_trim_paint=p_cop, z_bot=core.KNEE + 0.055, n_straps=14, with_tassets=True, tasset_paint=p_sign)
+    _tag_pbr(kilt_r[1], pattern="fellgang/roadsign-plaid-salvage")
+    items.append(_fgn_compile(gid, "Salvage-Plaid Kilt, Falu-Check Trews & Roadsign Tassets", "legs", kilt_r, legged=True))
+
+    gid = f"fgn_{s}_reiver_spiked_tread_boots"
+    bt_r = pf.forged_greaves_and_sabatons(gid, p_iron, trim_paint=p_cop, boot_leather_paint=p_tyre, poleyn=True, sabatons=False)
+    items.append(_fgn_compile(gid, "Tyre-Booted Bog-Iron & Copper Shin-Greaves", "feet", bt_r))
+
+    gid = f"fgn_{s}_reiver_sign_trophy_pack"
+    pad_r, pm_r = _dorsal_pad(gid, p_tyre, size=(0.19, 0.042, 0.23))
+    sign_plate, c_sp = _dorsal_box(f"{gid}_oct_sign", pm_r, 0.01, 0.0, 0.22, 0.22, 0.032, p_sign, sink=0.003)
+    _tag_pbr(sign_plate, pattern="fellgang/roadsign-plaid-salvage", metallic=0.82, roughness=0.38)
+    boss_b = rosette(f"{gid}_targe_boss", c_sp + np.array([0.0, 0.022, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.048, p_cop, n=16, thick=0.016, rigid_joint="Spine2")
+    items.append(_fgn_compile(gid, "Stashed Octagonal Highway-Sign Buckler & Copper Boss", "back", _lock_dorsal([pad_r, sign_plate, boss_b])))
+
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 11: `blakhed_peat_burner` — Blakhed Turf-Kiln Peat-Burner & Charcoalier
+    # -------------------------------------------------------------------------------------------------------
+    p_peat = P("fgn_peat_umber", 0.07, [
+        B("top", 0.0, 0.020, "solid", "fgn_turf_soot"),
+        B("bottom", 0.0, 0.030, "fgn_daub", "fgn_daub_ochre", "fgn_peat_umber"),
+    ], [PN(0.0, 1.0, "fgn_daub", "fgn_daub_ochre", "fgn_peat_umber", 0.22)], fabric="cloth.felt.boiled")
+
+    gid = f"fgn_{s}_peat_kiln_cowl"
+    dome_p = _tag_pbr(_spherical_skull_dome(f"{gid}_cowl", p_peat, f_brow=0.64, f_low=-0.11, ease=0.0185, crown_lift=0.0180, bulge=0.008), pattern="fellgang/daub")
+    veil_p = _outside_in_faceplate(f"{gid}_soot_veil", p_daub, f_top=0.34, f_bot=-0.08, span_pi=0.46, clearance=0.0195, solid=False)
+    rim_p = _tag_pbr(brim(f"{gid}_peak", 0.64, 0.026, p_cop, ease=0.019, droop=0.008, rows=3), metallic=0.84, roughness=0.36)
+    rim_p.rigid_joint = "Head"
+    items.append(_fgn_compile(gid, "Boiled-Felt Turf-Kiln Soot Cowl & Copper Spark-Peak", "head", [dome_p, veil_p, rim_p], covers_hair=True, covers_face=True))
+
+    gid = f"fgn_{s}_peat_smock_plaid"
+    trunk_p = _tag_pbr(torso_tube(f"{gid}_smock", core.TOP - 0.004, core.WAIST - 0.058, 0.023, p_peat, n=52, rows=22), pattern="fellgang/daub")
+    slv_p = _tag_pbr(_tapered_sleeves(gid, p_check, ease=0.017, ease_end=0.0078), pattern="free-clans/falu-fir-check")
+    _pre_expand_trunk_for_sleeves(trunk_p, slv_p)
+    mantle_p = _tag_pbr(_proud_shawl(f"{gid}_mantle", 0.112, p_check, [trunk_p], drop=0.090, scallop=0.008), pattern="free-clans/falu-fir-check")
+    sash_p = _tag_pbr(_proud_crossed_sash(f"{gid}_apron_strap", p_pig, [trunk_p, mantle_p], width=0.052), roughness=0.52)
+    belt_p = _tag_pbr(_proud_belt(f"{gid}_belt", core.WAIST + 0.022, core.WAIST - 0.038, p_pig, [trunk_p, sash_p]), roughness=0.50)
+    disc_p = _tag_pbr(_centerline_disc(f"{gid}_kiln_tally", core.WAIST - 0.008, 0.032, p_cop, [trunk_p, belt_p]), metallic=0.86, roughness=0.32)
+    items.append(_fgn_compile(gid, "Blakhed Boiled-Felt Kiln Smock & Falu-Check Shoulder Maud", "torso", [trunk_p, slv_p, mantle_p, sash_p, belt_p, disc_p]))
+
+    gid = f"fgn_{s}_peat_char_mitts"
+    glv_p = _sealed_gloves(gid, p_pig, p_peat, finger_paint=p_tyre, f0=0.44, ease=0.0165)
+    items.append(_fgn_compile(gid, "Tallow-Soaked Pigskin & Soot-Felt Kiln Gauntlets", "gloves", glv_p))
+
+    gid = f"fgn_{s}_peat_leggings"
+    tr_p = _tag_pbr(_tucked_trousers(gid, p_slate_wool, ease=0.013, ease_end=0.0078, bag=0.007), pattern="fellgang/roadsign-plaid-salvage")
+    items.append(_fgn_compile(gid, "Slate-Wool & Peat-Bound Charcoalier Breeches", "legs", tr_p, legged=True))
+
+    gid = f"fgn_{s}_peat_clogs"
+    bt_p = _welt_boots(gid, p_peat, p_pig, cuff_paint=p_check, top=0.34, ease_top=0.0090)
+    items.append(_fgn_compile(gid, "Alder-Soled Bog-Clog & Pigskin Gaiter Boots", "feet", bt_p))
+
+    gid = f"fgn_{s}_peat_turf_creel"
+    pad_p, pm_p = _dorsal_pad(gid, p_hemp, size=(0.20, 0.042, 0.24))
+    creel_box, c_cr = _dorsal_box(f"{gid}_creel", pm_p, 0.0, 0.0, 0.22, 0.27, 0.11, p_hemp, sink=0.003)
+    turf_top, _ = _mount_blob_on_pad(f"{gid}_turf_stack", pm_p, 0.11, 0.0, (0.18, 0.10, 0.09), p_peat, sink=-0.045)
+    brazier_pot, _ = _mount_blob_on_pad(f"{gid}_ember_pot", pm_p, -0.09, 0.07, (0.08, 0.08, 0.09), p_cop, sink=-0.040)
+    _tag_pbr(brazier_pot, metallic=0.86, roughness=0.32)
+    items.append(_fgn_compile(gid, "Plaited Willow Peat-Turf Creel & Copper Tinder-Pot", "back", _lock_dorsal([pad_p, creel_box, turf_top, brazier_pot])))
+
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 12: `kradz_deep_lamp_warden` — Kradz Deep-Karst Glow-Lamp & Chitin Warden
+    # -------------------------------------------------------------------------------------------------------
+    p_glow = P("fgn_fungus_cyan", 0.02, fabric="armor.biogel.vat")
+
+    gid = f"fgn_{s}_kradz_warden_helm"
+    dome_k = _tag_pbr(_spherical_skull_dome(f"{gid}_chitin_bowl", p_chitin, f_brow=0.64, f_low=-0.09, ease=0.0180, crown_lift=0.0185), roughness=0.26)
+    mask_k = _tag_pbr(_outside_in_faceplate(f"{gid}_karst_visor", p_chitin, f_top=0.52, f_bot=-0.04, span_pi=0.45, clearance=0.0195, solid=True), roughness=0.26)
+    lamp_pod = blob(f"{gid}_brow_lamp", dome_k.P[4, dome_k.P.shape[1] // 2] + np.array([0.0, -0.014, 0.008]), (0.038, 0.032, 0.036), p_glow, n=12, rows=6, out=np.array([0.0, -1.0, 0.0]), rigid_joint="Head")
+    _tag_pbr(lamp_pod, emissive="#4ee8df", emissive_energy=2.2, roughness=0.20)
+    rim_k = _tag_pbr(brim(f"{gid}_cop_rim", 0.64, 0.022, p_cop, ease=0.0185, droop=0.006, rows=3), metallic=0.82, roughness=0.38)
+    rim_k.rigid_joint = "Head"
+    items.append(_fgn_compile(gid, "Kradz Blind-Beetle Chitin Helm & Cybercyan Fungus Brow-Lamp", "head", [dome_k, mask_k, lamp_pod, rim_k], covers_hair=True, covers_face=True))
+
+    gid = f"fgn_{s}_kradz_warden_carapace"
+    cuir_k, ov_fn_k = pf.forged_cuirass(gid, p_chitin, trim_paint=p_cop, style="musculata", ease=0.023, plackart=True, rivets=True)
+    cuir_k.paint["fabric"] = "leather.chitin.carapace"
+    _tag_pbr(cuir_k, metallic=0.0, roughness=0.24)
+    slv_k = _tag_pbr(_tapered_sleeves(gid, p_slate_wool, ease=0.015, ease_end=0.0078), pattern="fellgang/daub")
+    _pre_expand_trunk_for_sleeves(cuir_k, slv_k)
+    ov_pts_k = ov_fn_k(cuir_k)
+    for op in _flat([ov_pts_k]):
+        op.paint["fabric"] = "metal.bronze.verdigris"
+    _tag_pbr(ov_pts_k, metallic=0.82, roughness=0.36)
+    gor_k = _tag_pbr(_proud_shawl(f"{gid}_gorget", 0.098, p_cop, [cuir_k] + _flat([ov_pts_k]), drop=0.074), metallic=0.82, roughness=0.36)
+    belt_k = _tag_pbr(_proud_belt(f"{gid}_belt", core.WAIST + 0.024, core.WAIST - 0.038, p_tyre, [cuir_k] + _flat([ov_pts_k])), roughness=0.56)
+    vial_k = _tag_pbr(_centerline_disc(f"{gid}_spore_ampoule", core.CHEST - 0.010, 0.028, p_glow, [cuir_k, gor_k]), emissive="#4ee8df", emissive_energy=2.0, roughness=0.20)
+    paul_k = pf.forged_pauldrons(gid, p_chitin, trim_paint=p_cop, lames=2, haute_piece=False, ease=0.024)
+    for pp in paul_k:
+        if "cop" in pp.name or "lame0" in pp.name:
+            pp.paint["fabric"] = "leather.chitin.carapace"
+            _tag_pbr(pp, metallic=0.0, roughness=0.24)
+        else:
+            _tag_pbr(pp, metallic=0.82, roughness=0.36)
+    items.append(_fgn_compile(gid, "Pale Cave-Chitin Carapace, Verdigris-Copper Straps & Glow-Spore Ampoule", "torso", [cuir_k, slv_k, ov_pts_k, gor_k, belt_k, vial_k, paul_k]))
+
+    gid = f"fgn_{s}_kradz_warden_bracers"
+    glv_k = _sealed_gloves(gid, p_chitin, p_tyre, finger_paint=p_pig, f0=0.40, ease=0.0160)
+    items.append(_fgn_compile(gid, "Chitin-Splinted Karst Climbing Gauntlets", "gloves", glv_k))
+
+    gid = f"fgn_{s}_kradz_warden_greaves"
+    kilt_k = pf.forged_pteruges_skirt(gid, p_daub, p_slate_wool, metal_trim_paint=p_cop, z_bot=core.KNEE + 0.060, n_straps=14, with_tassets=True, tasset_paint=p_chitin)
+    for kp in kilt_k:
+        if "tasset" in kp.name:
+            kp.paint["fabric"] = "leather.chitin.carapace"
+            _tag_pbr(kp, metallic=0.0, roughness=0.25)
+    items.append(_fgn_compile(gid, "Karst-Daub Kilt & Pale Cave-Chitin Thigh Tassets", "legs", kilt_k, legged=True))
+
+    gid = f"fgn_{s}_kradz_warden_boots"
+    bt_k = _welt_boots(gid, p_tyre, p_chitin, cuff_paint=p_cop, top=0.38, ease_top=0.0090)
+    items.append(_fgn_compile(gid, "Karst Crampon-Sole & Chitin-Shin Warden Boots", "feet", bt_k))
+
+    gid = f"fgn_{s}_kradz_lamp_censer_rack"
+    pad_k, pm_k = _dorsal_pad(gid, p_tyre, size=(0.19, 0.042, 0.23))
+    cage_box, c_cg = _dorsal_box(f"{gid}_bone_frame", pm_k, 0.0, 0.0, 0.19, 0.24, 0.075, p_chitin, sink=0.003)
+    glow_l, _ = _mount_blob_on_pad(f"{gid}_fungus_l", pm_k, 0.05, -0.055, (0.065, 0.075, 0.095), p_glow, sink=-0.036)
+    glow_r, _ = _mount_blob_on_pad(f"{gid}_fungus_r", pm_k, 0.05, 0.055, (0.065, 0.075, 0.095), p_glow, sink=-0.036)
+    _tag_pbr([glow_l, glow_r], emissive="#4ee8df", emissive_energy=2.2, roughness=0.20)
+    arch_bar = _tag_pbr(tube(f"{gid}_cop_arch", [
+        c_cg + np.array([-0.085, 0.02, 0.10]),
+        c_cg + np.array([0.0, 0.03, 0.16]),
+        c_cg + np.array([0.085, 0.02, 0.10]),
+    ], 0.011, p_cop, n=8, rigid_joint="Spine2"), metallic=0.84, roughness=0.34)
+    items.append(_fgn_compile(gid, "Kradz Chitin Lantern-Frame & Twin Cybercyan Fungus Pods", "back", _lock_dorsal([pad_k, cage_box, glow_l, glow_r, arch_bar])))
+
+    return items
+
+
+# ===========================================================================================================
+# 5. 12-TIER `peoples.json` OVERRIDE BUILDER (PRESERVING EXISTING 8 TIERS + ADDING 4 NEW V2 TIERS)
+# ===========================================================================================================
+def _build_people_entry() -> Dict[str, Any]:
+    peoples_data = json.loads((GODOT_CHAR_DIR / "peoples.json").read_text(encoding="utf-8"))["peoples"]
+    base_fg = copy.deepcopy(next(p for p in peoples_data if p["id"] == "fellgangs"))
+
+    base_fg["tiers"] = [
+        ["blakhed_stairman",        0.13],
+        ["fowler_icecutter",        0.10],
+        ["drover_slate",            0.10],
+        ["coppersmith",             0.09],
+        ["traveller",               0.09],
+        ["barricade_picket",        0.09],
+        ["wildcat_boast_hero",      0.06],
+        ["kradz_caver",             0.06],
+        ["rift_cable_winchman",     0.08],
+        ["roadsign_buckler_reiver", 0.08],
+        ["blakhed_peat_burner",     0.06],
+        ["kradz_deep_lamp_warden",  0.06],
+    ]
+    base_fg["tier_labels"].update({
+        "rift_cable_winchman":     "West-Rift Cable-Haul Winchman & Brake-Rigger",
+        "roadsign_buckler_reiver": "Highway-Sign Plaid & Spiked-Targe Reiver",
+        "blakhed_peat_burner":     "Blakhed Turf-Kiln Peat-Burner & Charcoalier",
+        "kradz_deep_lamp_warden":  "Kradz Deep-Karst Glow-Lamp & Chitin Warden",
+    })
+
+    for sex_key, s in (("male", "m"), ("female", "f")):
+        base_fg["outfits"][sex_key].update({
+            "rift_cable_winchman": {
+                "head":   f"fgn_{s}_winchman_copper_brim",
+                "torso":  f"fgn_{s}_winchman_brake_jerkin",
+                "gloves": f"fgn_{s}_winchman_tyre_gauntlets",
+                "legs":   f"fgn_{s}_winchman_daub_breeches",
+                "feet":   f"fgn_{s}_winchman_cleat_boots",
+                "back":   f"fgn_{s}_winchman_drum_spool",
+                "hold":   {"R": "fg_stairman_rope_gin_hook"},
+            },
+            "roadsign_buckler_reiver": {
+                "head":   f"fgn_{s}_reiver_sign_kettlehelm",
+                "torso":  f"fgn_{s}_reiver_plaid_jack",
+                "gloves": f"fgn_{s}_reiver_copper_vambraces",
+                "legs":   f"fgn_{s}_reiver_plaid_trews_tassets",
+                "feet":   f"fgn_{s}_reiver_spiked_tread_boots",
+                "back":   f"fgn_{s}_reiver_sign_trophy_pack",
+                "hold":   {"R": "msh_fell_lochaber_axe", "L": "msh_fell_slate_targe"},
+            },
+            "blakhed_peat_burner": {
+                "head":   f"fgn_{s}_peat_kiln_cowl",
+                "torso":  f"fgn_{s}_peat_smock_plaid",
+                "gloves": f"fgn_{s}_peat_char_mitts",
+                "legs":   f"fgn_{s}_peat_leggings",
+                "feet":   f"fgn_{s}_peat_clogs",
+                "back":   f"fgn_{s}_peat_turf_creel",
+                "hold":   {"R": "fg_slate_splitting_maul_crook"},
+            },
+            "kradz_deep_lamp_warden": {
+                "head":   f"fgn_{s}_kradz_warden_helm",
+                "torso":  f"fgn_{s}_kradz_warden_carapace",
+                "gloves": f"fgn_{s}_kradz_warden_bracers",
+                "legs":   f"fgn_{s}_kradz_warden_greaves",
+                "feet":   f"fgn_{s}_kradz_warden_boots",
+                "back":   f"fgn_{s}_kradz_lamp_censer_rack",
+                "hold":   {"R": "msh_fell_icecutter_war_pick", "L": "fg_kradz_fungus_lamp_and_map"},
+            },
+        })
+    base_fg["godot_native"] = True
+    return base_fg
+
+
+def main() -> None:
+    t0 = time.perf_counter()
+    with fgn_motif_scope():
+        print("[fellgangs_native] Compiling 24 mpfb_male Fellgang expansion garments (4 tiers x 6 slots)...")
+        set_body("mpfb_male")
+        male_items = build_fellgangs_expansion_for_sex("m")
+        _compiler._PATTERN_PBR_CACHE.clear()
+        _compiler._LIB_PBR_CACHE.clear()
+        gc.collect()
+
+        print("[fellgangs_native] Compiling 24 mpfb_female Fellgang expansion garments (4 tiers x 6 slots)...")
+        set_body("mpfb_female")
+        female_items = build_fellgangs_expansion_for_sex("f")
+        _compiler._PATTERN_PBR_CACHE.clear()
+        _compiler._LIB_PBR_CACHE.clear()
+        gc.collect()
+
+    people_entry = _build_people_entry()
+    tier_sum = round(sum(float(w) for _, w in people_entry["tiers"]), 6)
+    assert len(people_entry["tiers"]) == 12, f"Expected 12 tiers, got {len(people_entry['tiers'])}"
+    assert abs(tier_sum - 1.0) < 1e-6, f"Tier shares sum to {tier_sum} != 1.0!"
+    assert len(male_items) == 24 and len(female_items) == 24, f"Expected 24M+24F, got {len(male_items)}M+{len(female_items)}F!"
+
+    m_kit = {it["id"]: it["slot"] for it in json.loads((GODOT_CHAR_DIR / "mpfb_male" / "kit.json").read_text(encoding="utf-8"))["items"]}
+    f_kit = {it["id"]: it["slot"] for it in json.loads((GODOT_CHAR_DIR / "mpfb_female" / "kit.json").read_text(encoding="utf-8"))["items"]}
+    m_kit.update({it["id"]: it["slot"] for it in male_items})
+    f_kit.update({it["id"]: it["slot"] for it in female_items})
+    p_ids = {pr["id"] for pr in json.loads((GODOT_CHAR_DIR / "props.json").read_text(encoding="utf-8"))["props"]}
+
+    for sex_key, id_map in (("male", m_kit), ("female", f_kit)):
+        assert len(people_entry["outfits"][sex_key]) == 12
+        for tid, outf in people_entry["outfits"][sex_key].items():
+            for sl in ("head", "torso", "gloves", "legs", "feet", "back"):
+                if sl in outf:
+                    gid = outf[sl]
+                    assert gid in id_map and id_map[gid] == sl, f"Missing/mismatched {sex_key}.{tid}.{sl}: {gid}"
+            for hk, pid in outf.get("hold", {}).items():
+                assert pid in p_ids, f"Missing prop {pid} in {sex_key}.{tid}.{hk}"
+
+    elapsed = time.perf_counter() - t0
+    write_culture_manifest(
+        culture_id="fellgangs",
+        people_entry=people_entry,
+        male_items=male_items,
+        female_items=female_items,
+        props_list=[],
+        elapsed_sec=elapsed,
+    )
+
+
+if __name__ == "__main__":
+    main()

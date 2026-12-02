@@ -46,6 +46,8 @@ var target_brain: KCombatBrain = null
 
 # Visual bridge targets (all optional so headless logic tests and full 3D scenes share identical behavior)
 var figure: KCharFigure = null
+var yaw_from_blast := 0.0                     # the way it faces while a blast throws it (KCombatDirector.explode)
+var drive_figure := true                      # it advances the figure's clip each tick; off, whoever else poses the figure does
 var anim_player: AnimationPlayer = null
 var actor_3d: Node3D = null
 var hitboxes: Array[KCombatHitbox] = []
@@ -141,7 +143,7 @@ func set_stance(new_stance: Stance) -> void:
 
 
 func stance_cadence_mult() -> float:
-	return 1.20 if stance == Stance.AGGRESSIVE else 1.0
+	return (1.20 if stance == Stance.AGGRESSIVE else 1.0) * (stats.status.speed_mult() if stats != null else 1.0)
 
 
 func stance_poise_dmg_mult() -> float:
@@ -149,11 +151,12 @@ func stance_poise_dmg_mult() -> float:
 
 
 func stance_move_speed_mult() -> float:
+	var s := stats.status.speed_mult() if stats != null else 1.0
 	match stance:
-		Stance.GUARD: return 0.60
-		Stance.EVASIVE: return 1.10
-		Stance.AGGRESSIVE: return 1.05
-	return 1.0
+		Stance.GUARD: return 0.60 * s
+		Stance.EVASIVE: return 1.10 * s
+		Stance.AGGRESSIVE: return 1.05 * s
+	return s
 
 
 func stance_block_poise_taken_mult() -> float:
@@ -399,6 +402,11 @@ func _execute_action(act: Dictionary) -> bool:
 func _execute_attack_action(attack_key: String, act: Dictionary) -> bool:
 	var tgt: KCombatBrain = act.get("target", target_brain) as KCombatBrain
 	var lnk := links.get_link(attack_key) if links != null else {"attack": attack_key, "hit_t": 0.42, "focus_cost": 0.0}
+	# "zone": the part of the body it is aimed at (KCombatLinks.aim); one it cannot be turned to, it goes where it goes
+	if act.has("zone") and links != null:
+		var aimed := KCombatLinks.aim(lnk, String(act["zone"]), links.rules)
+		if not aimed.is_empty():
+			lnk = aimed
 	var f_cost := float(lnk.get("focus_cost", 0.0))
 	if f_cost > 0.0 and stats != null and not stats.spend_focus(f_cost):
 		return false
@@ -533,6 +541,9 @@ func play_resolved_clip(preferred: String) -> String:
 func tick(dt: float) -> void:
 	if dt <= 0.0 or is_tactical_paused():
 		return
+	# its own clock: stasis near stopped, aging fast (KCombatStatus.time_scale; never Engine.time_scale)
+	if stats != null:
+		dt *= stats.status.time_scale()
 
 	if parry_lockout_remaining > 0.0:
 		parry_lockout_remaining = maxf(0.0, parry_lockout_remaining - dt)
@@ -562,6 +573,15 @@ func tick(dt: float) -> void:
 
 	if stats != null:
 		stats.tick_bleed(eff_dt)
+		stats.status.tick(eff_dt, stats)
+		# paralysed, in stasis, lifted: it stands as it is, whatever it was doing
+		if stats.status.cannot_act() and state in [State.IDLE, State.APPROACH, State.WINDUP]:
+			if state == State.WINDUP:
+				_disable_all_hitboxes()
+				active_attack_link = {}
+			_set_state(State.STAGGER, 0.25)
+		elif stats.status.cannot_act() and state == State.STAGGER and state_time >= state_duration - 0.05:
+			state_time = 0.0
 		var guarding := (stance == Stance.GUARD and state == State.IDLE) or state == State.BLOCK
 		var staggered := state in [State.STAGGER, State.DOWNED]
 		stats.regen_poise(eff_dt, guarding, staggered)
@@ -589,7 +609,7 @@ func tick(dt: float) -> void:
 				else:
 					_return_to_idle_or_buffer()
 
-	if figure != null:
+	if figure != null and drive_figure:
 		var anim_scale := stance_cadence_mult() if state in [State.WINDUP, State.ACTIVE, State.RECOVERY] else 1.0
 		figure._process(eff_dt * anim_scale)
 

@@ -1,0 +1,208 @@
+{
+ "about": "KayKit Character Animations 1.1 by Kay Lousberg (CC0: donors/anims/kaykit/LICENSE-CC0.txt; kaylousberg.itch.io/kaykit-character-animations, the free tier) on our bodies, only the clips that read well on them: deaths, hits, dodges, lying down and getting up, crawling, a throw. Its rig is a chunky cartoon's, built to stand with the arms held out and the knees deep (the retarget copies that faithfully), so its melee, ranged and idle clips look stiff on a realistic body and are left out. Rig_Medium (make_pieces.NAME_MAP; its toes left out); the hips move by the legs' ratio (by_legs) and the clips stand on the floor, the deaths and lying ones resting on it by their lowest part (mocap ground). Keys kk_<clip>. python3 tools/make_mpfb.py clip-pack kaykit-combat",
+ "clips": [
+  {
+   "key": "kk_death_a",
+   "glb": "kaykit/Rig_Medium_General.glb:Death_A",
+   "label": "Death a",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_death_a_pose",
+   "glb": "kaykit/Rig_Medium_General.glb:Death_A_Pose",
+   "label": "Death a pose",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_death_b",
+   "glb": "kaykit/Rig_Medium_General.glb:Death_B",
+   "label": "Death b",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_death_b_pose",
+   "glb": "kaykit/Rig_Medium_General.glb:Death_B_Pose",
+   "label": "Death b pose",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_hit_a",
+   "glb": "kaykit/Rig_Medium_General.glb:Hit_A",
+   "label": "Hit a",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_hit_b",
+   "glb": "kaykit/Rig_Medium_General.glb:Hit_B",
+   "label": "Hit b",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_throw",
+   "glb": "kaykit/Rig_Medium_General.glb:Throw",
+   "label": "Throw",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_dodge_backward",
+   "glb": "kaykit/Rig_Medium_MovementAdvanced.glb:Dodge_Backward",
+   "label": "Dodge backward",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_dodge_forward",
+   "glb": "kaykit/Rig_Medium_MovementAdvanced.glb:Dodge_Forward",
+   "label": "Dodge forward",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_dodge_left",
+   "glb": "kaykit/Rig_Medium_MovementAdvanced.glb:Dodge_Left",
+   "label": "Dodge left",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_dodge_right",
+   "glb": "kaykit/Rig_Medium_MovementAdvanced.glb:Dodge_Right",
+   "label": "Dodge right",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0
+   }
+  },
+  {
+   "key": "kk_crawling",
+   "glb": "kaykit/Rig_Medium_MovementAdvanced.glb:Crawling",
+   "label": "Crawling",
+   "group": "combat",
+   "loop": true,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_lie_down",
+   "glb": "kaykit/Rig_Medium_Simulation.glb:Lie_Down",
+   "label": "Lie down",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_lie_idle",
+   "glb": "kaykit/Rig_Medium_Simulation.glb:Lie_Idle",
+   "label": "Lie idle",
+   "group": "combat",
+   "loop": true,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  },
+  {
+   "key": "kk_lie_standup",
+   "glb": "kaykit/Rig_Medium_Simulation.glb:Lie_StandUp",
+   "label": "Lie standup",
+   "group": "combat",
+   "loop": false,
+   "by_legs": true,
+   "mocap": {
+    "origin": false,
+    "plant": false,
+    "ease": 0.0,
+    "ground": true
+   }
+  }
+ ]
+}

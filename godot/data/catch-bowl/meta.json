@@ -36,14 +36,14 @@
   "tor"
  ],
  "landform_counts": {
-  "none": 35331,
-  "mesa": 81736,
-  "pedestal": 31951,
+  "none": 36203,
+  "mesa": 79618,
+  "pedestal": 30454,
   "hoodoo": 4980,
   "karst": 6326,
-  "evaporite": 77262,
-  "breccia": 96378,
-  "tor": 5654
+  "evaporite": 76312,
+  "breccia": 96263,
+  "tor": 9462
  },
  "inside_pct": 55.6,
  "origin_offset_m": [
@@ -196,7 +196,7 @@
   },
   {
    "id": "skz25tuq0w",
-   "name": "Arcbeam",
+   "name": "Eidolon",
    "type": "arcology",
    "px": 1016,
    "py": 1058,
@@ -237,13 +237,13 @@
    "id": "sq11desertw7",
    "name": "Esper",
    "type": "village",
-   "px": 1042,
-   "py": 1083,
+   "px": 1037,
+   "py": 1085,
    "from_model": true,
    "ancient_ruin": false,
-   "x": -382000.0,
-   "z": -446000.0,
-   "m": 895.5,
+   "x": -392000.0,
+   "z": -442000.0,
+   "m": 763.1,
    "reach_km": 15
   },
   {

@@ -12,15 +12,18 @@ bodies, activities to clips, the quality pass) is in its README and GODOT-PLAN.m
 
 | Path | What |
 |---|---|
-| `core/charactermodels/tools/mpfb_build.py` | Blender: builds a body, loads every item, exports GLBs and the per-slider deltas (`morphs.npz`) |
-| `core/charactermodels/tools/make_garments.py` | Blender: the generated culture clothing (lofted round the A-posed body, painted, written as MakeHuman clothes) |
-| `core/charactermodels/tools/make_mpfb.py` | packs each GLB (textures, alpha, hide sets, morph binaries, Godot shapes), retargets the clips |
+| `core/charactermodels/tools/garments/` | Pure-Python procedural garment & forged-plate compiler (`core.py`, `paint.py`, `types/plate_forge.py`, `cultures/*.py` across 35+ cultures) — supersedes legacy Blender `make_garments.py` for new wardrobes |
+| `godot/tools/godot_native_garments/` | Godot-native 1K PBR + `ORM` + `TANGENT` + `GSH1` compiler (`compiler.py`, `merge_native_overlay.py`, `*_native.py`) -> `godot/data/characters/` (`KCharNativeKits`) |
+| `core/charactermodels/tools/mpfb_build.py` | Blender: builds base MPFB2 bodies and exports base GLBs + per-slider deltas (`morphs.npz`) when base rigs/sliders change |
+| `core/charactermodels/tools/make_garments.py` | Legacy Blender loft generator (retained for early 8-culture historical builds; use `tools/garments/` or `godot_native_garments/` for new work) |
+| `core/charactermodels/tools/make_mpfb.py` | packs each GLB (textures, alpha, hide sets, morph binaries, Godot `GSH1` `.gshapes.bin`), retargets the clips |
 | `core/charactermodels/tools/giant.py`, `mods.py`, `arms2.py` | the giants; arm and gill mods; the lower-arm joints |
-| `core/charactermodels/tools/make_props.py` | the hand-held props, modelled in the grip frame |
-| `core/charactermodels/tools/meshy.py` | Meshy API (donors, retexture, animation library); key from `MESHY_API_KEY_FILE` |
-| `core/charactermodels/data/` | sliders, peoples, clips, props, posture, per-body kits and skeletons |
-| `core/charactermodels/src/` | the pages' fragments: `10-rig.js` (records, no three.js), `50-figure.js` (the figure and its per-frame passes), `90-editor.js` (Cosmetic Lab), `92-animlab.js` (Animation Lab) |
-| `godot/krator/character/` | the Godot twin (`kchar.gd`, `kchar_figure.gd`); its data under `godot/data/characters/` |
+| `core/charactermodels/tools/make_props.py` | hand-held props & additive `intake_new_meshy_arms.py` / `build_arsenal_*.py` builders, modelled in the grip frame |
+| `core/charactermodels/tools/meshy.py` | Meshy API (rigid hero masks/weapons/shields, beasts, animation library); key from `MESHY_API_KEY_FILE` |
+| `core/charactermodels/data/` | sliders, peoples, clips, activities, combat-links, props, posture, per-body kits and skeletons (mirrored to `godot/data/characters/`) |
+| `godot/character_lab.tscn`, `godot/character_lab.gd` | **Godot-native Character Lab & Kenshi+ Combat Arena** (primary target as browser HTML labs phase out) |
+| `core/charactermodels/src/` | legacy browser HTML lab fragments (`10-rig.js`, `50-figure.js`, `75-extraplanar.js`, `90-editor.js`, `92-animlab.js`, `93-armslab.js`, `94-combat-duel.js`) — entering feature-freeze/phase-out in favor of `godot/character_lab.tscn` |
+| `godot/krator/character/` | Godot character runtime (`kchar.gd`, `kchar_figure.gd`, `kchar_native_kits.gd`, `kchar_push.gdshader`, `kchar_skin.gdshader`, `kchar_fur.gdshader`, `kchar_extraplanar.gdshader`) |
 | `core/charactermodels/data/fur.json`, `tools/fur.py` | the fur shells' look; the garments' fur rows derived from built pieces (`make_garments.py fur_of` writes them for new ones) |
 | `core/charactermodels/prompt-clothes.md` | texture gaps and generation prompts for clothing fabrics |
 | `core/materials/library/` | the shared texture sets the garments take (`FABRIC`, `FABRIC_OF`) |

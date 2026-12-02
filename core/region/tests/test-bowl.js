@@ -86,12 +86,13 @@ const RD=id=>Y.V.roads.find(r=>r.id===id),TR=BOWL_TUNE.trade.map(r=>r.id);
   got.map(id=>id.replace('trade.','')+' '+Math.round(RD(id).minutes/1440)+' d').join(', '));
  T.neg('a road with no passage time is not a measured road',
   x=>x.every(r=>r.minutes>0),TR.map(id=>Object.assign({},RD(id),{minutes:0})),TR.map(id=>RD(id)));}
-/* Esper's market is the arcology, not Jabal: its own record says "72 km from Arcbeam" and the model agrees to the
-   kilometre, while Jabal is 486 km off. A village of 220 does not haul dates past a nearer buyer. */
+/* Esper's market is the arcology, not Jabal: 68 km off in a straight line since edit 41 moved it down to the Bruk cedra
+   (it was 72 km from its old pin), while Jabal is about 480 km off. A town of 800 (a village of 220 until 2026-11-30)
+   does not haul dates past a nearer buyer. */
 {const E=RD('trade.esper.arcology'),km=E?Math.round(E.minutes/1440*BOWL_TUNE.speed):0;
- T.ok('S2: Esper sells into the arcology 90 km away, not Jabal 486 km away',!!E&&km>=70&&km<=110,
-  'Esper to the arcology '+km+' km by road ('+Math.round(E.minutes/1440)+' d); its record says 72 km straight');
- T.neg('a road of 486 km is not the 72 km the record gives',
+ T.ok('S2: Esper sells into the arcology 85 km away by road, not Jabal 486 km away',!!E&&km>=70&&km<=110,
+  'Esper to the arcology '+km+' km by road ('+Math.round(E.minutes/1440)+' d); 68 km straight from its pin by the Bruk cedra');
+ T.neg('a road of 486 km is not the arcology road',
   x=>x>=70&&x<=110,486,km);}
 /* WHAT THE BOWL STILL CANNOT GROW, now that it can grow its bread. Until 2026-11-25 this check recorded the opposite:
    the province was ~15 % short of grain and Jabal had 15,000 people with no hinterland and no source in the province,
@@ -151,6 +152,25 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
   'Solta salt '+seasonOf(ID.solta,'salt')+', Mantis dates '+seasonOf(ID.mantis,'dates')+', Jabal brick '+(seasonOf(ID.jabal,'brick')||'all year')
   +'; the windows '+JSON.stringify(BOWL_TUNE.calendar.windows));
  T.neg('a pan worked all year is not the Bowl\'s',x=>x==='pans',undefined,seasonOf(ID.solta,'salt'));}
+// the outdoor heat turn (the owner, 2026-11-29): in the dead heat the floor's outdoor works make k of their rate, the
+// indoor trades and the uplands run on, and a year's make stands. Read on the run's own clock, SIM.season and SIM.seasonK
+{const work=(id,g)=>(Y.V.settlements.find(s=>s.id===id).works||[]).find(q=>q.out[0]===g);
+ const ring=(id,g)=>(Y.V.settlements.find(s=>s.id===id+'.ring').works||[]).find(q=>q.out[0]===g);
+ const hotDays=[],coolDays=[];for(let d=0;d<365;d++){const m=d*1440+720,S=SIM.season(m);(S&&S.windows.deadheat?hotDays:coolDays).push(m);}
+ const kAt=(w,m)=>SIM.seasonK(w,m),k=BOWL_TUNE.heat.k;
+ const yearShare=w=>{let s=0;for(let d=0;d<365;d++)s+=kAt(w,d*1440+720);return s/365;};
+ const br=work(ID.jabal,'brick'),cl=work(ID.jabal,'cloth'),eb=work(ID.arco,'brick'),rg=ring(ID.jabal,'grain'),mg=ring(ID.mantis,'grain');
+ const plain=Object.assign({},br,{seasonRate:undefined,rate:br.rate});
+ /* the tune raised the rate by comp = 1 / (1 - (1-k) x the window's share of the year), so the year's mean factor on the
+    run's clock times comp should be 1: the year's brick kept */
+ const W=BOWL_TUNE.calendar.windows.deadheat,comp=1/(1-(1-k)*((W[1]-W[0]+365)%365)/365);
+ const kept=Math.abs(yearShare(br)*comp-1);
+ const good=hotDays.length>=40&&hotDays.length<=60&&kAt(br,hotDays[0])===k&&kAt(br,coolDays[0])===1
+  &&kAt(rg,hotDays[0])===k&&kAt(cl,hotDays[0])===1&&kAt(eb,hotDays[0])===1&&kAt(mg,hotDays[0])===1&&kept<.02;
+ T.ok('S2: the floor\'s outdoor works turn to the night in the dead heat -- Jabal\'s brick and its fields at '+k+' -- while its looms and the uplands run on, and a year\'s brick stands',good,
+  hotDays.length+' dead-heat days; Jabal brick '+kAt(br,hotDays[0])+' in the heat, '+kAt(br,coolDays[0])+' out of it; cloth '+kAt(cl,hotDays[0])
+  +', Eidolon brick '+kAt(eb,hotDays[0])+', Jabal ring grain '+kAt(rg,hotDays[0])+', Mantis ring grain '+kAt(mg,hotDays[0])+'; the year off by '+(kept*100).toFixed(2)+' %');
+ T.neg('a kiln that works the dead heat at full rate has not turned',w=>kAt(w,hotDays[0])===k,plain,br);}
 // Jabal waters the trains: the Train of Jabal's home needs caravanserai wells and fodder yards of its own, or its rounds
 // cannot set out (its two funduqs are in kits/dasri's urban register, so the tune owes them their water)
 {const w=(Y.V.settlements.find(s=>s.id===ID.jabal).works||[]).filter(q=>/serai/.test(q.id));
@@ -173,7 +193,8 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
   BOWL_TUNE.places.map(q=>q.id==='slw9dufqfs'?Object.assign({},q,{pending:'(b)'}):q),BOWL_TUNE.places);}
 // ---- the hinterlands: each ring is a settlement of its own at a coarser scale, sending its make down to its town
 /* THREE rings since 2026-11-25: Jabal gained one with the owner's answer to PLAN-SIM 3c, and it is the largest, being
-   the capital's. Solta, Parabola and Esper have none and want none -- a salt works, a ruin and a village of 220. */
+   the capital's. Solta, Parabola and Esper have none and want none -- a salt works, a ruin, and a walled town of 800 whose gardens are inside its own
+   census (settlements/esper/PLAN.md). */
 {const ring=id=>Y.V.settlements.find(s=>s.id===id+'.ring'),lane=id=>Y.V.roads.find(r=>r.id==='lane.'+id);
  const J=ring('sa5o6dvjdv'),M=ring('slw9dufqfs'),A=ring('skz25tuq0w');
  const good=!!J&&!!M&&!!A&&[J,M,A].every(r=>r.scale===200)
@@ -181,7 +202,7 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
   &&J.people===9500&&J.works.some(w=>(w.out||[])[0]==='grain')
   &&M.works.some(w=>w.out[0]==='dates')&&A.works.some(w=>w.out[0]==='grain')
   &&!ring('s0zgu7u6yb')&&!ring('scyeauyek7')&&!ring('sq11desertw7');
- T.ok('S2: Jabal, Mantis and the north road\'s arcology each have a countryside of their own at 200 people an actor, with a lane carrying its make down to the town -- and the salt works, the ruin and the village have none',good,
+ T.ok('S2: Jabal, Mantis and the north road\'s arcology each have a countryside of their own at 200 people an actor, with a lane carrying its make down to the town -- and the salt works, the ruin and Esper have none',good,
   'Jabal\'s ring '+(J?J.people:0)+', Mantis\'s '+(M?M.people:0)+', the arcology\'s '+(A?A.people:0)
   +'; lanes '+['sa5o6dvjdv','slw9dufqfs','skz25tuq0w'].filter(id=>!!lane(id)).length+' of 3');
  /* the faulty input has to be a town that genuinely has no countryside: it used to be Jabal, and Jabal having one is
@@ -195,4 +216,15 @@ T.ok('S2: the Bowl\'s year balances with its roads running, every settlement and
   A?'"'+A.name.split(':')[0]+'", '+A.people+' + '+A.ring.people+' at px '+A.px+','+A.py+', tbd '+A.tbd:'missing');
  T.neg('a place still waiting for its name, or with an open SITE, is not Eidolon settled',
   x=>/^Eidolon/.test(x.name)&&!x.tbd&&x.site===undefined,Object.assign({},A,{tbd:true}),A);}
+/* ESPER, THE WALLED TOWN AND CARAVAN STOP (the owner, 2026-11-29; settlements/esper/PLAN.md section 9): 800 people of
+   kind `town`, a serai and repairs for the trains that halt, and its raiders declared as a sub-camp of a real outlaw
+   template (BF-05, whose appetite the Godot town reads), camped out of sight 10-15 km off. */
+{const E=BOWL_TUNE.places.find(P=>P.id===ID.esper),R=(BOWL_TUNE.raiders||[]).filter(r=>r.of===ID.esper);
+ const fine=(E,R)=>!!E&&E.people>=500&&E.people<=1000&&E.kind==='town'&&!!E.serai&&!!E.repairs&&R.length===1
+  &&!!SIM.OUTLAW_TEMPLATES[R[0].template]&&SIM.OUTLAW_TEMPLATES[R[0].template].zone==='bowl'
+  &&Math.hypot(R[0].camp.x,R[0].camp.z)>10000&&Math.hypot(R[0].camp.x,R[0].camp.z)<15000&&R[0].cooldownDays>0;
+ const S=Y.V.settlements.find(s=>s.id===ID.esper);
+ T.ok('Esper is a town of 800 with a serai, raided by the Bani Qaht, a BF-05 sub-camp 12 km off',fine(E,R)&&!!S&&S.works.some(w=>w.id===ID.esper+'.serai.well'),
+  (E?E.people+' people, '+E.kind:'no Esper')+'; '+R.map(r=>r.name+' ('+r.template+', '+r.people+')').join(', '));
+ T.neg('a village of 220 with no raiders is the Esper before the redesign',x=>fine(x[0],x[1]),[Object.assign({},E,{people:220,kind:'village'}),[]],[E,R]);}
 T.done();

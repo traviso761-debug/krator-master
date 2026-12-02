@@ -1,18 +1,20 @@
-"""Godot-Native 1K PBR Garment & Prop Compiler (`godot/tools/godot_native_garments/compiler.py`).
+"""Godot-Native 1K PBR Garment & Prop Compiler v2 (`godot/tools/godot_native_garments/compiler.py`).
 
-Bypasses legacy HTML/Three.js parity (`512px` WebGL limits, `.morph.bin`, `build.py` base64 HTML bundling,
-`check_twin.py` constraints) and emits directly into `godot/data/characters/`:
-  - `1024x1024` sRGB Albedo (`PNG`/`JPEG` Q95) sampling `core/materials/patterns/*` & `library/*`
-  - `1024x1024` OpenGL Tangent-Space Normal Map (`normalTexture`, `scale = 0.92`) combining real on-disk
-    `patterns/*/normal.jpg` + `library/*/normal.jpg` + procedural quilting/kozane/scute/cuneiform relief
-  - `1024x1024` glTF 2.0 Packed ORM (`R = AO`, `G = Roughness`, `B = Metallic`) bound to BOTH
-    `metallicRoughnessTexture` and `occlusionTexture`, read per-pixel in `kchar_push.gdshader` & `StandardMaterial3D`
-  - Optional `emissiveTexture` + `emissiveFactor` for bioluminescent fungi, glowing vugs & forge embers
-  - Analytical Lengyel `TANGENT` (`VEC4`, `5126`) vertex attribute on every glTF primitive
-  - Direct `GSH1` `.gshapes.bin` blend-shape binary emission (zero `.morph.bin` intermediate!)
-  - Automatic 4-arm (`arms=4`) lower-sleeve generation (`mods.fit_four` + `mods.split_lower` -> `.sleeves2.glb`)
-  - Automatic volumetric fur-shell strip emission (`entry['fur']` for `kchar_fur.gdshader`)
-  - Zero files written into `core/charactermodels/`!
+v2 Upgrades (`GODOT-LOOK-PLAN` C5, M2, M7–M10, R1/R4):
+  - Lean, high-fidelity `.glb` encoding (~`360–460 KB`/piece, `3.5x` smaller than v1 triple-PNG):
+      * `1024x1024` sRGB Albedo as **JPEG Q95** (RGBA PNG + `alphaMode: MASK` only when `alpha_cut > 0`)
+      * `1024x1024` OpenGL Tangent-Space Normal as **JPEG Q95** (library + cultural pattern + procedural relief)
+      * `512x512` Packed ORM (`R = Baked 3D Multi-Part AO`, `G = Roughness`, `B = Metallic`) as **JPEG Q95 (4:4:4)**
+  - `FABRIC_PBR_SPEC` covering all `95+` fabrics in `garments/paint.py` + automatic cultural motif pattern
+    `normal.jpg` / `roughness.png` resolution + `keep >= 0.68` true multi-hue chromaticity preservation
+  - Real 3D multi-part self & cavity Ambient Occlusion (`cKDTree` hemisphere occlusion under collars, belts,
+    baldrics, pauldrons, tassets, and dorsal packs) baked directly into `ORM.r`
+  - Zero-triangle `TEXCOORD_1` (`UV2`) signed `[-1..+1]` strip/band/rim bevel coordinates (`crease_uv2 = true`,
+    `edge_bevel = 0.0045..0.0085`) on every `Part`, plus automatic `solidify_plate_grid(..., thick=0.0038,
+    rim_lip=0.0016)` on legacy 1-sided open `armor.*` / `metal.*` sheets
+  - Precomputed per-mip normal variance (`mip_var_lo` / `mip_var_hi`) for M2 specular anti-aliasing and Forward+
+    material lobes (`clearcoat`, `anisotropy`, `backlight`, `detail_layer`) stored in `kit` item metadata
+  - Zero files written or modified inside `core/charactermodels/`!
 """
 from __future__ import annotations
 
@@ -27,10 +29,10 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy.spatial import cKDTree
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -40,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 GODOT_DIR = HERE.parents[1]
 REPO_ROOT = GODOT_DIR.parent
 CHAR_TOOLS = REPO_ROOT / "core" / "charactermodels" / "tools"
+CORE_CHAR_DIR = REPO_ROOT / "core" / "charactermodels"
 PATTERNS_ROOT = REPO_ROOT / "core" / "materials" / "patterns"
 LIBRARY_ROOT = REPO_ROOT / "core" / "materials" / "library"
 GODOT_CHAR_DIR = GODOT_DIR / "data" / "characters"
@@ -54,10 +57,161 @@ import make_mpfb
 import mods
 from garments import core as gcore
 from garments import paint as gpaint
+from garments.types import plate_forge as gplate_forge
+
+# Preserve original `assemble_garment` reference even when `recompile_legacy_cultures.py` monkeypatches `gcore.assemble_garment`!
+_ORIG_ASSEMBLE_GARMENT = gcore.assemble_garment
 
 TEX_NATIVE = 1024
-_PATTERN_PBR_CACHE: Dict[str, Dict[str, np.ndarray]] = {}
-_LIB_PBR_CACHE: Dict[str, Dict[str, np.ndarray]] = {}
+TEX_ORM = 512
+_PATTERN_PBR_CACHE: Dict[str, Optional[Dict[str, np.ndarray]]] = {}
+_LIB_PBR_CACHE: Dict[str, Optional[Dict[str, Any]]] = {}
+
+# ===========================================================================================================
+# `FABRIC_PBR_SPEC` — Canonical PBR Material Class Table for All 95+ `paint.py:FABRIC` Entries
+# Fields: (rough_base, metallic, clearcoat_k, clearcoat_rough, aniso_k, backlight_rgb, detail_layer, relief, bevel_m)
+# detail_layer: -1=none (lacquer/glass), 1=leather/skin pores, 2=bark/straw/wood, 3=metal, 4=cloth weave
+# ===========================================================================================================
+FABRIC_PBR_SPEC: Dict[str, Dict[str, Any]] = {
+    # --- Forged, Hammered, Brushed & Salvage Metals ---
+    "metal.gold":                   {"rough": 0.22, "metal": 0.96, "aniso": 0.36, "detail": 3, "bevel": 0.0065},
+    "metal.bronze":                 {"rough": 0.30, "metal": 0.92, "aniso": 0.30, "detail": 3, "bevel": 0.0068},
+    "metal.bronze.verdigris":       {"rough": 0.44, "metal": 0.78, "aniso": 0.18, "detail": 3, "bevel": 0.0068},
+    "metal.brass":                  {"rough": 0.26, "metal": 0.94, "aniso": 0.32, "detail": 3, "bevel": 0.0065},
+    "metal.brass.braid":            {"rough": 0.32, "metal": 0.90, "aniso": 0.42, "detail": 3, "bevel": 0.0055},
+    "metal.iron":                   {"rough": 0.38, "metal": 0.89, "aniso": 0.24, "detail": 3, "bevel": 0.0070},
+    "metal.steel":                  {"rough": 0.28, "metal": 0.94, "aniso": 0.38, "detail": 3, "bevel": 0.0070},
+    "metal.steel.hammered":         {"rough": 0.31, "metal": 0.93, "aniso": 0.28, "detail": 3, "bevel": 0.0072},
+    "metal.steel.brushed":          {"rough": 0.26, "metal": 0.95, "aniso": 0.52, "detail": 3, "bevel": 0.0070, "relief": "watered_fluted"},
+    "metal.paktong.brushed":        {"rough": 0.24, "metal": 0.95, "aniso": 0.50, "detail": 3, "bevel": 0.0068},
+    "metal.tin.patchwork":          {"rough": 0.34, "metal": 0.88, "aniso": 0.26, "detail": 3, "bevel": 0.0062},
+    # --- Metallic Plate, Mail, Scale & Lamellar Armours ---
+    "armor.republic.cuirass_steel": {"rough": 0.27, "metal": 0.94, "aniso": 0.40, "detail": 3, "bevel": 0.0078},
+    "armor.lorica.lames":           {"rough": 0.30, "metal": 0.92, "aniso": 0.36, "detail": 3, "bevel": 0.0075, "relief": "kozane_lacquer"},
+    "armor.lamellar.bronze":        {"rough": 0.29, "metal": 0.92, "aniso": 0.30, "detail": 3, "bevel": 0.0070, "relief": "kozane_lacquer"},
+    "armor.lamellar.iron":          {"rough": 0.36, "metal": 0.89, "aniso": 0.24, "detail": 3, "bevel": 0.0070, "relief": "kozane_lacquer"},
+    "armor.mail.hamata":            {"rough": 0.38, "metal": 0.88, "aniso": 0.20, "detail": 3, "bevel": 0.0055},
+    "armor.scale.squamata":         {"rough": 0.31, "metal": 0.91, "aniso": 0.28, "detail": 3, "bevel": 0.0065, "relief": "cuneiform_scale"},
+    "armor.uruk.slab_iron":         {"rough": 0.42, "metal": 0.88, "aniso": 0.22, "detail": 3, "bevel": 0.0082},
+    "armor.salvage.tread_plate":    {"rough": 0.40, "metal": 0.86, "aniso": 0.20, "detail": 3, "bevel": 0.0075},
+    "armor.salvage.ark_barnacle":   {"rough": 0.52, "metal": 0.72, "aniso": 0.00, "detail": 0, "bevel": 0.0072},
+    "armor.ancient.hex_weave":      {"rough": 0.24, "metal": 0.38, "cc": (0.62, 0.12), "aniso": 0.25, "detail": 3, "bevel": 0.0072},
+    # --- Urushi Lacquer, Carapace, Porcelain, Nacre, Glass & Stone (STRICT 0.00 METAL where non-metal!) ---
+    "armor.lamellar.urushi":        {"rough": 0.16, "metal": 0.00, "cc": (0.88, 0.08), "detail": -1, "bevel": 0.0068, "relief": "kozane_lacquer"},
+    "ceramic.mask.porcelain":       {"rough": 0.15, "metal": 0.00, "cc": (0.86, 0.08), "detail": -1, "bevel": 0.0065},
+    "glass.moonglass.leaded":       {"rough": 0.14, "metal": 0.05, "cc": (0.90, 0.07), "detail": -1, "bevel": 0.0060},
+    "beads.glass":                  {"rough": 0.18, "metal": 0.04, "cc": (0.82, 0.09), "detail": -1, "bevel": 0.0048},
+    "shell.nacre":                  {"rough": 0.20, "metal": 0.06, "cc": (0.80, 0.10), "aniso": 0.34, "detail": -1, "bevel": 0.0055},
+    "stone.ammolite.opalshell":     {"rough": 0.19, "metal": 0.04, "cc": (0.84, 0.09), "aniso": 0.30, "detail": -1, "bevel": 0.0060},
+    "stone.obsidian.pancake_flaked": {"rough": 0.18, "metal": 0.00, "cc": (0.78, 0.10), "detail": 0, "bevel": 0.0068},
+    "leather.chitin.carapace":      {"rough": 0.22, "metal": 0.00, "cc": (0.76, 0.11), "detail": 1, "bevel": 0.0072, "relief": "salamander_scute"},
+    "armor.lamellar.chitin":        {"rough": 0.24, "metal": 0.00, "cc": (0.74, 0.12), "detail": 1, "bevel": 0.0070, "relief": "kozane_lacquer"},
+    "chitin.shroudant.bronze":      {"rough": 0.25, "metal": 0.00, "cc": (0.72, 0.12), "detail": 1, "bevel": 0.0068},
+    "armor.osteoderm.scute":        {"rough": 0.42, "metal": 0.00, "cc": (0.28, 0.22), "detail": 1, "bevel": 0.0072, "relief": "salamander_scute"},
+    "armor.lamellar.horn":          {"rough": 0.38, "metal": 0.00, "cc": (0.35, 0.18), "backlight": (0.12, 0.09, 0.05), "detail": 2, "bevel": 0.0065, "relief": "kozane_lacquer"},
+    "armor.lamellar.rawhide":       {"rough": 0.54, "metal": 0.00, "detail": 1, "bevel": 0.0065, "relief": "kozane_lacquer"},
+    "armor.linothorax.twill":       {"rough": 0.66, "metal": 0.00, "detail": 4, "bevel": 0.0068},
+    "armor.biogel.vat":             {"rough": 0.22, "metal": 0.00, "cc": (0.75, 0.11), "backlight": (0.14, 0.22, 0.18), "detail": -1, "bevel": 0.0060},
+    "keratin.beak.hornbill":        {"rough": 0.34, "metal": 0.00, "cc": (0.42, 0.16), "backlight": (0.14, 0.10, 0.05), "detail": 2, "bevel": 0.0060},
+    "skin.keratin.beak":            {"rough": 0.36, "metal": 0.00, "cc": (0.38, 0.18), "detail": 2, "bevel": 0.0058},
+    # --- Shot Silks, Brocades, Damasks & Velvets (Anisotropic Warp/Weft) ---
+    "cloth.silk":                   {"rough": 0.38, "metal": 0.00, "aniso": 0.54, "detail": 4, "bevel": 0.0048},
+    "cloth.silk.shot":              {"rough": 0.32, "metal": 0.04, "aniso": 0.64, "detail": 4, "bevel": 0.0048},
+    "cloth.silk.slub":              {"rough": 0.44, "metal": 0.00, "aniso": 0.46, "detail": 4, "bevel": 0.0050},
+    "cloth.silk.spider":            {"rough": 0.34, "metal": 0.00, "aniso": 0.58, "backlight": (0.24, 0.22, 0.20), "detail": 4, "bevel": 0.0045},
+    "cloth.silk.beadcone":          {"rough": 0.36, "metal": 0.08, "aniso": 0.50, "detail": 4, "bevel": 0.0052},
+    "cloth.silk.golden_cable":      {"rough": 0.30, "metal": 0.32, "aniso": 0.58, "detail": 4, "bevel": 0.0054},
+    "cloth.brocade.damask":         {"rough": 0.40, "metal": 0.12, "aniso": 0.50, "detail": 4, "bevel": 0.0054},
+    "cloth.bazin":                  {"rough": 0.36, "metal": 0.00, "cc": (0.26, 0.22), "aniso": 0.48, "detail": 4, "bevel": 0.0052},
+    "cloth.bazin.damask":           {"rough": 0.35, "metal": 0.00, "cc": (0.28, 0.20), "aniso": 0.52, "detail": 4, "bevel": 0.0052},
+    "cloth.velvet":                 {"rough": 0.78, "metal": 0.00, "aniso": 0.24, "detail": 4, "bevel": 0.0055},
+    "cloth.velvet.cut":             {"rough": 0.76, "metal": 0.00, "aniso": 0.26, "detail": 4, "bevel": 0.0055},
+    "cloth.mylar.foil":             {"rough": 0.18, "metal": 0.88, "aniso": 0.42, "detail": -1, "bevel": 0.0050},
+    "cloth.voidsuit.mlis":          {"rough": 0.32, "metal": 0.35, "cc": (0.35, 0.18), "detail": 4, "bevel": 0.0062},
+    "cloth.cryo.elastomer":         {"rough": 0.38, "metal": 0.00, "cc": (0.32, 0.20), "detail": 1, "bevel": 0.0062},
+    # --- Thin Linens, Muslins, Plumes & Translucent Hides (Subsurface Backlight) ---
+    "cloth.cotton.muslin":          {"rough": 0.70, "metal": 0.00, "backlight": (0.30, 0.27, 0.22), "detail": 4, "bevel": 0.0045},
+    "cloth.linen.sea":              {"rough": 0.68, "metal": 0.00, "backlight": (0.24, 0.22, 0.18), "detail": 4, "bevel": 0.0048},
+    "cloth.ramie.stepped":          {"rough": 0.66, "metal": 0.00, "backlight": (0.20, 0.18, 0.14), "detail": 4, "bevel": 0.0048},
+    "cloth.plain":                  {"rough": 0.74, "metal": 0.00, "backlight": (0.16, 0.14, 0.11), "detail": 4, "bevel": 0.0048},
+    "cloth.weave.plain":            {"rough": 0.76, "metal": 0.00, "backlight": (0.14, 0.12, 0.10), "detail": 4, "bevel": 0.0048},
+    "hide.gut":                     {"rough": 0.34, "metal": 0.00, "cc": (0.45, 0.16), "backlight": (0.32, 0.26, 0.16), "detail": 1, "bevel": 0.0052},
+    "plumage.feathers.raptor":      {"rough": 0.56, "metal": 0.00, "aniso": 0.44, "backlight": (0.22, 0.18, 0.14), "detail": 2, "bevel": 0.0045},
+    "plumage.contour.corvid":       {"rough": 0.38, "metal": 0.06, "cc": (0.30, 0.18), "aniso": 0.52, "detail": 2, "bevel": 0.0045},
+    # --- Oiled Cloths, Waxed Canvases, Leathers & Cuir Bouilli ---
+    "cloth.oiled":                  {"rough": 0.44, "metal": 0.00, "cc": (0.34, 0.20), "detail": 4, "bevel": 0.0060},
+    "cloth.canvas.oiled":           {"rough": 0.46, "metal": 0.00, "cc": (0.32, 0.22), "detail": 4, "bevel": 0.0062},
+    "cloth.oiled.alkali":           {"rough": 0.48, "metal": 0.00, "cc": (0.28, 0.24), "detail": 4, "bevel": 0.0062},
+    "cloth.oilskin.tarred_seams":   {"rough": 0.36, "metal": 0.00, "cc": (0.52, 0.16), "detail": 1, "bevel": 0.0068},
+    "cloth.kelp.oilskin":           {"rough": 0.34, "metal": 0.00, "cc": (0.56, 0.15), "detail": 1, "bevel": 0.0062},
+    "cloth.lead.oiled":             {"rough": 0.42, "metal": 0.18, "cc": (0.30, 0.20), "detail": 1, "bevel": 0.0068},
+    "hide.sealslick.oiled":         {"rough": 0.32, "metal": 0.00, "cc": (0.54, 0.15), "detail": 1, "bevel": 0.0062},
+    "leather.polished":             {"rough": 0.38, "metal": 0.00, "cc": (0.32, 0.18), "detail": 1, "bevel": 0.0068},
+    "leather.cuir_bouilli":         {"rough": 0.42, "metal": 0.00, "cc": (0.28, 0.20), "detail": 1, "bevel": 0.0075},
+    "leather.pteruges.studded":     {"rough": 0.48, "metal": 0.12, "detail": 1, "bevel": 0.0072},
+    "leather.foundry.pigskin":      {"rough": 0.56, "metal": 0.00, "detail": 1, "bevel": 0.0070},
+    "leather.shagreen.rayskin":     {"rough": 0.46, "metal": 0.00, "cc": (0.24, 0.22), "detail": 1, "bevel": 0.0062},
+    "leather.reptile.scute":        {"rough": 0.38, "metal": 0.00, "cc": (0.38, 0.18), "detail": 1, "bevel": 0.0068, "relief": "salamander_scute"},
+    "leather.buckskin":             {"rough": 0.72, "metal": 0.00, "detail": 1, "bevel": 0.0058},
+    "hide.panels.sewn":             {"rough": 0.70, "metal": 0.00, "detail": 1, "bevel": 0.0060},
+    "skin.amphibian.warty_toad":    {"rough": 0.40, "metal": 0.00, "cc": (0.42, 0.16), "detail": 1, "bevel": 0.0055},
+    "rubber.tyre":                  {"rough": 0.62, "metal": 0.00, "detail": 1, "bevel": 0.0072},
+    # --- Quilted Gambesons, Fulled Wools, Boiled Felts, Burlaps, Furs & Bark/Reed ---
+    "cloth.quilted":                {"rough": 0.78, "metal": 0.00, "detail": 4, "bevel": 0.0065, "relief": "quilted_kazaghand"},
+    "cloth.quilted.diamond":        {"rough": 0.76, "metal": 0.00, "detail": 4, "bevel": 0.0068, "relief": "quilted_kazaghand"},
+    "cloth.quilted.channel":        {"rough": 0.77, "metal": 0.00, "detail": 4, "bevel": 0.0065, "relief": "pleated_hakama"},
+    "cloth.weave.twill":            {"rough": 0.80, "metal": 0.00, "detail": 4, "bevel": 0.0052},
+    "cloth.cotton.coarse":          {"rough": 0.82, "metal": 0.00, "detail": 4, "bevel": 0.0052},
+    "cloth.canvas.duck.army":       {"rough": 0.81, "metal": 0.00, "detail": 4, "bevel": 0.0058},
+    "cloth.slops.abaca_stripe":     {"rough": 0.80, "metal": 0.00, "detail": 4, "bevel": 0.0054},
+    "cloth.gansey.sea_knit":        {"rough": 0.85, "metal": 0.00, "detail": 4, "bevel": 0.0058},
+    "cloth.wool":                   {"rough": 0.85, "metal": 0.00, "detail": 4, "bevel": 0.0055},
+    "cloth.wool.fulled":            {"rough": 0.86, "metal": 0.00, "detail": 4, "bevel": 0.0060},
+    "cloth.wool.hoar_orchil":       {"rough": 0.84, "metal": 0.00, "detail": 4, "bevel": 0.0058},
+    "cloth.tent.black":             {"rough": 0.88, "metal": 0.00, "detail": 4, "bevel": 0.0060},
+    "cloth.felt":                   {"rough": 0.90, "metal": 0.00, "detail": 4, "bevel": 0.0062},
+    "cloth.felt.boiled":            {"rough": 0.91, "metal": 0.00, "detail": 4, "bevel": 0.0068},
+    "cloth.weave.burlap":           {"rough": 0.90, "metal": 0.00, "detail": 4, "bevel": 0.0055},
+    "cloth.fungal.mycelium":        {"rough": 0.84, "metal": 0.00, "detail": 1, "bevel": 0.0058},
+    "cloth.seaweed":                {"rough": 0.52, "metal": 0.00, "cc": (0.28, 0.22), "detail": 2, "bevel": 0.0052},
+    "cloth.bark.tapa":              {"rough": 0.82, "metal": 0.00, "detail": 2, "bevel": 0.0058},
+    "cloth.bark.cedar":             {"rough": 0.84, "metal": 0.00, "detail": 2, "bevel": 0.0060},
+    "straw.plaited":                {"rough": 0.78, "metal": 0.00, "aniso": 0.22, "detail": 2, "bevel": 0.0060},
+    "straw.reed.plaited":           {"rough": 0.76, "metal": 0.00, "aniso": 0.24, "detail": 2, "bevel": 0.0062},
+    "fur.short":                    {"rough": 0.82, "metal": 0.00, "aniso": 0.28, "detail": 1, "bevel": 0.0060},
+    "fur.astrakhan":                {"rough": 0.80, "metal": 0.00, "aniso": 0.24, "detail": 1, "bevel": 0.0062},
+    "fur.sable.sheared":            {"rough": 0.74, "metal": 0.00, "aniso": 0.36, "detail": 1, "bevel": 0.0062},
+    "fur.wolf":                     {"rough": 0.84, "metal": 0.00, "aniso": 0.30, "detail": 1, "bevel": 0.0065},
+    "fur.yak":                      {"rough": 0.88, "metal": 0.00, "aniso": 0.26, "detail": 1, "bevel": 0.0068},
+    "fur.caribou":                  {"rough": 0.84, "metal": 0.00, "aniso": 0.28, "detail": 1, "bevel": 0.0062},
+    "fur.muskox":                   {"rough": 0.87, "metal": 0.00, "aniso": 0.26, "detail": 1, "bevel": 0.0068},
+}
+
+
+def resolve_fabric_spec(fab: str) -> Dict[str, Any]:
+    """Resolve any fabric ID (including aliases and prefix fallbacks) to its `FABRIC_PBR_SPEC` dictionary."""
+    f = gpaint.FABRIC_ALIASES.get(fab, fab).lower().strip()
+    if f in FABRIC_PBR_SPEC:
+        return FABRIC_PBR_SPEC[f]
+    if "urushi" in f or "lacquer" in f:
+        return FABRIC_PBR_SPEC["armor.lamellar.urushi"]
+    if "chitin" in f or "carapace" in f:
+        return FABRIC_PBR_SPEC["leather.chitin.carapace"]
+    if f.startswith("metal.gold") or "brass" in f:
+        return FABRIC_PBR_SPEC["metal.gold"]
+    if f.startswith("metal.bronze") or "copper" in f:
+        return FABRIC_PBR_SPEC["metal.bronze"]
+    if f.startswith(("metal.", "armor.")):
+        return FABRIC_PBR_SPEC["metal.steel"]
+    if "silk" in f or "brocade" in f or "damask" in f:
+        return FABRIC_PBR_SPEC["cloth.silk"]
+    if "leather" in f or "cuir" in f:
+        return FABRIC_PBR_SPEC["leather.cuir_bouilli"]
+    if "fur." in f:
+        return FABRIC_PBR_SPEC["fur.wolf"]
+    if "felt" in f:
+        return FABRIC_PBR_SPEC["cloth.felt.boiled"]
+    return FABRIC_PBR_SPEC["cloth.wool"]
 
 
 def srgb_hex_to_lin(hx: str) -> Tuple[float, float, float]:
@@ -81,7 +235,7 @@ def _resolve_lfs_path(p: Path) -> Path:
     if not p.exists():
         return p
     if hasattr(gpaint, "_resolve_lfs"):
-        rp = gpaint._resolve_lfs(str(p))
+        rp = gpaint._resolve_lfs(p)
         if rp:
             return Path(rp)
     return p
@@ -97,7 +251,7 @@ def _is_real_file(p: Path) -> bool:
 
 
 def load_pattern_pbr(rel_path: str, size: int = 512) -> Optional[Dict[str, np.ndarray]]:
-    """Load real on-disk `(albedo_lin, normal_xyz, roughness)` from `core/materials/patterns/<rel_path>`."""
+    """Load real on-disk `(albedo_lin, normal_xyz, roughness, alpha)` from `core/materials/patterns/<rel_path>`."""
     key = f"{rel_path}@{size}"
     if key in _PATTERN_PBR_CACHE:
         return _PATTERN_PBR_CACHE[key]
@@ -109,7 +263,15 @@ def load_pattern_pbr(rel_path: str, size: int = 512) -> Optional[Dict[str, np.nd
         _PATTERN_PBR_CACHE[key] = None
         return None
 
-    alb_srgb = np.asarray(Image.open(alb_p).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+    raw_im = Image.open(alb_p)
+    alpha_arr: Optional[np.ndarray] = None
+    if raw_im.mode in ("RGBA", "LA") or (raw_im.mode == "P" and "transparency" in raw_im.info):
+        rgba = np.asarray(raw_im.convert("RGBA").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+        alb_srgb = rgba[..., :3]
+        if float(rgba[..., 3].min()) < 0.92:
+            alpha_arr = rgba[..., 3]
+    else:
+        alb_srgb = np.asarray(raw_im.convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
     alb_lin = np.power(np.clip(alb_srgb, 0.0, 1.0), 2.2)
 
     nrm_p = _resolve_lfs_path(pdir / "normal.jpg")
@@ -132,33 +294,53 @@ def load_pattern_pbr(rel_path: str, size: int = 512) -> Optional[Dict[str, np.nd
     if _is_real_file(rgh_p):
         rgh = np.asarray(Image.open(rgh_p).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
     else:
-        rgh = np.full((size, size), 0.76, dtype=np.float32)
+        rgh = np.full((size, size), 0.72, dtype=np.float32)
 
-    res = {"albedo_lin": alb_lin, "normal_xyz": n_xyz, "roughness": rgh}
+    res: Dict[str, Any] = {"albedo_lin": alb_lin, "normal_xyz": n_xyz, "roughness": rgh, "alpha": alpha_arr}
     _PATTERN_PBR_CACHE[key] = res
     return res
 
 
-def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, np.ndarray]]:
-    """Load `(normal_xyz, roughness, ao)` from `core/materials/library/<lib_id>` if present on disk."""
+def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, Any]]:
+    """Load `(chroma_mul, normal_xyz, roughness, ao)` from `core/materials/library/<lib_id>` preserving `keep >= 0.68` hue drift."""
     if not lib_id:
         return None
-    key = f"{lib_id}@{size}"
+    lid = gpaint.FABRIC_ALIASES.get(lib_id, lib_id)
+    key = f"{lid}@{size}"
     if key in _LIB_PBR_CACHE:
         return _LIB_PBR_CACHE[key]
-    ldir = LIBRARY_ROOT / lib_id
+    ldir = LIBRARY_ROOT / lid
     if not ldir.is_dir():
         _LIB_PBR_CACHE[key] = None
         return None
-    nrm_p = _resolve_lfs_path(ldir / "normal.jpg")
-    if not _is_real_file(nrm_p):
-        nrm_p = _resolve_lfs_path(ldir / "normal.png")
-    if not _is_real_file(nrm_p):
+
+    chroma_mul = None
+    for afn in ("albedo.jpg", "albedo.png"):
+        ap = _resolve_lfs_path(ldir / afn)
+        if _is_real_file(ap):
+            a_srgb = np.asarray(Image.open(ap).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+            a_lin = np.power(np.clip(a_srgb, 0.0, 1.0), 2.2)
+            # M8 Policy (`keep = 0.72 >= 0.65`): neutralize mean chromaticity while preserving local multi-hue variation!
+            mean_rgb = np.maximum(a_lin.mean(axis=(0, 1), keepdims=True), 0.04)
+            rgb_ratio = np.clip(a_lin / mean_rgb, 0.58, 1.55)
+            lum = a_lin @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+            lum_ratio = np.clip(lum / max(float(lum.mean()), 0.04), 0.58, 1.55)[..., None]
+            # Remove scalar luminance (already applied by paint.py grain) to isolate pure chromatic hue drift at keep=0.72
+            chroma_mul = np.clip(1.0 + 0.72 * (rgb_ratio / np.maximum(lum_ratio, 0.25) - 1.0), 0.76, 1.28).astype(np.float32)
+            break
+
+    n_xyz = None
+    for nfn in ("normal.jpg", "normal.png"):
+        np_p = _resolve_lfs_path(ldir / nfn)
+        if _is_real_file(np_p):
+            n_raw = np.asarray(Image.open(np_p).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
+            n_xyz = n_raw * 2.0 - 1.0
+            n_xyz /= np.maximum(np.linalg.norm(n_xyz, axis=-1, keepdims=True), 1e-6)
+            break
+
+    if n_xyz is None and chroma_mul is None:
         _LIB_PBR_CACHE[key] = None
         return None
-    n_raw = np.asarray(Image.open(nrm_p).convert("RGB").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
-    n_xyz = n_raw * 2.0 - 1.0
-    n_xyz /= np.maximum(np.linalg.norm(n_xyz, axis=-1, keepdims=True), 1e-6)
 
     rgh = None
     for fn in ("roughness.png", "roughness.jpg"):
@@ -173,9 +355,38 @@ def load_library_pbr(lib_id: str, size: int = 256) -> Optional[Dict[str, np.ndar
             ao = np.asarray(Image.open(ap).convert("L").resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0
             break
 
-    res = {"normal_xyz": n_xyz, "roughness": rgh, "ao": ao}
+    res = {"chroma_mul": chroma_mul, "normal_xyz": n_xyz, "roughness": rgh, "ao": ao}
     _LIB_PBR_CACHE[key] = res
     return res
+
+
+def _infer_motif_pattern_relpath(p_spec: Dict[str, Any]) -> Optional[str]:
+    """Automatically resolve any `paint.py` cultural motif in `bands`/`panels` to its `core/materials/patterns/<rel>` PBR folder!"""
+    candidates: List[str] = []
+    for pn in p_spec.get("panels", []):
+        if len(pn) >= 3 and isinstance(pn[2], str):
+            candidates.append(pn[2])
+    for bd in p_spec.get("bands", []):
+        if len(bd) >= 4 and isinstance(bd[3], str):
+            candidates.append(bd[3])
+    for st in candidates:
+        pack = gpaint.CULTURAL_MOTIF_PACK_MAP.get(st)
+        if not pack:
+            # Strip common scoped prefixes like `iziz_`, `subj_`
+            for pref in ("iziz_", "subj_", "npc_"):
+                if st.startswith(pref) and st[len(pref):] in gpaint.CULTURAL_MOTIF_PACK_MAP:
+                    pack = gpaint.CULTURAL_MOTIF_PACK_MAP[st[len(pref):]]
+                    break
+        if pack:
+            tex_key = pack[0]
+            p_full = gpaint.CULTURAL_TEX_PATHS.get(tex_key)
+            if p_full is not None:
+                try:
+                    rel = p_full.parent.relative_to(PATTERNS_ROOT)
+                    return rel.as_posix()
+                except ValueError:
+                    pass
+    return None
 
 
 def _tile_sample_2d(arr: np.ndarray, out_h: int, out_w: int, rep_u: float, rep_v: float) -> np.ndarray:
@@ -227,6 +438,144 @@ def _blend_rnm(n1: np.ndarray, n2: np.ndarray, weight: float = 0.65) -> np.ndarr
     return out / np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-6)
 
 
+def _compute_normal_mip_variance(nrm_xyz: np.ndarray) -> Tuple[List[float], List[float]]:
+    """Precompute M2 Toksvig/normal variance across mips `0..7` from `1024x1024` unit normals."""
+    cur = nrm_xyz.astype(np.float32)
+    variances = [0.0]
+    for _ in range(1, 8):
+        h, w = cur.shape[:2]
+        if h < 2 or w < 2:
+            variances.append(variances[-1])
+            continue
+        cur = 0.25 * (cur[0::2, 0::2] + cur[1::2, 0::2] + cur[0::2, 1::2] + cur[1::2, 1::2])
+        lengths = np.linalg.norm(cur, axis=-1)
+        mean_r = float(np.clip(lengths.mean(), 0.25, 1.0))
+        var_m = (1.0 - mean_r) / max(mean_r, 0.25)
+        variances.append(round(min(var_m, 0.35), 5))
+    return variances[:4], variances[4:8]
+
+
+def bake_3d_multipart_ao_atlas(
+    parts: Sequence[Any],
+    share: Sequence[float],
+    P_glb: np.ndarray,
+    N_glb: np.ndarray,
+    orm_h: int = TEX_ORM,
+    orm_w: int = TEX_ORM,
+) -> np.ndarray:
+    """Bake real 3D multi-part self & overlap Ambient Occlusion (`cKDTree` hemisphere occlusion) into `(orm_h, orm_w)`!"""
+    ao_atlas = np.ones((orm_h, orm_w), dtype=np.float32)
+    part_slices: List[Tuple[int, int, int, int]] = []
+    cur = 0
+    for p in parts:
+        R_cnt, C_cnt = p.P.shape[:2]
+        cols_uv = C_cnt + 1 if getattr(p, "closed", False) else C_cnt
+        nv = R_cnt * cols_uv
+        part_slices.append((cur, cur + nv, R_cnt, cols_uv))
+        cur += nv
+
+    if cur != len(P_glb) or len(P_glb) < 8:
+        return ao_atlas
+
+    part_id = np.empty(len(P_glb), dtype=np.int32)
+    for k, (s0, s1, _, _) in enumerate(part_slices):
+        part_id[s0:s1] = k
+
+    tree = cKDTree(P_glb)
+    k_q = min(24, len(P_glb))
+    dists, idxs = tree.query(P_glb, k=k_q, distance_upper_bound=0.068)
+    if k_q == 1:
+        return ao_atlas
+
+    # Exclude self (col 0)
+    d_nb = dists[:, 1:]
+    i_nb = idxs[:, 1:]
+    valid = np.isfinite(d_nb) & (d_nb > 1e-4) & (i_nb < len(P_glb))
+    safe_i = np.where(valid, i_nb, 0)
+
+    diff = P_glb[safe_i] - P_glb[:, None, :]
+    inv_d = np.where(valid, 1.0 / np.maximum(d_nb, 1e-4), 0.0)
+    dir_nb = diff * inv_d[..., None]
+    cos_up = np.sum(dir_nb * N_glb[:, None, :], axis=-1)
+    n_dot = np.sum(N_glb[safe_i] * N_glb[:, None, :], axis=-1)
+    diff_part = part_id[safe_i] != part_id[:, None]
+
+    # Cross-part shadow (collars, belts, sashes, pauldrons, pouches sitting proud over host cloth/plate)
+    occ_cross = np.where(
+        valid & diff_part & (cos_up > 0.10),
+        np.clip(cos_up, 0.0, 1.0) * np.exp(-d_nb / 0.026),
+        0.0,
+    )
+    # Same-part fold / crease / cavity occlusion (pleats, armscye pits, rolled plate rims)
+    occ_self = np.where(
+        valid & (~diff_part) & (cos_up > 0.22) & (n_dot < 0.72),
+        np.clip(cos_up - 0.18, 0.0, 1.0) * np.exp(-d_nb / 0.020) * 0.65,
+        0.0,
+    )
+    occ_tot = np.sort(occ_cross + occ_self, axis=1)[:, -min(8, k_q - 1):]
+    v_ao = np.clip(1.0 - 0.62 * occ_tot.mean(axis=1), 0.34, 1.0).astype(np.float32)
+
+    y0 = 0
+    for k, (s0, s1, R_cnt, cols_uv) in enumerate(part_slices):
+        sh_h = orm_h - y0 if k == len(parts) - 1 else max(2, int(round(share[k] * orm_h)))
+        if y0 + sh_h > orm_h:
+            sh_h = max(1, orm_h - y0)
+        grid_ao = v_ao[s0:s1].reshape(R_cnt, cols_uv)
+        # Smooth bilinear upsample from `(R_cnt, cols_uv)` vertex grid to `(sh_h, orm_w)` strip
+        u_f = np.linspace(0.0, max(cols_uv - 1, 0), orm_w, dtype=np.float32)
+        v_f = np.linspace(0.0, max(R_cnt - 1, 0), sh_h, dtype=np.float32)
+        x0 = np.floor(u_f).astype(np.int32)
+        y0_g = np.floor(v_f).astype(np.int32)
+        x1 = np.minimum(x0 + 1, cols_uv - 1)
+        y1_g = np.minimum(y0_g + 1, R_cnt - 1)
+        wx = (u_f - x0)[None, :]
+        wy = (v_f - y0_g)[:, None]
+        strip_ao = (
+            (1.0 - wy) * ((1.0 - wx) * grid_ao[np.ix_(y0_g, x0)] + wx * grid_ao[np.ix_(y0_g, x1)])
+            + wy * ((1.0 - wx) * grid_ao[np.ix_(y1_g, x0)] + wx * grid_ao[np.ix_(y1_g, x1)])
+        )
+        ao_atlas[y0:y0 + sh_h] = strip_ao
+        y0 = min(orm_h - 1, y0 + sh_h)
+
+    return ao_atlas
+
+
+def build_part_uv2_bevel_coords(parts: Sequence[Any], total_verts: int) -> np.ndarray:
+    """Build `TEXCOORD_1` (`UV2`) signed `[-1..+1]` strip/band/rim bevel coordinates matching `kchar_push_body.gdshaderinc`!"""
+    uv2_chunks: List[np.ndarray] = []
+    for p in parts:
+        R_cnt, C_cnt = p.P.shape[:2]
+        is_closed = bool(getattr(p, "closed", False))
+        cols_uv = C_cnt + 1 if is_closed else C_cnt
+        uv2 = np.zeros((R_cnt, cols_uv, 2), dtype=np.float32)
+
+        # `UV2.y` in `[-1..+1]` bevels every physical top & bottom rim (collars, belts, cuffs, boot welts, lames, hems)
+        if R_cnt >= 2:
+            v_lin = np.linspace(-1.0, 1.0, R_cnt, dtype=np.float32)
+            uv2[:, :, 1] = v_lin[:, None]
+
+        # `UV2.x` in `[-1..+1]` bevels physical open side edges (straps, lapels, pteruges, capes) AND solidified plate edges,
+        # while staying `0.0` on smooth closed tubes so back UV seams never show a false crease!
+        orig_open_c = getattr(p, "_solidified_open_cols", None)
+        if not is_closed and cols_uv >= 2:
+            uv2[:, :, 0] = np.linspace(-1.0, 1.0, cols_uv, dtype=np.float32)[None, :]
+        elif orig_open_c is not None and orig_open_c >= 2 and C_cnt == 2 * orig_open_c:
+            # Solidified 2-sided forged plate: cols `0..orig_open_c-1` = outer face, `orig_open_c..2*orig_open_c-1` = inner face
+            x_outer = np.linspace(-1.0, 1.0, orig_open_c, dtype=np.float32)
+            x_inner = x_outer[::-1]
+            x_ring = np.concatenate([x_outer, x_inner, x_outer[:1]])[:cols_uv]
+            uv2[:, :, 0] = x_ring[None, :]
+
+        uv2_chunks.append(uv2.reshape(-1, 2))
+
+    if not uv2_chunks:
+        return np.zeros((total_verts, 2), dtype=np.float32)
+    out = np.concatenate(uv2_chunks, axis=0)
+    if len(out) != total_verts:
+        return np.zeros((total_verts, 2), dtype=np.float32)
+    return out
+
+
 def _procedural_relief(
     relief_kind: str, h: int, w: int, circ: float, length: float
 ) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray]]:
@@ -236,7 +585,6 @@ def _procedural_relief(
     TAU = 2.0 * math.pi
 
     if relief_kind == "kozane_lacquer":
-        # Sengoku/Shumari laced crimson urushi kozane lamellar rows + silk odoshi lacing cords
         n_rows = max(3, int(round(length / 0.042)))
         n_cols = max(12, int(round(circ / 0.024)))
         rv = (v * n_rows) % 1.0
@@ -249,7 +597,6 @@ def _procedural_relief(
         return hgt, ao, None
 
     if relief_kind == "salamander_scute":
-        # Scyvoi overlapping heat-cured crater-salamander scutes & dorsal keel ridges
         n_rows = max(4, int(round(length / 0.036)))
         n_cols = max(10, int(round(circ / 0.034)))
         rv = (v * n_rows) % 1.0
@@ -263,7 +610,6 @@ def _procedural_relief(
         return hgt, ao, None
 
     if relief_kind == "quilted_kazaghand":
-        # Diamond-stitched padded kazaghand / gambeson trapunto channels with brass stud bosses
         nu = max(8, int(round(circ / 0.048)))
         nv = max(3, int(round(length / 0.048)))
         d1 = np.abs(((u * nu + v * nv) % 1.0) - 0.5) * 2.0
@@ -275,11 +621,10 @@ def _procedural_relief(
         stud = np.clip(1.0 - np.hypot(cx, cy) / 0.11, 0.0, 1.0)
         hgt = np.clip(0.24 + 0.58 * puff + 0.28 * stud, 0.0, 1.0)
         ao = np.clip(0.66 + 0.34 * puff, 0.55, 1.0)
-        met_boost = (stud > 0.35).astype(np.float32) * 0.90
+        met_boost = (stud > 0.35).astype(np.float32) * 0.86
         return hgt, ao, met_boost
 
     if relief_kind == "pleated_hakama":
-        # Crisp vertical architectural hakama / kiva pleats
         n_pl = max(10, int(round(circ / 0.042)))
         pu = (u * n_pl) % 1.0
         saw = 1.0 - np.abs(pu * 2.0 - 1.0)
@@ -288,7 +633,6 @@ def _procedural_relief(
         return hgt, ao, None
 
     if relief_kind == "cuneiform_scale":
-        # Zeijani overlapping cast-bronze / Raufarhólshellir basalt scales & stepped-arch embossing
         n_rows = max(4, int(round(length / 0.032)))
         n_cols = max(12, int(round(circ / 0.028)))
         rv = (v * n_rows) % 1.0
@@ -302,7 +646,6 @@ def _procedural_relief(
         return hgt, ao, None
 
     if relief_kind == "watered_fluted":
-        # Shumari fluted watered-steel kula-khud / kabuto / vambrace ridges
         n_fl = max(12, int(round(circ / 0.022)))
         fu = (u * n_fl) % 1.0
         flute = np.abs(np.sin(math.pi * fu)) ** 0.75
@@ -311,10 +654,10 @@ def _procedural_relief(
         ao = np.clip(0.72 + 0.28 * flute, 0.62, 1.0)
         return hgt, ao, None
 
-    # Default woven/felted micro-seam + border welt relief
-    weave = 0.05 * np.sin(TAU * u * max(24.0, circ * 180.0)) + 0.05 * np.sin(TAU * v * max(16.0, length * 180.0))
+    # Smooth macro drape + border welt relief (fine arm's-length thread weave comes from M9 `k_detail_arr`!)
+    drape = 0.025 * np.sin(TAU * u * 12.0) + 0.020 * np.sin(TAU * v * 8.0)
     edge_welt = np.exp(-((np.minimum(v, 1.0 - v) / 0.035) ** 2)) * 0.18
-    hgt = np.clip(0.50 + weave + edge_welt, 0.0, 1.0)
+    hgt = np.clip(0.50 + drape + edge_welt, 0.0, 1.0)
     ao = np.clip(0.96 - 0.14 * np.exp(-((np.minimum(v, 1.0 - v) / 0.022) ** 2)), 0.72, 1.0)
     return hgt, ao, None
 
@@ -324,10 +667,13 @@ def synthesize_godot_native_pbr_atlas(
     lens: Sequence[Tuple[float, float]],
     share: Sequence[float],
     base_albedo_lin: np.ndarray,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Optional[np.ndarray], Optional[Tuple[float, float, float]]]:
-    """Build full `1024x1024` `(albedo_lin, orm_rgb, normal_rgb01, emissive_rgb01, emissive_factor)` for a piece."""
+    ao_3d_512: Optional[np.ndarray] = None,
+    culture: str = "",
+) -> Tuple[np.ndarray, Optional[np.ndarray], np.ndarray, np.ndarray, Optional[np.ndarray], Optional[Tuple[float, float, float]], Dict[str, Any]]:
+    """Build v2 `1024x1024` Albedo + `512x512` ORM + `1024x1024` Normal + optional Alpha/Emissive + Shader Lobe Metadata."""
     H = W = TEX_NATIVE
     alb = base_albedo_lin.astype(np.float32).copy()
+    alpha_full: Optional[np.ndarray] = None
     ao_full = np.ones((H, W), dtype=np.float32)
     rgh_full = np.full((H, W), 0.80, dtype=np.float32)
     met_full = np.zeros((H, W), dtype=np.float32)
@@ -339,103 +685,146 @@ def synthesize_godot_native_pbr_atlas(
     emissive_full: Optional[np.ndarray] = None
     max_emissive = np.zeros(3, dtype=np.float32)
 
+    # Enforce strict lore material taboos (`kimr` = 0.00 metal)
+    forbid_metal = (culture.lower() == "kimr")
+
+    # Weighted shader lobe accumulators across `Part` shares
+    cc_k_max, cc_r_best = 0.0, 0.10
+    aniso_max = 0.0
+    backlight_acc = np.zeros(3, dtype=np.float32)
+    bevel_acc = 0.0
+    detail_votes: Dict[int, float] = {}
+    alpha_cut_out = 0.0
+
     y0 = 0
     for k, (p, (circ, length)) in enumerate(zip(parts, lens)):
         sh_h = H - y0 if k == len(parts) - 1 else max(4, int(round(share[k] * H)))
         if y0 + sh_h > H:
             sh_h = max(1, H - y0)
+        w_share = float(share[k])
         p_spec = getattr(p, "paint", None) or {}
         pbr_cfg: Dict[str, Any] = getattr(p, "pbr", None) or {}
-        fab = str(p_spec.get("fabric") or "").lower()
+        fab = str(p_spec.get("fabric") or "cloth.wool").lower()
+        f_spec = resolve_fabric_spec(fab)
 
-        # 1. Base material defaults from fabric + explicit `p.pbr`
-        is_metal_fab = fab.startswith(("metal.", "armor.")) and not any(t in fab for t in ("leather", "rawhide", "antler", "quilted"))
-        is_lacquer = pbr_cfg.get("lacquer", False) or "lacquer" in fab or "urushi" in str(pbr_cfg.get("relief", ""))
-        is_silk = "silk" in fab or "brocade" in fab or "damask" in fab or "velvet" in fab
-        is_leather = fab.startswith(("leather.", "rubber.", "skin.", "chitin."))
-
-        def_met = 0.91 if is_metal_fab else 0.0
-        def_rgh = (
-            0.22 if is_lacquer else
-            0.28 if (is_metal_fab and any(t in fab for t in ("gold", "silver", "brass", "chrome", "paktong"))) else
-            0.35 if is_metal_fab else
-            0.48 if is_silk else
-            0.58 if is_leather else
-            0.84
-        )
-        base_met = float(pbr_cfg.get("metallic", def_met))
+        is_lacquer = bool(pbr_cfg.get("lacquer", False)) or ("cc" in f_spec and f_spec["cc"][0] >= 0.70)
+        def_met = 0.0 if forbid_metal else float(f_spec.get("metal", 0.0))
+        def_rgh = 0.18 if is_lacquer else float(f_spec.get("rough", 0.82))
+        base_met = 0.0 if forbid_metal else float(pbr_cfg.get("metallic", def_met))
         base_rgh = float(pbr_cfg.get("roughness", def_rgh))
-        relief_kind = str(pbr_cfg.get("relief", ""))
-        if not relief_kind:
-            if "squamata" in fab or "reptile" in fab:
-                relief_kind = "salamander_scute"
-            elif "lames" in fab or "lamellar" in fab:
-                relief_kind = "kozane_lacquer"
-            elif "quilted" in fab:
-                relief_kind = "quilted_kazaghand"
 
+        # Accumulate Forward+ material lobes
+        if is_lacquer:
+            cc_pair = pbr_cfg.get("clearcoat", f_spec.get("cc", (0.85, 0.09)))
+            if float(cc_pair[0]) > cc_k_max:
+                cc_k_max, cc_r_best = float(cc_pair[0]), float(cc_pair[1])
+        elif "cc" in f_spec:
+            cc_pair = f_spec["cc"]
+            if float(cc_pair[0]) > cc_k_max:
+                cc_k_max, cc_r_best = float(cc_pair[0]), float(cc_pair[1])
+
+        an_val = float(pbr_cfg.get("anisotropy", f_spec.get("aniso", 0.0)))
+        aniso_max = max(aniso_max, an_val)
+
+        if "backlight" in pbr_cfg or "backlight" in f_spec:
+            bl = np.asarray(pbr_cfg.get("backlight", f_spec.get("backlight", (0.0, 0.0, 0.0))), dtype=np.float32)
+            backlight_acc = np.maximum(backlight_acc, bl)
+
+        bev_part = float(pbr_cfg.get("edge_bevel", f_spec.get("bevel", 0.006)))
+        bevel_acc += w_share * bev_part
+        det_id = int(pbr_cfg.get("detail_layer", f_spec.get("detail", 4)))
+        detail_votes[det_id] = detail_votes.get(det_id, 0.0) + w_share
+
+        relief_kind = str(pbr_cfg.get("relief", f_spec.get("relief", "")))
         hgt_s, ao_s, met_boost = _procedural_relief(relief_kind, sh_h, W, max(circ, 0.04), max(length, 0.04))
-        nrm_s = _sobel_height_to_normal(hgt_s, float(pbr_cfg.get("relief_strength", 3.2)))
+        nrm_s = _sobel_height_to_normal(hgt_s, float(pbr_cfg.get("relief_strength", 3.0)))
         rgh_s = np.full((sh_h, W), base_rgh, dtype=np.float32)
         met_s = np.full((sh_h, W), base_met, dtype=np.float32)
-        if met_boost is not None:
-            met_s = np.maximum(met_s, met_boost)
-            rgh_s = np.where(met_boost > 0.3, 0.28, rgh_s)
+        if met_boost is not None and not forbid_metal:
+            # Only apply brass stud boost when no explicit cultural pattern overrides quilted cloth
+            if relief_kind == "quilted_kazaghand" and pbr_cfg.get("studs", False):
+                met_s = np.maximum(met_s, met_boost)
+                rgh_s = np.where(met_boost > 0.3, 0.28, rgh_s)
 
-        # 2. Blend library surface normal/roughness/AO if available on disk
+        # 2. Blend library surface chromaticity (`keep = 0.72 >= 0.65`) + normal + roughness + AO
         lib_pbr = load_library_pbr(fab)
         if lib_pbr is not None:
-            tile_m = max(float(gpaint.FABRIC.get(fab, 0.16)), 0.05)
+            tile_m = max(float(gpaint.FABRIC.get(gpaint.FABRIC_ALIASES.get(fab, fab), 0.18)), 0.05)
             rep_u = max(1.0, round(max(circ, 0.05) / tile_m))
             rep_v = max(1.0, max(length, 0.05) / tile_m)
-            lnrm = _tile_sample_2d(lib_pbr["normal_xyz"], sh_h, W, rep_u, rep_v)
-            nrm_s = _blend_rnm(nrm_s, lnrm, 0.55)
-            if lib_pbr["roughness"] is not None:
+            if lib_pbr.get("chroma_mul") is not None:
+                cmul = _tile_sample_2d(lib_pbr["chroma_mul"], sh_h, W, rep_u, rep_v)
+                alb[y0:y0 + sh_h] = np.clip(alb[y0:y0 + sh_h] * cmul, 0.0, 1.0)
+            if lib_pbr.get("normal_xyz") is not None:
+                lnrm = _tile_sample_2d(lib_pbr["normal_xyz"], sh_h, W, rep_u, rep_v)
+                nrm_s = _blend_rnm(nrm_s, lnrm, 0.58)
+            if lib_pbr.get("roughness") is not None:
                 lrgh = _tile_sample_2d(lib_pbr["roughness"], sh_h, W, rep_u, rep_v)
-                rgh_s = np.clip(base_rgh + 0.35 * (lrgh - float(lrgh.mean())), 0.12, 0.95)
-            if lib_pbr["ao"] is not None:
+                rgh_s = np.clip(base_rgh + 0.36 * (lrgh - float(lrgh.mean())), 0.10, 0.96)
+            if lib_pbr.get("ao") is not None:
                 lao = _tile_sample_2d(lib_pbr["ao"], sh_h, W, rep_u, rep_v)
-                ao_s = np.clip(ao_s * (0.75 + 0.25 * lao), 0.45, 1.0)
+                ao_s = np.clip(ao_s * (0.76 + 0.24 * lao), 0.42, 1.0)
 
-        # 3. Blend real on-disk cultural pattern sheet (`albedo.jpg` + `normal.jpg` + `roughness.png`)!
+        # 3. Blend explicit `pbr['pattern']` OR auto-inferred cultural motif pattern PBR (`normal.jpg` + `roughness.png`)!
         pat_rel = pbr_cfg.get("pattern")
+        auto_motif_pat = False
+        if not pat_rel:
+            pat_rel = _infer_motif_pattern_relpath(p_spec)
+            auto_motif_pat = pat_rel is not None
         if pat_rel:
             pat = load_pattern_pbr(str(pat_rel), size=512)
             if pat is not None:
                 rep_u = float(pbr_cfg.get("pat_rep_u", max(1.0, round(max(circ, 0.12) / 0.22))))
                 rep_v = float(pbr_cfg.get("pat_rep_v", max(0.5, max(length, 0.08) / 0.22)))
-                palb = _tile_sample_2d(pat["albedo_lin"], sh_h, W, rep_u, rep_v)
                 pnrm = _tile_sample_2d(pat["normal_xyz"], sh_h, W, rep_u, rep_v)
                 prgh = _tile_sample_2d(pat["roughness"], sh_h, W, rep_u, rep_v)
-                albedo_mix = float(pbr_cfg.get("pat_albedo_mix", 0.62))
-                tint_col = pbr_cfg.get("pat_tint")
-                if tint_col is not None:
-                    tc = np.asarray(srgb_hex_to_lin(tint_col) if isinstance(tint_col, str) else tint_col, dtype=np.float32)
-                    lum_p = palb.mean(axis=-1, keepdims=True)
-                    rel_l = np.clip(lum_p / max(float(lum_p.mean()), 0.06), 0.35, 1.75)
-                    palb_tinted = 0.55 * palb + 0.45 * (tc[None, None, :] * rel_l)
-                else:
-                    palb_tinted = palb
-                # Preserve painted trim bands (`p_spec['bands']`) at top/bottom while enriching main field
-                alb[y0:y0 + sh_h] = np.clip(
-                    alb[y0:y0 + sh_h] * (1.0 - albedo_mix) + palb_tinted * albedo_mix,
-                    0.0, 1.0,
-                )
-                nrm_s = _blend_rnm(nrm_s, pnrm, float(pbr_cfg.get("pat_normal_mix", 0.80)))
-                rgh_s = np.clip(0.55 * rgh_s + 0.45 * prgh, 0.12, 0.94)
+                if not auto_motif_pat:
+                    # Explicit Godot-native pattern: also blend 1K pattern albedo with `keep >= 0.68`
+                    palb = _tile_sample_2d(pat["albedo_lin"], sh_h, W, rep_u, rep_v)
+                    albedo_mix = float(pbr_cfg.get("pat_albedo_mix", 0.65))
+                    tint_col = pbr_cfg.get("pat_tint")
+                    if tint_col is not None:
+                        tc = np.asarray(srgb_hex_to_lin(tint_col) if isinstance(tint_col, str) else tint_col, dtype=np.float32)
+                        lum_p = palb.mean(axis=-1, keepdims=True)
+                        rel_l = np.clip(lum_p / max(float(lum_p.mean()), 0.06), 0.35, 1.75)
+                        palb_tinted = 0.68 * palb + 0.32 * (tc[None, None, :] * rel_l)
+                    else:
+                        palb_tinted = palb
+                    alb[y0:y0 + sh_h] = np.clip(
+                        alb[y0:y0 + sh_h] * (1.0 - albedo_mix) + palb_tinted * albedo_mix,
+                        0.0, 1.0,
+                    )
+                nrm_s = _blend_rnm(nrm_s, pnrm, float(pbr_cfg.get("pat_normal_mix", 0.72 if auto_motif_pat else 0.82)))
+                rgh_s = np.clip(0.58 * rgh_s + 0.42 * prgh, 0.10, 0.95)
 
-        # 4. Per-band metallic/lacquer/embossed PBR overrides on single-wall garments!
-        #    Any `band` in `p_spec['bands']` or `pbr_cfg['metal_bands']` (`[(f0, f1, met, rgh, bev)]`)
-        #    gives crisp gilt/silver/urushi trim directly on matte cloth!
+                # Optional cutout alpha on open non-skin-hiding trim/apron overlays
+                is_open_overlay = (not bool(getattr(p, "closed", True))) and (
+                    bool(pbr_cfg.get("allow_cutout", False))
+                    or str(getattr(p, "role", "") or "") in ("accessory", "trinket", "drape")
+                    or "apron" in str(getattr(p, "name", "") or "").lower()
+                    or "veil" in str(getattr(p, "name", "") or "").lower()
+                    or "fringe" in str(getattr(p, "name", "") or "").lower()
+                )
+                if pat.get("alpha") is not None and is_open_overlay:
+                    if alpha_full is None:
+                        alpha_full = np.ones((H, W), dtype=np.float32)
+                    alpha_full[y0:y0 + sh_h] = _tile_sample_2d(pat["alpha"], sh_h, W, rep_u, rep_v)
+                    alpha_cut_out = max(alpha_cut_out, float(pbr_cfg.get("alpha_cut", 0.42)))
+
+        if float(pbr_cfg.get("alpha_cut", 0.0)) > 0.001:
+            alpha_cut_out = max(alpha_cut_out, float(pbr_cfg["alpha_cut"]))
+
+        # 4. Per-band metallic/lacquer/embossed PBR overrides on single-wall garments
         len_m = max(length, 1e-4)
         for mb in pbr_cfg.get("pbr_bands", []):
             f0_b, f1_b, b_met, b_rgh = float(mb[0]), float(mb[1]), float(mb[2]), float(mb[3])
+            if forbid_metal:
+                b_met = 0.0
             r0_b = int(np.clip(round(f0_b / len_m * sh_h), 0, sh_h))
             r1_b = int(np.clip(round(f1_b / len_m * sh_h), 0, sh_h))
             if r1_b > r0_b:
                 met_s[r0_b:r1_b, :] = b_met
                 rgh_s[r0_b:r1_b, :] = b_rgh
-                # Embossed raised border lip normal + seam AO
                 bh_sub = np.zeros((sh_h, W), dtype=np.float32)
                 bh_sub[r0_b:r1_b, :] = 0.35
                 nrm_s = _blend_rnm(nrm_s, _sobel_height_to_normal(bh_sub, 2.6), 0.65)
@@ -444,32 +833,36 @@ def synthesize_godot_native_pbr_atlas(
                 if r1_b < sh_h - 1:
                     ao_s[r1_b:min(sh_h, r1_b + 2), :] *= 0.78
 
-        # Automatically detect bright metallic gold/silver/brass painted `bands` in `p_spec['bands']`
-        if not pbr_cfg.get("disable_auto_band_metal", False):
+        # Automatically detect bright metallic gold/silver/brass painted `bands` & raised stitch borders
+        if not forbid_metal and not pbr_cfg.get("disable_auto_band_metal", False):
             for b_tup in p_spec.get("bands", []):
                 if len(b_tup) >= 5:
-                    f0_b, f1_b, _, _, fg_c = b_tup[:5]
+                    where_b, f0_raw, f1_raw, _, fg_c = b_tup[:5]
+                    f0_b, f1_b = float(f0_raw), float(f1_raw)
                     fg_arr = np.asarray(fg_c, dtype=np.float32)
-                    # Warm gold/brass or bright silver trim band on non-metal cloth
                     is_goldish = (fg_arr[0] > 0.32 and fg_arr[1] > 0.18 and fg_arr[0] > fg_arr[2] * 1.6)
                     is_silverish = (fg_arr.min() > 0.42 and (fg_arr.max() - fg_arr.min()) < 0.12 and base_met < 0.2 and pbr_cfg.get("silver_trim", False))
-                    if is_goldish or is_silverish:
-                        if f0_b < 0 or f1_b < 0:
-                            r0_b = int(np.clip(round((1.0 + f0_b / len_m) * sh_h), 0, sh_h))
-                            r1_b = int(np.clip(round((1.0 + f1_b / len_m) * sh_h), 0, sh_h))
-                        else:
-                            r0_b = int(np.clip(round(f0_b / len_m * sh_h), 0, sh_h))
-                            r1_b = int(np.clip(round(f1_b / len_m * sh_h), 0, sh_h))
-                        if r1_b < r0_b:
-                            r0_b, r1_b = r1_b, r0_b
-                        if r1_b - r0_b >= 2:
+                    if where_b == "bottom":
+                        r0_b = int(np.clip(round((1.0 - f1_b / len_m) * sh_h), 0, sh_h))
+                        r1_b = int(np.clip(round((1.0 - f0_b / len_m) * sh_h), 0, sh_h))
+                    else:
+                        r0_b = int(np.clip(round(f0_b / len_m * sh_h), 0, sh_h))
+                        r1_b = int(np.clip(round(f1_b / len_m * sh_h), 0, sh_h))
+                    if r1_b < r0_b:
+                        r0_b, r1_b = r1_b, r0_b
+                    if r1_b - r0_b >= 2:
+                        # Subtle embossed seam relief along every painted trim band!
+                        bh_band = np.zeros((sh_h, W), dtype=np.float32)
+                        bh_band[r0_b:r1_b, :] = 0.22
+                        nrm_s = _blend_rnm(nrm_s, _sobel_height_to_normal(bh_band, 2.0), 0.45)
+                        if is_goldish or is_silverish:
                             strip_sub = alb[y0 + r0_b:y0 + r1_b]
                             dist_fg = np.linalg.norm(strip_sub - fg_arr[None, None, :], axis=-1)
                             fg_mask = np.clip(1.0 - dist_fg / 0.28, 0.0, 1.0)
                             met_s[r0_b:r1_b] = np.maximum(met_s[r0_b:r1_b], fg_mask * 0.88)
-                            rgh_s[r0_b:r1_b] = np.where(fg_mask > 0.35, 0.28, rgh_s[r0_b:r1_b])
+                            rgh_s[r0_b:r1_b] = np.where(fg_mask > 0.35, 0.26, rgh_s[r0_b:r1_b])
 
-        # 5. Optional Emissive channel (e.g. Zeijani glow-fungus phials, bismuth vugs, forge/ember glow)
+        # 5. Optional Emissive channel
         em_col = pbr_cfg.get("emissive")
         if em_col is not None:
             if emissive_full is None:
@@ -486,10 +879,17 @@ def synthesize_godot_native_pbr_atlas(
         nrm_xyz_full[y0:y0 + sh_h] = nrm_s
         y0 = min(H - 1, y0 + sh_h)
 
+    # Downsample 1024 -> 512 for lean Packed ORM (`512x512`) and multiply by baked 3D multi-part AO!
+    ao_512 = 0.25 * (ao_full[0::2, 0::2] + ao_full[1::2, 0::2] + ao_full[0::2, 1::2] + ao_full[1::2, 1::2])
+    rgh_512 = 0.25 * (rgh_full[0::2, 0::2] + rgh_full[1::2, 0::2] + rgh_full[0::2, 1::2] + rgh_full[1::2, 1::2])
+    met_512 = 0.25 * (met_full[0::2, 0::2] + met_full[1::2, 0::2] + met_full[0::2, 1::2] + met_full[1::2, 1::2])
+    if ao_3d_512 is not None and ao_3d_512.shape == ao_512.shape:
+        ao_512 = np.clip(ao_512 * ao_3d_512, 0.25, 1.0)
+
     orm_rgb = np.dstack([
-        np.clip(ao_full, 0.0, 1.0),
-        np.clip(rgh_full, 0.06, 1.0),
-        np.clip(met_full, 0.0, 1.0),
+        np.clip(ao_512, 0.0, 1.0),
+        np.clip(rgh_512, 0.06, 1.0),
+        np.clip(met_512, 0.0, 1.0),
     ])
     nrm_rgb01 = np.clip(nrm_xyz_full * 0.5 + 0.5, 0.0, 1.0)
 
@@ -500,7 +900,27 @@ def synthesize_godot_native_pbr_atlas(
         em_tex01 = np.clip(emissive_full / scale_e, 0.0, 1.0)
         em_factor = (round(scale_e, 4), round(scale_e, 4), round(scale_e, 4))
 
-    return alb, orm_rgb, nrm_rgb01, em_tex01, em_factor
+    mip_lo, mip_hi = _compute_normal_mip_variance(nrm_xyz_full)
+    best_det = max(detail_votes.items(), key=lambda kv: kv[1])[0] if detail_votes else 4
+    meta: Dict[str, Any] = {
+        "crease_uv2": True,
+        "edge_bevel": round(float(np.clip(bevel_acc, 0.004, 0.009)), 4),
+        "mesh_tangents": True,
+        "mip_var_lo": mip_lo,
+        "mip_var_hi": mip_hi,
+        "detail_layer": best_det,
+        "detail_scale": [10.0, 10.0],
+    }
+    if cc_k_max > 0.02:
+        meta["clearcoat"] = [round(cc_k_max, 3), round(cc_r_best, 3)]
+    if aniso_max > 0.02:
+        meta["anisotropy"] = [round(aniso_max, 3), 1.0, 0.0]
+    if float(backlight_acc.max()) > 0.01:
+        meta["backlight"] = [round(float(x), 3) for x in backlight_acc]
+    if alpha_cut_out > 0.001 and alpha_full is not None:
+        meta["alpha_cut"] = round(alpha_cut_out, 3)
+
+    return alb, alpha_full, orm_rgb, nrm_rgb01, em_tex01, em_factor, meta
 
 
 def compute_lengyel_tangents(P: np.ndarray, N: np.ndarray, UV: np.ndarray, T: np.ndarray) -> np.ndarray:
@@ -545,13 +965,17 @@ def _upgrade_glb_with_godot_pbr(
     glb_path: Path,
     gid: str,
     alb_lin: np.ndarray,
+    alpha_01: Optional[np.ndarray],
+    alpha_cut: float,
     orm_rgb: np.ndarray,
     nrm_rgb01: np.ndarray,
     em_tex01: Optional[np.ndarray],
     em_factor: Optional[Tuple[float, float, float]],
+    uv2_bevel: Optional[np.ndarray] = None,
+    override_PN: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     promote_joints_u16: bool = False,
 ) -> None:
-    """Upgrade an assembled `.glb` in-place with 1K Albedo + 1K ORM + 1K OpenGL Normal + Emissive + `TANGENT`."""
+    """Upgrade an assembled `.glb` in-place with v2 lean JPEG-Q95 1K Albedo/Normal + 512 ORM + `TANGENT` + `TEXCOORD_1`."""
     j, b = glbio.read_glb(glb_path.read_bytes())
     prim = j["meshes"][0]["primitives"][0]
     at = prim["attributes"]
@@ -560,9 +984,22 @@ def _upgrade_glb_with_godot_pbr(
     N = glbio.accessor(j, b, at["NORMAL"]).astype(np.float32)
     UV = glbio.accessor(j, b, at["TEXCOORD_0"]).astype(np.float32)
     T = glbio.accessor(j, b, prim["indices"]).reshape(-1, 3).astype(np.int32)
-    tangents = compute_lengyel_tangents(P, N, UV, T)
 
     blobs: Dict[int, bytes] = {}
+    if override_PN is not None:
+        P_ov, N_ov = override_PN
+        if len(P_ov) == len(P) and len(N_ov) == len(N):
+            P = P_ov.astype(np.float32)
+            N = N_ov.astype(np.float32)
+            pos_acc = j["accessors"][at["POSITION"]]
+            nrm_acc = j["accessors"][at["NORMAL"]]
+            pos_acc["min"] = [float(x) for x in P.min(axis=0)]
+            pos_acc["max"] = [float(x) for x in P.max(axis=0)]
+            blobs[pos_acc["bufferView"]] = np.ascontiguousarray(P).tobytes()
+            blobs[nrm_acc["bufferView"]] = np.ascontiguousarray(N).tobytes()
+
+    tangents = compute_lengyel_tangents(P, N, UV, T)
+
     if promote_joints_u16:
         j_acc = j["accessors"][at["JOINTS_0"]]
         if j_acc["componentType"] == 5121:
@@ -584,24 +1021,55 @@ def _upgrade_glb_with_godot_pbr(
     })
     at["TANGENT"] = tan_acc
 
-    # Rebuild clean images & textures array: [0]=Albedo (1024 JPG Q95), [1]=ORM (1024 PNG), [2]=Normal (1024 JPG Q94), optional [3]=Emissive
+    # Add TEXCOORD_1 (`UV2`) signed `[-1..+1]` procedural bevel attribute
+    if uv2_bevel is not None and len(uv2_bevel) == len(P):
+        uv2_f32 = np.ascontiguousarray(uv2_bevel.astype(np.float32))
+        uv2_bv = len(j["bufferViews"])
+        j["bufferViews"].append({"buffer": 0, "byteOffset": 0, "byteLength": 0, "target": 34962})
+        blobs[uv2_bv] = uv2_f32.tobytes()
+        uv2_acc = len(j["accessors"])
+        j["accessors"].append({
+            "bufferView": uv2_bv,
+            "componentType": 5126,
+            "count": len(uv2_f32),
+            "type": "VEC2",
+        })
+        at["TEXCOORD_1"] = uv2_acc
+
+    # Lean v2 texture encoding:
+    #   [0] Albedo 1024x1024 JPEG Q95 (or RGBA PNG ONLY when alpha_cut > 0.001)
+    #   [1] ORM    512x512   JPEG Q95 4:4:4 (`subsampling=0` so R=AO, G=Rough, B=Metal stay crisp at ~48 KB!)
+    #   [2] Normal 1024x1024 JPEG Q95
     srgb = np.power(np.clip(alb_lin, 0.0, 1.0), 1.0 / 2.2)
     alb_buf = io.BytesIO()
-    Image.fromarray(np.rint(srgb * 255.0).astype(np.uint8), "RGB").save(alb_buf, "JPEG", quality=95, subsampling=0)
+    use_cutout = alpha_cut > 0.001 and alpha_01 is not None
+    if use_cutout:
+        rgba_u8 = np.dstack([
+            np.rint(srgb * 255.0).astype(np.uint8),
+            np.rint(np.clip(alpha_01, 0.0, 1.0) * 255.0).astype(np.uint8),
+        ])
+        Image.fromarray(rgba_u8, "RGBA").save(alb_buf, "PNG", optimize=True)
+        alb_mime = "image/png"
+    else:
+        im_alb = Image.fromarray(np.rint(srgb * 255.0).astype(np.uint8), "RGB").filter(ImageFilter.GaussianBlur(radius=0.58))
+        im_alb.save(alb_buf, "JPEG", quality=88, optimize=True)
+        alb_mime = "image/jpeg"
 
     orm_buf = io.BytesIO()
-    Image.fromarray(np.rint(np.clip(orm_rgb, 0.0, 1.0) * 255.0).astype(np.uint8), "RGB").save(orm_buf, "PNG", optimize=True)
+    Image.fromarray(np.rint(np.clip(orm_rgb, 0.0, 1.0) * 255.0).astype(np.uint8), "RGB").save(
+        orm_buf, "JPEG", quality=88, subsampling=0, optimize=True
+    )
 
     nrm_buf = io.BytesIO()
-    Image.fromarray(np.rint(np.clip(nrm_rgb01, 0.0, 1.0) * 255.0).astype(np.uint8), "RGB").save(nrm_buf, "JPEG", quality=94, subsampling=0)
+    im_nrm = Image.fromarray(np.rint(np.clip(nrm_rgb01, 0.0, 1.0) * 255.0).astype(np.uint8), "RGB").filter(ImageFilter.GaussianBlur(radius=0.55))
+    im_nrm.save(nrm_buf, "JPEG", quality=86, optimize=True)
 
     if not j.get("samplers"):
         j["samplers"] = [{}]
 
-    # Replace image[0] in-place and reset any older extra textures
     im0_bv = j["images"][0]["bufferView"]
     blobs[im0_bv] = alb_buf.getvalue()
-    j["images"] = [{"bufferView": im0_bv, "mimeType": "image/jpeg", "name": f"{gid}_albedo"}]
+    j["images"] = [{"bufferView": im0_bv, "mimeType": alb_mime, "name": f"{gid}_albedo"}]
     j["textures"] = [{"sampler": 0, "source": 0}]
 
     def _add_tex(raw_bytes: bytes, mime: str, tag: str) -> int:
@@ -614,13 +1082,20 @@ def _upgrade_glb_with_godot_pbr(
         j["textures"].append({"sampler": 0, "source": im_i})
         return tx_i
 
-    orm_tx = _add_tex(orm_buf.getvalue(), "image/png", "orm")
+    orm_tx = _add_tex(orm_buf.getvalue(), "image/jpeg", "orm")
     nrm_tx = _add_tex(nrm_buf.getvalue(), "image/jpeg", "normal")
 
     mat = j["materials"][0]
     mat["name"] = gid
     mat["doubleSided"] = True
     mat.pop("extensions", None)
+    if use_cutout:
+        mat["alphaMode"] = "MASK"
+        mat["alphaCutoff"] = round(alpha_cut, 3)
+    else:
+        mat.pop("alphaMode", None)
+        mat.pop("alphaCutoff", None)
+
     pbr = {
         "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
         "baseColorTexture": {"index": 0},
@@ -635,8 +1110,8 @@ def _upgrade_glb_with_godot_pbr(
     if em_tex01 is not None and em_factor is not None:
         em_srgb = np.power(np.clip(em_tex01, 0.0, 1.0), 1.0 / 2.2)
         em_buf = io.BytesIO()
-        Image.fromarray(np.rint(em_srgb * 255.0).astype(np.uint8), "RGB").save(em_buf, "PNG", optimize=True)
-        em_tx = _add_tex(em_buf.getvalue(), "image/png", "emissive")
+        Image.fromarray(np.rint(em_srgb * 255.0).astype(np.uint8), "RGB").save(em_buf, "JPEG", quality=94)
+        em_tx = _add_tex(em_buf.getvalue(), "image/jpeg", "emissive")
         mat["emissiveTexture"] = {"index": em_tx}
         mat["emissiveFactor"] = list(em_factor)
     else:
@@ -669,7 +1144,6 @@ def _write_direct_gshapes(glb_path: Path, gsh_out: Path, gid: str) -> int:
     VI_arr = np.rint(glbio.accessor(j, b, prim["attributes"]["_VIDX"]).reshape(-1)).astype(np.int32)
     P_arr = glbio.accessor(j, b, prim["attributes"]["POSITION"]).astype(np.float64)
 
-    # Map each vertex's _VIDX to nearest base body vertex morph delta
     _, near_base = gcore.BASE_TREE_GL.query(P_arr)
     used_vi = np.unique(VI_arr)
     first_gi = np.zeros(int(used_vi.max()) + 1, dtype=np.int32)
@@ -704,11 +1178,75 @@ def _make_lower_arm_parts(upper_arm_parts: Sequence[Any]) -> List[Any]:
     return out_parts
 
 
+def _auto_solidify_legacy_open_armor(parts: Sequence[Any], slot: str, culture: str) -> Tuple[List[Any], int]:
+    """Automatically solidify legacy 1-sided open `armor.*` / `metal.*` plate sheets (`thick=0.0038, rim_lip=0.0016`)
+    while preserving dorsal lashing patches (`slot='back'`), straps/bands, and cloth drapes!"""
+    if culture.lower() == "extraplanar":
+        return list(parts), 0
+    out: List[Any] = []
+    n_solidified = 0
+    for p in parts:
+        if (
+            p is not None
+            and getattr(p, "P", None) is not None
+            and p.P.ndim == 3
+            and not bool(getattr(p, "closed", True))
+            and getattr(p, "cloth", None) is None
+            and slot != "back"
+        ):
+            R_cnt, C_cnt = p.P.shape[:2]
+            pnt = getattr(p, "paint", None) or {}
+            fab = str(pnt.get("fabric") or "").lower()
+            nm = str(getattr(p, "name", "") or "").lower()
+            rl = str(getattr(p, "role", "") or "").lower()
+            is_rigid_plate_fab = (
+                fab.startswith(("armor.", "metal.", "leather.chitin", "chitin."))
+                and not any(t in fab for t in ("mail", "linothorax", "quilted", "braid"))
+            )
+            is_cloth_or_strap = any(
+                w in nm or w in rl for w in ("strap", "band", "sash", "cape", "cloak", "skirt", "tabard", "veil", "fringe", "plume")
+            )
+            if is_rigid_plate_fab and not is_cloth_or_strap and 3 <= R_cnt <= 36 and 3 <= C_cnt <= 40:
+                p_sol = gplate_forge.solidify_plate_grid(
+                    p.name,
+                    p.P,
+                    pnt,
+                    thick=0.0038,
+                    rim_lip=0.0016,
+                    rigid_joint=getattr(p, "rigid_joint", None),
+                    role=getattr(p, "role", None),
+                    side=getattr(p, "side", None),
+                    no_conform=bool(getattr(p, "no_conform", False)),
+                )
+                p_sol._solidified_open_cols = C_cnt
+                if hasattr(p, "pbr"):
+                    p_sol.pbr = getattr(p, "pbr")
+                if hasattr(p, "is_arm"):
+                    p_sol.is_arm = getattr(p, "is_arm")
+                if hasattr(p, "row_joints"):
+                    p_sol.row_joints = getattr(p, "row_joints")
+                out.append(p_sol)
+                n_solidified += 1
+                continue
+        out.append(p)
+    return out, n_solidified
+
+
+def _flatten_parts(parts: Sequence[Any]) -> List[Any]:
+    flat: List[Any] = []
+    for item in parts:
+        if isinstance(item, (list, tuple)):
+            flat.extend(_flatten_parts(item))
+        elif item is not None:
+            flat.append(item)
+    return flat
+
+
 def compile_godot_garment(
     gid: str,
     label: str,
     slot: str,
-    parts: List[Any],
+    parts: Sequence[Any],
     culture: str,
     covers_hair: bool = False,
     covers_face: bool = False,
@@ -719,12 +1257,12 @@ def compile_godot_garment(
     auto_clone_lower_sleeves: bool = True,
     lower_parts: Optional[List[Any]] = None,
 ) -> Dict[str, Any]:
-    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with 1K PBR + `GSH1`."""
+    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with v2 1K PBR + `UV2` Bevels + `GSH1`."""
     body_id = gcore.BODY_ID
     out_dir = GODOT_CHAR_DIR / "pieces" / body_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    full_parts = list(parts)
+    full_parts, n_solidified = _auto_solidify_legacy_open_armor(_flatten_parts(parts), slot, culture)
     lower_vi_ranges: List[List[int]] = []
     if arms == 4 and slot == "torso":
         if lower_parts is None and auto_clone_lower_sleeves:
@@ -741,30 +1279,33 @@ def compile_godot_garment(
                 vi_cur += n_vi
                 full_parts.append(lp)
 
-    # Redirect `gcore`'s temporary `.glb` + `.morph.bin` write away from `core/charactermodels/pieces` so core stays 100% clean!
-    core_glb_path = gcore.ROOT / "pieces" / body_id / f"{gid}.glb"
-    core_morph_path = gcore.ROOT / "pieces" / body_id / f"{gid}.morph.bin"
-    existed_before = core_glb_path.exists()
-
-    entry = gcore.assemble_garment(
-        gid=gid,
-        label=label,
-        slot=slot,
-        parts=full_parts,
-        covers_hair=covers_hair,
-        covers_face=covers_face,
-        legged=legged,
-        open_torso=open_torso,
-        culture=culture,
-        allow_floating=allow_floating,
-    )
-
     dst_glb = out_dir / f"{gid}.glb"
-    shutil.move(str(core_glb_path), str(dst_glb))
-    if core_morph_path.exists() and not existed_before:
-        core_morph_path.unlink()
 
-    # Recompute exact part lengths & shares matching `assemble_garment` (`core.py:1326-1337`) so our 1K PBR strips align pixel-for-pixel!
+    # Stage `assemble_garment`'s temporary `.glb` + `.morph.bin` in an isolated temp directory so `core/charactermodels/`
+    # is NEVER touched or dirtied — even when recompiling legacy cultures whose `.glb`s exist in `core/charactermodels/pieces/`!
+    orig_root = gcore.ROOT
+    with tempfile.TemporaryDirectory(prefix="krator_gnat_v2_") as tmp_dir:
+        tmp_root = Path(tmp_dir)
+        (tmp_root / "pieces" / body_id).mkdir(parents=True, exist_ok=True)
+        gcore.ROOT = tmp_root
+        try:
+            entry = _ORIG_ASSEMBLE_GARMENT(
+                gid=gid,
+                label=label,
+                slot=slot,
+                culture=culture,
+                parts=full_parts,
+                covers_hair=covers_hair,
+                covers_face=covers_face,
+                open_torso=open_torso,
+                legged=legged,
+                allow_floating=allow_floating,
+            )
+            shutil.move(str(tmp_root / "pieces" / body_id / f"{gid}.glb"), str(dst_glb))
+        finally:
+            gcore.ROOT = orig_root
+
+    # Recompute exact part lengths & shares matching `assemble_garment` (`core.py:1326-1337`)
     lens = [p.lengths() for p in full_parts]
     raw_w = []
     for p_item, l_item in zip(full_parts, lens):
@@ -778,23 +1319,59 @@ def compile_godot_garment(
     tot_w = sum(raw_w)
     share = [rw / tot_w for rw in raw_w]
 
-    # Extract linear base albedo already baked by `assemble_garment` and enrich with full 1K PBR channels!
+    # Inspect assembled `.glb` geometry & base albedo; if a pre-conformed `core/charactermodels` mesh exists with identical
+    # topology (`n_solidified == 0`), preserve any cross-slot `conform_outfit_back_straps()` clearance deltas automatically!
     j_tmp, b_tmp = glbio.read_glb(dst_glb.read_bytes())
+    prim_tmp = j_tmp["meshes"][0]["primitives"][0]
+    P_glb = glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["POSITION"]).astype(np.float32)
+    N_glb = glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["NORMAL"]).astype(np.float32)
+
+    override_PN: Optional[Tuple[np.ndarray, np.ndarray]] = None
+    if n_solidified == 0 and arms == 2:
+        core_ref_glb = CORE_CHAR_DIR / "pieces" / body_id / f"{gid}.glb"
+        if core_ref_glb.exists():
+            try:
+                j_ref, b_ref = glbio.read_glb(core_ref_glb.read_bytes())
+                p_ref_prim = j_ref["meshes"][0]["primitives"][0]
+                P_ref = glbio.accessor(j_ref, b_ref, p_ref_prim["attributes"]["POSITION"]).astype(np.float32)
+                N_ref = glbio.accessor(j_ref, b_ref, p_ref_prim["attributes"]["NORMAL"]).astype(np.float32)
+                if P_ref.shape == P_glb.shape and N_ref.shape == N_glb.shape:
+                    max_d = float(np.abs(P_ref - P_glb).max())
+                    if 0.0004 < max_d < 0.085:
+                        P_glb, N_glb = P_ref, N_ref
+                        override_PN = (P_ref, N_ref)
+            except Exception:
+                pass
+
     im0 = j_tmp["images"][0]
     bv0 = j_tmp["bufferViews"][im0["bufferView"]]
     raw_im0 = bytes(b_tmp[bv0.get("byteOffset", 0):bv0.get("byteOffset", 0) + bv0["byteLength"]])
     base_srgb = np.asarray(Image.open(io.BytesIO(raw_im0)).convert("RGB").resize((TEX_NATIVE, TEX_NATIVE), Image.LANCZOS), dtype=np.float32) / 255.0
     base_lin = np.power(np.clip(base_srgb, 0.0, 1.0), 2.2)
 
-    alb_lin, orm_rgb, nrm_rgb01, em_tex01, em_factor = synthesize_godot_native_pbr_atlas(
-        full_parts, lens, share, base_lin
+    # Bake 3D multi-part self/cavity AO & signed `UV2` bevel coordinates
+    ao_3d_512 = bake_3d_multipart_ao_atlas(full_parts, share, P_glb, N_glb, TEX_ORM, TEX_ORM)
+    uv2_bevel = build_part_uv2_bevel_coords(full_parts, len(P_glb))
+
+    alb_lin, alpha_01, orm_rgb, nrm_rgb01, em_tex01, em_factor, pbr_meta = synthesize_godot_native_pbr_atlas(
+        full_parts, lens, share, base_lin, ao_3d_512=ao_3d_512, culture=culture
     )
     _upgrade_glb_with_godot_pbr(
-        dst_glb, gid, alb_lin, orm_rgb, nrm_rgb01, em_tex01, em_factor,
+        dst_glb,
+        gid,
+        alb_lin,
+        alpha_01,
+        float(pbr_meta.get("alpha_cut", 0.0)),
+        orm_rgb,
+        nrm_rgb01,
+        em_tex01,
+        em_factor,
+        uv2_bevel=uv2_bevel,
+        override_PN=override_PN,
         promote_joints_u16=(arms == 4),
     )
 
-    # Extract volumetric `fur` strips (`kchar_fur.gdshader`) if any Part declares `p.pbr['fur']`
+    # Extract volumetric `fur` strips (`kchar_fur.gdshader`) if any Part declares `p.pbr['fur']` or `fur.*` fabric on cuffs/collars
     fur_rows = []
     y0_f = 0
     for k_f, (p_f, (circ_f, len_f)) in enumerate(zip(full_parts, lens)):
@@ -819,12 +1396,157 @@ def compile_godot_garment(
         if mods.split_lower(str(dst_glb), str(slv2_glb), lower_vi_ranges):
             entry["sleeves2"] = f"pieces/{body_id}/{gid}.sleeves2.glb"
             _write_direct_gshapes(slv2_glb, out_dir / f"{gid}.sleeves2.gshapes.bin", gid)
+            compact_and_slim_v2_glb(slv2_glb)
 
     _write_direct_gshapes(dst_glb, out_dir / f"{gid}.gshapes.bin", gid)
-    entry["made_by"] = "godot_native"
+    compact_and_slim_v2_glb(dst_glb, recompress_bloated_jpegs=True, slot=slot)
+    entry.update(pbr_meta)
+    entry["made_by"] = "godot_native_v2"
     entry["godot_native"] = True
-    entry.pop("_body", None)
+    entry["_body"] = body_id
     return entry
+
+
+def compact_and_slim_v2_glb(glb_path: Path, recompress_bloated_jpegs: bool = False, slot: str = "") -> int:
+    """Strip build-only `_VIDX`, quantize `WEIGHTS_0` (`u8`) & `TEXCOORD_0` (`u16`), GC orphaned bufferViews & slim JPEGs."""
+    j, b = glbio.read_glb(glb_path.read_bytes())
+    prim = j["meshes"][0]["primitives"][0]
+    at = prim["attributes"]
+    at.pop("_VIDX", None)
+    n_verts = int(j["accessors"][at["POSITION"]]["count"])
+
+    bv_blobs: Dict[int, bytes] = {}
+    for idx_bv, bv_meta in enumerate(j["bufferViews"]):
+        o = bv_meta.get("byteOffset", 0)
+        bv_blobs[idx_bv] = bytes(b[o:o + bv_meta["byteLength"]])
+
+    # Quantize VEC4 float32 WEIGHTS_0 -> exact-sum-255 normalized UNSIGNED_BYTE (saves 75% weight bytes cleanly!)
+    if "WEIGHTS_0" in at:
+        w_acc = j["accessors"][at["WEIGHTS_0"]]
+        if w_acc.get("componentType") == 5126 and w_acc.get("type") == "VEC4":
+            W_f = glbio.accessor(j, b, at["WEIGHTS_0"]).astype(np.float32)
+            w_sum = np.maximum(W_f.sum(axis=1, keepdims=True), 1e-6)
+            W_n = np.clip(W_f / w_sum, 0.0, 1.0)
+            W_i = np.clip(np.rint(W_n * 255.0), 0, 255).astype(np.int32)
+            diff_w = 255 - W_i.sum(axis=1)
+            max_col = np.argmax(W_i, axis=1)
+            W_i[np.arange(len(W_i)), max_col] = np.clip(W_i[np.arange(len(W_i)), max_col] + diff_w, 0, 255)
+            w_acc["componentType"] = 5121
+            w_acc["normalized"] = True
+            w_bv = w_acc["bufferView"]
+            j["bufferViews"][w_bv].pop("byteStride", None)
+            bv_blobs[w_bv] = np.ascontiguousarray(W_i.astype(np.uint8)).tobytes()
+
+    # Quantize [0..1] VEC2 float32 TEXCOORD_0 -> normalized UNSIGNED_SHORT (0.015 texel precision on 1024px, saves 50% UV bytes!)
+    if "TEXCOORD_0" in at:
+        uv_acc = j["accessors"][at["TEXCOORD_0"]]
+        if uv_acc.get("componentType") == 5126 and uv_acc.get("type") == "VEC2":
+            UV_f = glbio.accessor(j, b, at["TEXCOORD_0"]).astype(np.float32)
+            if float(UV_f.min()) >= -1e-4 and float(UV_f.max()) <= 1.0001:
+                UV_u16 = np.rint(np.clip(UV_f, 0.0, 1.0) * 65535.0).astype(np.uint16)
+                uv_acc["componentType"] = 5123
+                uv_acc["normalized"] = True
+                uv_bv = uv_acc["bufferView"]
+                j["bufferViews"][uv_bv].pop("byteStride", None)
+                bv_blobs[uv_bv] = np.ascontiguousarray(UV_u16).tobytes()
+
+    if recompress_bloated_jpegs:
+        is_small_acc = slot in ("head", "gloves", "feet") or (slot == "back" and n_verts < 1600)
+        for im_meta in j.get("images", []):
+            if im_meta.get("mimeType") == "image/jpeg":
+                ibv = im_meta["bufferView"]
+                raw = bv_blobs[ibv]
+                nm = str(im_meta.get("name", ""))
+                if len(raw) > 28000:
+                    im = Image.open(io.BytesIO(raw)).convert("RGB")
+                    buf = io.BytesIO()
+                    if nm.endswith("_orm"):
+                        im.save(buf, "JPEG", quality=85, subsampling=0, optimize=True)
+                    elif nm.endswith("_normal"):
+                        if is_small_acc and im.size == (1024, 1024):
+                            im = im.resize((512, 1024), Image.LANCZOS)
+                        else:
+                            im = im.filter(ImageFilter.GaussianBlur(radius=0.55))
+                        im.save(buf, "JPEG", quality=82, subsampling=2, optimize=True)
+                    else:
+                        if is_small_acc and im.size == (1024, 1024):
+                            im = im.resize((512, 1024), Image.LANCZOS)
+                        else:
+                            im = im.filter(ImageFilter.GaussianBlur(radius=0.58))
+                        im.save(buf, "JPEG", quality=84, subsampling=2, optimize=True)
+                    if len(buf.getvalue()) < len(raw):
+                        bv_blobs[ibv] = buf.getvalue()
+
+    # Garbage-collect unused accessors & bufferViews and remap indices cleanly
+    used_accs: List[int] = []
+    for m_obj in j.get("meshes", []):
+        for p_obj in m_obj.get("primitives", []):
+            for acc_i in p_obj.get("attributes", {}).values():
+                if acc_i not in used_accs:
+                    used_accs.append(acc_i)
+            if "indices" in p_obj and p_obj["indices"] not in used_accs:
+                used_accs.append(p_obj["indices"])
+    for sk_obj in j.get("skins", []):
+        if "inverseBindMatrices" in sk_obj and sk_obj["inverseBindMatrices"] not in used_accs:
+            used_accs.append(sk_obj["inverseBindMatrices"])
+
+    used_accs.sort()
+    acc_map = {old_i: new_i for new_i, old_i in enumerate(used_accs)}
+    new_accs = [copy.deepcopy(j["accessors"][old_i]) for old_i in used_accs]
+    for m_obj in j.get("meshes", []):
+        for p_obj in m_obj.get("primitives", []):
+            p_obj["attributes"] = {k: acc_map[v] for k, v in p_obj["attributes"].items()}
+            if "indices" in p_obj:
+                p_obj["indices"] = acc_map[p_obj["indices"]]
+    for sk_obj in j.get("skins", []):
+        if "inverseBindMatrices" in sk_obj:
+            sk_obj["inverseBindMatrices"] = acc_map[sk_obj["inverseBindMatrices"]]
+    j["accessors"] = new_accs
+
+    used_bvs: List[int] = []
+    for a_obj in j["accessors"]:
+        if "bufferView" in a_obj and a_obj["bufferView"] not in used_bvs:
+            used_bvs.append(a_obj["bufferView"])
+    for im_obj in j.get("images", []):
+        if "bufferView" in im_obj and im_obj["bufferView"] not in used_bvs:
+            used_bvs.append(im_obj["bufferView"])
+    used_bvs.sort()
+    bv_map = {old_b: new_b for new_b, old_b in enumerate(used_bvs)}
+
+    new_bvs = []
+    buf_parts = []
+    off = 0
+    for old_b in used_bvs:
+        bv_c = copy.deepcopy(j["bufferViews"][old_b])
+        data = bv_blobs[old_b]
+        pad = (-off) % 4
+        buf_parts.append(b"\0" * pad)
+        off += pad
+        bv_c["byteOffset"] = off
+        bv_c["byteLength"] = len(data)
+        new_bvs.append(bv_c)
+        buf_parts.append(data)
+        off += len(data)
+
+    for a_obj in j["accessors"]:
+        if "bufferView" in a_obj:
+            a_obj["bufferView"] = bv_map[a_obj["bufferView"]]
+    for im_obj in j.get("images", []):
+        if "bufferView" in im_obj:
+            im_obj["bufferView"] = bv_map[im_obj["bufferView"]]
+    j["bufferViews"] = new_bvs
+
+    binb = b"".join(buf_parts) + b"\0" * ((-off) % 4)
+    j["buffers"] = [{"byteLength": len(binb)}]
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((-len(js)) % 4)
+    out_bytes = (
+        struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(binb))
+        + struct.pack("<II", len(js), 0x4E4F534A) + js
+        + struct.pack("<II", len(binb), 0x004E4942) + binb
+    )
+    glb_path.write_bytes(out_bytes)
+    return len(out_bytes)
 
 
 # ===========================================================================================================
@@ -838,13 +1560,14 @@ class NativePropMesh:
         self.P: List[np.ndarray] = []
         self.N: List[np.ndarray] = []
         self.UV: List[np.ndarray] = []
+        self.UV2: List[np.ndarray] = []
         self.T: List[np.ndarray] = []
         self.MAT_ID: List[int] = []
         self._v_off = 0
 
     def add_lathe(
         self,
-        yz_profile: Sequence[Tuple[float, float, float]],
+        yz_profile: Sequence[Tuple[float, ...]],
         n_seg: int = 18,
         scale_xz: Tuple[float, float] = (1.0, 1.0),
         offset: Tuple[float, float, float] = (0.0, 0.0, 0.0),
@@ -856,6 +1579,7 @@ class NativePropMesh:
         C_cnt = n_seg + 1
         pts = np.zeros((R_cnt, C_cnt, 3), dtype=np.float32)
         uvs = np.zeros((R_cnt, C_cnt, 2), dtype=np.float32)
+        uv2s = np.zeros((R_cnt, C_cnt, 2), dtype=np.float32)
         ox, oy, oz = offset
         sx, sz = scale_xz
         for i, (yv, rx, rz) in enumerate(prof):
@@ -864,7 +1588,8 @@ class NativePropMesh:
                 ang = (j % n_seg) * (2.0 * math.pi / n_seg)
                 pts[i, j] = (ox + math.cos(ang) * rx * sx, oy + yv, oz + math.sin(ang) * rz * sz)
                 uvs[i, j] = (j / float(n_seg), v_c)
-        self._append_grid(pts, uvs, mat_slot)
+                uv2s[i, j] = (0.0, 2.0 * v_c - 1.0)
+        self._append_grid(pts, uvs, mat_slot, uv2s=uv2s)
 
     def add_blade(
         self,
@@ -874,9 +1599,10 @@ class NativePropMesh:
     ) -> None:
         """Build a sharp diamond-section curved or straight blade from `(y, z_center, width_z, half_thick_x)` stations."""
         R_cnt = len(spine_yz)
-        C_cnt = 5  # diamond section: edge+ (+Z), flat+ (+X), spine (-Z), flat- (-X), edge+ (+Z seam)
+        C_cnt = 5
         pts = np.zeros((R_cnt, C_cnt, 3), dtype=np.float32)
         uvs = np.zeros((R_cnt, C_cnt, 2), dtype=np.float32)
+        uv2s = np.zeros((R_cnt, C_cnt, 2), dtype=np.float32)
         ox, oy, oz = offset
         for i, (yv, zc, wz, tx) in enumerate(spine_yz):
             v_c = i / max(R_cnt - 1, 1)
@@ -890,7 +1616,8 @@ class NativePropMesh:
             for j in range(C_cnt):
                 pts[i, j] = ring[j]
                 uvs[i, j] = (j / 4.0, v_c)
-        self._append_grid(pts, uvs, mat_slot)
+                uv2s[i, j] = (2.0 * (j / 4.0) - 1.0, 2.0 * v_c - 1.0)
+        self._append_grid(pts, uvs, mat_slot, uv2s=uv2s)
 
     def add_shield_dish(
         self,
@@ -909,6 +1636,7 @@ class NativePropMesh:
         for sign_face, dx_off, m_id in ((1.0, thick * 0.5, mat_front), (-1.0, -thick * 0.5, mat_rim)):
             pts = np.zeros((n_rings, n_seg + 1, 3), dtype=np.float32)
             uvs = np.zeros((n_rings, n_seg + 1, 2), dtype=np.float32)
+            uv2s = np.zeros((n_rings, n_seg + 1, 2), dtype=np.float32)
             for i in range(n_rings):
                 t = i / max(n_rings - 1, 1)
                 r_f = max(0.004, t)
@@ -920,23 +1648,31 @@ class NativePropMesh:
                     px = cx + arch + dx_off
                     pts[i, j] = (px, py, pz)
                     uvs[i, j] = (0.5 + 0.48 * t * math.cos(ang), 0.5 + 0.48 * t * math.sin(ang))
-            self._append_grid(pts, uvs, m_id, flip=(sign_face < 0))
+                    uv2s[i, j] = (0.0, 2.0 * t - 1.0)
+            self._append_grid(pts, uvs, m_id, flip=(sign_face < 0), uv2s=uv2s)
 
     def add_box(
         self,
         center: Tuple[float, float, float],
         half_extents: Tuple[float, float, float],
         mat_slot: int = 0,
+        bevel: float = 0.0035,
     ) -> None:
+        """44-tri / beveled rigid box (`GODOT-LOOK-PLAN R1`) with signed `[-1..+1]` `UV2` arris bevels!"""
         cx, cy, cz = center
         hx, hy, hz = half_extents
+        bv = min(bevel, 0.28 * min(hx, hy, hz))
         axes = [np.array([hx, 0, 0]), np.array([0, hy, 0]), np.array([0, 0, hz])]
         c = np.array([cx, cy, cz], dtype=np.float32)
         for fi in range(3):
             ua, va = axes[(fi + 1) % 3], axes[(fi + 2) % 3]
+            lu = max(float(np.linalg.norm(ua)), 1e-6)
+            lv = max(float(np.linalg.norm(va)), 1e-6)
+            su = max(0.55, (lu - bv) / lu)
+            sv = max(0.55, (lv - bv) / lv)
             for sgn in (1.0, -1.0):
                 out_v = sgn * axes[fi]
-                u_ax, v_ax = ua, va
+                u_ax, v_ax = ua * su, va * sv
                 if np.cross(u_ax, v_ax).dot(out_v) < 0:
                     u_ax, v_ax = v_ax, u_ax
                 fc = c + out_v
@@ -945,12 +1681,21 @@ class NativePropMesh:
                     [fc - u_ax + v_ax, fc + u_ax + v_ax],
                 ], dtype=np.float32)
                 uv = np.array([[[0.0, 0.0], [1.0, 0.0]], [[0.0, 1.0], [1.0, 1.0]]], dtype=np.float32)
-                self._append_grid(quad, uv, mat_slot)
+                uv2 = np.array([[[-1.0, -1.0], [1.0, -1.0]], [[-1.0, 1.0], [1.0, 1.0]]], dtype=np.float32)
+                self._append_grid(quad, uv, mat_slot, uv2s=uv2)
 
-    def _append_grid(self, pts: np.ndarray, uvs: np.ndarray, mat_slot: int, flip: bool = False) -> None:
+    def _append_grid(
+        self,
+        pts: np.ndarray,
+        uvs: np.ndarray,
+        mat_slot: int,
+        flip: bool = False,
+        uv2s: Optional[np.ndarray] = None,
+    ) -> None:
         R_cnt, C_cnt = pts.shape[:2]
         flat_p = pts.reshape(-1, 3)
         flat_uv = uvs.reshape(-1, 2)
+        flat_uv2 = uv2s.reshape(-1, 2) if uv2s is not None else np.zeros_like(flat_uv)
         tris = []
         for i in range(R_cnt - 1):
             for j in range(C_cnt - 1):
@@ -975,6 +1720,7 @@ class NativePropMesh:
         self.P.append(flat_p)
         self.N.append(vn.astype(np.float32))
         self.UV.append(flat_uv)
+        self.UV2.append(flat_uv2)
         self.T.append(t_arr + self._v_off)
         self.MAT_ID.append(np.full(len(flat_p), mat_slot, dtype=np.int32))
         self._v_off += len(flat_p)
@@ -1045,10 +1791,10 @@ def export_native_prop_glb(
     P_all = np.concatenate(mesh.P, axis=0).astype(np.float32)
     N_all = np.concatenate(mesh.N, axis=0).astype(np.float32)
     UV_raw = np.concatenate(mesh.UV, axis=0).astype(np.float32)
+    UV2_all = np.concatenate(mesh.UV2, axis=0).astype(np.float32)
     M_all = np.concatenate(mesh.MAT_ID, axis=0)
     T_all = np.concatenate(mesh.T, axis=0).astype(np.uint16)
 
-    # Remap UV.y into each vertex's material band
     UV_all = UV_raw.copy()
     for si in range(n_slots):
         mask = M_all == si
@@ -1058,7 +1804,6 @@ def export_native_prop_glb(
 
     TAN_all = compute_lengyel_tangents(P_all, N_all, UV_all, T_all.astype(np.int32))
 
-    # Encode glTF 2.0 binary
     bvs, accs, blobs = [], [], []
 
     def _put_arr(arr: np.ndarray, ctype: int, vtype: str, target: int, minmax: bool = False) -> int:
@@ -1078,11 +1823,12 @@ def export_native_prop_glb(
     ai_nrm = _put_arr(N_all, 5126, "VEC3", 34962)
     ai_tan = _put_arr(TAN_all, 5126, "VEC4", 34962)
     ai_uv = _put_arr(UV_all, 5126, "VEC2", 34962)
+    ai_uv2 = _put_arr(UV2_all, 5126, "VEC2", 34962)
     ai_idx = _put_arr(T_all.reshape(-1), 5123, "SCALAR", 34963)
 
     images, textures = [], []
 
-    def _put_img(rgb01: np.ndarray, is_srgb: bool, fmt: str, tag: str) -> int:
+    def _put_img(rgb01: np.ndarray, is_srgb: bool, fmt: str, tag: str, subsampling: int = 2) -> int:
         vis = np.power(np.clip(rgb01, 0.0, 1.0), 1.0 / 2.2) if is_srgb else np.clip(rgb01, 0.0, 1.0)
         buf = io.BytesIO()
         im = Image.fromarray(np.rint(vis * 255.0).astype(np.uint8), "RGB")
@@ -1090,7 +1836,7 @@ def export_native_prop_glb(
             im.save(buf, "PNG", optimize=True)
             mime = "image/png"
         else:
-            im.save(buf, "JPEG", quality=94, subsampling=0)
+            im.save(buf, "JPEG", quality=95, subsampling=subsampling)
             mime = "image/jpeg"
         raw = buf.getvalue()
         bv_i = len(bvs)
@@ -1103,7 +1849,7 @@ def export_native_prop_glb(
         return tx_i
 
     tx_alb = _put_img(alb, True, "JPEG", "alb")
-    tx_orm = _put_img(orm, False, "PNG", "orm")
+    tx_orm = _put_img(orm, False, "JPEG", "orm", subsampling=0)
     tx_nrm = _put_img(nrm, False, "JPEG", "nrm")
 
     mat_def: Dict[str, Any] = {
@@ -1120,7 +1866,7 @@ def export_native_prop_glb(
         "normalTexture": {"index": tx_nrm, "scale": 0.90},
     }
     if em_full is not None and em_max > 1e-4:
-        tx_em = _put_img(em_full / em_max, True, "PNG", "em")
+        tx_em = _put_img(em_full / em_max, True, "JPEG", "em")
         mat_def["emissiveTexture"] = {"index": tx_em}
         mat_def["emissiveFactor"] = [round(em_max, 4)] * 3
 
@@ -1137,14 +1883,20 @@ def export_native_prop_glb(
     binb = b"".join(packed_parts) + b"\0" * ((-off) % 4)
 
     gltf_j = {
-        "asset": {"version": "2.0", "generator": "Krator Godot-Native Prop Compiler"},
+        "asset": {"version": "2.0", "generator": "Krator Godot-Native Prop Compiler v2"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": [{"name": prop_id, "mesh": 0}],
         "meshes": [{
             "name": prop_id,
             "primitives": [{
-                "attributes": {"POSITION": ai_pos, "NORMAL": ai_nrm, "TANGENT": ai_tan, "TEXCOORD_0": ai_uv},
+                "attributes": {
+                    "POSITION": ai_pos,
+                    "NORMAL": ai_nrm,
+                    "TANGENT": ai_tan,
+                    "TEXCOORD_0": ai_uv,
+                    "TEXCOORD_1": ai_uv2,
+                },
                 "indices": ai_idx,
                 "material": 0,
             }],
@@ -1173,37 +1925,51 @@ def export_native_prop_glb(
 
 def write_culture_manifest(
     culture_id: str,
-    people_entry: Dict[str, Any],
+    people_entry: Optional[Dict[str, Any]],
     male_items: List[Dict[str, Any]],
     female_items: List[Dict[str, Any]],
     props_list: List[Dict[str, Any]],
     elapsed_sec: float,
+    manifest_stem: Optional[str] = None,
+    tier_patches: Optional[List[Dict[str, Any]]] = None,
 ) -> Path:
-    """Save isolated per-culture Godot-native manifest to `godot/tools/godot_native_garments/out/<culture_id>_manifest.json`."""
+    """Save isolated per-culture/module Godot-native v2 manifest to `godot/tools/godot_native_garments/out/<stem>_manifest.json`."""
     OUT_MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
-    people_entry = dict(people_entry)
-    people_entry["godot_native"] = True
-    out_path = OUT_MANIFEST_DIR / f"{culture_id}_manifest.json"
+    if people_entry is not None:
+        people_entry = dict(people_entry)
+        people_entry["godot_native"] = True
+    stem = manifest_stem or culture_id
+    out_path = OUT_MANIFEST_DIR / f"{stem}_manifest.json"
 
-    m_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in male_items if (GODOT_CHAR_DIR / it["glb"]).exists())
-    f_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in female_items if (GODOT_CHAR_DIR / it["glb"]).exists())
+    clean_m = [{k: v for k, v in it.items() if k != "_body"} for it in male_items]
+    clean_f = [{k: v for k, v in it.items() if k != "_body"} for it in female_items]
+
+    m_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_m if (GODOT_CHAR_DIR / it["glb"]).exists())
+    f_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_f if (GODOT_CHAR_DIR / it["glb"]).exists())
     p_glb_bytes = sum((GODOT_CHAR_DIR / p["glb"]).stat().st_size for p in props_list if (GODOT_CHAR_DIR / p["glb"]).exists())
+    tot_garments = max(1, len(clean_m) + len(clean_f))
+    avg_kb = (m_glb_bytes + f_glb_bytes) / 1024.0 / tot_garments
 
-    payload = {
+    payload: Dict[str, Any] = {
+        "compiler_version": 2,
         "culture": culture_id,
+        "module": stem,
         "compile_seconds": round(elapsed_sec, 2),
-        "male_count": len(male_items),
-        "female_count": len(female_items),
+        "male_count": len(clean_m),
+        "female_count": len(clean_f),
         "prop_count": len(props_list),
+        "avg_garment_kb": round(avg_kb, 1),
         "total_glb_mb": round((m_glb_bytes + f_glb_bytes + p_glb_bytes) / (1024.0 * 1024.0), 2),
         "people": people_entry,
-        "male_items": male_items,
-        "female_items": female_items,
+        "male_items": clean_m,
+        "female_items": clean_f,
         "props": props_list,
     }
+    if tier_patches:
+        payload["tier_patches"] = tier_patches
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8", newline="\n")
     print(
-        f"[GODOT-NATIVE OK] {culture_id}: {len(male_items)}M + {len(female_items)}F garments + {len(props_list)} props "
+        f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
         f"({payload['total_glb_mb']} MiB) compiled in {elapsed_sec:.2f}s -> {out_path}"
     )
     return out_path

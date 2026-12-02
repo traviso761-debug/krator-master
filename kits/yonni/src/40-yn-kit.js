@@ -4,7 +4,7 @@
 // separation between distinct materials so coplanar same-normal z-fighting is zero by construction.
 const YN_WALL_T=.34,YN_FLOOR_T=.14;
 
-const _ynDefBuilding=defBuilding;
+const ynDefBase=defBuilding;
 defBuilding=function(d){
  const inner=d.build;
  if(inner){
@@ -19,7 +19,7 @@ defBuilding=function(d){
    }
   };
  }
- return _ynDefBuilding(d);
+ return ynDefBase(d);
 };
 
 function ynNormArc(a,a0){while(a<a0-1e-3)a+=TAU;while(a>=a0+TAU-1e-3)a-=TAU;return a;}

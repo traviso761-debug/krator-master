@@ -21,8 +21,13 @@ const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KratorPlayerAvatarScript := PlayerAvatar
+const BiomeTestbedGrassScript := preload("res://krator/biome_testbed_grass.gd")
+const KratorWeatherFxScript := preload("res://krator/weather_fx.gd")
 
 const LIGHTING_CYCLE: Array[String] = ["auto", "electrified", "traditional", "off"]
+const WEATHER_MODES: Array[String] = ["auto", "clear", "rain", "storm", "fog", "snow"]
 
 var repo_root: String = ""
 var sky: Node3D = null
@@ -73,6 +78,12 @@ var _cached_moon_rep: Dictionary = {}
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
+var grass_sward_node: Node3D = null
+var weather_fx_node: Node3D = null
+var snow_particles: GPUParticles3D = null
+var weather_mode: String = "auto"
+var _weather_btns: Dictionary = {}
 var cam: Camera3D = null
 var walk_mode: bool = true
 var first_person: bool = true
@@ -132,6 +143,8 @@ var sim_hud_panel: PanelContainer = null
 var sim_hud_lbl: Label = null
 var sim_hud_open: bool = false
 var _sim_ui_acc: float = 99.0
+var _hud_light_acc: float = 99.0
+var _last_lit_sun_alt: float = -99.0
 var status_line_lbl: Label = null
 
 # CLI / Batch Screenshot State
@@ -149,6 +162,12 @@ var _cli_sightlines: int = -1
 var _cli_eyepiece: String = ""
 var _cli_astro_date: String = ""
 var _cli_moon_target: String = ""
+var _cli_weather: String = ""
+var _cli_third_person: bool = false
+var moot_barter_panel: PanelContainer = null
+var moot_barter_lbl: Label = null
+var moot_barter_btn: Button = null
+var _open_moot_slab_idx: int = -1
 var _shot_path: String = ""
 var _batch_jobs: Array = []
 var _batch_idx: int = -1
@@ -180,6 +199,7 @@ func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
 	_setup_sky()
+	sky.set_process(false)
 
 	celestial = SkywatchCelestial.new()
 	celestial.setup(sky.get("model") as RefCounted)
@@ -189,6 +209,9 @@ func _ready() -> void:
 
 	_setup_world()
 	_setup_walker_and_camera()
+	if grass_sward_node != null and terrain_builder != null and terrain_builder.has_method("make_grass_sampler"):
+		grass_sward_node.call("bind", terrain_builder.make_grass_sampler(), cam)
+	_setup_weather_systems()
 	_register_pois_and_eyepieces()
 	_setup_ui()
 	_setup_reticle_overlay()
@@ -198,6 +221,7 @@ func _ready() -> void:
 	if enable_placeholder_crowd and sim_crowd != null:
 		_npc_talk = KratorNpcTalk.new()
 		_npc_talk.suppressed = _cli_hide_ui
+		_npc_talk.sim_layer = sim_layer
 		add_child(_npc_talk)
 		_npc_talk.setup(sim_crowd, cam, walker_mesh)
 	_apply_initial_view_and_cli()
@@ -254,10 +278,14 @@ func _parse_cli_args() -> void:
 			_cli_astro_date = a.substr(13).strip_edges()
 		elif a.begins_with("--moon-target="):
 			_cli_moon_target = a.substr(14).strip_edges()
+		elif a.begins_with("--weather="):
+			_cli_weather = a.substr(10).strip_edges().to_lower()
+		elif a == "--third-person":
+			_cli_third_person = true
 		elif a.begins_with("--shot="):
-			_shot_path = a.substr(7).strip_edges()
+			_shot_path = a.substr(7).strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
 		elif a.begins_with("--shot-batch="):
-			var bp: String = a.substr(13).strip_edges()
+			var bp: String = a.substr(13).strip_edges().trim_prefix("\"").trim_suffix("\"").trim_prefix("'").trim_suffix("'")
 			var bdoc: Variant = KData.read_json(bp)
 			if bdoc is Array:
 				_batch_jobs = bdoc as Array
@@ -296,9 +324,13 @@ func _setup_sky() -> void:
 		env.glow_intensity = 0.42
 		env.glow_bloom = 0.08
 	if sky.sun != null:
-		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-		sky.sun.directional_shadow_max_distance = 420.0
+		sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sky.sun.directional_shadow_split_1 = 0.24
+		sky.sun.directional_shadow_max_distance = 96.0
 		sky.sun.shadow_bias = 0.03
+		var sa_init: float = _current_sun_alt_rad()
+		sky.sun.shadow_enabled = sa_init > -0.02 and sky.sun.light_energy > 0.005
+		sky.sun.visible = sky.sun.light_energy > 0.001
 
 
 func _setup_world() -> void:
@@ -345,12 +377,21 @@ func _setup_world() -> void:
 	terrain_builder = SkywatchTerrainFlora.new()
 	terrain_builder.configure_spurs(celestial.get_minaret_blueprint_specs())
 	terrain_builder.build_all(terrain_root, water_root, flora_root, mat_lib, repo_root)
+	grass_sward_node = BiomeTestbedGrassScript.new()
+	grass_sward_node.name = "SkywatchWindGrassSward"
+	flora_root.add_child(grass_sward_node)
 
 	citadel_builder = SkywatchCitadelBuilder.new()
 	citadel_builder.build_all(citadel_root, minarets_root, people_root, placards_root, mat_lib, celestial, terrain_builder, door_rig)
 
 	town_builder = SkywatchTownBuilder.new()
 	town_builder.build_town(town_root, people_root, placards_root, citadel_builder, mat_lib)
+	for tlt_n: Node in town_root.find_children("*", "OmniLight3D", true, false):
+		var tolt := tlt_n as OmniLight3D
+		tolt.shadow_enabled = false
+		tolt.distance_fade_enabled = true
+		tolt.distance_fade_begin = 220.0
+		tolt.distance_fade_length = 80.0
 	citadel_builder.upgrade_all_doors_to_jimjam_pbr()
 	citadel_builder.batch_static_architecture(citadel_root, minarets_root)
 	if enable_placeholder_crowd:
@@ -408,7 +449,9 @@ func _setup_walker_and_camera() -> void:
 	walker_mesh.material_override = mat_lib.get_mat("robe_crimson")
 	walker_mesh.visible = false
 	walker.add_child(walker_mesh)
+	avatar_rig = KratorPlayerAvatarScript.attach_to_walker(walker, 0.0, walker_mesh)
 	add_child(walker)
+	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 	walker.global_position = Vector3(0.0, 4.75, 86.0)
 
 	cam = Camera3D.new()
@@ -630,6 +673,22 @@ func _register_pois_and_eyepieces() -> void:
 			"day": float(ws_al["day"]),
 			"hour": float(ws_al["hour"]),
 		},
+		{
+			"label": "[View] NW Silent Cairn Meadow — Equinox Sasquatch Moot",
+			"raw_name": "Silent Cairn Meadow",
+			"eye": Vector3(-116.0, 9.2, 169.5),
+			"target": Vector3(-145.0, 4.2, 154.0),
+			"day": 22.0,
+			"hour": 14.8,
+		},
+		{
+			"label": "[View] South Highway Pēṭṭai Caravan Kraal",
+			"raw_name": "South Highway Kraal",
+			"eye": Vector3(24.0, 12.5, 378.0),
+			"target": Vector3(-8.0, 4.0, 355.0),
+			"day": 45.0,
+			"hour": 15.6,
+		},
 	]
 	for cv_v: Variant in canonical_views:
 		poi_list.append(cv_v as Dictionary)
@@ -715,6 +774,8 @@ func _setup_ui() -> void:
 	host_ui.btn_copy_xz.pressed.connect(_copy_xz_json)
 	if host_ui.status_window != null and host_ui.status_window.has_signal("closed"):
 		host_ui.status_window.connect("closed", func() -> void: clear_selected_target())
+	if host_ui.status_window != null and host_ui.status_window.has_signal("citizen_selected"):
+		host_ui.status_window.connect("citizen_selected", func(cit_idx: int) -> void: select_citizen(cit_idx))
 
 	# Row 1: Observatory Native Controls (Eyepiece `T`, Sightlines `B`, Doors `O`/`E`, Lighting `L`, Minarets, Labels)
 	var r_obs := HBoxContainer.new()
@@ -758,10 +819,31 @@ func _setup_ui() -> void:
 	)
 	r_obs.add_child(btn_placards)
 
-	btn_sim_hud = KratorHostUI._make_btn("Sim: 420 (N)", "Show / hide live 420-Citizen Village Sim, Needs, Carts & Warehouse Stocks (N)", true)
+	btn_sim_hud = KratorHostUI._make_btn("Sim: 720 (N)", "Show / hide live 720-Citizen Village Sim, Social Ties, Carts & Warehouse Stocks (N)", true)
 	btn_sim_hud.button_pressed = false
 	btn_sim_hud.toggled.connect(func(on: bool) -> void: set_sim_hud_open(on))
 	r_obs.add_child(btn_sim_hud)
+
+	# Row 1B: Toggleable Mountain Weather Dev Bar (`Auto | Clear | Rain | Storm | Fog | Snow`)
+	var r_wth := HBoxContainer.new()
+	r_wth.add_theme_constant_override("separation", 4)
+	host_ui.left_body.add_child(r_wth)
+	r_wth.add_child(KratorHostUI._tag_lbl("Weather:"))
+	_weather_btns.clear()
+	for w_pair: Array in [
+		["auto", "Auto"],
+		["clear", "☀️ Clear"],
+		["rain", "🌧️ Rain"],
+		["storm", "⛈️ Storm"],
+		["fog", "🌫️ Fog"],
+		["snow", "❄️ Snow"],
+	]:
+		var wk: String = str(w_pair[0])
+		var wb := KratorHostUI._make_btn(str(w_pair[1]), "Set Skywatch mountain weather to " + str(w_pair[1]), true)
+		wb.button_pressed = (wk == weather_mode)
+		wb.pressed.connect(func() -> void: set_weather_mode(wk))
+		r_wth.add_child(wb)
+		_weather_btns[wk] = wb
 
 	sim_hud_panel = PanelContainer.new()
 	sim_hud_panel.name = "VillageSimHudPanel"
@@ -834,6 +916,7 @@ func _setup_ui() -> void:
 		["hidden_child", "🌒 Hidden Child"],
 		["total_eclipse", "🌘 Total Eclipse"],
 		["new_fire_solstice", "☀️ New-Fire Solstice"],
+		["vernal_sasquatch_moot", "🪨 Equinox Moot"],
 	]
 	for q_pair: Array in quick_ids:
 		var qid: String = str(q_pair[0])
@@ -998,6 +1081,218 @@ func _setup_reticle_overlay() -> void:
 	reticle_lbl.add_theme_color_override("font_color", Color(0.98, 0.90, 0.66))
 	panel.add_child(reticle_lbl)
 
+	# 3. Zero-Speech Equinox Silent Cairn Slab Barter Panel (`Mೌna-Santhai`)
+	moot_barter_panel = PanelContainer.new()
+	moot_barter_panel.name = "SilentMootBarterPanel"
+	moot_barter_panel.set_anchors_preset(Control.PRESET_CENTER)
+	moot_barter_panel.offset_left = -255.0
+	moot_barter_panel.offset_right = 255.0
+	moot_barter_panel.offset_top = -112.0
+	moot_barter_panel.offset_bottom = 112.0
+	moot_barter_panel.visible = false
+	var msb := StyleBoxFlat.new()
+	msb.bg_color = Color(0.08, 0.07, 0.06, 0.95)
+	msb.border_color = Color(0.90, 0.74, 0.34, 0.95)
+	msb.set_border_width_all(2)
+	msb.set_corner_radius_all(8)
+	msb.content_margin_left = 16
+	msb.content_margin_right = 16
+	msb.content_margin_top = 12
+	msb.content_margin_bottom = 12
+	moot_barter_panel.add_theme_stylebox_override("panel", msb)
+	host_ui.add_child(moot_barter_panel)
+
+	var mvbox := VBoxContainer.new()
+	mvbox.add_theme_constant_override("separation", 8)
+	moot_barter_panel.add_child(mvbox)
+
+	moot_barter_lbl = Label.new()
+	moot_barter_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	moot_barter_lbl.add_theme_font_size_override("font_size", 12)
+	moot_barter_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78))
+	mvbox.add_child(moot_barter_lbl)
+
+	var m_btns := HBoxContainer.new()
+	m_btns.alignment = BoxContainer.ALIGNMENT_END
+	m_btns.add_theme_constant_override("separation", 8)
+	mvbox.add_child(m_btns)
+
+	moot_barter_btn = KratorHostUI._make_btn("🔔 Strike Gong & Barter", "Lay the town counter-gift on the white-quartz slab and claim the Sasquatch offer")
+	moot_barter_btn.pressed.connect(func() -> void:
+		if sim_layer != null and _open_moot_slab_idx >= 0:
+			var res_b: Dictionary = sim_layer.call("execute_moot_slab_barter", _open_moot_slab_idx) as Dictionary
+			open_moot_barter_panel(_open_moot_slab_idx, str(res_b.get("message", "")))
+			_refresh_selection_status_window(true)
+	)
+	m_btns.add_child(moot_barter_btn)
+
+	var m_close := KratorHostUI._make_btn("Step Back (Esc)", "Close silent cairn slab view")
+	m_close.pressed.connect(func() -> void: close_moot_barter_panel())
+	m_btns.add_child(m_close)
+
+
+func _setup_weather_systems() -> void:
+	weather_fx_node = KratorWeatherFxScript.new()
+	weather_fx_node.name = "SkywatchWeatherFx"
+	weather_fx_node.cam = cam
+	add_child(weather_fx_node)
+
+	# Alpine Snow Particle Emitter (`GPUParticles3D` riding camera for `Snow` mode!)
+	snow_particles = GPUParticles3D.new()
+	snow_particles.name = "SkywatchSnowParticles"
+	snow_particles.amount = 5200
+	snow_particles.lifetime = 4.6
+	snow_particles.preprocess = 2.5
+	snow_particles.local_coords = false
+	snow_particles.visibility_aabb = AABB(Vector3(-95.0, -70.0, -95.0), Vector3(190.0, 140.0, 190.0))
+	var spm := ParticleProcessMaterial.new()
+	spm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	spm.emission_box_extents = Vector3(48.0, 22.0, 48.0)
+	spm.direction = Vector3(0.28, -1.0, 0.14).normalized()
+	spm.spread = 18.0
+	spm.initial_velocity_min = 4.2
+	spm.initial_velocity_max = 7.6
+	spm.gravity = Vector3(0.0, -1.2, 0.0)
+	spm.turbulence_enabled = true
+	spm.turbulence_noise_strength = 1.6
+	spm.turbulence_noise_scale = 3.2
+	snow_particles.process_material = spm
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.11, 0.11)
+	var smat := StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.albedo_color = Color(0.95, 0.98, 1.0, 0.86)
+	smat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sq.material = smat
+	snow_particles.draw_pass_1 = sq
+	snow_particles.emitting = false
+	add_child(snow_particles)
+
+
+func set_weather_mode(mode_raw: String) -> void:
+	var m: String = mode_raw.strip_edges().to_lower()
+	if not WEATHER_MODES.has(m):
+		m = "auto"
+	weather_mode = m
+	for wk_v: Variant in _weather_btns.keys():
+		var wk: String = str(wk_v)
+		var b := _weather_btns[wk] as Button
+		if b != null:
+			b.set_pressed_no_signal(wk == m)
+
+	var atm_autoload := get_node_or_null("/root/Atmos")
+	var wet_val: float = 0.0
+	var cover_val: float = 0.12
+	var fog_dens: float = 0.00016
+	var snow_on: bool = false
+
+	match m:
+		"clear":
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "clear")
+				(atm_autoload.get("W") as Dictionary)["rain"] = 0.0
+				(atm_autoload.get("W") as Dictionary)["fog"] = 0.0
+				(atm_autoload.get("W") as Dictionary)["wet"] = 0.0
+				(atm_autoload.get("W") as Dictionary)["wind"] = 0.78
+				atm_autoload.set("rain", 0.0)
+				atm_autoload.set("fog", 0.0)
+				atm_autoload.set("wind_scale", 0.78)
+			wet_val = 0.0; cover_val = 0.08; fog_dens = 0.00010
+		"rain":
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "rain")
+				(atm_autoload.get("W") as Dictionary)["rain"] = 0.72
+				(atm_autoload.get("W") as Dictionary)["fog"] = 0.30
+				(atm_autoload.get("W") as Dictionary)["wet"] = 0.86
+				(atm_autoload.get("W") as Dictionary)["wind"] = 1.35
+				atm_autoload.set("rain", 0.72)
+				atm_autoload.set("fog", 0.30)
+				atm_autoload.set("wind_scale", 1.35)
+			wet_val = 0.86; cover_val = 0.78; fog_dens = 0.0014
+		"storm":
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "storm")
+				(atm_autoload.get("W") as Dictionary)["rain"] = 1.0
+				(atm_autoload.get("W") as Dictionary)["fog"] = 0.48
+				(atm_autoload.get("W") as Dictionary)["wet"] = 1.0
+				(atm_autoload.get("W") as Dictionary)["wind"] = 2.15
+				atm_autoload.set("rain", 1.0)
+				atm_autoload.set("fog", 0.48)
+				atm_autoload.set("wind_scale", 2.15)
+			wet_val = 1.0; cover_val = 0.94; fog_dens = 0.0024
+		"fog":
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "fog")
+				(atm_autoload.get("W") as Dictionary)["rain"] = 0.0
+				(atm_autoload.get("W") as Dictionary)["fog"] = 0.95
+				(atm_autoload.get("W") as Dictionary)["wet"] = 0.35
+				(atm_autoload.get("W") as Dictionary)["wind"] = 0.55
+				atm_autoload.set("rain", 0.0)
+				atm_autoload.set("fog", 0.95)
+				atm_autoload.set("wind_scale", 0.55)
+			wet_val = 0.35; cover_val = 0.68; fog_dens = 0.0068
+		"snow":
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "clear")
+				(atm_autoload.get("W") as Dictionary)["rain"] = 0.0
+				(atm_autoload.get("W") as Dictionary)["fog"] = 0.40
+				(atm_autoload.get("W") as Dictionary)["wet"] = 0.25
+				(atm_autoload.get("W") as Dictionary)["wind"] = 1.25
+				atm_autoload.set("rain", 0.0)
+				atm_autoload.set("fog", 0.40)
+				atm_autoload.set("wind_scale", 1.25)
+			wet_val = 0.25; cover_val = 0.82; fog_dens = 0.0022; snow_on = true
+		_:
+			if atm_autoload != null:
+				atm_autoload.call("set_weather", "auto")
+			wet_val = 0.0; cover_val = 0.14; fog_dens = 0.00016
+
+	if snow_particles != null:
+		if snow_on and cam != null:
+			snow_particles.global_position = cam.global_position + Vector3(0.0, 8.0, 0.0)
+		var was_emitting: bool = snow_particles.emitting
+		snow_particles.emitting = snow_on
+		if snow_on and not was_emitting:
+			snow_particles.restart()
+	KratorWeather.apply({"wet": wet_val})
+	if sky != null:
+		sky.cover = cover_val
+		if sky.env != null:
+			sky.env.fog_enabled = true
+			sky.env.fog_density = fog_dens
+		sky._update()
+
+
+func open_moot_barter_panel(slab_idx: int, extra_msg: String = "") -> void:
+	if sim_layer == null or moot_barter_panel == null:
+		return
+	var st: Dictionary = sim_layer.call("get_moot_slab_state", slab_idx) as Dictionary
+	if st.is_empty():
+		return
+	_open_moot_slab_idx = slab_idx
+	var lines := PackedStringArray()
+	lines.append("🪨 %s  ·  %s" % [str(st["title"]), str(st["season_label"])])
+	lines.append("A forest-rim Sasquatch trader stands two paces back across the white-quartz cairn in wordless Equinox truce.")
+	lines.append("• Laid on Slab:   %.0f × %s" % [float(st["offer_qty"]), str(st["offer_label"])])
+	lines.append("• Counter-Gift:   %.0f × %s  (Town Warehouses hold %.0f)" % [float(st["ask_qty"]), str(st["ask_label"]), float(st["town_available"])])
+	if extra_msg != "":
+		lines.append("\n" + extra_msg)
+	elif bool(st["traded"]):
+		lines.append("\n✓ Silent exchange already completed for this Equinox Moot.")
+	elif not bool(st["moot_active"]):
+		lines.append("\nOff-season: only bare larch lodge frames stand until Vernal Day 18 or Autumn Day 198.")
+	moot_barter_lbl.text = "\n".join(lines)
+	if moot_barter_btn != null:
+		moot_barter_btn.disabled = not bool(st["can_barter"])
+	moot_barter_panel.visible = not _cli_hide_ui
+
+
+func close_moot_barter_panel() -> void:
+	_open_moot_slab_idx = -1
+	if moot_barter_panel != null:
+		moot_barter_panel.visible = false
+
 
 func _populate_minimap() -> void:
 	var mm: KratorMinimap = host_ui.minimap
@@ -1129,6 +1424,12 @@ func _apply_initial_view_and_cli() -> void:
 		activate_eyepiece_by_name(_cli_eyepiece)
 	if _cli_moon_target != "":
 		set_eyepiece_target(_cli_moon_target)
+	if _cli_weather != "":
+		set_weather_mode(_cli_weather)
+	if _cli_third_person:
+		if not walk_mode:
+			_set_walk_mode(true)
+		_set_first_person(false)
 	if _cli_hide_ui and host_ui != null:
 		host_ui.set_chrome_visible(false)
 		_sync_eyepiece_ui()
@@ -1165,9 +1466,13 @@ func jump_to_poi_dict(pd: Dictionary) -> void:
 		walker.global_position = Vector3(wp.x, (sy if is_finite(sy) else wp.y) + 0.12, wp.z)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = not first_person
 		yaw = deg_to_rad(float(pd.get("yaw_deg", 2.8)))
 		pitch = deg_to_rad(float(pd.get("pitch_deg", 25.5)))
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 	else:
@@ -1391,7 +1696,7 @@ func exit_eyepiece() -> void:
 	if was_active and _return_to_walk_mode and walker != null:
 		walk_mode = true
 		if walker_mesh != null:
-			walker_mesh.visible = not first_person
+			walker_mesh.visible = (not first_person) and (avatar_rig == null or avatar_rig.fig == null)
 		if host_ui != null and host_ui.btn_walk != null:
 			host_ui.btn_walk.set_pressed_no_signal(true)
 	_return_to_walk_mode = false
@@ -1528,9 +1833,16 @@ func _set_walk_mode(on: bool) -> void:
 		walker.global_position = Vector3(drop_xz.x, surface_y + 0.15, drop_xz.y)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = not first_person
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 	else:
-		walker_mesh.visible = false
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = false
 		_walk_target_active = false
 
 
@@ -1541,7 +1853,9 @@ func _set_first_person(fp: bool) -> void:
 		host_ui.btn_fp.button_pressed = fp
 		host_ui.btn_fp.text = "1st Person (V)" if fp else "3rd Person (V)"
 		host_ui._syncing = false
-	if walker_mesh != null:
+	if avatar_rig != null:
+		avatar_rig.sync_walker(0.0, walk_mode, fp, Vector3.ZERO, yaw, false)
+	elif walker_mesh != null:
 		walker_mesh.visible = walk_mode and (not fp)
 
 
@@ -1803,6 +2117,24 @@ func _pick_best_e_interaction() -> Dictionary:
 						best_score = n_sc
 						best = {"kind": "npc", "npc": near_npc}
 
+	# 4. Equinox Silent Moot White-Quartz Barter Cairn (`Mೌna-Santhai`)
+	if sim_layer != null and sim_layer.has_method("is_moot_active") and bool(sim_layer.call("is_moot_active")):
+		if center_col is Node and (center_col as Node).has_meta("krator_piece_record") and center_dist <= 4.4:
+			var crec: Dictionary = (center_col as Node).get_meta("krator_piece_record") as Dictionary
+			if crec.has("sim_moot_slab_idx"):
+				var m_sc: float = center_dist - 1.50
+				if m_sc < best_score:
+					best_score = m_sc
+					best = {"kind": "moot_slab", "slab_idx": int(crec["sim_moot_slab_idx"])}
+		var slabs_arr: Array = sim_layer.get("moot_slabs") as Array
+		for si_m: int in range(slabs_arr.size()):
+			var sl_m: Dictionary = slabs_arr[si_m] as Dictionary
+			var sp_m: Vector3 = sl_m["pos"] as Vector3
+			var d_m: float = viewer_p.distance_to(sp_m)
+			if d_m <= 3.6 and d_m < best_score:
+				best_score = d_m
+				best = {"kind": "moot_slab", "slab_idx": si_m}
+
 	return best
 
 
@@ -1817,6 +2149,10 @@ func _execute_best_e_interaction() -> bool:
 		return true
 	elif kind == "telescope":
 		return enter_telescope_station(int(pick["station_idx"]), walk_mode)
+	elif kind == "moot_slab":
+		var sl_i: int = int(pick["slab_idx"])
+		open_moot_barter_panel(sl_i)
+		return true
 	elif kind == "npc" and _npc_talk != null:
 		var ne: Dictionary = pick["npc"] as Dictionary
 		var nid_s: String = str(ne.get("id", ""))
@@ -1888,7 +2224,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_T:
 					cycle_eyepiece(-1 if ke.shift_pressed else 1)
 				KEY_ESCAPE:
-					if eyepiece_idx >= 0:
+					if moot_barter_panel != null and moot_barter_panel.visible:
+						close_moot_barter_panel()
+					elif eyepiece_idx >= 0:
 						exit_eyepiece()
 					elif not _selected_target.is_empty():
 						clear_selected_target()
@@ -2155,6 +2493,11 @@ func select_at_screen_pos(screen_pos: Vector2) -> Dictionary:
 		_selected_target = {"type": "cart", "idx": int(sdata["sim_cart_idx"])}
 	elif sdata.has("sim_caravan_idx"):
 		_selected_target = {"type": "caravan", "idx": int(sdata["sim_caravan_idx"])}
+	elif sdata.has("sim_moot_slab_idx"):
+		var m_idx: int = int(sdata["sim_moot_slab_idx"])
+		_selected_target = {"type": "object", "data": sdata, "pos": base_pick.get("pos", null)}
+		if sim_layer != null and bool(sim_layer.call("is_moot_active")):
+			open_moot_barter_panel(m_idx)
 	elif sdata.has("place_id"):
 		_selected_target = {"type": "place", "id": str(sdata["place_id"])}
 	else:
@@ -2230,6 +2573,8 @@ func _current_sun_alt_rad() -> float:
 
 func _physics_process(dt: float) -> void:
 	if not walk_mode or walker == null or eyepiece_idx >= 0:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 		return
 
 	var in_vec := Vector2.ZERO
@@ -2282,18 +2627,34 @@ func _physics_process(dt: float) -> void:
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
 	walker_mesh.rotation.y = yaw
+	if avatar_rig != null:
+		avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, run_boost > 1.4)
 
 
 func _process(dt: float) -> void:
-	# Sync wind & grass motion cleanly to clock speed (gentle breeze on Hold, 1x = real-time breeze, >1x = smooth time-lapse)
-	var wind_mult := 0.55
+	# Sync wind, live weather & 3D grass motion cleanly to clock speed!
+	var wind_mult := 0.65
 	if clock_rate > 0.0:
 		wind_mult = clock_rate if clock_rate <= 2.0 else minf(6.5, 1.0 + 0.92 * log(clock_rate))
 	_atm_clock += dt * wind_mult
 	var atm_autoload := get_node_or_null("/root/Atmos")
 	if atm_autoload != null:
-		atm_autoload.paused = true
+		atm_autoload.paused = false
+		atm_autoload.hour_rate = 0.0
+		atm_autoload.scale = wind_mult
 		atm_autoload.t = _atm_clock
+		if sky != null:
+			atm_autoload.hour = sky.hour
+			if sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
+				atm_autoload.sun_dir = (sky.state as Dictionary)["sunDir"] as Vector3
+		if weather_mode == "auto":
+			var live_w: Dictionary = atm_autoload.get("W") as Dictionary
+			KratorWeather.apply({"wet": float(live_w.get("wet", 0.0))})
+	if snow_particles != null and cam != null:
+		snow_particles.global_position = cam.global_position + Vector3(0.0, 8.0, 0.0)
+	if avatar_rig != null and walker != null:
+		var av_active: bool = walk_mode and eyepiece_idx < 0 and (_npc_talk == null or not _npc_talk.is_open())
+		avatar_rig.sync_walker(dt, av_active, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, Input.is_key_pressed(KEY_SHIFT))
 
 	if _mouse_captured_for_drag and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)):
 		_dragging_look = false
@@ -2314,8 +2675,6 @@ func _process(dt: float) -> void:
 			_cached_planets = _sync_sky_planets_and_fourday()
 			celestial.update_all(st_s, _atm_clock, 1.0)
 			_cached_moon_rep = celestial.get_visible_moons_report(st_s)
-		elif sky.mat != null:
-			sky.mat.set_shader_parameter("uTime", _atm_clock)
 		var st_live: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 		celestial.tick_wind_and_orrery(st_live, _atm_clock, 1.0)
 
@@ -2341,17 +2700,28 @@ func _process(dt: float) -> void:
 
 	var moon_rep: Dictionary = _cached_moon_rep if not _cached_moon_rep.is_empty() else celestial.get_visible_moons_report(st)
 	var vis_moons: Array = moon_rep["visible"] as Array
-	if almanac_readout_lbl != null and sky != null:
-		almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
-			celestial.format_jamtokku_date(sky.day, sky.hour),
-			str(moon_rep["summary"]),
-		]
 
 	var sun_alt: float = _current_sun_alt_rad()
-	mat_lib.update_time_of_day(sun_alt, lighting_mode == "off")
-	var cpos_tick: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
-	var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
-	_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
+	_hud_light_acc += dt
+	var run_slow_tick: bool = _hud_light_acc >= 0.08 or absf(sun_alt - _last_lit_sun_alt) > 0.002
+	if run_slow_tick:
+		_hud_light_acc = 0.0
+		_last_lit_sun_alt = sun_alt
+		if sky != null:
+			if sky.mat != null:
+				sky.mat.set_shader_parameter("uTime", _atm_clock)
+			if sky.sun != null:
+				sky.sun.shadow_enabled = sun_alt > -0.02 and sky.sun.light_energy > 0.005
+				sky.sun.visible = sky.sun.light_energy > 0.001
+		if almanac_readout_lbl != null and sky != null:
+			almanac_readout_lbl.text = "Jamṭōkku Almanac: %s  |  %s" % [
+				celestial.format_jamtokku_date(sky.day, sky.hour),
+				str(moon_rep["summary"]),
+			]
+		mat_lib.update_time_of_day(sun_alt, lighting_mode == "off")
+		var cpos_tick: Vector3 = cam.global_position if cam != null else Vector3(0.0, 12.0, 220.0)
+		var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
+		_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
 
 	# Walk-up NPC talk, telescope & nearest door [E] interaction prompt (unified directional + distance discretion)!
 	var suppress_hud: bool = _cli_hide_ui or (host_ui != null and not host_ui.chrome_visible) or eyepiece_idx >= 0
@@ -2365,23 +2735,30 @@ func _process(dt: float) -> void:
 		if _interact_hud != null:
 			_interact_hud.set_prompt("")
 	elif walk_mode and eyepiece_idx < 0 and walker != null:
-		_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
-		if _interact_hud != null and not suppress_hud:
-			var best_e: Dictionary = _pick_best_e_interaction()
-			var ekind: String = str(best_e.get("kind", ""))
-			if ekind == "door":
-				var near_d: Dictionary = best_e["door"] as Dictionary
-				var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
-				var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
-				_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
-			elif ekind == "telescope":
-				var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
-				_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
-			elif ekind == "npc":
-				var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
-				_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
-			else:
-				_interact_hud.set_prompt("")
+		if run_slow_tick:
+			_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
+			if _interact_hud != null and not suppress_hud:
+				var best_e: Dictionary = _pick_best_e_interaction()
+				var ekind: String = str(best_e.get("kind", ""))
+				if ekind == "door":
+					var near_d: Dictionary = best_e["door"] as Dictionary
+					var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
+					var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
+					_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
+				elif ekind == "telescope":
+					var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
+					_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
+				elif ekind == "moot_slab" and sim_layer != null:
+					var m_st: Dictionary = sim_layer.call("get_moot_slab_state", int(best_e["slab_idx"])) as Dictionary
+					_interact_hud.set_prompt("Silent Barter — %s" % str(m_st.get("title", "Quartz Cairn")), "%.0f %s for %.0f %s" % [
+						float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")),
+						float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))
+					])
+				elif ekind == "npc":
+					var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
+					_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
+				else:
+					_interact_hud.set_prompt("")
 	else:
 		_near_telescope_idx = -1
 		if _interact_hud != null:
@@ -2470,21 +2847,22 @@ func _process(dt: float) -> void:
 
 	# Host UI Telemetry & Minimap sync
 	if host_ui != null:
-		host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
-		var gy: float = height_at(cam.global_position.x, cam.global_position.z)
-		var cam_asl: float = SkywatchCelestial.SUMMIT_DATUM_ASL + cam.global_position.y
-		var extra_s: String = "ASL:    +%.1f m (gnd %+.1f m) | Active Lamps & Braziers: %d" % [cam_asl, gy, _active_lights_count]
-		host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, gy, pin_pos if has_pin else null, extra_s)
+		if run_slow_tick:
+			host_ui.sync_standalone_state("SKYWATCH PRIORY (+3,817 m)", sky.hour, clock_rate, sdfgi_on, has_pin)
+			var gy: float = height_at(cam.global_position.x, cam.global_position.z)
+			var cam_asl: float = SkywatchCelestial.SUMMIT_DATUM_ASL + cam.global_position.y
+			var extra_s: String = "ASL:    +%.1f m (gnd %+.1f m) | Active Lamps & Braziers: %d" % [cam_asl, gy, _active_lights_count]
+			host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, gy, pin_pos if has_pin else null, extra_s)
 
-		if host_ui.minimap != null:
-			var ref_p: Vector3 = walker.global_position if walk_mode else cam.global_position
-			var f_dir: Vector3 = -cam.global_transform.basis.z
-			host_ui.minimap.has_viewer = true
-			host_ui.minimap.viewer_xz = Vector2(ref_p.x, ref_p.z)
-			host_ui.minimap.viewer_dir = Vector2(f_dir.x, f_dir.z).normalized() if Vector2(f_dir.x, f_dir.z).length() > 1e-4 else Vector2(0.0, -1.0)
-			host_ui.minimap.has_pin = has_pin
-			host_ui.minimap.pin_xz = Vector2(pin_pos.x, pin_pos.z)
-			host_ui.minimap.queue_redraw()
+			if host_ui.minimap != null:
+				var ref_p: Vector3 = walker.global_position if walk_mode else cam.global_position
+				var f_dir: Vector3 = -cam.global_transform.basis.z
+				host_ui.minimap.has_viewer = true
+				host_ui.minimap.viewer_xz = Vector2(ref_p.x, ref_p.z)
+				host_ui.minimap.viewer_dir = Vector2(f_dir.x, f_dir.z).normalized() if Vector2(f_dir.x, f_dir.z).length() > 1e-4 else Vector2(0.0, -1.0)
+				host_ui.minimap.has_pin = has_pin
+				host_ui.minimap.pin_xz = Vector2(pin_pos.x, pin_pos.z)
+				host_ui.minimap.queue_redraw()
 
 		if host_ui.active_tool == "inspect" and host_ui.chrome_visible:
 			var mpos: Vector2 = get_viewport().get_mouse_position()
@@ -2579,12 +2957,31 @@ func _apply_batch_job(job: Dictionary) -> void:
 				"yaw_deg": float(job.get("yaw_deg", 0.0)),
 				"pitch_deg": float(job.get("pitch_deg", 0.0)),
 			})
-	if bool(job.get("flush_crowd", false)) and sim_crowd != null and sim_crowd.has_method("flush_spawns"):
+	if job.has("third_person"):
+		var tp_on: bool = bool(job["third_person"])
+		if tp_on and not walk_mode:
+			_set_walk_mode(true)
+		_set_first_person(not tp_on)
+		if tp_on and walker != null and avatar_rig != null:
+			var head_p: Vector3 = walker.global_position + Vector3(0.0, 1.62, 0.0)
+			var back_d := Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized()
+			cam.global_position = head_p + back_d * tp_dist
+			cam.rotation = Vector3(pitch, yaw, 0.0)
+			avatar_rig.sync_walker(0.02, true, false, Vector3.ZERO, yaw, false)
+	if job.has("weather"):
+		set_weather_mode(str(job["weather"]))
+	else:
+		set_weather_mode("clear")
+	if grass_sward_node != null and cam != null and grass_sward_node.has_method("rebuild_now"):
+		grass_sward_node.call("rebuild_now", cam.global_position)
+	if sim_crowd != null and sim_crowd.has_method("flush_spawns"):
 		sim_crowd.call("flush_spawns")
 	if sim_layer != null:
 		var vw_batch: Vector3 = walker.global_position if walk_mode else cam.global_position
 		sim_layer.call("sync_sky_context", sky.day, sky.hour, st_j)
 		sim_layer.call("jump_to_clock", sky.day, sky.hour)
+		if job.has("sim_minutes"):
+			sim_layer.call("step_minutes", float(job["sim_minutes"]))
 		sim_layer.call("_update_embodiment", vw_batch, 0.02, true)
 	clear_selected_target()
 	if _npc_talk != null:
@@ -2606,7 +3003,26 @@ func _apply_batch_job(job: Dictionary) -> void:
 	if job.has("select_citizen"):
 		select_citizen(int(job["select_citizen"]))
 	elif job.has("select_cart"):
-		select_cart(int(job["select_cart"]))
+		var cti_b: int = int(job["select_cart"])
+		select_cart(cti_b)
+		if bool(job.get("focus_cart", false)) and sim_layer != null:
+			var cts_b: Array = sim_layer.get("carts") as Array
+			if bool(job.get("pick_loaded_cart", false)):
+				for ki_f: int in range(cts_b.size()):
+					var cd_f: Dictionary = cts_b[ki_f] as Dictionary
+					if float(cd_f.get("qty", 0.0)) > 1.0 and str(cd_f.get("proto_key", "")) != "hl_rep_hand_cart":
+						cti_b = ki_f
+						select_cart(cti_b)
+						break
+			if cti_b >= 0 and cti_b < cts_b.size():
+				var ct_b: Dictionary = cts_b[cti_b] as Dictionary
+				var ct_p: Vector3 = ct_b.get("pos", Vector3(0.0, 2.8, 234.0)) as Vector3
+				var ct_y: float = float(ct_b.get("yaw", 0.0))
+				var fwd_c := Vector3(sin(ct_y), 0.0, cos(ct_y))
+				var side_c := Vector3(cos(ct_y), 0.0, -sin(ct_y))
+				_pose_camera_look(ct_p + fwd_c * 5.2 + side_c * 3.8 + Vector3(0.0, 2.4, 0.0), ct_p + fwd_c * 0.6 + Vector3(0.0, 1.0, 0.0))
+				if sim_layer != null:
+					sim_layer.call("_update_embodiment", cam.global_position, 0.02, true)
 	elif job.has("select_caravan"):
 		var cvi_b: int = int(job["select_caravan"])
 		select_caravan(cvi_b)

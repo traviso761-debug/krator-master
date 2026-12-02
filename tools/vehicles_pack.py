@@ -2404,8 +2404,10 @@ function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, pre
     const srcMat = pt.mat;
     const mud = (srcMat && srcMat.userData) || {};
     const famRaw = String(mud.texFamily || mud.family || 'wood');
+    const baseFam = String(mud.family || 'wood');
     const fKey = 'f_' + famRaw;
-    const F = catPack[fKey] || catPack[famRaw] || null;
+    const F = catPack[fKey] || catPack[famRaw] || catPack['f_' + baseFam] || catPack[baseFam] || catPack['wood'] || null;
+    const resolvedFam = catPack[fKey] ? fKey : (catPack[famRaw] ? famRaw : (catPack['f_' + baseFam] ? ('f_' + baseFam) : (catPack[baseFam] ? baseFam : 'wood')));
 
     let genTexFile = null;
     if (srcMat && srcMat.map && srcMat.map.image && typeof srcMat.map.image.toPNG === 'function') {
@@ -2457,7 +2459,7 @@ function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, pre
     cmat.userData = {
       collection: colId,
       texDir: (!genTexFile && F) ? 'kits/catalog/tex' : null,
-      fam: F ? (catPack[fKey] ? fKey : famRaw) : famRaw,
+      fam: F ? resolvedFam : famRaw,
       lib: F ? F.lib : null,
       genTex: genTexFile,
       uvScale: (!genTexFile && F && F.scale) ? [r3(1 / F.scale[0]), r3(1 / F.scale[1])] : [1, 1],
@@ -2518,20 +2520,27 @@ function loadCatalogPropsCollection(genTexDir) {
   const sb = createSandbox();
   vm.runInContext(fs.readFileSync(cfg.sources.catalogProps, 'utf8') + '\n;globalThis._KF = KratorFurniture;', sb);
   const KF = sb._KF;
+  if (typeof KF.setForm === 'function') KF.setForm({ chamfer: 0.006, grain: true });
   const catPack = readPack('kits/catalog/tex');
 
-  // Curate a rich ~108-piece showcase spanning workstations (jobs), arms/armor, market goods, biome fruits, and court furniture across cultures!
+  // Curate a rich showcase spanning workstations (jobs), arms/armor, market goods, biome fruits, and all Tier 4 custom furniture across cultures!
   const picked = [];
   const seen = new Set();
   const byCulture = {};
+  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
-    // Skip carts/sleds already in carts-sleds
-    if (/cart|wagon|sled/i.test(A.key)) continue;
+    // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
+    if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_)/.test(A.key)) {
+      seen.add(A.key);
+      picked.push(A);
+      continue;
+    }
     (byCulture[cu] = byCulture[cu] || []).push(A);
   }
-  // Pick up to 5 iconic pieces (largest/richest footprint or job/arm/fruit) from each culture so every Krator culture is represented!
+  // Pick up to 5 iconic pieces (largest/richest footprint or job/arm/fruit) from each remaining culture so every Krator culture is represented!
   for (const cu of Object.keys(byCulture).sort()) {
     const arr = byCulture[cu].slice().sort((a, b) => {
       const sa = (a.job ? 4 : 0) + ((a.w || 1) * (a.d || 1) + (a.h || 1));
@@ -2547,7 +2556,10 @@ function loadCatalogPropsCollection(genTexDir) {
 
   const pieces = [];
   const builders = {};
+  // --only: a build's own subset pack (Esper's interiors take 20 pieces of the 450); empty, every picked piece as before
+  const onlyKeys = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const A of picked) {
+    if (onlyKeys && !onlyKeys.has(A.key)) continue;
     const dm = KF.entryDims ? KF.entryDims(A, 0) : { w: A.w || 1.2, d: A.d || 1.2, h: A.h || 1.2 };
     const ftype = Array.isArray(A.type) ? A.type[0] : (A.type || 'prop');
     pieces.push({
@@ -2793,7 +2805,7 @@ def validate_glb_bytes(data):
     return json.loads(data[20:20 + json_len].decode('utf-8'))
 
 
-def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
+def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4, only_keys=None):
     specs = [COLLECTION_BY_ID[cid] for cid in col_ids]
     node = find_node()
     preload = [
@@ -2872,6 +2884,7 @@ def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
             'outDir': out_dir,
             'genTexDir': os.path.join(out_dir, 'gen_tex'),
             'variants': int(variants or 4),
+            'onlyKeys': list(only_keys or []),
             'preload': preload,
             'collections': specs,
             'sources': sources,
@@ -2939,6 +2952,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='COLLECTION', help='Export per-collection Godot .glb + .glb.json + gen_tex/*.png')
     ap.add_argument('--variants', type=int, default=4, help='Max variants per piece during --export-glb (default 4)')
     ap.add_argument('--out', metavar='DIR', default=DEFAULT_OUT, help='Output directory (default godot/data/vehicles)')
+    ap.add_argument('--only', default='', help='With --export-glb catalog-props: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     args = ap.parse_args(argv)
 
     out_dir = os.path.abspath(args.out)
@@ -2981,7 +2995,8 @@ def main(argv=None):
 
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [c['id'] for c in COLLECTIONS]
-        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants, only_keys=only)
         bad = 0
         for cid in ids:
             r = summary['collections'].get(cid, {})

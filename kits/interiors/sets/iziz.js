@@ -116,18 +116,18 @@
     bodies: [{ id: 'house', poly: rect(6.2, 6.0), y: 0.6, levels: [{ h: 2.7 }], wall: 0.1, roof: 'hip', pitch: pt(2.4 / 3.1),
       doors: [{ at: [-0.6, 3.0], w: 0.95 }], program: ['cottage'] }],
     note: 'one panel-walled room on low stilts, the veranda in front is open; hollow, the room is the board lining inside the ' +
-      'panels (6.2 x 6.0), and the panels are cut round the door and windows' });
+      'panels (6.2 x 6.0), and the panels are cut round the door and windows (Dasri Catch-Bowl oasis household: esper_vern_house_poor_c in sets/dasri.js)' });
   add({ key: 'vern_house_mid_a', name: 'Plaster townhouse', wealth: MID, types: SF, lot: [10, 13],
     bodies: [{ id: 'house', poly: rect(8.4, 8.8), y: 0.4, levels: [{ h: 3.35 }, { h: 3.0 }], wall: 0.3, roof: 'gable', pitch: pt(2.5 / 4.4),
       doors: [{ at: [-1.6, 4.4], w: 1.15 }], program: [['living', 'kitchen'], ['bedroom', 'bedroom']] }],
-    note: 'two plaster storeys over a timber string course; the porch and the gable attic are not planned' });
+    note: 'two plaster storeys over a timber string course; the porch and the gable attic are not planned (Dasri Catch-Bowl oasis household: esper_vern_house_mid_a in sets/dasri.js)' });
   add({ key: 'vern_house_mid_b', name: 'Setback house', wealth: MID, types: MF, units: 2, lot: [12, 11],
     bodies: [{ id: 'lower', poly: rect(9.4, 9), y: 0.35, levels: [{ h: 3.4 }], wall: 0.3, roof: 'flat',
       doors: [{ at: [-2.6, 4.5], w: 1.1 }, { at: [2.6, 4.5], w: 1.1 }], program: ['living', 'kitchen', 'bedroom', 'bedroom'] },
       { id: 'upper', poly: rect(6.2, 5.6, 0, -1.45), y: 4.59, levels: [{ h: 2.9 }], wall: 0.25, roof: 'hip', pitch: pt(2.0 / 2.8),
         doors: [{ at: [0, 1.35], w: 1.0 }], program: ['cottage'] }],
     note: 'two households: the ground storey (two street doors) and the set-back upper storey, entered from the roof terrace up ' +
-      'the outside stair on +x, each its own body; the terrace is open' });
+      'the outside stair on +x, each its own body; the terrace is open (Dasri Catch-Bowl oasis household: esper_vern_house_mid_b in sets/dasri.js)' });
   add({ key: 'vern_house_mid_c', name: 'Long house', wealth: MID, types: SF, lot: [15, 14],
     bodies: [{ id: 'house', poly: rect(10.88, 7.08), y: 0.5, levels: [{ h: 3.7 }], wall: 0.25, roof: 'hip', pitch: pt(2.8 / 3.6),
       doors: [{ at: [-1.8, 3.54], w: 1.1 }, { at: [2.8, 3.54], w: 1.0 }], program: ['living', 'kitchen', 'bedroom', 'bedroom'] }],

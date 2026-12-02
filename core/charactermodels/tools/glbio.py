@@ -99,9 +99,10 @@ def read_rig(path):
         return m
 
     mesh_nodes = [i for i, n in enumerate(nodes) if 'mesh' in n and 'skin' in n]
-    if not mesh_nodes:
+    if not mesh_nodes and not j.get('skins'):
         raise SystemExit('%s: no skinned mesh' % path)
-    skin = j['skins'][nodes[mesh_nodes[0]]['skin']]
+    # a clip file with a skin and no mesh (Mesh2Motion's): the skeleton alone, which is all a retarget reads
+    skin = j['skins'][nodes[mesh_nodes[0]]['skin']] if mesh_nodes else j['skins'][0]
     ibm = accessor(j, b, skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
     r = Rig()
     r.json, r.bin, r.path = j, b, path
@@ -118,6 +119,9 @@ def read_rig(path):
     bind = np.linalg.inv(ibm)
     r.jpos = bind[:, :3, 3].copy()
     r.jrot = np.stack([m[:3, :3] / np.linalg.norm(m[:3, :3], axis=0) for m in bind])
+    if not mesh_nodes:
+        r.mesh_world = np.eye(4)
+        return r
     r.mesh_world = world(mesh_nodes[0])
     pos, nrm, uv, jt, wt, idx = [], [], [], [], [], []
     base = 0

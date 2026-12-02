@@ -12,6 +12,12 @@ signal exchange_reaction(exchange: Dictionary)
 signal exchange_contact(exchange: Dictionary, hit_report: Dictionary)
 signal exchange_finished(exchange: Dictionary)
 signal tactical_pause_changed(paused: bool)
+signal exploded(at: Vector3, radius: float, hits: Array)
+## a body knocked off its feet, and how hard (m/s at its chest, away from what threw it): a host may let it tumble loose
+## (krator/combat/kragdoll.gd) rather than play the fall clip
+signal knocked_down(brain: Node, push: Vector3)
+
+var _shoves: Array = []         # [{brain, vel}] bodies thrown by a blast, sliding to a stop
 
 @export_range(1, 3) var default_attack_slots: int = 2
 var tactical_paused: bool = false
@@ -332,6 +338,10 @@ func upgrade_exchange_defense(exchange_id: int, new_outcome: String, meta: Dicti
 
 
 func _evaluate_outcome(attacker: KCombatBrain, defender: KCombatBrain, link: Dictionary) -> Dictionary:
+	# a physical blow from or at one phased (or in stasis) passes through: no harm, no reaction
+	var physical := KCombatStatus.PHYSICAL.has(String(link.get("dmg_type", "blunt")))
+	if physical and ((attacker.stats != null and attacker.stats.status.immune_physical()) or (defender.stats != null and defender.stats.status.immune_physical())):
+		return {"outcome": "phase", "mid_swing": false}
 	# Ranged frontal block in GUARD stance
 	if bool(link.get("ranged", false)) and defender.blocks_frontal_ranged() and defender.can_defend_now(false):
 		return {"outcome": "block", "mid_swing": false}
@@ -350,11 +360,14 @@ func _evaluate_outcome(attacker: KCombatBrain, defender: KCombatBrain, link: Dic
 	var dodge_skill := defender.stats.dodge
 
 	if defender.stance == KCombatBrain.Stance.EVASIVE and not mid_swing:
-		var dodge_chance := clampf(0.45 + (dodge_skill - atk_skill) * 0.01, 0.12, 0.88)
+		var dodge_chance := clampf(0.45 + (dodge_skill - atk_skill) * 0.01 + float(link.get("aim_penalty", 0.0)), 0.12, 0.88)
 		if rng.randf() < dodge_chance:
 			return {"outcome": "dodge", "mid_swing": false}
 
-	var defend_chance := clampf(0.45 + (def_skill - atk_skill) * 0.01, 0.10, 0.90)
+	# (a strike aimed at a small part, or turned from its own line, is the easier met: KCombatLinks.aim_penalty)
+	# (misfortune on the defender, blindness on the attacker, tilt it: KCombatStatus.roll_against, roll_own)
+	var tilt := (attacker.stats.status.roll_own() if attacker.stats != null else 0.0) - (defender.stats.status.roll_against() if defender.stats != null else 0.0)
+	var defend_chance := clampf(0.45 + (def_skill - atk_skill) * 0.01 + float(link.get("aim_penalty", 0.0)) + tilt, 0.10, 0.90)
 	if defender.stance == KCombatBrain.Stance.GUARD:
 		defend_chance = clampf(defend_chance + 0.20, 0.15, 0.95)
 	elif defender.stance == KCombatBrain.Stance.AGGRESSIVE:
@@ -419,9 +432,96 @@ func tick(dt: float) -> void:
 	for f in _fighters:
 		if is_instance_valid(f):
 			f.tick(dt)
+	_step_shoves(dt)
+
+
+# ---- Blasts: an explosion's harm, fire and knockback ----
+
+## an explosion at `at` (world): every fighter within `radius` takes `damage` of `dmg_type` (to the chest and the limb
+## nearest the blast), falling off as (1 - d/r)^2; the status effects in `status` ({burning: 0.9}) by the same falloff;
+## and is thrown away from it at up to `knockback` m/s, knocked down over KNOCKDOWN_MPS, staggered under it. Physical
+## blasts (a frag) pass through the phased; fire does not. Returns [{brain, d, k, damage, thrown}]
+const KNOCKDOWN_MPS := 3.0
+
+func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: String = "fire", knockback: float = 7.0, status: Dictionary = {}) -> Array:
+	var hits: Array = []
+	for f in _fighters:
+		if not is_instance_valid(f) or f.actor_3d == null:
+			continue
+		var p: Vector3 = f.actor_3d.global_position if f.actor_3d.is_inside_tree() else f.actor_3d.position
+		var off := Vector3(p.x - at.x, 0.0, p.z - at.z)
+		var d := off.length()
+		if d > radius:
+			continue
+		var k := pow(1.0 - d / radius, 2.0)
+		var h := {"brain": f, "d": d, "k": k, "damage": 0.0, "thrown": 0.0}
+		if f.stats != null:
+			var rep := f.stats.apply_limb_damage("chest", damage * k * 0.6, dmg_type, true)
+			var side := "right" if off.dot(Vector3(cos(f.actor_3d.rotation.y), 0.0, -sin(f.actor_3d.rotation.y))) < 0.0 else "left"
+			var rep2 := f.stats.apply_limb_damage(side + ("_leg" if (hits.size() + int(d * 10.0)) % 2 == 0 else "_arm"), damage * k * 0.4, dmg_type, true)
+			h["damage"] = float(rep.get("damage", 0.0)) + float(rep2.get("damage", 0.0))
+			for eff: Variant in status:
+				f.stats.status.apply(String(eff), float(status[eff]) * k)
+		# thrown: from the blast, more for the near; a physical blast does not move the phased
+		var phys := KCombatStatus.PHYSICAL.has(dmg_type)
+		if not (phys and f.stats != null and f.stats.status.immune_physical()) and not (f.stats != null and f.stats.status.has("stasis")):
+			var dir := (off / d) if d > 0.05 else Vector3(1.0, 0.0, 0.0)
+			var v := knockback * clampf(k * 1.4, 0.0, 1.0)
+			if v > 0.3:
+				_shoves.append({"brain": f, "vel": dir * v})
+				h["thrown"] = v
+				# what it was doing is cut short
+				for ex in _exchanges:
+					if (ex["attacker"] == f or ex["defender"] == f) and not bool(ex["contacted"]):
+						ex["done"] = true
+				release_all_slots_for(f)
+				if v >= KNOCKDOWN_MPS:
+					f.enter_downed("knock_down", "ual_get_up", 0.9 + 0.25 * v, 0.65)
+					knocked_down.emit(f, dir * v)
+				else:
+					f.enter_stagger("hit_body", 0.4 + 0.12 * v)
+				f.yaw_from_blast = atan2(-dir.x, -dir.z)
+		hits.append(h)
+	exploded.emit(at, radius, hits)
+	return hits
+
+
+func _step_shoves(dt: float) -> void:
+	for i in range(_shoves.size() - 1, -1, -1):
+		var s: Dictionary = _shoves[i]
+		var f := s["brain"] as KCombatBrain
+		var v: Vector3 = s["vel"]
+		if not is_instance_valid(f) or f.actor_3d == null or v.length() < 0.15:
+			_shoves.remove_at(i)
+			continue
+		f.actor_3d.position += v * dt
+		f.actor_3d.rotation.y = f.yaw_from_blast           # (it faces the blast as it is thrown back from it)
+		if "yaw" in f.actor_3d:
+			f.actor_3d.set("yaw", f.yaw_from_blast)
+		s["vel"] = v * exp(-dt * 3.2)
+
+
+## the flat direction from a to b (a blow's push)
+func _away(a: KCombatBrain, b: KCombatBrain) -> Vector3:
+	if a == null or b == null or a.actor_3d == null or b.actor_3d == null:
+		return Vector3.FORWARD
+	var d := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+
+
+## a body is being thrown by a blast: its walking waits
+func is_shoved(f: KCombatBrain) -> bool:
+	for s in _shoves:
+		if s["brain"] == f:
+			return true
+	return false
 
 
 func _step_exchange(ex: Dictionary, dt: float) -> void:
+	# (one called off this tick, its defender felled by another's blow, does not land after all)
+	if bool(ex["done"]):
+		return
 	var atk: KCombatBrain = ex["attacker"]
 	var def: KCombatBrain = ex["defender"]
 	if not is_instance_valid(atk) or not is_instance_valid(def):
@@ -545,6 +645,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 				var fall_clip := _pick_clip(gb_spec.get("clips", ["knock_down"]))
 				var getup_clip := String(gb_spec.get("followup")) if gb_spec.get("followup") != null else "ual_get_up"
 				def.enter_downed(fall_clip, getup_clip, 0.70, 0.65)
+				knocked_down.emit(def, _away(atk, def) * 2.2)
 				atk.apply_local_hitstop(hitstop_gb)
 				def.apply_local_hitstop(hitstop_gb)
 				report["outcome"] = "guard_break"
@@ -561,6 +662,12 @@ func _resolve_contact(ex: Dictionary) -> void:
 			def.stats.grant_combat_xp("melee_defense", 0.85, atk_off_skill, 1.0)
 			if is_ma:
 				atk.stats.record_ma_strike_xp(opp_def_skill, false)
+
+		"phase":
+			# the blow passes through: the swing runs on, nobody reacts
+			atk.enter_active_and_recover(link)
+			report["phased"] = true
+			report["defender_poise_lost"] = 0.0
 
 		"dodge":
 			atk.enter_active_and_recover(link)
@@ -610,6 +717,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 					var fall_c := "knock_down" if (r_clip != "fall_down" and r_clip != "knock_down") else r_clip
 					var up_c := String(followup) if followup != null else "ual_get_up"
 					def.enter_downed(fall_c, up_c, 0.70, 0.65)
+					# (a knock-down blow or a throw sends it sprawling; a sweep or a broken poise just drops it)
+					var hard := out == "knockdown" or bool(link.get("grapple", false))
+					knocked_down.emit(def, _away(atk, def) * ((4.2 + float(link.get("knock", 0.0))) if hard else 2.0))
 					report["knocked_down"] = true
 					report["fall_clip"] = fall_c
 					report["getup_clip"] = up_c
@@ -621,6 +731,12 @@ func _resolve_contact(ex: Dictionary) -> void:
 				def.apply_local_hitstop(hitstop_hit)
 				report["limb_report"] = limb_rep
 				report["used_riposte"] = bool(ex["used_riposte"])
+				# a strike that carries an effect (link "status": {burning: 0.4}): a flaming blade, a venomed one
+				var payload: Variant = link.get("status")
+				if payload is Dictionary and def.stats != null:
+					for eff: Variant in payload:
+						def.stats.status.apply(String(eff), float(payload[eff]))
+					report["status"] = payload
 
 			# Grant 100% attacker XP on landed strike + defender Toughness XP
 			if is_ma:

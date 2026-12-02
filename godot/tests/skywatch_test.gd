@@ -785,10 +785,10 @@ func _check_smart_e_and_batching() -> void:
 		if did_s.contains(".fd") or b_key == "jj_granary":
 			bad_doors.append(did_s)
 
-	wlk.global_position = Vector3(-33.70, 3.43, 216.85)
-	cam_n.global_position = Vector3(-33.70, 5.05, 216.85)
+	wlk.global_position = Vector3(-33.70, 3.43, 217.85)
+	cam_n.global_position = Vector3(-33.70, 5.05, 217.85)
 	_sw.call("_process", 0.02)
-	cam_n.look_at(Vector3(-33.70, 4.85, 218.76), Vector3.UP)
+	cam_n.look_at(Vector3(-33.70, 4.85, 219.76), Vector3.UP)
 	var pick_barista: Dictionary = _sw.call("_pick_best_e_interaction") as Dictionary
 	var barista_npc_id: String = str((pick_barista.get("npc", {}) as Dictionary).get("id", ""))
 
@@ -830,8 +830,8 @@ func _check_smart_e_and_batching() -> void:
 
 func _check_village_sim_layer_and_embodiment() -> void:
 	var sim_n: Node3D = _sw.get("sim_layer") as Node3D
-	ok("SkywatchSimLayer instantiated with 300..500 citizens (420), 0 homeless & 100% connected NAV graph",
-		sim_n != null and int((sim_n.get("metrics") as Dictionary).get("population", 0)) == 420 and int((sim_n.get("metrics") as Dictionary).get("homeless", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("route_failures", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("workers", 0)) >= 340,
+	ok("SkywatchSimLayer instantiated with 720 citizens, 0 homeless & 100% connected NAV graph",
+		sim_n != null and int((sim_n.get("metrics") as Dictionary).get("population", 0)) == 720 and int((sim_n.get("metrics") as Dictionary).get("homeless", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("route_failures", 99)) == 0 and int((sim_n.get("metrics") as Dictionary).get("workers", 0)) >= 540,
 		"pop=%d workers=%d route_fail=%d" % [
 			int((sim_n.get("metrics") as Dictionary).get("population", 0)) if sim_n != null else 0,
 			int((sim_n.get("metrics") as Dictionary).get("workers", 0)) if sim_n != null else 0,
@@ -871,13 +871,16 @@ func _check_village_sim_layer_and_embodiment() -> void:
 	var emb_mmi: int = int(met.get("embodied_multimesh", 0))
 	var c_mmi: MultiMeshInstance3D = sim_n.get("citizens_mmi") as MultiMeshInstance3D
 	var v_mmi: MultiMeshInstance3D = sim_n.get("carts_mmi") as MultiMeshInstance3D
+	var cv_actors: Array = sim_n.get("caravaneer_actors") as Array
 	var card0: Dictionary = sim_n.call("format_citizen_inspector_card", 0) as Dictionary
 	var hud_txt: String = str(sim_n.call("format_sim_hud_text", 46.0, 15.4))
 
-	ok("100% open-world 3D embodiment (close KCharFigure pool + full-village MultiMesh + 12+ carts) & live Sim HUD/Inspector",
-		act_out >= 180 and (emb_rig + emb_mmi) == act_out and emb_rig >= 15 and emb_mmi >= 120 and c_mmi != null and v_mmi != null and v_mmi.multimesh.visible_instance_count >= 12 and str(card0.get("body", "")).contains("Needs") and hud_txt.contains("Frostoat"),
-		"outdoor=%d rigged=%d mmi=%d carts_vis=%d" % [
-			act_out, emb_rig, emb_mmi, v_mmi.multimesh.visible_instance_count if v_mmi != null else 0
+	ok("100% rigged KCharFigure embodiment (67-slot SimCrowd + 37 Northern Pass/Sasquatch caravaneers, 0 placeholder box NPCs) & live Sim HUD/Inspector",
+		act_out >= 260 and (emb_rig + emb_mmi) == act_out and emb_rig >= 25 and c_mmi != null and (not c_mmi.visible) and c_mmi.multimesh.visible_instance_count == 0 and v_mmi != null and (not v_mmi.visible) and v_mmi.multimesh.visible_instance_count == 0 and cv_actors.size() == 37 and str(card0.get("body", "")).contains("Needs") and hud_txt.contains("Frostoat"),
+		"outdoor=%d rigged=%d unembodied_far=%d rigged_caravaneers=%d box_npcs_vis=%d box_carts_vis=%d" % [
+			act_out, emb_rig, emb_mmi, cv_actors.size(),
+			c_mmi.multimesh.visible_instance_count if c_mmi != null else 0,
+			v_mmi.multimesh.visible_instance_count if v_mmi != null else 0
 		])
 
 	# Verify Hero Sim Citizens (`Phil`, `Ambro`, `Ustad Chotu`), Authentic `carts-sleds.glb` Vehicles & Lower-Left Status Window!
@@ -946,7 +949,7 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		talk_ui.call("close_talk")
 
 	ok("Authentic `carts-sleds.glb` Cart & Caravan PBR models + Lower-Left Status Window & Dialogue Speaker Job Title",
-		veh_root != null and cart_nodes_a.size() == 12 and cv_nodes_a.size() == 3 and sel_ambro_ok and npc_bars_ok and obj_props_ok and talk_role_ok,
+		veh_root != null and cart_nodes_a.size() == 22 and cv_nodes_a.size() == 5 and sel_ambro_ok and npc_bars_ok and obj_props_ok and talk_role_ok,
 		"carts=%d caravans=%d npc_bars_ok=%s obj_props_ok=%s talk_role_ok=%s" % [
 			cart_nodes_a.size(), cv_nodes_a.size(), str(npc_bars_ok), str(obj_props_ok), str(talk_role_ok)
 		])
@@ -996,10 +999,10 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		_sw.call("clear_selected_target")
 
 	var s_budget_rep: Dictionary = sim_n.call("get_city_storage_budget_report") as Dictionary
-	ok("1:1 Physical 3D Props (37/37 goods, coins & tools), Mass/Volume/Density Storage Budgets (0 overflows) & Hidden-Until-Opened Containers",
-		all_rep_cnt == 37 and phys_metrics_ok and st_list.size() >= 65 and closed_hidden_cnt >= 35 and open_shown_cnt >= 10
+	ok("1:1 Physical 3D Props (42/42 goods, coins & tools), Mass/Volume/Density Storage Budgets (0 overflows) & Hidden-Until-Opened Containers",
+		all_rep_cnt == 42 and phys_metrics_ok and st_list.size() >= 75 and closed_hidden_cnt >= 35 and open_shown_cnt >= 12
 		and inspect_revealed and int(s_budget_rep.get("overflow_places", 99)) == 0 and float(s_budget_rep.get("mesa_basement_cap_m3", 0.0)) > 80.0,
-		"props=%d/37 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d mesa_cap=%.1fm3" % [
+		"props=%d/42 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d mesa_cap=%.1fm3" % [
 			all_rep_cnt, st_list.size(), closed_hidden_cnt, open_shown_cnt, str(inspect_revealed),
 			int(s_budget_rep.get("overflow_places", -1)), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
 		])
@@ -1024,6 +1027,7 @@ func _check_village_sim_layer_and_embodiment() -> void:
 	var stalled_almanacs: float = float(made_post_check.get("almanacs", 0.0)) - float(made_pre_check.get("almanacs", 0.0))
 	var lrep_after: Dictionary = sim_n.call("get_ledger_report") as Dictionary
 	sim_n.call("set_external_imports_enabled", true)
+	sim_n.call("step_minutes", 180.0)
 
 	ok("Royal Subsidy + Roketstad Precision + Frontier Convoys, Mesa Porters, 0.00 Ledger/Money Residual & Non-Self-Sufficiency Under Blockade",
 		bool(lrep_before.get("ok", false)) and bool(lrep_after.get("ok", false))
@@ -1032,4 +1036,171 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		"ledger_res=(%.5f, %.5f) money_res=%.5f convoys=(sub:%d,prec:%d,front:%d) porters=%d blockade_out=(opt:%.2f,alm:%.2f)" % [
 			float(lrep_before.get("max_abs_residual", 99.0)), float(lrep_after.get("max_abs_residual", 99.0)),
 			float(lrep_after.get("money_residual", 99.0)), sub_cv, prc_cv, frt_cv, prt_hauls, stalled_optics, stalled_almanacs
+		])
+
+	# Verify New Vault Freight Gatehouse + Stepped Hillside Live/Work Terraces Walkability, Zero Ground Sleepers, Orderly Cart Queueing & Rentable Beds!
+	var wlk_t: CharacterBody3D = _sw.get("walker") as CharacterBody3D
+	_sw.call("set_all_doors_open", true, true)
+	var r_terraces: Dictionary = _simulate_walk_path(wlk_t, [
+		Vector3(-8.3, 4.55, 89.2),
+		Vector3(-8.3, 11.55, 74.2),
+		Vector3(-20.5, 11.55, 75.2),
+		Vector3(-20.5, 11.68, 69.5),
+		Vector3(-20.5, 11.55, 75.2),
+		Vector3(-28.4, 11.55, 79.8),
+		Vector3(-31.1, 11.55, 79.8),
+		Vector3(-31.1, 19.15, 63.8),
+		Vector3(-20.0, 19.15, 64.2),
+		Vector3(-20.0, 19.28, 57.8),
+		Vector3(-20.0, 19.15, 64.2),
+		Vector3(-8.9, 19.15, 66.8),
+		Vector3(-8.9, 28.05, 48.8),
+	])
+	ok("Walk Audit 7: Vault Freight Forecourt (+4.52 m) -> Hillside Terrace I Lodge (+11.52 m) -> Hillside Terrace II Atelier (+19.12 m) -> Mesa Crown (+28.03 m)",
+		bool(r_terraces["ok"]),
+		"final_pos=%s hit=%s" % [str(r_terraces["pos"]), str(r_terraces.get("hit", "none"))])
+
+	var off_bed_sleepers: int = 0
+	var bed_sleepers_seen: int = 0
+	var min_veh_sep: float = 999.0
+	var pls_dict: Dictionary = sim_n.get("places") as Dictionary
+	for test_hr: float in [2.5, 5.87, 10.5, 15.4]:
+		sim_n.call("jump_to_clock", 45.0, test_hr)
+		sim_n.call("step_minutes", 12.0)
+		sim_n.call("_update_embodiment", Vector3(-20.7, 10.0, 92.9), 0.1, true)
+		var cits_chk: Array = sim_n.get("citizens") as Array
+		for ci_k: int in range(cits_chk.size()):
+			var ck_d: Dictionary = cits_chk[ci_k] as Dictionary
+			if str(ck_d["act"]) == "SLEEP" and (not bool(ck_d["moving"])) and (not bool(ck_d["hidden"])):
+				var p_sl: Dictionary = pls_dict.get(str(ck_d["place_id"]), {}) as Dictionary
+				var bspots_sl: Array = p_sl.get("bed_spots", []) as Array
+				var on_real_bed: bool = false
+				var cpos_sl: Vector3 = ck_d["pos"] as Vector3
+				for bs_v: Variant in bspots_sl:
+					var bs_a: Array = bs_v as Array
+					if cpos_sl.distance_to(bs_a[0] as Vector3) <= 0.15:
+						on_real_bed = true
+						break
+				if on_real_bed:
+					bed_sleepers_seen += 1
+				else:
+					off_bed_sleepers += 1
+		var veh_pts: Array[Vector3] = []
+		for cn_v: Variant in (sim_n.get("_cart_nodes") as Array):
+			var cn_n := cn_v as Node3D
+			if cn_n != null and cn_n.visible:
+				veh_pts.append(cn_n.global_position)
+		for cv_grp_v: Variant in (sim_n.get("_caravan_wagon_nodes") as Array):
+			for wn_v: Variant in (cv_grp_v as Array):
+				var wn_n := wn_v as Node3D
+				if wn_n != null and wn_n.visible:
+					veh_pts.append(wn_n.global_position)
+		for va_i: int in range(veh_pts.size()):
+			for vb_i: int in range(va_i + 1, veh_pts.size()):
+				if absf(veh_pts[va_i].y - veh_pts[vb_i].y) < 3.0:
+					var dxz: float = Vector2(veh_pts[va_i].x - veh_pts[vb_i].x, veh_pts[va_i].z - veh_pts[vb_i].z).length()
+					if dxz < min_veh_sep:
+						min_veh_sep = dxz
+
+	var rent_rep: Dictionary = sim_n.call("get_rentable_beds_summary") as Dictionary
+	var camp_rb: int = int((pls_dict.get("sw_nw_cedar_camp", {}) as Dictionary).get("rent_beds", -1))
+	var tavern_rb: int = int((pls_dict.get("sw_chai_tavern", {}) as Dictionary).get("rent_beds", 0))
+	var inn_rb: int = int((pls_dict.get("sw_pilgrim_inn", {}) as Dictionary).get("rent_beds", 0))
+	ok("Zero ground-sleeping citizens (100% on 3D mattresses or private quarters), orderly non-stacking vehicle queues (`>= 4.8 m`), & 86 Rentable Beds across Inns/Taverns/Bunkhouse",
+		off_bed_sleepers == 0 and bed_sleepers_seen >= 6 and min_veh_sep >= 4.8 and int(rent_rep.get("total_rent_beds", 0)) == 86 and inn_rb >= 10 and tavern_rb >= 2 and camp_rb == 2,
+		"off_bed_sleepers=%d bed_sleepers=%d min_veh_sep=%.2fm rent_beds_tot=%d inn=%d tavern=%d camp=%d" % [
+			off_bed_sleepers, bed_sleepers_seen, min_veh_sep, int(rent_rep.get("total_rent_beds", 0)), inn_rb, tavern_rb, camp_rb
+		])
+
+	# Verify Split Rotating Cart WheelAxles, Rigged Draft Beasts, SpringStreamBridge Deck, Zero Building Clipping, Summit Peering, Social Graph, Equinox Moot & Weather!
+	var bridge_y: float = float(sim_n.call("_snap_vehicle_ground_y", Vector3(0.0, 2.8, 132.0)))
+	var wheel_axles_cnt: int = 0
+	var rotating_wheels_cnt: int = 0
+	var draft_beasts_cnt: int = 0
+	sim_n.call("step_minutes", 4.0)
+	sim_n.call("_update_embodiment", Vector3(0.0, 4.0, 234.0), 0.1, false)
+	sim_n.call("step_minutes", 2.0)
+	sim_n.call("_update_embodiment", Vector3(0.0, 4.0, 234.0), 0.1, false)
+	for cn_chk_v: Variant in cart_nodes_a:
+		var cn_chk := cn_chk_v as Node3D
+		if cn_chk == null:
+			continue
+		var ax_a: Array = cn_chk.get_meta("wheel_axles", []) as Array
+		wheel_axles_cnt += ax_a.size()
+		for ax_d: Dictionary in ax_a:
+			if absf(float(ax_d.get("angle", 0.0))) > 0.005:
+				rotating_wheels_cnt += 1
+		var be_d: Dictionary = cn_chk.get_meta("beast_entry", {}) as Dictionary
+		if be_d.get("node", null) != null:
+			draft_beasts_cnt += 1
+
+	var bldg_clip_cnt: int = 0
+	for pid_b: String in (sim_n.get("place_ids") as Array):
+		var pb: Dictionary = pls_dict[pid_b] as Dictionary
+		var pk_b: String = str(pb["kind"])
+		if pk_b not in ["home", "shop", "inn", "tavern", "warehouse", "civic"] or bool(pb.get("subterranean", false)):
+			continue
+		var b_center: Vector3 = pb["pos"] as Vector3
+		for cn_b_v: Variant in cart_nodes_a:
+			var cn_b := cn_b_v as Node3D
+			if cn_b != null and cn_b.visible and Vector2(cn_b.global_position.x - b_center.x, cn_b.global_position.z - b_center.z).length() < 4.2:
+				bldg_clip_cnt += 1
+
+	var summit_eyepiece_empty_hands: bool = false
+	for ci_ep: int in range(cits_arr.size()):
+		var c_ep: Dictionary = cits_arr[ci_ep] as Dictionary
+		if bool(c_ep.get("at_eyepiece", false)):
+			var h_ep: Dictionary = sim_n.get_script().call("_hold_spec_for_citizen", c_ep) as Dictionary
+			summit_eyepiece_empty_hands = h_ep.is_empty() and (c_ep["spot"] as Vector3).distance_to(Vector3(0.0, 77.16, 4.26)) < 0.05
+			break
+
+	ok("Cart polish & Summit peering: split WheelAxles rotate on travel, rigged draft beasts hitched, SpringStreamBridge deck y=4.55m, 0 building clips & empty-handed peering",
+		wheel_axles_cnt >= 26 and rotating_wheels_cnt >= 6 and draft_beasts_cnt >= 16 and absf(bridge_y - 4.55) < 0.02 and bldg_clip_cnt == 0 and summit_eyepiece_empty_hands,
+		"wheel_axles=%d rotated=%d beasts=%d bridge_y=%.2f bldg_clips=%d summit_eyepiece_ok=%s" % [
+			wheel_axles_cnt, rotating_wheels_cnt, draft_beasts_cnt, bridge_y, bldg_clip_cnt, str(summit_eyepiece_empty_hands)
+		])
+
+	var soc_rep: Dictionary = sim_n.call("get_social_graph_summary") as Dictionary
+	var pre_disp: float = float((cits_arr[4] as Dictionary)["disposition"])
+	var chai_msg: String = str(sim_n.call("player_share_chai_with_citizen", 4))
+	var post_disp: float = float((cits_arr[4] as Dictionary)["disposition"])
+	var gossip_s: String = str(sim_n.call("build_citizen_family_gossip_lines", 4))
+	ok("Social & Family Relationships (Phases A–C): households, 0 orphan children, symmetric <=14 ties, clickable Status pills & disposition ripple",
+		int(soc_rep.get("unguarded_children", 99)) == 0 and int(soc_rep.get("symmetric_errors", 99)) == 0
+		and int(soc_rep.get("max_ties_per_citizen", 99)) <= 14 and int(soc_rep.get("married_citizens", 0)) >= 20
+		and post_disp > pre_disp and chai_msg.contains("chai") and gossip_s.length() > 25,
+		"households=%d max_ties=%d orphans=%d sym_err=%d married=%d disp=(%.1f->%.1f)" % [
+			int(soc_rep.get("households_count", 0)), int(soc_rep.get("max_ties_per_citizen", -1)),
+			int(soc_rep.get("unguarded_children", -1)), int(soc_rep.get("symmetric_errors", -1)),
+			int(soc_rep.get("married_citizens", 0)), pre_disp, post_disp
+		])
+
+	# Equinox Sasquatch Silent Moot (Vernal Day 22 active vs Day 45 off-season + zero-residual slab barter) + Weather Dev Menu!
+	_sw.call("apply_clock_preset", 22.0, 14.5)
+	var moot_on_22: bool = bool(sim_n.call("is_moot_active"))
+	var sq_root: Node3D = sim_n.get("moot_sasquatch_root") as Node3D
+	var sq_vis_22: bool = sq_root != null and sq_root.visible
+	var barter_res: Dictionary = sim_n.call("execute_moot_slab_barter", 0) as Dictionary
+	var lrep_moot: Dictionary = sim_n.call("get_ledger_report") as Dictionary
+	_sw.call("apply_clock_preset", 45.0, 14.5)
+	var moot_on_45: bool = bool(sim_n.call("is_moot_active"))
+	var tb_moot: RefCounted = _sw.get("town_builder") as RefCounted
+	var cairns_n: int = (tb_moot.get("moot_cairn_nodes") as Array).size() if tb_moot != null else 0
+
+	_sw.call("set_weather_mode", "snow")
+	var snow_p: GPUParticles3D = _sw.get("snow_particles") as GPUParticles3D
+	var snow_emit: bool = snow_p != null and snow_p.emitting
+	_sw.call("set_weather_mode", "rain")
+	var rain_val: float = float(get_root().get_node("/root/Atmos").get("rain"))
+	_sw.call("set_weather_mode", "clear")
+	var grass_n: Node3D = _sw.get("grass_sward_node") as Node3D
+	var wbtns: Dictionary = _sw.get("_weather_btns") as Dictionary
+
+	ok("Equinox Sasquatch Silent Moot (Day 22 active / Day 45 bare frames, 0.00 ledger slab barter) + 6-Mode Weather Dev Bar & Wind Grass",
+		moot_on_22 and sq_vis_22 and sq_root != null and not sq_root.visible and not moot_on_45 and cairns_n == 12
+		and bool(barter_res.get("ok", false)) and bool(lrep_moot.get("ok", false))
+		and snow_emit and rain_val > 0.5 and grass_n != null and wbtns.size() == 6,
+		"moot22=%s moot45=%s cairns=%d barter_ok=%s ledger_res=%.5f snow=%s rain=%.2f wbtns=%d" % [
+			str(moot_on_22), str(moot_on_45), cairns_n, str(barter_res.get("ok", false)),
+			float(lrep_moot.get("max_abs_residual", 99.0)), str(snow_emit), rain_val, wbtns.size()
 		])

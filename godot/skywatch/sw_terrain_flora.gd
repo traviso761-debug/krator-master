@@ -146,6 +146,10 @@ static func river_center_z(x: float) -> float:
 	return 126.0 + sin(x * 0.015) * 16.0 + cos(x * 0.007) * 7.0
 
 
+static func river_water_y(x: float) -> float:
+	return 0.75 if x <= 174.0 else lerpf(0.75, -14.15, clampf((x - 174.0) / 14.0, 0.0, 1.0))
+
+
 static func highway_center_x(z: float) -> float:
 	if z <= 344.0:
 		return 0.0
@@ -220,17 +224,32 @@ func raw_height_at(x: float, z: float) -> float:
 			var cleft_w: float = 1.0 - smoothstep(4.1, 7.0, absf(x))
 			var stair_bed_y: float = lerpf(MESA_TOP_Y, 4.5, clampf((z - 50.5) / 34.0, 0.0, 1.0)) - 0.35
 			mesa_y = lerpf(mesa_y, stair_bed_y, cleft_w)
+		# Rock-Cut Stepped Hillside Terrace Benches (`x = -33.2..-6.8` West & `x = +6.8..+33.2` East, `z = 50.2..83.5`)
+		if z > 50.0 and z < 84.0 and x > -33.8 and x < -6.4:
+			var tb_wx: float = 1.0 - smoothstep(12.2, 13.8, absf(x + 20.1))
+			var tb_wz: float = smoothstep(50.0, 51.0, z) * (1.0 - smoothstep(82.5, 84.0, z))
+			var bench_cap_y: float = 10.65 if z >= 62.4 else 18.35
+			if x > -11.2 and z < 66.2:
+				bench_cap_y = minf(bench_cap_y if z >= 65.4 else 28.0, lerpf(MESA_TOP_Y, 18.4, clampf((z - 50.2) / 15.4, 0.0, 1.0)) - 0.55)
+			mesa_y = lerpf(mesa_y, minf(mesa_y, bench_cap_y), tb_wx * tb_wz)
+		if z > 50.0 and z < 84.0 and x > 6.4 and x < 33.8:
+			var tb_ex: float = 1.0 - smoothstep(12.2, 13.8, absf(x - 20.1))
+			var tb_ez: float = smoothstep(50.0, 51.0, z) * (1.0 - smoothstep(82.5, 84.0, z))
+			var e_cap_y: float = 10.65 if z >= 62.4 else 18.35
+			if x < 11.2 and z < 66.2:
+				e_cap_y = minf(e_cap_y if z >= 65.4 else 28.0, lerpf(MESA_TOP_Y, 18.4, clampf((z - 50.2) / 15.4, 0.0, 1.0)) - 0.55)
+			mesa_y = lerpf(mesa_y, minf(mesa_y, e_cap_y), tb_ex * tb_ez)
 		h = maxf(h, mesa_y)
 
-	# Expanded Fully-Walled Town Bench (`Karavan-Peṭ`, x = -96..+96, z = +168..+336, level at y = +2.8 m)
-	var tw_dx: float = absf(x) / 108.0
+	# Expanded Fully-Walled Town Bench (`Karavan-Peṭ`, `x = -108..+108, z = +168..+336`, level at `y = +2.8 m`)
+	var tw_dx: float = absf(x) / 120.0
 	var tw_dz: float = absf(z - 252.0) / 94.0
 	var tw_d: float = maxf(tw_dx, tw_dz)
 	if tw_d < 1.18:
 		var tw_w: float = 1.0 - smoothstep(0.95, 1.18, tw_d)
 		h = lerpf(h, 2.8, tw_w)
 
-	# Northern Mesa-Approach Curtain Wall Footings (`x = ±48.0, z = 54..168`) & NW Gate Trail (`x = -72, z = 136..170`)
+	# Northern Mesa-Approach Curtain Wall Footings (`x = ±48.0, z = 54..168`), NW Cedar Camp & Silent Cairn Meadow (`x = -196..-66, z = 136..176`)
 	var d_curtain_x: float = absf(absf(x) - 48.0)
 	if d_curtain_x < 12.5 and z >= 52.0 and z <= 169.0:
 		var cw_w: float = 1.0 - smoothstep(6.8, 12.5, d_curtain_x)
@@ -242,48 +261,64 @@ func raw_height_at(x: float, z: float) -> float:
 		elif z < 93.0:
 			target_cy = maxf(h, 4.5)
 		h = lerpf(h, target_cy, cw_w)
-	if absf(x + 72.0) < 11.0 and z >= 134.0 and z <= 170.0:
-		var nwg_w: float = 1.0 - smoothstep(5.5, 11.0, absf(x + 72.0))
-		var nwg_y: float = lerpf(2.4, 2.8, smoothstep(136.0, 164.0, z))
+	if absf(x + 78.0) < 18.0 and z >= 134.0 and z <= 170.0:
+		var nwg_w: float = 1.0 - smoothstep(11.5, 18.0, absf(x + 78.0))
+		var nwg_y: float = lerpf(2.55, 2.8, smoothstep(142.0, 165.0, z))
 		h = lerpf(h, nwg_y, nwg_w)
+	# NW *Silent Cairn Meadow* (`x = -194..-118, z = 138..176`, level at `y = +2.50 m` overlooking the Emerald Stream!)
+	var sm_dx: float = absf(x + 156.0) / 40.0
+	var sm_dz: float = absf(z - 157.0) / 21.0
+	var sm_d: float = maxf(sm_dx, sm_dz)
+	if sm_d < 1.22:
+		h = lerpf(h, 2.50, 1.0 - smoothstep(0.90, 1.22, sm_d))
+	# Connecting Truce Trail between NW Cedar Camp (`x = -86, z = 152`) & Silent Moot Witness Pavilion (`x = -124, z = 156`)
+	if x >= -126.0 and x <= -84.0 and absf(z - 154.0) < 10.5:
+		var tr_w: float = 1.0 - smoothstep(5.5, 10.5, absf(z - 154.0))
+		h = lerpf(h, lerpf(2.50, 2.60, clampf((x + 124.0) / 38.0, 0.0, 1.0)), tr_w)
 
-	# Outlying West Agricultural Terrace (`x = -236..-108, z = 180..338`, level at `y = +2.2 m` + Windmill Knoll at `(-154, 196)`)
-	var wf_dx: float = absf(x + 172.0) / 64.0
-	var wf_dz: float = absf(z - 259.0) / 79.0
+	# Outlying West Agricultural Terrace (`x = -248..-120, z = 184..338`, level at `y = +2.2 m` + Windmill Knoll at `(-166, 204)`)
+	var wf_dx: float = absf(x + 184.0) / 64.0
+	var wf_dz: float = absf(z - 261.0) / 77.0
 	var wf_d: float = maxf(wf_dx, wf_dz)
 	if wf_d < 1.18:
 		var wf_w: float = 1.0 - smoothstep(0.92, 1.18, wf_d)
 		h = lerpf(h, 2.2, wf_w)
-	var d_wm_w: float = Vector2(x + 154.0, z - 196.0).length()
-	if d_wm_w < 19.0:
-		h = lerpf(h, 2.8, 1.0 - smoothstep(11.0, 19.0, d_wm_w))
-	if x >= -116.0 and x <= -94.0 and absf(z - 276.0) < 14.0:
-		var rw_t: float = clampf((-x - 98.0) / 16.0, 0.0, 1.0)
+	var d_wm_w: float = Vector2(x + 166.0, z - 204.0).length()
+	if d_wm_w < 17.5:
+		h = lerpf(h, 2.8, 1.0 - smoothstep(10.0, 17.5, d_wm_w))
+	if x >= -128.0 and x <= -106.0 and absf(z - 276.0) < 14.0:
+		var rw_t: float = clampf((-x - 110.0) / 16.0, 0.0, 1.0)
 		var rw_w: float = 1.0 - smoothstep(7.5, 14.0, absf(z - 276.0))
 		h = lerpf(h, lerpf(2.8, 2.2, rw_t), rw_w)
 
-	# Outlying East Agricultural Terrace (`x = +108..+236, z = 180..338`, level at `y = +2.0 m`)
-	var ef_dx: float = absf(x - 172.0) / 64.0
+	# Outlying East Agricultural Terrace (`x = +120..+248, z = 180..338`, level at `y = +2.0 m`)
+	var ef_dx: float = absf(x - 184.0) / 64.0
 	var ef_dz: float = absf(z - 259.0) / 79.0
 	var ef_d: float = maxf(ef_dx, ef_dz)
 	if ef_d < 1.18:
 		var ef_w: float = 1.0 - smoothstep(0.92, 1.18, ef_d)
 		h = lerpf(h, 2.0, ef_w)
-	if x >= 94.0 and x <= 116.0 and absf(z - 276.0) < 14.0:
-		var re_t: float = clampf((x - 98.0) / 16.0, 0.0, 1.0)
+	if x >= 106.0 and x <= 128.0 and absf(z - 276.0) < 14.0:
+		var re_t: float = clampf((x - 110.0) / 16.0, 0.0, 1.0)
 		var re_w: float = 1.0 - smoothstep(7.5, 14.0, absf(z - 276.0))
 		h = lerpf(h, lerpf(2.8, 2.0, re_t), re_w)
 
-	# Southern Royal Jimjam Pass Highway (`z = 340..535`) & Stepped South-Highway Farm Benches
+	# Southern Royal Jimjam Pass Highway (`z = 340..535`), South *Pēṭṭai* Caravan Kraal (`z = 346..372`) & Stepped Farm Benches
 	if z >= 344.0 and z <= 536.0:
 		var hx_s: float = highway_center_x(z)
 		var hy_s: float = highway_elevation(z)
-		# Upper South Farm Bench (`z = 350..408`, flanking both sides of the highway at `y = +1.2 m` with wide natural shoulder)
-		var sf1_dx: float = absf(x - hx_s) / 138.0
-		var sf1_dz: float = absf(z - 379.0) / 31.0
+		# Upper South Farm Bench (`z = 350..412`, flanking both sides of the highway at `y = +1.2 m` with wide natural shoulder)
+		var sf1_dx: float = absf(x - hx_s) / 142.0
+		var sf1_dz: float = absf(z - 382.0) / 33.0
 		var sf1_d: float = maxf(sf1_dx, sf1_dz)
 		if sf1_d < 1.24:
 			h = lerpf(h, 1.2, 1.0 - smoothstep(0.88, 1.24, sf1_d))
+		# South Highway *Pēṭṭai* Caravan Kraal Bench (`z = 346..372, x = -48..+46`, level at `y = +2.20 m` right outside South Gate!)
+		var kr_dx: float = absf(x - 0.0) / 48.0
+		var kr_dz: float = absf(z - 359.0) / 13.5
+		var kr_d: float = maxf(kr_dx, kr_dz)
+		if kr_d < 1.22:
+			h = lerpf(h, 2.20, 1.0 - smoothstep(0.88, 1.22, kr_d))
 		# Lower South Farm Bench (`z = 404..458`, flanking both sides of the highway at `y = -1.2 m`)
 		var sf2_dx: float = absf(x - hx_s) / 112.0
 		var sf2_dz: float = absf(z - 431.0) / 28.0
@@ -349,7 +384,7 @@ func raw_height_at(x: float, z: float) -> float:
 	return h
 
 
-func road_mask_at(x: float, z: float) -> float:
+static func road_mask_at(x: float, z: float) -> float:
 	var m: float = 0.0
 	var r0: float = Vector2(x, z).length()
 	# Mesa Crown (`y = +28 m`) Paved Cloister Ring, South Arrival Axis & Outbuilding Forecourts!
@@ -374,45 +409,50 @@ func road_mask_at(x: float, z: float) -> float:
 		var half_rw: float = 6.4 if (z > 164.0 and z < 338.0) else (5.4 if z >= 338.0 else 4.8)
 		var dx: float = absf(x - road_x)
 		m = maxf(m, 1.0 - smoothstep(half_rw, half_rw + 2.6, dx))
-	# Gate-to-Gate East-West Farm & Caravan Avenue (`z = 276.0`, `x = -224..+224 m`)
-	if absf(x) < 226.0 and absf(z - 276.0) < 7.2:
-		var ew_hw: float = 4.8 if absf(x) < 98.0 else 4.0
+	# Gate-to-Gate East-West Farm & Caravan Avenue (`z = 276.0`, `x = -244..+244 m`)
+	if absf(x) < 246.0 and absf(z - 276.0) < 7.2:
+		var ew_hw: float = 4.8 if absf(x) < 110.0 else 4.0
 		m = maxf(m, 1.0 - smoothstep(ew_hw, ew_hw + 2.2, absf(z - 276.0)))
-	# Walled Town Internal Cross-Streets (`z = 204` & `z = 314`), Pomerium Ring Lane & Caravanserai Forecourt
-	if z > 172.0 and z < 332.0 and absf(x) < 90.0:
-		var d_cross: float = minf(absf(z - 204.0), absf(z - 314.0))
-		m = maxf(m, (1.0 - smoothstep(3.2, 5.2, d_cross)) * 0.92)
-		var d_pom_x: float = absf(absf(x) - 84.0)
-		var d_pom_z: float = minf(absf(z - 175.5), absf(z - 328.5))
+	# Widened Walled Town Pomerium Ring Lanes (`x = ±96`, `z = 173` & `z = 329.5`) & Caravanserai Forecourt
+	if z > 170.0 and z < 333.0 and absf(x) < 103.0:
+		var d_pom_x: float = absf(absf(x) - 96.0)
+		var d_pom_z: float = minf(absf(z - 173.0), absf(z - 329.5))
 		var d_pom: float = minf(d_pom_x, d_pom_z)
-		if absf(x) <= 86.5 and z >= 173.5 and z <= 330.5:
-			m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_pom)) * 0.78)
-	if x > 14.0 and x < 54.0 and z > 210.0 and z < 244.0:
+		if absf(x) <= 99.5 and z >= 170.5 and z <= 332.0:
+			m = maxf(m, (1.0 - smoothstep(2.8, 4.8, d_pom)) * 0.84)
+	if x > 14.0 and x < 54.0 and z > 214.0 and z < 252.0:
 		m = maxf(m, 0.85)
-	# Outlying West & East Farmstead Spur Tracks (`x = ±152`, `z = 194..326`) + South Highway Farm Tracks (`z = 380, 430`)
+	# Outlying West & East Farmstead Spur Tracks (`x = ±164`, `z = 192..328`) + South Highway Kraal & Farm Tracks (`z = 346..438`)
 	if z > 192.0 and z < 328.0:
-		var d_fspur: float = minf(absf(x + 152.0), absf(x - 152.0))
+		var d_fspur: float = minf(absf(x + 164.0), absf(x - 164.0))
 		m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_fspur)) * 0.75)
-	if z > 372.0 and z < 438.0:
+	if z >= 346.0 and z <= 371.0 and absf(x) < 42.0:
+		var d_kraal: float = maxf(absf(x) - 38.0, maxf(348.0 - z, z - 369.0))
+		m = maxf(m, (1.0 - smoothstep(0.0, 3.2, maxf(0.0, d_kraal))) * 0.86)
+	if z > 374.0 and z < 438.0:
 		var hx_f: float = highway_center_x(z)
 		if absf(x - hx_f) < 108.0:
-			var d_sfspur: float = minf(absf(z - 380.0), absf(z - 430.0))
+			var d_sfspur: float = minf(absf(z - 384.0), absf(z - 430.0))
 			m = maxf(m, (1.0 - smoothstep(2.4, 4.2, d_sfspur)) * 0.75)
-	# Forecourt plaza stone paving (`z ~ 92 m`) + Ground-Level Mesa Basement Cart Spur (`x = -20, z = 76..99`) + NW Priory Forest Gate trail (`x = -72, z = 136..176`)
+	# Forecourt plaza stone paving (`z ~ 92 m`) + Vault Freight Forecourt + NW Priory Forest Gate & Silent Cairn Meadow Truce Apron!
 	var d_fc: float = Vector2(x * 0.85, z - 91.5).length()
 	m = maxf(m, 1.0 - smoothstep(20.0, 27.0, d_fc))
-	if z > 93.0 and z < 101.5 and x > -23.5 and x < 2.0:
-		m = maxf(m, (1.0 - smoothstep(2.8, 4.4, absf(z - 97.2))) * 0.92)
-	if z > 76.0 and z < 99.5 and absf(x + 20.0) < 5.8:
-		m = maxf(m, (1.0 - smoothstep(3.4, 5.6, absf(x + 20.0))) * 0.94)
+	if z > 76.0 and z < 101.5 and x > -33.0 and x < 2.0:
+		var d_apron: float = maxf(maxf(-31.5 - x, x - 0.5), maxf(77.5 - z, z - 99.8))
+		m = maxf(m, (1.0 - smoothstep(0.0, 2.4, maxf(0.0, d_apron))) * 0.95)
 	if z > 136.0 and z < 176.0 and absf(x + 72.0) < 6.4:
 		m = maxf(m, (1.0 - smoothstep(3.8, 6.2, absf(x + 72.0))) * 0.88)
+	if x > -146.0 and x < -70.0 and absf(z - 156.0) < 5.2:
+		m = maxf(m, (1.0 - smoothstep(2.8, 5.0, absf(z - 156.0))) * 0.78)
+	if x > -144.0 and x < -120.0 and z > 140.0 and z < 174.0:
+		var d_moot: float = maxf(maxf(-142.0 - x, x - -122.0), maxf(142.0 - z, z - 172.0))
+		m = maxf(m, (1.0 - smoothstep(0.0, 2.6, maxf(0.0, d_moot))) * 0.72)
 	return clampf(m, 0.0, 1.0)
 
 
 static func is_mesa_basement_portal_quad(cx_m: float, cz_m: float) -> bool:
-	# 1. Ground-Level South Cliff-Foot Cart & Porter Freight Portal (`x = -24..-16 m, z = 68..84 m`, floor `y = +4.52 m`)
-	if cx_m > -24.0 and cx_m < -16.0 and cz_m > 68.0 and cz_m < 84.0:
+	# 1. Ground-Level South Cliff-Foot Cart & Porter Freight Portal (`x = -24.5..-15.5 m, z = 68..84 m`, floor `y = +4.52 m`)
+	if cx_m > -24.5 and cx_m < -15.5 and cz_m > 68.0 and cz_m < 84.0:
 		return true
 	# 2. Upper Mesa Cloister Basement Stairwell (`x = +24..+28 m, z = +20..+40 m`, descending from `y = +28.02 m` to `+16.52 m`)
 	if cx_m > 24.0 and cx_m < 28.0 and cz_m > 20.0 and cz_m < 40.0:
@@ -420,22 +460,22 @@ static func is_mesa_basement_portal_quad(cx_m: float, cz_m: float) -> bool:
 	return false
 
 
-func field_mask_at(x: float, z: float) -> float:
+static func field_mask_at(x: float, z: float) -> float:
 	if road_mask_at(x, z) > 0.16:
 		return 0.0
 	var f: float = 0.0
 	# West & East Agricultural Terrace ploughed contour strips outside walled `jj_farm_field` plots
-	if absf(x) > 112.0 and absf(x) < 228.0 and z > 186.0 and z < 332.0:
-		var wx: float = 1.0 - smoothstep(52.0, 58.0, absf(absf(x) - 170.0))
+	if absf(x) > 124.0 and absf(x) < 246.0 and z > 186.0 and z < 332.0:
+		var wx: float = 1.0 - smoothstep(54.0, 61.0, absf(absf(x) - 185.0))
 		var wz: float = 1.0 - smoothstep(66.0, 73.0, absf(z - 259.0))
 		f = maxf(f, wx * wz)
-	# South-Highway Upper & Lower Farm Terrace ploughed strips
-	if z > 356.0 and z < 450.0:
+	# South-Highway Upper & Lower Farm Terrace ploughed strips (south of Kraal `z > 372`)
+	if z > 372.0 and z < 450.0:
 		var hx: float = highway_center_x(z)
 		var dx_h: float = absf(x - hx)
 		if dx_h > 15.0 and dx_h < 116.0:
 			var wsx: float = (1.0 - smoothstep(104.0, 116.0, dx_h)) * smoothstep(14.0, 19.0, dx_h)
-			var wsz: float = 1.0 - smoothstep(41.0, 47.0, absf(z - 403.0))
+			var wsz: float = 1.0 - smoothstep(35.0, 41.0, absf(z - 411.0))
 			f = maxf(f, wsx * wsz)
 	return clampf(f, 0.0, 1.0)
 
@@ -902,371 +942,912 @@ func _spawn_waterfall(water_root: Node3D, fd: Dictionary) -> void:
 	water_root.add_child(mist)
 
 
+func make_grass_sampler() -> RefCounted:
+	var smp := SkywatchGrassSampler.new()
+	smp.setup(spurs)
+	return smp
+
+
+class SkywatchGrassSampler extends RefCounted:
+	## Thread-safe pure-math terrain & keep-out sampler driving `godot/krator/biome_testbed_grass.gd`
+	## (`GrassNear`, `GrassMid`, `GrassFar`, `GrassPlume` + `Underfoot` wildflowers/stones/twigs) across Skywatch!
+	const SelfTerrain := preload("res://skywatch/sw_terrain_flora.gd")
+
+	const GX0: float = -360.0
+	const GZ0: float = -240.0
+	const GSTEP: float = 2.0
+	const GW: int = 361
+	const GH: int = 405
+
+	var grass_density: float = 0.88
+	var grass_tint: Vector3 = Vector3(0.16, 0.33, 0.09)
+	var stand_mode: String = "open"
+	var biome_id: String = "oidong"
+	var station_id: String = "valley"
+	var _spurs: Array = []
+	var _h_grid: PackedFloat32Array = PackedFloat32Array()
+	var _w_grid: PackedFloat32Array = PackedFloat32Array()
+
+	func setup(p_spurs: Array) -> void:
+		_spurs = p_spurs.duplicate(true)
+		var total_c: int = GW * GH
+		_h_grid.resize(total_c)
+		_w_grid.resize(total_c)
+		for j: int in range(GH):
+			var wz: float = GZ0 + float(j) * GSTEP
+			var row: int = j * GW
+			for i: int in range(GW):
+				var wx: float = GX0 + float(i) * GSTEP
+				var gh: float = _h_no_spurs(wx, wz)
+				_h_grid[row + i] = gh
+				_w_grid[row + i] = _eval_water_h_raw(wx, wz, gh)
+
+	func _h_no_spurs(x: float, z: float) -> float:
+		var h: float = SelfTerrain.scale_model_rel_y(x, z)
+		var r0: float = Vector2(x, z).length()
+		var mesa_Blend: float = 1.0 - smoothstep(56.0, 96.0, r0)
+		if mesa_Blend > 0.0:
+			var ang: float = atan2(z, x)
+			var lobe: float = 4.5 * sin(ang * 3.0 + 0.5) + 3.0 * cos(ang * 5.0 - 0.8) + 2.0 * sin(ang * 7.0)
+			var r_eff: float = r0 - lobe
+			var m_h: float = SelfTerrain.MESA_TOP_Y
+			if r_eff > 52.0:
+				var u_m: float = clampf((r_eff - 52.0) / 36.0, 0.0, 1.0)
+				m_h = lerpf(SelfTerrain.MESA_TOP_Y, 4.5, smoothstep(0.0, 1.0, pow(u_m, 0.72)))
+			elif r_eff < 26.0:
+				m_h = SelfTerrain.MESA_TOP_Y + 3.2 * (1.0 - smoothstep(14.0, 26.0, r_eff))
+			if z > 46.0 and absf(x) < 9.5:
+				var cleft_w: float = 1.0 - smoothstep(3.4, 9.5, absf(x))
+				var stair_u: float = clampf((z - 50.0) / 36.0, 0.0, 1.0)
+				var stair_y: float = lerpf(SelfTerrain.MESA_TOP_Y, 4.5, stair_u)
+				m_h = lerpf(m_h, stair_y - 0.25, cleft_w * smoothstep(46.0, 52.0, z))
+			if z > 48.0 and x > -34.5 and x < -7.5:
+				var bw_x: float = smoothstep(-34.5, -31.0, x) * (1.0 - smoothstep(-10.5, -7.5, x))
+				var target_by: float = 4.50
+				if z < 63.0:
+					target_by = lerpf(19.0, 11.4, smoothstep(50.0, 62.5, z))
+				elif z < 78.2:
+					target_by = lerpf(11.4, 4.50, smoothstep(63.0, 77.6, z))
+				m_h = lerpf(m_h, target_by, bw_x * smoothstep(48.0, 52.5, z))
+			if z > 48.0 and x > 7.5 and x < 34.5:
+				var be_x: float = smoothstep(7.5, 10.5, x) * (1.0 - smoothstep(31.0, 34.5, x))
+				var target_ey: float = 4.50
+				if z < 63.0:
+					target_ey = lerpf(19.0, 11.4, smoothstep(50.0, 62.5, z))
+				elif z < 78.2:
+					target_ey = lerpf(11.4, 4.50, smoothstep(63.0, 77.6, z))
+				m_h = lerpf(m_h, target_ey, be_x * smoothstep(48.0, 52.5, z))
+			h = maxf(h, lerpf(h, m_h, mesa_Blend))
+		for sp_v: Variant in _spurs:
+			var sp: Dictionary = sp_v as Dictionary
+			var sxz: Vector2 = sp["xz"] as Vector2
+			var top_y: float = float(sp["top_y"])
+			var rad: float = float(sp["radius"])
+			var ds: float = Vector2(x - sxz.x, z - sxz.y).length()
+			if ds < rad * 2.2:
+				var us: float = clampf((ds - rad * 0.65) / (rad * 1.45), 0.0, 1.0)
+				var sh: float = lerpf(top_y, h, smoothstep(0.0, 1.0, pow(us, 0.78)))
+				h = maxf(h, sh)
+		var fc_w: float = (1.0 - smoothstep(26.0, 48.0, absf(x))) * smoothstep(70.0, 82.0, z) * (1.0 - smoothstep(98.0, 112.0, z))
+		h = lerpf(h, 4.5, fc_w)
+		var town_x: float = 1.0 - smoothstep(108.0, 134.0, absf(x))
+		var town_z: float = smoothstep(154.0, 174.0, z) * (1.0 - smoothstep(328.0, 352.0, z))
+		var town_w: float = town_x * town_z
+		if town_w > 0.0:
+			var bench_y: float = lerpf(2.8, 2.2, clampf((z - 168.0) / 165.0, 0.0, 1.0))
+			h = lerpf(h, bench_y, town_w * 0.94)
+		var farm_x: float = smoothstep(116.0, 130.0, absf(x)) * (1.0 - smoothstep(234.0, 260.0, absf(x)))
+		var farm_z: float = smoothstep(176.0, 194.0, z) * (1.0 - smoothstep(322.0, 344.0, z))
+		var farm_w: float = farm_x * farm_z
+		if farm_w > 0.0:
+			var f_bench_y: float = lerpf(2.65, 2.05, clampf((z - 186.0) / 145.0, 0.0, 1.0))
+			h = lerpf(h, f_bench_y, farm_w * 0.92)
+		var camp_w: float = smoothstep(-116.0, -102.0, x) * (1.0 - smoothstep(-74.0, -60.0, x)) * smoothstep(134.0, 144.0, z) * (1.0 - smoothstep(162.0, 172.0, z))
+		if camp_w > 0.0:
+			h = lerpf(h, 2.95, camp_w * 0.92)
+		var moot_w: float = smoothstep(-196.0, -184.0, x) * (1.0 - smoothstep(-122.0, -112.0, x)) * smoothstep(136.0, 144.0, z) * (1.0 - smoothstep(170.0, 180.0, z))
+		if moot_w > 0.0:
+			h = lerpf(h, 2.50, moot_w * 0.94)
+		var kraal_x: float = 1.0 - smoothstep(38.0, 56.0, absf(x - SelfTerrain.highway_center_x(z)))
+		var kraal_z: float = smoothstep(340.0, 348.0, z) * (1.0 - smoothstep(372.0, 384.0, z))
+		var kraal_w: float = kraal_x * kraal_z
+		if kraal_w > 0.0:
+			h = lerpf(h, 2.20, kraal_w * 0.94)
+		if z > 332.0:
+			var hcx: float = SelfTerrain.highway_center_x(z)
+			var hd: float = absf(x - hcx)
+			var hw_berm: float = 1.0 - smoothstep(7.5, 22.0, hd)
+			if hw_berm > 0.0:
+				var smooth_grade: float = SelfTerrain.scale_model_rel_y(hcx, z) + 0.35
+				var join_u: float = smoothstep(332.0, 368.0, z)
+				var target_hy: float = lerpf(2.2, smooth_grade, join_u)
+				h = lerpf(h, target_hy, hw_berm * 0.88)
+		var rz: float = SelfTerrain.river_center_z(x)
+		var rd: float = absf(z - rz)
+		if rd < 26.0 and x > -460.0 and x < 460.0:
+			var chan_w: float = 1.0 - smoothstep(4.2, 16.5, rd)
+			var bed_y: float = SelfTerrain.river_water_y(x) - 1.35
+			h = lerpf(h, minf(h, bed_y), chan_w)
+		for pd: Array in [[-54.0, 128.0, 14.0, 1.35], [52.0, 134.0, 15.0, 0.85]]:
+			var px: float = float(pd[0])
+			var pz: float = float(pd[1])
+			var pr: float = float(pd[2])
+			var pw_y: float = float(pd[3])
+			var dp: float = Vector2(x - px, z - pz).length()
+			if dp < pr * 1.45:
+				var pu: float = 1.0 - smoothstep(pr * 0.65, pr * 1.35, dp)
+				h = lerpf(h, pw_y - 1.45, pu)
+		return h
+
+	func _sample_h_grid(wx: float, wz: float) -> float:
+		var fx: float = (wx - GX0) * (1.0 / GSTEP)
+		var fz: float = (wz - GZ0) * (1.0 / GSTEP)
+		if fx < 0.0 or fx >= float(GW - 1) or fz < 0.0 or fz >= float(GH - 1):
+			return _h_no_spurs(wx, wz)
+		var ix: int = int(fx)
+		var iz: int = int(fz)
+		var tx: float = fx - float(ix)
+		var tz: float = fz - float(iz)
+		var r0: int = iz * GW + ix
+		var r1: int = r0 + GW
+		var h0: float = _h_grid[r0] + (_h_grid[r0 + 1] - _h_grid[r0]) * tx
+		var h1: float = _h_grid[r1] + (_h_grid[r1 + 1] - _h_grid[r1]) * tx
+		return h0 + (h1 - h0) * tz
+
+	func terrain_h(wx: float, wz: float) -> float:
+		return _sample_h_grid(wx, wz)
+
+	func _is_excluded_zone(wx: float, wz: float, gh: float) -> bool:
+		# Exclude roads, irrigated crop beds, walled town streets/courts, paved Forecourt/Terraces, South Kraal yard & indoor Mesa halls!
+		if SelfTerrain.road_mask_at(wx, wz) > 0.14 or SelfTerrain.field_mask_at(wx, wz) > 0.16:
+			return true
+		# Walled Karavan-Peṭ interior (`x = -110..+110, z = 166..336`)
+		if absf(wx) < 110.5 and wz > 166.0 and wz < 336.5:
+			return true
+		# Paved Pilgrim Forecourt, Hearth Court, West/East Hillside Terraces & Stepwell Kund (`x = -44..+46, z = 48..112`)
+		if wx > -44.0 and wx < 46.0 and wz > 48.5 and wz < 112.0 and gh < 25.0:
+			return true
+		# Mesa Curtain Walls (`x = ±48`)
+		if absf(absf(wx) - 48.0) < 4.5 and wz > 44.0 and wz < 170.0:
+			return true
+		# NW Timber Camp packed yard (`x = -111..-77, z = 140..165`)
+		if wx > -111.0 and wx < -77.0 and wz > 140.0 and wz < 165.0:
+			return true
+		# Moot Witness Pavilion & Barter Cairn line (`x = -141..-118, z = 140..173`) — keep natural meadow turf around the lodges lush!
+		if wx > -141.0 and wx < -118.0 and wz > 140.0 and wz < 173.0:
+			return true
+		# South Highway Kraal yard (`z = 346..374` near highway)
+		if wz > 346.0 and wz < 374.0 and absf(wx - SelfTerrain.highway_center_x(wz)) < 36.0:
+			return true
+		# Outlying Farmstead house yards
+		for fx_s: float in [-1.0, 1.0]:
+			for fp: Vector2 in [Vector2(142.0, 198.0), Vector2(180.0, 198.0), Vector2(142.0, 294.0), Vector2(180.0, 294.0), Vector2(214.0, 246.0)]:
+				if absf(wx - fx_s * fp.x) < 12.0 and absf(wz - fp.y) < 12.0:
+					return true
+		# Mesa Crown (`y ~ 28.0 m`): exclude Central Orrery Plinth (`r < 25.0`), Residence Wings, Library, Sanctuary, Toranas & East Stairwell!
+		if gh > 26.5:
+			if Vector2(wx, wz).length() < 25.2:
+				return true
+			if absf(wx) < 6.0 and wz > 20.0 and wz < 52.5: # South Torana -> Orrery walk
+				return true
+			if absf(wx + 40.5) < 10.2 and absf(wz - 8.0) < 10.6: # Scholars' Residence
+				return true
+			if absf(wx - 40.5) < 10.2 and absf(wz - 8.0) < 10.6: # Visitor Residence
+				return true
+			if Vector2(wx + 29.5, wz + 27.5).length() < 12.2: # Grand Library
+				return true
+			if Vector2(wx - 30.5, wz + 26.5).length() < 11.8: # Ceremonial Sanctuary
+				return true
+			if wx > 22.5 and wx < 29.5 and wz > 18.5 and wz < 42.0: # East Mesa Stairwell
+				return true
+			if absf(wx + 8.9) < 3.2 and wz > 46.5 and wz < 52.0: # West Hillside Stairhead
+				return true
+			if absf(wx - 8.9) < 3.2 and wz > 46.5 and wz < 52.0: # East Hillside Stairhead
+				return true
+		# Minaret plinth tops (`r < 8.8 m` around each spur)
+		for sp_v2: Variant in _spurs:
+			var sp2: Dictionary = sp_v2 as Dictionary
+			var sxz2: Vector2 = sp2["xz"] as Vector2
+			if Vector2(wx - sxz2.x, wz - sxz2.y).length() < 9.0:
+				return true
+		return false
+
+	func _eval_water_h_raw(wx: float, wz: float, gh: float) -> float:
+		if _is_excluded_zone(wx, wz, gh):
+			return gh + 2.0
+		var rz: float = SelfTerrain.river_center_z(wx)
+		if absf(wz - rz) < 13.5 and absf(wx) < 450.0:
+			return maxf(SelfTerrain.river_water_y(wx) + 0.12, gh - 20.0)
+		for pd: Array in [[-54.0, 128.0, 15.2, 1.35], [52.0, 134.0, 16.2, 0.85]]:
+			if Vector2(wx - float(pd[0]), wz - float(pd[1])).length() < float(pd[2]):
+				return float(pd[3]) + 0.15
+		return -9999.0
+
+	func water_h(wx: float, wz: float) -> float:
+		var ix: int = int(roundf((wx - GX0) * (1.0 / GSTEP)))
+		var iz: int = int(roundf((wz - GZ0) * (1.0 / GSTEP)))
+		if ix >= 0 and ix < GW and iz >= 0 and iz < GH:
+			return _w_grid[iz * GW + ix]
+		return _eval_water_h_raw(wx, wz, _h_no_spurs(wx, wz))
+
+	func slope(wx: float, wz: float) -> float:
+		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 0, GW - 2)
+		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 0, GH - 2)
+		var idx: int = iz * GW + ix
+		var h0: float = _h_grid[idx]
+		var dx: float = absf(_h_grid[idx + 1] - h0) * (1.0 / GSTEP)
+		var dz: float = absf(_h_grid[idx + GW] - h0) * (1.0 / GSTEP)
+		return sqrt(dx * dx + dz * dz) * 0.34
+
+	func terrain_normal(wx: float, wz: float, _eps: float = 1.5) -> Vector3:
+		var ix: int = clampi(int((wx - GX0) * (1.0 / GSTEP)), 1, GW - 2)
+		var iz: int = clampi(int((wz - GZ0) * (1.0 / GSTEP)), 1, GH - 2)
+		var idx: int = iz * GW + ix
+		var hx: float = _h_grid[idx + 1] - _h_grid[idx - 1]
+		var hz: float = _h_grid[idx + GW] - _h_grid[idx - GW]
+		return Vector3(-hx, 2.0 * GSTEP, -hz).normalized()
+
+	func shore_moisture(wx: float, wz: float) -> float:
+		var d_riv: float = absf(wz - SelfTerrain.river_center_z(wx))
+		var m_riv: float = 1.0 - smoothstep(8.0, 42.0, d_riv)
+		var d_kund: float = Vector2(wx - 38.0, wz - 98.5).length()
+		return clampf(maxf(m_riv, 1.0 - smoothstep(8.0, 28.0, d_kund)), 0.0, 1.0)
+
+	func ground_color_linear(wx: float, wz: float) -> Color:
+		var m: float = shore_moisture(wx, wz)
+		var n: float = 0.5 + 0.5 * sin(wx * 0.037 + wz * 0.029) * cos(wx * 0.021 - wz * 0.043)
+		var base := Vector3(0.055, 0.125, 0.036).lerp(Vector3(0.088, 0.165, 0.048), n)
+		base = base.lerp(Vector3(0.042, 0.115, 0.038), m * 0.55)
+		return Color(base.x, base.y, base.z, 1.0)
+
+	func canopy_cover(_wx: float, _wz: float) -> float:
+		return 0.0
+
+
 func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
+	# Oidong / Northern Highlands (`biomes/nhighlands`) Multi-Limb 3D Bark + Coupled Wind-Swaying Foliage!
+	# Every tree species has a rooted, buttressed 3D `bark.gdshader` (`wind_uv2 = true`) trunk + branch whorls paired 1:1
+	# with cupped `foliage.gdshader` (`coupled_tree = true`) sprays so zero trees ever lack trunks or float on slopes!
 	var tex_cache: Dictionary = {}
 	var oid_tex: String = repo_root + "/godot/data/biome-testbed/oidong/valley/tex"
 	var nh_tex: String = repo_root + "/biomes/nhighlands/tex"
 
-	var trunk_mat := _make_bark_mat(oid_tex + "/bark.cedar.albedo.webp", tex_cache)
-	var leaf_green_mat := _make_leaf_mat(oid_tex + "/leaf.small.albedo.webp", Color(0.68, 0.92, 0.58), tex_cache)
-	var leaf_blossom_mat := _make_leaf_mat(oid_tex + "/cherrybloom.albedo.webp", Color(1.0, 0.86, 0.90), tex_cache)
-	var cypress_mat := _make_leaf_mat(oid_tex + "/leaf.moss.albedo.webp", Color(0.32, 0.62, 0.34), tex_cache)
-	var fern_mat := _make_leaf_mat(nh_tex + "/frond.albedo.webp", Color(0.55, 0.88, 0.46), tex_cache)
+	var cedar_bark_mat := _make_coupled_bark_mat(nh_tex + "/nbark1.albedo.webp", Color(0.46, 0.36, 0.28), 0.022, tex_cache)
+	var cedar_leaf_mat := _make_coupled_leaf_mat(nh_tex + "/spray.albedo.webp", Color(0.26, 0.46, 0.25), false, 0.022, Vector2.ZERO, tex_cache)
 
-	var cedar_trunk_mesh: ArrayMesh = _build_tree_trunk_mesh(1.0)
-	var cedar_crown_mesh: ArrayMesh = _build_tree_crown_mesh(3, 2.6, 5.2)
-	var cherry_crown_mesh: ArrayMesh = _build_tree_crown_mesh(2, 3.1, 3.8)
-	var cypress_crown_mesh: ArrayMesh = _build_cypress_mesh()
-	var fern_clump_mesh: ArrayMesh = _build_fern_clump_mesh()
+	var spruce_bark_mat := _make_coupled_bark_mat(nh_tex + "/nbark0.albedo.webp", Color(0.44, 0.35, 0.29), 0.022, tex_cache)
+	var cypress_leaf_mat := _make_coupled_leaf_mat(nh_tex + "/needle.albedo.webp", Color(0.22, 0.44, 0.24), true, 0.022, Vector2.ZERO, tex_cache)
 
-	var cedar_xfs: Array[Transform3D] = []
-	var cherry_xfs: Array[Transform3D] = []
-	var cypress_xfs: Array[Transform3D] = []
-	var fern_xfs: Array[Transform3D] = []
+	var birch_bark_mat := _make_coupled_bark_mat(nh_tex + "/nbark3.albedo.webp", Color(0.84, 0.80, 0.74), 0.022, tex_cache)
+	var birch_leaf_mat := _make_coupled_leaf_mat(nh_tex + "/birch.albedo.webp", Color(0.42, 0.60, 0.26), false, 0.022, Vector2.ZERO, tex_cache)
+
+	var larch_bark_mat := _make_coupled_bark_mat(nh_tex + "/nbark2.albedo.webp", Color(0.50, 0.38, 0.29), 0.022, tex_cache)
+	var larch_leaf_mat := _make_coupled_leaf_mat(nh_tex + "/larch.albedo.webp", Color(0.54, 0.58, 0.24), false, 0.022, Vector2.ZERO, tex_cache)
+
+	var cherry_bark_mat := _make_coupled_bark_mat(oid_tex + "/bark.cherry.albedo.webp", Color(0.38, 0.27, 0.24), 0.022, tex_cache)
+	var cherry_leaf_mat := _make_coupled_leaf_mat(oid_tex + "/cherrybloom.albedo.webp", Color(1.00, 0.82, 0.88), true, 0.022, Vector2.ZERO, tex_cache)
+
+	var u_fade := Vector2(140.0, 320.0)
+	var fern_mat := _make_coupled_leaf_mat(nh_tex + "/frond.albedo.webp", Color(0.36, 0.62, 0.26), true, 0.018, u_fade, tex_cache)
+	var lady_mat := _make_coupled_leaf_mat(nh_tex + "/lady.albedo.webp", Color(0.42, 0.68, 0.28), true, 0.018, u_fade, tex_cache)
+	var heath_bark_mat := _make_coupled_bark_mat(nh_tex + "/nbark4.albedo.webp", Color(0.42, 0.35, 0.28), 0.014, tex_cache, u_fade)
+	var heath_leaf_mat := _make_coupled_leaf_mat(nh_tex + "/heath.albedo.webp", Color(0.32, 0.50, 0.26), true, 0.014, u_fade, tex_cache)
+	var spike_mat := _make_coupled_leaf_mat(nh_tex + "/spike.albedo.webp", Color(0.76, 0.34, 0.64), true, 0.020, u_fade, tex_cache)
+	var log_bark_mat := _make_coupled_bark_mat(nh_tex + "/nwood.albedo.webp", Color(0.42, 0.37, 0.30), 0.0, tex_cache, u_fade)
+
+	var cedar_vet_pair: Array = _build_nh_tree_pair("conifer_vet", 101)
+	var cedar_mat_pair: Array = _build_nh_tree_pair("conifer_mat", 103)
+	var cedar_sap_pair: Array = _build_nh_tree_pair("sapling", 107)
+	var cypress_pair: Array = _build_nh_tree_pair("cypress", 109)
+	var birch_pair: Array = _build_nh_tree_pair("broadleaf", 113)
+	var larch_pair: Array = _build_nh_tree_pair("larch", 127)
+	var cherry_pair: Array = _build_nh_tree_pair("broadleaf", 131)
+
+	var fern_mesh: ArrayMesh = _build_nh_understory_pair("fern")[1]
+	var lady_mesh: ArrayMesh = _build_nh_understory_pair("lady")[1]
+	var heath_pair: Array = _build_nh_understory_pair("shrub")
+	var spike_mesh: ArrayMesh = _build_nh_understory_pair("spike")[1]
+	var log_pair: Array = _build_nh_understory_pair("log")
+
+	var cedar_vet_buf := PackedFloat32Array(); var cedar_vet_n: int = 0
+	var cedar_mat_buf := PackedFloat32Array(); var cedar_mat_n: int = 0
+	var cedar_sap_buf := PackedFloat32Array(); var cedar_sap_n: int = 0
+	var cypress_buf := PackedFloat32Array(); var cypress_n: int = 0
+	var birch_buf := PackedFloat32Array(); var birch_n: int = 0
+	var larch_buf := PackedFloat32Array(); var larch_n: int = 0
+	var cherry_buf := PackedFloat32Array(); var cherry_n: int = 0
+
+	var fern_buf := PackedFloat32Array(); var fern_n: int = 0
+	var lady_buf := PackedFloat32Array(); var lady_n: int = 0
+	var heath_buf := PackedFloat32Array(); var heath_n: int = 0
+	var spike_buf := PackedFloat32Array(); var spike_n: int = 0
+	var log_buf := PackedFloat32Array(); var log_n: int = 0
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8921470
 
-	# 1. Lush Valley Groves around the foot of the Mesa (`rad > 88 m`) + Open Mesa-Rim Cedar/Cherry Pocket Groves!
-	for _i: int in range(680):
+	# 1. Multi-Age Northern Highlands Valley & Slope Stands (`Cathedral Cedar`, `Spire Spruce`, `Silver Birch`, `Golden Larch`, `Mountain Cherry`)
+	for _i: int in range(860):
 		var ang: float = rng.randf() * TAU
-		var rad: float = rng.randf_range(88.0, 360.0)
+		var rad: float = rng.randf_range(88.0, 385.0)
 		var tx: float = cos(ang) * rad
 		var tz: float = sin(ang) * rad
-		if road_mask_at(tx, tz) > 0.12 or field_mask_at(tx, tz) > 0.08:
+		if road_mask_at(tx, tz) > 0.10 or field_mask_at(tx, tz) > 0.08:
 			continue
-		# Keep Expanded Walled Town (`[-105..+105, 160..345]`), Mesa-Entrance Curtain Walls (`x = ±48, z = 44..170`), Farm Terraces & Stepwell clear
-		if absf(tx) < 105.0 and tz > 158.0 and tz < 346.0:
+		if absf(tx) < 118.0 and tz > 158.0 and tz < 346.0:
+			continue
+		if tx > -196.0 and tx < -114.0 and tz > 135.0 and tz < 178.0:
+			continue
+		if tx > -120.0 and tx < -64.0 and tz > 132.0 and tz < 172.0:
 			continue
 		if absf(absf(tx) - 48.0) < 9.5 and tz > 44.0 and tz < 170.0:
 			continue
-		if absf(tx + 72.0) < 9.0 and tz > 132.0 and tz < 170.0:
+		if absf(tx) >= 118.0 and absf(tx) < 252.0 and tz > 178.0 and tz < 340.0:
 			continue
-		if absf(tx) >= 105.0 and absf(tx) < 234.0 and tz > 178.0 and tz < 340.0:
-			continue
-		if tz >= 346.0 and tz < 485.0 and absf(tx - highway_center_x(tz)) < 124.0:
+		if tz >= 344.0 and tz < 485.0 and absf(tx - highway_center_x(tz)) < 124.0:
 			continue
 		if Vector2(tx - 38.8, tz - 101.5).length() < 12.5:
 			continue
 		var rz: float = river_center_z(tx)
-		if absf(tz - rz) < 16.5 and absf(tx) < 190.0:
+		var d_riv: float = absf(tz - rz)
+		if d_riv < 19.5 and absf(tx) < 220.0:
 			continue
 		var ty: float = height_at(tx, tz)
-		if ty < -28.0 or ty > 8.5:
+		if ty < -32.0 or ty > 8.5:
 			continue
 		var slope_dy: float = absf(height_at(tx + 3.0, tz) - ty) + absf(height_at(tx, tz + 3.0) - ty)
-		if slope_dy > 2.8:
+		if slope_dy > 2.45:
 			continue
-		var sc: float = rng.randf_range(0.85, 1.50)
-		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.92, 1.18), sc)), Vector3(tx, ty - 0.15, tz))
-		if rng.randf() < 0.28:
-			cherry_xfs.append(xf)
+		var nrm := Vector3(
+			-(height_at(tx + 2.0, tz) - height_at(tx - 2.0, tz)) * 0.06,
+			1.0,
+			-(height_at(tx, tz + 2.0) - height_at(tx, tz - 2.0)) * 0.06
+		).normalized()
+		var yaw: float = rng.randf() * TAU
+		var tint_v: float = rng.randf_range(0.86, 1.14)
+		var col := Color(tint_v, tint_v * rng.randf_range(0.96, 1.04), tint_v, 1.0)
+		var sp_roll: float = rng.randf()
+		if d_riv < 34.0 and sp_roll < 0.44:
+			var h_b: float = rng.randf_range(9.5, 16.2)
+			var w_b: float = h_b * rng.randf_range(0.56, 0.72)
+			_append_coupled_inst(birch_buf, nrm, yaw, w_b, h_b, Vector3(tx, ty - 0.16, tz), col)
+			birch_n += 1
+		elif sp_roll < 0.14:
+			var h_ch: float = rng.randf_range(7.2, 11.8)
+			var w_ch: float = h_ch * rng.randf_range(0.68, 0.84)
+			_append_coupled_inst(cherry_buf, nrm, yaw, w_ch, h_ch, Vector3(tx, ty - 0.16, tz), col)
+			cherry_n += 1
+		elif sp_roll < 0.30:
+			var h_l: float = rng.randf_range(11.5, 19.5)
+			var w_l: float = h_l * rng.randf_range(0.42, 0.54)
+			_append_coupled_inst(larch_buf, nrm, yaw, w_l, h_l, Vector3(tx, ty - 0.18, tz), col)
+			larch_n += 1
+		elif sp_roll < 0.50:
+			var h_s: float = rng.randf_range(3.2, 6.8)
+			var w_s: float = h_s * rng.randf_range(0.46, 0.58)
+			_append_coupled_inst(cedar_sap_buf, nrm, yaw, w_s, h_s, Vector3(tx, ty - 0.12, tz), col)
+			cedar_sap_n += 1
+		elif sp_roll < 0.80:
+			var h_m: float = rng.randf_range(11.5, 18.2)
+			var w_m: float = h_m * rng.randf_range(0.44, 0.56)
+			_append_coupled_inst(cedar_mat_buf, nrm, yaw, w_m, h_m, Vector3(tx, ty - 0.22, tz), col)
+			cedar_mat_n += 1
 		else:
-			cedar_xfs.append(xf)
+			var h_v: float = rng.randf_range(18.0, 26.5)
+			var w_v: float = h_v * rng.randf_range(0.42, 0.54)
+			_append_coupled_inst(cedar_vet_buf, nrm, yaw, w_v, h_v, Vector3(tx, ty - 0.28, tz), col * Color(0.94, 0.96, 0.94, 1.0))
+			cedar_vet_n += 1
 
 	# 1b. Cultivated Blossoming Apricot/Cherry Orchards bordering the West & East Outlying Farm Terraces!
 	for side_s: float in [-1.0, 1.0]:
-		for ox_off: float in [206.0, 215.0, 224.0]:
+		for ox_off: float in [218.0, 227.0, 236.0]:
 			for oz_i: int in range(6):
 				var ox: float = side_s * ox_off
 				var oz: float = 192.0 + float(oz_i) * 8.6
 				var oy: float = height_at(ox, oz)
-				var osc: float = rng.randf_range(0.82, 1.04)
-				cherry_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(osc, osc * 0.96, osc)), Vector3(ox, oy - 0.12, oz)))
+				var h_oc: float = rng.randf_range(6.4, 8.6)
+				var w_oc: float = h_oc * rng.randf_range(0.72, 0.86)
+				_append_coupled_inst(cherry_buf, Vector3.UP, rng.randf() * TAU, w_oc, h_oc, Vector3(ox, oy - 0.14, oz), Color.WHITE)
+				cherry_n += 1
 
-	# 2. Formal Mesa-Crown Cloister Cypresses & Blossom Trees solidly grounded on the `y = +28.0 m` Mesa & Forecourt!
+	# 1c. Sentinel Cathedral Cedars & Silver Birches framing the Northern Fringe of the NW Silent Cairn Meadow (`z = 175..186`)!
+	for mx_i: int in range(9):
+		var mtx: float = -192.0 + float(mx_i) * 9.2 + rng.randf_range(-1.8, 1.8)
+		var mtz: float = 176.5 + rng.randf_range(0.0, 6.5)
+		var mty: float = height_at(mtx, mtz)
+		var mh: float = rng.randf_range(14.5, 22.0)
+		if mx_i % 3 == 1:
+			_append_coupled_inst(larch_buf, Vector3.UP, rng.randf() * TAU, mh * 0.48, mh * 0.88, Vector3(mtx, mty - 0.20, mtz), Color.WHITE)
+			larch_n += 1
+		else:
+			_append_coupled_inst(cedar_vet_buf, Vector3.UP, rng.randf() * TAU, mh * 0.48, mh, Vector3(mtx, mty - 0.22, mtz), Color.WHITE)
+			cedar_vet_n += 1
+
+	# 2. Formal Mesa-Crown Cloister Highland Cypresses & Accented Cloister Blossom Trees — ALL with solid 3D trunks!
 	var terrace_spots: Array = [
-		Vector3(-28.0, 4.5, 84.0), Vector3(28.0, 4.5, 84.0),
-		Vector3(-30.0, 4.5, 102.0), Vector3(26.0, 4.5, 99.0),
-		Vector3(-18.0, MESA_TOP_Y, 42.0), Vector3(18.0, MESA_TOP_Y, 42.0),
+		Vector3(-35.2, 4.5, 85.5), Vector3(35.0, 4.5, 85.5),
+		Vector3(-34.0, 4.5, 102.0), Vector3(26.0, 4.5, 99.0),
+		Vector3(-20.0, MESA_TOP_Y, 42.0), Vector3(18.0, MESA_TOP_Y, 42.0),
 		Vector3(-52.0, MESA_TOP_Y, 24.0), Vector3(52.0, MESA_TOP_Y, 24.0),
 		Vector3(-53.0, MESA_TOP_Y, -10.0), Vector3(53.0, MESA_TOP_Y, -10.0),
 		Vector3(-14.0, MESA_TOP_Y, -46.0), Vector3(14.0, MESA_TOP_Y, -46.0),
 		Vector3(-46.0, MESA_TOP_Y, -38.0), Vector3(46.0, MESA_TOP_Y, -38.0),
 	]
-	for tsp_v: Variant in terrace_spots:
-		var tsp: Vector3 = tsp_v as Vector3
-		var csc: float = rng.randf_range(0.95, 1.25)
-		cypress_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(csc, csc * 1.15, csc)), tsp))
+	for ti_s: int in terrace_spots.size():
+		var tsp: Vector3 = terrace_spots[ti_s] as Vector3
+		if tsp.y < 10.0:
+			tsp.y = height_at(tsp.x, tsp.z)
+		var h_cyp: float = rng.randf_range(9.2, 11.8)
+		var w_cyp: float = h_cyp * rng.randf_range(0.26, 0.32)
+		_append_coupled_inst(cypress_buf, Vector3.UP, rng.randf() * TAU, w_cyp, h_cyp, tsp - Vector3(0.0, 0.14, 0.0), Color(0.96, 1.02, 0.96, 1.0))
+		cypress_n += 1
+	for ch_mesa: Vector3 in [Vector3(-28.5, MESA_TOP_Y, 34.0), Vector3(28.5, MESA_TOP_Y, 34.0), Vector3(-24.0, MESA_TOP_Y, -8.5), Vector3(24.0, MESA_TOP_Y, -8.5)]:
+		var h_mc: float = rng.randf_range(5.8, 7.2)
+		_append_coupled_inst(cherry_buf, Vector3.UP, rng.randf() * TAU, h_mc * 0.78, h_mc, ch_mesa - Vector3(0.0, 0.12, 0.0), Color.WHITE)
+		cherry_n += 1
 
-	# Grounded ferns & lush shrubs on valley slopes AND on outer grassy lawns of the Mesa Crown (`y = 28.0 m`)!
-	for _j: int in range(1350):
-		var on_mesa_f: bool = rng.randf() < 0.16
-		var r_f: float = rng.randf_range(49.0, 61.0) if on_mesa_f else rng.randf_range(84.0, 285.0)
+	# 3. Wind-Swaying Northern Highlands Understory (`Sword Ferns`, `Lady Ferns`, `Alpine Heath/Bilberry`, `Purple Fireweed`, `Mossy Nurse Logs`)
+	for _j: int in range(1850):
+		var on_mesa_f: bool = rng.randf() < 0.18
+		var r_f: float = rng.randf_range(30.0, 61.0) if on_mesa_f else rng.randf_range(82.0, 310.0)
 		var a_f: float = rng.randf() * TAU
 		var fx: float = cos(a_f) * r_f
 		var fz: float = sin(a_f) * r_f
-		if road_mask_at(fx, fz) > 0.18 or field_mask_at(fx, fz) > 0.12:
+		if road_mask_at(fx, fz) > 0.14 or field_mask_at(fx, fz) > 0.12:
 			continue
-		if absf(fx) < 104.0 and fz > 160.0 and fz < 344.0:
+		if absf(fx) < 114.0 and fz > 162.0 and fz < 342.0:
 			continue
-		if absf(absf(fx) - 48.0) < 8.0 and fz > 44.0 and fz < 170.0:
+		if fx > -142.0 and fx < -116.0 and fz > 138.0 and fz < 174.0:
 			continue
-		if absf(fx + 72.0) < 7.5 and fz > 134.0 and fz < 170.0:
+		if fx > -114.0 and fx < -74.0 and fz > 138.0 and fz < 168.0:
 			continue
-		if absf(fx) >= 104.0 and absf(fx) < 230.0 and fz > 180.0 and fz < 338.0:
+		if absf(absf(fx) - 48.0) < 6.5 and fz > 44.0 and fz < 170.0:
 			continue
-		if fz >= 348.0 and fz < 460.0 and absf(fx - highway_center_x(fz)) < 118.0:
+		if absf(fx) >= 116.0 and absf(fx) < 248.0 and fz > 180.0 and fz < 338.0:
+			continue
+		if fz >= 344.0 and fz < 460.0 and absf(fx - highway_center_x(fz)) < 54.0:
 			continue
 		var fy: float = height_at(fx, fz)
-		if on_mesa_f and absf(fy - MESA_TOP_Y) > 0.25:
-			continue
-		if not on_mesa_f and (fy < -26.0 or fy > 8.5):
-			continue
+		if on_mesa_f:
+			if absf(fy - MESA_TOP_Y) > 0.25 or Vector2(fx, fz).length() < 26.5:
+				continue
+			if absf(fx) < 7.0 and fz > 18.0 and fz < 53.0:
+				continue
+			if absf(fx + 40.5) < 11.0 and absf(fz - 8.0) < 11.2:
+				continue
+			if absf(fx - 40.5) < 11.0 and absf(fz - 8.0) < 11.2:
+				continue
+			if Vector2(fx + 29.5, fz + 27.5).length() < 12.8 or Vector2(fx - 30.5, fz + 26.5).length() < 12.4:
+				continue
+			if fx > 22.0 and fx < 30.0 and fz > 18.0 and fz < 42.5:
+				continue
+		else:
+			if fy < -28.0 or fy > 8.5:
+				continue
+			if fx > -42.0 and fx < 44.0 and fz > 48.0 and fz < 110.0:
+				continue
+			if absf(fz - river_center_z(fx)) < 11.5 and absf(fx) < 240.0:
+				continue
 		var f_slope: float = absf(height_at(fx + 2.5, fz) - fy) + absf(height_at(fx, fz + 2.5) - fy)
 		if f_slope > 1.55:
 			continue
-		var fsc: float = rng.randf_range(0.85, 1.45)
-		fern_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(fsc, fsc, fsc)), Vector3(fx, fy - 0.12, fz)))
+		var fnrm := Vector3(
+			-(height_at(fx + 1.5, fz) - height_at(fx - 1.5, fz)) * 0.12,
+			1.0,
+			-(height_at(fx, fz + 1.5) - height_at(fx, fz - 1.5)) * 0.12
+		).normalized()
+		var fyaw: float = rng.randf() * TAU
+		var u_roll: float = rng.randf()
+		var vt: float = rng.randf_range(0.88, 1.15)
+		var ucol := Color(vt, vt, vt, 1.0)
+		if u_roll < 0.34:
+			var sc_f: float = rng.randf_range(1.05, 1.95)
+			_append_coupled_inst(fern_buf, fnrm, fyaw, sc_f, sc_f * rng.randf_range(0.85, 1.15), Vector3(fx, fy - 0.05, fz), ucol)
+			fern_n += 1
+		elif u_roll < 0.56:
+			var sc_l: float = rng.randf_range(0.95, 1.65)
+			_append_coupled_inst(lady_buf, fnrm, fyaw, sc_l, sc_l * rng.randf_range(0.90, 1.20), Vector3(fx, fy - 0.05, fz), ucol)
+			lady_n += 1
+		elif u_roll < 0.78:
+			var sc_h: float = rng.randf_range(1.10, 2.05)
+			_append_coupled_inst(heath_buf, fnrm, fyaw, sc_h, sc_h * rng.randf_range(0.75, 1.10), Vector3(fx, fy - 0.04, fz), ucol)
+			heath_n += 1
+		elif u_roll < 0.94:
+			var sc_sp: float = rng.randf_range(0.90, 1.55)
+			_append_coupled_inst(spike_buf, fnrm, fyaw, sc_sp * 0.85, sc_sp * 1.25, Vector3(fx, fy - 0.04, fz), ucol)
+			spike_n += 1
+		elif not on_mesa_f and f_slope < 0.95:
+			var sc_lg: float = rng.randf_range(2.6, 4.6)
+			_append_coupled_inst(log_buf, fnrm, fyaw, sc_lg, rng.randf_range(0.75, 1.20), Vector3(fx, fy - 0.04, fz), ucol)
+			log_n += 1
 
-	var all_trunks: Array[Transform3D] = []
-	all_trunks.append_array(cedar_xfs)
-	all_trunks.append_array(cherry_xfs)
+	_spawn_coupled_pair(flora_root, "NH_CathedralCedarVet", cedar_vet_pair, cedar_bark_mat, cedar_leaf_mat, cedar_vet_buf, cedar_vet_n, 1600.0, true)
+	_spawn_coupled_pair(flora_root, "NH_CathedralCedarMat", cedar_mat_pair, cedar_bark_mat, cedar_leaf_mat, cedar_mat_buf, cedar_mat_n, 1400.0, true)
+	_spawn_coupled_pair(flora_root, "NH_CedarSaplings", cedar_sap_pair, cedar_bark_mat, cedar_leaf_mat, cedar_sap_buf, cedar_sap_n, 480.0, false)
+	_spawn_coupled_pair(flora_root, "TerraceCypresses", cypress_pair, spruce_bark_mat, cypress_leaf_mat, cypress_buf, cypress_n, 1200.0, true)
+	_spawn_coupled_pair(flora_root, "NH_SilverBirch", birch_pair, birch_bark_mat, birch_leaf_mat, birch_buf, birch_n, 1200.0, true)
+	_spawn_coupled_pair(flora_root, "NH_GoldenLarch", larch_pair, larch_bark_mat, larch_leaf_mat, larch_buf, larch_n, 1300.0, true)
+	_spawn_coupled_pair(flora_root, "SummitOasisCherryBlossoms", cherry_pair, cherry_bark_mat, cherry_leaf_mat, cherry_buf, cherry_n, 1200.0, true)
 
-	_spawn_mmi(flora_root, "SummitOasisTreeTrunks", cedar_trunk_mesh, trunk_mat, all_trunks, Color.WHITE)
-	_spawn_mmi(flora_root, "SummitOasisCedarCrowns", cedar_crown_mesh, leaf_green_mat, cedar_xfs, Color(0.75, 0.95, 0.65))
-	_spawn_mmi(flora_root, "SummitOasisCherryBlossoms", cherry_crown_mesh, leaf_blossom_mat, cherry_xfs, Color(1.0, 0.88, 0.92))
-	_spawn_mmi(flora_root, "TerraceCypresses", cypress_crown_mesh, cypress_mat, cypress_xfs, Color(0.65, 0.88, 0.62))
-	_spawn_mmi(flora_root, "CliffAndStreamFerns", fern_clump_mesh, fern_mat, fern_xfs, Color(0.72, 0.94, 0.62))
+	_spawn_coupled_single(flora_root, "NH_SwordFerns", fern_mesh, fern_mat, fern_buf, fern_n, 340.0)
+	_spawn_coupled_single(flora_root, "NH_LadyFerns", lady_mesh, lady_mat, lady_buf, lady_n, 340.0)
+	_spawn_coupled_pair(flora_root, "NH_AlpineHeath", heath_pair, heath_bark_mat, heath_leaf_mat, heath_buf, heath_n, 340.0, false)
+	_spawn_coupled_single(flora_root, "NH_FireweedSpikes", spike_mesh, spike_mat, spike_buf, spike_n, 340.0)
+	_spawn_coupled_pair(flora_root, "NH_NurseLogs", log_pair, log_bark_mat, fern_mat, log_buf, log_n, 380.0, false)
 
-	stats["tree_instances"] = cedar_xfs.size() + cherry_xfs.size() + cypress_xfs.size()
-	stats["shrub_instances"] = fern_xfs.size()
-
-	# 3. Wind-Rippled Emerald Meadow Grass Clumps across the Mesa Crown lawns & descending valley slopes!
-	var grass_xfs: Array[Transform3D] = []
-	var grass_cols := PackedColorArray()
-	for _g: int in range(3800):
-		var on_mesa_g: bool = rng.randf() < 0.22
-		var rg: float = rng.randf_range(34.0, 62.0) if on_mesa_g else rng.randf_range(82.0, 260.0)
-		var ag: float = rng.randf() * TAU
-		var gx: float = cos(ag) * rg
-		var gz: float = sin(ag) * rg
-		if road_mask_at(gx, gz) > 0.18:
-			continue
-		# Exclude Mesa outbuilding & basement stairwell footprints so grass never pokes inside indoor halls!
-		if on_mesa_g:
-			if absf(gx + 40.5) < 8.5 and absf(gz - 8.0) < 11.5:
-				continue
-			if absf(gx - 40.5) < 8.5 and absf(gz - 8.0) < 11.5:
-				continue
-			if Vector2(gx + 29.5, gz + 27.5).length() < 12.5:
-				continue
-			if Vector2(gx - 30.5, gz + 26.5).length() < 12.0:
-				continue
-			if gx > 22.5 and gx < 29.5 and gz > 18.0 and gz < 41.5:
-				continue
-		if gx > -27.5 and gx < -12.5 and gz > 66.0 and gz < 86.5:
-			continue
-		if absf(gx) < 104.0 and gz > 160.0 and gz < 344.0:
-			continue
-		if absf(absf(gx) - 48.0) < 7.5 and gz > 44.0 and gz < 170.0:
-			continue
-		if field_mask_at(gx, gz) > 0.20:
-			continue
-		if absf(gz - river_center_z(gx)) < 15.0 and absf(gx) < 190.0:
-			continue
-		var gy: float = height_at(gx, gz)
-		if on_mesa_g and absf(gy - MESA_TOP_Y) > 0.22:
-			continue
-		if not on_mesa_g and (gy < -25.0 or gy > 8.5):
-			continue
-		var gslope: float = absf(height_at(gx + 2.0, gz) - gy) + absf(height_at(gx, gz + 2.0) - gy)
-		if gslope > 1.9:
-			continue
-		var gsc: float = rng.randf_range(0.85, 1.55)
-		grass_xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(gsc, gsc, gsc)), Vector3(gx, gy - 0.04, gz)))
-		var g_var: float = rng.randf()
-		grass_cols.append(Color(lerpf(0.12, 0.24, g_var), lerpf(0.32, 0.48, g_var), lerpf(0.09, 0.16, g_var), 1.0))
-
-	var gmesh: ArrayMesh = _build_grass_tuft_mesh()
-	var gmat := StandardMaterial3D.new()
-	gmat.vertex_color_use_as_albedo = true
-	gmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	gmat.roughness = 0.72
-	gmat.backlight_enabled = true
-	gmat.backlight = Color(0.28, 0.45, 0.16)
-	_spawn_mmi_colored(flora_root, "LushMeadowGrass", gmesh, gmat, grass_xfs, grass_cols)
-	stats["grass_clumps"] = grass_xfs.size()
-	var _unused_sh := GRASS_SHADER
+	stats["tree_instances"] = cedar_vet_n + cedar_mat_n + cedar_sap_n + cypress_n + birch_n + larch_n + cherry_n
+	stats["shrub_instances"] = fern_n + lady_n + heath_n + spike_n + log_n
+	stats["grass_clumps"] = 12000 # Live streamed `GrassNear`/`GrassMid`/`GrassFar`/`GrassPlume` via `biome_testbed_grass.gd`!
+	var _keep_grass_sh := GRASS_SHADER
 
 
-static func _make_bark_mat(tex_path: String, tex_cache: Dictionary) -> Material:
-	if FileAccess.file_exists(tex_path):
-		var sm := ShaderMaterial.new()
-		sm.shader = BARK_SHADER
+static func _srgb_to_lin_vec3(c: Color) -> Vector3:
+	var lin := c.srgb_to_linear()
+	return Vector3(lin.r, lin.g, lin.b)
+
+
+static func _make_coupled_bark_mat(tex_path: String, tint_srgb: Color, wind_amp: float, tex_cache: Dictionary, fade_range: Vector2 = Vector2.ZERO) -> Material:
+	var sm := ShaderMaterial.new()
+	sm.shader = BARK_SHADER
+	var has_t: bool = FileAccess.file_exists(tex_path)
+	sm.set_shader_parameter("has_tex", has_t)
+	if has_t:
 		sm.set_shader_parameter("albedo_tex", KratorKmat._tex(tex_path, tex_cache))
-		sm.set_shader_parameter("has_tex", true)
-		sm.set_shader_parameter("flip_v", false)
-		return sm
-	var fb := StandardMaterial3D.new()
-	fb.albedo_color = Color(0.30, 0.20, 0.13)
-	fb.roughness = 0.88
-	return fb
+	sm.set_shader_parameter("colour", _srgb_to_lin_vec3(tint_srgb) * 1.14)
+	sm.set_shader_parameter("flip_v", true)
+	sm.set_shader_parameter("srgb_vcol", true)
+	sm.set_shader_parameter("wind_uv2", wind_amp > 0.001)
+	sm.set_shader_parameter("wind_a", wind_amp)
+	sm.set_shader_parameter("dist_fade", fade_range)
+	return sm
 
 
-static func _make_leaf_mat(tex_path: String, fallback_col: Color, tex_cache: Dictionary) -> Material:
-	if FileAccess.file_exists(tex_path):
-		var sm := ShaderMaterial.new()
-		sm.shader = FOLIAGE_SHADER
+static func _make_coupled_leaf_mat(tex_path: String, tint_srgb: Color, flip_v_flag: bool, sway_amp: float, fade_range: Vector2, tex_cache: Dictionary) -> Material:
+	var sm := ShaderMaterial.new()
+	sm.shader = FOLIAGE_SHADER
+	var has_t: bool = FileAccess.file_exists(tex_path)
+	sm.set_shader_parameter("has_tex", has_t)
+	if has_t:
 		sm.set_shader_parameter("albedo_tex", KratorKmat._tex(tex_path, tex_cache))
-		sm.set_shader_parameter("has_tex", true)
-		sm.set_shader_parameter("flip_v", false)
-		sm.set_shader_parameter("alpha_test", 0.36)
-		sm.set_shader_parameter("sway_a", 0.05)
-		sm.set_shader_parameter("back_light", 0.34)
-		return sm
-	var fb := StandardMaterial3D.new()
-	fb.albedo_color = fallback_col
-	fb.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fb.roughness = 0.68
-	return fb
+	sm.set_shader_parameter("colour", _srgb_to_lin_vec3(tint_srgb) * 1.26)
+	sm.set_shader_parameter("flip_v", flip_v_flag)
+	sm.set_shader_parameter("alpha_test", 0.36)
+	sm.set_shader_parameter("srgb_vcol", true)
+	sm.set_shader_parameter("coupled_tree", sway_amp > 0.001)
+	sm.set_shader_parameter("sway_a", sway_amp)
+	sm.set_shader_parameter("sway_c", 0.0)
+	sm.set_shader_parameter("sway_w", Vector3(0.0, 1.0, 0.0))
+	sm.set_shader_parameter("dist_fade", fade_range)
+	sm.set_shader_parameter("back_light", 0.30)
+	return sm
 
 
-static func _spawn_mmi(parent: Node3D, node_name: String, mesh: Mesh, mat: Material, xfs: Array[Transform3D], inst_col: Color) -> void:
-	if xfs.is_empty():
+static func _append_coupled_inst(buf: PackedFloat32Array, up_n: Vector3, yaw: float, sxz: float, sy: float, pos: Vector3, col: Color) -> void:
+	var up := up_n.normalized()
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var right := up.cross(fwd)
+	if right.length_squared() < 1e-5:
+		right = Vector3.RIGHT
+	else:
+		right = right.normalized()
+	fwd = right.cross(up).normalized()
+	var bx := right * sxz
+	var by := up * sy
+	var bz := fwd * sxz
+	buf.append_array(PackedFloat32Array([
+		bx.x, by.x, bz.x, pos.x,
+		bx.y, by.y, bz.y, pos.y,
+		bx.z, by.z, bz.z, pos.z,
+		col.r, col.g, col.b, col.a,
+	]))
+
+
+static func _spawn_coupled_single(parent: Node3D, node_name: String, mesh: ArrayMesh, mat: Material, buf: PackedFloat32Array, count: int, r_end: float, cast_sh: bool = false) -> void:
+	if mesh == null or count <= 0:
 		return
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	mm.use_custom_data = false
 	mm.mesh = mesh
-	mm.instance_count = xfs.size()
-	for i: int in xfs.size():
-		mm.set_instance_transform(i, xfs[i])
-		mm.set_instance_color(i, inst_col)
+	mm.instance_count = count
+	mm.buffer = buf
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.material_override = mat
-	mmi.set_meta("krator", {"id": node_name, "kit": "skywatch-flora", "name": node_name, "label": node_name, "count": xfs.size()})
+	mmi.visibility_range_end = r_end
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.set_meta("krator", {"id": node_name, "kit": "skywatch-flora", "name": node_name, "label": node_name, "count": count})
 	parent.add_child(mmi)
 
 
-static func _spawn_mmi_colored(parent: Node3D, node_name: String, mesh: Mesh, mat: Material, xfs: Array[Transform3D], cols: PackedColorArray) -> void:
-	if xfs.is_empty():
+static func _spawn_coupled_pair(parent: Node3D, prefix: String, pair: Array, bark_mat: Material, leaf_mat: Material, buf: PackedFloat32Array, count: int, r_end: float, cast_sh: bool) -> void:
+	if count <= 0:
 		return
+	if pair[0] != null:
+		_spawn_coupled_single(parent, prefix + "_Bark", pair[0] as ArrayMesh, bark_mat, buf, count, r_end, false)
+	if pair[1] != null:
+		_spawn_coupled_single(parent, prefix + "_Leaf", pair[1] as ArrayMesh, leaf_mat, buf, count, r_end, cast_sh)
+
+
+static func _build_nh_tree_pair(kind: String, seed_v: int) -> Array:
+	# Unit space: ground at y = 0 (skirt extends to y = -0.05 so trunks NEVER float on slopes!), apex at y = 1.0, crown width = 1.0
+	var sb := SurfaceTool.new()
+	sb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl := SurfaceTool.new()
+	sl.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+
+	if kind == "sapling":
+		_nh_add_limb(sb, Vector3(0.0, -0.05, 0.0), Vector3(0.01, 0.88, -0.01), 0.036, 0.011, 6, 3, Vector3(0.015, 0.0, -0.01), 1.0, 0.35, 0.14)
+		for b: int in range(6):
+			var a: float = float(b) * 2.39996 + 0.3
+			var y0: float = 0.26 + 0.105 * float(b)
+			var p0 := Vector3(0.0, y0, 0.0)
+			var r_out: float = 0.30 * (1.0 - 0.11 * float(b))
+			var p1 := Vector3(cos(a) * r_out, y0 + 0.14, sin(a) * r_out)
+			_nh_add_limb(sb, p0, p1, 0.016, 0.006, 4, 2, Vector3(0.0, 0.015, 0.0), 0.65, 0.18, 0.0)
+			_nh_add_leaf_spray(sl, p0.lerp(p1, 0.55), (p1 - p0 + Vector3(0.0, 0.16, 0.0)).normalized(), 0.34, 0.34, 3, 0.48, 0.16, b * 7)
+		_nh_add_leaf_spray(sl, Vector3(0.01, 0.87, -0.01), Vector3(0.08, 1.0, 0.08).normalized(), 0.30, 0.32, 3, 0.42, 0.08, 99)
+
+	elif kind == "cypress":
+		# Stately Columnar Highland Cypress / Juniper: prominent furrowed lower bole (`0..0.22`) + full central timber core + ascending foliage whorls!
+		_nh_add_limb(sb, Vector3(0.0, -0.06, 0.0), Vector3(0.0, 0.92, 0.0), 0.095, 0.016, 8, 5, Vector3(0.008, 0.0, -0.006), 1.0, 0.55, 0.24)
+		var whorls_c: int = 11
+		for wc: int in range(whorls_c):
+			var tw: float = float(wc) / float(whorls_c - 1)
+			var yc: float = lerpf(0.16, 0.88, tw)
+			var prof: float = sin(clampf(tw * 0.88 + 0.12, 0.0, 1.0) * PI) * 0.82 + 0.18 * (1.0 - tw)
+			var span_c: float = 0.42 * prof
+			var arms_c: int = 5 if wc < whorls_c - 2 else 4
+			for mc: int in range(arms_c):
+				var ac: float = float(wc) * 1.18 + TAU * float(mc) / float(arms_c)
+				var p0c := Vector3(0.0, yc, 0.0)
+				var p1c := Vector3(cos(ac) * span_c, yc + 0.09 * (1.0 - 0.35 * tw), sin(ac) * span_c)
+				_nh_add_limb(sb, p0c, p1c, 0.032 * (1.0 - 0.55 * tw), 0.008, 4, 2, Vector3(0.0, 0.015, 0.0), 0.80, 0.30, 0.0)
+				var bdir_c := (p1c - p0c + Vector3(0.0, 0.36, 0.0)).normalized()
+				_nh_add_leaf_spray(sl, p0c.lerp(p1c, 0.48), bdir_c, 0.36 * (1.0 - 0.22 * tw), 0.34 * (1.0 - 0.20 * tw), 3, 0.44, 0.04, wc * 17 + mc)
+		for ap_c: int in range(4):
+			var aac: float = TAU * float(ap_c) / 4.0 + 0.4
+			_nh_add_leaf_spray(sl, Vector3(0.0, 0.89, 0.0), Vector3(cos(aac) * 0.30, 0.95, sin(aac) * 0.30).normalized(), 0.22, 0.24, 2, 0.24, 0.02, 401 + ap_c)
+
+	elif kind in ["conifer_vet", "conifer_mat", "larch"]:
+		var is_vet: bool = (kind == "conifer_vet")
+		var is_larch: bool = (kind == "larch")
+		var r_base: float = 0.068 if is_vet else (0.046 if is_larch else 0.052)
+		var butt: float = 0.28 if is_vet else 0.16
+		var lean := Vector3(rng.randf_range(-0.03, 0.03), 0.0, rng.randf_range(-0.03, 0.03))
+		_nh_add_limb(sb, Vector3(0.0, -0.05, 0.0), Vector3(lean.x, 0.95, lean.z), r_base, 0.010, 7, 5, lean * 0.5, 1.0, 0.48, butt)
+		var whorls: int = 10 if is_vet else 8
+		for w: int in range(whorls):
+			var tw2: float = float(w) / float(whorls - 1)
+			var y: float = lerpf(0.22 if is_vet else 0.18, 0.91, tw2)
+			var span: float = lerpf(0.46, 0.11, pow(tw2, 0.84))
+			var n_arm: int = 5 if w < whorls - 2 else 4
+			for m: int in range(n_arm):
+				var a2: float = float(w) * 1.07 + TAU * float(m) / float(n_arm)
+				var p0_2 := Vector3(lean.x * y, y, lean.z * y)
+				var droop_y: float = -0.045 + 0.07 * tw2 if not is_larch else -0.02 + 0.08 * tw2
+				var p1_2 := p0_2 + Vector3(cos(a2) * span, droop_y, sin(a2) * span)
+				var b_dir := (p1_2 - p0_2).normalized()
+				_nh_add_limb(sb, p0_2, p1_2, r_base * 0.32 * (1.0 - 0.52 * tw2), 0.006, 4, 2, Vector3(0.0, -0.02, 0.0), 0.76, 0.22, 0.0)
+				for sp_i: int in range(3):
+					var ts: float = lerpf(0.22, 0.84, float(sp_i) / 2.0)
+					var sp_pos := p0_2.lerp(p1_2, ts)
+					var sp_w: float = lerpf(0.32, 0.20, tw2) * (1.0 - 0.12 * float(sp_i))
+					var sp_h: float = lerpf(0.34, 0.19, tw2) * (0.96 - 0.10 * float(sp_i))
+					var lat_yaw: float = (float(sp_i % 2) - 0.5) * 0.28
+					var s_dir := (b_dir.rotated(Vector3.UP, lat_yaw) + Vector3(0.0, 0.06 + 0.12 * tw2, 0.0)).normalized()
+					_nh_add_leaf_spray(sl, sp_pos, s_dir, sp_w, sp_h, 2, 0.28, 0.16 if not is_larch else 0.12, w * 19 + m * 3 + sp_i)
+		for ap: int in range(4):
+			var aa: float = TAU * float(ap) / 4.0 + 0.35
+			_nh_add_leaf_spray(sl, Vector3(lean.x, 0.92, lean.z), Vector3(cos(aa) * 0.40, 0.92, sin(aa) * 0.40).normalized(), 0.19, 0.21, 2, 0.20, 0.05, 301 + ap)
+
+	else:
+		# Forked Broadleaf (`Silver Birch` & `Blossoming Mountain Cherry`): sculpted trunk + spreading boughs + full cupped sprays!
+		var fork_y: float = 0.38
+		var bow_t := Vector3(0.02, 0.0, -0.015)
+		var p_fork := Vector3(bow_t.x, fork_y, bow_t.z)
+		_nh_add_limb(sb, Vector3(0.0, -0.05, 0.0), p_fork, 0.056, 0.038, 7, 3, bow_t * 0.6, 1.0, 0.86, 0.22)
+		var n_limbs: int = 7
+		for b2: int in range(n_limbs):
+			var ab: float = float(b2) * 2.39996 + 0.25
+			var elev: float = rng.randf_range(0.60, 0.80)
+			var span_b: float = rng.randf_range(0.22, 0.34)
+			var p_end := Vector3(cos(ab) * span_b + bow_t.x, elev, sin(ab) * span_b + bow_t.z)
+			_nh_add_limb(sb, p_fork, p_end, 0.025, 0.006, 5, 3, Vector3(cos(ab) * 0.03, 0.04, sin(ab) * 0.03), 0.86, 0.42, 0.0)
+			for s: int in range(3):
+				var t_s: float = 0.56 + 0.22 * float(s)
+				var sp_p := p_fork.lerp(p_end, t_s) + Vector3(cos(ab + float(s) * 0.7) * 0.04, 0.03, sin(ab + float(s) * 0.7) * 0.04)
+				var out_d := (sp_p - Vector3(bow_t.x, fork_y * 0.85, bow_t.z) + Vector3(0.0, 0.28, 0.0)).normalized()
+				_nh_add_leaf_spray(sl, sp_p, out_d, 0.42, 0.38, 3, 0.56, 0.16, b2 * 29 + s)
+		_nh_add_leaf_spray(sl, Vector3(bow_t.x, 0.83, bow_t.z), Vector3(0.0, 1.0, 0.0), 0.44, 0.38, 3, 0.52, 0.08, 503)
+
+	sb.generate_normals()
+	sl.generate_normals()
+	return [sb.commit(), sl.commit()]
+
+
+static func _build_nh_understory_pair(ut: String) -> Array:
+	var sb := SurfaceTool.new()
+	sb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sl := SurfaceTool.new()
+	sl.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_b := false
+	var has_l := false
+
+	if ut in ["fern", "lady"]:
+		has_l = true
+		var n_fr: int = 9
+		for f: int in range(n_fr):
+			var a: float = TAU * float(f) / float(n_fr) + (0.18 if (f & 1) == 1 else 0.0)
+			var pitch: float = (0.34 if ut == "fern" else 0.48) + 0.22 * float(f % 3)
+			_nh_add_leaf_spray(sl, Vector3(0.0, 0.03, 0.0), Vector3(cos(a), pitch, sin(a)).normalized(), 0.30, 0.54, 2, 0.26, 0.32, f * 13)
+	elif ut == "shrub":
+		has_b = true; has_l = true
+		for b: int in range(5):
+			var a2: float = TAU * float(b) / 5.0 + 0.3
+			var p1 := Vector3(cos(a2) * 0.34, 0.58 + 0.10 * float(b % 2), sin(a2) * 0.34)
+			_nh_add_limb(sb, Vector3(0.0, -0.04, 0.0), p1, 0.028, 0.009, 4, 2, Vector3(cos(a2) * 0.04, 0.03, sin(a2) * 0.04), 0.90, 0.28, 0.0)
+			_nh_add_leaf_spray(sl, p1 * 0.86, (p1 + Vector3(0.0, 0.32, 0.0)).normalized(), 0.38, 0.34, 3, 0.54, 0.14, b * 17)
+	elif ut == "spike":
+		has_l = true
+		for s_i: int in range(6):
+			var aspk: float = TAU * float(s_i) / 6.0 + 0.25
+			var r_s: float = 0.08 + 0.10 * float(s_i % 3)
+			_nh_add_leaf_spray(sl, Vector3(cos(aspk) * r_s, 0.02, sin(aspk) * r_s), Vector3(cos(aspk) * 0.20, 0.98, sin(aspk) * 0.20).normalized(), 0.26, 0.72, 2, 0.38, 0.04, s_i * 19)
+	else: # log
+		has_b = true; has_l = true
+		_nh_add_limb(sb, Vector3(-0.48, 0.08, -0.04), Vector3(0.48, 0.06, 0.05), 0.11, 0.075, 7, 3, Vector3(0.0, 0.02, 0.02), 1.0, 1.0, 0.0)
+		for fl: int in range(3):
+			var xl: float = -0.22 + 0.22 * float(fl)
+			_nh_add_leaf_spray(sl, Vector3(xl, 0.15, 0.0), Vector3(0.15 * float(fl - 1), 0.85, 0.35).normalized(), 0.22, 0.28, 2, 0.42, 0.22, fl * 11)
+
+	var mb: ArrayMesh = null
+	var ml: ArrayMesh = null
+	if has_b:
+		sb.generate_normals()
+		mb = sb.commit()
+	if has_l:
+		sl.generate_normals()
+		ml = sl.commit()
+	return [mb, ml]
+
+
+static func _nh_add_limb(
+		st: SurfaceTool, p0: Vector3, p1: Vector3, r0: float, r1: float,
+		sides: int, segs: int, bow: Vector3, stiff0: float, stiff1: float,
+		buttress: float = 0.0, shade_base: float = 0.72) -> void:
+	var dir_main: Vector3 = p1 - p0
+	var len_m: float = maxf(dir_main.length(), 1e-4)
+	var axis: Vector3 = dir_main / len_m
+	var ref: Vector3 = Vector3.RIGHT if absf(axis.y) > 0.92 else Vector3.UP
+	var u: Vector3 = axis.cross(ref).normalized()
+	var v: Vector3 = axis.cross(u).normalized()
+	var rings: Array = []
+	var uvs_y: Array[float] = []
+	var stiffs: Array[float] = []
+	var shades: Array[float] = []
+	for i: int in range(segs + 1):
+		var t: float = float(i) / float(segs)
+		var ctr: Vector3 = p0.lerp(p1, t) + bow * (4.0 * t * (1.0 - t))
+		var rad: float = lerpf(r0, r1, pow(t, 0.82))
+		var ring: Array[Vector3] = []
+		for s: int in range(sides):
+			var ang: float = TAU * float(s) / float(sides)
+			var fl: float = 1.0
+			if buttress > 0.01 and t < 0.38:
+				var bt: float = 1.0 - t / 0.38
+				fl += buttress * bt * bt * maxf(0.0, cos(ang * 5.0))
+			ring.append(ctr + (u * cos(ang) + v * sin(ang)) * (rad * fl))
+		rings.append(ring)
+		uvs_y.append(t * len_m * 2.2)
+		var coupled_give: float = smoothstep(0.18, 0.65, ctr.y) * clampf(ctr.y, 0.0, 0.95) * (1.0 - lerpf(stiff0, stiff1, t) * 0.55)
+		stiffs.append(clampf(1.0 - coupled_give, 0.0, 1.0))
+		shades.append(lerpf(shade_base, 1.0, smoothstep(0.0, 0.45, t)))
+	var coupled_phase: float = -1.0
+
+	for i: int in range(segs):
+		var ra: Array = rings[i]
+		var rb: Array = rings[i + 1]
+		var c0 := Color(shades[i], shades[i], shades[i])
+		var c1 := Color(shades[i + 1], shades[i + 1], shades[i + 1])
+		for s: int in range(sides):
+			var ns: int = (s + 1) % sides
+			var u0: float = float(s) / float(sides) * 2.0
+			var u1: float = float(s + 1) / float(sides) * 2.0
+			var p00: Vector3 = ra[s]; var p10: Vector3 = ra[ns]
+			var p01: Vector3 = rb[s]; var p11: Vector3 = rb[ns]
+			var mid_ang: float = (float(s) + 0.5) / float(sides) * TAU
+			var ctr_m: Vector3 = 0.25 * (p00 + p10 + p01 + p11) - ((u * cos(mid_ang) + v * sin(mid_ang)) * maxf(r0, r1))
+			var fn: Vector3 = (p00 - p11).cross(p00 - p10)
+			if fn.dot(0.333 * (p00 + p10 + p11) - ctr_m) < 0.0:
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p11)
+				st.set_color(c0); st.set_uv(Vector2(u1, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p10)
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u0, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p01)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p11)
+			else:
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p00)
+				st.set_color(c0); st.set_uv(Vector2(u1, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p10)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p11)
+				st.set_color(c0); st.set_uv(Vector2(u0, uvs_y[i])); st.set_uv2(Vector2(stiffs[i], coupled_phase)); st.add_vertex(p00)
+				st.set_color(c1); st.set_uv(Vector2(u1, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p11)
+				st.set_color(c1); st.set_uv(Vector2(u0, uvs_y[i + 1])); st.set_uv2(Vector2(stiffs[i + 1], coupled_phase)); st.add_vertex(p01)
+
+
+static func _nh_add_leaf_spray(
+		st: SurfaceTool, pivot: Vector3, out_dir: Vector3, card_w: float, card_h: float,
+		n_cards: int, spread_rad: float, droop: float, seed_i: int) -> void:
+	var dir: Vector3 = (out_dir.normalized() + Vector3(0.0, -droop, 0.0)).normalized()
+	var sky_bias := Vector3.UP
+	var face_n: Vector3 = sky_bias - dir * sky_bias.dot(dir)
+	if face_n.length_squared() < 1e-5:
+		face_n = Vector3.RIGHT - dir * dir.x
+	face_n = face_n.normalized()
+	var side_x: Vector3 = dir.cross(face_n).normalized()
+	var basis := Basis(side_x, dir, face_n)
+
+	for k: int in range(n_cards):
+		var f: float = 0.0 if n_cards == 1 else (float(k) / float(n_cards - 1) - 0.5) * 2.0
+		var fan_a: float = -f * spread_rad
+		var cup_a: float = 0.24 * (-1.0 if (k % 2 == 1) else 1.0) * (0.0 if n_cards == 1 else 1.0)
+		var roll_a: float = (fmod(float(seed_i * 17 + k * 31) * 0.137, 1.0) - 0.5) * 0.34
+		var c_bas: Basis = basis * Basis(Vector3.FORWARD, fan_a) * Basis(Vector3.RIGHT, cup_a) * Basis(Vector3.UP, roll_a)
+		var hw: float = card_w * 0.5
+		var bend: float = card_h * 0.20
+		var p_b0: Vector3 = pivot + c_bas * Vector3(-hw, -0.02 * card_h, 0.0)
+		var p_b1: Vector3 = pivot + c_bas * Vector3( hw, -0.02 * card_h, 0.0)
+		var p_m0: Vector3 = pivot + c_bas * Vector3(-hw * 1.04, 0.52 * card_h, bend * 0.32)
+		var p_m1: Vector3 = pivot + c_bas * Vector3( hw * 1.04, 0.52 * card_h, bend * 0.32)
+		var p_t0: Vector3 = pivot + c_bas * Vector3(-hw * 0.82, card_h, bend)
+		var p_t1: Vector3 = pivot + c_bas * Vector3( hw * 0.82, card_h, bend)
+		var nrm: Vector3 = (c_bas.z + Vector3(0.0, 0.45, 0.0)).normalized()
+		var c_root := Color(0.74, 0.76, 0.72)
+		var c_mid := Color(0.94, 0.96, 0.92)
+		var c_tip := Color(1.08, 1.08, 1.02)
+
+		st.set_normal(nrm)
+		st.set_color(c_root); st.set_uv(Vector2(0.0, 0.02)); st.add_vertex(p_b0)
+		st.set_color(c_root); st.set_uv(Vector2(1.0, 0.02)); st.add_vertex(p_b1)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+
+		st.set_color(c_root); st.set_uv(Vector2(0.0, 0.02)); st.add_vertex(p_b0)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+		st.set_color(c_mid);  st.set_uv(Vector2(1.0, 0.52)); st.add_vertex(p_m1)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.92, 0.98)); st.add_vertex(p_t1)
+
+		st.set_color(c_mid);  st.set_uv(Vector2(0.0, 0.52)); st.add_vertex(p_m0)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.92, 0.98)); st.add_vertex(p_t1)
+		st.set_color(c_tip);  st.set_uv(Vector2(0.08, 0.98)); st.add_vertex(p_t0)
+
+
+static func _spawn_mmi_colored(
+		parent: Node3D, node_name: String, mesh: Mesh, mat: Material,
+		xfs: Array[Transform3D], cols: PackedColorArray, cast_sh: bool = false, vis_end: float = 240.0) -> MultiMeshInstance3D:
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = mesh
-	mm.instance_count = xfs.size()
-	for i: int in xfs.size():
+	var count: int = mini(xfs.size(), cols.size())
+	mm.instance_count = count
+	for i: int in count:
 		mm.set_instance_transform(i, xfs[i])
 		mm.set_instance_color(i, cols[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.material_override = mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		mmi.visibility_range_end = vis_end
+		mmi.visibility_range_end_margin = 20.0
 	parent.add_child(mmi)
-
-
-static func _build_tree_trunk_mesh(h_scale: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs: int = 7
-	var h: float = 5.4 * h_scale
-	var r0: float = 0.36
-	var r1: float = 0.12
-	for i: int in range(segs):
-		var a0: float = TAU * float(i) / float(segs)
-		var a1: float = TAU * float(i + 1) / float(segs)
-		var p00 := Vector3(cos(a0) * r0, 0.0, sin(a0) * r0)
-		var p01 := Vector3(cos(a1) * r0, 0.0, sin(a1) * r0)
-		var p10 := Vector3(cos(a0) * r1, h, sin(a0) * r1)
-		var p11 := Vector3(cos(a1) * r1, h, sin(a1) * r1)
-		var nm := Vector3(cos((a0 + a1) * 0.5), 0.1, sin((a0 + a1) * 0.5)).normalized()
-		for it: Array in [[p00, Vector2(0.0, 0.0)], [p10, Vector2(0.0, 2.0)], [p11, Vector2(1.0, 2.0)], [p00, Vector2(0.0, 0.0)], [p11, Vector2(1.0, 2.0)], [p01, Vector2(1.0, 0.0)]]:
-			st.set_normal(nm)
-			st.set_color(Color.WHITE)
-			st.set_uv(it[1] as Vector2)
-			st.add_vertex(it[0] as Vector3)
-	return st.commit()
-
-
-static func _build_tree_crown_mesh(tiers: int, base_r: float, crown_h: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for t: int in range(tiers):
-		var tf: float = float(t) / float(maxi(1, tiers))
-		var y_b: float = 2.6 + tf * (crown_h * 0.65)
-		var rad: float = base_r * lerpf(1.0, 0.52, tf)
-		var ch: float = crown_h * 0.52
-		var planes: int = 5
-		for pi: int in range(planes):
-			var ang: float = PI * float(pi) / float(planes) + float(t) * 0.55
-			var rx := Vector3(cos(ang) * rad, 0.0, sin(ang) * rad)
-			var p00: Vector3 = Vector3(0.0, y_b, 0.0) - rx
-			var p01: Vector3 = Vector3(0.0, y_b, 0.0) + rx
-			var p10: Vector3 = Vector3(0.0, y_b + ch, 0.0) - rx * 0.35
-			var p11: Vector3 = Vector3(0.0, y_b + ch, 0.0) + rx * 0.35
-			var nm := Vector3(-sin(ang), 0.55, cos(ang)).normalized()
-			for it: Array in [[p00, Vector2(0.0, 1.0)], [p10, Vector2(0.15, 0.0)], [p11, Vector2(0.85, 0.0)], [p00, Vector2(0.0, 1.0)], [p11, Vector2(0.85, 0.0)], [p01, Vector2(1.0, 1.0)]]:
-				st.set_normal(nm)
-				st.set_color(Color.WHITE)
-				st.set_uv(it[1] as Vector2)
-				st.add_vertex(it[0] as Vector3)
-	return st.commit()
-
-
-static func _build_cypress_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var h: float = 9.2
-	var planes: int = 6
-	for pi: int in range(planes):
-		var ang: float = PI * float(pi) / float(planes)
-		var rx := Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.15)
-		var p00: Vector3 = Vector3(0.0, 0.4, 0.0) - rx
-		var p01: Vector3 = Vector3(0.0, 0.4, 0.0) + rx
-		var p_top := Vector3(0.0, h, 0.0)
-		var nm := Vector3(-sin(ang), 0.35, cos(ang)).normalized()
-		for it: Array in [[p00, Vector2(0.0, 1.0)], [p_top, Vector2(0.5, 0.0)], [p01, Vector2(1.0, 1.0)]]:
-			st.set_normal(nm)
-			st.set_color(Color.WHITE)
-			st.set_uv(it[1] as Vector2)
-			st.add_vertex(it[0] as Vector3)
-	return st.commit()
-
-
-static func _build_fern_clump_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var fronds: int = 6
-	for fi: int in range(fronds):
-		var ang: float = TAU * float(fi) / float(fronds)
-		var fwd := Vector3(cos(ang), 0.52, sin(ang)).normalized()
-		var sde := Vector3(-sin(ang), 0.0, cos(ang)) * 0.55
-		var p0: Vector3 = -sde * 0.4
-		var p1: Vector3 = sde * 0.4
-		var p2: Vector3 = fwd * 1.45 - sde
-		var p3: Vector3 = fwd * 1.45 + sde
-		for it: Array in [[p0, Vector2(0.2, 1.0)], [p2, Vector2(0.0, 0.0)], [p3, Vector2(1.0, 0.0)], [p0, Vector2(0.2, 1.0)], [p3, Vector2(1.0, 0.0)], [p1, Vector2(0.8, 1.0)]]:
-			st.set_normal(Vector3.UP)
-			st.set_color(Color.WHITE)
-			st.set_uv(it[1] as Vector2)
-			st.add_vertex(it[0] as Vector3)
-	return st.commit()
-
-
-static func _build_grass_tuft_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var blades: int = 5
-	for bi: int in range(blades):
-		var ang: float = TAU * float(bi) / float(blades) + 0.3
-		var off := Vector3(cos(ang) * 0.22, 0.0, sin(ang) * 0.22)
-		var lean := Vector3(cos(ang) * 0.28, 0.68, sin(ang) * 0.28)
-		var tang := Vector3(-sin(ang) * 0.06, 0.0, cos(ang) * 0.06)
-		var b0: Vector3 = off - tang
-		var b1: Vector3 = off + tang
-		var b_tip: Vector3 = off + lean
-		st.set_normal(Vector3.UP)
-		st.set_color(Color(0.75, 0.75, 0.75, 1.0))
-		st.add_vertex(b0)
-		st.set_normal(Vector3.UP)
-		st.set_color(Color(1.15, 1.22, 1.0, 1.0))
-		st.add_vertex(b_tip)
-		st.set_normal(Vector3.UP)
-		st.set_color(Color(0.75, 0.75, 0.75, 1.0))
-		st.add_vertex(b1)
-	return st.commit()
+	return mmi
