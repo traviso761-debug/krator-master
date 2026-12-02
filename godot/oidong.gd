@@ -26,6 +26,9 @@ const ValleyMonasteryEcon := preload("res://oidong/ov_monastery_econ.gd")
 const ValleyMonasteryAffairs := preload("res://oidong/ov_monastery_affairs.gd")
 const ValleyMonasteryOps := preload("res://oidong/ov_monastery_ops.gd")
 const ValleyMonasteryCham := preload("res://oidong/ov_monastery_cham.gd")
+const ValleyMonasteryHud := preload("res://oidong/ov_monastery_hud.gd")
+const ValleyMonasteryInteract := preload("res://oidong/ov_monastery_interact.gd")
+const ValleyMonasteryAudio := preload("res://oidong/ov_monastery_audio.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -51,6 +54,9 @@ var monastery_econ: Node3D = null     # oidong/ov_monastery_econ.gd: double-entr
 var monastery_affairs: Node3D = null  # oidong/ov_monastery_affairs.gd: worship, study, training, diplomacy & Order affairs
 var monastery_ops: Node3D = null      # oidong/ov_monastery_ops.gd: Radio Room, Global Operations, Qiblai/Prismatic Orders & Shingkha Geomancers' Lodge
 var monastery_cham: Node3D = null     # oidong/ov_monastery_cham.gd: Annual Masked Cham Dance of the Cataclysm (pilgrimage festival)
+var monastery_hud: CanvasLayer = null # oidong/ov_monastery_hud.gd: Order Operations & Chronicle drawer [M] + fast-travel
+var monastery_interact: RefCounted = null # oidong/ov_monastery_interact.gd: World-space [E] proximity interactions
+var monastery_audio: RefCounted = null    # oidong/ov_monastery_audio.gd: Procedural monastery bells, Vault hum, anomaly chime & Cham drum
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
@@ -455,6 +461,10 @@ func _setup_sim() -> void:
 	if mch.call("setup", monastery, monastery_econ, monastery_affairs, OS.get_cmdline_user_args().has("--cham-festival")):
 		monastery_cham = mch
 		metrics["monastery_cham"] = mch.get("metrics")
+	monastery_audio = ValleyMonasteryAudio.new()
+	monastery_audio.call("setup", town_root, monastery)
+	if monastery_interact != null:
+		monastery_interact.call("setup", self, monastery_hud)
 
 
 ## Live gameplay/debug hook to break or restore the Procrastinator (unfreezes/re-freezes hostile extraplanar NPCs & alerts Operations)
@@ -524,6 +534,13 @@ func _setup_hud() -> void:
 	add_child(host)
 	host.setup(self)
 	host.set_chrome(not _cli_hide_ui)
+	if monastery != null:
+		monastery_hud = ValleyMonasteryHud.new()
+		monastery_hud.name = "MonasteryHud"
+		add_child(monastery_hud)
+		monastery_hud.call("setup", self, not _cli_hide_ui)
+		monastery_interact = ValleyMonasteryInteract.new()
+		monastery_interact.call("setup", self, monastery_hud)
 
 
 func _apply_initial_view() -> void:
@@ -740,6 +757,13 @@ func _process(dt: float) -> void:
 		monastery_ops.call("step", dt, 0, float(sky.hour))
 	if monastery_cham != null and sky != null:
 		monastery_cham.call("step", dt, 0, float(sky.hour))
+	if monastery_hud != null:
+		monastery_hud.call("step", dt)
+	if monastery_interact != null and cp_m.x != INF:
+		var actor_pos := (walker as Node3D).global_position if (walker is Node3D and str(get("mode")) != "fly") else cp_m
+		monastery_interact.call("update", actor_pos)
+	if monastery_audio != null:
+		monastery_audio.call("step", dt, monastery, monastery_affairs, monastery_cham)
 	if cam == null:
 		return
 	var cp := cam.global_position
@@ -752,3 +776,14 @@ func _process(dt: float) -> void:
 	if air != null and sky != null:
 		var wx_d: Dictionary = W if A != null and bool(A.get("weather_on")) else sky.weather
 		air.call("update", sky.env, sky.sun, sky.state, float(sky.hour), wx_d, null, cp, dt, height_at(cp.x, cp.z))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super._unhandled_input(event)
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k == KEY_M and monastery_hud != null:
+			monastery_hud.call("toggle_panel")
+		elif k == KEY_E and monastery_interact != null and str(get("mode")) != "fly":
+			var actor_pos := (walker as Node3D).global_position if walker is Node3D else (cam.global_position if cam != null else Vector3.ZERO)
+			monastery_interact.call("interact", actor_pos)

@@ -202,6 +202,43 @@ func _physics_process(_dt: float) -> bool:
 				float(rep3["max_residual"]), float(rep3["treasury_residual"])],
 				float(rep3["max_residual"]) < 1e-4 and float(rep3["treasury_residual"]) < 1e-4)
 
+	# M10: Monastery HUD, Fast-Travel Landmarks, Proximity [E] Interactions & Procedural Audio Cues
+	var mo: RefCounted = scene.get("monastery")
+	var mhud: CanvasLayer = scene.get("monastery_hud")
+	var minteract: RefCounted = scene.get("monastery_interact")
+	var maudio: RefCounted = scene.get("monastery_audio")
+	ok("M10: MonasteryHud, Interact & Audio present", mhud != null and minteract != null and maudio != null)
+	if mhud != null:
+		var snap: Dictionary = mhud.call("get_telemetry_snapshot")
+		var lm_ok := true
+		for lk: String in (snap["landmarks"] as Array):
+			var wp: Vector3 = mhud.call("landmark_world_pos", lk)
+			if wp == Vector3.ZERO:
+				lm_ok = false
+		ok("M10: HUD telemetry & 5 fast-travel landmarks valid (landmarks=%d, pilgrims=%d)" % [
+			(snap["landmarks"] as Array).size(), int(snap.get("pilgrims", 0))],
+			(snap["landmarks"] as Array).size() == 5 and lm_ok)
+	if minteract != null:
+		var st_arr: Array = minteract.get("stations")
+		var map_pos: Vector3 = mo.call("to_world", Vector3(72.0, 49.0, 124.5))
+		var r_map: Dictionary = minteract.call("interact", map_pos)
+		var sh_h: float = float(scene.call("height_at", 96.0, 896.0))
+		var r_sh: Dictionary = minteract.call("interact", Vector3(96.0, sh_h + 1.0, 896.0))
+		var v_pos: Vector3 = mo.call("to_world", Vector3(0.0, -61.5, 118.0))
+		var r_brk: Dictionary = minteract.call("interact", v_pos)
+		if maudio != null:
+			maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
+		var r_res: Dictionary = minteract.call("interact", v_pos)
+		ok("M10: 6 proximity [E] stations interact cleanly (stations=%d, map=%s, shingkha=%s, vault_toggle=%s)" % [
+			st_arr.size(), str(r_map["ok"]), str(r_sh["ok"]), str(r_brk["ok"] and r_res["ok"])],
+			st_arr.size() == 6 and bool(r_map["ok"]) and bool(r_sh["ok"]) and bool(r_brk["ok"]) and bool(r_res["ok"]))
+	if maudio != null:
+		maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
+		var ast: Dictionary = maudio.get("stats")
+		ok("M10: procedural monastery audio cues fire (bells=%d, chimes=%d, cham_drums=%d, vault_hum=%s)" % [
+			int(ast.get("bell_cues", 0)), int(ast.get("chime_cues", 0)), int(ast.get("cham_drum_cues", 0)), str(ast.get("vault_hum_active", false))],
+			int(ast.get("bell_cues", 0)) >= 1 and int(ast.get("chime_cues", 0)) >= 1 and int(ast.get("cham_drum_cues", 0)) >= 1 and bool(ast.get("vault_hum_active", false)))
+
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

@@ -225,7 +225,7 @@ static func _get_sliced(b: Dictionary, it: Dictionary, skeleton: Skeleton3D) -> 
 	var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]; var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var norms = arrays[Mesh.ARRAY_NORMAL]; var uvs = arrays[Mesh.ARRAY_TEX_UV]
 	var n_tris := ix.size() / 3; var nb_shapes := orig_mesh.get_blend_shape_count()
-	var all_bs := orig_mesh.surface_get_blend_shape_arrays(0) if nb_shapes > 0 else []
+	var all_bs: Array = orig_mesh.surface_get_blend_shape_arrays(0) if nb_shapes > 0 else []
 	var kx_mesh := ArrayMesh.new(); kx_mesh.blend_shape_mode = orig_mesh.blend_shape_mode
 	for s in nb_shapes:
 		kx_mesh.add_blend_shape(orig_mesh.get_blend_shape_name(s))
