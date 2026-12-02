@@ -296,6 +296,8 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 	var ai := KCombatAI.new().setup(br, c, side, String(c.spec["style"]), c.who)
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
 	var f := {"member": c, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
+	if c.crew != null:
+		f["crew"] = c.crew
 	fighters.append(f)
 	by_member[c] = f
 	by_brain[br] = f
@@ -303,7 +305,171 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 		bodies.append(c)
 	if side == "foe" and not foes.has(c):
 		foes.append(c)
+	_power(f)
 	return f
+
+
+# ---------------------------------------------------------------------------
+# a walker's crew (krator/combat/kmech_crew.gd): who climbs on, who drives it, what reaches them
+# ---------------------------------------------------------------------------
+
+## the chance a blow that lands on a walker reaches whoever sits in an open seat or stands on its galleries (an enclosed
+## cab, a sealed chest: the smaller one)
+const CREW_HIT_OPEN := 0.3
+const CREW_HIT_ENCLOSED := 0.06
+const CREW_HIT_SHARE := 0.6     # of the blow's damage
+
+var _boarding: Dictionary = {}  # member -> {mech, seat}: walking to its board spot
+
+
+## `m` climbs into a seat of the walker `c` now (it must be beside it, or it is a start of the fight): "" if no seat.
+## A fighter aboard is not fought by anyone and does not fight; a pilot aboard who can act makes the walker work
+func board(m: Node3D, c: KCombatCreature, seat_id: String = "") -> String:
+	if c == null or c.crew == null:
+		return ""
+	if _boarding.has(m):
+		_boarding.erase(m)
+		m.set("manual", false)
+	var id := c.crew.board(m, seat_id)
+	if id == "":
+		return ""
+	var f: Dictionary = by_member.get(m, {})
+	if not f.is_empty():
+		f["aboard"] = c
+		_forget(f)
+	var cf: Dictionary = by_member.get(c, {})
+	if not cf.is_empty():
+		_power(cf)
+	said.emit("%s climbs into the %s's %s" % [str(m.get("who")), c.who, "seat" if String(c.crew.seat(id)["role"]) == "pilot" else "post"])
+	return id
+
+
+## these members walk to the walker's board spot and climb in (the first free seat, a pilot's first)
+func order_board(who: Array, c: KCombatCreature) -> int:
+	var n := 0
+	for m_v: Variant in who:
+		var m := m_v as Node3D
+		if c == null or c.crew == null or not c.crew.seat_of(m).is_empty():
+			continue
+		_boarding[m] = {"mech": c}
+		m.set("manual", true)                    # (it makes for the walker, not for a foe, until it is in)
+		var f: Dictionary = by_member.get(m, {})
+		if not f.is_empty():
+			(f["ai"] as KCombatAI).no_orders()
+		m.call("go_to", [c.crew.board_spot()])
+		n += 1
+	return n
+
+
+## `m` climbs down from the walker it is aboard (a fallen one is laid beside it: the seat is free for another)
+func unboard(m: Node3D) -> bool:
+	var c := m.get_meta("krator_aboard") as KCombatCreature if m.has_meta("krator_aboard") else null
+	if c == null or c.crew == null:
+		return false
+	var f: Dictionary = by_member.get(m, {})
+	var fallen := not f.is_empty() and (f["ai"] as KCombatAI).out
+	c.crew.leave(m, c.get_parent(), fallen)
+	if not f.is_empty():
+		f.erase("aboard")
+		if fallen:
+			m.rotation = Vector3(0.0, m.rotation.y, 0.0)
+			# (it lies where it was laid; its fall clip, played once)
+			var fg := m.get("fig") as KCharFigure
+			if fg != null and fg.player.has_animation("knock_down"):
+				fg.play("knock_down")
+				fg.player.get_animation("knock_down").loop_mode = Animation.LOOP_NONE
+	var cf: Dictionary = by_member.get(c, {})
+	if not cf.is_empty():
+		_power(cf)
+	return true
+
+
+## a pilot who can drive: alive, not out, able to act (not paralysed, not in stasis)
+func can_pilot(p: Node3D) -> bool:
+	var f: Dictionary = by_member.get(p, {})
+	if f.is_empty():
+		return is_instance_valid(p)                 # (a person not in the fight: an NPC driver, standing in it)
+	var st := f["stats"] as KCombatStats
+	return not (f["ai"] as KCombatAI).out and not st.is_incapacitated() and not st.status.cannot_act()
+
+
+## a walker's fighter brought up to whether a pilot drives it: without one it stands dead (no orders, no strikes, no
+## guard), and is still there to be struck
+func _power(f: Dictionary) -> void:
+	var cr := f.get("crew") as KMechCrew
+	if cr == null or not cr.has_pilot_seat():
+		return
+	var c := f["member"] as KCombatCreature
+	var was := c.powered
+	c.powered = cr.can_drive(Callable(self, "can_pilot"))
+	if was and not c.powered:
+		var br := f["brain"] as KCombatBrain
+		br._disable_all_hitboxes()
+		br.active_attack_link = {}
+		if br.state != KCombatBrain.State.IDLE and br.state != KCombatBrain.State.DOWNED:
+			br._return_to_idle_or_buffer()
+		for ex_v: Variant in director._exchanges:
+			var ex: Dictionary = ex_v
+			if ex["attacker"] == br and not bool(ex["contacted"]):
+				ex["done"] = true
+		(f["ai"] as KCombatAI).no_orders()
+		c.set("activity", "No pilot")
+		if not (f["ai"] as KCombatAI).out:
+			said.emit("%s stands dead: no one at its levers" % c.who)
+	elif not was and c.powered:
+		c.set("activity", "Idle")
+		said.emit("%s moves again" % c.who)
+
+
+## a fighter that has gone aboard is no one's target and no one's order
+func _forget(f: Dictionary) -> void:
+	for o_v: Variant in fighters:
+		var o := (o_v as Dictionary)["ai"] as KCombatAI
+		if o.target == f["ai"]:
+			o.target = null
+		if o.ordered == f["ai"]:
+			o.ordered = null
+	var br := f["brain"] as KCombatBrain
+	for ex_v: Variant in director._exchanges:
+		var ex: Dictionary = ex_v
+		if (ex["attacker"] == br or ex["defender"] == br) and not bool(ex["contacted"]):
+			ex["done"] = true
+	director.release_all_slots_for(br)
+	(f["ai"] as KCombatAI).no_orders()
+	var m := f["member"] as Node3D
+	m.set("activity", "Aboard")
+	if m.has_node("FoeRing"):
+		(m.get_node("FoeRing") as Node3D).visible = false
+
+
+## a blow that landed on a walker may reach the one in an open seat (or, rarely, in a cab): a share of it on their chest
+## or head. Who it reaches is chosen by the exchange's count, so a fight replays the same
+func _crew_hit(f: Dictionary, ex: Dictionary, report: Dictionary) -> void:
+	var cr := f.get("crew") as KMechCrew
+	if cr == null or not (report.get("limb_report") is Dictionary):
+		return
+	var dmg := float((report["limb_report"] as Dictionary).get("damage", 0.0))
+	if dmg <= 0.0:
+		return
+	var on: Array = []
+	for s_v: Variant in cr.seats:
+		var s: Dictionary = s_v
+		if s["person"] != null and by_member.has(s["person"]) and not ((by_member[s["person"]] as Dictionary)["ai"] as KCombatAI).out:
+			on.append(s)
+	if on.is_empty():
+		return
+	var h := absi(hash([exchanges, (f["member"] as Node3D).name]))
+	var s0: Dictionary = on[h % on.size()]
+	var p := float((h / 7) % 1000) / 1000.0
+	if p >= (CREW_HIT_ENCLOSED if bool(s0["enclosed"]) else CREW_HIT_OPEN):
+		return
+	var pf: Dictionary = by_member[s0["person"]]
+	var zone := "head" if (h / 13) % 3 == 0 else "chest"
+	var st := pf["stats"] as KCombatStats
+	st.apply_limb_damage(zone, dmg * CREW_HIT_SHARE, "blunt", true)
+	said.emit("The blow reaches %s in the %s" % [str((s0["person"] as Node3D).get("who")), (f["member"] as Node3D).get("who")])
+	if st.is_incapacitated():
+		_down(pf, by_brain.get(ex.get("attacker"), {}), zone)
 
 
 ## a fighter let go (the fight is done with it): its brain and what the brain hung on its skeleton are taken off, and
@@ -398,8 +564,32 @@ func standing(side: String) -> Array:
 	for f_v: Variant in fighters:
 		var f: Dictionary = f_v
 		if str(f["side"]) == side and not (f["ai"] as KCombatAI).out:
+			# (one aboard is counted in its walker; a walker no pilot drives is not standing for its side)
+			if f.has("aboard") or (f.has("crew") and not (f["member"] as KCombatCreature).powered):
+				continue
 			out.append(f["member"])
 	return out
+
+
+func _step_boarding() -> void:
+	for m_v: Variant in _boarding.keys():
+		var m := m_v as Node3D
+		var b: Dictionary = _boarding[m]
+		var c := b["mech"] as KCombatCreature
+		var f: Dictionary = by_member.get(m, {})
+		if not is_instance_valid(m) or not is_instance_valid(c) or (not f.is_empty() and (f["ai"] as KCombatAI).out):
+			_boarding.erase(m)
+			if is_instance_valid(m):
+				m.set("manual", false)
+			continue
+		var spot := c.crew.board_spot()
+		var feet: Vector3 = m.call("feet") if m.has_method("feet") else m.global_position
+		if Vector2(feet.x - spot.x, feet.z - spot.z).length() < 1.6:
+			board(m, c)
+		elif not bool(m.get("moving")) or (b.get("goal", spot) as Vector3).distance_to(spot) > 0.5:
+			# (the walker moves: the spot moves with it)
+			b["goal"] = spot
+			m.call("go_to", [spot])
 
 
 # ---------------------------------------------------------------------------
@@ -627,15 +817,29 @@ func step(dt: float) -> void:
 	for m_v: Variant in bodies:
 		(m_v as Node3D).call("step", dt)
 	_step_status(dt)
+	_step_boarding()
 	var heads: Array = []
 	for f_v: Variant in fighters:
-		heads.append((f_v as Dictionary)["ai"])
+		var fh: Dictionary = f_v
+		if fh.has("aboard"):
+			continue                             # (no one fights the ones aboard, nor do they)
+		if fh.has("crew") and not (fh["member"] as KCombatCreature).powered:
+			continue                             # (a walker with no pilot is no one's foe to choose: it is struck in passing)
+		heads.append(fh["ai"])
 	var was := fighting
 	fighting = not standing("party").is_empty() and not standing("foe").is_empty()
 	for f_v2: Variant in fighters:
 		var f: Dictionary = f_v2
 		var ai := f["ai"] as KCombatAI
 		var m := f["member"] as Node3D
+		if f.has("aboard"):
+			(f["brain"] as KCombatBrain).drive_figure = ai.out
+			continue
+		if f.has("crew"):
+			_power(f)
+			if not (m as KCombatCreature).powered:
+				(f["brain"] as KCombatBrain).drive_figure = false
+				continue
 		# one walked by hand is the player's; one with a load in her hands is busy with it
 		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
 		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
@@ -931,6 +1135,12 @@ func _in_fight(f: Dictionary) -> bool:
 ## KPartyMember.pose_by: true when the fight poses this member (it then leaves its figure alone)
 func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 	var f: Dictionary = by_member.get(m, {})
+	if f.has("aboard"):
+		# (aboard: the crew's clip, sat or standing, or slumped where it fell; advanced here)
+		var fa := m.get("fig") as KCharFigure
+		if fa != null:
+			fa._process(clampf(_dt, 0.0, 0.05))
+		return true
 	if f.is_empty() or not _in_fight(f):
 		return false
 	var ai := f["ai"] as KCombatAI
@@ -952,6 +1162,8 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 	var f: Dictionary = by_brain.get(ex.get("defender"), {})
 	if f.is_empty() or (f["ai"] as KCombatAI).out:
 		return
+	if f.has("crew"):
+		_crew_hit(f, ex, report)
 	if (f["stats"] as KCombatStats).is_incapacitated():
 		var limb := ""
 		if report.get("limb_report") is Dictionary:
@@ -966,6 +1178,29 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 	var m := f["member"] as Node3D
 	ai.out = true
 	f["down_t"] = FALL_S
+	if f.has("aboard"):
+		# (killed or knocked out in the seat: it slumps where it sits; its walker stands dead until another takes it off
+		# and sits there: unboard, then board)
+		br._disable_all_hitboxes()
+		br.active_attack_link = {}
+		director.release_all_slots_for(br)
+		m.rotation.x = 0.4
+		var fs := m.get("fig") as KCharFigure
+		if fs != null:
+			fs.looping = fs._clip
+		var cf: Dictionary = by_member.get(f["aboard"], {})
+		if not cf.is_empty():
+			_power(cf)
+		var by_a: Node3D = by.get("member") if not by.is_empty() else null
+		fighter_down.emit(m, by_a, zone)
+		said.emit("%s is down in the %s's seat" % [str(m.get("who")), (f["aboard"] as Node3D).get("who")])
+		return
+	if f.has("crew"):
+		# (the walker is wrecked: whoever aboard can still move climbs out to fight on foot)
+		for p_v: Variant in (f["crew"] as KMechCrew).aboard():
+			var pf: Dictionary = by_member.get(p_v, {})
+			if not pf.is_empty() and not (pf["ai"] as KCombatAI).out:
+				unboard(p_v)
 	m.call("stop")
 	m.set("slaved", true)                         # (no order walks it: it is placed where it lies)
 	m.set("moving", false)

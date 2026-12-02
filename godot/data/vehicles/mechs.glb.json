@@ -8,9 +8,9 @@
     "kits/mechs/tex"
   ],
   "glbFile": "mechs.glb",
-  "bytes": 44477292,
+  "bytes": 43114828,
   "protoCount": 42,
-  "totalTris": 318434,
+  "totalTris": 308602,
   "prototypes": {
     "an_courier#0": {
       "node": "an_courier__v0",
@@ -74,6 +74,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -199,6 +200,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -304,6 +306,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -409,6 +412,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -534,6 +538,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -647,6 +652,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -740,6 +746,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -833,6 +840,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -926,6 +934,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1031,6 +1040,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1156,6 +1166,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1293,6 +1304,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1430,6 +1442,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1587,6 +1600,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1732,6 +1746,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1877,6 +1892,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2022,6 +2038,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2139,6 +2156,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2244,6 +2262,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2349,6 +2368,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2442,6 +2462,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2535,6 +2556,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2605,7 +2627,7 @@
         8.2,
         2.19
       ],
-      "tris": 9684,
+      "tris": 9156,
       "fixtures": [
         {
           "pos": [
@@ -2626,6 +2648,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.004,
+            3.034,
+            0.059
+          ],
+          "ry": 0.041,
+          "board": [
+            -3.5,
+            0,
+            0.059
+          ]
         }
       ],
       "surfaces": [
@@ -2667,7 +2709,7 @@
         },
         {
           "surface": 3,
-          "tris": 2976,
+          "tris": 3096,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -2679,7 +2721,7 @@
         },
         {
           "surface": 4,
-          "tris": 2732,
+          "tris": 2604,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -2691,7 +2733,7 @@
         },
         {
           "surface": 5,
-          "tris": 1906,
+          "tris": 1418,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -2703,7 +2745,7 @@
         },
         {
           "surface": 6,
-          "tris": 80,
+          "tris": 48,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -2758,8 +2800,28 @@
         7.059,
         1.066
       ],
-      "tris": 9548,
+      "tris": 9020,
       "fixtures": [],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.006,
+            2.956,
+            0.075
+          ],
+          "ry": 0.034,
+          "board": [
+            -3.1,
+            0,
+            0.075
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -2799,7 +2861,7 @@
         },
         {
           "surface": 3,
-          "tris": 2696,
+          "tris": 2816,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -2811,7 +2873,7 @@
         },
         {
           "surface": 4,
-          "tris": 2464,
+          "tris": 2336,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -2823,7 +2885,7 @@
         },
         {
           "surface": 5,
-          "tris": 1648,
+          "tris": 1160,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -2835,7 +2897,7 @@
         },
         {
           "surface": 6,
-          "tris": 80,
+          "tris": 48,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -2866,7 +2928,7 @@
         7.729,
         2.816
       ],
-      "tris": 14350,
+      "tris": 13854,
       "fixtures": [
         {
           "pos": [
@@ -2907,6 +2969,44 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "ballista",
+          "role": "gunner",
+          "pose": "stand",
+          "bone": "turret",
+          "enclosed": false,
+          "at": [
+            -0.01,
+            4.644,
+            0.108
+          ],
+          "ry": 0.001,
+          "board": [
+            -2.5,
+            0,
+            0.108
+          ]
+        },
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "head",
+          "enclosed": false,
+          "at": [
+            0.002,
+            3.959,
+            2.053
+          ],
+          "ry": 0.018,
+          "board": [
+            2.5,
+            0,
+            2.053
+          ]
         }
       ],
       "surfaces": [
@@ -2972,7 +3072,7 @@
         },
         {
           "surface": 5,
-          "tris": 4492,
+          "tris": 4612,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -2984,7 +3084,7 @@
         },
         {
           "surface": 6,
-          "tris": 3860,
+          "tris": 3732,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -2996,7 +3096,7 @@
         },
         {
           "surface": 7,
-          "tris": 4210,
+          "tris": 3722,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -3063,7 +3163,7 @@
         7.729,
         2.816
       ],
-      "tris": 18600,
+      "tris": 16248,
       "fixtures": [
         {
           "pos": [
@@ -3106,10 +3206,48 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "horn",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "blower",
+          "enclosed": false,
+          "at": [
+            -0.009,
+            4.599,
+            0.757
+          ],
+          "ry": 0,
+          "board": [
+            -2.5,
+            0,
+            0.757
+          ]
+        },
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "head",
+          "enclosed": false,
+          "at": [
+            0.002,
+            3.959,
+            2.053
+          ],
+          "ry": 0.018,
+          "board": [
+            2.5,
+            0,
+            2.053
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
-          "tris": 96,
+          "tris": 80,
           "fam": "banner",
           "lib": null,
           "texDir": null,
@@ -3133,7 +3271,7 @@
         },
         {
           "surface": 2,
-          "tris": 80,
+          "tris": 96,
           "fam": "banner",
           "lib": null,
           "texDir": null,
@@ -3145,18 +3283,6 @@
         },
         {
           "surface": 3,
-          "tris": 96,
-          "fam": "banner",
-          "lib": null,
-          "texDir": null,
-          "genTex": "banner_iz_castra_v1_3.png",
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": true
-        },
-        {
-          "surface": 4,
           "tris": 536,
           "fam": "plate",
           "lib": "metal.scrap",
@@ -3168,7 +3294,7 @@
           "nonStructural": false
         },
         {
-          "surface": 5,
+          "surface": 4,
           "tris": 684,
           "fam": "livery",
           "lib": "metal.painted.chipped",
@@ -3180,8 +3306,8 @@
           "nonStructural": false
         },
         {
-          "surface": 6,
-          "tris": 4356,
+          "surface": 5,
+          "tris": 4416,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -3192,8 +3318,8 @@
           "nonStructural": false
         },
         {
-          "surface": 7,
-          "tris": 3916,
+          "surface": 6,
+          "tris": 3608,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -3204,8 +3330,8 @@
           "nonStructural": false
         },
         {
-          "surface": 8,
-          "tris": 8364,
+          "surface": 7,
+          "tris": 6436,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -3216,8 +3342,8 @@
           "nonStructural": false
         },
         {
-          "surface": 9,
-          "tris": 208,
+          "surface": 8,
+          "tris": 128,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -3228,7 +3354,7 @@
           "nonStructural": false
         },
         {
-          "surface": 10,
+          "surface": 9,
           "tris": 36,
           "fam": "glass",
           "lib": null,
@@ -3240,7 +3366,7 @@
           "nonStructural": true
         },
         {
-          "surface": 11,
+          "surface": 10,
           "tris": 148,
           "fam": "glow",
           "lib": null,
@@ -3315,6 +3441,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3409,7 +3536,7 @@
         6.965,
         2.88
       ],
-      "tris": 9876,
+      "tris": 9380,
       "fixtures": [
         {
           "pos": [
@@ -3430,6 +3557,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.006,
+            3.055,
+            0.008
+          ],
+          "ry": 0.049,
+          "board": [
+            -2.9,
+            0,
+            0.008
+          ]
         }
       ],
       "surfaces": [
@@ -3471,7 +3618,7 @@
         },
         {
           "surface": 3,
-          "tris": 2432,
+          "tris": 2552,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -3483,7 +3630,7 @@
         },
         {
           "surface": 4,
-          "tris": 4048,
+          "tris": 3920,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -3495,7 +3642,7 @@
         },
         {
           "surface": 5,
-          "tris": 1760,
+          "tris": 1272,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -3562,7 +3709,7 @@
         5.097,
         1.59
       ],
-      "tris": 6692,
+      "tris": 6900,
       "fixtures": [
         {
           "pos": [
@@ -3605,6 +3752,26 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.022,
+            3.526,
+            -0.09
+          ],
+          "ry": 0.144,
+          "board": [
+            -2.9,
+            0,
+            -0.09
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -3632,7 +3799,7 @@
         },
         {
           "surface": 2,
-          "tris": 2128,
+          "tris": 2248,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -3644,7 +3811,7 @@
         },
         {
           "surface": 3,
-          "tris": 1404,
+          "tris": 1468,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -3656,7 +3823,7 @@
         },
         {
           "surface": 4,
-          "tris": 1188,
+          "tris": 1212,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -3699,7 +3866,7 @@
         6.273,
         1.054
       ],
-      "tris": 12326,
+      "tris": 11798,
       "fixtures": [
         {
           "pos": [
@@ -3762,6 +3929,26 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.005,
+            2.954,
+            0.06
+          ],
+          "ry": 0.058,
+          "board": [
+            -2.55,
+            0,
+            0.06
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -3801,7 +3988,7 @@
         },
         {
           "surface": 3,
-          "tris": 2648,
+          "tris": 2768,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -3813,7 +4000,7 @@
         },
         {
           "surface": 4,
-          "tris": 5840,
+          "tris": 5712,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -3825,7 +4012,7 @@
         },
         {
           "surface": 5,
-          "tris": 1588,
+          "tris": 1100,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -3837,7 +4024,7 @@
         },
         {
           "surface": 6,
-          "tris": 112,
+          "tris": 80,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -3880,7 +4067,7 @@
         5.412,
         2.857
       ],
-      "tris": 11106,
+      "tris": 10578,
       "fixtures": [
         {
           "pos": [
@@ -3921,6 +4108,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -0.004,
+            3.009,
+            0.383
+          ],
+          "ry": 0,
+          "board": [
+            -2,
+            0,
+            0.383
+          ]
         }
       ],
       "surfaces": [
@@ -3986,7 +4193,7 @@
         },
         {
           "surface": 5,
-          "tris": 5760,
+          "tris": 5880,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -3998,7 +4205,7 @@
         },
         {
           "surface": 6,
-          "tris": 2108,
+          "tris": 1980,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4010,7 +4217,7 @@
         },
         {
           "surface": 7,
-          "tris": 1664,
+          "tris": 1176,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4022,7 +4229,7 @@
         },
         {
           "surface": 8,
-          "tris": 112,
+          "tris": 80,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -4077,7 +4284,7 @@
         6.734,
         1.299
       ],
-      "tris": 7710,
+      "tris": 7182,
       "fixtures": [
         {
           "pos": [
@@ -4120,6 +4327,26 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.004,
+            2.984,
+            0.059
+          ],
+          "ry": 0.041,
+          "board": [
+            -2.5,
+            0,
+            0.059
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -4159,7 +4386,7 @@
         },
         {
           "surface": 3,
-          "tris": 2820,
+          "tris": 2940,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4171,7 +4398,7 @@
         },
         {
           "surface": 4,
-          "tris": 1856,
+          "tris": 1728,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4183,7 +4410,7 @@
         },
         {
           "surface": 5,
-          "tris": 1792,
+          "tris": 1304,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4195,18 +4422,6 @@
         },
         {
           "surface": 6,
-          "tris": 32,
-          "fam": "hair",
-          "lib": "hair.crest",
-          "texDir": "kits/mechs/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 7,
           "tris": 60,
           "fam": "glass",
           "lib": null,
@@ -4218,7 +4433,7 @@
           "nonStructural": true
         },
         {
-          "surface": 8,
+          "surface": 7,
           "tris": 264,
           "fam": "glow",
           "lib": null,
@@ -4250,7 +4465,7 @@
         6.819,
         3.559
       ],
-      "tris": 19452,
+      "tris": 18428,
       "fixtures": [
         {
           "pos": [
@@ -4271,6 +4486,44 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -0.008,
+            3.791,
+            -0.943
+          ],
+          "ry": 0,
+          "board": [
+            -3.3,
+            0,
+            -0.943
+          ]
+        },
+        {
+          "id": "pilot1",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "head",
+          "enclosed": false,
+          "at": [
+            0.008,
+            2.413,
+            1.498
+          ],
+          "ry": 0.013,
+          "board": [
+            3.3,
+            0,
+            1.498
+          ]
         }
       ],
       "surfaces": [
@@ -4312,7 +4565,7 @@
         },
         {
           "surface": 3,
-          "tris": 4432,
+          "tris": 4672,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4324,7 +4577,7 @@
         },
         {
           "surface": 4,
-          "tris": 3656,
+          "tris": 3400,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4336,7 +4589,7 @@
         },
         {
           "surface": 5,
-          "tris": 4536,
+          "tris": 3560,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4348,7 +4601,7 @@
         },
         {
           "surface": 6,
-          "tris": 80,
+          "tris": 48,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -4391,8 +4644,8 @@
       "variantName": "Column Head",
       "w": 3.312,
       "d": 2.556,
-      "h": 6.904,
-      "airH": 6.904,
+      "h": 6.984,
+      "airH": 6.984,
       "draft": 0,
       "deckY": 0,
       "bounds": [
@@ -4400,16 +4653,16 @@
         0,
         -1.195,
         1.499,
-        6.904,
+        6.984,
         1.361
       ],
-      "tris": 7136,
+      "tris": 7344,
       "fixtures": [
         {
           "pos": [
             -0.044,
-            5.866,
-            0.688
+            5.903,
+            0.75
           ],
           "dir": [
             0,
@@ -4424,6 +4677,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "head",
+          "enclosed": true,
+          "at": [
+            -0.019,
+            5.44,
+            -0.012
+          ],
+          "ry": 0.061,
+          "board": [
+            -2.6,
+            0,
+            -0.012
+          ]
         }
       ],
       "surfaces": [
@@ -4453,7 +4726,7 @@
         },
         {
           "surface": 2,
-          "tris": 2300,
+          "tris": 2420,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4465,7 +4738,7 @@
         },
         {
           "surface": 3,
-          "tris": 1884,
+          "tris": 1948,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4477,7 +4750,7 @@
         },
         {
           "surface": 4,
-          "tris": 1272,
+          "tris": 1296,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4532,7 +4805,7 @@
         7.254,
         1.431
       ],
-      "tris": 10144,
+      "tris": 9616,
       "fixtures": [
         {
           "pos": [
@@ -4573,6 +4846,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": false,
+          "at": [
+            -0.004,
+            3.434,
+            0.059
+          ],
+          "ry": 0.049,
+          "board": [
+            -3.15,
+            0,
+            0.059
+          ]
         }
       ],
       "surfaces": [
@@ -4626,7 +4919,7 @@
         },
         {
           "surface": 4,
-          "tris": 3496,
+          "tris": 3616,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4638,7 +4931,7 @@
         },
         {
           "surface": 5,
-          "tris": 2388,
+          "tris": 2260,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4650,7 +4943,7 @@
         },
         {
           "surface": 6,
-          "tris": 2488,
+          "tris": 2000,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4662,7 +4955,7 @@
         },
         {
           "surface": 7,
-          "tris": 112,
+          "tris": 80,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -4717,7 +5010,7 @@
         4.225,
         2.001
       ],
-      "tris": 13628,
+      "tris": 13100,
       "fixtures": [
         {
           "pos": [
@@ -4738,6 +5031,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            0,
+            1.993,
+            0.2
+          ],
+          "ry": 0,
+          "board": [
+            -3.4,
+            0,
+            0.2
+          ]
         }
       ],
       "surfaces": [
@@ -4791,7 +5104,7 @@
         },
         {
           "surface": 4,
-          "tris": 5784,
+          "tris": 5904,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4803,7 +5116,7 @@
         },
         {
           "surface": 5,
-          "tris": 2956,
+          "tris": 2828,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4815,7 +5128,7 @@
         },
         {
           "surface": 6,
-          "tris": 3012,
+          "tris": 2524,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -4827,7 +5140,7 @@
         },
         {
           "surface": 7,
-          "tris": 112,
+          "tris": 80,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -4882,7 +5195,7 @@
         5.821,
         1.734
       ],
-      "tris": 5380,
+      "tris": 5588,
       "fixtures": [
         {
           "pos": [
@@ -4903,6 +5216,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": true,
+          "at": [
+            0.003,
+            3.159,
+            0.156
+          ],
+          "ry": 0.184,
+          "board": [
+            2.1,
+            0,
+            0.156
+          ]
         }
       ],
       "surfaces": [
@@ -4944,7 +5277,7 @@
         },
         {
           "surface": 3,
-          "tris": 992,
+          "tris": 1112,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -4956,7 +5289,7 @@
         },
         {
           "surface": 4,
-          "tris": 1000,
+          "tris": 1064,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -4968,7 +5301,7 @@
         },
         {
           "surface": 5,
-          "tris": 2060,
+          "tris": 2084,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -5023,7 +5356,7 @@
         5.699,
         2.782
       ],
-      "tris": 17588,
+      "tris": 17060,
       "fixtures": [
         {
           "pos": [
@@ -5066,6 +5399,26 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -0.009,
+            3.663,
+            0.208
+          ],
+          "ry": 0,
+          "board": [
+            -2.35,
+            0,
+            0.208
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -5093,7 +5446,7 @@
         },
         {
           "surface": 2,
-          "tris": 4084,
+          "tris": 4204,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -5105,7 +5458,7 @@
         },
         {
           "surface": 3,
-          "tris": 3104,
+          "tris": 2976,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -5117,7 +5470,7 @@
         },
         {
           "surface": 4,
-          "tris": 6380,
+          "tris": 5892,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -5129,18 +5482,6 @@
         },
         {
           "surface": 5,
-          "tris": 32,
-          "fam": "hair",
-          "lib": "hair.crest",
-          "texDir": "kits/mechs/tex",
-          "genTex": null,
-          "glass": false,
-          "emissive": false,
-          "foam": false,
-          "nonStructural": false
-        },
-        {
-          "surface": 6,
           "tris": 132,
           "fam": "glass",
           "lib": null,
@@ -5152,7 +5493,7 @@
           "nonStructural": true
         },
         {
-          "surface": 7,
+          "surface": 6,
           "tris": 20,
           "fam": "glow",
           "lib": null,
@@ -5184,7 +5525,7 @@
         7.214,
         1.196
       ],
-      "tris": 9100,
+      "tris": 9308,
       "fixtures": [
         {
           "pos": [
@@ -5205,6 +5546,26 @@
           ],
           "range": 10,
           "amp": 1.1
+        }
+      ],
+      "seats": [
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "torso",
+          "enclosed": true,
+          "at": [
+            0.001,
+            2.605,
+            0.21
+          ],
+          "ry": 0.041,
+          "board": [
+            3.2,
+            0,
+            0.21
+          ]
         }
       ],
       "surfaces": [
@@ -5246,7 +5607,7 @@
         },
         {
           "surface": 3,
-          "tris": 2848,
+          "tris": 2968,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -5258,7 +5619,7 @@
         },
         {
           "surface": 4,
-          "tris": 3640,
+          "tris": 3704,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -5270,7 +5631,7 @@
         },
         {
           "surface": 5,
-          "tris": 1304,
+          "tris": 1328,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -5325,7 +5686,7 @@
         16.421,
         4.973
       ],
-      "tris": 15238,
+      "tris": 13166,
       "fixtures": [
         {
           "pos": [
@@ -5448,6 +5809,170 @@
           "amp": 1.1
         }
       ],
+      "seats": [
+        {
+          "id": "gallery0",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            2.391,
+            9.504,
+            0.808
+          ],
+          "ry": 1.571,
+          "board": [
+            5,
+            0,
+            0.808
+          ]
+        },
+        {
+          "id": "gallery1",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -2.409,
+            9.483,
+            -1.892
+          ],
+          "ry": -1.571,
+          "board": [
+            -5,
+            0,
+            -1.892
+          ]
+        },
+        {
+          "id": "gallery2",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            2.291,
+            9.46,
+            4.208
+          ],
+          "ry": 0.2,
+          "board": [
+            5,
+            0,
+            4.208
+          ]
+        },
+        {
+          "id": "gallery3",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            0.075,
+            11.402,
+            -1.679
+          ],
+          "ry": -0.6,
+          "board": [
+            5,
+            0,
+            -1.679
+          ]
+        },
+        {
+          "id": "gallery4",
+          "role": "rider",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -2.309,
+            9.42,
+            4.307
+          ],
+          "ry": -0.3,
+          "board": [
+            -5,
+            0,
+            4.307
+          ]
+        },
+        {
+          "id": "ballista0",
+          "role": "gunner",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -1.809,
+            9.452,
+            3.158
+          ],
+          "ry": 0,
+          "board": [
+            -5,
+            0,
+            3.158
+          ]
+        },
+        {
+          "id": "ballista1",
+          "role": "gunner",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            -0.009,
+            9.468,
+            3.158
+          ],
+          "ry": 0,
+          "board": [
+            -5,
+            0,
+            3.158
+          ]
+        },
+        {
+          "id": "ballista2",
+          "role": "gunner",
+          "pose": "stand",
+          "bone": "body",
+          "enclosed": false,
+          "at": [
+            1.791,
+            9.483,
+            3.158
+          ],
+          "ry": 0,
+          "board": [
+            5,
+            0,
+            3.158
+          ]
+        },
+        {
+          "id": "pilot",
+          "role": "pilot",
+          "pose": "sit",
+          "bone": "body",
+          "enclosed": true,
+          "at": [
+            -0.029,
+            11.831,
+            1.174
+          ],
+          "ry": 0,
+          "board": [
+            -5,
+            0,
+            1.174
+          ]
+        }
+      ],
       "surfaces": [
         {
           "surface": 0,
@@ -5499,7 +6024,7 @@
         },
         {
           "surface": 4,
-          "tris": 528,
+          "tris": 492,
           "fam": "livery",
           "lib": "metal.painted.chipped",
           "texDir": "kits/mechs/tex",
@@ -5511,7 +6036,7 @@
         },
         {
           "surface": 5,
-          "tris": 5840,
+          "tris": 5900,
           "fam": "metal",
           "lib": "metal.joint.greasy",
           "texDir": "kits/mechs/tex",
@@ -5523,7 +6048,7 @@
         },
         {
           "surface": 6,
-          "tris": 5004,
+          "tris": 4408,
           "fam": "bronze",
           "lib": "metal.bronze",
           "texDir": "kits/mechs/tex",
@@ -5535,7 +6060,7 @@
         },
         {
           "surface": 7,
-          "tris": 2454,
+          "tris": 1014,
           "fam": "cloth",
           "lib": "cloth.canvas",
           "texDir": "kits/mechs/tex",
@@ -5547,7 +6072,7 @@
         },
         {
           "surface": 8,
-          "tris": 108,
+          "tris": 48,
           "fam": "hair",
           "lib": "hair.crest",
           "texDir": "kits/mechs/tex",
@@ -5625,6 +6150,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5730,6 +6256,7 @@
           "amp": 1.1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,

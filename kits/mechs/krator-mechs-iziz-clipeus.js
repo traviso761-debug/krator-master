@@ -67,6 +67,9 @@ MECH({
       F.cb(Math.sin(a) * 1.565, 0.45, Math.cos(a) * 1.565, 0.18, 0.07, 0.03, c('eye'), 'glow', 0, a, 0);
     }
     IZ.numeral(F, -0.6, 0.72, 1.465, 'IV', 0.1);
+    /* the operator's well: sat in the disc, head and shoulders up through the hatch */
+    MP.seat(F, R, 'torso', 0, 0.42, -0.1, { role: 'pilot', iron: dk, trim: or, lean: 0.04 });
+    R.on('torso');
     /* the sensor block at the front, two lamps, a handle */
     F.cy(1.2, 0.5, 1.0, 0.28, 0.28, 0.55, gun, 'metal', 'z', 14);
     F.cy(1.2, 0.5, 1.29, 0.3, 0.3, 0.05, steel, 'metal', 'z', 14);
