@@ -210,6 +210,23 @@ static func _radial(stops: Array) -> GradientTexture2D:
 	return t
 
 
+## dust thrown up where debris lands (a floor piece, a column): a low billow, rolling out and settling
+func dust(at: Vector3, radius: float) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	n.global_position = at
+	var c := Color(0.6, 0.55, 0.48)
+	var p := puff({"kind": 1, "c": [c, Color(c, 0.6), c.lightened(0.15)], "amount": int(clampf(radius * 10.0, 10.0, 60.0)), "life": 2.6,
+		"speed": radius * 1.6, "up": 0.3, "size": Vector2(1.3, 1.3), "box": Vector3(radius * 0.4, 0.1, radius * 0.4), "at": Vector3(0.0, 0.3, 0.0),
+		"spread": 180.0, "damping": radius * 1.2, "grow": 2.2})
+	p.flatness = 0.85
+	p.one_shot = true
+	p.explosiveness = 0.85
+	n.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(3.5).timeout.connect(n.queue_free)
+
+
 ## a blast's look at `at`: radius its reach, linger_s how long its marks stay, load its kind (BLAST_LOOK)
 func blast(at: Vector3, radius: float, linger_s: float = 6.0, load: String = "incendiary") -> void:
 	var look: Dictionary = BLAST_LOOK.get(load, BLAST_LOOK["frag"])

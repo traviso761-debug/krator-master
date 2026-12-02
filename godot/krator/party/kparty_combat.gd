@@ -39,10 +39,11 @@ var audio: KCombatAudio = null
 var fx: KCombatFx = null
 var hazards: KHazardSet = null     # the place's hazards (core/hazard's port): what the fighters stand in, mines, what blasts leave
 var exposures: Dictionary = {}     # member -> KHazardExposure
+var ruins: Array = []              # KRuin: buildings that stand (floors, ramps), give way and come down
+const FALL_M := 1.2                # a drop deeper than this under the feet is a fall (a ragdoll), not a step down
 var known: Dictionary = {"party": {}, "foe": {}}     # side -> {record id: true}: the hazards each side has seen or felt
 var ragdolls: Dictionary = {}      # member -> KRagdoll: thrown loose, tumbling until it comes to rest
-const RAGDOLL_MPS := 3.0
-const PROBE_PER_S := 0.35          # the chance a second that a fighter standing by a hidden mine finds it           # a knock-down harder than this (m/s at the chest) sends the body sprawling loose
+const RAGDOLL_MPS := 3.0           # a knock-down harder than this (m/s at the chest) sends the body sprawling loose
 var _clock := 0.0
 
 ## what each mine load does to bodies besides its doses (KHazard.MINES): hp at the core, of which kind, thrown how hard
@@ -103,15 +104,77 @@ func use_hazards(hz: KHazardSet) -> void:
 			return _round_known(from, pts, "party"))
 
 
+## a ruin the fight stands in: its floors bear the fighters, its weak pieces give way, blasts wear it down, its debris crushes
+func add_ruin(r: KRuin) -> void:
+	ruins.append(r)
+	r.crushed.connect(_on_crushed)
+	r.piece_fell.connect(func(pc: Dictionary) -> void:
+		if fx != null:
+			fx.dust(r.to_global(Vector3((float(pc["x0"]) + float(pc["x1"])) * 0.5, 0.3, (float(pc["z0"]) + float(pc["z1"])) * 0.5)), 2.5))
+	r.collapsed.connect(func() -> void:
+		said.emit("The ruin comes down")
+		if audio != null:
+			audio.play_cue("energy_burst_boom", r.global_position))
+
+
+## the ground under a point at its height: the terrain, or a ruin's floor or ramp at or under it (a step up of KRuin.STEP)
+func stand_y(x: float, z: float, y: float, m: Node3D = null) -> float:
+	var g: Variant = m.get("ground_y") if m != null else null
+	if not (g is Callable) or not (g as Callable).is_valid():
+		g = party.get("ground_y") if party != null else Callable()
+	var best := float((g as Callable).call(x, z)) if g is Callable and (g as Callable).is_valid() else 0.0
+	for r_v: Variant in ruins:
+		var r := r_v as KRuin
+		if r.covers(x, z):
+			best = maxf(best, r.floor_at(x, z, y))
+	return best
+
+
+## debris landing: everyone under it (on the plan, and below where it came down) is hurt and thrown down
+func _on_crushed(at: Vector3, radius: float, damage: float) -> void:
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		if (f["ai"] as KCombatAI).out:
+			continue
+		var m := f["member"] as Node3D
+		var p: Vector3 = m.call("feet")
+		var dxz := Vector2(p.x - at.x, p.z - at.z).length()
+		if dxz > radius + 0.4 or p.y > at.y + 1.0:
+			continue
+		var st := f["stats"] as KCombatStats
+		st.apply_limb_damage("head", damage * 0.35, "blunt", true)
+		st.apply_limb_damage("chest", damage * 0.65, "blunt", true)
+		var br := f["brain"] as KCombatBrain
+		br.enter_downed("knock_down", "ual_get_up", 1.4, 0.65)
+		var away := Vector3(p.x - at.x, 0.0, p.z - at.z)
+		_on_knocked(br, (away.normalized() if away.length() > 0.05 else Vector3.RIGHT) * 3.5)
+		if ragdolls.has(m):
+			(ragdolls[m] as KRagdoll).ground3 = func(x: float, z: float, y: float) -> float: return stand_y(x, z, y, m)
+		if st.is_incapacitated():
+			_down(f, {}, "head")
+	if fx != null:
+		fx.dust(at, radius + 1.0)
+
+
 ## a walk's legs, each taken round what `side` knows
 func _round_known(from: Vector3, pts: Array, side: String) -> Array:
-	if hazards == null or (known.get(side, {}) as Dictionary).is_empty():
+	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty()):
 		return pts
 	var out: Array = []
 	var a := from
 	for p_v: Variant in pts:
-		out.append_array(hazards.path(a, p_v as Vector3, known[side]))
-		a = p_v
+		var b := p_v as Vector3
+		# (to another storey of a ruin: by its ramps)
+		var legs: Array = []
+		for r_v: Variant in ruins:
+			var r := r_v as KRuin
+			if (r.covers(b.x, b.z) or r.covers(a.x, a.z)) and r.level_of(a.y) != r.level_of(b.y):
+				legs = r.way(a, b.y)
+				break
+		legs.append(b)
+		for q_v: Variant in legs:
+			out.append_array(hazards.path(a, q_v as Vector3, known[side]) if not (known.get(side, {}) as Dictionary).is_empty() else [q_v])
+			a = q_v
 	return out
 
 
@@ -145,6 +208,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.toughness = float(sd.get("toughness", 60.0)) * skill
 	st.strength = float(sd.get("strength", 60.0))
 	st.dexterity = float(sd.get("dexterity", 60.0)) * skill
+	st.perception = float(sd.get("perception", 55.0)) * skill
 	var style := style_of(fig)
 	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
 	st.recalculate_derived(true)
@@ -634,6 +698,9 @@ func _on_detonated(rec: Dictionary, at: Vector3, load: String, left: Dictionary)
 	var B: Dictionary = BLASTS.get(load, BLASTS["frag"])
 	var radius := float(KHazard.of(rec)["mine"]["blast"])
 	var hits: Array = director.explode(at, radius, float(B["damage"]), String(B["type"]), float(B["knock"]), {})
+	# a blast's force on the ruins round it (a frag's and an incendiary's most; an EMP's none)
+	for r_v: Variant in ruins:
+		(r_v as KRuin).damage(at, radius * 2.5, {"frag": 70.0, "incendiary": 55.0, "stun": 15.0, "cryo": 20.0}.get(load, 0.0))
 	for f_v: Variant in fighters:
 		var f: Dictionary = f_v
 		if (f["ai"] as KCombatAI).out:
@@ -678,6 +745,8 @@ func _on_knocked(brain: Node, push: Vector3) -> void:
 	if not rd.start(fig, push, g if g is Callable else Callable()):
 		return
 	ragdolls[m] = rd
+	if not ruins.is_empty():
+		rd.ground3 = func(x: float, z: float, y: float) -> float: return stand_y(x, z, y, m)
 	var br := f["brain"] as KCombatBrain
 	br.drive_figure = false
 	br.state_duration = 1e9                       # (down until it comes to rest)
@@ -691,15 +760,23 @@ func _step_ragdolls(dt: float) -> void:
 		if f.is_empty() or not is_instance_valid(m):
 			ragdolls.erase(m_v)
 			continue
-		rd.step(dt)
+		var dead := (f["ai"] as KCombatAI).out
+		# (the dead at rest are not stepped, unless a ruin may yet go from under them)
+		if not (dead and rd.settled and ruins.is_empty()):
+			rd.step(dt)
+		if dead:
+			var at_d := rd.rest_xz()
+			m.position = at_d
+			f["y"] = at_d.y
 		if not rd.settled:
 			continue
 		var br := f["brain"] as KCombatBrain
-		if (f["ai"] as KCombatAI).out:
+		if dead:
 			continue                              # (the dead lie as they fell: the pose stays, nothing poses it again)
 		# at rest: the body is where its hips came down, and gets up from there
 		var at := rd.rest_xz()
-		m.position = Vector3(at.x, m.position.y, at.z)
+		m.position = Vector3(at.x, at.y, at.z)
+		f["y"] = at.y
 		m.set("yaw", rd.lying_yaw())
 		rd.stop()
 		ragdolls.erase(m_v)
@@ -709,6 +786,8 @@ func _step_ragdolls(dt: float) -> void:
 
 
 func _step_status(dt: float) -> void:
+	for r_v: Variant in ruins:
+		(r_v as KRuin).step(dt)
 	_step_ragdolls(dt)
 	hazards.step(dt)
 	for f_v: Variant in fighters:
@@ -716,6 +795,18 @@ func _step_status(dt: float) -> void:
 		var m := f["member"] as Node3D
 		var st := f["stats"] as KCombatStats
 		if (f["ai"] as KCombatAI).out:
+			# (the dead lie where they fell; when what they lie on comes down, they come down with it)
+			if not ruins.is_empty() and not ragdolls.has(m):
+				var fe: Vector3 = m.call("feet")
+				var was_d := float(f.get("y", fe.y))
+				var sy_d := stand_y(fe.x, fe.z, was_d, m)
+				if sy_d < was_d - 0.3:
+					_on_knocked(f["brain"], Vector3(0.0, -1.0, 0.0) * RAGDOLL_MPS * 1.2)
+					if ragdolls.has(m):
+						(ragdolls[m] as KRagdoll).ground3 = func(x: float, z: float, y: float) -> float: return stand_y(x, z, y, m)
+					else:
+						m.position.y = sy_d
+					f["y"] = sy_d
 			continue
 		# what it stands in (heat, gas, a time field ...), and what it steps on (a trap, a mine)
 		var feet: Vector3 = m.call("feet")
@@ -723,6 +814,32 @@ func _step_status(dt: float) -> void:
 		if ex == null:
 			ex = KHazardExposure.new()
 			exposures[m] = ex
+		# a ruin's floors bear it: up a ramp, along a floor, and when what was under it is gone, it falls
+		if not ruins.is_empty() and not ragdolls.has(m):
+			var was := float(f.get("y", feet.y))
+			var sy := stand_y(feet.x, feet.z, was, m)
+			if sy < was - FALL_M:
+				var drop := was - sy
+				(f["brain"] as KCombatBrain).enter_downed("knock_down", "ual_get_up", 1.6, 0.65)
+				# (it drops loose; the ragdoll lands on whatever is under it now, a floor below or the ground)
+				var yaw := float(m.get("yaw")) if m.get("yaw") != null else 0.0
+				_on_knocked(f["brain"], Vector3(sin(yaw) * 0.4, -1.0, cos(yaw) * 0.4).normalized() * RAGDOLL_MPS * 1.2)
+				if ragdolls.has(m):
+					var rd := ragdolls[m] as KRagdoll
+					rd.ground3 = func(x: float, z: float, y: float) -> float: return stand_y(x, z, y, m)
+				st.apply_limb_damage("left_leg", drop * 7.0, "blunt", true)
+				st.apply_limb_damage("right_leg", drop * 7.0, "blunt", true)
+				said.emit("%s falls through the floor" % str(m.get("who")))
+				f["y"] = sy
+			else:
+				m.position.y = sy
+				f["y"] = sy
+				var hold: Variant = m.get("holder")
+				if hold is Node3D and is_instance_valid(hold):
+					(hold as Node3D).global_position.y = sy
+				for r_v: Variant in ruins:
+					(r_v as KRuin).load_at(Vector3(feet.x, sy, feet.z), dt, 80.0)
+			feet = m.call("feet")
 		ex.step(hazards, feet, dt, st)
 		# what it sees and what it felt, its side knows from now on
 		var side := String(f["side"])
@@ -731,7 +848,7 @@ func _step_status(dt: float) -> void:
 		var kn: Dictionary = known[side]
 		for id: Variant in ex.last_ids:
 			kn[id] = true
-		hazards.notice(feet, st.status.sight_m, kn, dt, PROBE_PER_S, side)
+		hazards.notice(feet, st.status.sight_m, kn, dt, st.perception, side, hazards.light_at(feet))
 		hazards.step_on(feet)
 		# a moving hazard drags it (a throat's in-breath, a race, a surge) and holds it back (a mire): the pull moves the
 		# body itself, as a CharacterBody3D adds it to its velocity

@@ -48,6 +48,10 @@ const KINDS := {
 	"phase": {"effect": "phase", "danger": 0.2, "dose": 1.0, "falloff": "none", "colour": "#70f0ff"},
 	"taint": {"effect": "taint", "danger": 0.5, "dose": 1.0, "falloff": "smooth", "colour": "#a050c0"},
 	"emp": {"effect": "emp", "danger": 0.1, "dose": 50.0, "falloff": "smooth", "colour": "#60a0ff"},
+	# (the ruins' own, krator/hazard/kruin.gd: a weak floor piece, and what a building leaves when it comes down. PORT-ONLY:
+	# the page's weak floors are KWALK zones of kind `collapse`, not hazard records)
+	"collapse": {"effect": null, "danger": 0.7, "dose": 0.0, "falloff": "none", "colour": "#7a6a5a"},
+	"rubble": {"effect": null, "danger": 0.1, "dose": 0.0, "falloff": "none", "colour": "#8a8070"},
 }
 
 ## each kind's navigation (VOCAB.hazardKinds' nav): travel (the path cost a metre inside it, Godot's travel_cost), enter
@@ -58,6 +62,7 @@ const NAV := {
 	"sink": [6.0, 5.0, false], "slip": [2.0, 0.0, false], "crush": [1.0, 0.0, true], "hunter": [1.0, 0.0, true], "lava": [1.0, 0.0, true],
 	"fire": [1.0, 0.0, true], "luck": [1.0, 0.0, false], "time": [1.0, 0.0, true], "mine": [1.0, 0.0, false], "trap": [1.0, 0.0, false],
 	"rad": [6.0, 10.0, false], "gravity": [5.0, 5.0, false], "lift": [3.0, 5.0, false], "phase": [2.0, 2.0, false], "taint": [4.0, 5.0, false], "emp": [1.0, 0.0, false],
+	"collapse": [1.0, 0.0, true], "rubble": [3.0, 2.0, false],
 }
 
 

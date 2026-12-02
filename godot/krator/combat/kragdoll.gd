@@ -31,6 +31,7 @@ const ITER := 10
 var fig: KCharFigure = null
 var skel: Skeleton3D = null
 var ground: Callable = Callable()
+var ground3: Callable = Callable()   # (x, z, y) -> the surface under a point at its height (a ruin's floors), before `ground`
 var pos: Dictionary = {}           # point -> Vector3 (world)
 var prev: Dictionary = {}
 var sticks: Array = []             # [a, b, rest, kind (0 equal, 1 at least)]
@@ -136,6 +137,8 @@ func _frame(which: String) -> Basis:
 
 
 func _ground_y(p: Vector3) -> float:
+	if ground3.is_valid():
+		return float(ground3.call(p.x, p.z, p.y))
 	return float(ground.call(p.x, p.z)) if ground.is_valid() else 0.0
 
 

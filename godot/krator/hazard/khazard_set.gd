@@ -365,16 +365,48 @@ func aim(a: Vector3, b: Vector3) -> Dictionary:
 
 # ---- what walkers know, and paths round what they know (core/hazard/GODOT.md "Navigation"; KHAZ.knows, find) ----
 
-## a walker at p looks about: every record it can see within `sight_m` (no further than NOTICE_M) and whose tell is
-## showing (not a hidden mine; a cycling one while it warns or is on, or always for those that always show) goes into
-## `known` (id -> true: a side shares one). A hidden mine within reach of its feet is found by probing, `probe` a second.
-## Returns the ids it learned now
+## a walker at p looks about (perception 0..100, as the other skills): what it notices goes into `known` (id -> true: a
+## side shares one). Returns the ids it learned now.
+##   the obvious (lava, fire, a gas cloud, an exposed mine; a cycling one while it warns or is on): seen within its sight,
+##     no further than NOTICE_M
+##   the subtle (a trap, a hidden mine, a crust that rings hollow, a weak floor, a pit or a lair: SUBTLE by kind, or the
+##     record's tell.subtle 0..1): spotted by chance, a rate a second that grows with perception and falls with how hidden
+##     it is and how far ((1 - d/R)^1.5 within the spotting range R: 1.5 + 12 m x perception, less for the better hidden, no
+##     further than its sight, shorter in the dark by `light` 0..1); standing beside it (PROBE_M), feeling for it, adds a rate
+##     of its own. Seeded by the record, the side and the twentieth of a second, so a run spots the same things at the same
+##     times. A found mine is no longer hidden to anyone (KHAZ.find); a side's own mines it knows from anywhere
 const NOTICE_M := 30.0
 const PROBE_M := 1.4
+const SUBTLE := {"trap": 0.7, "mine": 0.85, "pit": 0.6, "grab": 0.55, "hunter": 0.65, "collapse": 0.45, "sink": 0.4, "slip": 0.3, "thorn": 0.2}
+var light_fn: Callable = Callable()     # (p: Vector3, t) -> 0..1, how lit a point is (the Atmos night by default)
 
 
-func notice(p: Vector3, sight_m: float, known: Dictionary, dt: float, probe: float = 0.35, faction: String = "") -> Array:
+## how lit p is now: the host's light_fn, else the Atmos autoload's night (1 noon .. ~.15 a moonless night)
+func light_at(p: Vector3) -> float:
+	if light_fn.is_valid():
+		return clampf(float(light_fn.call(p, t)), 0.0, 1.0)
+	var atmos := get_tree().root.get_node_or_null("Atmos") if is_inside_tree() else null
+	if atmos != null and atmos.has_method("night"):
+		return clampf(1.0 - 0.85 * float(atmos.call("night", float(atmos.get("hour")))), 0.0, 1.0)
+	return 1.0
+
+
+## how hidden a record is (0 obvious .. 1 near invisible), or -1 when it is obvious
+static func subtlety(rec: Dictionary, st: Dictionary) -> float:
+	var h := KHazard.of(rec)
+	var tl: Variant = h.get("tell")
+	if tl is Dictionary and (tl as Dictionary).get("subtle") != null:
+		return clampf(float(tl["subtle"]), 0.0, 1.0)
+	if h.has("mine"):
+		return float(SUBTLE["mine"]) if bool(st.get("hidden", false)) else -1.0
+	if String(KHazard._d(h.get("stateFn"), "")) == "KHAZ.crust":
+		return 0.6
+	return float(SUBTLE.get(String(h.get("kind", "")), -1.0))
+
+
+func notice(p: Vector3, sight_m: float, known: Dictionary, dt: float, perception: float = 50.0, faction: String = "", light: float = 1.0) -> Array:
 	var learned: Array = []
+	var q := clampf(perception / 100.0, 0.0, 1.0)
 	var reach := minf(NOTICE_M, sight_m)
 	for rec_v: Variant in records:
 		var rec: Dictionary = rec_v
@@ -383,23 +415,26 @@ func notice(p: Vector3, sight_m: float, known: Dictionary, dt: float, probe: flo
 			continue
 		var h := KHazard.of(rec)
 		var st := KHazard.state(rec, t, p)
-		var d := Vector2(p.x - float(rec["at"][0]), p.z - float(rec["at"][2])).length() - KHazard.reach(rec) * 0.5
+		var d := maxf(0.0, Vector2(p.x - float(rec["at"][0]), p.z - float(rec["at"][2])).length() - KHazard.reach(rec) * 0.5)
 		var seen := false
-		if h.has("mine"):
-			var M: Dictionary = h["mine"]
-			if faction != "" and (String(KHazard._d(M.get("owner"), "")) == faction or (M.get("known", []) as Array).has(faction)):
-				seen = true                                    # (its own side laid it, or was told)
-			elif not bool(st.get("hidden", false)):
-				seen = d <= reach                              # (an exposed or found mine is seen like anything else)
-			elif d <= PROBE_M and String(st["state"]) in ["armed", "arming"]:
-				# (a hidden one is found by probing: a chance each second it stands this close; seeded by the record and the
-				# second, so a run finds the same mines at the same times)
-				var roll := KHazard.KRandT.unit(KHazard.KRandT.hash_ints(KHazard.KRandT.child(0x464e44, id), [int(floor(t * 20.0))]))
-				if roll < probe * maxf(dt, 0.0):
-					seen = true
-					KHazard.found[id] = true
-		else:
+		var s := subtlety(rec, st)
+		if h.has("mine") and faction != "" and (String(KHazard._d(h["mine"].get("owner"), "")) == faction or (h["mine"].get("known", []) as Array).has(faction)):
+			seen = true                                        # (its own side laid it, or was told)
+		elif s < 0.0:
 			seen = d <= reach and (bool(st["on"]) or bool(st.get("warn", false)) or not (h.get("cycle") is Dictionary))
+		elif not (String(st["state"]) in ["spent", "gone", "fallen", "broken", "disarmed", "dud"]):
+			var R := minf(sight_m, (1.5 + 12.0 * q) * (1.0 - 0.5 * s) * (0.35 + 0.65 * clampf(light, 0.0, 1.0)))
+			var rate := 0.0
+			if d < R:
+				rate += (0.3 + 3.0 * q * q) * (1.0 - s) * pow(1.0 - d / R, 1.5)
+			if d <= PROBE_M:
+				rate += 0.12 + 0.5 * q                          # (feeling for it underfoot, prodding ahead)
+			if rate > 0.0:
+				var roll := KHazard.KRandT.unit(KHazard.KRandT.hash_ints(KHazard.KRandT.child(0x464e44, id + "|" + faction), [int(floor(t * 20.0))]))
+				if roll < 1.0 - exp(-rate * maxf(dt, 0.0)):
+					seen = true
+					if h.has("mine"):
+						KHazard.found[id] = true
 		if seen:
 			known[id] = true
 			learned.append(id)
@@ -414,7 +449,8 @@ func cost_at(p: Vector3, known: Dictionary) -> float:
 		var rec: Dictionary = rec_v
 		if not known.has(String(rec["id"])):
 			continue
-		var f := KHazard.inside(rec, p, false)
+		# (a floor record, a ruin's weak piece, is only in the way at its own height: the storey under it walks on)
+		var f := KHazard.inside(rec, p, bool(KHazard.of(rec).get("floor", false)))
 		if f >= 0.0:
 			var n := KHazard.nav(rec)
 			if bool(n["avoid"]):

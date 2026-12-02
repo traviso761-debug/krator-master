@@ -72,6 +72,7 @@ var toughness := 15.0
 var strength := 15.0
 var dexterity := 15.0
 var ranged := 15.0
+var perception := 15.0       # spotting what hides: traps, buried mines, weak floors, a crust that rings hollow (KHazardSet.notice)
 
 var skill_xp: Dictionary = {
 	"melee_attack": 0.0,
@@ -502,6 +503,7 @@ func get_skill(skill_name: String) -> float:
 		"strength": return strength
 		"dexterity": return dexterity
 		"ranged": return ranged
+		"perception": return perception
 	return 0.0
 
 
@@ -520,6 +522,7 @@ func set_skill(skill_name: String, val: float) -> void:
 			recalculate_derived(false)
 		"dexterity": dexterity = v
 		"ranged": ranged = v
+		"perception": perception = v
 
 
 func grant_combat_xp(skill_name: String, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:

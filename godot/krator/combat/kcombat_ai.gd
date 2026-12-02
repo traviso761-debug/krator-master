@@ -201,6 +201,13 @@ func step(dt: float, everyone: Array) -> void:
 			spot = _stand_spot(tp, away, stand, everyone)
 			_go(spot as Vector3)
 		return
+	# (in reach on the plan, but a floor above or below it: it goes round by the way up, not swinging at the ceiling)
+	if absf(tp.y - pos().y) > 1.3:
+		_repath -= dt
+		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
+			_repath = 0.5
+			_go(tp)
+		return
 	spot = null
 	body.call("stop")
 	var err := _face(tp, dt, FACE_RATE)

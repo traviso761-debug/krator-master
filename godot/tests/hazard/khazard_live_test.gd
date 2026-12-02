@@ -95,7 +95,7 @@ func _initialize() -> void:
 	var found_at := -1.0
 	for i in 400:
 		hz.step(0.05)
-		hz.notice(Vector3(0.9, 0, 100), INF, known_m, 0.05, 0.35)
+		hz.notice(Vector3(0.9, 0, 100), INF, known_m, 0.05, 30.0)
 		if known_m.has(String(mine["id"])):
 			found_at = float(i) * 0.05
 			break
@@ -104,7 +104,7 @@ func _initialize() -> void:
 	var known_own := {}
 	hz.lay_mine("frag", Vector3(30, 0, 100), {"arm": 0.0, "id": "own-mine"})
 	(KHazard.of(hz.by_id["own-mine"])["mine"] as Dictionary)["owner"] = "party"
-	hz.notice(Vector3(30, 0, 60), INF, known_own, 0.1, 0.35, "party")
+	hz.notice(Vector3(30, 0, 60), INF, known_own, 0.1, 30.0, "party")
 	ok("its own side's mine it knows from anywhere", known_own.has("own-mine"))
 
 	# ---- paths round what it knows
