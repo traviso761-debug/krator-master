@@ -78,15 +78,20 @@ void fragment() {
 		emit = mix(vec3(0.9, 0.12, 0.01), vec3(1.6, 0.8, 0.2), glow) * glow * (2.2 * heat + 0.3);
 		rough = 0.8;
 	} else if (look == 1) {
-		float spots = smoothstep(0.62, 0.8, fbm(w * 2.2 + vec2(0.0, TIME * 0.05)));
+		// (domain-warped, so the embers lie in veins and drifts rather than the noise's square cells)
+		vec2 ww = w * 2.2 + vec2(fbm(w * 0.7 + 3.1), fbm(w * 0.7 - 5.7)) * 2.4;
+		float spots = smoothstep(0.6, 0.82, fbm(ww + vec2(0.0, TIME * 0.05)));
 		col = mix(vec3(0.04, 0.035, 0.03), vec3(0.11, 0.09, 0.07), fbm(w * 4.0));
 		emit = tint.rgb * spots * (0.6 + 0.4 * sin(TIME * 3.0 + w.x * 2.0)) * 2.4 * heat;
 		alpha *= 0.85;
 	} else if (look == 2) {
+		// rime: blue-white, glittering, plain on pale ground too
 		float x = fbm(w * 6.0);
-		col = mix(vec3(0.78, 0.86, 0.92), vec3(0.97, 0.99, 1.0), x);
-		alpha *= 0.55 + 0.3 * x;
-		rough = 0.25;
+		float glint = step(0.93, h21(floor(w * 18.0) + floor(TIME * 2.0)));
+		col = mix(vec3(0.55, 0.72, 0.9), vec3(0.9, 0.96, 1.0), x);
+		emit = vec3(0.25, 0.45, 0.7) * (0.35 + 0.65 * x) + vec3(0.9, 0.95, 1.0) * glint * 1.5;
+		alpha *= 0.75 + 0.2 * x;
+		rough = 0.2;
 	} else {
 		col = tint.rgb * (0.55 + 0.3 * fbm(w * 3.0));
 		alpha *= 0.45 * heat + 0.15;

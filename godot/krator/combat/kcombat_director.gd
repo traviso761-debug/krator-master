@@ -466,9 +466,11 @@ func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: S
 		var phys := KCombatStatus.PHYSICAL.has(dmg_type)
 		if not (phys and f.stats != null and f.stats.status.immune_physical()) and not (f.stats != null and f.stats.status.has("stasis")):
 			var dir := (off / d) if d > 0.05 else Vector3(1.0, 0.0, 0.0)
-			var v := knockback * clampf(k * 1.4, 0.0, 1.0)
+			# (a negative knockback pulls: an implosion drags bodies in)
+			var sv := knockback * clampf(k * 1.4, 0.0, 1.0)
+			var v := absf(sv)
 			if v > 0.3:
-				_shoves.append({"brain": f, "vel": dir * v})
+				_shoves.append({"brain": f, "vel": dir * sv})
 				h["thrown"] = v
 				# what it was doing is cut short
 				for ex in _exchanges:
@@ -477,7 +479,7 @@ func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: S
 				release_all_slots_for(f)
 				if v >= KNOCKDOWN_MPS:
 					f.enter_downed("knock_down", "ual_get_up", 0.9 + 0.25 * v, 0.65)
-					knocked_down.emit(f, dir * v)
+					knocked_down.emit(f, dir * sv)
 				else:
 					f.enter_stagger("hit_body", 0.4 + 0.12 * v)
 				f.yaw_from_blast = atan2(-dir.x, -dir.z)
@@ -703,7 +705,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 				if bool(ex["used_riposte"]):
 					raw_dmg *= 1.35
 				var zone := String(link.get("target_zone", "chest"))
-				var limb_rep := def.stats.apply_limb_damage(zone, raw_dmg, dmg_type, true)
+				var limb_rep := def.stats.apply_limb_damage(zone, raw_dmg, dmg_type, true, float(link.get("armor_pen", 0.0)))
 				var poise_hit := float(link.get("poise_dmg", 16.0)) * 0.60 * atk.stance_poise_dmg_mult()
 				var poise_broken := def.stats.apply_block_poise(poise_hit)
 

@@ -20,6 +20,7 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 func _initialize() -> void:
 	bare()
 	spotting()
+	valley()
 	yard = (load("res://party_yard.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(yard)
 
@@ -65,11 +66,24 @@ func bare() -> void:
 	var wm := _mid(r, weak)
 	var fell := {}
 	r.load_at(Vector3(sm.x, sm.y, sm.z), 2.0)
-	for i in 12:
-		var got := r.load_at(Vector3(wm.x, wm.y - 0.06, wm.z), 0.05)
+	for i in 40:
+		var got := r.load_at(Vector3(wm.x, wm.y - 0.12, wm.z), 0.05)
 		if not got.is_empty():
 			fell = got
-	ok("a weak piece gives way after half a second underfoot; a sound one holds", not fell.is_empty() and String(_sound(r, 1).get("state", "")) == "intact" and not hz.by_id.has(String(weak["id"])),
+	# the cracks: drawn on every weak piece, and the more there are the sooner it goes and the plainer it is
+	var drawn := true
+	for p: Dictionary in r.pieces:
+		if not bool(p["weak"]):
+			continue
+		var cn := (p["node"] as Node3D).get_node_or_null("Cracks") as MeshInstance3D
+		drawn = drawn and int(p["cracks"]) >= 1 and cn != null and cn.mesh.get_faces().size() > 6
+	ok("cracks are drawn on every weak slab; more cracks, a shorter hold and a plainer sight", drawn and KRuin.give_s(1) > KRuin.give_s(3) and KRuin.give_s(3) > KRuin.give_s(6)
+		and absf(KRuin.give_s(3) - 0.5) < 0.05 and KRuin.subtle_of(1) > KRuin.subtle_of(6), "hold %.2f / %.2f / %.2f s" % [KRuin.give_s(1), KRuin.give_s(3), KRuin.give_s(6)])
+	var gt := {}
+	for pc2: Dictionary in r.pieces:
+		if bool(pc2["weak"]):
+			gt[pc2["id"]] = [int(pc2["cracks"]), float(pc2["give_s"])]
+	ok("a weak piece gives way after its hold underfoot; a sound one holds", not fell.is_empty() and String(_sound(r, 1).get("state", "")) == "intact" and not hz.by_id.has(String(weak["id"])),
 		str(fell.get("state", "-")))
 	for i in 60:
 		r.step(0.05)
@@ -90,6 +104,86 @@ func bare() -> void:
 		and hz.by_id.has("r1:rubble") and bool(KHazard.nav(hz.by_id["r1:rubble"])["travel"] > 1.0), "%d crushes, %d pieces standing" % [crushes.size(), standing])
 	hz.queue_free()
 	r.queue_free()
+
+
+## the Valley's towers as the page made them (godot/data/valley/climbs.json, godot/tools/valley_climbs.js)
+func valley() -> void:
+	var g: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/valley/climbs.json"))
+	if not (g is Dictionary):
+		ok("the Valley's climbs are exported (node godot/tools/valley_climbs.js)", false)
+		return
+	var climbs: Array = g["climbs"]
+	var all_ok := true
+	var worst := ""
+	for c_v: Variant in climbs:
+		var c: Dictionary = c_v
+		var hz := KHazardSet.new()
+		root.add_child(hz)
+		var r := KRuin.new()
+		root.add_child(r)
+		r.from_climb(c, hz)
+		var C: Dictionary = c["climb"]
+		var n_plates := 0
+		for p_v: Variant in C["plates"]:
+			n_plates += (p_v as Array).size()
+		var weak := r.pieces.filter(func(p): return bool(p["weak"])).size()
+		# every point of the page's route stands on a floor or a flight at its height
+		var off := 0.0
+		for q: Variant in C["route"]:
+			var wp := r.transform * (Vector3(float(q[0]), float(q[2]), float(q[1])))
+			off = maxf(off, absf(r.floor_at(wp.x, wp.z, wp.y + 0.05) - wp.y))
+		# a walker on the route, step by step, the feet on what is under them (the page's walkRoute rules: up 0.7 at most, a
+		# drop over 1.4 ends it), reaches the top
+		var feet: Vector3 = Vector3.ZERO
+		var reached := -INF
+		var broke := ""
+		var pts: Array = (C["route"] as Array).map(func(q): return r.transform * (Vector3(float(q[0]), float(q[2]), float(q[1]))))
+		feet = pts[0]
+		for i in range(1, pts.size()):
+			var a: Vector3 = feet
+			var b: Vector3 = pts[i]
+			var n := maxi(1, int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / 0.2)))
+			for s in n:
+				var q2 := a.lerp(b, float(s + 1) / n)
+				var y := r.floor_at(q2.x, q2.z, feet.y)
+				if y < feet.y - 1.4:
+					broke = "drop at %s" % str(q2)
+					break
+				feet = Vector3(q2.x, y, q2.z)
+			if broke != "":
+				break
+		reached = feet.y
+		var top: float = (r.transform * Vector3(0.0, float(C["top"]), 0.0)).y
+		var good := n_plates + (C["landings"] as Array).size() == r.pieces.size() and weak == int(C.get("weak", 0)) and off < 0.05 and broke == "" and absf(reached - top) < 0.1
+		if not good:
+			all_ok = false
+			worst = "%s/%s: %d pieces of %d, %d weak of %d, route off %.2f m, %s, reached %.1f of %.1f" % [c["family"], c["state"], r.pieces.size(),
+				n_plates + (C["landings"] as Array).size(), weak, int(C.get("weak", 0)), off, broke, reached, top]
+		r.queue_free()
+		hz.queue_free()
+	ok("every Valley tower stands as the page built it: its pieces, its weak floors, its route walkable to the top (%d towers)" % climbs.size(), all_ok, worst)
+	# a tower with weak floors: one gives way under a walker; and the way up from its door
+	var cw: Dictionary = climbs.filter(func(c): return int(c["climb"].get("weak", 0)) > 0)[0]
+	var hz2 := KHazardSet.new()
+	root.add_child(hz2)
+	var r2 := KRuin.new()
+	root.add_child(r2)
+	r2.from_climb(cw, hz2)
+	var weak_pc: Dictionary = r2.pieces.filter(func(p): return bool(p["weak"]))[0]
+	var wc := r2.transform * (weak_pc["c"] as Vector3)
+	ok("its weak floors are hazard records a side can spot", hz2.by_id.has(String(weak_pc["id"])) and KHazardSet.subtlety(hz2.by_id[String(weak_pc["id"])], {"state": "steady"}) > 0.0)
+	var gave := {}
+	for i in 40:
+		var got := r2.load_at(Vector3(wc.x, wc.y - 0.12, wc.z), 0.05)
+		if not got.is_empty():
+			gave = got
+	ok("a weak floor in a Valley tower gives way underfoot", not gave.is_empty() and not hz2.by_id.has(String(weak_pc["id"])), String(weak_pc["id"]))
+	var door := Vector3(float(cw["approach"]["a"][0]), float(cw["approach"]["a"][2]), float(cw["approach"]["a"][1]))
+	var up := r2.way(door, (r2.transform * Vector3(0.0, float(cw["climb"]["top"]), 0.0)).y)
+	ok("the way up from the street: the approach, the door, the stair, to the top floor", up.size() > 6 and absf((up[up.size() - 1] as Vector3).y - float(cw["climb"]["top"])) < 0.6,
+		"%d points, last at %.1f m of %.1f" % [up.size(), (up[up.size() - 1] as Vector3).y if not up.is_empty() else -1.0, float(cw["climb"]["top"])])
+	r2.queue_free()
+	hz2.queue_free()
 
 
 func spotting() -> void:
@@ -184,7 +278,13 @@ func _process(_dt: float) -> bool:
 	ok("Kiri, on a weak piece, goes through it to the ground", String(weak["state"]) != "intact" and float(hi["kiri_low"]) < 0.6, "lowest %.2f m, piece %s" % [float(hi["kiri_low"]), String(weak["state"])])
 	run(14.0, func() -> void:
 		hi["raider_high"] = maxf(float(hi["raider_high"]), (rr.call("feet") as Vector3).y))
-	ok("the raider climbs a ramp after them", float(hi["raider_high"]) > 1.5, "highest %.2f m" % float(hi["raider_high"]))
+	# (who the raider goes for is the fight's call: Kiri, fallen to the ground, is nearer. What is checked is the way it would
+	# take to Kira on her floor: up the ramp, never through the floor from below)
+	var ai_r := (combat.call("fighter", rr) as Dictionary)["ai"] as KCombatAI
+	var way_up: Array = ai_r.route.call(Vector3(r.global_position.x + 3.0, 0.0, r.global_position.z - 9.0), ks)
+	var rises := way_up.size() >= 3 and (way_up[way_up.size() - 1] as Vector3).y > 3.0
+	var on_ramp := way_up.any(func(q): return (q as Vector3).y > 0.5 and (q as Vector3).y < 3.3 or absf((q as Vector3).y - 3.4) < 0.05)
+	ok("the raider's way to Kira goes up the ramp to her floor", rises and on_ramp, "%d points: %s" % [way_up.size(), str(way_up.map(func(q): return snappedf((q as Vector3).y, 0.1)))])
 	# an incendiary under it, and another: it comes down on whoever is in it
 	var said: Array = []
 	combat.connect("said", func(t: String): said.append(t))

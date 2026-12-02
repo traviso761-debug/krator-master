@@ -573,6 +573,7 @@ func tick(dt: float) -> void:
 
 	if stats != null:
 		stats.tick_bleed(eff_dt)
+		stats.tick_shield(eff_dt)
 		stats.status.tick(eff_dt, stats)
 		# paralysed, in stasis, lifted: it stands as it is, whatever it was doing
 		if stats.status.cannot_act() and state in [State.IDLE, State.APPROACH, State.WINDUP]:

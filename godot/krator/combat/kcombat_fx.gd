@@ -46,10 +46,16 @@ const BLAST_LOOK := {
 	"emp": {"tint": Color(0.5, 0.75, 1.0), "ball": 0.0, "sparks": 200, "smoke": null, "mark": ""},
 	"stun": {"tint": Color(0.9, 0.92, 1.0), "ball": 0.15, "sparks": 160, "smoke": Color(0.6, 0.6, 0.62), "mark": ""},
 	"gas": {"tint": Color(0.7, 0.85, 0.25), "ball": 0.0, "sparks": 0, "smoke": Color(0.62, 0.7, 0.3), "mark": ""},
+	"toxic": {"tint": Color(0.55, 0.9, 0.2), "ball": 0.0, "sparks": 40, "smoke": Color(0.42, 0.62, 0.18), "mark": ""},
+	"gravity": {"tint": Color(0.6, 0.35, 1.0), "ball": 0.22, "sparks": 120, "smoke": null, "mark": "", "implode": true},
+	"explosive": {"tint": Color(1.0, 0.7, 0.35), "ball": 0.3, "sparks": 220, "smoke": Color(0.42, 0.38, 0.33), "mark": "scorch"},
+	"freeze": {"tint": Color(0.55, 0.85, 1.0), "ball": 0.45, "sparks": 120, "smoke": Color(0.85, 0.92, 1.0), "mark": "frost"},
 }
 
 var tracked: Array = []        # [{holder, figure, stats, nodes: {effect: [particles, light]}}]
 var _blasts: Array = []        # [{node, t, ball, light, ring, mark, life, look}]
+var _flashes: Array = []       # [{node, t, life, kind, ...}] tracers, beams, sparks, lobs, blinks: short-lived
+var _shields: Array = []       # [{holder, stats, node, mat, flash}]
 
 
 func track(holder: Node3D, figure: Node3D, stats: KCombatStats) -> void:
@@ -126,6 +132,8 @@ static func set_strength(p: CPUParticles3D, k: float) -> void:
 
 
 func step(dt: float) -> void:
+	_step_flashes(dt)
+	_step_shields(dt)
 	for t_v: Variant in tracked:
 		var t: Dictionary = t_v
 		var holder := t["holder"] as Node3D
@@ -176,7 +184,10 @@ func step(dt: float) -> void:
 			sm.set_shader_parameter("fade", clampf(1.0 - (tt - 0.3) / 0.9, 0.0, 1.0))
 			ball.visible = tt < 1.2
 		var ring := b["ring"] as MeshInstance3D
-		ring.scale = Vector3.ONE * (0.3 + r * 1.6 * (1.0 - exp(-tt * 7.0)))
+		var grow := 1.0 - exp(-tt * 7.0)
+		if bool(b["look"].get("implode", false)):
+			grow = 1.0 - grow                                   # (an implosion: the ring races in)
+		ring.scale = Vector3.ONE * (0.3 + r * 1.6 * grow)
 		(ring.material_override as StandardMaterial3D).albedo_color.a = clampf(1.0 - tt / 0.35, 0.0, 1.0) * 0.8
 		ring.visible = tt < 0.36
 		(b["light"] as OmniLight3D).light_energy = 18.0 * exp(-tt * 7.0)
@@ -313,8 +324,212 @@ func blast(at: Vector3, radius: float, linger_s: float = 6.0, load: String = "in
 		var d := Decal.new()
 		d.size = Vector3(radius * 1.4, 2.0, radius * 1.4)
 		d.texture_albedo = _scorch
-		d.modulate = Color(0.06, 0.05, 0.04, 1.0) if String(look["mark"]) == "scorch" else Color(0.9, 0.96, 1.0, 1.0)
+		if String(look["mark"]) == "scorch":
+			d.modulate = Color(0.06, 0.05, 0.04, 1.0)
+		else:
+			# (frost: blue-white and faintly lit, so it reads on pale ground as well as dark)
+			d.modulate = Color(0.62, 0.8, 1.0, 1.0)
+			d.texture_emission = _scorch
+			d.emission_energy = 0.8
 		d.position.y = 0.4
 		n.add_child(d)
 		rec["mark"] = d
 	_blasts.append(rec)
+
+
+
+# ---- arms: tracers, sparks, grenades in the air, beams, blinks, shields (krator/combat/kcombat_arms.gd) ----
+
+static func _glow_mat(c: Color, a: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(c, a)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+## a thin glowing rod from a to b (a tracer's streak, a beam's core)
+func _rod(a: Vector3, b: Vector3, width: float, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = width
+	cm.bottom_radius = width
+	cm.height = maxf(0.01, a.distance_to(b))
+	cm.radial_segments = 8
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = _glow_mat(c)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = (a + b) * 0.5
+	var d := (b - a).normalized()
+	if absf(d.dot(Vector3.UP)) < 0.999:
+		mi.global_basis = Basis(Quaternion(Vector3.UP, d))
+	return mi
+
+
+## a round's streak, quick and short, from the muzzle to where it went
+func tracer(a: Vector3, b: Vector3, c: Color) -> void:
+	var L := a.distance_to(b)
+	var seg := minf(2.5, L * 0.4)
+	var mi := _rod(a, a + (b - a).normalized() * seg, 0.018, c.lightened(0.3))
+	_flashes.append({"node": mi, "t": 0.0, "life": maxf(0.06, L / 260.0), "kind": "tracer", "a": a, "b": b, "seg": seg})
+
+
+## where a round strikes: a spray of sparks
+func spark(at: Vector3, c: Color) -> void:
+	var p := puff({"kind": 2, "c": [Color(1, 1, 1), c, c.darkened(0.5)], "amount": 18, "life": 0.35, "speed": 4.0, "up": -6.0, "size": Vector2(0.04, 0.04),
+		"box": Vector3(0.05, 0.05, 0.05), "at": Vector3.ZERO, "spread": 180.0, "energy": 2.5})
+	p.one_shot = true
+	p.explosiveness = 1.0
+	var n := Node3D.new()
+	add_child(n)
+	n.global_position = at
+	n.add_child(p)
+	p.emitting = true
+	_flashes.append({"node": n, "t": 0.0, "life": 0.6, "kind": "spark"})
+
+
+## a grenade in the air: a small dark ball on its arc, for its flight
+func lob(a: Vector3, b: Vector3, flight: float) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.07
+	sm.height = 0.14
+	mi.mesh = sm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.18, 0.2, 0.16)
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = a
+	_flashes.append({"node": mi, "t": 0.0, "life": flight, "kind": "lob", "a": a, "b": b})
+
+
+## an artifact's ray: a core and a softer sheath, flickering, and a glow at both ends
+func beam(a: Vector3, b: Vector3, c: Color, width: float, dur: float) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	var core := _rod(a, b, width * 0.35, c.lightened(0.6))
+	var sheath := _rod(a, b, width, c)
+	core.reparent(n)
+	sheath.reparent(n)
+	for at: Vector3 in [a, b]:
+		var l := OmniLight3D.new()
+		l.light_color = c
+		l.omni_range = 3.0
+		l.light_energy = 3.0
+		n.add_child(l)
+		l.global_position = at
+	var hit := puff({"kind": 3, "c": [c.lightened(0.5), c, c], "amount": 24, "life": 0.4, "speed": 1.5, "up": 0.5, "size": Vector2(0.08, 0.08),
+		"box": Vector3(0.15, 0.25, 0.15), "at": Vector3.ZERO, "spread": 180.0, "energy": 2.0})
+	n.add_child(hit)
+	hit.global_position = b
+	_flashes.append({"node": n, "t": 0.0, "life": dur, "kind": "beam", "sheath": sheath, "core": core})
+
+
+## a teleport's flash: a column of light and motes, gone in a moment
+func blink(at: Vector3, c: Color) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	n.global_position = at
+	var col := _rod(at, at + Vector3(0.0, 2.2, 0.0), 0.45, c)
+	col.reparent(n)
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.light_energy = 6.0
+	l.omni_range = 5.0
+	l.position = Vector3(0.0, 1.1, 0.0)
+	n.add_child(l)
+	var p := puff({"kind": 3, "c": [c.lightened(0.5), c, c], "amount": 60, "life": 0.7, "speed": 2.5, "up": 1.0, "size": Vector2(0.07, 0.07),
+		"box": Vector3(0.3, 0.9, 0.3), "at": Vector3(0.0, 1.0, 0.0), "spread": 180.0, "energy": 2.2})
+	p.one_shot = true
+	p.explosiveness = 0.9
+	n.add_child(p)
+	p.emitting = true
+	_flashes.append({"node": n, "t": 0.0, "life": 0.8, "kind": "blink", "col": col, "light": l})
+
+
+func _step_flashes(dt: float) -> void:
+	for i in range(_flashes.size() - 1, -1, -1):
+		var f: Dictionary = _flashes[i]
+		f["t"] = float(f["t"]) + dt
+		var u := clampf(float(f["t"]) / float(f["life"]), 0.0, 1.0)
+		var n := f["node"] as Node3D
+		if not is_instance_valid(n):
+			_flashes.remove_at(i)
+			continue
+		match String(f["kind"]):
+			"tracer":
+				var a: Vector3 = f["a"]
+				var b: Vector3 = f["b"]
+				var d := (b - a).normalized()
+				n.global_position = a.lerp(b, u) - d * float(f["seg"]) * 0.5
+			"lob":
+				var a2: Vector3 = f["a"]
+				var b2: Vector3 = f["b"]
+				n.global_position = a2.lerp(b2, u) + Vector3(0.0, 4.0 * u * (1.0 - u) * maxf(2.0, a2.distance_to(b2) * 0.25), 0.0)
+			"beam":
+				var fl := 0.7 + 0.3 * sin(float(f["t"]) * 80.0)
+				((f["sheath"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = (1.0 - u) * 0.55 * fl
+				((f["core"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = (1.0 - u * u) * fl
+			"reveal":
+				((n as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 0.5 * (1.0 - u) * (0.6 + 0.4 * sin(float(f["t"]) * 6.0))
+			"blink":
+				((f["col"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 1.0 - u
+				(f["light"] as OmniLight3D).light_energy = 6.0 * (1.0 - u)
+		if u >= 1.0:
+			n.queue_free()
+			_flashes.remove_at(i)
+
+
+## a fighter's shield: a bubble round it, faint while whole, flaring where it is struck, gone when down
+func shield(holder: Node3D, st: KCombatStats, c: Color) -> void:
+	for sh: Dictionary in _shields:
+		if sh["holder"] == holder:
+			return
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.0
+	sm.height = 2.2
+	mi.mesh = sm
+	var m := _glow_mat(c, 0.08)
+	m.rim_enabled = true
+	mi.material_override = m
+	mi.position = Vector3(0.0, 1.0, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+	var rec := {"holder": holder, "stats": st, "node": mi, "mat": m, "flash": 0.0, "c": c}
+	st.shield_hit.connect(func(_a: float, _l: float) -> void: rec["flash"] = 1.0)
+	_shields.append(rec)
+
+
+func _step_shields(dt: float) -> void:
+	for i in range(_shields.size() - 1, -1, -1):
+		var sh: Dictionary = _shields[i]
+		var mi := sh["node"] as MeshInstance3D
+		if not is_instance_valid(mi):
+			_shields.remove_at(i)
+			continue
+		var st := sh["stats"] as KCombatStats
+		var frac := st.shield / maxf(1.0, st.shield_max)
+		sh["flash"] = maxf(0.0, float(sh["flash"]) - dt * 3.0)
+		mi.visible = frac > 0.01
+		var c: Color = sh["c"]
+		(sh["mat"] as StandardMaterial3D).albedo_color = Color(c.lerp(Color.WHITE, float(sh["flash"]) * 0.5), 0.05 + 0.08 * frac + 0.45 * float(sh["flash"]))
+		mi.scale = Vector3.ONE * (1.0 + 0.04 * sin(Time.get_ticks_msec() * 0.006))
+
+
+
+## a hidden thing spotted: a faint ring pulsing on the ground where it lies (a buried Stalker's sand)
+func reveal(at: Vector3, radius: float) -> void:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius - 0.12
+	tm.outer_radius = radius
+	mi.mesh = tm
+	mi.material_override = _glow_mat(Color(1.0, 0.25, 0.15), 0.5)
+	add_child(mi)
+	mi.global_position = at + Vector3(0.0, 0.05, 0.0)
+	_flashes.append({"node": mi, "t": 0.0, "life": 6.0, "kind": "reveal"})

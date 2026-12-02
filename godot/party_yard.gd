@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -315,6 +315,15 @@ func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 
 func _place_cam(k: float) -> void:
 	var lead: Node3D = party.call("leader")
+	# a ruin the leader stands in is cut away above its storey, so the camera sees the floor it is on
+	if combat != null and lead != null:
+		var lf: Vector3 = lead.call("feet")
+		for r_v: Variant in combat.get("ruins"):
+			var r := r_v as KRuin
+			if r == null or not is_instance_valid(r):
+				continue
+			var inside := r.covers(lf.x, lf.z) and not r.down
+			r.set_cutaway(lf.y + r.storey_h * 0.85 if inside else INF)
 	if bool(party.get("first_person")) and lead != null:
 		cam.global_position = party.call("eye")
 		cam.rotation = Vector3(fp_pitch, fp_yaw + PI, 0.0)
@@ -823,6 +832,80 @@ func _run_demo(dt: float) -> void:
 			if _step == 2 and _t > 7.4:
 				_step = 3
 				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-2.0, 0.0, 0.0))
+		"valley":
+			# one of the Ancient's Valley's open towers as the page made it (godot/data/valley/climbs.json: the reed skeleton,
+			# weak floors on its second and third storeys), set down south of the yard: the sisters on its second storey (Kiri
+			# on a weak piece), raiders up the stair after them, and at 9 s two incendiaries in its lobby. --blast-t: the
+			# picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/valley/climbs.json"))
+				var rec: Dictionary = (g["climbs"] as Array).filter(func(c): return String(c["family"]) == "reed" and int(c["climb"].get("weak", 0)) > 0)[0]
+				var k0: Vector3 = kira.call("feet")
+				var T: Dictionary = rec["tower"]
+				var r := KRuin.new()
+				r.name = "Tower"
+				add_child(r)
+				r.from_climb(rec, combat.get("hazards"), {"offset": Vector3(k0.x - float(T["x"]), 0.0, k0.z + 24.0 - float(T["z"])), "hp": 100.0})
+				combat.call("add_ruin", r)
+				ids["ruin"] = r
+				var spots: Array = []
+				for pc: Dictionary in r.pieces:
+					if int(pc["storey"]) == 2 and not bool(pc.get("landing", false)):
+						spots.append([bool(pc["weak"]), r.to_global(pc["c"] as Vector3)])
+				spots.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+				raid(3, 4.0)
+				for pair: Array in [[kira, spots[0][1]], [kiri, spots[spots.size() - 1][1]]]:
+					(pair[0] as Node3D).position = pair[1]
+					var fd: Dictionary = combat.call("fighter", pair[0])
+					if not fd.is_empty():
+						fd["y"] = (pair[1] as Vector3).y
+				cam_dist = 46.0
+				cam_yaw = 0.55
+				cam_pitch = -0.22
+				_shot_at = _t + _blast_t
+			if _step == 1 and _t > 9.0 and ids.has("ruin"):
+				_step = 2
+				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(3.0, 0.0, 0.0))
+			if _step == 2 and _t > 9.4:
+				_step = 3
+				combat.call("incendiary", (ids["ruin"] as Node3D).global_position + Vector3(-3.0, 0.0, 0.0))
+		"cracks":
+			# a one-storey ruin seen from above: its weak slabs sag, darker, cracked (one to six cracks each)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var k0: Vector3 = kira.call("feet")
+				var r := KRuin.new()
+				r.name = "Ruin"
+				add_child(r)
+				r.build({"id": "crack-ruin", "at": k0 + Vector3(0.0, 0.0, 0.0), "w": 14.0, "d": 10.0, "storeys": 1, "seed": 9, "weak": 0.55, "hp": 100.0, "nx": 4, "nz": 3},
+					combat.get("hazards"))
+				cam_dist = 13.0
+				cam_yaw = 0.3
+				cam_pitch = -1.05
+				_shot_at = _t + 0.6
+		"artifacts":
+			# the Ancients' artifacts against a Stalker: Kira with a laser lance and a shield, Kiri a heat ray, a freeze ray and
+			# gravity grenades; the Stalker comes on through it. --blast-t: the picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var k0: Vector3 = kira.call("feet")
+				var stn := KCombatStalker.make("st_blade", combat.get("director"), combat.get("links"))
+				var body := KMechBody.new().take(stn, "Stalker", party.get("ground_y"))
+				party.add_child(body)
+				body.position = k0 + Vector3(2.0, 0.0, 10.0)
+				combat.call("enlist_mech", body, "foe")
+				for m: Node3D in [kira, kiri]:
+					combat.call("enlist", m, "party")
+				combat.call("arm", kira, "laser")
+				combat.call("arm", kira, "shield")
+				combat.call("arm", kiri, "heat_ray")
+				combat.call("arm", kiri, "freeze_ray")
+				combat.call("arm", kiri, "grenade", "gravity")
+				cam_dist = 11.0
+				cam_yaw = 0.9
+				cam_pitch = -0.3
+				_shot_at = _t + _blast_t
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

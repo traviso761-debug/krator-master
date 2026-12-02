@@ -101,6 +101,31 @@ func _initialize() -> void:
 			bad_s.append("%s: %.5f vs %.5f" % [str(q_v), KHazard.seen(float(q_v["d"]), rr), float(q_v["k"])])
 	ok("seen (the contrast left at a distance) agrees with the page", bad_s.is_empty(), "; ".join(bad_s))
 
+	# ---- taboo areas: forbids, tabooOk, the audit, against the page
+	var tz := KHazardSet.new()
+	var TB: Dictionary = g["taboo"]
+	for a_v: Variant in TB["areas"]:
+		tz.taboos.append(a_v)
+	var whos: Array = g["whos"]
+	var bad_t := PackedStringArray()
+	for s_v: Variant in TB["forbids"]:
+		var got: Array = tz.forbids(float(s_v["p"][0]), float(s_v["p"][1]), whos[int(s_v["w"])])
+		if str(got) != str(s_v["ids"]):
+			bad_t.append("%s who %s: %s vs %s" % [str(s_v["p"]), str(whos[int(s_v["w"])]), str(got), str(s_v["ids"])])
+	for s_v: Variant in TB["ok"]:
+		var o: Variant = (g["shapes"] as Array)[int(s_v["o"])]
+		var got2: bool = tz.taboo_ok(whos[int(s_v["w"])]).call(o)
+		if got2 != bool(s_v["ok"]):
+			bad_t.append("ok %s who %s: %s vs %s" % [str(o), str(whos[int(s_v["w"])]), str(got2), str(s_v["ok"])])
+	var aud := tz.taboo_audit(TB["people"])
+	var want_aud: Array = (TB["audit"] as Array).map(func(a): return [a["taboo"], a["who"]])
+	var got_aud: Array = aud.map(func(a): return [a["taboo"], a["who"]])
+	if str(got_aud) != str(want_aud):
+		bad_t.append("audit %s vs %s" % [str(got_aud), str(want_aud)])
+	ok("taboo areas agree with the page: forbids, tabooOk on points, discs and footprints, the audit", bad_t.is_empty(),
+		"%d forbids, %d ok%s" % [(TB["forbids"] as Array).size(), (TB["ok"] as Array).size(), (": " + "; ".join(bad_t.slice(0, 3))) if not bad_t.is_empty() else ""])
+	tz.free()
+
 	# ---- the live set
 	KHazard.reset()
 	var hz := KHazardSet.new()

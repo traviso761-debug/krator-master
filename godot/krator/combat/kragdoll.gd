@@ -154,6 +154,10 @@ func step(dt: float) -> void:
 		prev[p] = c
 		pos[p] = c + v + Vector3(0.0, -GRAVITY, 0.0) * dt * dt
 		fastest = maxf(fastest, v.length() / maxf(dt, 1e-4))
+	# (each point's ground once a step, under where it is now: a ruin's floors cost a lookup each)
+	var under := {}
+	for p: String in POINTS:
+		under[p] = _ground_y(pos[p] as Vector3) + float(RADIUS.get(p, 0.06))
 	for _i in ITER:
 		for s: Array in sticks:
 			var a: Vector3 = pos[s[0]]
@@ -170,8 +174,7 @@ func step(dt: float) -> void:
 		# the ground, with friction where a point touches it
 		for p: String in POINTS:
 			var c2: Vector3 = pos[p]
-			var r := float(RADIUS.get(p, 0.06))
-			var gy := _ground_y(c2) + r
+			var gy := float(under[p])
 			if c2.y < gy:
 				c2.y = gy
 				pos[p] = c2

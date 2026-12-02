@@ -62,12 +62,16 @@ var _clock := 0.0
 
 ## what each mine load does to bodies besides its doses (KHazard.MINES): hp at the core, of which kind, thrown how hard
 const BLASTS := {
-	"frag": {"damage": 40.0, "type": "pierce", "knock": 7.0},
+	"frag": {"damage": 40.0, "type": "blast", "knock": 7.0},           # (overpressure: plate stops a third of it)
 	"incendiary": {"damage": 30.0, "type": "fire", "knock": 8.0},
 	"cryo": {"damage": 8.0, "type": "cold", "knock": 3.0},
 	"emp": {"damage": 0.0, "type": "shock", "knock": 0.0},
 	"stun": {"damage": 4.0, "type": "shock", "knock": 2.5},
 	"gas": {"damage": 0.0, "type": "toxic", "knock": 0.0},
+	"toxic": {"damage": 0.0, "type": "toxic", "knock": 0.5},
+	"gravity": {"damage": 12.0, "type": "blunt", "knock": -6.0},     # (an implosion: it drags bodies in)
+	"explosive": {"damage": 40.0, "type": "blast", "knock": 7.0},
+	"freeze": {"damage": 8.0, "type": "cold", "knock": 3.0},
 }
 var fighters: Array = []         # [{member, brain, stats, ai, side, down_t}]
 var foes: Array = []             # the members that are not the party's: what a look or a click can be on
@@ -170,10 +174,76 @@ func _on_crushed(at: Vector3, radius: float, damage: float) -> void:
 		fx.dust(at, radius + 1.0)
 
 
+## a side's navigation mesh (KNav), baked over the fight (every fighter, every ruin, the ends asked for, padded) and baked
+## again when what the side knows, the taboos or the ruins' standing pieces change, at most once a NAV_REBAKE_S
+var navs: Dictionary = {}          # side -> KNav
+var cultures: Dictionary = {"party": "", "foe": ""}   # side -> the culture or faction its taboos read ("" none)
+const NAV_REBAKE_S := 1.0
+var NAV_ASYNC := DisplayServer.get_name() != "headless"
+const NAV_PAD := 20.0
+
+
+func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
+	var lo := Vector2(minf(a.x, b.x), minf(a.z, b.z))
+	var hi := Vector2(maxf(a.x, b.x), maxf(a.z, b.z))
+	for f_v: Variant in fighters:
+		var p: Vector3 = ((f_v as Dictionary)["member"] as Node3D).position
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	var standing := 0
+	for r_v: Variant in ruins:
+		var r := r_v as KRuin
+		var rp := r.global_position if r.is_inside_tree() else r.position
+		var ext := maxf(r.w, r.d) * 0.5 + 6.0
+		lo = lo.min(Vector2(rp.x - ext, rp.z - ext))
+		hi = hi.max(Vector2(rp.x + ext, rp.z + ext))
+		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000)
+	lo -= Vector2(NAV_PAD, NAV_PAD)
+	hi += Vector2(NAV_PAD, NAV_PAD)
+	lo = (lo / 10.0).floor() * 10.0
+	hi = (hi / 10.0).ceil() * 10.0
+	var rect := Rect2(lo, hi - lo)
+	var kn: Dictionary = known.get(side, {})
+	# (only what changes a way counts: a known record to avoid or that is hard going; a luck field or a heat's dose does not)
+	var nav_known := 0
+	for id: Variant in kn:
+		var rec: Dictionary = hazards.by_id.get(id, {})
+		if not rec.is_empty():
+			var n := KHazard.nav(rec)
+			if bool(n["avoid"]) or float(n["travel"]) > 1.0 or float(n["enter"]) > 0.0:
+				nav_known += 1
+	var key := "%d|%d|%d|%s" % [nav_known, hazards.taboos.size(), standing, str(rect)]
+	var nav: KNav = navs.get(side)
+	if nav == null:
+		nav = KNav.new()
+		navs[side] = nav
+	if nav.key != key and not nav.baking and (_clock - nav.baked_at >= NAV_REBAKE_S or nav.polys.is_empty() or not nav.rect.encloses(rect)):
+		var g: Variant = party.get("ground_y") if party != null else Callable()
+		# (in the game the server bakes it on a worker and the last mesh answers meanwhile; headless, here and now: a
+		# test steps the fight inside one frame, and the first bake must answer at once)
+		nav.bake(hazards, ruins, g if g is Callable else Callable(), rect, kn, cultures.get(side, ""), NAV_ASYNC and not nav.polys.is_empty())
+		nav.key = key
+		nav.baked_at = _clock
+	return nav.path(a, b)
+
+
 ## a walk's legs, each taken round what `side` knows
 func _round_known(from: Vector3, pts: Array, side: String) -> Array:
-	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty()):
+	var barred := hazards != null and not hazards.taboos.is_empty() and String(cultures.get(side, "")) != ""
+	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty() and not barred):
 		return pts
+	# the side's navigation mesh first: the ground, the ruins' floors and stairs, round what it knows and its taboos
+	var via_nav: Array = []
+	var a0 := from
+	for p_v: Variant in pts:
+		var leg := _nav_path(side, a0, p_v as Vector3)
+		if leg.is_empty():
+			via_nav = []
+			break
+		via_nav.append_array(leg)
+		a0 = p_v
+	if not via_nav.is_empty():
+		return via_nav
 	var out: Array = []
 	var a := from
 	for p_v: Variant in pts:
@@ -225,6 +295,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.strength = float(sd.get("strength", 60.0))
 	st.dexterity = float(sd.get("dexterity", 60.0)) * skill
 	st.perception = float(sd.get("perception", 55.0)) * skill
+	st.ranged = float(sd.get("ranged", 55.0)) * skill
 	var style := style_of(fig)
 	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
 	st.recalculate_derived(true)
@@ -277,6 +348,288 @@ static func apply_status(st: KCombatStats, status: Array) -> void:
 			"crippled_arm":
 				st.limbs["left_arm"]["hp"] = 0.0
 				st.limbs["left_arm"]["crippled"] = true
+
+
+# ---------------------------------------------------------------------------
+# arms: guns, grenades, the Ancients' artifacts (krator/combat/kcombat_arms.gd)
+# ---------------------------------------------------------------------------
+
+var armed: Dictionary = {}          # member -> [{id, ammo, ready_t}] what it carries besides its blows
+var _grenades: Array = []           # [{at, t, load, by}] in the air
+signal fired(shooter: Node3D, target: Node3D, id: String, hit: bool, damage: float)
+
+
+## give a fighter a weapon or an artifact (KCombatArms.ARMS: rifle, pistol, grenade, laser, heat_ray, freeze_ray,
+## teleporter, shield), with its rounds (ball, ap; a grenade's load). A shield is taken on at once
+func arm(m: Node3D, id: String, ammo: String = "") -> void:
+	var row: Dictionary = KCombatArms.ARMS.get(id, {})
+	if row.is_empty():
+		push_error("kparty_combat.arm: no arm %s" % id)
+		return
+	if not armed.has(m):
+		armed[m] = []
+	(armed[m] as Array).append({"id": id, "ammo": ammo if ammo != "" else String(row.get("default", "")), "ready_t": 0.0})
+	if String(row["kind"]) == "shield":
+		var f: Dictionary = by_member.get(m, {})
+		if not f.is_empty():
+			var st := f["stats"] as KCombatStats
+			st.shield_max = float(row["max"])
+			st.shield = st.shield_max
+			st.shield_regen = float(row["regen"])
+			st.shield_delay = float(row["delay"])
+			if fx != null:
+				fx.shield(m, st, row["colour"])
+
+
+func _step_arms(dt: float) -> void:
+	# grenades come down where they were thrown
+	for i in range(_grenades.size() - 1, -1, -1):
+		var g: Dictionary = _grenades[i]
+		if _clock >= float(g["t"]):
+			_grenades.remove_at(i)
+			explode_load(String(g["load"]), g["at"])
+	for m_v: Variant in armed.keys():
+		var m := m_v as Node3D
+		var f: Dictionary = by_member.get(m, {})
+		if f.is_empty() or (f["ai"] as KCombatAI).out:
+			continue
+		var br := f["brain"] as KCombatBrain
+		if not (br.state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]) or (f["stats"] as KCombatStats).status.cannot_act():
+			continue
+		var tgt_ai: KCombatAI = (f["ai"] as KCombatAI).target
+		if tgt_ai == null or tgt_ai.out:
+			# (an armed fighter takes aim before its autopilot has closed on anyone: the nearest enemy standing)
+			tgt_ai = null
+			var bd := INF
+			for o_v: Variant in fighters:
+				var o: Dictionary = o_v
+				if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out:
+					continue
+				var dd := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(m.call("feet") as Vector3)
+				if dd < bd:
+					bd = dd
+					tgt_ai = o["ai"]
+			if tgt_ai == null:
+				continue
+		var tf: Dictionary = by_brain.get(tgt_ai.brain, {})
+		if tf.is_empty():
+			continue
+		var tm := tf["member"] as Node3D
+		var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.4, 0.0)
+		var b: Vector3 = (tm.call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
+		var dist := Vector2(a.x - b.x, a.z - b.z).length()
+		# (a blink first, when it is far; then whatever else is ready, in the order it was given)
+		var order: Array = (armed[m] as Array).duplicate()
+		order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return String(KCombatArms.ARMS[x["id"]]["kind"]) == "blink" and String(KCombatArms.ARMS[y["id"]]["kind"]) != "blink")
+		for w_v: Variant in order:
+			var w: Dictionary = w_v
+			var row: Dictionary = KCombatArms.ARMS[w["id"]]
+			if _clock < float(w["ready_t"]) or String(row["kind"]) == "shield":
+				continue
+			# (a gun or a ray fires point blank too; a grenade wants room, a teleporter distance)
+			if dist > float(row.get("range", 0.0)) or dist < float(row.get("min", 0.0)):
+				continue
+			w["ready_t"] = _clock + float(row["cool"])
+			_use(f, tf, w, row, a, b, dist)
+			break
+
+
+func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vector3, b: Vector3, dist: float) -> void:
+	var m := f["member"] as Node3D
+	var tm := tf["member"] as Node3D
+	var st := f["stats"] as KCombatStats
+	var ts := tf["stats"] as KCombatStats
+	# it turns to its mark
+	var to := b - a
+	m.set("yaw", atan2(to.x, to.z))
+	match String(row["kind"]):
+		"gun":
+			var R := KCombatArms.round_of(String(w["id"]), String(w["ammo"]))
+			var aim := float(hazards.aim(a, b)["k"]) if hazards != null and not hazards.fields.is_empty() else 1.0
+			var p := KCombatArms.hit_chance(st, ts, dist, float(row["range"]), aim)
+			var hit := KCombatArms.roll(str(m.get("who")), _clock, 1) < p
+			var zone := String(KCombatArms.ZONES[int(KCombatArms.roll(str(m.get("who")), _clock, 2) * KCombatArms.ZONES.size()) % KCombatArms.ZONES.size()])
+			var dmg := 0.0
+			var end := b
+			if hit:
+				var rep := ts.apply_limb_damage(zone, float(R["dmg"]), String(R["type"]), true, float(R["pen"]))
+				dmg = float(rep.get("damage", 0.0))
+				(tf["brain"] as KCombatBrain).enter_stagger("hit_body", 0.25)
+			else:
+				end = b + Vector3(sin(_clock * 7.3), 0.3 * cos(_clock * 5.1), cos(_clock * 7.3)) * 1.6 + to.normalized() * 6.0
+			if fx != null:
+				fx.tracer(a, end, row["colour"])
+				if hit:
+					fx.spark(b, Color(1.0, 0.8, 0.4) if float(R["pen"]) < 0.5 else Color(1.0, 0.95, 0.85))
+			if audio != null:
+				audio.play_cue("punch_heavy", a)
+			fired.emit(m, tm, String(w["id"]), hit, dmg)
+			if hit and ts.is_incapacitated():
+				_down(tf, f, zone)
+		"throw":
+			# lobbed where the target stands; it goes off a flight later (it may have moved)
+			_grenades.append({"at": tm.call("feet") as Vector3, "t": _clock + float(row["flight"]), "load": String(w["ammo"]), "by": m})
+			if fx != null:
+				fx.lob(a, tm.call("feet") as Vector3, float(row["flight"]))
+			fired.emit(m, tm, String(w["id"]), true, 0.0)
+		"beam":
+			var dmg2 := 0.0
+			if float(row["dmg"]) > 0.0:
+				var rep2 := ts.apply_limb_damage("chest", float(row["dmg"]), String(row["type"]), true, float(row.get("pen", 0.0)))
+				dmg2 = float(rep2.get("damage", 0.0))
+			for e: Variant in (row.get("status", {}) as Dictionary):
+				ts.status.apply(String(e), float(row["status"][e]))
+			if fx != null:
+				fx.beam(a, b, row["colour"], float(row["width"]), float(row["dur"]))
+			fired.emit(m, tm, String(w["id"]), true, dmg2)
+			if ts.is_incapacitated():
+				_down(tf, f, "chest")
+		"deploy":
+			# a mine where its mark is coming, short of it on the line between them; its own side knows it
+			if int(w.get("left", row.get("count", 3))) <= 0:
+				return
+			w["left"] = int(w.get("left", row.get("count", 3))) - 1
+			var tp: Vector3 = tm.call("feet")
+			var mp: Vector3 = m.call("feet")
+			var spot := tp.lerp(mp, 0.35)
+			spot.y = stand_y(spot.x, spot.z, tp.y + 0.5, null)
+			var rec := hazards.lay_mine(String(w["ammo"]), spot, {"arm": 1.0, "id": "%s-mine-%d" % [str(m.get("who")), int(w["left"])]})
+			(KHazard.of(rec)["mine"] as Dictionary)["owner"] = String(f["side"])
+			(known.get(String(f["side"]), {}) as Dictionary)[String(rec["id"])] = true
+			if fx != null:
+				fx.spark(spot + Vector3(0.0, 0.1, 0.0), Color(0.9, 0.6, 0.2))
+			said.emit("%s sets a %s mine" % [str(m.get("who")), String(w["ammo"])])
+			fired.emit(m, tm, String(w["id"]), true, 0.0)
+		"blink":
+			# out of the air beside its mark, on the side away from where it stood
+			var side := (Vector3(a.x - b.x, 0.0, a.z - b.z)).normalized()
+			var land: Vector3 = (tm.call("feet") as Vector3) + side * 1.4
+			if fx != null:
+				fx.blink(m.call("feet") as Vector3, row["colour"])
+				fx.blink(land, row["colour"])
+			m.call("stop")
+			m.position = Vector3(land.x, m.position.y, land.z)
+			f["y"] = land.y
+			fired.emit(m, tm, String(w["id"]), true, 0.0)
+
+
+# ---------------------------------------------------------------------------
+# ambushes: a Stalker buried in the ground, a `hunter` hazard (core/hazard's KHAZ.PREDATOR.stalkerSand: kind hunter, its
+# fauna the stalker); spotting it takes an elite eye (tell.subtle AMBUSH_SUBTLE: only a perception of 75 or more), and a
+# side that has spotted it walks round it. Unspotted, it rises on whoever walks into its ground and joins the fight
+# ---------------------------------------------------------------------------
+
+var ambushes: Array = []            # [{body: KMechBody, rec, side, risen}]
+const AMBUSH_SUBTLE := 0.92
+
+
+func add_ambush(variant: String, at: Vector3, side: String = "foe") -> Dictionary:
+	var stn := KCombatStalker.make(variant, director, links)
+	var g: Variant = party.get("ground_y") if party != null else Callable()
+	var body := KMechBody.new().take(stn, "Stalker %d" % (ambushes.size() + 1), g if g is Callable else Callable())
+	(party if party != null else self).add_child(body)
+	body.position = at
+	body.yaw = float(ambushes.size()) * 1.3
+	# (buried again: take() stands a machine up for a fight; an ambush lies under the sand until it is walked into)
+	stn.phase = KCombatStalker.AmbushPhase.ACTIVE
+	stn.enter_buried()
+	body.slaved = true
+	var rec := hazards.add(KHazard.record("ambush-%d" % (ambushes.size() + 1), at, {"kind": "hunter", "danger": 1.0,
+		"shape": {"type": "cyl", "r": stn.ambush_radius_m, "h": 3.0}, "hunter": {"fauna": ["stalker"], "count": 1},
+		"tell": {"subtle": AMBUSH_SUBTLE, "sign": "the sand moves where there is no wind"}}))
+	var a := {"body": body, "rec": rec, "side": side, "risen": false, "spotted": {}}
+	ambushes.append(a)
+	return a
+
+
+func _step_ambushes(dt: float) -> void:
+	for a_v: Variant in ambushes:
+		var a: Dictionary = a_v
+		var body := a["body"] as KMechBody
+		if not is_instance_valid(body):
+			continue
+		var stn := body.mech
+		# who has spotted it (KHazardSet.notice put its record in their side's known): said once, and shown to that side
+		for sd: Variant in known:
+			if String(sd) != String(a["side"]) and (known[sd] as Dictionary).has(String(a["rec"]["id"])) and not (a["spotted"] as Dictionary).has(sd):
+				(a["spotted"] as Dictionary)[sd] = true
+				said.emit("A Stalker buried ahead: the sand moves where there is no wind")
+				if fx != null:
+					fx.reveal(body.position, stn.ambush_radius_m)
+		if bool(a["risen"]):
+			continue
+		# the nearest walker of another side: inside its ground, it rises
+		var nearest := INF
+		var npos := Vector3.ZERO
+		for f_v: Variant in fighters:
+			var f: Dictionary = f_v
+			if String(f["side"]) == String(a["side"]) or (f["ai"] as KCombatAI).out:
+				continue
+			var p: Vector3 = (f["member"] as Node3D).call("feet")
+			var d := Vector2(p.x - body.position.x, p.z - body.position.z).length()
+			if d < nearest:
+				nearest = d
+				npos = p
+		if nearest < INF:
+			stn.check_proximity_and_step(dt, npos)
+		if stn.phase == KCombatStalker.AmbushPhase.ACTIVE:
+			a["risen"] = true
+			body.slaved = false
+			enlist_mech(body, String(a["side"]))
+			said.emit("A Stalker bursts from the ground")
+			if audio != null:
+				audio.play_cue("energy_burst_boom", body.position)
+			if fx != null:
+				fx.dust(body.position, 3.0)
+			hazards.remove(String(a["rec"]["id"]))
+
+
+## a machine taken into the fight (a KMechBody carrying a KCombatStalker): its own brain and plated stats, an autopilot that
+## fights in its style (the harpoon at range, the scythes close), stepped here. Returns its record
+func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
+	if by_member.has(m):
+		return by_member[m]
+	var br := m.mech.brain
+	var st := br.stats
+	m.mech.bind_director(director)
+	br.director = director
+	br.actor_3d = m
+	br.drive_figure = false
+	st.melee_attack *= skill
+	st.melee_defense *= skill
+	st.perception = 70.0 * skill
+	director.register_fighter(br)
+	var ai := KCombatAI.new().setup(br, m, side, "stalker", str(m.who))
+	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "mech": true}
+	fighters.append(f)
+	by_member[m] = f
+	by_brain[br] = f
+	m.pose_by = Callable(self, "_pose_mech")
+	st.status.is_machine = true
+	if not bodies.has(m):
+		bodies.append(m)
+	if side == "foe" and not foes.has(m):
+		foes.append(m)
+	if fx != null:
+		fx.track(m, null, st)
+	return f
+
+
+## a machine's clip while its brain is not striking: walking or standing
+func _pose_mech(m: Node3D, vel: Vector3, _dt: float) -> bool:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return false
+	var br := f["brain"] as KCombatBrain
+	var ap := (m as KMechBody).mech.anim_player
+	if ap == null or (f["ai"] as KCombatAI).out:
+		return true
+	if br.state == KCombatBrain.State.IDLE or br.state == KCombatBrain.State.APPROACH:
+		var want := "walk" if bool(m.get("moving")) and vel.length() > 0.1 and ap.has_animation("walk") else "idle"
+		if ap.current_animation != want and ap.has_animation(want):
+			ap.play(want, 0.15)
+	return true
 
 
 ## the way a figure fights, by what is in its right hand (props.json kind): the links' own styles
@@ -390,6 +743,7 @@ func discharge(m: Node3D) -> void:
 	if fx != null:
 		fx.untrack(m)
 	exposures.erase(m)
+	armed.erase(m)
 
 
 ## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
@@ -978,6 +1332,8 @@ func _step_status(dt: float) -> void:
 	for r_v: Variant in ruins:
 		(r_v as KRuin).step(dt)
 	_step_ragdolls(dt)
+	_step_ambushes(dt)
+	_step_arms(dt)
 	hazards.step(dt)
 	for f_v: Variant in fighters:
 		var f: Dictionary = f_v

@@ -25,7 +25,22 @@ T.add({'class':'feature',kind:'throat',name:'A throat',at:[-60,0,20],r:6,h:4,tag
   cycle:{period:30,warn:2,ramp:1,on:12,after:0}}}});
 T.add({'class':'feature',kind:'sump',name:'A sump',at:[-60,-1,-20],r:5,h:4,tags:{hazard:{kind:'gas',shape:{type:'cyl',r:5,h:4,y0:0,pool:2}}}});
 T.add({'class':'feature',kind:'mire',name:'A mire',at:[40,0,-40],r:7,h:2,tags:{hazard:{kind:'sink',move:{speed:.3,sink:.05,to:[2,0,-1]}}}});
+// taboo areas: a keep-out ring barring every people (with its luck), a grove barring the raiders, a slab barring two peoples
+T.add({'class':'feature',kind:'ring',name:'A keep-out ring',at:[100,0,100],r:12,h:2,tags:{hazard:{kind:'luck'},taboo:{of:null,why:'the dead walk here'}}});
+T.add({'class':'feature',kind:'grove',name:'A sacred grove',at:[140,0,90],tags:{taboo:{of:['raider'],why:'the grove is theirs',shape:{type:'poly',pts:[[-8,-6],[9,-4],[7,8],[-6,7]],h:2}}}});
+T.add({'class':'feature',kind:'slab',name:'A tomb slab',at:[120,0,140],ry:0.6,size:[10,4,2],tags:{taboo:{of:['monk','iziz'],why:'a tomb'}}});
 const ex=H.export(T);
+const tpts=[[100,100],[110,100],[113,100],[140,90],[148,95],[135,85],[120,140],[124,141],[118,143],[60,60]];
+const whos=['raider','monk','iziz',null,{tags:{faction:'raider'}},{tags:{culture:'monk'}}];
+const taboo={areas:ex.areas,forbids:[],ok:[],audit:null};
+tpts.forEach(p=>whos.forEach((w,i)=>taboo.forbids.push({p:p,w:i,ids:H.forbids(p[0],p[1],w,T).map(r=>r.id)})));
+const shapes=[[95,95],{x:120,z:100,r:9},{x:150,z:80,r:3},{c:[125,135],u:[1,0],v:[0,1],hw:6,hd:3},{c:[60,60],u:[0.8,0.6],v:[-0.6,0.8],hw:4,hd:4},{c:[140,92],u:[1,0],v:[0,1],hw:1,hd:1}];
+shapes.forEach((o,k)=>whos.forEach((w,i)=>taboo.ok.push({o:k,w:i,ok:H.tabooOk(w,T)(o)})));
+T.add({'class':'feature',kind:'house',name:'A raider hut',at:[140,0,91],r:2,tags:{culture:'raider'}});
+T.add({'class':'feature',kind:'house',name:'A monk cell',at:[141,0,92],r:2,tags:{culture:'monk'}});
+T.add({'class':'feature',kind:'house',name:'A hut in the ring',at:[104,0,100],r:2,tags:{faction:'iziz'}});
+taboo.audit=H.tabooAudit(T);
+taboo.people=[{id:'p1',at:[140,0,91],tags:{culture:'raider'}},{id:'p2',at:[141,0,92],tags:{culture:'monk'}},{id:'p3',at:[104,0,100],tags:{faction:'iziz'}}];
 const pts=[[10,1,0],[12,1,1],[14.9,1,0],[-20,1,0],[-18,1,1],[-40,1,5],[-38,1,6],[0,1,40],[3,1,44],[-6,1,55],[0,1,-60],[8,1,-52],[11,1,5],
   [60,.5,0],[65,.5,1],[70,.5,0],[67,3,0],[30,2,30],[32,4,31],[-30,1,-30],[0,1,80],[3,1,82],[15,.5,-15],
   [-60,1,20],[-57,1,22],[-55.5,2,20],[-60,-0.5,-20],[-60,0.4,-19],[-58,1.6,-21],[-60,3,-20],[40,.5,-40],[44,.5,-43],[38,1.5,-36]];
@@ -45,5 +60,5 @@ const seen=[[0,100],[10,100],[50,100],[99,100],[120,100],[5,Infinity]].map(funct
 // moveAt and poolK at every point and a few times, for the records that have them
 const moves=[];ex.records.forEach(function(r){var rec=T.get(r.id),h=H.of(rec);if(!h.move&&!(h.shape&&h.shape.pool!=null))return;
   pts.forEach(function(p){[0,5,13.5,22].forEach(function(t){var m=H.moveAt(rec,p[0],p[2],t,p[1]);moves.push({id:r.id,p:p,t:t,move:m,pool:H.poolK(rec,p[1])});});});});
-fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases,ambient:ambient,seen:seen,moves:moves})+'\n');
+fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases,ambient:ambient,seen:seen,moves:moves,taboo:taboo,whos:whos,shapes:shapes})+'\n');
 console.log('golden.json: '+ex.records.length+' records, '+samples.length+' samples');
