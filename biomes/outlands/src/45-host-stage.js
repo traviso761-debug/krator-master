@@ -68,7 +68,7 @@ const SALT_PAN={x:2680,z:2780,r:460,depth:5.5,name:'The terminal salt pan (desal
 const RIVER_SEEP={x:1520,z:2150,r:320,depth:4.2,name:'The warm seep tarn (riparian river colonies)'};
 const BASIN_DISHES=[
  {x:2590,z:2710,r:42,dep:.9,brine:true},{x:2760,z:2830,r:52,dep:1.0,brine:true},{x:2650,z:2910,r:36,dep:.85,brine:true},
- {x:1460,z:2100,r:38,dep:.95,seep:true},{x:1575,z:2185,r:46,dep:1.05,seep:true},{x:1495,z:2245,r:32,dep:.85,seep:true}
+ {x:1460,z:2100,r:38,dep:.95,seep:true},{x:1640,z:2110,r:46,dep:1.05,seep:true},{x:1495,z:2245,r:32,dep:.85,seep:true}
 ];
 function basinCut(x,z){
  let cut=0;
@@ -85,7 +85,9 @@ function basinCut(x,z){
 const DISH_FLAT=20,DISH_BLEND=18;
 // The floors of neighbouring dishes overlap (the seep tarn's are 100 m apart, their floors 15 m apart in height): between two, the floor
 // follows the one the point is deeper inside (its depth past the floor's edge), ramping from one to the other over 20 m of that depth's
-// difference (a riser between two terraces), so neither dish's rim is pulled down by the other's floor
+// difference (a riser between two terraces), so neither dish's rim is pulled down by the other's floor. The middle seep pool stood 100 m
+// from its lower neighbour (1575,2185), close enough that the drawn cells under its rim spanned that riser (1.9 m under its level): it
+// moved to 1640,2110 (the owner, 2026-12-02), 180 and 198 m from the other two, so no two seep floors meet
 function basinDishes(x,z,h){let A=null,B=null,cut=0,W=0;
  for(let i=0;i<BASIN_DISHES.length;i++){const D=BASIN_DISHES[i],d=Math.hypot(x-D.x,z-D.z),f0=D.r*.95+DISH_FLAT;if(d>=f0+DISH_BLEND)continue;
   if(D.top==null)D.top=slopeH(D.x,D.z)-ravCut(D.x,D.z)-basinCut(D.x,D.z);
