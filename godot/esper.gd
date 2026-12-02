@@ -343,6 +343,10 @@ func _apply_initial_view() -> void:
 		_next_batch_job()
 
 
+func _min_fly_y(x: float, z: float) -> float:
+	return height_at(x, z) + 0.8
+
+
 func _look_from(eye: Vector3, at: Vector3) -> void:
 	cam.global_position = eye
 	var d: Vector3 = at - eye
@@ -410,7 +414,7 @@ func _physics_process(dt: float) -> void:
 			up -= 1.0
 		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
-		var floor_y: float = height_at(cam.global_position.x, cam.global_position.z) + 0.8
+		var floor_y: float = _min_fly_y(cam.global_position.x, cam.global_position.z)
 		cam.global_position.y = maxf(cam.global_position.y, floor_y)
 		return
 	var spd: float = 6.0 * run
@@ -429,11 +433,15 @@ func _physics_process(dt: float) -> void:
 				walker.global_position.y += 0.42
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
-	# never fall through the world: a walker under the ground is put back on it
-	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
-	if walker.global_position.y < gy - 2.0:
+	# never fall through the world: a walker under the floor bound is put back on the ground
+	var min_wy: float = _min_walker_y(walker.global_position.x, walker.global_position.z)
+	if walker.global_position.y < min_wy:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+
+
+func _min_walker_y(x: float, z: float) -> float:
+	return height_at(x, z) - 2.0
 
 
 func _sun_alt() -> float:

@@ -80,8 +80,8 @@ func _setup_sky() -> void:
 	super._setup_sky()
 	sky.cover = 0.16
 	sky.cloud_quality = cloud_quality
-	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.000016
+	if sky.preset is Dictionary:
+		(sky.preset as Dictionary)["fogDensity"] = 0.000016
 	sky._constants()
 	sky._update()
 	# THE LIGHT RIG BY TIER (krator/look.gd: shadows, SSAO and SSIL, the anti-aliasing, the aerial perspective; --look=<tier>)
@@ -149,6 +149,7 @@ func _setup_world() -> void:
 	if build_town and metrics.get("ground_loaded", false) and town.call("load_data", _site_data_dir() + _site_laid_file()):
 		var t1 := Time.get_ticks_msec()
 		var mats: Dictionary = GuMaterials.new().build(repo_root)
+		set_meta("town_mats", mats)
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
@@ -488,8 +489,7 @@ func _setup_life() -> void:
 	landforms.call("bind", sampler, _lf_centre)
 	metrics["landforms_ms"] = Time.get_ticks_msec() - t1
 	var t2 := Time.get_ticks_msec()
-	fauna = GuariFauna.new()
-	fauna.call("build", self, ground, flora_root)
+	_setup_fauna()
 	metrics["fauna_ms"] = Time.get_ticks_msec() - t2
 	# the cairn on the summit crag
 	setpieces = KratorTrailsideSetpieces.new()
@@ -510,6 +510,11 @@ func _setup_life() -> void:
 	air = KratorAir.make(look)
 	add_child(air)
 	stats["life_ms"] = Time.get_ticks_msec() - t0
+
+
+func _setup_fauna() -> void:
+	fauna = GuariFauna.new()
+	fauna.call("build", self, ground, flora_root)
 
 
 ## the alpine snow emitter (skywatch.gd's, the same numbers), riding the camera; its rate the cells' snow at the eye

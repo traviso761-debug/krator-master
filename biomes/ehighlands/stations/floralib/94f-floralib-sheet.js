@@ -50,8 +50,12 @@ var FLORALIB=(function(){
 FLORALIB.grow();
 
 /* core/export: while FLORALIB.exporting, the sheet's prototypes are the items (each with its key: flora/<key>/<material>#<geometry>, the
-   name krator/world_stream.gd parses), the materials and the textures; nothing else of the page is written */
-if(typeof EXPORT!=='undefined'&&EXPORT&&EXPORT.sceneReader){(function(E){
+   name krator/world_stream.gd parses), the materials and the textures; nothing else of the page is written.
+   Exposed as FLORALIB.registerExport() so headless inject_export() can hook it after page load. */
+FLORALIB.registerExport=function(){
+ if(FLORALIB._exportRegistered||typeof EXPORT==='undefined'||!EXPORT||!EXPORT.sceneReader)return false;
+ FLORALIB._exportRegistered=true;
+ const E=EXPORT;
  const up=(m,f)=>{for(let p=m;p;p=p.parent)if(f(p))return true;return false;};
  const inLib=m=>up(m,p=>p===FLORALIB.group);
  const matKeys=()=>{const mk=new Map();let n=0;scene.traverse(m=>{if(!m||!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];
@@ -69,4 +73,6 @@ if(typeof EXPORT!=='undefined'&&EXPORT&&EXPORT.sceneReader){(function(E){
  const on=f=>ctx=>FLORALIB.exporting?f(ctx):[];
  E.register('items',on(ctx=>read(ctx).items),{by:'floralib'});
  E.register('materials',on(ctx=>read(ctx).materials),{by:'floralib'});
- E.register('textures',on(ctx=>read(ctx).textures),{by:'floralib'});})(EXPORT);}
+ E.register('textures',on(ctx=>read(ctx).textures),{by:'floralib'});
+ return true;};
+FLORALIB.registerExport();

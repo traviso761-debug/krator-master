@@ -7,6 +7,9 @@ extends "res://guari.gd"
 ## skylight and the monks' dig (V3) and the archive's vault (V4) follow. Same CLI and --shot-pois as Guari's.
 const ViejoForest := preload("res://tiguantin/tv_forest.gd")
 const ViejoSampler := preload("res://tiguantin/tv_sampler.gd")
+const ViejoArchive := preload("res://tiguantin/tv_archive.gd")
+
+var archive: Node3D = null
 
 ## the fog belt's top on the face (biomes/ehighlands PLAN-STATIONS station 7: 2,390-2,570 m): the deck lies just under the town,
 ## whose lowest terraces stand in its edge
@@ -52,15 +55,15 @@ func site_title() -> String:
 
 
 func site_subtitle() -> String:
-	return "Tiguantin Viejo, on the plateau's wet western face · V1: the ground and the cloud forest"
+	return "Tiguantin Viejo, on the plateau's wet western face · V1-V4: cloud forest, terraced town, skylight dig & buried First Monastery"
 
 
 ## the wet face's air: thick with cloud and close fog, the sky greyer than the puna's
 func _setup_sky() -> void:
 	super._setup_sky()
 	sky.cover = 0.55
-	if sky.preset is Dictionary and (sky.preset as Dictionary).get("air") is Dictionary:
-		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.000038
+	if sky.preset is Dictionary:
+		(sky.preset as Dictionary)["fogDensity"] = 0.000038
 	sky._constants()
 	sky._update()
 	if sky.env != null:
@@ -80,6 +83,27 @@ func _setup_world() -> void:
 	# the forest's soil holds to the steep ground: the faces turn to rock later than the puna's, their beds faint under the moss
 	mat.set_shader_parameter("slope_soft", 3.6)
 	mat.set_shader_parameter("strata_k", 0.3)
+	# V3/V4: cut the skylight seam in the ground shader (matching KCavern's r + rim) and build the cavern + winch camp + vault
+	var meta: Dictionary = ground.get("meta") if ground.get("meta") is Dictionary else {}
+	var tig: Dictionary = meta.get("tiguantin", {})
+	if not tig.is_empty():
+		var sky_d: Dictionary = tig.get("skylight", {})
+		if not sky_d.is_empty():
+			var sr := float(sky_d.get("r", 8.0))
+			var srim := float(sky_d.get("rim", 3.0))
+			mat.set_shader_parameter("skylight_hole", Vector3(float(sky_d.get("x", 0.0)), float(sky_d.get("z", 0.0)), sr + srim))
+		var tmats: Dictionary = get_meta("town_mats", {}) as Dictionary
+		if tmats.is_empty():
+			tmats = GuMaterials.new().build(repo_root)
+			set_meta("town_mats", tmats)
+		archive = ViejoArchive.new()
+		archive.name = "ArchiveDig"
+		world_root.add_child(archive)
+		archive.call("build", _site_data_dir() + "cavern.json", tig, tmats, repo_root, Callable(self, "height_at"))
+		var ast: Dictionary = archive.get("stats") as Dictionary
+		metrics["archive_built"] = bool(ast.get("built", false))
+		for ak: String in ast.keys():
+			stats["archive_" + ak] = ast[ak]
 
 
 ## the air's veil thicker than the look's: the cloud forest stands in wet air all day (krator/kair.gd: the world's wet, the
@@ -92,6 +116,28 @@ func _setup_life() -> void:
 		sp["wet"] = maxf(float(sp.get("wet", 0.0)), 0.65)
 		sp["vfog_density"] = 0.0011
 		air.set("spec", sp)
+
+
+func _min_fly_y(x: float, z: float) -> float:
+	if archive != null and bool((archive.get("stats") as Dictionary).get("built", false)):
+		var vp: Vector3 = archive.get("vault_pos")
+		if Vector2((x - vp.x) / 85.0, (z - vp.z) / 58.0).length() <= 1.0 or (absf(z - vp.z) <= 16.0 and x >= vp.x - 310.0 and x <= vp.x + 160.0):
+			return minf(super._min_fly_y(x, z), float(archive.get("vault_floor_y")) + 0.8)
+	return super._min_fly_y(x, z)
+
+
+func _min_walker_y(x: float, z: float) -> float:
+	if archive != null and bool((archive.get("stats") as Dictionary).get("built", false)):
+		var vp: Vector3 = archive.get("vault_pos")
+		if Vector2((x - vp.x) / 85.0, (z - vp.z) / 58.0).length() <= 1.0 or (absf(z - vp.z) <= 16.0 and x >= vp.x - 310.0 and x <= vp.x + 160.0):
+			return minf(super._min_walker_y(x, z), float(archive.get("vault_floor_y")) - 4.0)
+	return super._min_walker_y(x, z)
+
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	if archive != null and cam != null:
+		archive.call("update_env", sky, cam)
 
 
 func _make_flora() -> Node3D:
@@ -147,12 +193,18 @@ func site_pois() -> Array:
 	var top := summit_near(0.0, 0.0, 2000.0)
 	var low := hollow_near(-1400.0, 0.0, 600.0)
 	var cl := clearing_near(300.0, 300.0, 1500.0)
+	var vf: float = float(archive.get("vault_floor_y")) if archive != null and float(archive.get("vault_floor_y")) > 10.0 else y0 - 33.0
+	var sy_sky: float = y.call(140.0, -152.0)
 	var out := [
 		{"label": "Morning on the wet face", "hour": 7.6, "eye": Vector3(top.x, top.y + 55.0, top.z), "target": Vector3(-3000.0, cloud_deck_m, 600.0)},
 		{"label": "The pin's clearing (walk)", "walk": true, "walk_pos": Vector3(0, 0, 0), "yaw_deg": 90.0, "pitch_deg": -6.0},
 		{"label": "Under the canopy east of the pin (walk)", "walk": true, "walk_pos": Vector3(260, 0, -120), "yaw_deg": 60.0, "pitch_deg": 2.0},
 		{"label": "A herders' clearing (walk)", "walk": true, "walk_pos": Vector3(cl.x, 0, cl.z), "yaw_deg": 135.0, "pitch_deg": -3.0},
-		{"label": "The town's ground from above", "eye": Vector3(-520.0, y0 + 260.0, 480.0), "target": Vector3(0.0, y0, 0.0)},
+		{"label": "The town's ground from above", "eye": Vector3(-340.0, y0 + 185.0, 120.0), "target": Vector3(-70.0, y.call(-70.0, -140.0), -140.0)},
+		{"label": "The terraced plaza (walk)", "walk": true, "walk_pos": Vector3(-85.0, 0.0, -165.0), "yaw_deg": 110.0, "pitch_deg": -4.0},
+		{"label": "The skylight and winch camp", "eye": Vector3(166.0, sy_sky + 9.5, -130.0), "target": Vector3(140.0, sy_sky - 3.5, -152.0)},
+		{"label": "Inside the buried First Monastery vault", "eye": Vector3(74.0, vf + 5.2, -176.0), "target": Vector3(128.0, vf + 4.0, -162.0)},
+		{"label": "Looking up the skylight shaft from the breakdown cone", "eye": Vector3(122.0, vf + 3.2, -166.0), "target": Vector3(140.0, sy_sky - 4.0, -152.0)},
 		{"label": "Down the face to the cloud sea", "eye": Vector3(top.x, top.y + 55.0, top.z), "target": Vector3(-6000.0, cloud_deck_m - 200.0, 0.0)},
 		{"label": "The face from over the cloud", "eye": Vector3(low.x - 1800.0, cloud_deck_m + 120.0, low.z + 900.0), "target": Vector3(0.0, y0 + 80.0, 0.0)},
 		{"label": "East up the face toward the rim", "eye": Vector3(-200.0, y.call(-200.0, 0.0) + 30.0, 0.0), "target": Vector3(6000.0, y.call(6000.0, 0.0) + 200.0, 0.0)},

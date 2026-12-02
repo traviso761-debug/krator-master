@@ -21,6 +21,22 @@ const KBuild := preload("res://krator/kbuild.gd")
 const Plaques := preload("res://krator/kscript_plaques.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
+const HOUSE_NAMES := [
+	"uintara", "aipastyara", "kultesprina", "plakuta", "lunerritxa",
+	"uaiterruka", "tipfalia", "airunila", "uintipasa", "erretklifa",
+	"xipfulta", "kutraka", "xepartata", "laitnina", "uripa",
+]
+
+
+static func _house_name(rec: Dictionary) -> String:
+	if rec.has("name") and str(rec["name"]) != "":
+		return str(rec["name"])
+	var id_s := str(rec.get("id", "uintara"))
+	var h := 2166136261
+	for i in range(id_s.length()):
+		h = int(((h ^ id_s.unicode_at(i)) * 16777619) & 0x7FFFFFFF)
+	return HOUSE_NAMES[h % HOUSE_NAMES.size()]
+
 
 static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
 	match kind:
@@ -38,7 +54,71 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return tombs(rec, mats, parent, ground)
 		"circle":
 			return circle(rec, mats, parent, ground)
+		"council":
+			return council(rec, mats, parent, ground)
+		"shrine":
+			return shrine(rec, mats, parent, ground)
+		"store":
+			return store(rec, mats, parent, ground)
+		"fold":
+			return fold(rec, mats, parent, ground)
+		"threshing":
+			return threshing(rec, mats, parent, ground)
+		"stele":
+			return stele(rec, mats, parent, ground)
 	return null
+
+
+static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: Node3D, ground: Callable, B: KBuild, origin: Vector3) -> void:
+	match kind:
+		"baserri":
+			baserri(rec, mats, chunk, ground, B, origin)
+		"nuraghe":
+			nuraghe(rec, mats, chunk, ground, B, origin)
+		"txabola":
+			txabola(rec, mats, chunk, ground, B, origin)
+		"sanctuary":
+			sanctuary(rec, mats, chunk, ground, B, origin)
+		"forge":
+			forge(rec, mats, chunk, ground, B, origin)
+		"tombs":
+			tombs(rec, mats, chunk, ground, B, origin)
+		"circle":
+			circle(rec, mats, chunk, ground, B, origin)
+		"council":
+			council(rec, mats, chunk, ground, B, origin)
+		"shrine":
+			shrine(rec, mats, chunk, ground, B, origin)
+		"store":
+			store(rec, mats, chunk, ground, B, origin)
+		"fold":
+			fold(rec, mats, chunk, ground, B, origin)
+		"threshing":
+			threshing(rec, mats, chunk, ground, B, origin)
+		"stele":
+			stele(rec, mats, chunk, ground, B, origin)
+
+
+static func _begin(into: KBuild, rec: Dictionary, y: float, origin: Vector3) -> KBuild:
+	if into == null:
+		return KBuild.new()
+	into.push(Transform3D(Basis(Vector3.UP, float(rec.get("yaw", 0.0))), Vector3(float(rec.get("x", 0.0)), y, float(rec.get("z", 0.0))) - origin))
+	return into
+
+
+static func _end(into: KBuild, parent: Node3D, rec: Dictionary, y: float, origin: Vector3, extras: Array) -> void:
+	var yaw := float(rec.get("yaw", 0.0))
+	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(float(rec.get("x", 0.0)), y, float(rec.get("z", 0.0))) - origin)
+	for E: Array in extras:
+		var etype := str(E[0])
+		if etype == "panel":
+			_panel(parent, E[1], xf * (E[2] as Vector3), float(E[3]), yaw + float(E[4]))
+		elif etype == "node":
+			var n: Node3D = E[1]
+			n.position = xf * (E[2] as Vector3)
+			n.rotation.y += yaw + float(E[3])
+			parent.add_child(n)
+	into.pop()
 
 
 static func _span(rec: Dictionary, ground: Callable, ox: float, oz: float, hx: float, hz: float) -> Vector2:
@@ -59,61 +139,74 @@ static func _panel(parent: Node3D, mat: StandardMaterial3D, pos: Vector3, w: flo
 	mi.position = pos
 	mi.rotation.y = yaw
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
+	mi.set_meta("talei_plaque", true)
+	parent.add_child(mi, true)
 
 
 # ------------------------------------------------------------------------------------------------------------ the baserri
-static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
-	var L := float(rec.get("len", 14.0))     # along local x: the ridge; the front is the +x gable
-	var W := float(rec.get("w", 11.0))
-	var h := 6.0
-	var t := 0.7
-	# the plot: the house, the garden behind it on -z, the threshing floor before the gable front on +x
-	var ox := 5.6
-	var oz := -1.9
-	var hx := 13.2
-	var hz := 13.7
+static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var v := str(rec.get("v", "mid"))
+	var L := float(rec.get("len", 11.0 if v == "small" else (17.0 if v == "lord" else 14.0)))
+	var W := float(rec.get("w", 9.0 if v == "small" else (12.5 if v == "lord" else 11.0)))
+	var h := 5.4 if v == "small" else (6.4 if v == "lord" else 6.0)
+	var t := 0.65 if v == "small" else 0.7
+	var has_yard := v != "small"
+	var ox := 5.6 if has_yard else 0.6
+	var oz := -1.9 if has_yard else 0.0
+	var hx := (L * 0.5 + 6.5 if has_yard else L * 0.5 + 1.5)
+	var hz := (W * 0.5 + 8.5 if has_yard else W * 0.5 + 1.2)
 	var span := _span(rec, ground, ox, oz, hx, hz)
 	var y := span.y + 0.2
 	var foot := y - span.x + 0.5
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.6, W + 0.6, L + 0.3, W + 0.3, true, true, false, "flags")
 	var fx := L * 0.5 - t * 0.5
+	var wu_off := 2.4 if v == "small" else 3.2
 	# the gable front: the byre door, two windows upstairs
 	B.wall_openings("drystone", Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
-		[[W * 0.5 - 1.3, W * 0.5 + 1.3, 0.0, 2.8], [W * 0.5 - 3.7, W * 0.5 - 2.8, 4.0, 5.0], [W * 0.5 + 2.8, W * 0.5 + 3.7, 4.0, 5.0]])
-	B.wall_openings("drystone", Vector2(-fx, -W * 0.5), Vector2(-fx, W * 0.5), 0.0, h, t, [[W * 0.5 - 0.4, W * 0.5 + 0.4, 4.1, 4.9]])
+		[[W * 0.5 - 1.3, W * 0.5 + 1.3, 0.0, 2.8], [W * 0.5 - wu_off, W * 0.5 - wu_off + 0.9, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0],
+		[W * 0.5 + wu_off - 0.9, W * 0.5 + wu_off, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0]])
+	B.wall_openings("drystone", Vector2(-fx, -W * 0.5), Vector2(-fx, W * 0.5), 0.0, h, t, [[W * 0.5 - 0.4, W * 0.5 + 0.4, 3.8 if v == "small" else 4.1, 4.6 if v == "small" else 4.9]])
 	for e: float in [-1.0, 1.0]:
 		B.wall_openings("drystone", Vector2(-L * 0.5 + t, e * (W * 0.5 - t * 0.5)), Vector2(L * 0.5 - t, e * (W * 0.5 - t * 0.5)), 0.0, h, t,
-			[[3.0, 3.7, 1.2, 2.1], [6.2, 6.9, 4.0, 4.9], [9.4, 10.1, 4.0, 4.9]])
+			[[2.6, 3.3, 1.2, 2.1], [5.4, 6.1, 3.6 if v == "small" else 4.0, 4.5 if v == "small" else 4.9]])
+	if v == "lord":
+		for sx: float in [-L * 0.5 + 0.25, L * 0.5 - 0.25]:
+			for sz: float in [-W * 0.5 + 0.25, W * 0.5 - 0.25]:
+				B.box("ashlar", Vector3(sx, h * 0.5, sz), Vector3(0.65, h, 0.65), 0.0, false)
 	# the lintel over the byre door: a long ashlar block, the house's name cut in it (the panel below), the sun-disc over it
 	B.box("ashlar", Vector3(fx + 0.12, 3.15, 0.0), Vector3(t + 0.24, 0.7, 3.4), 0.0, true)
-	B.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3(L * 0.5 + 0.0, 4.6, 0.0)))
+	var disc_y := h - 1.4
+	B.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3(L * 0.5 + 0.0, disc_y, 0.0)))
 	B.cone("ashlar", 0.0, 0.0, 0.0, 0.10, 0.48, 0.46, 20, true, false, false)
 	B.cone("ashlar", 0.0, 0.0, 0.10, 0.16, 0.30, 0.26, 16, true, false, false)
 	B.pop()
 	for k in range(4):
 		var a := PI * 0.25 + k * PI * 0.5
-		B.box("ashlar", Vector3(L * 0.5 + 0.07, 4.6 + sin(a) * 0.34, cos(a) * 0.34), Vector3(0.1, 0.07, 0.24), a, false)
+		B.box("ashlar", Vector3(L * 0.5 + 0.07, disc_y + sin(a) * 0.34, cos(a) * 0.34), Vector3(0.1, 0.07, 0.24), a, false)
 	B.gable_roof("slab", "drystone", 0.0, 0.0, h, L, W, W * 0.27, 0.8, 0.3)
 	# the bench by the door
-	B.box("ashlar", Vector3(L * 0.5 + 0.3, 0.24, -2.5), Vector3(0.5, 0.48, 1.9), 0.0, true)
-	# the walled garden on the -z side, its gate toward the front
-	var g0 := -W * 0.5 - 1.0
-	var g1 := g0 - 8.5
-	B.wall("drystone", Vector2(-L * 0.5, g1), Vector2(L * 0.5, g1), -foot, 1.2, 0.5)
-	B.wall("drystone", Vector2(-L * 0.5, g1 + 0.25), Vector2(-L * 0.5, g0), -foot, 1.2, 0.5)
-	B.wall_openings("drystone", Vector2(L * 0.5, g1 + 0.25), Vector2(L * 0.5, g0), -foot, 1.2, 0.5, [[3.2, 4.8, 0.0, 9.0]])
-	# the round threshing floor before the house
-	B.cone("flags", L * 0.5 + 6.0, 6.5, -foot, 0.18, 4.7, 4.55, 28, true, false, true)
+	B.box("ashlar", Vector3(L * 0.5 + 0.3, 0.24, -2.2), Vector3(0.5, 0.48, 1.9), 0.0, true)
+	if has_yard:
+		var g0 := -W * 0.5 - 1.0
+		var g1 := g0 - 8.5
+		B.wall("drystone", Vector2(-L * 0.5, g1), Vector2(L * 0.5, g1), -foot, 1.2, 0.5)
+		B.wall("drystone", Vector2(-L * 0.5, g1 + 0.25), Vector2(-L * 0.5, g0), -foot, 1.2, 0.5)
+		B.wall_openings("drystone", Vector2(L * 0.5, g1 + 0.25), Vector2(L * 0.5, g0), -foot, 1.2, 0.5, [[3.2, 4.8, 0.0, 9.0]])
+		B.cone("flags", L * 0.5 + 6.0, 6.5, -foot, 0.18, 4.7, 4.55, 28, true, false, true)
 	B.door_ramp("flags", ground, rec, y, Vector2(L * 0.5 + 0.15, 0.0), Vector2(1.0, 0.0), 2.6)
+	var pl_mat := Plaques.talei_plaque_mat(_house_name(rec))
+	var pl_pos := Vector3(fx + 0.12 + (t + 0.24) * 0.5 + 0.015, 3.15, 0.0)
+	if into != null:
+		_end(into, parent, rec, y, origin, [["panel", pl_mat, pl_pos, 2.9, PI * 0.5]])
+		return null
 	var root := _finish(B, parent, mats, "TaleiBaserri", rec, y, hx, hz, ox, oz)
-	_panel(root, Plaques.talei_plaque_mat(str(rec.get("name", "uintara"))), Vector3(fx + 0.12 + (t + 0.24) * 0.5 + 0.015, 3.15, 0.0), 2.9, PI * 0.5)
+	_panel(root, pl_mat, pl_pos, 2.9, PI * 0.5)
 	return root
 
 
 # ------------------------------------------------------------------------------------------------------------ the nuraghe
-static func nuraghe(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func nuraghe(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var ruined := bool(rec.get("ruined", false))
 	var R0 := 7.2
 	var R1 := 4.4
@@ -123,7 +216,7 @@ static func nuraghe(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var foot := y - span.x + 0.6
 	var ro := func(yy: float) -> float: return R0 - (R0 - R1) * yy / H
 	var ri := func(yy: float) -> float: return 2.8 - 2.0 * yy / 7.5
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.cone("flags", 0.0, 0.0, -foot, 0.0, R0 + 0.5, R0 + 0.3, 40, true, false, true)
 	var n := 40
 	var door := PI * 0.5           # the passage faces local +z
@@ -163,15 +256,18 @@ static func nuraghe(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 			var r := R0 + 0.8 + KRand.unit(KRand.mix32(h + 1)) * 2.4
 			var s := 0.8 + KRand.unit(KRand.mix32(h + 2)) * 1.6
 			B.cone("cyclopean", cos(a) * r, sin(a) * r, -0.4, s * 0.7, s * 1.3, s * 0.25, 7, true, false, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return B.place(parent, mats, "TaleiNuraghe" + ("Ruin" if ruined else ""), rec, y, R0 + 1.0, R0 + 1.0)
 
 
 # ------------------------------------------------------------------------------------------------------------ the summer hut
-static func txabola(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func txabola(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var span := _span(rec, ground, 2.5, 0.0, 8.0, 5.5)
 	var y := span.y + 0.1
 	var foot := y - span.x + 0.4
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.cone("flags", 0.0, 0.0, -foot, 0.0, 2.9, 2.75, 20, true, false, true)
 	# the corbelled round: a door's height of upright courses, then the courses stepping in to the cap stone
 	B.shell("slab", 0.0, 0.0, 0.0, 1.95, 2.6, 2.05, 1.9, 1.15, 20, PI * 0.5, 0.33, true, false)
@@ -184,11 +280,14 @@ static func txabola(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	# the cheese-store: a little slab-roofed cell
 	B.box("drystone", Vector3(-3.4, (1.5 - foot) * 0.5, 1.2), Vector3(2.0, 1.5 + foot, 1.6), 0.0, true)
 	B.box("slab", Vector3(-3.4, 1.6, 1.2), Vector3(2.4, 0.2, 2.0), 0.0, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return B.place(parent, mats, "TaleiTxabola", rec, y, 10.5, 5.5)
 
 
 # ------------------------------------------------------------------------------------------------------------ the sanctuary
-static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var PW := 13.0
 	var PD := 19.0
 	var ph := 1.6
@@ -198,7 +297,7 @@ static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 	var span := _span(rec, ground, 0.0, oz, hx, hz)
 	var y := span.y + 0.1
 	var foot := y - span.x + 0.5
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	# the podium and its front stair, as many treads as reach the ground at its foot (drawn; the walker on one wedge over them)
 	B.frustum("ashlar", 0.0, 0.0, -foot, ph, PW + 0.3, PD + 0.3, PW, PD, true, true, false, "flags")
 	var gs := 0.0
@@ -255,6 +354,9 @@ static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 	B.pop()
 	oz = (az + 2.6 - PD * 0.5 - 0.5) * 0.5
 	hz = (az + 2.6 + PD * 0.5 + 0.5) * 0.5
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	var root := _finish(B, parent, mats, "TaleiSanctuary", rec, y, hx, hz, 0.0, oz)
 	root.set_meta("walk", [Vector2(5.5, sf + 3.0), Vector2(0.0, sf + 0.8), Vector2(0.0, PD * 0.5 - 1.0), Vector2(0.0, -1.0 - 0.9), Vector2(0.0, -5.0)])
 	return root
@@ -270,7 +372,7 @@ static func _finish(B: RefCounted, parent: Node3D, mats: Dictionary, name: Strin
 
 
 # ------------------------------------------------------------------------------------------------------------ the forge
-static func forge(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func forge(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var L := 9.0
 	var W := 7.0
 	var h := 3.2
@@ -279,7 +381,7 @@ static func forge(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var span := _span(rec, ground, 1.0, 0.0, 6.5, 6.5)
 	var y := span.y + 0.25
 	var foot := y - span.x + 1.0
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.5, W + 0.5, L + 0.2, W + 0.2, true, true, false, "flags")
 	B.wall_openings("drystone", Vector2(-L * 0.5, W * 0.5 - t * 0.5), Vector2(L * 0.5, W * 0.5 - t * 0.5), 0.0, h, t, [[2.2, 4.2, 0.0, 2.5]])
 	B.wall("drystone", Vector2(-L * 0.5, -W * 0.5 + t * 0.5), Vector2(L * 0.5, -W * 0.5 + t * 0.5), 0.0, h, t)
@@ -310,17 +412,22 @@ static func forge(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 		var hy := _span(rec, ground, hxp, hzp, float(hp[4]), float(hp[4])).x - y
 		B.cone(hp[0], hxp, hzp, hy - 0.3, hy + float(hp[3]) - 0.3, float(hp[4]), float(hp[5]), int(hp[6]), true, false, true)
 	B.door_ramp("flags", ground, rec, y, Vector2(-L * 0.5 + 3.2, W * 0.5 + 0.1), Vector2(0.0, 1.0), 2.0)
-	var root := _finish(B, parent, mats, "TaleiForge", rec, y, 11.5, 7.9, -4.2, 1.4)
 	var water := MeshInstance3D.new()
 	water.name = "Leat"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1.38, 11.95)
 	water.mesh = pm
 	water.material_override = mats.get("water")
-	water.position = Vector3(lx, wl, 0.0)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var wheel_node := _wheel(mats, Vector3.ZERO)
+	if into != null:
+		_end(into, parent, rec, y, origin, [["node", water, Vector3(lx, wl, 0.0), 0.0], ["node", wheel_node, Vector3(lx, 1.2, 0.0), 0.0]])
+		return null
+	var root := _finish(B, parent, mats, "TaleiForge", rec, y, 11.5, 7.9, -4.2, 1.4)
+	water.position = Vector3(lx, wl, 0.0)
 	root.add_child(water)
-	root.add_child(_wheel(mats, Vector3(lx, 1.2, 0.0)))
+	wheel_node.position = Vector3(lx, 1.2, 0.0)
+	root.add_child(wheel_node)
 	return root
 
 
@@ -351,7 +458,7 @@ static func _wheel(mats: Dictionary, hub: Vector3) -> Node3D:
 
 
 # ------------------------------------------------------------------------------------------------------------ the tombs
-static func tombs(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func tombs(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var BW := 26.0
 	var BD := 10.0
 	var BH := 9.0
@@ -363,7 +470,7 @@ static func tombs(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var cw := 3.6
 	var chh := 2.6
 	var doors := [-7.5, 0.0, 7.5]
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	B.box("tombrock", Vector3(0.0, -foot * 0.5, 0.0), Vector3(BW, foot, BD), 0.0, true)
 	# the back of the rock behind the chambers
 	var zb := zf - 1.0 - cd
@@ -410,18 +517,21 @@ static func tombs(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	B.ramp_solid("tombrock", Vector3(0.0, minf(gb, 0.0) - 0.2, -BD * 0.5 - 18.0), Vector3(0.0, BH, -BD * 0.5 + 0.01), BW + 4.0, minf(-foot, gbs.x - y - 0.5))
 	for c: float in doors:
 		B.door_ramp("tombrock", ground, rec, y, Vector2(c, zf + 0.02), Vector2(0.0, 1.0), 1.4)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return _finish(B, parent, mats, "TaleiTombs", rec, y, BW * 0.5 + 4.5, BD * 0.5 + 10.0, 0.0, -9.0)
 
 
 # ------------------------------------------------------------------------------------------------------------ the circle
-static func circle(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
+static func circle(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
 	var r := float(rec.get("r", 8.0))
 	var n := int(rec.get("n", 13))
 	var x := float(rec.get("x", 0.0))
 	var z := float(rec.get("z", 0.0))
 	var yaw := float(rec.get("yaw", 0.0))
 	var y := float(ground.call(x, z))
-	var B := KBuild.new()
+	var B := _begin(into, rec, y, origin)
 	for k in range(n):
 		var hk := KRand.hash_ints(9127, [k])
 		var a := TAU * float(k) / float(n) + (KRand.unit(hk) - 0.5) * 0.12
@@ -433,4 +543,152 @@ static func circle(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Ca
 		B.push(Transform3D(Basis(Vector3.UP, -a + PI * 0.5) * Basis(Vector3.RIGHT, tilt), lp + Vector3(0.0, gy, 0.0)))
 		B.box("cyclopean", Vector3(0.0, hh * 0.5 - 0.45, 0.0), Vector3(0.9 + KRand.unit(KRand.mix32(hk + 3)) * 0.5, hh + 0.9, 0.45), 0.0, true)
 		B.pop()
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
 	return B.place(parent, mats, "TaleiCircle", rec, y, r + 1.0, r + 1.0)
+
+
+# ------------------------------------------------------------------------------------------------------------ the council hall (Lurta & house-heads)
+static func council(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := float(rec.get("w", 12.0))
+	var d := float(rec.get("d", 10.0))
+	var porch := 3.4
+	var h := 4.2
+	var t := 0.65
+	var span := _span(rec, ground, 0.0, porch * 0.5, w * 0.5 + 1.0, (d + porch) * 0.5 + 1.5)
+	var y := span.y + 0.25
+	var foot := y - span.x + 0.5
+	var B := _begin(into, rec, y, origin)
+	B.frustum("ashlar", 0.0, porch * 0.5, -foot, 0.0, w + 0.8, d + porch + 0.8, w + 0.4, d + porch + 0.4, true, true, false, "flags")
+	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + porch + 0.25), Vector2(0.0, 1.0), 2.4)
+	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, 2.7]])
+	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall_openings("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t,
+			[[2.5, 3.6, 1.5, 2.6], [6.2, 7.3, 1.5, 2.6]])
+	B.box("timber_red", Vector3(0.0, 2.85, d * 0.5 - t * 0.5), Vector3(3.0, 0.32, t + 0.14), 0.0, false)
+	var pz := d * 0.5 + porch - 0.45
+	for i in range(4):
+		var px := lerpf(-w * 0.5 + 0.8, w * 0.5 - 0.8, float(i) / 3.0)
+		B.box("ashlar", Vector3(px, 0.15, pz), Vector3(0.7, 0.3, 0.7), 0.0, true)
+		B.cone("timber_red", px, pz, 0.3, h - 0.25, 0.24, 0.20, 12, false, false, true)
+		B.box("timber_black", Vector3(px, h - 0.12, pz), Vector3(0.7, 0.24, 0.7), 0.0, false)
+	B.box("timber_red", Vector3(0.0, h + 0.16, pz), Vector3(w + 0.4, 0.34, 0.45), 0.0, false)
+	B.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.0, 0.0, porch * 0.5)))
+	B.gable_roof("slab", "timber_black", 0.0, 0.0, h + 0.25, d + porch, w, w * 0.22, 0.8, 0.28)
+	B.pop()
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return _finish(B, parent, mats, "TaleiCouncil", rec, y, w * 0.5 + 1.0, (d + porch) * 0.5 + 1.2, 0.0, porch * 0.5)
+
+
+# ------------------------------------------------------------------------------------------------------------ the wayside shrine (Meri & the Sun)
+static func shrine(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := 6.4
+	var d := 7.6
+	var h := 3.4
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 1.0, d * 0.5 + 1.4)
+	var y := span.y + 0.15
+	var foot := y - span.x + 0.45
+	var B := _begin(into, rec, y, origin)
+	B.frustum("ashlar", 0.0, 0.0, -foot, 0.5, w + 0.6, d + 0.6, w, d, true, true, false, "flags")
+	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 1.8)
+	B.wall("drystone", Vector2(-2.6, -3.1), Vector2(2.6, -3.1), 0.5, 0.5 + h, 0.55)
+	for e: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(e * 2.35, -2.85), Vector2(e * 2.35, 0.2), 0.5, 0.5 + h, 0.5)
+	for cx: float in [-2.2, 2.2]:
+		B.cone("timber_red", cx, 2.8, 0.5, 0.5 + h - 0.1, 0.24, 0.20, 12, true, false, true)
+	B.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
+	B.gable_roof("timber_red", "timber_black", 0.0, 0.0, 0.5 + h, d, w + 0.2, 1.3, 0.6, 0.24)
+	B.pop()
+	B.box("tombrock", Vector3(0.0, 0.95, 1.4), Vector3(1.6, 0.9, 1.1), 0.0, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiShrine", rec, y, w * 0.5 + 0.8, d * 0.5 + 1.0)
+
+
+# ------------------------------------------------------------------------------------------------------------ the storehouse (iron & grain)
+static func store(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := float(rec.get("w", 5.8))
+	var d := float(rec.get("d", 4.8))
+	var h := 2.7
+	var t := 0.55
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 0.8, d * 0.5 + 1.0)
+	var y := span.y + 0.15
+	var foot := y - span.x + 0.45
+	var B := _begin(into, rec, y, origin)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.4, d + 0.4, w + 0.2, d + 0.2, true, true, false, "flags")
+	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 0.65, w * 0.5 + 0.65, 0.0, 2.05]])
+	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
+	B.box("beam", Vector3(0.0, 2.18, d * 0.5 - t * 0.5), Vector3(1.8, 0.24, t + 0.08), 0.0, false)
+	B.gable_roof("slab", "drystone", 0.0, 0.0, h, w, d, d * 0.28, 0.5, 0.24)
+	B.door_ramp("flags", ground, rec, y, Vector2(0.0, d * 0.5 + 0.15), Vector2(0.0, 1.0), 1.4)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiStore", rec, y, w * 0.5 + 0.6, d * 0.5 + 0.8)
+
+
+# ------------------------------------------------------------------------------------------------------------ the sheep & goat fold
+static func fold(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := float(rec.get("w", 12.0))
+	var d := float(rec.get("d", 10.0))
+	var t := 0.55
+	var h := 1.25
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 0.6, d * 0.5 + 0.6)
+	var y := span.y + 0.1
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.wall_openings("drystone", Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), -foot, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, h + 1.0]])
+	B.wall("drystone", Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), -foot, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), -foot, h, t)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiFold", rec, y, w * 0.5 + 0.4, d * 0.5 + 0.4)
+
+
+# ------------------------------------------------------------------------------------------------------------ the threshing floor
+static func threshing(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var r := float(rec.get("r", 4.8))
+	var span := _span(rec, ground, 0.0, 0.0, r + 0.8, r + 0.8)
+	var y := span.y + 0.12
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	B.cone("flags", 0.0, 0.0, -foot, 0.12, r + 0.3, r, 24, true, false, true)
+	B.shell("drystone", 0.0, 0.0, 0.1, 0.48, r + 0.2, r + 0.15, r - 0.25, r - 0.25, 24, PI * 0.5, 0.28, true, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiThreshing", rec, y, r + 0.5, r + 0.5)
+
+
+# ------------------------------------------------------------------------------------------------------------ the warrior stele (Uriurestuna)
+static func stele(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var y := float(ground.call(x, z))
+	var B := _begin(into, rec, y, origin)
+	B.frustum("ashlar", 0.0, 0.0, -0.6, 0.35, 2.2, 1.4, 1.9, 1.1, true, true, false, "ashlar")
+	B.box("tombrock", Vector3(0.0, 1.55, 0.0), Vector3(1.15, 2.4, 0.38), 0.0, true)
+	# carved shield boss & spear rib on +z face
+	B.push(Transform3D(Basis(Vector3(1, 0, 0), PI * 0.5), Vector3(0.0, 1.65, 0.19)))
+	B.cone("ashlar", 0.0, 0.0, 0.0, 0.08, 0.36, 0.32, 16, true, false, false)
+	B.pop()
+	B.box("ashlar", Vector3(-0.34, 1.55, 0.21), Vector3(0.07, 1.6, 0.06), 0.0, false)
+	var pl_mat := Plaques.talei_plaque_mat(_house_name(rec))
+	var pl_pos := Vector3(0.0, 0.72, 0.21)
+	if into != null:
+		_end(into, parent, rec, y, origin, [["panel", pl_mat, pl_pos, 0.9, 0.0]])
+		return null
+	var root := B.place(parent, mats, "TaleiStele", rec, y, 1.5, 1.2)
+	_panel(root, pl_mat, pl_pos, 0.9, 0.0)
+	var _unused := yaw
+	return root

@@ -119,13 +119,16 @@ func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted)
 	es.set("ground", ground_ref)
 	var lw: Dictionary = laid.duplicate()
 	var ways: Array = (laid.get("ways", []) as Array).duplicate()
-	var pz: Dictionary = laid.get("plaza", {"hx": 60.0, "hz": 45.0})
+	var pz: Dictionary = laid.get("plaza", {"x": 0.0, "z": 0.0, "hx": 60.0, "hz": 45.0})
+	var c_arr: Array = laid.get("centre", [0.0, 0.0]) as Array
+	var px := float(pz.get("x", float(c_arr[0])))
+	var pz0 := float(pz.get("z", float(c_arr[1])))
 	var hz := float(pz["hz"])
 	var hx := float(pz["hx"])
 	var n := int(ceil(2.0 * hz / 10.0))
 	for i in range(n):
-		var z := -hz + (float(i) + 0.5) * (2.0 * hz / float(n))
-		ways.append({"id": "gu.plaza.%d" % i, "cls": "plaza", "w": 2.0 * hz / float(n) + 0.3, "pts": [[-hx, z], [hx, z]]})
+		var z := pz0 - hz + (float(i) + 0.5) * (2.0 * hz / float(n))
+		ways.append({"id": "gu.plaza.%d" % i, "cls": "plaza", "w": 2.0 * hz / float(n) + 0.3, "pts": [[px - hx, z], [px + hx, z]]})
 	# the roads out (G6c) to 9 km, a little higher off the ground (the mid ring's 32 m cells), and the hamlets' lanes
 	for r_v: Variant in (laid.get("roads_out", []) as Array):
 		var r: Dictionary = r_v
