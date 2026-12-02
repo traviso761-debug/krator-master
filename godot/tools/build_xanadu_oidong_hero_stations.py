@@ -1549,7 +1549,7 @@ def build_theodiga_great_prayer_wheel() -> SceneNodeSpec:
 
     # --- Stationary TopCanopyFrame (Ø 2.60 m outer eave span, y up to 5.500 m) ---
     canopy = MultiMatMeshBuilder("TopCanopyFrame")
-    col_r = 1.04
+    col_r = 1.13
     for k in range(4):
         a = (k + 0.5) * 0.5 * math.pi
         cx, cz = col_r * math.sin(a), col_r * math.cos(a)
@@ -1589,7 +1589,7 @@ def build_theodiga_great_prayer_wheel() -> SceneNodeSpec:
         )
 
     # Stationary Hanging Bronze Temple Bell under +X eave beam (rung by ChimeStrikerPivot!)
-    bell_x, bell_z = 1.05, 0.0
+    bell_x, bell_z = 1.10, 0.0
     canopy.add_chain_between("brass", (bell_x, 4.64, bell_z), (bell_x, 4.30, bell_z), n_links=5, link_r=0.018, wire_r=0.005)
     canopy.add_lathe("gilt_bronze", [
         (0.115, 4.02), (0.125, 4.04), (0.098, 4.12), (0.082, 4.22), (0.055, 4.28), (0.0, 4.30),
@@ -1634,11 +1634,11 @@ def build_theodiga_great_prayer_wheel() -> SceneNodeSpec:
         for yb in (0.54, 1.22, 1.90, 2.58, 3.26):
             drum.add_sphere("turquoise_tile", 0.024, center=((r_d + 0.026) * math.sin(a), yb, (r_d + 0.026) * math.cos(a)), n_seg=12, n_rings=6)
 
-    # Articulated ChimeStrikerPivot at (0.93, 3.18, 0.0) under WheelShaftPivot (world y = 4.03 m, kisses bell at x=1.05!)
+    # Articulated ChimeStrikerPivot at (0.93, 3.18, 0.0) under WheelShaftPivot (shortened reach to clear columns & drum)
     striker = MultiMatMeshBuilder("ChimeStrikerArm")
     striker.add_cylinder("brass", 0.022, 0.022, 0.08, n_seg=12, axis="z", center=(0.0, 0.0, 0.0))
-    striker.add_tube_between("gilt_bronze", (0.0, 0.0, 0.0), (0.09, 0.04, 0.0), r0=0.010, r1=0.008, n_seg=10)
-    striker.add_sphere("brass", 0.024, center=(0.095, 0.042, 0.0), n_seg=14, n_rings=8)
+    striker.add_tube_between("gilt_bronze", (0.0, 0.0, 0.0), (0.07, 0.04, 0.0), r0=0.010, r1=0.008, n_seg=10)
+    striker.add_sphere("brass", 0.020, center=(0.075, 0.042, 0.0), n_seg=14, n_rings=8)
 
     return SceneNodeSpec(
         "GreatWheelRoot",
@@ -1694,12 +1694,12 @@ def build_beacon_shutter_searchlight() -> SceneNodeSpec:
 
     # --- AzimuthYokePivot at (0, 1.15, 0) ---
     yoke = MultiMatMeshBuilder("AzimuthSteelUYoke")
-    yoke.add_cylinder("steel", 0.70, 0.66, 0.12, n_seg=32, center=(0.0, 0.06, 0.0))
-    yoke.add_box("steel", (1.96, 0.12, 0.34), (0.0, 0.14, 0.0))
+    yoke.add_cylinder("steel", 0.70, 0.66, 0.08, n_seg=32, center=(0.0, 0.04, 0.0))
+    yoke.add_box("steel", (1.96, 0.08, 0.34), (0.0, 0.10, 0.0))
     for sx in (-1.0, +1.0):
-        # Swept riveted steel U-yoke arms rising to trunnions at y_local = 0.95 m (x = +-0.96 m)
-        yoke.add_tube_between("steel", (sx * 0.84, 0.14, 0.0), (sx * 0.98, 0.95, 0.0), r0=0.11, r1=0.095, n_seg=16)
-        yoke.add_box("steel", (0.12, 0.82, 0.26), (sx * 0.93, 0.55, 0.0), rot=_rot_z(-sx * 0.14))
+        # Swept riveted steel U-yoke arms rising to trunnions at y_local = 1.01 m (x = +-0.98 m)
+        yoke.add_tube_between("steel", (sx * 0.84, 0.10, 0.0), (sx * 0.98, 1.01, 0.0), r0=0.11, r1=0.095, n_seg=16)
+        yoke.add_box("steel", (0.12, 0.90, 0.26), (sx * 0.93, 0.56, 0.0), rot=_rot_z(-sx * 0.14))
         # Gilt-bronze trunnion pillow-block bearing cap at y_local = 0.95 m
         yoke.add_cylinder("gilt_bronze", 0.115, 0.115, 0.18, n_seg=20, axis="x", center=(sx * 0.98, 0.95, 0.0))
         # Rivet studs up outer yoke web
@@ -1727,13 +1727,13 @@ def build_beacon_shutter_searchlight() -> SceneNodeSpec:
     # Xanadui Gilt-Iron Circumferential Straps & Riveted Bands refitting the Ancient hull
     for zp in (-1.14, -0.62, -0.05, +0.52):
         drum.add_annulus("gilt_bronze", r_out - 0.005, r_out + 0.028, zp - 0.035, zp + 0.035, n_seg=40, axis="z", bevel=0.008)
-    # Trunnion stub axles projecting to x = +-0.98 m
-    drum.add_cylinder("steel", 0.075, 0.075, 2.02, n_seg=18, axis="x", center=(0.0, 0.0, 0.0))
+    # Trunnion stub axles seating flush inside yoke cheeks
+    drum.add_cylinder("steel", 0.075, 0.075, 1.84, n_seg=18, axis="x", center=(0.0, 0.0, 0.0))
 
-    # Top Beacon Arc-Ventilator Hood & Sighting Alidade Crest reaching exact y_local = +1.000 m (y_world = 3.100 m!)
-    drum.add_cylinder("gilt_bronze", 0.22, 0.19, 0.16, n_seg=20, center=(0.0, 0.86, -0.08))
+    # Top Beacon Arc-Ventilator Hood & Sighting Alidade Crest reaching exact y_local = +0.940 m (y_world = 3.100 m!)
+    drum.add_cylinder("gilt_bronze", 0.22, 0.19, 0.12, n_seg=20, center=(0.0, 0.84, -0.08))
     drum.add_lathe("copper", [
-        (0.26, 0.92), (0.22, 0.96), (0.08, 0.99), (0.0, 1.000),
+        (0.26, 0.88), (0.22, 0.91), (0.08, 0.935), (0.0, 0.940),
     ], n_seg=20, offset=(0.0, 0.0, -0.08))
     # Twin brass sighting tubes on top
     drum.add_cylinder("brass", 0.028, 0.024, 0.62, n_seg=14, axis="z", center=(0.26, 0.85, -0.25))
@@ -1778,7 +1778,7 @@ def build_beacon_shutter_searchlight() -> SceneNodeSpec:
                     SceneNodeSpec("AzimuthSteelUYoke", visual=yoke),
                     SceneNodeSpec(
                         "ElevationTrunnionPivot",
-                        translation=(0.0, 0.95, 0.0),
+                        translation=(0.0, 1.01, 0.0),
                         children=[
                             SceneNodeSpec("AncientWhiteHullDrum", visual=drum),
                             SceneNodeSpec("SoundGridShutterPivot", translation=(0.0, 0.0, -1.21), visual=shutter),
@@ -2414,12 +2414,12 @@ def build_longsong_woodblock_press() -> SceneNodeSpec:
     coffin.add_box("cinnabar", (0.52, 0.018, 0.46), (0.0, 0.22, -0.44), rot=tymp_r)
     coffin.add_box("pecha_paper", (0.42, 0.006, 0.16), (0.0, 0.23, -0.44), rot=tymp_r)
 
-    # --- PullBarPivot at exact (0, 1.32, 0.22) -> ScrewSpindlePivot -> PlatenBlockNode ---
+    # --- PullBarPivot at exact (0, 1.32, 0.22) -> ScrewSpindlePivot ; Pivot_PlatenBlock moves purely vertically ---
     pull = MultiMatMeshBuilder("PullBarArmMesh")
     pull.add_box("steel", (0.13, 0.08, 0.13), (0.0, 0.0, 0.0))
-    # Curved wrought-iron pull bar + turned pearwood grip (within x in [-0.575, +0.575]!)
-    pull.add_tube_between("steel", (0.0, 0.0, 0.0), (-0.32, -0.02, -0.22), r0=0.022, r1=0.018, n_seg=12)
-    pull.add_tube_between("rosewood", (-0.32, -0.02, -0.22), (-0.51, -0.04, -0.38), r0=0.026, r1=0.022, n_seg=14)
+    # Curved wrought-iron pull bar + turned pearwood grip aimed into open +Z operator front sector
+    pull.add_tube_between("steel", (0.0, 0.0, 0.0), (-0.04, -0.02, 0.26), r0=0.022, r1=0.018, n_seg=12)
+    pull.add_tube_between("rosewood", (-0.04, -0.02, 0.26), (-0.08, -0.02, 0.46), r0=0.026, r1=0.022, n_seg=14)
 
     spindle = MultiMatMeshBuilder("ScrewSpindleMesh")
     spindle.add_cylinder("gilt_bronze", 0.048, 0.048, 0.56, n_seg=20, center=(0.0, +0.08, 0.0))
@@ -2453,12 +2453,10 @@ def build_longsong_woodblock_press() -> SceneNodeSpec:
                         "ScrewSpindlePivot",
                         translation=(0.0, 0.0, 0.0),
                         visual=spindle,
-                        children=[
-                            SceneNodeSpec("PlatenBlockNode", translation=(0.0, -0.26, 0.0), visual=platen),
-                        ],
                     ),
                 ],
             ),
+            SceneNodeSpec("Pivot_PlatenBlock", translation=(0.0, 1.06, 0.22), visual=platen),
         ],
     )
 
@@ -2514,17 +2512,17 @@ def build_longsong_hall_of_hours_clocks() -> SceneNodeSpec:
     # Su Song Heavenly-Balance Escapement Trip-Lever Fork above water wheel
     clep.add_box("gilt_bronze", (0.62, 0.028, 0.032), (0.06, 2.12, +0.10), rot=_rot_z(-0.14))
     clep.add_sphere("brass", 0.038, center=(0.36, 2.08, +0.10), n_seg=12, n_rings=8)
-    # Central vertical bronze drive shaft linking water wheel -> jack carousel & celestial globe!
-    clep.add_cylinder("brass", 0.024, 0.022, 2.95, n_seg=14, center=(0.0, 1.56, -0.10))
+    # Central vertical bronze drive shaft linking water wheel -> jack carousel (stopped below top gallery deck so globe clears)
+    clep.add_cylinder("brass", 0.024, 0.022, 2.66, n_seg=14, center=(0.0, 1.48, -0.10))
 
-    # 1. CelestialGlobePivot at (0, 3.12, 0) -> world y = 3.46 m; armillary meridian ring radius = 0.340 m -> exact 3.800 m H!
+    # 1. CelestialGlobePivot at (0, 3.19, 0) -> bottom 2.924 > 2.89 gallery deck, top 3.456 -> world 3.796 m H
     globe = MultiMatMeshBuilder("CelestialGlobeMesh")
-    globe.add_sphere("turquoise_tile", 0.24, center=(0.0, 0.0, 0.0), n_seg=28, n_rings=14)
-    # Outer vertical meridian ring (R_outer = 0.32 + 0.020 = 0.340 m -> 0.34 + 3.12 + 0.34 = exact 3.800 m H!)
-    globe.add_torus("gilt_bronze", 0.320, 0.020, n_maj=36, n_min=10, axis="z")
+    globe.add_sphere("turquoise_tile", 0.19, center=(0.0, 0.0, 0.0), n_seg=28, n_rings=14)
+    # Outer vertical meridian ring (R_outer = 0.250 + 0.016 = 0.266 m; clears cornice bore r_in=0.36 and top deck!)
+    globe.add_torus("gilt_bronze", 0.250, 0.016, n_maj=36, n_min=10, axis="z")
     # Horizon & tilted ecliptic rings
-    globe.add_torus("brass_scale", 0.305, 0.016, n_maj=36, n_min=8, axis="y")
-    globe.add_torus("gold_bullion", 0.255, 0.012, n_maj=32, n_min=8, axis="y", rot=_rot_z(0.41))
+    globe.add_torus("brass_scale", 0.236, 0.014, n_maj=36, n_min=8, axis="y")
+    globe.add_torus("gold_bullion", 0.205, 0.011, n_maj=32, n_min=8, axis="y", rot=_rot_z(0.41))
 
     # 2. EscapementWaterWheelPivot at (0, 1.58, +0.10) (Spoked Ø 0.88 m bronze wheel + 12 tipping water scoops!)
     wwheel = MultiMatMeshBuilder("EscapementWaterWheelMesh")
@@ -2605,7 +2603,7 @@ def build_longsong_hall_of_hours_clocks() -> SceneNodeSpec:
                 translation=(-0.82, 0.34, 0.0),
                 visual=clep,
                 children=[
-                    SceneNodeSpec("CelestialGlobePivot", translation=(0.0, 3.12, 0.0), visual=globe),
+                    SceneNodeSpec("CelestialGlobePivot", translation=(0.0, 3.19, 0.0), visual=globe),
                     SceneNodeSpec("EscapementWaterWheelPivot", translation=(0.0, 1.58, +0.10), visual=wwheel),
                     SceneNodeSpec("HourJackTrackPivot", translation=(0.0, 0.56, +0.10), visual=jacks),
                 ],

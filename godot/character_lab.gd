@@ -400,6 +400,12 @@ func _parse_launch_options() -> void:
 		elif a == "--mode=combat" or a == "--combat":
 			_mode = "combat"
 			_init_tab_override = "combat"
+		elif a.begins_with("--user-preset-id="):
+			_mode = "combat"
+			_init_tab_override = "combat"
+			_requested_user_preset_id = _clean_cli_val(a.trim_prefix("--user-preset-id="))
+			if _active_preset == "monk_vs_monk":
+				_active_preset = "player_preset_duel"
 		elif a in ["--studio", "--wardrobe", "--cosmetic"]:
 			_init_tab_override = "wardrobe"
 		elif a in ["--anim", "--animation", "--posture"]:
@@ -911,14 +917,13 @@ func _build_ui() -> void:
 	combat_sc.add_child(_combat_box)
 
 	_preset_opt = _row(_combat_box, "Preset:", 236)
+	_fa_opt = _row(_combat_box, "Monk A:", 236)
+	_fb_opt = _row(_combat_box, "Monk B:", 236)
+	_refresh_combat_rosters()
 	_preset_opt.item_selected.connect(func(idx: int):
 		if idx >= 0 and idx < _combat_presets_all.size():
 			_apply_combat_preset(String(_combat_presets_all[idx]["id"]))
 	)
-
-	_fa_opt = _row(_combat_box, "Monk A:", 236)
-	_fb_opt = _row(_combat_box, "Monk B:", 236)
-	_refresh_combat_rosters()
 	_fa_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 	_fb_opt.item_selected.connect(func(_i: int): _rebuild_combat_pair_from_selectors())
 
@@ -2123,19 +2128,20 @@ static func _install_combat_clips_on(fig_node: KCharFigure) -> void:
 func _refresh_combat_rosters() -> void:
 	_combat_fighters_all.clear()
 	for cf in COMBAT_FIGHTERS:
-		_combat_fighters_all.append((cf as Dictionary).duplicate(true))
+		var cd := (cf as Dictionary).duplicate(true)
+		cd["selector_label"] = "%s (%s)" % [String(cd["name"]), String(cd["id"]).replace("_", " ")]
+		_combat_fighters_all.append(cd)
 
-	var saved_presets := PlayerAvatar.get_presets()
-	var active_p := PlayerAvatar.get_active_preset()
-	var active_pid := String(active_p.get("id", ""))
-	for p_v in saved_presets:
-		if p_v is Dictionary:
-			var p: Dictionary = p_v
-			var fspec := PlayerAvatar.build_combat_spec_from_preset(p)
-			var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
-			var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
-			fspec["selector_label"] = "[Preset] %s (%s)" % [String(p.get("name", "Adventurer")), short_cult]
-			_combat_fighters_all.append(fspec)
+	var st := PlayerAvatar.load_store()
+	var active_pid := String(st.get("selected_id", ""))
+	var p_list: Array = st.get("presets", [])
+	for pv in p_list:
+		if not (pv is Dictionary):
+			continue
+		var cspec := PlayerAvatar.build_combat_spec_from_preset(pv as Dictionary)
+		var star := "★ " if String((pv as Dictionary).get("id", "")) == active_pid else ""
+		cspec["selector_label"] = "%s%s [Preset]" % [star, String(cspec["name"])]
+		_combat_fighters_all.append(cspec)
 
 	var target_pid := _requested_user_preset_id if _requested_user_preset_id != "" else active_pid
 	var target_fid := "user_preset_" + target_pid
@@ -2188,8 +2194,7 @@ func _find_fighter_spec_idx(fid: String) -> int:
 
 
 func _apply_combat_preset(preset_id: String) -> void:
-	if _combat_presets_all.is_empty() or _combat_fighters_all.is_empty():
-		_refresh_combat_rosters()
+	_refresh_combat_rosters()
 	var chosen: Dictionary = _combat_presets_all[0]
 	var p_idx := 0
 	for i in _combat_presets_all.size():
@@ -2338,15 +2343,15 @@ func _build_combatant(spec: Dictionary, id_tag: String, start_pos: Vector3, yaw_
 			StudioData.apply_outfit_set_overrides(rec, peoples_by_id[people_id] as Dictionary, body_id, tier_id)
 		if bool(spec.get("clear_back", false)) and rec.get("armour") is Dictionary:
 			rec["armour"]["back"] = null
-		if spec.get("mods") is Array and not (spec["mods"] as Array).is_empty():
-			rec["mods"] = (spec["mods"] as Array).duplicate()
-		if spec.has("scale") and float(spec.get("scale", 1.0)) > 0.05:
-			rec["scale"] = float(spec["scale"])
-		if spec.get("morph") is Dictionary:
-			if not (rec.get("morph") is Dictionary):
-				rec["morph"] = {}
-			for mk in spec["morph"]:
-				rec["morph"][mk] = spec["morph"][mk]
+	if spec.get("mods") is Array and not (spec["mods"] as Array).is_empty():
+		rec["mods"] = (spec["mods"] as Array).duplicate()
+	if spec.has("scale") and float(spec.get("scale", 1.0)) > 0.05:
+		rec["scale"] = float(spec["scale"])
+	if spec.get("morph") is Dictionary:
+		if not (rec.get("morph") is Dictionary):
+			rec["morph"] = {}
+		for mk in spec["morph"]:
+			rec["morph"][mk] = spec["morph"][mk]
 	fg.apply(rec)
 
 	var hold_spec: Dictionary = spec.get("hold", {}) if spec.get("hold") is Dictionary else {}

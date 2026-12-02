@@ -14,7 +14,8 @@ CLI flags supported directly on `Krator.exe` (both `Krator.exe <flag>` and `Krat
 as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://character_lab.tscn -- <flag>`):
 
   Gallery & Labs Hub:
-    Krator.exe                  -> Krator Worlds — Godot Gallery (`res://gallery.tscn`)
+    Krator.exe                  -> Krator Home: four areas and the character button (`res://home.tscn`)
+    Krator.exe --gallery        -> Krator Worlds — Godot Gallery, everything in one list (`res://gallery.tscn -- --gallery`)
     Krator.exe --labs           -> Gallery pre-filtered to `Labs & Tools` (`res://gallery.tscn -- --labs`)
 
   5-Tab Character Studio (`res://character_lab.tscn`):
@@ -35,6 +36,9 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --creator        -> Standalone 3D Character Creator (`res://character_creator.tscn` or Studio Wardrobe)
+    Krator.exe --party          -> Party Yard: the twin sisters, inventory, equipment, hauling and carts (`res://party_yard.tscn`)
+    Krator.exe --esper          -> Esper, the caravan town (`res://esper.tscn`)
+    Krator.exe --mantis         -> Mantis, the oasis town (`res://mantis.tscn`)
     Krator.exe --wait           -> Wait for the Gallery/World/Lab process to exit and forward its exit code
 """
 import argparse
@@ -50,7 +54,8 @@ REPO = Path(__file__).resolve().parents[1]
 # Canonical CLI shortcut routing table shared between Python tooling and baked Krator.pck boot.gd:
 # flag -> (scene_res_path, extra_user_args, description)
 SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
-    "--gallery": ("res://gallery.tscn", [], "Krator Worlds — Godot Gallery"),
+    "--home": ("res://home.tscn", [], "Krator Home — four areas and the character button"),
+    "--gallery": ("res://gallery.tscn", ["--gallery"], "Krator Worlds — Godot Gallery"),
     "--labs": ("res://gallery.tscn", ["--labs"], "Krator Gallery filtered to Labs & Tools"),
     "--studio": ("res://character_lab.tscn", ["--tab=wardrobe"], "Character & Wardrobe Studio (Tab 1)"),
     "--wardrobe": ("res://character_lab.tscn", ["--tab=wardrobe"], "Character & Wardrobe Studio (Tab 1)"),
@@ -73,6 +78,9 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
     "--catch-bowl": ("res://catch_bowl.tscn", [], "Catch & Bowl Open World"),
     "--creator": ("res://character_creator.tscn", [], "Standalone 3D Character Creator"),
+    "--party": ("res://party_yard.tscn", [], "Party Yard — the twin sisters, inventory, equipment, hauling & carts"),
+    "--esper": ("res://esper.tscn", [], "Esper — caravan town on the reg"),
+    "--mantis": ("res://mantis.tscn", [], "Mantis — oasis town on the lake, and the Resinmonger Estates"),
 }
 
 BOOT_PROJECT_GODOT = """\
@@ -175,7 +183,7 @@ func _ready() -> void:
 	var shortcuts_raw: Variant = JSON.parse_string(SHORTCUTS_JSON)
 	var shortcuts: Dictionary = shortcuts_raw as Dictionary if shortcuts_raw is Dictionary else {}
 
-	var scene := "res://gallery.tscn"
+	var scene := "res://home.tscn" if FileAccess.file_exists("res://home.tscn") or ResourceLoader.exists("res://home.tscn") else "res://gallery.tscn"
 	var explicit_scene := false
 	var wait_for_exit := false
 	var engine_args := PackedStringArray()

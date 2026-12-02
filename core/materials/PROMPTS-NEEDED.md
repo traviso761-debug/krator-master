@@ -633,25 +633,9 @@ Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front
 Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour: not tinted.
 ```
 
-
 ---
 
-## 74. Mantis's green ground (`settlements/mantis`, the Godot build, 2026-11-30)
-
-The Catch-Bowl's ground layers (`godot/data/ground_layers/catch-bowl`: reg gravel, dune sand, salt crust, ironstone, slickrock,
-scree) are all desert layers. Mantis's pocket has 1,553 mm of rain: its ground is red-brown loam under leaf litter and
-short savanna grass. Until this set exists the site's ground is the gravel layer tinted toward loam by a shader uniform
-(`es_ground.gdshader` `verdure`; a stand-in, said so in `settlements/mantis/PLAN.md` section 9).
-
-`ground.loam.savanna` (a ground layer for the region's `layers.json`, name `savanna_loam`; full colour, 2.6 m a tile; reusable for
-any monsoon-savanna floor: Mantis's pocket, the Bowl's deltas, the abyssal savannah):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: warm red-brown tropical loam soil, slightly crumbly and fine-grained, about half covered by short dry-green savanna grass in low tufts no taller than a hand, with scattered small fallen leaves, twigs and a few pale pebbles; the grass tufts evenly but irregularly distributed with bare loam between them, no bare patch or clump larger than a tenth of the frame; no flowers, no large stones, no footprints or tracks. Colour: soil a muted reddish brown, grass an olive green fading to straw at the tips, low contrast overall so it tiles without visible repeats.
-```
-
----
-
-## 75. Esper, Solta & Catch-Bowl Bands (`kits/desert-nomads`, `kits/catalog`, 2026-11-30)
+## 74. Esper, Solta & Catch-Bowl Bands (`kits/desert-nomads`, `kits/catalog`, 2026-11-30)
 
 Coarse striped goat-hair *sāḥa* cloth for the Catch-Bowl nomads' pitched and rolled *bayt* tents (`cloth.tent.black` and `cloth.tent.brown` stand in until delivery), and split date-palm *khūs* matting for Solta's salt baskets, baled salt wraps, and salt rick covers (`fibre.wicker` stands in until delivery). **2 prompts.**
 
@@ -665,4 +649,17 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Tightly plaited split date-palm frond matting (khus / barasti weave) seen close up: flat ribbons of sun-cured desert palm leaf in warm sun-bleached straw-ochre (#cbb074), pale buff (#e0d1a8), and toasted golden-tan (#a6864c) interlaced in crisp 2/2 diagonal twilled chevron bands, showing fine parallel leaf-vein striations, crisp fibrous leaf edges, and natural tiny weave-crevice overlaps without directional shading. Full colour: not tinted.
 ```
 
+---
 
+## 75. Mantis's green ground (`settlements/mantis`, the Godot build, 2026-11-30)
+
+The Catch-Bowl's ground layers (`godot/data/ground_layers/catch-bowl`: reg gravel, dune sand, salt crust, ironstone, slickrock,
+scree) are all desert layers. Mantis's pocket has 1,553 mm of rain: its ground is red-brown loam under leaf litter and
+short savanna grass. Until this set exists the site's ground is the gravel layer tinted toward loam by a shader uniform
+(`es_ground.gdshader` `verdure`; a stand-in, said so in `settlements/mantis/PLAN.md` section 9).
+
+`ground.loam.savanna` (a ground layer for the region's `layers.json`, name `savanna_loam`; full colour, 2.6 m a tile; reusable for
+any monsoon-savanna floor: Mantis's pocket, the Bowl's deltas, the abyssal savannah):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: warm red-brown tropical loam soil, slightly crumbly and fine-grained, about half covered by short dry-green savanna grass in low tufts no taller than a hand, with scattered small fallen leaves, twigs and a few pale pebbles; the grass tufts evenly but irregularly distributed with bare loam between them, no bare patch or clump larger than a tenth of the frame; no flowers, no large stones, no footprints or tracks. Colour: soil a muted reddish brown, grass an olive green fading to straw at the tips, low contrast overall so it tiles without visible repeats.
+```

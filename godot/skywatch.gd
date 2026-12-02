@@ -21,9 +21,16 @@ const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
-const KratorPlayerAvatarScript := preload("res://krator/player_avatar.gd")
+const LoadScreen := preload("res://krator/load_screen.gd")
+const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KratorPlayerAvatarScript := PlayerAvatar
+const KPortraitCam := preload("res://krator/portrait_cam.gd")
+const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
+const InventoryWindow := preload("res://krator/items/inventory_window.gd")
+const EquipmentWindow := preload("res://krator/items/equipment_window.gd")
 const BiomeTestbedGrassScript := preload("res://krator/biome_testbed_grass.gd")
 const KratorWeatherFxScript := preload("res://krator/weather_fx.gd")
+const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
 
 const LIGHTING_CYCLE: Array[String] = ["auto", "electrified", "traditional", "off"]
 const WEATHER_MODES: Array[String] = ["auto", "clear", "rain", "storm", "fog", "snow"]
@@ -31,6 +38,11 @@ const WEATHER_MODES: Array[String] = ["auto", "clear", "rain", "storm", "fog", "
 var repo_root: String = ""
 var sky: Node3D = null
 var host_ui: KratorHostUI = null
+var _portrait_cam: Node = null
+var _item_thumbs: Node = null
+var _inv_win: PanelContainer = null
+var _eq_win: PanelContainer = null
+var _blank_tex: Texture2D = null
 
 var celestial: RefCounted = null
 var mat_lib: RefCounted = null
@@ -77,7 +89,7 @@ var _cached_moon_rep: Dictionary = {}
 # Walker & Camera
 var walker: CharacterBody3D = null
 var walker_mesh: MeshInstance3D = null
-var avatar_rig: KratorPlayerAvatarScript.WalkerAvatarRig = null
+var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var grass_sward_node: Node3D = null
 var weather_fx_node: Node3D = null
 var snow_particles: GPUParticles3D = null
@@ -194,36 +206,156 @@ var stats: Dictionary = {
 }
 
 
+## The steps the place is built in: [id, what the loading screen calls it, its share of the whole (the seconds it took on
+## the owner's machine, windowed on the RTX lane, 2026-12-01: 116 s in all)]. Started as the game's scene (from the home screen, or as the main scene)
+## they are done one a frame behind the loading screen; a test or a shot that instances the scene itself gets them all
+## at once in _ready, as before.
+const LOAD_STEPS := [
+	["sky", "The sky and its clock", 2.1],
+	["materials", "Materials and textures", 0.7],
+	["terrain", "The mesa, the lake and the pass: land, water, trees", 7.0],
+	["citadel", "The Priory: the citadel, its minarets and instruments", 17.2],
+	["town", "Karavan-Peṭ: houses, stalls, walls and gates", 26.7],
+	["batch", "Doors hung, and the masonry gathered into batches", 2.7],
+	["crowd", "The figures the townsfolk are drawn with", 11.0],
+	["sim", "The town's people, stores, carts and caravans", 21.1],
+	["walker", "You, and the camera", 4.3],
+	["weather", "Weather", 0.2],
+	["ui", "Places of note, eyepieces and the screens", 0.5],
+	["view", "The first look", 0.1],
+]
+var loading: bool = false                  # the place is still being built behind the loading screen
+signal loaded()
+var _cli_load_shot: String = ""            # --load-shot=<png>: the loading screen pictured part way (step 5)
+var _cli_perf_s: float = 0.0               # --perf-after-load=<s>: once loaded, the frame rate each second for this long, then quit
+
+
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
-	_setup_sky()
-	sky.set_process(false)
+	if _wants_load_screen():
+		_load_staged()
+		return
+	for st: Array in LOAD_STEPS:
+		_load_step(str(st[0]))
 
-	celestial = SkywatchCelestial.new()
-	celestial.setup(sky.get("model") as RefCounted)
 
-	mat_lib = SkywatchMaterials.new()
-	mat_lib.build_all(repo_root)
+## a loading screen when the player came here (this is the tree's own scene, on a real screen), not for a test or a
+## picture run that puts the scene in the tree itself and reads it the next frame
+## what the town's law says to the player (seen, the alarm, arrested, let go) comes up as a toast
+func _connect_law_toasts() -> void:
+	if sim_layer != null and sim_layer.has_signal("law_said") and _interact_hud != null:
+		sim_layer.connect("law_said", func(title: String, body: String) -> void: _interact_hud.show_toast(title, body, 6.0))
 
-	_setup_world()
-	_setup_walker_and_camera()
-	if grass_sward_node != null and terrain_builder != null and terrain_builder.has_method("make_grass_sampler"):
-		grass_sward_node.call("bind", terrain_builder.make_grass_sampler(), cam)
-	_setup_weather_systems()
-	_register_pois_and_eyepieces()
-	_setup_ui()
-	_setup_reticle_overlay()
-	_interact_hud = KratorInteractPrompt.new()
-	_interact_hud.suppressed = _cli_hide_ui
-	add_child(_interact_hud)
-	if enable_placeholder_crowd and sim_crowd != null:
-		_npc_talk = KratorNpcTalk.new()
-		_npc_talk.suppressed = _cli_hide_ui
-		_npc_talk.sim_layer = sim_layer
-		add_child(_npc_talk)
-		_npc_talk.setup(sim_crowd, cam, walker_mesh)
-	_apply_initial_view_and_cli()
+
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot_path != "" or not _batch_jobs.is_empty():
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	# (the game's own scene; or put in the tree by the gallery's loader, krator/scene_loader.gd, which marks it)
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func _load_staged() -> void:
+	loading = true
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = "Skywatch Priory"
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	for i: int in range(LOAD_STEPS.size()):
+		ls.begin(i)
+		# (two frames: the screen is drawn with this step's name before the step's work holds the frame)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if i == 4 and _cli_load_shot != "":
+			get_viewport().get_texture().get_image().save_png(_cli_load_shot)
+			print("[skywatch load] pictured: ", _cli_load_shot)
+		var t0: int = Time.get_ticks_msec()
+		_load_step(str((LOAD_STEPS[i] as Array)[0]))
+		ls.done(i, Time.get_ticks_msec() - t0)
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	if _cli_perf_s > 0.0:
+		_perf_after_load()
+
+
+## the frame rate once the place is up, a line a second, and what the frames are spent on; then quit
+func _perf_after_load() -> void:
+	var t_end: float = float(Time.get_ticks_msec()) / 1000.0 + _cli_perf_s
+	while float(Time.get_ticks_msec()) / 1000.0 < t_end:
+		await get_tree().create_timer(1.0).timeout
+		var parts: Array = []
+		for k_p: String in perf_us:
+			parts.append("%s %.1f" % [k_p, float(perf_us[k_p]) / 1000.0])
+		var sm: Dictionary = sim_layer.get("metrics") if sim_layer != null else {}
+		for k_s: String in ["us_step", "us_embody", "us_pool", "us_vehicles", "us_law", "us_storage"]:
+			if sm.has(k_s):
+				parts.append("sim.%s %.1f" % [k_s.trim_prefix("us_"), float(sm[k_s]) / 1000.0])
+		print("[skywatch perf] ms: ", ", ".join(parts))
+		print("[skywatch perf] %3d fps  process %.1f ms  physics %.1f ms  draws %d  objects %d  prims %.2fM  nodes %d" % [int(Engine.get_frames_per_second()),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
+	get_tree().quit(0)
+
+
+func _load_step(id: String) -> void:
+	match id:
+		"sky":
+			_setup_sky()
+			sky.set_process(false)
+			celestial = SkywatchCelestial.new()
+			celestial.setup(sky.get("model") as RefCounted)
+		"materials":
+			mat_lib = SkywatchMaterials.new()
+			mat_lib.build_all(repo_root)
+		"terrain":
+			_setup_world_roots()
+			_build_terrain()
+		"citadel":
+			_build_citadel()
+		"town":
+			_build_town()
+		"batch":
+			_finish_architecture()
+		"crowd":
+			_build_crowd()
+		"sim":
+			_build_sim()
+		"walker":
+			_setup_walker_and_camera()
+			if grass_sward_node != null and terrain_builder != null and terrain_builder.has_method("make_grass_sampler"):
+				grass_sward_node.call("bind", terrain_builder.make_grass_sampler(), cam)
+		"weather":
+			_setup_weather_systems()
+		"ui":
+			_register_pois_and_eyepieces()
+			_setup_ui()
+			_setup_reticle_overlay()
+			_interact_hud = KratorInteractPrompt.new()
+			_interact_hud.suppressed = _cli_hide_ui
+			add_child(_interact_hud)
+			_connect_law_toasts()
+			if enable_placeholder_crowd and sim_crowd != null:
+				_npc_talk = KratorNpcTalk.new()
+				_npc_talk.suppressed = _cli_hide_ui
+				_npc_talk.sim_layer = sim_layer
+				add_child(_npc_talk)
+				_npc_talk.setup(sim_crowd, cam, walker_mesh)
+		"view":
+			_apply_initial_view_and_cli()
 
 
 func height_at(x: float, z: float) -> float:
@@ -263,6 +395,10 @@ func _parse_cli_args() -> void:
 			_cli_day = float(a.substr(6))
 		elif a == "--hide-ui":
 			_cli_hide_ui = true
+		elif a.begins_with("--load-shot="):
+			_cli_load_shot = a.substr(12).strip_edges().trim_prefix("\"").trim_suffix("\"")
+		elif a.begins_with("--perf-after-load="):
+			_cli_perf_s = float(a.substr(18))
 		elif a == "--no-crowd":
 			enable_placeholder_crowd = false
 		elif a.begins_with("--lighting="):
@@ -333,6 +469,16 @@ func _setup_sky() -> void:
 
 
 func _setup_world() -> void:
+	_setup_world_roots()
+	_build_terrain()
+	_build_citadel()
+	_build_town()
+	_finish_architecture()
+	_build_crowd()
+	_build_sim()
+
+
+func _setup_world_roots() -> void:
 	world_root = Node3D.new()
 	world_root.name = "SkywatchWorld"
 	add_child(world_root)
@@ -373,6 +519,8 @@ func _setup_world() -> void:
 	door_rig = KratorKitDoors.create_rig(world_root, "SkywatchDoors")
 	celestial.build_sightlines_node(world_root)
 
+
+func _build_terrain() -> void:
 	terrain_builder = SkywatchTerrainFlora.new()
 	terrain_builder.configure_spurs(celestial.get_minaret_blueprint_specs())
 	terrain_builder.build_all(terrain_root, water_root, flora_root, mat_lib, repo_root)
@@ -380,9 +528,13 @@ func _setup_world() -> void:
 	grass_sward_node.name = "SkywatchWindGrassSward"
 	flora_root.add_child(grass_sward_node)
 
+
+func _build_citadel() -> void:
 	citadel_builder = SkywatchCitadelBuilder.new()
 	citadel_builder.build_all(citadel_root, minarets_root, people_root, placards_root, mat_lib, celestial, terrain_builder, door_rig)
 
+
+func _build_town() -> void:
 	town_builder = SkywatchTownBuilder.new()
 	town_builder.build_town(town_root, people_root, placards_root, citadel_builder, mat_lib)
 	for tlt_n: Node in town_root.find_children("*", "OmniLight3D", true, false):
@@ -391,11 +543,26 @@ func _setup_world() -> void:
 		tolt.distance_fade_enabled = true
 		tolt.distance_fade_begin = 220.0
 		tolt.distance_fade_length = 80.0
+
+
+func _finish_architecture() -> void:
 	citadel_builder.upgrade_all_doors_to_jimjam_pbr()
 	citadel_builder.batch_static_architecture(citadel_root, minarets_root)
+
+
+func _build_crowd() -> void:
 	if enable_placeholder_crowd:
 		sim_crowd = KratorSimCrowdScript.make_skywatch(Callable(self, "height_at"))
+		# full cloth only on one being talked to (Esper's), and the hands on props and the garments' caps for the eight
+		# nearest a frame: the crowd's step was a third of each frame, and is now a couple of milliseconds. (The far
+		# meshes past 22 m, Esper's other saving, are left off here: with them on, one hop of the camera from the town
+		# to the summit found nobody to talk to in the next frame, skywatch_test's summit check)
+		sim_crowd.set("cloth_hero_dist", 0.0)
+		sim_crowd.set("near_ik_max", 8)
 		people_root.add_child(sim_crowd)
+
+
+func _build_sim() -> void:
 	var st_init: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 	sim_layer = SkywatchSimLayerScript.new()
 	people_root.add_child(sim_layer)
@@ -450,6 +617,7 @@ func _setup_walker_and_camera() -> void:
 	walker.add_child(walker_mesh)
 	avatar_rig = KratorPlayerAvatarScript.attach_to_walker(walker, 0.0, walker_mesh)
 	add_child(walker)
+	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 	walker.global_position = Vector3(0.0, 4.75, 86.0)
 
 	cam = Camera3D.new()
@@ -774,6 +942,12 @@ func _setup_ui() -> void:
 		host_ui.status_window.connect("closed", func() -> void: clear_selected_target())
 	if host_ui.status_window != null and host_ui.status_window.has_signal("citizen_selected"):
 		host_ui.status_window.connect("citizen_selected", func(cit_idx: int) -> void: select_citizen(cit_idx))
+	# who or what is selected, pictured live in the status window's corner; a citizen's inventory and equipment
+	_portrait_cam = KPortraitCam.new()
+	add_child(_portrait_cam)
+	if host_ui.status_window != null and host_ui.status_window.has_signal("inventory_requested"):
+		host_ui.status_window.connect("inventory_requested", func() -> void: toggle_citizen_screens(true, false))
+		host_ui.status_window.connect("equipment_requested", func() -> void: toggle_citizen_screens(true, true))
 
 	# Row 1: Observatory Native Controls (Eyepiece `T`, Sightlines `B`, Doors `O`/`E`, Lighting `L`, Minarets, Labels)
 	var r_obs := HBoxContainer.new()
@@ -1464,9 +1638,13 @@ func jump_to_poi_dict(pd: Dictionary) -> void:
 		walker.global_position = Vector3(wp.x, (sy if is_finite(sy) else wp.y) + 0.12, wp.z)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = (not first_person) and (avatar_rig == null or avatar_rig.fig == null)
 		yaw = deg_to_rad(float(pd.get("yaw_deg", 2.8)))
 		pitch = deg_to_rad(float(pd.get("pitch_deg", 25.5)))
+		if avatar_rig != null:
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 		cam.rotation = Vector3(pitch, yaw, 0.0)
 	else:
@@ -1827,11 +2005,16 @@ func _set_walk_mode(on: bool) -> void:
 		walker.global_position = Vector3(drop_xz.x, surface_y + 0.15, drop_xz.y)
 		walker.velocity = Vector3.ZERO
 		_vel_y = 0.0
-		walker_mesh.visible = (not first_person) and (avatar_rig == null or avatar_rig.fig == null)
-	else:
-		walker_mesh.visible = false
 		if avatar_rig != null:
-			avatar_rig.visible = false
+			avatar_rig.snap_yaw(yaw)
+			avatar_rig.sync_walker(0.0, true, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = not first_person
+	else:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(0.0, false, first_person, Vector3.ZERO, yaw, false)
+		else:
+			walker_mesh.visible = false
 		_walk_target_active = false
 
 
@@ -1842,11 +2025,10 @@ func _set_first_person(fp: bool) -> void:
 		host_ui.btn_fp.button_pressed = fp
 		host_ui.btn_fp.text = "1st Person (V)" if fp else "3rd Person (V)"
 		host_ui._syncing = false
-	var has_av: bool = avatar_rig != null and avatar_rig.fig != null
-	if walker_mesh != null:
-		walker_mesh.visible = walk_mode and (not fp) and (not has_av)
 	if avatar_rig != null:
-		avatar_rig.visible = walk_mode and (not fp) and has_av
+		avatar_rig.sync_walker(0.0, walk_mode, fp, Vector3.ZERO, yaw, false)
+	elif walker_mesh != null:
+		walker_mesh.visible = walk_mode and (not fp)
 
 
 func _drop_to_ground() -> void:
@@ -2125,6 +2307,27 @@ func _pick_best_e_interaction() -> Dictionary:
 				best_score = d_m
 				best = {"kind": "moot_slab", "slab_idx": si_m}
 
+	# 5. A store within reach (a bin, a sack, a jar of someone's): taking from it is theft, and may be seen
+	if walk_mode and sim_layer != null and sim_layer.has_method("nearest_storage"):
+		var st_i: int = int(sim_layer.call("nearest_storage", viewer_p, Vector3(rd.x, 0.0, rd.z)))
+		if st_i >= 0:
+			var sp_s: Vector3 = ((sim_layer.get("storage_containers") as Array)[st_i] as Dictionary)["pos"] as Vector3
+			# (after a door, a telescope or a person at the same distance: those are what one most often means by E)
+			var s_sc: float = Vector2(sp_s.x - viewer_p.x, sp_s.z - viewer_p.z).length() + 0.6
+			if s_sc < best_score:
+				best_score = s_sc
+				best = {"kind": "store", "store_idx": st_i}
+
+	# 6. Animated Hero Stations (`jj_companion_bell_escapement_rig`, `jj_kauntavan_block_press_rig`)
+	if citadel_builder != null and not citadel_builder.hero_stations.is_empty():
+		var near_hs: Node3D = KratorHeroStationRigScript.find_nearest_interactable(citadel_builder.hero_stations, viewer_p, 3.8, fwd_xz)
+		if near_hs != null:
+			var hs_pos: Vector3 = near_hs.global_position if near_hs.is_inside_tree() else near_hs.position
+			var hs_sc: float = viewer_p.distance_to(hs_pos) - 0.5
+			if hs_sc < best_score:
+				best_score = hs_sc
+				best = {"kind": "hero_station", "rig": near_hs}
+
 	return best
 
 
@@ -2143,11 +2346,23 @@ func _execute_best_e_interaction() -> bool:
 		var sl_i: int = int(pick["slab_idx"])
 		open_moot_barter_panel(sl_i)
 		return true
+	elif kind == "store" and sim_layer != null:
+		var res: Dictionary = sim_layer.call("player_take", int(pick["store_idx"]), viewer_p) as Dictionary
+		if _interact_hud != null and str(res.get("line", "")) != "" and not bool(res.get("seen", false)):
+			_interact_hud.show_toast("Taken" if bool(res.get("ok", false)) else "Nothing taken", str(res["line"]))
+		return bool(res.get("ok", false))
 	elif kind == "npc" and _npc_talk != null:
 		var ne: Dictionary = pick["npc"] as Dictionary
 		var nid_s: String = str(ne.get("id", ""))
 		_select_npc_by_id(nid_s)
 		return _npc_talk.talk_to_id(nid_s, viewer_p)
+	elif kind == "hero_station":
+		var hs_rig: Node3D = pick["rig"] as Node3D
+		if hs_rig != null and is_instance_valid(hs_rig):
+			var tr_hs: Dictionary = hs_rig.call("trigger_interaction") as Dictionary
+			if _interact_hud != null and str(tr_hs.get("title", "")) != "":
+				_interact_hud.show_toast(str(tr_hs["title"]), str(tr_hs.get("lore", "")))
+			return true
 	return false
 
 
@@ -2387,6 +2602,12 @@ func clear_selected_target() -> void:
 		_selection_ring.visible = false
 	if host_ui != null and host_ui.status_window != null:
 		host_ui.status_window.call("clear_selection")
+	# nobody selected: their inventory and equipment screens close with the status window, and the picture stops
+	if _inv_win != null:
+		_inv_win.visible = false
+		_eq_win.visible = false
+	if _portrait_cam != null:
+		_portrait_cam.call("unwatch")
 
 
 func _select_npc_by_id(npc_id: String) -> bool:
@@ -2496,10 +2717,65 @@ func select_at_screen_pos(screen_pos: Vector2) -> Dictionary:
 	return sdata
 
 
+## a selected citizen's inventory screen (and, with it, the equipment screen): looked at, not handled
+func toggle_citizen_screens(inv_on: bool, eq_on: bool) -> void:
+	if host_ui == null or sim_layer == null or str(_selected_target.get("type", "")) != "citizen":
+		return
+	if _item_thumbs == null:
+		_item_thumbs = KItemThumbs.new()
+		host_ui.add_child(_item_thumbs)
+		_inv_win = InventoryWindow.new()
+		_inv_win.set("thumbs", _item_thumbs)
+		_inv_win.set("read_only", true)
+		_inv_win.visible = false
+		host_ui.add_child(_inv_win)
+		_eq_win = EquipmentWindow.new()
+		_eq_win.set("thumbs", _item_thumbs)
+		_eq_win.set("read_only", true)
+		_eq_win.visible = false
+		host_ui.add_child(_eq_win)
+	var was_inv: bool = _inv_win.visible
+	var was_eq: bool = _eq_win.visible
+	_eq_win.visible = (not was_eq) if eq_on else false
+	_inv_win.visible = true if _eq_win.visible else ((not was_inv) if not eq_on else false)
+	_bind_citizen_screens()
+
+
+func _bind_citizen_screens() -> void:
+	if _inv_win == null or not (_inv_win.visible or _eq_win.visible):
+		return
+	if str(_selected_target.get("type", "")) != "citizen":
+		_inv_win.visible = false
+		_eq_win.visible = false
+		return
+	var ci: int = int(_selected_target["idx"])
+	var inv: RefCounted = sim_layer.call("get_citizen_inventory", ci)
+	if inv == null:
+		return
+	var cits: Array = sim_layer.get("citizens") as Array
+	var who: String = str((cits[ci] as Dictionary).get("name", "Citizen"))
+	if _inv_win.get("inv") != inv:
+		_inv_win.call("bind", inv, who)
+		_eq_win.call("bind", inv, who)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	_inv_win.reset_size()
+	_eq_win.reset_size()
+	var x: float = 376.0
+	if _eq_win.visible:
+		_eq_win.position = Vector2(x, maxf(60.0, vs.y - _eq_win.size.y - 12.0))
+		x += _eq_win.size.x + 10.0
+	_inv_win.position = Vector2(x, maxf(60.0, vs.y - _inv_win.size.y - 12.0))
+
+
 func _refresh_selection_status_window(force_now: bool = false) -> void:
 	if host_ui == null or host_ui.status_window == null:
 		return
 	if _selected_target.is_empty() or sim_layer == null:
+		if _portrait_cam != null:
+			_portrait_cam.call("unwatch")
+		if _inv_win != null:
+			_inv_win.visible = false
+			_eq_win.visible = false
 		host_ui.status_window.visible = false
 		if _selection_ring != null:
 			_selection_ring.visible = false
@@ -2513,6 +2789,14 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 		var cits: Array = sim_layer.get("citizens") as Array
 		if ci >= 0 and ci < cits.size():
 			ring_pos = (cits[ci] as Dictionary).get("pos", null)
+		# the citizen's picture (live, while it is drawn), what it carries against what its strength carries, and the
+		# buttons that open its inventory and equipment
+		if not sdata.is_empty():
+			sdata.merge(sim_layer.call("get_citizen_carry_data", ci) as Dictionary, true)
+			_watch_selected(sim_layer.call("get_citizen_figure", ci) as Node3D, "cit-%d" % ci)
+			var pic: Texture2D = _portrait_cam.call("texture") if _portrait_cam != null else null
+			sdata["portrait"] = pic if pic != null else _blank_portrait()
+			_bind_citizen_screens()
 	elif stype == "storage":
 		var sti: int = int(_selected_target["idx"])
 		sdata = sim_layer.call("_format_storage_status_data", sti) as Dictionary
@@ -2525,6 +2809,11 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 		var cts: Array = sim_layer.get("carts") as Array
 		if ki >= 0 and ki < cts.size():
 			ring_pos = (cts[ki] as Dictionary).get("pos", null)
+		_watch_selected(sim_layer.call("get_cart_node", ki) as Node3D, "cart-%d" % ki)
+		var cart_pic: Texture2D = _portrait_cam.call("texture") if _portrait_cam != null else null
+		if cart_pic != null and not sdata.is_empty():
+			sdata["portrait"] = cart_pic
+			sdata["equipment"] = false
 	elif stype == "caravan":
 		var vi: int = int(_selected_target["idx"])
 		sdata = sim_layer.call("_format_caravan_status_data", vi) as Dictionary
@@ -2554,6 +2843,24 @@ func _refresh_selection_status_window(force_now: bool = false) -> void:
 	host_ui.status_window.call("show_status", sdata, show_vis)
 
 
+func _watch_selected(node: Node3D, key: String) -> void:
+	if _portrait_cam == null:
+		return
+	if node == null:
+		_portrait_cam.call("unwatch")
+	else:
+		_portrait_cam.call("watch", node, key)
+
+
+## the corner's picture when the one selected is not in sight to be pictured: a plain dark tile
+func _blank_portrait() -> Texture2D:
+	if _blank_tex == null:
+		var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.10, 0.09, 0.08, 1.0))
+		_blank_tex = ImageTexture.create_from_image(img)
+	return _blank_tex
+
+
 func _current_sun_alt_rad() -> float:
 	if sky != null and sky.state is Dictionary and (sky.state as Dictionary).get("sunDir") is Vector3:
 		var sd: Vector3 = (sky.state as Dictionary)["sunDir"] as Vector3
@@ -2561,8 +2868,33 @@ func _current_sun_alt_rad() -> float:
 	return 0.45
 
 
+var _held_rate_was: float = -1.0           # the clock's rate before the player was held (restored when let go)
+
+
+## held by the watch: the walker stands in the cell, and the hours go by fast until the time is served
+func _law_hold_tick() -> bool:
+	var held: bool = sim_layer != null and sim_layer.has_method("is_player_held") and bool(sim_layer.call("is_player_held"))
+	if held:
+		if _held_rate_was < 0.0:
+			_held_rate_was = clock_rate
+			clock_rate = 300.0
+		if walker != null:
+			walker.global_position = sim_layer.get("player_cell") as Vector3
+			walker.velocity = Vector3.ZERO
+	elif _held_rate_was >= 0.0:
+		clock_rate = _held_rate_was
+		_held_rate_was = -1.0
+	return held
+
+
 func _physics_process(dt: float) -> void:
+	if _law_hold_tick():
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
+		return
 	if not walk_mode or walker == null or eyepiece_idx >= 0:
+		if avatar_rig != null:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 		return
 
 	var in_vec := Vector2.ZERO
@@ -2615,9 +2947,29 @@ func _physics_process(dt: float) -> void:
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
 	walker_mesh.rotation.y = yaw
+	if avatar_rig != null:
+		avatar_rig.sync_walker(dt, true, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, run_boost > 1.4)
+
+
+var perf_us: Dictionary = {}               # what each part of a frame costs, microseconds, smoothed (--perf-after-load prints it)
+var _pt0: int = 0
+
+
+func _pmark(key: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	perf_us[key] = lerpf(float(perf_us.get(key, 0.0)), float(now - _pt0), 0.1)
+	_pt0 = now
+
+
+var _frame_t0: int = 0
 
 
 func _process(dt: float) -> void:
+	_pt0 = Time.get_ticks_usec()
+	if _frame_t0 > 0:
+		# the whole frame, start to start (this frame's script, everything else the engine does, and the GPU's wait)
+		perf_us["frame"] = lerpf(float(perf_us.get("frame", 0.0)), float(_pt0 - _frame_t0), 0.1)
+	_frame_t0 = _pt0
 	# Sync wind, live weather & 3D grass motion cleanly to clock speed!
 	var wind_mult := 0.65
 	if clock_rate > 0.0:
@@ -2642,6 +2994,7 @@ func _process(dt: float) -> void:
 		var av_active: bool = walk_mode and eyepiece_idx < 0 and (_npc_talk == null or not _npc_talk.is_open())
 		avatar_rig.sync_walker(dt, av_active, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, Input.is_key_pressed(KEY_SHIFT))
 
+	_pmark("weather+avatar")
 	if _mouse_captured_for_drag and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)):
 		_dragging_look = false
 		_dragging_pan = false
@@ -2664,9 +3017,19 @@ func _process(dt: float) -> void:
 		var st_live: Dictionary = sky.get("state") as Dictionary if sky.get("state") is Dictionary else {}
 		celestial.tick_wind_and_orrery(st_live, _atm_clock, 1.0)
 
+	_pmark("sky")
 	var st: Dictionary = sky.get("state") as Dictionary if (sky != null and sky.get("state") is Dictionary) else {}
 	var live_planets: Array = _cached_planets
 	KratorKitDoors.tick(door_rig, dt)
+	if citadel_builder != null and not citadel_builder.hero_stations.is_empty():
+		var hr_hs: float = float(sky.hour) if sky != null else 12.0
+		var work_hs: bool = hr_hs >= 7.5 and hr_hs < 20.2
+		for hs_v: Variant in citadel_builder.hero_stations:
+			var hs_n := hs_v as Node3D
+			if hs_n != null and is_instance_valid(hs_n):
+				hs_n.set("occupied", work_hs)
+				hs_n.call("step_station", dt)
+	_pmark("doors")
 
 	if sim_layer != null:
 		var vw_sim: Vector3 = walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
@@ -2687,6 +3050,7 @@ func _process(dt: float) -> void:
 	var moon_rep: Dictionary = _cached_moon_rep if not _cached_moon_rep.is_empty() else celestial.get_visible_moons_report(st)
 	var vis_moons: Array = moon_rep["visible"] as Array
 
+	_pmark("sim")
 	var sun_alt: float = _current_sun_alt_rad()
 	_hud_light_acc += dt
 	var run_slow_tick: bool = _hud_light_acc >= 0.08 or absf(sun_alt - _last_lit_sun_alt) > 0.002
@@ -2709,6 +3073,7 @@ func _process(dt: float) -> void:
 		var cur_h_tick: float = float(sky.hour) if sky != null else 23.5
 		_active_lights_count = citadel_builder.update_lighting(sun_alt, _atm_clock, lighting_mode) + town_builder.update_lighting(cpos_tick, sun_alt, lighting_mode, _atm_clock, cur_h_tick)
 
+	_pmark("lighting")
 	# Walk-up NPC talk, telescope & nearest door [E] interaction prompt (unified directional + distance discretion)!
 	var suppress_hud: bool = _cli_hide_ui or (host_ui != null and not host_ui.chrome_visible) or eyepiece_idx >= 0
 	if walkup_prompt_panel != null:
@@ -2740,9 +3105,16 @@ func _process(dt: float) -> void:
 						float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")),
 						float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))
 					])
+				elif ekind == "store" and sim_layer != null:
+					var tp: Dictionary = sim_layer.call("get_take_prompt", int(best_e["store_idx"])) as Dictionary
+					_interact_hud.set_prompt(str(tp.get("action", "")), str(tp.get("sub", "")))
 				elif ekind == "npc":
 					var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
 					_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
+				elif ekind == "hero_station":
+					var hs_p: Node3D = best_e["rig"] as Node3D
+					if hs_p != null and is_instance_valid(hs_p):
+						_interact_hud.set_prompt(str(hs_p.get("prompt")), str(hs_p.get("title")))
 				else:
 					_interact_hud.set_prompt("")
 	else:
@@ -2831,6 +3203,7 @@ func _process(dt: float) -> void:
 		var sday_sw: float = clampf((sin(sun_alt) + 0.06) / 0.28, 0.18, 1.0)
 		_underwater_fx.update_state(cam.global_position.y, wy_sw, _atm_clock, sday_sw, Vector2.ZERO)
 
+	_pmark("prompts")
 	# Host UI Telemetry & Minimap sync
 	if host_ui != null:
 		if run_slow_tick:
@@ -2861,6 +3234,8 @@ func _process(dt: float) -> void:
 			else:
 				host_ui.hide_tooltip()
 
+	_pmark("hud")
+	perf_us["own"] = lerpf(float(perf_us.get("own", 0.0)), float(Time.get_ticks_usec() - _frame_t0), 0.1)
 	if _shot_path != "" or _batch_idx >= 0:
 		_shot_frames += 1
 		var wait_sw: int = int((_batch_jobs[_batch_idx] as Dictionary).get("wait", 14)) if (_batch_idx >= 0 and _batch_idx < _batch_jobs.size()) else 14
@@ -3027,6 +3402,16 @@ func _apply_batch_job(job: Dictionary) -> void:
 		select_storage_container(int(job["select_storage"]))
 	elif job.has("inspect_citizen"):
 		select_citizen(int(job["inspect_citizen"]))
+	elif job.has("select_role"):
+		# the first citizen in sight whose role has these words (a picture of the status window on a porter, say);
+		# "screens": its inventory and equipment open as well
+		for cr_v: Variant in (sim_layer.get("citizens") as Array):
+			var cr: Dictionary = cr_v
+			if str(cr["role"]).contains(str(job["select_role"])) and not bool(cr.get("hidden", false)):
+				select_citizen(int(cr["idx"]))
+				if bool(job.get("screens", false)):
+					toggle_citizen_screens(true, true)
+				break
 
 
 func _capture_current_shot() -> void:

@@ -88,6 +88,15 @@ var climate: RefCounted = null  # es_climate.gd: the air, the felt temperature b
 var _felt := {}                 # exposure -> felt degC, refreshed each slice
 var _acc_embody := 0.0
 var _slot_to_cit := {}
+# a raid fought for real where the player is there to see it (esper/es_fight.gd); the roll (_strike) everywhere else
+const EsFight := preload("res://esper/es_fight.gd")
+var live_fights := true
+var fight: Node = null
+var fight_party: Node3D = null   # the player's party (esper.gd): it fights the raid with the lancers
+var _viewer := Vector3(INF, INF, INF)
+var _in_frame := false           # the sim is being ticked by a drawn frame (a fight needs frames: step_minutes alone has none)
+var _blend := {}                 # actor id -> [where the fight left it, seconds since]: walked from there back to the sim's place
+const BLEND_S := 1.4
 var _pool_groups := {}          # slot -> group ("town", "caravan", "guard")
 var _last_hour_bucket := -1
 var _last_day_bucket := -1
@@ -525,6 +534,12 @@ func _populate() -> void:
 			c2["group"] = "guard"
 			c2["work"] = _guard_post(ci + k)
 			c2["shift"] = "night" if k % 2 == 1 else "day"
+			if k == 0:
+				# the cohort's captain: the one the player can talk to about the raiders (talk_index_for, get_talk_actions)
+				c2["name"] = "Rigo"
+				c2["title"] = "captain"          # (still a lancer: the cohort is counted by role)
+				c2["hero"] = "rigo"
+				c2["shift"] = "day"
 			citizens.append(c2)
 			(hh2["members"] as Array).append(c2["id"])
 			ci += 1
@@ -1282,6 +1297,8 @@ const RAIDER_SIDE := 5.0
 
 var band := {}
 var raid := {}
+signal hero_recruited(ci: int)       # the player said yes to a hero's ask (Rigo: to help hold the fields); the host makes the party
+var rigo_joined := false
 var raids: Array = []
 var alarm := false
 var gates_open := true
@@ -1562,7 +1579,8 @@ func _strike() -> void:
 						_book("stolen", g, q2)
 				raid["train_loss_off_books"] = str(cv["state"]) != "here"
 	elif outcome == "broken":
-		var killed: int = maxi(1, int(round(float(raid["riders"]) * (0.18 + 0.14 * _h(raids.size(), 409)))))
+		# (a raid fought for real brings its own count of the fallen)
+		var killed: int = maxi(1, int(raid["live_killed"])) if raid.has("live_killed") else maxi(1, int(round(float(raid["riders"]) * (0.18 + 0.14 * _h(raids.size(), 409)))))
 		band["riders_now"] = maxi(6, int(band["riders_now"]) - killed)
 		band["killed"] = int(band["killed"]) + killed
 		var bounty: float = float(killed) * float(band.get("bounty", 12))
@@ -1594,8 +1612,17 @@ func _tick_raid() -> void:
 				outside += 1
 		raid["outside_at_shut"] = outside
 	if st == "alarm" and clock_min >= float(raid["t_contact"]) - (DISMOUNT_M / RUN_M_MIN):
-		_strike()
-		raid["state"] = "contact"
+		if _fight_ready():
+			# the player is there: the lancers and the raiders fight it out (es_fight.gd), and fight_result strikes
+			raid["state"] = "fight"
+			st = "fight"
+		else:
+			_strike()
+			raid["state"] = "contact"
+			st = "contact"
+	if st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
+		# nobody is watching any more (the frames stopped), or it was never joined: the roll stands
+		fight_abort()
 		st = "contact"
 	if st == "contact" and clock_min >= float(raid["t_clear"]):
 		raid["state"] = "over"
@@ -1611,6 +1638,52 @@ func _tick_raid() -> void:
 				_choose_task(c)
 	if str(raid["state"]) == "over" and clock_min >= float(raid["t_gone"]):
 		raid = {}
+
+
+func _frames_live() -> bool:
+	return _in_frame
+
+
+func _fight_ready() -> bool:
+	# (a raid whose outcome was fixed beforehand, for a demo or a test, is not fought)
+	if not live_fights or crowd == null or not _frames_live() or raid.has("force_outcome"):
+		return false
+	if fight == null:
+		fight = EsFight.new(self)
+		fight.set("party", fight_party)
+		crowd.get_parent().add_child(fight)
+	return bool(fight.call("ready_for", raid))
+
+
+## a raid fought for real is over: its outcome (broken, tolled or mauled), the raiders who fell, the lancers who fell.
+## The sim strikes as it would have on a roll, and the raiders are away at once
+func fight_result(outcome: String, killed: int, lancers_down: int = 0) -> void:
+	if raid.is_empty() or str(raid["state"]) != "fight":
+		return
+	raid["force_outcome"] = outcome
+	raid["live"] = true
+	raid["live_killed"] = killed
+	raid["lancers_down"] = lancers_down
+	_strike()
+	raid["state"] = "contact"
+	raid["t_end"] = clock_min + 0.35
+	raid["t_clear"] = float(raid["t_end"]) + ALL_CLEAR_MIN
+	var dist: float = (band["camp_v"] as Vector2).distance_to(raid["target_pt"] as Vector2)
+	raid["t_gone"] = float(raid["t_end"]) + DISMOUNT_M / RUN_M_MIN + (dist - DISMOUNT_M) / RIDE_M_MIN
+	metrics["raids_fought"] = int(metrics.get("raids_fought", 0)) + 1
+
+
+## a raid that was to be fought for real is rolled after all
+func fight_abort() -> void:
+	if raid.is_empty() or str(raid["state"]) != "fight":
+		return
+	_strike()
+	raid["state"] = "contact"
+
+
+## what the clock may run at now (sim seconds a real second): real time while a raid is being fought, else INF
+func clock_cap() -> float:
+	return float(fight.call("clock_cap")) if fight != null else INF
 
 
 ## the band is "about" for six days after a raid: the trains wait to leave together under an escort of lancers
@@ -1632,7 +1705,10 @@ func raider_actors() -> Array:
 	var t_back: float = float(raid["t_end"]) + DISMOUNT_M / RUN_M_MIN   # mounted again, riding off
 	var dir_in: Vector2 = (dsm - camp).normalized()
 	var side: Vector2 = dir_in.orthogonal()
+	var fell: Dictionary = raid.get("down", {})
 	for k in range(n):
+		if fell.has(k):
+			continue                              # (he lies where the fight left him: es_fight.gd)
 		var back: float = float(k / 2) * RAIDER_GAP
 		var lat: float = (float(k % 2) - 0.5) * RAIDER_SIDE
 		var e := {"id": "%s.rider.%d" % [raid["id"], k], "group": "raider"}
@@ -1939,16 +2015,26 @@ func _slice(dtm: float) -> void:
 	_tick_raid()
 
 
+var time_moves := true            # the clock went on this frame: with it held (the host's Hold) nobody walks in place mid-stride
+
+
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
 	var target: float = day * 1440.0 + hour * 60.0
+	var clock_was: float = clock_min
 	var u0 := Time.get_ticks_usec()
+	_viewer = viewer_pos
+	_in_frame = true
 	if target - clock_min > 720.0 or target < clock_min - 1.0:
 		jump_to(day, hour)
 	elif target > clock_min:
 		step_minutes(target - clock_min)
+	_in_frame = false
+	time_moves = absf(clock_min - clock_was) > 1.0e-7
 	var u1 := Time.get_ticks_usec()
 	_acc_embody += dt
 	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
+	if fight != null:
+		fight.call("step", dt)
 	if _acc_embody >= EMBODY_EVERY:
 		_acc_embody = 0.0
 	# the frame's cost, smoothed (the perf gate prints these): the sim's minutes, and the embodiment with the crowd's step
@@ -1990,11 +2076,63 @@ func off_bed_sleepers() -> int:
 	return n
 
 
+# ================================================================================================================ talk
+# Esper's people talk through the shared talk window (krator/npc_talk.gd, bound by esper.gd): its crowd entry for a hero
+# carries the lines (set in _update_embodiment), and these are the window's hooks for the hero's own asks.
+const RIGO_LINES := [
+	"Rigo, captain of the lancers here. Stand easy.",
+	"The Bani Qaht have been at the outer gardens again: their scouts were on the ridge at first light.",
+	"If they come today I have twenty lancers and the militia on the wall. Another spear in the fields would not go amiss.",
+]
+const RIGO_AFTER := ["We hold the fields together. Keep close, and keep your feet."]
+
+
+## the citizen a talk window's crowd entry is drawn for, by the entry's id; -1 for none
+func talk_index_for(npc_id: String) -> int:
+	if crowd == null:
+		return -1
+	var npcs: Array = crowd.get("npcs")
+	for i in range(npcs.size()):
+		if str((npcs[i] as Dictionary).get("id", "")) == npc_id and _slot_to_cit.has(i):
+			var cid := str(_slot_to_cit[i])
+			for k in range(citizens.size()):
+				if str((citizens[k] as Dictionary)["id"]) == cid:
+					return k
+	return -1
+
+
+func hero_index(hero: String) -> int:
+	for k in range(citizens.size()):
+		if str((citizens[k] as Dictionary).get("hero", "")) == hero:
+			return k
+	return -1
+
+
+func get_talk_actions(ci: int) -> Array:
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo" or rigo_joined:
+		return []
+	return [{"id": "defend", "label": "I'll stand with you", "tip": "Rigo joins your party, and the raiders come for the fields"},
+		{"id": "decline", "label": "Not today", "tip": ""}]
+
+
+func do_talk_action(ci: int, id: String) -> Dictionary:
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo":
+		return {"line": ""}
+	if id == "defend" and not rigo_joined:
+		rigo_joined = true
+		(citizens[ci] as Dictionary)["in_party"] = true
+		hero_recruited.emit(ci)
+		return {"line": "Good. Then they will find two of us in the gardens. Follow me: they come within the quarter hour."}
+	if id == "decline":
+		return {"line": "As you will. If you hear the horn, the gardens are east of the wall."}
+	return {"line": ""}
+
+
 # ================================================================================================================ embodiment
 const POOL_TOWN := 62            # the perf gate (E5) cut the pool to 48 rigged slots from 84; the crowd's far meshes (krator/character/kchar_far.gd, tests/perf/crowd_stress.gd) give them back: 84 again
 const FAR_MESH_M := 22.0          # past this a figure is its far mesh (one draw call for its fourteen)
 const POOL_CARAVAN := 6
-const POOL_GUARD := 4
+const POOL_GUARD := 8            # the lancers nearest: enough of them drawn for a fight at the fields to be seen
 const POOL_RAIDER := 12           # the raid's nearest riders and men on foot
 const RIDER_SEAT := 0.48          # the `sit` clip's seat over the figure's feet (a stool's height)
 
@@ -2019,7 +2157,9 @@ func _configure_pool() -> void:
 		specs.append(mk.call("EsperRaider_%02d" % i, "dasri", "dune_raider", "mpfb_male" if i % 4 != 3 else "mpfb_female", "raider"))
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
-	crowd.set("spawn_batch_per_frame", 4)
+	# one figure a frame: dressing a figure takes a fifth of a second, and four of them in one frame left the view
+	# (and the mouse) all but frozen for the first half minute
+	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
@@ -2071,6 +2211,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var outdoor := 0
 		for c_v: Variant in citizens:
 			var c: Dictionary = c_v
+			if bool(c.get("in_party", false)):
+				continue                         # (drawn by the player's party now)
 			var cp := citizen_pos(c)
 			if not bool(cp["outdoor"]):
 				continue
@@ -2089,7 +2231,15 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 		_slot_to_cit = {}
 		var used := {}
+		# (who is in a fight, or lies where one left him, keeps his slot)
+		if fight != null:
+			var pins: Dictionary = fight.get("pinned")
+			for ps: Variant in pins:
+				_slot_to_cit[int(ps)] = str(pins[ps])
+				used[str(pins[ps])] = true
 		for i in range(npcs.size()):
+			if _slot_to_cit.has(i):
+				continue
 			var grp: String = str(_pool_groups.get(i, "town"))
 			var lst: Array = cands[grp]
 			while not lst.is_empty():
@@ -2107,6 +2257,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		if i >= npcs.size():
 			continue
 		var e: Dictionary = npcs[i]
+		if bool(e.get("fight", false)):
+			continue                              # (the fight places him)
 		var cid: String = _slot_to_cit[i]
 		var pos2: Vector2
 		var yaw := 0.0
@@ -2128,6 +2280,15 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+			# a hero talks (krator/npc_talk.gd); nobody else has lines
+			if str(c2.get("hero", "")) == "rigo":
+				e["talk_lines"] = RIGO_AFTER if rigo_joined else RIGO_LINES
+				e["talk_name"] = str(c2["name"])
+				e["talk_role"] = "Captain of the Lancers"
+				e["priority"] = true
+			elif e.has("talk_lines"):
+				e.erase("talk_lines")
+				e.erase("priority")
 		if ride:
 			# a rider: seated (the `sit` clip, whose seat is RIDER_SEAT over the figure's feet) on the saddle, held at that
 			# height (exact_y: the pool must not snap it to the ground), facing the camel's way, not walking
@@ -2138,7 +2299,23 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			e["moving"] = false
 			continue
 		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		var at3 := Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		# with the clock held, one who was walking stands where the held moment has him, not walking in place
+		moving = moving and time_moves
+		if _blend.has(cid):
+			# out of a fight: he walks from where it left him back to where the sim has him
+			var bl: Array = _blend[cid]
+			bl[1] = float(bl[1]) + dt
+			var from3: Vector3 = bl[0]
+			if float(bl[1]) >= BLEND_S or from3.distance_to(at3) < 0.3:
+				_blend.erase(cid)
+			else:
+				var to3 := at3 - from3
+				at3 = from3.lerp(at3, smoothstep(0.0, 1.0, float(bl[1]) / BLEND_S))
+				at3.y = ground.height_at(at3.x, at3.z)
+				yaw = atan2(to3.x, to3.z)
+				moving = true
+		e["world_pos"] = at3
 		e["yaw"] = yaw
 		e["moving"] = moving
 	var u2 := Time.get_ticks_usec()

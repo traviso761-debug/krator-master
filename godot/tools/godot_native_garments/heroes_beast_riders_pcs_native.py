@@ -495,98 +495,148 @@ def _append_swept_tube_to_prop(
 
 
 def _build_styv_mammoth_axe(prop_id: str, hand: str) -> Dict[str, Any]:
-    """Build Styv's Mammoth-Cleaver Hatchet (`R`: `+Y` thumb-side; `L`: `-Y` thumb-side, cutting edge `+Z` on both!)."""
+    """Build Styv's Mammoth-Cleaver Bearded Axe (`R`: `+Y` thumb-side; `L`: `-Y` thumb-side, cutting edge `+Z` on both!).
+    Watertight single-piece forged crescent-bearded steel axe head wrapping around the socket eye (`z = 0`), with etched
+    totem cheek plates, bone socket cross-peg, tight crisscrossing hot-magenta leather lashings, and pommel thongs."""
     sy = 1.0 if hand == "R" else -1.0
     m = gnat.NativePropMesh()
 
-    # 1. Dark weathered ironwood haft (-0.21 m below grip to +0.39 m at top eye cap)
+    # 1. Gently contoured dark weathered ironwood haft (-0.23 m below grip to +0.43 m at top eye cap = 0.66 m)
     haft_prof = [
-        (sy * -0.225, 0.004),
-        (sy * -0.205, 0.023),  # flared iron butt-pommel
-        (sy * -0.175, 0.017),
-        (sy * 0.000,  0.0165), # fist grip [0,0,0]
-        (sy * 0.165,  0.018),
-        (sy * 0.285,  0.021),  # thickened axe-socket eye
-        (sy * 0.375,  0.023),
-        (sy * 0.405,  0.019),
-        (sy * 0.420,  0.005),
+        (sy * -0.235, 0.004),
+        (sy * -0.212, 0.024),
+        (sy * -0.182, 0.0165),
+        (sy * 0.000,  0.0160),
+        (sy * 0.180,  0.0175),
+        (sy * 0.285,  0.0205),
+        (sy * 0.385,  0.0220),
+        (sy * 0.422,  0.0195),
+        (sy * 0.435,  0.005),
     ]
     if sy < 0.0:
         haft_prof = list(reversed(haft_prof))
-    m.add_lathe(haft_prof, n_seg=16, scale_xz=(0.88, 1.12), mat_slot=0)
+    m.add_lathe(haft_prof, n_seg=18, scale_xz=(0.86, 1.12), mat_slot=0)
 
-    # Faceted dark-iron pommel cap & top socket cap
-    pom_prof = [(sy * -0.230, 0.003), (sy * -0.202, 0.025), (sy * -0.178, 0.018)]
-    top_prof = [(sy * 0.365, 0.023), (sy * 0.398, 0.026), (sy * 0.424, 0.004)]
+    # Forged dark-steel butt-cap & socket eye sleeve wrapping cleanly around the shaft
+    pom_prof = [(sy * -0.238, 0.003), (sy * -0.212, 0.0255), (sy * -0.186, 0.0175)]
+    eye_prof = [(sy * 0.262, 0.0225), (sy * 0.285, 0.0255), (sy * 0.375, 0.0265), (sy * 0.398, 0.0235)]
     if sy < 0.0:
         pom_prof = list(reversed(pom_prof))
-        top_prof = list(reversed(top_prof))
-    m.add_lathe(pom_prof, n_seg=10, mat_slot=2)
-    m.add_lathe(top_prof, n_seg=10, mat_slot=2)
+        eye_prof = list(reversed(eye_prof))
+    m.add_lathe(pom_prof, n_seg=12, scale_xz=(0.90, 1.12), mat_slot=2)
+    m.add_lathe(eye_prof, n_seg=18, scale_xz=(0.92, 1.22), mat_slot=2)
 
-    # 2. Crisscrossing hot-magenta leather cordage wraps on pommel grip & figure-eight X-lashings at axe socket!
-    for y_c in (-0.165, -0.138, -0.112, -0.086, -0.062):
-        ring_p = [(sy * (y_c - 0.010), 0.0185), (sy * y_c, 0.0205), (sy * (y_c + 0.010), 0.0185)]
+    # Mammoth-ivory/bone cross-peg wedging the socket eye + sculpted rear poll hammer-lug (-Z)
+    _append_swept_tube_to_prop(
+        m,
+        [[-0.030, sy * 0.335, -0.006], [0.0, sy * 0.335, -0.006], [0.030, sy * 0.335, -0.006]],
+        [(0.0085, 0.0085), (0.0090, 0.0090), (0.0085, 0.0085)],
+        mat_slot=0,
+        n_seg=10,
+    )
+    m.add_box((0.0, sy * 0.330, -0.036), (0.015, 0.042, 0.018), mat_slot=2, bevel=0.004)
+
+    # 2. Snug crisscrossing hot-magenta leather cordage wraps on lower grip & figure-eight lashings around the socket neck!
+    for y_c in (-0.172, -0.148, -0.124, -0.100, -0.076):
+        ring_p = [(sy * (y_c - 0.009), 0.0175), (sy * y_c, 0.0195), (sy * (y_c + 0.009), 0.0175)]
         if sy < 0.0:
             ring_p = list(reversed(ring_p))
-        m.add_lathe(ring_p, n_seg=14, scale_xz=(0.92, 1.14), mat_slot=3)
+        m.add_lathe(ring_p, n_seg=16, scale_xz=(0.88, 1.14), mat_slot=3)
 
-    for k_x in range(5):
-        yb = 0.165 + k_x * 0.044
-        for sgn_x in (-1.0, 1.0):
+    for y_n in (0.195, 0.222, 0.248):
+        ring_n = [(sy * (y_n - 0.009), 0.0192), (sy * y_n, 0.0215), (sy * (y_n + 0.009), 0.0192)]
+        if sy < 0.0:
+            ring_n = list(reversed(ring_n))
+        m.add_lathe(ring_n, n_seg=16, scale_xz=(0.90, 1.15), mat_slot=3)
+
+    # Diagonal X-straps binding the forged socket eye onto the upper cheek (hugging tight against the metal!)
+    for sgn_x in (-1.0, 1.0):
+        for (y0_l, z0_l, y1_l, z1_l) in ((0.255, -0.026, 0.355, 0.048), (0.378, -0.026, 0.278, 0.048)):
             _append_swept_tube_to_prop(
                 m,
                 [
-                    [sgn_x * 0.018, sy * (yb - 0.018), -0.022],
-                    [sgn_x * 0.023, sy * yb, 0.012],
-                    [0.0, sy * (yb + 0.020), 0.044],
+                    [0.0, sy * y0_l, z0_l],
+                    [sgn_x * 0.0245, sy * (0.5 * (y0_l + y1_l)), 0.5 * (z0_l + z1_l)],
+                    [0.0, sy * y1_l, z1_l],
                 ],
-                [(0.0055, 0.0085), (0.0060, 0.0095), (0.0055, 0.0085)],
+                [(0.0042, 0.0072), (0.0045, 0.0080), (0.0042, 0.0072)],
                 mat_slot=3,
-                n_seg=10,
+                n_seg=8,
             )
 
-    # Twin trailing hot-magenta leather grip-ribbons from pommel!
-    for rx_s, rz_s in ((0.009, -0.016), (-0.009, -0.024)):
+    # Compact twin hot-magenta leather pommel thongs
+    for rx_s, rz_s in ((0.008, -0.014), (-0.008, -0.020)):
         _append_swept_tube_to_prop(
             m,
             [
-                [rx_s, sy * -0.195, rz_s],
-                [rx_s * 1.6, sy * -0.235, rz_s - 0.032],
-                [rx_s * 2.0, sy * -0.285, rz_s - 0.056],
-                [rx_s * 1.8, sy * -0.335, rz_s - 0.070],
+                [rx_s, sy * -0.205, rz_s],
+                [rx_s * 1.4, sy * -0.240, rz_s - 0.018],
+                [rx_s * 1.6, sy * -0.282, rz_s - 0.028],
             ],
-            [(0.0035, 0.011), (0.0035, 0.013), (0.0030, 0.012), (0.0020, 0.007)],
+            [(0.0032, 0.0085), (0.0030, 0.0095), (0.0018, 0.0055)],
             mat_slot=3,
             n_seg=8,
         )
 
-    # 3. Rear poll lug (-Z side) + etched dark-steel bearded cheek + polished razor cleaver edge (+Z side)
-    m.add_box((0.0, sy * 0.305, -0.038), (0.015, 0.048, 0.026), mat_slot=2, bevel=0.004)
-
-    cheek_stations = [
-        (sy * 0.125, 0.128, 0.042, 0.008),  # deep hooked lower beard!
-        (sy * 0.175, 0.110, 0.088, 0.011),
-        (sy * 0.240, 0.086, 0.132, 0.014),
-        (sy * 0.310, 0.076, 0.145, 0.015),
-        (sy * 0.370, 0.092, 0.125, 0.012),
-        (sy * 0.420, 0.124, 0.074, 0.009),  # swept upper horn
-        (sy * 0.448, 0.150, 0.022, 0.005),
-    ]
-    bit_stations = [
-        (sy * 0.108, 0.150, 0.020, 0.004),
-        (sy * 0.165, 0.164, 0.038, 0.007),
-        (sy * 0.240, 0.174, 0.048, 0.008),
-        (sy * 0.315, 0.178, 0.050, 0.008),
-        (sy * 0.382, 0.170, 0.042, 0.007),
-        (sy * 0.432, 0.160, 0.028, 0.005),
-        (sy * 0.460, 0.152, 0.012, 0.003),
+    # 3. Continuous Watertight Viking-Style Crescent-Bearded Steel Axe Head (`z_back` joins socket at `z = 0.010`!)
+    axe_stations = [
+        (sy * 0.115, 0.140, 0.156, 0.0025),  # hooked lower beard tip
+        (sy * 0.155, 0.112, 0.178, 0.0068),
+        (sy * 0.205, 0.078, 0.196, 0.0105),
+        (sy * 0.258, 0.036, 0.208, 0.0135),  # bearded throat sweeping cleanly into socket
+        (sy * 0.295, 0.010, 0.214, 0.0155),  # lower socket bridge
+        (sy * 0.340, 0.008, 0.216, 0.0160),  # broad central web at socket eye
+        (sy * 0.382, 0.012, 0.208, 0.0145),  # upper socket bridge
+        (sy * 0.418, 0.068, 0.192, 0.0095),
+        (sy * 0.452, 0.132, 0.168, 0.0030),  # swept upper horn tip
     ]
     if sy < 0.0:
-        cheek_stations = list(reversed(cheek_stations))
-        bit_stations = list(reversed(bit_stations))
-    m.add_blade(cheek_stations, mat_slot=1)
-    m.add_blade(bit_stations, mat_slot=4)
+        axe_stations = list(reversed(axe_stations))
+
+    Rn_s, Cn_s = len(axe_stations), 9
+    P_axe = np.zeros((Rn_s, Cn_s, 3), dtype=np.float32)
+    UV_axe = np.zeros((Rn_s, Cn_s, 2), dtype=np.float32)
+    UV2_axe = np.zeros((Rn_s, Cn_s, 2), dtype=np.float32)
+    for ia, (ya, zb, ze, txa) in enumerate(axe_stations):
+        va = ia / float(Rn_s - 1)
+        sp_z = max(0.014, ze - zb)
+        z_bev = ze - min(0.044, 0.35 * sp_z)
+        z_mid = zb + 0.42 * sp_z
+        ring_s = [
+            (0.0, ya, ze),
+            (txa * 0.48, ya, z_bev),
+            (txa, ya, z_mid),
+            (txa * 0.85, ya, zb + 0.006),
+            (0.0, ya, zb),
+            (-txa * 0.85, ya, zb + 0.006),
+            (-txa, ya, z_mid),
+            (-txa * 0.48, ya, z_bev),
+            (0.0, ya, ze),
+        ]
+        for ja in range(Cn_s):
+            P_axe[ia, ja] = ring_s[ja]
+            UV_axe[ia, ja] = (ja / float(Cn_s - 1), va)
+            UV2_axe[ia, ja] = (2.0 * (ja / float(Cn_s - 1)) - 1.0, 2.0 * va - 1.0)
+    m._append_grid(P_axe, UV_axe, mat_slot=4, uv2s=UV2_axe)
+
+    # Etched dark-steel totem inner cheek panels (`±X` sides, framed cleanly inside the bright polished cutting bevel!)
+    inlay_st = axe_stations[1:-1]
+    for sgn_c in (1.0, -1.0):
+        P_ch = np.zeros((len(inlay_st), 4, 3), dtype=np.float32)
+        UV_ch = np.zeros((len(inlay_st), 4, 2), dtype=np.float32)
+        for ic, (yc, zbc, zec, txc) in enumerate(inlay_st):
+            vc = ic / float(len(inlay_st) - 1)
+            spc = max(0.014, zec - zbc)
+            z0c = zbc + 0.012
+            z1c = zec - min(0.046, 0.37 * spc)
+            zmc = 0.5 * (z0c + z1c)
+            P_ch[ic, 0] = (sgn_c * (txc * 0.84 + 0.0010), yc, z0c)
+            P_ch[ic, 1] = (sgn_c * (txc + 0.0014), yc, zmc - 0.15 * (z1c - z0c))
+            P_ch[ic, 2] = (sgn_c * (txc * 0.80 + 0.0014), yc, zmc + 0.22 * (z1c - z0c))
+            P_ch[ic, 3] = (sgn_c * (txc * 0.50 + 0.0010), yc, z1c)
+            for jc in range(4):
+                UV_ch[ic, jc] = (jc / 3.0, vc)
+        m._append_grid(P_ch, UV_ch, mat_slot=1, flip=(sgn_c < 0))
 
     slot_mats = [
         {"color": "#3d281a", "metallic": 0.0, "roughness": 0.68, "relief": "leather_grain"},

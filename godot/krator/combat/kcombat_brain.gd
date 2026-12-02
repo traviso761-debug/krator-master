@@ -46,6 +46,7 @@ var target_brain: KCombatBrain = null
 
 # Visual bridge targets (all optional so headless logic tests and full 3D scenes share identical behavior)
 var figure: KCharFigure = null
+var drive_figure := true                      # it advances the figure's clip each tick; off, whoever else poses the figure does
 var anim_player: AnimationPlayer = null
 var actor_3d: Node3D = null
 var hitboxes: Array[KCombatHitbox] = []
@@ -399,6 +400,11 @@ func _execute_action(act: Dictionary) -> bool:
 func _execute_attack_action(attack_key: String, act: Dictionary) -> bool:
 	var tgt: KCombatBrain = act.get("target", target_brain) as KCombatBrain
 	var lnk := links.get_link(attack_key) if links != null else {"attack": attack_key, "hit_t": 0.42, "focus_cost": 0.0}
+	# "zone": the part of the body it is aimed at (KCombatLinks.aim); one it cannot be turned to, it goes where it goes
+	if act.has("zone") and links != null:
+		var aimed := KCombatLinks.aim(lnk, String(act["zone"]), links.rules)
+		if not aimed.is_empty():
+			lnk = aimed
 	var f_cost := float(lnk.get("focus_cost", 0.0))
 	if f_cost > 0.0 and stats != null and not stats.spend_focus(f_cost):
 		return false
@@ -589,7 +595,7 @@ func tick(dt: float) -> void:
 				else:
 					_return_to_idle_or_buffer()
 
-	if figure != null:
+	if figure != null and drive_figure:
 		var anim_scale := stance_cadence_mult() if state in [State.WINDUP, State.ACTIVE, State.RECOVERY] else 1.0
 		figure._process(eff_dt * anim_scale)
 

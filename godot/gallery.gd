@@ -33,11 +33,15 @@ var _open_biomes_on_start := false
 var objects_nav: Dictionary = {}
 var btn_objects_nav: Button = null
 var _open_objects_on_start := false
-var avatar_opt: OptionButton = null
-var avatar_meta_lbl: Label = null
-var _avatar_ids: Array[String] = []
 var btn_studio_menu: Button = null
 var studio_popup: PopupMenu = null
+var avatar_opt: OptionButton = null
+var avatar_thumb_rect: TextureRect = null
+var avatar_name_lbl: Label = null
+var avatar_meta_lbl: Label = null
+var _avatar_ids: Array[String] = []
+var preset_picker_modal: PanelContainer = null
+var preset_picker_grid: GridContainer = null
 var _status_t := 0.0
 var _shot_path := ""
 var _shot_frames := 0
@@ -81,6 +85,15 @@ class Emblem extends Control:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# a plain launch (Krator.exe with no flag) opens on the home screen: four quadrants, of which this Gallery is the
+	# "browse everything" behind them. Once a run; a flag, a test or a return from a scene shows the Gallery itself
+	if not KratorGalleryNav.home_redirect_done and get_tree().current_scene == self and KratorGalleryNav.res_exists("res://home.tscn") \
+			and DisplayServer.get_name() != "headless" and Array(OS.get_cmdline_args() + OS.get_cmdline_user_args()).filter(func(a): return String(a).begins_with("--") and not String(a) in ["--path", "--fixed-fps", "--resolution"]).is_empty():
+		KratorGalleryNav.home_redirect_done = true
+		get_tree().change_scene_to_file.call_deferred("res://home.tscn")
+		return
+	KratorGalleryNav.home_redirect_done = true
+	KratorGalleryNav.opened_from_home = false
 	KratorGalleryNav.pending_entry = {}
 	KratorGalleryNav.opened_from_gallery = false
 	entries = KratorGalleryNav.discover_entries()
@@ -282,7 +295,7 @@ func _build() -> void:
 		b_dh.pressed.connect(func(): get_tree().change_scene_to_file("res://demo_launcher.tscn"))
 		hdr_row2.add_child(b_dh)
 
-	# Player Avatar & Preset Selector Bar
+	# Player Avatar & Recruitable PC Preset Selector Bar (with Medium Thumbnail + Preset Screen Grid)
 	var av_bar := PanelContainer.new()
 	av_bar.add_theme_stylebox_override("panel", _sb(Color(0.135, 0.110, 0.072, 0.97), Color(0.74, 0.56, 0.26, 0.92), 6, 12, 7))
 	col.add_child(av_bar)
@@ -290,41 +303,75 @@ func _build() -> void:
 	av_row.add_theme_constant_override("separation", 10)
 	av_bar.add_child(av_row)
 
+	var av_thumb_frame := PanelContainer.new()
+	av_thumb_frame.add_theme_stylebox_override("panel", _sb(Color(0.06, 0.055, 0.05, 0.98), Color(0.88, 0.68, 0.28, 0.96), 5, 2, 2))
+	av_row.add_child(av_thumb_frame)
+	avatar_thumb_rect = TextureRect.new()
+	avatar_thumb_rect.custom_minimum_size = Vector2(56.0, 68.0)
+	avatar_thumb_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar_thumb_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	av_thumb_frame.add_child(avatar_thumb_rect)
+
+	var av_info_col := VBoxContainer.new()
+	av_info_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	av_info_col.add_theme_constant_override("separation", 2)
+	av_row.add_child(av_info_col)
+
 	var av_lbl := Label.new()
-	av_lbl.text = "ACTIVE 3RD-PERSON AVATAR:"
-	av_lbl.add_theme_font_size_override("font_size", 12)
+	av_lbl.text = "ACTIVE WORLD SPAWN AVATAR:"
+	av_lbl.add_theme_font_size_override("font_size", 11)
 	av_lbl.add_theme_color_override("font_color", BRASS)
-	av_row.add_child(av_lbl)
+	av_info_col.add_child(av_lbl)
+
+	avatar_name_lbl = Label.new()
+	avatar_name_lbl.add_theme_font_size_override("font_size", 15)
+	avatar_name_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.50))
+	av_info_col.add_child(avatar_name_lbl)
+
+	avatar_meta_lbl = Label.new()
+	avatar_meta_lbl.add_theme_font_size_override("font_size", 11)
+	avatar_meta_lbl.add_theme_color_override("font_color", MUTED)
+	av_info_col.add_child(avatar_meta_lbl)
+
+	var av_sp := Control.new()
+	av_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	av_row.add_child(av_sp)
 
 	avatar_opt = OptionButton.new()
-	avatar_opt.custom_minimum_size = Vector2(250, 0)
-	avatar_opt.tooltip_text = "Select which saved Adventurer preset spawns as your 3rd-person character across Krator worlds"
+	avatar_opt.custom_minimum_size = Vector2(230, 0)
+	avatar_opt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	avatar_opt.tooltip_text = "Select which Recruitable PC or saved Adventurer spawns as your 3rd-person character across Krator worlds"
 	KratorHostUI._style_btn(avatar_opt)
 	avatar_opt.item_selected.connect(_on_avatar_preset_selected)
 	av_row.add_child(avatar_opt)
 
-	avatar_meta_lbl = Label.new()
-	avatar_meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	avatar_meta_lbl.clip_text = true
-	avatar_meta_lbl.add_theme_font_size_override("font_size", 12)
-	avatar_meta_lbl.add_theme_color_override("font_color", MUTED)
-	av_row.add_child(avatar_meta_lbl)
+	var b_pgrid := KratorHostUI._make_btn(
+		"Preset Screen (P)  ▾",
+		"Open the visual Character Preset Screen showing medium-size thumbnails and character names (P)"
+	)
+	b_pgrid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b_pgrid.add_theme_color_override("font_color", Color(1.0, 0.92, 0.60))
+	b_pgrid.add_theme_stylebox_override("normal", _sb(Color(0.25, 0.18, 0.08, 0.98), Color(0.88, 0.68, 0.28, 0.98), 5, 12, 6))
+	b_pgrid.pressed.connect(func(): toggle_preset_picker_modal())
+	av_row.add_child(b_pgrid)
 
-	if FileAccess.file_exists("res://character_creator.tscn"):
+	if KratorGalleryNav.res_exists("res://character_creator.tscn"):
 		var b_cc := KratorHostUI._make_btn(
-			"Character Creator (N)  →",
-			"Open the 3D Character Creator to customize faces, bodies, hairstyles & cultural caravaneer presets (N)"
+			"Character Creator  →",
+			"Open the 3D Character Creator to customize faces, bodies, hairstyles & Recruitable PC presets"
 		)
-		b_cc.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58))
-		b_cc.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.21, 0.08, 0.98), Color(0.90, 0.70, 0.28, 0.98), 5, 12, 6))
+		b_cc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b_cc.add_theme_color_override("font_color", Color(0.86, 1.0, 0.76))
+		b_cc.add_theme_stylebox_override("normal", _sb(Color(0.14, 0.24, 0.11, 0.98), Color(0.52, 0.82, 0.36, 0.98), 5, 12, 6))
 		b_cc.pressed.connect(_open_character_creator)
 		av_row.add_child(b_cc)
 
-	if FileAccess.file_exists("res://character_lab.tscn"):
+	if KratorGalleryNav.res_exists("res://character_lab.tscn"):
 		var b_spar := KratorHostUI._make_btn(
 			"Spar Preset  →",
 			"Test your Active Avatar preset in a 1v1 Kenshi+ Sparring Ring duel!"
 		)
+		b_spar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b_spar.add_theme_color_override("font_color", Color(1.0, 0.84, 0.74))
 		b_spar.add_theme_stylebox_override("normal", _sb(Color(0.30, 0.12, 0.09, 0.98), Color(0.88, 0.44, 0.32, 0.95), 5, 12, 6))
 		b_spar.pressed.connect(_open_spar_active_preset)
@@ -717,21 +764,26 @@ func _refresh_avatar_selector() -> void:
 		var pid := String(p.get("id", ""))
 		var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
 		var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
-		avatar_opt.add_item("★ %s (%s)" % [String(p.get("name", "Wayfarer")), short_cult] if pid == sel_id else "%s (%s)" % [String(p.get("name", "Wayfarer")), short_cult])
+		var pc_tag := "[PC] " if String(p.get("preset_kind", "")) == "pc" else ""
+		var star := "★ " if pid == sel_id else ""
+		avatar_opt.add_item("%s%s%s (%s)" % [star, pc_tag, String(p.get("name", "Wayfarer")), short_cult])
 		_avatar_ids.append(pid)
 		if pid == sel_id:
 			sel_idx = i
 	if avatar_opt.item_count > 0:
 		avatar_opt.select(sel_idx)
 	var act := PlayerAvatar.get_active_preset()
-	var act_meta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
+	if avatar_thumb_rect != null:
+		avatar_thumb_rect.texture = PlayerAvatar.get_preset_thumbnail_texture(act)
+	if avatar_name_lbl != null:
+		avatar_name_lbl.text = String(act.get("name", "Wayfarer"))
 	if avatar_meta_lbl != null:
-		avatar_meta_lbl.text = "%s  ·  %s (%s)  ·  Idle: %s" % [
-			String(act_meta.get("outfit_label", "Adventurer")),
-			String(act_meta.get("label", "")),
-			String(act.get("gender", "male")).capitalize(),
-			PlayerAvatar.get_idle_clip_label(String(act.get("idle_clip", "idle")))
+		avatar_meta_lbl.text = "%s  ·  %s" % [
+			String(act.get("subtitle", "Adventurer")),
+			String(act.get("gender", "male")).capitalize()
 		]
+	if preset_picker_modal != null and preset_picker_modal.visible:
+		_rebuild_preset_picker_grid()
 
 
 func _on_avatar_preset_selected(idx: int) -> void:
@@ -741,8 +793,144 @@ func _on_avatar_preset_selected(idx: int) -> void:
 	PlayerAvatar.set_active_preset_id(pid)
 	_refresh_avatar_selector()
 	var act := PlayerAvatar.get_active_preset()
-	var cmeta := PlayerAvatar.get_culture_meta(String(act.get("culture", "jimjam")))
-	_status("Active exploration avatar set to: %s (%s)" % [String(act.get("name", "")), String(cmeta.get("label", ""))])
+	_status("Active world-spawn character set to: %s (%s)" % [String(act.get("name", "")), String(act.get("subtitle", ""))])
+
+
+func toggle_preset_picker_modal(force_val: Variant = null) -> void:
+	if preset_picker_modal == null:
+		_build_preset_picker_modal()
+	var next_on := (not preset_picker_modal.visible) if force_val == null else bool(force_val)
+	preset_picker_modal.visible = next_on
+	if next_on:
+		_rebuild_preset_picker_grid()
+
+
+func _build_preset_picker_modal() -> void:
+	preset_picker_modal = PanelContainer.new()
+	preset_picker_modal.visible = false
+	preset_picker_modal.anchor_left = 0.0
+	preset_picker_modal.anchor_right = 1.0
+	preset_picker_modal.anchor_top = 0.0
+	preset_picker_modal.anchor_bottom = 1.0
+	preset_picker_modal.offset_left = 48.0
+	preset_picker_modal.offset_right = -48.0
+	preset_picker_modal.offset_top = 56.0
+	preset_picker_modal.offset_bottom = -36.0
+	preset_picker_modal.add_theme_stylebox_override("panel", _sb(Color(0.072, 0.064, 0.050, 0.985), Color(0.88, 0.68, 0.28, 0.96), 8, 18, 14))
+	add_child(preset_picker_modal)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	preset_picker_modal.add_child(vb)
+
+	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override("separation", 10)
+	vb.add_child(mh)
+	var m_ttl := Label.new()
+	m_ttl.text = "CHARACTER PRESET SCREEN — CHOOSE WORLD SPAWN AVATAR"
+	m_ttl.add_theme_font_size_override("font_size", 17)
+	m_ttl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.50))
+	m_ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mh.add_child(m_ttl)
+
+	var b_edit := KratorHostUI._make_btn("Customize in 3D Creator →", "Open the 3D Character Creator for the selected preset")
+	b_edit.add_theme_color_override("font_color", Color(0.86, 1.0, 0.76))
+	b_edit.pressed.connect(func():
+		toggle_preset_picker_modal(false)
+		_open_character_creator()
+	)
+	mh.add_child(b_edit)
+
+	var b_cls := KratorHostUI._make_btn("Close (P / Esc)", "Close Character Preset Screen")
+	b_cls.add_theme_color_override("font_color", Color(1.0, 0.82, 0.72))
+	b_cls.pressed.connect(func(): toggle_preset_picker_modal(false))
+	mh.add_child(b_cls)
+
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+
+	preset_picker_grid = GridContainer.new()
+	preset_picker_grid.columns = 5
+	preset_picker_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preset_picker_grid.add_theme_constant_override("h_separation", 12)
+	preset_picker_grid.add_theme_constant_override("v_separation", 12)
+	sc.add_child(preset_picker_grid)
+
+
+func _rebuild_preset_picker_grid() -> void:
+	if preset_picker_grid == null:
+		return
+	for ch in preset_picker_grid.get_children():
+		ch.queue_free()
+	var st := PlayerAvatar.load_store()
+	var active_id := String(st.get("selected_id", ""))
+	var list: Array = st.get("presets", [])
+	for pv in list:
+		if not (pv is Dictionary):
+			continue
+		var p: Dictionary = pv
+		var pid := String(p.get("id", ""))
+		var is_act := (pid == active_id)
+		var is_pc := String(p.get("preset_kind", "")) == "pc"
+		var b_col := Color(1.0, 0.88, 0.44) if is_act else (Color(0.68, 0.50, 0.24, 0.90) if is_pc else BORDER)
+		var bg_c := Color(0.18, 0.145, 0.088, 0.98) if is_act else PANEL
+
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(186.0, 268.0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _sb(bg_c, b_col, 6, 8, 8))
+
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 5)
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(cv)
+
+		var img_f := PanelContainer.new()
+		img_f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		img_f.add_theme_stylebox_override("panel", _sb(Color(0.055, 0.05, 0.045, 0.98), b_col.darkened(0.15), 5, 2, 2))
+		cv.add_child(img_f)
+
+		var tr := TextureRect.new()
+		tr.custom_minimum_size = Vector2(168.0, 204.0)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.texture = PlayerAvatar.get_preset_thumbnail_texture(p)
+		img_f.add_child(tr)
+
+		var nm := Label.new()
+		nm.text = ("★ " if is_act else "") + String(p.get("name", "Wayfarer"))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nm.max_lines_visible = 2
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nm.add_theme_font_size_override("font_size", 13)
+		nm.add_theme_color_override("font_color", Color(1.0, 0.90, 0.48) if is_act else INK)
+		cv.add_child(nm)
+
+		var sub := Label.new()
+		sub.text = String(p.get("subtitle", ""))
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.clip_text = true
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sub.add_theme_font_size_override("font_size", 10)
+		sub.add_theme_color_override("font_color", Color(0.84, 0.92, 0.72) if is_pc else MUTED)
+		cv.add_child(sub)
+
+		var hit := Button.new()
+		hit.flat = true
+		hit.focus_mode = Control.FOCUS_NONE
+		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		hit.pressed.connect(func():
+			PlayerAvatar.set_active_preset_id(pid)
+			toggle_preset_picker_modal(false)
+			_refresh_avatar_selector()
+			_status("★ Active world-spawn avatar set to: %s" % String(p.get("name", "")))
+		)
+		card.add_child(hit)
+		preset_picker_grid.add_child(card)
 
 
 func _open_character_creator() -> void:
@@ -752,7 +940,7 @@ func _open_character_creator() -> void:
 			return
 	KratorGalleryNav.open_entry(get_tree(), {
 		"id": "lab:character_creator",
-		"name": "Character Creator — Custom Adventurer & Presets",
+		"name": "Character Presets & World Avatar Creator",
 		"scene": "res://character_creator.tscn",
 	})
 
@@ -807,6 +995,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var kc := (ev as InputEventKey).keycode
 		if kc == KEY_ESCAPE:
+			if preset_picker_modal != null and preset_picker_modal.visible:
+				toggle_preset_picker_modal(false)
+				return
 			if not objects_nav.is_empty() and (objects_nav["panel"] as Control).visible:
 				toggle_objects_nav(false)
 				return
@@ -815,6 +1006,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				return
 			search.text = ""
 			_refresh()
+		elif kc == KEY_P and (search == null or not search.has_focus()):
+			toggle_preset_picker_modal()
 		elif kc == KEY_B and (search == null or not search.has_focus()):
 			toggle_biomes_nav()
 		elif kc == KEY_O and (search == null or not search.has_focus()):

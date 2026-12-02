@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "xanadu",
  "module": "xanadu_vizier",
- "compile_seconds": 46.16,
+ "compile_seconds": 45.05,
  "male_count": 6,
  "female_count": 6,
  "prop_count": 1,
  "avg_garment_kb": 504.8,
- "total_glb_mb": 6.48,
+ "total_glb_mb": 6.45,
  "people": null,
  "male_items": [
   {
