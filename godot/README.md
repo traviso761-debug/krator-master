@@ -392,6 +392,15 @@ python3 tools/harness.py export settlements/iziz/dist/iziz.html --out godot/data
 and `world_uv_offset` (false: vWorldUV has no per-instance start; Girder's applyWorldUV has one). Their defaults leave the
 Girder pack's surfaces as they were.
 
+The crater drylands' fire (`krator/fire/BURN-CYCLE.md`): a 480 m tile round the page's preset wildfire, with the fire
+record (its front and the burn history's ages and burnability over the tile) added by an inject; `res://crater_fire.tscn`
+runs it (KFireFX on KFIRE's twin, the bloom after it, a camp of tents that burns down), `tests/fire/crater_fire_test.gd`
+checks it headless:
+
+```
+python3 tools/harness.py export biomes/crater-drylands/dist/crater-drylands.html --out godot/data/world-crater-drylands --box=-20,1280,460,1760 --inject godot/tools/craterdry_fire_export.js
+```
+
 Verge and Dhelv write their own data through their verify (their pages expose `_api.exportParts()`):
 
 ```

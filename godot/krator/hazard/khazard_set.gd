@@ -207,7 +207,8 @@ func step(dt: float) -> void:
 		if looks and a != null and is_instance_valid(a):
 			var id := String(rec["id"])
 			if not _looks.has(id):
-				var lk := KHazardLook.build(rec)
+				# (a record whose host draws it itself says look: false: a fire front's cells, KFireFX)
+				var lk := KHazardLook.build(rec) if rec.get("look", true) != false else null
 				if lk != null:
 					a.add_child(lk)
 				_looks[id] = lk
