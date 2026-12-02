@@ -1330,3 +1330,48 @@ request below, with where it lives and the negative control that must fail.
 One conflict with an earlier request: kit words found a SwiftShader verify "takes no GPU lane, so it is safe on a busy
 machine", while the 11-27 survey asked for a SwiftShader lock because parallel SwiftShader runs saturate the CPU and trip the
 watchdog. Both hold: safe for one run, not for several.
+
+### Survey 4, addendum: twelve sessions' transcripts
+
+Twelve sessions on the survey's list did not answer; their transcripts were mined (not their own words): the Xanadu / open-world
+master, weather tier 2, Hook P1-P3, Huka M1, the Throne's rebuild turn, the Xanadu plans and lake-town refits, enterable towers, the
+Tungang/Fellgang coordinator, the Flashing Eye's interiors, Stair and Rest House, and monks, and the Voth City verify fixes. The story
+is the skill's 5ae, part 2; the bugs are the addendum to `BUGS-2026-12-02.md`. Seen again and already requested: a step timeout that
+ends `test_all` (monks; item 37), context loss read as shader errors (Xanadu master, Voth fixes; item 44).
+
+- **75. A verify reports the checks it ran** (FE interiors, the Throne, Xanadu plans, enterable towers). `tools/harness.py` runs
+  `node --check` on every injected assert script before loading and fails "assert script does not parse" naming the line; the run's
+  last lines list the checks that ran, and a check named in the build's `verify.py` that did not run fails the run; the exit code is
+  the harness's own (unknown `--views` values are refused before the shots, not after). Negatives: an apostrophe-broken check message
+  fails at once, not exit 0; a page built without a new check's code fails "check not run".
+- **76. Disk and memory preflight, and worktree cleanup** (Xanadu master, Rest House, FE interiors, Voth fixes). `tools/build.py` and
+  the harness print free disk and RAM first, warn under a set floor and refuse under a lower one (floors to choose); `tools/worktrees.py --clean` lists worktrees
+  with no tracked changes whose branch is merged into the integration line, and removes them with `--yes`. Negatives: a fixture
+  reporting free disk under the lower floor refuses a build; a worktree with an unmerged commit is never listed.
+- **77. Bake hashes per row** (Xanadu master, Xanadu plans). `core/world/bake_towns.py` hashes the town's own row of the shared fit
+  file and the bake code's AST, not the whole fit file or its own text, so refitting one town stales one town. Negatives: refitting
+  Hāibh leaves Māuṭh's `--check` fresh; a changed fit row for Phēr makes Phēr stale.
+- **78. core/hamlet guards** (Xanadu plans, Huka). In `core/hamlet/30-hamlet-village.js`: a village asked for at its site's own point
+  takes its main lane toward the nearest road (or throws asking for `link`); a works whose resource sits on the village point gets a
+  real box (no zero box); lanes stop at water; a hamlet returns an error only when something failed to place; a host check hook
+  (`spec.accept(rec)`) runs over every placed building. Negatives: `near:[0,0]` with no `link` gives a lane with a direction; a
+  resource at the point gives a works no later house overlaps; Lantern Point's quay refused on a ruin footprint.
+- **79. A negative that measures nothing fails** (Xanadu plans, Huka, Hook). `tools/ktest.js` gains `T.negFails(name, check, fault)`
+  that runs the forced fault and fails the suite, not a warning, when the fault produces no failure ("measures nothing"); region
+  tests build negatives from measured values (lake level, a bench's reach, the fade's width) rather than fixed spots. Negatives: a pit
+  negative dug on a cliff fails the run; Hook's ring inside the spit's reach fails.
+- **80. One fine-ground patch** (Rest House, enterable towers, FE interiors, the Throne: four builds wrote their own). `core/terrain`
+  `KPATCH` ([G data]): a fine heightfield cut out of a coarser ground over a box or along a route (10 m, 4 m, 0.8 m cells), with seams
+  on the coarse grid's lines, read by the walker, the flora mask and `KDRAWN.h`. Negatives: a 1.5 m step on a 4 m patch is drawn and
+  stood on; the flora mask covers the patch (the Rest House's spur had none).
+- **81. `audit_port` tags checked** (weather, FE interiors). `tools/audit_port.py` runs `check_port`'s browser scan before writing
+  `[G data]`, and matches builder calls (`B.box(`, `B.add(`) rather than any `B.`. Negatives: a fragment reading `location.search`
+  is never tagged `[G data]`; a data list named `B` with `B.push(` stays `[G data]`.
+- **82. Template residue** (weather, Tungang). A `check_source` rule: a kit's page `<title>` and `KIT.title`, and fragment headers,
+  naming another kit or build than their own folder. Negatives: `kits/tungang` titled "Lizardmen Kit" fails; Mav's Refuge fragments
+  naming Girder's clock readers are listed.
+
+Single-session, worth a check when the module is next touched: `KMAT.bindMat` should rebind a material whose `userData.lib` names
+another pack than the page's, and the verify should assert each kit's materials carry their own pack (Hook: Marr wore Iziz's sets);
+`biomes/throne/build.py`'s numbered-files rule belongs in `buildlib` for every build that globs `src/` (the Throne); kit pages should
+honour `?shadow=1`, or the sampler count should add the shadow map, since every kit page reads one low (Xanadu master).

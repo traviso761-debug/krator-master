@@ -784,3 +784,40 @@ section with the same number; section 13 is new. Entries already in this file ar
   about eight iterations to get masses right; judge in close-ups, not the scene views.
 - **A harnessed draft beast wears every pack at once** → the fauna models carry all their `Slot_Tack_*` meshes visible (the donkey
   three pannier sets, the yak a book pack): hide them on a harnessed beast. Only Skywatch does (bug G19).
+
+### Survey 4, part 2 (2026-12-02): from the Flashing Eye's monks session (mined from its transcript)
+
+Mined, not the session's own words: `claude/flashing-eye-people` (6437a9d73, unpushed), which put the Flashing Eye's 320 people on
+its page from core/charactermodels crowd bakes. Each entry goes at the end of the section with the same number. Open bugs: the
+addendum to `BUGS-2026-12-02.md` (H9, H10).
+
+#### 3. Clothing fit and clipping
+
+- **A short skirt flared out in a baked cross-legged sit** (the novice's own skirt), seen in the GPU verify's people shot and not
+  in the browser look before it → the garment is not fixed; novices wear the monk robe dyed ochre. Check every outfit in every
+  pose the crowd bakes (standing, walking, sitting) before giving it to a crowd role.
+- **Women in Xanadu dress went bareheaded** → no built piece for the women's town cap. Check that every role's look has all its
+  pieces built before the bake.
+
+#### 6. Animation clips and per-frame passes
+
+- **Where a crowd stands at a given time is data, not drawing** → `src/41-fe-people.js` (`FE_PEOPLE`, plain data, node-tested,
+  16 checks) says where everyone is at a clock time; the drawing fragment only places crowd figures each frame (twelve looks, each
+  baked standing, walking and sitting), registers them in core/tags and adds the bench stairs to core/walk. The first data fragment
+  was wrong in five places (kora joins, stair nodes, debates not in pairs, missing rim links, caches not keyed by env): check the
+  route graph's joins and stair nodes against the layout's own records before writing the drawing side.
+- **Footing judged from screenshots** → jump the page clock from the console to see time-bound scenes (the Station's-night
+  procession), and run a numeric footing pass over everyone at several hours.
+
+#### 11. Publishing the pages
+
+- **Crowd looks cost page size** → the page had about 2.4 MB left before the people and built at 14.3 MB of the 16 MB cap. Survey
+  how Longsong and the isle demo bring in core/charactermodels (piece sidecars, how many looks) before picking a crowd size;
+  `core/charactermodels/tools/kchar_page.py` hands a page the character data and piece sidecars (42 piece files in `dist/kchar`,
+  copied from Longsong's).
+
+#### 12. Tooling and the shell
+
+- **Crowd checks dry-run in the browser pane first** → rebuild, load the page from the preview server (an entry in
+  `.claude/launch.json`), run the checks' JS with `javascript_tool`, then take a GPU lane: all four `people-*` checks passed dry and
+  then on the RTX lane. Add verify views for the shots the look question needs.
