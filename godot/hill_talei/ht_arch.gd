@@ -108,6 +108,12 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return stele(rec, mats, parent, ground)
 		"megalith":
 			return KMegalith.build(rec, mats, parent, ground)
+		"wind_bloomery":
+			return wind_bloomery(rec, mats, parent, ground)
+		"gatehouse":
+			return gatehouse(rec, mats, parent, ground)
+		"fair_tent":
+			return fair_tent(rec, mats, parent, ground)
 	return null
 
 
@@ -141,6 +147,12 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			stele(rec, mats, chunk, ground, B, origin)
 		"megalith":
 			KMegalith.draw_into(rec, mats, chunk, ground, B, origin)
+		"wind_bloomery":
+			wind_bloomery(rec, mats, chunk, ground, B, origin)
+		"gatehouse":
+			gatehouse(rec, mats, chunk, ground, B, origin)
+		"fair_tent":
+			fair_tent(rec, mats, chunk, ground, B, origin)
 
 
 static func _begin(into: KBuild, rec: Dictionary, y: float, origin: Vector3) -> KBuild:
@@ -790,3 +802,87 @@ static func stele(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	_panel(root, pl_mat, pl_pos, 0.9, 0.0)
 	var _unused := yaw
 	return root
+
+
+# ------------------------------------------------------------------------------------------------------------ the crest wind-bloomery
+static func wind_bloomery(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := float(rec.get("w", 16.0))
+	var d := float(rec.get("d", 14.0))
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 0.8, d * 0.5 + 0.8)
+	var y := span.y + 0.18
+	var foot := y - span.x + 0.55
+	var B := _begin(into, rec, y, origin)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.6, d + 0.6, w, d, true, true, false, "flags")
+	# Windbreak drystone wall behind the twin shaft bloomeries (-Z) & dark slag apron in front (+Z)
+	B.wall("cyclopean", Vector2(-w * 0.5 + 0.4, -d * 0.5 + 0.4), Vector2(w * 0.5 - 0.4, -d * 0.5 + 0.4), 0.0, 2.6, 0.65)
+	for s: float in [-1.0, 1.0]:
+		B.wall("drystone", Vector2(s * (w * 0.5 - 0.4), -d * 0.5 + 0.5), Vector2(s * (w * 0.5 - 0.4), 1.8), 0.0, 2.0, 0.55)
+	# Twin wind-drafted crest shaft furnaces
+	for sx: float in [-3.4, 3.4]:
+		B.shell("drystone", sx, -1.8, 0.0, 1.0, 1.45, 1.28, 0.52, 0.48, 16, PI * 0.5, 0.28, true, false)
+		B.shell("drystone", sx, -1.8, 1.0, 3.6, 1.28, 0.78, 0.48, 0.34, 16, 0.0, 0.0, true, true)
+		B.cone("timber_black", sx * 1.15, 3.1, 0.0, 1.25, 1.45, 0.30, 12, true, false, true)
+	# Ore-crushing slab pad, dark slag heap & red iron-ore mound
+	B.box("slab", Vector3(0.0, 0.25, 1.6), Vector3(3.2, 0.5, 2.2), 0.0, true)
+	B.cone("tombrock", -5.4, 3.4, 0.0, 1.15, 1.4, 0.28, 10, true, false, true)
+	B.cone("timber_black", 0.0, 4.4, 0.0, 0.65, 1.6, 0.45, 12, true, false, true)
+	B.door_ramp("flags", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 3.6)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiWindBloomery", rec, y, w * 0.5 + 0.6, d * 0.5 + 0.6)
+
+
+# ------------------------------------------------------------------------------------------------------------ the pass gatehouse (Nurzkeita)
+static func gatehouse(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var span := _span(rec, ground, 0.0, 0.0, 10.5, 7.5)
+	var y := span.y + 0.20
+	var foot := y - span.x + 0.55
+	var B := _begin(into, rec, y, origin)
+	# Twin cyclopean/drystone bastions flanking a 4.6 m clear carriage passage along local Z
+	B.box("flags", Vector3(0.0, -foot * 0.5, 0.0), Vector3(16.0, foot, 10.0), 0.0, true, ["top"])
+	for s: float in [-1.0, 1.0]:
+		B.frustum("cyclopean", s * 5.1, 0.0, 0.0, 3.8, 5.4, 8.6, 4.6, 7.6, true, true, false, "flags")
+		B.box("drystone_red", Vector3(s * 5.1, 4.45, 0.0), Vector3(4.5, 1.3, 7.2), 0.0, true)
+	# Overhead timber-and-stone tally bridge & gable gallery above passage
+	B.box("beam", Vector3(0.0, 4.05, 0.0), Vector3(11.4, 0.55, 5.4), 0.0, true)
+	B.box("timber_cream", Vector3(0.0, 5.05, 0.0), Vector3(10.8, 1.45, 5.0), 0.0, true)
+	B.gable_roof("slab", "timber_red", 0.0, 0.0, 5.78, 11.2, 5.2, 1.9, 0.48, 0.28)
+	B.door_ramp("flags", ground, rec, y, Vector2(0.0, 5.0), Vector2(0.0, 1.0), 4.6)
+	var pl_mat := Plaques.talei_plaque_mat(_house_name(rec))
+	var pl_pos := Vector3(0.0, 4.75, 2.55)
+	if into != null:
+		_end(into, parent, rec, y, origin, [["panel", pl_mat, pl_pos, 2.8, 0.0]])
+		return null
+	var root := B.place(parent, mats, "TaleiGatehouse", rec, y, 10.0, 7.0)
+	_panel(root, pl_mat, pl_pos, 2.8, 0.0)
+	return root
+
+
+# ------------------------------------------------------------------------------------------------------------ the Hill Talei felt & hide fair tent
+static func fair_tent(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var role := str(rec.get("roleKind", "dwelling"))
+	var w := float(rec.get("w", 5.8))
+	var d := float(rec.get("d", 4.4))
+	var h := float(rec.get("h", 2.9))
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 0.4, d * 0.5 + 0.4)
+	var y := span.y + 0.14
+	var foot := y - span.x + 0.36
+	var B := _begin(into, rec, y, origin)
+	var canopy := "timber_red" if role in ["chief", "trade"] else "timber_cream"
+	var trim := "timber_cream" if canopy == "timber_red" else "timber_black"
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.4, d + 0.4, w + 0.1, d + 0.1, true, true, false, "flags")
+	for s: float in [-1.0, 1.0]:
+		B.box("beam", Vector3(s * (w * 0.5 - 0.20), h * 0.5, 0.0), Vector3(0.15, h, 0.15), 0.0, true)
+	var eave_h := maxf(1.10, h * 0.42)
+	B.box(canopy, Vector3(0.0, eave_h * 0.5, -d * 0.5 + 0.18), Vector3(w - 0.20, eave_h, 0.08), 0.0, true)
+	for s: float in [-1.0, 1.0]:
+		B.box(canopy, Vector3(s * (w * 0.5 - 0.18), eave_h * 0.5, 0.0), Vector3(0.08, eave_h, d - 0.32), 0.0, true)
+	B.gable_roof(canopy, trim, 0.0, 0.0, eave_h, w - 0.16, d - 0.22, maxf(0.90, h - eave_h), 0.32, 0.26)
+	if role in ["chief", "trade", "supply"]:
+		B.box("beam", Vector3(0.0, 0.42, d * 0.5 + 0.60), Vector3(minf(w * 0.55, 2.2), 0.84, 0.65), 0.0, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiFairTent", rec, y, w * 0.5 + 0.3, d * 0.5 + 0.3)
+

@@ -11,6 +11,9 @@ const CHUNK := 120.0
 const ROAD_DRAWN_M := 9000.0
 const LIST_KINDS := {
 	"forges": "forge",
+	"bloomeries": "wind_bloomery",
+	"gatehouses": "gatehouse",
+	"tents": "fair_tent",
 	"stores": "store",
 	"circles": "circle",
 	"stelae": "stele",
@@ -22,8 +25,10 @@ const LIST_KINDS := {
 }
 
 var laid: Dictionary = {"centre": [0.0, 0.0]}
-var stats := {"chunks": 0, "pieces": 0, "tris": 0, "shapes": 0, "ms": 0}
+var stats := {"chunks": 0, "pieces": 0, "tris": 0, "shapes": 0, "ms": 0, "fair_camp_pieces": 0}
 var chunks: Array = []
+var fair_camps_root: Node3D = null
+var _fair_camp_pieces := 0
 
 const HAMLET_KINDS := {
 	"ht_baserri_small": ["baserri", {"v": "small"}],
@@ -36,6 +41,9 @@ const HAMLET_KINDS := {
 	"ht_fold": ["fold", {}],
 	"ht_threshing": ["threshing", {}],
 	"ht_forge": ["forge", {}],
+	"ht_bloomery": ["wind_bloomery", {}],
+	"ht_gatehouse": ["gatehouse", {}],
+	"ht_fair_tent": ["fair_tent", {}],
 }
 
 
@@ -49,13 +57,14 @@ func load_data(path: String) -> bool:
 
 func records() -> Array:
 	var out: Array = []
+	var site_name := str(laid.get("name", "airuna"))
 	for f_v: Variant in (laid.get("fixed", []) as Array):
 		var f: Dictionary = (f_v as Dictionary).duplicate()
 		f["x"] = float(f.get("x", 0.0))
 		f["z"] = float(f.get("z", 0.0))
 		f["yaw"] = float(f.get("yaw", 0.0))
 		if not f.has("name"):
-			f["name"] = "airuna"
+			f["name"] = site_name
 		out.append([str(f["kind"]), f])
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
@@ -93,6 +102,18 @@ func records() -> Array:
 			}
 			rec.merge(kv[1] as Dictionary)
 			out.append([str(kv[0]), rec])
+	for cm_v: Variant in (laid.get("camps", []) as Array):
+		var cm: Dictionary = cm_v as Dictionary
+		var focus := str(cm.get("focus", "herd"))
+		for t_v: Variant in (cm.get("records", []) as Array):
+			var t: Dictionary = t_v as Dictionary
+			var kind := str(t.get("kind", "fair_tent"))
+			out.append([kind, {
+				"id": str(t["id"]), "x": float(t["x"]), "z": float(t["z"]),
+				"yaw": float(t.get("ry", t.get("yaw", 0.0))), "w": float(t.get("w", 5.8)),
+				"d": float(t.get("d", 4.4)), "h": float(t.get("h", 2.9)),
+				"focus": str(t.get("focus", focus)), "roleKind": str(t.get("roleKind", "dwelling")),
+			}])
 	return out
 
 
@@ -124,8 +145,46 @@ func build(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
 		stats["pieces"] = int(stats["pieces"]) + ids.size()
 		stats["tris"] = int(stats["tris"]) + int(B.stats["tris"])
 		stats["shapes"] = int(stats["shapes"]) + int(B.stats["shapes"])
+	_build_fair_camps(town_root, mats, ground)
 	stats["chunks"] = chunks.size()
 	stats["ms"] = Time.get_ticks_msec() - t0
+
+
+func _build_fair_camps(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
+	var fcamps: Array = laid.get("fair_camps", []) as Array
+	_fair_camp_pieces = 0
+	if fcamps.is_empty():
+		return
+	fair_camps_root = Node3D.new()
+	fair_camps_root.name = "FairCamps"
+	fair_camps_root.visible = false
+	town_root.add_child(fair_camps_root)
+	var B := KBuild.new()
+	var ids: Array = []
+	for fc_v: Variant in fcamps:
+		var fc: Dictionary = fc_v as Dictionary
+		var focus := str(fc.get("focus", "fair"))
+		for t_v: Variant in (fc.get("records", []) as Array):
+			var t: Dictionary = t_v as Dictionary
+			var kind := str(t.get("kind", "fair_tent"))
+			var rec := {
+				"id": str(t["id"]), "x": float(t["x"]), "z": float(t["z"]),
+				"yaw": float(t.get("ry", t.get("yaw", 0.0))), "w": float(t.get("w", 5.8)),
+				"d": float(t.get("d", 4.4)), "h": float(t.get("h", 2.9)),
+				"focus": focus, "roleKind": str(t.get("roleKind", "dwelling")),
+			}
+			HtArch.draw_into(kind, rec, mats, fair_camps_root, ground, B, Vector3.ZERO)
+			ids.append(rec["id"])
+	B.commit(fair_camps_root, mats, "FairTents")
+	fair_camps_root.set_meta("ids", ids)
+	_fair_camp_pieces = ids.size()
+	stats["fair_camp_pieces"] = _fair_camp_pieces
+
+
+func set_fair_active(active: bool) -> int:
+	if fair_camps_root != null:
+		fair_camps_root.visible = active
+	return _fair_camp_pieces if active else 0
 
 
 func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted) -> void:
