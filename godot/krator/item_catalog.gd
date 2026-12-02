@@ -535,6 +535,8 @@ func instantiate_item_prop(id: String, scale_f: float = 1.0, culture: String = "
 		if pd.get("mat") != null:
 			mi.material_override = pd["mat"] as Material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 48.0
+		mi.visibility_range_end_margin = 4.0
 		root.add_child(mi)
 	for sk_name: String in sockets.keys():
 		var sn := Node3D.new()
@@ -585,6 +587,8 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 				if pd.get("mat") != null:
 					mi.material_override = pd["mat"] as Material
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visibility_range_end = 26.0
+				mi.visibility_range_end_margin = 3.0
 				badge.add_child(mi)
 			sock.add_child(badge)
 			attached += 1
@@ -610,6 +614,9 @@ func instantiate_storage_container(container_kind: String, stored_items: Diction
 		pal_mi.mesh = pal_bm
 		pal_mi.position = Vector3(0.0, 0.04, 0.0)
 		pal_mi.material_override = _mat("timber_dark", Color(0.32, 0.22, 0.14))
+		pal_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pal_mi.visibility_range_end = 68.0
+		pal_mi.visibility_range_end_margin = 6.0
 		shell.add_child(pal_mi)
 	var lift_pal: float = 0.08 if vis_units >= 2 else 0.0
 	for ui: int in range(vis_units):
@@ -626,6 +633,9 @@ func instantiate_storage_container(container_kind: String, stored_items: Diction
 			mi.transform = pd["xform"] as Transform3D
 			if pd.get("mat") != null:
 				mi.material_override = pd["mat"] as Material
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 68.0
+			mi.visibility_range_end_margin = 6.0
 			unit_node.add_child(mi)
 		for sk_name: String in csockets.keys():
 			var sn := Node3D.new()
