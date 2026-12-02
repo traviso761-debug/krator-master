@@ -10,11 +10,20 @@ extends RefCounted
 ## Colours are linear (godot/CLAUDE.md rule 4: AgX).
 
 const SwMaterials := preload("res://skywatch/sw_materials.gd")
+const HtPatterns := preload("res://hill_talei/ht_patterns.gd")
+const KMegalith := preload("res://krator/kmegalith.gd")
+const PAINTED_STONE_SHADER := preload("res://hill_talei/ht_painted_stone.gdshader")
 
 var sw: RefCounted = null
 var mats := {}
 
 const PAINT := {"timber_red": Vector3(0.36, 0.085, 0.035), "timber_black": Vector3(0.04, 0.035, 0.03), "timber_cream": Vector3(0.62, 0.52, 0.36)}
+const STONE_PAINTS := {
+	"drystone_teal": [Vector3(0.14, 0.60, 0.52), Vector3(0.76, 0.74, 0.72), Color(0.14, 0.60, 0.52), Color(0.26, 0.25, 0.24)],
+	"drystone_red": [Vector3(0.64, 0.14, 0.055), Vector3(0.78, 0.76, 0.73), Color(0.64, 0.14, 0.055), Color(0.28, 0.25, 0.23)],
+	"drystone_ochre": [Vector3(0.74, 0.52, 0.13), Vector3(0.76, 0.74, 0.70), Color(0.74, 0.52, 0.13), Color(0.27, 0.25, 0.22)],
+	"drystone_cream": [Vector3(0.84, 0.80, 0.68), Vector3(0.56, 0.54, 0.52), Color(0.84, 0.80, 0.68), Color(0.20, 0.19, 0.18)],
+}
 
 
 func build(repo_root: String) -> Dictionary:
@@ -37,8 +46,43 @@ func build(repo_root: String) -> Dictionary:
 	mats["beam"] = wp.call("beam", Vector3(0.78, 0.70, 0.62), false, 0.8, 0.06)
 	mats["thatch"] = wp.call("thatch", Vector3(0.86, 0.78, 0.62), false, 1.0, 0.12)
 	mats["flags"] = wp.call("flags", Vector3(0.88, 0.84, 0.80), false, 0.9, 0.08)
+	_add_painted_stone(dir, fams)
+	KMegalith.build_materials(repo_root, mats)
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water_still.gdshader")
 	water.set_shader_parameter("colour", Vector3(0.025, 0.07, 0.075))
 	mats["water"] = water
 	return mats
+
+
+func _add_painted_stone(dir: String, fams: Dictionary) -> void:
+	var fe: Dictionary = fams.get("drystone", {}) as Dictionary
+	var files: Dictionary = fe.get("files", {}) as Dictionary
+	var alb_p: String = dir + "/" + str(files.get("map", ""))
+	var nrm_p: String = dir + "/" + str(files.get("normalMap", ""))
+	var rgh_p: String = dir + "/" + str(files.get("roughnessMap", ""))
+	var alb: Texture2D = KratorKmat._tex(alb_p, sw.tex_cache) if FileAccess.file_exists(alb_p) else null
+	var nrm: Texture2D = KratorKmat._tex(nrm_p, sw.tex_cache) if FileAccess.file_exists(nrm_p) else null
+	var rgh: Texture2D = KratorKmat._tex(rgh_p, sw.tex_cache) if FileAccess.file_exists(rgh_p) else null
+	var pat := HtPatterns.wall_tracery_tex()
+	for k: String in STONE_PAINTS.keys():
+		var spec: Array = STONE_PAINTS[k]
+		var sm := ShaderMaterial.new()
+		sm.shader = PAINTED_STONE_SHADER
+		if alb != null:
+			sm.set_shader_parameter("albedo_tex", alb)
+		if nrm != null:
+			sm.set_shader_parameter("normal_tex", nrm)
+		if rgh != null:
+			sm.set_shader_parameter("rough_tex", rgh)
+		sm.set_shader_parameter("pattern_tex", pat)
+		sm.set_shader_parameter("paint_col", spec[0])
+		sm.set_shader_parameter("stone_tint", spec[1])
+		mats[k] = sm
+
+		var fk := k.replace("drystone_", "frieze_")
+		var fm := StandardMaterial3D.new()
+		fm.albedo_texture = HtPatterns.frieze_band_tex(spec[2], spec[3])
+		fm.roughness = 0.85
+		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		mats[fk] = fm
