@@ -12,6 +12,7 @@ const DATA := "res://data/esper/"
 const REGION := "res://data/catch-bowl/"
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
 const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
+const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const LAYERS := "res://data/ground_layers/catch-bowl/"
 const CHUNK := 60                     # cells a chunk side (near and mid)
 const FAR_HALF_KM := 80.0
@@ -35,9 +36,38 @@ var leat: Array = []
 var river: Array = []
 ## the site's data folder (Solta's ground runs on this module: settlements/solta/PLAN.md section 3); Esper's by default
 var data_dir := DATA
+## the far land's region and the ground's texture set: ground.json may name its own (`region`: a godot/data folder with
+## height.png and meta.json; `layers`: {dir, slots: {layer name: shader slot}}), so a site off the catch-bowl's box (the
+## eastern highlands' Guari) runs on this module unchanged; Esper, Solta and Mantis name none and keep these
+var region_dir := REGION
+var layers_dir := LAYERS
+var layer_slots := {"reg_gravel": "tex_base", "sand_dune": "tex_sand", "slickrock": "tex_rock", "scree": "tex_scree"}
 var site_px := Vector2(1037.0, 1085.0)   # the frame's origin on the scale model, read from ground.json's px
 var near_crust := PackedByteArray()      # the salt crust (0..255), when the site has one (Solta's sabkha)
 var mid_crust := PackedByteArray()
+## OPT-IN, from ground.json (Guari's megabreccia: settlements/guari/tools/bake_ground.py; Esper, Solta and Mantis name none):
+##   wide   a third baked ring past the mid one (`wide`: n, cell, half, file), so the relief the bake makes runs to the horizon
+##   clim   three or five bytes a cell on each ring (`clim`): rain / 16 mm, (the mean temperature at the cell + 40) x 4, the
+##          rock's lithology, and its bedding's gradient; drawn into the ground's UV (rain, temperature), UV2 (lithology),
+##          CUSTOM0 (the rock's colour, from `litho_palette`) and CUSTOM1 (the bedding) for the shader's climate pass
+##   lakes  still water at a level over a box (`lakes`: level, box), the lagunas in the ground's own closed hollows
+##   far    the region's float heights (height.f32, row-major over meta.json's size) in place of its 8-bit-loaded png
+var wide := PackedFloat32Array()
+var n_wide := 0
+var c_wide := 160.0
+var h_wide := 0.0
+var near_clim := PackedByteArray()
+var mid_clim := PackedByteArray()
+var wide_clim := PackedByteArray()
+var far_f32 := PackedFloat32Array()
+var far_w := 0
+var far_h := 0
+var lakes: Array = []
+## the rock's colour by its lithology byte (ground.json `litho_palette`: [[u_max, r, g, b, name], ...], linear albedo): each
+## vertex takes its colour here and hands it to the shader in CUSTOM0, so neighbouring rocks blend across a triangle and never
+## band (a palette looked up in the shader on an interpolated value draws stripes on a cliff)
+var litho_palette: Array = []
+var lake_colour := Vector3(0.035, 0.085, 0.11)
 var mat_ground: ShaderMaterial = null
 var skirts := true
 var stats := {"ground_chunks": 0, "ground_tris": 0, "water_ribbons": 0}
@@ -67,19 +97,51 @@ func load_data() -> bool:
 		near_crust = FileAccess.get_file_as_bytes(data_dir + str(nm["crust"]))
 	if mm.has("crust"):
 		mid_crust = FileAccess.get_file_as_bytes(data_dir + str(mm["crust"]))
+	if nm.has("clim"):
+		near_clim = FileAccess.get_file_as_bytes(data_dir + str(nm["clim"]))
+	if mm.has("clim"):
+		mid_clim = FileAccess.get_file_as_bytes(data_dir + str(mm["clim"]))
+	if meta.get("wide") is Dictionary:
+		var wm: Dictionary = meta["wide"]
+		n_wide = int(wm["n"])
+		c_wide = float(wm["cell"])
+		h_wide = float(wm["half"])
+		wide = FileAccess.get_file_as_bytes(data_dir + str(wm["file"])).to_float32_array()
+		if wm.has("clim"):
+			wide_clim = FileAccess.get_file_as_bytes(data_dir + str(wm["clim"]))
+		if wide.size() != n_wide * n_wide:
+			wide = PackedFloat32Array()
+			h_wide = 0.0
+	lakes = meta.get("lakes", []) as Array
+	litho_palette = meta.get("litho_palette", []) as Array
 	if meta.get("px") is Array:
 		site_px = Vector2(float((meta["px"] as Array)[0]), float((meta["px"] as Array)[1]))
 	leat = (meta["leat"] as Dictionary)["pts"] as Array if meta.has("leat") else []
 	river = (meta["river"] as Dictionary)["pts"] as Array if meta.has("river") else []
-	var rmeta: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGION + "meta.json"))
+	if meta.get("region") is String:
+		region_dir = str(meta["region"])
+	if meta.get("layers") is Dictionary:
+		var ly: Dictionary = meta["layers"]
+		layers_dir = str(ly.get("dir", LAYERS))
+		if ly.get("slots") is Dictionary:
+			layer_slots = (ly["slots"] as Dictionary).duplicate()
+	var rmeta: Variant = JSON.parse_string(FileAccess.get_file_as_string(region_dir + "meta.json"))
 	if rmeta is Dictionary:
 		var bp: Array = (rmeta as Dictionary)["box_px"]
 		far_box = [int(bp[0]), int(bp[1])]
 		far_lo = float(((rmeta as Dictionary)["height"] as Dictionary)["lo"])
 		far_hi = float(((rmeta as Dictionary)["height"] as Dictionary)["hi"])
 		far_img = Image.new()
-		if far_img.load(REGION + "height.png") != OK:
+		if far_img.load(region_dir + "height.png") != OK:
 			far_img = null
+		var fd: Variant = (rmeta as Dictionary).get("f32")
+		if fd is Dictionary and FileAccess.file_exists(region_dir + str((fd as Dictionary)["file"])):
+			var sz: Array = (rmeta as Dictionary)["size"]
+			far_w = int(sz[0])
+			far_h = int(sz[1])
+			far_f32 = FileAccess.get_file_as_bytes(region_dir + str((fd as Dictionary)["file"])).to_float32_array()
+			if far_f32.size() != far_w * far_h:
+				far_f32 = PackedFloat32Array()
 	return near.size() == n_near * n_near and mid.size() == n_mid * n_mid
 
 
@@ -98,6 +160,18 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 
 
 func far_at(x: float, z: float) -> float:
+	if not far_f32.is_empty():
+		var fpx: float = site_px.x + x / 2000.0 - float(far_box[0])
+		var fpy: float = site_px.y + z / 2000.0 - float(far_box[1])
+		var fi: int = clampi(int(floor(fpx)), 0, far_w - 2)
+		var fj: int = clampi(int(floor(fpy)), 0, far_h - 2)
+		var ftx: float = clampf(fpx - fi, 0.0, 1.0)
+		var ftz: float = clampf(fpy - fj, 0.0, 1.0)
+		var fa: float = far_f32[fj * far_w + fi]
+		var fb: float = far_f32[fj * far_w + fi + 1]
+		var fc: float = far_f32[(fj + 1) * far_w + fi]
+		var fdd: float = far_f32[(fj + 1) * far_w + fi + 1]
+		return (fa + (fb - fa) * ftx) * (1.0 - ftz) + (fc + (fdd - fc) * ftx) * ftz
 	if far_img == null:
 		return float(meta.get("datum_m", 763.0))
 	var px: float = site_px.x + x / 2000.0 - float(far_box[0])
@@ -134,13 +208,78 @@ func crust_at(x: float, z: float) -> float:
 	return 0.0
 
 
-## the ground's height anywhere: near, then mid, then the region's far land
+## the ground's height anywhere: near, then mid, then the wide ring where the site has one, then the region's far land
 func height_at(x: float, z: float) -> float:
 	if absf(x) < h_near - c_near and absf(z) < h_near - c_near:
 		return _grid(near, n_near, c_near, h_near, x, z)
 	if absf(x) < h_mid - c_mid and absf(z) < h_mid - c_mid:
 		return _grid(mid, n_mid, c_mid, h_mid, x, z)
+	return _wide_at(x, z)
+
+
+func _wide_at(x: float, z: float) -> float:
+	if not wide.is_empty() and absf(x) < h_wide - c_wide and absf(z) < h_wide - c_wide:
+		return _grid(wide, n_wide, c_wide, h_wide, x, z)
 	return far_at(x, z)
+
+
+func _clim_k(a: PackedByteArray, n: int, cell: float, half: float, x: float, z: float) -> int:
+	var stride: int = int(a.size() / (n * n))
+	return (clampi(int(round((z + half) / cell)), 0, n - 1) * n + clampi(int(round((x + half) / cell)), 0, n - 1)) * stride
+
+
+func _clim3(a: PackedByteArray, n: int, cell: float, half: float, x: float, z: float) -> Vector3:
+	var k: int = _clim_k(a, n, cell, half, x, z)
+	return Vector3(a[k] * 16.0, a[k + 1] / 4.0 - 40.0, a[k + 2] / 255.0)
+
+
+## the finest ring's climate cell at a point: [bytes, offset, stride], or [] past the baked rings
+func _clim_cell(x: float, z: float) -> Array:
+	if not near_clim.is_empty() and absf(x) < h_near and absf(z) < h_near:
+		return [near_clim, _clim_k(near_clim, n_near, c_near, h_near, x, z), int(near_clim.size() / (n_near * n_near))]
+	if not mid_clim.is_empty() and absf(x) < h_mid and absf(z) < h_mid:
+		return [mid_clim, _clim_k(mid_clim, n_mid, c_mid, h_mid, x, z), int(mid_clim.size() / (n_mid * n_mid))]
+	if not wide_clim.is_empty() and absf(x) < h_wide and absf(z) < h_wide:
+		return [wide_clim, _clim_k(wide_clim, n_wide, c_wide, h_wide, x, z), int(wide_clim.size() / (n_wide * n_wide))]
+	return []
+
+
+## the rock's bedding at a point: the gradient (gx, gz) of its beds (a bed is y + gx x + gz z = const), from the clim bytes 4
+## and 5 where the site bakes them (five bytes a cell); Vector2.ZERO otherwise
+func bed_at(x: float, z: float) -> Vector2:
+	for g: Array in [[near_clim, n_near, c_near, h_near], [mid_clim, n_mid, c_mid, h_mid], [wide_clim, n_wide, c_wide, h_wide]]:
+		var a: PackedByteArray = g[0]
+		var n: int = g[1]
+		var hf: float = g[3]
+		if a.is_empty() or absf(x) >= hf or absf(z) >= hf or int(a.size() / (n * n)) < 5:
+			continue
+		var k: int = _clim_k(a, n, g[2], hf, x, z)
+		if int(a.size() / (n * n)) >= 10:
+			return Vector2(a.decode_s16(k + 3) / 16000.0, a.decode_s16(k + 5) / 16000.0)
+		return Vector2((a[k + 3] - 128.0) / 72.0, (a[k + 4] - 128.0) / 72.0)
+	return Vector2.ZERO
+
+
+## the climate and the rock at a point (rain mm, mean temperature C at the ground's height, lithology 0..1), nearest cell of
+## the finest ring that has it; Vector3(-1, ...) where the site bakes none
+func clim_at(x: float, z: float) -> Vector3:
+	if not near_clim.is_empty() and absf(x) < h_near and absf(z) < h_near:
+		return _clim3(near_clim, n_near, c_near, h_near, x, z)
+	if not mid_clim.is_empty() and absf(x) < h_mid and absf(z) < h_mid:
+		return _clim3(mid_clim, n_mid, c_mid, h_mid, x, z)
+	if not wide_clim.is_empty() and absf(x) < h_wide and absf(z) < h_wide:
+		return _clim3(wide_clim, n_wide, c_wide, h_wide, x, z)
+	return Vector3(-1.0, 0.0, 0.0)
+
+
+## the laguna whose water covers a point, or {} (its level over the ground there)
+func lake_at(x: float, z: float) -> Dictionary:
+	for L_v: Variant in lakes:
+		var L: Dictionary = L_v
+		var b: Array = L["box"]
+		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]) and height_at(x, z) < float(L["level"]):
+			return L
+	return {}
 
 
 func _nearest_on(line: Array, x: float, z: float) -> Vector2:
@@ -164,8 +303,8 @@ func _nearest_on(line: Array, x: float, z: float) -> Vector2:
 func _layers_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYERS + "layers.json"))
-	var want := {"reg_gravel": "tex_base", "sand_dune": "tex_sand", "slickrock": "tex_rock", "scree": "tex_scree"}
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(layers_dir + "layers.json"))
+	var want := layer_slots.duplicate()
 	if not near_crust.is_empty():
 		want["salt_crust"] = "tex_salt"   # only a site with a crust loads it (Esper's material is unchanged)
 	if doc is Dictionary:
@@ -174,8 +313,8 @@ func _layers_material() -> ShaderMaterial:
 			var slot: String = str(want.get(str(L["name"]), ""))
 			if slot == "":
 				continue
-			var alb := _webp(LAYERS + str(L["albedo"]))
-			var nr := _webp(LAYERS + str(L["normal_rough"]))
+			var alb := _webp(layers_dir + str(L["albedo"]))
+			var nr := _webp(layers_dir + str(L["normal_rough"]))
 			if alb != null:
 				m.set_shader_parameter(slot + "_albedo", alb)
 			if nr != null:
@@ -224,7 +363,8 @@ func _build_ring(parent: Node3D, name: String, sampler: Callable, cell: float, h
 			mi.mesh = mesh
 			mi.material_override = mat_ground
 			# a coarser ring sits a little under a finer one where their edges overlap, so the finer is the one seen
-			mi.position.y = 0.0 if ring_k < 0.25 else (-0.3 if ring_k < 0.75 else -6.0)
+			# (a site's wide ring, ring_k 0.7, sits a little under its mid ring: their 160 m seam band never fights)
+			mi.position.y = 0.0 if ring_k < 0.25 else (-0.3 if ring_k < 0.6 else (-1.2 if ring_k < 0.75 else -6.0))
 			# only the near ring's chunks within 300 m of the town cast (the river banks and the valley walls by it): the sun's
 			# cascades reach 220 m (esper.gd), and a far chunk in them costs a draw for a shadow nobody sees (perf gate, E5)
 			var cc := Vector2((i0 + i1) * 0.5 * cell - half, (j0 + j1) * 0.5 * cell - half)
@@ -241,9 +381,24 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	var N := PackedVector3Array()
 	var C := PackedColorArray()
 	var I := PackedInt32Array()
+	# the climate pass's channels, when the site bakes them: UV (rain / 4080 mm, (temperature + 40) / 63.75), UV2 (lithology);
+	# (-1, -1) past the baked rings (the shader reads the far land's climate off its height)
+	var has_clim: bool = not near_clim.is_empty() or not mid_clim.is_empty() or not wide_clim.is_empty()
+	var adaptive: bool = str((meta.get("mesh", {}) as Dictionary).get("diagonal", "")) == "adaptive"
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var LC := PackedByteArray()
+	var BD := PackedFloat32Array()   # the bedding as floats (an 8-bit gradient steps a bed by tens of metres)
+	var has_lith: bool = has_clim and not litho_palette.is_empty()
 	V.resize(nx * nz)
 	N.resize(nx * nz)
 	C.resize(nx * nz)
+	if has_clim:
+		UV.resize(nx * nz)
+		UV2.resize(nx * nz)
+	if has_lith:
+		LC.resize(nx * nz * 4)
+		BD.resize(nx * nz * 4)
 	var H := PackedFloat32Array()
 	H.resize((nx + 2) * (nz + 2))
 	for jj in range(-1, nz + 1):
@@ -268,6 +423,40 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 			var sand: float = clampf((nrm.y - 0.95) / 0.045, 0.0, 1.0)
 			# alpha: 1 - the salt crust (Esper's 1.0, so its ground is unchanged)
 			C[k] = Color(wet, sand, ring_k, 1.0 - (crust_at(x, z) if ring_k < 0.9 else 0.0))
+			if has_clim:
+				# one lookup a vertex: the finest ring's cell, every field read from it
+				var cc: Array = _clim_cell(x, z)
+				if cc.is_empty():
+					UV[k] = Vector2(-1.0, -1.0)
+					UV2[k] = Vector2(0.0, 0.0)
+					if has_lith:
+						BD[k * 4 + 3] = 1.0
+					continue
+				var a: PackedByteArray = cc[0]
+				var ck: int = cc[1]
+				var stride: int = cc[2]
+				var lit: float = a[ck + 2] / 255.0
+				UV[k] = Vector2(a[ck] * 16.0 / 4080.0, a[ck + 1] / 4.0 / 63.75)
+				UV2[k] = Vector2(lit, 0.0)
+				if has_lith:
+					if stride >= 8:
+						var o: int = 7 if stride >= 10 else 5
+						LC[k * 4] = a[ck + o]
+						LC[k * 4 + 1] = a[ck + o + 1]
+						LC[k * 4 + 2] = a[ck + o + 2]
+					else:
+						var lc: Color = _litho_colour(lit)
+						LC[k * 4] = int(clampf(lc.r, 0.0, 1.0) * 255.0)
+						LC[k * 4 + 1] = int(clampf(lc.g, 0.0, 1.0) * 255.0)
+						LC[k * 4 + 2] = int(clampf(lc.b, 0.0, 1.0) * 255.0)
+					LC[k * 4 + 3] = 255
+					if stride >= 10:
+						BD[k * 4] = a.decode_s16(ck + 3) / 16000.0
+						BD[k * 4 + 1] = a.decode_s16(ck + 5) / 16000.0
+					elif stride >= 5:
+						BD[k * 4] = (a[ck + 3] - 128.0) / 72.0
+						BD[k * 4 + 1] = (a[ck + 4] - 128.0) / 72.0
+					BD[k * 4 + 3] = 1.0
 	for jj in range(nz - 1):
 		for ii in range(nx - 1):
 			var xa: float = -half + (i0 + ii) * cell
@@ -278,7 +467,12 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 			var b: int = a + 1
 			var c: int = a + nx
 			var d: int = c + 1
-			I.append_array([a, b, c, b, d, c])
+			# an ADAPTIVE diagonal (ground.json mesh.diagonal "adaptive"): the quad split along its flatter diagonal, which on a
+			# cliff is the one along the contour, so the face is not a sawtooth of triangles and a bed cut across it runs straight
+			if adaptive and absf(V[b].y - V[c].y) > absf(V[a].y - V[d].y):
+				I.append_array([a, b, d, a, d, c])
+			else:
+				I.append_array([a, b, c, b, d, c])
 	if I.is_empty():
 		return null
 	# the skirt: every edge vertex of the chunk duplicated 8 m down (closes the seam with a coarser or finer ring)
@@ -288,9 +482,15 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 		arr0[Mesh.ARRAY_VERTEX] = V
 		arr0[Mesh.ARRAY_NORMAL] = N
 		arr0[Mesh.ARRAY_COLOR] = C
+		if has_clim:
+			arr0[Mesh.ARRAY_TEX_UV] = UV
+			arr0[Mesh.ARRAY_TEX_UV2] = UV2
+		if has_lith:
+			arr0[Mesh.ARRAY_CUSTOM0] = LC
+			arr0[Mesh.ARRAY_CUSTOM1] = BD
 		arr0[Mesh.ARRAY_INDEX] = I
 		var m0 := ArrayMesh.new()
-		m0.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr0)
+		m0.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr0, [], {}, _custom_flags(has_lith))
 		stats["ground_tris"] += I.size() / 3
 		return m0
 	var base: int = V.size()
@@ -307,6 +507,12 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 		V.append(V[e] - Vector3(0, 8.0, 0))
 		N.append(N[e])
 		C.append(C[e])
+		if has_clim:
+			UV.append(UV[e])
+			UV2.append(UV2[e])
+		if has_lith:
+			LC.append_array(LC.slice(e * 4, e * 4 + 4))
+			BD.append_array(BD.slice(e * 4, e * 4 + 4))
 	for k in range(edge.size()):
 		var t0: int = edge[k]
 		var t1: int = edge[(k + 1) % edge.size()]
@@ -318,11 +524,97 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	arr[Mesh.ARRAY_VERTEX] = V
 	arr[Mesh.ARRAY_NORMAL] = N
 	arr[Mesh.ARRAY_COLOR] = C
+	if has_clim:
+		arr[Mesh.ARRAY_TEX_UV] = UV
+		arr[Mesh.ARRAY_TEX_UV2] = UV2
+	if has_lith:
+		arr[Mesh.ARRAY_CUSTOM0] = LC
+		arr[Mesh.ARRAY_CUSTOM1] = BD
 	arr[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, _custom_flags(has_lith))
 	stats["ground_tris"] += I.size() / 3
 	return m
+
+
+## the rock's colour at a point: the bake's own (clim bytes 6-8, blurred over the blocks' contacts) where it has eight bytes a
+## cell, else the palette's for the lithology byte; alpha 0 past the baked rings
+func rock_colour_at(x: float, z: float, cl: Vector3) -> Color:
+	if cl.x < 0.0:
+		return Color(0, 0, 0, 0)
+	for g: Array in [[near_clim, n_near, c_near, h_near], [mid_clim, n_mid, c_mid, h_mid], [wide_clim, n_wide, c_wide, h_wide]]:
+		var a: PackedByteArray = g[0]
+		var n: int = g[1]
+		var hf: float = g[3]
+		if a.is_empty() or absf(x) >= hf or absf(z) >= hf:
+			continue
+		var stride: int = int(a.size() / (n * n))
+		if stride < 8:
+			break
+		var k: int = _clim_k(a, n, g[2], hf, x, z)
+		var o: int = 7 if stride >= 10 else 5
+		return Color(a[k + o] / 255.0, a[k + o + 1] / 255.0, a[k + o + 2] / 255.0, 1.0)
+	return _litho_colour(cl.z)
+
+
+## CUSTOM0 (the rock's colour, RGBA8) and CUSTOM1 (its bedding, RGBA float), when the site has them
+func _custom_flags(on: bool) -> int:
+	if not on:
+		return 0
+	return (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+
+
+## a lithology byte's colour from the site's palette (the first entry whose u_max it is under); u < 0: none (alpha 0)
+func _litho_colour(u: float) -> Color:
+	if u < 0.0 or litho_palette.is_empty():
+		return Color(0, 0, 0, 0)
+	for e_v: Variant in litho_palette:
+		var e: Array = e_v
+		if u < float(e[0]):
+			return Color(float(e[1]), float(e[2]), float(e[3]), 1.0)
+	var l: Array = litho_palette[litho_palette.size() - 1]
+	return Color(float(l[1]), float(l[2]), float(l[3]), 1.0)
+
+
+## a laguna: still water (shaders/water_still.gdshader, core/water's still kind) at its level over its box; the ground above
+## the level hides the rest, so the shore is the ground's own contour
+func _lake(parent: Node3D, L: Dictionary) -> void:
+	var b: Array = L["box"]
+	var w: float = float(b[2]) - float(b[0])
+	var d: float = float(b[3]) - float(b[1])
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(w, d)
+	pm.subdivide_width = int(clampf(w / 24.0, 1.0, 64.0))
+	pm.subdivide_depth = int(clampf(d / 24.0, 1.0, 64.0))
+	var mat := ShaderMaterial.new()
+	mat.shader = STILL_SHADER
+	mat.set_shader_parameter("colour", lake_colour)
+	mat.set_shader_parameter("roughness", 0.05)
+	var mi := MeshInstance3D.new()
+	mi.name = str(L.get("id", "Laguna"))
+	mi.mesh = pm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3((float(b[0]) + float(b[2])) * 0.5, float(L["level"]), (float(b[1]) + float(b[3])) * 0.5)
+	parent.add_child(mi)
+	stats["lakes"] = int(stats.get("lakes", 0)) + 1
+
+
+## a ring's heights for its collision, its samples more than two of its cells inside the finer ring's square (inner_half) sunk 90 m
+func _sunk(a: PackedFloat32Array, n: int, cell: float, half: float, inner_half: float) -> PackedFloat32Array:
+	var out := a.duplicate()
+	var lim := inner_half - 2.0 * cell
+	if lim <= 0.0:
+		return out
+	for j in range(n):
+		var z := -half + j * cell
+		if absf(z) >= lim:
+			continue
+		for i in range(n):
+			var x := -half + i * cell
+			if absf(x) < lim:
+				out[j * n + i] = a[j * n + i] - 90.0
+	return out
 
 
 func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int, cell: float) -> void:
@@ -343,6 +635,52 @@ func _heightmap_body(parent: Node3D, name: String, a: PackedFloat32Array, n: int
 	cs.scale = Vector3(cell, cell, cell)
 	body.add_child(cs)
 	parent.add_child(body)
+
+
+func _heightmap_sub(parent: Node3D, sub_name: String, a: PackedFloat32Array, n: int, cell: float, half: float, i0: int, i1: int, j0: int, j1: int) -> void:
+	var w := i1 - i0 + 1
+	var d := j1 - j0 + 1
+	if w < 2 or d < 2:
+		return
+	var scaled := PackedFloat32Array()
+	scaled.resize(w * d)
+	for dj in range(d):
+		var src_row := (j0 + dj) * n + i0
+		var dst_row := dj * w
+		for di in range(w):
+			scaled[dst_row + di] = a[src_row + di] / cell
+	var body := StaticBody3D.new()
+	body.name = sub_name
+	body.position = Vector3(-half + float(i0 + i1) * 0.5 * cell, 0.0, -half + float(j0 + j1) * 0.5 * cell)
+	var cs := CollisionShape3D.new()
+	var hm := HeightMapShape3D.new()
+	hm.map_width = w
+	hm.map_depth = d
+	hm.map_data = scaled
+	cs.shape = hm
+	cs.scale = Vector3(cell, cell, cell)
+	body.add_child(cs)
+	parent.add_child(body)
+
+
+func _near_collision(near_body: Node3D) -> void:
+	var holes: Array = meta.get("holes", []) as Array
+	if holes.is_empty():
+		_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
+		return
+	var H: Dictionary = holes[0]
+	var hx := float(H.get("x", 0.0))
+	var hz := float(H.get("z", 0.0))
+	var hr := float(H.get("r", 8.0))
+	var pad := hr + c_near
+	var i0 := clampi(int(floor((hx - pad + h_near) / c_near)), 1, n_near - 2)
+	var i1 := clampi(int(ceil((hx + pad + h_near) / c_near)), 1, n_near - 2)
+	var j0 := clampi(int(floor((hz - pad + h_near) / c_near)), 1, n_near - 2)
+	var j1 := clampi(int(ceil((hz + pad + h_near) / c_near)), 1, n_near - 2)
+	_heightmap_sub(near_body, "NearHeightMap_N", near, n_near, c_near, h_near, 0, n_near - 1, 0, j0)
+	_heightmap_sub(near_body, "NearHeightMap_S", near, n_near, c_near, h_near, 0, n_near - 1, j1, n_near - 1)
+	_heightmap_sub(near_body, "NearHeightMap_W", near, n_near, c_near, h_near, 0, i0, j0, j1)
+	_heightmap_sub(near_body, "NearHeightMap_E", near, n_near, c_near, h_near, i1, n_near - 1, j0, j1)
 
 
 ## a flowing ribbon along a polyline of [x, z, level]: `width` across, its surface `lift` over the line's level, CUSTOM0 the
@@ -399,15 +737,34 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
 	_build_ring(terrain_root, "Near", Callable(self, "_near_at"), c_near, h_near, 0.0, 0.0)
 	_build_ring(terrain_root, "Mid", Callable(self, "_mid_at"), c_mid, h_mid, h_near - c_mid, 0.5)
-	_build_ring(terrain_root, "Far", Callable(self, "far_at"), 2000.0, FAR_HALF_KM * 1000.0, h_mid - 2000.0, 1.0)
+	if not wide.is_empty():
+		_build_ring(terrain_root, "Wide", Callable(self, "_wide_at"), c_wide, h_wide, h_mid - c_wide, 0.7)
+	_build_ring(terrain_root, "Far", Callable(self, "far_at"), 2000.0, FAR_HALF_KM * 1000.0, (h_wide if not wide.is_empty() else h_mid) - 2000.0, 1.0)
 	# collision: the near and the mid rings (the far land is out of reach)
 	var near_body := Node3D.new()
 	near_body.name = "GroundCollision"
 	terrain_root.add_child(near_body)
-	_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
-	_heightmap_body(near_body, "MidHeightMap", mid, n_mid, c_mid)
-	# the mid map sits under the near one where both cover: lower it a hand so the near map is the one walked on
+	_near_collision(near_body)
+	# a coarser map under a finer one: its coarse cells span the finer ground's hummocks, so lowered by only a hand it still stands
+	# over the ground where the ground dips (a ceiling the walker cannot leave: Guari's hamlets 6 km out, G6c). So its samples
+	# well inside the finer map's square sink 60 m; its band at the finer map's edge stays (a hand under, as before), so the two
+	# meet where the finer one ends
+	_heightmap_body(near_body, "MidHeightMap", _sunk(mid, n_mid, c_mid, h_mid, h_near), n_mid, c_mid)
 	(near_body.get_node("MidHeightMap") as Node3D).position.y = -0.35
+	if not wide.is_empty():
+		_heightmap_body(near_body, "WideHeightMap", _sunk(wide, n_wide, c_wide, h_wide, h_mid), n_wide, c_wide)
+		(near_body.get_node("WideHeightMap") as Node3D).position.y = -0.7
+	for L_v: Variant in lakes:
+		_lake(water_root, L_v as Dictionary)
+	# a site's streams (ground.json streams_lines: [{id, w, pts: [[x, z, y]...]}]): water ribbons on the flow shader, a hand
+	# over the ground's own height along each (the near ring's where it reaches, else the mid's)
+	for S_v: Variant in (meta.get("streams_lines", []) as Array):
+		var S: Dictionary = S_v
+		var line: Array = []
+		for p_v: Variant in (S["pts"] as Array):
+			var p: Array = p_v
+			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
+		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), 0.14, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
 	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across), where the site has them
 	if not river.is_empty():
 		var riv_line: Array = []
@@ -426,4 +783,4 @@ func _near_at(x: float, z: float) -> float:
 func _mid_at(x: float, z: float) -> float:
 	if absf(x) <= h_mid and absf(z) <= h_mid:
 		return _grid(mid, n_mid, c_mid, h_mid, x, z)
-	return far_at(x, z)
+	return _wide_at(x, z)

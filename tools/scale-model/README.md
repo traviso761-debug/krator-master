@@ -1617,6 +1617,43 @@ owner, 2026-11-29: "we can move esper by its river". The survey is `openworld/ca
 - test_smodel's SE Tharn check follows edit 37, which retuned that crater as the Old Ice-Bowl (floor 5,100 m; it was
   the 6,910 m tarn).
 
+## 5.1 edit 43 (2026-11-30): the eastern highlands' peoples (key 5.1e42)
+
+The owner approved these on 2026-11-30 in the Tiguantin session (`biomes/ehighlands/PLAN-PLATEAU.md` section 6,
+`kits/guari/PLAN.md`, `kits/hill-talei/PLAN.md`, on `claude/tiguantin-ehighlands`). `edit_543_ehighlands.py` changes
+records only, no raster. Every name except Guari and the town names from `core/simulation/PROPOSAL-GUARI-TALOVOLCI.md` is
+still a proposal the owner may change.
+- **Tiguantin Viejo** (`sguariviejo1`, town, ~1,200 people) is pinned in the cloud forest at 1093,860: 2,682 m, Cfa,
+  4,000 mm. The owner said "Move viejo to cloud forest". Its old spot, 1138,858, reads 4,616 m ET, which did not match
+  the cloud-forest station built for it.
+- **`tube_lesser_06`** now runs from the Lesser Throne's vent (1130,854) over the western rim and down the wet face to
+  Viejo: 8 points, ~77 km (it used to run 38 km east to 1151,865). It is 15 x 10 m as before. The rim at ~1105,860
+  stands about 270 m above the trough inside it, so the tube lies about 330 m deep there. `cav_monks_archive` moves to
+  Viejo, with a 16 m skylight.
+- **Pins** (`SETT_ADDED 5.1e42`):
+  - The Guari towns Qoripata, Umapampa, Kallpamarca and Chakipunku.
+  - The Apu's white-clay pits (outpost) on the old Viejo spot, ~4,430 m: kaolin from the Throne's altered tuff.
+  - The Apu's high shrine (outpost) on the 6,552 m summit at 1119,735.
+  - The Hill Talei's places, named by their tongue's drift rules (`tools/names/talei.py` on the Tiguantin branch;
+    they call themselves the Ausari, and "Hill Talei" is the Izani name, kept for the region):
+    - Airuna, "the iron", their town.
+    - Three market villages: Samarfera (the summer fair), Nurzkeita (the north gate) and Uintarfera (the winter fair).
+    - Furtxa, "the forge", the iron works (village).
+    - Tumak, "the tombs", a necropolis (ruin).
+  - There is no works, shrine or necropolis pin type, so these take the nearest existing one. Kaolin is not a
+    `kits/resources` node kind either.
+- `s5p5j083tj` is named **Guari**, a town of ~8,400 (`SETT_MOVED 5.1e42`).
+- **The Hill Talei region** (`rhilltalei01`, political, `regMerged 5.1e42`) is traced from the ground. It takes the e
+  highlands' cells over 1,500 m that lie south of a ragged line at y ~941, east of a ragged line at x ~1021, and outside
+  Tiguantin. That comes to 36 points and ~26,500 km². Its east and south edges follow the e highlands polygon. Eidolon,
+  Talia, Esper and Guari stay outside it.
+- test_smodel section 34 checks all of the above.
+- Owed downstream:
+  - The station builds that read the tube (`biomes/ehighlands` station 3, station 7 and `shared/45t-host-tube.js`, and
+    `biomes/nhighlands/stations/tiguantin`) belong to the Tiguantin session.
+  - `openworld/pinnacle/data/region.json` names `tube_lesser_06`, so it needs a re-cut on the integration line.
+  - The geology, lodes and resource-ledger re-bakes that follow a pin change (see the queue's notes) also run there.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

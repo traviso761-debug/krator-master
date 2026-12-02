@@ -1,0 +1,115 @@
+{
+ "build": "hill-talei",
+ "note": "The Hill Talei kit's adapter onto the material library (kits/hill-talei/PLAN.md section 4; biomes/ehighlands/PLAN-PLATEAU.md G2). Read by the Godot-native builders (godot/hill_talei/ht_materials.gd) as world-metre PBR: scale is metres per tile. drystone the baserri's walls, slab the stone-slab roofs and the nuraghe's corbelled courses, cyclopean the towers' great blocks, tombrock the painted cliffs' sandstone, ashlar the carved doorways and the altar's base, timber a grey detail map (keep 0) the builders paint terracotta and black (the sanctuary's painted wood: they have no clay), thatch the lesser roofs, flags the market square. Run python3 tools/textures/pack.py kits/hill-talei after any change.",
+ "size": 512,
+ "families": {
+  "drystone": {
+   "lib": "rock.old_stone_wall",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "slab": {
+   "lib": "stone.corbel.slab",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "cyclopean": {
+   "lib": "rock.large_sandstone_blocks",
+   "scale": [
+    4.4,
+    4.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "tombrock": {
+   "lib": "rock.sandstone.bedded.red",
+   "scale": [
+    10.0,
+    10.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "ashlar": {
+   "lib": "stone.sandstone.ashlar",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  },
+  "timber": {
+   "lib": "wood.painted",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   },
+   "normalScale": 0.8
+  },
+  "beam": {
+   "lib": "wood.beam",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.8
+  },
+  "thatch": {
+   "lib": "roof.thatch",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "flags": {
+   "lib": "paving.flagstone",
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  }
+ }
+}

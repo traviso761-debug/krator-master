@@ -1,0 +1,313 @@
+{
+ "tongue": "Qori",
+ "source": "tools/names/qori.py",
+ "names": [
+  {
+   "name": "Qori",
+   "gloss": "the quarry (the people, the tongue, the capital)",
+   "from": [
+    "kwori"
+   ]
+  },
+  {
+   "name": "Qoripata",
+   "gloss": "the quarry path (the silver town)",
+   "from": [
+    "kwori",
+    "path"
+   ]
+  },
+  {
+   "name": "Umapampa",
+   "gloss": "home pump (the herders' town on the puna)",
+   "from": [
+    "houm",
+    "pamp"
+   ]
+  },
+  {
+   "name": "Marka",
+   "gloss": "the market",
+   "from": [
+    "maarkit"
+   ]
+  },
+  {
+   "name": "Mawntin",
+   "gloss": "the mountain",
+   "from": [
+    "mauntin"
+   ]
+  },
+  {
+   "name": "Aymawntin",
+   "gloss": "the high mountain (the Apu)",
+   "from": [
+    "hai",
+    "mauntin"
+   ]
+  },
+  {
+   "name": "Awla",
+   "gloss": "the owl",
+   "from": [
+    "aul"
+   ]
+  },
+  {
+   "name": "Nutarana",
+   "gloss": "the knot-runner (who carries the khipus)",
+   "from": [
+    "not",
+    "ranar"
+   ]
+  },
+  {
+   "name": "Nus",
+   "gloss": "the knots (a khipu, a message)",
+   "from": [
+    "nots"
+   ]
+  },
+  {
+   "name": "Talatark",
+   "gloss": "the double dark",
+   "from": [
+    "dabl",
+    "daark"
+   ]
+  },
+  {
+   "name": "Tunays",
+   "gloss": "the two nights",
+   "from": [
+    "tuu",
+    "naits"
+   ]
+  },
+  {
+   "name": "Waytaki",
+   "gloss": "white clay",
+   "from": [
+    "wait",
+    "klei"
+   ]
+  },
+  {
+   "name": "Qolta",
+   "gloss": "the gold",
+   "from": [
+    "gould"
+   ]
+  },
+  {
+   "name": "Silwa",
+   "gloss": "the silver",
+   "from": [
+    "silvar"
+   ]
+  },
+  {
+   "name": "Swa",
+   "gloss": "the sweat",
+   "from": [
+    "swet"
+   ]
+  },
+  {
+   "name": "Lama",
+   "gloss": "the llama",
+   "from": [
+    "laama"
+   ]
+  },
+  {
+   "name": "Arta",
+   "gloss": "the herd",
+   "from": [
+    "herd"
+   ]
+  },
+  {
+   "name": "Taras",
+   "gloss": "the terrace",
+   "from": [
+    "teras"
+   ]
+  },
+  {
+   "name": "Pancha",
+   "gloss": "the bench (a lineage, a province)",
+   "from": [
+    "bench"
+   ]
+  },
+  {
+   "name": "Panchalurta",
+   "gloss": "the bench-lord",
+   "from": [
+    "bench",
+    "loord"
+   ]
+  },
+  {
+   "name": "Kapa",
+   "gloss": "the club",
+   "from": [
+    "klab"
+   ]
+  },
+  {
+   "name": "Silta",
+   "gloss": "the shield",
+   "from": [
+    "shiild"
+   ]
+  },
+  {
+   "name": "Qorta",
+   "gloss": "the gourd",
+   "from": [
+    "goord"
+   ]
+  },
+  {
+   "name": "Anichar",
+   "gloss": "the honey jar",
+   "from": [
+    "hani",
+    "jaar"
+   ]
+  },
+  {
+   "name": "Papurma",
+   "gloss": "the platform",
+   "from": [
+    "platform"
+   ]
+  },
+  {
+   "name": "Rampa",
+   "gloss": "the ramp",
+   "from": [
+    "ramp"
+   ]
+  },
+  {
+   "name": "Pusta",
+   "gloss": "the frost",
+   "from": [
+    "frost"
+   ]
+  },
+  {
+   "name": "Kawta",
+   "gloss": "the cloud",
+   "from": [
+    "klaud"
+   ]
+  },
+  {
+   "name": "Rin",
+   "gloss": "the rain",
+   "from": [
+    "rein"
+   ]
+  },
+  {
+   "name": "Tunaws",
+   "gloss": "the stone house",
+   "from": [
+    "stoun",
+    "haus"
+   ]
+  },
+  {
+   "name": "Raqota",
+   "gloss": "the red cloth",
+   "from": [
+    "red",
+    "kloth"
+   ]
+  },
+  {
+   "name": "Aymatu",
+   "gloss": "the high meadow",
+   "from": [
+    "hai",
+    "medou"
+   ]
+  },
+  {
+   "name": "Qoltapin",
+   "gloss": "the cold spring",
+   "from": [
+    "kould",
+    "spring"
+   ]
+  },
+  {
+   "name": "Putapilta",
+   "gloss": "the broad field",
+   "from": [
+    "brood",
+    "fiild"
+   ]
+  },
+  {
+   "name": "Pakruk",
+   "gloss": "the black rock",
+   "from": [
+    "blak",
+    "rok"
+   ]
+  },
+  {
+   "name": "Lik",
+   "gloss": "the lake",
+   "from": [
+    "leik"
+   ]
+  },
+  {
+   "name": "Paruta",
+   "gloss": "the far road",
+   "from": [
+    "faar",
+    "roud"
+   ]
+  },
+  {
+   "name": "Ultawula",
+   "gloss": "the old wall",
+   "from": [
+    "ould",
+    "wool"
+   ]
+  },
+  {
+   "name": "Paytasan",
+   "gloss": "the bright sun",
+   "from": [
+    "brait",
+    "san"
+   ]
+  },
+  {
+   "name": "Munsatu",
+   "gloss": "the moon's shadow",
+   "from": [
+    "muunz",
+    "shadou"
+   ]
+  },
+  {
+   "name": "Qonturnasta",
+   "gloss": "the condor's nest",
+   "from": [
+    "kondor",
+    "nest"
+   ]
+  }
+ ]
+}

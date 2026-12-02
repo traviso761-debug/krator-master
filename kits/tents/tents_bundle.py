@@ -112,7 +112,7 @@ function tnkProto(key, o) {
   svOpenFlush(G);
   var p = tnParse(key);
   G.userData = { key: key, v: v, tris: Math.round(GSTAT.tris), w: d.w, d: d.d, h: d.h,
-    dress: tnDress(o.dress).key, role: o.role || tnRoleOf(p.form, p.size) };
+    dress: tnDress(o.dress).key, role: o.role || (p ? tnRoleOf(p.form, p.size) : (d.tags && d.tags.role) || 'supply') };
   return G;
 }
 

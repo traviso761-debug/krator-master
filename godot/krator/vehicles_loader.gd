@@ -21,6 +21,9 @@ var protos := {}         # "<colId>:<pieceKey>#<v>" -> { "surfaces": Array, "met
 ## optional: "<colId>:<pieceKey>#<v>" -> true. When set, ensure_collection prepares only these prototypes (the bevel bake
 ## is the costly part of a 450-piece pack); empty, every prototype as before (Esper's interiors take 20 of catalog-props)
 var only_protos := {}
+## the library surfaces' crease bevel (KratorKmat.bake_crease_uv2: a CPU pass on every surface); a caller whose pieces are
+## organic (godot/guari/gu_fauna.gd: animals) turns it off, as the bevel draws no edge on a body and the bake is the load's cost
+var bevel := true
 
 
 func _init(p_data_dir := "res://data/vehicles") -> void:
@@ -151,7 +154,7 @@ func ensure_collection(col_id: String) -> bool:
 				var non_struct := bool(s_meta.get("nonStructural", false))
 				var skip_bevel := is_glass or is_emissive or is_foam or non_struct
 
-				if not skip_bevel and mat is ShaderMaterial:
+				if bevel and not skip_bevel and mat is ShaderMaterial:
 					var sm := mat as ShaderMaterial
 					if KratorKmat.is_lib(sm.shader) and sm.shader != KratorKmat.LIB_CUTOUT:
 						if KratorKmat.bake_crease_uv2(arrays):

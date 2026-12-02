@@ -10,6 +10,8 @@ var stand_mode := "open"
 var tree_guild := "broadleaf"
 var grass_density := 0.5
 var understory_density := 0.5
+# the landform pass's outcrop multiplier (krator/biome_testbed_landforms.gd); a station may set it (ehighlands: its pages draw no crags)
+var outcrop_density := 1.0
 var landform_kind := "tor"
 var grass_tint := Vector3(0.36, 0.54, 0.26)
 
@@ -49,6 +51,7 @@ func setup(biome_rec: Dictionary, station_rec: Dictionary, world_root: Node3D, w
 	tree_guild = str(station_rec.get("tree_guild", "broadleaf"))
 	grass_density = float(station_rec.get("grass_density", 0.5))
 	understory_density = float(station_rec.get("understory_density", 0.5))
+	outcrop_density = float(station_rec.get("outcrop_density", 1.0))
 	landform_kind = str(station_rec.get("landform", "tor"))
 
 	var sky_p: Dictionary = biome_rec.get("sky_preset", {}) if biome_rec.get("sky_preset") is Dictionary else {}

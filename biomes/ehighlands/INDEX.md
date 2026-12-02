@@ -4,7 +4,7 @@
 
 Docs: `BIOME-API.md`, `KNOWN_ISSUES.md`, `NOTES.md`, `PLAN-STATIONS.md`, `PORT.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/ehighlands-face.html`, `dist/ehighlands-lesser.html`, `dist/ehighlands-mixed.html`, `dist/ehighlands-montane.html`, `dist/ehighlands-treeline.html`, `dist/ehighlands.html`
+Built output (never open it; edit `src/` and rebuild): `dist/ehighlands-face.html`, `dist/ehighlands-lesser.html`, `dist/ehighlands-mixed.html`, `dist/ehighlands-montane.html`, `dist/ehighlands-tiguantin.html`, `dist/ehighlands-treeline.html`, `dist/ehighlands.html`
 
 Build: `cd biomes/ehighlands && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -58,4 +58,5 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 | lesser | 46-host-land.js, 96-host-views.js | 14 |
 | mixed | 46-host-land.js, 96-host-views.js | 6 |
 | montane | 46-host-land.js, 96-host-views.js | 6 |
+| tiguantin | 46-host-land.js, 88k-host-station-kin.js, 89a-host-atmos.js, 89zt-host-tiguantin.js, 89zu-host-cisterns.js, 96-host-views.js, 98z-host-floor.js | 70 |
 | treeline | 46-host-land.js, 96-host-views.js | 6 |

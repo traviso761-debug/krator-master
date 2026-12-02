@@ -50,6 +50,14 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 
 	var n_outcrops := 0
 	var n_boulders := 0
+	# a sampler may tune the outcrops (godot/guari/gu_sampler.gd: the megabreccia's clasts, blocky and sparse): outcrop_density,
+	# outcrop_height, outcrop_width, multipliers; the testbed's sampler takes outcrop_density from the station (default 1), a sampler without one keeps 1
+	var od: Variant = sampler.get("outcrop_density")
+	var oh: Variant = sampler.get("outcrop_height")
+	var ow: Variant = sampler.get("outcrop_width")
+	var o_dens: float = float(od) if od != null else 1.0
+	var o_h: float = float(oh) if oh != null else 1.0
+	var o_w: float = float(ow) if ow != null else 1.0
 
 	# 1. Major & Medium Landform Outcrops (18..980 m from station center — adds foreground crags + mid-ground horizon relief!)
 	var out_step := 34.0
@@ -78,14 +86,15 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var p_out := 0.11 + 0.34 * sl + 0.14 * smoothstep(0.52, 0.85, ridge_n)
 			if dist > 250.0:
 				p_out *= 1.35 # Enrich far_terrain transition zone
+			p_out *= o_dens
 			if SamplerScript.hash01(i, j, 2137) > p_out:
 				continue
 
 			var u_sz := SamplerScript.hash01(i, j, 2179)
 			var yaw := SamplerScript.hash01(i, j, 2213) * TAU
 			var key := _pick_outcrop_key(bid, lkind, SamplerScript.hash01(i, j, 2251))
-			var sxz := lerpf(2.8, 7.6, u_sz) * (1.35 if dist > 260.0 else 1.0)
-			var sy := lerpf(3.4, 12.5, u_sz) * (1.45 if dist > 260.0 else 1.0)
+			var sxz := lerpf(2.8, 7.6, u_sz) * (1.35 if dist > 260.0 else 1.0) * o_w
+			var sy := lerpf(3.4, 12.5, u_sz) * (1.45 if dist > 260.0 else 1.0) * o_h
 			if key in ["sinter_bench", "mesa_rib"]:
 				sxz *= 1.45
 				sy *= 0.52

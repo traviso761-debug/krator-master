@@ -36,6 +36,7 @@ function geo(g){
  out.position = P(A(g.attributes.position, 3));
  if (g.attributes.normal) out.normal = P(A(g.attributes.normal, 3));
  if (g.attributes.uv) out.uv = P(A(g.attributes.uv, 2));
+ if (g.attributes.color) out.color = P(A(g.attributes.color, g.attributes.color.itemSize || 3));
  if (g.index) { const I = g.index.array; out.index = P(I instanceof Uint16Array || I instanceof Uint32Array ? I.slice() : Uint32Array.from(I)); }
  return out;
 }

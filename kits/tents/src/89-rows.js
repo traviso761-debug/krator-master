@@ -19,5 +19,8 @@ const FAMILIES=[
  {name:'Every role (generic dress, core/camp mapping)',keys:TN_ROLE_ROW},
  {name:'One tent in every dress',keys:TN_DRESS_ORDER.map(d=>tnSite('tn-bell-m','family',d))},
  {name:'A nomad band (KCAMP ring)',keys:['tn-camp-band']},
- {name:'A caravan halt (KCAMP laager)',keys:['tn-camp-halt']}
+ {name:'A caravan halt (KCAMP laager)',keys:['tn-camp-halt']},
+ {name:'Hill Talei (Ausari) herder ridge tents and struck pony load',keys:[tnSite('tn-ridge-m','family','hill-talei'),
+  tnSite('tn-ridge-l','workshop','hill-talei','smith'),{key:'tn-struck-pony-load',o:{v:0,dress:'hill-talei',world:0,cell:1,index:TN_SITE_N++,
+   tags:{culture:'hill-talei',types:['infrastructure'],role:'supply',style:'pack-load',wealth:'middle',job:'warehousing'}}}]}
 ];

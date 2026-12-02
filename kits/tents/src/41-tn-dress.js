@@ -93,7 +93,12 @@ const TN_DRESS={
   cover:{key:'tarp',cols:[0x424a52,0x54483c,0x363c42]},alt:[0xd08824,0x8a2c24],pattern:'panels',band:'patFelt',lining:null,valance:null,
   pole:{key:'scrapm',col:0x6e6a62},finial:{kind:'spear',key:'iron',col:0x8a8880},
   emblem:'horns',field:'#363c42',ink:'#d8a038',ink2:'#8a2c24',door:'roll',rope:0x6e5c44,stake:{key:'iron',col:0x4a4440},floor:{key:'rug',col:0x5a4a3a},
-  wear:{new:0,worn:3,patched:2,ragged:1}}
+  wear:{new:0,worn:3,patched:2,ragged:1}},
+ 'hill-talei':{name:'Hill Talei (Ausari boiled felt and stitched ox-hide)',culture:'hill-talei',furn:'hill-talei',
+  cover:{key:'felt',cols:[0xe3dac6,0xd6ccb6,0xebe3d1]},alt:[0x9e3322,0x272320],roof:{key:'hide',cols:[0x7d5436,0x6b472c]},pattern:'border',band:'patFelt',lining:null,
+  valance:{cols:[0x9e3322,0x476339],tassels:0xe2b43c},pole:{key:'carved',col:0x6b472c},finial:{kind:'horns',key:'iron',col:0x3b3835},
+  emblem:'sun',field:'#9e3322',ink:'#e7dec9',ink2:'#272320',door:'flap',rope:0xa68e63,stake:{key:'iron',col:0x3b3835},floor:{key:'rug',col:0x4d6b3c},
+  wear:{new:1,worn:3,patched:1,ragged:0}}
 };
 for(const k in TN_DRESS)TN_DRESS[k].key=k;
 /* culture keys (core/tags, the catalog, core/sockets packs, core/camp) that name a preset */
@@ -102,9 +107,10 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  'post-apoc':'postapoc',scrap:'postapoc',screamer:'postapoc','beast-riders':'beast-rider',beastriders:'beast-rider',lizardmen:'beast-rider',
  izani:'iziz',talia:'iziz',pylon:'iziz',eternians:'eternian',sultanate:'xanadu',
  'jim-jam':'jimjam','free-clans':'freeclans',freeland:'freeclans',ardent:'freeclans',sahelian:'yuni',geomancer:'yuni',order:'yuni',
- 'kimr-clan':'kimr',dalabites:'dalab','dalab-theocracy':'dalab',fellgang:'fellgangs','fell-gangs':'fellgangs',traveller:'fellgangs',slevart:'fellgangs'};
+ 'kimr-clan':'kimr',dalabites:'dalab','dalab-theocracy':'dalab',fellgang:'fellgangs','fell-gangs':'fellgangs',traveller:'fellgangs',slevart:'fellgangs',
+ ausari:'hill-talei',hill_talei:'hill-talei',hilltalei:'hill-talei'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

@@ -8,6 +8,8 @@ is the kit as built, on the wall's **dry** side; **station 2** is new, the **wet
 also make a caldera/mountain station for lesser throne; feel free to pick appropriate sites from the world model"). The sites were
 picked from scale model 5.1 by this session (E0's survey); the polygon renames in section 0 are still the owner's to make. What was
 built, and where it departs from the plan below, is the section "Built" at the end.
+**2026-11-29: station 7, the Tiguantin cloud-terraces**, moved here from nhighlands (its site is on the Lesser Throne, in this polygon): the
+section "Station 7" at the end.
 
 ## 0. The polygons
 
@@ -141,3 +143,38 @@ stretched toward the giant) are the point of the treeline. The broadleaf is spec
 thrown out toward the giant). Textures from the library: `card.spruce`, `bark.spruce`, `ground.needles`, `card.broadleaf`,
 `bark.birch.lichen`; no prompt owed.
 
+
+## Station 7, the Tiguantin cloud-terraces (moved here from nhighlands, 2026-11-29): `python3 tools/build.py biomes/ehighlands --station tiguantin` -> `dist/ehighlands-tiguantin.html`
+
+Gemini's showcase station 6 (`openworld/GEOLOGY-STATIONS-5.1.md`), built 2026-11-16 as nhighlands' station 6 on that kit's montane land
+(`biomes/nhighlands/PLAN-STATIONS.md`, "Showcase Station #6", has the plan and the first build). Its site, scale model 5.1 px 1138,858, is
+710 km outside the n highlands polygon and 43.8 km inside e highlands (`rmvkaq9fftvpp`), on the Lesser Throne 18 km ESE of station 3, which
+opens the same tube: so it moved (`HANDOFF-REBUILD.md` B3). What it is here:
+
+- **The site**: 5.1 px 1138,858 (old canvas 866,528, the sky's `STAGE.site`), ~2,480 m, 1.17 atm, Cfb; real heights (datum 0), the giant at 60.
+  **The frame is mirrored** from nhighlands' (s' = -s): there the shoulder rose to the SE, away from the Lesser Throne, which the model puts WNW
+  of the site; here it climbs WNW to the volcano and the tube runs down it. Every form is on (s, t), so each keeps its shape and its side (the
+  terraces on the gully's SW flank, facing NE into the sun).
+- **The land** (`46-host-land.js`): nhighlands' montane ramp, old valley, carbonate ledge and spur knolls with TIG's forms on them (the
+  terraces, the 36 m sheet of the Lesser Throne's burial and its lobate front, the gully re-cut through it), the stream traced as nhighlands
+  traces it (a monotone bed, plunge pools), drawn as a `LAND_FLOWS` flow (89w: its falls by `WATER.fallsOf`), the spring pool at the gully head.
+- **The forest is this kit's** (55, from the fields): `forest` (the cloud forest: combed laurels, the giant's tree ferns) on the treads, the
+  contact springs and the gully's floor and banks within ~1.1 km of the showcase; `mixed` (the combed beeches) everywhere else; `taiga` (the
+  combed firs) in the mistiest patches of the sheet's top; `gully` (the ragbarks) on the megabreccia spur; `barren` the winch camp and the
+  cliffs (nothing roots, the floor too). The Throne's elfin and veil trees are read in place (`88k`, station.json "kin"); its tree ferns are
+  this kit's now. The floor is the kit's cloud, mixed and taiga floors.
+- **The rock, the tube, the ruins** (`89zt`, after the build): the near patch at 1.65 m over the showcase stretch (its weights read across from
+  the ground's), its steep faces KSTRATA's column (`TIG.STACK`: megabreccia, carbonate-shelf, `tig-paleosol`, `tig-ignimbrite`, tibasalt; its
+  contacts dip with the shoulder), the spur's steep faces a megabreccia stack of their own, and **past the patch the coarse ground's steep
+  cells draw the column too** (nhighlands painted them flat colours by height). `tube_lesser_06` and `cav_monks_archive` on KCAVERN, the
+  skylight, the breakdown cone, the cave light; the terraces' walls, fallen stones and cisterns and the First Monastery's cells under
+  `KRUINS.watch`; the racks, the chronicles, the History Monks' winches and lanterns. `89zu` the cisterns' water; `98z` the eye's floor in
+  the vault (and the camera check measured against it).
+- **One tube with station 3** (`shared/45t-host-tube.js`, `TUBE_L06`, named by both stations' station.json "paths"): the model's polyline run
+  back 3 px to the vent (it passes 150 m from it), 15 x 10 m, bearing 118. Station 3's skylight sits 3.45 km down it from the vent (r 11 m,
+  4 m of roof: 14 m deep; it was on the young flow, 520 m off the tube's line); station 7's tube is laid 176 m SW of the line (under a 2 km
+  pixel, so it runs in the tibasalt beside the gully, not under its floor), its skylight a 16 m collapse through ~9 m of roof, 14.25 km
+  down-tube of station 3's. A check holds it (`one tube with station 3`), with a negative (a run 20 degrees off).
+- **The air** (`89a`, this station's copy of src's): the dawn mist pooled in the gully (2,462 m) and the Lesser Throne's fog belt (2,390-2,570 m).
+- **Checks** (`96`): the column at the cliff's foot, the terraces' steps, the vault entombed but for its skylight, nothing on the lip or the
+  cliffs, the Throne's trees present, the tube agreed with station 3; each with its negative.

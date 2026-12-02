@@ -2267,6 +2267,18 @@ def _verify_dromedary_kinematics(drom: Dict) -> None:
 
 
 def build_and_merge() -> None:
+    import sys
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from build_ehighlands_fauna_rigged import (
+        build_ehighlands_bundle,
+        make_condor_tracks,
+        make_llama_tracks,
+        make_quadruped_highland_tracks,
+        make_viscacha_tracks,
+    )
+
     assert DONOR_GLB.is_file(), f"Missing canonical 7-species donor GLB: {DONOR_GLB}"
     donor_j, donor_b = read_glb_chunks(DONOR_GLB)
 
@@ -2283,9 +2295,15 @@ def build_and_merge() -> None:
     donkey_water_tack = build_donkey_water_panniers()
     donkey_salt_tack = build_donkey_salt_panniers()
 
+    eh_bundle = build_ehighlands_bundle()
+    eh_alb, eh_nrm, eh_orm = eh_bundle["atlas_jpgs"]
+    eh_species: List[Dict] = eh_bundle["species"]
+    eh_by_name: Dict[str, Dict] = {sp["name"]: sp for sp in eh_species}
+    donkey_qirba_tack: Dict[str, Tuple] = eh_bundle["donkey_qirba_tack"]
+
     g = GlbBuilder("godot/tools/build_esper_solta_fauna_rigged.py")
 
-    # --- 1. Copy & re-compress donor's 3 PNG images -> JPEG Q92 + append 3 Esper/Solta JPEG Q92 PBR maps ---
+    # --- 1. Copy & re-compress donor's 3 PNG images -> JPEG Q92 + append Esper/Solta & Eastern Highlands PBR maps ---
     donor_jpgs = []
     for im_entry in donor_j["images"]:
         bv = donor_j["bufferViews"][im_entry["bufferView"]]
@@ -2303,9 +2321,12 @@ def build_and_merge() -> None:
         {"bufferView": g.view(esp_alb),       "mimeType": "image/jpeg", "name": "esper_solta_albedo"},
         {"bufferView": g.view(esp_nrm),       "mimeType": "image/jpeg", "name": "esper_solta_normal"},
         {"bufferView": g.view(esp_orm),       "mimeType": "image/jpeg", "name": "esper_solta_orm"},
+        {"bufferView": g.view(eh_alb),        "mimeType": "image/jpeg", "name": "ehighlands_albedo"},
+        {"bufferView": g.view(eh_nrm),        "mimeType": "image/jpeg", "name": "ehighlands_normal"},
+        {"bufferView": g.view(eh_orm),        "mimeType": "image/jpeg", "name": "ehighlands_orm"},
     ]
     g.j["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
-    g.j["textures"] = [{"sampler": 0, "source": i} for i in range(6)]
+    g.j["textures"] = [{"sampler": 0, "source": i} for i in range(9)]
     g.j["materials"] = [
         {
             "name": "FaunaDraftPBR",
@@ -2329,6 +2350,18 @@ def build_and_merge() -> None:
             },
             "normalTexture": {"index": 4, "scale": 1.0},
             "occlusionTexture": {"index": 5},
+            "doubleSided": False,
+        },
+        {
+            "name": "EHighlandsFaunaPBR",
+            "pbrMetallicRoughness": {
+                "baseColorTexture": {"index": 6},
+                "metallicRoughnessTexture": {"index": 8},
+                "metallicFactor": 1.0,
+                "roughnessFactor": 1.0,
+            },
+            "normalTexture": {"index": 7, "scale": 1.0},
+            "occlusionTexture": {"index": 8},
             "doubleSided": False,
         },
     ]
@@ -2374,7 +2407,7 @@ def build_and_merge() -> None:
             "inverseBindMatrices": copy_donor_acc(sk_old["inverseBindMatrices"]),
         })
 
-    def emit_esper_mesh(mname: str, mtuple) -> int:
+    def emit_skinned_mesh(mname: str, mtuple, mat_idx: int) -> int:
         P, N, T, UV, JT, WT, TRI = mtuple
         idx_dt = np.uint16 if len(P) < 65536 else np.uint32
         midx = len(meshes)
@@ -2390,20 +2423,20 @@ def build_and_merge() -> None:
                     "WEIGHTS_0":  g.acc(WT, "VEC4", 34962, normalized=True),
                 },
                 "indices": g.acc(TRI.reshape(-1).astype(idx_dt), "SCALAR", 34963),
-                "material": 1,
+                "material": mat_idx,
             }],
         })
         return midx
 
-    # --- 3. Upgrade `donkey` (`donkey_Skeleton`) in-place (#12 & #31) ---
+    # --- 3. Upgrade `donkey` (`donkey_Skeleton`) in-place (#12, #31 & Stage B3 #35 QirbaFull/QirbaEmpty) ---
     donkey_root_idx = next(ri for ri in root_indices if nodes[ri]["name"] == "donkey")
     donkey_skin_idx = next(i for i, sk in enumerate(skins) if sk["name"] == "donkey_Skeleton")
     donkey_joints = skins[donkey_skin_idx]["joints"]
     donkey_bone_nodes = {nodes[ni]["name"]: ni for ni in donkey_joints}
     donkey_head_ni = donkey_bone_nodes["Head"]
 
-    # Append joint #23 `Socket_LeadRope` under donkey's `Head` + child marker so Godot imports `Skeleton3D/Socket_LeadRope` [BoneAttachment3D]!
-    # Donkey Head world bind = [0.0, 1.210909, 0.697200]; under-jaw halter ring = [0.0, 0.972, 0.963] -> rel = [0.0, -0.2389, +0.2658]
+    # Append joint #23 `Socket_LeadRope` + joint #24 `Socket_Halter` under donkey's `Head` so Godot imports BoneAttachment3D nodes!
+    # Donkey Head world bind = [0.0, 1.210909, 0.697200]
     donk_sock_joint_ni = len(nodes)
     nodes.append({
         "name": "Socket_LeadRope",
@@ -2419,15 +2452,37 @@ def build_and_merge() -> None:
     nodes[donkey_head_ni].setdefault("children", []).append(donk_sock_joint_ni)
     donkey_joints.append(donk_sock_joint_ni)
 
-    # Extend donkey_Skeleton inverseBindMatrices from 23 -> 24 joints
+    donk_halt_joint_ni = len(nodes)
+    nodes.append({
+        "name": "Socket_Halter",
+        "translation": [0.0, -0.1849, 0.2248],
+        "rotation": [0.0, 0.0, 0.0, 1.0],
+        "children": [donk_halt_joint_ni + 1],
+    })
+    nodes.append({
+        "name": "Socket_Halter_donkey_Anchor",
+        "translation": [0.0, 0.0, 0.0],
+        "extras": {"socket_anchor": "Socket_Halter", "species": "donkey"},
+    })
+    nodes[donkey_head_ni].setdefault("children", []).append(donk_halt_joint_ni)
+    donkey_joints.append(donk_halt_joint_ni)
+
+    # Extend donkey_Skeleton inverseBindMatrices from 23 -> 25 joints
     old_donk_ibm = read_accessor_raw(donor_j, donor_b, donor_j["skins"][donkey_skin_idx]["inverseBindMatrices"]).reshape(-1, 4, 4)
     sock_ibm = np.eye(4, dtype=np.float32)
     sock_ibm[:3, 3] = np.array([0.0, -0.972, -0.963], dtype=np.float32)
-    new_donk_ibm = np.concatenate([old_donk_ibm, sock_ibm.T[None, :, :]], axis=0)
+    halt_ibm = np.eye(4, dtype=np.float32)
+    halt_ibm[:3, 3] = np.array([0.0, -1.026, -0.922], dtype=np.float32)
+    new_donk_ibm = np.concatenate([old_donk_ibm, sock_ibm.T[None, :, :], halt_ibm.T[None, :, :]], axis=0)
     skins[donkey_skin_idx]["inverseBindMatrices"] = g.acc(new_donk_ibm.reshape(-1, 16), "MAT4")
 
-    for tname, ttuple in (("Slot_Tack_WaterPanniers", donkey_water_tack), ("Slot_Tack_SaltPanniers", donkey_salt_tack)):
-        tm_idx = emit_esper_mesh(tname, ttuple)
+    for tname, ttuple, midx_mat in (
+        ("Slot_Tack_WaterPanniers", donkey_water_tack, 1),
+        ("Slot_Tack_SaltPanniers",  donkey_salt_tack,  1),
+        ("Slot_Tack_QirbaFull",     donkey_qirba_tack["Slot_Tack_QirbaFull"],  2),
+        ("Slot_Tack_QirbaEmpty",    donkey_qirba_tack["Slot_Tack_QirbaEmpty"], 2),
+    ):
+        tm_idx = emit_skinned_mesh(tname, ttuple, midx_mat)
         tn_idx = len(nodes)
         nodes.append({
             "name": tname,
@@ -2436,12 +2491,22 @@ def build_and_merge() -> None:
             "extras": {"tack_slot": True, "species": "donkey"},
         })
         nodes[donkey_root_idx]["children"].append(tn_idx)
-    print(f"  donkey (upgraded)  | +Socket_LeadRope | +Slot_Tack_WaterPanniers({len(donkey_water_tack[6])}t), +Slot_Tack_SaltPanniers({len(donkey_salt_tack[6])}t)")
+    print(
+        f"  donkey (upgraded)  | +Socket_LeadRope, +Socket_Halter | "
+        f"+WaterPanniers({len(donkey_water_tack[6])}t), +SaltPanniers({len(donkey_salt_tack[6])}t), "
+        f"+QirbaFull({len(donkey_qirba_tack['Slot_Tack_QirbaFull'][6])}t), +QirbaEmpty({len(donkey_qirba_tack['Slot_Tack_QirbaEmpty'][6])}t)"
+    )
 
-    # --- 4. Emit the 4 New Rigged Desert Species (`dromedary`, `goat`, `sheep`, `herding-dog`) ---
+    # --- 4. Emit Esper/Solta Desert Species (mat=1) + Eastern Highlands & Pastoral Species (mat=2) ---
     new_bone_node_map: Dict[Tuple[str, str], int] = {}
 
-    for sp in new_species:
+    all_added_batches = [
+        (sp, 1, {"esper_solta_fauna": True}) for sp in new_species
+    ] + [
+        (sp, 2, {"ehighlands_fauna": True}) for sp in eh_species
+    ]
+
+    for sp, sp_mat_idx, base_extras in all_added_batches:
         sname = sp["name"]
         bones = sp["bones"]
         bidx = {b[0]: i for i, b in enumerate(bones)}
@@ -2449,9 +2514,11 @@ def build_and_merge() -> None:
 
         r_idx = len(nodes)
         root_indices.append(r_idx)
-        r_extras: Dict = {"esper_solta_fauna": True}
+        r_extras: Dict = dict(base_extras)
         if sname == "dromedary":
             r_extras["aliases"] = ["dromedary-camel"]
+        elif sp.get("aliases"):
+            r_extras["aliases"] = list(sp["aliases"])
         nodes.append({"name": sname, "translation": [0.0, 0.0, 0.0], "children": [], "extras": r_extras})
 
         j_nodes: List[int] = []
@@ -2495,14 +2562,14 @@ def build_and_merge() -> None:
             "inverseBindMatrices": g.acc(ibm.reshape(-1, 16), "MAT4"),
         })
 
-        m_idx = emit_esper_mesh(f"{sname}_Mesh", sp["mesh"])
+        m_idx = emit_skinned_mesh(f"{sname}_Mesh", sp["mesh"], sp_mat_idx)
         mn_idx = len(nodes)
         nodes.append({"name": f"{sname}_Mesh", "mesh": m_idx, "skin": sk_idx})
         nodes[r_idx]["children"].append(mn_idx)
 
         tack_notes = []
         for tname, ttuple in sp["tack_slots"].items():
-            tm_idx = emit_esper_mesh(tname, ttuple)
+            tm_idx = emit_skinned_mesh(tname, ttuple, sp_mat_idx)
             tn_idx = len(nodes)
             nodes.append({
                 "name": tname,
@@ -2527,7 +2594,7 @@ def build_and_merge() -> None:
             f"W={bmax[0]-bmin[0]:4.2f}m | H={bmax[1]:4.2f}m | L={bmax[2]-bmin[2]:4.2f}m | min_y={bmin[1]:+.4f}m{t_str}"
         )
 
-    # --- 5. Merge Existing Animations (`walk`, `idle_graze`, `trot`) + Add (`idle`, `graze`, `couch`, `rise`, `couched_idle`) ---
+    # --- 5. Merge All Existing & New Highland Animations ---
     animations: List[Dict] = []
 
     def append_species_channels(samplers: List[Dict], channels: List[Dict], t_acc: int, sname: str,
@@ -2543,7 +2610,12 @@ def build_and_merge() -> None:
             b_ni = custom_map[bnm] if custom_map is not None else new_bone_node_map[(sname, bnm)]
             channels.append({"sampler": len(samplers) - 1, "target": {"node": b_ni, "path": "rotation"}})
 
-    # 5A. Copy 100% of donor animations (`walk` 1.10s, `idle_graze` 4.00s, `trot` 0.72s) and append our 4 new species!
+    eh_quads = [eh_by_name["vicuna"], eh_by_name["hill_pony"], eh_by_name["mule_rigged"], eh_by_name["herding_dog"]]
+    viscacha_sp = eh_by_name["viscacha"]
+    condor_sp = eh_by_name["condor"]
+    llama_sp = eh_by_name["llama"]
+
+    # 5A. Copy 100% of donor animations (`walk` 1.10s, `idle_graze` 4.00s, `trot` 0.72s) + append Desert & Highland quadrupeds!
     for a_old in donor_j["animations"]:
         aname = a_old["name"]
         samplers = []
@@ -2556,14 +2628,12 @@ def build_and_merge() -> None:
         channels = json.loads(json.dumps(a_old["channels"]))
         ext = json.loads(json.dumps(a_old.get("extras", {"loop": True})))
 
-        # Read exact duration from donor sampler 0
         t_donor = read_accessor_raw(donor_j, donor_b, a_old["samplers"][0]["input"])
         dur = float(t_donor[-1])
         n_fr = 25 if aname == "walk" else (41 if aname == "idle_graze" else 19)
         t_new = np.linspace(0.0, dur, n_fr, dtype=np.float32)
         t_acc = g.acc(t_new, "SCALAR", minmax=True)
 
-        # Append dromedary + goat + sheep + herding-dog tracks into walk / idle_graze / trot
         r_bn, d_ptr, d_rots = _make_dromedary_tracks(aname, dur, n_fr)
         append_species_channels(samplers, channels, t_acc, "dromedary", r_bn, d_ptr, d_rots)
         for sp in (goat, sheep, dog):
@@ -2574,9 +2644,25 @@ def build_and_merge() -> None:
         if aname == "walk" and "species_speed_mps" in ext:
             ext["species_speed_mps"]["dromedary"] = dromedary["walk_speed"]
 
+        # Append llama + vicuna + hill_pony + mule_rigged + herding_dog (+ viscacha in walk/idle_graze)
+        r_ll, ll_ptr, ll_rots = make_llama_tracks(aname, dur, n_fr)
+        append_species_channels(samplers, channels, t_acc, "llama", r_ll, ll_ptr, ll_rots)
+        if aname == "walk" and "species_speed_mps" in ext:
+            ext["species_speed_mps"]["llama"] = llama_sp["walk_speed"]
+        for sp in eh_quads:
+            rq, qp, qr = make_quadruped_highland_tracks(sp, aname, dur, n_fr)
+            append_species_channels(samplers, channels, t_acc, sp["name"], rq, qp, qr)
+            if aname == "walk" and "species_speed_mps" in ext:
+                ext["species_speed_mps"][sp["name"]] = sp["walk_speed"]
+        if aname in ("walk", "idle_graze"):
+            rv, vp, vr = make_viscacha_tracks(aname, dur, n_fr)
+            append_species_channels(samplers, channels, t_acc, "viscacha", rv, vp, vr)
+            if aname == "walk" and "species_speed_mps" in ext:
+                ext["species_speed_mps"]["viscacha"] = viscacha_sp["walk_speed"]
+
         animations.append({"name": aname, "samplers": samplers, "channels": channels, "extras": ext})
 
-    # 5B. Dedicated `idle` (2.80s, loop=True) and `graze` (3.40s, loop=True) for donkey + dromedary + goat + sheep + herding-dog!
+    # 5B. Dedicated `idle` (2.80s, loop=True) and `graze` (3.40s, loop=True)
     for aname, dur, n_fr in (("idle", 2.80, 29), ("graze", 3.40, 35)):
         samplers, channels = [], []
         t_arr, dk_ptr, dk_rots = _make_donkey_idle_or_graze(donor_j, donor_b, donkey_bone_nodes, aname, dur, n_fr)
@@ -2588,9 +2674,20 @@ def build_and_merge() -> None:
         for sp in (goat, sheep, dog):
             r_bn_s, s_ptr, s_rots = _make_small_herd_tracks(sp, aname, dur, n_fr)
             append_species_channels(samplers, channels, t_acc, sp["name"], r_bn_s, s_ptr, s_rots)
+
+        r_ll, ll_ptr, ll_rots = make_llama_tracks(aname, dur, n_fr)
+        append_species_channels(samplers, channels, t_acc, "llama", r_ll, ll_ptr, ll_rots)
+        for sp in eh_quads:
+            rq, qp, qr = make_quadruped_highland_tracks(sp, aname, dur, n_fr)
+            append_species_channels(samplers, channels, t_acc, sp["name"], rq, qp, qr)
+        if aname == "idle":
+            rc, cp, cr = make_condor_tracks("perch_idle", dur, n_fr)
+            append_species_channels(samplers, channels, t_acc, "condor", rc, cp, cr)
+            rv, vp, vr = make_viscacha_tracks("idle", dur, n_fr)
+            append_species_channels(samplers, channels, t_acc, "viscacha", rv, vp, vr)
         animations.append({"name": aname, "samplers": samplers, "channels": channels, "extras": {"loop": True, "speed_mps": 0.0}})
 
-    # 5C. Dromedary couching clips (#10): `couch` (loop: false), `rise` (loop: false), `couched_idle` (loop: true)!
+    # 5C. Camelid Couching Clips (`couch`, `rise`, `couched_idle`) for `dromedary` & `llama`!
     for aname, dur, n_fr, is_loop in (
         ("couch",        2.20, 33, False),
         ("rise",         2.20, 33, False),
@@ -2601,7 +2698,63 @@ def build_and_merge() -> None:
         samplers, channels = [], []
         r_bn, d_ptr, d_rots = _make_dromedary_tracks(aname, dur, n_fr)
         append_species_channels(samplers, channels, t_acc, "dromedary", r_bn, d_ptr, d_rots)
+        r_ll, ll_ptr, ll_rots = make_llama_tracks(aname, dur, n_fr)
+        append_species_channels(samplers, channels, t_acc, "llama", r_ll, ll_ptr, ll_rots)
         animations.append({"name": aname, "samplers": samplers, "channels": channels, "extras": {"loop": is_loop, "speed_mps": 0.0}})
+
+    # 5D. Highland Camelid `alert` (`llama`, `vicuna`)
+    t_al = np.linspace(0.0, 2.40, 25, dtype=np.float32)
+    t_al_acc = g.acc(t_al, "SCALAR", minmax=True)
+    samp_al, chan_al = [], []
+    r_ll, ll_ptr, ll_rots = make_llama_tracks("alert", 2.40, 25)
+    append_species_channels(samp_al, chan_al, t_al_acc, "llama", r_ll, ll_ptr, ll_rots)
+    rq_v, qp_v, qr_v = make_quadruped_highland_tracks(eh_by_name["vicuna"], "alert", 2.40, 25)
+    append_species_channels(samp_al, chan_al, t_al_acc, "vicuna", rq_v, qp_v, qr_v)
+    animations.append({"name": "alert", "samplers": samp_al, "channels": chan_al, "extras": {"loop": True, "speed_mps": 0.0}})
+
+    # 5E. Bounding `run` (`vicuna`, `hill_pony`, `mule_rigged`, `herding_dog`, `herding-dog`)
+    t_run = np.linspace(0.0, 0.56, 17, dtype=np.float32)
+    t_run_acc = g.acc(t_run, "SCALAR", minmax=True)
+    samp_run, chan_run = [], []
+    for sp in (eh_by_name["vicuna"], eh_by_name["hill_pony"], eh_by_name["mule_rigged"], eh_by_name["herding_dog"], dog):
+        rq, qp, qr = make_quadruped_highland_tracks(sp, "run", 0.56, 17)
+        append_species_channels(samp_run, chan_run, t_run_acc, sp["name"], rq, qp, qr)
+    animations.append({"name": "run", "samplers": samp_run, "channels": chan_run, "extras": {"loop": True, "speed_mps": 4.2}})
+
+    # 5F. Pastoral Dog `bark_herd` (`herding_dog`, `herding-dog`)
+    t_bh = np.linspace(0.0, 1.80, 25, dtype=np.float32)
+    t_bh_acc = g.acc(t_bh, "SCALAR", minmax=True)
+    samp_bh, chan_bh = [], []
+    for sp in (eh_by_name["herding_dog"], dog):
+        rq, qp, qr = make_quadruped_highland_tracks(sp, "bark_herd", 1.80, 25)
+        append_species_channels(samp_bh, chan_bh, t_bh_acc, sp["name"], rq, qp, qr)
+    animations.append({"name": "bark_herd", "samplers": samp_bh, "channels": chan_bh, "extras": {"loop": True, "speed_mps": 0.0}})
+
+    # 5G. Highland Condor Flight & Perch Clips (`soar_glide`, `flap`, `perch_idle`, `fly`)
+    for aname, dur, n_fr, spd in (
+        ("soar_glide", 3.60, 33, 6.5),
+        ("flap",       1.50, 25, 5.5),
+        ("perch_idle", 3.20, 29, 0.0),
+        ("fly",        3.60, 33, 6.5),
+    ):
+        t_c = np.linspace(0.0, dur, n_fr, dtype=np.float32)
+        t_c_acc = g.acc(t_c, "SCALAR", minmax=True)
+        sc, cc = [], []
+        rc, cp, cr = make_condor_tracks(aname, dur, n_fr)
+        append_species_channels(sc, cc, t_c_acc, "condor", rc, cp, cr)
+        animations.append({"name": aname, "samplers": sc, "channels": cc, "extras": {"loop": True, "speed_mps": spd}})
+
+    # 5H. Megabreccia Viscacha Clips (`hop`, `forage`)
+    for aname, dur, n_fr, spd in (
+        ("hop",    0.84, 19, 1.8),
+        ("forage", 3.00, 29, 0.0),
+    ):
+        t_v = np.linspace(0.0, dur, n_fr, dtype=np.float32)
+        t_v_acc = g.acc(t_v, "SCALAR", minmax=True)
+        sv, cv = [], []
+        rv, vp, vr = make_viscacha_tracks(aname, dur, n_fr)
+        append_species_channels(sv, cv, t_v_acc, "viscacha", rv, vp, vr)
+        animations.append({"name": aname, "samplers": sv, "channels": cv, "extras": {"loop": True, "speed_mps": spd}})
 
     g.j["nodes"] = nodes
     g.j["meshes"] = meshes

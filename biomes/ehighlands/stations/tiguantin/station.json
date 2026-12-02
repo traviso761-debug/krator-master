@@ -1,0 +1,42 @@
+{
+ "name": "The Tiguantin cloud-terraces (station 7): the Lesser Throne's cloud-belt shoulder, ~2.48 km, its gully through the burial, the Ancients' terraces and the entombed First Monastery in tube_lesser_06 (moved from nhighlands' station 6, 2026-11-29)",
+ "out": "ehighlands-tiguantin.html",
+ "core": [
+  "33-core-fungoid.js"
+ ],
+ "paths": {
+  "20-core-ruins.js": "core/ruins/20-core-ruins.js",
+  "21-core-ruins-host.js": "core/ruins/21-core-ruins-host.js",
+  "35-core-strata.js": "core/terrain/35-core-strata.js",
+  "35z-core-strata-shade.js": "core/terrain/host/35-core-strata-shade.js",
+  "39-core-cavern.js": "core/terrain/39-core-cavern.js",
+  "39e-core-cavern-draw.js": "core/terrain/host/39e-core-cavern-draw.js",
+  "45t-host-tube.js": "biomes/ehighlands/shared/45t-host-tube.js",
+  "84k-host-kground-imaged.js": "biomes/ehighlands/shared/84k-host-kground-imaged.js"
+ },
+ "kin": {
+  "throne": [
+   [
+    "src/46-biome-throne-flows.js",
+    "src/50-biome-throne-species.js",
+    "src/55-biome-throne-trees.js"
+   ],
+   "THRONE",
+   [
+    "bark.elfin",
+    "card.mossclump",
+    "card.bromeliad"
+   ]
+  ]
+ },
+ "packSkip": [
+  "ground.ash",
+  "ground.scoria",
+  "leaf.ichu",
+  "skin.fleece",
+  "skin.cushion",
+  "ground.verge",
+  "leaf.broad",
+  "lichen"
+ ]
+}

@@ -192,3 +192,19 @@ triangles; the mixed belt 39, 8.6 M; the montane belt 42, 12.2 M (stations 1-3 u
       (slope 1, rock 1) at the steepest point (2026-11-08).
 - [x] **Two view names not file-safe** (`tools/check_views.py`, the colon): lesser's "A fumarole oasis - cushions turned to the giant" and
       treeline's "Over the crest - the cushions come" now take a dash (2026-11-08); check_views 0 over the baseline.
+- [ ] **Station 7, the Tiguantin cloud-terraces (moved from nhighlands, 2026-11-29; `PLAN-STATIONS.md`, "Station 7")**: what it leaves.
+      - **The pack guard** (`every packed texture family is sampled`, Stage 8 B4) fails on station 7 (`ground.puna`, `ground.sinter`) and
+        station 3 (`ground.puna`, `ground.turf`): 84's library gate (`GLAY`) wants the turf, the sinter and the puna packed before any KGROUND
+        layer is drawn, so a station that draws other layers packs them for nothing. The fix is 84's (gate on the layers the station draws), and it
+        reaches every station's page; with it, `shared/84k-host-kground-imaged.js` (the drawn layers told to the guard, matronscoast's form) can
+        go once `KGROUND.hook` records its maps itself (`TODO.md`, the all-builds pass). Every other check passes on both pages.
+      - **The station's own paint is gone**: nhighlands' station drew the treads' green moss and grass, the springs' black-wet moss and the camp
+        trodden bare (its `83`); this kit's 84 has no station paint hook, so the treads read as the cloud forest's floor. A `STAGE.paint` hook in
+        84 is owed (it changes every station's page). The ground's library moss and needles read pale tan in the noon sun here as on the mixed belt.
+      - **What nhighlands' notes said is still true**: the vault is a C.hall on the world's axes (not turned to the tube's line); the tube's
+        ends are rounded caps; the paleosol is a plane, so it follows the bench only inside the showcase stretch; the springs are a field and
+        four cisterns, not running water; the fiamme are thin partings.
+      - **For the scale-model queue** (never edited here): `tube_lesser_06` / `cav_monks_archive` read `skylight_m: 0`; the two pages open two
+        skylights (station 3's r 11 m, station 7's 16 m), both now on the one record's line (`shared/45t-host-tube.js`).
+      - **`core/terrain/35-core-strata.js` still names "nhighlands' Tiguantin"** in two comments (its `tig-paleosol` and `tig-ignimbrite`
+        recipes): the file reaches 532 pages, so the rename rides with the all-builds rebuild.

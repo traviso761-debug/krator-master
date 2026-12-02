@@ -36,6 +36,12 @@ const SPECIES := {
 		"bcol": Color(0.74, 0.66, 0.58), "lcol": Color(0.46, 0.68, 0.38), "arch": "dragon"},
 	"frankincense": {"tier": "tree", "h": [8.0, 15.5], "cr": [7.5, 14.0], "bark": "bark_incense.webp", "leaf": "leaf_acacia.webp",
 		"bcol": Color(0.78, 0.70, 0.58), "lcol": Color(0.62, 0.82, 0.46), "arch": "gnarled"},
+	"frankincense_tapped": {"tier": "tree", "h": [7.5, 14.5], "cr": [7.2, 13.5], "bark": "bark_incense.webp", "leaf": "leaf_acacia.webp",
+		"bcol": Color(0.78, 0.70, 0.58), "lcol": Color(0.62, 0.82, 0.46), "arch": "frankincense_tapped"},
+	"myrrh": {"tier": "tree", "h": [2.0, 4.0], "cr": [2.2, 4.4], "bark": "bark_incense.webp", "leaf": "leaf_scrub.webp",
+		"bcol": Color(0.70, 0.66, 0.58), "lcol": Color(0.58, 0.70, 0.46), "arch": "myrrh"},
+	"myrrh_tapped": {"tier": "tree", "h": [2.0, 4.0], "cr": [2.2, 4.4], "bark": "bark_incense.webp", "leaf": "leaf_scrub.webp",
+		"bcol": Color(0.70, 0.66, 0.58), "lcol": Color(0.58, 0.70, 0.46), "arch": "myrrh_tapped"},
 	"monsoon_palm": {"tier": "tree", "h": [11.0, 21.0], "cr": [6.5, 11.0], "bark": "bark_palm.webp", "leaf": "leaf_palm.webp",
 		"bcol": Color(0.66, 0.60, 0.52), "lcol": Color(0.56, 0.82, 0.42), "arch": "palm"},
 	"monsoon_fern": {"tier": "under", "h": [0.9, 2.1], "cr": [1.2, 2.6], "bark": "", "leaf": "leaf_fern.webp",
@@ -120,6 +126,9 @@ const SPECIES := {
 		"bcol": Color.WHITE, "lcol": Color(0.76, 0.82, 0.62), "arch": "puya"},
 	"alpine_poppy": {"tier": "under", "h": [0.35, 0.75], "cr": [0.45, 0.95], "bark": "", "leaf": "leaf_goldpoppy.webp",
 		"bcol": Color.WHITE, "lcol": Color(0.96, 0.92, 0.82), "arch": "tuft"},
+	# --- Zone G: Highland Puna Resinous Shrubland (Guari G1 `tola`, Parastrephia / Baccharis) ---
+	"puna_tola": {"tier": "under", "h": [0.45, 1.10], "cr": [0.65, 1.45], "bark": "bark_desert.webp", "leaf": "leaf_tamarisk.webp",
+		"bcol": Color(0.46, 0.40, 0.32), "lcol": Color(0.52, 0.60, 0.36), "arch": "puna_tola"},
 }
 
 var host: Node3D
@@ -1231,6 +1240,53 @@ static func _add_lathe_dome(
 					st.set_color(c1); st.set_uv(Vector2(float(s) / float(sides), float(i + 1) * 0.3)); st.set_uv2(Vector2(1.0, 0.0)); st.add_vertex(p01)
 
 
+static func _add_tinted_dome(
+		st: SurfaceTool, ctr: Vector3, prof: Array, sides: int, tint: Color, stiff := 0.95, phase := 0.0) -> void:
+	var rings: Array = []
+	for i: int in prof.size():
+		var p: Vector2 = prof[i]
+		var ring: Array[Vector3] = []
+		for s: int in sides:
+			var a := TAU * float(s) / float(sides)
+			ring.append(ctr + Vector3(cos(a) * p.x, p.y, sin(a) * p.x))
+		rings.append(ring)
+	for i: int in rings.size() - 1:
+		var ra: Array = rings[i]
+		var rb: Array = rings[i + 1]
+		var py0 := float((prof[i] as Vector2).y)
+		var py1 := float((prof[i + 1] as Vector2).y)
+		var g0 := lerpf(0.84, 1.06, float(i) / maxf(1.0, float(rings.size() - 1)))
+		var g1 := lerpf(0.84, 1.06, float(i + 1) / maxf(1.0, float(rings.size() - 1)))
+		var c0 := Color(tint.r * g0, tint.g * g0, tint.b * g0)
+		var c1 := Color(tint.r * g1, tint.g * g1, tint.b * g1)
+		var uv2 := Vector2(stiff, phase)
+		var ref_c := ctr + Vector3(0.0, 0.5 * (py0 + py1), 0.0)
+		for s: int in sides:
+			var ns := (s + 1) % sides
+			var p00: Vector3 = ra[s]; var p10: Vector3 = ra[ns]
+			var p01: Vector3 = rb[s]; var p11: Vector3 = rb[ns]
+			if p00.distance_squared_to(p10) > 1e-9:
+				var fn := (p00 - p11).cross(p00 - p10)
+				if fn.dot(0.333 * (p00 + p10 + p11) - ref_c) < 0.0:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p11)
+					st.set_color(c0); st.set_uv(Vector2(float(s + 1) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p10)
+				else:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p00)
+					st.set_color(c0); st.set_uv(Vector2(float(s + 1) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p10)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p11)
+			if p01.distance_squared_to(p11) > 1e-9:
+				var fn2 := (p00 - p01).cross(p00 - p11)
+				if fn2.dot(0.333 * (p00 + p11 + p01) - ref_c) < 0.0:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p01)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p11)
+				else:
+					st.set_color(c0); st.set_uv(Vector2(float(s) / float(sides), float(i) * 0.25)); st.set_uv2(uv2); st.add_vertex(p00)
+					st.set_color(c1); st.set_uv(Vector2(float(s + 1) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p11)
+					st.set_color(c1); st.set_uv(Vector2(float(s) / float(sides), float(i + 1) * 0.25)); st.set_uv2(uv2); st.add_vertex(p01)
+
+
 # Master species architecture builder -> returns `[bark_mesh, leaf_mesh]`
 static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int) -> Array:
 	var stb := SurfaceTool.new()
@@ -1538,6 +1594,155 @@ static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int) -> Ar
 		has_b = true; has_l = false
 		var cprof := [Vector2(0.48, -0.08), Vector2(0.49, 0.14), Vector2(0.42, 0.48), Vector2(0.26, 0.80), Vector2(0.0, 0.96)]
 		_add_lathe_dome(stb, Vector3.ZERO, cprof, 10, 0.98)
+
+	elif arch == "frankincense_tapped":
+		# Tapped Boswellia sacra (#41): swollen rock-clinging holdfast, papery-barked multi-stem crown,
+		# pale scored cambium tapping bands & gleaming hardened white-gold hojari resin-tear clusters!
+		has_b = true; has_l = true
+		var b_sides := 8 if is_hero else 5
+		var hold_prof := [Vector2(0.115, -0.04), Vector2(0.105, 0.02), Vector2(0.072, 0.07)]
+		_add_lathe_dome(stb, Vector3.ZERO, hold_prof, b_sides, 0.92)
+		var p_fork := Vector3(0.015, 0.27, -0.01)
+		_add_limb(stb, Vector3(0.0, -0.02, 0.0), p_fork, 0.064, 0.046, b_sides, 4 if is_hero else 2,
+			Vector3(0.018, 0.0, 0.01), 1.0, 0.88, 0.08, 0.18)
+		# Pale scored bark shaving bands around bole + protruding white-gold resin-tear clusters
+		var scar_col := Color(1.42, 1.35, 1.14)
+		var tear_white := Color(1.68, 1.60, 1.24)
+		var tear_gold := Color(1.56, 1.32, 0.78)
+		var tear_prof := [Vector2(0.0, -0.014), Vector2(0.016, -0.006), Vector2(0.018, 0.005), Vector2(0.009, 0.014), Vector2(0.0, 0.018)]
+		for band_i: int in (3 if is_hero else 2):
+			var by := 0.085 + float(band_i) * 0.062
+			var br := lerpf(0.062, 0.050, float(band_i) / 3.0)
+			var bx := 0.015 * (by / 0.27)
+			var s_prof := [Vector2(br * 0.98, -0.012), Vector2(br * 1.06, 0.0), Vector2(br * 0.98, 0.012)]
+			_add_tinted_dome(stb, Vector3(bx, by, 0.0), s_prof, b_sides, scar_col, 0.96, 0.08)
+			var n_tears := 3 if is_hero else 2
+			for t_i: int in n_tears:
+				var ta := float(band_i) * 1.15 + float(t_i) * (TAU / float(n_tears))
+				var tc := Vector3(bx + cos(ta) * (br * 1.02), by - 0.006, sin(ta) * (br * 1.02))
+				_add_tinted_dome(stb, tc, tear_prof, 6 if is_hero else 4, tear_white if (t_i + band_i) % 2 == 0 else tear_gold, 0.96, 0.08)
+		# Multi-stem Boswellia crown boughs with scored lower forks & pinnate leaf sprays
+		var n_boughs := 5 if is_hero else 4
+		for b: int in n_boughs:
+			var a := float(b) / float(n_boughs) * TAU + 0.30
+			var spread := 0.45 * (0.86 + 0.22 * fmod(float(b * 7 + 3) * 0.29, 1.0))
+			var by1 := lerpf(0.68, 0.86, fmod(float(b * 5 + 1) * 0.37, 1.0))
+			var b_end := Vector3(cos(a) * spread, by1, sin(a) * spread)
+			var bow := Vector3(cos(a + 0.5) * 0.045, 0.04, sin(a + 0.5) * 0.045)
+			_add_limb(stb, p_fork - Vector3(0, 0.02, 0), b_end, 0.036, 0.015,
+				maxi(4, b_sides - 2), 3 if is_hero else 2, bow, 0.88, 0.46, float(b) * 0.19)
+			# Tapped score & hardened tear bead on each primary bough's lower third
+			var sc_p := p_fork.lerp(b_end, 0.28) + bow * 0.80
+			var b_scar := [Vector2(0.028, -0.010), Vector2(0.033, 0.0), Vector2(0.028, 0.010)]
+			_add_tinted_dome(stb, sc_p, b_scar, 6 if is_hero else 4, scar_col, 0.76, float(b) * 0.19)
+			if is_hero or b % 2 == 0:
+				var out_t := sc_p + Vector3(cos(a) * 0.028, -0.008, sin(a) * 0.028)
+				_add_tinted_dome(stb, out_t, tear_prof, 6 if is_hero else 4, tear_white if b % 2 == 0 else tear_gold, 0.76, float(b) * 0.19)
+			var n_sub := 3 if is_hero else 1
+			for sb: int in n_sub:
+				var sa := a + (float(sb) - float(n_sub - 1) * 0.5) * 0.74
+				var s_orig := p_fork.lerp(b_end, 0.56 + 0.36 * float(sb) / maxf(1.0, float(n_sub)))
+				var s_end := s_orig + Vector3(cos(sa) * spread * 0.42, 0.16 + 0.06 * float((b + sb) % 2), sin(sa) * spread * 0.42)
+				if is_hero:
+					_add_limb(stb, s_orig, s_end, 0.014, 0.006, 4, 2, Vector3(0, 0.015, 0), 0.46, 0.18, float(b + sb) * 0.31)
+				var sprays_per := 3 if is_hero else 2
+				for sp_i: int in sprays_per:
+					var la := sa + float(sp_i) * golden
+					var lp := s_orig.lerp(s_end, 0.52 + 0.48 * float(sp_i) / float(sprays_per))
+					_add_leaf_spray(stl, lp, Vector3(cos(la) * 0.86, 0.52, sin(la) * 0.86),
+						0.28 if is_hero else 0.40, 0.25 if is_hero else 0.36, 3 if is_hero else 2, 0.58, 0.16, seed_val + b * 19 + sb * 7 + sp_i)
+		for ap: int in (4 if is_hero else 2):
+			var aa := float(ap) * golden
+			_add_leaf_spray(stl, Vector3(cos(aa) * 0.10, 0.84 + 0.04 * float(ap % 2), sin(aa) * 0.10),
+				Vector3(cos(aa) * 0.70, 0.72, sin(aa) * 0.70), 0.28, 0.26, 3 if is_hero else 2, 0.55, 0.12, seed_val + 95 + ap)
+
+	elif arch in ["myrrh", "myrrh_tapped"]:
+		# Commiphora myrrha (#40, 2-4 m): stout peeling papery grey-tan trunk, knotted zig-zagging
+		# divaricate branches armed with sharp woody spines, sparse small trifoliate leaves, and
+		# dark amber-red resin beads on `myrrh_tapped`!
+		has_b = true; has_l = true
+		var is_tapped := (arch == "myrrh_tapped")
+		var b_sides := 7 if is_hero else 5
+		var p_fork := Vector3(-0.01, 0.26, 0.015)
+		_add_limb(stb, Vector3(0.0, -0.04, 0.0), p_fork, 0.070, 0.052, b_sides, 3 if is_hero else 2,
+			Vector3(-0.015, 0.0, 0.012), 1.0, 0.90, 0.05, 0.22)
+		# Peeling papery grey-cream bark collars on trunk
+		var peel_col := Color(1.26, 1.20, 1.06)
+		for pc_i: int in 2:
+			var py := 0.08 + float(pc_i) * 0.10
+			var p_prof := [Vector2(0.060 - float(pc_i) * 0.005, -0.008), Vector2(0.068 - float(pc_i) * 0.005, 0.002), Vector2(0.058 - float(pc_i) * 0.005, 0.010)]
+			_add_tinted_dome(stb, Vector3(0.0, py, 0.0), p_prof, b_sides, peel_col, 0.96, 0.05)
+		var myrrh_red := Color(1.46, 0.34, 0.14)
+		var myrrh_amb := Color(1.62, 0.56, 0.18)
+		var cut_col := Color(1.18, 0.62, 0.40)
+		var bead_prof := [Vector2(0.0, -0.018), Vector2(0.020, -0.007), Vector2(0.022, 0.006), Vector2(0.011, 0.017), Vector2(0.0, 0.022)]
+		if is_tapped:
+			for tb_i: int in (3 if is_hero else 2):
+				var ty := 0.07 + float(tb_i) * 0.065
+				var cut_p := [Vector2(0.058, -0.010), Vector2(0.064, 0.0), Vector2(0.058, 0.010)]
+				_add_tinted_dome(stb, Vector3(0.0, ty, 0.0), cut_p, b_sides, cut_col, 0.96, 0.05)
+				for d_i: int in (2 if is_hero else 1):
+					var da := float(tb_i) * 1.4 + float(d_i) * PI * 0.85
+					var dc := Vector3(cos(da) * 0.062, ty - 0.005, sin(da) * 0.062)
+					_add_tinted_dome(stb, dc, bead_prof, 6 if is_hero else 4, myrrh_red if (tb_i + d_i) % 2 == 0 else myrrh_amb, 0.96, 0.05)
+		# Knotted zig-zagging thorny primary & secondary Commiphora boughs
+		var n_b := 5 if is_hero else 4
+		for b: int in n_b:
+			var a := float(b) / float(n_b) * TAU + 0.42
+			var elbow := Vector3(cos(a) * 0.24, 0.48 + 0.06 * float(b % 2), sin(a) * 0.24)
+			var zig_a := a + (0.38 if b % 2 == 0 else -0.38)
+			var b_tip := Vector3(cos(zig_a) * 0.46, 0.78 + 0.12 * float((b + 1) % 2), sin(zig_a) * 0.46)
+			_add_limb(stb, p_fork, elbow, 0.040, 0.025, 5 if is_hero else 4, 2, Vector3(0, 0.02, 0), 0.90, 0.62, float(b) * 0.21)
+			_add_limb(stb, elbow, b_tip, 0.024, 0.010, 4, 2, Vector3(0, -0.02, 0), 0.62, 0.28, float(b) * 0.21)
+			if is_tapped and (is_hero or b % 2 == 0):
+				var bp := p_fork.lerp(elbow, 0.52) + Vector3(cos(a) * 0.026, -0.008, sin(a) * 0.026)
+				_add_tinted_dome(stb, bp, bead_prof, 6 if is_hero else 4, myrrh_amb if b % 2 == 0 else myrrh_red, 0.75, float(b) * 0.21)
+			# Divaricate thorny lateral branchlets + sharp spines (`is_hero`) + sparse small trifoliate foliage tufts
+			var n_tw := 3 if is_hero else 1
+			for tw: int in n_tw:
+				var ta2 := zig_a + (float(tw) - 1.0) * 0.92
+				var tw_o := elbow.lerp(b_tip, 0.25 + 0.32 * float(tw))
+				var tw_e := tw_o + Vector3(cos(ta2) * 0.18, 0.09 + 0.05 * float(tw % 2), sin(ta2) * 0.18)
+				if is_hero:
+					_add_limb(stb, tw_o, tw_e, 0.012, 0.004, 4, 1, Vector3.ZERO, 0.45, 0.18, float(b + tw) * 0.29)
+					# Sharp woody Commiphora spine projecting at ~80 deg
+					var sp_a := ta2 + (1.35 if tw % 2 == 0 else -1.35)
+					var sp_o := tw_o.lerp(tw_e, 0.45)
+					_add_limb(stb, sp_o, sp_o + Vector3(cos(sp_a) * 0.065, 0.025, sin(sp_a) * 0.065),
+						0.006, 0.0015, 4, 1, Vector3.ZERO, 0.35, 0.30, float(b + tw) * 0.29, 0.0, 0.92)
+				# Sparse small trifoliate leaf clusters leaving knotted thorny silhouette clearly readable
+				_add_leaf_spray(stl, tw_e, Vector3(cos(ta2) * 0.85, 0.55, sin(ta2) * 0.85),
+					0.19 if is_hero else 0.28, 0.17 if is_hero else 0.25, 2, 0.52, 0.12, seed_val + b * 17 + tw * 5)
+			_add_leaf_spray(stl, b_tip, Vector3(cos(zig_a) * 0.78, 0.62, sin(zig_a) * 0.78),
+				0.20 if is_hero else 0.28, 0.18 if is_hero else 0.25, 2, 0.54, 0.10, seed_val + 80 + b)
+
+	elif arch == "puna_tola":
+		# Guari G1 Highland Puna Tola (`Parastrephia lepidophylla / Baccharis`, 0.45-1.10 m):
+		# Low, compact, multi-twigged resinous olive-sage hemispherical shrub dome (NOT a fan-crowned mini-tree!)
+		has_b = true; has_l = true
+		var n_stems := 10
+		for s_i: int in n_stems:
+			var sa := float(s_i) / float(n_stems) * TAU + 0.18 * float(s_i % 2)
+			var r_out := 0.32 + 0.12 * float(s_i % 3) * 0.5
+			var sy := 0.36 + 0.20 * float((s_i + 1) % 3) * 0.5
+			var s_orig := Vector3(cos(sa) * 0.04, -0.02, sin(sa) * 0.04)
+			var s_mid := Vector3(cos(sa) * (r_out * 0.65), sy * 0.55, sin(sa) * (r_out * 0.65))
+			var s_tip := Vector3(cos(sa) * r_out, sy, sin(sa) * r_out)
+			_add_limb(stb, s_orig, s_mid, 0.024, 0.014, 4, 1, Vector3.ZERO, 1.0, 0.55, float(s_i) * 0.23)
+			_add_limb(stb, s_mid, s_tip, 0.014, 0.006, 4, 1, Vector3.ZERO, 0.55, 0.22, float(s_i) * 0.23)
+			# Upright secondary resinous twiglet rising into the upper shrub dome
+			var up_tip := s_mid + Vector3(cos(sa + 0.25) * 0.10, 0.30 + 0.08 * float(s_i % 2), sin(sa + 0.25) * 0.10)
+			_add_limb(stb, s_mid, up_tip, 0.011, 0.005, 4, 1, Vector3.ZERO, 0.55, 0.18, float(s_i) * 0.31)
+		# Dense low rounded dome of upward-cupped resinous micro-foliage tufts from y=0.14 skirt to y=0.88 crown
+		for ring_i: int in 3:
+			var n_ring := 9 if ring_i == 0 else (7 if ring_i == 1 else 4)
+			var r_ring := 0.38 if ring_i == 0 else (0.24 if ring_i == 1 else 0.08)
+			var y_ring := 0.18 if ring_i == 0 else (0.44 if ring_i == 1 else 0.66)
+			for k: int in n_ring:
+				var ka := float(k) / float(n_ring) * TAU + float(ring_i) * 0.65
+				var pivot := Vector3(cos(ka) * r_ring, y_ring + 0.03 * float(k % 2), sin(ka) * r_ring)
+				var out_d := Vector3(cos(ka) * (0.82 - 0.28 * float(ring_i)), 0.58 + 0.22 * float(ring_i), sin(ka) * (0.82 - 0.28 * float(ring_i)))
+				_add_leaf_spray(stl, pivot, out_d, 0.25, 0.26, 2, 0.56, 0.06, seed_val + ring_i * 23 + k * 7)
 
 	var b_mesh: ArrayMesh = null
 	var l_mesh: ArrayMesh = null

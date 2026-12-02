@@ -601,6 +601,60 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 1.0,
 		"audio_kind": "press",
 	},
+	# --- GUARI OF TIGUANTIN (2) ---
+	"guari_blowpipe_furnace_station": {
+		"glb_path": "res://data/guari/guari_blowpipe_furnace_station.glb",
+		"culture": "guari",
+		"title": "Qoripata Huayra Silver-Smelting Furnace",
+		"prompt": "Stoke Huayra Blowpipe Draft",
+		"lore": "Three smiths blow through copper-nozzled cane pucunas into the perforated clay-and-tuff huayra to smelt the Apu's sweat from high-puna ore.",
+		"npc_clip": "smelt_blowpipe",
+		"npc_prop": "guari_smelting_blowpipe",
+		"operator_offset": Vector3(0.0, 0.0, 0.88),
+		"operator_yaw": PI,
+		"ambient_idle": 0.30,
+		"audio_kind": "flame",
+	},
+	"guari_backstrap_loom_station": {
+		"glb_path": "res://data/guari/guari_backstrap_loom_station.glb",
+		"culture": "guari",
+		"title": "Guari Post-Anchored Backstrap Loom",
+		"prompt": "Beat Backstrap Weft",
+		"lore": "Cairn-nettle warp and cochineal-crimson cushion-wool stretch from a carved owl-finial post to the weaver's leather backstrap.",
+		"npc_clip": "weave_backstrap",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 0.66),
+		"operator_yaw": PI,
+		"ambient_idle": 0.15,
+		"audio_kind": "press",
+	},
+	# --- HILL TALEI / AUSARI (2) ---
+	"htalei_burdinola_forge_station": {
+		"glb_path": "res://data/hill_talei/htalei_burdinola_forge_station.glb",
+		"culture": "hill-talei",
+		"title": "Burdinola Twin-Bellows Iron Bloomery Forge",
+		"prompt": "Pump Concertina Ox-Hide Bellows",
+		"lore": "Alternating greased ox-hide bellows drive a steady blast through the iron tuyere into glowing mountain-oak charcoal and spongy Furtxa iron blooms.",
+		"npc_clip": "forge_pump_bellows",
+		"npc_prop": "",
+		"operator_offset": Vector3(-1.12, 0.0, 0.0),
+		"operator_yaw": PI * 0.5,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+	"htalei_txalaparta_station": {
+		"glb_path": "res://data/hill_talei/htalei_txalaparta_station.glb",
+		"culture": "hill-talei",
+		"title": "Ausari Tuned-Alder Txalaparta Percussion",
+		"prompt": "Strike Txalaparta Planks",
+		"lore": "Four seasoned alder and oak planks laid over ox-hide and corn-husk pads on upturned chestnut baskets ring across the valley in interlocking txakun and herrena beats.",
+		"npc_clip": "txalaparta_play",
+		"npc_prop": "htalei_txalaparta_baton",
+		"operator_offset": Vector3(0.0, 0.0, -0.64),
+		"operator_yaw": 0.0,
+		"ambient_idle": 1.0,
+		"audio_kind": "bell",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -723,6 +777,14 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "kimr_pueblo_night_ladder_hatch_rig", "landmark": "Kimr Pueblo Upper Terrace", "pos": Vector3(-8.0, 0.0, -18.0), "yaw": PI, "use_terrain_y": true},
 		{"station_id": "kimr_rawnd_glyptodont_kiva_drum_rig", "landmark": "Rawnd Sunken Kiva", "pos": Vector3(6.0, 0.0, -22.0), "yaw": 0.0, "use_terrain_y": true},
 	],
+	"guari": [
+		{"station_id": "guari_blowpipe_furnace_station", "landmark": "Qoripata Silver-Smelters' Quarter", "pos": Vector3(-18.0, 0.0, 14.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "guari_backstrap_loom_station", "landmark": "Guari Four-Benches Weavers' Court", "pos": Vector3(16.0, 0.0, -12.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"hill-talei": [
+		{"station_id": "htalei_burdinola_forge_station", "landmark": "Furtxa & Airuna Burdinola Forge", "pos": Vector3(-22.0, 0.0, 16.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "htalei_txalaparta_station", "landmark": "Airuna Sanctuary & Fair Square", "pos": Vector3(14.0, 0.0, -10.0), "yaw": 0.0, "use_terrain_y": true},
+	],
 }
 
 const WORLD_KEY_ALIASES: Dictionary = {
@@ -749,6 +811,12 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"fellgang": "fellgangs",
 	"labyrinth": "fellgangs",
 	"blakhed": "fellgangs",
+	"tiguantin": "guari",
+	"ehighlands": "guari",
+	"rmwelk4p0dng5": "guari",
+	"hill_talei": "hill-talei",
+	"ausari": "hill-talei",
+	"airuna": "hill-talei",
 }
 
 static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)

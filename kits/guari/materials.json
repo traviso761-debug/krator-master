@@ -1,0 +1,115 @@
+{
+ "build": "guari",
+ "note": "The Guari kit's adapter onto the material library (kits/guari/PLAN.md sections 4-5; biomes/ehighlands/PLAN-PLATEAU.md G2). Read by the Godot-native builders (godot/guari/gu_materials.gd) as world-metre PBR: scale is metres per tile. lime is a grey detail map (keep 0) the builders colour per wall: the platforms' lime plaster painted red, ochre, white, black and brucite teal (Moche adobe painting on lime); paint_red is the worn red limewash itself. ashlar the platforms' battered facing (the carbonate-shelf's pale stone), drystone the houses' walls, thatch the ichu roofs, wood the carved ridge finials and the rafters, flags the plaza, field the terraces' soil. Run python3 tools/textures/pack.py kits/guari after any change.",
+ "size": 512,
+ "families": {
+  "lime": {
+   "lib": "plaster",
+   "scale": [
+    3.2,
+    3.2
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   },
+   "normalScale": 0.7
+  },
+  "paint_red": {
+   "lib": "plaster.limewash.red",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.7
+  },
+  "ashlar": {
+   "lib": "stone.sandstone.ashlar",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  },
+  "drystone": {
+   "lib": "rock.old_stone_wall",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "thatch": {
+   "lib": "roof.thatch",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 1.0
+  },
+  "wood_carved": {
+   "lib": "wood.carved",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  },
+  "wood_beam": {
+   "lib": "wood.beam",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.8
+  },
+  "flags": {
+   "lib": "paving.flagstone",
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  },
+  "field": {
+   "lib": "ground.terrace.field",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "normalScale": 0.9
+  }
+ }
+}
