@@ -50,6 +50,27 @@ const KINDS := {
 	"emp": {"effect": "emp", "danger": 0.1, "dose": 50.0, "falloff": "smooth", "colour": "#60a0ff"},
 }
 
+## each kind's navigation (VOCAB.hazardKinds' nav): travel (the path cost a metre inside it, Godot's travel_cost), enter
+## (metres added to step in), avoid (never path through it). A record's own `nav` wins
+const NAV := {
+	"heat": [4.0, 10.0, false], "cold": [2.0, 0.0, false], "gas": [8.0, 20.0, true], "acid": [10.0, 30.0, true], "poison": [4.0, 5.0, false],
+	"fall": [1.0, 0.0, true], "pit": [1.0, 0.0, true], "thorn": [3.0, 2.0, false], "grab": [1.0, 0.0, true], "drown": [6.0, 10.0, true],
+	"sink": [6.0, 5.0, false], "slip": [2.0, 0.0, false], "crush": [1.0, 0.0, true], "hunter": [1.0, 0.0, true], "lava": [1.0, 0.0, true],
+	"fire": [1.0, 0.0, true], "luck": [1.0, 0.0, false], "time": [1.0, 0.0, true], "mine": [1.0, 0.0, false], "trap": [1.0, 0.0, false],
+	"rad": [6.0, 10.0, false], "gravity": [5.0, 5.0, false], "lift": [3.0, 5.0, false], "phase": [2.0, 2.0, false], "taint": [4.0, 5.0, false], "emp": [1.0, 0.0, false],
+}
+
+
+static func nav(rec: Dictionary) -> Dictionary:
+	var h := of(rec)
+	if h.get("nav") is Dictionary:
+		var n: Dictionary = h["nav"]
+		return {"travel": float(_d(n.get("travel"), 1.0)), "enter": float(_d(n.get("enter"), 0.0)), "avoid": bool(n.get("avoid", false))}
+	var row: Array = NAV.get(String(h.get("kind", "")), [1.0, 0.0, false])
+	# (a mine is avoided by those who know it: KHAZ.zones carries who knows it; known here means it is avoided)
+	return {"travel": float(row[0]), "enter": float(row[1]), "avoid": bool(row[2]) or h.has("mine")}
+
+
 ## KHAZ.MINES: what a mine carries (its effects at the blast, the blast's radius, what it leaves and for how long)
 const MINES := {
 	"frag": {"effects": [{"effect": "damage", "dose": 40.0}, {"effect": "bleed", "dose": 10.0}], "blast": 5.0},
@@ -75,11 +96,52 @@ const AMBIENT := {
 const DUST_SIGHT := {"c": 56.0, "p": 1.25}        # VOCAB.dustSight: V km = (c / C)^(1/p), C mg/m3
 const SIGHT_THRESHOLD := 0.02                      # VOCAB.sightContrast.threshold (Koschmieder)
 
+## the named state functions (KHAZ.STATES): name -> Callable(rec, h, t: float, speed: float, x: float, z: float) ->
+## {state, k, on, ...}; x and z are NAN when the caller asks for the record as a whole. Each family registers its own
+## from krator/hazard/states/ (KHazard.load_states()); a record naming one that is not registered is steady, and says so
+static var STATES: Dictionary = {}
+static var speed := 1.0                 # KHAZ.speed: a page's compression of slow phases (1)
+static var _states_loaded := false
+static var _families: Array = []        # the loaded states/*.gd scripts (their static cur_y gets the walker's height)
+static var missing_states: Dictionary = {}
+
 static var trips: Dictionary = {}
 static var disarmed: Dictionary = {}
 static var spent: Dictionary = {}
 static var duds: Dictionary = {}
 static var found: Dictionary = {}
+
+
+## every states/*.gd family registers its functions (each file's static register(states: Dictionary))
+static func load_states() -> void:
+	if _states_loaded:
+		return
+	_states_loaded = true
+	var dir := DirAccess.open("res://krator/hazard/states")
+	if dir == null:
+		return
+	var names := PackedStringArray()
+	for f: String in dir.get_files():
+		if f.ends_with(".gd"):
+			names.append(f)
+	names.sort()
+	for f: String in names:
+		var scr := load("res://krator/hazard/states/" + f) as GDScript
+		if scr != null and scr.has_method("register"):
+			scr.call("register", STATES)
+			_families.append(scr)
+
+
+## let go of every family's bound state (Callables held in static vars crash Godot at exit): a host calls it on quit,
+## KHazardSet when the last one leaves the tree, every test before it quits. The next query loads them again
+static func shutdown() -> void:
+	for scr_v: Variant in _families:
+		var scr := scr_v as GDScript
+		if scr != null and scr.has_method("reset"):
+			scr.call("reset")
+	_families.clear()
+	STATES.clear()
+	_states_loaded = false
 
 
 static func reset() -> void:
@@ -141,6 +203,10 @@ static func make(h: Dictionary) -> Dictionary:
 		out["effects"] = es
 	if h.get("until") != null:
 		out["until"] = float(h["until"])
+	# the fields this port's make does not fill (the env's crust, under, night, front, a tide, `raw`, move ...) ride as given
+	for k: Variant in h:
+		if not out.has(k):
+			out[k] = h[k]
 	return out
 
 
@@ -345,8 +411,11 @@ static func _cycle_state(h: Dictionary, id: String, t: float) -> Dictionary:
 	return o
 
 
-## the state now: {state, k (0..1: how much of its harm it does now), on, ...}
-static func state(rec: Dictionary, t: float) -> Dictionary:
+## the state now: {state, k (0..1: how much of its harm it does now), on, ...}. p: the point, for a record whose state
+## differs across it (a fire's front, a rockburst's cell, a tide's line); null asks for the record as a whole
+## y: the walker's height, for the families that read one (a tide's line, a front's flood, a lung's deck); NAN leaves
+## their own cur_y as the caller set it
+static func state(rec: Dictionary, t: float, p: Variant = null, y: float = NAN) -> Dictionary:
 	var h := of(rec)
 	var id := String(rec.get("id", ""))
 	if h.is_empty():
@@ -370,6 +439,25 @@ static func state(rec: Dictionary, t: float) -> Dictionary:
 		var rs := float(_d((h["trigger"] as Dictionary).get("reset"), 0.0))
 		if u >= 0.0 and u < rs:
 			return {"state": "resetting", "k": 0.0, "on": false, "left": rs - u}
+	if h.get("stateFn") != null:
+		var fn := String(h["stateFn"])
+		load_states()
+		if STATES.has(fn):
+			var x := (p as Vector3).x if p is Vector3 else NAN
+			var z := (p as Vector3).z if p is Vector3 else NAN
+			# (the page threads the walker's height through its queries as CUR_Y; the families read their own cur_y)
+			if is_nan(y):
+				return (STATES[fn] as Callable).call(rec, h, t, speed, x, z)
+			var was := {}
+			for scr_v: Variant in _families:
+				if "cur_y" in (scr_v as Object):
+					was[scr_v] = (scr_v as Object).get("cur_y")
+					(scr_v as Object).set("cur_y", y)
+			var o: Dictionary = (STATES[fn] as Callable).call(rec, h, t, speed, x, z)
+			for scr_v: Variant in was:
+				(scr_v as Object).set("cur_y", was[scr_v])
+			return o
+		missing_states[fn] = true
 	if h.get("cycle") is Dictionary:
 		return _cycle_state(h, id, t)
 	return {"state": "steady", "k": 1.0, "on": true}
@@ -423,7 +511,7 @@ static func _radiant_k(rec: Dictionary, h: Dictionary, p: Vector3, t: float) -> 
 	if e >= reach:
 		return 0.0
 	var q := 1.0 - e / reach
-	return q * q * float(state(rec, t)["k"])
+	return q * q * float(state(rec, t, p, p.y)["k"])
 
 
 ## what it does at p now: {} when it does not reach it, else {dose, danger, state, radiant?}
@@ -438,7 +526,7 @@ static func hit(rec: Dictionary, p: Vector3, t: float, t_in: float = 0.0) -> Dic
 		if not (rd > 0.0):
 			return {}
 		return {"dose": rd, "danger": h["radiant"]["danger"], "state": {"state": "radiant", "k": rk, "on": true}, "radiant": true}
-	var s := state(rec, t)
+	var s := state(rec, t, p, p.y)
 	var dd := 0.0 if h.has("mine") else float(h["dose"]) * fall(String(h["falloff"]), f) * float(s["k"]) * soak_k(h, t_in)
 	if rd > dd:
 		return {"dose": rd, "danger": h["radiant"]["danger"], "state": {"state": "radiant", "k": rk, "on": true}, "radiant": true}
@@ -447,11 +535,20 @@ static func hit(rec: Dictionary, p: Vector3, t: float, t_in: float = 0.0) -> Dic
 
 static func dose(rec: Dictionary, p: Vector3, t: float, t_in: float = 0.0) -> float:
 	var o := hit(rec, p, t, t_in)
-	return float(o.get("dose", 0.0))
+	return float(o.get("dose", 0.0)) * pool_k(rec, p.y)
 
 
 ## every effect's dose a second at p now, {effect: dose}: radiant heat is burn
 static func doses(rec: Dictionary, p: Vector3, t: float, t_in: float = 0.0) -> Dictionary:
+	var out := _doses(rec, p, t, t_in)
+	var pk := pool_k(rec, p.y)
+	if pk < 1.0:
+		for e: Variant in out:
+			out[e] = float(out[e]) * pk
+	return out
+
+
+static func _doses(rec: Dictionary, p: Vector3, t: float, t_in: float = 0.0) -> Dictionary:
 	var h := of(rec)
 	var o := hit(rec, p, t, t_in)
 	var out := {}
@@ -478,7 +575,7 @@ static func time_of(rec: Dictionary, p: Vector3, t: float) -> float:
 	var f := inside(rec, p)
 	if f < 0.0:
 		return 1.0
-	return exp(log(float(h["time"]["scale"])) * fall(String(h["falloff"]), f) * float(state(rec, t)["k"]))
+	return exp(log(float(h["time"]["scale"])) * fall(String(h["falloff"]), f) * float(state(rec, t, p, p.y)["k"]))
 
 
 ## the furthest a record reaches from its `at` (its shape plus its radiant reach), for a cheap cull
@@ -614,3 +711,44 @@ static func seen(d: float, range_m: float) -> float:
 		return 0.0
 	var th := SIGHT_THRESHOLD
 	return maxf(0.0, (exp(-log(1.0 / th) * d / range_m) - th) / (1.0 - th))
+
+
+# ---- moving and pooling (21-core-hazard-flow.js: KHAZ.moveAt, drift, poolK) ----
+
+static func _ss(a: float, b: float, x: float) -> float:
+	var t := clampf((x - a) / (b - a), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+## the pooled share at height y: 1 for a record without shape.pool (a sump's CO2 is deadly on the floor, gone `pool` m up)
+static func pool_k(rec: Dictionary, y: float) -> float:
+	var h := of(rec)
+	if h.is_empty() or not (h.get("shape") is Dictionary) or (h["shape"] as Dictionary).get("pool") == null or is_nan(y):
+		return 1.0
+	var floor_y := float(rec["at"][1]) + float(_d((h["shape"] as Dictionary).get("y0"), 0.0))
+	return 1.0 - _ss(0.0, float(h["shape"]["pool"]), y - floor_y)
+
+
+## {speed, sink, slip, pull: Vector3 m/s, k} at p now, {} outside it or with no move
+static func move_at(rec: Dictionary, p: Vector3, t: float) -> Dictionary:
+	var h := of(rec)
+	if h.is_empty() or not (h.get("move") is Dictionary):
+		return {}
+	var m: Dictionary = h["move"]
+	var f := inside(rec, p)
+	if f < 0.0:
+		return {}
+	var k := fall(String(h["falloff"]), f) * float(state(rec, t, p, p.y)["k"]) * pool_k(rec, p.y)
+	var out := {"speed": 1.0 - (1.0 - float(_d(m.get("speed"), 1.0))) * k, "sink": float(_d(m.get("sink"), 0.0)) * k,
+		"slip": float(_d(m.get("slip"), 0.0)) * k, "pull": Vector3.ZERO, "k": k}
+	var pull := float(_d(m.get("pull"), 0.0))
+	if pull > 0.0 and k > 0.0:
+		var sh: Variant = h.get("shape")
+		var to: Array = m["to"] if m.get("to") is Array else [0.0, float(_d((sh as Dictionary).get("y0"), 0.0)) if sh is Dictionary else 0.0, 0.0]
+		var at := _at(rec)
+		var tv := Vector3(at.x + float(to[0]) - p.x, at.y + float(to[1]) - p.y, at.z + float(to[2]) - p.z)
+		var L := tv.length()
+		if L > 1e-9:
+			var still := float(_d(m.get("still"), 0.5))
+			out["pull"] = tv * (pull * k * (_ss(0.0, still, L) if still > 0.0 else 1.0) / L)
+	return out

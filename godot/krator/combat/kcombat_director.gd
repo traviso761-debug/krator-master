@@ -13,6 +13,9 @@ signal exchange_contact(exchange: Dictionary, hit_report: Dictionary)
 signal exchange_finished(exchange: Dictionary)
 signal tactical_pause_changed(paused: bool)
 signal exploded(at: Vector3, radius: float, hits: Array)
+## a body knocked off its feet, and how hard (m/s at its chest, away from what threw it): a host may let it tumble loose
+## (krator/combat/kragdoll.gd) rather than play the fall clip
+signal knocked_down(brain: Node, push: Vector3)
 
 var _shoves: Array = []         # [{brain, vel}] bodies thrown by a blast, sliding to a stop
 
@@ -474,6 +477,7 @@ func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: S
 				release_all_slots_for(f)
 				if v >= KNOCKDOWN_MPS:
 					f.enter_downed("knock_down", "ual_get_up", 0.9 + 0.25 * v, 0.65)
+					knocked_down.emit(f, dir * v)
 				else:
 					f.enter_stagger("hit_body", 0.4 + 0.12 * v)
 				f.yaw_from_blast = atan2(-dir.x, -dir.z)
@@ -495,6 +499,15 @@ func _step_shoves(dt: float) -> void:
 		if "yaw" in f.actor_3d:
 			f.actor_3d.set("yaw", f.yaw_from_blast)
 		s["vel"] = v * exp(-dt * 3.2)
+
+
+## the flat direction from a to b (a blow's push)
+func _away(a: KCombatBrain, b: KCombatBrain) -> Vector3:
+	if a == null or b == null or a.actor_3d == null or b.actor_3d == null:
+		return Vector3.FORWARD
+	var d := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.01 else Vector3.FORWARD
 
 
 ## a body is being thrown by a blast: its walking waits
@@ -632,6 +645,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 				var fall_clip := _pick_clip(gb_spec.get("clips", ["knock_down"]))
 				var getup_clip := String(gb_spec.get("followup")) if gb_spec.get("followup") != null else "ual_get_up"
 				def.enter_downed(fall_clip, getup_clip, 0.70, 0.65)
+				knocked_down.emit(def, _away(atk, def) * 2.2)
 				atk.apply_local_hitstop(hitstop_gb)
 				def.apply_local_hitstop(hitstop_gb)
 				report["outcome"] = "guard_break"
@@ -703,6 +717,9 @@ func _resolve_contact(ex: Dictionary) -> void:
 					var fall_c := "knock_down" if (r_clip != "fall_down" and r_clip != "knock_down") else r_clip
 					var up_c := String(followup) if followup != null else "ual_get_up"
 					def.enter_downed(fall_c, up_c, 0.70, 0.65)
+					# (a knock-down blow or a throw sends it sprawling; a sweep or a broken poise just drops it)
+					var hard := out == "knockdown" or bool(link.get("grapple", false))
+					knocked_down.emit(def, _away(atk, def) * ((4.2 + float(link.get("knock", 0.0))) if hard else 2.0))
 					report["knocked_down"] = true
 					report["fall_clip"] = fall_c
 					report["getup_clip"] = up_c

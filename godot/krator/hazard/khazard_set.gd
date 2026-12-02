@@ -13,6 +13,7 @@ extends Node3D
 
 signal detonated(rec: Dictionary, at: Vector3, load: String, left: Dictionary)
 signal tripped(rec: Dictionary, at: Vector3)
+signal crust_broke(rec: Dictionary, at: Vector3)        # a crust gave way under a body (KHazardEnv.load_on)
 
 var t := 0.0
 var records: Array = []                 # [rec]
@@ -111,6 +112,24 @@ static func _area(rec: Dictionary) -> Area3D:
 			cs.position.y = (y0 + y1) * 0.5
 	a.add_child(cs)
 	return a
+
+
+static var _live := 0
+
+
+func _enter_tree() -> void:
+	_live += 1
+	# the night's air reads the world's hour: the Atmos autoload's, when the host has not bound one
+	KHazard.load_states()
+	var atmos := get_tree().root.get_node_or_null("Atmos") if get_tree() != null else null
+	if atmos != null and not KHazardEnv.hour_fn.is_valid() and is_nan(KHazardEnv.hour):
+		KHazardEnv.hour_fn = func(_t: float) -> float: return float(atmos.get("hour"))
+
+
+func _exit_tree() -> void:
+	_live -= 1
+	if _live <= 0:
+		KHazard.shutdown()
 
 
 func set_overlay(on: bool) -> void:
@@ -238,12 +257,33 @@ func time_scale(p: Vector3) -> float:
 	return s
 
 
+## every move at p summed (KHAZ.drift): {speed (the product), sink (sum), slip (max), pull (Vector3, sum), by: [ids]}
+func drift(p: Vector3) -> Dictionary:
+	var o := {"speed": 1.0, "sink": 0.0, "slip": 0.0, "pull": Vector3.ZERO, "by": []}
+	for rec_v: Variant in near(p):
+		var m := KHazard.move_at(rec_v, p, t)
+		if m.is_empty() or not (float(m["k"]) > 0.0):
+			continue
+		o["speed"] = float(o["speed"]) * float(m["speed"])
+		o["sink"] = float(o["sink"]) + float(m["sink"])
+		o["slip"] = maxf(float(o["slip"]), float(m["slip"]))
+		o["pull"] = (o["pull"] as Vector3) + (m["pull"] as Vector3)
+		(o["by"] as Array).append((rec_v as Dictionary)["id"])
+	return o
+
+
 ## a body steps at p with `mass` kg: triggers and mines whose shape holds it go off. Returns what went off
 func step_on(p: Vector3, mass: float = 70.0) -> Array:
 	var fired: Array = []
 	for rec_v: Variant in near(p):
 		var rec: Dictionary = rec_v
 		var h := KHazard.of(rec)
+		# a crust takes the body's weight, and may give way (it stays broken, or heals in its own time)
+		if String(KHazard._d(h.get("stateFn"), "")) == "KHAZ.crust":
+			if KHazard.inside(rec, p, false) >= 0.0 and KHazardEnv.load_on(rec, mass, t):
+				fired.append(rec)
+				crust_broke.emit(rec, p)
+			continue
 		if not (h.get("trigger") is Dictionary) and not h.has("mine"):
 			continue
 		var tg: Dictionary = h["trigger"] if h.get("trigger") is Dictionary else {}
@@ -320,3 +360,180 @@ func aim(a: Vector3, b: Vector3) -> Dictionary:
 	var R := minf(float(sight(a)["range"]), minf(float(sight((a + b) * 0.5)["range"]), float(sight(b)["range"])))
 	var d := a.distance_to(b)
 	return {"k": KHazard.seen(d, R), "d": d, "range": R}
+
+
+
+# ---- what walkers know, and paths round what they know (core/hazard/GODOT.md "Navigation"; KHAZ.knows, find) ----
+
+## a walker at p looks about: every record it can see within `sight_m` (no further than NOTICE_M) and whose tell is
+## showing (not a hidden mine; a cycling one while it warns or is on, or always for those that always show) goes into
+## `known` (id -> true: a side shares one). A hidden mine within reach of its feet is found by probing, `probe` a second.
+## Returns the ids it learned now
+const NOTICE_M := 30.0
+const PROBE_M := 1.4
+
+
+func notice(p: Vector3, sight_m: float, known: Dictionary, dt: float, probe: float = 0.35, faction: String = "") -> Array:
+	var learned: Array = []
+	var reach := minf(NOTICE_M, sight_m)
+	for rec_v: Variant in records:
+		var rec: Dictionary = rec_v
+		var id := String(rec["id"])
+		if known.has(id):
+			continue
+		var h := KHazard.of(rec)
+		var st := KHazard.state(rec, t, p)
+		var d := Vector2(p.x - float(rec["at"][0]), p.z - float(rec["at"][2])).length() - KHazard.reach(rec) * 0.5
+		var seen := false
+		if h.has("mine"):
+			var M: Dictionary = h["mine"]
+			if faction != "" and (String(KHazard._d(M.get("owner"), "")) == faction or (M.get("known", []) as Array).has(faction)):
+				seen = true                                    # (its own side laid it, or was told)
+			elif not bool(st.get("hidden", false)):
+				seen = d <= reach                              # (an exposed or found mine is seen like anything else)
+			elif d <= PROBE_M and String(st["state"]) in ["armed", "arming"]:
+				# (a hidden one is found by probing: a chance each second it stands this close; seeded by the record and the
+				# second, so a run finds the same mines at the same times)
+				var roll := KHazard.KRandT.unit(KHazard.KRandT.hash_ints(KHazard.KRandT.child(0x464e44, id), [int(floor(t * 20.0))]))
+				if roll < probe * maxf(dt, 0.0):
+					seen = true
+					KHazard.found[id] = true
+		else:
+			seen = d <= reach and (bool(st["on"]) or bool(st.get("warn", false)) or not (h.get("cycle") is Dictionary))
+		if seen:
+			known[id] = true
+			learned.append(id)
+	return learned
+
+
+## the cost of standing at a point for a walker who knows `known`: INF where a known record says avoid, else 1 plus each
+## known record's travel cost there (a known heat's radiant reach costs too)
+func cost_at(p: Vector3, known: Dictionary) -> float:
+	var c := 1.0
+	for rec_v: Variant in near(p):
+		var rec: Dictionary = rec_v
+		if not known.has(String(rec["id"])):
+			continue
+		var f := KHazard.inside(rec, p, false)
+		if f >= 0.0:
+			var n := KHazard.nav(rec)
+			if bool(n["avoid"]):
+				return INF
+			c += float(n["travel"]) - 1.0 + float(n["enter"]) * 0.1
+		elif KHazard.of(rec).has("radiant"):
+			var e := KHazard.beyond(rec, p, false)
+			var R := float(KHazard.of(rec)["radiant"]["reach"])
+			if e < R:
+				c += 4.0 * (1.0 - e / R) * (1.0 - e / R)
+	return c
+
+
+## a path from `from` to `to` round the hazards `known` (A* on a CELL grid over the box round both ends, padded by PAD),
+## pulled tight where a straight line costs no more than the grid's: [points ...] ending at `to`. A straight line when
+## nothing known is near it; the straight line too when no way round exists (the caller's own path stands)
+const CELL := 0.5
+const PAD := 8.0
+
+
+func path(from: Vector3, to: Vector3, known: Dictionary) -> Array:
+	if known.is_empty() or _line_cost(from, to, known) <= from.distance_to(to) / CELL * 1.0001 + 1.0:
+		return [to]
+	var x0 := minf(from.x, to.x) - PAD
+	var z0 := minf(from.z, to.z) - PAD
+	var nx := int(ceil((maxf(from.x, to.x) + PAD - x0) / CELL)) + 1
+	var nz := int(ceil((maxf(from.z, to.z) + PAD - z0) / CELL)) + 1
+	if nx * nz > 40000:
+		return [to]
+	var y := from.y
+	var cell_cost := PackedFloat32Array()
+	cell_cost.resize(nx * nz)
+	for j in nz:
+		for i in nx:
+			cell_cost[j * nx + i] = cost_at(Vector3(x0 + i * CELL, y, z0 + j * CELL), known)
+	var si := clampi(int(round((from.x - x0) / CELL)), 0, nx - 1)
+	var sj := clampi(int(round((from.z - z0) / CELL)), 0, nz - 1)
+	var ti := clampi(int(round((to.x - x0) / CELL)), 0, nx - 1)
+	var tj := clampi(int(round((to.z - z0) / CELL)), 0, nz - 1)
+	var start := sj * nx + si
+	var goal := tj * nx + ti
+	cell_cost[start] = minf(cell_cost[start], 1.0)          # (it may already stand in one: it walks out)
+	cell_cost[goal] = minf(cell_cost[goal], 1.0)
+	var g := PackedFloat32Array()
+	g.resize(nx * nz)
+	g.fill(INF)
+	var came := PackedInt32Array()
+	came.resize(nx * nz)
+	came.fill(-1)
+	var closed := PackedByteArray()
+	closed.resize(nx * nz)
+	g[start] = 0.0
+	var open: Array = [[0.0, start]]
+	var steps := [[1, 0, 1.0], [-1, 0, 1.0], [0, 1, 1.0], [0, -1, 1.0], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]]
+	while not open.is_empty():
+		var best := 0
+		for k in range(1, open.size()):
+			if float(open[k][0]) < float(open[best][0]):
+				best = k
+		var cur := int(open[best][1])
+		open.remove_at(best)
+		if closed[cur] == 1:
+			continue
+		closed[cur] = 1
+		if cur == goal:
+			break
+		var ci := cur % nx
+		var cj := cur / nx
+		for s: Array in steps:
+			var ni := ci + int(s[0])
+			var nj := cj + int(s[1])
+			if ni < 0 or nj < 0 or ni >= nx or nj >= nz:
+				continue
+			var n := nj * nx + ni
+			if closed[n] == 1 or is_inf(cell_cost[n]):
+				continue
+			var ng := g[cur] + float(s[2]) * 0.5 * (cell_cost[cur] + cell_cost[n])
+			if ng < g[n]:
+				g[n] = ng
+				came[n] = cur
+				var h := Vector2(float(ni - ti), float(nj - tj)).length()
+				open.append([ng + h, n])
+	if is_inf(g[goal]):
+		return [to]
+	var cells: Array = []
+	var c := goal
+	while c != -1:
+		cells.push_front(Vector3(x0 + (c % nx) * CELL, y, z0 + (c / nx) * CELL))
+		c = came[c]
+	cells[0] = from
+	cells[cells.size() - 1] = to
+	# pulled tight: from each kept point, the farthest point a straight line reaches at no more cost than the grid's way
+	var out: Array = []
+	var a := 0
+	while a < cells.size() - 1:
+		var b := cells.size() - 1
+		while b > a + 1:
+			var lc := _line_cost(cells[a], cells[b], known)
+			if lc < INF and lc <= (g[_idx(cells[b], x0, z0, nx)] - g[_idx(cells[a], x0, z0, nx)]) * 1.05 + 0.5:
+				break
+			b -= 1
+		out.append(cells[b])
+		a = b
+	return out
+
+
+func _idx(p: Vector3, x0: float, z0: float, nx: int) -> int:
+	return int(round((p.z - z0) / CELL)) * nx + int(round((p.x - x0) / CELL))
+
+
+## a straight line's cost in CELL steps (INF through anything known to be avoided)
+func _line_cost(a: Vector3, b: Vector3, known: Dictionary) -> float:
+	var L := Vector2(b.x - a.x, b.z - a.z).length()
+	var n := maxi(1, int(ceil(L / 0.15)))          # (fine enough not to step between a small mine's trigger disc)
+	var c := 0.0
+	for i in n + 1:
+		var q := a.lerp(b, float(i) / float(n))
+		var k := cost_at(q, known)
+		if is_inf(k):
+			return INF
+		c += k
+	return c * (L / CELL) / float(n + 1)

@@ -11,8 +11,24 @@ to the combat statuses, `godot/krator/combat/kcombat_status.gd`). `godot/tests/h
 (`KHazardSet.provide(field, fn)`, `ambient`, `sight`, `aim`; `KHazard.ambient`, `sight`, `seen`, checked against the page) fed
 to each walker (the air's heat, cold and dust as their own slow statuses, `overheated`, `chilled`, `breathless`; sight
 limits whom a fighter notices), the looks (`KHazardLook`: lava's crust, burning ground, gas, frost, motes) and the air
-(`KHazardAir`: fog by the sight range, dust blowing). Not yet: the named stateFns (`KTRAPS.state`, `KFIRE.run`,
-`KORONA.pitState`, the tunnels'), `move` drift, crusts, navigation regions, taboos. The port also carries
+(`KHazardAir`: fog by the sight range, dust blowing).
+
+Then (2026-12-02, later): **every named stateFn** in `godot/krator/hazard/states/` (each family's `register(states)`; KHazard
+loads them on first use and passes the point, and the walker's height as each family's static `cur_y`): `KTRAPS.state`,
+`KFIRE.run` (its run built from the export's `front`), `KLAVA.flow`, `GEYSER.state`, `KORONA.pitState`, `GODT.lake`
+(traps_fire_lava.gd, kits.gd); `KHAZ.crust`, `under`, `night` (the hour from the Atmos autoload unless a host binds one),
+`front` (env.gd, with the crust API: `KHazardEnv.load_on`, `mend`, `broken_state` / `restore` for the save game);
+`KHAZ.rockburst`, `inrush`, `seal` (tunnels.gd); `KHAZ.tide`, `race`, `tsunami` (water.gd); `GILLS.suck`, `LUNG.breath`
+(breath.gd). Each is checked against the page by its own golden under `godot/tests/hazard/states/`. `move` and `shape.pool`
+(`KHazard.move_at`, `pool_k`, `KHazardSet.drift`) are in golden.json too. A crust gives way under a body's mass in
+`KHazardSet.step_on`; an inrush's dose is scaled by the water over the feet in `KHazardExposure`. Navigation is not
+Godot's NavigationRegion3D yet: `KHazardSet.path(from, to, known)` is an A* on a half-metre grid round the hazards a side
+knows (`nav` from the record or the kind's row; avoid is impassable, travel a cost, a known heat's radiant reach a cost),
+and `notice(p, sight, known, dt, probe, faction)` is how a side learns them (seen within sight, felt, a hidden mine found
+by probing beside it, its own side's mines from anywhere). Gaps the ports name: `GODT.lake`'s pit volume table and
+`WATER.tsunami`'s solver are not in the export; `GILLS.suck` reads `gills_days`, not the page clock; `KFIRE.run`'s
+per-cell radiant heat uses the record's own radiant. Taboos are not ported. `KHazard.shutdown()` lets every bound
+Callable go (Godot crashes at exit holding them in static vars): KHazardSet calls it when the last set leaves the tree. The port also carries
 the Ancient's Valley kinds (rad, gravity, lift, phase, taint, emp), which the page's VOCAB does not have yet.
 
 ## The data

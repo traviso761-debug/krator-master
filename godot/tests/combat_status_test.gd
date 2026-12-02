@@ -192,6 +192,11 @@ func _process(_dt: float) -> bool:
 	var b1 := (fr[1] as Dictionary)["brain"] as KCombatBrain
 	ok("the near one is thrown down", b0.state == KCombatBrain.State.DOWNED or (fr[0]["ai"] as KCombatAI).out, str(b0.state))
 	ok("the farther one at least staggered", b1.state in [KCombatBrain.State.STAGGER, KCombatBrain.State.DOWNED], str(b1.state))
+	# the near one goes loose: a ragdoll, its brain not posing it
+	var rags: Dictionary = combat.get("ragdolls")
+	var rd0 := rags.get(raiders[0]) as KRagdoll
+	ok("the near one tumbles loose (a ragdoll), the far one keeps its clips", rd0 != null and not b0.drive_figure and not rags.has(raiders[2]), str(rags.size()))
+	var head0 := (rd0.pos["HeadTop"] as Vector3) if rd0 != null else Vector3.ZERO
 	var p0: Vector3 = (raiders[0] as Node3D).position
 	var thrown := {}
 	for h_v: Variant in hits:
@@ -200,6 +205,29 @@ func _process(_dt: float) -> bool:
 	var moved0 := flat((raiders[0] as Node3D).position, at) - flat(p0, at)
 	ok("both are thrown away from it, the near one harder", float(thrown.get(b0, 0.0)) > float(thrown.get(b1, 0.0)) and float(thrown.get(b1, 0.0)) > 0.3 and moved0 > 1.0,
 		"%.1f m/s, %.1f m/s; the near one %.2f m out" % [float(thrown.get(b0, 0.0)), float(thrown.get(b1, 0.0)), moved0])
+	if rd0 != null:
+		var lowest := INF
+		var highest := -INF
+		for pn: String in KRagdoll.POINTS:
+			lowest = minf(lowest, (rd0.pos[pn] as Vector3).y)
+			highest = maxf(highest, (rd0.pos[pn] as Vector3).y)
+		run(3.0)
+		var lie_hi := -INF
+		var lie_lo := INF
+		for pn: String in KRagdoll.POINTS:
+			lie_hi = maxf(lie_hi, (rd0.pos[pn] as Vector3).y)
+			lie_lo = minf(lie_lo, (rd0.pos[pn] as Vector3).y)
+		ok("it comes down and lies on the ground, nothing through it", lie_hi < 0.6 and lie_lo > -0.05, "lying from %.2f to %.2f m (head went from %.2f)" % [lie_lo, lie_hi, head0.y])
+		var bone_ok := true
+		for s: Array in rd0.sticks:
+			if int(s[3]) == 0:
+				var L := (rd0.pos[s[0]] as Vector3).distance_to(rd0.pos[s[1]])
+				bone_ok = bone_ok and absf(L - float(s[2])) < 0.03
+		ok("its bones keep their lengths", bone_ok)
+		run(4.0)
+		var alive := not ((fr[0] as Dictionary)["ai"] as KCombatAI).out
+		ok("at rest it is handed back: up again if alive, lying still if dead", (alive and not rags.has(raiders[0]) and b0.drive_figure) or (not alive and rags.has(raiders[0])),
+			"alive %s, ragdoll %s" % [str(alive), str(rags.has(raiders[0]))])
 	# the ground keeps burning: a body walked into it catches
 	var hz := combat.get("hazards") as KHazardSet
 	ok("the ground is left burning: a heat record where it went off", hz.records.size() == 1 and String(KHazard.of(hz.records[0])["kind"]) == "heat",

@@ -164,7 +164,7 @@ func step(dt: float, everyone: Array) -> void:
 		if _flat(pos(), there) <= 0.7:
 			marching = false
 		elif (body.get("path") as Array).is_empty():
-			body.call("go_to", [there])
+			_go(there)
 		if marching:
 			return
 	var was := target
@@ -176,7 +176,7 @@ func step(dt: float, everyone: Array) -> void:
 		spot = null
 		# nobody to fight: one who holds goes back to its post
 		if post != null and _flat(pos(), post as Vector3) > 0.8 and (body.get("path") as Array).is_empty():
-			body.call("go_to", [post as Vector3])
+			_go(post as Vector3)
 		return
 	if _next.is_empty():
 		_next = _choose(target)
@@ -199,7 +199,7 @@ func step(dt: float, everyone: Array) -> void:
 			_repath = 0.25
 			var away := (-to / d) if d > 0.01 else Vector3(0.0, 0.0, 1.0)
 			spot = _stand_spot(tp, away, stand, everyone)
-			body.call("go_to", [spot as Vector3])
+			_go(spot as Vector3)
 		return
 	spot = null
 	body.call("stop")
@@ -254,6 +254,17 @@ func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -
 		if not taken:
 			return at
 	return enemy + away * reach
+
+
+## a way round what its side knows to be dangerous (kparty_combat sets it: KHazardSet.path); unset, a straight line
+var route: Callable = Callable()
+
+
+func _go(to: Vector3) -> void:
+	var pts: Array = [to]
+	if route.is_valid():
+		pts = route.call(pos(), to)
+	body.call("go_to", pts)
 
 
 ## who it fights now: the one it was ordered onto while that one stands; else the nearest enemy in notice (of its post,

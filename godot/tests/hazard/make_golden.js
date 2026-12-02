@@ -7,6 +7,7 @@ require(C('rand/08-core-rand.js'));
 const KT=require(C('tags/50-core-tags.js'));require(C('tags/52-core-tags-vocab.js'));
 eval(fs.readFileSync(C('biome/37-core-traps.js'),'utf8'));
 eval(fs.readFileSync(C('hazard/20-core-hazard.js'),'utf8'));
+eval(fs.readFileSync(C('hazard/21-core-hazard-flow.js'),'utf8'));
 const H=globalThis.KHAZ;
 const T=KT.create({build:'hz-golden'});
 T.add({'class':'feature',kind:'pool',name:'An acid pool',at:[10,0,0],r:5,h:2,tags:{hazard:{kind:'acid'}}});
@@ -19,9 +20,15 @@ T.add({'class':'feature',kind:'gas',name:'Gas cloud',at:[30,2,30],tags:{hazard:{
 T.add({'class':'feature',kind:'luck',name:'Bad ground',at:[-30,0,-30],r:8,h:4,tags:{hazard:{kind:'luck'}}});
 T.add({'class':'feature',kind:'seal',name:'A seal',at:[0,0,80],r:6,h:4,tags:{hazard:{kind:'time',time:{scale:.001}}}});
 T.add({'class':'feature',kind:'trap',name:'A trap',at:[15,0,-15],r:1,h:1,tags:{hazard:{kind:'trap',effects:[{effect:'shock',dose:10},{effect:'paralysis',dose:4}]}}});
+// moving and pooling (21-core-hazard-flow.js): a throat's in-breath that pulls, a sump's gas that pools, a mire that slows
+T.add({'class':'feature',kind:'throat',name:'A throat',at:[-60,0,20],r:6,h:4,tags:{hazard:{kind:'grab',dose:0,falloff:'linear',move:{speed:.4,pull:2.5,slip:.3,still:.8},
+  cycle:{period:30,warn:2,ramp:1,on:12,after:0}}}});
+T.add({'class':'feature',kind:'sump',name:'A sump',at:[-60,-1,-20],r:5,h:4,tags:{hazard:{kind:'gas',shape:{type:'cyl',r:5,h:4,y0:0,pool:2}}}});
+T.add({'class':'feature',kind:'mire',name:'A mire',at:[40,0,-40],r:7,h:2,tags:{hazard:{kind:'sink',move:{speed:.3,sink:.05,to:[2,0,-1]}}}});
 const ex=H.export(T);
 const pts=[[10,1,0],[12,1,1],[14.9,1,0],[-20,1,0],[-18,1,1],[-40,1,5],[-38,1,6],[0,1,40],[3,1,44],[-6,1,55],[0,1,-60],[8,1,-52],[11,1,5],
-  [60,.5,0],[65,.5,1],[70,.5,0],[67,3,0],[30,2,30],[32,4,31],[-30,1,-30],[0,1,80],[3,1,82],[15,.5,-15]];
+  [60,.5,0],[65,.5,1],[70,.5,0],[67,3,0],[30,2,30],[32,4,31],[-30,1,-30],[0,1,80],[3,1,82],[15,.5,-15],
+  [-60,1,20],[-57,1,22],[-55.5,2,20],[-60,-0.5,-20],[-60,0.4,-19],[-58,1.6,-21],[-60,3,-20],[40,.5,-40],[44,.5,-43],[38,1.5,-36]];
 const ts=[0,3.5,11,20,33.3,47,59.9,61,77,95,140.25];
 const samples=[];
 ex.records.forEach(function(r){var rec=T.get(r.id);
@@ -35,5 +42,8 @@ const sets=[{temperature:20},{temperature:-12},{temperature:-55},{temperature:52
   {pressure:.3,temperature:-20},{ash:12,visibility:800},{dust:200},{visibility:40,dust:1},{pressure:.05,ash:40,temperature:75}];
 const ambient=sets.map(function(v){cur=v;return {vals:v,hits:H.ambient(0,0,0,0),guarded:H.ambient(0,0,0,0,{dust:.7,cold:.5,hot:1}),sight:H.sight(0,0,0,0)};});
 const seen=[[0,100],[10,100],[50,100],[99,100],[120,100],[5,Infinity]].map(function(q){return {d:q[0],range:q[1]===Infinity?null:q[1],k:H.seen(q[0],q[1])};});
-fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases,ambient:ambient,seen:seen})+'\n');
+// moveAt and poolK at every point and a few times, for the records that have them
+const moves=[];ex.records.forEach(function(r){var rec=T.get(r.id),h=H.of(rec);if(!h.move&&!(h.shape&&h.shape.pool!=null))return;
+  pts.forEach(function(p){[0,5,13.5,22].forEach(function(t){var m=H.moveAt(rec,p[0],p[2],t,p[1]);moves.push({id:r.id,p:p,t:t,move:m,pool:H.poolK(rec,p[1])});});});});
+fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases,ambient:ambient,seen:seen,moves:moves})+'\n');
 console.log('golden.json: '+ex.records.length+' records, '+samples.length+' samples');

@@ -12,6 +12,7 @@ const BREATH := 1.6                    # where a walker breathes over its feet (
 
 var t_in: Dictionary = {}              # record id -> seconds inside (a soak's strength)
 var last: Dictionary = {}              # the doses of the last step
+var last_ids: Array = []              # the records that reached it last step (what it felt it has learned of)
 var last_ambient: Array = []           # the ambient hits of the last step (KHazard.ambient)
 var guard: Dictionary = {}             # {ambient kind: 0..1} what its gear keeps out (a mask: dust .7; furs: cold .6)
 
@@ -27,6 +28,7 @@ func step(hz: KHazardSet, feet: Vector3, dt: float, st: KCombatStats) -> Diction
 		return out
 	var p := feet + Vector3(0.0, BREATH * 0.5, 0.0)
 	var seen := {}
+	last_ids = []
 	var recs := hz.near(p)
 	for rec_v: Variant in recs:
 		var rec: Dictionary = rec_v
@@ -36,8 +38,15 @@ func step(hz: KHazardSet, feet: Vector3, dt: float, st: KCombatStats) -> Diction
 			t_in[id] = float(t_in.get(id, 0.0)) + dt
 			seen[id] = true
 		var D := KHazard.doses(rec, p, hz.t, float(t_in.get(id, 0.0)))
+		# (an inrush drowns by the water over the feet: the page's dose at the feet, scaled by how deep it stands)
+		if String(KHazard._d(h.get("stateFn"), "")) == "KHAZ.inrush":
+			var share := KHazardTunnels.flood_share(rec, hz.t, feet.y)
+			for e: Variant in D:
+				D[e] = float(D[e]) * share
 		for e: Variant in D:
 			out[e] = float(out.get(e, 0.0)) + float(D[e])
+			if float(D[e]) > 0.0 and not last_ids.has(id):
+				last_ids.append(id)
 	# a soak is forgotten outside, over its `out` seconds
 	for id: Variant in t_in.keys():
 		if seen.has(id):
