@@ -1,0 +1,55 @@
+{
+  "biome": "firebliss",
+  "station": "east",
+  "page": "biomes/firebliss/dist/firebliss-east.html",
+  "box": [
+    920,
+    880,
+    1400,
+    1360
+  ],
+  "hero_view": {
+    "name": "The hunting camp",
+    "pos": [
+      1163.79,
+      2002.03,
+      1104.02
+    ],
+    "target": [
+      1150,
+      1992.28,
+      1150
+    ],
+    "agl": 11.02,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The hunting camp",
+      "pos": [
+        1163.79,
+        2002.03,
+        1104.02
+      ],
+      "target": [
+        1150,
+        1992.28,
+        1150
+      ],
+      "agl": 11.02,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 8701,
+    "buckets": 9,
+    "triangles": 30601,
+    "materials": 36,
+    "textures": 32,
+    "records": 69,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

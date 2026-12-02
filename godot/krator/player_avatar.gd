@@ -348,7 +348,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"idle_clip": "ual_arms_folded",
 		"skin": "#d2a384",
 		"hair": "short02",
-		"beard": "Beard_Short",
+		"beard": "",
 		"hair_color": "#261c16",
 		"eye_color": "#3b281c",
 		"ancestry": {"african": 0.16, "asian": 0.34, "caucasian": 0.50},
@@ -695,6 +695,106 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"morph": {"height": 0.16, "muscle": 0.64, "weight": 0.08, "age": 0.06},
 		"hold": {"R": "msh_centurion_sword", "L": "msh_centurion_shield"},
 		"seed": 1122,
+	},
+	{
+		"id": "pc_yuni_white_blade",
+		"name": "White-Blade Captain",
+		"subtitle": "Stalker-Hunter Ranger · Yuni",
+		"preset_kind": "pc",
+		"culture": "yuni",
+		"tier": "pc_yuni_white_blade_captain",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_8",
+		"skin": "#d6a988",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#2b1d14",
+		"eye_color": "#4e6a80",
+		"ancestry": {"african": 0.08, "asian": 0.18, "caucasian": 0.74},
+		"morph": {"height": 0.14, "muscle": 0.62, "weight": 0.06, "age": 0.12},
+		"hold": {"R": "msh_stalker_salvaged_hook_blade", "L": "yuni_stalker_pneumatic_harpooner"},
+		"seed": 1123,
+	},
+	{
+		"id": "pc_compass_lithomancer",
+		"name": "Compass Lithomancer",
+		"subtitle": "Zero-Iron Magnet Delver · Geomancers",
+		"preset_kind": "pc",
+		"culture": "geomancers",
+		"tier": "pc_compass_lithomancer",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_5",
+		"skin": "#c89672",
+		"hair": "ponytail01",
+		"beard": "",
+		"hair_color": "#1a1412",
+		"eye_color": "#4a7c59",
+		"ancestry": {"african": 0.18, "asian": 0.42, "caucasian": 0.40},
+		"morph": {"height": 0.08, "muscle": 0.48, "weight": 0.02, "age": -0.06},
+		"hold": {"R": "geo_compass_bronze_pick", "L": "geo_lodestone_luopan"},
+		"seed": 1124,
+	},
+	{
+		"id": "pc_howl_trickster_runner",
+		"name": "Howl Trickster-Runner",
+		"subtitle": "Canyon Contour Relay Scout · Coyote Men",
+		"preset_kind": "pc",
+		"culture": "coyote_men",
+		"tier": "pc_howl_trickster_runner",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_7",
+		"skin": "#b6885c",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#2a1f18",
+		"eye_color": "#c89228",
+		"ancestry": {"african": 0.15, "asian": 0.45, "caucasian": 0.40},
+		"morph": {"height": 0.22, "muscle": 0.56, "weight": -0.08, "age": -0.08},
+		"hold": {"R": "coy_bronze_socketed_axe", "L": "coy_ostrich_egg_spout_flask"},
+		"seed": 1125,
+	},
+	{
+		"id": "pc_korona_toad_pathfinder",
+		"name": "Toad-Lake Pathfinder",
+		"subtitle": "Inner-Lake Silk-Span Scout · Korona",
+		"preset_kind": "pc",
+		"culture": "korona_tribes",
+		"tier": "pc_korona_toad_pathfinder",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_9",
+		"skin": "#4e7a52",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#1c2a1e",
+		"eye_color": "#d49a2a",
+		"ancestry": {"african": 0.25, "asian": 0.50, "caucasian": 0.25},
+		"morph": {"height": -0.04, "muscle": 0.46, "weight": 0.04, "age": -0.04},
+		"hold": {"R": "kor_toad_barbed_guide_gaff", "L": "kor_lacefan_glow_globe"},
+		"seed": 1126,
+	},
+	{
+		"id": "pc_hoar_table_reagent_hunter",
+		"name": "Hoar-Table Hunter",
+		"subtitle": "High-Mesa Reagent Cliff-Runner · Korona",
+		"preset_kind": "pc",
+		"culture": "korona_tribes",
+		"tier": "pc_hoar_table_reagent_hunter",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_11",
+		"skin": "#d6c8c4",
+		"hair": "braid01",
+		"beard": "",
+		"hair_color": "#231a24",
+		"eye_color": "#5d4c7a",
+		"ancestry": {"african": 0.08, "asian": 0.58, "caucasian": 0.34},
+		"morph": {"height": 0.06, "muscle": 0.52, "weight": -0.04, "age": -0.10},
+		"hold": {"R": "kor_obsidian_macuahuitl_club", "L": "kor_lacefan_glow_globe"},
+		"seed": 1127,
 	},
 ]
 
@@ -1053,8 +1153,10 @@ static func make_default_presets() -> Array[Dictionary]:
 
 
 static func sanitize_preset(raw: Dictionary) -> Dictionary:
+	var tier_check := String(raw.get("tier", "")).strip_edges()
+	var pkind_check := String(raw.get("preset_kind", "pc" if tier_check.begins_with("pc_") else "custom")).strip_edges()
 	var cid := String(raw.get("culture", "jimjam")).strip_edges()
-	if not is_allowed_culture(cid):
+	if not is_allowed_culture(cid) and not (pkind_check == "pc" and not get_people_dict(cid).is_empty()):
 		cid = "jimjam"
 	var gen_raw := String(raw.get("gender", "male")).strip_edges().to_lower()
 	var gender := "female" if gen_raw in ["female", "f", "mpfb_female"] else "male"
@@ -1383,6 +1485,11 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 		tier_id = String(cmeta["tier"])
 		rec["tier"] = tier_id
 	var outfit: Dictionary = outfits_sex.get(tier_id, {}) if outfits_sex.get(tier_id) is Dictionary else {}
+	if String(p.get("preset_kind", "")) == "pc":
+		if outfit.get("mods") is Array and not (outfit["mods"] as Array).is_empty():
+			rec["mods"] = (outfit["mods"] as Array).duplicate()
+		elif pdict.get("mods") is Array and not (pdict["mods"] as Array).is_empty():
+			rec["mods"] = (pdict["mods"] as Array).duplicate()
 	var show_hat := bool(p.get("show_headgear", true))
 
 	# 1. Equip verified cultural caravaneer OR Recruitable PC hero outfit

@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-01T21:10:20",
-  "biome_count": 16,
-  "station_count": 76,
+  "generated": "2026-12-02T06:55:16",
+  "biome_count": 18,
+  "station_count": 84,
   "biomes": [
     {
       "id": "bowl-sedesert",
@@ -2188,6 +2188,291 @@
       ]
     },
     {
+      "id": "firebliss",
+      "name": "Firebliss Range",
+      "source": "biomes/firebliss",
+      "default_station": "vale",
+      "region_note": "Geothermal alpine range with obsidian glassfields, fumarolic glens, volcanic mons, and warm eastern valley passes.",
+      "sky_preset": {
+        "turbidity": 3.1,
+        "mie": 0.012,
+        "hour": 14.8,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.42,
+          0.56,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "east",
+          "name": "Eastern Geothermal Valleys & Sinter Passes",
+          "summary": "Connected warm geothermal eastern valleys ringed by volcanic rims and birch-alder meadows.",
+          "source_page": "biomes/firebliss/dist/firebliss-east.html",
+          "world_path": "res://data/biome-testbed/firebliss/east/world.json",
+          "far_terrain_path": "res://data/biome-testbed/firebliss/east/far_terrain.json",
+          "ready": true,
+          "box": [
+            920,
+            880,
+            1400,
+            1360
+          ],
+          "hero_view": {
+            "name": "The hunting camp",
+            "pos": [
+              1163.79,
+              2002.03,
+              1104.02
+            ],
+            "target": [
+              1150,
+              1992.28,
+              1150
+            ],
+            "agl": 11.02,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The hunting camp",
+              "pos": [
+                1163.79,
+                2002.03,
+                1104.02
+              ],
+              "target": [
+                1150,
+                1992.28,
+                1150
+              ],
+              "agl": 11.02,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.74,
+          "understory_density": 0.8,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 17,
+            "instances": 8701,
+            "buckets": 9,
+            "triangles": 30601,
+            "materials": 36,
+            "textures": 32,
+            "records": 69,
+            "errors": 0
+          }
+        },
+        {
+          "id": "mons",
+          "name": "Firebliss Mons & Alpine Caldera",
+          "summary": "High volcanic mons flank of jagged basalt crags, windswept ash saddles, and sparse krummholz.",
+          "source_page": "biomes/firebliss/dist/firebliss-mons.html",
+          "world_path": "res://data/biome-testbed/firebliss/mons/world.json",
+          "far_terrain_path": "res://data/biome-testbed/firebliss/mons/far_terrain.json",
+          "ready": true,
+          "box": [
+            160,
+            880,
+            640,
+            1360
+          ],
+          "hero_view": {
+            "name": "The acid field",
+            "pos": [
+              460.05,
+              5489.72,
+              1192.06
+            ],
+            "target": [
+              300,
+              5483.49,
+              1000
+            ],
+            "agl": 9,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A hot spring",
+              "pos": [
+                433.26,
+                5496.88,
+                1240.93
+              ],
+              "target": [
+                450,
+                5481.64,
+                1220
+              ],
+              "agl": 15.6,
+              "wet": false
+            },
+            {
+              "name": "The acid field",
+              "pos": [
+                460.05,
+                5489.72,
+                1192.06
+              ],
+              "target": [
+                300,
+                5483.49,
+                1000
+              ],
+              "agl": 9,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.16,
+          "understory_density": 0.34,
+          "landform": "basalt",
+          "stats": {
+            "items": 10,
+            "instances": 5884,
+            "buckets": 1,
+            "triangles": 316572,
+            "materials": 15,
+            "textures": 13,
+            "records": 188,
+            "errors": 0,
+            "hazards": 32
+          }
+        },
+        {
+          "id": "vale",
+          "name": "Firebliss Vale & Hot-Spring Steppe",
+          "summary": "Main warm montane valley with conifer stands, travertine terraces, and steaming meltwater streams.",
+          "source_page": "biomes/firebliss/dist/firebliss.html",
+          "world_path": "res://data/biome-testbed/firebliss/vale/world.json",
+          "far_terrain_path": "res://data/biome-testbed/firebliss/vale/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1408,
+            -1568,
+            -928,
+            -1088
+          ],
+          "hero_view": {
+            "name": "The hunting camp",
+            "pos": [
+              -1178.8,
+              2316.99,
+              -1311.6
+            ],
+            "target": [
+              -1150,
+              2307.06,
+              -1350
+            ],
+            "agl": 11,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The hunting camp",
+              "pos": [
+                -1178.8,
+                2316.99,
+                -1311.6
+              ],
+              "target": [
+                -1150,
+                2307.06,
+                -1350
+              ],
+              "agl": 11,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.64,
+          "understory_density": 0.72,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 18,
+            "instances": 4256,
+            "buckets": 4,
+            "triangles": 28714,
+            "materials": 39,
+            "textures": 35,
+            "records": 66,
+            "errors": 0
+          }
+        },
+        {
+          "id": "glen",
+          "name": "Fumarolic Glen & Climax Grove",
+          "summary": "Sheltered steam-warmed glen with lush closed-canopy gallery woods and hot-spring sedge swards.",
+          "source_page": "biomes/firebliss/dist/firebliss-glen.html",
+          "world_path": "res://data/biome-testbed/firebliss/glen/world.json",
+          "far_terrain_path": "res://data/biome-testbed/firebliss/glen/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1400,
+            720,
+            -920,
+            1200
+          ],
+          "hero_view": {
+            "name": "The acid field",
+            "pos": [
+              -1104.04,
+              2132.99,
+              1025.15
+            ],
+            "target": [
+              -1250,
+              2121.53,
+              850
+            ],
+            "agl": 9,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The acid field",
+              "pos": [
+                -1104.04,
+                2132.99,
+                1025.15
+              ],
+              "target": [
+                -1250,
+                2121.53,
+                850
+              ],
+              "agl": 9,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.84,
+          "understory_density": 0.9,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 18,
+            "instances": 6023,
+            "buckets": 3,
+            "triangles": 22909,
+            "materials": 31,
+            "textures": 28,
+            "records": 221,
+            "errors": 0,
+            "hazards": 38
+          }
+        }
+      ]
+    },
+    {
       "id": "godshearth",
       "name": "God's Hearth",
       "source": "biomes/godshearth",
@@ -3684,6 +3969,277 @@
             "textures": 4,
             "records": 13,
             "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "labyrinth",
+      "name": "Labyrinth",
+      "source": "biomes/labyrinth",
+      "default_station": "gate",
+      "region_note": "Flood-carved basalt maze of sunken river canyons, mesa caprocks, reed-choked paddocks, and breached ancient pits.",
+      "sky_preset": {
+        "turbidity": 3.2,
+        "mie": 0.013,
+        "hour": 15.0,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.5,
+          0.54,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "pits",
+          "name": "Breached Sink Pits & Karst Scars",
+          "summary": "Deep collapsed dissolution and flood-pluck pits ringed by broken rimrock and sparse pioneer scrub.",
+          "source_page": "biomes/labyrinth/dist/labyrinth-pits.html",
+          "world_path": "res://data/biome-testbed/labyrinth/pits/world.json",
+          "far_terrain_path": "res://data/biome-testbed/labyrinth/pits/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1816,
+            -1120,
+            -1336,
+            -640
+          ],
+          "hero_view": {
+            "name": "Into a pit",
+            "pos": [
+              -1500,
+              2946.68,
+              -780
+            ],
+            "target": [
+              -1700,
+              2818,
+              -1050
+            ],
+            "agl": 20,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Into a pit",
+              "pos": [
+                -1500,
+                2946.68,
+                -780
+              ],
+              "target": [
+                -1700,
+                2818,
+                -1050
+              ],
+              "agl": 20,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.18,
+          "understory_density": 0.36,
+          "landform": "karst",
+          "stats": {
+            "items": 16,
+            "instances": 1302,
+            "buckets": 3,
+            "triangles": 12035,
+            "materials": 67,
+            "textures": 19,
+            "records": 50,
+            "errors": 0,
+            "hazards": 1
+          }
+        },
+        {
+          "id": "mesas",
+          "name": "Butte Mesas & Caprock Tiers",
+          "summary": "Towering flat-topped basalt caprock mesas isolated by dry anastomosing gravel chutes.",
+          "source_page": "biomes/labyrinth/dist/labyrinth-mesas.html",
+          "world_path": "res://data/biome-testbed/labyrinth/mesas/world.json",
+          "far_terrain_path": "res://data/biome-testbed/labyrinth/mesas/far_terrain.json",
+          "ready": true,
+          "box": [
+            1504,
+            -512,
+            1984,
+            -32
+          ],
+          "hero_view": {
+            "name": "The east mesa's face",
+            "pos": [
+              1532,
+              2632.2,
+              -200
+            ],
+            "target": [
+              3600,
+              6771.61,
+              -400
+            ],
+            "agl": 6.04,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The east mesa's face",
+              "pos": [
+                1532,
+                2632.2,
+                -200
+              ],
+              "target": [
+                3600,
+                6771.61,
+                -400
+              ],
+              "agl": 6.04,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "acacia",
+          "grass_density": 0.28,
+          "understory_density": 0.46,
+          "landform": "mesa",
+          "stats": {
+            "items": 8,
+            "instances": 130,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 85,
+            "textures": 16,
+            "records": 8,
+            "errors": 0
+          }
+        },
+        {
+          "id": "gate",
+          "name": "Labyrinth Gate & Sunken Channels",
+          "summary": "Braided sunken canyon channels threading stepped basalt coulees and drought-hardy acacia margins.",
+          "source_page": "biomes/labyrinth/dist/labyrinth.html",
+          "world_path": "res://data/biome-testbed/labyrinth/gate/world.json",
+          "far_terrain_path": "res://data/biome-testbed/labyrinth/gate/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1752,
+            -56,
+            -1272,
+            424
+          ],
+          "hero_view": {
+            "name": "The Gowd Warra",
+            "pos": [
+              -1724,
+              1144.5,
+              253.45
+            ],
+            "target": [
+              -1056.86,
+              1134.8,
+              77.86
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Gowd Warra",
+              "pos": [
+                -1724,
+                1144.5,
+                253.45
+              ],
+              "target": [
+                -1056.86,
+                1134.8,
+                77.86
+              ],
+              "agl": 8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.44,
+          "understory_density": 0.58,
+          "landform": "basalt",
+          "stats": {
+            "items": 23,
+            "instances": 11563,
+            "buckets": 6,
+            "triangles": 40143,
+            "materials": 85,
+            "textures": 18,
+            "records": 80,
+            "errors": 0,
+            "hazards": 4
+          }
+        },
+        {
+          "id": "paddocks",
+          "name": "Reed-Choked Canyon Paddocks",
+          "summary": "Enclosed alluvial flood-basins trapped between shear canyon walls, wet reeds, and gallery trees.",
+          "source_page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
+          "world_path": "res://data/biome-testbed/labyrinth/paddocks/world.json",
+          "far_terrain_path": "res://data/biome-testbed/labyrinth/paddocks/far_terrain.json",
+          "ready": true,
+          "box": [
+            -576,
+            144,
+            -96,
+            624
+          ],
+          "hero_view": {
+            "name": "The Paddocks",
+            "pos": [
+              -548,
+              1844,
+              596
+            ],
+            "target": [
+              1400,
+              2962.07,
+              -1600
+            ],
+            "agl": 24,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The Paddocks",
+              "pos": [
+                -548,
+                1844,
+                596
+              ],
+              "target": [
+                1400,
+                2962.07,
+                -1600
+              ],
+              "agl": 24,
+              "wet": true
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.68,
+          "understory_density": 0.76,
+          "landform": "basalt",
+          "stats": {
+            "items": 0,
+            "instances": 0,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 65,
+            "textures": 17,
+            "records": 2,
+            "errors": 0,
+            "hazards": 2
           }
         }
       ]

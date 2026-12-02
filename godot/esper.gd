@@ -462,6 +462,10 @@ func _setup_sky() -> void:
 		sky.sun.shadow_bias = 0.03
 
 
+func _make_town() -> RefCounted:
+	return EsperTown.new()
+
+
 func _setup_world() -> void:
 	world_root = Node3D.new()
 	world_root.name = "EsperWorld"
@@ -489,7 +493,7 @@ func _setup_world() -> void:
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
 	var t1 := Time.get_ticks_msec()
-	town = EsperTown.new()
+	town = _make_town()
 	town.repo_root = repo_root
 	town.data_dir = _site_data_dir()
 	town.laid_file = _site_laid_file()

@@ -98,19 +98,46 @@ const TN_DRESS={
   cover:{key:'felt',cols:[0xe3dac6,0xd6ccb6,0xebe3d1]},alt:[0x9e3322,0x272320],roof:{key:'hide',cols:[0x7d5436,0x6b472c]},pattern:'border',band:'patFelt',lining:null,
   valance:{cols:[0x9e3322,0x476339],tassels:0xe2b43c},pole:{key:'carved',col:0x6b472c},finial:{kind:'horns',key:'iron',col:0x3b3835},
   emblem:'sun',field:'#9e3322',ink:'#e7dec9',ink2:'#272320',door:'flap',rope:0xa68e63,stake:{key:'iron',col:0x3b3835},floor:{key:'rug',col:0x4d6b3c},
-  wear:{new:1,worn:3,patched:1,ragged:0}}
+  wear:{new:1,worn:3,patched:1,ragged:0}},
+ 'xanadu-caravan':{name:'Xanadu caravan (oiled yak-felt and cloud valances)',culture:'xanadu-caravan',furn:'xanadu',
+  cover:{key:'felt',cols:[0x3b302a,0x4a392e,0x322924]},alt:[0xe89a2a,0x9a2020],roof:{key:'felt',cols:[0x2e2520,0x3b302a]},pattern:'border',band:'patXan',lining:'patXan',
+  valance:{cols:[0xe89a2a,0x9a2020],tassels:0xd4af37},pole:{key:'lacq',col:null},finial:{kind:'ball',key:'brass',col:0xd4af37},
+  emblem:'lotus',field:'#3b302a',ink:'#e89a2a',ink2:'#9a2020',door:'flap',rope:0xb89a68,stake:{key:'iron',col:0x3a3632},floor:{key:'patKilim',col:null},
+  wear:{new:1,worn:3,patched:1,ragged:0}},
+ 'two-horns':{name:'Two-Horns Pass Guild (tarred slate canvas and sulfur stripes)',culture:'two-horns',furn:'xanadu',
+  cover:{key:'tarp',cols:[0x363c44,0x2e343c,0x40464e]},alt:[0xdfb828,0xd4aa22],pattern:'stripes',band:'patFret',lining:null,
+  valance:{cols:[0xdfb828,0x363c44],tassels:0xdfb828},pole:{key:'wood',col:0x6a4e34},finial:{kind:'horns',key:'bone',col:0xd8ccb0},
+  emblem:'twohorns',field:'#2e343c',ink:'#dfb828',ink2:'#ece6d8',door:'flap',rope:0x7a6848,stake:{key:'iron',col:0x383432},floor:{key:'rug',col:0x4a423a},
+  wear:{new:1,worn:3,patched:2,ragged:0}},
+ dasri:{name:'Dasri (black goat-hair bayt al-shaar and sadu weave)',culture:'dasri',furn:'dasri',
+  cover:{key:'goat',cols:[0x2a2420,0x342c26,0x241e1b]},alt:[0xede4d2,0xa6382c],pattern:'stripes',band:'patSadu',lining:'patSadu',
+  valance:{cols:[0xa6382c,0xb87c28],tassels:0xede4d2},pole:{key:'wood',col:0x563824},finial:{kind:'horns',key:'brass',col:0xb88c46},
+  emblem:'twohorns',field:'#2a2420',ink:'#ede4d2',ink2:'#a6382c',door:'tieback',rope:0xa68654,stake:{key:'wood',col:0x6c462b},floor:{key:'patKilim',col:null},
+  wear:{new:1,worn:3,patched:1,ragged:0}},
+ 'dzagh-vardzi':{name:'Dzagh-Vardzi (madder gorge-felt and apricot-saffron valances)',culture:'dzagh-vardzi',furn:'dzagh-vardzi',
+  cover:{key:'felt',cols:[0xd8835a,0xc9744c,0xdf8e66]},alt:[0x2c2b30,0x9c2628],pattern:'border',band:'patFelt',lining:null,
+  valance:{cols:[0x9c2628,0xdba434],tassels:0xd4aa4e},pole:{key:'carved',col:0x482e1e},finial:{kind:'spear',key:'brass',col:0xb0843c},
+  emblem:'dzaghcross',field:'#9c2628',ink:'#369a70',ink2:'#dba434',door:'tieback',rope:0xa68e64,stake:{key:'iron',col:0x323338},floor:{key:'rug',col:0x9c2628},
+  wear:{new:2,worn:3,patched:1,ragged:0}},
+ kulanewa:{name:'Kulanewa Free-Towns (tarred Baltic flax and lapis-amber bands)',culture:'kulanewa',furn:'kulanewa',
+  cover:{key:'canvas',cols:[0xe4dac4,0xd6cbb2,0xebe2ce]},alt:[0x1e3f7a,0x8e2428],pattern:'stripes',band:'patFret',lining:null,
+  valance:{cols:[0x1e3f7a,0x8e2428],tassels:0xf0b236},pole:{key:'wood',col:0x3b2a1e},finial:{kind:'ball',key:'brass',col:0xd6dcd8},
+  emblem:'uncrownedbell',field:'#1e3f7a',ink:'#d6dcd8',ink2:'#f0b236',door:'tieback',rope:0x6e5a40,stake:{key:'iron',col:0x32353a},floor:{key:'mat',col:0xc8ad82},
+  wear:{new:3,worn:2,patched:0,ragged:0}}
 };
 for(const k in TN_DRESS)TN_DRESS[k].key=k;
 /* culture keys (core/tags, the catalog, core/sockets packs, core/camp) that name a preset */
-const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'desert',ashnomad:'ash','ash-nomad':'ash','ash-nomads':'ash',
+const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'desert',ashnomad:'ash','ash-nomad':'ash','ash-nomads':'ash',andaru:'ash',
  republic:'republican',highlands:'republican',rustic:'republican','ringsea-islander':'islander',islanders:'islander',hykkousoi:'islander',
  'post-apoc':'postapoc',scrap:'postapoc',screamer:'postapoc','beast-riders':'beast-rider',beastriders:'beast-rider',lizardmen:'beast-rider',
  izani:'iziz',talia:'iziz',pylon:'iziz',eternians:'eternian',sultanate:'xanadu',
  'jim-jam':'jimjam','free-clans':'freeclans',freeland:'freeclans',ardent:'freeclans',sahelian:'yuni',geomancer:'yuni',order:'yuni',
  'kimr-clan':'kimr',dalabites:'dalab','dalab-theocracy':'dalab',fellgang:'fellgangs','fell-gangs':'fellgangs',traveller:'fellgangs',slevart:'fellgangs',
- ausari:'hill-talei',hill_talei:'hill-talei',hilltalei:'hill-talei'};
+ ausari:'hill-talei',hill_talei:'hill-talei',hilltalei:'hill-talei',
+ two_horns:'two-horns',twohorns:'two-horns',xanadu_caravan:'xanadu-caravan',
+ dzagh_vardzi:'dzagh-vardzi',vardzieti:'dzagh-vardzi',kuruneva:'kulanewa'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

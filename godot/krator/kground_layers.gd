@@ -20,6 +20,8 @@ static var hz_tex1: Texture2D = null
 static var hz_meta: Dictionary = {}
 static var hz_vram_bytes := 0
 
+static var _set_cache: Dictionary = {}
+
 
 static func _load_webp_image(path: String, gen_mips: bool) -> Image:
 	if not FileAccess.file_exists(path):
@@ -78,6 +80,79 @@ static func ensure_s4() -> bool:
 	RenderingServer.global_shader_parameter_set("kgd_nr_arr", nr_arr)
 	RenderingServer.global_shader_parameter_set("kgd_params", Vector4(1.0, 1.0, float(alb_imgs.size()), 0.0))
 	return true
+
+
+## Loads a named 6-layer regional ground-layer set from `res://data/ground_layers/<set_name>/layers.json`.
+## Returns cached `{set, albedo_arr, nr_arr, layer_means, tile_ms, layers, vram_bytes}` or `{}` if missing.
+static func load_set(set_name: String, bind_globals: bool = false) -> Dictionary:
+	if _set_cache.has(set_name):
+		var cached: Dictionary = _set_cache[set_name]
+		if bind_globals and not cached.is_empty():
+			var calb: Texture2DArray = cached.get("albedo_arr", null)
+			var cnr: Texture2DArray = cached.get("nr_arr", null)
+			var clayers: Array = cached.get("layers", [])
+			if calb != null and cnr != null:
+				RenderingServer.global_shader_parameter_set("kgd_albedo_arr", calb)
+				RenderingServer.global_shader_parameter_set("kgd_nr_arr", cnr)
+				RenderingServer.global_shader_parameter_set("kgd_params", Vector4(1.0, 1.0, float(clayers.size()), 0.0))
+		return cached
+
+	var json_path := "res://data/ground_layers/%s/layers.json" % set_name
+	if not FileAccess.file_exists(json_path):
+		return {}
+	var doc = KData.read_json(json_path)
+	if not (doc is Dictionary) or not (doc.get("layers") is Array):
+		return {}
+
+	var base_dir := json_path.get_base_dir()
+	var alb_imgs: Array[Image] = []
+	var nr_imgs: Array[Image] = []
+	var means := PackedVector3Array()
+	var tiles := PackedFloat32Array()
+	var vram := 0
+	var layer_meta: Array = doc["layers"]
+
+	for lrec in layer_meta:
+		var ia := KratorCook.image_file(base_dir + "/" + str(lrec["albedo"]), "albedo", true)
+		var inr := KratorCook.image_file(base_dir + "/" + str(lrec["normal_rough"]), "data", true)
+		if ia == null or inr == null:
+			return {}
+		vram += ia.get_data().size() + inr.get_data().size()
+		alb_imgs.append(ia)
+		nr_imgs.append(inr)
+		var ml: Array = lrec.get("mean_linear", [0.2, 0.2, 0.2])
+		means.append(Vector3(float(ml[0]), float(ml[1]), float(ml[2])))
+		tiles.append(float(lrec.get("tile_m", 2.0)))
+
+	if alb_imgs.is_empty():
+		return {}
+
+	var set_alb := Texture2DArray.new()
+	set_alb.create_from_images(alb_imgs)
+	var set_nr := Texture2DArray.new()
+	set_nr.create_from_images(nr_imgs)
+
+	var result := {
+		"set": set_name,
+		"albedo_arr": set_alb,
+		"nr_arr": set_nr,
+		"layer_means": means,
+		"tile_ms": tiles,
+		"layers": layer_meta,
+		"vram_bytes": vram,
+	}
+	_set_cache[set_name] = result
+
+	if bind_globals:
+		RenderingServer.global_shader_parameter_set("kgd_albedo_arr", set_alb)
+		RenderingServer.global_shader_parameter_set("kgd_nr_arr", set_nr)
+		RenderingServer.global_shader_parameter_set("kgd_params", Vector4(1.0, 1.0, float(alb_imgs.size()), 0.0))
+
+	return result
+
+
+static func clear_set_cache() -> void:
+	_set_cache.clear()
 
 
 static func bind_horizon(case_dir: String, index_doc: Dictionary) -> Dictionary:

@@ -1,0 +1,196 @@
+{
+  "format": "krator-esper-ground",
+  "version": 1,
+  "site": "erewhon",
+  "from": "settlements/xanadu/tools/bake_erewhon_ground.py",
+  "px": [
+    841.0,
+    1507.9
+  ],
+  "legacy_px": [
+    841.0,
+    1517.0
+  ],
+  "m_per_px": 2000.0,
+  "datum_m": -512.56,
+  "pressure_atm": 1.48,
+  "frame": "metres east (x) and south (z) of Erehwon's Edit-7 south-shore pin (px 841.0, 1507.9); y metres above sea level; Godot -Z is north",
+  "near": {
+    "file": "near.bin",
+    "n": 641,
+    "cell": 4.0,
+    "half": 1280.0,
+    "dtype": "float32le",
+    "min": -579.32,
+    "max": -438.33,
+    "wet": "near_wet.bin"
+  },
+  "mid": {
+    "file": "mid.bin",
+    "n": 401,
+    "cell": 32.0,
+    "half": 6400.0,
+    "dtype": "float32le",
+    "min": -1060.24,
+    "max": 267.32,
+    "wet": "mid_wet.bin"
+  },
+  "region": "res://data/xanadu-lake-shore/",
+  "layers": {
+    "dir": "res://data/ground_layers/xanadu/",
+    "slots": {
+      "valley_floor": "tex_base",
+      "lake_shore": "tex_sand",
+      "caldera_rock": "tex_rock",
+      "terrace": "tex_scree"
+    }
+  },
+  "far": {
+    "file": "res://data/xanadu-lake-shore/height.f32",
+    "box_px": [
+      764,
+      1464,
+      896,
+      1560
+    ],
+    "note": "Edit-7 xanadu-lake-shore caldera raster"
+  },
+  "lake": {
+    "level_m": -520.0,
+    "name": "Lake Erehwon",
+    "rect": [
+      -18000.0,
+      -26000.0,
+      22000.0,
+      400.0
+    ]
+  },
+  "lakes": [
+    {
+      "id": "lake_erewhon",
+      "level": -520.0,
+      "box": [
+        -18000.0,
+        -26000.0,
+        22000.0,
+        400.0
+      ]
+    }
+  ],
+  "streams_lines": [
+    {
+      "id": "AlphRill",
+      "w": 4.2,
+      "pts": [
+        [
+          285.0,
+          310.0
+        ],
+        [
+          255.0,
+          210.0
+        ],
+        [
+          220.0,
+          100.0
+        ],
+        [
+          200.0,
+          0.0
+        ],
+        [
+          192.0,
+          -125.0
+        ]
+      ]
+    }
+  ],
+  "tracks": {
+    "caravan_west": [
+      [
+        -260.0,
+        145.0
+      ],
+      [
+        -360.0,
+        150.0
+      ],
+      [
+        -480.0,
+        175.0
+      ],
+      [
+        -650.0,
+        220.0
+      ],
+      [
+        -920.0,
+        290.0
+      ],
+      [
+        -1400.0,
+        410.0
+      ],
+      [
+        -2200.0,
+        580.0
+      ],
+      [
+        -3600.0,
+        820.0
+      ]
+    ],
+    "lake_east_road": [
+      [
+        240.0,
+        25.0
+      ],
+      [
+        380.0,
+        35.0
+      ],
+      [
+        560.0,
+        55.0
+      ],
+      [
+        820.0,
+        80.0
+      ],
+      [
+        1350.0,
+        120.0
+      ]
+    ]
+  },
+  "landmarks": {
+    "quay": [
+      0.0,
+      -82.0
+    ],
+    "market": [
+      0.0,
+      45.0
+    ],
+    "citadel": [
+      0.0,
+      350.0
+    ],
+    "pleasure_dome": [
+      -95.0,
+      325.0
+    ],
+    "pleasure_dome_bay": [
+      -20.0,
+      -613.0
+    ],
+    "caves_of_ice": [
+      285.0,
+      325.0
+    ],
+    "caravan_halt": [
+      -320.0,
+      145.0
+    ]
+  }
+}

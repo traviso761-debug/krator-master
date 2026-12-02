@@ -20,8 +20,11 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"skywatch": "jimjam",
 	"xanadu": "xanadu",
 	"xanadu_expats": "xanadu",
+	"theodiga": "xanadu",
 	"oidong": "oidong",
 	"historians": "oidong",
+	"history_monks": "oidong",
+	"longsong": "oidong",
 	"izani": "izani",
 	"iziz": "izani",
 	"dilihan": "izani",
@@ -61,6 +64,59 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"rrezinmongarz": "resinmongers",
 	"mantis": "resinmongers",
 	"resinmonger_estates": "resinmongers",
+	"yuni": "yuni",
+	"verge": "yuni",
+	"aggis": "yuni",
+	"emmo": "yuni",
+	"geomancers": "geomancers",
+	"geomancer": "geomancers",
+	"locus": "geomancers",
+	"mungo": "geomancers",
+	"siphon": "geomancers",
+	"loom_chasms": "geomancers",
+	"qiblai": "qiblai",
+	"compass_hills": "compass_hills",
+	"compasshills": "compass_hills",
+	"compass": "compass_hills",
+	"coyote": "coyote",
+	"coyote_men": "coyote",
+	"coyotes": "coyote",
+	"eastabyss": "eastabyss",
+	"east_abyss": "eastabyss",
+	"eastern_abyssal": "eastabyss",
+	"ibisen": "eastabyss",
+	"tabisti": "tabisti",
+	"liikofi": "tabisti",
+	"reedlake": "reedlake",
+	"reed_lake": "reedlake",
+	"two_horns": "two_horns",
+	"twohorns": "two_horns",
+	"beast_riders": "beast_riders",
+	"beast_rider": "beast_riders",
+	"beastriders": "beast_riders",
+	"mav": "beast_riders",
+	"painted_men": "painted_men",
+	"painted": "painted_men",
+	"payntja": "painted_men",
+	"korona": "korona",
+	"korona_tribes": "korona",
+	"hoar_table": "korona",
+	"toad_men": "korona",
+	"silkhead": "silkhead",
+	"ashnomad": "ashnomad",
+	"ash_nomads": "ashnomad",
+	"ash-nomads": "ashnomad",
+	"ash": "ashnomad",
+	"andaru": "andaru",
+	"lesser_throne": "andaru",
+	"dzagh_vardzi": "dzagh_vardzi",
+	"dzagh-vardzi": "dzagh_vardzi",
+	"vardzieti": "dzagh_vardzi",
+	"dzagh": "dzagh_vardzi",
+	"kulanewa": "kulanewa",
+	"kuruneva": "kulanewa",
+	"suurgild": "kulanewa",
+	"suudme": "kulanewa",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -115,6 +171,130 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"frankincense_resin_sack": {
 		"label": "Sewn Camel Sack of Hojari Frankincense Tears", "cat_proto": "mantis_work_resin_sorting_mat", "trade_glb": "frankincense_resin_sack",
 		"size": Vector3(0.46, 0.36, 0.40), "cap_m3": 0.060, "cap_kg": 28.0, "tare_kg": 1.8,
+	},
+	"petroleum_naphtha_drum": {
+		"label": "Riveted Locus Petroleum Naphtha Drum", "cat_proto": "", "trade_glb": "petroleum_naphtha_drum", "culture": "geomancers",
+		"size": Vector3(0.42, 0.48, 0.42), "cap_m3": 0.055, "cap_kg": 44.0, "tare_kg": 8.5,
+	},
+	"bitumen_pitch_keg": {
+		"label": "Coopered Abyssal Bitumen & Caulking Pitch Keg", "cat_proto": "", "trade_glb": "bitumen_pitch_keg", "culture": "geomancers",
+		"size": Vector3(0.40, 0.44, 0.40), "cap_m3": 0.048, "cap_kg": 52.0, "tare_kg": 6.0,
+	},
+	"rare_earth_carboy_crate": {
+		"label": "Straw-Cushioned Rare-Earth Acid Leach Carboy", "cat_proto": "", "trade_glb": "rare_earth_carboy_crate", "culture": "geomancers",
+		"size": Vector3(0.48, 0.46, 0.44), "cap_m3": 0.062, "cap_kg": 38.0, "tare_kg": 9.5,
+	},
+	"machine_wax_ingot_crate": {
+		"label": "Pit-Head 04 Stamped Machine-Wax Ingot Crate", "cat_proto": "", "trade_glb": "machine_wax_ingot_crate", "culture": "yuni",
+		"size": Vector3(0.50, 0.30, 0.38), "cap_m3": 0.045, "cap_kg": 42.0, "tare_kg": 5.5,
+	},
+	"lodestone_cushioned_basket": {
+		"label": "Zero-Iron Fluxgrass & Cork Lodestone Basket", "cat_proto": "", "trade_glb": "lodestone_cushioned_basket", "culture": "compass_hills",
+		"size": Vector3(0.46, 0.36, 0.44), "cap_m3": 0.042, "cap_kg": 68.0, "tare_kg": 5.0,
+	},
+	"superconductor_cryo_case": {
+		"label": "Ancient-Alloy Insulated Superconductor Cryo Case", "cat_proto": "", "trade_glb": "superconductor_cryo_case", "culture": "yuni",
+		"size": Vector3(0.52, 0.32, 0.38), "cap_m3": 0.036, "cap_kg": 56.0, "tare_kg": 14.0,
+	},
+	"spinner_cord_cable_reel": {
+		"label": "Flanged Loom-Chasm Spinner-Cord Cable Reel", "cat_proto": "", "trade_glb": "spinner_cord_cable_reel", "culture": "geomancers",
+		"size": Vector3(0.46, 0.44, 0.42), "cap_m3": 0.050, "cap_kg": 48.0, "tare_kg": 7.5,
+	},
+	"electrics_dynamo_crate": {
+		"label": "Yuni Guild Copper-Wound Dynamo Armature Crate", "cat_proto": "", "trade_glb": "electrics_dynamo_crate", "culture": "yuni",
+		"size": Vector3(0.54, 0.38, 0.42), "cap_m3": 0.058, "cap_kg": 72.0, "tare_kg": 11.0,
+	},
+	"mini_procrastinator": {
+		"label": "Order Portable Mini-Procrastinator Chrono-Engine", "cat_proto": "", "trade_glb": "mini_procrastinator", "culture": "oidong",
+		"size": Vector3(0.56, 0.62, 0.48), "cap_m3": 0.082, "cap_kg": 68.0, "tare_kg": 34.0,
+	},
+	"theodiga_deviser_artifact_crate": {
+		"label": "Paktong-Bound Theodiga Deviser Artifact Salvage Crate", "cat_proto": "", "trade_glb": "theodiga_deviser_artifact_crate", "culture": "xanadu",
+		"size": Vector3(0.585, 0.464, 0.44), "cap_m3": 0.068, "cap_kg": 86.0, "tare_kg": 16.0,
+	},
+	"theodiga_reagent_case": {
+		"label": "Brass-Bound Theodiga Alchemical & Chrono Reagent Case", "cat_proto": "", "trade_glb": "theodiga_reagent_case", "culture": "xanadu",
+		"size": Vector3(0.52, 0.42, 0.38), "cap_m3": 0.048, "cap_kg": 42.0, "tare_kg": 10.5,
+	},
+	"chapterhouse_sutra_crate": {
+		"label": "Wax-Sealed Longsong Chapterhouse Sutra Dispatch Crate", "cat_proto": "", "trade_glb": "chapterhouse_sutra_crate", "culture": "oidong",
+		"size": Vector3(0.54, 0.38, 0.40), "cap_m3": 0.056, "cap_kg": 54.0, "tare_kg": 8.0,
+	},
+	"salt_block": {
+		"label": "Crystalline Solta Hopper-Halite & Palm-Bast Bale", "cat_proto": "solta_salt_bale_matted", "trade_glb": "salt_block", "culture": "dasri",
+		"size": Vector3(0.38, 0.28, 0.30), "cap_m3": 0.032, "cap_kg": 48.0, "tare_kg": 1.6,
+	},
+	"tea_chest": {
+		"label": "Pewter-Seamed & Rattan-Bound Xanadui Brick-Tea Chest", "cat_proto": "", "trade_glb": "tea_chest", "culture": "xanadu",
+		"size": Vector3(0.44, 0.36, 0.36), "cap_m3": 0.046, "cap_kg": 34.0, "tare_kg": 4.2,
+	},
+	"saltrice_reed_sack": {
+		"label": "Plaited Totora-Reed & Awayo Abyssal Saltrice Sack", "cat_proto": "", "trade_glb": "saltrice_reed_sack", "culture": "reedlake",
+		"size": Vector3(0.44, 0.46, 0.38), "cap_m3": 0.056, "cap_kg": 45.0, "tare_kg": 2.2,
+	},
+	"ostrich_plume_case_bale": {
+		"label": "Slatted Coyote Outlands Ostrich-Plume Transit Case", "cat_proto": "", "trade_glb": "ostrich_plume_case_bale", "culture": "coyote",
+		"size": Vector3(0.54, 0.34, 0.36), "cap_m3": 0.048, "cap_kg": 18.0, "tare_kg": 5.0,
+	},
+	"emerald_turquoise_ore_box": {
+		"label": "Bronze-Strapped Kām-Hau Emerald & Turquoise Schist Ore Box", "cat_proto": "", "trade_glb": "emerald_turquoise_ore_box", "culture": "coyote",
+		"size": Vector3(0.46, 0.28, 0.36), "cap_m3": 0.038, "cap_kg": 76.0, "tare_kg": 7.5,
+	},
+	"saffron_lichen_dye_bale": {
+		"label": "Divided Wicker Saffron-Stigma & Orchil-Lichen Dye Bale", "cat_proto": "", "trade_glb": "saffron_lichen_dye_bale", "culture": "tabisti",
+		"size": Vector3(0.48, 0.34, 0.38), "cap_m3": 0.048, "cap_kg": 26.0, "tare_kg": 3.4,
+	},
+	"date_dragonblood_fardel": {
+		"label": "Palm-Matted Pressed Date & Dragon's-Blood Resin Fardel", "cat_proto": "", "trade_glb": "date_dragonblood_fardel", "culture": "two_horns",
+		"size": Vector3(0.48, 0.36, 0.38), "cap_m3": 0.050, "cap_kg": 42.0, "tare_kg": 2.8,
+	},
+	"spider_silk_hawser_reel": {
+		"label": "Bone-Bushed Golden-Cable & Gossamer Spider-Silk Hawser Reel", "cat_proto": "", "trade_glb": "spider_silk_hawser_reel", "culture": "silkhead",
+		"size": Vector3(0.48, 0.44, 0.42), "cap_m3": 0.052, "cap_kg": 32.0, "tare_kg": 6.0,
+	},
+	"mineral_pigment_tus_pack": {
+		"label": "Five-Earth Ochre & Celadonite Cakes w/ Pinyon-Pitch Tus Pack", "cat_proto": "", "trade_glb": "mineral_pigment_tus_pack", "culture": "painted_men",
+		"size": Vector3(0.46, 0.36, 0.38), "cap_m3": 0.044, "cap_kg": 38.0, "tare_kg": 3.8,
+	},
+	"korona_reagent_herb_bale": {
+		"label": "Rattan-Pressed Rainbowfan, Orchil & Numbthorn Reagent Bale", "cat_proto": "", "trade_glb": "korona_reagent_herb_bale", "culture": "korona",
+		"size": Vector3(0.50, 0.36, 0.38), "cap_m3": 0.050, "cap_kg": 24.0, "tare_kg": 3.0,
+	},
+	"canyon_poison_and_plum_gourds": {
+		"label": "Cradled Ember-Plum & Rock-Bottle Poison Gourd Carrier", "cat_proto": "", "trade_glb": "canyon_poison_and_plum_gourds", "culture": "beast_riders",
+		"size": Vector3(0.46, 0.38, 0.40), "cap_m3": 0.052, "cap_kg": 36.0, "tare_kg": 5.5,
+	},
+	"combtree_honey_wax_firkin": {
+		"label": "Rattan-Hooped Combtree Honey & Hex-Beeswax Firkin", "cat_proto": "", "trade_glb": "combtree_honey_wax_firkin", "culture": "beast_riders",
+		"size": Vector3(0.40, 0.44, 0.40), "cap_m3": 0.046, "cap_kg": 54.0, "tare_kg": 5.8,
+	},
+	"ironwood_arena_beast_cage": {
+		"label": "Bronze-Barred Ironwood Drum Cauldron Arena Beast Cage", "cat_proto": "", "trade_glb": "ironwood_arena_beast_cage", "culture": "beast_riders",
+		"size": Vector3(0.58, 0.46, 0.46), "cap_m3": 0.095, "cap_kg": 68.0, "tare_kg": 18.0,
+	},
+	"chitin_scute_bale": {
+		"label": "Rawhide-Corded Staghorn Chitin Scute Bale", "cat_proto": "ashnomad_trade_chitin_bundle", "trade_glb": "chitin_scute_bale", "culture": "ashnomad",
+		"size": Vector3(0.52, 0.36, 0.40), "cap_m3": 0.058, "cap_kg": 46.0, "tare_kg": 4.2,
+	},
+	"grub_wine_carboy_crate": {
+		"label": "Straw-Cushioned Ash-Grub Wine & Rheolith Carboy Crate", "cat_proto": "ashnomad_trade_grub_wine_crate", "trade_glb": "grub_wine_carboy_crate", "culture": "andaru",
+		"size": Vector3(0.48, 0.44, 0.40), "cap_m3": 0.052, "cap_kg": 48.0, "tare_kg": 8.0,
+	},
+	"mepe_qvevri_wax_amphora": {
+		"label": "Beeswax-Sealed Mep'e-Qvevri Amber Wine Amphora", "cat_proto": "dzagh_vardzi_trade_qvevri_rack", "trade_glb": "mepe_qvevri_wax_amphora", "culture": "dzagh_vardzi",
+		"size": Vector3(0.42, 0.48, 0.42), "cap_m3": 0.048, "cap_kg": 54.0, "tare_kg": 11.0,
+	},
+	"nephrite_weregild_crate": {
+		"label": "Madder-Padded Emerald Nephrite Weregild Slab Crate", "cat_proto": "dzagh_vardzi_trade_nephrite_crate", "trade_glb": "nephrite_weregild_crate", "culture": "dzagh_vardzi",
+		"size": Vector3(0.54, 0.36, 0.40), "cap_m3": 0.050, "cap_kg": 115.0, "tare_kg": 9.5,
+	},
+	"valgevask_bell_ingot_chest": {
+		"label": "Bog-Oak Uncrowned Valge-Vask Bell Ingot Strongbox", "cat_proto": "kulanewa_trade_valgevask_chest", "trade_glb": "valgevask_bell_ingot_chest", "culture": "kulanewa",
+		"size": Vector3(0.50, 0.34, 0.38), "cap_m3": 0.044, "cap_kg": 135.0, "tare_kg": 12.0,
+	},
+	"ampala_tablet_coffer": {
+		"label": "Suurgild Ampala-Kiri Clay-Envelope & Amber Seal Coffer", "cat_proto": "kulanewa_trade_ampala_coffer", "trade_glb": "ampala_tablet_coffer", "culture": "kulanewa",
+		"size": Vector3(0.48, 0.32, 0.36), "cap_m3": 0.040, "cap_kg": 58.0, "tare_kg": 8.5,
 	},
 }
 
@@ -307,6 +487,27 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "guari"
 		if orig.contains("talei") or orig.contains("ausari") or orig.contains("airuna"):
 			return "hill_talei"
+		if orig.contains("compass"):
+			return "compass_hills"
+		if orig.contains("qiblai"):
+			return "qiblai"
+		if orig.contains("geomanc") or orig.contains("locus") or orig.contains("siphon") or orig.contains("loom"):
+			return "geomancers"
+		if orig.contains("yuni") or orig.contains("verge"):
+			return "yuni"
+		if orig.contains("andaru") or orig.contains("throne"):
+			return "andaru"
+		if orig.contains("ash nomad") or orig.contains("ashnomad"):
+			return "ashnomad"
+		if orig.contains("dzagh") or orig.contains("vardzi"):
+			return "dzagh_vardzi"
+		if orig.contains("kulanewa") or orig.contains("kuruneva") or orig.contains("suurgild") or orig.contains("suudme"):
+			return "kulanewa"
+	if container_specs.has(id):
+		var cspec: Dictionary = container_specs[id] as Dictionary
+		var cc := String(cspec.get("culture", ""))
+		if cc != "":
+			return resolve_packaging_culture(cc)
 	return resolve_packaging_culture(default_culture)
 
 
@@ -352,15 +553,21 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 	if target_node == null:
 		return 0
 	var cult := resolve_packaging_culture(raw_culture)
-	var socket_map := {
-		"Socket_Emblem_Front": "Emblem_" + cult,
-		"Socket_Seal_Top": "Seal_" + cult,
-		"Socket_Flourish_Tie": "Flourish_" + cult,
-	}
+	var socket_pairs := [
+		["Socket_Emblem_Front", "Socket_Emblem", "Emblem_" + cult],
+		["Socket_Seal_Top", "Socket_Seal", "Seal_" + cult],
+		["Socket_Flourish_Tie", "Socket_Flourish", "Flourish_" + cult],
+	]
 	var attached := 0
 	_ensure_packaging_kit()
-	for sock_name: String in socket_map.keys():
-		for sn_v: Node in target_node.find_children(sock_name, "Node3D", true, false):
+	for pair_v: Array in socket_pairs:
+		var primary_nm := String(pair_v[0])
+		var fallback_nm := String(pair_v[1])
+		var piece_key := String(pair_v[2])
+		var found := target_node.find_children(primary_nm, "Node3D", true, false)
+		if found.is_empty():
+			found = target_node.find_children(fallback_nm, "Node3D", true, false)
+		for sn_v: Node in found:
 			var sock := sn_v as Node3D
 			if sock == null:
 				continue
@@ -368,7 +575,6 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 				old_ch.free()
 			if cult == "" or cult == "none":
 				continue
-			var piece_key: String = socket_map[sock_name]
 			if not _packaging_parts.has(piece_key):
 				continue
 			var badge := Node3D.new()

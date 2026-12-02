@@ -1,7 +1,7 @@
-# Walkable Godot 16-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
-# Reachable from `res://gallery.tscn` ("Biomes Testbed (16) ▾" header menu or "Biome Testbed" card).
+# Walkable Godot 18-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
+# Reachable from `res://gallery.tscn` ("Biomes Testbed (18) ▾" header menu or "Biome Testbed" card).
 # Features:
-#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 16 biomes
+#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 18 biomes
 #   - Full `KratorWorld.build()` station import + seamless +-2.24 km `FarTerrain` & `FarWater` horizon continuation
 #   - Upgraded PBR `biome_testbed_ground.gdshader` terrain shading with smooth normals, gully cavity AO, shore wetness & cliff strata
 #   - 3D Wind-Animated Grass Sward (`biome_testbed_grass.gd`), 5-Stage Tree Growth Cohorts + Multi-Tier Understory

@@ -186,7 +186,7 @@ static func _zone_mat_sig(z: Dictionary) -> String:
 	return JSON.stringify(d)
 
 
-static func _add_subset_surface(dst: ArrayMesh, arrays: Array, orig_bs: Array, tris: PackedInt32Array, flags_base: int) -> void:
+static func _add_subset_surface(dst: ArrayMesh, arrays: Array, orig_bs: Array[Array], tris: PackedInt32Array, flags_base: int) -> void:
 	if tris.is_empty():
 		return
 	var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]; var nv: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
@@ -202,7 +202,7 @@ static func _add_subset_surface(dst: ArrayMesh, arrays: Array, orig_bs: Array, t
 	var out := []; out.resize(Mesh.ARRAY_MAX)
 	for a in Mesh.ARRAY_MAX:
 		out[a] = nix if a == Mesh.ARRAY_INDEX else (KCharFigure._pick(arrays[a], keep, nv) if arrays[a] != null else null)
-	var bs_out := []
+	var bs_out: Array[Array] = []
 	for sh in orig_bs:
 		var s_arr := []; s_arr.resize(Mesh.ARRAY_MAX)
 		for a in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
@@ -225,7 +225,8 @@ static func _get_sliced(b: Dictionary, it: Dictionary, skeleton: Skeleton3D) -> 
 	var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]; var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var norms = arrays[Mesh.ARRAY_NORMAL]; var uvs = arrays[Mesh.ARRAY_TEX_UV]
 	var n_tris := ix.size() / 3; var nb_shapes := orig_mesh.get_blend_shape_count()
-	var all_bs: Array = orig_mesh.surface_get_blend_shape_arrays(0) if nb_shapes > 0 else []
+	var empty_bs: Array[Array] = []
+	var all_bs: Array[Array] = orig_mesh.surface_get_blend_shape_arrays(0) if nb_shapes > 0 else empty_bs
 	var kx_mesh := ArrayMesh.new(); kx_mesh.blend_shape_mode = orig_mesh.blend_shape_mode
 	for s in nb_shapes:
 		kx_mesh.add_blend_shape(orig_mesh.get_blend_shape_name(s))

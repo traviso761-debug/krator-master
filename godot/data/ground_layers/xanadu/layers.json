@@ -1,0 +1,86 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "valley_floor",
+      "library": "ground.grass.lush",
+      "tile_m": 1.65,
+      "mean_linear": [
+        0.10691,
+        0.25238,
+        0.02085
+      ],
+      "albedo": "tex/layer_0_valley_floor.albedo.webp",
+      "normal_rough": "tex/layer_0_valley_floor.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "lake_shore",
+      "library": "ground.shingle",
+      "tile_m": 1.5,
+      "mean_linear": [
+        0.30531,
+        0.30225,
+        0.29508
+      ],
+      "albedo": "tex/layer_1_lake_shore.albedo.webp",
+      "normal_rough": "tex/layer_1_lake_shore.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "alpine",
+      "library": "ground.tundra",
+      "tile_m": 2.2,
+      "mean_linear": [
+        0.21171,
+        0.17144,
+        0.11566
+      ],
+      "albedo": "tex/layer_2_alpine.albedo.webp",
+      "normal_rough": "tex/layer_2_alpine.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "terrace",
+      "library": "ground.terrace.field",
+      "tile_m": 4.0,
+      "mean_linear": [
+        0.11366,
+        0.09303,
+        0.07544
+      ],
+      "albedo": "tex/layer_3_terrace.albedo.webp",
+      "normal_rough": "tex/layer_3_terrace.nr.webp"
+    },
+    {
+      "index": 4,
+      "name": "caldera_rock",
+      "library": "rock.tuff",
+      "tile_m": 3.0,
+      "mean_linear": [
+        0.6061,
+        0.42981,
+        0.30387
+      ],
+      "albedo": "tex/layer_4_caldera_rock.albedo.webp",
+      "normal_rough": "tex/layer_4_caldera_rock.nr.webp"
+    },
+    {
+      "index": 5,
+      "name": "court_paving",
+      "library": "paving.tiles144",
+      "tile_m": 2.0,
+      "mean_linear": [
+        0.29898,
+        0.12759,
+        0.03172
+      ],
+      "albedo": "tex/layer_5_court_paving.albedo.webp",
+      "normal_rough": "tex/layer_5_court_paving.nr.webp"
+    }
+  ],
+  "set": "xanadu"
+}

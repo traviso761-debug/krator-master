@@ -4389,6 +4389,356 @@
           "qirba_waterskin"
         ]
       }
+    },
+    {
+      "key": "cham_precession",
+      "derive": {
+        "trade": "cham_precession",
+        "from": "idle"
+      },
+      "label": "Cham Act I: Stately precession",
+      "group": "social",
+      "loop": true,
+      "hold": {
+        "R": [
+          "hist_cham_phurba",
+          "dagger"
+        ],
+        "L": [
+          "hist_cham_damaru"
+        ]
+      }
+    },
+    {
+      "key": "cham_shatter_leap",
+      "derive": {
+        "trade": "cham_shatter_leap",
+        "from": "combat_idle"
+      },
+      "label": "Cham Act II: Wrathful shatter leap",
+      "group": "social",
+      "loop": true,
+      "hold": {
+        "R": [
+          "hist_cham_phurba",
+          "dagger"
+        ],
+        "L": [
+          "hist_cham_damaru"
+        ]
+      }
+    },
+    {
+      "key": "cham_eruption_whirl",
+      "derive": {
+        "trade": "cham_eruption_whirl",
+        "from": "idle"
+      },
+      "label": "Cham Act III: Eruption 360 whirl",
+      "group": "social",
+      "loop": true,
+      "hold": {
+        "R": [
+          "hist_cham_phurba",
+          "dagger"
+        ],
+        "L": [
+          "hist_cham_damaru"
+        ]
+      }
+    },
+    {
+      "key": "cham_seal_binding",
+      "derive": {
+        "trade": "cham_seal_binding",
+        "from": "idle"
+      },
+      "label": "Cham Act IV: Four-direction seal binding",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "cham_vow_bow",
+      "derive": {
+        "trade": "cham_vow_bow",
+        "from": "idle"
+      },
+      "label": "Cham Act V: Overhead anjali vow & bow",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "xp_frozen_strain",
+      "derive": {
+        "trade": "xp_frozen_strain",
+        "from": "spell_ready"
+      },
+      "label": "Extraplanar stasis tremor",
+      "group": "idle",
+      "loop": true
+    },
+    {
+      "key": "xp_unfreeze_shatter",
+      "derive": {
+        "trade": "xp_unfreeze_shatter",
+        "from": "combat_idle"
+      },
+      "label": "Extraplanar unfreeze shatter",
+      "group": "unarmed",
+      "loop": false
+    },
+    {
+      "key": "xp_rift_cast",
+      "derive": {
+        "trade": "xp_rift_cast",
+        "from": "spell_cast"
+      },
+      "label": "Extraplanar spatial rift cast",
+      "group": "ranged",
+      "loop": false
+    },
+    {
+      "key": "xp_melee_rend",
+      "derive": {
+        "trade": "xp_melee_rend",
+        "from": "claw_swipe"
+      },
+      "label": "Extraplanar double-claw rend",
+      "group": "unarmed",
+      "loop": false,
+      "contact": [
+        [
+          0.733,
+          "RightHand",
+          "Spine2"
+        ],
+        [
+          0.833,
+          "LeftHand",
+          "Spine2"
+        ]
+      ]
+    },
+    {
+      "key": "xp_stagger",
+      "derive": {
+        "trade": "xp_stagger",
+        "from": "hit_body"
+      },
+      "label": "Extraplanar phase-recoil stagger",
+      "group": "hurt",
+      "loop": false
+    },
+    {
+      "key": "monk_debate_clap",
+      "derive": {
+        "trade": "monk_debate_clap",
+        "from": "idle"
+      },
+      "label": "Monk tsennyi debate stomp-clap",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "monk_debate_listen_seated",
+      "derive": {
+        "trade": "monk_debate_listen_seated",
+        "from": "idle"
+      },
+      "label": "Seated monk debate logic count & nod",
+      "group": "social",
+      "loop": true,
+      "hold": {
+        "L": [
+          "hist_pecha_sutra_bundle"
+        ]
+      }
+    },
+    {
+      "key": "monk_chant_seated",
+      "derive": {
+        "trade": "monk_chant_seated",
+        "from": "idle"
+      },
+      "label": "Cross-legged Assembly Hall chanting",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "monk_kora_walk_wheel",
+      "derive": {
+        "trade": "monk_kora_walk_wheel",
+        "from": "walk"
+      },
+      "label": "Pilgrim kora walk spinning mani wheel",
+      "group": "move",
+      "loop": true,
+      "no_upright": [
+        "R"
+      ],
+      "hold": {
+        "R": [
+          "xan_hand_mani_wheel"
+        ],
+        "L": [
+          "hist_pecha_sutra_bundle"
+        ]
+      }
+    },
+    {
+      "key": "warden_staff_kata",
+      "derive": {
+        "trade": "warden_staff_kata",
+        "from": "combat_idle"
+      },
+      "label": "Order warden 4-direction staff kata",
+      "group": "melee",
+      "loop": true,
+      "hold": {
+        "R": [
+          "spear",
+          "tz_spear"
+        ]
+      },
+      "two_hands": [
+        "spear",
+        "tz_spear"
+      ]
+    },
+    {
+      "key": "warden_spar_pair",
+      "derive": {
+        "trade": "warden_spar_pair",
+        "from": "combat_idle"
+      },
+      "label": "Order warden sparring exchange loop",
+      "group": "unarmed",
+      "loop": true,
+      "contact": [
+        [
+          2.133,
+          "RightHand",
+          "Head"
+        ],
+        [
+          3.3,
+          "RightFoot",
+          "Spine2"
+        ]
+      ]
+    },
+    {
+      "key": "ops_radio_tune",
+      "derive": {
+        "trade": "ops_radio_tune",
+        "from": "idle"
+      },
+      "label": "Tune wireless dial & tap Morse key",
+      "group": "work",
+      "loop": true
+    },
+    {
+      "key": "ops_cipher_write",
+      "derive": {
+        "trade": "ops_cipher_write",
+        "from": "idle"
+      },
+      "label": "Turn cipher wheel, brush slip & stamp seal",
+      "group": "work",
+      "loop": true,
+      "hold": {
+        "R": [
+          "soundgrid_stylus",
+          "xan_vizier_decree_seal"
+        ],
+        "L": [
+          "azure_wax_tablet_diptych"
+        ]
+      }
+    },
+    {
+      "key": "ops_map_point",
+      "derive": {
+        "trade": "ops_map_point",
+        "from": "idle"
+      },
+      "label": "Sweep world map table & place theater pins",
+      "group": "work",
+      "loop": true,
+      "hold": {
+        "R": [
+          "soundgrid_stylus",
+          "crimson_speculum_spyglass"
+        ]
+      }
+    },
+    {
+      "key": "artisan_clockwork_tinker",
+      "derive": {
+        "trade": "artisan_clockwork_tinker",
+        "from": "idle"
+      },
+      "label": "Precision chrono-clockwork tinker & loupe check",
+      "group": "work",
+      "loop": true,
+      "hold": {
+        "L": [
+          "hist_gimbal_hourglass"
+        ]
+      }
+    },
+    {
+      "key": "pilgrim_prostrate",
+      "derive": {
+        "trade": "pilgrim_prostrate",
+        "from": "idle"
+      },
+      "label": "Devotional kneeling prostration & rise",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "pilgrim_applaud_watch",
+      "derive": {
+        "trade": "pilgrim_applaud_watch",
+        "from": "idle"
+      },
+      "label": "Spectator reverent clap, khata lift & awe look",
+      "group": "social",
+      "loop": true
+    },
+    {
+      "key": "caravan_unload_crate",
+      "derive": {
+        "trade": "caravan_unload_crate",
+        "from": "idle"
+      },
+      "label": "Lift tribute sutra chest, pivot 60 deg & set down",
+      "group": "work",
+      "loop": true,
+      "fist": [
+        "R",
+        "L"
+      ]
+    },
+    {
+      "key": "envoy_bow_scroll",
+      "derive": {
+        "trade": "envoy_bow_scroll",
+        "from": "idle"
+      },
+      "label": "Envoy present rolled charter scroll with court bow",
+      "group": "social",
+      "loop": true,
+      "hold": {
+        "L": [
+          "scroll",
+          "hist_pecha_sutra_bundle"
+        ],
+        "R": [
+          "xan_vizier_decree_seal"
+        ]
+      }
     }
   ],
   "faces": {

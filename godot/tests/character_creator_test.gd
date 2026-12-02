@@ -234,8 +234,9 @@ func _test_3_preset_persistence_roundtrip() -> void:
 		and pc_ids_found.has("pc_zeni")
 		and pc_ids_found.has("pc_styv")
 	)
-	ok("Default preset store seeds 25 presets (3 Wayfarers + 22 Recruitable PCs) cleanly",
-		init_presets.size() == 25 and has_new_pcs and pc_bad.is_empty() and String(init_store.get("selected_id", "")) != "",
+	var exp_default := 3 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Default preset store seeds %d presets (3 Wayfarers + %d Recruitable PCs) cleanly" % [exp_default, PlayerAvatar.RECRUITABLE_PC_SPECS.size()],
+		init_presets.size() == exp_default and has_new_pcs and pc_bad.is_empty() and String(init_store.get("selected_id", "")) != "",
 		"count=%d, has_new_pcs=%s, pc_bad=%s" % [init_presets.size(), str(has_new_pcs), str(pc_bad)])
 
 	var custom := {
@@ -360,8 +361,9 @@ func _verify_character_creator_scene() -> void:
 	var i_opt := _active_scene_node.get("_idle_opt") as OptionButton
 	var tab_grid := _active_scene_node.get("_preset_tab_grid") as GridContainer
 	var cur_pose := String(_active_scene_node.get("_current_pose_clip"))
-	ok("Character Creator has live KCharFigure, 20 cultures, 26 presets, and medium-thumbnail + name preset cards",
-		c_fig != null and c_opt != null and c_opt.item_count == 20 and p_opt != null and p_opt.item_count == 26 and tab_grid != null and tab_grid.get_child_count() == 26,
+	var exp_total := 4 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Character Creator has live KCharFigure, %d cultures, %d presets, and medium-thumbnail + name preset cards" % [PlayerAvatar.ALLOWED_CULTURES.size(), exp_total],
+		c_fig != null and c_opt != null and c_opt.item_count == PlayerAvatar.ALLOWED_CULTURES.size() and p_opt != null and p_opt.item_count == exp_total and tab_grid != null and tab_grid.get_child_count() == exp_total,
 		"cultures=%d, presets=%d, cards=%d" % [c_opt.item_count if c_opt != null else -1, p_opt.item_count if p_opt != null else -1, tab_grid.get_child_count() if tab_grid != null else -1])
 	var first_card := tab_grid.get_child(0) if (tab_grid != null and tab_grid.get_child_count() > 0) else null
 	var thumb_node := first_card.find_child("PresetThumb", true, false) as TextureRect if first_card != null else null
@@ -392,8 +394,9 @@ func _verify_gallery_scene() -> void:
 		if e is Dictionary and String((e as Dictionary).get("id", "")) == "lab:character_creator":
 			has_creator_entry = true
 			break
-	ok("Main Gallery includes Character Creator card and Active Avatar selector with 26 presets",
-		has_creator_entry and av_opt != null and av_opt.item_count == 26,
+	var exp_gal_total := 4 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Main Gallery includes Character Creator card and Active Avatar selector with %d presets" % exp_gal_total,
+		has_creator_entry and av_opt != null and av_opt.item_count == exp_gal_total,
 		"has_card=%s, presets=%d" % [str(has_creator_entry), av_opt.item_count if av_opt != null else -1])
 
 

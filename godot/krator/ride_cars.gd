@@ -13,6 +13,7 @@ extends Node3D
 
 const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
+const WATERCRAFT_PACK_KULANEWA := "res://data/vehicles/kulanewa_watercraft.glb"
 
 const WATERCRAFT_SPECS: Dictionary = {
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
@@ -73,6 +74,24 @@ const WATERCRAFT_SPECS: Dictionary = {
 		"slots": ["Slot_Load_HirwBundle"],
 		"default_slots": ["Slot_Load_HirwBundle"],
 		"pivots": ["Pivot_Paddle"],
+	},
+
+	# --- Kulanewa Delta, Suudme Clearing & Karum Riverine Trade (`kulanewa_watercraft.glb`, 2) ---
+	"kl_karum_river_cog": {
+		"glb_path": WATERCRAFT_PACK_KULANEWA,
+		"node_name": "kl_karum_river_cog",
+		"culture": "kulanewa",
+		"slots": ["Slot_Cargo_AmberBales"],
+		"default_slots": ["Slot_Cargo_AmberBales"],
+		"pivots": ["Pivot_Rudder", "Pivot_YardSail"],
+	},
+	"kl_suudme_treaty_barge": {
+		"glb_path": WATERCRAFT_PACK_KULANEWA,
+		"node_name": "kl_suudme_treaty_barge",
+		"culture": "kulanewa",
+		"slots": ["Slot_Cargo_TreatyCoffers"],
+		"default_slots": ["Slot_Cargo_TreatyCoffers"],
+		"pivots": ["Pivot_SteeringSweep", "Pivot_Oar_0", "Pivot_Oar_1"],
 	},
 }
 

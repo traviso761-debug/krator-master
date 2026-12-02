@@ -1551,3 +1551,101 @@ FURN({
     for (const ry of [0.56, 0.82, 1.08]) F.rod(0.455, ry, 0.36, 0.455, ry, 0.82, 0.018, F.col('cedarDark'), 'wood');
   }
 });
+
+/* ======================================================================
+   Catch & Bowl Oasis Infrastructure Furniture (3 pieces):
+   Evaporative 3-zir oasis water stand, palm-midrib arish canopy daybed,
+   and whitewashed qadad caravan munakh fodder manger.
+   ====================================================================== */
+
+FURN({
+  key: 'dasri_oasis_zir_cooling_stand', name: 'Three-jar acacia evaporative zir water-cooling stand and drip trough',
+  culture: 'dasri', tier: 'common', type: 'vessel', role: 'pots', setting: 'both',
+  rooms: ['courtyard', 'yard', 'kitchen', 'larder', 'hall', 'inn'], anchor: 'floor', clearance: { front: 0.7 },
+  materials: ['timber', 'stone', 'terracotta', 'bronze', 'food'], w: 1.28, d: 0.62, h: 1.18, variants: 2,
+  build: function (F) {
+    /* basalt drip-catch trough at floor & mortised 6-leg carved acacia ring-bench */
+    F.box(0, 0, 0, 1.18, 0.10, 0.48, 0, F.col('basaltDark'), 'stone');
+    F.box(0, 0.08, 0, 1.08, 0.03, 0.38, 0, F.col('springWater'), 'stone');
+    for (const sx of [-0.56, 0, 0.56]) for (const sz of [-0.24, 0.24]) {
+      F.lathe(sx, 0, sz, [[0.038, 0], [0.030, 0.18], [0.042, 0.62], [0.036, 0.68]], 0, F.col('acaciaHard'), 'wood', { nu: 10 });
+    }
+    F.box(0, 0.64, 0, 1.24, 0.06, 0.56, 0, F.col('cedarDark'), 'wood');
+    /* three porous conical-bottomed terracotta zir water amphorae with cedar lids & gourd dipper */
+    for (let i = 0; i < 3; i++) {
+      const x = -0.38 + i * 0.38;
+      F.lathe(x, 0.30, 0, [
+        [0.035, 0], [0.145, 0.24], [0.165, 0.46], [0.105, 0.68], [0.125, 0.78]
+      ], 0, F.col(i === 1 ? 'bancoMud' : 'terracottaZir'), 'terracotta', { nu: 16 });
+      F.lathe(x, 1.08, 0, [[0.13, 0], [0.11, 0.03], [0.03, 0.06], [0.02, 0.09]], 0, F.col('cedarDark'), 'wood', { nu: 12 });
+    }
+    F.tube([[0.58, 0.68, 0.12], [0.62, 0.70, 0.12], [0.62, 0.56, 0.12]], 0.008, F.col('brassHammered'), 'bronze', { seg: 6 });
+    F.lathe(0.62, 0.48, 0.12, [[0.03, 0], [0.05, 0.04], [0.045, 0.08]], 0, F.col('gourdCup'), 'food', { nu: 12 });
+  }
+});
+
+FURN({
+  key: 'dasri_oasis_arish_daybed', name: 'Palm-midrib arish oasis shade daybed (kafas) with sadu cushions',
+  culture: 'dasri', tier: 'common', type: 'bed', role: 'bed', setting: 'both',
+  rooms: ['courtyard', 'yard', 'living', 'bedroom', 'cottage', 'inn'], anchor: 'floor', clearance: { front: 0.7 },
+  materials: ['timber', 'reed', 'rope', 'cloth'], w: 2.04, d: 1.06, h: 1.56, variants: 2,
+  build: function (F) {
+    /* four palm-timber corner posts carrying slatted jarid daybed & slanted arish sun-screen */
+    for (const sx of [-0.94, 0.94]) for (const sz of [-0.46, 0.46]) {
+      const hPost = sz < 0 ? 1.52 : 1.36;
+      F.cyl(sx, 0, sz, 0.040, hPost, 0, F.col('acaciaHard'), 'wood');
+    }
+    F.box(0, 0.34, 0, 1.96, 0.08, 0.98, 0, F.col('timberPalm'), 'wood');
+    /* breathable lattice of date-palm midrib staves */
+    for (let s = 0; s < 15; s++) {
+      const x = -0.84 + s * 0.12;
+      F.rod(x, 0.42, -0.46, x, 0.42, 0.46, 0.014, F.col('reed'), 'reed');
+      F.rod(x, 1.51, -0.48, x, 1.35, 0.48, 0.015, F.col('reedPale'), 'reed');
+    }
+    for (const sx of [-0.94, 0.94]) {
+      F.beam(sx, 1.51, -0.48, sx, 1.35, 0.48, 0.05, 0.05, F.col('acaciaHard'), 'wood');
+      F.box(sx, 0.42, 0, 0.05, 0.24, 0.92, 0, F.col('reedDark'), 'reed');
+      F.box(sx, 0.34, 0, 0.07, 0.09, 0.07, 0, F.col('ropeCoir'), 'rope');
+    }
+    F.box(0, 0.42, -0.46, 1.92, 0.28, 0.05, 0, F.col('reedDark'), 'reed');
+    /* sadu striped wool pad & head bolsters */
+    F.pillow(0, 0.48, 0.02, 1.78, 0.10, 0.84, 0, F.col(F.variant ? 'rugTeal' : 'rugCrimson'), 'cloth', { side: 0.45, puff: 0.35 });
+    F.bolster(-0.70, 0.58, 0.02, 0.74, 0.09, F.TAU / 4, F.col('rugOchre'), 'cloth');
+    F.bolster(0.70, 0.58, 0.02, 0.74, 0.09, F.TAU / 4, F.col('cushionIndigo'), 'cloth');
+  }
+});
+
+FURN({
+  key: 'dasri_oasis_fodder_manger', name: 'Whitewashed qadad camel-and-mule oasis fodder manger with halite lick',
+  culture: 'dasri', tier: 'common', type: 'vessel', role: 'trough', setting: 'outdoor', job: 'herding',
+  rooms: ['stable', 'barn', 'yard', 'courtyard'], anchor: 'floor', clearance: { front: 1.0 },
+  materials: ['stone', 'plaster', 'timber', 'reed', 'metal'], w: 2.12, d: 0.84, h: 1.08, variants: 2,
+  build: function (F) {
+    /* basalt footing & whitewashed qadad trough curb with chevron frieze */
+    F.box(0, 0, 0, 2.08, 0.14, 0.80, 0, F.col('basaltDark'), 'stone');
+    F.box(0, 0.14, 0, 2.06, 0.38, 0.76, 0, F.col('qadadWhite'), 'plaster');
+    F.box(-0.18, 0.44, 0, 1.48, 0.09, 0.56, 0, F.col('scrubDry'), 'reed');
+    /* pink Solta halite salt-lick block seated in right compartment */
+    F.box(0.76, 0.48, 0, 0.28, 0.16, 0.34, 0.06, F.col('halitePink'), 'stone');
+    const qW = F.css(F.col('qadadWhite')), brk = F.css(F.col('brickRed')), juss = F.css(F.col('jussWarm'));
+    F.decal(0, 0.20, 0.385, 1.92, 0.22, 0, 'dasri_oasis_manger_chev', function (g, W, H) {
+      g.fillStyle = qW; g.fillRect(0, 0, W, H);
+      dasriChevronBand(g, W, H, H * 0.16, H * 0.68, juss, brk);
+    }, 'plaster');
+    /* overhead acacia V-crib hayrack stuffed with dried date-palm & alfalfa fodder */
+    for (const sx of [-0.94, 0, 0.94]) {
+      F.cyl(sx, 0.52, -0.26, 0.034, 0.54, 0, F.col('acaciaHard'), 'wood');
+    }
+    F.rod(-0.98, 1.04, -0.06, 0.98, 1.04, -0.06, 0.026, F.col('acaciaHard'), 'wood');
+    F.rod(-0.98, 0.64, -0.24, 0.98, 0.64, -0.24, 0.022, F.col('acaciaHard'), 'wood');
+    for (let r = 0; r < 11; r++) {
+      const x = -0.85 + r * 0.17;
+      F.rod(x, 0.64, -0.24, x, 1.04, -0.06, 0.013, F.col('acaciaPale'), 'wood');
+    }
+    F.ell(0, 0.86, -0.16, 0.78, 0.15, 0.14, 0, F.col('reed'), 'reed');
+    /* forged iron camel-tether rings on front curb */
+    for (const rx of [-0.68, 0.68]) {
+      F.tube([[rx - 0.04, 0.36, 0.40], [rx, 0.30, 0.42], [rx + 0.04, 0.36, 0.40]], 0.010, F.col('ironDark'), 'metal', { seg: 6 });
+    }
+  }
+});

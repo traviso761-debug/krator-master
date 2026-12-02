@@ -1311,6 +1311,10 @@ def _seal_catalog(spec):
         bfiles = [p for p in bfiles if os.path.isfile(p)]
     elif kit_id == 'voth-scrap':
         bfiles = [os.path.join(ROOT, 'kits', 'sw-arcology', 'voth-scrap.js')]
+    elif kit_id == 'korona':
+        kor_src = os.path.join(ROOT, 'kits', 'korona', 'src')
+        bfiles = [os.path.join(kor_src, f) for f in sorted(os.listdir(kor_src))
+                  if f[0].isdigit() and f.endswith('.js') and not f.startswith(('8', '9'))]
     else:
         br_src = os.path.join(ROOT, 'kits', 'beast-riders', 'src')
         bfiles = [os.path.join(br_src, f) for f in sorted(os.listdir(br_src))
@@ -1534,6 +1538,8 @@ KITS = [
      'pack': 'voth', 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'beast-riders', 'name': 'Beast Riders (Mounts, Rock-Cut & Camps)', 'culture': 'beast-rider', 'lineage': 'catalog',
      'pack': 'beast-riders', 'trades_dir': 'kits/beast-riders', 'defaultDoorH': 3.4, 'access': 'mount'},
+    {'id': 'korona', 'name': 'Korona Tepui, Hoar-Table, Toad-Men & Silkhead', 'culture': 'korona', 'lineage': 'catalog',
+     'pack': 'korona', 'trades_dir': 'kits/korona', 'defaultDoorH': 2.5, 'access': 'ground'},
 ]
 sys.modules.setdefault('kit_pack', sys.modules[__name__])
 import skipped_kits_sealers as _sks  # noqa: E402
