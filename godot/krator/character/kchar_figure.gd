@@ -3364,6 +3364,10 @@ func _cloth_step(dt: float) -> void:
 					var mv: Vector3 = (xb[k] - xa[k]) * ((d - want) / d * 0.5)
 					xa[k] += mv
 					xb[k] -= mv
+			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
+			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
+			for ch in c["chains"]:
+				_collide(ch, W, ground, up_body)
 			if up_body:
 				_layered(c, items)
 	for c in items:

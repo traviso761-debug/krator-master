@@ -2671,6 +2671,9 @@ function KCharFigure(body, sliders, load){
             cV.subVectors(b, a).multiplyScalar(f); a.add(cV); b.sub(cV);
           }
         });
+        // the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the last
+        // collide had cleared (the woman's court skirt, 11 mm in at the knee in a walk: Stage 8 round 6)
+        c.chains.forEach(function(ch){ collide(ch, W, upBody); });
         if(upBody) layered(c, items);
       });
     }

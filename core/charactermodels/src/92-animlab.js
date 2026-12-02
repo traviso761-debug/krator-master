@@ -521,6 +521,15 @@
      'clips', per clip and body the degrees added on top. In "This clip" the sliders show the sum for the clip playing
      and keep the difference. Kept in this browser until Reset, or until posture.json itself changes ---- */
   var ANIM_SYNC_URL = 'http://127.0.0.1:18924/reviews';
+  // the GET fallback to the sync server, for a POST the browser refused cross-origin: a no-cors fetch where there is fetch,
+  // not an Image, so a lab run with no server (every verify) leaves no broken image behind (the harness's textures-decoded
+  // counted the two a review mark sent: Stage 8 round 6)
+  function syncGet(bodyStr, done){
+    if(bodyStr.length >= 180000) return;
+    var url = ANIM_SYNC_URL + '?push=' + encodeURIComponent(bodyStr) + '&_t=' + Date.now();
+    if(typeof fetch === 'function') fetch(url, { mode:'no-cors', cache:'no-store' }).then(function(){ done(true); }, function(){});
+    else if(typeof Image !== 'undefined'){ var im = new Image(); im.onload = function(){ done(true); }; im.src = url; }
+  }
   var POSE_KEY = 'kchar.animlab.posture', POSE_BODIES = ['mpfb_male', 'mpfb_female'];
   var POSE_ROWS = [['lean', 'Lean at hips', -45, 30], ['pelvis', 'Pelvis tilt', -60, 40], ['Spine', 'Spine · lumbar', -60, 60], ['Spine1', 'Spine1 · low T', -60, 60],
     ['Spine2', 'Spine2 · high T', -60, 60], ['Neck', 'Neck', -60, 60], ['nTurn', 'Neck turn', -60, 60], ['nSide', 'Neck side tilt', -40, 40], ['Head', 'Head', -40, 40], ['drop', 'Shoulder drop', -30, 60],
@@ -581,13 +590,7 @@
           }
         };
         var beaconFallback = function(){
-          try {
-            if(typeof Image !== 'undefined' && bodyStr.length < 180000){
-              var im = new Image();
-              im.onload = function(){ onDone(true); };
-              im.src = ANIM_SYNC_URL + '?push=' + encodeURIComponent(bodyStr) + '&_t=' + Date.now();
-            }
-          } catch(e){}
+          try { syncGet(bodyStr, onDone); } catch(e){}
         };
         if(typeof fetch === 'function'){
           fetch(ANIM_SYNC_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:bodyStr })
@@ -728,13 +731,7 @@
         if(ok){ _deletedReviews = []; status('✓ Synced to disk (' + cnt + ' review' + (cnt === 1 ? '' : 's') + ').'); }
       };
       var beaconFallback = function(){
-        try {
-          if(typeof Image !== 'undefined' && bodyStr.length < 180000){
-            var im = new Image();
-            im.onload = function(){ done(true); };
-            im.src = ANIM_SYNC_URL + '?push=' + encodeURIComponent(bodyStr) + '&_t=' + Date.now();
-          }
-        } catch(e){}
+        try { syncGet(bodyStr, done); } catch(e){}
       };
       if(typeof fetch === 'function'){
         fetch(ANIM_SYNC_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:bodyStr })

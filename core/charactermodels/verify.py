@@ -205,7 +205,9 @@ CHECKS = r'''async () => {
         for (let k = 0; k < 90; k++) {
           fig.update(1 / 30);
           const T = fig.tailState(), sc = fig.inner.getWorldScale(new THREE.Vector3()).x, floor = fig.group.getWorldPosition(new THREE.Vector3()).y;
-          const dsNow = fig.digiState();
+          // a page built before the digitigrade legs (a frozen copy: cosmetic-p1-lip, the historians' showcase) has no
+          // digiState: its legs are the capsules
+          const dsNow = fig.digiState ? fig.digiState() : null;
           const segs = dsNow ? dsNow.sides.flatMap(sd => {
             const rad = dsNow.spec.radii || {}, gk = dsNow.girthK == null ? 1 : dsNow.girthK;
             return [[sd.dt, sd.ds, rad.thigh || [0.08, 0.055]], [sd.ds, sd.dh, rad.shin || [0.052, 0.03]], [sd.dh, sd.dp, rad.meta || [0.03, 0.038]]].map(p => ({
@@ -272,7 +274,7 @@ CHECKS = r'''async () => {
         for (let k = 0; k < 75; k++) {
           fig.update(1 / 30);
           if (k < 15) continue;
-          const ds = fig.digiState();
+          const ds = fig.digiState ? fig.digiState() : null;
           if (!ds) { pawBad++; continue; }
           ds.state.forEach((st, si) => {
             hMin = Math.min(hMin, st.hockY); hMax = Math.max(hMax, st.hockY);
@@ -443,7 +445,10 @@ LAB_CHECKS = r'''async () => {
   }
   let spin = 0, prevQ = null; await run('parry_2h', x => { const q = bone(x, 'LeftHand').getWorldQuaternion(Q()); if (prevQ && x.action.time > 0.05) spin = Math.max(spin, prevQ.angleTo(q)); prevQ = q; });
   if (spin > 0.8) out.push('props: in Two-handed parry the left hand turns ' + (spin * 57.3).toFixed(0) + ' degrees in a frame');
-  const upOf = (x, side, ax) => V().fromArray(ax).applyQuaternion(bone(x, side === 'R' ? 'RightHand' : 'LeftHand').children.find(c => !c.isBone).getWorldQuaternion(Q())).y;
+  // the prop's own frame: the holder's child (since 2026-11-29, d519e068c, the left hand turns an upright prop half a turn
+  // inside its holder and standUp sets the holder's -Y up, so the holder's +Y read the left hand's cup as upside down)
+  const upOf = (x, side, ax) => { const h = bone(x, side === 'R' ? 'RightHand' : 'LeftHand').children.find(c => !c.isBone);
+    return V().fromArray(ax).applyQuaternion((h.children[0] || h).getWorldQuaternion(Q())).y; };
   await L.play('drink'); at('drink', 1);
   six.forEach((x, i) => { if (upOf(x, 'L', [0, 1, 0]) < 0.95) out.push('props: Drink at 1 s, figure ' + i + ': the cup is not upright'); });
   await L.play('ual_consume'); at('ual_consume', 0.7);
