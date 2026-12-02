@@ -1,0 +1,55 @@
+{
+  "biome": "ehighlands",
+  "station": "mixed",
+  "page": "biomes/ehighlands/dist/ehighlands-mixed.html",
+  "box": [
+    -376,
+    816,
+    104,
+    1296
+  ],
+  "hero_view": {
+    "name": "The cool rainforest, combed to the giant",
+    "pos": [
+      -200,
+      567.7,
+      1094.55
+    ],
+    "target": [
+      -25.08,
+      588.75,
+      997.59
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cool rainforest, combed to the giant",
+      "pos": [
+        -200,
+        567.7,
+        1094.55
+      ],
+      "target": [
+        -25.08,
+        588.75,
+        997.59
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 11,
+    "instances": 32906,
+    "buckets": 2,
+    "triangles": 115832,
+    "materials": 29,
+    "textures": 24,
+    "records": 1067,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-01"
+}

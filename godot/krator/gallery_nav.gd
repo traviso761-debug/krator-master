@@ -200,13 +200,13 @@ const CURATED := {
 		"blurb": "The Zeijani cavern capital: carved rooms, walk floors baked to a 3D navmesh with pathfinding agents, and KSim citizens."
 	},
 	"biome:testbed": {
-		"name": "Biome Testbed — All 15 Ported Biomes & Stations",
+		"name": "Biome Testbed — All 16 Ported Biomes & Stations",
 		"section": "biome",
 		"source": "godot/tools/export_biome_testbed.py",
-		"tag": "15 Biomes · Walk + Look",
+		"tag": "16 Biomes · Walk + Look",
 		"scene": "res://biome_testbed.tscn",
 		"data_dir": "res://data/biome-testbed",
-		"blurb": "Walkable 3D look-dev testbed across all 15 open-world candidate biomes (Bowl / SE Desert through Xanadu) organized A→Z with every biome's stations underneath: 3D wind grass, 5-stage tree cohorts, dense understory, and geological landforms."
+		"blurb": "Walkable 3D look-dev testbed across all 16 open-world candidate biomes (Bowl / SE Desert through Xanadu) organized A→Z with every biome's stations underneath: 3D wind grass, 5-stage tree cohorts, dense understory, and geological landforms."
 	},
 	"case:world-sedesert": {
 		"name": "SE Desert — Rain-Shadow Pond",
@@ -440,15 +440,15 @@ const CURATED := {
 		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie: ships at waterline, war-walkers, carts, 209 fauna, resource nodes, plants & catalog props."
 	},
 	"lab:biomes": {
-		"name": "15-Biome Flora, Wind & Landform Testbed",
-		"subtitle": "15 Biomes A→Z · 3D Wind Grass · Tree Cohorts",
+		"name": "16-Biome Flora, Wind & Landform Testbed",
+		"subtitle": "16 Biomes A→Z · 3D Wind Grass · Tree Cohorts",
 		"section": "lab",
 		"source": "godot/biome_testbed.gd",
-		"tag": "15 BIOMES",
-		"badge": "15 BIOMES",
+		"tag": "16 BIOMES",
+		"badge": "16 BIOMES",
 		"accent": Color(0.68, 0.90, 0.44),
 		"scene": "res://biome_testbed.tscn",
-		"blurb": "Walkable 3D look-dev testbed across all 15 open-world biomes organized A→Z with stations, 3D wind grass, 5-stage tree cohorts, understory & landforms."
+		"blurb": "Walkable 3D look-dev testbed across all 16 open-world biomes organized A→Z with stations, 3D wind grass, 5-stage tree cohorts, understory & landforms."
 	},
 	"lab:skywatch": {
 		"name": "Skywatch & Planetary Observatory",

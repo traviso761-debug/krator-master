@@ -1,6 +1,6 @@
-# Shared Catalog, Readiness Check, Scene Router & Alphabetical Navigation Menu Builder for the 15-Biome Godot Testbed
+# Shared Catalog, Readiness Check, Scene Router & Alphabetical Navigation Menu Builder for the 16-Biome Godot Testbed
 # (`godot/krator/biome_testbed_nav.gd`).
-# Used by both `res://gallery.tscn` (Gallery header "Biomes Testbed (15)" nav menu) and `res://biome_testbed.tscn` (`B` drawer).
+# Used by both `res://gallery.tscn` (Gallery header "Biomes Testbed (16)" nav menu) and `res://biome_testbed.tscn` (`B` drawer).
 extends RefCounted
 
 const MANIFEST_PATH := "res://data/biome-testbed/manifest.json"

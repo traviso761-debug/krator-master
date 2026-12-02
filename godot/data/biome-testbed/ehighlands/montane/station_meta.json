@@ -1,0 +1,55 @@
+{
+  "biome": "ehighlands",
+  "station": "montane",
+  "page": "biomes/ehighlands/dist/ehighlands-montane.html",
+  "box": [
+    -568,
+    -312,
+    -88,
+    168
+  ],
+  "hero_view": {
+    "name": "Fir and beech stands, combed to the giant",
+    "pos": [
+      -400,
+      263.45,
+      -31.37
+    ],
+    "target": [
+      -207.58,
+      286.71,
+      -138.02
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Fir and beech stands, combed to the giant",
+      "pos": [
+        -400,
+        263.45,
+        -31.37
+      ],
+      "target": [
+        -207.58,
+        286.71,
+        -138.02
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 19,
+    "instances": 92820,
+    "buckets": 3,
+    "triangles": 128725,
+    "materials": 26,
+    "textures": 21,
+    "records": 1785,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-01"
+}

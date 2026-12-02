@@ -1,0 +1,130 @@
+{
+  "biome": "ehighlands",
+  "station": "tiguantin",
+  "page": "biomes/ehighlands/dist/ehighlands-tiguantin.html",
+  "box": [
+    -296,
+    -184,
+    184,
+    296
+  ],
+  "hero_view": {
+    "name": "Across the gully to the terraces",
+    "pos": [
+      -112,
+      2532.42,
+      110.59
+    ],
+    "target": [
+      30,
+      2455.82,
+      -37.99
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Across the gully to the terraces",
+      "pos": [
+        -112,
+        2532.42,
+        110.59
+      ],
+      "target": [
+        30,
+        2455.82,
+        -37.99
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The terraces under the red line",
+      "pos": [
+        -60,
+        2445.57,
+        -10.38
+      ],
+      "target": [
+        30,
+        2463.82,
+        -55.99
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The column at the cliff foot",
+      "pos": [
+        -10,
+        2460.32,
+        -54.79
+      ],
+      "target": [
+        60,
+        2470.47,
+        -56.81
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The skylight and the winches",
+      "pos": [
+        163.43,
+        2529.26,
+        -133.26
+      ],
+      "target": [
+        140,
+        2516.85,
+        -152
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "Down the skylight",
+      "pos": [
+        143,
+        2536.85,
+        -150
+      ],
+      "target": [
+        139,
+        2492.55,
+        -153
+      ],
+      "agl": 13.84,
+      "wet": false
+    },
+    {
+      "name": "The fog belt from the spur",
+      "pos": [
+        -112,
+        2534.42,
+        110.59
+      ],
+      "target": [
+        260,
+        2540.08,
+        -120
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 40,
+    "instances": 113347,
+    "buckets": 27,
+    "triangles": 674588,
+    "materials": 59,
+    "textures": 29,
+    "records": 1450,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-01"
+}
