@@ -80,6 +80,9 @@ def main() -> None:
         ppl = data.get("people")
         if isinstance(ppl, dict) and ppl.get("id"):
             peoples_by_id[str(ppl["id"])] = copy.deepcopy(ppl)
+        for ppl_i in data.get("peoples", []):
+            if isinstance(ppl_i, dict) and ppl_i.get("id"):
+                peoples_by_id[str(ppl_i["id"])] = copy.deepcopy(ppl_i)
         for tp in data.get("tier_patches", []):
             if isinstance(tp, dict) and tp.get("people_id") and tp.get("tier_id"):
                 tier_patches_by_pid.setdefault(str(tp["people_id"]), []).append(tp)

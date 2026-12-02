@@ -88,8 +88,96 @@ Object.assign(SYMBOLS, {
   g.fillStyle=c2;g.beginPath();g.arc(cx,cy,R*.27,0,SYM_TAU);g.fill();g.fillStyle=c1;g.beginPath();g.arc(cx,cy,R*.11,0,SYM_TAU);g.fill();},
  // a toothed gear (post-apoc salvage and scrap)
  gear:(g,cx,cy,R,c1,c2)=>{g.fillStyle=c1;g.beginPath();for(let k=0;k<32;k++){const a=k*SYM_TAU/32,r=(k%4<2)?R*.95:R*.75;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}g.closePath();g.fill();g.fillStyle=c2;g.beginPath();g.arc(cx,cy,R*.45,0,SYM_TAU);g.fill();g.fillStyle=c1;g.beginPath();g.arc(cx,cy,R*.2,0,SYM_TAU);g.fill();},
+ // a brass flame rising on an earth-brown disc with a brass rim (Geomancers, LORE.md 6.9)
+ geomancer:(g,cx,cy,R,c1,c2)=>{const br=c1||'#c99a3a',ea='#5a3b26',hi=c2||'#edd078';
+  g.fillStyle=ea;g.beginPath();g.arc(cx,cy,R*.88,0,SYM_TAU);g.fill();
+  g.strokeStyle=br;g.lineWidth=Math.max(2,R*.1);g.beginPath();g.arc(cx,cy,R*.88,0,SYM_TAU);g.stroke();
+  g.lineWidth=Math.max(1,R*.032);g.beginPath();g.arc(cx,cy,R*.74,0,SYM_TAU);g.stroke();
+  g.fillStyle=br;g.beginPath();g.moveTo(cx,cy-R*.64);
+  g.bezierCurveTo(cx+R*.24,cy-R*.38,cx+R*.42,cy-R*.08,cx+R*.34,cy+R*.26);
+  g.quadraticCurveTo(cx+R*.44,cy+R*.04,cx+R*.46,cy-R*.12);
+  g.bezierCurveTo(cx+R*.56,cy+R*.14,cx+R*.38,cy+R*.52,cx,cy+R*.56);
+  g.bezierCurveTo(cx-R*.38,cy+R*.52,cx-R*.56,cy+R*.14,cx-R*.46,cy-R*.12);
+  g.quadraticCurveTo(cx-R*.44,cy+R*.04,cx-R*.34,cy+R*.26);
+  g.bezierCurveTo(cx-R*.42,cy-R*.08,cx-R*.24,cy-R*.38,cx,cy-R*.64);g.closePath();g.fill();
+  g.fillStyle=hi;g.beginPath();g.moveTo(cx,cy-R*.28);
+  g.quadraticCurveTo(cx+R*.2,cy+R*.06,cx,cy+R*.42);
+  g.quadraticCurveTo(cx-R*.2,cy+R*.06,cx,cy-R*.28);g.closePath();g.fill();},
+ // Coyote Men (Hām-Hau / Lōk-Hau): upright-eared coyote protome & paw over a carved Hām contour groove ending in a howl sweep
+ coyote:(g,cx,cy,R,c1,c2)=>{const ink=c1||'#c88a2e',acc=c2||'#2aa198';
+  g.strokeStyle=ink;g.lineCap='round';g.lineJoin='round';
+  /* coyote protome silhouette: twin tall upright ears + tapered snout tilted in howl */
+  g.fillStyle=ink;g.beginPath();
+  g.moveTo(cx-R*.52,cy+R*.18);g.lineTo(cx-R*.46,cy-R*.36);g.lineTo(cx-R*.56,cy-R*.88);g.lineTo(cx-R*.22,cy-R*.44);
+  g.lineTo(cx-R*.02,cy-R*.86);g.lineTo(cx+R*.08,cy-R*.38);g.lineTo(cx+R*.62,cy-R*.52);
+  g.lineTo(cx+R*.56,cy-R*.32);g.lineTo(cx+R*.22,cy-R*.18);g.lineTo(cx+R*.50,cy-R*.14);
+  g.lineTo(cx+R*.14,cy+R*.08);g.lineTo(cx+R*.08,cy+R*.24);g.closePath();g.fill();
+  g.fillStyle=acc;g.beginPath();g.arc(cx+R*.02,cy-R*.30,R*.065,0,SYM_TAU);g.fill();
+  /* four-toe digitigrade paw pad at lower left */
+  g.fillStyle=acc;g.beginPath();g.ellipse(cx-R*.52,cy+R*.48,R*.14,R*.10,0,0,SYM_TAU);g.fill();
+  for(let k=0;k<4;k++){const a=-2.35+k*.58;g.beginPath();g.ellipse(cx-R*.52+Math.cos(a)*R*.22,cy+R*.46+Math.sin(a)*R*.20,R*.05,R*.07,a+SYM_PI/2,0,SYM_TAU);g.fill();}
+  /* Hām tonal contour groove with upward sentence-ending howl sweep */
+  g.strokeStyle=ink;g.lineWidth=Math.max(2,R*.09);g.beginPath();
+  g.moveTo(cx-R*.88,cy+R*.76);g.lineTo(cx-R*.56,cy+R*.76);g.lineTo(cx-R*.42,cy+R*.58);g.lineTo(cx-R*.28,cy+R*.80);
+  g.lineTo(cx+R*.08,cy+R*.66);g.quadraticCurveTo(cx+R*.46,cy+R*.64,cx+R*.66,cy+R*.12);
+  g.lineTo(cx+R*.78,cy+R*.12);g.quadraticCurveTo(cx+R*.86,cy+R*.52,cx+R*.92,cy+R*.84);g.stroke();},
+ // Urban Tabisti: Zsolnay 8-pointed mirror-star framing geometric Tabist Tifinagh Yaz (ⵣ) stroke
+ tabisti:(g,cx,cy,R,c1,c2)=>{const st=c1||'#1c9b95',hi=c2||'#e2b24a';
+  g.fillStyle=st;for(const rot of [0,SYM_PI/4]){g.beginPath();for(let k=0;k<4;k++){const a=rot+k*SYM_PI/2;
+   g.lineTo(cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);g.lineTo(cx+Math.cos(a+SYM_PI/4)*R*.52,cy+Math.sin(a+SYM_PI/4)*R*.52);}g.closePath();g.fill();}
+  g.strokeStyle=hi;g.lineWidth=Math.max(1.8,R*.07);g.beginPath();g.arc(cx,cy,R*.56,0,SYM_TAU);g.stroke();
+  /* Tifinagh Yaz (ⵣ): central vertical bar + twin outward curved brackets */
+  g.lineCap='round';g.lineWidth=Math.max(2.2,R*.095);
+  g.beginPath();g.moveTo(cx,cy-R*.40);g.lineTo(cx,cy+R*.40);g.stroke();
+  for(const sx of [-1,1]){g.beginPath();g.moveTo(cx+sx*R*.32,cy-R*.32);g.quadraticCurveTo(cx+sx*R*.08,cy,cx+sx*R*.32,cy+R*.32);g.stroke();}},
+ // Painted Men (Payntja-Tuka): stencilled ochre hand inside concentric track-rings & rarrk rays (0 letters, 0 Tlingit raven)
+ handstencil:(g,cx,cy,R,c1,c2)=>{const oc=c1||'#b53324',pc=c2||'#f4ede0';
+  g.fillStyle=oc;g.beginPath();g.arc(cx,cy,R*.92,0,SYM_TAU);g.fill();
+  g.strokeStyle=pc;g.lineCap='round';g.lineWidth=Math.max(1.5,R*.055);
+  g.beginPath();g.arc(cx,cy,R*.82,0,SYM_TAU);g.stroke();
+  g.setLineDash([Math.max(2,R*.09),Math.max(2,R*.07)]);g.beginPath();g.arc(cx,cy,R*.68,0,SYM_TAU);g.stroke();g.setLineDash([]);
+  /* rarrk cross-hatch ticks around outer ring */
+  g.lineWidth=Math.max(1.2,R*.04);for(let k=0;k<16;k++){const a=k*SYM_TAU/16;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.70,cy+Math.sin(a)*R*.70);g.lineTo(cx+Math.cos(a)*R*.81,cy+Math.sin(a)*R*.81);g.stroke();}
+  /* stencilled open palm & five spread fingers in pipeclay */
+  g.fillStyle=pc;g.beginPath();g.ellipse(cx+R*.03,cy+R*.16,R*.24,R*.26,0,0,SYM_TAU);g.fill();
+  const fg=[[-0.48,0.02,-0.62,0.34],[-0.24,-0.12,-0.22,0.44],[-0.04,-0.16,-0.02,0.48],[0.15,-0.14,0.16,0.44],[0.31,-0.06,0.36,0.36]];
+  g.strokeStyle=pc;g.lineWidth=Math.max(2.2,R*.105);
+  for(const [x0,y0,ang,len] of fg){g.beginPath();g.moveTo(cx+x0*R,cy+y0*R);g.lineTo(cx+x0*R+Math.sin(ang)*len*R,cy+y0*R-Math.cos(ang)*len*R);g.stroke();}},
+ // Korona (KT7 Hām / "The Hum"): 6-tone pitch-contour grooves with vowel-colour dots & nasal hook (0 letters, 0 consonants)
+ korona:(g,cx,cy,R,c1,c2)=>{const gr=c1||'#e8dfc4',dt=c2||'#2aa696';
+  g.strokeStyle=gr;g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1.6,R*.06);
+  g.beginPath();g.arc(cx,cy,R*.90,0,SYM_TAU);g.stroke();
+  /* 6 tonal register reference notches on left stele edge */
+  for(let t=0;t<6;t++){const y=cy+R*(.55-t*.22);g.beginPath();g.moveTo(cx-R*.72,y);g.lineTo(cx-R*.58,y);g.stroke();}
+  /* 6-tone Hām pitch contour groove + nasal hook */
+  g.lineWidth=Math.max(2.4,R*.105);g.beginPath();
+  g.moveTo(cx-R*.50,cy+R*.33);g.bezierCurveTo(cx-R*.32,cy-R*.35,cx-R*.12,cy-R*.35,cx+R*.02,cy+R*.10);
+  g.bezierCurveTo(cx+R*.16,cy+R*.48,cx+R*.32,cy-R*.48,cx+R*.52,cy-R*.32);
+  g.quadraticCurveTo(cx+R*.68,cy-R*.20,cx+R*.58,cy+R*.04);g.stroke();
+  /* vowel-colour dots above/below tonal peaks */
+  g.fillStyle=dt;for(const [dx,dy] of [[-.22,-.42],[.02,.32],[.42,-.52]]){g.beginPath();g.arc(cx+dx*R,cy+dy*R,Math.max(2,R*.075),0,SYM_TAU);g.fill();}},
+ // Silkhead (Spī-Kōr KH6): 8-ray wild-silk gossamer web & zero-iron lodestone compass needle
+ silkhead:(g,cx,cy,R,c1,c2)=>{const sk=c1||'#e8be48',ld=c2||'#2aa198';
+  g.strokeStyle=sk;g.lineCap='round';g.lineWidth=Math.max(1.4,R*.05);
+  for(let k=0;k<8;k++){const a=k*SYM_TAU/8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*R*.92,cy+Math.sin(a)*R*.92);g.stroke();}
+  for(const rr of [R*.34,R*.60,R*.84]){g.beginPath();for(let k=0;k<=8;k++){const a=k*SYM_TAU/8,a2=(k-.5)*SYM_TAU/8;
+   const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;if(k){g.quadraticCurveTo(cx+Math.cos(a2)*rr*.86,cy+Math.sin(a2)*rr*.86,x,y);}else g.moveTo(x,y);}g.stroke();}
+  /* zero-iron nephrite/lodestone diamond needle */
+  g.fillStyle=ld;g.beginPath();g.moveTo(cx,cy-R*.54);g.lineTo(cx+R*.15,cy);g.lineTo(cx,cy+R*.54);g.lineTo(cx-R*.15,cy);g.closePath();g.fill();
+  g.fillStyle=sk;g.beginPath();g.arc(cx,cy,R*.11,0,SYM_TAU);g.fill();},
+ // Brotherhood of the Two Horns / Dasri: swept annulated ibex horns framing a V-notched split tally
+ twohorns:(g,cx,cy,R,c1,c2)=>{const hn=c1||'#e2b43c',tl=c2||'#f4efe4';
+  g.strokeStyle=hn;g.lineCap='round';
+  for(const sx of [-1,1]){g.lineWidth=Math.max(2.6,R*.14);g.beginPath();
+   for(let i=0;i<=24;i++){const t=i/24,a=SYM_PI*.5+sx*(.25+t*1.95),rr=R*(.22+.68*Math.sin(t*SYM_PI*.78));
+    const x=cx+sx*R*.14+Math.cos(a)*rr,y=cy+R*.34-Math.sin(t*SYM_PI*.82)*R*1.08;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}
+  /* central split juniper tally stick with three V-notches */
+  g.fillStyle=tl;g.fillRect(cx-R*.09,cy-R*.44,R*.075,R*.92);g.fillRect(cx+R*.015,cy-R*.44,R*.075,R*.92);
+  g.fillStyle=hn;for(const dy of [-.22,0,.22]){g.fillRect(cx-R*.12,cy+dy*R,R*.24,R*.055);}},
 });
 // the symbol each culture pack draws (mkCulture's `sym`), for code that has a culture key and no pack
 const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
- 'ringsea-islander':'moon', lizardmen:'serpent', eastabyss:'star', nomad:'horns', rustic:'fir', painted:'raven', reedlake:'fish', screamer:'skull', 'post-apoc':'gear', scrap:'gear',
- zeijani:'spiralarch', order:'scroll', dalab:'eye' };
+ 'ringsea-islander':'moon', lizardmen:'serpent', eastabyss:'star', tabisti:'tabisti', nomad:'horns', rustic:'fir', painted:'handstencil', 'painted-men':'handstencil',
+ 'timpar-kuran':'raven', reedlake:'fish', screamer:'skull', 'post-apoc':'gear', scrap:'gear',
+ zeijani:'spiralarch', order:'scroll', dalab:'eye', geomancer:'geomancer', qiblai:'wheel',
+ coyote:'coyote', korona:'korona', silkhead:'silkhead', dasri:'twohorns', 'two-horns':'twohorns' };

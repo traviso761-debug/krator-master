@@ -2527,13 +2527,13 @@ function loadCatalogPropsCollection(genTexDir) {
   const picked = [];
   const seen = new Set();
   const byCulture = {};
-  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon']);
+  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
     // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
     if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_)/.test(A.key)) {
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) && !/_training_/.test(A.key)) {
       seen.add(A.key);
       picked.push(A);
       continue;

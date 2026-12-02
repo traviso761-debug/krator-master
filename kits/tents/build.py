@@ -109,7 +109,7 @@ VENDORED = {}
 # GENERATED fragments, never written to src/
 # the furniture cultures the dresses furnish from (src/41-tn-dress.js `furn`), their fallbacks, and the shared goods
 FURN_CULTURES = ['generic', 'generic-goods', 'scyvoi', 'nomad', 'ashnomad', 'beast-rider', 'iziz', 'republican', 'xanadu', 'islander',
-                 'scrap', 'post-apoc', 'eternian', 'jimjam', 'rustic', 'kimr', 'dalab', 'fellgang', 'hill-talei']
+                 'scrap', 'post-apoc', 'eternian', 'jimjam', 'rustic', 'kimr', 'dalab', 'fellgang', 'hill-talei', 'dasri']
 INTERIOR_SETS = ['tents']   # kits/interiors/sets/tents.js: the rooms inside the tents
 VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '38i-interiors-bundle.js'}
 BUNDLE_GLOBALS = ('KratorFurniture', 'KratorInteriors', 'ROOM', 'furnishRoom')

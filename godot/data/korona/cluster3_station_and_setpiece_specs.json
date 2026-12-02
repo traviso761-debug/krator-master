@@ -1,0 +1,509 @@
+{
+  "schema_version": "wave_w4_cluster3_and_trade_v1",
+  "summary": {
+    "cluster3_hero_stations": 9,
+    "cluster3_trailside_roots": 15,
+    "korona_carnivore_trap_roots": 5,
+    "packaging_kit_total_cultures": 28,
+    "packaging_kit_added_cultures": [
+      "coyote",
+      "eastabyss",
+      "tabisti",
+      "reedlake",
+      "two_horns",
+      "beast_riders",
+      "painted_men",
+      "korona",
+      "silkhead"
+    ],
+    "new_cargo_glbs": 11,
+    "upgraded_cargo_glbs": [
+      "salt_block",
+      "tea_chest"
+    ]
+  },
+  "STATION_SPECS": {
+    "br_mav_baobab_crawler_capstan_rig": {
+      "glb_path": "res://data/beast_riders/br_mav_baobab_crawler_capstan_rig.glb",
+      "culture": "beast_riders",
+      "title": "Mav's Refuge Hollow-Baobab Longcrawler Capstan",
+      "prompt": "Drive Longcrawler Capstan Lift",
+      "lore": "Yoked draught millipedes pace inside the hollowed baobab collar, winding golden spider-silk hawsers to hoist cargo cages without a spark of electricity or engine smoke.",
+      "npc_clip": "walk_lead",
+      "npc_prop": "",
+      "operator_offset": [1.35, 0.0, 1.75],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "winch",
+      "dimensions_wdh_m": [4.8, 4.8, 4.2],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 11.5,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "br_silk_loft_giant_reel_rig": {
+      "glb_path": "res://data/beast_riders/br_silk_loft_giant_reel_rig.glb",
+      "culture": "beast_riders",
+      "title": "Arachneapolita Giant Spider-Silk Reeling Frame",
+      "prompt": "Reel Golden Spider-Silk Skein",
+      "lore": "Six-armed ironwood swifts draw gleaming filaments out of warm degumming stone troughs through polished bone traverse eyes.",
+      "npc_clip": "crank_windlass",
+      "npc_prop": "br_spider_silk_drop_reel",
+      "operator_offset": [0.0, 0.0, 1.28],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "winch",
+      "dimensions_wdh_m": [3.2, 2.1, 2.8],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 16.7,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "br_pinnacle_cliff_roost_hoist_rig": {
+      "glb_path": "res://data/beast_riders/br_pinnacle_cliff_roost_hoist_rig.glb",
+      "culture": "beast_riders",
+      "title": "Pinnacle Rock Flyer Cliff-Roost Crane Hoist",
+      "prompt": "Slew Eyrie Prey & Saddle Hoist",
+      "lore": "Counterweighted ironbark jibs swing heavy Wingclaw war-saddles and dressed game clear of the cliff lip below the 1.35-atmosphere flyer ceiling.",
+      "npc_clip": "crank_windlass",
+      "npc_prop": "",
+      "operator_offset": [1.26, 0.0, 1.25],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "winch",
+      "dimensions_wdh_m": [3.4, 2.6, 3.8],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 14.0,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "pm_ochre_celadonite_muller_rig": {
+      "glb_path": "res://data/painted_men/pm_ochre_celadonite_muller_rig.glb",
+      "culture": "painted_men",
+      "title": "Danxia Rocking Ochre & Celadonite Muller Stone",
+      "prompt": "Grind Five-Earth Body Pigments",
+      "lore": "A counterpoised granite crescent rocks across red danxia basins, mulling blood-ochre, pipeclay, and green celadonite into pinyon-pitch willow tus jugs and burl coolamons.",
+      "npc_clip": "craft_bench",
+      "npc_prop": "pmn_coolamon_pigment_palette",
+      "operator_offset": [-0.28, 0.0, 1.22],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "press",
+      "dimensions_wdh_m": [2.6, 2.2, 1.8],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 11.2,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "pm_pukamani_bullroarer_wind_rig": {
+      "glb_path": "res://data/painted_men/pm_pukamani_bullroarer_wind_rig.glb",
+      "culture": "painted_men",
+      "title": "Pukamani Truce-Ring Wind-Bullroarer Standard",
+      "prompt": "Spin Truce-Ring Bullroarer Crown",
+      "lore": "Four carved ironbark bullroarer slats whirl on twisted sinew cords atop a polychrome rarrk truce pole, thrumming low canyon truce-calls while the ulura striker beats time.",
+      "npc_clip": "orate",
+      "npc_prop": "pmn_whirling_bullroarer",
+      "operator_offset": [0.0, 0.0, 1.58],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "oracle",
+      "dimensions_wdh_m": [2.8, 2.8, 5.2],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 21.5,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "pm_alcove_counterweight_ladder_rig": {
+      "glb_path": "res://data/painted_men/pm_alcove_counterweight_ladder_rig.glb",
+      "culture": "painted_men",
+      "title": "Danxia Alcove Counterweight Notched Cliff Ladder",
+      "prompt": "Haul Alcove Notched Cliff-Ladder",
+      "lore": "Carved from a single forked ironbark trunk under mortised juniper vigas, the notched alcove ladder pivots skyward at dusk when its slung sandstone counterweight drops.",
+      "npc_clip": "crank_windlass",
+      "npc_prop": "",
+      "operator_offset": [0.68, 0.0, 1.38],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "winch",
+      "dimensions_wdh_m": [2.2, 3.0, 4.5],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 24.2,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "kor_silkhead_gorge_winch_rig": {
+      "glb_path": "res://data/korona/kor_silkhead_gorge_winch_rig.glb",
+      "culture": "silkhead",
+      "title": "Silkhead Tepui-Lip Wild-Silk Gorge Winch",
+      "prompt": "Winch Golden-Cable Gorge Basket",
+      "lore": "Cantilevered cointree shears and tin-bronze sheaves haul rattan passenger baskets across wheel-less tepui chasms on gleaming Golden-Cable spider silk.",
+      "npc_clip": "crank_windlass",
+      "npc_prop": "",
+      "operator_offset": [1.25, 0.0, 0.35],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "winch",
+      "dimensions_wdh_m": [3.6, 4.8, 5.6],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 13.5,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "kor_hum_resonance_pipe_stone_rig": {
+      "glb_path": "res://data/korona/kor_hum_resonance_pipe_stone_rig.glb",
+      "culture": "korona",
+      "title": "Tepui-Lip Six-Tone Hām Resonance Whistle Stone",
+      "prompt": "Key Six-Tone Hām Chasm Melody",
+      "lore": "Zero smelted metal touches the sacred pink quartzite monolith: obsidian labium sliders meter cliff-edge gusts into six contour-pitched whistle bores understood across every Korona tableland.",
+      "npc_clip": "hold_astrolabe_sight",
+      "npc_prop": "kor_hum_six_tone_flute",
+      "operator_offset": [-0.18, 0.0, 1.18],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "oracle",
+      "dimensions_wdh_m": [2.4, 1.8, 2.9],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 8.2,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    },
+    "kor_silkhead_lodestone_pendulum_rig": {
+      "glb_path": "res://data/korona/kor_silkhead_lodestone_pendulum_rig.glb",
+      "culture": "silkhead",
+      "title": "Silkhead Non-Ferrous Lodestone Assay Pendulum",
+      "prompt": "Assay Lodestone Dip & Deflection",
+      "lore": "Swung on pure spider-silk cord inside cast tin-bronze, copper, nephrite, and cork-oak gimbals — zero ferrous iron may approach the Silkhead magnet assay.",
+      "npc_clip": "hold_astrolabe_sight",
+      "npc_prop": "sh_lodestone_assay_compass",
+      "operator_offset": [0.0, 0.0, 1.32],
+      "operator_yaw": 3.141593,
+      "ambient_idle": 1.0,
+      "audio_kind": "bell",
+      "dimensions_wdh_m": [2.2, 2.2, 3.1],
+      "min_y_m": 0.0,
+      "min_8phase_clearance_cm": 10.6,
+      "clips": ["idle_loop", "work_cycle", "interact_burst"]
+    }
+  },
+  "TRAILSIDE_SPECS": {
+    "KIT_GLB": "res://data/korona/cluster3_trailside_kit.glb",
+    "SETPIECE_SPECS": {
+      "BR_ThreeClawSkullBoundaryPole": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Inspect Three-Claw Boundary Pole",
+        "title": "Beast Rider Three-Claw Skull Boundary Standard",
+        "lore": "Peeled ironbark standard crowned with a horned tricorn skull and the green Three-Talon Claw slash marking sovereign Beast Rider range."
+      },
+      "BR_FlyerPerchAndSaltLickTrough": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Inspect Flyer Perch & Salt Lick",
+        "title": "Wingclaw T-Perch & Pink Halite Salt Trough",
+        "lore": "Rawhide-lashed ironwood landing spar where bonded Wingclaw and Quetzal mounts rest talons above chiseled salt-lick blocks."
+      },
+      "BR_LongcrawlerHitchingAndLogCrib": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Inspect Longcrawler Fodder Crib",
+        "title": "Longcrawler Chitin Hitch-Bollard & Log Fodder Crib",
+        "lore": "Notched ironbark log crib heaped with damp shelf-fungus fodder beside millipede-chitin caravan hitching rings."
+      },
+      "BR_DeepRootGlowFungusShrine": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "light": [0.28, 0.96, 0.78],
+        "prompt": "Offer Tally at Glow-Fungus Root Shrine",
+        "title": "Baobab Buttress Glow-Fungus Wayside Shrine",
+        "lore": "Zero electric wire crosses the savannah — night riders steer by bioluminescent cyan shelf-fungi tended inside hollow baobab roots."
+      },
+      "BR_YuniOilLeaseWarningSign": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Read Defaced Oil-Lease Warning Post",
+        "title": "Claw-Slashed Yuni Oil-Lease Warning Marker",
+        "lore": "A twenty-seven-letter Yuni Gate-Capital survey board ('YUNI & 06 · AGGONMEKKI') gouged across by three green Beast Rider talon slashes and a pinned javelin."
+      },
+      "PM_WandjinaOverhangRockArtSlab": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "prompt": "Study Overhang Cloud-Spirit Art",
+        "title": "Danxia Overhang Wandjina & Hand-Stencil Slab",
+        "lore": "Mouthless pipeclay cloud-eyes, radiating rain-strokes, and blown red-ochre hand stencils sheltered beneath a canted red sandstone overhang."
+      },
+      "PM_PukamaniTruceRingPoles": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Enter Painted Truce-Ring",
+        "title": "Payntja Pukamani Rarrk Truce-Ring Poles",
+        "lore": "Three waist-notched ironbark poles painted in fine cross-hatched rarrk and concentric waterhole rings where all four Painted clans lay down spears."
+      },
+      "PM_OchreQuarryMortarAndCakes": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "prompt": "Inspect Five-Earth Pigment Cakes",
+        "title": "Bedrock Ochre Mortar & Sun-Drying Cake Board",
+        "lore": "Chiseled sandstone grinding cups, granite pestles, and moulded red ochre, pipeclay, and teal celadonite cakes curing on hardwood burl."
+      },
+      "PM_SwitchbackAmbushCairnAndDarts": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "prompt": "Check Switchback Dart Rest",
+        "title": "Danxia Switchback Ambush Cairn & Woomera Darts",
+        "lore": "Stacked red-sandstone blind concealing five obsidian-tipped juniper woomera darts aimed down the Broken Stair switchback."
+      },
+      "PM_PitchTusSeepCistern": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Draw Water from Pitch-Tus Seep",
+        "title": "Shaded Sandstone Seep & Pinyon-Pitch Tus Jugs",
+        "lore": "Bentonite clay shatters in plateau kilns — Painted trail-wardens store sweet seep water in woven willow tus jugs sealed glossy black with pinyon pitch."
+      },
+      "Korona_SafePathHumCairn": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "light": [0.2, 0.96, 0.78],
+        "prompt": "Whistle Safe-Path Hām Contour",
+        "title": "Tepui Quartzite Hām Safe-Path Whistle Cairn",
+        "lore": "Continuous six-tone Hām pitch grooves and mineral vowel-dots tell any whistler which moss ledge is solid stone and which hides a punji sinkhole."
+      },
+      "Korona_ManEaterBoneWarningStake": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "prompt": "Heed Carnivore Bone Stake",
+        "title": "Crossed Cointree Man-Eater Pitcher Warning Stake",
+        "lore": "Dried crimson monkeycup hoods and bleached skulls lashed in golden wild silk warn travellers of active carnivore traps ahead."
+      },
+      "Korona_SilkSpanAnchorBollard": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "slope",
+        "prompt": "Test Golden-Silk Span Bollard",
+        "title": "Tepui Gorge Wild-Silk Span Anchor Bollards",
+        "lore": "Twin inclined quartzite bollards snubbed with multi-strand Golden-Cable spider silk bridging a sheer three-hundred-metre tepui cleft."
+      },
+      "Korona_BrokenStairImperialMilestone": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "prompt": "Decipher Xanadui Sound-Grid Stele",
+        "title": "Liana-Bound Broken-Stair Xanadui Milestone",
+        "lore": "Weathered pre-rupture Imperial road stele incised in Tocharian-weight Xanadui Sound-Grid syllables beneath the eight-spoked Wheel."
+      },
+      "Korona_ToadGuideReedLanding": {
+        "glb": "res://data/korona/cluster3_trailside_kit.glb",
+        "align": "plumb",
+        "light": [0.2, 0.96, 0.78],
+        "prompt": "Hail Toad-Guide Reed Landing",
+        "title": "Inner-Lake Toad-Guide Reed Stage & Lacefan Globe",
+        "lore": "Plaited sedge-reed pile stage with a carved toad-head mooring post and night-glowing lacefan lantern for crossing the misted plateau lakes."
+      }
+    }
+  },
+  "CARNIVORE_TRAP_SPECS": {
+    "KIT_GLB": "res://data/korona/korona_carnivore_traps.glb",
+    "SHADER_PATH": "res://shaders/korona_lacefan_glow.gdshader",
+    "CLIPS": ["idle_lure", "snap_shut"],
+    "HAZARD_ROOTS": {
+      "Korona_ManEaterPitcher": {
+        "height_m": 2.6,
+        "min_y_m": 0.0,
+        "danger": 0.9,
+        "title": "Giant Tepui Man-Eater Monkeycup Pitcher",
+        "prompt": "Keep Clear of Bioluminescent Peristome",
+        "lore": "A 2.6-metre fluted crimson urn whose night-glowing nectar rim lures prey beneath a snap-shutting operculum hood."
+      },
+      "Korona_PunjiPitMembrane": {
+        "dimensions_wdh_m": [2.4, 2.4, 1.15],
+        "min_y_m": 0.0,
+        "intact_node": "Korona_PunjiPitMembrane_Intact",
+        "torn_group_node": "Korona_PunjiPitMembrane_TornFlaps",
+        "torn_flap_nodes": [
+          "Korona_PunjiPitMembrane_Flap_N",
+          "Korona_PunjiPitMembrane_Flap_E",
+          "Korona_PunjiPitMembrane_Flap_S",
+          "Korona_PunjiPitMembrane_Flap_W"
+        ],
+        "danger": 0.88,
+        "title": "False-Turf Punji Sinkhole Membrane",
+        "prompt": "Probe Spore-Rimmed Bog Crust",
+        "lore": "Deceptive mycelium skin stretched taut over sharpened obsidian and chitin punji spikes; ruptures into four curled flaps underfoot."
+      },
+      "Korona_BearTrapJaw": {
+        "dimensions_wdh_m": [2.1, 1.8, 1.25],
+        "min_y_m": 0.0,
+        "danger": 0.92,
+        "title": "Chitin-Spined Tepui Bear-Trap Jaw Rosette",
+        "prompt": "Avoid Luminous Trigger Hairs",
+        "lore": "Twin hinged chitin-toothed lobes cocked flat in the moss, slamming shut the instant a boot brushes their glowing trigger filaments."
+      },
+      "Korona_CoilTendril": {
+        "dimensions_wdh_m": [1.9, 1.9, 2.25],
+        "min_y_m": 0.0,
+        "danger": 0.84,
+        "title": "Prehensile Mucilage-Glow Coil Tendrils",
+        "prompt": "Slash Coiling Lure Whistles",
+        "lore": "Three banded muscular vines tipped with glowing dew-bulbs that whip inward to snare ankles and pack-straps."
+      },
+      "Korona_NumbThornFlower": {
+        "dimensions_wdh_m": [1.8, 1.8, 1.65],
+        "min_y_m": 0.0,
+        "danger": 0.86,
+        "title": "Neurotoxic Numbthorn Stinger Blossom",
+        "prompt": "Harvest Numbthorn Sap with Tongs",
+        "lore": "Five barbed violet bracts clamp inward as a hollow obsidian-hard style thrusts upward with paralytic numbthorn sap."
+      }
+    }
+  },
+  "PACKAGING_CULTURE_ALIASES": {
+    "coyote": "coyote",
+    "coyote_men": "coyote",
+    "coyotes": "coyote",
+    "eastabyss": "eastabyss",
+    "east_abyss": "eastabyss",
+    "eastern_abyssal": "eastabyss",
+    "ibisen": "eastabyss",
+    "tabisti": "tabisti",
+    "liikofi": "tabisti",
+    "reedlake": "reedlake",
+    "reed_lake": "reedlake",
+    "two_horns": "two_horns",
+    "twohorns": "two_horns",
+    "beast_riders": "beast_riders",
+    "beast_rider": "beast_riders",
+    "beastriders": "beast_riders",
+    "mav": "beast_riders",
+    "painted_men": "painted_men",
+    "painted": "painted_men",
+    "payntja": "painted_men",
+    "korona": "korona",
+    "korona_tribes": "korona",
+    "hoar_table": "korona",
+    "toad_men": "korona",
+    "silkhead": "silkhead"
+  },
+  "BASE_CONTAINER_SPECS": {
+    "salt_block": {
+      "label": "Crystalline Solta Hopper-Halite & Palm-Bast Bale",
+      "cat_proto": "solta_salt_bale_matted",
+      "trade_glb": "salt_block",
+      "culture": "dasri",
+      "size": [0.38, 0.28, 0.3],
+      "cap_m3": 0.032,
+      "cap_kg": 48.0,
+      "tare_kg": 1.6,
+      "upgraded": true
+    },
+    "tea_chest": {
+      "label": "Pewter-Seamed & Rattan-Bound Xanadui Brick-Tea Chest",
+      "cat_proto": "",
+      "trade_glb": "tea_chest",
+      "culture": "xanadu",
+      "size": [0.44, 0.36, 0.36],
+      "cap_m3": 0.046,
+      "cap_kg": 34.0,
+      "tare_kg": 4.2,
+      "upgraded": true
+    },
+    "saltrice_reed_sack": {
+      "label": "Plaited Totora-Reed & Awayo Abyssal Saltrice Sack",
+      "cat_proto": "",
+      "trade_glb": "saltrice_reed_sack",
+      "culture": "reedlake",
+      "size": [0.44, 0.46, 0.38],
+      "cap_m3": 0.056,
+      "cap_kg": 45.0,
+      "tare_kg": 2.2
+    },
+    "ostrich_plume_case_bale": {
+      "label": "Slatted Coyote Outlands Ostrich-Plume Transit Case (Zero Golden Feathers)",
+      "cat_proto": "",
+      "trade_glb": "ostrich_plume_case_bale",
+      "culture": "coyote",
+      "size": [0.54, 0.34, 0.36],
+      "cap_m3": 0.048,
+      "cap_kg": 18.0,
+      "tare_kg": 5.0
+    },
+    "emerald_turquoise_ore_box": {
+      "label": "Bronze-Strapped Kām-Hau Emerald & Turquoise Schist Ore Box",
+      "cat_proto": "",
+      "trade_glb": "emerald_turquoise_ore_box",
+      "culture": "coyote",
+      "size": [0.46, 0.28, 0.36],
+      "cap_m3": 0.038,
+      "cap_kg": 76.0,
+      "tare_kg": 7.5
+    },
+    "saffron_lichen_dye_bale": {
+      "label": "Divided Wicker Saffron-Stigma & Orchil-Lichen Dye Bale",
+      "cat_proto": "",
+      "trade_glb": "saffron_lichen_dye_bale",
+      "culture": "tabisti",
+      "size": [0.48, 0.34, 0.38],
+      "cap_m3": 0.048,
+      "cap_kg": 26.0,
+      "tare_kg": 3.4
+    },
+    "date_dragonblood_fardel": {
+      "label": "Palm-Matted Pressed Date & Dragon's-Blood Resin Fardel",
+      "cat_proto": "",
+      "trade_glb": "date_dragonblood_fardel",
+      "culture": "two_horns",
+      "size": [0.48, 0.36, 0.38],
+      "cap_m3": 0.05,
+      "cap_kg": 42.0,
+      "tare_kg": 2.8
+    },
+    "spider_silk_hawser_reel": {
+      "label": "Bone-Bushed Golden-Cable & Gossamer Spider-Silk Hawser Reel",
+      "cat_proto": "",
+      "trade_glb": "spider_silk_hawser_reel",
+      "culture": "silkhead",
+      "size": [0.48, 0.44, 0.42],
+      "cap_m3": 0.052,
+      "cap_kg": 32.0,
+      "tare_kg": 6.0
+    },
+    "mineral_pigment_tus_pack": {
+      "label": "Five-Earth Ochre & Celadonite Cakes w/ Pinyon-Pitch Tus Pack",
+      "cat_proto": "",
+      "trade_glb": "mineral_pigment_tus_pack",
+      "culture": "painted_men",
+      "size": [0.46, 0.36, 0.38],
+      "cap_m3": 0.044,
+      "cap_kg": 38.0,
+      "tare_kg": 3.8
+    },
+    "korona_reagent_herb_bale": {
+      "label": "Rattan-Pressed Rainbowfan, Orchil & Numbthorn Reagent Bale",
+      "cat_proto": "",
+      "trade_glb": "korona_reagent_herb_bale",
+      "culture": "korona",
+      "size": [0.5, 0.36, 0.38],
+      "cap_m3": 0.05,
+      "cap_kg": 24.0,
+      "tare_kg": 3.0
+    },
+    "canyon_poison_and_plum_gourds": {
+      "label": "Cradled Ember-Plum & Rock-Bottle Poison Gourd Carrier",
+      "cat_proto": "",
+      "trade_glb": "canyon_poison_and_plum_gourds",
+      "culture": "beast_riders",
+      "size": [0.46, 0.38, 0.4],
+      "cap_m3": 0.052,
+      "cap_kg": 36.0,
+      "tare_kg": 5.5
+    },
+    "combtree_honey_wax_firkin": {
+      "label": "Rattan-Hooped Combtree Honey & Hex-Beeswax Firkin",
+      "cat_proto": "",
+      "trade_glb": "combtree_honey_wax_firkin",
+      "culture": "beast_riders",
+      "size": [0.4, 0.44, 0.4],
+      "cap_m3": 0.046,
+      "cap_kg": 54.0,
+      "tare_kg": 5.8
+    },
+    "ironwood_arena_beast_cage": {
+      "label": "Bronze-Barred Ironwood Drum 'Cauldron' Arena Beast Cage",
+      "cat_proto": "",
+      "trade_glb": "ironwood_arena_beast_cage",
+      "culture": "beast_riders",
+      "size": [0.58, 0.46, 0.46],
+      "cap_m3": 0.095,
+      "cap_kg": 68.0,
+      "tare_kg": 18.0
+    }
+  }
+}

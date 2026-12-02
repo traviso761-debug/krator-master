@@ -2433,7 +2433,7 @@ def build_01_liz_panemone_reed_windmill_rig(atlas: Tuple[bytes, bytes, bytes, by
 
     # 7 (strictly odd count!) radial oxblood/ebony-lacquered cane & woven marsh-reed vertical panemone sails!
     n_sails = 7
-    sail_y_bot, sail_y_top = 0.86, 4.78  # world y = 1.82 .. 5.74 m
+    sail_y_bot, sail_y_top = 0.98, 4.48  # world y = 1.94 .. 5.44 m (clears plinth & top guy collar!)
     sail_h = sail_y_top - sail_y_bot
     for si in range(n_sails):
         ang = si * TAU / n_sails
@@ -2512,10 +2512,10 @@ def build_02_liz_reliquary_coil_armillary_rig(atlas: Tuple[bytes, bytes, bytes, 
         mb.add_swept_curve("liz_bone_tusk" if ki % 2 == 0 else "liz_bronze_leiwen", pts_c, [0.068, 0.052, 0.038], n_seg=10)
         mb.add_sphere("liz_bronze_taotie", 0.058, center=pts_c[-1], n_seg=10, n_rings=6)
 
-    # Tall rear Reliquary breach-spire stela w/ Coil+Fracture crown reaching exact y = 3.90 m!
-    mb.add_frustum_box("liz_glyph_stela", 0.62, 0.26, 0.38, 0.16, 2.86, y0=0.88, cx=0.0, cz=-1.26)
-    mb.add_annulus("liz_bronze_taotie", 0.08, 0.24, -0.05, +0.05, n_seg=20, axis="z", offset=(0.0, 3.66, -1.26))
-    mb.add_cylinder("liz_bronze_leiwen", 0.11, 0.015, 0.22, n_seg=12, center=(0.0, 3.79, -1.26))
+    # Tall rear Reliquary breach-spire stela w/ Coil+Fracture crown reaching exact y = 3.90 m (shifted back to -1.52 to clear OuterRing sweep!)
+    mb.add_frustum_box("liz_glyph_stela", 0.62, 0.26, 0.32, 0.16, 2.86, y0=0.88, cx=0.0, cz=-1.52)
+    mb.add_annulus("liz_bronze_taotie", 0.08, 0.24, -0.05, +0.05, n_seg=20, axis="z", offset=(0.0, 3.66, -1.52))
+    mb.add_cylinder("liz_bronze_leiwen", 0.11, 0.015, 0.22, n_seg=12, center=(0.0, 3.79, -1.52))
 
     base_idx = sb.add_visual("ReliquaryPlinthBase", mb, parent=0)
     sb.add_collider("PlinthCollider-convcolonly", build_convex_box_collider((3.36, 0.92, 3.36), (0.0, 0.46, 0.0)), parent=base_idx)
@@ -2527,48 +2527,48 @@ def build_02_liz_reliquary_coil_armillary_rig(atlas: Tuple[bytes, bytes, bytes, 
             p = np.array([r_out * math.cos(a), r_out * math.sin(a), 0.0], np.float32)
             target_mb.add_cylinder("liz_bronze_taotie", 0.42 * width_a, 0.36 * width_a, width_a * 1.32, n_seg=12, axis="z", center=p)
 
-    # Pivot_OuterRing [0.0, 2.28, +0.06] — Ø 2.50 m (r = 1.25 m) cast-bronze leiwen ring
+    # Pivot_OuterRing [0.0, 2.28, +0.08] — r = 1.12 m cast-bronze leiwen ring
     mb_out = MultiMatMeshBuilder("OuterRing", "lizardmen")
-    _add_leiwen_armillary_band(mb_out, 1.25, 0.085, 0.13, n_boss=7)
+    _add_leiwen_armillary_band(mb_out, 1.12, 0.080, 0.12, n_boss=7)
     # Eccentric bronze strut offsetting the mid-ring bearing away from the geometric centre!
-    mb_out.add_tube_between("liz_lacquer_oxblood", (0.0, -1.18, 0.0), (+0.15, -0.96, +0.07), 0.028, n_seg=8)
-    mb_out.add_tube_between("liz_lacquer_oxblood", (0.0, +1.18, 0.0), (+0.15, +0.76, +0.07), 0.028, n_seg=8)
-    out_idx = sb.add_pivot_with_geom("Pivot_OuterRing", mb_out, parent=0, translation=(0.0, 2.28, +0.06))
+    mb_out.add_tube_between("liz_lacquer_oxblood", (0.0, -1.04, 0.0), (+0.10, -0.84, +0.05), 0.026, n_seg=8)
+    mb_out.add_tube_between("liz_lacquer_oxblood", (0.0, +1.04, 0.0), (+0.10, +0.72, +0.05), 0.026, n_seg=8)
+    out_idx = sb.add_pivot_with_geom("Pivot_OuterRing", mb_out, parent=0, translation=(0.0, 2.28, +0.08))
 
-    # Pivot_MidEccentricRing [+0.15, -0.10, +0.07] — NON-CONCENTRIC 1/1.25x (r = 1.00 m) ring!
+    # Pivot_MidEccentricRing [+0.10, -0.06, +0.05] — NON-CONCENTRIC (r = 0.80 m) ring!
     mb_mid = MultiMatMeshBuilder("MidEccentricRing", "lizardmen")
-    _add_leiwen_armillary_band(mb_mid, 1.00, 0.072, 0.105, n_boss=7)
-    mb_mid.add_tube_between("liz_lacquer_ebony", (-0.94, 0.0, 0.0), (-0.70, +0.08, -0.06), 0.024, n_seg=8)
-    mb_mid.add_tube_between("liz_lacquer_ebony", (+0.94, 0.0, 0.0), (+0.46, +0.08, -0.06), 0.024, n_seg=8)
+    _add_leiwen_armillary_band(mb_mid, 0.80, 0.068, 0.095, n_boss=7)
+    mb_mid.add_tube_between("liz_lacquer_ebony", (-0.74, 0.0, 0.0), (-0.54, +0.05, -0.04), 0.022, n_seg=8)
+    mb_mid.add_tube_between("liz_lacquer_ebony", (+0.74, 0.0, 0.0), (+0.40, +0.05, -0.04), 0.022, n_seg=8)
     mid_idx = sb.add_pivot_with_geom(
         "Pivot_MidEccentricRing", mb_mid, parent=out_idx,
-        translation=(+0.15, -0.10, +0.07),
+        translation=(+0.10, -0.06, +0.05),
         rotation_quat=_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(24.0)),
     )
 
-    # Pivot_InnerDrosteCore [-0.12, +0.08, -0.06] — NON-CONCENTRIC 1/1.25^2 (r = 0.64 m) ring holding a 1/1.25 miniature self-copy!
+    # Pivot_InnerDrosteCore [-0.08, +0.05, -0.04] — NON-CONCENTRIC (r = 0.50 m) ring holding a miniature self-copy!
     mb_in = MultiMatMeshBuilder("InnerDrosteCore", "lizardmen")
-    _add_leiwen_armillary_band(mb_in, 0.64, 0.056, 0.085, n_boss=7)
+    _add_leiwen_armillary_band(mb_in, 0.50, 0.050, 0.074, n_boss=7)
     # Suspended Droste miniature self-copy of the plinth, stela, and 3 eccentric rings at the heart!
-    mb_in.add_tube_between("liz_bronze_leiwen", (0.0, -0.59, 0.0), (0.0, -0.26, 0.0), 0.018, n_seg=8)
-    mb_in.add_frustum_box("liz_basalt_poly", 0.34, 0.34, 0.28, 0.28, 0.08, y0=-0.28)
-    mb_in.add_frustum_box("liz_glyph_stela", 0.10, 0.05, 0.07, 0.04, 0.32, y0=-0.20, cz=-0.12)
-    for dr_i, (dr_r, dr_off, dr_ang) in enumerate([(0.24, (0.0, 0.04, 0.0), 0.35), (0.192, (0.03, 0.02, 0.02), -0.52), (0.153, (-0.02, 0.05, -0.01), 0.78)]):
-        mb_in.add_torus("liz_bronze_taotie" if dr_i == 2 else "liz_bronze_leiwen", dr_r, 0.016, n_maj=22, n_min=8, axis="z",
+    mb_in.add_tube_between("liz_bronze_leiwen", (0.0, -0.51, 0.0), (0.0, -0.24, 0.0), 0.016, n_seg=8)
+    mb_in.add_frustum_box("liz_basalt_poly", 0.30, 0.30, 0.24, 0.24, 0.07, y0=-0.26)
+    mb_in.add_frustum_box("liz_glyph_stela", 0.09, 0.05, 0.06, 0.04, 0.28, y0=-0.19, cz=-0.10)
+    for dr_i, (dr_r, dr_off, dr_ang) in enumerate([(0.21, (0.0, 0.03, 0.0), 0.35), (0.168, (0.02, 0.02, 0.02), -0.52), (0.135, (-0.02, 0.04, -0.01), 0.78)]):
+        mb_in.add_torus("liz_bronze_taotie" if dr_i == 2 else "liz_bronze_leiwen", dr_r, 0.014, n_maj=22, n_min=8, axis="z",
                         rot=_rot_y(dr_ang) @ _rot_x(0.4 * dr_i), offset=dr_off)
-    mb_in.add_sphere("liz_ember_spore", 0.065, center=(-0.02, 0.05, -0.01), n_seg=14, n_rings=8)
+    mb_in.add_sphere("liz_ember_spore", 0.058, center=(-0.02, 0.04, -0.01), n_seg=14, n_rings=8)
     sb.add_pivot_with_geom(
         "Pivot_InnerDrosteCore", mb_in, parent=mid_idx,
-        translation=(-0.12, +0.08, -0.06),
+        translation=(-0.08, +0.05, -0.04),
         rotation_quat=_quat_from_axis_angle((0.0, 1.0, 0.0), math.radians(-28.0)),
     )
 
-    # Pivot_UpwardDustMotes [0.0, 1.35, 0.0] — 13 suspended antechamber spore/dust motes falling UPWARD in still air!
+    # Pivot_UpwardDustMotes [0.0, 1.35, 0.0] — 13 suspended spore/dust motes floating OUTSIDE the gimbal sweep!
     mb_dm = MultiMatMeshBuilder("UpwardDustMotes", "lizardmen")
     rng_m = np.random.default_rng(1313)
     for mi in range(13):
         ang_m = mi * (TAU * 0.618034)
-        rad_m = 0.28 + 0.92 * ((mi + 0.5) / 13.0)
+        rad_m = 1.24 + 0.24 * ((mi + 0.5) / 13.0)
         ym = -0.35 + 1.55 * float(rng_m.uniform(0.0, 1.0))
         px_m, pz_m = rad_m * math.cos(ang_m), rad_m * math.sin(ang_m)
         mb_dm.add_sphere("liz_ember_spore", 0.024 + 0.012 * (mi % 3), center=(px_m, ym, pz_m), n_seg=8, n_rings=6)
@@ -2690,22 +2690,22 @@ def build_03_liz_bianzhong_silent_bell_rack_rig(atlas: Tuple[bytes, bytes, bytes
         res: PoseResult = {}
         # Striker draws back u in [0..0.28], strikes forward at u=0.42 (dz = -0.22 m), returns smoothly
         if u < 0.28:
-            dz = +0.14 * math.sin(0.5 * math.pi * (u / 0.28))
+            dz = +0.12 * math.sin(0.5 * math.pi * (u / 0.28))
         elif u < 0.44:
             w = (u - 0.28) / 0.16
-            dz = +0.14 * (1.0 - w) - 0.22 * w
+            dz = +0.12 * (1.0 - w) - 0.025 * w
         else:
             w = (u - 0.44) / 0.56
-            dz = -0.22 * (1.0 - _smoothstep(0.0, 1.0, w))  # type: ignore[operator]
+            dz = -0.025 * (1.0 - _smoothstep(0.0, 1.0, w))  # type: ignore[operator]
         res["Pivot_StrikerBeam"] = ((0.0, 0.0, float(dz)), None)
         for bi, pn in enumerate(bell_pivots):
-            if u < 0.42:
+            if u < 0.56:
                 ang = 0.0
             else:
-                t_ring = (u - 0.42) / 0.58
+                t_ring = (u - 0.56) / 0.44
                 damp = max(0.0, 1.0 - t_ring) ** 1.6
                 freq = 3.0 + 0.5 * bi
-                ang = -math.radians(9.5 - 0.6 * bi) * damp * math.sin(TAU * freq * t_ring)
+                ang = -math.radians(4.0 - 0.3 * bi) * damp * math.sin(TAU * freq * t_ring)
             res[pn] = (None, _quat_from_axis_angle((1.0, 0.0, 0.0), ang))
         return res
 
@@ -2767,31 +2767,31 @@ def build_04_liz_nest_fermat_incubation_cradle_rig(atlas: Tuple[bytes, bytes, by
     base_idx = sb.add_visual("FermatBasinBase", mb, parent=0)
     sb.add_collider("BasinCollider-convcolonly", build_convex_cylinder_collider(1.56, 0.0, 0.92, 0.0, 0.0, n_seg=16), parent=base_idx)
 
-    # Pivot_SporeCanopy [0.0, 1.72, 0.0] — breathing iridescent spore-frond hood rising to exact y = 2.35 m (+0.63 local)!
+    # Pivot_SporeCanopy [0.0, 1.80, 0.0] — breathing iridescent spore-frond hood rising to y = 2.35 m (+0.55 local, clear of ring!)
     mb_cp = MultiMatMeshBuilder("SporeCanopy", "lizardmen")
-    dome_prof = [(0.96, -0.06), (0.86, +0.16), (0.60, +0.38), (0.26, +0.54), (0.0, +0.63)]
+    dome_prof = [(0.88, -0.02), (0.80, +0.14), (0.58, +0.34), (0.26, +0.48), (0.0, +0.55)]
     mb_cp.add_lathe("liz_spore_irid", dome_prof, n_seg=28, smooth_profile=True)
     # Inner chitin gill-plates & 7 curving dorsal spore-frond crests
-    inn_prof = [(0.0, +0.50), (0.52, +0.32), (0.82, +0.10)]
+    inn_prof = [(0.0, +0.44), (0.50, +0.28), (0.76, +0.08)]
     mb_cp.add_lathe("liz_ember_spore", inn_prof, n_seg=21, smooth_profile=True)
     for fi in range(7):
         ang = fi * TAU / 7.0 + 0.22
         f_pts = [
-            _rot_y(ang) @ np.array([0.0, -0.04, 0.94], np.float32),
-            _rot_y(ang) @ np.array([0.0, +0.32, 0.66], np.float32),
-            _rot_y(ang) @ np.array([0.0, +0.62, 0.14], np.float32),
+            _rot_y(ang) @ np.array([0.0, 0.00, 0.86], np.float32),
+            _rot_y(ang) @ np.array([0.0, +0.28, 0.62], np.float32),
+            _rot_y(ang) @ np.array([0.0, +0.54, 0.14], np.float32),
         ]
-        mb_cp.add_swept_curve("liz_chitin_plate", f_pts, [0.048, 0.036, 0.016], n_seg=8)
-    sb.add_pivot_with_geom("Pivot_SporeCanopy", mb_cp, parent=0, translation=(0.0, 1.72, 0.0))
+        mb_cp.add_swept_curve("liz_chitin_plate", f_pts, [0.044, 0.034, 0.016], n_seg=8)
+    sb.add_pivot_with_geom("Pivot_SporeCanopy", mb_cp, parent=0, translation=(0.0, 1.80, 0.0))
 
     # Pivot_EggCluster_0..6 — 7 mottled leathery Lizardman eggs placed on Fermat golden-angle (137.508 deg) spiral!
     egg_pivots: List[str] = []
     golden_ang = math.radians(137.507764)
     for ei in range(7):
-        r_e = 0.0 if ei == 0 else 0.24 * math.sqrt(float(ei))
+        r_e = 0.0 if ei == 0 else 0.25 * math.sqrt(float(ei))
         ang_e = ei * golden_ang
         ex, ez = r_e * math.cos(ang_e), r_e * math.sin(ang_e)
-        sc_e = 1.16 if ei == 0 else (1.02 - 0.04 * ei)
+        sc_e = 1.04 if ei == 0 else (0.92 - 0.035 * ei)
         mb_eg = MultiMatMeshBuilder(f"EggCluster_{ei}", "lizardmen")
         # Chitinous spore-cup calyx + ovoid mottled leathery egg + glowing pathogenic memory filament
         mb_eg.add_annulus("liz_chitin_plate", 0.06 * sc_e, 0.16 * sc_e, 0.0, 0.09 * sc_e, n_seg=14)
@@ -2811,15 +2811,15 @@ def build_04_liz_nest_fermat_incubation_cradle_rig(atlas: Tuple[bytes, bytes, by
     def _incubate_loop(u: float) -> PoseResult:
         res: PoseResult = {
             "Pivot_SporeCanopy": (
-                (0.0, 0.07 * math.sin(TAU * u), 0.0),
-                _quat_from_axis_angle((0.2, 1.0, 0.1), math.radians(6.0) * math.sin(TAU * u)),
+                (0.0, 0.08 * (0.5 - 0.5 * math.cos(TAU * u)), 0.0),
+                _quat_from_axis_angle((0.1, 1.0, 0.1), math.radians(5.0) * math.sin(TAU * u)),
             )
         }
         for ei, epn in enumerate(egg_pivots):
             ph = TAU * u - ei * 0.75
             res[epn] = (
-                (0.0, 0.022 * (0.5 + 0.5 * math.sin(ph)), 0.0),
-                _quat_from_axis_angle((math.cos(ei), 0.2, math.sin(ei)), math.radians(5.5) * math.sin(ph)),
+                (0.0, 0.020 * (0.5 + 0.5 * math.sin(ph)), 0.0),
+                _quat_from_axis_angle((math.cos(ei), 0.2, math.sin(ei)), math.radians(3.5) * math.sin(ph)),
             )
         return res
 
@@ -3025,20 +3025,20 @@ def build_06_dalab_hall_of_reformation_vat_couch_rig(atlas: Tuple[bytes, bytes, 
     base_idx = sb.add_visual("ReformationSurgicalDais", mb, parent=0)
     sb.add_collider("DaisCollider-convcolonly", build_convex_box_collider((3.04, 1.15, 1.80), (0.0, 0.575, 0.0)), parent=base_idx)
 
-    # Pivot_CanopyArm_L & Pivot_CanopyArm_R [+0.18, 1.24, +-0.58] — twin biomedical micro-grafting arcs!
+    # Pivot_CanopyArm_L & Pivot_CanopyArm_R [+0.18, 1.24, +-0.58] — twin biomedical micro-grafting arcs (keep tips separated!)
     for side_nm, sz_a, sgn_z in [("Pivot_CanopyArm_L", -0.58, -1.0), ("Pivot_CanopyArm_R", +0.58, +1.0)]:
         mb_arm = MultiMatMeshBuilder(side_nm.replace("Pivot_", ""), "dalab")
         arc_pts = [
             (0.0, 0.0, 0.0),
             (0.0, +0.48, sgn_z * 0.04),
-            (+0.12, +0.72, -sgn_z * 0.26),
-            (+0.18, +0.56, -sgn_z * 0.46),
+            (+0.12, +0.72, -sgn_z * 0.22),
+            (+0.18, +0.56, -sgn_z * 0.36),
         ]
         mb_arm.add_swept_curve("dal_ancient_white", arc_pts, [0.056, 0.046, 0.038, 0.028], n_seg=12)
         mb_arm.add_torus("dal_gilt_bronze", 0.052, 0.014, n_maj=14, n_min=6, offset=(0.0, +0.48, sgn_z * 0.04))
         # Gold-collared gene-splicing micro-injector lancet & glowing godteal ampoule aimed down at patient!
-        mb_arm.add_cylinder("dal_gilt_bronze", 0.034, 0.022, 0.22, n_seg=12, center=(+0.18, +0.44, -sgn_z * 0.46))
-        mb_arm.add_cylinder("dal_godlight_teal", 0.018, 0.004, 0.14, n_seg=10, center=(+0.18, +0.30, -sgn_z * 0.46))
+        mb_arm.add_cylinder("dal_gilt_bronze", 0.034, 0.022, 0.22, n_seg=12, center=(+0.18, +0.44, -sgn_z * 0.36))
+        mb_arm.add_cylinder("dal_godlight_teal", 0.018, 0.004, 0.14, n_seg=10, center=(+0.18, +0.30, -sgn_z * 0.36))
         sb.add_pivot_with_geom(side_nm, mb_arm, parent=0, translation=(+0.18, 1.24, sz_a))
 
     # Pivot_GodLightLens [+0.46, 2.38, 0.0] — overhead focusing cold-teal God's Light ring-lamp!
@@ -3060,9 +3060,9 @@ def build_06_dalab_hall_of_reformation_vat_couch_rig(atlas: Tuple[bytes, bytes, 
         env = math.sin(math.pi * u)
         sweep = math.sin(TAU * 2.0 * u) * env
         return {
-            "Pivot_CanopyArm_L": (None, _quat_mul(_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(+22.0) * env), _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(14.0) * sweep))),
-            "Pivot_CanopyArm_R": (None, _quat_mul(_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-22.0) * env), _quat_from_axis_angle((0.0, 0.0, 1.0), -math.radians(14.0) * sweep))),
-            "Pivot_GodLightLens": ((0.0, -0.18 * env, 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * _smoothstep(0.0, 1.0, u))),  # type: ignore[arg-type]
+            "Pivot_CanopyArm_L": (None, _quat_mul(_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(+7.5) * env), _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(8.0) * sweep))),
+            "Pivot_CanopyArm_R": (None, _quat_mul(_quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-7.5) * env), _quat_from_axis_angle((0.0, 0.0, 1.0), -math.radians(8.0) * sweep))),
+            "Pivot_GodLightLens": ((0.0, -0.10 * env, 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * _smoothstep(0.0, 1.0, u))),  # type: ignore[arg-type]
             "Pivot_FluidColumn": ((0.0, 0.05 * math.sin(TAU * 2.0 * u) * env, 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * u)),
         }
 
@@ -3137,9 +3137,9 @@ def build_07_dalab_ledge_cable_lift_winch_rig(atlas: Tuple[bytes, bytes, bytes, 
     add_toothed_gear(mb_cd, "dal_gilt_bronze", "dal_lift_steel", 0.54, 0.045, 0.07, n_teeth=24, n_spokes=6, r_hub=0.12, axis="x", center=(+0.80, 0.0, 0.0))
     sb.add_pivot_with_geom("Pivot_CounterweightDrum", mb_cd, parent=0, translation=(0.0, 1.34, -0.82))
 
-    # Pivot_BrakeShoe [0.0, 2.02, +0.42] — curved caliper brake-shoe & weighted lever beneath bull-wheel!
+    # Pivot_BrakeShoe [0.0, 2.02, +0.42] — curved caliper brake-shoe & weighted lever clear beneath bull-wheel!
     mb_bs = MultiMatMeshBuilder("BrakeShoe", "dalab")
-    mb_bs.add_torus("dal_lift_steel", 1.14, 0.055, n_maj=20, n_min=8, axis="x", arc0=math.radians(145.0), arc1=math.radians(215.0), offset=(0.0, +1.18, 0.0))
+    mb_bs.add_torus("dal_lift_steel", 1.18, 0.045, n_maj=20, n_min=8, axis="x", arc0=math.radians(145.0), arc1=math.radians(215.0), offset=(0.0, +1.18, 0.0))
     mb_bs.add_tube_between("dal_lift_steel", (0.0, +0.02, 0.0), (+1.48, -0.18, -0.55), 0.036, n_seg=10)
     mb_bs.add_cylinder("dal_terracotta", 0.14, 0.14, 0.22, n_seg=14, center=(+1.48, -0.28, -0.55))
     sb.add_pivot_with_geom("Pivot_BrakeShoe", mb_bs, parent=0, translation=(0.0, 2.02, +0.42))
@@ -3160,7 +3160,7 @@ def build_07_dalab_ledge_cable_lift_winch_rig(atlas: Tuple[bytes, bytes, bytes, 
         lambda u: {
             "Pivot_BullWheel": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), TAU * u)),
             "Pivot_CounterweightDrum": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), 2.0 * TAU * u)),
-            "Pivot_BrakeShoe": ((0.0, -0.04, 0.0), _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(2.0) * math.sin(TAU * u))),
+            "Pivot_BrakeShoe": ((0.0, -0.05, 0.0), None),
             "Pivot_SignalSemaphore": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(4.0) * math.sin(TAU * u))),
         },
     )
@@ -3171,7 +3171,7 @@ def build_07_dalab_ledge_cable_lift_winch_rig(atlas: Tuple[bytes, bytes, bytes, 
         return {
             "Pivot_BullWheel": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), float(recoil))),
             "Pivot_CounterweightDrum": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), float(1.8 * recoil))),
-            "Pivot_BrakeShoe": ((0.0, +0.09 * clamp, 0.0), _quat_from_axis_angle((1.0, 0.0, 0.0), -math.radians(7.0) * clamp)),
+            "Pivot_BrakeShoe": ((0.0, -0.020 * clamp, 0.0), _quat_from_axis_angle((1.0, 0.0, 0.0), -math.radians(2.0) * clamp)),
             "Pivot_SignalSemaphore": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(+38.0) * clamp)),
         }
 
@@ -3226,34 +3226,34 @@ def build_08_dalab_span_pillar_signal_watch_rig(atlas: Tuple[bytes, bytes, bytes
     mb_yk.add_box("dal_gilt_bronze", (0.82, 0.10, 0.24), center=(0.0, 1.96, 0.0))
     mb_yk.add_annulus("dal_gilt_bronze", 0.09, 0.19, -0.03, +0.03, n_seg=20, axis="z", offset=(0.0, 2.08, 0.0))
     mb_yk.add_sphere("dal_great_eye_iris", 0.092, center=(0.0, 2.08, 0.0), n_seg=14, n_rings=8, scale_xyz=(1.0, 1.0, 0.5))
-    mb_yk.add_cylinder("dal_gilt_bronze", 0.032, 0.008, 0.14, n_seg=10, center=(0.0, 2.19, 0.0))
+    mb_yk.add_cylinder("dal_gilt_bronze", 0.032, 0.008, 0.14, n_seg=10, center=(0.0, 2.13, 0.0))
     # Rear sighting alidade tube & operator grip ring
     mb_yk.add_cylinder("dal_gilt_bronze", 0.042, 0.032, 0.78, n_seg=12, axis="z", center=(+0.48, 1.66, -0.10))
     mb_yk.add_torus("dal_oak_timber", 0.24, 0.028, n_maj=16, n_min=6, axis="z", offset=(0.0, 1.18, -0.62))
-    yk_idx = sb.add_pivot_with_geom("Pivot_AzimuthYoke", mb_yk, parent=0, translation=(0.0, 1.54, 0.0))
+    yk_idx = sb.add_pivot_with_geom("Pivot_AzimuthYoke", mb_yk, parent=0, translation=(0.0, 1.60, 0.0))
 
-    # Pivot_ShutterVanes [0.0, 1.18, +0.28] under Pivot_AzimuthYoke — synchronized specular bronze / godteal louver vanes!
+    # Pivot_ShutterVanes [0.0, 1.18, +0.34] under Pivot_AzimuthYoke — synchronized specular bronze / godteal louver vanes!
     mb_sv = MultiMatMeshBuilder("ShutterVanes", "dalab")
-    mb_sv.add_annulus("dal_gilt_bronze", 0.48, 0.56, -0.04, +0.04, n_seg=26, axis="z")
+    mb_sv.add_annulus("dal_gilt_bronze", 0.45, 0.53, -0.04, +0.04, n_seg=26, axis="z")
     for vi in range(-3, 4):
         yv = vi * 0.125
-        chord = 2.0 * math.sqrt(max(0.02, 0.47 * 0.47 - yv * yv))
-        mb_sv.add_box("dal_mirror_bronze", (chord, 0.095, 0.022), center=(0.0, yv, 0.0), rot=_rot_x(math.radians(26.0)))
+        chord = 2.0 * math.sqrt(max(0.02, 0.44 * 0.44 - yv * yv))
+        mb_sv.add_box("dal_mirror_bronze", (chord, 0.090, 0.022), center=(0.0, yv, 0.0), rot=_rot_x(math.radians(26.0)))
         mb_sv.add_box("dal_godlight_teal", (chord * 0.92, 0.022, 0.026), center=(0.0, yv, +0.012), rot=_rot_x(math.radians(26.0)))
-    sb.add_pivot_with_geom("Pivot_ShutterVanes", mb_sv, parent=yk_idx, translation=(0.0, 1.18, +0.28))
+    sb.add_pivot_with_geom("Pivot_ShutterVanes", mb_sv, parent=yk_idx, translation=(0.0, 1.18, +0.42))
 
     sb.add_clip(
         "valley_scan_loop", 7.0, 29, True,
         lambda u: {
             "Pivot_AzimuthYoke": (None, _quat_from_axis_angle((0.0, 1.0, 0.0), math.radians(44.0) * math.sin(TAU * u))),
-            "Pivot_ShutterVanes": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(52.0) * (0.5 - 0.5 * math.cos(TAU * 2.0 * u)))),
+            "Pivot_ShutterVanes": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(6.0) * (0.5 - 0.5 * math.cos(TAU * 2.0 * u)))),
         },
     )
     sb.add_clip(
         "alarm_flash", 1.8, 29, False,
         lambda u: {
             "Pivot_AzimuthYoke": (None, _quat_from_axis_angle((0.0, 1.0, 0.0), math.radians(18.0) * math.sin(math.pi * u))),
-            "Pivot_ShutterVanes": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(68.0) * abs(math.sin(3.0 * math.pi * u)))),
+            "Pivot_ShutterVanes": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(7.0) * abs(math.sin(3.0 * math.pi * u)))),
         },
     )
     return sb.export_glb(DATA_DIR / "dalab" / "dalab_span_pillar_signal_watch_rig.glb", atlas)
@@ -3350,7 +3350,7 @@ def build_09_fg_chimes_gorge_stair_gin_hoist_rig(atlas: Tuple[bytes, bytes, byte
         lambda u: {
             "Pivot_GinWheel": (None, _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * u)),
             "Pivot_RopeDrum": (None, _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * u)),
-            "Pivot_SuspendedSledgeHook": ((0.0, 0.34 * math.sin(TAU * u), 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), math.radians(14.0) * math.sin(TAU * u))),
+            "Pivot_SuspendedSledgeHook": ((0.0, -0.24 * (0.5 - 0.5 * math.cos(TAU * u)), 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), math.radians(14.0) * math.sin(TAU * u))),
         },
     )
 
@@ -3406,7 +3406,7 @@ def build_10_fg_blakhed_ropewalk_twister_jack_rig(atlas: Tuple[bytes, bytes, byt
     hook_yz = [(1.62, 0.0), (1.16, -0.32), (1.16, +0.32)]
     for (hy, hz) in hook_yz:
         mb.add_tube_between("fg_hemp_tarred", (-1.52, hy, hz), (+0.38, 1.28, hz * 0.22), 0.014, n_seg=8)
-    mb.add_tube_between("fg_hemp_tarred", (+0.62, 1.28, 0.0), (+2.06, 1.32, 0.0), 0.026, n_seg=10)
+    mb.add_tube_between("fg_hemp_tarred", (+0.92, 1.32, 0.0), (+2.06, 1.32, 0.0), 0.026, n_seg=10)
 
     base_idx = sb.add_visual("RopewalkBedAndHeadstock", mb, parent=0)
     sb.add_collider("RopewalkCollider-convcolonly", build_convex_box_collider((4.52, 1.55, 1.58), (0.0, 0.775, 0.0)), parent=base_idx)
@@ -3444,16 +3444,14 @@ def build_10_fg_blakhed_ropewalk_twister_jack_rig(atlas: Tuple[bytes, bytes, byt
     mb_tr.add_cylinder("fg_ash_wood", 0.16, 0.055, 0.36, n_seg=18, axis="x", center=(-0.12, 0.68, 0.0))
     mb_tr.add_annulus("fg_malachite_copper", 0.10, 0.165, -0.16, -0.11, n_seg=18, axis="x", offset=(-0.12, 0.68, 0.0))
     mb_tr.add_cylinder("fg_ash_wood", 0.024, 0.024, 0.48, n_seg=10, center=(-0.12, 0.92, 0.0))
-    sb.add_pivot_with_geom("Pivot_TravellerTop_Slide", mb_tr, parent=0, translation=(+0.55, 0.60, 0.0))
+    sb.add_pivot_with_geom("Pivot_TravellerTop_Slide", mb_tr, parent=0, translation=(+0.68, 0.64, 0.0))
 
     # 65 frames so 4 * TAU (1440 deg) has <= 22.5 deg step per keyframe — guaranteed zero quaternion sign flip!
     def _lay_hawser(u: float) -> PoseResult:
-        # Smooth cyclic advance from +0.42 to -0.68 along X and rapid return near end of loop
-        dx = 0.42 - 1.10 * u if u < 0.84 else -0.68 + 1.10 * ((u - 0.84) / 0.16)
+        # Smooth cyclic advance bounded inside clear track gap [0 .. +0.14] m away from rope ends
+        dx = 0.14 * u if u < 0.84 else 0.14 * (1.0 - (u - 0.84) / 0.16)
         if u >= 0.999:
             dx = 0.0
-        else:
-            dx -= 0.42  # starts & ends at exact 0.0 delta!
         res: PoseResult = {
             "Pivot_MainCrank": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), TAU * u)),
             "Pivot_TravellerTop_Slide": ((float(dx), 0.0, 0.0), None),
@@ -3466,7 +3464,7 @@ def build_10_fg_blakhed_ropewalk_twister_jack_rig(atlas: Tuple[bytes, bytes, byt
         env = math.sin(math.pi * u)
         res: PoseResult = {
             "Pivot_MainCrank": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), -0.5 * math.pi * env)),
-            "Pivot_TravellerTop_Slide": ((+0.78 * env, 0.0, 0.0), None),
+            "Pivot_TravellerTop_Slide": ((+0.14 * env, 0.0, 0.0), None),
         }
         for hpn in hook_pivots:
             res[hpn] = (None, _quat_from_axis_angle((1.0, 0.0, 0.0), +2.0 * math.pi * env))
@@ -3531,7 +3529,7 @@ def build_11_fg_barricade_rail_portcullis_rig(atlas: Tuple[bytes, bytes, bytes, 
         mb_pg.add_cylinder("fg_peat_iron", 0.042, 0.006, 0.22, n_seg=6, smooth=False, center=(bx, 0.05, 0.0))
     # 4 Horizontal cross-rails + 2 welded truck-tyre wheel rims + central yellow hazard bar!
     for hy in (0.42, 1.18, 1.98, 2.84):
-        mb_pg.add_box("fg_salvage_rail", (2.40, 0.09, 0.11), center=(0.0, hy, 0.0))
+        mb_pg.add_box("fg_salvage_rail", (2.28, 0.09, 0.11), center=(0.0, hy, 0.0))
     for sx_w in (-0.56, +0.56):
         add_spoked_wheel(mb_pg, "fg_tyre_rubber", "fg_peat_iron", 0.36, 0.26, 0.08, 0.08, n_spokes=5, n_seg=20, axis="z", center=(sx_w, 1.58, 0.0))
     mb_pg.add_panel_quad("fg_sign_nobody", 0.96, 0.32, center=(0.0, 2.42, +0.06))
@@ -3671,8 +3669,8 @@ def build_12_fg_kradz_vent_shaft_tripod_rig(atlas: Tuple[bytes, bytes, bytes, by
     sb.add_pivot_with_geom("Pivot_BosunCage", mb_cg, parent=0, translation=(0.0, 2.18, 0.0))
 
     def _open_and_lower(u: float) -> PoseResult:
-        open_w = float(_smoothstep(0.0, 0.32, u) * (1.0 - _smoothstep(0.82, 1.0, u)))
-        low_w = float(_smoothstep(0.24, 0.72, u) * (1.0 - _smoothstep(0.78, 1.0, u)))
+        open_w = float(_smoothstep(0.0, 0.22, u) * (1.0 - _smoothstep(0.86, 1.0, u)))
+        low_w = float(_smoothstep(0.20, 0.50, u) * (1.0 - _smoothstep(0.62, 0.82, u)))
         return {
             "Pivot_DraftDoors_L": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(+56.0) * open_w)),
             "Pivot_DraftDoors_R": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(-56.0) * open_w)),
@@ -3683,10 +3681,10 @@ def build_12_fg_kradz_vent_shaft_tripod_rig(atlas: Tuple[bytes, bytes, bytes, by
     def _seal_head(u: float) -> PoseResult:
         seal_w = float(_smoothstep(0.0, 0.45, u) * (1.0 - _smoothstep(0.75, 1.0, u)))
         return {
-            "Pivot_DraftDoors_L": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(-22.0) * seal_w)),
-            "Pivot_DraftDoors_R": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(+22.0) * seal_w)),
+            "Pivot_DraftDoors_L": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(-12.0) * seal_w)),
+            "Pivot_DraftDoors_R": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), math.radians(+12.0) * seal_w)),
             "Pivot_SheavePulley": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), -math.radians(80.0) * seal_w)),
-            "Pivot_BosunCage": ((0.0, +0.32 * seal_w, 0.0), None),
+            "Pivot_BosunCage": ((0.0, +0.16 * seal_w, 0.0), None),
         }
 
     sb.add_clip("open_shaft_and_lower", 4.2, 33, False, _open_and_lower)
@@ -3788,8 +3786,8 @@ def build_13_kimr_pueblo_night_ladder_hatch_rig(atlas: Tuple[bytes, bytes, bytes
         w = float(_smoothstep(0.0, 0.62, u) * (1.0 - _smoothstep(0.82, 1.0, u)))
         return {
             "Pivot_HornCappedLadder": (
-                (0.0, +0.45 * w, -0.42 * w),
-                _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-52.0) * w),
+                (0.0, +0.38 * w, -0.105 * w),
+                None,
             ),
             "Pivot_HideHatchFlap": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(+72.0) * w)),
         }
@@ -3799,8 +3797,8 @@ def build_13_kimr_pueblo_night_ladder_hatch_rig(atlas: Tuple[bytes, bytes, bytes
         w = math.sin(math.pi * u) * 0.35
         return {
             "Pivot_HornCappedLadder": (
-                (0.0, +0.28 * w, -0.24 * w),
-                _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-26.0) * w),
+                (0.0, +0.20 * w, -0.055 * w),
+                None,
             ),
             "Pivot_HideHatchFlap": (None, _quat_from_axis_angle((1.0, 0.0, 0.0), math.radians(-10.0) * math.sin(math.pi * u))),
         }
@@ -3999,7 +3997,7 @@ def build_15_kimr_lwgawd_herd_count_frame_rig(atlas: Tuple[bytes, bytes, bytes, 
             t0 = 0.08 * bi
             w = float(_smoothstep(t0, t0 + 0.34, u) * (1.0 - _smoothstep(0.76, 1.0, u)))
             dir_s = 1.0 if bi % 2 == 0 else -1.0
-            res[bpn] = ((dir_s * 0.38 * w, 0.0, 0.0), None)
+            res[bpn] = ((dir_s * 0.14 * w, 0.0, 0.0), None)
         return res
 
     def _wind_sway(u: float) -> PoseResult:
@@ -4070,34 +4068,34 @@ def build_16_kimr_melyn_stone_ferment_vat_rig(atlas: Tuple[bytes, bytes, bytes, 
     # Hide-wrapped chaos-stone counterweight bag hung from -X tail (-0.32)
     mb_pr.add_tube_between("kimr_sinew_yucca", (-0.30, -0.05, 0.0), (-0.30, -0.36, 0.0), 0.016, n_seg=8)
     mb_pr.add_sphere("kimr_buckskin_ochre", 0.16, center=(-0.30, -0.46, 0.0), n_seg=12, n_rings=8, scale_xyz=(1.0, 1.25, 1.0))
-    # Vertical larch plunger shaft & perforated mammoth-scapula mash-plate at x_local = +1.02 (world x = 0.00, cauldron centre!)
+    # Vertical larch plunger shaft & perforated mammoth-scapula mash-plate at x_local = +1.02 (raised to -0.16 to clear krausen foam!)
     add_sinew_lashing(mb_pr, "kimr_sinew_yucca", (+1.02, +0.29, 0.0), 0.082, band_h=0.12, n_wraps=4)
-    mb_pr.add_tube_between("kimr_larch_peeled", (+1.02, +0.34, 0.0), (+1.02, -0.42, 0.0), 0.044, n_seg=10)
-    mb_pr.add_cylinder("kimr_mammoth_bone", 0.36, 0.34, 0.055, n_seg=18, center=(+1.02, -0.42, 0.0))
+    mb_pr.add_tube_between("kimr_larch_peeled", (+1.02, +0.34, 0.0), (+1.02, -0.16, 0.0), 0.044, n_seg=10)
+    mb_pr.add_cylinder("kimr_mammoth_bone", 0.36, 0.34, 0.055, n_seg=18, center=(+1.02, -0.16, 0.0))
     # Aurochs-horn pull-handle lashed at +X tip (+1.78, +0.50 -> exact 2.80 m W & 2.20 m H!)
     mb_pr.add_swept_curve("kimr_aurochs_horn", [(+1.76, +0.49, 0.0), (+1.86, +0.61, 0.0), (+1.92, +0.46, 0.0)], [0.045, 0.032, 0.012], n_seg=10)
     mb_pr.add_tube_between("kimr_sinew_yucca", (+1.78, +0.47, 0.0), (+1.78, -0.18, 0.0), 0.014, n_seg=8)
     sb.add_pivot_with_geom("Pivot_MammothFemurPress", mb_pr, parent=0, translation=(-1.02, 1.56, 0.0))
 
-    # Pivot_FoamSurface [0.0, 1.12, 0.0] — bubbling saffron-orange Melyn brw krausen foam & crushed melon wedges!
+    # Pivot_FoamSurface [0.0, 1.00, 0.0] — bubbling saffron-orange Melyn brw krausen foam & crushed melon wedges (clears cauldron rim & plunger!)
     mb_fm = MultiMatMeshBuilder("FoamSurface", "kimr")
-    mb_fm.add_cylinder("kimr_melyn_foam", 0.88, 0.86, 0.08, n_seg=26, scale_xz=(1.0, 0.94))
+    mb_fm.add_cylinder("kimr_melyn_foam", 0.78, 0.76, 0.06, n_seg=26, scale_xz=(1.0, 0.94))
     # Bubbling krausen foam domes & floating dark-green/saffron melon chunks
     for fi in range(7):
         fa = fi * TAU / 7.0
-        rf = 0.0 if fi == 0 else 0.46
-        mb_fm.add_sphere("kimr_melyn_foam", 0.19 if fi == 0 else 0.14, center=(rf * math.cos(fa), +0.05, rf * 0.92 * math.sin(fa)),
-                         n_seg=14, n_rings=8, scale_xyz=(1.2, 0.42, 1.2))
+        rf = 0.0 if fi == 0 else 0.42
+        mb_fm.add_sphere("kimr_melyn_foam", 0.16 if fi == 0 else 0.12, center=(rf * math.cos(fa), +0.035, rf * 0.92 * math.sin(fa)),
+                         n_seg=14, n_rings=8, scale_xyz=(1.2, 0.35, 1.2))
         if fi > 0 and fi % 2 == 0:
-            mb_fm.add_sphere("kimr_melon_rind", 0.11, center=(0.62 * math.cos(fa + 0.4), +0.04, 0.58 * math.sin(fa + 0.4)),
-                             n_seg=10, n_rings=6, scale_xyz=(1.3, 0.5, 0.8))
-    sb.add_pivot_with_geom("Pivot_FoamSurface", mb_fm, parent=0, translation=(0.0, 1.12, 0.0))
+            mb_fm.add_sphere("kimr_melon_rind", 0.10, center=(0.56 * math.cos(fa + 0.4), +0.03, 0.52 * math.sin(fa + 0.4)),
+                             n_seg=10, n_rings=6, scale_xyz=(1.3, 0.42, 0.8))
+    sb.add_pivot_with_geom("Pivot_FoamSurface", mb_fm, parent=0, translation=(0.0, 0.94, 0.0))
 
     sb.add_clip(
         "press_and_ferment_loop", 4.8, 29, True,
         lambda u: {
             "Pivot_MammothFemurPress": (None, _quat_from_axis_angle((0.0, 0.0, 1.0), -math.radians(16.0) * (0.5 - 0.5 * math.cos(TAU * 2.0 * u)))),
-            "Pivot_FoamSurface": ((0.0, +0.08 * (0.5 - 0.5 * math.cos(TAU * 2.0 * u)), 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * u)),
+            "Pivot_FoamSurface": ((0.0, +0.015 * (0.5 - 0.5 * math.cos(TAU * 2.0 * u)), 0.0), _quat_from_axis_angle((0.0, 1.0, 0.0), TAU * u)),
         },
     )
     sb.add_clip(

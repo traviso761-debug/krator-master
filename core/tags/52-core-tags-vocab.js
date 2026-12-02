@@ -17,7 +17,8 @@
  var CATALOG_CULTURES = ['ancient', 'ancients-salvage', 'yuni-court', 'yuni-common', 'yuni-poor', 'sahelian', 'order', 'nomad',
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
-   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei'];
+   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
+   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -50,11 +51,12 @@
    'dzagh-vardzi': 'Petty Gorge-Kingdoms of Dzagh-Vardzi', 'molu-che': 'Molu-Che Fossorial Clans of Moleshelf',
    'kulanewa': 'The Kulanewa Free-Towns', 'coyote': 'Coyote', 'qiblai': 'Qiblai', 'hueru-kuran': 'Hueru-Kuran Whale Clans',
    'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr',
-   'guari': 'Guari', 'hill-talei': 'Hill Talei'
+   'guari': 'Guari', 'hill-talei': 'Hill Talei',
+   'tabisti': 'Tabisti', 'timpar-kuran': 'Timpar-Kuran Timber Clans', 'korona': 'Korona', 'silkhead': 'Silkhead'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
- var NO_CATALOG = ['glazier', 'kimr', 'dasri', 'ria', 'yonni', 'dzagh-vardzi', 'molu-che', 'kulanewa', 'coyote', 'qiblai', 'hueru-kuran',
+ var NO_CATALOG = ['glazier', 'kimr', 'ria', 'yonni', 'dzagh-vardzi', 'molu-che', 'kulanewa', 'hueru-kuran',
    'spider-lake', 'marr'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
@@ -81,7 +83,21 @@
    'stalker': { culture: 'ancient', style: 'stalker' },
    'tiguantin': { culture: 'guari' },
    'ausari': { culture: 'hill-talei' },
-   'hill_talei': { culture: 'hill-talei' }
+   'hill_talei': { culture: 'hill-talei' },
+   'coyote_men': { culture: 'coyote' },
+   'coyote-men': { culture: 'coyote' },
+   'coyote-herder': { culture: 'coyote', style: 'herder' },
+   'coyote_peak': { culture: 'coyote', style: 'peak' },
+   'coyote_tier': { culture: 'coyote', style: 'tier' },
+   'korona-tepui': { culture: 'korona' },
+   'korona_tribes': { culture: 'korona' },
+   'painted-men': { culture: 'painted' },
+   'painted_men': { culture: 'painted' },
+   'timpar_kuran': { culture: 'timpar-kuran' },
+   'two-horns': { culture: 'dasri', guild: 'Two Horns' },
+   'two_horns': { culture: 'dasri', guild: 'Two Horns' },
+   'twohorns': { culture: 'dasri', guild: 'Two Horns' },
+   'xanadu-caravan': { culture: 'xanadu', style: 'caravan' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.

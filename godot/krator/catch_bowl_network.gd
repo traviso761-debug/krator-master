@@ -18,11 +18,18 @@ var host: Node3D
 var cam: Camera3D
 var fx: KratorAtmosFx
 
+const COMPOUND_SPAWN_RADIUS := 4200.0
+const COMPOUND_HIDE_RADIUS := 4550.0
+const KIT_DASRI_GLB := "res://data/kits/dasri.glb"
+const KIT_TENTS_GLB := "res://data/kits/tents.glb"
+
 var surface_routes_node: Node3D
 var under_routes_node: Node3D
 var stops_node: Node3D
 var outlaws_node: Node3D
 var caravans_node: Node3D
+var compounds_node: Node3D
+var setpieces_host: KratorTrailsideSetpieces
 
 var sim_day := 0.0
 var sim_speed_days_per_sec := 0.25   # 1 sim day every 4 real seconds when unpaused
@@ -34,6 +41,11 @@ var _box_x0 := 0.0
 var _box_y0 := 0.0
 var _m := 2000.0
 var _trains: Array[Dictionary] = []
+var _compound_specs: Array[Dictionary] = []
+var _compound_stations: Array[Node3D] = []
+
+static var _kit_proto_cache: Dictionary = {}
+static var _loaded_kit_glbs: Dictionary = {}
 
 const ROUTE_COLORS := {
 	"trunk": Color(0.86, 0.72, 0.42),
@@ -63,6 +75,9 @@ func bind(h: Node3D, c: Camera3D, atmos: KratorAtmosFx) -> void:
 	_build_stops_and_bothies(meta)
 	_build_outlaws(meta)
 	_build_caravans(meta)
+	_build_compound_registry(meta)
+	if cam != null:
+		_sync_compounds(cam.global_position)
 
 
 func _load_rasters() -> void:
@@ -529,5 +544,672 @@ func _process(delta: float) -> void:
 					(ch as Node3D).visible = grp_on and show_map_ribbons
 				elif ch is Node3D:
 					var d := eye.distance_to((ch as Node3D).global_position)
-					var min_d := 1800.0 if (ch is Label3D) else (0.0 if force_low_altitude else 3800.0)
+					var min_d := 1800.0 if (ch is Label3D) else (0.0 if force_low_altitude else COMPOUND_SPAWN_RADIUS)
 					(ch as Node3D).visible = grp_on and d <= reach and d > min_d
+		_sync_compounds(eye)
+
+
+func _exit_tree() -> void:
+	clear_kit_cache()
+
+
+static func clear_kit_cache() -> void:
+	for k in _kit_proto_cache.keys():
+		var n: Variant = _kit_proto_cache[k]
+		if n is Node and is_instance_valid(n):
+			(n as Node).free()
+	_kit_proto_cache.clear()
+	_loaded_kit_glbs.clear()
+
+
+static func _ensure_kit_loaded(glb_path: String) -> void:
+	if _loaded_kit_glbs.has(glb_path):
+		return
+	_loaded_kit_glbs[glb_path] = true
+	if not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
+		return
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
+		return
+	var scene_root := doc.generate_scene(st) as Node3D
+	if scene_root == null:
+		return
+	var kids: Array[Node] = []
+	for ch in scene_root.get_children():
+		kids.append(ch)
+	for ch: Node in kids:
+		if ch is Node3D:
+			scene_root.remove_child(ch)
+			var proto := ch as Node3D
+			var pname := String(proto.name)
+			KratorTrailsideSetpieces._convert_colliders_in_place(proto, pname)
+			var rec := {
+				"id": pname,
+				"name": pname.trim_suffix("__v0").replace("_", " "),
+				"key": pname,
+				"family": "Oasis Compound Structure",
+			}
+			proto.set_meta("krator_piece_record", rec)
+			_kit_proto_cache[pname] = proto
+	scene_root.free()
+
+
+static func _instantiate_kit_piece(piece_name: String) -> Node3D:
+	var glb_path := KIT_DASRI_GLB if piece_name.begins_with("ds_") else KIT_TENTS_GLB
+	_ensure_kit_loaded(glb_path)
+	var key := piece_name if _kit_proto_cache.has(piece_name) else (piece_name + "__v0")
+	if not _kit_proto_cache.has(key):
+		return null
+	var proto := _kit_proto_cache[key] as Node3D
+	return proto.duplicate() as Node3D
+
+
+func _terrain_normal_at(wx: float, wz: float) -> Vector3:
+	if host == null or not host.has_method("height_at"):
+		return Vector3.UP
+	var hl := float(host.height_at(wx - 2.0, wz))
+	var hr := float(host.height_at(wx + 2.0, wz))
+	var hd := float(host.height_at(wx, wz - 2.0))
+	var hu := float(host.height_at(wx, wz + 2.0))
+	return Vector3(hl - hr, 4.0, hd - hu).normalized()
+
+
+func _min_corner_dh(wx: float, wz: float, center_y: float, half_span: float = 4.5) -> float:
+	if host == null or not host.has_method("height_at"):
+		return 0.0
+	var mn := 0.0
+	for sx in [-half_span, half_span]:
+		for sz in [-half_span, half_span]:
+			mn = minf(mn, float(host.height_at(wx + sx, wz + sz)) - center_y)
+	return mn
+
+
+static func _site_compound_layout(sid: String) -> Dictionary:
+	match sid:
+		"s2o8f4p123": # Stair
+			return {
+				"setpieces": [
+					["Catch_StairTheodigaBorePortal", Vector2(0.0, -24.0), 0.0],
+					["Catch_StairTwoHornsGuildhouse", Vector2(22.0, 4.0), -PI * 0.5],
+					["Stair_TheodigaBoreDiversWinchCamp", Vector2(-18.0, -8.0), 0.35],
+					["Xanadu_ExpatFactorCompoundGate", Vector2(22.0, 22.0), 0.0],
+					["Catch_DomedSabilAndBirka", Vector2(-16.0, 16.0), 0.2],
+					["Catch_FourTongueWaterRationBoard", Vector2(4.0, 20.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_oasis_qasr__v0", Vector2(-34.0, 4.0), 0.5],
+					["ds_vil_shade_loggia__v0", Vector2(6.0, 34.0), PI],
+				],
+				"stations": [],
+			}
+		"scatchkolli01": # Kolli
+			return {
+				"setpieces": [
+					["Catch_KolliSharedWellBoundary", Vector2(0.0, 0.0), 0.0],
+					["Catch_DomedSabilAndBirka", Vector2(18.0, -10.0), -0.4],
+					["Catch_FourTongueWaterRationBoard", Vector2(-12.0, 10.0), 0.25],
+					["Catch_KarezAirShaftLine", Vector2(-26.0, -18.0), 0.6],
+				],
+				"kits": [
+					["ds_vil_saqiya_well__v0", Vector2(24.0, 16.0), PI],
+					["ds_vil_house_mid__v0", Vector2(-24.0, 20.0), 0.4],
+					["tn-black-l__v0", Vector2(8.0, 28.0), -0.3],
+				],
+				"stations": [],
+			}
+		"scatcharfwai01": # Arfwai
+			return {
+				"setpieces": [
+					["Catch_ArfwaiRegWellAndSablah", Vector2(0.0, 0.0), 0.0],
+					["Catch_WindBaffleManzilCourt", Vector2(-24.0, -10.0), 0.3],
+					["Catch_DomedSabilAndBirka", Vector2(20.0, -12.0), -0.4],
+					["Catch_FourTongueWaterRationBoard", Vector2(10.0, 16.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_shade_loggia__v0", Vector2(-20.0, 18.0), 0.2],
+					["ds_vil_house_mid__v0", Vector2(28.0, 14.0), -0.6],
+					["tn-black-m__v0", Vector2(0.0, -24.0), 0.0],
+				],
+				"stations": [
+					["dasri_copper_mezcal_alembic_rig", Vector2(16.0, 12.0), -0.4],
+				],
+			}
+		"scatchbitta01": # Bitta
+			return {
+				"setpieces": [
+					["Catch_BittaAlkaliSoapWorks", Vector2(0.0, 0.0), 0.0],
+					["Catch_BittaAshBoilingHearth", Vector2(-20.0, -8.0), 0.35],
+					["Catch_DomedSabilAndBirka", Vector2(22.0, -10.0), -0.3],
+					["Catch_SaltCrustTimberPlankway", Vector2(0.0, 22.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_salt_shed__v0", Vector2(-24.0, 16.0), 0.4],
+					["ds_vil_compound__v0", Vector2(28.0, 16.0), PI],
+				],
+				"stations": [
+					["catch_bitta_alkali_ash_leach_mill", Vector2(16.0, 14.0), 0.25],
+				],
+			}
+		"scatchlasso01": # Lasso
+			return {
+				"setpieces": [
+					["Catch_LassoFreightTransferYard", Vector2(0.0, 0.0), 0.0],
+					["Xanadu_ExpatFactorCompoundGate", Vector2(20.0, 14.0), -0.3],
+					["Catch_WindBaffleManzilCourt", Vector2(-24.0, -6.0), 0.25],
+					["Catch_FourTongueWaterRationBoard", Vector2(12.0, -14.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_granary__v0", Vector2(-22.0, 20.0), 0.4],
+					["ds_vil_watch_post__v0", Vector2(26.0, -18.0), -0.5],
+					["tn-marquee-m__v0", Vector2(0.0, 24.0), PI],
+				],
+				"stations": [],
+			}
+		"svhmyhf33w": # Salt al-Ban
+			return {
+				"setpieces": [
+					["Catch_SaltAlBanEvaporitePans", Vector2(0.0, 0.0), 0.0],
+					["Catch_SaltCrustTimberPlankway", Vector2(-18.0, 14.0), 0.2],
+					["Catch_DomedSabilAndBirka", Vector2(20.0, -10.0), -0.3],
+					["Dasri_BowlBeastBreakingCorral", Vector2(-22.0, -14.0), 0.4],
+				],
+				"kits": [
+					["ds_vil_salt_shed__v0", Vector2(22.0, 16.0), PI],
+					["ds_vil_saqiya_well__v0", Vector2(0.0, -24.0), 0.0],
+				],
+				"stations": [],
+			}
+		"s0zgu7u6yb": # Solta
+			return {
+				"setpieces": [
+					["Catch_SaltAlBanEvaporitePans", Vector2(0.0, -6.0), 0.2],
+					["Dasri_BowlBeastBreakingCorral", Vector2(-22.0, 10.0), 0.4],
+					["Catch_DomedSabilAndBirka", Vector2(22.0, -12.0), -0.35],
+					["Catch_SaltCrustTimberPlankway", Vector2(0.0, 20.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_salt_shed__v0", Vector2(-24.0, -16.0), 0.3],
+					["ds_vil_compound__v0", Vector2(30.0, 16.0), PI],
+				],
+				"stations": [
+					["dasri_saqiya_salt_rake_rig", Vector2(18.0, 14.0), 0.4],
+				],
+			}
+		"sa5o6dvjdv": # Jabal
+			return {
+				"setpieces": [
+					["Catch_DomedSabilAndBirka", Vector2(0.0, 0.0), 0.0],
+					["Catch_WindBaffleManzilCourt", Vector2(-24.0, -8.0), 0.35],
+					["Catch_KarezAirShaftLine", Vector2(24.0, -16.0), -0.4],
+					["Dasri_BowlBeastBreakingCorral", Vector2(-18.0, 20.0), 0.2],
+				],
+				"kits": [
+					["ds_vil_oasis_qasr__v0", Vector2(28.0, 10.0), -0.5],
+					["ds_vil_house_elder__v0", Vector2(4.0, -24.0), 0.0],
+					["ds_vil_shade_loggia__v0", Vector2(14.0, 28.0), PI],
+				],
+				"stations": [
+					["dasri_copper_mezcal_alembic_rig", Vector2(18.0, 14.0), 0.5],
+				],
+			}
+		"slw9dufqfs": # Mantis
+			return {
+				"setpieces": [
+					["Catch_DomedSabilAndBirka", Vector2(0.0, 0.0), 0.0],
+					["Catch_FourTongueWaterRationBoard", Vector2(-12.0, 12.0), 0.3],
+					["Dasri_BowlBeastBreakingCorral", Vector2(-24.0, -12.0), 0.4],
+				],
+				"kits": [
+					["ds_vil_house_elder__v0", Vector2(26.0, -10.0), -0.4],
+					["ds_vil_shade_loggia__v0", Vector2(4.0, 24.0), PI],
+					["ds_vil_granary__v0", Vector2(-20.0, 22.0), 0.25],
+				],
+				"stations": [
+					["mantis_resin_steelyard_winnow_rig", Vector2(16.0, 14.0), -0.35],
+				],
+			}
+		"sbabalhawa01": # Bab al-Hawa
+			return {
+				"setpieces": [
+					["Catch_BabAlHawaVentSanctuary", Vector2(0.0, -8.0), 0.0],
+					["Catch_WindBaffleManzilCourt", Vector2(-26.0, 10.0), 0.35],
+					["Catch_FourTongueWaterRationBoard", Vector2(14.0, 18.0), -0.2],
+					["Godsgate_FourTongueRimeShrine", Vector2(-12.0, -24.0), 0.15],
+				],
+				"kits": [
+					["ds_vil_watch_post__v0", Vector2(28.0, -10.0), -0.5],
+					["ds_vil_compound__v0", Vector2(26.0, 20.0), PI],
+				],
+				"stations": [
+					["catch_bab_al_hawa_shaft_winch", Vector2(18.0, 14.0), 0.0],
+				],
+			}
+		"sttkxo9ndy": # White Gills Hermitage
+			return {
+				"setpieces": [
+					["WhiteGills_MonkSaltcupApron", Vector2(0.0, 0.0), 0.0],
+					["WhiteGills_CoreArchiveAndBloomery", Vector2(-16.0, -8.0), 0.4],
+					["Catch_SaltCrustTimberPlankway", Vector2(4.0, 18.0), 0.15],
+				],
+				"kits": [
+					["tn-bell-m__v0", Vector2(-18.0, 14.0), 0.3],
+				],
+				"stations": [
+					["gills_pipe_corer_gashouse_rig", Vector2(16.0, 12.0), -0.3],
+				],
+			}
+		"scyeauyek7": # Parabola
+			return {
+				"setpieces": [
+					["Catch_ParabolaMusteringApron", Vector2(0.0, 0.0), 0.0],
+					["Parabola_AncientHighwayWaterBoard", Vector2(16.0, 12.0), -0.3],
+					["Catch_DomedSabilAndBirka", Vector2(-18.0, 10.0), 0.25],
+					["Xanadu_ExpatFactorCompoundGate", Vector2(0.0, 22.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_shade_loggia__v0", Vector2(24.0, -12.0), -0.5],
+					["tn-marquee-m__v0", Vector2(-22.0, -14.0), 0.4],
+				],
+				"stations": [],
+			}
+		"sq11desertw7": # Esper
+			return {
+				"setpieces": [
+					["Catch_DomedSabilAndBirka", Vector2(0.0, 0.0), 0.0],
+					["Catch_WindBaffleManzilCourt", Vector2(-22.0, 8.0), 0.3],
+					["Catch_KarezAirShaftLine", Vector2(20.0, -14.0), -0.35],
+					["Catch_FourTongueWaterRationBoard", Vector2(12.0, 14.0), 0.0],
+				],
+				"kits": [
+					["ds_vil_oasis_qasr__v0", Vector2(26.0, 12.0), -0.4],
+					["ds_vil_house_mid__v0", Vector2(-18.0, -18.0), 0.2],
+				],
+				"stations": [],
+			}
+		"skz25tuq0w": # Arcbeam
+			return {
+				"setpieces": [
+					["Xanadu_ExpatFactorCompoundGate", Vector2(0.0, 0.0), 0.0],
+					["Catch_FourTongueWaterRationBoard", Vector2(12.0, 10.0), -0.25],
+					["Catch_WindBaffleManzilCourt", Vector2(-22.0, -6.0), 0.3],
+				],
+				"kits": [
+					["ds_vil_watch_post__v0", Vector2(22.0, -12.0), -0.4],
+					["tn-ridge-m__v0", Vector2(-14.0, 18.0), 0.2],
+				],
+				"stations": [],
+			}
+		"sz85a8i5js": # Ranger HQ
+			return {
+				"setpieces": [
+					["StalkerGate_KeptWayhouseAndTank", Vector2(0.0, 0.0), 0.0],
+					["Frontier_RangersLastCairnAndSillStones", Vector2(-16.0, 12.0), 0.35],
+					["Catch_FourTongueWaterRationBoard", Vector2(14.0, 12.0), -0.25],
+				],
+				"kits": [
+					["tn-ridge-m__v0", Vector2(-22.0, -12.0), 0.4],
+					["tn-camp-halt__v0", Vector2(22.0, -14.0), -0.4],
+				],
+				"stations": [
+					["stalker_pneumatic_gategun_turret", Vector2(0.0, 20.0), 0.0],
+				],
+			}
+		_:
+			return {
+				"setpieces": [["Catch_DomedSabilAndBirka", Vector2.ZERO, 0.0]],
+				"kits": [],
+				"stations": [],
+			}
+
+
+static func _stop_compound_layout(stop_id: String, skind: String) -> Dictionary:
+	match stop_id:
+		"twins.sinter":
+			return {
+				"setpieces": [
+					["Twins_SinterGateTollCompound", Vector2(0.0, 0.0), 0.0],
+					["Catch_FourTongueWaterRationBoard", Vector2(-16.0, 12.0), 0.3],
+					["Xanadu_ExpatFactorCompoundGate", Vector2(0.0, -22.0), PI],
+				],
+				"kits": [
+					["ds_vil_watch_post__v0", Vector2(-24.0, -10.0), 0.4],
+					["tn-black-m__v0", Vector2(24.0, -12.0), -0.35],
+				],
+				"stations": [
+					["twins_sinter_weighbridge_rig", Vector2(18.0, 14.0), 0.0],
+				],
+			}
+		"twins.kettle":
+			return {
+				"setpieces": [
+					["Twins_MudKettleLaundryHollow", Vector2(0.0, 0.0), 0.0],
+					["Twins_MudKettleAndLookoutBasins", Vector2(-18.0, -10.0), 0.4],
+					["TwinsGodshearth_SplitHornAndSulfurSet", Vector2(16.0, 10.0), -0.3],
+				],
+				"kits": [
+					["tn-fly-m__v0", Vector2(20.0, -12.0), -0.4],
+					["tn-camp-halt__v0", Vector2(-14.0, 16.0), 0.25],
+				],
+				"stations": [],
+			}
+		"twins.brazier":
+			return {
+				"setpieces": [
+					["Twins_BrazierSplitHornSanctuary", Vector2(0.0, 0.0), 0.0],
+					["TwinsGodshearth_SplitHornAndSulfurSet", Vector2(16.0, -10.0), -0.35],
+					["Twins_ThreeBreathsWindbreakBothy", Vector2(-20.0, 8.0), 0.3],
+				],
+				"kits": [
+					["tn-yurt-m__v0", Vector2(20.0, 14.0), -0.5],
+					["tn-black-m__v0", Vector2(-16.0, -16.0), 0.2],
+				],
+				"stations": [],
+			}
+		"twins.tarn":
+			return {
+				"setpieces": [
+					["Twins_BrimstoneTarnSulfurStage", Vector2(0.0, 0.0), 0.0],
+					["TwinsGodshearth_SplitHornAndSulfurSet", Vector2(15.0, 10.0), -0.3],
+					["Twins_ThreeBreathsWindbreakBothy", Vector2(-18.0, -8.0), 0.35],
+				],
+				"kits": [
+					["tn-bell-m__v0", Vector2(18.0, -12.0), -0.4],
+				],
+				"stations": [],
+			}
+		"twins.lookout":
+			return {
+				"setpieces": [
+					["Twins_CatchLookoutSpringTerraces", Vector2(0.0, 0.0), 0.0],
+					["Catch_DomedSabilAndBirka", Vector2(-18.0, 10.0), 0.3],
+					["Catch_FourTongueWaterRationBoard", Vector2(14.0, 12.0), -0.25],
+				],
+				"kits": [
+					["ds_vil_shade_loggia__v0", Vector2(22.0, -12.0), -0.4],
+					["tn-black-m__v0", Vector2(-18.0, -14.0), 0.3],
+				],
+				"stations": [],
+			}
+		"twins.hall":
+			return {
+				"setpieces": [
+					["Twins_HallOfTallyMarksVault", Vector2(0.0, 0.0), 0.0],
+					["Twins_ChokeGaugeAndValePortal", Vector2(0.0, 18.0), 0.0],
+					["Twins_SkylightBreakdownLadder", Vector2(-18.0, -8.0), 0.35],
+					["Twins_ThreeBreathsWindbreakBothy", Vector2(18.0, -10.0), -0.35],
+				],
+				"kits": [],
+				"stations": [],
+			}
+		"twins.arch":
+			return {
+				"setpieces": [
+					["Twins_NorthBasaltArchMouth", Vector2(0.0, -12.0), 0.0],
+					["Twins_RedCisternAmbushCourt", Vector2(0.0, 10.0), 0.0],
+					["Twins_GuidesNeedleRimeSlot", Vector2(-22.0, 4.0), 0.35],
+					["Twins_RockfallTimberGallery", Vector2(24.0, -4.0), -0.25],
+					["Twins_CliffCutPassingBay", Vector2(-20.0, 24.0), 0.15],
+				],
+				"kits": [],
+				"stations": [
+					["twins_red_cistern_portcullis_rig", Vector2(18.0, 14.0), PI],
+				],
+			}
+		"rangers.last_cairn":
+			return {
+				"setpieces": [
+					["Frontier_RangersLastCairnAndSillStones", Vector2(0.0, 0.0), 0.0],
+					["StalkerGate_KeptWayhouseAndTank", Vector2(-18.0, -10.0), 0.3],
+				],
+				"kits": [
+					["tn-camp-halt__v0", Vector2(16.0, 10.0), -0.4],
+				],
+				"stations": [],
+			}
+		_:
+			if skind == "tarn" or stop_id.begins_with("tarn."):
+				return {
+					"setpieces": [
+						["Godsgate_FourTongueRimeShrine", Vector2(0.0, 0.0), 0.0],
+						["Twins_ThreeBreathsWindbreakBothy", Vector2(-16.0, 8.0), 0.35],
+					],
+					"kits": [],
+					"stations": [],
+				}
+			var add_turret := stop_id == "gate.fork" or stop_id == "gate.west_1" or stop_id == "gate.ne_1"
+			return {
+				"setpieces": [
+					["StalkerGate_KeptWayhouseAndTank", Vector2(0.0, 0.0), 0.0],
+					["SEWall_GateBellFoghornCache", Vector2(14.0, 10.0), -0.3],
+				],
+				"kits": [
+					["tn-ridge-m__v0", Vector2(-18.0, 10.0), 0.3],
+				],
+				"stations": [["stalker_pneumatic_gategun_turret", Vector2(0.0, 18.0), 0.0]] if add_turret else [],
+			}
+
+
+func _build_compound_registry(meta: Dictionary) -> void:
+	compounds_node = Node3D.new()
+	compounds_node.name = "GroundCompounds"
+	add_child(compounds_node)
+
+	setpieces_host = KratorTrailsideSetpieces.new()
+	setpieces_host.name = "CompoundSetpieces"
+	compounds_node.add_child(setpieces_host)
+
+	_compound_specs.clear()
+	_compound_stations.clear()
+	var off: Array = meta.get("origin_offset_m", [0.0, 0.0])
+
+	# 1. All inhabited Catch & Bowl sites (strictly skipping ancient_ruin so Hub 01 is NEVER touched or named!)
+	for s_v in meta.get("sites", []):
+		if not (s_v is Dictionary) or bool((s_v as Dictionary).get("ancient_ruin", false)):
+			continue
+		var s := s_v as Dictionary
+		var sid := String(s.get("id", ""))
+		var wx := float(s["x"]) - float(off[0])
+		var wz := float(s["z"]) - float(off[1])
+		var wy := float(host.height_at(wx, wz)) if (host != null and host.has_method("height_at")) else 0.0
+		var layout := _site_compound_layout(sid)
+		_compound_specs.append({
+			"id": sid,
+			"anchor": Vector3(wx, wy, wz),
+			"is_outlaw": false,
+			"layout": layout,
+			"spawned": false,
+			"root": null,
+		})
+
+	# 2. All named Twins, Stalker Gate, Tarn & Cairn stops (skipping godsgate.babalhawa since sbabalhawa01 covers that exact site)
+	for sp_v in meta.get("stops", []):
+		if not (sp_v is Dictionary):
+			continue
+		var sp := sp_v as Dictionary
+		var stop_id := String(sp.get("id", ""))
+		if stop_id == "godsgate.babalhawa":
+			continue
+		var skind := String(sp.get("kind", "waystation"))
+		var spx := float(sp["px"])
+		var spy := float(sp["py"])
+		if skind == "tarn" and _water_img != null:
+			for off_v in [Vector2(0.8, 0.6), Vector2(-0.8, 0.6), Vector2(0.8, -0.6), Vector2(-0.8, -0.6), Vector2(1.2, 0.0)]:
+				var tx := clampi(int(round(spx + off_v.x - _box_x0)), 0, _water_img.get_width() - 1)
+				var tz := clampi(int(round(spy + off_v.y - _box_y0)), 0, _water_img.get_height() - 1)
+				if _water_img.get_pixel(tx, tz).r < 0.3:
+					spx += off_v.x
+					spy += off_v.y
+					break
+		var p := px_to_world(spx, spy)
+		_compound_specs.append({
+			"id": stop_id,
+			"anchor": p,
+			"is_outlaw": false,
+			"layout": _stop_compound_layout(stop_id, skind),
+			"spawned": false,
+			"root": null,
+		})
+
+	# 3. Dedicated Catch Floor Trailside Setpiece Stops (White-Dragon Yardang Shelter & Stalker Ambush Wreck)
+	for trail_stop in [
+		{
+			"id": "catch.whitedragon_yardang",
+			"px": 1074.0, "py": 1412.0,
+			"layout": {
+				"setpieces": [
+					["Catch_WhiteDragonYardangShelterSlot", Vector2(0.0, 0.0), 0.0],
+					["Catch_YardangStormShelterAndWreck", Vector2(18.0, -10.0), -0.35],
+				],
+				"kits": [],
+				"stations": [],
+			},
+		},
+		{
+			"id": "catch.stalker_ambush_wreck",
+			"px": 1084.0, "py": 1442.0,
+			"layout": {
+				"setpieces": [
+					["Catch_StalkerAmbushWreckAndHarpoonLine", Vector2(0.0, 0.0), 0.25],
+					["Catch_SaltCrustTimberPlankway", Vector2(-16.0, 10.0), 0.0],
+				],
+				"kits": [],
+				"stations": [],
+			},
+		},
+	]:
+		var tp := px_to_world(float(trail_stop["px"]), float(trail_stop["py"]))
+		_compound_specs.append({
+			"id": String(trail_stop["id"]),
+			"anchor": tp,
+			"is_outlaw": false,
+			"layout": trail_stop["layout"],
+			"spawned": false,
+			"root": null,
+		})
+
+	# 4. Outlaw Brotherhood HQs (BF-05 Salt-Thirsters, BF-06 Glass-Eaters, BF-07 Tin-Skulls)
+	for ol_v in meta.get("outlaws", []):
+		if not (ol_v is Dictionary):
+			continue
+		var ol := ol_v as Dictionary
+		var oid := String(ol.get("id", ""))
+		var hq_px: Array = ol.get("hq_px", [1100, 1200])
+		var hp := px_to_world(float(hq_px[0]), float(hq_px[1]))
+		var sp_root := "Outlaws_BrokenCountAndSaltThirsters" if oid == "BF-05" else "Outlaws_GlassEatersAndTinSkulls"
+		_compound_specs.append({
+			"id": oid + "_Compound",
+			"anchor": hp,
+			"is_outlaw": true,
+			"layout": {
+				"setpieces": [[sp_root, Vector2(0.0, 0.0), 0.0]],
+				"kits": [["tn-black-l__v0", Vector2(-16.0, 10.0), 0.4], ["tn-camp-halt__v0", Vector2(14.0, -10.0), -0.3]],
+				"stations": [],
+			},
+			"spawned": false,
+			"root": null,
+		})
+
+
+func _materialize_compound(cspec: Dictionary) -> void:
+	if bool(cspec.get("spawned", false)):
+		return
+	cspec["spawned"] = true
+	var root := Node3D.new()
+	root.name = ("Compound_" + String(cspec["id"])).validate_node_name()
+	compounds_node.add_child(root)
+	cspec["root"] = root
+
+	var anchor: Vector3 = cspec["anchor"]
+	var layout: Dictionary = cspec["layout"]
+
+	# 1. Grounded Trailside & Oasis Setpieces
+	for sp_item in layout.get("setpieces", []):
+		var rname := String(sp_item[0])
+		var off2: Vector2 = sp_item[1]
+		var yaw := float(sp_item[2])
+		var wx := anchor.x + off2.x
+		var wz := anchor.z + off2.y
+		var wy := float(host.height_at(wx, wz)) if (host != null and host.has_method("height_at")) else anchor.y
+		var nrm := _terrain_normal_at(wx, wz)
+		var mdh := _min_corner_dh(wx, wz, wy, 4.5)
+		var inst := KratorTrailsideSetpieces.instantiate_setpiece(rname)
+		if inst != null:
+			inst.transform = KratorTrailsideSetpieces.compute_aligned_transform(rname, Vector3(wx, wy, wz), yaw, nrm, mdh)
+			root.add_child(inst)
+			if setpieces_host != null:
+				var spec_d: Dictionary = KratorTrailsideSetpieces.SETPIECE_SPECS.get(rname, {}) as Dictionary
+				setpieces_host.spawned_entries.append({
+					"root_name": rname,
+					"node": inst,
+					"reg_pos": inst.position,
+					"basis": inst.transform.basis,
+					"title": String(spec_d.get("title", rname)),
+					"prompt": String(spec_d.get("prompt", "Inspect Wayside Landmark")),
+					"lore": String(spec_d.get("lore", "")),
+				})
+
+	# 2. Flanking Dasri Mudbrick / Qadad Village Structures & Black Goat-Hair Tents (lazy-loaded on first approach)
+	for kt_item in layout.get("kits", []):
+		var kname := String(kt_item[0])
+		var off_k: Vector2 = kt_item[1]
+		var yaw_k := float(kt_item[2])
+		var kx := anchor.x + off_k.x
+		var kz := anchor.z + off_k.y
+		var ky := float(host.height_at(kx, kz)) if (host != null and host.has_method("height_at")) else anchor.y
+		var k_mdh := _min_corner_dh(kx, kz, ky, 5.0)
+		var k_inst := _instantiate_kit_piece(kname)
+		if k_inst != null:
+			k_inst.transform = Transform3D(Basis(Vector3.UP, yaw_k), Vector3(kx, ky + minf(0.0, k_mdh) - 0.18, kz))
+			root.add_child(k_inst)
+
+	# 3. Live Animated KratorHeroStationRig Workshop & Sanctuary Stations
+	for st_item in layout.get("stations", []):
+		var sid := String(st_item[0])
+		var off_s: Vector2 = st_item[1]
+		var yaw_s := float(st_item[2])
+		var sx := anchor.x + off_s.x
+		var sz := anchor.z + off_s.y
+		var sy := float(host.height_at(sx, sz)) if (host != null and host.has_method("height_at")) else anchor.y
+		var rig := KratorHeroStationRig.make(sid, Transform3D(Basis(Vector3.UP, yaw_s), Vector3(sx, sy - 0.04, sz)))
+		if rig != null:
+			root.add_child(rig)
+			_compound_stations.append(rig)
+
+
+func _sync_compounds(eye: Vector3) -> void:
+	if compounds_node == null:
+		return
+	for cspec: Dictionary in _compound_specs:
+		var anchor: Vector3 = cspec["anchor"]
+		var d_xz := Vector2(eye.x - anchor.x, eye.z - anchor.z).length()
+		var d_3d := eye.distance_to(anchor)
+		var is_outlaw := bool(cspec.get("is_outlaw", false))
+		var allowed := (outlaws_enabled and (outlaws_node == null or outlaws_node.visible)) if is_outlaw else true
+		if d_xz <= COMPOUND_SPAWN_RADIUS and d_3d <= COMPOUND_HIDE_RADIUS and allowed:
+			if not bool(cspec["spawned"]):
+				_materialize_compound(cspec)
+			var rnode := cspec["root"] as Node3D
+			if rnode != null:
+				rnode.visible = true
+		elif bool(cspec["spawned"]):
+			var rnode2 := cspec["root"] as Node3D
+			if rnode2 != null and (d_xz > COMPOUND_HIDE_RADIUS or not allowed):
+				rnode2.visible = false
+
+
+func interact_nearest(viewer_pos: Vector3, forward_xz: Vector2 = Vector2.ZERO, ui_ref: Node = null) -> Dictionary:
+	var near_st := KratorHeroStationRig.find_nearest_interactable(_compound_stations, viewer_pos, 5.0, forward_xz)
+	if near_st != null and near_st.has_method("trigger_interaction"):
+		var res: Dictionary = near_st.call("trigger_interaction", null)
+		if ui_ref != null and ui_ref.has_method("set_detail_text"):
+			ui_ref.call("set_detail_text", "HERO STATION — " + String(res.get("title", "")), String(res.get("lore", "")), true)
+		return res
+	if setpieces_host != null:
+		var near_sp := setpieces_host.find_nearest_interactable(viewer_pos, 6.0)
+		if not near_sp.is_empty():
+			var res2 := setpieces_host.trigger_interaction(near_sp, null)
+			if ui_ref != null and ui_ref.has_method("set_detail_text"):
+				ui_ref.call("set_detail_text", "WAYSIDE LANDMARK — " + String(res2.get("title", "")), String(res2.get("lore", "")), true)
+			return res2
+	return {}

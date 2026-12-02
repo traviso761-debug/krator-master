@@ -219,7 +219,7 @@ const _matDouble = new Map();
 function _matDbl(color, family) {
   const k = color + '|' + (family || '');
   if (_matDouble.has(k)) return _matDouble.get(k);
-  const m = mat(color, family).clone(); m.side = THREE.DoubleSide; m.userData.family = family || '';
+  const b = mat(color, family), m = b.clone(); m.side = THREE.DoubleSide; m.userData = Object.assign({}, b.userData);
   _matDouble.set(k, m); return m;
 }
 function _surfGeo(nu, nv, fn, rev) {
@@ -488,7 +488,8 @@ function mkHipRoof(x, y, z, w, h, d, ry, color, family) {
    'scrap' are the poor-tier sets any culture's poor buildings pull from. */
 const FURN_CULTURES = ['ancient', 'ancients-salvage', 'yuni-court', 'yuni-common', 'yuni-poor', 'sahelian', 'order', 'nomad', 'voth', 'iziz', 'beast-rider',
   'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican', 'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
-  'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei'];   // the shared culture rebuild (kits/yeti/PLAN.md section 11, 2026-11-03); Shumari's file (Stage 8, D14); Guari & Hill Talei (ehighlands, 2026-12-01)
+  'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
+  'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead'];   // the shared culture rebuild (kits/yeti/PLAN.md section 11, 2026-11-03); Shumari's file (Stage 8, D14); Guari & Hill Talei (ehighlands, 2026-12-01); Clusters 1-3 (2026-12-02)
 /* FURN_CULTURE_INFO[culture] = { name, pack, influences, materials }: pack is the core/sockets
    culture pack (core/sockets/80-cultures.js mkCulture key) whose banner cloth the culture's
    tapestries and hangings share, so a dressed building and its furniture match; null = none yet. */

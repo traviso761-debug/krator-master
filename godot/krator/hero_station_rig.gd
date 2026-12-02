@@ -655,6 +655,339 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 1.0,
 		"audio_kind": "bell",
 	},
+	# --- LOCUS / GEOMANCERS (3) ---
+	"locus_pumpjack_walking_beam_rig": {
+		"glb_path": "res://data/locus/locus_pumpjack_walking_beam_rig.glb",
+		"culture": "geomancers",
+		"title": "Locus Horsehead Walking-Beam Pumpjack",
+		"prompt": "Engage Pitman Crank Stroke",
+		"lore": "Twin counterweighted Pitman cranks rock the yellow-ochre horsehead beam, drawing warm abyssal crude up the polished rod.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.48, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"locus_starfish_rotary_kelly_rig": {
+		"glb_path": "res://data/locus/locus_starfish_rotary_kelly_rig.glb",
+		"culture": "geomancers",
+		"title": "Starfish-Carbide Rotary Kelly Derrick",
+		"prompt": "Advance Kelly & Mud Pump",
+		"lore": "Five-winged salvaged Ancient Starfish carbide cutters spin down the square kelly stem while duplex mud pumps flush deep salt-dome cuttings.",
+		"npc_clip": "ual_repair",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.58, 0.0, 2.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.30,
+		"audio_kind": "press",
+	},
+	"locus_fractional_cracking_retort_rig": {
+		"glb_path": "res://data/locus/locus_fractional_cracking_retort_rig.glb",
+		"culture": "geomancers",
+		"title": "Four-Cut Bubble-Cap Cracking Retort",
+		"prompt": "Sample Naphtha Reflux Cut",
+		"lore": "Copper bubble-cap trays divide raw abyssal crude into volatile naphtha, lamp kerosene, heavy gas-oil, and black caulking pitch.",
+		"npc_clip": "ual_repair",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.28, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "flame",
+	},
+	# --- YUNI, LOWER VERGE & SIPHON PITS (3) ---
+	"verge_naphtha_cableway_hoist_rig": {
+		"glb_path": "res://data/yuni/verge_naphtha_cableway_hoist_rig.glb",
+		"culture": "yuni",
+		"title": "Lower Verge 856 m Naphtha Cableway Hoist",
+		"prompt": "Clutch Bull-Gear Barrel Hoist",
+		"lore": "A naphtha-fired flywheel drives the toothed bull-gear winding drum, hauling twin-drum fuel slings up the 856-metre Outer Wall scarp.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.65, 0.0, 1.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.28,
+		"audio_kind": "winch",
+	},
+	"yuni_grand_vault_geothermal_governor": {
+		"glb_path": "res://data/yuni/yuni_grand_vault_geothermal_governor.glb",
+		"culture": "yuni",
+		"title": "Grand Vault Ancient Centrifugal Governor",
+		"prompt": "Trim Geothermal Arc-Busbars",
+		"lore": "Gleaming white Ancient-metal flyballs spin above trencadis-tiled steam chests, metering blue high-voltage arc power to Yuni's campus wards.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 0.40,
+		"audio_kind": "clock",
+	},
+	"siphon_sulfur_wax_cauldron_rig": {
+		"glb_path": "res://data/yuni/siphon_sulfur_wax_cauldron_rig.glb",
+		"culture": "yuni",
+		"title": "Pit-Head 04 Fumarole Machine-Wax Cauldron",
+		"prompt": "Skim Molten Machine-Wax",
+		"lore": "Perforated bronze sweeps skim translucent amber machine-wax off live fumarole brimstone froth and tip it into stamped ingot molds.",
+		"npc_clip": "cook_stir",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.42, 0.0, 1.50),
+		"operator_yaw": PI,
+		"ambient_idle": 0.25,
+		"audio_kind": "flame",
+	},
+	# --- QIBLAI (1) ---
+	"qiblai_water_great_wheel_rig": {
+		"glb_path": "res://data/qiblai/qiblai_water_great_wheel_rig.glb",
+		"culture": "qiblai",
+		"title": "Great Cataract Wheel of the Decree",
+		"prompt": "Sound Eight-Tone Decree Dulcimer",
+		"lore": "Sacred River Ālph flumes turn the eight-spoked gilt Tocharian Sound-Grid drum, tripping eight tuned bronze dulcimer hammers on every revolution.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 2.35),
+		"operator_yaw": PI,
+		"ambient_idle": 0.45,
+		"audio_kind": "bell",
+	},
+	# --- COMPASS HILLS (1 — STRICT 0.00 IRON!) ---
+	"compass_lodestone_flux_theodolite_rig": {
+		"glb_path": "res://data/compasshills/compass_lodestone_flux_theodolite_rig.glb",
+		"culture": "compass_hills",
+		"title": "Zero-Iron Lodestone Flux Theodolite",
+		"prompt": "Sight Lodestone Flux & Sound Quench Bell",
+		"lore": "Suspended inside tin-bronze, copper, celadon porcelain, and green nephrite gimbals on cork-oak pads — zero ferrous iron may approach within forty paces.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.18),
+		"operator_yaw": PI,
+		"ambient_idle": 0.30,
+		"audio_kind": "bell",
+	},
+	# --- CLUSTER 2: DASRI / MANTIS / CATCH-BOWL (3 — Family A Baked AnimationPlayer) ---
+	"mantis_resin_steelyard_winnow_rig": {
+		"glb_path": "res://data/dasri/mantis_resin_steelyard_winnow_rig.glb",
+		"culture": "dasri",
+		"title": "Mantis Dragon's-Blood & Frankincense Assay Steelyard",
+		"prompt": "Winnow Frankincense Tears & Tare Steelyard",
+		"lore": "Carved teak winnowing trays grade translucent Socotran luban tears beside a cast-bronze Assay Steelyard.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.78, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "bell",
+	},
+	"dasri_copper_mezcal_alembic_rig": {
+		"glb_path": "res://data/dasri/dasri_copper_mezcal_alembic_rig.glb",
+		"culture": "dasri",
+		"title": "Dasri Repoussé Copper Date-Spirit & Qishr Alembic",
+		"prompt": "Work Goat-Hide Bellows & Roast Qishr",
+		"lore": "Concertina goat-hide bellows fan charcoal beneath a hammered copper onion helmet and revolving date-stone qishr drum.",
+		"npc_clip": "forge_pump_bellows",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.48, 0.0, 1.42),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "flame",
+	},
+	"catch_bitta_alkali_ash_leach_mill": {
+		"glb_path": "res://data/catch_bowl/catch_bitta_alkali_ash_leach_mill.glb",
+		"culture": "catch_bowl",
+		"title": "Bitta Alkali-Ash Edge-Runner & Lye Leach Mill",
+		"prompt": "Crush Salsola Soda-Ash & Pump Caustic Lye",
+		"lore": "A dressed basalt edge-runner grinds halophyte ash in a zabur pan while the coopered tamarisk standpipe pumps clear soapmakers' lye.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.18, 0.0, 1.55),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+	# --- CLUSTER 2: EAST ABYSS & TABISTI (2 — Family A Baked AnimationPlayer) ---
+	"abyss_salt_crystal_altar_rig": {
+		"glb_path": "res://data/tabisti/abyss_salt_crystal_altar_rig.glb",
+		"culture": "tabisti",
+		"title": "East Abyss Halite Crystal Crown & Tin-Mirror Altar",
+		"prompt": "Spin Tizerzai Tin-Mirror Prayer Vanes",
+		"lore": "Counter-rotating tin-mirror tizerzai vanes cast fractured salt-fire reflections across a pulsing cyan halite crystal crown.",
+		"npc_clip": "kneel_pray",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 2.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"tabisti_zsolnay_windtower_shadirvan_rig": {
+		"glb_path": "res://data/tabisti/tabisti_zsolnay_windtower_shadirvan_rig.glb",
+		"culture": "tabisti",
+		"title": "Tabisti Trencadís Windtower & Zsolnay Shadirvan",
+		"prompt": "Trim Wind-Scoop Louvers & Turn Bronze Yaz Spout",
+		"lore": "Iridescent Zsolnay eosin tilework and trencadís mosaics cool desert gusts above an octagonal shadirvan lit by warm Geomancer glass.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.95),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "clock",
+	},
+	# --- CLUSTER 2: COYOTE OUTLANDS (3 — Family A Baked AnimationPlayer, 0 GOLDEN FEATHERS!) ---
+	"coyote_gate_protome_toll_scale_rig": {
+		"glb_path": "res://data/coyote/coyote_gate_protome_toll_scale_rig.glb",
+		"culture": "coyote",
+		"title": "Outland Gate Coyote-Protome Arch & Customs Scale",
+		"prompt": "Weigh Outland Toll & Lift Drop-Bar",
+		"lore": "Hattusa-cut basalt coyote protomes guard an ear-safe two-metre lintel suspending the cast-bronze customs balance and counterweighted drop-bar.",
+		"npc_clip": "write",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.10, 0.0, 1.45),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+	"coyote_peak_emerald_sluice_rig": {
+		"glb_path": "res://data/coyote/coyote_peak_emerald_sluice_rig.glb",
+		"culture": "coyote",
+		"title": "Kām-Hau Rocking Schist & Timber Emerald Sluice",
+		"prompt": "Rock Kām-Hau Emerald Cradle",
+		"lore": "Riffled juniper boxes rock on curved runners while clean flume water washes dark biotite schist off hexagonal green beryl prisms.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.78, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"coyote_hum_contour_resonator_rig": {
+		"glb_path": "res://data/coyote/coyote_hum_contour_resonator_rig.glb",
+		"culture": "coyote",
+		"title": "Hām Tonal-Contour Basalt Lithophone & Plume Post",
+		"prompt": "Sound Hām Contour Lithophone Slabs",
+		"lore": "Five tuned phonolite basalt slabs incised with Hām pitch-contours ring beside white and charcoal ostrich plumes — never a golden feather.",
+		"npc_clip": "txalaparta_play",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.32),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "bell",
+	},
+	# --- CLUSTER 3: BEAST RIDERS, PAINTED MEN & KORONA / SILKHEAD (9 — Family A Baked AnimationPlayer) ---
+	"br_mav_baobab_crawler_capstan_rig": {
+		"glb_path": "res://data/beast_riders/br_mav_baobab_crawler_capstan_rig.glb",
+		"culture": "beast_riders",
+		"title": "Mav's Refuge Hollow-Baobab Longcrawler Capstan",
+		"prompt": "Drive Longcrawler Capstan Lift",
+		"lore": "Yoked draught millipedes pace inside the hollowed baobab collar, winding golden spider-silk hawsers to hoist cargo cages without electricity or engine smoke.",
+		"npc_clip": "walk_lead",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.35, 0.0, 1.75),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"br_silk_loft_giant_reel_rig": {
+		"glb_path": "res://data/beast_riders/br_silk_loft_giant_reel_rig.glb",
+		"culture": "beast_riders",
+		"title": "Arachneapolita Giant Spider-Silk Reeling Frame",
+		"prompt": "Reel Golden Spider-Silk Skein",
+		"lore": "Six-armed ironwood swifts draw gleaming filaments out of warm degumming stone troughs through polished bone traverse eyes.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "br_spider_silk_drop_reel",
+		"operator_offset": Vector3(0.0, 0.0, 1.28),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"br_pinnacle_cliff_roost_hoist_rig": {
+		"glb_path": "res://data/beast_riders/br_pinnacle_cliff_roost_hoist_rig.glb",
+		"culture": "beast_riders",
+		"title": "Pinnacle Rock Flyer Cliff-Roost Crane Hoist",
+		"prompt": "Slew Eyrie Prey & Saddle Hoist",
+		"lore": "Counterweighted ironbark jibs swing heavy Wingclaw war-saddles and dressed game clear of the cliff lip below the flyer ceiling.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.26, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"pm_ochre_celadonite_muller_rig": {
+		"glb_path": "res://data/painted_men/pm_ochre_celadonite_muller_rig.glb",
+		"culture": "painted_men",
+		"title": "Danxia Rocking Ochre & Celadonite Muller Stone",
+		"prompt": "Grind Five-Earth Body Pigments",
+		"lore": "A counterpoised granite crescent rocks across red danxia basins, mulling blood-ochre, pipeclay, and green celadonite into pinyon-pitch willow tus jugs and burl coolamons.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "pmn_coolamon_pigment_palette",
+		"operator_offset": Vector3(-0.28, 0.0, 1.22),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "press",
+	},
+	"pm_pukamani_bullroarer_wind_rig": {
+		"glb_path": "res://data/painted_men/pm_pukamani_bullroarer_wind_rig.glb",
+		"culture": "painted_men",
+		"title": "Pukamani Truce-Ring Wind-Bullroarer Standard",
+		"prompt": "Spin Truce-Ring Bullroarer Crown",
+		"lore": "Four carved ironbark bullroarer slats whirl on twisted sinew cords atop a polychrome rarrk truce pole, thrumming low canyon truce-calls.",
+		"npc_clip": "orate",
+		"npc_prop": "pmn_whirling_bullroarer",
+		"operator_offset": Vector3(0.0, 0.0, 1.58),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"pm_alcove_counterweight_ladder_rig": {
+		"glb_path": "res://data/painted_men/pm_alcove_counterweight_ladder_rig.glb",
+		"culture": "painted_men",
+		"title": "Danxia Alcove Counterweight Notched Cliff Ladder",
+		"prompt": "Haul Alcove Notched Cliff-Ladder",
+		"lore": "Carved from a single forked ironbark trunk under mortised juniper vigas, the notched alcove ladder pivots skyward when its slung sandstone counterweight drops.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.68, 0.0, 1.38),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"kor_silkhead_gorge_winch_rig": {
+		"glb_path": "res://data/korona/kor_silkhead_gorge_winch_rig.glb",
+		"culture": "silkhead",
+		"title": "Silkhead Tepui-Lip Wild-Silk Gorge Winch",
+		"prompt": "Winch Golden-Cable Gorge Basket",
+		"lore": "Cantilevered cointree shears and tin-bronze sheaves haul rattan passenger baskets across wheel-less tepui chasms on gleaming Golden-Cable spider silk.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.25, 0.0, 0.35),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "winch",
+	},
+	"kor_hum_resonance_pipe_stone_rig": {
+		"glb_path": "res://data/korona/kor_hum_resonance_pipe_stone_rig.glb",
+		"culture": "korona",
+		"title": "Tepui-Lip Six-Tone Hām Resonance Whistle Stone",
+		"prompt": "Key Six-Tone Hām Chasm Melody",
+		"lore": "Zero smelted metal touches the sacred pink quartzite monolith: obsidian labium sliders meter cliff-edge gusts into six contour-pitched whistle bores.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "kor_hum_six_tone_flute",
+		"operator_offset": Vector3(-0.18, 0.0, 1.18),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "oracle",
+	},
+	"kor_silkhead_lodestone_pendulum_rig": {
+		"glb_path": "res://data/korona/kor_silkhead_lodestone_pendulum_rig.glb",
+		"culture": "silkhead",
+		"title": "Silkhead Non-Ferrous Lodestone Assay Pendulum",
+		"prompt": "Assay Lodestone Dip & Deflection",
+		"lore": "Swung on pure spider-silk cord inside cast tin-bronze, copper, nephrite, and cork-oak gimbals — zero ferrous iron may approach the Silkhead magnet assay.",
+		"npc_clip": "hold_astrolabe_sight",
+		"npc_prop": "sh_lodestone_assay_compass",
+		"operator_offset": Vector3(0.0, 0.0, 1.32),
+		"operator_yaw": PI,
+		"ambient_idle": 1.0,
+		"audio_kind": "bell",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -743,11 +1076,15 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "dil_kotgeta_tin_stamp_mill", "landmark": "Kotgeta Skarn Tin Leat", "pos": Vector3(36.0, 0.0, -28.0), "yaw": 0.0, "use_terrain_y": true},
 	],
 	"catch-bowl": [
-		{"station_id": "catch_bab_al_hawa_shaft_winch", "landmark": "Bab al-Hawa Artesian Bore-Head", "pos": Vector3(-28.0, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
-		{"station_id": "dasri_saqiya_salt_rake_rig", "landmark": "Dasri Solta Halite Pans", "pos": Vector3(42.0, 0.0, 26.0), "yaw": 0.4, "use_terrain_y": true},
-		{"station_id": "gills_pipe_corer_gashouse_rig", "landmark": "White Gills Brucite Chimney", "pos": Vector3(-56.0, 0.0, 34.0), "yaw": -0.3, "use_terrain_y": true},
-		{"station_id": "twins_red_cistern_portcullis_rig", "landmark": "Twins Red Cistern Water-Gate", "pos": Vector3(8.0, 0.0, -32.0), "yaw": PI, "use_terrain_y": true},
-		{"station_id": "twins_sinter_weighbridge_rig", "landmark": "Twins Sinter-Gate Caravan Toll", "pos": Vector3(14.0, 0.0, 16.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "catch_bab_al_hawa_shaft_winch", "landmark": "Bab al-Hawa Artesian Bore-Head", "pos": Vector3(228018.0, 0.0, 432014.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "dasri_saqiya_salt_rake_rig", "landmark": "Dasri Solta Halite Pans", "pos": Vector3(512018.0, 0.0, 216014.0), "yaw": 0.4, "use_terrain_y": true},
+		{"station_id": "catch_bitta_alkali_ash_leach_mill", "landmark": "Bitta Alkali-Ash & Soap Works", "pos": Vector3(350016.0, 0.0, 826014.0), "yaw": 0.25, "use_terrain_y": true},
+		{"station_id": "gills_pipe_corer_gashouse_rig", "landmark": "White Gills Brucite Chimney", "pos": Vector3(204016.0, 0.0, 776012.0), "yaw": -0.3, "use_terrain_y": true},
+		{"station_id": "twins_red_cistern_portcullis_rig", "landmark": "Twins Red Cistern Water-Gate", "pos": Vector3(250018.0, 0.0, 820014.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "twins_sinter_weighbridge_rig", "landmark": "Twins Sinter-Gate Caravan Toll", "pos": Vector3(166018.0, 0.0, 924014.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "mantis_resin_steelyard_winnow_rig", "landmark": "Mantis Resinmonger Estates", "pos": Vector3(400016.0, 0.0, 244014.0), "yaw": -0.35, "use_terrain_y": true},
+		{"station_id": "dasri_copper_mezcal_alembic_rig", "landmark": "Jabal Date-Spirit & Qishr Stillhouse", "pos": Vector3(624018.0, 0.0, 214014.0), "yaw": 0.5, "use_terrain_y": true},
+		{"station_id": "dasri_copper_mezcal_alembic_rig", "landmark": "Arfwai Oasis Sablah Stillhouse", "pos": Vector3(354016.0, 0.0, 690012.0), "yaw": -0.4, "use_terrain_y": true},
 	],
 	"stalker-range": [
 		{"station_id": "siphon_arete_rim_windlass", "landmark": "Siphon Arete Rim Haul", "pos": Vector3(-22.0, 0.0, -30.0), "yaw": 0.0, "use_terrain_y": true},
@@ -785,6 +1122,46 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "htalei_burdinola_forge_station", "landmark": "Furtxa & Airuna Burdinola Forge", "pos": Vector3(-22.0, 0.0, 16.0), "yaw": 0.0, "use_terrain_y": true},
 		{"station_id": "htalei_txalaparta_station", "landmark": "Airuna Sanctuary & Fair Square", "pos": Vector3(14.0, 0.0, -10.0), "yaw": 0.0, "use_terrain_y": true},
 	],
+	"locus": [
+		{"station_id": "locus_pumpjack_walking_beam_rig", "landmark": "Locus North Lease Pumpjack Row", "pos": Vector3(-34.0, 0.0, 22.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "locus_starfish_rotary_kelly_rig", "landmark": "Geomancers' Wildcat Derrick Pad", "pos": Vector3(28.0, 0.0, -18.0), "yaw": PI * 0.5, "use_terrain_y": true},
+		{"station_id": "locus_fractional_cracking_retort_rig", "landmark": "Locus Naphtha & Pitch Refinery", "pos": Vector3(-16.0, 0.0, -26.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"yuni": [
+		{"station_id": "verge_naphtha_cableway_hoist_rig", "landmark": "Lower Verge 856 m Cliff-Head Hoist", "pos": Vector3(212.0, 0.0, -44.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "yuni_grand_vault_geothermal_governor", "landmark": "Grand Vault Campus Powerhouse", "pos": Vector3(244.0, 0.0, 14.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "siphon_sulfur_wax_cauldron_rig", "landmark": "Siphon Pits — Pit-Head 04 Rendering Yard", "pos": Vector3(178.0, 0.0, 48.0), "yaw": -0.4, "use_terrain_y": true},
+	],
+	"qiblai": [
+		{"station_id": "qiblai_water_great_wheel_rig", "landmark": "Sacred River Ālph Great Wheel House", "pos": Vector3(0.0, 0.0, 612.0), "yaw": 0.0, "use_terrain_y": true},
+	],
+	"compass-hills": [
+		{"station_id": "compass_lodestone_flux_theodolite_rig", "landmark": "Third-Stone Non-Ferrous Flux Observatory", "pos": Vector3(12.0, 0.0, -14.0), "yaw": 0.0, "use_terrain_y": true},
+	],
+	"tabisti": [
+		{"station_id": "abyss_salt_crystal_altar_rig", "landmark": "East Abyss Halite Crystal Crown Sanctuary", "pos": Vector3(-24.0, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "tabisti_zsolnay_windtower_shadirvan_rig", "landmark": "Tabisti Trencadís Windtower Court", "pos": Vector3(18.0, 0.0, 14.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"coyote": [
+		{"station_id": "coyote_gate_protome_toll_scale_rig", "landmark": "Outland Gate Coyote-Protome Customs Arch", "pos": Vector3(0.0, 0.0, 22.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "coyote_peak_emerald_sluice_rig", "landmark": "Kām-Hau Peak Schist Emerald Wash", "pos": Vector3(-28.0, 0.0, -16.0), "yaw": 0.4, "use_terrain_y": true},
+		{"station_id": "coyote_hum_contour_resonator_rig", "landmark": "Hām Tonal-Contour Lithophone Court", "pos": Vector3(20.0, 0.0, -12.0), "yaw": -0.35, "use_terrain_y": true},
+	],
+	"beast-riders": [
+		{"station_id": "br_mav_baobab_crawler_capstan_rig", "landmark": "Mav's Refuge Hollow-Baobab Capstan", "pos": Vector3(0.0, 0.0, -18.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "br_silk_loft_giant_reel_rig", "landmark": "Spider-Tribe Silk Reeling Loft", "pos": Vector3(-22.0, 0.0, 14.0), "yaw": 0.35, "use_terrain_y": true},
+		{"station_id": "br_pinnacle_cliff_roost_hoist_rig", "landmark": "Pinnacle Rock Wingclaw Eyrie Lip", "pos": Vector3(24.0, 0.0, -24.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"painted-men": [
+		{"station_id": "pm_ochre_celadonite_muller_rig", "landmark": "Danxia Five-Earth Pigment Basin", "pos": Vector3(-16.0, 0.0, 12.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "pm_pukamani_bullroarer_wind_rig", "landmark": "Payntja Pukamani Truce-Ring", "pos": Vector3(0.0, 0.0, -14.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "pm_alcove_counterweight_ladder_rig", "landmark": "Danxia Cliff-Alcove Notched Ladder", "pos": Vector3(20.0, 0.0, -22.0), "yaw": PI, "use_terrain_y": true},
+	],
+	"korona": [
+		{"station_id": "kor_hum_resonance_pipe_stone_rig", "landmark": "Tepui-Lip Six-Tone Hām Whistle Stone", "pos": Vector3(-18.0, 0.0, -16.0), "yaw": 0.0, "use_terrain_y": true},
+		{"station_id": "kor_silkhead_gorge_winch_rig", "landmark": "Silkhead Golden-Cable Gorge Span", "pos": Vector3(22.0, 0.0, -20.0), "yaw": PI, "use_terrain_y": true},
+		{"station_id": "kor_silkhead_lodestone_pendulum_rig", "landmark": "Silkhead Non-Ferrous Magnet Assay", "pos": Vector3(14.0, 0.0, 16.0), "yaw": -0.4, "use_terrain_y": true},
+	],
 }
 
 const WORLD_KEY_ALIASES: Dictionary = {
@@ -817,6 +1194,30 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"hill_talei": "hill-talei",
 	"ausari": "hill-talei",
 	"airuna": "hill-talei",
+	"world-yuni": "yuni",
+	"verge": "yuni",
+	"siphon": "yuni",
+	"geomancers": "locus",
+	"geomancer": "locus",
+	"mungo": "locus",
+	"compasshills": "compass-hills",
+	"compass_hills": "compass-hills",
+	"east-abyss": "tabisti",
+	"east_abyss": "tabisti",
+	"ibisen": "tabisti",
+	"coyote-outlands": "coyote",
+	"coyote_outlands": "coyote",
+	"coyote_men": "coyote",
+	"outlands": "coyote",
+	"outland-gate": "coyote",
+	"beast_riders": "beast-riders",
+	"mavs-refuge": "beast-riders",
+	"girder": "beast-riders",
+	"painted_men": "painted-men",
+	"payntja": "painted-men",
+	"korona_tribes": "korona",
+	"silkhead": "korona",
+	"hoar-table": "korona",
 }
 
 static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)
@@ -1125,6 +1526,24 @@ func _upgrade_emissive_sockets(inst: Node3D) -> void:
 			om_g.shadow_enabled = false
 			n3.add_child(om_g)
 			_lights.append({"light": om_g, "base_energy": 1.95})
+		elif low.begins_with("socket_") and low.contains("cyan") and low.contains("glow"):
+			var om_c := OmniLight3D.new()
+			om_c.name = "StationCyanHaliteLight"
+			om_c.light_color = Color(0.32, 0.92, 1.0)
+			om_c.light_energy = 1.70
+			om_c.omni_range = 6.5
+			om_c.shadow_enabled = false
+			n3.add_child(om_c)
+			_lights.append({"light": om_c, "base_energy": 1.70})
+		elif low.begins_with("socket_") and low.contains("uplight"):
+			var om_u := OmniLight3D.new()
+			om_u.name = "StationWarmUplight"
+			om_u.light_color = Color(1.0, 0.84, 0.52)
+			om_u.light_energy = 1.15
+			om_u.omni_range = 5.5
+			om_u.shadow_enabled = false
+			n3.add_child(om_u)
+			_lights.append({"light": om_u, "base_energy": 1.15})
 		elif nm == "Socket_EmberGlow" or (low.begins_with("socket_") and (low.contains("glow") or low.contains("flame"))):
 			var om_e := OmniLight3D.new()
 			om_e.name = "StationEmberLight"
@@ -1160,7 +1579,7 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 			continue
 		var nm := n3.name
 		if nm.begins_with("Pivot_") or nm.ends_with("Pivot"):
-			var mode := _classify_pivot_mode(nm)
+			var mode := _classify_pivot_mode(nm, station_id)
 			var stamp_i := p_idx
 			if nm.begins_with("Pivot_Stamp_"):
 				stamp_i = int(nm.trim_prefix("Pivot_Stamp_"))
@@ -1175,32 +1594,62 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 			p_idx += 1
 
 
-static func _classify_pivot_mode(nm: String) -> String:
+static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 	var low := nm.to_lower()
 	if low.begins_with("pivot_stamp_"):
 		return "cam_stamp"
-	if low.contains("flybar") or low.contains("pullbar") or low.contains("capstanbar"):
+	if low == "pivot_platenblock":
+		return "platen_drop_y"
+	if low.contains("flybar"):
 		return "whip_bar_y"
-	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("vernier"):
+	if low.contains("pullbar") or low.contains("capstanbar"):
+		return "press_bar_y"
+	if low.contains("wheelshaft") or low.contains("globe") or low.contains("drawbarsweep") or low.contains("crowngear") or low.contains("brakedwheel") or low.contains("caskshell") or low.contains("corebarrel"):
 		return "spin_y"
+	if low.contains("vernier") or low.contains("escapementwheel") or low.contains("escapementwaterwheel") or low.contains("waterwheel") or low.contains("cabledrum") or low.contains("maindrum") or low.contains("sheavepulley") or low.contains("windlasscrank") or low.contains("bleedvalve") or low.contains("lynevalve"):
+		return "spin_z"
+	if low.contains("screwbarrel"):
+		return "spin_y_local"
 	if low.contains("spindle") or low.contains("platenscrew"):
 		return "screw_press_y"
-	if low.contains("wheel") or low.contains("camshaft") or low.contains("flywheel") or low.contains("drum") or low.contains("pulley") or low.contains("caskshell") or low.contains("crank") or low.contains("shutterwinch") or low.contains("screwbarrel") or low.contains("corebarrel"):
+	if low.contains("wheel") or low.contains("camshaft") or low.contains("flywheel") or low.contains("drum") or low.contains("pulley") or low.contains("crank") or low.contains("shutterwinch"):
 		return "spin_x"
+	if low.contains("chimestriker"):
+		return "striker_z"
 	if low.contains("striker") or low.contains("clapper"):
 		return "striker_x"
 	if low.contains("bellyoke"):
 		return "bell_yoke_x"
-	if low.contains("divercage") or low.contains("bosunchair") or low.contains("floatbucket") or low.contains("bucketrope") or low.contains("basaltslab") or low.contains("counterweightblock") or low.contains("pressurebell") or low.contains("pullrope") or low.contains("decksettle"):
+	if low.contains("beamtilt") or low.contains("balancebeam"):
+		return "lever_osc_z"
+	if low.contains("floatbucket"):
+		return "hoist_tiny_y"
+	if low.contains("decksettle"):
+		return "hoist_small_y"
+	if low.contains("pressurebell"):
+		return "hoist_up_y"
+	if low.contains("basaltslab"):
+		return "hoist_down_y"
+	if low.contains("divercage") or low.contains("bosunchair") or low.contains("bucketrope") or low.contains("counterweightblock") or low.contains("pullrope"):
 		return "hoist_y"
 	if low.contains("panpivot"):
 		return "scale_pan_y"
-	if low.contains("riflingcarriage") or low.contains("recoil"):
+	if low.contains("riflingcarriage"):
+		return "slide_x"
+	if low.contains("recoil"):
 		return "slide_z"
 	if low.contains("counterweightslide") or low.contains("hourjack"):
 		return "slide_x"
-	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib") or low.contains("fireboxdoor") or low.contains("peatfiredoor"):
+	if low.contains("fireboxdoor") or low.contains("peatfiredoor"):
+		return "door_osc_y"
+	if low.contains("draftshutter"):
+		return "door_flap_out_x"
+	if low.contains("soundgridshutter"):
+		return "shutter_gang_y"
+	if low.contains("azimuth") or low.contains("turretyaw") or low.contains("jib"):
 		return "yaw_osc_y"
+	if low.contains("elevationtrunnion") or low.contains("speculummirror") or low.contains("sweepbeam") or low.contains("cradlepitch"):
+		return "lever_osc_x_tiny"
 	return "lever_osc_x"
 
 
@@ -1323,39 +1772,75 @@ func step_station(dt: float) -> void:
 		match mode:
 			"spin_y":
 				n3.rotation = Vector3(brot.x, wrapf(brot.y + clock_sec * 1.35, -PI, PI), brot.z)
+			"spin_y_local":
+				n3.transform.basis = Basis.from_euler(brot) * Basis(Vector3.UP, wrapf(clock_sec * 1.35, -PI, PI))
+			"spin_z_local":
+				n3.transform.basis = Basis.from_euler(brot) * Basis(Vector3.BACK, wrapf(clock_sec * 1.35, -PI, PI))
+			"spin_z":
+				n3.rotation = Vector3(brot.x, brot.y, wrapf(brot.z + clock_sec * 1.65, -PI, PI))
 			"spin_x":
 				n3.rotation = Vector3(wrapf(brot.x + clock_sec * 1.85, -PI, PI), brot.y, brot.z)
 			"cam_stamp":
-				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.22 * activity_amp
+				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.16 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y + lift, bpos.z)
+			"platen_drop_y":
+				var p_drop := (0.5 - 0.5 * cos(clock_sec * 2.4)) * 0.08 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y - p_drop, bpos.z)
 			"whip_bar_y":
 				var s_whip := sin(clock_sec * 2.4) * 1.35 * activity_amp
 				n3.rotation = Vector3(brot.x, brot.y + s_whip, brot.z)
+			"press_bar_y":
+				var s_press := sin(clock_sec * 2.4) * 0.48 * activity_amp
+				n3.rotation = Vector3(brot.x, brot.y + s_press, brot.z)
 			"screw_press_y":
 				var cyc := sin(clock_sec * 2.4) * activity_amp
 				n3.rotation = Vector3(brot.x, brot.y + cyc * 1.6, brot.z)
-				n3.position = Vector3(bpos.x, bpos.y - maxf(0.0, cyc) * 0.09, bpos.z)
+				n3.position = Vector3(bpos.x, bpos.y - maxf(0.0, cyc) * 0.07, bpos.z)
 			"striker_x":
-				var pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.42 * maxf(activity_amp, 0.35)
+				var pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.24 * maxf(activity_amp, 0.35)
 				n3.rotation = Vector3(brot.x - pulse, brot.y, brot.z)
+			"striker_z":
+				var z_pulse := pow(maxf(0.0, sin(clock_sec * 1.35)), 8.0) * 0.18 * maxf(activity_amp, 0.35)
+				n3.rotation = Vector3(brot.x, brot.y, brot.z - z_pulse)
 			"bell_yoke_x":
-				n3.rotation = Vector3(brot.x + sin(clock_sec * 2.6) * 0.46 * activity_amp, brot.y, brot.z)
+				n3.rotation = Vector3(brot.x + sin(clock_sec * 2.6) * 0.14 * activity_amp, brot.y, brot.z)
+			"hoist_tiny_y":
+				n3.position = Vector3(bpos.x, bpos.y + sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.025 * activity_amp, bpos.z)
+			"hoist_up_y":
+				n3.position = Vector3(bpos.x, bpos.y + (0.5 - 0.5 * cos(clock_sec * 1.4)) * 0.04 * activity_amp, bpos.z)
+			"hoist_down_y":
+				n3.position = Vector3(bpos.x, bpos.y - (0.5 - 0.5 * cos(clock_sec * 1.4)) * 0.16 * activity_amp, bpos.z)
+			"hoist_small_y":
+				var s_travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.055 * activity_amp
+				n3.position = Vector3(bpos.x, bpos.y + s_travel, bpos.z)
 			"hoist_y":
-				var travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.24 * activity_amp
+				var travel := sin(clock_sec * 1.4 + float(idx) * 0.5) * 0.14 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y + travel, bpos.z)
 			"scale_pan_y":
 				var sgn := 1.0 if (idx % 2) == 0 else -1.0
 				n3.position = Vector3(bpos.x, bpos.y + sgn * sin(clock_sec * 1.9) * 0.045 * maxf(activity_amp, 0.35), bpos.z)
 			"slide_z":
-				var dz := sin(ph * 1.5) * 0.11 * activity_amp
+				var dz := sin(ph * 1.5) * 0.09 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y, bpos.z + dz)
 			"slide_x":
-				var dx := sin(ph * 1.1) * 0.14 * activity_amp
+				var dx := sin(ph * 1.1) * 0.10 * activity_amp
 				n3.position = Vector3(bpos.x + dx, bpos.y, bpos.z)
+			"door_osc_y":
+				n3.rotation = Vector3(brot.x, brot.y + (0.5 - 0.5 * cos(ph * 0.7)) * 0.42 * activity_amp, brot.z)
+			"door_flap_out_x":
+				n3.rotation = Vector3(brot.x - (0.5 - 0.5 * cos(ph)) * 0.06 * activity_amp, brot.y, brot.z)
+			"shutter_gang_y":
+				n3.position = Vector3(bpos.x, bpos.y + sin(ph) * 0.022 * activity_amp, bpos.z)
 			"yaw_osc_y":
-				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.42 * maxf(activity_amp, 0.30), brot.z)
+				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.34 * maxf(activity_amp, 0.30), brot.z)
+			"lever_osc_z":
+				n3.rotation = Vector3(brot.x, brot.y, brot.z + sin(ph) * 0.14 * activity_amp)
+			"lever_osc_x_tiny":
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.05 * activity_amp, brot.y, brot.z)
+			"lever_osc_x_small":
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.14 * activity_amp, brot.y, brot.z)
 			_:
-				n3.rotation = Vector3(brot.x + sin(ph) * 0.28 * activity_amp, brot.y, brot.z)
+				n3.rotation = Vector3(brot.x + sin(ph) * 0.20 * activity_amp, brot.y, brot.z)
 
 
 func trigger_interaction(interact_hud: Node = null) -> Dictionary:
