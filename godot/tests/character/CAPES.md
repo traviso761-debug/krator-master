@@ -42,7 +42,7 @@ are untouched; off, the cape is the skinned board it was.
 - `KCharFigure.cape_sim` (on), `cape_wind` (the world's wind); only a figure stepped in full with `cloth` on (the hero
   tier) runs it. A crowd figure near enough for its near pose takes the distance tier, below.
 
-`cape_test.gd` (headless, 10/10 with the distance tier's three): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
+`cape_test.gd` (headless, 11/11 with the distance tier's three and the strongbox): the sheet is made; standing it hangs by its animated place; run at 4.6 m/s the hem trails
 0.22 m; nothing goes in past the backstop (4.0 mm); stopped it settles; off, the shader is not handed it. About 0.8 ms a
 step headless, 2.3 ms in the windowed run. `cape_shots.gd` shoots a script of moves (stand, walk, run, stop, turn, run).
 
@@ -93,3 +93,38 @@ about half have the plates (`skirt_sweep.gd` lists them).
 - At a full knee lift the hem rides up the thigh (the ring is a tube, not straps): the lower thigh shows.
 - **Weapon tassels** (`KCharFigure._tassels`: two segments, kept out of the shaft) do not collide with the body.
 - GDScript: a few caped or kilted heroes, not a crowd (the hero tier is 7.5 m, in front).
+
+## Where else these apply: a survey of every hanging garment (2026-12-01)
+
+Every torso, legs and back piece on the female body was swept for parts hanging below the hips (connected parts, their
+UV grid, open or closed, the share of their weight on the legs, how far round the body they reach). Of 1431 pieces with
+such a part, most are trouser legs. What hangs, and what moves it:
+
+| Hanging garments | Pieces | Moved by |
+|---|---|---|
+| Robes, tunics, coats (torso tubes) | ~410 | the cloth chains (`_cloth_step`) |
+| Skirts and kilts with chains (legs) | ~200 | the cloth chains |
+| Cloaks and mantles with chains (back) | ~110 | the cloth chains |
+| Godot-native kilts (`forged_pteruges_skirt`) | 90 | `kchar_skirt.gd` |
+| Godot-native capes and mantles | 42 | `kchar_cape.gd` |
+| Open skirts and breech-clouts skinned to the legs | 6 | nothing: the kilt's bloomers (`brt_f_huntress_skirts`, `vth_f_poison_gourd_tattered_skirt`, `dsr_f_herder_clout`, `dsr_f_oracle_kilt`, ...) |
+| Narrow hanging panels without chains | ~5 | nothing (`brc_f_trapper_loin`, `dwr_f_osteoderm_tasset_kilt`, `ogm_f_gold_tasset_skirts`) |
+| Ribbons in several parts | 2 | nothing (`ext_f_archon_ribbons`, `ext6_f_carillon_ribbons`; rigid to one bone, "floating") |
+| Meshy coats and cloaks (no grid) | 3 | nothing (`iziz_f_phil_jacket`, `yusar_f_crescent_vigilant_cloak`, `rep_f_crimson_technomancer_coat`) |
+
+- **The kilt's rest-shape repair is not needed elsewhere.** Of 542 hanging tubes centred on the body that move by
+  chains, 2 stand out over their own hem line by more than 2 cm; the bulge was the native kilts' alone (their tube
+  wrapped over hidden plates).
+- **A bug found and fixed:** the cape solver took any back piece laid out on a UV grid, and 23 of the 67 it took were
+  rigid gear (strongboxes, packs, racks, a shield, a signal dish), which would sag as cloth. A cape is one connected
+  sheet; every such piece is two parts or more on one bone. `KCharCape` now takes one part only (42 left, all capes,
+  mantles, shawls and cloaks). `cape_test.gd` checks a strongbox is not taken.
+- **The widest reach left is the crowd.** The ~720 chain garments are stepped only for a figure in full (the hero tier,
+  7.5 m in front); a crowd figure's chains are not stepped. The cape's distance tier (a lean with the figure's own air,
+  in the shader or on the chain bones) would reach every robe, skirt and cloak in a crowd.
+- **Next by size:** the 6 open skirts and clouts skinned to the legs want the kilt's treatment for open panels (the
+  panels' leg weights to the hips, a sheet a panel, the legs pushing out); the narrow panels and the ribbons, a sheet a
+  part; the Meshy coats, chains or a retopology (not this solver).
+
+Scripts (scratch, not committed): the sweep reads each piece's GLB in Python (connected parts by welded triangles,
+UV grid per part, weights by bone name).
