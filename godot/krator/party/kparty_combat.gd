@@ -36,6 +36,9 @@ var party: Node3D = null
 var links: KCombatLinks = null
 var director: KCombatDirector = null
 var audio: KCombatAudio = null
+var fx: KCombatFx = null
+var hazard_fires: Array = []       # [{at, radius, until, dose}] ground left burning by an incendiary blast
+var _clock := 0.0
 var fighters: Array = []         # [{member, brain, stats, ai, side, down_t}]
 var foes: Array = []             # the members that are not the party's: what a look or a click can be on
 var bodies: Array = []           # the bodies stepped here (the party steps its own members)
@@ -57,6 +60,10 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 		audio = KCombatAudio.new(director)
 		audio.name = "Audio"
 		director.add_child(audio)
+	if DisplayServer.get_name() != "headless":
+		fx = KCombatFx.new()
+		fx.name = "Fx"
+		add_child(fx)
 
 
 # ---------------------------------------------------------------------------
@@ -102,6 +109,14 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	by_member[m] = f
 	by_brain[br] = f
 	m.set("pose_by", Callable(self, "_pose"))
+	# EMP reaches a prosthetic; a machine whole
+	st.status.prosthetics = 0
+	for limb: String in KCombatStats.LIMBS:
+		if String(st.limbs[limb].get("prosthetic_id", "")) != "":
+			st.status.prosthetics += 1
+	st.status.is_machine = st.species in ["skeleton", "aidol"]
+	if fx != null:
+		fx.track(m, fig, st)
 	return f
 
 
@@ -170,6 +185,10 @@ func discharge(m: Node3D) -> void:
 		if o.ordered == f["ai"]:
 			o.ordered = null
 	m.set("pose_by", Callable())
+	if not bool(m.get("carry_clip")) and not bool(m.get("pull_clip")):
+		m.set("pace", 1.0)                 # (its statuses were the fight's)
+	if fx != null:
+		fx.untrack(m)
 
 
 ## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
@@ -448,8 +467,10 @@ func click(o: Vector3, d: Vector3, right: bool, _shift: bool = false) -> bool:
 func step(dt: float) -> void:
 	if fighters.is_empty() or director.tactical_paused:
 		return
+	_clock += dt
 	for m_v: Variant in bodies:
 		(m_v as Node3D).call("step", dt)
+	_step_status(dt)
 	var heads: Array = []
 	for f_v: Variant in fighters:
 		heads.append((f_v as Dictionary)["ai"])
@@ -518,6 +539,81 @@ func _ease_apart(dt: float) -> void:
 				ma.position -= dirn * push * (2.0 if b_fixed else 1.0)
 			if not b_fixed:
 				mb.position += dirn * push * (2.0 if a_fixed else 1.0)
+
+
+# ---------------------------------------------------------------------------
+# statuses, hazards and blasts
+# ---------------------------------------------------------------------------
+
+## a hazard's effect on a fighter, as the hazard system names it (burn, freeze, poison, rad, phase, ...), at its dose
+## (units a second) for dt seconds: KHazard's Area3Ds call this for the bodies inside them
+func expose(m: Node3D, hazard_effect: String, units_per_s: float, dt: float) -> float:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return 0.0
+	return (f["stats"] as KCombatStats).status.dose(hazard_effect, units_per_s, dt)
+
+
+## a status put straight on a fighter (a drink, a spell, a test)
+func afflict(m: Node3D, effect: String, amount: float) -> float:
+	var f: Dictionary = by_member.get(m, {})
+	return 0.0 if f.is_empty() else (f["stats"] as KCombatStats).status.apply(effect, amount)
+
+
+## an incendiary explosion at `at`: fire damage, burning by the falloff, the near thrown down and the far staggered,
+## and the ground left burning for `fire_s` (whoever stands in it burns). Returns the director's hits
+func incendiary(at: Vector3, radius: float = 4.5, damage: float = 34.0, knockback: float = 8.0, fire_s: float = 6.0) -> Array:
+	var hits: Array = director.explode(at, radius, damage, "fire", knockback, {"burning": 1.0})
+	hazard_fires.append({"at": at, "radius": radius * 0.45, "until": _clock + fire_s, "dose": 6.0})
+	if fx != null:
+		fx.blast(at, radius, fire_s)
+	if audio != null:
+		audio.play_cue("energy_burst_boom", at)
+	for h_v: Variant in hits:
+		var h: Dictionary = h_v
+		var f: Dictionary = by_brain.get(h["brain"], {})
+		if not f.is_empty() and not (f["ai"] as KCombatAI).out:
+			var m := f["member"] as Node3D
+			m.call("stop")
+			if (f["stats"] as KCombatStats).is_incapacitated():
+				_down(f, {}, "chest")
+	said.emit("An explosion: %d caught in it" % hits.size())
+	return hits
+
+
+func _step_status(dt: float) -> void:
+	# ground left burning
+	for i in range(hazard_fires.size() - 1, -1, -1):
+		if _clock > float(hazard_fires[i]["until"]):
+			hazard_fires.remove_at(i)
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		var st := f["stats"] as KCombatStats
+		if (f["ai"] as KCombatAI).out:
+			continue
+		for hf: Variant in hazard_fires:
+			var p: Vector3 = m.position
+			var at: Vector3 = (hf as Dictionary)["at"]
+			if Vector2(p.x - at.x, p.z - at.z).length() < float((hf as Dictionary)["radius"]):
+				st.status.dose("burn", float((hf as Dictionary)["dose"]), dt)
+		# how fast it walks: its statuses and stance (a cart or a load set their own pace)
+		if not bool(m.get("carry_clip")) and not bool(m.get("pull_clip")):
+			m.set("pace", (f["brain"] as KCombatBrain).stance_move_speed_mult())
+		# a lift holds it up, and lets it fall
+		var fig := m.get("fig") as Node3D
+		if fig != null:
+			fig.position.y = st.status.lift_h
+		if st.status.fall_from > 0.0:
+			var h := st.status.fall_from
+			st.status.fall_from = 0.0
+			st.apply_limb_damage("left_leg", h * 14.0, "blunt", true)
+			st.apply_limb_damage("right_leg", h * 14.0, "blunt", true)
+			(f["brain"] as KCombatBrain).enter_downed("knock_down", "ual_get_up", 0.9, 0.65)
+		if st.is_incapacitated() and not (f["ai"] as KCombatAI).out:
+			_down(f, {}, "")
+	if fx != null:
+		fx.step(dt)
 
 
 ## its brain poses it: a fight is on and it is neither down nor busy with a load

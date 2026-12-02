@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -43,6 +43,7 @@ var _shot := ""
 var _t := 0.0
 var _step := 0
 var _shot_at := -1.0
+var _blast_t := 0.28                        # --blast-t=<s>: how long after the blast its picture is taken
 static var _trade_cache: Dictionary = {}
 
 
@@ -51,6 +52,8 @@ func _ready() -> void:
 		var a := raw.strip_edges()
 		if a.begins_with("--demo="):
 			_demo = a.trim_prefix("--demo=")
+		elif a.begins_with("--blast-t="):
+			_blast_t = float(a.trim_prefix("--blast-t="))
 		elif a.begins_with("--shot="):
 			_shot = a.trim_prefix("--shot=").trim_prefix("\"").trim_suffix("\"")
 	_build_yard()
@@ -520,6 +523,23 @@ func _run_demo(dt: float) -> void:
 			if _step == 1 and _t > 40.0:
 				print("party_yard: no exchange in 40 s")
 				get_tree().quit(1)
+		"blast":
+			# an incendiary among the raiders as they come on: the fireball, the near thrown down, the rest burning
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				ids["blast_foes"] = raid(3, 8.0)
+				cam_dist = 11.0
+				cam_yaw = 1.0
+				cam_pitch = -0.32
+			if _step == 1 and _t > 1.3:
+				_step = 2
+				var foes: Array = ids["blast_foes"]
+				var mid := Vector3.ZERO
+				for r_v: Variant in foes:
+					mid += (r_v as Node3D).call("feet") as Vector3
+				mid /= maxf(1.0, float(foes.size()))
+				combat.call("incendiary", mid + Vector3(0.4, 0.0, 0.3), 4.5, 34.0, 8.0, 6.0)
+				_shot_at = _t + _blast_t
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

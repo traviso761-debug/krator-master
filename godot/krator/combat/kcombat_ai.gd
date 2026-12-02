@@ -187,7 +187,13 @@ func step(dt: float, everyone: Array) -> void:
 	var tp := target.pos()
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
-	if d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
+	var rooted := brain.stats != null and brain.stats.status.rooted()
+	if rooted:
+		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
+		if d > stand + REACH_TOL:
+			_face(tp, dt, FACE_RATE)
+			return
+	elif d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25

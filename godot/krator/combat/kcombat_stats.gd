@@ -94,6 +94,7 @@ var max_blood_pool := 100.0
 
 # 7-Limb state dictionary: limb_name -> { hp, max_hp, bleed_rate, crippled, severed, prosthetic_id, armor_cut, armor_blunt, armor_pierce }
 var limbs: Dictionary = {}
+var status := KCombatStatus.new()         # burning, freezing, poison, radiation, phased... (kcombat_status.gd)
 
 
 func _init(p_species: String = "human", base_hp: float = 100.0) -> void:
@@ -336,6 +337,10 @@ func is_incapacitated() -> bool:
 
 func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt", defining_hit: bool = true) -> Dictionary:
 	var zone := limb if limbs.has(limb) else "chest"
+	# phased or in stasis: no physical harm reaches it (fire, frost, poison and the rest do)
+	if status.immune_physical() and KCombatStatus.PHYSICAL.has(dmg_type):
+		return {"limb": zone, "damage": 0.0, "hp": float(limbs[zone]["hp"]), "max_hp": float(limbs[zone]["max_hp"]), "bleed_rate": float(limbs[zone]["bleed_rate"]),
+			"crippled": bool(limbs[zone]["crippled"]), "severed": bool(limbs[zone]["severed"]), "incapacitated": is_incapacitated(), "phased": true}
 	var st: Dictionary = limbs[zone]
 	if bool(st["severed"]):
 		# Spill hits on an already-severed stump redirect to chest/torso
@@ -454,7 +459,7 @@ func regen_poise(dt: float, is_guarding: bool = false, is_staggered: bool = fals
 	if dt <= 0.0:
 		return
 	if not is_staggered:
-		var rate := (4.5 if is_guarding else 14.0) * (1.0 + toughness * 0.005)
+		var rate := (4.5 if is_guarding else 14.0) * (1.0 + toughness * 0.005) * status.poise_regen_mult()
 		poise = minf(max_poise, poise + rate * dt)
 	focus = minf(max_focus, focus + 6.0 * dt)
 
