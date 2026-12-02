@@ -178,7 +178,7 @@ func _process(_dt: float) -> bool:
 	var hp0: Array = []
 	for d: Variant in fr:
 		hp0.append(hp((d as Dictionary)["stats"]))
-	var hits: Array = combat.call("incendiary", at, 4.5, 34.0, 8.0, 6.0)
+	var hits: Array = combat.call("incendiary", at)
 	ok("the blast catches the two in reach, not the far one", hits.size() == 2, "%d caught" % hits.size())
 	var st0 := (fr[0] as Dictionary)["stats"] as KCombatStats
 	var st1 := (fr[1] as Dictionary)["stats"] as KCombatStats
@@ -193,20 +193,24 @@ func _process(_dt: float) -> bool:
 	ok("the near one is thrown down", b0.state == KCombatBrain.State.DOWNED or (fr[0]["ai"] as KCombatAI).out, str(b0.state))
 	ok("the farther one at least staggered", b1.state in [KCombatBrain.State.STAGGER, KCombatBrain.State.DOWNED], str(b1.state))
 	var p0: Vector3 = (raiders[0] as Node3D).position
-	var p1: Vector3 = (raiders[1] as Node3D).position
-	run(1.0)
+	var thrown := {}
+	for h_v: Variant in hits:
+		thrown[(h_v as Dictionary)["brain"]] = float((h_v as Dictionary)["thrown"])
+	run(0.6)
 	var moved0 := flat((raiders[0] as Node3D).position, at) - flat(p0, at)
-	var moved1 := flat((raiders[1] as Node3D).position, at) - flat(p1, at)
-	ok("both are thrown away from it, the near one farther", moved0 > 1.0 and moved1 > 0.0 and moved0 > moved1, "%.2f m, %.2f m" % [moved0, moved1])
+	ok("both are thrown away from it, the near one harder", float(thrown.get(b0, 0.0)) > float(thrown.get(b1, 0.0)) and float(thrown.get(b1, 0.0)) > 0.3 and moved0 > 1.0,
+		"%.1f m/s, %.1f m/s; the near one %.2f m out" % [float(thrown.get(b0, 0.0)), float(thrown.get(b1, 0.0)), moved0])
 	# the ground keeps burning: a body walked into it catches
-	var fires: Array = combat.get("hazard_fires")
-	ok("the ground is left burning", fires.size() == 1)
+	var hz := combat.get("hazards") as KHazardSet
+	ok("the ground is left burning: a heat record where it went off", hz.records.size() == 1 and String(KHazard.of(hz.records[0])["kind"]) == "heat",
+		str(hz.records.size()))
 	st2.status.clear()
 	(raiders[2] as Node3D).position = at
 	run(0.5)
 	ok("one who stands in the fire catches", st2.status.has("burning"), st2.status.describe())
-	run(7.0)
-	ok("the fire on the ground burns out", (combat.get("hazard_fires") as Array).is_empty())
+	(raiders[2] as Node3D).position = at + Vector3(0.0, 0.0, 12.0)
+	run(31.0)
+	ok("the fire on the ground burns out", hz.records.is_empty())
 	# a hazard's dose through the fight, and a phased fighter in the fight
 	var fk: Dictionary = combat.call("fighter", kira)
 	var sk := fk["stats"] as KCombatStats
@@ -225,6 +229,24 @@ func _process(_dt: float) -> bool:
 			hk2 = h_v
 	ok("a frag blast passes through the phased: no harm, not thrown", hp(sk) == hk and not hk2.is_empty() and float(hk2["thrown"]) == 0.0,
 		"%.1f hp lost, %s" % [hk - hp(sk), str(hk2.get("thrown"))])
+	# a frag mine where a raider walks: it goes off under him, and the fight's hazards keep the clock
+	sk.status.clear()
+	var r3: Node3D = null
+	for f_v: Variant in combat.get("fighters") as Array:
+		if not ((f_v as Dictionary)["ai"] as KCombatAI).out:
+			r3 = (f_v as Dictionary)["member"]
+	if r3 != null:
+		var hz2 := combat.get("hazards") as KHazardSet
+		var spot: Vector3 = (r3.call("feet") as Vector3)
+		var booms: Array = []
+		hz2.detonated.connect(func(_r: Dictionary, _a: Vector3, load: String, _l: Dictionary): booms.append(load))
+		hz2.lay_mine("frag", spot)
+		var st3 := (combat.call("fighter", r3) as Dictionary)["stats"] as KCombatStats
+		var h3 := hp(st3)
+		run(0.1)
+		ok("a frag mine goes off under the one standing on it, and hurts him", booms == ["frag"] and hp(st3) < h3 - 5.0, "%s, %.0f hp lost" % [str(booms), h3 - hp(st3)])
+	else:
+		ok("somebody left standing for the mine", false)
 	_end()
 	return true
 

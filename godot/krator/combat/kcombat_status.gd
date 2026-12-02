@@ -70,6 +70,7 @@ var fall_from := 0.0                  # how high it was when a lift let go (the 
 var shield := 0.0                     # 0..1: how much of a radiation or taint dose its gear keeps out
 var is_machine := false               # a machine (EMP reaches it whole)
 var prosthetics := 0                  # prosthetic limbs (EMP reaches those)
+var field_time := 1.0                 # a time field it stands in (KHazardSet.time_scale): its clock runs at this
 
 
 func level(effect: String) -> float:
@@ -165,7 +166,7 @@ func time_scale() -> float:
 		var ts := float(DEFS[e].get("time", 1.0))
 		if ts != 1.0 and has(e):
 			s *= lerpf(1.0, ts, clampf(level(e), 0.0, 1.0))
-	return clampf(s, 0.02, 4.0)
+	return clampf(s * field_time, 0.0001, 4.0)
 
 
 func poise_regen_mult() -> float:

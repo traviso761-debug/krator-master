@@ -37,8 +37,19 @@ var links: KCombatLinks = null
 var director: KCombatDirector = null
 var audio: KCombatAudio = null
 var fx: KCombatFx = null
-var hazard_fires: Array = []       # [{at, radius, until, dose}] ground left burning by an incendiary blast
+var hazards: KHazardSet = null     # the place's hazards (core/hazard's port): what the fighters stand in, mines, what blasts leave
+var exposures: Dictionary = {}     # member -> KHazardExposure
 var _clock := 0.0
+
+## what each mine load does to bodies besides its doses (KHazard.MINES): hp at the core, of which kind, thrown how hard
+const BLASTS := {
+	"frag": {"damage": 40.0, "type": "pierce", "knock": 7.0},
+	"incendiary": {"damage": 30.0, "type": "fire", "knock": 8.0},
+	"cryo": {"damage": 8.0, "type": "cold", "knock": 3.0},
+	"emp": {"damage": 0.0, "type": "shock", "knock": 0.0},
+	"stun": {"damage": 4.0, "type": "shock", "knock": 2.5},
+	"gas": {"damage": 0.0, "type": "toxic", "knock": 0.0},
+}
 var fighters: Array = []         # [{member, brain, stats, ai, side, down_t}]
 var foes: Array = []             # the members that are not the party's: what a look or a click can be on
 var bodies: Array = []           # the bodies stepped here (the party steps its own members)
@@ -64,6 +75,18 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 		fx = KCombatFx.new()
 		fx.name = "Fx"
 		add_child(fx)
+	use_hazards(KHazardSet.new())
+
+
+## the hazards the fight stands among (a place's KHazardSet: KHazardSet.from_import of a world's Hazards node, or its own)
+func use_hazards(hz: KHazardSet) -> void:
+	if hazards != null and hazards.detonated.is_connected(_on_detonated):
+		hazards.detonated.disconnect(_on_detonated)
+	hazards = hz
+	if hz.get_parent() == null:
+		hz.name = "Hazards"
+		add_child(hz)
+	hz.detonated.connect(_on_detonated)
 
 
 # ---------------------------------------------------------------------------
@@ -189,6 +212,7 @@ func discharge(m: Node3D) -> void:
 		m.set("pace", 1.0)                 # (its statuses were the fight's)
 	if fx != null:
 		fx.untrack(m)
+	exposures.erase(m)
 
 
 ## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
@@ -560,13 +584,41 @@ func afflict(m: Node3D, effect: String, amount: float) -> float:
 	return 0.0 if f.is_empty() else (f["stats"] as KCombatStats).status.apply(effect, amount)
 
 
-## an incendiary explosion at `at`: fire damage, burning by the falloff, the near thrown down and the far staggered,
-## and the ground left burning for `fire_s` (whoever stands in it burns). Returns the director's hits
-func incendiary(at: Vector3, radius: float = 4.5, damage: float = 34.0, knockback: float = 8.0, fire_s: float = 6.0) -> Array:
-	var hits: Array = director.explode(at, radius, damage, "fire", knockback, {"burning": 1.0})
-	hazard_fires.append({"at": at, "radius": radius * 0.45, "until": _clock + fire_s, "dose": 6.0})
+## an incendiary explosion at `at` (a grenade, a mine shot where it lies): fire, burning by the falloff, the near thrown
+## down and the far staggered, and the ground left burning (KHazard.MINES.incendiary leaves heat for 30 s). Returns the hits
+func incendiary(at: Vector3) -> Array:
+	return explode_load("incendiary", at)
+
+
+## a mine load's blast at `at` now: laid and set off at once (KHazardSet.detonate), so it leaves what that load leaves
+func explode_load(load: String, at: Vector3) -> Array:
+	var rec := hazards.lay_mine(load, at, {"exposed": true})
+	_last_hits = []
+	hazards.detonate(rec)
+	return _last_hits
+
+
+var _last_hits: Array = []
+
+
+## a mine went off (stepped on, shot, or explode_load): the director's blast for the hurt and the throw, then each body in
+## reach takes the load's doses by the falloff (burning, frost, a shock, gas, EMP)
+func _on_detonated(rec: Dictionary, at: Vector3, load: String, left: Dictionary) -> void:
+	var B: Dictionary = BLASTS.get(load, BLASTS["frag"])
+	var radius := float(KHazard.of(rec)["mine"]["blast"])
+	var hits: Array = director.explode(at, radius, float(B["damage"]), String(B["type"]), float(B["knock"]), {})
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		if (f["ai"] as KCombatAI).out:
+			continue
+		var bl := KHazard.blast(rec, ((f["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 0.5, 0.0))
+		if bl.is_empty():
+			continue
+		var D: Dictionary = (bl["doses"] as Dictionary).duplicate()
+		D.erase("damage")                      # (the director's blast dealt the hurt)
+		KHazardExposure.apply_blast(f["stats"] as KCombatStats, D)
 	if fx != null:
-		fx.blast(at, radius, fire_s)
+		fx.blast(at, radius, float(KHazard.of(left).get("until", hazards.t)) - hazards.t if not left.is_empty() else 0.4, load)
 	if audio != null:
 		audio.play_cue("energy_burst_boom", at)
 	for h_v: Variant in hits:
@@ -577,26 +629,26 @@ func incendiary(at: Vector3, radius: float = 4.5, damage: float = 34.0, knockbac
 			m.call("stop")
 			if (f["stats"] as KCombatStats).is_incapacitated():
 				_down(f, {}, "chest")
+	_last_hits = hits
 	said.emit("An explosion: %d caught in it" % hits.size())
-	return hits
 
 
 func _step_status(dt: float) -> void:
-	# ground left burning
-	for i in range(hazard_fires.size() - 1, -1, -1):
-		if _clock > float(hazard_fires[i]["until"]):
-			hazard_fires.remove_at(i)
+	hazards.step(dt)
 	for f_v: Variant in fighters:
 		var f: Dictionary = f_v
 		var m := f["member"] as Node3D
 		var st := f["stats"] as KCombatStats
 		if (f["ai"] as KCombatAI).out:
 			continue
-		for hf: Variant in hazard_fires:
-			var p: Vector3 = m.position
-			var at: Vector3 = (hf as Dictionary)["at"]
-			if Vector2(p.x - at.x, p.z - at.z).length() < float((hf as Dictionary)["radius"]):
-				st.status.dose("burn", float((hf as Dictionary)["dose"]), dt)
+		# what it stands in (heat, gas, a time field ...), and what it steps on (a trap, a mine)
+		var feet: Vector3 = m.call("feet")
+		var ex: KHazardExposure = exposures.get(m)
+		if ex == null:
+			ex = KHazardExposure.new()
+			exposures[m] = ex
+		ex.step(hazards, feet, dt, st)
+		hazards.step_on(feet)
 		# how fast it walks: its statuses and stance (a cart or a load set their own pace)
 		if not bool(m.get("carry_clip")) and not bool(m.get("pull_clip")):
 			m.set("pace", (f["brain"] as KCombatBrain).stance_move_speed_mult())

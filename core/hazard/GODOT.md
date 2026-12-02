@@ -2,7 +2,14 @@
 
 What the port does with the hazard records (`README.md` here; `GODOT-PLAN.md` Phase 2, the registry; `biomes/HAZARD-RESEARCH.md`).
 Built so far (2026-10-26): the export's own `hazards` section and the importer's Area3Ds (`KratorWorld.hazards`,
-`godot/krator/world_import.gd`; `godot/tests/export/lod_test.gd`). Not yet: `KHazard`, navigation, status, the overlay.
+`godot/krator/world_import.gd`; `godot/tests/export/lod_test.gd`). 2026-12-02: `KHazard` (`godot/krator/hazard/khazard.gd`:
+make, shape, inside, beyond, the clock and `phase`, state with triggers, mines and `until`, radiant, soak, doses, time,
+MINES, blast, leaves), `KHazardSet` (the live records with their Area3Ds, `step_on` for triggers and mines, what a mine
+leaves, the overlay; `from_import` takes the importer's Hazards node) and `KHazardExposure` (a walker's soak and doses fed
+to the combat statuses, `godot/krator/combat/kcombat_status.gd`). `godot/tests/hazard/khazard_test.gd` checks it against
+`golden.json`, the page's KHAZ sampled by `make_golden.js`. Not yet: the named stateFns (`KTRAPS.state`, `KFIRE.run`,
+`KORONA.pitState`, the tunnels'), ambient fields, `move` drift, crusts, navigation regions, taboos. The port also carries
+the Ancient's Valley kinds (rad, gravity, lift, phase, taint, emp), which the page's VOCAB does not have yet.
 
 ## The data
 

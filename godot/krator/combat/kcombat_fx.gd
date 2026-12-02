@@ -146,7 +146,8 @@ func step(dt: float) -> void:
 		var r := float(b["radius"])
 		var grow := clampf(tt / 0.35, 0.0, 1.0)
 		ball.scale = Vector3.ONE * lerpf(0.2, r * 0.42, sqrt(grow))
-		(ball.material_override as StandardMaterial3D).albedo_color = Color(1.0, lerpf(0.7, 0.22, grow), lerpf(0.3, 0.02, grow), clampf(1.0 - tt / 0.8, 0.0, 1.0))
+		var tint: Color = b["tint"]
+		(ball.material_override as StandardMaterial3D).albedo_color = Color(tint.lerp(Color(1.0, 0.9, 0.7), 1.0 - grow), clampf(1.0 - tt / 0.8, 0.0, 1.0))
 		ball.visible = tt < 0.9
 		(b["light"] as OmniLight3D).light_energy = 16.0 * clampf(1.0 - tt / 0.6, 0.0, 1.0) + 2.0 * clampf(1.0 - tt / float(b["fire_t"]), 0.0, 1.0)
 		if tt > float(b["fire_t"]):
@@ -154,8 +155,17 @@ func step(dt: float) -> void:
 			_blasts.remove_at(i)
 
 
-## a blast's look at `at`: a flash, a fireball, smoke and embers, fire left on the ground for `fire_s`
-func blast(at: Vector3, radius: float, fire_s: float = 6.0) -> void:
+## a blast's tint by its load (KHazard.MINES): fire's orange, frost's blue, an EMP's white-blue, gas's yellow-green
+const BLAST_TINT := {
+	"incendiary": Color(1.0, 0.45, 0.1), "frag": Color(1.0, 0.75, 0.45), "cryo": Color(0.55, 0.85, 1.0),
+	"emp": Color(0.55, 0.75, 1.0), "stun": Color(0.85, 0.9, 1.0), "gas": Color(0.75, 0.85, 0.25),
+}
+
+
+## a blast's look at `at`: a flash, a fireball, smoke and embers, and what it leaves on the ground for `fire_s`
+func blast(at: Vector3, radius: float, fire_s: float = 6.0, load: String = "incendiary") -> void:
+	var tint: Color = BLAST_TINT.get(load, BLAST_TINT["frag"])
+	fire_s = maxf(fire_s, 1.0)
 	var n := Node3D.new()
 	add_child(n)
 	n.global_position = at
@@ -174,12 +184,12 @@ func blast(at: Vector3, radius: float, fire_s: float = 6.0) -> void:
 	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(ball)
 	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.55, 0.2)
+	l.light_color = tint
 	l.omni_range = radius * 3.0
 	l.position = Vector3(0.0, 1.2, 0.0)
 	l.shadow_enabled = true
 	n.add_child(l)
-	var embers := _particles({"colour": Color(1.0, 0.5, 0.1), "amount": 160, "speed": 7.0, "size": 0.06, "up": -5.0, "life": 1.4, "light": 0.0})
+	var embers := _particles({"colour": tint, "amount": 160, "speed": 7.0, "size": 0.06, "up": -5.0, "life": 1.4, "light": 0.0})
 	embers.one_shot = true
 	embers.explosiveness = 0.95
 	embers.spread = 180.0
@@ -196,8 +206,9 @@ func blast(at: Vector3, radius: float, fire_s: float = 6.0) -> void:
 	smoke.color_ramp = null
 	smoke.emission_box_extents = Vector3(radius * 0.3, 0.3, radius * 0.3)
 	n.add_child(smoke)
-	var ground := _particles({"colour": Color(1.0, 0.3, 0.04), "amount": 140, "speed": 1.4, "size": 0.14, "up": 2.0, "life": 0.6, "light": 0.0})
+	var ground := _particles({"colour": tint.darkened(0.2) if load != "incendiary" else Color(1.0, 0.3, 0.04), "amount": 140, "speed": 1.4, "size": 0.14, "up": 2.0, "life": 0.6, "light": 0.0})
 	ground.emission_box_extents = Vector3(radius * 0.35, 0.05, radius * 0.35)
 	ground.position = Vector3(0.0, 0.05, 0.0)
 	n.add_child(ground)
-	_blasts.append({"node": n, "ball": ball, "light": l, "t": 0.0, "radius": radius, "fire_t": fire_s})
+	ground.emitting = load in ["incendiary", "gas", "cryo"]
+	_blasts.append({"node": n, "ball": ball, "light": l, "t": 0.0, "radius": radius, "fire_t": fire_s, "tint": tint})

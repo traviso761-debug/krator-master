@@ -1,0 +1,33 @@
+// node godot/tests/hazard/make_golden.js -- the page's KHAZ on a few records, sampled for the Godot port
+// (godot/krator/hazard/khazard.gd; khazard_test.gd reads golden.json and must agree)
+'use strict';
+const fs=require('fs'),path=require('path');
+const C=p=>path.join(__dirname,'..','..','..','core',p);
+require(C('rand/08-core-rand.js'));
+const KT=require(C('tags/50-core-tags.js'));require(C('tags/52-core-tags-vocab.js'));
+eval(fs.readFileSync(C('biome/37-core-traps.js'),'utf8'));
+eval(fs.readFileSync(C('hazard/20-core-hazard.js'),'utf8'));
+const H=globalThis.KHAZ;
+const T=KT.create({build:'hz-golden'});
+T.add({'class':'feature',kind:'pool',name:'An acid pool',at:[10,0,0],r:5,h:2,tags:{hazard:{kind:'acid'}}});
+T.add({'class':'feature',kind:'vent',name:'A fumarole',at:[-20,0,0],r:4,h:6,tags:{hazard:{kind:'heat',falloff:'linear',cycle:{period:60,warn:5,ramp:2,on:10,after:6}}}});
+T.add({'class':'feature',kind:'geyser',name:'A geyser',at:[-40,0,5],r:3,h:8,tags:{hazard:{kind:'heat',dose:4,cycle:{period:90,warn:3,ramp:1.5,on:12,after:20,offset:17,base:.1}}}});
+T.add({'class':'feature',kind:'crack',name:'A crack',at:[0,0,40],ry:Math.PI/3,size:[2,30,8],tags:{hazard:{kind:'cold'}}});
+T.add({'class':'feature',kind:'marsh',name:'Acid marsh',at:[0,0,-60],tags:{hazard:{kind:'poison',shape:{type:'poly',pts:[[-10,-10],[10,-10],[12,8],[-10,10]],h:3,edge:4}}}});
+T.add({'class':'feature',kind:'lava',name:'Lava',at:[60,0,0],r:6,h:1,tags:{hazard:{kind:'lava'}}});
+T.add({'class':'feature',kind:'gas',name:'Gas cloud',at:[30,2,30],tags:{hazard:{kind:'gas',shape:{type:'sphere',r:5}}}});
+T.add({'class':'feature',kind:'luck',name:'Bad ground',at:[-30,0,-30],r:8,h:4,tags:{hazard:{kind:'luck'}}});
+T.add({'class':'feature',kind:'seal',name:'A seal',at:[0,0,80],r:6,h:4,tags:{hazard:{kind:'time',time:{scale:.001}}}});
+T.add({'class':'feature',kind:'trap',name:'A trap',at:[15,0,-15],r:1,h:1,tags:{hazard:{kind:'trap',effects:[{effect:'shock',dose:10},{effect:'paralysis',dose:4}]}}});
+const ex=H.export(T);
+const pts=[[10,1,0],[12,1,1],[14.9,1,0],[-20,1,0],[-18,1,1],[-40,1,5],[-38,1,6],[0,1,40],[3,1,44],[-6,1,55],[0,1,-60],[8,1,-52],[11,1,5],
+  [60,.5,0],[65,.5,1],[70,.5,0],[67,3,0],[30,2,30],[32,4,31],[-30,1,-30],[0,1,80],[3,1,82],[15,.5,-15]];
+const ts=[0,3.5,11,20,33.3,47,59.9,61,77,95,140.25];
+const samples=[];
+ex.records.forEach(function(r){var rec=T.get(r.id);
+  ts.forEach(function(t){var s=H.state(rec,t);samples.push({id:r.id,t:t,state:s.state,k:s.k});});
+  pts.forEach(function(p){samples.push({id:r.id,p:p,inside:H.inside(rec,p[0],p[2],p[1]),beyond:H.beyond(rec,p[0],p[2],p[1]),
+    doses:ts.slice(0,4).map(function(t){return H.doses(rec,p[0],p[2],t,p[1],12);}),time:H.time?H.time(rec,p[0],p[2],0,p[1]):null});});});
+const phases=['a','vent-1','geyser','hz-golden:12','\u00e9t\u00e9'].map(function(id){return {id:id,ph:globalThis.KTRAPS.phase(id)};});
+fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases})+'\n');
+console.log('golden.json: '+ex.records.length+' records, '+samples.length+' samples');
