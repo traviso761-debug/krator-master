@@ -65,6 +65,8 @@ var _cli_idle_clip: String = ""
 var _cli_face_cam: bool = false
 var _cli_no_headgear: bool = false
 var _cli_open_presets: bool = false
+var _cli_tab: int = -1
+var _cli_outfit: Dictionary = {}
 var _shot_path: String = ""
 var _shot_frames: int = 0
 
@@ -119,6 +121,8 @@ var _skin_swatches_flow: HFlowContainer = null
 var _skin_picker: ColorPickerButton = null
 var _hair_opt: OptionButton = null
 var _hair_cover_hint: Label = null
+var _outfit_opts: Dictionary = {}          # slot -> OptionButton (the Outfit tab); each item's metadata is a piece id, "" or "-"
+var _headgear_btn: Button = null           # the top bar's head & face gear switch (G): on every screen
 var _hair_swatches_flow: HFlowContainer = null
 var _hair_picker: ColorPickerButton = null
 var _beard_section: VBoxContainer = null
@@ -159,12 +163,16 @@ func _ready() -> void:
 		current_preset["idle_clip"] = _cli_idle_clip
 	if _cli_no_headgear:
 		current_preset["show_headgear"] = false
+	if not _cli_outfit.is_empty():
+		current_preset["outfit"] = _cli_outfit.duplicate()
 	current_preset = PlayerAvatar.sanitize_preset(current_preset)
 
 	_rebuild_figure_and_controls(true)
 	_refresh_preset_dropdown()
 	if _cli_open_presets or bool(KratorGalleryNav.pending_entry.get("open_presets", false)):
 		toggle_preset_screen(true)
+	if _cli_tab >= 0:
+		_select_tab(_cli_tab)
 	if _cli_face_cam:
 		_set_camera_framing(true, true)
 	else:
@@ -194,6 +202,13 @@ func _parse_cli_args() -> void:
 			_cli_no_headgear = true
 		elif a == "--open-presets":
 			_cli_open_presets = true
+		elif a.begins_with("--tab="):
+			_cli_tab = int(a.trim_prefix("--tab="))
+		elif a.begins_with("--outfit="):
+			# slot:id,slot:id (a shot of a character dressed from the Outfit tab)
+			for pair in a.trim_prefix("--outfit=").split(","):
+				if pair.contains(":"):
+					_cli_outfit[pair.get_slice(":", 0)] = pair.get_slice(":", 1)
 
 
 # ---------------------------------------------------------------------------
@@ -501,6 +516,13 @@ func _build_ui() -> void:
 	)
 	btn_gal.pressed.connect(func(): KratorGalleryNav.return_to_gallery(get_tree()))
 	top_h.add_child(btn_gal)
+	_headgear_btn = KratorHostUI._make_btn("Head & Face Gear (G)", "Show or hide what is worn on the head and over the face (G)", true)
+	_headgear_btn.focus_mode = Control.FOCUS_NONE
+	_headgear_btn.toggled.connect(func(on: bool):
+		if _syncing_ui:
+			return
+		_set_headgear(on))
+	top_h.add_child(_headgear_btn)
 
 	var ttl := Label.new()
 	ttl.text = "KRATOR CHARACTER CREATOR"
@@ -730,10 +752,7 @@ func _build_ui() -> void:
 	_headgear_chk.toggled.connect(func(on: bool):
 		if _syncing_ui:
 			return
-		current_preset["show_headgear"] = on
-		_mark_modified()
-		_queue_apply()
-		_update_hair_cover_hint()
+		_set_headgear(on)
 	)
 	cv.add_child(_headgear_chk)
 
@@ -847,7 +866,7 @@ func _build_ui() -> void:
 	var tab_bar := HBoxContainer.new()
 	tab_bar.add_theme_constant_override("separation", 4)
 	rv.add_child(tab_bar)
-	var tab_titles := ["Presets", "Body", "Face", "Hair & Colors"]
+	var tab_titles := ["Presets", "Body", "Face", "Hair & Colors", "Outfit"]
 	for ti in tab_titles.size():
 		var idx_t: int = ti
 		var tb := KratorHostUI._make_btn(tab_titles[ti], "Open %s tab" % tab_titles[ti], true)
@@ -1118,6 +1137,52 @@ func _build_ui() -> void:
 	_eye_swatches_flow.add_theme_constant_override("v_separation", 5)
 	vb_col.add_child(_eye_swatches_flow)
 
+	# --- TAB 4: Outfit, slot by slot (the people's own, another people's, or a piece in no outfit) ---
+	var page_outfit := ScrollContainer.new()
+	page_outfit.visible = false
+	page_outfit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_outfit.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rv.add_child(page_outfit)
+	_tab_pages.append(page_outfit)
+	var vb_out := VBoxContainer.new()
+	vb_out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb_out.add_theme_constant_override("separation", 8)
+	page_outfit.add_child(vb_out)
+	vb_out.add_child(_section_hdr("OUTFIT, SLOT BY SLOT"))
+	var out_note := Label.new()
+	out_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	out_note.add_theme_font_size_override("font_size", 11)
+	out_note.add_theme_color_override("font_color", MUTED)
+	out_note.text = "Each slot: their people's own, nothing, a piece of their people's, another people's, or an orphan (a piece no people's outfit uses)."
+	vb_out.add_child(out_note)
+	for sl_o: String in PlayerAvatar.OUTFIT_SLOTS:
+		var row_o := HBoxContainer.new()
+		row_o.add_theme_constant_override("separation", 6)
+		vb_out.add_child(row_o)
+		var lbl_o := Label.new()
+		lbl_o.text = sl_o.capitalize()
+		lbl_o.custom_minimum_size = Vector2(64.0, 0.0)
+		lbl_o.add_theme_font_size_override("font_size", 12)
+		lbl_o.add_theme_color_override("font_color", INK)
+		row_o.add_child(lbl_o)
+		var ob_o := OptionButton.new()
+		ob_o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob_o.focus_mode = Control.FOCUS_NONE
+		ob_o.fit_to_longest_item = false
+		ob_o.clip_text = true
+		ob_o.add_theme_font_size_override("font_size", 12)
+		var slot_c: String = sl_o
+		ob_o.item_selected.connect(func(i: int): _on_outfit_pick(slot_c, i))
+		row_o.add_child(ob_o)
+		_outfit_opts[sl_o] = ob_o
+	var b_out_reset := KratorHostUI._make_btn("Their people's outfit again", "Clear every slot's choice")
+	b_out_reset.pressed.connect(func():
+		current_preset.erase("outfit")
+		_mark_modified()
+		_fill_outfit_options()
+		_queue_apply())
+	vb_out.add_child(b_out_reset)
+
 	# ===================== 4. FULL-SCREEN CHARACTER PRESET SCREEN MODAL =====================
 	preset_screen_modal = PanelContainer.new()
 	preset_screen_modal.visible = false
@@ -1319,7 +1384,11 @@ func _rebuild_figure_and_controls(force_new_body: bool = false) -> void:
 				if fig.get_parent() == figure_pivot:
 					figure_pivot.remove_child(fig)
 				fig.queue_free()
-			fig = KratorSimCrowd.create_cached_figure(want_body)
+			# a full figure, with its pieces' blend shapes: the crowd's cached figure (crowd_lite) builds its meshes without
+			# them and leaves the morphs out, so no body, face or ancestry slider did anything
+			fig = KCharFigure.new()
+			fig.load_body(KratorSimCrowd.CHAR_DIR, want_body)
+			fig.eye_window = true            # a head piece that hangs over the eyes leaves them clear (the Dasri drover's keffiyeh)
 			fig.name = "CreatorFigure"
 			fig.cloth = true
 			figure_pivot.add_child(fig)
@@ -1529,7 +1598,80 @@ func _sync_controls_from_preset() -> void:
 
 	_update_hair_cover_hint()
 	_refresh_active_badge()
+	if _headgear_btn != null:
+		_headgear_btn.set_pressed_no_signal(bool(current_preset.get("show_headgear", true)))
+	_fill_outfit_options()
 	_syncing_ui = false
+
+
+## head and face gear shown or not (the top bar's switch, the culture card's box and G all come here)
+func _set_headgear(on: bool) -> void:
+	current_preset["show_headgear"] = on
+	_syncing_ui = true
+	if _headgear_chk != null:
+		_headgear_chk.set_pressed_no_signal(on)
+	if _headgear_btn != null:
+		_headgear_btn.set_pressed_no_signal(on)
+	_syncing_ui = false
+	_mark_modified()
+	_queue_apply()
+	_update_hair_cover_hint()
+	_set_status("Head & face gear %s." % ("shown" if on else "hidden"))
+
+
+## the Outfit tab's lists for this body and people, each set to the character's choice
+func _fill_outfit_options() -> void:
+	if _outfit_opts.is_empty():
+		return
+	var was_sync := _syncing_ui
+	_syncing_ui = true
+	var body_id := "mpfb_female" if String(current_preset.get("gender", "male")) == "female" else "mpfb_male"
+	var cid := String(current_preset.get("culture", "jimjam"))
+	var cmeta := PlayerAvatar.get_culture_meta(cid)
+	var chosen: Dictionary = current_preset.get("outfit", {}) if current_preset.get("outfit") is Dictionary else {}
+	for sl: String in _outfit_opts:
+		var ob := _outfit_opts[sl] as OptionButton
+		ob.clear()
+		ob.add_item("Their people's own")
+		ob.set_item_metadata(0, "")
+		ob.add_item("Nothing")
+		ob.set_item_metadata(1, "-")
+		var groups: Dictionary = PlayerAvatar.outfit_choices(body_id, cid, sl)
+		for g: Array in [["own", "%s's" % String(cmeta.get("label", cid)).split("(")[0].strip_edges()], ["others", "Other peoples'"], ["orphaned", "Orphaned (in no outfit)"]]:
+			var lst: Array = groups.get(g[0], [])
+			if lst.is_empty():
+				continue
+			ob.add_separator("%s (%d)" % [String(g[1]), lst.size()])
+			for it: Array in lst:
+				ob.add_item(String(it[0]))
+				ob.set_item_metadata(ob.item_count - 1, String(it[1]))
+		var want := String(chosen.get(sl, ""))
+		var sel := 0
+		for i in ob.item_count:
+			if not ob.is_item_separator(i) and String(ob.get_item_metadata(i)) == want:
+				sel = i
+				break
+		ob.select(sel)
+	_syncing_ui = was_sync
+
+
+func _on_outfit_pick(slot: String, idx: int) -> void:
+	if _syncing_ui:
+		return
+	var ob := _outfit_opts[slot] as OptionButton
+	var id := String(ob.get_item_metadata(idx))
+	var o: Dictionary = current_preset.get("outfit", {}) if current_preset.get("outfit") is Dictionary else {}
+	if id == "":
+		o.erase(slot)
+	else:
+		o[slot] = id
+	if o.is_empty():
+		current_preset.erase("outfit")
+	else:
+		current_preset["outfit"] = o
+	_mark_modified()
+	_queue_apply()
+	_set_status("%s: %s" % [slot.capitalize(), ob.get_item_text(idx)])
 
 
 func _update_hair_cover_hint() -> void:
@@ -2081,6 +2223,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if fo_k is LineEdit:
 			return
 		match ke.keycode:
+			KEY_G:
+				_set_headgear(not bool(current_preset.get("show_headgear", true)))
 			KEY_P:
 				toggle_preset_screen()
 			KEY_R:

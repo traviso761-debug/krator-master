@@ -698,7 +698,9 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 	},
 ]
 
+const OUTFIT_SLOTS := ["head", "torso", "gloves", "legs", "feet", "back"]
 static var _peoples_cache: Dictionary = {}
+static var _outfit_ids_cache: Dictionary = {}
 static var _kit_cache: Dictionary = {}
 static var _thumb_tex_cache: Dictionary = {}
 static var _store_path_override: String = ""
@@ -1135,6 +1137,15 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 	}
 	if not hold_clean.is_empty():
 		out_dict["hold"] = hold_clean
+	# clothes chosen in the creator's outfit tab, slot by slot: a piece's id, or "-" for nothing worn there
+	var outfit_in: Dictionary = raw.get("outfit", {}) if raw.get("outfit") is Dictionary else {}
+	var outfit_clean := {}
+	for sl_o in OUTFIT_SLOTS:
+		var v_o: String = String(outfit_in.get(sl_o, "")).strip_edges()
+		if v_o != "":
+			outfit_clean[sl_o] = v_o
+	if not outfit_clean.is_empty():
+		out_dict["outfit"] = outfit_clean
 	return out_dict
 
 
@@ -1455,9 +1466,82 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 			valid_morphs[mks] = clampf(float(src_morph[mk]), -1.0, 1.0)
 	rec["morph"] = valid_morphs
 
+	# the creator's outfit choices over the people's own: a piece of this body's kit for that slot (its model there), or
+	# nothing; then, with head gear hidden, the head and any other piece over the face come off
+	var p_out: Dictionary = p.get("outfit", {}) if p.get("outfit") is Dictionary else {}
+	for sl_o in p_out:
+		var want_o := String(p_out[sl_o])
+		if want_o == "-":
+			rec["armour"][sl_o] = null
+			continue
+		for it_o in kit.get("items", []):
+			var io: Dictionary = it_o
+			if String(io.get("id", "")) == want_o and String(io.get("slot", "")) == String(sl_o):
+				if FileAccess.file_exists("%s/%s" % [CHAR_DIR, String(io.get("glb", ""))]):
+					rec["armour"][sl_o] = want_o
+				break
+	if not show_hat:
+		rec["armour"]["head"] = null
+		for sl_f in (rec["armour"] as Dictionary).keys():
+			var worn_f = rec["armour"][sl_f]
+			if worn_f == null:
+				continue
+			for it_f in kit.get("items", []):
+				if String((it_f as Dictionary).get("id", "")) == String(worn_f):
+					if bool((it_f as Dictionary).get("covers_face", false)):
+						rec["armour"][sl_f] = null
+					break
+
 	var p_hold: Dictionary = p.get("hold", {}) if p.get("hold") is Dictionary else {}
 	rec["hold"] = sanitize_hold_props(p_hold)
 	return rec
+
+
+## every piece any people's outfit names (all sexes, all tiers): a piece of the kit in none of them is an orphan
+static func outfit_piece_ids() -> Dictionary:
+	if not _outfit_ids_cache.is_empty():
+		return _outfit_ids_cache
+	_ensure_peoples()
+	for cid in _peoples_cache:
+		var pd: Dictionary = _peoples_cache[cid]
+		var outs: Variant = pd.get("outfits", {})
+		if not (outs is Dictionary):
+			continue
+		for sex in (outs as Dictionary):
+			var tiers: Variant = (outs as Dictionary)[sex]
+			if not (tiers is Dictionary):
+				continue
+			for tier in (tiers as Dictionary):
+				var o: Variant = (tiers as Dictionary)[tier]
+				if not (o is Dictionary):
+					continue
+				for sl in (o as Dictionary):
+					var v: Variant = (o as Dictionary)[sl]
+					if v is String:
+						_outfit_ids_cache[String(v)] = true
+	return _outfit_ids_cache
+
+
+## what can be worn in a slot by this body, in three groups: [label, id] for this people's pieces, other peoples', and
+## the orphans (in no people's outfit); each a piece whose model is there
+static func outfit_choices(body_id: String, culture_id: String, slot: String) -> Dictionary:
+	var kit := get_kit_dict(body_id)
+	var named := outfit_piece_ids()
+	var out := {"own": [], "others": [], "orphaned": []}
+	for it_v in kit.get("items", []):
+		var it: Dictionary = it_v
+		if String(it.get("slot", "")) != slot or String(it.get("glb", "")) == "":
+			continue
+		if not FileAccess.file_exists("%s/%s" % [CHAR_DIR, String(it["glb"])]):
+			continue
+		var id := String(it["id"])
+		var label := String(it.get("name", id))
+		var cult := String(it.get("culture", ""))
+		var grp := "orphaned" if not named.has(id) else ("own" if cult == culture_id else "others")
+		(out[grp] as Array).append([label, id])
+	for g in out:
+		(out[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return String(a[0]) < String(b[0]))
+	return out
 
 
 static func spawn_figure_from_preset(preset: Dictionary = {}, start_in_a_pose: bool = false, equip_held_props: bool = true) -> KCharFigure:
@@ -1467,9 +1551,18 @@ static func spawn_figure_from_preset(preset: Dictionary = {}, start_in_a_pose: b
 	var body_id := "mpfb_female" if String(p.get("gender", "male")) == "female" else "mpfb_male"
 	if not ALLOWED_BODIES.has(body_id):
 		body_id = "mpfb_male"
-	var fig := KratorSimCrowd.create_cached_figure(body_id)
+	# a character made in the creator (or any preset with morphs of its own) is a full figure, with its pieces' blend
+	# shapes: the crowd's cached figure leaves the morphs and the ancestry out, and would draw it as the base body
+	var full: bool = String(p.get("preset_kind", "")) == "custom" or not (p.get("morph", {}) as Dictionary).is_empty()
+	var fig: KCharFigure = null
+	if full:
+		fig = KCharFigure.new()
+		fig.load_body(CHAR_DIR, body_id)
+	else:
+		fig = KratorSimCrowd.create_cached_figure(body_id)
 	if fig == null:
 		return null
+	fig.eye_window = true                 # a head piece that hangs over the eyes leaves them clear
 	var rec := build_kchar_record(p, fig.kit)
 	fig.apply(rec)
 	if equip_held_props and rec.get("hold") is Dictionary and not (rec["hold"] as Dictionary).is_empty():

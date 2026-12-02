@@ -77,6 +77,7 @@ var four_arms := false                   # a mod gives it a second pair of arms 
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
 var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
 
@@ -687,6 +688,7 @@ func apply(rec: Dictionary) -> void:
 			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
+	_clear_eyes()
 	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
@@ -2398,6 +2400,89 @@ func _hands_lean(to_skel: Transform3D) -> void:
 			break
 		_turn(sp, Quaternion(axis, ang))
 		total += ang
+
+
+# ---- the eyes left clear ----
+# A worn head piece (a keffiyeh's front, a litham, a hood's edge) whose cloth hangs in front of the eyes covers them, as
+# the Dasri drover's does: with eye_window on, its triangles just in front of either eye (the eyes from the skeleton's
+# faces record, the figure facing +Z at rest) are left out, as a veil leaves an eye slit. Only the triangle list
+# changes: the vertices, their blend shapes and skin stay, so the piece still morphs. Each piece is cut once (cached).
+const EYE_HALF_W := 0.024
+const EYE_DOWN := 0.015
+const EYE_UP := 0.017
+const EYE_BEHIND := 0.006
+const EYE_AHEAD := 0.07
+static var _eyes_cut := {}               # piece mesh instance id -> its mesh with the window cut, or null (nothing in front)
+
+
+func _clear_eyes() -> void:
+	if not eye_window or _head < 0:
+		return
+	var e: Array = faces.get("eyes", [])
+	if e.size() < 2:
+		return
+	var h0 := skeleton.get_bone_global_rest(_head).origin
+	var eyes: Array = [h0 + Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])), h0 + Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2]))]
+	for id in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi == null or not mi.visible or not mi.has_meta("part") or not (mi.mesh is ArrayMesh):
+			continue
+		var part: Dictionary = mi.get_meta("part")
+		if String(part.get("slot", "")) != "head" or String(part.get("role", "")) != "armour":
+			continue
+		if mi.has_meta("eyes_cut"):
+			continue
+		var key := "%s|%s|%d" % [body, String(id), int(crowd_lite)]
+		if not _eyes_cut.has(key):
+			_eyes_cut[key] = _cut_eye_window(mi.mesh as ArrayMesh, eyes)
+		var cut = _eyes_cut[key]
+		if cut != null:
+			mi.mesh = cut
+		mi.set_meta("eyes_cut", true)
+
+
+static func _in_eye_window(c: Vector3, eyes: Array) -> bool:
+	for ev: Vector3 in eyes:
+		var d := c - ev
+		if absf(d.x) < EYE_HALF_W and d.y > -EYE_DOWN and d.y < EYE_UP and d.z > -EYE_BEHIND and d.z < EYE_AHEAD:
+			return true
+	return false
+
+
+static func _cut_eye_window(mesh: ArrayMesh, eyes: Array) -> Variant:
+	var cut_any := false
+	var surfaces: Array = []
+	for si in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if ix.is_empty():
+			ix.resize(vs.size())
+			for k in vs.size():
+				ix[k] = k
+		var keep := PackedInt32Array()
+		for t in range(0, ix.size() - 2, 3):
+			var c := (vs[ix[t]] + vs[ix[t + 1]] + vs[ix[t + 2]]) / 3.0
+			if _in_eye_window(c, eyes):
+				cut_any = true
+				continue
+			keep.append(ix[t])
+			keep.append(ix[t + 1])
+			keep.append(ix[t + 2])
+		arr[Mesh.ARRAY_INDEX] = keep
+		surfaces.append(arr)
+	if not cut_any:
+		return null
+	var out := ArrayMesh.new()
+	out.blend_shape_mode = mesh.blend_shape_mode
+	for b in mesh.get_blend_shape_count():
+		out.add_blend_shape(mesh.get_blend_shape_name(b))
+	for si2 in surfaces.size():
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(si2), surfaces[si2], mesh.surface_get_blend_shape_arrays(si2), {}, mesh.surface_get_format(si2))
+		out.surface_set_material(si2, mesh.surface_get_material(si2))
+		out.surface_set_name(si2, mesh.surface_get_name(si2))
+	out.custom_aabb = mesh.custom_aabb
+	return out
 
 
 # twin of standUp: a prop with props.json upright (a cup's mouth, a bowl's opening) turns the wrist so that axis points
