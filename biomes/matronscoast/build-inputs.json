@@ -11,6 +11,7 @@
     "biomes/matronscoast/KNOWN_ISSUES.md": "22aa76d36f4aadc50c7cba0412f8ab02f50d28e6d40b5a9d9ec4e2e2190d4c75",
     "biomes/matronscoast/PORT.md": "7cf4900ad1036991a4865c890619c866a3cb7c3b78e52a431d97cfd16136f554",
     "biomes/matronscoast/build.py": "ade27ef8b13af2c4c10c14b759d7ac65d2d7bdabd53242443de52b1c935270e7",
+    "biomes/matronscoast/page-packs.json": "caca9837072f46037d8725ff001668c11f9aff1f75616a4b103a65b9e2335f34",
     "biomes/matronscoast/src/00-head.html": "c0b59b50acbdcdf5920d90945a52d1a3e8a54242907e04559467bbbebe82a225",
     "biomes/matronscoast/src/15-snail-phys.js": "c87954048d210d616b55200fa9fe1f7000f869f3c9cd0499f93cbbb816ce723e",
     "biomes/matronscoast/src/22-snail-crops.js": "222d465437411f4193969d3235e722bd4453eea645be7194919fe20ccf1d3d16",
@@ -33,15 +34,12 @@
     "biomes/matronscoast/src/99-tail.html": "dfa29581341684f741f611c9a3055640e844a59a563e3d1d350318d5813dec76",
     "biomes/matronscoast/stations/skerry/44z-host-site.js": "385e9802740549d3092098658c23defe25eb868338ff9ac5fedb776c5587ee34",
     "biomes/matronscoast/stations/skerry/station.json": "0d6e8f2f832ddc3151e256a44845187d29492994835ab7b89f98724ea9f9f3b7",
-    "biomes/matronscoast/tex/bark.kelp.albedo.webp": "8b8dc6f191a6a885ff7d950befa71741f067e04ee859e075f1bb03bbddd33c21",
     "biomes/matronscoast/tex/bark.nacre.albedo.webp": "bc12b79c25d8803683612170076f437a077bd354eeef45374a133fa88874b516",
     "biomes/matronscoast/tex/bark.palm.albedo.webp": "e1033a1f3b6bce912dbfb1a1c8f9b48d2138f9757206731243cc76820248b948",
-    "biomes/matronscoast/tex/bark.yew.albedo.webp": "e7d95066ed76a4a30046e88a279946bc4565c73ce0372d3d19f51ca731be706b",
     "biomes/matronscoast/tex/fern.albedo.webp": "26407839a4cb72f7ee477379eb0ea0df75f97cbbc89614ca3cd6a971e3ea042b",
     "biomes/matronscoast/tex/ground.coquina.albedo.webp": "6a7c4c0db5a02df7df9214d4f249894a070544ef1491b1c1efab4aa4b0955569",
     "biomes/matronscoast/tex/ground.granite.albedo.webp": "641a03b10e7dbafb1ea0cc4608c624de072718ad6bb0b0fc5cdba67da51b1c98",
     "biomes/matronscoast/tex/ground.mucus.albedo.webp": "db9a2e9b6df39d6d748c4f88659232a2791f860c63e9efbb3e3fdebad14c91b5",
-    "biomes/matronscoast/tex/kelpstub.albedo.webp": "7d47de70b619680090955663d4d286b010a977cbeded059494a7a465176a6ee7",
     "biomes/matronscoast/tex/mineral.opaline.albedo.webp": "b0ef562a090234abdb9e3ab19ee195ef923342f015f828586a9b7865a8e09655",
     "biomes/matronscoast/tex/mineral.opaline.normal.webp": "2dc496effac215a8f9b8971f6967f0e43cf1b2aaede029dbec0cdd4f40b194e3",
     "biomes/matronscoast/tex/mineral.opaline.rough.webp": "eaed5dbc09f38875243936142cb3a5f865eb17709a055149d6505e48a95b659d",
@@ -71,9 +69,6 @@
     "biomes/matronscoast/tex/shell.nacre.albedo.webp": "230936eceaf2d7824f6ebf26065bf888029f3479813fc74976a865590e7ccdb6",
     "biomes/matronscoast/tex/shell.nacre.normal.webp": "3a1cf633b5394e5f4ab790f497eeede78d63fe60d166126bd9ce1cb437466201",
     "biomes/matronscoast/tex/shell.nacre.rough.webp": "ca002243a0ccd4eca86d59b8469ab3485f4156a550f1b0cacaa0c2de20ecb4ff",
-    "biomes/matronscoast/tex/shell.shag.albedo.webp": "64d39fa4ec7181abb1e5ad55cfe40069e9e2846d93b82f2e6ffe926bc2225a96",
-    "biomes/matronscoast/tex/shell.shag.normal.webp": "ed1d11df2994d4c9a63560fe2cda99abe6787ee03d73bc72e22fad2b9f5f28df",
-    "biomes/matronscoast/tex/shell.shag.rough.webp": "61f8cee3a0da46d0c18ff856331ee427eaba3a00e82343c43a9c9a3ff4022d2c",
     "biomes/matronscoast/tex/shell.tower.albedo.webp": "edbe0cea344e0d4483cb726b21da0ae29f57e05c15a5e4d952063f0a5907d7d1",
     "biomes/matronscoast/tex/shell.tower.normal.webp": "8c8b1e0a8edbaf4c4b923127bba6c7abd57b4366d5053834d14d93c70b76ffec",
     "biomes/matronscoast/tex/shell.tower.rough.webp": "e74161f548dd46d8185b5828839c385ddc1329fe78be0eaeba03a8f911517a83",
@@ -87,7 +82,6 @@
     "biomes/matronscoast/tex/works.lime.normal.webp": "a5f9a5090df8db20477970ecd0973ffbc36a9244144a6593c5485f60c6333cf3",
     "biomes/matronscoast/tex/works.lime.rough.webp": "61560cb2200a857817324e95bbd5650f86bdb48f1e5835d7a99f0bbeb06e7c0f",
     "biomes/matronscoast/tex/works.wicker.albedo.webp": "e6f4fdd18875372aaa03c23476bc67d02097227abc93ca83fbfb3a8bafc2b7bb",
-    "biomes/matronscoast/tex/yewfol.albedo.webp": "ba2abeb1223a405906ed96f2181df3c656779e9f042ead2b10bb95c8e986ac45",
     "biomes/shroudhills/src/20-shroudhills-defs.js": "0f676855da97faf165583bc2b9f861c1d39ac9ef459d71d759b8ea79b9dc3712",
     "biomes/shroudhills/src/21-shroudhills-species.js": "cc2ec7f21883d444feefe1d4d9dd8ea9fe344bdd0013d5cb9865d5e687adbe68",
     "biomes/shroudhills/src/30-shroudhills-mats.js": "47d4b70b83ca8273d69d04f31002126e09dd4bd62c85bf83c56178ab57305945",
@@ -97,7 +91,6 @@
     "biomes/shroudhills/tex/bromeliad.albedo.webp": "68e683ede791ba75cdaed44a525eebecc2f695d4081bbb727f316aab065db0e7",
     "biomes/shroudhills/tex/kauri.albedo.webp": "630cf534d54398e450906155eb0a9826f3470820715b307e661b65a1b5c30bbb",
     "biomes/shroudhills/tex/kaurileaf.albedo.webp": "4d5d74c02d3d51d503d5fd3e5fc0f1ba3c91fd8a4cc287d36df22bb05a4715b4",
-    "biomes/shroudhills/tex/koheleaf.albedo.webp": "d8933b1b771f8aeaef54907789ca93076084eedd33b26563ea2e81847acdf98d",
     "biomes/shroudhills/tex/mahogany.albedo.webp": "b542477f61ee70c5b9b83f5a78afea0da0f0a38c5b4a439e58255bef0ee6b19a",
     "biomes/shroudhills/tex/pack.json": "42c27c3fe5023a7f0e979a234635197ea37778ee9b5da87c4cc00ba1fd71c18a",
     "biomes/shroudhills/tex/tank.albedo.webp": "4f25034320ee8bfd18ce336f626d3c52e9de68b91d0fc1627da937f93783c99e",
@@ -205,7 +198,6 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "biomes/matronscoast": "19df30b9340a0b09b6ef6a460631804291e835b041274ffed6db0ae857789e50",
     "biomes/matronscoast/src": "204e66ae9aba42245a36cc96ab881034f5231049b4da1f3483019bcc097b6e37",
     "biomes/matronscoast/stations/skerry": "1e8160c9f3a849bbc442ea36cf8a091726ff4a18a2c2e99d5db785829afc44fd"
    },
@@ -213,14 +205,14 @@
    "outputs": {
     "biomes/matronscoast/dist/matronscoast.html": "cec15f38e12d8b2f47b065ffcf1a60f6df4253ebf2f0e726d2e28743c0a28d55",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
-    "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "d5c590fabb01fd3766d6d1645439e5d6641079f2a3048be825ca189428646e49",
-    "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
+    "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "1afb7e929134810a554247b02b099a408c855424114d58323d2c2e23e0f2c7df",
+    "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "8213612f93536e4c7a3e72c2fac66f4c17d1e433a33ea368220ce73c3db8a35f"
    },
    "outputs_raw": {
     "biomes/matronscoast/dist/matronscoast.html": "cec15f38e12d8b2f47b065ffcf1a60f6df4253ebf2f0e726d2e28743c0a28d55",
     "biomes/matronscoast/dist/matronscoast.tex.farside.js": "e126f6f91dacb45eec4fa8c4343936d4b2efc6f0646ddb03c3cf76b7b4c5a840",
-    "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "d5c590fabb01fd3766d6d1645439e5d6641079f2a3048be825ca189428646e49",
-    "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "3f0239a35b3b13e57ac3fb0cd1c82697e106c5d2f43ad114ba5ed610c778d2a3"
+    "biomes/matronscoast/dist/matronscoast.tex.matronscoast.js": "1afb7e929134810a554247b02b099a408c855424114d58323d2c2e23e0f2c7df",
+    "biomes/matronscoast/dist/matronscoast.tex.shroudhills.js": "8213612f93536e4c7a3e72c2fac66f4c17d1e433a33ea368220ce73c3db8a35f"
    }
   },
   "build.py --station browsewood": {

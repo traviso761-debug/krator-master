@@ -1,0 +1,102 @@
+{
+ "pages": {
+  "biomes/matronscoast/dist/matronscoast.html": {
+   "packs": {
+    "farside": [
+     "coralstem",
+     "heap",
+     "wine0"
+    ],
+    "matronscoast": [
+     "bark.nacre",
+     "bark.palm",
+     "fern",
+     "ground.coquina",
+     "ground.granite",
+     "ground.mucus",
+     "mineral.opaline",
+     "nacrefol",
+     "orchid",
+     "organic.lichen",
+     "organic.pitcher",
+     "palmfrond",
+     "rock.granite",
+     "rock.ironstone",
+     "sedge",
+     "shell.chiton",
+     "shell.lantern",
+     "shell.nacre",
+     "shell.tower",
+     "skin.mollusc",
+     "stone.coquina",
+     "works.lime",
+     "works.wicker"
+    ],
+    "shroudhills": [
+     "amber",
+     "bromeliad",
+     "kauri",
+     "kaurileaf",
+     "mahogany",
+     "tank"
+    ]
+   },
+   "record": {
+    "at": "2026-12-02",
+    "carried": {
+     "farside": 3,
+     "matronscoast": 23,
+     "shroudhills": 7
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "farside": [
+      "coralstem",
+      "heap",
+      "wine0"
+     ],
+     "matronscoast": [
+      "bark.nacre",
+      "bark.palm",
+      "fern",
+      "ground.coquina",
+      "ground.granite",
+      "ground.mucus",
+      "mineral.opaline",
+      "nacrefol",
+      "orchid",
+      "organic.lichen",
+      "organic.pitcher",
+      "palmfrond",
+      "rock.granite",
+      "rock.ironstone",
+      "sedge",
+      "shell.chiton",
+      "shell.lantern",
+      "shell.nacre",
+      "shell.tower",
+      "skin.mollusc",
+      "stone.coquina",
+      "works.lime",
+      "works.wicker"
+     ],
+     "shroudhills": [
+      "amber",
+      "bromeliad",
+      "kauri",
+      "kaurileaf",
+      "mahogany",
+      "tank"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (8GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator biome — Matrons Coast / The Snail Coast (Kande-Sakhil)",
+    "views": 6
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}
