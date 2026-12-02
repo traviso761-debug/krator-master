@@ -16,7 +16,7 @@
 //  14. trigemini_poppy     (0.15-0.35 m Pass-Scree Ice-Poppy rooted in sheltered megabreccia crevices up to +5,850 m)
 //  15. frost_avens         (0.10-0.28 m Polygon-Rim Mountain Avens stabilizing KFROST sorted stone-circle rims)
 //  16. breath_moss         (0.08-0.22 m Hypoxic Rim-Cushion Moss hugging wet seep rocks down to 0.61 atm)
-//  17. rime_crust          (Cobalt-Sky Frost Lichen endolithic map-lichen on megabreccia crags up to the 0.60 atm ceiling)
+//  17. rime_crust          (Cobalt-Sky Frost Lichen endolithic map-lichen surviving down to 0.58 atm on megabreccia)
 //  18. tarn_cranberry      (0.10-0.25 m Quaking-Bog Ruby Cranberry threading Belt A sphagnum rafts & moraine hollows)
 BIO.kit('swouterwall');
 var SWOW={
@@ -34,8 +34,10 @@ var SWOW={
  SWOW.C=C;
  const H=(seed,a,b,salt)=>KRAND.unit(KRAND.hash(seed>>>0,a|0,b|0,salt|0));
 
+ /* vascular: a plant with vessels (the default); the lichens and mosses say vascular:false, and only the vascular ones are held under the
+    < 0.60 atm hypoxia ceiling (99: transect-and-hypoxia-physics) */
  const K=(clim,arid,rip,kp,zone,o)=>Object.assign({
-  climate:clim,aridity:arid,abyssal:false,riparian:rip,koppen:kp,zone:zone,holy:false,shared:null,alien:false,native:false
+  climate:clim,aridity:arid,abyssal:false,riparian:rip,koppen:kp,zone:zone,holy:false,shared:null,alien:false,native:false,vascular:true
  },o||{});
  const N=(clim,arid,rip,kp,zone,o)=>K(clim,arid,rip,kp,zone,Object.assign({alien:true,native:true},o||{}));
  const HV=(wood,edible,medicinal,notes,fruit)=>({wood:wood||'none',edible:edible||[],medicinal:!!medicinal,notes:notes||'',fruit:fruit||''});
@@ -78,7 +80,7 @@ var SWOW={
   {key:'quaking_sphagnum',name:'Floating Fen-Mat (Sphagnum natans)',
    how:'Buoyant rust-red and chartreuse peat-moss and sundew raft extending out over calm northern boreal lake shallows.',
    H:[0.08,0.22],rb:[0.4,1.2],crownR:[0.8,2.2],
-   items:['sw_sphagnum_mat','sw_sundew_gem'],tags:K('cold','humid','yes',['Dfc','Dfb'],'sphagnum_fen',{
+   items:['sw_sphagnum_mat','sw_sundew_gem'],tags:K('cold','humid','yes',['Dfc','Dfb'],'sphagnum_fen',{vascular:false,
     harvest:HV('dried peat fuel',[],true,'Antiseptic absorbent wound-dressing moss and cut-and-dried summer peat fuel bricks along northern lakes.')})},
   {key:'moraine_birch',name:'Silver-Peel Dwarf Birch (Betula morainica)',
    how:'Contorted 1.2-3.5 m copper-and-chalk-barked shrub turning brilliant flame-gold around northern and mid-altitude moraine tarns.',
@@ -103,7 +105,7 @@ var SWOW={
   {key:'sunblood_crust',name:'Hyper-UV Hematite Lichen (Haematomma hyperboreum)',
    how:'Rust-crimson and jet-black mineral-armoured endolithic crustose lichen surviving intense UV down to 0.58 atm across +5,500-6,550 m megabreccia walls.',
    H:[0.02,0.06],rb:[0.25,0.85],crownR:[0.35,1.10],
-   items:['sw_sunblood_crust'],tags:N('polar','arid','no',['H','EF','O'],'megabreccia_crag',{
+   items:['sw_sunblood_crust'],tags:N('polar','arid','no',['H','EF','O'],'megabreccia_crag',{vascular:false,
     harvest:HV('none',[],true,'Ground hematite-rich thallus mixed with ibex tallow into a crimson high-altitude UV-screen salve and fast rust dye.','reagent')})},
   {key:'bog_rosemary_sw',name:'Veil-Drift Bog Heath (Andromeda velata)',
    how:'Fragrant 0.3-0.7 m evergreen bell-heath carpeting misty Veil-spill peat margins and subalpine moraine hollows.',
@@ -148,12 +150,12 @@ var SWOW={
   {key:'breath_moss',name:'Hypoxic Rim-Cushion Moss (Grimmia hypoxica)',
    how:'Dense 0.08-0.22 m charcoal-and-jade photosynthetic pillow moss hugging wet seep rocks on Trigemini Pass and Breath-Vale floors down to 0.61 atm.',
    H:[0.08,0.22],rb:[0.18,0.42],crownR:[0.24,0.58],
-   items:['sw_breathmoss'],tags:N('polar','subhumid','yes',['ET','H'],'hypoxic_pass',{
+   items:['sw_breathmoss'],tags:N('polar','subhumid','yes',['ET','H'],'hypoxic_pass',{vascular:false,
     harvest:HV('none',[],true,'Compressed pillow moss insulates courier ear-flaps and holds clean meltwater like a sponge.')})},
   {key:'rime_crust',name:'Cobalt-Sky Frost Lichen (Rhizocarpon altissimum)',
-   how:'Chartreuse-and-slate endolithic map-lichen growing alongside sunblood_crust on sheer megabreccia crags up to the 0.60 atm hypoxia ceiling; over it only the sunblood crust holds on.',
+   how:'Chartreuse-and-slate endolithic map-lichen growing alongside sunblood_crust on sheer megabreccia crags down to 0.58 atm.',
    H:[0.02,0.05],rb:[0.20,0.75],crownR:[0.30,0.95],
-   items:['sw_rimecrust'],tags:N('polar','arid','no',['H','EF','O'],'megabreccia_crag',{
+   items:['sw_rimecrust'],tags:N('polar','arid','no',['H','EF','O'],'megabreccia_crag',{vascular:false,
     harvest:HV('none',[],false,'Slow-growing lichenometry marker used by Dalab surveyors to gauge rockfall age; yields yellow-green mineral dye.','reagent')})},
   {key:'tarn_cranberry',name:'Quaking-Bog Ruby Cranberry (Vaccinium palustris)',
    how:'Trailing 0.10-0.25 m wiry vine threading Belt A sphagnum rafts and northern moraine hollows with tart crimson berries.',

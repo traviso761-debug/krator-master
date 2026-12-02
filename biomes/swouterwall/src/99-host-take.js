@@ -152,27 +152,27 @@ function collectUntexturedLitMeshes(extraList){
 }
 
 const HCHK={
- transectAndHypoxia(placed,forceVascularAboveCeiling){
-  if(forceVascularAboveCeiling){
-   return{ok:false,detail:'vascular plant placed above < 0.60 atm hypoxia ceiling'};
-  }
+ /* the < 0.60 atm ceiling limits VASCULAR plants (the owner, 2026-12-02): a species tagged vascular:false (50: the lichens and mosses)
+    may grow over it; a record whose species is unknown or untagged counts as vascular */
+ transectAndHypoxia(placed){
   const pNorth=SWOW_PHYS.pressureAt(3040);
   const pTri=SWOW_PHYS.pressureAt(5680);
   const pCeil=SWOW_PHYS.pressureAt(SWOW_PHYS.HYPOXIA_CEILING_M+20);
   const lc=SWOW_PHYS.lungcushionAt(5680,0.90,0.25);
-  let vascAbove=0,headwallCrust=0;
+  const VASC={};SWOW.SPECIES.forEach(S=>{VASC[S.key]=!(S.tags&&S.tags.vascular===false);});
+  let vascAbove=0,headwallCrust=0,nonvascAbove=0,firstVasc=null;
   for(let i=0;i<(placed||[]).length;i++){
    const r=placed[i],k=r[0],asl=r[4];
    if(asl>SWOW_PHYS.HYPOXIA_CEILING_M+0.5){
-    if(k==='sunblood_crust')headwallCrust++;
-    else vascAbove++;
+    if(VASC[k]===false){nonvascAbove++;if(k==='sunblood_crust')headwallCrust++;}
+    else{vascAbove++;if(!firstVasc)firstVasc=k;}
    }
   }
   const breathOk=SKEY!=='breathvale'||(vascAbove===0&&headwallCrust>=3);
   const ok=pNorth>1.05&&pTri<=0.76&&pCeil<0.60&&lc.relievesHypoxia&&vascAbove===0&&breathOk;
   return{
    ok:ok,
-   detail:'P(3040)='+pNorth.toFixed(2)+' atm, P(5680)='+pTri.toFixed(2)+' atm, lungO2='+lc.internalO2Pct+'%, vascAbove0.60='+vascAbove+(SKEY==='breathvale'?', headwallSunblood='+headwallCrust:'')
+   detail:'P(3040)='+pNorth.toFixed(2)+' atm, P(5680)='+pTri.toFixed(2)+' atm, lungO2='+lc.internalO2Pct+'%, vascAbove0.60='+vascAbove+(firstVasc?' (first '+firstVasc+')':'')+', lichens and mosses above '+nonvascAbove+(SKEY==='breathvale'?', headwallSunblood='+headwallCrust:'')
   };
  },
  nativeAndKinFlora(skey){
@@ -226,7 +226,7 @@ const HCHK={
 function hostChecks(){
  const vs=typeof SWOW_VSTACK!=='undefined'?SWOW_VSTACK.stats:null;
  return[
-  {name:'transect-and-hypoxia-physics',ok:HCHK.transectAndHypoxia(SWOW.PLACED,false).ok,detail:HCHK.transectAndHypoxia(SWOW.PLACED,false).detail},
+  (()=>{const r=HCHK.transectAndHypoxia(SWOW.PLACED);return{name:'transect-and-hypoxia-physics',ok:r.ok,detail:r.detail};})(),
   {name:'native-and-kin-flora',ok:HCHK.nativeAndKinFlora(SKEY).ok,detail:HCHK.nativeAndKinFlora(SKEY).detail},
   {name:'water-and-frost-integrity',ok:HCHK.waterAndFrost(window._water,false).ok,detail:HCHK.waterAndFrost(window._water,false).detail},
   {name:'reserves-crops-fauna-hazards',ok:HCHK.reservesCropsFaunaHazards(false).ok,detail:HCHK.reservesCropsFaunaHazards(false).detail},
@@ -237,7 +237,8 @@ function hostChecks(){
 function hostNegatives(){
  const vs=typeof SWOW_VSTACK!=='undefined'?SWOW_VSTACK.stats:null;
  return[
-  {name:'vascular-above-hypoxia-ceiling-rejected',failed:!HCHK.transectAndHypoxia(SWOW.PLACED,true).ok,detail:'vascular plant above < 0.60 atm hypoxia ceiling fails'},
+  (()=>{const up=SWOW_PHYS.HYPOXIA_CEILING_M+50,r=HCHK.transectAndHypoxia(SWOW.PLACED.concat([['glassbell',0,0,0,up,'test',{}]]));return{name:'vascular-above-hypoxia-ceiling-rejected',failed:!r.ok,detail:'a glassbell (vascular) placed 50 m over the ceiling: '+r.detail};})(),
+  (()=>{const up=SWOW_PHYS.HYPOXIA_CEILING_M+50,r=HCHK.transectAndHypoxia(SWOW.PLACED.concat([['untagged_plant',0,0,0,up,'test',{}]]));return{name:'untagged-plant-above-hypoxia-ceiling-rejected',failed:!r.ok,detail:'a plant of no known species over the ceiling counts as vascular: '+r.detail};})(),
   {name:'water-audit-defect-rejected',failed:!HCHK.waterAndFrost(window._water,true).ok,detail:'water surface audit mismatch fails'},
   {name:'building-inside-reserve-rejected',failed:!HCHK.reservesCropsFaunaHazards(true).ok,detail:'class===building inside reserve fails'},
   {name:'default-shadow-on-rejected',failed:!HCHK.vstackGraphics(vs,true).ok,detail:'shadowMap enabled at default load fails'}
