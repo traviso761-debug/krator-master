@@ -13,25 +13,29 @@ TWINS.buildGround=function(R,q,box,route,warmBoxes,gopt){const K=KRAND,F=BIO.hos
  const pick=(a,h)=>a[Math.floor(u(h,99)*a.length)%a.length];
  const cells=(c,salt,fn,b)=>{b=b||box;for(let j=Math.floor(b[1]/c);j<Math.ceil(b[3]/c);j++)for(let i=Math.floor(b[0]/c);i<Math.ceil(b[2]/c);i++)fn(i,j,i*c,j*c,K.hash(W,i,j,salt));};
  const inBox=(x,z)=>x>box[0]+3&&x<box[2]-3&&z>box[1]+3&&z<box[3]-3&&BIO.mask(x,z)>0;
+ /* a rock sits on the drawn ground (Yd), and only where the drawn ground and the land (H) agree within its own size: where a coarse tile's
+    chord cuts a crest or a hollow (up to 3 m off), a rock on the mesh would float or sink against the land; none goes there (99: the rests check) */
+ const seat=(x,z,s)=>{const yd=Yd(x,z),d=yd-H(x,z);return d>s*.25+.1||d<-s*.6-.1?null:yd;};
+ const level=(x,z,s)=>Math.abs(Yd(x,z)-H(x,z))<=s*.5+.1;   /* a plant on the ground: the same rule, its own size (the cushions, the sedge) */
  // ---- blocks: up to 2 candidates a 20 m cell; basalt where the scree is, obsidian where the coulee sheds; size by a power law (to ~6 m)
  cells(20,0x7B15,(i,j,x0,z0,h)=>{for(let k=0;k<2;k++){const hk=K.hash(h,k),x=x0+20*u(hk,1),z=z0+20*u(hk,2);if(!inBox(x,z))continue;
    const fc=F.face(x,z);if(fc>.45||F.path(x,z)>.05||F.warm(x,z)>.5)continue;
    const ob=F.obsidian(x,z),w=Math.max(F.scree(x,z)*.3,F.talus(x,z),F.blocks?F.blocks(x,z):0),r=u(hk,3);if(r>w*.5*q)continue;
    const glass=u(hk,14)<ob*.85,s=(glass?.45:.4)*Math.pow(1-u(hk,4)*.985,-.55),big=s>2.2;BIO.range=big?2600:900;
-   const y=Yd(x,z),name=glass?'obsidian':'boulder',c=glass?pick(P.obsidian,hk):u(hk,6)<.08?pick(P.oxid,hk):u(hk,7)<.35?pick(P.rubble,hk):pick(P.basalt,hk);
+   const y=seat(x,z,s);if(y==null)continue;const name=glass?'obsidian':'boulder',c=glass?pick(P.obsidian,hk):u(hk,6)<.08?pick(P.oxid,hk):u(hk,7)<.35?pick(P.rubble,hk):pick(P.basalt,hk);
    BIO.put(name,[x,y+s*.2,z],qEuler((u(hk,8)-.5)*.6,u(hk,9)*TAU,(u(hk,10)-.5)*.6),[s*mix(.8,1.3,u(hk,11)),s*mix(.6,1,u(hk,12)),s*mix(.8,1.3,u(hk,13))],c);
    if(glass)st.obsidian++;else st.blocks++;if(big)st.bigBlocks++;}});
  // ---- the boulder field: where F.blocks is set
  if(F.blocks)cells(5,0xB0F1,(i,j,x0,z0,h)=>{const x=x0+5*u(h,1),z=z0+5*u(h,2);if(!inBox(x,z))return;const w=F.blocks(x,z);if(w<.02||u(h,2)>w*.42*q)return;
   if(F.face(x,z)>.4||F.path(x,z)>.05||F.warm(x,z)>.4||F.snow(x,z)>.6)return;
-  const glass=u(h,3)<F.obsidian(x,z)*.8,s=mix(.3,1.4,Math.pow(u(h,4),1.8));BIO.range=s>.9?700:420;
-  BIO.put(glass?'obsidian':'block',[x,Yd(x,z)+s*.2,z],qEuler((u(h,5)-.5)*.7,u(h,6)*TAU,(u(h,7)-.5)*.7),[s*mix(.8,1.3,u(h,8)),s*mix(.55,.95,u(h,9)),s*mix(.8,1.3,u(h,10))],glass?pick(P.obsidian,h):u(h,11)<.3?pick(P.rubble,h):pick(P.basalt,h));
+  const glass=u(h,3)<F.obsidian(x,z)*.8,s=mix(.3,1.4,Math.pow(u(h,4),1.8)),y=seat(x,z,s);if(y==null)return;BIO.range=s>.9?700:420;
+  BIO.put(glass?'obsidian':'block',[x,y+s*.2,z],qEuler((u(h,5)-.5)*.7,u(h,6)*TAU,(u(h,7)-.5)*.7),[s*mix(.8,1.3,u(h,8)),s*mix(.55,.95,u(h,9)),s*mix(.8,1.3,u(h,10))],glass?pick(P.obsidian,h):u(h,11)<.3?pick(P.rubble,h):pick(P.basalt,h));
   st.field=(st.field==null?0:st.field)+1;if(glass)st.obsidian++;else st.blocks++;});
  // ---- stones: the shattered surface's small stuff, none on the faces or the route
  cells(14,0x5705,(i,j,x0,z0,h)=>{const x=x0+14*u(h,1),z=z0+14*u(h,2);if(!inBox(x,z))return;
   const sl=F.slope(x,z);if(F.face(x,z)>.3||F.path(x,z)>.1||F.snow(x,z)>.65||u(h,3)>.24*q*smooth(.9,.3,sl))return;
-  const s=mix(.1,.45,Math.pow(u(h,4),2));BIO.range=260;const ob=u(h,9)<F.obsidian(x,z)*.7;
-  BIO.put(ob?'obsidian':'stone',[x,Yd(x,z)+s*.2,z],qEuler((u(h,5)-.5)*.4,u(h,6)*TAU,(u(h,7)-.5)*.4),[s,s,s],ob?pick(P.obsidian,h):u(h,8)<.3?pick(P.rubble,h):pick(P.basalt,h));
+  const s=mix(.1,.45,Math.pow(u(h,4),2)),y=seat(x,z,s);if(y==null)return;BIO.range=260;const ob=u(h,9)<F.obsidian(x,z)*.7;
+  BIO.put(ob?'obsidian':'stone',[x,y+s*.2,z],qEuler((u(h,5)-.5)*.4,u(h,6)*TAU,(u(h,7)-.5)*.4),[s,s,s],ob?pick(P.obsidian,h):u(h,8)<.3?pick(P.rubble,h):pick(P.basalt,h));
   if(ob)st.obsidian++;else st.stones++;});
  // ---- the cairns along the route: every ~110 m, 2.6 m to one side then the other, four to six stones stacked, the cap in sulphur
  if(route&&route.length>1){let acc=0,side=1,n=0;const sp=110;
@@ -49,7 +53,7 @@ TWINS.buildGround=function(R,q,box,route,warmBoxes,gopt){const K=KRAND,F=BIO.hos
    if(F.path(x,z)>.2||F.face(x,z)>.55)return;const y=Yd(x,z);
    if(w>=.35&&u(h,3)<smooth(.35,.85,w)*.55*q){const s=mix(.4,.95,u(h,4))*mix(.75,1,w);BIO.range=220;
     BIO.put('fern',[x,y+.02,z],qEuler((u(h,5)-.5)*.2,u(h,6)*TAU,(u(h,7)-.5)*.2),[s,s*mix(.8,1.15,u(h,8)),s],pick(P.fern,h));st.ferns++;}
-   else if(u(h,9)<smooth(.08,.5,w)*.32*q){const s=mix(.12,.42,Math.pow(u(h,10),1.4));BIO.range=200;
+   else if(u(h,9)<smooth(.08,.5,w)*.32*q){const s=mix(.12,.42,Math.pow(u(h,10),1.4));if(!level(x,z,s))return;BIO.range=200;
     BIO.put('cushion',[x,y-.03,z],qEuler(0,u(h,11)*TAU,0),[s,s*mix(.7,1.1,u(h,12)),s*mix(.8,1.2,u(h,13))],pick(P.cushion,h));st.cushions++;}},wb);
   /* decoy-mouth sulfur lichen (sulfide-lichen): heavy golden-chartreuse crusts at H2S-weeping decoy portals, sparse trace at sweet-aired tubes */
   cells(1.5,0x5F1D,(i,j,x0,z0,h)=>{const x=x0+1.5*u(h,1),z=z0+1.5*u(h,2),w=F.warm(x,z);if(w<(decoy?.12:.52)||F.snow(x,z)>.22||!inBox(x,z))return;
@@ -89,6 +93,7 @@ TWINS.buildOasis=function(q,opt){const K=KRAND,F=BIO.host.fields,H=BIO.host.terr
   stromatolite:0,liverwort:0,samphire:0,obsidianBeard:0,wormwort:0,pyroBladder:0,quillwort:0,fumaroleCrust:0,agateHeath:0};
  if(!opt||!F.heat)return st;
  const Yd=(x,z)=>BIO.drawnH?BIO.drawnH(x,z):H(x,z);
+ const level=(x,z,s)=>Math.abs(Yd(x,z)-H(x,z))<=s*.5+.1;   /* only where the drawn ground and the land agree within the plant's size (99: the rests check) */
  const u=(h,k)=>K.unit(K.hash(h,k)),pick=(a,h)=>a[Math.floor(u(h,99)*a.length)%a.length],X={};
  const dry=opt.dry||(()=>true),wind=opt.wind||[1,0],wa=Math.atan2(-wind[1],wind[0]),margin=opt.margin||null;
  const cells=(c,salt,b,fn)=>{for(let j=Math.floor(b[1]/c);j<Math.ceil(b[3]/c);j++)for(let i=Math.floor(b[0]/c);i<Math.ceil(b[2]/c);i++)fn(i*c,j*c,K.hash(W,i,j,salt));};
@@ -101,13 +106,13 @@ TWINS.buildOasis=function(q,opt){const K=KRAND,F=BIO.host.fields,H=BIO.host.terr
   // 2. bobby-sock sedge on warm turf (12-36 C; 2.5+ C on lukewarm iron seep) and fumarole-ferns in warm stones
   cells(1.1,0x5ED6,b,(x0,z0,h)=>{const x=x0+1.1*u(h,1),z=z0+1.1*u(h,2),t=F.heat(x,z);const tLo=opt.seep?2.5:12;if(t==null||t<tLo||t>36||!groundOk(x,z))return;const c=cls(x,z);
    if(c.sinter>.45||c.mud>.3||(!opt.seep&&c.mat>.5)||c.sulph>.3)return;const y=Yd(x,z),turfW=opt.seep?Math.max(c.turf,.55*smooth(2.5,6,t)):c.turf;
-   if(!opt.sump&&!opt.erebus&&turfW>.2&&u(h,3)<turfW*smooth(tLo,tLo+4,t)*smooth(36,30,t)*.6*q){const s=mix(.3,.6,u(h,4));BIO.range=180;
+   if(!opt.sump&&!opt.erebus&&turfW>.2&&u(h,3)<turfW*smooth(tLo,tLo+4,t)*smooth(36,30,t)*.6*q){const s=mix(.3,.6,u(h,4));if(!level(x,z,s))return;BIO.range=180;
     BIO.put('sedge',[x,y+.01,z],qEuler((u(h,5)-.5)*.2,u(h,6)*TAU,(u(h,7)-.5)*.2),[s,s*mix(.85,1.2,u(h,8)),s],pick(P.sedge,h));st.sedge++;}
    else if(F.warm(x,z)>=(opt.seep?.15:.35)&&c.turf<.5&&u(h,9)<(opt.seep?.38:.14)*q*smooth(tLo,tLo+3,t)*smooth(32,26,t)){const s=mix(.35,.8,u(h,10));BIO.range=200;
     BIO.put('fern',[x,y+.02,z],qEuler((u(h,11)-.5)*.2,u(h,12)*TAU,(u(h,13)-.5)*.2),[s,s,s],pick(P.fern,h));st.oasisFerns++;}});
   // 3. cinder-cushions in the periglacial ring (3-15 C)
   cells(2.2,0xC05A,b,(x0,z0,h)=>{const x=x0+2.2*u(h,1),z=z0+2.2*u(h,2),t=F.heat(x,z);if(t==null||t<3||t>15||!groundOk(x,z))return;const c=cls(x,z);if(c.sinter>.3||c.mud>.2)return;
-   if(u(h,3)>.32*q*smooth(3,6,t)*smooth(15,11,t))return;const s=mix(.15,.5,Math.pow(u(h,4),1.3));BIO.range=200;
+   if(u(h,3)>.32*q*smooth(3,6,t)*smooth(15,11,t))return;const s=mix(.15,.5,Math.pow(u(h,4),1.3));if(!level(x,z,s))return;BIO.range=200;
    BIO.put('cushion',[x,Yd(x,z)-.03,z],qEuler(0,u(h,5)*TAU,0),[s,s*mix(.7,1.1,u(h,6)),s*mix(.8,1.2,u(h,7))],pick(P.cushion,h));st.oasisCushions++;});
   // 4. dwarf agate-pine krummholz on drier warm margins (8-18 C)
   if(opt.pines)cells(5,0x91E5,b,(x0,z0,h)=>{const x=x0+5*u(h,1),z=z0+5*u(h,2),t=F.heat(x,z);if(t==null||t<8||t>18||!groundOk(x,z))return;const c=cls(x,z);

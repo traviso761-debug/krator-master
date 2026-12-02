@@ -13,7 +13,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -119,10 +119,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "d38c14a6207985cdd30640636b909ed4b9b1bed134c3e90867fcd839c8829b9f"
+    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "d38c14a6207985cdd30640636b909ed4b9b1bed134c3e90867fcd839c8829b9f"
+    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
    }
   },
   "build.py --station brazier": {
@@ -139,7 +139,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -259,10 +259,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-brazier.html": "b8e2f5d8a52b8196d97292848dcfacc26b017e4ae543548ebc07008106647a6e"
+    "biomes/twins/dist/twins-brazier.html": "a888e2833f862ac90ec06a333f233a68b242a14e445b25e6e18d197f93e486c9"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-brazier.html": "b8e2f5d8a52b8196d97292848dcfacc26b017e4ae543548ebc07008106647a6e"
+    "biomes/twins/dist/twins-brazier.html": "a888e2833f862ac90ec06a333f233a68b242a14e445b25e6e18d197f93e486c9"
    }
   },
   "build.py --station catchlookout": {
@@ -277,7 +277,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -397,10 +397,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-catchlookout.html": "e75dfcfb72e855f02eab63fe004554448606f2f16e78cf1d5686f8df41234a90"
+    "biomes/twins/dist/twins-catchlookout.html": "135ab714ddf6a88988f4b778fa0020e94e7b56a731574866d37517a12e424d44"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-catchlookout.html": "e75dfcfb72e855f02eab63fe004554448606f2f16e78cf1d5686f8df41234a90"
+    "biomes/twins/dist/twins-catchlookout.html": "135ab714ddf6a88988f4b778fa0020e94e7b56a731574866d37517a12e424d44"
    }
   },
   "build.py --station erebustwin": {
@@ -415,7 +415,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -533,10 +533,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-erebustwin.html": "4d32122619be7b83cbff0ae2cb45205e2d656309a1646b499d06805ebb3b06fe"
+    "biomes/twins/dist/twins-erebustwin.html": "2a652095b8b6f7b6efdd7f7ecba51cb8424a681109d78e85b51efe3d03b3b7ad"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-erebustwin.html": "4d32122619be7b83cbff0ae2cb45205e2d656309a1646b499d06805ebb3b06fe"
+    "biomes/twins/dist/twins-erebustwin.html": "2a652095b8b6f7b6efdd7f7ecba51cb8424a681109d78e85b51efe3d03b3b7ad"
    }
   },
   "build.py --station lavasump": {
@@ -551,7 +551,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -661,10 +661,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-lavasump.html": "4c8c823195d737f0f8a1fa200c36c04d37213ec483150fa8d064f2c704c5d335"
+    "biomes/twins/dist/twins-lavasump.html": "48e029b34c725a5fd65174ceaf6e80cea7b2a68f56d9b99a3289283e6e6e515c"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-lavasump.html": "4c8c823195d737f0f8a1fa200c36c04d37213ec483150fa8d064f2c704c5d335"
+    "biomes/twins/dist/twins-lavasump.html": "48e029b34c725a5fd65174ceaf6e80cea7b2a68f56d9b99a3289283e6e6e515c"
    }
   },
   "build.py --station pyroduct": {
@@ -679,7 +679,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -785,10 +785,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "d38c14a6207985cdd30640636b909ed4b9b1bed134c3e90867fcd839c8829b9f"
+    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "d38c14a6207985cdd30640636b909ed4b9b1bed134c3e90867fcd839c8829b9f"
+    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
    }
   },
   "build.py --station shroudvale": {
@@ -803,7 +803,7 @@
     "biomes/twins/src/45a7-host-oasis.js": "f50a947bdedb7df9cebf6d87a5961bdb61fb0b99b050047a79cdcd14e23ca4a1",
     "biomes/twins/src/45c-host-field.js": "baa1a740c4a387e6561cb83a2f833e45564beae1a335de46384e269ac8785d36",
     "biomes/twins/src/50-biome-twins-species.js": "42bb6ba98a0de0f61ac2cb5ecd434440908b7c5b3a8c6b41461d8940b1286c87",
-    "biomes/twins/src/60-biome-twins-ground.js": "aeb5e8ea927566b14c005fa70a70bd98ca3ae2260b23f9a026fdef167e1b29df",
+    "biomes/twins/src/60-biome-twins-ground.js": "d81961234fa193a3bbb9f9448974e48b4c4ad4fe2d1b3a04098961c86a87664d",
     "biomes/twins/src/70-biome-twins.js": "93395959b3e88fcfa4993a36ec6d385803214ffa3535d57764a78002c7ea9703",
     "biomes/twins/src/82-host-far.js": "5a69c4fef6e44222c30fea04014ba8aeb529307ce6c0aa1ed1d8bd71b2f5830e",
     "biomes/twins/src/84-host-ground.js": "04c1af811ce8235585d2fbeb9414465b458295d380f23af630b5cc2b987ee1de",
@@ -922,10 +922,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-shroudvale.html": "977da7c5a2d705feeddd66e63711cf7c41defd22f8c04561d90ed356ac591570"
+    "biomes/twins/dist/twins-shroudvale.html": "e3fa672072cb78b61244129ed13fa21447e1c690ba004b38818c20941495e5e0"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-shroudvale.html": "977da7c5a2d705feeddd66e63711cf7c41defd22f8c04561d90ed356ac591570"
+    "biomes/twins/dist/twins-shroudvale.html": "e3fa672072cb78b61244129ed13fa21447e1c690ba004b38818c20941495e5e0"
    }
   }
  }
