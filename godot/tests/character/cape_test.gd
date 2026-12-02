@@ -97,6 +97,18 @@ func _process(_dt: float) -> bool:
 	crowd.set("cloth_hero_dist", 30.0)
 	pos = _run_for(6, 0.0, pos, "idle")
 	ok("near again, the sheet is simulated again", (mat.get_shader_parameter("kcape_wh") as Vector3).z > 0.5 and (mat.get_shader_parameter("kcape_wh") as Vector3).z < 1.5)
+	# rigid gear on the back (a strongbox, a pack, a rack: two parts or more on one bone) is never made a sheet
+	var gear := KCharFigure.new()
+	root.add_child(gear)
+	gear.load_body("res://data/characters", "mpfb_female")
+	var grec: Dictionary = (fig.get("record") as Dictionary).duplicate(true)
+	(grec["armour"] as Dictionary)["back"] = "rsm_f_mira_strongbox"
+	gear.apply(grec)
+	gear.play("run")
+	for k in 20:
+		gear._process(1.0 / 60.0)
+	ok("a strongbox worn on the back is not taken for a cape (%d sheets)" % (gear.get("_capes") as Array).size(), (gear.get("_capes") as Array).is_empty())
+	gear.queue_free()
 	fig.set("cape_sim", false)
 	pos = _run_for(3, 0.0, pos, "idle")
 	ok("with cape_sim off the cape is as it is skinned", (mat.get_shader_parameter("kcape_wh") as Vector3).z < 0.5)

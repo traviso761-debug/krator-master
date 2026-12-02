@@ -116,6 +116,10 @@ func _setup(p_fig: Node, p_mi: MeshInstance3D) -> void:
 			at[key] = i
 	if at.size() < ul.size() * vl.size():
 		return
+	# one sheet: every vertex joined to every other through the triangles (a pack, a rack, a strongbox or a shield on the
+	# back is two parts or more, rigid to one bone, and laid out on a UV grid as a cape is: 23 such were taken for cloth)
+	if not _one_part(verts, arr[Mesh.ARRAY_INDEX]):
+		return
 	# every other column (the first and the last kept), every row
 	var pick: Array = []
 	var c := 0
@@ -195,6 +199,38 @@ func _setup(p_fig: Node, p_mi: MeshInstance3D) -> void:
 	mat.set_shader_parameter("kcape_n", _tex_n)
 	mat.set_shader_parameter("kcape_wh", Vector3(float(cols), float(rows), 0.0))
 	ok = true
+
+
+## whether the triangles join every vertex into one part (the same place counted once: a seam's split vertices)
+static func _one_part(verts: PackedVector3Array, idx_v: Variant) -> bool:
+	if not (idx_v is PackedInt32Array):
+		return true
+	var idx: PackedInt32Array = idx_v
+	var weld := {}
+	var wid := PackedInt32Array()
+	wid.resize(verts.size())
+	for i in verts.size():
+		var k := Vector3i((verts[i] * 10000.0).round())
+		if not weld.has(k):
+			weld[k] = weld.size()
+		wid[i] = weld[k]
+	var par := PackedInt32Array()
+	par.resize(weld.size())
+	for i in par.size():
+		par[i] = i
+	var parts := par.size()
+	for t in range(0, idx.size(), 3):
+		for e in 2:
+			var a := wid[idx[t + e]]
+			var b := wid[idx[t + e + 1]]
+			while par[a] != a:
+				a = par[a]
+			while par[b] != b:
+				b = par[b]
+			if a != b:
+				par[b] = a
+				parts -= 1
+	return parts == 1
 
 
 ## the simulation off: the cape as it is skinned

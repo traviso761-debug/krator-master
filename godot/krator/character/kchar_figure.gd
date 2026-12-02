@@ -659,6 +659,9 @@ func apply(rec: Dictionary) -> void:
 	_skirts_off()
 	_skirts_set = false
 	_skirts.clear()
+	_chain_fresh = true
+	_chain_leaning = false
+	_chain_has_prev = false
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
@@ -5806,6 +5809,7 @@ func _process(dt: float) -> void:
 	_after_clip(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
+	_chain_fresh = true
 
 
 # ---- kilts and skirts as a ring of cloth (kchar_skirt.gd): a legs piece that is a closed tube, a grid in UV, with no
@@ -5947,6 +5951,188 @@ func _capes_off() -> void:
 		(cape_v as RefCounted).call("off")
 
 
+# ---- the cloth chains' crowd tier (the owner, 2026-12-01: "Crowd tier for chains"). A figure stepped as a crowd figure
+# does not run the chains (_cloth_step): its robes, skirts and cloaks hung as they last were. Near enough for its near
+# pose, each chain now leans out from the body by the air the figure's own motion makes on its side (the air from in
+# front of a runner pushes the back of a robe out behind it; a chain the air comes onto from behind does not lean in:
+# the legs are there), the lean shared down the chain so it curves, and eased in and out. Farther off, or with
+# `chain_sway` off, the chains hang at their rest. A figure stepped in full again starts its chains from their rest.
+var chain_sway := true
+const CHAIN_LEAN := 0.11              # radians a chain leans a (m/s) of air onto its side
+const CHAIN_LEAN_MAX := 0.75          # radians at most, the whole chain
+var _chain_air := Vector3.ZERO
+var _chain_prev := Transform3D()
+var _chain_has_prev := false
+var _chain_leaning := false
+var _chain_fresh := true              # the full step (or a new outfit) last set the chain bones
+var _chain_applied := Vector3.ZERO    # the air the bones were last turned for
+var _chain_still := false             # and no leg was raised then
+var _chain_acc := 0.0
+const CHAIN_AIR_EPS := 0.06           # m/s: a change of air smaller than this, with no leg raised, leaves the bones be
+const CHAIN_HZ := 30.0
+
+
+func _chains_sway(dt: float) -> void:
+	if _cloth.is_empty() or spring_sim:
+		return
+	if dt < 0.0 or not chain_sway:
+		# at rest (once): what the full step or the lean left on the bones goes
+		_chain_has_prev = false
+		if _chain_leaning or _chain_fresh:
+			_chain_leaning = false
+			_chain_fresh = false
+			for key in _cloth:
+				var c0: Dictionary = _cloth[key]
+				if not c0["on"]:
+					continue
+				for ch in c0["chains"]:
+					_chain_rest(ch)
+				c0["reset"] = true
+		return
+	var xf := skeleton.global_transform
+	var air := Vector3.ZERO
+	if _chain_has_prev and dt > 1e-5:
+		var m := xf.affine_inverse() * _chain_prev
+		if m.origin.length() < 0.9:
+			air = m.origin / dt                     # the air a still world makes on the moving figure, in its own space
+	_chain_prev = xf
+	_chain_has_prev = true
+	air += xf.basis.inverse() * cape_wind
+	_chain_air = _chain_air.lerp(air, 1.0 - exp(-dt * 4.0))
+	# at most CHAIN_HZ a second (the bones keep the last between); and nothing at all while no leg is raised and the air
+	# has settled (a standing crowd, a slow walk: the bones already lean for it)
+	_chain_acc += dt
+	if not _chain_fresh and _chain_leaning and _chain_acc < 1.0 / CHAIN_HZ:
+		return
+	_chain_acc = 0.0
+	var legs := _chain_leg_points()
+	if not _chain_fresh and _chain_leaning and legs.is_empty() and _chain_still and _chain_air.distance_to(_chain_applied) < CHAIN_AIR_EPS:
+		return
+	_chain_still = legs.is_empty()
+	_chain_applied = _chain_air
+	_chain_leaning = true
+	_chain_fresh = false
+	var hip := _gp(_hips).origin
+	# each chain turned about its top point: the lean, and at least as far as it takes to clear a leg raised into it (the
+	# knee, the mid-shin, the ankle: the shader pushed the cloth through itself round a back leg kicked up, and a drape
+	# over a skirt showed through it; the full step's collisions cost 10 ms a robe in GDScript, this a few hundredths)
+	for key in _cloth:
+		var c: Dictionary = _cloth[key]
+		if not c["on"]:
+			continue
+		c["reset"] = true                           # (the full step starts again from the rest)
+		for ch in c["chains"]:
+			_chain_rest(ch)
+			var bones: Array = ch["bones"]
+			var n := bones.size()
+			if n == 0:
+				continue
+			var tp := _gp(int(bones[0])).origin
+			var tip := _gp(int(bones[n - 1])).origin
+			var down := tip - tp
+			var L := down.length()
+			if L < 0.05:
+				continue
+			down /= L
+			var o := tp - hip
+			o.y = 0.0
+			if o.length_squared() < 1e-6:
+				continue
+			o = o.normalized()
+			o = (o - down * o.dot(down)).normalized()
+			var lean := 0.0
+			var on := ch_air_on(o)
+			if on > 0.0:
+				lean = minf(CHAIN_LEAN * on, CHAIN_LEAN_MAX)
+			# the least turn out that leaves each leg point outside the chain's line by its radius
+			var pad := CHAIN_LEG_PAD + CHAIN_LAYER_GAP * float(int(ch.get("layer", 0)) % 3)
+			var clear := 0.0
+			for lp: Array in legs:
+				if float(lp[1]) <= 0.0:
+					continue
+				var rel: Vector3 = (lp[0] as Vector3) - tp
+				var kd := rel.dot(down)
+				var ko := rel.dot(o)
+				var kl2 := rel.length_squared() - kd * kd - ko * ko
+				var R := float(lp[1]) + pad * minf(float(lp[1]) / 0.04, 1.0)
+				if kl2 >= R * R or kd < -R or kd > L + R:
+					continue
+				var rp := sqrt(R * R - maxf(kl2, 0.0))
+				var rho := sqrt(kd * kd + ko * ko)
+				if rho <= rp + 1e-4:
+					continue
+				clear = maxf(clear, atan2(ko, kd) + asin(rp / rho))
+			clear = minf(clear, CHAIN_CLEAR_MAX)
+			var top := maxf(lean * (0.35 if n > 1 else 1.0), clear)
+			var each := lean * (0.65 if n > 1 else 0.0) / float(maxi(n - 1, 1))
+			if top <= 1e-4 and each <= 1e-4:
+				continue
+			var ax_w := down.cross(o).normalized()      # about it the line turns from down toward o
+			var pq := _gp(int(ch["parent"])).basis.get_rotation_quaternion()
+			var ax0 := (pq.inverse() * ax_w).normalized()
+			skeleton.set_bone_pose_rotation(bones[0], (Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized())
+			if n > 1 and each > 1e-4:
+				var bq := (pq * Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized()
+				var axk := (bq.inverse() * ax_w).normalized()
+				for k in range(1, n):
+					skeleton.set_bone_pose_rotation(bones[k], Quaternion(axk, each))
+
+
+const CHAIN_LEG_PAD := 0.035          # metres past a leg's capsule a chain is kept (the cloth's thickness, what the leg wears)
+const CHAIN_LAYER_GAP := 0.025        # and this more a layer up (a drape stays over the skirt it hangs on)
+const CHAIN_CLEAR_MAX := 1.4          # radians a chain may be turned out to clear a leg
+
+
+func ch_air_on(o: Vector3) -> float:
+	return _chain_air.dot(o)
+
+
+## the legs' points a chain is kept clear of: [place, radius] (the knees with their bend, the mid-shins, the ankles,
+## the mid-thighs), in the skeleton's space
+func _chain_leg_points() -> Array:
+	var out: Array = []
+	for side in ["Left", "Right"]:
+		var ul := skeleton.find_bone(side + "UpLeg")
+		var lg := skeleton.find_bone(side + "Leg")
+		var ft := skeleton.find_bone(side + "Foot")
+		if ul < 0 or lg < 0 or ft < 0:
+			continue
+		var rt := 0.08
+		var rs := 0.05
+		for cp in _caps:
+			if cp.get("pa") != null:
+				continue
+			if int(cp["a"]) == ul:
+				rt = float(cp.get("rb", cp["r"]))
+			elif int(cp["a"]) == lg:
+				rs = float(cp.get("ra", cp["r"]))
+		var h := _gp(ul).origin
+		var k := _gp(lg).origin
+		var a := _gp(ft).origin
+		var bend := clampf(1.0 - (k - h).normalized().dot((a - k).normalized()), 0.0, 1.0)
+		# how far each part of the leg has come up from hanging (0 hanging, 1 level or past): a hanging leg's cloth is the
+		# shader's to keep out (a standing robe, close on the legs, was thrown out by them)
+		var up_t := smoothstep(0.3, 0.75, 1.0 + (k - h).normalized().y)
+		var up_s := maxf(up_t, smoothstep(0.3, 0.75, 1.0 + (a - k).normalized().y))
+		if up_s <= 0.0:
+			continue
+		out.append([h.lerp(k, 0.5), (rt + 0.01) * up_t])
+		out.append([k, (maxf(rt, rs) + 0.04 * bend) * up_s])
+		out.append([k.lerp(a, 0.5), rs * up_s])
+		out.append([a, rs * 0.9 * up_s])
+	return out
+
+
+## a chain at its rest: the top joint on its parent as bound, the rest along it
+func _chain_rest(ch: Dictionary) -> void:
+	var bones: Array = ch["bones"]
+	var R: Array = ch["rest"]
+	for k in bones.size():
+		skeleton.set_bone_pose_rotation(bones[k], ch["q0"] if k == 0 else Quaternion())
+		if k > 0 and R.size() > k:
+			skeleton.set_bone_pose_position(bones[k], (R[k] as Vector3) - (R[k - 1] as Vector3))
+
+
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
@@ -5955,6 +6141,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	else:
 		_capes_off()
 	_skirts_off()
+	_chains_sway(dt if near_ik else -1.0)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():
