@@ -78,7 +78,7 @@ var UM_COUNTRY = (function () {
     const hamlets = [];
     const cairns = [];
     const camps = [];
-    const census = { people: 0, hamlets: 0, camps: 0, campPeople: 0, cairns: 0, byFocus: {} };
+    const census = { people: 0, hamlets: 0, camps: 0, campPeople: 0, cairns: 0, maidanCamps: 0, maidanCampPeople: 0, byFocus: {} };
 
     ROADS.kind('umapampa-road', KIND);
     for (const R of o.roads) {
@@ -343,7 +343,130 @@ var UM_COUNTRY = (function () {
       }
     }
 
-    return { roads, hamlets, cairns, camps, census };
+    // 4. Pitch 2 SE Maidan festival pilgrim camps (striped Jimjamite fair pavilions + black goat-hair Dasri nomad camp)
+    const maidan_camps = [];
+    const piers = (o.maidan || []).filter(m => m.kind === 'jj_maidan_pier');
+    if (piers.length > 0) {
+      let mx = 0, mz = 0;
+      for (const p of piers) { mx += p.x; mz += p.z; }
+      mx /= piers.length;
+      mz /= piers.length;
+      const inPoly = (pts, x, z) => {
+        if (!pts || pts.length < 3) return false;
+        let c = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const a = pts[i], b = pts[j];
+          if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / ((b[1] - a[1]) || 1e-9) + a[0]) c = !c;
+        }
+        return c;
+      };
+      const nearSegList = (list, x, z, minD) => {
+        for (const W of list || []) {
+          const pts = W.pts || [];
+          for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9;
+            const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2));
+            if (hypot(x - a[0] - t * dx, z - a[1] - t * dz) < (W.w ? W.w * 0.5 : 4) + minD) return true;
+          }
+        }
+        return false;
+      };
+      const nearStream = (x, z, minD) => (o.streams || []).some(S => (S.pts || []).some(p => hypot(x - p[0], z - p[1]) < minD));
+      const nearMaidanStruct = (x, z, minD) => (o.maidan || []).some(m => hypot(x - m.x, z - m.z) < minD) ||
+        (o.fixed || []).some(f => hypot(x - f.x, z - f.z) < Math.max(f.hx || 8, f.hz || 8) + minD);
+      const okMaidanGround = (x, z) =>
+        !inPoly(o.zone, x, z) &&
+        !lakeAt(x, z) &&
+        wetAt(x, z) < 0.72 &&
+        flatAt(x, z, 0.24) &&
+        !nearMaidanStruct(x, z, 15) &&
+        !nearSegList(o.ways, x, z, 9) &&
+        !nearSegList(roads, x, z, 9) &&
+        !nearStream(x, z, 20);
+
+      const MAIDAN_SPECS = [
+        { id: 'um.maidan_camp.bright', focus: 'wormwick', bearings: [-0.45, -0.85, 0.0, 0.45, -1.25], households: 3, trade: 1, stable: 0 },
+        { id: 'um.maidan_camp.dasri', focus: 'shearing', bearings: [1.35, 1.75, 0.95, 2.15, 0.55], households: 3, trade: 0, stable: 1 },
+      ];
+      for (let mi = 0; mi < MAIDAN_SPECS.length; mi++) {
+        const ms = MAIDAN_SPECS[mi];
+        const prog = KCAMP.tentProgram({
+          id: 'um_maidan_prog_' + mi,
+          culture: 'jimjam',
+          households: ms.households,
+          sleeping: 1,
+          chief: true,
+          council: false,
+          trades: ['weaver'],
+          supply: 1,
+          trade: ms.trade,
+          guard: 0,
+          mess: 0,
+          stable: ms.stable,
+          latrine: 0,
+        });
+        let pitched = null;
+        for (let r = 52; r <= 210 && !pitched; r += 16) {
+          for (const bAng of ms.bearings) {
+            const sx = mx + Math.cos(bAng) * r;
+            const sz = mz + Math.sin(bAng) * r;
+            if (!okMaidanGround(sx, sz)) continue;
+            if (maidan_camps.some(c => hypot(sx - c.site.x, sz - c.site.z) < 55)) continue;
+            const dLen = hypot(mx - sx, mz - sz) || 1;
+            const P = KCAMP.pitch({
+              id: ms.id,
+              world: 20261209 + mi * 43,
+              culture: prog.culture,
+              program: prog.program,
+              site: { x: sx, z: sz },
+              dims: campDims,
+              ground: { ok: okMaidanGround },
+              way: [(mx - sx) / dLen, (mz - sz) / dLen],
+              formation: 'ring',
+              common: 8,
+              gap: 1.5,
+            });
+            if (!P.error && P.short.length === 0) {
+              const chk = KCAMP.check(P, { ok: okMaidanGround });
+              if (chk.overlaps === 0 && chk.offGround === 0) {
+                pitched = P;
+                break;
+              }
+            }
+          }
+        }
+        if (pitched) {
+          const cc = KCAMP.census({ id: ms.id, world: 20261209 + mi * 43, culture: prog.culture, program: prog.program });
+          const recs = pitched.records.map(r => ({
+            id: r.id,
+            key: r.key,
+            roleKind: r.kind,
+            kind: r.kind === 'pen' ? 'corral' : 'puna_tent',
+            focus: ms.focus,
+            x: r.x,
+            z: r.z,
+            y: G(r.x, r.z),
+            ry: r.ry,
+            w: r.w,
+            d: r.d,
+            h: r.h,
+          }));
+          maidan_camps.push({
+            id: pitched.id,
+            focus: ms.focus,
+            culture: prog.culture,
+            site: { x: pitched.site.x, z: pitched.site.z, y: G(pitched.site.x, pitched.site.z) },
+            hearth: { x: pitched.hearth.x, z: pitched.hearth.z, y: G(pitched.hearth.x, pitched.hearth.z) },
+            people: cc.pop,
+            records: recs,
+          });
+          census.maidanCamps++;
+          census.maidanCampPeople += cc.pop;
+        }
+      }
+    }
+
+    return { roads, hamlets, cairns, camps, maidan_camps, census };
   }
 
   return { make, TOWNS, EDGE };

@@ -376,6 +376,35 @@ var UM_TOWN = (function () {
         people: 26,
         plaque: 'Rasṭu Cinḍar-Piri.',
       },
+      {
+        id: 'um.historians_cell',
+        kind: 'jj_historians_cell',
+        x: sx - ux * 68 + vx * 28,
+        z: sz - uz * 68 + vz * 28,
+        yaw: Math.atan2(ux, uz),
+        hx: 8,
+        hz: 7,
+        people: 8,
+        plaque: 'Tiguantin Viejo Itihāsa.',
+      },
+      {
+        id: 'um.sightline.ring_ne',
+        kind: 'horizon_pylon',
+        x: sx + ux * 44 + vx * 14,
+        z: sz + uz * 44 + vz * 14,
+        yaw: Math.atan2(ux, uz),
+        hx: 3.5,
+        hz: 3.5,
+      },
+      {
+        id: 'um.sightline.veil_s',
+        kind: 'horizon_pylon',
+        x: sx - ux * 10 + vx * 44,
+        z: sz - uz * 10 + vz * 44,
+        yaw: Math.atan2(vx, vz),
+        hx: 3.5,
+        hz: 3.5,
+      },
     ];
 
     const allFixed = FIXED.concat(sanctFixed);

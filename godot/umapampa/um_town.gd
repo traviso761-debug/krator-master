@@ -19,8 +19,10 @@ const HAMLET_KINDS := {
 }
 
 var laid: Dictionary = {"centre": [0.0, 0.0]}
-var stats := {"chunks": 0, "pieces": 0, "tris": 0, "inverted": 0, "shapes": 0, "ms": 0}
+var stats := {"chunks": 0, "pieces": 0, "tris": 0, "inverted": 0, "shapes": 0, "ms": 0, "festival_camp_pieces": 0}
 var chunks: Array = []
+var festival_camp_root: Node3D = null
+var _festival_camp_pieces := 0
 
 
 func load_data(path: String) -> bool:
@@ -139,8 +141,74 @@ func build(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
 		stats["tris"] = int(stats["tris"]) + int(B.stats["tris"])
 		stats["inverted"] = int(stats["inverted"]) + int(B.stats["inverted"])
 		stats["shapes"] = int(stats["shapes"]) + int(B.stats["shapes"])
+	_build_festival_camps(town_root, mats, ground)
 	stats["chunks"] = chunks.size()
 	stats["ms"] = Time.get_ticks_msec() - t0
+
+
+func _build_festival_camps(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
+	var mcamps: Array = laid.get("maidan_camps", []) as Array
+	_festival_camp_pieces = 0
+	if mcamps.is_empty():
+		stats["festival_camp_pieces"] = 0
+		return
+	var cx := 0.0
+	var cz := 0.0
+	var recs: Array = []
+	for cm_v: Variant in mcamps:
+		var cm: Dictionary = cm_v as Dictionary
+		var focus := str(cm.get("focus", "shearing"))
+		for t_v: Variant in (cm.get("records", []) as Array):
+			var t: Dictionary = t_v as Dictionary
+			var rx := float(t["x"])
+			var rz := float(t["z"])
+			cx += rx
+			cz += rz
+			recs.append([str(t.get("kind", "puna_tent")), {
+				"id": str(t["id"]),
+				"x": rx,
+				"z": rz,
+				"yaw": float(t.get("ry", 0.0)),
+				"w": float(t.get("w", 6.2)),
+				"d": float(t.get("d", 4.6)),
+				"h": float(t.get("h", 3.0)),
+				"focus": str(t.get("focus", focus)),
+				"roleKind": str(t.get("roleKind", "dwelling")),
+			}])
+	if recs.is_empty():
+		return
+	var origin := Vector3(cx / float(recs.size()), 0.0, cz / float(recs.size()))
+	festival_camp_root = Node3D.new()
+	festival_camp_root.name = "MaidanFestivalCamp"
+	festival_camp_root.position = origin
+	town_root.add_child(festival_camp_root)
+	var B := KBuild.new()
+	var ids: Array = []
+	for R: Array in recs:
+		UmArch.draw_into(str(R[0]), R[1], mats, festival_camp_root, ground, B, origin)
+		ids.append(str((R[1] as Dictionary).get("id", "")))
+	B.commit(festival_camp_root, mats, "MaidanCamp")
+	festival_camp_root.set_meta("ids", ids)
+	_festival_camp_pieces = ids.size()
+	stats["festival_camp_pieces"] = _festival_camp_pieces
+	stats["pieces"] = int(stats["pieces"]) + _festival_camp_pieces
+	stats["tris"] = int(stats["tris"]) + int(B.stats["tris"])
+	stats["inverted"] = int(stats["inverted"]) + int(B.stats["inverted"])
+	stats["shapes"] = int(stats["shapes"]) + int(B.stats["shapes"])
+
+
+func set_festival_camp_active(active: bool) -> int:
+	if festival_camp_root != null:
+		festival_camp_root.visible = active
+		_set_colliders_disabled(festival_camp_root, not active)
+	return _festival_camp_pieces if active else 0
+
+
+static func _set_colliders_disabled(n: Node, dis: bool) -> void:
+	if n is CollisionShape3D:
+		(n as CollisionShape3D).disabled = dis
+	for ch in n.get_children():
+		_set_colliders_disabled(ch, dis)
 
 
 func build_streets(town_root: Node3D, repo_root: String, ground_ref: RefCounted) -> void:

@@ -103,7 +103,17 @@ module.exports = {
     lakes: META.lakes || [],
     springs: META.springs || [],
   }, o || {})),
-  country: T => UM_COUNTRY.make({ ground, wet, lakes: META.lakes || [], roads: T.roads }),
+  country: T => UM_COUNTRY.make({
+    ground,
+    wet,
+    lakes: META.lakes || [],
+    streams: META.streams_lines || [],
+    roads: T.roads,
+    maidan: T.maidan || [],
+    zone: T.zone || [],
+    fixed: T.fixed || [],
+    ways: T.ways || [],
+  }),
 };
 
 if (require.main === module) {

@@ -29,6 +29,10 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			jj_vigil_hall(rec, mats, chunk, ground, B, origin)
 		"jj_observatory":
 			jj_observatory(rec, mats, chunk, ground, B, origin)
+		"jj_historians_cell":
+			jj_historians_cell(rec, mats, chunk, ground, B, origin)
+		"horizon_pylon":
+			horizon_pylon(rec, mats, chunk, ground, B, origin)
 		"jj_mirror_basin":
 			jj_mirror_basin(rec, mats, chunk, ground, B, origin)
 		"jj_factor_house":
@@ -435,6 +439,56 @@ static func jj_observatory(rec: Dictionary, mats: Dictionary, parent: Node3D, gr
 		_end(into, parent, rec, y, origin, panels)
 		return null
 	return B.commit(parent, mats, "Observatory")
+
+
+## Historians' Watch-Cell for rotating Order monks from Tiguantin Viejo overlooking Lunar Sanctuary Ridge
+static func jj_historians_cell(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := 11.2
+	var d := 8.4
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := KBuild.ground_span(ground, x, z, yaw, w * 0.5 + 0.4, d * 0.5 + 0.4)
+	var y := span.y + 0.20
+	var foot := y - span.x + 0.45
+	var B := _begin(into, rec, y, origin)
+
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.6, d + 0.6, w + 0.1, d + 0.1, true, true, false, "flags")
+	_banded_walls(B, w - 1.2, d - 1.2, 3.2, 0.0, 1.4, 2.2, true, 0.48)
+	B.box("jj_lime_gypsum", Vector3(0.0, 3.28, 0.0), Vector3(w - 0.8, 0.18, d - 0.8), 0.0, false)
+	var ry: float = B.gable_roof("thatch", "jj_lime_turquoise", 0.0, 0.0, 3.35, w - 1.0, d - 1.0, 2.2, 0.45, 0.25)
+	_copper_cupola(B, 0.0, 0.0, ry - 0.08, 0.62, "jj_copper_patina", false)
+	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.1), Vector2(0.0, 1.0), 2.2)
+
+	var pmat := UmMaterials.jamtokku_plaque(mats, str(rec.get("plaque", "Tiguantin Viejo Itihāsa.")), "oxblood")
+	var panels: Array = [[pmat, Vector3(0.0, 2.65, (d - 1.2) * 0.5 + 0.08), 2.8, 0.0]]
+	if into != null:
+		_end(into, parent, rec, y, origin, panels)
+		return null
+	return B.commit(parent, mats, "HistoriansCell")
+
+
+## Granite & brass collimation sightline pylon (Gas Giant ring plane / Veil ±50 deg horizon marker)
+static func horizon_pylon(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var span := KBuild.ground_span(ground, x, z, yaw, 2.2, 2.2)
+	var y := span.y + 0.14
+	var foot := y - span.x + 0.45
+	var B := _begin(into, rec, y, origin)
+
+	B.frustum("ashlar", 0.0, 0.0, -foot, 0.45, 3.8, 3.8, 3.1, 3.1, true, true, false, "flags")
+	B.box("jj_basalt_mirror", Vector3(0.0, 0.58, 0.0), Vector3(2.5, 0.26, 2.5), 0.0, true)
+	for s: float in [-1.0, 1.0]:
+		B.box("ashlar", Vector3(s * 0.72, 2.35, 0.0), Vector3(0.68, 3.3, 0.95), 0.0, true)
+	B.box("jj_brass", Vector3(0.0, 3.82, 0.0), Vector3(2.2, 0.18, 0.35), 0.0, false)
+	B.cone("jj_brass", 0.0, 0.0, 2.75, 2.95, 0.48, 0.48, 12, false, false, false)
+
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.commit(parent, mats, "HorizonPylon")
 
 
 ## Sunken octagonal basalt Moon-Mirror Basin reflecting night skies on Sanctuary Ridge

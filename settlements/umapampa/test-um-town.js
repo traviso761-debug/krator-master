@@ -19,6 +19,9 @@ assert(X.fixed.some(f => f.id === 'um.press'), 'Missing Almanac Press');
 assert(X.fixed.some(f => f.id === 'um.hearth.eightyone' && f.heresy === true), 'Missing Eighty-One Second Hearth');
 assert(X.fixed.some(f => f.id === 'um.vigil_hall'), 'Missing Vigil Hall');
 assert(X.fixed.some(f => f.id === 'um.observatory'), 'Missing Observatory');
+assert(X.fixed.some(f => f.id === 'um.historians_cell'), 'Missing Historians Watch-Cell');
+assert(X.fixed.some(f => f.id === 'um.sightline.ring_ne'), 'Missing Ring Sightline Pylon');
+assert(X.fixed.some(f => f.id === 'um.sightline.veil_s'), 'Missing Veil Sightline Pylon');
 assert(X.fixed.some(f => f.id === 'um.mirror_basin'), 'Missing Mirror Basin');
 assert(X.fixed.some(f => f.id === 'um.gate.pasture'), 'Missing Pasture Warden Gate');
 assert(X.maidan.filter(m => m.kind === 'jj_maidan_pier').length === 12, 'Expected 12 maidan piers');
@@ -31,6 +34,7 @@ const okHamlets = C.hamlets.filter(h => !h.error);
 assert.strictEqual(okHamlets.length, 18, 'Expected 18 highland hamlets, got ' + okHamlets.length + ' (' + C.hamlets.filter(h => h.error).map(h => h.id + ':' + h.error).join(', ') + ')');
 assert.strictEqual(C.cairns.length, 6, 'Expected 6 Apu\'s Pasture cairns, got ' + C.cairns.length);
 assert.strictEqual(C.camps.length, 12, 'Expected 12 seasonal camps, got ' + C.camps.length);
+assert.strictEqual((C.maidan_camps || []).length, 2, 'Expected 2 SE Maidan festival pilgrim camps, got ' + (C.maidan_camps || []).length);
 
 // Pairwise OBB check across town + hamlets + camps
 const corners = r => {
@@ -84,5 +88,21 @@ for (const cp of C.camps) {
     }
   }
 }
-assert.strictEqual(hits, 0, 'Expected zero overlaps across town, 18 hamlets & 12 camps');
-console.log('PASS Umapampa town + country tests: ' + c.people + ' urban, ' + C.census.people + ' rural (' + okHamlets.length + ' hamlets), ' + C.census.campPeople + ' camp (' + C.camps.length + ' camps), ' + C.cairns.length + ' cairns, 0 overlaps.');
+const maidanCampBoxes = (C.maidan_camps || []).flatMap(cp => (cp.records || []).map(r => ({ id: r.id, c: corners(r) })));
+const maidanPierBoxes = X.maidan.map(m => ({ id: m.id, c: corners({ x: m.x, z: m.z, yaw: m.yaw || 0, hx: 5, hz: 4 }) }));
+for (let i = 0; i < maidanCampBoxes.length; i++) {
+  for (let j = i + 1; j < maidanCampBoxes.length; j++) {
+    if (crosses(maidanCampBoxes[i].c, maidanCampBoxes[j].c)) {
+      hits++;
+      console.error('MAIDAN CAMP OVERLAP:', maidanCampBoxes[i].id, 'vs', maidanCampBoxes[j].id);
+    }
+  }
+  for (const tb of boxes.concat(maidanPierBoxes)) {
+    if (crosses(maidanCampBoxes[i].c, tb.c)) {
+      hits++;
+      console.error('MAIDAN CAMP VS TOWN/PIER:', maidanCampBoxes[i].id, 'vs', tb.id);
+    }
+  }
+}
+assert.strictEqual(hits, 0, 'Expected zero overlaps across town, 18 hamlets, 12 camps & 2 Maidan festival camps');
+console.log('PASS Umapampa town + country tests: ' + c.people + ' urban, ' + C.census.people + ' rural (' + okHamlets.length + ' hamlets), ' + C.census.campPeople + ' camp (' + C.camps.length + ' camps), ' + C.census.maidanCampPeople + ' maidan camp (' + C.maidan_camps.length + ' pitches), ' + C.cairns.length + ' cairns, 0 overlaps.');

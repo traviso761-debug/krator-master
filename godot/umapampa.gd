@@ -6,6 +6,7 @@ extends "res://guari.gd"
 
 const UmMaterials := preload("res://umapampa/um_materials.gd")
 const UmTown := preload("res://umapampa/um_town.gd")
+const UmHost := preload("res://umapampa/um_host.gd")
 const KMegalith := preload("res://krator/kmegalith.gd")
 
 const UMAPAMPA_DECK_M := 2500.0
@@ -72,6 +73,14 @@ func _setup_world() -> void:
 			stats["town_" + k3] = ts[k3]
 
 
+func _setup_hud() -> void:
+	host = UmHost.new()
+	host.name = "UmHost"
+	add_child(host)
+	host.setup(self)
+	host.set_chrome(not _cli_hide_ui)
+
+
 func _register_outskirt_keepouts() -> void:
 	if town == null or ground == null:
 		return
@@ -98,7 +107,7 @@ func _register_outskirt_keepouts() -> void:
 	for c_v: Variant in (laid.get("cairns", []) as Array):
 		var c: Dictionary = c_v as Dictionary
 		ko.append([float(c["x"]), float(c["z"]), 4.0, 4.0, float(c.get("yaw", 0.0))])
-	for cm_v: Variant in (laid.get("camps", []) as Array):
+	for cm_v: Variant in (laid.get("camps", []) as Array) + (laid.get("maidan_camps", []) as Array):
 		var cm: Dictionary = cm_v as Dictionary
 		var site: Dictionary = cm.get("site", {}) as Dictionary
 		if site.has("x"):
@@ -132,8 +141,14 @@ func set_festival_mode(mode: String) -> float:
 				(mats[k] as ShaderMaterial).set_shader_parameter("lunar_phase", phase)
 	if mats.has("jj_ember_glow") and mats["jj_ember_glow"] is StandardMaterial3D:
 		(mats["jj_ember_glow"] as StandardMaterial3D).emission_energy_multiplier = ember_mult
+	var camp_on := festival_mode != "double-dark"
+	var camp_pieces := 0
+	if town != null and town.has_method("set_festival_camp_active"):
+		camp_pieces = int(town.call("set_festival_camp_active", camp_on))
 	metrics["festival_mode"] = festival_mode
 	metrics["lunar_phase"] = phase
+	metrics["maidan_camp_active"] = camp_on
+	metrics["maidan_camp_pieces"] = camp_pieces
 	return phase
 
 
@@ -178,11 +193,17 @@ func site_pois() -> Array:
 		out.append({"label": "NE Sanctuary Ridge — Lunar Circle, Vigil Hall & Observatory", "hour": 16.0, "eye": Vector3(vx - 32.0, y.call(vx - 32.0, vz + 26.0) + 18.0, vz + 26.0), "target": Vector3(mx, my + 8.0, mz)})
 		out.append({"label": "Lunar Megalith Circle glowing at twilight", "hour": 19.3, "eye": Vector3(mx - 42.0, y.call(mx - 42.0, mz + 34.0) + 9.0, mz + 34.0), "target": Vector3(mx, my + 7.5, mz)})
 	var piers: Array = (town.get("laid") as Dictionary).get("maidan", []) as Array if town != null else []
+	var mcamps: Array = (town.get("laid") as Dictionary).get("maidan_camps", []) as Array if town != null else []
 	if not piers.is_empty():
 		var p0: Dictionary = piers[0]
 		var px0 := float(p0["x"])
 		var pz0 := float(p0["z"])
 		out.append({"label": "SE Bright-Fair & Red-Pass Maidan piers", "hour": 11.8, "eye": Vector3(px0 - 28.0, y.call(px0 - 28.0, pz0 - 22.0) + 6.5, pz0 - 22.0), "target": Vector3(px0 + 18.0, y.call(px0 + 18.0, pz0 + 14.0) + 2.0, pz0 + 14.0)})
+	if not mcamps.is_empty():
+		var mcs: Dictionary = (mcamps[0] as Dictionary).get("site", {}) as Dictionary
+		var mcx := float(mcs.get("x", 0.0))
+		var mcz := float(mcs.get("z", 0.0))
+		out.append({"label": "SE Maidan Festival Pilgrim Camp", "hour": 12.2, "eye": Vector3(mcx - 28.0, y.call(mcx - 28.0, mcz - 24.0) + 10.5, mcz - 24.0), "target": Vector3(mcx, y.call(mcx, mcz) + 2.0, mcz)})
 	var cairns: Array = (town.get("laid") as Dictionary).get("cairns", []) as Array if town != null else []
 	var hamlets: Array = (town.get("laid") as Dictionary).get("hamlets", []) as Array if town != null else []
 	if not cairns.is_empty() and not hamlets.is_empty():

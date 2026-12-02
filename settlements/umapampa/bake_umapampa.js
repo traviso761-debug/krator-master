@@ -50,6 +50,11 @@ const laid = {
     hearth: { x: r2(cp.hearth.x), z: r2(cp.hearth.z), y: r2(cp.hearth.y) },
     records: cp.records.map(r => Object.assign({}, r, { x: r2(r.x), z: r2(r.z), y: r2(r.y), ry: r4(r.ry), w: r2(r.w), d: r2(r.d), h: r2(r.h) })),
   })),
+  maidan_camps: (C.maidan_camps || []).map(cp => Object.assign({}, cp, {
+    site: { x: r2(cp.site.x), z: r2(cp.site.z), y: r2(cp.site.y) },
+    hearth: { x: r2(cp.hearth.x), z: r2(cp.hearth.z), y: r2(cp.hearth.y) },
+    records: cp.records.map(r => Object.assign({}, r, { x: r2(r.x), z: r2(r.z), y: r2(r.y), ry: r4(r.ry), w: r2(r.w), d: r2(r.d), h: r2(r.h) })),
+  })),
   country: C.census,
   dropped: X.dropped,
   ways: X.ways.map(w => ({ id: w.id, cls: w.cls, w: w.w, tag: w.tag, pts: w.pts.map(p => [r2(p[0]), r2(p[1])]) })),
