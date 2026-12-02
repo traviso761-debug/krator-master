@@ -1,7 +1,9 @@
 // Stage 3 (S1 + S5): 40 km 8-azimuth horizon elevation shadows, Dozier & Frew (1990) sky-visibility factor V,
 // and drifting core/atmos cloud shadows shared across open-world terrain, site terrain, and 3D grass sward.
-#ifndef KRATOR_HORIZON_INC
-#define KRATOR_HORIZON_INC
+// Also the shader library's hook 'khorizon' (krator/khooks.gd): the twin of the KHOOK layer 'khorizon'
+// (core/terrain/host/45-core-horizon-shade.js KHORIZON.shade). The guard is K_-prefixed as the library's are.
+#ifndef K_HORIZON_INC
+#define K_HORIZON_INC
 
 #include "res://shaders/atmos_cloudshade.gdshaderinc"
 

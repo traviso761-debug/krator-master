@@ -27,6 +27,24 @@ const TABLE := {
 		"fields": ["options", "(per instance: aP0.w, aP1)"], "drawn_by": ["anim.gdshader", "anim_add.gdshader"]},
 	"anim-phase": {"three": "swbay's and nwbay's animMat (75-biome-*-fauna.js: a wing-beat, a swim bob, a grazer's legs on a per-instance phase)",
 		"fields": ["options.mode", "(per instance: aPh)"], "drawn_by": ["anim_phase.gdshader"]},
+	# the KHOOK layers (core/shader/06-core-khook.js) Stage 8 put on the core's materials, named by core/biome/42-core-export.js
+	# since 2026-11-24 (a layer's parameter dropped: 'atmos-cloudshade-0.4' is 'atmos-cloudshade'; the record's hookLayers
+	# keeps it), and the biome core's own grounding hook. "owed" says what Godot does not draw yet (GODOT-PLAN.md Phase 3).
+	"atmos-cloudshade": {"three": "core/atmos/host/89-atmos-h-skyhost.js ATMOS.cloudShade (KHOOK 'atmos-cloudshade-<porosity>'; BIO.cloudShade on the biome core's lit materials, V8)",
+		"fields": ["hookLayers (the porosity)"], "drawn_by": ["terrain.gdshader", "grass_sward.gdshader"],
+		"owed": "foliage, bark and the library surface take no atmCloudShade yet, nor the rain's darkening by porosity"},
+	"atmos-heightfog": {"three": "core/atmos/host/89-atmos-j-heightfog.js ATMOS.heightFog (KHOOK 'atmos-heightfog')", "fields": [],
+		"drawn_by": ["(the Environment's fog and KAir's mist: no per-material code)"],
+		"owed": "the page's fog settings carried to KAir by number"},
+	"khorizon": {"three": "core/terrain/host/45-core-horizon-shade.js KHORIZON.shade (KHOOK 'khorizon': horizon shadows, sky visibility)",
+		"fields": [], "drawn_by": ["terrain.gdshader", "grass_sward.gdshader"],
+		"owed": "foliage, bark and the library surface take no khz_evaluate yet"},
+	"lodfade": {"three": "core/biome/20-core-kit.js BIO.lodFade (KHOOK 'lodfade', BIO.LODFADE_GLSL: the rows' dithered fade and cull)",
+		"fields": ["(the item's lod: ranges, fade, loose)"], "drawn_by": ["foliage.gdshader", "bark.gdshader (lib/lod.gdshaderinc klod)", "visibility_range_fade_mode"],
+		"owed": "the library surface takes no klod: its records draw to the node's visibility range, undithered"},
+	"ground-ao": {"three": "core/biome/30-core-foliage.js BIO._groundHook (M4: an instance darkened over its first .35 m above the ground; the material's own slot, named by userData.grHook)",
+		"fields": ["(per instance: aGrY, not exported yet)"], "drawn_by": [],
+		"owed": "a documented no-op: the export carries no aGrY, so no shader draws it; lib/ground-ao holds the term"},
 }
 
 # names the exports use for a library hook: the biome export's material kinds (core/biome/42-core-export.js HOOK_KINDS)

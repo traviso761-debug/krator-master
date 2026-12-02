@@ -8,7 +8,7 @@
    balcony at its prow loose in turn, legionaries stand on the galleries, banners hang
    down its sides. It is the size of a house, so the walkers round it look like dogs.
    ====================================================================== */
-/* a legionary standing on bone `name` (made here, a child of parent at (x, y, z), facing ry): a figure for scale */
+/* (2026-12-02: the galleries' drawn legionaries are gone; their posts are MP.stand places for real crew. Unused.) */
 function turrisMan(F, R, name, parent, x, y, z, ry, shield) {
   const c = F.col;
   R.bone(name, parent, x, y, z, 0, ry || 0, 0);
@@ -154,9 +154,12 @@ MECH({
     R.on('body');
     for (let k = 0; k < 3; k++) F.cy(-1.2 + k * 1.2, -1.64, -0.4, 0.14, 0.14, 0.1, iron, 'metal', 'y', 10);
 
-    /* ---- the crew on the galleries */
-    [[2.4, 1.1, 0.8, Math.PI / 2, true], [-2.4, 1.1, -1.9, -Math.PI / 2, false], [2.3, 1.08, 4.2, 0.2, false], [0.1, 3.0, -1.7, -0.6, true],
-      [-2.3, 1.08, 4.3, -0.3, true]].forEach(function (m, i) { turrisMan(F, R, 'man' + i, 'body', m[0], m[1], m[2], m[3], m[4]); });
+    /* ---- the crew's posts on the galleries (riders), the ballistae's loaders (gunners), the bridge's helm (pilot) */
+    [[2.4, 1.1, 0.8, Math.PI / 2], [-2.4, 1.1, -1.9, -Math.PI / 2], [2.3, 1.08, 4.2, 0.2], [0.1, 3.0, -1.7, -0.6],
+      [-2.3, 1.08, 4.3, -0.3]].forEach(function (m, i) { MP.stand(F, R, 'body', m[0], m[1], m[2], { id: 'gallery' + i, ry: m[3] }); });
+    for (let i = 0; i < 3; i++) MP.stand(F, R, 'body', (i - 1) * 1.8, 1.1, 3.15, { id: 'ballista' + i, role: 'gunner' });
+    MP.seat(F, R, 'body', 0, 3.45, 1.15, { role: 'pilot', enclosed: true, iron: iron, trim: br });
+    R.on('body');
 
     /* ---- four long legs: thick thighs, truss shins, three-taloned feet */
     const legs = [['leg_fl', 1, 1], ['leg_fr', -1, 1], ['leg_rl', 1, -1], ['leg_rr', -1, -1]];

@@ -2,6 +2,7 @@
  "build": "sedesert-bowl",
  "families": {
   "brinelamp": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -16,6 +17,7 @@
    "lib": "card.brinelamp",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -34,6 +36,7 @@
    }
   },
   "flowers": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -42,11 +45,13 @@
    "lib": "card.flower.bloom.highland",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 512,
    "source": {
     "albedo": "0ff819294c03db3f7ac54230630d65414622b2f3"
@@ -60,6 +65,7 @@
    }
   },
   "glasswort": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -74,6 +80,7 @@
    "lib": "card.samphire",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -344,6 +351,7 @@
    }
   },
   "rankgrass": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "cell": [
@@ -358,6 +366,7 @@
    "lib": "card.rankgrass",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -376,6 +385,7 @@
    }
   },
   "saltbush": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -384,6 +394,7 @@
    "lib": "card.saltbush",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -464,6 +475,7 @@
    }
   },
   "saltreed": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -478,6 +490,7 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -524,6 +537,7 @@
    }
   },
   "saxtwig": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -532,6 +546,7 @@
    "lib": "card.samphire",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -612,6 +627,7 @@
    }
   },
   "tamarisk": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -620,6 +636,7 @@
    "lib": "card.tamarisk",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "rise": -0.55,
    "roughLift": 0.0,
    "scale": [

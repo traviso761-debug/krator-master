@@ -63,6 +63,7 @@ const MECH_DRIVES = ['biped', 'digitigrade', 'quadruped', 'tripod', 'hexapod', '
    sight, a FEIGNER that passes for a keeper until it turns (a keeper chassis with the attack clip and a tell). tags.role, per variant. */
 const MECH_ROLES = ['keeper', 'hunter', 'feigner'];
 const MECH_PILOTS = ['head', 'chest', 'cab', 'saddle', 'none'];
+const MECH_SEAT_ROLES = ['pilot', 'rider', 'gunner'];
 const MECH_WEAPONS = ['ballista', 'twin ballista', 'repeating ballista', 'harpoon', 'rivet gun', 'cleaver', 'shield', 'pile driver',
   'claw', 'shears', 'grapple', 'auger', 'saw', 'hammer', 'fist', 'bucket', 'blade', 'lance', 'beam', 'cannon', 'gun', 'none'];
 
@@ -110,7 +111,7 @@ function mechData(A, v) {
 /* ---------------------------------------------------------------- the rig */
 const _mE = new THREE.Euler(), _mQ = new THREE.Quaternion(), _mV = new THREE.Vector3(), _mS = new THREE.Vector3(1, 1, 1);
 function mechRig() {
-  const R = { bones: [], by: {}, legs: [], dangles: [], spins: [], links: [], banners: [], points: {} };
+  const R = { bones: [], by: {}, legs: [], dangles: [], spins: [], links: [], banners: [], points: {}, seats: [] };
   R.bone = function (name, parent, x, y, z, rx, ry, rz) {
     if (R.by[name]) throw new Error('mech rig: duplicate bone ' + name);
     const P = parent ? R.by[parent] : null;
@@ -166,6 +167,19 @@ function mechRig() {
     R.banners.push(Object.assign({ kind: 'hang', x: 0, y: 0, z: 0, ry: 0, w: 0.8, h: 1.2, paint: {} }, o));
   };
   R.point = function (name, bone, x, y, z) { R.points[name] = { bone: bone, p: [x || 0, y || 0, z || 0] }; };
+  /* a place for a person aboard (MP.seat draws the seat): id, role ('pilot' drives it; 'rider' and 'gunner' ride),
+     pose ('sit' | 'stand'), the bone and its frame's (x, y, z): the seat's top under the hips, or the floor under the
+     feet; facing +z of the bone turned by ry. A point 'seat_<id>' is made too, so a host can ask where it is now. */
+  R.seat = function (o) {
+    if (!R.by[o.bone]) throw new Error('mech rig: seat on missing bone ' + o.bone);
+    const id = o.id || ((o.role || 'rider') + R.seats.length);
+    for (const q of R.seats) if (q.id === id) throw new Error('mech rig: duplicate seat ' + id);
+    const rec = { id: id, role: o.role || 'rider', pose: o.pose || 'sit', bone: o.bone, p: [o.x || 0, o.y || 0, o.z || 0], ry: o.ry || 0,
+      enclosed: !!o.enclosed };
+    R.seats.push(rec);
+    R.points['seat_' + id] = { bone: o.bone, p: rec.p.slice() };
+    return rec;
+  };
   return R;
 }
 

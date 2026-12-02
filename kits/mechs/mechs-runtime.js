@@ -280,7 +280,7 @@ const KM_API = (function () {
   };
   API.cultures = function () { return Object.keys(MECH_CULTURES); };
   API.palette = function (culture) { return MECH_CULTURES[culture] ? Object.assign({}, FPAL[culture]) : null; };
-  API.CLASSES = MECH_CLASSES; API.TYPES = MECH_TYPES; API.DRIVES = MECH_DRIVES; API.PILOTS = MECH_PILOTS; API.WEAPONS = MECH_WEAPONS; API.ROLES = MECH_ROLES;
+  API.CLASSES = MECH_CLASSES; API.TYPES = MECH_TYPES; API.DRIVES = MECH_DRIVES; API.PILOTS = MECH_PILOTS; API.SEAT_ROLES = MECH_SEAT_ROLES; API.WEAPONS = MECH_WEAPONS; API.ROLES = MECH_ROLES;
   /* a variant's behaviour tag (keeper | hunter | feigner), null where a culture declares none (the Iziz) */
   API.roleOf = function (key, v) { const A = MECH_BY_KEY[key]; return A ? (mechTags(A, v).role || null) : null; };
   API.BUCKETS = MECH_BUCKETS;
@@ -349,7 +349,7 @@ const KM_API = (function () {
       tags: mechTags(A, v), kind: 'mech', variant: v, variantName: A.variantNames[v] || '', seed: seed,
       w: A.w, d: A.d, h: A.h, tris: Math.round(tris), bones: bones.map(function (b) { return b.name; }),
       legs: R.legs.map(function (L) { return { name: L.name, L1: L.L1, L2: L.L2, knee: L.knee, splay: L.splay, ankleH: L.ankleH, rest: L.rest.slice() }; }),
-      points: JSON.parse(JSON.stringify(R.points)), data: data, lightsOn: true };
+      points: JSON.parse(JSON.stringify(R.points)), seats: JSON.parse(JSON.stringify(R.seats)), data: data, lightsOn: true };
     Object.defineProperty(g.userData, '_mech', { value: st, enumerable: false });
     API.lights(g, true);
     pose(g, st, 0, null);
@@ -681,6 +681,26 @@ const KM_API = (function () {
     b.updateMatrixWorld(true);
     return new V3().fromArray(pt.p).applyMatrix4(b.matrixWorld).toArray();
   };
+  /* the places aboard (R.seat): each { id, role, pose, bone, enclosed, at: [x,y,z] now, in the mech's parent's space
+     (world, when it hangs in the scene), ry: its facing, board: [x,y,z] the ground spot beside the mech where a person
+     climbs on or off }. Empty for a mech with no one aboard by nature (the Ancients', the Stalkers', the Catulus). */
+  API.seats = function (g) {
+    const st = S(g);
+    if (!st) return [];
+    g.updateMatrixWorld(true);
+    const half = Math.max(A_w(g), 0.6) * 0.5 + 0.7;
+    return (g.userData.seats || []).map(function (q) {
+      const b = st.by[q.bone];
+      const at = new V3().fromArray(q.p).applyMatrix4(b.matrixWorld);
+      const loc = g.worldToLocal(at.clone());
+      const side = loc.x >= 0 ? 1 : -1;
+      const board = g.localToWorld(new V3(side * half, 0, Math.max(-g.userData.d * 0.5, Math.min(g.userData.d * 0.5, loc.z))));
+      const fw = new V3(0, 0, 1).transformDirection(b.matrixWorld);
+      return { id: q.id, role: q.role, pose: q.pose, bone: q.bone, enclosed: q.enclosed, at: at.toArray(), ry: Math.atan2(fw.x, fw.z) + q.ry,
+        board: board.toArray() };
+    });
+  };
+  function A_w(g) { return g.userData.w || 2; }
   API.lights = function (g, on) {
     const st = S(g);
     if (!st) return false;

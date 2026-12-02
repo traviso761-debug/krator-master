@@ -39,6 +39,9 @@ var ap: AnimationPlayer = null
 var idle_clip := "idle"
 var move_clip := "walk"
 var brain: KCombatBrain = null     # kparty_combat's, once it is in a fight
+var crew: KMechCrew = null         # a walker's places aboard (KMechCrew); null for an animal or a machine no one rides
+var powered := true                # false: a walker whose pilot's seat is empty or whose pilot is out stands dead
+var _slump := 0.0
 var _run := false
 
 
@@ -75,6 +78,11 @@ static func mech(loader: KratorVehiclesLoader, key: String, variant: int = 0, p_
 	var c := KCombatCreature.new()
 	c._take(spec, root, null, "idle", "walk", p_ground)
 	c.stride = 1.2
+	# the places aboard (kits/mechs' seats): a walker with a pilot's seat works only while a pilot sits in it who can act
+	var seats_v: Variant = meta.get("seats", [])
+	if seats_v is Array and not (seats_v as Array).is_empty():
+		c.crew = KMechCrew.attach(c, seats_v, off, root)
+		c.powered = not c.crew.has_pilot_seat()
 	return c
 
 
@@ -229,6 +237,19 @@ func _brain_has_it() -> bool:
 
 
 func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
+	if crew != null:
+		crew.step(dt)
+	if not powered:
+		# (no pilot: it stops where it is, its clip frozen, and settles a little on its legs)
+		path.clear()
+		moving = false
+		_slump = minf(1.0, _slump + dt * 0.8)
+		if pose != null:
+			pose.transform = pose.transform.interpolate_with(Transform3D(Basis(Vector3.RIGHT, 0.06 * _slump), Vector3(0.0, -0.04 * _slump, 0.0)), clampf(dt * 3.0, 0.0, 1.0))
+		if ground_y.is_valid():
+			position.y = float(ground_y.call(position.x, position.z))
+		return
+	_slump = 0.0
 	if not slaved and not path.is_empty():
 		var goal: Vector3 = path[0]
 		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)

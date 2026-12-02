@@ -79,12 +79,16 @@ func _setup_world() -> void:
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
-		hero_stations = KratorHeroStationRig.place_world_stations(town_root, "hill-talei", Callable(self, "height_at"))
+		_mount_ht_hero_stations()
 		metrics["hero_stations"] = hero_stations.size()
 		metrics["town_loaded"] = true
 		var ts: Dictionary = town.get("stats") as Dictionary
 		for k3: String in ts.keys():
 			stats["town_" + k3] = ts[k3]
+
+
+func _mount_ht_hero_stations() -> void:
+	hero_stations = KratorHeroStationRig.place_world_stations(town_root, "hill-talei", Callable(self, "height_at"))
 
 
 func _setup_hud() -> void:

@@ -3,14 +3,14 @@
 
    Culture-neutral parts every mech draws with: joints, pistons and hoses between
    two bones, tube cages and glass canopies, feet, a torsion ballista with its own
-   bones, a seated pilot, ducted fans, tanks, wheels, a saw, an auger and cargo.
+   bones, the pilot's and riders' seats, ducted fans, tanks, wheels, a saw, an auger and cargo.
    Colours are passed in as numbers (the caller's F.col), so a culture file decides
    the livery. Every part draws into the current bone (R.on) in that bone's frame,
    except the R.link ones (piston, hose, cable), which take two bones.
 
    MP.basis(nx, ny, nz)      -> [u, v]: two unit vectors spanning the plane facing n
    MP.joint, MP.piston, MP.hose, MP.cable, MP.cage, MP.lamp, MP.tank, MP.wheel, MP.fan, MP.saw,
-   MP.auger, MP.ballista, MP.pilot, MP.foot (stomp | claw | track | pad), MP.crate, MP.barrel, MP.bundle
+   MP.auger, MP.ballista, MP.seat, MP.stand, MP.pilot, MP.foot (stomp | claw | track | pad), MP.crate, MP.barrel, MP.bundle
    ====================================================================== */
 const MP = {};
 
@@ -220,47 +220,55 @@ MP.ballista = function (F, R, name, parent, x, y, z, o, rx, ry, rz) {
   return { draw: zf - zn - 0.12, len: L };
 };
 
-/* ---------------------------------------------------------------- the pilot
-   A seated pilot of about 1.75 m, sat at (x, y, z) (the seat's top, under the hips) facing +z, in the current
-   bone; a bone <bone>_pilotHead (made here) carries the head, so the idle layer can turn it. o: { tunic, skin,
-   helm, crest, harness, crestDir ('across' | 'along'), lean } */
-MP.pilot = function (F, R, bone, x, y, z, o) {
-  if (F.bare) return;   /* a bare build has no rider */
-  R.on(bone);
+/* ---------------------------------------------------------------- the seats
+   No one is drawn aboard (2026-12-02): a real person (core/charactermodels, in Godot KMechCrew) climbs on, sits and
+   drives, and climbs off. MP.seat draws the place and records it (R.seat): a pan with a back, a foot bar and, for the
+   pilot, the two drive levers at the hands, sat at (x, y, z) (the pan's top, under the hips) facing +z of the bone.
+   Room is kept for a 1.75-1.9 m person: hips to crown 0.95 m, knees 0.5 m ahead. o: { id, role ('pilot' | 'rider' |
+   'gunner'), enclosed (a cab round it: a strike rarely reaches the one inside), iron, trim, harness, lean, levers } */
+MP.seat = function (F, R, bone, x, y, z, o) {
+  o = o || {};
+  const role = o.role || 'pilot', iron = o.iron || 0x3a3a3c, trim = o.trim || 0x8a6a3a, pad = o.harness || 0x5a3e28;
   const lean = o.lean == null ? 0.1 : o.lean;
-  /* thighs and shins */
+  R.on(bone);
+  /* the pan, its frame and the back */
+  /* (odd offsets: the seat sits among a cab's floors and cushions, and must not share a plane with them) */
+  F.cb(x, y - 0.041, z + 0.047, 0.458, 0.074, 0.437, pad, 'leather');
+  F.cb(x, y - 0.107, z + 0.047, 0.497, 0.053, 0.477, iron, 'metal');
+  F.cb(x, y + 0.297, z - 0.203 - 0.3 * lean, 0.437, 0.557, 0.057, pad, 'leather', -lean, 0, 0);
+  F.cb(x, y + 0.297, z - 0.243 - 0.3 * lean, 0.477, 0.597, 0.037, iron, 'metal', -lean, 0, 0);
   for (const s of [-1, 1]) {
-    F.cb(x + s * 0.11, y + 0.08, z + 0.22, 0.15, 0.15, 0.46, o.trousers || o.tunic, 'cloth');
-    F.cb(x + s * 0.11, y - 0.14, z + 0.44, 0.13, 0.44, 0.13, o.trousers || o.tunic, 'cloth');
-    F.cb(x + s * 0.11, y - 0.385, z + 0.49, 0.155, 0.1, 0.28, o.harness, 'leather');
+    F.rod(x + s * 0.23, y - 0.13, z + 0.22, x + s * 0.23, y - 0.13, z - 0.2, 0.025, iron, 'metal');
+    F.rod(x + s * 0.23, y - 0.13, z - 0.2, x + s * 0.23, y + 0.58, z - 0.25 - 0.6 * lean, 0.025, iron, 'metal');
   }
-  /* torso, belt, harness straps, shoulders */
-  F.cb(x, y + 0.42, z - 0.02, 0.4, 0.56, 0.24, o.tunic, 'cloth', -lean, 0, 0);
-  F.cb(x, y + 0.2, z, 0.43, 0.08, 0.27, o.harness, 'leather', -lean, 0, 0);
-  for (const s of [-1, 1]) F.cb(x + s * 0.09, y + 0.4, z + 0.125, 0.05, 0.44, 0.02, o.harness, 'leather', -lean, 0, s * 0.18);
-  F.cb(x, y + 0.66, z - 0.03, 0.5, 0.12, 0.26, o.helm, 'bronze', -lean, 0, 0);
-  /* arms to the levers */
-  for (const s of [-1, 1]) {
-    F.rod(x + s * 0.23, y + 0.62, z - 0.02, x + s * 0.25, y + 0.36, z + 0.14, 0.055, o.tunic, 'cloth');
-    F.rod(x + s * 0.25, y + 0.36, z + 0.14, x + s * 0.2, y + 0.32, z + 0.42, 0.048, o.tunic, 'cloth');
-    F.knob(x + s * 0.2, y + 0.32, z + 0.45, 0.05, o.skin, 'skin');
+  /* the foot bar, where the heels go */
+  F.rod(x - 0.22, y - 0.44, z + 0.52, x + 0.22, y - 0.44, z + 0.52, 0.03, iron, 'metal');
+  F.rod(x, y - 0.13, z + 0.2, x, y - 0.44, z + 0.52, 0.025, iron, 'metal');
+  /* the levers the pilot's hands take */
+  if (role === 'pilot' && o.levers !== false) {
+    for (const s of [-1, 1]) {
+      F.rod(x + s * 0.2, y - 0.12, z + 0.32, x + s * 0.2, y + 0.3, z + 0.46, 0.022, iron, 'metal');
+      F.cy(x + s * 0.2, y + 0.33, z + 0.47, 0.035, 0.035, 0.12, trim, 'bronze', 'y', 8);
+    }
   }
-  /* the head: its own bone */
-  const hb = bone + '_pilotHead';
-  R.bone(hb, bone, x, y + 0.76, z - 0.04 + 0.08 * lean);
-  R.on(hb);
-  F.cy(0, 0.03, 0, 0.05, 0.05, 0.08, o.skin, 'skin');
-  F.sph(0, 0.15, 0.01, 0.1, 0.12, 0.11, o.skin, 'skin', 10, 7);
-  /* a legionary helmet: bowl, neck guard, cheek pieces, crest */
-  F.sph(0, 0.17, 0, 0.12, 0.11, 0.125, o.helm, 'bronze', 12, 6, 0, TAU, 0, Math.PI * 0.55);
-  F.cb(0, 0.12, -0.11, 0.24, 0.04, 0.08, o.helm, 'bronze', -0.5, 0, 0);
-  for (const s of [-1, 1]) F.cb(s * 0.11, 0.09, 0.05, 0.02, 0.11, 0.08, o.helm, 'bronze');
-  F.cb(0, 0.285, 0, 0.055, 0.05, 0.055, o.helm, 'bronze');
-  if (o.crest != null) {
-    const pts = [];
-    for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8, rr = 0.15 + (i % 2) * 0.012; pts.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.75]); }
-    F.prism(0, 0.3, 0, pts, 0.035, o.crest, 'hair', o.crestDir === 'along' ? 'x' : 'z');
-  }
+  let id = o.id || (role === 'pilot' ? 'pilot' : null);
+  if (id && R.seats.some(function (q) { return q.id === id; })) id = id + R.seats.length;
+  R.seat({ id: id, role: role, pose: 'sit', bone: bone, x: x, y: y, z: z, enclosed: !!o.enclosed });
+  /* the bone the pilot's head turned on in the drawn-pilot days: kept, so the clips and hosts that name it still work */
+  if (role === 'pilot' && !R.by[bone + '_pilotHead']) R.bone(bone + '_pilotHead', bone, x, y + 0.76, z - 0.04 + 0.08 * lean);
+  R.on(bone);
+};
+
+/* a place to stand aboard (a gallery, a roof post): recorded, nothing drawn but what the host built round it */
+MP.stand = function (F, R, bone, x, y, z, o) {
+  o = o || {};
+  R.seat({ id: o.id, role: o.role || 'rider', pose: 'stand', bone: bone, x: x, y: y, z: z, ry: o.ry || 0 });
+};
+
+/* the old name: a pilot's seat where a drawn pilot sat (the callers' (x, y, z) are the same seat top) */
+MP.pilot = function (F, R, bone, x, y, z, o) {
+  o = o || {};
+  return MP.seat(F, R, bone, x, y, z, { role: 'pilot', id: o.id, trim: o.helm, harness: o.harness, lean: o.lean, enclosed: o.enclosed });
 };
 
 /* ---------------------------------------------------------------- feet
