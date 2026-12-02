@@ -88,8 +88,11 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
   skm4jjo2vl:{culture:'qiblai-estate',road:{r:1500,hw:3,join:true},hamlets:QIBLAI_ESTATES},
   /* Lāiṭwāl, the Light Wall (settlements/lightwall/PLAN.md, step L5; its own page is the town, the wall and the bench): the
      north boundary fault's wall straight behind it, the great lake at its feet, so its villages stand east and west along
-     the shore's bench terraces, the herders on the bench's western end */
-  slaitwal0001:{culture:'xanadu',road:{r:900,hw:3,join:true},hamlets:[
+     the shore's bench terraces, the herders on the bench's western end. Its roads join a ring of 1300 m, not 900 (the owner,
+     2026-12-01: "Widen the ring where Lāiṭwāl's roads join it"): at 900 m every road from the east met the ring on the bench's
+     edge at 1611 m and climbed the last 85 m in a hairpin whose legs, 10 m apart and 40 m apart in height, clashed (the
+     highways check, 17.6 m off the ground at -324888,168142) */
+  slaitwal0001:{culture:'xanadu',road:{r:1300,hw:3,join:true},hamlets:[
    {id:'farm-1',focus:'farming',bearing:85,km:6,look:2500,pop:260},{id:'farm-2',focus:'farming',bearing:275,km:6,look:2500,pop:260},
    {id:'farm-3',focus:'farming',bearing:110,km:11,look:2500,pop:220},{id:'ranch-1',focus:'ranch',bearing:255,km:12,look:3000,pop:180}]},
   sq80bzd7ep:{culture:'xanadu',road:{r:400,hw:2,join:true},hamlets:[
