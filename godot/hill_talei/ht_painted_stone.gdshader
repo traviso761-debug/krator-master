@@ -13,6 +13,7 @@ uniform vec2 pattern_tile_m = vec2(5.2, 5.0);
 uniform vec3 wash_col = vec3(0.85, 0.82, 0.76);
 uniform vec3 stone_tint = vec3(0.76, 0.74, 0.72);
 uniform vec3 paint_col = vec3(0.02, 0.34, 0.31);
+uniform vec3 third_col = vec3(0.68, 0.38, 0.045);
 uniform vec3 accent_col = vec3(0.028, 0.033, 0.040);
 uniform float paint_strength = 0.96;
 uniform float normal_scale = 0.55;
@@ -91,20 +92,23 @@ void fragment() {
 
 	vec3 wwn = abs(normalize(v_wn));
 	float c_mask = smoothstep(0.16, 0.54, pat.r);
-	float halo_m = smoothstep(0.12, 0.68, pat.g);
+	float t_mask = smoothstep(0.16, 0.54, pat.g);
 	float d_mask = smoothstep(0.16, 0.54, pat.b);
+	float halo_m = smoothstep(0.02, 0.28, max(pat.r, max(pat.g, pat.b)));
 	float wall_only = 1.0 - smoothstep(0.35, 0.65, wwn.y);
 	float mortar_break = smoothstep(0.02, 0.11, dlum);
 	float weather = mix(0.88, 1.0, vnoise(v_wp.xz * 0.50 + vec2(v_wp.y * 0.40)));
 	float ink_c = clamp(c_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
+	float ink_t = clamp(t_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
 	float ink_d = clamp(d_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
 
-	vec3 soft_wash = mix(plaster, mix(plaster, paint_col, 0.16), halo_m * wall_only * 0.42);
+	vec3 soft_wash = mix(plaster, mix(plaster, paint_col, 0.14), halo_m * wall_only * 0.36);
 	vec3 painted = mix(soft_wash, paint_col * mix(0.86, 1.08, dlum), ink_c);
+	painted = mix(painted, third_col * mix(0.86, 1.08, dlum), ink_t);
 	ALBEDO = mix(painted, accent_col * mix(0.85, 1.05, dlum), ink_d);
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
-	ROUGHNESS = clamp(mix(0.88, 0.78, max(ink_c, ink_d)) + (rgh - 0.5) * 0.12, 0.12, 0.98);
+	ROUGHNESS = clamp(mix(0.88, 0.78, max(max(ink_c, ink_t), ink_d)) + (rgh - 0.5) * 0.12, 0.12, 0.98);
 
 	vec2 nx = (texture(normal_tex, uv_x).rg * 2.0 - 1.0) * normal_scale;
 	vec2 ny = (texture(normal_tex, uv_y).rg * 2.0 - 1.0) * normal_scale;

@@ -19,10 +19,10 @@ var mats := {}
 
 const PAINT := {"timber_red": Vector3(0.36, 0.085, 0.035), "timber_black": Vector3(0.04, 0.035, 0.03), "timber_cream": Vector3(0.62, 0.52, 0.36)}
 const STONE_PAINTS := {
-	"drystone_teal": [Vector3(0.02, 0.34, 0.31), Vector3(0.85, 0.82, 0.76), Color(0.03, 0.36, 0.33), Color(0.85, 0.82, 0.76), Vector3(0.028, 0.033, 0.040), Color(0.035, 0.040, 0.048)],
-	"drystone_red": [Vector3(0.50, 0.055, 0.025), Vector3(0.86, 0.83, 0.77), Color(0.54, 0.065, 0.030), Color(0.86, 0.83, 0.77), Vector3(0.036, 0.028, 0.026), Color(0.045, 0.035, 0.032)],
-	"drystone_ochre": [Vector3(0.58, 0.28, 0.03), Vector3(0.85, 0.82, 0.75), Color(0.62, 0.31, 0.038), Color(0.85, 0.82, 0.75), Vector3(0.046, 0.030, 0.020), Color(0.055, 0.036, 0.025)],
-	"drystone_cream": [Vector3(0.04, 0.14, 0.28), Vector3(0.88, 0.86, 0.81), Color(0.055, 0.17, 0.32), Color(0.88, 0.86, 0.81), Vector3(0.026, 0.028, 0.034), Color(0.032, 0.034, 0.042)],
+	"drystone_teal": [Vector3(0.02, 0.34, 0.31), Vector3(0.85, 0.82, 0.76), Color(0.03, 0.36, 0.33), Color(0.85, 0.82, 0.76), Vector3(0.028, 0.033, 0.040), Color(0.035, 0.040, 0.048), Vector3(0.68, 0.38, 0.045)],
+	"drystone_red": [Vector3(0.50, 0.055, 0.025), Vector3(0.86, 0.83, 0.77), Color(0.54, 0.065, 0.030), Color(0.86, 0.83, 0.77), Vector3(0.036, 0.028, 0.026), Color(0.045, 0.035, 0.032), Vector3(0.025, 0.36, 0.33)],
+	"drystone_ochre": [Vector3(0.58, 0.28, 0.03), Vector3(0.85, 0.82, 0.75), Color(0.62, 0.31, 0.038), Color(0.85, 0.82, 0.75), Vector3(0.046, 0.030, 0.020), Color(0.055, 0.036, 0.025), Vector3(0.48, 0.06, 0.028)],
+	"drystone_cream": [Vector3(0.04, 0.14, 0.28), Vector3(0.88, 0.86, 0.81), Color(0.055, 0.17, 0.32), Color(0.88, 0.86, 0.81), Vector3(0.026, 0.028, 0.034), Color(0.032, 0.034, 0.042), Vector3(0.66, 0.36, 0.04)],
 }
 
 
@@ -80,6 +80,7 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 		sm.set_shader_parameter("paint_col", spec[0])
 		sm.set_shader_parameter("wash_col", spec[1])
 		sm.set_shader_parameter("accent_col", spec[4])
+		sm.set_shader_parameter("third_col", spec[6])
 		mats[k] = sm
 
 		var fk := k.replace("drystone_", "frieze_")
