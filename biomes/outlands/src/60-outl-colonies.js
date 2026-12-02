@@ -229,7 +229,7 @@ OUTL.buildColonies=function(R,q,opt){opt=opt||{};
   BIO.put('gtube',[x,y-.05,z],qEuler(rr(-.03,.03),rr(0,TAU),rr(-.03,.03)),[w,H,w],col(PAL.gtube),{label:lb});
   note(S,c,x,z,y,{H});},{r:.8,box:Z6BOX});
  pass(F.saltfan,20/Math.sqrt(Q),(x,z,A)=>(.35+.65*A.u)*clamp(salt(x,z)*1.25,0,1)*.9,(x,y,z,c)=>{const S=F.saltfan,lb=lab(S,c),n=ri(2,4),ry=rr(0,TAU);
-  for(let k=0;k<n;k++){const a=ry+k/n*TAU+rr(-.2,.2),d=rr(.12,.38),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,s=rr(.42,.82);
+  for(let k=0;k<n;k++){const a=ry+k/n*TAU+rr(-.2,.2),d=rr(.12,.38),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,s=rr(.42,.82);if(BIO.mask(px,pz)<=0)continue;   /* a fan off its colony's point: not into a brine pool */
    BIO.put('sfan',[px,Yd(px,pz)-.03,pz],qEuler(-Math.PI*.42+rr(-.12,.12),a,rr(-.1,.1)),[s,s,s*.85],col(PAL.sfan),{label:lb});}
   note(S,c,x,z,y);},{r:.9,box:Z6BOX});
 

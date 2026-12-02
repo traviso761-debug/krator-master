@@ -76,8 +76,23 @@ function basinCut(x,z){
  if(ds<1.25)cut+=SALT_PAN.depth*smooth(1.18,.72,ds);
  const dr=Math.hypot(x-RIVER_SEEP.x,z-RIVER_SEEP.z)/RIVER_SEEP.r;
  if(dr<1.25)cut+=RIVER_SEEP.depth*smooth(1.18,.70,dr);
- for(let i=0;i<BASIN_DISHES.length;i++){const D=BASIN_DISHES[i],dd=Math.hypot(x-D.x,z-D.z)/D.r;if(dd<1.3)cut+=D.dep*smooth(1.22,.35,dd);}
  return cut;}
+// THE DISHES hold their pools: each sits on a level floor at the slope's height at its centre (a bench cut into the slope uphill, a lip
+// built up downhill), its bowl cut into that. The floor runs 20 m past the dish's rim, more than a cell of the drawn ground (84: 15.6 m), so
+// the drawn triangles under the water's edge are level too, then blends back to the slope over 18 m. On the bare slope (up to ~28 per cent
+// here) a bowl 1 m deep left its water up to 13 m over the ground on the downhill side, and plants rooted beside the rim stood under it.
+// Applied over the wadis and ledges (terrainH), so a wadi crossing a dish (the middle seep pool's) cannot drain it
+const DISH_FLAT=20,DISH_BLEND=18;
+// The floors of neighbouring dishes overlap (the seep tarn's are 100 m apart, their floors 15 m apart in height): between two, the floor
+// follows the one the point is deeper inside (its depth past the floor's edge), ramping from one to the other over 20 m of that depth's
+// difference (a riser between two terraces), so neither dish's rim is pulled down by the other's floor
+function basinDishes(x,z,h){let A=null,B=null,cut=0,W=0;
+ for(let i=0;i<BASIN_DISHES.length;i++){const D=BASIN_DISHES[i],d=Math.hypot(x-D.x,z-D.z),f0=D.r*.95+DISH_FLAT;if(d>=f0+DISH_BLEND)continue;
+  if(D.top==null)D.top=slopeH(D.x,D.z)-ravCut(D.x,D.z)-basinCut(D.x,D.z);
+  const e={top:D.top,s:f0-d};W=Math.max(W,smooth(f0+DISH_BLEND,f0,d));cut+=D.dep*smooth(1.22,.35,d/D.r);
+  if(!A||e.s>A.s){B=A;A=e;}else if(!B||e.s>B.s)B=e;}
+ if(!A)return h;const T=B?mix(B.top,A.top,smooth(-20,20,A.s-B.s)):A.top;
+ return mix(h,T,W)-cut;}
 // THE ROCK: the 'outland' suite over the station's range; ledges where the rock shows (S.terrace: monotone, no new hollows)
 const STRATA=KSTRATA.create({seed:5101,recipe:'outland',range:[2050,4750],dip:[.6,.8,.006],warp:[7,2]});
 function land0(x,z){let h=slopeH(x,z)-ravCut(x,z)-basinCut(x,z);const B=butteAt(x,z);if(B.k>0)h=mix(h,Math.max(h,B.top+3*(fbm(x*.02,z*.02,409,2)-.5)),B.k);
@@ -91,7 +106,8 @@ const WADIS=RAV.map((R,i)=>{const pts=[];for(let z=750;z<=3700;z+=40)pts.push([r
 const PIT=KRELIEF.pit({c:[-2350,2750],r:115,depth:42,e:1.3,ground:land1,spoil:{n:3,dist:[1.35,1.9],r:[.22,.36],h:[7,15]},seed:5301});
 const landH=KRELIEF.apply(land1,[PIT].concat(WADIS));
 const _tm={x:NaN,z:NaN,h:0};
-function terrainH(x,z){if(x===_tm.x&&z===_tm.z)return _tm.h;const h=landH(x,z);_tm.x=x;_tm.z=z;_tm.h=h;return h;}
+function terrainH(x,z){if(x===_tm.x&&z===_tm.z)return _tm.h;const h=basinDishes(x,z,landH(x,z));   /* the dishes last: a wadi or a ledge through one is dammed by its floor */
+ _tm.x=x;_tm.z=z;_tm.h=h;return h;}
 const plateauH=slopeH;   /* 84/85's name for the land before the cuts */
 // the wadis' pools after rain, plus the shallow brine and seep-tarn dishes
 const POOLS=[];WADIS.forEach((W,i)=>W.pools.forEach((P,k)=>{if(Math.abs(P.x)<TERR.R*1.05&&Math.abs(P.z)<TERR.R*1.05)POOLS.push({x:P.x,z:P.z,r:P.r,l:P.y,wadi:i,k});}));
