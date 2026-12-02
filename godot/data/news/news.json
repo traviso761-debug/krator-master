@@ -87,6 +87,8 @@
       "player_stir": {"topic": "player:stir", "about": "player", "weight": 0.6, "tone": -0.3, "ttl_days": 6, "text": "A stranger is saying it in the town: {grievance}, and the Priory does nothing."},
       "player_calm": {"topic": "player:calm", "about": "player", "weight": 0.5, "tone": 0.3, "ttl_days": 6, "text": "A stranger is speaking for the Priory in the town, and asking patience."},
       "denial": {"topic": "player:denial", "about": "player", "weight": 0.6, "tone": -0.2, "ttl_days": 3, "official": true, "text": "The Priory gives notice: what the stranger says is false, and its stores are open to be seen."},
+      "player_theft": {"topic": "player:theft", "about": "player", "weight": 0.5, "tone": -0.4, "ttl_days": 5, "text": "A stranger was seen taking {good} from {where_name}."},
+      "player_arrest": {"topic": "player:theft", "about": "player", "weight": 0.55, "tone": -0.3, "ttl_days": 5, "text": "The watch took the stranger for a thief: {name} had the taking of him."},
       "wedding": {"weight": 0.32, "tone": 0.0, "ttl_days": 5, "text": "{a} and {b} are wed."},
       "graduate": {"weight": 0.24, "tone": 0.0, "ttl_days": 4, "text": "{a} has finished an apprenticeship under {b}."}
     }

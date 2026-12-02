@@ -22,6 +22,15 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
+const KCrime := preload("res://krator/crime.gd")
+const LAW_TAKE_M := 2.6                    # how near a store the player takes from it
+const LAW_SEE_M := 14.0                    # how far off a taking is seen
+const LAW_NEAR_M := 3.0                    # ... and this near it is seen whichever way they face
+const LAW_SEE_COS := -0.17                 # they see what is within about 100 degrees of the way they face
+const LAW_ANGRY_DISP := -20.0              # one whose own regard for the player is this low may take it back themselves
+const LAW_PLAYER_STRENGTH := 40.0          # the player's strength here (for the bag, and for who is strong enough to seize)
+const LAW_ARREST_M := 12.0                 # a guard at the place has the player if the player is this near
+const LAW_COME_MIN := 12.0                 # sim minutes a guard keeps coming before the thief is called gone
 const UNREST_PUSHBACK := 1.4               # Skywatch's own: a priory town on the Raja's subsidy is hard to tip
 const UNREST_PLAZA := "sw_forecourt_plaza" # where the town stands to be heard
 const UNREST_CROWD_SHARE: Array = [0, 0, 12, 22, 30]   # of a hundred, by stage: who stands before the Priory at dusk
@@ -123,7 +132,16 @@ const TARGET_POPULATION := 720
 const NUM_CARTS := 22
 const MAX_TIES_PER_CITIZEN := 14
 const WALK_M_PER_MIN := 80.0
-const CART_M_PER_MIN := 66.0
+const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
+const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
+const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
+const VEH_EDGE_M := 7.0                     # over this much of a way's ends it leaves its lane for its bay, or comes out to it
+const VEH_SIDE_M := 2.4                     # two vehicles this far apart side by side are clear of each other (passing, or in bays)
+const WAGON_GAP_M := 8.4                    # a caravan's wagons, one behind another
+const CART_GAP_MIN := 0.15                  # two carts leave a depot no nearer together than this (a dozen metres of road)
+const CARAVAN_TURN_WAIT_MIN := 1.0          # come to a stand, a caravan's wagons are turned about where they stand, the last first:
+const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
+const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
 const CARAVAN_CAP_M3 := 4.80
@@ -240,6 +258,8 @@ var citizens: Array[Dictionary] = []
 var households: Array[Dictionary] = []
 var carts: Array[Dictionary] = []
 var caravans: Array[Dictionary] = []
+var _cart_last_out: Dictionary = {}        # place id -> the minute a cart last left it (the next leaves CART_GAP_MIN after)
+var _bay_node_cache: Dictionary = {}
 var storage_containers: Array[Dictionary] = []
 var moot_slabs: Array[Dictionary] = []
 var moot_active: bool = false
@@ -328,6 +348,18 @@ var _news_flags: Dictionary = {}           # local events already told of, and t
 var news_trade_enabled: bool = true        # the news moves what the caravans bring, take and pay
 var unrest: KUnrest = null                 # the town's temper: how far up the bowl it sits, and why
 var unrest_enabled: bool = true
+signal law_said(title: String, body: String)   # what the law does to the player, for the host to show
+var law: KCrime = null                     # the town's law (the isle demo's crime and punishment), and the player's standing with the town
+var law_enabled: bool = true
+var player_inv: KInventory = null          # the player's bag
+var player_bag: Dictionary = {}            # good -> measures in it (on the town's books still)
+var law_stolen: Array = []                 # [{good, qty, pid, key, m}]: taken and not given back
+var law_cases: Array = []                  # [{guard, pid, at, odds, t0}]: a guard on his way
+var law_wanted: bool = false
+var law_returned: float = 0.0              # measures given back to their stores at the last arrest or seizure
+var player_held_until: float = -1.0
+var player_cell: Vector3 = Vector3.ZERO
+var _law_next_look: float = 0.0
 var _unrest_stage_i: int = 0
 var _unrest_tone: float = 0.0              # the town's regard for the Raja, as last reckoned
 var _unrest_calm: float = 0.0              # the goodwill the player's talk for the Priory has made
@@ -3847,6 +3879,10 @@ func get_total_city_holdings() -> Dictionary:
 		for bg_v: Variant in bag_h:
 			if tot.has(bg_v):
 				tot[bg_v] = float(tot[bg_v]) + float(bag_h[bg_v])
+	# what the player has taken is the town's still (it goes back on an arrest)
+	for pg_v: Variant in player_bag:
+		if tot.has(pg_v):
+			tot[pg_v] = float(tot[pg_v]) + float(player_bag[pg_v])
 	return tot
 
 
@@ -4096,16 +4132,26 @@ func tick_frame(dt: float, sky_day: float, sky_hour: float, clock_rate: float, v
 	var eff_rate_sec_per_sec: float = maxf(1.0, clock_rate)
 	var d_min: float = (eff_rate_sec_per_sec * clamped_dt) / 60.0
 	_pose_eval_acc += clamped_dt
+	var u0: int = Time.get_ticks_usec()
 	if clock_rate > 4.0 or _pose_eval_acc >= 0.10 or (_accum_min + d_min) >= 0.20:
 		_pose_eval_acc = 0.0
 		step_minutes(d_min)
 	else:
 		_accum_min += d_min
+	var u1: int = Time.get_ticks_usec()
+	_law_step(viewer_pos)
+	var u2: int = Time.get_ticks_usec()
 	_storage_sync_acc += clamped_dt
 	if _storage_sync_acc >= 0.65:
 		_storage_sync_acc = 0.0
 		_sync_all_storage_containers(viewer_pos, false)
+	var u3: int = Time.get_ticks_usec()
 	_update_embodiment(viewer_pos, clamped_dt, false)
+	# what a frame of the town costs, microseconds, smoothed
+	metrics["us_step"] = lerpf(float(metrics.get("us_step", 0.0)), float(u1 - u0), 0.1)
+	metrics["us_law"] = lerpf(float(metrics.get("us_law", 0.0)), float(u2 - u1), 0.1)
+	metrics["us_storage"] = lerpf(float(metrics.get("us_storage", 0.0)), float(u3 - u2), 0.1)
+	metrics["us_embody"] = lerpf(float(metrics.get("us_embody", 0.0)), float(Time.get_ticks_usec() - u3), 0.1)
 
 
 func _return_in_transit_goods_conservatively() -> void:
@@ -4163,6 +4209,12 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	_price_fac.clear()
 	unrest = null
 	_unrest_stage_i = 0
+	# (the law keeps what it knows across a clock set by hand: the bag is on the books; but nobody is on his way, and
+	# one who was held is let go)
+	for cs_j: Variant in law_cases:
+		(citizens[int((cs_j as Dictionary)["guard"])] as Dictionary).erase("law_case")
+	law_cases.clear()
+	player_held_until = -1.0
 	_unrest_calm = 0.0
 	_unrest_favours.clear()
 	_unrest_hinder_set = 0.0
@@ -4200,12 +4252,26 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 		_assign_task(c, decision, sim_minute, true)
 		_recompute_citizen_mood(c, sim_minute)
 
+	# every cart at its own depot, in a bay of its own; then half of them are about their work, part way along
+	_cart_last_out.clear()
+	for ct_h: Dictionary in carts:
+		ct_h.erase("bay")
+		ct_h.erase("bay_pid")
+	for ct_h2: Dictionary in carts:
+		ct_h2["state"] = "idle"
+		ct_h2["place_id"] = str(ct_h2["home_wh"])
+		ct_h2["path_pts"] = []
+		ct_h2["travel_start_min"] = sim_minute
+		ct_h2["arrive_min"] = sim_minute
+		ct_h2["travel_end_min"] = sim_minute
+		ct_h2.erase("park_yaw")
+		var home_slot: Dictionary = _depot_dock_slot(str(ct_h2["home_wh"]), _cart_bay(ct_h2, str(ct_h2["home_wh"])))
+		ct_h2["pos"] = home_slot["pos"] as Vector3
+		ct_h2["yaw"] = float(home_slot["yaw"])
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
-		ct["state"] = "idle"
-		ct["travel_end_min"] = sim_minute
 		if ki % 2 == 0:
-			_dispatch_idle_cart(ct, sim_minute + float(ki) * 0.4, true)
+			_dispatch_idle_cart(ct, sim_minute, true)
 
 	if not caravans.is_empty():
 		for cvi: int in range(caravans.size()):
@@ -4214,11 +4280,10 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 				cv_o["visible"] = true
 				cv_o["good"] = "rice" if cvi == 0 else "qiviut_wool"
 				cv_o["qty"] = 52.0 if cvi == 0 else 36.0
-				_route_vehicle(cv_o, str(cv_o["port_id"]), str(cv_o["depot_id"]), sim_minute, CART_M_PER_MIN * 0.92)
+				_route_caravan(cv_o, cvi, true, sim_minute)
 				var cv_span: float = float(cv_o["travel_end_min"]) - float(cv_o["travel_start_min"])
 				var frac_cv: float = 0.58 if cvi == 0 else 0.72
-				cv_o["travel_start_min"] = sim_minute - cv_span * frac_cv
-				cv_o["travel_end_min"] = float(cv_o["travel_start_min"]) + cv_span
+				_caravan_set_out(cv_o, sim_minute - cv_span * frac_cv)
 				cv_o["state"] = "inbound"
 				cv_o["visit_day"] = int(floor(sim_minute / 1440.0))
 			else:
@@ -5521,7 +5586,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				sstk[g_k] = float(sstk.get(g_k, 0.0)) - take_q
 				ct["qty"] = take_q
 				ct["place_id"] = str(ct["src_id"])
-				_route_vehicle(ct, str(ct["src_id"]), str(ct["dst_id"]), now_min, CART_M_PER_MIN)
+				_route_cart(ct, str(ct["dst_id"]), now_min)
 				ct["state"] = "to_dropoff"
 			else:
 				ct["qty"] = 0.0
@@ -5542,6 +5607,10 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 		elif st_c == "unloading":
 			if float(ct["qty"]) <= 0.01 or now_min >= float(ct.get("unload_until", 0.0)):
 				_cart_drop_all(ct, now_min)
+		elif st_c == "to_home":
+			ct["place_id"] = str(ct["home_wh"])
+			ct["state"] = "idle"
+			ct["travel_end_min"] = now_min + 2.0
 		else:
 			_dispatch_idle_cart(ct, now_min, false)
 
@@ -5575,7 +5644,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			else:
 				cv["good"] = "birch_tar"
 			cv["qty"] = _cart_max_units_for_good(str(cv["good"]), CARAVAN_CAP_M3 * 0.45, CARAVAN_CAP_KG * 0.45)
-			_route_vehicle(cv, port_id, depot_id, now_min, CART_M_PER_MIN * 0.92)
+			_route_caravan(cv, vi, true, now_min)
 			cv["state"] = "inbound"
 		elif vst == "inbound" and now_min >= float(cv["travel_end_min"]):
 			# in: it stays the night and is off the next morning; its trade is done in parts through the stay
@@ -5603,7 +5672,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			else:
 				cv["good"] = "almanacs"
 			cv["qty"] = 18.0
-			_route_vehicle(cv, depot_id, port_id, now_min, CART_M_PER_MIN * 0.92)
+			_route_caravan(cv, vi, false, now_min)
 			cv["state"] = "outbound"
 			_news_caravan_out(cv, now_min)
 		elif vst == "trading" and int(cv.get("exch_left", 0)) > 0 and now_min >= float(cv["next_event_min"]):
@@ -5964,6 +6033,14 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 				break
 
 	if best_src == "":
+		# nothing to haul: it goes home to its own depot to wait, and does not stand about where it last unloaded
+		var home_id: String = str(ct.get("home_wh", ""))
+		if home_id != "" and places.has(home_id) and str(ct.get("place_id", "")) != home_id and not immediate_midroute:
+			ct["good"] = ""
+			ct["qty"] = 0.0
+			_route_cart(ct, home_id, now_min)
+			ct["state"] = "to_home"
+			return
 		ct["state"] = "idle"
 		ct["travel_end_min"] = now_min + 6.0
 		return
@@ -5980,7 +6057,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 		if take0 >= 0.25:
 			src_stk[best_good] = float(src_stk.get(best_good, 0.0)) - take0
 			ct["qty"] = take0
-			_route_vehicle(ct, best_src, best_dst, now_min, CART_M_PER_MIN)
+			_route_cart(ct, best_dst, now_min)
 			ct["state"] = "to_dropoff"
 		else:
 			ct["qty"] = 0.0
@@ -5990,14 +6067,15 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			return
 	else:
 		ct["qty"] = 0.0
-		_route_vehicle(ct, cur_pl, best_src, now_min, CART_M_PER_MIN)
+		_route_cart(ct, best_src, now_min)
 		ct["state"] = "to_pickup"
 
 	if immediate_midroute and float(ct["path_total_m"]) > 10.0:
-		var span: float = float(ct["travel_end_min"]) - float(ct["travel_start_min"])
+		var span: float = float(ct["arrive_min"]) - float(ct["travel_start_min"])
 		var frac: float = 0.25 + 0.50 * fposmod(float(ct["id"].hash()) * 0.017, 1.0)
 		ct["travel_start_min"] = now_min - span * frac
-		ct["travel_end_min"] = float(ct["travel_start_min"]) + span
+		ct["arrive_min"] = float(ct["travel_start_min"]) + span
+		ct["travel_end_min"] = float(ct["arrive_min"])
 
 
 func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min: float, speed_m_min: float) -> void:
@@ -6026,6 +6104,274 @@ func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min
 	v["path_total_m"] = tot
 	v["travel_start_min"] = now_min
 	v["travel_end_min"] = now_min + maxf(0.5, tot / speed_m_min)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Bays and lanes. A cart stands in a bay of its own at a depot (the lowest free, kept until it leaves) and drives from
+# its bay to the road, along the road, and into its bay at the other end: where it is drawn is always a point of a way
+# it is driving, or the bay it stopped in. (Before, a way ended at the depot's road node and the cart was then drawn
+# in a bay up to 45 m off, some of them inside buildings; and a cart waiting for work was drawn creeping along the
+# last of its old way, because its wait was kept in the same number as its trip's end.)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _cart_bay(ct: Dictionary, pid: String) -> int:
+	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
+		return int(ct["bay"])
+	var used: Dictionary = {}
+	for o: Dictionary in carts:
+		if o != ct and str(o.get("bay_pid", "")) == pid and o.has("bay"):
+			used[int(o["bay"])] = true
+	var i: int = 0
+	while used.has(i):
+		i += 1
+	ct["bay_pid"] = pid
+	ct["bay"] = i
+	return i
+
+
+## the way between the road and bay `idx` of a depot, in order from the road to the bay (without the bay itself)
+func _bay_way(pid: String, idx: int) -> Array:
+	var slot: Vector3 = _depot_dock_slot(pid, idx)["pos"] as Vector3
+	if pid == DOCK:
+		# in at the apron's south side and up the aisle between the two columns
+		if slot.z > 97.0:
+			return [Vector3(-17.2, 4.52, 100.6)]
+		return [Vector3(-17.2, 4.52, 100.6), Vector3(-17.2, 4.52, slot.z + 3.6)]
+	if pid == "sw_caravanserai":
+		return [Vector3(96.0, 2.8, slot.z + 4.5)]
+	if pid == "sw_south_wayfarer_inn":
+		return [Vector3(SkywatchTerrainFlora.highway_center_x(slot.z - 4.5), 2.2, slot.z - 4.5)]
+	if pid == "sw_nw_cedar_camp":
+		return [Vector3(-72.0, 2.5, slot.z + 4.5)]
+	if pid == "sw_town_windmill":
+		return [Vector3(_mill_road_x(slot.z - 4.5), 2.5, slot.z - 4.5)]
+	var g: Dictionary = _generic_bay_frame(pid)
+	if g.is_empty() or idx <= 0:
+		return []
+	return [(g["road_p"] as Vector3) + (g["dir"] as Vector3) * maxf(0.0, float(idx) * 6.8 - 4.0)]
+
+
+## the mill road outside the west wall, from the north-west corner (-115.5, 160.5) down to the mill (-111, 186)
+static func _mill_road_x(z: float) -> float:
+	return -115.5 + (z - 160.5) * (4.5 / 25.5)
+
+
+## the road node a cart joins the road at from bay `idx` of a depot (and leaves it at, coming)
+func _bay_road_node(pid: String, idx: int) -> String:
+	if pid == DOCK:
+		return "hearth_s"
+	if pid == "sw_town_windmill":
+		return "nw_corner_out"
+	var key: String = "%s|%d" % [pid, idx]
+	if _bay_node_cache.has(key):
+		return str(_bay_node_cache[key])
+	var way: Array = _bay_way(pid, idx)
+	var near: Vector3 = (way[0] as Vector3) if not way.is_empty() else (_depot_dock_slot(pid, idx)["pos"] as Vector3)
+	var g: Dictionary = _generic_bay_frame(pid)
+	var nid: String = str(g["road_id"]) if not g.is_empty() else _nearest_nav_node(near, true)
+	_bay_node_cache[key] = nid
+	return nid
+
+
+## a depot with no yard of its own: its bays stand along the road at its road node, on the side its door is on, clear
+## of both lanes. -> {road_id, road_p, dir (along the road), perp (toward the door)}; {} for a depot with its own yard
+func _generic_bay_frame(pid: String) -> Dictionary:
+	if pid in [DOCK, "sw_caravanserai", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_town_windmill"]:
+		return {}
+	var key: String = "frame|" + pid
+	if _bay_node_cache.has(key):
+		return _bay_node_cache[key] as Dictionary
+	var pl: Dictionary = places.get(pid, {}) as Dictionary
+	var nav_id_f: String = str(pl.get("nav_id", ""))
+	var road_id: String = _nearest_nav_node((nav_nodes[nav_id_f] as Dictionary)["pos"] as Vector3, true) if nav_nodes.has(nav_id_f) else "tw_m_234"
+	var road_p: Vector3 = (nav_nodes[road_id] as Dictionary)["pos"] as Vector3
+	var door: Vector3 = pl.get("door", road_p + Vector3(1.0, 0.0, 0.0)) as Vector3
+	var to_door := Vector3(door.x - road_p.x, 0.0, door.z - road_p.z)
+	var dir := Vector3(0.0, 0.0, 1.0)
+	var best: float = -1.0
+	for e_v: Variant in ((nav_nodes[road_id] as Dictionary)["edges"] as Array):
+		var e: Dictionary = e_v
+		if not bool(e["road"]):
+			continue
+		var np: Vector3 = (nav_nodes[str(e["to"])] as Dictionary)["pos"] as Vector3
+		var d := Vector3(np.x - road_p.x, 0.0, np.z - road_p.z)
+		if d.length() < 0.5:
+			continue
+		d = d.normalized()
+		# the road that runs past the door, not the one that runs at it; of two ways along it, the door's
+		var across: float = absf(d.x * to_door.z - d.z * to_door.x) + 0.01 * d.dot(to_door)
+		if across > best + 0.001:
+			best = across
+			dir = d
+	var perp := Vector3(dir.z, 0.0, -dir.x)
+	if perp.dot(to_door) < 0.0:
+		perp = -perp
+	var out: Dictionary = {"road_id": road_id, "road_p": road_p, "dir": dir, "perp": perp}
+	_bay_node_cache[key] = out
+	return out
+
+
+static func _poly_prune(pts: Array[Vector3]) -> Array[Vector3]:
+	# points on top of one another, and a point a way goes to only to come straight back from, are dropped
+	var out: Array[Vector3] = []
+	for p: Vector3 in pts:
+		if out.is_empty() or Vector2(p.x - out[-1].x, p.z - out[-1].z).length() > 0.6:
+			out.append(p)
+	var again: bool = true
+	while again and out.size() >= 3:
+		again = false
+		for i: int in range(1, out.size() - 1):
+			var a := Vector2(out[i].x - out[i - 1].x, out[i].z - out[i - 1].z)
+			var b := Vector2(out[i + 1].x - out[i].x, out[i + 1].z - out[i].z)
+			if a.length() > 0.01 and b.length() > 0.01 and a.normalized().dot(b.normalized()) < -0.85:
+				out.remove_at(i)
+				again = true
+				break
+	return out
+
+
+func _set_way(v: Dictionary, pts: Array[Vector3]) -> float:
+	var snaps: Array[bool] = []
+	var cum := PackedFloat32Array()
+	cum.resize(pts.size())
+	var tot: float = 0.0
+	for i: int in range(pts.size()):
+		snaps.append(true)
+		if i > 0:
+			tot += pts[i - 1].distance_to(pts[i])
+		cum[i] = tot
+	v["path_pts"] = pts
+	v["path_snaps"] = snaps
+	v["path_cum"] = cum
+	v["path_total_m"] = tot
+	return tot
+
+
+## a cart sets out from the bay it stands in for a bay at `dst_pid`
+func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
+	var from_pid: String = str(ct.get("bay_pid", ct.get("place_id", dst_pid)))
+	if not places.has(from_pid):
+		from_pid = dst_pid
+	var from_bay: int = _cart_bay(ct, from_pid)
+	var pts: Array[Vector3] = [_depot_dock_slot(from_pid, from_bay)["pos"] as Vector3]
+	var out_way: Array = _bay_way(from_pid, from_bay)
+	out_way.reverse()
+	for p_o: Variant in out_way:
+		pts.append(p_o as Vector3)
+	var a_node: String = _bay_road_node(from_pid, from_bay)
+	ct.erase("bay")
+	ct.erase("bay_pid")
+	var bay: int = _cart_bay(ct, dst_pid)
+	var slot: Dictionary = _depot_dock_slot(dst_pid, bay)
+	for nid: String in find_nav_route(a_node, _bay_road_node(dst_pid, bay), true):
+		pts.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+	for p_i: Variant in _bay_way(dst_pid, bay):
+		pts.append(p_i as Vector3)
+	pts.append(slot["pos"] as Vector3)
+	pts = _poly_prune(pts)
+	if pts.size() < 2:
+		pts = [pts[0], slot["pos"] as Vector3]
+	var tot: float = _set_way(ct, pts)
+	var t0: float = maxf(now_min, float(_cart_last_out.get(from_pid, -1.0e9)) + CART_GAP_MIN)
+	_cart_last_out[from_pid] = t0
+	ct["travel_start_min"] = t0
+	ct["arrive_min"] = t0 + maxf(0.3, tot / CART_M_PER_MIN)
+	ct["travel_end_min"] = float(ct["arrive_min"])
+	var last: Vector3 = pts[pts.size() - 1] - pts[pts.size() - 2]
+	ct["park_yaw"] = atan2(last.x, last.z) if Vector2(last.x, last.z).length() > 0.05 else float(slot["yaw"])
+
+
+## where caravan `vi` stands while it stays: the road node it leaves the road at and its way in from there. Its lead
+## wagon stops at the way's last point and the others stand behind it along the way.
+func _caravan_lane(vi: int) -> Dictionary:
+	var dep: String = str(caravans[vi]["depot_id"])
+	if dep == DOCK:
+		# along the west side of the freight apron, clear of the carts' bays
+		return {"node": "hearth_s", "way": [Vector3(-17.2, 4.52, 100.6), Vector3(-24.6, 4.52, 100.8), Vector3(-27.2, 4.52, 98.2), Vector3(-27.2, 4.52, 84.4)]}
+	if dep == "sw_customs_warehouse":
+		return {"node": "tw_r276_x96", "way": [Vector3(97.2, 2.8, 281.0), Vector3(97.2, 2.8, 304.0)]}
+	if dep == "sw_south_wayfarer_inn":
+		var way_i: Array = []
+		for z_i: float in [376.0, 370.0, 360.0, 350.0]:
+			way_i.append(Vector3(SkywatchTerrainFlora.highway_center_x(z_i) + (3.4 if z_i > 373.0 else 6.6), 2.2, z_i))
+		return {"node": "hwy_z381", "way": way_i}
+	# the ring road east of the serai: one caravan against the serai's side, another (the later comer) against the wall
+	var second: bool = false
+	for vj: int in range(vi):
+		if str(caravans[vj]["depot_id"]) == dep:
+			second = true
+	if second:
+		return {"node": "tw_r276_x96", "way": [Vector3(98.2, 2.8, 271.5), Vector3(100.3, 2.8, 266.5), Vector3(100.3, 2.8, 246.0)]}
+	return {"node": "tw_r276_x96", "way": [Vector3(94.4, 2.8, 270.5), Vector3(91.8, 2.8, 264.0), Vector3(91.8, 2.8, 222.0)]}
+
+
+## a caravan sets out: in from its port to its lane, or (having been turned about) out of its lane to its port
+func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> void:
+	var lane: Dictionary = _caravan_lane(vi)
+	var way: Array = lane["way"] as Array
+	var port_nav: String = str((places[str(cv["port_id"])] as Dictionary)["nav_id"])
+	var pts: Array[Vector3] = []
+	var road_n: int = 0
+	if inbound:
+		for nid: String in find_nav_route(port_nav, str(lane["node"]), true):
+			pts.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+		road_n = pts.size()
+		for p_w: Variant in way:
+			pts.append(p_w as Vector3)
+	else:
+		for wi: int in range(way.size() - 1, -1, -1):
+			pts.append(way[wi] as Vector3)
+		road_n = pts.size()
+		for nid2: String in find_nav_route(str(lane["node"]), port_nav, true):
+			pts.append((nav_nodes[nid2] as Dictionary)["pos"] as Vector3)
+	var tot: float = _set_way(cv, pts)
+	var cum: PackedFloat32Array = cv["path_cum"]
+	# the stretch of the way that is road, where it keeps its lane: not in its own lane at the depot
+	if inbound:
+		cv["lane_from_m"] = -VEH_EDGE_M
+		cv["lane_to_m"] = float(cum[maxi(0, road_n - 1)])
+	else:
+		cv["lane_from_m"] = float(cum[mini(road_n, cum.size() - 1)])
+		cv["lane_to_m"] = tot + VEH_EDGE_M
+	cv["tail_first"] = not inbound
+	cv["arrive_span"] = maxf(0.5, tot / CARAVAN_M_PER_MIN)
+	_caravan_set_out(cv, now_min)
+	if inbound:
+		var parked: Array = []
+		for wk: int in range(3):
+			parked.append(_caravan_wagon_pose(cv, tot - float(wk) * WAGON_GAP_M))
+		cv["park_poses"] = parked
+
+
+func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
+	cv["travel_start_min"] = start_min
+	cv["travel_end_min"] = start_min + float(cv.get("arrive_span", 1.0))
+	cv["arrive_min"] = float(cv["travel_end_min"])
+	var tot: float = maxf(0.1, float(cv["path_total_m"]))
+	# (its lead wagon starts its train's length along the way, so it is at the way's end that much before the time)
+	cv["park_t"] = start_min + maxf(0.0, tot - minf(2.0 * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
+
+
+## a wagon of a caravan `d` metres along the caravan's way: in its lane on the road, on the way itself at the depot
+func _caravan_wagon_pose(cv: Dictionary, d: float) -> Dictionary:
+	var tot: float = maxf(0.1, float(cv["path_total_m"]))
+	var dd: float = clampf(d, 0.0, tot)
+	var smp: Dictionary = _sample_polyline_pose(cv["path_pts"] as Array, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, tot, dd / tot)
+	var p: Vector3 = smp["pos"] as Vector3
+	var yw: float = float(smp["yaw"])
+	var f: float = clampf((dd - float(cv.get("lane_from_m", 0.0))) / VEH_EDGE_M, 0.0, 1.0) * clampf((float(cv.get("lane_to_m", tot)) - dd) / VEH_EDGE_M, 0.0, 1.0)
+	p += Vector3(-cos(yw), 0.0, sin(yw)) * (VEH_LANE_M * smoothstep(0.0, 1.0, f))
+	p.y = _snap_vehicle_ground_y(p)
+	return {"pos": p, "yaw": yw}
+
+
+## two vehicles are in each other's way when their middles are nearer than `sep` and neither stands clear to the side
+## of the other's line (two that pass on a road, or stand in bays side by side, are not)
+static func _veh_conflict(pa: Vector3, ya: float, pb: Vector3, yb: float, sep: float) -> bool:
+	var d := Vector2(pb.x - pa.x, pb.z - pa.z)
+	if d.length_squared() >= sep * sep:
+		return false
+	return minf(absf(d.x * cos(ya) - d.y * sin(ya)), absf(d.x * cos(yb) - d.y * sin(yb))) < VEH_SIDE_M
 
 
 # ===========================================================================
@@ -6116,47 +6462,33 @@ func _sample_vehicle_road_pitch(pos: Vector3, yaw_r: float) -> float:
 
 
 func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
-	if pid == "sw_mesa_cliff_vault":
-		var col_v: int = slot_idx % 2
-		var row_v: int = int(slot_idx / 2)
-		var pv := Vector3(-20.6 if col_v == 0 else -13.2, 4.52, 84.5 + float(row_v) * 6.8)
-		pv.y = _snap_vehicle_ground_y(pv)
-		return {"pos": pv, "yaw": PI}
-	elif pid == "sw_customs_warehouse":
-		var pc := Vector3(90.0, 2.8, 284.5 + float(slot_idx) * 7.0)
-		pc.y = _snap_vehicle_ground_y(pc)
-		return {"pos": pc, "yaw": 0.0}
+	var p: Vector3
+	var yaw: float = 0.0
+	if pid == DOCK:
+		# the freight apron: two columns either side of an aisle, facing the dock (the caravan's lane is west of them)
+		if slot_idx < 5:
+			p = Vector3(-22.0 if slot_idx % 2 == 0 else -12.4, 4.52, 86.0 + float(int(slot_idx / 2)) * 6.5)
+		else:
+			p = Vector3(-22.0, 4.52, 86.0 + float(slot_idx - 2) * 6.5)
+		yaw = PI
 	elif pid == "sw_caravanserai":
-		var ps := Vector3(85.0, 2.8, 218.5 + float(slot_idx) * 7.0)
-		ps.y = _snap_vehicle_ground_y(ps)
-		return {"pos": ps, "yaw": 0.0}
-	elif pid == "sw_town_granary":
-		var pt := Vector3(-95.2, 2.8, 284.5 + float(slot_idx) * 7.0)
-		pt.y = _snap_vehicle_ground_y(pt)
-		return {"pos": pt, "yaw": 0.0}
-	elif pid == "sw_east_granary":
-		var pe := Vector3(174.0 + float(slot_idx) * 7.0, 2.0, 276.0)
-		pe.y = _snap_vehicle_ground_y(pe)
-		return {"pos": pe, "yaw": PI * 0.5}
+		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
+		p = Vector3(92.6, 2.8, 209.0 - float(slot_idx) * 7.0)
 	elif pid == "sw_south_wayfarer_inn":
-		var hx_s: float = SkywatchTerrainFlora.highway_center_x(358.0)
-		var pk := Vector3(hx_s - 6.4, 2.2, 350.5 + float(slot_idx) * 7.0)
-		pk.y = _snap_vehicle_ground_y(pk)
-		return {"pos": pk, "yaw": 0.0}
+		var z_i: float = 354.0 + float(slot_idx) * 7.0
+		p = Vector3(SkywatchTerrainFlora.highway_center_x(z_i) - 5.0, 2.2, z_i)
 	elif pid == "sw_nw_cedar_camp":
-		var pnw := Vector3(-69.5, 2.45, 136.5 + float(slot_idx) * 7.0)
-		pnw.y = _snap_vehicle_ground_y(pnw)
-		return {"pos": pnw, "yaw": 0.0}
-	elif pid == "sw_optics_smithy":
-		var pop := Vector3(2.8, 2.8, 182.0 + float(slot_idx) * 6.8)
-		pop.y = _snap_vehicle_ground_y(pop)
-		return {"pos": pop, "yaw": 0.0}
-	var nav_id_f: String = str((places.get(pid, {}) as Dictionary).get("nav_id", ""))
-	var road_id: String = _nearest_nav_node((nav_nodes[nav_id_f] as Dictionary)["pos"] as Vector3, true) if nav_nodes.has(nav_id_f) else "tw_m_234"
-	var road_p: Vector3 = (nav_nodes.get(road_id, {"pos": Vector3(0.0, 2.8, 234.0)}) as Dictionary)["pos"] as Vector3
-	var pg := Vector3(road_p.x + 2.2, road_p.y, road_p.z + float(slot_idx) * 6.8)
-	pg.y = _snap_vehicle_ground_y(pg)
-	return {"pos": pg, "yaw": 0.0}
+		p = Vector3(-67.4, 2.45, 150.5 - float(slot_idx) * 7.0)     # (southward from the gate: the gate tower stands north)
+	elif pid == "sw_town_windmill":
+		# outside the west wall, on the west side of the mill road that comes down from the north-west corner
+		var z_w: float = 175.0 - float(slot_idx) * 6.8      # (the mill itself stands across the road's last metres)
+		p = Vector3(_mill_road_x(z_w) - 4.4, 2.5, z_w)
+	else:
+		var g: Dictionary = _generic_bay_frame(pid)
+		p = (g["road_p"] as Vector3) + (g["perp"] as Vector3) * 4.4 + (g["dir"] as Vector3) * (float(slot_idx) * 6.8)
+		yaw = atan2((g["dir"] as Vector3).x, (g["dir"] as Vector3).z)
+	p.y = _snap_vehicle_ground_y(p)
+	return {"pos": p, "yaw": yaw}
 
 
 func _evaluate_all_poses(motion_min: float) -> void:
@@ -6332,104 +6664,75 @@ func _evaluate_all_poses(motion_min: float) -> void:
 
 	metrics["active_outdoor"] = outdoor_cnt
 
-	# 1. Assign multi-bay depot slots for parked carts & right-hand road lanes for moving carts
-	var depot_bay_counts: Dictionary = {}
+	# 1. A cart is on its way (in its lane on the road, on the way itself into and out of its bay), or in its bay
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
 		var ct0: float = float(ct["travel_start_min"])
-		var ct1: float = float(ct["travel_end_min"])
+		var ct1: float = float(ct.get("arrive_min", ct["travel_end_min"]))
 		var cpts: Array = ct["path_pts"] as Array
 		if motion_min < ct1 and cpts.size() >= 2 and ct1 > ct0 + 1e-4:
+			var ctot: float = maxf(0.1, float(ct["path_total_m"]))
 			var cu: float = clampf((motion_min - ct0) / (ct1 - ct0), 0.0, 1.0)
-			var csmp: Dictionary = _sample_polyline_pose(cpts, ct["path_snaps"] as Array, ct["path_cum"] as PackedFloat32Array, float(ct["path_total_m"]), cu)
+			var csmp: Dictionary = _sample_polyline_pose(cpts, ct["path_snaps"] as Array, ct["path_cum"] as PackedFloat32Array, ctot, cu)
 			var raw_p: Vector3 = csmp["pos"] as Vector3
 			var cyw: float = float(csmp["yaw"])
-			var right_v := Vector3(-cos(cyw), 0.0, sin(cyw))
-			var lane_m: float = 1.35
-			if raw_p.x < -5.0 and raw_p.z < 101.0:
-				var going_south: bool = cos(cyw) > 0.25
-				if going_south:
-					var t_out: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
-					raw_p.x = lerpf(raw_p.x + right_v.x * lane_m, -13.2, t_out)
-					lane_m = 0.0
-				else:
-					var t_in: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
-					lane_m = lerpf(1.35, 0.0, t_in)
-			var use_cp: Vector3 = raw_p + right_v * lane_m
+			var d_al: float = cu * ctot
+			var lane_f: float = smoothstep(0.0, 1.0, clampf(minf(d_al, ctot - d_al) / VEH_EDGE_M, 0.0, 1.0))
+			if raw_p.x < -5.0 and raw_p.z < 103.0:
+				lane_f = 0.0                       # (on the freight apron the way is the aisle itself)
+			var use_cp: Vector3 = raw_p + Vector3(-cos(cyw), 0.0, sin(cyw)) * (VEH_LANE_M * lane_f)
 			use_cp.y = _snap_vehicle_ground_y(use_cp)
 			ct["pos"] = use_cp
 			ct["yaw"] = cyw
-			ct["moving"] = true
-			ct["progress_rem"] = (1.0 - cu) * float(ct["path_total_m"])
+			ct["moving"] = motion_min >= ct0 - 1e-4    # (not yet set off: standing in its bay, where the way begins)
+			ct["progress_rem"] = (1.0 - cu) * ctot
 		else:
-			var d_pid: String = str(ct.get("place_id", ct.get("dst_id", "sw_caravanserai")))
-			var bay_i: int = int(depot_bay_counts.get(d_pid, 0))
-			depot_bay_counts[d_pid] = bay_i + 1
-			var slot_d: Dictionary = _depot_dock_slot(d_pid, bay_i)
+			var d_pid: String = str(ct.get("bay_pid", ct.get("place_id", ct.get("dst_id", "sw_caravanserai"))))
+			if not places.has(d_pid):
+				d_pid = "sw_caravanserai"
+			var slot_d: Dictionary = _depot_dock_slot(d_pid, _cart_bay(ct, d_pid))
 			ct["pos"] = slot_d["pos"] as Vector3
-			ct["yaw"] = float(slot_d["yaw"])
+			ct["yaw"] = float(ct.get("park_yaw", slot_d["yaw"]))
 			ct["moving"] = false
 			ct["progress_rem"] = 0.0
 
-	# 2. Sample curve-following 3-wagon poses for moving caravans & dedicated unobstructed convoy lanes when trading
+	# 2. A caravan's wagons follow one another along its way; come to its lane's end they stand where they stopped,
+	#    and are turned about there, the last first, to leave the way they came
 	for vi: int in range(caravans.size()):
 		var cv: Dictionary = caravans[vi]
 		if not bool(cv["visible"]):
 			cv["wagon_poses"] = []
 			continue
 		var vt0: float = float(cv["travel_start_min"])
-		var vt1: float = float(cv["travel_end_min"])
+		var vt1: float = float(cv.get("arrive_min", cv["travel_end_min"]))
 		var vpts: Array = cv["path_pts"] as Array
 		var w_poses: Array = []
 		if motion_min < vt1 and vpts.size() >= 2 and vt1 > vt0 + 1e-4:
 			var vtot: float = maxf(0.1, float(cv["path_total_m"]))
-			var vu: float = clampf((motion_min - vt0) / (vt1 - vt0), 0.0, 1.0)
-			var min_lead: float = minf(16.8, vtot * 0.45)
+			var min_lead: float = minf(2.0 * WAGON_GAP_M, vtot * 0.45)
 			# the lead wagon starts its train's length along the way (the wagons behind it are on the road from the
-			# first) and keeps the caravan's own pace from there: it was drawn out over the whole of the trip's time, so
-			# on a short road a caravan went at as little as half its pace
+			# first) and keeps the caravan's own pace from there
 			var lead_d: float = minf(vtot, min_lead + (vtot / (vt1 - vt0)) * (motion_min - vt0))
+			var tail_first: bool = bool(cv.get("tail_first", false))
 			for wk: int in range(3):
-				var uw: float = clampf((lead_d - float(wk) * 8.4) / vtot, 0.0, 1.0)
-				var wsmp: Dictionary = _sample_polyline_pose(vpts, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, vtot, uw)
-				var wp_v: Vector3 = wsmp["pos"] as Vector3
-				var wyw: float = float(wsmp["yaw"])
-				var w_right := Vector3(-cos(wyw), 0.0, sin(wyw))
-				if wp_v.x < -5.0 and wp_v.z < 101.0:
-					var t_cv: float = clampf((101.0 - wp_v.z) / 15.0, 0.0, 1.0)
-					wp_v.x = lerpf(wp_v.x + w_right.x * 1.35, -27.2, t_cv)
-				else:
-					wp_v += w_right * 1.35
-				wp_v.y = _snap_vehicle_ground_y(wp_v)
-				w_poses.append({"pos": wp_v, "yaw": wyw})
-			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
-			cv["yaw"] = float((w_poses[0] as Dictionary)["yaw"])
-			cv["moving"] = lead_d < vtot - 0.05          # (come to its road's end, it stands until it is parked)
-		else:
-			var dep_s: String = str(cv["depot_id"])
-			var hx_kr: float = SkywatchTerrainFlora.highway_center_x(358.0)
-			var park_yaw: float = 0.0
-			for wk2: int in range(3):
-				var park_p: Vector3
-				if dep_s == "sw_mesa_cliff_vault":
-					park_p = Vector3(-27.2, 4.52, 84.5 + float(wk2) * 7.8)
-					park_yaw = PI
-				elif dep_s == "sw_customs_warehouse":
-					park_p = Vector3(97.2, 2.8, 286.0 + float(wk2) * 8.2)
-					park_yaw = 0.0
-				elif dep_s == "sw_south_wayfarer_inn":
-					park_p = Vector3(hx_kr + 6.4, 2.2, 349.5 + float(wk2) * 8.2)
-					park_yaw = 0.0
-				else:
-					var x_lane: float = 99.6 if (vi == 2 or vi == 4) else 92.4
-					var z_base: float = 246.5 if (vi == 3 or vi == 4) else 218.5
-					park_p = Vector3(x_lane, 2.8, z_base + float(wk2) * 8.2)
-					park_yaw = 0.0
-				park_p.y = _snap_vehicle_ground_y(park_p)
-				w_poses.append({"pos": park_p, "yaw": park_yaw})
-			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
-			cv["yaw"] = park_yaw
+				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((2 - wk) if tail_first else wk) * WAGON_GAP_M))
+			cv["moving"] = lead_d < vtot - 0.05          # (come to its way's end, it stands until it is parked)
+		elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
+			var pt: float = float(cv.get("park_t", vt1))
+			var parked: Array = cv["park_poses"] as Array
+			for wk2: int in range(parked.size()):
+				var pp: Dictionary = parked[wk2] as Dictionary
+				var ts: float = pt + CARAVAN_TURN_WAIT_MIN + float(parked.size() - 1 - wk2) * CARAVAN_TURN_EACH_MIN
+				var tu: float = smoothstep(0.0, 1.0, clampf((motion_min - ts) / CARAVAN_TURN_MIN, 0.0, 1.0))
+				w_poses.append({"pos": pp["pos"] as Vector3, "yaw": float(pp["yaw"]) + PI * tu})
 			cv["moving"] = false
+		else:
+			w_poses = cv.get("wagon_poses", []) as Array
+			cv["moving"] = false
+		if not w_poses.is_empty():
+			var lead_i: int = (w_poses.size() - 1) if (bool(cv.get("tail_first", false)) and motion_min < vt1) else 0
+			cv["pos"] = (w_poses[lead_i] as Dictionary)["pos"] as Vector3
+			cv["yaw"] = float((w_poses[lead_i] as Dictionary)["yaw"])
 		cv["wagon_poses"] = w_poses
 
 	# 3. Enforce strict longitudinal headway & lateral clearance (`>= 6.0 m`) across all carts & caravan wagons
@@ -6523,7 +6826,7 @@ func _resolve_vehicle_headway() -> void:
 						continue
 					var dv2 := Vector2(pb.x - pa.x, pb.z - pa.z)
 					var d_xz: float = dv2.length()
-					if d_xz < sep_req:
+					if _veh_conflict(pa, float(ua["yaw"]), pb, yb, sep_req):
 						var ya: float = float(ua["yaw"])
 						var fwd_a := Vector3(sin(ya), 0.0, cos(ya))
 						var lat_off: float = absf(dv2.x * (-fwd_b2.y) + dv2.y * fwd_b2.x)
@@ -6604,7 +6907,7 @@ func _is_vehicle_slot_clear(cand: Vector3, b_idx: int, units: Array[Dictionary],
 		var pa: Vector3 = ua["pos"] as Vector3
 		if absf(cand.y - pa.y) > 3.4:
 			continue
-		if Vector2(cand.x - pa.x, cand.z - pa.z).length_squared() < sep_req * sep_req:
+		if _veh_conflict(pa, float(ua["yaw"]), cand, float(ub["yaw"]), sep_req):
 			return false
 	return true
 
@@ -6838,6 +7141,11 @@ func _spawn_draft_beast_instance(parent: Node3D, species_s: String, rec_meta: Di
 			break
 	for mi_b: Node in inst.find_children("*", "MeshInstance3D", true, false):
 		var gmi_b := mi_b as MeshInstance3D
+		# a beast in the shafts wears its harness, not a pack: the model's pack saddles and panniers (all of them at once,
+		# the donkey three sets) hung on a beast already pulling its cart's load
+		if str(gmi_b.name).begins_with("Slot_Tack_"):
+			gmi_b.visible = false
+			continue
 		gmi_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		gmi_b.visibility_range_end = 115.0
 		gmi_b.visibility_range_end_margin = 10.0
@@ -6955,6 +7263,62 @@ func _get_split_vehicle_proto_meshes(piece_key: String, variant_i: int, rig_spec
 	return built
 
 
+## a vehicle's bed: of its body's level faces (facing up or down), the height that has the most area, leaving out the
+## top of any cover or canopy and anything near the ground; the load's seat is that floor's middle (area-weighted), a
+## little above it. null when the body has no such floor.
+static var _cargo_seat_cache: Dictionary = {}
+
+
+static func _cargo_seat(body_list: Array) -> Variant:
+	if body_list.is_empty():
+		return null
+	var key: String = str((body_list[0] as Resource).get_instance_id()) + ":" + str(body_list.size())
+	if _cargo_seat_cache.has(key):
+		return _cargo_seat_cache[key]
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := Vector3(-1e9, -1e9, -1e9)
+	for m_v: Variant in body_list:
+		var ab: AABB = (m_v as Mesh).get_aabb()
+		lo = lo.min(ab.position)
+		hi = hi.max(ab.end)
+	var bins: Dictionary = {}        # height bin -> [area, sum x*area, sum z*area]
+	for m_v2: Variant in body_list:
+		var am := m_v2 as ArrayMesh
+		if am == null:
+			continue
+		for si: int in range(am.get_surface_count()):
+			var arr: Array = am.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var n_tri: int = (ix.size() if not ix.is_empty() else vs.size()) / 3
+			for t: int in range(n_tri):
+				var a: Vector3 = vs[ix[t * 3]] if not ix.is_empty() else vs[t * 3]
+				var b: Vector3 = vs[ix[t * 3 + 1]] if not ix.is_empty() else vs[t * 3 + 1]
+				var c: Vector3 = vs[ix[t * 3 + 2]] if not ix.is_empty() else vs[t * 3 + 2]
+				var nrm: Vector3 = (b - a).cross(c - a)
+				var area: float = nrm.length() * 0.5
+				if area < 1e-5 or absf(nrm.normalized().y) < 0.9:
+					continue
+				var cen: Vector3 = (a + b + c) / 3.0
+				if cen.y > hi.y - 0.2 or cen.y < lo.y + 0.3:
+					continue
+				var k: int = int(roundf(cen.y / 0.03))
+				var e: Array = bins.get(k, [0.0, 0.0, 0.0])
+				bins[k] = [float(e[0]) + area, float(e[1]) + cen.x * area, float(e[2]) + cen.z * area]
+	var best_k: int = 0
+	var best_a: float = 0.0
+	for k2: int in bins:
+		if float((bins[k2] as Array)[0]) > best_a:
+			best_a = float((bins[k2] as Array)[0])
+			best_k = k2
+	var out: Variant = null
+	if best_a >= 0.25:
+		var e2: Array = bins[best_k]
+		out = Vector3(float(e2[1]) / best_a, float(best_k) * 0.03 + 0.02, float(e2[2]) / best_a)
+	_cargo_seat_cache[key] = out
+	return out
+
+
 func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: String, variant_i: int, rec_meta: Dictionary, override_beast: String = "") -> Node3D:
 	var holder := Node3D.new()
 	holder.name = node_name
@@ -7017,7 +7381,11 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 
 	var cargo_mount := Node3D.new()
 	cargo_mount.name = "CargoPropMount"
-	cargo_mount.position = rig_spec.get("cargo_pos", Vector3(0.0, 0.85, -0.35)) as Vector3
+	# the load rides on the vehicle's own bed (the largest level floor of its body, under any cover), found from the mesh;
+	# the spec's hand-set point was off the bed on some (on the yak's back ahead of a supply cart)
+	var seat_v: Variant = _cargo_seat(body_list)
+	cargo_mount.position = (seat_v as Vector3) if seat_v is Vector3 else (rig_spec.get("cargo_pos", Vector3(0.0, 0.85, -0.35)) as Vector3)
+	holder.set_meta("cargo_seat", cargo_mount.position)
 	cargo_mount.visible = false
 	chassis.add_child(cargo_mount)
 
@@ -7614,8 +7982,11 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 					(fig_obj as Object).call("hold", want_hold)
 
 	_update_team_crates(viewer_pos, dt)
+	var up0: int = Time.get_ticks_usec()
 	if sim_crowd != null and sim_crowd.has_method("step_external_pool"):
 		sim_crowd.call("step_external_pool", dt, viewer_pos, _slot_to_citizen)
+	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - up0), 0.1)
+	var uv0: int = Time.get_ticks_usec()
 
 	var walk_phase_base: float = Time.get_ticks_msec() * 0.009
 	var unembodied_out: int = 0
@@ -7772,6 +8143,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 	if cmm != null:
 		cmm.visible_instance_count = 0 if use_rigged_caravaneers else cw_i
 		carts_mmi.visible = not use_rigged_caravaneers
+	metrics["us_vehicles"] = lerpf(float(metrics.get("us_vehicles", 0.0)), float(Time.get_ticks_usec() - uv0), 0.1)
 	metrics["embodied_caravaneers"] = rigged_caravaneer_vis
 	metrics["embodied_rigged"] = rigged_cnt
 
@@ -8812,6 +9184,267 @@ func do_talk_action(cit_idx: int, id: String) -> Dictionary:
 			_unrest_player_from_talk(hour_i)
 			return {"ok": true, "line": "%s looks the other way. \"Two days. After that I have eyes again.\" (The Priory's push back is the weaker for it: %d %% of it gone.)" % [who, int(roundf(unrest.hindered * 100.0))]}
 	return {"ok": false, "line": ""}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The law in the town (KCrime, krator/crime.gd: the isle demo's crime and punishment; the party's side of it is
+# krator/party/kparty_law.gd). Every store in the town is somebody's, and the player has paid for nothing: taking a
+# measure out of one (E at a store) is theft. What is taken is in the player's bag and still on the town's books (it
+# counts among the town's holdings, as a citizen's shopping does), so the ledger closes whatever comes of it.
+#  - Unseen, nothing comes of it. Seen (a citizen awake and about within LAW_SEE_M on the same floor, looking that
+#    way or right beside): the player's standing with the town falls (KCrime.COST), those who saw think the less of
+#    the player themselves (their disposition, and their kin's after them), and it is news about the player, which
+#    goes round the town and out with the caravans.
+#  - One who saw it, angry (their own regard at LAW_ANGRY_DISP or under) and strong enough, takes it back there and
+#    then. (There is no fighting in this town yet: where the party's law has them attack, here they seize it.)
+#  - Else the alarm: the nearest guard on watch within the law's reach comes to the place. If the player is still
+#    about when he gets there he arrests by the law's odds for how far he came: what was taken goes back and the
+#    player spends the night in the watch-house (Skywatch's own term: a day, three for running; the isle's is a week);
+#    gone, or slipping him, the player is wanted, and a guard on watch who comes near tries again.
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _law_ready() -> bool:
+	if not law_enabled:
+		return false
+	if law == null:
+		law = KCrime.new(20261201, {"jail": {"days": 1.0, "resistDays": 3.0}})
+		player_inv = KInventory.new(LAW_PLAYER_STRENGTH)
+	return true
+
+
+## the store nearest before the player to take from (-1 none): within reach and not behind
+func nearest_storage(viewer: Vector3, fwd: Vector3) -> int:
+	var best: int = -1
+	var best_d: float = LAW_TAKE_M
+	for si: int in range(storage_containers.size()):
+		var e: Dictionary = storage_containers[si]
+		if str(e.get("currency_mode", "")) != "":
+			continue
+		var p: Vector3 = e["pos"]
+		if absf(p.y - viewer.y) > 2.2:
+			continue
+		var to := Vector3(p.x - viewer.x, 0.0, p.z - viewer.z)
+		var d: float = to.length()
+		if d < best_d and (d < 0.9 or to.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized()) > 0.25) and not _law_first_good(e).is_empty():
+			best_d = d
+			best = si
+	return best
+
+
+## what would be taken out of a store: the first good of its own it has a measure of. -> {good, key, pid} or {}
+func _law_first_good(e: Dictionary) -> Dictionary:
+	var pid: String = str(e["place_id"])
+	if not places.has(pid):
+		return {}
+	var key: String = str(e["source_key"])
+	var src: Dictionary = (places[pid] as Dictionary)[key] as Dictionary
+	for g_v: Variant in (e["goods_filter"] as Array):
+		if float(src.get(str(g_v), 0.0)) >= 1.0:
+			return {"good": str(g_v), "key": key, "pid": pid}
+	return {}
+
+
+## what the prompt says of a store: {action, sub}
+func get_take_prompt(st_idx: int) -> Dictionary:
+	if st_idx < 0 or st_idx >= storage_containers.size():
+		return {}
+	var e: Dictionary = storage_containers[st_idx]
+	var g: Dictionary = _law_first_good(e)
+	if g.is_empty():
+		return {}
+	var pname: String = str((places[str(g["pid"])] as Dictionary)["name"]).split(" — ")[0]
+	return {"action": "Take %s" % str(GOOD_LABELS.get(str(g["good"]), str(g["good"]))), "sub": "%s's: taking it is theft" % pname}
+
+
+## those awake and about who have a place in sight: citizen indices
+func _law_witnesses(at: Vector3) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if bool(c["hidden"]) or str(c["act"]) == "SLEEP":
+			continue
+		var p: Vector3 = c["pos"]
+		if absf(p.y - at.y) > 3.5:
+			continue
+		var to := Vector3(at.x - p.x, 0.0, at.z - p.z)
+		var d: float = to.length()
+		if d > LAW_SEE_M:
+			continue
+		var yw: float = float(c["yaw"])
+		if d <= LAW_NEAR_M or to.normalized().dot(Vector3(sin(yw), 0.0, cos(yw))) >= LAW_SEE_COS:
+			out.append(int(c["idx"]))
+	return out
+
+
+static func _law_is_guard(c: Dictionary) -> bool:
+	var role: String = str(c["role"])
+	return role.contains("Guard") or role.contains("Sentinel")
+
+
+## the nearest guard on watch to a place: [citizen index (-1 none), metres]
+func _law_nearest_guard(at: Vector3, within: float) -> Array:
+	var best: int = -1
+	var bd: float = within
+	for c: Dictionary in citizens:
+		if not _law_is_guard(c) or str(c["act"]) != "WORK" or c.has("law_case"):
+			continue
+		var d: float = (c["pos"] as Vector3).distance_to(at)
+		if d < bd:
+			bd = d
+			best = int(c["idx"])
+	return [best, bd]
+
+
+func _law_give_back(lots: Array) -> float:
+	var back: float = 0.0
+	for lot_v: Variant in lots:
+		var lot: Dictionary = lot_v
+		var g: String = str(lot["good"])
+		var have: float = minf(float(player_bag.get(g, 0.0)), float(lot["qty"]))
+		if have <= 0.0:
+			continue
+		player_bag[g] = float(player_bag[g]) - have
+		if float(player_bag[g]) <= 1e-6:
+			player_bag.erase(g)
+		player_inv.remove_bulk(item_of(g), have)
+		var src: Dictionary = (places[str(lot["pid"])] as Dictionary)[str(lot["key"])] as Dictionary
+		src[g] = float(src.get(g, 0.0)) + have
+		back += have
+	return back
+
+
+## the player takes a measure out of a store. -> {ok, line, good, seen, standing}
+func player_take(st_idx: int, viewer: Vector3) -> Dictionary:
+	if not _law_ready() or st_idx < 0 or st_idx >= storage_containers.size():
+		return {"ok": false, "line": ""}
+	if is_player_held():
+		return {"ok": false, "line": "You are held."}
+	var e: Dictionary = storage_containers[st_idx]
+	var g: Dictionary = _law_first_good(e)
+	if g.is_empty():
+		return {"ok": false, "line": "There is nothing in it to take."}
+	var good: String = str(g["good"])
+	var label: String = str(GOOD_LABELS.get(good, good))
+	var src: Dictionary = (places[str(g["pid"])] as Dictionary)[str(g["key"])] as Dictionary
+	src[good] = float(src[good]) - 1.0
+	player_bag[good] = float(player_bag.get(good, 0.0)) + 1.0
+	player_inv.add_bulk(item_of(good), 1.0)
+	var lot: Dictionary = {"good": good, "qty": 1.0, "pid": str(g["pid"]), "key": str(g["key"]), "m": sim_minute}
+	law_stolen.append(lot)
+	_news_count("law_takings", 1)
+	var at: Vector3 = e["pos"]
+	var wits: Array = _law_witnesses(at)
+	var res: Dictionary = law.offence("theft", "player", "skywatch", not wits.is_empty(), sim_minute)
+	var pname: String = str((places[str(g["pid"])] as Dictionary)["name"]).split(" — ")[0]
+	if wits.is_empty():
+		return {"ok": true, "good": good, "seen": false, "standing": float(res["standing"]), "line": "You take a measure of %s. Nobody saw." % label.to_lower()}
+	_news_count("law_seen", 1)
+	# those who saw it think the less of the player themselves, and it is the town's talk
+	var first: Dictionary = citizens[int(wits[0])]
+	for k: int in range(mini(5, wits.size())):
+		modify_citizen_disposition(int(wits[k]), -8.0, "saw_theft")
+	_news_event("player_theft", {"good": label.to_lower(), "where_name": pname, "topic": "player:theft"}, "l:theft:%d" % int(sim_minute * 10.0), wits)
+	var out: Dictionary = {"ok": true, "good": good, "seen": true, "standing": float(res["standing"]), "witnesses": wits.size()}
+	# a guard who saw it himself is on the player there and then
+	for w_v: Variant in wits:
+		var wc: Dictionary = citizens[int(w_v)]
+		if _law_is_guard(wc) and str(wc["act"]) == "WORK":
+			out["line"] = "%s, on watch, saw you take the %s." % [str(wc["name"]), label.to_lower()]
+			_law_try_arrest(wc, law.arrest_odds((wc["pos"] as Vector3).distance_to(viewer)))
+			return out
+	# one who saw it, angry and strong enough, takes it back
+	for w_v2: Variant in wits:
+		var ac: Dictionary = citizens[int(w_v2)]
+		if float(ac.get("disposition", 50.0)) <= LAW_ANGRY_DISP and float((ac["combat"] as Dictionary)["strength"]) >= LAW_PLAYER_STRENGTH * 0.9:
+			_law_give_back([lot])
+			law_stolen.erase(lot)
+			law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+			_news_count("law_seized", 1)
+			out["seized"] = true
+			out["standing"] = law.standing_of("skywatch")
+			out["line"] = "%s takes the %s out of your hands. \"Not here, stranger.\"" % [str(ac["name"]), label.to_lower()]
+			return out
+	# the alarm
+	var gr: Array = _law_nearest_guard(at, float((law.cfg["arrest"] as Dictionary)["reach"]))
+	if int(gr[0]) < 0:
+		out["line"] = "%s saw you take the %s. The town thinks the less of you (%d)." % [str(first["name"]), label.to_lower(), int(roundf(float(res["standing"])))]
+		return out
+	var gc: Dictionary = citizens[int(gr[0])]
+	gc["law_case"] = true
+	_assign_task(gc, {"act": "WORK", "place_id": str(g["pid"]), "dur": 10.0, "errand_kind": "", "errand_good": "", "custom_spot": at + Vector3(0.9, 0.0, 0.9), "exact_spot": true}, sim_minute, false)
+	law_cases.append({"guard": int(gr[0]), "pid": str(g["pid"]), "at": at, "odds": law.arrest_odds(float(gr[1])), "t0": sim_minute})
+	_news_count("law_alarms", 1)
+	out["alarm"] = true
+	out["line"] = "%s shouts for the watch: %s is coming (%d m off). The town thinks the less of you (%d)." % [str(first["name"]), str(gc["name"]), int(float(gr[1])), int(roundf(float(res["standing"])))]
+	return out
+
+
+## a guard is up with the player: the arrest, by the odds for how far he came (one who was wanted has run: the longer term)
+func _law_try_arrest(gc: Dictionary, odds: float) -> bool:
+	var res: Dictionary = law.arrest("player", "theft", sim_minute, odds, law_wanted, "skywatch")
+	gc.erase("law_case")
+	if not bool(res["arrested"]):
+		law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+		law_wanted = true
+		_news_count("law_escapes", 1)
+		law_said.emit("You slip the watch", "%s could not hold you. You are wanted in Skywatch." % str(gc["name"]))
+		return false
+	var back: float = _law_give_back(law_stolen)
+	law_returned = back
+	law_stolen.clear()
+	law_wanted = false
+	var post: String = str(gc["work_id"])
+	player_cell = ((places[post] as Dictionary)["door"] as Vector3) if places.has(post) else (gc["pos"] as Vector3)
+	player_held_until = sim_minute + float(res["days"]) * 1440.0
+	_news_count("law_arrests", 1)
+	_news_event("player_arrest", {"name": str(gc["name"]), "topic": "player:theft"}, "l:arrest:%d" % int(sim_minute * 10.0), [int(gc["idx"])])
+	law_said.emit("Arrested", "%s takes you to the watch-house: %s. %s" % [str(gc["name"]), "a night" if float(res["days"]) <= 1.0 else "%d days, for running" % int(float(res["days"])),
+		("What you took goes back (%d measures)." % int(roundf(back))) if back > 0.0 else ""])
+	return true
+
+
+func is_player_held() -> bool:
+	return sim_minute < player_held_until
+
+
+## each frame (tick_frame): the guards on their way, a guard near one who is wanted, and letting go
+func _law_step(viewer: Vector3) -> void:
+	if law == null:
+		return
+	if player_held_until > 0.0 and sim_minute >= player_held_until:
+		player_held_until = -1.0
+		law.release("player", sim_minute)
+		law_said.emit("Let go", "You are put out of the watch-house.")
+	if is_player_held():
+		return
+	var keep: Array = []
+	for cs_v: Variant in law_cases:
+		var cs: Dictionary = cs_v
+		var gc: Dictionary = citizens[int(cs["guard"])]
+		if sim_minute < float(gc["travel_end_min"]) and sim_minute - float(cs["t0"]) < LAW_COME_MIN:
+			keep.append(cs)
+			continue
+		# he is at the place (or gave up coming): is the player still about?
+		if (gc["pos"] as Vector3).distance_to(viewer) <= LAW_ARREST_M and sim_minute - float(cs["t0"]) < LAW_COME_MIN:
+			_law_try_arrest(gc, float(cs["odds"]))
+		else:
+			gc.erase("law_case")
+			law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+			law_wanted = true
+			_news_count("law_escapes", 1)
+			law_said.emit("Wanted", "%s found the thief gone. You are wanted in Skywatch." % str(gc["name"]))
+	law_cases = keep
+	# wanted: a guard on watch who has the player close by tries
+	if law_wanted and law_cases.is_empty() and sim_minute >= _law_next_look:
+		_law_next_look = sim_minute + 0.5
+		var gr: Array = _law_nearest_guard(viewer, LAW_ARREST_M)
+		if int(gr[0]) >= 0 and not bool(citizens[int(gr[0])]["hidden"]):
+			_law_try_arrest(citizens[int(gr[0])], law.arrest_odds(float(gr[1])))
+
+
+## the law for a panel or a test
+func get_law_report() -> Dictionary:
+	return {"standing": law.standing_of("skywatch") if law != null else 0.0, "bag": player_bag.duplicate(), "held": is_player_held(), "held_until": player_held_until,
+		"wanted": law_wanted, "cases": law_cases.size(), "stolen": law_stolen.size(), "returned": law_returned, "stats": law.stats.duplicate() if law != null else {}}
 
 
 ## what a citizen would say if asked for news ("" with none worth telling)

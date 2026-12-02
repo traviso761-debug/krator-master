@@ -2005,8 +2005,12 @@ func _slice(dtm: float) -> void:
 	_tick_raid()
 
 
+var time_moves := true            # the clock went on this frame: with it held (the host's Hold) nobody walks in place mid-stride
+
+
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
 	var target: float = day * 1440.0 + hour * 60.0
+	var clock_was: float = clock_min
 	var u0 := Time.get_ticks_usec()
 	_viewer = viewer_pos
 	_in_frame = true
@@ -2015,6 +2019,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	elif target > clock_min:
 		step_minutes(target - clock_min)
 	_in_frame = false
+	time_moves = absf(clock_min - clock_was) > 1.0e-7
 	var u1 := Time.get_ticks_usec()
 	_acc_embody += dt
 	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
@@ -2222,6 +2227,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		e["exact_y"] = false
 		var at3 := Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		# with the clock held, one who was walking stands where the held moment has him, not walking in place
+		moving = moving and time_moves
 		if _blend.has(cid):
 			# out of a fight: he walks from where it left him back to where the sim has him
 			var bl: Array = _blend[cid]

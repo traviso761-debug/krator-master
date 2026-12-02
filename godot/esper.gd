@@ -357,21 +357,29 @@ func _apply_cam_rotation() -> void:
 	cam.rotation = Vector3(pitch, yaw, 0.0)
 
 
+var _drag_btn := 0                # the mouse button a drag on the view began with (0: none)
+var _drag_moved := 0.0            # how far it has moved, pixels (a left press that hardly moves is a click)
+
+
+## the mouse on the view, as Skywatch's host has it: a drag begins with a press on the view (not on a panel: that press
+## goes to the panel and never gets here), and is followed in _input from then on, where a panel under the cursor
+## cannot take the motion. Left or right drag looks; middle drag pans; the wheel moves the eye in and out.
 func _unhandled_input(ev: InputEvent) -> void:
-	# a short left click (no drag) picks a townsperson for the status window
-	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
-		if mb.pressed:
+		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE] and _drag_btn == 0:
+			_drag_btn = mb.button_index
+			_drag_moved = 0.0
 			_lmb_down = mb.position
-		elif _lmb_down.x >= 0.0 and mb.position.distance_to(_lmb_down) < 6.0 and host != null:
-			host.click(mb.position)
-			_lmb_down = Vector2(-1, -1)
+			var f := get_viewport().gui_get_focus_owner()
+			if f != null:
+				f.release_focus()
+		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not walk_mode:
+			var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
+			cam.global_position += look * (4.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -4.0) * (3.0 if mb.shift_pressed else 1.0)
+			cam.global_position.y = maxf(cam.global_position.y, height_at(cam.global_position.x, cam.global_position.z) + 0.8)
 		return
-	if ev is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		var mm := ev as InputEventMouseMotion
-		yaw -= mm.relative.x * 0.004
-		pitch = clampf(pitch - mm.relative.y * 0.004, -1.45, 1.45)
-	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		var k := (ev as InputEventKey).keycode
 		if k == KEY_F:
 			walk_mode = not walk_mode
@@ -383,6 +391,36 @@ func _unhandled_input(ev: InputEvent) -> void:
 			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
 		elif k == KEY_H and host != null:
 			host.toggle_chrome()
+
+
+func _input(ev: InputEvent) -> void:
+	if _drag_btn == 0:
+		return
+	if ev is InputEventMouseMotion:
+		var mm := ev as InputEventMouseMotion
+		_drag_moved += mm.relative.length()
+		if _drag_moved > 5.0 and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED      # (held while it drags: it can go on past the window's edge)
+		if _drag_btn == MOUSE_BUTTON_MIDDLE:
+			var rgt := Vector3(cos(yaw), 0.0, -sin(yaw))
+			var up := Vector3(sin(yaw) * sin(pitch), cos(pitch), cos(yaw) * sin(pitch))
+			var k := 0.02 if walk_mode else 0.06
+			if not walk_mode:
+				cam.global_position += (-rgt * mm.relative.x + up * mm.relative.y) * k
+		else:
+			yaw -= mm.relative.x * 0.004
+			pitch = clampf(pitch - mm.relative.y * 0.004, -1.45, 1.45)
+		get_viewport().set_input_as_handled()
+	elif ev is InputEventMouseButton and not (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == _drag_btn:
+		var was := _drag_btn
+		_drag_btn = 0
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Input.warp_mouse(_lmb_down)
+		# a short left click (no drag) picks a townsperson for the status window
+		if was == MOUSE_BUTTON_LEFT and _drag_moved < 6.0 and host != null:
+			host.click(_lmb_down)
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(dt: float) -> void:

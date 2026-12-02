@@ -3,6 +3,7 @@
 # scene, grouped into the Gallery's five registers (`openworld`, `world`, `biome`, `kit`, `lab`).
 class_name KratorGalleryNav
 extends RefCounted
+const SceneLoader := preload("res://krator/scene_loader.gd")
 
 static var pending_entry: Dictionary = {}
 static var opened_from_gallery := false
@@ -759,7 +760,8 @@ static func open_entry(tree: SceneTree, entry: Dictionary) -> int:
 	pending_entry = resolved
 	opened_from_gallery = true
 	var scene_path := str(resolved.get("scene", "res://main.tscn"))
-	return tree.change_scene_to_file(scene_path)
+	# through the loader: the page's files read with the bar moving, then it is built behind the loading screen
+	return SceneLoader.go(tree, scene_path, str(resolved.get("title", resolved.get("name", ""))))
 
 
 static func return_to_gallery(tree: SceneTree) -> int:
