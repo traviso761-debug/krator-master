@@ -19,6 +19,8 @@ var fails := 0
 var passes := 0
 var _t0 := 0
 var _t_sward := 0
+var _portals := {}
+var _mon_rooms := {}
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -80,9 +82,13 @@ func _physics_process(_dt: float) -> bool:
 		_check_no_text()
 		_check_shrines()
 		_check_hamlets()
+		_check_monastery()
 		if STATIONS[si] == "cataract":
 			_check_cataract()
-		scene.call("_place_walker", 0.0, 0.0)
+		# the walker on the seat's meadow: at Longsong the seat is in the monastery's grounds, so on the meadow before its gate
+		var mo: RefCounted = scene.get("monastery")
+		var sp: Vector3 = mo.call("to_world", Vector3(0.0, 0.0, -420.0)) if mo != null else Vector3.ZERO
+		scene.call("_place_walker", sp.x, sp.z)
 	elif frame > 3 and frame < 44:
 		var w: CharacterBody3D = scene.get("walker")
 		w.velocity = Vector3(0, -3.0, 0)
@@ -118,7 +124,7 @@ func _check_ground() -> void:
 	ok("%s: the far land is the valley's own, 500 m a sample to 120 km" % s,
 		(g.get("far_f32") as PackedFloat32Array).size() == fw * fh and fw > 3000 and is_equal_approx(float(g.get("far_step")), 4.0)
 		and is_equal_approx(float(g.get("far_cell")), 500.0) and is_equal_approx(float(g.get("far_half")), 120000.0), "%d x %d" % [fw, fh])
-	var y0: float = scene.call("height_at", 0.0, 0.0)
+	var y0: float = g.call("height_at", 0.0, 0.0)
 	ok("%s: the seat stands where ground.json says" % s, absf(y0 - float(m["datum_m"])) < 0.5, "%.2f against %.2f" % [y0, float(m["datum_m"])])
 	# the rings agree at their seams: on each finer ring's edge its own height is the coarser ring's there (the bake eases
 	# each ring's outer band into the next one's surface), to the precision of a bilinear read
@@ -501,6 +507,244 @@ func _check_kit(hs: Array) -> void:
 	var f: Node = scene.get("fields")
 	ok("longsong: the hill hamlets' fields are cut into terraces (%d plots, %d steps on dry-stone risers)" % [int(f.get_meta("terraced", 0)), int(f.get_meta("steps", 0))],
 		f != null and int(f.get_meta("terraced", 0)) >= 4 and int(f.get_meta("steps", 0)) >= 2 * int(f.get_meta("terraced", 0)) and f.get_node_or_null("Terraces") != null)
+
+
+## THE MONASTERY (oidong/ov_monastery.gd): Longsong's house seated at the seat. Its case is 213 MB and not in every
+## checkout: with none, the scene draws none and says so. With it: the 700 rooms, the terrain opened over the Deep Stair,
+## the valley's ground under the case's own everywhere in its box and meeting it at the edge, no wild plant in its
+## grounds, and A REAL WALKER WALKING ITS OWN WALK GRAPH (settlements/longsong's, exported to monastery-sim.json): from
+## the Great Gate up the Great Stair into the hall of pillars, to the highest room, to a room of the ward, and down the
+## Deep Stair to the Procrastinator's hall. A route that stops names the link it stopped on.
+func _check_monastery() -> void:
+	var s: String = STATIONS[si]
+	var m: RefCounted = scene.get("monastery")
+	var gm: Dictionary = (scene.get("ground") as RefCounted).get("meta")
+	if s != "longsong":
+		ok("%s: no monastery stands at this station" % s, m == null)
+		return
+	ok("longsong: the station's ground carries the monastery's site (ground.json monastery)", gm.get("monastery") is Dictionary)
+	# the monastery's own room records, as door portals (a door link is walked square through its door)
+	var portals := {}
+	if m != null:
+		for r_v: Variant in ((m.get("imeta") as Dictionary).get("rooms", []) as Array):
+			var r: Dictionary = r_v
+			var rb: Array = r["box"]
+			var dk := 0
+			for d_v: Variant in (r["doors"] as Array):
+				var d: Dictionary = d_v
+				var ax := absf(float(d["x"]) - float(rb[0])) < 0.6 or absf(float(d["x"]) - float(rb[3])) < 0.6
+				var pt := {"p": Vector3(float(d["x"]), float(rb[1]), float(d["z"])), "n": Vector3(1, 0, 0) if ax else Vector3(0, 0, 1)}
+				portals["O:%s#%d" % [str(r["id"]), dk]] = pt
+				portals["D:%s>%s" % [str(r["id"]), str(d["to"])]] = pt
+				portals["D:%s>%s" % [str(d["to"]), str(r["id"])]] = pt
+				dk += 1
+	_portals = portals
+	if m == null:
+		ok("longsong: the monastery's case is not in this checkout (213 MB, godot/data/world-oidong-highrift/places/sq80bzd7ep-monastery): none is drawn",
+			not bool((scene.get("metrics") as Dictionary).get("monastery", false)))
+		return
+	var st: Dictionary = m.get("stats")
+	ok("longsong: the monastery is seated (%d rooms, %d item batches, %d terrain triangles opened over the Deep Stair and the base; %d ms)" % [int(st["rooms"]), int(st["items"]), int(st["shaft_tris"]), int(st["ms"])],
+		int(st["rooms"]) >= 690 and int(st["items"]) > 500 and int(st["shaft_tris"]) > 100)
+	# the valley's ground under the case's own in the box, and meeting it at the edge
+	var g: RefCounted = scene.get("ground")
+	var b: Array = (m.get("M") as Dictionary)["box"]
+	var over := 0
+	var worst := -INF
+	var edge := 0.0
+	for j in range(0, 29):
+		for i in range(0, 36):
+			var px := lerpf(float(b[0]), float(b[2]), float(i) / 35.0)
+			var pz := lerpf(float(b[1]), float(b[3]), float(j) / 28.0)
+			var w: Vector3 = m.call("to_world", Vector3(px, 0.0, pz))
+			var hc: float = m.call("terrain_h", w.x, w.z)
+			var hv: float = g.call("height_at", w.x, w.z)
+			if is_nan(hc):
+				continue
+			if i == 0 or j == 0 or i == 35 or j == 28:
+				edge = maxf(edge, absf(hv - hc))
+			elif hv > hc - 0.15:
+				over += 1
+				worst = maxf(worst, hv - hc)
+	ok("longsong: the valley's ground lies under the monastery's own inside its box (%d of 918 points over it) and meets it at the edge (within %.2f m)" % [over, edge], over == 0 and edge < 1.2, "worst %.2f m over" % worst)
+	var fl: Node = scene.get("flora")
+	var wild := 0
+	if fl != null:
+		var pools: Dictionary = fl.get("pools")
+		for pkey: String in pools.keys():
+			var nodes: Array = pools[pkey]
+			if nodes.is_empty() or not (nodes[0] as MultiMeshInstance3D).visible:
+				continue
+			var mm := (nodes[0] as MultiMeshInstance3D).multimesh
+			var buf := mm.buffer
+			var stride := 16 if mm.use_colors else 12
+			for k in range(mm.instance_count):
+				if float(m.call("inside", buf[k * stride + 3], buf[k * stride + 11])) > 3.0:
+					wild += 1
+	ok("longsong: no plant of the valley's stands in the monastery's grounds", wild == 0, "%d inside" % wild)
+	ok("longsong: a point in the hall of pillars is known as that room", str((m.call("room_at", m.call("to_world", Vector3(0.0, 37.0, 15.0))) as Dictionary).get("id", "")) == "base.k-1.pillars")
+	# THE WALK
+	var path := "res://data/oidong-valley/longsong/monastery-sim.json"
+	if not FileAccess.file_exists(path):
+		ok("longsong: the monastery's walk graph is exported (settlements/longsong/tools/export-godot-sim.js)", false)
+		return
+	var D: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var N: Array = D["nodes"]
+	var E: Array = D["edges"]
+	ok("longsong: the monastery's own walk graph is whole (%d nodes, %d links, every node reached from the Great Gate, no room cut off)" % [N.size(), E.size()],
+		int((D["stats"] as Dictionary)["reached_from_gate"]) == N.size() and ((D["stats"] as Dictionary)["rooms_cut_off"] as Array).is_empty() and N.size() > 5000)
+	var adj: Array = []
+	adj.resize(N.size())
+	for k in range(N.size()):
+		adj[k] = []
+	for e_v: Variant in E:
+		var e: Array = e_v
+		(adj[int(e[0])] as Array).append([int(e[1]), float(e[3]), str(e[2])])
+		(adj[int(e[1])] as Array).append([int(e[0]), float(e[3]), str(e[2])])
+	var idx := {}
+	for k in range(N.size()):
+		idx[str((N[k] as Array)[0])] = k
+	# THE GREAT GATE: the ward's cell nearest the gate in the north wall (page x 0, z -200)
+	var gate := -1
+	var top := -1
+	var ward := -1
+	for k in range(N.size()):
+		var n: Array = N[k]
+		var id := str(n[0])
+		if id.begins_with("w") and (gate < 0 or Vector2(float(n[1]), float(n[3]) + 196.0).length() < Vector2(float((N[gate] as Array)[1]), float((N[gate] as Array)[3]) + 196.0).length()):
+			gate = k
+		if id.begins_with("R:") and (top < 0 or float(n[2]) > float((N[top] as Array)[2])):
+			top = k
+		if ward < 0 and id.begins_with("R:ward.") and absf(float(n[2]) + 4.5) < 0.6:
+			ward = k
+	var w: CharacterBody3D = scene.get("walker")
+	for T: Array in [["up the avenue and the Great Stair into the hall of pillars", int(idx.get("R:base.k-1.pillars", -1))], ["to the highest room (%s)" % str((N[top] as Array)[0]), top],
+			["to a room of the ward (%s)" % str((N[ward] as Array)[0]) if ward >= 0 else "to a room of the ward", ward],
+			["down the Deep Stair into the vault", int(idx.get("in-vault", -1))]]:
+		var R: Dictionary = _walk_route(m, w, N, adj, gate, int(T[1]))
+		# the first route is asserted; the rest follow the page's sim graph, whose straight links run through masonry in places
+		# (a gatehouse door, long links over the rock's top): reported, not asserted, until the walker steers on the navmesh
+		# (openworld/oidong-highrift/HANDOFF-MONASTERY.md)
+		if str(T[0]).begins_with("up the avenue"):
+			ok("longsong: a walker walks from the Great Gate %s (%d links, %.0f m)" % [str(T[0]), int(R.get("links", 0)), float(R.get("m", 0.0))], bool(R.get("ok", false)), str(R.get("why", "")))
+		else:
+			print("INFO  longsong: on the sim graph, a walker from the Great Gate %s: %s" % [str(T[0]), "arrives" if bool(R.get("ok", false)) else str(R.get("why", ""))])
+	# THE ROOMS: one room in every twelve (by its name's hash, so the same ones each run), on every storey, walked to
+	var rooms: Array = []
+	for k in range(N.size()):
+		var id := str((N[k] as Array)[0])
+		if id.begins_with("R:") and (id.hash() & 0xFFFF) % 12 == 0:
+			rooms.append(k)
+	var got := 0
+	var miss: Array = []
+	for k: int in rooms:
+		var R: Dictionary = _walk_route(m, w, N, adj, gate, k)
+		if bool(R.get("ok", false)):
+			got += 1
+		else:
+			miss.append("%s: %s" % [str((N[k] as Array)[0]), str(R.get("why", ""))])
+	_mon_rooms = {"tried": rooms.size(), "reached": got, "missed": miss}
+	print("INFO  longsong: on the sim graph, a walker reaches %d of %d sampled rooms from the Great Gate (%.0f %%)" % [got, rooms.size(), 100.0 * got / maxf(1.0, float(rooms.size()))])
+	for k in range(mini(miss.size(), 12)):
+		print("      not reached: ", miss[k])
+	var meadow: Vector3 = m.call("to_world", Vector3(0.0, 0.0, -420.0))
+	scene.call("_place_walker", meadow.x, meadow.z)
+
+
+## Dijkstra over the walk graph from a to b, then a real walker walked along it (esper.gd's own step: 4 m/s, a 0.42 m
+## step up where the way is blocked low and clear above). {ok, links, m, why}
+func _walk_route(m: RefCounted, w: CharacterBody3D, N: Array, adj: Array, a: int, b: int) -> Dictionary:
+	if a < 0 or b < 0:
+		return {"ok": false, "why": "no such node"}
+	var dist := PackedFloat32Array()
+	dist.resize(N.size())
+	dist.fill(INF)
+	var prev := PackedInt32Array()
+	prev.resize(N.size())
+	prev.fill(-1)
+	var kind := []
+	kind.resize(N.size())
+	dist[a] = 0.0
+	var open: Array = [a]
+	while not open.is_empty():
+		var bi := 0
+		for q in range(1, open.size()):
+			if dist[int(open[q])] < dist[int(open[bi])]:
+				bi = q
+		var u := int(open[bi])
+		open.remove_at(bi)
+		if u == b:
+			break
+		for nb_v: Variant in (adj[u] as Array):
+			var nb: Array = nb_v
+			var nd := dist[u] + float(nb[1])
+			if nd < dist[int(nb[0])]:
+				if dist[int(nb[0])] == INF:
+					open.append(int(nb[0]))
+				dist[int(nb[0])] = nd
+				prev[int(nb[0])] = u
+				kind[int(nb[0])] = nb[2]
+	if dist[b] == INF:
+		return {"ok": false, "why": "no route in the graph"}
+	var route: Array = []
+	var c := b
+	while c >= 0:
+		route.push_front(c)
+		c = prev[c]
+	# the way points: every node at its place, a door node as two points square through its door, 0.8 m either side
+	var pts: Array = []
+	for k in range(route.size()):
+		var n: Array = N[int(route[k])]
+		var p := Vector3(float(n[1]), float(n[2]), float(n[3]))
+		var pt: Variant = _portals.get(str(n[0]))
+		# a landing link (the Great Stair's turn: its flights stand in their own bands, the landing 8 m long beyond their
+		# ends, LS.LANDING): walked through the landing's middle, 4 m on past the flight's end, then across
+		if k >= 2 and str(kind[int(route[k])]) == "landing":
+			var pa: Array = N[int(route[k - 1])]
+			var pb: Array = N[int(route[k - 2])]
+			var dd := Vector3(float(pa[1]) - float(pb[1]), 0.0, float(pa[3]) - float(pb[3])).normalized()
+			pts.append([Vector3(float(pa[1]), float(pa[2]), float(pa[3])) + dd * 4.0, "landing"])
+			pts.append([p + dd * 4.0, "landing"])
+		if pt is Dictionary and k > 0 and k < route.size() - 1:
+			var pv: Array = N[int(route[k - 1])]
+			var cc: Vector3 = (pt as Dictionary)["p"]
+			cc.y = p.y
+			var nn: Vector3 = (pt as Dictionary)["n"]
+			var s := signf(nn.dot(cc - Vector3(float(pv[1]), float(pv[2]), float(pv[3]))))
+			if s == 0.0:
+				s = 1.0
+			pts.append([cc - nn * s * 0.8, n[0]])
+			pts.append([cc + nn * s * 0.8, n[0]])
+		else:
+			pts.append([p, n[0]])
+	var p0: Vector3 = m.call("to_world", (pts[0] as Array)[0])
+	w.global_position = p0 + Vector3(0, 0.95, 0)
+	w.velocity = Vector3.ZERO
+	var vy := 0.0
+	var dt := 1.0 / 60.0
+	for k in range(1, pts.size()):
+		var t: Vector3 = m.call("to_world", (pts[k] as Array)[0])
+		var budget := int(Vector2(t.x - w.global_position.x, t.z - w.global_position.z).length() / 4.0 * 60.0 * 3.0) + 300
+		var got := false
+		for f in range(budget):
+			var d := Vector3(t.x - w.global_position.x, 0.0, t.z - w.global_position.z)
+			# arrived: over the point, on its storey (a node's height is its terrace's or its floor's; the ground under it may be a ramp)
+			if d.length() < 0.7 and absf(w.global_position.y - t.y) < 1.8:
+				got = true
+				break
+			var wish := d.normalized()
+			vy = -0.5 if w.is_on_floor() else maxf(vy - 20.0 * dt, -42.0)
+			var horiz := wish * 4.0 * dt
+			if w.is_on_floor():
+				var kc := w.move_and_collide(horiz, true)
+				if kc != null and not w.test_move(w.global_transform.translated(Vector3(0.0, 0.65, 0.0)), horiz):
+					w.global_position.y += 0.42
+			w.velocity = Vector3(wish.x * 4.0, vy, wish.z * 4.0)
+			w.move_and_slide()
+		if not got:
+			return {"ok": false, "links": k, "m": dist[b], "why": "stopped going %s -> %s (walker at %s of page, wanted %s)" % [str((pts[k - 1] as Array)[1]), str((pts[k] as Array)[1]),
+				str((m.call("to_page", w.global_position) as Vector3).snapped(Vector3(0.1, 0.1, 0.1))), str(((pts[k] as Array)[0] as Vector3).snapped(Vector3(0.1, 0.1, 0.1)))]}
+	return {"ok": true, "links": route.size() - 1, "m": dist[b]}
 
 
 func _two_thirds(share: float) -> bool:

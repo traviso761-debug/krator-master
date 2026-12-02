@@ -193,7 +193,26 @@ def plan():
     return doc, dict(H=H, over=over, X=X, Z=Z, tarn=tarn, d_riv=d_riv, cell=cell, half=half, n=n)
 
 
+def accepted(argv):
+    """THE SITES ARE ACCEPTED (the owner, 2026-12-01: "sites are fine"): hamlets.json is the record now, and a later bake of
+    the station's ground (the monastery's site, 2026-12-01) must not move a village. Without --repick this tool only
+    checks the record against the ground as it is: every village still on land, off the river, and no tarn under it."""
+    doc = json.load(open(OUT, encoding='utf-8'))
+    _, G = plan()
+    bad = []
+    for h in doc['hamlets']:
+        i = int(round((h['x'] + G['half']) / G['cell']))
+        j = int(round((h['z'] + G['half']) / G['cell']))
+        if not (0 <= i < G['n'] and 0 <= j < G['n']) or bool(G['tarn'][j, i]) or float(G['d_riv'][j, i]) < 55.0:
+            bad.append(h['name'])
+    print('%d accepted villages, %d shrine sites; off their ground: %s' % (len(doc['hamlets']), len(doc['shrines']), ', '.join(bad) or 'none'))
+    print('hamlets.json: ' + ('the accepted sites hold' if not bad else 'STALE'))
+    sys.exit(0 if not bad else 1)
+
+
 def main(argv):
+    if '--repick' not in argv and '--map' not in argv and os.path.exists(OUT):
+        accepted(argv)
     doc, G = plan()
     text = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
     for h in doc['hamlets']:

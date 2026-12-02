@@ -52,4 +52,5 @@ godot/data/**/tex/*.webp filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.f32 filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.npz filter=lfs diff=lfs merge=lfs -text
+godot/data/oidong-valley/**/*.res filter=lfs diff=lfs merge=lfs -text
 godot/data/kits/**/*.glb filter=lfs diff=lfs merge=lfs -text

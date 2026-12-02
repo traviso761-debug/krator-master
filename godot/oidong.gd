@@ -20,6 +20,7 @@ const ValleySampler := preload("res://oidong/ov_sampler.gd")
 const ValleyCataract := preload("res://oidong/ov_cataract.gd")
 const ValleyShrine := preload("res://oidong/ov_shrine.gd")
 const ValleyVillage := preload("res://oidong/ov_village.gd")
+const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -39,6 +40,8 @@ var look: Dictionary = {}
 var flora: Node3D = null
 var sampler: RefCounted = null
 var grass: Node3D = null
+var monastery: RefCounted = null      # oidong/ov_monastery.gd: Longsong's own house, seated at the seat
+var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
@@ -62,6 +65,8 @@ func _parse_cli_args() -> void:
 			cloud_quality = a.get_slice("=", 1)
 		elif a.begins_with("--shot-pois="):
 			shot_pois_dir = a.get_slice("=", 1)
+		elif a == "--monastery-views":
+			monastery_views = true
 		elif a.begins_with("--shot-hour="):
 			shot_hour = float(a.get_slice("=", 1))
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(_site_data_dir() + "ground.json"))
@@ -205,6 +210,8 @@ func _setup_world() -> void:
 		(sky.preset["clouds"] as Dictionary)["cirrusHeight"] = maxf(9000.0, base_y + 9500.0)
 		sky._update()
 	_setup_weather()
+	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-monastery"):
+		_setup_monastery()
 	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-villages"):
 		_setup_hamlets()
 	if metrics["ground_loaded"] and not OS.get_cmdline_user_args().has("--no-shrines"):
@@ -212,6 +219,59 @@ func _setup_world() -> void:
 	town = EsperTown.new()
 	town.set("laid", {"centre": [0.0, 0.0]})
 	metrics["town_loaded"] = false
+
+
+## THE MONASTERY (oidong/ov_monastery.gd): Longsong's own house, its Godot case seated at the seat on the site the
+## station's bake laid (ground.json `monastery`). --no-monastery leaves it out; a checkout without the case draws none
+## (metrics.monastery says which). The sun and the giant light the outdoor layer only: the rooms have their own light
+func _setup_monastery() -> void:
+	var mm: Variant = _meta.get("monastery")
+	metrics["monastery"] = false
+	if not (mm is Dictionary) or not ValleyMonastery.present(mm as Dictionary):
+		return
+	var t0 := Time.get_ticks_msec()
+	var mo := ValleyMonastery.new()
+	if not mo.build(town_root, mm as Dictionary):
+		return
+	monastery = mo
+	metrics["monastery"] = true
+	metrics["monastery_ground_lowered"] = mo.punch_ground(find_child("GroundCollision", true, false))
+	# its navmesh, baked once by godot/tools/bake_monastery_nav.gd (not in a checkout that has not run it)
+	metrics["monastery_nav_polygons"] = mo.add_nav(ValleyMonastery.load_nav())
+	metrics["monastery_ms"] = Time.get_ticks_msec() - t0
+	metrics["monastery_rooms"] = int((mo.stats as Dictionary).get("rooms", 0))
+	_narrow_walker()
+	if sky != null:
+		if sky.sun != null:
+			sky.sun.light_cull_mask = 1
+		if sky.shine != null:
+			sky.shine.light_cull_mask = 1
+
+
+## a person's width: the case's doors are 0.9 to 1.4 m, a 0.9 m door less its frame 0.7 m clear (esper.gd's walker is
+## 0.72 m across). Set when the walker is made, and again once the monastery is (whichever comes last)
+func _narrow_walker() -> void:
+	if walker == null or monastery == null:
+		return
+	for c in walker.get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape is CapsuleShape3D:
+			((c as CollisionShape3D).shape as CapsuleShape3D).radius = 0.30
+
+
+## the monastery's rooms run under its rock (the White Palace's base, the Deep Stair, the Vault 62 m down): a walker in
+## one, or anywhere under the monastery's own ground inside its box, is not put back on the surface
+func _under_ground_ok(p: Vector3) -> bool:
+	return monastery != null and float(monastery.call("inside", p.x, p.z)) > 0.0
+
+
+## the ground the scene stands on: the monastery's own inside its box (the valley's is kept under it there), the valley's
+## everywhere else
+func height_at(x: float, z: float) -> float:
+	if monastery != null:
+		var h: float = monastery.call("terrain_h", x, z)
+		if not is_nan(h):
+			return h
+	return super.height_at(x, z)
 
 
 ## THE WEATHER CELLS (krator/atmos_wx_host.gd: core/atmos's W5 cells on the Oidong's axes from kits/crops): the eye's weather
@@ -259,6 +319,9 @@ func _setup_shrines() -> void:
 			var lb: Vector2 = (P["lane"] as Array)[1]
 			var q := la + (la - lb).normalized() * 30.0
 			spots.append(Vector3(q.x, 0.0, q.y))
+	# no shrine in the monastery's own grounds (it has its own)
+	if monastery != null:
+		spots = spots.filter(func(sp: Vector3) -> bool: return float(monastery.call("inside", sp.x, sp.z)) < -40.0)
 	var boxes: Array = hamlet_keep_out()[0]
 	for sp_v: Variant in spots:
 		var sp: Vector3 = sp_v
@@ -328,6 +391,15 @@ func hamlet_keep_out() -> Array:
 			reach = maxf(reach, Vector2(float(bx[0]) - c.x, float(bx[1]) - c.y).length())
 		var own: Array = (P["boxes"] as Array) + ValleyVillage.plot_boxes(P["plots"] as Array)
 		near.append([c.x, c.y, reach + 34.0, reach + 70.0, ValleyVillage.mask(own, c, reach + 34.0)])
+	# the monastery's whole box: no wild plant and no sward of the valley's in its grounds (its case has its own)
+	if monastery != null:
+		var b: Array = (monastery.get("M") as Dictionary).get("box", [])
+		if b.size() == 4:
+			var cw: Vector3 = monastery.call("to_world", Vector3((float(b[0]) + float(b[2])) * 0.5, 0.0, (float(b[1]) + float(b[3])) * 0.5))
+			var mbox := [cw.x, cw.z, float((monastery.get("M") as Dictionary)["ry"]), (float(b[2]) - float(b[0])) * 0.5, (float(b[3]) - float(b[1])) * 0.5]
+			var mhalf := Vector2(float(mbox[3]), float(mbox[4])).length() + 8.0
+			boxes.append(mbox)
+			near.append([cw.x, cw.z, mhalf, 0.0, ValleyVillage.mask([mbox], Vector2(cw.x, cw.z), mhalf, 2.0)])
 	_keep_out = [boxes, near]
 	return _keep_out
 
@@ -383,6 +455,7 @@ func _setup_desert() -> void:
 func _setup_walker_and_camera() -> void:
 	super._setup_walker_and_camera()
 	cam.far = 220000.0
+	_narrow_walker()
 
 
 func _setup_hud() -> void:
@@ -399,7 +472,7 @@ func _apply_initial_view() -> void:
 		var i := 0
 		for p_v: Variant in site_pois():
 			var P: Dictionary = p_v
-			var slug := str(P["label"]).to_lower().replace(" (walk)", "").replace("'", "").replace(",", "").replace(" ", "_").left(40)
+			var slug := str(P["label"]).to_lower().replace(" (walk)", "").replace("'", "").replace(",", "").replace(":", "").replace(" ", "_").left(40)
 			var J := {"out": shot_pois_dir.path_join("%02d_%s.png" % [i, slug]), "hour": float(P.get("hour", shot_hour)), "wait": 260}   # the sward and the plants stream in round each new eye
 			if bool(P.get("walk", false)):
 				var wp: Vector3 = P["walk_pos"]
@@ -461,6 +534,19 @@ func river_near() -> Vector3:
 func site_pois() -> Array:
 	var y := func(x: float, z: float) -> float: return height_at(x, z)
 	var y0: float = y.call(0.0, 0.0)
+	if monastery_views and monastery != null:
+		# THE MONASTERY'S OWN VIEWS: from the valley round it, then the case's named views (its courts, halls and vault)
+		var mv: Array = []
+		var top: Vector3 = monastery.call("to_world", Vector3(0.0, 60.0, 100.0))
+		for q: Array in [["The monastery from the meadow to the north", Vector3(0.0, 6.0, -640.0)], ["The monastery from the north-east", Vector3(520.0, 40.0, -420.0)],
+				["The monastery from the west", Vector3(-640.0, 30.0, 60.0)], ["The monastery from behind and above", Vector3(120.0, 260.0, 560.0)],
+				["The monastery from high over the gate", Vector3(0.0, 330.0, -380.0)]]:
+			var e: Vector3 = monastery.call("to_world", q[1])
+			e.y = maxf(e.y, float(y.call(e.x, e.z)) + 4.0)
+			mv.append({"label": str(q[0]), "eye": e, "target": top})
+		for v_v: Variant in (monastery.call("views") as Array):
+			mv.append({"label": str((v_v as Dictionary)["label"]), "eye": (v_v as Dictionary)["eye"], "target": (v_v as Dictionary)["target"]})
+		return mv
 	var hill := summit_near(0.0, 0.0, 9000.0)
 	var out := [
 		{"label": "Morning on the valley floor", "hour": 7.4, "eye": Vector3(0, y0 + 30.0, 0), "target": Vector3(-30000, y0 + 2500.0, -9000)},
@@ -581,6 +667,8 @@ func site_pois() -> Array:
 
 func _process(dt: float) -> void:
 	super._process(dt)
+	if monastery != null and sky != null and sky.sun != null:
+		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0))
 	if cam == null:
 		return
 	var cp := cam.global_position

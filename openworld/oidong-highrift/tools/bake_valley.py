@@ -66,7 +66,17 @@ PALETTE = [[0.30, 0.105, 0.100, 0.098, 'dark flood basalt'], [0.50, 0.190, 0.165
 RIVERS = ('r107', 'r105', 'r_hr_verdigris', 'r_hr_jokulhlaup')
 # the stations: a seat on the scale model (px), and what the river is there
 STATIONS = {
+    # THE MONASTERY'S SITE (the owner, 2026-12-01: "let's render the monastery itself"): Longsong's own ground, as its
+    # page draws it and its Godot case carries it (godot/data/world-oidong-highrift/places/sq80bzd7ep-monastery, the
+    # terrain section: 2 m cells over 692 x 556 m; the granite rock 40 m over its foot, the slope down to the north),
+    # turned as the case is seated (ry) and stood `lift` m over the valley's floor at the seat: the page's site falls 30 m
+    # from its south edge to its north, the valley's floor hardly at all, so the house stands on a rise, its north edge
+    # (16 m under the page's origin) at the meadow's own height and its south edge 20 m over it, a hill behind it. (At
+    # 6 m the north edge stood 10 m under the meadow and the flood laid a tarn against the north wall.) Outside the case's
+    # box the ground eases back to the valley's own over `apron` m
     'longsong': dict(name='Longsong', px=[1228.88, 1621.23], river_w=110.0,
+                     monastery=dict(case='godot/data/world-oidong-highrift/places/sq80bzd7ep-monastery', ry=-0.49964413,
+                                    lift=14.0, apron=260.0),
                      note='the monastery\'s rock on the south bank of the Solt (openworld/SITES.json sq80bzd7ep)'),
     # the seat on the table's north bank, 900 m up the river from the fall and 600 m off it; the fall where the region's
     # build has it (openworld/oidong-highrift/src/83c-world-cataract.js: region x -609,955, z -71,585)
@@ -92,6 +102,7 @@ class ValleyGround(GB.Ground):
         self._streams = None
         self._flood = False
         self.cat = None
+        self.mon = None
         if st.get('cataract'):
             self._cataract()
         self._river()
@@ -109,6 +120,50 @@ class ValleyGround(GB.Ground):
 
     def above(self, X, Z):
         return self.L.above(X + self.ox, Z + self.oz)
+
+    # ------------------------------------------------------------------------------------------------- the monastery
+    def _mon_init(self):
+        """the case's terrain grid, its frame, and the valley's own height at the seat (taken before the site is laid)"""
+        import base64
+        m = self.st['monastery']
+        W = json.load(open(os.path.join(ROOT, m['case'], 'world.json'), encoding='utf-8'))
+        g = W['terrain']['grid']
+        Hc = np.frombuffer(base64.b64decode(g['heights']['b64']), '<f4').astype(float).reshape(g['nz'], g['nx'])
+        self.mon = False                                   # the seat's own height, with no site
+        h0 = float(self.raw(np.zeros(1), np.zeros(1))[0])
+        # under the case's own terrain the valley's ground is kept below it: the lowest of the case's heights within 6 m
+        # (a 4 m cell does not follow a 2 m cliff), less 1.5 m; at the box's edge the two meet
+        low = ndimage.minimum_filter(Hc, size=7, mode='nearest') - 1.5
+        self.mon = dict(H=Hc, low=low, x0=float(g['x0']), z0=float(g['z0']), step=float(g['step']), nx=int(g['nx']), nz=int(g['nz']),
+                        c=math.cos(m['ry']), s=math.sin(m['ry']), y=h0 + m['lift'], apron=m['apron'], ry=m['ry'], lift=m['lift'], seat=h0,
+                        case='res://' + m['case'].split('godot/', 1)[1])
+
+    def _mon_shape(self, H, X, Z):
+        """the monastery's site laid into the valley's ground (STATIONS, 'monastery')"""
+        if self.mon is None:
+            self._mon_init()
+        q = self.mon
+        if q is False:
+            return H
+        # the station's frame to the page's: the case is seated by Basis(UP, ry), so a page point (px, pz) stands at
+        # (px c + pz s, -px s + pz c); back again
+        px = X * q['c'] - Z * q['s']
+        pz = X * q['s'] + Z * q['c']
+        x1 = q['x0'] + (q['nx'] - 1) * q['step']
+        z1 = q['z0'] + (q['nz'] - 1) * q['step']
+        out = np.hypot(np.maximum(np.maximum(q['x0'] - px, px - x1), 0.0), np.maximum(np.maximum(q['z0'] - pz, pz - z1), 0.0))
+        near = out < q['apron']
+        if not near.any():
+            return H
+        fi = np.clip((px - q['x0']) / q['step'], 0.0, q['nx'] - 1.0)
+        fj = np.clip((pz - q['z0']) / q['step'], 0.0, q['nz'] - 1.0)
+        edge = ndimage.map_coordinates(q['H'], [fj, fi], order=1, mode='nearest')
+        low = ndimage.map_coordinates(q['low'], [fj, fi], order=1, mode='nearest')
+        inn = np.minimum(np.minimum(px - q['x0'], x1 - px), np.minimum(pz - q['z0'], z1 - pz))       # how far inside the box
+        t = EB.smoothstep(0.0, 10.0, inn)
+        site = q['y'] + edge * (1.0 - t) + low * t
+        w = 1.0 - EB.smoothstep(0.0, q['apron'], out)
+        return np.where(near, H * (1.0 - w) + site * w, H)
 
     # ------------------------------------------------------------------------------------------------- the cataract
     def _cataract(self):
@@ -348,6 +403,8 @@ class ValleyGround(GB.Ground):
                 wgt = 1.0 - EB.smoothstep(1400.0, 2400.0, d)
                 sd, _ = self.lake_field(x, z)
                 H = np.where(near & (sd > 0.0), np.minimum(H, prof * wgt + H * (1.0 - wgt) + 1e3 * (1.0 - (wgt > 0))), H)
+            if self.st.get('monastery'):
+                H = self._mon_shape(H, x, z)
             if self._flood:
                 sd, lv = self.lake_field(x, z)
                 H = np.where(sd < 0.0, lv, H)     # the flood sees a lake's surface, not its bed (a tarn is a hollow of its own)
@@ -509,6 +566,12 @@ def bake(land, sid):
             'streams': {'km2': GB.STREAM_KM2, 'cells': int((S['L'] > math.log10(GB.STREAM_KM2)).sum())},
             'model_lakes': [{k: v for k, v in lk.items() if k != 'rows'} for lk in G.model_lakes],
             'lakes': lakes, 'streams_lines': lines, 'tracks': {}}
+    if G.mon:
+        q = G.mon
+        meta['monastery'] = {'case': q['case'], 'ry': q['ry'], 'y': round(q['y'], 3), 'seat_m': round(q['seat'], 3), 'lift_m': q['lift'],
+                             'box': [q['x0'], q['z0'], q['x0'] + (q['nx'] - 1) * q['step'], q['z0'] + (q['nz'] - 1) * q['step']], 'apron_m': q['apron'],
+                             'note': "the monastery's case seated at the seat: Transform3D(Basis(UP, ry), (0, y, 0)); box in its own (page) frame; "
+                                     "the valley's ground is its site's under it and eases back over the apron"}
     if G.cat is not None:
         c = G.cat
         top = at(c['fx'], c['fz'])

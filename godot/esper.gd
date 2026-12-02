@@ -319,6 +319,12 @@ func _setup_hud() -> void:
 	host.set_chrome(not _cli_hide_ui)
 
 
+## a walker more than 2 m under the ground is put back on it, unless the scene says it may be there (a vault, a cellar:
+## godot/oidong.gd, the monastery's rooms under its rock). Off by default
+func _under_ground_ok(_p: Vector3) -> bool:
+	return false
+
+
 func _place_walker(x: float, z: float) -> void:
 	walker.global_position = Vector3(x, height_at(x, z) + 0.6, z)
 	walker.velocity = Vector3.ZERO
@@ -411,7 +417,8 @@ func _physics_process(dt: float) -> void:
 		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
 		var floor_y: float = height_at(cam.global_position.x, cam.global_position.z) + 0.8
-		cam.global_position.y = maxf(cam.global_position.y, floor_y)
+		if not _under_ground_ok(cam.global_position):
+			cam.global_position.y = maxf(cam.global_position.y, floor_y)
 		return
 	var spd: float = 6.0 * run
 	if walker.is_on_floor():
@@ -431,7 +438,7 @@ func _physics_process(dt: float) -> void:
 	walker.move_and_slide()
 	# never fall through the world: a walker under the ground is put back on it
 	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
-	if walker.global_position.y < gy - 2.0:
+	if walker.global_position.y < gy - 2.0 and not _under_ground_ok(walker.global_position):
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 

@@ -153,7 +153,7 @@ func _slope(x: float, z: float, y: float) -> float:
 ## a tree's species at a point, or "": by the belt, the water and the slope (u: the cell's own unit value)
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl := _slope(x, z, y)
-	if sl > 0.62 or y > snow_m - 250.0:
+	if sl > 0.62 or y > snow_m - 250.0 or _in_house(x, z, 0.0):
 		return ""
 	var L: Dictionary = ground.call("lake_at", x, z)
 	if not L.is_empty():
