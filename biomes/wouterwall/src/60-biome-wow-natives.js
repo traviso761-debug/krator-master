@@ -14,6 +14,17 @@ WOW.buildNatives=function(R,q){q=q==null?1:q;const st={puya:0,bloom:0,at:[]},P=W
   const s=rr(.8,1.25),w=rr(2.2,3.2)*s,h=rr(1.6,2.4)*s,v=Math.round(rr(222,250)),c=(v<<16)|(v<<8)|(v-4);
   BIO.put('puya',[x,y-.1,z],qEuler(rr(-.04,.04),rr(0,TAU),rr(-.04,.04)),[w,h,w],c);st.puya++;
   if(rng()<P.bloom){const H=rr(8,12);BIO.put('puyaspike',[x,y+h*.45,z],qEuler(rr(-.03,.03),rr(0,TAU),rr(-.03,.03)),[H*.11,H,H*.11],c);st.bloom++;if(st.at.length<8)st.at.push([x,z]);}}
+ // THE BENCH & LOESS TABLELAND NATIVES (16 species): deterministic KRAND cell pass across yuan, steppe, scarp, hummock and tundra
+ const SUBS=[['wowsage',0x8ea08e,.55],['wowfescue',0xb6a872,.55],['wowcushion',0x868c54,.4],['wowlichen',0xd2b858,.3],
+  ['wowwillow',0x6c7c58,.5],['wowthyme',0x9a668c,.35],['wowpoppy',0xe4c244,.38],['wowfern',0x4e743c,.45],
+  ['wowgentian',0x3c66c8,.32],['wowwormwood',0xa2ae9c,.5],['wowvetch',0x8a6ca8,.4],['wowjuniper',0x466242,.55],
+  ['wowchive',0x5c8444,.38],['wowmoss',0x727e42,.32],['wowtrag',0x9c946c,.46],['wowpuff',0xc6b89c,.28]];
+ const scell=16,SN=Math.ceil(R*2/scell);st.benchFlora=0;
+ for(let j=0;j<SN;j++)for(let i=0;i<SN;i++){reseed(KRAND.hash(seed,0x9B2,i,j));const x=-R+(i+rng())*scell,z=-R+(j+rng())*scell;
+  if(x*x+z*z>R*R||rng()>.42*q||BIO.mask(x,z)<=.9||!BIO.clearOf(x,z,.8))continue;
+  const F=WOW.FIELDS(x,z);if(F.water||F.field||F.pillar||F.g>.8)continue;
+  const pick=SUBS[Math.floor(rng()*SUBS.length)%SUBS.length],s=pick[2]*rr(.7,1.35),y=BIO.terrainH(x,z);
+  BIO.put(pick[0],[x,y-.03,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[s,s,s],pick[1]);st.benchFlora++;}
  return st;};
 // ---------------------------------------------------------------- the terraces' crops (kits/crops, the wouterwall records; 50's items)
 // o.fields(fn): the host walks its terraced fields' points and calls fn(x, y, z, cropId) for each (a lattice on the treads, each field one

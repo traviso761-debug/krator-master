@@ -23,6 +23,10 @@ FIREBLISS.KOPPEN={ET:.34,EF:.22,HT:.14,HF:.1,Dfc:.08,Cfb:.08,Cfa:.04};
 const PAL=FIREBLISS.PAL={
  grass:[0x6e9a3a,0x7aa644,0x628c34,0x86ac4c],grassAsh:[0x8a9460,0x96a06a,0x7e8858],fern:[0x4e8a34,0x5a963c,0x467c2e],
  flower:[0xe8c040,0xd85a4a,0xf0e0c8,0x9a7ad0],fireweed:[0xd04a8a,0xc84080,0xe060a0],reed:[0x8a9a52,0x96a45c,0x7e8e4a],ashgrass:[0xb0a070,0xbcac7a,0xa49464],
+ lupine:[0x5a4ea8,0x6c5ec0,0x4c4296],ashwillow:[0x7e8c74,0x8e9c84,0x6e7c66],marigold:[0xe8b82e,0xf2c840,0xd8a624],
+ fummoss:[0x78a832,0x88b83e,0x68982a],scoriaheath:[0x4c623a,0x5c7244,0x405432],sorrel:[0x7c8a42,0x8e7244,0x6e7c38],
+ steamrush:[0x466e3a,0x547e46,0x3c6032],pumicelichen:[0xb8bc8a,0xc6ca98,0xa6aa7c],kimrthyme:[0x9c648e,0xae76a0,0x8a567e],
+ laharhorsetail:[0x5e8244,0x6e9252,0x50723a],
  pumice:[0xd8d2c4,0xe2dccf,0xcac4b6],obsidian:[0x2a2a30,0x24242a,0x323238],scoria:[0x6a4a3e,0x5e4236,0x74523e],sulphur:[0xe8d040,0xf0dc58,0xdcc430],
  bird:[0x3a342e,0x4a4036,0x2e2a26],hide:[0xa88a64,0xb4966e,0x9a7c58],wood:[0x8a7a66,0x7a6a58,0x96866e],stone:[0x7a766e,0x6e6a64,0x86827a],
  horn:[0xe8dcc0,0xd8ccae,0xf0e4cc],bone:[0xe4dcc8,0xd8d0bc,0xece4d2],ash:[0x5a5650,0x4e4a46]};
@@ -35,10 +39,20 @@ const PK=(name,c,a,r,kp,items,hv,o)=>({name,tags:Object.assign(K(c,a,r,kp,o),{ha
 FIREBLISS.PLANTS={
  grass:PK('Warm meadow grass','temperate','humid','no',['Cfb','Cfa'],['grass'],HV('fodder',[],false,'The valleys\' grass: green all year where the ground is warm, the hunters\' horses and the strays both graze it.')),
  fern:PK('Bliss fern','temperate','humid','both',['Cfb','Cfa'],['fern'],HV('none',['fiddleheads (spring)'],false,'Bracken-like fronds on the warm floor and under the pines; thickest by the springs.')),
- flower:PK('Highland flowers','temperate','humid','no',['Cfb','Dfc'],['flower'],HV()),
+ flower:PK('Highland flowers','temperate','humid','no',['Cfb','Dfc'],['flower'],HV('none',['blossoms'],true,'Alpine saxifrage, gentians and golden aster carpeting the warm meadow floors; dried petals brewed as a calming tea.')),
  fireweed:PK('Fireweed','temperate','humid','no',['Cfb','Dfc','ET'],['fireweed'],HV('food',['shoots'],true,'Magenta spikes on new ash and burnt ground: the first plant back after a fall of ash.')),
  reed:PK('Warm reed','temperate','humid','yes',['Cfb','Cfa'],['reed'],HV('thatch',[],false,'Tall reeds round the tarns\' warm margins, where the springs run in.')),
  ashgrass:PK('Ash tussock','polar','semiarid','no',['ET','Dfc'],['ashgrass'],HV('fuel (dried)',[],false,'Hard tussocks that hold the ash slopes.')),
+ blisslupine:PK('Volcanic lupine','cold..temperate','subhumid','no',['Cfb','Dfc','ET'],['lupine'],HV('soil-binder',[],false,'Deep indigo-violet nitrogen-fixing spikes colonising pumice and old ash flats.')),
+ ashwillow:PK('Dwarf ash-willow','cold..polar','subhumid','no',['Cfb','Dfc','ET'],['ashwillow'],HV('kindling; wicker',[],true,'Prostrate silvery-grey woody scrub anchoring scree and warm-rim banks; bark steeped for fever.')),
+ tarnmarigold:PK('Thermal marsh-marigold','temperate','humid','yes',['Cfb','Cfa'],['marigold'],HV('none',['young leaves (boiled)'],false,'Golden cup-flowers lining warm spring outflows and tarn edges.')),
+ fumarolemoss:PK('Brimstone velvet-moss','cold..temperate','humid','both',['Cfb','ET'],['fummoss'],HV('packing; tinder (dried)',[],false,'Bright chartreuse acid-tolerant moss mats on warm damp fumarole collars.')),
+ scoriaheath:PK('Red-scoria crowberry','cold..polar','semiarid..subhumid','no',['Cfb','Dfc','ET'],['scoriaheath'],HV('kindling',['berries'],false,'Dark evergreen mat-shrub bearing edible purple-black berries on dry scoria ridges.')),
+ calderasorrel:PK('Ash-slope mountain sorrel','cold..polar','semiarid','no',['Dfc','ET'],['sorrel'],HV('none',['greens'],true,'Tart reddish-green leaf rosettes tucked beside pumice boulders; chewed by hunters for scurvy.')),
+ steamrush:PK('Hot-tarn clubrush','temperate','humid','yes',['Cfb','Cfa'],['steamrush'],HV('cordage; mats',[],false,'Cylindrical dark-green rushes standing in warm tarn shallows just outside the reed belt.')),
+ pumicelichen:PK('Pumice beard-lichen','polar..cold','semiarid','no',['Dfc','ET','EF'],['pumicelichen'],HV('dye (ochre-grey)',[],false,'Pale sulphur-grey crustose lichen plating weathered pumice and scoria blocks.')),
+ kimrthyme:PK('Hunter\'s wild thyme','cold..temperate','subhumid','no',['Cfb','Dfc'],['kimrthyme'],HV('seasoning',['leaves'],true,'Aromatic purple-pink mats on sunny meadow benches; dried by Kimr and Fellgang hunters to cure meat.')),
+ laharhorsetail:PK('Mudflow horsetail','cold..temperate','humid','both',['Cfb','Dfc','ET'],['laharhorsetail'],HV('scouring',[],false,'Pioneer segmented rushes sprouting through dried lahar boulder trains.')),
  stones:PK('Ash-slope stones','polar','semiarid','no',['ET','EF','HT'],['pumice','obsidian','scoria'],HV('tools',[],false,'Pumice, glassy black obsidian (the hunters knap it) and red scoria on the ash.')),
  sulphur:PK('Sulphur crusts','temperate','humid','no',['Cfb','ET'],['sulphur'],HV('resource',[],false,'Yellow sulphur grown round the fumaroles\' throats: the gatherers break it off.')),
  birds:PK('Dead birds (the gas)','temperate','humid','no',['Cfb'],['bird'],HV('none',[],false,'Small birds dead in a hollow: the sign of the gas that pooled there in the night. Do not camp in a hollow.'),{sign:'gas'}),
@@ -57,6 +71,7 @@ const TX={grass:blades(30,[1,2.4]),reed:blades(14,[1.6,3]),ashgrass:blades(22,[1
  flower:card(128,(g,w,h)=>{g.fillStyle='#fff';for(let i=0;i<9;i++){const x=rr(20,w-20),y=rr(10,h*.6);g.fillRect(x-1,y,2,h-y);g.beginPath();g.arc(x,y,rr(4,8),0,TAU);g.fill();}}),
  spike:card(128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(w/2-1.5,h*.3,3,h*.7);for(let i=0;i<34;i++){const y=rr(6,h*.6);g.beginPath();g.arc(w/2+rr(-8,8)*(1-y/h),y,rr(3,5),0,TAU);g.fill();}})};
 const grey=(n,seed,base)=>BIO.canvasTex(n,n,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;for(let i=0;i<w*h;i++){const v=(base==null?200:base)+(h3(i%w,(i/w)|0,seed)-.5)*60;d[i*4]=d[i*4+1]=d[i*4+2]=clamp(v,0,255);d[i*4+3]=255;}g.putImageData(id,0,0);});
+const WHITE2=BIO.canvasTex(2,2,g=>{g.fillStyle='#fff';g.fillRect(0,0,2,2);});
 
 // ---------------------------------------------------------------- materials (BIO.libSwap gives each slot its library map: materials.json)
 const M=FIREBLISS.MAT={
@@ -69,7 +84,8 @@ const M=FIREBLISS.MAT={
  'stone.pumice':BIO.solidMat(grey(128,21,220)),'stone.obsidian':BIO.solidMat(grey(128,22,60)),'rock.scoria':BIO.solidMat(grey(128,23,150)),
  sulphur:BIO.solidMat(grey(128,24,210)),bird:BIO.solidMat(grey(64,25,120)),
  hide:BIO.solidMat(grey(128,26,190)),wood:BIO.solidMat(grey(128,27,170)),'rock.cairn':BIO.solidMat(grey(128,28,160)),
- horn:BIO.solidMat(grey(64,29,230)),bone:BIO.solidMat(grey(64,30,230)),ash:BIO.solidMat(null,0x4e4a46),
+ horn:BIO.solidMat(grey(64,29,230)),bone:BIO.solidMat(grey(64,30,230)),ash:BIO.solidMat(WHITE2,0x4e4a46),
+ solid:BIO.solidMat(WHITE2,0xffffff),
 };
 M.hide.side=T3.DoubleSide;
 FIREBLISS.SWAP=BIO.libSwap('firebliss',M);
@@ -103,6 +119,10 @@ const G=FIREBLISS.G={
   return new T3.TubeGeometry(new T3.CatmullRomCurve3(P),10,.06,6,false);},
  // a standing slab (the Fellgangs' sign), 1 tall
  slab(){const g=new T3.BoxGeometry(.5,1,.16);g.translate(0,.5,0);return g;},
+ // flora shapes for the 10 new volcanic-arc species
+ spike(){const g=new T3.ConeGeometry(.2,1,7,2);g.translate(0,.5,0);return g;},
+ culm(){const g=new T3.CylinderGeometry(.045,.065,1,6,3);g.translate(0,.5,0);return g;},
+ mound(flat){const g=new T3.IcosahedronGeometry(.5,1);g.scale(1,flat==null?.45:flat,1);g.translate(0,(flat==null?.45:flat)*.35,0);return g;},
 };
 
 // ---------------------------------------------------------------- instanced items
@@ -112,6 +132,16 @@ BIO.def('flower',G.cross(2),M.flower,{label:'Highland flowers'});
 BIO.def('fireweed',G.cross(2),M.fireweed,{label:'Fireweed'});
 BIO.def('reed',G.cross(4),M.reed,{label:'Warm reeds'});
 BIO.def('ashgrass',G.cross(3),M.ashgrass,{label:'Ash tussock'});
+BIO.def('lupine',G.spike(),M.solid,{label:'Volcanic lupine'});
+BIO.def('ashwillow',G.mound(.5),M.solid,{label:'Dwarf ash-willow'});
+BIO.def('marigold',G.cross(2),M.flower,{label:'Thermal marsh-marigold'});
+BIO.def('fummoss',G.mound(.32),M.solid,{label:'Brimstone velvet-moss'});
+BIO.def('scoriaheath',G.mound(.45),M.solid,{label:'Red-scoria crowberry'});
+BIO.def('sorrel',G.mound(.28),M.solid,{label:'Ash-slope mountain sorrel'});
+BIO.def('steamrush',G.culm(),M.solid,{label:'Hot-tarn clubrush'});
+BIO.def('pumicelichen',G.mound(.14),M.solid,{label:'Pumice beard-lichen'});
+BIO.def('kimrthyme',G.mound(.22),M.solid,{label:'Hunter\'s wild thyme'});
+BIO.def('laharhorsetail',G.culm(),M.solid,{label:'Mudflow horsetail'});
 BIO.def('pumice',G.rock(8301),M['stone.pumice'],{label:'Pumice'});
 BIO.def('obsidian',G.rock(8302,.6),M['stone.obsidian'],{label:'Obsidian'});
 BIO.def('scoria',G.rock(8303),M['rock.scoria'],{label:'Scoria'});
