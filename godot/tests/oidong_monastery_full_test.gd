@@ -123,6 +123,41 @@ func _physics_process(_dt: float) -> bool:
 		vault_obj.call("set_procrastinator_intact", true)
 		ok("M5: restoring Procrastinator re-applies temporal freeze status", bool(e0["temporal_frozen"]))
 
+	# M6: Economy, closed double-entry ledger, carts & pack caravans
+	var econ: Node3D = scene.get("monastery_econ")
+	ok("Econ: MonasteryEcon present", econ != null)
+	if econ != null:
+		econ.call("advance_hours", 24.0)
+		var em: Dictionary = econ.get("metrics")
+		var rep: Dictionary = econ.call("get_ledger_report")
+		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f)" % [
+			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0))],
+			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 2.0 and float(em.get("meals_served", 0.0)) > 100.0)
+		ok("Econ: caravans arrive, trade & depart (arr=%d, trades=%d, dep=%d)" % [
+			int(em.get("caravan_arrivals", 0)), int(em.get("caravan_trades", 0)), int(em.get("caravan_departures", 0))],
+			int(em.get("caravan_arrivals", 0)) >= 2 and int(em.get("caravan_trades", 0)) >= 2 and int(em.get("caravan_departures", 0)) >= 1)
+		ok("Econ: double-entry ledger & treasury closed (ledger_res=%.6f, treasury_res=%.6f, treasury=%.1f)" % [
+			float(rep["max_residual"]), float(rep["treasury_residual"]), float(rep["treasury"])],
+			float(rep["max_residual"]) < 1e-4 and float(rep["treasury_residual"]) < 1e-4)
+		ok("Econ: vehicle headway >= 4.8m & zero box vehicles (min_sep=%.2fm, box=%d)" % [
+			float(em.get("min_veh_sep", 0.0)), int(em.get("box_vehicles_vis", -1))],
+			float(em.get("min_veh_sep", 0.0)) >= 4.8 and int(em.get("box_vehicles_vis", -1)) == 0)
+
+	# M7: Order Worship, Study, Training, Diplomacy & Internal Affairs
+	var affairs: Node3D = scene.get("monastery_affairs")
+	ok("Affairs: MonasteryAffairs present", affairs != null)
+	if affairs != null:
+		for h in range(24):
+			affairs.call("step", 0.5, 1, float(h) + 0.25)
+		var am: Dictionary = affairs.get("metrics")
+		ok("Affairs: 24h Order cycle (bells=%d, debates=%d, drills=%d, audiences=%d, council=%d, vault_watch=%d, fixtures=%d)" % [
+			int(am.get("bells_rung", 0)), int(am.get("debates_held", 0)), int(am.get("drills_held", 0)),
+			int(am.get("audiences_held", 0)), int(am.get("council_sessions", 0)), int(am.get("vault_inspections", 0)),
+			int(am.get("world_fixtures", 0))],
+			int(am.get("bells_rung", 0)) >= 5 and int(am.get("debates_held", 0)) >= 2 and int(am.get("drills_held", 0)) >= 2
+			and int(am.get("audiences_held", 0)) >= 2 and int(am.get("council_sessions", 0)) >= 2
+			and int(am.get("vault_inspections", 0)) >= 6 and int(am.get("world_fixtures", 0)) >= 15)
+
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

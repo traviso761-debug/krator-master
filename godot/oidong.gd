@@ -22,6 +22,8 @@ const ValleyShrine := preload("res://oidong/ov_shrine.gd")
 const ValleyVillage := preload("res://oidong/ov_village.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 const ValleyMonasterySim := preload("res://oidong/ov_monastery_sim.gd")
+const ValleyMonasteryEcon := preload("res://oidong/ov_monastery_econ.gd")
+const ValleyMonasteryAffairs := preload("res://oidong/ov_monastery_affairs.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
@@ -43,6 +45,8 @@ var sampler: RefCounted = null
 var grass: Node3D = null
 var monastery: RefCounted = null      # oidong/ov_monastery.gd: Longsong's own house, seated at the seat
 var monastery_sim: Node3D = null      # oidong/ov_monastery_sim.gd: Longsong's people, schedules & crowd embodiment
+var monastery_econ: Node3D = null     # oidong/ov_monastery_econ.gd: double-entry ledger, workshops, carts & yak caravans
+var monastery_affairs: Node3D = null  # oidong/ov_monastery_affairs.gd: worship, study, training, diplomacy & Order affairs
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
 var cataract: Node3D = null
@@ -416,6 +420,18 @@ func _setup_sim() -> void:
 	if ms.call("setup", monastery, people_root, 0, shot_hour):
 		monastery_sim = ms
 		metrics["monastery_sim"] = ms.get("metrics")
+	var me := ValleyMonasteryEcon.new()
+	me.name = "MonasteryEcon"
+	add_child(me)
+	if me.call("setup", monastery, shot_hour):
+		monastery_econ = me
+		metrics["monastery_econ"] = me.get("metrics")
+	var ma := ValleyMonasteryAffairs.new()
+	ma.name = "MonasteryAffairs"
+	add_child(ma)
+	if ma.call("setup", monastery, monastery_econ, 0, shot_hour):
+		monastery_affairs = ma
+		metrics["monastery_affairs"] = ma.get("metrics")
 
 
 ## THE VALLEY'S LIFE AND AIR: the plants (oidong/ov_flora.gd: the Oidong kit's and the High Rift's whole prototypes by belt),
@@ -683,6 +699,10 @@ func _process(dt: float) -> void:
 		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0), cp_m, dt)
 	if monastery_sim != null and sky != null and cam != null:
 		monastery_sim.call("step", dt, 0, float(sky.hour), cp_m)
+	if monastery_econ != null:
+		monastery_econ.call("step", dt)
+	if monastery_affairs != null and sky != null:
+		monastery_affairs.call("step", dt, 0, float(sky.hour))
 	if cam == null:
 		return
 	var cp := cam.global_position
