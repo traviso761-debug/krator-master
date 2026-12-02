@@ -9,7 +9,7 @@ uniform sampler2DArray mural_array : filter_linear_mipmap_anisotropic, repeat_en
 uniform float mural_layers = 8.0;
 
 uniform vec2 tile_m = vec2(2.0, 2.0);
-uniform vec2 pattern_tile_m = vec2(5.6, 5.4);
+uniform vec2 pattern_tile_m = vec2(4.6, 4.4);
 uniform vec3 wash_col = vec3(0.85, 0.82, 0.76);
 uniform vec3 stone_tint = vec3(0.76, 0.74, 0.72);
 uniform vec3 paint_col = vec3(0.03, 0.30, 0.28);
@@ -81,19 +81,16 @@ void fragment() {
 	vec3 plaster = wash_col * mix(0.84, 1.04, smoothstep(0.06, 0.78, dlum)) * mottle * mac;
 	plaster = mix(stone * 1.15, plaster, mix(0.55, 0.98, crevice));
 
-	// Per-bay randomized asymmetric mural layer along vertical walls
-	vec2 pt_inv = 1.0 / max(pattern_tile_m, vec2(0.1));
-	vec2 puv_x = vec2(v_wp.z + v_ioff.x * 0.35, -v_wp.y) * pt_inv;
-	vec2 puv_z = vec2(v_wp.x + v_ioff.y * 0.35, -v_wp.y) * pt_inv;
-	vec3 wwn = abs(normalize(v_wn));
-	float px_w = wwn.x / max(wwn.x + wwn.z, 1e-4);
-	float pz_w = wwn.z / max(wwn.x + wwn.z, 1e-4);
-	vec2 rseed = floor(v_wp.xz / 28.0);
-	vec2 pat = sample_mural(puv_x, rseed + vec2(3.1, 7.7)) * px_w
-	         + sample_mural(puv_z, rseed + vec2(11.3, 2.9)) * pz_w;
+	// Undistorted wall-tangent planar UV projection so Wang-tile spiderweb strands connect across every bay and turn around corners
+	vec2 n2 = length(v_wn.xz) > 0.01 ? normalize(v_wn.xz) : vec2(1.0, 0.0);
+	vec2 t2 = vec2(-n2.y, n2.x);
+	vec2 puv = vec2(dot(v_wp.xz, t2), -v_wp.y) / max(pattern_tile_m, vec2(0.1));
+	vec2 wall_seed = vec2(floor(dot(v_wp.xz, n2) * 0.5 + 0.5), floor(atan(n2.y, n2.x) * 3.0));
+	vec2 pat = sample_mural(puv, wall_seed + vec2(3.1, 7.7));
 
-	float p_mask = smoothstep(0.18, 0.58, pat.r);
-	float halo_m = smoothstep(0.12, 0.70, pat.g);
+	vec3 wwn = abs(normalize(v_wn));
+	float p_mask = smoothstep(0.16, 0.55, pat.r);
+	float halo_m = smoothstep(0.12, 0.68, pat.g);
 	float wall_only = 1.0 - smoothstep(0.35, 0.65, wwn.y);
 	float mortar_break = smoothstep(0.02, 0.11, dlum);
 	float weather = mix(0.88, 1.0, vnoise(v_wp.xz * 0.50 + vec2(v_wp.y * 0.40)));

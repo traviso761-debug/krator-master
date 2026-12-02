@@ -79,85 +79,120 @@ static func _arc_brush(buf: PackedFloat32Array, w: int, h: int, cx: float, cy: f
 		prev_r = rad
 
 
-## Procedural Asymmetric Pattern Painter: composes a unique, strictly off-balance pre-IE / Hylian linear mural (~16% ink).
+## Procedural Asymmetric Spiderweb Painter: Wang-tile continuous pre-IE / Hylian web (~20% ink) across all 4 borders.
 static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	var h := KRand.hash_ints(7129, [seed_val])
 	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 149))
 	var fsz := float(sz)
-	var margin := 28.0
+	var margin := 32.0
 	var buf := PackedFloat32Array()
 	var halo := PackedFloat32Array()
 	buf.resize(sz * sz)
 	halo.resize(sz * sz)
 
-	# Choose asymmetric backbone gesture (diagonal rise, tilted crest-arch, or off-axis S-sweep)
-	var style := absi(KRand.mix32(h + 11)) % 3
+	# Canonical flip-invariant Wang edge ports (160 + 352 = 512, 144 / 368 match across L/R & T/B)
+	var l0 := Vector2(-2.0, 144.0)
+	var l1 := Vector2(-2.0, 368.0)
+	var r0 := Vector2(fsz + 2.0, 144.0)
+	var r1 := Vector2(fsz + 2.0, 368.0)
+	var t0 := Vector2(160.0, -2.0)
+	var t1 := Vector2(352.0, -2.0)
+	var b0 := Vector2(160.0, fsz + 2.0)
+	var b1 := Vector2(352.0, fsz + 2.0)
+
+	# 3 strictly asymmetric interior web hubs with safe breathing room
 	var flip_x := -1.0 if float(u.call(1)) > 0.5 else 1.0
-	var flip_pt := func(p: Vector2) -> Vector2:
-		return Vector2(fsz - p.x if flip_x < 0.0 else p.x, p.y)
+	var place_pt := func(x0: float, x1: float, y0: float, y1: float, k: int) -> Vector2:
+		var px := lerpf(x0, x1, float(u.call(k)))
+		var py := lerpf(y0, y1, float(u.call(k + 1)))
+		return Vector2(fsz - px if flip_x < 0.0 else px, py)
 
-	var p0: Vector2
-	var p1: Vector2
-	var p2: Vector2
-	var p3: Vector2 = Vector2.ZERO
-	var p4: Vector2 = Vector2.ZERO
-	var has_second_ribbon: bool = float(u.call(2)) > 0.42
-	if style == 0:
-		# Rising diagonal sweep across lower-left toward upper-right quadrant
-		p0 = flip_pt.call(Vector2(lerpf(42.0, 96.0, float(u.call(3))), lerpf(360.0, 440.0, float(u.call(4)))))
-		p1 = flip_pt.call(Vector2(lerpf(180.0, 260.0, float(u.call(5))), lerpf(210.0, 310.0, float(u.call(6)))))
-		p2 = flip_pt.call(Vector2(lerpf(350.0, 456.0, float(u.call(7))), lerpf(72.0, 165.0, float(u.call(8)))))
-		p3 = flip_pt.call(Vector2(lerpf(62.0, 140.0, float(u.call(9))), lerpf(90.0, 160.0, float(u.call(10)))))
-		p4 = flip_pt.call(Vector2(lerpf(210.0, 320.0, float(u.call(11))), lerpf(320.0, 420.0, float(u.call(12)))))
-	elif style == 1:
-		# Offset sweeping arch weighted toward one side of the bay
-		p0 = flip_pt.call(Vector2(lerpf(48.0, 110.0, float(u.call(3))), lerpf(370.0, 448.0, float(u.call(4)))))
-		p1 = flip_pt.call(Vector2(lerpf(130.0, 220.0, float(u.call(5))), lerpf(64.0, 140.0, float(u.call(6)))))
-		p2 = flip_pt.call(Vector2(lerpf(370.0, 458.0, float(u.call(7))), lerpf(230.0, 340.0, float(u.call(8)))))
-		p3 = flip_pt.call(Vector2(lerpf(240.0, 310.0, float(u.call(9))), lerpf(420.0, 458.0, float(u.call(10)))))
-		p4 = flip_pt.call(Vector2(lerpf(380.0, 448.0, float(u.call(11))), lerpf(96.0, 175.0, float(u.call(12)))))
-	else:
-		# Graceful off-center horizontal wave with stepped spur
-		p0 = flip_pt.call(Vector2(lerpf(38.0, 74.0, float(u.call(3))), lerpf(185.0, 295.0, float(u.call(4)))))
-		p1 = flip_pt.call(Vector2(lerpf(220.0, 310.0, float(u.call(5))), lerpf(70.0, 160.0, float(u.call(6)))))
-		p2 = flip_pt.call(Vector2(lerpf(410.0, 464.0, float(u.call(7))), lerpf(295.0, 395.0, float(u.call(8)))))
-		p3 = flip_pt.call(Vector2(lerpf(80.0, 170.0, float(u.call(9))), lerpf(410.0, 455.0, float(u.call(10)))))
-		p4 = flip_pt.call(Vector2(lerpf(260.0, 360.0, float(u.call(11))), lerpf(190.0, 260.0, float(u.call(12)))))
+	var h0: Vector2 = place_pt.call(96.0, 210.0, 108.0, 224.0, 2)
+	var h1: Vector2 = place_pt.call(292.0, 412.0, 128.0, 278.0, 4)
+	var h2: Vector2 = place_pt.call(150.0, 340.0, 296.0, 412.0, 6)
+	var hubs: Array = [h0, h1, h2]
 
-	# Pre-roll 3..4 uneven organic spirals & off-center accent parameters
-	var sp_count := 3 + (absi(KRand.mix32(h + 23)) % 2)
+	# Randomize which hub each port connects to (every port enters along a clean edge tangent at canonical 5.4 px)
+	var variant := absi(KRand.mix32(h + 17)) % 3
+	var port_links: Array = [
+		[l0, hubs[0] if flip_x > 0.0 else hubs[1], Vector2(82.0, l0.y + lerpf(-22.0, 22.0, float(u.call(10)))), true],
+		[l1, hubs[2] if variant != 1 else hubs[0], Vector2(96.0, l1.y + lerpf(-26.0, 26.0, float(u.call(11)))), true],
+		[r0, hubs[1] if flip_x > 0.0 else hubs[0], Vector2(fsz - 82.0, r0.y + lerpf(-22.0, 22.0, float(u.call(12)))), true],
+		[r1, hubs[2] if variant != 2 else hubs[1], Vector2(fsz - 96.0, r1.y + lerpf(-26.0, 26.0, float(u.call(13)))), true],
+		[t0, hubs[0] if flip_x > 0.0 else hubs[1], Vector2(t0.x + lerpf(-24.0, 24.0, float(u.call(14))), 78.0), false],
+		[t1, hubs[1] if flip_x > 0.0 else hubs[0], Vector2(t1.x + lerpf(-24.0, 24.0, float(u.call(15))), 86.0), false],
+		[b0, hubs[2] if variant != 0 else hubs[0], Vector2(b0.x + lerpf(-24.0, 24.0, float(u.call(16))), fsz - 82.0), false],
+		[b1, hubs[2] if variant != 2 else hubs[1], Vector2(b1.x + lerpf(-24.0, 24.0, float(u.call(17))), fsz - 82.0), false],
+	]
+
+	# Internal primary web bridges between hubs (all curved asymmetrically)
+	var bridges: Array = []
+	for pair: Array in [[0, 1, 20], [1, 2, 23], [2, 0, 26]]:
+		var pa: Vector2 = hubs[int(pair[0])]
+		var pb: Vector2 = hubs[int(pair[1])]
+		var mid := (pa + pb) * 0.5
+		var perp := Vector2(-(pb.y - pa.y), pb.x - pa.x).normalized()
+		var bow := lerpf(-44.0, 44.0, float(u.call(int(pair[2]))))
+		bridges.append([pa, mid + perp * bow, pb, lerpf(5.8, 7.2, float(u.call(int(pair[2]) + 1)))])
+
+	# Spiderweb concentric silk cross-ribs bridging spokes around hubs
+	var silk_ribs: Array = []
+	var spoke_pts := [
+		l0.lerp(h0, 0.56), t0.lerp(h0, 0.54), h0.lerp(h1, 0.45),
+		t1.lerp(h1, 0.52), r0.lerp(h1, 0.56), h1.lerp(h2, 0.48),
+		r1.lerp(h2, 0.55), b1.lerp(h2, 0.52), b0.lerp(h2, 0.52), l1.lerp(h2, 0.56),
+	]
+	for si in range(spoke_pts.size()):
+		if float(u.call(40 + si)) > 0.25:
+			var sa: Vector2 = spoke_pts[si]
+			var sb: Vector2 = spoke_pts[(si + 1) % spoke_pts.size()]
+			var ctr_h: Vector2 = h0 if si < 3 else (h1 if si < 6 else h2)
+			var mid_s := (sa + sb) * 0.5
+			var inward := (ctr_h - mid_s).normalized() * lerpf(14.0, 28.0, float(u.call(55 + si)))
+			var cp := mid_s + inward
+			cp.x = clampf(cp.x, margin, fsz - margin)
+			cp.y = clampf(cp.y, margin, fsz - margin)
+			silk_ribs.append([sa, cp, sb])
+
+	# 2..3 tapered asymmetric pre-IE spirals tucked inside open web cells
 	var spirals: Array = []
-	for si in range(sp_count):
-		var bt := clampf((0.18 + float(si) * (0.64 / maxf(1.0, float(sp_count - 1)))) + (float(u.call(20 + si)) - 0.5) * 0.08, 0.14, 0.88)
-		var it := 1.0 - bt
-		var anchor := p0 * (it * it) + p1 * (2.0 * it * bt) + p2 * (bt * bt)
-		var tan_v := (2.0 * it * (p1 - p0) + 2.0 * bt * (p2 - p1)).normalized()
-		var side := -1.0 if si % 2 == 0 else 1.0
-		var nrm_v := Vector2(-tan_v.y, tan_v.x) * side
-		var rad := lerpf(36.0, 76.0, float(u.call(30 + si)))
-		var sc := anchor + nrm_v * (rad * 0.78)
-		sc.x = clampf(sc.x, margin + 26.0, fsz - margin - 26.0)
-		sc.y = clampf(sc.y, margin + 26.0, fsz - margin - 26.0)
+	for ki in range(3):
+		var hb: Vector2 = hubs[ki]
+		var ang: float = float(u.call(70 + ki)) * TAU
+		var sdir := -1.0 if ki % 2 == 0 else 1.0
+		var rad := lerpf(28.0, 54.0, float(u.call(75 + ki)))
+		var off_d := rad * 0.85
+		var sc := hb + Vector2(cos(ang), sin(ang)) * off_d
+		sc.x = clampf(sc.x, margin + 22.0, fsz - margin - 22.0)
+		sc.y = clampf(sc.y, margin + 22.0, fsz - margin - 22.0)
 		var safe_r := minf(rad, minf(minf(sc.x - margin, fsz - margin - sc.x), minf(sc.y - margin, fsz - margin - sc.y)))
-		if safe_r >= 24.0:
-			spirals.append([anchor, sc, safe_r, float(u.call(40 + si)) * TAU, lerpf(1.28, 1.85, float(u.call(50 + si))), side * (1.0 if si % 2 == 0 else -1.0)])
+		if safe_r >= 22.0:
+			spirals.append([hb, sc, safe_r, ang + 0.5, lerpf(1.25, 1.72, float(u.call(80 + ki))), sdir])
 
-	var focal: Vector2 = flip_pt.call(Vector2(lerpf(120.0, 390.0, float(u.call(60))), lerpf(110.0, 400.0, float(u.call(61)))))
-	var focal_r := clampf(lerpf(22.0, 40.0, float(u.call(62))), 18.0, minf(minf(focal.x - margin, fsz - margin - focal.x), minf(focal.y - margin, fsz - margin - focal.y)))
-	var focal_kind := absi(KRand.mix32(h + 67)) % 3
-	var fa0: float = float(u.call(63)) * TAU
-	var fa1: float = fa0 + lerpf(2.8, 4.9, float(u.call(64)))
+	var h0_arc_a: float = float(u.call(88)) * TAU
+	var h1_arc_a: float = float(u.call(89)) * TAU
 
-	for pass_spec: Array in [[buf, 0.0, 1.0], [halo, 3.0, 0.50]]:
+	for pass_spec: Array in [[buf, 0.0, 1.0], [halo, 3.0, 0.45]]:
 		var dst: PackedFloat32Array = pass_spec[0]
 		var ex: float = pass_spec[1]
 		var mul: float = pass_spec[2]
-		_bezier_brush(dst, sz, sz, p0, p1, p2, 8.2 + ex, 2.8 + ex * 0.6, 0.98 * mul, 28)
-		if has_second_ribbon:
-			var mid2 := (p3 + p4) * 0.5 + Vector2(lerpf(-45.0, 45.0, float(u.call(13))), lerpf(-55.0, 55.0, float(u.call(14))))
-			mid2.x = clampf(mid2.x, margin + 12.0, fsz - margin - 12.0)
-			mid2.y = clampf(mid2.y, margin + 12.0, fsz - margin - 12.0)
-			_bezier_brush(dst, sz, sz, p3, mid2, p4, 6.4 + ex, 2.4 + ex * 0.6, 0.94 * mul, 22)
+		# Primary Wang-edge web cables (always exit/enter at exact 5.4 + ex so tile joins match cleanly)
+		for pl_v: Variant in port_links:
+			var pl: Array = pl_v
+			_bezier_brush(dst, sz, sz, pl[0], pl[2], pl[1], 6.4 + ex, 5.4 + ex, 0.98 * mul, 24)
+		# Primary hub-to-hub chords
+		for br_v: Variant in bridges:
+			var br: Array = br_v
+			_bezier_brush(dst, sz, sz, br[0], br[1], br[2], float(br[3]) + ex, 5.0 + ex, 0.98 * mul, 22)
+		# Curved spiderweb silk cross-ribs between spokes
+		for sr_v: Variant in silk_ribs:
+			var sr: Array = sr_v
+			_bezier_brush(dst, sz, sz, sr[0], sr[1], sr[2], 4.2 + ex, 2.8 + ex * 0.6, 0.92 * mul, 18)
+		# Hub focal knots (open off-axis celestial rings + asymmetric spiral accents)
+		_arc_brush(dst, sz, sz, h0.x, h0.y, 18.0, h0_arc_a, h0_arc_a + 4.3, 4.6 + ex, 0.96 * mul)
+		_disc(dst, sz, sz, h0.x, h0.y, 6.5 + ex, 0.95 * mul)
+		_arc_brush(dst, sz, sz, h1.x, h1.y, 14.0, h1_arc_a, h1_arc_a + 3.4, 4.4 + ex, 0.95 * mul)
+		_disc(dst, sz, sz, h2.x, h2.y, 5.6 + ex, 0.94 * mul)
 		for sp_v: Variant in spirals:
 			var sp: Array = sp_v
 			var anch: Vector2 = sp[0]
@@ -167,33 +202,13 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 			var trn: float = sp[4]
 			var sdir: float = sp[5]
 			var end_pt := ctr + Vector2(cos(sa + trn * TAU * sdir), sin(sa + trn * TAU * sdir)) * mr
-			_seg_tapered(dst, sz, sz, anch.x, anch.y, end_pt.x, end_pt.y, 6.2 + ex, 4.8 + ex, 0.95 * mul)
-			_spiral_brush(dst, sz, sz, ctr.x, ctr.y, sa, mr, trn, 5.4 + ex, 2.4 + ex * 0.6, sdir, 1.0 * mul)
-		if focal_kind == 0:
-			# Off-center open celestial ring + inner sun-dot
-			_arc_brush(dst, sz, sz, focal.x, focal.y, focal_r, fa0, fa1, 5.4 + ex, 0.96 * mul)
-			_disc(dst, sz, sz, focal.x, focal.y, 7.2 + ex, 0.95 * mul)
-		elif focal_kind == 1:
-			# Crescent moon-horn + small satellite dot
-			_arc_brush(dst, sz, sz, focal.x, focal.y, focal_r, fa0, fa0 + 2.9, 6.2 + ex, 0.96 * mul)
-			_disc(dst, sz, sz, focal.x + cos(fa0 + 1.45) * (focal_r * 0.42), focal.y + sin(fa0 + 1.45) * (focal_r * 0.42), 5.0 + ex, 0.92 * mul)
-		else:
-			# Stepped asymmetric Hylian circuit elbow
-			var sx0 := clampf(focal.x - 36.0, margin, fsz - margin - 40.0)
-			var sy0 := clampf(focal.y, margin + 20.0, fsz - margin - 20.0)
-			_seg_tapered(dst, sz, sz, sx0, sy0, sx0 + 24.0, sy0, 4.8 + ex, 4.6 + ex, 0.92 * mul)
-			_seg_tapered(dst, sz, sz, sx0 + 24.0, sy0, sx0 + 38.0, sy0 - 22.0, 4.6 + ex, 4.4 + ex, 0.92 * mul)
-			_seg_tapered(dst, sz, sz, sx0 + 38.0, sy0 - 22.0, sx0 + 66.0, sy0 - 22.0, 4.4 + ex, 2.6 + ex, 0.90 * mul)
-		# Hand-painted open chevron + 3 micro dots
-		var ch_p: Vector2 = flip_pt.call(Vector2(lerpf(90.0, 400.0, float(u.call(70))), lerpf(90.0, 410.0, float(u.call(71)))))
-		var ca: float = float(u.call(72)) * TAU
-		var d1: Vector2 = ch_p + Vector2(cos(ca - 0.55), sin(ca - 0.55)) * 22.0
-		var d2: Vector2 = ch_p + Vector2(cos(ca + 0.55), sin(ca + 0.55)) * 22.0
-		_seg_tapered(dst, sz, sz, ch_p.x, ch_p.y, d1.x, d1.y, 4.8 + ex, 2.4 + ex * 0.5, 0.90 * mul)
-		_seg_tapered(dst, sz, sz, ch_p.x, ch_p.y, d2.x, d2.y, 4.8 + ex, 2.4 + ex * 0.5, 0.90 * mul)
+			_seg_tapered(dst, sz, sz, anch.x, anch.y, end_pt.x, end_pt.y, 4.8 + ex, 4.0 + ex, 0.92 * mul)
+			_spiral_brush(dst, sz, sz, ctr.x, ctr.y, sa, mr, trn, 4.8 + ex, 2.2 + ex * 0.5, sdir, 0.98 * mul)
+		# Subtle micro-dots near web knots
 		for di in range(3):
-			var dp := p1.lerp(focal, 0.35) + Vector2(cos(ca + float(di) * 0.8), sin(ca + float(di) * 0.8)) * (14.0 + float(di) * 14.0)
-			_disc(dst, sz, sz, clampf(dp.x, margin, fsz - margin), clampf(dp.y, margin, fsz - margin), 4.6 + ex * 0.6, 0.92 * mul)
+			var da: float = h0_arc_a + float(di) * 0.95
+			var dp := h2 + Vector2(cos(da), sin(da)) * (16.0 + float(di) * 11.0)
+			_disc(dst, sz, sz, clampf(dp.x, margin, fsz - margin), clampf(dp.y, margin, fsz - margin), 4.2 + ex * 0.5, 0.90 * mul)
 
 	var bytes := PackedByteArray()
 	bytes.resize(sz * sz * 4)
@@ -214,7 +229,7 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 
 
 static func mural_array_tex(variants := 8) -> Texture2DArray:
-	var key := "mural_array_" + str(variants)
+	var key := "mural_web_array_" + str(variants)
 	if _cache.has(key):
 		return _cache[key]
 	var imgs: Array[Image] = []
