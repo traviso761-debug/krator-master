@@ -85,7 +85,8 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 
 		var fk := k.replace("drystone_", "frieze_")
 		var fm := StandardMaterial3D.new()
-		fm.albedo_texture = HtPatterns.frieze_band_tex(spec[2], spec[3], spec[5])
+		var tc: Vector3 = spec[6]
+		fm.albedo_texture = HtPatterns.frieze_band_tex(spec[2], spec[3], spec[5], Color(tc.x, tc.y, tc.z))
 		fm.roughness = 0.85
 		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		mats[fk] = fm
