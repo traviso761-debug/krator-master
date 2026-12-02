@@ -149,10 +149,43 @@ static func _ray_box_clear(origin: Vector2, mid_a: float, w: float, h: float, pa
 	return best
 
 
+static func _sample_bezier_pts(dst: Array[Vector2], p0: Vector2, p1: Vector2, p2: Vector2, steps := 8) -> void:
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var it := 1.0 - t
+		dst.append(p0 * (it * it) + p1 * (2.0 * it * t) + p2 * (t * t))
+
+
+static func _open_clearance(
+	pt: Vector2, occupied: Array[Vector2], other_hc: Vector2, other_r: float,
+	own_hc: Vector2, own_r: float, fsz: float, pad := 10.0
+) -> float:
+	var d := minf(minf(pt.x - pad, fsz - pad - pt.x), minf(pt.y - pad, fsz - pad - pt.y))
+	d = minf(d, pt.distance_to(other_hc) - (other_r + 22.0))
+	d = minf(d, pt.distance_to(own_hc) - (own_r + 8.0))
+	for op: Vector2 in occupied:
+		d = minf(d, pt.distance_to(op) - 14.0)
+	return d
+
+
+static func _probe_ray_reach(
+	start: Vector2, dir: Vector2, occupied: Array[Vector2], other_hc: Vector2, other_r: float,
+	own_hc: Vector2, own_r: float, fsz: float, max_dist := 132.0, min_clear := 11.0
+) -> float:
+	var best := 0.0
+	var dist := 10.0
+	while dist <= max_dist:
+		if _open_clearance(start + dir * dist, occupied, other_hc, other_r, own_hc, own_r, fsz, 10.0) < min_clear:
+			break
+		best = dist
+		dist += 6.0
+	return best
+
+
 static func _pre_ie_node_crest(
 	dst_third: PackedFloat32Array, dst_alt: PackedFloat32Array, dst_dark: PackedFloat32Array,
 	w: int, h: int, hc: Vector2, r_outer: float, mid_a: float, max_r: float,
-	box_clear: float, style: int
+	box_clear: float, style: int, has_branch := false
 ) -> void:
 	var dir := Vector2(cos(mid_a), sin(mid_a))
 	var root := hc + dir * r_outer
@@ -196,29 +229,30 @@ static func _pre_ie_node_crest(
 				var hx1 := root.x + cos(ha) * (max_r * 0.98)
 				var hy1 := root.y + sin(ha) * (max_r * 0.98)
 				_seg_tapered(dst_dark, w, h, hx0, hy0, hx1, hy1, 2.6, 2.8, 0.95)
-		if box_clear >= max_r + 10.0:
+		if not has_branch and box_clear >= max_r + 10.0:
 			var cp := root + dir * (max_r + 8.5)
 			_disc(dst_third, w, h, clampf(cp.x, 6.0, fw - 6.0), clampf(cp.y, 6.0, fh - 6.0), 5.4, 0.97)
 			for fa: float in [mid_a - 0.34, mid_a + 0.34]:
 				var fp := root + Vector2(cos(fa), sin(fa)) * (max_r + 6.5)
 				_disc(dst_alt, w, h, clampf(fp.x, 6.0, fw - 6.0), clampf(fp.y, 6.0, fh - 6.0), 3.8, 0.95)
 	elif st == 1:
-		if box_clear >= max_r + 13.0:
-			for sgn: float in [-1.0, 1.0]:
-				var ha := mid_a + sgn * 0.28
-				var hc_pt := root + Vector2(cos(ha), sin(ha)) * (max_r + 7.0)
-				var a_start := mid_a - sgn * 0.35
-				var a_end := mid_a + sgn * 2.55
-				_arc_brush(dst_third, w, h, hc_pt.x, hc_pt.y, 7.5, minf(a_start, a_end), maxf(a_start, a_end), 3.8, 0.97)
-			var jp := root + dir * (max_r + 5.5)
-			_disc(dst_dark, w, h, clampf(jp.x, 6.0, fw - 6.0), clampf(jp.y, 6.0, fh - 6.0), 4.6, 0.96)
-		else:
-			var sp := root + dir * (max_r + 4.5)
-			_disc(dst_third, w, h, clampf(sp.x, 6.0, fw - 6.0), clampf(sp.y, 6.0, fh - 6.0), 5.0, 0.96)
+		if not has_branch:
+			if box_clear >= max_r + 13.0:
+				for sgn: float in [-1.0, 1.0]:
+					var ha := mid_a + sgn * 0.28
+					var hc_pt := root + Vector2(cos(ha), sin(ha)) * (max_r + 7.0)
+					var a_start := mid_a - sgn * 0.35
+					var a_end := mid_a + sgn * 2.55
+					_arc_brush(dst_third, w, h, hc_pt.x, hc_pt.y, 7.5, minf(a_start, a_end), maxf(a_start, a_end), 3.8, 0.97)
+				var jp := root + dir * (max_r + 5.5)
+				_disc(dst_dark, w, h, clampf(jp.x, 6.0, fw - 6.0), clampf(jp.y, 6.0, fh - 6.0), 4.6, 0.96)
+			else:
+				var sp := root + dir * (max_r + 4.5)
+				_disc(dst_third, w, h, clampf(sp.x, 6.0, fw - 6.0), clampf(sp.y, 6.0, fh - 6.0), 5.0, 0.96)
 	else:
 		var spoke_end := root + dir * (max_r * 0.36)
 		_seg_tapered(dst_dark, w, h, root.x, root.y, spoke_end.x, spoke_end.y, 3.2, 2.8, 0.95)
-		if box_clear >= max_r + 9.0:
+		if not has_branch and box_clear >= max_r + 9.0:
 			var offsets: Array[float] = [-0.56, 0.0, 0.56]
 			var radii: Array[float] = [4.0, 5.4, 4.0]
 			for pi in range(3):
@@ -228,10 +262,115 @@ static func _pre_ie_node_crest(
 				_disc(p_dst, w, h, clampf(pp.x, 6.0, fw - 6.0), clampf(pp.y, 6.0, fh - 6.0), radii[pi], 0.96)
 
 
+static func _pre_ie_branch_out(
+	dst_third: PackedFloat32Array, dst_alt: PackedFloat32Array, dst_dark: PackedFloat32Array,
+	w: int, h: int, crown: Vector2, mid_a: float, hc: Vector2, r_outer: float,
+	other_hc: Vector2, other_r: float, occupied: Array[Vector2], style: int, u_val: float
+) -> bool:
+	var fw := float(w)
+	var fh := float(h)
+	var s_a := mid_a
+	var reach := 0.0
+	var best_score := -1.0
+	for da: float in [-0.16, 0.0, 0.16]:
+		var ca := mid_a + da
+		var cdir := Vector2(cos(ca), sin(ca))
+		var cr := _probe_ray_reach(crown, cdir, occupied, other_hc, other_r, hc, r_outer, fw, 132.0, 11.0)
+		var sc := cr + (6.0 if da == 0.0 else 0.0)
+		if cr > 0.0 and sc > best_score:
+			best_score = sc
+			s_a = ca
+			reach = cr
+	if reach < 24.0:
+		return false
+
+	var s_dir := Vector2(cos(s_a), sin(s_a))
+	var s_perp := Vector2(-s_dir.y, s_dir.x)
+	var stem_len := minf(reach * 0.68, 86.0)
+	var tip := crown + s_dir * stem_len
+	var ctrl := crown + s_dir * (stem_len * 0.5) + s_perp * ((u_val - 0.5) * 14.0)
+	_bezier_brush(dst_third, w, h, crown, ctrl, tip, 4.6, 2.8, 0.97, 16)
+	_disc(dst_dark, w, h, clampf(crown.x, 6.0, fw - 6.0), clampf(crown.y, 6.0, fh - 6.0), 4.6, 0.96)
+	var mid_pt := crown * 0.25 + ctrl * 0.5 + tip * 0.25
+	_disc(dst_dark, w, h, clampf(mid_pt.x, 6.0, fw - 6.0), clampf(mid_pt.y, 6.0, fh - 6.0), 3.8, 0.95)
+	for st_t: float in [0.25, 0.5, 0.75, 1.0]:
+		var it := 1.0 - st_t
+		occupied.append(crown * (it * it) + ctrl * (2.0 * it * st_t) + tip * (st_t * st_t))
+
+	var fork_ts: Array[float] = [0.42]
+	if reach >= 74.0:
+		fork_ts = [0.34, 0.68]
+	for fi in range(fork_ts.size()):
+		var ft := fork_ts[fi]
+		var it := 1.0 - ft
+		var fp := crown * (it * it) + ctrl * (2.0 * it * ft) + tip * (ft * ft)
+		for sgn: float in [-1.0, 1.0]:
+			var ba := s_a + sgn * (0.88 if fi == 0 else 0.72)
+			var b_dir := Vector2(cos(ba), sin(ba))
+			var b_raw := _probe_ray_reach(fp + b_dir * 8.0, b_dir, occupied, other_hc, other_r, hc, r_outer, fw, 64.0, 9.0)
+			var b_reach := (b_raw + 8.0) if b_raw > 0.0 else 0.0
+			if b_reach >= 18.0:
+				var b_len := minf(b_reach * 0.62, 44.0)
+				var b_end := fp + b_dir * b_len
+				var b_ctrl := fp + b_dir * (b_len * 0.52) - s_dir * (b_len * 0.14)
+				var b_dst := dst_alt if fi == 0 else dst_third
+				_bezier_brush(b_dst, w, h, fp, b_ctrl, b_end, 4.0, 2.4, 0.96, 12)
+				var sp_clear := _open_clearance(b_end, occupied, other_hc, other_r, hc, r_outer, fw, 10.0)
+				if sp_clear >= 10.0:
+					var sp_r := clampf(sp_clear * 0.78, 11.0, 21.0)
+					var sp_dst := dst_third if fi == 0 else dst_alt
+					_spiral_brush(sp_dst, w, h, b_end.x, b_end.y, ba + PI * 0.5 * sgn, sp_r, 1.22, 1.8, 3.6, sgn, 0.96)
+					_disc(dst_dark, w, h, clampf(b_end.x, 6.0, fw - 6.0), clampf(b_end.y, 6.0, fh - 6.0), 3.4, 0.95)
+				occupied.append(b_end)
+				occupied.append(b_ctrl)
+
+	var tip_clear := _open_clearance(tip, occupied, other_hc, other_r, hc, r_outer, fw, 10.0)
+	var st := posmod(style, 3)
+	if st == 0:
+		if tip_clear >= 14.0:
+			var sp_r := clampf(tip_clear * 0.55, 11.0, 20.0)
+			for sgn: float in [-1.0, 1.0]:
+				var sa := s_a + sgn * 0.75
+				var sp_c := tip + Vector2(cos(sa), sin(sa)) * (sp_r * 0.72)
+				_seg_tapered(dst_third, w, h, tip.x, tip.y, sp_c.x, sp_c.y, 3.6, 2.8, 0.95)
+				_spiral_brush(dst_third, w, h, sp_c.x, sp_c.y, sa + PI, sp_r, 1.25, 1.8, 3.6, sgn, 0.97)
+			_disc(dst_dark, w, h, clampf(tip.x, 6.0, fw - 6.0), clampf(tip.y, 6.0, fh - 6.0), 4.6, 0.96)
+		else:
+			_disc(dst_third, w, h, clampf(tip.x, 6.0, fw - 6.0), clampf(tip.y, 6.0, fh - 6.0), 4.8, 0.96)
+			for oa: float in [s_a - 0.5, s_a + 0.5]:
+				var op := tip + Vector2(cos(oa), sin(oa)) * 7.5
+				_disc(dst_alt, w, h, clampf(op.x, 6.0, fw - 6.0), clampf(op.y, 6.0, fh - 6.0), 3.6, 0.95)
+	elif st == 1:
+		if tip_clear >= 13.0:
+			var r_m := clampf(tip_clear * 0.70, 13.0, 22.0)
+			_ring_clamped(dst_third, w, h, tip.x, tip.y, r_m, 4.2, 0.97)
+			_ring_clamped(dst_alt, w, h, tip.x, tip.y, r_m * 0.55, 3.0, 0.96)
+			_disc(dst_third, w, h, clampf(tip.x, 6.0, fw - 6.0), clampf(tip.y, 6.0, fh - 6.0), 4.6, 0.96)
+			if tip_clear >= r_m + 6.0:
+				for pa: float in [s_a - 0.85, s_a, s_a + 0.85]:
+					var pp := tip + Vector2(cos(pa), sin(pa)) * (r_m + 5.5)
+					_disc(dst_dark, w, h, clampf(pp.x, 6.0, fw - 6.0), clampf(pp.y, 6.0, fh - 6.0), 3.6, 0.95)
+	else:
+		if tip_clear >= 14.0:
+			var r1 := clampf(tip_clear * 0.48, 9.0, 15.0)
+			var r2 := clampf(tip_clear * 0.82, 15.0, 25.0)
+			_arc_brush(dst_alt, w, h, tip.x, tip.y, r1, s_a - 1.35, s_a + 1.35, 4.2, 0.97)
+			_arc_brush(dst_third, w, h, tip.x, tip.y, r2, s_a - 1.35, s_a + 1.35, 5.0, 0.97)
+			for fa: float in [s_a - 1.35, s_a + 1.35]:
+				var fp := tip + Vector2(cos(fa), sin(fa)) * r2
+				_disc(dst_dark, w, h, clampf(fp.x, 6.0, fw - 6.0), clampf(fp.y, 6.0, fh - 6.0), 3.6, 0.95)
+			var cp := tip + s_dir * (r2 + 5.5)
+			_disc(dst_dark, w, h, clampf(cp.x, 6.0, fw - 6.0), clampf(cp.y, 6.0, fh - 6.0), 4.8, 0.96)
+
+	occupied.append(tip)
+	return true
+
+
 static func _attach_midpoint_crests(
 	angles: Array[float], hc: Vector2, r_outer: float, other_hc: Vector2, other_r: float,
 	dst_third: PackedFloat32Array, dst_alt: PackedFloat32Array, dst_dark: PackedFloat32Array,
-	sz: int, fsz: float, target_lo: float, target_hi: float, scheme: int, u: Callable
+	sz: int, fsz: float, target_lo: float, target_hi: float, scheme: int, u: Callable,
+	occupied: Array[Vector2]
 ) -> void:
 	for bi in range(angles.size()):
 		var a0: float = angles[bi]
@@ -240,7 +379,8 @@ static func _attach_midpoint_crests(
 		if gap < 0.24:
 			continue
 		var mid_a: float = a0 + gap * 0.5
-		var root: Vector2 = hc + Vector2(cos(mid_a), sin(mid_a)) * r_outer
+		var mid_dir := Vector2(cos(mid_a), sin(mid_a))
+		var root: Vector2 = hc + mid_dir * r_outer
 		var chord_to_strand: float = 2.0 * r_outer * sin(minf(gap * 0.25, PI * 0.45))
 		var strand_clear: float = chord_to_strand - 14.0
 		var box_clear: float = _ray_box_clear(root, mid_a, fsz, fsz, 8.0)
@@ -248,7 +388,12 @@ static func _attach_midpoint_crests(
 		var target_r: float = lerpf(target_lo, target_hi, float(u.call(105 + bi * 3)))
 		var max_r: float = minf(target_r, minf(strand_clear, minf(box_clear - 6.0, other_clear)))
 		if max_r >= 13.0:
-			_pre_ie_node_crest(dst_third, dst_alt, dst_dark, sz, sz, hc, r_outer, mid_a, max_r, box_clear, (bi + scheme) % 3)
+			var crown := root + mid_dir * max_r
+			var branched := _pre_ie_branch_out(
+				dst_third, dst_alt, dst_dark, sz, sz, crown, mid_a,
+				hc, r_outer, other_hc, other_r, occupied, (bi + scheme) % 3, float(u.call(120 + bi))
+			)
+			_pre_ie_node_crest(dst_third, dst_alt, dst_dark, sz, sz, hc, r_outer, mid_a, max_r, box_clear, (bi + scheme) % 3, branched)
 
 
 static func _lauburu_heart(
@@ -367,11 +512,6 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	h0_angles.sort()
 	h1_angles.sort()
 
-	var sp_corner: Vector2 = place_pt.call(390.0, 428.0, 82.0, 124.0, 70)
-	var sp_rad := minf(lerpf(32.0, 46.0, float(u.call(72))), float(safe_edge.call(sp_corner)) + 16.0)
-	var has_spiral: bool = sp_rad >= 24.0 and sp_corner.distance_to(h0) > r0_outer + sp_rad + 44.0
-	var sp_ang: float = float(u.call(73)) * TAU
-
 	var scheme := absi(KRand.mix32(h + 91)) % 3
 	var heart_kind := absi(KRand.mix32(h + 131)) % 3
 	var h0_arc_a: float = float(u.call(88)) * TAU
@@ -389,15 +529,18 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 	var d2 := buf_col if bool(ring_is_col.call(2)) else buf_dark
 	var d3 := buf_col if bool(ring_is_col.call(3)) else buf_dark
 
-	# 1) Paired double-rail beaded Wang-edge web ribbons + inter-medallion bridge
+	# 1) Paired double-rail beaded Wang-edge web ribbons + inter-medallion bridge (sampling points for branch clearance)
+	var occupied: Array[Vector2] = []
 	for pl_v: Variant in port_links:
 		var pl: Array = pl_v
 		var is_c := bool(pl[3])
 		var rails_dst := buf_col if is_c else buf_dark
 		var beads_dst := buf_dark if is_c else (buf_third if scheme == 0 else buf_col)
 		_ribbon_bezier(rails_dst, beads_dst, sz, sz, pl[0], pl[2], pl[1], 6.8, 3.4, 4)
+		_sample_bezier_pts(occupied, pl[0], pl[2], pl[1], 8)
 
 	_ribbon_bezier(d0, buf_third, sz, sz, h0_br, br_mid, h1_br, 6.2, 3.2, 4)
+	_sample_bezier_pts(occupied, h0_br, br_mid, h1_br, 8)
 
 	# 2) Monumental banded Megalith medallion at h0 with rhythmic perimeter ladder-rungs + cultural centerpiece
 	_ring_clamped(d0, sz, sz, h0.x, h0.y, r0_outer, 6.0, 0.98)
@@ -439,15 +582,9 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 			h1.x + cos(ra2) * (r1_outer * 0.98), h1.y + sin(ra2) * (r1_outer * 0.98), 2.8, 3.0, 0.94)
 	_spiral_brush(d1, sz, sz, h1.x, h1.y, h1_arc_a, r1_outer * 0.56, 1.5, 4.0, 2.0, -1.0, 0.97)
 
-	# 4) Prominent Pre-IE crescent crests attached flush to outer rims at every consecutive strand midpoint
-	_attach_midpoint_crests(h0_angles, h0, r0_outer, h1, r1_outer, buf_third, d0, buf_dark, sz, fsz, 36.0, 46.0, scheme, u)
-	_attach_midpoint_crests(h1_angles, h1, r1_outer, h0, r0_outer, buf_third, d1, buf_dark, sz, fsz, 28.0, 38.0, scheme + 1, u)
-
-	# 5) Standalone curling pre-IE corner spiral volute when safely clear of midpoint crests
-	if has_spiral:
-		var sp_dst := buf_col if scheme != 2 else buf_third
-		_spiral_brush(sp_dst, sz, sz, sp_corner.x, sp_corner.y, sp_ang, sp_rad, 1.55, 4.6, 2.2, 1.0, 0.97)
-		_disc(buf_dark, sz, sz, sp_corner.x, sp_corner.y, 5.2, 0.95)
+	# 4) Prominent Pre-IE crescent crests branching deep into open spaces between nodes and web strands
+	_attach_midpoint_crests(h0_angles, h0, r0_outer, h1, r1_outer, buf_third, d0, buf_dark, sz, fsz, 36.0, 46.0, scheme, u, occupied)
+	_attach_midpoint_crests(h1_angles, h1, r1_outer, h0, r0_outer, buf_third, d1, buf_dark, sz, fsz, 28.0, 38.0, scheme + 1, u, occupied)
 
 	var bytes := PackedByteArray()
 	bytes.resize(sz * sz * 4)
@@ -469,7 +606,7 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 
 
 static func mural_array_tex(variants := 8) -> Texture2DArray:
-	var key := "mural_midpoint_crests_" + str(variants)
+	var key := "mural_branching_crests_" + str(variants)
 	if _cache.has(key):
 		return _cache[key]
 	var imgs: Array[Image] = []
