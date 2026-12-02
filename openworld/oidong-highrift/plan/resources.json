@@ -6,8 +6,8 @@
   "area_km2": 155968,
   "step_m": 4000,
   "provinces": {
-   "crystalline": 59328,
-   "granite": 34048,
+   "crystalline": 59280,
+   "granite": 34096,
    "sedimentary": 47040,
    "volcanic": 6240,
    "rift": 4896,
@@ -40,14 +40,14 @@
    },
    "tin": {
     "mean": 68.9,
-    "good_km2": 34048,
-    "rich_km2": 34048,
+    "good_km2": 34096,
+    "rich_km2": 34096,
     "peak": {
      "byte": 200,
      "x": -358000,
      "z": -138000
     },
-    "nodes": 2632
+    "nodes": 2634
    },
    "nickel": {
     "mean": 0,
@@ -91,7 +91,7 @@
      "x": -638000,
      "z": -106000
     },
-    "nodes": 1361
+    "nodes": 1362
    },
    "coal": {
     "mean": 0,
@@ -127,15 +127,15 @@
     "nodes": 1149
    },
    "saltpeter": {
-    "mean": 126.9,
-    "good_km2": 111856,
-    "rich_km2": 51632,
+    "mean": 126.8,
+    "good_km2": 111792,
+    "rich_km2": 51424,
     "peak": {
      "byte": 200,
      "x": -366000,
      "z": -138000
     },
-    "nodes": 4852
+    "nodes": 4848
    },
    "halite": {
     "mean": 5.4,
@@ -227,7 +227,7 @@
    },
    "water": {
     "mean": 57.1,
-    "good_km2": 38368,
+    "good_km2": 38432,
     "rich_km2": 21664,
     "peak": {
      "byte": 255,
@@ -305,7 +305,7 @@
   },
   "farm": {
    "mean": 0.068,
-   "good_km2": 9264,
+   "good_km2": 9248,
    "best_km2": 6208,
    "peak": {
     "score": 0.997,
