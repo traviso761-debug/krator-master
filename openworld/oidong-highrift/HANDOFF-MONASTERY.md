@@ -47,8 +47,11 @@ accommodate the sim layer, embodied implementation".
 - **Navigability on a navmesh** (the scratch run, `_mon_nav.gd`, kept out of the repo): tiled bake, 20 tiles, 0.125 m cells,
   0.25 m agent: **320 of 698 rooms reached from the Great Gate**; every storey's stairs reached; the whole Great Stair climbs
   to the rock's top. The rooms not reached are behind 0.9 m doors (the monks' cells: 548 such doors lead to unreached rooms).
-  A last run at 0.1 m cells and a 0.2 m agent (the settings now in `ov_monastery.gd` `NAV`) was started and its result is
-  not known. **First job: run `bake_monastery_nav.gd`, then count the rooms reached** (the scratch script's logic is in
+  At 0.1 m cells and a 0.2 m agent (the settings now in `ov_monastery.gd` `NAV`): 200,000 polygons, baked in 43 s, the map
+  synced in 132 s, **393 of 698 rooms reached**; the cells of the White Palace's middle storeys stay cut off (wp.k1 78,
+  wp.k2 86, wp.k3 86 rooms; wp.k0 and wp.k4 now nearly all reached), with the base's lower level (8), the gatehouse (7) and
+  a few ward rooms. The cells' 0.9 m doors are the likely cause still: look at one in a shot (its frame, its threshold, its
+  height) before shrinking the agent further. **First job: run `bake_monastery_nav.gd`, then count the rooms reached** (the scratch script's logic is in
   `ov_monastery.gd path()` plus a loop over `interiors.json` rooms: snap each room's floor centre, query a path from the
   gate at page (0, -7.5, -196), reached if the path ends within 0.6 m). Make that a test of its own.
 - **Not proved:** that every room is reachable; the Vault (the Deep Stair's rooms have no doors in `interiors.json`, so their
