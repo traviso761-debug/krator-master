@@ -2330,6 +2330,513 @@
    }
   },
   {
+   "id": "captives_and_arena",
+   "name": "Captives, Gladiators & Manhunters",
+   "note": "Cross-cutting enslaved castes, arena fighters, manhunters, and rebel maroons across the continent: Voth's 74,000 Shim Bl\u00eftrit blood-reed thralls, Nazar salvage chain-gangs, Wing 416 km\u00b2 steel-cutting thralls, solstice sun-altar captives, Ring Sea bireme oar-thralls and murex-whistle galley overseers; Span megafauna-bone myrmillos, Drum Cauldron scrap-pitfighters, Arena Hill retiarii and laurelled champions; coffle slave-catchers and Vothic-warrant bounty hunters; plus Tallwalls-bound Azoth runaway maroons and BF-03 Nazar Chain-Breakers warlord Iron-Collar.",
+   "ancestry": {
+    "african": [
+     0.15,
+     0.45
+    ],
+    "asian": [
+     0.2,
+     0.55
+    ],
+    "caucasian": [
+     0.15,
+     0.45
+    ]
+   },
+   "skin": [
+    "#d6aa84",
+    "#b88662",
+    "#8f6347",
+    "#6a4936"
+   ],
+   "hair": [
+    "#14100d",
+    "#241a14",
+    "#3b281c",
+    "#543a26"
+   ],
+   "eyes": [
+    "#2e1d12",
+    "#4a301c",
+    "#63472b",
+    "#3a4a4e"
+   ],
+   "grey": 0.55,
+   "beard": 0.35,
+   "styles": {
+    "male": [
+     "short02",
+     "cortu_short_messy_hair",
+     "Low_Fade",
+     "braid01",
+     "ponytail01",
+     "Dreads_with_Fade"
+    ],
+    "female": [
+     "braid01",
+     "ponytail01",
+     "short03",
+     "bob02",
+     "rehmanpolanski_hair_bun_brown",
+     "elvs_double_mh_braid"
+    ]
+   },
+   "tiers": [
+    [
+     "blitrit_plantation_thrall",
+     0.15
+    ],
+    [
+     "nazar_salvage_chaingang",
+     0.13
+    ],
+    [
+     "solstice_altar_captive",
+     0.065
+    ],
+    [
+     "galley_oar_thrall",
+     0.1
+    ],
+    [
+     "span_bone_myrmillo",
+     0.075
+    ],
+    [
+     "drum_cauldron_pitfighter",
+     0.075
+    ],
+    [
+     "arena_retiarius_netter",
+     0.065
+    ],
+    [
+     "arena_champion",
+     0.04
+    ],
+    [
+     "slave_catcher",
+     0.065
+    ],
+    [
+     "licensed_bounty_hunter",
+     0.055
+    ],
+    [
+     "wingman_arcology_thrall",
+     0.08
+    ],
+    [
+     "voth_chitin_galley_overseer",
+     0.05
+    ],
+    [
+     "azoth_runaway_maroon",
+     0.05
+    ],
+    [
+     "boss_iron_collar_bf03",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "blitrit_plantation_thrall": "Shim Bl\u00eftrit Blood-Reed Plantation Thrall",
+    "nazar_salvage_chaingang": "Nazar Ruin-Quarry Salvage Chain-Gang",
+    "solstice_altar_captive": "Solstice Sun-Altar Ceremonial Sacrifice Captive",
+    "galley_oar_thrall": "Ring Sea Bireme Galley Oar-Thrall",
+    "span_bone_myrmillo": "Span Mound-Arena Bone & Copper Myrmillo",
+    "drum_cauldron_pitfighter": "Drum Cauldron Arcology Scrap-Pitfighter",
+    "arena_retiarius_netter": "Arena Hill Galerus & Net Retiarius",
+    "arena_champion": "Undefeated Laurel-Crowned Arena Champion",
+    "slave_catcher": "Frontier Coffle-Whip Slave-Catcher",
+    "licensed_bounty_hunter": "Chartered Vothic-Warrant Bounty Hunter",
+    "wingman_arcology_thrall": "Wing Arcology Steel-Cutting & River-Barge Thrall",
+    "voth_chitin_galley_overseer": "Vothic Chitin-Galley Murex & Whistle Deck-Overseer",
+    "azoth_runaway_maroon": "Azoth Runaway Maroon Rebel Bound for Tallwalls",
+    "boss_iron_collar_bf03": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)"
+   },
+   "outfits": {
+    "male": {
+     "blitrit_plantation_thrall": {
+      "head": "cap_m_blitrit_reed_hat",
+      "torso": "cap_m_blitrit_collar_harness",
+      "gloves": "cap_m_blitrit_wrist_binds",
+      "legs": "cap_m_blitrit_loin_kilt",
+      "feet": "cap_m_blitrit_marsh_sandals",
+      "back": "cap_m_blitrit_reed_sheaf",
+      "hold": {
+       "R": "vth_blitrit_harvest_sickle"
+      }
+     },
+     "nazar_salvage_chaingang": {
+      "head": "cap_m_nazar_convict_band",
+      "torso": "cap_m_nazar_shackle_yoke",
+      "gloves": "cap_m_nazar_iron_manacles",
+      "legs": "cap_m_nazar_convict_trousers",
+      "feet": "cap_m_nazar_fetter_sandals",
+      "back": "cap_m_nazar_slag_hod",
+      "hold": {
+       "R": "msh_arena_lead_sling"
+      }
+     },
+     "solstice_altar_captive": {
+      "head": "cap_m_solstice_garland_wreath",
+      "torso": "cap_m_solstice_sacred_pectoral",
+      "gloves": "cap_m_solstice_gilt_cuffs",
+      "legs": "cap_m_solstice_altar_skirt",
+      "feet": "cap_m_solstice_cord_sandals",
+      "back": "cap_m_solstice_tablet_yoke"
+     },
+     "galley_oar_thrall": {
+      "head": "cap_m_galley_sweat_rag",
+      "torso": "cap_m_galley_bench_harness",
+      "gloves": "cap_m_galley_oar_wraps",
+      "legs": "cap_m_galley_breech_kilt",
+      "feet": "cap_m_galley_deck_sandals",
+      "back": "cap_m_galley_chain_gourd",
+      "hold": {
+       "R": "vth_chitin_bireme_sweep_oar"
+      }
+     },
+     "span_bone_myrmillo": {
+      "head": "cap_m_span_myrmillo_helm",
+      "torso": "cap_m_span_myrmillo_harness",
+      "gloves": "cap_m_span_bone_manica",
+      "legs": "cap_m_span_subligaculum",
+      "feet": "cap_m_span_greave_sandals",
+      "back": "cap_m_span_scutum_rack",
+      "beard": null,
+      "hold": {
+       "R": "msh_arena_span_bone_gladius",
+       "L": "msh_izani_legion_scutum"
+      }
+     },
+     "drum_cauldron_pitfighter": {
+      "head": "cap_m_cauldron_cage_helm",
+      "torso": "cap_m_cauldron_scrap_harness",
+      "gloves": "cap_m_cauldron_cestus_gauntlets",
+      "legs": "cap_m_cauldron_pit_breeches",
+      "feet": "cap_m_cauldron_iron_stompers",
+      "back": "cap_m_cauldron_saw_buckler",
+      "beard": null,
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_door_shield"
+      }
+     },
+     "arena_retiarius_netter": {
+      "head": "cap_m_retiarius_browband",
+      "torso": "cap_m_retiarius_galerus",
+      "gloves": "cap_m_retiarius_manica_L",
+      "legs": "cap_m_retiarius_kilt",
+      "feet": "cap_m_retiarius_sandals",
+      "back": "cap_m_retiarius_cast_net",
+      "hold": {
+       "R": "msh_arena_retiarius_trident",
+       "L": "cap_retiarius_weighted_castnet"
+      }
+     },
+     "arena_champion": {
+      "head": "cap_m_champion_cassid_helm",
+      "torso": "cap_m_champion_phalera_harness",
+      "gloves": "cap_m_champion_scale_gauntlets",
+      "legs": "cap_m_champion_pteruges",
+      "feet": "cap_m_champion_greave_boots",
+      "back": "cap_m_champion_victory_mantle",
+      "beard": null,
+      "hold": {
+       "R": "iziz_ornate_sword",
+       "L": "msh_centurion_shield"
+      }
+     },
+     "slave_catcher": {
+      "head": "cap_m_catcher_slouch_hat",
+      "torso": "cap_m_catcher_brigandine",
+      "gloves": "cap_m_catcher_whip_gauntlets",
+      "legs": "cap_m_catcher_trail_trousers",
+      "feet": "cap_m_catcher_mud_boots",
+      "back": "cap_m_catcher_shackle_rack",
+      "hold": {
+       "R": "msh_slave_catcher_man_catcher"
+      }
+     },
+     "licensed_bounty_hunter": {
+      "head": "cap_m_bounty_sallet_helm",
+      "torso": "cap_m_bounty_splint_duster",
+      "gloves": "cap_m_bounty_steel_gauntlets",
+      "legs": "cap_m_bounty_riding_breeches",
+      "feet": "cap_m_bounty_jackboots",
+      "back": "cap_m_bounty_warrant_pack",
+      "beard": null,
+      "hold": {
+       "R": "msh_bounty_revolving_pepperbox_carbine"
+      }
+     },
+     "wingman_arcology_thrall": {
+      "head": "cap_m_wingman_slag_visor",
+      "torso": "cap_m_wingman_welder_apron",
+      "gloves": "cap_m_wingman_slag_gauntlets",
+      "legs": "cap_m_wingman_barge_trousers",
+      "feet": "cap_m_wingman_quay_boots",
+      "back": "cap_m_wingman_hawser_pack",
+      "beard": null,
+      "hold": {
+       "R": "cap_wingman_quarry_wedge_hammer"
+      }
+     },
+     "voth_chitin_galley_overseer": {
+      "head": "cap_m_overseer_deck_cap",
+      "torso": "cap_m_overseer_whistle_cuirass",
+      "gloves": "cap_m_overseer_lash_bracers",
+      "legs": "cap_m_overseer_murex_breeches",
+      "feet": "cap_m_overseer_deck_boots",
+      "back": "cap_m_overseer_stroke_drum",
+      "hold": {
+       "R": "vth_azoth_braided_slave_whip"
+      }
+     },
+     "azoth_runaway_maroon": {
+      "head": "cap_m_maroon_canopy_hood",
+      "torso": "cap_m_maroon_chiselled_cuirass",
+      "gloves": "cap_m_maroon_rebel_wraps",
+      "legs": "cap_m_maroon_bush_trousers",
+      "feet": "cap_m_maroon_trail_boots",
+      "back": "cap_m_maroon_camo_cloak",
+      "hold": {
+       "R": "msh_voth_azoth_macahuitl_greatsword"
+      }
+     },
+     "boss_iron_collar_bf03": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "primary_sex": "male",
+      "region": "bf03_nazar_chainbreakers",
+      "label": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)",
+      "head": "cap_m_boss_bf03_chain_crown",
+      "torso": "cap_m_boss_bf03_inverted_cuirass",
+      "gloves": "cap_m_boss_bf03_shackle_gauntlets",
+      "legs": "cap_m_boss_bf03_breaker_breeches",
+      "feet": "cap_m_boss_bf03_iron_sabatons",
+      "back": "cap_m_boss_bf03_fetter_trophy",
+      "ancestry": {
+       "african": 0.35,
+       "asian": 0.35,
+       "caucasian": 0.3
+      },
+      "skin": [
+       "#8f6347"
+      ],
+      "hair_colors": [
+       "#14100d"
+      ],
+      "eye_colors": [
+       "#4a301c"
+      ],
+      "morph": {
+       "age": 0.46,
+       "muscle": 0.74,
+       "weight": 0.24,
+       "proportion": 0.56
+      },
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
+      }
+     }
+    },
+    "female": {
+     "blitrit_plantation_thrall": {
+      "head": "cap_f_blitrit_reed_hat",
+      "torso": "cap_f_blitrit_collar_harness",
+      "gloves": "cap_f_blitrit_wrist_binds",
+      "legs": "cap_f_blitrit_loin_kilt",
+      "feet": "cap_f_blitrit_marsh_sandals",
+      "back": "cap_f_blitrit_reed_sheaf",
+      "hold": {
+       "R": "vth_blitrit_harvest_sickle"
+      }
+     },
+     "nazar_salvage_chaingang": {
+      "head": "cap_f_nazar_convict_band",
+      "torso": "cap_f_nazar_shackle_yoke",
+      "gloves": "cap_f_nazar_iron_manacles",
+      "legs": "cap_f_nazar_convict_trousers",
+      "feet": "cap_f_nazar_fetter_sandals",
+      "back": "cap_f_nazar_slag_hod",
+      "hold": {
+       "R": "msh_arena_lead_sling"
+      }
+     },
+     "solstice_altar_captive": {
+      "head": "cap_f_solstice_garland_wreath",
+      "torso": "cap_f_solstice_sacred_pectoral",
+      "gloves": "cap_f_solstice_gilt_cuffs",
+      "legs": "cap_f_solstice_altar_skirt",
+      "feet": "cap_f_solstice_cord_sandals",
+      "back": "cap_f_solstice_tablet_yoke"
+     },
+     "galley_oar_thrall": {
+      "head": "cap_f_galley_sweat_rag",
+      "torso": "cap_f_galley_bench_harness",
+      "gloves": "cap_f_galley_oar_wraps",
+      "legs": "cap_f_galley_breech_kilt",
+      "feet": "cap_f_galley_deck_sandals",
+      "back": "cap_f_galley_chain_gourd",
+      "hold": {
+       "R": "vth_chitin_bireme_sweep_oar"
+      }
+     },
+     "span_bone_myrmillo": {
+      "head": "cap_f_span_myrmillo_helm",
+      "torso": "cap_f_span_myrmillo_harness",
+      "gloves": "cap_f_span_bone_manica",
+      "legs": "cap_f_span_subligaculum",
+      "feet": "cap_f_span_greave_sandals",
+      "back": "cap_f_span_scutum_rack",
+      "hold": {
+       "R": "msh_arena_span_bone_gladius",
+       "L": "msh_izani_legion_scutum"
+      }
+     },
+     "drum_cauldron_pitfighter": {
+      "head": "cap_f_cauldron_cage_helm",
+      "torso": "cap_f_cauldron_scrap_harness",
+      "gloves": "cap_f_cauldron_cestus_gauntlets",
+      "legs": "cap_f_cauldron_pit_breeches",
+      "feet": "cap_f_cauldron_iron_stompers",
+      "back": "cap_f_cauldron_saw_buckler",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_door_shield"
+      }
+     },
+     "arena_retiarius_netter": {
+      "head": "cap_f_retiarius_browband",
+      "torso": "cap_f_retiarius_galerus",
+      "gloves": "cap_f_retiarius_manica_L",
+      "legs": "cap_f_retiarius_kilt",
+      "feet": "cap_f_retiarius_sandals",
+      "back": "cap_f_retiarius_cast_net",
+      "hold": {
+       "R": "msh_arena_retiarius_trident",
+       "L": "cap_retiarius_weighted_castnet"
+      }
+     },
+     "arena_champion": {
+      "head": "cap_f_champion_cassid_helm",
+      "torso": "cap_f_champion_phalera_harness",
+      "gloves": "cap_f_champion_scale_gauntlets",
+      "legs": "cap_f_champion_pteruges",
+      "feet": "cap_f_champion_greave_boots",
+      "back": "cap_f_champion_victory_mantle",
+      "hold": {
+       "R": "iziz_ornate_sword",
+       "L": "msh_centurion_shield"
+      }
+     },
+     "slave_catcher": {
+      "head": "cap_f_catcher_slouch_hat",
+      "torso": "cap_f_catcher_brigandine",
+      "gloves": "cap_f_catcher_whip_gauntlets",
+      "legs": "cap_f_catcher_trail_trousers",
+      "feet": "cap_f_catcher_mud_boots",
+      "back": "cap_f_catcher_shackle_rack",
+      "hold": {
+       "R": "msh_slave_catcher_man_catcher"
+      }
+     },
+     "licensed_bounty_hunter": {
+      "head": "cap_f_bounty_sallet_helm",
+      "torso": "cap_f_bounty_splint_duster",
+      "gloves": "cap_f_bounty_steel_gauntlets",
+      "legs": "cap_f_bounty_riding_breeches",
+      "feet": "cap_f_bounty_jackboots",
+      "back": "cap_f_bounty_warrant_pack",
+      "hold": {
+       "R": "msh_bounty_revolving_pepperbox_carbine"
+      }
+     },
+     "wingman_arcology_thrall": {
+      "head": "cap_f_wingman_slag_visor",
+      "torso": "cap_f_wingman_welder_apron",
+      "gloves": "cap_f_wingman_slag_gauntlets",
+      "legs": "cap_f_wingman_barge_trousers",
+      "feet": "cap_f_wingman_quay_boots",
+      "back": "cap_f_wingman_hawser_pack",
+      "hold": {
+       "R": "cap_wingman_quarry_wedge_hammer"
+      }
+     },
+     "voth_chitin_galley_overseer": {
+      "head": "cap_f_overseer_deck_cap",
+      "torso": "cap_f_overseer_whistle_cuirass",
+      "gloves": "cap_f_overseer_lash_bracers",
+      "legs": "cap_f_overseer_murex_breeches",
+      "feet": "cap_f_overseer_deck_boots",
+      "back": "cap_f_overseer_stroke_drum",
+      "hold": {
+       "R": "vth_azoth_braided_slave_whip"
+      }
+     },
+     "azoth_runaway_maroon": {
+      "head": "cap_f_maroon_canopy_hood",
+      "torso": "cap_f_maroon_chiselled_cuirass",
+      "gloves": "cap_f_maroon_rebel_wraps",
+      "legs": "cap_f_maroon_bush_trousers",
+      "feet": "cap_f_maroon_trail_boots",
+      "back": "cap_f_maroon_camo_cloak",
+      "hold": {
+       "R": "msh_voth_azoth_macahuitl_greatsword"
+      }
+     },
+     "boss_iron_collar_bf03": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "primary_sex": "male",
+      "region": "bf03_nazar_chainbreakers",
+      "label": "Warlord \"Iron-Collar\" \u00b7 Nazar Chain-Breakers (BF-03)",
+      "head": "cap_f_boss_bf03_chain_crown",
+      "torso": "cap_f_boss_bf03_inverted_cuirass",
+      "gloves": "cap_f_boss_bf03_shackle_gauntlets",
+      "legs": "cap_f_boss_bf03_breaker_breeches",
+      "feet": "cap_f_boss_bf03_iron_sabatons",
+      "back": "cap_f_boss_bf03_fetter_trophy",
+      "ancestry": {
+       "african": 0.35,
+       "asian": 0.35,
+       "caucasian": 0.3
+      },
+      "skin": [
+       "#8f6347"
+      ],
+      "hair_colors": [
+       "#14100d"
+      ],
+      "eye_colors": [
+       "#4a301c"
+      ],
+      "morph": {
+       "age": 0.46,
+       "muscle": 0.74,
+       "weight": 0.24,
+       "proportion": 0.56
+      },
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
+      }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
    "id": "chichani",
    "name": "Chichani \u00b7 Vothic Kingdom",
    "note": "Voth's ruling people (Tzintzuntzan \u2014 LORE.md \u00a76.12): ashen-brown to ashen-grey skin, dark hair, amber-crimson eyes; equal \u2153 Mesoamerican + \u2153 Classical Ottoman + \u2153 Morrowind Dunmer synthesis (strictly non-chitin architectural ash-resin & calcined bone-paste armor). Spans Old-Style Heartland Shim/Driyan/Azoth (including Azoth's House-Dres Bl\u00eftrit slave-estates & Shumar/Dalab marcher-wardens) and New Inner-Crater Voth/Almua/Zey'danin/Temple Canton (Ordinators, Solar Janissaries, High Priests, Grey Penitents, and Sovereign Tzintzun; 16 tiers at 100% M/F parity; tools/garments/cultures/vothic.py).",
@@ -2407,87 +2914,103 @@
    "tiers": [
     [
      "shim_reedcutter",
-     0.119
+     0.105
     ],
     [
      "driyan_clan_elder",
-     0.051
+     0.045
     ],
     [
      "azoth_dres_overseer",
-     0.051
+     0.045
     ],
     [
      "azoth_march_warden",
-     0.0595
+     0.052
     ],
     [
      "heartland_fire_cantor",
-     0.0425
+     0.038
     ],
     [
      "heartland_sipahi",
-     0.0595
+     0.052
     ],
     [
      "voth_canton_citizen",
-     0.119
+     0.105
     ],
     [
      "almua_port_factor",
-     0.0595
+     0.052
     ],
     [
      "zeydanin_colonist",
-     0.051
+     0.045
     ],
     [
      "voth_palace_pasha",
-     0.0425
+     0.038
     ],
     [
      "caldera_scout",
-     0.0595
+     0.052
     ],
     [
      "chosen_janissary",
-     0.051
+     0.045
     ],
     [
      "temple_ordinator",
-     0.0425
+     0.038
     ],
     [
      "sun_high_priest",
-     0.0255
+     0.023
     ],
     [
      "grey_penitent",
-     0.017
+     0.015
     ],
     [
      "voth_jaguar_claw_cuauhocelotl",
-     0.025
+     0.022
     ],
     [
      "voth_mothwing_aegis_guard",
-     0.025
+     0.022
     ],
     [
      "voth_sunstep_tower_phalanx",
-     0.025
+     0.022
     ],
     [
      "voth_porte_elegant_sipahi",
-     0.025
+     0.022
     ],
     [
      "voth_porte_rect_janissary",
-     0.025
+     0.022
     ],
     [
      "voth_porte_composite_archer",
-     0.025
+     0.022
+    ],
+    [
+     "temora_clove_factor",
+     0.03
+    ],
+    [
+     "voth_bireme_trierarch",
+     0.026
+    ],
+    [
+     "silt_strider_caravan_driver",
+     0.034
+    ],
+    [
+     "driyan_shumari_scribe",
+     0.028
     ],
     [
      "tzintzun_sovereign",
@@ -2500,12 +3023,28 @@
     [
      "tzintzun_nephew_brutal",
      0.0
+    ],
+    [
+     "hero_high_hierophant_of_shim",
+     0.0
+    ],
+    [
+     "hero_grand_ordinator_malakor",
+     0.0
+    ],
+    [
+     "hero_admiral_of_almua",
+     0.0
+    ],
+    [
+     "pc_disgraced_ordinator_exile",
+     0.0
     ]
    ],
    "tier_labels": {
     "shim_reedcutter": "Shim Bl\u00eftrit Dye-Vat & Chinampa Peasant",
     "driyan_clan_elder": "Driyan Kingsmoot Patrician & Shumari-Script Archivist",
-    "azoth_dres_overseer": "Azoth (Dres-Style) Bl\u00eftrit Estate Master & Slave-Taker",
+    "azoth_dres_overseer": "Azoth Bl\u00eftrit Estate Master & Slave-Taker",
     "azoth_march_warden": "Azoth Shumar/Dalab Borderland Marcher-Warrior",
     "heartland_fire_cantor": "Old Heartland Archaic Solstice Cantor & Sacrificer",
     "heartland_sipahi": "Shim / Driyan Old-Style Ichcahuipilli Retainer",
@@ -2518,207 +3057,219 @@
     "temple_ordinator": "Temple Ordinator & Secret Police (Golden Ancestor War-Mask)",
     "sun_high_priest": "Temple Canton Crimson-and-Gold High Hierophant",
     "grey_penitent": "Temple Canton Ash-Smeared Grey Penitent Flagellant",
-    "tzintzun_sovereign": "Tzintzun \u00b7 Undying Sun Sovereign of Voth",
     "voth_jaguar_claw_cuauhocelotl": "Vothic Cuauhocelotl Jaguar-Claw Shock Knight",
-    "voth_mothwing_aegis_guard": "Tzintzun Mothwing-Carapace Royal Spear-Guard",
+    "voth_mothwing_aegis_guard": "Tzintzun Mothwing Ash-Resin & Bone-Paste Spear-Guard",
     "voth_sunstep_tower_phalanx": "Sunstep Temple Bronze Lamellar Tower-Phalanx",
-    "voth_porte_elegant_sipahi": "Sublime Porte Bl\u00eftrit-and-Gold Sipahi Duelist",
+    "voth_porte_elegant_sipahi": "Sublime Porte Bl\u00eftrit-and-Brass Sipahi Duelist",
     "voth_porte_rect_janissary": "Palace-Canton Heavy Axe & Rectangular-Pavise Janissary",
     "voth_porte_composite_archer": "Imperial Kemanke\u015f Solak Composite-Bow Guard",
+    "temora_clove_factor": "Temora Spice-Captaincy Clove & Xocolatl Factor",
+    "voth_bireme_trierarch": "Vothic Lake-and-Bay Bireme Naval Trierarch",
+    "silt_strider_caravan_driver": "Heartland Silt-Strider Caravan Driver & Ash-Guide",
+    "driyan_shumari_scribe": "Driyan Kaunakes-Robed Bilingual Shumari Scribe",
+    "tzintzun_sovereign": "Tzintzun \u00b7 Undying Sun Sovereign of Voth",
     "tzintzun_nephew_decadent": "Tlacaelel \u00b7 Tzintzun's Decadent Temple-Prince Nephew",
-    "tzintzun_nephew_brutal": "Xolotl \u00b7 Tzintzun's Brutal Pit-Prince Nephew"
+    "tzintzun_nephew_brutal": "Xolotl \u00b7 Tzintzun's Brutal Pit-Prince Nephew",
+    "hero_high_hierophant_of_shim": "High Hierophant of Shim \u00b7 Supreme Keeper of the Blood-Reed",
+    "hero_grand_ordinator_malakor": "Grand Ordinator Malakor \u00b7 Supreme Inquisitor of the Temple Canton",
+    "hero_admiral_of_almua": "Kapudan-Admiral of Almua \u00b7 Master of the Arsenal Fleet",
+    "pc_disgraced_ordinator_exile": "Disgraced Ordinator Exile \u00b7 Scarred Sun-Eater Glaiveman (PC)"
    },
    "outfits": {
     "male": {
      "shim_reedcutter": {
-      "head": "vth_m_shim_sunring",
-      "torso": "vth_m_shim_tilmatli",
-      "gloves": "vth_m_shim_reed_wraps",
-      "legs": "vth_m_shim_cueitl",
-      "feet": "vth_m_shim_sandals",
-      "back": "vth_m_shim_reed_basket",
-      "region": "heartland"
+      "head": "chn_m_shim_sunring",
+      "torso": "chn_m_shim_tilmatli",
+      "gloves": "chn_m_shim_reed_wraps",
+      "legs": "chn_m_shim_cueitl",
+      "feet": "chn_m_shim_sandals",
+      "back": "chn_m_shim_reed_basket",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_blitrit_harvest_sickle"
+      },
+      "godot_native": true
      },
      "driyan_clan_elder": {
-      "head": "vth_m_driyan_kafesi",
-      "torso": "vth_m_driyan_entari",
-      "gloves": "vth_m_driyan_bracers",
-      "legs": "vth_m_driyan_salvar",
-      "feet": "vth_m_driyan_yemeni",
-      "back": "vth_m_driyan_scroll_case",
+      "head": "chn_m_driyan_kafesi",
+      "torso": "chn_m_driyan_entari",
+      "gloves": "chn_m_driyan_bracers",
+      "legs": "chn_m_driyan_salvar",
+      "feet": "chn_m_driyan_yemeni",
+      "back": "chn_m_driyan_scroll_case",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_elegant_sword",
        "L": "msh_voth_elegant_oval_shield"
-      }
+      },
+      "godot_native": true
      },
      "azoth_dres_overseer": {
-      "head": "vth_m_azoth_dres_cowl",
-      "torso": "vth_m_azoth_overseer_corselet",
-      "gloves": "vth_m_azoth_whip_gauntlets",
-      "legs": "vth_m_azoth_estate_salvar",
-      "feet": "vth_m_azoth_stalker_boots",
-      "back": "vth_m_azoth_manacle_rack",
-      "beard": null,
+      "head": "chn_m_azoth_dres_cowl",
+      "torso": "chn_m_azoth_overseer_corselet",
+      "gloves": "chn_m_azoth_whip_gauntlets",
+      "legs": "chn_m_azoth_estate_salvar",
+      "feet": "chn_m_azoth_stalker_boots",
+      "back": "chn_m_azoth_manacle_rack",
       "region": "heartland",
       "hold": {
-       "R": "msh_voth_elegant_spear",
+       "R": "vth_azoth_braided_slave_whip",
        "L": "msh_voth_elegant_tower_shield"
-      }
+      },
+      "godot_native": true
      },
      "azoth_march_warden": {
-      "head": "vth_m_azoth_warden_casque",
-      "torso": "vth_m_azoth_warden_ichca",
-      "gloves": "vth_m_azoth_warden_vambraces",
-      "legs": "vth_m_azoth_warden_breeches",
-      "feet": "vth_m_azoth_warden_boots",
-      "back": "vth_m_azoth_javelin_chimalli",
+      "head": "chn_m_azoth_warden_casque",
+      "torso": "chn_m_azoth_warden_ichca",
+      "gloves": "chn_m_azoth_warden_vambraces",
+      "legs": "chn_m_azoth_warden_breeches",
+      "feet": "chn_m_azoth_warden_boots",
+      "back": "chn_m_azoth_javelin_chimalli",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_azoth_macahuitl_greatsword"
-      }
+      },
+      "godot_native": true
      },
      "heartland_fire_cantor": {
-      "head": "vth_m_cantor_skull_mitre",
-      "torso": "vth_m_cantor_dalmatic",
-      "gloves": "vth_m_cantor_scripture_wraps",
-      "legs": "vth_m_cantor_skirt",
-      "feet": "vth_m_cantor_sandals",
-      "back": "vth_m_cantor_brazier_rack",
-      "beard": null,
-      "region": "heartland"
+      "head": "chn_m_cantor_skull_mitre",
+      "torso": "chn_m_cantor_dalmatic",
+      "gloves": "chn_m_cantor_scripture_wraps",
+      "legs": "chn_m_cantor_skirt",
+      "feet": "chn_m_cantor_sandals",
+      "back": "chn_m_cantor_brazier_rack",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_dhelv_ancestor_censer"
+      },
+      "godot_native": true
      },
      "heartland_sipahi": {
-      "head": "vth_m_sipahi_kettle_helm",
-      "torso": "vth_m_sipahi_ichcahuipilli",
-      "gloves": "vth_m_sipahi_vambraces",
-      "legs": "vth_m_sipahi_breeches",
-      "feet": "vth_m_sipahi_greave_sandals",
-      "back": "vth_m_sipahi_chimalli",
+      "head": "chn_m_sipahi_kettle_helm",
+      "torso": "chn_m_sipahi_ichcahuipilli",
+      "gloves": "chn_m_sipahi_vambraces",
+      "legs": "chn_m_sipahi_breeches",
+      "feet": "chn_m_sipahi_greave_sandals",
+      "back": "chn_m_sipahi_chimalli",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_obsidian_moonblade",
        "L": "msh_voth_eclipse_carapace_shield"
-      }
+      },
+      "godot_native": true
      },
      "voth_canton_citizen": {
-      "head": "vth_m_citizen_fez_kavuk",
-      "torso": "vth_m_citizen_dolama",
-      "gloves": "vth_m_citizen_cuffs",
-      "legs": "vth_m_citizen_salvar",
-      "feet": "vth_m_citizen_yemeni",
-      "back": "vth_m_citizen_satchel",
-      "region": "inner_crater"
+      "head": "chn_m_citizen_fez_kavuk",
+      "torso": "chn_m_citizen_dolama",
+      "gloves": "chn_m_citizen_cuffs",
+      "legs": "chn_m_citizen_salvar",
+      "feet": "chn_m_citizen_yemeni",
+      "back": "chn_m_citizen_satchel",
+      "region": "inner_crater",
+      "hold": {
+       "L": "vth_tamale_maize_wrap"
+      },
+      "godot_native": true
      },
      "almua_port_factor": {
-      "head": "vth_m_almua_mariner_bork",
-      "torso": "vth_m_almua_kaftan",
-      "gloves": "vth_m_almua_rigger_cuffs",
-      "legs": "vth_m_almua_salvar",
-      "feet": "vth_m_almua_harbour_boots",
-      "back": "vth_m_almua_chart_case",
-      "region": "inner_crater"
+      "head": "chn_m_almua_mariner_bork",
+      "torso": "chn_m_almua_kaftan",
+      "gloves": "chn_m_almua_rigger_cuffs",
+      "legs": "chn_m_almua_salvar",
+      "feet": "chn_m_almua_harbour_boots",
+      "back": "chn_m_almua_chart_case",
+      "region": "inner_crater",
+      "hold": {
+       "R": "vth_almua_astrolabe_leadline"
+      },
+      "godot_native": true
      },
      "zeydanin_colonist": {
-      "head": "vth_m_zeydanin_goggle_kavuk",
-      "torso": "vth_m_zeydanin_mantle_entari",
-      "gloves": "vth_m_zeydanin_gauntlets",
-      "legs": "vth_m_zeydanin_salvar",
-      "feet": "vth_m_zeydanin_boots",
-      "back": "vth_m_zeydanin_ranj_pack",
-      "beard": null,
-      "region": "inner_crater"
+      "head": "chn_m_zeydanin_goggle_kavuk",
+      "torso": "chn_m_zeydanin_mantle_entari",
+      "gloves": "chn_m_zeydanin_gauntlets",
+      "legs": "chn_m_zeydanin_salvar",
+      "feet": "chn_m_zeydanin_boots",
+      "back": "chn_m_zeydanin_ranj_pack",
+      "region": "inner_crater",
+      "godot_native": true
      },
      "voth_palace_pasha": {
-      "head": "vth_m_pasha_kavuk",
-      "torso": "vth_m_pasha_kemha_kaftan",
-      "gloves": "vth_m_pasha_ring_cuffs",
-      "legs": "vth_m_pasha_salvar",
-      "feet": "vth_m_pasha_court_boots",
-      "back": "vth_m_pasha_silk_mantle",
+      "head": "chn_m_pasha_kavuk",
+      "torso": "chn_m_pasha_kemha_kaftan",
+      "gloves": "chn_m_pasha_ring_cuffs",
+      "legs": "chn_m_pasha_salvar",
+      "feet": "chn_m_pasha_court_boots",
+      "back": "chn_m_pasha_silk_mantle",
       "region": "inner_crater",
       "hold": {
        "R": "msh_voth_elegant_kilij",
        "L": "msh_voth_elegant_kalkan"
-      }
+      },
+      "godot_native": true
      },
      "caldera_scout": {
-      "head": "vth_m_scout_ash_cowl",
-      "torso": "vth_m_scout_brigandine",
-      "gloves": "vth_m_scout_gloves",
-      "legs": "vth_m_scout_salvar",
-      "feet": "vth_m_scout_boots",
-      "back": "vth_m_scout_quiver_pack",
-      "beard": null,
+      "head": "chn_m_scout_ash_cowl",
+      "torso": "chn_m_scout_brigandine",
+      "gloves": "chn_m_scout_gloves",
+      "legs": "chn_m_scout_salvar",
+      "feet": "chn_m_scout_boots",
+      "back": "chn_m_scout_quiver_pack",
       "region": "inner_crater",
       "hold": {
        "L": "msh_voth_mothwing_bow_arrows"
-      }
+      },
+      "godot_native": true
      },
      "chosen_janissary": {
-      "head": "vth_m_janissary_bork",
-      "torso": "vth_m_janissary_dolama",
-      "gloves": "vth_m_janissary_vambraces",
-      "legs": "vth_m_janissary_salvar",
-      "feet": "vth_m_janissary_boots",
-      "back": "vth_m_janissary_tug_pennon",
+      "head": "chn_m_janissary_bork",
+      "torso": "chn_m_janissary_dolama",
+      "gloves": "chn_m_janissary_vambraces",
+      "legs": "chn_m_janissary_salvar",
+      "feet": "chn_m_janissary_boots",
+      "back": "chn_m_janissary_tug_pennon",
       "region": "temple_core",
       "hold": {
        "R": "msh_voth_janissary_solar_tufek"
-      }
+      },
+      "godot_native": true
      },
      "temple_ordinator": {
-      "head": "vth_m_ordinator_war_mask",
-      "torso": "vth_m_ordinator_cuirass",
-      "gloves": "vth_m_ordinator_gauntlets",
-      "legs": "vth_m_ordinator_tassets",
-      "feet": "vth_m_ordinator_greaves",
-      "back": "vth_m_ordinator_halo_seal",
-      "beard": null,
+      "head": "chn_m_ordinator_war_mask",
+      "torso": "chn_m_ordinator_cuirass",
+      "gloves": "chn_m_ordinator_gauntlets",
+      "legs": "chn_m_ordinator_tassets",
+      "feet": "chn_m_ordinator_greaves",
+      "back": "chn_m_ordinator_halo_seal",
       "region": "temple_core",
       "hold": {
        "R": "msh_voth_solar_mace",
        "L": "msh_voth_golden_third_eye_mask_shield"
-      }
+      },
+      "godot_native": true
      },
      "sun_high_priest": {
-      "head": "vth_m_priest_solar_mitre",
-      "torso": "vth_m_priest_vestment",
-      "gloves": "vth_m_priest_cuffs",
-      "legs": "vth_m_priest_underrobe",
-      "feet": "vth_m_priest_calcei",
-      "back": "vth_m_priest_sun_arch",
-      "region": "temple_core"
+      "head": "chn_m_priest_solar_mitre",
+      "torso": "chn_m_priest_vestment",
+      "gloves": "chn_m_priest_cuffs",
+      "legs": "chn_m_priest_underrobe",
+      "feet": "chn_m_priest_calcei",
+      "back": "chn_m_priest_sun_arch",
+      "region": "temple_core",
+      "hold": {
+       "R": "vth_sacrificial_obsidian_tecpatl"
+      },
+      "godot_native": true
      },
      "grey_penitent": {
-      "head": "vth_m_penitent_hood",
-      "torso": "vth_m_penitent_sackcloth",
-      "gloves": "vth_m_penitent_shackles",
-      "legs": "vth_m_penitent_breeches",
-      "feet": "vth_m_penitent_sandals",
-      "back": "vth_m_penitent_chain_wheel",
-      "beard": null,
-      "region": "temple_core"
-     },
-     "tzintzun_sovereign": {
-      "head": "chn_m_tzintzun_sovereign_mask",
-      "torso": "chn_m_tzintzun_sovereign_regalia",
-      "gloves": "chn_m_tzintzun_sovereign_gauntlets",
-      "legs": "chn_m_tzintzun_sovereign_shalwar",
-      "feet": "chn_m_tzintzun_sovereign_boots",
-      "back": "chn_m_tzintzun_sovereign_cloak",
-      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
-      "hair_colors": [
-       "#141218"
-      ],
-      "beard": null,
-      "type": "important_npc",
+      "head": "chn_m_penitent_hood",
+      "torso": "chn_m_penitent_sackcloth",
+      "gloves": "chn_m_penitent_shackles",
+      "legs": "chn_m_penitent_breeches",
+      "feet": "chn_m_penitent_sandals",
+      "back": "chn_m_penitent_chain_wheel",
       "region": "temple_core",
-      "godot_native": true,
-      "hold": {
-       "R": "tz_scepter",
-       "L": "tz_shield"
-      }
+      "godot_native": true
      },
      "voth_jaguar_claw_cuauhocelotl": {
       "head": "chn_m_jaguar_fang_helm",
@@ -2727,6 +3278,7 @@
       "legs": "chn_m_jaguar_pelt_tassets",
       "feet": "chn_m_jaguar_obsidian_greaves",
       "back": "chn_m_jaguar_sun_banner_pack",
+      "region": "heartland",
       "hold": {
        "R": "msh_voth_jaguar_claw_axe",
        "L": "msh_voth_jaguar_fang_shield"
@@ -2740,6 +3292,7 @@
       "legs": "chn_m_mothwing_damask_breeches",
       "feet": "chn_m_mothwing_gilt_boots",
       "back": "chn_m_mothwing_silken_mantle",
+      "region": "temple_core",
       "hold": {
        "R": "tz_spear",
        "L": "msh_voth_mothwing_aegis"
@@ -2753,6 +3306,7 @@
       "legs": "chn_m_sunstep_stepped_greaves_trews",
       "feet": "chn_m_sunstep_phalanx_sabatons",
       "back": "chn_m_sunstep_solar_pylon_pack",
+      "region": "temple_core",
       "hold": {
        "R": "tz_sword",
        "L": "msh_voth_sunstep_tower_shield"
@@ -2766,6 +3320,7 @@
       "legs": "chn_m_porte_sipahi_shalwar",
       "feet": "chn_m_porte_sipahi_riding_boots",
       "back": "chn_m_porte_sipahi_velvet_cape",
+      "region": "inner_crater",
       "hold": {
        "R": "tz_scimitar",
        "L": "msh_voth_elegant_buckler"
@@ -2779,6 +3334,7 @@
       "legs": "chn_m_rect_janissary_potur",
       "feet": "chn_m_rect_janissary_yemeni_boots",
       "back": "chn_m_rect_janissary_kit_pack",
+      "region": "inner_crater",
       "hold": {
        "R": "tz_axe",
        "L": "msh_voth_elegant_rectangular_shield"
@@ -2792,8 +3348,82 @@
       "legs": "chn_m_kemankes_silk_chalwar",
       "feet": "chn_m_kemankes_soft_boots",
       "back": "chn_m_kemankes_tirkes_quiver",
+      "region": "inner_crater",
       "hold": {
        "L": "msh_voth_elegant_composite_bow"
+      },
+      "godot_native": true
+     },
+     "temora_clove_factor": {
+      "head": "chn_m_temora_spice_kavuk",
+      "torso": "chn_m_temora_clove_kaftan",
+      "gloves": "chn_m_temora_factor_cuffs",
+      "legs": "chn_m_temora_murex_salvar",
+      "feet": "chn_m_temora_upturned_yemeni",
+      "back": "chn_m_temora_clove_bale_pack",
+      "region": "spice_captaincy",
+      "hold": {
+       "L": "vth_spiced_xocolatl_gourd"
+      },
+      "godot_native": true
+     },
+     "voth_bireme_trierarch": {
+      "head": "chn_m_trierarch_naval_chichak",
+      "torso": "chn_m_trierarch_marine_cuirass",
+      "gloves": "chn_m_trierarch_boarding_vambraces",
+      "legs": "chn_m_trierarch_deck_salvar",
+      "feet": "chn_m_trierarch_deck_boots",
+      "back": "chn_m_trierarch_pennon_cape",
+      "region": "inner_crater",
+      "hold": {
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_bireme_boarding_grapnel"
+      },
+      "godot_native": true
+     },
+     "silt_strider_caravan_driver": {
+      "head": "chn_m_strider_goggle_turban",
+      "torso": "chn_m_strider_dust_mantle",
+      "gloves": "chn_m_strider_rein_gauntlets",
+      "legs": "chn_m_strider_caravan_salvar",
+      "feet": "chn_m_strider_stirrup_boots",
+      "back": "chn_m_strider_lantern_pack",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_strider_goad_hook"
+      },
+      "godot_native": true
+     },
+     "driyan_shumari_scribe": {
+      "head": "chn_m_scribe_bilingual_kafesi",
+      "torso": "chn_m_scribe_kaunakes_robe",
+      "gloves": "chn_m_scribe_ink_cuffs",
+      "legs": "chn_m_scribe_pleated_salvar",
+      "feet": "chn_m_scribe_archivist_yemeni",
+      "back": "chn_m_scribe_tablet_satchel",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_shumari_clay_ledger_stylus"
+      },
+      "godot_native": true
+     },
+     "tzintzun_sovereign": {
+      "head": "chn_m_tzintzun_sovereign_mask",
+      "torso": "chn_m_tzintzun_sovereign_regalia",
+      "gloves": "chn_m_tzintzun_sovereign_gauntlets",
+      "legs": "chn_m_tzintzun_sovereign_shalwar",
+      "feet": "chn_m_tzintzun_sovereign_boots",
+      "back": "chn_m_tzintzun_sovereign_cloak",
+      "region": "temple_core",
+      "type": "important_npc",
+      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
+      "hair_colors": [
+       "#141218"
+      ],
+      "beard": null,
+      "hold": {
+       "R": "tz_scepter",
+       "L": "tz_shield"
       },
       "godot_native": true
      },
@@ -2804,6 +3434,8 @@
       "legs": "chn_m_decadent_hieroglyph_skirt",
       "feet": "chn_m_decadent_temple_sandals",
       "back": "chn_m_decadent_silk_train",
+      "region": "temple_core",
+      "type": "important_npc",
       "skin": [
        "#7c838f"
       ],
@@ -2820,12 +3452,11 @@
        "chin-width-decr-incr": 0.48,
        "chin-prominent-decr-incr": 0.4
       },
-      "type": "important_npc",
-      "region": "temple_core",
-      "godot_native": true,
       "hold": {
-       "R": "msh_voth_elegant_kilij"
-      }
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_spiced_xocolatl_gourd"
+      },
+      "godot_native": true
      },
      "tzintzun_nephew_brutal": {
       "head": "chn_m_brutal_scar_tattoos",
@@ -2834,6 +3465,8 @@
       "legs": "chn_m_brutal_lame_tattered_kilt",
       "feet": "chn_m_brutal_shin_wraps",
       "back": "chn_m_brutal_back_vest_tattoos",
+      "region": "temple_core",
+      "type": "important_npc",
       "skin": [
        "#353847"
       ],
@@ -2849,204 +3482,265 @@
        "eyebrows-angle-down-up": -0.55,
        "measure-neck-circ-decr-incr": 0.5
       },
-      "type": "important_npc",
-      "region": "temple_core",
-      "godot_native": true,
       "hold": {
        "R": "msh_voth_jaguar_claw_axe"
-      }
+      },
+      "godot_native": true
+     },
+     "hero_high_hierophant_of_shim": {
+      "head": "chn_m_hero_shim_pontiff_mitre",
+      "torso": "chn_m_hero_shim_hierophant_vestment",
+      "gloves": "chn_m_hero_shim_sacrificial_gauntlets",
+      "legs": "chn_m_hero_shim_liturgical_skirt",
+      "feet": "chn_m_hero_shim_gilt_calcei",
+      "back": "chn_m_hero_shim_eclipse_mantle",
+      "region": "temple_core",
+      "type": "hero",
+      "hold": {
+       "R": "vth_sacrificial_obsidian_tecpatl",
+       "L": "vth_dhelv_ancestor_censer"
+      },
+      "godot_native": true
+     },
+     "hero_grand_ordinator_malakor": {
+      "head": "chn_m_hero_malakor_grand_mask",
+      "torso": "chn_m_hero_malakor_inquisitor_panoply",
+      "gloves": "chn_m_hero_malakor_gilt_gauntlets",
+      "legs": "chn_m_hero_malakor_plated_tassets",
+      "feet": "chn_m_hero_malakor_winged_sabatons",
+      "back": "chn_m_hero_malakor_solar_mantle",
+      "region": "temple_core",
+      "type": "hero",
+      "hold": {
+       "R": "msh_voth_solar_mace",
+       "L": "msh_voth_golden_third_eye_mask_shield"
+      },
+      "godot_native": true
+     },
+     "hero_admiral_of_almua": {
+      "head": "chn_m_hero_admiral_kapudan_kavuk",
+      "torso": "chn_m_hero_admiral_arsenal_kaftan",
+      "gloves": "chn_m_hero_admiral_bazuband",
+      "legs": "chn_m_hero_admiral_murex_salvar",
+      "feet": "chn_m_hero_admiral_quarterdeck_boots",
+      "back": "chn_m_hero_admiral_kapudan_cloak",
+      "region": "inner_crater",
+      "type": "hero",
+      "hold": {
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_almua_astrolabe_leadline"
+      },
+      "godot_native": true
+     },
+     "pc_disgraced_ordinator_exile": {
+      "head": "chn_m_pc_exile_scarred_mask",
+      "torso": "chn_m_pc_exile_ash_cuirass",
+      "gloves": "chn_m_pc_exile_bound_vambraces",
+      "legs": "chn_m_pc_exile_road_salvar",
+      "feet": "chn_m_pc_exile_ash_greaves",
+      "back": "chn_m_pc_exile_weathered_mantle",
+      "region": "heartland",
+      "type": "pc",
+      "hold": {
+       "R": "msh_voth_sun_eater_glaive"
+      },
+      "godot_native": true
      }
     },
     "female": {
      "shim_reedcutter": {
-      "head": "vth_f_shim_sunring",
-      "torso": "vth_f_shim_tilmatli",
-      "gloves": "vth_f_shim_reed_wraps",
-      "legs": "vth_f_shim_cueitl",
-      "feet": "vth_f_shim_sandals",
-      "back": "vth_f_shim_reed_basket",
-      "region": "heartland"
+      "head": "chn_f_shim_sunring",
+      "torso": "chn_f_shim_tilmatli",
+      "gloves": "chn_f_shim_reed_wraps",
+      "legs": "chn_f_shim_cueitl",
+      "feet": "chn_f_shim_sandals",
+      "back": "chn_f_shim_reed_basket",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_blitrit_harvest_sickle"
+      },
+      "godot_native": true
      },
      "driyan_clan_elder": {
-      "head": "vth_f_driyan_kafesi",
-      "torso": "vth_f_driyan_entari",
-      "gloves": "vth_f_driyan_bracers",
-      "legs": "vth_f_driyan_salvar",
-      "feet": "vth_f_driyan_yemeni",
-      "back": "vth_f_driyan_scroll_case",
+      "head": "chn_f_driyan_kafesi",
+      "torso": "chn_f_driyan_entari",
+      "gloves": "chn_f_driyan_bracers",
+      "legs": "chn_f_driyan_salvar",
+      "feet": "chn_f_driyan_yemeni",
+      "back": "chn_f_driyan_scroll_case",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_elegant_sword",
        "L": "msh_voth_elegant_oval_shield"
-      }
+      },
+      "godot_native": true
      },
      "azoth_dres_overseer": {
-      "head": "vth_f_azoth_dres_cowl",
-      "torso": "vth_f_azoth_overseer_corselet",
-      "gloves": "vth_f_azoth_whip_gauntlets",
-      "legs": "vth_f_azoth_estate_salvar",
-      "feet": "vth_f_azoth_stalker_boots",
-      "back": "vth_f_azoth_manacle_rack",
-      "beard": null,
+      "head": "chn_f_azoth_dres_cowl",
+      "torso": "chn_f_azoth_overseer_corselet",
+      "gloves": "chn_f_azoth_whip_gauntlets",
+      "legs": "chn_f_azoth_estate_salvar",
+      "feet": "chn_f_azoth_stalker_boots",
+      "back": "chn_f_azoth_manacle_rack",
       "region": "heartland",
       "hold": {
-       "R": "msh_voth_elegant_spear",
+       "R": "vth_azoth_braided_slave_whip",
        "L": "msh_voth_elegant_tower_shield"
-      }
+      },
+      "godot_native": true
      },
      "azoth_march_warden": {
-      "head": "vth_f_azoth_warden_casque",
-      "torso": "vth_f_azoth_warden_ichca",
-      "gloves": "vth_f_azoth_warden_vambraces",
-      "legs": "vth_f_azoth_warden_breeches",
-      "feet": "vth_f_azoth_warden_boots",
-      "back": "vth_f_azoth_javelin_chimalli",
+      "head": "chn_f_azoth_warden_casque",
+      "torso": "chn_f_azoth_warden_ichca",
+      "gloves": "chn_f_azoth_warden_vambraces",
+      "legs": "chn_f_azoth_warden_breeches",
+      "feet": "chn_f_azoth_warden_boots",
+      "back": "chn_f_azoth_javelin_chimalli",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_azoth_macahuitl_greatsword"
-      }
+      },
+      "godot_native": true
      },
      "heartland_fire_cantor": {
-      "head": "vth_f_cantor_skull_mitre",
-      "torso": "vth_f_cantor_dalmatic",
-      "gloves": "vth_f_cantor_scripture_wraps",
-      "legs": "vth_f_cantor_skirt",
-      "feet": "vth_f_cantor_sandals",
-      "back": "vth_f_cantor_brazier_rack",
-      "beard": null,
-      "region": "heartland"
+      "head": "chn_f_cantor_skull_mitre",
+      "torso": "chn_f_cantor_dalmatic",
+      "gloves": "chn_f_cantor_scripture_wraps",
+      "legs": "chn_f_cantor_skirt",
+      "feet": "chn_f_cantor_sandals",
+      "back": "chn_f_cantor_brazier_rack",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_dhelv_ancestor_censer"
+      },
+      "godot_native": true
      },
      "heartland_sipahi": {
-      "head": "vth_f_sipahi_kettle_helm",
-      "torso": "vth_f_sipahi_ichcahuipilli",
-      "gloves": "vth_f_sipahi_vambraces",
-      "legs": "vth_f_sipahi_breeches",
-      "feet": "vth_f_sipahi_greave_sandals",
-      "back": "vth_f_sipahi_chimalli",
+      "head": "chn_f_sipahi_kettle_helm",
+      "torso": "chn_f_sipahi_ichcahuipilli",
+      "gloves": "chn_f_sipahi_vambraces",
+      "legs": "chn_f_sipahi_breeches",
+      "feet": "chn_f_sipahi_greave_sandals",
+      "back": "chn_f_sipahi_chimalli",
       "region": "heartland",
       "hold": {
        "R": "msh_voth_obsidian_moonblade",
        "L": "msh_voth_eclipse_carapace_shield"
-      }
+      },
+      "godot_native": true
      },
      "voth_canton_citizen": {
-      "head": "vth_f_citizen_fez_kavuk",
-      "torso": "vth_f_citizen_dolama",
-      "gloves": "vth_f_citizen_cuffs",
-      "legs": "vth_f_citizen_salvar",
-      "feet": "vth_f_citizen_yemeni",
-      "back": "vth_f_citizen_satchel",
-      "region": "inner_crater"
+      "head": "chn_f_citizen_fez_kavuk",
+      "torso": "chn_f_citizen_dolama",
+      "gloves": "chn_f_citizen_cuffs",
+      "legs": "chn_f_citizen_salvar",
+      "feet": "chn_f_citizen_yemeni",
+      "back": "chn_f_citizen_satchel",
+      "region": "inner_crater",
+      "hold": {
+       "L": "vth_tamale_maize_wrap"
+      },
+      "godot_native": true
      },
      "almua_port_factor": {
-      "head": "vth_f_almua_mariner_bork",
-      "torso": "vth_f_almua_kaftan",
-      "gloves": "vth_f_almua_rigger_cuffs",
-      "legs": "vth_f_almua_salvar",
-      "feet": "vth_f_almua_harbour_boots",
-      "back": "vth_f_almua_chart_case",
-      "region": "inner_crater"
+      "head": "chn_f_almua_mariner_bork",
+      "torso": "chn_f_almua_kaftan",
+      "gloves": "chn_f_almua_rigger_cuffs",
+      "legs": "chn_f_almua_salvar",
+      "feet": "chn_f_almua_harbour_boots",
+      "back": "chn_f_almua_chart_case",
+      "region": "inner_crater",
+      "hold": {
+       "R": "vth_almua_astrolabe_leadline"
+      },
+      "godot_native": true
      },
      "zeydanin_colonist": {
-      "head": "vth_f_zeydanin_goggle_kavuk",
-      "torso": "vth_f_zeydanin_mantle_entari",
-      "gloves": "vth_f_zeydanin_gauntlets",
-      "legs": "vth_f_zeydanin_salvar",
-      "feet": "vth_f_zeydanin_boots",
-      "back": "vth_f_zeydanin_ranj_pack",
-      "beard": null,
-      "region": "inner_crater"
+      "head": "chn_f_zeydanin_goggle_kavuk",
+      "torso": "chn_f_zeydanin_mantle_entari",
+      "gloves": "chn_f_zeydanin_gauntlets",
+      "legs": "chn_f_zeydanin_salvar",
+      "feet": "chn_f_zeydanin_boots",
+      "back": "chn_f_zeydanin_ranj_pack",
+      "region": "inner_crater",
+      "godot_native": true
      },
      "voth_palace_pasha": {
-      "head": "vth_f_pasha_kavuk",
-      "torso": "vth_f_pasha_kemha_kaftan",
-      "gloves": "vth_f_pasha_ring_cuffs",
-      "legs": "vth_f_pasha_salvar",
-      "feet": "vth_f_pasha_court_boots",
-      "back": "vth_f_pasha_silk_mantle",
+      "head": "chn_f_pasha_kavuk",
+      "torso": "chn_f_pasha_kemha_kaftan",
+      "gloves": "chn_f_pasha_ring_cuffs",
+      "legs": "chn_f_pasha_salvar",
+      "feet": "chn_f_pasha_court_boots",
+      "back": "chn_f_pasha_silk_mantle",
       "region": "inner_crater",
       "hold": {
        "R": "msh_voth_elegant_kilij",
        "L": "msh_voth_elegant_kalkan"
-      }
+      },
+      "godot_native": true
      },
      "caldera_scout": {
-      "head": "vth_f_scout_ash_cowl",
-      "torso": "vth_f_scout_brigandine",
-      "gloves": "vth_f_scout_gloves",
-      "legs": "vth_f_scout_salvar",
-      "feet": "vth_f_scout_boots",
-      "back": "vth_f_scout_quiver_pack",
-      "beard": null,
+      "head": "chn_f_scout_ash_cowl",
+      "torso": "chn_f_scout_brigandine",
+      "gloves": "chn_f_scout_gloves",
+      "legs": "chn_f_scout_salvar",
+      "feet": "chn_f_scout_boots",
+      "back": "chn_f_scout_quiver_pack",
       "region": "inner_crater",
       "hold": {
        "L": "msh_voth_mothwing_bow_arrows"
-      }
+      },
+      "godot_native": true
      },
      "chosen_janissary": {
-      "head": "vth_f_janissary_bork",
-      "torso": "vth_f_janissary_dolama",
-      "gloves": "vth_f_janissary_vambraces",
-      "legs": "vth_f_janissary_salvar",
-      "feet": "vth_f_janissary_boots",
-      "back": "vth_f_janissary_tug_pennon",
+      "head": "chn_f_janissary_bork",
+      "torso": "chn_f_janissary_dolama",
+      "gloves": "chn_f_janissary_vambraces",
+      "legs": "chn_f_janissary_salvar",
+      "feet": "chn_f_janissary_boots",
+      "back": "chn_f_janissary_tug_pennon",
       "region": "temple_core",
       "hold": {
        "R": "msh_voth_janissary_solar_tufek"
-      }
+      },
+      "godot_native": true
      },
      "temple_ordinator": {
-      "head": "vth_f_ordinator_war_mask",
-      "torso": "vth_f_ordinator_cuirass",
-      "gloves": "vth_f_ordinator_gauntlets",
-      "legs": "vth_f_ordinator_tassets",
-      "feet": "vth_f_ordinator_greaves",
-      "back": "vth_f_ordinator_halo_seal",
-      "beard": null,
+      "head": "chn_f_ordinator_war_mask",
+      "torso": "chn_f_ordinator_cuirass",
+      "gloves": "chn_f_ordinator_gauntlets",
+      "legs": "chn_f_ordinator_tassets",
+      "feet": "chn_f_ordinator_greaves",
+      "back": "chn_f_ordinator_halo_seal",
       "region": "temple_core",
       "hold": {
        "R": "msh_voth_solar_mace",
        "L": "msh_voth_golden_third_eye_mask_shield"
-      }
+      },
+      "godot_native": true
      },
      "sun_high_priest": {
-      "head": "vth_f_priest_solar_mitre",
-      "torso": "vth_f_priest_vestment",
-      "gloves": "vth_f_priest_cuffs",
-      "legs": "vth_f_priest_underrobe",
-      "feet": "vth_f_priest_calcei",
-      "back": "vth_f_priest_sun_arch",
-      "region": "temple_core"
+      "head": "chn_f_priest_solar_mitre",
+      "torso": "chn_f_priest_vestment",
+      "gloves": "chn_f_priest_cuffs",
+      "legs": "chn_f_priest_underrobe",
+      "feet": "chn_f_priest_calcei",
+      "back": "chn_f_priest_sun_arch",
+      "region": "temple_core",
+      "hold": {
+       "R": "vth_sacrificial_obsidian_tecpatl"
+      },
+      "godot_native": true
      },
      "grey_penitent": {
-      "head": "vth_f_penitent_hood",
-      "torso": "vth_f_penitent_sackcloth",
-      "gloves": "vth_f_penitent_shackles",
-      "legs": "vth_f_penitent_breeches",
-      "feet": "vth_f_penitent_sandals",
-      "back": "vth_f_penitent_chain_wheel",
-      "beard": null,
-      "region": "temple_core"
-     },
-     "tzintzun_sovereign": {
-      "head": "chn_f_tzintzun_sovereign_mask",
-      "torso": "chn_f_tzintzun_sovereign_regalia",
-      "gloves": "chn_f_tzintzun_sovereign_gauntlets",
-      "legs": "chn_f_tzintzun_sovereign_shalwar",
-      "feet": "chn_f_tzintzun_sovereign_boots",
-      "back": "chn_f_tzintzun_sovereign_cloak",
-      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
-      "hair_colors": [
-       "#141218"
-      ],
-      "beard": null,
-      "type": "important_npc",
+      "head": "chn_f_penitent_hood",
+      "torso": "chn_f_penitent_sackcloth",
+      "gloves": "chn_f_penitent_shackles",
+      "legs": "chn_f_penitent_breeches",
+      "feet": "chn_f_penitent_sandals",
+      "back": "chn_f_penitent_chain_wheel",
       "region": "temple_core",
-      "godot_native": true,
-      "hold": {
-       "R": "tz_scepter",
-       "L": "tz_shield"
-      }
+      "godot_native": true
      },
      "voth_jaguar_claw_cuauhocelotl": {
       "head": "chn_f_jaguar_fang_helm",
@@ -3055,6 +3749,7 @@
       "legs": "chn_f_jaguar_pelt_tassets",
       "feet": "chn_f_jaguar_obsidian_greaves",
       "back": "chn_f_jaguar_sun_banner_pack",
+      "region": "heartland",
       "hold": {
        "R": "msh_voth_jaguar_claw_axe",
        "L": "msh_voth_jaguar_fang_shield"
@@ -3068,6 +3763,7 @@
       "legs": "chn_f_mothwing_damask_breeches",
       "feet": "chn_f_mothwing_gilt_boots",
       "back": "chn_f_mothwing_silken_mantle",
+      "region": "temple_core",
       "hold": {
        "R": "tz_spear",
        "L": "msh_voth_mothwing_aegis"
@@ -3081,6 +3777,7 @@
       "legs": "chn_f_sunstep_stepped_greaves_trews",
       "feet": "chn_f_sunstep_phalanx_sabatons",
       "back": "chn_f_sunstep_solar_pylon_pack",
+      "region": "temple_core",
       "hold": {
        "R": "tz_sword",
        "L": "msh_voth_sunstep_tower_shield"
@@ -3094,6 +3791,7 @@
       "legs": "chn_f_porte_sipahi_shalwar",
       "feet": "chn_f_porte_sipahi_riding_boots",
       "back": "chn_f_porte_sipahi_velvet_cape",
+      "region": "inner_crater",
       "hold": {
        "R": "tz_scimitar",
        "L": "msh_voth_elegant_buckler"
@@ -3107,6 +3805,7 @@
       "legs": "chn_f_rect_janissary_potur",
       "feet": "chn_f_rect_janissary_yemeni_boots",
       "back": "chn_f_rect_janissary_kit_pack",
+      "region": "inner_crater",
       "hold": {
        "R": "tz_axe",
        "L": "msh_voth_elegant_rectangular_shield"
@@ -3120,8 +3819,82 @@
       "legs": "chn_f_kemankes_silk_chalwar",
       "feet": "chn_f_kemankes_soft_boots",
       "back": "chn_f_kemankes_tirkes_quiver",
+      "region": "inner_crater",
       "hold": {
        "L": "msh_voth_elegant_composite_bow"
+      },
+      "godot_native": true
+     },
+     "temora_clove_factor": {
+      "head": "chn_f_temora_spice_kavuk",
+      "torso": "chn_f_temora_clove_kaftan",
+      "gloves": "chn_f_temora_factor_cuffs",
+      "legs": "chn_f_temora_murex_salvar",
+      "feet": "chn_f_temora_upturned_yemeni",
+      "back": "chn_f_temora_clove_bale_pack",
+      "region": "spice_captaincy",
+      "hold": {
+       "L": "vth_spiced_xocolatl_gourd"
+      },
+      "godot_native": true
+     },
+     "voth_bireme_trierarch": {
+      "head": "chn_f_trierarch_naval_chichak",
+      "torso": "chn_f_trierarch_marine_cuirass",
+      "gloves": "chn_f_trierarch_boarding_vambraces",
+      "legs": "chn_f_trierarch_deck_salvar",
+      "feet": "chn_f_trierarch_deck_boots",
+      "back": "chn_f_trierarch_pennon_cape",
+      "region": "inner_crater",
+      "hold": {
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_bireme_boarding_grapnel"
+      },
+      "godot_native": true
+     },
+     "silt_strider_caravan_driver": {
+      "head": "chn_f_strider_goggle_turban",
+      "torso": "chn_f_strider_dust_mantle",
+      "gloves": "chn_f_strider_rein_gauntlets",
+      "legs": "chn_f_strider_caravan_salvar",
+      "feet": "chn_f_strider_stirrup_boots",
+      "back": "chn_f_strider_lantern_pack",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_strider_goad_hook"
+      },
+      "godot_native": true
+     },
+     "driyan_shumari_scribe": {
+      "head": "chn_f_scribe_bilingual_kafesi",
+      "torso": "chn_f_scribe_kaunakes_robe",
+      "gloves": "chn_f_scribe_ink_cuffs",
+      "legs": "chn_f_scribe_pleated_salvar",
+      "feet": "chn_f_scribe_archivist_yemeni",
+      "back": "chn_f_scribe_tablet_satchel",
+      "region": "heartland",
+      "hold": {
+       "R": "vth_shumari_clay_ledger_stylus"
+      },
+      "godot_native": true
+     },
+     "tzintzun_sovereign": {
+      "head": "chn_f_tzintzun_sovereign_mask",
+      "torso": "chn_f_tzintzun_sovereign_regalia",
+      "gloves": "chn_f_tzintzun_sovereign_gauntlets",
+      "legs": "chn_f_tzintzun_sovereign_shalwar",
+      "feet": "chn_f_tzintzun_sovereign_boots",
+      "back": "chn_f_tzintzun_sovereign_cloak",
+      "region": "temple_core",
+      "type": "important_npc",
+      "hair": "hair_meso_11_tzintzun_ringed_ponytail",
+      "hair_colors": [
+       "#141218"
+      ],
+      "beard": null,
+      "hold": {
+       "R": "tz_scepter",
+       "L": "tz_shield"
       },
       "godot_native": true
      },
@@ -3132,6 +3905,8 @@
       "legs": "chn_f_decadent_hieroglyph_skirt",
       "feet": "chn_f_decadent_temple_sandals",
       "back": "chn_f_decadent_silk_train",
+      "region": "temple_core",
+      "type": "important_npc",
       "skin": [
        "#7c838f"
       ],
@@ -3148,12 +3923,11 @@
        "chin-width-decr-incr": 0.48,
        "chin-prominent-decr-incr": 0.4
       },
-      "type": "important_npc",
-      "region": "temple_core",
-      "godot_native": true,
       "hold": {
-       "R": "msh_voth_elegant_kilij"
-      }
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_spiced_xocolatl_gourd"
+      },
+      "godot_native": true
      },
      "tzintzun_nephew_brutal": {
       "head": "chn_f_brutal_scar_tattoos",
@@ -3162,6 +3936,8 @@
       "legs": "chn_f_brutal_lame_tattered_kilt",
       "feet": "chn_f_brutal_shin_wraps",
       "back": "chn_f_brutal_back_vest_tattoos",
+      "region": "temple_core",
+      "type": "important_npc",
       "skin": [
        "#353847"
       ],
@@ -3177,12 +3953,69 @@
        "eyebrows-angle-down-up": -0.55,
        "measure-neck-circ-decr-incr": 0.5
       },
-      "type": "important_npc",
-      "region": "temple_core",
-      "godot_native": true,
       "hold": {
        "R": "msh_voth_jaguar_claw_axe"
-      }
+      },
+      "godot_native": true
+     },
+     "hero_high_hierophant_of_shim": {
+      "head": "chn_f_hero_shim_pontiff_mitre",
+      "torso": "chn_f_hero_shim_hierophant_vestment",
+      "gloves": "chn_f_hero_shim_sacrificial_gauntlets",
+      "legs": "chn_f_hero_shim_liturgical_skirt",
+      "feet": "chn_f_hero_shim_gilt_calcei",
+      "back": "chn_f_hero_shim_eclipse_mantle",
+      "region": "temple_core",
+      "type": "hero",
+      "hold": {
+       "R": "vth_sacrificial_obsidian_tecpatl",
+       "L": "vth_dhelv_ancestor_censer"
+      },
+      "godot_native": true
+     },
+     "hero_grand_ordinator_malakor": {
+      "head": "chn_f_hero_malakor_grand_mask",
+      "torso": "chn_f_hero_malakor_inquisitor_panoply",
+      "gloves": "chn_f_hero_malakor_gilt_gauntlets",
+      "legs": "chn_f_hero_malakor_plated_tassets",
+      "feet": "chn_f_hero_malakor_winged_sabatons",
+      "back": "chn_f_hero_malakor_solar_mantle",
+      "region": "temple_core",
+      "type": "hero",
+      "hold": {
+       "R": "msh_voth_solar_mace",
+       "L": "msh_voth_golden_third_eye_mask_shield"
+      },
+      "godot_native": true
+     },
+     "hero_admiral_of_almua": {
+      "head": "chn_f_hero_admiral_kapudan_kavuk",
+      "torso": "chn_f_hero_admiral_arsenal_kaftan",
+      "gloves": "chn_f_hero_admiral_bazuband",
+      "legs": "chn_f_hero_admiral_murex_salvar",
+      "feet": "chn_f_hero_admiral_quarterdeck_boots",
+      "back": "chn_f_hero_admiral_kapudan_cloak",
+      "region": "inner_crater",
+      "type": "hero",
+      "hold": {
+       "R": "msh_voth_elegant_kilij",
+       "L": "vth_almua_astrolabe_leadline"
+      },
+      "godot_native": true
+     },
+     "pc_disgraced_ordinator_exile": {
+      "head": "chn_f_pc_exile_scarred_mask",
+      "torso": "chn_f_pc_exile_ash_cuirass",
+      "gloves": "chn_f_pc_exile_bound_vambraces",
+      "legs": "chn_f_pc_exile_road_salvar",
+      "feet": "chn_f_pc_exile_ash_greaves",
+      "back": "chn_f_pc_exile_weathered_mantle",
+      "region": "heartland",
+      "type": "pc",
+      "hold": {
+       "R": "msh_voth_sun_eater_glaive"
+      },
+      "godot_native": true
      }
     }
    },
@@ -9158,6 +9991,455 @@
       "hold": {
        "R": "msh_hayrant_makiri_sword",
        "L": "msh_hayrant_cyber_tate"
+      }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
+   "id": "hazmat_and_trades",
+   "name": "Hazmat Delvers, Cryo-Sleepers & Civic Trades",
+   "note": "Cross-cutting environmental survival gear, vault sleepers, and universal settlement trades: 0.48-atm hypobaric pass rebreathers, Valley Faraday/lead-glass delvers, pH-2.5 fumarole acid suits, Blade biogel-quarantine plague physicians, Tethis 12-bolt copper hard-hat divers, thawed cryo-vault sleepers, and seven universal civic trade overlays (blacksmith, butcher-tanner, baker-brewer, innkeeper, stevedore, chirurgeon, and ossuary undertaker).",
+   "ancestry": {
+    "african": [
+     0.15,
+     0.45
+    ],
+    "asian": [
+     0.2,
+     0.55
+    ],
+    "caucasian": [
+     0.15,
+     0.45
+    ]
+   },
+   "skin": [
+    "#dfb795",
+    "#c2926e",
+    "#986b4d",
+    "#6d4b37"
+   ],
+   "hair": [
+    "#16120e",
+    "#2b1e16",
+    "#4a3322",
+    "#6e4e32"
+   ],
+   "eyes": [
+    "#322015",
+    "#523822",
+    "#44585c",
+    "#5a6342"
+   ],
+   "grey": 0.5,
+   "beard": 0.4,
+   "styles": {
+    "male": [
+     "short02",
+     "short01",
+     "cortu_short_messy_hair",
+     "Low_Fade",
+     "Short_Hair_B",
+     "ponytail01"
+    ],
+    "female": [
+     "bob02",
+     "rehmanpolanski_hair_bun_brown",
+     "ponytail01",
+     "braid01",
+     "short03",
+     "toigo_blunt_bob_with_bangs"
+    ]
+   },
+   "tiers": [
+    [
+     "hypobaric_pass_rebreather",
+     0.06
+    ],
+    [
+     "valley_rad_delver",
+     0.07
+    ],
+    [
+     "fumarole_acid_suit",
+     0.06
+    ],
+    [
+     "blade_plague_doctor",
+     0.06
+    ],
+    [
+     "copper_hardhat_diver",
+     0.06
+    ],
+    [
+     "cryo_vault_sleeper",
+     0.05
+    ],
+    [
+     "tattered_stasis_survivor",
+     0.06
+    ],
+    [
+     "town_blacksmith",
+     0.1
+    ],
+    [
+     "butcher_tanner",
+     0.08
+    ],
+    [
+     "guild_baker_brewer",
+     0.09
+    ],
+    [
+     "tavern_innkeeper",
+     0.09
+    ],
+    [
+     "harbour_stevedore",
+     0.09
+    ],
+    [
+     "town_chirurgeon",
+     0.07
+    ],
+    [
+     "ossuary_undertaker",
+     0.06
+    ]
+   ],
+   "tier_labels": {
+    "hypobaric_pass_rebreather": "High-Pass Hypobaric Bellows-Rebreather Suit",
+    "valley_rad_delver": "Valley Faraday & Lead-Glass Anomaly Delver",
+    "fumarole_acid_suit": "Fumarole pH 2.5 Acid-Rain Oilskin Suit",
+    "blade_plague_doctor": "Blade Biogel-Quarantine Plague Physician",
+    "copper_hardhat_diver": "Tethis 12-Bolt Copper Hard-Hat Salvage Diver",
+    "cryo_vault_sleeper": "Newly Thawed Cryo-Vault Stasis Sleeper",
+    "tattered_stasis_survivor": "Foil-Wrapped Tattered Stasis Survivor",
+    "town_blacksmith": "Scorched-Apron Town Blacksmith & Farrier",
+    "butcher_tanner": "Slaughterhouse Butcher & Lime-Pit Tanner",
+    "guild_baker_brewer": "Flour-Dusted Guild Baker & Malt Brewer",
+    "tavern_innkeeper": "Caravanserai Publican & Tavern Innkeeper",
+    "harbour_stevedore": "Quayside Bale-Hook Harbour Stevedore",
+    "town_chirurgeon": "Civic Barber-Chirurgeon & Apothecary",
+    "ossuary_undertaker": "Catacomb Ossuary Undertaker & Sexton"
+   },
+   "outfits": {
+    "male": {
+     "hypobaric_pass_rebreather": {
+      "head": "hzm_m_hypobaric_rebreather_helm",
+      "torso": "hzm_m_hypobaric_parka",
+      "gloves": "hzm_m_hypobaric_gauntlets",
+      "legs": "hzm_m_hypobaric_trousers",
+      "feet": "hzm_m_hypobaric_crampon_boots",
+      "back": "hzm_m_hypobaric_bellows_pack",
+      "beard": null,
+      "hold": {
+       "R": "msh_hazmat_quarantine_flare_pistol"
+      }
+     },
+     "valley_rad_delver": {
+      "head": "hzm_m_rad_delver_hood",
+      "torso": "hzm_m_rad_faraday_smock",
+      "gloves": "hzm_m_rad_lead_gloves",
+      "legs": "hzm_m_rad_lead_trousers",
+      "feet": "hzm_m_rad_vault_boots",
+      "back": "hzm_m_rad_geiger_pack",
+      "beard": null,
+      "hold": {
+       "R": "car_bore_diver_lamp_hook"
+      }
+     },
+     "fumarole_acid_suit": {
+      "head": "hzm_m_acid_fumarole_hood",
+      "torso": "hzm_m_acid_oilskin_coat",
+      "gloves": "hzm_m_acid_rubber_gloves",
+      "legs": "hzm_m_acid_oilskin_waders",
+      "feet": "hzm_m_acid_wader_boots",
+      "back": "hzm_m_acid_lime_scrubber",
+      "beard": null,
+      "hold": {
+       "R": "siphon_flensing_spade",
+       "L": "siphon_machine_wax_ingot"
+      }
+     },
+     "blade_plague_doctor": {
+      "head": "hzm_m_plague_beak_hat",
+      "torso": "hzm_m_plague_waxed_greatcoat",
+      "gloves": "hzm_m_plague_wax_gauntlets",
+      "legs": "hzm_m_plague_wax_breeches",
+      "feet": "hzm_m_plague_buckle_boots",
+      "back": "hzm_m_plague_censer_rig",
+      "beard": null,
+      "hold": {
+       "R": "msh_hazmat_cauterizing_fumarole_lance"
+      }
+     },
+     "copper_hardhat_diver": {
+      "head": "hzm_m_copper_diver_helmet",
+      "torso": "hzm_m_copper_diver_dress",
+      "gloves": "hzm_m_copper_diver_gloves",
+      "legs": "hzm_m_copper_diver_trousers",
+      "feet": "hzm_m_copper_diver_leadboots",
+      "back": "hzm_m_copper_diver_airtanks",
+      "beard": null,
+      "hold": {
+       "R": "car_bore_diver_lamp_hook"
+      }
+     },
+     "cryo_vault_sleeper": {
+      "head": "hzm_m_cryo_telemetry_band",
+      "torso": "hzm_m_cryo_stasis_top",
+      "gloves": "hzm_m_cryo_biometric_cuffs",
+      "legs": "hzm_m_cryo_stasis_leggings",
+      "feet": "hzm_m_cryo_pod_slippers",
+      "back": "hzm_m_cryo_umbilical_port"
+     },
+     "tattered_stasis_survivor": {
+      "head": "hzm_m_survivor_bandage_band",
+      "torso": "hzm_m_survivor_mylar_wrap",
+      "gloves": "hzm_m_survivor_tape_wraps",
+      "legs": "hzm_m_survivor_patched_pants",
+      "feet": "hzm_m_survivor_lashed_boots",
+      "back": "hzm_m_survivor_ration_roll"
+     },
+     "town_blacksmith": {
+      "head": "hzm_m_smith_spark_goggles",
+      "torso": "hzm_m_smith_pigskin_apron",
+      "gloves": "hzm_m_smith_forge_gauntlets",
+      "legs": "hzm_m_smith_soot_trousers",
+      "feet": "hzm_m_smith_iron_boots",
+      "back": "hzm_m_smith_bellows_rack",
+      "hold": {
+       "R": "ard_bellfounder_crucible"
+      }
+     },
+     "butcher_tanner": {
+      "head": "hzm_m_butcher_linen_cap",
+      "torso": "hzm_m_butcher_lime_apron",
+      "gloves": "hzm_m_butcher_alum_bracers",
+      "legs": "hzm_m_butcher_oiled_trousers",
+      "feet": "hzm_m_butcher_pit_clogs",
+      "back": "hzm_m_butcher_hide_frame",
+      "hold": {
+       "R": "siphon_flensing_spade"
+      }
+     },
+     "guild_baker_brewer": {
+      "head": "hzm_m_baker_linen_toque",
+      "torso": "hzm_m_baker_flour_smock",
+      "gloves": "hzm_m_baker_oven_mitts",
+      "legs": "hzm_m_baker_oat_trousers",
+      "feet": "hzm_m_baker_work_shoes",
+      "back": "hzm_m_baker_grain_keg",
+      "hold": {
+       "R": "ard_excise_valinch_thief",
+       "L": "ard_frostoat_bannock_cheese"
+      }
+     },
+     "tavern_innkeeper": {
+      "head": "hzm_m_innkeeper_felt_cap",
+      "torso": "hzm_m_innkeeper_vest_apron",
+      "gloves": "hzm_m_innkeeper_cuff_garters",
+      "legs": "hzm_m_innkeeper_breeches",
+      "feet": "hzm_m_innkeeper_buckle_shoes",
+      "back": "hzm_m_innkeeper_tap_cask",
+      "hold": {
+       "R": "ard_bronze_whisky_quaich",
+       "L": "ard_cooper_croze_and_hoop"
+      }
+     },
+     "harbour_stevedore": {
+      "head": "hzm_m_stevedore_bandana",
+      "torso": "hzm_m_stevedore_yoke_vest",
+      "gloves": "hzm_m_stevedore_cord_wraps",
+      "legs": "hzm_m_stevedore_abaca_slops",
+      "feet": "hzm_m_stevedore_rope_sandals",
+      "back": "hzm_m_stevedore_crate_frame",
+      "hold": {
+       "R": "ard_drover_pike_goad",
+       "L": "dasri_halite_slab"
+      }
+     },
+     "town_chirurgeon": {
+      "head": "hzm_m_chirurgeon_mirror_coif",
+      "torso": "hzm_m_chirurgeon_clinical_smock",
+      "gloves": "hzm_m_chirurgeon_lancet_gloves",
+      "legs": "hzm_m_chirurgeon_slate_trousers",
+      "feet": "hzm_m_chirurgeon_ward_boots",
+      "back": "hzm_m_chirurgeon_apothecary_chest",
+      "hold": {
+       "R": "jj_emerald_collimator_loupe",
+       "L": "car_lung_salt_chunk"
+      }
+     },
+     "ossuary_undertaker": {
+      "head": "hzm_m_undertaker_mourning_hood",
+      "torso": "hzm_m_undertaker_cassock",
+      "gloves": "hzm_m_undertaker_lime_gloves",
+      "legs": "hzm_m_undertaker_wool_trousers",
+      "feet": "hzm_m_undertaker_grave_boots",
+      "back": "hzm_m_undertaker_lantern_rig",
+      "hold": {
+       "R": "ard_peat_flachter_spade"
+      }
+     }
+    },
+    "female": {
+     "hypobaric_pass_rebreather": {
+      "head": "hzm_f_hypobaric_rebreather_helm",
+      "torso": "hzm_f_hypobaric_parka",
+      "gloves": "hzm_f_hypobaric_gauntlets",
+      "legs": "hzm_f_hypobaric_trousers",
+      "feet": "hzm_f_hypobaric_crampon_boots",
+      "back": "hzm_f_hypobaric_bellows_pack",
+      "hold": {
+       "R": "msh_hazmat_quarantine_flare_pistol"
+      }
+     },
+     "valley_rad_delver": {
+      "head": "hzm_f_rad_delver_hood",
+      "torso": "hzm_f_rad_faraday_smock",
+      "gloves": "hzm_f_rad_lead_gloves",
+      "legs": "hzm_f_rad_lead_trousers",
+      "feet": "hzm_f_rad_vault_boots",
+      "back": "hzm_f_rad_geiger_pack",
+      "hold": {
+       "R": "car_bore_diver_lamp_hook"
+      }
+     },
+     "fumarole_acid_suit": {
+      "head": "hzm_f_acid_fumarole_hood",
+      "torso": "hzm_f_acid_oilskin_coat",
+      "gloves": "hzm_f_acid_rubber_gloves",
+      "legs": "hzm_f_acid_oilskin_waders",
+      "feet": "hzm_f_acid_wader_boots",
+      "back": "hzm_f_acid_lime_scrubber",
+      "hold": {
+       "R": "siphon_flensing_spade",
+       "L": "siphon_machine_wax_ingot"
+      }
+     },
+     "blade_plague_doctor": {
+      "head": "hzm_f_plague_beak_hat",
+      "torso": "hzm_f_plague_waxed_greatcoat",
+      "gloves": "hzm_f_plague_wax_gauntlets",
+      "legs": "hzm_f_plague_wax_breeches",
+      "feet": "hzm_f_plague_buckle_boots",
+      "back": "hzm_f_plague_censer_rig",
+      "hold": {
+       "R": "msh_hazmat_cauterizing_fumarole_lance"
+      }
+     },
+     "copper_hardhat_diver": {
+      "head": "hzm_f_copper_diver_helmet",
+      "torso": "hzm_f_copper_diver_dress",
+      "gloves": "hzm_f_copper_diver_gloves",
+      "legs": "hzm_f_copper_diver_trousers",
+      "feet": "hzm_f_copper_diver_leadboots",
+      "back": "hzm_f_copper_diver_airtanks",
+      "hold": {
+       "R": "car_bore_diver_lamp_hook"
+      }
+     },
+     "cryo_vault_sleeper": {
+      "head": "hzm_f_cryo_telemetry_band",
+      "torso": "hzm_f_cryo_stasis_top",
+      "gloves": "hzm_f_cryo_biometric_cuffs",
+      "legs": "hzm_f_cryo_stasis_leggings",
+      "feet": "hzm_f_cryo_pod_slippers",
+      "back": "hzm_f_cryo_umbilical_port"
+     },
+     "tattered_stasis_survivor": {
+      "head": "hzm_f_survivor_bandage_band",
+      "torso": "hzm_f_survivor_mylar_wrap",
+      "gloves": "hzm_f_survivor_tape_wraps",
+      "legs": "hzm_f_survivor_patched_pants",
+      "feet": "hzm_f_survivor_lashed_boots",
+      "back": "hzm_f_survivor_ration_roll"
+     },
+     "town_blacksmith": {
+      "head": "hzm_f_smith_spark_goggles",
+      "torso": "hzm_f_smith_pigskin_apron",
+      "gloves": "hzm_f_smith_forge_gauntlets",
+      "legs": "hzm_f_smith_soot_trousers",
+      "feet": "hzm_f_smith_iron_boots",
+      "back": "hzm_f_smith_bellows_rack",
+      "hold": {
+       "R": "ard_bellfounder_crucible"
+      }
+     },
+     "butcher_tanner": {
+      "head": "hzm_f_butcher_linen_cap",
+      "torso": "hzm_f_butcher_lime_apron",
+      "gloves": "hzm_f_butcher_alum_bracers",
+      "legs": "hzm_f_butcher_oiled_trousers",
+      "feet": "hzm_f_butcher_pit_clogs",
+      "back": "hzm_f_butcher_hide_frame",
+      "hold": {
+       "R": "siphon_flensing_spade"
+      }
+     },
+     "guild_baker_brewer": {
+      "head": "hzm_f_baker_linen_toque",
+      "torso": "hzm_f_baker_flour_smock",
+      "gloves": "hzm_f_baker_oven_mitts",
+      "legs": "hzm_f_baker_oat_trousers",
+      "feet": "hzm_f_baker_work_shoes",
+      "back": "hzm_f_baker_grain_keg",
+      "hold": {
+       "R": "ard_excise_valinch_thief",
+       "L": "ard_frostoat_bannock_cheese"
+      }
+     },
+     "tavern_innkeeper": {
+      "head": "hzm_f_innkeeper_felt_cap",
+      "torso": "hzm_f_innkeeper_vest_apron",
+      "gloves": "hzm_f_innkeeper_cuff_garters",
+      "legs": "hzm_f_innkeeper_breeches",
+      "feet": "hzm_f_innkeeper_buckle_shoes",
+      "back": "hzm_f_innkeeper_tap_cask",
+      "hold": {
+       "R": "ard_bronze_whisky_quaich",
+       "L": "ard_cooper_croze_and_hoop"
+      }
+     },
+     "harbour_stevedore": {
+      "head": "hzm_f_stevedore_bandana",
+      "torso": "hzm_f_stevedore_yoke_vest",
+      "gloves": "hzm_f_stevedore_cord_wraps",
+      "legs": "hzm_f_stevedore_abaca_slops",
+      "feet": "hzm_f_stevedore_rope_sandals",
+      "back": "hzm_f_stevedore_crate_frame",
+      "hold": {
+       "R": "ard_drover_pike_goad",
+       "L": "dasri_halite_slab"
+      }
+     },
+     "town_chirurgeon": {
+      "head": "hzm_f_chirurgeon_mirror_coif",
+      "torso": "hzm_f_chirurgeon_clinical_smock",
+      "gloves": "hzm_f_chirurgeon_lancet_gloves",
+      "legs": "hzm_f_chirurgeon_slate_trousers",
+      "feet": "hzm_f_chirurgeon_ward_boots",
+      "back": "hzm_f_chirurgeon_apothecary_chest",
+      "hold": {
+       "R": "jj_emerald_collimator_loupe",
+       "L": "car_lung_salt_chunk"
+      }
+     },
+     "ossuary_undertaker": {
+      "head": "hzm_f_undertaker_mourning_hood",
+      "torso": "hzm_f_undertaker_cassock",
+      "gloves": "hzm_f_undertaker_lime_gloves",
+      "legs": "hzm_f_undertaker_wool_trousers",
+      "feet": "hzm_f_undertaker_grave_boots",
+      "back": "hzm_f_undertaker_lantern_rig",
+      "hold": {
+       "R": "ard_peat_flachter_spade"
       }
      }
     }
@@ -23520,8 +24802,8 @@
   },
   {
    "id": "voth_arcologies",
-   "name": "Drum & Torus \u00b7 Twin Arcologies & Auxiliaries",
-   "note": "Subject arcology chiefdoms of Drum (Vinvolk) & Torus (Rinkvolk) plus Vothic Crown Auxiliaries (settlements/drum/PLAN.md, settlements/torus/PLAN.md, LORE.md \u00a76.12): 12 symmetric M+F tiers combining the 7 core arcology/auxiliary tiers (`arc_*`) with 5 Godot-native v2 1K PBR tiers (`van_*`: Drum barrel-shield brawlers, Under-Drum louver salvage brokers, Torus canopy graft-tenders, Sky-Gate Ordinator bastion guards, and Het\u0101nini Crown-Auxiliary boarding captains).",
+   "name": "Drum & Torus \u00b7 Twin Arcologies, Agropolitans & Crown Auxiliaries",
+   "note": "100% Godot-native v2 1K PBR umbrella roster uniting Drum (Vinvolk, `drm_*`), Torus (Rinkvolk, `trs_*`), free semi-nomadic Agropolis ruin scrap-factors (`van_*`), and Vothic Crown Auxiliaries (`Het\u0101nini` Islander marines/captains/Exiled King & `Sinsun` Scyvoi frontier outriders, plus `npc_voth_assassin`; zero legacy `arc_*` v1 items).",
    "ancestry": {
     "african": [
      0.15,
@@ -23589,51 +24871,71 @@
    "tiers": [
     [
      "drum_fin_rigger",
-     0.13
+     0.1
     ],
     [
-     "torus_ring_terracer",
-     0.14
-    ],
-    [
-     "arcology_client_chief",
-     0.05
-    ],
-    [
-     "scrap_vothic_militia",
-     0.11
-    ],
-    [
-     "scrap_vothic_enforcer",
-     0.08
-    ],
-    [
-     "aux_islander_marine",
+     "drum_mushroom_vault_grower",
      0.07
-    ],
-    [
-     "aux_scyvoi_outrider",
-     0.07
-    ],
-    [
-     "drum_barrel_shield_brawler",
-     0.09
     ],
     [
      "under_drum_salvage_broker",
+     0.06
+    ],
+    [
+     "scrap_vothic_militia",
+     0.09
+    ],
+    [
+     "drum_barrel_shield_brawler",
      0.07
     ],
     [
-     "torus_canopy_graft_tender",
-     0.08
+     "scrap_vothic_enforcer",
+     0.07
     ],
     [
      "drum_ordinator_bastion_guard",
      0.06
     ],
     [
-     "aux_hetanini_boarding_captain",
+     "arcology_client_chief",
+     0.04
+    ],
+    [
+     "torus_ring_terracer",
+     0.1
+    ],
+    [
+     "torus_canopy_graft_tender",
+     0.07
+    ],
+    [
+     "torus_granary_watchman",
+     0.06
+    ],
+    [
+     "torus_wild_ring_shaman",
+     0.04
+    ],
+    [
+     "agropolitan_scrap_factor",
      0.05
+    ],
+    [
+     "aux_islander_marine",
+     0.04
+    ],
+    [
+     "aux_hetanini_boarding_captain",
+     0.04
+    ],
+    [
+     "aux_scyvoi_outrider",
+     0.04
+    ],
+    [
+     "hero_exiled_king_of_hetanini",
+     0.0
     ],
     [
      "npc_voth_assassin",
@@ -23641,165 +24943,203 @@
     ]
    ],
    "tier_labels": {
-    "drum_fin_rigger": "Drum (Vinvolk) Sky-Gate Hoistman & Concrete-Fin Rigger",
-    "torus_ring_terracer": "Torus (Rinkvolk) Forest-Ring Orchardist & Granary Miller",
-    "arcology_client_chief": "Dr\u00efm / Tors Court-Hall Client Chief",
-    "scrap_vothic_militia": "Drum / Torus Tyre-Rampart \"Scrap-Ordinator\" Watch",
-    "scrap_vothic_enforcer": "Dr\u00efm Chief's Sky-Gate Heavy Shock-Guard",
-    "aux_islander_marine": "Islander Auxiliary (Het\u0101nini / Almua Bireme Marine)",
-    "aux_scyvoi_outrider": "Scyvoi Auxiliary (Drum Frontier Paid Nomad Levy)",
-    "drum_barrel_shield_brawler": "Dr\u00efm Oil-Drum Shield Brawler & Rail-Sword Shock-Fighter",
-    "under_drum_salvage_broker": "Under-Drum Court Salvage Broker & Louver Factor",
-    "torus_canopy_graft_tender": "Torus Upper-Ring Canopy Graft-Tender & Shrine Arborist",
-    "drum_ordinator_bastion_guard": "Dr\u00efm Sky-Gate Bastion Guard & Calcined-Mask Warden",
+    "drum_fin_rigger": "Dr\u00efm (Vinvolk) L01\u2013L09 Radial-Fin Cable Rigger",
+    "drum_mushroom_vault_grower": "Dr\u00efm L02\u201303 Dark-Vault Alecap Fungal Tender",
+    "under_drum_salvage_broker": "Under-Drum Salvage Bourse Factor & Louver Appraiser",
+    "scrap_vothic_militia": "Dr\u00efm Cut-Tyre Ichcahuipilli & Scrap-B\u00f6rk Rampart Levy",
+    "drum_barrel_shield_brawler": "Dr\u00efm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
+    "scrap_vothic_enforcer": "Dr\u00efm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
+    "drum_ordinator_bastion_guard": "Dr\u00efm Scrap-Ordinator Steel-Visor & Bl\u00eftrit Bastion Guard",
+    "arcology_client_chief": "Dr\u00efm Court-Hall Collaborating Client Chief",
+    "torus_ring_terracer": "Tors (Rinkvolk) Torus-0 Crop-Terrace Cultivator",
+    "torus_canopy_graft_tender": "Tors Torus-1 Canopy Orchardist & Ruby-Vine Graft-Tender",
+    "torus_granary_watchman": "Tors White-Polymer & Seasoned Ash-Slat Granary Watchman",
+    "torus_wild_ring_shaman": "Tors Torus-2 Wild-Forest Shrine-Keeper & Lantern-Prism Seer",
+    "agropolitan_scrap_factor": "Agropolis Free Ruin-Tribe Caravan Scrap-Factor",
+    "aux_islander_marine": "Het\u0101nini Crown-Auxiliary Bireme Marine",
     "aux_hetanini_boarding_captain": "Het\u0101nini Crown-Auxiliary Bireme Boarding Captain",
+    "aux_scyvoi_outrider": "Sinsun Scyvoi Frontier Crown-Auxiliary Outrider",
+    "hero_exiled_king_of_hetanini": "King Tane-Maru \u00b7 Exiled Sovereign of Het\u0101nini in Voth's Pay (Hero)",
     "npc_voth_assassin": "Voth Assassin \u00b7 Arcology Veil-Blade Stalker (NPC)"
    },
    "outfits": {
     "male": {
      "drum_fin_rigger": {
-      "head": "arc_m_rigger_bumpcap",
-      "torso": "arc_m_rigger_jerkin",
-      "gloves": "arc_m_rigger_mitts",
-      "legs": "arc_m_rigger_trousers",
-      "feet": "arc_m_rigger_boots",
-      "back": "arc_m_rigger_cable_rig",
-      "region": "arcology_civilian",
+      "head": "drm_m_rigger_bumpcap",
+      "torso": "drm_m_rigger_jerkin",
+      "gloves": "drm_m_rigger_mitts",
+      "legs": "drm_m_rigger_trousers",
+      "feet": "drm_m_rigger_boots",
+      "back": "drm_m_rigger_cable_rig",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_signpost_staff"
       }
      },
-     "torus_ring_terracer": {
-      "head": "arc_m_terracer_sunhat",
-      "torso": "arc_m_terracer_tunic",
-      "gloves": "arc_m_terracer_wraps",
-      "legs": "arc_m_terracer_breeches",
-      "feet": "arc_m_terracer_clogs",
-      "back": "arc_m_terracer_basket",
-      "region": "arcology_civilian",
+     "drum_mushroom_vault_grower": {
+      "head": "drm_m_grower_lamp_hood",
+      "torso": "drm_m_grower_tally_smock",
+      "gloves": "drm_m_grower_wraps",
+      "legs": "drm_m_grower_breeches",
+      "feet": "drm_m_grower_clogs",
+      "back": "drm_m_grower_spore_creel",
+      "region": "drum",
       "hold": {
-       "R": "msh_voth_torus_leafspring_arbalest"
+       "R": "arc_drum_roasted_alecap_skewer"
       }
      },
-     "arcology_client_chief": {
-      "head": "arc_m_chief_circlet",
-      "torso": "arc_m_chief_coat",
-      "gloves": "arc_m_chief_bracers",
-      "legs": "arc_m_chief_breeches",
-      "feet": "arc_m_chief_boots",
-      "back": "arc_m_chief_louver_mantle",
-      "region": "arcology_civilian",
+     "under_drum_salvage_broker": {
+      "head": "drm_m_broker_visor_cap",
+      "torso": "drm_m_broker_dolama",
+      "gloves": "drm_m_broker_gloves",
+      "legs": "drm_m_broker_trousers",
+      "feet": "drm_m_broker_boots",
+      "back": "drm_m_broker_sample_case",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_curved_blade",
-       "L": "msh_voth_drum_hubcap_shield"
+       "L": "msh_voth_drum_panel_shield"
       }
      },
      "scrap_vothic_militia": {
-      "head": "arc_m_scrap_ordinator_helm",
-      "torso": "arc_m_scrap_ichca_vest",
-      "gloves": "arc_m_scrap_bracers",
-      "legs": "arc_m_scrap_leathers",
-      "feet": "arc_m_scrap_boots",
-      "back": "arc_m_scrap_chimalli",
+      "head": "drm_m_militia_bork_helm",
+      "torso": "drm_m_militia_tyre_ichca",
+      "gloves": "drm_m_militia_bracers",
+      "legs": "drm_m_militia_leathers",
+      "feet": "drm_m_militia_boots",
+      "back": "drm_m_militia_chimalli",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_boiler_blunderbuss"
       }
      },
-     "scrap_vothic_enforcer": {
-      "head": "arc_m_scrap_bork_helm",
-      "torso": "arc_m_scrap_enforcer_harness",
-      "gloves": "arc_m_scrap_gauntlets",
-      "legs": "arc_m_scrap_tasset_breeches",
-      "feet": "arc_m_scrap_shin_boots",
-      "back": "arc_m_scrap_banner_rig",
-      "beard": null,
-      "region": "scrap_vothic",
-      "hold": {
-       "R": "msh_voth_drum_rivet_flail_maul",
-       "L": "msh_voth_drum_tower_panel_shield"
-      }
-     },
-     "aux_islander_marine": {
-      "head": "arc_m_islander_casque",
-      "torso": "arc_m_islander_corslet",
-      "gloves": "arc_m_islander_wristguards",
-      "legs": "arc_m_islander_malo_kilt",
-      "feet": "arc_m_islander_sandals",
-      "back": "arc_m_islander_hook_quiver",
-      "region": "crown_auxiliary",
-      "hold": {
-       "R": "msh_isl_tebutebu_sword",
-       "L": "msh_isl_kapkap_shield"
-      }
-     },
-     "aux_scyvoi_outrider": {
-      "head": "arc_m_scyvoi_malakhai",
-      "torso": "arc_m_scyvoi_lamellar",
-      "gloves": "arc_m_scyvoi_bracers",
-      "legs": "arc_m_scyvoi_trousers",
-      "feet": "arc_m_scyvoi_boots",
-      "back": "arc_m_scyvoi_gorytos",
-      "region": "crown_auxiliary",
-      "hold": {
-       "R": "msh_scyvoi_fire_lance_hook",
-       "L": "msh_scyvoi_round_shield"
-      }
-     },
      "drum_barrel_shield_brawler": {
-      "head": "van_m_brawler_drum_helm",
-      "torso": "van_m_brawler_barrel_harness",
-      "gloves": "van_m_brawler_gauntlets",
-      "legs": "van_m_brawler_breeches",
-      "feet": "van_m_brawler_boots",
-      "back": "van_m_brawler_trophy_rack",
+      "head": "drm_m_brawler_drum_helm",
+      "torso": "drm_m_brawler_barrel_harness",
+      "gloves": "drm_m_brawler_gauntlets",
+      "legs": "drm_m_brawler_breeches",
+      "feet": "drm_m_brawler_boots",
+      "back": "drm_m_brawler_trophy_rack",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_rail_sword",
        "L": "msh_voth_drum_barrel_shield",
        "sheath": "msh_voth_drum_rail_sword_scabbard"
       }
      },
-     "under_drum_salvage_broker": {
-      "head": "van_m_broker_visor_cap",
-      "torso": "van_m_broker_coat",
-      "gloves": "van_m_broker_gloves",
-      "legs": "van_m_broker_trousers",
-      "feet": "van_m_broker_boots",
-      "back": "van_m_broker_sample_case",
-      "region": "arcology_civilian",
+     "scrap_vothic_enforcer": {
+      "head": "drm_m_enforcer_sallet",
+      "torso": "drm_m_enforcer_lamellar",
+      "gloves": "drm_m_enforcer_gauntlets",
+      "legs": "drm_m_enforcer_tassets",
+      "feet": "drm_m_enforcer_greaves",
+      "back": "drm_m_enforcer_banner_rig",
+      "beard": null,
+      "region": "drum",
       "hold": {
-       "R": "msh_voth_drum_curved_blade",
-       "L": "msh_voth_drum_panel_shield"
-      }
-     },
-     "torus_canopy_graft_tender": {
-      "head": "van_m_graft_sun_cowl",
-      "torso": "van_m_graft_smock",
-      "gloves": "van_m_graft_wraps",
-      "legs": "van_m_graft_breeches",
-      "feet": "van_m_graft_boots",
-      "back": "van_m_graft_scion_pannier",
-      "region": "arcology_civilian",
-      "hold": {
-       "R": "scyvoi_kumis_horn_flask"
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
       }
      },
      "drum_ordinator_bastion_guard": {
-      "head": "van_m_bastion_mask_helm",
-      "torso": "van_m_bastion_cuirass",
-      "gloves": "van_m_bastion_gauntlets",
-      "legs": "van_m_bastion_tassets",
-      "feet": "van_m_bastion_greaves",
-      "back": "van_m_bastion_banner",
+      "head": "drm_m_bastion_visor_helm",
+      "torso": "drm_m_bastion_tabard_cuirass",
+      "gloves": "drm_m_bastion_gauntlets",
+      "legs": "drm_m_bastion_tassets",
+      "feet": "drm_m_bastion_greaves",
+      "back": "drm_m_bastion_standard",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_rail_sword",
        "L": "msh_voth_drum_door_shield",
        "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "arcology_client_chief": {
+      "head": "drm_m_chief_fin_crown",
+      "torso": "drm_m_chief_khilat_cuirass",
+      "gloves": "drm_m_chief_bracers",
+      "legs": "drm_m_chief_tassets",
+      "feet": "drm_m_chief_boots",
+      "back": "drm_m_chief_louver_mantle",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_hubcap_shield"
+      },
+      "beard": "grinsegold_full_beard"
+     },
+     "torus_ring_terracer": {
+      "head": "trs_m_terracer_sunhat",
+      "torso": "trs_m_terracer_tunic",
+      "gloves": "trs_m_terracer_wraps",
+      "legs": "trs_m_terracer_breeches",
+      "feet": "trs_m_terracer_clogs",
+      "back": "trs_m_terracer_basket",
+      "region": "torus",
+      "hold": {
+       "R": "arc_rinkvolk_grafting_billhook"
+      }
+     },
+     "torus_canopy_graft_tender": {
+      "head": "trs_m_graft_reed_hat",
+      "torso": "trs_m_graft_apron_smock",
+      "gloves": "trs_m_graft_cuffs",
+      "legs": "trs_m_graft_breeches",
+      "feet": "trs_m_graft_boots",
+      "back": "trs_m_graft_scion_creel",
+      "region": "torus",
+      "hold": {
+       "R": "arc_torus_cider_flask"
+      }
+     },
+     "torus_granary_watchman": {
+      "head": "trs_m_watch_kettle_cap",
+      "torso": "trs_m_watch_slat_brigandine",
+      "gloves": "trs_m_watch_vambraces",
+      "legs": "trs_m_watch_tassets",
+      "feet": "trs_m_watch_greaves",
+      "back": "trs_m_watch_quiver_pack",
+      "region": "torus",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
+     },
+     "torus_wild_ring_shaman": {
+      "head": "trs_m_shaman_vine_corona",
+      "torso": "trs_m_shaman_vestment",
+      "gloves": "trs_m_shaman_bangles",
+      "legs": "trs_m_shaman_drape_trousers",
+      "feet": "trs_m_shaman_moccasins",
+      "back": "trs_m_shaman_mantle",
+      "region": "torus"
+     },
+     "agropolitan_scrap_factor": {
+      "head": "van_m_agro_goggle_wrap",
+      "torso": "van_m_agro_bandolier_coat",
+      "gloves": "van_m_agro_gloves",
+      "legs": "van_m_agro_trousers",
+      "feet": "van_m_agro_boots",
+      "back": "van_m_agro_scale_pack",
+      "region": "agropolis",
+      "hold": {
+       "R": "arc_vinvolk_cable_sheave_wrench"
+      }
+     },
+     "aux_islander_marine": {
+      "head": "van_m_isl_rattan_casque",
+      "torso": "van_m_isl_tapa_corslet",
+      "gloves": "van_m_isl_wristguards",
+      "legs": "van_m_isl_ikat_kilt",
+      "feet": "van_m_isl_deck_boots",
+      "back": "van_m_isl_hook_quiver",
+      "region": "crown_auxiliary",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
       }
      },
      "aux_hetanini_boarding_captain": {
@@ -23814,6 +25154,36 @@
        "R": "msh_isl_shark_knuckle_trident",
        "L": "msh_isl_kapkap_shield"
       }
+     },
+     "aux_scyvoi_outrider": {
+      "head": "van_m_scyvoi_malakhai",
+      "torso": "van_m_scyvoi_lamellar",
+      "gloves": "van_m_scyvoi_bracers",
+      "legs": "van_m_scyvoi_trousers",
+      "feet": "van_m_scyvoi_boots",
+      "back": "van_m_scyvoi_gorytos",
+      "region": "crown_auxiliary",
+      "hold": {
+       "R": "msh_scyvoi_fire_lance_hook",
+       "L": "msh_scyvoi_round_shield"
+      },
+      "beard": "beard_s1_03_chin_braid"
+     },
+     "hero_exiled_king_of_hetanini": {
+      "head": "van_m_hetking_kapkap_crown",
+      "torso": "van_m_hetking_royal_corslet",
+      "gloves": "van_m_hetking_vambraces",
+      "legs": "van_m_hetking_ikat_tassets",
+      "feet": "van_m_hetking_greaves",
+      "back": "van_m_hetking_mantle",
+      "region": "crown_auxiliary",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "vth_king_hetanini_exile_mace",
+       "L": "msh_isl_kapkap_shield"
+      },
+      "beard": "Goatee"
      },
      "npc_voth_assassin": {
       "head": "vth_m_teal_braid_tusk_veil",
@@ -23854,148 +25224,180 @@
     },
     "female": {
      "drum_fin_rigger": {
-      "head": "arc_f_rigger_bumpcap",
-      "torso": "arc_f_rigger_jerkin",
-      "gloves": "arc_f_rigger_mitts",
-      "legs": "arc_f_rigger_trousers",
-      "feet": "arc_f_rigger_boots",
-      "back": "arc_f_rigger_cable_rig",
-      "region": "arcology_civilian",
+      "head": "drm_f_rigger_bumpcap",
+      "torso": "drm_f_rigger_jerkin",
+      "gloves": "drm_f_rigger_mitts",
+      "legs": "drm_f_rigger_trousers",
+      "feet": "drm_f_rigger_boots",
+      "back": "drm_f_rigger_cable_rig",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_signpost_staff"
       }
      },
-     "torus_ring_terracer": {
-      "head": "arc_f_terracer_sunhat",
-      "torso": "arc_f_terracer_tunic",
-      "gloves": "arc_f_terracer_wraps",
-      "legs": "arc_f_terracer_breeches",
-      "feet": "arc_f_terracer_clogs",
-      "back": "arc_f_terracer_basket",
-      "region": "arcology_civilian",
+     "drum_mushroom_vault_grower": {
+      "head": "drm_f_grower_lamp_hood",
+      "torso": "drm_f_grower_tally_smock",
+      "gloves": "drm_f_grower_wraps",
+      "legs": "drm_f_grower_breeches",
+      "feet": "drm_f_grower_clogs",
+      "back": "drm_f_grower_spore_creel",
+      "region": "drum",
       "hold": {
-       "R": "msh_voth_torus_leafspring_arbalest"
+       "R": "arc_drum_roasted_alecap_skewer"
       }
      },
-     "arcology_client_chief": {
-      "head": "arc_f_chief_circlet",
-      "torso": "arc_f_chief_coat",
-      "gloves": "arc_f_chief_bracers",
-      "legs": "arc_f_chief_breeches",
-      "feet": "arc_f_chief_boots",
-      "back": "arc_f_chief_louver_mantle",
-      "region": "arcology_civilian",
+     "under_drum_salvage_broker": {
+      "head": "drm_f_broker_visor_cap",
+      "torso": "drm_f_broker_dolama",
+      "gloves": "drm_f_broker_gloves",
+      "legs": "drm_f_broker_trousers",
+      "feet": "drm_f_broker_boots",
+      "back": "drm_f_broker_sample_case",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_curved_blade",
-       "L": "msh_voth_drum_hubcap_shield"
+       "L": "msh_voth_drum_panel_shield"
       }
      },
      "scrap_vothic_militia": {
-      "head": "arc_f_scrap_ordinator_helm",
-      "torso": "arc_f_scrap_ichca_vest",
-      "gloves": "arc_f_scrap_bracers",
-      "legs": "arc_f_scrap_leathers",
-      "feet": "arc_f_scrap_boots",
-      "back": "arc_f_scrap_chimalli",
+      "head": "drm_f_militia_bork_helm",
+      "torso": "drm_f_militia_tyre_ichca",
+      "gloves": "drm_f_militia_bracers",
+      "legs": "drm_f_militia_leathers",
+      "feet": "drm_f_militia_boots",
+      "back": "drm_f_militia_chimalli",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_boiler_blunderbuss"
       }
      },
-     "scrap_vothic_enforcer": {
-      "head": "arc_f_scrap_bork_helm",
-      "torso": "arc_f_scrap_enforcer_harness",
-      "gloves": "arc_f_scrap_gauntlets",
-      "legs": "arc_f_scrap_tasset_breeches",
-      "feet": "arc_f_scrap_shin_boots",
-      "back": "arc_f_scrap_banner_rig",
-      "beard": null,
-      "region": "scrap_vothic",
-      "hold": {
-       "R": "msh_voth_drum_rivet_flail_maul",
-       "L": "msh_voth_drum_tower_panel_shield"
-      }
-     },
-     "aux_islander_marine": {
-      "head": "arc_f_islander_casque",
-      "torso": "arc_f_islander_corslet",
-      "gloves": "arc_f_islander_wristguards",
-      "legs": "arc_f_islander_malo_kilt",
-      "feet": "arc_f_islander_sandals",
-      "back": "arc_f_islander_hook_quiver",
-      "region": "crown_auxiliary",
-      "hold": {
-       "R": "msh_isl_tebutebu_sword",
-       "L": "msh_isl_kapkap_shield"
-      }
-     },
-     "aux_scyvoi_outrider": {
-      "head": "arc_f_scyvoi_malakhai",
-      "torso": "arc_f_scyvoi_lamellar",
-      "gloves": "arc_f_scyvoi_bracers",
-      "legs": "arc_f_scyvoi_trousers",
-      "feet": "arc_f_scyvoi_boots",
-      "back": "arc_f_scyvoi_gorytos",
-      "region": "crown_auxiliary",
-      "hold": {
-       "R": "msh_scyvoi_fire_lance_hook",
-       "L": "msh_scyvoi_round_shield"
-      }
-     },
      "drum_barrel_shield_brawler": {
-      "head": "van_f_brawler_drum_helm",
-      "torso": "van_f_brawler_barrel_harness",
-      "gloves": "van_f_brawler_gauntlets",
-      "legs": "van_f_brawler_breeches",
-      "feet": "van_f_brawler_boots",
-      "back": "van_f_brawler_trophy_rack",
+      "head": "drm_f_brawler_drum_helm",
+      "torso": "drm_f_brawler_barrel_harness",
+      "gloves": "drm_f_brawler_gauntlets",
+      "legs": "drm_f_brawler_breeches",
+      "feet": "drm_f_brawler_boots",
+      "back": "drm_f_brawler_trophy_rack",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_rail_sword",
        "L": "msh_voth_drum_barrel_shield",
        "sheath": "msh_voth_drum_rail_sword_scabbard"
       }
      },
-     "under_drum_salvage_broker": {
-      "head": "van_f_broker_visor_cap",
-      "torso": "van_f_broker_coat",
-      "gloves": "van_f_broker_gloves",
-      "legs": "van_f_broker_trousers",
-      "feet": "van_f_broker_boots",
-      "back": "van_f_broker_sample_case",
-      "region": "arcology_civilian",
+     "scrap_vothic_enforcer": {
+      "head": "drm_f_enforcer_sallet",
+      "torso": "drm_f_enforcer_lamellar",
+      "gloves": "drm_f_enforcer_gauntlets",
+      "legs": "drm_f_enforcer_tassets",
+      "feet": "drm_f_enforcer_greaves",
+      "back": "drm_f_enforcer_banner_rig",
+      "beard": null,
+      "region": "drum",
       "hold": {
-       "R": "msh_voth_drum_curved_blade",
-       "L": "msh_voth_drum_panel_shield"
-      }
-     },
-     "torus_canopy_graft_tender": {
-      "head": "van_f_graft_sun_cowl",
-      "torso": "van_f_graft_smock",
-      "gloves": "van_f_graft_wraps",
-      "legs": "van_f_graft_breeches",
-      "feet": "van_f_graft_boots",
-      "back": "van_f_graft_scion_pannier",
-      "region": "arcology_civilian",
-      "hold": {
-       "R": "scyvoi_kumis_horn_flask"
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
       }
      },
      "drum_ordinator_bastion_guard": {
-      "head": "van_f_bastion_mask_helm",
-      "torso": "van_f_bastion_cuirass",
-      "gloves": "van_f_bastion_gauntlets",
-      "legs": "van_f_bastion_tassets",
-      "feet": "van_f_bastion_greaves",
-      "back": "van_f_bastion_banner",
+      "head": "drm_f_bastion_visor_helm",
+      "torso": "drm_f_bastion_tabard_cuirass",
+      "gloves": "drm_f_bastion_gauntlets",
+      "legs": "drm_f_bastion_tassets",
+      "feet": "drm_f_bastion_greaves",
+      "back": "drm_f_bastion_standard",
       "beard": null,
-      "region": "scrap_vothic",
+      "region": "drum",
       "hold": {
        "R": "msh_voth_drum_rail_sword",
        "L": "msh_voth_drum_door_shield",
        "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "arcology_client_chief": {
+      "head": "drm_f_chief_fin_crown",
+      "torso": "drm_f_chief_khilat_cuirass",
+      "gloves": "drm_f_chief_bracers",
+      "legs": "drm_f_chief_tassets",
+      "feet": "drm_f_chief_boots",
+      "back": "drm_f_chief_louver_mantle",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_hubcap_shield"
+      }
+     },
+     "torus_ring_terracer": {
+      "head": "trs_f_terracer_sunhat",
+      "torso": "trs_f_terracer_tunic",
+      "gloves": "trs_f_terracer_wraps",
+      "legs": "trs_f_terracer_breeches",
+      "feet": "trs_f_terracer_clogs",
+      "back": "trs_f_terracer_basket",
+      "region": "torus",
+      "hold": {
+       "R": "arc_rinkvolk_grafting_billhook"
+      }
+     },
+     "torus_canopy_graft_tender": {
+      "head": "trs_f_graft_reed_hat",
+      "torso": "trs_f_graft_apron_smock",
+      "gloves": "trs_f_graft_cuffs",
+      "legs": "trs_f_graft_breeches",
+      "feet": "trs_f_graft_boots",
+      "back": "trs_f_graft_scion_creel",
+      "region": "torus",
+      "hold": {
+       "R": "arc_torus_cider_flask"
+      }
+     },
+     "torus_granary_watchman": {
+      "head": "trs_f_watch_kettle_cap",
+      "torso": "trs_f_watch_slat_brigandine",
+      "gloves": "trs_f_watch_vambraces",
+      "legs": "trs_f_watch_tassets",
+      "feet": "trs_f_watch_greaves",
+      "back": "trs_f_watch_quiver_pack",
+      "region": "torus",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
+     },
+     "torus_wild_ring_shaman": {
+      "head": "trs_f_shaman_vine_corona",
+      "torso": "trs_f_shaman_vestment",
+      "gloves": "trs_f_shaman_bangles",
+      "legs": "trs_f_shaman_drape_trousers",
+      "feet": "trs_f_shaman_moccasins",
+      "back": "trs_f_shaman_mantle",
+      "region": "torus"
+     },
+     "agropolitan_scrap_factor": {
+      "head": "van_f_agro_goggle_wrap",
+      "torso": "van_f_agro_bandolier_coat",
+      "gloves": "van_f_agro_gloves",
+      "legs": "van_f_agro_trousers",
+      "feet": "van_f_agro_boots",
+      "back": "van_f_agro_scale_pack",
+      "region": "agropolis",
+      "hold": {
+       "R": "arc_vinvolk_cable_sheave_wrench"
+      }
+     },
+     "aux_islander_marine": {
+      "head": "van_f_isl_rattan_casque",
+      "torso": "van_f_isl_tapa_corslet",
+      "gloves": "van_f_isl_wristguards",
+      "legs": "van_f_isl_ikat_kilt",
+      "feet": "van_f_isl_deck_boots",
+      "back": "van_f_isl_hook_quiver",
+      "region": "crown_auxiliary",
+      "hold": {
+       "R": "msh_isl_tebutebu_sword",
+       "L": "msh_isl_kapkap_shield"
       }
      },
      "aux_hetanini_boarding_captain": {
@@ -24008,6 +25410,34 @@
       "region": "crown_auxiliary",
       "hold": {
        "R": "msh_isl_shark_knuckle_trident",
+       "L": "msh_isl_kapkap_shield"
+      }
+     },
+     "aux_scyvoi_outrider": {
+      "head": "van_f_scyvoi_malakhai",
+      "torso": "van_f_scyvoi_lamellar",
+      "gloves": "van_f_scyvoi_bracers",
+      "legs": "van_f_scyvoi_trousers",
+      "feet": "van_f_scyvoi_boots",
+      "back": "van_f_scyvoi_gorytos",
+      "region": "crown_auxiliary",
+      "hold": {
+       "R": "msh_scyvoi_fire_lance_hook",
+       "L": "msh_scyvoi_round_shield"
+      }
+     },
+     "hero_exiled_king_of_hetanini": {
+      "head": "van_f_hetking_kapkap_crown",
+      "torso": "van_f_hetking_royal_corslet",
+      "gloves": "van_f_hetking_vambraces",
+      "legs": "van_f_hetking_ikat_tassets",
+      "feet": "van_f_hetking_greaves",
+      "back": "van_f_hetking_mantle",
+      "region": "crown_auxiliary",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "vth_king_hetanini_exile_mace",
        "L": "msh_isl_kapkap_shield"
       }
      },
@@ -24050,6 +25480,761 @@
     }
    },
    "godot_native": true
+  },
+  {
+   "id": "arcology_drum",
+   "name": "Drum Arcology (Vinvolk)",
+   "aliases": [
+    "drum",
+    "vinvolk",
+    "drim",
+    "drumani"
+   ],
+   "region": "Vothic Kingdom \u00b7 NW Frontier \u00b7 Drum Arcology & Dr\u00efm Rivrh",
+   "godot_native": true,
+   "body_weights": {
+    "mpfb_male": 0.5,
+    "mpfb_female": 0.5
+   },
+   "note": "Militarist frontier fortress-arcology of the Vinvolk (Dr\u00efm, 13.5k souls facing Scyvoi raids; settlements/drum/PLAN.md, kits/sw-arcology/src/81-swa-cultures.js): weathered drum-bronze, soot-iron, muted porphyry crimson, deep Bl\u00eftrit Vothic purple sashes/tabards with redrawn 33-letter Vothic tallies, dripping ash-white Vothic diamonds, cut truck-tyre ichcahuipilli, Scrap-B\u00f6rk & Scrap-Ordinator steel visors, and brushed Ancient louver-alloy plates (0% insect chitin; 8 regular + 2 hero/PC M+F tiers).",
+   "ancestry": {
+    "african": [
+     0.15,
+     0.38
+    ],
+    "asian": [
+     0.24,
+     0.52
+    ],
+    "caucasian": [
+     0.22,
+     0.56
+    ]
+   },
+   "skin": [
+    "#d2ac88",
+    "#b58b67",
+    "#966f50",
+    "#78563d"
+   ],
+   "hair": [
+    "#14100d",
+    "#241b15",
+    "#3a2a1e",
+    "#523b28"
+   ],
+   "eyes": [
+    "#2a1a10",
+    "#422816",
+    "#683c1e",
+    "#4e6478"
+   ],
+   "grey": 0.46,
+   "beard": 0.38,
+   "morph": {
+    "muscle": [
+     0.12,
+     0.62
+    ],
+    "weight": [
+     -0.12,
+     0.28
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01",
+     "Short_Hair_B",
+     "Low_Fade",
+     "fourstrandbraid"
+    ],
+    "female": [
+     "braid01",
+     "long01",
+     "ponytail01",
+     "elvs_double_mh_braid",
+     "elvs_braid_bun",
+     "fourstrandbraid",
+     "bob02"
+    ]
+   },
+   "tiers": [
+    [
+     "drum_fin_rigger",
+     0.17
+    ],
+    [
+     "drum_mushroom_vault_grower",
+     0.15
+    ],
+    [
+     "under_drum_salvage_broker",
+     0.11
+    ],
+    [
+     "scrap_vothic_militia",
+     0.16
+    ],
+    [
+     "drum_barrel_shield_brawler",
+     0.12
+    ],
+    [
+     "scrap_vothic_enforcer",
+     0.11
+    ],
+    [
+     "drum_ordinator_bastion_guard",
+     0.1
+    ],
+    [
+     "drum_sky_gate_watch_captain",
+     0.08
+    ],
+    [
+     "hero_drim_client_chief",
+     0.0
+    ],
+    [
+     "pc_drum_cauldron_victor",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "drum_fin_rigger": "Dr\u00efm (Vinvolk) L01\u2013L09 Radial-Fin Cable Rigger",
+    "drum_mushroom_vault_grower": "Dr\u00efm L02\u201303 Dark-Vault Alecap Fungal Tender",
+    "under_drum_salvage_broker": "Under-Drum Salvage Bourse Factor & Louver Appraiser",
+    "scrap_vothic_militia": "Dr\u00efm Cut-Tyre Ichcahuipilli & Scrap-B\u00f6rk Rampart Levy",
+    "drum_barrel_shield_brawler": "Dr\u00efm Oil-Barrel Shield Brawler & Rail-Sword Shock-Fighter",
+    "scrap_vothic_enforcer": "Dr\u00efm Porphyry-and-Soot Steel Lamellar Garrison Enforcer",
+    "drum_ordinator_bastion_guard": "Dr\u00efm Scrap-Ordinator Steel-Visor & Bl\u00eftrit Bastion Guard",
+    "drum_sky_gate_watch_captain": "Dr\u00efm Sky-Gate Watch Captain in Drum-Bronze Scale",
+    "hero_drim_client_chief": "Paramount Chief Varkas Fin-Born \u00b7 Collaborating Dr\u00efm Client Chief (Hero)",
+    "pc_drum_cauldron_victor": "Kaelen Barrel-Breaker \u00b7 Undefeated Victor of The Cauldron (PC)"
+   },
+   "outfits": {
+    "male": {
+     "drum_fin_rigger": {
+      "head": "drm_m_rigger_bumpcap",
+      "torso": "drm_m_rigger_jerkin",
+      "gloves": "drm_m_rigger_mitts",
+      "legs": "drm_m_rigger_trousers",
+      "feet": "drm_m_rigger_boots",
+      "back": "drm_m_rigger_cable_rig",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_signpost_staff"
+      }
+     },
+     "drum_mushroom_vault_grower": {
+      "head": "drm_m_grower_lamp_hood",
+      "torso": "drm_m_grower_tally_smock",
+      "gloves": "drm_m_grower_wraps",
+      "legs": "drm_m_grower_breeches",
+      "feet": "drm_m_grower_clogs",
+      "back": "drm_m_grower_spore_creel",
+      "region": "drum",
+      "hold": {
+       "R": "arc_drum_roasted_alecap_skewer"
+      }
+     },
+     "under_drum_salvage_broker": {
+      "head": "drm_m_broker_visor_cap",
+      "torso": "drm_m_broker_dolama",
+      "gloves": "drm_m_broker_gloves",
+      "legs": "drm_m_broker_trousers",
+      "feet": "drm_m_broker_boots",
+      "back": "drm_m_broker_sample_case",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_curved_blade",
+       "L": "msh_voth_drum_panel_shield"
+      }
+     },
+     "scrap_vothic_militia": {
+      "head": "drm_m_militia_bork_helm",
+      "torso": "drm_m_militia_tyre_ichca",
+      "gloves": "drm_m_militia_bracers",
+      "legs": "drm_m_militia_leathers",
+      "feet": "drm_m_militia_boots",
+      "back": "drm_m_militia_chimalli",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_boiler_blunderbuss"
+      }
+     },
+     "drum_barrel_shield_brawler": {
+      "head": "drm_m_brawler_drum_helm",
+      "torso": "drm_m_brawler_barrel_harness",
+      "gloves": "drm_m_brawler_gauntlets",
+      "legs": "drm_m_brawler_breeches",
+      "feet": "drm_m_brawler_boots",
+      "back": "drm_m_brawler_trophy_rack",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_barrel_shield",
+       "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "scrap_vothic_enforcer": {
+      "head": "drm_m_enforcer_sallet",
+      "torso": "drm_m_enforcer_lamellar",
+      "gloves": "drm_m_enforcer_gauntlets",
+      "legs": "drm_m_enforcer_tassets",
+      "feet": "drm_m_enforcer_greaves",
+      "back": "drm_m_enforcer_banner_rig",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
+      }
+     },
+     "drum_ordinator_bastion_guard": {
+      "head": "drm_m_bastion_visor_helm",
+      "torso": "drm_m_bastion_tabard_cuirass",
+      "gloves": "drm_m_bastion_gauntlets",
+      "legs": "drm_m_bastion_tassets",
+      "feet": "drm_m_bastion_greaves",
+      "back": "drm_m_bastion_standard",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_door_shield",
+       "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "drum_sky_gate_watch_captain": {
+      "head": "drm_m_captain_fin_casque",
+      "torso": "drm_m_captain_scale_cuirass",
+      "gloves": "drm_m_captain_vambraces",
+      "legs": "drm_m_captain_breeches",
+      "feet": "drm_m_captain_boots",
+      "back": "drm_m_captain_mantle",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_curved_blade",
+       "L": "arc_vinvolk_cable_sheave_wrench"
+      },
+      "beard": "Beard_Short"
+     },
+     "hero_drim_client_chief": {
+      "head": "drm_m_chief_fin_crown",
+      "torso": "drm_m_chief_khilat_cuirass",
+      "gloves": "drm_m_chief_bracers",
+      "legs": "drm_m_chief_tassets",
+      "feet": "drm_m_chief_boots",
+      "back": "drm_m_chief_louver_mantle",
+      "region": "drum",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_hubcap_shield"
+      },
+      "beard": "grinsegold_full_beard"
+     },
+     "pc_drum_cauldron_victor": {
+      "head": "drm_m_victor_crest_helm",
+      "torso": "drm_m_victor_arena_harness",
+      "gloves": "drm_m_victor_cestus",
+      "legs": "drm_m_victor_subligaculum",
+      "feet": "drm_m_victor_greaves",
+      "back": "drm_m_victor_cape",
+      "region": "drum",
+      "role": "pc",
+      "char_type": "pc",
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_barrel_shield"
+      }
+     }
+    },
+    "female": {
+     "drum_fin_rigger": {
+      "head": "drm_f_rigger_bumpcap",
+      "torso": "drm_f_rigger_jerkin",
+      "gloves": "drm_f_rigger_mitts",
+      "legs": "drm_f_rigger_trousers",
+      "feet": "drm_f_rigger_boots",
+      "back": "drm_f_rigger_cable_rig",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_signpost_staff"
+      }
+     },
+     "drum_mushroom_vault_grower": {
+      "head": "drm_f_grower_lamp_hood",
+      "torso": "drm_f_grower_tally_smock",
+      "gloves": "drm_f_grower_wraps",
+      "legs": "drm_f_grower_breeches",
+      "feet": "drm_f_grower_clogs",
+      "back": "drm_f_grower_spore_creel",
+      "region": "drum",
+      "hold": {
+       "R": "arc_drum_roasted_alecap_skewer"
+      }
+     },
+     "under_drum_salvage_broker": {
+      "head": "drm_f_broker_visor_cap",
+      "torso": "drm_f_broker_dolama",
+      "gloves": "drm_f_broker_gloves",
+      "legs": "drm_f_broker_trousers",
+      "feet": "drm_f_broker_boots",
+      "back": "drm_f_broker_sample_case",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_curved_blade",
+       "L": "msh_voth_drum_panel_shield"
+      }
+     },
+     "scrap_vothic_militia": {
+      "head": "drm_f_militia_bork_helm",
+      "torso": "drm_f_militia_tyre_ichca",
+      "gloves": "drm_f_militia_bracers",
+      "legs": "drm_f_militia_leathers",
+      "feet": "drm_f_militia_boots",
+      "back": "drm_f_militia_chimalli",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_boiler_blunderbuss"
+      }
+     },
+     "drum_barrel_shield_brawler": {
+      "head": "drm_f_brawler_drum_helm",
+      "torso": "drm_f_brawler_barrel_harness",
+      "gloves": "drm_f_brawler_gauntlets",
+      "legs": "drm_f_brawler_breeches",
+      "feet": "drm_f_brawler_boots",
+      "back": "drm_f_brawler_trophy_rack",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_barrel_shield",
+       "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "scrap_vothic_enforcer": {
+      "head": "drm_f_enforcer_sallet",
+      "torso": "drm_f_enforcer_lamellar",
+      "gloves": "drm_f_enforcer_gauntlets",
+      "legs": "drm_f_enforcer_tassets",
+      "feet": "drm_f_enforcer_greaves",
+      "back": "drm_f_enforcer_banner_rig",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_tower_panel_shield"
+      }
+     },
+     "drum_ordinator_bastion_guard": {
+      "head": "drm_f_bastion_visor_helm",
+      "torso": "drm_f_bastion_tabard_cuirass",
+      "gloves": "drm_f_bastion_gauntlets",
+      "legs": "drm_f_bastion_tassets",
+      "feet": "drm_f_bastion_greaves",
+      "back": "drm_f_bastion_standard",
+      "beard": null,
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_door_shield",
+       "sheath": "msh_voth_drum_rail_sword_scabbard"
+      }
+     },
+     "drum_sky_gate_watch_captain": {
+      "head": "drm_f_captain_fin_casque",
+      "torso": "drm_f_captain_scale_cuirass",
+      "gloves": "drm_f_captain_vambraces",
+      "legs": "drm_f_captain_breeches",
+      "feet": "drm_f_captain_boots",
+      "back": "drm_f_captain_mantle",
+      "region": "drum",
+      "hold": {
+       "R": "msh_voth_drum_curved_blade",
+       "L": "arc_vinvolk_cable_sheave_wrench"
+      }
+     },
+     "hero_drim_client_chief": {
+      "head": "drm_f_chief_fin_crown",
+      "torso": "drm_f_chief_khilat_cuirass",
+      "gloves": "drm_f_chief_bracers",
+      "legs": "drm_f_chief_tassets",
+      "feet": "drm_f_chief_boots",
+      "back": "drm_f_chief_louver_mantle",
+      "region": "drum",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "msh_voth_drum_rail_sword",
+       "L": "msh_voth_drum_hubcap_shield"
+      }
+     },
+     "pc_drum_cauldron_victor": {
+      "head": "drm_f_victor_crest_helm",
+      "torso": "drm_f_victor_arena_harness",
+      "gloves": "drm_f_victor_cestus",
+      "legs": "drm_f_victor_subligaculum",
+      "feet": "drm_f_victor_greaves",
+      "back": "drm_f_victor_cape",
+      "region": "drum",
+      "role": "pc",
+      "char_type": "pc",
+      "hold": {
+       "R": "msh_voth_drum_rivet_flail_maul",
+       "L": "msh_voth_drum_barrel_shield"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "arcology_torus",
+   "name": "Torus Forest-Ring (Rinkvolk)",
+   "aliases": [
+    "torus",
+    "rinkvolk",
+    "tors",
+    "torani",
+    "forest_ring"
+   ],
+   "region": "Vothic Kingdom \u00b7 ENE Breadbasket \u00b7 Forest-Ring Arcology & Tors Rivrh",
+   "godot_native": true,
+   "body_weights": {
+    "mpfb_male": 0.5,
+    "mpfb_female": 0.5
+   },
+   "note": "Non-militarist breadbasket & living 3-torus Forest-Ring arcology of the Rinkvolk (Tors; settlements/torus/PLAN.md, kits/sw-arcology/src/81-swa-cultures.js): sunlit Ancient ceramic-white polymer, terrace moss-olive, harvest amber-cider gold, ruby-vine burgundy, plaited Tors-Rivrh reed straw, seasoned orchard ash-slat brigandines, and the Rinkvolk Forest-Ring + hanging fruitvine emblem (zero Ottoman kaftans, zero Scrap-Vothic oil-drum rust; 8 regular + 1 hero M+F tiers).",
+   "ancestry": {
+    "african": [
+     0.16,
+     0.4
+    ],
+    "asian": [
+     0.2,
+     0.48
+    ],
+    "caucasian": [
+     0.26,
+     0.6
+    ]
+   },
+   "skin": [
+    "#dab592",
+    "#be936d",
+    "#9e7552",
+    "#805c3f"
+   ],
+   "hair": [
+    "#16110e",
+    "#281e16",
+    "#423020",
+    "#634830"
+   ],
+   "eyes": [
+    "#2d1c11",
+    "#442b18",
+    "#5c4224",
+    "#4a6c5e"
+   ],
+   "grey": 0.5,
+   "beard": 0.42,
+   "morph": {
+    "muscle": [
+     0.04,
+     0.48
+    ],
+    "weight": [
+     -0.1,
+     0.34
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "long01",
+     "ponytail01",
+     "braid01",
+     "Short_Hair_B",
+     "Low_Fade",
+     "fourstrandbraid"
+    ],
+    "female": [
+     "braid01",
+     "long01",
+     "ponytail01",
+     "elvs_double_mh_braid",
+     "elvs_braid_bun",
+     "fourstrandbraid",
+     "bob02"
+    ]
+   },
+   "tiers": [
+    [
+     "torus_ring_terracer",
+     0.18
+    ],
+    [
+     "torus_canopy_graft_tender",
+     0.15
+    ],
+    [
+     "torus_cider_cellarman",
+     0.13
+    ],
+    [
+     "torus_chinampa_reed_weaver",
+     0.14
+    ],
+    [
+     "torus_soleri_pod_artisan",
+     0.12
+    ],
+    [
+     "torus_granary_watchman",
+     0.12
+    ],
+    [
+     "torus_wild_ring_shaman",
+     0.08
+    ],
+    [
+     "torus_ring_court_elder",
+     0.08
+    ],
+    [
+     "hero_tors_client_chief",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "torus_ring_terracer": "Tors (Rinkvolk) Torus-0 Crop-Terrace Cultivator",
+    "torus_canopy_graft_tender": "Tors Torus-1 Canopy Orchardist & Ruby-Vine Graft-Tender",
+    "torus_cider_cellarman": "Tors Amber-Cider & Ruby-Burgundy Coopered Press-Master",
+    "torus_chinampa_reed_weaver": "Tors-Rivrh Chinampa & Watermill Rush-Weaver",
+    "torus_soleri_pod_artisan": "Tors Sunlit Ceramic-Polymer Terrace-Vault Mason & Seed-Keeper",
+    "torus_granary_watchman": "Tors White-Polymer & Seasoned Ash-Slat Granary Watchman",
+    "torus_wild_ring_shaman": "Tors Torus-2 Wild-Forest Shrine-Keeper & Lantern-Prism Seer",
+    "torus_ring_court_elder": "Tors Court-Hall Rinkvolk Alderman & Ring-Stole Elder",
+    "hero_tors_client_chief": "Lord Haldor Ring-Warden \u00b7 Rinkvolk Client Chief of the Forest Ring (Hero)"
+   },
+   "outfits": {
+    "male": {
+     "torus_ring_terracer": {
+      "head": "trs_m_terracer_sunhat",
+      "torso": "trs_m_terracer_tunic",
+      "gloves": "trs_m_terracer_wraps",
+      "legs": "trs_m_terracer_breeches",
+      "feet": "trs_m_terracer_clogs",
+      "back": "trs_m_terracer_basket",
+      "region": "torus",
+      "hold": {
+       "R": "arc_rinkvolk_grafting_billhook"
+      }
+     },
+     "torus_canopy_graft_tender": {
+      "head": "trs_m_graft_reed_hat",
+      "torso": "trs_m_graft_apron_smock",
+      "gloves": "trs_m_graft_cuffs",
+      "legs": "trs_m_graft_breeches",
+      "feet": "trs_m_graft_boots",
+      "back": "trs_m_graft_scion_creel",
+      "region": "torus",
+      "hold": {
+       "R": "arc_torus_cider_flask"
+      }
+     },
+     "torus_cider_cellarman": {
+      "head": "trs_m_cellar_cap",
+      "torso": "trs_m_cellar_jerkin",
+      "gloves": "trs_m_cellar_gloves",
+      "legs": "trs_m_cellar_breeches",
+      "feet": "trs_m_cellar_boots",
+      "back": "trs_m_cellar_cask_pack",
+      "region": "torus",
+      "hold": {
+       "L": "arc_torus_cider_flask"
+      },
+      "beard": "wdg_scruffy_beard"
+     },
+     "torus_chinampa_reed_weaver": {
+      "head": "trs_m_weaver_rush_cone",
+      "torso": "trs_m_weaver_linen_smock",
+      "gloves": "trs_m_weaver_wristlets",
+      "legs": "trs_m_weaver_leggings",
+      "feet": "trs_m_weaver_waders",
+      "back": "trs_m_weaver_reed_bundle",
+      "region": "torus"
+     },
+     "torus_soleri_pod_artisan": {
+      "head": "trs_m_artisan_ceramic_cap",
+      "torso": "trs_m_artisan_vault_tunic",
+      "gloves": "trs_m_artisan_gloves",
+      "legs": "trs_m_artisan_trousers",
+      "feet": "trs_m_artisan_boots",
+      "back": "trs_m_artisan_seed_rack",
+      "region": "torus"
+     },
+     "torus_granary_watchman": {
+      "head": "trs_m_watch_kettle_cap",
+      "torso": "trs_m_watch_slat_brigandine",
+      "gloves": "trs_m_watch_vambraces",
+      "legs": "trs_m_watch_tassets",
+      "feet": "trs_m_watch_greaves",
+      "back": "trs_m_watch_quiver_pack",
+      "region": "torus",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
+     },
+     "torus_wild_ring_shaman": {
+      "head": "trs_m_shaman_vine_corona",
+      "torso": "trs_m_shaman_vestment",
+      "gloves": "trs_m_shaman_bangles",
+      "legs": "trs_m_shaman_drape_trousers",
+      "feet": "trs_m_shaman_moccasins",
+      "back": "trs_m_shaman_mantle",
+      "region": "torus"
+     },
+     "torus_ring_court_elder": {
+      "head": "trs_m_elder_ring_beret",
+      "torso": "trs_m_elder_stole_robe",
+      "gloves": "trs_m_elder_cuffs",
+      "legs": "trs_m_elder_trousers",
+      "feet": "trs_m_elder_shoes",
+      "back": "trs_m_elder_cape",
+      "region": "torus",
+      "beard": "Beard_Short"
+     },
+     "hero_tors_client_chief": {
+      "head": "trs_m_chief_ring_crown",
+      "torso": "trs_m_chief_regalia_tunic",
+      "gloves": "trs_m_chief_bracers",
+      "legs": "trs_m_chief_breeches",
+      "feet": "trs_m_chief_boots",
+      "back": "trs_m_chief_mantle",
+      "region": "torus",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest",
+       "L": "arc_torus_cider_flask"
+      },
+      "beard": "Beard_Short"
+     }
+    },
+    "female": {
+     "torus_ring_terracer": {
+      "head": "trs_f_terracer_sunhat",
+      "torso": "trs_f_terracer_tunic",
+      "gloves": "trs_f_terracer_wraps",
+      "legs": "trs_f_terracer_breeches",
+      "feet": "trs_f_terracer_clogs",
+      "back": "trs_f_terracer_basket",
+      "region": "torus",
+      "hold": {
+       "R": "arc_rinkvolk_grafting_billhook"
+      }
+     },
+     "torus_canopy_graft_tender": {
+      "head": "trs_f_graft_reed_hat",
+      "torso": "trs_f_graft_apron_smock",
+      "gloves": "trs_f_graft_cuffs",
+      "legs": "trs_f_graft_breeches",
+      "feet": "trs_f_graft_boots",
+      "back": "trs_f_graft_scion_creel",
+      "region": "torus",
+      "hold": {
+       "R": "arc_torus_cider_flask"
+      }
+     },
+     "torus_cider_cellarman": {
+      "head": "trs_f_cellar_cap",
+      "torso": "trs_f_cellar_jerkin",
+      "gloves": "trs_f_cellar_gloves",
+      "legs": "trs_f_cellar_breeches",
+      "feet": "trs_f_cellar_boots",
+      "back": "trs_f_cellar_cask_pack",
+      "region": "torus",
+      "hold": {
+       "L": "arc_torus_cider_flask"
+      }
+     },
+     "torus_chinampa_reed_weaver": {
+      "head": "trs_f_weaver_rush_cone",
+      "torso": "trs_f_weaver_linen_smock",
+      "gloves": "trs_f_weaver_wristlets",
+      "legs": "trs_f_weaver_leggings",
+      "feet": "trs_f_weaver_waders",
+      "back": "trs_f_weaver_reed_bundle",
+      "region": "torus"
+     },
+     "torus_soleri_pod_artisan": {
+      "head": "trs_f_artisan_ceramic_cap",
+      "torso": "trs_f_artisan_vault_tunic",
+      "gloves": "trs_f_artisan_gloves",
+      "legs": "trs_f_artisan_trousers",
+      "feet": "trs_f_artisan_boots",
+      "back": "trs_f_artisan_seed_rack",
+      "region": "torus"
+     },
+     "torus_granary_watchman": {
+      "head": "trs_f_watch_kettle_cap",
+      "torso": "trs_f_watch_slat_brigandine",
+      "gloves": "trs_f_watch_vambraces",
+      "legs": "trs_f_watch_tassets",
+      "feet": "trs_f_watch_greaves",
+      "back": "trs_f_watch_quiver_pack",
+      "region": "torus",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest"
+      }
+     },
+     "torus_wild_ring_shaman": {
+      "head": "trs_f_shaman_vine_corona",
+      "torso": "trs_f_shaman_vestment",
+      "gloves": "trs_f_shaman_bangles",
+      "legs": "trs_f_shaman_drape_trousers",
+      "feet": "trs_f_shaman_moccasins",
+      "back": "trs_f_shaman_mantle",
+      "region": "torus"
+     },
+     "torus_ring_court_elder": {
+      "head": "trs_f_elder_ring_beret",
+      "torso": "trs_f_elder_stole_robe",
+      "gloves": "trs_f_elder_cuffs",
+      "legs": "trs_f_elder_trousers",
+      "feet": "trs_f_elder_shoes",
+      "back": "trs_f_elder_cape",
+      "region": "torus"
+     },
+     "hero_tors_client_chief": {
+      "head": "trs_f_chief_ring_crown",
+      "torso": "trs_f_chief_regalia_tunic",
+      "gloves": "trs_f_chief_bracers",
+      "legs": "trs_f_chief_breeches",
+      "feet": "trs_f_chief_boots",
+      "back": "trs_f_chief_mantle",
+      "region": "torus",
+      "role": "important_npc",
+      "char_type": "important_npc",
+      "hold": {
+       "R": "msh_voth_torus_leafspring_arbalest",
+       "L": "arc_torus_cider_flask"
+      }
+     }
+    }
+   }
   },
   {
    "id": "xanadu",

@@ -195,6 +195,22 @@ Object.assign(SYMBOLS, {
   g.fillStyle=am;g.beginPath();g.arc(cx,cy+R*.48,R*.13,0,SYM_TAU);g.fill();
   /* three ampala-kiri wedge-seal marks below */
   for(const dx of [-.42,0,.42]){g.beginPath();g.moveTo(cx+(dx-.11)*R,cy+R*.70);g.lineTo(cx+(dx+.12)*R,cy+R*.76);g.lineTo(cx+(dx-.11)*R,cy+R*.82);g.closePath();g.fill();}},
+ // Drum (Vinvolk / Drïm): Ancient L01 arcology cylinder crowned by five radial structural fins & Vothic diamond-eye
+ vinvolk:(g,cx,cy,R,c1,c2)=>{const fn=c1||'#d0a53c',ac=c2||'#6e2832';
+  const w=R*1.04,h=R*1.12,x0=cx-w/2,y0=cy-h*.38;
+  g.fillStyle=fn;g.fillRect(x0,y0,w,h);
+  for(let i=-2;i<=2;i++)g.fillRect(cx+i*(w*.22)-R*.042,y0-R*.30,R*.084,h+R*.38);
+  g.fillStyle=ac;g.beginPath();g.moveTo(cx,y0+h*.18);g.lineTo(cx+R*.30,y0+h*.52);g.lineTo(cx,y0+h*.86);g.lineTo(cx-R*.30,y0+h*.52);g.closePath();g.fill();
+  g.fillStyle=fn;g.beginPath();g.arc(cx,y0+h*.52,R*.10,0,SYM_TAU);g.fill();},
+ // Torus (Rinkvolk / Tors): sunlit Forest Ring torus with hanging ruby fruitvine clusters below both rims
+ rinkvolk:(g,cx,cy,R,c1,c2)=>{const rg=c1||'#eeebe2',vn=c2||'#7a2638';
+  g.strokeStyle=rg;g.lineWidth=Math.max(2.4,R*.23);g.beginPath();g.arc(cx,cy-R*.16,R*.66,0,SYM_TAU);g.stroke();
+  g.fillStyle=vn;
+  for(const sx of [-.66,-.36,.36,.66]){
+   g.fillRect(cx+sx*R-R*.045,cy+R*.14,R*.09,R*.58);
+   g.beginPath();g.arc(cx+sx*R,cy+R*.76,R*.105,0,SYM_TAU);g.fill();
+   g.beginPath();g.arc(cx+sx*R-R*.06,cy+R*.64,R*.07,0,SYM_TAU);g.fill();
+   g.beginPath();g.arc(cx+sx*R+R*.06,cy+R*.64,R*.07,0,SYM_TAU);g.fill();}},
 });
 // the symbol each culture pack draws (mkCulture's `sym`), for code that has a culture key and no pack
 const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
@@ -202,4 +218,5 @@ const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyper
  'timpar-kuran':'raven', reedlake:'fish', screamer:'skull', 'post-apoc':'gear', scrap:'gear',
  zeijani:'spiralarch', order:'scroll', dalab:'eye', geomancer:'geomancer', qiblai:'wheel',
  coyote:'coyote', korona:'korona', silkhead:'silkhead', dasri:'twohorns', 'two-horns':'twohorns',
- ashnomad:'triskele', 'dzagh-vardzi':'dzaghcross', kulanewa:'uncrownedbell' };
+ ashnomad:'triskele', 'dzagh-vardzi':'dzaghcross', kulanewa:'uncrownedbell',
+ vinvolk:'vinvolk', rinkvolk:'rinkvolk', 'drum-vinvolk':'vinvolk', 'torus-rinkvolk':'rinkvolk' };

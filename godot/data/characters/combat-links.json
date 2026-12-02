@@ -3133,6 +3133,160 @@
           "lead_s": 0.04
         }
       }
+    },
+    {
+      "attack": "voth_macahuitl_twohand_cleave",
+      "clip": "voth_macahuitl_twohand_cleave",
+      "label": "Cuauhocelotl Obsidian Macahuitl Cleave",
+      "short": "Macahuitl Cleave",
+      "style": "heavy",
+      "skill_min": 25,
+      "base_dmg": 62,
+      "poise_dmg": 54,
+      "dmg_type": "cut",
+      "target_zone": "chest",
+      "hit_t": 0.56,
+      "hit_y": 1.24,
+      "dist_m": 1.46,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_step",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "voth_tufek_kneel_aim_fire",
+      "clip": "voth_tufek_kneel_aim_fire",
+      "label": "Voth Janissary Kneeling Solar-Tufek Volley",
+      "short": "Tufek Volley",
+      "style": "ranged",
+      "ranged": true,
+      "skill_min": 20,
+      "base_dmg": 56,
+      "poise_dmg": 38,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.68,
+      "hit_y": 1.26,
+      "dist_m": 3.6,
+      "attacker_followup": "reload_kneel",
+      "vuln_window_s": 1.7,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "ual_shield_up",
+            "dodge_roll"
+          ],
+          "lead_s": 0.12,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.02,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "retiarius_cast_net_sweep",
+      "clip": "retiarius_cast_net_sweep",
+      "label": "Cauldron Retiarius Weighted Net Sweep",
+      "short": "Net Sweep",
+      "style": "polearm",
+      "skill_min": 20,
+      "base_dmg": 34,
+      "poise_dmg": 52,
+      "dmg_type": "pierce",
+      "target_zone": "left_leg",
+      "hit_t": 0.62,
+      "hit_y": 1.1,
+      "dist_m": 2.15,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry",
+            "dodge_step"
+          ],
+          "lead_s": 0.14,
+          "riposte": "thrust",
+          "counter": "thrust"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "hit_body"
+          ],
+          "lead_s": 0.04,
+          "followup": "spear_thrust"
+        }
+      }
     }
   ],
   "fighters": [
@@ -4880,6 +5034,130 @@
       "armor_blunt": 0.44,
       "armor_weight_kg": 26.0,
       "hold": {}
+    },
+    {
+      "id": "voth_ordinator_inquisitor",
+      "label": "Voth Temple Ordinator Inquisitor",
+      "short": "Ordinator",
+      "style": "shield",
+      "idle_clip": "voth_ordinator_inquisition_stance",
+      "hold": {
+        "R": "msh_voth_solar_mace",
+        "L": "msh_voth_golden_third_eye_mask_shield"
+      },
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 76,
+        "martial_arts": 42,
+        "dodge": 46,
+        "toughness": 74,
+        "strength": 70,
+        "dexterity": 62
+      },
+      "people": "chichani",
+      "tier": "temple_ordinator",
+      "body": "mpfb_male",
+      "skin": "#a67856",
+      "hair": "short02",
+      "hair_color": "#1c1614",
+      "eye_color": "#6b3e22",
+      "morph": {
+        "height": 0.12,
+        "muscle": 0.48,
+        "weight": 0.04
+      }
+    },
+    {
+      "id": "voth_cuauhocelotl_jaguar",
+      "label": "Voth Cuauhocelotl Jaguar Knight",
+      "short": "Jaguar Knight",
+      "style": "heavy",
+      "hold": {
+        "R": "msh_voth_obsidian_moonblade"
+      },
+      "stats": {
+        "melee_atk": 78,
+        "melee_def": 64,
+        "martial_arts": 54,
+        "dodge": 66,
+        "toughness": 68,
+        "strength": 76,
+        "dexterity": 72
+      },
+      "people": "chichani",
+      "tier": "voth_jaguar_claw_cuauhocelotl",
+      "body": "mpfb_male",
+      "skin": "#9c6d4c",
+      "hair": "braid01",
+      "hair_color": "#181311",
+      "eye_color": "#5c341c",
+      "morph": {
+        "height": 0.1,
+        "muscle": 0.56,
+        "weight": 0.02
+      }
+    },
+    {
+      "id": "voth_janissary_tufekchi",
+      "label": "Voth Chosen Janissary Tufekchi",
+      "short": "Janissary",
+      "style": "ranged",
+      "hold": {
+        "R": "msh_voth_janissary_solar_tufek"
+      },
+      "stats": {
+        "melee_atk": 58,
+        "melee_def": 60,
+        "martial_arts": 38,
+        "dodge": 58,
+        "toughness": 66,
+        "strength": 62,
+        "dexterity": 80
+      },
+      "people": "chichani",
+      "tier": "chosen_janissary",
+      "body": "mpfb_male",
+      "skin": "#b48664",
+      "hair": "short04",
+      "hair_color": "#201814",
+      "eye_color": "#543822",
+      "morph": {
+        "height": 0.08,
+        "muscle": 0.42,
+        "weight": 0.0
+      }
+    },
+    {
+      "id": "drum_cauldron_gladiator",
+      "label": "Drum Cauldron Retiarius Pit-Gladiator",
+      "short": "Cauldron Gladiator",
+      "style": "polearm",
+      "idle_clip": "cauldron_pitfighter_taunt_roar",
+      "hold": {
+        "R": "msh_arena_retiarius_trident",
+        "L": "net"
+      },
+      "stats": {
+        "melee_atk": 74,
+        "melee_def": 66,
+        "martial_arts": 58,
+        "dodge": 72,
+        "toughness": 76,
+        "strength": 72,
+        "dexterity": 76
+      },
+      "people": "captives_and_arena",
+      "tier": "drum_cauldron_pitfighter",
+      "body": "mpfb_male",
+      "skin": "#9e7254",
+      "hair": "short02",
+      "hair_color": "#1e1714",
+      "eye_color": "#644024",
+      "morph": {
+        "height": 0.14,
+        "muscle": 0.62,
+        "weight": 0.06
+      }
     }
   ],
   "choreography": [

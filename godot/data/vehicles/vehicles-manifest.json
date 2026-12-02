@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 1295,
-  "totalPrototypes": 1295,
-  "totalTris": 4242761,
+  "totalPieces": 1303,
+  "totalPrototypes": 1303,
+  "totalTris": 4259347,
   "order": [
     "ringsea",
     "port-ships",
@@ -13303,10 +13303,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 874,
-      "protoCount": 874,
-      "totalTris": 1272624,
-      "bytes": 62324520,
+      "pieceCount": 882,
+      "protoCount": 882,
+      "totalTris": 1289210,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13340,6 +13340,7 @@
         "qiblai",
         "reedlake",
         "republican",
+        "rinkvolk",
         "rustic",
         "sahelian",
         "scrap",
@@ -13352,6 +13353,7 @@
         "talovolci",
         "timpar-kuran",
         "tungang",
+        "vinvolk",
         "voth",
         "xanadu",
         "yuni-common",
@@ -14169,6 +14171,10 @@
         "hl_rep_rocket_rack",
         "hl_rep_fountain",
         "hl_rep_scrap_heap",
+        "swa_torus_ring_shrine_hearth",
+        "swa_torus_cider_press",
+        "swa_torus_grafting_table",
+        "swa_torus_seed_vault_ark",
         "rustic_trade_stall",
         "rustic_trade_kiln",
         "rustic_trade_forge",
@@ -14216,6 +14222,10 @@
         "tungang_common_fungus_trays",
         "tungang_common_wax_vat",
         "tungang_common_mat_bed",
+        "swa_drum_mushroom_rack",
+        "swa_drum_horton_bunk",
+        "swa_cauldron_weapon_rack",
+        "swa_drum_cable_spool_bench",
         "voth_strider_station",
         "voth_ferry",
         "voth_grave_tomb",
@@ -36888,6 +36898,118 @@
             0.913
           ]
         },
+        "swa_torus_ring_shrine_hearth": {
+          "key": "swa_torus_ring_shrine_hearth",
+          "name": "Forest-Ring white-ceramic shrine hearth and fruitvine halo",
+          "culture": "rinkvolk",
+          "family": "stove",
+          "role": "trade: worship",
+          "blurb": "Forest-Ring white-ceramic shrine hearth and fruitvine halo (rinkvolk, worship).",
+          "w": 1.54,
+          "d": 0.94,
+          "h": 1.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.94,
+          "tris": 1390,
+          "bounds": [
+            -0.77,
+            0,
+            -0.47,
+            0.77,
+            1.94,
+            0.47
+          ]
+        },
+        "swa_torus_cider_press": {
+          "key": "swa_torus_cider_press",
+          "name": "Rinkvolk fruitvine basket-crush screw cider press",
+          "culture": "rinkvolk",
+          "family": "workstation",
+          "role": "trade: brewing",
+          "blurb": "Rinkvolk fruitvine basket-crush screw cider press (rinkvolk, brewing).",
+          "w": 1.28,
+          "d": 1.237,
+          "h": 1.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.78,
+          "tris": 1568,
+          "bounds": [
+            -0.64,
+            0,
+            -0.618,
+            0.64,
+            1.78,
+            0.618
+          ]
+        },
+        "swa_torus_grafting_table": {
+          "key": "swa_torus_grafting_table",
+          "name": "Forest-Ring white-ceramic and orchard-oak scion grafting table",
+          "culture": "rinkvolk",
+          "family": "workstation",
+          "role": "trade: farming",
+          "blurb": "Forest-Ring white-ceramic and orchard-oak scion grafting table (rinkvolk, farming).",
+          "w": 1.82,
+          "d": 0.9,
+          "h": 1.308,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.308,
+          "tris": 2222,
+          "bounds": [
+            -0.91,
+            0,
+            -0.45,
+            0.91,
+            1.308,
+            0.45
+          ]
+        },
+        "swa_torus_seed_vault_ark": {
+          "key": "swa_torus_seed_vault_ark",
+          "name": "Tenders stainless and white-ceramic Forest-Ring seed vault ark",
+          "culture": "rinkvolk",
+          "family": "storage",
+          "role": "trade: warehousing",
+          "blurb": "Tenders stainless and white-ceramic Forest-Ring seed vault ark (rinkvolk, warehousing).",
+          "w": 1.42,
+          "d": 0.729,
+          "h": 1.56,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.56,
+          "tris": 366,
+          "bounds": [
+            -0.71,
+            0,
+            -0.365,
+            0.71,
+            1.56,
+            0.365
+          ]
+        },
         "rustic_trade_stall": {
           "key": "rustic_trade_stall",
           "name": "Byre stall",
@@ -38202,6 +38324,118 @@
             0.88,
             0.603,
             0.391
+          ]
+        },
+        "swa_drum_mushroom_rack": {
+          "key": "swa_drum_mushroom_rack",
+          "name": "Drum radial-fin steel mushroom substrate rack",
+          "culture": "vinvolk",
+          "family": "storage",
+          "role": "trade: fungiculture",
+          "blurb": "Drum radial-fin steel mushroom substrate rack (vinvolk, fungiculture).",
+          "w": 1.496,
+          "d": 0.665,
+          "h": 1.76,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.76,
+          "tris": 4786,
+          "bounds": [
+            -0.748,
+            0,
+            -0.332,
+            0.748,
+            1.76,
+            0.333
+          ]
+        },
+        "swa_drum_horton_bunk": {
+          "key": "swa_drum_horton_bunk",
+          "name": "Curved Horton-sphere hull double garrison bunk",
+          "culture": "vinvolk",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Curved Horton-sphere hull double garrison bunk (vinvolk).",
+          "w": 1.2,
+          "d": 2.1,
+          "h": 1.72,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.72,
+          "tris": 3776,
+          "bounds": [
+            -0.6,
+            0,
+            -1.05,
+            0.6,
+            1.72,
+            1.05
+          ]
+        },
+        "swa_cauldron_weapon_rack": {
+          "key": "swa_cauldron_weapon_rack",
+          "name": "The Cauldron arena steel-girder pike and shield rack",
+          "culture": "vinvolk",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "The Cauldron arena steel-girder pike and shield rack (vinvolk).",
+          "w": 1.66,
+          "d": 0.536,
+          "h": 1.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.86,
+          "tris": 784,
+          "bounds": [
+            -0.83,
+            0,
+            -0.268,
+            0.83,
+            1.86,
+            0.268
+          ]
+        },
+        "swa_drum_cable_spool_bench": {
+          "key": "swa_drum_cable_spool_bench",
+          "name": "Sky-Gate steel cable-spool and porphyry plate bench",
+          "culture": "vinvolk",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Sky-Gate steel cable-spool and porphyry plate bench (vinvolk).",
+          "w": 1.74,
+          "d": 0.614,
+          "h": 0.863,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.863,
+          "tris": 1694,
+          "bounds": [
+            -0.87,
+            0,
+            -0.307,
+            0.87,
+            0.863,
+            0.307
           ]
         },
         "voth_strider_station": {

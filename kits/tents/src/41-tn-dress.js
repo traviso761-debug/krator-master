@@ -123,6 +123,21 @@ const TN_DRESS={
   cover:{key:'canvas',cols:[0xe4dac4,0xd6cbb2,0xebe2ce]},alt:[0x1e3f7a,0x8e2428],pattern:'stripes',band:'patFret',lining:null,
   valance:{cols:[0x1e3f7a,0x8e2428],tassels:0xf0b236},pole:{key:'wood',col:0x3b2a1e},finial:{kind:'ball',key:'brass',col:0xd6dcd8},
   emblem:'uncrownedbell',field:'#1e3f7a',ink:'#d6dcd8',ink2:'#f0b236',door:'tieback',rope:0x6e5a40,stake:{key:'iron',col:0x32353a},floor:{key:'mat',col:0xc8ad82},
+  wear:{new:3,worn:2,patched:0,ragged:0}},
+ voth:{name:'Voth Empire (imperial Blitrit-plum silk and ash-linen)',culture:'voth',furn:'voth',
+  cover:{key:'silk',cols:[0x5a2858,0x4a2048,0x642e62]},alt:[0xd2cabe,0x2a2422],roof:{key:'canvas',cols:[0x342a32,0x2a2228]},pattern:'border',band:'patFret',lining:'patFret',
+  valance:{cols:[0x4a2048,0x7a2028],tassels:0xd0a53c},pole:{key:'lacq',col:null},finial:{kind:'spear',key:'brass',col:0xd0a53c},
+  emblem:'diamond',field:'#4a2048',ink:'#d0a53c',ink2:'#ebe4d4',door:'tieback',rope:0x8a7448,stake:{key:'iron',col:0x2e2a26},floor:{key:'rug',col:0x5a2858},
+  wear:{new:3,worn:2,patched:0,ragged:0}},
+ drum_vinvolk:{name:'The Drum — Vinvolk (porphyry-crimson and oiled ash tarp)',culture:'vinvolk',furn:'vinvolk',
+  cover:{key:'tarp',cols:[0x484440,0x524c46,0x3c3834]},alt:[0x6a2434,0x5e1e2d],pattern:'panels',band:'patFret',lining:null,
+  valance:{cols:[0x6a2434,0x2e2a28],tassels:0xc89a34},pole:{key:'scrapm',col:0x5a5650},finial:{kind:'spear',key:'iron',col:0x3a3632},
+  emblem:'vinvolk',field:'#5e1e2d',ink:'#d8a838',ink2:'#d8d2c6',door:'roll',rope:0x6e5c44,stake:{key:'iron',col:0x3a3632},floor:{key:'rug',col:0x5e1e2d},
+  wear:{new:1,worn:3,patched:2,ragged:0}},
+ torus_rinkvolk:{name:'The Torus — Rinkvolk (sunlit orchard flax, moss and amber bands)',culture:'rinkvolk',furn:'rinkvolk',
+  cover:{key:'canvas',cols:[0xf0ece2,0xe6e0d2,0xf4f0e8]},alt:[0x3d6e42,0xd89a2b],pattern:'stripes',band:'patFelt',lining:null,
+  valance:{cols:[0x3d6e42,0xa8323e],tassels:0xd89a2b},pole:{key:'carved',col:0x7c5838},finial:{kind:'ball',key:'brass',col:0xd89a2b},
+  emblem:'rinkvolk',field:'#f0ece2',ink:'#3d6e42',ink2:'#a8323e',door:'tieback',rope:0xb89c68,stake:{key:'wood',col:0x6e4e32},floor:{key:'mat',col:0xc8b27c},
   wear:{new:3,worn:2,patched:0,ragged:0}}
 };
 for(const k in TN_DRESS)TN_DRESS[k].key=k;
@@ -135,9 +150,12 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  'kimr-clan':'kimr',dalabites:'dalab','dalab-theocracy':'dalab',fellgang:'fellgangs','fell-gangs':'fellgangs',traveller:'fellgangs',slevart:'fellgangs',
  ausari:'hill-talei',hill_talei:'hill-talei',hilltalei:'hill-talei',
  two_horns:'two-horns',twohorns:'two-horns',xanadu_caravan:'xanadu-caravan',
- dzagh_vardzi:'dzagh-vardzi',vardzieti:'dzagh-vardzi',kuruneva:'kulanewa'};
+ dzagh_vardzi:'dzagh-vardzi',vardzieti:'dzagh-vardzi',kuruneva:'kulanewa',
+ vothic:'voth',shim:'voth',almua:'voth','voth-vassal':'drum_vinvolk',
+ vinvolk:'drum_vinvolk',drum:'drum_vinvolk','drum-vinvolk':'drum_vinvolk',
+ rinkvolk:'torus_rinkvolk',torus:'torus_rinkvolk','torus-rinkvolk':'torus_rinkvolk'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}

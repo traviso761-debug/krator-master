@@ -95,7 +95,19 @@
     dv_darbazi_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
     dv_supra_hall: ['hall', 'audience', 'court', 'tavern', 'living'],
     kl_karum_counting: ['study', 'shop', 'hall', 'court', 'store'],
-    kl_suurgild_hall: ['hall', 'court', 'audience', 'study', 'tavern']
+    kl_suurgild_hall: ['hall', 'court', 'audience', 'study', 'tavern'],
+    voth_throne_hall: ['audience', 'court', 'hall', 'shrine', 'antechamber'],
+    voth_judgment_hall: ['court', 'hall', 'audience', 'study', 'war_room'],
+    voth_hammam: ['bath', 'court', 'antechamber', 'hall'],
+    voth_oubliette: ['cell', 'guard', 'barracks', 'hall'],
+    voth_crypt: ['tomb', 'catacomb', 'shrine', 'hall'],
+    voth_kitchen: ['kitchen', 'bakery', 'tavern', 'store'],
+    voth_blitrit_dyeworks: ['workshop', 'store', 'study', 'yard'],
+    swa_drum_bunkhouse: ['cottage', 'barracks', 'bedroom', 'kitchen', 'living'],
+    swa_cauldron_guard: ['barracks', 'armoury', 'guard', 'hall', 'court'],
+    swa_torus_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'workshop'],
+    swa_torus_orchard_press: ['workshop', 'kitchen', 'tavern', 'store', 'study'],
+    swa_torus_seed_vault: ['store', 'study', 'magazine', 'workshop', 'shrine']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -320,7 +332,55 @@
                          extra: 5.5 },
     kl_suurgild_hall:  { require: [{ need: 'covenant table', types: ['table'], n: 1 }, { need: 'guild seats', types: SEATS, n: 2 }],
                          optional: [{ types: ['monument', 'shrine', 'screen', 'brazier'], max: 3 }, { types: ['shelf', 'storage', 'desk'], max: 2 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 3 }, SURFACE],
-                         extra: 6.0 }
+                         extra: 6.0 },
+    /* Voth Empire, Shim Dyeworks & SW Arcologies (Drum Vinvolk / Torus Rinkvolk) */
+    voth_throne_hall:    { require: [{ need: 'Throne of the Sun or palanquin', types: ['seating'], roles: ['throne'], n: 1 },
+                                     { need: 'Sun altar or Golden Staff', types: ['altar', 'shrine'], n: 1 }],
+                           optional: [{ types: ['seating', 'bench', 'chair'], max: 4 }, { types: ['monument', 'statue'], max: 2 }, { types: ['tool'], max: 1 },
+                                      { types: ['planter', 'fountain'], max: 2 }, { types: ['rack', 'screen', 'rug', 'banner', 'art', 'lamp', 'brazier'], max: 4 }, SURFACE],
+                           extra: 6.0 },
+    voth_judgment_hall:  { require: [{ need: 'magistrate dais or lectern', types: ['desk'], n: 2 }, { need: 'war-map table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
+                           optional: [{ types: ['monument', 'storage', 'shelf', 'planter'], max: 3 }, { types: ['banner', 'art', 'lamp', 'brazier'], max: 3 }, SURFACE],
+                           extra: 5.5 },
+    voth_hammam:         { require: [{ need: 'hammam plunge pool', types: ['vessel'], roles: ['bathtub'], n: 1 },
+                                     { need: 'heated marble slab', types: ['bench'], n: 1 },
+                                     { need: 'wall fountain or washbasin', types: ['fountain', 'vessel'], roles: ['toilet', 'washbasin'], n: 2 }],
+                           optional: [{ types: ['stove'], max: 1 }, { types: ['rack'], max: 2 }, { types: ['planter', 'lamp', 'art'], max: 2 }],
+                           extra: 4.0 },
+    voth_oubliette:      { require: [{ need: 'oubliette pit grate', types: ['well'], n: 1 }, { need: 'wall manacles', types: ['rack'], roles: ['manacles'], n: 1 },
+                                     { need: 'cell grate screen', types: ['screen'], n: 1 }],
+                           optional: [{ types: ['bed'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 2 }, { types: ['lamp', 'brazier'], max: 1 }],
+                           extra: 5.0 },
+    voth_crypt:          { require: [{ need: 'stone sarcophagus', types: ['tomb'], n: 1 }, { need: 'ossuary niches', types: ['shelf'], n: 1 }],
+                           optional: [{ types: ['shrine', 'altar'], max: 2 }, { types: ['vessel', 'brazier', 'lamp', 'banner'], max: 3 }],
+                           extra: 5.5 },
+    voth_kitchen:        { require: [{ need: 'oven, cauldron or turnspit', types: ['stove'], n: 2 },
+                                     { need: 'ice box or larder', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                           optional: [{ types: ['stove', 'vessel', 'rack', 'storage', 'table', 'tool'], max: 4 }, { types: SEATS, max: 2 }, SURFACE],
+                           extra: 5.0 },
+    voth_blitrit_dyeworks: { require: [{ need: 'Blitrit dye vat or reed press', types: ['workstation'], roles: ['vat', 'press'], n: 2 },
+                                       { need: 'drying rack', types: ['rack'], n: 1 }],
+                             optional: [{ types: ['stove', 'loom', 'workstation', 'storage', 'vessel', 'stack'], max: 4 }, { types: SEATS, max: 1 }, SURFACE],
+                             extra: 5.0 },
+    swa_drum_bunkhouse:  { require: [{ need: 'Horton bracket bunk', types: ['bed'], n: 1 }, { need: 'hearth or brazier', types: ['stove', 'brazier'], n: 1 },
+                                     { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'cave-mushroom larder', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                           optional: [{ types: ['bench', 'seating', 'chair'], max: 2 }, { types: ['rack', 'weapon'], max: 2 }, { types: ['table'], max: 1 }, { types: ['lamp', 'banner'], max: 2 }, SURFACE],
+                           extra: 4.5 },
+    swa_cauldron_guard:  { require: [{ need: 'Cauldron weapon racks', types: ['rack', 'weapon'], n: 2 }, { need: 'spool benches', types: ['bench', 'seating'], n: 2 }],
+                           optional: [{ types: ['bed'], max: 3 }, { types: ['table', 'storage', 'stack'], max: 2 }, { types: ['lamp', 'brazier', 'banner'], max: 2 }, SURFACE],
+                           extra: 4.5 },
+    swa_torus_cottage:   { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'Forest-Ring shrine hearth', types: ['stove', 'brazier'], n: 1 },
+                                     { need: 'seed vault ark', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                           optional: [{ types: ['workstation'], max: 1 }, { types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp', 'rug', 'planter'], max: 2 }, SURFACE],
+                           extra: 4.5 },
+    swa_torus_orchard_press: { require: [{ need: 'fruitvine cider press', types: ['workstation'], roles: ['press'], n: 1 },
+                                         { need: 'scion grafting table', types: ['workstation'], roles: ['workbench'], n: 1 }],
+                               optional: [{ types: ['stove'], max: 1 }, { types: ['storage', 'vessel', 'stack', 'rack'], max: 3 }, { types: ['table', 'counter'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
+                               extra: 5.0 },
+    swa_torus_seed_vault: { require: [{ need: 'seed vault ark', types: ['storage'], roles: ['chest'], n: 1 },
+                                      { need: 'grafting table', types: ['workstation'], n: 1 }],
+                            optional: [{ types: ['storage', 'shelf', 'vessel', 'stack'], max: 3 }, { types: ['stove', 'shrine'], max: 1 }, { types: SEATS, max: 1 }, SURFACE],
+                            extra: 4.5 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -334,7 +394,9 @@
     gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5,
     geo_assay: 1.6, geo_chapter: 2.0, qb_dukhang: 2.0, qb_hospital: 1.9,
     cy_catal_cell: 1.5, cy_megaron: 2.0, tb_ayvan: 1.8, pm_maloca: 2.0, kor_tepui_cottage: 1.4, sh_assay: 1.7,
-    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1 };
+    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1,
+    voth_throne_hall: 2.4, voth_judgment_hall: 2.0, voth_hammam: 1.7, voth_oubliette: 1.2, voth_crypt: 1.6, voth_kitchen: 1.5, voth_blitrit_dyeworks: 1.7,
+    swa_drum_bunkhouse: 1.5, swa_cauldron_guard: 1.6, swa_torus_cottage: 1.5, swa_torus_orchard_press: 1.7, swa_torus_seed_vault: 1.5 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -411,6 +473,8 @@
     'silkhead': ['xanadu', 'qiblai', 'order', 'generic'],
     'ashnomad': ['nomad', 'zeijani', 'generic', 'scrap'],
     'dzagh-vardzi': ['rustic', 'guari', 'dalab', 'generic'],
-    'kulanewa': ['republican', 'xanadu', 'iziz', 'generic']
+    'kulanewa': ['republican', 'xanadu', 'iziz', 'generic'],
+    'vinvolk': ['voth', 'post-apoc', 'scrap', 'generic'],
+    'rinkvolk': ['post-apoc', 'rustic', 'voth', 'generic']
   };
 })(KratorInteriors);

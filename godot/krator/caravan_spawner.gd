@@ -19,10 +19,12 @@ const FAUNA_PACK_ABYSS_OUTLANDS := "res://data/vehicles/abyss_outlands_fauna_rig
 const FAUNA_PACK_BEAST_RIDERS := "res://data/vehicles/beast_riders_mounts_rigged.glb"
 const FAUNA_PACK_KORONA_PAINTED := "res://data/vehicles/korona_painted_fauna_rigged.glb"
 const FAUNA_PACK_ANDARU_DZAGH := "res://data/vehicles/andaru_dzagh_kulanewa_fauna_rigged.glb"
+const FAUNA_PACK_VOTH := "res://data/vehicles/voth_bay_fauna_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
 const TRAILER_PACK_CLUSTER1 := "res://data/vehicles/cluster1_wagons.glb"
+const TRAILER_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
 
 const FAUNA_SPECS: Dictionary = {
 	# --- Pack 1: `fauna_rigged.glb` (17 wired species) ---
@@ -623,6 +625,53 @@ const FAUNA_SPECS: Dictionary = {
 		"flying": false,
 		"stride_mps": 1.75,
 	},
+
+	# --- Pack 8: `voth_bay_fauna_rigged.glb` (5 Voth Bay, Drum Cauldron & Scyvoi Auxiliary species -> 70 total) ---
+	"voth_elephant_bug": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_elephant_bug",
+		"tack_slots": ["Slot_Tack_VothPassengerHowdah", "Slot_Tack_CargoHollows"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"voth_giant_beetle": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_giant_beetle",
+		"tack_slots": ["Slot_Tack_VothCartYoke", "Slot_Tack_DrumArenaPaint"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"voth_pit_lizard": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_pit_lizard",
+		"tack_slots": ["Slot_Tack_VothHarness"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"voth_cliff_racer": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_cliff_racer",
+		"tack_slots": [],
+		"move_clip": "fly_flap",
+		"idle_clip": "perch_idle",
+		"flying": true,
+		"stride_mps": 3.40,
+	},
+	"scyvoi_aux_fire_salamander": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "scyvoi_aux_fire_salamander",
+		"tack_slots": ["Slot_Tack_VothAuxKhilat"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
 }
 
 const TRAILER_SPECS: Dictionary = {
@@ -700,6 +749,17 @@ const TRAILER_SPECS: Dictionary = {
 		"hitch_node": "DraftHitch",
 		"wheelbase_m": 2.35,
 		"wheel_radius": 0.54,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+
+	# --- `voth_fleet_and_barges.glb` (Voth Court Gilded Litter / Palanquin) ---
+	"voth_court_palanquin": {
+		"glb_path": TRAILER_PACK_VOTH,
+		"node_name": "voth_court_palanquin",
+		"hitch_node": "BearerGrip_FL",
+		"wheelbase_m": 3.76,
+		"wheel_radius": 0.0,
 		"yaw_offset": 0.0,
 		"slots": [],
 	},
@@ -922,6 +982,54 @@ const CORRIDOR_PRESETS: Dictionary = {
 		"trailer": "",
 		"trailer_slots": [],
 	},
+	"voth_silt_strider_passenger": {
+		"fauna": "voth_elephant_bug",
+		"tack": ["Slot_Tack_VothPassengerHowdah"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_silt_strider_freight": {
+		"fauna": "voth_elephant_bug",
+		"tack": ["Slot_Tack_CargoHollows"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_beetle_dray_train": {
+		"fauna": "voth_giant_beetle",
+		"tack": ["Slot_Tack_VothCartYoke"],
+		"trailer": "fc_narrow_wynd_cask_dray",
+		"trailer_slots": [],
+	},
+	"drum_cauldron_arena_beetle": {
+		"fauna": "voth_giant_beetle",
+		"tack": ["Slot_Tack_DrumArenaPaint"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_pit_lizard_wagon": {
+		"fauna": "voth_pit_lizard",
+		"tack": ["Slot_Tack_VothHarness"],
+		"trailer": "yuni_high_wheel_caravan_wagon",
+		"trailer_slots": [],
+	},
+	"torus_agropolitan_lizard_dray": {
+		"fauna": "voth_pit_lizard",
+		"tack": ["Slot_Tack_VothHarness"],
+		"trailer": "fc_narrow_wynd_cask_dray",
+		"trailer_slots": [],
+	},
+	"scyvoi_aux_salamander_patrol": {
+		"fauna": "scyvoi_aux_fire_salamander",
+		"tack": ["Slot_Tack_VothAuxKhilat"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_caldera_cliff_racer_flock": {
+		"fauna": "voth_cliff_racer",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
 }
 
 static var _pack_cache: Dictionary = {}    # glb_path -> raw full Node3D scene
@@ -1068,7 +1176,7 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 						"fly", "soar_glide", "flap", "perch_idle", "idle_wade", "idle_alert",
 						"scurry", "howl_sit", "stalk_crouch", "frill_display", "hop", "forage",
 						"alert", "bark_herd", "idle_trunk_weave", "roll_road_loop",
-						"idle_perch", "fly_soar", "fly_flap", "idle_weave", "calm_sway",
+						"idle_perch", "fly_soar", "fly_flap", "glide", "idle_weave", "calm_sway",
 						"idle_throat_pulse", "walk_hop", "swim_stroke", "bound_leap",
 						"walk_cycle", "idle_breathe",
 					] or an_low.ends_with("_loop")

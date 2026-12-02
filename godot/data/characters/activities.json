@@ -289,6 +289,50 @@
      "prop": {
       "L": "tungang_bait_tin_open"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap",
+      "R": "vth_spiced_xocolatl_gourd"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "arc_drum_roasted_alecap_skewer",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "arc_drum_roasted_alecap_skewer",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap"
+     }
     }
    }
   },
@@ -401,6 +445,38 @@
      "prop": {
       "R": "kimr_melyn_horn_cup"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
     }
    }
   },
@@ -451,6 +527,46 @@
      "prop": {
       "R": "dalab_rattle_coffee_gourd"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
     }
    }
   },
@@ -645,6 +761,41 @@
      "prop": {
       "L": "kimr_mimbres_killhole_offering_bowl"
      }
+    },
+    "chichani": {
+     "clips": [
+      "walk_carry",
+      "walk_sack"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "drum_sky_gate_hoist_pull",
+      "walk_carry"
+     ]
+    },
+    "arcology_torus": {
+     "clips": [
+      "walk_carry",
+      "walk_sack"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "drum_sky_gate_hoist_pull",
+      "walk_carry"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "slave_chaingang_trudge_haul"
+     ]
     }
    }
   },
@@ -791,6 +942,32 @@
    ],
    "prop": {
     "R": "sickle"
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    }
    }
   },
   "MINE": {
@@ -1113,18 +1290,71 @@
    "clips": [
     "craft_bench"
    ],
-   "gap": "stirring a vat; pouring"
+   "gap": "stirring a vat; pouring",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    }
+   }
   },
   "ALCHEMY": {
    "clips": [
     "craft_bench"
    ],
-   "gap": "grinding, pouring, heating a flask"
+   "gap": "grinding, pouring, heating a flask",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    }
+   }
   },
   "TURN_WHEEL": {
    "clips": [
     "ual_push"
-   ]
+   ],
+   "by_people": {
+    "arcology_drum": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    },
+    "voth_arcologies": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    }
+   }
   },
   "STUDY": {
    "clips": [
@@ -1269,6 +1499,15 @@
       "R": "kimr_teller_osteoderm_rattle_dol",
       "L": "kimr_hirw_ancestor_doll"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_solstice_heart_offering",
+      "kneel_pray"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     }
     }
    }
   },
@@ -1304,6 +1543,14 @@
      "prop": {
       "R": "htalei_seer_lituus",
       "L": "htalei_bronze_liver"
+     }
+    },
+    "chichani": {
+     "clips": [
+      "voth_solstice_heart_offering"
+     ],
+     "prop": {
+      "R": "msh_voth_obsidian_moonblade"
      }
     }
    }
@@ -1395,7 +1642,36 @@
    "by_role": {
     "operative": "combat_idle"
    },
-   "gap": "standing to attention; leaning on a spear"
+   "gap": "standing to attention; leaning on a spear",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_solar_mace",
+      "L": "msh_voth_golden_third_eye_mask_shield"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    }
+   }
   },
   "KEEP": {
    "clips": [
@@ -1543,6 +1819,48 @@
      ],
      "prop": null
     }
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "voth_macahuitl_twohand_cleave",
+      "voth_ordinator_inquisition_stance",
+      "voth_tufek_kneel_aim_fire"
+     ],
+     "prop": {
+      "R": "msh_voth_obsidian_moonblade"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "voth_macahuitl_twohand_cleave"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "voth_macahuitl_twohand_cleave"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "retiarius_cast_net_sweep",
+      "cauldron_pitfighter_taunt_roar"
+     ],
+     "prop": {
+      "R": "msh_arena_retiarius_trident",
+      "L": "net"
+     }
+    }
    }
   },
   "ESCORT": {
@@ -1658,6 +1976,30 @@
      "prop": {
       "R": "htalei_shepherd_crook"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "reed_totora_punt_pole"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "goad"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "goad"
+     }
     }
    }
   },
@@ -1720,7 +2062,26 @@
     "kick_front",
     "throw_grip"
    ],
-   "about": "a fist fight: a tavern brawl, a riot, a duel without blades"
+   "about": "a fist fight: a tavern brawl, a riot, a duel without blades",
+   "by_people": {
+    "arcology_drum": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "unarmed_guard",
+      "punch_combo_1"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "retiarius_cast_net_sweep"
+     ],
+     "prop": {
+      "R": "msh_arena_retiarius_trident",
+      "L": "net"
+     }
+    }
+   }
   },
   "HURT": {
    "clips": [
@@ -1800,6 +2161,25 @@
    "prop": {
     "R": "oar",
     "L": "oar"
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "bireme_chained_oar_stroke",
+      "row"
+     ],
+     "prop": {
+      "R": "oar"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "bireme_chained_oar_stroke"
+     ],
+     "prop": {
+      "R": "oar"
+     }
+    }
    }
   },
   "MILK": {

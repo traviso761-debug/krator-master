@@ -117,6 +117,22 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"kuruneva": "kulanewa",
 	"suurgild": "kulanewa",
 	"suudme": "kulanewa",
+	"voth": "voth",
+	"chichani": "voth",
+	"tzintzun": "voth",
+	"almua": "voth",
+	"blitrit": "voth",
+	"azoth": "voth",
+	"dhelv": "voth",
+	"drum_vinvolk": "drum_vinvolk",
+	"drum": "drum_vinvolk",
+	"vinvolk": "drum_vinvolk",
+	"voth_arcologies": "drum_vinvolk",
+	"torus_rinkvolk": "torus_rinkvolk",
+	"torus": "torus_rinkvolk",
+	"rinkvolk": "torus_rinkvolk",
+	"forest_ring": "torus_rinkvolk",
+	"sw_arcology": "sw_arcology",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -296,6 +312,26 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 		"label": "Suurgild Ampala-Kiri Clay-Envelope & Amber Seal Coffer", "cat_proto": "kulanewa_trade_ampala_coffer", "trade_glb": "ampala_tablet_coffer", "culture": "kulanewa",
 		"size": Vector3(0.48, 0.32, 0.36), "cap_m3": 0.040, "cap_kg": 58.0, "tare_kg": 8.5,
 	},
+	"blitrit_purple_dye_vat_cask": {
+		"label": "Bronze-Hooped Vothic Blïtrit Imperial Purple Dye Vat Cask", "cat_proto": "", "trade_glb": "blitrit_purple_dye_vat_cask", "culture": "voth",
+		"size": Vector3(0.44, 0.48, 0.44), "cap_m3": 0.056, "cap_kg": 62.0, "tare_kg": 9.5,
+	},
+	"bay_murex_royal_dye_amphora": {
+		"label": "Reed-Cradled Almua Bay Murex Royal Dye Amphora", "cat_proto": "", "trade_glb": "bay_murex_royal_dye_amphora", "culture": "voth",
+		"size": Vector3(0.42, 0.50, 0.42), "cap_m3": 0.050, "cap_kg": 54.0, "tare_kg": 10.5,
+	},
+	"throne_clove_cacao_fardel": {
+		"label": "Palm-Matted Lesser-Throne Clove & Vothic Cacao Fardel", "cat_proto": "", "trade_glb": "throne_clove_cacao_fardel", "culture": "voth",
+		"size": Vector3(0.50, 0.36, 0.40), "cap_m3": 0.054, "cap_kg": 38.0, "tare_kg": 3.2,
+	},
+	"drum_mushroom_vault_crate": {
+		"label": "Rail-Gusseted Drum Subterranean Alecap Mushroom Vault Crate", "cat_proto": "", "trade_glb": "drum_mushroom_vault_crate", "culture": "drum_vinvolk",
+		"size": Vector3(0.52, 0.38, 0.42), "cap_m3": 0.060, "cap_kg": 44.0, "tare_kg": 7.5,
+	},
+	"voth_obsidian_marble_slab_cradle": {
+		"label": "Bronze-Strapped Vothic Obsidian & Sanctuary Green-Marble Slab Cradle", "cat_proto": "", "trade_glb": "voth_obsidian_marble_slab_cradle", "culture": "voth",
+		"size": Vector3(0.56, 0.40, 0.42), "cap_m3": 0.062, "cap_kg": 148.0, "tare_kg": 14.0,
+	},
 }
 
 static var _char_prop_specs_loaded: bool = false
@@ -383,6 +419,10 @@ static func available_packaging_cultures() -> PackedStringArray:
 			var c := k.trim_prefix("Emblem_")
 			if not out.has(c):
 				out.append(c)
+		elif k.begins_with("Tag_"):
+			var c2 := k.trim_prefix("Tag_")
+			if not out.has(c2):
+				out.append(c2)
 	return out
 
 
@@ -503,6 +543,12 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "dzagh_vardzi"
 		if orig.contains("kulanewa") or orig.contains("kuruneva") or orig.contains("suurgild") or orig.contains("suudme"):
 			return "kulanewa"
+		if orig.contains("torus") or orig.contains("rinkvolk") or orig.contains("forest ring"):
+			return "torus_rinkvolk"
+		if orig.contains("drum") or orig.contains("vinvolk"):
+			return "drum_vinvolk"
+		if orig.contains("voth") or orig.contains("chichani") or orig.contains("tzintzun") or orig.contains("almua") or orig.contains("blitrit"):
+			return "voth"
 	if container_specs.has(id):
 		var cspec: Dictionary = container_specs[id] as Dictionary
 		var cc := String(cspec.get("culture", ""))
@@ -552,19 +598,23 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 		return 0
 	var cult := resolve_packaging_culture(raw_culture)
 	var socket_pairs := [
-		["Socket_Emblem_Front", "Socket_Emblem", "Emblem_" + cult],
-		["Socket_Seal_Top", "Socket_Seal", "Seal_" + cult],
-		["Socket_Flourish_Tie", "Socket_Flourish", "Flourish_" + cult],
+		["Socket_Emblem_Front", "Socket_Emblem", "Socket_ShippingTag", "Emblem_" + cult, "Tag_" + cult],
+		["Socket_Seal_Top", "Socket_Seal", "Socket_CultureSeal", "Seal_" + cult, "Seal_" + cult],
+		["Socket_Flourish_Tie", "Socket_Flourish", "Socket_TrimCloth", "Flourish_" + cult, "Cloth_" + cult],
 	]
 	var attached := 0
 	_ensure_packaging_kit()
 	for pair_v: Array in socket_pairs:
 		var primary_nm := String(pair_v[0])
 		var fallback_nm := String(pair_v[1])
-		var piece_key := String(pair_v[2])
+		var alt_sock_nm := String(pair_v[2])
+		var piece_key := String(pair_v[3])
+		var alt_piece_key := String(pair_v[4])
 		var found := target_node.find_children(primary_nm, "Node3D", true, false)
 		if found.is_empty():
 			found = target_node.find_children(fallback_nm, "Node3D", true, false)
+		if found.is_empty():
+			found = target_node.find_children(alt_sock_nm, "Node3D", true, false)
 		for sn_v: Node in found:
 			var sock := sn_v as Node3D
 			if sock == null:
@@ -573,11 +623,12 @@ static func apply_cultural_packaging(target_node: Node3D, raw_culture: String) -
 				old_ch.free()
 			if cult == "" or cult == "none":
 				continue
-			if not _packaging_parts.has(piece_key):
+			var eff_piece := piece_key if _packaging_parts.has(piece_key) else (alt_piece_key if _packaging_parts.has(alt_piece_key) else "")
+			if eff_piece == "":
 				continue
 			var badge := Node3D.new()
-			badge.name = piece_key
-			for pv: Variant in (_packaging_parts[piece_key] as Array):
+			badge.name = eff_piece
+			for pv: Variant in (_packaging_parts[eff_piece] as Array):
 				var pd: Dictionary = pv as Dictionary
 				var mi := MeshInstance3D.new()
 				mi.mesh = pd["mesh"] as Mesh

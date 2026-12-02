@@ -4011,6 +4011,109 @@
    "group": "social",
    "seconds": 5.2,
    "loop": true
+  },
+  {
+   "name": "voth_solstice_heart_offering",
+   "label": "Voth Solstice zenith heart & knife offering",
+   "group": "social",
+   "seconds": 4.6,
+   "loop": true
+  },
+  {
+   "name": "voth_ordinator_inquisition_stance",
+   "label": "Voth Ordinator Inquisitor watch stance",
+   "group": "melee",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "voth_tufek_kneel_aim_fire",
+   "label": "Voth Janissary kneel, aim & fire solar tufek",
+   "group": "ranged",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "voth_macahuitl_twohand_cleave",
+   "label": "Cuauhocelotl two-handed macahuitl cleave",
+   "group": "melee",
+   "seconds": 1.63,
+   "loop": false
+  },
+  {
+   "name": "shim_cut_bundle_blitrit_reeds",
+   "label": "Lake of Shim cut & bundle Blitrit reeds",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "shim_stir_blitrit_dye_vat",
+   "label": "Stir steaming Blitrit purple dye vat",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "voth_silt_strider_handler_pole",
+   "label": "Silt-Strider guild handler steering pole",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "bireme_chained_oar_stroke",
+   "label": "Almua chitin-bireme chained oar stroke",
+   "group": "work",
+   "seconds": 2.4,
+   "loop": true
+  },
+  {
+   "name": "cauldron_pitfighter_taunt_roar",
+   "label": "Drum Cauldron pitfighter chest-beat & roar",
+   "group": "melee",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "retiarius_cast_net_sweep",
+   "label": "Arena retiarius weighted net-cast sweep",
+   "group": "melee",
+   "seconds": 1.9,
+   "loop": false
+  },
+  {
+   "name": "slave_chaingang_trudge_haul",
+   "label": "Captive chain-gang bowed trudge & haul",
+   "group": "move",
+   "seconds": 1.6,
+   "loop": true,
+   "root_speed": [
+    -0.0,
+    0.0,
+    0.797
+   ]
+  },
+  {
+   "name": "drum_sky_gate_hoist_pull",
+   "label": "Drum Sky-Gate overhead chain-hoist pull",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "voth_sip_cacao_xocolatl",
+   "label": "Sip spiced Vothic cacao xocolatl gourd",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "voth_eat_tamale_flatbread",
+   "label": "Eat Vothic maize tamale / alecap skewer",
+   "group": "life",
+   "seconds": 4.0,
+   "loop": true
   }
  ],
  "hands": {

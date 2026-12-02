@@ -52,12 +52,13 @@
    'kulanewa': 'The Kulanewa Free-Towns', 'coyote': 'Coyote', 'qiblai': 'Qiblai', 'hueru-kuran': 'Hueru-Kuran Whale Clans',
    'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr',
    'guari': 'Guari', 'hill-talei': 'Hill Talei',
-   'tabisti': 'Tabisti', 'timpar-kuran': 'Timpar-Kuran Timber Clans', 'korona': 'Korona', 'silkhead': 'Silkhead'
+   'tabisti': 'Tabisti', 'timpar-kuran': 'Timpar-Kuran Timber Clans', 'korona': 'Korona', 'silkhead': 'Silkhead',
+   'vinvolk': 'Drum (Vinvolk)', 'rinkvolk': 'Torus (Rinkvolk)'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
  var NO_CATALOG = ['glazier', 'kimr', 'ria', 'yonni', 'molu-che', 'hueru-kuran',
-   'spider-lake', 'marr'];
+   'spider-lake', 'marr', 'vinvolk', 'rinkvolk'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
  var CULTURE_ALIAS = {
@@ -97,7 +98,12 @@
    'two-horns': { culture: 'dasri', guild: 'Two Horns' },
    'two_horns': { culture: 'dasri', guild: 'Two Horns' },
    'twohorns': { culture: 'dasri', guild: 'Two Horns' },
-   'xanadu-caravan': { culture: 'xanadu', style: 'caravan' }
+   'xanadu-caravan': { culture: 'xanadu', style: 'caravan' },
+   'drum_vinvolk': { culture: 'vinvolk' },
+   'drum-vinvolk': { culture: 'vinvolk' },
+   'torus_rinkvolk': { culture: 'rinkvolk' },
+   'torus-rinkvolk': { culture: 'rinkvolk' },
+   'voth-vassal': { culture: 'voth', style: 'vassal' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.
