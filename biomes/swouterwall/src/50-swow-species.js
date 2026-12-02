@@ -16,7 +16,7 @@
 //  14. trigemini_poppy     (0.15-0.35 m Pass-Scree Ice-Poppy rooted in sheltered megabreccia crevices up to +5,850 m)
 //  15. frost_avens         (0.10-0.28 m Polygon-Rim Mountain Avens stabilizing KFROST sorted stone-circle rims)
 //  16. breath_moss         (0.08-0.22 m Hypoxic Rim-Cushion Moss hugging wet seep rocks down to 0.61 atm)
-//  17. rime_crust          (Cobalt-Sky Frost Lichen endolithic map-lichen surviving down to 0.58 atm on megabreccia)
+//  17. rime_crust          (Cobalt-Sky Frost Lichen endolithic map-lichen on megabreccia crags up to the 0.60 atm ceiling)
 //  18. tarn_cranberry      (0.10-0.25 m Quaking-Bog Ruby Cranberry threading Belt A sphagnum rafts & moraine hollows)
 BIO.kit('swouterwall');
 var SWOW={
@@ -151,7 +151,7 @@ var SWOW={
    items:['sw_breathmoss'],tags:N('polar','subhumid','yes',['ET','H'],'hypoxic_pass',{
     harvest:HV('none',[],true,'Compressed pillow moss insulates courier ear-flaps and holds clean meltwater like a sponge.')})},
   {key:'rime_crust',name:'Cobalt-Sky Frost Lichen (Rhizocarpon altissimum)',
-   how:'Chartreuse-and-slate endolithic map-lichen growing alongside sunblood_crust on sheer megabreccia crags down to 0.58 atm.',
+   how:'Chartreuse-and-slate endolithic map-lichen growing alongside sunblood_crust on sheer megabreccia crags up to the 0.60 atm hypoxia ceiling; over it only the sunblood crust holds on.',
    H:[0.02,0.05],rb:[0.20,0.75],crownR:[0.30,0.95],
    items:['sw_rimecrust'],tags:N('polar','arid','no',['H','EF','O'],'megabreccia_crag',{
     harvest:HV('none',[],false,'Slow-growing lichenometry marker used by Dalab surveyors to gauge rockfall age; yields yellow-green mineral dye.','reagent')})},

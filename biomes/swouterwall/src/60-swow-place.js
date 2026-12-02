@@ -3,7 +3,7 @@
 //   - Places all 18 native SWOW species + BIO.kin cousins from nwouterwall (fur larch, creeping stone pine
 //     krummholz, cottongrass, woolly willow, crowberry) and copperglacier (alpine cushion, rock lichen).
 //   - Enforces the < 0.60 atm hypoxia ceiling on Station 4 (breathvale): zero vascular flora above HYPOXIA_CEILING_M,
-//     endolithic sunblood_crust & rime_crust surviving down to 0.58 atm on the megabreccia headwall, and 100% airless barren above 0.58 atm!
+//     endolithic sunblood_crust alone surviving down to 0.58 atm on the megabreccia headwall (rime_crust stops at the ceiling), and 100% airless barren above 0.58 atm!
 //   - Places KFROST sorted stone ring boulders along polygon troughs and buoyant quaking_sphagnum rafts over boreal fen bays.
 //   - Zero THREE, zero DOM, zero Math.random, zero || numeric fallbacks; deterministic on KRAND.cell / KRAND.hash.
 (function(){
@@ -317,20 +317,16 @@
     const cSeed=KRAND.hash(seed+510,ix,iz);
 
     // Above < 0.60 atm lethal hypoxia ceiling (upper Breath-Vale headwall!): ZERO vascular plants!
-    // Endolithic sunblood_crust & rime_crust survive down to 0.58 atm (~6,550 m ASL); above 0.58 atm is 100% airless barren megabreccia!
+    // Only the endolithic sunblood_crust, armoured in hematite and melanin, survives here, down to 0.58 atm (~6,550 m ASL); above 0.58 atm is
+    // 100% airless barren megabreccia. The rime_crust stops at the ceiling (its crags below, Belt C and high Belt B): 99's hypoxia check
+    // allows the sunblood crust alone over it.
     if(pAtm<SWOW_PHYS.HYPOXIA_LETHAL_ATM){
      const sb=SWOW_PHYS.sunbloodViableAt(asl,Math.max(0.5,rk));
      if(sb.viable&&rng()<0.64*q){
       const crSc=rr(0.45,1.05);
-      if(rng()<0.38){
-       BIO.put('sw_rimecrust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.rimeCrust,0.03));
-       recordPlaced('rime_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
-       st.rime_crust++;
-      }else{
-       BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
-       recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
-       st.sunblood_crust++;
-      }
+      BIO.put('sw_sunblood_crust',[px,py+0.02,pz],qEuler(0,rr(0,TAU),0),[crSc,1,crSc],pickC(PAL.sunblood,0.03));
+      recordPlaced('sunblood_crust',px,py,pz,'megabreccia_crag',{hypoxicHeadwall:true});
+      st.sunblood_crust++;
      }
      if(rng()<0.18*q){
       const bSc=rr(0.9,2.2);
