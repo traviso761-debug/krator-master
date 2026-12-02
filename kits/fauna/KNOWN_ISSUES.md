@@ -58,3 +58,7 @@
       name), the raptor's size (the lore says velociraptor), the jungle mammoth (thin-haired, for the heat), every yield, life figure
       and temperament. Their legs turn rigidly at the hip like every animal's here, so a walking mammoth or threehorn lifts its feet
       by turning, not by bending; the mammoth's hair is strips, which read as a fringe up close. No Meshy model variants.
+- [ ] The giant land crab as the Land-Crab tribe's mount (2026-12-01) is the kit's choice where the lore says only "crab-riders":
+      the `riding` breed's size (x1.35: 2 m long, 2.9 m across the legs, 440 kg), the seat on the carapace's crown and the reins at the eye
+      stalks. No saddle has been tried on it, and the Meshy variant (#1) draws at the wild crab's size for either breed. It keeps
+      its wild temperament (aggressive) and is not domestic, so the kit's lands still place it wild on the Ring Sea's shores.

@@ -116,8 +116,9 @@ staghorn beetle (with a profile too) and elephant bug carry anchors the same way
 
 ## The Beast Riders' mounts
 
-LORE.md 6.6 names twelve tribes of the Beast Riders ("more? TBD"). The audit of 2026-10-19 found a mount in the kit for seven;
-the five missing were built in `krator-fauna-riders.js` (group `riders`). `verify.py --assert` reads this table (`rider-mounts`):
+LORE.md 6.6 names twelve tribes of the Beast Riders ("more? TBD"), and since 2026-11-19 a thirteenth, the Iziz-loyalist Land-Crab
+tribe. The audit of 2026-10-19 found a mount in the kit for seven; the five missing were built in `krator-fauna-riders.js` (group
+`riders`), and the Ring Sea's giant land crab was made the Land-Crab tribe's mount on 2026-12-01. `verify.py --assert` reads this table (`rider-mounts`):
 every tribe in the lore's list must have a row here, and every row a key that is registered and rideable or draught.
 
 | Tribe | Beast | Fauna key | Group | Notes |
@@ -134,6 +135,7 @@ every tribe in the lore's list must have a row here, and every row a key that is
 | Tiger | riding tiger | `riding-tiger` | riders | **new**. Voth's arena tiger (`arena-tiger`) is a wild beast of the bay, not tameable |
 | Mammoth | jungle mammoth | `jungle-mammoth` | riders | **new** |
 | Longcrawler | draught millipede | `draught-millipede` | crawlers | rideable and draught (the owner, 2026-10-19): the Longcrawlers ride theirs, a saddle on the fourth ring and a bridle at the head (anchors `saddle`, `bridle`) |
+| Land-Crab | giant land crab | `giant-land-crab` | ringsea | the Iziz-loyalist 13th tribe (the owner, 2026-11-19), littoral crab-riders of the Port Tobin coast. Made a mount 2026-12-01 (the owner: "let's make a rideable crab"): tameable and rideable, `data.tribe` `Land-Crab`, herded by `beast-riders` but still wild (not domestic, so the kit's lands keep it on the shores); two breeds, `wild` (1.5 m, 180 kg: a light scout's mount) and `riding` (x1.35, 440 kg, bred in the crab-villages' pens); a body profile and the anchors `saddle` (the crown of the carapace, behind the eye stalks), `pack`, `bridle` (the eye stalks), `chest`, fitted to the Meshy model variant too (`rig/fit_anchors.js`). A model variant draws at its own size whatever the breed (`buildModel`), as the staghorn's does |
 
 The new mounts (each with two breeds and three variants, herded by `beast-riders`, `data.tribe` naming the tribe, tagged for the
 hyperjungle; sizes at breed scale 1):

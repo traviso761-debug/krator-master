@@ -54,24 +54,33 @@ ANIMAL({
 
 /* ---- the Ring-Sea giant land crab: an armoured terrestrial coconut-crab monster of the Ring Sea shingle, palm groves and
    sea-cliffs, standing chest-high on eight arched bronze-and-crimson legs with twin serrated crushing chelipeds. Variant 1 is
-   the Meshy 2K PBR model cut and rigged by rig/crab_rig.py (articulated pincerL / pincerR dactyl jaws). */
+   the Meshy 2K PBR model cut and rigged by rig/crab_rig.py (articulated pincerL / pincerR dactyl jaws).
+   A mount since 2026-12-01 (the owner: "let's make a rideable crab"): the Land-Crab tribe of the Beast Riders, the Iziz-loyalist
+   littoral crab-riders of LORE.md 6.6, ride it. Tameable and rideable like the other mounts (README.md, "The Beast Riders'
+   mounts"); two breeds, the wild crab (a light scout's mount) and the tribe's riding crab, bred big in the mangrove crab-villages;
+   a body profile and the anchors for tack (saddle: the rider's seat on the carapace's crown, behind the eye stalks; pack, bridle,
+   chest), fitted to the model variant too (rig/fit_anchors.js). The tack stays with the tribe. Still wild in the kit's lands
+   (not domestic), so fauna-lands keeps placing it on the Ring Sea's shores. */
 const FA_RS_CRAB = { shell: 0xa6321c, bronze: 0x3a2820, belly: 0x6e3a28, claw: 0xc25428, tip: 0x8c1e14 };
 ANIMAL({
   key: 'giant-land-crab', name: 'Giant land crab', group: 'ringsea',
   tags: { biomes: ['ringsea'], koppen: ['Af', 'Am', 'Aw'], aridity: ['humid', 'subhumid'], climate: ['tropic', 'hypertropic'], riparian: 'riparian', abyssal: false,
-    domestic: false, herdedBy: [], diet: 'omnivore', feeding: 'predator', activity: 'cathemeral', temperament: 'aggressive',
+    domestic: false, herdedBy: ['beast-riders'], diet: 'omnivore', feeding: 'predator', activity: 'cathemeral', temperament: 'aggressive',
     habitat: ['ground', 'rock', 'shallows'], locomotion: ['walks', 'climbs'] },
   size: { length: 1.50, height: 1.45 },
   source: [{ build: 'kits/fauna', file: 'krator-fauna-ringsea.js', lines: '-', note: 'procedural fallback for the Ring-Sea giant land crab: eight arched walking legs, domed terracotta-bronze carapace, stalked eyes and twin raised pincers' },
-    { build: 'kits/fauna', file: 'models/giant-land-crab.json', lines: '-', note: 'the Meshy 2K PBR model variant, cut and rigged by rig/crab_rig.py with 8 grounded legs and articulated pincerL/pincerR dactyl jaws' }],
-  traits: { edible: true, milkable: false, tameable: false, rideable: false, draught: false, eggs: false },
+    { build: 'kits/fauna', file: 'models/giant-land-crab.json', lines: '-', note: 'the Meshy 2K PBR model variant, cut and rigged by rig/crab_rig.py with 8 grounded legs and articulated pincerL/pincerR dactyl jaws' },
+    { build: 'LORE.md', file: '6.6', note: 'the Land-Crab tribe (the Iziz-loyalist 13th tribe of the Beast Riders: amphibious littoral crab-riders in tidal mangrove crab-villages on the Port Tobin coast, coastal scouts and marine auxiliaries) rides it (the owner, 2026-12-01: "let\'s make a rideable crab")' }],
+  traits: { edible: true, milkable: false, tameable: true, rideable: true, draught: false, eggs: false },
   yields: { meat: { amount: 45, note: 'dense white claw and leg meat, steamed in kelp by coastal islanders' },
     chitin: { amount: 14, note: 'thick calcified terracotta carapace and serrated pincer shells, worked into shields and greaves' } },
   life: { maturity: 5, lifespan: 60, litter: 2000, gestation: 35, note: 'releases larvae into the Ring Sea surf on spring tides, then lives ashore among the coastal groves and cliffs for decades' },
   variants: 2, variantNames: ['terracotta and bronze', 'terracotta and bronze (Meshy model)'],
+  breeds: { wild: { scale: 1, mass: 180, role: 'the shore\'s wild crab, taken young and tamed: a light scout\'s mount' },
+    riding: { scale: 1.35, mass: 440, role: 'the Land-Crab tribe\'s riding crab, bred big in the mangrove crab-villages\' pens: one rider and a lance, ashore and in the surf' } },
   w: 2.12, d: 1.54, h: 1.46,
   variantDims: [{ w: 2.12, d: 1.54, h: 1.46 }, { w: 1.90, d: 1.44, h: 1.45 }], models: { 1: 'giant-land-crab' }, modelData: { 1: { budget: 9000 } },
-  data: { mass: 180, legs: 8, speed: { walk: 0.9, run: 4.2 }, gait: { type: 'octopod', freq: 1.3, stride: 0.28 }, grazePitch: 0.1,
+  data: { mass: 180, legs: 8, tribe: 'Land-Crab', speed: { walk: 0.9, run: 4.2 }, gait: { type: 'octopod', freq: 1.3, stride: 0.28 }, grazePitch: 0.1,
     herd: 'solitary ashore; half a dozen gather at a washed-up carcass or grove', fleeDistance: 2, aggression: 0.85,
     idle: { headYaw: 0.15, headPitch: 0.05, tailYaw: 0.04 },
     schedule: ['HUNT', 'HUNT', 'HUNT', 'REST', 'REST', 'REST', 'IDLE', 'HUNT', 'HUNT', 'IDLE', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'HUNT', 'HUNT', 'HUNT', 'HUNT', 'IDLE', 'HUNT', 'HUNT', 'HUNT'] },
@@ -105,5 +114,10 @@ ANIMAL({
       });
     }
     A.anchor('lead', [0, 0.80 * S, 0.44 * S]); A.anchor('headRoot', [0, 0.78 * S, 0.38 * S]); A.anchor('tailRoot', [0, 0.54 * S, -0.46 * S]);
+    /* for the tack (the Land-Crab tribe's): the profile along the carapace, t from the abdomen's tip (0) to the mouth (1), and the
+       anchors on the shell: the rider sits on the crown behind the eye stalks, the pack on the back slope, the reins at the eye stalks */
+    A.profile(t => { const z = -0.62 + 1.12 * t, u = Math.min(1, Math.abs(z + 0.04) / 0.48), k = Math.sqrt(1 - u * u);
+      return { z: z * S, y: 0.78 * S, hw: Math.max(0.1, 0.52 * k) * S, hh: Math.max(0.08, 0.34 * k) * S }; });
+    A.anchor('saddle', [0, 1.12 * S, -0.08 * S]); A.anchor('pack', [0, 1.04 * S, -0.34 * S]); A.anchor('bridle', [0, 0.92 * S, 0.40 * S]); A.anchor('chest', [0, 0.66 * S, 0.42 * S]);
   }
 });
