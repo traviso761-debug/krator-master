@@ -130,12 +130,23 @@ UV grid per part, weights by bone name).
 
 ## The cloth chains' crowd tier: `KCharFigure._chains_sway` (2026-12-01)
 
-A figure stepped as a crowd figure (`step_crowd_lod`) near enough for its near pose leans each cloth chain out from the
-body by the air its own motion makes on that chain's side: a third of the lean at the chain's top joint, the rest shared
-down it so it curves (0.11 rad a m/s, 0.75 rad at most), eased in and out over about a quarter second. A chain the air
-comes onto from behind does not lean in (the legs are there): in a run the back of a robe swings out behind and the
-front stays where it hangs. Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped
-in full again starts its chains from their rest. The bones are written only when the air has changed by 6 cm/s or more,
-so a standing crowd or a steady walk costs nothing: 0.007 ms a frame for a 21-chain robe in a steady run (0.09 ms while
-the air is changing). `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out 0.15 m in a run and
-the front does not swing in; back at rest when stopped, when far off and with it off.
+A figure stepped as a crowd figure (`step_crowd_lod`) near enough for its near pose turns each cloth chain about its top
+point, at most 30 times a second:
+
+- **The lean:** out from the body by the air its own motion makes on that chain's side (a third at the top joint, the
+  rest shared down the chain so it curves; 0.11 rad a m/s, 0.75 rad at most), eased in and out over about a quarter
+  second. A chain the air comes onto from behind does not lean in.
+- **The clear:** at least as far as it takes the chain's line to pass outside a raised leg (the mid-thigh, the knee
+  with its bend, the mid-shin, the ankle; each by its capsule's radius and 3.5 cm, 2.5 cm more a layer up, scaled by how
+  far that part of the leg has come up from hanging). Without it the push shader alone shoved a robe's skirt out past
+  its rigid back drape round a back leg kicked up, folding it and showing the drape's lining through it. A hanging leg
+  is left to the shader (the skeleton's rest has the legs apart: measured against it, a standing robe was thrown out).
+- The full step was tried for this (`_cloth_step` with `cloth` off: rigid hang, collisions, layering) and costs about
+  10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
+- Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
+  its chains from their rest. Nothing is written while no leg is raised and the air has settled.
+- Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
+
+`chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
+at rest when stopped, when far off and with it off. Still seen: a knee lifted forward makes a small notch at the front
+hem (the shader's capsule), as before.
