@@ -148,7 +148,22 @@ func _process(dt: float) -> bool:
 					lf.player.current_animation_length if lf.player.current_animation != "" else -1.0, ", playing" if lf.player.is_playing() else ""])
 			else:
 				heads.append("%.1f" % hy)
-		ok("the fallen lie on the ground (no head higher than a knee), and are in sight", high == 0 and not lying.is_empty(), "heads at %s m" % ", ".join(heads))
+		# (the dead are the dead layer's bodies now, es_dead.gd: posed as they fell; only the wounded are still the fight's)
+		var dead_figs := 0
+		var dl: Node = sim.get("dead_layer")
+		if dl != null:
+			for b_v: Variant in (dl.get("bodies") as Dictionary).values():
+				var bd: Node3D = b_v
+				var bf: KCharFigure = bd.get("fig")
+				if bf == null or bf.skeleton == null:
+					continue
+				dead_figs += 1
+				var bsk := bf.skeleton
+				var by := (bsk.global_transform * bsk.get_bone_global_pose(bsk.find_bone("Head")).origin).y - bd.global_position.y
+				if by > 0.75:
+					high += 1
+				heads.append("%.1f (dead)" % by)
+		ok("the fallen lie on the ground (no head higher than a knee), and are in sight", high == 0 and (lying.size() + dead_figs) > 0, "heads at %s m" % ", ".join(heads))
 		var down: Dictionary = raid.get("down", {})
 		var still := 0
 		for a_v: Variant in sim.call("raider_actors") as Array:

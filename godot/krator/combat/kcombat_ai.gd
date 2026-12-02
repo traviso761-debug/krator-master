@@ -164,7 +164,7 @@ func step(dt: float, everyone: Array) -> void:
 		if _flat(pos(), there) <= 0.7:
 			marching = false
 		elif (body.get("path") as Array).is_empty():
-			body.call("go_to", [there])
+			_go(there)
 		if marching:
 			return
 	var was := target
@@ -176,7 +176,7 @@ func step(dt: float, everyone: Array) -> void:
 		spot = null
 		# nobody to fight: one who holds goes back to its post
 		if post != null and _flat(pos(), post as Vector3) > 0.8 and (body.get("path") as Array).is_empty():
-			body.call("go_to", [post as Vector3])
+			_go(post as Vector3)
 		return
 	if _next.is_empty():
 		_next = _choose(target)
@@ -187,13 +187,26 @@ func step(dt: float, everyone: Array) -> void:
 	var tp := target.pos()
 	var to := Vector3(tp.x - pos().x, 0.0, tp.z - pos().z)
 	var d := to.length()
-	if d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
+	var rooted := brain.stats != null and brain.stats.status.rooted()
+	if rooted:
+		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
+		if d > stand + REACH_TOL:
+			_face(tp, dt, FACE_RATE)
+			return
+	elif d > stand + REACH_TOL or d < stand - TOO_CLOSE or _crowded(pos(), everyone):
 		_repath -= dt
 		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
 			_repath = 0.25
 			var away := (-to / d) if d > 0.01 else Vector3(0.0, 0.0, 1.0)
 			spot = _stand_spot(tp, away, stand, everyone)
-			body.call("go_to", [spot as Vector3])
+			_go(spot as Vector3)
+		return
+	# (in reach on the plan, but a floor above or below it: it goes round by the way up, not swinging at the ceiling)
+	if absf(tp.y - pos().y) > 1.3:
+		_repath -= dt
+		if _repath <= 0.0 or (body.get("path") as Array).is_empty():
+			_repath = 0.5
+			_go(tp)
 		return
 	spot = null
 	body.call("stop")
@@ -250,6 +263,17 @@ func _stand_spot(enemy: Vector3, away: Vector3, reach: float, everyone: Array) -
 	return enemy + away * reach
 
 
+## a way round what its side knows to be dangerous (kparty_combat sets it: KHazardSet.path); unset, a straight line
+var route: Callable = Callable()
+
+
+func _go(to: Vector3) -> void:
+	var pts: Array = [to]
+	if route.is_valid():
+		pts = route.call(pos(), to)
+	body.call("go_to", pts)
+
+
 ## who it fights now: the one it was ordered onto while that one stands; else the nearest enemy in notice (of its post,
 ## if it holds one), keeping the one it has unless another is clearly nearer
 func _pick_target(everyone: Array) -> KCombatAI:
@@ -273,6 +297,9 @@ func _pick_target(everyone: Array) -> KCombatAI:
 			if _flat(post as Vector3, o.pos()) > HOLD_LEASH:
 				continue
 		elif d > AGGRO_M:
+			continue
+		# (in a dust storm or fog it notices nobody past what it can see: KHazardSet.sight)
+		if brain != null and brain.stats != null and d > brain.stats.status.sight_m:
 			continue
 		if o == target:
 			d -= SWITCH_M

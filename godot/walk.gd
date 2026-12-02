@@ -102,6 +102,9 @@ var _world_stations: Array = []
 var _broken_crusts: Dictionary = {}
 var _last_hazard_toast_id := ""
 var _hazard_tick_accum := 0.0
+var hazard_world: KHazardWorld = null     # the plan's hazards live for the walker (krator/hazard/khazard_world.gd)
+var _hazard_frame: Node3D = null          # (the plan's region space, under the stream's floating origin)
+var _user_speed := 1.0
 
 
 func _parse_args() -> void:
@@ -207,7 +210,7 @@ func _wire_ui() -> void:
 	)
 	ui.ground_requested.connect(func(): W.to_ground())
 	ui.ride_toggled.connect(_toggle_ride_road)
-	ui.speed_selected.connect(func(mult: float): W.speed_mul = mult)
+	ui.speed_selected.connect(func(mult: float): _user_speed = mult; W.speed_mul = mult)
 	ui.tool_changed.connect(_on_tool_changed)
 	ui.pin_action.connect(_on_pin_action)
 	ui.layer_toggled.connect(func(ln: String, on: bool):
@@ -243,6 +246,10 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 		remove_child(W)
 		W.queue_free()
 		W = null
+	if hazard_world != null:
+		hazard_world.queue_free()
+		_hazard_frame.queue_free()
+		hazard_world = null
 	traffic = null
 	carts = null
 	_shown = 0
@@ -260,6 +267,14 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	W.stream.flora_enabled = _flora_vis
 	W.interactive = true
 	add_child(W)
+	# the plan's hazards (region space, in season) as a live KHazardSet the walker stands among
+	_hazard_frame = Node3D.new()
+	_hazard_frame.name = "HazardFrame"
+	add_child(_hazard_frame)
+	hazard_world = KHazardWorld.attach(self, null, {"frame": _hazard_frame})   # (the plan, not a tile's export)
+	var plan_hz: Variant = W.stream.index.get("hazards") if W.stream != null else null
+	if plan_hz is Array:
+		hazard_world.use_records(plan_hz, func(rec: Dictionary) -> bool: return WHAZ.in_season(rec, WHAZ.year_day(season_day + minute / 1440.0)))
 	W.cam.current = true
 	_underwater_fx = KratorUnderwaterFx.new()
 	W.cam.add_child(_underwater_fx)
@@ -1921,7 +1936,19 @@ func _update_minimap(dt: float) -> void:
 
 
 func _tick_world_hazards(dt: float) -> void:
-	if W == null or W.stream == null or not W.walk_mode:
+	if W == null or W.stream == null:
+		return
+	# the live set: its frame follows the floating origin; the walker's exposure, drag and spotting while on foot
+	if hazard_world != null:
+		_hazard_frame.position = W.stream.local(0.0, 0.0, 0.0)
+		if W.walk_mode:
+			var wr: Array = W.stream.region(W.walker.position)
+			var hzd := hazard_world.step(dt, Vector3(float(wr[0]), float(wr[1]), float(wr[2])))
+			W.speed_mul = _user_speed * float(hzd["speed"])
+			W.walker.position += (hzd["pull"] as Vector3) * dt
+		else:
+			hazard_world.hazards.step(dt)
+	if not W.walk_mode:
 		return
 	_hazard_tick_accum += dt
 	if _hazard_tick_accum < 0.25:

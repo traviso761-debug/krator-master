@@ -11,6 +11,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/world-uv.gdshaderinc"
 #include "res://shaders/lib/kground_kinds.gdshaderinc"
+#include "res://shaders/lib/fire.gdshaderinc"
 
 uniform sampler2D map_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_map = false;
@@ -113,6 +114,9 @@ void fragment() {
 		rough = mix(rough, 0.76, cliff_w);
 		spec = mix(spec, 0.26, cliff_w);
 	}
+	// a live fire and its burn-regrowth cycle (lib/fire.gdshaderinc; off while fire_on is 0)
+	c = fire_ground(v_wp, c);
+	EMISSION = fire_ground_glow(v_wp);
 	ALBEDO = k_albedo(c);
 	NORMAL = normalize((VIEW_MATRIX * vec4(FRONT_FACING ? wn : -wn, 0.0)).xyz);
 	ROUGHNESS = rough;

@@ -1,0 +1,460 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "fauna",
+  "category": "fauna",
+  "waterline": false,
+  "texDirs": [
+    "kits/fauna/tex"
+  ],
+  "glbFile": "fauna.glb",
+  "bytes": 4139832,
+  "protoCount": 6,
+  "totalTris": 29648,
+  "prototypes": {
+    "horse#0": {
+      "node": "horse__v0",
+      "key": "horse",
+      "v": 0,
+      "variantName": "bay, black points",
+      "w": 0.604,
+      "d": 2.543,
+      "h": 2.208,
+      "airH": 2.203,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.302,
+        -0.005,
+        -1.112,
+        0.302,
+        2.203,
+        1.431
+      ],
+      "tris": 7844,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 5448,
+          "fam": "sleek",
+          "lib": "hide.sleek",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 336,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 1436,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 192,
+          "fam": "mouth",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 192,
+          "fam": "skin",
+          "lib": "skin.smooth",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 240,
+          "fam": "hoof",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sheep#0": {
+      "node": "sheep__v0",
+      "key": "sheep",
+      "v": 0,
+      "variantName": "ewe, white",
+      "w": 0.673,
+      "d": 1.372,
+      "h": 0.96,
+      "airH": 0.96,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.333,
+        0,
+        -0.62,
+        0.339,
+        0.96,
+        0.752
+      ],
+      "tris": 8832,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 4872,
+          "fam": "fleece",
+          "lib": "wool.fleece",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 2856,
+          "fam": "sleek",
+          "lib": "hide.sleek",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 336,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 768,
+          "fam": "hoof",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "goat#0": {
+      "node": "goat__v0",
+      "key": "goat",
+      "v": 0,
+      "variantName": "billy, black",
+      "w": 0.702,
+      "d": 1.416,
+      "h": 1.336,
+      "airH": 1.333,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.424,
+        -0.003,
+        -0.647,
+        0.278,
+        1.333,
+        0.769
+      ],
+      "tris": 3780,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1280,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 1268,
+          "fam": "hair",
+          "lib": "hair.crest",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 2,
+          "tris": 336,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 96,
+          "fam": "mouth",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 608,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 192,
+          "fam": "hoof",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "ridge-ibex#0": {
+      "node": "ridge-ibex__v0",
+      "key": "ridge-ibex",
+      "v": 0,
+      "variantName": "brown",
+      "w": 0.864,
+      "d": 1.821,
+      "h": 1.74,
+      "airH": 1.735,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.432,
+        -0.005,
+        -0.634,
+        0.432,
+        1.735,
+        1.187
+      ],
+      "tris": 3156,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2836,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 320,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "crag-eagle#0": {
+      "node": "crag-eagle__v0",
+      "key": "crag-eagle",
+      "v": 0,
+      "variantName": "dark brown, gold nape",
+      "w": 0.293,
+      "d": 1.408,
+      "h": 0.48,
+      "airH": 0.48,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.146,
+        0.001,
+        -0.793,
+        0.146,
+        0.48,
+        0.615
+      ],
+      "tris": 2720,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1176,
+          "fam": "feather",
+          "lib": "feather.plumage",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 128,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 192,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 960,
+          "fam": "flight",
+          "lib": "feather.flight",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 264,
+          "fam": "scale",
+          "lib": "organic.scale",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "cliff-sheep#0": {
+      "node": "cliff-sheep__v0",
+      "key": "cliff-sheep",
+      "v": 0,
+      "variantName": "cream",
+      "w": 0.622,
+      "d": 1.623,
+      "h": 1.249,
+      "airH": 1.244,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.311,
+        -0.005,
+        -0.584,
+        0.311,
+        1.244,
+        1.038
+      ],
+      "tris": 3316,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2836,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 480,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    }
+  }
+}

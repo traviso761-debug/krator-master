@@ -398,32 +398,38 @@ var AI_TOWN = (function () {
       }
     }
 
-    // 6. The 5 revered capital Megaliths ringing Airuna (the most intact; permanent Hill Talei keeper presence at closest 3)
+    // 6. The 5 revered capital Megaliths ringing Airuna (unique design_seeds; solo, twins, triplets & rare circle)
     const megaSpecs = [
-      { id: 'ai.megalith.gate', arch: 'arch_pylon', state: 'intact', glow: 'cyan', scale: 1.15, dir: [0.06, -1.0], r0: 540, r1: 820 },
-      { id: 'ai.megalith.blades', arch: 'split_blade', state: 'intact', glow: 'amber', scale: 1.10, dir: [0.95, 0.25], r0: 560, r1: 860 },
-      { id: 'ai.megalith.vault', arch: 'sunken_vault', state: 'intact', glow: 'cyan', scale: 1.00, dir: [-0.92, -0.32], r0: 520, r1: 840 },
-      { id: 'ai.megalith.spire', arch: 'spiral_spire', state: 'intact', glow: 'none', scale: 1.05, dir: [0.22, 0.96], r0: 540, r1: 880 },
-      { id: 'ai.megalith.eye', arch: 'oculus_stele', state: 'semi', glow: 'none', scale: 1.05, dir: [-0.62, -0.78], r0: 580, r1: 920 },
+      { id: 'ai.megalith.gate', formation: 'twins', spacing: 15.0, design_seed: 10111, state: 'intact', glow: 'cyan', scale: 1.05, dir: [0.06, -1.0], r0: 540, r1: 820, maxS: 0.24 },
+      { id: 'ai.megalith.triplets', formation: 'triplets', spacing: 16.0, design_seed: 20227, state: 'intact', glow: 'amber', scale: 1.00, dir: [0.95, 0.25], r0: 560, r1: 860, maxS: 0.22 },
+      { id: 'ai.megalith.circle', formation: 'circle', count: 7, radius: 19.0, design_seed: 30341, state: 'intact', glow: 'cyan', scale: 0.92, dir: [-0.90, -0.34], r0: 520, r1: 860, maxS: 0.16 },
+      { id: 'ai.megalith.spire', formation: 'solo', design_seed: 40459, state: 'intact', glow: 'none', scale: 1.10, dir: [0.22, 0.96], r0: 540, r1: 880, maxS: 0.24 },
+      { id: 'ai.megalith.west', formation: 'solo', design_seed: 50581, state: 'semi', glow: 'none', scale: 1.00, dir: [-0.62, -0.78], r0: 580, r1: 920, maxS: 0.24 },
     ];
     for (let mi = 0; mi < megaSpecs.length; mi++) {
       const sp = megaSpecs[mi], dl = hypot(sp.dir[0], sp.dir[1]) || 1, dx = sp.dir[0] / dl, dz = sp.dir[1] / dl;
       let best = null;
       for (let r = sp.r0; r <= sp.r1; r += 40) {
         const x = dx * r, z = dz * r;
-        if (lakeAt(x, z) || nearRoad(x, z, 36) || slope(x, z) > 0.24 || !clearOf(x, z, 55)) continue;
+        if (lakeAt(x, z) || nearRoad(x, z, 36) || slope(x, z) > sp.maxS || !clearOf(x, z, 55)) continue;
         best = { x, z };
         break;
       }
       if (!best) best = { x: dx * sp.r0, z: dz * sp.r0 };
       const yaw = Math.atan2(-best.x, -best.z);
-      megaliths.push({
-        id: sp.id, kind: 'megalith', arch: sp.arch, state: sp.state, glow: sp.glow, scale: sp.scale, revered: true,
+      const rec = {
+        id: sp.id, kind: 'megalith', formation: sp.formation, design_seed: sp.design_seed,
+        state: sp.state, glow: sp.glow, scale: sp.scale, revered: true,
         x: best.x, z: best.z, y: G(best.x, best.z), yaw,
-      });
+      };
+      if (sp.spacing) rec.spacing = sp.spacing;
+      if (sp.count) rec.count = sp.count;
+      if (sp.radius) rec.radius = sp.radius;
+      megaliths.push(rec);
       addPlaced(best.x, best.z);
       if (mi < 3) {
-        const kx = best.x - dz * 20, kz = best.z + dx * 20;
+        const offK = sp.formation === 'circle' ? 28 : 20;
+        const kx = best.x - dz * offK, kz = best.z + dx * offK;
         extras.push({
           id: 'ai.keeper.' + mi, kind: mi % 2 === 0 ? 'shrine' : 'txabola',
           x: kx, z: kz, y: G(kx, kz), yaw,

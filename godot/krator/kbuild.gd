@@ -18,6 +18,15 @@ var parts := {}          # key -> {"v": Array, "n": Array, "uv": Array}: packed 
 var shapes: Array = []   # [Shape3D, Transform3D]
 var _stack: Array = [Transform3D.IDENTITY]
 var stats := {"tris": 0, "inverted": 0, "shapes": 0}
+var _uv_fn: Callable = Callable()
+
+
+func set_uv_fn(fn: Callable) -> void:
+	_uv_fn = fn
+
+
+func clear_uv_fn() -> void:
+	_uv_fn = Callable()
 
 
 func push(t: Transform3D) -> void:
@@ -67,6 +76,17 @@ func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vec
 
 ## a planar polygon (convex, points in order either way), facing n
 func poly(key: String, pts: Array, n: Vector3) -> void:
+	if _uv_fn.is_valid() and pts.size() >= 3:
+		var ctr := Vector3.ZERO
+		for p: Vector3 in pts:
+			ctr += p
+		ctr /= float(pts.size())
+		var u0: Vector2 = _uv_fn.call(key, pts[0], ctr, n)
+		for i in range(1, pts.size() - 1):
+			var u1: Vector2 = _uv_fn.call(key, pts[i], ctr, n)
+			var u2: Vector2 = _uv_fn.call(key, pts[i + 1], ctr, n)
+			tri(key, pts[0], pts[i], pts[i + 1], n, u0, u1, u2)
+		return
 	for i in range(1, pts.size() - 1):
 		tri(key, pts[0], pts[i], pts[i + 1], n)
 

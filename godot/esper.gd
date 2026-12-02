@@ -4,7 +4,7 @@ extends Node3D
 ## Python and node (godot/data/esper: ground.json, near.bin, mid.bin, esper-laid.json) and the packed kits; no HTML step.
 ## Skywatch's composition (godot/skywatch.gd): sky, ground, water, town, walker and avatar, CLI and --shot-batch.
 ##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD, E talk (Rigo at
-##   his post, Kamal at the raiding camp 1.1 km NE) or search a body, P salt a body (two salt) so it keeps.
+##   his post, Kamal at the raiding camp 1.1 km NE) or search a body, L salt a body (two salt) so it keeps.
 ##   CLI (after '--'): --hour=  --day=  --eye=x,y,z --at=x,y,z  --walk=x,z  --yaw=deg  --fly  --hide-ui  --no-crowd
 ##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
 
@@ -45,6 +45,7 @@ var wall_root: Node3D = null
 var people_root: Node3D = null
 
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null
 var cam: Camera3D = null
 var host: Node = null           # esper/es_host.gd (KratorHostUI)
 var talk: CanvasLayer = null    # the shared talk window (krator/npc_talk.gd): E near a hero
@@ -86,9 +87,16 @@ var _batch_jobs: Array = []
 var _batch_i := -1
 var _batch_wait := 0
 var _shot_frames := 0
+var polities: KSimWorldPolities = null
+var governance: KSimGovernance = null
+var polity_hud: KSimPolityHud = null
 
 
 ## THE SITE (settlements/solta/PLAN.md section 3: Solta's scene extends this one and overrides these); Esper's by default
+func _settlement_polity_id() -> String:
+	return "esper"
+
+
 func _site_px() -> Vector2:
 	return SITE_PX
 
@@ -122,7 +130,19 @@ func _ready() -> void:
 	_setup_desert()
 	_setup_hud()
 	_setup_talk()
+	_setup_polity_governance()
 	_apply_initial_view()
+
+
+func _setup_polity_governance() -> void:
+	polities = KSimWorldPolities.build_canonical_world()
+	var pid := _settlement_polity_id()
+	governance = polities.governances.get(pid) as KSimGovernance
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, pid, not _cli_hide_ui)
 
 
 ## the talk window over Esper's crowd and its heroes (es_heroes.gd): E near Rigo or Kamal talks; a yes to either makes
@@ -542,6 +562,7 @@ func _setup_walker_and_camera() -> void:
 	col.position = Vector3(0.0, 0.87, 0.0)
 	walker.add_child(col)
 	add_child(walker)
+	hazard_world = KHazardWorld.attach(self, self)     # (its own records, or none yet: KHazard.record + hazard_world.hazards.add)
 	cam = Camera3D.new()
 	cam.name = "MainCamera"
 	cam.fov = 66.0
@@ -559,6 +580,12 @@ func _setup_hud() -> void:
 	add_child(host)
 	host.setup(self)
 	host.set_chrome(not _cli_hide_ui)
+
+
+## a walker more than 2 m under the ground is put back on it, unless the scene says it may be there (a vault, a cellar:
+## godot/oidong.gd, the monastery's rooms under its rock). Off by default
+func _under_ground_ok(_p: Vector3) -> bool:
+	return false
 
 
 func _place_walker(x: float, z: float) -> void:
@@ -637,7 +664,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			clock_rate = 0.0 if clock_rate <= 60.0 else clock_rate / 4.0
 		elif k == KEY_H and host != null:
 			host.toggle_chrome()
-		elif k == KEY_P and walk_mode:
+		elif k == KEY_L and walk_mode:
 			preserve_nearest_body()
 		elif k == KEY_E and walk_mode and talk != null and not bool(talk.call("is_open")):
 			var fw: Vector3 = -cam.global_transform.basis.z
@@ -646,6 +673,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				var hit: Dictionary = party.call("pick", cam.global_position, fw)
 				if not hit.is_empty() and str(hit.get("id", "")) != "":
 					party.call("order_interact", str(hit["id"]))
+		elif k == KEY_P and polity_hud != null:
+			polity_hud.toggle_panel()
 
 
 func _input(ev: InputEvent) -> void:
@@ -710,7 +739,8 @@ func _physics_process(dt: float) -> void:
 		var look := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 		cam.global_position += (look * in_vec.y + rgt * in_vec.x + Vector3.UP * up) * fly_spd * dt
 		var floor_y: float = _min_fly_y(cam.global_position.x, cam.global_position.z)
-		cam.global_position.y = maxf(cam.global_position.y, floor_y)
+		if not _under_ground_ok(cam.global_position):
+			cam.global_position.y = maxf(cam.global_position.y, floor_y)
 		return
 	if party != null:
 		_step_party(dt, wish, run)
@@ -729,11 +759,18 @@ func _physics_process(dt: float) -> void:
 			var up_xf: Transform3D = walker.global_transform.translated(Vector3(0.0, 0.65, 0.0))
 			if not walker.test_move(up_xf, horiz):
 				walker.global_position.y += 0.42
-	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
+	# the place's hazards, live for the walker (krator/hazard/khazard_world.gd): its statuses slow it, a moving one drags it
+	var hz_pull := Vector3.ZERO
+	if hazard_world != null:
+		var hzd := hazard_world.step(dt, walker.global_position)
+		spd *= float(hzd["speed"])
+		hz_pull = hzd["pull"]
+	walker.velocity = Vector3(wish.x * spd + hz_pull.x, _vel_y, wish.z * spd + hz_pull.z)
 	walker.move_and_slide()
 	# never fall through the world: a walker under the floor bound is put back on the ground
+	var gy: float = height_at(walker.global_position.x, walker.global_position.z)
 	var min_wy: float = _min_walker_y(walker.global_position.x, walker.global_position.z)
-	if walker.global_position.y < min_wy:
+	if walker.global_position.y < min_wy and not _under_ground_ok(walker.global_position):
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 

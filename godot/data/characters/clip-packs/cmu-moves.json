@@ -1,0 +1,915 @@
+{
+ "about": "More of the Carnegie Mellon motion capture database (mocap.cs.cmu.edu; not CC0: free for all uses, the data itself not resold; core/charactermodels/CREDITS.md) on our bodies, whole takes: get-ups (from the back, face down, the side), falls, ducks and a roll, blocks, punch sequences, kicks and jump and spin kicks, boxing, swordplay. core/charactermodels/tools/bvh_to_glb.py made donors/anims/cmu/<trial>_<name>.glb from github.com/una-dinosauria/cmu-mocap. Cleaned as the karate (make_pieces.mocap_clean; the falls and get-ups without the standing foot's plant). Each take from 0.1 s (its first frame is the capture's calibration T-pose); not yet cut to single moves. Keys cmu_<name>. python3 tools/make_mpfb.py clip-pack cmu-moves",
+ "clips": [
+  {
+   "key": "cmu_strike",
+   "glb": "cmu/02_05_strike.glb:strike",
+   "label": "Punch and strike (CMU 02_05)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_swordplay_a",
+   "glb": "cmu/02_07_swordplay_a.glb:swordplay_a",
+   "label": "Swordplay (CMU 02_07)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_swordplay_b",
+   "glb": "cmu/02_08_swordplay_b.glb:swordplay_b",
+   "label": "Swordplay, second take (CMU 02_08)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_boxing_a",
+   "glb": "cmu/13_17_boxing_a.glb:boxing_a",
+   "label": "Boxing (CMU 13_17)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_boxing_b",
+   "glb": "cmu/14_01_boxing_b.glb:boxing_b",
+   "label": "Boxing, second boxer (CMU 14_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_kick",
+   "glb": "cmu/74_03_kick.glb:kick",
+   "label": "Kick (CMU 74_03)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_jump_kick",
+   "glb": "cmu/75_16_jump_kick.glb:jump_kick",
+   "label": "Jump kick (CMU 75_16)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_back_punch",
+   "glb": "cmu/76_01_back_punch.glb:back_punch",
+   "label": "Walk backwards, then a punch (CMU 76_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_duck_object",
+   "glb": "cmu/77_09_duck_object.glb:duck_object",
+   "label": "Duck a flying object (CMU 77_09)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_twist_fall",
+   "glb": "cmu/85_15_twist_fall.glb:twist_fall",
+   "label": "Twisting fall (CMU 85_15)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_jump_spin_kick",
+   "glb": "cmu/87_01_jump_spin_kick.glb:jump_spin_kick",
+   "label": "Jump with a spinning kick (CMU 87_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_jump_spin_kick_b",
+   "glb": "cmu/88_06_jump_spin_kick_b.glb:jump_spin_kick_b",
+   "label": "Jump and spin kick (CMU 88_06)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_fall_face",
+   "glb": "cmu/90_16_fall_face.glb:fall_face",
+   "label": "Fall on the face (CMU 90_16)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_rug_pull_fall",
+   "glb": "cmu/90_18_rug_pull_fall.glb:rug_pull_fall",
+   "label": "Feet taken out, a fall (CMU 90_18)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_get_up_floor",
+   "glb": "cmu/111_06_get_up_floor.glb:get_up_floor",
+   "label": "Get up from the floor (CMU 111_06)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_roll_over",
+   "glb": "cmu/111_21_roll_over.glb:roll_over",
+   "label": "Roll over (CMU 111_21)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_duck_under",
+   "glb": "cmu/134_01_duck_under.glb:duck_under",
+   "label": "Duck under (CMU 134_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_ducking",
+   "glb": "cmu/139_09_ducking.glb:ducking",
+   "label": "Ducking (CMU 139_09)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_get_up_ground",
+   "glb": "cmu/139_16_get_up_ground.glb:get_up_ground",
+   "label": "Get up from the ground (CMU 139_16)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_get_up_back",
+   "glb": "cmu/139_18_get_up_back.glb:get_up_back",
+   "label": "Get up from lying on the back (CMU 139_18)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_get_up_face_down",
+   "glb": "cmu/140_01_get_up_face_down.glb:get_up_face_down",
+   "label": "Get up from face down (CMU 140_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_get_up_side",
+   "glb": "cmu/140_03_get_up_side.glb:get_up_side",
+   "label": "Get up from lying on the side (CMU 140_03)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_punch_kick",
+   "glb": "cmu/141_14_punch_kick.glb:punch_kick",
+   "label": "Punch and kick (CMU 141_14)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_punching",
+   "glb": "cmu/143_23_punching.glb:punching",
+   "label": "Punching (CMU 143_23)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_kicking",
+   "glb": "cmu/143_24_kicking.glb:kicking",
+   "label": "Kicking (CMU 143_24)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_left_blocks",
+   "glb": "cmu/144_07_left_blocks.glb:left_blocks",
+   "label": "Blocks, left (CMU 144_07)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_left_punches",
+   "glb": "cmu/144_13_left_punches.glb:left_punches",
+   "label": "Punch sequence, left (CMU 144_13)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_punch_sequence",
+   "glb": "cmu/144_20_punch_sequence.glb:punch_sequence",
+   "label": "Punch sequence (CMU 144_20)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_right_blocks",
+   "glb": "cmu/144_26_right_blocks.glb:right_blocks",
+   "label": "Blocks, right (CMU 144_26)",
+   "group": "combat",
+   "loop": false,
+   "mocap": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "trim": [
+    0.1,
+    9999
+   ]
+  },
+  {
+   "key": "cmu_fall_face_cut",
+   "glb": "cmu/90_16_fall_face.glb:fall_face",
+   "label": "Fall on the face, the motion alone (CMU 90_16)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    2.83,
+    4.17
+   ]
+  },
+  {
+   "key": "cmu_rug_pull_fall_cut",
+   "glb": "cmu/90_18_rug_pull_fall.glb:rug_pull_fall",
+   "label": "Feet taken out, a fall, the motion alone (CMU 90_18)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    0.5,
+    1.63
+   ]
+  },
+  {
+   "key": "cmu_get_up_back_cut",
+   "glb": "cmu/139_18_get_up_back.glb:get_up_back",
+   "label": "Get up from lying on the back, the motion alone (CMU 139_18)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    1.0,
+    6.77
+   ]
+  },
+  {
+   "key": "cmu_get_up_face_down_cut",
+   "glb": "cmu/140_01_get_up_face_down.glb:get_up_face_down",
+   "label": "Get up from face down, the motion alone (CMU 140_01)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    1.7,
+    4.67
+   ]
+  },
+  {
+   "key": "cmu_get_up_side_cut",
+   "glb": "cmu/140_03_get_up_side.glb:get_up_side",
+   "label": "Get up from lying on the side, the motion alone (CMU 140_03)",
+   "group": "combat",
+   "loop": false,
+   "mocap": {
+    "plant": false,
+    "ground": true
+   },
+   "trim": [
+    2.07,
+    6.2
+   ]
+  },
+  {
+   "key": "cmu_punch_r1",
+   "glb": "cmu/144_20_punch_sequence.glb:punch_sequence",
+   "label": "Punch, right (CMU 144_20)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    4.57,
+    5.37
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.27
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.39,
+    "home": 0.33
+   },
+   "hit_t": 0.27,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_punch_r2",
+   "glb": "cmu/144_20_punch_sequence.glb:punch_sequence",
+   "label": "Punch, right (CMU 144_20)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    7.83,
+    8.64
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.27
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.39,
+    "home": 0.33
+   },
+   "hit_t": 0.27,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_punch_r3",
+   "glb": "cmu/144_20_punch_sequence.glb:punch_sequence",
+   "label": "Punch, right (CMU 144_20)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    14.5,
+    15.34
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.3
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.42,
+    "home": 0.36
+   },
+   "hit_t": 0.3,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_jab_l1",
+   "glb": "cmu/144_13_left_punches.glb:left_punches",
+   "label": "Jab, left (CMU 144_13)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    1.53,
+    2.51
+   ],
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     0.43
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.55,
+    "home": 0.49
+   },
+   "hit_t": 0.43,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_jab_l2",
+   "glb": "cmu/144_13_left_punches.glb:left_punches",
+   "label": "Jab, left (CMU 144_13)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    6.83,
+    7.67
+   ],
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     0.3
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.42,
+    "home": 0.36
+   },
+   "hit_t": 0.3,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_punch_b_r1",
+   "glb": "cmu/143_23_punching.glb:punching",
+   "label": "Punch, second boxer, right (CMU 143_23)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    2.37,
+    3.17
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.27
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.39,
+    "home": 0.33
+   },
+   "hit_t": 0.27,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_punch_b_r2",
+   "glb": "cmu/143_23_punching.glb:punching",
+   "label": "Punch, second boxer, right (CMU 143_23)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    3.6,
+    4.81
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.67
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.79,
+    "home": 0.73
+   },
+   "hit_t": 0.67,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_l1",
+   "glb": "cmu/144_07_left_blocks.glb:left_blocks",
+   "label": "Block, left (CMU 144_07)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    0.7,
+    2.07
+   ],
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     0.67
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.79
+   },
+   "hit_t": 0.67,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_l2",
+   "glb": "cmu/144_07_left_blocks.glb:left_blocks",
+   "label": "Block, left (CMU 144_07)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    2.47,
+    3.6
+   ],
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     0.5
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.62
+   },
+   "hit_t": 0.5,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_l3",
+   "glb": "cmu/144_07_left_blocks.glb:left_blocks",
+   "label": "Block, left (CMU 144_07)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    16.73,
+    17.97
+   ],
+   "mocap": {
+    "aim": [
+     "LeftHand",
+     0.57
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.69
+   },
+   "hit_t": 0.57,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_r1",
+   "glb": "cmu/144_26_right_blocks.glb:right_blocks",
+   "label": "Block, right (CMU 144_26)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    2.1,
+    3.47
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.7
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.82
+   },
+   "hit_t": 0.7,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_r2",
+   "glb": "cmu/144_26_right_blocks.glb:right_blocks",
+   "label": "Block, right (CMU 144_26)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    16.87,
+    18.3
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.57
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.69
+   },
+   "hit_t": 0.57,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_block_r3",
+   "glb": "cmu/144_26_right_blocks.glb:right_blocks",
+   "label": "Block, right (CMU 144_26)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    19.97,
+    21.4
+   ],
+   "mocap": {
+    "aim": [
+     "RightHand",
+     0.73
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.85
+   },
+   "hit_t": 0.73,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cmu_kick_b_l1",
+   "glb": "cmu/143_24_kicking.glb:kicking",
+   "label": "Kick, left (CMU 143_24)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    1.93,
+    3.3
+   ],
+   "mocap": {
+    "aim": [
+     "LeftFoot",
+     0.57
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.69,
+    "home": 0.63
+   },
+   "hit_t": 0.57
+  },
+  {
+   "key": "cmu_kick_b_r2",
+   "glb": "cmu/143_24_kicking.glb:kicking",
+   "label": "Kick, right (CMU 143_24)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    4.67,
+    5.93
+   ],
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     0.5
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.62,
+    "home": 0.56
+   },
+   "hit_t": 0.5
+  },
+  {
+   "key": "cmu_kick_c_r1",
+   "glb": "cmu/141_14_punch_kick.glb:punch_kick",
+   "label": "Kick, right (CMU 141_14)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    1.63,
+    2.77
+   ],
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     0.5
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 0.62,
+    "home": 0.56
+   },
+   "hit_t": 0.5
+  },
+  {
+   "key": "cmu_jump_kick_r1",
+   "glb": "cmu/75_16_jump_kick.glb:jump_kick",
+   "label": "Jump kick, right (CMU 75_16)",
+   "group": "combat",
+   "loop": false,
+   "cut": true,
+   "trim": [
+    0.1,
+    2.8
+   ],
+   "mocap": {
+    "aim": [
+     "RightFoot",
+     1.93
+    ],
+    "settle": "unarmed_guard",
+    "settle_from": 2.05,
+    "home": 1.99
+   },
+   "hit_t": 1.93
+  }
+ ]
+}

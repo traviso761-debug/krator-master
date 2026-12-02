@@ -31,6 +31,7 @@ var carry_clip := false
 var pull_clip := false
 var activity := "Idle"
 var idle := "idle"
+var pace := 1.0                       # its statuses and stance (kparty_combat sets it)
 var _run := false
 
 
@@ -81,7 +82,7 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 		var goal: Vector3 = path[0]
 		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)
 		var d := to.length()
-		var speed := RUN if _run else WALK
+		var speed := (RUN if _run else WALK) * pace
 		if d <= maxf(speed * dt, 0.06):
 			position.x = goal.x
 			position.z = goal.z

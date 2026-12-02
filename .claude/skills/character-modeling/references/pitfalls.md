@@ -636,3 +636,188 @@ area you are about to change.
   did, and shows at a glance whether a shared fix helped everywhere.
 - **The port lint warns on numeric defaults written with `||`** in `[G data]` fragments (`it.arms || 2`: a 0 passed
   becomes the default) → write `x == null ? N : x`; regenerate the golden and confirm it is unchanged.
+
+## Survey 4 additions (2026-12-02), by area
+
+From the fourth survey's character, animation, garment and rig answers: animation and combat (`claude/zealous-wiles-500c7d`),
+garment fits, capes and kilts (`claude/charming-lumiere-119702`, merged into `claude/esper-godot`), sim and host on Esper and
+Skywatch (`claude/esper-godot`), and the Guari fauna (`claude/guari-fauna-props-7c352c`). Each block goes at the end of the
+section with the same number; section 13 is new. Entries already in this file are not repeated. Open bugs are in
+`BUGS-2026-12-02.md` (H1-H8, G9-G21, K1-K2).
+
+### 1. Rig, skeleton and retarget
+
+- **Every retargeted CMU take snaps through a T-pose at its start** → the first ~0.1 s of each CMU BVH is the calibration
+  pose: trim from 0.1 s (`clip-packs/cmu-*.json`, `trim: [0.1, 9999]`).
+- **KayKit clips stand the body on tiptoe** → its toe bones do not match MakeHuman's foot length: leave the toes out of the
+  KayKit `NAME_MAP` (`make_pieces.py`).
+- **A KayKit dodge travels too far, a lying body floats** → its root motion comes out at the wrong scale: scale only the
+  vertical by the leg-length ratio (`retarget(..., by_legs)`, k = [k, legratio, k]).
+- **KayKit's melee, ranged and idle clips read as cartoon poses** on a realistic body (wide stances, oversized swings) → keep
+  only its deaths, dodges and get-up, and drop the rest with their combat links.
+
+### 3. Clothing fit and clipping
+
+- **Native kilts lumpy at rest and bloomers in a stride** (`plate_forge.forged_pteruges_skirt` with tassets) → the compiler
+  wraps the tube over the hidden thigh plates (a 4-5 cm bulge, then tucked in) and skins it 1/3 to each thigh. Tuning a cloth
+  sim cannot fix a bad rest shape: print radius by row and angle first (bulge = rho - min below). Fix the rest shape at load,
+  not in the builder (pieces are git-ignored): `KCharSkirt.variant` rebuilds the mesh once per built piece (pulls bulges in to
+  the line below, drops hidden rigid parts, still/sim weight sets, grid coords in CUSTOM2). The hidden tassets are dropped, not
+  re-hung (bug H3).
+- **Head pieces flagged `covers_face` hang over the eyes** (the Dasri drover's keffiyeh, both sexes) → `KCharFigure._cut_eye_window()`
+  drops only index-buffer triangles in a window before the eyes (from the skeleton's `faces.eyes`, +Z forward); vertices, blend
+  shapes and skin stay, so the piece still morphs; cached per piece.
+- **Swapping `MeshInstance3D.mesh` loses the look** → it zeroes blend-shape weights and drops surface override materials: save
+  and restore both (`KCharSkirt.swap`).
+
+### 4. Materials, alpha and textures
+
+- **A coat tinted by setting `colour` comes out dark** (KratorKmat on a fauna pack) → the coat's pattern lives in vertex colours
+  and `colour` carries a gain: multiply the existing `colour` by the tint (`fauna_autorig.gd`, the vicuna's tint block).
+- **A fresh worktree's fauna pack loads with flat coats, silently** → `kits/fauna/tex/pack.json` names library sets
+  (`fur.sloth`, `feather.plumage`, ...) under `core/materials/library`, LFS pointers until pulled; the only sign is png/jpg decode
+  errors in stderr. Pull exactly the `lib` names the GLB's `.json` lists, not only `tex/`.
+
+### 5. Cloth chains
+
+- **A UV-grid test takes rigid back gear for capes** (23 of 67 "cape sheets" were packs, racks, strongboxes and a shield) → a
+  cape is one connected part; gear is two or more parts on one bone. Check connectivity (welded vertices, union-find on
+  triangles). In the same sweep trouser legs pass as skirts (closed grid tubes too): keep only rings centred on the body (|x| < 4 cm).
+- **Two ring-cloth freedoms read worse** → a column length kept only as a maximum (cloth gathers on a raised thigh, the hem rides
+  up) and a ring allowed to open 45 % (the columns part round the thigh, which shows between them). Keep the exact column length,
+  applied last, and open at most ~8 %.
+- **A skirt ring that holds through turns and knee lifts** → a particle is never behind a leg along its own way out (taken square
+  to the limb; the limb's top when it points along it): `kchar_skirt.gd` `step()`.
+- **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
+  layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
+  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
+  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`KCharFigure._chains_sway`, `_chain_leg_points`): 0.06 ms per robe
+  running, 0 standing (30 Hz cap, settled-air skip).
+- **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
+  standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
+- **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,
+  normal delta) read in the push shader's `vertex()` (`kchar_push_body.gdshaderinc`; `kcape_wh.z` mode 1 = UV grid, 2 = grid in
+  CUSTOM2, 3 = shader-only lean): `kchar_cape.gd`, `kchar_skirt.gd`.
+- **Far crowd figures change only every few frames** (`far_acc`) → a headless test needs 30+ frames at distance to see a change.
+
+### 6. Animation clips and per-frame passes
+
+- **A fall that stands the body back up and drops it again** → the pack's fall and death clips imported as looping: set them
+  LOOP_NONE. A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall on the figure itself.
+- **A body already down re-staggered** → two exchanges on one defender in the same tick; the director skips an exchange marked
+  `done` (`kcombat_director.gd` `_step_exchange`): check `done` before every exchange step.
+- **Fast CMU strikes changed the balance** (raiders won every yard fight) → raise each new strike's skill minimum in
+  `combat-links.json`, and heal the fighters between test sections, or one section's wounds fail the next.
+- **`randf()` in combat code breaks repeatable tests** → pick from the hit's own numbers (`explode`'s limb choice).
+- **A blast's shove lost its facing** → `explode` moves `actor_3d.position`, but `KFightBody` re-applies its own `yaw` every step:
+  the shove sets `yaw` too when the body has one.
+- **Single moves from a continuous take** → `mocap_cuts.py` `cut_moves` cuts at each hand's extension peaks, and each cut settles
+  into the combat guard (`SETTLE_INTO`, `GAP` in `make_pieces.py`); the mocap clean runs ORIGIN, FLOOR, PLANT, HOME, EASE, GROUND,
+  SETTLE, where SETTLE blends the last frames into the guard while the hips keep the clip's facing.
+- **One status table** → `KCombatStatus` (`kcombat_status.gd`) holds every effect in one DEFS table (cap, decay, dmg, slow, time,
+  immune, no_act, rooted, full, lines): a new effect is one row. `KCombatBrain.tick` multiplies dt by `status.time_scale()`, so
+  stasis and time fields slow one fighter without touching `Engine.time_scale`.
+
+### 8. Props and hands
+
+- **Wrists 140 mm off a carried crate** (an IK hold beyond arm reach while a carry clip leans back) → turn the lowest spine joint
+  toward the hold first (`KCharFigure._hands_lean()`): 5 mm.
+- **Cargo placed by a hand-set `cargo_pos`** → read a vehicle's bed from its mesh: the level-face area per 3 cm height bin, below
+  the cover top (`sw_sim_layer.gd` `_cargo_seat()`).
+
+### 10. Godot twin
+
+- **The character creator's sliders did nothing** → `KratorSimCrowd.create_cached_figure()` makes a `crowd_lite` figure: meshes
+  without blend shapes, morphs ignored. Anything that must morph: `KCharFigure.new()` + `load_body(CHAR_DIR, body)`.
+- **GUI clicks in a headless test miss** → headless windows are 64x64 and ignore `root.size`: set `root.content_scale_size =
+  Vector2i(1600, 900)`, `content_scale_mode = CANVAS_ITEMS`, `content_scale_aspect = IGNORE`, then `root.push_input(ev, true)`
+  (`tests/party_spawn_test.gd`, `esper_mouse_test.gd`).
+- **A panel looked dead** → a full-rect `catcher` Control with MOUSE_FILTER_PASS on a higher CanvasLayer (`party_hud.gd`, layer 20)
+  takes every click first: put clickable panels above the HUD's layer.
+- **Mouse look dead over panels** (left drag, middle drag, wheel) → it sat in `_unhandled_input` only. Start the drag on press in
+  `_unhandled_input`, follow motion and release in `_input`, capture the mouse while dragging (`esper.gd`).
+- **"Could not parse global class KCharFigure" in every dependent** → a name clash in the class itself (a new `static
+  _cap_depth` beside an existing one): `godot --check-only --script <file>` on that file gives the line.
+- **A port checked against the page by a golden file** → `godot/tests/hazard/make_golden.js` evaluates the core JS under node and
+  samples it; `khazard_test.gd` compares 1,192 samples; preload `tests/rand/krand.gd` for KRAND hashes. `krator/crime.gd` `hash01`
+  matches `77-sim-6-crime.js` value for value, so both sims roll the same.
+- **Particles in the combat effects** → a BLEND_MIX particle coloured by vertex colour (`color_ramp`) drew as one opaque black disc
+  on Forward+ (RTX): put a mixed particle's colour on the material (additive ones were fine); `amount_ratio` exists only on
+  GPUParticles3D (on CPUParticles3D a runtime script error the import does not catch); a bare QuadMesh particle is a square (a
+  radial GradientTexture2D, `KCombatFx._soft_dot`).
+
+### 12. Tooling and the shell
+
+- **Contact sheets fooled the comparison both ways** → different frame picks, crops or look heights: fix `PICK`, `CROP` and `LOOK`,
+  and run `--fixed-fps 60` for frame-identical before/after (`tests/character/cape_shots.gd` knobs: `CAPE_ARMOUR`, `CAPE_FULL`,
+  `CAPE_HERO`, `CAPE_LOOK`, `CHAIN_OFF`, `SKIRT_OFF`).
+- **An idle Godot shot held the rtx lane for 10 minutes after its script broke** → list Godot PIDs before waiting on a lane.
+- **A Python write to a `.gd` failed with Errno 22 and did not happen** while the file was held → use the Edit tool and re-grep.
+- **Prove a new test bites** → copy the file, `git show HEAD:<file> > <file>`, run the test (it must fail), restore.
+- **Classify thousands of pieces at once** → a Python GLB sweep (accessors, welded union-find, UV grid per part, weight by bone
+  name) sorts ~3,000 pieces in minutes into what hangs, tubes and panels, and what a sim takes.
+- **A bad visual found by elimination** → disable one effect part per GPU shot; four shots found the smoke where theorising failed
+  (`party_yard --demo=blast|hazards --blast-t=<s>` gives repeatable stills).
+
+### 13. Fauna rigs (new area)
+
+- **Rig a static pack prototype at run time** → `godot/krator/fauna_autorig.gd`: `rig(proto, spec)` gives a skinned ArrayMesh, a
+  Skin and an AnimationLibrary; one template per kind is `duplicate()`d per animal; no Meshy or Blender. Weights: inverse 4th power
+  of the distance to each bone's segment, best 3 kept, with per-bone gates (`box` AABB, `surf` surface list) so a leg weighs only
+  its own side below the trunk. All bone rests are unrotated, so clips are plain eulers, and every clip keys every bone so
+  cross-fades never strand one.
+- **A grazing neck solved by bisection lands on the fold** → the muzzle's height is not monotonic in the bow (past straight down
+  the neck folds under): scan in small steps and keep the least bow that reaches (`_bow_to`). Hold the head's pitch in world space
+  (local = world - bow); a nose-down turn added on top flips the head backwards. Put the neck's pivot low in the chest, or a
+  long-necked mesh never reaches the sward.
+- **Added muscle stood proud as a ridge** → the rig's neck line ran low and forward in the llama's neck (0.28 m behind it,
+  0.10-0.19 m in front): size added geometry from measured cross-sections and centre it on the true middle (`gu_fauna_rigs.gd`
+  `neck_r` = [half-width, back, front]). Masses are lofts of ellipses weighted from trunk to limb bone, coloured from the nearest
+  original vertex (`_add_masses`); they fix legs that look like tubes hanging from the belly.
+- **A skinned filler over a mesh's lip flaps** → weighted to the neck it lifts like a flap when the neck bows; weighted to the trunk
+  it stands exposed once the neck moves. Fix the lip in the source mesh (the fauna kit's neck tube: bug K1).
+- **Feet that skate** → `walk_speed = 4 L sin(swing) / cycle`. Camelids pace (a side's legs together), cats walk four-beat,
+  rodents bound.
+- **Joint positions guessed** → measure anatomy off the GLB in Python first: z-slices of y range and half-width; leg clusters by
+  the signs of x and z under 25 % of the height.
+- **Rig iteration** → a scratch `SceneTree` stage (each species side-on, close-ups per clip, PIL-tiled sheets) on the RTX lane;
+  about eight iterations to get masses right; judge in close-ups, not the scene views.
+- **A harnessed draft beast wears every pack at once** → the fauna models carry all their `Slot_Tack_*` meshes visible (the donkey
+  three pannier sets, the yak a book pack): hide them on a harnessed beast. Only Skywatch does (bug G19).
+
+### Survey 4, part 2 (2026-12-02): from the Flashing Eye's monks session (mined from its transcript)
+
+Mined, not the session's own words: `claude/flashing-eye-people` (6437a9d73, unpushed), which put the Flashing Eye's 320 people on
+its page from core/charactermodels crowd bakes. Each entry goes at the end of the section with the same number. Open bugs: the
+addendum to `BUGS-2026-12-02.md` (H9, H10).
+
+#### 3. Clothing fit and clipping
+
+- **A short skirt flared out in a baked cross-legged sit** (the novice's own skirt), seen in the GPU verify's people shot and not
+  in the browser look before it → the garment is not fixed; novices wear the monk robe dyed ochre. Check every outfit in every
+  pose the crowd bakes (standing, walking, sitting) before giving it to a crowd role.
+- **Women in Xanadu dress went bareheaded** → no built piece for the women's town cap. Check that every role's look has all its
+  pieces built before the bake.
+
+#### 6. Animation clips and per-frame passes
+
+- **Where a crowd stands at a given time is data, not drawing** → `src/41-fe-people.js` (`FE_PEOPLE`, plain data, node-tested,
+  16 checks) says where everyone is at a clock time; the drawing fragment only places crowd figures each frame (twelve looks, each
+  baked standing, walking and sitting), registers them in core/tags and adds the bench stairs to core/walk. The first data fragment
+  was wrong in five places (kora joins, stair nodes, debates not in pairs, missing rim links, caches not keyed by env): check the
+  route graph's joins and stair nodes against the layout's own records before writing the drawing side.
+- **Footing judged from screenshots** → jump the page clock from the console to see time-bound scenes (the Station's-night
+  procession), and run a numeric footing pass over everyone at several hours.
+
+#### 11. Publishing the pages
+
+- **Crowd looks cost page size** → the page had about 2.4 MB left before the people and built at 14.3 MB of the 16 MB cap. Survey
+  how Longsong and the isle demo bring in core/charactermodels (piece sidecars, how many looks) before picking a crowd size;
+  `core/charactermodels/tools/kchar_page.py` hands a page the character data and piece sidecars (42 piece files in `dist/kchar`,
+  copied from Longsong's).
+
+#### 12. Tooling and the shell
+
+- **Crowd checks dry-run in the browser pane first** → rebuild, load the page from the preview server (an entry in
+  `.claude/launch.json`), run the checks' JS with `javascript_tool`, then take a GPU lane: all four `people-*` checks passed dry and
+  then on the RTX lane. Add verify views for the shots the look question needs.

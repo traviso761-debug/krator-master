@@ -8,6 +8,7 @@ extends "res://guari.gd"
 const ViejoForest := preload("res://tiguantin/tv_forest.gd")
 const ViejoSampler := preload("res://tiguantin/tv_sampler.gd")
 const ViejoArchive := preload("res://tiguantin/tv_archive.gd")
+const TvHost := preload("res://tiguantin/tv_host.gd")
 
 var archive: Node3D = null
 
@@ -31,6 +32,10 @@ func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	if not FileAccess.file_exists(_site_data_dir() + _site_laid_file()):
 		build_town = false
+
+
+func _settlement_polity_id() -> String:
+	return "tiguantin_viejo"
 
 
 func _site_px() -> Vector2:
@@ -153,6 +158,14 @@ func _setup_desert() -> void:
 	super._setup_desert()
 	if desert != null:
 		desert.name = "CloudForest"
+
+
+func _setup_hud() -> void:
+	host = TvHost.new()
+	host.name = "TvHost"
+	add_child(host)
+	host.setup(self)
+	host.set_chrome(not _cli_hide_ui)
 
 
 ## the lowest ground within r of a point (a 48 m lattice)

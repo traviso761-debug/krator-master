@@ -1,13 +1,28 @@
 extends RefCounted
-## Krator Ancient Megaliths (LORE.md section 4; kits/hill-talei/PLAN.md section 3): monumental mixed metal-stone
-## relics scattered spottily across Krator and concentrated in the Hill Talei upland.
-## Most stand inert (many semi-intact, fractured, or toppled across the countryside); a few faintly glow on occasion.
-## Built cleanly via KBuild (volumetric collision, zero trimesh, zero Label3D).
+## Krator Procedural Ancient Megaliths (LORE.md §4; kits/hill-talei/PLAN.md §3):
+## Compositional generator for mixed metal-stone monuments scattered spottily across Krator and
+## concentrated in the Hill Talei upland. No two sets are ever alike: every design_seed rolls a distinct
+## sculptural anatomy (8 brutalist/Ancient families, continuous proportions, base flares, metal ribs/gold
+## inlays/flanges/comb teeth) that renders either solo, as identical twins or triplets, or (very rarely)
+## as an identical stone circle (including the partially excavated buried circle beneath Tiguantin Viejo).
+## Built via KBuild: 100% volumetric collision (0 trimesh, 0 Label3D, clockwise winding verified).
 
 const KBuild := preload("res://krator/kbuild.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const HtPatterns := preload("res://hill_talei/ht_patterns.gd")
 const MEGA_SHADER := preload("res://krator/kmegalith.gdshader")
+const MEGA_SLIT_SHADER := preload("res://krator/kmegalith_slit.gdshader")
+
+const FAMILIES := [
+	"spomenik_fin",
+	"organ_pipes",
+	"flared_beacon",
+	"winged_totem",
+	"louvred_cutout",
+	"oculus_dish",
+	"stacked_core",
+	"cast_pillar",
+]
 
 
 static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
@@ -28,7 +43,10 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 		if FileAccess.file_exists(np):
 			rock_nrm = KratorKmat._tex(np, cache)
 
-	var make_mega := func(gcol: Vector3, gstr: float) -> ShaderMaterial:
+	var make_mega := func(
+		tint: Vector3, inlay_k: float, mbase: float, gcol: Vector3, gstr: float,
+		duty := 0.24, rate := 0.09, flk := 0.36, lunar := 0.0
+	) -> ShaderMaterial:
 		var sm := ShaderMaterial.new()
 		sm.shader = MEGA_SHADER
 		if rock_alb != null:
@@ -36,13 +54,27 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 		if rock_nrm != null:
 			sm.set_shader_parameter("rock_normal", rock_nrm)
 		sm.set_shader_parameter("inlay_tex", inlay)
+		sm.set_shader_parameter("stone_tint", tint)
+		sm.set_shader_parameter("inlay_strength", inlay_k)
+		sm.set_shader_parameter("metallic_base", mbase)
 		sm.set_shader_parameter("glow_col", gcol)
 		sm.set_shader_parameter("glow_strength", gstr)
+		sm.set_shader_parameter("activity_duty", duty)
+		sm.set_shader_parameter("cycle_rate", rate)
+		sm.set_shader_parameter("flicker_amt", flk)
+		sm.set_shader_parameter("lunar_mode", lunar)
+		sm.set_shader_parameter("lunar_phase", 0.65)
 		return sm
 
-	into["mega_inert"] = make_mega.call(Vector3(0.18, 0.90, 0.84), 0.0)
-	into["mega_glow_cyan"] = make_mega.call(Vector3(0.20, 0.92, 0.86), 0.55)
-	into["mega_glow_amber"] = make_mega.call(Vector3(0.96, 0.52, 0.14), 0.55)
+	into["mega_inert"] = make_mega.call(Vector3(0.20, 0.21, 0.23), 0.55, 0.08, Vector3(0.18, 0.90, 0.84), 0.0)
+	into["mega_dark"] = into["mega_inert"]
+	into["mega_pale"] = make_mega.call(Vector3(0.60, 0.58, 0.55), 0.22, 0.04, Vector3(0.18, 0.90, 0.84), 0.0)
+	into["mega_cast"] = make_mega.call(Vector3(0.11, 0.12, 0.13), 0.40, 0.36, Vector3(0.96, 0.52, 0.14), 0.0)
+	into["mega_glow_cyan"] = make_mega.call(Vector3(0.18, 0.20, 0.22), 0.72, 0.12, Vector3(0.20, 0.92, 0.86), 0.78, 0.24, 0.09, 0.36, 0.0)
+	into["mega_glow_amber"] = make_mega.call(Vector3(0.18, 0.17, 0.16), 0.72, 0.12, Vector3(0.96, 0.52, 0.14), 0.78, 0.24, 0.09, 0.36, 0.0)
+	into["mega_ruined_cyan"] = make_mega.call(Vector3(0.18, 0.20, 0.22), 0.66, 0.10, Vector3(0.20, 0.92, 0.86), 0.52, 0.66, 0.14, 0.86, 0.0)
+	into["mega_ruined_amber"] = make_mega.call(Vector3(0.18, 0.17, 0.16), 0.66, 0.10, Vector3(0.96, 0.52, 0.14), 0.52, 0.66, 0.14, 0.86, 0.0)
+	into["mega_lunar_cyan"] = make_mega.call(Vector3(0.18, 0.20, 0.23), 0.78, 0.14, Vector3(0.26, 0.94, 0.90), 0.88, 0.0, 0.05, 0.18, 1.0)
 
 	var br := StandardMaterial3D.new()
 	br.albedo_color = Color(0.14, 0.25, 0.21)
@@ -50,269 +82,420 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	br.roughness = 0.36
 	into["mega_bronze"] = br
 
-	var sc := StandardMaterial3D.new()
-	sc.albedo_color = Color(0.06, 0.22, 0.22)
-	sc.emission_enabled = true
-	sc.emission = Color(0.16, 0.82, 0.78)
-	sc.emission_energy_multiplier = 1.15
-	into["mega_slit_cyan"] = sc
+	var fe_m := StandardMaterial3D.new()
+	fe_m.albedo_color = Color(0.10, 0.10, 0.11)
+	fe_m.metallic = 0.82
+	fe_m.roughness = 0.52
+	into["mega_iron"] = fe_m
 
-	var sa := StandardMaterial3D.new()
-	sa.albedo_color = Color(0.24, 0.12, 0.04)
-	sa.emission_enabled = true
-	sa.emission = Color(0.95, 0.48, 0.12)
-	sa.emission_energy_multiplier = 1.15
-	into["mega_slit_amber"] = sa
+	var gd := StandardMaterial3D.new()
+	gd.albedo_color = Color(0.56, 0.41, 0.14)
+	gd.metallic = 0.88
+	gd.roughness = 0.30
+	into["mega_gold"] = gd
+
+	var make_slit := func(bcol: Vector3, gcol: Vector3, gstr: float, duty: float, rate: float, flk: float, lunar := 0.0) -> ShaderMaterial:
+		var sm := ShaderMaterial.new()
+		sm.shader = MEGA_SLIT_SHADER
+		sm.set_shader_parameter("base_col", bcol)
+		sm.set_shader_parameter("glow_col", gcol)
+		sm.set_shader_parameter("glow_strength", gstr)
+		sm.set_shader_parameter("activity_duty", duty)
+		sm.set_shader_parameter("cycle_rate", rate)
+		sm.set_shader_parameter("flicker_amt", flk)
+		sm.set_shader_parameter("lunar_mode", lunar)
+		sm.set_shader_parameter("lunar_phase", 0.65)
+		return sm
+
+	into["mega_slit_cyan"] = make_slit.call(Vector3(0.04, 0.12, 0.12), Vector3(0.16, 0.82, 0.78), 1.45, 0.24, 0.09, 0.36, 0.0)
+	into["mega_slit_amber"] = make_slit.call(Vector3(0.14, 0.07, 0.03), Vector3(0.95, 0.48, 0.12), 1.45, 0.24, 0.09, 0.36, 0.0)
+	into["mega_slit_ruined_cyan"] = make_slit.call(Vector3(0.04, 0.10, 0.10), Vector3(0.16, 0.82, 0.78), 0.95, 0.66, 0.14, 0.86, 0.0)
+	into["mega_slit_ruined_amber"] = make_slit.call(Vector3(0.12, 0.06, 0.02), Vector3(0.95, 0.48, 0.12), 0.95, 0.66, 0.14, 0.86, 0.0)
+	into["mega_slit_lunar"] = make_slit.call(Vector3(0.04, 0.12, 0.13), Vector3(0.24, 0.90, 0.86), 1.55, 0.0, 0.05, 0.18, 1.0)
 	return into
 
 
-static func _stone_mat(mats: Dictionary, glow: String) -> String:
-	var k := "mega_glow_cyan" if glow == "cyan" else ("mega_glow_amber" if glow == "amber" else "mega_inert")
-	return k if mats.has(k) else "cyclopean"
+## Syncs moon-locked Megalith materials (e.g. Silkhead singleton, Tiguantin lunar circle) to KratorSky's moon lit fraction.
+static func update_lunar_phase(mats: Dictionary, sky: Node, moon_name := "thirteen") -> float:
+	var phase := 0.65
+	if sky != null:
+		var st_v: Variant = sky.get("state")
+		if st_v is Dictionary:
+			var moons: Array = (st_v as Dictionary).get("moons", []) as Array
+			if moon_name == "double":
+				var w := 1.0
+				var th := 1.0
+				for mv: Variant in moons:
+					if mv is Dictionary:
+						var mn := str((mv as Dictionary).get("name", "")).to_lower()
+						if mn == "week":
+							w = float((mv as Dictionary).get("lit", 0.65))
+						elif mn == "thirteen":
+							th = float((mv as Dictionary).get("lit", 0.65))
+				phase = clampf(w * th, 0.0, 1.0)
+			else:
+				for mv: Variant in moons:
+					if mv is Dictionary and str((mv as Dictionary).get("name", "")).to_lower() == moon_name.to_lower():
+						phase = clampf(float((mv as Dictionary).get("lit", 0.65)), 0.0, 1.0)
+						break
+	for k: String in ["mega_lunar_cyan", "mega_slit_lunar"]:
+		if mats.has(k) and mats[k] is ShaderMaterial:
+			(mats[k] as ShaderMaterial).set_shader_parameter("lunar_phase", phase)
+	return phase
 
 
-static func _bronze_mat(mats: Dictionary) -> String:
+## Deterministically rolls a complete sculptural DNA profile from design_seed so no two sets match.
+static func design_dna(design_seed: int, force_family := "") -> Dictionary:
+	var h := KRand.hash_ints(4177, [design_seed])
+	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 131))
+	var fam: String = force_family if FAMILIES.has(force_family) else FAMILIES[absi(KRand.mix32(h + 7)) % FAMILIES.size()]
+	var body_styles := ["dark", "pale", "cast", "dark"]
+	var metal_styles := ["mega_bronze", "mega_iron", "mega_gold"]
+	var base_styles := ["saucer", "flared_roots", "stepped", "twin_feet", "plinth"]
+	return {
+		"seed": design_seed,
+		"family": fam,
+		"h": lerpf(13.0, 23.0, u.call(1)),
+		"w": lerpf(3.2, 6.2, u.call(2)),
+		"d": lerpf(2.0, 4.4, u.call(3)),
+		"taper": lerpf(0.54, 0.94, u.call(4)),
+		"asym": lerpf(-0.9, 0.9, u.call(5)),
+		"cant": lerpf(0.08, 0.22, u.call(6)) if u.call(7) > 0.62 else 0.0,
+		"pipes": 8 + (absi(KRand.mix32(h + 19)) % 5),
+		"body_style": body_styles[absi(KRand.mix32(h + 23)) % body_styles.size()],
+		"metal_style": metal_styles[absi(KRand.mix32(h + 29)) % metal_styles.size()],
+		"base_style": base_styles[absi(KRand.mix32(h + 31)) % base_styles.size()],
+		"comb_teeth": u.call(8) > 0.45,
+		"flange_rings": u.call(9) > 0.42,
+		"gold_inlays": u.call(10) > 0.50,
+		"crown_spurs": u.call(11) > 0.45,
+		"base_portal": u.call(12) > 0.35,
+	}
+
+
+static func _stone_mat(mats: Dictionary, dna: Dictionary, glow: String, state := "intact", cycle := "random") -> String:
+	if cycle == "lunar" and mats.has("mega_lunar_cyan"):
+		return "mega_lunar_cyan"
+	if state == "ruined" or state == "semi":
+		if glow == "amber" and mats.has("mega_ruined_amber"):
+			return "mega_ruined_amber"
+		if glow == "cyan" and mats.has("mega_ruined_cyan"):
+			return "mega_ruined_cyan"
+		if state == "ruined" and glow == "none" and absi(int(dna.get("seed", 0))) % 3 == 0 and mats.has("mega_ruined_cyan"):
+			return "mega_ruined_cyan"
+	if glow == "cyan" and mats.has("mega_glow_cyan"):
+		return "mega_glow_cyan"
+	if glow == "amber" and mats.has("mega_glow_amber"):
+		return "mega_glow_amber"
+	var bs := str(dna.get("body_style", "dark"))
+	var k := "mega_" + bs
+	if mats.has(k):
+		return k
+	return "mega_inert" if mats.has("mega_inert") else "cyclopean"
+
+
+static func _metal_mat(mats: Dictionary, key: String) -> String:
+	if mats.has(key):
+		return key
 	return "mega_bronze" if mats.has("mega_bronze") else "timber_black"
 
 
 static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground: Callable, B: KBuild, origin: Vector3) -> void:
-	var arch := str(rec.get("arch", "arch_pylon"))
-	var state := str(rec.get("state", "intact"))
-	var glow := str(rec.get("glow", "none"))
-	var sc := clampf(float(rec.get("scale", 1.0)), 0.5, 2.2)
-	var revered := bool(rec.get("revered", false))
 	var x := float(rec.get("x", 0.0))
 	var z := float(rec.get("z", 0.0))
 	var yaw := float(rec.get("yaw", 0.0))
-	var hgt_span := KBuild.ground_span(ground, x, z, yaw, 7.5 * sc, 6.0 * sc)
-	var y := hgt_span.y + 0.05
-	var foot := y - hgt_span.x + 1.2
-	var sm := _stone_mat(mats, glow)
-	var bm := _bronze_mat(mats)
-	var seed := KRand.hash_ints(8821, [int(round(x)), int(round(z))])
+	var formation := str(rec.get("formation", "solo"))
+	var state := str(rec.get("state", "intact"))
+	var glow := str(rec.get("glow", "none"))
+	var cycle := str(rec.get("cycle", "random"))
+	var sc := clampf(float(rec.get("scale", 1.0)), 0.35, 2.2)
+	var revered := bool(rec.get("revered", false))
+	var dseed := int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
+	var dna := design_dna(dseed, str(rec.get("arch", "")))
 
-	B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(x, y, z) - origin))
-	match arch:
-		"arch_pylon":
-			_arch_pylon(B, sm, bm, state, sc, foot, seed)
-		"split_blade":
-			_split_blade(B, sm, bm, mats, glow, state, sc, foot, seed)
-		"oculus_stele":
-			_oculus_stele(B, sm, bm, state, sc, foot, seed)
-		"spiral_spire":
-			_spiral_spire(B, sm, bm, state, sc, foot, seed)
-		"sunken_vault":
-			_sunken_vault(B, sm, bm, state, sc, foot)
-		"toppled_field":
-			_toppled_field(B, sm, bm, ground, x, z, yaw, y, sc, seed)
-		_:
-			_arch_pylon(B, sm, bm, state, sc, foot, seed)
+	var positions: Array = []   # [[local_x, local_z, local_yaw, tilt_roll, member_idx]]
+	if formation == "twins":
+		var sp := float(rec.get("spacing", 15.0)) * sc
+		var cant := float(dna["cant"])
+		positions.append([Vector3(-sp * 0.5, 0.0, 0.0), 0.0, -cant, 0])
+		positions.append([Vector3(sp * 0.5, 0.0, 0.0), 0.0, cant, 1])
+	elif formation == "triplets":
+		var sp := float(rec.get("spacing", 16.0)) * sc
+		positions.append([Vector3(-sp, 0.0, -2.5 * sc), 0.0, 0.0, 0])
+		positions.append([Vector3(0.0, 0.0, 2.0 * sc), 0.0, 0.0, 1])
+		positions.append([Vector3(sp, 0.0, -2.5 * sc), 0.0, 0.0, 2])
+	elif formation == "circle":
+		var cnt := maxi(4, int(rec.get("count", 7)))
+		var rad := float(rec.get("radius", 19.0)) * (1.0 if rec.has("radius") else sc)
+		for k in range(cnt):
+			var a := TAU * float(k) / float(cnt)
+			var lx := cos(a) * rad
+			var lz := sin(a) * rad
+			positions.append([Vector3(lx, 0.0, lz), atan2(-lx, -lz), -float(dna["cant"]), k])
+	else:
+		positions.append([Vector3.ZERO, 0.0, 0.0, 0])
+
+	var rot_root := Basis(Vector3.UP, yaw)
+	for entry: Array in positions:
+		var lpos: Vector3 = entry[0]
+		var lyaw: float = entry[1]
+		var lcant: float = entry[2]
+		var midx: int = entry[3]
+		var wpos := Vector3(x, 0.0, z) + rot_root * lpos
+		var m_yaw := yaw + lyaw
+		var m_state := state
+		# In twin/triplet groups, vary partial damage naturally if state == "semi"
+		if state == "semi" and positions.size() >= 2 and midx % 2 == 1:
+			m_state = "intact"
+		_place_member(B, dna, mats, ground, wpos.x, wpos.z, m_yaw, lcant, midx, m_state, glow, cycle, sc, origin)
 
 	if revered:
-		_keeper_precinct(B, mats, sm, foot, 6.8 * sc)
-	B.pop()
+		var cy := float(ground.call(x, z))
+		var hgt_span := KBuild.ground_span(ground, x, z, yaw, 7.0, 7.0)
+		var foot_c := cy - hgt_span.x + 1.0
+		var p_rad := (float(rec.get("radius", 19.0)) + 4.5) if formation == "circle" else (float(rec.get("spacing", 15.0)) * sc + 5.5 if formation != "solo" else 6.8 * sc)
+		B.push(Transform3D(rot_root, Vector3(x, cy + 0.05, z) - origin))
+		_keeper_precinct(B, mats, _stone_mat(mats, dna, glow, state, cycle), foot_c, p_rad)
+		B.pop()
 
 
 static func build(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable) -> Node3D:
 	var B := KBuild.new()
 	draw_into(rec, mats, parent, ground, B, Vector3.ZERO)
-	return B.commit(parent, mats, "Megalith_" + str(rec.get("arch", "pylon")))
+	return B.commit(parent, mats, "Megalith_Proc")
 
 
-# -------------------------------------------------------------------------------------------------- 1. Twin Pylon Arch (Refs #1, #7, #12)
-static func _arch_pylon(B: KBuild, sm: String, bm: String, state: String, sc: float, foot: float, seed: int) -> void:
-	B.frustum(sm, 0.0, 0.0, -foot, 0.45, 11.4 * sc, 6.2 * sc, 10.6 * sc, 5.4 * sc, true, true, false, bm)
-	var pw0 := 3.1 * sc
-	var pd0 := 3.8 * sc
-	var pw1 := 2.3 * sc
-	var pd1 := 2.9 * sc
-	var off := 3.3 * sc
-	var h_left := (18.5 if state == "intact" else (11.2 if state == "semi" else 4.2)) * sc
-	var h_right := (18.5 if state == "intact" else (17.5 if state == "semi" else 5.8)) * sc
-	# Twin battered megalithic piers + outer bronze circuit ribs
-	for side_pair: Array in [[-1.0, h_left], [1.0, h_right]]:
-		var sgn: float = side_pair[0]
-		var ph: float = side_pair[1]
-		var px := sgn * off
-		B.frustum(sm, px, 0.0, 0.0, ph, pw0, pd0, pw1, pd1, true, true, false)
-		B.box(bm, Vector3(px + sgn * (pw1 * 0.48), ph * 0.48, 0.0), Vector3(0.32 * sc, ph * 0.90, 0.85 * sc), 0.0, false)
-		B.box(bm, Vector3(px, ph * 0.48, pd1 * 0.48), Vector3(0.65 * sc, ph * 0.90, 0.28 * sc), 0.0, false)
-	if state == "intact":
-		# Segmented circular oculus collar bridging both piers + bronze upper lintel beam
-		var cy := 13.8 * sc
-		var rm := 3.1 * sc
-		var n := 12
-		for k in range(n):
-			var a := TAU * float(k) / float(n)
-			var ang := a + PI * 0.5
-			var pos := Vector3(cos(a) * rm, cy + sin(a) * rm, 0.0)
-			B.push(Transform3D(Basis(Vector3.BACK, ang), pos))
-			B.box(sm, Vector3.ZERO, Vector3(1.85 * sc, 1.15 * sc, 2.5 * sc), 0.0, true)
-			B.box(bm, Vector3(0.0, -0.58 * sc, 0.0), Vector3(1.65 * sc, 0.22 * sc, 2.65 * sc), 0.0, false)
-			B.pop()
-		B.box(bm, Vector3(0.0, 18.2 * sc, 0.0), Vector3(9.4 * sc, 0.85 * sc, 2.8 * sc), 0.0, true)
-	elif state == "semi":
-		# Half-arch springing from right pier + fallen arch segment on left ground
-		var cy := 12.6 * sc
-		var rm := 3.0 * sc
-		for k in range(5):
-			var a := -0.4 + float(k) * 0.36
-			var pos := Vector3(cos(a) * rm, cy + sin(a) * rm, 0.0)
-			B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), pos))
-			B.box(sm, Vector3.ZERO, Vector3(1.65 * sc, 1.05 * sc, 2.3 * sc), 0.0, true)
-			B.pop()
-		B.push(Transform3D(Basis(Vector3.UP, 0.6) * Basis(Vector3.FORWARD, 1.32), Vector3(-5.8 * sc, 0.3 * sc, 2.2 * sc)))
-		B.frustum(sm, 0.0, 0.0, 0.0, 6.2 * sc, 2.4 * sc, 2.9 * sc, 1.9 * sc, 2.4 * sc, true, true, false)
+static func _place_member(
+	B: KBuild, dna: Dictionary, mats: Dictionary, ground: Callable,
+	wx: float, wz: float, yaw: float, cant: float, midx: int,
+	state: String, glow: String, cycle: String, sc: float, origin: Vector3
+) -> void:
+	var sm := _stone_mat(mats, dna, glow, state, cycle)
+	var bm := _metal_mat(mats, str(dna["metal_style"]))
+	var gm := _metal_mat(mats, "mega_gold")
+	var w := float(dna["w"]) * sc
+	var d := float(dna["d"]) * sc
+	var hgt_span := KBuild.ground_span(ground, wx, wz, yaw, w * 1.35 + 1.5, d * 1.35 + 1.5)
+	var gy := hgt_span.y + 0.05
+	var foot := gy - hgt_span.x + 1.2
+
+	if state == "buried":
+		# Partially excavated: sink lower ~48-70% below terrain/vault floor + surround with excavation berm & shoring
+		var bury := (0.46 + float((midx * 37 + int(dna["seed"])) % 5) * 0.06) * float(dna["h"]) * sc
+		var r_dir := -1.0 if midx % 2 == 0 else 1.0
+		var lean := 0.06 * r_dir + cant * 0.5
+		B.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, lean), Vector3(wx, gy - bury, wz) - origin))
+		_build_anatomy(B, dna, sm, bm, gm, mats, glow, state, cycle, sc, 0.2, 1.0, false)
 		B.pop()
-	else:
-		_fallen_blocks(B, sm, bm, seed, 5, 4.5 * sc, sc)
-
-
-# -------------------------------------------------------------------------------------------------- 2. Split Blade Monoliths (Refs #8, #9, #10, #11)
-static func _split_blade(B: KBuild, sm: String, bm: String, mats: Dictionary, glow: String, state: String, sc: float, foot: float, seed: int) -> void:
-	B.frustum(bm, 0.0, 0.0, -foot, 0.35, 7.6 * sc, 5.2 * sc, 6.8 * sc, 4.4 * sc, true, true, false)
-	if state == "ruined":
-		B.frustum(sm, -1.6 * sc, 0.0, 0.0, 3.6 * sc, 2.4 * sc, 3.0 * sc, 1.8 * sc, 2.5 * sc, true, true, false)
-		B.push(Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, 1.38), Vector3(1.8 * sc, -0.3 * sc, 0.6 * sc)))
-		B.frustum(sm, 0.0, 0.0, 0.0, 14.5 * sc, 2.3 * sc, 3.2 * sc, 1.3 * sc, 2.2 * sc, true, true, false)
+		# Spoil mound collar & occasional timber excavation prop frame around emergent shaft
+		B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, gy, wz) - origin))
+		B.cone("drystone" if mats.has("drystone") else sm, 0.0, 0.0, -foot - 0.6, 0.42, w * 1.25, w * 0.78, 14, true, false, true)
+		if midx % 3 == 0:
+			var tm := "beam" if mats.has("beam") else bm
+			for side: float in [-1.0, 1.0]:
+				B.box(tm, Vector3(side * w * 0.62, 0.85, 0.0), Vector3(0.22, 1.9, 0.22), 0.0, true)
+			B.box(tm, Vector3(0.0, 1.75, 0.0), Vector3(w * 1.35, 0.24, 0.28), 0.0, true)
 		B.pop()
-		_fallen_blocks(B, sm, bm, seed, 4, 4.0 * sc, sc)
 		return
-	var h_main := (21.5 if state == "intact" else 13.0) * sc
-	var h_twin := (20.2 if state == "intact" else 18.8) * sc
-	var gap := 0.58 * sc
-	for pair: Array in [[-1.0, h_main, 2.2 * sc], [1.0, h_twin, 1.65 * sc]]:
-		var sgn: float = pair[0]
-		var ph: float = pair[1]
-		var pw: float = pair[2]
-		var cx := sgn * (gap + pw * 0.5)
-		B.frustum(sm, cx, 0.0, 0.0, ph, pw * 0.82, 3.6 * sc, pw * 0.65, 2.8 * sc, true, true, false)
-		B.box(bm, Vector3(cx, ph * 0.5, 0.0), Vector3(pw * 0.25, ph * 0.94, 3.7 * sc), 0.0, false)
-	# Vertical recessed energy core deep inside the slot (warm amber or faint cyan)
-	if glow != "none":
-		var slit_k := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
-		if mats.has(slit_k):
-			B.box(slit_k, Vector3(0.0, h_main * 0.36, 0.0), Vector3(0.28 * sc, h_main * 0.55, 0.55 * sc), 0.0, false)
-	if state == "semi":
-		B.push(Transform3D(Basis(Vector3.UP, -0.45) * Basis(Vector3.FORWARD, 1.34), Vector3(-4.2 * sc, -0.2 * sc, 3.2 * sc)))
-		B.frustum(sm, 0.0, 0.0, 0.0, 7.8 * sc, 2.1 * sc, 3.2 * sc, 1.4 * sc, 2.5 * sc, true, true, false)
-		B.pop()
 
-
-# -------------------------------------------------------------------------------------------------- 3. Oculus Stele (Refs #4, #7, #15)
-static func _oculus_stele(B: KBuild, sm: String, bm: String, state: String, sc: float, foot: float, seed: int) -> void:
 	if state == "ruined":
-		B.frustum(bm, 0.0, 0.0, -foot, 0.25, 5.8 * sc, 3.8 * sc, 5.2 * sc, 3.2 * sc, true, true, false)
-		B.push(Transform3D(Basis(Vector3.UP, 0.4) * Basis(Vector3.RIGHT, 1.24), Vector3(0.0, 0.1 * sc, 1.5 * sc)))
-		_oculus_body(B, sm, bm, sc)
+		var h_stub := float(dna["h"]) * sc * (0.20 + float(midx % 3) * 0.05)
+		B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(wx, gy, wz) - origin))
+		B.frustum(sm, 0.0, 0.0, -foot, h_stub, w, d, w * 0.8, d * 0.8, true, true, false, bm)
+		# Fallen fractured upper monolith half-buried in the soil
+		var fall_yaw := 0.35 + float(midx) * 1.1
+		B.push(Transform3D(Basis(Vector3.UP, fall_yaw) * Basis(Vector3.BACK, 1.32), Vector3(w * 0.6, -0.35, d * 0.4)))
+		_build_anatomy(B, dna, sm, bm, gm, mats, "none", "ruined", cycle, sc * 0.72, 0.5, 0.75)
 		B.pop()
-		_fallen_blocks(B, sm, bm, seed, 3, 3.5 * sc, sc)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + midx * 31, 4, w * 0.95, sc)
+		B.pop()
 		return
-	B.frustum(bm, 0.0, 0.0, -foot, 0.4, 6.2 * sc, 4.2 * sc, 5.5 * sc, 3.6 * sc, true, true, false)
+
+	var h_frac := 1.0 if state == "intact" else 0.68
+	B.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, cant), Vector3(wx, gy, wz) - origin))
+	_build_anatomy(B, dna, sm, bm, gm, mats, glow, state, cycle, sc, foot, h_frac)
 	if state == "semi":
-		B.push(Transform3D(Basis(Vector3.BACK, 0.14), Vector3.ZERO))
-		_oculus_body(B, sm, bm, sc * 0.88)
+		B.push(Transform3D(Basis(Vector3.UP, 0.75) * Basis(Vector3.BACK, 1.34), Vector3(-w * 0.9, -0.25, d * 0.7)))
+		B.frustum(sm, 0.0, 0.0, 0.0, float(dna["h"]) * sc * 0.36, w * 0.55, d * 0.55, w * 0.32, d * 0.32, true, true, false)
 		B.pop()
-		_fallen_blocks(B, sm, bm, seed, 3, 3.2 * sc, sc)
+		_fallen_blocks(B, sm, bm, int(dna["seed"]) + 17, 3, w * 0.85, sc)
+	B.pop()
+
+
+## Dispatches one of the 8 compositional procedural sculptural families plus modular appendages.
+static func _build_anatomy(
+	B: KBuild, dna: Dictionary, sm: String, bm: String, gm: String, mats: Dictionary,
+	glow: String, state: String, cycle: String, sc: float, foot: float, h_frac: float, with_base := true
+) -> void:
+	var fam := str(dna["family"])
+	var h := float(dna["h"]) * sc * h_frac
+	var w := float(dna["w"]) * sc
+	var d := float(dna["d"]) * sc
+	var tap := float(dna["taper"])
+	var asym := float(dna["asym"])
+
+	if with_base:
+		_add_base(B, dna, sm, bm, sc, foot, w, d)
+
+	match fam:
+		"spomenik_fin":
+			# Central recessed dark metallic spine + 4 bold cruciform concrete/stone fins & angled wings (ref 91a9cb0b)
+			B.box(bm, Vector3(0.0, h * 0.5, 0.0), Vector3(w * 0.30, h, d * 0.36), 0.0, true)
+			for sgn: float in [-1.0, 1.0]:
+				B.frustum(sm, sgn * w * 0.30, 0.0, 0.0, h * 0.82, w * 0.28, d * 0.55, w * 0.16, d * 0.42, true, true, false)
+				B.frustum(sm, 0.0, sgn * d * 0.32, 0.0, h * 0.92, w * 0.34, d * 0.30, w * 0.22, d * 0.18, true, true, false)
+				# Angled upper wing blades
+				B.push(Transform3D(Basis(Vector3.FORWARD, sgn * 0.20), Vector3(sgn * w * 0.32, h * 0.58, 0.0)))
+				B.box(sm, Vector3.ZERO, Vector3(w * 0.22, h * 0.36, d * 0.38), 0.0, false)
+				B.pop()
+		"organ_pipes":
+			# 8-12 closely bundled vertical basalt/iron shafts of varying heights with splayed root struts (ref 618a7f7f)
+			var np := int(dna["pipes"])
+			var step_w := w * 0.85 / float(np)
+			for i in range(np):
+				var t := float(i) / maxf(1.0, float(np - 1)) - 0.5
+				var u := KRand.unit(KRand.hash_ints(int(dna["seed"]), [i * 19]))
+				var ph := h * (0.62 + 0.38 * (1.0 - absf(t)) + 0.14 * u)
+				var px := t * w * 0.82
+				var pz := (u - 0.5) * d * 0.45
+				B.frustum(sm, px, pz, 0.0, ph, step_w * 0.92, step_w * 0.92, step_w * 0.62, step_w * 0.62, i % 2 == 0, true, false)
+				if i % 2 == 0:
+					var sgn := -1.0 if px < 0.0 else 1.0
+					B.ramp(sm, Vector3(px + sgn * step_w * 2.2, 0.2, pz), Vector3(px, ph * 0.18, pz), step_w * 0.8, 0.55 * sc, 0.0, "", true)
+		"flared_beacon":
+			# Four tall separated pylons with deep vertical light-cleft & flared base collar (refs fbdb490f, 28160fd2)
+			for gx: float in [-1.0, 1.0]:
+				for gz: float in [-1.0, 1.0]:
+					B.frustum(sm, gx * w * 0.26, gz * d * 0.24, 0.0, h, w * 0.34, d * 0.34, w * 0.24 * tap, d * 0.24 * tap, true, true, false)
+			B.cone(sm, 0.0, 0.0, -foot * 0.5, h * 0.18, w * 0.98, w * 0.48, 16, true, true, true)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.82, sc)
+		"winged_totem":
+			# Central stepped pier + connected cantilevered wing brackets enclosing tall vertical voids + upper portal (ref f429a3d3)
+			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.42, d * 0.65, w * 0.34, d * 0.54, true, true, false)
+			for sgn: float in [-1.0, 1.0]:
+				B.box(sm, Vector3(sgn * w * 0.36, h * 0.22, 0.0), Vector3(w * 0.46, h * 0.14, d * 0.34), 0.0, true)
+				B.box(sm, Vector3(sgn * w * 0.44, h * 0.72, 0.0), Vector3(w * 0.42, h * 0.26, d * 0.38), 0.0, true)
+				B.box(sm, Vector3(sgn * w * 0.54, h * 0.48, 0.0), Vector3(w * 0.16, h * 0.64, d * 0.34), 0.0, true)
+				B.box(bm, Vector3(sgn * w * 0.42, h * 0.86, 0.0), Vector3(w * 0.46, 0.28 * sc, d * 0.42), 0.0, false)
+			# Upper square recessed portal frame
+			B.box(bm, Vector3(0.0, h * 0.86, d * 0.30), Vector3(w * 0.24, w * 0.24, 0.32 * sc), 0.0, false)
+		"louvred_cutout":
+			# Stepped asymmetric brutalist monolith with large open bay void & side comb louvers (ref 9481bde6)
+			B.box(sm, Vector3(asym * w * 0.15, h * 0.16, 0.0), Vector3(w * 0.92, h * 0.32, d * 0.75), 0.0, true)
+			B.box(sm, Vector3(w * 0.26, h * 0.58, 0.0), Vector3(w * 0.36, h * 0.68, d * 0.68), 0.0, true)
+			B.box(sm, Vector3(-w * 0.04, h * 0.92, 0.0), Vector3(w * 0.96, h * 0.14, d * 0.68), 0.0, true)
+			# Vertical louvre mullions inside cutout bay
+			for k in range(3):
+				var lx := lerpf(-w * 0.32, w * 0.04, float(k) / 2.0)
+				B.box(bm, Vector3(lx, h * 0.58, 0.0), Vector3(0.24 * sc, h * 0.56, d * 0.54), 0.0, false)
+			for step_i in range(6):
+				var sy := lerpf(h * 0.38, h * 0.84, float(step_i) / 5.0)
+				B.box(sm, Vector3(-w * 0.44, sy, 0.0), Vector3(w * 0.28, 0.42 * sc, d * 0.62), 0.0, false)
+		"oculus_dish":
+			# Pierced oculus portal or concentric stepped bronze ring-dish + notched crown spurs (refs ac04542e, 2e344525)
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.42, w, d * 0.62, w * 0.90, d * 0.54, true, true, false)
+			var cy := h * 0.64
+			B.box(sm, Vector3(-w * 0.34, cy, 0.0), Vector3(w * 0.24, h * 0.44, d * 0.52), 0.0, true)
+			B.box(sm, Vector3(w * 0.34, cy, 0.0), Vector3(w * 0.24, h * 0.44, d * 0.52), 0.0, true)
+			B.box(sm, Vector3(0.0, h * 0.90, 0.0), Vector3(w * 0.88, h * 0.16, d * 0.52), 0.0, true)
+			for k in range(10):
+				var a := TAU * float(k) / 10.0
+				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * w * 0.24, cy + sin(a) * w * 0.24, 0.0)))
+				B.box(bm, Vector3.ZERO, Vector3(w * 0.16, 0.28 * sc, d * 0.64), 0.0, false)
+				B.pop()
+		"stacked_core":
+			# Irregular brutalist stacked pillar clusters anchored smoothly around a glowing central split (refs 9b8a830a, d545efe4)
+			var cleft := (asym * 0.25 + 0.1) * w * 0.12
+			B.box(bm, Vector3(0.0, h * 0.35, 0.0), Vector3(w * 0.45, h * 0.70, d * 0.45), 0.0, true)
+			for i in range(6):
+				var hk := KRand.hash_ints(int(dna["seed"]), [i * 41 + 5])
+				var ang := float(i) * (TAU / 6.0) + KRand.unit(hk) * 0.4
+				var r := w * (0.16 + KRand.unit(KRand.mix32(hk + 1)) * 0.12)
+				var bh := h * (0.58 + KRand.unit(KRand.mix32(hk + 2)) * 0.42)
+				var bw := w * (0.30 + KRand.unit(KRand.mix32(hk + 3)) * 0.14)
+				B.box(sm, Vector3(cos(ang) * r + cleft, bh * 0.5, sin(ang) * r * 0.7), Vector3(bw, bh, bw * 0.85), 0.0, true)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.72, sc)
+		_:
+			# "cast_pillar": Cylindrical/chamfered dark cast column with horizontal flange collars & gold plates (refs 9839473b, 495c0d5f, 39a1e71f)
+			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.31 * tap, 14, true, true, true)
+			for r_i in range(4):
+				var ry := h * (0.24 + float(r_i) * 0.10)
+				B.cone(bm, 0.0, 0.0, ry, ry + 0.26 * sc, w * 0.42, w * 0.40, 14, false, true, true)
+			for k in range(3):
+				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(w * 0.18, h * (0.35 + k * 0.22), w * 0.22), Vector3(w * 0.28, h * 0.12, 0.26 * sc), 0.0, false)
+
+	# Modular secondary Ancient embellishments
+	if bool(dna["comb_teeth"]):
+		for ti in range(5):
+			var ty := h * (0.32 + float(ti) * 0.12)
+			B.box(bm, Vector3(-w * 0.48, ty, 0.0), Vector3(0.45 * sc, 0.28 * sc, 0.45 * sc), 0.0, false)
+	if bool(dna["flange_rings"]) and fam != "cast_pillar":
+		B.box(bm, Vector3(0.0, h * 0.46, 0.0), Vector3(w * 0.98, 0.34 * sc, d * 0.78), 0.0, false)
+	if bool(dna["gold_inlays"]):
+		B.box(gm, Vector3(0.0, h * 0.74, d * 0.34), Vector3(w * 0.16, h * 0.28, 0.18 * sc), 0.0, false)
+	if bool(dna["crown_spurs"]) and h_frac > 0.85 and fam != "stacked_core" and fam != "organ_pipes":
+		for sx: float in [-w * 0.24, w * 0.24]:
+			B.box(sm, Vector3(sx, h + 0.75 * sc, 0.0), Vector3(0.52 * sc, 1.8 * sc, 0.52 * sc), 0.0, false)
+	if bool(dna["base_portal"]):
+		B.box(bm, Vector3(0.0, 1.45 * sc, d * 0.40), Vector3(1.6 * sc, 2.7 * sc, 0.45 * sc), 0.0, true)
+
+
+static func _add_base(B: KBuild, dna: Dictionary, sm: String, bm: String, sc: float, foot: float, w: float, d: float) -> void:
+	var bs := str(dna["base_style"])
+	if bs == "saucer":
+		B.cone(bm, 0.0, 0.0, -foot, 0.55 * sc, w * 1.15, w * 0.92, 16, true, true, true)
+	elif bs == "flared_roots":
+		B.frustum(bm, 0.0, 0.0, -foot, 0.45 * sc, w * 1.35, d * 1.25, w * 1.05, d * 0.98, true, true, false)
+	elif bs == "twin_feet":
+		B.frustum(bm, -w * 0.28, 0.0, -foot, 0.55 * sc, w * 0.42, d * 0.95, w * 0.36, d * 0.85, true, true, false)
+		B.frustum(bm, w * 0.28, 0.0, -foot, 0.55 * sc, w * 0.42, d * 0.95, w * 0.36, d * 0.85, true, true, false)
+	elif bs == "stepped":
+		B.frustum(sm, 0.0, 0.0, -foot, 0.35 * sc, w * 1.45, d * 1.35, w * 1.38, d * 1.28, true, true, false)
+		B.frustum(bm, 0.0, 0.0, 0.35 * sc, 0.72 * sc, w * 1.18, d * 1.10, w * 1.12, d * 1.04, true, true, false)
 	else:
-		_oculus_body(B, sm, bm, sc)
+		B.frustum(bm, 0.0, 0.0, -foot, 0.4 * sc, w * 1.18, d * 1.12, w * 1.08, d * 1.02, true, true, false)
 
 
-static func _oculus_body(B: KBuild, sm: String, bm: String, sc: float) -> void:
-	var w := 4.8 * sc
-	var d := 1.65 * sc
-	# Solid lower trunk up to y = 5.4 m
-	B.frustum(sm, 0.0, 0.0, 0.0, 5.4 * sc, w, d * 1.15, w * 0.92, d, true, true, false)
-	# Frame around pierced circular oculus from y = 5.4..9.4 m (open 2.6 m diameter portal!)
-	B.box(sm, Vector3(-1.8 * sc, 7.4 * sc, 0.0), Vector3(1.1 * sc, 4.2 * sc, d), 0.0, true)
-	B.box(sm, Vector3(1.8 * sc, 7.4 * sc, 0.0), Vector3(1.1 * sc, 4.2 * sc, d), 0.0, true)
-	B.box(sm, Vector3(0.0, 10.2 * sc, 0.0), Vector3(4.5 * sc, 1.9 * sc, d * 0.95), 0.0, true)
-	# Side fin projections & segmented bronze inner ring
-	B.box(bm, Vector3(-2.45 * sc, 7.4 * sc, 0.0), Vector3(0.45 * sc, 3.2 * sc, d * 0.8), 0.0, false)
-	B.box(bm, Vector3(2.45 * sc, 7.4 * sc, 0.0), Vector3(0.45 * sc, 3.2 * sc, d * 0.8), 0.0, false)
-	for k in range(10):
-		var a := TAU * float(k) / 10.0
-		B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * 1.45 * sc, 7.4 * sc + sin(a) * 1.45 * sc, 0.0)))
-		B.box(bm, Vector3.ZERO, Vector3(0.95 * sc, 0.34 * sc, d * 1.08), 0.0, false)
-		B.pop()
-
-
-# -------------------------------------------------------------------------------------------------- 4. Spiral Spire (Refs #2, #11, #14)
-static func _spiral_spire(B: KBuild, sm: String, bm: String, state: String, sc: float, foot: float, seed: int) -> void:
-	B.frustum(bm, 0.0, 0.0, -foot, 0.5, 8.6 * sc, 8.6 * sc, 7.6 * sc, 7.6 * sc, true, true, false)
-	var h := (24.0 if state == "intact" else (15.5 if state == "semi" else 4.8)) * sc
-	B.frustum(sm, 0.0, 0.0, 0.3, h, 5.2 * sc, 5.2 * sc, 1.8 * sc, 1.8 * sc, true, true, false)
-	for a_k in range(4):
-		var a := float(a_k) * PI * 0.5
-		B.push(Transform3D(Basis(Vector3.UP, a), Vector3.ZERO))
-		B.box(bm, Vector3(0.0, h * 0.45, 2.2 * sc), Vector3(0.55 * sc, h * 0.82, 0.65 * sc), 0.0, false)
-		B.pop()
-	# Recessed dark bronze threshold portal on +z face
-	B.box(bm, Vector3(0.0, 2.1 * sc, 2.55 * sc), Vector3(2.4 * sc, 3.6 * sc, 0.7 * sc), 0.0, true)
-	B.box(sm, Vector3(0.0, 3.9 * sc, 2.6 * sc), Vector3(2.9 * sc, 0.7 * sc, 0.9 * sc), 0.0, false)
-	if state != "intact":
-		B.push(Transform3D(Basis(Vector3.UP, 0.8) * Basis(Vector3.FORWARD, 1.36), Vector3(4.5 * sc, -0.2 * sc, 2.6 * sc)))
-		B.frustum(sm, 0.0, 0.0, 0.0, 8.5 * sc, 2.8 * sc, 2.8 * sc, 0.9 * sc, 0.9 * sc, true, true, false)
-		B.pop()
-		_fallen_blocks(B, sm, bm, seed, 4, 4.2 * sc, sc)
-
-
-# -------------------------------------------------------------------------------------------------- 5. Sunken Cruciform Vault (Refs #3, #5)
-static func _sunken_vault(B: KBuild, sm: String, bm: String, state: String, sc: float, foot: float) -> void:
-	B.frustum(bm, 0.0, 0.0, -foot, 0.6, 13.5 * sc, 13.5 * sc, 12.2 * sc, 12.2 * sc, true, true, false)
-	B.frustum(sm, 0.0, 0.0, 0.6, 1.25, 11.2 * sc, 11.2 * sc, 10.6 * sc, 10.6 * sc, true, true, false)
-	var h := (8.6 if state == "intact" else (5.8 if state == "semi" else 3.2)) * sc
-	# Cruciform interlocking stone-metal arms
-	B.box(sm, Vector3(0.0, 1.2 + h * 0.5, 0.0), Vector3(8.8 * sc, h, 4.6 * sc), 0.0, true)
-	B.box(sm, Vector3(0.0, 1.2 + h * 0.5, 0.0), Vector3(4.6 * sc, h, 8.8 * sc), 0.0, true)
-	# Bronze cornice bands & doorway portal
-	B.box(bm, Vector3(0.0, 1.2 + h - 0.35 * sc, 0.0), Vector3(9.2 * sc, 0.65 * sc, 4.85 * sc), 0.0, false)
-	B.box(bm, Vector3(0.0, 1.2 + h - 0.35 * sc, 0.0), Vector3(4.85 * sc, 0.65 * sc, 9.2 * sc), 0.0, false)
-	B.box(bm, Vector3(0.0, 2.75 * sc, 4.55 * sc), Vector3(2.8 * sc, 3.1 * sc, 0.7 * sc), 0.0, true)
-
-
-# -------------------------------------------------------------------------------------------------- 6. Shattered / Toppled Field (Refs #12, #13)
-static func _toppled_field(B: KBuild, sm: String, bm: String, ground: Callable, x: float, z: float, yaw: float, y: float, sc: float, seed: int) -> void:
-	var n := 5
-	for k in range(n):
-		var hk := KRand.hash_ints(seed, [k * 17 + 3])
-		var a := float(k) * (TAU / float(n)) + KRand.unit(hk) * 0.6
-		var dist := (1.5 + KRand.unit(KRand.mix32(hk + 1)) * 5.2) * sc
-		var lx := cos(a) * dist
-		var lz := sin(a) * dist
-		var wp := Basis(Vector3.UP, yaw) * Vector3(lx, 0.0, lz)
-		var gy := float(ground.call(x + wp.x, z + wp.z)) - y - 0.35
-		var slab_h := (4.2 + KRand.unit(KRand.mix32(hk + 2)) * 6.5) * sc
-		var slab_w := (1.5 + KRand.unit(KRand.mix32(hk + 3)) * 1.3) * sc
-		var tilt := 0.75 + KRand.unit(KRand.mix32(hk + 4)) * 0.70   # mostly fallen / strongly canted
-		var spin := KRand.unit(KRand.mix32(hk + 5)) * TAU
-		B.push(Transform3D(Basis(Vector3.UP, spin) * Basis(Vector3.BACK, tilt), Vector3(lx, gy, lz)))
-		B.frustum(sm, 0.0, 0.0, 0.0, slab_h, slab_w, slab_w * 0.72, slab_w * 0.78, slab_w * 0.56, true, true, false)
-		B.box(bm, Vector3(slab_w * 0.42, slab_h * 0.48, 0.0), Vector3(0.24 * sc, slab_h * 0.85, 0.6 * sc), 0.0, false)
-		B.pop()
+static func _vertical_cleft_glow(B: KBuild, mats: Dictionary, glow: String, state: String, cycle: String, h: float, sc: float) -> void:
+	if glow == "none":
+		return
+	var slit_k := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
+	if cycle == "lunar":
+		slit_k = "mega_slit_lunar"
+	elif state == "ruined" or state == "semi":
+		slit_k = "mega_slit_ruined_amber" if glow == "amber" else "mega_slit_ruined_cyan"
+	if mats.has(slit_k):
+		B.box(slit_k, Vector3(0.0, h * 0.52, 0.0), Vector3(0.28 * sc, h * 0.72, 0.42 * sc), 0.0, false)
 
 
 static func _fallen_blocks(B: KBuild, sm: String, bm: String, seed: int, count: int, rad: float, sc: float) -> void:
 	for k in range(count):
 		var hk := KRand.hash_ints(seed, [k + 91])
-		var a := float(k) * (TAU / float(count)) + KRand.unit(hk) * 0.5
-		var r := rad + KRand.unit(KRand.mix32(hk + 1)) * 3.0 * sc
-		var sz := (1.1 + KRand.unit(KRand.mix32(hk + 2)) * 1.4) * sc
+		var a := float(k) * (TAU / maxf(1.0, float(count))) + KRand.unit(hk) * 0.5
+		var r := rad + KRand.unit(KRand.mix32(hk + 1)) * 2.5 * sc
+		var sz := (1.0 + KRand.unit(KRand.mix32(hk + 2)) * 1.3) * sc
 		var yaw2 := KRand.unit(KRand.mix32(hk + 3)) * TAU
-		B.push(Transform3D(Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, 0.35), Vector3(cos(a) * r, -0.15, sin(a) * r)))
+		B.push(Transform3D(Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, 0.35), Vector3(cos(a) * r, -0.18, sin(a) * r)))
 		B.box(sm, Vector3(0.0, sz * 0.35, 0.0), Vector3(sz * 1.4, sz * 0.8, sz), 0.0, true)
 		if k % 2 == 0:
 			B.box(bm, Vector3(0.0, sz * 0.76, 0.0), Vector3(sz * 0.9, 0.25 * sc, sz * 0.9), 0.0, false)
 		B.pop()
 
 
-# Hill Talei keeper precinct around revered intact Megaliths near Airuna
+# Hill Talei keeper precinct around revered capital Megalith sets (works for solo, twins, triplets, or rare circle)
 static func _keeper_precinct(B: KBuild, mats: Dictionary, sm: String, foot: float, r: float) -> void:
-	B.cone("flags", 0.0, 0.0, -foot, 0.2, r + 1.4, r + 1.1, 24, true, false, true)
-	B.shell("drystone", 0.0, 0.0, 0.15, 0.85, r + 1.1, r + 1.0, r + 0.5, r + 0.45, 24, PI * 0.5, 0.22, true, true)
-	# Offering altar slab & two flanking keeper stelae (geometry only; zero English)
-	B.box("tombrock", Vector3(0.0, 0.65, r + 2.2), Vector3(1.8, 0.9, 1.1), 0.0, true)
+	var fl := "flags" if mats.has("flags") else sm
+	var dr := "drystone" if mats.has("drystone") else sm
+	var tr := "tombrock" if mats.has("tombrock") else sm
+	var ash := "ashlar" if mats.has("ashlar") else sm
 	var cap_mat := "drystone_teal" if mats.has("drystone_teal") else sm
+	if r <= 12.0:
+		B.cone(fl, 0.0, 0.0, -foot, 0.16, r + 1.4, r + 1.0, 28, true, false, true)
+	else:
+		# For wide circles, build an annular flagstone walk around the perimeter rather than spanning the whole hill slope
+		B.shell(fl, 0.0, 0.0, -foot, 0.16, r + 1.8, r + 1.6, r - 2.2, r - 2.0, 32, 0.0, 0.0, true, false)
+	B.shell(dr, 0.0, 0.0, 0.12, 0.82, r + 1.0, r + 0.95, r + 0.45, r + 0.40, 28, PI * 0.5, 0.20, true, true)
+	B.box(tr, Vector3(0.0, 0.62, r + 2.0), Vector3(1.8, 0.9, 1.1), 0.0, true)
 	for sgn: float in [-1.0, 1.0]:
-		B.box("ashlar", Vector3(sgn * 2.4, 1.25, r + 1.6), Vector3(0.75, 2.2, 0.35), 0.0, true)
-		B.box(cap_mat, Vector3(sgn * 2.4, 2.25, r + 1.6), Vector3(0.82, 0.35, 0.40), 0.0, false)
+		B.box(ash, Vector3(sgn * 2.4, 1.25, r + 1.5), Vector3(0.75, 2.2, 0.35), 0.0, true)
+		B.box(cap_mat, Vector3(sgn * 2.4, 2.25, r + 1.5), Vector3(0.82, 0.35, 0.40), 0.0, false)

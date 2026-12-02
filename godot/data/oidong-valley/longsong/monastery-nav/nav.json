@@ -1,0 +1,146 @@
+{
+ "format": "krator-monastery-nav",
+ "frame": "the monastery case's own (page) frame: the regions are children of the case's node",
+ "from": "godot/tools/bake_monastery_nav.gd (oidong/ov_monastery.gd bake_nav)",
+ "ms": 61831,
+ "polygons": 201811,
+ "settings": {
+  "border": 1.0,
+  "cell": 0.1,
+  "cell_h": 0.1,
+  "climb": 0.4,
+  "height": 1.75,
+  "radius": 0.2,
+  "slope": 46.0,
+  "tile": 160.0,
+  "x0": -400.0,
+  "x1": 340.0,
+  "y0": -70.0,
+  "y1": 100.0,
+  "z0": -332.0,
+  "z1": 268.0
+ },
+ "tiles": [
+  {
+   "file": "tile_-0400_-0332.res",
+   "polygons": 1219,
+   "x": -400.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_-0400_-0172.res",
+   "polygons": 5519,
+   "x": -400.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_-0400_-0012.res",
+   "polygons": 18255,
+   "x": -400.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_-0400_+0148.res",
+   "polygons": 8777,
+   "x": -400.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_-0240_-0332.res",
+   "polygons": 8215,
+   "x": -240.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_-0240_-0172.res",
+   "polygons": 7248,
+   "x": -240.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_-0240_-0012.res",
+   "polygons": 16301,
+   "x": -240.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_-0240_+0148.res",
+   "polygons": 5426,
+   "x": -240.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_-0080_-0332.res",
+   "polygons": 4527,
+   "x": -80.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_-0080_-0172.res",
+   "polygons": 9947,
+   "x": -80.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_-0080_-0012.res",
+   "polygons": 21251,
+   "x": -80.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_-0080_+0148.res",
+   "polygons": 6034,
+   "x": -80.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0080_-0332.res",
+   "polygons": 8991,
+   "x": 80.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0080_-0172.res",
+   "polygons": 13371,
+   "x": 80.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0080_-0012.res",
+   "polygons": 10771,
+   "x": 80.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0080_+0148.res",
+   "polygons": 3923,
+   "x": 80.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0240_-0332.res",
+   "polygons": 998,
+   "x": 240.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0240_-0172.res",
+   "polygons": 9738,
+   "x": 240.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0240_-0012.res",
+   "polygons": 26904,
+   "x": 240.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0240_+0148.res",
+   "polygons": 14396,
+   "x": 240.0,
+   "z": 148.0
+  }
+ ],
+ "version": 1
+}

@@ -7,6 +7,9 @@ extends "res://guari.gd"
 
 const HtMaterials := preload("res://hill_talei/ht_materials.gd")
 const HtTown := preload("res://hill_talei/ht_town.gd")
+const HtFauna := preload("res://hill_talei/ht_fauna.gd")
+const HtHost := preload("res://hill_talei/ht_host.gd")
+const KMegalith := preload("res://krator/kmegalith.gd")
 
 const AIRUNA_DECK_M := 2150.0
 const AIRUNA_AXES := {"warmth": 0.42, "aridity": 0.52, "pressure": 0.76}
@@ -24,6 +27,10 @@ func _parse_cli_args() -> void:
 	super._parse_cli_args()
 	_want_ht_town = build_town and FileAccess.file_exists(_site_data_dir() + _site_laid_file())
 	build_town = false   # prevent GuariTown from loading in super._setup_world()
+
+
+func _settlement_polity_id() -> String:
+	return "airuna"
 
 
 func _site_px() -> Vector2:
@@ -72,19 +79,31 @@ func _setup_world() -> void:
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
+		hero_stations = KratorHeroStationRig.place_world_stations(town_root, "hill-talei", Callable(self, "height_at"))
+		metrics["hero_stations"] = hero_stations.size()
 		metrics["town_loaded"] = true
 		var ts: Dictionary = town.get("stats") as Dictionary
 		for k3: String in ts.keys():
 			stats["town_" + k3] = ts[k3]
 
 
+func _setup_hud() -> void:
+	host = HtHost.new()
+	host.name = "HtHost"
+	add_child(host)
+	host.setup(self)
+	host.set_chrome(not _cli_hide_ui)
+
+
 func _setup_fauna() -> void:
-	# Per kits/hill-talei/PLAN.md: no llamas in Hill Talei country (ponies, sheep, goats belong to A4).
-	fauna = null
+	# Hill Talei upland pasture fauna (sheep, goats, mountain ponies, ibex, cliff-sheep, crag eagles — zero llamas).
+	fauna = HtFauna.new()
+	fauna.call("build", self, ground, flora_root)
 
 
 func _process(dt: float) -> void:
 	super._process(dt)
+	KMegalith.update_lunar_phase(get_meta("town_mats", {}), sky)
 	for sp_v: Variant in get_tree().get_nodes_in_group("kspin"):
 		if sp_v is Node3D and sp_v.is_inside_tree():
 			var sp := sp_v as Node3D
@@ -98,13 +117,18 @@ func site_pois() -> Array:
 	var y0: float = y.call(0.0, 0.0)
 	var out: Array = [
 		{"label": "Morning over Airuna's valley town", "hour": 8.2, "eye": Vector3(-280.0, y.call(-280.0, -250.0) + 135.0, -250.0), "target": Vector3(0.0, y0 + 2.0, 0.0)},
-		{"label": "Autumn fairground, ox-hide sanctuary & North Ridge Megalith", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 8.0, -110.0)},
+		{"label": "Autumn fairground, ox-hide sanctuary & North Ridge Twins", "hour": 14.0, "eye": Vector3(-22.0, y.call(-22.0, 34.0) + 2.6, 34.0), "target": Vector3(16.0, y.call(0.0, -78.0) + 8.0, -110.0)},
 		{"label": "Painted pre-IE baserri lanes & stelae", "hour": 15.0, "eye": Vector3(-118.0, y.call(-118.0, -26.0) + 3.2, -26.0), "target": Vector3(-68.0, y.call(-68.0, -22.0) + 3.8, -22.0)},
-		{"label": "Revered North Ridge Oculus Gate & keeper shrine", "hour": 15.5, "eye": Vector3(14.0, y.call(14.0, -500.0) + 6.5, -500.0), "target": Vector3(32.3, y.call(32.3, -539.0) + 10.5, -539.0)},
-		{"label": "Faintly glowing Split-Blade Megalith at twilight", "hour": 19.2, "eye": Vector3(506.0, y.call(506.0, 126.0) + 6.0, 126.0), "target": Vector3(541.6, y.call(541.6, 142.5) + 9.5, 142.5)},
+		{"label": "The rare Hill Talei Megalith Stone Circle", "hour": 15.5, "eye": Vector3(-452.0, y.call(-452.0, -158.0) + 12.0, -158.0), "target": Vector3(-486.4, y.call(-486.4, -183.8) + 6.5, -183.8)},
+		{"label": "Identical Triplet Megaliths glowing amber at twilight", "hour": 19.1, "eye": Vector3(776.0, y.call(776.0, 196.0) + 9.0, 196.0), "target": Vector3(812.3, y.call(812.3, 213.8) + 8.5, 213.8)},
 		{"label": "Shattered & toppled countryside Megaliths", "hour": 11.0, "eye": Vector3(-1566.0, y.call(-1566.0, 444.0) + 7.5, 444.0), "target": Vector3(-1542.0, y.call(-1542.0, 462.9) + 2.0, 462.9)},
 		{"label": "Burdinola waterwheel forges below town", "hour": 16.0, "eye": Vector3(322.0, y.call(322.0, 236.0) + 14.0, 236.0), "target": Vector3(382.0, y.call(382.0, 190.0) + 2.5, 190.0)},
+		{"label": "Airuna Txalaparta and Burdinola Hero Stations", "hour": 12.6, "eye": Vector3(2.0, y.call(2.0, 14.0) + 5.2, 14.0), "target": Vector3(-16.0, y.call(-16.0, 14.0) + 1.4, 14.0)},
 	]
+	var flocks: Array = get_meta("ht_flocks", []) as Array
+	if not flocks.is_empty():
+		var fp: Vector2 = flocks[0] as Vector2
+		out.append({"label": "Ausari Valley Pasture Flocks and Ponies", "hour": 10.2, "eye": Vector3(fp.x + 28.0, y.call(fp.x + 28.0, fp.y + 24.0) + 6.5, fp.y + 24.0), "target": Vector3(fp.x, y.call(fp.x, fp.y) + 1.2, fp.y)})
 	var lip_x := -6000.0
 	while lip_x > -34000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 400.0:
 		lip_x -= 200.0

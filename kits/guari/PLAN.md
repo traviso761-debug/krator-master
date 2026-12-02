@@ -27,8 +27,8 @@ Nothing about them is in `LORE.md`. What there is comes from the Gemini-era prop
   Viejo (`CONTINENTAL-SCOPE.md:60`). Body: `core/charactermodels/data/peoples.json` `tiguantin` (barrel-chested, wind-bronzed).
 - **Land** (scale model 5.1, read 2026-11-30): about 26,000 km², median 3,560 m, Dsb / Dfb / BSk in equal thirds, ~345 mm a
   year, mean +7 C. The towns stand near 3,500 m; the windward western edge is cloud forest (Cfa, to 4,000 mm).
-- **People**: ~54,000 in 6 towns and ~106 hamlets (PGT:132). Seats, 5.1 px: **Guari** 1095,911 (8,400), **Qoripata** 1097,919
-  (2,100), **Umapampa** 1104,828 (1,100 and 12 seasonal camps), **Kallpamarca** 1097,832 (2,800), **Chakipunku** 1170,867 (the
+- **People**: ~57,400 in 6 towns and ~106 hamlets (PGT:132, plus Umapampa's religious-center draw). Seats, 5.1 px: **Guari** 1095,911 (8,400), **Qoripata** 1097,919
+  (2,100), **Umapampa** 1104,828 (4,500 — grown beyond puna carrying capacity by its sanctuary draw — and 12 seasonal camps), **Kallpamarca** 1097,832 (2,800), **Chakipunku** 1170,867 (the
   salt-fair oasis, 1,300), **Tiguantin Viejo** (1,200; moved, section 7). Only Guari is a pin on the scale model.
 - **Standing**: tributary to Iziz through the prefect at **Talia** (1073,939), no garrison: wormwick, cloaks and sulfur paid up,
   salt guaranteed down. The History Monks hold licensed digs at the buried First Monastery. The Dasri hold an autumn salt fair at
@@ -135,7 +135,7 @@ seating; the smithy's furnace, anvil-stone and blowpipes; the gourd-burner's ben
 | **Guari** | 1095,911 | 8,400 | the capital: the great painted platform and its plaza (duels, the Double Dark), the Four Benches' halls, the Izani tollhouse, terraces and canals round it |
 | **Qoripata** | 1097,919 | 2,100 | Guari's silver town: the blowpipe smelters, the smiths' quarter |
 | **Kallpamarca** | 1097,832 | 2,800 | the northern bench's seat; the road to the Apu's Pasture |
-| **Umapampa** | 1104,828 | 1,100 | the herders' town on the high puna, and the expeditions' muster |
+| **Umapampa** | 1104,828 | 4,500 | the sanctuary and herders' town on the high puna (`settlements/umapampa/PLAN.md`), grown well past bare puna carrying capacity by the draw of its **moon-aligned Megalith stone circle** and **Jimjamite Quarter** as the **regional center of the astrology-cult for the Iziz + Eastern Desert sphere**; celebrates **Double Bright** (*Iru-Veḷi* / *Iskay K'anchay*) every 91 days and **Rust & Cinder's `251`-day close approach** (*Cinder-Split*) instead of Guari's grim Double Dark |
 | **Chakipunku** | 1170,867 | 1,300 | the oasis salt-fair town on the eastern fall (the Dasri fair) |
 | **Tiguantin Viejo** | **~1093,860** (moved) | 1,200 | **the cloud-forest town over the buried First Monastery**: the terraces, the skylight into `tube_lesser_06`, the History Monks' licensed dig. 2,680 m, Cfa, ~4,000 mm (it was pinned at 1138,858, 4,616 m tundra) |
 | **The white-clay pits** | ~1139,858 | seasonal | the Apu's kaolin field on the Throne's shoulder (the old Viejo pin) |

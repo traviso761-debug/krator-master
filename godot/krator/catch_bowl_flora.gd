@@ -126,10 +126,18 @@ const SPECIES := {
 		"bcol": Color.WHITE, "lcol": Color(0.76, 0.82, 0.62), "arch": "puya"},
 	"alpine_poppy": {"tier": "under", "h": [0.35, 0.75], "cr": [0.45, 0.95], "bark": "", "leaf": "leaf_goldpoppy.webp",
 		"bcol": Color.WHITE, "lcol": Color(0.96, 0.92, 0.82), "arch": "tuft"},
-	# --- Zone G: Highland Puna Resinous Shrubland (Guari G1 `tola`, Parastrephia / Baccharis) ---
+	# --- Zone G: Highland Puna Resinous Shrubland (Guari G1 `puna_tola`, Parastrephia / Baccharis) ---
 	"puna_tola": {"tier": "under", "h": [0.45, 1.10], "cr": [0.65, 1.45], "bark": "bark_desert.webp", "leaf": "leaf_tamarisk.webp",
 		"bcol": Color(0.46, 0.40, 0.32), "lcol": Color(0.52, 0.60, 0.36), "arch": "puna_tola"},
+
+	# --- The puna (godot/guari/gu_puna.gd) ---
+	# TOLA (Parastrephia lepidophylla, Baccharis tola): the resinous puna shrub, a knee-to-waist dome of fine dark-olive scale
+	# leaves on many woody stems from one root crown; three LODs (TOLA_LODS: near, mid, far), chosen by the host by distance
+	"tola": {"tier": "under", "h": [0.45, 1.15], "cr": [0.60, 1.35], "bark": "bark_desert.webp", "leaf": "leaf_needle.webp",
+		"bcol": Color(0.44, 0.37, 0.30), "lcol": Color(0.68, 0.68, 0.40), "arch": "tola"},
 }
+## the tola's levels of detail: [tag, bucket suffix the host pushes to, near edge (m), far edge (m)]
+const TOLA_LODS := [["u", 0.0, 45.0], ["m", 45.0, 120.0], ["f", 120.0, 260.0]]
 
 var host: Node3D
 var cam: Camera3D
@@ -990,6 +998,19 @@ func _build_prototypes() -> void:
 		var l_col: Color = sp["lcol"]
 		var arch := String(sp["arch"])
 
+		if arch == "tola":
+			# three meshes, one bucket pair each; the host tags each plant by its distance (gu_puna.gd)
+			var tb := _make_bark_mat(b_fn, b_col, 0.012)
+			var tl := _make_leaf_mat(l_fn, l_col, 0.026)
+			for li: int in TOLA_LODS.size():
+				var tp := _build_arch_meshes(arch, li == 0, sp_key.hash(), li)
+				var tag := String((TOLA_LODS[li] as Array)[0])
+				if tp[0] != null:
+					_register_bucket(sp_key + "_" + tag + "_bark", tp[0], tb, 0.0, 260.0, li == 0)
+				if tp[1] != null:
+					_register_bucket(sp_key + "_" + tag + "_leaf", tp[1], tl, 0.0, 260.0, li < 2)
+			continue
+
 		if sp_key == "gills_candle":
 			var crust_mat := _make_bark_mat(b_fn, b_col, 0.0)
 			var flame_mat := ShaderMaterial.new()
@@ -1288,7 +1309,7 @@ static func _add_tinted_dome(
 
 
 # Master species architecture builder -> returns `[bark_mesh, leaf_mesh]`
-static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int) -> Array:
+static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int, lod := 0) -> Array:
 	var stb := SurfaceTool.new()
 	stb.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stl := SurfaceTool.new()
@@ -1588,6 +1609,38 @@ static func _build_arch_meshes(arch: String, is_hero: bool, seed_val: int) -> Ar
 		has_b = true; has_l = false
 		var sprof := [Vector2(0.48, -0.06), Vector2(0.42, 0.18), Vector2(0.26, 0.72), Vector2(0.19, 0.98), Vector2(0.10, 0.84), Vector2(0.0, 0.75)]
 		_add_lathe_dome(stb, Vector3.ZERO, sprof, 11, 1.02)
+
+	elif arch == "tola":
+		# TOLA: many woody stems from one crown, up and out to an inner dome, and on them a dense dome of fine scale-leaf
+		# sprays down to the ground (the shrub's skirt); lod 0 near (9 stems, 30 sprays), 1 mid (5, 14), 2 far (no wood, 7)
+		var ns: int = [9, 5, 0][lod]
+		var nsp: int = [30, 14, 7][lod]
+		has_b = ns > 0; has_l = true
+		for s_i: int in ns:
+			var sa := float(s_i) * golden + 0.4
+			var rr := 0.26 + 0.12 * fmod(float(s_i) * 0.618, 1.0)
+			var top := Vector3(cos(sa) * rr, 0.48 + 0.30 * fmod(float(s_i) * 0.382 + 0.2, 1.0), sin(sa) * rr)
+			var base := Vector3(cos(sa) * 0.035, -0.04, sin(sa) * 0.035)
+			_add_limb(stb, base, top, 0.026 if lod == 0 else 0.032, 0.007, 5 if lod == 0 else 4, 3 if lod == 0 else 2,
+				Vector3(cos(sa) * 0.06, 0.02, sin(sa) * 0.06), 1.0, 0.35, float(s_i) * 0.31, 0.0, 0.62)
+			if lod == 0:
+				# a side twig off each stem's upper third
+				var mid := base.lerp(top, 0.55)
+				var tw := mid + Vector3(cos(sa + 0.9) * 0.14, 0.12, sin(sa + 0.9) * 0.14)
+				_add_limb(stb, mid, tw, 0.012, 0.005, 4, 2, Vector3(0, 0.02, 0), 0.6, 0.25, float(s_i) * 0.17, 0.0, 0.7)
+		var cw: float = [0.26, 0.36, 0.52][lod]
+		var ch: float = [0.24, 0.32, 0.46][lod]
+		var nc: int = [3, 3, 2][lod]
+		for k: int in nsp:
+			# a golden spiral over the dome (y = 0.92 at the crown, the skirt at 0.1), each spray standing out from it
+			var f := (float(k) + 0.5) / float(nsp)
+			var yy := lerpf(0.88, 0.10, pow(f, 0.85))
+			var rr2 := 0.47 * sqrt(clampf(1.0 - pow((yy - 0.02) / 0.92, 2.0), 0.05, 1.0))
+			var ka := float(k) * golden + 0.17 * float(seed_val % 7)
+			var outw := Vector3(cos(ka) * rr2, yy, sin(ka) * rr2)
+			var nrm := Vector3(cos(ka) * rr2 / 0.47, maxf(0.25, yy * 1.1), sin(ka) * rr2 / 0.47).normalized()
+			var piv := outw * 0.78
+			_add_leaf_spray(stl, piv, nrm, cw, ch, nc, 0.7, 0.05 + 0.15 * (1.0 - yy), seed_val + k * 7)
 
 	elif arch == "cushion":
 		# Hemispherical Alpine / Cinder / Shear Cushion Dome

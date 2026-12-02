@@ -118,6 +118,9 @@ func _check_ground() -> void:
 	var clim: Dictionary = meta.get("climate", {})
 	ok("the climate is the wet face's (%.0f mm, %.1f C)" % [float(clim.get("rain_mm", 0.0)), float(clim.get("tm", 0.0))], float(clim.get("rain_mm", 0.0)) > 2500.0)
 	ok("V2 terraced town is laid and drawn (loaded=%s)" % str(m.get("town_loaded", false)), bool(m.get("town_loaded", false)))
+	var tv_host: Variant = scene.get("host")
+	var tv_title := str(tv_host.get("map_title")) if tv_host != null else ""
+	ok("Tiguantin Viejo dedicated host mounted (%s)" % tv_title, tv_host != null and tv_title.find("TIGUANTIN VIEJO") >= 0)
 	var town: RefCounted = scene.get("town")
 	if town != null:
 		var ts: Dictionary = town.get("stats")
@@ -130,11 +133,11 @@ func _check_ground() -> void:
 	ok("gully stream water ribbon built (ribbons=%d)" % int(st_d.get("water_ribbons", 0)), int(st_d.get("water_ribbons", 0)) >= 1)
 	var arch: Node3D = scene.get("archive")
 	var ast: Dictionary = arch.get("stats") if arch != null else {}
-	ok("V3/V4 KCavern & Station 7 ruins built (chunks=%d, tris=%d, shapes=%d, cells=%d, racks=%d, winches=%d, lanterns=%d, cisterns=%d)" % [
+	ok("V3/V4 KCavern & Station 7 ruins built (chunks=%d, tris=%d, shapes=%d, cells=%d, racks=%d, winches=%d, lanterns=%d, cisterns=%d, megaliths=%d)" % [
 		int(ast.get("chunks", 0)), int(ast.get("tris", 0)), int(ast.get("shapes", 0)),
 		int(ast.get("cells", 0)), int(ast.get("racks", 0)), int(ast.get("winches", 0)),
-		int(ast.get("lanterns", 0)), int(ast.get("cisterns", 0))],
-		bool(ast.get("built", false)) and int(ast.get("chunks", 0)) >= 50 and int(ast.get("tris", 0)) >= 20000 and int(ast.get("shapes", 0)) >= 40 and int(ast.get("cells", 0)) >= 5 and int(ast.get("racks", 0)) >= 6 and int(ast.get("winches", 0)) == 3 and int(ast.get("lanterns", 0)) >= 10 and int(ast.get("cisterns", 0)) >= 4)
+		int(ast.get("lanterns", 0)), int(ast.get("cisterns", 0)), int(ast.get("megaliths", 0))],
+		bool(ast.get("built", false)) and int(ast.get("chunks", 0)) >= 50 and int(ast.get("tris", 0)) >= 20000 and int(ast.get("shapes", 0)) >= 40 and int(ast.get("cells", 0)) >= 5 and int(ast.get("racks", 0)) >= 6 and int(ast.get("winches", 0)) == 3 and int(ast.get("lanterns", 0)) >= 10 and int(ast.get("cisterns", 0)) >= 4 and int(ast.get("megaliths", 0)) >= 5)
 	var trimesh_n := _count_trimesh(scene.get("world_root"))
 	ok("100%% volumetric colliders under world root (0 ConcavePolygonShape3D, found %d)" % trimesh_n, trimesh_n == 0)
 

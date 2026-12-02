@@ -13,7 +13,9 @@ const GuMaterials := preload("res://guari/gu_materials.gd")
 const GuariHost := preload("res://guari/gu_host.gd")
 const CloudDeck := preload("res://krator/clouddeck.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
+const KratorHeroStationRig := preload("res://krator/hero_station_rig.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
+var hero_stations: Array = []
 
 ## the season's snow (--snow=lingering|winter|permanent|none): ground.json's lines from the model's temperatures (bake_ground.py)
 var snow_mode := "lingering"
@@ -30,6 +32,10 @@ var shot_hour := 13.0
 var deck: MeshInstance3D = null
 ## the town (G6a): built unless --no-town (the plateau kits' showcase stands its own pieces on the basin and sets it off)
 var build_town := true
+
+
+func _settlement_polity_id() -> String:
+	return "guari"
 
 
 func _parse_cli_args() -> void:
@@ -142,6 +148,13 @@ func _setup_world() -> void:
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	for k: String in ground.stats.keys():
 		stats[k] = ground.stats[k]
+	# THE CLOUDS' HEIGHT over this ground (walk.gd's rule): the presets' base is an altitude, and the plateau stands above it, so
+	# from here the sky had no cumulus at all; the base 1,650 m over the seat, the cirrus 7,200 m
+	if metrics["ground_loaded"] and sky != null and sky.preset is Dictionary and (sky.preset as Dictionary).get("clouds") is Dictionary:
+		var base_y: float = float((ground.get("meta") as Dictionary).get("datum_m", 0.0))
+		(sky.preset["clouds"] as Dictionary)["height"] = maxf(1800.0, base_y + 1650.0)
+		(sky.preset["clouds"] as Dictionary)["cirrusHeight"] = maxf(9000.0, base_y + 7200.0)
+		sky._update()
 	_setup_clouds()
 	# THE TOWN (G6a): the laid records, drawn chunk by chunk by the kit's builders; the puna's exclusion reads its zone
 	town = GuariTown.new()
@@ -153,6 +166,9 @@ func _setup_world() -> void:
 		metrics["town_mats_ms"] = Time.get_ticks_msec() - t1
 		town.call("build", town_root, mats, func(x: float, z: float) -> float: return height_at(x, z))
 		town.call("build_streets", town_root, repo_root, ground)
+		if str(get_script().resource_path).ends_with("/guari.gd"):
+			hero_stations = KratorHeroStationRig.place_world_stations(town_root, "guari", Callable(self, "height_at"))
+			metrics["hero_stations"] = hero_stations.size()
 		metrics["town_loaded"] = true
 		for k3: String in (town.get("stats") as Dictionary).keys():
 			stats["town_" + k3] = (town.get("stats") as Dictionary)[k3]
@@ -359,8 +375,23 @@ func site_pois() -> Array:
 		var hx := hc.x + 22.0
 		var hz := hc.y + 16.0
 		out.append({"label": "The Guari's llamas on the bofedal (walk)", "walk": true, "walk_pos": Vector3(hx, 0, hz), "yaw_deg": rad_to_deg(atan2(-(hc.x - hx), -(hc.y - hz))), "pitch_deg": -4.0})
-	# the summit's cairn and its condors, and over the blocks west to the cloud sea under the escarpment
-	out.append({"label": "The cairn and the condors on the summit crag", "eye": Vector3(top.x - 18.0, top.y + 4.0, top.z + 14.0), "target": Vector3(top.x + 4.0, top.y + 1.0, top.z)})
+	# the condors on the summit crag, and over the blocks west to the cloud sea under the escarpment
+	out.append({"label": "The condors on the summit crag", "eye": Vector3(top.x - 18.0, top.y + 4.0, top.z + 14.0), "target": Vector3(top.x + 4.0, top.y + 1.0, top.z)})
+	# the apacheta nearest the seat, from down its trail (the cairn against the sky on the crest)
+	if apachetas != null and not (apachetas.get("cairns") as Array).is_empty():
+		var near_c: Dictionary = (apachetas.get("cairns") as Array)[0]
+		for C_v: Variant in (apachetas.get("cairns") as Array):
+			if Vector2((C_v as Dictionary)["pos"].x, (C_v as Dictionary)["pos"].z).length() < Vector2(near_c["pos"].x, near_c["pos"].z).length():
+				near_c = C_v
+		var cp: Vector3 = near_c["pos"]
+		var hd := float(near_c["heading"])
+		var ex := cp.x - sin(hd) * 7.0 - cos(hd) * 1.0
+		var ez := cp.z - cos(hd) * 7.0 + sin(hd) * 1.0
+		out.append({"label": "An apacheta on the trail's crest", "eye": Vector3(ex, height_at(ex, ez) + 2.2, ez), "target": Vector3(cp.x, cp.y + 0.5, cp.z)})
+	# the vicunas: from 40 m off the nearest band
+	if fauna != null and not (fauna.get_meta("vicuna_bands", []) as Array).is_empty():
+		var vb: Vector2 = (fauna.get_meta("vicuna_bands") as Array)[0]
+		out.append({"label": "Vicunas on the open puna (walk)", "walk": true, "walk_pos": Vector3(vb.x + 32.0, 0, vb.y + 24.0), "yaw_deg": rad_to_deg(atan2(32.0, 24.0)), "pitch_deg": -3.0})
 	# the cloud sea from the escarpment's lip: the first point west of the seat where the ground is within 500 m of the deck
 	var lip_x := -9000.0
 	while lip_x > -38000.0 and y.call(lip_x, 0.0) > cloud_deck_m + 500.0:
@@ -445,15 +476,17 @@ func site_pois() -> Array:
 ##                   its plumes and underfoot, wind-animated by the Atmos autoload, streamed round the camera
 ##   the landforms   krator/biome_testbed_landforms.gd on the same sampler, breccia kind: the megabreccia's crags, the cliff
 ##                   buttresses and ribs, the talus at the slopes' toes (re-centred when the camera has gone 1.5 km)
-##   the animals     guari/gu_fauna.gd: the Guari's llama herds on the bofedales, flamingos on the lagunas, viscachas, condors
+##   the animals     guari/gu_fauna.gd: the Guari's llama herds on the bofedales, wild vicuna bands, flamingos on the lagunas,
+##                   viscachas, condors and a puma, rigged at run time (krator/fauna_autorig.gd) and living round the eye
 ##   the weather     krator/weather_fx.gd (the rain and the lightning of the Atmos weather, which the cells drive) and the snow
 ##                   (Skywatch's alpine snow emitter, its rate the cells' snow at the eye)
 ##   the air         krator/kair.gd (the air's layers: the mist, the fog, the wet) and krator/look.gd (the light rig by tier)
-##   the cairn       a trailside cairn (krator/trailside_setpieces.gd) on the summit crag above the basin, where the Guari would
-##                   raise an apacheta (the kit has no apacheta yet: the Frontier's cairn stands for it)
+##   the trails      guari/gu_apacheta.gd: the trails out of the seat (settlements/guari/tools/bake_trails.py) and an apacheta,
+##                   the travellers' cairn, wherever one tops a crest
 ## --no-life leaves all of it out (the ground alone)
 const PunaSampler := preload("res://guari/gu_sampler.gd")
 const GuariFauna := preload("res://guari/gu_fauna.gd")
+const GuariApacheta := preload("res://guari/gu_apacheta.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const TestbedLandforms := preload("res://krator/biome_testbed_landforms.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -466,7 +499,7 @@ var weather_fx: Node3D = null
 var snow_fx: GPUParticles3D = null
 var air: Node = null
 var look: Dictionary = {}
-var setpieces: Node3D = null
+var apachetas: Node3D = null
 var _lf_centre := Vector3.ZERO
 
 
@@ -491,14 +524,14 @@ func _setup_life() -> void:
 	var t2 := Time.get_ticks_msec()
 	_setup_fauna()
 	metrics["fauna_ms"] = Time.get_ticks_msec() - t2
-	# the cairn on the summit crag
-	setpieces = KratorTrailsideSetpieces.new()
-	setpieces.name = "Cairns"
-	world_root.add_child(setpieces)
-	var top := summit_near(0.0, 0.0, 4000.0)
-	var p := Vector3(top.x + 6.0, height_at(top.x + 6.0, top.z), top.z)
-	var n := Vector3(height_at(p.x - 1.0, p.z) - height_at(p.x + 1.0, p.z), 2.0, height_at(p.x, p.z - 1.0) - height_at(p.x, p.z + 1.0)).normalized()
-	setpieces.call("place_setpiece", "Frontier_RangersLastCairnAndSillStones", p, atan2(-top.x, -top.z), n)
+	# the trails out of the seat and the apachetas on their crests (Guari only; child scenes supply their own roads/cairns)
+	if str(get_script().resource_path).ends_with("/guari.gd"):
+		var t3 := Time.get_ticks_msec()
+		apachetas = GuariApacheta.new()
+		apachetas.name = "Trails"
+		world_root.add_child(apachetas)
+		apachetas.call("build", self, ground)
+		metrics["apacheta_ms"] = Time.get_ticks_msec() - t3
 	# the weather's rain and lightning, and the snow
 	weather_fx = WeatherFx.new()
 	weather_fx.name = "WeatherFx"
@@ -558,6 +591,8 @@ func _process(dt: float) -> void:
 	var cp := cam.global_position
 	if fauna != null:
 		fauna.call("poll")
+		if fauna.has_method("update"):
+			fauna.call("update", cp, dt)
 	# a --shot-pois batch held until the animals stand (their pack loads on a worker)
 	if _pois_held and (fauna == null or bool(fauna.get("ready"))):
 		_pois_held = false

@@ -80,6 +80,9 @@ var _underwater_fx: Node = null
 var _interact_hud: CanvasLayer = null
 var sim_crowd: Node3D = null
 var sim_layer: Node3D = null
+var polities: KSimWorldPolities = null
+var governance: KSimGovernance = null
+var polity_hud: KSimPolityHud = null
 var _npc_talk: CanvasLayer = null
 var _last_sky_update_h: float = -999.0
 var _last_sky_update_d: float = -99999.0
@@ -88,6 +91,7 @@ var _cached_moon_rep: Dictionary = {}
 
 # Walker & Camera
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null
 var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var grass_sward_node: Node3D = null
@@ -233,11 +237,22 @@ var _cli_perf_s: float = 0.0               # --perf-after-load=<s>: once loaded,
 func _ready() -> void:
 	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	_parse_cli_args()
+	_setup_polity_governance()
 	if _wants_load_screen():
 		_load_staged()
 		return
 	for st: Array in LOAD_STEPS:
 		_load_step(str(st[0]))
+
+
+func _setup_polity_governance() -> void:
+	polities = KSimWorldPolities.build_canonical_world()
+	governance = polities.governances.get("skywatch") as KSimGovernance
+	polities.step_world_day(1)
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "PolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(polities, "skywatch", not _cli_hide_ui)
 
 
 ## a loading screen when the player came here (this is the tree's own scene, on a real screen), not for a test or a
@@ -617,6 +632,7 @@ func _setup_walker_and_camera() -> void:
 	walker.add_child(walker_mesh)
 	avatar_rig = KratorPlayerAvatarScript.attach_to_walker(walker, 0.0, walker_mesh)
 	add_child(walker)
+	hazard_world = KHazardWorld.attach(self, self)     # (its own records, or none yet: KHazard.record + hazard_world.hazards.add)
 	avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, walker_mesh)
 	walker.global_position = Vector3(0.0, 4.75, 86.0)
 
@@ -2426,6 +2442,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_set_first_person(not first_person)
 				KEY_G:
 					_drop_to_ground()
+				KEY_P:
+					if polity_hud != null:
+						polity_hud.toggle_panel()
 				KEY_T:
 					cycle_eyepiece(-1 if ke.shift_pressed else 1)
 				KEY_ESCAPE:
@@ -2944,7 +2963,13 @@ func _physics_process(dt: float) -> void:
 			if not walker.test_move(up_xf, horiz_move):
 				walker.global_position.y += step_h * 0.65
 
-	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
+	# the place's hazards, live for the walker (krator/hazard/khazard_world.gd): its statuses slow it, a moving one drags it
+	var hz_pull := Vector3.ZERO
+	if hazard_world != null:
+		var hzd := hazard_world.step(dt, walker.global_position)
+		spd *= float(hzd["speed"])
+		hz_pull = hzd["pull"]
+	walker.velocity = Vector3(wish.x * spd + hz_pull.x, _vel_y, wish.z * spd + hz_pull.z)
 	walker.move_and_slide()
 	walker_mesh.rotation.y = yaw
 	if avatar_rig != null:
