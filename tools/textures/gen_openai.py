@@ -40,7 +40,7 @@ import argparse, base64, datetime, glob, hashlib, json, os, re, sys, time, urlli
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAT = os.path.join(ROOT, 'core', 'materials')
-NEEDED = os.path.join(MAT, 'PROMPTS-NEEDED.md')
+NEEDED = os.environ.get('KRATOR_PROMPTS_NEEDED') or os.path.join(MAT, 'PROMPTS-NEEDED.md')   # the tests point it at a fixture
 ARCHIVED = os.path.join(MAT, 'PROMPTS-archived.md')
 BATCHES = os.path.join(ROOT, 'tools', 'textures', 'batches')
 API = 'https://api.openai.com/v1'

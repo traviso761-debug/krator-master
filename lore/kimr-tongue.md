@@ -151,7 +151,8 @@ and every dead person.
 2. **The taken names**, added one at a time, each the taken form of an animal (or a hero) whose virtue the person has claimed by a
    kill or a gift: *Krag Hemr* (Krag of the sabre-tooth's ferocity), *Ffern Helg* (Ffern of the elk's swiftness), *Darg Dwsgr Ddair*
    (Darg tusker-tough and wolf-true). A Kimr's name is a list of deeds: it grows through life, and a herald (section 6.24's Teller)
-   can read a stranger's life from it.
+   can read a stranger's life from it. Many Kimr prefer deeds that **alliterate** with the name, when they can choose: *Darg Dwsgr Ddair*, *Ffern Famth* (the taken form counts, so a
+   *Darg* hunts the tusker, *Twsgr* taken *Dwsgr*). The names module draws Kimr names that way where a beast allows (core/names, the `~` mark).
 3. **The hero's name**: the dead who are made heroes are called **Hirw** before the name, take the plural pronoun, and keep every
    taken name: *Hirw Krag Hawrog Dwsgr*. The oldest heroes have no small names at all, only the keepers' job titles (section 6.24,
    "The First Keepers"): *y Reinjr* (the Ranger), *y Wordn* (the Warden), *y Fed* (the Vet), *y Kawntr* (the Counter).

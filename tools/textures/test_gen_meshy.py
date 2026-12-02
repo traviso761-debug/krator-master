@@ -32,14 +32,18 @@ def main():
             assert '#ff00ff' in sp and 'no magenta, pink or purple' in sp and 'no grey or white background' in sp, pid
         assert '2048' not in sp, pid
     ok += 1
-    s = M.short_prompt(entries['stone.flag.basalt']['prompt'])
-    full = entries['stone.flag.basalt']['prompt']
+    # the rest reads a fixture prompt file, not the real list (which runs down as textures are delivered)
+    fix = os.path.join(HERE, 'test_prompts_fixture.md')
+    os.environ['KRATOR_PROMPTS_NEEDED'] = fix
+    entries = {e['id']: e for e in G.parse_prompts(open(fix, encoding='utf-8').read())[0]}
+    s = M.short_prompt(entries['test.flag.basalt']['prompt'])
+    full = entries['test.flag.basalt']['prompt']
     mat = full[full.index('Material:'):full.index('Keep colours')].strip()
     assert mat in s and s.startswith('Seamless tileable texture, square.') and s.endswith('so it can be tinted.'), s
     ok += 1
 
     out = tempfile.mkdtemp(prefix='gen-meshy-test-')
-    rc, txt = run('plan', '--ids', 'stone.flag.basalt,metal.brass.burnished,cyber.plate.loader', '--max', '2', '--out', out)
+    rc, txt = run('plan', '--ids', 'test.flag.basalt,test.brass.plate,test.steel.loader', '--max', '2', '--out', out)
     jobs = json.load(open(os.path.join(out, 'meshy-jobs.json'), encoding='utf-8'))
     assert rc == 0 and len(jobs) == 2 and 'over --max 2' in txt and '18 credits' in txt, txt
     assert all(j['chars'] <= 600 and j['model'] == 'gpt-image-2' for j in jobs)
@@ -47,17 +51,17 @@ def main():
 
     src = os.path.join(out, 'fake.png')
     open(src, 'wb').write(PNG)
-    rc, txt = run('fetch', '--file', 'stone.flag.basalt.png', '--task', 'task-123', '--url', pathlib.Path(src).as_uri(), '--out', out)
+    rc, txt = run('fetch', '--file', 'test.flag.basalt.png', '--task', 'task-123', '--url', pathlib.Path(src).as_uri(), '--out', out)
     assert rc == 0, txt
-    assert open(os.path.join(out, 'stone.flag.basalt.png'), 'rb').read() == PNG
+    assert open(os.path.join(out, 'test.flag.basalt.png'), 'rb').read() == PNG
     log = json.load(open(os.path.join(out, 'gen-log.json'), encoding='utf-8'))
     assert log[0]['task_id'] == 'task-123' and log[0]['provider'] == 'meshy'
     b = json.load(open(os.path.join(out, 'batch-surfaces.json'), encoding='utf-8'))
-    assert b[0]['record']['id'] == 'stone.flag.basalt' and b[0]['record']['_source']['prompt'] == full
+    assert b[0]['record']['id'] == 'test.flag.basalt' and b[0]['record']['_source']['prompt'] == full
     assert b[0]['record']['_source']['prompt_sent'] == jobs[0]['prompt'] and 'Meshy' in b[0]['record']['_source']['generator']
     ok += 1
 
-    rc, txt = run('plan', '--ids', 'stone.flag.basalt', '--out', out)
+    rc, txt = run('plan', '--ids', 'test.flag.basalt', '--out', out)
     assert 'already in the output folder' in txt, txt
     rc, txt = run('plan', '--ids', 'ground.brown_mud_02', '--out', out)
     assert rc != 0 and 'not in the prompt file' in txt, txt

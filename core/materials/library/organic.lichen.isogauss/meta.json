@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.925,
+    0.834
+   ],
+   "seam_before": [
+    1.473,
+    1.502
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.9,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.lichen.isogauss",
+  "metal": 0,
+  "roughness": 0.9,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "organic.lichen.isogauss.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8d74-72cb-a940-3a426503eea8), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: dark iron-black rock (#1e1f22) almost covered by crustose lichen colonies, each colony a set of tight concentric rings like a contour map or a cut agate, the rings alternating between gunmetal grey-black (#3a3d42, #4e5258) and rust-gold to ochre (#b07a2e, #c8963a), each ring 2 to 6 mm wide, the colonies 5 to 30 cm across, some round and some stretched into long ovals, neighbouring colonies meeting and their rings bending to run side by side in parallel stripes; the lichen surface finely cracked into tiny areoles, slightly raised, matte. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: iron-black rock (#1e1f22) almost covered by crustose lichen colonies of tight concentric rings like a contour map, alternating gunmetal grey-black (#3a3d42) and rust-gold ochre (#b07a2e), rings 2 to 6 mm, colonies 5 to 30 cm, round or long ovals, neighbours' rings bending into parallel stripes; finely cracked areoles, slightly raised, matte. Full colour.",
+  "sha1": "f37e9ac80fa9b011dc2e9b7a5fa939345de80ac3"
+ }
+}

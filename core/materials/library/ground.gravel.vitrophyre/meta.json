@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.89,
+    0.929
+   ],
+   "seam_before": [
+    1.474,
+    1.684
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.15,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.35,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.gravel.vitrophyre",
+  "metal": 0,
+  "roughness": 0.35,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.gravel.vitrophyre.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-84e7-77e1-9edc-57bea05ef232), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: loose talus of broken volcanic glass and basalt from the chilled margin of a dyke, packed edge to edge: angular shards and flat flakes of jet-black obsidian-like glass from fingernail to palm size, every piece bounded by sharp curved conchoidal fracture faces and thin translucent edges, mixed with duller blue-black fine-grained basalt chips (#2c3038, #343840) and a few rusty brick-red baked fragments (#7a3a2a) from the contact zone; fine dark grit and glass splinters filling the gaps, a faint grey dust in the hollows, no plants. The glass a deep black (#121316, #1c1e22) with a faint grey sheen on the fracture faces, not glossy white highlights. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: loose talus packed edge to edge: angular shards and flakes of jet-black volcanic glass (#121316), fingernail to palm size, sharp conchoidal faces, thin translucent edges, faint grey sheen, no white highlights; duller blue-black basalt chips (#2c3038), a few brick-red baked bits (#7a3a2a); dark grit in gaps, grey dust in hollows, no plants. Full colour.",
+  "sha1": "499f55aa845b56bc2c11fce1a4112239d5bdfb07"
+ }
+}

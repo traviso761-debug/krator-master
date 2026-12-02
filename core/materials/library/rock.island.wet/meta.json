@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.762,
+    1.364
+   ],
+   "seam_before": [
+    1.361,
+    1.004
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.1,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.5,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "rock",
+  "id": "rock.island.wet",
+  "metal": 0,
+  "roughness": 0.5,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "rock.island.wet.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-629c-72db-91f3-54a441a5d359), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on cliff face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a permanently wet mountain cliff of two rocks in horizontal layers: dark, fine-grained basalt broken into rough blocky columns and angular joints, and between its beds thinner bands of fine bedded sandstone with thin parallel laminations; thin films of running water darkening long vertical streaks down the face, a faint pale mineral crust where the water has dried at the streaks' edges, and small cushions of moss and tiny ferns packed into every horizontal joint and ledge. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on cliff face filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: permanently wet mountain cliff in horizontal layers: dark fine basalt in rough blocky columns and angular joints, with thinner bands of finely laminated sandstone between; running water films darkening long vertical streaks, faint pale mineral crust at the streak edges, small moss cushions and tiny ferns in every horizontal joint and ledge. Muted, even colour so it can be tinted.",
+  "sha1": "7424ac47651828f2261217bccc14cfe93b8746f1"
+ }
+}

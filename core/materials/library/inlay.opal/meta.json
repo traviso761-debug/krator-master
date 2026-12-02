@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1017,
+    1017
+   ],
+   "seam_after": [
+    0.829,
+    0.763
+   ],
+   "seam_before": [
+    1.244,
+    1.429
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.15,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.25,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "inlay",
+  "id": "inlay.opal",
+  "metal": 0,
+  "roughness": 0.25,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "inlay.opal.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-649a-7341-8375-b30b51d0787f), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a dense inlay of polished precious opal set in dark grey-black slate, the opal pieces cut as small irregular flat tesserae 1 to 4 cm across fitted closely in a loose geometric lattice of interlocking stars and hexagons, each piece showing opal's play of colour as patches of vivid green, blue, violet and flame orange within a milky white or deep blue-black body, the colours different from piece to piece, thin dark mortar lines between pieces, a few pieces of pale common opal (potch) among them, no gold, no glare.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on wall panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: dense inlay of polished precious opal in dark grey-black slate: irregular flat tesserae 1 to 4 cm, close-fitted in a loose lattice of interlocking stars and hexagons, each with opal's play of colour, vivid green, blue, violet and flame orange patches in a milky white or blue-black body, varying piece to piece; thin dark mortar lines, a few pale common opal pieces, no gold, no glare.",
+  "sha1": "7768aadd366c1b908b17d2b22872f49d6887bce2"
+ }
+}

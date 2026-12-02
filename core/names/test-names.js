@@ -58,6 +58,16 @@ T.ok('no Yusar name holds a command word whole', said.every(n => n.toLowerCase()
 const EX = require('./export.js').build(), cur = f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8'); } catch (e) { return ''; } };
 T.ok('names.json and golden-names.json are current (node core/names/export.js)', cur('names.json') === EX.names + '\n' && cur('golden-names.json') === EX.golden + '\n');
 T.neg('a harmony part follows the vowels before it', w => KNAMES.vclass(w, KNAMES.CULTURES.borunsa) === 'f', 'Vulf', 'Lizirt');
+/* the ~ mark: a part that alliterates with the name's first part when the list has one (the Kimr's deeds), any part when not */
+KNAMES.def({ id: 'test-allit', gendered: false, mutate: { t: 'd', k: 'g' },
+  lists: { small: [['Dorn', ''], ['Gal', ''], ['Wyn', '']], beast: [['Tor', ''], ['Kel', ''], ['Ner', ''], ['Sal', ''], ['Mor', '']] }, patterns: [{ p: 'small' }] });
+const allits = p => { KNAMES.CULTURES['test-allit'].patterns = [{ p }]; const bad = [];
+  for (let i = 0; i < 60; i++) { const n = KNAMES.person('test-allit', 1, 'a' + i).name.split(' ');
+    if (n[0] !== 'Wyn' && n[1].charAt(0) !== n[0].charAt(0)) bad.push(n.join(' '));
+    if (n.length !== 2 || n[1].charAt(0) === '?') bad.push('broken: ' + n.join(' ')); }
+  return !bad.length; };
+T.neg('a ~ part alliterates when the list allows (Dorn Dor, Gal Gel) and falls back when it cannot (Wyn)', allits, 'small beast:mutate', 'small ~beast:mutate');
+delete KNAMES.CULTURES['test-allit'];
 
 const LABEL = {
   izani: 'The Empire of Iziz', republic: 'The Iron Republic', freeclans: 'The Free Clans of Ardent', chichani: 'The Chichani of Voth',

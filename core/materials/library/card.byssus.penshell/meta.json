@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.byssus.penshell",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.byssus.penshell.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-9594-7772-a4c7-0e1124e55ac7), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate giant fan-mussel (pen shell) shells arranged in a 3 x 3 grid, each whole and upright in its own cell with a clear margin all round, seen side-on: a long narrow triangular shell standing on its point, the broad rounded-off end at the top, its thin horn-like valves marked with fine radiating ribs, rows of small scale-like fluted spines along the ribs near the top edge, faint growth lines across, the upper edge slightly translucent; from the narrow buried point at the bottom of each shell a tuft of fine silky byssus threads spreads downward and outward like a combed beard of glossy hair. Shells and threads in one family of pale warm horn and straw tones, the threads a little lighter and silkier than the shell. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat sheet of cut-outs, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine pen shells, 3x3 grid, each whole and upright in its own cell with a clear margin, side-on: long narrow triangular shell on its point, thin horny valves with radiating ribs, small fluted spines near the rounded top; from the point a tuft of silky byssus fans down in a glossy beard. Pale horn and straw, threads lighter. Muted, even colour so it can be tinted. No text.",
+  "sha1": "00cb4e84bc3143c6421f5daf324d4f9aa016531c"
+ }
+}

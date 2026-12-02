@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.169,
+    0.935
+   ],
+   "seam_before": [
+    1.491,
+    1.337
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.scour.cyanomat",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "organic.scour.cyanomat.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-6d58-73a5-887d-639f09fc35c0), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: pale rose-grey granite (#c8aca2) streaked with the dark crust of cyanobacteria that grow where rainwater runs down bare rock: long parallel streaks and shallow runnels running from the top edge to the bottom edge, 3 to 20 cm wide, covering most of the frame, a dense velvety slate-black to olive-black crust (#1e2024, #2c2e30, #3a3a30) that is darkest along each runnel's centre and feathers out into speckles at its edges, finely blistered and cracked where it has dried, a few curled flakes lifting, narrow strips of clean pale granite showing between the streaks. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: pale rose-grey granite (#c8aca2) streaked with dark cyanobacteria crust: long parallel streaks and runnels top edge to bottom, 3 to 20 cm wide, covering most of the frame, velvety slate-black to olive-black (#1e2024, #3a3a30), darkest at each centre, speckled at edges, blistered and cracked, a few curled flakes; clean granite strips between. Full colour.",
+  "sha1": "1f1e685c744c81eefebe40a8569deecf658e2603"
+ }
+}
