@@ -110,13 +110,19 @@ const walkLine = (Q, t, inside) => { const st = t.st, n = st.length, e = (a, b) 
   for (let i = 0; i < pts.length - 1; i++) { const A = pts[i], B = pts[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
     for (let s = 0; s < L; s += 2) { const x = A[0] + (B[0] - A[0]) * s / L, z = A[1] + (B[1] - A[1]) * s / L, gy = ground(x, z), w = WTUBES.walk(Q, x, z, feet, gy, from);
       if (!w) { blocked++; continue; } jump = Math.max(jump, Math.abs(w.y - feet)); if (w.kind === 'tube') tube++; if (kinds.slice(-1) !== w.kind[0]) kinds += w.kind[0]; feet = w.y; last = gy; from = [x, z]; } }
-  return { blocked, jump, tube, kinds, end: feet - last, feet }; };
+  return { blocked, jump, tube, kinds, end: feet - last, feet, at: from }; };
 { const w = walkLine(P, T1);
   T.ok('the walker goes in at the west portal, along the floor, and out at the east', w.blocked === 0 && w.kinds === 'gtg' && Math.abs(w.end) < 1e-9 && w.tube > 1000 && w.jump < 2.5,
     JSON.stringify(w)); }
-{ const w = walkLine(P, T3, true), hy = T1.st[T1.halls[0].i][2];
-  T.ok('the walker goes in at the branch portal and along it onto the hall\'s floor', w.blocked === 0 && w.kinds === 'gt' && w.tube > 50 && w.jump < 2.5 && Math.abs(w.feet - hy) < .75,
-    JSON.stringify(w) + ', the hall floor ' + hy); }
+{ const w = walkLine(P, T3, true), hy = T1.st[T1.halls[0].i][2], F = WTUBES.walkFloor(P, w.at[0], w.at[1]), hd = F ? F.y : NaN;
+  /* in a hall the walker stands on the floor KCAVERN draws (the owner, 2026-12-01): the void's lower face there, which the
+     tubes' smooth join sags under the plan's flat floor */
+  const face = F && WTUBES.voidAt(P, w.at[0], hd + .05, w.at[1]) < 0 && WTUBES.voidAt(P, w.at[0], hd - .05, w.at[1]) > 0;
+  T.ok('the walker goes in at the branch portal and along it onto the hall\'s floor as drawn', w.blocked === 0 && w.kinds === 'gt' && w.tube > 50 && w.jump < 2.5 && Math.abs(w.feet - hd) < .75 && face && Math.abs(hd - hy) < 4,
+    JSON.stringify(w) + ', the hall floor drawn ' + hd + ' (the plan\'s ' + hy + ', the void\'s face there: ' + face + ')'); }
+T.neg('a hall\'s walked floor is the drawn one, not the plan\'s flat floor', f => { const at = T1.st[T1.halls[0].i], y = f(at[0], at[1]);
+  return WTUBES.voidAt(P, at[0], y + .05, at[1]) < 0 && WTUBES.voidAt(P, at[0], y - .05, at[1]) > 0; },
+  (x, z) => WTUBES.floorAt(P, x, z).y, (x, z) => WTUBES.walkFloor(P, x, z).y);
 { const s = T1.st[Math.floor(T1.st.length * .3)], q = T1.st[Math.floor(T1.st.length * .3) + 1], l = Math.hypot(q[0] - s[0], q[1] - s[1]), px = -(q[1] - s[1]) / l, pz = (q[0] - s[0]) / l;
   const feet = s[2], at = d => [s[0] + px * d, s[1] + pz * d];
   T.neg('the walker is stopped by the tube\'s wall', p => WTUBES.walk(P, p[0], p[1], feet, ground(p[0], p[1])) !== null, at(14), at(0));

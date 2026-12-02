@@ -160,8 +160,9 @@ TUBE_WALK = r"""(o)=>{const TB=_tubes,T=TB.plan.tubes.find(t=>t.id===o.tube),GD=
    if(s>=next){samples.push([p.x,p.y,p.z,p.y-1.7<gy-2?1:0]);next+=o.every;}}}
  finally{key('KeyW',false);key('ShiftLeft',false);}
  const gEnd=Math.max(TERRAIN.heightDrawn(p.x,p.z),WORLD.water(p.x,p.z)),w1=TB.stats().walk;CAM.st.walk=false;
- /* a joined tube ends underground, on the other tube's floor */
- const U=T.join?TB.plan.tubes.find(t=>t.id===T.join.tube):null,jy=U?U.st[T.join.j][2]:null;
+ /* a joined tube ends underground, on the other tube's floor: in a hall (the Hall of the Tally-Marks) the floor as drawn, which
+    the walker stands on (core/world 42k walkFloor; the owner, 2026-12-01), else the station's */
+ const U=T.join?TB.plan.tubes.find(t=>t.id===T.join.tube):null,WF=U&&TB.walkFloor?TB.walkFloor(p.x,p.z):null,jy=U?(WF?WF.y:U.st[T.join.j][2]):null;
  return {steps,km:+(s/1000).toFixed(2),of:+(LEN/1000).toFixed(2),done:s>=LEN-3,kinds,maxDy:+maxDy.toFixed(2),inRock,blocked:w1.blocked-w0.blocked,tubeSteps:w1.tube-w0.tube,
   maxOff:+maxOff.toFixed(2),endOnGround:+(p.y-1.7-gEnd).toFixed(2),joined:U?U.id:null,endOnJoin:jy==null?null:+(p.y-1.7-jy).toFixed(2),samples};}"""
 # at a sample of the walk: the tubes streamed round the eye, a ray down meets the drawn floor under the feet, a ray up the rock

@@ -32,6 +32,8 @@
 //   WTUBES.hash(P)                     a fingerprint of the records (determinism)
 //   WTUBES.floorAt(P, x, z, full)      the tube floor walked at (x, z) (the lowest of the voids there): {y, T, sec} | null; full:
 //                                      anywhere over the void and its walls (1.5 m past them), not only where it is walked
+//   WTUBES.walkFloor(P, x, z, full)    floorAt, but within a hall's reach the floor as KCAVERN draws it ({y, plan: the plan's y}):
+//                                      what the walker stands on
 //   WTUBES.holeAt(P, x, z)             the opening whose hole holds (x, z): {open, T, hole} | null
 //   WTUBES.voidAt(P, x, y, z)          KCAVERN's voidSD there (negative in a tube), from the square's cavern
 //   WTUBES.walk(P, x, z, feet, gy, from)  where a walker stands: {y, kind: 'ground'|'tube'} | null (a wall). feet: its last height,
@@ -297,8 +299,19 @@ function voidAt(P,x,y,z){const S=P.square,key=Math.floor(x/S)+','+Math.floor(z/S
 // floor under it is a wall too.
 // from ([x, z], optional): where the walker stood; then "underground" also asks that a tube floor was under its feet there, so a
 // ground that jumps as the terrain's detail changes never reads as a tube far from any
-function walk(P,x,z,feet,gy,from){const step=D.step,F=floorAt(P,x,z),hole=holeAt(P,x,z);
- let under=feet<gy-2;if(under&&from){const f0=floorAt(P,from[0],from[1],true);under=!!f0&&Math.abs(f0.y-feet)<1.5;}
+/* a hall's floor as KCAVERN draws it (the owner, 2026-12-01: "walker read drawn floor"): the hall's void joins the tubes through
+   it by a smooth minimum (blend 6), which sags the drawn floor up to ~1.5 m under the plan's flat one where a tube's floor
+   meets it (the Hall of the Tally-Marks: 4,099.4-4,101.1 m under a plan floor of 4,101.135). Within a hall's reach (its
+   floor's ellipse grown by HALL_REACH) the walker's floor is the void's lower face below the plan's floor, found on the
+   cavern's own distance field (voidAt) */
+const HALL_REACH=8,HALL_DIP=4;
+function inHall(P,x,z){for(const T of P.tubes)for(const H of T.halls){const u=(x-H.c[0])/(H.rx+HALL_REACH),v=(z-H.c[2])/(H.rz+HALL_REACH);if(u*u+v*v<=1)return true;}return false;}
+function drawnFloor(P,x,z,y){let a=y+.5;if(voidAt(P,x,a,z)>=0){a=y+1.5;if(voidAt(P,x,a,z)>=0)return y;}
+ let b=y-HALL_DIP;if(voidAt(P,x,b,z)<0)return y;
+ for(let k=0;k<16;k++){const m=(a+b)/2;if(voidAt(P,x,m,z)<0)a=m;else b=m;}return (a+b)/2;}
+function walkFloor(P,x,z,full){const F=floorAt(P,x,z,full);if(!F||!inHall(P,x,z))return F;return Object.assign({},F,{y:drawnFloor(P,x,z,F.y),plan:F.y});}
+function walk(P,x,z,feet,gy,from){const step=D.step,F=walkFloor(P,x,z),hole=holeAt(P,x,z);
+ let under=feet<gy-2;if(under&&from){const f0=walkFloor(P,from[0],from[1],true);under=!!f0&&Math.abs(f0.y-feet)<1.5;}
  if(!F&&!hole&&!under)return {y:gy,kind:'ground'};
  const fl=F&&F.y<=gy+.3?F.y:null,gOpen=hole?voidAt(P,x,gy+.15,z)<0:false;
  if(under){if(fl!=null&&!gOpen&&gy<=feet+step&&gy>=fl)return {y:gy,kind:'ground'};
@@ -309,5 +322,5 @@ function walk(P,x,z,feet,gy,from){const step=D.step,F=floorAt(P,x,z),hole=holeAt
  if(!gOpen||(fl!=null&&gy-fl<=MOUTH))return {y:gy,kind:'ground'};if(fl!=null)return {y:fl,kind:'tube'};return null;}
 const MOUTH=.6;
 
-return {plan,bind,check,hash,floorAt,holeAt,voidAt,walk,squares,cavern,drawnGround,D};
+return {plan,bind,check,hash,floorAt,walkFloor,holeAt,voidAt,walk,squares,cavern,drawnGround,D};
 })(typeof window!=='undefined'?window:globalThis);

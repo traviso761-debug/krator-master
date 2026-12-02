@@ -11,12 +11,12 @@
       the portals' points may want moving to the sculpted brows (the spec's `at`), data only.
 - [ ] **Up to 630 m of rock over a tube.** The floor keeps its 8 % grade under the uncarved ridges, so A1 and A2 run deep
       under the Godthrone's shield ramp in places; skylights are only drawn where the cover is under 60 m.
-- [ ] **The Hall of the Tally-Marks is drawn lower than its floor** (verify "along the walk the drawn floor is under the
-      walker's feet", since 2026-11-30: at -353,990,-209,979 the drawn floor 4,100.38 m for feet 4,101.1). The plan's floor
-      there is flat at 4,101.135 m (A3's hall, station 774, where the feeder joins), and the walker stands on it; KCAVERN's
-      drawn hall floor round it reads 4,099.4-4,101.1 m (a ray down every 3 m within 12 m of the sample, 2026-12-01),
-      lowest to the south-west, so the walker's feet float up to 1.7 m over the drawn floor in that part of the hall. Either
-      the hall's mesh keeps to the plan's floor or the walker reads the drawn floor in a hall.
+- [x] **The Hall of the Tally-Marks was drawn lower than its floor** (verify "along the walk the drawn floor is under the
+      walker's feet", 2026-11-30: at -353,990,-209,979 the drawn floor 4,100.38 m for feet 4,101.1). The plan's floor there is
+      flat at 4,101.135 m; KCAVERN joins the hall's void to the tubes through it by a smooth minimum (blend 6), which sags the
+      drawn floor to 4,099.4 m where a tube's floor meets it. Fixed 2026-12-01 (the owner: "walker read drawn floor"): within a
+      hall's reach the walker stands on the floor as drawn (core/world 42k `WTUBES.walkFloor`, the void's lower face on the
+      cavern's own field), and the verify's end check reads the same floor. The walk and the drawn-floor samples pass.
 - [ ] **The tubes have no fixtures yet.** The Hall of the Tally-Marks is a hall with its roof crack; its carved cistern, the
       guides' iron torch brackets and the curb-ledge causeways' cairns are not drawn. No hazards (core/hazard) in the tubes (W5).
 - [ ] **A square of tube costs ~170 ms of meshing** (1 m cells), spread over the frames at 5 ms a frame; the feeder's cliff

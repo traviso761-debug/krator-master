@@ -157,5 +157,6 @@ window._tubes={plan:P,ground:GD,stats,settle,update,views,clear:()=>{for(const q
   return WTUBES.check(Q,{ground:GD,fromPx:WORLD.fromPx});},
  holeAt:(x,z)=>{const h=WTUBES.holeAt(P,x,z);return h?{id:h.open.id,kind:h.open.kind,tube:h.T.id}:null;},
  floorAt:(x,z)=>{const f=WTUBES.floorAt(P,x,z);return f?{y:f.y,tube:f.T.id,kind:f.sec?f.sec.kind:'hall'}:null;},
+ walkFloor:(x,z)=>{const f=WTUBES.walkFloor(P,x,z);return f?{y:f.y,plan:f.plan==null?f.y:f.plan,tube:f.T.id,kind:f.sec?f.sec.kind:'hall'}:null;},
  voidAt:(x,y,z)=>WTUBES.voidAt(P,x,y,z),squaresDrawn:()=>[...ST.values()].filter(q=>q.group).map(q=>q.key)};
 return {P,GD,stats,settle,update,ROCK,LAMP};})();});
