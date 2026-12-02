@@ -66,6 +66,71 @@
     });
   });
   const stairs = [].concat.apply([], buildings.map(function (B) { return B.stairs; }));
+
+  /* ---------- a piece as few meshes: the catalog builds each piece as some thirty meshes with a geometry each, and the
+     sheet's 36,000 pieces were 1.07 million meshes holding the renderer's JS heap near 5 GB: the page died in the
+     verify's per-set shots, after both seeds' audits (Stage 8 round 6). A piece's own meshes (the group's children)
+     that share a material, the same attributes and the same flags become one mesh, their vertices put in the group's
+     frame (each mesh's matrix applied, normals by its normal matrix). What is drawn, picked and measured is the same
+     (75-sets-audit.js reads the vertices); transparent, multi-material, instanced, skinned and parent meshes, and a
+     geometry with morphs, a draw range or another attribute, keep their own */
+  const MERGE_ATTRS = { position: 1, normal: 1, uv: 1, color: 1 };
+  const _mv = new THREE.Vector3(), _mn = new THREE.Matrix3();
+  function mergeKey(o) {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.children.length || !o.geometry || !o.geometry.isBufferGeometry) return null;
+    const m = o.material, geo = o.geometry;
+    /* (a geometry's groups only split it among an array of materials: with one material, as here, three draws it whole) */
+    if (!m || Array.isArray(m) || m.transparent || Object.keys(geo.morphAttributes).length || !geo.attributes.position) return null;
+    if (geo.drawRange.start !== 0 || geo.drawRange.count !== Infinity) return null;
+    const sig = [];
+    for (const n of Object.keys(geo.attributes).sort()) {
+      const a = geo.attributes[n];
+      if (!MERGE_ATTRS[n] || a.isInterleavedBufferAttribute || a.array.length !== a.count * a.itemSize) return null;
+      sig.push(n + a.itemSize + a.array.constructor.name + (a.normalized ? 'n' : ''));
+    }
+    return m.uuid + '|' + sig.join(',') + '|' + (geo.index ? 'i' : '') + '|' + o.castShadow + o.receiveShadow + o.renderOrder + o.visible + o.frustumCulled + o.layers.mask;
+  }
+  function compactPiece(g) {
+    if (!g || g.children.length < 2) return;
+    const by = new Map();
+    for (const o of g.children) { const k = mergeKey(o); if (k === null) continue; const a = by.get(k); if (a) a.push(o); else by.set(k, [o]); }
+    by.forEach(function (ms) {
+      if (ms.length < 2) return;
+      const g0 = ms[0].geometry, names = Object.keys(g0.attributes), out = {};
+      let nv = 0, ni = 0;
+      for (const o of ms) { nv += o.geometry.attributes.position.count; if (g0.index) ni += o.geometry.index.count; }
+      for (const n of names) { const a = g0.attributes[n]; out[n] = new a.array.constructor(nv * a.itemSize); }
+      const I = g0.index ? (nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni)) : null;
+      let v0 = 0, i0 = 0;
+      for (const o of ms) {
+        if (o.matrixAutoUpdate) o.updateMatrix();
+        _mn.getNormalMatrix(o.matrix);
+        const geo = o.geometry, cnt = geo.attributes.position.count;
+        for (const n of names) {
+          const a = geo.attributes[n], dst = out[n];
+          if (n === 'position' || n === 'normal') {
+            for (let i = 0; i < cnt; i++) {
+              _mv.fromBufferAttribute(a, i);
+              if (n === 'position') _mv.applyMatrix4(o.matrix); else _mv.applyMatrix3(_mn).normalize();
+              const j = (v0 + i) * 3; dst[j] = _mv.x; dst[j + 1] = _mv.y; dst[j + 2] = _mv.z;
+            }
+          } else dst.set(a.array, v0 * a.itemSize);
+        }
+        if (I) { const ix = geo.index; for (let i = 0; i < ix.count; i++) I[i0 + i] = ix.getX(i) + v0; i0 += ix.count; }
+        v0 += cnt;
+        g.remove(o); geo.dispose();
+      }
+      const geo = new THREE.BufferGeometry();
+      for (const n of names) geo.setAttribute(n, new THREE.BufferAttribute(out[n], g0.attributes[n].itemSize, g0.attributes[n].normalized));
+      if (I) geo.setIndex(new THREE.BufferAttribute(I, 1));
+      const o0 = ms[0], mm = new THREE.Mesh(geo, o0.material);
+      mm.name = o0.name; mm.userData = Object.assign({}, o0.userData, { merged: ms.length });
+      mm.castShadow = o0.castShadow; mm.receiveShadow = o0.receiveShadow; mm.renderOrder = o0.renderOrder; mm.frustumCulled = o0.frustumCulled;
+      mm.layers.mask = o0.layers.mask;
+      g.add(mm);
+    });
+  }
+
   let seed = 0, plans = [], plansById = {}, outlines = [], residences = [];
   const S = { outline: false, grid: false };
   function clearFurniture() {
@@ -86,6 +151,7 @@
       const C = catalogFor(R);
       const P = furnishRoom(R, C, { seed: seed });
       IX.buildRoom(P, C, R);
+      P.objects.forEach(compactPiece);
       if (R.level) for (const g of P.objects) IX.view.cutaway.tag(g, R.level);
       plansById[R.id] = P;
       return P;

@@ -95,7 +95,7 @@
     "kits/interiors/sets/yuni.js": "962f37ed925b44927b6a6630c6c4d688f7f5e9feea2e91338982dc80388fc6b4",
     "kits/interiors/sets/zeijani.js": "312a83ea72a7983153baa7da65d0bc116e1b28082d0c7514bb361076834ae14c",
     "kits/interiors/src-sets/00-head.html": "e01113fd7f403b4598e5665580093b74e04504f2a0b80aef2802636d00331e8a",
-    "kits/interiors/src-sets/70-sets.js": "1be5ff4515d5bd593389f176cd9d60abbb6424406dd391c3bb371d5568f21e3b",
+    "kits/interiors/src-sets/70-sets.js": "947ce0037cdbbdef8a22adf40f383c9be82d30e261988c1ecfd826e051ed55b4",
     "kits/interiors/src-sets/75-sets-audit.js": "7763f8f7ef9aebedefddf540dabd9823c682f94268ec8d886502a8205e932cff",
     "kits/interiors/src-sets/99-tail.html": "fc837380d9f5351ff0a5776c8e1f523bb2107106f2ac860e0e76535377ec5b78",
     "kits/interiors/src-walk/00-head.html": "b9063f1d3ecb278c6f628c8b19f8c24d755bf9bac3bbe6a4633e36c851852257",
@@ -141,16 +141,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "33085fe760ed4c5718efbe280475ab2e7e1bf84da97465ffb3788ccae2d61cd1",
+    "kits/interiors/build-manifest.json": "24cd55766961d1b81b5787c94c64ed309779ec1d6ad7266c02877cf9d002fc30",
     "kits/interiors/dist/interiors-core.js": "34d2ea1d04fa5450f474977b3a6fcbcfc97e1c9b2e3e8f8adde7cc33add0f9e3",
-    "kits/interiors/dist/interiors-sets.html": "ad8229724f6fbea8eb4c81bd4c57299ef63e847c4003e428e2b33002447ce8ff",
+    "kits/interiors/dist/interiors-sets.html": "24f3f08519890fc3296344f1d93854d95f8280c2ad8cb74abf2fd0e26eb1ef31",
     "kits/interiors/dist/interiors-walk.html": "f49e956d1a7d1b252a0e95f8fd08f6b1c42581ab75f5152dd53da5f3bcca991a",
     "kits/interiors/dist/interiors.html": "de14af8de9c3b56a8d3d406bebe6841936491dbdee665caa0c40fe61527c8044"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "4c869f4b2533407fece856637f7d1c0d55c53d7e90406449203fa9df1b48a981",
+    "kits/interiors/build-manifest.json": "8ee93a1e4cbf5889f556234166fccf4603d832d076c22974be68941ac5a6616e",
     "kits/interiors/dist/interiors-core.js": "34d2ea1d04fa5450f474977b3a6fcbcfc97e1c9b2e3e8f8adde7cc33add0f9e3",
-    "kits/interiors/dist/interiors-sets.html": "ad8229724f6fbea8eb4c81bd4c57299ef63e847c4003e428e2b33002447ce8ff",
+    "kits/interiors/dist/interiors-sets.html": "24f3f08519890fc3296344f1d93854d95f8280c2ad8cb74abf2fd0e26eb1ef31",
     "kits/interiors/dist/interiors-walk.html": "f49e956d1a7d1b252a0e95f8fd08f6b1c42581ab75f5152dd53da5f3bcca991a",
     "kits/interiors/dist/interiors.html": "de14af8de9c3b56a8d3d406bebe6841936491dbdee665caa0c40fe61527c8044"
    }
