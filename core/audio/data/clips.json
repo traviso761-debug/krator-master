@@ -2697,7 +2697,7 @@
    "source": "https://dailysounds.org/sound/alien-tools/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.interface",
+   "category": "sfx.tool",
    "tags": [
     "alien",
     "ancients-valley",
@@ -2721,7 +2721,7 @@
    "source": "https://dailysounds.org/sound/ambulance-sirens/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.interface",
+   "category": "sfx.ui",
    "tags": [
     "alarm",
     "emergency",
@@ -2789,7 +2789,7 @@
    "source": "https://dailysounds.org/sound/blown-circut/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.impact",
+   "category": "sfx.combat",
    "tags": [
     "arc",
     "blown",
@@ -2837,7 +2837,7 @@
    "source": "https://dailysounds.org/sound/computer-talk/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.interface",
+   "category": "sfx.ui",
    "tags": [
     "computer",
     "data",
@@ -3002,7 +3002,7 @@
    "source": "https://dailysounds.org/sound/firetruck-sirens-and-horns/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.interface",
+   "category": "sfx.ui",
    "tags": [
     "alarm",
     "horn",
@@ -3215,7 +3215,7 @@
    "source": "https://dailysounds.org/sound/magic-teleport-poof/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.impact",
+   "category": "sfx.combat",
    "tags": [
     "burst",
     "magic",
@@ -3261,7 +3261,7 @@
    "source": "https://dailysounds.org/sound/nuclear-plant-meltdown/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.interface",
+   "category": "sfx.ui",
    "tags": [
     "alarm",
     "hazard",
@@ -3452,7 +3452,7 @@
    "source": "https://dailysounds.org/sound/tractor-won-t-start/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.impact",
+   "category": "sfx.tool",
    "tags": [
     "choke",
     "engine",
@@ -3524,7 +3524,7 @@
    "source": "https://dailysounds.org/sound/worp-worp-alien-gun/",
    "license": "rf-dailysounds",
    "licenseText": "DailySounds Royalty-Free License (free for commercial and game use, no re-sharing)",
-   "category": "sfx.impact",
+   "category": "sfx.combat",
    "tags": [
     "alien",
     "blaster",
@@ -3620,7 +3620,7 @@
    "source": "https://freemusicarchive.org/music/noisy-oyster/single/arab-appal/",
    "license": "cc-by-4.0",
    "licenseText": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-   "category": "music.motif",
+   "category": "music.ambient",
    "tags": [
     "appalachian",
     "arabic",
@@ -3644,7 +3644,7 @@
    "source": "https://freemusicarchive.org/music/Samuel_Corwin/Selected_Field_Recordings_from_India_and_Nepal_Volume_I_Folk_Songs/Flute_and_Drum_Rishikesh/",
    "license": "cc-by-4.0",
    "licenseText": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-   "category": "music.motif",
+   "category": "music.ambient",
    "tags": [
     "drum",
     "field-recording",
@@ -3667,7 +3667,7 @@
    "source": "https://www.silvermansound.com/free-music/the-buccaneers-haul",
    "license": "cc-by-4.0",
    "licenseText": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-   "category": "music.motif",
+   "category": "music.ambient",
    "tags": [
     "coastal",
     "folk",
@@ -3711,7 +3711,7 @@
    "source": "https://www.silvermansound.com/free-music/mysterious-string-quintet",
    "license": "cc-by-4.0",
    "licenseText": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-   "category": "music.motif",
+   "category": "music.ambient",
    "tags": [
     "chamber",
     "cimbalom",
@@ -3756,7 +3756,7 @@
    "source": "https://www.silvermansound.com/free-music/soviet-march",
    "license": "cc-by-4.0",
    "licenseText": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-   "category": "music.motif",
+   "category": "music.ambient",
    "tags": [
     "brass",
     "march",
@@ -4314,7 +4314,7 @@
    "source": "https://freesound.org",
    "license": "cc-by-3.0",
    "licenseText": "Creative Commons Attribution",
-   "category": "sfx.voice",
+   "category": "amb.element",
    "tags": [
     "adhan",
     "call-to-prayer",
@@ -4726,7 +4726,7 @@
    "source": "https://freesound.org",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal",
-   "category": "sfx.voice",
+   "category": "sfx.combat",
    "tags": [
     "war-cry",
     "shout",
@@ -9125,7 +9125,7 @@
    "source": "https://freesound.org/s/651797/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.loop",
+   "category": "music.ambient",
    "tags": [
     "arpeggio",
     "ambient",
@@ -9173,7 +9173,7 @@
    "source": "https://freesound.org/s/509466/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.loop",
+   "category": "music.ambient",
    "tags": [
     "arpeggio",
     "bass",
@@ -9198,7 +9198,7 @@
    "source": "https://freesound.org/s/197302/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "discordant",
     "dissonant",
@@ -9272,7 +9272,7 @@
    "source": "https://freesound.org/s/169013/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "discordant",
     "alien",
@@ -9296,7 +9296,7 @@
    "source": "https://freesound.org/s/368719/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.sting",
+   "category": "music.ambient",
    "tags": [
     "discordant",
     "dissonant",
@@ -9320,7 +9320,7 @@
    "source": "https://freesound.org/s/103998/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "inst.roundrobin",
    "tags": [
     "woodblock",
     "knocks",
@@ -9344,7 +9344,7 @@
    "source": "https://freesound.org/s/104000/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "inst.roundrobin",
    "tags": [
     "woodblock",
     "percussion",
@@ -9667,7 +9667,7 @@
    "source": "https://freesound.org/s/173932/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "inst.roundrobin",
    "tags": [
     "bell",
     "small-bell",
@@ -9903,7 +9903,7 @@
    "source": "https://freesound.org/s/215415/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "sfx.ui",
    "tags": [
     "ping",
     "sonar",
@@ -10048,7 +10048,7 @@
    "source": "https://freesound.org/s/237210/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "amb.element",
    "tags": [
     "clock",
     "mechanical",
@@ -10450,7 +10450,7 @@
    "source": "https://freesound.org/s/326869/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "raw",
    "tags": [
     "modular",
     "static",
@@ -10521,7 +10521,7 @@
    "source": "https://freesound.org/s/336023/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "copper-glacier",
     "collision-corridor",
@@ -10644,7 +10644,7 @@
    "source": "https://freesound.org/s/361053/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "high-rift",
     "filtered-noise",
@@ -10762,7 +10762,7 @@
    "source": "https://freesound.org/s/378429/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "collision-corridor",
     "hyperjungle",
@@ -10925,7 +10925,7 @@
    "source": "https://freesound.org/s/392483/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "sfx.move",
    "tags": [
     "boots",
     "footsteps",
@@ -10949,7 +10949,7 @@
    "source": "https://freesound.org/s/401161/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "the-arch",
     "blowhole",
@@ -11044,7 +11044,7 @@
    "source": "https://freesound.org/s/414402/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "sfx.ui",
    "tags": [
     "beep",
     "bleep",
@@ -11139,7 +11139,7 @@
    "source": "https://freesound.org/s/444858/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "collision-corridor",
     "porcelainite",
@@ -11287,7 +11287,7 @@
    "source": "https://freesound.org/s/450509/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "amb.element",
    "tags": [
     "clock",
     "tick",
@@ -11696,7 +11696,7 @@
    "source": "https://freesound.org/s/57204/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.voice",
+   "category": "sfx.creature",
    "tags": [
     "chant",
     "shout",
@@ -11960,7 +11960,7 @@
    "source": "https://freesound.org/s/703642/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.foley",
+   "category": "sfx.tool",
    "tags": [
     "anvil",
     "blacksmith",
@@ -12053,7 +12053,7 @@
    "source": "https://freesound.org/s/733812/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "underwater",
@@ -12313,7 +12313,7 @@
    "source": "https://freesound.org/s/863562/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "gurgle",
@@ -12454,7 +12454,7 @@
    "source": "https://freesound.org/s/52301/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.sting",
+   "category": "music.ambient",
    "tags": [
     "discordant",
     "dissonant",
@@ -12479,7 +12479,7 @@
    "source": "https://freesound.org/s/702184/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.sting",
+   "category": "music.ambient",
    "tags": [
     "discordant",
     "dissonant",
@@ -12504,7 +12504,7 @@
    "source": "https://freesound.org/s/473996/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.lead",
+   "category": "music.ambient",
    "tags": [
     "arpeggio",
     "space",
@@ -12603,7 +12603,7 @@
    "source": "https://freesound.org/s/261208/",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.lead",
+   "category": "music.ambient",
    "tags": [
     "arpeggio",
     "pluck",
@@ -13133,7 +13133,7 @@
    "source": "https://archive.org/details/NasaAudioHighlightReels",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NASA)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "stalker-gate",
     "ancients",
@@ -13159,7 +13159,7 @@
    "source": "https://archive.org/details/Earth-Chorus",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NASA)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "stalker-gate",
     "ancients",
@@ -13185,7 +13185,7 @@
    "source": "https://archive.org/details/NasaAudioHighlightReels",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NASA)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "high-rift",
     "ancients",
@@ -13210,7 +13210,7 @@
    "source": "https://archive.org/details/V1JupBowshock",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NASA)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "stalker-gate",
     "ancients",
@@ -13284,7 +13284,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/bloop.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "glacial",
     "copper-glacier",
@@ -13310,7 +13310,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/julia.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "glacial",
     "iceberg",
@@ -13335,7 +13335,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/train.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "glacial",
     "grounding",
@@ -13360,7 +13360,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/bloop.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "high-rift",
     "harmonic-tremor",
@@ -13386,7 +13386,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/whistle.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "volcanic",
@@ -13412,7 +13412,7 @@
    "source": "https://www.pmel.noaa.gov/acoustics/sounds/upsweep.html",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NOAA PMEL Acoustics)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "volcanogenic",
@@ -14400,7 +14400,7 @@
    "source": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-anemone-geysers.htm",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NPS)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "yellowstone",
@@ -14451,7 +14451,7 @@
    "source": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-berylspring.htm",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NPS)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "the-arch",
     "siphon-pits",
@@ -14477,7 +14477,7 @@
    "source": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-blacksandpool.htm",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NPS)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "yellowstone",
@@ -14503,7 +14503,7 @@
    "source": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-chorusfrogs.htm",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NPS)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "hyperjungle",
     "screamer-wood",
@@ -14776,7 +14776,7 @@
    "source": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-spoutergeyser.htm",
    "license": "pd-usgov",
    "licenseText": "U.S. Federal Government Public Domain (NPS)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "siphon-pits",
     "yellowstone",
@@ -20223,7 +20223,7 @@
    "source": "https://pixabay.com",
    "license": "rf-pixabay",
    "licenseText": "Pixabay Royalty-Free Software / Media License",
-   "category": "sfx.voice",
+   "category": "amb.element",
    "tags": [
     "radio",
     "chatter",
@@ -22441,7 +22441,7 @@
    "source": "https://sonniss.com/gameaudiogdc",
    "license": "rf-sonniss",
    "licenseText": "Sonniss GDC Royalty-Free (Commercial OK, Game Only)",
-   "category": "sfx.voice",
+   "category": "sfx.creature",
    "tags": [
     "ancients",
     "arcology",
@@ -23618,7 +23618,7 @@
    "source": "User Session Upload",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.loop",
+   "category": "music.ambient",
    "tags": [
     "ancient",
     "bass",
@@ -23669,7 +23669,7 @@
    "source": "User Session Upload",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "mus.lead",
+   "category": "music.ambient",
    "tags": [
     "voth",
     "hooks",
@@ -23694,7 +23694,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Aerophones/Edge-blown%20Aerophones/Baroque%20Bass%20Recorder/Sustain",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "music.motif",
+   "category": "inst.roundrobin",
    "tags": [
     "voth",
     "music-motif",
@@ -23719,7 +23719,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Aerophones/Edge-blown%20Aerophones/Baroque%20Bass%20Recorder/Sustain",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "music.motif",
+   "category": "inst.roundrobin",
    "tags": [
     "voth",
     "music-motif",
@@ -23744,7 +23744,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Idiophones/Struck%20Idiophones/Gong%201",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "sfx.env",
+   "category": "amb.element",
    "tags": [
     "collision-corridor",
     "bowed-metal",
@@ -23769,7 +23769,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Idiophones/Struck%20Idiophones/Gong%201",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "music.motif",
+   "category": "inst.roundrobin",
    "tags": [
     "throne-volcano",
     "music-motif",
@@ -23795,7 +23795,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Idiophones/Struck%20Idiophones/Hand%20Bells%2C%20Nepalese",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "music.motif",
+   "category": "inst.roundrobin",
    "tags": [
     "jimjam",
     "music-motif",
@@ -23820,7 +23820,7 @@
    "source": "https://github.com/sgossner/VCSL/tree/master/Idiophones/Struck%20Idiophones/Woodblock",
    "license": "cc0",
    "licenseText": "Creative Commons Zero 1.0 Universal (CC0)",
-   "category": "music.motif",
+   "category": "inst.roundrobin",
    "tags": [
     "jimjam",
     "music-motif",

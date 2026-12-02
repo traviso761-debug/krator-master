@@ -47,6 +47,9 @@ const unique = a => new Set(a.map(c => c.id)).size === a.length, one = cat[0];
 ok('every catalogued clip is allowed in the game', cat.length > 0 && allowed(cat), allowed([...cat, { ...one, license: 'cc-by-nc' }]));
 ok('only re-shareable licenses are marked shareable', sharedOk(cat), sharedOk([...cat, { ...one, license: 'rf-sonniss', share: true }]));
 ok('every clip has a source page and a creator', sourced(cat), sourced([...cat, { ...one, source: 'freesound' }]));
+/* name the clips that fail, so the owner can supply their source pages (2026-12-01: five are owed, two from Sonniss's
+   "Drones Production Pack" and three "User Session Upload"; the catalogue cannot make a URL up for them) */
+for (const c of cat.filter(c => !sourced([c]))) console.log('      no source page: ' + c.id + ' (source "' + (c.source || '') + '", creator "' + (c.creator || '') + '"): the owner owes its URL');
 ok('every clip whose license asks for credit has an attribution line', credited(cat), credited([...cat, { ...one, license: 'cc-by-4.0', attribution: '' }]));
 ok('ids are unique', unique(cat), unique([...cat, one]));
 ok('nothing rejected slipped into the catalogue', !rej.some(r => cat.some(c => c.id === r.id)) && rej.every(r => !K.inGame(r.license)), false);

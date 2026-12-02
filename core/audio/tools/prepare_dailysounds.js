@@ -50,14 +50,14 @@ const manifest = [
     fn: 'Alien_Tools_DailySounds.mp3',
     id: 'dailysounds-alien-tools',
     title: 'Alien Tools Mechanical Whir and Clicks',
-    category: 'sfx.interface',
+    category: 'sfx.tool',
     tags: ['alien', 'tools', 'technology', 'mechanical', 'clicks', 'relic', 'ancients-valley']
   },
   {
     fn: 'Ambulance_Sirens_DailySounds.mp3',
     id: 'dailysounds-ambulance-sirens',
     title: 'Emergency Response Siren Pulse',
-    category: 'sfx.interface',
+    category: 'sfx.ui',
     tags: ['siren', 'alarm', 'emergency', 'warning', 'horn']
   },
   {
@@ -78,7 +78,7 @@ const manifest = [
     fn: 'Blown_Circut_DailySounds.mp3',
     id: 'dailysounds-blown-circuit',
     title: 'Blown Electrical Circuit Arc and Pop',
-    category: 'sfx.impact',
+    category: 'sfx.combat',
     tags: ['electric', 'circuit', 'short', 'spark', 'arc', 'blown', 'hazard']
   },
   {
@@ -92,7 +92,7 @@ const manifest = [
     fn: 'Computer_Talk_DailySounds.mp3',
     id: 'dailysounds-computer-talk',
     title: 'Retro Arcology Computer Data Chatter',
-    category: 'sfx.interface',
+    category: 'sfx.ui',
     tags: ['computer', 'data', 'processing', 'digital', 'terminal', 'sci-fi']
   },
   {
@@ -141,7 +141,7 @@ const manifest = [
     fn: 'Firetruck_Sirens_And_Horns_DailySounds.mp3',
     id: 'dailysounds-firetruck-sirens-horns',
     title: 'Industrial Klaxon Alarm and Horn',
-    category: 'sfx.interface',
+    category: 'sfx.ui',
     tags: ['siren', 'horn', 'alarm', 'klaxon', 'warning', 'intruder']
   },
   {
@@ -204,7 +204,7 @@ const manifest = [
     fn: 'Magic_Teleport_Poof_DailySounds.mp3',
     id: 'dailysounds-magic-teleport-poof',
     title: 'Blink Teleport Atmospheric Poof',
-    category: 'sfx.impact',
+    category: 'sfx.combat',
     tags: ['teleport', 'poof', 'magic', 'spell', 'burst', 'whoosh']
   },
   {
@@ -218,7 +218,7 @@ const manifest = [
     fn: 'Nuclear_Plant_Meltdown_DailySounds.mp3',
     id: 'dailysounds-nuclear-meltdown-klaxon',
     title: 'Reactor Core Critical Meltdown Warning Klaxon',
-    category: 'sfx.interface',
+    category: 'sfx.ui',
     tags: ['meltdown', 'reactor', 'nuclear', 'alarm', 'warning', 'hazard', 'klaxon']
   },
   {
@@ -274,7 +274,7 @@ const manifest = [
     fn: 'Tractor_Won_t_Start_DailySounds.mp3',
     id: 'dailysounds-tractor-wont-start',
     title: 'Combustion Engine Starter Sputter and Choke',
-    category: 'sfx.impact',
+    category: 'sfx.tool',
     tags: ['engine', 'starter', 'sputter', 'choke', 'motor', 'mechanical', 'fail']
   },
   {
@@ -295,7 +295,7 @@ const manifest = [
     fn: 'Worp_Worp_Alien_Gun_DailySounds.mp3',
     id: 'dailysounds-worp-worp-alien-gun',
     title: 'Energy Blaster Worp Pulse Discharge',
-    category: 'sfx.impact',
+    category: 'sfx.combat',
     tags: ['blaster', 'alien', 'gun', 'laser', 'pulse', 'weapon', 'discharge']
   }
 ];
