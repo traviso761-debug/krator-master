@@ -60,6 +60,21 @@ const MINES := {
 	"gas": {"effects": [{"effect": "suffocate", "dose": 5.0}], "blast": 3.0, "leaves": {"kind": "gas", "danger": 0.8, "dose": 1.0, "shape": {"type": "sphere", "r": 6.0}}, "life": 60.0},
 }
 
+## KTAGS.VOCAB.ambientKinds: the air and the cold everywhere, sampled from fields (KHazardSet.provide), each ramped from
+## `start` (k 0) to `worst` (k 1); a row with `times` needs both fields and multiplies their ramps
+const AMBIENT_FIELDS := ["pressure", "temperature", "rain", "ph", "dust", "ash", "alkali", "visibility"]
+const AMBIENT := {
+	"dust": {"field": "dust", "start": 2.0, "worst": 50.0, "effect": "suffocate", "dose": 0.3, "danger": 0.4},
+	"ash": {"field": "ash", "start": 1.0, "worst": 25.0, "effect": "suffocate", "dose": 0.5, "danger": 0.6},
+	"caustic-dust": {"field": "alkali", "start": 0.05, "worst": 0.5, "times": {"field": "dust", "start": 1.0, "worst": 25.0}, "effect": "corrode", "dose": 0.4, "danger": 0.5},
+	"acid-rain": {"field": "ph", "start": 4.0, "worst": 1.0, "times": {"field": "rain", "start": 0.0, "worst": 10.0}, "effect": "corrode", "dose": 0.5, "danger": 0.6},
+	"thin-air": {"field": "pressure", "start": 0.6, "worst": 0.06, "effect": "suffocate", "dose": 1.0, "danger": 1.0},
+	"cold": {"field": "temperature", "start": 0.0, "worst": -40.0, "effect": "freeze", "dose": 0.5, "danger": 0.7},
+	"hot": {"field": "temperature", "start": 45.0, "worst": 70.0, "effect": "burn", "dose": 0.5, "danger": 0.6},
+}
+const DUST_SIGHT := {"c": 56.0, "p": 1.25}        # VOCAB.dustSight: V km = (c / C)^(1/p), C mg/m3
+const SIGHT_THRESHOLD := 0.02                      # VOCAB.sightContrast.threshold (Koschmieder)
+
 static var trips: Dictionary = {}
 static var disarmed: Dictionary = {}
 static var spent: Dictionary = {}
@@ -527,3 +542,75 @@ static func leaves(rec: Dictionary, t: float) -> Dictionary:
 	var lv: Dictionary = (h["mine"]["leaves"] as Dictionary).duplicate(true)
 	lv["until"] = t + float(h["mine"]["life"])
 	return record(String(rec["id"]) + ":left", rec["at"], lv)
+
+
+# ---- the ambient bridge (KHAZ.ambient, sight, seen, aim): the fields are the caller's, {field: value} at a point ----
+
+static func ramp_k(row: Dictionary, v: float) -> float:
+	var span := float(row["start"]) - float(row["worst"])
+	if span == 0.0:
+		return 0.0
+	return clampf((float(row["start"]) - v) / span, 0.0, 1.0)
+
+
+## [{kind, field, value, k, effect, dose, danger, times?, value2?}] where a field is past its row's start, the worst
+## (danger x k) first. vals: the fields at the point (a field left out is not provided); guard {kind: 0..1} the gear's
+static func ambient(vals: Dictionary, guard: Dictionary = {}) -> Array:
+	var out: Array = []
+	for name: String in AMBIENT:
+		var row: Dictionary = AMBIENT[name]
+		if not vals.has(row["field"]) or (row.has("times") and not vals.has(row["times"]["field"])):
+			continue
+		var v := float(vals[row["field"]])
+		if is_nan(v) or is_inf(v):
+			continue
+		var k := ramp_k(row, v)
+		var v2 := NAN
+		if row.has("times") and k > 0.0:
+			v2 = float(vals[row["times"]["field"]])
+			if is_nan(v2) or is_inf(v2):
+				continue
+			k *= ramp_k(row["times"], v2)
+		if not (k > 0.0):
+			continue
+		var g := clampf(float(guard[name]), 0.0, 1.0) if guard.get(name) != null else 0.0
+		var o := {"kind": name, "field": row["field"], "value": v, "k": k, "effect": row["effect"], "dose": float(row["dose"]) * k * (1.0 - g), "danger": row["danger"]}
+		if row.has("times"):
+			o["times"] = row["times"]["field"]
+			o["value2"] = v2
+		out.append(o)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var wa := float(a["danger"]) * float(a["k"])
+		var wb := float(b["danger"]) * float(b["k"])
+		return wa > wb if wa != wb else String(a["kind"]) < String(b["kind"]))
+	return out
+
+
+## how far one sees (m): the nearer of the visibility field and what the dust and ash allow; {range, by}
+static func sight(vals: Dictionary) -> Dictionary:
+	var best := INF
+	var by: Variant = null
+	if vals.has("visibility"):
+		var v := float(vals["visibility"])
+		if not is_nan(v) and not is_inf(v) and v >= 0.0 and v < best:
+			best = v
+			by = "visibility"
+	var cd := maxf(0.0, float(vals.get("dust", 0.0))) if not is_nan(float(vals.get("dust", 0.0))) else 0.0
+	var ca := maxf(0.0, float(vals.get("ash", 0.0))) if not is_nan(float(vals.get("ash", 0.0))) else 0.0
+	var C := cd + ca
+	if C > 0.0:
+		var m := 1000.0 * pow(float(DUST_SIGHT["c"]) / C, 1.0 / float(DUST_SIGHT["p"]))
+		if m < best:
+			best = m
+			by = "ash" if ca > cd else "dust"
+	return {"range": best, "by": by}
+
+
+## what is left of a target's contrast at d metres in air whose sight is `range`: 1 point-blank, 0 at the range
+static func seen(d: float, range_m: float) -> float:
+	if not (range_m < INF):
+		return 1.0
+	if not (d < range_m):
+		return 0.0
+	var th := SIGHT_THRESHOLD
+	return maxf(0.0, (exp(-log(1.0 / th) * d / range_m) - th) / (1.0 - th))

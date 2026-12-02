@@ -75,6 +75,32 @@ func _initialize() -> void:
 		ok("%s agrees with the page at every sample" % key, b.is_empty() and int(n[key]) > 0,
 			"%d samples, %d off%s" % [int(n[key]), b.size(), (": " + "; ".join(b.slice(0, 3))) if not b.is_empty() else ""])
 
+	# ---- the ambient air: the rows' ramps, the guard, sight and seen
+	var bad_a := PackedStringArray()
+	for a_v: Variant in g["ambient"]:
+		var A: Dictionary = a_v
+		var vals: Dictionary = A["vals"]
+		for pair: Array in [[A["hits"], {}], [A["guarded"], {"dust": 0.7, "cold": 0.5, "hot": 1.0}]]:
+			var want: Array = pair[0]
+			var got := KHazard.ambient(vals, pair[1])
+			var same := want.size() == got.size()
+			for i in mini(want.size(), got.size()):
+				same = same and String(want[i]["kind"]) == String(got[i]["kind"]) and near(float(want[i]["k"]), float(got[i]["k"])) and near(float(want[i]["dose"]), float(got[i]["dose"]))
+			if not same:
+				bad_a.append("%s: %s vs %s" % [str(vals), str(got.map(func(h): return [h["kind"], snappedf(h["dose"], 1e-4)])), str(want.map(func(h): return [h["kind"], snappedf(h["dose"], 1e-4)]))])
+		var sg := KHazard.sight(vals)
+		var ws: Dictionary = A["sight"]
+		var wr := INF if ws["range"] == null else float(ws["range"])
+		if not near(float(sg["range"]), wr) or str(sg["by"]) != str(ws["by"]):
+			bad_a.append("sight %s: %s vs %s" % [str(vals), str(sg), str(ws)])
+	ok("ambient rows, guards and sight agree with the page", bad_a.is_empty(), "%d sets%s" % [(g["ambient"] as Array).size(), (": " + "; ".join(bad_a.slice(0, 3))) if not bad_a.is_empty() else ""])
+	var bad_s := PackedStringArray()
+	for q_v: Variant in g["seen"]:
+		var rr := INF if q_v["range"] == null else float(q_v["range"])
+		if not near(KHazard.seen(float(q_v["d"]), rr), float(q_v["k"])):
+			bad_s.append("%s: %.5f vs %.5f" % [str(q_v), KHazard.seen(float(q_v["d"]), rr), float(q_v["k"])])
+	ok("seen (the contrast left at a distance) agrees with the page", bad_s.is_empty(), "; ".join(bad_s))
+
 	# ---- the live set
 	KHazard.reset()
 	var hz := KHazardSet.new()
@@ -129,5 +155,22 @@ func _initialize() -> void:
 	var warm := st2.status.level("burning")
 	ex2.step(hz, Vector3(0, 0, 41), 1.0, st2)
 	ok("lava's heat reaches before its edge, and inside it burns hard", warm > 0.0 and st2.status.level("burning") > 0.9, "%.3f, then %.2f" % [warm, st2.status.level("burning")])
+	# the air of a place: a hot dust storm on a walker
+	var hz3 := KHazardSet.new()
+	root.add_child(hz3)
+	hz3.provide("temperature", func(_p: Vector3, _t: float) -> float: return 58.0)
+	hz3.provide("dust", func(_p: Vector3, _t: float) -> float: return 120.0)
+	var st3 := KCombatStats.new()
+	var ex3 := KHazardExposure.new()
+	for i in 60:
+		hz3.step(1.0)
+		ex3.step(hz3, Vector3.ZERO, 1.0, st3)
+	ok("a minute of a hot dust storm: heat exhaustion and breathlessness build, no flames, still standing", st3.status.has("overheated") and st3.status.has("breathless") and not st3.status.has("burning") and not st3.is_incapacitated(), st3.status.describe())
+	ok("and it cannot see far in it", st3.status.sight_m < 1000.0, "%.0f m" % st3.status.sight_m)
+	var ex4 := KHazardExposure.new()
+	ex4.guard = {"dust": 1.0, "hot": 1.0}
+	var st4 := KCombatStats.new()
+	ex4.step(hz3, Vector3.ZERO, 1.0, st4)
+	ok("gear that keeps it all out takes none of it", not st4.status.has("overheated") and not st4.status.has("breathless"), st4.status.describe())
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

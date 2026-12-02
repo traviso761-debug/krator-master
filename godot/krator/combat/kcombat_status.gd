@@ -46,6 +46,11 @@ const DEFS := {
 	"tainted": {"cap": 1.6, "decay": 0.002, "lines": [0.5, 1.0, 99.0], "colour": Color(0.7, 0.3, 0.8)},
 	"misfortune": {"cap": 1.0, "decay": 0.0008, "roll": 0.15, "colour": Color(0.5, 0.5, 0.5)},
 	"blinded": {"cap": 1.0, "decay": 0.3, "roll_own": 0.3, "colour": Color(0.3, 0.3, 0.3)},
+	# the weather's, not a flame's or a frost's (core/hazard's ambient hot and cold rows, KHazardExposure): heat
+	# exhaustion and the cold's numbness build slowly, slow and tire, and never paralyse
+	"overheated": {"cap": 1.0, "decay": 0.02, "dmg": 0.6, "dmg_type": "heat", "limbs": ["chest", "head"], "slow": 0.35, "poise": 0.45, "colour": Color(1.0, 0.75, 0.4)},
+	"breathless": {"cap": 1.0, "decay": 0.05, "dmg": 1.2, "dmg_type": "toxic", "limbs": ["chest"], "slow": 0.3, "poise": 0.4, "colour": Color(0.75, 0.7, 0.6)},
+	"chilled": {"cap": 1.0, "decay": 0.02, "dmg": 0.5, "dmg_type": "cold", "limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "slow": 0.4, "poise": 0.6, "colour": Color(0.8, 0.9, 1.0)},
 }
 
 ## a hazard's effect (core/tags hazardEffects) as the status it feeds, and how much a unit of its dose fills the meter
@@ -53,6 +58,7 @@ const HAZARD_EFFECT := {
 	"burn": ["burning", 0.08], "freeze": ["freezing", 0.10], "suffocate": ["suffocating", 0.2], "poison": ["poisoned", 0.06],
 	"corrode": ["corroding", 0.05], "hold": ["held", 1.0], "drown": ["suffocating", 0.25], "misfortune": ["misfortune", 0.0005],
 	"shock": ["shocked", 0.1], "paralysis": ["paralysed", 0.12], "stasis": ["stasis", 1.0], "emp": ["emp", 0.01],
+	"heatstroke": ["overheated", 0.05], "chill": ["chilled", 0.05], "choke": ["breathless", 0.05],
 	"rad": ["radiation", 0.01], "radiation": ["radiation", 0.01], "taint": ["tainted", 0.01], "aging": ["aging", 1.0],
 	"crushing": ["crushed", 0.2], "lift": ["lifted", 1.0], "phase": ["phased", 1.0], "blind": ["blinded", 0.5],
 }
@@ -70,6 +76,7 @@ var fall_from := 0.0                  # how high it was when a lift let go (the 
 var shield := 0.0                     # 0..1: how much of a radiation or taint dose its gear keeps out
 var is_machine := false               # a machine (EMP reaches it whole)
 var prosthetics := 0                  # prosthetic limbs (EMP reaches those)
+var sight_m := INF                    # how far it sees in the air it stands in (KHazardSet.sight): dust, ash, fog
 var field_time := 1.0                 # a time field it stands in (KHazardSet.time_scale): its clock runs at this
 
 

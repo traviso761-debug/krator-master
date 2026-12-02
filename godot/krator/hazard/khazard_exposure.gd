@@ -12,6 +12,13 @@ const BREATH := 1.6                    # where a walker breathes over its feet (
 
 var t_in: Dictionary = {}              # record id -> seconds inside (a soak's strength)
 var last: Dictionary = {}              # the doses of the last step
+var last_ambient: Array = []           # the ambient hits of the last step (KHazard.ambient)
+var guard: Dictionary = {}             # {ambient kind: 0..1} what its gear keeps out (a mask: dust .7; furs: cold .6)
+
+## the ambient rows' effects as the body feels them: the air's heat is heat exhaustion, not flames; its cold is a chill,
+## not a frost that paralyses; its dust or thin air leaves one short of breath, not drowning in gas (KCombatStatus
+## overheated, chilled, breathless: slower meters than a hazard's own)
+const AMBIENT_AS := {"burn": "heatstroke", "freeze": "chill", "suffocate": "choke"}
 
 
 func step(hz: KHazardSet, feet: Vector3, dt: float, st: KCombatStats) -> Dictionary:
@@ -40,7 +47,13 @@ func step(hz: KHazardSet, feet: Vector3, dt: float, st: KCombatStats) -> Diction
 		t_in[id] = maxf(0.0, float(t_in[id]) - dt * float(s["full"]) / float(s["out"])) if not s.is_empty() else 0.0
 		if float(t_in[id]) <= 0.0:
 			t_in.erase(id)
+	last_ambient = hz.ambient(feet + Vector3(0.0, BREATH, 0.0), guard)
+	for a_v: Variant in last_ambient:
+		var a: Dictionary = a_v
+		var e := String(AMBIENT_AS.get(a["effect"], a["effect"]))
+		out[e] = float(out.get(e, 0.0)) + float(a["dose"])
 	if st != null:
+		st.status.sight_m = float(hz.sight(feet + Vector3(0.0, BREATH, 0.0))["range"]) if not hz.fields.is_empty() else INF
 		st.status.field_time = hz.time_scale(p)
 		for e: Variant in out:
 			apply(st, String(e), float(out[e]), dt)

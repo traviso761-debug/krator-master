@@ -19,8 +19,11 @@ var records: Array = []                 # [rec]
 var by_id: Dictionary = {}
 var areas: Dictionary = {}              # id -> Area3D
 var overlay := false                    # draw each record's shape in its tell colour (KTAGS.hazardLayer's look)
+var looks := DisplayServer.get_name() != "headless"    # draw each record as it looks in the world (KHazardLook)
+var _looks: Dictionary = {}             # id -> Node3D (null: its kind has no look)
 var _marks: Dictionary = {}             # id -> MeshInstance3D
 var _n := 0
+var fields: Dictionary = {}             # ambient field -> Callable(p: Vector3, t: float) -> float (KHAZ.provide)
 
 
 static func from_import(node: Node3D) -> KHazardSet:
@@ -60,6 +63,7 @@ func remove(id: String) -> void:
 	records.erase(rec)
 	by_id.erase(id)
 	_marks.erase(id)
+	_looks.erase(id)
 	if areas.has(id):
 		var a := areas[id] as Area3D
 		if is_instance_valid(a) and a.get_parent() == self:
@@ -159,7 +163,7 @@ func _mark(rec: Dictionary) -> MeshInstance3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_BACK          # (from inside a sphere or a cylinder the camera sees none of it)
 	m.no_depth_test = false
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -181,6 +185,15 @@ func step(dt: float) -> void:
 		var a := areas.get(String(rec["id"])) as Area3D
 		if a != null and is_instance_valid(a):
 			a.monitoring = bool(st["on"]) or KHazard.of(rec).has("radiant")
+		if looks and a != null and is_instance_valid(a):
+			var id := String(rec["id"])
+			if not _looks.has(id):
+				var lk := KHazardLook.build(rec)
+				if lk != null:
+					a.add_child(lk)
+				_looks[id] = lk
+			if _looks[id] != null:
+				KHazardLook.update(_looks[id], float(st["k"]))
 		if overlay:
 			var h := KHazard.of(rec)
 			var c := Color(String(h.get("colour", "#ffffff")))
@@ -267,3 +280,43 @@ func detonate(rec: Dictionary) -> bool:
 		add(left)
 	detonated.emit(rec, KHazard._at(rec), String(KHazard._d(KHazard.of(rec)["mine"].get("load"), "frag")), left)
 	return true
+
+
+
+# ---- the ambient air (KHAZ.provide, ambient, sight, aim) ----
+
+## a field of the place's air by name (KHazard.AMBIENT_FIELDS): fn(p: Vector3, t: float) -> its value there now; an
+## invalid Callable removes it. A place with none has no ambient harm
+func provide(field: String, fn: Callable) -> void:
+	if not KHazard.AMBIENT_FIELDS.has(field):
+		push_error("KHazardSet.provide: unknown field %s" % field)
+		return
+	if fn.is_valid():
+		fields[field] = fn
+	else:
+		fields.erase(field)
+
+
+## every provided field's value at p now
+func fields_at(p: Vector3) -> Dictionary:
+	var vals := {}
+	for f: Variant in fields:
+		vals[f] = float((fields[f] as Callable).call(p, t))
+	return vals
+
+
+## the ambient hits at p (KHAZ.ambient): guard {kind: 0..1}
+func ambient(p: Vector3, guard: Dictionary = {}) -> Array:
+	return KHazard.ambient(fields_at(p), guard) if not fields.is_empty() else []
+
+
+func sight(p: Vector3) -> Dictionary:
+	return KHazard.sight(fields_at(p)) if not fields.is_empty() else {"range": INF, "by": null}
+
+
+## a shot or a spotting from a to b: {k (the contrast left, a to-hit factor), d, range (the worst of the two ends and
+## the middle)}
+func aim(a: Vector3, b: Vector3) -> Dictionary:
+	var R := minf(float(sight(a)["range"]), minf(float(sight((a + b) * 0.5)["range"]), float(sight(b)["range"])))
+	var d := a.distance_to(b)
+	return {"k": KHazard.seen(d, R), "d": d, "range": R}

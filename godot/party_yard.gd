@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -541,12 +541,12 @@ func _run_demo(dt: float) -> void:
 				combat.call("incendiary", mid + Vector3(0.4, 0.0, 0.3))
 				_shot_at = _t + _blast_t
 		"hazards":
-			# the yard's own hazards, drawn by the overlay: a lava pool and a gas cloud off to the side, and a cryo and a frag
+			# the yard's own hazards as they look (KHazardLook; --overlay adds the debug shapes): a lava pool and a gas cloud off to the side, and a cryo and a frag
 			# mine in the raiders' road (exposed, so the overlay shows them); the picture when the first goes off
 			if _step == 0 and _t > 0.5:
 				_step = 1
 				var hz := combat.get("hazards") as KHazardSet
-				hz.set_overlay(true)
+				hz.set_overlay(OS.get_cmdline_user_args().has("--overlay"))
 				var k0: Vector3 = kira.call("feet")
 				hz.add(KHazard.record("yard-lava", k0 + Vector3(-5.0, 0.0, 4.0), {"kind": "lava", "shape": {"type": "cyl", "r": 1.6, "h": 0.6}}))
 				hz.add(KHazard.record("yard-gas", k0 + Vector3(5.0, 0.0, 5.0), {"kind": "gas", "shape": {"type": "sphere", "r": 2.2, "y0": 1.0}}))
@@ -562,6 +562,30 @@ func _run_demo(dt: float) -> void:
 			if _step == 1 and _t > 40.0:
 				print("party_yard: no mine went off in 40 s")
 				get_tree().quit(1)
+		"storm":
+			# a hot dust storm over the yard (core/hazard's ambient air): the fog by the sight it leaves, the dust blowing,
+			# and the fighters short of breath and overheating as they close
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var hz := combat.get("hazards") as KHazardSet
+				hz.provide("dust", func(_p: Vector3, _tt: float) -> float: return 600.0)
+				hz.provide("temperature", func(_p: Vector3, _tt: float) -> float: return 56.0)
+				var air := KHazardAir.new()
+				air.name = "Air"
+				add_child(air)
+				ids["air"] = air
+				raid(3, 9.0)
+				cam_dist = 9.5
+				cam_yaw = 1.0
+				cam_pitch = -0.3
+				_shot_at = _t + 6.0
+			if ids.has("air"):
+				var we: WorldEnvironment = null
+				for c_v: Variant in get_children():
+					if c_v is WorldEnvironment:
+						we = c_v
+				if we != null:
+					(ids["air"] as KHazardAir).step(combat.get("hazards") as KHazardSet, cam, we.environment)
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:

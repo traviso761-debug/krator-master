@@ -29,5 +29,11 @@ ex.records.forEach(function(r){var rec=T.get(r.id);
   pts.forEach(function(p){samples.push({id:r.id,p:p,inside:H.inside(rec,p[0],p[2],p[1]),beyond:H.beyond(rec,p[0],p[2],p[1]),
     doses:ts.slice(0,4).map(function(t){return H.doses(rec,p[0],p[2],t,p[1],12);}),time:H.time?H.time(rec,p[0],p[2],0,p[1]):null});});});
 const phases=['a','vent-1','geyser','hz-golden:12','\u00e9t\u00e9'].map(function(id){return {id:id,ph:globalThis.KTRAPS.phase(id)};});
-fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases})+'\n');
+// the ambient bridge: each field read from `cur`, so one value set at a time
+let cur={};['pressure','temperature','rain','ph','dust','ash','alkali','visibility'].forEach(function(f){H.provide(f,function(){return cur[f]==null?NaN:cur[f];});});
+const sets=[{temperature:20},{temperature:-12},{temperature:-55},{temperature:52,dust:30},{temperature:30,dust:3,alkali:.3},{ph:2.5,rain:6},
+  {pressure:.3,temperature:-20},{ash:12,visibility:800},{dust:200},{visibility:40,dust:1},{pressure:.05,ash:40,temperature:75}];
+const ambient=sets.map(function(v){cur=v;return {vals:v,hits:H.ambient(0,0,0,0),guarded:H.ambient(0,0,0,0,{dust:.7,cold:.5,hot:1}),sight:H.sight(0,0,0,0)};});
+const seen=[[0,100],[10,100],[50,100],[99,100],[120,100],[5,Infinity]].map(function(q){return {d:q[0],range:q[1]===Infinity?null:q[1],k:H.seen(q[0],q[1])};});
+fs.writeFileSync(path.join(__dirname,'golden.json'),JSON.stringify({records:ex.records,samples:samples,phases:phases,ambient:ambient,seen:seen})+'\n');
 console.log('golden.json: '+ex.records.length+' records, '+samples.length+' samples');

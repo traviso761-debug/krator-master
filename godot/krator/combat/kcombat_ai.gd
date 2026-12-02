@@ -276,6 +276,9 @@ func _pick_target(everyone: Array) -> KCombatAI:
 				continue
 		elif d > AGGRO_M:
 			continue
+		# (in a dust storm or fog it notices nobody past what it can see: KHazardSet.sight)
+		if brain != null and brain.stats != null and d > brain.stats.status.sight_m:
+			continue
 		if o == target:
 			d -= SWITCH_M
 		if d < best_d:

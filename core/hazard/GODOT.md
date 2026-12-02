@@ -7,8 +7,12 @@ make, shape, inside, beyond, the clock and `phase`, state with triggers, mines a
 MINES, blast, leaves), `KHazardSet` (the live records with their Area3Ds, `step_on` for triggers and mines, what a mine
 leaves, the overlay; `from_import` takes the importer's Hazards node) and `KHazardExposure` (a walker's soak and doses fed
 to the combat statuses, `godot/krator/combat/kcombat_status.gd`). `godot/tests/hazard/khazard_test.gd` checks it against
-`golden.json`, the page's KHAZ sampled by `make_golden.js`. Not yet: the named stateFns (`KTRAPS.state`, `KFIRE.run`,
-`KORONA.pitState`, the tunnels'), ambient fields, `move` drift, crusts, navigation regions, taboos. The port also carries
+`golden.json`, the page's KHAZ sampled by `make_golden.js`. Also ported, the same day: the ambient bridge
+(`KHazardSet.provide(field, fn)`, `ambient`, `sight`, `aim`; `KHazard.ambient`, `sight`, `seen`, checked against the page) fed
+to each walker (the air's heat, cold and dust as their own slow statuses, `overheated`, `chilled`, `breathless`; sight
+limits whom a fighter notices), the looks (`KHazardLook`: lava's crust, burning ground, gas, frost, motes) and the air
+(`KHazardAir`: fog by the sight range, dust blowing). Not yet: the named stateFns (`KTRAPS.state`, `KFIRE.run`,
+`KORONA.pitState`, the tunnels'), `move` drift, crusts, navigation regions, taboos. The port also carries
 the Ancient's Valley kinds (rad, gravity, lift, phase, taint, emp), which the page's VOCAB does not have yet.
 
 ## The data

@@ -124,6 +124,16 @@ func _open() -> void:
 	add_child(combat)
 	combat.call("setup", null, DisplayServer.get_name() != "headless")
 	combat.connect("said", _say)
+	# the fight is in Esper's own air (es_climate.gd): the sun's felt heat on the sim's clock, and dust in a dust storm
+	var climate: RefCounted = sim.get("climate") if sim != null else null
+	var hz := combat.get("hazards") as KHazardSet
+	if climate != null and hz != null:
+		var s := sim
+		hz.provide("temperature", func(_p: Vector3, _t: float) -> float:
+			var cm := float(s.get("clock_min"))
+			return float(climate.felt_c(cm / 1440.0, fposmod(cm / 60.0, 24.0), "sun")))
+		hz.provide("dust", func(_p: Vector3, _t: float) -> float:
+			return 40.0 if String(climate.get("weather")) == "dust" else 0.2)
 	enlisted_raiders = 0
 	enlisted_lancers = 0
 	_t = 0.0
