@@ -8,7 +8,12 @@ window._biome=null;window._lungs=null;
  if(typeof SHIGH!=='undefined'&&STN.shigh!==false){try{window._biome=SHIGH.build({R:TERR.R-150,quality:q});}catch(e){reportErr('shighlands (read in place): '+e.stack);}}
  /* THE CANOPY (the Bells): the hyperjungle read in place, its heroes inside 1.5 km, its far crowns as impostors; nothing roots on the face's rock (STN.rootRock) */
  if(typeof HYPERJUNGLE!=='undefined'&&STN.jungle){if(Q.get('diet')!=='0')Object.assign(HYPERJUNGLE.LOD,{tree:1200,sap:1800,floor:800,mid:1800,far:2600});
-  try{window._jungle=HYPERJUNGLE.build({R:TERR.R-200,quality:q,heroR:1500,fauna:STN.fauna!==false});   /* its fauna read in place: the fang gliders and the sky rays (PLAN.md section 8) */}catch(e){reportErr('hyperjungle (read in place): '+e.stack);}}
+  /* the canopy stands on the ground as drawn (84: DRAWN_H, the 480-cell mesh the audit and the eye read): the hyperjungle places on BIO.terrainH,
+     the land, which over the scarp's shoulders lies up to ~2 m above the drawn chords, so its floor cards hung in the air there (the stem audit:
+     31 of 235 stem-held clumps off every structure). The host's ground is lent for the build only; the fauna's ticks read the land as before */
+  const hostH=BIO.host.terrainH;if(typeof DRAWN_H!=='undefined')BIO.host.terrainH=(x,z)=>DRAWN_H(x,z);
+  try{window._jungle=HYPERJUNGLE.build({R:TERR.R-200,quality:q,heroR:1500,fauna:STN.fauna!==false});   /* its fauna read in place: the fang gliders and the sky rays (PLAN.md section 8) */}catch(e){reportErr('hyperjungle (read in place): '+e.stack);}
+  finally{BIO.host.terrainH=hostH;}}
  const gd=typeof DRAWN_H!=='undefined'?DRAWN_H:terrainH;
  try{window._lungs=LUNG.build({layout:LUNG_L,ground:gd,station:STN.key,clip:TERR.R-60,walk:typeof KWALK!=='undefined'?KWALK:null,normal:(x,z)=>FIELDK.normal(x,z),deckY:CLIP_Y,quality:Math.min(1,q*1.3)});}catch(e){reportErr('lungs: '+e.stack);}
  if(LUNG.buildStair&&STN.stair){try{window._stair=LUNG.buildStair(LUNG_L,{walk:typeof KWALK!=='undefined'?KWALK:null,ground:gd,normal:(x,z)=>FIELDK.normal(x,z),scarp:SCARP,y0:1500,y1:2700});}catch(e){reportErr('stair: '+e.stack);}}
