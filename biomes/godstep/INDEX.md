@@ -23,9 +23,9 @@ From `core/biome/` (shared; see `core/README.md`): `10-core-head.js`, `20-core-k
 | `45a5-host-region.js` | 1 |  |
 | `45b-host-model.js` | 12 |  |
 | `45c-host-field.js` | 8 | the fields (cached on a 20 m lattice) (30); the host binding (71) |
-| `50-biome-godstep-species.js` | 7 | the ground classes (sRGB; PLAN.md sections 2 and (11); the items (28) |
+| `50-biome-godstep-species.js` | 18 | the ground classes (sRGB; PLAN.md sections 2 and (11); the items (28) |
 | `51-biome-godstep-stalk.js` | 5 |  |
-| `60-biome-godstep-ground.js` | 5 |  |
+| `60-biome-godstep-ground.js` | 9 |  |
 | `70-biome-godstep.js` | 2 |  |
 | `82-host-sky.js` | 4 | light modes (32) |
 | `84-host-ground.js` | 18 |  |

@@ -11,6 +11,10 @@
  "tex": [
   "scree",
   "lavaCrust",
-  "lichenCrust"
+  "lichenCrust",
+  "fern",
+  "mossSurf",
+  "liverwort",
+  "waxySurf"
  ]
 }

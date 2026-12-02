@@ -21,7 +21,14 @@ const PAL=OPAL.PAL={
  fern:[0xdce8ea,0xe6eeee,0xd4e2e6,0xeaf0ec],fernC2:[0xd8c4f4,0xc8d0f6,0xe4c8ee],   /* near white: card.irisfern carries its own blue-violet (a dark tint made it black) */
  pad:[0xa4d8c4,0xb0e0cc,0x96ccb8],padC2:[0xf4c4ac,0xf0b0c4,0xf8d4a8],   /* light: the pad map is green-grey already (a dark tint drew blots on the water) */
  chalice:[0xe2e0d8,0xd8dcdc,0xeae4dc],stalk:[0xb0a898,0xa49a8a],
- tussock:[0xa89a6a,0xb4a676,0x9a8c60,0xc0b282]};
+ tussock:[0xa89a6a,0xb4a676,0x9a8c60,0xc0b282],
+ glacierlichen:[0xc6d4de,0xd4e0e6,0xb8cad8],icebell:[0x9ec8e4,0xb4d8f0,0x8ab8dc],
+ silicasedge:[0x7ea89a,0x8eb8a8,0x709a8c],horsetail:[0x6e9e86,0x7eae96,0x608e78],
+ mistbegonia:[0x6ca4a2,0x7cb4b0,0x5c9494],sundew:[0xc2544a,0xd46858,0xb04842],
+ sinterreed:[0xc2c6a8,0xd0d4b6,0xb4b89a],peacockmoss:[0x4e8e7e,0x5e9e8e,0x427e72],
+ firebract:[0xd86e3a,0xe88446,0xc45a32],aditfungus:[0xd4ccc4,0xc4ccd4,0xe0d6cc],
+ heath:[0x8c84a4,0x9c94b4,0x7c7494],curtain:[0x5aa48c,0x6ab49c,0x4c947e],
+ riftginger:[0xc84c44,0xd85e50,0xb2403a]};
 // ---------------------------------------------------------------- the Xanadu kin (data: the source, the delta, where it stands; PLAN.md section 3.2)
 // irid: a code of Xanadu's PAL.irid (Xanadu's builders pick each leaf card's second colour from it); colour: the builder's own colour fields
 // (leaf, bark) replaced; scale: H, rb and crownR multiplied (a high, cold bench grows them smaller). zone: the terraces (station keys) and the
@@ -35,10 +42,10 @@ OPAL.KIN=[
   zone:{upperbed:.55,middlebed:1,lowerbed:1,riftmouth:1.2},ground:'shore',tags:K('temperate','humid','yes',['Dfc','Cfb','Cfa','Af'])},
  {key:'prismpine',from:'xanadu.cloudpine',name:'Prism cloud pine',why:'Xanadu\'s cloud pine on the moraines and the sinter ledges, its needle pads waxed frost-white with silica',
   delta:{colour:{leaf:[0x5e8a8a,0x6e9aa0,0x4e7a80,0x86a8ac],bark:[0x8a5a4a,0x7a4e44,0x9a6a54]},scale:{H:.85,crownR:.9}},
-  zone:{upperbed:.5,middlebed:.2},ground:'dry',   /* the upper bed's tree, but thinned: the willows on the tarns' shores share it */tags:K('cold-temperate','subhumid','no',['Dfc','Cfb'])},
+  zone:{upperbed:.5,middlebed:.2},ground:'dry',   /* the upper bed's tree, but thinned: the willows on the tarns' shores share it */tags:K('cold..temperate','subhumid','no',['Dfc','Cfb'])},
  {key:'glassplume',from:'xanadu.frostwillow',name:'Glass-plume frost willow',why:'Xanadu\'s frost willow on the tarns\' and lakes\' shores: curtains of silica-spicule twigs, silver-mint going amethyst',
   delta:{colour:{leaf:[0xc8e8dc,0xd2f0e4,0xb8dcd0]},irid:'SL',scale:{H:.85}},
-  zone:{upperbed:1.6,middlebed:.8},ground:'shore',tags:K('cold-temperate','humid','yes',['Dfc','Cfb'])},
+  zone:{upperbed:1.6,middlebed:.8},ground:'shore',tags:K('cold..temperate','humid','yes',['Dfc','Cfb'])},
  {key:'firebreaker',from:'xanadu.breakercrown',name:'Fire-opal breaker crown',why:'Xanadu\'s breaker crown on the risers\' rims and the cataract\'s: silica-stiffened blades garnet-black in shade, harlequin orange and gold in the spray',
   delta:{colour:{leaf:[0x8a1420,0xc8341c,0xf06a2a,0xffa030,0xe8502a]},irid:'TL'},
   zone:{middlebed:.7,lowerbed:1,riftmouth:1.4},ground:'rim',tags:K('temperate..subtropic','semiarid..subhumid','no',['Cfb','Cfa','Af'])},
@@ -51,7 +58,7 @@ OPAL.KIN=[
 // the neighbours at the edges (PLAN.md section 9, item 7): the Rift's trumpet tree and bell palm on the mouth's fan, read in place (riftmouth's kin)
 OPAL.EDGE={riftmouth:[{key:'rifttrumpet',from:'rift.trumpet',name:'Trumpet tree (the Rift\'s, at the threshold)',delta:{scale:{H:.8}},ground:'fan',w:.25}   /* the edge, not the stand: the threshold is Opal Valley's */,
  {key:'riftbellpalm',from:'rift.bellpalm',name:'Bell palm (the Rift\'s, at the threshold)',delta:{scale:{H:.55,rb:.8,crownR:.7}},ground:'fan',w:.12}]};
-// ---------------------------------------------------------------- the kit's own species
+// ---------------------------------------------------------------- the kit's own 18 species
 const SPECIES=OPAL.SPECIES=[
  {key:'silicacushion',name:'Silica cushion',how:'hard rosettes 10-60 cm on the moraines and the glacier\'s margins, their leaves cased in silica: frost-white facing the sun, violet and ice-blue at a slant',
   items:['opcushion'],tags:K('polar','semiarid','no',['ET','Dfc','Dsc'],{zone:['glacier','upperbed']})},
@@ -61,11 +68,53 @@ const SPECIES=OPAL.SPECIES=[
   items:['oppad'],tags:K('temperate..subtropic','humid','yes',['Cfb','Cfa'],{zone:['middlebed','lowerbed']})},
  {key:'sinterchalice',name:'Sinter chalice',how:'saucer-capped water-catchers 1-3 m on the warm sinter and in the falls\' mist, stalk and cap banded like matrix opal (Oidong\'s chalice tree\'s small cousin)',
   items:['opchalice','opstalk'],tags:K('temperate','humid','both',['Cfb','Cfa'],{zone:['middlebed','lowerbed']})},
- {key:'tussock',name:'Valley tussock',how:'bunch grass on the open ground, tawny',items:['optuss'],tags:K('temperate','subhumid','no',['ET','Dfc','Cfb','Cfa','Af'],{zone:['glacier','upperbed','middlebed','lowerbed','riftmouth']})}];
+ {key:'tussock',name:'Valley tussock',how:'bunch grass on the open ground, tawny',items:['optuss'],tags:K('temperate','subhumid','no',['ET','Dfc','Cfb','Cfa','Af'],{zone:['glacier','upperbed','middlebed','lowerbed','riftmouth']})},
+ {key:'glacierlichen',name:'Potch rock-lichen',how:'milky-blue opalescent silica crusts plated over glacial moraine boulders and upper scree',
+  items:['opglacierlichen'],tags:K('polar..cold','semiarid','no',['ET','Dfc','Dsc'],{zone:['glacier','upperbed']})},
+ {key:'icebell',name:'Glacial opal-bell',how:'nodding frost-blue silica-bract bells along cold glacial meltwater runnels',
+  items:['opicebell'],tags:K('polar..cold','subhumid','both',['ET','Dfc'],{zone:['glacier','upperbed']})},
+ {key:'silicasedge',name:'Glass-edge sedge',how:'razor-edged blue-green lakeside sedge with phytolith-stiffened blades',
+  items:['opsedge'],tags:K('cold..temperate','humid','yes',['Dfc','Cfb','Cfa','Af'],{zone:['upperbed','middlebed','lowerbed','riftmouth']})},
+ {key:'hyalitehorsetail',name:'Hyalite scouring-rush',how:'hollow silica-jointed green-grey culms crowding cold and warm mineral seeps',
+  items:['ophorsetail'],tags:K('cold..temperate','humid','yes',['Dfc','Cfb','Cfa'],{zone:['upperbed','middlebed','lowerbed']})},
+ {key:'mistbegonia',name:'Nacre mist-begonia',how:'broad silver-teal structural-colour leaf rosettes thriving in cataract spray',
+  items:['opmistbegonia'],tags:K('temperate..subtropic','humid','both',['Cfb','Cfa','Af'],{zone:['middlebed','lowerbed','riftmouth']})},
+ {key:'opalsundew',name:'Fire-opal sundew',how:'crimson-amber carnivorous rosettes beaded with sticky mucilage on wet sinter-peat',
+  items:['opsundew'],tags:K('cold..temperate','humid','yes',['Dfc','Cfb','Cfa'],{zone:['upperbed','middlebed','lowerbed']})},
+ {key:'sinterreed',name:'Calcite-plume reed',how:'tall pale silica-plumed reeds standing in the shallow margins of the lower lakes',
+  items:['opreed'],tags:K('temperate..subtropic','humid','yes',['Cfb','Cfa','Af'],{zone:['middlebed','lowerbed','riftmouth']})},
+ {key:'peacockmoss',name:'Peacock-sheen moss',how:'velvety blue-emerald structural-colour moss hummocks on shaded risers and mossy stones',
+  items:['oppeacockmoss'],tags:K('cold..temperate','humid','both',['Dfc','Cfb','Cfa','Af'],{zone:['upperbed','middlebed','lowerbed','riftmouth']})},
+ {key:'firebract',name:'Harlequin bract-lily',how:'upright copper-and-teal silica-bract lilies gripping the canyon rims and mist ledges',
+  items:['opfirebract'],tags:K('temperate..subtropic','subhumid','no',['Cfb','Cfa','Af'],{zone:['middlebed','lowerbed','riftmouth']})},
+ {key:'aditfungus',name:'Potch-shelf bracket',how:'porcelain-banded opalescent shelf fungoid fruiting on damp rock faces and dig rims',
+  items:['opaditfungus'],tags:K('temperate..subtropic','humid','both',['Cfb','Cfa','Af'],{zone:['middlebed','lowerbed','riftmouth']})},
+ {key:'chalcedonyheath',name:'Chalcedony heath',how:'low woody heather with milky-lavender silica-waxed foliage on dry moraine ridges',
+  items:['opheath'],tags:K('polar..temperate','semiarid..subhumid','no',['ET','Dfc','Cfb'],{zone:['glacier','upperbed','middlebed']})},
+ {key:'cataractcurtain',name:'Spray-lace liverwort',how:'glistening emerald-violet liverwort aprons blanketing wet cataract steps and ledges',
+  items:['opcurtain'],tags:K('temperate..subtropic','humid','yes',['Cfb','Cfa','Af'],{zone:['middlebed','lowerbed','riftmouth']})},
+ {key:'riftginger',name:'Threshold prism-ginger',how:'warm-humid crimson-and-jade bract-ginger spikes growing where the lower valley meets the Rift',
+  items:['opginger'],tags:K('subtropic..tropic','humid','both',['Cfa','Af'],{zone:['lowerbed','riftmouth']})}];
 SPECIES.forEach((S,i)=>{S.i=i;});
-OPAL.HARVEST={silicacushion:HV('none',[],false,'Its silica cases come away as glassy scales: the Oidong monks grind them for a pearl ground.'),
- prismfern:HV('none',[],true,'The fronds keep their colour pressed: dried, a dye mordant.'),opalpad:HV('none',['seeds'],false,'The seeds are roasted on the lower lakes.'),
- sinterchalice:HV('none',[],false,'The caps hold rain: the miners drink from them.'),tussock:HV('thatch (and bedding)',[],false,'')};
+OPAL.HARVEST={
+ silicacushion:HV('none',[],false,'Its silica cases come away as glassy scales: the Oidong monks grind them for a pearl ground.'),
+ prismfern:HV('none',[],true,'The fronds keep their colour pressed: dried, a dye mordant.'),
+ opalpad:HV('none',['seeds'],false,'The seeds are roasted on the lower lakes.'),
+ sinterchalice:HV('none',[],false,'The caps hold rain: the miners drink from them.'),
+ tussock:HV('thatch (and bedding)',[],false,'Coarse valley bunchgrass cut for miners\' roofs and pack-beast bedding.'),
+ glacierlichen:HV('none',[],false,'Scraped from moraine cobbles as a fine abrasive polish for lapidary wheels.'),
+ icebell:HV('none',['young shoots'],true,'Chilled petals steeped as a mild fever tisane by upper-bed diggers.'),
+ silicasedge:HV('woven mats',[],false,'Silica-edged blades split and woven into rot-proof mining-crib mats.'),
+ hyalitehorsetail:HV('scouring bundles',[],false,'Stiff phytolith stems bundled for burnishing opal matrix and brass fittings.'),
+ mistbegonia:HV('none',[],true,'Crisp sour leaves chewed for thirst or crushed as a cooling skin poultice.'),
+ opalsundew:HV('none',[],true,'Resinous dew-glands tinctured by Oidong apothecaries for cough syrups.'),
+ sinterreed:HV('thatch; basketry',[],false,'Hollow silica-rimmed reeds cut for roof thatch and lakeside fish-traps.'),
+ peacockmoss:HV('packing moss',[],false,'Springy damp moss used to cushion raw opal rough in transport crates.'),
+ firebract:HV('none',['bulbs'],false,'Starchy subterranean bulbs roasted in coals by canyon prospectors.'),
+ aditfungus:HV('tinder',[],false,'Tough banded brackets dried as slow-burning miner\'s punk for lantern wicks.'),
+ chalcedonyheath:HV('kindling',[],false,'Resinous gnarled twigs burned on the treeless glacier and upper moraines.'),
+ cataractcurtain:HV('none',[],true,'Wet-ledge liverwort dried as a styptic dressing for silica-cut hands.'),
+ riftginger:HV('none',['rhizome'],true,'Pungent aromatic rhizomes traded up from the Rift threshold as a warming spice.')};
 SPECIES.forEach(S=>{S.tags.harvest=OPAL.HARVEST[S.key];});
 const byKey={};SPECIES.forEach(S=>byKey[S.key]=S);OPAL.byKey=byKey;
 OPAL.plantOfItem=it=>{for(const S of SPECIES)if(S.items.indexOf(it)>=0)return S;return null;};
@@ -78,7 +127,8 @@ TX.fern=BIO.alphaTex(256,(g,S)=>{for(let k=0;k<9;k++){const x0=S*(.2+.6*k/8),a=(
  for(let j=1;j<12;j++){const t=j/12,px=S*.5+(x0+a*S*t-S*.5)*t,py=S-(S*.92)*t;g.lineWidth=2;g.beginPath();g.moveTo(px,py);g.lineTo(px-10*(1-t),py-6);g.moveTo(px,py);g.lineTo(px+10*(1-t),py-6);g.stroke();}}},[120,150,150]);
 TX.pad=BIO.alphaTex(256,(g,S)=>{g.fillStyle='rgba(110,150,140,1)';g.beginPath();g.arc(S/2,S/2,S*.47,.12,TAU-.12);g.lineTo(S/2,S/2);g.fill();
  g.strokeStyle='rgba(170,200,190,1)';g.lineWidth=2;for(let k=0;k<14;k++){const a=.2+k/14*(TAU-.4);g.beginPath();g.moveTo(S/2,S/2);g.lineTo(S/2+Math.cos(a)*S*.45,S/2+Math.sin(a)*S*.45);g.stroke();}},[110,150,140]);
-const solid=()=>{const m=BIO.solidMat?BIO.solidMat(null):new T3.MeshLambertMaterial({color:0xffffff});m.vertexColors=true;return m;};
+const WHITE2=BIO.canvasTex(2,2,g=>{g.fillStyle='#fff';g.fillRect(0,0,2,2);});
+const solid=()=>{const m=BIO.solidMat?BIO.solidMat(WHITE2):new T3.MeshLambertMaterial({color:0xffffff,map:WHITE2});m.vertexColors=true;return m;};
 // the iridescent pairs: colA facing the eye, colB at grazing angles (multipliers on the vertex colour). Kept a hue shift, no added light (PLAN.md
 // section 9, item 3): the opal stays the rare thing it is priced as
 OPAL.IRID={cushion:[[1.0,1.02,1.04],[0.86,0.84,1.22]],chalice:[[1.04,1.0,0.94],[0.78,1.06,1.16]],stalk:[[1.02,1.0,0.96],[1.12,0.92,0.84]]};
@@ -86,9 +136,9 @@ const M=OPAL.M={
  tussock:BIO.leafMat(TX.tussock,'op-tussock',{swayW:'1.0',swayA:.10}),   /* no aN: its item declares none (the cards drew black)*/
  fern:BIO.leafMat(TX.fern,'op-fern',{aN:true,irid:true,swayW:'(position.y)',swayA:.05}),
  pad:BIO.leafMat(TX.pad,'op-pad',{aN:true,irid:true,swayW:'0.0',swayA:0}),
- cushion:BIO.iridBarkMat(null,'op-cushion',...OPAL.IRID.cushion),
- chalice:BIO.iridBarkMat(null,'op-chalice',...OPAL.IRID.chalice),
- stalk:BIO.iridBarkMat(null,'op-stalk',...OPAL.IRID.stalk),
+ cushion:BIO.iridBarkMat(WHITE2,'op-cushion',...OPAL.IRID.cushion),
+ chalice:BIO.iridBarkMat(WHITE2,'op-chalice',...OPAL.IRID.chalice),
+ stalk:BIO.iridBarkMat(WHITE2,'op-stalk',...OPAL.IRID.stalk),
  solid:solid()};
 OPAL.SWAP=BIO.libSwap('opalvalley',M);
 // ---------------------------------------------------------------- the items
@@ -98,4 +148,17 @@ BIO.def('opfern',BIO.geo.clump(),M.fern,{attrs:['aN','aC2'],label:'Prism fern'})
 BIO.def('opchalice',BIO.fung.cap({form:'disc',h:.18,seg:14,rings:3,wav:6,wavA:.08,under:'pores',seed:20202}),M.chalice,{label:'Sinter chalice (cap)'});
 BIO.def('opstalk',BIO.fung.stalk({r0:.16,r1:.09,ribs:5,seg:8,rings:4}),M.stalk,{label:'Sinter chalice (stalk)'});
 BIO.def('optuss',BIO.geo.clump(),M.tussock,{label:'Valley tussock'});
+BIO.def('opglacierlichen',BIO.fung.cap({form:'disc',h:.07,seg:10,rings:2,lump:.22,under:'none',wav:5,wavA:.1,seed:20203}),M.cushion,{label:'Potch rock-lichen'});
+BIO.def('opicebell',BIO.fung.cap({form:'dome',h:.75,seg:10,rings:3,lump:.15,under:'none',wav:5,wavA:.08,seed:20204}),M.cushion,{label:'Glacial opal-bell'});
+BIO.def('opsedge',BIO.geo.clump(),M.tussock,{label:'Glass-edge sedge',sward:false});
+{const g=new T3.CylinderGeometry(.045,.07,1,6,3);g.translate(0,.5,0);BIO.def('ophorsetail',g,M.chalice,{label:'Hyalite scouring-rush'});}
+BIO.def('opmistbegonia',BIO.fung.cap({form:'disc',h:.16,seg:10,rings:3,lump:.25,under:'none',wav:6,wavA:.14,seed:20205}),M.chalice,{label:'Nacre mist-begonia'});
+BIO.def('opsundew',BIO.fung.cap({form:'disc',h:.12,seg:10,rings:2,lump:.3,under:'none',wav:8,wavA:.15,seed:20206}),M.solid,{label:'Fire-opal sundew'});
+BIO.def('opreed',BIO.geo.clump(),M.tussock,{label:'Calcite-plume reed',sward:false});
+BIO.def('oppeacockmoss',BIO.fung.cap({form:'dome',h:.32,seg:10,rings:3,lump:.35,under:'none',wav:6,wavA:.1,seed:20207}),M.cushion,{label:'Peacock-sheen moss'});
+BIO.def('opfirebract',BIO.fung.cap({form:'cup',h:.85,seg:10,rings:3,lump:.18,under:'none',wav:5,wavA:.12,seed:20208}),M.chalice,{label:'Harlequin bract-lily'});
+BIO.def('opaditfungus',BIO.fung.cap({form:'shelf',h:.22,seg:10,rings:3,lump:.2,under:'pores',wav:5,wavA:.08,seed:20209}),M.chalice,{label:'Potch-shelf bracket'});
+BIO.def('opheath',BIO.fung.cap({form:'dome',h:.58,seg:10,rings:3,lump:.4,under:'none',wav:7,wavA:.14,seed:20210}),M.cushion,{label:'Chalcedony heath'});
+BIO.def('opcurtain',BIO.fung.cap({form:'disc',h:.1,seg:10,rings:2,lump:.24,under:'none',wav:6,wavA:.12,seed:20211}),M.chalice,{label:'Spray-lace liverwort'});
+{const g=new T3.ConeGeometry(.18,1,7,2);g.translate(0,.5,0);BIO.def('opginger',g,M.chalice,{label:'Threshold prism-ginger'});}
 })();

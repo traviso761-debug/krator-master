@@ -30,17 +30,17 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `45-host-stage.js` | 14 | the land (40); the fields (cached below; these are the definiti (92); the host binding (140) |
+| `45-host-stage.js` | 16 | the land (40); the fields (cached below; these are the definiti (115); the host binding (159) |
 | `48-outl-colony.js` | 7 |  |
-| `50-outl-species.js` | 16 | the nine colony types (PLAN.md section 4, "The c (17); the forms on this station (the other types' form (43); palettes (PLAN.md section 2: violet and teal in  (94); the library (materials.json; tools/textures/pack (109); materials (129); the items: unit geometry from BIO.fung (origin a (147) |
-| `60-outl-colonies.js` | 14 | the ground each type may hold (PLAN.md section 3 (19) |
+| `50-outl-species.js` | 29 | the nine colony types (PLAN.md section 4, "The c (17); all 35 native xeno species (32 colonial forms +  (41); palettes (PLAN.md section 2) (168); the library (materials.json; tools/textures/pack (192); materials (210); the items: unit geometry from BIO.fung (origin a (246) |
+| `60-outl-colonies.js` | 22 | the ground each of the nine colony types may hol (16) |
 | `70-outl.js` | <1 |  |
-| `84-host-ground.js` | 8 | the painted ground (14) |
+| `84-host-ground.js` | 7 | the painted ground (13) |
 | `85-host-far.js` | 2 |  |
 | `89-host-sky.js` | 1 |  |
 | `89z-host-atmos.js` | 2 |  |
-| `89zw-host-water.js` | 1 |  |
+| `89zw-host-water.js` | 2 |  |
 | `89zx-host-build.js` | 2 |  |
-| `98-host-views.js` | 8 | the colony rule's checks (33) |
+| `98-host-views.js` | 10 | the colony and decay checks (40) |
 | `99-host-take.js` | 5 | the inspector's words: a form names its colony a (4); budgets and checks (18); the page, handed to the host (38) |
 | `99-tail.html` | <1 |  |

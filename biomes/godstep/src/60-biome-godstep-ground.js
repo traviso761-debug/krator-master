@@ -41,7 +41,31 @@ GSTEP.buildGround=function(R,q,box){const K=KRAND,F=BIO.host.fields,H=BIO.host.t
    BIO.put('crust',[x,H(x,z)+.01,z],qEuler(0,u(h,6)*TAU,0),[s,1,s*mix(.7,1.2,u(h,7))],pick(P.crust,h));st.crusts++;});
   // ---- moss skins on the cones' north faces, bright and close (they read as the ground's paint further off)
   cells(4,0x3055,(i,j,x0,z0,h)=>{const x=x0+4*u(h,1),z=z0+4*u(h,2);if(!inBox(x,z))return;const w=F.moss(x,z);if(u(h,3)>w*.8*q)return;
-   const s=mix(.6,2.2,u(h,4));BIO.range=420;BIO.put('mossmat',[x,H(x,z)+.02,z],qEuler(0,u(h,6)*TAU,0),[s,1,s*mix(.7,1.2,u(h,7))],pick(P.moss,h));st.moss++;});}
+   const s=mix(.6,2.2,u(h,4));BIO.range=420;BIO.put('mossmat',[x,H(x,z)+.02,z],qEuler(0,u(h,6)*TAU,0),[s,1,s*mix(.7,1.2,u(h,7))],pick(P.moss,h));st.moss++;});
+  // ---- 14 native basalt-plateau, rille, kipuka, playa-edge, scoria-cone & thermal-hearth species (KRAND deterministic)
+  const fOf=(k,x,z)=>F[k]?F[k](x,z):0;
+  const NAT=[
+   ['endolith',7,0xE1D0,200,P.endolith,[.28,1.0],[1,1],(x,z)=>fOf('face',x,z)<.45&&fOf('snow',x,z)<.5?(fOf('palag',x,z)*.55+fOf('skin',x,z)*.12)*.14:0],
+   ['basaltsage',8,0xB5A6,240,P.sage,[.35,.85],[.8,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.28&&fOf('sand',x,z)<.35?(fOf('soil',x,z)*.45+fOf('talus',x,z)*.2)*smooth(.55,.18,fOf('slope',x,z))*.16:0],
+   ['kipukafescue',7,0xF35C,220,P.fescue,[.3,.72],[.85,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.25&&fOf('sand',x,z)<.3?fOf('soil',x,z)*smooth(.45,.12,fOf('slope',x,z))*.18:0],
+   ['scoriapink',6,0x5C09,190,P.pink,[.18,.45],[.7,1.1],(x,z)=>bare(x,z)&&fOf('face',x,z)<.35?(fOf('cone',x,z)*.55+fOf('talus',x,z)*.15)*smooth(.65,.25,fOf('slope',x,z))*.16:0],
+   ['playasaltbush',8,0x5A17,260,P.saltbush,[.4,.95],[.85,1.2],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.06&&pl<.65?.22*(1-Math.abs(pl-.35)/.35):0;}],
+   ['glasswort',6,0x61A5,180,P.glasswort,[.16,.38],[.8,1.15],(x,z)=>{const pl=fOf('playa',x,z);return fOf('snow',x,z)<.5&&pl>.12&&pl<.72?.18:0;}],
+   ['rillefern',7,0x811E,190,P.rillefern,[.25,.55],[.8,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.42?(fOf('talus',x,z)*.45+fOf('soil',x,z)*.12)*smooth(.7,.25,fOf('slope',x,z))*.14:0],
+   ['ilmenitecup',6,0x11C9,150,P.ilmenitecup,[.16,.38],[.8,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.3&&fOf('sand',x,z)<.35?(fOf('lichen',x,z)*.5+fOf('soil',x,z)*.1)*smooth(.6,.2,fOf('slope',x,z))*.12:0],
+   ['blacksandsedge',7,0xB5ED,220,P.sandsedge,[.32,.7],[.85,1.2],(x,z)=>{const sd=fOf('sand',x,z);return fOf('snow',x,z)<.5&&sd>.18&&sd<.82?.18:0;}],
+   ['hearthbristle',6,0x4E87,190,P.hearthbristle,[.22,.58],[.75,1.15],(x,z)=>fOf('snow',x,z)<.5&&fOf('face',x,z)<.35?(fOf('moss',x,z)*.45+fOf('palag',x,z)*.25)*.16:0],
+   ['stairthyme',6,0x7473,170,P.thyme,[.22,.56],[1,1],(x,z)=>{const pt=fOf('path',x,z);return fOf('snow',x,z)<.5&&fOf('face',x,z)<.25&&(pt>.08&&pt<.75?.22:fOf('soil',x,z)*.04);}],
+   ['cinderbroom',9,0xC1B8,260,P.broom,[.5,1.15],[.85,1.2],(x,z)=>bare(x,z)&&fOf('face',x,z)<.35?(fOf('cone',x,z)*.45+fOf('talus',x,z)*.25)*smooth(.65,.2,fOf('slope',x,z))*.16:0],
+   ['basaltstonecrop',6,0x570C,170,P.stonecrop,[.16,.4],[.8,1.1],(x,z)=>bare(x,z)&&fOf('face',x,z)<.3&&fOf('sand',x,z)<.35?(fOf('lichen',x,z)*.35+fOf('soil',x,z)*.25)*smooth(.65,.2,fOf('slope',x,z))*.12:0],
+   ['frostheather',8,0xF8E7,230,P.heather,[.3,.72],[.8,1.15],(x,z)=>bare(x,z)&&fOf('face',x,z)<.28&&fOf('sand',x,z)<.3?(fOf('soil',x,z)*.32+fOf('moss',x,z)*.25)*smooth(.55,.18,fOf('slope',x,z))*.14:0]
+  ];
+  NAT.forEach(N=>{const k=N[0];if(!BIO.items[k])return;let cnt=0;
+   cells(N[1],N[2],(i,j,x0,z0,h)=>{const x=x0+N[1]*u(h,1),z=z0+N[1]*u(h,2);if(!inBox(x,z))return;
+    const w=N[7](x,z);if(!(w>0)||u(h,3)>w*q)return;
+    const s=mix(N[5][0],N[5][1],u(h,4)),sy=N[6][0]===1&&N[6][1]===1?1:s*mix(N[6][0],N[6][1],u(h,8));
+    BIO.range=N[3];BIO.put(k,[x,H(x,z)+(sy===1?.01:-.02),z],qEuler((u(h,5)-.5)*.14,u(h,6)*TAU,(u(h,7)-.5)*.14),[s,sy,s*mix(.85,1.15,u(h,9))],pick(N[4],h));cnt++;});
+   st[k]=cnt;});}
  // ---- cairns along the procession's way: one every ~110 m of its line, a pace off it (opt.path: the host's points)
  const PP=GSTEP.PATH_PTS||[];let run=0,next=60;
  for(let k=0;k<PP.length-1;k++){const a=PP[k],b=PP[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(L>0))continue;

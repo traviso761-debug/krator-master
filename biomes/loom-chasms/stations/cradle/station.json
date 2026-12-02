@@ -42,7 +42,7 @@
     "src/70-biome-greatchasm.js"
    ],
    "GCH",
-   "*"
+   ["cush", "grass", "ground.steppe", "ground.wadi", "groundDetail", "needle", "pebble", "rock", "rosette", "sac"]
   ],
   "nsemiarid": [
    [
@@ -50,7 +50,7 @@
     "src/55-biome-nsemiarid-trees.js"
    ],
    "NSEMIARID",
-   "*"
+   ["bark.poplar", "bark.smooth", "leaf.blossom", "leaf.poplar", "leaf.round"]
   ]
  },
  "core": {

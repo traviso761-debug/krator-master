@@ -12,7 +12,7 @@
   "greatchasm": [
    ["src/50-biome-greatchasm-species.js", "src/60-biome-greatchasm-floor.js", "src/70-biome-greatchasm.js"],
    "GCH",
-   "*"
+   ["cush", "ember", "grass", "ground.lichen", "ground.pave", "ground.steppe", "ground.wadi", "groundDetail", "lichen", "needle", "pebble", "rock", "rosette", "sac"]
   ]
  }
 }

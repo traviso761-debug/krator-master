@@ -41,13 +41,13 @@
     }
   ],
   "stats": {
-    "items": 18,
-    "instances": 4256,
+    "items": 24,
+    "instances": 4332,
     "buckets": 4,
     "triangles": 28714,
-    "materials": 39,
-    "textures": 35,
-    "records": 66,
+    "materials": 40,
+    "textures": 36,
+    "records": 72,
     "errors": 0
   },
   "page_errors": [],

@@ -63,9 +63,24 @@ function butteAt(x,z){let k=0,top=0,side=0;
   d=D/(B.r*(1+.13*Math.sin(3*a+B.s)+.07*Math.sin(5*a+2*B.s)+.08*(fbm(x*.01+B.s,z*.01,407,2)-.5))),f=smooth(1.06,.86,d);
   if(f>k){k=f;top=slopeH(B.x,B.z)+B.h;side=smooth(.7,.95,d)*smooth(1.1,.95,d);}}
  return{k,top,side};}
+// THE BASIN NICHES on the lower benches: a closed terminal salt pan in the SE corner (Z6) and a spring-fed riparian seep tarn (Z1/Z2)
+const SALT_PAN={x:2680,z:2780,r:460,depth:5.5,name:'The terminal salt pan (desalinating salt colonies)'};
+const RIVER_SEEP={x:1520,z:2150,r:320,depth:4.2,name:'The warm seep tarn (riparian river colonies)'};
+const BASIN_DISHES=[
+ {x:2590,z:2710,r:42,dep:.9,brine:true},{x:2760,z:2830,r:52,dep:1.0,brine:true},{x:2650,z:2910,r:36,dep:.85,brine:true},
+ {x:1460,z:2100,r:38,dep:.95,seep:true},{x:1575,z:2185,r:46,dep:1.05,seep:true},{x:1495,z:2245,r:32,dep:.85,seep:true}
+];
+function basinCut(x,z){
+ let cut=0;
+ const ds=Math.hypot(x-SALT_PAN.x,z-SALT_PAN.z)/SALT_PAN.r;
+ if(ds<1.25)cut+=SALT_PAN.depth*smooth(1.18,.72,ds);
+ const dr=Math.hypot(x-RIVER_SEEP.x,z-RIVER_SEEP.z)/RIVER_SEEP.r;
+ if(dr<1.25)cut+=RIVER_SEEP.depth*smooth(1.18,.70,dr);
+ for(let i=0;i<BASIN_DISHES.length;i++){const D=BASIN_DISHES[i],dd=Math.hypot(x-D.x,z-D.z)/D.r;if(dd<1.3)cut+=D.dep*smooth(1.22,.35,dd);}
+ return cut;}
 // THE ROCK: the 'outland' suite over the station's range; ledges where the rock shows (S.terrace: monotone, no new hollows)
 const STRATA=KSTRATA.create({seed:5101,recipe:'outland',range:[2050,4750],dip:[.6,.8,.006],warp:[7,2]});
-function land0(x,z){let h=slopeH(x,z)-ravCut(x,z);const B=butteAt(x,z);if(B.k>0)h=mix(h,Math.max(h,B.top+3*(fbm(x*.02,z*.02,409,2)-.5)),B.k);
+function land0(x,z){let h=slopeH(x,z)-ravCut(x,z)-basinCut(x,z);const B=butteAt(x,z);if(B.k>0)h=mix(h,Math.max(h,B.top+3*(fbm(x*.02,z*.02,409,2)-.5)),B.k);
  return h;}
 const _ledgeK=(x,z,h)=>{const q=zz(x,z);return .65*smooth(-400,-800,q)*smooth(-2850,-2500,q)+.75*butteAt(x,z).side;};
 function land1(x,z){const h=land0(x,z),k=_ledgeK(x,z,h);return k>.02?STRATA.terrace(x,z,h,k):h;}
@@ -78,11 +93,19 @@ const landH=KRELIEF.apply(land1,[PIT].concat(WADIS));
 const _tm={x:NaN,z:NaN,h:0};
 function terrainH(x,z){if(x===_tm.x&&z===_tm.z)return _tm.h;const h=landH(x,z);_tm.x=x;_tm.z=z;_tm.h=h;return h;}
 const plateauH=slopeH;   /* 84/85's name for the land before the cuts */
-// the wadis' pools after rain (the wadi records' own): the bell pools' lips
+// the wadis' pools after rain, plus the shallow brine and seep-tarn dishes
 const POOLS=[];WADIS.forEach((W,i)=>W.pools.forEach((P,k)=>{if(Math.abs(P.x)<TERR.R*1.05&&Math.abs(P.z)<TERR.R*1.05)POOLS.push({x:P.x,z:P.z,r:P.r,l:P.y,wadi:i,k});}));
+BASIN_DISHES.forEach((D,k)=>{POOLS.push({x:D.x,z:D.z,r:D.r*.88,l:terrainH(D.x,D.z)+D.dep*.68,brine:!!D.brine,seep:!!D.seep,k});});
 function waterH(x,z){for(let i=0;i<POOLS.length;i++){const P=POOLS[i];if(Math.abs(x-P.x)<P.r&&Math.abs(z-P.z)<P.r&&Math.hypot(x-P.x,z-P.z)<P.r*.95)return P.l;}return -1e9;}
-// the wadi colonies' seeds, one every ~380 m down each wadi's floor line (OUTL.SEEDS: the colony pass takes them, 60)
+// explicit colony seeds along the narrow wadi floors and in each basin niche
 const WADI_SEEDS=[];WADIS.forEach((W,i)=>{for(let k=8;k<W.pts.length;k+=9){const p=W.pts[k];WADI_SEEDS.push({id:'w'+i+'_'+k,x:p.x,z:p.z,type:'wadi'});}});
+[
+ {id:'salt0',x:2560,z:2680,type:'salt'},{id:'salt1',x:2810,z:2760,type:'salt'},{id:'salt2',x:2640,z:2940,type:'salt'},
+ {id:'riv0',x:1430,z:2060,type:'river'},{id:'riv1',x:1620,z:2170,type:'river'},{id:'riv2',x:1490,z:2290,type:'river'},
+ {id:'nur0',x:-2450,z:1350,type:'nursery'},{id:'nur1',x:-2100,z:1850,type:'nursery'},{id:'nur2',x:-2750,z:1950,type:'nursery'},
+ {id:'stp0',x:1950,z:1250,type:'steppe'},{id:'stp1',x:2350,z:1450,type:'steppe'},{id:'stp2',x:2050,z:1780,type:'steppe'},
+ {id:'rim0',x:-1400,z:-3020,type:'rim'},{id:'rim1',x:100,z:-3050,type:'rim'},{id:'rim2',x:1550,z:-3010,type:'rim'}
+].forEach(s=>WADI_SEEDS.push(s));
 // a landform part at a point: the wadi's floor, bar, bank or fan; the pit's bench, face, floor or spoil
 const _pm={x:NaN,z:NaN,p:null};
 function partAt(x,z){if(x===_pm.x&&z===_pm.z)return _pm.p;_pm.x=x;_pm.z=z;return(_pm.p=partAt0(x,z));}
@@ -90,14 +113,6 @@ function partAt0(x,z){const g=land1(x,z);for(let i=0;i<WADIS.length;i++){const p
  const p=KRELIEF.at(PIT,x,z,g);if(p)p.kind='pit';return p;}
 
 // ---------------------------------------------------------------- the fields (cached below; these are the definitions)
-// The kit's names (biomes/WORLD.md) and the Outlands' own (PLAN.md section 3):
-//   fog      the fog belt's cover: between FOG_Y0 and FOG_Y1, thickest on the faces turned south (to the wind), thinning to its top,
-//            carried a little way down the ravines (their air drains the cloud)
-//   seep     wet streaks: the ravines' floors on the wall and the mast band, and the foot of every bench (a hard bed over a soft one)
-//   ore      copper or turquoise within 6 m under the ground where the rock shows (a bed of the strata's copper kinds), or fresh rock in
-//            the pit and on its spoil: the miners' ground (the copper colony's lace crust)
-//   wadi     the wadi's floor and bars (1), its banks and fan (.5); pit 1 in the pit and on its spoil
-//   band     0 the shoulder, 1 the mast band, 2 the wall: the slope's band by height, for the paint and the zones
 const ASPECT=(x,z)=>{const e=8,gx=(slopeH(x+e,z)-slopeH(x-e,z))/(2*e),gz=(slopeH(x,z+e)-slopeH(x,z-e))/(2*e),g=Math.hypot(gx,gz);return g<1e-4?0:clamp(-gz/g,-1,1)*smooth(.02,.12,g);};   /* +1: faces south (downhill to +z) */
 function oreAt(x,z,h,rock,part){if(part&&part.kind==='pit'||part&&(part.part==='face'||part.part==='bench'||part.part==='spoil'))return 1;
  if(rock<.15)return 0;let o=0;const A={};
@@ -115,11 +130,15 @@ function fieldsAt(x,z,h,slope){const q=zz(x,z),B=butteAt(x,z),part=partAt(x,z);
  const seep=clamp(rv*smooth(2900,3200,h)*.9+_ledgeK(x,z,h)*smooth(.35,.6,slope)*.25*(.5+fbm(x*.01,z*.01,413,2)),0,1);
  const mastB=smooth(2900,3050,h)*smooth(FOG_Y0+80,FOG_Y0-200,h);
  const dry=smooth(3050,2850,h);
- const wet=clamp(.18+.62*fog+.45*seep+.3*mastB-.12*dry+.3*wadi*(.3),0,1);
- return{wet,flow:Math.max(seep,wadi*.4),upland:clamp((h-2300)/2200,0,1),canyon:rv,rim:smooth(-2500,-2900,q),rock,dune:0,oasis:0,slope,abyss:0,salt:0,
-  cold:clamp((h-3000)/1800,0,1),geo:0,barren:clamp(dry*.6+pit*.4,0,1),fog,seep,ore:oreAt(x,z,h,rock,part),wadi,pit,band,mast:mastB,dry,butte:B.k};}
+ const ds=Math.hypot(x-SALT_PAN.x,z-SALT_PAN.z)/SALT_PAN.r,salt=clamp(smooth(1.06,.82,ds)+.08*(fbm(x*.006,z*.006,415,2)-.5)*smooth(1.2,.9,ds),0,1);
+ const dr=Math.hypot(x-RIVER_SEEP.x,z-RIVER_SEEP.z)/RIVER_SEEP.r,oasis=clamp(smooth(1.06,.80,dr)+.08*(fbm(x*.007,z*.007,417,2)-.5)*smooth(1.2,.9,dr),0,1);
+ const nursery=clamp(smooth(-1620,-1920,x)*smooth(860,1120,q)*smooth(2420,2140,q)*(1-pit)*(1-B.k),0,1);
+ const steppe=clamp(smooth(1280,1560,x)*smooth(780,1040,q)*smooth(2460,2200,q)*(1-B.k)*(1-oasis)*(1-salt),0,1);
+ const wet=clamp(.18+.62*fog+.45*seep+.3*mastB+.55*oasis-.12*dry+.09*wadi,0,1);
+ return{wet,flow:Math.max(seep,wadi*.4,oasis*.6),upland:clamp((h-2300)/2200,0,1),canyon:rv,rim:smooth(-2500,-2900,q),rock,dune:0,oasis,slope,abyss:0,salt,
+  cold:clamp((h-3000)/1800,0,1),geo:0,barren:clamp(dry*.6+pit*.4+salt*.35,0,1),fog,seep,ore:oreAt(x,z,h,rock,part),wadi,pit,band,mast:mastB,dry,butte:B.k,nursery,steppe};}
 const SLOPEK=1.0;
-const FNAMES=['wet','flow','upland','canyon','rim','rock','dune','oasis','slope','abyss','salt','cold','geo','barren','fog','seep','ore','wadi','pit','band','mast','dry','butte'];
+const FNAMES=['wet','flow','upland','canyon','rim','rock','dune','oasis','slope','abyss','salt','cold','geo','barren','fog','seep','ore','wadi','pit','band','mast','dry','butte','nursery','steppe'];
 const FC=(function(){const N=400,S=TERR.R*2.2,a={};FNAMES.forEach(n=>a[n]=new Float32Array(N*N));a.h=new Float32Array(N*N);
  const cs=S/(N-1);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){a.h[j*N+i]=terrainH((i/(N-1)-.5)*S,(j/(N-1)-.5)*S);}
@@ -139,11 +158,11 @@ FIELD.oreX=EXACT.ore;
 
 // ---------------------------------------------------------------- the host binding
 const OBSTACLES=[];
-// the LOD spine: across each band, down each ravine and wadi, round the buttes and the pit
+// the LOD spine: across each band, down each ravine and wadi, round the buttes, the pit, the salt pan and the seep tarn
 const SPINE=[];
-for(let x=-2800;x<=2800;x+=700)for(const z of[-2200,-1300,-500,300,1300,2300,3000])SPINE.push([x,z]);
+for(let x=-2800;x<=2800;x+=700)for(const z of[-3000,-2200,-1300,-500,300,1300,2300,3000])SPINE.push([x,z]);
 RAV.forEach(R=>{for(let z=-2600;z<=3200;z+=450)SPINE.push([ravX(R,z),z]);});
-BUTTES.forEach(B=>SPINE.push([B.x,B.z]));SPINE.push(PIT.c.slice());
+BUTTES.forEach(B=>SPINE.push([B.x,B.z]));SPINE.push(PIT.c.slice(),[SALT_PAN.x,SALT_PAN.z],[RIVER_SEEP.x,RIVER_SEEP.z]);
 // the mask: nothing roots in a pool
 function rootMask(x,z){const h=terrainH(x,z),d=h-waterH(x,z);return d<.15?0:d<.7?(d-.15)/.55:1;}
 BIO.init({tags:'outlands',THREE:THREE,scene:scene,terrainH:terrainH,waterH:waterH,mask:rootMask,

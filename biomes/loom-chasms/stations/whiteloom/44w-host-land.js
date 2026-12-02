@@ -52,6 +52,7 @@ const LAND={name:'The White Loom (loom-chasms station 5)',title:'Krator biome â€
  farLabel:'The White Loom: Lake Nim west, the scarp east, Mount Caelum far west (the scale model 5.1)',
  kin:[],
  prebuild:()=>typeof NIM!=='undefined'?NIM.build():null,
+ build:()=>typeof NIM!=='undefined'?NIM.plant():null,
  hazards:()=>typeof NIM!=='undefined'?NIM.hazards():[],
  hazardMin:8,
  views:H=>typeof NIM!=='undefined'?NIM.views(H):{'From afar':H.look(2600,2600,400,0,0,0)},

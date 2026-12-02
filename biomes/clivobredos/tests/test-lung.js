@@ -15,6 +15,7 @@ for(const f of['core/biome/37-core-traps.js','core/hazard/20-core-hazard.js'])ev
 global.KHAZ=globalThis.KHAZ;
 eval(rd('core/terrain/38-core-relief.js')+';global.KRELIEF=KRELIEF;');
 eval(rd('biomes/clivobredos/src/41-biome-lung-data.js')+';global.LUNG=LUNG;');
+eval(rd('biomes/clivobredos/src/50-biome-lung-species.js'));
 const L=LUNG;
 let bad=0;const ok=(name,pass,neg)=>{const r=!!pass&&!neg;if(!r)bad++;console.log((r?'PASS  ':'FAIL  ')+name+(neg?' (its negative passed)':''));};
 const throws=f=>{try{f();return false;}catch(e){return true;}};
@@ -100,11 +101,71 @@ ok('a layout needs its scarp and its ground',throws(()=>L.layout({ground}))&&thr
  ok('the cold breath is on at the bells on a winter night',w.length===0||w.every(s=>s.on),false);
  ok('a role it does not know is refused',throws(()=>L.roleK('wobble',.5)),throws(()=>L.roleK('draw',.5)));}
 
-// ---- the sites and the species
+// ---- the sites and the 20 native breath-coupled fungoid species (with paired negative controls)
 {const Si=L.sites(G);ok('the sites publish every mouth, the hamlet at the greatest live mouth, and the stairs',Si.mouths.length===G.mouths.length&&Si.hamlet&&Si.mouths.find(m=>m.id===Si.hamlet.mouth).live,false);
  ok('no stair is lashed to a mirror lung',Si.stairs.every(s=>!G.lungs.find(l=>l.id===s.lung).mirror),false);
  const all=L.SPECIES.concat(Object.values(L.PLANTS));
  ok('every species and plant is tagged with its spiral and its harvest',all.every(S=>S.tags&&L.SPIRALS.indexOf(S.tags.spiral)>=0&&S.tags.harvest&&S.tags.koppen.length),false);
- ok('nothing in the biome glows (the owner, 2026-11-02): no species says it does',all.every(S=>!/glow|lumin/i.test(S.how)),!/glow/i.test('glows'));}
+
+ const WANT20=['lung','ring','bell','mouth','comb','husk','fringe','fallout','dewcoil','rimecap',
+  'holdclaw','mistfunnel','sumpfilter','ribwalk','ventvalve','gutterskin','huskmoss','sporesail','warmcup','frostlip'];
+ const species20Ok=BS=>{if(!Array.isArray(BS)||BS.length!==20)return false;const ks=new Set(BS.map(s=>s&&s.key));
+  return ks.size===20&&WANT20.every(k=>ks.has(k))&&BS.every(s=>s.talovolci&&s.name&&s.name.indexOf(s.talovolci)>=0&&L.GUILDS[s.guild]);};
+ const unionKeys=new Set(L.SPECIES.map(s=>s.key).concat(Object.keys(L.PLANTS)));
+ ok('20 unique native xeno forms with Talovolci names across all guilds',species20Ok(L.BOTANY_SPECIES)&&unionKeys.size===20&&WANT20.every(k=>L.byKey[k]),
+  species20Ok(L.BOTANY_SPECIES.slice(0,19))||species20Ok(L.BOTANY_SPECIES.slice(0,19).concat([L.BOTANY_SPECIES[0]])));
+
+ const hvOk=BS=>BS.every(s=>{const h=s&&s.harvest,th=s&&s.tags&&s.tags.harvest;
+  return h&&th&&h.wood==='none'&&Array.isArray(h.edible)&&typeof h.medicinal==='boolean'&&typeof h.note==='string'&&h.note.length>12;});
+ ok('every one of the 20 native forms carries a complete woodless fungoid HV harvest tag',hvOk(L.BOTANY_SPECIES)&&Object.keys(L.HARVEST).length===20,
+  hvOk(L.BOTANY_SPECIES.map((s,i)=>i===5?Object.assign({},s,{harvest:null}):s))||hvOk(L.BOTANY_SPECIES.map((s,i)=>i===11?Object.assign({},s,{harvest:{wood:'oak',edible:[],medicinal:false,note:'x'}}):s)));
+
+ const HELICAL=['lung','ring','bell','mouth','husk','fringe','dewcoil','holdclaw','mistfunnel','ribwalk','gutterskin','huskmoss','sporesail','frostlip'];
+ const spiralOk=BS=>BS.every(s=>s.hand===1&&s.tags&&L.SPIRALS.indexOf(s.tags.spiral)>=0)&&HELICAL.every(k=>{const s=BS.find(x=>x.key===k);return s&&s.tags.spiral!=='none';});
+ ok('right-handed spiral rule: every helical/elongated native form spirals right-handed (hand: 1)',spiralOk(L.BOTANY_SPECIES),
+  spiralOk(L.BOTANY_SPECIES.map((s,i)=>i===11?Object.assign({},s,{hand:-1}):s))||spiralOk(L.BOTANY_SPECIES.map(s=>s.key==='sporesail'?Object.assign({},s,{tags:Object.assign({},s.tags,{spiral:'none'})}):s)));
+
+ const drawSrc=rd('biomes/clivobredos/src/72-biome-lung.js');
+ const noGlowOk=(BS,src)=>BS.every(s=>s.emissive===0&&s.emissiveIntensity===0&&s.tags.emissive===0&&!/glow|lumin|phosphor|biolum/i.test(s.how+' '+(s.harvest&&s.harvest.note||'')))&&!/emissive\s*:\s*0x[1-9a-f]|emissiveIntensity\s*:\s*[1-9]|AdditiveBlending/.test(src);
+ ok('nothing in the biome glows: 0 emissive, 0 bioluminescence across all 20 species and draw materials',noGlowOk(L.BOTANY_SPECIES,drawSrc),
+  noGlowOk(L.BOTANY_SPECIES.map((s,i)=>i===18?Object.assign({},s,{emissive:0x00ff88}):s),drawSrc)||noGlowOk(L.BOTANY_SPECIES,'new T3.MeshStandardMaterial({emissive:0x22ff44})'));
+
+ // ---- multi-station (mouths, bells, stair) placement coverage & chirality on real station scarps
+ const stationLayout=stFile=>{const ctx={};const code=rd(stFile)+'\n;globalThis._STN=STN;';eval(code);const STN=globalThis._STN;
+  const rimZ=x=>{let z=STN.rim.z;for(const w of STN.rim.wander)z+=w[1]*Math.sin(x*w[0]+w[2]);return z;};
+  const pts=[];for(let x=-9600;x<=9600;x+=400)pts.push([x,rimZ(x)]);
+  const sc=JSON.parse(JSON.stringify(STN.scarp));if(sc.ravines&&sc.ravines.every){sc.ravines.n=Math.round(19200/sc.ravines.every);delete sc.ravines.every;}
+  const scarp=KRELIEF.scarp(Object.assign(sc,{pts,side:1,drop:true}));
+  const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const gfn=(x,z)=>KRELIEF.shape(scarp,x,z,STN.rim.y+STN.plateau.rise*sm(rimZ(x),rimZ(x)+2400,z));
+  const clipY=STN.clipY==null?STN.deckY:STN.clipY;
+  const lay2=L.layout({scarp,ground:gfn,world:STN.lungs.world,n:STN.lungs.n,deckY:clipY,wind:STN.wind,clip:STN.R-60,step:STN.lungs.step,yTop:STN.lungs.yTop,offMap:STN.rim.z>STN.R*.9,footK:STN.lungs.footK});
+  const fl=L.flora(lay2,{ground:gfn,deckY:clipY,station:STN.key,clip:STN.R-60,quality:STN.q});
+  return {STN,lay:lay2,fl,gfn,clipY};};
+
+ const M_ST=stationLayout('biomes/clivobredos/src/44-host-station.js');
+ const B_ST=stationLayout('biomes/clivobredos/stations/bells/44-host-station.js');
+ const S_ST=stationLayout('biomes/clivobredos/stations/stair/44-host-station.js');
+
+ ok('LUNG.flora is deterministic across repeated calls on KRAND',
+  JSON.stringify(M_ST.fl)===JSON.stringify(L.flora(M_ST.lay,{ground:M_ST.gfn,deckY:M_ST.clipY,station:'mouths',clip:M_ST.STN.R-60,quality:M_ST.STN.q})),
+  JSON.stringify(M_ST.fl)===JSON.stringify(B_ST.fl));
+
+ const NEW10=['holdclaw','mistfunnel','sumpfilter','ribwalk','ventvalve','gutterskin','huskmoss','sporesail','warmcup','frostlip'];
+ const covOk=(fm,fb,fs)=>{
+  const bellsOk=['holdclaw','mistfunnel','sumpfilter','ribwalk','ventvalve','gutterskin','huskmoss'].every(k=>fb[k].length>0)&&fb.sporesail.length===0&&fb.warmcup.length===0&&fb.frostlip.length===0;
+  const stairOk=NEW10.every(k=>fs[k].length>0);
+  const mouthsOk=['holdclaw','ribwalk','ventvalve','gutterskin','huskmoss','sporesail','warmcup','frostlip'].every(k=>fm[k].length>0)&&fm.mistfunnel.length===0&&fm.sumpfilter.length===0;
+  return bellsOk&&stairOk&&mouthsOk;};
+ ok('multi-station placement covers all 10 new guilds across mouths, bells, and stair',covOk(M_ST.fl,B_ST.fl,S_ST.fl),
+  covOk(Object.assign({},M_ST.fl,{sporesail:[]}),B_ST.fl,S_ST.fl)||covOk(M_ST.fl,Object.assign({},B_ST.fl,{mistfunnel:[]}),S_ST.fl)||covOk(M_ST.fl,B_ST.fl,Object.assign({},S_ST.fl,{ventvalve:[]})));
+
+ const chiralityPlacementOk=stObj=>{const fl=stObj.fl,byId={};stObj.lay.lungs.forEach(l=>{byId[l.id]=l;});
+  const freeOk=['mistfunnel','sumpfilter','huskmoss','sporesail','warmcup','frostlip'].every(k=>fl[k].every(p=>p.hand===1));
+  const epiOk=['holdclaw','ribwalk','ventvalve','gutterskin'].every(k=>fl[k].every(p=>byId[p.lung]&&p.hand===byId[p.lung].hand));
+  return freeOk&&epiOk;};
+ ok('placed flora chirality is strictly right-handed (and matches host lung hand on epibionts)',
+  [M_ST,B_ST,S_ST].every(chiralityPlacementOk),
+  chiralityPlacementOk({lay:M_ST.lay,fl:Object.assign({},M_ST.fl,{warmcup:[{hand:-1}]})})||chiralityPlacementOk({lay:S_ST.lay,fl:Object.assign({},S_ST.fl,{ribwalk:[{lung:S_ST.lay.lungs[0].id,hand:-S_ST.lay.lungs[0].hand}]})}));}
 
 console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);

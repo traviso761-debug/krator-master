@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-02T13:35:45",
+  "generated": "2026-12-02T16:33:28",
   "biome_count": 18,
   "station_count": 84,
   "biomes": [
@@ -2257,13 +2257,13 @@
           "understory_density": 0.8,
           "landform": "hydrothermal",
           "stats": {
-            "items": 17,
+            "items": 18,
             "instances": 8701,
             "buckets": 9,
             "triangles": 30601,
-            "materials": 36,
-            "textures": 32,
-            "records": 69,
+            "materials": 37,
+            "textures": 33,
+            "records": 70,
             "errors": 0
           }
         },
@@ -2334,13 +2334,13 @@
           "understory_density": 0.34,
           "landform": "basalt",
           "stats": {
-            "items": 10,
-            "instances": 5884,
+            "items": 16,
+            "instances": 6060,
             "buckets": 1,
             "triangles": 316572,
-            "materials": 15,
-            "textures": 13,
-            "records": 188,
+            "materials": 16,
+            "textures": 14,
+            "records": 194,
             "errors": 0,
             "hazards": 32
           }
@@ -2397,13 +2397,13 @@
           "understory_density": 0.72,
           "landform": "hydrothermal",
           "stats": {
-            "items": 18,
-            "instances": 4256,
+            "items": 24,
+            "instances": 4332,
             "buckets": 4,
             "triangles": 28714,
-            "materials": 39,
-            "textures": 35,
-            "records": 66,
+            "materials": 40,
+            "textures": 36,
+            "records": 72,
             "errors": 0
           }
         },
@@ -2459,13 +2459,13 @@
           "understory_density": 0.9,
           "landform": "hydrothermal",
           "stats": {
-            "items": 18,
-            "instances": 6023,
+            "items": 20,
+            "instances": 6119,
             "buckets": 3,
             "triangles": 22909,
-            "materials": 31,
-            "textures": 28,
-            "records": 221,
+            "materials": 32,
+            "textures": 29,
+            "records": 223,
             "errors": 0,
             "hazards": 38
           }
@@ -2905,7 +2905,7 @@
           "landform": "mesa",
           "stats": {
             "items": 7,
-            "instances": 15,
+            "instances": 19,
             "buckets": 0,
             "triangles": 0,
             "materials": 16,
@@ -4363,40 +4363,85 @@
           "far_terrain_path": "res://data/biome-testbed/oidong/valley/far_terrain.json",
           "ready": true,
           "box": [
-            -232,
-            376,
-            248,
-            856
+            1576,
+            -192,
+            2056,
+            288
           ],
           "hero_view": {
-            "name": "The raked flats",
+            "name": "The headwall from the plunge pool",
             "pos": [
-              -116,
-              1933.25,
-              726.42
+              1658,
+              1945.28,
+              -5.56
             ],
             "target": [
-              210,
-              1921.77,
-              444.42
+              2080,
+              2380.98,
+              142.75
             ],
-            "agl": 9,
+            "agl": 14,
             "wet": false
           },
           "views": [
             {
-              "name": "The raked flats",
+              "name": "The moss garden",
               "pos": [
-                -116,
-                1933.25,
-                726.42
+                1650,
+                1933.04,
+                100
               ],
               "target": [
-                210,
-                1921.77,
-                444.42
+                1668.12,
+                1935.18,
+                53.4
               ],
-              "agl": 9,
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The marble grove",
+              "pos": [
+                1760.53,
+                1934.11,
+                123.23
+              ],
+              "target": [
+                1750.55,
+                1942.83,
+                103.63
+              ],
+              "agl": 2.7,
+              "wet": false
+            },
+            {
+              "name": "Moss-ball trees",
+              "pos": [
+                1772.32,
+                1934.11,
+                102.88
+              ],
+              "target": [
+                1758.28,
+                1938.21,
+                110.55
+              ],
+              "agl": 2.57,
+              "wet": false
+            },
+            {
+              "name": "The headwall from the plunge pool",
+              "pos": [
+                1658,
+                1945.28,
+                -5.56
+              ],
+              "target": [
+                2080,
+                2380.98,
+                142.75
+              ],
+              "agl": 14,
               "wet": false
             }
           ],
@@ -4406,13 +4451,13 @@
           "understory_density": 0.95,
           "landform": "karst",
           "stats": {
-            "items": 41,
-            "instances": 33878,
+            "items": 40,
+            "instances": 86997,
             "buckets": 9,
-            "triangles": 284731,
+            "triangles": 927881,
             "materials": 49,
             "textures": 41,
-            "records": 524,
+            "records": 500,
             "errors": 0
           }
         },
@@ -6017,7 +6062,7 @@
           "landform": "karst",
           "stats": {
             "items": 93,
-            "instances": 29286,
+            "instances": 29274,
             "buckets": 10,
             "triangles": 107027,
             "materials": 58,
@@ -6079,7 +6124,7 @@
           "landform": "karst",
           "stats": {
             "items": 65,
-            "instances": 22060,
+            "instances": 22037,
             "buckets": 11,
             "triangles": 114552,
             "materials": 66,
@@ -6311,7 +6356,7 @@
           "landform": "karst",
           "stats": {
             "items": 196,
-            "instances": 110675,
+            "instances": 110663,
             "buckets": 31,
             "triangles": 197116,
             "materials": 61,
@@ -6373,7 +6418,7 @@
           "landform": "karst",
           "stats": {
             "items": 77,
-            "instances": 46785,
+            "instances": 46787,
             "buckets": 10,
             "triangles": 109112,
             "materials": 60,

@@ -9,10 +9,21 @@ window._biome=null;window._lungs=null;
  /* THE CANOPY (the Bells): the hyperjungle read in place, its heroes inside 1.5 km, its far crowns as impostors; nothing roots on the face's rock (STN.rootRock) */
  if(typeof HYPERJUNGLE!=='undefined'&&STN.jungle){if(Q.get('diet')!=='0')Object.assign(HYPERJUNGLE.LOD,{tree:1200,sap:1800,floor:800,mid:1800,far:2600});
   try{window._jungle=HYPERJUNGLE.build({R:TERR.R-200,quality:q,heroR:1500,fauna:STN.fauna!==false});   /* its fauna read in place: the fang gliders and the sky rays (PLAN.md section 8) */}catch(e){reportErr('hyperjungle (read in place): '+e.stack);}}
- try{window._lungs=LUNG.build({layout:LUNG_L,ground:terrainH,walk:typeof KWALK!=='undefined'?KWALK:null,normal:(x,z)=>FIELDK.normal(x,z),deckY:CLIP_Y,quality:Math.min(1,q*1.3)});}catch(e){reportErr('lungs: '+e.stack);}
- if(LUNG.buildStair&&STN.stair){try{window._stair=LUNG.buildStair(LUNG_L,{walk:typeof KWALK!=='undefined'?KWALK:null,ground:terrainH,normal:(x,z)=>FIELDK.normal(x,z),scarp:SCARP,y0:1500,y1:2700});}catch(e){reportErr('stair: '+e.stack);}}
+ const gd=typeof DRAWN_H!=='undefined'?DRAWN_H:terrainH;
+ try{window._lungs=LUNG.build({layout:LUNG_L,ground:gd,station:STN.key,clip:TERR.R-60,walk:typeof KWALK!=='undefined'?KWALK:null,normal:(x,z)=>FIELDK.normal(x,z),deckY:CLIP_Y,quality:Math.min(1,q*1.3)});}catch(e){reportErr('lungs: '+e.stack);}
+ if(LUNG.buildStair&&STN.stair){try{window._stair=LUNG.buildStair(LUNG_L,{walk:typeof KWALK!=='undefined'?KWALK:null,ground:gd,normal:(x,z)=>FIELDK.normal(x,z),scarp:SCARP,y0:1500,y1:2700});}catch(e){reportErr('stair: '+e.stack);}}
  if(Q.has('nobake')){window._instances=0;window._bakeCalls=0;return;}
  const b=BIO.bake();
+ if(typeof SHIGH!=='undefined'&&SHIGH.MAT&&typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed){
+  const live=new Set();scene.traverse(m=>{if(m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>live.add(x));});
+  [['lichen',['lichen']],['leaf.groundsel',['gleaf','gsilver']],['fern',['fern']],['strap',['strap']],['daisy',['disc']],['tussock',['bunch']],['escargot',['shell']]].forEach(pair=>{
+   if(pair[1].some(k=>live.has(SHIGH.MAT[k]))){const pk=KMAT.packed('shigh',pair[0]);if(pk&&pk.map)(KMAT.imaged=KMAT.imaged||[]).push(pk.map);}
+  });
+ }
+ if(BIO.sootItems){const so=BIO.sootItems();if(so.length){const wt=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat);wt.needsUpdate=true;
+  const sn=new Set(so.map(x=>x.name));scene.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)&&!m.material.map&&sn.has(m.name||(m.userData&&m.userData.inspectLabel))){
+   if(m.geometry&&m.geometry.attributes&&!m.geometry.attributes.uv){const n=m.geometry.attributes.position.count;m.geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));}
+   m.material.map=wt;m.material.needsUpdate=true;}});}}
  if(BIO.impostorLook)BIO.impostorLook({gain:2.6,wrap:1});
  if(BIO.bakeImpostors){try{BIO.bakeImpostors(renderer,{wait:180});}catch(e){reportErr('impostors: '+e.stack);}}
  if(BIO.setA2C)BIO.setA2C(renderer);

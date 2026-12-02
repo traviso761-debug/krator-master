@@ -1,32 +1,34 @@
 {
  "build": "loom-chasms",
- "note": "The Loom-Chasms' own adapter onto the material library (core/materials/PLAN.md): the cable spinner's parts (50-biome-loom-species.js: BIO.libSwap). bark.cord.braided stands in for the grown cable's iron-silica fibre (tinted iron by the instance colour), organic.flesh.cells for the anchor tuber, organic.pleat.skin for the shoot's gas bladders, card.beard for the canopy's beard (one cell of its sheet), card.moss.hanging for the slots' wall curtains (one cell, its own colour: keep 1). The ground's library layers are the Great Chasm's pack, read in place (build.py). Run python3 tools/textures/pack.py biomes/loom-chasms after any change, then python3 build.py --all. The Cradle (station 1): the crop cards (card.crop.grainhead tinted by the crop, bean, flax, saffron and woad on their own colours: 62-biome-loom-fields.js) and its own two ground layers, ground.field (the terraces' treads, ground.terrace.field) and ground.grass (the river's banks). Mount Caelum (station 4): ground.cinder (the summit's scoria) and ground.sulphur (the vents' crust: ground.efflorescence's relief under the painted sulphur colour, keep 0, a stand-in until a geothermal crust set exists: core/materials/PROMPTS-archived.md (delivered 2026-11-12, not wired yet)).",
+ "note": "The Loom-Chasms' own adapter onto the material library (core/materials/PLAN.md): the cable spinner and its cable-tier epiphytes (organic.cable.ironsilica for grown cables and shoots, organic.flesh.cells for tubers/gall-bulbs/anchor-claws/warm-ash cushions, organic.pleat.skin for bladders/pioneer pods/salt-warts, organic.comb.throat for dew-combs and slot crypt-cups, organic.fungus.bracket for shade shelves and winch-knot calluses, card.beard for cable beard), the slot-wall shade lovers (card.moss.hanging for wall curtains, card.fungus.drip for fracture seep-ribbons, mineral.curtain for weeping mineral curtains and fumarole brood-cones), the White Loom playa and Mount Caelum crusts (ground.playa.red for living archaeal brine mats, card.glasscane for halophyte glass-reeds, mineral.selenite for mirabilite rim cushions and frost-rim silica crusts), the Cradle's crop cards (62-biome-loom-fields.js) and station ground layers (ground.field, ground.grass, ground.cinder, ground.sulphur). Run python3 tools/textures/pack.py biomes/loom-chasms after any change, then KRATOR_ALLOW_PLAIN_BUILD=1 python3 biomes/loom-chasms/build.py --all.",
  "size": 512,
  "families": {
   "cable": {
-   "lib": "bark.cord.braided",
+   "lib": "organic.cable.ironsilica",
    "scale": [
     1,
     1
    ],
    "tint": {
-    "keep": 0.0,
-    "mean": 0.55
+    "keep": 0.25,
+    "mean": 0.58
    },
    "roughLift": 0.15,
+   "size": 256,
    "mapOnly": true
   },
   "shoot": {
-   "lib": "bark.cord.braided",
+   "lib": "organic.cable.ironsilica",
    "scale": [
     1,
     1
    ],
    "tint": {
-    "keep": 0.0,
-    "mean": 0.55
+    "keep": 0.15,
+    "mean": 0.62
    },
    "roughLift": 0.15,
+   "size": 256,
    "mapOnly": true
   },
   "tuber": {
@@ -40,6 +42,7 @@
     "mean": 0.6
    },
    "roughLift": 0.15,
+   "size": 256,
    "mapOnly": true
   },
   "bladder": {
@@ -53,6 +56,77 @@
     "mean": 0.6
    },
    "roughLift": 0.15,
+   "size": 256,
+   "mapOnly": true
+  },
+  "comb": {
+   "lib": "organic.comb.throat",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.62
+   },
+   "roughLift": 0.15,
+   "size": 256,
+   "mapOnly": true
+  },
+  "shelf": {
+   "lib": "organic.fungus.bracket",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.62
+   },
+   "roughLift": 0.15,
+   "size": 256,
+   "mapOnly": true
+  },
+  "weep": {
+   "lib": "mineral.curtain",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.62
+   },
+   "roughLift": 0.15,
+   "size": 256,
+   "mapOnly": true
+  },
+  "brinemat": {
+   "lib": "ground.playa.red",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.75,
+    "mean": 0.62
+   },
+   "roughLift": 0.1,
+   "size": 256,
+   "mapOnly": true
+  },
+  "crystal": {
+   "lib": "mineral.selenite",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.72
+   },
+   "roughLift": 0.1,
+   "size": 256,
    "mapOnly": true
   },
   "beard": {
@@ -92,6 +166,44 @@
     0.6627
    ],
    "base": "top"
+  },
+  "seep": {
+   "lib": "card.fungus.drip",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": 0.65
+   },
+   "size": 256,
+   "cell": [
+    0.366,
+    0.343,
+    0.648,
+    0.659
+   ],
+   "base": "top"
+  },
+  "glassreed": {
+   "lib": "card.glasscane",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.7,
+    "mean": 0.7
+   },
+   "size": 256,
+   "cell": [
+    0.395,
+    0.343,
+    0.605,
+    0.667
+   ],
+   "base": "bottom"
   },
   "cropGrain": {
    "lib": "card.crop.grainhead",

@@ -110,7 +110,8 @@ PATH.setdefault('35s-core-strata-shade.js',J('core','terrain','host','35-core-st
 CORE_BIOME=['10-core-head.js','20-core-kit.js','30-core-foliage.js','31b-core-leafset.js','31j-core-joint.js','32-core-variants.js','33-core-fungoid.js','33b-core-bamboo.js','34-core-impostor.js',
  '35-core-anim.js','39-core-lean.js','40-core-place.js','41-core-env.js','42-core-export.js','43-core-export-host.js','44-core-stage.js']
 for f in CORE_BIOME: PATH.setdefault(f,J('core','biome',f))
-# core/space (KSPACE), core/rand and core/tags, core/export: as before
+# core/space (KSPACE), core/drawn (KDRAWN), core/rand and core/tags, core/export: as before
+PATH.setdefault('10-core-drawn.js',J('core','drawn','10-core-drawn.js'))
 PATH.setdefault('20-core-space.js',J('core','space','20-core-space.js'))
 CORE_TAGS={'08-core-rand.js':'rand','50-core-tags.js':'tags','52-core-tags-vocab.js':'tags','53-core-tags-host.js':'tags'}
 for f,d in CORE_TAGS.items(): PATH.setdefault(f,J('core',d,f))
@@ -151,15 +152,14 @@ if miss: print('NO BIOME CORE: '+', '.join(miss)+' (list them in CORE_BIOME or k
 # pack is empty and the kit keeps its procedural textures (as it does in the open world, which carries no pack).
 CORE_MAT=['23-mat-record.js','25-matlib-host.js']
 for f in CORE_MAT: PATH.setdefault(f,J('core','materials','record',f))
-# the library pack (core/materials/PLAN.md): the shared writer, tools/textures/matlib_pack.py (the inline copy dropped a slot's `cell`, so a celled card
-# showed its whole sheet; TODO.md, "The inline pack writers that drop cell")
+# the library pack (core/materials/PLAN.md): the shared writer, tools/textures/matlib_pack.py; STATION_EXCLUDE drops marine brine crust on upland gossan
 sys.path.insert(0,J('tools','textures'))
 import matlib_pack
-VIRTUAL={'44-host-matlib-pack.js':matlib_pack.fragment(HERE,'galvanic',own=True),khost.EDITS_JS:khost.edits_js(HERE,'galvanic')}
+STATION_EXCLUDE={'gossan':('brine',)}
+VIRTUAL={'44-host-matlib-pack.js':matlib_pack.fragment(HERE,'galvanic',exclude=STATION_EXCLUDE.get(STATION,()),own=True),khost.EDITS_JS:khost.edits_js(HERE,'galvanic')}
 # THE NEIGHBOURS' KITS, read in place (riftrim's and ebadlands' lines): each kit's fragments slot after the host stage (45) and before this kit (50), in their
-# own registry, closed by a one-line kitEnd; its pack carries only the families its rows draw with. Every page reads the Rift's savannah trees (the hills
-# past the acid: PLAN.md section 7); a station's station.json may add its own ("kin": {"<kit>": [[fragments], "<API>", [pack families]]})
-KIN_ALL={'rift':[['src/50-biome-rift-species.js','src/52-biome-rift-library.js','src/55-biome-rift-trees.js'],'RIFT',['bark0','bark1','bark2','bark3','bark4','dragon','broad','grass']]}
+# own registry, closed by a one-line kitEnd; its pack is empty (procedural barks/crowns, as in the open world: 0 unsampled or mute pack slots on marine stations).
+KIN_ALL={'rift':[['src/50-biome-rift-species.js','src/52-biome-rift-library.js','src/55-biome-rift-trees.js'],'RIFT',[]]}
 KIN=dict(KIN_ALL);KIN.update(SJ.get('kin',{}))
 NEIGH={k:tuple(v) for k,v in KIN.items()}
 for _i,(_k,(_fs,_api,_keep)) in enumerate(sorted(NEIGH.items())):

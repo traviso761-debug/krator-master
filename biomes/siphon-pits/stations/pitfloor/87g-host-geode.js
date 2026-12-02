@@ -15,9 +15,11 @@ const GEODE=(function(){if(new URLSearchParams(location.search).get('geode')==='
  const MB=new THREE.MeshStandardMaterial({color:USE_KGG?0xa09890:0x4a4440,roughness:.95,metalness:0,vertexColors:true});
  MB.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aRind;varying float vRind;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRind=aRind;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRind;').replace('#include <map_fragment>','#include <map_fragment>\n'+(USE_KGG?'/*KGROUND*/':'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.72,0.74,0.8),vRind);'));};
- if(USE_KGG)KGROUND.hook(MB,{key:'siphon-geode-block',at:'/*KGROUND*/',tri:{from:.2,to:.6,far:120},layers:[
+ if(USE_KGG){const _kgB=[
   KGROUND.layer('siphon','basalt',{w:'1.0',amt:.9,gain:1.0,name:'vesicular basalt (the flow top)'}),
-  KGROUND.layer('siphon','agate',{w:'vRind',amt:.95,gain:1.0,name:'the agate rind'})].filter(Boolean)});
+  KGROUND.layer('siphon','agate',{w:'vRind',amt:.95,gain:1.0,name:'the agate rind'})].filter(Boolean);
+  KGROUND.hook(MB,{key:'siphon-geode-block',at:'/*KGROUND*/',tri:{from:.2,to:.6,far:120},layers:_kgB});
+  MB.uniforms={};_kgB.forEach((l,i)=>{if(l&&l.map)MB.uniforms['uKG'+i]={value:l.map};});}
  const P=BK.pocket,PI=C.prims.findIndex(q=>q.id===P.id);
  const RK=KCAVERN.drawRock(C,{THREE,material:MB,tile:64,attrs:['aRind'],ground:'drop',label:BK.name,name:'the geode block',weight:(x,y,z,nx,ny,nz,ch,i,w)=>{w[0]=ch.prim[i]===PI?1:0;}});
  RK.group.children.forEach(m=>{m.userData.host=true;m.userData.geode=true;});scene.add(RK.group);

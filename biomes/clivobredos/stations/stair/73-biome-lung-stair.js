@@ -5,7 +5,9 @@
 (function(){const T3=BIO.host.THREE,{TAU,clamp}=BIO.fn;
 BIO.kit('lung');
 const box=(w,h,d)=>{const g=new T3.BoxGeometry(w,h,d);const n=g.attributes.position.count;g.setAttribute('color',new T3.BufferAttribute(new Float32Array(n*3).fill(1),3));return g;};
-const wood=new T3.MeshLambertMaterial({vertexColors:true});
+const bkL=(typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed)?KMAT.packed('lung','lung.bracket'):null;
+const bkM=bkL?KMAT.textures(bkL,{aniso:4}).map:null;if(bkM){bkM.wrapS=bkM.wrapT=T3.RepeatWrapping;}
+const wood=new T3.MeshLambertMaterial({vertexColors:true,map:bkM});
 BIO.def('lrung',box(1,1,1),wood,{label:'A lung-stair (bređoladra): timber rungs lashed with lung-skin rope (Scinropos)',cap:20000,capWhy:'a rung every 45 cm of a kilometre of stair'});
 BIO.def('lrail',box(1,1,1),wood,{label:'A lung-stair\'s rail of red-fibre rope'});
 BIO.def('lrest',box(1,1,1),wood,{label:'A stair\'s rest on a sphincter shelf (every tenth ring): water at every rest'});
@@ -15,7 +17,7 @@ LUNG.buildStair=function(L,o){const ground=o.ground,normal=o.normal,y0=o.y0==nul
  const score=l=>l.pts.filter(p=>p[1]>y0&&p[1]<y1).length-Math.abs(l.pts[0][0])/200;
  const cands=L.lungs.filter(l=>l.live&&!l.mirror&&!l.young).sort((a,b)=>score(b)-score(a)||(a.id<b.id?-1:1)),l=cands[0];
  const out={lung:null,rungs:0,rests:0,bridge:null};if(!l){BIO.kit(k0||'');return out;}
- const C=c=>new T3.Color(c[0],c[1],c[2]),RED=C([.5,.16,.1]),TIMB=C([.42,.32,.22]);
+ const C=c=>new T3.Color(c[0],c[1],c[2]),RED=C([.55,.22,.14]),TIMB=C([.46,.36,.26]);
  const v=new T3.Vector3(),q=new T3.Quaternion(),m=new T3.Matrix4(),vx=new T3.Vector3(),vy=new T3.Vector3(),vz=new T3.Vector3();
  for(let i=0;i+1<l.pts.length;i++){const a=l.pts[i+1],b=l.pts[i];if(a[1]<y0||b[1]>y1)continue;   /* foot to tip: pts run tip first */
   const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d),n=normal((a[0]+b[0])/2,(a[2]+b[2])/2);
@@ -31,13 +33,15 @@ LUNG.buildStair=function(L,o){const ground=o.ground,normal=o.normal,y0=o.y0==nul
  BIO.record({name:'The lung-stair (bređoladra) on '+l.id+': a champion\'s portion to whoever climbs it fastest at the summer feast',kind:'stair',lung:l.id,x:l.pts[0][0],z:l.pts[0][2],y:y0,r:l.r+2,h:y1-y0});
  /* THE HUSK BRIDGE: across the ravine nearest the stair's middle, at the camera's band */
  const mid=l.pts.find(p=>p[1]<(y0+y1)/2)||l.pts[0],R=o.scarp.ravines.filter(V=>Math.abs(V.x-mid[0])>40).sort((a,b)=>Math.abs(a.x-mid[0])-Math.abs(b.x-mid[0]))[0];
- if(R){const along=(o.zAt?o.zAt:0),tx=-R.nz,tz=R.nx;let best=null;
+ if(R){const tx=-R.nz,tz=R.nx;let best=null;
   for(let s=200;s<o.scarp.run;s+=20){const cx=R.x+R.nx*s,cz=R.z+R.nz*s,h=ground(cx,cz);if(h<(y0+y1)/2){best=[cx,cz];break;}}
   if(best){const w=R.w*.95,A=[best[0]-tx*w,0,best[1]-tz*w],B=[best[0]+tx*w,0,best[1]+tz*w];A[1]=ground(A[0],A[2]);B[1]=ground(B[0],B[2]);const y=Math.max(A[1],B[1])+2.2;A[1]=y;B[1]=y;
    const r=4,segs=Math.max(2,Math.round(2*w/10)),band=LUNG.bandAt(LUNG.atmAt(y)).col.map(c=>c+(.86-c)*.68);
-   for(let k=0;k<segs;k++){const t0=k/segs,t1=(k+1)/segs,a=[A[0]+(B[0]-A[0])*t0,y,A[2]+(B[2]-A[2])*t0],len=2*w/segs;
+   for(let k=0;k<segs;k++){const t0=k/segs,a=[A[0]+(B[0]-A[0])*t0,y,A[2]+(B[2]-A[2])*t0],len=2*w/segs;
     vy.set(B[0]-A[0],0,B[2]-A[2]).normalize();vz.set(0,1,0);vx.crossVectors(vy,vz);m.makeBasis(vx,vy,vz);q.setFromRotationMatrix(m);BIO.owner=[a[0],a[2]];BIO.range=3000;
-    BIO.put('lhusk',a,q.clone(),[r,len,r],C(band));BIO.range=500;BIO.put('lhuskbore',a,q.clone(),[r,len,r],C([.42,.38,.32]));}
+    BIO.put('lhusk',a,q.clone(),[r,len,r],C(band));BIO.range=500;BIO.put('lhuskbore',a,q.clone(),[r,len,r],C([.52,.48,.42]));
+    if(BIO.defs&&BIO.defs.lhuskmoss&&k%2===0){const u=KRAND.unit(KRAND.hash(0x1A63,k,7,0x73B)),ca=(u-.5)*.9;
+     BIO.range=550;BIO.put('lhuskmoss',[a[0]+vx.x*Math.sin(ca)*r*.95,y+Math.cos(ca)*r*.95,a[2]+vx.z*Math.sin(ca)*r*.95],BIO.fn.qEuler(0,u*TAU,0),.55+.35*u,C([.68,.62,.46]));}}
    out.bridge={a:A,b:B,r};LUNG.BRIDGE=out.bridge;
    REGISTER({name:'The husk bridge (huscos): a dead lung fallen across the ravine, the dry road',key:'husk',x:best[0],z:best[1],y:y-r-2,r:w+r,h:2*r+4});}}
  BIO.owner=null;BIO.cur=null;BIO.kit(k0||'');return out;};

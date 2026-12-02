@@ -29,8 +29,8 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `44z-host-site.js` | 6 |  |
 | `45-host-stage.js` | 10 | the land (40) |
 | `47-host-land.js` | 10 | the fields (cached below; these are the definiti (49); the host binding (89) |
-| `50-biome-firebliss-species.js` | 15 | palettes (22); the plants and pieces, tagged (60 and 65 place t (31); textures (the procedural fallbacks: a page with  (51); materials (BIO.libSwap gives each slot its libra (61); geometries local to this kit (77); instanced items (108); the kin (core/biome 32: grown by the Throne's ow (131); the hunters' culture rows (core/camp, KCAMP.CULT (141) |
-| `60-biome-firebliss-floor.js` | 10 |  |
+| `50-biome-firebliss-species.js` | 19 | palettes (22); the plants and pieces, tagged (60 and 65 place t (35); textures (the procedural fallbacks: a page with  (65); materials (BIO.libSwap gives each slot its libra (76); geometries local to this kit (93); instanced items (128); the kin (core/biome 32: grown by the Throne's ow (161); the hunters' culture rows (core/camp, KCAMP.CULT (171) |
+| `60-biome-firebliss-floor.js` | 12 |  |
 | `65-biome-firebliss-hunters.js` | 7 |  |
 | `70-biome-firebliss.js` | <1 |  |
 | `84-host-ground.js` | 11 |  |

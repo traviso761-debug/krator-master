@@ -179,7 +179,7 @@ const HCHK={
   const kinOff=PQ.get('kin')==='0';
   const st=window._station||{};
   const kinOk=kinOff||((st.kinTotal||0)>=8);
-  const ok=SWOW.SPECIES.length===8&&SWOW.PLACED.length>=40&&kinOk;
+  const ok=SWOW.SPECIES.length>=18&&SWOW.PLACED.length>=40&&kinOk;
   return{
    ok:ok,
    detail:'species='+SWOW.SPECIES.length+', placed='+SWOW.PLACED.length+', kin='+(st.kinTotal||0)+' (skey='+skey+')'

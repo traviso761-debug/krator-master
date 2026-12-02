@@ -84,7 +84,26 @@ var GALV_PHYS=(function(){
  // half the gap (the rest is spent in the ore and the ground): negative over the top, falling off as depth / sqrt(depth^2 + d^2)
  function emf(o){o=o||{};return Math.max(0,rest('pyrite',dflt(o.pH,3),dflt(o.o2,REF.o2))-dflt(o.ehDeep,-.1));}
  function sp(d,o){o=o||{};const h=Math.max(1,dflt(o.depth,30));return -.5*emf(o)*h/Math.hypot(h,Math.max(0,d));}
- return{MIN,REF,SEA,TIDE,rest,cell,yield:yieldOf,acid,stream,streamAtPH,colourAt,season,level,floodDays,store,tide,tidePhase,pumpAt,pumpHour,emf,sp};})();
+ // THE ELECTRO-TROPHIC GUILDS (PLAN.md section 7): each species' circuit role, stature ceiling (<= 3.2 m), pH window, and gossan-hat / brine gate.
+ const GUILDS={
+  contact:{pH:[1.6,4.5],maxFlood:60,maxH:.35,brine:false},
+  anode:{pH:[1.6,4.2],maxFlood:60,maxH:.85,brine:false},
+  ochre:{pH:[1.6,4.2],maxFlood:60,maxH:.95,brine:false},
+  flood:{pH:[1.6,4.5],maxFlood:200,maxH:3.1,brine:false},
+  brine:{pH:[1.6,4.5],maxFlood:260,maxH:3.1,brine:true},
+  tidal:{pH:[1.6,4.2],maxFlood:60,maxH:.68,brine:false}};
+ // niche(guild, o): 0..1 geochemical suitability; strictly 0 on leached dry gossan caps (hat >= 0.2) or neutral soil (pH >= 4.8)
+ function niche(g,o){o=o||{};const G0=GUILDS[g];if(!G0)throw new Error('GALV: no guild '+g);
+  const pH=dflt(o.pH,REF.pH),hat=dflt(o.hat,0),fd=dflt(o.floodDays,0),br=!!o.brine,w=dflt(o.water,0),seep=dflt(o.seep,0);
+  if(hat>=.2||pH>=4.8)return 0;if(G0.brine&&!br)return 0;
+  const kp=sm(G0.pH[0]-.15,G0.pH[0]+.15,pH)*sm(G0.pH[1]+.35,G0.pH[1]-.15,pH)*(1-sm(.05,.2,hat));
+  if(g==='anode')return kp*sm(G0.maxFlood+10,G0.maxFlood-15,fd)*sm(.06,-.02,w);
+  if(g==='ochre')return kp*sm(G0.maxFlood+15,G0.maxFlood-10,fd)*sm(-.06,.04,w);
+  if(g==='flood')return kp*sm(0,8,fd)*sm(G0.maxFlood+40,G0.maxFlood-20,fd);
+  if(g==='brine')return kp*(fd>0||w>0?1:0)*sm(G0.maxFlood+40,G0.maxFlood-20,fd);
+  if(g==='tidal')return kp*sm(G0.maxFlood+12,G0.maxFlood-10,fd)*clamp(seep,0,1);
+  return kp*sm(G0.maxFlood+15,G0.maxFlood-10,fd);}
+ return{MIN,REF,SEA,TIDE,GUILDS,rest,cell,yield:yieldOf,acid,stream,streamAtPH,colourAt,season,level,floodDays,store,tide,tidePhase,pumpAt,pumpHour,emf,sp,niche};})();
 
 // THE STATION'S SITE (PLAN.md section 5; scale model 5.1, surveyed 2026-11-11 by tools/survey.py; MOVED 2026-11-17, the owner: nearer Sauropolis, to the
 // north strand at px 780,1576, 50 km from the city, where the strand runs 18 km from the XV hills' foot to the sea: 1,537 mm, +36 degC, 2.21 atm). An ideal type of 5.2 km (R 2600 m), page metres:

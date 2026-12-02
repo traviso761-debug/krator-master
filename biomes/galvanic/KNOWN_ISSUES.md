@@ -6,9 +6,7 @@ Open items are `- [ ]`; `build.py` counts them.
 
 - [ ] **The strand's mud** is `ground.brown_mud_02` tinted dark under the paint: a stand-in for the owed `ground.sulfide.oxidised` (grey-black sulfide
   mud, rust skin, cracked, the vitriols' bloom).
-- [ ] **The reefs and masts have no texture**: their colour is vertex colour on core/biome's iridescent kind (the tarnish). The owed
-  `organic.reef.galvanic` would carry the knobs and the peacock film; `mineral.crust.ferromanganese` is the nearest set in the library and is not
-  wired (its blue-black is wrong for an iron crust).
+- [x] **The reefs, masts and 13 new electro-trophic guilds carry 256 px `mapOnly` detail maps**: `organic.reef.galvanic` (`tarnish`) plus 12 mineral/fungoid/card slots in `materials.json` (`size: 256`, `mapOnly: true`), swapped via `BIO.libSwap('galvanic', M)` with `STATION_EXCLUDE` dropping `brine` on upland `gossan`.
 - [ ] **No sphalerite on the mounds' cut faces**: `rock.gossan` caps them; the owed `rock.sphalerite` is for the faces once anything cuts them
   (the Lizardmen's scrapes, not drawn: `PLAN.md` section 9).
 - [ ] **The relict chimneys (station 2) are vertex colour** on a plain Standard material: the owed `rock.sulfide.chimney` (prompt in

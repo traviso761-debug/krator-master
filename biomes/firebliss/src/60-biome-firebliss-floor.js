@@ -55,30 +55,43 @@ FIREBLISS.build=function(R,q){q=q==null?1:q;R=R==null?2500:R;
   if(r<.6-gw*.25){const n=lv===2?ri(1,3):1;for(let i=0;i<n;i++){const ang=rr(0,TAU),d=i?rr(.3,1.2):0,px=x+Math.cos(ang)*d,pz=z+Math.sin(ang)*d,h=rr(.35,.8);if(!ok(px,pz))continue;
     BIO.put('grass',[px,Y(px,pz)-.04,pz],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[h*1.1,h,h*1.1],vary(C(pick(PAL.grass)).lerp(C(pick(PAL.grassAsh)),ash(x,z)*.6),.02,.05,.05));st.grass++;}}
   else if(r<.82){const h=rr(.5,1.1);BIO.put('fern',[x,y-.04,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*1.3,h,h*1.3],vary(C(pick(PAL.fern)),.02,.05,.05));st.ferns++;}
-  else if(r<.93){const h=rr(.25,.55);BIO.put('flower',[x,y-.03,z],qEuler(0,rr(0,TAU),0),[h*.8,h,h*.8],vary(C(pick(PAL.flower)),.03,.05,.05));st.flowers++;}
+  else if(r<.89){const h=rr(.25,.55);BIO.put('flower',[x,y-.03,z],qEuler(0,rr(0,TAU),0),[h*.8,h,h*.8],vary(C(pick(PAL.flower)),.03,.05,.05));st.flowers++;}
+  else if(r<.94){const s=rr(.25,.55);BIO.put('kimrthyme',[x,y-.02,z],qEuler(0,rr(0,TAU),0),[s*1.3,s*.4,s*1.3],vary(C(pick(PAL.kimrthyme)),.03,.05,.05));st.kimrthyme=(st.kimrthyme||0)+1;}
   else{const h=rr(.6,1.3);BIO.put('fireweed',[x,y-.03,z],qEuler(rr(-.05,.05),rr(0,TAU),rr(-.05,.05)),[h*.5,h,h*.5],vary(C(pick(PAL.fireweed)),.02,.05,.05));st.fireweed++;}});
- // ---- the reeds: the warm margins of the water
+ // ---- the reeds, thermal marsh-marigold & hot-tarn clubrush: the warm margins of the water
  cellPass(3.6,12,L.floor[1],(x,y,z,lv)=>{const s=shore(x,z)*floor(x,z)*(1-bare(x,z));if(s<.3||steepAt(x,z)>.6)return;if(rng()>.75*smooth(.3,.75,s)*q)return;
-  const n=lv===2?ri(3,6):2,col=C(pick(PAL.reed));for(let i=0;i<n;i++){const ang=rr(0,TAU),d=i?rr(.2,1.2):0,px=x+Math.cos(ang)*d,pz=z+Math.sin(ang)*d,h=rr(1.2,2.4);if(!ok(px,pz))continue;
-   BIO.put('reed',[px,Y(px,pz)-.08,pz],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[h*.7,h,h*.7],vary(col,.02,.05,.05));st.reeds++;}});
- // ---- the ash: tussock, stones, fireweed on the new ash
+  const k0=rng();
+  if(k0<.65){const n=lv===2?ri(3,6):2,col=C(pick(PAL.reed));for(let i=0;i<n;i++){const ang=rr(0,TAU),d=i?rr(.2,1.2):0,px=x+Math.cos(ang)*d,pz=z+Math.sin(ang)*d,h=rr(1.2,2.4);if(!ok(px,pz))continue;
+   BIO.put('reed',[px,Y(px,pz)-.08,pz],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[h*.7,h,h*.7],vary(col,.02,.05,.05));st.reeds++;}}
+  else if(k0<.84){const h=rr(.24,.48);BIO.put('marigold',[x,y-.02,z],qEuler(0,rr(0,TAU),0),[h*1.1,h,h*1.1],vary(C(pick(PAL.marigold)),.02,.05,.05));st.marigold=(st.marigold||0)+1;}
+  else{const n=lv===2?ri(2,5):1;for(let i=0;i<n;i++){const px=x+rr(-.7,.7),pz=z+rr(-.7,.7),h=rr(.6,1.3);if(!ok(px,pz))continue;
+   BIO.put('steamrush',[px,Y(px,pz)-.04,pz],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*.45,h,h*.45],vary(C(pick(PAL.steamrush)),.02,.05,.05));}st.steamrush=(st.steamrush||0)+1;}});
+ // ---- the ash: tussock, lupine, dwarf ash-willow, scoria crowberry, mountain sorrel & fireweed on the ash slopes
  cellPass(7,13,L.floor[1],(x,y,z,lv)=>{const a=ash(x,z)*(1-floor(x,z)*.7)*(1-smooth(.5,.8,snow(x,z)))*(1-smooth(.55,.85,rock(x,z)))*(1-bare(x,z));if(a<.1||steepAt(x,z)>.8)return;
-  if(rng()>.5*a*q*(lv===0?.5:1))return;
-  if(rng()<.75){const n=lv===2?ri(1,3):1;for(let i=0;i<n;i++){const ang=rr(0,TAU),d=i?rr(.4,1.4):0,px=x+Math.cos(ang)*d,pz=z+Math.sin(ang)*d,h=rr(.3,.7);if(!ok(px,pz))continue;
+  if(rng()>.58*a*q*(lv===0?.5:1))return;const r=rng();
+  if(r<.48){const n=lv===2?ri(1,3):1;for(let i=0;i<n;i++){const ang=rr(0,TAU),d=i?rr(.4,1.4):0,px=x+Math.cos(ang)*d,pz=z+Math.sin(ang)*d,h=rr(.3,.7);if(!ok(px,pz))continue;
     BIO.put('ashgrass',[px,Y(px,pz)-.04,pz],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[h*1.2,h,h*1.2],vary(C(pick(PAL.ashgrass)),.02,.05,.05));st.ashgrass++;}}
+  else if(r<.64){const h=rr(.45,.95);BIO.put('lupine',[x,y-.03,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*.45,h,h*.45],vary(C(pick(PAL.lupine)),.02,.05,.05));st.lupine=(st.lupine||0)+1;}
+  else if(r<.76){const s=rr(.45,1.05);BIO.put('ashwillow',[x,y-.04,z],qEuler(0,rr(0,TAU),0),[s*1.4,s*.5,s*1.4],vary(C(pick(PAL.ashwillow)),.02,.05,.05));st.ashwillow=(st.ashwillow||0)+1;}
+  else if(r<.86){const s=rr(.35,.8);BIO.put('scoriaheath',[x,y-.03,z],qEuler(0,rr(0,TAU),0),[s*1.3,s*.45,s*1.3],vary(C(pick(PAL.scoriaheath)),.02,.05,.05));st.scoriaheath=(st.scoriaheath||0)+1;}
+  else if(r<.93){const s=rr(.2,.42);BIO.put('sorrel',[x,y-.02,z],qEuler(0,rr(0,TAU),0),[s*1.1,s*.4,s*1.1],vary(C(pick(PAL.sorrel)),.02,.05,.05));st.sorrel=(st.sorrel||0)+1;}
   else{const h=rr(.7,1.3);BIO.put('fireweed',[x,y-.03,z],qEuler(0,rr(0,TAU),0),[h*.5,h,h*.5],vary(C(pick(PAL.fireweed)),.02,.05,.05));st.fireweed++;}});
  cellPass(10,14,L.mid,(x,y,z,lv)=>{const a=ash(x,z)*(1-floor(x,z))*(1-smooth(.6,.9,snow(x,z)))*(1-bare(x,z)*.7);if(a<.1||rng()>.55*a*q)return;
   const k=rng(),it=k<.45?'pumice':k<.75?'scoria':'obsidian',r=it==='obsidian'?rr(.15,.6):rr(.2,1.1);
-  BIO.put(it,[x,y+r*.12,z],qEuler(rr(-.4,.4),rr(0,TAU),rr(-.4,.4)),[r*rr(.9,1.4),r*.75,r*rr(.9,1.4)],vary(C(pick(PAL[it])),.01,.03,.05));st[it]++;});
- // ---- the lahar's boulder trains: the host's moraine field down a gorge's floor and ledges (station 3), grey with dried mud, in trains along the flow
+  BIO.put(it,[x,y+r*.12,z],qEuler(rr(-.4,.4),rr(0,TAU),rr(-.4,.4)),[r*rr(.9,1.4),r*.75,r*rr(.9,1.4)],vary(C(pick(PAL[it])),.01,.03,.05));st[it]++;
+  if(it!=='obsidian'&&rng()<.35){const s=rr(.2,.55);BIO.put('pumicelichen',[x+rr(-.2,.2),y+r*.4,z+rr(-.2,.2)],qEuler(0,rr(0,TAU),0),[s,s*.2,s],vary(C(pick(PAL.pumicelichen)),.02,.04,.04));st.pumicelichen=(st.pumicelichen||0)+1;}});
+ // ---- the lahar's boulder trains + mudflow horsetail: the host's moraine field down a gorge's floor and ledges (station 3)
  const mor=F('moraine'),canyon=F('canyon');
  cellPass(7,16,L.mid,(x,y,z,lv)=>{const m=mor(x,z)*canyon(x,z);if(m<.25||rng()>.6*m*q)return;const n=ri(1,3);
   for(let i=0;i<n;i++){const a=rr(0,TAU),d=i?rr(1,3.5):0,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,r=rr(.4,2.2);if(BIO.mask(px,pz)<=0)continue;
-   BIO.put('scoria',[px,Y(px,pz)+r*.2,pz],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[r*rr(.9,1.4),r*.7,r*rr(.9,1.4)],vary(C(0x6e6458),.02,.05,.06));st.lahar=(st.lahar||0)+1;}});
- // ---- the sulphur crusts round the fumaroles' throats (the host's list: the geyser layout's and a station's own)
+   BIO.put('scoria',[px,Y(px,pz)+r*.2,pz],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[r*rr(.9,1.4),r*.7,r*rr(.9,1.4)],vary(C(0x6e6458),.02,.05,.06));st.lahar=(st.lahar||0)+1;
+   if(rng()<.45){const h=rr(.4,.95);BIO.put('laharhorsetail',[px+rr(-.8,.8),Y(px,pz)-.03,pz+rr(-.8,.8)],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*.5,h,h*.5],vary(C(pick(PAL.laharhorsetail)),.02,.05,.05));st.laharhorsetail=(st.laharhorsetail||0)+1;}}});
+ // ---- the sulphur crusts and brimstone velvet-moss round the fumaroles' throats
  (site.fumaroles||[]).forEach((f,i)=>{reseed(KRAND.hash(4482,i,0,7));const n=ri(2,5);
   for(let k=0;k<n;k++){const a=rr(0,TAU),d=rr(.4,2.4),x=f.x+Math.cos(a)*d,z=f.z+Math.sin(a)*d,s=rr(.25,.7)*(f.s==null?.6:f.s)*1.6;if(BIO.mask(x,z)<=0)continue;
-   BIO.put('sulphur',[x,Y(x,z)-.05,z],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[s,s*rr(.6,1.2),s],vary(C(pick(PAL.sulphur)),.02,.06,.05));st.sulphur++;}});
+   BIO.put('sulphur',[x,Y(x,z)-.05,z],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[s,s*rr(.6,1.2),s],vary(C(pick(PAL.sulphur)),.02,.06,.05));st.sulphur++;}
+  for(let k=0;k<4;k++){const a=rr(0,TAU),d=rr(2.2,5.5),x=f.x+Math.cos(a)*d,z=f.z+Math.sin(a)*d,s=rr(.3,.75);if(BIO.mask(x,z)<=0)continue;
+   BIO.put('fummoss',[x,Y(x,z)-.02,z],qEuler(0,rr(0,TAU),0),[s*1.2,s*.4,s*1.2],vary(C(pick(PAL.fummoss)),.02,.05,.05));st.fummoss=(st.fummoss||0)+1;}});
  // ---- the dead birds in the gas hollows
  cellPass(5,15,L.floor[1],(x,y,z,lv)=>{if(hollow(x,z)<.5||rng()>.22*q)return;const s=rr(.18,.3);
   BIO.put('bird',[x,y+.02,z],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[s,s,s],vary(C(pick(PAL.bird)),.02,.05,.05));st.birds++;});
