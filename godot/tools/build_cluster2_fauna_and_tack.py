@@ -26,6 +26,7 @@ Deterministic Idempotent 100%-PBR Builder for Wave W5 (Cluster 2 Rigged Fauna, R
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import math
@@ -40,6 +41,7 @@ from PIL import Image, ImageDraw
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MAT_LIB_DIR = REPO_ROOT / "core" / "materials" / "library"
 MAT_PAT_DIR = REPO_ROOT / "core" / "materials" / "patterns"
+FAUNA_MODELS_DIR = REPO_ROOT / "kits" / "fauna" / "models"
 
 ABYSS_OUTLANDS_GLB = REPO_ROOT / "godot" / "data" / "vehicles" / "abyss_outlands_fauna_rigged.glb"
 FAUNA_CORE_GLB = REPO_ROOT / "godot" / "data" / "vehicles" / "fauna_rigged.glb"
@@ -199,8 +201,25 @@ class Cluster2SkinnedBuilder:
         self.tri: List[np.ndarray] = []
         self.v_count = 0
 
-    def map_uv(self, tile: str, u, v, sub_v: Tuple[float, float] = (0.0, 1.0)) -> np.ndarray:
+    def map_uv(
+        self,
+        tile: str,
+        u,
+        v,
+        sub_v: Tuple[float, float] = (0.0, 1.0),
+        u_sub: Tuple[float, float] = (0.0, 1.0),
+    ) -> np.ndarray:
         u0, v0, u1, v1 = self.tile_map[tile]
+        if u_sub != (0.0, 1.0):
+            su0 = u0 + (u1 - u0) * u_sub[0]
+            su1 = u0 + (u1 - u0) * u_sub[1]
+            sv0 = v0 + (v1 - v0) * sub_v[0]
+            sv1 = v0 + (v1 - v0) * sub_v[1]
+            pu = 0.0025
+            pv = 0.0025
+            uu = (su0 + pu) + np.clip(u, 0.0, 1.0) * max((su1 - su0) - 2.0 * pu, 1e-5)
+            vv = (sv0 + pv) + np.clip(v, 0.0, 1.0) * max((sv1 - sv0) - 2.0 * pv, 1e-5)
+            return np.stack([uu, vv], axis=-1)
         pu, pv = 0.008, 0.008
         au0, au1 = u0 + pu, u1 - pu
         av0, av1 = v0 + pv, v1 - pv
@@ -567,6 +586,124 @@ class Cluster2SkinnedBuilder:
         return P, N, TAN, UV, JT, WT, idx_out
 
 
+def add_gaze_eye(
+    acc: Cluster2SkinnedBuilder,
+    side_sign: float,
+    approx_pos,
+    radius: float,
+    head_bone,
+    tile: str,
+    sub_v: Tuple[float, float],
+    gaze_dir=None,
+    lid_tile: Optional[str] = None,
+    lid_sub: Optional[Tuple[float, float]] = None,
+    u_sub: Tuple[float, float] = (0.0, 1.0),
+    check_pts: Optional[np.ndarray] = None,
+    max_skull_x_pad: Optional[float] = None,
+    protrude_frac: float = 0.80,
+) -> np.ndarray:
+    """
+    Sculpts an anatomical 3D glossy eyeball + optional upper/lower eyelids weighted to `head_bone`:
+    1. Measures existing head/halter vertices near `(approx_pos.y, approx_pos.z)` so the eyeball dome
+       sits cleanly outside the skull surface and halter straps (`protrude_frac * radius` exposed!).
+    2. Projects UVs orthographically along `gaze_dir` (default `normalize([side_sign * 0.80, 0.14, 0.58])`)
+       so the sclera margin, vivid iris ring, black pupil, and corneal catchlight face directly outward
+       on BOTH left (+X) and right (-X) sides!
+    """
+    s_sign = 1.0 if float(side_sign) >= 0.0 else -1.0
+    ap = np.array([s_sign * abs(float(approx_pos[0])), float(approx_pos[1]), float(approx_pos[2])], dtype=np.float64)
+
+    P_chk: Optional[np.ndarray] = None
+    if check_pts is not None and len(check_pts) > 0:
+        P_chk = np.asarray(check_pts, dtype=np.float64)
+    elif acc.pos:
+        P_chk = np.concatenate(acc.pos, axis=0)
+
+    surf_x = abs(ap[0])
+    if P_chk is not None and len(P_chk) > 0:
+        ry_chk = max(radius * 1.35, 0.016)
+        rz_chk = max(radius * 1.55, 0.020)
+        x_cap = abs(ap[0]) + (max_skull_x_pad if max_skull_x_pad is not None else max(0.070, 2.8 * radius))
+        mask = (
+            (P_chk[:, 0] * s_sign > 0.002)
+            & (np.abs(P_chk[:, 0]) <= x_cap)
+            & (((P_chk[:, 1] - ap[1]) / ry_chk) ** 2 + ((P_chk[:, 2] - ap[2]) / rz_chk) ** 2 <= 1.0)
+        )
+        if np.any(mask):
+            surf_x = float(np.max(np.abs(P_chk[mask, 0])))
+
+    abs_cx = max(abs(ap[0]), surf_x + (protrude_frac - 1.0) * radius)
+    ctr = np.array([s_sign * abs_cx, ap[1], ap[2]], dtype=np.float64)
+
+    g_ax = normalize([s_sign * 0.80, 0.14, 0.58] if gaze_dir is None else gaze_dir)
+    up_w = np.array([0.0, 1.0, 0.0])
+    if abs(float(np.dot(g_ax, up_w))) > 0.94:
+        up_w = np.array([0.0, 0.0, 1.0])
+    u_ax = normalize(up_w - g_ax * float(np.dot(up_w, g_ax)))
+    r_geom = normalize(np.cross(u_ax, g_ax))  # Strictly right-handed [r_geom, u_ax, g_ax] -> outward normals!
+
+    snout_v = np.array([0.0, 0.0, 1.0])
+    f_proj = snout_v - g_ax * float(np.dot(snout_v, g_ax)) - u_ax * float(np.dot(snout_v, u_ax))
+    f_ax = normalize(f_proj) if float(np.linalg.norm(f_proj)) > 1e-6 else r_geom
+
+    n_lat, n_lon = 10, 16
+    thetas = np.linspace(0.0, math.pi, n_lat + 1)
+    phis = np.linspace(0.0, TAU, n_lon + 1)
+    phis[-1] = 0.0
+    P_e = np.zeros((n_lat + 1, n_lon + 1, 3), dtype=np.float64)
+    UV_e = np.zeros((n_lat + 1, n_lon + 1, 2), dtype=np.float64)
+    Wg_e = []
+    for i, th in enumerate(thetas):
+        ct, st = math.cos(th), math.sin(th)
+        row_w = []
+        for j, ph in enumerate(phis):
+            d_unit = ct * g_ax + st * (math.cos(ph) * r_geom + math.sin(ph) * u_ax)
+            pt = ctr + radius * d_unit
+            P_e[i, j] = pt
+            # Orthographic projection onto (f_ax, u_ax) along gaze vector g_ax (back hemisphere clamped to sclera rim)
+            x_loc = float(np.dot(d_unit, f_ax))
+            y_loc = float(np.dot(d_unit, u_ax))
+            if ct < 0.08:
+                hl = math.hypot(x_loc, y_loc)
+                if hl > 1e-6:
+                    x_loc, y_loc = (x_loc / hl) * 0.95, (y_loc / hl) * 0.95
+                else:
+                    x_loc, y_loc = 0.0, 0.95
+            u_eye = 0.50 + 0.48 * x_loc
+            v_eye = 0.50 - 0.48 * y_loc
+            UV_e[i, j] = acc.map_uv(tile, u_eye, v_eye, sub_v=sub_v, u_sub=u_sub)
+            row_w.append(head_bone(pt) if callable(head_bone) else head_bone)
+        Wg_e.append(row_w)
+    acc.add_grid(P_e, UV_e, Wg_e, closed_u=True, flip=True)
+
+    # Optional sculpted upper & lower anatomical eyelids framing the cornea without occluding pupil/iris/sclera
+    if lid_tile is not None:
+        l_sub = (0.08, 0.52) if lid_sub is None else lid_sub
+        for is_upper in (True, False):
+            ph0, ph1 = (-0.04 * math.pi, 1.04 * math.pi) if is_upper else (1.06 * math.pi, 1.94 * math.pi)
+            th_rows = [0.29 * math.pi, 0.39 * math.pi, 0.54 * math.pi, 0.68 * math.pi] if is_upper else [0.35 * math.pi, 0.43 * math.pi, 0.55 * math.pi, 0.67 * math.pi]
+            r_mults = [1.01, 1.13 if is_upper else 1.07, 1.10 if is_upper else 1.06, 0.96]
+            ph_cols = np.linspace(ph0, ph1, 9)
+            P_l = np.zeros((len(th_rows), len(ph_cols), 3), dtype=np.float64)
+            UV_l = np.zeros((len(th_rows), len(ph_cols), 2), dtype=np.float64)
+            Wg_l = []
+            for ir, (th_l, rm_l) in enumerate(zip(th_rows, r_mults)):
+                ct_l, st_l = math.cos(th_l), math.sin(th_l)
+                row_wl = []
+                for ic, ph_l in enumerate(ph_cols):
+                    taper_c = math.sin(math.pi * ic / float(len(ph_cols) - 1))
+                    r_eff = radius * (0.98 + (rm_l - 0.98) * (0.35 + 0.65 * taper_c))
+                    d_l = ct_l * g_ax + st_l * (math.cos(ph_l) * r_geom + math.sin(ph_l) * u_ax)
+                    wp_l = ctr + r_eff * d_l
+                    P_l[ir, ic] = wp_l
+                    UV_l[ir, ic] = acc.map_uv(lid_tile, ic / float(len(ph_cols) - 1), ir / float(len(th_rows) - 1), sub_v=l_sub)
+                    row_wl.append(head_bone(wp_l) if callable(head_bone) else head_bone)
+                Wg_l.append(row_wl)
+            acc.add_grid(P_l, UV_l, Wg_l, closed_u=False, flip=True)
+
+    return ctr
+
+
 def spine_blend_4(z: float, stops: Tuple[float, float, float], bnames: Tuple[str, str, str, str] = ("Pelvis", "Spine", "Chest", "Neck1")) -> Dict[str, float]:
     zp, zs, zc = stops
     b0, b1, b2, b3 = bnames
@@ -697,8 +834,56 @@ def _height_to_normal_and_orm(
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
     nrm_rgb = np.stack([(nx / nlen) * 0.5 + 0.5, (ny / nlen) * 0.5 + 0.5, (nz / nlen) * 0.5 + 0.5], axis=-1)
     ao_ch = np.clip(0.84 + 0.16 * height if ao is None else ao, 0.25, 1.0)
-    orm_rgb = np.stack([ao_ch, np.clip(rough, 0.05, 0.98), np.clip(metal, 0.0, 1.0)], axis=-1)
+    orm_rgb = np.stack([ao_ch, np.clip(rough, 0.03, 0.98), np.clip(metal, 0.0, 1.0)], axis=-1)
     return nrm_rgb, orm_rgb
+
+
+def _paint_eye_disc(
+    h_px: int,
+    w_px: int,
+    sclera_rgb,
+    iris_outer_rgb,
+    iris_inner_rgb,
+    pupil_kind: str = "round",
+) -> np.ndarray:
+    """Paints a crisp, high-contrast vertebrate eye sub-tile with sclera margin, limbal ring, striated iris, pupil & catchlight."""
+    u = np.linspace(-1.0, 1.0, w_px)[None, :]
+    v = np.linspace(-1.0, 1.0, h_px)[:, None]
+    r = np.sqrt(u * u + v * v)
+    ang = np.arctan2(v, u)
+
+    sclera = np.asarray(sclera_rgb, dtype=np.float64)[None, None, :] * (1.0 - 0.18 * smoothstep(0.80, 1.02, r)[:, :, None])
+    spokes = 0.5 + 0.5 * np.cos(ang * 18.0 + 2.2 * np.sin(r * 10.0))
+    r_iris = 0.82 if pupil_kind == "ungulate" else 0.78
+    t_iris = np.clip((r_iris - r) / 0.42, 0.0, 1.0)
+    io_c = np.asarray(iris_outer_rgb, dtype=np.float64)[None, None, :]
+    ii_c = np.asarray(iris_inner_rgb, dtype=np.float64)[None, None, :]
+    iris = (io_c * (1.0 - t_iris[:, :, None]) + ii_c * t_iris[:, :, None]) * (0.86 + 0.24 * spokes[:, :, None])
+    # Dark limbal ring framing iris against pale sclera margin
+    limbus = np.exp(-(((r - r_iris) / 0.055) ** 2))
+    iris = iris * (1.0 - 0.75 * limbus[:, :, None]) + (io_c * 0.14) * (0.75 * limbus[:, :, None])
+
+    w_iris = 1.0 - smoothstep(r_iris - 0.03, r_iris + 0.04, r)
+    col = sclera * (1.0 - w_iris[:, :, None]) + iris * w_iris[:, :, None]
+
+    if pupil_kind == "slit":
+        # Sharp vertical reptilian slit pupil with tapered tips
+        p_dist = np.sqrt((u / 0.135) ** 2 + (v / 0.64) ** 2)
+    elif pupil_kind == "goat_horiz":
+        p_dist = np.sqrt((u / 0.50) ** 2 + (v / 0.18) ** 2)
+    elif pupil_kind == "ungulate":
+        p_dist = np.sqrt((u / 0.49) ** 2 + (v / 0.37) ** 2)
+    else:
+        p_dist = r / 0.41
+    w_pup = 1.0 - smoothstep(0.88, 1.04, p_dist)
+    col = col * (1.0 - w_pup[:, :, None]) + np.array([0.012, 0.012, 0.016])[None, None, :] * w_pup[:, :, None]
+
+    # Baked corneal catchlight dot (upper-snoutward at +u, -v) + secondary soft lower reflection
+    hl1 = 1.0 - smoothstep(0.090, 0.140, np.sqrt((u - 0.27) ** 2 + (v + 0.28) ** 2))
+    hl2 = 0.55 * (1.0 - smoothstep(0.045, 0.085, np.sqrt((u + 0.24) ** 2 + (v - 0.30) ** 2)))
+    w_hl = np.clip(hl1 + hl2, 0.0, 1.0)
+    col = col * (1.0 - w_hl[:, :, None]) + np.array([0.99, 0.99, 0.99])[None, None, :] * w_hl[:, :, None]
+    return np.clip(col, 0.01, 0.99)
 
 
 def bake_abyss_outlands_atlas() -> Tuple[bytes, bytes, bytes]:
@@ -716,7 +901,7 @@ def bake_abyss_outlands_atlas() -> Tuple[bytes, bytes, bytes]:
         y0, x0 = row * th, col * tw
         albedo[y0:y0 + th, x0:x0 + tw] = np.clip(alb, 0.01, 0.99)
         height[y0:y0 + th, x0:x0 + tw] = hgt
-        rough[y0:y0 + th, x0:x0 + tw] = np.clip(rgh, 0.05, 0.98)
+        rough[y0:y0 + th, x0:x0 + tw] = np.clip(rgh, 0.03, 0.98)
         metal[y0:y0 + th, x0:x0 + tw] = np.clip(met, 0.0, 1.0)
 
     f_fur = _fbm(th, tw, [(12, 48, 0.55), (26, 92, 0.35), (6, 14, 0.20)], 9101)
@@ -840,13 +1025,22 @@ def bake_abyss_outlands_atlas() -> Tuple[bytes, bytes, bytes]:
     put(2, 3, brz_c * w_bz[:, :, None] + tin_c * w_tm[:, :, None] + lth_c * w_lt[:, :, None],
         0.42 * f_gen, 0.28 * w_bz + 0.14 * w_tm + 0.58 * w_lt, met=0.90 * w_bz + 0.92 * w_tm)
 
-    # (3,3) keratin_beak_eyes: Top (0..0.52) dark keratin claws/beak; Bot (0.52..1.0) glossy reptile/avian/canid eye
-    w_ey = smoothstep(0.50, 0.56, yy)
+    # (3,3) keratin_beak_eyes: Top (0..0.50) dark keratin claws/beak; Bot (0.50..1.00) 4 high-contrast glossy 3D eyes (roughness = 0.04!)
     ker_c = _blend_lib(np.array([0.16, 0.14, 0.13])[None, None, :] * (0.82 + 0.26 * strands[:, :, None]), "bone.horn", 0.35)
-    pup = np.exp(-(((xx - 0.50) / 0.14) ** 2 + ((yy - 0.76) / 0.12) ** 2))
-    eye_c = np.array([0.78, 0.54, 0.14])[None, None, :] * (1.0 - 0.90 * pup[:, :, None])
-    put(3, 3, ker_c * (1.0 - w_ey)[:, :, None] + eye_c * w_ey[:, :, None],
-        0.45 * strands * (1.0 - w_ey), 0.42 * (1.0 - w_ey) + 0.08 * w_ey)
+    t33_alb = ker_c.copy()
+    t33_hgt = 0.45 * strands
+    t33_rgh = np.full((th, tw), 0.42, dtype=np.float64)
+    # Q0 (u=0..0.5, v=0.50..0.75): Golden-amber vertical slit (riding_lizard / pack_lizard / frilled_lizard)
+    t33_alb[128:192, 0:128] = _paint_eye_disc(64, 128, [0.93, 0.85, 0.64], [0.84, 0.48, 0.05], [1.00, 0.82, 0.16], "slit")
+    # Q1 (u=0.5..1.0, v=0.50..0.75): Fierce amber-gold round pupil (wild_desert_coyote / outlands_goldbird_phoenix)
+    t33_alb[128:192, 128:256] = _paint_eye_disc(64, 128, [0.95, 0.92, 0.85], [0.82, 0.40, 0.05], [0.99, 0.76, 0.14], "round")
+    # Q2 (u=0..0.5, v=0.75..1.00): Bright orange-amber ratite eye (abyss_marsh_emu)
+    t33_alb[192:256, 0:128] = _paint_eye_disc(64, 128, [0.94, 0.89, 0.82], [0.82, 0.28, 0.05], [0.99, 0.58, 0.12], "round")
+    # Q3 (u=0.5..1.0, v=0.75..1.00): Pale lemon-yellow wading-bird eye (abyss_flamingo)
+    t33_alb[192:256, 128:256] = _paint_eye_disc(64, 128, [0.96, 0.95, 0.88], [0.86, 0.74, 0.14], [0.99, 0.96, 0.40], "round")
+    t33_hgt[128:256, :] = 0.50
+    t33_rgh[128:256, :] = 0.04
+    put(3, 3, t33_alb, t33_hgt, t33_rgh)
 
     nrm_rgb, orm_rgb = _height_to_normal_and_orm(height, rough, metal, strength=2.6)
     return _encode_jpg_bytes(albedo, 92), _encode_jpg_bytes(nrm_rgb, 89), _encode_jpg_bytes(orm_rgb, 89)
@@ -867,7 +1061,7 @@ def bake_caravan_remesh_atlas() -> Tuple[bytes, bytes, bytes]:
         y0, x0 = row * th, col * tw
         albedo[y0:y0 + th, x0:x0 + tw] = np.clip(alb, 0.01, 0.99)
         height[y0:y0 + th, x0:x0 + tw] = hgt
-        rough[y0:y0 + th, x0:x0 + tw] = np.clip(rgh, 0.05, 0.98)
+        rough[y0:y0 + th, x0:x0 + tw] = np.clip(rgh, 0.03, 0.98)
         metal[y0:y0 + th, x0:x0 + tw] = np.clip(met, 0.0, 1.0)
 
     f_fur = _fbm(th, tw, [(12, 52, 0.55), (28, 96, 0.35), (6, 14, 0.20)], 9201)
@@ -883,15 +1077,24 @@ def bake_caravan_remesh_atlas() -> Tuple[bytes, bytes, bytes]:
     put(0, 0, cam_tan * (1.0 - w_mn)[:, :, None] + cam_mane * w_mn[:, :, None],
         0.65 * curls * (1.0 - w_mn) + 0.85 * strands * w_mn, 0.84 * (1.0 - w_mn) + 0.90 * w_mn)
 
-    # (1,0) camel_pads_hooves: Top (0..0.52) calloused sternal/knee pad; Bot (0.52..1.0) dark cloven foot-pad & glossy dark eye
-    w_eye = smoothstep(0.76, 0.82, yy)
-    w_pad = smoothstep(0.48, 0.54, yy) * (1.0 - w_eye)
-    w_cal = np.clip(1.0 - w_pad - w_eye, 0.0, 1.0)
+    # (1,0) camel_pads_hooves: Top (0..0.50) calloused sternal/knee pad; Mid (0.50..0.75) cloven foot-pad; Bot (0.75..1.00) 4 glossy 3D eyes (roughness = 0.04!)
+    w_pad = smoothstep(0.48, 0.54, yy)
     cal_c = _blend_lib(np.array([0.34, 0.27, 0.22])[None, None, :] * (0.82 + 0.28 * f_gen[:, :, None]), "hide.pachyderm", 0.40)
     pad_c = np.array([0.16, 0.14, 0.13])[None, None, :] * (0.82 + 0.24 * f_gen[:, :, None])
-    eye_c = np.array([0.10, 0.07, 0.05])[None, None, :] * (0.70 + 0.30 * np.exp(-(((xx - 0.45) / 0.10) ** 2 + ((yy - 0.88) / 0.06) ** 2))[:, :, None])
-    put(1, 0, cal_c * w_cal[:, :, None] + pad_c * w_pad[:, :, None] + eye_c * w_eye[:, :, None],
-        0.55 * f_gen * (1.0 - w_eye), 0.72 * w_cal + 0.56 * w_pad + 0.08 * w_eye)
+    t10_alb = cal_c * (1.0 - w_pad)[:, :, None] + pad_c * w_pad[:, :, None]
+    t10_hgt = 0.55 * f_gen
+    t10_rgh = 0.72 * (1.0 - w_pad) + 0.56 * w_pad
+    # E0 (u=0.00..0.25, v=0.75..1.00): Warm expressive dark-chestnut w/ tan iris ring & white sclera (camelids, equines, bovines)
+    t10_alb[192:256,   0: 64] = _paint_eye_disc(64, 64, [0.95, 0.92, 0.87], [0.26, 0.12, 0.05], [0.72, 0.45, 0.18], "ungulate")
+    # E1 (u=0.25..0.50, v=0.75..1.00): Golden-amber horizontal caprine pupil w/ ivory sclera (goat, sheep)
+    t10_alb[192:256,  64:128] = _paint_eye_disc(64, 64, [0.96, 0.94, 0.89], [0.80, 0.58, 0.14], [0.98, 0.84, 0.30], "goat_horiz")
+    # E2 (u=0.50..0.75, v=0.75..1.00): Fierce amber-gold round pupil (dogs, condor, lynx, wader)
+    t10_alb[192:256, 128:192] = _paint_eye_disc(64, 64, [0.95, 0.92, 0.86], [0.84, 0.44, 0.06], [0.99, 0.76, 0.16], "round")
+    # E3 (u=0.75..1.00, v=0.75..1.00): Warm copper-hazel round eye (viscacha, macaque, frontier reptiles)
+    t10_alb[192:256, 192:256] = _paint_eye_disc(64, 64, [0.93, 0.89, 0.82], [0.74, 0.34, 0.08], [0.95, 0.62, 0.18], "round")
+    t10_hgt[192:256, :] = 0.50
+    t10_rgh[192:256, :] = 0.04
+    put(1, 0, t10_alb, t10_hgt, t10_rgh)
 
     # (2,0) basalt_mule_coat: Top (0..0.64) muscular slate-dun & basalt-grey pass-mule coat + pale muzzle; Bot (0.64..1.0) coarse black mane/tail
     w_mm = smoothstep(0.62, 0.68, yy)
@@ -1095,7 +1298,11 @@ def build_abyss_riding_lizard() -> Dict[str, Any]:
         acc.add_box([0.0, yv, float(sz)], [0.012, 0.030, 0.038], chain_w((sz + 1.2) / 2.3, ["Tail3", "Tail2", "Tail1", "Pelvis", "Spine", "Chest", "Neck1", "Neck2"]),
                     "frilled_lizard_hide", sub_v=(0.55, 0.95), rot3=rot_x(-0.24), bevel=0.25)
     for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.104, 1.075, 1.22], [0.016, 0.022, 0.026], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.114, 1.076, 1.225], 0.034, "Head",
+            "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.00, 0.50),
+            lid_tile="riding_lizard_hide", lid_sub=(0.08, 0.62),
+        )
     for pre, pb in (("FrontL", "Chest"), ("FrontR", "Chest"), ("BackL", "Pelvis"), ("BackR", "Pelvis")):
         _add_saurian_limb(acc, [jmap[f"{pre}_Upper"], jmap[f"{pre}_Lower"], jmap[f"{pre}_Foot"]],
                           [[0.105, 0.115], [0.072, 0.078], [0.056, 0.064]], pb, [f"{pre}_Upper", f"{pre}_Lower", f"{pre}_Foot"], "riding_lizard_hide")
@@ -1201,7 +1408,11 @@ def build_abyss_pack_lizard() -> Dict[str, Any]:
     acc.add_tube([[0.0, 0.73, 1.34], [0.0, 0.70, 1.48], [0.0, 0.70, 1.57]],
                  [[0.115, 0.046], [0.085, 0.036], [0.046, 0.022]], "Jaw", "pack_lizard_hide", sub_v=(0.15, 0.85), n_seg=10)
     for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.132, 0.84, 1.41], [0.018, 0.022, 0.026], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.142, 0.842, 1.415], 0.036, "Head",
+            "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.00, 0.50),
+            lid_tile="pack_lizard_hide", lid_sub=(0.08, 0.62),
+        )
     for pre, pb in (("FrontL", "Chest"), ("FrontR", "Chest"), ("BackL", "Pelvis"), ("BackR", "Pelvis")):
         _add_saurian_limb(acc, [jmap[f"{pre}_Upper"], jmap[f"{pre}_Lower"], jmap[f"{pre}_Foot"]],
                           [[0.128, 0.135], [0.090, 0.095], [0.068, 0.075]], pb, [f"{pre}_Upper", f"{pre}_Lower", f"{pre}_Foot"], "pack_lizard_hide", claw_len=0.065)
@@ -1316,7 +1527,11 @@ def build_abyss_marsh_emu() -> Dict[str, Any]:
     acc.add_tube([[0.0, 1.875, 0.49], [0.0, 1.862, 0.60]], [[0.030, 0.015], [0.014, 0.006]], "Head", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=8)
     acc.add_tube([[0.0, 1.852, 0.48], [0.0, 1.846, 0.58]], [[0.025, 0.010], [0.011, 0.004]], "Jaw", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
     for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.048, 1.895, 0.465], [0.013, 0.015, 0.016], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.052, 1.895, 0.468], 0.022, "Head",
+            "keratin_beak_eyes", (0.75, 1.00), u_sub=(0.00, 0.50),
+            lid_tile="marsh_emu_plumage", lid_sub=(0.68, 0.94),
+        )
     _add_ratite_leg(acc, jmap, "LegL",  1.0, "marsh_emu_plumage", (0.04, 0.58), (0.66, 0.96), n_toes=3)
     _add_ratite_leg(acc, jmap, "LegR", -1.0, "marsh_emu_plumage", (0.04, 0.58), (0.66, 0.96), n_toes=3)
 
@@ -1341,98 +1556,282 @@ def build_abyss_marsh_emu() -> Dict[str, Any]:
     }
 
 
+def _decode_tripo_bird_json(
+    json_filename: str,
+    target_scale: float,
+    extra_sockets: Optional[List[Tuple[str, str, Tuple[float, float, float]]]] = None,
+    polish_eye_uv_boxes: Optional[List[Tuple[float, float, float, float]]] = None,
+) -> Dict[str, Any]:
+    """
+    Decodes an owner-authored rigged Tripo avian model from `kits/fauna/models/<json_filename>`
+    (exact `krator-fauna-runtime.js` lines 114-176 `modelOf` + `mergedGeo` contract):
+    - Topologically sorts `M.nodes` into `<species>_Skeleton` joints with exact `min_y = 0.000 m`.
+    - Decodes real baked Tripo PBR textures (`map`, `nrm` WebP->JPEG, `mr` glTF ORM) + Lengyel `TANGENT`s.
+    - Preserves `M.anims` (`perch`, `graze`, `walk`, `flap`, `glide`) for exact keyframe resampling.
+    """
+    M = json.loads((FAUNA_MODELS_DIR / json_filename).read_text(encoding="utf-8"))
+    raw_nodes = M["nodes"]
+    S = float(target_scale)
+    shift_x = -float(M["rest"]["center"][0]) * S
+    shift_y = -float(M["rest"]["ground"]) * S
+    shift_z = -float(M["rest"]["center"][1]) * S
+
+    # Accumulate unscaled rest positions recursively (handles non-monotonic parent order like goldbird wingOL->wingL)
+    unscaled_at: List[Optional[np.ndarray]] = [None] * len(raw_nodes)
+
+    def get_unscaled_at(idx: int) -> np.ndarray:
+        if unscaled_at[idx] is None:
+            pa = int(raw_nodes[idx]["parent"])
+            base = np.zeros(3, dtype=np.float64) if pa < 0 else get_unscaled_at(pa)
+            unscaled_at[idx] = base + np.asarray(raw_nodes[idx]["t"], dtype=np.float64)
+        return unscaled_at[idx]
+
+    for idx in range(len(raw_nodes)):
+        get_unscaled_at(idx)
+
+    # Topological tree order so every parent precedes its children in `bones`
+    children_of: Dict[int, List[int]] = {}
+    roots_raw: List[int] = []
+    for idx, nd in enumerate(raw_nodes):
+        pa = int(nd["parent"])
+        if pa < 0:
+            roots_raw.append(idx)
+        else:
+            children_of.setdefault(pa, []).append(idx)
+
+    topo_indices: List[int] = []
+
+    def dfs(u_i: int) -> None:
+        topo_indices.append(u_i)
+        for ch_i in children_of.get(u_i, []):
+            dfs(ch_i)
+
+    for r_i in roots_raw:
+        dfs(r_i)
+
+    shift_vec = np.array([shift_x, shift_y, shift_z], dtype=np.float64)
+    node_world_pos = {
+        raw_nodes[i]["name"]: get_unscaled_at(i) * S + shift_vec
+        for i in topo_indices
+    }
+
+    # Decode all part meshes and merge into a single continuous-skinned buffer
+    part_pos_w: Dict[str, np.ndarray] = {}
+    pos_list: List[np.ndarray] = []
+    nrm_list: List[np.ndarray] = []
+    uv_list: List[np.ndarray] = []
+    bname_per_chunk: List[Tuple[str, int]] = []
+    tri_list: List[np.ndarray] = []
+    v_off = 0
+
+    for idx in topo_indices:
+        bname = raw_nodes[idx]["name"]
+        if bname not in M["meshes"]:
+            continue
+        mm = M["meshes"][bname]
+        p16 = np.frombuffer(base64.b64decode(mm["pos"]), dtype=np.uint16).reshape(-1, 3).astype(np.float64)
+        n8 = np.frombuffer(base64.b64decode(mm["nrm"]), dtype=np.int8).reshape(-1, 3).astype(np.float64) / 127.0
+        u16 = np.frombuffer(base64.b64decode(mm["uv"]), dtype=np.uint16).reshape(-1, 2).astype(np.float64) / 65535.0
+        idx_dt = np.uint32 if mm.get("wide") else np.uint16
+        tris = np.frombuffer(base64.b64decode(mm["idx"]), dtype=idx_dt).astype(np.uint32).reshape(-1, 3)
+
+        p_unscaled = np.asarray(mm["min"], dtype=np.float64) + (p16 / 65535.0) * np.asarray(mm["size"], dtype=np.float64)
+        pw = (p_unscaled + get_unscaled_at(idx)) * S + shift_vec
+        nlen = np.maximum(np.linalg.norm(n8, axis=-1, keepdims=True), 1e-8)
+        nw = n8 / nlen
+
+        part_pos_w[bname] = pw
+        pos_list.append(pw)
+        nrm_list.append(nw)
+        uv_list.append(u16)
+        bname_per_chunk.append((bname, len(pw)))
+        tri_list.append(tris + v_off)
+        v_off += len(pw)
+
+    P_all = np.concatenate(pos_list, axis=0)
+    y_ground = float(P_all[:, 1].min())
+    P_all[:, 1] -= y_ground
+    for k in part_pos_w:
+        part_pos_w[k] = part_pos_w[k].copy()
+        part_pos_w[k][:, 1] -= y_ground
+    for k in node_world_pos:
+        node_world_pos[k] = node_world_pos[k].copy()
+        node_world_pos[k][1] -= y_ground
+
+    bones: List[Tuple[str, Optional[str], Tuple[float, float, float]]] = []
+    for idx in topo_indices:
+        nd = raw_nodes[idx]
+        pa = int(nd["parent"])
+        pa_nm = None if pa < 0 else raw_nodes[pa]["name"]
+        wp = node_world_pos[nd["name"]]
+        bones.append((nd["name"], pa_nm, (float(wp[0]), float(wp[1]), float(wp[2]))))
+
+    if extra_sockets:
+        for s_nm, s_pa, s_pos in extra_sockets:
+            bones.append((s_nm, s_pa, s_pos))
+
+    bidx = {b[0]: i for i, b in enumerate(bones)}
+    JT = np.zeros((len(P_all), 4), dtype=np.uint8)
+    WT = np.zeros((len(P_all), 4), dtype=np.uint8)
+    cur_v = 0
+    for bname, cnt in bname_per_chunk:
+        JT[cur_v:cur_v + cnt, 0] = bidx[bname]
+        WT[cur_v:cur_v + cnt, 0] = 255
+        cur_v += cnt
+
+    P_f = P_all.astype(np.float32)
+    N_f = np.concatenate(nrm_list, axis=0).astype(np.float32)
+    UV_f = np.concatenate(uv_list, axis=0).astype(np.float32)
+    TRI_32 = np.concatenate(tri_list, axis=0).astype(np.uint32)
+    TAN_f = compute_lengyel_tangents(P_f, N_f, UV_f, TRI_32)
+    idx_out = TRI_32.reshape(-1) if len(P_f) > 65535 else TRI_32.reshape(-1).astype(np.uint16)
+
+    # Decode baked Tripo PBR maps (`map` JPEG, `nrm` WebP->JPEG, `mr` glTF ORM w/ glossy corneal eyes)
+    def _decode_data_img(uri: str) -> Image.Image:
+        _, b64 = uri.split(",", 1)
+        return Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+
+    im_map = _decode_data_img(M["tex"]["map"])
+    im_nrm = _decode_data_img(M["tex"]["nrm"])
+    im_mr = _decode_data_img(M["tex"]["mr"])
+
+    # Polish dark painted corneal eye pixels on head UV region to wet corneal gloss (`roughness = 0.04` -> G=10)
+    mr_arr = np.asarray(im_mr, dtype=np.uint8).copy()
+    if polish_eye_uv_boxes:
+        mh, mw, _ = mr_arr.shape
+        for u0_b, v0_b, u1_b, v1_b in polish_eye_uv_boxes:
+            x0_p, x1_p = max(0, int(u0_b * mw)), min(mw, int(math.ceil(u1_b * mw)))
+            y0_p, y1_p = max(0, int(v0_b * mh)), min(mh, int(math.ceil(v1_b * mh)))
+            mr_arr[y0_p:y1_p, x0_p:x1_p, 1] = 10  # G = roughness ~ 0.04
+
+    def _img_to_jpg(im: Image.Image, q: int = 93, subsampling: int = 1) -> bytes:
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=q, subsampling=subsampling, optimize=True)
+        return buf.getvalue()
+
+    pbr_maps = (
+        _img_to_jpg(im_map, 93, 1),
+        _img_to_jpg(im_nrm, 93, 0),
+        _img_to_jpg(Image.fromarray(mr_arr, mode="RGB"), 92, 1),
+    )
+
+    # Decode animation tracks from `M.anims`
+    decoded_anims: Dict[str, Any] = {}
+    raw_rest_t = {nd["name"]: np.asarray(nd["t"], dtype=np.float64) for nd in raw_nodes}
+    for cn, ad in M.get("anims", {}).items():
+        tr_dict: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray]] = {}
+        for tr in ad["tracks"]:
+            t_a = np.frombuffer(base64.b64decode(tr["t"]), dtype=np.float32).copy()
+            v_a = np.frombuffer(base64.b64decode(tr["v"]), dtype=np.float32).copy()
+            nc = 4 if tr["path"] == "quaternion" else 3
+            tr_dict[(tr["node"], tr["path"])] = (t_a, v_a.reshape(-1, nc))
+        decoded_anims[cn] = {"dur": float(ad["dur"]), "tracks": tr_dict}
+
+    return {
+        "bones": bones,
+        "mesh": (P_f, N_f, TAN_f, UV_f, JT, WT, idx_out),
+        "part_pos_w": part_pos_w,
+        "pbr_maps": pbr_maps,
+        "tripo_anims": decoded_anims,
+        "tripo_scale": S,
+        "raw_rest_t": raw_rest_t,
+    }
+
+
+def _find_head_dark_eye_uv_boxes(part_pos_w: Dict[str, np.ndarray], M_json_name: str, y_frac_min: float = 0.62) -> List[Tuple[float, float, float, float]]:
+    """Finds UV bounding boxes of painted dark pupils on Tripo avian heads so ORM roughness is polished to 0.04."""
+    M = json.loads((FAUNA_MODELS_DIR / M_json_name).read_text(encoding="utf-8"))
+    hm = M["meshes"]["head"]
+    u16 = np.frombuffer(base64.b64decode(hm["uv"]), dtype=np.uint16).reshape(-1, 2).astype(np.float64) / 65535.0
+    _, b64 = M["tex"]["map"].split(",", 1)
+    alb = np.asarray(Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB"))
+    ah, aw, _ = alb.shape
+    pw = part_pos_w["head"]
+    ymin, ymax = float(pw[:, 1].min()), float(pw[:, 1].max())
+    px = np.clip((u16[:, 0] % 1.0) * (aw - 1), 0, aw - 1).astype(int)
+    py = np.clip((u16[:, 1] % 1.0) * (ah - 1), 0, ah - 1).astype(int)
+    lum = 0.2126 * alb[py, px, 0] + 0.7152 * alb[py, px, 1] + 0.0722 * alb[py, px, 2]
+    boxes: List[Tuple[float, float, float, float]] = []
+    for sgn in (1.0, -1.0):
+        cand = (pw[:, 0] * sgn > 0.015) & (pw[:, 1] >= ymin + y_frac_min * (ymax - ymin)) & (lum < 45.0)
+        if np.any(cand):
+            uvs = u16[cand]
+            cu, cv = float(np.median(uvs[:, 0])), float(np.median(uvs[:, 1]))
+            boxes.append((max(0.0, cu - 0.025), max(0.0, cv - 0.025), min(1.0, cu + 0.025), min(1.0, cv + 0.025)))
+    return boxes
+
+
 def build_outlands_pack_ostrich() -> Dict[str, Any]:
-    """4. `outlands_pack_ostrich` (2.25 m H, `Socket_Rider`, SunriseSaffron / SunsetPurple / HowlRelaySaddle, `couch_fold_legs` & `rise`; STRICTLY 0 GOLDEN FEATHERS!)."""
-    bones = [
-        ("Pelvis",      None,          ( 0.000, 1.220, -0.080)),
-        ("Spine",       "Pelvis",      ( 0.000, 1.300,  0.100)),
-        ("Socket_Rider","Spine",       ( 0.000, 1.490,  0.050)),
-        ("Chest",       "Spine",       ( 0.000, 1.280,  0.300)),
-        ("Neck1",       "Chest",       ( 0.000, 1.440,  0.440)),
-        ("Neck2",       "Neck1",       ( 0.000, 1.800,  0.480)),
-        ("Neck3",       "Neck2",       ( 0.000, 2.060,  0.460)),
-        ("Head",        "Neck3",       ( 0.000, 2.180,  0.500)),
-        ("Jaw",         "Head",        ( 0.000, 2.145,  0.545)),
-        ("Tail1",       "Pelvis",      ( 0.000, 1.220, -0.380)),
-        ("WingL_Plume", "Chest",       ( 0.260, 1.260,  0.140)),
-        ("WingR_Plume", "Chest",       (-0.260, 1.260,  0.140)),
-        ("LegL_Thigh",  "Pelvis",      ( 0.165, 1.150, -0.060)),
-        ("LegL_Tibia",  "LegL_Thigh",  ( 0.170, 0.780, -0.160)),
-        ("LegL_Tarsus", "LegL_Tibia",  ( 0.165, 0.390, -0.020)),
-        ("LegL_Foot",   "LegL_Tarsus", ( 0.165, 0.045,  0.030)),
-        ("LegR_Thigh",  "Pelvis",      (-0.165, 1.150, -0.060)),
-        ("LegR_Tibia",  "LegR_Thigh",  (-0.170, 0.780, -0.160)),
-        ("LegR_Tarsus", "LegR_Tibia",  (-0.165, 0.390, -0.020)),
-        ("LegR_Foot",   "LegR_Tarsus", (-0.165, 0.045,  0.030)),
-    ]
+    """
+    4. `outlands_pack_ostrich` <- `kits/fauna/models/ostrich.json`!
+    - Scaled to canon ~2.48 m head height (`min_y = 0.000 m`), real baked Tripo PBR textures + Lengyel `TANGENT`s.
+    - Fits `Socket_Rider` + all 3 cultural tack meshes (`Slot_Tack_SunriseSaffronPack`, `Slot_Tack_SunsetPurplePack`,
+      `Slot_Tack_HowlRelaySaddle` — STRICTLY 0 GOLDEN FEATHERS!) directly onto the real Tripo `torso` envelope.
+    """
+    tmp = _decode_tripo_bird_json("ostrich.json", target_scale=2.48)
+    eye_boxes = _find_head_dark_eye_uv_boxes(tmp["part_pos_w"], "ostrich.json", y_frac_min=0.72)
+
+    P_torso = tmp["part_pos_w"]["torso"]
+
+    def torso_y_top(z: float) -> float:
+        band = np.abs(P_torso[:, 2] - z) < 0.075
+        base_y = float(np.percentile(P_torso[band, 1], 98.5)) if np.any(band) else (1.84 - 0.22 * z * z)
+        return base_y + 0.018
+
+    def torso_half_w(z: float) -> float:
+        band = (np.abs(P_torso[:, 2] - z) < 0.075) & (P_torso[:, 1] > 1.25)
+        base_w = float(np.percentile(np.abs(P_torso[band, 0]), 98.0)) if np.any(band) else (0.475 - 0.12 * z * z)
+        return base_w + 0.016
+
+    rider_y = round(torso_y_top(0.01) + 0.032, 4)
+    tripo = _decode_tripo_bird_json(
+        "ostrich.json",
+        target_scale=2.48,
+        extra_sockets=[("Socket_Rider", "torso", (0.005, rider_y, 0.010))],
+        polish_eye_uv_boxes=eye_boxes,
+    )
+    bones = tripo["bones"]
     bnames = [b[0] for b in bones]
-    jmap = {b[0]: np.array(b[2], dtype=np.float64) for b in bones}
-    acc = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-
-    # Jet-black body plumage + snow-white wing/tail plumes (`ostrich_bw_plumage` — 0.00 golden feathers!)
-    body_pts = catmull_rom([
-        [0.0, 1.18, -0.44, 0.110, 0.115],
-        [0.0, 1.24, -0.24, 0.255, 0.240],
-        [0.0, 1.30,  0.04, 0.305, 0.275],
-        [0.0, 1.29,  0.28, 0.270, 0.250],
-        [0.0, 1.36,  0.42, 0.140, 0.145],
-    ], 18)
-    acc.add_tube(body_pts[:, :3], body_pts[:, 3:5], lambda s: chain_w(s, ["Tail1", "Pelvis", "Spine", "Chest", "Neck1"]),
-                 "ostrich_bw_plumage", sub_v=(0.04, 0.44), n_seg=16)
-    # Fluffy snow-white tail fan & flank wing plumes (`sub_v=(0.50, 0.72)` = pure white!)
-    acc.add_ellipsoid([0.0, 1.22, -0.48], [0.16, 0.13, 0.18], "Tail1", "ostrich_bw_plumage", sub_v=(0.50, 0.72), n_lat=8, n_lon=10, rot3=rot_x(-0.35))
-    for sx, wb in ((1.0, "WingL_Plume"), (-1.0, "WingR_Plume")):
-        acc.add_ellipsoid([sx * 0.29, 1.21, 0.04], [0.065, 0.15, 0.24], wb, "ostrich_bw_plumage", sub_v=(0.50, 0.72), n_lat=8, n_lon=12, rot3=rot_z(-sx * 0.14))
-
-    # Tall rose-tan bare ostrich S-neck reaching exact 2.25 m crown!
-    neck_pts = catmull_rom([
-        [0.0, 1.40, 0.43, 0.080, 0.084],
-        [0.0, 1.72, 0.48, 0.056, 0.060],
-        [0.0, 2.02, 0.46, 0.050, 0.052],
-        [0.0, 2.185, 0.50, 0.060, 0.065], # 2.185 + 0.065 = 2.250 m!
-        [0.0, 2.175, 0.58, 0.040, 0.042],
-    ], 16)
-    acc.add_tube(neck_pts[:, :3], neck_pts[:, 3:5], lambda s: chain_w(s, ["Neck1", "Neck2", "Neck3", "Head", "Head"]),
-                 "ostrich_bw_plumage", sub_v=(0.78, 0.96), n_seg=12)
-    acc.add_tube([[0.0, 2.165, 0.56], [0.0, 2.150, 0.68]], [[0.036, 0.016], [0.020, 0.007]], "Head", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=8)
-    acc.add_tube([[0.0, 2.140, 0.55], [0.0, 2.132, 0.66]], [[0.030, 0.011], [0.016, 0.005]], "Jaw", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
-    for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.054, 2.190, 0.53], [0.016, 0.018, 0.019], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
-    _add_ratite_leg(acc, jmap, "LegL",  1.0, "ostrich_bw_plumage", (0.04, 0.44), (0.78, 0.96), n_toes=2)
-    _add_ratite_leg(acc, jmap, "LegR", -1.0, "ostrich_bw_plumage", (0.04, 0.44), (0.78, 0.96), n_toes=2)
-
-    w_os = lambda p: spine_blend_4(float(p[2]), (-0.20, 0.08, 0.28))
 
     # Tack 1: `Slot_Tack_SunriseSaffronPack` (Coyote lichen-saffron kilim + juniper pack-frame + turquoise ore boxes & ostrich-egg spout flasks; 0 golden feathers!)
     t_saf = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-    t_saf.add_saddle_blanket((-0.28, 0.30), lambda z: 1.56 - 0.14 * z * z, lambda z: 0.315 - 0.03 * abs(z), 0.32, w_os, "coyote_saffron_kilim", sub_v=(0.04, 0.52))
-    for za in (-0.18, 0.20):
-        t_saf.add_torus([0.0, 1.48, za], [0.0, 0.0, 1.0], 0.28, 0.022, w_os, "wood_lacquer_gourd", sub_v=(0.56, 0.96), arc0=0.05 * math.pi, arc1=0.95 * math.pi)
+    t_saf.add_saddle_blanket((-0.34, 0.24), torso_y_top, torso_half_w, 0.40, "torso", "coyote_saffron_kilim", sub_v=(0.04, 0.52), nz=13, nu=13)
+    for za in (-0.22, 0.16):
+        t_saf.add_torus([0.0, torso_y_top(za) - 0.10, za], [0.0, 0.0, 1.0], torso_half_w(za) - 0.03, 0.022, "torso", "wood_lacquer_gourd", sub_v=(0.56, 0.96), arc0=0.06 * math.pi, arc1=0.94 * math.pi)
     for sx in (-1.0, 1.0):
-        t_saf.add_box([sx * 0.35, 1.34, -0.02], [0.085, 0.11, 0.20], w_os, "coyote_purple_turq", sub_v=(0.58, 0.96), rot3=rot_z(-sx * 0.15))
-        t_saf.add_ellipsoid([sx * 0.34, 1.36, 0.18], [0.072, 0.095, 0.072], w_os, "coyote_saffron_kilim", sub_v=(0.62, 0.96), n_lat=8, n_lon=10)
+        hw_b = torso_half_w(-0.08)
+        hw_f = torso_half_w(0.12)
+        t_saf.add_box([sx * (hw_b + 0.055), torso_y_top(-0.08) - 0.28, -0.08], [0.080, 0.115, 0.185], "torso", "coyote_purple_turq", sub_v=(0.58, 0.96), rot3=rot_z(-sx * 0.14))
+        t_saf.add_ellipsoid([sx * (hw_f + 0.045), torso_y_top(0.12) - 0.25, 0.12], [0.070, 0.095, 0.070], "torso", "coyote_saffron_kilim", sub_v=(0.62, 0.96), n_lat=8, n_lon=10)
 
     # Tack 2: `Slot_Tack_SunsetPurplePack` (Royal Sunset-Purple wool kilim + turquoise mosaic border + corded dye bales & bronze tally rings; 0 golden feathers!)
     t_pur = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-    t_pur.add_saddle_blanket((-0.28, 0.30), lambda z: 1.56 - 0.14 * z * z, lambda z: 0.315 - 0.03 * abs(z), 0.34, w_os, "coyote_purple_turq", sub_v=(0.04, 0.52))
+    t_pur.add_saddle_blanket((-0.34, 0.24), torso_y_top, torso_half_w, 0.42, "torso", "coyote_purple_turq", sub_v=(0.04, 0.52), nz=13, nu=13)
     for sx in (-1.0, 1.0):
-        t_pur.add_ellipsoid([sx * 0.36, 1.35, 0.02], [0.105, 0.135, 0.22], w_os, "coyote_purple_turq", sub_v=(0.04, 0.52), n_lat=8, n_lon=12, rot3=rot_z(-sx * 0.16))
-        t_pur.add_torus([sx * 0.36, 1.35, -0.08], [0.0, 0.0, 1.0], 0.115, 0.014, w_os, "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=5)
-        t_pur.add_torus([sx * 0.36, 1.35,  0.12], [0.0, 0.0, 1.0], 0.115, 0.014, w_os, "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=5)
+        bx_p = sx * (torso_half_w(-0.03) + 0.065)
+        by_p = torso_y_top(-0.03) - 0.26
+        t_pur.add_ellipsoid([bx_p, by_p, -0.03], [0.098, 0.135, 0.22], "torso", "coyote_purple_turq", sub_v=(0.04, 0.52), n_lat=8, n_lon=12, rot3=rot_z(-sx * 0.15))
+        t_pur.add_torus([bx_p, by_p, -0.13], [0.0, 0.0, 1.0], 0.110, 0.014, "torso", "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=5)
+        t_pur.add_torus([bx_p, by_p,  0.07], [0.0, 0.0, 1.0], 0.110, 0.014, "torso", "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=5)
 
     # Tack 3: `Slot_Tack_HowlRelaySaddle` (Digitigrade courier saddle + turquoise-bronze pommel + carved Ham contour cylinder & bronze horn; 0 golden feathers!)
     t_hwl = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-    t_hwl.add_saddle_blanket((-0.24, 0.28), lambda z: 1.555 - 0.14 * z * z, lambda z: 0.31 - 0.03 * abs(z), 0.26, w_os, "bronze_tinmirror_lth", sub_v=(0.68, 0.96))
-    t_hwl.add_torus([0.0, 1.50, 0.22], [0.0, 0.0, 1.0], 0.26, 0.024, w_os, "bronze_tinmirror_lth", sub_v=(0.04, 0.32), arc0=0.10 * math.pi, arc1=0.90 * math.pi)
-    t_hwl.add_lathe([0.32, 1.38, -0.06], [0.0, 0.25, 1.0], [(0.002, -0.18), (0.040, -0.18), (0.040, 0.18), (0.002, 0.18)], w_os, "wood_lacquer_gourd", sub_v=(0.56, 0.96), n_seg=10)
-    t_hwl.add_torus([-0.32, 1.36, 0.08], [-1.0, 0.2, 0.0], 0.095, 0.022, w_os, "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=6)
+    t_hwl.add_saddle_blanket((-0.30, 0.22), torso_y_top, torso_half_w, 0.33, "torso", "bronze_tinmirror_lth", sub_v=(0.68, 0.96), nz=13, nu=13)
+    t_hwl.add_torus([0.0, torso_y_top(0.16) - 0.08, 0.16], [0.0, 0.0, 1.0], torso_half_w(0.16) - 0.04, 0.024, "torso", "bronze_tinmirror_lth", sub_v=(0.04, 0.32), arc0=0.10 * math.pi, arc1=0.90 * math.pi)
+    t_hwl.add_lathe([torso_half_w(-0.08) + 0.038, torso_y_top(-0.08) - 0.22, -0.08], [0.0, 0.25, 1.0], [(0.002, -0.18), (0.040, -0.18), (0.040, 0.18), (0.002, 0.18)], "torso", "wood_lacquer_gourd", sub_v=(0.56, 0.96), n_seg=10)
+    t_hwl.add_torus([-(torso_half_w(0.06) + 0.042), torso_y_top(0.06) - 0.24, 0.06], [-1.0, 0.2, 0.0], 0.095, 0.022, "torso", "bronze_tinmirror_lth", sub_v=(0.04, 0.32), n_maj=12, n_min=6)
 
     return {
         "name": "outlands_pack_ostrich",
-        "kind": "ostrich",
+        "kind": "tripo_ostrich",
         "bones": bones,
         "sockets": ["Socket_Rider"],
-        "mesh": acc.finalize(ground_snap=True),
+        "mesh": tripo["mesh"],
+        "tripo_mat_name": "OutlandsOstrichTripoPBR",
+        "tripo_maps": tripo["pbr_maps"],
+        "tripo_anims": tripo["tripo_anims"],
+        "tripo_scale": tripo["tripo_scale"],
+        "raw_rest_t": tripo["raw_rest_t"],
         "tack_slots": {
             "Slot_Tack_SunriseSaffronPack": t_saf.finalize(),
             "Slot_Tack_SunsetPurplePack": t_pur.finalize(),
@@ -1444,77 +1843,24 @@ def build_outlands_pack_ostrich() -> Dict[str, Any]:
 
 
 def build_outlands_runnerbird() -> Dict[str, Any]:
-    """5. `outlands_runnerbird` (1.15 m sacred cursorial Trickster roadrunner bird, 0 tack)."""
-    bones = [
-        ("Pelvis",      None,          ( 0.000, 0.360, -0.040)),
-        ("Spine",       "Pelvis",      ( 0.000, 0.390,  0.080)),
-        ("Chest",       "Spine",       ( 0.000, 0.410,  0.190)),
-        ("Neck1",       "Chest",       ( 0.000, 0.470,  0.260)),
-        ("Head",        "Neck1",       ( 0.000, 0.545,  0.320)),
-        ("Jaw",         "Head",        ( 0.000, 0.525,  0.365)),
-        ("Crest",       "Head",        ( 0.000, 0.580,  0.295)),
-        ("Tail1",       "Pelvis",      ( 0.000, 0.375, -0.160)),
-        ("Tail2",       "Tail1",       ( 0.000, 0.410, -0.380)),
-        ("Tail3",       "Tail2",       ( 0.000, 0.445, -0.600)),
-        ("WingL",       "Chest",       ( 0.095, 0.410,  0.140)),
-        ("WingR",       "Chest",       (-0.095, 0.410,  0.140)),
-        ("LegL_Thigh",  "Pelvis",      ( 0.068, 0.340, -0.030)),
-        ("LegL_Tibia",  "LegL_Thigh",  ( 0.070, 0.220, -0.075)),
-        ("LegL_Tarsus", "LegL_Tibia",  ( 0.068, 0.110, -0.010)),
-        ("LegL_Foot",   "LegL_Tarsus", ( 0.068, 0.018,  0.015)),
-        ("LegR_Thigh",  "Pelvis",      (-0.068, 0.340, -0.030)),
-        ("LegR_Tibia",  "LegR_Thigh",  (-0.070, 0.220, -0.075)),
-        ("LegR_Tarsus", "LegR_Tibia",  (-0.068, 0.110, -0.010)),
-        ("LegR_Foot",   "LegR_Tarsus", (-0.068, 0.018,  0.015)),
-    ]
-    bnames = [b[0] for b in bones]
-    jmap = {b[0]: np.array(b[2], dtype=np.float64) for b in bones}
-    acc = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-
-    # Streamlined horizontal cursorial roadrunner body + long graduated tail (`z = -0.66 .. +0.49` -> 1.15 m L!)
-    body_pts = catmull_rom([
-        [0.0, 0.37, -0.17, 0.055, 0.058],
-        [0.0, 0.38, -0.04, 0.092, 0.095],
-        [0.0, 0.40,  0.11, 0.098, 0.102],
-        [0.0, 0.43,  0.22, 0.078, 0.082],
-        [0.0, 0.50,  0.29, 0.048, 0.052],
-        [0.0, 0.55,  0.34, 0.045, 0.046],
-        [0.0, 0.54,  0.40, 0.028, 0.028],
-    ], 18)
-    acc.add_tube(body_pts[:, :3], body_pts[:, 3:5], lambda s: chain_w(s, ["Tail1", "Pelvis", "Spine", "Chest", "Neck1", "Head", "Head"]),
-                 "runnerbird_plumage", sub_v=(0.04, 0.68), n_seg=14)
-    # Long decurved Trickster roadrunner bill + upright ragged occipital crest (`Crest`)
-    acc.add_tube([[0.0, 0.542, 0.39], [0.0, 0.532, 0.45], [0.0, 0.515, 0.49]], [[0.018, 0.016], [0.011, 0.010], [0.003, 0.003]], "Head", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=8)
-    acc.add_tube([[0.0, 0.525, 0.38], [0.0, 0.512, 0.47]], [[0.014, 0.010], [0.003, 0.003]], "Jaw", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
-    for k_c in range(4):
-        ang_c = -0.35 - 0.18 * k_c
-        p_c0 = np.array([0.0, 0.575, 0.315 - 0.014 * k_c])
-        p_c1 = p_c0 + np.array([0.0, 0.095 * math.cos(ang_c), 0.095 * math.sin(ang_c)])
-        acc.add_tube([p_c0, p_c1], [[0.012, 0.007], [0.004, 0.003]], "Crest", "runnerbird_plumage", sub_v=(0.04, 0.55), n_seg=6)
-    # Long 5-feather counterbalancing roadrunner tail (`Tail1..3` out to z = -0.66 m)
-    for k_t in range(-2, 3):
-        p_t0 = np.array([k_t * 0.012, 0.375, -0.15])
-        p_t1 = np.array([k_t * 0.022, 0.415, -0.40])
-        p_t2 = np.array([k_t * 0.028, 0.455 - 0.008 * abs(k_t), -0.66 + 0.025 * abs(k_t)])
-        acc.add_tube([p_t0, p_t1, p_t2], [[0.020, 0.006], [0.028, 0.005], [0.018, 0.003]],
-                     lambda u: chain_w(u, ["Tail1", "Tail2", "Tail3"]), "runnerbird_plumage", sub_v=(0.04, 0.68), n_seg=6)
-    for sx, wb in ((1.0, "WingL"), (-1.0, "WingR")):
-        acc.add_ellipsoid([sx * 0.098, 0.395, 0.05], [0.026, 0.068, 0.155], wb, "runnerbird_plumage", sub_v=(0.04, 0.68), n_lat=7, n_lon=10, rot3=rot_x(0.12))
-        acc.add_ellipsoid([sx * 0.038, 0.552, 0.355], [0.008, 0.010, 0.011], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
-    for sx, pre in ((1.0, "LegL"), (-1.0, "LegR")):
-        pt, pti, pta, pft = jmap[f"{pre}_Thigh"], jmap[f"{pre}_Tibia"], jmap[f"{pre}_Tarsus"], jmap[f"{pre}_Foot"]
-        acc.add_tube([pt, pti, pta, pft], [[0.040, 0.045], [0.022, 0.024], [0.013, 0.014], [0.012, 0.013]],
-                     lambda u, b0=f"{pre}_Thigh", b1=f"{pre}_Tibia", b2=f"{pre}_Tarsus", b3=f"{pre}_Foot": chain_w(u, [b0, b1, b2, b3]),
-                     "runnerbird_plumage", sub_v=(0.72, 0.96), n_seg=8)
-        for dx_f, dz_f in ((0.016 * sx, 0.065), (-0.014 * sx, 0.062), (0.014 * sx, -0.048), (-0.012 * sx, -0.045)):
-            acc.add_tube([[pft[0], 0.012, pft[2]], [pft[0] + dx_f, 0.002, pft[2] + dz_f]], [[0.008, 0.007], [0.003, 0.003]], f"{pre}_Foot", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
-
+    """
+    5. `outlands_runnerbird` <- `kits/fauna/models/runnerbird.json`!
+    - Grounded at `min_y = 0.000 m` (~1.12 m Trickster roadrunner), real baked Tripo PBR textures + Lengyel `TANGENT`s, 0 tack.
+    """
+    tmp = _decode_tripo_bird_json("runnerbird.json", target_scale=1.12)
+    eye_boxes = _find_head_dark_eye_uv_boxes(tmp["part_pos_w"], "runnerbird.json", y_frac_min=0.58)
+    tripo = _decode_tripo_bird_json("runnerbird.json", target_scale=1.12, polish_eye_uv_boxes=eye_boxes)
     return {
         "name": "outlands_runnerbird",
-        "kind": "runnerbird",
-        "bones": bones,
+        "kind": "tripo_runnerbird",
+        "bones": tripo["bones"],
         "sockets": [],
-        "mesh": acc.finalize(ground_snap=True),
+        "mesh": tripo["mesh"],
+        "tripo_mat_name": "OutlandsRunnerbirdTripoPBR",
+        "tripo_maps": tripo["pbr_maps"],
+        "tripo_anims": tripo["tripo_anims"],
+        "tripo_scale": tripo["tripo_scale"],
+        "raw_rest_t": tripo["raw_rest_t"],
         "tack_slots": {},
         "hitch": None,
         "walk_speed": 2.35,
@@ -1522,117 +1868,40 @@ def build_outlands_runnerbird() -> Dict[str, Any]:
 
 
 def build_outlands_goldbird_phoenix() -> Dict[str, Any]:
-    """6. `outlands_goldbird_phoenix` (2.60 m wingspan taboo cliff-ledge golden bird, STRICTLY 0 tack)."""
-    bones = [
-        ("Pelvis",          None,             ( 0.000, 0.380, -0.050)),
-        ("Spine",           "Pelvis",         ( 0.000, 0.450,  0.070)),
-        ("Chest",           "Spine",          ( 0.000, 0.530,  0.170)),
-        ("Neck1",           "Chest",          ( 0.000, 0.620,  0.230)),
-        ("Neck2",           "Neck1",          ( 0.000, 0.710,  0.270)),
-        ("Head",            "Neck2",          ( 0.000, 0.785,  0.310)),
-        ("Jaw",             "Head",           ( 0.000, 0.755,  0.355)),
-        ("Tail1",           "Pelvis",         ( 0.000, 0.355, -0.180)),
-        ("Tail2",           "Tail1",          ( 0.000, 0.310, -0.460)),
-        ("Tail3",           "Tail2",          ( 0.000, 0.285, -0.780)),
-        ("WingL_Shoulder",  "Chest",          ( 0.130, 0.545,  0.130)),
-        ("WingL_Elbow",     "WingL_Shoulder", ( 0.440, 0.560,  0.090)),
-        ("WingL_Wrist",     "WingL_Elbow",    ( 0.800, 0.570,  0.120)),
-        ("WingL_Primaries", "WingL_Wrist",    ( 1.040, 0.570,  0.100)),
-        ("WingR_Shoulder",  "Chest",          (-0.130, 0.545,  0.130)),
-        ("WingR_Elbow",     "WingR_Shoulder", (-0.440, 0.560,  0.090)),
-        ("WingR_Wrist",     "WingR_Elbow",    (-0.800, 0.570,  0.120)),
-        ("WingR_Primaries", "WingR_Wrist",    (-1.040, 0.570,  0.100)),
-        ("LegL_Thigh",      "Pelvis",         ( 0.082, 0.340, -0.030)),
-        ("LegL_Tarsus",     "LegL_Thigh",     ( 0.082, 0.170, -0.050)),
-        ("LegL_Foot",       "LegL_Tarsus",    ( 0.082, 0.022,  0.000)),
-        ("LegR_Thigh",      "Pelvis",         (-0.082, 0.340, -0.030)),
-        ("LegR_Tarsus",     "LegR_Thigh",     (-0.082, 0.170, -0.050)),
-        ("LegR_Foot",       "LegR_Tarsus",    (-0.082, 0.022,  0.000)),
-    ]
+    """
+    6. `outlands_goldbird_phoenix` <- `kits/fauna/models/goldbird.json`!
+    - Scaled to ~2.58 m wingspan (`min_y = 0.000 m`), real baked Tripo PBR textures + Lengyel `TANGENT`s, 0 tack,
+      plus crisp `head`-weighted 3D glossy fierce amber-gold raptor eyes tucked cleanly under the eagle supraorbital brows!
+    """
+    tripo = _decode_tripo_bird_json("goldbird.json", target_scale=2.58)
+    bones = tripo["bones"]
     bnames = [b[0] for b in bones]
-    jmap = {b[0]: np.array(b[2], dtype=np.float64) for b in bones}
-    acc = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
-
-    body_pts = catmull_rom([
-        [0.0, 0.35, -0.18, 0.075, 0.072],
-        [0.0, 0.41, -0.04, 0.135, 0.130],
-        [0.0, 0.51,  0.11, 0.155, 0.152],
-        [0.0, 0.60,  0.22, 0.115, 0.118],
-        [0.0, 0.70,  0.27, 0.068, 0.072],
-        [0.0, 0.785, 0.31, 0.056, 0.058],
-        [0.0, 0.775, 0.37, 0.036, 0.038],
-    ], 18)
-    acc.add_tube(body_pts[:, :3], body_pts[:, 3:5], lambda s: chain_w(s, ["Tail1", "Pelvis", "Spine", "Chest", "Neck1", "Neck2", "Head"]),
-                 "goldbird_plumage", sub_v=(0.04, 0.68), n_seg=14)
-    # Swept solar-gold phoenix crown plumes + curved eagle-beak
-    for sx_p, dy_p, dz_p in ((0.0, 0.14, -0.16), (0.028, 0.12, -0.15), (-0.028, 0.12, -0.15)):
-        p_c0 = np.array([sx_p * 0.4, 0.825, 0.30])
-        acc.add_tube([p_c0, p_c0 + np.array([sx_p, dy_p * 0.6, dz_p * 0.5]), p_c0 + np.array([sx_p * 1.3, dy_p, dz_p])],
-                     [[0.013, 0.007], [0.010, 0.005], [0.003, 0.002]], "Head", "goldbird_plumage", sub_v=(0.65, 0.96), n_seg=6)
-    acc.add_tube([[0.0, 0.775, 0.36], [0.0, 0.765, 0.43], [0.0, 0.735, 0.455]], [[0.024, 0.022], [0.014, 0.015], [0.003, 0.004]], "Head", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=8)
-    acc.add_tube([[0.0, 0.752, 0.355], [0.0, 0.742, 0.425]], [[0.016, 0.012], [0.006, 0.005]], "Jaw", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
-    for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.044, 0.790, 0.335], [0.010, 0.012, 0.013], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
-
-    # Flowing 5-plume lyre tail-train (`Tail1..3`)
-    for k_f in range(-2, 3):
-        p0 = np.array([k_f * 0.020, 0.35, -0.17])
-        p1 = np.array([k_f * 0.045, 0.31, -0.48])
-        p2 = np.array([k_f * 0.075, 0.28 + 0.03 * abs(k_f), -0.84 + 0.05 * abs(k_f)])
-        acc.add_tube([p0, p1, p2], [[0.026, 0.007], [0.036, 0.006], [0.016, 0.003]],
-                     lambda u: chain_w(u, ["Tail1", "Tail2", "Tail3"]), "goldbird_plumage", sub_v=(0.15, 0.95), n_seg=6)
-
-    # 2.60 m golden wings (`x = -1.300 .. +1.300 m` exact!)
-    for s, side in ((1.0, "WingL"), (-1.0, "WingR")):
-        wb = [f"{side}_Shoulder", f"{side}_Elbow", f"{side}_Wrist", f"{side}_Primaries"]
-        def wing_w(x_abs: float, wb_l=wb):
-            if x_abs < 0.16:
-                u = float(smoothstep(0.09, 0.16, x_abs)); return {"Chest": 1.0 - u, wb_l[0]: u}
-            if x_abs < 0.44:
-                u = float(smoothstep(0.16, 0.44, x_abs)); return {wb_l[0]: 1.0 - u, wb_l[1]: u}
-            if x_abs < 0.80:
-                u = float(smoothstep(0.44, 0.80, x_abs)); return {wb_l[1]: 1.0 - u, wb_l[2]: u}
-            u = float(smoothstep(0.80, 1.06, x_abs)); return {wb_l[2]: 1.0 - u, wb_l[3]: u}
-
-        lead = catmull_rom([[s * 0.13, 0.545, 0.13], [s * 0.44, 0.565, 0.09], [s * 0.80, 0.575, 0.12], [s * 1.06, 0.575, 0.10]], 12)
-        acc.add_tube(lead, [[0.040, 0.032]] * 12, lambda _: (lambda _, pt: wing_w(abs(float(pt[0])))), "goldbird_plumage", sub_v=(0.04, 0.55), n_seg=8)
-        xs = np.linspace(0.13, 1.07, 14)
-        cs = np.linspace(0.0, 1.0, 7)
-        for is_under in (False, True):
-            Pw = np.zeros((len(xs), len(cs), 3), dtype=np.float64)
-            UVw = np.zeros((len(xs), len(cs), 2), dtype=np.float64)
-            Wgw = []
-            for ix, xv in enumerate(xs):
-                ux = (xv - 0.13) / 0.94
-                chord = 0.39 * (1.0 - 0.34 * (ux ** 1.4))
-                Wgw.append([wing_w(float(xv))] * len(cs))
-                for ic, cv in enumerate(cs):
-                    camber = 0.020 * math.sin(math.pi * cv)
-                    thk = (-0.010 if is_under else 0.006) * (1.0 - 0.65 * cv)
-                    Pw[ix, ic] = np.array([s * xv, 0.55 + 0.025 * math.sin(2.0 * ux) + camber + thk, 0.12 - cv * chord])
-                    UVw[ix, ic] = acc.map_uv("goldbird_plumage", ux, cv, sub_v=(0.04, 0.94))
-            acc.add_grid(Pw, UVw, Wgw, closed_u=False, flip=((s > 0) ^ is_under))
-
-        p_wr = np.array([s * 1.04, 0.575, 0.10])
-        for dx_f, dz_f, dy_f in ((0.24, 0.06, 0.02), (0.258, 0.01, 0.028), (0.245, -0.05, 0.018), (0.22, -0.11, 0.006), (0.185, -0.17, -0.008)):
-            p_tp = p_wr + np.array([s * dx_f, dy_f, dz_f])
-            acc.add_tube([p_wr, 0.5 * (p_wr + p_tp) + np.array([0.0, 0.008, 0.0]), p_tp],
-                         [[0.018, 0.005], [0.022, 0.004], [0.008, 0.002]], wb[3], "goldbird_plumage", sub_v=(0.55, 0.96), n_seg=6)
-
-    for s, pre in ((1.0, "LegL"), (-1.0, "LegR")):
-        pt, pta, pft = jmap[f"{pre}_Thigh"], jmap[f"{pre}_Tarsus"], jmap[f"{pre}_Foot"]
-        acc.add_tube([pt, pta, pft], [[0.048, 0.054], [0.020, 0.022], [0.015, 0.016]],
-                     lambda u, b0=f"{pre}_Thigh", b1=f"{pre}_Tarsus", b2=f"{pre}_Foot": chain_w(u, [b0, b1, b2]),
-                     "goldbird_plumage", sub_v=(0.04, 0.65), n_seg=8)
-        for tx_d, tz_d in ((0.0, 0.075), (s * 0.032, 0.068), (-s * 0.030, 0.068), (0.0, -0.050)):
-            acc.add_tube([[pft[0], 0.014, pft[2]], [pft[0] + tx_d, 0.002, pft[2] + tz_d]], [[0.010, 0.009], [0.003, 0.003]], f"{pre}_Foot", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
-
+    P_head = tripo["part_pos_w"]["head"]
+    # Scope skull check below the overhanging eagle supraorbital brow ridge (y < 1.602) so eyes seat cleanly in the orbital sockets!
+    P_sub_brow = P_head[P_head[:, 1] < 1.602]
+    eye_acc = Cluster2SkinnedBuilder(bnames, ABYSS_TILES)
+    add_gaze_eye(
+        eye_acc, +1.0, [+0.080, 1.595, 0.566], 0.017, "head",
+        "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.50, 1.00),
+        gaze_dir=normalize([+0.78, 0.08, 0.62]), check_pts=P_sub_brow, protrude_frac=0.78,
+    )
+    add_gaze_eye(
+        eye_acc, -1.0, [-0.070, 1.606, 0.528], 0.017, "head",
+        "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.50, 1.00),
+        gaze_dir=normalize([-0.78, 0.08, 0.62]), check_pts=P_sub_brow, protrude_frac=0.78,
+    )
     return {
         "name": "outlands_goldbird_phoenix",
-        "kind": "phoenix",
+        "kind": "tripo_goldbird",
         "bones": bones,
         "sockets": [],
-        "mesh": acc.finalize(ground_snap=True),
+        "mesh": tripo["mesh"],
+        "extra_eye_prim": eye_acc.finalize(),
+        "tripo_mat_name": "OutlandsGoldbirdTripoPBR",
+        "tripo_maps": tripo["pbr_maps"],
+        "tripo_anims": tripo["tripo_anims"],
+        "tripo_scale": tripo["tripo_scale"],
+        "raw_rest_t": tripo["raw_rest_t"],
         "tack_slots": {},
         "hitch": None,
         "walk_speed": 3.40,
@@ -1688,7 +1957,12 @@ def build_wild_desert_coyote() -> Dict[str, Any]:
     acc.add_tube([[0.0, 0.462, 0.375], [0.0, 0.456, 0.485]], [[0.032, 0.018], [0.015, 0.010]], "Jaw", "coyote_pelage", sub_v=(0.68, 0.96), n_seg=8)
     acc.add_ellipsoid([0.0, 0.485, 0.508], [0.014, 0.012, 0.012], "Head", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_lat=6, n_lon=8)
     for sx, eb in ((1.0, "EarL"), (-1.0, "EarR")):
-        acc.add_ellipsoid([sx * 0.046, 0.508, 0.395], [0.010, 0.011, 0.012], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.048, 0.508, 0.402], 0.017, "Head",
+            "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.50, 1.00),
+            gaze_dir=normalize([sx * 0.66, 0.14, 0.74]),
+            lid_tile="coyote_pelage", lid_sub=(0.08, 0.55),
+        )
         ep = jmap[eb]
         acc.add_tube([ep, ep + np.array([sx * 0.014, 0.032, -0.004]), ep + np.array([sx * 0.022, 0.052, -0.006])],
                      [[0.024, 0.014], [0.018, 0.010], [0.004, 0.003]], eb, "coyote_pelage", sub_v=(0.04, 0.60), n_seg=8)
@@ -1776,7 +2050,11 @@ def build_abyss_flamingo() -> Dict[str, Any]:
     acc.add_tube(bill_pts[:, :3], bill_pts[:, 3:5], "Head", "flamingo_plumage", sub_v=(0.50, 0.96), n_seg=8)
     acc.add_tube([[0.0, 1.33, 0.285], [0.0, 1.295, 0.348]], [[0.014, 0.012], [0.008, 0.008]], "Jaw", "keratin_beak_eyes", sub_v=(0.04, 0.45), n_seg=6)
     for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.028, 1.365, 0.275], [0.007, 0.008, 0.009], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.030, 1.365, 0.278], 0.012, "Head",
+            "keratin_beak_eyes", (0.75, 1.00), u_sub=(0.50, 1.00),
+            lid_tile="flamingo_plumage", lid_sub=(0.08, 0.40),
+        )
 
     # Articulated vermilion & black-tipped wings (folded cleanly at rest in `idle_wade`/`walk`, extended in `flap`/`fly`)
     for s, side in ((1.0, "WingL"), (-1.0, "WingR")):
@@ -1867,7 +2145,11 @@ def build_abyss_frilled_lizard() -> Dict[str, Any]:
                  "frilled_lizard_hide", sub_v=(0.04, 0.46), n_seg=12)
     acc.add_tube([[0.0, 0.248, 0.27], [0.0, 0.238, 0.335]], [[0.032, 0.014], [0.016, 0.008]], "Jaw", "frilled_lizard_hide", sub_v=(0.04, 0.46), n_seg=8)
     for sx in (-1.0, 1.0):
-        acc.add_ellipsoid([sx * 0.036, 0.282, 0.295], [0.008, 0.010, 0.011], "Head", "keratin_beak_eyes", sub_v=(0.56, 0.96), n_lat=6, n_lon=8)
+        add_gaze_eye(
+            acc, sx, [sx * 0.040, 0.282, 0.296], 0.015, "Head",
+            "keratin_beak_eyes", (0.50, 0.75), u_sub=(0.00, 0.50),
+            lid_tile="frilled_lizard_hide", lid_sub=(0.08, 0.42),
+        )
 
     # Pleated semi-circular neck frill halves (`Frill_L` & `Frill_R`): modeled swept slightly back so Y-rotation flares them into a full sun-disc!
     for s, fb in ((1.0, "Frill_L"), (-1.0, "Frill_R")):
@@ -1904,27 +2186,167 @@ def build_abyss_frilled_lizard() -> Dict[str, Any]:
 # 4B. Procedural Animation Synthesizers for All 9 Abyss & Outlands Species
 # ------------------------------------------------------------------------------
 
-def _ostrich_couch_pose(bnames: List[str], u_fold: float) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
-    """Anatomical ratite backward-hock leg fold (`couch_fold_legs` u=0->1, `rise` u=1->0)."""
-    u = float(np.clip(u_fold, 0.0, 1.0))
-    w = float(smoothstep(0.0, 1.0, u))
-    R = {nm: np.eye(3) for nm in bnames}
-    # Standing Pelvis y=1.22 -> drops by -0.78 m so sternum & folded tarsometatarsi rest cleanly on ground!
-    d_pos = np.array([0.0, -0.78 * w, -0.04 * w], dtype=np.float64)
-    R["Pelvis"] = rot_x(0.10 * w)
-    R["Spine"]  = rot_x(-0.08 * w)
-    R["Neck1"]  = rot_x(0.18 * w)
-    R["Neck2"]  = rot_x(-0.14 * w)
-    R["Head"]   = rot_x(-0.06 * w)
-    for pre in ("LegL", "LegR"):
-        R[f"{pre}_Thigh"]  = rot_x(-0.92 * w)
-        R[f"{pre}_Tibia"]  = rot_x(2.18 * w)
-        R[f"{pre}_Tarsus"] = rot_x(-2.46 * w)
-        R[f"{pre}_Foot"]   = rot_x(1.10 * w)
-    return d_pos, R
+def _quat_slerp(q0: np.ndarray, q1: np.ndarray, alpha: float) -> np.ndarray:
+    a = float(np.clip(alpha, 0.0, 1.0))
+    qa = np.asarray(q0, dtype=np.float64)
+    qb = np.asarray(q1, dtype=np.float64)
+    qa /= max(1e-12, float(np.linalg.norm(qa)))
+    qb /= max(1e-12, float(np.linalg.norm(qb)))
+    dot = float(np.dot(qa, qb))
+    if dot < 0.0:
+        qb = -qb
+        dot = -dot
+    if dot > 0.9995:
+        out = qa + a * (qb - qa)
+        return out / max(1e-12, float(np.linalg.norm(out)))
+    th0 = math.acos(min(1.0, dot))
+    sth0 = math.sin(th0)
+    s0 = math.sin((1.0 - a) * th0) / sth0
+    s1 = math.sin(a * th0) / sth0
+    out = s0 * qa + s1 * qb
+    return out / max(1e-12, float(np.linalg.norm(out)))
+
+
+def _quat_mul(q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
+    x1, y1, z1, w1 = float(q1[0]), float(q1[1]), float(q1[2]), float(q1[3])
+    x2, y2, z2, w2 = float(q2[0]), float(q2[1]), float(q2[2]), float(q2[3])
+    q = np.array([
+        w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+        w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+        w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
+        w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+    ], dtype=np.float64)
+    return q / max(1e-12, float(np.linalg.norm(q)))
+
+
+def _sample_tripo_quat(ts: np.ndarray, qs: np.ndarray, t_q: float) -> np.ndarray:
+    if len(ts) == 1 or t_q <= float(ts[0]):
+        q = qs[0].astype(np.float64)
+        return q / max(1e-12, float(np.linalg.norm(q)))
+    if t_q >= float(ts[-1]):
+        q = qs[-1].astype(np.float64)
+        return q / max(1e-12, float(np.linalg.norm(q)))
+    k = min(len(ts) - 2, max(0, int(np.searchsorted(ts, t_q, side="right")) - 1))
+    dt = max(float(ts[k + 1] - ts[k]), 1e-8)
+    return _quat_slerp(qs[k], qs[k + 1], (t_q - float(ts[k])) / dt)
+
+
+def _sample_tripo_vec(ts: np.ndarray, vs: np.ndarray, t_q: float) -> np.ndarray:
+    if len(ts) == 1 or t_q <= float(ts[0]):
+        return vs[0].astype(np.float64)
+    if t_q >= float(ts[-1]):
+        return vs[-1].astype(np.float64)
+    k = min(len(ts) - 2, max(0, int(np.searchsorted(ts, t_q, side="right")) - 1))
+    dt = max(float(ts[k + 1] - ts[k]), 1e-8)
+    a = float(np.clip((t_q - float(ts[k])) / dt, 0.0, 1.0))
+    return (1.0 - a) * vs[k].astype(np.float64) + a * vs[k + 1].astype(np.float64)
+
+
+def _tripo_ostrich_couch_pose(bnames: List[str], u_fold: float, S: float) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+    """Anatomical backward-hock ratite leg fold on Tripo `ostrich.json` (`couch_fold_legs`, `couched_idle`, `rise`)."""
+    w = float(smoothstep(0.0, 1.0, float(np.clip(u_fold, 0.0, 1.0))))
+    q_id = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+    Q = {nm: q_id.copy() for nm in bnames}
+    d_rig = np.array([0.0, -0.735 * (S / 2.50) * w, -0.03 * w], dtype=np.float64)
+    Q["torso"]  = mat_quat(rot_x(0.06 * w))
+    Q["head"]   = mat_quat(rot_x(-0.08 * w))
+    Q["tail"]   = mat_quat(rot_x(-0.14 * w))
+    Q["leg0L"]  = mat_quat(rot_x(1.24 * w))
+    Q["leg0Lt"] = mat_quat(rot_x(-2.52 * w))
+    Q["leg0Lf"] = mat_quat(rot_x(1.22 * w))
+    Q["leg0R"]  = mat_quat(rot_x(1.24 * w))
+    Q["leg0Rt"] = mat_quat(rot_x(-2.52 * w))
+    Q["leg0Rf"] = mat_quat(rot_x(1.22 * w))
+    return d_rig, Q
+
+
+def _make_tripo_bird_tracks(sp: Dict[str, Any], mode: str, dur: float, n_frames: int):
+    times = np.linspace(0.0, dur, n_frames, dtype=np.float32)
+    kind = sp["kind"]
+    bones = sp["bones"]
+    bnames = [b[0] for b in bones]
+    bidx = {b[0]: i for i, b in enumerate(bones)}
+    jpos = [np.asarray(b[2], dtype=np.float64) for b in bones]
+    rig_idx = bidx["rig"]
+    rig_pa_nm = bones[rig_idx][1]
+    rig_rel_rest = jpos[rig_idx] if rig_pa_nm is None else (jpos[rig_idx] - jpos[bidx[rig_pa_nm]])
+    raw_rig_t = sp["raw_rest_t"]["rig"]
+    S = float(sp["tripo_scale"])
+    t_anims = sp["tripo_anims"]
+    q_id = np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float64)
+
+    rots: Dict[str, List[np.ndarray]] = {nm: [] for nm in bnames}
+    ptr: List[np.ndarray] = []
+    loop = mode not in ("couch_fold_legs", "rise")
+
+    # Select source Tripo clip
+    src_cn = "perch"
+    swing_gain = 1.0
+    if mode in ("walk", "trot", "run") and "walk" in t_anims:
+        src_cn = "walk"
+        swing_gain = 1.22 if mode == "run" else (1.12 if mode == "trot" else 1.0)
+    elif mode == "idle_graze" and "graze" in t_anims:
+        src_cn = "graze"
+    elif mode == "soar_glide" and "glide" in t_anims:
+        src_cn = "glide"
+    elif mode in ("flap", "fly") and "flap" in t_anims:
+        src_cn = "flap"
+
+    src_clip = t_anims[src_cn]
+    src_dur = float(src_clip["dur"])
+    src_tracks = src_clip["tracks"]
+
+    for t in times:
+        u = float(t) / max(dur, 1e-6)
+        ul = u % 1.0
+        Q_map: Dict[str, np.ndarray] = {nm: q_id.copy() for nm in bnames}
+        d_rig = np.zeros(3, dtype=np.float64)
+
+        if kind == "tripo_ostrich" and mode in ("couch_fold_legs", "couched_idle", "rise"):
+            uf = u if mode == "couch_fold_legs" else ((1.0 - u) if mode == "rise" else 1.0)
+            d_rig, Q_map = _tripo_ostrich_couch_pose(bnames, uf, S)
+            if mode == "couched_idle":
+                Q_map["head"] = _quat_mul(Q_map["head"], mat_quat(rot_y(0.16 * math.sin(TAU * ul))))
+        else:
+            tq = ul * src_dur
+            if ("rig", "position") in src_tracks:
+                ts_p, vs_p = src_tracks[("rig", "position")]
+                v_unscaled = _sample_tripo_vec(ts_p, vs_p, tq)
+                d_rig = (v_unscaled - raw_rig_t) * S
+            for nm in bnames:
+                if (nm, "quaternion") in src_tracks:
+                    ts_q, qs_q = src_tracks[(nm, "quaternion")]
+                    q_s = _sample_tripo_quat(ts_q, qs_q, tq)
+                    if swing_gain > 1.001 and nm.startswith("leg"):
+                        q_s = _quat_slerp(q_id, q_s, min(1.0, swing_gain - 1.0 + 0.85))  # preserve smooth phase
+                    Q_map[nm] = q_s
+            if mode in ("trot", "run") and "torso" in Q_map:
+                lean = 0.11 if mode == "run" else 0.06
+                Q_map["torso"] = _quat_mul(mat_quat(rot_x(lean)), Q_map["torso"])
+            elif kind == "tripo_goldbird" and mode == "idle_graze":
+                gw = float(smoothstep(0.15, 0.35, ul) * (1.0 - smoothstep(0.65, 0.85, ul)))
+                if "neck" in Q_map:
+                    Q_map["neck"] = _quat_mul(Q_map["neck"], mat_quat(rot_x(0.28 * gw)))
+                if "head" in Q_map:
+                    Q_map["head"] = _quat_mul(Q_map["head"], mat_quat(rot_x(0.20 * gw)))
+
+        ptr.append(rig_rel_rest + d_rig)
+        for nm in bnames:
+            q = Q_map[nm]
+            if rots[nm] and np.dot(rots[nm][-1], q) < 0:
+                q = -q
+            rots[nm].append(q)
+
+    if loop:
+        for nm in bnames:
+            rots[nm][-1] = rots[nm][0].copy() if np.dot(rots[nm][-1], rots[nm][0]) >= 0 else -rots[nm][0].copy()
+        ptr[-1] = ptr[0].copy()
+    return "rig", np.array(ptr, dtype=np.float32), {nm: np.array(v, dtype=np.float32) for nm, v in rots.items()}
 
 
 def make_abyss_outlands_tracks(sp: Dict[str, Any], mode: str, dur: float, n_frames: int):
+    if str(sp.get("kind", "")).startswith("tripo_"):
+        return _make_tripo_bird_tracks(sp, mode, dur, n_frames)
     times = np.linspace(0.0, dur, n_frames, dtype=np.float32)
     kind = sp["kind"]
     bnames = [b[0] for b in sp["bones"]]
@@ -2269,30 +2691,60 @@ def build_abyss_outlands_pack_glb() -> None:
         build_abyss_frilled_lizard(),
     ]
 
+    # Register per-bird baked Tripo PBR materials alongside `AbyssOutlandsFaunaPBR` (material 0)
+    tripo_mat_indices: Dict[str, int] = {}
+    for sp in species_list:
+        if "tripo_mat_name" in sp and "tripo_maps" in sp:
+            t_mname = sp["tripo_mat_name"]
+            t_alb, t_nrm, t_orm = sp["tripo_maps"]
+            tb = len(g.j["textures"])
+            for sfx, jb in (("albedo", t_alb), ("normal", t_nrm), ("orm", t_orm)):
+                ii = len(g.j["images"])
+                g.j["images"].append({"name": f"{t_mname}_{sfx}", "bufferView": g.view(jb), "mimeType": "image/jpeg"})
+                g.j["textures"].append({"sampler": 0, "source": ii})
+            mi_t = len(g.j["materials"])
+            g.j["materials"].append({
+                "name": t_mname,
+                "pbrMetallicRoughness": {
+                    "baseColorTexture": {"index": tb + 0},
+                    "metallicRoughnessTexture": {"index": tb + 2},
+                    "metallicFactor": 1.0,
+                    "roughnessFactor": 1.0,
+                },
+                "normalTexture": {"index": tb + 1, "scale": 1.0},
+                "occlusionTexture": {"index": tb + 2},
+                "doubleSided": True,
+            })
+            tripo_mat_indices[sp["name"]] = mi_t
+
     nodes: List[Dict[str, Any]] = []
     meshes: List[Dict[str, Any]] = []
     skins: List[Dict[str, Any]] = []
     root_indices: List[int] = []
     bone_node_map: Dict[Tuple[str, str], int] = {}
 
-    def emit_mesh(mname: str, mtuple) -> int:
+    def make_prim_dict(mtuple, mat_idx: int = 0) -> Dict[str, Any]:
         P, N, T, UV, JT, WT, IDX = mtuple
+        return {
+            "attributes": {
+                "POSITION":   g.acc(P, "VEC3", 34962, minmax=True),
+                "NORMAL":     g.acc(N, "VEC3", 34962),
+                "TANGENT":    g.acc(T, "VEC4", 34962),
+                "TEXCOORD_0": g.acc(UV, "VEC2", 34962),
+                "JOINTS_0":   g.acc(JT, "VEC4", 34962),
+                "WEIGHTS_0":  g.acc(WT, "VEC4", 34962, normalized=True),
+            },
+            "indices": g.acc(IDX, "SCALAR", 34963),
+            "material": mat_idx,
+        }
+
+    def emit_mesh(mname: str, mtuple, mat_idx: int = 0, extra_prims: Optional[List[Tuple[Any, int]]] = None) -> int:
+        prims = [make_prim_dict(mtuple, mat_idx)]
+        if extra_prims:
+            for ep_tuple, ep_mat in extra_prims:
+                prims.append(make_prim_dict(ep_tuple, ep_mat))
         mi = len(meshes)
-        meshes.append({
-            "name": mname,
-            "primitives": [{
-                "attributes": {
-                    "POSITION":   g.acc(P, "VEC3", 34962, minmax=True),
-                    "NORMAL":     g.acc(N, "VEC3", 34962),
-                    "TANGENT":    g.acc(T, "VEC4", 34962),
-                    "TEXCOORD_0": g.acc(UV, "VEC2", 34962),
-                    "JOINTS_0":   g.acc(JT, "VEC4", 34962),
-                    "WEIGHTS_0":  g.acc(WT, "VEC4", 34962, normalized=True),
-                },
-                "indices": g.acc(IDX, "SCALAR", 34963),
-                "material": 0,
-            }],
-        })
+        meshes.append({"name": mname, "primitives": prims})
         return mi
 
     for sp in species_list:
@@ -2338,7 +2790,9 @@ def build_abyss_outlands_pack_glb() -> None:
             "inverseBindMatrices": g.acc(ibm.reshape(-1, 16), "MAT4"),
         })
 
-        mi = emit_mesh(f"{sname}_Mesh", sp["mesh"])
+        body_mat_i = tripo_mat_indices.get(sname, 0)
+        extra_prims = [(sp["extra_eye_prim"], 0)] if "extra_eye_prim" in sp else None
+        mi = emit_mesh(f"{sname}_Mesh", sp["mesh"], mat_idx=body_mat_i, extra_prims=extra_prims)
         mni = len(nodes)
         nodes.append({"name": f"{sname}_Mesh", "mesh": mi, "skin": sk_idx})
         nodes[r_idx]["children"].append(mni)
@@ -2351,7 +2805,7 @@ def build_abyss_outlands_pack_glb() -> None:
                 gb_u0, gb_v0, gb_u1, gb_v1 = ABYSS_TILES["goldbird_plumage"]
                 in_gb = (uv_t[:, 0] >= gb_u0) & (uv_t[:, 0] <= gb_u1) & (uv_t[:, 1] >= gb_v0) & (uv_t[:, 1] <= gb_v1)
                 assert not np.any(in_gb), f"MORTAL TABOO VIOLATION: golden feather UV on {sname}/{tname}!"
-            tmi = emit_mesh(tname, ttuple)
+            tmi = emit_mesh(tname, ttuple, mat_idx=0)
             tni = len(nodes)
             nodes.append({"name": tname, "mesh": tmi, "skin": sk_idx, "extras": {"tack_slot": True, "species": sname}})
             nodes[r_idx]["children"].append(tni)
@@ -2362,10 +2816,12 @@ def build_abyss_outlands_pack_glb() -> None:
             nodes.append({"name": "HitchSocket", "translation": sp["hitch"], "extras": {"hitch_socket": True, "species": sname}})
             nodes[r_idx]["children"].append(hi)
 
-        P = sp["mesh"][0]
+        P_list = [sp["mesh"][0]] + ([sp["extra_eye_prim"][0]] if "extra_eye_prim" in sp else [])
+        P = np.concatenate(P_list, axis=0)
+        tot_tris = (len(sp["mesh"][6]) + (len(sp["extra_eye_prim"][6]) if "extra_eye_prim" in sp else 0)) // 3
         bmin, bmax = P.min(axis=0), P.max(axis=0)
         assert abs(float(bmin[1])) < 1e-4, f"{sname} not grounded ({bmin[1]})!"
-        print(f"  [OK] {sname:<25} | {len(sp['mesh'][6])//3:5d} tris | W={bmax[0]-bmin[0]:4.2f}m H={bmax[1]:4.2f}m L={bmax[2]-bmin[2]:4.2f}m | tack={t_notes}")
+        print(f"  [OK] {sname:<25} | {tot_tris:5d} tris | W={bmax[0]-bmin[0]:4.2f}m H={bmax[1]:4.2f}m L={bmax[2]-bmin[2]:4.2f}m | tack={t_notes}")
 
     # Emit shared + species-specific clips across all 9 species
     sp_by_name = {s["name"]: s for s in species_list}
@@ -2519,8 +2975,7 @@ def build_remeshed_bactrian_camel_and_tack() -> Tuple[Any, Any]:
     acc.add_tube([[0.0, 1.71, 1.20], [0.0, 1.68, 1.35], [0.0, 1.67, 1.46]],
                  [[0.078, 0.048], [0.058, 0.038], [0.042, 0.028]], "Head", "bactrian_coat", sub_v=(0.08, 0.50), n_seg=12)
     for sx, eb in ((1.0, "EarL"), (-1.0, "EarR")):
-        acc.add_ellipsoid([sx * 0.112, 1.855, 1.245], [0.028, 0.022, 0.048], "Head", "bactrian_coat", sub_v=(0.10, 0.52), n_lat=6, n_lon=8)
-        acc.add_ellipsoid([sx * 0.114, 1.830, 1.250], [0.018, 0.022, 0.024], "Head", "camel_pads_hooves", sub_v=(0.80, 0.96), n_lat=8, n_lon=10)
+        acc.add_ellipsoid([sx * 0.112, 1.858, 1.245], [0.026, 0.020, 0.046], "Head", "bactrian_coat", sub_v=(0.10, 0.52), n_lat=6, n_lon=8)
         acc.add_ellipsoid([sx * 0.045, 1.760, 1.465], [0.016, 0.014, 0.026], "Head", "camel_pads_hooves", sub_v=(0.52, 0.72), n_lat=6, n_lon=8)
         ep = jmap[eb]
         acc.add_tube([ep, ep + np.array([sx * 0.035, 0.045, -0.015]), ep + np.array([sx * 0.052, 0.075, -0.025])],
@@ -2529,8 +2984,16 @@ def build_remeshed_bactrian_camel_and_tack() -> Tuple[Any, Any]:
 
     # Braided caravan head-halter & brass nose-ring (`Head`)
     acc.add_torus([0.0, 1.75, 1.39], [0.0, -0.25, 0.97], 0.086, 0.011, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
-    acc.add_torus([0.0, 1.80, 1.21], [0.0, 0.55, 0.83], 0.134, 0.011, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
+    acc.add_torus([0.0, 1.80, 1.20], [0.0, 0.55, 0.83], 0.134, 0.011, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
     acc.add_torus([0.088, 1.72, 1.43], [1.0, 0.0, 0.0], 0.024, 0.005, "Head", "brass_samovar_bell", sub_v=(0.04, 0.52), n_maj=10, n_min=5)
+
+    # Expressive glossy 3D camel eyes (`r = 0.033 m`) placed cleanly outside skull & halter cheek-straps!
+    for sx in (1.0, -1.0):
+        add_gaze_eye(
+            acc, sx, [sx * 0.126, 1.828, 1.268], 0.033, "Head",
+            "camel_pads_hooves", (0.75, 1.00), u_sub=(0.00, 0.25),
+            lid_tile="bactrian_coat", lid_sub=(0.08, 0.48),
+        )
 
     # 3. Shaggy winter Bactrian throat beard, chest apron, twin hump-crown manes & woolly foreleg breeches!
     beard_locks = [
@@ -2864,9 +3327,8 @@ def build_remeshed_strongbow_mule_and_tack() -> Tuple[Any, Any, Any]:
     acc.add_tube(mane_pts, [[0.022, 0.065]] * 16, lambda s: chain_w(s, ["Chest", "Neck1", "Neck2", "Head"]),
                  "basalt_mule_coat", sub_v=(0.66, 0.96), n_seg=12)
 
-    # Long furry inward-tipped pass-mule ears (`EarL`, `EarR`) + glossy eyes + mountain leather halter
+    # Long furry inward-tipped pass-mule ears (`EarL`, `EarR`) + mountain leather halter + glossy 3D eyes
     for sx, eb in ((1.0, "EarL"), (-1.0, "EarR")):
-        acc.add_ellipsoid([sx * 0.104, 1.585, 1.045], [0.016, 0.020, 0.022], "Head", "camel_pads_hooves", sub_v=(0.80, 0.96), n_lat=8, n_lon=10)
         ep = jmap[eb]
         e_pts = catmull_rom([
             ep - np.array([sx * 0.04, 0.02, 0.0]),
@@ -2880,7 +3342,15 @@ def build_remeshed_strongbow_mule_and_tack() -> Tuple[Any, Any, Any]:
                      "basalt_mule_coat", sub_v=(0.04, 0.60), n_seg=12)
 
     acc.add_torus([0.0, 1.45, 1.26], [0.0, -0.45, 0.89], 0.076, 0.010, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
-    acc.add_torus([0.0, 1.58, 1.00], [0.0, 0.35, 0.94], 0.122, 0.010, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
+    acc.add_torus([0.0, 1.58, 0.99], [0.0, 0.35, 0.94], 0.122, 0.010, "Head", "harness_leather_rope", sub_v=(0.04, 0.48), n_maj=14, n_min=6)
+
+    # Expressive glossy 3D pass-mule eyes (`r = 0.031 m`) placed cleanly outside skull & halter cheek-straps!
+    for sx in (1.0, -1.0):
+        add_gaze_eye(
+            acc, sx, [sx * 0.114, 1.576, 1.066], 0.031, "Head",
+            "camel_pads_hooves", (0.75, 1.00), u_sub=(0.00, 0.25),
+            lid_tile="basalt_mule_coat", lid_sub=(0.08, 0.54),
+        )
 
     # 3. 4 Articulated Legs (`FrontL/R_Up/Lo/Foot`, `BackL/R_Up/Lo/Foot`) shod in Laced Alkali Leather Hoof-Boots!
     for pre, top_b in (("FrontL", "Chest"), ("FrontR", "Chest"), ("BackL", "Pelvis"), ("BackR", "Pelvis")):
@@ -3029,8 +3499,16 @@ def patch_existing_fauna_glb(
     atlas_maps: Tuple[bytes, bytes, bytes],
     remesh_jobs: List[Tuple[str, str, Any]],        # (species_root_name, mesh_node_name, mtuple)
     tack_jobs: List[Tuple[str, str, Any]],          # (species_root_name, tack_node_name, mtuple)
+    eye_specs: Optional[Dict[str, Tuple[List[float], float, Tuple[float, float], Optional[str], Optional[Tuple[float, float]]]]] = None,
 ) -> None:
     src_j, src_b = _read_glb(glb_path)
+
+    # Idempotently strip any previous `cluster2_gaze_eyes` overlay primitives before scanning surviving materials!
+    for m in src_j["meshes"]:
+        m["primitives"] = [
+            pr for pr in m["primitives"]
+            if not pr.get("extras", {}).get("cluster2_gaze_eyes")
+        ]
 
     # Scope idempotent removal strictly to `(species_root_name, tack_node_name)` pairs!
     target_tack_pairs = {(sp_nm, tk_nm) for sp_nm, tk_nm, _ in tack_jobs}
@@ -3286,6 +3764,36 @@ def patch_existing_fauna_glb(
         new_nodes[sp_root_i].setdefault("children", []).append(ni)
         print(f"  [TACK]   {sp_nm:<24} <- {tk_nm:<28} | {len(mtuple[6])//3:5d} tris (skin={new_skins[sp_skin_i]['name']})")
 
+    # 3. Attach `Head`-weighted glossy 3D gaze-projected eye primitives onto existing species (0 skeleton/tack changes!)
+    if eye_specs:
+        for sp_nm, (ap_pos, e_rad, e_usub, lid_t, lid_s) in eye_specs.items():
+            sp_root_i = next((ri for ri in new_root_indices if new_nodes[ri]["name"] == sp_nm), None)
+            sp_skin_i = next((i for i, sk in enumerate(new_skins) if sk["name"] == f"{sp_nm}_Skeleton"), None)
+            if sp_root_i is None or sp_skin_i is None:
+                continue
+            j_names = [new_nodes[ji]["name"] for ji in new_skins[sp_skin_i]["joints"]]
+            if "Head" not in j_names:
+                continue
+            m_nm = f"{sp_nm}_Mesh"
+            m_node_i = next((ci for ci in new_nodes[sp_root_i].get("children", []) if new_nodes[ci]["name"] == m_nm), None)
+            src_m = next((m for m in src_j["meshes"] if m.get("name") == m_nm), None)
+            if m_node_i is None or src_m is None or not src_m["primitives"]:
+                continue
+            P_body = _read_src_acc(int(src_m["primitives"][0]["attributes"]["POSITION"]))
+            e_acc = Cluster2SkinnedBuilder(j_names, CARAVAN_TILES)
+            for sx in (1.0, -1.0):
+                add_gaze_eye(
+                    e_acc, sx, [sx * abs(ap_pos[0]), ap_pos[1], ap_pos[2]], e_rad, "Head",
+                    "camel_pads_hooves", (0.75, 1.00), u_sub=e_usub,
+                    lid_tile=lid_t, lid_sub=lid_s, check_pts=P_body,
+                )
+            e_tuple = e_acc.finalize()
+            e_prim = make_prim(e_tuple)
+            e_prim["extras"] = {"cluster2_gaze_eyes": True}
+            mi_target = int(new_nodes[m_node_i]["mesh"])
+            new_meshes[mi_target]["primitives"].append(e_prim)
+            print(f"  [EYES]   {sp_nm:<24} :: {m_nm:<28} + {len(e_tuple[6])//3:4d} eye tris (r={e_rad:.3f}m)")
+
     bin_blob = b"".join(bin_chunks)
     bin_blob += b"\x00" * ((-len(bin_blob)) % 4)
     out_j: Dict[str, Any] = {
@@ -3324,12 +3832,49 @@ def patch_existing_fauna_glb(
     print(f"[SUCCESS] Patched {glb_path.relative_to(REPO_ROOT).as_posix()} ({total/(1024*1024):.2f} MiB, {len(new_root_indices)} species, {len(new_meshes)} meshes, {len(new_anims)} clips).")
 
 
+CORE_EYE_SPECS: Dict[str, Tuple[List[float], float, Tuple[float, float], Optional[str], Optional[Tuple[float, float]]]] = {
+    "dromedary":       ([0.128, 2.028, 1.315], 0.031, (0.00, 0.25), "bactrian_coat",    (0.08, 0.48)),
+    "yak":             ([0.195, 0.935, 1.205], 0.030, (0.00, 0.25), "bactrian_coat",    (0.62, 0.94)),
+    "mule":            ([0.098, 1.452, 0.952], 0.026, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "donkey":          ([0.086, 1.188, 0.790], 0.024, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "horse":           ([0.104, 1.742, 1.012], 0.028, (0.00, 0.25), "bactrian_coat",    (0.62, 0.94)),
+    "pack-glyptodont": ([0.188, 0.605, 1.282], 0.028, (0.00, 0.25), "camel_pads_hooves",(0.08, 0.44)),
+    "water-buffalo":   ([0.168, 0.982, 1.142], 0.030, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "goat":            ([0.064, 0.822, 0.512], 0.018, (0.25, 0.50), "bactrian_coat",    (0.08, 0.48)),
+    "sheep":           ([0.072, 0.818, 0.535], 0.018, (0.25, 0.50), "bactrian_coat",    (0.08, 0.48)),
+    "llama":           ([0.076, 1.656, 0.698], 0.024, (0.00, 0.25), "bactrian_coat",    (0.08, 0.48)),
+    "vicuna":          ([0.055, 1.311, 0.548], 0.020, (0.00, 0.25), "bactrian_coat",    (0.08, 0.48)),
+    "hill_pony":       ([0.088, 1.426, 0.858], 0.025, (0.00, 0.25), "bactrian_coat",    (0.62, 0.94)),
+    "mule_rigged":     ([0.092, 1.538, 0.925], 0.026, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "herding-dog":     ([0.052, 0.746, 0.514], 0.015, (0.50, 0.75), "bactrian_coat",    (0.62, 0.94)),
+    "herding_dog":     ([0.060, 0.698, 0.532], 0.015, (0.50, 0.75), "bactrian_coat",    (0.62, 0.94)),
+    "condor":          ([0.050, 0.754, 0.328], 0.015, (0.50, 0.75), "camel_pads_hooves",(0.52, 0.72)),
+    "viscacha":        ([0.048, 0.316, 0.175], 0.014, (0.75, 1.00), "basalt_mule_coat", (0.08, 0.54)),
+}
+
+FRONTIER_EYE_SPECS: Dict[str, Tuple[List[float], float, Tuple[float, float], Optional[str], Optional[Tuple[float, float]]]] = {
+    "fc_jarnhold_highland_garron": ([0.104, 1.636, 1.022], 0.027, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "dasri_train_salt_dromedary":  ([0.122, 1.976, 1.342], 0.031, (0.00, 0.25), "bactrian_coat",    (0.08, 0.48)),
+    "crater_caribou":              ([0.094, 1.496, 0.982], 0.026, (0.00, 0.25), "basalt_mule_coat", (0.08, 0.54)),
+    "suevite_lynx":                ([0.058, 0.836, 0.592], 0.018, (0.50, 0.75), "basalt_mule_coat", (0.08, 0.54)),
+    "thermal_macaque":             ([0.038, 0.596, 0.364], 0.014, (0.75, 1.00), "camel_pads_hooves",(0.08, 0.44)),
+    "vapora_wader":                ([0.038, 1.468, 0.268], 0.013, (0.50, 0.75), "camel_pads_hooves",(0.52, 0.72)),
+    "chamber_climber":             ([0.068, 0.186, 0.464], 0.015, (0.75, 1.00), "camel_pads_hooves",(0.08, 0.44)),
+    "scree_runner":                ([0.088, 0.176, 0.548], 0.016, (0.75, 1.00), "bactrian_coat",    (0.08, 0.48)),
+    "gills_salt_licker":           ([0.066, 0.176, 0.380], 0.015, (0.75, 1.00), "camel_pads_hooves",(0.08, 0.44)),
+    "silt_skipper":                ([0.038, 0.222, 0.232], 0.016, (0.75, 1.00), None,               None),
+    "slot_glider":                 ([0.028, 0.295, 0.528], 0.011, (0.50, 0.75), None,               None),
+    "rust_crab":                   ([0.095, 0.365, 0.258], 0.016, (0.75, 1.00), None,               None),
+    "lodestar_moth":               ([0.052, 0.198, 0.132], 0.018, (0.75, 1.00), None,               None),
+}
+
+
 def main() -> None:
     # 1. Build 9-species `abyss_outlands_fauna_rigged.glb`
     build_abyss_outlands_pack_glb()
 
     # 2. Bake shared 1K Caravan/Remesh PBR Atlas & patch `fauna_rigged.glb` + `frontier_endemic_fauna_rigged.glb`
-    print("=== [2/3] Remeshing `bactrian-camel` & Adding Xanadu / Two-Horns / Reed-Lake Tack in `fauna_rigged.glb` ===")
+    print("=== [2/3] Remeshing `bactrian-camel` & Adding Xanadu / Two-Horns / Reed-Lake Tack + 3D Gaze Eyes in `fauna_rigged.glb` ===")
     caravan_maps = bake_caravan_remesh_atlas()
     camel_mesh, camel_xanadu_tack = build_remeshed_bactrian_camel_and_tack()
     yak_silk_tea, yak_two_horns = build_yak_xanadu_and_twohorns_tack()
@@ -3348,9 +3893,10 @@ def main() -> None:
             ("pack-glyptodont", "Slot_Tack_XanaduHeavyVault",    glyp_heavy_vault),
             ("water-buffalo",   "Slot_Tack_ReedLakeChakanaPack", buf_reedlake),
         ],
+        eye_specs=CORE_EYE_SPECS,
     )
 
-    print("=== [3/3] Remeshing `strongbow_basalt_mule` & Adding Lava-Tube / Two-Horns Tack in `frontier_endemic_fauna_rigged.glb` ===")
+    print("=== [3/3] Remeshing `strongbow_basalt_mule` & Adding Lava-Tube / Two-Horns Tack + 3D Gaze Eyes in `frontier_endemic_fauna_rigged.glb` ===")
     mule_mesh, mule_lava_pack, mule_twohorns_supply = build_remeshed_strongbow_mule_and_tack()
     patch_existing_fauna_glb(
         FAUNA_FRONTIER_GLB,
@@ -3361,6 +3907,7 @@ def main() -> None:
             ("strongbow_basalt_mule", "Slot_Tack_LavaTubePack",   mule_lava_pack),
             ("strongbow_basalt_mule", "Slot_Tack_TwoHornsSupply", mule_twohorns_supply),
         ],
+        eye_specs=FRONTIER_EYE_SPECS,
     )
 
 
