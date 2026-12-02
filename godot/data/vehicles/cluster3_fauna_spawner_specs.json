@@ -1,0 +1,396 @@
+{
+  "PACK_CONSTANTS": {
+    "FAUNA_PACK_BEAST_RIDERS": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+    "FAUNA_PACK_KORONA_PAINTED": "res://data/vehicles/korona_painted_fauna_rigged.glb"
+  },
+  "LOOP_CLIPS_TO_REGISTER": [
+    "idle_perch",
+    "fly_soar",
+    "fly_flap",
+    "run",
+    "idle_weave",
+    "calm_sway",
+    "idle_throat_pulse",
+    "walk_hop",
+    "swim_stroke",
+    "bound_leap"
+  ],
+  "FAUNA_SPECS": {
+    "br_quetzalcoatlus": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_quetzalcoatlus",
+      "tack_slots": [
+        "Slot_Tack_MavParamount",
+        "Slot_Tack_SkyScout"
+      ],
+      "move_clip": "fly_soar",
+      "idle_clip": "idle_perch",
+      "all_clips": [
+        "idle_perch",
+        "fly_soar",
+        "fly_flap",
+        "attack_strike",
+        "call"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": true,
+      "stride_mps": 5.2
+    },
+    "br_wingclaw_archaeopteryx": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_wingclaw_archaeopteryx",
+      "tack_slots": [
+        "Slot_Tack_PinnacleLance"
+      ],
+      "move_clip": "fly_soar",
+      "idle_clip": "idle_perch",
+      "all_clips": [
+        "idle_perch",
+        "fly_soar",
+        "fly_flap",
+        "attack_strike",
+        "call"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": true,
+      "stride_mps": 4.6
+    },
+    "br_nightwing_bat": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_nightwing_bat",
+      "tack_slots": [
+        "Slot_Tack_CaveHarness"
+      ],
+      "move_clip": "fly_soar",
+      "idle_clip": "idle_perch",
+      "all_clips": [
+        "idle_perch",
+        "fly_soar",
+        "fly_flap",
+        "attack_strike",
+        "call"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": true,
+      "stride_mps": 4.2
+    },
+    "br_giant_dragonfly": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_giant_dragonfly",
+      "tack_slots": [
+        "Slot_Tack_ReedSkimmer"
+      ],
+      "move_clip": "fly_soar",
+      "idle_clip": "idle_perch",
+      "all_clips": [
+        "idle_perch",
+        "fly_soar",
+        "fly_flap",
+        "attack_strike",
+        "call"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": true,
+      "stride_mps": 6.4
+    },
+    "br_giant_spider": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_giant_spider",
+      "tack_slots": [
+        "Slot_Tack_SilkWeaver",
+        "Slot_Tack_VenomPack"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 2.85
+    },
+    "br_ridge_raptor": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_ridge_raptor",
+      "tack_slots": [
+        "Slot_Tack_ThreeClawWar",
+        "Slot_Cage_CauldronWild"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 2.6
+    },
+    "br_arena_tiger": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_arena_tiger",
+      "tack_slots": [
+        "Slot_Tack_SabreProwler",
+        "Slot_Cage_CauldronWild"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 2.45
+    },
+    "br_threehorn_tricorn": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_threehorn_tricorn",
+      "tack_slots": [
+        "Slot_Tack_BatteringProw"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider",
+        "HitchSocket"
+      ],
+      "flying": false,
+      "stride_mps": 1.55
+    },
+    "br_hardshell_glyptodont": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_hardshell_glyptodont",
+      "tack_slots": [
+        "Slot_Tack_BreakerBarding"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 1.1
+    },
+    "br_jungle_mammoth": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_jungle_mammoth",
+      "tack_slots": [
+        "Slot_Tack_WarHowdah",
+        "Slot_Tack_TimberHaul"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider",
+        "HitchSocket"
+      ],
+      "flying": false,
+      "stride_mps": 1.45
+    },
+    "br_staghorn_beetle": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_staghorn_beetle",
+      "tack_slots": [
+        "Slot_Tack_ChitinSaddle"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 1.5
+    },
+    "br_draught_millipede": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_draught_millipede",
+      "tack_slots": [
+        "Slot_Tack_LongcrawlerPanniers",
+        "Slot_Tack_CapstanYoke"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider",
+        "HitchSocket"
+      ],
+      "flying": false,
+      "stride_mps": 1.15
+    },
+    "br_loyalist_land_crab": {
+      "glb_path": "res://data/vehicles/beast_riders_mounts_rigged.glb",
+      "node_name": "br_loyalist_land_crab",
+      "tack_slots": [
+        "Slot_Tack_LoyalistShellSaddle"
+      ],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "run",
+        "attack_strike",
+        "rear_roar"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 1.3
+    },
+    "kor_silk_colony_spider": {
+      "glb_path": "res://data/vehicles/korona_painted_fauna_rigged.glb",
+      "node_name": "kor_silk_colony_spider",
+      "tack_slots": [],
+      "move_clip": "walk",
+      "idle_clip": "idle_weave",
+      "all_clips": [
+        "idle_weave",
+        "walk",
+        "calm_sway",
+        "threat_rear"
+      ],
+      "sockets": [],
+      "flying": false,
+      "stride_mps": 1.15
+    },
+    "kor_tepui_toad_steed": {
+      "glb_path": "res://data/vehicles/korona_painted_fauna_rigged.glb",
+      "node_name": "kor_tepui_toad_steed",
+      "tack_slots": [
+        "Slot_Tack_ReedGuideSaddle"
+      ],
+      "move_clip": "walk_hop",
+      "idle_clip": "idle_throat_pulse",
+      "all_clips": [
+        "idle_throat_pulse",
+        "walk_hop",
+        "swim_stroke",
+        "croak_call"
+      ],
+      "sockets": [
+        "Socket_Rider"
+      ],
+      "flying": false,
+      "stride_mps": 1.4
+    },
+    "pm_cliff_pronghorn": {
+      "glb_path": "res://data/vehicles/korona_painted_fauna_rigged.glb",
+      "node_name": "pm_cliff_pronghorn",
+      "tack_slots": [],
+      "move_clip": "walk",
+      "idle_clip": "idle_graze",
+      "all_clips": [
+        "idle_graze",
+        "walk",
+        "bound_leap",
+        "alert_stomp"
+      ],
+      "sockets": [],
+      "flying": false,
+      "stride_mps": 1.95
+    }
+  },
+  "CORRIDOR_PRESETS": {
+    "br_longcrawler_train": {
+      "fauna": "br_draught_millipede",
+      "tack": [
+        "Slot_Tack_LongcrawlerPanniers"
+      ],
+      "trailer": "",
+      "trailer_slots": []
+    },
+    "br_mammoth_timber_convoy": {
+      "fauna": "br_jungle_mammoth",
+      "tack": [
+        "Slot_Tack_TimberHaul"
+      ],
+      "trailer": "",
+      "trailer_slots": []
+    },
+    "br_quetzal_sky_patrol": {
+      "fauna": "br_quetzalcoatlus",
+      "tack": [
+        "Slot_Tack_SkyScout"
+      ],
+      "trailer": "",
+      "trailer_slots": []
+    },
+    "br_raptor_warband": {
+      "fauna": "br_ridge_raptor",
+      "tack": [
+        "Slot_Tack_ThreeClawWar"
+      ],
+      "trailer": "",
+      "trailer_slots": []
+    },
+    "korona_toad_guide_pack": {
+      "fauna": "kor_tepui_toad_steed",
+      "tack": [
+        "Slot_Tack_ReedGuideSaddle"
+      ],
+      "trailer": "",
+      "trailer_slots": []
+    }
+  }
+}

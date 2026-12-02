@@ -192,3 +192,57 @@ function tnStruckPonyLoad(){const C=TN_CUR,pCol=C.poleCol||0x6b472c,sKey=C.dress
  WX(.28,.62,.80,0,0,.18,()=>{cyl('wood',0,0,0,.095,.22,0x9c7b54,12,.082);cyl('iron',0,.05,0,.098,.018,0x3b3835,12);cyl('iron',0,.16,0,.088,.018,0x3b3835,12);});
  door(0,0,1.22,0,.95);
  return {zf:1.22,door:null};}
+
+/* ---------------------------------------------------------------- Dasri bayt al-shaar (3-pole & long): black goat-hair tent with
+   woven sadu front valance & open-walkway qata divider curtains */
+function tnDasriBayt(baseKey,longBayt){const S=tnSpec(baseKey),out=tnBlack(S),w2=S.w/2,d2=S.d/2;
+ /* woven sadu valance along raised front eave + hanging qata wing curtains leaving central floor reachable */
+ psurf('patSadu',(u,v)=>{const x=lerp(-w2+.08,w2-.08,u);return [x,lerp(S.front-.28,S.front+.02,v),d2+.03];},Math.round(S.w*2),1,null);
+ const qxs=longBayt?[-2.6,2.6]:[1.65];
+ for(const qx of qxs){psurf('patSadu',(u,v)=>{const z=lerp(-d2+.18,-.15,u);return [qx,lerp(.06,S.ph-.55,v),z];},5,2,null);}
+ return out;}
+
+/* ---------------------------------------------------------------- struck camel bale: Dasri hawia camel pack-frame with folded
+   black goat-hair bayt bales, sadu bands, acacia ridge poles, khurj saddlebags & corded Solta halite slab */
+function tnStruckCamelBale(){const C=TN_CUR,pCol=C.poleCol||0x563824,sCol=C.dress.stake.col!=null?C.dress.stake.col:0x6c462b;
+ for(const sx of [-.38,.38])box('wood',sx,0,0,.10,.07,1.36,0x4e2e1b);
+ /* arched acacia hawia camel pack-saddle X-trees */
+ for(const sz of [-.48,.48]){box('wood',0,.07,sz,.86,.06,.08,pCol);
+  for(const s of [-1,1])beam('wood',[s*.38,.11,sz],[0,.74,sz],.055,pCol,false),beam('wood',[0,.58,sz],[s*.16,.88,sz],.042,0x825a3c,true,6);}
+ psurf('patSadu',(u,v)=>{const x=lerp(-.50,.50,u),y=.56-Math.pow(Math.abs(u-.5)*2,1.5)*.28;return [x,y,lerp(-.64,.64,v)];},8,4,null);
+ /* side khurj saddlebags & lashed acacia bayt poles */
+ for(const s of [-1,1]){box('rug',s*.44,.32,0,.18,.34,.92,0xa6382c);
+  for(const [dy,L] of [[.44,1.24],[.51,1.14]])tnPole([s*.52,dy,-L],[s*.52,dy,L],.032,6);
+  for(const lz of [-.72,0,.72])ring('rope',s*.52,.47,lz,.082,.015,C.rope,PI/2,0,0,12);}
+ /* folded black goat-hair cover bales wrapped in sadu weave bands + corded pink Solta halite block */
+ const roll=(mk,cx,cy,r,z0,z1,col)=>{psurf(mk,(u,v)=>{const a=u*TAU;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r,lerp(z0,z1,v)];},14,4,col);
+  for(const ez of [z0,z1])WX(cx,cy,ez,0,PI/2,0,()=>cyl(mk,0,0,0,r,.02,tnWorn(col,'worn'),12));};
+ for(const s of [-1,1])roll('goat',s*.26,.72,.20,-.84,.84,C.cover);
+ roll('goat',0,.98,.22,-.88,.88,C.cover);
+ for(const bz of [-.46,.46])psurf('patSadu',(u,v)=>{const a=u*TAU;return [Math.cos(a)*.226,.98+Math.sin(a)*.226,lerp(bz-.09,bz+.09,v)];},14,1,null);
+ box('plain',.0,.82,.76,.32,.14,.22,0xf1dfd6);ring('rope',.0,.82,.76,.19,.014,C.rope,0,0,0,12);
+ for(let i=0;i<5;i++)beam('wood',[-.18+i*.08,.56,-.78],[-.16+i*.08,.56,-.42],.020,sCol,false);
+ door(0,0,1.30,0,1.0);
+ return {zf:1.30,door:null};}
+
+/* ---------------------------------------------------------------- struck yak load: red-lacquer Xanadu-Caravan / Two-Horns yak
+   pack-saddle carrying oiled yak-felt tent rolls, rattan-bound brick-tea chest, lashed poles & brass pass wind-bell */
+function tnStruckYakLoad(){const C=TN_CUR;
+ for(const sx of [-.36,.36])box('wood',sx,0,0,.09,.07,1.26,0x4a2820);
+ for(const sz of [-.44,.44]){box('lacq',0,.07,sz,.82,.06,.08,0x8a2020);
+  for(const s of [-1,1])beam('lacq',[s*.36,.11,sz],[0,.70,sz],.055,0x8a2020,false);}
+ psurf('felt',(u,v)=>{const x=lerp(-.48,.48,u),y=.52-Math.pow(Math.abs(u-.5)*2,1.6)*.25;return [x,y,lerp(-.58,.58,v)];},8,4,0x3b302a);
+ /* twin rattan-bound Longsong brick-tea chests on flanks + lashed red-lacquer tent poles */
+ for(const s of [-1,1]){box('wood',s*.40,.34,0,.22,.32,.78,0x6e5844);
+  for(const oz of [-.26,.26])box('mat',s*.40,.34,oz,.24,.34,.04,0xc8b278);
+  for(const [dy,L] of [[.54,1.18],[.60,1.08]])tnPole([s*.48,dy,-L],[s*.48,dy,L],.030,6);}
+ const roll=(mk,cx,cy,r,z0,z1,col)=>{psurf(mk,(u,v)=>{const a=u*TAU;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r,lerp(z0,z1,v)];},14,4,col);
+  for(const ez of [z0,z1])WX(cx,cy,ez,0,PI/2,0,()=>cyl(mk,0,0,0,r,.02,tnWorn(col,'worn'),12));};
+ for(const s of [-1,1])roll('felt',s*.22,.74,.19,-.80,.80,C.cover);
+ roll('felt',0,.98,.20,-.84,.84,C.roof||C.cover);
+ for(const bz of [-.42,.42])psurf('patXan',(u,v)=>{const a=u*TAU;return [Math.cos(a)*.206,.98+Math.sin(a)*.206,lerp(bz-.08,bz+.08,v)];},14,1,null);
+ /* brass pass bell standard rising above saddle arch */
+ pole('brass',[0,.70,.44],[0,1.28,.44],.018,0xd4af37,8);sph('brass',0,1.30,.44,.048,0xd4af37);
+ ring('rope',0,.76,-.78,.12,.024,C.rope,0,0,0,14);
+ door(0,0,1.25,0,.95);
+ return {zf:1.25,door:null};}

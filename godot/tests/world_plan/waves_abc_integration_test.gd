@@ -113,21 +113,57 @@ func _test_wave_a_activities_lizard_region_and_catalog() -> void:
 		var sack_guari := sw_cat.instantiate_item_prop("rice", 1.0, "guari")
 		var sack_htalei := sw_cat.instantiate_item_prop("rice", 1.0, "hill-talei")
 		var sack_resin := sw_cat.instantiate_item_prop("rice", 1.0, "resinmongers")
+		var sack_yuni := sw_cat.instantiate_item_prop("machine_wax_ingot_crate", 1.0, "yuni")
+		var drum_geom := sw_cat.instantiate_item_prop("petroleum_naphtha_drum", 1.0, "locus")
+		var sack_qib := sw_cat.instantiate_item_prop("rice", 1.0, "qiblai")
+		var bsk_comp := sw_cat.instantiate_item_prop("lodestone_cushioned_basket", 1.0, "compass-hills")
+		var bale_ash := sw_cat.instantiate_item_prop("chitin_scute_bale", 1.0, "ash-nomads")
+		var carboy_and := sw_cat.instantiate_item_prop("grub_wine_carboy_crate", 1.0, "andaru")
+		var qvevri_dv := sw_cat.instantiate_item_prop("mepe_qvevri_wax_amphora", 1.0, "dzagh-vardzi")
+		var coffer_kl := sw_cat.instantiate_item_prop("ampala_tablet_coffer", 1.0, "kulanewa")
 		var crate_liz := sw_cat.instantiate_storage_container("slatted_crate", {"salt": 4.0}, true, 1, "lizardmen")
-		check(pkg_cults.size() >= 15
+		var c1_cargo_ids := [
+			"petroleum_naphtha_drum", "bitumen_pitch_keg", "rare_earth_carboy_crate", "machine_wax_ingot_crate",
+			"lodestone_cushioned_basket", "superconductor_cryo_case", "spinner_cord_cable_reel", "electrics_dynamo_crate",
+			"chitin_scute_bale", "grub_wine_carboy_crate", "mepe_qvevri_wax_amphora",
+			"nephrite_weregild_crate", "valgevask_bell_ingot_chest", "ampala_tablet_coffer",
+		]
+		var c1_cargo_ok := 0
+		for cid: String in c1_cargo_ids:
+			if sw_cat.has_physical_representation(cid) and sw_cat.get_item_source_kind(cid) == "trade_glb":
+				c1_cargo_ok += 1
+		check(pkg_cults.size() >= 32
+			and c1_cargo_ok == 14
 			and sack_jj.find_child("Emblem_jimjam", true, false) != null
 			and sack_kimr.find_child("Emblem_kimr", true, false) != null
 			and sack_guari.find_child("Emblem_guari", true, false) != null
 			and sack_htalei.find_child("Emblem_hill_talei", true, false) != null
 			and sack_resin.find_child("Emblem_resinmongers", true, false) != null
+			and sack_yuni.find_child("Emblem_yuni", true, false) != null
+			and drum_geom.find_child("Emblem_geomancers", true, false) != null
+			and sack_qib.find_child("Emblem_qiblai", true, false) != null
+			and bsk_comp.find_child("Emblem_compass_hills", true, false) != null
+			and bale_ash.find_child("Emblem_ashnomad", true, false) != null
+			and carboy_and.find_child("Emblem_andaru", true, false) != null
+			and qvevri_dv.find_child("Emblem_dzagh_vardzi", true, false) != null
+			and coffer_kl.find_child("Emblem_kulanewa", true, false) != null
 			and crate_liz.find_child("Emblem_lizardmen", true, false) != null,
-			"Pan-cultural generic cargo & containers dynamically swap cultural emblems across %d cultures (incl. guari, hill_talei, resinmongers)" % pkg_cults.size())
+			"Pan-cultural generic cargo & 14 regional trade .glbs dynamically swap emblems across %d cultures (incl. ashnomad, andaru, dzagh_vardzi, kulanewa)" % pkg_cults.size())
+		bale_ash.free()
+		carboy_and.free()
+		qvevri_dv.free()
+		coffer_kl.free()
 		sack_jj.free()
 		sack_kimr.free()
 		sack_guari.free()
 		sack_htalei.free()
 		sack_resin.free()
+		sack_yuni.free()
+		drum_geom.free()
+		sack_qib.free()
+		bsk_comp.free()
 		crate_liz.free()
+	KratorItemCatalogScript.clear_static_caches()
 
 	# KratorSimCrowd 4-bearer Xanadu Palanquin check
 	var crowd := KratorSimCrowdScript.new()
@@ -138,7 +174,7 @@ func _test_wave_a_activities_lizard_region_and_catalog() -> void:
 
 
 func _test_wave_b_hero_stations_and_colliders() -> void:
-	print("\n[Wave B] KratorHeroStationRig across all 44 regional stations")
+	print("\n[Wave B] KratorHeroStationRig across all 56 regional stations")
 	var specs: Dictionary = KratorHeroStationRigScript.STATION_SPECS
 	var loaded_n := 0
 	var conv_leaks := 0
@@ -155,12 +191,12 @@ func _test_wave_b_hero_stations_and_colliders() -> void:
 				conv_leaks += 1
 		if st_rig != null:
 			st_rig.free()
-	check(loaded_n == specs.size() and loaded_n >= 48 and conv_leaks == 0 and body_total >= 48,
+	check(loaded_n == specs.size() and loaded_n >= 56 and conv_leaks == 0 and body_total >= 56,
 		"Loaded all %d/%d Hero Stations, converted %d StaticBody3D colliders, 0 raw -convcolonly leaks" % [loaded_n, specs.size(), body_total])
 
 
 func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
-	print("\n[Wave C] KratorCaravanSpawner (32 fauna, 7 trailers), RideCars (7 watercraft), KratorTrailsideSetpieces (42 roots) & WHAZ")
+	print("\n[Wave C] KratorCaravanSpawner (32 fauna, 8 trailers), RideCars (7 watercraft), KratorTrailsideSetpieces (52 roots) & WHAZ")
 	var spawner := KratorCaravanSpawnerScript.new()
 	var fauna_ok := 0
 	for fk: String in KratorCaravanSpawnerScript.FAUNA_SPECS.keys():
@@ -185,11 +221,16 @@ func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
 				(rig["beast"]["root"] as Node).free()
 			if rig.get("trailer", {}).get("root") != null:
 				(rig["trailer"]["root"] as Node).free()
-	check(presets_ok >= 15 and _count_raw_convcolonly(spawner) == 0,
-		"Articulated all %d cultural caravan presets via HitchSocket with 0 raw -convcolonly leaks" % presets_ok)
+	check(presets_ok >= 18
+		and KratorCaravanSpawnerScript.CORRIDOR_PRESETS.has("geomancer_oil_tanker")
+		and KratorCaravanSpawnerScript.CORRIDOR_PRESETS.has("compass_bronze_mule")
+		and (KratorCaravanSpawnerScript.CORRIDOR_PRESETS["yuni_high_wagon"]["tack"] as Array).has("Slot_Tack_YuniGuild")
+		and _count_raw_convcolonly(spawner) == 0,
+		"Articulated all %d cultural caravan presets via HitchSocket/DraftHitch (incl. geomancer_oil_tanker, compass_bronze_mule & yuni_high_wagon) with 0 raw -convcolonly leaks" % presets_ok)
 	spawner.free()
+	KratorCaravanSpawnerScript.clear_cache()
 
-	# 7 Cultural Watercraft on AnimatableBody3D RideCars
+	# 9 Cultural Watercraft on AnimatableBody3D RideCars (incl. Kulanewa cog & treaty barge)
 	var boats_ok := 0
 	var boat_leaks := 0
 	for bk: String in RideCarsScript.WATERCRAFT_SPECS.keys():
@@ -199,8 +240,9 @@ func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
 			boats_ok += 1
 			boat_leaks += _count_raw_convcolonly(ab)
 		ab.free()
-	check(boats_ok == 7 and boat_leaks == 0,
-		"RideCars.attach_watercraft_hull attaches all %d/7 cultural watercraft with 0 raw -convcolonly leaks" % boats_ok)
+	check(boats_ok == RideCarsScript.WATERCRAFT_SPECS.size() and boats_ok >= 9 and boat_leaks == 0,
+		"RideCars.attach_watercraft_hull attaches all %d/%d cultural watercraft (incl. kl_karum_river_cog & kl_suudme_treaty_barge) with 0 raw -convcolonly leaks" % [boats_ok, RideCarsScript.WATERCRAFT_SPECS.size()])
+	RideCarsScript.clear_watercraft_cache()
 
 	# KratorTrailsideSetpieces (all available roots + WFIX resolver + WHAZ crust collapse)
 	var ts := KratorTrailsideSetpiecesScript.new()
@@ -212,12 +254,19 @@ func _test_wave_c_caravans_watercraft_trailside_and_whaz() -> void:
 			ts_leaks += 1
 		else:
 			ts_leaks += _count_raw_convcolonly(e["node"] as Node)
-	check(avail.size() >= 30 and ts_leaks == 0,
+	check(avail.size() >= 111 and ts_leaks == 0,
 		"KratorTrailsideSetpieces instantiated %d trailside roots with plumb/slope alignment & 0 raw -convcolonly leaks" % avail.size())
 	check(KratorTrailsideSetpiecesScript.resolve_wfix_root({"shrineKey": "split_horn_shrine"}) == "TwinsGodshearth_SplitHornAndSulfurSet"
-		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "tube-hall"}) == "Twins_HallOfTallyMarksCistern",
-		"KratorTrailsideSetpieces.resolve_wfix_root maps WFIX shrineKey & tube-hall records cleanly")
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "tube-hall"}) == "Twins_HallOfTallyMarksCistern"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "toll-gate", "culture": "compass_hills"}) == "Compass_NoIronThirdStoneStele"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "cairn", "culture": "qiblai"}) == "Qiblai_KoraPrayerWheelChorten"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "cairn", "culture": "ashnomad"}) == "AshNomad_NazcaBeetleWayCairn"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "shrine", "culture": "andaru"}) == "Andaru_GasGiantFumeShrine"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "waystation-oasis", "culture": "dzagh_vardzi"}) == "Dzagh_AblaqNephriteCrossSpring"
+		and KratorTrailsideSetpiecesScript.resolve_wfix_root({"kind": "shrine", "culture": "kulanewa"}) == "Kulanewa_IkkiUncrownedBellPost",
+		"KratorTrailsideSetpieces.resolve_wfix_root maps WFIX shrineKey, tube-hall, Compass Hills, Qiblai, AshNomad, Andaru, Dzagh-Vardzi & Kulanewa records cleanly")
 	ts.free()
+	KratorTrailsideSetpiecesScript.clear_prototype_cache()
 
 	# WHAZ breakable sinter crust check
 	var plan := {
@@ -245,7 +294,7 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 			if KratorHeroStationRigScript.STATION_SPECS.has(sid):
 				covered_ids[sid] = true
 				total_placements += 1
-	check(world_reg.size() >= 15 and covered_ids.size() == KratorHeroStationRigScript.STATION_SPECS.size(),
+	check(world_reg.size() >= 19 and covered_ids.size() == KratorHeroStationRigScript.STATION_SPECS.size(),
 		"WORLD_STATION_PLACEMENTS maps all %d/%d Hero Stations across %d world/settlement regions (%d placements)" % [
 			covered_ids.size(), KratorHeroStationRigScript.STATION_SPECS.size(), world_reg.size(), total_placements,
 		])
@@ -253,7 +302,9 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 	check(KratorHeroStationRigScript.resolve_world_key("res://data/world-oidong-highrift/index.json") == "oidong-highrift"
 		and KratorHeroStationRigScript.resolve_world_key("places/sq80bzd7ep-monastery/interiors.json") == "longsong"
 		and KratorHeroStationRigScript.resolve_world_key("sedesert-falls") == "catch-bowl"
-		and KratorHeroStationRigScript.resolve_world_key("iziz") == "dilihan",
+		and KratorHeroStationRigScript.resolve_world_key("iziz") == "dilihan"
+		and KratorHeroStationRigScript.resolve_world_key("res://data/world-yuni/world.json") == "yuni"
+		and KratorHeroStationRigScript.resolve_world_key("compasshills") == "compass-hills",
 		"KratorHeroStationRig.resolve_world_key resolves streamed world paths & regional aliases cleanly")
 
 	var world_root := Node3D.new()
@@ -298,7 +349,7 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 	hud.free()
 	world_root.free()
 
-	# All Hero Stations (48+) runtime spawn + 8-phase step audit & press handle/platen clearance invariant
+	# All Hero Stations runtime spawn + 8-phase step audit & press handle/platen clearance invariant
 	var all_root := Node3D.new()
 	var specs: Dictionary = KratorHeroStationRigScript.STATION_SPECS
 	var ok_stations := 0
@@ -323,7 +374,6 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 				if cap == null or plt == null or absf(plt.rotation.y) > 1e-4:
 					press_clear_ok = false
 				else:
-					# Press handle tip is +0.46 m along +Z in cap local space; cheeks stand at |x| >= 0.46
 					var tip_pos: Vector3 = cap.transform * Vector3(0.0, 0.0, 0.46)
 					if absf(tip_pos.x) >= 0.46 or tip_pos.z <= 0.05:
 						press_clear_ok = false
@@ -336,7 +386,7 @@ func _test_wave_d_world_stations_and_manifests() -> void:
 		else:
 			finite_ok = false
 	all_root.free()
-	check(ok_stations == specs.size() and ok_stations >= 48 and finite_ok and press_clear_ok,
+	check(ok_stations == specs.size() and finite_ok and press_clear_ok,
 		"All %d/%d Hero Stations spawned & stepped cleanly across 8 phases (finite=%s, press_clearance=%s)" % [
 			ok_stations, specs.size(), str(finite_ok), str(press_clear_ok),
 		])

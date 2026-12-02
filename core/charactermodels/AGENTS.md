@@ -12,3 +12,4 @@ Activate `.agents/skills/character-modeling/SKILL.md` (and read `references/garm
 3. **Non-Destructive Arms Intake & `peoples.json` Invariants**:
    - Never call `import_arms.import_all()`; merge additive `*_manifest.json` batches only. Respect `LeftHand` pinky-vs-thumb (`-Y` thumb) vs `RightHand` (`+Y` thumb, `+Z` knuckles) and `"grip": "trigger"` (`+Z` barrel) frames, and strip static Meshy bowstrings before grip centering.
    - In `data/peoples.json`, positive crowd tier shares must sum to `1.000000`, all `0.0`-share bosses/PCs must sit strictly last, and `hair` arrays must be non-empty.
+   - Sample outward-facing chest/sleeve UV text stencils at `1.0 - u` (avoid clockwise mirror flip), author cultural body paint (`Painted Men`, `Beast Riders`) as `skin_detail` shader masks rather than tight mesh shells, and never invoke paid Meshy APIs without explicit owner sign-off.

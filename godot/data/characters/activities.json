@@ -44,7 +44,30 @@
    "alias": "MOVE"
   },
   "KORA": {
-   "alias": "MOVE"
+   "clips": [
+    "monk_kora_walk_wheel",
+    "walk"
+   ],
+   "by_people": {
+    "historians": {
+     "clips": [
+      "monk_kora_walk_wheel"
+     ],
+     "prop": {
+      "R": "xan_hand_mani_wheel",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "xanadu": {
+     "clips": [
+      "monk_kora_walk_wheel"
+     ],
+     "prop": {
+      "R": "xan_hand_mani_wheel"
+     }
+    }
+   },
+   "about": "reverent clockwise kora circumambulation spinning a prayer wheel"
   },
   "PILGRIM": {
    "clips": [
@@ -474,7 +497,26 @@
     "sit_answer",
     "argue",
     "sit_floor"
-   ]
+   ],
+   "by_people": {
+    "historians": {
+     "clips": [
+      "monk_debate_clap",
+      "monk_debate_listen_seated"
+     ]
+    }
+   },
+   "by_role": {
+    "challenger": "monk_debate_clap",
+    "defender": {
+     "clips": [
+      "monk_debate_listen_seated"
+     ],
+     "prop": {
+      "L": "hist_pecha_sutra_bundle"
+     }
+    }
+   }
   },
   "PLAY": {
    "clips": [
@@ -1297,9 +1339,26 @@
   },
   "CHAM": {
    "clips": [
-    "dance"
+    "cham_precession",
+    "cham_shatter_leap",
+    "cham_eruption_whirl",
+    "cham_seal_binding",
+    "cham_vow_bow"
    ],
-   "gap": "a ritual dance of its own (Meshy has dances)"
+   "prop": {
+    "R": "hist_cham_phurba",
+    "L": "hist_cham_damaru"
+   },
+   "by_role": {
+    "spectator": {
+     "clips": [
+      "pilgrim_applaud_watch",
+      "pilgrim_prostrate"
+     ],
+     "prop": null
+    }
+   },
+   "about": "Longsong Monastery 5-act masked Cham ritual dance (precession, shatter leap, eruption whirl, four-direction seal binding, and anjali vow)"
   },
   "FESTIVAL": {
    "clips": [
@@ -1433,7 +1492,32 @@
     "shadow_box"
    ],
    "by_role": {
-    "master": "combat_idle"
+    "master": "combat_idle",
+    "warden_staff": {
+     "clips": [
+      "warden_staff_kata"
+     ],
+     "prop": {
+      "R": "spear"
+     }
+    },
+    "warden_spar": {
+     "clips": [
+      "warden_spar_pair"
+     ],
+     "prop": null
+    }
+   },
+   "by_people": {
+    "historians": {
+     "clips": [
+      "warden_staff_kata",
+      "warden_spar_pair"
+     ],
+     "prop": {
+      "R": "spear"
+     }
+    }
    }
   },
   "FIGHT": {
@@ -2097,6 +2181,139 @@
     "L": "ds_dung_fuel_basket"
    },
    "about": "gathering desert thorn-brushwood and sun-dried dung cakes in a conical palm-rib basket"
+  },
+  "CHAM_DANCE": {
+   "alias": "CHAM"
+  },
+  "XP_STASIS": {
+   "clips": [
+    "xp_frozen_strain"
+   ],
+   "exit": "xp_unfreeze_shatter",
+   "about": "extraplanar specimen suspended and straining inside a Procrastinator temporal-stasis field"
+  },
+  "XP_COMBAT": {
+   "clips": [
+    "xp_melee_rend",
+    "xp_rift_cast",
+    "xp_stagger"
+   ],
+   "enter": "xp_unfreeze_shatter",
+   "about": "unfrozen extraplanar entity tearing spatial rifts and rending in the Monastery Vault"
+  },
+  "MONK_DEBATE": {
+   "clips": [
+    "monk_debate_clap",
+    "monk_debate_listen_seated"
+   ],
+   "by_role": {
+    "challenger": "monk_debate_clap",
+    "defender": {
+     "clips": [
+      "monk_debate_listen_seated"
+     ],
+     "prop": {
+      "L": "hist_pecha_sutra_bundle"
+     }
+    }
+   },
+   "about": "tsennyi courtyard debate between standing stomp-clapping challenger and seated sutra defender"
+  },
+  "MONK_CHANT": {
+   "clips": [
+    "monk_chant_seated"
+   ],
+   "about": "cross-legged Assembly Hall overtone chanting between dhyana and anjali mudras"
+  },
+  "KORA_WHEEL": {
+   "clips": [
+    "monk_kora_walk_wheel"
+   ],
+   "prop": {
+    "R": "xan_hand_mani_wheel",
+    "L": "hist_pecha_sutra_bundle"
+   },
+   "about": "eyes-lowered pilgrim kora walk spinning a hand mani prayer wheel at 1.6 Hz"
+  },
+  "WARDEN_DRILL": {
+   "clips": [
+    "warden_staff_kata",
+    "warden_spar_pair"
+   ],
+   "prop": {
+    "R": "spear"
+   },
+   "by_role": {
+    "spar": {
+     "clips": [
+      "warden_spar_pair"
+     ],
+     "prop": null
+    }
+   },
+   "about": "Order of the Historians drill-ground polearm kata and unarmed sparring forms"
+  },
+  "RADIO_WATCH": {
+   "clips": [
+    "ops_radio_tune"
+   ],
+   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches"
+  },
+  "CIPHER_TRIAGE": {
+   "clips": [
+    "ops_cipher_write"
+   ],
+   "prop": {
+    "R": "soundgrid_stylus",
+    "L": "azure_wax_tablet_diptych"
+   },
+   "about": "turning cipher wheels, brushing testimony slips, and stamping wax seals at the triage desk"
+  },
+  "MAP_BRIEFING": {
+   "clips": [
+    "ops_map_point"
+   ],
+   "prop": {
+    "R": "soundgrid_stylus"
+   },
+   "about": "leaning over the Krator world relief map table to sweep sectors and place theater pins"
+  },
+  "CHRONO_TINKER": {
+   "clips": [
+    "artisan_clockwork_tinker"
+   ],
+   "prop": {
+    "L": "hist_gimbal_hourglass"
+   },
+   "about": "precision jeweler maintenance on Mini-Procrastinator clockwork with fine driver and loupe check"
+  },
+  "PROSTRATE": {
+   "clips": [
+    "pilgrim_prostrate"
+   ],
+   "about": "devotional Tibetan kneeling forehead-to-ground prostration and serene rise"
+  },
+  "WATCH_CHAM": {
+   "clips": [
+    "pilgrim_applaud_watch"
+   ],
+   "about": "festival courtyard spectator watching Cham dance with reverent claps and raised khata"
+  },
+  "UNLOAD_CARAVAN": {
+   "clips": [
+    "caravan_unload_crate"
+   ],
+   "about": "lifting heavy tribute and sutra chests, pivoting 60 degrees, and setting them down cleanly"
+  },
+  "PRESENT_CHARTER": {
+   "clips": [
+    "envoy_bow_scroll"
+   ],
+   "prop": {
+    "L": "scroll",
+    "R": "xan_vizier_decree_seal"
+   },
+   "about": "diplomatic envoy presenting a rolled charter scroll in both hands with formal court bow"
   }
  }
 }

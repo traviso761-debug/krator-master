@@ -39,7 +39,7 @@
      FOOD container or an ITEM container. A require entry with `roles` takes only pieces whose role
      is listed (the adapter infers a role for harvested pieces that carry none, from their key). */
   const FOOD = ['store', 'larder', 'pantry', 'sacks', 'pots', 'crates', 'bin', 'barrel', 'basket', 'cold'];
-  const ITEM = ['chest', 'cabinet', 'trunk', 'locker', 'coffer', 'strongbox', 'wardrobe', 'footlocker'];
+  const ITEM = ['chest', 'cabinet', 'cupboard', 'trunk', 'locker', 'coffer', 'strongbox', 'wardrobe', 'footlocker'];
   IX.FOOD_ROLES = FOOD;
   IX.ITEM_ROLES = ITEM;
   /* a room of kind K also takes pieces whose `rooms` list any of KIND_ALIAS[K] */
@@ -80,7 +80,22 @@
     gu_weaver_shop: ['workshop', 'shop', 'living', 'store'],
     gu_gourd_shop: ['workshop', 'study', 'shop', 'store'],
     gu_lime_works: ['workshop', 'store', 'yard'],
-    gu_storehouse: ['store', 'shop', 'kitchen', 'magazine']
+    gu_storehouse: ['store', 'shop', 'kitchen', 'magazine'],
+    geo_assay: ['workshop', 'study', 'smithy', 'store'],
+    geo_chapter: ['hall', 'audience', 'study', 'war_room', 'antechamber'],
+    qb_dukhang: ['shrine', 'hall', 'audience', 'study', 'antechamber'],
+    qb_hospital: ['dormitory', 'workshop', 'bedroom', 'store', 'study'],
+    cy_catal_cell: ['cottage', 'living', 'bedroom', 'kitchen'],
+    cy_megaron: ['hall', 'audience', 'court', 'living', 'shrine'],
+    tb_ayvan: ['living', 'hall', 'court', 'study', 'antechamber'],
+    pm_maloca: ['hall', 'living', 'barracks', 'shrine', 'cottage'],
+    kor_tepui_cottage: ['cottage', 'living', 'bedroom', 'kitchen'],
+    sh_assay: ['workshop', 'study', 'shop', 'store', 'hall'],
+    an_tent_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
+    dv_darbazi_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
+    dv_supra_hall: ['hall', 'audience', 'court', 'tavern', 'living'],
+    kl_karum_counting: ['study', 'shop', 'hall', 'court', 'store'],
+    kl_suurgild_hall: ['hall', 'court', 'audience', 'study', 'tavern']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -99,7 +114,7 @@
 
   IX.PROGRAMS = {
     hall:     { require: [{ need: 'table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
-                optional: [{ types: ['lamp', 'brazier'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 2 }, { types: ['vessel'], max: 1 }, { types: ['screen', 'statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
+                optional: [{ types: ['lamp', 'brazier'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 2 }, { types: ['vessel', 'fountain'], max: 1 }, { types: ['screen', 'statue', 'monument', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
                 extra: 7 },
     bedroom:  { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
                 optional: [{ types: ['storage'], max: 1 }, { types: ['vessel'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['screen'], max: 1 }, { types: ['chair', 'desk'], max: 1 }, { types: ['art', 'banner'], max: 1 }, SURFACE],
@@ -149,21 +164,21 @@
                 optional: [{ types: ['storage', 'shelf', 'stack', 'rack', 'vessel'], max: 3 }, { types: ['loom', 'workstation', 'tool', 'supply'], max: 2 }, SURFACE],
                 extra: 4 },
     shrine:   { require: [{ need: 'altar', types: ['altar', 'shrine'], n: 1 }],
-                optional: [{ types: ['desk'], max: 1 }, { types: ['lamp', 'brazier'], max: 2 }, { types: ['statue', 'banner'], max: 1 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
+                optional: [{ types: ['desk', 'board'], max: 1 }, { types: ['lamp', 'brazier'], max: 2 }, { types: ['statue', 'monument', 'vessel', 'banner'], max: 2 }, { types: ['art', 'banner'], max: 2 }, SURFACE],
                 extra: 8 },
     study:    { require: [{ need: 'desk', types: ['desk'], n: 1 }, { need: 'seat', types: ['chair'], n: 1 }],
-                optional: [{ types: ['shelf', 'statue', 'table'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                optional: [{ types: ['shelf', 'statue', 'monument', 'board', 'table', 'workstation'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
                 extra: 6 },
     library:  { require: [{ need: 'shelves', types: ['shelf'], n: 2 }, { need: 'reading', types: ['table', 'desk'], n: 1 }],
-                optional: [{ types: ['shelf'], max: 3 }, { types: ['desk', 'statue', 'ladder'], max: 2 }, SURFACE],
+                optional: [{ types: ['shelf', 'board'], max: 3 }, { types: ['desk', 'statue', 'monument', 'ladder'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
                 extra: 6 },
     school:   { require: [{ need: 'desks', types: ['desk'], n: 2 }, { need: 'board', types: ['board'], n: 1 }],
-                optional: [{ types: ['desk'], max: 4 }, { types: ['chair', 'rack'], max: 2 }],
+                optional: [{ types: ['desk', 'workstation'], max: 4 }, { types: ['chair', 'rack'], max: 2 }],
                 extra: 4 },
     barracks: { require: [{ need: 'beds', types: ['bed'], n: 2 }, { need: 'rack', types: ['rack', 'weapon'], n: 1 }],
-                optional: [{ types: ['bed'], max: 4 }, { types: ['storage', 'rack', 'banner'], max: 2 }],
+                optional: [{ types: ['bed'], max: 4 }, { types: ['storage', 'rack', 'art', 'banner'], max: 2 }],
                 extra: 4 },
-    antechamber: { require: [], optional: [{ types: ['lamp', 'bench', 'screen'], max: 3 }, { types: ['vessel', 'storage', 'stack'], max: 2 }, { types: ['art', 'banner', 'statue'], max: 2 }], extra: 6 },
+    antechamber: { require: [], optional: [{ types: ['lamp', 'bench', 'screen'], max: 3 }, { types: ['vessel', 'fountain', 'storage', 'stack', 'rack'], max: 2 }, { types: ['art', 'banner', 'statue', 'monument', 'shrine'], max: 2 }], extra: 6 },
     /* a bath (2026-11-03, the catalog's Ancients' bath fixtures; here since 2026-11-08): a tub or a shower, a toilet and a
        basin, the big piece first (the placer reorders a slot that finds no fit), then a towel rail, a mirror and a bench
        while there is room (one optional piece per 1.5 m2 at wealth 0.5) */
@@ -253,7 +268,59 @@
                        extra: 5.0 },
     gu_storehouse:   { require: [{ need: 'honey jar rack', types: ['storage'], roles: FOOD, n: 1 }, { need: 'chuno mat', types: ['stack'], roles: FOOD, n: 1 }],
                        optional: [{ types: ['vessel', 'storage', 'stack'], max: 4 }, { types: ['workstation'], max: 1 }, SURFACE],
-                       extra: 4.0 }
+                       extra: 4.0 },
+    /* Geomancers & Qiblai (sets/locus.js, sets/qiblai.js) */
+    geo_assay:   { require: [{ need: 'assay or still station', types: ['workstation'], n: 1 }, { need: 'cores or reagents', types: ['shelf', 'storage', 'vessel'], n: 1 }],
+                   optional: [{ types: ['workstation', 'desk', 'table'], max: 2 }, { types: ['shelf', 'storage', 'vessel'], max: 3 }, { types: ['lamp', 'monument', 'banner'], max: 2 }, SURFACE],
+                   extra: 5.5 },
+    geo_chapter: { require: [{ need: 'strata table', types: ['table'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
+                   optional: [{ types: ['shrine', 'monument'], max: 2 }, { types: ['shelf', 'storage', 'desk'], max: 2 }, { types: ['banner', 'lamp'], max: 2 }, SURFACE],
+                   extra: 6.5 },
+    qb_dukhang:  { require: [{ need: 'altar or prayer wheels', types: ['altar', 'shrine'], n: 1 }, { need: 'seat or benches', types: SEATS, n: 2 }],
+                   optional: [{ types: ['desk', 'board'], max: 2 }, { types: ['shrine', 'altar', 'monument', 'vessel'], max: 2 }, { types: ['banner', 'lamp'], max: 3 }, SURFACE],
+                   extra: 6.5 },
+    qb_hospital: { require: [{ need: 'ward beds', types: ['bed'], n: 2 }, { need: 'apothecary rack or chest', types: ['rack', 'storage'], n: 1 }],
+                   optional: [{ types: ['bed'], max: 4 }, { types: ['rack', 'storage', 'vessel', 'workstation'], max: 3 }, { types: ['desk', 'lamp'], max: 2 }, SURFACE],
+                   extra: 4.5 },
+    /* Coyote Canyon, Tabisti, Painted Men & Korona/Silkhead (sets/coyote.js, sets/tabisti.js, sets/painted-men.js, sets/korona.js) */
+    cy_catal_cell: { require: [{ need: 'curled bed', types: ['bed'], n: 1 }, { need: 'hooded hearth', types: ['stove', 'brazier'], n: 1 },
+                               { need: 'coffer or chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'grain bin or jars', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                     optional: [{ types: ['ladder'], max: 1 }, { types: ['bench', 'seating', 'chair'], max: 2 }, { types: ['loom', 'workstation'], max: 1 }, { types: ['shelf', 'rack', 'shrine'], max: 2 }, { types: ['rug', 'banner'], max: 2 }, SURFACE],
+                     extra: 4.5 },
+    cy_megaron:    { require: [{ need: 'round hearth or brazier', types: ['stove', 'brazier'], n: 1 }, { need: 'throne or benches', types: SEATS, n: 2 }],
+                     optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 4 }, { types: ['shrine', 'altar', 'monument'], max: 2 }, { types: ['storage', 'vessel'], max: 2 }, { types: ['rug', 'banner', 'lamp'], max: 3 }, SURFACE],
+                     extra: 6.0 },
+    tb_ayvan:      { require: [{ need: 'ustun diwan', types: SEATS, n: 2 }, { need: 'kundal low table', types: ['table'], n: 1 }, { need: 'samovar or lamp', types: ['brazier', 'lamp'], n: 1 }],
+                     optional: [{ types: ['fountain', 'vessel'], max: 1 }, { types: ['storage', 'shelf', 'screen'], max: 2 }, { types: ['rug', 'banner', 'lamp'], max: 3 }, SURFACE],
+                     extra: 5.5 },
+    pm_maloca:     { require: [{ need: 'smudge hearth', types: ['stove', 'brazier'], n: 1 }, { need: 'clan benches', types: SEATS, n: 2 }],
+                     optional: [{ types: ['rack', 'weapon'], max: 2 }, { types: ['shrine', 'statue', 'screen', 'art'], max: 2 }, { types: ['storage', 'vessel', 'workstation'], max: 2 }, { types: ['rug', 'lamp'], max: 2 }, SURFACE],
+                     extra: 5.5 },
+    kor_tepui_cottage: { require: [{ need: 'basket couch or bed', types: ['bed'], n: 1 }, { need: 'roaster or peat stove', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'drying frame or food store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['workstation', 'chair', 'bench'], max: 2 }, { types: ['lamp', 'shrine'], max: 2 }, { types: ['rug'], max: 1 }, SURFACE],
+                         extra: 4.5 },
+    sh_assay:      { require: [{ need: 'inspection table or tally desk', types: ['table', 'desk', 'workstation'], n: 1 }, { need: 'silk bales or winch baskets', types: ['storage', 'shelf', 'loom'], n: 1 }],
+                     optional: [{ types: ['loom', 'workstation', 'stove'], max: 2 }, { types: ['shrine', 'monument', 'desk'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp', 'banner'], max: 2 }, SURFACE],
+                     extra: 5.5 },
+    /* Ash Nomads, Dzagh-Vardzi & Kulanewa Free-Towns (sets/ashnomad.js, sets/dzagh-vardzi.js, sets/kulanewa.js) */
+    an_tent_cottage: { require: [{ need: 'pallet bed', types: ['bed'], n: 1 }, { need: 'fire-box or fire-bowl', types: ['stove', 'brazier'], n: 1 },
+                                 { need: 'chitin chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'saddle-bags or jars', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                       optional: [{ types: ['screen', 'rug'], max: 2 }, { types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp', 'banner', 'art'], max: 2 }, SURFACE],
+                       extra: 5.0 },
+    dv_darbazi_cottage: { require: [{ need: 'walnut bed', types: ['bed'], n: 1 }, { need: 'ablaq hearth', types: ['stove', 'brazier'], n: 1 },
+                                    { need: 'kidobani dowry chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'qvevri or grain store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                          optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['loom', 'workstation', 'rack'], max: 2 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 2 }, SURFACE],
+                          extra: 5.0 },
+    dv_supra_hall:   { require: [{ need: 'supra feast table', types: ['table'], n: 1 }, { need: 'feast seats', types: SEATS, n: 2 }],
+                       optional: [{ types: ['stove', 'brazier'], max: 1 }, { types: ['rack', 'vessel', 'monument', 'shrine'], max: 3 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 3 }, SURFACE],
+                       extra: 5.5 },
+    kl_karum_counting: { require: [{ need: 'counting table or desk', types: ['table', 'desk', 'counter'], n: 1 }, { need: 'ampala pigeonholes or chest', types: ['shelf', 'storage'], n: 1 }],
+                         optional: [{ types: SEATS, max: 2 }, { types: ['shelf', 'storage', 'board', 'screen'], max: 3 }, { types: ['lamp', 'brazier', 'banner', 'art'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    kl_suurgild_hall:  { require: [{ need: 'covenant table', types: ['table'], n: 1 }, { need: 'guild seats', types: SEATS, n: 2 }],
+                         optional: [{ types: ['monument', 'shrine', 'screen', 'brazier'], max: 3 }, { types: ['shelf', 'storage', 'desk'], max: 2 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 3 }, SURFACE],
+                         extra: 6.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -264,7 +331,10 @@
     ds_khan_dorm: 1.8, ds_salt_works: 1.6, ds_gypsum_kiln: 1.5,
     mn_resin_sorting: 1.6, mn_weigh_house: 1.7, mn_strand_shed: 1.6,
     gu_puna_cottage: 1.4, gu_bench_hall: 2.0, gu_huaca_shrine: 1.8, gu_smelter: 1.7,
-    gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5 };
+    gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5,
+    geo_assay: 1.6, geo_chapter: 2.0, qb_dukhang: 2.0, qb_hospital: 1.9,
+    cy_catal_cell: 1.5, cy_megaron: 2.0, tb_ayvan: 1.8, pm_maloca: 2.0, kor_tepui_cottage: 1.4, sh_assay: 1.7,
+    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -301,7 +371,7 @@
      end most chains; a culture's own tiers are told apart by the wealth band (45-placer.js). */
   IX.CULTURE_FAMILY = {
     'yuni-common': ['yuni-court', 'yuni-poor', 'sahelian', 'nomad', 'order', 'generic'],
-    'yuni-court': ['yuni-common', 'order', 'sahelian'],
+    'yuni-court': ['yuni-common', 'order', 'sahelian', 'generic'],
     'yuni-poor': ['yuni-common', 'sahelian', 'nomad', 'generic'],
     'sahelian': ['yuni-common', 'nomad', 'yuni-poor', 'generic'],
     'nomad': ['sahelian', 'eastabyss', 'yuni-common', 'yuni-poor', 'generic'],
@@ -320,7 +390,8 @@
     'islander': ['reedlake', 'hykkousoi', 'generic'],
     'republican': ['rustic', 'post-apoc', 'generic', 'scrap'],
     'rustic': ['republican', 'painted', 'generic'],
-    'painted': ['rustic', 'generic'],
+    'painted': ['rustic', 'beast-rider', 'generic', 'scrap'],
+    'timpar-kuran': ['rustic', 'painted', 'generic', 'scrap'],
     'reedlake': ['islander', 'eastabyss', 'generic'],
     'post-apoc': ['scrap', 'ancients-salvage', 'generic'],
     'hykkousoi': ['islander', 'generic'],
@@ -331,6 +402,15 @@
     'fellgang': ['tungang', 'post-apoc', 'scrap', 'generic'],
     'jimjam': ['order', 'talia', 'iziz', 'generic', 'scrap'],
     'guari': ['talia', 'dalab', 'iziz', 'generic', 'scrap'],
-    'hill-talei': []
+    'hill-talei': [],
+    'geomancer': ['yuni-court', 'yuni-common', 'sahelian', 'order', 'generic'],
+    'qiblai': ['xanadu', 'order', 'eastabyss', 'generic'],
+    'coyote': ['sahelian', 'nomad', 'generic', 'scrap'],
+    'tabisti': ['yuni-court', 'yuni-common', 'eastabyss', 'iziz', 'generic'],
+    'korona': ['beast-rider', 'islander', 'generic', 'scrap'],
+    'silkhead': ['xanadu', 'qiblai', 'order', 'generic'],
+    'ashnomad': ['nomad', 'zeijani', 'generic', 'scrap'],
+    'dzagh-vardzi': ['rustic', 'guari', 'dalab', 'generic'],
+    'kulanewa': ['republican', 'xanadu', 'iziz', 'generic']
   };
 })(KratorInteriors);

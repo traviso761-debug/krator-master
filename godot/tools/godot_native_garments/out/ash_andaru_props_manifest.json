@@ -1,0 +1,214 @@
+{
+ "compiler_version": 2,
+ "culture": "ashnomad",
+ "module": "ash_andaru_props",
+ "compile_seconds": 3.32,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 8,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 4.92,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Ash-Nomad Lacquered Beetle-Chitin & Gold Goblet of Crimson Grub-Wine",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.116,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_grub_wine_goblet",
+   "name": "Ash-Nomad Lacquered Beetle-Chitin & Gold Goblet of Crimson Grub-Wine",
+   "glb": "pieces/props/ash_grub_wine_goblet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Smoked Six-Legged Runner Meat & Pyre-Herb Skewer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.238,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_smoked_runner_skewer",
+   "name": "Ash-Nomad Smoked Six-Legged Runner Meat & Pyre-Herb Skewer",
+   "glb": "pieces/props/ash_smoked_runner_skewer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Nazca Step-Fret Red-Clay Bowl of Pickled Runner Eggs",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.038,
+    0.082,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_pickled_egg_bowl",
+   "name": "Ash-Nomad Nazca Step-Fret Red-Clay Bowl of Pickled Runner Eggs",
+   "glb": "pieces/props/ash_pickled_egg_bowl.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Andaru Scarab-Chitin & Electrum Bioluminescent Cagebulb Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.084,
+    0.055,
+    0.3
+   ],
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "andaru_cagebulb_lantern",
+   "name": "Andaru Scarab-Chitin & Electrum Bioluminescent Cagebulb Lantern",
+   "glb": "pieces/props/andaru_cagebulb_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Blackened-Iron & Brass Gas-Giant Banded-Orb Incense Censer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_gas_giant_censer",
+   "name": "Ash-Nomad Blackened-Iron & Brass Gas-Giant Banded-Orb Incense Censer",
+   "glb": "pieces/props/ash_gas_giant_censer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Carved Beetle-Scute & Bone Herd-Counting Tally Board",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Tally_0": "ash_chitin_herd_tally_peg"
+   },
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_chitin_tally_board",
+   "name": "Ash-Nomad Carved Beetle-Scute & Bone Herd-Counting Tally Board",
+   "glb": "pieces/props/ash_chitin_tally_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Andaru Plume-Reader's Obsidian & Electrum Aneroid Barometer Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.22,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.315
+   ],
+   "people": "andaru",
+   "culture_label": "Andaru \u00b7 Throne Ash-Nomads",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "andaru_plume_barometer_staff",
+   "name": "Andaru Plume-Reader's Obsidian & Electrum Aneroid Barometer Staff",
+   "glb": "pieces/props/andaru_plume_barometer_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ash-Nomad Staghorn-Beetle & Millipede Chitin Drover's Goad Crook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.22,
+    0.0,
+    0.0,
+    0.44,
+    0.0
+   ],
+   "blade": [
+    0.9,
+    1.27
+   ],
+   "people": "ashnomad",
+   "culture_label": "Ash Nomads of the Plumelands",
+   "subset": "Ash-Nomad & Andaru Hand Props",
+   "id": "ash_beetle_goad_crook",
+   "name": "Ash-Nomad Staghorn-Beetle & Millipede Chitin Drover's Goad Crook",
+   "glb": "pieces/props/ash_beetle_goad_crook.glb",
+   "godot_native": true
+  }
+ ]
+}

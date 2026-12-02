@@ -15,6 +15,14 @@ const KIT_GLBS := [
 	"res://data/frontier/frontier_trailside_setpieces.glb",
 	"res://data/rift/rift_dalab_trailside_kit.glb",
 	"res://data/labyrinth/fellgang_kimr_trailside_kit.glb",
+	"res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+	"res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+	"res://data/catch_bowl/twins_passes_compounds.glb",
+	"res://data/tabisti/east_abyss_trailside_kit.glb",
+	"res://data/coyote/coyote_outlands_trailside_kit.glb",
+	"res://data/korona/cluster3_trailside_kit.glb",
+	"res://data/korona/korona_carnivore_traps.glb",
+	"res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -75,10 +83,10 @@ const SETPIECE_SPECS: Dictionary = {
 		"lore": "Drip-fed emery wire frame for slicing precious play-of-color seam opal without thermal crazing.",
 	},
 	"TwinsGodshearth_SplitHornAndSulfurSet": {
-		"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
 		"align": "slope", "prompt": "Lay Salt Offering",
 		"title": "Split-Horn & Sulfur Wayfarer Shrine",
-		"lore": "Sun-bleached twin horns packed with native brimstone and halite crumbs for safe crater-floor passage.",
+		"lore": "Twenty-ring helical Capra ibex horns packed with native brimstone and pink halite crumbs for safe crater-floor passage.",
 	},
 	# --- Frontier, Ardent, Jimjam, Cut, Catch-Bowl & Stalker Range (20) ---
 	"Jimjam_HanduBoundaryAndVeilGnomon": {
@@ -275,6 +283,523 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Kimr Mammoth-Rib Taboo Cairn & Melon Cache",
 		"lore": "Bifurcated two-trunk Twsnawd warning daubed on chaos stone above an emergency cache of wild Melyn melons.",
 	},
+	# --- Yuni, Geomancers (`Locus` / `Loom Chasms` / `Siphon Pits`), Qiblai & Compass Hills (10) ---
+	"Yuni_GateStencilMilestoneAndArcPost": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.32, 0.82, 1.0), "prompt": "Read Gate-Capital Milestone",
+		"title": "Yuni Gate-Capital Milestone & Arc-Lamp Post",
+		"lore": "Trencadis-collared banco milestone stenciled in twenty-seven-letter UNIV. & 04 Gate Capitals beneath a porcelain-insulated blue arc-lamp.",
+	},
+	"Yuni_QanatMotherWellAndWindcatcher": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Qanat Mother-Well",
+		"title": "Yuni Malqaf Windcatcher & Qanat Mother-Well",
+		"lore": "Toron-studded Sahelian mud-plaster scoop funneling cool desert wind down the subterranean qanat gallery.",
+	},
+	"Locus_PipelineExpansionLoopAndGauge": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Check Pipeline Pressure Gauge",
+		"title": "Locus Thermal Expansion Loop & Gauge Stand",
+		"lore": "Omega-bent riveted crude-oil trunk loop absorbing desert noon expansion; brass bourdon needle holds steady on the Verge climb.",
+	},
+	"Locus_WildcatLeaseBoundaryObelisk": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Wildcat Lease Obelisk",
+		"title": "Geomancer Wildcat Lease Obelisk & Starfish Trophy",
+		"lore": "Sandstone claim marker inlaid with circuit-strata brass and crowned with a spent five-cone Starfish rotary drill bit.",
+	},
+	"LoomChasms_SpinnerCordAnchorBollard": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "slope", "prompt": "Test Spinner-Cord Tension",
+		"title": "Loom Chasms Spinner-Cord Cliff Bollard",
+		"lore": "Twin inclined bronze-capped bollards anchored in chasm basalt, humming with taut iridescent spinner-cord span hawsers.",
+	},
+	"SiphonPits_FumaroleSulfurCondenser": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.62, 0.18), "prompt": "Inspect Brimstone Condenser",
+		"title": "Siphon Pits Fumarole Sublimation Condenser",
+		"lore": "Brimstone-crusted beehive hood channeling hot sulfurous vapor down copper pipes into crystalline yellow cake pans.",
+	},
+	"Qiblai_KoraPrayerWheelChorten": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Turn Kora Chorten Prayer Wheel",
+		"title": "Qiblai Whitewashed Kora Chorten & Sound-Grid Drum",
+		"lore": "Keep the thirteen-ring gilt spire on your right hand and spin the Tocharian Sound-Grid drum for the broken Wheel in the sky.",
+	},
+	"Qiblai_AlphGhatHoneyMilkShrine": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Offer Honey-Milk at Ghat Shrine",
+		"title": "Sacred River Ālph Honey-Milk Ghat Shrine",
+		"lore": "Stepped river-stair altar bearing seven gilt offering bowls and twin copper ewers of blessed honey-milk.",
+	},
+	"Compass_NoIronThirdStoneStele": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "plumb", "prompt": "Surrender Ferrous Gear at Third-Stone Stele",
+		"title": "Compass Hills Zero-Iron Prohibition Stele",
+		"lore": "Nephrite-and-tin-bronze boundary monolith with cork-oak check tray — no wrought iron or steel may cross past the Third Stone.",
+	},
+	"Compass_BronzePlugFeatherSplitTor": {
+		"glb": "res://data/yuni/yuni_qiblai_geomancer_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Non-Sparking Bronze Plugs",
+		"title": "Compass Hills Bronze Plug-and-Feather Split Tor",
+		"lore": "Granite tor boulder cleaved cleanly along a line of cast tin-bronze plugs and copper feathers without a single iron tool.",
+	},
+	# --- Catch-Bowl Reusable Oases & Site-Specific Stop Compounds (21 net-new + upgraded SplitHorn = 22) ---
+	"Catch_BittaAlkaliSoapWorks": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.58, 0.22), "prompt": "Inspect Bitta Alkali Soap Works",
+		"title": "Bitta Zabur Alkali-Ash & Olive-Soap Works",
+		"lore": "Qadad-lined caustic lye vats, copper boiling cauldrons, and stamped Bitta potash soap-cake drying racks.",
+	},
+	"Catch_DomedSabilAndBirka": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Draw Cool Water from Sabil",
+		"title": "Whitewashed Qadad Domed Sabil & Birka Cistern",
+		"lore": "Lime-plastered vaulted cistern cooling karez water behind carved cedar mashrabiya dipper grilles.",
+	},
+	"Catch_FourTongueWaterRationBoard": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Read Four-Tongue Water Ration Board",
+		"title": "Four-Tongue Oasis Water-Share & Tariff Board",
+		"lore": "Parallel water-ration ordinances incised in Tocharian Sound-Grid, Dasri hand, Yuni Gate Capitals, and Izani Cut script.",
+	},
+	"Catch_WindBaffleManzilCourt": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Shelter in Wind-Baffle Manzil",
+		"title": "Courtyard Wind-Baffle Manzil & Dromedary Tethers",
+		"lore": "Battered zabur mud-brick baffle walls and black goat-hair bayt awnings shielding resting strings from alkali gusts.",
+	},
+	"Catch_KarezAirShaftLine": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Peer Down Karez Inspection Shaft",
+		"title": "Karez Subterranean Gallery Spoil-Ring Line",
+		"lore": "Raised mud-and-gypsum spoil collars keeping blown salt sand out of the cool underground water channel.",
+	},
+	"Catch_SaltCrustTimberPlankway": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Test Salt-Crust Corduroy Plankway",
+		"title": "Sabkha Tamarisk-Log Corduroy Plankway",
+		"lore": "Palm-rope-lashed tamarisk sleepers distributing pack-camel axle loads across treacherous hollow salt-blister crust.",
+	},
+	"Xanadu_ExpatFactorCompoundGate": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.78, 0.42), "prompt": "Inspect Two-Horns Factor Gate",
+		"title": "Two-Horns Expatriate Factor Compound Gate",
+		"lore": "Celadon-glazed eaves, crimson timber brackets, and Two-Horns brocade banners marking chartered Xanadui caravan factors.",
+	},
+	"Catch_StairTheodigaBorePortal": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.76, 0.40), "prompt": "Approach Sealed Theodiga Bore Portal",
+		"title": "Stair Sealed Theodiga Bore Portal & Shrine Collar",
+		"lore": "Monolithic white Ancient-alloy bore collar sealed behind a Four-Tongue warning lintel and monastic butter-lamp niches.",
+	},
+	"Catch_StairTwoHornsGuildhouse": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Enter Two-Horns Caravan Guildhouse",
+		"title": "Stair Two-Horns Factor Guildhouse & Tally Loggia",
+		"lore": "Stepped zabur-and-celadon factor hall where upland mule loads transfer onto wide-footed Catch salt strings.",
+	},
+	"Catch_KolliSharedWellBoundary": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Inspect Kolli Shared-Well Truce Stone",
+		"title": "Kolli Tugai Seep Shared-Well & Truce Boundary",
+		"lore": "Neutral Four-Tongue truce kerb dividing sweet alluvial-fan seep water between Dasri drovers, Yuni linesmen, and Cut factors.",
+	},
+	"Catch_ArfwaiRegWellAndSablah": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Rest under Arfwai Palm-Arish Sablah",
+		"title": "Arfwai Gravel-Reg Deep Well & Date-Palm Sablah",
+		"lore": "Stone-curbed gravel-plain well and breezy palm-rib sablah pavilion serving qishr coffee to parched northbound trains.",
+	},
+	"Catch_LassoFreightTransferYard": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Inspect Lasso Shear-Legs Crane",
+		"title": "Lasso Twins-Foot Freight Transfer & Shear-Legs Yard",
+		"lore": "Heavy juniper shear-legs hoist and dressed stone loading stages where pass sledges swap cargo onto Catch dromedaries.",
+	},
+	"Catch_SaltAlBanEvaporitePans": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Inspect Pink Halite Evaporite Pans",
+		"title": "Ṣalṭ al-Bān Bunded Pink-Halite Evaporite Pans",
+		"lore": "Checkerboard clay-bunded brine pans harvesting roseate halite slabs and raked white salt cones.",
+	},
+	"Catch_BabAlHawaVentSanctuary": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.80, 0.45), "prompt": "Listen to Bab al-Hawa Warm Vent",
+		"title": "Bab al-Hawa Artesian Vent Sanctuary & Wind-Gate",
+		"lore": "Vaulted masonry wind-collar channeling warm artesian updrafts at the foot of the Godsgate climb.",
+	},
+	"WhiteGills_MonkSaltcupApron": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Inspect Brucite Chimney & Monk Salt-Cups",
+		"title": "White Gills Hermitage Brucite Chimney & Salt-Cup Apron",
+		"lore": "Hollow white brucite seep chimneys surrounded by terraced travertine salt-cups tended by silent Gills hermits.",
+	},
+	"Catch_ParabolaMusteringApron": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Inspect Parabola Mirror Mustering Apron",
+		"title": "Parabola Solar-Bench Caravan Mustering Apron",
+		"lore": "Dressed stone shade arcades and brass heliostat markers below the 1,800-metre Ancient parabolic mirror bench.",
+	},
+	"Catch_YardangStormShelterAndWreck": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Check Yardang Black-Storm Lee Shelter",
+		"title": "Yardang Leeward Black-Storm Shelter & Sanded Dray",
+		"lore": "Dry-stone windbreak tucked into a sculpted yardang fin beside the bleached ribs of an overtaken potash dray.",
+	},
+	"Stair_TheodigaBoreDiversWinchCamp": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.74, 0.36), "prompt": "Inspect Bore-Divers' Air-Hose Winch Camp",
+		"title": "Stair Theodiga Bore-Divers' Winch & Lamp Bivouac",
+		"lore": "Braided-hose reels, brass safety lamps, and chalked depth-slates where guild divers stage descents into flooded shafts.",
+	},
+	"Catch_StalkerAmbushWreckAndHarpoonLine": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Examine Sheared Dray & Harpoon Cable",
+		"title": "Shattered Caravan Dray & Taut Spinner-Cord Harpoon",
+		"lore": "Cleaved timber wheels and a buried iron-silica harpoon hawser — never linger on open pan sand when wind drops.",
+	},
+	"Parabola_AncientHighwayWaterBoard": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "plumb", "prompt": "Read Ancient Highway Water-Stage Board",
+		"title": "Parabola Vitreous-Verge Water & Stage Board",
+		"lore": "Four-Tongue slate stage table mounted on sheared Ancient highway kerbstones above the western Bowl.",
+	},
+	"Catch_WhiteDragonYardangShelterSlot": {
+		"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb",
+		"align": "slope", "prompt": "Enter White-Dragon Yardang Slot Refuge",
+		"title": "White-Dragon Evaporite Yardang Slot & Ration Cache",
+		"lore": "Narrow wind-fluted gypsum yardang defile roofed with tarred canvas over sealed emergency water jars.",
+	},
+	# --- Twins Passes: Vault + Route B Sinter Oases + Route A Dark-Tube / Pass Setpieces (14) ---
+	"Twins_HallOfTallyMarksVault": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "light": Color(0.55, 0.85, 0.95), "prompt": "Count Lava-Tube Crossing Tallies",
+		"title": "Hall of the Tally-Marks Basalt Lava-Tube Vault",
+		"lore": "Fourteen-metre titanium-basalt lava-tube vault where drip-fed cisterns reflect ten thousand chalked crossing strokes.",
+	},
+	"Twins_SinterGateTollCompound": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.72, 0.34), "prompt": "Present Caravan Manifest at Sinter-Gate",
+		"title": "Sinter-Gate Travertine Arch & Toll Compound",
+		"lore": "Steaming ochre travertine gatehouse and iron drop-boom metering every string entering the Steaming-Stone Dash.",
+	},
+	"Twins_MudKettleLaundryHollow": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Test Boiling Mud-Kettle Scald Plankway",
+		"title": "Mud-Kettle Hollow Scald Basins & Laundry Stage",
+		"lore": "Timber duckboards spanning bubbling grey geyserite mud-pots where drovers boil trail woolens in mineral steam.",
+	},
+	"Twins_BrazierSplitHornSanctuary": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "light": Color(1.0, 0.58, 0.18), "prompt": "Warm Hands at The Brazier Fumarole Hearth",
+		"title": "The Brazier Geothermal Sanctuary & Helical Ibex Shrine",
+		"lore": "Ringed basalt wind-wall around a live fumarole pocket-hearth crowned with giant twenty-ring helical ibex horns.",
+	},
+	"Twins_BrimstoneTarnSulfurStage": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "slope", "prompt": "Inspect Crystalline Sulfur Cake Stage",
+		"title": "Brimstone-Tarn Sublimation Crust & Sulfur Stage",
+		"lore": "Bright yellow native brimstone shelves and timber barrow-ramps along the steaming acid tarn shore.",
+	},
+	"Twins_CatchLookoutSpringTerraces": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "slope", "prompt": "Drink from Cooled Upper Travertine Basin",
+		"title": "Catch-Lookout Cascading White-Travertine Terraces",
+		"lore": "Stepped white sinter rimstone pools cooling scalding spring water before the long descent toward Lasso and Bitta.",
+	},
+	"Twins_ChokeGaugeAndValePortal": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Check 3.50 x 3.20 m Pack-Load Clearance Gauge",
+		"title": "Route A Dark-Tube Portal & 3.50×3.20 m Choke Gauge",
+		"lore": "Suspended bronze tell-tale chains test every pack frame before entering the narrowest choke of the lava tube.",
+	},
+	"Twins_SkylightBreakdownLadder": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Climb Skylight Breakdown Timber Staging",
+		"title": "Collapsed Lava-Tube Skylight & Juniper Crib Ladder",
+		"lore": "Bolted juniper cribbing and iron-runged ladders scaling a shaft of cold daylight over fallen basalt roof blocks.",
+	},
+	"Twins_ThreeBreathsWindbreakBothy": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Duck Inside Three-Breaths Stone Bothy",
+		"title": "Three-Breaths Saddle Low-Corbelled Gale Bothy",
+		"lore": "Dry-laid titanium-basalt crawl-door refuge weighted against katabatic gusts that strip unlashed panniers off saddles.",
+	},
+	"Twins_NorthBasaltArchMouth": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Pass Beneath 18 m Columnar Basalt Arch",
+		"title": "Eighteen-Metre Columnar Basalt North Tube Mouth",
+		"lore": "Hexagonal basalt organ-pipes framing the northern daylight portal above Red Cistern's ambush defile.",
+	},
+	"Twins_RedCisternAmbushCourt": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Inspect Red-Ochre Cistern & Parapet Loops",
+		"title": "Red Cistern Iron-Stained Basin & Loophole Court",
+		"lore": "Ferric-stained basalt water court ringed with breastwork loopholes watching the choke approach from the north.",
+	},
+	"Twins_GuidesNeedleRimeSlot": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "slope", "light": Color(0.68, 0.90, 1.0), "prompt": "Thread Guide's Needle Aufeis Slot",
+		"title": "Guide's Needle Rime-Crusted Basalt Monolith Slot",
+		"lore": "Split basalt pinnacle glazed in blue aufeis rime where braided guide-ropes keep mules from sliding off the icy sill.",
+	},
+	"Twins_RockfallTimberGallery": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "slope", "prompt": "Cross Sloping Timber Avalache & Scree Shed",
+		"title": "Heavy Juniper-Crib Rockfall Protection Gallery",
+		"lore": "Pitched log-and-turf shed deflecting frost-shattered basalt talus safely over the cliff-bench mule track.",
+	},
+	"Twins_CliffCutPassingBay": {
+		"glb": "res://data/catch_bowl/twins_passes_compounds.glb",
+		"align": "plumb", "prompt": "Sound Passing-Bay Right-of-Way Gong",
+		"title": "Cantilevered Cliff-Cut Caravan Passing Bay",
+		"lore": "Cribbing-supported turnout parapet with a cast-bronze gong; laden uphill trains hold right-of-way on the outer ledge.",
+	},
+	# --- Cluster 2A: East Abyss, Verge, Reed Lake & Urban Tabisti (5 — STRICT 0 SALVAGE / 0 TOTEMS) ---
+	"Verge_HairpinPorterRestShrine": {
+		"glb": "res://data/tabisti/east_abyss_trailside_kit.glb",
+		"align": "plumb", "prompt": "Rest Head-Load on Porter T-Crutch Bench",
+		"title": "Verge Hairpin Shoulder-High Porter Rest & Tifinagh Niche",
+		"lore": "Stepped stone head-load shelf allowing Verge porters to ease hundred-kilo naphtha and salt packs without kneeling.",
+	},
+	"Verge_RustedFunicularCarWreck": {
+		"glb": "res://data/tabisti/east_abyss_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Deranged Cliff-Incline Counterweight Car",
+		"title": "Wrecked Scarp-InclineRiveted Counterweight Car",
+		"lore": "Canted iron incline chassis wedged into talus below a snapped haul cable on the old Outer Wall grade.",
+	},
+	"EastAbyss_EvaporiteTifinaghMilestone": {
+		"glb": "res://data/tabisti/east_abyss_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Tifinagh Halite-and-Travertine Milestone",
+		"title": "East Abyss Pink-Halite & Tifinagh Stage Stele",
+		"lore": "Dressed travertine pillar inlaid with geometric Tifinagh stage glyphs and tin-mirror tizerzai sun-flash bosses.",
+	},
+	"ReedLake_PumaProwMooringAndMudHearth": {
+		"glb": "res://data/tabisti/east_abyss_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.16), "prompt": "Moor Totora Balsa & Tend Clay-Pad Hearth",
+		"title": "Reed Lake Puma-Prow Balsa Mooring & Clay-Pad Hearth",
+		"lore": "Tightly bound totora-reed prow moored beside a thick compacted lake-mud fire pad keeping embers off floating sedge.",
+	},
+	"Tabisti_TrencadisWayfountain": {
+		"glb": "res://data/tabisti/east_abyss_trailside_kit.glb",
+		"align": "plumb", "prompt": "Turn Bronze Yaz Spout at Trencadís Wayfountain",
+		"title": "Tabisti Trencadís & Zsolnay Wayside Fountain",
+		"lore": "Polychrome broken-tile mosaic arch and iridescent teal Zsolnay hood dispensing chilled qanat water from a bronze Yaz cock.",
+	},
+	# --- Cluster 2A: Coyote Outlands (6 — STRICT 0 GOLDEN FEATHERS!) ---
+	"Coyote_RunnerBirdRoadfootShrine": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Leave Courier Pebble at Roadfoot Shrine",
+		"title": "Runner-Bird Basalt Roadfoot & Ostrich-Plume Shrine",
+		"lore": "Carved basalt courier stele dressed with white and charcoal-black ostrich plumes and knotted relay cords.",
+	},
+	"Coyote_PhoenixCliffAshAltar": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.54, 0.16), "prompt": "Approach Bare-Basalt Cliff Ash Altar",
+		"title": "High-Cliff Vitrified Basalt Ash Altar",
+		"lore": "Wind-scoured columnar basalt fire-bowl heaped with grey wood-ash and calcined bone — kept strictly bare of every feather.",
+	},
+	"Coyote_HumContourMilestoneAndSeam": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Trace Hām Tonal-Contour Groove",
+		"title": "Hām Tonal-Contour Basalt Milestone & Turquoise Seam",
+		"lore": "Polished dark basalt monolith incised with Hām pitch-contour lines and inlaid with natural blue-green turquoise.",
+	},
+	"Coyote_TrickstersHouseShunRing": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "slope", "prompt": "Keep Outside Trickster's Shun-Ring Stones",
+		"title": "Trickster's House Inverted-Cairn Shun Ring",
+		"lore": "Canted ring of pipeclay-banded basalt slabs and bleached skulls marking taboo ground no outland runner crosses.",
+	},
+	"Coyote_OutlandGateSeedBurnPit": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.18), "prompt": "Inspect Quarantine Seed-Incineration Pit",
+		"title": "Outland Gate Customs Quarantine Seed-Burn Pit",
+		"lore": "Sunken dressed-basalt ember grate and bronze sieve where border wardens burn invasive lowland burrs off pack-blankets.",
+	},
+	"Coyote_MarkedOstrichEggCache": {
+		"glb": "res://data/coyote/coyote_outlands_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Buried Ostrich-Egg Water Cache",
+		"title": "Hām-Marked Ostrich-Eggshell Desert Water Cache",
+		"lore": "Wax-plugged ostrich eggshells nestled in cool sand beneath a turquoise-inlaid basalt cap-stone for relay runners.",
+	},
+	# --- Cluster 3A: Beast Riders, Painted Men, Korona & Carnivore Hazards (20) ---
+	"BR_ThreeClawSkullBoundaryPole": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Three-Claw Boundary Pole",
+		"title": "Beast Rider Three-Claw Skull Boundary Standard",
+		"lore": "Peeled ironbark standard crowned with a horned tricorn skull and the green Three-Talon Claw slash marking sovereign Beast Rider range.",
+	},
+	"BR_FlyerPerchAndSaltLickTrough": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Flyer Perch & Salt Lick",
+		"title": "Wingclaw T-Perch & Pink Halite Salt Trough",
+		"lore": "Rawhide-lashed ironwood landing spar where bonded Wingclaw and Quetzal mounts rest talons above chiseled salt-lick blocks.",
+	},
+	"BR_LongcrawlerHitchingAndLogCrib": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Longcrawler Fodder Crib",
+		"title": "Longcrawler Chitin Hitch-Bollard & Log Fodder Crib",
+		"lore": "Notched ironbark log crib heaped with damp shelf-fungus fodder beside millipede-chitin caravan hitching rings.",
+	},
+	"BR_DeepRootGlowFungusShrine": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "light": Color(0.28, 0.96, 0.78), "prompt": "Offer Tally at Glow-Fungus Root Shrine",
+		"title": "Baobab Buttress Glow-Fungus Wayside Shrine",
+		"lore": "Zero electric wire crosses the savannah — night riders steer by bioluminescent cyan shelf-fungi tended inside hollow baobab roots.",
+	},
+	"BR_YuniOilLeaseWarningSign": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Defaced Oil-Lease Warning Post",
+		"title": "Claw-Slashed Yuni Oil-Lease Warning Marker",
+		"lore": "A twenty-seven-letter Yuni Gate-Capital survey board gouged across by three green Beast Rider talon slashes and a pinned javelin.",
+	},
+	"PM_WandjinaOverhangRockArtSlab": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "prompt": "Study Overhang Cloud-Spirit Art",
+		"title": "Danxia Overhang Wandjina & Hand-Stencil Slab",
+		"lore": "Mouthless pipeclay cloud-eyes, radiating rain-strokes, and blown red-ochre hand stencils sheltered beneath a canted red sandstone overhang.",
+	},
+	"PM_PukamaniTruceRingPoles": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Enter Painted Truce-Ring",
+		"title": "Payntja Pukamani Rarrk Truce-Ring Poles",
+		"lore": "Three waist-notched ironbark poles painted in fine cross-hatched rarrk and concentric waterhole rings where all four Painted clans lay down spears.",
+	},
+	"PM_OchreQuarryMortarAndCakes": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Five-Earth Pigment Cakes",
+		"title": "Bedrock Ochre Mortar & Sun-Drying Cake Board",
+		"lore": "Chiseled sandstone grinding cups, granite pestles, and moulded red ochre, pipeclay, and teal celadonite cakes curing on hardwood burl.",
+	},
+	"PM_SwitchbackAmbushCairnAndDarts": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "prompt": "Check Switchback Dart Rest",
+		"title": "Danxia Switchback Ambush Cairn & Woomera Darts",
+		"lore": "Stacked red-sandstone blind concealing five obsidian-tipped juniper woomera darts aimed down the Broken Stair switchback.",
+	},
+	"PM_PitchTusSeepCistern": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Draw Water from Pitch-Tus Seep",
+		"title": "Shaded Sandstone Seep & Pinyon-Pitch Tus Jugs",
+		"lore": "Bentonite clay shatters in plateau kilns — Painted trail-wardens store sweet seep water in woven willow tus jugs sealed glossy black with pinyon pitch.",
+	},
+	"Korona_SafePathHumCairn": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "light": Color(0.20, 0.96, 0.78), "prompt": "Whistle Safe-Path Hām Contour",
+		"title": "Tepui Quartzite Hām Safe-Path Whistle Cairn",
+		"lore": "Continuous six-tone Hām pitch grooves and mineral vowel-dots tell any whistler which moss ledge is solid stone and which hides a punji sinkhole.",
+	},
+	"Korona_ManEaterBoneWarningStake": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "prompt": "Heed Carnivore Bone Stake",
+		"title": "Crossed Cointree Man-Eater Pitcher Warning Stake",
+		"lore": "Dried crimson monkeycup hoods and bleached skulls lashed in golden wild silk warn travellers of active carnivore traps ahead.",
+	},
+	"Korona_SilkSpanAnchorBollard": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "slope", "prompt": "Test Golden-Silk Span Bollard",
+		"title": "Tepui Gorge Wild-Silk Span Anchor Bollards",
+		"lore": "Twin inclined quartzite bollards snubbed with multi-strand Golden-Cable spider silk bridging a sheer tepui cleft.",
+	},
+	"Korona_BrokenStairImperialMilestone": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "prompt": "Decipher Xanadui Sound-Grid Stele",
+		"title": "Liana-Bound Broken-Stair Xanadui Milestone",
+		"lore": "Weathered pre-rupture Imperial road stele incised in Tocharian-weight Xanadui Sound-Grid syllables beneath the eight-spoked Wheel.",
+	},
+	"Korona_ToadGuideReedLanding": {
+		"glb": "res://data/korona/cluster3_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.20, 0.96, 0.78), "prompt": "Hail Toad-Guide Reed Landing",
+		"title": "Inner-Lake Toad-Guide Reed Stage & Lacefan Globe",
+		"lore": "Plaited sedge-reed pile stage with a carved toad-head mooring post and night-glowing lacefan lantern for crossing the misted plateau lakes.",
+	},
+	"Korona_ManEaterPitcher": {
+		"glb": "res://data/korona/korona_carnivore_traps.glb",
+		"align": "slope", "light": Color(0.25, 0.98, 0.72), "prompt": "Keep Clear of Bioluminescent Peristome",
+		"title": "Giant Tepui Man-Eater Monkeycup Pitcher",
+		"lore": "A 2.6-metre fluted crimson urn whose night-glowing nectar rim lures prey beneath a snap-shutting operculum hood.",
+	},
+	"Korona_PunjiPitMembrane": {
+		"glb": "res://data/korona/korona_carnivore_traps.glb",
+		"align": "slope", "prompt": "Probe Spore-Rimmed Bog Crust",
+		"title": "False-Turf Punji Sinkhole Membrane",
+		"lore": "Deceptive mycelium skin stretched taut over sharpened obsidian and chitin punji spikes; ruptures into four curled flaps underfoot.",
+	},
+	"Korona_BearTrapJaw": {
+		"glb": "res://data/korona/korona_carnivore_traps.glb",
+		"align": "slope", "light": Color(0.28, 0.96, 0.70), "prompt": "Avoid Luminous Trigger Hairs",
+		"title": "Chitin-Spined Tepui Bear-Trap Jaw Rosette",
+		"lore": "Twin hinged chitin-toothed lobes cocked flat in the moss, slamming shut the instant a boot brushes their glowing trigger filaments.",
+	},
+	"Korona_CoilTendril": {
+		"glb": "res://data/korona/korona_carnivore_traps.glb",
+		"align": "slope", "light": Color(0.22, 0.94, 0.76), "prompt": "Slash Coiling Lure Whistles",
+		"title": "Prehensile Mucilage-Glow Coil Tendrils",
+		"lore": "Three banded muscular vines tipped with glowing dew-bulbs that whip inward to snare ankles and pack-straps.",
+	},
+	"Korona_NumbThornFlower": {
+		"glb": "res://data/korona/korona_carnivore_traps.glb",
+		"align": "slope", "light": Color(0.68, 0.36, 0.98), "prompt": "Harvest Numbthorn Sap with Tongs",
+		"title": "Neurotoxic Numbthorn Stinger Blossom",
+		"lore": "Five barbed violet bracts clamp inward as a hollow obsidian-hard style thrusts upward with paralytic numbthorn sap.",
+	},
+	# --- Ash Nomads / Andarū, Dzagh-Vardzi & Kulanewa (9) ---
+	"AshNomad_NazcaBeetleWayCairn": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "slope", "prompt": "Read Step-Fret Beetle Way-Cairn",
+		"title": "Ash Nomad Staghorn Carapace & Triskele Way-Cairn",
+		"lore": "Stacked Throne basalt boulders crowned by a lacquered staghorn beetle carapace and painted Nazca step-fret direction board.",
+	},
+	"AshNomad_ChitinAshScreenCamp": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.48, 0.18), "prompt": "Shelter Behind Chitin Ash-Screen",
+		"title": "Ash Nomad Chitin Windbreak & Grub-Wine Hearth",
+		"lore": "Three curved chitin scute panels lashed against stinging cinder-drift around a glowing basalt ember bowl and sealed grub-wine carboy.",
+	},
+	"Andaru_GasGiantFumeShrine": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.98, 0.84, 0.28), "prompt": "Venerate Lesser-Throne Fume Shrine",
+		"title": "Andarū Columnar Basalt & Electrum Ring Shrine",
+		"lore": "Hexagonal volcanic basalt altar ringed by obsidian prisms and an electrum planetary hoop honoring the banded Gas-Giant overhead.",
+	},
+	"Dzagh_SkyBridgeDuelStela": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Chivalric Sky-Bridge Stela",
+		"title": "Dzagh-Vardzi Ablaq & Verdigris Duel Stela",
+		"lore": "Apricot-tuff and charcoal-basalt stele capped by a twelve-pleat verdigris gumbat hood recording cliff-bridge single combats and nephrite weregild oaths.",
+	},
+	"Dzagh_AblaqNephriteCrossSpring": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Drink from Nephrite Cross-Spring",
+		"title": "Dzagh-Vardzi Polychrome Ablaq & Nephrite Spring",
+		"lore": "Cold mountain snowmelt spouting from a cast tin-bronze pipe into an emerald-nephrite basin beneath a carved Bolnisi cross-medallion.",
+	},
+	"Dzagh_KoshkiRopewayPost": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Koshki Cable Basket Post",
+		"title": "Dzagh-Vardzi Koshki Cliff-Ropeway Anchor Post",
+		"lore": "Battered masonry tower-stanchion carrying a bronze pulley sheave and woven wicker supply basket above the Crookwash abyss.",
+	},
+	"Kulanewa_KarumAmpalaBoundaryStone": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Suurgild Ampala-Kiri Charter Stone",
+		"title": "Kulanewa Karum Ampala-Kiri Boundary Stone",
+		"lore": "Pale Baltic limestone and lapis-glazed brick plinth inscribed in sixty-four-sign ampala-kiri commercial law and topped by a Baltic amber orb.",
+	},
+	"Kulanewa_IkkiUncrownedBellPost": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "prompt": "Strike Uncrowned Valge-Vask Bell",
+		"title": "Kulanewa Ikki Uncrowned Covenant Bell-Post",
+		"lore": "Twin bog-oak posts suspending a flat-sheared crownless valge-vask bell — sworn witness that no king wears a crown over the Kulanewa clearing.",
+	},
+	"Kulanewa_SuudmeGlazedTidePylon": {
+		"glb": "res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.96, 0.74, 0.26), "prompt": "Check Suudme Glazed Tide-Dial",
+		"title": "Kulanewa Suudme Lapis-Glazed Tide & Clearing Pylon",
+		"lore": "Octagonal Babylonian lapis-and-turquoise glazed brick beacon banded in paktong collars with an ampala-kiri estuary tide-dial.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -305,8 +830,13 @@ static func ensure_prototypes_loaded() -> void:
 			if ch is Node3D:
 				scene_root.remove_child(ch)
 				var proto := ch as Node3D
-				_convert_colliders_in_place(proto, String(proto.name))
-				_glb_root_cache[String(proto.name)] = proto
+				var rname := String(proto.name)
+				_convert_colliders_in_place(proto, rname)
+				if _glb_root_cache.has(rname):
+					var prev: Node = _glb_root_cache[rname]
+					if is_instance_valid(prev):
+						prev.free()
+				_glb_root_cache[rname] = proto
 		scene_root.free()
 
 
@@ -396,18 +926,132 @@ static func instantiate_setpiece(root_name: String) -> Node3D:
 	return inst
 
 
-# Resolves a `WFIX` (`wfix.gd`) fixture dictionary (`{kind, culture, role, shrineKey, ruin, ...}`) to the best 3D root name.
+# Resolves a `WFIX` (`wfix.gd`) fixture dictionary (`{id, kind, culture, role, shrineKey, ruin, ...}`) to the exact 3D root name.
 static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String:
-	var shrine_k := String(fix.get("shrineKey", ""))
+	var explicit_root := String(fix.get("root_name", fix.get("setpiece", "")))
+	if explicit_root != "" and SETPIECE_SPECS.has(explicit_root):
+		return explicit_root
+
+	var shrine_k := String(fix.get("shrineKey", "")).to_lower()
 	if shrine_k == "split_horn_shrine":
 		return "TwinsGodshearth_SplitHornAndSulfurSet"
-	var kind := String(fix.get("kind", ""))
+	if shrine_k == "four_tongue_board" or shrine_k == "water_board":
+		return "Catch_FourTongueWaterRationBoard"
+	if shrine_k == "sabil_birka" or shrine_k == "sabil":
+		return "Catch_DomedSabilAndBirka"
+	if shrine_k == "two_horns_gate" or shrine_k == "expat_factor":
+		return "Xanadu_ExpatFactorCompoundGate"
+	if shrine_k == "tally_vault":
+		return "Twins_HallOfTallyMarksVault"
+	if shrine_k == "runner_bird_shrine":
+		return "Coyote_RunnerBirdRoadfootShrine"
+	if shrine_k == "phoenix_ash_altar":
+		return "Coyote_PhoenixCliffAshAltar"
+	if shrine_k == "trickster_shun_ring":
+		return "Coyote_TrickstersHouseShunRing"
+
+	var fid := String(fix.get("id", fix.get("stop_id", fix.get("site_id", "")))).to_lower()
+	var kind := String(fix.get("kind", "")).to_lower()
 	var culture := String(fix.get("culture", "")).to_lower()
 	var role := String(fix.get("role", "")).to_lower()
 	var reg := region_id.to_lower()
 
+	# 1. Exact Catch, Bowl, Twins (Route A & Route B), East Abyss, and Coyote stop / site IDs
+	if fid != "":
+		if fid == "s2o8f4p123" or fid == "stair" or fid == "stair.bore":
+			return "Catch_StairTheodigaBorePortal"
+		if fid == "stair.guild" or fid == "stair.guildhouse":
+			return "Catch_StairTwoHornsGuildhouse"
+		if fid == "stair.divers" or fid == "stair.winch":
+			return "Stair_TheodigaBoreDiversWinchCamp"
+		if fid == "scatchkolli01" or fid == "kolli":
+			return "Catch_KolliSharedWellBoundary"
+		if fid == "scatcharfwai01" or fid == "arfwai":
+			return "Catch_ArfwaiRegWellAndSablah"
+		if fid == "scatchbitta01" or fid == "bitta":
+			return "Catch_BittaAlkaliSoapWorks"
+		if fid == "scatchlasso01" or fid == "lasso":
+			return "Catch_LassoFreightTransferYard"
+		if fid == "svhmyhf33w" or fid.contains("salt_al_ban") or fid.contains("salt-al-ban") or fid == "solta" or fid == "s0zgu7u6yb":
+			return "Catch_SaltAlBanEvaporitePans"
+		if fid == "sbabalhawa01" or fid == "godsgate.babalhawa" or fid.contains("babalhawa"):
+			return "Catch_BabAlHawaVentSanctuary"
+		if fid == "sttkxo9ndy" or fid.contains("white_gills") or fid.contains("white-gills") or fid.contains("gills"):
+			return "WhiteGills_MonkSaltcupApron"
+		if fid == "scyeauyek7" or fid == "parabola":
+			return "Catch_ParabolaMusteringApron"
+		if fid == "parabola.board" or fid == "parabola.highway":
+			return "Parabola_AncientHighwayWaterBoard"
+		if fid.contains("whitedragon"):
+			return "Catch_WhiteDragonYardangShelterSlot"
+		if fid.contains("yardang"):
+			return "Catch_YardangStormShelterAndWreck"
+		if fid.contains("ambush") or fid.contains("harpoon"):
+			return "Catch_StalkerAmbushWreckAndHarpoonLine"
+		if fid == "twins.sinter" or fid.contains("sinter-gate") or fid.contains("sinter_gate"):
+			return "Twins_SinterGateTollCompound"
+		if fid == "twins.kettle" or fid.contains("mud-kettle") or fid.contains("mud_kettle"):
+			return "Twins_MudKettleLaundryHollow"
+		if fid == "twins.brazier" or fid.contains("brazier"):
+			return "Twins_BrazierSplitHornSanctuary"
+		if fid == "twins.tarn" or fid.contains("brimstone"):
+			return "Twins_BrimstoneTarnSulfurStage"
+		if fid == "twins.lookout" or fid.contains("lookout"):
+			return "Twins_CatchLookoutSpringTerraces"
+		if fid == "twins.hall":
+			return "Twins_HallOfTallyMarksVault"
+		if fid == "twins.arch" or fid.contains("basalt_arch"):
+			return "Twins_NorthBasaltArchMouth"
+		if fid == "twins.cistern" or fid.contains("red_cistern") or fid.contains("red-cistern"):
+			return "Twins_RedCisternAmbushCourt"
+		if fid == "twins.choke" or fid.contains("choke"):
+			return "Twins_ChokeGaugeAndValePortal"
+		if fid == "twins.skylight" or fid.contains("skylight"):
+			return "Twins_SkylightBreakdownLadder"
+		if fid == "twins.threebreaths" or fid.contains("three_breaths") or fid.contains("three-breaths"):
+			return "Twins_ThreeBreathsWindbreakBothy"
+		if fid == "twins.needle" or fid.contains("needle"):
+			return "Twins_GuidesNeedleRimeSlot"
+		if fid == "twins.gallery" or fid.contains("rockfall"):
+			return "Twins_RockfallTimberGallery"
+		if fid == "twins.passing" or fid.contains("passing_bay"):
+			return "Twins_CliffCutPassingBay"
+		if fid == "rangers.last_cairn":
+			return "Frontier_RangersLastCairnAndSillStones"
+		if fid.begins_with("gate."):
+			return "StalkerGate_KeptWayhouseAndTank"
+		if fid.begins_with("tarn."):
+			return "Godsgate_FourTongueRimeShrine"
+
+	# 2. Canonical WFIX kinds & roles
 	if kind == "tube-hall":
 		return "Twins_HallOfTallyMarksCistern"
+	if role == "choke-gauge":
+		return "Twins_ChokeGaugeAndValePortal"
+	if role == "passing-bay":
+		return "Twins_CliffCutPassingBay"
+	if role == "rockfall-gallery":
+		return "Twins_RockfallTimberGallery"
+	if role == "karez" or role == "qanat-shafts":
+		return "Catch_KarezAirShaftLine"
+	if role == "plankway" or role == "corduroy":
+		return "Catch_SaltCrustTimberPlankway"
+	if role == "manzil":
+		return "Catch_WindBaffleManzilCourt"
+	if role == "sabil":
+		return "Catch_DomedSabilAndBirka"
+	if role == "porter-rest":
+		return "Verge_HairpinPorterRestShrine"
+	if role == "funicular-wreck":
+		return "Verge_RustedFunicularCarWreck"
+	if role == "balsa-mooring" or role == "mud-hearth":
+		return "ReedLake_PumaProwMooringAndMudHearth"
+	if role == "wayfountain" or role == "shadirvan":
+		return "Tabisti_TrencadisWayfountain"
+	if role == "seed-burn-pit":
+		return "Coyote_OutlandGateSeedBurnPit"
+	if role == "egg-cache":
+		return "Coyote_MarkedOstrichEggCache"
 	if role == "wind-harp":
 		return "SingingGjar_WindHarpPipes"
 	if role == "mani-wall":
@@ -425,6 +1069,51 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 	if bool(fix.get("ruin", false)) and (reg.contains("stalker") or reg.contains("catch")):
 		return "SEWall_CopperVeinFrozenStalker"
 
+	# 3. Cultural & regional routing (strictly zero cross-cultural fallback leaks!)
+	if culture.contains("beast") or reg.contains("beast") or reg.contains("mav") or reg.contains("girder"):
+		if kind == "toll-gate":
+			return "BR_ThreeClawSkullBoundaryPole"
+		if kind == "waystation-oasis":
+			return "BR_FlyerPerchAndSaltLickTrough"
+		if kind == "cairn":
+			return "BR_YuniOilLeaseWarningSign"
+		return "BR_DeepRootGlowFungusShrine" if role == "shrine" else "BR_LongcrawlerHitchingAndLogCrib"
+	if culture.contains("painted") or culture.contains("payntja") or reg.contains("painted") or reg.contains("danxia"):
+		if kind == "toll-gate":
+			return "PM_PukamaniTruceRingPoles"
+		if kind == "waystation-oasis":
+			return "PM_PitchTusSeepCistern"
+		if kind == "cairn":
+			return "PM_SwitchbackAmbushCairnAndDarts"
+		return "PM_WandjinaOverhangRockArtSlab" if role == "shrine" else "PM_OchreQuarryMortarAndCakes"
+	if culture.contains("korona") or culture.contains("silkhead") or reg.contains("korona") or reg.contains("silkhead") or reg.contains("hoar"):
+		if role == "hazard" or kind == "hazard":
+			return "Korona_ManEaterPitcher"
+		if kind == "toll-gate":
+			return "Korona_SilkSpanAnchorBollard"
+		if kind == "waystation-oasis":
+			return "Korona_ToadGuideReedLanding"
+		if kind == "cairn":
+			return "Korona_ManEaterBoneWarningStake"
+		return "Korona_SafePathHumCairn" if role == "shrine" else "Korona_BrokenStairImperialMilestone"
+	if culture.contains("coyote") or culture.contains("ham") or reg.contains("coyote") or reg.contains("outland"):
+		if kind == "toll-gate":
+			return "Coyote_OutlandGateSeedBurnPit"
+		if kind == "waystation-oasis":
+			return "Coyote_MarkedOstrichEggCache"
+		if kind == "cairn":
+			return "Coyote_TrickstersHouseShunRing"
+		if role == "altar" or kind == "altar":
+			return "Coyote_PhoenixCliffAshAltar"
+		return "Coyote_RunnerBirdRoadfootShrine" if role == "shrine" else "Coyote_HumContourMilestoneAndSeam"
+	if culture.contains("tabist") or culture.contains("ibis") or reg.contains("tabist") or reg.contains("east_abyss") or reg.contains("east-abyss") or reg.contains("ibisen"):
+		if role == "mooring" or reg.contains("reed_lake") or reg.contains("reed-lake"):
+			return "ReedLake_PumaProwMooringAndMudHearth"
+		return "Tabisti_TrencadisWayfountain" if kind == "waystation-oasis" else "EastAbyss_EvaporiteTifinaghMilestone"
+	if (reg.contains("reed_lake") or reg.contains("reed-lake")) and not culture.contains("lizard"):
+		return "ReedLake_PumaProwMooringAndMudHearth"
+	if reg.contains("verge") and (role.contains("porter") or kind == "cairn"):
+		return "Verge_HairpinPorterRestShrine"
 	if culture.contains("lizard") or reg.contains("reed") or reg.contains("rift"):
 		return "Liz_LeySlotShrineMonolith" if kind == "cairn" else "Liz_CoilWayhaltAndHaulSledge"
 	if culture.contains("dalab"):
@@ -433,12 +1122,52 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		return "Fell_HighwayChokePicketBarricade" if kind == "toll-gate" else "Fell_KradzHiddenShaftWaymark"
 	if culture.contains("kimr"):
 		return "Kimr_CausewayHawrogSkullPole" if kind == "toll-gate" else "Kimr_TwoSnoutTabooWarningCairn"
-	if culture.contains("ardent") or culture.contains("clan"):
+	if culture.contains("ardent") or culture.contains("clan") or reg.contains("ardent") or reg.contains("nhighlands"):
 		return "Vaktberg_ScreamerAbatisAndHorn" if kind == "toll-gate" else "FreeClans_NineClanBoundaryPillar"
-	if culture.contains("jimjam"):
+	if culture.contains("jimjam") or reg.contains("jimjam") or reg.contains("skywatch"):
 		return "Jimjam_HanduBoundaryAndVeilGnomon"
-	if culture.contains("dasri") or reg.contains("catch") or reg.contains("twins"):
-		return "Catch_BittaAshBoilingHearth" if kind == "waystation-oasis" else "TwinsGodshearth_SplitHornAndSulfurSet"
+	if culture.contains("dilihan") or reg.contains("dilihan") or reg.contains("cut") or reg.contains("iziz"):
+		return "Cut_HyperbambooCampSet" if kind == "waystation-oasis" else "PortVisas_BreachedCraneAndListeningHorn"
+	if reg.contains("twins"):
+		if kind == "toll-gate":
+			return "Twins_SinterGateTollCompound"
+		if kind == "waystation-oasis":
+			return "Twins_BrazierSplitHornSanctuary"
+		if kind == "cairn":
+			return "Twins_GuidesNeedleRimeSlot"
+		return "Twins_ThreeBreathsWindbreakBothy"
+	if culture.contains("dasri") or reg.contains("catch") or reg.contains("bowl") or reg.contains("sedesert"):
+		if kind == "toll-gate":
+			return "Catch_FourTongueWaterRationBoard"
+		if kind == "waystation-oasis":
+			return "Catch_DomedSabilAndBirka"
+		if kind == "cairn":
+			return "TwinsGodshearth_SplitHornAndSulfurSet"
+		return "Catch_WindBaffleManzilCourt"
+	if culture.contains("compass") or reg.contains("compass"):
+		return "Compass_NoIronThirdStoneStele" if kind == "toll-gate" else "Compass_BronzePlugFeatherSplitTor"
+	if culture.contains("qiblai") or reg.contains("qiblai"):
+		return "Qiblai_AlphGhatHoneyMilkShrine" if kind == "waystation-oasis" else "Qiblai_KoraPrayerWheelChorten"
+	if culture.contains("geomancer") or culture.contains("locus") or reg.contains("locus") or reg.contains("siphon") or reg.contains("loom"):
+		return "Locus_PipelineExpansionLoopAndGauge" if kind == "waystation-oasis" else "Locus_WildcatLeaseBoundaryObelisk"
+	if culture.contains("yuni") or reg.contains("yuni") or reg.contains("verge"):
+		return "Yuni_QanatMotherWellAndWindcatcher" if kind == "waystation-oasis" else "Yuni_GateStencilMilestoneAndArcPost"
+	if culture.contains("andaru") or reg.contains("andaru") or reg.contains("throne"):
+		return "Andaru_GasGiantFumeShrine"
+	if culture.contains("ashnomad") or culture.contains("ash_nomad") or culture.contains("ash-nomad") or reg.contains("ash-nomad") or reg.contains("ash_nomad"):
+		return "AshNomad_ChitinAshScreenCamp" if kind == "waystation-oasis" else "AshNomad_NazcaBeetleWayCairn"
+	if culture.contains("dzagh") or culture.contains("vardzi") or reg.contains("dzagh") or reg.contains("vardzi"):
+		if kind == "waystation-oasis" or role == "spring":
+			return "Dzagh_AblaqNephriteCrossSpring"
+		if role == "ropeway" or kind == "toll-gate":
+			return "Dzagh_KoshkiRopewayPost"
+		return "Dzagh_SkyBridgeDuelStela"
+	if culture.contains("kulanewa") or culture.contains("kuruneva") or reg.contains("kulanewa") or reg.contains("kuruneva"):
+		if role == "tide" or kind == "beacon":
+			return "Kulanewa_SuudmeGlazedTidePylon"
+		if kind == "shrine" or role == "bell":
+			return "Kulanewa_IkkiUncrownedBellPost"
+		return "Kulanewa_KarumAmpalaBoundaryStone"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -549,8 +1278,42 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 			pool = ["Dalab_FieldPromptSteleAndGodPost", "Dalab_RoadsideTollTrilithon", "Liz_CoilWayhaltAndHaulSledge"]
 		elif rlow.contains("fell") or rlow.contains("kimr") or rlow.contains("blakhed"):
 			pool = ["Fell_HighwayChokePicketBarricade", "Fell_KradzHiddenShaftWaymark", "Kimr_CausewayHawrogSkullPole"]
+		elif rlow.contains("compass"):
+			pool = ["Compass_NoIronThirdStoneStele", "Compass_BronzePlugFeatherSplitTor"]
+		elif rlow.contains("qiblai"):
+			pool = ["Qiblai_KoraPrayerWheelChorten", "Qiblai_AlphGhatHoneyMilkShrine"]
+		elif rlow.contains("locus") or rlow.contains("geomancer") or rlow.contains("siphon") or rlow.contains("loom"):
+			pool = ["Locus_PipelineExpansionLoopAndGauge", "Locus_WildcatLeaseBoundaryObelisk", "LoomChasms_SpinnerCordAnchorBollard", "SiphonPits_FumaroleSulfurCondenser"]
+		elif rlow.contains("verge"):
+			pool = ["Verge_HairpinPorterRestShrine", "Verge_RustedFunicularCarWreck", "Yuni_GateStencilMilestoneAndArcPost"]
+		elif rlow.contains("yuni"):
+			pool = ["Yuni_GateStencilMilestoneAndArcPost", "Yuni_QanatMotherWellAndWindcatcher", "SiphonPits_FumaroleSulfurCondenser"]
+		elif rlow.contains("tabist") or rlow.contains("east_abyss") or rlow.contains("east-abyss") or rlow.contains("ibisen"):
+			pool = ["EastAbyss_EvaporiteTifinaghMilestone", "Tabisti_TrencadisWayfountain", "ReedLake_PumaProwMooringAndMudHearth", "Verge_HairpinPorterRestShrine"]
+		elif rlow.contains("reed_lake") or rlow.contains("reed-lake"):
+			pool = ["ReedLake_PumaProwMooringAndMudHearth", "EastAbyss_EvaporiteTifinaghMilestone"]
+		elif rlow.contains("coyote") or rlow.contains("outland"):
+			pool = ["Coyote_HumContourMilestoneAndSeam", "Coyote_RunnerBirdRoadfootShrine", "Coyote_MarkedOstrichEggCache", "Coyote_TrickstersHouseShunRing", "Coyote_OutlandGateSeedBurnPit"]
+		elif rlow.contains("twins"):
+			pool = ["Twins_SinterGateTollCompound", "Twins_BrazierSplitHornSanctuary", "Twins_ThreeBreathsWindbreakBothy", "Twins_GuidesNeedleRimeSlot", "Twins_CliffCutPassingBay"]
+		elif rlow.contains("catch") or rlow.contains("bowl") or rlow.contains("dasri") or rlow.contains("sedesert"):
+			pool = ["Catch_DomedSabilAndBirka", "Catch_FourTongueWaterRationBoard", "Catch_WindBaffleManzilCourt", "Catch_KarezAirShaftLine", "Catch_SaltCrustTimberPlankway", "TwinsGodshearth_SplitHornAndSulfurSet"]
+		elif rlow.contains("stalker"):
+			pool = ["StalkerGate_KeptWayhouseAndTank", "Frontier_RangersLastCairnAndSillStones", "Godsgate_FourTongueRimeShrine"]
+		elif rlow.contains("jimjam") or rlow.contains("skywatch"):
+			pool = ["Jimjam_HanduBoundaryAndVeilGnomon"]
+		elif rlow.contains("ardent") or rlow.contains("clan") or rlow.contains("nhighlands"):
+			pool = ["FreeClans_NineClanBoundaryPillar", "Ardent_TolboothDuelingRing", "Vaktberg_ScreamerAbatisAndHorn"]
+		elif rlow.contains("dilihan") or rlow.contains("cut") or rlow.contains("iziz"):
+			pool = ["Cut_HyperbambooCampSet", "PortVisas_BreachedCraneAndListeningHorn"]
+		elif rlow.contains("andaru") or rlow.contains("ash"):
+			pool = ["AshNomad_NazcaBeetleWayCairn", "AshNomad_ChitinAshScreenCamp", "Andaru_GasGiantFumeShrine"]
+		elif rlow.contains("dzagh") or rlow.contains("vardzi"):
+			pool = ["Dzagh_SkyBridgeDuelStela", "Dzagh_AblaqNephriteCrossSpring", "Dzagh_KoshkiRopewayPost"]
+		elif rlow.contains("kulanewa") or rlow.contains("kuruneva"):
+			pool = ["Kulanewa_KarumAmpalaBoundaryStone", "Kulanewa_IkkiUncrownedBellPost", "Kulanewa_SuudmeGlazedTidePylon"]
 		else:
-			pool = ["Jimjam_HanduBoundaryAndVeilGnomon", "FreeClans_NineClanBoundaryPillar", "Godsgate_FourTongueRimeShrine"]
+			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]
 
 		var r_idx := 0
 		for rd_v in roads:
