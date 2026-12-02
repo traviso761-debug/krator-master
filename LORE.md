@@ -185,7 +185,7 @@ The Ancients were the original civilization that colonized Krator, with roots, h
   - The Salvagers' guilds (of the Republic, Iziz and more) strip them.
   - The Screamers feed captives to one, that warps them into more Screamers.
   - The abyssal people recycle them "with pride and colour, not as squalor".
-  - The **Hill Talei (Ausari)** revere the Megaliths scattered through their upland and maintain a permanent keeper presence at the handful of most-intact ones near Airuna; they paint their drystone houses in linear pre-Indo-European spiral and circuit patterns copied from the Megaliths' inlays.
+  - The **Hill Talei (Ausari)** revere the Megaliths scattered through their upland and maintain a permanent keeper presence at the handful of most-intact ones near Airuna; they lime-whitewash their drystone houses and hand-paint them with asymmetric pre-Indo-European spirals and circuit motifs copied from the Megaliths' inlays.
 1. **Electric light is power.** It is not entirely rare, but precious, tenuous, and jealously guarded.
   - Iziz: military, rich and civic buildings only, from hilltop generators.
   - Yuni and Locus: The only fully electrified cities in the world.

@@ -1,19 +1,21 @@
-// Hill Talei painted stone masonry (pre-Indo-European & Megalith-inspired linear patterns over world-metre drystone PBR).
+// Hill Talei whitewashed drystone with asymmetric hand-painted pre-Indo-European & Megalith-inspired linear murals.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rough_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D pattern_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray mural_array : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float mural_layers = 8.0;
 
 uniform vec2 tile_m = vec2(2.0, 2.0);
-uniform vec2 pattern_tile_m = vec2(5.4, 4.8);
+uniform vec2 pattern_tile_m = vec2(5.6, 5.4);
+uniform vec3 wash_col = vec3(0.85, 0.82, 0.76);
 uniform vec3 stone_tint = vec3(0.76, 0.74, 0.72);
-uniform vec3 paint_col = vec3(0.05, 0.68, 0.60);
-uniform float paint_strength = 1.0;
-uniform float normal_scale = 1.0;
-uniform float macro_var = 0.10;
+uniform vec3 paint_col = vec3(0.03, 0.30, 0.28);
+uniform float paint_strength = 0.96;
+uniform float normal_scale = 0.55;
+uniform float macro_var = 0.08;
 
 varying vec3 v_pm;
 varying vec3 v_ln;
@@ -31,6 +33,16 @@ float vnoise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
 	           mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+vec2 sample_mural(vec2 puv, vec2 region_seed) {
+	vec2 tid = floor(puv);
+	float layer = floor(hash21(tid + region_seed) * max(mural_layers, 1.0));
+	layer = clamp(layer, 0.0, max(mural_layers - 1.0, 0.0));
+	float flip = step(0.5, hash21(tid + region_seed + vec2(17.3, 9.1)));
+	vec2 fuv = fract(puv);
+	fuv.x = mix(fuv.x, 1.0 - fuv.x, flip);
+	return textureGrad(mural_array, vec3(fuv, layer), dFdx(puv), dFdy(puv)).rg;
 }
 
 void vertex() {
@@ -61,29 +73,37 @@ void fragment() {
 	          + texture(rough_tex, uv_y).r * bw.y
 	          + texture(rough_tex, uv_z).r * bw.z;
 
-	// Triplanar paint lines along vertical masonry faces
+	// Warm lime-whitewash over coursed rubble masonry (subtler mortar shadow + lime trowel mottle)
+	float dlum = dot(stone, vec3(0.299, 0.587, 0.114));
+	float mottle = 0.94 + 0.10 * vnoise(v_wp.xz * 0.65 + vec2(v_wp.y * 0.55));
+	float mac = 1.0 + (vnoise(v_wp.xz * 0.22 + vec2(v_wp.y * 0.19)) - 0.5) * (macro_var * 2.0);
+	float crevice = smoothstep(0.06, 0.24, dlum);
+	vec3 plaster = wash_col * mix(0.84, 1.04, smoothstep(0.06, 0.78, dlum)) * mottle * mac;
+	plaster = mix(stone * 1.15, plaster, mix(0.55, 0.98, crevice));
+
+	// Per-bay randomized asymmetric mural layer along vertical walls
 	vec2 pt_inv = 1.0 / max(pattern_tile_m, vec2(0.1));
-	vec2 puv_x = vec2(v_wp.z + v_ioff.x * 0.5, -v_wp.y) * pt_inv;
-	vec2 puv_z = vec2(v_wp.x + v_ioff.y * 0.5, -v_wp.y) * pt_inv;
+	vec2 puv_x = vec2(v_wp.z + v_ioff.x * 0.35, -v_wp.y) * pt_inv;
+	vec2 puv_z = vec2(v_wp.x + v_ioff.y * 0.35, -v_wp.y) * pt_inv;
 	vec3 wwn = abs(normalize(v_wn));
 	float px_w = wwn.x / max(wwn.x + wwn.z, 1e-4);
 	float pz_w = wwn.z / max(wwn.x + wwn.z, 1e-4);
-	vec2 pat = texture(pattern_tex, puv_x).rg * px_w + texture(pattern_tex, puv_z).rg * pz_w;
-	float p_mask = smoothstep(0.24, 0.62, pat.r);
-	float halo_m = smoothstep(0.15, 0.68, pat.g);
+	vec2 rseed = floor(v_wp.xz / 28.0);
+	vec2 pat = sample_mural(puv_x, rseed + vec2(3.1, 7.7)) * px_w
+	         + sample_mural(puv_z, rseed + vec2(11.3, 2.9)) * pz_w;
 
+	float p_mask = smoothstep(0.18, 0.58, pat.r);
+	float halo_m = smoothstep(0.12, 0.70, pat.g);
 	float wall_only = 1.0 - smoothstep(0.35, 0.65, wwn.y);
-	float stone_lum = dot(stone, vec3(0.299, 0.587, 0.114));
-	float mortar_break = smoothstep(0.02, 0.10, stone_lum);
-	float weather = mix(0.92, 1.0, vnoise(v_wp.xz * 0.45 + vec2(v_wp.y * 0.35)));
-	float ink = clamp(p_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.98);
+	float mortar_break = smoothstep(0.02, 0.11, dlum);
+	float weather = mix(0.88, 1.0, vnoise(v_wp.xz * 0.50 + vec2(v_wp.y * 0.40)));
+	float ink = clamp(p_mask * wall_only * mortar_break * weather * paint_strength, 0.0, 0.96);
 
-	float mac = 1.0 + (vnoise(v_wp.xz * 0.22 + vec2(v_wp.y * 0.19)) - 0.5) * (macro_var * 2.0);
-	vec3 base_stone = stone * mac * mix(1.0, 0.74, halo_m * wall_only);
-	ALBEDO = mix(base_stone, paint_col * mix(0.92, 1.10, stone_lum), ink);
+	vec3 soft_wash = mix(plaster, mix(plaster, paint_col, 0.18), halo_m * wall_only * 0.45);
+	ALBEDO = mix(soft_wash, paint_col * mix(0.86, 1.08, dlum), ink);
 	METALLIC = 0.0;
-	SPECULAR = 0.40;
-	ROUGHNESS = clamp(mix(rgh + 0.08, 0.86, ink * 0.6), 0.10, 0.98);
+	SPECULAR = 0.35;
+	ROUGHNESS = clamp(mix(0.88, 0.78, ink) + (rgh - 0.5) * 0.12, 0.12, 0.98);
 
 	vec2 nx = (texture(normal_tex, uv_x).rg * 2.0 - 1.0) * normal_scale;
 	vec2 ny = (texture(normal_tex, uv_y).rg * 2.0 - 1.0) * normal_scale;
@@ -92,5 +112,5 @@ void fragment() {
 	            + vec3(ny.x, 0.0, ny.y) * bw.y
 	            + vec3(nz.x * sign(ln.z), -nz.y, 0.0) * bw.z;
 	mat3 m_rot = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
-	NORMAL = normalize(NORMAL + (mat3(VIEW_MATRIX) * m_rot * dp_loc) * 0.55);
+	NORMAL = normalize(NORMAL + (mat3(VIEW_MATRIX) * m_rot * dp_loc) * 0.42);
 }

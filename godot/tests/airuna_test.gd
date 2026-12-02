@@ -114,6 +114,10 @@ func _check_town() -> void:
 		tmats.has("mega_slit_cyan") and tmats.has("mega_slit_ruined_cyan") and tmats.has("mega_slit_lunar"))
 	var mg_c: Variant = tmats.get("mega_glow_cyan")
 	var ms_c: Variant = tmats.get("mega_slit_cyan")
+	var dt_m: ShaderMaterial = tmats.get("drystone_teal") as ShaderMaterial
+	var ma: Variant = dt_m.get_shader_parameter("mural_array") if dt_m != null else null
+	ok("Hill Talei procedural mural Texture2DArray built (layers=%d)" % [ma.get_layers() if ma is Texture2DArray else -1],
+		ma is Texture2DArray and (ma as Texture2DArray).get_layers() == 8)
 	var lunar_p := KMegalith.update_lunar_phase(tmats, scene.get("sky"))
 	var mg_l: ShaderMaterial = tmats.get("mega_lunar_cyan") as ShaderMaterial
 	ok("Megalith flickering & lunar shader uniforms wired (lunar_phase=%.3f)" % lunar_p,

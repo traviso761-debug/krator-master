@@ -65,15 +65,15 @@ hut on the heights), and its heir is the one who keeps the flock.
   banquets, dancers and the house's history; the house's lintel-name is cut over the door. **Warrior stelae** (the Tartessian
   and SW Iberian slabs: a warrior, his shield, his spear, his mirror and comb) mark boundaries and the graves of the fallen.
 - **Stone circles** (*Estunerrina*, "the stone ring"; the Basque *harrespil*) and dolmens on the passes are older than the houses: the shepherds' and the dead's.
-- **The Megaliths**: ancient monumental mixed metal-stone structures scattered spottily across Krator, concentrated more densely on the Hill Talei upland than almost anywhere else. No two sets are alike: they stand alone, as identical twins or triplets, or very rarely (in Hill Talei country and one or two other places across Krator, including the half-excavated vault under Tiguantin Viejo) as a monumental stone circle. Most stand inert (many shattered or toppled across the countryside), while active ones flicker on irregular cycles — waxing, waning, and going completely dead for long stretches, especially in ruined countryside stones (while a singleton in the highlands near Silkhead and a stone circle near an unbuilt Tiguantin village track the phases of the moon); the Ausari revere them as sacred relics of the elder world, maintain a permanent keeper presence only at the most intact handful near Airuna, and copy the Megaliths' spiraling metal-inlay lines onto the painted stonework of their own houses.
+- **The Megaliths**: ancient monumental mixed metal-stone structures scattered spottily across Krator, concentrated more densely on the Hill Talei upland than almost anywhere else. No two sets are alike: they stand alone, as identical twins or triplets, or very rarely (in Hill Talei country and one or two other places across Krator, including the half-excavated vault under Tiguantin Viejo) as a monumental stone circle. Most stand inert (many shattered or toppled across the countryside), while active ones flicker on irregular cycles — waxing, waning, and going completely dead for long stretches, especially in ruined countryside stones (while a singleton in the highlands near Silkhead and a stone circle near an unbuilt Tiguantin village track the phases of the moon); the Ausari revere them as sacred relics of the elder world, maintain a permanent keeper presence only at the most intact handful near Airuna, and copy the Megaliths' spiraling metal-inlay lines as asymmetric hand-painted murals across their lime-whitewashed walls.
 
 ## 4. The look
 
 **Architecture.**
 - *The house* (Basque *baserri* in drystone): a broad two-storey block under one long low gable (stone slab or thatch), byre and
   forge-store below, family above, the carved lintel with the house-name and sun-disc; a stone bench by the door; the house's
-  walled garden and threshing floor. The drystone walls are painted with bold linear pre-Indo-European spirals, stepped meanders,
-  and Hylian/Zonai-like circuit borders (verdigris teal, terracotta red, ochre gold, chalk cream) inspired by the Megaliths.
+  walled garden and threshing floor. The drystone walls are lime-whitewashed and hand-painted with bold asymmetric linear
+  pre-Indo-European spirals, sweeping wave-meanders, and Hylian/Zonai-like circuit borders (oxidized teal, oxblood red, sienna ochre, slate ink) inspired by the Megaliths.
 - *The tower-steading* (Sardinian *nuraghe*, pre-Indo-European): a truncated cone of cyclopean drystone, corbel-vaulted inside,
   on the crest's spurs, guarding the iron works and the passes; the oldest are ruins the houses quarry.
 - *The town*: stone houses packed along terraced lanes up the valley side, the sanctuary and council hall on a spur over them,

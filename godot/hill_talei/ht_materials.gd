@@ -19,10 +19,10 @@ var mats := {}
 
 const PAINT := {"timber_red": Vector3(0.36, 0.085, 0.035), "timber_black": Vector3(0.04, 0.035, 0.03), "timber_cream": Vector3(0.62, 0.52, 0.36)}
 const STONE_PAINTS := {
-	"drystone_teal": [Vector3(0.05, 0.68, 0.60), Vector3(0.76, 0.74, 0.72), Color(0.06, 0.72, 0.64), Color(0.32, 0.31, 0.29)],
-	"drystone_red": [Vector3(0.74, 0.11, 0.04), Vector3(0.80, 0.77, 0.74), Color(0.78, 0.13, 0.045), Color(0.34, 0.32, 0.30)],
-	"drystone_ochre": [Vector3(0.84, 0.56, 0.08), Vector3(0.74, 0.72, 0.68), Color(0.86, 0.58, 0.09), Color(0.30, 0.29, 0.27)],
-	"drystone_cream": [Vector3(0.95, 0.91, 0.80), Vector3(0.56, 0.54, 0.52), Color(0.95, 0.91, 0.80), Color(0.24, 0.23, 0.22)],
+	"drystone_teal": [Vector3(0.018, 0.27, 0.25), Vector3(0.84, 0.81, 0.75), Color(0.025, 0.30, 0.28), Color(0.84, 0.81, 0.75)],
+	"drystone_red": [Vector3(0.44, 0.045, 0.022), Vector3(0.86, 0.82, 0.76), Color(0.48, 0.055, 0.028), Color(0.86, 0.82, 0.76)],
+	"drystone_ochre": [Vector3(0.50, 0.24, 0.025), Vector3(0.85, 0.81, 0.74), Color(0.54, 0.26, 0.032), Color(0.85, 0.81, 0.74)],
+	"drystone_cream": [Vector3(0.05, 0.075, 0.11), Vector3(0.88, 0.86, 0.81), Color(0.07, 0.095, 0.13), Color(0.88, 0.86, 0.81)],
 }
 
 
@@ -64,7 +64,7 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 	var alb: Texture2D = KratorKmat._tex(alb_p, sw.tex_cache) if FileAccess.file_exists(alb_p) else null
 	var nrm: Texture2D = KratorKmat._tex(nrm_p, sw.tex_cache) if FileAccess.file_exists(nrm_p) else null
 	var rgh: Texture2D = KratorKmat._tex(rgh_p, sw.tex_cache) if FileAccess.file_exists(rgh_p) else null
-	var pat := HtPatterns.wall_tracery_tex()
+	var murals := HtPatterns.mural_array_tex(8)
 	for k: String in STONE_PAINTS.keys():
 		var spec: Array = STONE_PAINTS[k]
 		var sm := ShaderMaterial.new()
@@ -75,9 +75,10 @@ func _add_painted_stone(dir: String, fams: Dictionary) -> void:
 			sm.set_shader_parameter("normal_tex", nrm)
 		if rgh != null:
 			sm.set_shader_parameter("rough_tex", rgh)
-		sm.set_shader_parameter("pattern_tex", pat)
+		sm.set_shader_parameter("mural_array", murals)
+		sm.set_shader_parameter("mural_layers", 8.0)
 		sm.set_shader_parameter("paint_col", spec[0])
-		sm.set_shader_parameter("stone_tint", spec[1])
+		sm.set_shader_parameter("wash_col", spec[1])
 		mats[k] = sm
 
 		var fk := k.replace("drystone_", "frieze_")
