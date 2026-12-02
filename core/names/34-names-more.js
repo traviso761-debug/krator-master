@@ -28,7 +28,7 @@ KNAMES.def({ id: 'orders', tongue: 'Xanadui (the colour Orders)', peoples: ['xan
 
 /* ---------- The Lizardmen: one name per mind, kept across its bodies ----------
    The name is a thought-sign, never spoken; a label renders its gloss in the viewer's tongue (English here). The caste is a time of day
-   (the owner, 2026-11-30); the sim counts the bodies, and a rebirth only raises the count. */
+   ; the sim counts the bodies, and a rebirth only raises the count. */
 KNAMES.def({ id: 'lizardmen', tongue: 'thought-signs (rendered)', peoples: ['lizardmen'], gendered: false,
   lists: {
     sign: [['Still-Water', 'a thought-sign'], ['Coiled-Root', 'a thought-sign'], ['Slow-Ember', 'a thought-sign'], ['Inward-Spiral', 'a thought-sign, as their script reads'],
@@ -45,14 +45,14 @@ KNAMES.def({ id: 'screamers', tongue: '(no speech)', peoples: ['screamers'], gen
   lists: {
     old: [['Gualtar Ismita', 'the captive\'s old name (Izani), which others still use'], ['Ḥarī ṣan Awin', 'the old name (Dasrī)'], ['Uan Eeron', 'the old name (Tungang)'],
       ['Kassandra', 'the old name (Yonni)'], ['Pitr Valtrsn', 'the old name (Republic)'], ['Ix Mēri', 'the old name (Jimjam)']],
-    brood: [['of the Howl-Culm brood', 'a brood (canon)'], ['of the Rust-Skull brood', 'a brood (canon)'], ['of the Scald-Mist brood', 'a brood (canon)']]
+    brood: [['of the Howl-Culm brood', 'a brood'], ['of the Rust-Skull brood', 'a brood'], ['of the Scald-Mist brood', 'a brood']]
   },
   patterns: [{ w: 1, p: 'old brood', note: "the captive's old name, which others still use, and the brood that took them" }] });
 KNAMES.def({ id: 'hushkin', tongue: 'Handspeak (sign names, glossed)', peoples: ['hush_kin'], gendered: false,
   lists: {
     sign: [['Taps-Twice', 'a sign name: two taps of the fingers'], ['Thumb-Over-Heart', 'a sign name'], ['Bell-Under-Hand', 'a sign name: the 440 bell'],
       ['Two-Rising', 'a sign name: two fingers lifted'], ['Quiet-Palm', 'a sign name'], ['Fist-Opens', 'a sign name'], ['Brushes-Brow', 'a sign name']],
-    ex: [['(Sutiru-Kuran)', 'the Still-Clan: what the Utari-Kuran call them (canon)']]
+    ex: [['(Sutiru-Kuran)', 'the Still-Clan: what the Utari-Kuran call them']]
   },
   patterns: [{ w: 3, p: 'sign', note: 'a sign name, glossed in the viewer\'s tongue' }, { w: 1, p: 'sign ex' }] });
 KNAMES.def({ id: 'sasquatch', tongue: "(no speech: the neighbours' names)", peoples: ['sasquatch'], gendered: false,
@@ -62,30 +62,30 @@ KNAMES.def({ id: 'sasquatch', tongue: "(no speech: the neighbours' names)", peop
   },
   patterns: [{ w: 1, p: 'by', note: 'what the neighbours call it' }] });
 
-/* ---------- Thin, flagged: tongues not yet written (the owner, 2026-11-30: name them from a few rules now, redo them later) ---------- */
+/* ---------- Thin, flagged: tongues not yet written  ---------- */
 /* Drum and Torus, the Vinvolk and the Rinkvolk: proposed from the two canon names (wind > vin, ring > rink, folk > volk): w, f > v; a final
    voiced consonant unvoiced (ng > nk, d > t); th > d. German-shaped. */
-KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk (THIN)', peoples: ['voth_arcologies'], givenSlot: 'given',
+KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk', peoples: ['voth_arcologies'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('drumtorus', 'given', [['Valter', 'Walter (w > v)', 'm'], ['Vredrik', 'Frederick (f > v)', 'm'], ['Edvart', 'Edward (final d > t)', 'm'], ['Robbert', 'Robert', 'm'], ['Hennrik', 'Henry', 'm'],
       ['Margret', 'Margaret', 'f'], ['Gert', 'Gertrude, the final d unvoiced', 'f'], ['Vreda', 'Freda', 'f'], ['Hilda', 'Hilda', 'f'], ['Vendi', 'Wendy', 'f']]),
-    house: [['Rinkmann', 'ring-man: a house of the Torus'], ['Tendermann', 'tender-man: a house of the Tenders (canon niche)'], ['Vintmann', 'wind-man'], ['Dekmann', 'deck-man: a house of the Drum']],
-    volk: [['of the Vinvolk', 'of Drum (canon)'], ['of the Rinkvolk', 'of Torus (canon)']]
+    house: [['Rinkmann', 'ring-man: a house of the Torus'], ['Tendermann', 'tender-man: the house that keeps the Tenders niche'], ['Vintmann', 'wind-man'], ['Dekmann', 'deck-man: a house of the Drum']],
+    volk: [['of the Vinvolk', 'of Drum'], ['of the Rinkvolk', 'of Torus']]
   },
   patterns: [{ w: 1, p: 'given house volk', note: 'given name, house, and the people (thin rules)' }] });
 /* Tiguantin (the Guari highlanders): proposed Quechua-shaped: b d g > p t k; e, o > i, u; f > p; v > w; th > t; clusters broken */
-KNAMES.def({ id: 'tiguantin', tongue: 'Tiguantin (THIN)', peoples: ['tiguantin'], givenSlot: 'given',
+KNAMES.def({ id: 'tiguantin', tongue: 'Tiguantin', peoples: ['tiguantin'], givenSlot: 'given',
   lists: {
     given: KNAMES.gen('tiguantin', 'given', [['Pitir', 'Peter (e > i)', 'm'], ['Rupirtu', 'Robert (b > p, o > u)', 'm'], ['Tawit', 'David (d > t, v > w)', 'm'], ['Inri', 'Henry', 'm'], ['Pirank', 'Frank (f > p, fr- broken)', 'm'],
       ['Mari', 'Mary', 'f'], ['Rusa', 'Rose (o > u)', 'f'], ['Kilara', 'Clara (cl- broken)', 'f'], ['Puli', 'Polly', 'f'], ['Kiti', 'Kate', 'f']]),
-    place: [['of Qoripata', 'a highland place (proposal)'], ['of Umapampa', 'a highland place (proposal)'], ['of Kallpamarca', 'a highland place (proposal)'], ['of Chakipunku', 'a highland place (proposal)']]
+    place: [['of Qoripata', 'a highland place'], ['of Umapampa', 'a highland place'], ['of Kallpamarca', 'a highland place'], ['of Chakipunku', 'a highland place']]
   },
   patterns: [{ w: 1, p: 'given place', note: 'given name and the home (thin rules)' }] });
 /* The Timpar-Kuran (the Veiled Mountains): Hayrant's chain with the mountain ejective k', and the crest titles their houses feud over */
-KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran (THIN)', peoples: ['timpar_kuran'], gendered: false,
+KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran', peoples: ['timpar_kuran'], gendered: false,
   lists: {
-    word: KNAMES.gen('timpar', 'word', [['Sutar', 'star'], ['Hay', 'high'], ['Timpar', 'timber'], ["K'anopi", 'canopy (canon, the mountain k\')'], ["K'orut", 'gold'], ['Terenca', 'stranger'], ['Sip', 'ship'], ['Repen', 'raven']]),
-    house: [["of the Timpar-K'uran", 'the timber-clans (canon)'], ["of Sida-K'uran", 'the cedar clan'], ["of Repen-K'uran", 'the raven clan']],
+    word: KNAMES.gen('timpar', 'word', [['Sutar', 'star'], ['Hay', 'high'], ['Timpar', 'timber'], ["K'anopi", 'canopy (the mountain k\')'], ["K'orut", 'gold'], ['Terenca', 'stranger'], ['Sip', 'ship'], ['Repen', 'raven']]),
+    house: [["of the Timpar-K'uran", 'the timber-clans'], ["of Sida-K'uran", 'the cedar clan'], ["of Repen-K'uran", 'the raven clan']],
     crest: [["holder of the Repen-K'urest", 'the Raven Crest (crest > k\'urest, the cluster broken)'], ["holder of the Pea-K'urest", 'the Bear Crest (b > p)'],
       ["holder of the Hueru-K'urest", 'the Whale Crest'], ["holder of the Urup-K'urest", 'the Wolf Crest']]
   },
@@ -93,12 +93,12 @@ KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran (THIN)', peoples: ['timpar_kura
     { w: 1, rank: 'noble', p: 'word house crest', note: 'a house head: the crest title the houses feud over' }] });
 /* The Nazari (Nazar is a ruin; its people are slaves, escapees and freedmen): Old Nazari as the Shumari page's cognate table has it,
    emphatics, th > š, f v > p b, a final -u */
-KNAMES.def({ id: 'nazari', tongue: 'Old Nazari (THIN)', peoples: ['captives_and_arena'], givenSlot: 'given',
+KNAMES.def({ id: 'nazari', tongue: 'Old Nazari', peoples: ['captives_and_arena'], givenSlot: 'given',
   typed: { 'ṣ': 's', 'ṭ': 't', 'š': 'sh' },
   lists: {
     given: KNAMES.gen('nazari', 'given', [['Pīṭaru', 'Peter', 'm'], ['Rubartu', 'Robert', 'm'], ['Dābidu', 'David (v > b, + u)', 'm'], ['Ṭūmasu', 'Thomas', 'm'],
       ['Ṣāra', 'Sarah', 'f'], ['Ṣūsanu', 'Susan', 'f'], ['Rūšu', 'Ruth (th > š)', 'f'], ['Kēṭu', 'Kate', 'f']]),
-    naz: [['Nazāru', 'a Nazari (canon)']]
+    naz: [['Nazāru', 'a Nazari']]
   },
   patterns: [{ w: 1, p: 'given naz', note: 'a worn Ancient name and Nazāru (thin rules)' }] });
 

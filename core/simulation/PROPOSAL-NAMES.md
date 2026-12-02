@@ -565,10 +565,10 @@ Eight people per culture from the demo, each with what it is built from. The sam
 |---|---|---|---|
 | **Anjolo de Uga** | Angela + of Hook | woman | `anjolo de uga` |
 | **Evon de Dilihan** | Evan + of Dilihan | man | `evon de dilihan` |
-| **Gualtar Ondar** | Walter (canon) + hunter | man | `gualtar ondar` |
+| **Gualtar Ondar** | Walter + hunter | man | `gualtar ondar` |
 | **Oli Farmar** | Holly + farmer | woman | `oli farmar` |
 | **Biotris Fixar** | Beatrice + fisher | woman | `biotris fixar` |
-| **Dguaita Duxun** | Dwight + the duke's son (canon: Mav's house) | noble, man | `dguaita duxun` |
+| **Dguaita Duxun** | Dwight + the duke's son (Mav's house) | noble, man | `dguaita duxun` |
 | **Blindo Aigeta** | Belinda + high gate | noble, woman | `blindo aigeta` |
 | **Maigol Lonydraivarani**<br>page: Maigol Loñdraivarani | Michael + long driver + of (the people-suffix) | freed, man | `maigol lonydraivarani` |
 
@@ -589,14 +589,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Anzhl Patrkdotr Chin Torgo-Vulf**<br>page: Anžl Patrkdotr Čin Torgo-Vulf | Angela + father: Patrick + daughter + canon | woman | `anzhl patrkdotr chin torgovulf` |
-| **Dzhozf Antnsn Chin Bjelsmidt**<br>page: Džozf Antnsn Čin Bjelsmidt | Joseph + father: Anthony + son + kin of the bell-smith (canon) | man | `dzhozf antnsn chin bjelsmidt` |
-| **Kalvn Olvrsn Chin Torgo-Vulf**<br>page: Kalvn Olvrsn Čin Torgo-Vulf | Calvin + father: Oliver + son + canon | man | `kalvn olvrsn chin torgovulf` |
-| **Toni Ajzksn Chin Jern-Hors**<br>page: Toni Ajzksn Čin Jern-Hors | Tony + father: Isaac + son + kin of the iron horse (canon) | man | `toni ajzksn chin jernhors` |
-| **An Porsidotr Chin Bjelsmidt**<br>page: An Porsidotr Čin Bjelsmidt | Anne + father: Percy + daughter + kin of the bell-smith (canon) | woman | `an porsidotr chin bjelsmidt` |
-| **Golt Matjusn Chin Torgo-Vulf**<br>page: Golt Matjusn Čin Torgo-Vulf | gold + father: Matthew + son + canon | man | `golt matjusn chin torgovulf` |
-| **Lio Majlssn Chin Bjelsmidt**<br>page: Lio Majlssn Čin Bjelsmidt | Leo + father: Miles + son + kin of the bell-smith (canon) | man | `lio majlssn chin bjelsmidt` |
-| **Dzhefri Broekn-Chin**<br>page: Džefri Brøkn-Čin | Geoffrey + Broken-Kin: an outlawed band the clan denies (canon) | outlaw, man | `dzhefri broeknchin` |
+| **Anzhl Patrkdotr Chin Torgo-Vulf**<br>page: Anžl Patrkdotr Čin Torgo-Vulf | Angela + father: Patrick + daughter + a clan of the nine | woman | `anzhl patrkdotr chin torgovulf` |
+| **Dzhozf Antnsn Chin Bjelsmidt**<br>page: Džozf Antnsn Čin Bjelsmidt | Joseph + father: Anthony + son + kin of the bell-smith | man | `dzhozf antnsn chin bjelsmidt` |
+| **Kalvn Olvrsn Chin Torgo-Vulf**<br>page: Kalvn Olvrsn Čin Torgo-Vulf | Calvin + father: Oliver + son + a clan of the nine | man | `kalvn olvrsn chin torgovulf` |
+| **Toni Ajzksn Chin Jern-Hors**<br>page: Toni Ajzksn Čin Jern-Hors | Tony + father: Isaac + son + kin of the iron horse | man | `toni ajzksn chin jernhors` |
+| **An Porsidotr Chin Bjelsmidt**<br>page: An Porsidotr Čin Bjelsmidt | Anne + father: Percy + daughter + kin of the bell-smith | woman | `an porsidotr chin bjelsmidt` |
+| **Golt Matjusn Chin Torgo-Vulf**<br>page: Golt Matjusn Čin Torgo-Vulf | gold + father: Matthew + son + a clan of the nine | man | `golt matjusn chin torgovulf` |
+| **Lio Majlssn Chin Bjelsmidt**<br>page: Lio Majlssn Čin Bjelsmidt | Leo + father: Miles + son + kin of the bell-smith | man | `lio majlssn chin bjelsmidt` |
+| **Dzhefri Broekn-Chin**<br>page: Džefri Brøkn-Čin | Geoffrey + Broken-Kin: an outlawed band the clan denies | outlaw, man | `dzhefri broeknchin` |
 
 #### The Chichani of Voth (Vothic; `chichani`)
 
@@ -673,8 +673,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Tiristã Sã**<br>page: Ṭirisṭã Sã | Tristan + sun (the final n a nasal) | man | `tirista sa` |
 | **Elã Riwar** | Ellen + river | woman | `ela riwar` |
 | **Sar-Āirĩ Wāit**<br>page: Sar-Āirĩ Wāiṭ | the honorific (from sir) + Irene + white | noble, woman | `sarairi wait` |
-| **Jũ Kale Ghol Tiyar-āl**<br>page: Jũ Kale Ghol Ṭiyar-āl | June + clay + the Golden Tears (a merchant house, canon) | merchant, woman | `ju kale ghol tiyaral` |
-| **Sar-Mishel Rishtowar-āl**<br>page: Sar-Miśel Rishtowar-āl | the honorific (from sir) + Michelle + of Rishtowar's line (canon: the Sultans) | royal, woman | `sarmishel rishtowaral` |
+| **Jũ Kale Ghol Tiyar-āl**<br>page: Jũ Kale Ghol Ṭiyar-āl | June + clay + the Golden Tears (a merchant house) | merchant, woman | `ju kale ghol tiyaral` |
+| **Sar-Mishel Rishtowar-āl**<br>page: Sar-Miśel Rishtowar-āl | the honorific (from sir) + Michelle + of Rishtowar's line (the Sultans) | royal, woman | `sarmishel rishtowaral` |
 
 #### Yuni (and the Geomancers) (Yuni speech; `yuni`)
 
@@ -784,14 +784,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Ix Rūbi Faivu Firaidē**<br>page: Ix Rūbi Faivu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Ruby + 5 + Friday | woman | `ix rubi faivu firaide` |
-| **Ix Bārbara Siksu Firaidē**<br>page: Ix Bārbara Siksu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Barbara + 6 + Friday | woman | `ix barbara siksu firaide` |
-| **Ah Donalhdu Thirī Sa'ardē**<br>page: Ah Ḍonaḷḍu Tirī Sa'arḍē | he: the man's mark before his name (proposed) + Donald + 3 + Saturday | man | `ah donalhdu thiri saarde` |
-| **Ah Biraiyan Faivu Tyūsdē**<br>page: Ah Biraiyan Faivu Ṭyūsḍē | he: the man's mark before his name (proposed) + Brian + 5 + Tuesday | man | `ah biraiyan faivu tyusde` |
-| **Ix Shīla Ten Mandē**<br>page: Ix Shīla Ṭen Manḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name (proposed) + Sheila + 10 + Monday | woman | `ix shila ten mande` |
-| **Ah Thirī Mandē Dastu-Hamar**<br>page: Ah Tirī Manḍē Ḍasṭu-Hamar | he: the man's mark before his name (proposed) + 3 + Monday + dust + hammer | noble, man | `ah thiri mande dastuhamar` |
-| **Ah Siksu Sa'ardē Vulfu-Ving**<br>page: Ah Siksu Sa'arḍē Vulfu-Viṅ | he: the man's mark before his name (proposed) + 6 + Saturday + wolf + wing | noble, man | `ah siksu saarde vulfuving` |
-| **Ah Āndurū Faivu Mandē kauntavan**<br>page: Ah Ānḍurū Faivu Manḍē kaunṭavan | he: the man's mark before his name (proposed) + Andrew + 5 + Monday + count-man: a day-keeper (canon) | daykeeper, man | `ah anduru faivu mande kauntavan` |
+| **Ix Rūbi Faivu Firaidē**<br>page: Ix Rūbi Faivu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Ruby + 5 + Friday | woman | `ix rubi faivu firaide` |
+| **Ix Bārbara Siksu Firaidē**<br>page: Ix Bārbara Siksu Firaiḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Barbara + 6 + Friday | woman | `ix barbara siksu firaide` |
+| **Ah Donalhdu Thirī Sa'ardē**<br>page: Ah Ḍonaḷḍu Tirī Sa'arḍē | he: the man's mark before his name  + Donald + 3 + Saturday | man | `ah donalhdu thiri saarde` |
+| **Ah Biraiyan Faivu Tyūsdē**<br>page: Ah Biraiyan Faivu Ṭyūsḍē | he: the man's mark before his name  + Brian + 5 + Tuesday | man | `ah biraiyan faivu tyusde` |
+| **Ix Shīla Ten Mandē**<br>page: Ix Shīla Ṭen Manḍē | she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Sheila + 10 + Monday | woman | `ix shila ten mande` |
+| **Ah Thirī Mandē Dastu-Hamar**<br>page: Ah Tirī Manḍē Ḍasṭu-Hamar | he: the man's mark before his name  + 3 + Monday + dust + hammer | noble, man | `ah thiri mande dastuhamar` |
+| **Ah Siksu Sa'ardē Vulfu-Ving**<br>page: Ah Siksu Sa'arḍē Vulfu-Viṅ | he: the man's mark before his name  + 6 + Saturday + wolf + wing | noble, man | `ah siksu saarde vulfuving` |
+| **Ah Āndurū Faivu Mandē kauntavan**<br>page: Ah Ānḍurū Faivu Manḍē kaunṭavan | he: the man's mark before his name  + Andrew + 5 + Monday + count-man: a day-keeper | daykeeper, man | `ah anduru faivu mande kauntavan` |
 
 #### Dilihan (Izani and the Count) (Izani (Dilihan) + the Count; `dilihan`)
 
@@ -838,12 +838,12 @@ Eight people per culture from the demo, each with what it is built from. The sam
 |---|---|---|---|
 | **Gurtrood o' Androo's** | Gertrude + of (the father's: Northern 'Ellen o' Jack's') + father: Andrew + 's | woman | `gurtrood o androos` |
 | **Ursyel Drova** | Ursula + the drovers | woman | `ursyel drova` |
-| **Ros Fowla** | rose (Kimr) + the Fowlers (canon) | woman | `ros fowla` |
-| **Klarron Kradz** | Clarence + the Kradz: dark said backwards (canon) | traveller, man | `klarron kradz` |
+| **Ros Fowla** | rose (Kimr) + the Fowlers | woman | `ros fowla` |
+| **Klarron Kradz** | Clarence + the Kradz: dark said backwards | traveller, man | `klarron kradz` |
 | **Fern Fam Rainu** | fern (Kimr Ffern, the ff plain in fell mouths) + mammoth-long: Kimr Famth, the end fallen + the charge: Kimr Rainw | raider, man | `fern fam rainu` |
 | **Oska Fer** | Oscar + bold, and greedy: Kimr Fer | raider, man | `oska fer` |
 | **Purl Thair** | Pearl + wolf-true: Kimr Ddair, dd as th | raider, woman | `purl thair` |
-| **Irra Jim Rainu** | a hero of the Deeds: Kimr Hirw, the h lost (canon irras) + Jim + the charge: Kimr Rainw | hero, man | `irra jim rainu` |
+| **Irra Jim Rainu** | a hero of the Deeds: Kimr Hirw, the h lost (irras) + Jim + the charge: Kimr Rainw | hero, man | `irra jim rainu` |
 
 #### The Glaziers of Opal Valley (Glazier speech; `glaziers`)
 
@@ -862,14 +862,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Beer Paayarken** | bear + the Fire (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `beer paayarken` |
-| **Sel-duus Lheekken** | shell + dust + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `selduus lheekken` |
-| **Khoom-pïroos Lheekken** | home + frost + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `khoompiroos lheekken` |
-| **Nyuu-khaard Lheekken** | new + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuukhaard lheekken` |
-| **Nyuu Beerken** | new + the Bear (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `nyuu beerken` |
-| **Kilee Lheekken** | clay + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `kilee lheekken` |
-| **Daark Lheekken** | dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) |  | `daark lheekken` |
-| **Khaay Chiip Daark Lheekken** | High Chief (canon) + dark + the Lake (clan) + of: -ken after every vowel, outside the harmony (the owner, 2026-11-30, as canon Khaayken) | chief,  | `khaay chiip daark lheekken` |
+| **Beer Paayarken** | bear + the Fire (clan) + of: -ken after every vowel, outside the harmony |  | `beer paayarken` |
+| **Sel-duus Lheekken** | shell + dust + the Lake (clan) + of: -ken after every vowel, outside the harmony |  | `selduus lheekken` |
+| **Khoom-pïroos Lheekken** | home + frost + the Lake (clan) + of: -ken after every vowel, outside the harmony |  | `khoompiroos lheekken` |
+| **Nyuu-khaard Lheekken** | new + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony |  | `nyuukhaard lheekken` |
+| **Nyuu Beerken** | new + the Bear (clan) + of: -ken after every vowel, outside the harmony |  | `nyuu beerken` |
+| **Kilee Lheekken** | clay + the Lake (clan) + of: -ken after every vowel, outside the harmony |  | `kilee lheekken` |
+| **Daark Lheekken** | dark + the Lake (clan) + of: -ken after every vowel, outside the harmony |  | `daark lheekken` |
+| **Khaay Chiip Daark Lheekken** | High Chief + dark + the Lake (clan) + of: -ken after every vowel, outside the harmony | chief,  | `khaay chiip daark lheekken` |
 
 #### The Talovolci (and a Vrivolcos) (Talovolci; `talovolci`)
 
@@ -966,14 +966,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Rriipa-tjiwiita Rrita-Kulipa-ngka** | reef + sweet + at Red Cliff hold (canon) |  | `rriipatjiwiita rritakulipangka` |
-| **Tjinu Rrita-Kulipa-ngka** | snow + at Red Cliff hold (canon) |  | `tjinu rritakulipangka` |
-| **Liipa-kurlta Tjarlta-Liyka-ngka** | leaf + gold + at Salt Lake (canon) |  | `liipakurlta tjarltaliykangka` |
-| **Rriywana Tjũna-Rringka-ngka** | raven + at the Stone Ring (canon) |  | `rriywana tjunarringkangka` |
-| **Pulu-liyka Tjarlta-Liyka-ngka** | blue + lake + at Salt Lake (canon) |  | `pululiyka tjarltaliykangka` |
-| **Nuyu-kulipa Tjũna-Rringka-ngka** | new + cliff + at the Stone Ring (canon) |  | `nuyukulipa tjunarringkangka` |
-| **Pulata-tjiwiita Tjũna-Rringka-ngka** | blood + sweet + at the Stone Ring (canon) |  | `pulatatjiwiita tjunarringkangka` |
-| **Purlta-ay Tjũna-Rringka-ngka** | bold + eye + at the Stone Ring (canon) |  | `purltaay tjunarringkangka` |
+| **Rriipa-tjiwiita Rrita-Kulipa-ngka** | reef + sweet + at Red Cliff hold |  | `rriipatjiwiita rritakulipangka` |
+| **Tjinu Rrita-Kulipa-ngka** | snow + at Red Cliff hold |  | `tjinu rritakulipangka` |
+| **Liipa-kurlta Tjarlta-Liyka-ngka** | leaf + gold + at Salt Lake |  | `liipakurlta tjarltaliykangka` |
+| **Rriywana Tjũna-Rringka-ngka** | raven + at the Stone Ring |  | `rriywana tjunarringkangka` |
+| **Pulu-liyka Tjarlta-Liyka-ngka** | blue + lake + at Salt Lake |  | `pululiyka tjarltaliykangka` |
+| **Nuyu-kulipa Tjũna-Rringka-ngka** | new + cliff + at the Stone Ring |  | `nuyukulipa tjunarringkangka` |
+| **Pulata-tjiwiita Tjũna-Rringka-ngka** | blood + sweet + at the Stone Ring |  | `pulatatjiwiita tjunarringkangka` |
+| **Purlta-ay Tjũna-Rringka-ngka** | bold + eye + at the Stone Ring |  | `purltaay tjunarringkangka` |
 
 #### The Kimr (Kimr tog; `kimr`)
 
@@ -981,12 +981,12 @@ Eight people per culture from the demo, each with what it is built from. The sam
 |---|---|---|---|
 | **Dwsg Llan Mamth** | dusk + clan + the Mammoth |  | `dwsg llan mamth` |
 | **Embr Fwl Llan Krag** | ember + bull: a bull's strength + clan + Krag (a founding hero) |  | `embr fwl llan krag` |
-| **Laid Lib Ddair Llan Krag** | light + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `laid lib ddair llan krag` |
+| **Laid Lib Loth Llan Krag** | light + glyptodont: guarding + ground sloth: patience + clan + Krag (a founding hero) |  | `laid lib loth llan krag` |
 | **Sdar Ddair Llan Krag** | star + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdar ddair llan krag` |
 | **Ros Llan Mamth** | rose + clan + the Mammoth |  | `ros llan mamth` |
 | **Swifft Llan Dair** | swift + clan + the Wolf |  | `swifft llan dair` |
 | **Rwd Hawrog Rainw** | root + the Aurochs: kingship + woolly rhino: the charge | king,  | `rwd hawrog rainw` |
-| **Hirw Kol Rainw Fer** | hero: the dead, carried + coal + woolly rhino: the charge + bear: boldness | hero,  | `hirw kol rainw fer` |
+| **Hirw Kol Helg Hemr** | hero: the dead, carried + coal + elk: swiftness + sabre-tooth: ferocity | hero,  | `hirw kol helg hemr` |
 
 #### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
 
@@ -999,7 +999,7 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Tōbi Kulāną Wīną** | Toby + clan (cl- broken, the n a nasal) + Wind | man | `tobi kulana wina` |
 | **Čēma Kulāną Āmpala** | Gemma + clan (cl- broken, the n a nasal) + Amber | woman | `cema kulana ampala` |
 | **Sasīliya Kulāną Sinēka** | Cecilia + clan (cl- broken, the n a nasal) + Serpent (the Uktena) | woman | `sasiliya kulana sineka` |
-| **Mīko Ēlhala Kulāną Wīną**<br>page: Mīko Ēłala Kulāną Wīną | high-king (canon) + Ethel + clan (cl- broken, the n a nasal) + Wind | noble, woman | `miko elhala kulana wina` |
+| **Mīko Ēlhala Kulāną Wīną**<br>page: Mīko Ēłala Kulāną Wīną | high-king + Ethel + clan (cl- broken, the n a nasal) + Wind | noble, woman | `miko elhala kulana wina` |
 
 #### High-Ria (the Eastern Dynasty) (Līwa-Tōga (High-Ria); `highria`)
 
@@ -1022,8 +1022,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Paamala Emperilä** | Pamela + ember + land: a farmstead house name, -la / -lä by harmony | woman | `paamala emperila` |
 | **Leeami Leemilä** | Liam + flame + land: a farmstead house name, -la / -lä by harmony | man | `leeami leemila` |
 | **Peela Ruukila** | Bella + brook (br- > r) + land: a farmstead house name, -la / -lä by harmony | woman | `peela ruukila` |
-| **Keeniti Livilä of the Reet-Kilti** | Kenneth + cliff + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `keeniti livila of the reetkilti` |
-| **Yseeni Leevilä of the Reet-Kilti** | Eugene + leaf + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild (the owner, 2026-11-30) | merchant, man | `yseeni leevila of the reetkilti` |
+| **Keeniti Livilä of the Reet-Kilti** | Kenneth + cliff + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild | merchant, man | `keeniti livila of the reetkilti` |
+| **Yseeni Leevilä of the Reet-Kilti** | Eugene + leaf + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild | merchant, man | `yseeni leevila of the reetkilti` |
 | **Ruuti Seelilä** | truth + sail + land: a farmstead house name, -la / -lä by harmony | zealot, woman | `ruuti seelila` |
 | **Ooneri Vorttila** | honour + ford (f > v) + land: a farmstead house name, -la / -lä by harmony | zealot, man | `ooneri vorttila` |
 
@@ -1063,8 +1063,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Mārkas Rabekka-sōnna** | Marcus + Rebecca + son (of): from son, the n doubled (nn) | man | `markas rabekkasonna` |
 | **Ivona Sfīra-Brēka** | Yvonne + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | woman | `ivona sfirabreka` |
 | **Ēmali of the Sfīra-Tāmga** | Emily + the spear brand | rian, woman | `emali of the sfiratamga` |
-| **Khārth-Kandē Meggana Sfīra-Brēka** | Hearth-Queen (canon) + Megan + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande meggana sfirabreka` |
-| **Meggana Lōni-Bōrna** | Megan + Lone-Born: a seer, not born a twin (canon) | seer, woman | `meggana loniborna` |
+| **Khārth-Kandē Meggana Sfīra-Brēka** | Hearth-Queen + Megan + the elder twin (-a; her sister takes -ē) + Spear-Breaker (sp > sf) | queen, woman | `kharthkande meggana sfirabreka` |
+| **Meggana Lōni-Bōrna** | Megan + Lone-Born: a seer, not born a twin | seer, woman | `meggana loniborna` |
 
 #### Dzagh-Vardzi (thin rules) (Vardzi-Ena; `dzagh`)
 
@@ -1074,9 +1074,9 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Vinsanti Khōpr-tsoni** | Vincent + of the Copper house | man | `vinsanti khoprtsoni` |
 | **Khīti Khōpr-tsoni** | Keith + of the Copper house | man | `khiti khoprtsoni` |
 | **Lūisi Dzēd-tsoni** | Lewis + of the Jade house | man | `luisi dzedtsoni` |
-| **Frangki Āirn-tsoni** | Frank + son of the Iron house (proposed -tsoni, from son) | man | `frangki airntsoni` |
+| **Frangki Āirn-tsoni** | Frank + son of the Iron house (-tsoni, from son) | man | `frangki airntsoni` |
 | **Ema Khōpr-tsoni** | Emma + of the Copper house | woman | `ema khoprtsoni` |
-| **Lenerdi Āirn-tsoni** | Leonard + son of the Iron house (proposed -tsoni, from son) | man | `lenerdi airntsoni` |
+| **Lenerdi Āirn-tsoni** | Leonard + son of the Iron house (-tsoni, from son) | man | `lenerdi airntsoni` |
 | **Khīti Khōpr-tsoni** | Keith + of the Copper house | man | `khiti khoprtsoni` |
 
 #### The Frogmen (thin rules) (croak-roots; `frogmen`)
@@ -1096,14 +1096,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Mi-len Kām-Hau** | mill + rain + a nation (canon) |  | `milen kamhau` |
-| **Kǒ-kí Lōk-Hau** | gold + cliff + a nation (canon) |  | `koki lokhau` |
-| **Tái-o Sī-Hau** | tide + honour + a nation (canon) |  | `taio sihau` |
-| **Ǔ-ǐ Hām-Hau** | earth + eagle + a nation (canon) |  | `ui hamhau` |
-| **Wǔ-kí Kām-Hau** | wolf + cliff + a nation (canon) |  | `wuki kamhau` |
-| **Mǐ-o Hām-Hau** | mist + honour + a nation (canon) |  | `mio hamhau` |
-| **Sān-ǐ Tōng-Hau** | sun + eagle + a nation (canon) |  | `sani tonghau` |
-| **À-kó Sī-Hau** | ash + copper + a nation (canon) |  | `ako sihau` |
+| **Mi-len Kām-Hau** | mill + rain + a nation |  | `milen kamhau` |
+| **Kǒ-kí Lōk-Hau** | gold + cliff + a nation |  | `koki lokhau` |
+| **Tái-o Sī-Hau** | tide + honour + a nation |  | `taio sihau` |
+| **Ǔ-ǐ Hām-Hau** | earth + eagle + a nation |  | `ui hamhau` |
+| **Wǔ-kí Kām-Hau** | wolf + cliff + a nation |  | `wuki kamhau` |
+| **Mǐ-o Hām-Hau** | mist + honour + a nation |  | `mio hamhau` |
+| **Sān-ǐ Tōng-Hau** | sun + eagle + a nation |  | `sani tonghau` |
+| **À-kó Sī-Hau** | ash + copper + a nation |  | `ako sihau` |
 
 #### Xanadu's colour Orders (Xanadui (the colour Orders); `orders`)
 
@@ -1135,14 +1135,14 @@ Eight people per culture from the demo, each with what it is built from. The sam
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Kassandra of the Howl-Culm brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the howlculm brood` |
-| **Pitr Valtrsn of the Howl-Culm brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the howlculm brood` |
-| **Uan Eeron of the Howl-Culm brood** | the old name (Tungang) + a brood (canon) |  | `uan eeron of the howlculm brood` |
-| **Kassandra of the Rust-Skull brood** | the old name (Yonni) + a brood (canon) |  | `kassandra of the rustskull brood` |
-| **Pitr Valtrsn of the Scald-Mist brood** | the old name (Republic) + a brood (canon) |  | `pitr valtrsn of the scaldmist brood` |
-| **Ix Mēri of the Scald-Mist brood** | the old name (Jimjam) + a brood (canon) |  | `ix meri of the scaldmist brood` |
-| **Ḥarī ṣan Awin of the Scald-Mist brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the scaldmist brood` |
-| **Ḥarī ṣan Awin of the Rust-Skull brood** | the old name (Dasrī) + a brood (canon) |  | `hari san awin of the rustskull brood` |
+| **Kassandra of the Howl-Culm brood** | the old name (Yonni) + a brood |  | `kassandra of the howlculm brood` |
+| **Pitr Valtrsn of the Howl-Culm brood** | the old name (Republic) + a brood |  | `pitr valtrsn of the howlculm brood` |
+| **Uan Eeron of the Howl-Culm brood** | the old name (Tungang) + a brood |  | `uan eeron of the howlculm brood` |
+| **Kassandra of the Rust-Skull brood** | the old name (Yonni) + a brood |  | `kassandra of the rustskull brood` |
+| **Pitr Valtrsn of the Scald-Mist brood** | the old name (Republic) + a brood |  | `pitr valtrsn of the scaldmist brood` |
+| **Ix Mēri of the Scald-Mist brood** | the old name (Jimjam) + a brood |  | `ix meri of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Scald-Mist brood** | the old name (Dasrī) + a brood |  | `hari san awin of the scaldmist brood` |
+| **Ḥarī ṣan Awin of the Rust-Skull brood** | the old name (Dasrī) + a brood |  | `hari san awin of the rustskull brood` |
 
 #### The Hush-Kin (Handspeak (sign names, glossed); `hushkin`)
 
@@ -1151,8 +1151,8 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Brushes-Brow** | a sign name |  | `brushesbrow` |
 | **Fist-Opens** | a sign name |  | `fistopens` |
 | **Two-Rising** | a sign name: two fingers lifted |  | `tworising` |
-| **Bell-Under-Hand (Sutiru-Kuran)** | a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them (canon) |  | `bellunderhand sutirukuran` |
-| **Two-Rising (Sutiru-Kuran)** | a sign name: two fingers lifted + the Still-Clan: what the Utari-Kuran call them (canon) |  | `tworising sutirukuran` |
+| **Bell-Under-Hand (Sutiru-Kuran)** | a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them |  | `bellunderhand sutirukuran` |
+| **Two-Rising (Sutiru-Kuran)** | a sign name: two fingers lifted + the Still-Clan: what the Utari-Kuran call them |  | `tworising sutirukuran` |
 | **Fist-Opens** | a sign name |  | `fistopens` |
 | **Thumb-Over-Heart** | a sign name |  | `thumboverheart` |
 | **Fist-Opens** | a sign name |  | `fistopens` |
@@ -1170,57 +1170,57 @@ Eight people per culture from the demo, each with what it is built from. The sam
 | **Quartz-Hand** | for the quartz tallies it brings to the Moot |  | `quartzhand` |
 | **Ïsnoo-Beer** | snow-bear: what the Khaayken call one |  | `isnoobeer` |
 
-#### Drum and Torus (thin) (Vinvolk / Rinkvolk (THIN); `drumtorus`)
+#### Drum and Torus (thin) (Vinvolk / Rinkvolk; `drumtorus`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Barbra Dekmann of the Vinvolk** | Barbara + deck-man: a house of the Drum + of Drum (canon) | woman | `barbra dekmann of the vinvolk` |
-| **Ivon Vintmann of the Rinkvolk** | Yvonne + wind-man + of Torus (canon) | woman | `ivon vintmann of the rinkvolk` |
-| **Emelia Rinkmann of the Rinkvolk** | Amelia + ring-man: a house of the Torus + of Torus (canon) | woman | `emelia rinkmann of the rinkvolk` |
-| **Alvret Vintmann of the Vinvolk** | Alfred + wind-man + of Drum (canon) | man | `alvret vintmann of the vinvolk` |
-| **Sovi Rinkmann of the Rinkvolk** | Sophie + ring-man: a house of the Torus + of Torus (canon) | woman | `sovi rinkmann of the rinkvolk` |
-| **Eivi Rinkmann of the Vinvolk** | Ivy + ring-man: a house of the Torus + of Drum (canon) | woman | `eivi rinkmann of the vinvolk` |
-| **Errik Tendermann of the Rinkvolk** | Eric + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `errik tendermann of the rinkvolk` |
-| **Skot Tendermann of the Rinkvolk** | Scott + tender-man: a house of the Tenders (canon niche) + of Torus (canon) | man | `skot tendermann of the rinkvolk` |
+| **Barbra Dekmann of the Vinvolk** | Barbara + deck-man: a house of the Drum + of Drum | woman | `barbra dekmann of the vinvolk` |
+| **Ivon Vintmann of the Rinkvolk** | Yvonne + wind-man + of Torus | woman | `ivon vintmann of the rinkvolk` |
+| **Emelia Rinkmann of the Rinkvolk** | Amelia + ring-man: a house of the Torus + of Torus | woman | `emelia rinkmann of the rinkvolk` |
+| **Alvret Vintmann of the Vinvolk** | Alfred + wind-man + of Drum | man | `alvret vintmann of the vinvolk` |
+| **Sovi Rinkmann of the Rinkvolk** | Sophie + ring-man: a house of the Torus + of Torus | woman | `sovi rinkmann of the rinkvolk` |
+| **Eivi Rinkmann of the Vinvolk** | Ivy + ring-man: a house of the Torus + of Drum | woman | `eivi rinkmann of the vinvolk` |
+| **Errik Tendermann of the Rinkvolk** | Eric + tender-man: the house that keeps the Tenders niche + of Torus | man | `errik tendermann of the rinkvolk` |
+| **Skot Tendermann of the Rinkvolk** | Scott + tender-man: the house that keeps the Tenders niche + of Torus | man | `skot tendermann of the rinkvolk` |
 
-#### Tiguantin (thin) (Tiguantin (THIN); `tiguantin`)
+#### Tiguantin (thin) (Tiguantin; `tiguantin`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Miranta of Chakipunku** | Miranda + a highland place (proposal) | woman | `miranta of chakipunku` |
-| **Uli of Qoripata** | Holly + a highland place (proposal) | woman | `uli of qoripata` |
-| **Pinchamin of Qoripata** | Benjamin + a highland place (proposal) | man | `pinchamin of qoripata` |
-| **Sitiwan of Qoripata** | Stephen + a highland place (proposal) | man | `sitiwan of qoripata` |
-| **Kilatis of Qoripata** | Gladys + a highland place (proposal) | woman | `kilatis of qoripata` |
-| **Rupirti of Umapampa** | Robert + a highland place (proposal) | man | `rupirti of umapampa` |
-| **Iliata of Umapampa** | Elliot + a highland place (proposal) | man | `iliata of umapampa` |
-| **Tinis of Qoripata** | Dennis + a highland place (proposal) | man | `tinis of qoripata` |
+| **Miranta of Chakipunku** | Miranda + a highland place | woman | `miranta of chakipunku` |
+| **Uli of Qoripata** | Holly + a highland place | woman | `uli of qoripata` |
+| **Pinchamin of Qoripata** | Benjamin + a highland place | man | `pinchamin of qoripata` |
+| **Sitiwan of Qoripata** | Stephen + a highland place | man | `sitiwan of qoripata` |
+| **Kilatis of Qoripata** | Gladys + a highland place | woman | `kilatis of qoripata` |
+| **Rupirti of Umapampa** | Robert + a highland place | man | `rupirti of umapampa` |
+| **Iliata of Umapampa** | Elliot + a highland place | man | `iliata of umapampa` |
+| **Tinis of Qoripata** | Dennis + a highland place | man | `tinis of qoripata` |
 
-#### The Timpar-Kuran (thin) (Timpar-Kuran (THIN); `timpar`)
+#### The Timpar-Kuran (thin) (Timpar-Kuran; `timpar`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
 | **Sato-payar of Repen-K'uran** | shadow + fire + the raven clan |  | `satopayar of repenkuran` |
-| **Tauar-te of the Timpar-K'uran** | tower + day + the timber-clans (canon) |  | `tauarte of the timparkuran` |
+| **Tauar-te of the Timpar-K'uran** | tower + day + the timber-clans |  | `tauarte of the timparkuran` |
 | **Ron-sato of Sida-K'uran** | long + shadow + the cedar clan |  | `ronsato of sidakuran` |
 | **Sutar-wiro of Sida-K'uran** | star + willow + the cedar clan |  | `sutarwiro of sidakuran` |
-| **Ton-santar of the Timpar-K'uran** | dawn + thunder + the timber-clans (canon) |  | `tonsantar of the timparkuran` |
+| **Ton-santar of the Timpar-K'uran** | dawn + thunder + the timber-clans |  | `tonsantar of the timparkuran` |
 | **San-tak of Sida-K'uran** | sun + dark + the cedar clan |  | `santak of sidakuran` |
 | **Senek of Sida-K'uran holder of the Repen-K'urest** | snake + the cedar clan + the Raven Crest (crest > k'urest, the cluster broken) | noble,  | `senek of sidakuran holder of the repenkurest` |
 | **Sit of Repen-K'uran holder of the Hueru-K'urest** | seed + the raven clan + the Whale Crest | noble,  | `sit of repenkuran holder of the huerukurest` |
 
-#### The Nazari (thin) (Old Nazari (THIN); `nazari`)
+#### The Nazari (thin) (Old Nazari; `nazari`)
 
 | Name | Built from | Who | Search as |
 |---|---|---|---|
-| **Ēlanu Nazāru** | Ellen + a Nazari (canon) | woman | `elanu nazaru` |
-| **Rōlandu Nazāru** | Roland + a Nazari (canon) | man | `rolandu nazaru` |
-| **Māshyu Nazāru**<br>page: Māšyu Nazāru | Matthew + a Nazari (canon) | man | `mashyu nazaru` |
-| **Ēmali Nazāru** | Emily + a Nazari (canon) | woman | `emali nazaru` |
-| **Dīlanu Nazāru** | Dylan + a Nazari (canon) | man | `dilanu nazaru` |
-| **Qōra Nazāru** | Cora + a Nazari (canon) | woman | `qora nazaru` |
-| **Edmandu Nazāru** | Edmund + a Nazari (canon) | man | `edmandu nazaru` |
-| **Tēransu Nazāru** | Terence + a Nazari (canon) | man | `teransu nazaru` |
+| **Ēlanu Nazāru** | Ellen + a Nazari | woman | `elanu nazaru` |
+| **Rōlandu Nazāru** | Roland + a Nazari | man | `rolandu nazaru` |
+| **Māshyu Nazāru**<br>page: Māšyu Nazāru | Matthew + a Nazari | man | `mashyu nazaru` |
+| **Ēmali Nazāru** | Emily + a Nazari | woman | `emali nazaru` |
+| **Dīlanu Nazāru** | Dylan + a Nazari | man | `dilanu nazaru` |
+| **Qōra Nazāru** | Cora + a Nazari | woman | `qora nazaru` |
+| **Edmandu Nazāru** | Edmund + a Nazari | man | `edmandu nazaru` |
+| **Tēransu Nazāru** | Terence + a Nazari | man | `teransu nazaru` |
 
 #### Monsters and revenants ((titles); `monsters`)
 
@@ -1368,6 +1368,10 @@ rules its writer had to decide.
     (*Adam*, *Smith*). Canon hand forms (*Grim*, *Bold*) stay.
 
 **The Godot twin is verified**: `knames_test.gd` gives all 520 golden names exactly as the page does (Godot 4.7.2, headless).
+
+**The Kimr alliterate** (the owner, 2026-12-01): many Kimr extend their names with deeds that alliterate with the small name when they
+can (*Darg Dwsgr Ddair*). A pattern part marked `~` prefers a list entry whose search key (after its op, so the taken form) starts
+with the first part's letter, and takes any entry when none does; the Kimr record weights its alliterating patterns 5 to 3.
 
 **The rules are on the tongues page** (`lore/tongues-of-krator.html`, 2026-11-30). The rulings above go into their tongues' tabs, each marked
 *[the owner, 2026-11-30]*: Vothic *hl- rh-*, the Hajlandsk *je*, the Tł'aai *-ar*, the Xanadui dental *t*, the learned Hykkousik *j*, the Dalab *h*,

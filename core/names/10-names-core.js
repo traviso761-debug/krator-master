@@ -19,7 +19,9 @@
      =father       a kin's given name (see opt.kin); =mother, =clan, =house the same
      prefix +      glue to the token before (no space); prefix - joins with a hyphen
      suffix :op    run op on this token's form (mutate, cap, elide...); ^ before a slot: a harmony part, its form
-                   [back, front] chosen by the vowels of the token before it */
+                   [back, front] chosen by the vowels of the token before it
+     ~ before a slot  prefer a part that alliterates with the name's first part (the first letter of its search key, after the
+                   token's op), any part when none does (the Kimr extend their names with alliterating deeds when they can) */
 var KNAMES = (typeof KNAMES !== 'undefined' && KNAMES) || {};
 KNAMES.CULTURES = KNAMES.CULTURES || {};
 KNAMES.def = function (rec) { KNAMES.CULTURES[rec.id] = rec; return rec; };
@@ -105,8 +107,9 @@ KNAMES.person = function (culture, world, id, opt) {
   for (var i = 0; i < pats.length; i++) { r -= pats[i].w == null ? 1 : pats[i].w; if (r < 0) { pat = pats[i]; break; } }
   var parts = [], out = '', tout = '', used = {};
   /* a part is not drawn twice into one name (no Dīpüdīpü, no man his own father): the next one on the list is taken */
-  var draw = function (slot, want) {
+  var draw = function (slot, want, keep) {
     var L = (rec.lists[slot] || []).filter(function (e) { return !e[2] || !want || e[2] === want; });
+    if (keep) { var L2 = L.filter(keep); if (L2.length) L = L2; }
     if (!L.length) return ['?' + slot, '(no list ' + slot + ')'];
     var i0 = Math.floor(s.next() * L.length) % L.length, e = L[i0];
     for (var k = 0; k < L.length && used[String(L[(i0 + k) % L.length][0]).toLowerCase()]; k++) e = L[(i0 + k + 1) % L.length];
@@ -118,6 +121,7 @@ KNAMES.person = function (culture, world, id, opt) {
   src.match(/(?:[+\-]?'[^']*'|\S+)/g).forEach(function (tok) {
     var glue = ' ';
     if (tok.charAt(0) === '+') { glue = ''; tok = tok.slice(1); } else if (tok.charAt(0) === '-') { glue = '-'; tok = tok.slice(1); }
+    var allit = false; if (tok.charAt(0) === '~') { allit = true; tok = tok.slice(1); }
     var op = null, m = /^(.*?):([a-z]+)$/.exec(tok); if (m && tok.charAt(0) !== "'") { tok = m[1]; op = m[2]; }
     var form, gloss, slot = tok;
     if (tok.charAt(0) === "'") { form = tok.slice(1, -1); gloss = null; slot = 'text'; }
@@ -132,7 +136,11 @@ KNAMES.person = function (culture, world, id, opt) {
     } else if (tok.charAt(0) === '^') {
       slot = tok.slice(1); var hp = draw(slot), prev = parts.length ? parts[parts.length - 1].form : '';
       form = KNAMES.vclass(prev, rec) === 'f' ? hp[0][1] : hp[0][0]; gloss = hp[1];
-    } else { var d = draw(tok, tok === rec.givenSlot || rec.sexed && rec.sexed.indexOf(tok) >= 0 ? sex : null); form = d[0]; gloss = d[1]; var extra = d[3] || null; }
+    } else {
+      var keep = null;
+      if (allit && parts.length) { var ini = KNAMES.key(parts[0].form).charAt(0), op0 = op;
+        keep = function (e) { return KNAMES.key(op0 && op0 !== 'elide' ? KNAMES.ops[op0](e[0], rec) : e[0]).charAt(0) === ini; }; }
+      var d = draw(tok, tok === rec.givenSlot || rec.sexed && rec.sexed.indexOf(tok) >= 0 ? sex : null, keep); form = d[0]; gloss = d[1]; var extra = d[3] || null; }
     if (op === 'elide' && parts.length) { out = KNAMES.ops.elide(out); parts[parts.length - 1].form = KNAMES.ops.elide(parts[parts.length - 1].form); }
     else if (op) form = KNAMES.ops[op](form, rec);
     /* typed part by part: literal text and @ labels (English, as "of the Viridian Thought") are left as written, as are rec.plain slots */
