@@ -20,6 +20,8 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
 
 const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
+# how one put out of the fight goes down: the grounded knock-down, or CMU's falls (clip pack cmu-moves). (KayKit's deaths end propped on the elbows, the head 0.55 m up: not these)
+const DEATH_CLIPS := ["knock_down", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
 const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
 const SHOULDER_M := 0.78         # two of a side nearer than this are eased apart
 const EASE_MPS := 1.6            # ... no faster than this
@@ -590,13 +592,23 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 	if br.state == KCombatBrain.State.DOWNED and br._downed_phase == 0:
 		br.state_duration = 1e9                   # (already falling: it stays where the fall leaves it)
 	else:
-		# (standing, or on its way back up from a knock-down: down it goes)
-		br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
+		# (standing, or on its way back up from a knock-down: down it goes, one way or another of those its figure has:
+		# the clip packs' falls and deaths, chosen by who it is, so a fight falls the same way twice)
+		var falls: Array = []
+		var fg0 := m.get("fig") as KCharFigure
+		for fc: String in DEATH_CLIPS:
+			if fg0 != null and fg0.player.has_animation(fc):
+				falls.append(fc)
+		var fall := "knock_down" if falls.is_empty() else String(falls[absi(hash(str(m.get("who")))) % falls.size()])
+		br.enter_downed(fall, "ual_get_up", 1e9, 0.65)
 	# (the fall is where it rests: a clip played once goes back to the figure's standing clip when it ends, and the
 	# fallen stood up again, frozen in their guard)
 	var fig := m.get("fig") as KCharFigure
 	if fig != null and fig._clip != "":
 		fig.looping = fig._clip
+		# (a clip pack's clip plays as a loop unless the body's clip list says otherwise: a fall must play once)
+		if fig.player.has_animation(fig._clip):
+			fig.player.get_animation(fig._clip).loop_mode = Animation.LOOP_NONE
 	director.release_all_slots_for(br)
 	var by_m: Node3D = by.get("member") if not by.is_empty() else null
 	fighter_down.emit(m, by_m, zone)
