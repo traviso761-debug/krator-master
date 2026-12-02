@@ -46,6 +46,11 @@ const EYE_UP := 0.105                       # the eyes over the head's joint, me
 const EYE_FWD := 0.165                      # ... and before it: just off the nose, so nothing of her own face is before the eye
 var hover_text := ""
 var hover_id := ""
+## other modules' kinds of thing and their say over bodies (krator/party/kcaptives.gd: restraints, carrying the fallen)
+##   kind_hooks[kind] = {order: Callable(id, who, haul) -> {ok, why}, text: Callable(id, who) -> String, arrive: Callable(m, id)}
+##   body_hooks = {order: Callable(id, who) -> {ok, why}, text: Callable(id, who) -> String}: a right click on a body
+var kind_hooks: Dictionary = {}
+var body_hooks: Dictionary = {}
 var _seq := 0
 var _marker: MeshInstance3D
 var _marker_t := 0.0
@@ -366,6 +371,12 @@ func drop_item(m: Node3D, where: String, index: int, slot: String = "") -> Strin
 	return id
 
 
+## what a thing weighs to lift between `n`: a body over one shoulder (its `ease`) weighs less to its carrier than a load
+## in the arms
+func lift_mass(t: Dictionary, n: int) -> float:
+	return thing_mass(t) / (maxf(0.1, float(t.get("ease", 1.0))) if n == 1 else 1.0)
+
+
 func thing_mass(t: Dictionary) -> float:
 	if t.has("inv"):
 		return float(t.get("tare_kg", 0.0)) + float((t["inv"] as RefCounted).call("gross_kg"))
@@ -446,6 +457,8 @@ func pick(o: Vector3, d: Vector3) -> Dictionary:
 			best = {"kind": "member", "member": m}
 	for id: String in things:
 		var t: Dictionary = things[id]
+		if bool(t.get("nopick", false)):
+			continue
 		var c: Vector3 = (t["pos"] as Vector3) + Vector3(0, float(t["h"]), 0)
 		var s := (c - o).dot(d)
 		if s <= 0.0:
@@ -469,6 +482,8 @@ func interaction_text(id: String, who: Array = []) -> String:
 	if who.is_empty():
 		who = selected
 	var t: Dictionary = things[id]
+	if kind_hooks.has(str(t["kind"])):
+		return str(((kind_hooks[str(t["kind"])] as Dictionary)["text"] as Callable).call(id, who))
 	match str(t["kind"]):
 		"item":
 			var kg := KItems.kg(str(t["item_id"])) * float(t["n"])
@@ -483,11 +498,18 @@ func interaction_text(id: String, who: Array = []) -> String:
 				c_lines.append(("Right click: pull %s  ·  %s pulls up to %.0f kg" if pull >= c_mass else "%s is too heavy to pull  ·  %s pulls up to %.0f kg") % [str(t["label"]), str((who[0] as Node3D).get("who")), pull])
 			return "\n".join(c_lines)
 		"store", "haul":
-			var mass := thing_mass(t)
+			var mass := lift_mass(t, who.size())
 			var lines := PackedStringArray()
 			if bool(t.get("fixed", false)):
 				var inv_f := t["inv"] as RefCounted
-				return "Search %s  ·  %d things" % [str(t["label"]), inv_f.body.size() - int(inv_f.call("free_places", "body"))]
+				var fl := PackedStringArray()
+				if not bool(t.get("no_search", false)):
+					fl.append("Search %s  ·  %d things" % [str(t["label"]), inv_f.body.size() - int(inv_f.call("free_places", "body"))])
+				if t.has("body_of") and body_hooks.has("text"):
+					var bt := str((body_hooks["text"] as Callable).call(id, who))
+					if bt != "":
+						fl.append(bt)
+				return "\n".join(fl)
 			if str(t["kind"]) == "store":
 				lines.append("Open %s  ·  %d things, %.0f kg" % [str(t["label"]), (t["inv"] as RefCounted).body.size() - int((t["inv"] as RefCounted).call("free_places", "body")), mass])
 			if bool(t.get("carried", false)):
@@ -603,6 +625,12 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 	var kind := str(t["kind"])
 	if bool(t.get("carried", false)):
 		return put_down(id)
+	if kind_hooks.has(kind):
+		return ((kind_hooks[kind] as Dictionary)["order"] as Callable).call(id, who, haul)
+	if haul and t.has("body_of") and bool(t.get("fixed", false)) and body_hooks.has("order"):
+		return (body_hooks["order"] as Callable).call(id, who)
+	if bool(t.get("no_search", false)) and bool(t.get("fixed", false)):
+		return {"ok": false, "why": "Right click to carry %s." % str(t["label"])}
 	if haul and bool(t.get("fixed", false)):
 		haul = false                              # (what is not carried is opened: the fallen lie where they fell)
 	if kind == "cart" and haul:
@@ -644,7 +672,7 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 		if not _haul_of(m_v as Node3D).is_empty():
 			return {"ok": false, "why": "%s has both hands on a load already." % str((m_v as Node3D).get("who"))}
 		strengths.append(float((m_v as Node3D).get("strength")))
-	var mass := thing_mass(t)
+	var mass := lift_mass(t, who.size())
 	var cl := KInventory.can_lift(mass, strengths)
 	if not bool(cl["ok"]):
 		return {"ok": false, "why": "%s is too heavy: it weighs %.0f kg and %s %.0f.%s" % [str(t["label"]), mass, "one lifts" if who.size() == 1 else "%d lift" % who.size(), float(cl["have"]),
@@ -715,6 +743,7 @@ func _end_haul(h: Dictionary) -> void:
 		var m: Node3D = m_v
 		m.set("slaved", false)
 		m.set("carry_clip", false)
+		m.set("carry_walk", "")
 		if m.get("fig") != null:
 			(m.get("fig") as Object).set("hands_on", {})
 		m.set("pull_clip", false)
@@ -747,6 +776,10 @@ func _on_arrived(m: Node3D, then: Dictionary) -> void:
 			else:
 				t["n"] = left
 				message.emit("%s has no place for %s." % [str(m.get("who")), ("%d more of them" % left) if got > 0 else str(t["label"])])
+		"hook":
+			var kh: Dictionary = kind_hooks.get(str(t["kind"]), {})
+			if kh.has("arrive"):
+				(kh["arrive"] as Callable).call(m, id)
 		"open":
 			m.set("activity", "At %s" % str(t["label"]))
 			t["opened_by"] = m

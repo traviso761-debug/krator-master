@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave|carry|pair|captive> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -12,6 +12,10 @@ extends Node3D
 ## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
 ## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
 ## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
+## The fallen are dead or out cold (krator/party/kcaptives.gd). Right click a body to carry it (one over the shoulder,
+## two between them; G or a right click puts it down); with one out cold in hand, left click the prisoner pole, the
+## cage or the cell (west and north walls) to tie or lock him in. Left click where a captive is held to deal with him:
+## question or threaten him, ask a ransom, offer him a place, search him, let him go.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
@@ -22,6 +26,8 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const SpawnPanel := preload("res://krator/party/spawn_panel.gd")
 const KPartyLaw := preload("res://krator/party/kparty_law.gd")
 const KCrime := preload("res://krator/crime.gd")
+const KCaptives := preload("res://krator/party/kcaptives.gd")
+const CaptivePanel := preload("res://krator/party/captive_panel.gd")
 const TRADE := "res://data/props/trade/"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
@@ -41,6 +47,8 @@ var _orbiting := false
 var law: Node                              # whose things are, the fallen as bodies to search, and what comes of taking (kparty_law.gd)
 var spawn_ui: CanvasLayer                  # bring someone into the yard: who, what they hold, their state, their stance
 var spawned: Array = []
+var captives: Node                         # the fallen dead or out cold, carried, and held (kcaptives.gd)
+var captive_ui: PanelContainer
 var waves: Array = []                      # [{members: [Node3D], band: bool, stance}]: each wave brought in at once (spawn, count > 1)
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
 var _boxing := false                       # the drag has gone far enough to be a selection box
@@ -99,6 +107,16 @@ func _ready() -> void:
 	for key: String in ["strongbox", "keepers_sword"]:
 		if ids.has(key):
 			law.call("own", str(ids[key]), "jimjam")
+	# the fallen, carried and held: a prisoner pole and a cage by the west wall, a cell against the north wall
+	captives = KCaptives.new()
+	add_child(captives)
+	captives.call("setup", party, combat, law)
+	captives.set("exit_at", Vector3(0.0, 0.0, YARD + 6.0))
+	captives.connect("said", func(text: String): hud.call("say", text))
+	captives.connect("gone", func(m: Node3D): spawned.erase(m))
+	ids["pole"] = captives.call("add_restraint", "pole", Vector3(-15.0, 0.0, -8.0), PI * 0.5)
+	ids["cage"] = captives.call("add_restraint", "cage", Vector3(-18.6, 0.0, -1.5), PI * 0.5)
+	ids["cell"] = captives.call("add_restraint", "cell", Vector3(13.0, 0.0, -19.9), 0.0)
 	# the crosshair of the one walked by hand: a small open cross, dark-edged so it reads on anything
 	_cross = Control.new()
 	_cross.name = "Crosshair"
@@ -117,6 +135,11 @@ func _ready() -> void:
 	spawn_ui = SpawnPanel.new()
 	spawn_ui.name = "SpawnPanel"
 	add_child(spawn_ui)
+	captive_ui = CaptivePanel.new()
+	captive_ui.set("captives", captives)
+	captive_ui.set("party", party)
+	hud.add_child(captive_ui)
+	captives.connect("captive_opened", Callable(captive_ui, "open"))
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -449,6 +472,16 @@ func _fill_pack(m: Node3D, kind: String, k: int) -> void:
 
 ## a wave kept together: the rest go where the first is (in the wedge behind him); an allied wave's first keeps by the
 ## party's leader. Not while a fight is on (then each fights), and not the player's own (the party's orders move them)
+## one in the yard put out of the fight at once, by a blow to the head: out cold, or (`dead`) dead (tests and demos)
+func knock_out(m: Node3D, dead: bool = false) -> void:
+	var f: Dictionary = combat.call("fighter", m)
+	if f.is_empty():
+		return
+	var head: Dictionary = (f["stats"] as KCombatStats).limbs["head"]
+	head["hp"] = -float(head["max_hp"]) * (0.9 if dead else 0.05)
+	combat.call("_down", f, {}, "head")
+
+
 func _step_waves() -> void:
 	if bool(combat.get("fighting")):
 		return
@@ -640,7 +673,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE:
-			if str(spawn_ui.get("armed")) != "":
+			if captive_ui.visible:
+				captive_ui.visible = false
+			elif str(spawn_ui.get("armed")) != "":
 				spawn_ui.call("disarm")
 			elif fp:
 				_first_person(false)
@@ -734,6 +769,7 @@ func _process(dt: float) -> void:
 		party.call("step", dt, vel)
 		combat.call("step", dt)
 		law.call("step", dt)
+		captives.call("step", dt)
 		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
@@ -840,6 +876,81 @@ func _run_demo(dt: float) -> void:
 				if lead != null:
 					hud.call("say", "%s leads a wave of %d, packs of trade goods" % [str(lead.get("who")), 6])
 				_shot_at = _t + 3.0
+		"carry", "pair", "captive":
+			# carry: four fell-gang raiders put down by the west wall (three out cold, one dead); a Jimjam ally carries
+			# one off, Kira takes another over her shoulder to the prisoner pole. captive: three already held (the pole,
+			# the cage, the cell), two of them awake; Kira at the pole questions hers, the panel open
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.visible = false
+				captives.set("allies_take_captives", _demo != "captive")
+				var ally: Node3D = spawn({"people": "jimjam", "sex": "male", "skill": 0.8, "status": [], "stance": "ally"}, Vector3(-9.0, 0.0, -1.0))
+				if ally != null:
+					ally.set("strength", 40.0)
+				var foes: Array = []
+				for i_f in range(4):
+					var fm: Node3D = spawn({"people": "fellgangs", "sex": "male", "skill": 0.3, "status": [], "stance": "hostile"}, Vector3(-11.0 + 1.6 * float(i_f), 0.0, -6.0 + 0.9 * float(i_f % 2)))
+					if fm != null:
+						foes.append(fm)
+				set_meta("demo_foes", foes)
+				party.call("select", kira)
+			if _step == 1 and _t > 1.2:
+				_step = 2
+				var foes2: Array = get_meta("demo_foes")
+				for i_k in range(foes2.size()):
+					knock_out(foes2[i_k] as Node3D, i_k == 3)
+				_t = 0.0
+			if _step == 2 and _t > 2.4:
+				_step = 3
+				_t = 0.0
+				var foes3: Array = get_meta("demo_foes")
+				if _demo == "captive":
+					for i_c in range(mini(3, foes3.size())):
+						var fc: Node3D = foes3[i_c]
+						captives.call("bind", fc, str(ids[["pole", "cage", "cell"][i_c]]))
+						if i_c != 1:
+							((captives.get("fallen") as Dictionary)[fc] as Dictionary)["wake_at"] = 0.0
+					kira.call("place", Vector3(-12.6, 0.0, -7.6), -PI * 0.5)
+					kiri.call("place", Vector3(-12.2, 0.0, -9.6), -PI * 0.6)
+				else:
+					# (carry: Kira strong enough for him alone; pair: the sisters weak enough to need each other)
+					kira.set("strength", 25.0 if _demo == "carry" else 8.0)
+					kiri.set("strength", 8.0)
+					var bid := str(captives.call("body_thing", foes3[0]))
+					var res: Dictionary = party.call("order_interact", bid, [kira] if _demo == "carry" else [kira, kiri], true)
+					if not bool(res.get("ok", false)):
+						hud.call("say", str(res.get("why", "")))
+			if _step == 3 and _demo == "captive" and _t > 1.0:
+				_step = 4
+				_t = 0.0
+				party.call("order_interact", str(ids["pole"]), [kira], false)
+			if _step == 4 and _demo == "captive" and captive_ui.visible and _t > 0.5:
+				_step = 5
+				var held: Node3D = (((captives.get("restraints") as Dictionary)[str(ids["pole"])] as Dictionary)["held"] as Array)[0]
+				captives.call("question", held, kira, false)
+				captives.call("question", held, kira, true)
+				cam_dist = 7.5
+				cam_yaw = -1.25
+				cam_pitch = -0.36
+				_shot_at = _t + 1.2
+			if _step == 3 and _demo != "captive":
+				var h_k: Dictionary = {}
+				for h_v: Variant in party.get("hauls") as Array:
+					if ((h_v as Dictionary)["members"] as Array).has(kira):
+						h_k = h_v
+				if not h_k.is_empty() and str(h_k["state"]) == "carried" and _t > 1.0:
+					_step = 4
+					_t = 0.0
+					party.call("order_interact", str(ids["cage"]), [kira], false)
+				elif _t > 30.0:
+					print("party_yard: Kira never took him up")
+					get_tree().quit(1)
+			if _step == 4 and _demo != "captive" and _t > 1.6:
+				_step = 5
+				cam_dist = 5.0
+				cam_yaw = float(kira.get("yaw")) - PI * 0.5 + 0.5
+				cam_pitch = -0.22
+				_shot_at = _t + 0.6
 		"loot":
 			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
 			if _step == 0 and _t > 0.5:

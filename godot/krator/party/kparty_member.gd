@@ -32,6 +32,7 @@ var yaw := 0.0
 var moving := false
 var slaved := false                         # carried along by a haul: the haul places it
 var carry_clip := false                     # walks with the arms out for a load
+var carry_walk := ""                        # ... or with this clip instead (a body over the shoulder: her hands are put on it)
 var pull_clip := false                      # walks leaning into a cart's shafts
 var pace := 1.0                             # what a load in the hands costs (a cart pulled near her limit)
 var activity := "Idle"
@@ -215,6 +216,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		if pull_clip and fig.player.has_animation("pull_handcart"):
 			want = "pull_handcart"
 			scale_t = clampf(spd / 1.3, 0.5, 1.4)
+		elif carry_clip and carry_walk != "" and fig.player.has_animation(carry_walk):
+			want = carry_walk
+			scale_t = clampf(spd / 1.5, 0.5, 1.4)
 		elif carry_clip and fig.player.has_animation("walk_carry"):
 			want = "walk_carry"
 			scale_t = clampf(spd / 1.3, 0.6, 1.4)
