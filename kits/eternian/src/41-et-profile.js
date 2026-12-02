@@ -92,6 +92,7 @@ function etScreen(x,y,z,w,h,o){o=o||{};const m=TF(x,y+h/2,z);m.scale(new THREE.V
    says who put the sign up (lore/tongues-of-krator.html, "Signs on the street"; core/script/README.md):
      shop   cobalt cloth, the signs resist-dyed white, the family name in sound-marks beneath (a banner on its bracket);
      state  white porcelain (a plaque beside the door) or the State's white cloth, the signs cobalt, the office frame vermilion;
+     lintel a whitewashed board over the shop, the banner's signs repeated in black;
      heir   gold on black lacquer, the power sign first;
      warn   the vermilion ring or triangle on white;
      stone  the cut forms, cut pale into the dark stone they stand on (a transparent sheet over the stone, alpha tested).
@@ -101,6 +102,7 @@ function etScreen(x,y,z,w,h,o){o=o||{};const m=TF(x,y+h/2,z);m.scale(new THREE.V
 const ET_SIGN_LOOK={
  shop:{bg:'#1d3b78',inks:{ink:'#efeadc',seal:'#efeadc',gold:'#e0b84c'},hem:'#efeadc',rough:.92},
  state:{bg:'#f1eee6',inks:{ink:'#1d3b78',seal:'#b0352a',gold:'#b0352a'},hem:'#1d3b78',rough:.3},
+ lintel:{bg:'#ebe6d8',inks:{ink:'#1b1d22',seal:'#1b1d22',gold:'#1b1d22'},hem:null,rough:.9},
  heir:{bg:'#141416',inks:{ink:'#d4ab44',seal:'#d4ab44',gold:'#d4ab44'},hem:'#d4ab44',rough:.3,metal:.2},
  warn:{bg:'#f1eee6',inks:{ink:'#17202b',seal:'#b0352a',gold:'#b0352a'},hem:null,rough:.8},
  stone:{bg:null,inks:{ink:'#aaa699',seal:'#aaa699',gold:'#aaa699'},hem:null,rough:.95,form:'cut'}};   /* the cut shows pale in the State's dark stone */
@@ -130,11 +132,21 @@ function etBanner(x,y,z,w,h,spec){const k=spec?etSignMat(spec,w,h,true):null,m=T
  emit(k||'sign',gplane(),m,new THREE.Color(1,1,1),{su:1,sv:1});
  box('bronze',x,y,z,w+.2,.08,.08,P('bronze'));}
 /* a plaque of the sign, w x h, its foot at y, on a wall face at z (centred on x): the State's porcelain in a bronze rim (look
-   'state', the default), an Heir's lacquer in a gilt rim ('heir'), a warning on a white board in an iron rim ('warn'), or the
+   'state', the default), an Heir's lacquer in a gilt rim ('heir'), a shop's whitewashed lintel board in timber ('lintel'), a warning on a white board in an iron rim ('warn'), or the
    cut forms on a stone tablet ('stone'; o.bare: cut into the stone face already there). Walls stay pattern, never glyphic: a
    sign is always on its own board. Draws nothing on a page without core/script; returns whether it drew */
 function etPlaque(x,y,z,w,h,spec,o){o=o||{};const look=spec.look||'state',k=etSignMat(Object.assign({look:look},spec),w,h,false);if(!k)return false;
  let f=.006;
  if(look==='stone'){if(!o.bare){box(o.mk||'stone',x,y-.08,z+.06,w+.16,h+.16,.12,o.col||P('stoneD'));f=.126;}}
- else{const r=look==='warn'?.03:.05,rk=look==='heir'?'gilt':look==='warn'?'iron':'bronze';box(rk,x,y-r,z+.025,w+2*r,h+2*r,.05,P(look==='heir'?'gold':rk));f=.056;}
+ else{const r=look==='warn'?.03:.05,rk=look==='heir'?'gilt':look==='warn'?'iron':look==='lintel'?'timber':'bronze';box(rk,x,y-r,z+.025,w+2*r,h+2*r,.05,P(look==='heir'?'gold':rk));f=.056;}
  const m=TF(x,y+h/2,z+f);m.scale(new THREE.Vector3(w,h,1));emit(k,gplane(),m,new THREE.Color(1,1,1),{su:1,sv:1});return true;}
+/* a sign on its own post at (x, z), facing +z, o.y its foot: a shop's banner on a timber post and bracket (look 'shop'), else a
+   plaque on a post (iron for a warning, timber otherwise). For a yard, a jetty or a shed with no wall face to hang it on */
+function etSignPost(x,z,spec,o){o=o||{};const y=o.y==null?0:o.y,look=spec.look||'shop';
+ if(look==='shop'){if(!etSignMat(spec,.6,1.1,true))return false;box('timber',x,y,z,.14,3.2,.14,P('timber'));box('iron',x,y+2.95,z+.4,.05,.05,.8,P('iron'));etBanner(x,y+2.9,z+.75,.6,1.1,spec);return true;}
+ if(!etPlaque(x,y+1.25,z+.05,.5,.5,spec))return false;const pk=look==='warn'?'iron':'timber';box(pk,x,y,z,.1,2.0,.1,P(pk));return true;}
+/* a way stone or boundary stone at (x, z), facing +z, o.y its foot: a dark stone with the cut forms down its face (the chart: way
+   and boundary stones are carved, the place and its number) */
+function etWayStone(x,z,spec,o){o=o||{};const y=o.y==null?0:o.y,sd=P('stoneD');
+ if(!etPlaque(x,y+.25,z+.16,.48,.62,Object.assign({look:'stone',dir:'v'},spec),{bare:true}))return false;
+ box('stone',x,y,z,.62,1.0,.32,sd);box('stone',x,y+1.0,z,.5,.1,.26,sd);return true;}

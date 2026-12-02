@@ -16,7 +16,8 @@ defBuilding({key:'et_farmstead',name:'Farmstead',seed:7430,cut:true,w:30,d:28,h:
    furn:[['eternian_poor_reed_mat',4,.6],['eternian_poor_hearth',3,.4],['eternian_poor_mask_board',2,.25],['eternian_poor_block_bench',5,.35],['generic_sack',0,.5]]});popM();
   pushM(TF(5.5,0,-3,-PI/2));etTrade({w:6,d:4,G:.15,mk:'silt',roof:'pent',roofMk:'reed',poor:true,mask:false});popM();
   cyl('earth',3,0,4,2.4,.15,new THREE.Color(0x9a8a6a),14);FURNISH('job_winnowing_mat',3,.15,4,0);FURNISH('job_sheaf_rack',-3,0,4.5,0);
-  etField(0,10.5,26,6,new THREE.Color(0xc2a85a),8);etField(-10,-3,7,20,new THREE.Color(0x5a7a3a),10);}});
+  etField(0,10.5,26,6,new THREE.Color(0xc2a85a),8);etField(-10,-3,7,20,new THREE.Color(0x5a7a3a),10);
+  etWayStone(13.4,13.3,{items:['field','#7']});}});   /* the boundary stone: the field and its number, cut */
 
 /* the paddy: raised beds and flooded paddies between the canals, a field shelter on stilts (the census's chinampa
    growers: the lowlands are wet) */
@@ -27,7 +28,8 @@ defBuilding({key:'et_paddy',name:'Paddies',seed:7431,w:28,d:24,h:5,budget:30000,
   for(let i=0;i<3;i++)etField(-9+i*9,6.5,8,9,new THREE.Color(0x4a7a2a),5,false);
   box('water',0,0,1,28,.3,1.6,new THREE.Color(ET_WATER));box('water',-13.4,0,0,1.2,.3,24,new THREE.Color(ET_WATER));
   for(const [x,z] of [[11,1],[13,1],[11,3],[13,3]])box('timber',x,0,z,.15,1.6,.15,P('timber'));
-  box('timber',12,1.6,2,2.6,.15,2.6,P('timberL'));pushM(TF(12,1.75,2));etGable(2.4,2.4,0,1.2,{mk:'reed',col:P('reed'),ov:.3,gables:false});popM();}});
+  box('timber',12,1.6,2,2.6,.15,2.6,P('timberL'));pushM(TF(12,1.75,2));etGable(2.4,2.4,0,1.2,{mk:'reed',col:P('reed'),ov:.3,gables:false});popM();
+  etWayStone(13.4,11.4,{items:['field','water']});}});   /* the boundary stone: the wet fields */
 
 /* the tea garden: rows of the lowland infusion bushes and the lacquer trees, a hexagonal drying house (orchardmen) */
 defBuilding({key:'et_tea_garden',name:'Tea garden',seed:7432,cut:true,w:26,d:22,h:8,budget:60000,
@@ -36,7 +38,8 @@ defBuilding({key:'et_tea_garden',name:'Tea garden',seed:7432,cut:true,w:26,d:22,
  build(o){for(let r=0;r<6;r++)for(let i=0;i<9;i++){const x=-11+i*2.6,z=1+r*1.7;ellip('plain',x,0,z,.8,.7,.6,new THREE.Color(0x3e6a3a),0,8);}
   for(let i=0;i<5;i++){const x=-10+i*5;box('timber',x,0,-8.5,.25,2.2,.25,P('timber'));sph('plain',x,2.6,-8.5,1.3,new THREE.Color(0x4a6a32));}
   pushM(TF(5,0,-3.5));etTrade({plan:'hex',R:3.4,roof:'pyramid',roofMk:'tile',
-   furn:[['eternian_common_table',4,.6],['generic_tea_set',3,.5],['generic_floor_basket',5,.5],['generic_basket',2,.5]]});popM();}});
+   furn:[['eternian_common_table',4,.6],['generic_tea_set',3,.5],['generic_floor_basket',5,.5],['generic_basket',2,.5]]});popM();
+  etWayStone(12.2,10.4,{items:['field','cup']});}});   /* the boundary stone: the tea field */
 
 /* the mine: a headframe over the shaft, the winding house, the spoil heap and the ore bins (miners) */
 defBuilding({key:'et_mine',name:'Mine',seed:7433,cut:true,w:22,d:18,h:16,budget:60000,
@@ -48,7 +51,8 @@ defBuilding({key:'et_mine',name:'Mine',seed:7433,cut:true,w:22,d:18,h:16,budget:
   pushM(TF(4,0,-2));etTrade({w:6,d:5,roof:'pent',mask:'lead',chimney:[1.8,-1.6],
    furn:[['generic_crate',-1.8,-1.6,0],['eternian_common_bench',1,1.6,PI],['generic_lamp_oil',1.8,-1.6,0],['eternian_common_chest',-.2,-1.7,0]]});popM();
   ellip('earth',2,0,6.5,4.5,2.4,3,new THREE.Color(0x5a5048),0,10);
-  for(let i=0;i<3;i++)box('timber',-8+i*1.6,0,6,1.4,1.2,1.4,P('timber'));}});
+  for(let i=0;i<3;i++)box('timber',-8+i*1.6,0,6,1.4,1.2,1.4,P('timber'));
+  etSignPost(-6.3,2.2,{look:'warn',items:['beware:danger']});}});   /* the shaft: beware */
 
 /* the quarry: a stepped cut into the hill, the blocks dressed on the floor, a crane (quarrymen and masons) */
 defBuilding({key:'et_quarry',name:'Quarry',seed:7434,w:24,d:18,h:12,budget:40000,front:{x:0,z:9,yaw:0},
@@ -58,7 +62,8 @@ defBuilding({key:'et_quarry',name:'Quarry',seed:7434,w:24,d:18,h:12,budget:40000
   for(let i=0;i<7;i++)box('stone',-7+i*2.2,0,2+(i%2),1.4,.9,.9,st);
   box('timber',6,0,-1,.4,8,.4,P('timber'));beam('timber',[6,7.6,-1],[6,6.4,4],.3,P('timber'));box('iron',6,4.6,3.8,.03,1.8,.03,P('iron'));
   pushM(TF(-8,0,5));box('timber',0,0,0,4,.1,3,P('earth'));for(const x of [-1.8,1.8])for(const z of [-1.3,1.3])box('timber',x,0,z,.15,2.4,.15,P('timber'));
-   etPent(4,3,2.4,2.8,{mk:'reed',col:P('reed'),ov:.2});popM();}});
+   etPent(4,3,2.4,2.8,{mk:'reed',col:P('reed'),ov:.2});popM();
+  etSignPost(9.6,6.5,{look:'warn',items:['beware:mountain']});}});   /* beware the falling stone */
 
 /* the stock pens: the byres and sties of block, the duck pond, the dairy (dairymen; swineherds and duck keepers) */
 defBuilding({key:'et_stock_pens',name:'Stock pens',seed:7435,cut:true,w:22,d:18,h:7,budget:60000,

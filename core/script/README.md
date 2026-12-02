@@ -7,7 +7,7 @@ here, lifted from the page, so the page stays the one copy. So far the **Eternia
 | File | What | Written by |
 |---|---|---|
 | `eternian.py` | lifts the chart's Eternian block (between its `/* Eternian script */` markers) | hand |
-| `30-script-eternian.js` | `ETSCRIPT`: 70 signs and 10 numerals (icon, cut form, brush strokes, both readings, group), the four frames, the sound-marks, `board()`  `[G data]` | `python3 core/script/eternian.py --write` |
+| `30-script-eternian.js` | `ETSCRIPT`: 72 signs and 10 numerals (icon, cut form, brush strokes, both readings, group), the four frames, the sound-marks, `board()`  `[G data]` | `python3 core/script/eternian.py --write` |
 | `90-script-canvas.js` | `KSCRIPT.draw(g, board, {x, y, k, inks})`, `KSCRIPT.canvas(board, {k, pad, bg, inks})`  `[web]` | hand |
 | `eternian-signs.json` | every sign's and frame's brush outline as closed polygons, for Godot | `node core/script/export.js` |
 | `test-script.js` | the node test | hand |

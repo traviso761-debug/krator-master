@@ -52,7 +52,7 @@ defBuilding({key:'et_tannery',name:'Tannery',seed:7414,w:14,d:12,h:6,budget:5000
   for(const x of [-6,0,6])for(const z of [-4,4])box('timber',x,0,z,.2,3.2,.2,P('timber'));
   pushM(TF(0,0,0));etPent(12.4,8.4,3.2,3.9,{mk:'reed',col:P('reed'),ov:.4});popM();
   for(let i=0;i<3;i++){const x=-4+i*4;box('timber',x,0,5.2,.1,2.2,.1,P('timber'));box('timber',x+1.4,0,5.2,.1,2.2,.1,P('timber'));box('lime',x+.7,.6,5.2,1.2,1.4,.04,new THREE.Color(0x9a7a5a));}
-  pushM(TF(-5,0,-4.8));etTrade({w:3.4,d:2.2,G:.2,mk:'block',roof:'flat',mask:'lead',poor:true});popM();}});
+  pushM(TF(-5,0,-4.8));etTrade({w:3.4,d:2.2,G:.2,mk:'block',roof:'flat',mask:'lead',poor:true,board:{items:['house:hide','~tène']}});popM();}});   /* the house of hides, the Tène (Turner) family */
 
 /* the smithy: a brick forge with its hearth glowing, a tall flue, the anvil under an open side (smiths and craftsmen) */
 defBuilding({key:'et_smithy',name:'Smithy',seed:7415,cut:true,w:11,d:10,h:10,budget:70000,
@@ -141,6 +141,6 @@ defBuilding({key:'et_mushroom_cellar',name:'Mushroom cellar',seed:7423,cut:true,
  tags:{types:['farm'],wealth:'poor',style:'poor',job:'farming'},
  note:'a half-sunk vault of cast block, beds of dark-grown fungus by lamplight, a stair down',
  build(o){box('earth',0,0,0,10.4,1.4,8.4,P('earth'));
-  etTrade({w:9,d:7,G:.1,mk:'block',roof:'flat',mask:'lead',poor:true,sh:3,
+  etTrade({w:9,d:7,G:.1,mk:'block',roof:'flat',mask:'lead',poor:true,sh:3,board:{items:['house:mushroom','~grĩ']},   /* the house of mushrooms, the Grĩ (Green) family */
    furn:[['generic_mushrooms',-2.6,-2.6,0],['generic_mushrooms',0,-2.6,0],['generic_floor_basket',2.6,-2.6,0],['eternian_poor_block_bench',2.5,2.6,PI],['generic_lamp_oil',-3.4,2.4,0]],
    extra:F=>{for(const z of [-1.2,.6])box('earth',0,F.G,z,6.4,.5,.9,new THREE.Color(0x3a2e24));}});}});

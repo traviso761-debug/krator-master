@@ -72,8 +72,11 @@ function etTrade(o){const plan=o.plan||'rect',n=o.storeys||1,sh=o.sh||ET_SH,G=o.
     (by default beside the door, or over the shop's counter); o.plaque a board on a plaque beside the door (o.plaqueX). A board on a
     page without core/script draws only where the plain banner hung before (an o.sign given) */
  const sgk=o.board?etSignMat(o.board,.6,1.1,true):null,hx=plan==='hex';
- const sp=o.sign||(sgk?(hx?[o.shop?-o.R*.25:1.1,F.ap]:[o.shop?-1:(o.doorX||0)+1.3,o.d/2]):null);
+ const sp=o.sign||(sgk?(hx?[o.shop?-o.R*.25:1.1,F.ap]:[o.shop?-1:Math.min((o.doorX||0)+1.3,o.w/2-.45),o.d/2]):null);
  if(sp){box('iron',sp[0],G+2.9,sp[1]+.4,.05,.05,.8,P('iron'));etBanner(sp[0],G+2.85,sp[1]+.75,.6,1.1,o.board);}
+ /* a street shop's lintel board (rect, o.board): the banner's signs read across in black on whitewash, hung on the front of the awning over
+    the shop opening (the mask and step head take the space over the door; under the eaves the awning hid it), clear of the banner */
+ if(o.board&&o.shop&&!hx)etPlaque(-o.w*.12+1.3,G+2.55,o.d/2+.65,1.4,.3,{look:'lintel',dir:'h',items:o.board.items});
  if(o.plaque)etPlaque(o.plaqueX==null?(hx?0:(o.doorX||0))-(o.doorW==null?1.2:o.doorW)/2-.55:o.plaqueX,G+1.2,hx?F.ap+ET_T/2:o.d/2,.5,.5,o.plaque);
  if(o.extra)o.extra(F);
  return F;}
