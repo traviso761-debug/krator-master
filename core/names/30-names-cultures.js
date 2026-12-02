@@ -592,8 +592,10 @@ KNAMES.def({ id: 'kimr', typed: { 'ʼ': "'" }, tongue: 'Kimr tog', peoples: ['ki
   },
   patterns: [
     { w: 2, p: 'small llan clan', note: 'a child: the small name and the clan' },
-    { w: 5, p: 'small beast:mutate llan clan', note: 'one taken name, in the taking mutation' },
-    { w: 3, p: 'small beast:mutate beast:mutate llan clan', note: 'two deeds' },
+    { w: 2, p: 'small beast:mutate llan clan', note: 'one taken name, in the taking mutation' },
+    { w: 3, p: 'small ~beast:mutate llan clan', note: 'one taken name, alliterating with the small name where a deed allows' },
+    { w: 1, p: 'small beast:mutate beast:mutate llan clan', note: 'two deeds' },
+    { w: 2, p: 'small ~beast:mutate ~beast:mutate llan clan', note: 'two deeds, alliterating where they can (Darg Dwsgr Ddair)' },
     { w: 1, rank: 'king', p: 'small king:mutate beast:mutate', note: 'a war-king: the Aurochs taken (Hawrog)' },
-    { w: 1, rank: 'hero', p: 'hirw small beast:mutate beast:mutate', note: 'a dead hero: Hirw before the name, every taken name kept' }
+    { w: 1, rank: 'hero', p: 'hirw small ~beast:mutate ~beast:mutate', note: 'a dead hero: Hirw before the name, every taken name kept' }
   ] });

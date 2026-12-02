@@ -426,12 +426,12 @@ names on every run. "Built from" is each part's gloss, in order; *canon* marks a
 |---|---|---|---|
 | **Dwsg Llan Mamth** | dusk + clan + the Mammoth |  | `dwsg llan mamth` |
 | **Embr Fwl Llan Krag** | ember + bull: a bull's strength + clan + Krag (a founding hero) |  | `embr fwl llan krag` |
-| **Laid Lib Ddair Llan Krag** | light + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `laid lib ddair llan krag` |
+| **Laid Lib Loth Llan Krag** | light + glyptodont: guarding + ground sloth: patience + clan + Krag (a founding hero) |  | `laid lib loth llan krag` |
 | **Sdar Ddair Llan Krag** | star + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdar ddair llan krag` |
 | **Ros Llan Mamth** | rose + clan + the Mammoth |  | `ros llan mamth` |
 | **Swifft Llan Dair** | swift + clan + the Wolf |  | `swifft llan dair` |
 | **Rwd Hawrog Rainw** | root + the Aurochs: kingship + woolly rhino: the charge | king,  | `rwd hawrog rainw` |
-| **Hirw Kol Rainw Fer** | hero: the dead, carried + coal + woolly rhino: the charge + bear: boldness | hero,  | `hirw kol rainw fer` |
+| **Hirw Kol Helg Hemr** | hero: the dead, carried + coal + elk: swiftness + sabre-tooth: ferocity | hero,  | `hirw kol helg hemr` |
 
 ### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
 

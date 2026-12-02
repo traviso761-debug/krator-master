@@ -981,12 +981,12 @@ Eight people per culture from the demo, each with what it is built from. The sam
 |---|---|---|---|
 | **Dwsg Llan Mamth** | dusk + clan + the Mammoth |  | `dwsg llan mamth` |
 | **Embr Fwl Llan Krag** | ember + bull: a bull's strength + clan + Krag (a founding hero) |  | `embr fwl llan krag` |
-| **Laid Lib Ddair Llan Krag** | light + glyptodont: guarding + dire wolf: loyalty + clan + Krag (a founding hero) |  | `laid lib ddair llan krag` |
+| **Laid Lib Loth Llan Krag** | light + glyptodont: guarding + ground sloth: patience + clan + Krag (a founding hero) |  | `laid lib loth llan krag` |
 | **Sdar Ddair Llan Krag** | star + dire wolf: loyalty + clan + Krag (a founding hero) |  | `sdar ddair llan krag` |
 | **Ros Llan Mamth** | rose + clan + the Mammoth |  | `ros llan mamth` |
 | **Swifft Llan Dair** | swift + clan + the Wolf |  | `swifft llan dair` |
 | **Rwd Hawrog Rainw** | root + the Aurochs: kingship + woolly rhino: the charge | king,  | `rwd hawrog rainw` |
-| **Hirw Kol Rainw Fer** | hero: the dead, carried + coal + woolly rhino: the charge + bear: boldness | hero,  | `hirw kol rainw fer` |
+| **Hirw Kol Helg Hemr** | hero: the dead, carried + coal + elk: swiftness + sabre-tooth: ferocity | hero,  | `hirw kol helg hemr` |
 
 #### Low-Ria (the Western Dynasty) (Rīwa-Tōka (Low-Ria); `lowria`)
 
@@ -1368,6 +1368,10 @@ rules its writer had to decide.
     (*Adam*, *Smith*). Canon hand forms (*Grim*, *Bold*) stay.
 
 **The Godot twin is verified**: `knames_test.gd` gives all 520 golden names exactly as the page does (Godot 4.7.2, headless).
+
+**The Kimr alliterate** (the owner, 2026-12-01): many Kimr extend their names with deeds that alliterate with the small name when they
+can (*Darg Dwsgr Ddair*). A pattern part marked `~` prefers a list entry whose search key (after its op, so the taken form) starts
+with the first part's letter, and takes any entry when none does; the Kimr record weights its alliterating patterns 5 to 3.
 
 **The rules are on the tongues page** (`lore/tongues-of-krator.html`, 2026-11-30). The rulings above go into their tongues' tabs, each marked
 *[the owner, 2026-11-30]*: Vothic *hl- rh-*, the Hajlandsk *je*, the Tł'aai *-ar*, the Xanadui dental *t*, the learned Hykkousik *j*, the Dalab *h*,

@@ -4305,10 +4305,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Sbring Famth Helg",
-    "typed": "Hirw Sbring Famth Helg",
-    "key": "hirw sbring famth helg",
-    "gloss": "hero: the dead, carried + spring + mammoth: endurance + elk: swiftness",
+    "name": "Hirw Sbring Hemr Helg",
+    "typed": "Hirw Sbring Hemr Helg",
+    "key": "hirw sbring hemr helg",
+    "gloss": "hero: the dead, carried + spring + sabre-tooth: ferocity + elk: swiftness",
     "sex": null,
     "given": "Hirw"
    }
@@ -4353,10 +4353,10 @@
     "rank": "hero"
    },
    "expect": {
-    "name": "Hirw Rog Fwl Fer",
-    "typed": "Hirw Rog Fwl Fer",
-    "key": "hirw rog fwl fer",
-    "gloss": "hero: the dead, carried + rock + bull: a bull's strength + bear: boldness",
+    "name": "Hirw Rog Helg Hemr",
+    "typed": "Hirw Rog Helg Hemr",
+    "key": "hirw rog helg hemr",
+    "gloss": "hero: the dead, carried + rock + elk: swiftness + sabre-tooth: ferocity",
     "sex": null,
     "given": "Hirw"
    }
@@ -4369,10 +4369,10 @@
     "rank": "common"
    },
    "expect": {
-    "name": "Rwd Fer Rainw Llan Elg",
-    "typed": "Rwd Fer Rainw Llan Elg",
-    "key": "rwd fer rainw llan elg",
-    "gloss": "root + bear: boldness + woolly rhino: the charge + clan + the Elk",
+    "name": "Rwd Rainw Rainw Llan Elg",
+    "typed": "Rwd Rainw Rainw Llan Elg",
+    "key": "rwd rainw rainw llan elg",
+    "gloss": "root + woolly rhino: the charge + woolly rhino: the charge + clan + the Elk",
     "sex": null,
     "given": "Rwd"
    }
@@ -4405,10 +4405,10 @@
     }
    },
    "expect": {
-    "name": "Hirw Dwsd Dwsgr Fwl",
-    "typed": "Hirw Dwsd Dwsgr Fwl",
-    "key": "hirw dwsd dwsgr fwl",
-    "gloss": "hero: the dead, carried + dust + tusker: toughness + bull: a bull's strength",
+    "name": "Hirw Dwsd Hemr Helg",
+    "typed": "Hirw Dwsd Hemr Helg",
+    "key": "hirw dwsd hemr helg",
+    "gloss": "hero: the dead, carried + dust + sabre-tooth: ferocity + elk: swiftness",
     "sex": null,
     "given": "Hirw"
    }

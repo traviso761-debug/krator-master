@@ -167,12 +167,21 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 			break
 	var parts: Array = []
 	var used := {}
-	var draw := func(slot: String, want) -> Array:
+	# ini: prefer parts whose search key starts with it (the ~ mark: alliteration), after the op aop; "" = no preference
+	var draw := func(slot: String, want, ini: String, aop: String) -> Array:
 		var L: Array = []
 		for e in rec["lists"].get(slot, []):
 			var es: String = e[2] if e.size() > 2 and e[2] is String else ""
 			if es == "" or want == null or es == want:
 				L.append(e)
+		if ini != "":
+			var L2: Array = []
+			for e in L:
+				var f0: String = String(e[0]) if aop == "" or aop == "elide" else _op(aop, String(e[0]), rec)
+				if key(f0).substr(0, 1) == ini:
+					L2.append(e)
+			if not L2.is_empty():
+				L = L2
 		if L.is_empty():
 			return ["?" + slot, "(no list " + slot + ")"]
 		var i0: int = floori(s.next() * L.size()) % L.size()
@@ -210,6 +219,10 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 		elif tok.begins_with("-"):
 			glue = "-"
 			tok = tok.substr(1)
+		var allit := false
+		if tok.begins_with("~"):
+			allit = true
+			tok = tok.substr(1)
 		var op := ""
 		var om := op_re.search(tok)
 		if om and not tok.begins_with("'"):
@@ -230,7 +243,7 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 				gloss = who + "'s name"
 			else:
 				var want = "f" if who == "mother" else ("m" if who == "father" else null)
-				var e: Array = draw.call(String(rkin.get(who, "given")), want)
+				var e: Array = draw.call(String(rkin.get(who, "given")), want, "", "")
 				form = e[0]
 				gloss = who + ": " + String(e[1])
 		elif tok.begins_with("@"):
@@ -248,13 +261,16 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 				gloss = "(no " + slot + " drawn)"
 		elif tok.begins_with("^"):
 			slot = tok.substr(1)
-			var hp: Array = draw.call(slot, null)
+			var hp: Array = draw.call(slot, null, "", "")
 			var prev: String = parts[parts.size() - 1]["form"] if parts.size() > 0 else ""
 			form = hp[0][1] if vclass(prev, rec) == "f" else hp[0][0]
 			gloss = hp[1]
 		else:
 			var want2 = sex if (tok == rec.get("givenSlot", "") or sexed.has(tok)) else null
-			var d: Array = draw.call(tok, want2)
+			var ini := ""
+			if allit and parts.size() > 0:
+				ini = key(String(parts[0]["form"])).substr(0, 1)
+			var d: Array = draw.call(tok, want2, ini, op)
 			form = d[0]
 			gloss = d[1]
 			extra = d[3] if d.size() > 3 and d[3] is Array else null
