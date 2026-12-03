@@ -386,7 +386,7 @@ VERN.def({key:'vern_crane_wharf',name:'Harbour crane wharf',family:'industry',ta
 VERN.def({key:'vern_port_warehouse',name:'Port bonded warehouse',family:'trade',tags:{type:['market','industry'],wealth:'middle',lit:false,role:'warehouseman',job:'warehousing'},w:22,d:16,h:11,build:buildVernPortWarehouse});
 VERN.def({key:'vern_customs_house',name:'Port customs house',family:'civic',tags:{type:['civic','market'],wealth:'civic',lit:true,role:'customs',job:'customs'},w:20,d:16,h:12.5,build:buildVernCustomsHouse});
 VERN.def({key:'vern_harbour_light',name:'Harbour lighthouse',family:'civic',tags:{type:['infrastructure','civic'],wealth:'civic',lit:true,role:'lighthouse_keeper'},w:12,d:12,h:22,build:buildVernHarbourLight});
-VERN.def({key:'vern_sailors_tavern',name:'Sailors\' tavern',family:'trade',tags:{type:['tavern/inn'],wealth:'poor',lit:false,role:'innkeeper'},w:16,d:14,h:9.5,build:buildVernSailorsTavern});
+VERN.def({key:'vern_sailors_tavern',name:'Sailors\' tavern',family:'trade',tags:{type:['tavern/inn'],wealth:'poor',lit:false,role:'innkeeper',job:'brewing'},w:16,d:14,h:9.5,build:buildVernSailorsTavern});
 VERN.def({key:'vern_ropewalk',name:'Ropewalk and sail loft',family:'industry',tags:{type:['industry'],wealth:'poor',lit:false,role:'shipwright',job:'carpentry'},w:28,d:10,h:7.5,build:buildVernRopewalk});
-VERN.def({key:'vern_ferry_slip',name:'Ferry slip',family:'infrastructure',tags:{type:['infrastructure','market'],wealth:'middle',lit:false,role:'ferryman'},w:14,d:18,h:6.5,build:buildVernFerrySlip});
+VERN.def({key:'vern_ferry_slip',name:'Ferry slip',family:'infrastructure',tags:{type:['infrastructure','market'],wealth:'middle',lit:false,role:'ferryman',job:'trading'},w:14,d:18,h:6.5,build:buildVernFerrySlip});
 VERN.def({key:'vern_coastguard_berth',name:'Coastguard cutter berth',family:'civic',tags:{type:['civic','military'],wealth:'civic',lit:true,role:'coastguard'},w:20,d:18,h:10.5,build:buildVernCoastguardBerth});
