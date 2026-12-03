@@ -507,7 +507,7 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 	st["hp"] = float(st["hp"]) - final_dmg
 
 	# Bleed buildup on biological limbs from cut/pierce strikes
-	var is_robotic := String(st["prosthetic_id"]) != "" or species in ["skeleton", "aidol"]
+	var is_robotic := String(st["prosthetic_id"]) != "" or species in ["skeleton", "aidol", "mech"]
 	# what it hurts: pain (none in metal), and a blow to the head dazes
 	if final_dmg > 0.0 and not is_robotic and not status.is_machine:
 		pain += final_dmg * float(PAIN_K.get(zone, 1.0)) * clampf(1.25 - toughness / 250.0, 0.8, 1.25)

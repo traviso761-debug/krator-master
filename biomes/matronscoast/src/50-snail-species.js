@@ -1,6 +1,6 @@
-// ================================================================= MATRONSCOAST — 10 native species, PBR shell/nacre materials & 3D giant molluscs ([draw])
+// ================================================================= MATRONSCOAST — 19 native species, PBR shell/nacre materials & 3D giant molluscs ([draw])
 // Registers BIO.kit('matronscoast') -> MATRON:
-//   10 snail-coevolved native flora species (PLAN.md section 5.1):
+//   19 snail-coevolved native flora species (PLAN.md section 5.1 + coastal/kelpfront/cloudslope/skerry expansion):
 //     1. nacretree        (18-32 m Pearl-Plum / Nacre-Fig; 2.2 m browse-skirt + cauliflorous white calcium-fruit balls at 1.2-1.8 m)
 //     2. radulathorn      (8-16 m Glass-Collar Palm; lower 2.45 m trunk armed with downward opaline-silica spine whorls)
 //     3. conchorchid      (0.5-1.2 m Matrons Twin-Slipper Orchid on cemented coquina conch-middens)
@@ -11,6 +11,15 @@
 //     8. velvetkelp_stub  (0.3-1.1 m Rasped Kelp Holdfast; Farside landkelp cropped by giant snails on kelpfront)
 //     9. cloudpodocarp    (22-38 m Skerry Mist-Yew on +2,150 m Cfb cloudslope hung with Painted Lantern-Snails)
 //    10. murexwort        (Purple-Spore Liverwort; fixative moss boiled with snail glands for Yonni Tyrian-purple dye)
+//    11. chalkfig         (14-24 m Lime-Buttress Strangler Fig; calcified aerial roots & 2.2 m browse-skirt on skerries)
+//    12. opalthorn_briar  (1.2-2.2 m Radula-Bane Glass Briar; opaline-spined nurse thicket shielding coastal saplings)
+//    13. mucusmoss        (Silver-Trail Velour Moss; mucin-fed emerald cushion along silver-highway shoulders)
+//    14. tufalily         (0.7-1.4 m Cataract Tufa-Lily; calciphile cream-and-jade lily on shell-tufa cataract steps)
+//    15. saltmyrtle       (3-7 m Skerry Spray-Myrtle; copper-flushed wind-sheared shrub on outer granite skerries)
+//    16. shellginger      (1.0-1.9 m Coquina Shell-Ginger; cineole-pungent spice clump on alkaline midden skirts)
+//    17. misttreefern     (3.5-7.5 m Cloudslope Shag-Treefern; fibrous-trunked montane tree fern sheltering Shag-Snails)
+//    18. nacrebracket     (Pearl-Rim Shelf Fungus; iridescent ivory-violet bracket on fallen browsewood logs)
+//    19. wracksamphire    (0.3-0.7 m Intertidal Glass-Samphire; succulent halophyte in wave-washed skerry crevices)
 //   Plus procedural 3D Giant Molluscs & Predators (dextral & 2% sinistral Queen-Shell helicospirals, 8-plated Megachiton,
 //   Velvet Keel-Slug, Harpoon Cone-Snail, Painted Lantern-Snail, Shag-Shell Mountain Snail, and Skerry Anvil-Stork).
 BIO.kit('matronscoast');
@@ -46,6 +55,15 @@ var MATRON={
   slimeCup:[0x963248,0x6e8438,0xb43e54,0x587432],
   scrapeLichen:[0x388878,0xc89e34,0x449884,0xd6ae40],
   murexWort:[0x6c2468,0x822c7c,0x581c56,0x94388c],
+  chalkFig:[0x4a7838,0x588644,0x3e6830,0x64924c],
+  opalBriar:[0x346840,0x42784c,0x2a5834,0x508658],
+  mucusMoss:[0x448c58,0x58a06a,0x387a4c,0x6eb47e],
+  tufaLily:[0x4c844a,0x5c9456,0xf0eadc,0xe6dfc8],
+  saltMyrtle:[0x3e6c44,0x567a48,0x8c4c34,0x48724c],
+  shellGinger:[0x3c7634,0x4a8640,0xd65438,0xe47448],
+  treeFern:[0x2c6438,0x387444,0x24542e,0x44824e],
+  nacreBracket:[0xeee6f2,0xdcd2e6,0xf6f0ea,0xc8bed4],
+  samphire:[0x588c52,0x6a9c5e,0x946246,0x4c7c48],
   pearlFruit:[0xf6f2ec,0xede8fc,0xfaf4ea,0xe6f0f4],
   towerShell:[0x7c482c,0x945836,0x683a22,0xa86c44],
   queenShell:[0xf2eaf6,0xe4d8f4,0xf8f0ea],
@@ -56,54 +74,89 @@ var MATRON={
   shagSnail:[0x5c683c,0x6e7846,0x4e5834]
  };
 
- // ---------------------------------------------------------------- 10 endemic & snail-coevolved species
+ // ---------------------------------------------------------------- 19 endemic & snail-coevolved species
  const SPECIES=MATRON.SPECIES=[
   {key:'nacretree',name:'Pearl-Plum Nacre-Fig (Ficus margaritifera)',
    how:'Buttressed 18-32 m calcified-bark rainforest tree trimmed cleanly at the 2.2 m snail browse-skirt while dangling clusters of chalky white calcium-rich fruits on trunk cords at 1.2-1.8 m for giant snail seed dispersal.',
-   items:['mc_nacre_fol','mc_pearl_fruit'],tags:K('tropic..subtropic','humid','both',['Af','Cfa'],'browse_cathedral')},
+   items:['mc_nacre_fol','mc_pearl_fruit'],tags:K('tropic..subtropic','humid','both',['Af','Cfa'],'browse_cathedral',{
+    harvest:HV('timber, lime-ash',['pearl-plum pulp'],false,'Dense stone-bark timber; chalky calcium-rich fruit pulp eaten sweet or burned for shell-lime ash.','fruit')})},
   {key:'radulathorn',name:'Glass-Collar Silica Palm (Bactris opalina)',
    how:'Slender 8-16 m coastal palm ringing its lower 2.45 m trunk in downward-angled whorls of razor-hard biogenic opal spines that deflect giant snail radulae.',
-   items:['mc_palm_frond','mc_silica_whorl'],tags:K('tropic..subtropic','humid','no',['Af','Cfa'],'browse_cathedral')},
+   items:['mc_palm_frond','mc_silica_whorl'],tags:K('tropic..subtropic','humid','no',['Af','Cfa'],'browse_cathedral',{
+    harvest:HV('thatch',['palm heart'],false,'Waterproof coastal thatch fronds; glassy biogenic silica spines harvested as Yonni surgical lancets and strike-sparks.')})},
   {key:'conchorchid',name:'Matrons Twin-Slipper Orchid (Cypripedium matronae)',
    how:'Calciphile 0.5-1.2 m magenta-and-ivory twin-pouch slipper orchid rooted exclusively on cemented pH 8.1 coquina conch-middens.',
-   items:['mc_orchid','mc_orchid_pouch'],tags:K('tropic..subtropic','humid','no',['Af','Cfa'],'coquina_midden',{holy:true})},
+   items:['mc_orchid','mc_orchid_pouch'],tags:K('tropic..subtropic','humid','no',['Af','Cfa'],'coquina_midden',{holy:true,
+    harvest:HV('none',[],true,'Mucilaginous twin-pouch salve cools salt-spray chafing and harpoon-snail stings; sacred to Yonni Twin-Queens.','medicine')})},
   {key:'bitterfern',name:'Alkaloid Shield-Fern (Dryopteris saponaria)',
    how:'Saponin-bitter 0.9-1.8 m dark blue-green floor fern left untouched by grazing Tower-Snails, forming lush emerald islands beside bare mucus highways.',
-   items:['mc_fern'],tags:K('tropic..temperate','humid','both',['Af','Cfa','Cfb'],'browse_cathedral')},
+   items:['mc_fern'],tags:K('tropic..temperate','humid','both',['Af','Cfa','Cfb'],'browse_cathedral',{
+    harvest:HV('none',[],true,'Boiled saponin frond-wash repels leeches and Shroud-Ants along inland border trails.','reagent')})},
   {key:'scrapelichen',name:'Radula-Stripe Rock Crust (Verrucaria radularis)',
    how:'Fast-regenerating teal-and-gold epilithic lichen and algal crust etched with parallel zigzag mollusc grazing tracks across skerry granite.',
-   items:['mc_scrapelichen'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'skerry_intertidal')},
+   items:['mc_scrapelichen'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'skerry_intertidal',{
+    harvest:HV('none',['scraped golden thallus'],false,'Emergency coastal broth thickener and golden-ochre mineral indicator on granite skerries.')})},
   {key:'slimecup',name:'Mucus-Trap Calcareous Pitcher (Nepenthes mucivora)',
    how:'Low 0.4-0.9 m fluted crimson-and-jade pitcher clusters lining slime-highway rims, fermenting stray snail mucus into a sweet fly-trapping lure.',
-   items:['mc_slimecup','mc_slimecup_lid'],tags:K('tropic..subtropic','humid','yes',['Af','Cfa'],'mucus_highway')},
+   items:['mc_slimecup','mc_slimecup_lid'],tags:K('tropic..subtropic','humid','yes',['Af','Cfa'],'mucus_highway',{
+    harvest:HV('none',[],true,'Sterile viscoelastic pitcher mucilage sets clean waterproof wound dressings and feather-fletching glue.','medicine')})},
   {key:'shellreed',name:'Coquina Pool Sedge (Cladium conchiferum)',
    how:'Sharp-edged 1.0-2.0 m silica-and-lime marsh sedge ringing shell-dammed emerald pools and coastal cataracts.',
-   items:['mc_sedge'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'coquina_midden',{crop:'eelgrass'})},
+   items:['mc_sedge'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'coquina_midden',{crop:'eelgrass',
+    harvest:HV('weaving',[],false,'Plaited into heavy snail-gathering creels; calcined silica-lime ash tempers Yonni hydraulic sealime mortar.')})},
   {key:'velvetkelp_stub',name:'Rasped Landkelp Holdfast (Macrocystis abrasa)',
    how:'Scarred 0.3-1.1 m lime-stiffened landkelp holdfasts and gnawed stipe stumps cropped relentlessly by littoral Tower-Snails and Megachitons along the southern Farside border.',
-   items:['mc_kelp_shred'],tags:K('tropic..temperate','humid','yes',['Af'],'kelp_front',{kin:'farside.landkelp',crop:'kelp-ash'})},
+   items:['mc_kelp_shred'],tags:K('tropic..temperate','humid','yes',['Af'],'kelp_front',{kin:'farside.landkelp',crop:'kelp-ash',
+    harvest:HV('none',['kombu rind'],false,'Cropped holdfasts burned for potash, soda, and iodine reagent along the southern kelp frontier.','reagent')})},
   {key:'cloudpodocarp',name:'Skerry Mist-Yew (Podocarpus nubicola)',
    how:'Salt- and mist-tolerant 22-38 m upper Cfb cloud-rainforest conifer draped in jewel-banded Painted Lantern-Snails above +1,900 m.',
-   items:['mc_yew_fol'],tags:K('temperate','humid','both',['Cfb','Dfb'],'cloud_cataract')},
+   items:['mc_yew_fol'],tags:K('temperate','humid','both',['Cfb','Dfb'],'cloud_cataract',{
+    harvest:HV('boat-timber, bow-stave',[],false,'Rot-proof resinous planking for skerry surf-skiffs and laminated Spear-Queen war-bows.')})},
   {key:'murexwort',name:'Purple-Spore Fixative Liverwort (Marchantia purpurea)',
    how:'Royal plum-violet thallose liverwort mat on wet coquina and skerry spray-ledges, boiled as mordant with snail hypobranchial glands to set Yonni Tyrian-purple cloth dye.',
-   items:['mc_murexwort'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'skerry_intertidal',{crop:'bay-purple'})}
+   items:['mc_murexwort'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'skerry_intertidal',{crop:'bay-purple',
+    harvest:HV('none',[],false,'Indispensable mordant moss fixing snail hypobranchial royal Tyrian-purple and crimson dyes on linen and ramie.','dye')})},
+  {key:'chalkfig',name:'Lime-Buttress Strangler Fig (Ficus calcifuga)',
+   how:'Spreading 14-24 m coastal banyan with pale calcium-encrusted aerial roots gripping skerry limestone and a 2.2 m snail-trimmed under-canopy.',
+   items:['mc_chalkfig_fol'],tags:K('tropic..subtropic','humid','both',['Af','Cfa'],'browse_cathedral',{
+    harvest:HV('timber, bast',['fig fruit'],false,'Salt-resistant curved boat ribs; inner bast twists into fishing cordage and small figs dry for coastal rations.','fruit')})},
+  {key:'opalthorn_briar',name:'Radula-Bane Glass Briar (Smilax opalescens)',
+   how:'Tangled 1.2-2.2 m coastal shrub armed with translucent opaline-silica prickles forming snail-proof nurse thickets around young saplings.',
+   items:['mc_briar_fol','mc_briar_thorn'],tags:K('tropic..subtropic','humid','no',['Af','Cfa'],'browse_cathedral',{
+    harvest:HV('none',['young briar shoots'],true,'Tender spring shoots boiled as crisp greens; thorny canes hedge Yonni taro plots against giant Tower-Snails.')})},
+  {key:'mucusmoss',name:'Silver-Trail Velour Moss (Hypnum mucicola)',
+   how:'Luminous emerald-silver velvet cushion moss carpeting the damp raised shoulders of opalescent Mucus Silver-Highways.',
+   items:['mc_mucusmoss'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'mucus_highway',{
+    harvest:HV('none',[],true,'Antiseptic mucin-fed caulking moss used to pack skerry skiff seams and dress wet coastal blisters.')})},
+  {key:'tufalily',name:'Cataract Tufa-Lily (Crinum tufacola)',
+   how:'Calciphile 0.7-1.4 m cream-and-jade strap-leaved lily blooming along shell-cemented tufa steps and misty cloudslope spray ledges.',
+   items:['mc_tufalily','mc_tufalily_bloom'],tags:K('subtropic..temperate','humid','yes',['Cfa','Cfb'],'cloud_cataract',{
+    harvest:HV('fibre',[],true,'Silky leaf fibres weave fine ceremonial sashes; roasted bulb poultice draws sea-urchin and harpoon-snail venom.')})},
+  {key:'saltmyrtle',name:'Skerry Spray-Myrtle (Metrosideros salina)',
+   how:'Wind-sheared 3-7 m copper-flushed coastal shrub clinging to outer granite skerries and kelpfront bluffs above heavy surf.',
+   items:['mc_myrtle_fol'],tags:K('tropic..temperate','humid','no',['Af','Cfa','Cfb'],'skerry_intertidal',{
+    harvest:HV('fuel, carving',['myrtle berry'],true,'Dense aromatic firewood burning clean in wet fog; distilled leaf oil scents Yonni sealime-kiln smudges.','fruit')})},
+  {key:'shellginger',name:'Coquina Shell-Ginger (Alpinia conchicola)',
+   how:'Broad-leaved 1.0-1.9 m rhizomatous spice clump rooted in alkaline conch-midden skirts, its pungent cineole oils deterring grazing slugs.',
+   items:['mc_shellginger','mc_ginger_cone'],tags:K('tropic..subtropic','humid','both',['Af','Cfa'],'coquina_midden',{
+    harvest:HV('weaving',['ginger rhizome'],true,'Aromatic rhizome seasons boiled snail stew and wards off chill; broad waxy leaves wrap steamed fish and weave rain-mats.')})},
+  {key:'misttreefern',name:'Cloudslope Shag-Treefern (Dicksonia nubigena)',
+   how:'Fibrous-trunked 3.5-7.5 m montane tree fern of the +2,150 m Cfb cloudslope cataract, its furry brown stipes sheltering Shag-Shell Mountain Snails.',
+   items:['mc_treefern_frond'],tags:K('temperate','humid','yes',['Cfb','Dfb'],'cloud_cataract',{
+    harvest:HV('carving, fibre',['fiddlehead'],false,'Rot-proof fibrous trunks carve into water conduits; coiled young fiddleheads are steamed as upland greens.')})},
+  {key:'nacrebracket',name:'Pearl-Rim Shelf Fungus (Trametes margarita)',
+   how:'Iridescent ivory-and-violet perennial bracket fungus colonizing damp fallen browsewood logs and calcified tree buttresses.',
+   items:['mc_nacrebracket'],tags:K('tropic..temperate','humid','yes',['Af','Cfa','Cfb'],'browse_cathedral',{
+    harvest:HV('tinder',[],true,'Dried punk layer carries slow-burning kiln embers in driving rain; powdered bracket yields pearlescent pigment.','reagent')})},
+  {key:'wracksamphire',name:'Intertidal Glass-Samphire (Salicornia radulivora)',
+   how:'Succulent 0.3-0.7 m jointed halophyte wedged into wave-washed skerry granite crevices and kelpfront shingle beyond Megachiton reach.',
+   items:['mc_samphire'],tags:K('tropic..temperate','humid','yes',['Af','Cfa'],'kelp_front',{
+    harvest:HV('none',['salty samphire stems'],false,'Crisp pickled coastal greens; dried ash supplies soda flux for coastal glassmaking and soap.','reagent')})}
  ];
  SPECIES.forEach((S,i)=>{S.i=i;});
 
- MATRON.HARVEST={
-  nacretree:HV('timber, lime-ash',['pearl-plum pulp'],false,'Dense stone-bark timber; chalky calcium-rich fruit pulp eaten sweet or burned for shell-lime ash.','fruit'),
-  radulathorn:HV('thatch',['palm heart'],false,'Waterproof coastal thatch fronds; glassy biogenic silica spines harvested as Yonni surgical lancets and strike-sparks.'),
-  conchorchid:HV('none',[],true,'Mucilaginous twin-pouch salve cools salt-spray chafing and harpoon-snail stings; sacred to Yonni Twin-Queens.','medicine'),
-  bitterfern:HV('none',[],true,'Boiled saponin frond-wash repels leeches and Shroud-Ants along inland border trails.','reagent'),
-  scrapelichen:HV('none',['scraped golden thallus'],false,'Emergency coastal broth thickener and golden-ochre mineral indicator on granite skerries.'),
-  slimecup:HV('none',[],true,'Sterile viscoelastic pitcher mucilage sets clean waterproof wound dressings and feather-fletching glue.','medicine'),
-  shellreed:HV('weaving',[],false,'Plaited into heavy snail-gathering creels; calcined silica-lime ash tempers Yonni hydraulic sealime mortar.'),
-  velvetkelp_stub:HV('none',['kombu rind'],false,'Cropped holdfasts burned for potash, soda, and iodine reagent along the southern kelp frontier.','reagent'),
-  cloudpodocarp:HV('boat-timber, bow-stave',[],false,'Rot-proof resinous planking for skerry surf-skiffs and laminated Spear-Queen war-bows.'),
-  murexwort:HV('none',[],false,'Indispensable mordant moss fixing snail hypobranchial royal Tyrian-purple and crimson dyes on linen and ramie.','dye')
- };
- SPECIES.forEach(S=>{S.tags.harvest=MATRON.HARVEST[S.key];});
+ MATRON.HARVEST={};
+ SPECIES.forEach(S=>{MATRON.HARVEST[S.key]=S.tags.harvest;});
 
  const byKey={};
  SPECIES.forEach(S=>{byKey[S.key]=S;});
@@ -466,6 +519,13 @@ var MATRON={
  BIO.def('mc_orchid',BIO.geo.clump(),M.orchid,{label:'Matrons Twin-Slipper Orchid bloom spray'});
  BIO.def('mc_sedge',BIO.geo.clump(),M.sedge,{label:'Coquina Pool Sedge calcareous tussock'});
  BIO.def('mc_kelp_shred',BIO.geo.clump(),M.kelpstub,{label:'Snail-rasped landkelp blade shred'});
+ BIO.def('mc_chalkfig_fol',BIO.geo.clump(),M.nacrefol,{attrs:['aN'],label:'Lime-Buttress Strangler Fig canopy spray'});
+ BIO.def('mc_briar_fol',BIO.geo.clump(),M.fern,{label:'Radula-Bane Glass Briar thorny thicket'});
+ BIO.def('mc_tufalily',BIO.geo.clump(),M.sedge,{label:'Cataract Tufa-Lily strap-leaf rosette'});
+ BIO.def('mc_myrtle_fol',BIO.geo.clump(),M.yewfol,{attrs:['aN'],label:'Skerry Spray-Myrtle wind-sheared foliage'});
+ BIO.def('mc_shellginger',BIO.geo.clump(),M.fern,{label:'Coquina Shell-Ginger aromatic spice clump'});
+ BIO.def('mc_treefern_frond',BIO.geo.clump(),M.palmfrond,{label:'Cloudslope Shag-Treefern arching crown frond'});
+ BIO.def('mc_samphire',BIO.geo.clump(),M.sedge,{label:'Intertidal Glass-Samphire succulent halophyte'});
 
  // 3D coevolved botanical structures (BIO.fung & custom opaline whorls)
  BIO.def('mc_pearl_fruit',BIO.fung.pod({tip:0.18,h:1.18,seg:10,rings:6,hang:true}),M.shellNacre,{label:'Pearl-Plum cauliflorous calcium-bribe fruit'});
@@ -475,6 +535,11 @@ var MATRON={
  BIO.def('mc_slimecup_lid',BIO.fung.cap({form:'disc',h:0.22,seg:8,rings:2,under:'none',seed:92012}),M.organicPitcher,{label:'Mucus-Trap Pitcher nectar operculum'});
  BIO.def('mc_scrapelichen',BIO.fung.crust({lobes:7,lobeA:0.26,seg:14,rings:3,seed:92013}),M.organicLichen,{label:'Radula-Stripe grazed rock lichen crust'});
  BIO.def('mc_murexwort',BIO.fung.crust({lobes:6,lobeA:0.30,seg:14,rings:3,seed:92014}),M.organicLichen,{label:'Purple-Spore Tyrian-mordant liverwort mat'});
+ BIO.def('mc_briar_thorn',G.makeSilicaWhorlGeo(),M.mineralOpaline,{label:'Radula-Bane Glass Briar opaline prickle collar'});
+ BIO.def('mc_mucusmoss',BIO.fung.cap({form:'dome',h:0.28,seg:10,rings:3,lump:0.22,under:'none',seed:92015}),M.organicLichen,{label:'Silver-Trail Velour Moss mucin cushion'});
+ BIO.def('mc_tufalily_bloom',BIO.fung.cap({form:'funnel',h:0.52,seg:8,rings:3,under:'none',seed:92016}),M.shellNacre,{label:'Cataract Tufa-Lily calciphile trumpet bloom'});
+ BIO.def('mc_ginger_cone',BIO.fung.pod({tip:0.32,h:1.45,seg:8,rings:4}),M.organicPitcher,{label:'Coquina Shell-Ginger crimson spice cone'});
+ BIO.def('mc_nacrebracket',BIO.fung.cap({form:'shelf',h:0.24,seg:10,rings:3,under:'pores',seed:92017}),M.shellNacre,{label:'Pearl-Rim Shelf Fungus iridescent bracket'});
 
  // 3D Giant Molluscs, Predators, Coquina Conch-Clasts & Anvil Boulders
  G.shellDex=G.makeSpiralShellGeo({sinistral:false,whorls:3.9});
@@ -723,6 +788,108 @@ var MATRON={
   return{tris:tris,H:h};
  };
 
+ /* 5. Lime-Buttress Strangler Fig (chalkfig, 14-24 m): calcified aerial roots & 2.2 m snail browse-skirt */
+ MATRON.growChalkFig=function(x,y,z,seed,scale){
+  const sc=scale==null?1:scale;
+  const H0=lerp(14.5,22.5,H(seed,1,0,0x441))*sc;
+  const r0=Math.max(0.24,H0*0.036*(0.88+0.24*H(seed,2,0,0x441)));
+  let tris=0;
+  BIO.tree(x,z,()=>{
+   const trunk=[];
+   for(let i=0;i<=5;i++){
+    const t=i/5;
+    const flare=1+0.85*Math.pow(Math.max(0,1-t/0.22),2);
+    trunk.push({x:x,y:y-0.70+(H0+0.70)*t,z:z,r:i===5?0.04:Math.max(0.07,r0*(1-0.75*t)*flare)});
+   }
+   tris+=BIO.tube('mc_nacre_bark',trunk,0xd2ccc0,{seg:6});
+   for(let k=0;k<4;k++){
+    const az=(k/4)*TAU+0.4*H(seed,10+k,1,0x442);
+    const rSpan=r0*(2.8+0.8*H(seed,10+k,2,0x442));
+    const rootPts=BIO.flareJoin([
+     {x:x+Math.cos(az)*r0*0.5,y:y+3.2,z:z+Math.sin(az)*r0*0.5,r:r0*0.34},
+     {x:x+Math.cos(az)*rSpan*0.65,y:y+1.1,z:z+Math.sin(az)*rSpan*0.65,r:r0*0.22},
+     {x:x+Math.cos(az)*rSpan,y:y-0.7,z:z+Math.sin(az)*rSpan,r:r0*0.12}
+    ],{parentR:r0,k:1.6,sink:0.55,len:2.2});
+    tris+=BIO.tube('mc_nacre_bark',rootPts,0xd8d2c6,{seg:4});
+   }
+   let maxReach=2.2;
+   for(let ti=0;ti<3;ti++){
+    const tf=(ti+0.5)/3,baseT=0.40+0.52*tf;
+    for(let b=0;b<3;b++){
+     const az=(b/3)*TAU+ti*1.2+0.35*H(seed,30+ti*3+b,1,0x443);
+     const reach=H0*0.28*Math.sin(tf*Math.PI*0.85+0.32);
+     if(reach>maxReach)maxReach=reach;
+     const by0=y+H0*baseT,pR=Math.max(0.07,r0*(1-0.70*baseT));
+     const ex=x+Math.cos(az)*reach,ez=z+Math.sin(az)*reach,ey=by0+reach*0.14;
+     const mx=lerp(x,ex,0.52),my=lerp(by0,ey,0.56)+reach*0.05,mz=lerp(z,ez,0.52);
+     const brPts=BIO.flareJoin([
+      {x:x,y:by0,z:z,r:Math.max(0.055,pR*0.46)},
+      {x:mx,y:my,z:mz,r:Math.max(0.04,pR*0.28)},
+      {x:ex,y:ey,z:ez,r:0.032}
+     ],{parentR:pR,k:1.55,sink:0.55,len:2.0});
+     tris+=BIO.tube('mc_nacre_bark',brPts,0xcac4b8,{seg:4});
+     const fCol=C(PAL.chalkFig[(ti*3+b)%PAL.chalkFig.length]);
+     const padW=reach*0.92,padH=padW*0.62;
+     BIO.put('mc_chalkfig_fol',[ex,ey,ez],qEuler(0,az,0),[padW,padH,padW],fCol);
+     BIO.put('mc_chalkfig_fol',[mx,my,mz],qEuler(0,az+1.0,0),[padW*0.74,padH*0.72,padW*0.74],fCol);
+    }
+   }
+   const topW=H0*0.24;
+   BIO.put('mc_chalkfig_fol',[x,y+H0,z],qEuler(0,seed,0),[topW,topW*0.62,topW],C(PAL.chalkFig[0]));
+   MATRON.CROWNS.push({x:x,z:z,y0:y+H0*0.38,h:H0*0.62,r:maxReach*1.2});
+  },{range:420});
+  return{tris:tris,H:H0,r0:r0};
+ };
+
+ /* 6. Skerry Spray-Myrtle (saltmyrtle, 3-7 m): wind-sheared copper-flushed coastal shrub on outer skerries */
+ MATRON.growSaltMyrtle=function(x,y,z,seed,scale){
+  const sc=scale==null?1:scale;
+  const H0=lerp(3.2,6.4,H(seed,1,0,0x451))*sc;
+  let tris=0;
+  BIO.tree(x,z,()=>{
+   for(let k=0;k<3;k++){
+    const az=(k/3)*TAU+0.5*H(seed,k,1,0x452);
+    const spR=H0*(0.36+0.18*H(seed,k,2,0x452));
+    const mx=x+Math.cos(az)*spR*0.5,mz=z+Math.sin(az)*spR*0.5,my=y+H0*0.48;
+    const ex=x+Math.cos(az)*spR,ez=z+Math.sin(az)*spR,ey=y+H0*(0.82+0.18*H(seed,k,3,0x452));
+    tris+=BIO.tube('mc_yew_bark',[
+     {x:x,y:y-0.30,z:z,r:0.11},
+     {x:mx,y:my,z:mz,r:0.068},
+     {x:ex,y:ey,z:ez,r:0.032}
+    ],0x745848,{seg:4});
+    const fCol=C(PAL.saltMyrtle[(k+Math.floor(H(seed,k,4,0x452)*4))%PAL.saltMyrtle.length]);
+    const pw=H0*0.44;
+    BIO.put('mc_myrtle_fol',[ex,ey,ez],qEuler(0.06,az,0),[pw,pw*0.66,pw],fCol);
+    BIO.put('mc_myrtle_fol',[mx,my,mz],qEuler(0,az+1.1,0),[pw*0.78,pw*0.62,pw*0.78],fCol);
+   }
+  },{range:360});
+  return{tris:tris,H:H0};
+ };
+
+ /* 7. Cloudslope Shag-Treefern (misttreefern, 3.5-7.5 m): fibrous trunk + arching crown fronds */
+ MATRON.growMistTreeFern=function(x,y,z,seed,scale){
+  const sc=scale==null?1:scale;
+  const H0=lerp(3.6,6.8,H(seed,1,0,0x461))*sc;
+  const bowX=0.06*(H(seed,2,0,0x461)-0.5),bowZ=0.06*(H(seed,3,0,0x461)-0.5);
+  let tris=0;
+  BIO.tree(x,z,()=>{
+   const trunk=[];
+   for(let i=0;i<=4;i++){
+    const t=i/4;
+    trunk.push({x:x+bowX*H0*t*t,y:y-0.35+(H0+0.35)*t,z:z+bowZ*H0*t*t,r:0.17*(1-0.32*t)});
+   }
+   const topX=x+bowX*H0,topZ=z+bowZ*H0,topY=y+H0;
+   trunk.push({x:topX,y:topY+0.06,z:topZ,r:0.035});
+   tris+=BIO.tube('mc_palm_bark',trunk,0x584434,{seg:5});
+   const span=H0*0.48;
+   for(let f=0;f<3;f++){
+    const az=(f/3)*TAU+seed*0.9;
+    BIO.put('mc_treefern_frond',[topX,topY,topZ],qEuler(0.22,az,0),[span,span*0.62,span],C(PAL.treeFern[f%PAL.treeFern.length]));
+   }
+  },{range:380});
+  return{tris:tris,H:H0};
+ };
+
  /* BIO.kin source contract (make + grow) so neighbour kits & openworld/ can borrow nacretree & cloudpodocarp */
  MATRON.make=function(sp,x,y,z){
   const S=SPECIES[sp]||SPECIES[0];
@@ -732,6 +899,9 @@ var MATRON={
  MATRON.grow=function(T){
   if(T.key==='cloudpodocarp')return MATRON.growCloudPodocarp(T.x,T.y0,T.z,T.seed,1.0);
   if(T.key==='radulathorn')return MATRON.growRadulaThorn(T.x,T.y0,T.z,T.seed,1.0);
+  if(T.key==='chalkfig')return MATRON.growChalkFig(T.x,T.y0,T.z,T.seed,1.0);
+  if(T.key==='saltmyrtle')return MATRON.growSaltMyrtle(T.x,T.y0,T.z,T.seed,1.0);
+  if(T.key==='misttreefern')return MATRON.growMistTreeFern(T.x,T.y0,T.z,T.seed,1.0);
   return MATRON.growNacreTree(T.x,T.y0,T.z,T.seed,1.0);
  };
 

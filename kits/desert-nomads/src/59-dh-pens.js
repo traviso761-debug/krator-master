@@ -38,3 +38,27 @@ dhPen('goat-zariba','Goat zariba',5906,'goat',{r:4.4,n:9,vars:[0,1,1,3,2,1],kind
 dhPen('sheep-fold','Sheep fold',5907,'sheep',{r:4.6,n:9,vars:[0,0,1,2],kind:'sheep fold',fence:r=>dhStoneRing(r,1.0),note:'a dry-stone fold for the sheep at a well'});
 dhPen('cattle-zariba','Cattle zariba',5908,'cattle',{r:7,n:5,vars:[1,0,2],kind:'cattle fold',budget:240000,fence:r=>dhZariba(r,24),note:'the cattle penned in a great thorn zariba'});
 dhPen('emu-pen','Emu pen',5909,'emu',{r:4,n:7,vars:[0,0,1],kind:'emu pen',h:1.9,fence:r=>dhReedFence(r),note:'the abyssal nomads\' emus behind a fence of bundled reeds, a trough'});
+
+/* Milking zariba and shaded jameed-cheese awning for the camp's dairymen (Voth census row) */
+defBuilding({key:'dn_pen_dairy_cheese',name:'Milking pen and cheese awning',seed:5910,cut:true,w:14.5,d:11.5,h:3.8,budget:170000,
+ tags:{types:['farm','industry'],wealth:'middle',style:'awning',job:'dairy'},
+ note:'a thorn milking fold with nanny goats and ewes beside an open goat-hair dairy shade with tripod butter churn, cheese press, milk jars and drying jameed curds',
+ build(o){
+  /* right side (+x): shaded goat-hair dairy & cheese-pressing awning */
+  W(3.0,0,-.4,0,()=>{const w=5.6,d=4.6;
+   const H=tkPeaked({w,d,eaveH:2.05,peaks:[[0,-.2,3.25]],cover:'hair',col:P('hair'),seam:.7,walls:false,guys:2});
+   for(const [x,z] of [[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2]])pole('wood',[x,0,z],[x,H(x,z)-.03,z],.06,P('woodD'),7);
+   W(0,0,-.2,0,()=>dkFinial(3.45));
+   tkFloor('earth',P('earth'),0,w-.2,d-.2);
+   FURNISH('nomad_butter_churn',-1.3,0,-.5,0);
+   FURNISH('nomad_works_cheese_press',1.2,0,-.7,-PI/2);
+   FURNISH('nomad_water_jars',1.6,0,1.0,-PI/2);
+   FURNISH('nomad_water_skins',-1.6,0,1.1,PI/2);
+   FURNISH('nomad_low_table',0,0,1.0,0);});
+  FURNISH('nomad_drying_line',3.0,0,3.4,0,{setting:'outdoor'});
+  /* left side (-x): milking thorn zariba with goats, sheep and trough */
+  W(-3.4,0,0,0,()=>{dhZariba(2.9,12);
+   FURNISH('nomad_trade_trough',-.6,0,-1.4,.3,{setting:'outdoor'});
+   place('goat',-.9,.4,1.1,{v:0,seed:1,mode:'idle'});
+   place('goat',.9,-.3,2.4,{v:1,seed:2,mode:'graze'});
+   place('sheep',.2,1.1,-.6,{v:0,seed:3,mode:'idle'});});}});

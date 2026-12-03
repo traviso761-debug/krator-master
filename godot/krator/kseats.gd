@@ -1,0 +1,370 @@
+extends RefCounted
+## Seats: where a person sits down to eat, to drink, to talk or to rest, and how a figure is put there.
+##
+## A room's furniture (any placed catalog piece: {key, x, y, z, ry} records, its footprint w and d and height h) is read
+## for what can be sat on (benches, chairs, stools, diwans: places a sitter's width apart along the piece), what is sat
+## at (tables, counters, desks) and what is sat by (hearths, braziers). Each place is a seat record, plain data keyed by
+## a stable id: the point on the seat its sitter's hips rest on (world), the floor under it, the way the sitter faces
+## (a backless bench faces whichever side has a table), the table in front of it and the hearth near it, and who has it.
+##
+##   var S := preload("res://krator/kseats.gd").new()
+##   S.add_piece("hl_rus_log_bench", Vector3(x, floor_y, z), ry, Vector3(w, h, d), "room id", seat_h)   # seat_h: NAN = guessed
+##   S.link()                                   # each seat's table and hearth (and a backless bench turned to its table)
+##   var id := S.find("eat", near, "room id")   # the best free seat for that: at a table, near, by the fire ...
+##   S.claim(id, who); S.release(who)
+##   var f := S.frame(id, "eat", t)             # {clip, pos, yaw}: the figure's origin and clip t seconds after it got there
+##   var u := S.rise(id, "eat", t)              # ... and getting up again
+##
+## The figure's placing is measured from the seated clips themselves (tests/probe_sit_clips.gd): the chair sit (ual_sit)
+## has the hips 0.62 m up and 0.27 m behind the figure's origin, the seat's top 0.48 m up; a figure stands where it will
+## sit from (its origin over the same spot), turns its back to the seat, and the sit-down clip takes its hips back and
+## down onto it. Everything here is data and arithmetic: the hosts draw it (krator/party/kparty_seats.gd for the party;
+## esper/es_sim_layer.gd for a town's crowd).
+
+const SEAT_WORDS := ["bench", "diwan", "divan", "chair", "stool", "seat", "settle", "throne", "sofa", "couch", "majlis", "pouf", "ottoman"]
+const NOT_SEAT := ["alembic", "work", "tool", "loom", "carpenter", "craft", "potter", "smith", "anvil", "press", "grind", "glass", "lathe"]
+const TABLE_WORDS := ["table", "counter", "desk", "bar"]
+const HEARTH_WORDS := ["hearth", "brazier", "stove", "fireplace", "firepit", "tannur", "oven"]
+const BACKED_WORDS := ["diwan", "divan", "chair", "throne", "sofa", "couch", "settle", "majlis"]
+
+const PLACE_W := 0.62               # a sitter's width along a bench
+const LOW_SEAT := 0.36              # a seat lower than this (a mafraj's floor cushion) is sat on cross-legged
+const PLACE_W_LOW := 0.80           # ... knees out: a sitter's width along it
+const CROSS_CLIP := "sit_crosslegged"
+const CLIP_SEAT := 0.48             # the seated clips' seat top over the figure's feet
+const HIP_OVER := 0.14              # the hip joint over the seat's top
+const STAND_GAP := 0.27             # where one stands to sit down: this far in front of where the hips will rest
+const TABLE_REACH := 0.95           # a table this near in front of a seat (to its nearest edge) is sat at
+const HEARTH_REACH := 4.0
+const DOWN_CLIP := "ual_sit_down"
+const DOWN_S := 1.3
+const UP_CLIP := "ual_sit_up"
+const UP_S := 1.0
+const SWAP_S := 0.45                # the origin's shift between two seated clips whose hips lie differently
+## what each purpose is sat for with
+const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
+## each seated clip's hips over its own origin: (height, how far in front: - behind)
+const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
+	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
+	"sit_crosslegged": Vector2(0.19, -0.02)}
+
+var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
+var tables: Array = []              # [{id, key, room, at, yaw, hu, hv, top}]
+var hearths: Array = []             # [{id, key, room, at}]
+var by_id := {}                     # seat id -> its record
+var claims := {}                    # who -> seat id
+var _n := 0
+
+
+## what a catalog piece is for here: "seat", "table", "hearth" or "" (by the words of its key: a barrel is not a bar)
+static func kind_of(key: String) -> String:
+	var words := key.to_lower().replace("-", "_").split("_")
+	for w: String in NOT_SEAT:
+		if words.has(w):
+			return ""
+	for w2: String in SEAT_WORDS:
+		if words.has(w2):
+			return "seat"
+	for w3: String in TABLE_WORDS:
+		if words.has(w3):
+			return "table"
+	for w4: String in HEARTH_WORDS:
+		if words.has(w4):
+			return "hearth"
+	return ""
+
+
+static func backed(key: String) -> bool:
+	for w: String in BACKED_WORDS:
+		if key.to_lower().contains(w):
+			return true
+	return false
+
+
+## a seat's height from its own mesh: of the faces that look up between 0.25 and 0.7 m over the floor, the height that
+## has the most area (a bench's top, a diwan's cushion; not its arm or its back). `surfaces`: mesh arrays (Mesh.ARRAY_*)
+## in the piece's own frame. NAN when nothing there looks up
+static func seat_height(surfaces: Array) -> float:
+	var bins := {}
+	for arr_v: Variant in surfaces:
+		var arr: Array = arr_v
+		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		var nt: int = I.size() / 3 if I.size() > 0 else V.size() / 3
+		for t in range(nt):
+			var a: Vector3 = V[I[t * 3]] if I.size() > 0 else V[t * 3]
+			var b: Vector3 = V[I[t * 3 + 1]] if I.size() > 0 else V[t * 3 + 1]
+			var c: Vector3 = V[I[t * 3 + 2]] if I.size() > 0 else V[t * 3 + 2]
+			var n := (b - a).cross(c - a)
+			var area := n.length() * 0.5
+			if area < 1e-6:
+				continue
+			if absf(n.normalized().y) < 0.85:
+				continue
+			var y := (a.y + b.y + c.y) / 3.0
+			if y < 0.25 or y > 0.7:
+				continue
+			var k := int(round(y / 0.02))
+			bins[k] = float(bins.get(k, 0.0)) + area
+	var best := -1
+	var ba := 0.0
+	for k2: int in bins:
+		if float(bins[k2]) > ba:
+			ba = float(bins[k2])
+			best = k2
+	return float(best) * 0.02 if best >= 0 else NAN
+
+
+## a placed piece: its seats, or a table, or a hearth. `at`: its origin on the floor; `dims`: (w, h, d); `seat_h` the seat's
+## top over the floor (NAN: a guess from its height). -> how many seats it gave
+func add_piece(key: String, at: Vector3, yaw: float, dims: Vector3, room: String = "", seat_h: float = NAN) -> int:
+	var kind := kind_of(key)
+	var b := Basis(Vector3.UP, yaw)
+	match kind:
+		"table":
+			var hu := dims.x * 0.5
+			var hv := dims.z * 0.5
+			tables.append({"id": "table-%d" % tables.size(), "key": key, "room": room, "at": at, "yaw": yaw, "hu": hu, "hv": hv, "top": dims.y})
+		"hearth":
+			hearths.append({"id": "hearth-%d" % hearths.size(), "key": key, "room": room, "at": at})
+		"seat":
+			var bk := backed(key)
+			var sh := seat_h
+			if is_nan(sh):
+				sh = clampf(dims.y, 0.3, 0.55) if not bk else 0.44
+			var lo := sh < LOW_SEAT
+			var n := maxi(1, int(floor(dims.x / (PLACE_W_LOW if lo else PLACE_W))))
+			var piece := _n
+			_n += 1
+			# backed: the hips 0.3 m in from the front edge (a deep diwan's sitter sits forward, his feet on the floor);
+			# cross-legged on a low one, deeper (his knees on the cushion)
+			var v := maxf(-dims.z * 0.5 + 0.18, dims.z * 0.5 - (0.42 if lo else 0.30)) if bk else 0.0
+			for i in range(n):
+				var u := (float(i) + 0.5 - float(n) * 0.5) * (dims.x / float(n))
+				var id := "seat-%d-%d" % [piece, i]
+				var rec := {"id": id, "piece": piece, "key": key, "room": room, "at": at + b * Vector3(u, sh, v), "floor_y": at.y, "h": sh,
+					"yaw": yaw, "backed": bk, "table": "", "hearth": "", "by": ""}
+				seats.append(rec)
+				by_id[id] = rec
+			return n
+	return 0
+
+
+## each seat's table (the nearest in front of it, within reach of its edge: a backless bench turned to face it if it is
+## behind) and its hearth (the nearest within HEARTH_REACH, in its room)
+func link() -> void:
+	for s_v: Variant in seats:
+		var s: Dictionary = s_v
+		var best := ""
+		var bd := TABLE_REACH
+		var flip := false
+		for t_v: Variant in tables:
+			var t: Dictionary = t_v
+			if str(t["room"]) != str(s["room"]):
+				continue
+			for side: float in ([1.0, -1.0] if not bool(s["backed"]) else [1.0]):
+				var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"]))) * side
+				var q := _rect_nearest(t, s["at"] as Vector3)
+				var to := q - (s["at"] as Vector3)
+				to.y = 0.0
+				var d := to.length()
+				if d < bd and (d < 0.05 or to.normalized().dot(f) > 0.55):
+					bd = d
+					best = str(t["id"])
+					flip = side < 0.0
+		s["table"] = best
+		if flip:
+			s["yaw"] = float(s["yaw"]) + PI
+		var hd := HEARTH_REACH
+		for h_v: Variant in hearths:
+			var h: Dictionary = h_v
+			if str(h["room"]) != str(s["room"]):
+				continue
+			var dh := Vector2((h["at"] as Vector3).x - (s["at"] as Vector3).x, (h["at"] as Vector3).z - (s["at"] as Vector3).z).length()
+			if dh < hd:
+				hd = dh
+				s["hearth"] = str(h["id"])
+
+
+## the point of a table's top rectangle nearest to p (in the world, on the floor plane)
+static func _rect_nearest(t: Dictionary, p: Vector3) -> Vector3:
+	var b := Basis(Vector3.UP, float(t["yaw"]))
+	var l := b.inverse() * (p - (t["at"] as Vector3))
+	l.x = clampf(l.x, -float(t["hu"]), float(t["hu"]))
+	l.z = clampf(l.z, -float(t["hv"]), float(t["hv"]))
+	l.y = 0.0
+	return (t["at"] as Vector3) + b * l
+
+
+func is_free(id: String) -> bool:
+	return by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == ""
+
+
+## the best free seat for a purpose ("eat", "drink", "social", "relax", "sit"), nearest `near`; in `room` when one is
+## given ("" anywhere), within max_d. Eating and drinking want a table in front; resting wants a back and a fire, and no
+## table; talking wants others already sat near. -> its id, or ""
+func find(purpose: String, near: Vector3, room: String = "", max_d: float = 60.0) -> String:
+	var best := ""
+	var bs := INF
+	for s_v: Variant in seats:
+		var s: Dictionary = s_v
+		if str(s["by"]) != "" or (room != "" and str(s["room"]) != room):
+			continue
+		var at: Vector3 = s["at"]
+		var d := Vector2(at.x - near.x, at.z - near.z).length()
+		if d > max_d:
+			continue
+		var score := d
+		var at_table := str(s["table"]) != ""
+		match purpose:
+			"eat", "drink":
+				score += -6.0 if at_table else 4.0
+			"relax":
+				score += (-2.0 if bool(s["backed"]) else 0.0) + (-2.0 if str(s["hearth"]) != "" else 0.0) + (1.5 if at_table else 0.0)
+			"social":
+				score -= 1.5 * float(mini(3, _sat_near(at, 2.6)))
+		# (a seat beside one already taken on the same piece is left for last, unless it is company that is wanted)
+		if purpose != "social" and _neighbour_taken(s):
+			score += 1.2
+		if score < bs:
+			bs = score
+			best = str(s["id"])
+	return best
+
+
+func _sat_near(at: Vector3, r: float) -> int:
+	var n := 0
+	for s_v: Variant in seats:
+		var s: Dictionary = s_v
+		if str(s["by"]) != "" and (s["at"] as Vector3).distance_to(at) < r:
+			n += 1
+	return n
+
+
+func _neighbour_taken(s: Dictionary) -> bool:
+	for o_v: Variant in seats:
+		var o: Dictionary = o_v
+		if int(o["piece"]) == int(s["piece"]) and o != s and str(o["by"]) != "" and (o["at"] as Vector3).distance_to(s["at"]) < PLACE_W * 1.2:
+			return true
+	return false
+
+
+## `who` takes a seat (letting go of any other it held). -> false if it is someone else's
+func claim(id: String, who: String) -> bool:
+	if not by_id.has(id):
+		return false
+	var s: Dictionary = by_id[id]
+	if str(s["by"]) != "" and str(s["by"]) != who:
+		return false
+	release(who)
+	s["by"] = who
+	claims[who] = id
+	return true
+
+
+func release(who: String) -> void:
+	if not claims.has(who):
+		return
+	var id := str(claims[who])
+	claims.erase(who)
+	if by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == who:
+		(by_id[id] as Dictionary)["by"] = ""
+
+
+func seat_of(who: String) -> String:
+	return str(claims.get(who, ""))
+
+
+static func clip_for(purpose: String) -> String:
+	return str(CLIPS.get(purpose, "ual_sit"))
+
+
+func low(id: String) -> bool:
+	return float((by_id[id] as Dictionary)["h"]) < LOW_SEAT
+
+
+## the clip a seat is sat in for a purpose: cross-legged on a low one, whatever it is for
+func clip_at(id: String, purpose: String) -> String:
+	return CROSS_CLIP if low(id) else clip_for(purpose)
+
+
+## the way a seat's sitter faces (yaw: 0 is +z)
+func facing(id: String) -> float:
+	return float((by_id[id] as Dictionary)["yaw"])
+
+
+## the figure's origin sat in a seat with a clip (its hips onto the seat's hip point, the clip's own way)
+func origin(id: String, clip: String) -> Vector3:
+	var s: Dictionary = by_id[id]
+	var hp: Vector2 = HIPS.get(clip, HIPS["ual_sit"])
+	var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"])))
+	var at: Vector3 = s["at"]
+	var o := at - f * hp.y
+	o.y = at.y + HIP_OVER - hp.x
+	return o
+
+
+## where one stands to sit down (on the floor: the origin as sat, at the floor's height), and comes back to standing up
+func stand_spot(id: String) -> Vector3:
+	var o := origin(id, "ual_sit")
+	o.y = float((by_id[id] as Dictionary)["floor_y"])
+	return o
+
+
+## t seconds after the sitter reached its stand spot: {clip, pos, yaw, once}. The sit-down clip first (the origin eased up
+## to its seated height while the clip takes the hips back onto the seat), then the purpose's own clip (eased across to
+## where that clip has the hips)
+func frame(id: String, purpose: String, t: float) -> Dictionary:
+	var yaw := facing(id)
+	var st := stand_spot(id)
+	var clip := clip_at(id, purpose)
+	if low(id):
+		# (a low seat: the sit-down clip as far as the knees bend, then down cross-legged onto the cushion)
+		var bend := DOWN_S * 0.55
+		if t < bend:
+			return {"clip": DOWN_CLIP, "pos": st, "yaw": yaw, "once": true}
+		return {"clip": clip, "pos": st.lerp(origin(id, clip), smoothstep(0.0, 1.0, (t - bend) / (DOWN_S - bend))), "yaw": yaw, "once": false}
+	var sat := origin(id, "ual_sit")
+	if t < DOWN_S:
+		var k := smoothstep(0.0, 1.0, t / DOWN_S)
+		return {"clip": DOWN_CLIP, "pos": st.lerp(sat, k), "yaw": yaw, "once": true}
+	var k2 := smoothstep(0.0, 1.0, (t - DOWN_S) / SWAP_S)
+	return {"clip": clip, "pos": sat.lerp(origin(id, clip), k2), "yaw": yaw, "once": false}
+
+
+## t seconds into getting up from a seat sat for `purpose`: {clip, pos, yaw, done}
+func rise(id: String, purpose: String, t: float) -> Dictionary:
+	var yaw := facing(id)
+	var from := origin(id, clip_at(id, purpose))
+	var sat := origin(id, "ual_sit") if not low(id) else from
+	var st := stand_spot(id)
+	var k0 := smoothstep(0.0, 1.0, t / SWAP_S)
+	var k := smoothstep(0.0, 1.0, clampf((t - SWAP_S * 0.5) / UP_S, 0.0, 1.0))
+	return {"clip": UP_CLIP, "pos": from.lerp(sat, k0).lerp(st, k), "yaw": yaw, "done": t >= SWAP_S * 0.5 + UP_S}
+
+
+## every seat with its sitter: [] when no two sitters share a seat and every claim is its seat's (the audit a host checks)
+func audit() -> Array:
+	var out: Array = []
+	var seen := {}
+	for who: String in claims:
+		var id := str(claims[who])
+		if not by_id.has(id):
+			out.append("%s holds a seat that is not there (%s)" % [who, id])
+		elif str((by_id[id] as Dictionary)["by"]) != who:
+			out.append("%s holds %s, which is %s's" % [who, id, str((by_id[id] as Dictionary)["by"])])
+		if seen.has(id):
+			out.append("%s and %s share %s" % [who, str(seen[id]), id])
+		seen[id] = who
+	return out
+
+
+func report() -> Dictionary:
+	var at_tables := 0
+	var taken := 0
+	for s_v: Variant in seats:
+		if str((s_v as Dictionary)["table"]) != "":
+			at_tables += 1
+		if str((s_v as Dictionary)["by"]) != "":
+			taken += 1
+	return {"seats": seats.size(), "at_tables": at_tables, "tables": tables.size(), "hearths": hearths.size(), "taken": taken}

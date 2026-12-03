@@ -48,8 +48,69 @@
           "title": "Open-world provinces",
           "kind": "wide",
           "entries": [
+            "native:ehighlands",
+            "native:xanadu-sphere",
             "native:catch-bowl",
-            "stream:world-oidong-highrift"
+            "stream:world-oidong-highrift",
+            "native:xanadu-rift"
+          ]
+        },
+        {
+          "title": "Eastern Highlands",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:guari",
+              "near": [
+                "native:kallpamarca",
+                "native:chakipunku"
+              ]
+            },
+            {
+              "id": "native:qoripata"
+            },
+            {
+              "id": "native:tiguantin-viejo"
+            },
+            {
+              "id": "native:umapampa"
+            },
+            {
+              "id": "native:airuna",
+              "near": [
+                "native:furtxa",
+                "native:samarfera",
+                "native:nurzkeita",
+                "native:uintarfera"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "East Rift & Xanadu",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:erewhon",
+              "near": [
+                "native:xanadu-lake-town"
+              ]
+            },
+            {
+              "id": "native:qiblai"
+            },
+            {
+              "id": "native:strongbow"
+            },
+            {
+              "id": "native:lightwall"
+            },
+            {
+              "id": "native:gihon",
+              "near": [
+                "native:xanadu-march-post"
+              ]
+            }
           ]
         },
         {

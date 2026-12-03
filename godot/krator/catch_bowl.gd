@@ -75,6 +75,7 @@ var _btn_shimmer: Button
 var walk_mode := false
 var first_person := false
 var walker_pos := Vector3.ZERO
+var hazard_world: KHazardWorld = null     # the bowl's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var _walker_holder: Node3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var chase_dist := 9.0
@@ -1010,6 +1011,8 @@ func _build_ui() -> void:
 				_pins.visible = on
 			if network != null and network.stops_node != null:
 				network.stops_node.visible = on
+			if network != null and network.compounds_node != null:
+				network.compounds_node.visible = on
 			if landforms != null:
 				landforms.visible = on
 			if rocks != null:
@@ -1378,6 +1381,8 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var obj_roots: Array = [flora, rocks, landforms, _pins]
 	if network != null and network.stops_node != null:
 		obj_roots.append(network.stops_node)
+	if network != null and network.compounds_node != null:
+		obj_roots.append(network.compounds_node)
 	var obj_pick := KratorObjectInspector.pick(get_viewport(), cam, screen_pos, obj_roots, {"max_dist": 2500.0})
 	var obj_prefix := ""
 	if bool(obj_pick.get("hit", false)) and not bool(obj_pick.get("is_ground", false)):
@@ -1668,6 +1673,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			_on_poly_action("undo")
 		elif kc == KEY_R:
 			_toggle_ride_route()
+		elif kc == KEY_E and network != null:
+			var v_pos := walker_pos if walk_mode else cam.global_position
+			var f_vec := -cam.global_transform.basis.z
+			var f_xz := Vector2(f_vec.x, f_vec.z).normalized() if Vector2(f_vec.x, f_vec.z).length_squared() > 1e-4 else Vector2.ZERO
+			network.interact_nearest(v_pos, f_xz, ui)
 		elif kc == KEY_U and network != null and network.under_routes_node != null:
 			network.under_routes_node.visible = not network.under_routes_node.visible
 			if _btn_bores != null:
@@ -1736,6 +1746,12 @@ func _step_walk(dt: float) -> void:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
 	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if hazard_world == null:
+		hazard_world = KHazardWorld.attach(self, self)
+	if not driving:
+		var hzd := hazard_world.step(dt, walker_pos)
+		spd *= float(hzd["speed"])
+		walker_pos += (hzd["pull"] as Vector3) * dt
 	walker_pos += dir * (spd * dt)
 	walker_pos.x = clampf(walker_pos.x, 0.0, float(_nx - 1) * _m)
 	walker_pos.z = clampf(walker_pos.z, 0.0, float(_nz - 1) * _m)
@@ -1864,7 +1880,8 @@ func _cull_pins() -> void:
 		var n := c as Node3D
 		if n:
 			var d := eye.distance_to(n.global_position)
-			n.visible = d <= reach and d > 5200.0
+			var min_pin_d := 1800.0 if (n is Label3D) else 4200.0
+			n.visible = d <= reach and d > min_pin_d
 
 
 func _fit_clip() -> void:

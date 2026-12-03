@@ -90,8 +90,16 @@ var _acc_embody := 0.0
 var _slot_to_cit := {}
 # a raid fought for real where the player is there to see it (esper/es_fight.gd); the roll (_strike) everywhere else
 const EsFight := preload("res://esper/es_fight.gd")
+const EsDead := preload("res://esper/es_dead.gd")
+var dead_layer: Node3D = null    # the dead (es_dead.gd): bodies, bearers, funerals, the pit
 var live_fights := true
 var fight: Node = null
+const KSeats := preload("res://krator/kseats.gd")
+## the acts sat for in a furnished room, and what each is sat for (krator/kseats.gd's purposes)
+const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
+var seats: RefCounted = null      # the furnished rooms' seats (krator/kseats.gd; esper.gd sets it once the interiors are in)
+var _mps := 0.5                   # sim minutes a real second, smoothed while the clock goes: the pace of sitting down
+var fight_party: Node3D = null   # the player's party (esper.gd): it fights the raid with the lancers
 var _viewer := Vector3(INF, INF, INF)
 var _in_frame := false           # the sim is being ticked by a drawn frame (a fight needs frames: step_minutes alone has none)
 var _blend := {}                 # actor id -> [where the fight left it, seconds since]: walked from there back to the sim's place
@@ -122,9 +130,13 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	_populate()
 	_seed_stocks()
 	reset_ledger()
+	dead_layer = EsDead.new()
+	add_child(dead_layer)
+	dead_layer.call("setup", self)
 	metrics["ms_people"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
 	_load_camels()
+	_draw_raid_camp()
 	_configure_pool()
 	metrics["ms_camels_pool"] = Time.get_ticks_msec() - t
 	t = Time.get_ticks_msec()
@@ -533,6 +545,12 @@ func _populate() -> void:
 			c2["group"] = "guard"
 			c2["work"] = _guard_post(ci + k)
 			c2["shift"] = "night" if k % 2 == 1 else "day"
+			if k == 0:
+				# the cohort's captain: the one the player can talk to about the raiders (talk_index_for, get_talk_actions)
+				c2["name"] = "Rigo"
+				c2["title"] = "captain"          # (still a lancer: the cohort is counted by role)
+				c2["hero"] = "rigo"
+				c2["shift"] = "day"
 			citizens.append(c2)
 			(hh2["members"] as Array).append(c2["id"])
 			ci += 1
@@ -603,7 +621,12 @@ func _work_window(c: Dictionary) -> Array:
 
 
 func _choose_task(c: Dictionary) -> void:
+	if bool(c.get("dead", false)):
+		_assign(c, str(c["home"]), "DEAD", 1.0e7)   # (indoors, never drawn: the dead are bodies, es_dead.gd)
+		return
 	if _raid_task(c):
+		return
+	if dead_layer != null and bool(dead_layer.call("task", c)):
 		return
 	if clock_min >= float(c.get("away_from", 1e18)) and clock_min < float(c.get("away_until", -1.0)):
 		# out with a train's escort: drawn beside the train (_drover_actors), not in the town
@@ -695,6 +718,24 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	# a task interrupted on the way (the bell) starts from where the citizen is, not where it was going
 	var here: Vector2 = (citizen_pos(c)["pos"] as Vector2) if clock_min < float(c.get("t1", 0.0)) else (c["spot"] as Vector2)
 	var was_moving: bool = clock_min < float(c.get("t1", 0.0))
+	# sat, and the next task is sitting in the same room (another drink, the talk going on): she stays in her seat, the
+	# task's end moved on (her walk and arrival stay as they were, so the sit-down is not played again)
+	if c.has("seat") and seats != null and not was_moving and str(c["place"]) == dest and SEAT_FOR.has(act):
+		c["act"] = act
+		c["seat_for"] = str(SEAT_FOR[act])
+		c["task_end"] = clock_min + dur
+		c.erase("rise")
+		return
+	# a seat held is given back; one sat in is got up from first (the walk waits while she stands)
+	var rise_min := 0.0
+	c.erase("rise")
+	if c.has("seat"):
+		if seats != null:
+			if not was_moving:
+				rise_min = (KSeats.UP_S + KSeats.SWAP_S * 0.5) * _mps
+				c["rise"] = {"id": str(c["seat"]), "purpose": str(c.get("seat_for", "relax")), "from": clock_min, "until": clock_min + rise_min}
+			seats.call("release", str(c["id"]))
+		c.erase("seat")
 	# release the standing slot held at the last place, then take the lowest free one here: slot i stands at spot i % n, the
 	# later rounds in rings round it (1.1 m a ring), so no two people at a place share a spot
 	var prev: Dictionary = places.get(str(c["place"]), {})
@@ -702,7 +743,21 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		(prev["taken"] as Dictionary).erase(int(c["slot"]))
 	c.erase("slot")
 	var target: Vector2
-	if act == "SLEEP" or act == "REST":
+	# eating, drinking, talking or at her ease in a furnished room: the best free seat there for it (at a table to eat,
+	# by others to talk, a backed seat by the fire to rest), her target the spot she sits down from
+	var sid := ""
+	if seats != null and SEAT_FOR.has(act) and not bool(p.get("outdoor", false)):
+		sid = str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), dest, 40.0))
+		if sid != "" and bool(seats.call("claim", sid, str(c["id"]))):
+			var st3: Vector3 = seats.call("stand_spot", sid)
+			target = Vector2(st3.x, st3.z)
+			c["seat"] = sid
+			c["seat_for"] = str(SEAT_FOR[act])
+		else:
+			sid = ""
+	if sid != "":
+		pass
+	elif act == "SLEEP" or act == "REST":
 		target = c["bed"]
 	elif (p["spots"] as Array).size() > 0:
 		var taken: Dictionary = p["taken"]
@@ -731,15 +786,15 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["path"] = path
 	c["path_len"] = L
 	c["speed"] = speed
-	c["t0"] = clock_min
-	c["t1"] = clock_min + L / speed
+	c["t0"] = clock_min + rise_min
+	c["t1"] = float(c["t0"]) + L / speed
 	c["task_end"] = float(c["t1"]) + dur
 	c["act"] = act
 	c["place"] = dest
 	_stand_release(c)
 	c["spot"] = target
 	c["pos"] = target
-	if c.has("slot"):
+	if c.has("slot") or c.has("seat"):
 		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
 		if not _stand.has(key):
 			_stand[key] = {}
@@ -1290,6 +1345,16 @@ const RAIDER_SIDE := 5.0
 
 var band := {}
 var raid := {}
+signal hero_recruited(ci: int)       # the player said yes to a hero's ask (Rigo: to help hold the fields; Kamal: to ride with the band); the host makes the party
+signal body_made(fallen: Node3D, body: Node3D)   # es_fight left one who fell as a body (es_dead.gd): the host's search follows it
+signal raid_struck(raid: Dictionary)  # a raid's outcome is fixed and its take counted (the host pays Kamal's cut)
+var rigo_joined := false
+var kamal_joined := false
+var sided := ""                      # whose side the player has fought on: "town" (with Rigo) or "raiders" (with Kamal); each hero is cold to the other side's man
+const KAMAL_I := 100000              # the talk index of the band's chief (no citizen of the town: talk_index_for, get_talk_actions)
+var cut_shares := 1.5                # the player's cut: a rider's share and a half of what the band takes
+var fight_side := "town"             # whose side the player's party fights a raid on (es_fight party_side)
+var raid_camp := Vector2.ZERO        # the band's raiding camp, in the broken ground 1.1 km out toward their hills: Kamal, a few men, the camels
 var raids: Array = []
 var alarm := false
 var gates_open := true
@@ -1306,6 +1371,8 @@ func _setup_band() -> void:
 	band["next_ok_day"] = -1
 	band["last_raid_min"] = -1e9
 	band["killed"] = 0
+	var cen := Vector2(float((laid["centre"] as Array)[0]), float((laid["centre"] as Array)[1]))
+	raid_camp = cen + ((band["camp_v"] as Vector2) - cen).normalized() * 1100.0
 	_add_place("es.raid.target", {"kind": "raid", "acts": [], "hours": [0, 24], "outdoor": true})
 	_add_place("es.raid.wall", {"kind": "raid", "acts": [], "hours": [0, 24], "outdoor": true})
 
@@ -1342,10 +1409,11 @@ func raid_calendar(d0: int, n: int) -> Array:
 
 
 ## a raid, now or later (the test forces one); returns the record
-func make_raid(target: String, t_contact: float) -> Dictionary:
+func make_raid(target: String, t_contact: float, from_v: Vector2 = Vector2.INF) -> Dictionary:
 	if band.is_empty() or not raid.is_empty():
 		return {}
-	var camp: Vector2 = band["camp_v"]
+	# (they ride from the hills, or from the raiding camp when it is Kamal's ride with the player)
+	var camp: Vector2 = band["camp_v"] if not from_v.is_finite() else from_v
 	var r := {"id": "es.raid.%d" % raids.size(), "band": band["id"], "target": target, "t_contact": t_contact, "plots": [], "cv": "",
 		"riders": int(band["riders_now"]), "state": "planned", "take": {}, "burnt": [], "outcome": "", "outside_at_shut": -1, "booked": false}
 	var tp := Vector2.ZERO
@@ -1375,6 +1443,7 @@ func make_raid(target: String, t_contact: float) -> Dictionary:
 			tp += (places[cand[i][1]] as Dictionary)["centre"]
 		tp /= maxf(1.0, float((r["plots"] as Array).size()))
 	r["target_pt"] = tp
+	r["from_v"] = camp
 	var dist: float = camp.distance_to(tp)
 	var dsm: Vector2 = tp + (camp - tp).normalized() * DISMOUNT_M
 	r["dismount_pt"] = dsm
@@ -1426,12 +1495,12 @@ func _nearest_on_wall(p: Vector2) -> Vector2:
 
 
 func _combatant(c: Dictionary) -> bool:
-	return str(c["role"]) in ["lancer", "militia"]
+	return str(c["role"]) in ["lancer", "militia"] and not bool(c.get("dead", false))
 
 
 ## a citizen's task while the bell is up (true when handled)
 func _raid_task(c: Dictionary) -> bool:
-	if not alarm or raid.is_empty():
+	if not alarm or raid.is_empty() or bool(c.get("dead", false)):
 		return false
 	var until: float = float(raid["t_clear"]) - clock_min
 	if until <= 0.0:
@@ -1579,10 +1648,19 @@ func _strike() -> void:
 		money["imported"] = float(money["imported"]) + bounty
 		raid["killed"] = killed
 		raid["bounty"] = bounty
+		# (a raid rolled out of sight leaves its dead where they fell, short of the target: es_dead.gd draws them when
+		# someone comes near, and the town sees to them; a raid fought for real gave its fallen as bodies already)
+		if dead_layer != null and not raid.has("live"):
+			var tp0: Vector2 = raid["target_pt"]
+			var away: Vector2 = ((raid.get("from_v", band["camp_v"]) as Vector2) - tp0).normalized()
+			for k in range(killed):
+				var at: Vector2 = tp0 + away * (8.0 + 14.0 * _h(raids.size(), 410 + k)) + away.orthogonal() * (float(k) - float(killed) * 0.5) * 3.1
+				dead_layer.call("unseen", "A rider of %s" % str(band.get("name", "the band")), "enemy", at, "%s.rider.%d" % [raid["id"], k])
 	if outcome == "passed":
 		raid["t_end"] = float(raid["t_dismount"]) + 1.0
 		raid["t_clear"] = float(raid["t_end"]) + ALL_CLEAR_MIN
 	metrics["raids_" + outcome] = int(metrics.get("raids_" + outcome, 0)) + 1
+	raid_struck.emit(raid)
 
 
 func _tick_raid() -> void:
@@ -1641,6 +1719,8 @@ func _fight_ready() -> bool:
 		return false
 	if fight == null:
 		fight = EsFight.new(self)
+		fight.set("party", fight_party)
+		fight.set("party_side", fight_side)
 		crowd.get_parent().add_child(fight)
 	return bool(fight.call("ready_for", raid))
 
@@ -1658,7 +1738,7 @@ func fight_result(outcome: String, killed: int, lancers_down: int = 0) -> void:
 	raid["state"] = "contact"
 	raid["t_end"] = clock_min + 0.35
 	raid["t_clear"] = float(raid["t_end"]) + ALL_CLEAR_MIN
-	var dist: float = (band["camp_v"] as Vector2).distance_to(raid["target_pt"] as Vector2)
+	var dist: float = (raid.get("from_v", band["camp_v"]) as Vector2).distance_to(raid["target_pt"] as Vector2)
 	raid["t_gone"] = float(raid["t_end"]) + DISMOUNT_M / RUN_M_MIN + (dist - DISMOUNT_M) / RIDE_M_MIN
 	metrics["raids_fought"] = int(metrics.get("raids_fought", 0)) + 1
 
@@ -1687,7 +1767,7 @@ func raider_actors() -> Array:
 	if raid.is_empty():
 		return out
 	var t := clock_min
-	var camp: Vector2 = band["camp_v"]
+	var camp: Vector2 = raid.get("from_v", band["camp_v"])
 	var dsm: Vector2 = raid["dismount_pt"]
 	var tp: Vector2 = raid["target_pt"]
 	var n: int = int(raid["riders"])
@@ -2003,10 +2083,16 @@ func _slice(dtm: float) -> void:
 		_plan_raid_day(db)
 	_tick_caravans()
 	_tick_raid()
+	if dead_layer != null:
+		dead_layer.call("tick")
+
+
+var time_moves := true            # the clock went on this frame: with it held (the host's Hold) nobody walks in place mid-stride
 
 
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
 	var target: float = day * 1440.0 + hour * 60.0
+	var clock_was: float = clock_min
 	var u0 := Time.get_ticks_usec()
 	_viewer = viewer_pos
 	_in_frame = true
@@ -2015,11 +2101,16 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	elif target > clock_min:
 		step_minutes(target - clock_min)
 	_in_frame = false
+	time_moves = absf(clock_min - clock_was) > 1.0e-7
+	if time_moves and dt > 1e-4 and clock_min - clock_was < 5.0:
+		_mps = lerpf(_mps, (clock_min - clock_was) / dt, 0.1)
 	var u1 := Time.get_ticks_usec()
 	_acc_embody += dt
 	_update_embodiment(viewer_pos, dt, _acc_embody >= EMBODY_EVERY)
 	if fight != null:
 		fight.call("step", dt)
+	if dead_layer != null:
+		dead_layer.call("frame")
 	if _acc_embody >= EMBODY_EVERY:
 		_acc_embody = 0.0
 	# the frame's cost, smoothed (the perf gate prints these): the sim's minutes, and the embodiment with the crowd's step
@@ -2032,6 +2123,14 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	## where a citizen is now: walking its path, or at its spot (indoors = not seen)
 	var t := clock_min
 	var p: Dictionary = places.get(str(c["place"]), {})
+	# getting up from a seat (the walk on waits for it), or sat in one
+	var rs: Dictionary = c.get("rise", {})
+	if seats != null and not rs.is_empty() and t < float(rs["until"]) and (seats.get("by_id") as Dictionary).has(str(rs["id"])):
+		var st: Vector3 = seats.call("stand_spot", str(rs["id"]))
+		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": false, "outdoor": true,
+			"seat": str(rs["id"]), "purpose": str(rs["purpose"]), "rise_t": (t - float(rs["from"])) / maxf(_mps, 1e-4)}
+	if t < float(c["t0"]):
+		return {"pos": c["path"][0] if (c["path"] as Array).size() > 0 else c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": true}
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
 		var path: Array = c["path"]
 		var s: float = (t - float(c["t0"])) * float(c.get("speed", WALK_M_MIN))
@@ -2045,9 +2144,75 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 				var d: Vector2 = (b - a).normalized()
 				return {"pos": q, "yaw": atan2(d.x, d.y), "moving": true, "outdoor": true}
 			acc += sl
-	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "ESCORT"]
+	if seats != null and c.has("seat"):
+		return {"pos": c["spot"], "yaw": float(seats.call("facing", str(c["seat"]))), "moving": false, "outdoor": true, "seat": str(c["seat"]),
+			"purpose": str(c.get("seat_for", "relax")), "sat_t": (t - float(c["t1"])) / maxf(_mps, 1e-4)}
+	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "ESCORT", "DEAD"]
 	var spot: Vector2 = c["spot"]
 	return {"pos": spot, "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+
+
+## the seats given (esper.gd, once the interiors are in): those already eating, drinking, talking or at ease in a
+## furnished room, or on their way to one (their tasks set before there were seats), take a seat there: those there at
+## once, from their standing slot; those on the way walk to it
+func seat_present() -> int:
+	if seats == null:
+		return 0
+	var n := 0
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var act := str(c["act"])
+		var p: Dictionary = places.get(str(c["place"]), {})
+		if c.has("seat") or not SEAT_FOR.has(act) or p.is_empty() or bool(p.get("outdoor", false)):
+			continue
+		var sid := str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), str(c["place"]), 40.0))
+		if sid == "" or not bool(seats.call("claim", sid, str(c["id"]))):
+			continue
+		if c.has("slot"):
+			(p["taken"] as Dictionary).erase(int(c["slot"]))
+			c.erase("slot")
+		_stand_release(c)
+		var st3: Vector3 = seats.call("stand_spot", sid)
+		var target := Vector2(st3.x, st3.z)
+		c["seat"] = sid
+		c["seat_for"] = str(SEAT_FOR[act])
+		c["spot"] = target
+		c["pos"] = target
+		var path: Array = c["path"]
+		if clock_min < float(c["t1"]) and path.size() >= 2:
+			path[path.size() - 1] = target            # (on the way: the walk ends at the seat)
+		else:
+			c["path"] = [target, target]
+		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
+		if not _stand.has(key):
+			_stand[key] = {}
+		(_stand[key] as Dictionary)[c["id"]] = target
+		c["stand_key"] = key
+		n += 1
+	return n
+
+
+## the seats: how many there are, at tables, held now and sat in now, and the audit (no seat held twice, every holder's
+## seat its own: [] is clean)
+func seat_report() -> Dictionary:
+	if seats == null:
+		return {"seats": 0}
+	var r: Dictionary = seats.call("report")
+	var sat := 0
+	var by_act := {}
+	var wrong: Array = []
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if c.has("seat") and clock_min >= float(c["t1"]):
+			sat += 1
+			by_act[str(c["act"])] = int(by_act.get(str(c["act"]), 0)) + 1
+			if str(((seats.get("by_id") as Dictionary)[str(c["seat"])] as Dictionary)["by"]) != str(c["id"]):
+				wrong.append(str(c["id"]))
+	r["wrong"] = wrong
+	r["sat"] = sat
+	r["by_act"] = by_act
+	r["audit"] = seats.call("audit")
+	return r
 
 
 ## every sleeper on its bed: the count of citizens asleep away from a bed spot (Skywatch's off_bed_sleepers, must be 0)
@@ -2059,6 +2224,124 @@ func off_bed_sleepers() -> int:
 			if (c["spot"] as Vector2).distance_to(c["bed"]) > 0.5:
 				n += 1
 	return n
+
+
+# ================================================================================================================ talk
+# Esper's people talk through the shared talk window (krator/npc_talk.gd, bound by esper.gd): its crowd entry for a hero
+# carries the lines (set in _update_embodiment), and these are the window's hooks for the hero's own asks.
+const RIGO_LINES := [
+	"Rigo, captain of the lancers here. Stand easy.",
+	"The Bani Qaht have been at the outer gardens again: their scouts were on the ridge at first light.",
+	"If they come today I have twenty lancers and the militia on the wall. Another spear in the fields would not go amiss.",
+]
+const RIGO_AFTER := ["We hold the fields together. Keep close, and keep your feet."]
+const RIGO_COLD := ["You rode with the Qaht against my lancers.", "Walk on. If I see you at the fields again it will be at the end of a hasta."]
+const KAMAL_LINES := [
+	"Kamal. These are my riders, and this is as near the walls as we sleep.",
+	"The gardens out there are fat with dates and the leat runs full. The townsmen keep it all behind twenty lancers.",
+	"We ride on them before the dust settles today. A rider's share and a half of what we take is yours, if you ride with us.",
+]
+const KAMAL_AFTER := ["Keep up. We go in on foot from the camels: stay by me and the share is yours."]
+const KAMAL_COLD := ["You stood in the gardens with the lancers when we came.", "Go back to your walls, while I let you."]
+
+
+## the citizen (or hero) a talk window's entry is drawn for, by the entry's id; -1 for none
+func talk_index_for(npc_id: String) -> int:
+	if npc_id == "hero.kamal":
+		return KAMAL_I
+	if npc_id.begins_with("hero."):
+		return hero_index(npc_id.substr(5))
+	if crowd == null:
+		return -1
+	var npcs: Array = crowd.get("npcs")
+	for i in range(npcs.size()):
+		if str((npcs[i] as Dictionary).get("id", "")) == npc_id and _slot_to_cit.has(i):
+			var cid := str(_slot_to_cit[i])
+			for k in range(citizens.size()):
+				if str((citizens[k] as Dictionary)["id"]) == cid:
+					return k
+	return -1
+
+
+func hero_index(hero: String) -> int:
+	if hero == "kamal":
+		return KAMAL_I
+	for k in range(citizens.size()):
+		if str((citizens[k] as Dictionary).get("hero", "")) == hero:
+			return k
+	return -1
+
+
+## what a hero says now: his ask, what he says once you are with him, or cold if you fought on the other side
+func hero_lines(hero: String) -> Array:
+	if hero == "kamal":
+		return KAMAL_COLD if sided == "town" else (KAMAL_AFTER if kamal_joined else KAMAL_LINES)
+	return RIGO_COLD if sided == "raiders" else (RIGO_AFTER if rigo_joined else RIGO_LINES)
+
+
+func get_talk_actions(ci: int) -> Array:
+	if not raid.is_empty():
+		return []                        # (one raid at a time: the band is already out, or the town is under the bell)
+	if ci == KAMAL_I:
+		if kamal_joined or sided == "town":
+			return []
+		return [{"id": "ride", "label": "I'll ride with you", "tip": "Kamal joins your party, the band rides on the gardens now, and a cut of the take is yours"},
+			{"id": "decline", "label": "Not today", "tip": ""}]
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo" or rigo_joined or sided == "raiders":
+		return []
+	return [{"id": "defend", "label": "I'll stand with you", "tip": "Rigo joins your party, and the raiders come for the fields"},
+		{"id": "decline", "label": "Not today", "tip": ""}]
+
+
+func do_talk_action(ci: int, id: String) -> Dictionary:
+	if ci == KAMAL_I:
+		if id == "ride" and not kamal_joined and raid.is_empty() and sided != "town":
+			kamal_joined = true
+			hero_recruited.emit(KAMAL_I)
+			return {"line": "Good. To the camels, then: we ride now. Run with me, and the gardens are ours before the bell is done ringing."}
+		if id == "decline":
+			return {"line": "Then you never saw this camp. Walk away slowly."}
+		return {"line": ""}
+	if ci < 0 or ci >= citizens.size() or str((citizens[ci] as Dictionary).get("hero", "")) != "rigo":
+		return {"line": ""}
+	if id == "defend" and not rigo_joined and raid.is_empty():
+		rigo_joined = true
+		(citizens[ci] as Dictionary)["in_party"] = true
+		hero_recruited.emit(ci)
+		return {"line": "Good. Then they will find two of us in the gardens. Follow me: they come within the quarter hour."}
+	if id == "decline":
+		return {"line": "As you will. If you hear the horn, the gardens are east of the wall."}
+	return {"line": ""}
+
+
+## the venture is over (the raid gone home): the hero is his own man again, back to his post (the host lets him go)
+func hero_released(hero: String) -> void:
+	if hero == "rigo":
+		rigo_joined = false
+		var ci := hero_index("rigo")
+		if ci >= 0:
+			(citizens[ci] as Dictionary).erase("in_party")
+			_choose_task(citizens[ci] as Dictionary)
+	elif hero == "kamal":
+		kamal_joined = false
+
+
+## the band's raiding camp: Kamal by the fire, a few of his men about it (pseudo-citizens the pool can take, group
+## raider, never in a fight: es_fight takes only the raid's riders), the rest out on a raid when there is one
+const CAMP_MEN := 7
+func camp_actors() -> Array:
+	var out: Array = []
+	if band.is_empty():
+		return out
+	var away: bool = not raid.is_empty() and str(raid.get("state", "")) != "over"
+	var n: int = 3 if away else CAMP_MEN
+	for k in range(n):
+		var a: float = float(k) / float(n) * TAU + 0.4
+		var r: float = 3.2 + 0.6 * float(k % 2)
+		var at: Vector2 = raid_camp + Vector2(cos(a), sin(a)) * r
+		out.append({"id": "band.camp.%d" % k, "group": "raider", "camp": true, "pos": at, "yaw": atan2(raid_camp.x - at.x, raid_camp.y - at.y),
+			"moving": false, "clip": "idle"})
+	return out
 
 
 # ================================================================================================================ embodiment
@@ -2090,7 +2373,9 @@ func _configure_pool() -> void:
 		specs.append(mk.call("EsperRaider_%02d" % i, "dasri", "dune_raider", "mpfb_male" if i % 4 != 3 else "mpfb_female", "raider"))
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
-	crowd.set("spawn_batch_per_frame", 4)
+	# one figure a frame: dressing a figure takes a fifth of a second, and four of them in one frame left the view
+	# (and the mouse) all but frozen for the first half minute
+	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
@@ -2118,6 +2403,8 @@ func _drover_actors() -> Array:
 			var yw: float = float(po2.get("yaw", 0.0))
 			var off := Vector2(cos(yw), -sin(yw)) * -2.4 + Vector2(sin(yw), cos(yw)) * (2.6 if k % 2 == 0 else -2.6)
 			out.append({"id": "%s.escort.%d" % [cv["id"], k], "pos": (po2["pos"] as Vector2) + off, "yaw": yw, "moving": po2.get("moving", false), "group": "guard"})
+	# the band's raiding camp: a few men at the fire (Kamal is his own figure: esper's heroes)
+	out.append_array(camp_actors())
 	# the raiders: on foot, and riding (seated on the camel's saddle; the couched camels carry no one)
 	for r_v: Variant in raider_actors():
 		var r: Dictionary = r_v
@@ -2142,6 +2429,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var outdoor := 0
 		for c_v: Variant in citizens:
 			var c: Dictionary = c_v
+			if bool(c.get("in_party", false)) or c.has("hero") or bool(c.get("dead", false)):
+				continue                         # (the player's party draws its own; a hero has his own figure, esper.gd; the dead are bodies)
 			var cp := citizen_pos(c)
 			if not bool(cp["outdoor"]):
 				continue
@@ -2198,7 +2487,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			pos2 = dr2["pos"]
 			yaw = float(dr2["yaw"])
 			moving = bool(dr2["moving"])
-			e["idle_clip"] = "idle"
+			e["idle_clip"] = str(dr2.get("clip", "idle"))
 			ride = bool(dr2.get("ride", false))
 		else:
 			var c2 := _cit(cid)
@@ -2209,6 +2498,32 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			yaw = float(cp2["yaw"])
 			moving = bool(cp2["moving"])
 			e["idle_clip"] = "idle"
+			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
+			if e.has("talk_lines"):
+				e.erase("talk_lines")
+				e.erase("priority")
+			if cp2.has("seat") and seats != null:
+				# sat (or sitting down, or getting up): the seat's frame places the figure, held at its height
+				var sid2 := str(cp2["seat"])
+				# (the figure's own clock in the seat, in real seconds: the sim's says when she sat, but with the clock held or
+				# jumped every sitter sat "just now"; one first drawn already sitting is drawn sat, not sitting down again)
+				var phase_k := "%s:%s:%s" % [cid, sid2, "up" if cp2.has("rise_t") else "down"]
+				if str(e.get("seat_k", "")) != phase_k:
+					e["seat_k"] = phase_k
+					var sim_t := float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])
+					e["seat_rt"] = sim_t if (time_moves and sim_t < KSeats.DOWN_S + KSeats.SWAP_S) or cp2.has("rise_t") else 9.0
+				else:
+					e["seat_rt"] = float(e["seat_rt"]) + dt
+				var st_t := maxf(float(e["seat_rt"]), float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"]))
+				var fr: Dictionary = seats.call("rise", sid2, str(cp2["purpose"]), st_t) if cp2.has("rise_t") else seats.call("frame", sid2, str(cp2["purpose"]), st_t)
+				e["exact_y"] = true
+				e["world_pos"] = fr["pos"]
+				e["yaw"] = float(fr["yaw"])
+				e["moving"] = false
+				e["idle_clip"] = str(fr["clip"])
+				_blend.erase(cid)
+				continue
+		e.erase("seat_k")
 		if ride:
 			# a rider: seated (the `sit` clip, whose seat is RIDER_SEAT over the figure's feet) on the saddle, held at that
 			# height (exact_y: the pool must not snap it to the ground), facing the camel's way, not walking
@@ -2220,6 +2535,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		e["exact_y"] = false
 		var at3 := Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		# with the clock held, one who was walking stands where the held moment has him, not walking in place
+		moving = moving and time_moves
 		if _blend.has(cid):
 			# out of a fight: he walks from where it left him back to where the sim has him
 			var bl: Array = _blend[cid]
@@ -2256,6 +2573,76 @@ func _load_camels() -> void:
 
 
 var saddle_y := 2.0
+
+
+## the band's raiding camp drawn: the desert nomads' tents in a loose ring, a fire in the middle (Kamal's camp)
+func _draw_raid_camp() -> void:
+	var city: KratorMultikitCity = town.get("city") if town != null else null
+	if band.is_empty() or city == null:
+		return
+	var root := Node3D.new()
+	root.name = "RaidCamp"
+	add_child(root)
+	var tents := [["tent-bayt-small", 0.0, 11.0], ["tent-hide-wedge", 1.3, 10.0], ["tent-bayt-small", 2.5, 12.0], ["tent-hide-wedge", 3.7, 10.5], ["tent-bayt-small", 5.0, 11.5]]
+	for t_v: Variant in tents:
+		var t: Array = t_v
+		var pk := "desert-nomads:%s#0" % str(t[0])
+		if not city.protos.has(pk):
+			city.only_protos[pk] = true
+			city.loaded_kits.erase("desert-nomads")
+			city.ensure_kit("desert-nomads")
+		var P: Dictionary = city.protos.get(pk, {})
+		if P.is_empty():
+			continue
+		var at: Vector2 = raid_camp + Vector2(cos(float(t[1])), sin(float(t[1]))) * float(t[2])
+		var node := Node3D.new()
+		node.position = Vector3(at.x, ground.height_at(at.x, at.y), at.y)
+		node.rotation.y = atan2(raid_camp.x - at.x, raid_camp.y - at.y)
+		root.add_child(node)
+		for s_v: Variant in (P["surfaces"] as Array):
+			var sf: Dictionary = s_v
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf["arrays"])
+			if sf["material"] != null:
+				am.surface_set_material(0, sf["material"])
+			var mi := MeshInstance3D.new()
+			mi.mesh = am
+			node.add_child(mi)
+	# the fire: a ring of stones, the embers, its light at night
+	var fy: float = ground.height_at(raid_camp.x, raid_camp.y)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.45, 0.40, 0.34).srgb_to_linear()
+	stone.roughness = 0.9
+	for k in range(9):
+		var a: float = float(k) / 9.0 * TAU
+		var mi2 := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.16
+		sm.height = 0.22
+		mi2.mesh = sm
+		mi2.material_override = stone
+		mi2.position = Vector3(raid_camp.x + cos(a) * 0.6, fy + 0.05, raid_camp.y + sin(a) * 0.6)
+		root.add_child(mi2)
+	var ember := StandardMaterial3D.new()
+	ember.albedo_color = Color(0.25, 0.08, 0.02)
+	ember.emission_enabled = true
+	ember.emission = Color(1.0, 0.36, 0.08)
+	ember.emission_energy_multiplier = 0.55
+	var em := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.42
+	cm.bottom_radius = 0.5
+	cm.height = 0.1
+	em.mesh = cm
+	em.material_override = ember
+	em.position = Vector3(raid_camp.x, fy + 0.04, raid_camp.y)
+	root.add_child(em)
+	var fl := OmniLight3D.new()
+	fl.light_color = Color(1.0, 0.62, 0.3)
+	fl.light_energy = 1.4
+	fl.omni_range = 9.0
+	fl.position = Vector3(raid_camp.x, fy + 0.8, raid_camp.y)
+	root.add_child(fl)
 
 
 func _saddle_height(pk: String) -> float:
@@ -2344,6 +2731,13 @@ func _update_camels() -> void:
 	# the raiders' camels: ridden in file, or couched where the men went in on foot (a kneeling camel sits 0.9 m lower)
 	var rx: Array = []
 	var rp: Array = []
+	# (the raiding camp's camels, couched in a line behind the tents: the ones not out on a raid)
+	if not band.is_empty():
+		var away: bool = not raid.is_empty() and str(raid.get("state", "")) != "over" and (raid.get("from_v", Vector2.INF) as Vector2).distance_to(raid_camp) < 1.0
+		var back: Vector2 = ((band["camp_v"] as Vector2) - raid_camp).normalized()
+		for k in range(2 if away else 6):
+			var cp2: Vector2 = raid_camp + back * 16.0 + back.orthogonal() * (float(k) - 2.5) * 5.2
+			rx.append(Transform3D(Basis(Vector3.UP, atan2(back.orthogonal().x, back.orthogonal().y) + 0.2 * float(k % 2)), Vector3(cp2.x, ground.height_at(cp2.x, cp2.y) - 0.9, cp2.y)))
 	for r_v: Variant in raider_actors():
 		var r: Dictionary = r_v
 		if not bool(r.get("mounted", false)):

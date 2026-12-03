@@ -87,13 +87,160 @@
     "sourceMean": 0.3813
    }
   },
+  "bellows": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "bellows.albedo.webp"
+   },
+   "lib": "organic.pleat.skin",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "9ad646b1c5c6620e35db026e1713137e882457bd",
+    "normal": "b9bbede7c5daae28bbcade398da40e0d4800fce7",
+    "roughness": "9e321cca8ad68e535216c0313a78c4bbb97387d2"
+   },
+   "specular": 0.22,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.74,
+    "sourceMean": 0.4433
+   }
+  },
+  "braidstraw": {
+   "anchor": "center",
+   "breakup": null,
+   "card": true,
+   "files": {
+    "map": "braidstraw.albedo.webp"
+   },
+   "lib": "card.reed",
+   "metal": 0,
+   "normalScale": 1.0,
+   "plants": 9,
+   "rise": 1.1,
+   "roughLift": 0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "8510a8eadd2f43d9cf6460115a32c47f98c00826"
+   },
+   "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.329,
+      0.022,
+      0.663,
+      0.339
+     ],
+     "stem": [
+      0.3291,
+      0.3389
+     ],
+     "tip": [
+      0.6748,
+      0.091
+     ],
+     "w": [
+      -0.1496,
+      0.125
+     ]
+    },
+    {
+     "cell": [
+      0.329,
+      0.329,
+      0.667,
+      0.671
+     ],
+     "stem": [
+      0.3291,
+      0.333
+     ],
+     "tip": [
+      0.6149,
+      0.6561
+     ],
+     "w": [
+      -0.1624,
+      0.1313
+     ]
+    },
+    {
+     "cell": [
+      0.665,
+      0.667,
+      0.98,
+      0.98
+     ],
+     "stem": [
+      0.9521,
+      0.9717
+     ],
+     "tip": [
+      0.6807,
+      0.702
+     ],
+     "w": [
+      -0.1279,
+      0.158
+     ]
+    }
+   ],
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.72,
+    "sourceMean": 0.3501
+   }
+  },
+  "chimneyspore": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "chimneyspore.albedo.webp"
+   },
+   "lib": "organic.tube.waxy",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.25,
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "90d17c4b947904cd2991d11be617c10105ca8fed",
+    "normal": "d148ecf31496517bf866936d97a78e3c1d762cce",
+    "roughness": "6367f8664654b9fba82202a7f3ff197ea35cb89a"
+   },
+   "specular": 0.28,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.2,
+    "mean": 0.76,
+    "sourceMean": 0.6642
+   }
+  },
   "cloth.felt": {
    "breakup": null,
    "card": false,
    "files": {
     "map": "cloth.felt.albedo.webp"
    },
-   "lib": "cloth.felt",
+   "lib": "ground.feltturf.siphon",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.3,
@@ -103,16 +250,44 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "d030e60a292bbe7f9e484b7d9311e1c411216b03",
-    "normal": "df603b98a6168b849242e51e3306a483755456a3",
-    "roughness": "4a003a5089dec92d0323b9da5e4de274cb97a2f8"
+    "albedo": "e2bf77ac290850bb64903efe38ce9fb21b484cbe",
+    "normal": "821cdc15e41338e3f65ab33b27c8e2c2e19b75ee",
+    "roughness": "0eddaa4eeb2db93e594b3077a948875435ab924f"
    },
    "specular": 0.22,
    "tint": {
     "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.62,
+    "sourceMean": 0.3998
+   }
+  },
+  "cushion": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "cushion.albedo.webp"
+   },
+   "lib": "surface.cushion",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.35,
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "2b145d2682f909a2ace81365dbddc6f89ae52d3f",
+    "normal": "df5c68203e104994c2e09081f4106eb878a5ae78",
+    "roughness": "d97841e0e44064145eb60d64d6651199de4537a9"
+   },
+   "specular": 0.18,
+   "tint": {
+    "contrast": 1.0,
     "keep": 0.2,
-    "mean": 0.6,
-    "sourceMean": 0.5144
+    "mean": 0.74,
+    "sourceMean": 0.508
    }
   },
   "felt": {
@@ -121,7 +296,7 @@
    "files": {
     "map": "felt.albedo.webp"
    },
-   "lib": "cloth.felt",
+   "lib": "ground.feltturf.siphon",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.35,
@@ -129,18 +304,18 @@
     0.8,
     0.8
    ],
-   "size": 512,
+   "size": 256,
    "source": {
-    "albedo": "d030e60a292bbe7f9e484b7d9311e1c411216b03",
-    "normal": "df603b98a6168b849242e51e3306a483755456a3",
-    "roughness": "4a003a5089dec92d0323b9da5e4de274cb97a2f8"
+    "albedo": "e2bf77ac290850bb64903efe38ce9fb21b484cbe",
+    "normal": "821cdc15e41338e3f65ab33b27c8e2c2e19b75ee",
+    "roughness": "0eddaa4eeb2db93e594b3077a948875435ab924f"
    },
    "specular": 0.2,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.1,
-    "mean": 0.8,
-    "sourceMean": 0.5144
+    "keep": 0.2,
+    "mean": 0.78,
+    "sourceMean": 0.3997
    }
   },
   "fleece": {
@@ -149,7 +324,7 @@
    "files": {
     "map": "fleece.albedo.webp"
    },
-   "lib": "wool.fleece",
+   "lib": "surface.fleece.machinewax",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.3,
@@ -157,18 +332,18 @@
     0.6,
     0.6
    ],
-   "size": 512,
+   "size": 256,
    "source": {
-    "albedo": "69ba392cc1b79ccdede7bb146aa945a8b89a5571",
-    "normal": "c4189d755ee369f139c6c5c778a238422e0d882b",
-    "roughness": "f31683844a868f6706946009547dda07033a8e40"
+    "albedo": "4ee570d4857fdc030efff60da2e533f99ed3f24d",
+    "normal": "929bde31edaf79d2c8fa6fdd3e760b6e8bf28d8f",
+    "roughness": "4a858a5ade5aa65e9c08d976272c93f5c2ad6fff"
    },
-   "specular": 0.15,
+   "specular": 0.18,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.0,
-    "mean": 0.6,
-    "sourceMean": 0.5929
+    "keep": 0.2,
+    "mean": 0.66,
+    "sourceMean": 0.3735
    }
   },
   "gall": {
@@ -177,26 +352,26 @@
    "files": {
     "map": "gall.albedo.webp"
    },
-   "lib": "wax.tallow",
+   "lib": "wax.machine",
    "metal": 0,
    "normalScale": 1.0,
-   "roughLift": 0.3,
+   "roughLift": 0.25,
    "scale": [
-    0.25,
-    0.25
+    0.3,
+    0.3
    ],
-   "size": 512,
+   "size": 256,
    "source": {
-    "albedo": "fa30dce86b13aa55003ed0b9c48a155a8018e930",
-    "normal": "bb02550598ce4c7c0acf64ea76260280917d40bc",
-    "roughness": "65b091da6b27f17afb3225dffc680fd1f6bcdc8d"
+    "albedo": "a0d7356cecabb30a5c15464fd3052e05ea455574",
+    "normal": "6d76633053e72435023e512913aed1537cef281c",
+    "roughness": "a4579da477001c4b1dca8b6a9a5581ad5399f644"
    },
-   "specular": 0.3,
+   "specular": 0.32,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.15,
-    "mean": 0.75,
-    "sourceMean": 0.7118
+    "keep": 0.25,
+    "mean": 0.76,
+    "sourceMean": 0.541
    }
   },
   "grain": {
@@ -457,6 +632,62 @@
     "sourceMean": 0.5035
    }
   },
+  "lichen": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "lichen.albedo.webp"
+   },
+   "lib": "rock.lichen.circles",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "7c523626da88929310388ba6aa73accbb7bbce00",
+    "normal": "8541b10ce823dc20ff0beea961f5590ea5a30c40",
+    "roughness": "48d95ff8d77bae8990674a6b8b6db965add54a83"
+   },
+   "specular": 0.2,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.25,
+    "mean": 0.74,
+    "sourceMean": 0.4487
+   }
+  },
+  "polyrib": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "polyrib.albedo.webp"
+   },
+   "lib": "organic.sponge",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.35,
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "b1e185a4a33d321c36a4789e4b9eecbea2962e15",
+    "normal": "c964361eeabf658288486592dff038b606f3a9e4",
+    "roughness": "2a3a852b17408928ee678ffe0b78adb76b46c3b6"
+   },
+   "specular": 0.18,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.74,
+    "sourceMean": 0.4856
+   }
+  },
   "pulse": {
    "anchor": "center",
    "breakup": null,
@@ -545,6 +776,124 @@
     "keep": 1.0,
     "mean": 0.4345696610356351,
     "sourceMean": 0.4346
+   }
+  },
+  "rimcrust": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "rimcrust.albedo.webp"
+   },
+   "lib": "organic.lichen.plates",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "0c5760184fa0acfa59fa5d81e4fb6922731c69de",
+    "normal": "47886ab437cc6d7b0d67ee3f679eeb80192de4ab",
+    "roughness": "b09b7cf8a9dc748429d568d5f89cb8f74c785544"
+   },
+   "specular": 0.2,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.72,
+    "sourceMean": 0.4926
+   }
+  },
+  "rimebush": {
+   "anchor": "none",
+   "breakup": null,
+   "card": true,
+   "files": {
+    "map": "rimebush.albedo.webp"
+   },
+   "lib": "card.dwarfbirch",
+   "metal": 0,
+   "normalScale": 1.0,
+   "plants": 6,
+   "roughLift": 0,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "ebf31b4414fe3bb2e5499433bac7b8e0b0ac904c"
+   },
+   "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.001,
+      0.22,
+      0.331,
+      0.394
+     ],
+     "stem": [
+      0.0049,
+      0.3604
+     ],
+     "tip": [
+      0.3171,
+      0.2801
+     ],
+     "w": [
+      -0.0784,
+      0.0696
+     ]
+    },
+    {
+     "cell": [
+      0.001,
+      0.626,
+      0.319,
+      0.796
+     ],
+     "stem": [
+      0.0068,
+      0.7549
+     ],
+     "tip": [
+      0.3094,
+      0.6953
+     ],
+     "w": [
+      -0.0738,
+      0.0605
+     ]
+    },
+    {
+     "cell": [
+      0.671,
+      0.634,
+      1.0,
+      0.796
+     ],
+     "stem": [
+      0.9912,
+      0.7549
+     ],
+     "tip": [
+      0.6856,
+      0.6933
+     ],
+     "w": [
+      -0.0658,
+      0.0697
+     ]
+    }
+   ],
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.72,
+    "sourceMean": 0.4447
    }
   },
   "rock.basalt.polygonal": {
@@ -721,6 +1070,34 @@
     "sourceMean": 0.8028
    }
   },
+  "steambladder": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "steambladder.albedo.webp"
+   },
+   "lib": "surface.melon.rind",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.2,
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "60d8ba81b511f4c168696a510dc9052e2685779e",
+    "normal": "c394830918d89d8b19c461ae1d57712bf1ca6610",
+    "roughness": "756b7b186eed8c5b8a76818fcb463a6f0ef16278"
+   },
+   "specular": 0.34,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.78,
+    "sourceMean": 0.5565
+   }
+  },
   "tuber": {
    "anchor": "center",
    "breakup": null,
@@ -809,6 +1186,62 @@
     "keep": 1.0,
     "mean": 0.517037932833757,
     "sourceMean": 0.517
+   }
+  },
+  "ventcollar": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "ventcollar.albedo.webp"
+   },
+   "lib": "ground.sulfur.crust",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    0.5,
+    0.5
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "3ea6b5b404db2ed7deeeff2621835c9c420c7d7c",
+    "normal": "54ef9fd81769b0ce6993219ca056fcf57266f038",
+    "roughness": "7463ce0428bdd804295861e3d5446664640e5a66"
+   },
+   "specular": 0.22,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.76,
+    "sourceMean": 0.78
+   }
+  },
+  "waxpot": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "waxpot.albedo.webp"
+   },
+   "lib": "wax.candle",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.2,
+   "scale": [
+    0.35,
+    0.35
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "7f11bdcd09f9f9c6c99a9bf00a45dee7424a1313",
+    "normal": "f522f376bcfb4d7638df93bd5fa3cdeeb6bf0b0f",
+    "roughness": "9f28f7f66b2a17822ff75943c4a88b266afc6a25"
+   },
+   "specular": 0.34,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.2,
+    "mean": 0.78,
+    "sourceMean": 0.7362
    }
   },
   "willow": {

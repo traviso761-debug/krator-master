@@ -1,9 +1,10 @@
 # Multi-Pack Rigged Fauna, Cultural `Slot_Tack_*` & Articulated Caravan Trailer Spawner (`KratorCaravanSpawner`)
-# Indexes all 25 rigged fauna species across:
-#   - `res://data/vehicles/fauna_rigged.glb` (7 draft/pack mounts & livestock)
+# Indexes all 44 rigged fauna species across:
+#   - `res://data/vehicles/fauna_rigged.glb` (17 draft/pack mounts, camelids & livestock)
 #   - `res://data/vehicles/frontier_endemic_fauna_rigged.glb` (14 frontier mounts & wild biome species)
 #   - `res://data/vehicles/rift_labyrinth_fauna_rigged.glb` (4 Rift & Labyrinth megafauna)
-# Plus all 7 cultural land trailers/wagons/sledges across:
+#   - `res://data/vehicles/abyss_outlands_fauna_rigged.glb` (9 East Abyss, Outlands & Coyote species)
+# Plus all 8 cultural land trailers/wagons/sledges across:
 #   - `res://data/vehicles/frontier_barges_wagons_artillery.glb` (5 wagons, drays, howdah cart & mountain gun)
 #   - `res://data/vehicles/fellgang_sledges_and_vardos.glb` (2 Fellgang bowtop vardo & ice sledge)
 # Converts runtime `*-convcolonly` meshes on trailers into `StaticBody3D` convex shapes, enforces mutually-exclusive
@@ -17,16 +18,26 @@ const KWheeled := preload("res://krator/wheeled.gd")
 const FAUNA_PACK_CORE := "res://data/vehicles/fauna_rigged.glb"
 const FAUNA_PACK_FRONTIER := "res://data/vehicles/frontier_endemic_fauna_rigged.glb"
 const FAUNA_PACK_RIFT := "res://data/vehicles/rift_labyrinth_fauna_rigged.glb"
+const FAUNA_PACK_ABYSS_OUTLANDS := "res://data/vehicles/abyss_outlands_fauna_rigged.glb"
+const FAUNA_PACK_BEAST_RIDERS := "res://data/vehicles/beast_riders_mounts_rigged.glb"
+const FAUNA_PACK_KORONA_PAINTED := "res://data/vehicles/korona_painted_fauna_rigged.glb"
+const FAUNA_PACK_ANDARU_DZAGH := "res://data/vehicles/andaru_dzagh_kulanewa_fauna_rigged.glb"
+const FAUNA_PACK_VOTH := "res://data/vehicles/voth_bay_fauna_rigged.glb"
+const FAUNA_PACK_FARSIDE_BATTERED := "res://data/vehicles/farside_battered_fauna_rigged.glb"
+const FAUNA_PACK_ANCIENT_WALKERS := "res://data/vehicles/ancient_keeper_walkers_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
+const TRAILER_PACK_CLUSTER1 := "res://data/vehicles/cluster1_wagons.glb"
+const TRAILER_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
+const TRAILER_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
 
 const FAUNA_SPECS: Dictionary = {
-	# --- Pack 1: `fauna_rigged.glb` (7) ---
+	# --- Pack 1: `fauna_rigged.glb` (17 wired species) ---
 	"yak": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "yak",
-		"tack_slots": ["Slot_Tack_Oidong"],
+		"tack_slots": ["Slot_Tack_Oidong", "Slot_Tack_XanaduSilkTea", "Slot_Tack_TwoHorns"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -44,7 +55,7 @@ const FAUNA_SPECS: Dictionary = {
 	"donkey": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "donkey",
-		"tack_slots": ["Slot_Tack_OreTrain"],
+		"tack_slots": ["Slot_Tack_OreTrain", "Slot_Tack_WaterPanniers", "Slot_Tack_SaltPanniers", "Slot_Tack_QirbaFull", "Slot_Tack_QirbaEmpty"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -53,7 +64,7 @@ const FAUNA_SPECS: Dictionary = {
 	"bactrian-camel": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "bactrian-camel",
-		"tack_slots": [],
+		"tack_slots": ["Slot_Tack_YuniGuild", "Slot_Tack_XanaduCaravan"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -62,7 +73,7 @@ const FAUNA_SPECS: Dictionary = {
 	"pack-glyptodont": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "pack-glyptodont",
-		"tack_slots": ["Slot_Tack_TwoHorns", "Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage"],
+		"tack_slots": ["Slot_Tack_TwoHorns", "Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage", "Slot_Tack_QiblaiTithe", "Slot_Tack_XanaduHeavyVault"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -71,7 +82,7 @@ const FAUNA_SPECS: Dictionary = {
 	"water-buffalo": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "water-buffalo",
-		"tack_slots": ["Slot_Tack_Dairy", "Slot_Tack_Plough"],
+		"tack_slots": ["Slot_Tack_Dairy", "Slot_Tack_Plough", "Slot_Tack_ReedLakeChakanaPack"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -85,6 +96,96 @@ const FAUNA_SPECS: Dictionary = {
 		"idle_clip": "idle_graze",
 		"flying": false,
 		"stride_mps": 1.80,
+	},
+	"dromedary": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "dromedary",
+		"tack_slots": ["Slot_Tack_ShadadRiding", "Slot_Tack_HawiyaEmpty", "Slot_Tack_HalfLoad", "Slot_Tack_FullLoad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.65,
+	},
+	"goat": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "goat",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"sheep": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "sheep",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.10,
+	},
+	"llama": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "llama",
+		"tack_slots": ["Slot_Tack_GuariPack", "Slot_Tack_DoubleDarkOffering"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
+	"vicuna": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "vicuna",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
+	"hill_pony": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "hill_pony",
+		"tack_slots": ["Slot_Tack_HerderTent", "Slot_Tack_PonyIronTally"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"mule_rigged": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "mule_rigged",
+		"tack_slots": ["Slot_Tack_IronTally", "Slot_Tack_MuleHerderTent", "Slot_Tack_CompassBronze"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"herding_dog": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "herding_dog",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 1.85,
+	},
+	"condor": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "condor",
+		"tack_slots": [],
+		"move_clip": "soar_glide",
+		"idle_clip": "perch_idle",
+		"flying": true,
+		"stride_mps": 3.20,
+	},
+	"viscacha": {
+		"glb_path": FAUNA_PACK_CORE,
+		"node_name": "viscacha",
+		"tack_slots": [],
+		"move_clip": "hop",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 0.95,
 	},
 
 	# --- Pack 2: `frontier_endemic_fauna_rigged.glb` (14) ---
@@ -109,7 +210,7 @@ const FAUNA_SPECS: Dictionary = {
 	"strongbow_basalt_mule": {
 		"glb_path": FAUNA_PACK_FRONTIER,
 		"node_name": "strongbow_basalt_mule",
-		"tack_slots": [],
+		"tack_slots": ["Slot_Tack_LavaTubePack", "Slot_Tack_TwoHornsSupply"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -252,6 +353,443 @@ const FAUNA_SPECS: Dictionary = {
 		"flying": false,
 		"stride_mps": 1.15,
 	},
+
+	# --- Pack 4: `abyss_outlands_fauna_rigged.glb` (9 East Abyss, Outlands & Coyote species) ---
+	"abyss_riding_lizard": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "abyss_riding_lizard",
+		"tack_slots": ["Slot_Tack_GeomancerSurvey", "Slot_Tack_TabistiLancer", "Slot_Tack_AbyssNomad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.85,
+	},
+	"abyss_pack_lizard": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "abyss_pack_lizard",
+		"tack_slots": ["Slot_Tack_SaltRiceBales", "Slot_Tack_NaphthaDrums"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.30,
+	},
+	"abyss_marsh_emu": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "abyss_marsh_emu",
+		"tack_slots": ["Slot_Tack_TabistiScout"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.10,
+	},
+	"outlands_pack_ostrich": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "outlands_pack_ostrich",
+		"tack_slots": ["Slot_Tack_SunriseSaffronPack", "Slot_Tack_SunsetPurplePack", "Slot_Tack_HowlRelaySaddle"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"outlands_runnerbird": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "outlands_runnerbird",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 2.35,
+	},
+	"outlands_goldbird_phoenix": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "outlands_goldbird_phoenix",
+		"tack_slots": [],
+		"move_clip": "soar_glide",
+		"idle_clip": "perch_idle",
+		"flying": true,
+		"stride_mps": 3.40,
+	},
+	"wild_desert_coyote": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "wild_desert_coyote",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
+	"abyss_flamingo": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "abyss_flamingo",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_wade",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"abyss_frilled_lizard": {
+		"glb_path": FAUNA_PACK_ABYSS_OUTLANDS,
+		"node_name": "abyss_frilled_lizard",
+		"tack_slots": [],
+		"move_clip": "scurry",
+		"idle_clip": "idle_alert",
+		"flying": false,
+		"stride_mps": 1.40,
+	},
+
+	# --- Pack 5: `beast_riders_mounts_rigged.glb` (All 13 canon Beast Rider war-mounts & pack beasts) ---
+	"br_quetzalcoatlus": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_quetzalcoatlus",
+		"tack_slots": ["Slot_Tack_MavParamount", "Slot_Tack_SkyScout"],
+		"move_clip": "fly_soar",
+		"idle_clip": "idle_perch",
+		"flying": true,
+		"stride_mps": 5.20,
+	},
+	"br_wingclaw_archaeopteryx": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_wingclaw_archaeopteryx",
+		"tack_slots": ["Slot_Tack_PinnacleLance"],
+		"move_clip": "fly_soar",
+		"idle_clip": "idle_perch",
+		"flying": true,
+		"stride_mps": 4.60,
+	},
+	"br_nightwing_bat": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_nightwing_bat",
+		"tack_slots": ["Slot_Tack_CaveHarness"],
+		"move_clip": "fly_soar",
+		"idle_clip": "idle_perch",
+		"flying": true,
+		"stride_mps": 4.20,
+	},
+	"br_giant_dragonfly": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_giant_dragonfly",
+		"tack_slots": ["Slot_Tack_ReedSkimmer"],
+		"move_clip": "fly_soar",
+		"idle_clip": "idle_perch",
+		"flying": true,
+		"stride_mps": 6.40,
+	},
+	"br_giant_spider": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_giant_spider",
+		"tack_slots": ["Slot_Tack_SilkWeaver", "Slot_Tack_VenomPack"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.85,
+	},
+	"br_ridge_raptor": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_ridge_raptor",
+		"tack_slots": ["Slot_Tack_ThreeClawWar", "Slot_Cage_CauldronWild"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.60,
+	},
+	"br_arena_tiger": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_arena_tiger",
+		"tack_slots": ["Slot_Tack_SabreProwler", "Slot_Cage_CauldronWild"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"br_threehorn_tricorn": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_threehorn_tricorn",
+		"tack_slots": ["Slot_Tack_BatteringProw"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"br_hardshell_glyptodont": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_hardshell_glyptodont",
+		"tack_slots": ["Slot_Tack_BreakerBarding"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.10,
+	},
+	"br_jungle_mammoth": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_jungle_mammoth",
+		"tack_slots": ["Slot_Tack_WarHowdah", "Slot_Tack_TimberHaul"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
+	"br_staghorn_beetle": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_staghorn_beetle",
+		"tack_slots": ["Slot_Tack_ChitinSaddle"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.50,
+	},
+	"br_draught_millipede": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_draught_millipede",
+		"tack_slots": ["Slot_Tack_LongcrawlerPanniers", "Slot_Tack_CapstanYoke"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"br_loyalist_land_crab": {
+		"glb_path": FAUNA_PACK_BEAST_RIDERS,
+		"node_name": "br_loyalist_land_crab",
+		"tack_slots": ["Slot_Tack_LoyalistShellSaddle"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.30,
+	},
+
+	# --- Pack 6: `korona_painted_fauna_rigged.glb` (3 Korona & Painted Highlands fauna) ---
+	"kor_silk_colony_spider": {
+		"glb_path": FAUNA_PACK_KORONA_PAINTED,
+		"node_name": "kor_silk_colony_spider",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_weave",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"kor_tepui_toad_steed": {
+		"glb_path": FAUNA_PACK_KORONA_PAINTED,
+		"node_name": "kor_tepui_toad_steed",
+		"tack_slots": ["Slot_Tack_ReedGuideSaddle"],
+		"move_clip": "walk_hop",
+		"idle_clip": "idle_throat_pulse",
+		"flying": false,
+		"stride_mps": 1.40,
+	},
+	"pm_cliff_pronghorn": {
+		"glb_path": FAUNA_PACK_KORONA_PAINTED,
+		"node_name": "pm_cliff_pronghorn",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.95,
+	},
+
+	# --- Pack 7: `andaru_dzagh_kulanewa_fauna_rigged.glb` (5 Ash Nomads / Andarū & Dzagh-Vardzi species) ---
+	"ash_runner": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_runner",
+		"tack_slots": [],
+		"move_clip": "walk_cycle",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"ash_staghorn_beetle_mount": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_staghorn_beetle_mount",
+		"tack_slots": ["Slot_Tack_AshNomad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"ash_draught_millipede_herd": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "ash_draught_millipede_herd",
+		"tack_slots": ["Slot_Tack_AshNomad"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.20,
+	},
+	"dv_chivalric_destrier": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "dv_chivalric_destrier",
+		"tack_slots": ["Slot_Tack_DzaghVardzi"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.85,
+	},
+	"dv_crookwash_tur": {
+		"glb_path": FAUNA_PACK_ANDARU_DZAGH,
+		"node_name": "dv_crookwash_tur",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
+
+	# --- Pack 8: `voth_bay_fauna_rigged.glb` (5 Voth Bay, Drum Cauldron & Scyvoi Auxiliary species -> 70 total) ---
+	"voth_elephant_bug": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_elephant_bug",
+		"tack_slots": ["Slot_Tack_VothPassengerHowdah", "Slot_Tack_CargoHollows"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 2.45,
+	},
+	"voth_giant_beetle": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_giant_beetle",
+		"tack_slots": ["Slot_Tack_VothCartYoke", "Slot_Tack_DrumArenaPaint"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"voth_pit_lizard": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_pit_lizard",
+		"tack_slots": ["Slot_Tack_VothHarness"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"voth_cliff_racer": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "voth_cliff_racer",
+		"tack_slots": [],
+		"move_clip": "fly_flap",
+		"idle_clip": "perch_idle",
+		"flying": true,
+		"stride_mps": 3.40,
+	},
+	"scyvoi_aux_fire_salamander": {
+		"glb_path": FAUNA_PACK_VOTH,
+		"node_name": "scyvoi_aux_fire_salamander",
+		"tack_slots": ["Slot_Tack_VothAuxKhilat"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
+
+	# --- Pack 9: `farside_battered_fauna_rigged.glb` (7 Endemic Farside & Battered Isle species) ---
+	"farside_lung_octopus": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "farside_lung_octopus",
+		"tack_slots": [],
+		"move_clip": "crawl",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 0.95,
+	},
+	"farside_kelp_goat": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "farside_kelp_goat",
+		"tack_slots": ["Slot_Tack_KelpPannier", "Slot_Tack_EternianStateConvoy", "Slot_Tack_HayrantPassPack"],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 1.22,
+	},
+	"farside_mudfish": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "farside_mudfish",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.05,
+	},
+	"farside_strand_whelk": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "farside_strand_whelk",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_graze",
+		"flying": false,
+		"stride_mps": 0.55,
+	},
+	"farside_sea_hare": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "farside_sea_hare",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 0.72,
+	},
+	"battered_sound_seal": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "battered_sound_seal",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.18,
+	},
+	"battered_stack_petrel": {
+		"glb_path": FAUNA_PACK_FARSIDE_BATTERED,
+		"node_name": "battered_stack_petrel",
+		"tack_slots": [],
+		"move_clip": "fly_flap",
+		"idle_clip": "perch_idle",
+		"flying": true,
+		"stride_mps": 3.60,
+	},
+
+	# --- Pack 10: `ancient_keeper_walkers_rigged.glb` (5 Rigged Skinned Ancient Keeper Walkers -> 82 total) ---
+	"anc_watcher": {
+		"glb_path": FAUNA_PACK_ANCIENT_WALKERS,
+		"node_name": "anc_watcher",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "patrol_scan",
+		"flying": false,
+		"stride_mps": 2.30,
+	},
+	"anc_trooper": {
+		"glb_path": FAUNA_PACK_ANCIENT_WALKERS,
+		"node_name": "anc_trooper",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "patrol_scan",
+		"flying": false,
+		"stride_mps": 1.75,
+	},
+	"anc_tripod": {
+		"glb_path": FAUNA_PACK_ANCIENT_WALKERS,
+		"node_name": "anc_tripod",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "patrol_scan",
+		"flying": false,
+		"stride_mps": 2.85,
+	},
+	"anc_lifter": {
+		"glb_path": FAUNA_PACK_ANCIENT_WALKERS,
+		"node_name": "anc_lifter",
+		"tack_slots": ["Slot_Tack_YusarSalvageRig"],
+		"move_clip": "walk",
+		"idle_clip": "patrol_scan",
+		"flying": false,
+		"stride_mps": 1.55,
+	},
+	"anc_mender": {
+		"glb_path": FAUNA_PACK_ANCIENT_WALKERS,
+		"node_name": "anc_mender",
+		"tack_slots": [],
+		"move_clip": "walk",
+		"idle_clip": "patrol_scan",
+		"flying": false,
+		"stride_mps": 1.35,
+	},
 }
 
 ## `steer_lock_deg` (four-wheelers): how far the front axle is drawn turned. The vardo's is its own `steer_turn_cycle`
@@ -326,6 +864,39 @@ const TRAILER_SPECS: Dictionary = {
 		"yaw_offset": 0.0,
 		"slots": ["Slot_Cargo_IceBlocks", "Slot_Cargo_SaltSacks"],
 	},
+
+	# --- `cluster1_wagons.glb` (Locus / Geomancers Naphtha Tank-Wagon) ---
+	"locus_naphtha_tank_wagon": {
+		"glb_path": TRAILER_PACK_CLUSTER1,
+		"node_name": "locus_naphtha_tank_wagon",
+		"hitch_node": "DraftHitch",
+		"wheelbase_m": 2.35,
+		"wheel_radius": 0.54,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+
+	# --- `voth_fleet_and_barges.glb` (Voth Court Gilded Litter / Palanquin) ---
+	"voth_court_palanquin": {
+		"glb_path": TRAILER_PACK_VOTH,
+		"node_name": "voth_court_palanquin",
+		"hitch_node": "BearerGrip_FL",
+		"wheelbase_m": 3.76,
+		"wheel_radius": 0.0,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
+
+	# --- `eternia_valley_fleet.glb` (Yusar Carcosa 6-Wheeled Faraday-Caged Ruin Salvage Crawler) ---
+	"yusar_sixwheel_salvage_crawler": {
+		"glb_path": TRAILER_PACK_ETERNIA_VALLEY,
+		"node_name": "yusar_sixwheel_salvage_crawler",
+		"hitch_node": "HitchSocket",
+		"wheelbase_m": 4.20,
+		"wheel_radius": 0.56,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_Cargo_AncientCores"],
+	},
 }
 
 const CORRIDOR_PRESETS: Dictionary = {
@@ -361,8 +932,26 @@ const CORRIDOR_PRESETS: Dictionary = {
 	},
 	"yuni_high_wagon": {
 		"fauna": "bactrian-camel",
-		"tack": [],
+		"tack": ["Slot_Tack_YuniGuild"],
 		"trailer": "yuni_high_wheel_caravan_wagon",
+		"trailer_slots": [],
+	},
+	"geomancer_oil_tanker": {
+		"fauna": "bactrian-camel",
+		"tack": ["Slot_Tack_YuniGuild"],
+		"trailer": "locus_naphtha_tank_wagon",
+		"trailer_slots": [],
+	},
+	"compass_bronze_mule": {
+		"fauna": "mule_rigged",
+		"tack": ["Slot_Tack_CompassBronze"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"qiblai_tithe_glyptodont": {
+		"fauna": "pack-glyptodont",
+		"tack": ["Slot_Tack_QiblaiTithe"],
+		"trailer": "",
 		"trailer_slots": [],
 	},
 	"cut_ore_sledge": {
@@ -416,6 +1005,228 @@ const CORRIDOR_PRESETS: Dictionary = {
 	"kimr_aurochs": {
 		"fauna": "great-aurochs",
 		"tack": ["Slot_Paint_RiteHunt"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"xanadu_silk_tea_train": {
+		"fauna": "yak",
+		"tack": ["Slot_Tack_XanaduSilkTea"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"xanadu_camel_caravan": {
+		"fauna": "bactrian-camel",
+		"tack": ["Slot_Tack_XanaduCaravan"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"xanadu_heavy_vault": {
+		"fauna": "pack-glyptodont",
+		"tack": ["Slot_Tack_XanaduHeavyVault"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"two_horns_tube_pack": {
+		"fauna": "strongbow_basalt_mule",
+		"tack": ["Slot_Tack_LavaTubePack"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"two_horns_sinter_convoy": {
+		"fauna": "yak",
+		"tack": ["Slot_Tack_TwoHorns"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"locus_lizard_patrol": {
+		"fauna": "abyss_riding_lizard",
+		"tack": ["Slot_Tack_GeomancerSurvey"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"tabisti_saltrice_train": {
+		"fauna": "abyss_pack_lizard",
+		"tack": ["Slot_Tack_SaltRiceBales"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"reedlake_buffalo_train": {
+		"fauna": "water-buffalo",
+		"tack": ["Slot_Tack_ReedLakeChakanaPack"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"coyote_ostrich_caravan": {
+		"fauna": "outlands_pack_ostrich",
+		"tack": ["Slot_Tack_SunriseSaffronPack"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"dasri_nomad_dromedary": {
+		"fauna": "dromedary",
+		"tack": ["Slot_Tack_FullLoad"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"br_longcrawler_train": {
+		"fauna": "br_draught_millipede",
+		"tack": ["Slot_Tack_LongcrawlerPanniers"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"br_mammoth_timber_convoy": {
+		"fauna": "br_jungle_mammoth",
+		"tack": ["Slot_Tack_TimberHaul"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"br_quetzal_sky_patrol": {
+		"fauna": "br_quetzalcoatlus",
+		"tack": ["Slot_Tack_SkyScout"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"br_raptor_warband": {
+		"fauna": "br_ridge_raptor",
+		"tack": ["Slot_Tack_ThreeClawWar"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"korona_toad_guide_pack": {
+		"fauna": "kor_tepui_toad_steed",
+		"tack": ["Slot_Tack_ReedGuideSaddle"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"ashnomad_beetle_patrol": {
+		"fauna": "ash_staghorn_beetle_mount",
+		"tack": ["Slot_Tack_AshNomad"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"ashnomad_millipede_train": {
+		"fauna": "ash_draught_millipede_herd",
+		"tack": ["Slot_Tack_AshNomad"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"dzagh_vardzi_destrier_retinue": {
+		"fauna": "dv_chivalric_destrier",
+		"tack": ["Slot_Tack_DzaghVardzi"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_silt_strider_passenger": {
+		"fauna": "voth_elephant_bug",
+		"tack": ["Slot_Tack_VothPassengerHowdah"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_silt_strider_freight": {
+		"fauna": "voth_elephant_bug",
+		"tack": ["Slot_Tack_CargoHollows"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_beetle_dray_train": {
+		"fauna": "voth_giant_beetle",
+		"tack": ["Slot_Tack_VothCartYoke"],
+		"trailer": "fc_narrow_wynd_cask_dray",
+		"trailer_slots": [],
+	},
+	"drum_cauldron_arena_beetle": {
+		"fauna": "voth_giant_beetle",
+		"tack": ["Slot_Tack_DrumArenaPaint"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_pit_lizard_wagon": {
+		"fauna": "voth_pit_lizard",
+		"tack": ["Slot_Tack_VothHarness"],
+		"trailer": "yuni_high_wheel_caravan_wagon",
+		"trailer_slots": [],
+	},
+	"torus_agropolitan_lizard_dray": {
+		"fauna": "voth_pit_lizard",
+		"tack": ["Slot_Tack_VothHarness"],
+		"trailer": "fc_narrow_wynd_cask_dray",
+		"trailer_slots": [],
+	},
+	"scyvoi_aux_salamander_patrol": {
+		"fauna": "scyvoi_aux_fire_salamander",
+		"tack": ["Slot_Tack_VothAuxKhilat"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"voth_caldera_cliff_racer_flock": {
+		"fauna": "voth_cliff_racer",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"eternia_state_convoy": {
+		"fauna": "farside_kelp_goat",
+		"tack": ["Slot_Tack_EternianStateConvoy"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"hayrant_pass_pack_train": {
+		"fauna": "farside_kelp_goat",
+		"tack": ["Slot_Tack_HayrantPassPack"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"farside_kelp_pannier_train": {
+		"fauna": "farside_kelp_goat",
+		"tack": ["Slot_Tack_KelpPannier"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"yusar_carcosa_salvage_rig": {
+		"fauna": "anc_lifter",
+		"tack": ["Slot_Tack_YusarSalvageRig"],
+		"trailer": "yusar_sixwheel_salvage_crawler",
+		"trailer_slots": ["Slot_Cargo_AncientCores"],
+	},
+	"yusar_lifter_patrol": {
+		"fauna": "anc_lifter",
+		"tack": ["Slot_Tack_YusarSalvageRig"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"valley_keeper_watcher_patrol": {
+		"fauna": "anc_watcher",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"valley_keeper_trooper_patrol": {
+		"fauna": "anc_trooper",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"valley_keeper_tripod_strider": {
+		"fauna": "anc_tripod",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"valley_keeper_mender_crew": {
+		"fauna": "anc_mender",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"farside_strand_octopus_hunt": {
+		"fauna": "farside_lung_octopus",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"battered_stack_petrel_flock": {
+		"fauna": "battered_stack_petrel",
+		"tack": [],
 		"trailer": "",
 		"trailer_slots": [],
 	},
@@ -530,6 +1341,19 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 			dup_scene.remove_child(pr)
 			pr.free()
 
+		# Restore canonical `Slot_*`, `HitchSocket` & `Socket_*` names where GLTFDocument appended cross-species numeric suffixes (`Slot_Tack_TwoHorns2` -> `Slot_Tack_TwoHorns`)
+		for ch_n: Node in target.find_children("*", "Node3D", true, false):
+			var raw_nm := String(ch_n.name)
+			if raw_nm.begins_with("Slot_") or raw_nm.begins_with("HitchSocket") or raw_nm.begins_with("Socket_"):
+				var end_i := raw_nm.length()
+				while end_i > 0 and raw_nm.unicode_at(end_i - 1) >= 48 and raw_nm.unicode_at(end_i - 1) <= 57:
+					end_i -= 1
+				if end_i < raw_nm.length() and end_i > 0:
+					var base_nm := raw_nm.substr(0, end_i)
+					var par := ch_n.get_parent()
+					if par != null and par.get_node_or_null(NodePath(base_nm)) == null:
+						ch_n.name = base_nm
+
 		# Slice `AnimationPlayer` tracks so ONLY tracks belonging to `keep_root_name` remain (0 dangling warnings!)
 		var aps := dup_scene.find_children("*", "AnimationPlayer", true, false)
 		if not aps.is_empty():
@@ -547,7 +1371,15 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 					new_anim.length = src_anim.length
 					new_anim.step = src_anim.step
 					var an_low := str(anim_nm).to_lower()
-					var is_loop := an_low in ["walk", "idle_graze", "idle", "trot", "fly", "idle_trunk_weave", "roll_road_loop"] or an_low.ends_with("_loop")
+					var is_loop := an_low in [
+						"walk", "idle_graze", "idle", "trot", "run", "graze", "couched_idle",
+						"fly", "soar_glide", "flap", "perch_idle", "idle_wade", "idle_alert",
+						"scurry", "howl_sit", "stalk_crouch", "frill_display", "hop", "forage",
+						"alert", "bark_herd", "idle_trunk_weave", "roll_road_loop",
+						"idle_perch", "fly_soar", "fly_flap", "glide", "idle_weave", "calm_sway",
+						"idle_throat_pulse", "walk_hop", "swim_stroke", "bound_leap",
+						"walk_cycle", "idle_breathe", "crawl", "patrol_scan",
+					] or an_low.ends_with("_loop")
 					new_anim.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 					var kept_tracks := 0
 					for ti: int in range(src_anim.get_track_count()):

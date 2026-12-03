@@ -165,7 +165,15 @@ if miss: print('NO BIOME CORE: ' + ', '.join(miss)); sys.exit(1)
 # the library pack (tools/textures/matlib_pack.py): the packs of the library textures materials.json names, from the committed tex/
 sys.path.insert(0, P('tools', 'textures'))
 import matlib_pack
-VIRTUAL = {'44-host-matlib-pack.js': matlib_pack.fragment(HERE, 'loom-chasms', own=True), khost.EDITS_JS: khost.edits_js(HERE, 'loom-chasms')}
+# per-station exclusions so every packed family on a station's page is sampled by a live material (BIO.packUnsampled == 0)
+STATION_EXCLUDE = {
+    'loom': ['brinemat', 'crystal', 'glassreed', 'cropGrain', 'cropBean', 'cropFlax', 'cropSaffron', 'cropWoad', 'ground.field', 'ground.grass', 'ground.cinder', 'ground.sulphur'],
+    'cradle': ['cable', 'shoot', 'weep', 'brinemat', 'crystal', 'beard', 'curtain', 'glassreed', 'ground.cinder', 'ground.sulphur'],
+    'monocline': ['brinemat', 'crystal', 'glassreed', 'cropGrain', 'cropBean', 'cropFlax', 'cropSaffron', 'cropWoad', 'ground.field', 'ground.grass', 'ground.cinder', 'ground.sulphur'],
+    'caelum': ['brinemat', 'seep', 'glassreed', 'cropGrain', 'cropBean', 'cropFlax', 'cropSaffron', 'cropWoad', 'ground.field', 'ground.grass'],
+    'whiteloom': ['cable', 'shoot', 'tuber', 'comb', 'shelf', 'weep', 'beard', 'curtain', 'seep', 'cropGrain', 'cropBean', 'cropFlax', 'cropSaffron', 'cropWoad', 'ground.field', 'ground.grass', 'ground.cinder'],
+}
+VIRTUAL = {'44-host-matlib-pack.js': matlib_pack.fragment(HERE, 'loom-chasms', exclude=STATION_EXCLUDE.get(STATION, ()), own=True), khost.EDITS_JS: khost.edits_js(HERE, 'loom-chasms')}
 # THE NEIGHBOURS' SPECIES, read in place (riftrim's form; src/87-host-kin.js grows them): each kit's fragments slot after the host stage (45) and
 # before this kit (50), in their own registry, closed by a one-line kitEnd; its pack carries only the families those builders draw with
 NEIGH = {k: tuple(v) for k, v in SJ.get('kin', {}).items()}

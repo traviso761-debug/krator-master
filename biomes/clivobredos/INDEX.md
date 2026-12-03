@@ -30,16 +30,17 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `42-host-fn.js` | <1 |  |
 | `44-host-station.js` | 2 |  |
 | `45-host-stage.js` | 10 | the land (31); the fields (biomes/WORLD.md), baked on one latti (60); the host binding (86) |
-| `72-biome-lung.js` | 22 | the unit tube: y 0..1 along the axis, radius 1 ( (24); materials (35); the items (63); the drawing (123) |
+| `50-biome-lung-species.js` | 26 |  |
+| `72-biome-lung.js` | 33 **big** | unit tubes & geometry builders (all helical form (18); materials (packed library textures; 0 emissive,  (39); existing 10 core forms' geometries (76); the 10 new bespoke breath-coupled fungoid geomet (116); single-line BIO.def registrations (checked by ch (199); the drawing (229) |
 | `84-host-ground.js` | 6 |  |
 | `85-host-far.js` | 4 |  |
 | `89-host-sky.js` | 2 |  |
 | `89z-host-atmos.js` | 2 |  |
 | `89zw-host-water.js` | 2 |  |
 | `89zwr-host-lungrec.js` | 2 |  |
-| `89zx-host-build.js` | 3 |  |
+| `89zx-host-build.js` | 4 |  |
 | `89zy-host-breath.js` | 4 |  |
-| `99-host-take.js` | 17 | the inspector's words (28); the probe's budgets and the kit's own checks (ve (42); the page, handed to the host (121) |
+| `99-host-take.js` | 18 | the inspector's words (28); the probe's budgets and the kit's own checks (ve (42); the page, handed to the host (128) |
 | `99-tail.html` | <1 |  |
 
 ## stations/

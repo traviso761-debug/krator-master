@@ -87,6 +87,11 @@ const HCHK={
  walked(W,L){if(!W)return{ok:false,detail:'no KWALK'};const live=L.lungs.filter(l=>l.live&&l.pts.some(p=>p[1]>CLIP_Y));let miss=0,n=0;
   live.forEach(l=>{const p=l.pts.find(q=>q[1]>CLIP_Y+60&&q[1]<l.pts[0][1]-30)||l.pts[Math.floor(l.pts.length/2)];if(!p)return;n++;const f=W.floorBelow(p[0],p[2],p[1],.6);if(!f||p[1]-f[0]>l.r*.7||!(f[1]&&f[1].tag==='lung-bore'))miss++;});
   return{ok:n>0&&!miss,detail:(n-miss)+' of '+n+' live lungs walkable up the bore (core/walk strips)'};},
+ native20(BS,FL,st){const n=Array.isArray(BS)?BS.length:0,missHV=(BS||[]).filter(s=>!s.harvest||!s.tags||!s.tags.harvest).length,glow=(BS||[]).filter(s=>s.emissive||s.emissiveIntensity).length;
+  const want=st==='bells'?['holdclaw','mistfunnel','sumpfilter','ribwalk','ventvalve','gutterskin','huskmoss']:st==='stair'?['holdclaw','mistfunnel','sumpfilter','ribwalk','ventvalve','gutterskin','huskmoss','sporesail','warmcup','frostlip']:['holdclaw','ribwalk','ventvalve','gutterskin','huskmoss','sporesail','warmcup','frostlip'];
+  const empty=FL?want.filter(k=>!Array.isArray(FL[k])||FL[k].length===0):want;
+  const badHand=FL?['mistfunnel','sumpfilter','sporesail','warmcup','frostlip'].filter(k=>(FL[k]||[]).some(p=>p.hand!==1)):[];
+  return{ok:n===20&&!missHV&&!glow&&!empty.length&&!badHand.length,detail:n+' native species audited ('+(20-missHV)+' HV, '+glow+' emissive); '+(want.length-empty.length)+'/'+want.length+' station guilds populated'+(empty.length?' (missing '+empty.join(',')+')':'')+(badHand.length?'; bad chirality: '+badHand.join(','):'')};},
  camerasOut(C){const bad=C.filter(c=>c.y<terrainH(c.x,c.z)+.5);return{ok:!bad.length,detail:bad.length?'under the ground: '+bad.map(c=>c.view).join(', '):C.length+' cameras above the ground'};}};
 const lungMats=()=>{const s=new Set();scene.traverse(o=>{if(o.isInstancedMesh&&/^biome:l/.test(o.name||'')){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>s.add(x));}});return [...s];};
 function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),T=typeof SHIGH!=='undefined'?SHIGH.TREES:[];
@@ -101,6 +106,7 @@ function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),T
  add('nothing glows',HCHK.glow(lungMats()));
  add('the sheen is a band that travels (the condensation ladder)',HCHK.sheen(LUNG_L,LUNG.SHEEN_W));
  add('the bores are walked (core/walk)',HCHK.walked(typeof KWALK!=='undefined'?KWALK:null,LUNG_L));
+ add('20 native breath-coupled fungoid forms with right-handed chirality',HCHK.native20(LUNG.BOTANY_SPECIES,LUNG.FLORA,STN.key));
  add('preset cameras above the ground',HCHK.camerasOut(Object.keys(VIEWS).map(k=>({view:k,x:VIEWS[k][0],y:VIEWS[k][1],z:VIEWS[k][2]}))));
  return R;}
 function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,detail:r.detail});
@@ -116,6 +122,7 @@ function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,deta
  add('a glowing lung',HCHK.glow([new THREE.MeshBasicMaterial({blending:THREE.AdditiveBlending,name:'test glow'})]));
  add('a sheen with no window (a front: every ring below it stays wet)',HCHK.sheen(LUNG_L,null));
  add('a walk with no floors',HCHK.walked(typeof KWALK!=='undefined'?KWALK.create():null,LUNG_L));
+ add('a left-handed meadow species or missing species table',HCHK.native20((LUNG.BOTANY_SPECIES||[]).slice(0,19),LUNG.FLORA,STN.key));
  add('a camera under the ground',HCHK.camerasOut([{view:'under',x:0,y:terrainH(0,0)-3,z:0}]));
  return R;}
 // ---------------------------------------------------------------- the page, handed to the host
@@ -124,7 +131,7 @@ KHOST.on(SKY.view,'view');
 const LUNG_HZ_LAYER=typeof KTAGS!=='undefined'&&KTAGS.hazardLayer?KTAGS.hazardLayer({scene}):null;
 KHOST.take({build:'clivobredos'+(STN.key==='mouths'?'':'-'+STN.key),title:STN.title,
  hint:"The Cliff Lungs: native colonies that lie up the southern Inner Wall's face from the cloud sea to the paramo and breathe the jungle's air up through themselves, on the heat it gives back as it condenses and the sun on their skins. "+STN.name+". Set the hour: dawn steams, noon roars, dusk is silent, a clear winter night runs backward. Nothing glows (ideal type)",
- scene,camera,renderer,ground:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,walk:typeof KWALK!=='undefined'?KWALK:undefined,   /* walk mode stands on the bores' floors */
+ scene,camera,renderer,ground:typeof DRAWN_H!=='undefined'?DRAWN_H:terrainH,clear:1.8,registry:REG,regHas,views:VIEWS,ticks:TICKS,walk:typeof KWALK!=='undefined'?KWALK:undefined,   /* walk mode stands on the bores' floors */
  onView:k=>{const T=VIEW_TIME[k]||{hour:10.5,day:STN.day};if(T&&KHOST.host){KHOST.host.clock.hour=T.hour;KHOST.host.clock.day=T.day==null?STN.day:T.day;}},
  clock:{hour:STN.hour,day:STN.day},draw:SKY.draw,
  inspect:describe,stats:()=>'inst '+window._instances+'  ·  breath '+(window._breath?window._breath.b.toFixed(2):'?'),

@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -19,6 +19,12 @@ extends Node3D
 ## The sisters carry bandages, Kiri a medkit. The Test Wizard (the third portrait) has every power: every style's
 ## strikes, every arm, which fire only from the bar, every supply and a cyber eye, and icons to bring raiders, a
 ## Stalker, and to make the party whole. Space stops the clock anywhere.
+## The eating corner in the north east (krator/kseats.gd, krator/party/kparty_seats.gd): left click a place on a bench
+## or the diwan to send the selected to sit; at the table with food in her pack she eats it; any new order gets her up.
+## The fallen are dead or out cold (krator/party/kcaptives.gd). Right click a body to carry it (one over the shoulder,
+## two between them; G or a right click puts it down); with one out cold in hand, left click the prisoner pole, the
+## cage or the cell (west and north walls) to tie or lock him in. Left click where a captive is held to deal with him:
+## question or threaten him, ask a ransom, offer him a place, search him, let him go.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
@@ -26,6 +32,13 @@ const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const SpawnPanel := preload("res://krator/party/spawn_panel.gd")
+const KPartyLaw := preload("res://krator/party/kparty_law.gd")
+const KCrime := preload("res://krator/crime.gd")
+const KCaptives := preload("res://krator/party/kcaptives.gd")
+const CaptivePanel := preload("res://krator/party/captive_panel.gd")
+const KSeats := preload("res://krator/kseats.gd")
+const KPartySeats := preload("res://krator/party/kparty_seats.gd")
 const TRADE := "res://data/props/trade/"
 const BUS_WIZARD_COAT := "res://data/characters/pieces/mpfb_male/bwz_m_star_coat.glb"
 const SISTERS := ["pc_kira", "pc_kiri"]
@@ -43,6 +56,16 @@ var fp_yaw := 0.0
 var fp_pitch := 0.0
 var ids: Dictionary = {}                   # a name for each thing the demos and the test ask for
 var _orbiting := false
+var law: Node                              # whose things are, the fallen as bodies to search, and what comes of taking (kparty_law.gd)
+var spawn_ui: CanvasLayer                  # bring someone into the yard: who, what they hold, their state, their stance
+var spawned: Array = []
+var captives: Node                         # the fallen dead or out cold, carried, and held (kcaptives.gd)
+var captive_ui: PanelContainer
+var seats: RefCounted                      # the yard's seats (krator/kseats.gd): an eating corner in the north east
+var party_seats: Node                      # ... sat on by the party (kparty_seats.gd): to rest, to eat at the table
+var waves: Array = []                      # [{members: [Node3D], band: bool, stance}]: each wave brought in at once (spawn, count > 1)
+var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
+var _boxing := false                       # the drag has gone far enough to be a selection box
 var _cross: Control
 var _aim_i := 0
 const AIM_CYCLE := ["", "head", "chest", "stomach", "right_arm", "left_arm", "right_leg", "left_leg"]
@@ -116,6 +139,25 @@ func _ready() -> void:
 	hud.call("set_combat", combat)
 	party.connect("selection_changed", _on_selection_tools)
 	_on_selection_tools()
+	# the law of the yard: the isle demo's crime and punishment, the guard's reach the yard's own size
+	law = KPartyLaw.new()
+	law.name = "Law"
+	add_child(law)
+	law.call("setup", party, combat, KCrime.new(20261201, {"arrest": {"reach": 40.0}}))
+	law.connect("said", func(text: String): hud.call("say", text))
+	for key: String in ["strongbox", "keepers_sword"]:
+		if ids.has(key):
+			law.call("own", str(ids[key]), "jimjam")
+	# the fallen, carried and held: a prisoner pole and a cage by the west wall, a cell against the north wall
+	captives = KCaptives.new()
+	add_child(captives)
+	captives.call("setup", party, combat, law)
+	captives.set("exit_at", Vector3(0.0, 0.0, YARD + 6.0))
+	captives.connect("said", func(text: String): hud.call("say", text))
+	captives.connect("gone", func(m: Node3D): spawned.erase(m))
+	ids["pole"] = captives.call("add_restraint", "pole", Vector3(-15.0, 0.0, -8.0), PI * 0.5)
+	ids["cage"] = captives.call("add_restraint", "cage", Vector3(-18.6, 0.0, -1.5), PI * 0.5)
+	ids["cell"] = captives.call("add_restraint", "cell", Vector3(13.0, 0.0, -19.9), 0.0)
 	# the crosshair of the one walked by hand: a small open cross, dark-edged so it reads on anything
 	_cross = Control.new()
 	_cross.name = "Crosshair"
@@ -131,6 +173,15 @@ func _ready() -> void:
 			_cross.add_child(cr)
 	_cross.visible = false
 	hud.add_child(_cross)
+	spawn_ui = SpawnPanel.new()
+	spawn_ui.name = "SpawnPanel"
+	add_child(spawn_ui)
+	captive_ui = CaptivePanel.new()
+	captive_ui.set("captives", captives)
+	captive_ui.set("party", party)
+	hud.add_child(captive_ui)
+	captives.connect("captive_opened", Callable(captive_ui, "open"))
+	_furnish()
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -305,6 +356,52 @@ func _build_yard() -> void:
 		add_child(w)
 
 
+## the eating corner (north east): a tavern table between two log benches, a diwan against the east wall and a brazier
+## by it, catalog pieces (Esper's pack); every place on them a seat the party can be sent to (right click: sit, eat)
+const CORNER := [["yuni_common_tavern_table", Vector3(15.0, 0.0, -12.0), 0.0], ["hl_rus_log_bench", Vector3(15.0, 0.0, -13.35), 0.0],
+	["hl_rus_log_bench", Vector3(15.0, 0.0, -10.65), 0.0], ["dasri_mafraj_diwan", Vector3(20.9, 0.0, -13.0), -PI * 0.5],
+	["dasri_qishr_brazier_hearth", Vector3(18.2, 0.0, -10.0), 0.0]]
+
+
+func _furnish() -> void:
+	seats = KSeats.new()
+	var col := "catalog-props"
+	var loader := KratorVehiclesLoader.new("res://data/esper/props")
+	for p: Array in CORNER:
+		loader.only_protos["%s:%s#0" % [col, str(p[0])]] = true
+	var have := FileAccess.file_exists("res://data/esper/props/catalog-props.glb") and loader.ensure_collection(col)
+	var body := StaticBody3D.new()
+	body.name = "Corner"
+	add_child(body)
+	for p: Array in CORNER:
+		var P: Dictionary = loader.get_proto(col, str(p[0]), 0) if have else {}
+		if P.is_empty():
+			continue
+		var m: Dictionary = P["meta"]
+		var dims := Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0)))
+		var arrs: Array = []
+		for s_v: Variant in (P["surfaces"] as Array):
+			arrs.append((s_v as Dictionary)["arrays"])
+			var mi := MeshInstance3D.new()
+			mi.mesh = (s_v as Dictionary)["array_mesh"]
+			mi.position = p[1]
+			mi.rotation.y = float(p[2])
+			body.add_child(mi)
+		seats.call("add_piece", str(p[0]), p[1], float(p[2]), dims, "corner", KSeats.seat_height(arrs))
+	seats.call("link")
+	party_seats = KPartySeats.new()
+	add_child(party_seats)
+	party_seats.call("setup", party, seats)
+	party_seats.connect("said", func(text: String): hud.call("say", text))
+	ids["table_seat"] = ""
+	for s_v2: Variant in (seats.get("seats") as Array):
+		var s2: Dictionary = s_v2
+		if str(s2["table"]) != "" and str(ids["table_seat"]) == "":
+			ids["table_seat"] = str((party_seats.get("thing_by_seat") as Dictionary)[str(s2["id"])])
+		if bool(s2["backed"]) and not ids.has("diwan_seat"):
+			ids["diwan_seat"] = str((party_seats.get("thing_by_seat") as Dictionary)[str(s2["id"])])
+
+
 ## a trade prop's model (data/props/trade), a fresh copy
 static func trade_model(key: String) -> Node3D:
 	if not _trade_cache.has(key):
@@ -394,6 +491,14 @@ func _stock() -> void:
 	for tid: String in ["hammer", "saw", "smith_tongs", "sickle", "hoe"]:
 		if KItems.has_item(tid):
 			tools.call("add", tid, 1)
+	# the Jimjam keeper's own, by the east wall: a strongbox and a sword laid by it (taking them is theft: the law's)
+	ids["strongbox"] = _load("guild_tool_chest", "The keeper's strongbox", "hardwood", 0.25, Vector3(10.5, 0.0, 7.0), -1.1, 12)
+	var strong: RefCounted = (party.get("things") as Dictionary)[ids["strongbox"]]["inv"]
+	for row3: Array in [["lantern", 1], ["cup", 3], ["bread", 2], ["hammer", 1]]:
+		if KItems.has_item(str(row3[0])):
+			strong.call("add", str(row3[0]), int(row3[1]))
+	if KItems.has_item("sword"):
+		ids["keepers_sword"] = party.call("add_item", "sword", 1, Vector3(9.4, 0.0, 8.3), 1.9)
 	# loads: what one can lift, what takes both, what the two of them cannot shift
 	ids["crate"] = _load("container_slatted_crate", "Slatted crate", "wood", 0.35, Vector3(-7.0, 0.0, -2.0), 0.2)
 	ids["barrel"] = _load("container_banded_barrel", "Full barrel", "water", 0.70, Vector3(-4.0, 0.0, -4.5))
@@ -479,6 +584,244 @@ func toggle_clock() -> bool:
 	return p
 
 
+## where a ray meets the yard's ground (null when it looks up, or past the yard)
+func _ground_at(o: Vector3, d: Vector3) -> Variant:
+	if d.y > -1e-4:
+		return null
+	var p := o + d * ((ground(o.x, o.z) - o.y) / d.y)
+	if absf(p.x) > YARD or absf(p.z) > YARD:
+		return null
+	return Vector3(p.x, ground(p.x, p.z), p.z)
+
+
+## one brought into the yard (the spawn panel's spec: {people, sex, hold, skill, status, stance, guard, thief, count,
+## packs, band}), standing at `at` facing the party. With count > 1 a wave: that many at once in a wedge behind the first,
+## each with the pack the spec says, kept together as one party when `band` (the rest follow the first; of the player's
+## stance, all of them the player's). Returns the first one's node (null if no figure could be made)
+func spawn(spec: Dictionary, at: Vector3) -> Node3D:
+	var count := clampi(int(spec.get("count", 1)), 1, 12)
+	var face := Vector3.ZERO
+	var ms0: Array = party.get("members")
+	if not ms0.is_empty():
+		face = (ms0[0] as Node3D).global_position
+	var fwd := Vector3(face.x - at.x, 0.0, face.z - at.z)
+	fwd = fwd.normalized() if fwd.length() > 0.1 else Vector3(0.0, 0.0, -1.0)
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	var wave: Array = []
+	for i in range(count):
+		var row := (i + 1) / 2
+		var off := -fwd * 1.5 * float(row) + side * 1.1 * float(row) * (1.0 if i % 2 == 1 else -1.0)
+		var p := at + off
+		p.x = clampf(p.x, -YARD + 0.8, YARD - 0.8)
+		p.z = clampf(p.z, -YARD + 0.8, YARD - 0.8)
+		p.y = ground(p.x, p.z)
+		var m := _spawn_one(spec, p, count > 1)
+		if m == null:
+			continue
+		_fill_pack(m, str(spec.get("packs", "")), spawned.size())
+		wave.append(m)
+	if count > 1 and not wave.is_empty():
+		waves.append({"members": wave, "band": bool(spec.get("band", true)), "stance": str(spec.get("stance", "hostile"))})
+		for m2: Node3D in wave:
+			m2.set_meta("wave", waves.size() - 1)
+		var what := str(spec.get("packs", ""))
+		hud.call("say", "A wave of %d comes in%s%s" % [wave.size(), (", led by " + str(wave[0].get("who"))) if bool(spec.get("band", true)) else "",
+			(" (packs: %s)" % what) if what != "" else ""])
+	return wave[0] if not wave.is_empty() else null
+
+
+## what each of a wave carries in a pack on the back: provisions, trade goods, plunder or spare arms ("" nothing)
+func _fill_pack(m: Node3D, kind: String, k: int) -> void:
+	if kind == "":
+		return
+	var inv: RefCounted = m.get("inv")
+	if inv == null:
+		return
+	var preset: Dictionary = m.get("preset")
+	var cut := "_f_" if str(preset.get("gender", "male")) == "female" else "_m_"
+	var packs: Array = KItems.ids_where("cat", "pack")
+	var pack_id := ""
+	for p_v: Variant in packs:
+		var it := KItems.get_item(str(p_v))
+		var slots := int((it.get("pack", {}) as Dictionary).get("slots", 0))
+		if str(p_v).contains(cut) and not it.has("est") and slots >= 12 and slots <= 24:
+			pack_id = str(p_v)
+			if (hash(str(p_v)) + k) % 3 == 0:
+				break
+	if pack_id != "" and not (inv.get("worn") as Dictionary).has("back"):
+		inv.call("add", pack_id, 1, "body")
+		var body: Array = inv.get("body")
+		for i in range(body.size()):
+			if body[i] != null and str((body[i] as Dictionary)["id"]) == pack_id:
+				inv.call("equip_from", "body", i, "back")
+				break
+	var rows: Array = []
+	match kind:
+		"provisions":
+			rows = [["bread", 3]]
+			var food: Array = KItems.ids_where("cat", "food")
+			for j in range(2):
+				if not food.is_empty():
+					rows.append([str(food[(k * 7 + j * 13) % food.size()]), 1])
+		"trade":
+			var gear: Array = KItems.ids_where("cat", "gear")
+			var tools: Array = KItems.ids_where("cat", "tool")
+			for j in range(3):
+				var pool: Array = gear if j % 2 == 0 else tools
+				if not pool.is_empty():
+					rows.append([str(pool[(k * 11 + j * 29) % pool.size()]), 1])
+		"plunder":
+			var dear: Array = []
+			for id_v: Variant in KItems.ids_where("cat", "gear") + KItems.ids_where("cat", "tool"):
+				if str(KItems.get_item(str(id_v)).get("mat", "")) in ["gold", "silver", "brass", "bronze", "copper"]:
+					dear.append(id_v)
+			for j in range(3):
+				if not dear.is_empty():
+					rows.append([str(dear[(k * 5 + j * 17) % dear.size()]), 1])
+		"arms":
+			for w: String in ["sword", "dagger", "shield"]:
+				if KItems.has_item(w):
+					rows.append([w, 1])
+			var arrow := _first("kind", "arrow")
+			if arrow != "":
+				rows.append([arrow, 12])
+	for r: Array in rows:
+		if KItems.has_item(str(r[0])):
+			inv.call("add", str(r[0]), int(r[1]), "pack")
+	m.set_meta("packs", kind)
+
+
+## a wave kept together: the rest go where the first is (in the wedge behind him); an allied wave's first keeps by the
+## party's leader. Not while a fight is on (then each fights), and not the player's own (the party's orders move them)
+## one in the yard put out of the fight at once, by a blow to the head: out cold, or (`dead`) dead (tests and demos)
+func knock_out(m: Node3D, dead: bool = false) -> void:
+	var f: Dictionary = combat.call("fighter", m)
+	if f.is_empty():
+		return
+	var head: Dictionary = (f["stats"] as KCombatStats).limbs["head"]
+	head["hp"] = -float(head["max_hp"]) * (0.9 if dead else 0.05)
+	combat.call("_down", f, {}, "head")
+
+
+func _step_waves() -> void:
+	if bool(combat.get("fighting")):
+		return
+	for w_v: Variant in waves:
+		var w: Dictionary = w_v
+		if not bool(w["band"]) or str(w["stance"]) in ["player", "hostile"]:
+			continue
+		var alive: Array = []
+		for m_v: Variant in w["members"]:
+			var m := m_v as Node3D
+			if m == null or not is_instance_valid(m):
+				continue
+			var f: Dictionary = combat.call("fighter", m)
+			if not f.is_empty() and (f["ai"] as KCombatAI).out:
+				continue
+			if str(m.get_meta("stance", w["stance"])) != str(w["stance"]):
+				continue                            # (its stance was set apart from the wave's: its own now)
+			alive.append(m)
+		if alive.size() < 1:
+			continue
+		var lead := alive[0] as Node3D
+		var lf: Vector3 = lead.call("feet")
+		if str(w["stance"]) == "ally":
+			var pl: Node3D = party.call("leader")
+			if pl != null:
+				var pf: Vector3 = pl.call("feet")
+				if lf.distance_to(pf) > 5.0 and (lead.get("path") as Array).is_empty():
+					var to := (lf - pf).normalized()
+					lead.call("go_to", [pf + to * 3.5], {})
+		var ly := float(lead.get("yaw"))
+		var fwd := Vector3(sin(ly), 0.0, cos(ly))
+		var side := Vector3(fwd.z, 0.0, -fwd.x)
+		for i in range(1, alive.size()):
+			var m3 := alive[i] as Node3D
+			var row := (i + 1) / 2
+			var slot := lf - fwd * 1.5 * float(row) + side * 1.1 * float(row) * (1.0 if i % 2 == 1 else -1.0)
+			var mf: Vector3 = m3.call("feet")
+			var path: Array = m3.get("path")
+			if Vector2(mf.x - slot.x, mf.z - slot.z).length() > 1.2 and (path.is_empty() or (path[path.size() - 1] as Vector3).distance_to(slot) > 1.5):
+				m3.call("go_to", [Vector3(slot.x, ground(slot.x, slot.z), slot.z)], {"yaw": ly})
+
+
+func _spawn_one(spec: Dictionary, at: Vector3, quiet: bool = false) -> Node3D:
+	var n := spawned.size() + 1
+	var sex := str(spec.get("sex", ""))
+	if sex == "":
+		sex = "female" if n % 2 == 1 else "male"
+	var people := str(spec.get("people", "jimjam"))
+	var preset := PlayerAvatar.roll_random_preset(7000 + 53 * n, people, sex, "spawn_%d" % n)
+	preset["hold"] = (spec.get("hold", {}) as Dictionary).duplicate()
+	var face := Vector3.ZERO
+	var ms: Array = party.get("members")
+	if not ms.is_empty():
+		face = (ms[0] as Node3D).global_position
+	var to := face - at
+	var yaw := atan2(to.x, to.z) if Vector2(to.x, to.z).length() > 0.1 else PI
+	var stance := str(spec.get("stance", "hostile"))
+	var status: Array = spec.get("status", [])
+	var skill := float(spec.get("skill", 0.75))
+	var m: Node3D = null
+	if stance == "player":
+		m = party.call("add_member", preset, at, yaw)
+		m.set_meta("skill", skill)
+		if not status.is_empty():
+			m.set_meta("status", status.duplicate())
+		m.set_meta("stance", "player")
+		if not (combat.call("standing", "foe") as Array).is_empty():
+			combat.call("enlist", m, "party")
+	else:
+		m = combat.call("add_npc", preset, at, yaw, stance, skill, status)
+		if m != null:
+			m.set_meta("skill", skill)
+	if m != null:
+		m.set_meta("faction", people)
+		if bool(spec.get("guard", false)):
+			m.set_meta("guard", true)
+		spawned.append(m)
+		if bool(spec.get("thief", false)) and law != null and stance != "player":
+			var tgt := str(law.call("add_thief", m))
+			if tgt != "":
+				hud.call("say", "%s has an eye on the %s" % [str(m.get("who")), str(((party.get("things") as Dictionary)[tgt] as Dictionary).get("label", "store"))])
+		if not quiet:
+			hud.call("say", "%s comes in: %s" % [str(m.get("who")), {"player": "one of yours", "ally": "allied", "neutral": "neutral", "hostile": "hostile"}.get(stance, stance)])
+	return m
+
+
+## the one under a ray: a party member, or another in the world
+func _someone_at(o: Vector3, d: Vector3) -> Node3D:
+	var other: Node3D = combat.call("foe_at", o, d)
+	if other != null:
+		return other
+	var p: Dictionary = party.call("pick", o, d)
+	if str(p.get("kind", "")) == "member":
+		return p.get("member") as Node3D
+	return null
+
+
+## a left click while the spawn panel waits for one: true if it took it
+func _spawn_click(at: Vector2) -> bool:
+	var mode := str(spawn_ui.get("armed"))
+	if mode == "":
+		return false
+	var r := _ray(at)
+	if mode == "place":
+		var g: Variant = _ground_at(r[0], r[1])
+		if g == null:
+			hud.call("say", "Click the yard's ground")
+			return true
+		spawn(spawn_ui.call("spec"), g as Vector3)
+		return true
+	var who := _someone_at(r[0], r[1])
+	if who == null:
+		hud.call("say", "Click someone")
+		return true
+	if not bool(combat.call("set_stance", who, str(spawn_ui.call("stance")))):
+		hud.call("say", "%s cannot be made that (the last of the party stays; the fallen lie)" % str(who.get("who")))
+	return true
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	var fp: bool = party.get("first_person")
 	var mm := ev as InputEventMouseMotion
@@ -489,10 +832,23 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif _orbiting:
 			cam_yaw -= mm.relative.x * 0.006
 			cam_pitch = clampf(cam_pitch - mm.relative.y * 0.005, -1.45, -0.12)
+		elif _press_at.x >= 0.0 and (_boxing or mm.position.distance_to(_press_at) > 7.0):
+			# the left button held and dragged: a box to select by
+			_boxing = true
+			hud.call("set_box", Rect2(_press_at, mm.position - _press_at))
+			hud.call("set_hover", "", mm.position)
 		else:
 			var r := _ray(mm.position)
 			var on_foe := str(combat.call("hover", r[0], r[1]))
-			hud.call("set_hover", on_foe if on_foe != "" else str(party.call("hover", r[0], r[1])), mm.position)
+			var tip := on_foe
+			if on_foe != "":
+				var note_p := str(law.call("person_note", combat.call("foe_at", r[0], r[1])))
+				tip += ("\n" + note_p) if note_p != "" else ""
+			else:
+				tip = str(party.call("hover", r[0], r[1]))
+				var note_t := str(law.call("thing_note", str(party.get("hover_id")))) if str(party.get("hover_id")) != "" else ""
+				tip += ("\n" + note_t) if note_t != "" and tip != "" else ""
+			hud.call("set_hover", tip, mm.position)
 		return
 	var mb := ev as InputEventMouseButton
 	if mb != null:
@@ -502,6 +858,25 @@ func _unhandled_input(ev: InputEvent) -> void:
 			cam_dist = maxf(3.0, cam_dist * 0.9)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cam_dist = minf(40.0, cam_dist * 1.1)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and not fp:
+			# the left button acts when it comes up: a drag in between was a box (everyone in it is selected; shift
+			# or ctrl adds them to those selected), no drag a click (a character selects, a thing sends the selected)
+			if mb.pressed:
+				_press_at = mb.position
+				_boxing = false
+			elif _press_at.x >= 0.0:
+				if _boxing:
+					party.call("select_in_rect", Rect2(_press_at, mb.position - _press_at), Callable(cam, "unproject_position"),
+						func(p: Vector3) -> bool: return not cam.is_position_behind(p), mb.shift_pressed or mb.ctrl_pressed)
+					hud.call("set_box", Rect2())
+				elif _spawn_click(mb.position):
+					pass
+				else:
+					var r1 := _ray(mb.position)
+					if not bool(combat.call("click", r1[0], r1[1], false, mb.shift_pressed)):
+						party.call("click", r1[0], r1[1], false, mb.shift_pressed, mb.ctrl_pressed)
+				_press_at = Vector2(-1.0, -1.0)
+				_boxing = false
 		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
 			# from her own eyes the click is on what she looks at
 			var at := get_viewport().get_visible_rect().size * 0.5 if fp else mb.position
@@ -510,7 +885,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if fp and strike_at(r2[0], r2[1], right):
 				pass                             # (a blow by hand at what she looks at)
 			elif not bool(combat.call("click", r2[0], r2[1], right, mb.shift_pressed)):
-				var on: Dictionary = party.call("click", r2[0], r2[1], right, mb.shift_pressed)
+				var on: Dictionary = party.call("click", r2[0], r2[1], right, mb.shift_pressed, mb.ctrl_pressed)
 				if right and str(on.get("kind", "")) == "ground":
 					combat.call("note_move", party.get("selected"))
 		return
@@ -519,7 +894,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE:
-			if fp:
+			if captive_ui.visible:
+				captive_ui.visible = false
+			elif str(spawn_ui.get("armed")) != "":
+				spawn_ui.call("disarm")
+			elif fp:
 				_first_person(false)
 			elif not bool(hud.call("close_all")):
 				KratorGalleryNav.return_to_gallery(get_tree())
@@ -606,6 +985,11 @@ func _process(dt: float) -> void:
 	if not (combat.get("director") as KCombatDirector).tactical_paused:
 		party.call("step", dt, vel)
 		combat.call("step", dt)
+		law.call("step", dt)
+		captives.call("step", dt)
+		if party_seats != null:
+			party_seats.call("step", dt, vel)
+		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
 	if _demo != "" or _shot != "":
@@ -683,6 +1067,173 @@ func _run_demo(dt: float) -> void:
 				hud.call("set_hover", str(party.call("interaction_text", str(ids["ingots"]))), Vector2(900, 380))
 				focus = ((party.get("things") as Dictionary)[ids["ingots"]] as Dictionary)["pos"] as Vector3
 				_shot_at = _t + 0.8
+		"spawn":
+			# the spawn panel set and three brought in: an ally (sword and shield, wounded), a neutral, a hostile (axe)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.call("set_spec", {"people": "izani", "sex": "male", "right": "msh_izani_legion_gladius", "left": "iziz_ornate_shield", "skill": 1.0, "status": ["wounded", "bleeding"], "stance": "ally"})
+				spawn(spawn_ui.call("spec"), Vector3(2.6, 0.0, -0.6))
+				spawn({"people": "jimjam", "sex": "female", "hold": {}, "skill": 0.75, "status": ["exhausted"], "stance": "neutral"}, Vector3(-3.4, 0.0, -1.2))
+				spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.6, "status": [], "stance": "hostile"}, Vector3(0.6, 0.0, -6.5))
+				spawn_ui.call("_arm", "place")
+				cam_dist = 10.5
+				cam_yaw = 0.35
+				cam_pitch = -0.55
+				focus = Vector3(0.0, 0.0, -1.5)
+				_shot_at = _t + 2.4
+		"wave":
+			# a wave of six Dasri caravaneers, packs of trade goods on their backs, kept together as one party; the
+			# panel open on what made them
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.call("set_spec", {"people": "dasri", "sex": "male", "right": "own", "left": "own", "skill": 0.75, "status": [], "stance": "neutral", "count": 6, "packs": "trade", "band": true})
+				var lead: Node3D = spawn(spawn_ui.call("spec"), Vector3(1.0, 0.0, -4.0))
+				cam_dist = 10.0
+				cam_yaw = 0.55
+				cam_pitch = -0.42
+				focus = Vector3(0.6, 0.0, -6.0)
+				if lead != null:
+					hud.call("say", "%s leads a wave of %d, packs of trade goods" % [str(lead.get("who")), 6])
+				_shot_at = _t + 3.0
+		"carry", "pair", "captive":
+			# carry: four fell-gang raiders put down by the west wall (three out cold, one dead); a Jimjam ally carries
+			# one off, Kira takes another over her shoulder to the prisoner pole. captive: three already held (the pole,
+			# the cage, the cell), two of them awake; Kira at the pole questions hers, the panel open
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.visible = false
+				captives.set("allies_take_captives", _demo != "captive")
+				var ally: Node3D = spawn({"people": "jimjam", "sex": "male", "skill": 0.8, "status": [], "stance": "ally"}, Vector3(-9.0, 0.0, -1.0))
+				if ally != null:
+					ally.set("strength", 40.0)
+				var foes: Array = []
+				for i_f in range(4):
+					var fm: Node3D = spawn({"people": "fellgangs", "sex": "male", "skill": 0.3, "status": [], "stance": "hostile"}, Vector3(-11.0 + 1.6 * float(i_f), 0.0, -6.0 + 0.9 * float(i_f % 2)))
+					if fm != null:
+						foes.append(fm)
+				set_meta("demo_foes", foes)
+				party.call("select", kira)
+			if _step == 1 and _t > 1.2:
+				_step = 2
+				var foes2: Array = get_meta("demo_foes")
+				for i_k in range(foes2.size()):
+					knock_out(foes2[i_k] as Node3D, i_k == 3)
+				_t = 0.0
+			if _step == 2 and _t > 2.4:
+				_step = 3
+				_t = 0.0
+				var foes3: Array = get_meta("demo_foes")
+				if _demo == "captive":
+					for i_c in range(mini(3, foes3.size())):
+						var fc: Node3D = foes3[i_c]
+						captives.call("bind", fc, str(ids[["pole", "cage", "cell"][i_c]]))
+						if i_c != 1:
+							((captives.get("fallen") as Dictionary)[fc] as Dictionary)["wake_at"] = 0.0
+					kira.call("place", Vector3(-12.6, 0.0, -7.6), -PI * 0.5)
+					kiri.call("place", Vector3(-12.2, 0.0, -9.6), -PI * 0.6)
+				else:
+					# (carry: Kira strong enough for him alone; pair: the sisters weak enough to need each other)
+					kira.set("strength", 25.0 if _demo == "carry" else 8.0)
+					kiri.set("strength", 8.0)
+					var bid := str(captives.call("body_thing", foes3[0]))
+					var res: Dictionary = party.call("order_interact", bid, [kira] if _demo == "carry" else [kira, kiri], true)
+					if not bool(res.get("ok", false)):
+						hud.call("say", str(res.get("why", "")))
+			if _step == 3 and _demo == "captive" and _t > 1.0:
+				_step = 4
+				_t = 0.0
+				party.call("order_interact", str(ids["pole"]), [kira], false)
+			if _step == 4 and _demo == "captive" and captive_ui.visible and _t > 0.5:
+				_step = 5
+				var held: Node3D = (((captives.get("restraints") as Dictionary)[str(ids["pole"])] as Dictionary)["held"] as Array)[0]
+				captives.call("question", held, kira, false)
+				captives.call("question", held, kira, true)
+				cam_dist = 7.5
+				cam_yaw = -1.25
+				cam_pitch = -0.36
+				_shot_at = _t + 1.2
+			if _step == 3 and _demo != "captive":
+				var h_k: Dictionary = {}
+				for h_v: Variant in party.get("hauls") as Array:
+					if ((h_v as Dictionary)["members"] as Array).has(kira):
+						h_k = h_v
+				if not h_k.is_empty() and str(h_k["state"]) == "carried" and _t > 1.0:
+					_step = 4
+					_t = 0.0
+					party.call("order_interact", str(ids["cage"]), [kira], false)
+				elif _t > 30.0:
+					print("party_yard: Kira never took him up")
+					get_tree().quit(1)
+			if _step == 4 and _demo != "captive" and _t > 1.6:
+				_step = 5
+				cam_dist = 5.0
+				cam_yaw = float(kira.get("yaw")) - PI * 0.5 + 0.5
+				cam_pitch = -0.22
+				_shot_at = _t + 0.6
+		"seats":
+			# Kira, bread in her pack, sent to eat at the table; Kiri to rest on the diwan by the brazier
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.visible = false
+				(kira.get("inv") as RefCounted).call("add", "bread", 2)
+				kira.call("place", Vector3(12.0, 0.0, -8.0), PI)
+				kiri.call("place", Vector3(16.5, 0.0, -7.5), PI)
+				var r1: Dictionary = party.call("order_interact", str(ids.get("table_seat", "")), [kira], false)
+				var r2: Dictionary = party.call("order_interact", str(ids.get("diwan_seat", "")), [kiri], false)
+				if not bool(r1.get("ok", false)) or not bool(r2.get("ok", false)):
+					print("party_yard: seats refused: %s / %s" % [str(r1.get("why", "")), str(r2.get("why", ""))])
+				focus = Vector3(17.0, 0.6, -12.0)
+				cam_dist = 8.0
+				cam_yaw = -1.05
+				cam_pitch = -0.34
+				party.call("select", kiri)
+			if _step == 1 and bool(party_seats.call("seated", kira)) and bool(party_seats.call("seated", kiri)):
+				_step = 2
+				_t = 0.0
+			if _step == 2 and _t > 3.5:
+				_step = 3
+				_shot_at = _t + 0.2
+			if _step == 1 and _t > 40.0:
+				print("party_yard: the sisters never sat down")
+				get_tree().quit(1)
+		"loot":
+			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.4, "status": ["badly_wounded", "bleeding"], "stance": "hostile"}, Vector3(0.8, 0.0, -2.2))
+				var on: Node3D = spawn({"people": "fellgangs", "sex": "male", "hold": {"R": "msh_dalab_axe"}, "skill": 0.6, "status": [], "stance": "neutral"}, Vector3(-3.6, 0.0, -6.5))
+				cam_dist = 9.5
+				cam_yaw = 0.5
+				cam_pitch = -0.5
+				focus = Vector3(0.0, 0.0, -2.5)
+				set_meta("demo_onlooker", on)
+			if _step == 1 and (not (law.get("bodies") as Dictionary).is_empty() or _t > 45.0):
+				_step = 2
+				_t = 0.0
+			if _step == 2 and _t > 2.2:
+				_step = 3
+				var bodies_d: Dictionary = law.get("bodies")
+				if bodies_d.is_empty():
+					print("party_yard: the raider never fell")
+					get_tree().quit(1)
+					return
+				var bid := str(bodies_d.values()[0])
+				var bt: Dictionary = (party.get("things") as Dictionary)[bid]
+				var onl := get_meta("demo_onlooker") as Node3D
+				var at_b: Vector3 = bt["pos"]
+				onl.set("yaw", atan2(at_b.x - onl.global_position.x, at_b.z - onl.global_position.z))
+				kira.call("place", at_b + Vector3(0.9, 0.0, 0.3), -1.9)
+				bt["opened_by"] = kira
+				party.emit_signal("store_opened", bt, kira)
+				var binv: RefCounted = bt["inv"]
+				for i_b in range((binv.get("body") as Array).size()):
+					var e_b: Variant = (binv.get("body") as Array)[i_b]
+					if e_b is Dictionary and str(e_b["id"]) == "msh_dalab_axe":
+						var got_b: Dictionary = binv.call("take_at", "body", i_b)
+						(kira.get("inv") as RefCounted).call("add", str(got_b["id"]), int(got_b["n"]))
+						break
+				focus = at_b
+				_shot_at = _t + 1.2
 		"fight":
 			if _step == 0 and _t > 0.5:
 				_step = 1

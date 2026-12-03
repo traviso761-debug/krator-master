@@ -140,6 +140,7 @@ const KIT_TEX_FALLBACKS := {
 	"voth": ["kits/catalog/tex", "settlements/voth/tex", "settlements/voth/catalog/tex"],
 	"voth-scrap": ["settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/voth/tex", "kits/post-apoc/tex"],
 	"beast-riders": ["kits/beast-riders/tex", "kits/catalog/tex"],
+	"korona": ["kits/korona/tex", "kits/catalog/tex"],
 	"highlands-republican": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"highlands-rustic": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"painted-men": ["kits/painted-men/tex", "kits/highlands/tex", "settlements/iziz/tex"],

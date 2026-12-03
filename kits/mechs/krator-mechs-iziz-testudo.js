@@ -64,6 +64,8 @@ MECH({
     F.chb(0, 1.12, -0.12, 2.55, 2.0, 2.05, 0.42, steel, 'paint', 'z');
     F.chb(0, 2.18, -0.12, 2.2, 0.24, 1.8, 0.2, dk, 'metal', 'x');
     F.chb(0, 0.22, 0.3, 1.9, 0.35, 1.2, 0.12, dk, 'metal', 'x');
+    MP.seat(F, R, 'torso', 0, 0.62, 0.2, { role: 'pilot', enclosed: true, iron: iron, trim: br });
+    R.on('torso');
     /* the plate over the operator: orange, a bronze frame, the sun, the slit, the cohort's plaque */
     F.chb(0, 1.12, 0.95, 1.05, 1.6, 0.2, 0.14, or, 'paint', 'x');
     for (const s of [-1, 1]) {

@@ -44,7 +44,30 @@
    "alias": "MOVE"
   },
   "KORA": {
-   "alias": "MOVE"
+   "clips": [
+    "monk_kora_walk_wheel",
+    "walk"
+   ],
+   "by_people": {
+    "historians": {
+     "clips": [
+      "monk_kora_walk_wheel"
+     ],
+     "prop": {
+      "R": "xan_hand_mani_wheel",
+      "L": "hist_pecha_sutra_bundle"
+     }
+    },
+    "xanadu": {
+     "clips": [
+      "monk_kora_walk_wheel"
+     ],
+     "prop": {
+      "R": "xan_hand_mani_wheel"
+     }
+    }
+   },
+   "about": "reverent clockwise kora circumambulation spinning a prayer wheel"
   },
   "PILGRIM": {
    "clips": [
@@ -474,7 +497,26 @@
     "sit_answer",
     "argue",
     "sit_floor"
-   ]
+   ],
+   "by_people": {
+    "historians": {
+     "clips": [
+      "monk_debate_clap",
+      "monk_debate_listen_seated"
+     ]
+    }
+   },
+   "by_role": {
+    "challenger": "monk_debate_clap",
+    "defender": {
+     "clips": [
+      "monk_debate_listen_seated"
+     ],
+     "prop": {
+      "L": "hist_pecha_sutra_bundle"
+     }
+    }
+   }
   },
   "PLAY": {
    "clips": [
@@ -639,6 +681,14 @@
    ],
    "prop": {
     "R": "bucket"
+   },
+   "by_furniture": {
+    "well": {
+     "clips": [
+      "well_draw_water"
+     ],
+     "prop": null
+    }
    }
   },
   "DRAW_TOOLS": {
@@ -711,7 +761,18 @@
      ]
     }
    },
-   "gap": "ploughing behind a beast; spade work; shears"
+   "gap": "ploughing behind a beast; spade work; shears",
+   "by_people": {
+    "tiguantin": {
+     "clips": [
+      "foot_plough_dig",
+      "stomp_chuno"
+     ],
+     "prop": {
+      "R": "guari_foot_plough"
+     }
+    }
+   }
   },
   "GATHER": {
    "clips": [
@@ -821,6 +882,20 @@
       "pick_up_side"
      ],
      "prop": null
+    },
+    "bellows": {
+     "clips": [
+      "forge_pump_bellows"
+     ],
+     "prop": null
+    },
+    "quench_trough": {
+     "clips": [
+      "forge_quench_tongs"
+     ],
+     "prop": {
+      "R": "smith_tongs"
+     }
     }
    },
    "by_trade": {
@@ -1011,6 +1086,16 @@
    "gap": "the loom itself (drawn)",
    "prop": {
     "R": "shuttle"
+   },
+   "by_people": {
+    "tiguantin": {
+     "clips": [
+      "weave_backstrap"
+     ],
+     "prop": {
+      "R": "shuttle"
+     }
+    }
    }
   },
   "COOK": {
@@ -1106,6 +1191,14 @@
      "prop": {
       "R": "kimr_counter_turquoise_tally_staff"
      }
+    },
+    "tiguantin": {
+     "clips": [
+      "khipu_tie_read"
+     ],
+     "prop": {
+      "L": "guari_khipu"
+     }
     }
    }
   },
@@ -1193,6 +1286,26 @@
    "gap": "leading a rite",
    "prop": {
     "L": "censer"
+   },
+   "by_people": {
+    "tiguantin": {
+     "clips": [
+      "double_dark_present_offering",
+      "double_dark_raise_goblet"
+     ],
+     "prop": {
+      "R": "guari_double_dark_goblet"
+     }
+    },
+    "talovolci": {
+     "clips": [
+      "seer_lituus_sky"
+     ],
+     "prop": {
+      "R": "htalei_seer_lituus",
+      "L": "htalei_bronze_liver"
+     }
+    }
    }
   },
   "RITUAL": {
@@ -1226,9 +1339,26 @@
   },
   "CHAM": {
    "clips": [
-    "dance"
+    "cham_precession",
+    "cham_shatter_leap",
+    "cham_eruption_whirl",
+    "cham_seal_binding",
+    "cham_vow_bow"
    ],
-   "gap": "a ritual dance of its own (Meshy has dances)"
+   "prop": {
+    "R": "hist_cham_phurba",
+    "L": "hist_cham_damaru"
+   },
+   "by_role": {
+    "spectator": {
+     "clips": [
+      "pilgrim_applaud_watch",
+      "pilgrim_prostrate"
+     ],
+     "prop": null
+    }
+   },
+   "about": "Longsong Monastery 5-act masked Cham ritual dance (precession, shatter leap, eruption whirl, four-direction seal binding, and anjali vow)"
   },
   "FESTIVAL": {
    "clips": [
@@ -1362,7 +1492,32 @@
     "shadow_box"
    ],
    "by_role": {
-    "master": "combat_idle"
+    "master": "combat_idle",
+    "warden_staff": {
+     "clips": [
+      "warden_staff_kata"
+     ],
+     "prop": {
+      "R": "spear"
+     }
+    },
+    "warden_spar": {
+     "clips": [
+      "warden_spar_pair"
+     ],
+     "prop": null
+    }
+   },
+   "by_people": {
+    "historians": {
+     "clips": [
+      "warden_staff_kata",
+      "warden_spar_pair"
+     ],
+     "prop": {
+      "R": "spear"
+     }
+    }
    }
   },
   "FIGHT": {
@@ -1483,6 +1638,25 @@
      ],
      "prop": {
       "R": "camel_lead_rope"
+     }
+    }
+   },
+   "by_people": {
+    "tiguantin": {
+     "clips": [
+      "lead_llama_string",
+      "walk_drop_spin"
+     ],
+     "prop": {
+      "R": "camel_lead_rope"
+     }
+    },
+    "talovolci": {
+     "clips": [
+      "walk_herd_goad"
+     ],
+     "prop": {
+      "R": "htalei_shepherd_crook"
      }
     }
    }
@@ -1752,6 +1926,394 @@
     "sit_crosslegged"
    ],
    "about": "sitting cross-legged on rugs round the hearth or in Esper's diwan"
+  },
+  "GUARI_DUEL": {
+   "clips": [
+    "guari_duel_guard",
+    "guari_mace_strike",
+    "guari_shield_block"
+   ],
+   "prop": {
+    "R": "guari_mace_club",
+    "L": "guari_round_shield"
+   },
+   "by_role": {
+    "captive": {
+     "clips": [
+      "guari_captive_kneel_bound"
+     ],
+     "prop": null
+    }
+   },
+   "about": "ritual Moche bench-champion duel with star mace-club and owl-warrior round shield"
+  },
+  "DOUBLE_DARK_RITE": {
+   "clips": [
+    "double_dark_present_offering",
+    "double_dark_raise_goblet",
+    "double_dark_ramp_procession"
+   ],
+   "prop": {
+    "R": "guari_double_dark_goblet",
+    "L": "guari_wormwick_flask"
+   },
+   "by_role": {
+    "captive": {
+     "clips": [
+      "guari_captive_kneel_bound"
+     ],
+     "prop": null
+    },
+    "procession": {
+     "clips": [
+      "double_dark_ramp_procession"
+     ],
+     "prop": {
+      "R": "guari_double_dark_goblet"
+     }
+    }
+   },
+   "about": "the Double Dark ceremony on Guari's painted platform: ramp procession, offering, and raised goblet"
+  },
+  "KHIPU_RELAY": {
+   "clips": [
+    "khipu_relay_run",
+    "khipu_pouch_handover"
+   ],
+   "prop": {
+    "L": "guari_khipu"
+   },
+   "by_role": {
+    "handover": {
+     "clips": [
+      "khipu_pouch_handover"
+     ],
+     "prop": {
+      "L": "guari_khipu"
+     }
+    }
+   },
+   "about": "Nutarana mountain knot-runners sprinting the highland road and handing over Qori khipus"
+  },
+  "READ_KHIPU": {
+   "clips": [
+    "khipu_tie_read"
+   ],
+   "prop": {
+    "L": "guari_khipu"
+   },
+   "about": "tying and reading dyed Qori syllable pendant cords on a khipu"
+  },
+  "WEAVE_BACKSTRAP": {
+   "clips": [
+    "weave_backstrap"
+   ],
+   "prop": {
+    "R": "shuttle"
+   },
+   "about": "seated on a mat weaving cloth on a tensioned highland backstrap loom"
+  },
+  "SPIN_WOOL": {
+   "clips": [
+    "walk_drop_spin"
+   ],
+   "prop": {
+    "R": "guari_drop_spindle"
+   },
+   "about": "spinning silver-cream cushion-wool on a pushka drop-spindle while walking"
+  },
+  "BURN_GOURD": {
+   "clips": [
+    "gourd_pyrography"
+   ],
+   "prop": {
+    "L": "guari_wormwick_flask"
+   },
+   "about": "fine-line pyrography engraving on a highland gourd beside a brazier"
+  },
+  "SMELT_BLOWPIPE": {
+   "clips": [
+    "smelt_blowpipe"
+   ],
+   "prop": {
+    "R": "guari_smelting_blowpipe"
+   },
+   "about": "blowing through cane-and-clay huayra tubes into a Qoripata silver furnace"
+  },
+  "PAINT_FRIEZE": {
+   "clips": [
+    "plaster_paint_frieze"
+   ],
+   "prop": {
+    "L": "bowl"
+   },
+   "about": "lime-plastering and painting low-relief Moche friezes on a huaca platform wall"
+  },
+  "FOOT_PLOUGH": {
+   "clips": [
+    "foot_plough_dig"
+   ],
+   "prop": {
+    "R": "guari_foot_plough"
+   },
+   "about": "delving and levering highland terrace turf with an Andean chakitaqlla foot-plough"
+  },
+  "STOMP_CHUNO": {
+   "clips": [
+    "stomp_chuno"
+   ],
+   "about": "barefoot alternating pressing of freeze-dried frostroot chuno on a drying mat"
+  },
+  "CARRY_TUMPLINE": {
+   "clips": [
+    "walk_tumpline"
+   ],
+   "about": "mountain porter leaning into a forehead tumpline strap under a heavy back load"
+  },
+  "LEAD_LLAMA": {
+   "clips": [
+    "lead_llama_string"
+   ],
+   "prop": {
+    "R": "camel_lead_rope"
+   },
+   "about": "leading a pack-llama string along the puna trails"
+  },
+  "PUMP_BELLOWS": {
+   "clips": [
+    "forge_pump_bellows"
+   ],
+   "about": "pumping a Hill Talei burdinola bloomery forge bellows"
+  },
+  "QUENCH_FORGE": {
+   "clips": [
+    "forge_quench_tongs"
+   ],
+   "prop": {
+    "R": "smith_tongs"
+   },
+   "about": "quenching a glowing iron bloom/bar in the forge trough and inspecting temper"
+  },
+  "READ_LIGHTNING": {
+   "clips": [
+    "seer_lituus_sky"
+   ],
+   "prop": {
+    "R": "htalei_seer_lituus",
+    "L": "htalei_bronze_liver"
+   },
+   "about": "Siarak seer consulting a 16-house bronze sheep-liver and marking lightning omens with a lituus"
+  },
+  "LIFT_STONE": {
+   "clips": [
+    "sport_stone_lift"
+   ],
+   "about": "Hill Talei rural stone-lifting contest from wide squat to chest and right shoulder"
+  },
+  "PLAY_TXALAPARTA": {
+   "clips": [
+    "txalaparta_play"
+   ],
+   "prop": {
+    "R": "htalei_txalaparta_baton",
+    "L": "htalei_txalaparta_baton"
+   },
+   "about": "beating polyrhythms on horizontal txalaparta planks with two vertical makila batons"
+  },
+  "PLAY_PELOTA": {
+   "clips": [
+    "pelota_wall_strike"
+   ],
+   "prop": {
+    "R": "htalei_pelota_ball"
+   },
+   "about": "striking a leather-wrapped handball against a stone house's gable wall"
+  },
+  "BANQUET_RECLINE": {
+   "clips": [
+    "banquet_recline_toast"
+   ],
+   "prop": {
+    "R": "cup"
+   },
+   "about": "reclining sideways on a tomb-feast kline couch propped on the left elbow, toasting and sipping"
+  },
+  "SHEAR_SHEEP": {
+   "clips": [
+    "sheep_shear"
+   ],
+   "prop": {
+    "R": "htalei_shears"
+   },
+   "about": "stooped over a pinned sheep fleece snipping wool with forged spring shears"
+  },
+  "TAP_FRANKINCENSE": {
+   "clips": [
+    "tap_frankincense_bark"
+   ],
+   "prop": {
+    "R": "mn_mingaf_scoring_knife",
+    "L": "mn_resin_tapper_basket"
+   },
+   "about": "scoring frankincense bark with a mingaf chisel and scraping hardened resin tears into a palm basket"
+  },
+  "HARVEST_DATES": {
+   "clips": [
+    "climb_date_palm_harvest"
+   ],
+   "prop": {
+    "R": "sickle"
+   },
+   "about": "braced high on a date palm trunk in a kamand climbing belt cutting date bunches"
+  },
+  "DRAW_WATER": {
+   "clips": [
+    "well_draw_water"
+   ],
+   "about": "hauling a well-rope hand-over-hand at a camp or oasis well curb and pouring into a trough or qirba"
+  },
+  "GATHER_FUEL": {
+   "clips": [
+    "walk_carry",
+    "pick_up"
+   ],
+   "prop": {
+    "L": "ds_dung_fuel_basket"
+   },
+   "about": "gathering desert thorn-brushwood and sun-dried dung cakes in a conical palm-rib basket"
+  },
+  "CHAM_DANCE": {
+   "alias": "CHAM"
+  },
+  "XP_STASIS": {
+   "clips": [
+    "xp_frozen_strain"
+   ],
+   "exit": "xp_unfreeze_shatter",
+   "about": "extraplanar specimen suspended and straining inside a Procrastinator temporal-stasis field"
+  },
+  "XP_COMBAT": {
+   "clips": [
+    "xp_melee_rend",
+    "xp_rift_cast",
+    "xp_stagger"
+   ],
+   "enter": "xp_unfreeze_shatter",
+   "about": "unfrozen extraplanar entity tearing spatial rifts and rending in the Monastery Vault"
+  },
+  "MONK_DEBATE": {
+   "clips": [
+    "monk_debate_clap",
+    "monk_debate_listen_seated"
+   ],
+   "by_role": {
+    "challenger": "monk_debate_clap",
+    "defender": {
+     "clips": [
+      "monk_debate_listen_seated"
+     ],
+     "prop": {
+      "L": "hist_pecha_sutra_bundle"
+     }
+    }
+   },
+   "about": "tsennyi courtyard debate between standing stomp-clapping challenger and seated sutra defender"
+  },
+  "MONK_CHANT": {
+   "clips": [
+    "monk_chant_seated"
+   ],
+   "about": "cross-legged Assembly Hall overtone chanting between dhyana and anjali mudras"
+  },
+  "KORA_WHEEL": {
+   "clips": [
+    "monk_kora_walk_wheel"
+   ],
+   "prop": {
+    "R": "xan_hand_mani_wheel",
+    "L": "hist_pecha_sutra_bundle"
+   },
+   "about": "eyes-lowered pilgrim kora walk spinning a hand mani prayer wheel at 1.6 Hz"
+  },
+  "WARDEN_DRILL": {
+   "clips": [
+    "warden_staff_kata",
+    "warden_spar_pair"
+   ],
+   "prop": {
+    "R": "spear"
+   },
+   "by_role": {
+    "spar": {
+     "clips": [
+      "warden_spar_pair"
+     ],
+     "prop": null
+    }
+   },
+   "about": "Order of the Historians drill-ground polearm kata and unarmed sparring forms"
+  },
+  "RADIO_WATCH": {
+   "clips": [
+    "ops_radio_tune"
+   ],
+   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches"
+  },
+  "CIPHER_TRIAGE": {
+   "clips": [
+    "ops_cipher_write"
+   ],
+   "prop": {
+    "R": "soundgrid_stylus",
+    "L": "azure_wax_tablet_diptych"
+   },
+   "about": "turning cipher wheels, brushing testimony slips, and stamping wax seals at the triage desk"
+  },
+  "MAP_BRIEFING": {
+   "clips": [
+    "ops_map_point"
+   ],
+   "prop": {
+    "R": "soundgrid_stylus"
+   },
+   "about": "leaning over the Krator world relief map table to sweep sectors and place theater pins"
+  },
+  "CHRONO_TINKER": {
+   "clips": [
+    "artisan_clockwork_tinker"
+   ],
+   "prop": {
+    "L": "hist_gimbal_hourglass"
+   },
+   "about": "precision jeweler maintenance on Mini-Procrastinator clockwork with fine driver and loupe check"
+  },
+  "PROSTRATE": {
+   "clips": [
+    "pilgrim_prostrate"
+   ],
+   "about": "devotional Tibetan kneeling forehead-to-ground prostration and serene rise"
+  },
+  "WATCH_CHAM": {
+   "clips": [
+    "pilgrim_applaud_watch"
+   ],
+   "about": "festival courtyard spectator watching Cham dance with reverent claps and raised khata"
+  },
+  "UNLOAD_CARAVAN": {
+   "clips": [
+    "caravan_unload_crate"
+   ],
+   "about": "lifting heavy tribute and sutra chests, pivoting 60 degrees, and setting them down cleanly"
+  },
+  "PRESENT_CHARTER": {
+   "clips": [
+    "envoy_bow_scroll"
+   ],
+   "prop": {
+    "L": "scroll",
+    "R": "xan_vizier_decree_seal"
+   },
+   "about": "diplomatic envoy presenting a rolled charter scroll in both hands with formal court bow"
   }
  }
 }

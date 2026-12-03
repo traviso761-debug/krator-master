@@ -1,5 +1,5 @@
 {
- "about": "Clips beyond walk, run and the idles. dropped: clips in anims.glb the labs leave out and the next anims build skips (idle_2 was the Stretch again: the owner, 2026-10-25). meshy: a Meshy library action, fetched on the scout donor's rig by tools/meshy.py anims (donors/anims/actions*.glb). ual: '<file>:<clip>' from Quaternius's Universal Animation Library 1 and 2 (CC0, donors/anims/UAL*.glb). make_pieces.write_anims retargets both. loop: false plays once and returns to the idle. The libraries have no hoeing, hammering, pickaxe or straight thrusting clip, so some are made (derive, make_pieces.derived_clips): loop_of a one-shot that eases back to its first frame after its last; dig, both hands on a pickaxe or hoe swung over the shoulder and down in front (dig_loop: the heavy swing looped had the left arm across the chest); hammer, a procedural loop on the standing idle (hammer_loop); thrust, a straight thrust from the combat stance, one-handed or a spear underhand (thrust_clip: Meshy's 'Thrust Slash' stabbed overhand, the point up); carry, an entry's own Meshy action ('<key>@src') with the arms holding a spear at the thrust's guard (spear_carry: 'Spear Walk' held it behind the back); hands, a clip (an idle's key, or '<key>@src') with a hand put where it only gestures, the head, the belly or the chest (hands_clip: the confused scratch scratched the air over the crown, the sleeper held both hands up), standing where its source stood; feet, a clip ('<key>@src') whose feet may point down no further than that many degrees from level, turned up at the ankle (feet_clip: the limp held its swinging foot toes-down), standing where its source stood. From the owner's review of 2026-11-26: level, an arm's swing flattened toward a level plane in spans (R: [its elevation from the shoulder, degrees; the share of the clip's offset kept]: slash_left from slash_up, which rose from below the right hip to over the left shoulder); bend, the spine bent forward joint by joint (walk_shoot from walk_shoot_high, which aims 13 degrees up); force, a clip re-timed by stretches (pace: [from second, factor]) and leant into its blow (axe_spin); guard, the right hand's grip put before the face with the blade across it in spans (block, block_2: the blade pointed back past the head); door, a door pulled open by its lever handle (open_door: the hand only held still in front); bench, crafting at a bench on the standing idle (craft_bench); place, a hand held at a point from the hips in spans (pick_fruit: the basket under the falling fruit); handles, both hands on a cart's crossbar at a fixed height (push). A clip made from '<key>@src' stands where its source stood, one made from another clip right after it. hold: per hand (R, L), the props (data/props.json) the clip may hold, the default first. two_hands: the held props the left hand also grips in this clip (data/props.json support). face: a hand brought to the face (KCharFigure toFace): hand R or L, at a point of data/clips.json faces (mouth, sip, anchor), point the hand's point (its grip frame) that goes there; when: spans of clip seconds it does so in (eased over ease; a span at a loop's start or end runs on round it), else only as near as the clip brings it (near: full within near[0] m, none beyond near[1]); level: the most degrees a bow's arrow may point up. nock: spans of clip seconds a bow's arrow is on the string (nocked to loosed). lead_left: a two-handed prop with a one-point support is held the other way round (the left hand above the right). clear_jaw: the two-handed hold's support arm is kept out of the jaw and the skull (the hands come down, then the elbow swings: Chop's top held the left arm across the chin).",
+ "about": "Clips beyond walk, run and the idles. dropped: clips in anims.glb the labs leave out and the next anims build skips (idle_2 was the Stretch again: the owner, 2026-10-25). meshy: a Meshy library action, fetched on the scout donor's rig by tools/meshy.py anims (donors/anims/actions*.glb). ual: '<file>:<clip>' from Quaternius's Universal Animation Library 1 and 2 (CC0, donors/anims/UAL*.glb). make_pieces.write_anims retargets both. loop: false plays once and returns to the idle. The libraries have no hoeing, hammering, pickaxe or straight thrusting clip, so some are made (derive, make_pieces.derived_clips): loop_of a one-shot that eases back to its first frame after its last; dig, both hands on a pickaxe or hoe swung over the shoulder and down in front (dig_loop: the heavy swing looped had the left arm across the chest); hammer, a procedural loop on the standing idle (hammer_loop); thrust, a straight thrust from the combat stance, one-handed or a spear underhand (thrust_clip: Meshy's 'Thrust Slash' stabbed overhand, the point up); carry, an entry's own Meshy action ('<key>@src') with the arms holding a spear at the thrust's guard (spear_carry: 'Spear Walk' held it behind the back); hands, a clip (an idle's key, or '<key>@src') with a hand put where it only gestures, the head, the belly or the chest (hands_clip: the confused scratch scratched the air over the crown, the sleeper held both hands up), standing where its source stood; feet, a clip ('<key>@src') whose feet may point down no further than that many degrees from level, turned up at the ankle (feet_clip: the limp held its swinging foot toes-down), standing where its source stood. From the owner's review of 2026-11-26: level, an arm's swing flattened toward a level plane in spans (R: [its elevation from the shoulder, degrees; the share of the clip's offset kept]: slash_left from slash_up, which rose from below the right hip to over the left shoulder); bend, the spine bent forward joint by joint (walk_shoot from walk_shoot_high, which aims 13 degrees up); force, a clip re-timed by stretches (pace: [from second, factor]) and leant into its blow (axe_spin); guard, the right hand's grip put before the face with the blade across it in spans (block, block_2: the blade pointed back past the head); door, a door pulled open by its lever handle (open_door: the hand only held still in front); bench, crafting at a bench on the standing idle (craft_bench); place, a hand held at a point from the hips in spans (pick_fruit: the basket under the falling fruit); handles, both hands on a cart's crossbar at a fixed height (push). A clip made from '<key>@src' stands where its source stood, one made from another clip right after it. hold: per hand (R, L), the props (data/props.json) the clip may hold, the default first. two_hands: the held props the left hand also grips in this clip (data/props.json support). face: a hand brought to the face (KCharFigure toFace): hand R or L, at a point of data/clips.json faces (mouth, sip, anchor), point the hand's point (its grip frame) that goes there; when: spans of clip seconds it does so in (eased over ease; a span at a loop's start or end runs on round it), else only as near as the clip brings it (near: full within near[0] m, none beyond near[1]); level: the most degrees a bow's arrow may point up. nock: spans of clip seconds a bow's arrow is on the string (nocked to loosed). lead_left: a two-handed prop with a one-point support is held the other way round (the left hand above the right). clear_jaw: the two-handed hold's support arm is kept out of the jaw and the skull (the hands come down, then the elbow swings: Chop's top held the left arm across the chin). talk: the figure speaks while the clip plays, its mouth opening and shaping syllables (KCharFigure talk shapes, the kit's expr:talk_* targets), as wide as this number (1 a conversation, more a shout).",
  "dropped": [
   "idle_2"
  ],
@@ -1930,6 +1930,7 @@
    "key": "ual_sit_talk",
    "ual": "UAL1_Standard.glb:Sitting_Talking_Loop",
    "label": "Sit and talk",
+   "talk": 1.0,
    "group": "life",
    "loop": true,
    "scene": [
@@ -1964,6 +1965,7 @@
    "key": "ual_talk",
    "ual": "UAL1_Standard.glb:Idle_Talking_Loop",
    "label": "Talk",
+   "talk": 1.0,
    "group": "life",
    "loop": true
   },
@@ -2816,6 +2818,7 @@
    "key": "orate",
    "meshy": 308,
    "label": "Talk passionately (orate, preach)",
+   "talk": 1.25,
    "group": "social",
    "loop": true
   },
@@ -2823,6 +2826,7 @@
    "key": "talk_open",
    "meshy": 313,
    "label": "Talk with open hands",
+   "talk": 1.0,
    "group": "social",
    "loop": true
   },
@@ -2830,6 +2834,7 @@
    "key": "argue",
    "meshy": 311,
    "label": "Argue angrily",
+   "talk": 1.3,
    "group": "social",
    "loop": true
   },
@@ -2837,6 +2842,7 @@
    "key": "shout",
    "meshy": 51,
    "label": "Shout angrily",
+   "talk": 1.6,
    "group": "social",
    "loop": false
   },
@@ -2900,6 +2906,7 @@
    "key": "sit_answer",
    "meshy": 307,
    "label": "Answer questions, seated",
+   "talk": 1.0,
    "group": "social",
    "loop": true,
    "scene": [
@@ -3895,11 +3902,1430 @@
    "label": "Sit cross-legged on rug (majlis)",
    "group": "life",
    "loop": true
+  },
+  {
+   "key": "guari_duel_guard",
+   "derive": {
+    "trade": "guari_duel_guard",
+    "from": "combat_idle"
+   },
+   "label": "Guari duel guard (mace & buckler)",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_mace_club",
+     "mace"
+    ],
+    "L": [
+     "guari_round_shield",
+     "shield"
+    ]
+   }
+  },
+  {
+   "key": "guari_mace_strike",
+   "derive": {
+    "trade": "guari_mace_strike",
+    "from": "combat_idle"
+   },
+   "label": "Guari mace-club diagonal smash",
+   "group": "melee",
+   "loop": false,
+   "hold": {
+    "R": [
+     "guari_mace_club",
+     "mace"
+    ],
+    "L": [
+     "guari_round_shield",
+     "shield"
+    ]
+   }
+  },
+  {
+   "key": "guari_shield_block",
+   "derive": {
+    "trade": "guari_shield_block",
+    "from": "combat_idle"
+   },
+   "label": "Guari round-shield high block",
+   "group": "defend",
+   "loop": false,
+   "hold": {
+    "R": [
+     "guari_mace_club",
+     "mace"
+    ],
+    "L": [
+     "guari_round_shield",
+     "shield"
+    ]
+   }
+  },
+  {
+   "key": "guari_captive_kneel_bound",
+   "derive": {
+    "trade": "guari_captive_kneel_bound",
+    "from": "idle"
+   },
+   "label": "Guari captive kneeling (wrists bound)",
+   "group": "social",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "double_dark_ramp_procession",
+   "derive": {
+    "trade": "double_dark_ramp_procession",
+    "from": "walk"
+   },
+   "label": "Double Dark ramp procession",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_double_dark_goblet",
+     "cup"
+    ],
+    "L": [
+     "guari_wormwick_flask"
+    ]
+   }
+  },
+  {
+   "key": "double_dark_present_offering",
+   "derive": {
+    "trade": "double_dark_present_offering",
+    "from": "idle"
+   },
+   "label": "Double Dark present offering & bow",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_double_dark_goblet",
+     "cup"
+    ],
+    "L": [
+     "guari_wormwick_flask"
+    ]
+   }
+  },
+  {
+   "key": "double_dark_raise_goblet",
+   "derive": {
+    "trade": "double_dark_raise_goblet",
+    "from": "idle"
+   },
+   "label": "Double Dark raise goblet & drink",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_double_dark_goblet",
+     "cup"
+    ]
+   }
+  },
+  {
+   "key": "khipu_relay_run",
+   "derive": {
+    "trade": "khipu_relay_run",
+    "from": "run"
+   },
+   "label": "Nutarana khipu relay run",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "L": [
+     "guari_khipu",
+     "purse"
+    ]
+   }
+  },
+  {
+   "key": "khipu_pouch_handover",
+   "derive": {
+    "trade": "khipu_pouch_handover",
+    "from": "idle"
+   },
+   "label": "Nutarana khipu pouch handover",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "L": [
+     "guari_khipu",
+     "purse"
+    ]
+   }
+  },
+  {
+   "key": "khipu_tie_read",
+   "derive": {
+    "trade": "khipu_tie_read",
+    "from": "idle"
+   },
+   "label": "Tie and read Qori khipu cords",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "L": [
+     "guari_khipu"
+    ]
+   }
+  },
+  {
+   "key": "weave_backstrap",
+   "derive": {
+    "trade": "weave_backstrap",
+    "from": "idle"
+   },
+   "label": "Weave on backstrap loom",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "shuttle"
+    ]
+   }
+  },
+  {
+   "key": "walk_drop_spin",
+   "derive": {
+    "trade": "walk_drop_spin",
+    "from": "walk"
+   },
+   "label": "Walk spinning pushka drop-spindle",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_drop_spindle"
+    ]
+   }
+  },
+  {
+   "key": "gourd_pyrography",
+   "derive": {
+    "trade": "gourd_pyrography",
+    "from": "sit"
+   },
+   "label": "Engrave gourd by pyrography",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "L": [
+     "guari_wormwick_flask"
+    ]
+   }
+  },
+  {
+   "key": "smelt_blowpipe",
+   "derive": {
+    "trade": "smelt_blowpipe",
+    "from": "idle"
+   },
+   "label": "Smelt silver with huayra blowpipe",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_smelting_blowpipe"
+    ]
+   },
+   "two_hands": [
+    "guari_smelting_blowpipe"
+   ]
+  },
+  {
+   "key": "plaster_paint_frieze",
+   "derive": {
+    "trade": "plaster_paint_frieze",
+    "from": "idle"
+   },
+   "label": "Plaster and paint huaca frieze",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "L": [
+     "bowl"
+    ]
+   }
+  },
+  {
+   "key": "foot_plough_dig",
+   "derive": {
+    "trade": "foot_plough_dig",
+    "from": "idle"
+   },
+   "label": "Delve turf with chakitaqlla foot-plough",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "guari_foot_plough",
+     "hoe"
+    ]
+   },
+   "two_hands": [
+    "guari_foot_plough",
+    "hoe"
+   ]
+  },
+  {
+   "key": "stomp_chuno",
+   "derive": {
+    "trade": "stomp_chuno",
+    "from": "idle"
+   },
+   "label": "Tread freeze-dried chuno roots",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "walk_tumpline",
+   "derive": {
+    "trade": "walk_tumpline",
+    "from": "walk"
+   },
+   "label": "Carry heavy load by forehead tumpline",
+   "group": "move",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "lead_llama_string",
+   "derive": {
+    "trade": "lead_llama_string",
+    "from": "walk"
+   },
+   "label": "Lead highland llama string",
+   "group": "move",
+   "loop": true,
+   "hold": {
+    "R": [
+     "camel_lead_rope",
+     "lead"
+    ]
+   }
+  },
+  {
+   "key": "forge_pump_bellows",
+   "derive": {
+    "trade": "forge_pump_bellows",
+    "from": "idle"
+   },
+   "label": "Pump burdinola forge bellows",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "forge_quench_tongs",
+   "derive": {
+    "trade": "forge_quench_tongs",
+    "from": "idle"
+   },
+   "label": "Quench glowing iron bar with tongs",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "smith_tongs",
+     "hammer"
+    ]
+   }
+  },
+  {
+   "key": "seer_lituus_sky",
+   "derive": {
+    "trade": "seer_lituus_sky",
+    "from": "idle"
+   },
+   "label": "Siarak seer mark sky houses with lituus",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "htalei_seer_lituus"
+    ],
+    "L": [
+     "htalei_bronze_liver"
+    ]
+   }
+  },
+  {
+   "key": "sport_stone_lift",
+   "derive": {
+    "trade": "sport_stone_lift",
+    "from": "idle"
+   },
+   "label": "Harrijasotzaile stone-lifting contest",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "txalaparta_play",
+   "derive": {
+    "trade": "txalaparta_play",
+    "from": "idle"
+   },
+   "label": "Play txalaparta planks with two batons",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "htalei_txalaparta_baton"
+    ],
+    "L": [
+     "htalei_txalaparta_baton"
+    ]
+   }
+  },
+  {
+   "key": "pelota_wall_strike",
+   "derive": {
+    "trade": "pelota_wall_strike",
+    "from": "idle"
+   },
+   "label": "Strike pelota handball against gable wall",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "htalei_pelota_ball"
+    ]
+   }
+  },
+  {
+   "key": "banquet_recline_toast",
+   "derive": {
+    "trade": "banquet_recline_toast",
+    "from": "idle"
+   },
+   "label": "Recline on kline couch and toast",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "cup",
+     "guari_double_dark_goblet"
+    ]
+   }
+  },
+  {
+   "key": "sheep_shear",
+   "derive": {
+    "trade": "sheep_shear",
+    "from": "idle"
+   },
+   "label": "Shear pinned fleece with spring shears",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "htalei_shears"
+    ]
+   }
+  },
+  {
+   "key": "tap_frankincense_bark",
+   "derive": {
+    "trade": "tap_frankincense_bark",
+    "from": "idle"
+   },
+   "label": "Score frankincense bark & scrape tears",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "mn_mingaf_scoring_knife",
+     "dagger"
+    ],
+    "L": [
+     "mn_resin_tapper_basket",
+     "basket"
+    ]
+   }
+  },
+  {
+   "key": "climb_date_palm_harvest",
+   "derive": {
+    "trade": "climb_date_palm_harvest",
+    "from": "idle"
+   },
+   "label": "Climb date palm in kamand belt & cut bunch",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "sickle",
+     "mn_mingaf_scoring_knife",
+     "dagger"
+    ]
+   }
+  },
+  {
+   "key": "well_draw_water",
+   "derive": {
+    "trade": "well_draw_water",
+    "from": "idle"
+   },
+   "label": "Haul well-rope hand-over-hand & pour",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ],
+   "hold": {
+    "R": [
+     "bucket"
+    ],
+    "L": [
+     "qirba_waterskin"
+    ]
+   }
+  },
+  {
+   "key": "cham_precession",
+   "derive": {
+    "trade": "cham_precession",
+    "from": "idle"
+   },
+   "label": "Cham Act I: Stately precession",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "hist_cham_phurba",
+     "dagger"
+    ],
+    "L": [
+     "hist_cham_damaru"
+    ]
+   }
+  },
+  {
+   "key": "cham_shatter_leap",
+   "derive": {
+    "trade": "cham_shatter_leap",
+    "from": "combat_idle"
+   },
+   "label": "Cham Act II: Wrathful shatter leap",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "hist_cham_phurba",
+     "dagger"
+    ],
+    "L": [
+     "hist_cham_damaru"
+    ]
+   }
+  },
+  {
+   "key": "cham_eruption_whirl",
+   "derive": {
+    "trade": "cham_eruption_whirl",
+    "from": "idle"
+   },
+   "label": "Cham Act III: Eruption 360 whirl",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "hist_cham_phurba",
+     "dagger"
+    ],
+    "L": [
+     "hist_cham_damaru"
+    ]
+   }
+  },
+  {
+   "key": "cham_seal_binding",
+   "derive": {
+    "trade": "cham_seal_binding",
+    "from": "idle"
+   },
+   "label": "Cham Act IV: Four-direction seal binding",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "cham_vow_bow",
+   "derive": {
+    "trade": "cham_vow_bow",
+    "from": "idle"
+   },
+   "label": "Cham Act V: Overhead anjali vow & bow",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "xp_frozen_strain",
+   "derive": {
+    "trade": "xp_frozen_strain",
+    "from": "spell_ready"
+   },
+   "label": "Extraplanar stasis tremor",
+   "group": "idle",
+   "loop": true
+  },
+  {
+   "key": "xp_unfreeze_shatter",
+   "derive": {
+    "trade": "xp_unfreeze_shatter",
+    "from": "combat_idle"
+   },
+   "label": "Extraplanar unfreeze shatter",
+   "group": "unarmed",
+   "loop": false
+  },
+  {
+   "key": "xp_rift_cast",
+   "derive": {
+    "trade": "xp_rift_cast",
+    "from": "spell_cast"
+   },
+   "label": "Extraplanar spatial rift cast",
+   "group": "ranged",
+   "loop": false
+  },
+  {
+   "key": "xp_melee_rend",
+   "derive": {
+    "trade": "xp_melee_rend",
+    "from": "claw_swipe"
+   },
+   "label": "Extraplanar double-claw rend",
+   "group": "unarmed",
+   "loop": false,
+   "contact": [
+    [
+     0.733,
+     "RightHand",
+     "Spine2"
+    ],
+    [
+     0.833,
+     "LeftHand",
+     "Spine2"
+    ]
+   ]
+  },
+  {
+   "key": "xp_stagger",
+   "derive": {
+    "trade": "xp_stagger",
+    "from": "hit_body"
+   },
+   "label": "Extraplanar phase-recoil stagger",
+   "group": "hurt",
+   "loop": false
+  },
+  {
+   "key": "monk_debate_clap",
+   "derive": {
+    "trade": "monk_debate_clap",
+    "from": "idle"
+   },
+   "label": "Monk tsennyi debate stomp-clap",
+   "talk": 1.2,
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "monk_debate_listen_seated",
+   "derive": {
+    "trade": "monk_debate_listen_seated",
+    "from": "idle"
+   },
+   "label": "Seated monk debate logic count & nod",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "L": [
+     "hist_pecha_sutra_bundle"
+    ]
+   }
+  },
+  {
+   "key": "monk_chant_seated",
+   "derive": {
+    "trade": "monk_chant_seated",
+    "from": "idle"
+   },
+   "label": "Cross-legged Assembly Hall chanting",
+   "talk": 0.6,
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "monk_kora_walk_wheel",
+   "derive": {
+    "trade": "monk_kora_walk_wheel",
+    "from": "walk"
+   },
+   "label": "Pilgrim kora walk spinning mani wheel",
+   "group": "move",
+   "loop": true,
+   "no_upright": [
+    "R"
+   ],
+   "hold": {
+    "R": [
+     "xan_hand_mani_wheel"
+    ],
+    "L": [
+     "hist_pecha_sutra_bundle"
+    ]
+   }
+  },
+  {
+   "key": "warden_staff_kata",
+   "derive": {
+    "trade": "warden_staff_kata",
+    "from": "combat_idle"
+   },
+   "label": "Order warden 4-direction staff kata",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "spear",
+     "tz_spear"
+    ]
+   },
+   "two_hands": [
+    "spear",
+    "tz_spear"
+   ]
+  },
+  {
+   "key": "warden_spar_pair",
+   "derive": {
+    "trade": "warden_spar_pair",
+    "from": "combat_idle"
+   },
+   "label": "Order warden sparring exchange loop",
+   "group": "unarmed",
+   "loop": true,
+   "contact": [
+    [
+     2.133,
+     "RightHand",
+     "Head"
+    ],
+    [
+     3.3,
+     "RightFoot",
+     "Spine2"
+    ]
+   ]
+  },
+  {
+   "key": "ops_radio_tune",
+   "derive": {
+    "trade": "ops_radio_tune",
+    "from": "idle"
+   },
+   "label": "Tune wireless dial & tap Morse key",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "ops_cipher_write",
+   "derive": {
+    "trade": "ops_cipher_write",
+    "from": "idle"
+   },
+   "label": "Turn cipher wheel, brush slip & stamp seal",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "soundgrid_stylus",
+     "xan_vizier_decree_seal"
+    ],
+    "L": [
+     "azure_wax_tablet_diptych"
+    ]
+   }
+  },
+  {
+   "key": "ops_map_point",
+   "derive": {
+    "trade": "ops_map_point",
+    "from": "idle"
+   },
+   "label": "Sweep world map table & place theater pins",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "soundgrid_stylus",
+     "crimson_speculum_spyglass"
+    ]
+   }
+  },
+  {
+   "key": "artisan_clockwork_tinker",
+   "derive": {
+    "trade": "artisan_clockwork_tinker",
+    "from": "idle"
+   },
+   "label": "Precision chrono-clockwork tinker & loupe check",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "L": [
+     "hist_gimbal_hourglass"
+    ]
+   }
+  },
+  {
+   "key": "pilgrim_prostrate",
+   "derive": {
+    "trade": "pilgrim_prostrate",
+    "from": "idle"
+   },
+   "label": "Devotional kneeling prostration & rise",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "pilgrim_applaud_watch",
+   "derive": {
+    "trade": "pilgrim_applaud_watch",
+    "from": "idle"
+   },
+   "label": "Spectator reverent clap, khata lift & awe look",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "caravan_unload_crate",
+   "derive": {
+    "trade": "caravan_unload_crate",
+    "from": "idle"
+   },
+   "label": "Lift tribute sutra chest, pivot 60 deg & set down",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "envoy_bow_scroll",
+   "derive": {
+    "trade": "envoy_bow_scroll",
+    "from": "idle"
+   },
+   "label": "Envoy present rolled charter scroll with court bow",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "L": [
+     "scroll",
+     "hist_pecha_sutra_bundle"
+    ],
+    "R": [
+     "xan_vizier_decree_seal"
+    ]
+   }
+  },
+  {
+   "key": "voth_solstice_heart_offering",
+   "derive": {
+    "trade": "voth_solstice_heart_offering",
+    "from": "idle"
+   },
+   "label": "Voth Solstice zenith heart & knife offering",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_voth_obsidian_moonblade",
+     "msh_voth_solar_mace"
+    ]
+   }
+  },
+  {
+   "key": "voth_ordinator_inquisition_stance",
+   "derive": {
+    "trade": "voth_ordinator_inquisition_stance",
+    "from": "combat_idle"
+   },
+   "label": "Voth Ordinator Inquisitor watch stance",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_voth_solar_mace",
+     "msh_voth_sun_eater_glaive",
+     "msh_voth_elegant_kilij"
+    ],
+    "L": [
+     "msh_voth_golden_third_eye_mask_shield",
+     "msh_voth_eclipse_carapace_shield"
+    ]
+   }
+  },
+  {
+   "key": "voth_tufek_kneel_aim_fire",
+   "derive": {
+    "trade": "voth_tufek_kneel_aim_fire",
+    "from": "combat_idle"
+   },
+   "label": "Voth Janissary kneel, aim & fire solar tufek",
+   "group": "ranged",
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_voth_janissary_solar_tufek",
+     "msh_voth_drum_boiler_blunderbuss"
+    ]
+   },
+   "two_hands": [
+    "msh_voth_janissary_solar_tufek",
+    "msh_voth_drum_boiler_blunderbuss"
+   ]
+  },
+  {
+   "key": "voth_macahuitl_twohand_cleave",
+   "derive": {
+    "trade": "voth_macahuitl_twohand_cleave",
+    "from": "combat_idle"
+   },
+   "label": "Cuauhocelotl two-handed macahuitl cleave",
+   "group": "melee",
+   "loop": false,
+   "clear_jaw": true,
+   "hold": {
+    "R": [
+     "msh_voth_obsidian_moonblade",
+     "msh_voth_drum_rail_sword"
+    ]
+   },
+   "two_hands": [
+    "msh_voth_obsidian_moonblade",
+    "msh_voth_drum_rail_sword"
+   ]
+  },
+  {
+   "key": "shim_cut_bundle_blitrit_reeds",
+   "derive": {
+    "trade": "shim_cut_bundle_blitrit_reeds",
+    "from": "idle"
+   },
+   "label": "Lake of Shim cut & bundle Blitrit reeds",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "reed_harvesting_sickle",
+     "sickle"
+    ]
+   },
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "shim_stir_blitrit_dye_vat",
+   "derive": {
+    "trade": "shim_stir_blitrit_dye_vat",
+    "from": "idle"
+   },
+   "label": "Stir steaming Blitrit purple dye vat",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "paddle",
+     "reed_totora_punt_pole"
+    ]
+   },
+   "two_hands": [
+    "paddle",
+    "reed_totora_punt_pole"
+   ]
+  },
+  {
+   "key": "voth_silt_strider_handler_pole",
+   "derive": {
+    "trade": "voth_silt_strider_handler_pole",
+    "from": "idle"
+   },
+   "label": "Silt-Strider guild handler steering pole",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "reed_totora_punt_pole",
+     "goad"
+    ]
+   },
+   "two_hands": [
+    "reed_totora_punt_pole",
+    "goad"
+   ]
+  },
+  {
+   "key": "bireme_chained_oar_stroke",
+   "derive": {
+    "trade": "bireme_chained_oar_stroke",
+    "from": "sit"
+   },
+   "label": "Almua chitin-bireme chained oar stroke",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "oar"
+    ]
+   },
+   "two_hands": [
+    "oar"
+   ]
+  },
+  {
+   "key": "cauldron_pitfighter_taunt_roar",
+   "derive": {
+    "trade": "cauldron_pitfighter_taunt_roar",
+    "from": "combat_idle"
+   },
+   "label": "Drum Cauldron pitfighter chest-beat & roar",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_voth_drum_rail_sword",
+     "msh_arena_retiarius_trident"
+    ],
+    "L": [
+     "msh_voth_drum_barrel_shield",
+     "net"
+    ]
+   }
+  },
+  {
+   "key": "retiarius_cast_net_sweep",
+   "derive": {
+    "trade": "retiarius_cast_net_sweep",
+    "from": "combat_idle"
+   },
+   "label": "Arena retiarius weighted net-cast sweep",
+   "group": "melee",
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_arena_retiarius_trident",
+     "msh_yonni_trident"
+    ],
+    "L": [
+     "net"
+    ]
+   }
+  },
+  {
+   "key": "slave_chaingang_trudge_haul",
+   "derive": {
+    "trade": "slave_chaingang_trudge_haul",
+    "from": "walk"
+   },
+   "label": "Captive chain-gang bowed trudge & haul",
+   "group": "move",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "drum_sky_gate_hoist_pull",
+   "derive": {
+    "trade": "drum_sky_gate_hoist_pull",
+    "from": "idle"
+   },
+   "label": "Drum Sky-Gate overhead chain-hoist pull",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "voth_sip_cacao_xocolatl",
+   "derive": {
+    "trade": "voth_sip_cacao_xocolatl",
+    "from": "idle"
+   },
+   "label": "Sip spiced Vothic cacao xocolatl gourd",
+   "group": "life",
+   "loop": true,
+   "hold": {
+    "R": [
+     "vth_spiced_xocolatl_gourd",
+     "arc_torus_cider_flask",
+     "pher_spiced_cacao_cup",
+     "cup"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "sip",
+    "point": [
+     0.0,
+     0.065,
+     0.02
+    ],
+    "when": [
+     [
+      1.35,
+      2.85
+     ]
+    ],
+    "ease": 0.35
+   }
+  },
+  {
+   "key": "voth_eat_tamale_flatbread",
+   "derive": {
+    "trade": "voth_eat_tamale_flatbread",
+    "from": "idle"
+   },
+   "label": "Eat Vothic maize tamale / alecap skewer",
+   "group": "life",
+   "loop": true,
+   "hold": {
+    "L": [
+     "vth_tamale_maize_wrap",
+     "arc_drum_roasted_alecap_skewer",
+     "bread"
+    ],
+    "R": [
+     "vth_spiced_xocolatl_gourd",
+     "arc_torus_cider_flask",
+     "cup"
+    ]
+   },
+   "face": {
+    "hand": "L",
+    "at": "sip",
+    "point": [
+     0.035,
+     0.02,
+     0.025
+    ],
+    "when": [
+     [
+      1.15,
+      2.45
+     ]
+    ],
+    "ease": 0.35
+   }
+  },
+  {
+   "key": "eternian_closed_eye_reverence_bow",
+   "derive": {
+    "trade": "eternian_closed_eye_reverence_bow",
+    "from": "idle"
+   },
+   "label": "Eternian closed-eye court reverence bow",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "eternian_proxy_behind_screen_edict",
+   "derive": {
+    "trade": "eternian_proxy_behind_screen_edict",
+    "from": "idle"
+   },
+   "label": "Withdrawn Proxy screen edict decree",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "L": [
+     "scroll"
+    ]
+   }
+  },
+  {
+   "key": "eternian_calling_visor_commune",
+   "derive": {
+    "trade": "eternian_calling_visor_commune",
+    "from": "idle"
+   },
+   "label": "Eternian Calling-Visor neural commune",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "eternian_brush_register_scroll",
+   "derive": {
+    "trade": "eternian_brush_register_scroll",
+    "from": "idle"
+   },
+   "label": "Censorate clerk brush 72-sign register scroll",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "soundgrid_stylus"
+    ],
+    "L": [
+     "scroll"
+    ]
+   }
+  },
+  {
+   "key": "eternian_load_pneumatic_capsule",
+   "derive": {
+    "trade": "eternian_load_pneumatic_capsule",
+    "from": "idle"
+   },
+   "label": "Load dispatch capsule into pneumatic tube",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "eternian_tea_ceremony_sip",
+   "derive": {
+    "trade": "eternian_tea_ceremony_sip",
+    "from": "idle"
+   },
+   "label": "Eternian celadon tea & champagne ceremony sip",
+   "group": "life",
+   "loop": true,
+   "hold": {
+    "R": [
+     "etn_celadon_tea_cup",
+     "etn_tone_champagne_flute",
+     "hayrant_buckwheat_beer_kaen_mug",
+     "celadon_tea_bowl",
+     "cup"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "sip",
+    "point": [
+     0.0,
+     0.065,
+     0.02
+    ],
+    "when": [
+     [
+      1.35,
+      2.85
+     ]
+    ],
+    "ease": 0.35
+   }
+  },
+  {
+   "key": "lux_turn_celadon_wheel",
+   "derive": {
+    "trade": "lux_turn_celadon_wheel",
+    "from": "sit"
+   },
+   "label": "Lux kiln-master kick & throw celadon wheel",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "farside_gaff_lung_octopus",
+   "derive": {
+    "trade": "farside_gaff_lung_octopus",
+    "from": "idle"
+   },
+   "label": "Farside strand-hunter gaff lung-octopus",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_hueru_toggle_harpoon",
+     "liz_barbed_bronze_harpoon",
+     "spear"
+    ]
+   },
+   "two_hands": [
+    "msh_hueru_toggle_harpoon",
+    "liz_barbed_bronze_harpoon",
+    "spear"
+   ]
+  },
+  {
+   "key": "hayrant_inau_shaving_prayer",
+   "derive": {
+    "trade": "hayrant_inau_shaving_prayer",
+    "from": "idle"
+   },
+   "label": "Hayrant Utari shave willow inau & kamuy prayer",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_hayrant_makiri_sword",
+     "dagger"
+    ]
+   }
+  },
+  {
+   "key": "hayrant_repeating_crossbow_burst",
+   "derive": {
+    "trade": "hayrant_repeating_crossbow_burst",
+    "from": "combat_idle"
+   },
+   "label": "Hayrant warden repeating-crossbow 3-bolt burst",
+   "group": "ranged",
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_hist_longsong_repeating_crossbow",
+     "crossbow"
+    ]
+   },
+   "two_hands": [
+    "msh_hist_longsong_repeating_crossbow",
+    "crossbow"
+   ]
+  },
+  {
+   "key": "battered_chisel_door_lintel",
+   "derive": {
+    "trade": "battered_chisel_door_lintel",
+    "from": "idle"
+   },
+   "label": "Battered Isle carve open-eye doorway lintel",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "hammer"
+    ]
+   },
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "battered_pull_tsunami_hoist_lever",
+   "derive": {
+    "trade": "battered_pull_tsunami_hoist_lever",
+    "from": "idle"
+   },
+   "label": "Battered Isle haul cliff tsunami boat-hoist lever",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "valley_ghoul_shambling_lunge",
+   "derive": {
+    "trade": "valley_ghoul_shambling_lunge",
+    "from": "combat_idle"
+   },
+   "label": "Valley mutant ghoul shambling claw lunge",
+   "group": "melee",
+   "loop": false
+  },
+  {
+   "key": "cyberlich_float_manifold_cast",
+   "derive": {
+    "trade": "cyberlich_float_manifold_cast",
+    "from": "combat_idle"
+   },
+   "label": "Cyber-Lich levitating 4D manifold cast",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_lich_voltaic_phylactery_crozier"
+    ]
+   }
+  },
+  {
+   "key": "yusar_surgical_arm_calibration",
+   "derive": {
+    "trade": "yusar_surgical_arm_calibration",
+    "from": "idle"
+   },
+   "label": "Yusar Carcosa prosthetic surgical arm calibration",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_yusar_surgical_bone_saw_whip",
+     "dagger"
+    ]
+   }
+  },
+  {
+   "key": "farport_visitor_click_salute",
+   "derive": {
+    "trade": "farport_visitor_click_salute",
+    "from": "idle"
+   },
+   "label": "Farport pelagic trader click-salute",
+   "group": "social",
+   "loop": true
   }
  ],
  "faces": {
-  "about": "the face's points, metres from the head joint in the figure's frame at rest (x the figure's left, y up, z forward), turned with the head; the man's for a body without its own (a giant's times its scale). mouth: the lips; sip: a cup's or a bite's middle at the lips; anchor: a drawn bow's string hand, below and in front of the chin, the hand 6-8 cm off the face (the owner, 2026-11-26: not on the chin); head: the skull's middle and its radius with the hair (weapons are kept out of it); eyes: each eyeball's centre, left then right, which the look pass turns the eyes about; jaw: the chin, the jaw and the front of the throat as one ball, measured off the base meshes (in a clip with clear_jaw the two-handed hold's support arm is kept out of it and the skull: Chop's left arm lay across the chin); scratch: a right palm's grip point on the upper side of the head behind the ear, 2.5 cm off the hair (the head ball along make_pieces.hands_clip's palm way: the man's posture tipped his head away from the baked hand, which then scratched the air by the nape)",
+  "about": "the face's points, metres from the head joint in the figure's frame at rest (x the figure's left, y up, z forward), turned with the head; the man's for a body without its own (a giant's times its scale). mouth: the lips; sip: a cup's or a bite's middle at the lips; anchor: a drawn bow's string hand, below and in front of the chin, the hand 6-8 cm off the face (the owner, 2026-11-26: not on the chin); head: the skull's middle and its radius with the hair (weapons are kept out of it); eyes: each eyeball's centre, left then right, which the look pass turns the eyes about; jaw: the chin, the jaw and the front of the throat as one ball, measured off the base meshes (in a clip with clear_jaw the two-handed hold's support arm is kept out of it and the skull: Chop's left arm lay across the chin); scratch: a right palm's grip point on the upper side of the head behind the ear, 2.5 cm off the hair (the head ball along make_pieces.hands_clip's palm way: the man's posture tipped his head away from the baked hand, which then scratched the air by the nape); teeth: the mouth's inside (KCharFigure mouth parts, 2026-12-03: MakeHuman's body has none): lip, where the lips meet at the middle, z their front (the teeth stand 11.5 mm behind it), measured off the base meshes' lips; jaw, how far the lower teeth and the tongue go with each talk shape at full (open, round, wide: the lower lip's centre as the shapes move it, its roll back taken at 0.4 and its push forward not at all)",
   "mpfb_male": {
+   "teeth": {
+    "lip": [
+     0,
+     0.0256,
+     0.146
+    ],
+    "jaw": [
+     [
+      0,
+      -0.014,
+      -0.004
+     ],
+     [
+      0,
+      -0.0016,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   },
    "mouth": [
     0,
     0.01,
@@ -3946,6 +5372,30 @@
    ]
   },
   "mpfb_female": {
+   "teeth": {
+    "lip": [
+     0,
+     0.0213,
+     0.1219
+    ],
+    "jaw": [
+     [
+      0,
+      -0.0134,
+      -0.0039
+     ],
+     [
+      0,
+      -0.0015,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   },
    "mouth": [
     0,
     0.01,

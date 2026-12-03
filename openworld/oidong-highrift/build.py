@@ -58,7 +58,7 @@ _DROP = lambda k: k.startswith('tower') or k.startswith('jetty')   # the ground 
 PACK_EXCL = {k: [f for f in _fams(os.path.join(ROOT, 'biomes', k)) if _DROP(f)] for k in PACK_KITS}
 # the Xanadu building kit's library pack (still settlements/xanadu's), only the families the village buildings draw
 # (settlements/longsong/build.py XA_FAMS, the same villages)
-XA = os.path.join(ROOT, 'settlements', 'xanadu')
+XA = os.path.join(ROOT, 'kits', 'xanadu')
 XA_FAMS = ('cloth', 'clothR', 'corrugate', 'plaster', 'stone', 'tarp', 'thatch', 'white', 'wood', 'woodV', 'xBandC', 'xEarth', 'xMosC',
            'xMosD', 'xPenbey', 'xRubble', 'xSun', 'xTiles', 'xValance', 'xWash')
 LDF = lambda *fs: [('ld', f) for f in fs]

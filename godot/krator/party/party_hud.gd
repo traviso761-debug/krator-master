@@ -10,6 +10,20 @@ const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const InventoryWindow := preload("res://krator/items/inventory_window.gd")
 const EquipmentWindow := preload("res://krator/items/equipment_window.gd")
 
+class DragBox extends Control:
+	## the box dragged over the world to select by: white inside a black edge, so it shows on any ground
+	var rect := Rect2()
+
+	func _draw() -> void:
+		if rect.size.length() < 2.0:
+			return
+		var r := rect.abs()
+		draw_rect(r, Color(1, 1, 1, 0.10), true)
+		draw_rect(r.grow(1.0), Color(0, 0, 0, 0.9), false, 1.0)
+		draw_rect(r, Color(1, 1, 1, 0.95), false, 1.0)
+		draw_rect(r.grow(-1.0), Color(0, 0, 0, 0.6), false, 1.0)
+
+
 class DropCatcher extends Control:
 	## the world behind the screens: a thing dragged off a screen and let go over it is put on the ground
 	var on_drop: Callable = Callable()
@@ -23,6 +37,7 @@ class DropCatcher extends Control:
 
 
 var party: Node3D = null
+var drag_box: Control
 var catcher: Control
 var status: KratorSelectionStatus
 var thumbs: Node
@@ -47,6 +62,11 @@ func _ready() -> void:
 	layer = 20
 	thumbs = KItemThumbs.new()
 	add_child(thumbs)
+	drag_box = DragBox.new()
+	drag_box.name = "DragBox"
+	drag_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	drag_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(drag_box)
 	catcher = DropCatcher.new()
 	catcher.name = "World"
 	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -74,6 +94,9 @@ func _ready() -> void:
 	store_win.visible = false
 	add_child(store_win)
 	store_win.connect("refused", say)
+	# two inventories open side by side: a double click on a thing in one sends it across to the other
+	inv_win.set("other_inv", func() -> RefCounted: return (store_win.get("inv") as RefCounted) if store_win.visible else null)
+	store_win.set("other_inv", func() -> RefCounted: return (inv_win.get("inv") as RefCounted) if inv_win.visible else null)
 	row = HBoxContainer.new()
 	row.name = "PartyRow"
 	row.add_theme_constant_override("separation", 6)
@@ -108,7 +131,7 @@ func _ready() -> void:
 	hint.add_theme_constant_override("outline_size", 4)
 	hint.position = Vector2(12.0, 10.0)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.text = "Left click: select a character, or send the selected to a thing  ·  Right click: go there, or haul a thing (again to put it down)\nShift click: add to the selection  ·  Tab: next  ·  F: walk by hand, first person  ·  I inventory  ·  E equipment  ·  Esc: close"
+	hint.text = "Left click: select a character, or send the selected to a thing  ·  Right click: go there, or haul a thing (again to put it down)\nShift click: add  ·  Ctrl click: add or take out  ·  Drag a box: select all in it  ·  Tab: next  ·  F: first person  ·  I inventory  ·  E equipment  ·  Esc: close"
 	add_child(hint)
 	cross = Label.new()
 	cross.text = "+"
@@ -182,7 +205,10 @@ func _portrait_button(m: Node3D) -> Button:
 	b.gui_input.connect(func(ev: InputEvent):
 		var mb := ev as InputEventMouseButton
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			party.call("select", m, mb.shift_pressed))
+			if mb.ctrl_pressed and not mb.shift_pressed:
+				party.call("toggle", m)
+			else:
+				party.call("select", m, mb.shift_pressed))
 	return b
 
 
@@ -310,6 +336,12 @@ func _place_windows() -> void:
 		x -= eq_win.size.x + 10.0
 	if store_win.visible:
 		store_win.position = Vector2(vs.x - 16.0 - store_win.size.x, y + (inv_win.size.y + 10.0 if inv_win.visible else 0.0))
+
+
+## the selection box as it is dragged (an empty one clears it)
+func set_box(rect: Rect2) -> void:
+	drag_box.set("rect", rect)
+	drag_box.queue_redraw()
 
 
 func set_hover(text: String, at: Vector2) -> void:

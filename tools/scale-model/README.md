@@ -1617,6 +1617,87 @@ owner, 2026-11-29: "we can move esper by its river". The survey is `openworld/ca
 - test_smodel's SE Tharn check follows edit 37, which retuned that crater as the Old Ice-Bowl (floor 5,100 m; it was
   the 6,910 m tarn).
 
+## 5.1 edit 44 (2026-12-01): the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley
+
+`edit_544_oidong_valley.py` (raster, with the valley's notes on key `5.1e43`), `tests/test_smodel.py` section 34. The
+owner, 2026-12-01, on the Godot-native valley (`godot/oidong.tscn`, `openworld/oidong-highrift/tools/valley_land.py`):
+"a combination of a high walled rift valley and a himalayan valley ... walled off from the world by the tall mountains
+on each side"; and, asked whether the model should take the matching land so the region's plan can take the villages'
+accepted sites: "yes, edit".
+
+- **What moved.** 15,716 land cells, every one inside the Oidong Valley's polygon; none outside it, no water cell. The
+  mean lift is 905 m (95 % under 1,821 m, the most 2,597 m); 16 cells fell (97 m at most, the water's cuts). The
+  walls 6-10 km from the river stood a median 530 m over the floor and now stand 1,879 m; 14-18 km out, 842 m and now
+  2,138 m. The floor, the lakes, the river's bed and the polygon's edge are as they were (the edge within 108 m).
+- **How.** The Godot valley's land (`godot/data/oidong-valley/region/height.f32`, 500 m a sample) is averaged over each
+  model cell. That land measures its walls against rims 40-70 km back, in the Ricochet Peaks and on the north rim: taken
+  whole it would lift the craters edit 37 tuned by 1-5 km. So a cell takes a share of the Godot land's departure,
+  `(1 - a / R_local) / (1 - a / R_godot)` (a: the model's height over the valley's floor; R_local: the model's height
+  over the floor where the polygon's edge crosses that wall): all of it at the floor (the foothills, the fault benches
+  and the lower walls are the Godot valley's), none at the polygon's edge. For the walls' own term this is the same
+  early-rise profile (a point at a fraction f of its rim's height stands at 1 - (1 - f)^2 of it) drawn to the local rim.
+  In sum the model takes about half of the Godot valley's departure inside the polygon.
+- **What it leaves.** The Ricochet Peaks and their craters, the north rim, the High Rift (the Godot valley takes only
+  the water's work there, under the model's cells), and everything within 8 km of the Cataract's lip: Strongbow hangs in
+  that scarp, and the web region cuts its own fall there. The Godot valley's far land is therefore still higher than
+  the model's beyond the polygon; `openworld/oidong-highrift/KNOWN_ISSUES.md` says so. Asked whether the model should
+  take that land too, the owner said "Leave the craters" (2026-12-01): it stays as it is.
+- **The rain and the classes.** The polygon's median rain was 188 mm (BSk, Dsc and ET on the walls). It now has a
+  walled valley's rain, the Godot valley's own: 700-1,200 mm on the floor, a cloud belt of up to +900 mm centred
+  1,300 m over it, drying above 3.5 km (median 1,004 mm; the floor 737 mm before, 1,365 mm now), eased in over 8 km
+  from the polygon's edge. The classes follow from the lapsed temperatures and the new rain (edit 37's rule): Cfb 2,317
+  cells, Dfc 1,391, Dfb 934, Cfa 423 on the floor and the lower walls; ET 6,428 and EF 4,618 above them (the walls stand
+  higher and colder than they did).
+- **Kept consistent.** Temperatures lapsed; the paint relit and tinted, the floor's meadow and the walls' forest belt
+  painted in; 14 river courses over moved ground kept running downhill (no course re-routed, no `bed_m` rewritten: the
+  floor did not move). No pin moves.
+- **The Godot valley's tools read the model too**, and from the edited model would draw the walls in twice. The model's
+  rasters over the valley as they stood before this edit are kept in
+  `godot/data/oidong-valley/region/model_base.npz` (h, wl, p, tm, tc, tw over px 924-1712 x 1462-1723, and the rivers
+  that cross it); `valley_land.py` reads its base from that file (`VALLEY_LIVE_MODEL=1` reads the live model instead).
+  After the edit `bake_valley.py --check` still reads fresh for all three stations. The script writes the file only if
+  it is not there; on a re-run on another line, keep the committed one.
+- **Owed downstream:** the open-world region's re-cut (`openworld/oidong-highrift`: its land, its relief, the ring of
+  Longsong's villages at the accepted sites, the sim's year test), `xanadu-oidong-highrift`'s cut where it shares the
+  valley, the geology and resource re-bakes (`geology.py --cell 4`, `--lodes`), `godot/tools/sync_core.py`, and the page's
+  republish. The Longsong station's own bake does not change.
+## 5.1 edit 43 (2026-11-30): the eastern highlands' peoples (key 5.1e42)
+
+The owner approved these on 2026-11-30 in the Tiguantin session (`biomes/ehighlands/PLAN-PLATEAU.md` section 6,
+`kits/guari/PLAN.md`, `kits/hill-talei/PLAN.md`, on `claude/tiguantin-ehighlands`). `edit_543_ehighlands.py` changes
+records only, no raster. Every name except Guari and the town names from `core/simulation/PROPOSAL-GUARI-TALOVOLCI.md` is
+still a proposal the owner may change.
+- **Tiguantin Viejo** (`sguariviejo1`, town, ~1,200 people) is pinned in the cloud forest at 1093,860: 2,682 m, Cfa,
+  4,000 mm. The owner said "Move viejo to cloud forest". Its old spot, 1138,858, reads 4,616 m ET, which did not match
+  the cloud-forest station built for it.
+- **`tube_lesser_06`** now runs from the Lesser Throne's vent (1130,854) over the western rim and down the wet face to
+  Viejo: 8 points, ~77 km (it used to run 38 km east to 1151,865). It is 15 x 10 m as before. The rim at ~1105,860
+  stands about 270 m above the trough inside it, so the tube lies about 330 m deep there. `cav_monks_archive` moves to
+  Viejo, with a 16 m skylight.
+- **Pins** (`SETT_ADDED 5.1e42`):
+  - The Guari towns Qoripata, Umapampa, Kallpamarca and Chakipunku.
+  - The Apu's white-clay pits (outpost) on the old Viejo spot, ~4,430 m: kaolin from the Throne's altered tuff.
+  - The Apu's high shrine (outpost) on the 6,552 m summit at 1119,735.
+  - The Hill Talei's places, named by their tongue's drift rules (`tools/names/talei.py` on the Tiguantin branch;
+    they call themselves the Ausari, and "Hill Talei" is the Izani name, kept for the region):
+    - Airuna, "the iron", their town.
+    - Three market villages: Samarfera (the summer fair), Nurzkeita (the north gate) and Uintarfera (the winter fair).
+    - Furtxa, "the forge", the iron works (village).
+    - Tumak, "the tombs", a necropolis (ruin).
+  - There is no works, shrine or necropolis pin type, so these take the nearest existing one. Kaolin is not a
+    `kits/resources` node kind either.
+- `s5p5j083tj` is named **Guari**, a town of ~8,400 (`SETT_MOVED 5.1e42`).
+- **The Hill Talei region** (`rhilltalei01`, political, `regMerged 5.1e42`) is traced from the ground. It takes the e
+  highlands' cells over 1,500 m that lie south of a ragged line at y ~941, east of a ragged line at x ~1021, and outside
+  Tiguantin. That comes to 36 points and ~26,500 km². Its east and south edges follow the e highlands polygon. Eidolon,
+  Talia, Esper and Guari stay outside it.
+- test_smodel section 34 checks all of the above.
+- Owed downstream:
+  - The station builds that read the tube (`biomes/ehighlands` station 3, station 7 and `shared/45t-host-tube.js`, and
+    `biomes/nhighlands/stations/tiguantin`) belong to the Tiguantin session.
+  - `openworld/pinnacle/data/region.json` names `tube_lesser_06`, so it needs a re-cut on the integration line.
+  - The geology, lodes and resource-ledger re-bakes that follow a pin change (see the queue's notes) also run there.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

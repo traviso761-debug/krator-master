@@ -39,6 +39,7 @@ far every vertex of every mesh and every joint moves per slider end; the page th
 follow every slider for free, which is the thing a Kenshi-style "armour fits anyone" system needs.
 
 Keep Meshy for what it is good at: **individual rigid hero pieces** (carved masks/helms, weapons, shields with handles spliced on, rigged beasts) and its animation library — never whole mix-and-match outfits.
+**Zero-Meshy Spend Rule**: Never call paid Meshy generation (`text-to-3d`, `image-to-3d`, `text-to-motion`) without explicit owner sign-off; default to procedural IK/keyframe clip builders (`clips.json`) and Python/Blender 1K PBR builders first.
 
 **Choosing HTML-Parity (`core/charactermodels/`) vs. Godot-Native 1K PBR (`godot/tools/godot_native_garments/`)**:
 - **HTML-Parity (`core/charactermodels/tools/garments/`)**: Use when outfits must appear in the browser HTML labs (`cosmetic-lab`, `arms-lab`, `combat-lab`, `animation-lab`, `trade-lab`) as well as Godot. Every figure-math change must land in both `src/50-figure.js` and `godot/krator/character/` and pass `check_twin.py` + `sync_core.py --check`.

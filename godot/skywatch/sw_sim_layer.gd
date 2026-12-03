@@ -18,6 +18,73 @@ const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
+const KItems := preload("res://krator/items/kitems.gd")
+const KInventory := preload("res://krator/items/kinventory.gd")
+const KNews := preload("res://krator/news.gd")
+const KUnrest := preload("res://krator/unrest.gd")
+const KCrime := preload("res://krator/crime.gd")
+const LAW_TAKE_M := 2.6                    # how near a store the player takes from it
+const LAW_SEE_M := 14.0                    # how far off a taking is seen
+const LAW_NEAR_M := 3.0                    # ... and this near it is seen whichever way they face
+const LAW_SEE_COS := -0.17                 # they see what is within about 100 degrees of the way they face
+const LAW_ANGRY_DISP := -20.0              # one whose own regard for the player is this low may take it back themselves
+const LAW_PLAYER_STRENGTH := 40.0          # the player's strength here (for the bag, and for who is strong enough to seize)
+const LAW_ARREST_M := 12.0                 # a guard at the place has the player if the player is this near
+const LAW_COME_MIN := 12.0                 # sim minutes a guard keeps coming before the thief is called gone
+const UNREST_PUSHBACK := 1.4               # Skywatch's own: a priory town on the Raja's subsidy is hard to tip
+const UNREST_PLAZA := "sw_forecourt_plaza" # where the town stands to be heard
+const UNREST_CROWD_SHARE: Array = [0, 0, 12, 22, 30]   # of a hundred, by stage: who stands before the Priory at dusk
+const UNREST_STRIKE_SHARE := 15            # of a hundred workers, at strike: whose hands are down
+const UNREST_DOLE_T := 0.6                 # the Priory's dole, talents a working hand, when its treasury can bear it
+const PLAYER_STIR := 1.6                   # the player's talk against the Priory: this much pressure a day were the whole town to have it fresh
+const PLAYER_CALM := 0.8                   # the player's talk for it: this much goodwill, the same way
+const PLAYER_STIR_DISP := 40.0             # how a citizen must be disposed to the player to listen to each
+const PLAYER_CALM_DISP := 50.0
+const PLAYER_FAVOUR_DISP := 65.0
+const PLAYER_FAVOUR := 0.12                # each of the Priory's hands looking away takes this much of its push back
+const PLAYER_FAVOUR_MAX := 0.6
+const PLAYER_FAVOUR_DAYS := 2.0
+const PLAYER_DENIED_AT := 0.12             # the share of the town that has the player's talk when the Priory denies it
+const NEWS_EVERY_MIN := 10.0               # townsfolk in company pass news on this often
+const NEWS_STAPLES: Array = ["rice", "flatbread", "salt", "charcoal_fuel", "spiced_chai", "palm_paper"]
+const NEWS_ABOUT: Array = ["raja", "day_keepers", "jimjam", "iron_republic", "frontier", "iziz", "historians", "skywatch"]
+const NEWS_ACTS_DAYS := 6.0                # news of this town's stores moves a caravan's trade for this long after its home has it
+## what each convoy lands here ("in") and takes away ("out") at its depot (as _execute_caravan_exchange has it)
+const CARAVAN_TRADE: Dictionary = {
+	"royal_subsidy": {"in": ["rice", "salt", "tea_leaves", "charcoal_fuel", "cotton_bale", "palm_paper"], "out": ["almanacs"]},
+	"precision_guild": {"in": ["lens_blanks", "precision_parts", "fine_tools", "bronze_ingots", "charcoal_fuel"], "out": ["brass_optics", "qiviut_wool", "ancient_salvage", "poultice"]},
+	"north_frontier": {"in": ["qiviut_wool", "ancient_salvage", "ivanchai", "salt"], "out": ["flatbread", "spiced_chai", "cloth"]},
+	"izani_caravan": {"in": ["tea_leaves", "cotton_bale", "spirits", "rice"], "out": ["almanacs", "amber"]},
+	"historian_courier": {"in": ["birch_tar", "amber", "placer_gold", "palm_paper"], "out": ["brass_optics", "almanacs"]},
+}
+const PRICE_MEMORY_H := 72.0               # the town's sense of its usual stock of a good: an average over about this many hours
+const PRICE_MIN := 0.7
+const PRICE_MAX := 1.6
+const PRICE_SHORT := 1.3                   # at this price and over a staple is short, and the town says so
+const PRICE_GLUT := 0.8                    # at this and under it goes cheap
+
+## the share of what a porter's strength carries freely that is a porter's load (the rest is the stair and the day)
+const PORTER_LOAD_SHARE := 0.42
+const HANDCART_TARE_KG := 70.0             # the hand cart itself
+const CART_ROLLING := 0.07                 # a cart's drag on a made road, of its weight
+## goods too heavy by the measure for one back, that two porters carry between them in a crate, as a litter is carried
+const TEAM_GOODS: Array[String] = ["bronze_ingots", "precision_parts", "lens_blanks", "brass_optics"]
+const TEAM_CRATE_GLB := "res://data/props/trade/container_slatted_crate.glb"
+const TEAM_CRATE_TARE_KG := 14.0
+const TEAM_LOAD_SHARE := 0.55              # of what the two can lift: they have a stair to climb with it
+const TEAM_STAND_OFF := 0.30               # how far from the crate's end each stands
+const TEAM_GRIP_H := 0.92                  # how high its handholds ride: hip height
+const TEAM_LIFT_MIN := 0.05                # sim minutes the two stand with their hands on it as it comes up
+## the porters' dock, where they wait when there is nothing to carry, and how long a cart stands to be unloaded
+const DOCK := "sw_mesa_cliff_vault"
+const DOCK_DOOR := Vector3(-20.0, 4.52, 82.6)
+const PORTER_REST_AT := Vector3(-8.4, 4.52, 86.8)   # outside the dock's door, by the cart bays and out of their way
+const CART_UNLOAD_MIN := 12.0              # a cart not unloaded by then, its drover shifts the rest himself
+## a caravan comes in of an afternoon, stays the night and is off the next morning (owner, 2026-12-01). Its day's trade
+## is done in parts through the stay: as many as its several visits a day used to make, so the town is supplied as it was
+const CARAVAN_ARRIVE_H: Array[float] = [13.5, 14.5, 15.5, 16.5, 17.5]
+const CARAVAN_DEPART_H: Array[float] = [6.0, 6.4, 6.8, 7.2, 7.6]
+const CARAVAN_EXCHANGES: Array[int] = [8, 7, 6, 6, 6]
 
 # Regional Caravaneer & Pass-Teamster Outfit Roster (`peoples.json` -> `[people_id, tier_id, title, body_id, hold_spec]`).
 const CART_DROVER_OUTFIT_ROSTER: Array = [
@@ -65,7 +132,16 @@ const TARGET_POPULATION := 720
 const NUM_CARTS := 22
 const MAX_TIES_PER_CITIZEN := 14
 const WALK_M_PER_MIN := 80.0
-const CART_M_PER_MIN := 66.0
+const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
+const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
+const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
+const VEH_EDGE_M := 7.0                     # over this much of a way's ends it leaves its lane for its bay, or comes out to it
+const VEH_SIDE_M := 2.4                     # two vehicles this far apart side by side are clear of each other (passing, or in bays)
+const WAGON_GAP_M := 8.4                    # a caravan's wagons, one behind another
+const CART_GAP_MIN := 0.15                  # two carts leave a depot no nearer together than this (a dozen metres of road)
+const CARAVAN_TURN_WAIT_MIN := 1.0          # come to a stand, a caravan's wagons are turned about where they stand, the last first:
+const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
+const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
 const CARAVAN_CAP_M3 := 4.80
@@ -182,6 +258,8 @@ var citizens: Array[Dictionary] = []
 var households: Array[Dictionary] = []
 var carts: Array[Dictionary] = []
 var caravans: Array[Dictionary] = []
+var _cart_last_out: Dictionary = {}        # place id -> the minute a cart last left it (the next leaves CART_GAP_MIN after)
+var _bay_node_cache: Dictionary = {}
 var storage_containers: Array[Dictionary] = []
 var moot_slabs: Array[Dictionary] = []
 var moot_active: bool = false
@@ -233,6 +311,7 @@ var metrics: Dictionary = {
 	"errands_completed": 0,
 	"porter_hauls": 0,
 	"goods_produced": 0.0,
+	"almanacs_printed": 0.0,
 	"cart_deliveries": 0,
 	"caravan_trades": 0,
 	"royal_subsidy_convoys": 0,
@@ -261,6 +340,38 @@ var vehicles_loader: RefCounted = null
 var vehicles_root: Node3D = null
 var caravaneer_root: Node3D = null
 var caravaneer_actors: Array[Dictionary] = []
+var team_hauls: Array = []                 # [{lead, mate, good, qty, carried, node}]: two porters with a crate between them
+var visitors: Array = []                   # a caravan's people in town while it stays: three a caravan, [vi * 3 + k]
+var news: KNews = null                     # what is known in the town, who has heard it, and what has gone out with the caravans
+var news_enabled: bool = true
+var _last_news_bucket: int = -1
+var _news_flags: Dictionary = {}           # local events already told of, and the day
+var news_trade_enabled: bool = true        # the news moves what the caravans bring, take and pay
+var unrest: KUnrest = null                 # the town's temper: how far up the bowl it sits, and why
+var unrest_enabled: bool = true
+signal law_said(title: String, body: String)   # what the law does to the player, for the host to show
+var law: KCrime = null                     # the town's law (the isle demo's crime and punishment), and the player's standing with the town
+var law_enabled: bool = true
+var player_inv: KInventory = null          # the player's bag
+var player_bag: Dictionary = {}            # good -> measures in it (on the town's books still)
+var law_stolen: Array = []                 # [{good, qty, pid, key, m}]: taken and not given back
+var law_cases: Array = []                  # [{guard, pid, at, odds, t0}]: a guard on his way
+var law_wanted: bool = false
+var law_returned: float = 0.0              # measures given back to their stores at the last arrest or seizure
+var player_held_until: float = -1.0
+var player_cell: Vector3 = Vector3.ZERO
+var _law_next_look: float = 0.0
+var _unrest_stage_i: int = 0
+var _unrest_tone: float = 0.0              # the town's regard for the Raja, as last reckoned
+var _unrest_calm: float = 0.0              # the goodwill the player's talk for the Priory has made
+var _unrest_favours: Dictionary = {}       # citizen idx -> the minute that hand of the Priory stops looking away
+var _unrest_hinder_set: float = 0.0        # what unrest_player_hinder set (a deed, not a favour)
+var prices_enabled: bool = true            # a good's price moves with the town's stock of it
+var _price_ref: Dictionary = {}            # good -> the stock of it the town has lately been used to
+var _price_fac: Dictionary = {}            # good -> its price now, as a multiple of the usual
+var _porter_idx: Array = []                # the porters' citizen indices
+var _team_crate_tpl: Node3D = null
+var _team_crate_half := Vector3(0.45, 0.35, 0.3)
 var storage_root: Node3D = null
 var _cart_nodes: Array[Node3D] = []
 var _caravan_wagon_nodes: Array = [] # Array[Array[Node3D]]
@@ -322,6 +433,7 @@ func setup_simulation(
 	_build_nav_graph()
 	_register_all_places()
 	_connect_places_to_nav()
+	_register_goods_as_items()
 	_populate_village(TARGET_POPULATION)
 	_build_social_and_family_graph()
 	_spawn_economy_carts_and_caravans()
@@ -424,6 +536,16 @@ func _build_nav_graph() -> void:
 
 	_add_nav_node("mesa_torana", Vector3(0.0, 28.03, 49.5), false, false)
 	_link_nav("mesa_s", "mesa_torana", false, false)
+	_add_nav_node("mesa_chief_door", Vector3(0.0, 28.10, -37.6), false, false)
+	_add_nav_node("mesa_chief_in", Vector3(0.6, 28.16, -43.0), false, false)
+	_add_nav_node("mesa_chief_stair_bot", Vector3(-5.90, 28.16, -39.9), false, false)
+	_add_nav_node("mesa_chief_stair_top", Vector3(-5.90, 33.44, -46.9), false, false)
+	_add_nav_node("mesa_chief_up", Vector3(1.20, 33.44, -43.8), false, false)
+	_link_nav("mesa_n", "mesa_chief_door", false, false)
+	_link_nav("mesa_chief_door", "mesa_chief_in", false, false)
+	_link_nav("mesa_chief_in", "mesa_chief_stair_bot", false, false)
+	_link_nav("mesa_chief_stair_bot", "mesa_chief_stair_top", false, false, 1.15)
+	_link_nav("mesa_chief_stair_top", "mesa_chief_up", false, false)
 	_add_nav_node("mesa_tel_lunar", Vector3(41.5, 28.04, -14.0), false, false)
 	_add_nav_node("mesa_tel_app", Vector3(47.5, 28.04, 21.0), false, false)
 	_link_nav("mesa_ne", "mesa_tel_lunar", false, false)
@@ -535,6 +657,13 @@ func _build_nav_graph() -> void:
 	_link_nav("eter2_top", "mesa_se", false, false)
 	_link_nav("hearth_s", "priory_gate", true, false)
 	_link_nav("hearth_s", "hearth_cart_turn", true, false)
+	_add_nav_node("print_apron", Vector3(16.5, 4.52, 86.2), true, false)
+	_add_nav_node("print_door", Vector3(21.2, 4.56, 83.2), false, false)
+	_add_nav_node("print_in", Vector3(21.2, 4.60, 76.8), false, false)
+	_link_nav("hearth_s", "print_apron", true, false)
+	_link_nav("hearth_e", "print_door", false, false)
+	_link_nav("print_apron", "print_door", false, false)
+	_link_nav("print_door", "print_in", false, false)
 	_link_nav("hearth_cart_turn", "undercroft_queue_s", true, false)
 	_link_nav("undercroft_queue_s", "undercroft_dock_out", true, false)
 	_link_nav("hearth_w", "terrace_stair_bot", false, false)
@@ -978,7 +1107,7 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_scholars_residence", "name": "Kaunṭavan Hōḷ — Scholars' Residence", "kind": "dormitory",
 		"pos": Vector3(-40.5, 28.18, 8.0), "door": Vector3(-33.0, 28.05, 8.0), "nav_id": "mesa_w",
-		"indoor": true, "walkable_interior": true, "beds": 48, "mess": true,
+		"indoor": true, "walkable_interior": true, "beds": 47, "mess": true,
 		"spots": [Vector3(-37.5, 28.18, 4.0), Vector3(-42.5, 28.18, 4.0), Vector3(-37.5, 28.18, 12.0), Vector3(-42.5, 28.18, 12.0), Vector3(-40.0, 28.18, 8.0)],
 		"bed_spots": [
 			[Vector3(-44.10, 28.74, 14.80), PI * 0.5],
@@ -1026,6 +1155,24 @@ func _register_all_places() -> void:
 		"posts": [
 			{"role": "Six-Moons Cantor-Priest", "count": 7, "shift": "day", "tier": "astronomer_priest", "people": "jimjam"},
 			{"role": "Vigil Star-Priest", "count": 4, "shift": "night", "tier": "astronomer_priest", "people": "jimjam"},
+		],
+	})
+	_add_place({
+		"id": "sw_chief_astronomer_office", "name": "Mahā-Jyōtiṣa Kāryālaya — Chief Astronomer's Office & Chambers", "kind": "office",
+		"pos": Vector3(0.0, 28.16, -44.0), "door": Vector3(0.0, 28.10, -38.2), "nav_id": "mesa_chief_in",
+		"indoor": true, "walkable_interior": true, "beds": 1, "rent_beds": 0, "mess": true,
+		"spots": [
+			Vector3(0.90, 28.16, -46.65),
+			Vector3(-1.75, 28.16, -42.85),
+			Vector3(3.55, 28.16, -42.85),
+			Vector3(1.20, 33.44, -43.80),
+		],
+		"bed_spots": [
+			[Vector3(5.20, 34.00, -46.60), -PI * 0.5],
+		],
+		"activities": ["SLEEP", "EAT", "WORK", "CONTEMPLATE", "RELAX", "SOCIALIZE"],
+		"posts": [
+			{"role": "Royal Ephemeris Clerk", "count": 2, "shift": "day", "tier": "skywatch_ephemerist", "people": "jimjam"},
 		],
 	})
 	_add_place({
@@ -1250,6 +1397,20 @@ func _register_all_places() -> void:
 		"spots": [Vector3(33.2, 3.28, 97.2), Vector3(33.2, 3.28, 99.8), Vector3(34.5, 3.25, 95.8), Vector3(34.5, 3.25, 101.2)],
 		"activities": ["DRINK", "RELAX", "SOCIALIZE"],
 	})
+	_add_place({
+		"id": "sw_almanac_print_shop", "name": "Raja-Pañcāṅga Mudraṇa-Śālā — Royal Almanac Print Shop", "kind": "workshop",
+		"pos": Vector3(21.2, 4.60, 76.2), "door": Vector3(21.2, 4.56, 82.6), "nav_id": "print_in",
+		"indoor": true, "walkable_interior": true, "beds": 0, "rent_beds": 0,
+		"budget_m3": 18.0, "budget_kg": 9500.0,
+		"spots": [Vector3(17.4, 4.60, 75.8), Vector3(21.4, 4.60, 75.2), Vector3(25.2, 4.60, 76.0)],
+		"activities": ["WORK", "BUY"],
+		"shop": ["almanacs"],
+		"posts": [
+			{"role": "Master Block-Printer", "count": 2, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+			{"role": "Almanac Folio-Binder", "count": 1, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
+		],
+		"recipe": {"in": {"palm_paper": 0.22, "charcoal_fuel": 0.05}, "out": {"almanacs": 0.55}, "per_hr": 1.0},
+	})
 
 	# --- C. Walled `Karavan-Peṭ` Civic, Hospitality, Warehouses, Wells, Shops & Bazaar Stalls ---
 	_add_place({
@@ -1297,6 +1458,13 @@ func _register_all_places() -> void:
 			{"role": "Qiblai Silk Factor", "count": 5, "shift": "market", "tier": "ardent_silk_guard", "people": "northern_pass_caravaneers"},
 			{"role": "Convoy Muleteer", "count": 6, "shift": "early", "tier": "cempu_yak_teamster", "people": "northern_pass_caravaneers"},
 		],
+	})
+	_add_place({
+		"id": "sw_serai_cart_yard", "name": "Raja-Pāsu Serai Teamster Cart Yard", "kind": "yard",
+		"pos": Vector3(64.0, y0, 234.0), "door": Vector3(60.5, y0, 234.0), "nav_id": "tw_serai_court",
+		"indoor": false, "beds": 0, "rent_beds": 0,
+		"spots": [Vector3(58.0, y0 + 0.05, 231.0), Vector3(58.0, y0 + 0.05, 237.0), Vector3(99.0, y0, 222.0)],
+		"activities": ["WORK", "RELAX", "SOCIALIZE"],
 	})
 	_add_place({
 		"id": "sw_pilgrim_inn", "name": "Sēvan-Sṭār Coaching Inn & Hostel", "kind": "inn",
@@ -1848,7 +2016,7 @@ func _populate_village(target_n: int) -> void:
 			"id": "sw_priest_summit",
 			"name": "Ambro",
 			"hero_kind": "ambro",
-			"home_id": "sw_scholars_residence",
+			"home_id": "sw_chief_astronomer_office",
 			"work_id": "sw_ceremonial_sanctuary",
 			"role": "High Astronomer-Priest",
 			"shift": "day",
@@ -2044,6 +2212,10 @@ func _populate_village(target_n: int) -> void:
 			"conv_partner_idx": -1,
 			"conv_listener": false,
 		}
+		# what this citizen carries, wears and holds: the same inventory the player's characters have (krator/items),
+		# its places and what it carries freely by the citizen's own strength
+		citizen["inv"] = KInventory.new(float((citizen["combat"] as Dictionary)["strength"]))
+		citizen["bag"] = {}
 		_recompute_citizen_mood(citizen, 0.0)
 		citizens.append(citizen)
 
@@ -2051,6 +2223,385 @@ func _populate_village(target_n: int) -> void:
 	metrics["workers"] = workers_cnt
 	metrics["dependants"] = deps_cnt
 	metrics["homeless"] = 0
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Items and inventories (krator/items): a good in a citizen's hands is an item with the weight of its measure, carried
+# in the citizen's own inventory; what the citizen's strength does not carry freely slows the walk.
+# ---------------------------------------------------------------------------------------------------------------------
+
+## the item a good is, in the shared item table
+static func item_of(good: String) -> String:
+	return "good:" + good
+
+
+func _register_goods_as_items() -> void:
+	for g_v: Variant in SkywatchItemCatalogScript.ITEM_SPECS:
+		var sp: Dictionary = SkywatchItemCatalogScript.ITEM_SPECS[g_v]
+		var rec := {"n": str(sp.get("label", g_v)), "kg": float(sp.get("unit_kg", 1.0)), "cat": "food" if bool(sp.get("food", false)) else "goods",
+			"mat": "food" if bool(sp.get("food", false)) else "wood", "goods": true}
+		var glb := "res://data/props/trade/%s.glb" % str(sp.get("trade_glb", ""))
+		if str(sp.get("trade_glb", "")) != "" and FileAccess.file_exists(glb):
+			rec["glb"] = glb
+		KItems.register(item_of(str(g_v)), rec)
+
+
+## into and out of a citizen's own inventory, by measure
+func _carry_in(c: Dictionary, good: String, qty: float) -> void:
+	if c.has("inv") and good != "" and qty > 0.0:
+		(c["inv"] as RefCounted).call("add_bulk", item_of(good), qty)
+
+
+func _carry_out(c: Dictionary, good: String, qty: float = -1.0) -> void:
+	if c.has("inv") and good != "":
+		(c["inv"] as RefCounted).call("remove_bulk", item_of(good), qty)
+
+
+# ---- two porters and a crate ----------------------------------------------------------------------------------------
+
+func _porters() -> Array:
+	if _porter_idx.is_empty():
+		for ci: int in range(citizens.size()):
+			if str((citizens[ci] as Dictionary)["role"]) == "Mesa Undercroft Porter":
+				_porter_idx.append(ci)
+	return _porter_idx
+
+
+## another porter standing idle where this one is, with empty hands: the other end of the crate. -> index or -1
+func _find_porter_mate(c: Dictionary) -> int:
+	var here: String = str(c["place_id"])
+	for ci_v: Variant in _porters():
+		var m: Dictionary = citizens[int(ci_v)]
+		if int(ci_v) == int(c["idx"]) or str(m["place_id"]) != here or bool(m["moving"]) or str(m["act"]) != "WORK":
+			continue
+		if str(m.get("porter_cargo_good", "")) != "" or str(m.get("team_role", "")) != "" or bool(m.get("hidden", false)):
+			continue
+		return int(ci_v)
+	return -1
+
+
+## the measures of a good two porters carry between them: a share of what the two lift together, less the crate
+func team_load_units(a: Dictionary, b: Dictionary, good: String) -> float:
+	var both: Dictionary = KInventory.can_lift(0.0, [float((a["inv"] as RefCounted).get("strength")), float((b["inv"] as RefCounted).get("strength"))])
+	var kg: float = maxf(0.0, float(both["have"]) * TEAM_LOAD_SHARE - TEAM_CRATE_TARE_KG)
+	return clampf(kg / maxf(1.0, SkywatchItemCatalogScript.get_item_unit_kg(good)), 2.0, 12.0)
+
+
+## the lead has the load on the books (porter_cargo_*); each carries half its weight; the mate is sent the same way
+## -> the sim minutes the lead waits before setting off (the mate's walk to the crate, and the lift)
+func _start_team(lead: Dictionary, mate_i: int, good: String, qty: float, dst_id: String) -> float:
+	var mate: Dictionary = citizens[mate_i]
+	lead["team_role"] = "lead"
+	lead["team_mate"] = mate_i
+	mate["team_role"] = "mate"
+	mate["team_lead"] = int(lead["idx"])
+	_carry_in(lead, good, qty * 0.5)
+	_carry_in(mate, good, qty * 0.5)
+	# the crate stays on the ground until the second porter has walked to its other end: the lead waits by it that
+	# long, then the two lift it and go
+	var gather_min: float = maxf(0.06, (mate["pos"] as Vector3).distance_to(lead["pos"] as Vector3) / WALK_M_PER_MIN) + TEAM_LIFT_MIN
+	team_hauls.append({"lead": int(lead["idx"]), "mate": mate_i, "good": good, "qty": qty, "carried": false, "node": null, "up": 0.0,
+		"gather_from": mate["pos"], "t_start": sim_minute, "depart": sim_minute + gather_min, "synced": false})
+	_assign_task(mate, {"act": "WORK", "place_id": dst_id, "dur": 12.0, "errand_kind": "", "errand_good": "", "depart_delay": gather_min}, sim_minute, false)
+	metrics["team_hauls"] = int(metrics.get("team_hauls", 0)) + 1
+	metrics["team_kg_hauled"] = float(metrics.get("team_kg_hauled", 0.0)) + qty * SkywatchItemCatalogScript.get_item_unit_kg(good)
+	return gather_min
+
+
+## the load is down: both have their hands and their own weight back
+func _end_team(lead: Dictionary) -> void:
+	if str(lead.get("team_role", "")) != "lead":
+		return
+	for i: int in range(team_hauls.size() - 1, -1, -1):
+		var th: Dictionary = team_hauls[i]
+		if int(th["lead"]) != int(lead["idx"]):
+			continue
+		var mate: Dictionary = citizens[int(th["mate"])]
+		_carry_out(mate, str(th["good"]))
+		_carry_out(lead, str(th["good"]))
+		mate["team_role"] = ""
+		mate["team_lead"] = -1
+		if th.get("node") is Node3D and is_instance_valid(th["node"]):
+			(th["node"] as Node3D).queue_free()
+		team_hauls.remove_at(i)
+	lead["team_role"] = ""
+	lead["team_mate"] = -1
+
+
+## a team's crate drawn where it is: between its carriers at hip height while they walk, set down beside the lead when
+## they stand; hidden far from the viewer
+func _update_team_crates(viewer_pos: Vector3, dt: float) -> void:
+	for th_v: Variant in team_hauls:
+		var th: Dictionary = th_v
+		var lp: Vector3 = (citizens[int(th["lead"])] as Dictionary)["pos"]
+		var near: bool = lp.distance_to(viewer_pos) < 110.0 and not bool((citizens[int(th["lead"])] as Dictionary).get("hidden", false))
+		th["up"] = clampf(float(th.get("up", 0.0)) + (dt / 0.6 if bool(th["carried"]) else -dt / 0.6), 0.0, 1.0)
+		if not near:
+			if th.get("node") is Node3D and is_instance_valid(th["node"]):
+				(th["node"] as Node3D).visible = false
+			continue
+		if not (th.get("node") is Node3D) or not is_instance_valid(th["node"]):
+			if _team_crate_tpl == null and FileAccess.file_exists(TEAM_CRATE_GLB):
+				var doc := GLTFDocument.new()
+				var st := GLTFState.new()
+				if doc.append_from_file(TEAM_CRATE_GLB, st) == OK:
+					var holder := Node3D.new()
+					var model := doc.generate_scene(st) as Node3D
+					var bb := AABB()
+					var first := true
+					for mi_v: Variant in model.find_children("*", "MeshInstance3D", true, false):
+						var mi := mi_v as MeshInstance3D
+						var b: AABB = mi.transform * mi.mesh.get_aabb()
+						bb = b if first else bb.merge(b)
+						first = false
+					if not first:
+						model.position = Vector3(-bb.get_center().x, -bb.position.y, -bb.get_center().z)
+						_team_crate_half = bb.size * 0.5
+					holder.add_child(model)
+					_team_crate_tpl = holder
+			if _team_crate_tpl == null:
+				continue
+			var crate := _team_crate_tpl.duplicate() as Node3D
+			crate.name = "TeamCrate_%d" % int(th["lead"])
+			add_child(crate)
+			th["node"] = crate
+		var tp: Dictionary = _team_pose(th)
+		var node := th["node"] as Node3D
+		node.visible = true
+		node.global_position = tp["center"] as Vector3
+		node.rotation.y = float(tp["yaw"])
+
+
+## the hands of a crate's carrier on its handholds (KCharFigure.hands_on), for the figure that draws the citizen now;
+## any other figure's hands are its own
+func _team_hands(c: Dictionary, npc_e: Dictionary) -> void:
+	var fig: Variant = npc_e.get("fig")
+	if not (fig is KCharFigure):
+		return
+	var kf := fig as KCharFigure
+	var role: String = str(c.get("team_role", ""))
+	var goals := {}
+	if role != "":
+		var lead_i: int = int(c["idx"]) if role == "lead" else int(c.get("team_lead", -1))
+		for th_v: Variant in team_hauls:
+			var th: Dictionary = th_v
+			if int(th["lead"]) != lead_i or not bool(th["carried"]) or float(th.get("up", 0.0)) < 0.5:
+				continue
+			var tp: Dictionary = _team_pose(th)
+			var fwd: Vector3 = tp["fwd"]
+			var left: Vector3 = tp["left"]
+			var gw: float = minf(float(tp["wid"]), 0.24)
+			# the lead holds the front end (behind her), the mate the rear end (before her); the wrists a little short
+			var end_s: float = 1.0 if role == "lead" else -1.0
+			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, float(tp["grip_y"]), 0.0)
+			goals = {"L": at + left * gw, "R": at - left * gw}
+	if not goals.is_empty():
+		kf.hands_on = goals
+	elif not kf.hands_on.is_empty():
+		kf.hands_on = {}
+
+
+## where a team's crate is and how its carriers hold it: {center (its base's middle), yaw, carried, fwd, left, len, wid, grip_y}
+func _team_pose(th: Dictionary) -> Dictionary:
+	var la: Dictionary = citizens[int(th["lead"])]
+	var ma: Dictionary = citizens[int(th["mate"])]
+	var half := _team_crate_half
+	var long_x: bool = half.x > half.z
+	var len_h: float = half.x if long_x else half.z
+	var wid_h: float = half.z if long_x else half.x
+	var yw: float = float(la["yaw"])
+	var fwd := Vector3(sin(yw), 0.0, cos(yw))
+	var left := Vector3(cos(yw), 0.0, -sin(yw))
+	var lp: Vector3 = la["pos"]
+	var grip_y: float = minf(half.y * 2.0, 0.78) * 0.86
+	var carried: bool = bool(th.get("carried", false))
+	var base: Vector3 = lp - fwd * (len_h + TEAM_STAND_OFF)
+	base.y = (lp.y + float((ma["pos"] as Vector3).y)) * 0.5 + clampf(TEAM_GRIP_H - grip_y, 0.05, 0.6) * smoothstep(0.0, 1.0, float(th.get("up", 0.0)))
+	return {"center": base, "yaw": yw + (PI * 0.5 if long_x else 0.0), "carried": carried, "fwd": fwd, "left": left, "len": len_h, "wid": wid_h, "grip_y": grip_y}
+
+
+# ---- porters with nothing to carry, and carts to unload ----------------------------------------------------------------
+
+## a walk inside the dock, or between it and the yard outside its door: by the door when the two ends are on either
+## side of the wall
+func _dock_via(from: Vector3, to: Vector3) -> Array:
+	return [DOCK_DOOR] if (from.z < DOCK_DOOR.z - 0.4) != (to.z < DOCK_DOOR.z - 0.4) else []
+
+
+## nothing to carry: the porters wait together by the dock door, some sitting and some standing, in a ring so that
+## they face each other, and look again for work every few minutes
+func _porter_rest_task(c: Dictionary) -> Dictionary:
+	var ring: Array = _porters()
+	var i: int = maxi(0, ring.find(int(c["idx"])))
+	var a: float = TAU * float(i) / float(maxi(1, ring.size()))
+	var centre: Vector3 = PORTER_REST_AT
+	centre.y = _snap_vehicle_ground_y(centre)
+	var spot: Vector3 = centre + Vector3(cos(a), 0.0, sin(a)) * 1.6
+	spot.y = _snap_vehicle_ground_y(spot)
+	c["porter_state"] = "rest"
+	return {"act": "WORK", "place_id": DOCK, "dur": 5.0, "errand_kind": "", "errand_good": "", "custom_spot": spot, "exact_spot": true, "exact_y": true,
+		"look_target": centre, "walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, spot)}
+
+
+## a cart standing at the dock with its load still on it: this porter goes to it for a load (the load is spoken for on
+## the cart until the porter is there to take it). -> the task, or {} when no cart needs hands
+func _porter_unload_task(c: Dictionary) -> Dictionary:
+	for ki: int in range(carts.size()):
+		var ct: Dictionary = carts[ki]
+		if str(ct["state"]) != "unloading" or str(ct.get("place_id", "")) != DOCK:
+			continue
+		var free_q: float = float(ct["qty"]) - float(ct.get("reserved", 0.0))
+		if free_q < 0.25:
+			continue
+		var take: float = minf(porter_load_units(c, str(ct["good"])), free_q)
+		ct["reserved"] = float(ct.get("reserved", 0.0)) + take
+		c["porter_state"] = "to_cart"
+		c["cart_idx"] = ki
+		c["cart_take"] = take
+		var cpos: Vector3 = ct["pos"]
+		var side: float = 1.45 if int(c["idx"]) % 2 == 0 else -1.45
+		var spot: Vector3 = cpos + Vector3(side, 0.0, 0.7 * float(int(c["idx"]) % 3 - 1))
+		spot.y = _snap_vehicle_ground_y(spot)
+		return {"act": "WORK", "place_id": DOCK, "dur": 0.5, "errand_kind": "", "errand_good": "", "custom_spot": spot, "exact_spot": true, "exact_y": true,
+			"look_target": cpos, "walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, spot)}
+	return {}
+
+
+## the porter has reached the cart: the load comes off it into the porter's hands
+func _porter_take_from_cart(c: Dictionary) -> void:
+	var ki: int = int(c.get("cart_idx", -1))
+	var want: float = float(c.get("cart_take", 0.0))
+	c["porter_state"] = ""
+	c["cart_idx"] = -1
+	c["cart_take"] = 0.0
+	if ki < 0 or ki >= carts.size():
+		return
+	var ct: Dictionary = carts[ki]
+	ct["reserved"] = maxf(0.0, float(ct.get("reserved", 0.0)) - want)
+	if str(ct["state"]) != "unloading" or str(ct["good"]) == "":
+		return
+	var got: float = minf(want, float(ct["qty"]))
+	if got < 0.01:
+		return
+	ct["qty"] = float(ct["qty"]) - got
+	c["porter_cargo_good"] = str(ct["good"])
+	c["porter_cargo_qty"] = got
+	c["porter_dst_id"] = DOCK
+	_carry_in(c, str(ct["good"]), got)
+	c["porter_state"] = "from_cart"
+	metrics["cart_loads_carried"] = int(metrics.get("cart_loads_carried", 0)) + 1
+
+
+## a cart's whole load into its destination's stock at once (the drover's own work; overflow to a store with room)
+func _cart_drop_all(ct: Dictionary, now_min: float) -> void:
+	var dst_id_c: String = str(ct["dst_id"])
+	var g_d: String = str(ct["good"])
+	var q_d: float = float(ct["qty"])
+	if g_d != "" and q_d > 0.0:
+		var placed_q: float = _add_clamped_stock(dst_id_c, "stock", g_d, q_d)
+		if placed_q < q_d:
+			var rem_o: float = q_d - placed_q
+			for fb_wh: String in ["sw_mesa_cliff_vault", "sw_customs_warehouse", "sw_town_granary", "sw_caravanserai"]:
+				var p_fb: float = _add_clamped_stock(fb_wh, "stock", g_d, rem_o)
+				rem_o -= p_fb
+				if rem_o <= 1e-4:
+					break
+			if rem_o > 1e-4:
+				var stk_force: Dictionary = (places[dst_id_c] as Dictionary)["stock"] as Dictionary
+				stk_force[g_d] = float(stk_force.get(g_d, 0.0)) + rem_o
+	ct["qty"] = 0.0
+	ct["good"] = ""
+	ct["reserved"] = 0.0
+	ct["place_id"] = dst_id_c
+	ct["state"] = "idle"
+	ct["travel_end_min"] = now_min + 3.5
+	metrics["cart_deliveries"] = int(metrics["cart_deliveries"]) + 1
+
+
+## the measures of a good a porter takes in one load: by the porter's own strength
+func porter_load_units(c: Dictionary, good: String) -> float:
+	var inv: RefCounted = c["inv"]
+	var spare := maxf(0.0, float(inv.call("cap_kg")) * PORTER_LOAD_SHARE - float(inv.call("worn_kg")))
+	return clampf(spare / maxf(1.0, SkywatchItemCatalogScript.get_item_unit_kg(good)), 1.5, 6.0)
+
+
+## shopping carried home: what a citizen bought is in the citizen's bag (and inventory) until the citizen is home, and
+## only then in the pantry
+func _deliver_bag(c: Dictionary, to_place: String) -> void:
+	var bag: Dictionary = c.get("bag", {}) as Dictionary
+	if bag.is_empty():
+		return
+	var dst: String = to_place if places.has(to_place) else str(c["home_id"])
+	var pan: Dictionary = (places[dst] as Dictionary)["pantry"] as Dictionary
+	for g_v: Variant in bag:
+		pan[g_v] = float(pan.get(g_v, 0.0)) + float(bag[g_v])
+		_carry_out(c, str(g_v), float(bag[g_v]))
+	bag.clear()
+	c["carrying_good"] = ""
+	c["carrying_qty"] = 0.0
+	metrics["bags_brought_home"] = int(metrics.get("bags_brought_home", 0)) + 1
+
+
+## the figure a citizen is drawn by now (null when it is not embodied, or not in sight)
+func get_citizen_figure(cit_idx: int, any_state: bool = false) -> Node3D:
+	if sim_crowd == null or not _citizen_to_slot.has(cit_idx):
+		return null
+	var pool: Array = sim_crowd.get("npcs")
+	var slot := int(_citizen_to_slot[cit_idx])
+	if slot < 0 or slot >= pool.size():
+		return null
+	var e: Dictionary = pool[slot]
+	for key: String in ["fig", "actor"]:
+		var n: Variant = e.get(key)
+		if n is Node3D and is_instance_valid(n) and ((n as Node3D).is_visible_in_tree() or any_state):
+			return n
+	return null
+
+
+func get_cart_node(cart_idx: int) -> Node3D:
+	return _cart_nodes[cart_idx] if cart_idx >= 0 and cart_idx < _cart_nodes.size() and _cart_nodes[cart_idx] != null and is_instance_valid(_cart_nodes[cart_idx]) else null
+
+
+## a citizen's own inventory, with what it wears and holds as it is drawn now (the clothes are the drawn figure's)
+func get_citizen_inventory(cit_idx: int) -> RefCounted:
+	if cit_idx < 0 or cit_idx >= citizens.size() or not (citizens[cit_idx] as Dictionary).has("inv"):
+		return null
+	var c: Dictionary = citizens[cit_idx]
+	var inv: RefCounted = c["inv"]
+	var fig := get_citizen_figure(cit_idx)
+	if fig is KCharFigure and (fig as KCharFigure).record is Dictionary:
+		inv.call("wear_from", (fig as KCharFigure).record, {})
+	_sync_citizen_hands(c)
+	return inv
+
+
+## what the status window shows of a citizen's load: {carry: {cur, max, speed}, equipment}
+func get_citizen_carry_data(cit_idx: int) -> Dictionary:
+	if cit_idx < 0 or cit_idx >= citizens.size() or not (citizens[cit_idx] as Dictionary).has("inv"):
+		return {}
+	var c: Dictionary = citizens[cit_idx]
+	var inv: RefCounted = c["inv"]
+	_sync_citizen_hands(c)
+	return {"carry": {"cur": float(inv.call("load_kg")), "max": float(inv.call("cap_kg")), "speed": float(inv.call("speed"))}, "equipment": true}
+
+
+## the tools a citizen's work puts in the hands are worn items (a load of goods is not: the sack in the hand is the
+## goods themselves)
+func _sync_citizen_hands(c: Dictionary) -> void:
+	var inv: RefCounted = c["inv"]
+	var worn: Dictionary = inv.get("worn")
+	var want: Dictionary = {}
+	if str(c.get("porter_cargo_good", "")) == "" and str(c.get("carrying_good", "")) == "":
+		var hs := _hold_spec_for_citizen(c)
+		if hs.get("R") != null and KItems.has_item(str(hs["R"])):
+			want["hand_r"] = str(hs["R"])
+		if hs.get("L") != null and KItems.has_item(str(hs["L"])):
+			want["hand_l"] = str(hs["L"])
+	for hslot: String in ["hand_r", "hand_l"]:
+		if want.has(hslot):
+			worn[hslot] = want[hslot]
+		else:
+			worn.erase(hslot)
 
 
 static func _tool_for_role(role_s: String, seed_i: int = 0) -> String:
@@ -2118,6 +2669,9 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 	# Anyone peering into a telescope or minaret alidade (`peer_eyepiece`) MUST keep both hands empty!
 	if _clip_for_citizen_activity(c) == "peer_eyepiece":
 		return {}
+	# two porters with a crate between them have both hands on it
+	if str(c.get("team_role", "")) != "":
+		return {}
 	var hk: String = str(c.get("hero_kind", ""))
 	var act: String = str(c["act"])
 	if hk == "phil":
@@ -2145,6 +2699,9 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 	if act == "WORK":
 		var r: String = str(c["role"])
 		if r.contains("Porter"):
+			# empty-handed while waiting, and on the way to a cart for a load
+			if str(c.get("porter_state", "")) in ["rest", "to_cart"]:
+				return {}
 			return {"R": "sack"}
 		elif r.contains("Guard") or r.contains("Sentinel"):
 			return {"R": "msh_xanadu_spear", "L": "msh_xanadu_oval_shield"}
@@ -2344,6 +2901,9 @@ func _build_storage_containers() -> void:
 	_add_storage_bay("sw_hillside_artisan_ateliers", "Hillside Atelier Lens-Blank & Folio Strongbox", "optic_strongbox", Vector3(-25.6, 19.26, 59.5), PI * 0.5, 4, ["lens_blanks", "precision_parts", "palm_paper", "brass_optics", "almanacs"], false, "stock", "", ["brass_astrolabe", "reed_stylus"])
 	_add_storage_bay("sw_east_scribe_terrace", "East Scribe Terrace Folio & Ink Chest", "larder_chest", Vector3(25.8, 11.66, 68.2), -PI * 0.5, 3, ["palm_paper", "almanacs", "spiced_chai"], false, "stock", "", ["reed_stylus"])
 	_add_storage_bay("sw_historian_telegraph_atelier", "Historian Archive & Telegraph Battery Chest", "optic_strongbox", Vector3(25.6, 19.26, 59.5), -PI * 0.5, 3, ["almanacs", "precision_parts", "amber"], false, "stock", "", ["brass_astrolabe"])
+	_add_storage_bay("sw_chief_astronomer_office", "Chief Astronomer's Ephemeris & Folio Strongbox", "optic_strongbox", Vector3(5.85, 28.16, -40.65), -PI * 0.5, 3, ["almanacs", "palm_paper", "brass_optics"], false, "stock", "", ["brass_astrolabe", "reed_stylus"])
+	_add_storage_bay("sw_almanac_print_shop", "Print-Shop Folio Ream & Almanac Chest", "optic_strongbox", Vector3(28.4, 4.60, 73.2), -PI * 0.5, 8, ["palm_paper", "almanacs"], true, "stock", "", ["reed_stylus"])
+	_add_storage_bay("sw_almanac_print_shop", "Print-Shop Ink Charcoal & Ream Crates", "slatted_crate", Vector3(28.4, 4.60, 79.8), -PI * 0.5, 8, ["palm_paper", "charcoal_fuel", "almanacs"], true)
 
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Lens & Spyglass Bench", "optic_strongbox", Vector3(16.2, 2.82, 179.8), -PI * 0.5, 4, ["lens_blanks", "precision_parts", "brass_optics"], true, "stock", "", ["hammer"])
 	_add_storage_bay("sw_optics_smithy", "Optics Kiln Bronze & Charcoal Crate", "slatted_crate", Vector3(16.2, 2.82, 186.4), -PI * 0.5, 4, ["bronze_ingots", "charcoal_fuel", "fine_tools"], true)
@@ -2919,6 +3479,7 @@ func _tick_daily_social_lifecycle() -> void:
 							citizens[m_ci]["home_id"] = target_home
 					_upgrade_tie_kind(ci, bi, "spouse", 0.92, 0.94)
 					metrics["marriages_formed"] = int(metrics["marriages_formed"]) + 1
+					_news_event("wedding", {"a": str(citizens[ci]["name"]), "b": str(citizens[bi]["name"])}, "l:wed:%d:%d" % [ci, bi], [ci, bi])
 				elif tk in ["mentor", "apprentice"] and next_aff >= 0.85 and int(metrics["apprentices_graduated"]) < 24:
 					var app_idx: int = bi if tk == "mentor" else ci
 					var men_idx: int = ci if tk == "mentor" else bi
@@ -2931,6 +3492,7 @@ func _tick_daily_social_lifecycle() -> void:
 						metrics["dependants"] = maxi(0, int(metrics["dependants"]) - 1)
 					_upgrade_tie_kind(ci, bi, "workmate", 0.88, 0.92)
 					metrics["apprentices_graduated"] = int(metrics["apprentices_graduated"]) + 1
+					_news_event("graduate", {"a": str(citizens[app_idx]["name"]), "b": str(citizens[men_idx]["name"])}, "l:grad:%d:%d" % [app_idx, men_idx], [app_idx, men_idx])
 
 
 func modify_citizen_disposition(cit_idx: int, delta: float, reason: String = "") -> Dictionary:
@@ -3373,6 +3935,14 @@ func get_total_city_holdings() -> Dictionary:
 		var pq: float = float(c.get("porter_cargo_qty", 0.0))
 		if pg != "" and pq > 0.0 and tot.has(pg):
 			tot[pg] = float(tot[pg]) + pq
+		var bag_h: Dictionary = c.get("bag", {}) as Dictionary
+		for bg_v: Variant in bag_h:
+			if tot.has(bg_v):
+				tot[bg_v] = float(tot[bg_v]) + float(bag_h[bg_v])
+	# what the player has taken is the town's still (it goes back on an arrest)
+	for pg_v: Variant in player_bag:
+		if tot.has(pg_v):
+			tot[pg_v] = float(tot[pg_v]) + float(player_bag[pg_v])
 	return tot
 
 
@@ -3445,6 +4015,8 @@ func _book_make(pid: String, good_id: String, want_qty: float) -> float:
 		(ledger["made"] as Dictionary)[good_id] = float((ledger["made"] as Dictionary).get(good_id, 0.0)) + added
 		daily_production[good_id] = float(daily_production.get(good_id, 0.0)) + added
 		metrics["goods_produced"] = float(metrics["goods_produced"]) + added
+		if pid == "sw_almanac_print_shop" and good_id == "almanacs":
+			metrics["almanacs_printed"] = float(metrics.get("almanacs_printed", 0.0)) + added
 	return added
 
 
@@ -3534,6 +4106,7 @@ func _spawn_economy_carts_and_caravans() -> void:
 			"id": "cart_%02d" % ci,
 			"name": "Guild Hauling Cart #%d" % (ci + 1),
 			"home_wh": wh_id,
+			"is_handcart": (ci % 6 == 4),
 			"state": "idle",
 			"good": "",
 			"qty": 0.0,
@@ -3622,16 +4195,26 @@ func tick_frame(dt: float, sky_day: float, sky_hour: float, clock_rate: float, v
 	var eff_rate_sec_per_sec: float = maxf(1.0, clock_rate)
 	var d_min: float = (eff_rate_sec_per_sec * clamped_dt) / 60.0
 	_pose_eval_acc += clamped_dt
+	var u0: int = Time.get_ticks_usec()
 	if clock_rate > 4.0 or _pose_eval_acc >= 0.10 or (_accum_min + d_min) >= 0.20:
 		_pose_eval_acc = 0.0
 		step_minutes(d_min)
 	else:
 		_accum_min += d_min
+	var u1: int = Time.get_ticks_usec()
+	_law_step(viewer_pos)
+	var u2: int = Time.get_ticks_usec()
 	_storage_sync_acc += clamped_dt
 	if _storage_sync_acc >= 0.65:
 		_storage_sync_acc = 0.0
 		_sync_all_storage_containers(viewer_pos, false)
+	var u3: int = Time.get_ticks_usec()
 	_update_embodiment(viewer_pos, clamped_dt, false)
+	# what a frame of the town costs, microseconds, smoothed
+	metrics["us_step"] = lerpf(float(metrics.get("us_step", 0.0)), float(u1 - u0), 0.1)
+	metrics["us_law"] = lerpf(float(metrics.get("us_law", 0.0)), float(u2 - u1), 0.1)
+	metrics["us_storage"] = lerpf(float(metrics.get("us_storage", 0.0)), float(u3 - u2), 0.1)
+	metrics["us_embody"] = lerpf(float(metrics.get("us_embody", 0.0)), float(Time.get_ticks_usec() - u3), 0.1)
 
 
 func _return_in_transit_goods_conservatively() -> void:
@@ -3647,15 +4230,22 @@ func _return_in_transit_goods_conservatively() -> void:
 			stk_b[g_c] = float(stk_b.get(g_c, 0.0)) + q_c
 		ct["qty"] = 0.0
 		ct["good"] = ""
+		ct["reserved"] = 0.0
+		if str(ct["state"]) == "unloading":
+			ct["state"] = "idle"
 	for c: Dictionary in citizens:
+		c["porter_state"] = ""
 		var pg: String = str(c.get("porter_cargo_good", ""))
 		var pq: float = float(c.get("porter_cargo_qty", 0.0))
 		if pg != "" and pq > 0.0:
 			var vstk: Dictionary = (places["sw_mesa_cliff_vault"] as Dictionary)["stock"] as Dictionary
 			vstk[pg] = float(vstk.get(pg, 0.0)) + pq
+			_carry_out(c, pg)
+		_end_team(c)
 		c["porter_cargo_good"] = ""
 		c["porter_cargo_qty"] = 0.0
 		c["porter_dst_id"] = ""
+		_deliver_bag(c, str(c["home_id"]))
 
 
 func jump_to_clock(day_val: float, hour_val: float) -> void:
@@ -3674,6 +4264,25 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	_last_hour_bucket = int(floorf(sim_minute / 60.0))
 	_last_day_bucket = int(floorf(sim_minute / 1440.0))
 	_last_sky_abs_min = target_min
+	# the clock set by hand: what was being said belongs to another day
+	news = null
+	_news_flags.clear()
+	_last_news_bucket = -1
+	_price_ref.clear()
+	_price_fac.clear()
+	unrest = null
+	_unrest_stage_i = 0
+	# (the law keeps what it knows across a clock set by hand: the bag is on the books; but nobody is on his way, and
+	# one who was held is let go)
+	for cs_j: Variant in law_cases:
+		(citizens[int((cs_j as Dictionary)["guard"])] as Dictionary).erase("law_case")
+	law_cases.clear()
+	player_held_until = -1.0
+	_unrest_calm = 0.0
+	_unrest_favours.clear()
+	_unrest_hinder_set = 0.0
+	for cv_n: Dictionary in caravans:
+		cv_n.erase("news_day")
 
 	var hr_now: float = fposmod(hour_val, 24.0)
 	var wday: int = posmod(int(floorf(day_val)), 7)
@@ -3706,12 +4315,27 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 		_assign_task(c, decision, sim_minute, true)
 		_recompute_citizen_mood(c, sim_minute)
 
+	# every cart at its own depot, in a bay of its own; then half of them are about their work, part way along
+	_cart_last_out.clear()
+	for ct_h: Dictionary in carts:
+		ct_h.erase("bay")
+		ct_h.erase("bay_pid")
+	for ct_h2: Dictionary in carts:
+		var wait_pid: String = _cart_wait_place(ct_h2)
+		ct_h2["state"] = "idle"
+		ct_h2["place_id"] = wait_pid
+		ct_h2["path_pts"] = []
+		ct_h2["travel_start_min"] = sim_minute
+		ct_h2["arrive_min"] = sim_minute
+		ct_h2["travel_end_min"] = sim_minute
+		ct_h2.erase("park_yaw")
+		var home_slot: Dictionary = _depot_dock_slot(wait_pid, _cart_bay(ct_h2, wait_pid))
+		ct_h2["pos"] = home_slot["pos"] as Vector3
+		ct_h2["yaw"] = float(home_slot["yaw"])
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
-		ct["state"] = "idle"
-		ct["travel_end_min"] = sim_minute
 		if ki % 2 == 0:
-			_dispatch_idle_cart(ct, sim_minute + float(ki) * 0.4, true)
+			_dispatch_idle_cart(ct, sim_minute, true)
 
 	if not caravans.is_empty():
 		for cvi: int in range(caravans.size()):
@@ -3720,16 +4344,17 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 				cv_o["visible"] = true
 				cv_o["good"] = "rice" if cvi == 0 else "qiviut_wool"
 				cv_o["qty"] = 52.0 if cvi == 0 else 36.0
-				_route_vehicle(cv_o, str(cv_o["port_id"]), str(cv_o["depot_id"]), sim_minute, CART_M_PER_MIN * 0.92)
+				_route_caravan(cv_o, cvi, true, sim_minute)
 				var cv_span: float = float(cv_o["travel_end_min"]) - float(cv_o["travel_start_min"])
 				var frac_cv: float = 0.58 if cvi == 0 else 0.72
-				cv_o["travel_start_min"] = sim_minute - cv_span * frac_cv
-				cv_o["travel_end_min"] = float(cv_o["travel_start_min"]) + cv_span
+				_caravan_set_out(cv_o, sim_minute - cv_span * frac_cv)
 				cv_o["state"] = "inbound"
+				cv_o["visit_day"] = int(floor(sim_minute / 1440.0))
 			else:
 				cv_o["visible"] = false
 				cv_o["state"] = "away"
-				cv_o["next_event_min"] = sim_minute + float(cvi * 24)
+				cv_o["next_event_min"] = sim_minute
+				cv_o["visit_day"] = -1
 	_sync_moot_prop_mounts(false)
 	_sync_rentable_beds_occupancy(hr_now)
 	_evaluate_all_poses(sim_minute)
@@ -3792,6 +4417,9 @@ func _step_slice(dt_m: float) -> void:
 		_last_hour_bucket = hr_bucket
 		_restock_workshops_and_stalls_conservatively()
 		_tick_hourly_production(hrs_elapsed)
+		if prices_enabled:
+			_tick_prices(hrs_elapsed)
+		_tick_unrest(hrs_elapsed, hr_bucket)
 		_tick_hourly_pilgrims(hrs_elapsed)
 
 	var day_bucket: int = int(floorf(sim_minute / 1440.0))
@@ -3800,8 +4428,14 @@ func _step_slice(dt_m: float) -> void:
 		_tick_daily_wear_payroll_and_loyalty()
 		_tick_daily_social_lifecycle()
 		_sync_moot_prop_mounts(false)
+		_tick_news_daily(day_bucket, sim_minute)
 
 	_tick_carts_and_caravans(sim_minute)
+
+	var news_bucket: int = int(floorf(sim_minute / NEWS_EVERY_MIN))
+	if news_bucket != _last_news_bucket:
+		_last_news_bucket = news_bucket
+		_tick_news(news_bucket, sim_minute)
 
 
 func _drift_needs_and_relief(c: Dictionary, dt_m: float) -> void:
@@ -3893,10 +4527,23 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 		if accepted < p_qty:
 			var fallback_stk: Dictionary = (places["sw_mesa_cliff_vault"] as Dictionary)["stock"] as Dictionary
 			fallback_stk[p_good] = float(fallback_stk.get(p_good, 0.0)) + (p_qty - accepted)
+		_carry_out(c, p_good)
+		_end_team(c)
 		c["porter_cargo_good"] = ""
 		c["porter_cargo_qty"] = 0.0
 		c["porter_dst_id"] = ""
+		if str(c.get("porter_state", "")) == "from_cart":
+			c["porter_state"] = ""
 		metrics["porter_hauls"] = int(metrics["porter_hauls"]) + 1
+		metrics["porter_kg_hauled"] = float(metrics.get("porter_kg_hauled", 0.0)) + p_qty * SkywatchItemCatalogScript.get_item_unit_kg(p_good)
+
+	# a porter come to a cart for a load takes it off the cart now
+	if str(c.get("porter_state", "")) == "to_cart":
+		_porter_take_from_cart(c)
+
+	# shopping carried home: it reaches the pantry when the citizen has come home with it
+	if pid == str(c["home_id"]) and not (c.get("bag", {}) as Dictionary).is_empty():
+		_deliver_bag(c, pid)
 
 	if act == "EAT":
 		_consume_meal_at(c, p, now_min)
@@ -3911,6 +4558,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 			# Strictly conservative transfer from shop/granary stock -> household pantry within household `larder_chest` `m³` & `kg` capacity! (`0` conjured food!)
 			var hid_b: String = str(c["home_id"])
 			var total_b: float = 0.0
+			var cost_b: float = 0.0
 			var last_fg: String = ""
 			for fg: String in FOOD_GOODS:
 				if total_b >= 5.0:
@@ -3920,33 +4568,39 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				if want_f >= 0.5:
 					var pulled: float = _draw_good_from_place_or_warehouses(pid, fg, want_f, false)
 					if pulled > 0.0:
-						var pan: Dictionary = (places[hid_b] as Dictionary)["pantry"] as Dictionary
-						pan[fg] = float(pan.get(fg, 0.0)) + pulled
+						# into the shopper's own hands: it is the household's when it has been carried home
+						var bag_b: Dictionary = c["bag"] as Dictionary
+						bag_b[fg] = float(bag_b.get(fg, 0.0)) + pulled
+						_carry_in(c, fg, pulled)
 						total_b += pulled
+						cost_b += pulled * 0.35 * price_factor(fg)
 						last_fg = fg
 			c["carrying_good"] = last_fg
 			c["carrying_qty"] = total_b
-			_citizen_spend_internal(c, total_b * 0.35)
+			_citizen_spend_internal(c, cost_b)
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
 				c["tool_wear"] = 0.0
 				c["carrying_good"] = "fine_tools"
+				_carry_in(c, "fine_tools", 1.0)
 				c["carrying_qty"] = got_t
-				_citizen_spend_internal(c, 1.8)
+				_citizen_spend_internal(c, 1.8 * price_factor("fine_tools"))
 		elif ekind == "clothes":
 			var got_c: float = _draw_good_from_place_or_warehouses(pid, "cloth", 1.0, true)
 			if got_c >= 0.5:
 				c["clothes_wear"] = 0.0
 				c["carrying_good"] = "cloth"
+				_carry_in(c, "cloth", 1.0)
 				c["carrying_qty"] = got_c
-				_citizen_spend_internal(c, 1.5)
+				_citizen_spend_internal(c, 1.5 * price_factor("cloth"))
 		elif ekind == "poultice":
 			var got_p: float = _draw_good_from_place_or_warehouses(pid, "poultice", 1.0, true)
 			if got_p >= 0.5:
 				c["carrying_good"] = "poultice"
+				_carry_in(c, "poultice", 1.0)
 				c["carrying_qty"] = got_p
-				_citizen_spend_internal(c, 1.2)
+				_citizen_spend_internal(c, 1.2 * price_factor("poultice"))
 		needs["material"] = maxf(0.0, float(needs["material"]) - 38.0)
 		var hh_done: int = int(c.get("household_id", -1))
 		if hh_done >= 0 and hh_done < households.size() and int((households[hh_done] as Dictionary).get("active_shopper_idx", -1)) == int(c["idx"]):
@@ -3956,6 +4610,8 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 	elif act == "SLEEP":
 		c["sleeps_count"] = int(c.get("sleeps_count", 0)) + 1
 		if pid == str(c["home_id"]):
+			if str(c.get("carrying_good", "")) != "":
+				_carry_out(c, str(c["carrying_good"]))
 			c["carrying_good"] = ""
 			c["carrying_qty"] = 0.0
 
@@ -4270,11 +4926,17 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 		var on_special_vigil: bool = not occ.is_empty()
 		var ambro_sleep_hr: bool = (hr_now >= 3.6 and hr_now < 8.0) if on_special_vigil else (hr_now >= 22.2 or hr_now < 5.7)
 		if (ambro_sleep_hr and not (on_special_vigil and initial_snap)) or float(needs["sleep"]) >= 84.0:
-			return {"act": "SLEEP", "place_id": "sw_scholars_residence", "dur": 90.0}
+			return {
+				"act": "SLEEP", "place_id": "sw_chief_astronomer_office", "dur": 90.0,
+				"custom_spot": Vector3(5.20, 34.00, -46.60), "exact_spot": true, "exact_y": true, "bed_slot_pref": 0,
+			}
 		if float(needs["drink"]) >= 66.0 and not initial_snap:
 			return {"act": "DRINK", "place_id": "sw_stepwell_kund", "dur": 13.0}
-		if (float(needs["eat"]) >= 58.0 or ((hr_now >= 7.2 and hr_now < 8.3 or hr_now >= 17.8 and hr_now < 18.8) and float(needs["eat"]) >= 32.0 and not on_special_vigil)) and not initial_snap:
-			return {"act": "EAT", "place_id": "sw_scholars_residence", "dur": 22.0}
+		if (float(needs["eat"]) >= 58.0 or ((hr_now >= 7.2 and hr_now < 8.3 or hr_now >= 17.0 and hr_now < 17.6) and float(needs["eat"]) >= 32.0 and not on_special_vigil)) and not initial_snap:
+			return {
+				"act": "EAT", "place_id": "sw_chief_astronomer_office", "dur": 22.0,
+				"custom_spot": Vector3(1.20, 33.44, -46.05), "exact_spot": true, "exact_y": true,
+			}
 
 		if on_special_vigil:
 			return {
@@ -4287,13 +4949,23 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"look_target": Vector3(-2.60, 4.66, 102.50),
 			}
 
-		if hr_now >= 5.7 and hr_now < 10.0:
+		if hr_now >= 5.7 and hr_now < 9.8:
 			return {"act": "WORK", "place_id": "sw_ceremonial_sanctuary", "dur": 42.0}
-		elif hr_now >= 10.0 and hr_now < 12.5:
-			return {"act": "WORK", "place_id": "sw_ephemeris_library", "dur": 40.0}
-		elif hr_now >= 12.5 and hr_now < 14.7:
+		elif hr_now >= 9.8 and hr_now < 12.2:
+			return {
+				"act": "WORK",
+				"place_id": "sw_chief_astronomer_office",
+				"dur": 42.0,
+				"custom_spot": Vector3(0.90, 28.16, -46.65),
+				"exact_spot": true,
+				"exact_y": true,
+				"look_target": Vector3(0.90, 28.95, -45.75),
+			}
+		elif hr_now >= 12.2 and hr_now < 13.4:
+			return {"act": "WORK", "place_id": "sw_ephemeris_library", "dur": 36.0}
+		elif hr_now >= 13.4 and hr_now < 14.7:
 			return {"act": "WORK", "place_id": "sw_orrery_rotunda", "dur": 38.0}
-		elif hr_now >= 14.7 and hr_now < 17.6:
+		elif hr_now >= 14.7 and hr_now < 17.0:
 			return {
 				"act": "WORK",
 				"place_id": "sw_summit_observatory",
@@ -4302,6 +4974,16 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"exact_spot": true,
 				"exact_y": true,
 				"look_target": Vector3(0.80, 77.14, 15.60),
+			}
+		elif hr_now >= 17.6 and hr_now < 20.2:
+			return {
+				"act": "WORK",
+				"place_id": "sw_chief_astronomer_office",
+				"dur": 42.0,
+				"custom_spot": Vector3(0.90, 28.16, -46.65),
+				"exact_spot": true,
+				"exact_y": true,
+				"look_target": Vector3(0.90, 28.95, -45.75),
 			}
 		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": 34.0}
 
@@ -4347,18 +5029,37 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	if cur_pl != "sw_mesa_cliff_vault":
 		# Pick up finished Priory/Undercroft exports (`almanacs` or `brass_optics`) to bring down to the ground-level cart dock!
 		var up_stk: Dictionary = (places[cur_pl] as Dictionary)["stock"] as Dictionary if places.has(cur_pl) else {}
+		var wait_e: float = 0.0
 		for exp_g: String in ["almanacs", "brass_optics"]:
 			var av_e: float = float(up_stk.get(exp_g, 0.0))
 			var room_d: float = get_place_remaining_units_for_good("sw_mesa_cliff_vault", exp_g)
 			if av_e >= 4.0 and room_d >= 2.0:
-				var take_e: float = minf(3.0, minf(av_e - 2.0, room_d))
+				var mate_e: int = _find_porter_mate(c) if TEAM_GOODS.has(exp_g) else -1
+				var load_e: float = team_load_units(c, citizens[mate_e], exp_g) if mate_e >= 0 else porter_load_units(c, exp_g)
+				var take_e: float = minf(load_e, minf(av_e - 2.0, room_d))
 				if take_e >= 0.5:
 					up_stk[exp_g] = av_e - take_e
 					c["porter_cargo_good"] = exp_g
 					c["porter_cargo_qty"] = take_e
 					c["porter_dst_id"] = "sw_mesa_cliff_vault"
+					if mate_e >= 0 and take_e > porter_load_units(c, exp_g) + 0.25:
+						wait_e = _start_team(c, mate_e, exp_g, take_e, "sw_mesa_cliff_vault")
+					else:
+						_carry_in(c, exp_g, take_e)
 					break
-		return {"act": "WORK", "place_id": "sw_mesa_cliff_vault", "dur": 12.0}
+		return {"act": "WORK", "place_id": "sw_mesa_cliff_vault", "dur": 12.0, "depart_delay": wait_e}
+
+	# a load just taken off a cart goes into the dock's store
+	if str(c.get("porter_state", "")) == "from_cart" and str(c.get("porter_cargo_good", "")) != "":
+		var in_spots: Array = (places[DOCK] as Dictionary)["spots"] as Array
+		var store_at: Vector3 = in_spots[2 + int(c["idx"]) % 3]
+		return {"act": "WORK", "place_id": DOCK, "dur": 0.4, "errand_kind": "", "errand_good": "", "custom_spot": store_at, "exact_spot": true, "exact_y": true,
+			"walk_in_place": true, "via": _dock_via(c["pos"] as Vector3, store_at)}
+	c["porter_state"] = ""
+	# a cart at the dock to unload comes before anything else
+	var unload_dec: Dictionary = _porter_unload_task(c)
+	if not unload_dec.is_empty():
+		return unload_dec
 
 	# At `sw_mesa_cliff_vault`: pick an upper vault or Priory hall needing restock!
 	var dock_stk: Dictionary = (places["sw_mesa_cliff_vault"] as Dictionary)["stock"] as Dictionary
@@ -4380,21 +5081,40 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		var dst_id: String = str(pr[1])
 		var av_d: float = float(dock_stk.get(pg, 0.0))
 		var room_u: float = get_place_remaining_units_for_good(dst_id, pg)
-		var max_carry: float = clampf(22.0 / maxf(1.0, SkywatchItemCatalogScript.get_item_unit_kg(pg)), 1.5, 4.5)
+		var max_carry: float = porter_load_units(c, pg)
 		if av_d >= 1.5 and room_u >= 1.0:
-			var take_u: float = minf(max_carry, minf(av_d, room_u))
+			# a heavy good, and another porter standing by: the two take a crate of it between them
+			var mate_i: int = _find_porter_mate(c) if TEAM_GOODS.has(pg) else -1
+			var team_u: float = team_load_units(c, citizens[mate_i], pg) if mate_i >= 0 else 0.0
+			var take_u: float = minf(maxf(max_carry, team_u), minf(av_d, room_u))
 			dock_stk[pg] = av_d - take_u
 			c["porter_cargo_good"] = pg
 			c["porter_cargo_qty"] = take_u
 			c["porter_dst_id"] = dst_id
-			return {"act": "WORK", "place_id": dst_id, "dur": 12.0}
+			var wait_u: float = 0.0
+			if mate_i >= 0 and take_u > max_carry + 0.25:
+				wait_u = _start_team(c, mate_i, pg, take_u, dst_id)
+			else:
+				_carry_in(c, pg, take_u)
+			return {"act": "WORK", "place_id": dst_id, "dur": 12.0, "depart_delay": wait_u}
 
-	return {"act": "WORK", "place_id": "sw_mesa_provisions_cellar" if offset_k % 2 == 0 else "sw_mesa_optics_cellar", "dur": 16.0}
+	# nothing to carry and no cart to unload: wait with the others by the dock door
+	return _porter_rest_task(c)
 
 
 func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bool) -> Dictionary:
 	if bool(c.get("is_hero", false)):
 		return _choose_hero_task(c, hr_now, wday, initial_snap)
+	# the rear end of a crate stays with it until the lead has set the load down
+	if str(c.get("team_role", "")) == "mate":
+		var lead_i: int = int(c.get("team_lead", -1))
+		if lead_i >= 0 and lead_i < citizens.size() and str((citizens[lead_i] as Dictionary).get("porter_cargo_good", "")) != "" and int((citizens[lead_i] as Dictionary).get("team_mate", -1)) == int(c["idx"]):
+			return {"act": "WORK", "place_id": str(c["place_id"]), "dur": 2.0, "errand_kind": "", "errand_good": ""}
+		c["team_role"] = ""
+		c["team_lead"] = -1
+	# a porter's wait by the dock door ends with the task it was (the next wait sets it again)
+	if str(c.get("porter_state", "")) == "rest":
+		c["porter_state"] = ""
 	var needs: Dictionary = c["needs"] as Dictionary
 	var traits: Dictionary = c["traits"] as Dictionary
 	var cur_pos: Vector3 = c["pos"] as Vector3
@@ -4432,6 +5152,19 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 			return {"act": "EAT", "place_id": tavern_id, "dur": 28.0, "errand_kind": "", "errand_good": ""}
 		return {"act": "EAT", "place_id": hid, "dur": 24.0, "errand_kind": "", "errand_good": ""}
 
+	# shopping in hand is carried home first
+	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid:
+		return {"act": "RELAX", "place_id": hid, "dur": 8.0, "errand_kind": "", "errand_good": ""}
+
+	# unrest: at demand and over, some of the town stand before the Priory in the hour before supper to be heard; at
+	# strike, some hands are down through the working day (a load in hand is carried first)
+	if _unrest_stage_i >= 2 and str(c.get("age_bracket", "adult")) != "child" and places.has(UNREST_PLAZA) and str(c.get("porter_cargo_good", "")) == "" and str(c.get("team_role", "")) == "":
+		var day_u: int = int(floorf(sim_minute / 1440.0))
+		if hr_now >= 16.4 and hr_now < 18.0 and posmod(c_idx * 7 + day_u * 3, 100) < int(UNREST_CROWD_SHARE[_unrest_stage_i]):
+			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 45.0, "errand_kind": "", "errand_good": ""}
+		if _unrest_stage_i >= 3 and not is_dep and wid != "" and hr_now >= 8.0 and hr_now < 17.0 and posmod(c_idx * 13 + 5, 100) < UNREST_STRIKE_SHARE:
+			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 60.0, "errand_kind": "", "errand_good": ""}
+
 	var on_rest_day: bool = (wday == int(c["rest_day"]))
 	if not is_dep and wid != "" and not on_rest_day:
 		var win: Vector2 = _shift_window(shift_s)
@@ -4451,8 +5184,8 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 			var can_shop: bool = true
 			if hh_i >= 0 and hh_i < households.size():
 				var cur_sh: int = int((households[hh_i] as Dictionary).get("active_shopper_idx", -1))
-				if cur_sh >= 0 and cur_sh != c_idx and cur_sh < citizens.size() and str(citizens[cur_sh]["act"]) == "BUY":
-					can_shop = false
+				if cur_sh >= 0 and cur_sh != c_idx and cur_sh < citizens.size() and (str(citizens[cur_sh]["act"]) == "BUY" or not ((citizens[cur_sh] as Dictionary).get("bag", {}) as Dictionary).is_empty()):
+					can_shop = false                     # (one is out buying, or on the way home with it)
 			if can_shop:
 				var f_shop: String = _find_shop_selling("flatbread", cur_pos)
 				if f_shop != "":
@@ -4602,6 +5335,15 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			snaps.append(bool(nd["snap"]))
 		pts.append(dst_spot)
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
+	elif bool(dec.get("walk_in_place", false)) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
+		# a walk within one place (a porter between the dock's door, a cart and the store): straight, by the points given
+		pts.append(c["pos"] as Vector3)
+		snaps.append(false)
+		for via_v: Variant in (dec.get("via", []) as Array):
+			pts.append(via_v as Vector3)
+			snaps.append(false)
+		pts.append(dst_spot)
+		snaps.append(false)
 
 	var cum := PackedFloat32Array()
 	var total_m: float = 0.0
@@ -4612,7 +5354,8 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			total_m += pts[pi - 1].distance_to(pts[pi])
 			cum[pi] = total_m
 
-	var walk_min: float = total_m / WALK_M_PER_MIN
+	# a citizen carrying more than its strength carries freely walks slower (KInventory.speed)
+	var walk_min: float = total_m / (WALK_M_PER_MIN * (float((c["inv"] as RefCounted).call("speed")) if c.has("inv") else 1.0))
 	var dwell_min: float = float(dec.get("dur", 35.0)) * (1.0 if bool(c.get("is_hero", false)) else (0.80 + 0.40 * fposmod(float(c["seed"]) * 0.137, 1.0)))
 
 	c["place_id"] = dst_id
@@ -4635,9 +5378,11 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			c["pos"] = dst_spot
 			c["task_end_min"] = now_min + (dwell_min if bool(c.get("is_hero", false)) else dwell_min * (0.25 + 0.75 * fposmod(float(c["seed"]) * 0.313, 1.0)))
 	else:
-		c["travel_start_min"] = now_min
-		c["travel_end_min"] = now_min + walk_min
-		c["task_end_min"] = now_min + walk_min + dwell_min
+		# (a wait before setting off: a porter standing by a crate until the other end of it is manned)
+		var wait_m: float = maxf(0.0, float(dec.get("depart_delay", 0.0)))
+		c["travel_start_min"] = now_min + wait_m
+		c["travel_end_min"] = now_min + wait_m + walk_min
+		c["task_end_min"] = now_min + wait_m + walk_min + dwell_min
 
 
 func _recompute_citizen_mood(c: Dictionary, now_min: float) -> void:
@@ -4889,15 +5634,22 @@ func _tick_daily_wear_payroll_and_loyalty() -> void:
 	money["market_talents"] = float(money["market_talents"]) - excise
 	money["treasury_talents"] = float(money["treasury_talents"]) + excise
 
+	var due_n: int = 0
+	var unpaid_n: int = 0
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		c["clothes_wear"] = clampf(float(c["clothes_wear"]) + 0.06, 0.0, 1.0)
 		var hap: float = float(c["happiness"])
 		c["loyalty"] = clampf(float(c["loyalty"]) + (0.02 if hap >= 65.0 else (-0.03 if hap < 40.0 else 0.0)), 0.1, 1.0)
-		if not bool(c["dependant"]) and float(money["treasury_talents"]) >= 0.4:
-			var wage: float = 0.35
-			money["treasury_talents"] = float(money["treasury_talents"]) - wage
-			c["wallet_talents"] = float(c.get("wallet_talents", 0.0)) + wage
+		if not bool(c["dependant"]):
+			due_n += 1
+			if float(money["treasury_talents"]) >= 0.4:
+				var wage: float = 0.35
+				money["treasury_talents"] = float(money["treasury_talents"]) - wage
+				c["wallet_talents"] = float(c.get("wallet_talents", 0.0)) + wage
+			else:
+				unpaid_n += 1
+	metrics["wages_unpaid_share"] = float(unpaid_n) / float(maxi(1, due_n))
 
 
 static func _cart_max_units_for_good(good_id: String, cap_m3: float, cap_kg: float) -> float:
@@ -4924,7 +5676,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				sstk[g_k] = float(sstk.get(g_k, 0.0)) - take_q
 				ct["qty"] = take_q
 				ct["place_id"] = str(ct["src_id"])
-				_route_vehicle(ct, str(ct["src_id"]), str(ct["dst_id"]), now_min, CART_M_PER_MIN)
+				_route_cart(ct, str(ct["dst_id"]), now_min)
 				ct["state"] = "to_dropoff"
 			else:
 				ct["qty"] = 0.0
@@ -4933,27 +5685,22 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				ct["state"] = "idle"
 				ct["travel_end_min"] = now_min + 3.0
 		elif st_c == "to_dropoff":
-			var dst_id_c: String = str(ct["dst_id"])
-			var g_d: String = str(ct["good"])
-			var q_d: float = float(ct["qty"])
-			var placed_q: float = _add_clamped_stock(dst_id_c, "stock", g_d, q_d)
-			if placed_q < q_d:
-				# Overflow goes back to a warehouse with free space (`0.00` loss!)
-				var rem_o: float = q_d - placed_q
-				for fb_wh: String in ["sw_mesa_cliff_vault", "sw_customs_warehouse", "sw_town_granary", "sw_caravanserai"]:
-					var p_fb: float = _add_clamped_stock(fb_wh, "stock", g_d, rem_o)
-					rem_o -= p_fb
-					if rem_o <= 1e-4:
-						break
-				if rem_o > 1e-4:
-					var stk_force: Dictionary = (places[dst_id_c] as Dictionary)["stock"] as Dictionary
-					stk_force[g_d] = float(stk_force.get(g_d, 0.0)) + rem_o
-			ct["qty"] = 0.0
-			ct["good"] = ""
-			ct["place_id"] = dst_id_c
+			if str(ct["dst_id"]) == DOCK and float(ct["qty"]) > 0.25:
+				# at the porters' dock a cart stands while they carry its load in (its drover does it if no one comes)
+				ct["state"] = "unloading"
+				ct["place_id"] = DOCK
+				ct["reserved"] = 0.0
+				ct["unload_until"] = now_min + CART_UNLOAD_MIN
+				ct["travel_end_min"] = now_min
+			else:
+				_cart_drop_all(ct, now_min)
+		elif st_c == "unloading":
+			if float(ct["qty"]) <= 0.01 or now_min >= float(ct.get("unload_until", 0.0)):
+				_cart_drop_all(ct, now_min)
+		elif st_c == "to_home":
+			ct["place_id"] = _cart_wait_place(ct)
 			ct["state"] = "idle"
-			ct["travel_end_min"] = now_min + 3.5
-			metrics["cart_deliveries"] = int(metrics["cart_deliveries"]) + 1
+			ct["travel_end_min"] = now_min + 2.0
 		else:
 			_dispatch_idle_cart(ct, now_min, false)
 
@@ -4965,10 +5712,16 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 		var port_id: String = str(cv["port_id"])
 		var depot_id: String = str(cv["depot_id"])
 
+		var day_n: int = int(floor(now_min / 1440.0))
+		var hr_n: float = fposmod(now_min, 1440.0) / 60.0
 		if vst == "away" and now_min >= float(cv["next_event_min"]):
 			if not imports_enabled:
 				cv["next_event_min"] = now_min + 30.0
 				continue
+			# it comes in of an afternoon, once a day
+			if hr_n < CARAVAN_ARRIVE_H[vi % CARAVAN_ARRIVE_H.size()] or hr_n >= 21.5 or int(cv.get("visit_day", -1)) == day_n:
+				continue
+			cv["visit_day"] = day_n
 			cv["visible"] = true
 			if ckind == "royal_subsidy":
 				cv["good"] = "rice"
@@ -4981,16 +5734,23 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			else:
 				cv["good"] = "birch_tar"
 			cv["qty"] = _cart_max_units_for_good(str(cv["good"]), CARAVAN_CAP_M3 * 0.45, CARAVAN_CAP_KG * 0.45)
-			_route_vehicle(cv, port_id, depot_id, now_min, CART_M_PER_MIN * 0.92)
+			_route_caravan(cv, vi, true, now_min)
 			cv["state"] = "inbound"
 		elif vst == "inbound" and now_min >= float(cv["travel_end_min"]):
+			# in: it stays the night and is off the next morning; its trade is done in parts through the stay
+			var parts: int = CARAVAN_EXCHANGES[vi % CARAVAN_EXCHANGES.size()]
+			cv["depart_min"] = float(day_n + 1) * 1440.0 + CARAVAN_DEPART_H[vi % CARAVAN_DEPART_H.size()] * 60.0
+			cv["exch_every"] = maxf(20.0, (float(cv["depart_min"]) - 40.0 - now_min) / float(parts))
+			cv["exch_left"] = parts - 1
 			if imports_enabled:
 				_execute_caravan_exchange(cv)
 			cv["state"] = "trading"
 			cv["moving"] = false
-			cv["next_event_min"] = now_min + 38.0
+			cv["next_event_min"] = now_min + float(cv["exch_every"])
 			metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
-		elif vst == "trading" and now_min >= float(cv["next_event_min"]):
+			metrics["caravan_nights"] = int(metrics.get("caravan_nights", 0)) + 1
+			_news_caravan_in(cv, now_min)
+		elif vst == "trading" and now_min >= float(cv.get("depart_min", now_min)):
 			if ckind == "royal_subsidy":
 				cv["good"] = "almanacs"
 			elif ckind == "precision_guild":
@@ -5002,14 +5762,228 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			else:
 				cv["good"] = "almanacs"
 			cv["qty"] = 18.0
-			_route_vehicle(cv, depot_id, port_id, now_min, CART_M_PER_MIN * 0.92)
+			_route_caravan(cv, vi, false, now_min)
 			cv["state"] = "outbound"
+			_news_caravan_out(cv, now_min)
+		elif vst == "trading" and int(cv.get("exch_left", 0)) > 0 and now_min >= float(cv["next_event_min"]):
+			# another part of its trade
+			if imports_enabled:
+				_execute_caravan_exchange(cv)
+			cv["exch_left"] = int(cv["exch_left"]) - 1
+			cv["next_event_min"] = now_min + float(cv.get("exch_every", 60.0))
+			_news_at_depot(cv, now_min)
+			metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
 		elif vst == "outbound" and now_min >= float(cv["travel_end_min"]):
 			cv["visible"] = false
 			cv["moving"] = false
 			cv["state"] = "away"
-			var cadence: float = 145.0 if ckind == "royal_subsidy" else (180.0 if ckind == "precision_guild" else 210.0)
-			cv["next_event_min"] = now_min + cadence
+			cv["next_event_min"] = now_min
+
+	_tick_visitors(now_min)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# A caravan's people in town. While their caravan stays (its trade done in parts, its wagons parked), one keeps the
+# wagons and the others go about: the shops by day, a tavern of an evening where they fall in with whoever is there, a
+# bed at the serai by night, and back to the wagons before it is off in the morning. What they buy is the town's trade
+# with the road (an export sale: the goods leave the shop's stock, the money comes into the market's).
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _visitor(vi: int, k: int) -> Dictionary:
+	if visitors.is_empty():
+		for v_i: int in range(caravans.size()):
+			for v_k: int in range(3):
+				visitors.append({"vi": v_i, "k": v_k, "in_town": false, "task": "wagon", "until": 0.0, "place_id": "", "pos": Vector3.ZERO, "spot": Vector3.ZERO,
+					"yaw": 0.0, "moving": false, "hidden": false, "acted": true, "path_pts": [], "path_snaps": [], "path_cum": PackedFloat32Array(),
+					"path_total_m": 0.0, "t0": 0.0, "t1": 0.0, "visits": 0, "has_look": false, "look": Vector3.ZERO, "bought": ""})
+	return visitors[vi * 3 + k]
+
+
+func _tick_visitors(now_min: float) -> void:
+	var hr: float = fposmod(now_min, 1440.0) / 60.0
+	for vi: int in range(caravans.size()):
+		var cv: Dictionary = caravans[vi]
+		for k: int in range(3):
+			var v: Dictionary = _visitor(vi, k)
+			if str(cv["state"]) != "trading":
+				v["in_town"] = false
+				v["task"] = "wagon"
+				v["hidden"] = false
+				v["until"] = 0.0
+				continue
+			if k == 0:
+				continue                         # one keeps the wagons
+			if bool(v["in_town"]) and not bool(v["acted"]) and now_min >= float(v["t1"]):
+				_visitor_arrived(v, now_min)
+			if now_min < float(v["until"]):
+				continue
+			var depart: float = float(cv.get("depart_min", now_min + 120.0))
+			var want: String = "shop"
+			if now_min >= depart - 50.0:
+				want = "wagon"
+			elif hr >= 22.0 or hr < 5.4:
+				want = "sleep"
+			elif hr >= 18.0:
+				want = "tavern"
+			if want == "wagon" and not bool(v["in_town"]):
+				v["until"] = now_min + 10.0
+				continue
+			_visitor_go(v, cv, want, now_min, hr, depart)
+
+
+func _visitor_go(v: Dictionary, cv: Dictionary, want: String, now_min: float, hr: float, depart: float) -> void:
+	var depot: String = str(cv["depot_id"])
+	var from_pl: String = str(v["place_id"]) if bool(v["in_town"]) and places.has(str(v["place_id"])) else depot
+	var from_pos: Vector3 = (v["pos"] as Vector3) if bool(v["in_town"]) else ((cv["pos"] as Vector3) + Vector3(1.9, 0.0, 1.5))
+	var dst: String = depot
+	var dwell: float = 0.0
+	match want:
+		"sleep":
+			# a bed where the caravan lodges, else at the serai
+			var dk: String = str((places[depot] as Dictionary).get("kind", ""))
+			dst = depot if dk in ["inn", "caravanserai"] else "sw_caravanserai"
+			var wake: float = floorf(now_min / 1440.0) * 1440.0 + 5.4 * 60.0
+			if wake <= now_min:
+				wake += 1440.0
+			dwell = maxf(20.0, minf(wake, depart - 50.0) - now_min)
+		"tavern":
+			dst = _nearest_place_with_activity(from_pos, "SOCIALIZE", hr, true, -1)
+			if dst == "":
+				dst = _nearest_place_with_activity(from_pos, "EAT", hr, true, -1)
+			dwell = 50.0
+		"shop":
+			var shops: Array = _places_by_act.get("BUY", []) as Array
+			var open: Array = []
+			for sp_v: Variant in shops:
+				if str(sp_v) != DOCK and not bool((places[str(sp_v)] as Dictionary).get("subterranean", false)):
+					open.append(sp_v)
+			if not open.is_empty():
+				dst = str(open[(int(v["vi"]) * 7 + int(v["k"]) * 3 + int(v["visits"])) % open.size()])
+			dwell = 16.0
+	if dst == "" or not places.has(dst):
+		dst = depot
+	var dp: Dictionary = places[dst] as Dictionary
+	var spots: Array = dp["spots"] as Array
+	var spot: Vector3 = spots[(int(v["vi"]) + int(v["k"]) * 2 + int(v["visits"])) % spots.size()] if not spots.is_empty() else (dp["door"] as Vector3)
+	if want == "wagon":
+		spot = (cv["pos"] as Vector3) + Vector3(1.9 if int(v["k"]) % 2 == 0 else -1.9, 0.0, 1.5 - float(int(v["k"])) * 8.2)
+		spot.y = _snap_vehicle_ground_y(spot)
+	var pts: Array[Vector3] = [from_pos]
+	var snaps: Array[bool] = [true]
+	if from_pl != dst:
+		for nid: String in find_nav_route(str((places[from_pl] as Dictionary)["nav_id"]), str(dp["nav_id"]), false):
+			var nd: Dictionary = nav_nodes[nid] as Dictionary
+			pts.append(nd["pos"] as Vector3)
+			snaps.append(bool(nd["snap"]))
+	pts.append(spot)
+	snaps.append(not bool(dp.get("indoor", false)))
+	var cum := PackedFloat32Array()
+	cum.resize(pts.size())
+	cum[0] = 0.0
+	var tot: float = 0.0
+	for i: int in range(1, pts.size()):
+		tot += pts[i - 1].distance_to(pts[i])
+		cum[i] = tot
+	v["path_pts"] = pts
+	v["path_snaps"] = snaps
+	v["path_cum"] = cum
+	v["path_total_m"] = tot
+	v["t0"] = now_min
+	v["t1"] = now_min + tot / WALK_M_PER_MIN
+	v["until"] = float(v["t1"]) + dwell
+	v["spot"] = spot
+	v["place_id"] = dst
+	v["task"] = want
+	v["in_town"] = true
+	v["acted"] = false
+	v["hidden"] = false
+	v["has_look"] = false
+	v["visits"] = int(v["visits"]) + 1
+
+
+## come where it was going: a thing bought at a shop or a tavern, a word with whoever of the town is there, or to bed
+func _visitor_arrived(v: Dictionary, now_min: float) -> void:
+	v["acted"] = true
+	var pid: String = str(v["place_id"])
+	var task: String = str(v["task"])
+	if task == "wagon":
+		v["in_town"] = false
+		return
+	if task == "sleep":
+		v["hidden"] = true
+		metrics["visitor_nights"] = int(metrics.get("visitor_nights", 0)) + 1
+		return
+	if not places.has(pid):
+		return
+	var pl: Dictionary = places[pid] as Dictionary
+	# a purchase: one measure of something the place sells and has to spare
+	var wares: Array = (pl.get("shop", []) as Array).duplicate()
+	if task == "tavern":
+		wares = ["spiced_chai", "flatbread", "spirits"]
+	var cv_b: Dictionary = caravans[int(v["vi"])]
+	var first_w: int = int(v["visits"])
+	for w_j: int in range(wares.size()):
+		if float(_trade_bias(cv_b, str(wares[w_j]), "out")["qty"]) > 1.05:
+			first_w = w_j                # what is dear at home is what they look for first
+			break
+	for w_i: int in range(wares.size()):
+		var good: String = str(wares[(w_i + first_w) % wares.size()])
+		var got: float = _book_export_from_stores([pid], good, 1.0, 3.0)
+		if got > 0.01:
+			var over: float = float(_trade_bias(cv_b, good, "out", [pid])["price"])
+			var price: float = float((SkywatchItemCatalogScript.ITEM_SPECS.get(good, {}) as Dictionary).get("price_t", 1.0)) * price_factor(good) * over
+			if over > 1.01:
+				_news_count("news_premium_sales", 1)
+			_book_money_in("market_talents", got * price, "export_revenue")
+			v["bought"] = good
+			metrics["visitor_purchases"] = int(metrics.get("visitor_purchases", 0)) + 1
+			break
+	# a word with one of the town who is there: the visitor turns to them and stands by; it is company for them too
+	for c: Dictionary in citizens:
+		if str(c["place_id"]) != pid or bool(c["moving"]) or bool(c.get("hidden", false)) or str(c["act"]) == "SLEEP":
+			continue
+		var cp: Vector3 = c["pos"]
+		var off: Vector3 = (v["spot"] as Vector3) - cp
+		off.y = 0.0
+		if off.length() > 12.0:
+			continue
+		v["spot"] = cp + (off.normalized() if off.length() > 0.05 else Vector3(1.0, 0.0, 0.0)) * 1.15
+		v["look"] = cp
+		v["has_look"] = true
+		var needs: Dictionary = c["needs"] as Dictionary
+		needs["socialize"] = maxf(0.0, float(needs["socialize"]) - 8.0)
+		metrics["visitor_chats"] = int(metrics.get("visitor_chats", 0)) + 1
+		_news_visitor_chat(v, c, now_min)
+		break
+
+
+## where each of a staying caravan's people in town is now
+func _evaluate_visitor_poses(motion_min: float) -> void:
+	for v_v: Variant in visitors:
+		var v: Dictionary = v_v
+		if not bool(v["in_town"]):
+			continue
+		var pts: Array = v["path_pts"] as Array
+		var t0: float = float(v["t0"])
+		var t1: float = float(v["t1"])
+		if motion_min < t1 and pts.size() >= 2 and t1 > t0 + 1e-4:
+			var smp: Dictionary = _sample_polyline_pose(pts, v["path_snaps"] as Array, v["path_cum"] as PackedFloat32Array, float(v["path_total_m"]), clampf((motion_min - t0) / (t1 - t0), 0.0, 1.0))
+			var wp: Vector3 = smp["pos"]
+			wp.y = _snap_vehicle_ground_y(wp)
+			v["pos"] = wp
+			v["yaw"] = float(smp["yaw"])
+			v["moving"] = true
+			v["hidden"] = false
+		else:
+			var sp: Vector3 = v["spot"]
+			v["pos"] = sp
+			v["moving"] = false
+			if bool(v["has_look"]):
+				var to_l: Vector3 = (v["look"] as Vector3) - sp
+				v["yaw"] = atan2(to_l.x, to_l.z)
+			var pl: Dictionary = places.get(str(v["place_id"]), {}) as Dictionary
+			# asleep, or inside a house that is not walked into: not drawn
+			v["hidden"] = str(v["task"]) == "sleep" or (bool(pl.get("indoor", false)) and not bool(pl.get("walkable_interior", false)) and str(v["task"]) != "wagon")
 
 
 func _land_import_across_stores(stores: Array, good_id: String, want_qty: float, max_city_stock: float = -1.0) -> float:
@@ -5033,67 +6007,67 @@ func _execute_caravan_exchange(cv: Dictionary) -> void:
 	var ckind: String = str(cv["convoy_kind"])
 	if ckind == "royal_subsidy":
 		var sub_stores: Array = ["sw_mesa_cliff_vault", "sw_town_granary", "sw_caravanserai", "sw_mesa_provisions_cellar"]
-		_land_import_across_stores(sub_stores, "rice", 68.0)
-		_land_import_across_stores(sub_stores, "salt", 16.0)
-		_land_import_across_stores(sub_stores, "tea_leaves", 16.0)
-		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0)
-		_land_import_across_stores(sub_stores, "cotton_bale", 12.0)
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0, 14.0)
+		_land_import_across_stores(sub_stores, "rice", 68.0 * _tq(cv, "rice", "in"))
+		_land_import_across_stores(sub_stores, "salt", 16.0 * _tq(cv, "salt", "in"))
+		_land_import_across_stores(sub_stores, "tea_leaves", 16.0 * _tq(cv, "tea_leaves", "in"))
+		_land_import_across_stores(sub_stores, "charcoal_fuel", 22.0 * _tq(cv, "charcoal_fuel", "in"))
+		_land_import_across_stores(sub_stores, "cotton_bale", 12.0 * _tq(cv, "cotton_bale", "in"))
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 8.0 * _tq(cv, "palm_paper", "in"), 14.0)
 		_book_money_in("treasury_talents", 240.0, "subsidy_received")
-		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0, 6.0)
+		_book_export_from_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "almanacs", 14.0 * _tq(cv, "almanacs", "out"), 6.0)
 		metrics["royal_subsidy_convoys"] = int(metrics["royal_subsidy_convoys"]) + 1
 	elif ckind == "precision_guild":
 		var prec_stores: Array = ["sw_customs_warehouse", "sw_mesa_cliff_vault", "sw_mesa_optics_cellar"]
-		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0, 12.0)
-		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5, 11.0)
-		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0)
-		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0)
-		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0)
-		var bill: float = l_lens * 4.5 + l_gear * 5.2 + l_tool * 3.0 + l_brnz * 2.2
+		var l_lens: float = _land_import_across_stores(prec_stores, "lens_blanks", 8.0 * _tq(cv, "lens_blanks", "in"), 12.0)
+		var l_gear: float = _land_import_across_stores(prec_stores, "precision_parts", 7.5 * _tq(cv, "precision_parts", "in"), 11.0)
+		var l_tool: float = _land_import_across_stores(prec_stores, "fine_tools", 12.0 * _tq(cv, "fine_tools", "in"))
+		var l_brnz: float = _land_import_across_stores(prec_stores, "bronze_ingots", 14.0 * _tq(cv, "bronze_ingots", "in"))
+		_land_import_across_stores(prec_stores, "charcoal_fuel", 12.0 * _tq(cv, "charcoal_fuel", "in"))
+		var bill: float = l_lens * 4.5 * _tp(cv, "lens_blanks", "in") + l_gear * 5.2 * _tp(cv, "precision_parts", "in") + l_tool * 3.0 * _tp(cv, "fine_tools", "in") + l_brnz * 2.2 * _tp(cv, "bronze_ingots", "in")
 		_book_money_out("treasury_talents", bill, "import_bills_paid")
 		_book_money_in("treasury_talents", 36.0, "customs_received")
-		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0, 5.0)
-		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0, 4.0)
-		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0, 4.0)
-		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0, 4.0)
-		_book_money_in("market_talents", ex_opt * 12.0 + ex_qiv * 7.0 + ex_sal * 8.0 + ex_plt * 4.5, "export_revenue")
+		var ex_opt: float = _book_export_from_stores(["sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", "sw_optics_smithy"], "brass_optics", 12.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_qiv: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "qiviut_wool", 6.0 * _tq(cv, "qiviut_wool", "out"), 4.0)
+		var ex_sal: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_mesa_cliff_vault"], "ancient_salvage", 6.0 * _tq(cv, "ancient_salvage", "out"), 4.0)
+		var ex_plt: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse", "sw_apothecary"], "poultice", 5.0 * _tq(cv, "poultice", "out"), 4.0)
+		_book_money_in("market_talents", ex_opt * 12.0 * _tp(cv, "brass_optics", "out") + ex_qiv * 7.0 * _tp(cv, "qiviut_wool", "out") + ex_sal * 8.0 * _tp(cv, "ancient_salvage", "out") + ex_plt * 4.5 * _tp(cv, "poultice", "out"), "export_revenue")
 		metrics["precision_guild_convoys"] = int(metrics["precision_guild_convoys"]) + 1
 	elif ckind == "north_frontier":
 		var fr_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0)
-		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0)
-		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0)
-		_land_import_across_stores(fr_stores, "salt", 8.0)
-		_book_money_out("market_talents", l_qiv * 2.2 + l_sal * 2.5 + l_ivc * 1.4, "import_bills_paid")
+		var l_qiv: float = _land_import_across_stores(fr_stores, "qiviut_wool", 12.0 * _tq(cv, "qiviut_wool", "in"))
+		var l_sal: float = _land_import_across_stores(fr_stores, "ancient_salvage", 10.0 * _tq(cv, "ancient_salvage", "in"))
+		var l_ivc: float = _land_import_across_stores(fr_stores, "ivanchai", 10.0 * _tq(cv, "ivanchai", "in"))
+		_land_import_across_stores(fr_stores, "salt", 8.0 * _tq(cv, "salt", "in"))
+		_book_money_out("market_talents", l_qiv * 2.2 * _tp(cv, "qiviut_wool", "in") + l_sal * 2.5 * _tp(cv, "ancient_salvage", "in") + l_ivc * 1.4 * _tp(cv, "ivanchai", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 26.0, "customs_received")
-		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0, 8.0)
-		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0, 6.0)
-		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0, 6.0)
-		_book_money_in("market_talents", ex_fb * 2.1 + ex_ch * 2.6 + ex_cl * 5.2, "export_revenue")
+		var ex_fb: float = _book_export_from_stores(["sw_caravanserai", "sw_shop_food", "sw_town_granary"], "flatbread", 10.0 * _tq(cv, "flatbread", "out"), 8.0)
+		var ex_ch: float = _book_export_from_stores(["sw_caravanserai", "sw_chai_tavern"], "spiced_chai", 9.0 * _tq(cv, "spiced_chai", "out"), 6.0)
+		var ex_cl: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "cloth", 7.0 * _tq(cv, "cloth", "out"), 6.0)
+		_book_money_in("market_talents", ex_fb * 2.1 * _tp(cv, "flatbread", "out") + ex_ch * 2.6 * _tp(cv, "spiced_chai", "out") + ex_cl * 5.2 * _tp(cv, "cloth", "out"), "export_revenue")
 		metrics["frontier_convoys"] = int(metrics["frontier_convoys"]) + 1
 	elif ckind == "izani_caravan":
 		var iz_stores: Array = ["sw_customs_warehouse", "sw_caravanserai", "sw_town_granary"]
-		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0)
-		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0)
-		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0)
-		_land_import_across_stores(iz_stores, "rice", 32.0)
-		_book_money_out("market_talents", l_tea * 1.8 + l_cot * 2.0 + l_spr * 2.4, "import_bills_paid")
+		var l_tea: float = _land_import_across_stores(iz_stores, "tea_leaves", 12.0 * _tq(cv, "tea_leaves", "in"))
+		var l_cot: float = _land_import_across_stores(iz_stores, "cotton_bale", 10.0 * _tq(cv, "cotton_bale", "in"))
+		var l_spr: float = _land_import_across_stores(iz_stores, "spirits", 8.0 * _tq(cv, "spirits", "in"))
+		_land_import_across_stores(iz_stores, "rice", 32.0 * _tq(cv, "rice", "in"))
+		_book_money_out("market_talents", l_tea * 1.8 * _tp(cv, "tea_leaves", "in") + l_cot * 2.0 * _tp(cv, "cotton_bale", "in") + l_spr * 2.4 * _tp(cv, "spirits", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 28.0, "customs_received")
-		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0, 6.0)
-		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0, 3.0)
-		_book_money_in("market_talents", ex_alm * 11.0 + ex_amb * 9.5, "export_revenue")
+		var ex_alm: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 8.0 * _tq(cv, "almanacs", "out"), 6.0)
+		var ex_amb: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "amber", 4.0 * _tq(cv, "amber", "out"), 3.0)
+		_book_money_in("market_talents", ex_alm * 11.0 * _tp(cv, "almanacs", "out") + ex_amb * 9.5 * _tp(cv, "amber", "out"), "export_revenue")
 		metrics["izani_convoys"] = int(metrics["izani_convoys"]) + 1
 	else:
 		var hi_stores: Array = ["sw_caravanserai", "sw_mesa_cliff_vault", "sw_customs_warehouse"]
-		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0)
-		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0)
-		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0)
-		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0, 14.0)
-		_book_money_out("treasury_talents", l_tar * 1.6 + l_amb * 3.5 + l_gld * 6.0, "import_bills_paid")
+		var l_tar: float = _land_import_across_stores(hi_stores, "birch_tar", 10.0 * _tq(cv, "birch_tar", "in"))
+		var l_amb: float = _land_import_across_stores(hi_stores, "amber", 6.0 * _tq(cv, "amber", "in"))
+		var l_gld: float = _land_import_across_stores(hi_stores, "placer_gold", 4.0 * _tq(cv, "placer_gold", "in"))
+		_land_import_across_stores(["sw_mesa_cliff_vault", "sw_mesa_almanac_depository", "sw_caravanserai"], "palm_paper", 5.0 * _tq(cv, "palm_paper", "in"), 14.0)
+		_book_money_out("treasury_talents", l_tar * 1.6 * _tp(cv, "birch_tar", "in") + l_amb * 3.5 * _tp(cv, "amber", "in") + l_gld * 6.0 * _tp(cv, "placer_gold", "in"), "import_bills_paid")
 		_book_money_in("treasury_talents", 22.0, "customs_received")
-		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0, 5.0)
-		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0, 5.0)
-		_book_money_in("market_talents", ex_op2 * 12.0 + ex_al2 * 11.0, "export_revenue")
+		var ex_op2: float = _book_export_from_stores(["sw_caravanserai", "sw_customs_warehouse"], "brass_optics", 6.0 * _tq(cv, "brass_optics", "out"), 5.0)
+		var ex_al2: float = _book_export_from_stores(["sw_caravanserai", "sw_mesa_almanac_depository"], "almanacs", 6.0 * _tq(cv, "almanacs", "out"), 5.0)
+		_book_money_in("market_talents", ex_op2 * 12.0 * _tp(cv, "brass_optics", "out") + ex_al2 * 11.0 * _tp(cv, "almanacs", "out"), "export_revenue")
 		metrics["historian_convoys"] = int(metrics["historian_convoys"]) + 1
 
 
@@ -5129,6 +6103,10 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			["sw_customs_warehouse", "sw_optics_smithy", "bronze_ingots"],
 			["sw_caravanserai", "sw_mesa_cliff_vault", "palm_paper"],
 			["sw_mesa_cliff_vault", "sw_caravanserai", "almanacs"],
+			["sw_caravanserai", "sw_almanac_print_shop", "palm_paper"],
+			["sw_mesa_cliff_vault", "sw_almanac_print_shop", "palm_paper"],
+			["sw_almanac_print_shop", "sw_caravanserai", "almanacs"],
+			["sw_almanac_print_shop", "sw_mesa_cliff_vault", "almanacs"],
 			["sw_town_granary", "sw_town_windmill", "rice"],
 			["sw_town_granary", "sw_west_windmill", "frostoat"],
 			["sw_town_windmill", "sw_shop_food", "flour"],
@@ -5149,6 +6127,14 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 				break
 
 	if best_src == "":
+		# nothing to haul: beast carts wait at the Caravanserai Cart Yard; handcarts wait near their home warehouse
+		var wait_id: String = _cart_wait_place(ct)
+		if wait_id != "" and places.has(wait_id) and str(ct.get("place_id", "")) != wait_id and not immediate_midroute:
+			ct["good"] = ""
+			ct["qty"] = 0.0
+			_route_cart(ct, wait_id, now_min)
+			ct["state"] = "to_home"
+			return
 		ct["state"] = "idle"
 		ct["travel_end_min"] = now_min + 6.0
 		return
@@ -5165,7 +6151,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 		if take0 >= 0.25:
 			src_stk[best_good] = float(src_stk.get(best_good, 0.0)) - take0
 			ct["qty"] = take0
-			_route_vehicle(ct, best_src, best_dst, now_min, CART_M_PER_MIN)
+			_route_cart(ct, best_dst, now_min)
 			ct["state"] = "to_dropoff"
 		else:
 			ct["qty"] = 0.0
@@ -5175,14 +6161,15 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			return
 	else:
 		ct["qty"] = 0.0
-		_route_vehicle(ct, cur_pl, best_src, now_min, CART_M_PER_MIN)
+		_route_cart(ct, best_src, now_min)
 		ct["state"] = "to_pickup"
 
 	if immediate_midroute and float(ct["path_total_m"]) > 10.0:
-		var span: float = float(ct["travel_end_min"]) - float(ct["travel_start_min"])
+		var span: float = float(ct["arrive_min"]) - float(ct["travel_start_min"])
 		var frac: float = 0.25 + 0.50 * fposmod(float(ct["id"].hash()) * 0.017, 1.0)
 		ct["travel_start_min"] = now_min - span * frac
-		ct["travel_end_min"] = float(ct["travel_start_min"]) + span
+		ct["arrive_min"] = float(ct["travel_start_min"]) + span
+		ct["travel_end_min"] = float(ct["arrive_min"])
 
 
 func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min: float, speed_m_min: float) -> void:
@@ -5211,6 +6198,288 @@ func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min
 	v["path_total_m"] = tot
 	v["travel_start_min"] = now_min
 	v["travel_end_min"] = now_min + maxf(0.5, tot / speed_m_min)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Bays and lanes. A cart stands in a bay of its own at a depot (the lowest free, kept until it leaves) and drives from
+# its bay to the road, along the road, and into its bay at the other end: where it is drawn is always a point of a way
+# it is driving, or the bay it stopped in. (Before, a way ended at the depot's road node and the cart was then drawn
+# in a bay up to 45 m off, some of them inside buildings; and a cart waiting for work was drawn creeping along the
+# last of its old way, because its wait was kept in the same number as its trip's end.)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _cart_wait_place(ct: Dictionary) -> String:
+	if bool(ct.get("is_handcart", false)) or str(ct.get("proto_key", "")) == "hl_rep_hand_cart":
+		return str(ct.get("home_wh", "sw_caravanserai"))
+	return "sw_serai_cart_yard"
+
+
+func _cart_bay(ct: Dictionary, pid: String) -> int:
+	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
+		return int(ct["bay"])
+	var used: Dictionary = {}
+	for o: Dictionary in carts:
+		if o != ct and str(o.get("bay_pid", "")) == pid and o.has("bay"):
+			used[int(o["bay"])] = true
+	var i: int = 0
+	while used.has(i):
+		i += 1
+	ct["bay_pid"] = pid
+	ct["bay"] = i
+	return i
+
+
+## the way between the road and bay `idx` of a depot, in order from the road to the bay (without the bay itself)
+func _bay_way(pid: String, idx: int) -> Array:
+	var slot: Vector3 = _depot_dock_slot(pid, idx)["pos"] as Vector3
+	if pid == DOCK:
+		# in at the apron's south side and up the aisle between the two columns
+		if slot.z > 97.0:
+			return [Vector3(-17.2, 4.52, 100.6)]
+		return [Vector3(-17.2, 4.52, 100.6), Vector3(-17.2, 4.52, slot.z + 3.6)]
+	if pid == "sw_caravanserai":
+		return [Vector3(96.0, 2.8, slot.z + 4.5)]
+	if pid == "sw_serai_cart_yard":
+		if idx == 20:
+			return [Vector3(96.0, 2.8, 281.0)]
+		if idx >= 12:
+			return [Vector3(96.0, 2.8, slot.z - 3.2)]
+		return [Vector3(96.0, 2.8, slot.z + 3.2)]
+	if pid == "sw_almanac_print_shop":
+		return [Vector3(9.6, 4.52, 98.2), Vector3(slot.x, 4.52, 96.5)]
+	if pid == "sw_south_wayfarer_inn":
+		return [Vector3(SkywatchTerrainFlora.highway_center_x(slot.z - 4.5), 2.2, slot.z - 4.5)]
+	if pid == "sw_nw_cedar_camp":
+		return [Vector3(-72.0, 2.5, slot.z + 4.5)]
+	if pid == "sw_town_windmill":
+		return [Vector3(_mill_road_x(slot.z - 4.5), 2.5, slot.z - 4.5)]
+	var g: Dictionary = _generic_bay_frame(pid)
+	if g.is_empty() or idx <= 0:
+		return []
+	return [(g["road_p"] as Vector3) + (g["dir"] as Vector3) * maxf(0.0, float(idx) * 6.8 - 4.0)]
+
+
+## the mill road outside the west wall, from the north-west corner (-115.5, 160.5) down to the mill (-111, 186)
+static func _mill_road_x(z: float) -> float:
+	return -115.5 + (z - 160.5) * (4.5 / 25.5)
+
+
+## the road node a cart joins the road at from bay `idx` of a depot (and leaves it at, coming)
+func _bay_road_node(pid: String, idx: int) -> String:
+	if pid == DOCK or pid == "sw_almanac_print_shop":
+		return "hearth_s"
+	if pid == "sw_town_windmill":
+		return "nw_corner_out"
+	var key: String = "%s|%d" % [pid, idx]
+	if _bay_node_cache.has(key):
+		return str(_bay_node_cache[key])
+	var way: Array = _bay_way(pid, idx)
+	var near: Vector3 = (way[0] as Vector3) if not way.is_empty() else (_depot_dock_slot(pid, idx)["pos"] as Vector3)
+	var g: Dictionary = _generic_bay_frame(pid)
+	var nid: String = str(g["road_id"]) if not g.is_empty() else _nearest_nav_node(near, true)
+	_bay_node_cache[key] = nid
+	return nid
+
+
+## a depot with no yard of its own: its bays stand along the road at its road node, on the side its door is on, clear
+## of both lanes. -> {road_id, road_p, dir (along the road), perp (toward the door)}; {} for a depot with its own yard
+func _generic_bay_frame(pid: String) -> Dictionary:
+	if pid in [DOCK, "sw_caravanserai", "sw_serai_cart_yard", "sw_almanac_print_shop", "sw_south_wayfarer_inn", "sw_nw_cedar_camp", "sw_town_windmill"]:
+		return {}
+	var key: String = "frame|" + pid
+	if _bay_node_cache.has(key):
+		return _bay_node_cache[key] as Dictionary
+	var pl: Dictionary = places.get(pid, {}) as Dictionary
+	var nav_id_f: String = str(pl.get("nav_id", ""))
+	var road_id: String = _nearest_nav_node((nav_nodes[nav_id_f] as Dictionary)["pos"] as Vector3, true) if nav_nodes.has(nav_id_f) else "tw_m_234"
+	var road_p: Vector3 = (nav_nodes[road_id] as Dictionary)["pos"] as Vector3
+	var door: Vector3 = pl.get("door", road_p + Vector3(1.0, 0.0, 0.0)) as Vector3
+	var to_door := Vector3(door.x - road_p.x, 0.0, door.z - road_p.z)
+	var dir := Vector3(0.0, 0.0, 1.0)
+	var best: float = -1.0
+	for e_v: Variant in ((nav_nodes[road_id] as Dictionary)["edges"] as Array):
+		var e: Dictionary = e_v
+		if not bool(e["road"]):
+			continue
+		var np: Vector3 = (nav_nodes[str(e["to"])] as Dictionary)["pos"] as Vector3
+		var d := Vector3(np.x - road_p.x, 0.0, np.z - road_p.z)
+		if d.length() < 0.5:
+			continue
+		d = d.normalized()
+		# the road that runs past the door, not the one that runs at it; of two ways along it, the door's
+		var across: float = absf(d.x * to_door.z - d.z * to_door.x) + 0.01 * d.dot(to_door)
+		if across > best + 0.001:
+			best = across
+			dir = d
+	var perp := Vector3(dir.z, 0.0, -dir.x)
+	if perp.dot(to_door) < 0.0:
+		perp = -perp
+	var out: Dictionary = {"road_id": road_id, "road_p": road_p, "dir": dir, "perp": perp}
+	_bay_node_cache[key] = out
+	return out
+
+
+static func _poly_prune(pts: Array[Vector3]) -> Array[Vector3]:
+	# points on top of one another, and a point a way goes to only to come straight back from, are dropped
+	var out: Array[Vector3] = []
+	for p: Vector3 in pts:
+		if out.is_empty() or Vector2(p.x - out[-1].x, p.z - out[-1].z).length() > 0.6:
+			out.append(p)
+	var again: bool = true
+	while again and out.size() >= 3:
+		again = false
+		for i: int in range(1, out.size() - 1):
+			var a := Vector2(out[i].x - out[i - 1].x, out[i].z - out[i - 1].z)
+			var b := Vector2(out[i + 1].x - out[i].x, out[i + 1].z - out[i].z)
+			if a.length() > 0.01 and b.length() > 0.01 and a.normalized().dot(b.normalized()) < -0.85:
+				out.remove_at(i)
+				again = true
+				break
+	return out
+
+
+func _set_way(v: Dictionary, pts: Array[Vector3]) -> float:
+	var snaps: Array[bool] = []
+	var cum := PackedFloat32Array()
+	cum.resize(pts.size())
+	var tot: float = 0.0
+	for i: int in range(pts.size()):
+		snaps.append(true)
+		if i > 0:
+			tot += pts[i - 1].distance_to(pts[i])
+		cum[i] = tot
+	v["path_pts"] = pts
+	v["path_snaps"] = snaps
+	v["path_cum"] = cum
+	v["path_total_m"] = tot
+	return tot
+
+
+## a cart sets out from the bay it stands in for a bay at `dst_pid`
+func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
+	var from_pid: String = str(ct.get("bay_pid", ct.get("place_id", dst_pid)))
+	if not places.has(from_pid):
+		from_pid = dst_pid
+	var from_bay: int = _cart_bay(ct, from_pid)
+	var pts: Array[Vector3] = [_depot_dock_slot(from_pid, from_bay)["pos"] as Vector3]
+	var out_way: Array = _bay_way(from_pid, from_bay)
+	out_way.reverse()
+	for p_o: Variant in out_way:
+		pts.append(p_o as Vector3)
+	var a_node: String = _bay_road_node(from_pid, from_bay)
+	ct.erase("bay")
+	ct.erase("bay_pid")
+	var bay: int = _cart_bay(ct, dst_pid)
+	var slot: Dictionary = _depot_dock_slot(dst_pid, bay)
+	for nid: String in find_nav_route(a_node, _bay_road_node(dst_pid, bay), true):
+		pts.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+	for p_i: Variant in _bay_way(dst_pid, bay):
+		pts.append(p_i as Vector3)
+	pts.append(slot["pos"] as Vector3)
+	pts = _poly_prune(pts)
+	if pts.size() < 2:
+		pts = [pts[0], slot["pos"] as Vector3]
+	var tot: float = _set_way(ct, pts)
+	var t0: float = maxf(now_min, float(_cart_last_out.get(from_pid, -1.0e9)) + CART_GAP_MIN)
+	_cart_last_out[from_pid] = t0
+	ct["travel_start_min"] = t0
+	ct["arrive_min"] = t0 + maxf(0.3, tot / CART_M_PER_MIN)
+	ct["travel_end_min"] = float(ct["arrive_min"])
+	var last: Vector3 = pts[pts.size() - 1] - pts[pts.size() - 2]
+	ct["park_yaw"] = atan2(last.x, last.z) if Vector2(last.x, last.z).length() > 0.05 else float(slot["yaw"])
+
+
+## where caravan `vi` stands while it stays: the road node it leaves the road at and its way in from there. Its lead
+## wagon stops at the way's last point and the others stand behind it along the way.
+func _caravan_lane(vi: int) -> Dictionary:
+	var dep: String = str(caravans[vi]["depot_id"])
+	if dep == DOCK:
+		# along the west side of the freight apron, clear of the carts' bays
+		return {"node": "hearth_s", "way": [Vector3(-17.2, 4.52, 100.6), Vector3(-24.6, 4.52, 100.8), Vector3(-27.2, 4.52, 98.2), Vector3(-27.2, 4.52, 84.4)]}
+	if dep == "sw_customs_warehouse":
+		return {"node": "tw_r276_x96", "way": [Vector3(97.2, 2.8, 281.0), Vector3(97.2, 2.8, 304.0)]}
+	if dep == "sw_south_wayfarer_inn":
+		var way_i: Array = []
+		for z_i: float in [376.0, 370.0, 360.0, 350.0]:
+			way_i.append(Vector3(SkywatchTerrainFlora.highway_center_x(z_i) + (3.4 if z_i > 373.0 else 6.6), 2.2, z_i))
+		return {"node": "hwy_z381", "way": way_i}
+	# the ring road east of the serai: one caravan against the serai's side, another (the later comer) against the wall
+	var second: bool = false
+	for vj: int in range(vi):
+		if str(caravans[vj]["depot_id"]) == dep:
+			second = true
+	if second:
+		return {"node": "tw_r276_x96", "way": [Vector3(98.2, 2.8, 271.5), Vector3(100.3, 2.8, 266.5), Vector3(100.3, 2.8, 246.0)]}
+	return {"node": "tw_r276_x96", "way": [Vector3(94.4, 2.8, 270.5), Vector3(91.8, 2.8, 264.0), Vector3(91.8, 2.8, 222.0)]}
+
+
+## a caravan sets out: in from its port to its lane, or (having been turned about) out of its lane to its port
+func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> void:
+	var lane: Dictionary = _caravan_lane(vi)
+	var way: Array = lane["way"] as Array
+	var port_nav: String = str((places[str(cv["port_id"])] as Dictionary)["nav_id"])
+	var pts: Array[Vector3] = []
+	var road_n: int = 0
+	if inbound:
+		for nid: String in find_nav_route(port_nav, str(lane["node"]), true):
+			pts.append((nav_nodes[nid] as Dictionary)["pos"] as Vector3)
+		road_n = pts.size()
+		for p_w: Variant in way:
+			pts.append(p_w as Vector3)
+	else:
+		for wi: int in range(way.size() - 1, -1, -1):
+			pts.append(way[wi] as Vector3)
+		road_n = pts.size()
+		for nid2: String in find_nav_route(str(lane["node"]), port_nav, true):
+			pts.append((nav_nodes[nid2] as Dictionary)["pos"] as Vector3)
+	var tot: float = _set_way(cv, pts)
+	var cum: PackedFloat32Array = cv["path_cum"]
+	# the stretch of the way that is road, where it keeps its lane: not in its own lane at the depot
+	if inbound:
+		cv["lane_from_m"] = -VEH_EDGE_M
+		cv["lane_to_m"] = float(cum[maxi(0, road_n - 1)])
+	else:
+		cv["lane_from_m"] = float(cum[mini(road_n, cum.size() - 1)])
+		cv["lane_to_m"] = tot + VEH_EDGE_M
+	cv["tail_first"] = not inbound
+	cv["arrive_span"] = maxf(0.5, tot / CARAVAN_M_PER_MIN)
+	_caravan_set_out(cv, now_min)
+	if inbound:
+		var parked: Array = []
+		for wk: int in range(3):
+			parked.append(_caravan_wagon_pose(cv, tot - float(wk) * WAGON_GAP_M))
+		cv["park_poses"] = parked
+
+
+func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
+	cv["travel_start_min"] = start_min
+	cv["travel_end_min"] = start_min + float(cv.get("arrive_span", 1.0))
+	cv["arrive_min"] = float(cv["travel_end_min"])
+	var tot: float = maxf(0.1, float(cv["path_total_m"]))
+	# (its lead wagon starts its train's length along the way, so it is at the way's end that much before the time)
+	cv["park_t"] = start_min + maxf(0.0, tot - minf(2.0 * WAGON_GAP_M, tot * 0.45)) / (tot / float(cv.get("arrive_span", 1.0)))
+
+
+## a wagon of a caravan `d` metres along the caravan's way: in its lane on the road, on the way itself at the depot
+func _caravan_wagon_pose(cv: Dictionary, d: float) -> Dictionary:
+	var tot: float = maxf(0.1, float(cv["path_total_m"]))
+	var dd: float = clampf(d, 0.0, tot)
+	var smp: Dictionary = _sample_polyline_pose(cv["path_pts"] as Array, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, tot, dd / tot)
+	var p: Vector3 = smp["pos"] as Vector3
+	var yw: float = float(smp["yaw"])
+	var f: float = clampf((dd - float(cv.get("lane_from_m", 0.0))) / VEH_EDGE_M, 0.0, 1.0) * clampf((float(cv.get("lane_to_m", tot)) - dd) / VEH_EDGE_M, 0.0, 1.0)
+	p += Vector3(-cos(yw), 0.0, sin(yw)) * (VEH_LANE_M * smoothstep(0.0, 1.0, f))
+	p.y = _snap_vehicle_ground_y(p)
+	return {"pos": p, "yaw": yw}
+
+
+## two vehicles are in each other's way when their middles are nearer than `sep` and neither stands clear to the side
+## of the other's line (two that pass on a road, or stand in bays side by side, are not)
+static func _veh_conflict(pa: Vector3, ya: float, pb: Vector3, yb: float, sep: float) -> bool:
+	var d := Vector2(pb.x - pa.x, pb.z - pa.z)
+	if d.length_squared() >= sep * sep:
+		return false
+	return minf(absf(d.x * cos(ya) - d.y * sin(ya)), absf(d.x * cos(yb) - d.y * sin(yb))) < VEH_SIDE_M
 
 
 # ===========================================================================
@@ -5274,8 +6543,8 @@ func _sample_polyline_pose(pts: Array, snaps: Array, cum: PackedFloat32Array, to
 
 
 func _snap_vehicle_ground_y(pos: Vector3) -> float:
-	# 1. Priory Forecourt & Mesa Cliff-Vault Freight Apron (`z = 50..103.5`)
-	if pos.x >= -33.2 and pos.x <= 8.0 and pos.z >= 77.5 and pos.z <= 103.5:
+	# 1. Priory Forecourt, Mesa Cliff-Vault Freight Apron & East Forecourt Print Shop Apron (`z = 50..103.5`)
+	if pos.x >= -33.2 and pos.x <= 32.0 and pos.z >= 77.5 and pos.z <= 103.5:
 		return 4.52
 	if pos.x > -28.0 and pos.x < -12.0 and pos.z < 78.0:
 		return 4.52
@@ -5301,47 +6570,50 @@ func _sample_vehicle_road_pitch(pos: Vector3, yaw_r: float) -> float:
 
 
 func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
-	if pid == "sw_mesa_cliff_vault":
-		var col_v: int = slot_idx % 2
-		var row_v: int = int(slot_idx / 2)
-		var pv := Vector3(-20.6 if col_v == 0 else -13.2, 4.52, 84.5 + float(row_v) * 6.8)
-		pv.y = _snap_vehicle_ground_y(pv)
-		return {"pos": pv, "yaw": PI}
-	elif pid == "sw_customs_warehouse":
-		var pc := Vector3(90.0, 2.8, 284.5 + float(slot_idx) * 7.0)
-		pc.y = _snap_vehicle_ground_y(pc)
-		return {"pos": pc, "yaw": 0.0}
+	var p: Vector3
+	var yaw: float = 0.0
+	if pid == DOCK:
+		# the freight apron: two columns either side of an aisle, facing the dock (the caravan's lane is west of them)
+		if slot_idx < 5:
+			p = Vector3(-22.0 if slot_idx % 2 == 0 else -12.4, 4.52, 86.0 + float(int(slot_idx / 2)) * 6.5)
+		else:
+			p = Vector3(-22.0, 4.52, 86.0 + float(slot_idx - 2) * 6.5)
+		yaw = PI
 	elif pid == "sw_caravanserai":
-		var ps := Vector3(85.0, 2.8, 218.5 + float(slot_idx) * 7.0)
-		ps.y = _snap_vehicle_ground_y(ps)
-		return {"pos": ps, "yaw": 0.0}
-	elif pid == "sw_town_granary":
-		var pt := Vector3(-95.2, 2.8, 284.5 + float(slot_idx) * 7.0)
-		pt.y = _snap_vehicle_ground_y(pt)
-		return {"pos": pt, "yaw": 0.0}
-	elif pid == "sw_east_granary":
-		var pe := Vector3(174.0 + float(slot_idx) * 7.0, 2.0, 276.0)
-		pe.y = _snap_vehicle_ground_y(pe)
-		return {"pos": pe, "yaw": PI * 0.5}
+		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
+		p = Vector3(92.6, 2.8, 209.0 - float(slot_idx) * 7.0)
+	elif pid == "sw_serai_cart_yard":
+		if slot_idx < 12:
+			# East Ring outer shoulder abreast of the Caravanserai, clear of caravans (x = 91.8 and x = 100.3, z >= 246)
+			p = Vector3(100.5, 2.8, 239.0 - float(slot_idx) * 5.6)
+			yaw = PI
+		elif slot_idx < 20:
+			# East Ring outer shoulder south of East Gate Blvd (`5.0 m` east of Customs caravan x=97.2)
+			p = Vector3(102.2, 2.8, 283.0 + float(slot_idx - 12) * 5.8)
+			yaw = 0.0
+		else:
+			# East Ring inner shoulder corner just south of East Gate Blvd (`z = 284.5`, north of sw_haveli_se)
+			p = Vector3(91.6, 2.8, 284.5)
+			yaw = 0.0
+	elif pid == "sw_almanac_print_shop":
+		# East Forecourt Print Shop Apron bays clear of East Stair (x <= 9.7), print shop south wall (z = 82.4), and stepwell (x >= 33.4)
+		p = Vector3(13.5 + float(slot_idx % 2) * 8.4, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.6)
+		yaw = PI
 	elif pid == "sw_south_wayfarer_inn":
-		var hx_s: float = SkywatchTerrainFlora.highway_center_x(358.0)
-		var pk := Vector3(hx_s - 6.4, 2.2, 350.5 + float(slot_idx) * 7.0)
-		pk.y = _snap_vehicle_ground_y(pk)
-		return {"pos": pk, "yaw": 0.0}
+		var z_i: float = 354.0 + float(slot_idx) * 7.0
+		p = Vector3(SkywatchTerrainFlora.highway_center_x(z_i) - 5.0, 2.2, z_i)
 	elif pid == "sw_nw_cedar_camp":
-		var pnw := Vector3(-69.5, 2.45, 136.5 + float(slot_idx) * 7.0)
-		pnw.y = _snap_vehicle_ground_y(pnw)
-		return {"pos": pnw, "yaw": 0.0}
-	elif pid == "sw_optics_smithy":
-		var pop := Vector3(2.8, 2.8, 182.0 + float(slot_idx) * 6.8)
-		pop.y = _snap_vehicle_ground_y(pop)
-		return {"pos": pop, "yaw": 0.0}
-	var nav_id_f: String = str((places.get(pid, {}) as Dictionary).get("nav_id", ""))
-	var road_id: String = _nearest_nav_node((nav_nodes[nav_id_f] as Dictionary)["pos"] as Vector3, true) if nav_nodes.has(nav_id_f) else "tw_m_234"
-	var road_p: Vector3 = (nav_nodes.get(road_id, {"pos": Vector3(0.0, 2.8, 234.0)}) as Dictionary)["pos"] as Vector3
-	var pg := Vector3(road_p.x + 2.2, road_p.y, road_p.z + float(slot_idx) * 6.8)
-	pg.y = _snap_vehicle_ground_y(pg)
-	return {"pos": pg, "yaw": 0.0}
+		p = Vector3(-67.4, 2.45, 150.5 - float(slot_idx) * 7.0)     # (southward from the gate: the gate tower stands north)
+	elif pid == "sw_town_windmill":
+		# outside the west wall, on the west side of the mill road that comes down from the north-west corner
+		var z_w: float = 175.0 - float(slot_idx) * 6.8      # (the mill itself stands across the road's last metres)
+		p = Vector3(_mill_road_x(z_w) - 4.4, 2.5, z_w)
+	else:
+		var g: Dictionary = _generic_bay_frame(pid)
+		p = (g["road_p"] as Vector3) + (g["perp"] as Vector3) * 4.4 + (g["dir"] as Vector3) * (float(slot_idx) * 6.8)
+		yaw = atan2((g["dir"] as Vector3).x, (g["dir"] as Vector3).z)
+	p.y = _snap_vehicle_ground_y(p)
+	return {"pos": p, "yaw": yaw}
 
 
 func _evaluate_all_poses(motion_min: float) -> void:
@@ -5372,7 +6644,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var side_v := Vector3(cos(yw) * lane_off, 0.0, -sin(yw) * lane_off)
 			c["pos"] = (smp["pos"] as Vector3) + side_v
 			c["yaw"] = yw
-			c["moving"] = true
+			c["moving"] = motion_min >= t0 - 1e-4          # (not yet set off: standing where the walk begins)
 			c["hidden"] = false
 			outdoor_cnt += 1
 		else:
@@ -5480,107 +6752,117 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				ca["conv_listener"] = not a_speaks
 				cb["conv_listener"] = a_speaks
 
+	# two porters with a crate. First the mate walks to the crate's rear end while the lead stands by it and the crate
+	# stays on the ground; then the two lift it; then they walk, the mate the crate's length behind the lead (the front
+	# end) and facing the way they go; where they stop it is set down between them.
+	for th_v: Variant in team_hauls:
+		var th: Dictionary = th_v
+		var la: Dictionary = citizens[int(th["lead"])]
+		var ma: Dictionary = citizens[int(th["mate"])]
+		if str(la["place_id"]) != str(ma["place_id"]):
+			th["carried"] = false
+			continue
+		if not bool(th["synced"]) and (la["path_pts"] as Array).size() >= 1 and float(la["travel_start_min"]) >= float(th["t_start"]) - 1e-4:
+			# the mate goes the lead's way, at the lead's times
+			for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m", "travel_start_min", "travel_end_min", "task_end_min"]:
+				ma[key] = la[key]
+			th["synced"] = true
+		var tp: Dictionary = _team_pose(th)
+		var lp_t: Vector3 = la["pos"]
+		var rear: Vector3 = lp_t - (tp["fwd"] as Vector3) * ((float(tp["len"]) + TEAM_STAND_OFF) * 2.0)
+		var hands_on_at: float = float(th["depart"]) - TEAM_LIFT_MIN
+		ma["hidden"] = bool(la["hidden"])
+		if motion_min < hands_on_at:
+			var from_g: Vector3 = th["gather_from"]
+			var u_g: float = clampf((motion_min - float(th["t_start"])) / maxf(1e-4, hands_on_at - float(th["t_start"])), 0.0, 1.0)
+			var to_g: Vector3 = rear - from_g
+			ma["pos"] = from_g.lerp(rear, u_g)
+			ma["yaw"] = atan2(to_g.x, to_g.z) if (u_g < 1.0 and to_g.length() > 0.2) else float(la["yaw"])
+			ma["moving"] = u_g < 1.0 and to_g.length() > 0.2
+			th["carried"] = false
+		else:
+			ma["pos"] = rear
+			ma["yaw"] = float(la["yaw"])
+			ma["moving"] = bool(la["moving"])
+			# up it comes while they stand with their hands on it; it is carried while they walk; set down where they stop
+			th["carried"] = bool(la["moving"]) or motion_min < float(th["depart"]) + 0.02
+
 	metrics["active_outdoor"] = outdoor_cnt
 
-	# 1. Assign multi-bay depot slots for parked carts & right-hand road lanes for moving carts
-	var depot_bay_counts: Dictionary = {}
+	# 1. A cart is on its way (in its lane on the road, on the way itself into and out of its bay), or in its bay
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
 		var ct0: float = float(ct["travel_start_min"])
-		var ct1: float = float(ct["travel_end_min"])
+		var ct1: float = float(ct.get("arrive_min", ct["travel_end_min"]))
 		var cpts: Array = ct["path_pts"] as Array
 		if motion_min < ct1 and cpts.size() >= 2 and ct1 > ct0 + 1e-4:
+			var ctot: float = maxf(0.1, float(ct["path_total_m"]))
 			var cu: float = clampf((motion_min - ct0) / (ct1 - ct0), 0.0, 1.0)
-			var csmp: Dictionary = _sample_polyline_pose(cpts, ct["path_snaps"] as Array, ct["path_cum"] as PackedFloat32Array, float(ct["path_total_m"]), cu)
+			var csmp: Dictionary = _sample_polyline_pose(cpts, ct["path_snaps"] as Array, ct["path_cum"] as PackedFloat32Array, ctot, cu)
 			var raw_p: Vector3 = csmp["pos"] as Vector3
 			var cyw: float = float(csmp["yaw"])
-			var right_v := Vector3(-cos(cyw), 0.0, sin(cyw))
-			var lane_m: float = 1.35
-			if raw_p.x < -5.0 and raw_p.z < 101.0:
-				var going_south: bool = cos(cyw) > 0.25
-				if going_south:
-					var t_out: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
-					raw_p.x = lerpf(raw_p.x + right_v.x * lane_m, -13.2, t_out)
-					lane_m = 0.0
-				else:
-					var t_in: float = clampf((101.0 - raw_p.z) / 14.0, 0.0, 1.0)
-					lane_m = lerpf(1.35, 0.0, t_in)
-			var use_cp: Vector3 = raw_p + right_v * lane_m
+			var d_al: float = cu * ctot
+			var lane_f: float = smoothstep(0.0, 1.0, clampf(minf(d_al, ctot - d_al) / VEH_EDGE_M, 0.0, 1.0))
+			if raw_p.x < -5.0 and raw_p.z < 103.0:
+				lane_f = 0.0                       # (on the freight apron the way is the aisle itself)
+			var use_cp: Vector3 = raw_p + Vector3(-cos(cyw), 0.0, sin(cyw)) * (VEH_LANE_M * lane_f)
 			use_cp.y = _snap_vehicle_ground_y(use_cp)
 			ct["pos"] = use_cp
 			ct["yaw"] = cyw
-			ct["moving"] = true
-			ct["progress_rem"] = (1.0 - cu) * float(ct["path_total_m"])
+			ct["moving"] = motion_min >= ct0 - 1e-4    # (not yet set off: standing in its bay, where the way begins)
+			ct["progress_rem"] = (1.0 - cu) * ctot
 		else:
-			var d_pid: String = str(ct.get("place_id", ct.get("dst_id", "sw_caravanserai")))
-			var bay_i: int = int(depot_bay_counts.get(d_pid, 0))
-			depot_bay_counts[d_pid] = bay_i + 1
-			var slot_d: Dictionary = _depot_dock_slot(d_pid, bay_i)
+			var d_pid: String = str(ct.get("bay_pid", ct.get("place_id", ct.get("dst_id", "sw_caravanserai"))))
+			if not places.has(d_pid):
+				d_pid = "sw_caravanserai"
+			var slot_d: Dictionary = _depot_dock_slot(d_pid, _cart_bay(ct, d_pid))
 			ct["pos"] = slot_d["pos"] as Vector3
-			ct["yaw"] = float(slot_d["yaw"])
+			ct["yaw"] = float(ct.get("park_yaw", slot_d["yaw"]))
 			ct["moving"] = false
 			ct["progress_rem"] = 0.0
 
-	# 2. Sample curve-following 3-wagon poses for moving caravans & dedicated unobstructed convoy lanes when trading
+	# 2. A caravan's wagons follow one another along its way; come to its lane's end they stand where they stopped,
+	#    and are turned about there, the last first, to leave the way they came
 	for vi: int in range(caravans.size()):
 		var cv: Dictionary = caravans[vi]
 		if not bool(cv["visible"]):
 			cv["wagon_poses"] = []
 			continue
 		var vt0: float = float(cv["travel_start_min"])
-		var vt1: float = float(cv["travel_end_min"])
+		var vt1: float = float(cv.get("arrive_min", cv["travel_end_min"]))
 		var vpts: Array = cv["path_pts"] as Array
 		var w_poses: Array = []
 		if motion_min < vt1 and vpts.size() >= 2 and vt1 > vt0 + 1e-4:
 			var vtot: float = maxf(0.1, float(cv["path_total_m"]))
-			var vu: float = clampf((motion_min - vt0) / (vt1 - vt0), 0.0, 1.0)
-			var min_lead: float = minf(16.8, vtot * 0.45)
-			var lead_d: float = lerpf(min_lead, vtot, vu)
+			var min_lead: float = minf(2.0 * WAGON_GAP_M, vtot * 0.45)
+			# the lead wagon starts its train's length along the way (the wagons behind it are on the road from the
+			# first) and keeps the caravan's own pace from there
+			var lead_d: float = minf(vtot, min_lead + (vtot / (vt1 - vt0)) * (motion_min - vt0))
+			var tail_first: bool = bool(cv.get("tail_first", false))
 			for wk: int in range(3):
-				var uw: float = clampf((lead_d - float(wk) * 8.4) / vtot, 0.0, 1.0)
-				var wsmp: Dictionary = _sample_polyline_pose(vpts, cv["path_snaps"] as Array, cv["path_cum"] as PackedFloat32Array, vtot, uw)
-				var wp_v: Vector3 = wsmp["pos"] as Vector3
-				var wyw: float = float(wsmp["yaw"])
-				var w_right := Vector3(-cos(wyw), 0.0, sin(wyw))
-				if wp_v.x < -5.0 and wp_v.z < 101.0:
-					var t_cv: float = clampf((101.0 - wp_v.z) / 15.0, 0.0, 1.0)
-					wp_v.x = lerpf(wp_v.x + w_right.x * 1.35, -27.2, t_cv)
-				else:
-					wp_v += w_right * 1.35
-				wp_v.y = _snap_vehicle_ground_y(wp_v)
-				w_poses.append({"pos": wp_v, "yaw": wyw})
-			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
-			cv["yaw"] = float((w_poses[0] as Dictionary)["yaw"])
-			cv["moving"] = true
-		else:
-			var dep_s: String = str(cv["depot_id"])
-			var hx_kr: float = SkywatchTerrainFlora.highway_center_x(358.0)
-			var park_yaw: float = 0.0
-			for wk2: int in range(3):
-				var park_p: Vector3
-				if dep_s == "sw_mesa_cliff_vault":
-					park_p = Vector3(-27.2, 4.52, 84.5 + float(wk2) * 7.8)
-					park_yaw = PI
-				elif dep_s == "sw_customs_warehouse":
-					park_p = Vector3(97.2, 2.8, 286.0 + float(wk2) * 8.2)
-					park_yaw = 0.0
-				elif dep_s == "sw_south_wayfarer_inn":
-					park_p = Vector3(hx_kr + 6.4, 2.2, 349.5 + float(wk2) * 8.2)
-					park_yaw = 0.0
-				else:
-					var x_lane: float = 99.6 if (vi == 2 or vi == 4) else 92.4
-					var z_base: float = 246.5 if (vi == 3 or vi == 4) else 218.5
-					park_p = Vector3(x_lane, 2.8, z_base + float(wk2) * 8.2)
-					park_yaw = 0.0
-				park_p.y = _snap_vehicle_ground_y(park_p)
-				w_poses.append({"pos": park_p, "yaw": park_yaw})
-			cv["pos"] = (w_poses[0] as Dictionary)["pos"] as Vector3
-			cv["yaw"] = park_yaw
+				w_poses.append(_caravan_wagon_pose(cv, lead_d - float((2 - wk) if tail_first else wk) * WAGON_GAP_M))
+			cv["moving"] = lead_d < vtot - 0.05          # (come to its way's end, it stands until it is parked)
+		elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
+			var pt: float = float(cv.get("park_t", vt1))
+			var parked: Array = cv["park_poses"] as Array
+			for wk2: int in range(parked.size()):
+				var pp: Dictionary = parked[wk2] as Dictionary
+				var ts: float = pt + CARAVAN_TURN_WAIT_MIN + float(parked.size() - 1 - wk2) * CARAVAN_TURN_EACH_MIN
+				var tu: float = smoothstep(0.0, 1.0, clampf((motion_min - ts) / CARAVAN_TURN_MIN, 0.0, 1.0))
+				w_poses.append({"pos": pp["pos"] as Vector3, "yaw": float(pp["yaw"]) + PI * tu})
 			cv["moving"] = false
+		else:
+			w_poses = cv.get("wagon_poses", []) as Array
+			cv["moving"] = false
+		if not w_poses.is_empty():
+			var lead_i: int = (w_poses.size() - 1) if (bool(cv.get("tail_first", false)) and motion_min < vt1) else 0
+			cv["pos"] = (w_poses[lead_i] as Dictionary)["pos"] as Vector3
+			cv["yaw"] = float((w_poses[lead_i] as Dictionary)["yaw"])
 		cv["wagon_poses"] = w_poses
 
 	# 3. Enforce strict longitudinal headway & lateral clearance (`>= 6.0 m`) across all carts & caravan wagons
 	_resolve_vehicle_headway()
+	_evaluate_visitor_poses(motion_min)
 
 
 func _resolve_vehicle_headway() -> void:
@@ -5669,7 +6951,7 @@ func _resolve_vehicle_headway() -> void:
 						continue
 					var dv2 := Vector2(pb.x - pa.x, pb.z - pa.z)
 					var d_xz: float = dv2.length()
-					if d_xz < sep_req:
+					if _veh_conflict(pa, float(ua["yaw"]), pb, yb, sep_req):
 						var ya: float = float(ua["yaw"])
 						var fwd_a := Vector3(sin(ya), 0.0, cos(ya))
 						var lat_off: float = absf(dv2.x * (-fwd_b2.y) + dv2.y * fwd_b2.x)
@@ -5750,7 +7032,7 @@ func _is_vehicle_slot_clear(cand: Vector3, b_idx: int, units: Array[Dictionary],
 		var pa: Vector3 = ua["pos"] as Vector3
 		if absf(cand.y - pa.y) > 3.4:
 			continue
-		if Vector2(cand.x - pa.x, cand.z - pa.z).length_squared() < sep_req * sep_req:
+		if _veh_conflict(pa, float(ua["yaw"]), cand, float(ub["yaw"]), sep_req):
 			return false
 	return true
 
@@ -5984,6 +7266,11 @@ func _spawn_draft_beast_instance(parent: Node3D, species_s: String, rec_meta: Di
 			break
 	for mi_b: Node in inst.find_children("*", "MeshInstance3D", true, false):
 		var gmi_b := mi_b as MeshInstance3D
+		# a beast in the shafts wears its harness, not a pack: the model's pack saddles and panniers (all of them at once,
+		# the donkey three sets) hung on a beast already pulling its cart's load
+		if str(gmi_b.name).begins_with("Slot_Tack_"):
+			gmi_b.visible = false
+			continue
 		gmi_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		gmi_b.visibility_range_end = 115.0
 		gmi_b.visibility_range_end_margin = 10.0
@@ -6101,6 +7388,62 @@ func _get_split_vehicle_proto_meshes(piece_key: String, variant_i: int, rig_spec
 	return built
 
 
+## a vehicle's bed: of its body's level faces (facing up or down), the height that has the most area, leaving out the
+## top of any cover or canopy and anything near the ground; the load's seat is that floor's middle (area-weighted), a
+## little above it. null when the body has no such floor.
+static var _cargo_seat_cache: Dictionary = {}
+
+
+static func _cargo_seat(body_list: Array) -> Variant:
+	if body_list.is_empty():
+		return null
+	var key: String = str((body_list[0] as Resource).get_instance_id()) + ":" + str(body_list.size())
+	if _cargo_seat_cache.has(key):
+		return _cargo_seat_cache[key]
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := Vector3(-1e9, -1e9, -1e9)
+	for m_v: Variant in body_list:
+		var ab: AABB = (m_v as Mesh).get_aabb()
+		lo = lo.min(ab.position)
+		hi = hi.max(ab.end)
+	var bins: Dictionary = {}        # height bin -> [area, sum x*area, sum z*area]
+	for m_v2: Variant in body_list:
+		var am := m_v2 as ArrayMesh
+		if am == null:
+			continue
+		for si: int in range(am.get_surface_count()):
+			var arr: Array = am.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var n_tri: int = (ix.size() if not ix.is_empty() else vs.size()) / 3
+			for t: int in range(n_tri):
+				var a: Vector3 = vs[ix[t * 3]] if not ix.is_empty() else vs[t * 3]
+				var b: Vector3 = vs[ix[t * 3 + 1]] if not ix.is_empty() else vs[t * 3 + 1]
+				var c: Vector3 = vs[ix[t * 3 + 2]] if not ix.is_empty() else vs[t * 3 + 2]
+				var nrm: Vector3 = (b - a).cross(c - a)
+				var area: float = nrm.length() * 0.5
+				if area < 1e-5 or absf(nrm.normalized().y) < 0.9:
+					continue
+				var cen: Vector3 = (a + b + c) / 3.0
+				if cen.y > hi.y - 0.2 or cen.y < lo.y + 0.3:
+					continue
+				var k: int = int(roundf(cen.y / 0.03))
+				var e: Array = bins.get(k, [0.0, 0.0, 0.0])
+				bins[k] = [float(e[0]) + area, float(e[1]) + cen.x * area, float(e[2]) + cen.z * area]
+	var best_k: int = 0
+	var best_a: float = 0.0
+	for k2: int in bins:
+		if float((bins[k2] as Array)[0]) > best_a:
+			best_a = float((bins[k2] as Array)[0])
+			best_k = k2
+	var out: Variant = null
+	if best_a >= 0.25:
+		var e2: Array = bins[best_k]
+		out = Vector3(float(e2[1]) / best_a, float(best_k) * 0.03 + 0.02, float(e2[2]) / best_a)
+	_cargo_seat_cache[key] = out
+	return out
+
+
 func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: String, variant_i: int, rec_meta: Dictionary, override_beast: String = "") -> Node3D:
 	var holder := Node3D.new()
 	holder.name = node_name
@@ -6163,7 +7506,11 @@ func _spawn_vehicle_proto_node(parent: Node3D, node_name: String, piece_key: Str
 
 	var cargo_mount := Node3D.new()
 	cargo_mount.name = "CargoPropMount"
-	cargo_mount.position = rig_spec.get("cargo_pos", Vector3(0.0, 0.85, -0.35)) as Vector3
+	# the load rides on the vehicle's own bed (the largest level floor of its body, under any cover), found from the mesh;
+	# the spec's hand-set point was off the bed on some (on the yak's back ahead of a supply cart)
+	var seat_v: Variant = _cargo_seat(body_list)
+	cargo_mount.position = (seat_v as Vector3) if seat_v is Vector3 else (rig_spec.get("cargo_pos", Vector3(0.0, 0.85, -0.35)) as Vector3)
+	holder.set_meta("cargo_seat", cargo_mount.position)
 	cargo_mount.visible = false
 	chassis.add_child(cargo_mount)
 
@@ -6273,6 +7620,11 @@ func _build_embodiment_multimeshes() -> void:
 		ct["proto_key"] = str(ps[0])
 		ct["proto_var"] = int(ps[1])
 		ct["proto_label"] = str(ps[2])
+		if str(ps[0]) == "hl_rep_hand_cart":
+			# a cart pulled by a person carries what that person can pull, less the cart: a strong puller's load is
+			# heavier than a weak one's (the beasts' carts keep the cart's own limit)
+			ct["puller_strength"] = drover_strength(ki)
+			ct["cap_kg"] = maxf(60.0, KInventory.pull_cap_kg(drover_strength(ki), CART_ROLLING) - HANDCART_TARE_KG)
 		var c_rec: Dictionary = {
 			"id": str(ct["id"]),
 			"name": "%s (%s)" % [str(ct["name"]), str(ps[2])],
@@ -6332,6 +7684,11 @@ func _build_embodiment_multimeshes() -> void:
 		_caravan_wagon_nodes.append(unit_nodes)
 
 	_spawn_caravaneer_actors()
+
+
+## how strong the drover of cart `ki` is (the hand carts are pulled by theirs): 22 to 43, by the cart
+static func drover_strength(ki: int) -> float:
+	return 22.0 + float(posmod(ki * 7 + 3, 22))
 
 
 func _make_caravaneer_actor_entry(
@@ -6714,6 +8071,12 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			npc_e["yaw"] = float(c["yaw"])
 			npc_e["moving"] = bool(c["moving"])
 			npc_e["idle_clip"] = _clip_for_citizen_activity(c)
+			# a carrier of a crate walks as one carrying a heavy load, hands on the crate's handholds
+			if str(c.get("team_role", "")) != "":
+				npc_e["move_clip"] = "walk_carry"
+			elif npc_e.has("move_clip"):
+				npc_e.erase("move_clip")
+			_team_hands(c, npc_e)
 			if cit_changed or refresh_dlg:
 				var hk_s: String = str(c.get("hero_kind", ""))
 				npc_e["talk_name"] = str(c["name"])
@@ -6743,8 +8106,12 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 					npc_e["last_hold_sig"] = hold_sig
 					(fig_obj as Object).call("hold", want_hold)
 
+	_update_team_crates(viewer_pos, dt)
+	var up0: int = Time.get_ticks_usec()
 	if sim_crowd != null and sim_crowd.has_method("step_external_pool"):
 		sim_crowd.call("step_external_pool", dt, viewer_pos, _slot_to_citizen)
+	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - up0), 0.1)
+	var uv0: int = Time.get_ticks_usec()
 
 	var walk_phase_base: float = Time.get_ticks_msec() * 0.009
 	var unembodied_out: int = 0
@@ -6780,7 +8147,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				cyaw_c = float((cn.get_meta("wheeled") as Dictionary).get("yaw", cyaw_c))
 				fwd_c = Vector3(sin(cyaw_c), 0.0, cos(cyaw_c))
 				right_c = Vector3(-cos(cyaw_c), 0.0, sin(cyaw_c))
-			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), CART_CAP_M3, CART_CAP_KG)) if str(ct["good"]) != "" else 16.0
+			var c_max_u: float = maxf(4.0, _cart_max_units_for_good(str(ct["good"]), float(ct.get("cap_m3", CART_CAP_M3)), float(ct.get("cap_kg", CART_CAP_KG)))) if str(ct["good"]) != "" else 16.0
 			_sync_vehicle_cargo_prop(cn, str(ct["good"]), float(ct["qty"]), c_max_u)
 		var d_pos: Vector3
 		if is_hand:
@@ -6795,6 +8162,12 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			var d_move: String = "pull_handcart" if is_hand else "walk"
 			if _step_caravaneer_actor(caravaneer_actors[ki], d_pos, d_yaw, is_mv, d_idle, viewer_pos, dt, d_move):
 				rigged_caravaneer_vis += 1
+			if is_hand:
+				# between the shafts both hands are on them: what the puller carries is put away until the cart stands
+				var pe: Dictionary = caravaneer_actors[ki]
+				if pe.get("fig") is KCharFigure and bool(pe.get("hands_free", false)) != is_mv:
+					pe["hands_free"] = is_mv
+					(pe["fig"] as KCharFigure).hold({} if is_mv else (pe.get("hold_spec", {}) as Dictionary))
 		elif cmm != null and cw_i < cmm.instance_count:
 			var dbob: float = absf(sin(walk_phase_base + float(ki) * 1.1)) * 0.055 if is_mv else 0.0
 			var loaded: bool = float(ct["qty"]) > 0.1
@@ -6854,7 +8227,18 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			if use_rigged_caravaneers:
 				var esc_idx: int = carts.size() + vi * 3 + wagon_k
 				var esc_idle: String = ["talk_open", "ual_talk", "idle_5"][wagon_k % 3]
-				if _step_caravaneer_actor(caravaneer_actors[esc_idx], escort_p, wyaw, is_cv_mv, esc_idle, viewer_pos, dt):
+				var in_town: Dictionary = visitors[vi * 3 + wagon_k] if visitors.size() > vi * 3 + wagon_k else {}
+				if not in_town.is_empty() and bool(in_town["in_town"]):
+					# gone into town while the caravan stays: drawn where it is (not at all while it sleeps or is indoors)
+					if bool(in_town["hidden"]):
+						var act_t := (caravaneer_actors[esc_idx] as Dictionary).get("actor", null) as Node3D
+						if act_t != null:
+							act_t.visible = false
+					else:
+						var t_idle: String = "ual_talk" if bool(in_town["has_look"]) else ("drink" if str(in_town["task"]) == "tavern" else "idle_5")
+						if _step_caravaneer_actor(caravaneer_actors[esc_idx], in_town["pos"] as Vector3, float(in_town["yaw"]), bool(in_town["moving"]), t_idle, viewer_pos, dt):
+							rigged_caravaneer_vis += 1
+				elif _step_caravaneer_actor(caravaneer_actors[esc_idx], escort_p, wyaw, is_cv_mv, esc_idle, viewer_pos, dt):
 					rigged_caravaneer_vis += 1
 			elif cmm != null and cw_i < cmm.instance_count:
 				var ebob: float = absf(sin(walk_phase_base + float(vi * 5 + wagon_k))) * 0.055 if is_cv_mv else 0.0
@@ -6884,6 +8268,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 	if cmm != null:
 		cmm.visible_instance_count = 0 if use_rigged_caravaneers else cw_i
 		carts_mmi.visible = not use_rigged_caravaneers
+	metrics["us_vehicles"] = lerpf(float(metrics.get("us_vehicles", 0.0)), float(Time.get_ticks_usec() - uv0), 0.1)
 	metrics["embodied_caravaneers"] = rigged_caravaneer_vis
 	metrics["embodied_rigged"] = rigged_cnt
 
@@ -6966,6 +8351,34 @@ func _reassign_rigged_pool(npcs_arr: Array, viewer_pos: Vector3) -> void:
 			if act_unused != null:
 				act_unused.visible = false
 
+	# a crate is carried by two: with every figure already held by someone near, a carrier close to the viewer takes
+	# the figure of whoever is drawn farthest off, so that a crate is never seen with one end in the air
+	for th_v: Variant in team_hauls:
+		for key: String in ["lead", "mate"]:
+			var tci: int = int((th_v as Dictionary)[key])
+			if tci < 3 or _citizen_to_slot.has(tci) or bool(citizens[tci]["hidden"]) or str(citizens[tci]["people"]) == "sasquatch":
+				continue
+			var td: float = (citizens[tci]["pos"] as Vector3).distance_to(viewer_pos)
+			if td > 62.0:
+				continue
+			var far_slot: int = -1
+			var far_d: float = td + 4.0
+			for sk2_v: Variant in _slot_to_citizen.keys():
+				var s3: int = int(sk2_v)
+				var c3i: int = int(_slot_to_citizen[s3])
+				if s3 < 3 or s3 >= npcs_arr.size() or bool((npcs_arr[s3] as Dictionary).get("talking", false)):
+					continue
+				if str((npcs_arr[s3] as Dictionary).get("people", "jimjam")) == "sasquatch" or str(citizens[c3i].get("team_role", "")) != "":
+					continue
+				var d3: float = (citizens[c3i]["pos"] as Vector3).distance_to(viewer_pos)
+				if d3 > far_d:
+					far_d = d3
+					far_slot = s3
+			if far_slot >= 0:
+				_citizen_to_slot.erase(int(_slot_to_citizen[far_slot]))
+				_slot_to_citizen[far_slot] = tci
+				_citizen_to_slot[tci] = far_slot
+
 
 static func _clip_for_citizen_activity(c: Dictionary) -> String:
 	var hk: String = str(c.get("hero_kind", ""))
@@ -7004,6 +8417,9 @@ static func _clip_for_citizen_activity(c: Dictionary) -> String:
 		"WORK":
 			var r: String = str(c["role"])
 			if r.contains("Porter"):
+				# waiting with the others: some sit, some stand and talk
+				if str(c.get("porter_state", "")) == "rest":
+					return ["sit_crosslegged", "ual_talk", "sit_floor", "talk_open", "idle_5"][int(c["idx"]) % 5]
 				return "give" if sd % 2 == 0 else "take"
 			elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper") or r.contains("Astronomer") or r.contains("Observer"):
 				return "hold_astrolabe_sight" if sd % 2 == 0 else "write"
@@ -7192,7 +8608,15 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 		str(c["tool_name"]).replace("_", " "),
 		int(round(float(c["tool_wear"]) * 100.0)),
 	]
-	return [line1, line2]
+	# and the news, if this one has heard any worth telling
+	var news_line: String = get_citizen_news_line(int(c["idx"])) if act != "SLEEP" else ""
+	var said: Array = [line1, line2]
+	if unrest != null and _unrest_stage_i >= 1 and act != "SLEEP":
+		var why: String = str(unrest.grievance().get("label", "hard days"))
+		said.append(["", "There's grumbling, and I'll not say it is wrong: %s.", "We stood before the Priory to be heard: %s.", "Hands are down till it is answered: %s.", "It has gone past asking: %s."][_unrest_stage_i] % why)
+	if news_line != "":
+		said.append(news_line)
+	return said
 
 
 static func _disposition_label(disp_score: float) -> String:
@@ -7207,6 +8631,975 @@ static func _disposition_label(disp_score: float) -> String:
 	elif disp_score >= -50.0:
 		return "Wary"
 	return "Hostile"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# News (KNews, krator/news.gd). A caravan comes in with what had happened at home by the day it set out; its people
+# tell it to whoever they fall in with and hear the town's news back; townsfolk in company pass it on, a little less
+# of it left at each mouth; what is written (a decree, the Historians' dispatches) is posted at the depot and read
+# whole; the heliograph brings the urgent word a day after it happened, thin, days before the caravan with the story.
+# The town's own events (a caravan in, the subsidy come or late, a staple short, a kept sky, a wedding) go the same
+# rounds, and leave with the caravans: `news.abroad` is what each of the caravans' homes knows of Skywatch, and when.
+# Nothing here touches goods or money. Holders: "c:<citizen idx>", "cv:<caravan id>", "notice:<place id>", "helio:<source id>".
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _news_ready() -> bool:
+	if not news_enabled:
+		return false
+	if news == null:
+		news = KNews.new()
+		if not news.load_data():
+			news_enabled = false
+			return false
+	return true
+
+
+func _news_src(cv: Dictionary) -> Dictionary:
+	return news.sources.get(str(cv["convoy_kind"]), {}) if news != null else {}
+
+
+## a holder's name, as a citizen would say it
+func _news_label(holder: String) -> String:
+	if holder.begins_with("cv:"):
+		for cv_v: Variant in caravans:
+			if "cv:" + str((cv_v as Dictionary)["id"]) == holder:
+				return str(_news_src(cv_v as Dictionary).get("teller", "a caravaneer"))
+		return "a caravaneer"
+	if holder.begins_with("c:"):
+		var ci: int = int(holder.substr(2))
+		return str(citizens[ci]["name"]) if ci >= 0 and ci < citizens.size() else "someone"
+	if holder.begins_with("notice:"):
+		var pid: String = holder.substr(7)
+		return "the notice at %s" % (str((places[pid] as Dictionary)["name"]) if places.has(pid) else "the gate")
+	if holder.begins_with("helio:"):
+		return "the heliograph"
+	if holder == "player":
+		return "the stranger"
+	return ""
+
+
+func _news_count(key: String, n: int) -> void:
+	if n != 0:
+		metrics[key] = int(metrics.get(key, 0)) + n
+
+
+## a local event, and those who saw it (they have it whole, and their households with them)
+func _news_event(kind: String, vals: Dictionary, id: String, witnesses: Array) -> String:
+	if not _news_ready():
+		return ""
+	var nid: String = news.local(kind, vals, sim_minute, id)
+	if nid == "":
+		return ""
+	_news_count("news_local_events", 1)
+	for w_v: Variant in witnesses:
+		var wi: int = int(w_v)
+		if wi < 0 or wi >= citizens.size():
+			continue
+		news.learn("c:%d" % wi, nid, sim_minute)
+		var hid: String = str(citizens[wi]["home_id"])
+		if places.has(hid):
+			for r_v: Variant in ((places[hid] as Dictionary).get("residents", []) as Array):
+				news.learn("c:%d" % int(r_v), nid, sim_minute, "c:%d" % wi, 1, KNews.RETELL_FID)
+	return nid
+
+
+## who is at a place (or works there) and awake
+func _news_people_of(pid: String) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if str(c["act"]) != "SLEEP" and ((str(c["place_id"]) == pid and sim_minute >= float(c["travel_end_min"])) or str(c["work_id"]) == pid):
+			out.append(int(c["idx"]))
+	return out
+
+
+## a caravan's dealings at its depot: it and a few of those there tell each other the news
+func _news_at_depot(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var holder: String = "cv:" + str(cv["id"])
+	var there: Array = _news_people_of(str(cv["depot_id"]))
+	for j: int in range(mini(3, there.size())):
+		var ci: int = int(there[(j + int(floorf(now_min / 60.0))) % there.size()])
+		_news_count("news_from_caravans", news.tell(holder, "c:%d" % ci, now_min, 1).size())
+		_news_count("news_to_caravans", news.tell("c:%d" % ci, holder, now_min, 1).size())
+
+
+## a caravan is in: it has what happened at home up to the day it set out, the written part of it goes up at the
+## depot, and that it is in is itself the day's talk
+func _news_caravan_in(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return
+	var day_n: int = int(floorf(now_min / 1440.0))
+	var holder: String = "cv:" + str(cv["id"])
+	var set_out: int = day_n - int(src.get("days", 3))
+	var got: Array = news.load_carrier(holder, str(src["id"]), int(cv.get("news_day", set_out - 12)) + 1, set_out, now_min, int(src.get("cap", 3)))
+	for rel_v: Variant in (src.get("relays", []) as Array):
+		got.append_array(news.load_carrier(holder, str(rel_v), set_out - 10, set_out - 2, now_min, 1))
+	cv["news_day"] = set_out
+	_news_count("news_brought", got.size())
+	var depot: String = str(cv["depot_id"])
+	if bool(src.get("notice", false)):
+		for id_v: Variant in got:
+			if bool((news.items[str(id_v)] as Dictionary)["official"]):
+				news.learn("notice:" + depot, str(id_v), now_min, holder, 1, 1.0)
+				_news_count("news_posted", 1)
+	var seen: Array = _news_people_of(depot)
+	var depot_name: String = (str((places[depot] as Dictionary)["name"]) if places.has(depot) else depot).split(" — ")[0]
+	_news_event("arrival", {"name": str(cv["name"]), "where_name": depot_name, "where": depot, "topic": "in:" + str(cv["id"])}, "l:in:%s:%d" % [str(cv["id"]), day_n], seen)
+	if str(cv["convoy_kind"]) == "royal_subsidy":
+		_news_flags["subsidy_day"] = day_n
+		_news_event("subsidy", {"where": depot}, "l:subsidy:%d" % day_n, seen)
+	_news_at_depot(cv, now_min)
+
+
+## a caravan is off: what it heard of the town goes home with it, and is known there when it gets there
+func _news_caravan_out(cv: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return
+	_news_count("news_carried_out", news.carry_out("cv:" + str(cv["id"]), str(src["id"]), now_min + float(src.get("days", 3)) * 1440.0))
+
+
+## one of a caravan's people and a citizen have a word: two things each way
+func _news_visitor_chat(v: Dictionary, c: Dictionary, now_min: float) -> void:
+	if not _news_ready():
+		return
+	var holder: String = "cv:" + str((caravans[int(v["vi"])] as Dictionary)["id"])
+	var ch: String = "c:%d" % int(c["idx"])
+	_news_count("news_from_caravans", news.tell(holder, ch, now_min, 2).size())
+	_news_count("news_to_caravans", news.tell(ch, holder, now_min, 2).size())
+
+
+## every ten minutes: those in company pass on what they know, in passing talk (a thing is told on its chance: weighty
+## news most times, small talk seldom). At leisure, at table or at a counter one falls into talk every twenty minutes
+## or so; at work once an hour. A notice is read by a few of those who stand by it.
+func _tick_news(bucket: int, now_min: float) -> void:
+	if not _news_ready() or news.items.is_empty():
+		return
+	var by_place: Dictionary = {}
+	for c: Dictionary in citizens:
+		if str(c["act"]) == "SLEEP" or now_min < float(c["travel_end_min"]):
+			continue
+		var pid: String = str(c["place_id"])
+		if not by_place.has(pid):
+			by_place[pid] = []
+		(by_place[pid] as Array).append(int(c["idx"]))
+	var told: int = 0
+	var read: int = 0
+	for pid2: String in by_place:
+		var here: Array = by_place[pid2]
+		var nh: String = "notice:" + pid2
+		if news.known.has(nh):
+			for j: int in range(mini(4, here.size())):
+				read += news.tell(nh, "c:%d" % int(here[(bucket + j) % here.size()]), now_min, 1, 1.0).size()
+		if here.size() < 2:
+			continue
+		var talkers: Array = []
+		for ci_v: Variant in here:
+			var act: String = str(citizens[int(ci_v)]["act"])
+			if (bucket + int(ci_v)) % (2 if act in ["SOCIALIZE", "RELAX", "EAT", "DRINK", "BUY"] else 6) == 0:
+				talkers.append(int(ci_v))
+		var n: int = talkers.size()
+		if n < 2:
+			continue
+		var off: int = (bucket + int(KNews.h32(pid2) % 97)) % n
+		for j2: int in range(0, n - 1, 2):
+			told += news.exchange("c:%d" % int(talkers[(off + j2) % n]), "c:%d" % int(talkers[(off + j2 + 1) % n]), now_min, 1, bucket)
+	_news_count("news_tellings", told)
+	_news_count("news_read", read)
+
+
+## once a day: old news is forgotten; the heliograph's urgent word; the town's own events
+func _tick_news_daily(day_n: int, now_min: float) -> void:
+	if not _news_ready():
+		return
+	news.tidy(now_min)
+	# the heliograph: the urgent word from a source on a signal line, a day after it happened and little of it
+	for key: String in news.sources:
+		var src: Dictionary = news.sources[key]
+		if not bool(src.get("helio", false)):
+			continue
+		for r_v: Variant in news.from_abroad(str(src["id"]), day_n - 1):
+			if not bool((r_v as Dictionary)["urgent"]):
+				continue
+			var hid: String = news.add(r_v as Dictionary)
+			var hh: String = "helio:" + str(src["id"])
+			news.learn(hh, hid, now_min, "", 0, 0.62)
+			for c: Dictionary in citizens:
+				if str(c["role"]).contains("Heliograph"):
+					_news_count("news_by_heliograph", news.tell(hh, "c:%d" % int(c["idx"]), now_min, 2, 1.0).size())
+	# the stores: a staple short or going cheap, by its price (which is its stock against what the town is used to)
+	var at_market: Array = []
+	for c2: Dictionary in citizens:
+		if places.has(str(c2["work_id"])) and not ((places[str(c2["work_id"])] as Dictionary).get("shop", []) as Array).is_empty():
+			at_market.append(int(c2["idx"]))
+	for g2: String in NEWS_STAPLES:
+		var pf: float = price_factor(g2)
+		var kind: String = "shortage" if pf >= PRICE_SHORT else ("glut" if pf <= PRICE_GLUT else "")
+		if kind != "" and int(_news_flags.get(kind + g2, -99)) < day_n - 3:
+			_news_flags[kind + g2] = day_n
+			_news_event(kind, {"good": g2.replace("_", " "), "data": {"good": g2, "dir": 1 if kind == "shortage" else -1}, "topic": "stores:" + g2}, "l:%s:%s:%d" % [kind, g2, day_n], at_market)
+	# the subsidy: late by three days and more, the town says so
+	if not _news_flags.has("subsidy_day"):
+		_news_flags["subsidy_day"] = day_n
+	else:
+		var late: int = day_n - int(_news_flags["subsidy_day"])
+		if late >= 3 and late % 2 == 1:
+			_news_event("subsidy_late", {"n": late}, "l:sublate:%d" % day_n, at_market)
+	# the sky: a night the almanac named, kept by the Priory
+	var occ: Dictionary = detect_special_astrological_occasion(float(day_n), 22.5)
+	if not occ.is_empty() and int(_news_flags.get("sky" + str(occ.get("id", "")), -99)) < day_n - 2:
+		_news_flags["sky" + str(occ.get("id", ""))] = day_n
+		var watchers: Array = []
+		for c3: Dictionary in citizens:
+			var role3: String = str(c3["role"])
+			if role3.contains("Astronomer") or role3.contains("Watcher") or role3.contains("Observer") or role3.contains("Heliograph") or role3.contains("Sight-Keeper"):
+				watchers.append(int(c3["idx"]))
+		_news_event("sky", {"title": str(occ.get("title", "the night"))}, "l:sky:%s:%d" % [str(occ.get("id", "")), day_n], watchers)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# News moves trade. Three things, none of which makes or loses a measure or a coin (every landing, sale and payment is
+# booked as before; only how much and for how much changes):
+#  1. A price for every good that moves with the town's stock of it: against what the town has lately been used to
+#     holding (a slow average), half the stock is about 1.4 times the price and double is about 0.7. Citizens pay it at
+#     the stalls, a caravan's people pay it there too, and a good far enough off its usual price is itself news
+#     (short, or going cheap), which leaves with the caravans.
+#  2. A caravan trades by what it knows of its own home's market (it carries that news in: dear at home, it takes more
+#     of it from here and brings less; cheap at home, the other way) and by what its home has heard of this town's
+#     stores (a shortage heard there brings more on the caravans from there, for some days after the news got there,
+#     which is days after it happened: relief comes late, and keeps coming a while after it is needed).
+#  3. Knowing is worth money: a caravan pays over the usual price for what is dear at its home only to a seller who
+#     has heard that it is (the caravan's own people tell it in the town; a stallkeeper who has not heard sells as ever).
+# ---------------------------------------------------------------------------------------------------------------------
+
+## once an hour: the town's stock of each good against its slow average, and the price that makes
+func _tick_prices(hrs: float) -> void:
+	var hold: Dictionary = get_total_city_holdings()
+	var k: float = clampf(hrs / PRICE_MEMORY_H, 0.0, 1.0)
+	for g: String in ALL_GOODS:
+		var h: float = float(hold.get(g, 0.0))
+		if not _price_ref.has(g):
+			_price_ref[g] = h
+			_price_fac[g] = 1.0
+			continue
+		var ref: float = float(_price_ref[g]) + (h - float(_price_ref[g])) * k
+		_price_ref[g] = ref
+		_price_fac[g] = clampf(sqrt(ref / maxf(h, maxf(0.08 * ref, 0.5))), PRICE_MIN, PRICE_MAX) if ref >= 2.0 else 1.0
+
+
+## what a good costs here now, as a multiple of its usual price
+func price_factor(good: String) -> float:
+	return float(_price_fac.get(good, 1.0))
+
+
+## does anyone who sells at one of these places know this piece of news
+func _news_seller_knows(place_list: Array, news_id: String) -> bool:
+	for c: Dictionary in citizens:
+		if place_list.has(str(c["work_id"])) and news.knows("c:%d" % int(c["idx"]), news_id):
+			return true
+	for pid_v: Variant in place_list:
+		if news.knows("notice:" + str(pid_v), news_id):
+			return true
+	return false
+
+
+## what the news does to a caravan's trade in a good. `role` "in": the caravan lands it here; "out": it takes it
+## away. `sellers`: the places it deals at (for what their people have heard). -> {qty, price}: multiples of how much
+## it would bring or take and of the usual price, and `why`: the news that did it
+func _trade_bias(cv: Dictionary, good: String, role: String, sellers: Array = []) -> Dictionary:
+	var out: Dictionary = {"qty": 1.0, "price": 1.0, "why": []}
+	if news == null or not news_trade_enabled:
+		return out
+	var src: Dictionary = _news_src(cv)
+	if src.is_empty():
+		return out
+	var q: float = 1.0
+	var p: float = 1.0
+	var holder: String = "cv:" + str(cv["id"])
+	# what the caravan knows of its home's market
+	for id: String in news.what(holder):
+		var r: Dictionary = news.items.get(id, {})
+		var d: Dictionary = r.get("data", {})
+		if r.is_empty() or str(r["source"]) == "local" or str(d.get("good", "")) != good:
+			continue
+		var dir: float = float(d.get("dir", 0.0))
+		var f: float = news.fresh(id, sim_minute)
+		if role == "out":
+			q *= 1.0 + 0.45 * dir * f
+			if dir < 0.0:
+				p *= 1.0 + 0.15 * dir * f
+			elif _news_seller_knows(sellers, id):
+				p *= 1.0 + 0.25 * dir * f
+		else:
+			q *= 1.0 - 0.35 * dir * f
+			p *= 1.0 + 0.25 * dir * f
+		(out["why"] as Array).append(id)
+	# what its home has heard of this town's stores
+	for k_v: Variant in news.known_abroad(str(src["id"]), sim_minute):
+		var k: Dictionary = k_v
+		var rec: Dictionary = k["rec"]
+		var kind: String = str(rec["kind"])
+		if not (kind in ["shortage", "glut"]) or str((rec.get("data", {}) as Dictionary).get("good", "")) != good:
+			continue
+		var f2: float = clampf(1.0 - (sim_minute - float(k["arrive"])) / (NEWS_ACTS_DAYS * 1440.0), 0.0, 1.0) * float(k["fid"])
+		if f2 <= 0.0:
+			continue
+		var short: bool = kind == "shortage"
+		if role == "in":
+			q *= 1.0 + (0.6 if short else -0.4) * f2
+		else:
+			q *= 1.0 + (-0.5 if short else 0.4) * f2
+		(out["why"] as Array).append(str(k["id"]))
+	out["qty"] = clampf(q, 0.3, 2.2)
+	out["price"] = clampf(p, 0.7, 1.6)
+	return out
+
+
+## the goods the news could be moving a caravan's trade in (those its own news and its home's news of this town name)
+func _trade_goods(cv: Dictionary) -> Array:
+	var out: Array = []
+	if news == null:
+		return out
+	for id: String in news.what("cv:" + str(cv["id"])):
+		var g: String = str(((news.items.get(id, {}) as Dictionary).get("data", {}) as Dictionary).get("good", ""))
+		if g != "" and not out.has(g):
+			out.append(g)
+	for id2: String in (news.abroad.get(str(_news_src(cv).get("id", "")), {}) as Dictionary):
+		var rec: Dictionary = ((news.abroad[str(_news_src(cv)["id"])] as Dictionary)[id2] as Dictionary)["rec"]
+		var g2: String = str((rec.get("data", {}) as Dictionary).get("good", ""))
+		if g2 != "" and not out.has(g2):
+			out.append(g2)
+	return out
+
+
+## how much of a good a caravan lands or takes, for the usual measure of it (and the count kept of what the news did)
+func _tq(cv: Dictionary, good: String, role: String) -> float:
+	var b: float = float(_trade_bias(cv, good, role)["qty"])
+	if b > 1.02:
+		_news_count("news_trades_more", 1)
+	elif b < 0.98:
+		_news_count("news_trades_less", 1)
+	return b
+
+
+## the price a caravan pays or asks for a good, as a multiple of the usual (it deals at its depot)
+func _tp(cv: Dictionary, good: String, role: String) -> float:
+	var b: float = float(_trade_bias(cv, good, role, [str(cv["depot_id"])])["price"])
+	if absf(b - 1.0) > 0.01:
+		_news_count("news_prices_moved", 1)
+	return b
+
+
+## what the news is doing to trade now, for a panel or a test: a row for each caravan and good it has moved
+func get_trade_report() -> Dictionary:
+	var rows: Array = []
+	if news != null:
+		for cv: Dictionary in caravans:
+			for g: String in _trade_goods(cv):
+				for role: String in ["in", "out"]:
+					if not (((CARAVAN_TRADE.get(str(cv["convoy_kind"]), {}) as Dictionary).get(role, []) as Array).has(g)):
+						continue
+					var b: Dictionary = _trade_bias(cv, g, role, [str(cv["depot_id"])])
+					if absf(float(b["qty"]) - 1.0) > 0.01 or absf(float(b["price"]) - 1.0) > 0.01:
+						var why: Array = []
+						for id_v: Variant in (b["why"] as Array):
+							var rec: Dictionary = news.items.get(str(id_v), {})
+							if rec.is_empty():
+								for sk: String in news.abroad:
+									if (news.abroad[sk] as Dictionary).has(str(id_v)):
+										rec = ((news.abroad[sk] as Dictionary)[str(id_v)] as Dictionary)["rec"]
+							why.append(str(rec.get("text", id_v)))
+						rows.append({"caravan": str(cv["id"]), "good": g, "role": role, "qty": float(b["qty"]), "price": float(b["price"]), "why": why})
+	var prices: Dictionary = {}
+	for g2: String in _price_fac:
+		if absf(float(_price_fac[g2]) - 1.0) > 0.02:
+			prices[g2] = float(_price_fac[g2])
+	return {"rows": rows, "prices": prices}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Unrest (KUnrest, krator/unrest.gd; core/simulation/PLAN-POLITICS.md section 1). The town's temper is how far up the
+# bowl it sits. What presses on it here: a staple short (by its price), empty bowls, wages the treasury could not pay,
+# the Raja's subsidy late, the town's ill regard for the Raja (by the news it has heard: his hard decrees), and hard
+# days (the town's mean happiness). The Priory pushes back in proportion, the stronger for the town's good regard.
+# What a stage is here: grumble is said aloud (a citizen asked says the grievance, and it is news); at demand some of
+# the town stand before the Priory in the hour before supper; at strike some hands are down, and it is a crisis the Priory answers a day
+# on, by the grievance: a dole from its treasury (coin moved to the working hands, none made), or with an empty
+# treasury its guards, which ends it sooner and rankles after. Treason opens only to the player's push
+# (unrest_player_push). Every stage, crisis and answer is news, and leaves with the caravans: the world's sense of
+# Skywatch's strength falls with it.
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _tick_unrest(hrs: float, hour_i: int) -> void:
+	if not unrest_enabled:
+		return
+	if unrest == null:
+		unrest = KUnrest.new()
+		unrest.pushback = UNREST_PUSHBACK
+		unrest.auto_answer = false
+	# a staple short
+	for g: String in NEWS_STAPLES:
+		var pf: float = price_factor(g)
+		unrest.press("short:" + g, (pf - 1.15) if pf >= 1.2 else 0.0, "no %s to be had" % g.replace("_", " "), "relief", "world", "skywatch")
+	# empty bowls
+	var hungry: int = 0
+	for c: Dictionary in citizens:
+		if float((c["needs"] as Dictionary)["eat"]) >= 78.0:
+			hungry += 1
+	var hungry_share: float = float(hungry) / float(maxi(1, citizens.size()))
+	unrest.press("hunger", hungry_share * 3.0 if hungry_share > 0.04 else 0.0, "empty bowls", "relief", "world", "skywatch")
+	# wages unpaid, the subsidy late
+	var unpaid: float = float(metrics.get("wages_unpaid_share", 0.0))
+	unrest.press("unpaid", 0.8 * unpaid if unpaid > 0.05 else 0.0, "wages unpaid", "pay", "world", "raja")
+	var late: int = int(floorf(sim_minute / 1440.0)) - int(_news_flags.get("subsidy_day", int(floorf(sim_minute / 1440.0))))
+	unrest.press("subsidy_late", minf(0.4, 0.1 * float(late - 2)) if late >= 3 else 0.0, "the Raja's subsidy late", "pay", "world", "raja")
+	# the town's regard for the Raja, by what it has heard of him (reckoned four times a day)
+	if news != null and hour_i % 6 == 0:
+		var holders: Array = []
+		for ci: int in range(citizens.size()):
+			holders.append("c:%d" % ci)
+		_unrest_tone = news.standing(holders, "raja", sim_minute)
+	unrest.press("decrees", 1.2 * (-_unrest_tone - 0.05) if _unrest_tone < -0.05 else 0.0, "the Raja's hard decrees", "crackdown", "world", "raja")
+	_unrest_player_from_talk(hour_i)
+	unrest.goodwill = clampf(maxf(_unrest_tone, 0.0) * 1.0, 0.0, 0.5) + _unrest_calm
+	# hard days
+	var mean_h: float = float(metrics.get("mean_happiness", 60.0))
+	unrest.press("mood", 0.8 * (50.0 - mean_h) / 50.0 if mean_h < 50.0 else 0.0, "hard days", "relief", "world", "skywatch")
+	unrest.step(hrs * 60.0, sim_minute)
+	_unrest_stage_i = unrest.stage_index()
+	_unrest_events(hour_i)
+	metrics["unrest_level"] = unrest.level()
+	metrics["unrest_stage_i"] = _unrest_stage_i
+
+
+## who sees a turn in the town's temper: those at the forecourt, and one in nine of the rest
+func _unrest_witnesses(hour_i: int) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if str(c["act"]) != "SLEEP" and (str(c["place_id"]) == UNREST_PLAZA or posmod(int(c["idx"]) + hour_i, 9) == 0):
+			out.append(int(c["idx"]))
+	return out
+
+
+func _unrest_events(hour_i: int) -> void:
+	for e_v: Variant in unrest.take_events():
+		var e: Dictionary = e_v
+		var g: Dictionary = e.get("grievance", {})
+		var label: String = str(g.get("label", "hard days"))
+		match str(e["kind"]):
+			"stage":
+				_news_count("unrest_stage_changes", 1)
+				var to: String = str(e["to"])
+				if to == "calm":
+					_news_event("unrest_calm", {}, "l:unrest:calm:%d" % hour_i, _unrest_witnesses(hour_i))
+				elif bool(e["up"]) and to in ["grumble", "demand", "strike"]:
+					_news_event("unrest_" + to, {"grievance": label}, "l:unrest:%s:%d" % [to, hour_i], _unrest_witnesses(hour_i))
+			"crisis":
+				_news_count("unrest_crises", 1)
+				_news_event("crisis", {"grievance": label}, "l:crisis:%d" % hour_i, _unrest_witnesses(hour_i))
+			"answer_due":
+				_unrest_answer(e, hour_i)
+			"tipped":
+				metrics["unrest_tipped"] = 1
+
+
+## the Priory answers a standing crisis: by the grievance, and by what its treasury can bear
+func _unrest_answer(e: Dictionary, hour_i: int) -> void:
+	var measure: String = str(e.get("measure", "crackdown"))
+	var paid: float = 0.0
+	if measure in ["relief", "pay"]:
+		# a dole from the treasury into every working hand: coin moved, none made
+		var hands: Array = []
+		for c: Dictionary in citizens:
+			if not bool(c["dependant"]):
+				hands.append(c)
+		var each: float = minf(UNREST_DOLE_T, float(money["treasury_talents"]) * 0.3 / float(maxi(1, hands.size())))
+		if each >= 0.1:
+			for c2: Dictionary in hands:
+				c2["wallet_talents"] = float(c2.get("wallet_talents", 0.0)) + each
+			paid = each * float(hands.size())
+			money["treasury_talents"] = float(money["treasury_talents"]) - paid
+		else:
+			measure = "crackdown"            # an empty treasury has only its guards
+	unrest.relieve(measure, sim_minute)
+	_unrest_stage_i = unrest.stage_index()
+	_news_count("unrest_answers", 1)
+	if measure == "crackdown":
+		_news_count("unrest_crackdowns", 1)
+		_news_event("crackdown", {}, "l:crackdown:%d" % hour_i, _unrest_witnesses(hour_i))
+	else:
+		metrics["unrest_dole_talents"] = float(metrics.get("unrest_dole_talents", 0.0)) + paid
+		_news_event("relief", {"n": int(roundf(paid))}, "l:relief:%d" % hour_i, _unrest_witnesses(hour_i))
+
+
+## the player's push on the town's temper (a deed of theirs, named): the only way past strike. -> how much it took
+func unrest_player_push(amount: float, label: String, remedy: String = "crackdown") -> float:
+	if unrest == null:
+		_tick_unrest(0.0, int(floorf(sim_minute / 60.0)))
+	if unrest == null:
+		return 0.0
+	var got: float = unrest.push(amount, label, "player", remedy, "player")
+	_unrest_stage_i = unrest.stage_index()
+	return got
+
+
+## the player takes away part of the Priory's push back (0..1: the relief robbed, the guard bribed)
+func unrest_player_hinder(share: float) -> void:
+	if unrest == null:
+		_tick_unrest(0.0, int(floorf(sim_minute / 60.0)))
+	if unrest != null:
+		_unrest_hinder_set = clampf(share, 0.0, 1.0)
+		unrest.hindered = maxf(unrest.hindered, _unrest_hinder_set)
+
+
+## the town's temper for a panel or a test
+func get_unrest_report() -> Dictionary:
+	return unrest.report() if unrest != null else {"level": 0.0, "stage": "calm", "grievances": []}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The player's hand on the town's temper, through talk (the talk window asks get_talk_actions / do_talk_action).
+#  - Stir up: the player says the town's grievance aloud to a citizen who will listen (disposition 40 and over). It is a
+#    piece of news from then on: it goes from mouth to mouth like any other, and the player's push on the temper is by
+#    how far it has gone and how new it is. One telling is nothing much; a talkative town does the rest.
+#  - Speak for the Priory: the same, the other way (to one who trusts the player: 50 and over): the further it has
+#    gone, the stronger the Priory's push back.
+#  - Ask them to look away: one of the Priory's own hands (a guard, a sentinel, a steward, a warden) who thinks well
+#    of the player (65 and over) lets things lie for two days: each takes some of the push back away. It spends regard.
+#  - The Priory answers talk with talk: said widely enough against it, it posts a denial at the forecourt, which goes
+#    round like any news; the more have read it, the less the stranger's word presses (it is not unsaid).
+# The talk is about the player, so it is the player's name too: it leaves with the caravans (news.standing_abroad of
+# "player").
+# ---------------------------------------------------------------------------------------------------------------------
+
+## the live piece of the player's talk of a kind that has gone farthest: {id, reach (the share of the town that has it), fresh}
+func _player_talk_reach(kind: String) -> Dictionary:
+	var best: Dictionary = {"id": "", "reach": 0.0, "fresh": 0.0}
+	if news == null:
+		return best
+	for id: String in news.items:
+		if str((news.items[id] as Dictionary)["kind"]) != kind:
+			continue
+		var fr: float = news.fresh(id, sim_minute)
+		if fr <= 0.0:
+			continue
+		var n: int = 0
+		for ci: int in range(citizens.size()):
+			if news.knows("c:%d" % ci, id):
+				n += 1
+		var reach: float = float(n) / float(maxi(1, citizens.size()))
+		if reach * fr >= float(best["reach"]) * float(best["fresh"]):
+			best = {"id": id, "reach": reach, "fresh": fr}
+	return best
+
+
+## the player's push and pull on the temper, by how far their talk has gone (each hour, and at once when they speak)
+func _unrest_player_from_talk(hour_i: int) -> void:
+	if unrest == null:
+		return
+	var st: Dictionary = _player_talk_reach("player_stir")
+	# the Priory's denial, read, takes the force out of the talk (it does not unsay it)
+	var dn: Dictionary = _player_talk_reach("denial")
+	var rate: float = PLAYER_STIR * maxf(0.0, float(st["reach"]) - 0.6 * minf(float(st["reach"]), float(dn["reach"]))) * float(st["fresh"])
+	unrest.press("player:stir", rate if rate > 0.004 else 0.0, "a stranger's talk against the Priory", "crackdown", "player", "player")
+	var cl: Dictionary = _player_talk_reach("player_calm")
+	_unrest_calm = PLAYER_CALM * float(cl["reach"]) * float(cl["fresh"])
+	# those of the Priory's hands who are looking away
+	var looking_away: int = 0
+	for k: Variant in _unrest_favours.keys():
+		if float(_unrest_favours[k]) <= sim_minute:
+			_unrest_favours.erase(k)
+		else:
+			looking_away += 1
+	unrest.hindered = clampf(maxf(_unrest_hinder_set, minf(PLAYER_FAVOUR_MAX, PLAYER_FAVOUR * float(looking_away))), 0.0, 1.0)
+	# the Priory denies what is said against it once it is said widely
+	var sid: String = str(st["id"])
+	if sid != "" and float(st["reach"]) >= PLAYER_DENIED_AT and not _news_flags.has("denied:" + sid):
+		_news_flags["denied:" + sid] = hour_i
+		var did: String = _news_event("denial", {}, "l:denial:" + sid, _unrest_witnesses(hour_i))
+		if did != "":
+			news.learn("notice:" + UNREST_PLAZA, did, sim_minute, "", 0, 1.0)
+			_news_count("player_denials", 1)
+
+
+## the player's talk of a kind as a piece of news: the one going round now, or a new one when that is stale or denied
+func _player_talk_item(kind: String, grievance_label: String) -> String:
+	var n: int = int(_news_flags.get(kind + "_n", 0))
+	var id: String = "p:%s:%d" % [kind, n]
+	if news.items.has(id) and news.fresh(id, sim_minute) < 0.34:
+		n += 1
+		_news_flags[kind + "_n"] = n
+		id = "p:%s:%d" % [kind, n]
+	if not news.items.has(id):
+		news.local(kind, {"grievance": grievance_label}, sim_minute, id)
+		news.learn("player", id, sim_minute)
+	return id
+
+
+static func _is_priory_hand(role: String) -> bool:
+	return role.contains("Guard") or role.contains("Sentinel") or role.contains("Steward") or role.contains("Warden")
+
+
+## what the player can do in talk with this citizen now: Array of {id, label, tip}
+func get_talk_actions(cit_idx: int) -> Array:
+	var out: Array = []
+	if not unrest_enabled or not news_enabled or cit_idx < 0 or cit_idx >= citizens.size():
+		return out
+	out.append({"id": "stir", "label": "Stir up", "tip": "Say the town's grievance aloud. If they will listen, it spreads from them."})
+	if _unrest_stage_i >= 1:
+		out.append({"id": "calm", "label": "Speak for the Priory", "tip": "Ask patience. If they trust you, it spreads from them."})
+	if _is_priory_hand(str(citizens[cit_idx]["role"])):
+		out.append({"id": "favour", "label": "Ask them to look away", "tip": "One of the Priory's own: two days of letting things lie, if they think well of you."})
+	return out
+
+
+## the player does one of them. -> {line: what is said back, ok}
+func do_talk_action(cit_idx: int, id: String) -> Dictionary:
+	if cit_idx < 0 or cit_idx >= citizens.size() or not _news_ready():
+		return {"ok": false, "line": ""}
+	var hour_i: int = int(floorf(sim_minute / 60.0))
+	if unrest == null:
+		_tick_unrest(0.0, hour_i)
+	if unrest == null:
+		return {"ok": false, "line": ""}
+	var c: Dictionary = citizens[cit_idx]
+	var who: String = str(c["name"])
+	var disp: float = float(c.get("disposition", 50.0))
+	var holder: String = "c:%d" % cit_idx
+	match id:
+		"stir":
+			if disp < PLAYER_STIR_DISP:
+				modify_citizen_disposition(cit_idx, -4.0, "stirred_unwelcome")
+				return {"ok": false, "line": "%s looks you over. \"That is no talk for a stranger to bring here.\" (They will have none of it, and think the less of you.)" % who}
+			var why: String = str(unrest.grievance().get("label", "the Priory keeps the best for itself"))
+			if why.begins_with("a stranger"):
+				why = "the Priory keeps the best for itself"
+			var sid: String = _player_talk_item("player_stir", why)
+			var got: int = news.learn(holder, sid, sim_minute, "player", 1, 1.0)
+			_news_count("player_stirs", 1)
+			_unrest_player_from_talk(hour_i)
+			if got == 0:
+				return {"ok": true, "line": "\"So they are all saying,\" says %s. (They had it already.)" % who}
+			return {"ok": true, "line": "\"%s... I had thought it. Now it is said.\" %s will carry it. (It goes from mouth to mouth from here, and the town's temper with it.)" % [(why.left(1).to_upper() + why.substr(1)), who]}
+		"calm":
+			if disp < PLAYER_CALM_DISP:
+				return {"ok": false, "line": "\"And why should I take a stranger's word for the Priory?\" says %s. (They do not trust you enough.)" % who}
+			var cid: String = _player_talk_item("player_calm", "")
+			var got_c: int = news.learn(holder, cid, sim_minute, "player", 1, 1.0)
+			_news_count("player_calms", 1)
+			_unrest_player_from_talk(hour_i)
+			return {"ok": true, "line": ("%s nods slowly. \"I will say as much at home.\" (It goes round from here, and steadies the Priory's hand.)" % who) if got_c > 0 else ("\"I have said so myself,\" says %s." % who)}
+		"favour":
+			if not _is_priory_hand(str(c["role"])):
+				return {"ok": false, "line": ""}
+			if _unrest_favours.has(cit_idx):
+				return {"ok": true, "line": "\"I have said I see nothing,\" says %s. \"Do not ask twice.\"" % who}
+			if disp < PLAYER_FAVOUR_DISP:
+				modify_citizen_disposition(cit_idx, -3.0, "favour_refused")
+				return {"ok": false, "line": "%s stiffens. \"I keep the Priory's peace, not yours.\" (They do not think well enough of you.)" % who}
+			_unrest_favours[cit_idx] = sim_minute + PLAYER_FAVOUR_DAYS * 1440.0
+			modify_citizen_disposition(cit_idx, -6.0, "favour_asked")
+			_news_count("player_favours", 1)
+			_unrest_player_from_talk(hour_i)
+			return {"ok": true, "line": "%s looks the other way. \"Two days. After that I have eyes again.\" (The Priory's push back is the weaker for it: %d %% of it gone.)" % [who, int(roundf(unrest.hindered * 100.0))]}
+	return {"ok": false, "line": ""}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The law in the town (KCrime, krator/crime.gd: the isle demo's crime and punishment; the party's side of it is
+# krator/party/kparty_law.gd). Every store in the town is somebody's, and the player has paid for nothing: taking a
+# measure out of one (E at a store) is theft. What is taken is in the player's bag and still on the town's books (it
+# counts among the town's holdings, as a citizen's shopping does), so the ledger closes whatever comes of it.
+#  - Unseen, nothing comes of it. Seen (a citizen awake and about within LAW_SEE_M on the same floor, looking that
+#    way or right beside): the player's standing with the town falls (KCrime.COST), those who saw think the less of
+#    the player themselves (their disposition, and their kin's after them), and it is news about the player, which
+#    goes round the town and out with the caravans.
+#  - One who saw it, angry (their own regard at LAW_ANGRY_DISP or under) and strong enough, takes it back there and
+#    then. (There is no fighting in this town yet: where the party's law has them attack, here they seize it.)
+#  - Else the alarm: the nearest guard on watch within the law's reach comes to the place. If the player is still
+#    about when he gets there he arrests by the law's odds for how far he came: what was taken goes back and the
+#    player spends the night in the watch-house (Skywatch's own term: a day, three for running; the isle's is a week);
+#    gone, or slipping him, the player is wanted, and a guard on watch who comes near tries again.
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _law_ready() -> bool:
+	if not law_enabled:
+		return false
+	if law == null:
+		law = KCrime.new(20261201, {"jail": {"days": 1.0, "resistDays": 3.0}})
+		player_inv = KInventory.new(LAW_PLAYER_STRENGTH)
+	return true
+
+
+## the store nearest before the player to take from (-1 none): within reach and not behind
+func nearest_storage(viewer: Vector3, fwd: Vector3) -> int:
+	var best: int = -1
+	var best_d: float = LAW_TAKE_M
+	for si: int in range(storage_containers.size()):
+		var e: Dictionary = storage_containers[si]
+		if str(e.get("currency_mode", "")) != "":
+			continue
+		var p: Vector3 = e["pos"]
+		if absf(p.y - viewer.y) > 2.2:
+			continue
+		var to := Vector3(p.x - viewer.x, 0.0, p.z - viewer.z)
+		var d: float = to.length()
+		if d < best_d and (d < 0.9 or to.normalized().dot(Vector3(fwd.x, 0.0, fwd.z).normalized()) > 0.25) and not _law_first_good(e).is_empty():
+			best_d = d
+			best = si
+	return best
+
+
+## what would be taken out of a store: the first good of its own it has a measure of. -> {good, key, pid} or {}
+func _law_first_good(e: Dictionary) -> Dictionary:
+	var pid: String = str(e["place_id"])
+	if not places.has(pid):
+		return {}
+	var key: String = str(e["source_key"])
+	var src: Dictionary = (places[pid] as Dictionary)[key] as Dictionary
+	for g_v: Variant in (e["goods_filter"] as Array):
+		if float(src.get(str(g_v), 0.0)) >= 1.0:
+			return {"good": str(g_v), "key": key, "pid": pid}
+	return {}
+
+
+## what the prompt says of a store: {action, sub}
+func get_take_prompt(st_idx: int) -> Dictionary:
+	if st_idx < 0 or st_idx >= storage_containers.size():
+		return {}
+	var e: Dictionary = storage_containers[st_idx]
+	var g: Dictionary = _law_first_good(e)
+	if g.is_empty():
+		return {}
+	var pname: String = str((places[str(g["pid"])] as Dictionary)["name"]).split(" — ")[0]
+	return {"action": "Take %s" % str(GOOD_LABELS.get(str(g["good"]), str(g["good"]))), "sub": "%s's: taking it is theft" % pname}
+
+
+## those awake and about who have a place in sight: citizen indices
+func _law_witnesses(at: Vector3) -> Array:
+	var out: Array = []
+	for c: Dictionary in citizens:
+		if bool(c["hidden"]) or str(c["act"]) == "SLEEP":
+			continue
+		var p: Vector3 = c["pos"]
+		if absf(p.y - at.y) > 3.5:
+			continue
+		var to := Vector3(at.x - p.x, 0.0, at.z - p.z)
+		var d: float = to.length()
+		if d > LAW_SEE_M:
+			continue
+		var yw: float = float(c["yaw"])
+		if d <= LAW_NEAR_M or to.normalized().dot(Vector3(sin(yw), 0.0, cos(yw))) >= LAW_SEE_COS:
+			out.append(int(c["idx"]))
+	return out
+
+
+static func _law_is_guard(c: Dictionary) -> bool:
+	var role: String = str(c["role"])
+	return role.contains("Guard") or role.contains("Sentinel")
+
+
+## the nearest guard on watch to a place: [citizen index (-1 none), metres]
+func _law_nearest_guard(at: Vector3, within: float) -> Array:
+	var best: int = -1
+	var bd: float = within
+	for c: Dictionary in citizens:
+		if not _law_is_guard(c) or str(c["act"]) != "WORK" or c.has("law_case"):
+			continue
+		var d: float = (c["pos"] as Vector3).distance_to(at)
+		if d < bd:
+			bd = d
+			best = int(c["idx"])
+	return [best, bd]
+
+
+func _law_give_back(lots: Array) -> float:
+	var back: float = 0.0
+	for lot_v: Variant in lots:
+		var lot: Dictionary = lot_v
+		var g: String = str(lot["good"])
+		var have: float = minf(float(player_bag.get(g, 0.0)), float(lot["qty"]))
+		if have <= 0.0:
+			continue
+		player_bag[g] = float(player_bag[g]) - have
+		if float(player_bag[g]) <= 1e-6:
+			player_bag.erase(g)
+		player_inv.remove_bulk(item_of(g), have)
+		var src: Dictionary = (places[str(lot["pid"])] as Dictionary)[str(lot["key"])] as Dictionary
+		src[g] = float(src.get(g, 0.0)) + have
+		back += have
+	return back
+
+
+## the player takes a measure out of a store. -> {ok, line, good, seen, standing}
+func player_take(st_idx: int, viewer: Vector3) -> Dictionary:
+	if not _law_ready() or st_idx < 0 or st_idx >= storage_containers.size():
+		return {"ok": false, "line": ""}
+	if is_player_held():
+		return {"ok": false, "line": "You are held."}
+	var e: Dictionary = storage_containers[st_idx]
+	var g: Dictionary = _law_first_good(e)
+	if g.is_empty():
+		return {"ok": false, "line": "There is nothing in it to take."}
+	var good: String = str(g["good"])
+	var label: String = str(GOOD_LABELS.get(good, good))
+	var src: Dictionary = (places[str(g["pid"])] as Dictionary)[str(g["key"])] as Dictionary
+	src[good] = float(src[good]) - 1.0
+	player_bag[good] = float(player_bag.get(good, 0.0)) + 1.0
+	player_inv.add_bulk(item_of(good), 1.0)
+	var lot: Dictionary = {"good": good, "qty": 1.0, "pid": str(g["pid"]), "key": str(g["key"]), "m": sim_minute}
+	law_stolen.append(lot)
+	_news_count("law_takings", 1)
+	var at: Vector3 = e["pos"]
+	var wits: Array = _law_witnesses(at)
+	var res: Dictionary = law.offence("theft", "player", "skywatch", not wits.is_empty(), sim_minute)
+	var pname: String = str((places[str(g["pid"])] as Dictionary)["name"]).split(" — ")[0]
+	if wits.is_empty():
+		return {"ok": true, "good": good, "seen": false, "standing": float(res["standing"]), "line": "You take a measure of %s. Nobody saw." % label.to_lower()}
+	_news_count("law_seen", 1)
+	# those who saw it think the less of the player themselves, and it is the town's talk
+	var first: Dictionary = citizens[int(wits[0])]
+	for k: int in range(mini(5, wits.size())):
+		modify_citizen_disposition(int(wits[k]), -8.0, "saw_theft")
+	_news_event("player_theft", {"good": label.to_lower(), "where_name": pname, "topic": "player:theft"}, "l:theft:%d" % int(sim_minute * 10.0), wits)
+	var out: Dictionary = {"ok": true, "good": good, "seen": true, "standing": float(res["standing"]), "witnesses": wits.size()}
+	# a guard who saw it himself is on the player there and then
+	for w_v: Variant in wits:
+		var wc: Dictionary = citizens[int(w_v)]
+		if _law_is_guard(wc) and str(wc["act"]) == "WORK":
+			out["line"] = "%s, on watch, saw you take the %s." % [str(wc["name"]), label.to_lower()]
+			_law_try_arrest(wc, law.arrest_odds((wc["pos"] as Vector3).distance_to(viewer)))
+			return out
+	# one who saw it, angry and strong enough, takes it back
+	for w_v2: Variant in wits:
+		var ac: Dictionary = citizens[int(w_v2)]
+		if float(ac.get("disposition", 50.0)) <= LAW_ANGRY_DISP and float((ac["combat"] as Dictionary)["strength"]) >= LAW_PLAYER_STRENGTH * 0.9:
+			_law_give_back([lot])
+			law_stolen.erase(lot)
+			law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+			_news_count("law_seized", 1)
+			out["seized"] = true
+			out["standing"] = law.standing_of("skywatch")
+			out["line"] = "%s takes the %s out of your hands. \"Not here, stranger.\"" % [str(ac["name"]), label.to_lower()]
+			return out
+	# the alarm
+	var gr: Array = _law_nearest_guard(at, float((law.cfg["arrest"] as Dictionary)["reach"]))
+	if int(gr[0]) < 0:
+		out["line"] = "%s saw you take the %s. The town thinks the less of you (%d)." % [str(first["name"]), label.to_lower(), int(roundf(float(res["standing"])))]
+		return out
+	var gc: Dictionary = citizens[int(gr[0])]
+	gc["law_case"] = true
+	_assign_task(gc, {"act": "WORK", "place_id": str(g["pid"]), "dur": 10.0, "errand_kind": "", "errand_good": "", "custom_spot": at + Vector3(0.9, 0.0, 0.9), "exact_spot": true}, sim_minute, false)
+	law_cases.append({"guard": int(gr[0]), "pid": str(g["pid"]), "at": at, "odds": law.arrest_odds(float(gr[1])), "t0": sim_minute})
+	_news_count("law_alarms", 1)
+	out["alarm"] = true
+	out["line"] = "%s shouts for the watch: %s is coming (%d m off). The town thinks the less of you (%d)." % [str(first["name"]), str(gc["name"]), int(float(gr[1])), int(roundf(float(res["standing"])))]
+	return out
+
+
+## a guard is up with the player: the arrest, by the odds for how far he came (one who was wanted has run: the longer term)
+func _law_try_arrest(gc: Dictionary, odds: float) -> bool:
+	var res: Dictionary = law.arrest("player", "theft", sim_minute, odds, law_wanted, "skywatch")
+	gc.erase("law_case")
+	if not bool(res["arrested"]):
+		law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+		law_wanted = true
+		_news_count("law_escapes", 1)
+		law_said.emit("You slip the watch", "%s could not hold you. You are wanted in Skywatch." % str(gc["name"]))
+		return false
+	var back: float = _law_give_back(law_stolen)
+	law_returned = back
+	law_stolen.clear()
+	law_wanted = false
+	var post: String = str(gc["work_id"])
+	player_cell = ((places[post] as Dictionary)["door"] as Vector3) if places.has(post) else (gc["pos"] as Vector3)
+	player_held_until = sim_minute + float(res["days"]) * 1440.0
+	_news_count("law_arrests", 1)
+	_news_event("player_arrest", {"name": str(gc["name"]), "topic": "player:theft"}, "l:arrest:%d" % int(sim_minute * 10.0), [int(gc["idx"])])
+	law_said.emit("Arrested", "%s takes you to the watch-house: %s. %s" % [str(gc["name"]), "a night" if float(res["days"]) <= 1.0 else "%d days, for running" % int(float(res["days"])),
+		("What you took goes back (%d measures)." % int(roundf(back))) if back > 0.0 else ""])
+	return true
+
+
+func is_player_held() -> bool:
+	return sim_minute < player_held_until
+
+
+## each frame (tick_frame): the guards on their way, a guard near one who is wanted, and letting go
+func _law_step(viewer: Vector3) -> void:
+	if law == null:
+		return
+	if player_held_until > 0.0 and sim_minute >= player_held_until:
+		player_held_until = -1.0
+		law.release("player", sim_minute)
+		law_said.emit("Let go", "You are put out of the watch-house.")
+	if is_player_held():
+		return
+	var keep: Array = []
+	for cs_v: Variant in law_cases:
+		var cs: Dictionary = cs_v
+		var gc: Dictionary = citizens[int(cs["guard"])]
+		if sim_minute < float(gc["travel_end_min"]) and sim_minute - float(cs["t0"]) < LAW_COME_MIN:
+			keep.append(cs)
+			continue
+		# he is at the place (or gave up coming): is the player still about?
+		if (gc["pos"] as Vector3).distance_to(viewer) <= LAW_ARREST_M and sim_minute - float(cs["t0"]) < LAW_COME_MIN:
+			_law_try_arrest(gc, float(cs["odds"]))
+		else:
+			gc.erase("law_case")
+			law.add_standing("skywatch", -float(KCrime.COST["escape"]))
+			law_wanted = true
+			_news_count("law_escapes", 1)
+			law_said.emit("Wanted", "%s found the thief gone. You are wanted in Skywatch." % str(gc["name"]))
+	law_cases = keep
+	# wanted: a guard on watch who has the player close by tries
+	if law_wanted and law_cases.is_empty() and sim_minute >= _law_next_look:
+		_law_next_look = sim_minute + 0.5
+		var gr: Array = _law_nearest_guard(viewer, LAW_ARREST_M)
+		if int(gr[0]) >= 0 and not bool(citizens[int(gr[0])]["hidden"]):
+			_law_try_arrest(citizens[int(gr[0])], law.arrest_odds(float(gr[1])))
+
+
+## the law for a panel or a test
+func get_law_report() -> Dictionary:
+	return {"standing": law.standing_of("skywatch") if law != null else 0.0, "bag": player_bag.duplicate(), "held": is_player_held(), "held_until": player_held_until,
+		"wanted": law_wanted, "cases": law_cases.size(), "stolen": law_stolen.size(), "returned": law_returned, "stats": law.stats.duplicate() if law != null else {}}
+
+
+## what a citizen would say if asked for news ("" with none worth telling)
+func get_citizen_news_line(cit_idx: int) -> String:
+	if news == null or cit_idx < 0 or cit_idx >= citizens.size():
+		return ""
+	return news.say("c:%d" % cit_idx, sim_minute, _news_label)
+
+
+## the town's news for a panel or a test: every piece with how far it has gone, the town's regard for each power and
+## its sense of their strength, and what each of the caravans' homes has heard of Skywatch
+func get_news_report() -> Dictionary:
+	var rep: Dictionary = {"items": [], "standing": {}, "abroad": {}, "stats": {}}
+	if news == null:
+		return rep
+	var holders: Array = []
+	for ci: int in range(citizens.size()):
+		holders.append("c:%d" % ci)
+	for id: String in news.items:
+		var r: Dictionary = news.items[id]
+		(rep["items"] as Array).append({"id": id, "kind": str(r["kind"]), "about": str(r["about"]), "source": str(r["source"]), "text": str(r["text"]),
+			"reach": news.reach(id, holders), "fresh": news.fresh(id, sim_minute), "weight": float(r["weight"])})
+	for about: String in NEWS_ABOUT:
+		(rep["standing"] as Dictionary)[about] = {"tone": news.standing(holders, about, sim_minute), "power": news.standing(holders, about, sim_minute, "power")}
+	for key: String in news.sources:
+		var sid: String = str((news.sources[key] as Dictionary)["id"])
+		(rep["abroad"] as Dictionary)[sid] = {"known": news.known_abroad(sid, sim_minute).size(), "on_the_road": (news.abroad.get(sid, {}) as Dictionary).size() - news.known_abroad(sid, sim_minute).size(),
+			"tone": news.standing_abroad(sid, "skywatch", sim_minute), "power": news.standing_abroad(sid, "skywatch", sim_minute, "power")}
+	rep["stats"] = news.stats.duplicate()
+	return rep
 
 
 func get_citizen_status_data(cit_idx: int) -> Dictionary:
@@ -7428,7 +9821,7 @@ func _format_cart_status_data(cart_idx: int) -> Dictionary:
 		"name": str(ct["name"]),
 		"subtitle": "%s · %s" % [str(ct.get("proto_label", "Timber Cart")), str(ct["state"]).to_upper()],
 		"properties": [
-			["Drover", drover_str],
+			["Drover", drover_str if not ct.has("puller_strength") else "%s  ·  strength %d, pulls up to %.0f kg" % [drover_str, int(ct["puller_strength"]), KInventory.pull_cap_kg(float(ct["puller_strength"]), CART_ROLLING)]],
 			["State", "Hauling Cargo" if str(ct["state"]) == "to_dropoff" else ("En Route to Pickup" if str(ct["state"]) == "to_pickup" else "Parked at Depot")],
 			["Origin", src_nm],
 			["Destination", dst_nm],
@@ -7436,8 +9829,8 @@ func _format_cart_status_data(cart_idx: int) -> Dictionary:
 			["Density", "%.0f kg/m³" % float(mv["mean_density_kg_m3"]) if cq > 0.0 else "—"],
 		],
 		"bars": [
-			{"label": "Mass kg", "cur": roundf(float(mv["mass_kg"])), "max": CART_CAP_KG, "color": Color(0.88, 0.70, 0.28)},
-			{"label": "Vol L", "cur": roundf(float(mv["vol_liters"])), "max": CART_CAP_M3 * 1000.0, "color": Color(0.34, 0.76, 0.88)},
+			{"label": "Mass kg", "cur": roundf(float(mv["mass_kg"])), "max": float(ct.get("cap_kg", CART_CAP_KG)), "color": Color(0.88, 0.70, 0.28)},
+			{"label": "Vol L", "cur": roundf(float(mv["vol_liters"])), "max": float(ct.get("cap_m3", CART_CAP_M3)) * 1000.0, "color": Color(0.34, 0.76, 0.88)},
 		],
 	}
 
@@ -7450,7 +9843,7 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 	var cq: float = float(cv["qty"])
 	var mv: Dictionary = SkywatchItemCatalogScript.calc_stock_mass_and_volume({cg: cq})
 	var depot_nm: String = str((places[str(cv["depot_id"])] as Dictionary)["name"]) if places.has(str(cv["depot_id"])) else str(cv["depot_id"])
-	return {
+	var data: Dictionary = {
 		"kind": "object",
 		"sim_caravan_idx": cv_idx,
 		"id": str(cv["id"]),
@@ -7469,6 +9862,21 @@ func _format_caravan_status_data(cv_idx: int) -> Dictionary:
 			{"label": "Vol L", "cur": roundf(float(mv["vol_liters"])), "max": CARAVAN_CAP_M3 * 1000.0, "color": Color(0.88, 0.68, 0.28)},
 		],
 	}
+	# the news it carries, and what that news is doing to its trade
+	if news != null:
+		var props_c: Array = data["properties"]
+		var holder: String = "cv:" + str(cv["id"])
+		var tops: Array = news.top(holder, sim_minute, 2)
+		for t_i: int in range(tops.size()):
+			props_c.append(["News" if t_i == 0 else "Also heard", str((news.items[str(tops[t_i])] as Dictionary)["text"])])
+		for g: String in _trade_goods(cv):
+			for role: String in ["in", "out"]:
+				if not (((CARAVAN_TRADE.get(str(cv["convoy_kind"]), {}) as Dictionary).get(role, []) as Array).has(g)):
+					continue
+				var b: Dictionary = _trade_bias(cv, g, role, [str(cv["depot_id"])])
+				if absf(float(b["qty"]) - 1.0) > 0.03 or absf(float(b["price"]) - 1.0) > 0.03:
+					props_c.append(["Brings" if role == "in" else "Takes", "%s: %d %% of the usual, at %d %% of the usual price" % [str(GOOD_LABELS.get(g, g)), int(roundf(float(b["qty"]) * 100.0)), int(roundf(float(b["price"]) * 100.0))]])
+	return data
 
 
 func _format_moot_slab_status_data(slab_idx: int) -> Dictionary:
@@ -7524,6 +9932,17 @@ func _format_place_status_data(pid: String, _base_pick: Dictionary = {}) -> Dict
 		var qv: float = float(stk_p.get(gk_p, 0.0))
 		if qv >= 1.0 and bars_p.size() < 4:
 			bars_p.append({"label": str(GOOD_LABELS.get(gk_p, gk_p)).split(" ")[-1], "cur": qv, "max": maxf(40.0, qv * 1.4), "color": Color(0.46, 0.78, 0.44)})
+	if pid == UNREST_PLAZA and unrest != null:
+		var why_p: String = str(unrest.grievance().get("label", ""))
+		props_p.append(["The town's temper", "%s (%d of 100)%s" % [unrest.stage().capitalize(), int(roundf(unrest.level() * 100.0)), (": " + why_p) if why_p != "" else ""]])
+	# what it sells that is off the usual price today
+	var off_p: Array = []
+	for w_v: Variant in (pl.get("shop", []) as Array):
+		var pf_w: float = price_factor(str(w_v))
+		if absf(pf_w - 1.0) >= 0.08:
+			off_p.append("%s %d %%" % [str(GOOD_LABELS.get(str(w_v), str(w_v))), int(roundf(pf_w * 100.0))])
+	if not off_p.is_empty():
+		props_p.append(["Prices (of usual)", ", ".join(off_p)])
 	return {
 		"kind": "object",
 		"place_id": pid,

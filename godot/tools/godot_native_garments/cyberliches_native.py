@@ -1,17 +1,14 @@
-"""Godot-Native Wheel Cyberliches Wardrobe Kit (`cyberliches_native.py`).
+"""Godot-Native Wheel Cyberliches 4-Arm *Unleft* Wardrobe Kit (`cyberliches_native.py`).
 
 Builds the complete 100% Godot-native v2 `cyberliches` (`Wheel` `405,886`) cultural kit directly into
 `godot/data/characters/`:
-  - 8 symmetric M+F tiers x 6 slots = 96 rigged 1K PBR + `UV2` beveled garments
-    (`48` `mpfb_male` + `48` `mpfb_female` `whl_{m,f}_*.{glb,gshapes.bin}`)
-  - Isolated culture manifest (`godot/tools/godot_native_garments/out/cyberliches_manifest.json`)
-
-Lore & Design (`LORE.md`, Ruling #53):
-  - Post-human desiccated pre-Cataclysm technocrats of `Wheel` (`405,886`, `120` souls @ `0.15x` metabolic cal-eq),
-    sustained by dorsal life-support manifolds, cryo-biogel cells, porcelain death-masks, and bronze cybernetic
-    replacement upper arms (`"mods": ["mod_arms_cyber_up"]`).
-  - All `torso` pieces are sleeveless or high-pauldroned so `mod_arms_cyber_up` displays cleanly with zero clipping,
-    paired with articulated 5-finger cyber-talon & conduit `gloves`.
+  - **8 symmetric M+F crowd tiers (`Decimal("1.00")` exact sum) + 1 sovereign `0.0`-share hero tier (`hero_arch_director_of_wheel`, strictly last) = 9 tiers x 6 slots = `108` rigged 1K PBR + `UV2` beveled garments**
+    (`54` `mpfb_male` `whl_m_*` + `54` `mpfb_female` `whl_f_*`)
+  - **Intact 4-Arm *Unleft* Rigging**:
+    * People entry equips `"mods": ["mod_arms_cyber_up", "mod_arms_cyber"]` (`4` bronze cybernetic arms: upper replacement pair + lower rib-mounted pair, `KChar.arms == 4`).
+    * Every `torso` piece compiles with `arms=4`, `mods.add_joints(...)`, `ent["arms"] = 4`, sleeveless upper & lower arm clearances, and sculpted lateral 4-arm neural-busbar rib-socket bezels!
+  - **Canonical `Wheel` Visual Identity**:
+    * Smooth white porcelain death-masks (`ceramic.mask.porcelain`), cryo-biogel manifolds (`armor.biogel.vat`), MLI gold/slate voidsuits (`cloth.voidsuit.mlis`), Ancient hex-weave (`armor.ancient.hex_weave`), and un-mirrored pre-Cataclysm English technical block stencils (`MEM-STK 01`, `HV-BUS 405`, `CRYO-SYS 3`, `ORB-TEL 04`, `ISO-DIELEC`, `PHYL-ARC 6`, `SPINDLE-07`, `PRIME-DIR`, `WHEEL-00`).
   - Zero files touched in `core/charactermodels/`.
 
 Run standalone from repo root:
@@ -20,16 +17,19 @@ Run standalone from repo root:
 from __future__ import annotations
 
 from contextlib import contextmanager
+from decimal import Decimal
+import gc
 import json
 import math
 import os
+import struct
 import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -51,12 +51,15 @@ import compiler as _compiler
 from compiler import (
     compile_godot_garment,
     register_palette,
+    srgb_hex_to_lin,
     write_culture_manifest,
 )
+import glbio
+import mods
 from garments import core
 from garments import paint as paint_mod
 from garments.core import Part, J, L, R, set_body, spine_at, first_hit, head_frame
-from garments.paint import P, B, PN, C
+from garments.paint import P, B, PN
 from garments.types.torso import torso_tube, stand_collar, collar_disc, band
 from garments.types.limbs import sleeve, trousers, full_gloves
 from garments.types.footwear import boots
@@ -68,11 +71,11 @@ from garments.types import plate_forge as pf
 BACK_DIR = np.array([0.0, 1.0, 0.0], dtype=np.float64)
 
 # ===========================================================================================================
-# 1. WHEEL CYBERLICHES (`cyberliches`) PALETTE & PATTERN SHEET BINDINGS (`patterns/ancients/*`, `ancient/*`)
+# 1. WHEEL CYBERLICHES (`cyberliches`) PALETTE, PATTERNS & PRE-CATACLYSM ENGLISH TECHNICAL STENCILS
 # ===========================================================================================================
 WHL_PALETTE_HEX: Dict[str, str] = {
-    "whl_porcelain":     "#e8e6df",
-    "whl_porcelain_sh":  "#c4c1b8",
+    "whl_porcelain":     "#eceae3",
+    "whl_porcelain_sh":  "#c8c5bc",
     "whl_void_slate":    "#1c2128",
     "whl_void_deep":     "#111419",
     "whl_hex_graphite":  "#2a313b",
@@ -94,13 +97,87 @@ WHL_PALETTE_HEX: Dict[str, str] = {
 }
 
 WHL_PATTERNS: Dict[str, str] = {
-    "whl_glyph_a":     "ancients/glyph-band",
-    "whl_glyph_b":     "ancients/glyph-band-b",
-    "whl_baroque":     "ancient/baroque-scroll",
-    "whl_hex_grille":  "pylon/hex-grille",
-    "whl_bezel_trim":  "pylon/tombstone-bezel-trim",
+    "whl_glyph_a":    "ancients/glyph-band",
+    "whl_glyph_b":    "ancients/glyph-band-b",
+    "whl_baroque":    "ancient/baroque-scroll",
+    "whl_hex_grille": "pylon/hex-grille",
+    "whl_bezel_trim": "pylon/tombstone-bezel-trim",
 }
 _WHL_MOTIF_CACHE: Dict[str, np.ndarray] = {}
+
+# Pre-Cataclysm English technical block glyphs (permitted for `Wheel` *Unleft* by In-World Script Law §2.5)
+_GLYPH_3X5: Dict[str, Tuple[int, ...]] = {
+    "A": (0b010, 0b101, 0b111, 0b101, 0b101),
+    "B": (0b110, 0b101, 0b110, 0b101, 0b110),
+    "C": (0b011, 0b100, 0b100, 0b100, 0b011),
+    "D": (0b110, 0b101, 0b101, 0b101, 0b110),
+    "E": (0b111, 0b100, 0b110, 0b100, 0b111),
+    "F": (0b111, 0b100, 0b110, 0b100, 0b100),
+    "G": (0b011, 0b100, 0b101, 0b101, 0b011),
+    "H": (0b101, 0b101, 0b111, 0b101, 0b101),
+    "I": (0b111, 0b010, 0b010, 0b010, 0b111),
+    "K": (0b101, 0b101, 0b110, 0b101, 0b101),
+    "L": (0b100, 0b100, 0b100, 0b100, 0b111),
+    "M": (0b101, 0b111, 0b111, 0b101, 0b101),
+    "N": (0b101, 0b111, 0b111, 0b101, 0b101),
+    "O": (0b010, 0b101, 0b101, 0b101, 0b010),
+    "P": (0b110, 0b101, 0b110, 0b100, 0b100),
+    "R": (0b110, 0b101, 0b110, 0b101, 0b101),
+    "S": (0b011, 0b100, 0b010, 0b001, 0b110),
+    "T": (0b111, 0b010, 0b010, 0b010, 0b010),
+    "U": (0b101, 0b101, 0b101, 0b101, 0b010),
+    "V": (0b101, 0b101, 0b101, 0b101, 0b010),
+    "W": (0b101, 0b101, 0b111, 0b111, 0b101),
+    "Y": (0b101, 0b101, 0b010, 0b010, 0b010),
+    "0": (0b111, 0b101, 0b101, 0b101, 0b111),
+    "1": (0b010, 0b110, 0b010, 0b010, 0b111),
+    "2": (0b110, 0b001, 0b010, 0b100, 0b111),
+    "3": (0b110, 0b001, 0b010, 0b001, 0b110),
+    "4": (0b101, 0b101, 0b111, 0b001, 0b001),
+    "5": (0b111, 0b100, 0b110, 0b001, 0b110),
+    "6": (0b011, 0b100, 0b110, 0b101, 0b010),
+    "7": (0b111, 0b001, 0b010, 0b010, 0b010),
+    "8": (0b010, 0b101, 0b010, 0b101, 0b010),
+    "9": (0b111, 0b101, 0b111, 0b001, 0b110),
+    "-": (0b000, 0b000, 0b111, 0b000, 0b000),
+    " ": (0b000, 0b000, 0b000, 0b000, 0b000),
+}
+
+
+def _render_wheel_tech_stencil(sh_h: int, W: int, label: str, u_center: float = 0.50, mirror_u: bool = True) -> np.ndarray:
+    """Render an un-mirrored pre-Cataclysm `Wheel` English technical stencil + registration bars into `(sh_h, W)`."""
+    H_draw = max(20, int(sh_h))
+    im = Image.new("L", (W, H_draw), 0)
+    dr = ImageDraw.Draw(im)
+    bw = max(72, int(W * 0.22))
+    bh = max(14, int(H_draw * 0.24))
+    x0 = int(u_center * W - bw * 0.5)
+    y0 = int(H_draw * 0.52)
+    cell = max(2, min(bw // max(1, len(label) * 4), bh // 7))
+    tot_w = len(label) * 4 * cell
+    sx = x0 + (bw - tot_w) // 2
+    sy = y0 + max(2, (bh - 5 * cell) // 2)
+    dr.rectangle([sx - 3 * cell, sy - 2 * cell, sx + tot_w + 2 * cell, sy - cell - 1], fill=195)
+    dr.rectangle([sx - 3 * cell, sy + 6 * cell, sx + tot_w + 2 * cell, sy + 7 * cell - 1], fill=195)
+    for ci, ch in enumerate(label.upper()):
+        rows = _GLYPH_3X5.get(ch)
+        if not rows:
+            continue
+        gx = sx + ci * 4 * cell
+        for ry, bits in enumerate(rows):
+            for rx in range(3):
+                if (bits >> (2 - rx)) & 1:
+                    dr.rectangle([gx + rx * cell, sy + ry * cell, gx + (rx + 1) * cell - 1, sy + (ry + 1) * cell - 1], fill=245)
+    arr = np.asarray(im, dtype=np.float32) / 255.0
+    if mirror_u:
+        c_px = int(round(u_center * W))
+        hw = min(c_px, W - c_px, bw // 2 + 6 * cell)
+        if hw > 4:
+            arr[:, c_px - hw:c_px + hw] = arr[:, c_px - hw:c_px + hw][:, ::-1]
+    if arr.shape[0] != sh_h:
+        iy = np.linspace(0, arr.shape[0] - 1, sh_h).round().astype(int)
+        arr = arr[iy]
+    return arr
 
 
 def _lfs_real(p: Path) -> Optional[Path]:
@@ -146,6 +223,7 @@ def whl_motif_scope():
     verify_whl_patterns()
     register_palette(WHL_PALETTE_HEX)
     orig_motif = paint_mod.motif
+    orig_synth = _compiler.synthesize_godot_native_pbr_atlas
 
     def _wrapped(style, w, h, fg, bg, aspect=1.0):
         base = style.split(":")[0] if isinstance(style, str) else ""
@@ -153,15 +231,60 @@ def whl_motif_scope():
             return _sample_whl_motif(base, w, h, fg, bg, aspect=aspect)
         return orig_motif(style, w, h, fg, bg, aspect=aspect)
 
+    def _wrapped_synth(parts, lens, share, base_albedo_lin, ao_3d_512=None, culture=""):
+        alb, alpha_full, orm_rgb, nrm_rgb01, em_tex01, em_factor, meta = orig_synth(
+            parts, lens, share, base_albedo_lin, ao_3d_512=ao_3d_512, culture=culture
+        )
+        H = W = _compiler.TEX_NATIVE
+        ao_1k = np.repeat(np.repeat(orm_rgb[:, :, 0], 2, axis=0), 2, axis=1)
+        rgh_1k = np.repeat(np.repeat(orm_rgb[:, :, 1], 2, axis=0), 2, axis=1)
+        met_1k = np.repeat(np.repeat(orm_rgb[:, :, 2], 2, axis=0), 2, axis=1)
+        nrm_xyz = nrm_rgb01 * 2.0 - 1.0
+        nrm_xyz /= np.maximum(np.linalg.norm(nrm_xyz, axis=-1, keepdims=True), 1e-6)
+
+        touched = False
+        y0 = 0
+        for k, p in enumerate(parts):
+            sh_h = H - y0 if k == len(parts) - 1 else max(4, int(round(share[k] * H)))
+            if y0 + sh_h > H:
+                sh_h = max(1, H - y0)
+            st_spec = getattr(p, "whl_stencil", None)
+            if st_spec is not None and sh_h >= 12:
+                touched = True
+                lbl, hx_col, u_ctr, mir_u = st_spec
+                mask = _render_wheel_tech_stencil(sh_h, W, lbl, u_center=float(u_ctr), mirror_u=bool(mir_u))
+                col_lin = np.asarray(srgb_hex_to_lin(hx_col), dtype=np.float32)
+                m3 = (mask * 0.88)[..., None]
+                alb[y0:y0 + sh_h] = np.clip(alb[y0:y0 + sh_h] * (1.0 - m3) + col_lin[None, None, :] * m3, 0.0, 1.0)
+                rgh_1k[y0:y0 + sh_h] = np.where(mask > 0.25, 0.52, rgh_1k[y0:y0 + sh_h])
+                met_1k[y0:y0 + sh_h] = np.where(mask > 0.25, 0.12, met_1k[y0:y0 + sh_h])
+                st_nrm = _compiler._sobel_height_to_normal(mask * 0.32, strength=2.1)
+                nrm_xyz[y0:y0 + sh_h] = _compiler._blend_rnm(nrm_xyz[y0:y0 + sh_h], st_nrm, 0.50)
+            y0 = min(H - 1, y0 + sh_h)
+
+        if touched:
+            ao_512 = 0.25 * (ao_1k[0::2, 0::2] + ao_1k[1::2, 0::2] + ao_1k[0::2, 1::2] + ao_1k[1::2, 1::2])
+            rgh_512 = 0.25 * (rgh_1k[0::2, 0::2] + rgh_1k[1::2, 0::2] + rgh_1k[0::2, 1::2] + rgh_1k[1::2, 1::2])
+            met_512 = 0.25 * (met_1k[0::2, 0::2] + met_1k[1::2, 0::2] + met_1k[0::2, 1::2] + met_1k[1::2, 1::2])
+            orm_rgb = np.dstack([np.clip(ao_512, 0.0, 1.0), np.clip(rgh_512, 0.06, 1.0), np.clip(met_512, 0.0, 1.0)])
+            nrm_rgb01 = np.clip(nrm_xyz * 0.5 + 0.5, 0.0, 1.0)
+            mip_lo, mip_hi = _compiler._compute_normal_mip_variance(nrm_xyz)
+            meta["mip_var_lo"] = mip_lo
+            meta["mip_var_hi"] = mip_hi
+
+        return alb, alpha_full, orm_rgb, nrm_rgb01, em_tex01, em_factor, meta
+
     paint_mod.motif = _wrapped
+    _compiler.synthesize_godot_native_pbr_atlas = _wrapped_synth
     try:
         yield
     finally:
         paint_mod.motif = orig_motif
+        _compiler.synthesize_godot_native_pbr_atlas = orig_synth
 
 
 # ===========================================================================================================
-# 2. GEOMETRY, PBR TAGGING & LAYER-AUDIT SAFE HELPERS
+# 2. GEOMETRY, HEAD-WEIGHT SANITIZER, 4-ARM BUSBAR SOCKETS & LAYER-AUDIT SAFE HELPERS
 # ===========================================================================================================
 def _flat(items: Sequence[Any]) -> List[Part]:
     out: List[Part] = []
@@ -181,6 +304,111 @@ def _tag_pbr(parts_or_part: Any, **pbr_kwargs: Any) -> Any:
         cur.update(pbr_kwargs)
         pt.pbr = cur
     return parts_or_part
+
+
+def _tag_stencil(part: Part, label: str, hex_col: str, u_center: float = 0.50, mirror_u: bool = True) -> Part:
+    part.whl_stencil = (label, hex_col, u_center, mirror_u)
+    return part
+
+
+def clamp_non_head_parts_z(parts: Sequence[Part], slot: str) -> None:
+    """Keep all non-`head` vertices (`torso`, `gloves`, `legs`, `feet`) safely below `core.TOP - 0.011` medially."""
+    if slot in ("head", "back"):
+        return
+    z_cap = float(core.TOP) - 0.011
+    for pt in parts:
+        if pt is None or getattr(pt, "P", None) is None:
+            continue
+        rj = getattr(pt, "rigid_joint", None)
+        x_thr = 0.105 if rj in ("LeftShoulder", "RightShoulder", "LeftArm", "RightArm") else 0.115
+        med = np.abs(pt.P[..., 0]) <= x_thr
+        pt.P[..., 2] = np.where(med & (pt.P[..., 2] > z_cap), z_cap, pt.P[..., 2])
+
+
+def strip_non_head_bone_weights(glb_path: Path, slot: str) -> None:
+    """Transfer any residual `Head` / `Head*` / `face_*` skin weights on non-`head` slots cleanly onto `Spine2`."""
+    if slot == "head" or not glb_path.exists():
+        return
+    j, b = glbio.read_glb(glb_path.read_bytes())
+    if not j.get("skins"):
+        return
+    skin = j["skins"][0]
+    jnames = [j["nodes"][k].get("name", "").split(":")[-1] for k in skin["joints"]]
+    if "Spine2" not in jnames:
+        return
+    sp2_idx = jnames.index("Spine2")
+    bad_indices = [
+        idx for idx, nm in enumerate(jnames)
+        if nm == "Head" or nm.startswith("Head") or nm.startswith("face_")
+    ]
+    if not bad_indices:
+        return
+
+    prim = j["meshes"][0]["primitives"][0]
+    at = prim["attributes"]
+    JJ = glbio.accessor(j, b, at["JOINTS_0"]).copy()
+    w_acc = j["accessors"][at["WEIGHTS_0"]]
+    WW_raw = glbio.accessor(j, b, at["WEIGHTS_0"]).copy()
+
+    has_bad = np.isin(JJ, bad_indices) & (WW_raw > 0)
+    if not has_bad.any():
+        return
+
+    bad_set = set(bad_indices)
+    is_u8 = (w_acc.get("componentType") == 5121)
+    WW = WW_raw.astype(np.float32) / (255.0 if is_u8 else 1.0)
+    for r_i in np.nonzero(has_bad.any(axis=1))[0]:
+        add_sp2 = 0.0
+        for c_i in range(4):
+            if int(JJ[r_i, c_i]) in bad_set and WW[r_i, c_i] > 0.0:
+                add_sp2 += float(WW[r_i, c_i])
+                WW[r_i, c_i] = 0.0
+                JJ[r_i, c_i] = sp2_idx
+        sp2_cols = [c_i for c_i in range(4) if int(JJ[r_i, c_i]) == sp2_idx]
+        if sp2_cols:
+            tot = add_sp2 + sum(float(WW[r_i, c_i]) for c_i in sp2_cols)
+            for c_i in sp2_cols:
+                WW[r_i, c_i] = 0.0
+            WW[r_i, sp2_cols[0]] = tot
+        else:
+            mc = int(np.argmin(WW[r_i]))
+            JJ[r_i, mc] = sp2_idx
+            WW[r_i, mc] = add_sp2
+
+    WW /= np.maximum(WW.sum(axis=1, keepdims=True), 1e-6)
+    blobs: Dict[int, bytes] = {}
+    j_bv = j["accessors"][at["JOINTS_0"]]["bufferView"]
+    j_dt = np.uint16 if j["accessors"][at["JOINTS_0"]]["componentType"] == 5123 else np.uint8
+    blobs[j_bv] = np.ascontiguousarray(JJ.astype(j_dt)).tobytes()
+    w_bv = w_acc["bufferView"]
+    if is_u8:
+        W_i = np.clip(np.rint(WW * 255.0), 0, 255).astype(np.int32)
+        diff_w = 255 - W_i.sum(axis=1)
+        max_c = np.argmax(W_i, axis=1)
+        W_i[np.arange(len(W_i)), max_c] = np.clip(W_i[np.arange(len(W_i)), max_c] + diff_w, 0, 255)
+        blobs[w_bv] = np.ascontiguousarray(W_i.astype(np.uint8)).tobytes()
+    else:
+        blobs[w_bv] = np.ascontiguousarray(WW.astype(np.float32)).tobytes()
+
+    buf_parts, off = [], 0
+    for k_bv, v_bv in enumerate(j["bufferViews"]):
+        o = v_bv.get("byteOffset", 0)
+        data = blobs.get(k_bv, bytes(b[o:o + v_bv["byteLength"]]))
+        pad = (-off) % 4
+        buf_parts.append(b"\0" * pad)
+        off += pad
+        v_bv["byteOffset"], v_bv["byteLength"] = off, len(data)
+        buf_parts.append(data)
+        off += len(data)
+    binb = b"".join(buf_parts) + b"\0" * ((-off) % 4)
+    j["buffers"] = [{"byteLength": len(binb)}]
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((-len(js)) % 4)
+    glb_path.write_bytes(
+        struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(binb))
+        + struct.pack("<II", len(js), 0x4E4F534A) + js
+        + struct.pack("<II", len(binb), 0x004E4942) + binb
+    )
 
 
 def tube(name: str, path: Sequence[Any], r: Any, paint: Any, n: int = 8, rigid_joint: Optional[str] = None) -> Part:
@@ -224,12 +452,36 @@ def _dense_surface_pts(host_parts: Any) -> Optional[np.ndarray]:
     return np.vstack(chunks) if chunks else None
 
 
+def _fourarm_busbar_sockets(gid: str, rim_paint: Any, host_parts: Any, radius: float = 0.035) -> List[Part]:
+    """Sculpted lateral ribcage neural-busbar socket bezels (`z ~ WAIST + 0.11`) framing `mod_arms_cyber` lower-arm mounts!"""
+    surf = _dense_surface_pts(host_parts)
+    z_sock = float(core.WAIST) + 0.112
+    out: List[Part] = []
+    for sgn, tag in ((-1.0, "R"), (1.0, "L")):
+        x_lat = sgn * 0.132
+        y_lat = -0.012
+        if surf is not None and len(surf):
+            m = (np.sign(surf[:, 0]) == sgn) & (np.abs(surf[:, 2] - z_sock) <= 0.025) & (np.abs(surf[:, 1] - y_lat) <= 0.038)
+            if m.any():
+                x_lat = sgn * (float(np.percentile(np.abs(surf[m, 0]), 92)) + 0.003)
+        n_out = np.array([sgn, -0.18, 0.0], dtype=np.float64)
+        n_out /= np.linalg.norm(n_out)
+        pt = rosette(
+            f"{gid}_arm2_bus_{tag}",
+            np.array([x_lat, y_lat, z_sock], dtype=np.float64),
+            n_out, np.array([0.0, 0.0, 1.0]),
+            float(radius), rim_paint, n=14, thick=0.009, rigid_joint="Spine2",
+        )
+        pt.role = "band"
+        pt.no_conform = True
+        out.append(pt)
+    return out
+
+
 def _proud_gorget(name: str, width: float, paint: Any, host_parts: Any, drop: float = 0.088, scallop: float = 0.0, clearance: float = 0.0098) -> Part:
-    """Clavicle-safe `role='band'` collar/gorget clamped medial to `|LeftArm.x| - 0.008` so `mod_arms_cyber_up` shoulders stay clear."""
+    """Clavicle-safe `role='band'` collar/gorget clamped below `core.TOP - 0.011` and medial to `|LeftArm.x| - 0.008`."""
     sh = collar_disc(name, min(float(width), 0.118), paint, drop=min(float(drop), 0.098),
                      rows=9, n=52, scallop=scallop, ease=0.022)
-    sh.P[0, :, 2] += 0.006
-    sh.P[1, :, 2] += 0.003
     R_s, C_s = sh.P.shape[:2]
     x_acromion = abs(float(J("LeftArm")[0])) - 0.008
     for r_i in range(R_s):
@@ -244,7 +496,7 @@ def _proud_gorget(name: str, width: float, paint: Any, host_parts: Any, drop: fl
                     ro = np.array([sh.P[r_i, c_i, 0], py, core.TOP + 0.12])
                     hd = first_hit(ro, np.array([0.0, 0.0, -1.0]), maxd=0.28, bvh=core.BVH_T)
                     if hd is not None:
-                        sh.P[r_i, c_i, 2] = (core.TOP + 0.12 - float(hd)) + 0.022
+                        sh.P[r_i, c_i, 2] = min(core.TOP - 0.012, (core.TOP + 0.12 - float(hd)) + 0.020)
 
     surf = _dense_surface_pts(host_parts)
     if surf is not None and len(surf) >= 16:
@@ -271,12 +523,13 @@ def _proud_gorget(name: str, width: float, paint: Any, host_parts: Any, drop: fl
                             if req_L > L_out:
                                 sh.P[r_i, c_i] = c_ref + u_out * req_L
         sh.no_conform = True
+    sh.P[..., 2] = np.minimum(sh.P[..., 2], core.TOP - 0.012)
     sh.role = "band"
     return sh
 
 
 def _proud_sash(name: str, paint: Any, host_parts: Any, flip_side: bool = False, width: float = 0.054, clearance: float = 0.0098) -> Part:
-    s = band(name, core.WAIST - 0.024, core.SHOULDER + 0.014, width, 0.030, paint, high=math.pi * 0.45, rows=7, n=64)
+    s = band(name, core.WAIST - 0.024, core.SHOULDER + 0.010, width, 0.030, paint, high=math.pi * 0.45, rows=7, n=64)
     if flip_side:
         s.P[..., 0] *= -1.0
         s.P = s.P[:, ::-1, :]
@@ -326,6 +579,7 @@ def _proud_sash(name: str, paint: Any, host_parts: Any, flip_side: bool = False,
                                     s.P[r_i, c_i, 0] = c2[0] + u_xy[0] * r_req
                                     s.P[r_i, c_i, 1] = c2[1] + u_xy[1] * r_req
         s.no_conform = True
+    s.P[..., 2] = np.minimum(s.P[..., 2], core.TOP - 0.012)
     s.role = "band"
     return s
 
@@ -362,7 +616,6 @@ def _proud_belt(name: str, z_bot: float, z_top: float, paint: Any, host_parts: A
 
 
 def _centerline_disc(name: str, z_pos: float, radius: float, paint: Any, host_parts: Any, x_off: float = 0.0, thick: float = 0.012) -> Part:
-    """Snap pectoral phylactery/core onto host surface (`+3.5 mm` proud -> zero sternum valley float on female!)."""
     surf = _dense_surface_pts(host_parts)
     c2 = spine_at(min(float(z_pos), core.TOP))[:2]
     tx = float(c2[0]) + float(x_off)
@@ -385,20 +638,18 @@ def _centerline_disc(name: str, z_pos: float, radius: float, paint: Any, host_pa
 
 
 def _high_cyber_epaulettes(gid: str, paint: Any, host_parts: Any, lift: float = 0.024, span_x: float = 0.075) -> List[Part]:
-    """High-arched shoulder capacitor epaulettes welded to trunk collar/shoulders while leaving `mod_arms_cyber_up` 100% open."""
+    """High-arched shoulder capacitor epaulettes leaving `mod_arms_cyber_up` & `mod_arms_cyber` 100% open."""
     surf = _dense_surface_pts(host_parts)
     out = []
     for sgn, tag in ((-1.0, "R"), (1.0, "L")):
         sh_j = J(("Right" if sgn < 0 else "Left") + "Arm")
-        x_in = sgn * max(0.088, abs(float(sh_j[0])) - 0.068)
+        x_in = sgn * max(0.112, abs(float(sh_j[0])) - 0.056)
         x_out = sgn * (abs(float(sh_j[0])) + float(span_x) * 0.42)
-        z_anchor = float(sh_j[2]) + 0.020
+        z_anchor = float(sh_j[2]) + 0.018
         if surf is not None and len(surf):
             m = (np.abs(surf[:, 0] - x_in) <= 0.024) & (np.abs(surf[:, 1]) <= 0.055) & (surf[:, 2] >= core.SHOULDER - 0.03)
             if m.any():
-                z_anchor = float(surf[m, 2].max()) - 0.002
-        else:
-            z_anchor = float(sh_j[2]) + 0.022
+                z_anchor = min(core.TOP - 0.014, float(surf[m, 2].max()) - 0.002)
         R_p, C_p = 6, 9
         Q = np.zeros((R_p, C_p, 3), dtype=np.float64)
         xs = np.linspace(x_in, x_out, R_p)
@@ -426,7 +677,6 @@ def _whl_cyber_talon_gloves(
     conduit_paint: Optional[Any] = None,
     f0: float = 0.50,
 ) -> List[Part]:
-    """Articulated 5-finger cyber-talon & forearm-conduit gauntlets clearing both `mod_arms_cyber_up` and `base.glb`."""
     raw = list(full_gloves(gid, cuff_paint, hand_paint, finger_paint=talon_paint, f0=f0, ease=0.0155))
     pts: List[Part] = []
     for pt in raw:
@@ -452,7 +702,6 @@ def _whl_cyber_talon_gloves(
                     c28.P[r_i] = ctr + d * ((nrm + 0.0072) / np.maximum(nrm, 1e-6))
             pts.append(c28)
             if conduit_paint is not None:
-                # Welded dorsal forearm power-bus rail seated directly onto `c28` outer surface (`0 mm` float!)
                 rail_pts = []
                 for r_k in (1, 3, 5, 7):
                     row_v = c28.P[min(r_k, R_c - 2)]
@@ -474,7 +723,6 @@ def _whl_cyber_talon_gloves(
                 pt.P[r_i] = ctr + d * ((nrm + 0.0042) / np.maximum(nrm, 1e-6))
             pts.append(pt)
         elif "_finger_" in nm:
-            # Taper distal phalanx into a sharp articulated cyber-talon!
             Rf = pt.P.shape[0]
             if Rf >= 4:
                 c_pen = pt.P[-2].mean(axis=0)
@@ -515,7 +763,6 @@ def _spherical_skull_dome(
     rows: int = 16,
     n: int = 40,
 ) -> Part:
-    """Spherical center-fixed cranium dome (`<= +19 mm` above skull apex — zero ogive spires)."""
     a, b, up, bk, left, _, f_eyes, _, _, _ = head_landmarks_exact()
     f_brow_use = max(float(f_brow), float(f_eyes) + 0.10, 0.64)
     ease_use = max(float(ease), 0.0165)
@@ -596,7 +843,7 @@ def _porcelain_lich_mask(
     span_pi: float = 0.52,
     clearance: float = 0.0195,
 ) -> Tuple[Part, np.ndarray]:
-    """Outside-in raycast porcelain technocrat visage (`>= +19.5 mm` nose clearance + solidified 3D bevel rim!)."""
+    """Smooth white porcelain technocrat death-mask (`>= +19.5 mm` nose clearance + solidified 3D bevel rim)."""
     a, b, up, bk, left = head_frame()
     a = np.array([0.0, float(a[1]), float(a[2])], dtype=np.float64)
     b = np.array([0.0, float(b[1]), float(b[2])], dtype=np.float64)
@@ -626,12 +873,10 @@ def _porcelain_lich_mask(
 
 
 def _mask_optic_nodes(gid: str, mask_Q: np.ndarray, optic_paint: Any, third_eye: bool = False) -> List[Part]:
-    """Seat glowing cyber-optics directly into `mask_Q` facial surface (`0 mm` float!)."""
     _, _, up, bk, _ = head_frame()
     fwd = -bk
     pts_flat = mask_Q.reshape(-1, 3)
     out = []
-    # Eye row ~ ri=4, left/right ~ +-0.032m
     z_eye = float(mask_Q[4, mask_Q.shape[1] // 2, 2])
     for sgn, tag in ((-1.0, "R"), (1.0, "L")):
         target = np.array([sgn * 0.032, float(mask_Q[4, mask_Q.shape[1] // 2, 1]), z_eye])
@@ -650,7 +895,6 @@ def _dorsal_pad(
     size: Tuple[float, float, float] = (0.19, 0.042, 0.23),
     host_torso: Any = None,
 ) -> Tuple[List[Part], np.ndarray]:
-    """Two-surface `_dorsal_pad` (`+12.0 mm` inner face, `>= +55 mm` outer face on `Spine2`) + flush `5x7` lashing mat."""
     zc = core.CHEST - 0.012
     hw = 0.5 * float(size[0])
     hh = 0.5 * float(size[2])
@@ -764,47 +1008,83 @@ def _whl_compile(
     open_torso: bool = False,
 ) -> Dict[str, Any]:
     flat_pts = _flat(parts)
+    ckpt_p = os.environ.get("KRATOR_GNAT_CKPT")
+    body_id = core.BODY_ID
+    out_dir = GODOT_CHAR_DIR / "pieces" / body_id
+    if ckpt_p and Path(ckpt_p).exists():
+        ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8"))
+        k_id = f"{body_id}:{gid}"
+        if k_id in ck and (out_dir / f"{gid}.glb").exists() and (out_dir / f"{gid}.gshapes.bin").exists():
+            return dict(ck[k_id])
     for pt in flat_pts:
         pbr_d = dict(getattr(pt, "pbr", None) or {})
         pbr_d["disable_auto_band_metal"] = True
         pt.pbr = pbr_d
-    ent = compile_godot_garment(
-        gid=gid,
-        label=label,
-        slot=slot,
-        parts=flat_pts,
-        culture="cyberliches",
-        covers_hair=covers_hair,
-        covers_face=covers_face,
-        legged=legged,
-        open_torso=open_torso,
-    )
+    clamp_non_head_parts_z(flat_pts, slot)
+    dst_glb = out_dir / f"{gid}.glb"
+    if not dst_glb.exists():
+        dst_glb.write_bytes(b"")
+    is_4arm_torso = (slot == "torso")
+    for _att in range(5):
+        try:
+            ent = compile_godot_garment(
+                gid=gid,
+                label=label,
+                slot=slot,
+                parts=flat_pts,
+                culture="cyberliches",
+                covers_hair=covers_hair,
+                covers_face=covers_face,
+                legged=legged,
+                open_torso=open_torso,
+                arms=(4 if is_4arm_torso else 2),
+                auto_clone_lower_sleeves=False,
+            )
+            break
+        except PermissionError:
+            if _att == 4:
+                raise
+            time.sleep(0.5 * (_att + 1))
+    glb_path = GODOT_CHAR_DIR / ent["glb"]
+    if is_4arm_torso:
+        # Ensure `KChar.fits()` (`int(it.get("arms", 2)) == 4`) passes 100% and 4-arm joint nodes exist in skin!
+        ent["arms"] = 4
+        mods.add_joints(str(glb_path))
+    strip_non_head_bone_weights(glb_path, slot)
+    if ckpt_p:
+        Path(ckpt_p).parent.mkdir(parents=True, exist_ok=True)
+        ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8")) if Path(ckpt_p).exists() else {}
+        ck[f"{body_id}:{gid}"] = ent
+        Path(ckpt_p).write_text(json.dumps(ck), encoding="utf-8")
+    gc.collect()
     return ent
 
 
 # ===========================================================================================================
-# 3. EIGHT SYMMETRIC M+F WHEEL CYBERLICH TIERS (`96` PIECES = `48M + 48F`)
+# 3. EIGHT CROWD TIERS + `hero_arch_director_of_wheel` (`share = 0.0` STRICTLY LAST) = `108` PIECES (`54M + 54F`)
 # ===========================================================================================================
 WHL_TIERS: List[List[Any]] = [
-    ["archivist",            0.18],
-    ["conduit",              0.16],
-    ["cryo_stasis_warden",   0.15],
-    ["telemetry_augur",      0.14],
-    ["isotope_bus_weaver",   0.13],
-    ["phylactery_custodian", 0.10],
-    ["hierophant",           0.09],
-    ["wheel_prime_director", 0.05],
+    ["archivist",                    0.18],
+    ["conduit",                      0.16],
+    ["cryo_stasis_warden",           0.15],
+    ["telemetry_augur",              0.14],
+    ["isotope_bus_weaver",           0.13],
+    ["phylactery_custodian",         0.10],
+    ["hierophant",                   0.09],
+    ["wheel_prime_director",         0.05],
+    ["hero_arch_director_of_wheel",  0.0],
 ]
 
 WHL_TIER_LABELS: Dict[str, str] = {
-    "archivist":            "Wheel Vault-Lich (Memory-Stack Preserver)",
-    "conduit":              "Wheel Live-Conduit Ascetic",
-    "cryo_stasis_warden":   "Wheel Cryo-Stasis Manifold Warden",
-    "telemetry_augur":      "Wheel Orbital-Telemetry Augur",
-    "isotope_bus_weaver":   "Wheel Isotope-Bus & Dielectric Weaver",
-    "phylactery_custodian": "Wheel Phylactery Reliquary Custodian",
-    "hierophant":           "Wheel Spindle-Hierophant",
-    "wheel_prime_director": "Wheel Prime Continuum Director",
+    "archivist":                   "Wheel Vault-Lich (Memory-Stack Preserver)",
+    "conduit":                     "Wheel Live-Conduit Ascetic",
+    "cryo_stasis_warden":          "Wheel Cryo-Stasis Manifold Warden",
+    "telemetry_augur":             "Wheel Orbital-Telemetry Augur",
+    "isotope_bus_weaver":          "Wheel Isotope-Bus & Dielectric Weaver",
+    "phylactery_custodian":        "Wheel Phylactery Reliquary Custodian",
+    "hierophant":                  "Wheel Spindle-Hierophant",
+    "wheel_prime_director":        "Wheel Prime Continuum Director",
+    "hero_arch_director_of_wheel": "Arch-Director of Wheel (Sovereign Unleft 4-Arm Continuum Hierarch)",
 }
 
 
@@ -812,10 +1092,9 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     a_h, b_h, up_h, bk_h, lf_h = head_frame()
 
-    # Canonical Wheel material palette paints
-    p_porcelain = _tag_pbr
-    m_porc = P("whl_porcelain", 0.02, [B("bottom", 0.0, 0.08, "whl_glyph_a", "whl_solar_gold", "whl_porcelain", 0.14)], fabric="ceramic.mask.porcelain")
-    m_porc_gold = P("whl_porcelain", 0.02, [B("top", 0.0, 0.12, "whl_baroque", "whl_solar_gold", "whl_porcelain", 0.16)], fabric="ceramic.mask.porcelain")
+    m_porc = P("whl_porcelain", 0.015, [B("bottom", 0.0, 0.08, "whl_glyph_a", "whl_solar_gold", "whl_porcelain", 0.14)], fabric="ceramic.mask.porcelain")
+    m_porc_pure = P("whl_porcelain", 0.01, fabric="ceramic.mask.porcelain")
+    m_porc_gold = P("whl_porcelain", 0.015, [B("top", 0.0, 0.12, "whl_baroque", "whl_solar_gold", "whl_porcelain", 0.16)], fabric="ceramic.mask.porcelain")
     m_void_a = P("whl_void_slate", 0.04, [
         B("bottom", 0.0, 0.16, "whl_glyph_a", "whl_solar_gold", "whl_void_deep", 0.18),
         B("top", 0.0, 0.08, "solid", "whl_solar_gold"),
@@ -857,26 +1136,28 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     m_virid = P("whl_biogel_glow", 0.01, fabric="armor.biogel.vat")
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 1: `archivist` (0.18) — Vault-Lich Memory-Stack Preserver
+    # TIER 1: `archivist` (0.18) — Vault-Lich Memory-Stack Preserver (`MEM-STK 01`)
     # -------------------------------------------------------------------------------------------------------
     cowl1 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_arch1_dome", m_void_a, f_brow=0.66, crown_lift=0.0175), pattern="ancients/glyph-band")
-    mask1, mq1 = _porcelain_lich_mask(f"whl_{s}_arch1_mask", m_porc)
+    mask1, mq1 = _porcelain_lich_mask(f"whl_{s}_arch1_mask", m_porc_pure)
     opt1 = _tag_pbr(_mask_optic_nodes(f"whl_{s}_arch1", mq1, m_cyan, third_eye=True), emissive="#54e8ff", emissive_energy=2.2)
     items.append(_whl_compile(f"whl_{s}_archivist_cowl", "Wheel Porcelain Visage & Memory-Glyph Cowl", "head",
                               [cowl1, mask1, *opt1], covers_hair=True, covers_face=True))
 
-    tr1 = _tag_pbr(torso_tube(f"whl_{s}_arch1_tr", core.WAIST - 0.048, core.TOP - 0.006, 0.016, m_void_a, n=42, rows=16), pattern="ancients/glyph-band")
-    col1 = stand_collar(f"whl_{s}_arch1_col", m_porc, high=0.038)
+    tr1 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_arch1_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.016, m_void_a, n=42, rows=16), pattern="ancients/glyph-band"),
+                       "MEM-STK 01", "#dfb14b", u_center=0.50, mirror_u=True)
+    col1 = stand_collar(f"whl_{s}_arch1_col", m_porc, high=0.020)
     col1.role = "band"
     gor1 = _tag_pbr(_proud_gorget(f"whl_{s}_arch1_gor", 0.108, m_gold, [tr1], drop=0.082), pattern="ancients/glyph-band")
     sash1 = _tag_pbr(_proud_sash(f"whl_{s}_arch1_sash", m_gold, [tr1, gor1], width=0.052), pattern="ancients/glyph-band-b")
     belt1 = _proud_belt(f"whl_{s}_arch1_belt", core.WAIST - 0.046, core.WAIST + 0.022, m_steel, [tr1, sash1])
     seal1 = _tag_pbr(_centerline_disc(f"whl_{s}_arch1_seal", core.CHEST + 0.015, 0.030, m_cyan, [tr1, gor1, sash1]), emissive="#54e8ff", emissive_energy=1.8)
-    items.append(_whl_compile(f"whl_{s}_archivist_vestment", "Sleeveless MLI Voidsuit & Memory-Wafer Archivist Vestment", "torso",
-                              [tr1, col1, gor1, sash1, belt1, seal1]))
+    bus1 = _fourarm_busbar_sockets(f"whl_{s}_arch1", m_steel, [tr1])
+    items.append(_whl_compile(f"whl_{s}_archivist_vestment", "4-Arm Sleeveless MLI Voidsuit & Memory-Wafer Archivist Vestment", "torso",
+                              [tr1, col1, gor1, sash1, belt1, seal1, *bus1]))
 
     items.append(_whl_compile(f"whl_{s}_archivist_talons", "Porcelain & Brushed-Steel Stylus Cyber-Talons", "gloves",
-                              _whl_cyber_talon_gloves(f"whl_{s}_archivist_talons", m_steel, m_porc, m_gold, conduit_paint=m_cyan, f0=0.52)))
+                              _whl_cyber_talon_gloves(f"whl_{s}_archivist_talons", m_steel, m_porc_pure, m_gold, conduit_paint=m_cyan, f0=0.52)))
 
     sk1 = _tag_pbr(torso_tube(f"whl_{s}_arch1_sk", core.ANKLE + 0.14, core.WAIST + 0.020, 0.024, m_void_b, n=44, rows=16,
                               hang_from=core.WAIST - 0.02, flare=0.082), pattern="ancients/glyph-band-b")
@@ -887,6 +1168,7 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
 
     pads1, mnt1 = _dorsal_pad(f"whl_{s}_archivist_stack", m_dark_steel, host_torso=[tr1, gor1])
     rack1, cr1 = _dorsal_box(f"whl_{s}_arch1_rack", mnt1, dz=0.0, dx=0.0, width=0.19, height=0.25, depth=0.075, paint=m_steel)
+    _tag_stencil(rack1, "MEM-01", "#1c2128", u_center=0.25, mirror_u=True)
     spind_l1 = _tag_pbr(tube(f"whl_{s}_arch1_sp_L", [cr1 + np.array([-0.065, 0.022, -0.09]), cr1 + np.array([-0.065, 0.026, 0.16])],
                              [0.018, 0.012], m_cyan, n=10, rigid_joint="Spine2"), emissive="#54e8ff", emissive_energy=2.0)
     spind_r1 = _tag_pbr(tube(f"whl_{s}_arch1_sp_R", [cr1 + np.array([0.065, 0.022, -0.09]), cr1 + np.array([0.065, 0.026, 0.16])],
@@ -896,10 +1178,10 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               [*pads1, *_lock_dorsal([rack1, spind_l1, spind_r1, wafer_hub1])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 2: `conduit` (0.16) — Wheel Live-Conduit Ascetic
+    # TIER 2: `conduit` (0.16) — Wheel Live-Conduit Ascetic (`HV-BUS 405`)
     # -------------------------------------------------------------------------------------------------------
     dome2 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_cond2_dome", m_hex, f_brow=0.65, crown_lift=0.0180), pattern="pylon/tombstone-bezel-trim")
-    mask2, mq2 = _porcelain_lich_mask(f"whl_{s}_cond2_mask", m_porc)
+    mask2, mq2 = _porcelain_lich_mask(f"whl_{s}_cond2_mask", m_porc_pure)
     opt2 = _tag_pbr(_mask_optic_nodes(f"whl_{s}_cond2", mq2, m_cyan), emissive="#54e8ff", emissive_energy=2.4)
     elec2 = []
     for sgn, tag in ((-1.0, "R"), (1.0, "L")):
@@ -909,13 +1191,15 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_conduit_mitre", "Porcelain Ascetic Visage & Tesla-Electrode Dome", "head",
                               [dome2, mask2, *opt2, *elec2], covers_hair=True, covers_face=True))
 
-    tr2 = _tag_pbr(torso_tube(f"whl_{s}_cond2_tr", core.WAIST - 0.048, core.TOP - 0.006, 0.017, m_hex, n=42, rows=16), pattern="pylon/hex-grille")
+    tr2 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_cond2_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.017, m_hex, n=42, rows=16), pattern="pylon/hex-grille"),
+                       "HV-BUS 405", "#eceae3", u_center=0.50, mirror_u=True)
     sa2 = _proud_sash(f"whl_{s}_cond2_sa", m_brass, [tr2], flip_side=False, width=0.050, clearance=0.0095)
     sb2 = _proud_sash(f"whl_{s}_cond2_sb", m_brass, [tr2, sa2], flip_side=True, width=0.050, clearance=0.0110)
     belt2 = _proud_belt(f"whl_{s}_cond2_belt", core.WAIST - 0.046, core.WAIST + 0.024, m_brass, [tr2, sa2, sb2])
     node2 = _tag_pbr(_centerline_disc(f"whl_{s}_cond2_node", core.CHEST + 0.010, 0.034, m_cyan, [tr2, sa2, sb2]), emissive="#54e8ff", emissive_energy=2.5)
-    items.append(_whl_compile(f"whl_{s}_conduit_harness", "Sleeveless Hex-Weave Dielectric Vest & Crossed Busbars", "torso",
-                              [tr2, sa2, sb2, belt2, node2]))
+    bus2 = _fourarm_busbar_sockets(f"whl_{s}_cond2", m_brass, [tr2])
+    items.append(_whl_compile(f"whl_{s}_conduit_harness", "4-Arm Sleeveless Hex-Weave Dielectric Vest & Crossed Busbars", "torso",
+                              [tr2, sa2, sb2, belt2, node2, *bus2]))
 
     items.append(_whl_compile(f"whl_{s}_conduit_claws", "Voltaic Brass Conduit Bracers & Discharge Talons", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_conduit_claws", m_brass, m_dark_steel, m_steel, conduit_paint=m_cyan, f0=0.48)))
@@ -928,33 +1212,36 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
 
     pads2, mnt2 = _dorsal_pad(f"whl_{s}_conduit_capacitor", m_dark_steel, host_torso=[tr2, sa2, sb2])
     cap_box2, cc2 = _dorsal_box(f"whl_{s}_cond2_core", mnt2, dz=-0.01, dx=0.0, width=0.18, height=0.22, depth=0.072, paint=m_hex)
+    _tag_stencil(cap_box2, "HV-405", "#dfb14b", u_center=0.25, mirror_u=True)
     ins_l2 = tube(f"whl_{s}_cond2_ins_L", [cc2 + np.array([-0.062, 0.018, 0.06]), cc2 + np.array([-0.082, 0.036, 0.21])],
-                  [0.020, 0.011], m_porc, n=10, rigid_joint="Spine2")
+                  [0.020, 0.011], m_porc_pure, n=10, rigid_joint="Spine2")
     ins_r2 = tube(f"whl_{s}_cond2_ins_R", [cc2 + np.array([0.062, 0.018, 0.06]), cc2 + np.array([0.082, 0.036, 0.21])],
-                  [0.020, 0.011], m_porc, n=10, rigid_joint="Spine2")
+                  [0.020, 0.011], m_porc_pure, n=10, rigid_joint="Spine2")
     arc_orb2 = _tag_pbr(rosette(f"whl_{s}_cond2_orb", cc2 + BACK_DIR * 0.035, BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.044, m_cyan, n=16, thick=0.018, rigid_joint="Spine2"),
                         emissive="#54e8ff", emissive_energy=2.6)
     items.append(_whl_compile(f"whl_{s}_conduit_capacitor", "Dorsal Toroidal Arc-Capacitor & Porcelain Insulators", "back",
                               [*pads2, *_lock_dorsal([cap_box2, ins_l2, ins_r2, arc_orb2])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 3: `cryo_stasis_warden` (0.15) — Wheel Cryo-Stasis Manifold Warden
+    # TIER 3: `cryo_stasis_warden` (0.15) — Wheel Cryo-Stasis Manifold Warden (`CRYO-SYS 3`)
     # -------------------------------------------------------------------------------------------------------
     dome3 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_cryo3_dome", m_hex_cryo, f_brow=0.65, crown_lift=0.0185), pattern="pylon/hex-grille")
-    mask3, mq3 = _porcelain_lich_mask(f"whl_{s}_cryo3_mask", m_porc)
+    mask3, mq3 = _porcelain_lich_mask(f"whl_{s}_cryo3_mask", m_porc_pure)
     opt3 = _tag_pbr(_mask_optic_nodes(f"whl_{s}_cryo3", mq3, m_virid), emissive="#4cf2b8", emissive_energy=2.2)
     items.append(_whl_compile(f"whl_{s}_cryo_helm", "Frosted Porcelain Rebreather & Hex-Weave Cryo-Helm", "head",
                               [dome3, mask3, *opt3], covers_hair=True, covers_face=True))
 
-    tr3 = _tag_pbr(torso_tube(f"whl_{s}_cryo3_tr", core.WAIST - 0.048, core.TOP - 0.005, 0.018, m_hex_cryo, n=44, rows=16), pattern="pylon/hex-grille")
-    col3 = stand_collar(f"whl_{s}_cryo3_col", m_steel, high=0.042)
+    tr3 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_cryo3_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.018, m_hex_cryo, n=44, rows=16), pattern="pylon/hex-grille"),
+                       "CRYO-SYS 3", "#eceae3", u_center=0.50, mirror_u=True)
+    col3 = stand_collar(f"whl_{s}_cryo3_col", m_steel, high=0.020)
     col3.role = "band"
     gor3 = _proud_gorget(f"whl_{s}_cryo3_gor", 0.112, m_steel, [tr3], drop=0.086)
     ep3 = _high_cyber_epaulettes(f"whl_{s}_cryo3", m_steel, [tr3, gor3], lift=0.024)
     belt3 = _proud_belt(f"whl_{s}_cryo3_belt", core.WAIST - 0.046, core.WAIST + 0.024, m_steel, [tr3])
     vcore3 = _tag_pbr(_centerline_disc(f"whl_{s}_cryo3_vcore", core.CHEST + 0.012, 0.032, m_virid, [tr3, gor3]), emissive="#4cf2b8", emissive_energy=2.0)
-    items.append(_whl_compile(f"whl_{s}_cryo_cuirass", "Sleeveless Hex-Weave Cryo-Warden Cuirass & Shoulder Valves", "torso",
-                              [tr3, col3, gor3, *ep3, belt3, vcore3]))
+    bus3 = _fourarm_busbar_sockets(f"whl_{s}_cryo3", m_steel, [tr3])
+    items.append(_whl_compile(f"whl_{s}_cryo_cuirass", "4-Arm Sleeveless Hex-Weave Cryo-Warden Cuirass & Shoulder Valves", "torso",
+                              [tr3, col3, gor3, *ep3, belt3, vcore3, *bus3]))
 
     items.append(_whl_compile(f"whl_{s}_cryo_gauntlets", "Biogel-Valved Brushed-Steel Cryo-Talon Gauntlets", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_cryo_gauntlets", m_steel, m_hex_cryo, m_dark_steel, conduit_paint=m_virid, f0=0.46)))
@@ -966,15 +1253,16 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               _whl_boots(f"whl_{s}_cryo_boots", m_dark_steel, m_steel, cuff_paint=m_hex_cryo, top=0.40)))
 
     pads3, mnt3 = _dorsal_pad(f"whl_{s}_cryo_manifold", m_steel, host_torso=[tr3, gor3])
-    vat_l3, cvl3 = _mount_blob_on_pad(f"whl_{s}_cryo3_vat_L", mnt3, dz=0.0, dx=-0.056, size=(0.088, 0.088, 0.23), paint=m_biogel)
-    vat_r3, cvr3 = _mount_blob_on_pad(f"whl_{s}_cryo3_vat_R", mnt3, dz=0.0, dx=0.056, size=(0.088, 0.088, 0.23), paint=m_biogel)
+    vat_l3, _ = _mount_blob_on_pad(f"whl_{s}_cryo3_vat_L", mnt3, dz=0.0, dx=-0.056, size=(0.088, 0.088, 0.23), paint=m_biogel)
+    vat_r3, _ = _mount_blob_on_pad(f"whl_{s}_cryo3_vat_R", mnt3, dz=0.0, dx=0.056, size=(0.088, 0.088, 0.23), paint=m_biogel)
     bridge3, _ = _dorsal_box(f"whl_{s}_cryo3_bridge", mnt3, dz=0.02, dx=0.0, width=0.17, height=0.09, depth=0.072, paint=m_steel)
-    _tag_pbr([vat_l3, vat_r3], emissive="#2a7c68", emissive_energy=1.1)
+    _tag_stencil(bridge3, "BIOGEL", "#1c2128", u_center=0.25, mirror_u=True)
+    _tag_pbr([vat_l3, vat_r3], emissive="#2a7c68", emissive_energy=1.2)
     items.append(_whl_compile(f"whl_{s}_cryo_manifold", "Dorsal Twin Biogel Cryo-Vats & Heat-Exchanger Manifold", "back",
                               [*pads3, *_lock_dorsal([vat_l3, vat_r3, bridge3])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 4: `telemetry_augur` (0.14) — Wheel Orbital-Telemetry Augur
+    # TIER 4: `telemetry_augur` (0.14) — Wheel Orbital-Telemetry Augur (`ORB-TEL 04`)
     # -------------------------------------------------------------------------------------------------------
     dome4 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_aug4_dome", m_mli_gold, f_brow=0.65, crown_lift=0.0180), pattern="ancient/baroque-scroll")
     mask4, mq4 = _porcelain_lich_mask(f"whl_{s}_aug4_mask", m_porc_gold)
@@ -982,12 +1270,14 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_augur_oculus", "Porcelain Seer-Mask & Multi-Oculus Baroque Crown", "head",
                               [dome4, mask4, *opt4], covers_hair=True, covers_face=True))
 
-    tr4 = _tag_pbr(torso_tube(f"whl_{s}_aug4_tr", core.WAIST - 0.048, core.TOP - 0.006, 0.016, m_mli_gold, n=42, rows=16), pattern="ancient/baroque-scroll")
+    tr4 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_aug4_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.016, m_mli_gold, n=42, rows=16), pattern="ancient/baroque-scroll"),
+                       "ORB-TEL 04", "#1c2128", u_center=0.50, mirror_u=True)
     gor4 = _tag_pbr(_proud_gorget(f"whl_{s}_aug4_shawl", 0.116, m_void_a, [tr4], drop=0.092, scallop=0.012), pattern="ancients/glyph-band")
     belt4 = _proud_belt(f"whl_{s}_aug4_belt", core.WAIST - 0.046, core.WAIST + 0.022, m_gold, [tr4])
     disc4 = _tag_pbr(_centerline_disc(f"whl_{s}_aug4_astrolabe", core.CHEST + 0.014, 0.036, m_gold, [tr4, gor4]), metallic=0.96, roughness=0.22)
-    items.append(_whl_compile(f"whl_{s}_augur_mantle", "Sleeveless Gold-Foil MLI & Glyph-Shawl Telemetry Jerkin", "torso",
-                              [tr4, gor4, belt4, disc4]))
+    bus4 = _fourarm_busbar_sockets(f"whl_{s}_aug4", m_gold, [tr4])
+    items.append(_whl_compile(f"whl_{s}_augur_mantle", "4-Arm Sleeveless Gold-Foil MLI & Glyph-Shawl Telemetry Jerkin", "torso",
+                              [tr4, gor4, belt4, disc4, *bus4]))
 
     items.append(_whl_compile(f"whl_{s}_augur_gloves", "Gold-Filigree & Porcelain Sensor-Tip Cyber-Gloves", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_augur_gloves", m_gold, m_porc_gold, m_steel, conduit_paint=m_amber, f0=0.54)))
@@ -1011,22 +1301,24 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               [*pads4, *_lock_dorsal([gim4, dish4, ant_l4, ant_r4])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 5: `isotope_bus_weaver` (0.13) — Wheel Isotope-Bus & Dielectric Weaver
+    # TIER 5: `isotope_bus_weaver` (0.13) — Wheel Isotope-Bus & Dielectric Weaver (`ISO-DIELEC`)
     # -------------------------------------------------------------------------------------------------------
     dome5 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_iso5_dome", m_void_b, f_brow=0.65, crown_lift=0.0180), pattern="ancients/glyph-band-b")
-    mask5, mq5 = _porcelain_lich_mask(f"whl_{s}_iso5_mask", m_porc)
+    mask5, mq5 = _porcelain_lich_mask(f"whl_{s}_iso5_mask", m_porc_pure)
     opt5 = _tag_pbr(_mask_optic_nodes(f"whl_{s}_iso5", mq5, m_amber), emissive="#ffba38", emissive_energy=2.2)
     items.append(_whl_compile(f"whl_{s}_weaver_hood", "Lead-Lined MLI Casque & Porcelain Isotope Visor", "head",
                               [dome5, mask5, *opt5], covers_hair=True, covers_face=True))
 
-    tr5 = _tag_pbr(torso_tube(f"whl_{s}_iso5_tr", core.WAIST - 0.048, core.TOP - 0.006, 0.017, m_void_b, n=42, rows=16), pattern="ancients/glyph-band-b")
-    col5 = stand_collar(f"whl_{s}_iso5_col", m_brass, high=0.040)
+    tr5 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_iso5_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.017, m_void_b, n=42, rows=16), pattern="ancients/glyph-band-b"),
+                       "ISO-DIELEC", "#dfb14b", u_center=0.50, mirror_u=True)
+    col5 = stand_collar(f"whl_{s}_iso5_col", m_brass, high=0.020)
     col5.role = "band"
     sash5 = _proud_sash(f"whl_{s}_iso5_sash", m_mli_gold, [tr5], flip_side=True, width=0.056)
     belt5 = _proud_belt(f"whl_{s}_iso5_belt", core.WAIST - 0.046, core.WAIST + 0.024, m_dark_steel, [tr5, sash5])
     dos5 = _tag_pbr(_centerline_disc(f"whl_{s}_iso5_dos", core.CHEST + 0.008, 0.028, m_amber, [tr5, sash5]), emissive="#ffba38", emissive_energy=2.1)
-    items.append(_whl_compile(f"whl_{s}_weaver_coat", "Sleeveless MLI Isotope-Shielding Vest & Bus Ribbon", "torso",
-                              [tr5, col5, sash5, belt5, dos5]))
+    bus5 = _fourarm_busbar_sockets(f"whl_{s}_iso5", m_brass, [tr5])
+    items.append(_whl_compile(f"whl_{s}_weaver_coat", "4-Arm Sleeveless MLI Isotope-Shielding Vest & Bus Ribbon", "torso",
+                              [tr5, col5, sash5, belt5, dos5, *bus5]))
 
     items.append(_whl_compile(f"whl_{s}_weaver_tongs", "Insulated Elastomer & Gold-Clawed Isotope Gauntlets", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_weaver_tongs", m_elast, m_brass, m_gold, conduit_paint=m_amber, f0=0.48)))
@@ -1047,7 +1339,7 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               [*pads5, *_lock_dorsal([drum5, cell_l5, cell_r5])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 6: `phylactery_custodian` (0.10) — Wheel Phylactery Reliquary Custodian
+    # TIER 6: `phylactery_custodian` (0.10) — Wheel Phylactery Reliquary Custodian (`PHYL-ARC 6`)
     # -------------------------------------------------------------------------------------------------------
     dome6 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_cus6_dome", m_steel, f_brow=0.64, crown_lift=0.0190), pattern="ancient/baroque-scroll")
     mask6, mq6 = _porcelain_lich_mask(f"whl_{s}_cus6_mask", m_porc_gold)
@@ -1055,13 +1347,15 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_custodian_casque", "Gilded Porcelain Death-Mask & Brushed-Steel Reliquary Casque", "head",
                               [dome6, mask6, *opt6], covers_hair=True, covers_face=True))
 
-    tr6 = _tag_pbr(torso_tube(f"whl_{s}_cus6_tr", core.WAIST - 0.048, core.TOP - 0.005, 0.018, m_steel, n=44, rows=16), pattern="pylon/tombstone-bezel-trim")
+    tr6 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_cus6_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.018, m_steel, n=44, rows=16), pattern="pylon/tombstone-bezel-trim"),
+                       "PHYL-ARC 6", "#1c2128", u_center=0.50, mirror_u=True)
     gor6 = _tag_pbr(_proud_gorget(f"whl_{s}_cus6_gor", 0.115, m_gold, [tr6], drop=0.090), pattern="ancient/baroque-scroll")
     ep6 = _high_cyber_epaulettes(f"whl_{s}_cus6", m_gold, [tr6, gor6], lift=0.026)
     belt6 = _proud_belt(f"whl_{s}_cus6_belt", core.WAIST - 0.046, core.WAIST + 0.026, m_gold, [tr6])
     pcore6 = _tag_pbr(_centerline_disc(f"whl_{s}_cus6_core", core.CHEST + 0.014, 0.035, m_virid, [tr6, gor6]), emissive="#4cf2b8", emissive_energy=2.4)
-    items.append(_whl_compile(f"whl_{s}_custodian_lorica", "Sleeveless Brushed-Steel & Gold Reliquary Lorica", "torso",
-                              [tr6, gor6, *ep6, belt6, pcore6]))
+    bus6 = _fourarm_busbar_sockets(f"whl_{s}_cus6", m_gold, [tr6])
+    items.append(_whl_compile(f"whl_{s}_custodian_lorica", "4-Arm Sleeveless Brushed-Steel & Gold Reliquary Lorica", "torso",
+                              [tr6, gor6, *ep6, belt6, pcore6, *bus6]))
 
     items.append(_whl_compile(f"whl_{s}_custodian_vambraces", "Chased Gold & Steel Articulated Custodian Gauntlets", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_custodian_vambraces", m_gold, m_steel, m_gold, conduit_paint=m_virid, f0=0.45)))
@@ -1074,6 +1368,7 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
 
     pads6, mnt6 = _dorsal_pad(f"whl_{s}_custodian_shrine", m_gold, host_torso=[tr6, gor6])
     casket6, cc6 = _dorsal_box(f"whl_{s}_cus6_casket", mnt6, dz=0.0, dx=0.0, width=0.18, height=0.24, depth=0.080, paint=m_porc_gold)
+    _tag_stencil(casket6, "PHYL-06", "#1c2128", u_center=0.25, mirror_u=True)
     soul6 = _tag_pbr(rosette(f"whl_{s}_cus6_soul", cc6 + BACK_DIR * 0.039, BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.046, m_virid, n=16, thick=0.018, rigid_joint="Spine2"),
                      emissive="#4cf2b8", emissive_energy=2.5)
     fin_l6 = horn(f"whl_{s}_cus6_fin_L", [cc6 + np.array([-0.072, 0.015, 0.10]), cc6 + np.array([-0.088, 0.025, 0.21])], 0.016, 0.004, m_gold, n=8, rows=5, rigid_joint="Spine2")
@@ -1082,7 +1377,7 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               [*pads6, *_lock_dorsal([casket6, soul6, fin_l6, fin_r6])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 7: `hierophant` (0.09) — Wheel Spindle-Hierophant
+    # TIER 7: `hierophant` (0.09) — Wheel Spindle-Hierophant (`SPINDLE-07`)
     # -------------------------------------------------------------------------------------------------------
     dome7 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_hier7_dome", m_gold, f_brow=0.65, crown_lift=0.0190), pattern="ancients/glyph-band")
     mask7, mq7 = _porcelain_lich_mask(f"whl_{s}_hier7_mask", m_porc_gold)
@@ -1095,15 +1390,17 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_hierophant_tiara", "Porcelain Spindle-Hierophant Visage & Golden Wheel Halo", "head",
                               [dome7, mask7, *opt7, halo7], covers_hair=True, covers_face=True))
 
-    tr7 = _tag_pbr(torso_tube(f"whl_{s}_hier7_tr", core.WAIST - 0.048, core.TOP - 0.005, 0.017, m_mli_gold, n=44, rows=16), pattern="ancients/glyph-band")
-    col7 = stand_collar(f"whl_{s}_hier7_col", m_gold, high=0.042)
+    tr7 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_hier7_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.017, m_mli_gold, n=44, rows=16), pattern="ancients/glyph-band"),
+                       "SPINDLE-07", "#1c2128", u_center=0.50, mirror_u=True)
+    col7 = stand_collar(f"whl_{s}_hier7_col", m_gold, high=0.020)
     col7.role = "band"
     gor7 = _tag_pbr(_proud_gorget(f"whl_{s}_hier7_gor", 0.118, m_gold, [tr7], drop=0.095, scallop=0.014), pattern="ancient/baroque-scroll")
     sash7 = _tag_pbr(_proud_sash(f"whl_{s}_hier7_sash", m_porc_gold, [tr7, gor7], width=0.056), pattern="ancients/glyph-band")
     belt7 = _proud_belt(f"whl_{s}_hier7_belt", core.WAIST - 0.046, core.WAIST + 0.026, m_gold, [tr7, sash7])
     wheel_pec7 = _tag_pbr(_centerline_disc(f"whl_{s}_hier7_pec", core.CHEST + 0.012, 0.038, m_cyan, [tr7, gor7, sash7]), emissive="#54e8ff", emissive_energy=2.5)
-    items.append(_whl_compile(f"whl_{s}_hierophant_dalmatic", "Sleeveless Gold-MLI & Baroque-Glyph Hierophant Dalmatic", "torso",
-                              [tr7, col7, gor7, sash7, belt7, wheel_pec7]))
+    bus7 = _fourarm_busbar_sockets(f"whl_{s}_hier7", m_gold, [tr7])
+    items.append(_whl_compile(f"whl_{s}_hierophant_dalmatic", "4-Arm Sleeveless Gold-MLI & Baroque-Glyph Hierophant Dalmatic", "torso",
+                              [tr7, col7, gor7, sash7, belt7, wheel_pec7, *bus7]))
 
     items.append(_whl_compile(f"whl_{s}_hierophant_manicles", "Mirror-Gold & Porcelain Liturgical Cyber-Talons", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_hierophant_manicles", m_gold, m_porc_gold, m_gold, conduit_paint=m_cyan, f0=0.46)))
@@ -1130,7 +1427,7 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
                               [*pads7, *_lock_dorsal([hub7, bwheel7, pcol_l7, pcol_r7])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # TIER 8: `wheel_prime_director` (0.05) — Wheel Prime Continuum Director
+    # TIER 8: `wheel_prime_director` (0.05) — Wheel Prime Continuum Director (`PRIME-DIR`)
     # -------------------------------------------------------------------------------------------------------
     dome8 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_dir8_dome", m_gold, f_brow=0.64, crown_lift=0.0195), pattern="ancient/baroque-scroll")
     mask8, mq8 = _porcelain_lich_mask(f"whl_{s}_dir8_mask", m_porc_gold)
@@ -1144,8 +1441,9 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_director_crown", "Sovereign White-Porcelain Mask & Solar-Spindle Continuum Crown", "head",
                               [dome8, mask8, *opt8, *rays8], covers_hair=True, covers_face=True))
 
-    tr8 = _tag_pbr(torso_tube(f"whl_{s}_dir8_tr", core.WAIST - 0.048, core.TOP - 0.005, 0.018, m_gold, n=44, rows=16), pattern="ancient/baroque-scroll")
-    col8 = stand_collar(f"whl_{s}_dir8_col", m_porc_gold, high=0.044)
+    tr8 = _tag_stencil(_tag_pbr(torso_tube(f"whl_{s}_dir8_tr", core.WAIST - 0.048, core.TOP - 0.012, 0.018, m_gold, n=44, rows=16), pattern="ancient/baroque-scroll"),
+                       "PRIME-DIR", "#1c2128", u_center=0.50, mirror_u=True)
+    col8 = stand_collar(f"whl_{s}_dir8_col", m_porc_gold, high=0.020)
     col8.role = "band"
     gor8 = _tag_pbr(_proud_gorget(f"whl_{s}_dir8_gor", 0.118, m_porc_gold, [tr8], drop=0.096, scallop=0.014), pattern="ancients/glyph-band")
     ep8 = _high_cyber_epaulettes(f"whl_{s}_dir8", m_gold, [tr8, gor8], lift=0.028)
@@ -1153,8 +1451,9 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     sb8 = _tag_pbr(_proud_sash(f"whl_{s}_dir8_sb", m_void_a, [tr8, gor8, sa8], flip_side=True, width=0.050, clearance=0.0115), pattern="ancients/glyph-band-b")
     belt8 = _proud_belt(f"whl_{s}_dir8_belt", core.WAIST - 0.046, core.WAIST + 0.028, m_gold, [tr8, sa8, sb8])
     heart8 = _tag_pbr(_centerline_disc(f"whl_{s}_dir8_heart", core.CHEST + 0.012, 0.040, m_cyan, [tr8, gor8, sa8, sb8]), emissive="#54e8ff", emissive_energy=3.0)
-    items.append(_whl_compile(f"whl_{s}_director_aegis", "Sleeveless Mirror-Gold Continuum Cuirass & Crossed Glyph Stoles", "torso",
-                              [tr8, col8, gor8, *ep8, sa8, sb8, belt8, heart8]))
+    bus8 = _fourarm_busbar_sockets(f"whl_{s}_dir8", m_porc_gold, [tr8], radius=0.037)
+    items.append(_whl_compile(f"whl_{s}_director_aegis", "4-Arm Sleeveless Mirror-Gold Continuum Cuirass & Crossed Glyph Stoles", "torso",
+                              [tr8, col8, gor8, *ep8, sa8, sb8, belt8, heart8, *bus8]))
 
     items.append(_whl_compile(f"whl_{s}_director_talons", "Mirror-Gold & Porcelain Sovereign Neural-Conduit Talons", "gloves",
                               _whl_cyber_talon_gloves(f"whl_{s}_director_talons", m_gold, m_porc_gold, m_gold, conduit_paint=m_cyan, f0=0.44)))
@@ -1180,6 +1479,95 @@ def build_cyberliches_for_sex(s: str) -> List[Dict[str, Any]]:
     items.append(_whl_compile(f"whl_{s}_director_continuum", "Dorsal Prime Continuum Life-Support Throne & Golden Wheel-Arc", "back",
                               [*pads8, *_lock_dorsal([throne8, vat_l8, vat_r8, crown_arc8, orb8])]))
 
+    # -------------------------------------------------------------------------------------------------------
+    # TIER 9 (HERO, `share = 0.0`, STRICTLY LAST): `hero_arch_director_of_wheel` (`WHEEL-00`)
+    # Sovereign porcelain-and-24k-gold 4-arm neural-busbar regalia (`msh_lich_voltaic_phylactery_crozier` + `msh_yusar_pallid_aegis`)
+    # -------------------------------------------------------------------------------------------------------
+    dome9 = _tag_pbr(_spherical_skull_dome(f"whl_{s}_archdir_dome", m_porc_gold, f_brow=0.64, crown_lift=0.0195), pattern="ancient/baroque-scroll")
+    mask9, mq9 = _porcelain_lich_mask(f"whl_{s}_archdir_mask", m_porc_pure, clearance=0.0200)
+    opt9 = _tag_pbr(_mask_optic_nodes(f"whl_{s}_archdir", mq9, m_cyan, third_eye=True), emissive="#54e8ff", emissive_energy=3.1)
+    rays9 = []
+    for k_r, ang_r in enumerate((-0.52, -0.26, 0.0, 0.26, 0.52)):
+        r_dir9 = up_h * math.cos(ang_r) + lf_h * math.sin(ang_r)
+        p_b9 = a_h + (b_h - a_h) * 0.92 + lf_h * (0.068 * math.sin(ang_r)) + bk_h * 0.006
+        len_r9 = 0.088 if k_r == 2 else (0.072 if k_r in (1, 3) else 0.056)
+        rays9.append(horn(
+            f"whl_{s}_archdir_ray_{k_r}",
+            [p_b9 - r_dir9 * 0.010, p_b9 + r_dir9 * len_r9],
+            0.014, 0.003, m_gold, n=8, rows=5, rigid_joint="Head",
+        ))
+    halo_pts9 = [
+        a_h + (b_h - a_h) * (0.78 + 0.36 * math.sin(th)) + lf_h * (0.145 * math.cos(th)) + bk_h * 0.026
+        for th in np.linspace(-0.12 * math.pi, 1.12 * math.pi, 15)
+    ]
+    halo9 = tube(f"whl_{s}_archdir_halo", halo_pts9, [0.012, 0.012], m_gold, n=10, rigid_joint="Head")
+    items.append(_whl_compile(f"whl_{s}_arch_director_crown", "Arch-Director Sovereign Porcelain Death-Mask & Five-Ray Broken-Wheel Crown", "head",
+                              [dome9, mask9, *opt9, *rays9, halo9], covers_hair=True, covers_face=True))
+
+    cuir9, cuir9_ov = pf.forged_cuirass(
+        f"whl_{s}_archdir_cuir", m_porc_gold, trim_paint=m_gold,
+        style="ancient_hex", z_top=core.TOP - 0.012, z_bot=core.WAIST - 0.048, ease=0.022, keel=0.018, plackart=True,
+    )
+    _tag_stencil(cuir9, "WHEEL-00", "#1c2128", u_center=0.50, mirror_u=True)
+    cuir9_pts = [cuir9, *_flat(cuir9_ov(cuir9))]
+    col9 = stand_collar(f"whl_{s}_archdir_col", m_gold, high=0.021)
+    col9.role = "band"
+    gor9 = _tag_pbr(_proud_gorget(f"whl_{s}_archdir_gor", 0.118, m_gold, [cuir9], drop=0.096, scallop=0.015), pattern="ancient/baroque-scroll")
+    ep9 = _high_cyber_epaulettes(f"whl_{s}_archdir", m_gold, [cuir9, gor9], lift=0.030, span_x=0.082)
+    sa9 = _tag_pbr(_proud_sash(f"whl_{s}_archdir_sa", m_gold, [*cuir9_pts, gor9], flip_side=False, width=0.052, clearance=0.0105), pattern="ancients/glyph-band")
+    sb9 = _tag_pbr(_proud_sash(f"whl_{s}_archdir_sb", m_porc_gold, [*cuir9_pts, gor9, sa9], flip_side=True, width=0.052, clearance=0.0120), pattern="ancient/baroque-scroll")
+    belt9 = _proud_belt(f"whl_{s}_archdir_belt", core.WAIST - 0.046, core.WAIST + 0.030, m_gold, [*cuir9_pts, sa9, sb9])
+    heart9 = _tag_pbr(_centerline_disc(f"whl_{s}_archdir_heart", core.CHEST + 0.016, 0.042, m_cyan, [*cuir9_pts, gor9, sa9, sb9], thick=0.014), emissive="#54e8ff", emissive_energy=3.2)
+    bus9_outer = _fourarm_busbar_sockets(f"whl_{s}_archdir_bus", m_gold, cuir9_pts, radius=0.040)
+    bus9_core = _tag_pbr(_fourarm_busbar_sockets(f"whl_{s}_archdir_glow", m_cyan, cuir9_pts, radius=0.022), emissive="#54e8ff", emissive_energy=2.5)
+    items.append(_whl_compile(f"whl_{s}_arch_director_regalia", "Arch-Director Sovereign Porcelain-and-Gold 4-Arm Neural-Busbar Regalia", "torso",
+                              [*cuir9_pts, col9, gor9, *ep9, sa9, sb9, belt9, heart9, *bus9_outer, *bus9_core]))
+
+    items.append(_whl_compile(f"whl_{s}_arch_director_talons", "Arch-Director Sovereign White-Porcelain & 24k-Gold Neural Cyber-Talons", "gloves",
+                              _whl_cyber_talon_gloves(f"whl_{s}_arch_director_talons", m_porc_gold, m_gold, m_porc_pure, conduit_paint=m_cyan, f0=0.44)))
+
+    sk9 = _tag_pbr(torso_tube(f"whl_{s}_archdir_sk", core.ANKLE + 0.06, core.WAIST + 0.020, 0.026, m_porc_gold, n=48, rows=18,
+                              hang_from=core.WAIST - 0.02, flare=0.095), pattern="ancient/baroque-scroll")
+    tas9 = _flat(pf.forged_tassets(f"whl_{s}_archdir_tas", m_gold, trim_paint=m_porc_pure, lames=4, ease=0.032))
+    items.append(_whl_compile(f"whl_{s}_arch_director_vesture", "Arch-Director Sovereign Porcelain, Gold-Tasset & Baroque Continuum Vesture", "legs",
+                              [sk9, *tas9], legged=False))
+
+    items.append(_whl_compile(f"whl_{s}_arch_director_sabatons", "Arch-Director Forged White-Porcelain & 24k-Gold Sabatons", "feet",
+                              pf.forged_greaves_and_sabatons(f"whl_{s}_arch_director_sabatons", m_porc_pure, trim_paint=m_gold, boot_leather_paint=m_void_a)))
+
+    pads9, mnt9 = _dorsal_pad(f"whl_{s}_arch_director_spindle", m_gold, size=(0.21, 0.046, 0.25), host_torso=[*cuir9_pts, gor9, sa9, sb9])
+    throne9, ct9 = _dorsal_box(f"whl_{s}_archdir_throne", mnt9, dz=0.0, dx=0.0, width=0.20, height=0.26, depth=0.086, paint=m_porc_gold)
+    _tag_stencil(throne9, "WHEEL-00", "#1c2128", u_center=0.25, mirror_u=True)
+    vat_l9, _ = _mount_blob_on_pad(f"whl_{s}_archdir_vat_L", mnt9, dz=0.01, dx=-0.080, size=(0.076, 0.078, 0.23), paint=m_biogel)
+    vat_r9, _ = _mount_blob_on_pad(f"whl_{s}_archdir_vat_R", mnt9, dz=0.01, dx=0.080, size=(0.076, 0.078, 0.23), paint=m_biogel)
+    _tag_pbr([vat_l9, vat_r9], emissive="#4cf2b8", emissive_energy=1.5)
+    wheel_outer9 = [
+        ct9 + BACK_DIR * 0.036 + np.array([0.175 * math.cos(th), 0.0, 0.06 + 0.175 * math.sin(th)])
+        for th in np.linspace(-0.08 * math.pi, 1.68 * math.pi, 20)
+    ]
+    wheel_inner9 = [
+        ct9 + BACK_DIR * 0.032 + np.array([0.125 * math.cos(th), 0.0, 0.06 + 0.125 * math.sin(th)])
+        for th in np.linspace(0.05 * math.pi, 1.55 * math.pi, 16)
+    ]
+    arc_out9 = tube(f"whl_{s}_archdir_wout", wheel_outer9, [0.016, 0.016], m_gold, n=10, rigid_joint="Spine2")
+    arc_in9 = tube(f"whl_{s}_archdir_win", wheel_inner9, [0.011, 0.011], m_porc_pure, n=10, rigid_joint="Spine2")
+    spokes9 = [
+        tube(
+            f"whl_{s}_archdir_spk_{ks}",
+            [
+                ct9 + BACK_DIR * 0.034 + np.array([0.048 * math.cos(ang_s), 0.0, 0.06 + 0.048 * math.sin(ang_s)]),
+                ct9 + BACK_DIR * 0.035 + np.array([0.172 * math.cos(ang_s), 0.0, 0.06 + 0.172 * math.sin(ang_s)]),
+            ],
+            [0.008, 0.007], m_gold, n=8, rigid_joint="Spine2",
+        )
+        for ks, ang_s in enumerate((0.15 * math.pi, 0.50 * math.pi, 0.85 * math.pi, 1.25 * math.pi))
+    ]
+    orb9 = _tag_pbr(rosette(f"whl_{s}_archdir_orb", ct9 + BACK_DIR * 0.044 + np.array([0.0, 0.0, 0.04]), BACK_DIR, np.array([1.0, 0.0, 0.0]),
+                            0.054, m_cyan, n=18, thick=0.022, rigid_joint="Spine2"), emissive="#54e8ff", emissive_energy=3.2)
+    items.append(_whl_compile(f"whl_{s}_arch_director_spindle", "Arch-Director Sovereign Double Broken-Wheel Continuum Spindle & Cryo-Biogel Ark", "back",
+                              [*pads9, *_lock_dorsal([throne9, vat_l9, vat_r9, arc_out9, arc_in9, *spokes9, orb9])]))
+
+    assert len(items) == 54, f"Expected 54 Wheel pieces for sex={s}, got {len(items)}"
     return items
 
 
@@ -1257,6 +1645,15 @@ def _outfits_for(s: str) -> Dict[str, Dict[str, Any]]:
             "back":   f"whl_{s}_director_continuum",
             "hold":   {"R": "msh_lich_voltaic_phylactery_crozier", "L": "iridescent_opal_prism"},
         },
+        "hero_arch_director_of_wheel": {
+            "head":   f"whl_{s}_arch_director_crown",
+            "torso":  f"whl_{s}_arch_director_regalia",
+            "gloves": f"whl_{s}_arch_director_talons",
+            "legs":   f"whl_{s}_arch_director_vesture",
+            "feet":   f"whl_{s}_arch_director_sabatons",
+            "back":   f"whl_{s}_arch_director_spindle",
+            "hold":   {"R": "msh_lich_voltaic_phylactery_crozier", "L": "msh_yusar_pallid_aegis"},
+        },
     }
 
 
@@ -1266,12 +1663,13 @@ def _build_people_entry() -> Dict[str, Any]:
         "name": "Cyberliches (Wheel)",
         "godot_native": True,
         "note": (
-            "Post-human cybernetic ancients of Wheel (405, 886) on the NW edge of Ancient's Valley "
+            "Post-human 4-arm *Unleft* cybernetic ancients of Wheel (405, 886) on the NW edge of Ancient's Valley "
             "(120 souls @ 0.15x metabolic cal-eq; Ruling #53): desiccated ash-pallor pre-Cataclysm technocrats "
-            "sustained by dorsal life-support manifolds, porcelain visages, MLI voidsuits, hex-weave plates, "
-            "and bronze replacement cyber-arms (8 symmetric M+F Godot-native v2 tiers = 96 pieces)."
+            "sustained by dorsal life-support manifolds, smooth white porcelain death-masks, cryo-biogel cells, "
+            "pre-Cataclysm English technical stencils, and quad bronze cybernetic arms (`mod_arms_cyber_up` + "
+            "`mod_arms_cyber`, 8 crowd tiers + `hero_arch_director_of_wheel` = 108 pieces)."
         ),
-        "mods": ["mod_arms_cyber_up"],
+        "mods": ["mod_arms_cyber_up", "mod_arms_cyber"],
         "ancestry": {
             "african":   [0.15, 0.40],
             "asian":     [0.30, 0.60],
@@ -1300,6 +1698,27 @@ def _build_people_entry() -> Dict[str, Any]:
     }
 
 
+def _verify_compiled_items(items: Sequence[Dict[str, Any]]) -> None:
+    for it in items:
+        assert it["id"].startswith("whl_"), f"Non-whl ID: {it['id']}"
+        gp = GODOT_CHAR_DIR / it["glb"]
+        assert gp.exists(), f"Missing GLB: {gp}"
+        if it["slot"] == "torso":
+            assert int(it.get("arms", 2)) == 4, f"4-arm Wheel torso {it['id']} missing arms=4!"
+        j, b = glbio.read_glb(gp.read_bytes())
+        pr = j["meshes"][0]["primitives"][0]
+        at = pr["attributes"]
+        assert "TEXCOORD_1" in at, f"{it['id']} missing UV2 TEXCOORD_1!"
+        if it["slot"] != "head" and j.get("skins"):
+            jnames = [j["nodes"][k].get("name", "").split(":")[-1] for k in j["skins"][0]["joints"]]
+            bad_j = [idx for idx, nm in enumerate(jnames) if nm == "Head" or nm.startswith("Head") or nm.startswith("face_")]
+            if bad_j:
+                JJ = glbio.accessor(j, b, at["JOINTS_0"])
+                WW = glbio.accessor(j, b, at["WEIGHTS_0"])
+                leaks = int((np.isin(JJ, bad_j) & (WW > 0)).any(axis=1).sum())
+                assert leaks == 0, f"{it['id']} ({it['slot']}) has {leaks} Head/face_* leaked vertices!"
+
+
 def main() -> None:
     t0 = time.perf_counter()
     props_db = json.loads((GODOT_CHAR_DIR / "props.json").read_text(encoding="utf-8"))
@@ -1307,22 +1726,29 @@ def main() -> None:
     valid_props = set(raw_props.keys()) if isinstance(raw_props, dict) else {p["id"] for p in raw_props}
 
     with whl_motif_scope():
-        print("[cyberliches_native] Compiling 48 mpfb_male Wheel Cyberlich garments (8 tiers x 6 slots)...")
+        print("[cyberliches_native] Compiling 54 mpfb_male Wheel 4-Arm Cyberlich garments (9 tiers x 6 slots)...")
         set_body("mpfb_male")
         male_items = build_cyberliches_for_sex("m")
 
-        print("[cyberliches_native] Compiling 48 mpfb_female Wheel Cyberlich garments (8 tiers x 6 slots)...")
+        print("[cyberliches_native] Compiling 54 mpfb_female Wheel 4-Arm Cyberlich garments (9 tiers x 6 slots)...")
         set_body("mpfb_female")
         female_items = build_cyberliches_for_sex("f")
 
     people_entry = _build_people_entry()
-    tier_sum = round(sum(float(w) for _, w in people_entry["tiers"]), 6)
-    assert abs(tier_sum - 1.0) < 1e-9, f"Tier shares sum to {tier_sum} != 1.0!"
-    assert len(male_items) == 48 and len(female_items) == 48, f"Expected 48M+48F, got {len(male_items)}M+{len(female_items)}F!"
+    pos_tiers = [(t, Decimal(str(w))) for t, w in people_entry["tiers"] if Decimal(str(w)) > 0]
+    zero_tiers = [(i, t, Decimal(str(w))) for i, (t, w) in enumerate(people_entry["tiers"]) if Decimal(str(w)) == 0]
+    pos_sum = sum(w for _, w in pos_tiers)
+    assert pos_sum == Decimal("1.00") or pos_sum == Decimal("1.000000"), f"Positive tier shares sum to {pos_sum} != 1.0!"
+    assert len(zero_tiers) == 1 and zero_tiers[0][0] == len(people_entry["tiers"]) - 1 and zero_tiers[0][1] == "hero_arch_director_of_wheel"
+    assert len(male_items) == 54 and len(female_items) == 54, f"Expected 54M+54F, got {len(male_items)}M+{len(female_items)}F!"
+
+    _verify_compiled_items(male_items)
+    _verify_compiled_items(female_items)
 
     m_ids = {it["id"]: it["slot"] for it in male_items}
     f_ids = {it["id"]: it["slot"] for it in female_items}
     for sex_key, id_map in (("male", m_ids), ("female", f_ids)):
+        assert len(people_entry["outfits"][sex_key]) == 9
         for tid, outf in people_entry["outfits"][sex_key].items():
             for sl in ("head", "torso", "gloves", "legs", "feet", "back"):
                 gid = outf.get(sl)

@@ -23,7 +23,7 @@ FURN_CULTURE('pylon', { name: 'Pylon', pack: 'iziz', influences: 'neo-Ancient mo
 FURN({
   key: 'pylon_common_banquette', name: 'Leather banquette', culture: 'pylon', tier: 'common', type: 'bench', setting: 'indoor',
   rooms: ['living', 'hall', 'tavern', 'antechamber'], anchor: 'wall', clearance: { front: 0.8 },
-  materials: ['stone', 'leather', 'metal'],
+  materials: ['stone', 'hide', 'metal'],
   w: 2.4, d: 0.75, h: 0.85, variants: 1,
   build: function (F) {
     const conc = F.col('concrete'), lea = F.col('orangeLeather'), gun = F.col('gunmetal');
@@ -38,7 +38,7 @@ FURN({
     F.box(0, 0.30, -0.355, 2.4, 0.55, 0.04, 0, conc, 'stone');                            /* concrete wall spine */
     for (const s of [-1, 1]) {
       F.box(s * 1.15, 0.30, 0, 0.10, 0.28, 0.73, 0, conc, 'stone');                       /* plinth cheeks */
-      F.bolster(s * 1.03, 0.47, 0.04, 0.54, 0.065, 0, F.shade(lea, -0.05), 'leather');    /* leather arm bolsters */
+      F.bolster(s * 1.03, 0.47, 0.04, 0.54, 0.065, F.TAU / 4, F.shade(lea, -0.05), 'leather'); /* leather arm bolsters */
     }
   }
 });
@@ -75,7 +75,7 @@ FURN({
 FURN({
   key: 'pylon_court_platform_bed', name: 'Walnut platform bed', culture: 'pylon', tier: 'court', type: 'bed', setting: 'indoor',
   rooms: ['bedroom'], anchor: 'wall', clearance: { front: 0.9, left: 0.5, right: 0.5 },
-  materials: ['timber', 'stone', 'cloth', 'leather', 'bronze'],
+  materials: ['timber', 'stone', 'cloth', 'hide', 'bronze'],
   w: 2.0, d: 2.3, h: 1.2, variants: 1,
   build: function (F) {
     const wal = F.col('walnut'), dk = F.col('walnutDark');

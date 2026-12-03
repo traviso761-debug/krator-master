@@ -1,0 +1,37 @@
+{
+ "region": "oidong-valley",
+ "from": "openworld/oidong-highrift/tools/valley_land.py --region",
+ "note": "the Oidong Valley and the High Rift after the water's work, 500 m a sample; the far ring of every valley station",
+ "box_px": [
+  936,
+  1500,
+  1700,
+  1722
+ ],
+ "m_per_sample": 500.0,
+ "size": [
+  3057,
+  889
+ ],
+ "origin_px": [
+  1306.0,
+  1634.0
+ ],
+ "height": {
+  "lo": -2021.2,
+  "hi": 17678.3
+ },
+ "erode": {
+  "steps": 30,
+  "kdt": 0.25,
+  "m": 0.5,
+  "ks": 260.0,
+  "theta": 0.45,
+  "a_c": 1500000.0
+ },
+ "wall_p": 2.0,
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le"
+ }
+}

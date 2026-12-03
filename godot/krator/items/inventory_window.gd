@@ -16,6 +16,8 @@ signal refused(why: String)
 var inv: RefCounted = null
 var thumbs: Node = null
 var owner_name := ""
+var read_only := false
+var other_inv: Callable = Callable()       # -> the KInventory open beside this one (a double click sends a thing across), or null
 var page_name := "body"
 var slots: Array = []
 var _title: Label
@@ -132,6 +134,10 @@ func refresh() -> void:
 	if inv == null:
 		return
 	_title.text = "%s  ·  inventory" % owner_name
+	_note.visible = not read_only
+	var across: bool = other_inv.is_valid() and other_inv.call() != null and other_inv.call() != inv
+	_note.text = ("Drag to move  ·  double click to hand it across  ·  right click to wear or wield" if across
+		else "Drag to move  ·  double click to wear or wield  ·  drag onto the body to equip")
 	var load: float = inv.call("load_kg")
 	var cap: float = inv.call("cap_kg")
 	var gross: float = inv.call("gross_kg")
@@ -166,5 +172,7 @@ func refresh() -> void:
 		sl.set("inv", inv)
 		sl.set("where", page_name)
 		sl.set("index", i)
+		sl.set("read_only", read_only)
+		sl.set("other", other_inv)
 		sl.queue_redraw()
 	reset_size()

@@ -19,13 +19,39 @@ CUT.SPECIES=[
  {key:'ringreed',name:'Ring reeds',habit:'reed',H:[2.4,4.2],rb:[.6,1.2],tags:{climate:'hypertropic..cold',aridity:'humid',abyssal:true,riparian:'yes',form:'reed'},model:'Phragmites, Typha'},
  {key:'rankgrass',name:'Rankgrass',habit:'tussock',H:[.5,1.1],rb:[.4,.8],tags:{climate:'hypertropic..subtropic',aridity:'arid..semiarid',abyssal:true,riparian:'no',form:'salt grass'},model:'Distichlis, Puccinellia'},
  {key:'measuremelon',name:'Measure melon',habit:'vine',H:[.4,.7],rb:[1.2,2],tags:{climate:'subtropic..temperate',aridity:'semiarid..subhumid',abyssal:false,riparian:'no',form:'vine'},model:'Cucumis melo'},
- {key:'circlelichen',name:'Circle lichen',habit:'crust',H:[.005,.01],rb:[.05,.9],tags:{climate:'temperate..cold',aridity:'arid..humid',abyssal:false,riparian:'no',form:'crustose lichen'},model:'Rhizocarpon, Xanthoria'}];
+ {key:'circlelichen',name:'Circle lichen',habit:'crust',H:[.005,.01],rb:[.05,.9],tags:{climate:'temperate..cold',aridity:'arid..humid',abyssal:false,riparian:'no',form:'crustose lichen'},model:'Rhizocarpon, Xanthoria'},
+ {key:'stepfern',name:'Stair-frond fern',habit:'fern',H:[.6,1.4],rb:[.5,1.0],tags:{climate:'hypertropic..temperate',aridity:'humid',abyssal:true,riparian:'both',form:'fern'},model:'Pteris, Blechnum'},
+ {key:'chordmoss',name:'Chord-cushion moss',habit:'moss',H:[.15,.4],rb:[.3,.8],tags:{climate:'hypertropic..cold',aridity:'humid',abyssal:true,riparian:'both',form:'cushion moss'},model:'Leucobryum'},
+ {key:'plumbvine',name:'Plumb-line creeper',habit:'vine',H:[2.0,6.0],rb:[.2,.5],tags:{climate:'hypertropic..temperate',aridity:'humid',abyssal:true,riparian:'no',form:'hanging vine'},model:'Cissus'},
+ {key:'saltglass',name:'Ruled glasswort',habit:'succulent',H:[.2,.5],rb:[.2,.45],tags:{climate:'hypertropic..subtropic',aridity:'arid..semiarid',abyssal:true,riparian:'no',form:'halophyte'},model:'Salicornia'},
+ {key:'chamberfungus',name:'Culm-chamber bracket',habit:'fungus',H:[.1,.25],rb:[.15,.4],tags:{climate:'hypertropic',aridity:'humid',abyssal:true,riparian:'no',form:'shelf fungus'},model:'Trametes'},
+ {key:'echolily',name:'Dusk-echo marsh-lily',habit:'lily',H:[.5,1.0],rb:[.25,.5],tags:{climate:'hypertropic..temperate',aridity:'humid',abyssal:true,riparian:'yes',form:'marsh lily'},model:'Crinum'},
+ {key:'tallysedge',name:'Tally-node sedge',habit:'sedge',H:[.8,1.6],rb:[.4,.7],tags:{climate:'hypertropic..cold',aridity:'humid',abyssal:true,riparian:'yes',form:'sedge'},model:'Carex'},
+ {key:'gourdsquash',name:'Quart-gourd',habit:'vine',H:[.3,.5],rb:[.8,1.5],tags:{climate:'subtropic..temperate',aridity:'semiarid..subhumid',abyssal:false,riparian:'no',form:'gourd'},model:'Lagenaria'},
+ {key:'prismthyme',name:'Face-crack thyme',habit:'subshrub',H:[.15,.35],rb:[.3,.65],tags:{climate:'temperate..cold',aridity:'semiarid',abyssal:false,riparian:'no',form:'mat subshrub'},model:'Thymus'},
+ {key:'gridclover',name:'Lattice-leaf trefoil',habit:'herb',H:[.15,.3],rb:[.35,.7],tags:{climate:'hypertropic..temperate',aridity:'humid',abyssal:true,riparian:'no',form:'clover'},model:'Trifolium'},
+ {key:'bamboodew',name:'Node-mist sundew',habit:'rosette',H:[.08,.2],rb:[.15,.3],tags:{climate:'hypertropic',aridity:'humid',abyssal:true,riparian:'yes',form:'sundew'},model:'Drosera'},
+ {key:'rimsaxifrage',name:'Lip-ledge saxifrage',habit:'cushion',H:[.1,.25],rb:[.2,.5],tags:{climate:'cold..polar',aridity:'semiarid',abyssal:false,riparian:'no',form:'cushion'},model:'Saxifraga'},
+ {key:'bittenpuff',name:'Notch-spore puffball',habit:'fungus',H:[.12,.3],rb:[.12,.28],tags:{climate:'hypertropic..temperate',aridity:'humid',abyssal:true,riparian:'no',form:'puffball'},model:'Lycoperdon'}];
 CUT.HARVEST={
  hyperbamboo:HV('culms (scaffolds, water pipes, the pass road\'s bridges)',['shoots','bamboo rice (once in decades, when a grove flowers together and dies)'],false,'The leaves are fodder. A grove flowers all at once and dies: the valley\'s bamboo rice.'),
- ringreed:HV('thatch, matting',['rhizomes (flour)'],false,''),
+ ringreed:HV('thatch, matting',['rhizomes (flour)'],false,'Cut in concentric bands along the upper and lower lake margins.'),
  rankgrass:HV('salt-tolerant thatch',[],false,'Grazing on the flats.'),
  measuremelon:HV('none',['melons (three sizes)'],false,'Dilihan\'s measures: a market measure is so many melons. The stuck ones stay hard and small. No catalog piece yet (KNOWN_ISSUES.md).'),
- circlelichen:HV('none',[],true,'Scraped and steeped as an antiseptic wash (as Usnea).')};
+ circlelichen:HV('none',[],true,'Scraped and steeped as an antiseptic wash (as Usnea).'),
+ stepfern:HV('none',['fiddleheads'],false,'Dense-air fern whose pinnae step in discrete quantised lengths under the Cut\'s warp.'),
+ chordmoss:HV('caulking; packing',[],false,'Velvet-green cushions growing in straight chord rows along damp cut-wall ledges.'),
+ plumbvine:HV('cordage; lashing',[],false,'Dead-vertical curtain vines dropping straight down sheer basalt cut-faces; twisted into winch rope.'),
+ saltglass:HV('soda-ash',['salted shoots'],false,'Fleshy halophyte sprouting in ruled lines between rankgrass rows on the salt flats.'),
+ chamberfungus:HV('tinder (punk)',[],false,'Tough ochre brackets fruiting inside bitten-open hyperbamboo chambers.'),
+ echolily:HV('none',['bulbs (roasted)'],true,'Pale blue-white marsh-lilies blooming in the open water lanes between ring-reed bands.'),
+ tallysedge:HV('measuring cord; mats',[],false,'Three-angled lakeside sedge whose bracts space at exact 10 cm warp intervals.'),
+ gourdsquash:HV('vessels (nested flasks)',['young gourds'],false,'Hard-shelled gourds ripening in exact nested volume ratios; dried as Dilihan liquid measures.'),
+ prismthyme:HV('seasoning',['leaves'],true,'Aromatic mat-thyme colonising horizontal bedding cracks on the mid cut-walls.'),
+ gridclover:HV('fodder',[],false,'Geometric pale-veined clover carpets in hyperbamboo grove clearings.'),
+ bamboodew:HV('none',[],true,'Sticky crimson sundew rosettes around hyperbamboo shoot beds; steeped for coughs.'),
+ rimsaxifrage:HV('none',[],true,'White-starred cushion saxifrage gripping the windswept 5 km cut lip.'),
+ bittenpuff:HV('styptic spores',['young fruiting body'],true,'Dark-banded puffball fruiting on decaying hyperbamboo litter.')};
 CUT.SPECIES.forEach(S=>{S.tags.harvest=CUT.HARVEST[S.key];});
 CUT.byKey={};CUT.SPECIES.forEach(S=>{CUT.byKey[S.key]=S;});
 CUT.FRUIT_KEYS=[];
@@ -78,6 +104,8 @@ G.disc=function(seg){seg=seg||18;const pos=[],nor=[],uv=[],col=[];for(let s=0;s<
  return make(pos,nor,uv,col);};
 // a melon: a squat sphere
 G.melon=function(){const g=new T3.SphereGeometry(.5,7,5);g.scale(1,.86,1);g.translate(0,.43,0);return g;};
+G.mound=function(f){const g=new T3.IcosahedronGeometry(.5,1);g.scale(1,f==null?.42:f,1);g.translate(0,(f==null?.42:f)*.35,0);return g;};
+G.stalk=function(){const g=new T3.CylinderGeometry(.06,.09,1,6,2);g.translate(0,.5,0);return g;};
 
 // ---------------------------------------------------------------- textures and materials
 // The no-pack stand-ins (the page without the library's textures, as in the open world): plain shapes in each cell of a
@@ -95,6 +123,7 @@ TX.disc=BIO.canvasTex(64,64,(g,w,h)=>{g.fillStyle='#d8d8d0';g.fillRect(0,0,w,h);
 TX.melonSkin=BIO.canvasTex(128,128,(g,w,h)=>{g.fillStyle='#c4bc84';g.fillRect(0,0,w,h);g.strokeStyle='rgba(240,236,200,.75)';g.lineWidth=1.2;
  for(let i=0;i<18;i++){g.beginPath();g.moveTo(0,(i*29)%h);for(let x=0;x<=w;x+=8)g.lineTo(x,((i*29)+((x*13+i*7)%17)-8)%h);g.stroke();}
  for(let i=0;i<10;i++){g.beginPath();g.moveTo((i*13)%w,0);g.lineTo((i*13+9)%w,h);g.stroke();}});
+const WHITE2=BIO.canvasTex(2,2,g=>{g.fillStyle='#fff';g.fillRect(0,0,2,2);});
 const M=CUT.MAT={
  hleaf:BIO.leafMat(TX.hleaf,'cut-hleaf',{aN:false,swayW:'(-position.y)',swayA:.10,axis:1,alphaTest:.38}),
  reed:BIO.leafMat(TX.reed,'cut-reed',{swayW:'(position.y)',swayA:.10,alphaTest:.4}),
@@ -103,7 +132,8 @@ const M=CUT.MAT={
  culm:new T3.MeshLambertMaterial({color:0xffffff,map:TX.culm,vertexColors:true,side:T3.DoubleSide}),
  fruit:new T3.MeshLambertMaterial({color:0xffffff,map:TX.melonSkin}),
  disc:new T3.MeshLambertMaterial({color:0xffffff,map:TX.disc,vertexColors:true,side:T3.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
- shoot:BIO.solidMat(null,0xffffff),
+ shoot:BIO.solidMat(WHITE2,0xffffff),
+ solid:BIO.solidMat(WHITE2,0xffffff),
  /* the echoes: a faint pale copy, seen only at dusk (its opacity from the world clock: CUT.echoLight, set each frame by the host) */
  echo:new T3.MeshBasicMaterial({color:0xa8c4dc,transparent:true,opacity:0,depthWrite:false,fog:true,side:T3.DoubleSide,blending:T3.AdditiveBlending})};   /* additive: a pale glow against the dusk, never a dark shape */
 M.culm.userData.bio={kind:'bark'};M.fruit.userData.bio={kind:'bark'};M.disc.userData.bio={kind:'bark'};
@@ -111,14 +141,8 @@ CUT.echoLight=v=>{M.echo.opacity=v;M.echo.visible=v>.004;};
 CUT.LIB=BIO.libSwap('cut',M);
 
 // ---------------------------------------------------------------- the items
-// the culm: three intact lengths (20, 24, 28 internodes) and three bitten ones (one bite each, at a third, a half and two
-// thirds of the way up); a grove draws from them by its own internode count, so every node in a grove lines up
 CUT.CULM_N=[20,24,28];
-/* three LOD tiers each (CUT.CULM_LOD: the core's runtime ranges): near in full, mid with two rows an internode, far one */
 CUT.CULM_LOD={near:350,mid:1200};
-/* ON THE CORE'S BAMBOO (BIO.bamboo.culm, core/biome/33b-core-bamboo.js; the final rebuild, pair 10, BACKPORT.md's "BIO.bamboo for every bamboo"): the
-   culm was lifted from G.culm above, and with these options writes its vertices exactly (node core/biome/test-bamboo.js, which reads G.culm here: keep
-   it). A page without 33b (nhighlands, which reads this file for exchanges 7 and 8) draws from G.culm, the same vertices */
 const CULM=o=>BIO.bamboo&&BIO.bamboo.culm?BIO.bamboo.culm(o):G.culm(o.n,o.seg,o.bite||null,o.fs,o.cut);
 CUT.CULM_N.forEach(n=>{BIO.def('hculm'+n,CULM({n,seg:6}),M.culm,{label:'Hyperbamboo culms',cls:'flora'});
  BIO.def('hculmm'+n,CULM({n,seg:5,fs:[0,.5]}),M.culm,{label:'Hyperbamboo culms',cls:'flora'});BIO.def('hculmf'+n,CULM({n,seg:4,fs:[0]}),M.culm,{label:'Hyperbamboo culms',cls:'flora'});});
@@ -132,7 +156,23 @@ BIO.def('hshoot',G.shoot(),M.shoot,{label:'Hyperbamboo shoots',cls:'flora'});
 [0,4,8].forEach((c,i)=>BIO.def('melon'+i,G.stand(c,2),M.melon,{label:'Measure melon vines',cls:'flora'}));
 BIO.def('mfruit',G.melon(),M.fruit,{label:'Measure melons (three sizes)',cls:'flora'});
 BIO.def('lichen',G.disc(14),M.disc,{label:'Circle lichen',cls:'flora'});
+BIO.def('cutfern',G.stand(1,3),M.reed,{label:'Stair-frond fern',cls:'flora'});
+BIO.def('cutmoss',G.mound(.38),M.solid,{label:'Chord-cushion moss',cls:'flora'});
+BIO.def('cutvine',G.stalk(),M.solid,{label:'Plumb-line creeper',cls:'flora'});
+BIO.def('cutglass',G.stalk(),M.solid,{label:'Ruled glasswort',cls:'flora'});
+BIO.def('cutfungus',G.mound(.25),M.solid,{label:'Culm-chamber bracket',cls:'flora'});
+BIO.def('cutlily',G.shoot(),M.solid,{label:'Dusk-echo marsh-lily',cls:'flora'});
+BIO.def('cutsedge',G.stand(4,3),M.reed,{label:'Tally-node sedge',cls:'flora'});
+BIO.def('cutgourd',G.melon(),M.fruit,{label:'Quart-gourd',cls:'flora'});
+BIO.def('cutthyme',G.mound(.22),M.solid,{label:'Face-crack thyme',cls:'flora'});
+BIO.def('cutclover',G.mound(.2),M.solid,{label:'Lattice-leaf trefoil',cls:'flora'});
+BIO.def('cutdew',G.mound(.18),M.solid,{label:'Node-mist sundew',cls:'flora'});
+BIO.def('cutsax',G.mound(.26),M.solid,{label:'Lip-ledge saxifrage',cls:'flora'});
+BIO.def('cutpuff',G.mound(.7),M.solid,{label:'Notch-spore puffball',cls:'flora'});
 CUT.PAL={culm:[0x5e8a6c,0x6a9474,0x7a9a6a,0x5a7e70,0x8aa070],culmOld:[0x9a9a78,0xa8a27e,0x8e8c6c],leaf:[0x7a9a54,0x86a45a,0x6e8c4e],
  reed:[0xa8b07a,0x98a46c,0xb4b884],rank:[0xb8c4c8,0xa8b8c0,0xc4ccd0],melon:[0xd0c48a,0xc8bc80,0xd8cc94],stuck:[0x9aa86a,0x8e9c62],
- lichen:[0xb8c040,0xc8c850,0xe07a2a,0xe8902e,0xd0d070]};
+ lichen:[0xb8c040,0xc8c850,0xe07a2a,0xe8902e,0xd0d070],
+ cutfern:[0x4e7c3a,0x5c8c44],cutmoss:[0x527a32,0x628a3c],cutvine:[0x486e34,0x567e3e],cutglass:[0xa4524a,0xb86658],
+ cutfungus:[0xc6a874,0xd4b884],cutlily:[0xc4d8e8,0xd4e6f2],cutsedge:[0x6e8a48,0x7e9a54],cutgourd:[0xc4b06a,0xd4c078],
+ cutthyme:[0x946488,0xa6769a],cutclover:[0x5e8c3e,0x6e9c48],cutdew:[0xb84644,0xc85852],cutsax:[0xd4dcd2,0xe2e8dc],cutpuff:[0xb8a88a,0xc8b89a]};
 })();

@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 78,
-  "totalPieces": 3144,
+  "kitCount": 79,
+  "totalPieces": 3181,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -4843,8 +4843,8 @@
       "pack": "desert-nomads",
       "defaultDoorH": 2.1,
       "access": "ground",
-      "pieceCount": 48,
-      "tradeCount": 12,
+      "pieceCount": 56,
+      "tradeCount": 18,
       "order": [
         "tent-bayt-small",
         "tent-khaima-small",
@@ -4862,6 +4862,12 @@
         "tent-supply",
         "tent-seer",
         "tent-hookah",
+        "dn_tent_butcher",
+        "dn_tent_weaver_sadu",
+        "dn_tent_brewer",
+        "dn_tent_guest_camel_line",
+        "dn_tent_warband",
+        "dn_tent_healer",
         "camel-riding",
         "camel-war",
         "camel-pack",
@@ -4885,6 +4891,7 @@
         "struck-hearth-ring",
         "zariba-thorn-bundle",
         "zariba-thorn-pile",
+        "well-head",
         "cart-camel",
         "camel-litter",
         "tether-hobble",
@@ -4893,7 +4900,8 @@
         "goat-zariba",
         "sheep-fold",
         "cattle-zariba",
-        "emu-pen"
+        "emu-pen",
+        "dn_pen_dairy_cheese"
       ],
       "pieces": {
         "tent-bayt-small": {
@@ -5090,6 +5098,83 @@
           "wealth": "middle",
           "types": [
             "tavern"
+          ]
+        },
+        "dn_tent_butcher": {
+          "name": "Butcher's tent",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 4.3,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "dn_tent_weaver_sadu": {
+          "name": "Sadu weaver and dyer tent",
+          "w": 13.0,
+          "d": 10.5,
+          "h": 3.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "dn_tent_brewer": {
+          "name": "Brewer's tent",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry",
+            "tavern"
+          ]
+        },
+        "dn_tent_guest_camel_line": {
+          "name": "Caravaneers' guest tent and camel line",
+          "w": 15.0,
+          "d": 13.5,
+          "h": 4.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "inn"
+          ]
+        },
+        "dn_tent_warband": {
+          "name": "War-band's tent",
+          "w": 13.5,
+          "d": 11.5,
+          "h": 4.9,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi",
+            "military"
+          ]
+        },
+        "dn_tent_healer": {
+          "name": "Healer's tent",
+          "w": 11.0,
+          "d": 10.0,
+          "h": 4.6,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "civic",
+            "shop"
           ]
         },
         "camel-riding": {
@@ -5322,6 +5407,16 @@
           "wealth": 0.5,
           "types": []
         },
+        "well-head": {
+          "name": "Camp dry-stone well head",
+          "w": 3.1,
+          "d": 2.45,
+          "h": 2.3,
+          "variants": 2,
+          "family": "well",
+          "wealth": 0.5,
+          "types": []
+        },
         "cart-camel": {
           "name": "Camel cart",
           "w": 2.6,
@@ -5411,24 +5506,52 @@
           "family": "misc",
           "wealth": 0.5,
           "types": []
+        },
+        "dn_pen_dairy_cheese": {
+          "name": "Milking pen and cheese awning",
+          "w": 14.5,
+          "d": 11.5,
+          "h": 3.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "farm",
+            "industry"
+          ]
         }
       },
       "trades": {
+        "brewers": [
+          "dn_tent_brewer"
+        ],
+        "butchers": [
+          "dn_tent_butcher"
+        ],
         "dairymen": [
+          "dn_pen_dairy_cheese",
           "goat-zariba",
           "cattle-zariba"
+        ],
+        "healers and nurses": [
+          "dn_tent_healer"
         ],
         "herders of the camp (extra)": [
           "goat-zariba",
           "sheep-fold",
           "cattle-zariba",
-          "tether-line"
+          "tether-line",
+          "well-head"
         ],
         "household service": [
           "tent-sheikh"
         ],
+        "innkeepers and grooms": [
+          "dn_tent_guest_camel_line"
+        ],
         "innkeepers and servers": [
-          "tent-hookah"
+          "tent-hookah",
+          "dn_tent_guest_camel_line"
         ],
         "market traders": [
           "tent-supply"
@@ -5445,6 +5568,9 @@
         "smiths and craftsmen": [
           "tent-smithy"
         ],
+        "soldiers": [
+          "dn_tent_warband"
+        ],
         "swineherds and duck keepers": [
           "emu-pen"
         ],
@@ -5453,6 +5579,9 @@
         ],
         "temple priests and servants": [
           "tent-seer"
+        ],
+        "weavers and dyers": [
+          "dn_tent_weaver_sadu"
         ]
       }
     },
@@ -7397,7 +7526,7 @@
       "pack": "tents",
       "defaultDoorH": 2.0,
       "access": "ground",
-      "pieceCount": 34,
+      "pieceCount": 39,
       "tradeCount": 0,
       "order": [
         "tn-ridge-s",
@@ -7425,6 +7554,11 @@
         "tn-roundend-l",
         "tn-wagon-m",
         "tn-screen-s",
+        "tn-struck-pony-load",
+        "tn-dasri-bayt-3pole",
+        "tn-dasri-bayt-long",
+        "tn-struck-camel-bale",
+        "tn-struck-yak-load",
         "tn-camp-band",
         "tn-camp-halt",
         "tn-dress-kimr",
@@ -7733,6 +7867,67 @@
           "variants": 2,
           "family": "misc",
           "wealth": "poor",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tn-struck-pony-load": {
+          "name": "Struck tent poles and felt-roll pony load",
+          "w": 1.5,
+          "d": 2.5,
+          "h": 1.22,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tn-dasri-bayt-3pole": {
+          "name": "Dasri 3-pole black goat-hair bayt al-shaar",
+          "w": 8.0,
+          "d": 9.5,
+          "h": 2.8,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "tn-dasri-bayt-long": {
+          "name": "Dasri long sheikh and caravan bayt al-shaar",
+          "w": 12.0,
+          "d": 10.5,
+          "h": 3.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-single",
+            "civic"
+          ]
+        },
+        "tn-struck-camel-bale": {
+          "name": "Struck Dasri bayt and sadu camel pack-bale",
+          "w": 1.65,
+          "d": 2.65,
+          "h": 1.34,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "tn-struck-yak-load": {
+          "name": "Struck Xanadu caravan felt-roll and tea-chest yak load",
+          "w": 1.6,
+          "d": 2.55,
+          "h": 1.38,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
           "types": [
             "infrastructure"
           ]
@@ -24442,8 +24637,8 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 65,
-      "tradeCount": 40,
+      "pieceCount": 69,
+      "tradeCount": 41,
       "order": [
         "vern_house_poor_a",
         "vern_house_poor_b",
@@ -24476,6 +24671,10 @@
         "vern_hospital",
         "vern_barracks",
         "vern_alchemist",
+        "vern_merchant_tower",
+        "vern_shrine",
+        "vern_shrine_small",
+        "vern_factor_house",
         "vern_silos",
         "vern_tank",
         "vern_generator",
@@ -24897,6 +25096,59 @@
           "types": [
             "civic",
             "industry"
+          ]
+        },
+        "vern_merchant_tower": {
+          "name": "Merchant wind-catcher tower",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 27.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling"
+          ]
+        },
+        "vern_shrine": {
+          "name": "Domed shrine",
+          "w": 16.0,
+          "d": 20.0,
+          "h": 18.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "vern_shrine_small": {
+          "name": "Village domed shrine",
+          "w": 9.0,
+          "d": 12.0,
+          "h": 10.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "civic",
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "vern_factor_house": {
+          "name": "Factor's house and weigh porch",
+          "w": 20.0,
+          "d": 16.0,
+          "h": 13.0,
+          "variants": 2,
+          "family": "civic",
+          "wealth": "rich",
+          "types": [
+            "civic",
+            "single-family dwelling",
+            "market/shop"
           ]
         },
         "vern_silos": {
@@ -25353,7 +25605,8 @@
         ],
         "customs officers and clerks": [
           "vern_toll_house",
-          "vern_customs_house"
+          "vern_customs_house",
+          "vern_factor_house"
         ],
         "dairymen": [
           "vern_byre"
@@ -25392,7 +25645,9 @@
         ],
         "household service": [
           "vern_house_rich_a",
-          "vern_house_rich_b"
+          "vern_house_rich_b",
+          "vern_merchant_tower",
+          "vern_factor_house"
         ],
         "industrial workers": [
           "vern_salvage_yard",
@@ -25451,6 +25706,10 @@
           "vern_provisioner",
           "vern_tailor",
           "vern_apothecary"
+        ],
+        "shrine keepers": [
+          "vern_shrine",
+          "vern_shrine_small"
         ],
         "smiths and craftsmen": [
           "vern_smithy",
@@ -42359,6 +42618,302 @@
           "br_bldg_weaver"
         ]
       }
+    },
+    "korona": {
+      "id": "korona",
+      "name": "Korona Tepui, Hoar-Table, Toad-Men & Silkhead",
+      "culture": "korona",
+      "lineage": "catalog",
+      "pack": "korona",
+      "defaultDoorH": 2.5,
+      "access": "ground",
+      "pieceCount": 20,
+      "tradeCount": 0,
+      "order": [
+        "kor_tepui_house",
+        "kor_tepui_longhouse",
+        "kor_reagent_dryer",
+        "kor_silk_span_anchor",
+        "kor_hum_shrine",
+        "kor_obsidian_knapping_shelter",
+        "kor_lacefan_lantern_post",
+        "kor_hoar_lodge",
+        "kor_hoar_storehouse",
+        "kor_orchil_shed",
+        "kor_peat_smokehouse",
+        "kor_toad_pile_hall",
+        "kor_toad_stilt_hut",
+        "kor_guide_canoe_stage",
+        "kor_reed_fish_weir",
+        "sh_silk_loft",
+        "sh_magnet_assay",
+        "sh_potash_works",
+        "sh_highway_customs_gate",
+        "sh_spider_smudge_arbor"
+      ],
+      "pieces": {
+        "kor_tepui_house": {
+          "name": "Tepui Quartzite & Liana Mesa House",
+          "w": 8.0,
+          "d": 7.8,
+          "h": 6.1,
+          "variants": 2,
+          "family": "housing",
+          "wealth": 0.42500000000000004,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kor_tepui_longhouse": {
+          "name": "Tepui Clan Whistle-Rim Longhouse",
+          "w": 16.6,
+          "d": 8.8,
+          "h": 7.1,
+          "variants": 2,
+          "family": "housing",
+          "wealth": 0.675,
+          "types": [
+            "dwelling-multi",
+            "civic"
+          ]
+        },
+        "kor_reagent_dryer": {
+          "name": "Carnivorous Pitcher & Sundew Reagent Dryer",
+          "w": 10.0,
+          "d": 8.2,
+          "h": 6.0,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.525,
+          "types": [
+            "industry",
+            "farm"
+          ]
+        },
+        "kor_silk_span_anchor": {
+          "name": "Gorge-Rim Wild-Silk Span Anchor & Hoist",
+          "w": 10.2,
+          "d": 11.2,
+          "h": 7.2,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": 0.65,
+          "types": [
+            "infrastructure",
+            "industry"
+          ]
+        },
+        "kor_hum_shrine": {
+          "name": "Six-Tone Hām Resonance Sanctuary",
+          "w": 10.6,
+          "d": 11.0,
+          "h": 5.8,
+          "variants": 2,
+          "family": "religious",
+          "wealth": 0.7,
+          "types": [
+            "religious",
+            "civic"
+          ]
+        },
+        "kor_obsidian_knapping_shelter": {
+          "name": "Trench-Glass Obsidian Knapping Shelter",
+          "w": 8.0,
+          "d": 7.2,
+          "h": 3.7,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.475,
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "kor_lacefan_lantern_post": {
+          "name": "Lace-Fan & Pitcher Mist Way-Post",
+          "w": 3.5,
+          "d": 2.7,
+          "h": 6.2,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure",
+            "religious"
+          ]
+        },
+        "kor_hoar_lodge": {
+          "name": "Hoar-Table Cold-Turf Lodge (+3,825 m)",
+          "w": 10.1,
+          "d": 10.2,
+          "h": 5.7,
+          "variants": 2,
+          "family": "housing",
+          "wealth": 0.525,
+          "types": [
+            "dwelling-multi",
+            "inn"
+          ]
+        },
+        "kor_hoar_storehouse": {
+          "name": "Hoar-Table Frostoat & Pack Larder",
+          "w": 7.6,
+          "d": 7.9,
+          "h": 5.5,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.475,
+          "types": [
+            "farm",
+            "infrastructure"
+          ]
+        },
+        "kor_orchil_shed": {
+          "name": "Hoar-Table Orchil Lichen Dye Shed",
+          "w": 10.1,
+          "d": 8.6,
+          "h": 4.9,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.475,
+          "types": [
+            "industry",
+            "shop"
+          ]
+        },
+        "kor_peat_smokehouse": {
+          "name": "Hoar-Table Black-Peat Smokehouse",
+          "w": 8.6,
+          "d": 7.8,
+          "h": 6.1,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.42500000000000004,
+          "types": [
+            "industry",
+            "farm"
+          ]
+        },
+        "kor_toad_pile_hall": {
+          "name": "Toad-Men Stilt Pile-Hall & Croak-Deck",
+          "w": 10.3,
+          "d": 14.9,
+          "h": 7.4,
+          "variants": 2,
+          "family": "civic",
+          "wealth": 0.65,
+          "types": [
+            "civic",
+            "dwelling-multi"
+          ]
+        },
+        "kor_toad_stilt_hut": {
+          "name": "Toad-Men Lakeside Reed Stilt Hut",
+          "w": 7.8,
+          "d": 9.9,
+          "h": 6.2,
+          "variants": 2,
+          "family": "housing",
+          "wealth": 0.35000000000000003,
+          "types": [
+            "dwelling-single"
+          ]
+        },
+        "kor_guide_canoe_stage": {
+          "name": "Guided Silk-Trail Canoe Slip & Pilot Stage",
+          "w": 10.5,
+          "d": 10.9,
+          "h": 6.6,
+          "variants": 2,
+          "family": "infrastructure",
+          "wealth": 0.55,
+          "types": [
+            "infrastructure",
+            "market"
+          ]
+        },
+        "kor_reed_fish_weir": {
+          "name": "Inner-Lake Funnel Reed Fish-Weir",
+          "w": 12.1,
+          "d": 10.2,
+          "h": 4.9,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.3,
+          "types": [
+            "farm",
+            "infrastructure"
+          ]
+        },
+        "sh_silk_loft": {
+          "name": "Silkhead Guild Silk-Reeling & Baling Loft",
+          "w": 13.1,
+          "d": 10.3,
+          "h": 10.7,
+          "variants": 2,
+          "family": "guild",
+          "wealth": 0.75,
+          "types": [
+            "industry",
+            "shop",
+            "market"
+          ]
+        },
+        "sh_magnet_assay": {
+          "name": "Silkhead Non-Ferrous Magnet Assay Hall",
+          "w": 10.1,
+          "d": 11.1,
+          "h": 8.5,
+          "variants": 2,
+          "family": "guild",
+          "wealth": 0.8,
+          "types": [
+            "civic",
+            "shop",
+            "industry"
+          ]
+        },
+        "sh_potash_works": {
+          "name": "Silkhead Potash, Halite & Alkali Works",
+          "w": 12.8,
+          "d": 10.6,
+          "h": 7.0,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.55,
+          "types": [
+            "industry"
+          ]
+        },
+        "sh_highway_customs_gate": {
+          "name": "Silkhead Imperial Highway Customs Gate",
+          "w": 16.1,
+          "d": 10.4,
+          "h": 10.4,
+          "variants": 2,
+          "family": "defensive",
+          "wealth": 0.775,
+          "types": [
+            "civic",
+            "infrastructure",
+            "market"
+          ]
+        },
+        "sh_spider_smudge_arbor": {
+          "name": "Silkhead Live Spider-Silk Smudge Arbor",
+          "w": 12.1,
+          "d": 12.8,
+          "h": 7.1,
+          "variants": 2,
+          "family": "industrial",
+          "wealth": 0.6,
+          "types": [
+            "farm",
+            "industry"
+          ]
+        }
+      },
+      "trades": {}
     },
     "jimjam": {
       "id": "jimjam",

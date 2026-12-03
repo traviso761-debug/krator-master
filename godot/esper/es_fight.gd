@@ -7,8 +7,15 @@ extends Node
 ##
 ## Far from the player, headless, or with nobody drawn to fight, the roll stands as it was.
 ##
-## What it does not do yet: no citizen dies (a lancer who goes down lies there until the all-clear, then is up again);
-## the militia keep the wall and take no part; the player is not in it.
+## The player's party (esper.gd, once a hero has asked and been told yes) fights on that hero's side: Rigo's, the town's
+## (party_side "town": the combat's side "party" is the lancers'); Kamal's, the band's (party_side "raiders": the raiders
+## are the combat's "party" and the lancers its "foe"). Its members are mustered by the combat, the one walked by hand
+## by the player's clicks.
+##
+## The fallen: a raider who falls is dead, left as a body (es_dead.gd: a still copy of his figure; his crowd slot goes
+## back to the pool). A lancer who falls is dead three times in five (a body, a funeral; the citizen is gone from the
+## town's days), else wounded: he lies there until the all-clear and is up again. The militia keep the wall and take
+## no part.
 
 const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 
@@ -28,6 +35,9 @@ const RAIDER_HOLD := {"R": "sword"}
 
 var sim: Node = null
 var combat: Node = null
+var party: Node3D = null         # the player's party (krator/party/kparty.gd), or null: the town's lancers alone
+var party_side := "town"         # whose side the player's party is on: "town" (Rigo's) or "raiders" (Kamal's)
+const DIE_P := 0.6               # a lancer who falls is dead this often (else wounded, up at the all-clear)
 var active := false              # the two sides are at it now
 var forming := false             # the raid is to be fought, and they are not yet both there
 var pinned := {}                 # crowd slot -> actor id: the sim must not hand these slots to anyone else
@@ -41,6 +51,14 @@ var _t := 0.0
 var _scan := 0.0
 var _settle := 0.0
 var _raid_id := ""
+## the out cold kept for whoever deals with the fallen (krator/party/kcaptives.gd, the party on the town's side): a raider
+## out cold is not made a body at the end of the fight, his figure stays where he lies, pinned to its crowd slot, until
+## release_kept (he is let go, ransomed, recruited, or wakes and runs)
+var keep_out: Callable = Callable()       # (KFightBody) -> bool: kept, not laid out
+var kept := {}                            # KFightBody -> {id, slot}
+
+signal combat_opened(combat: Node)
+signal combat_closing(combat: Node)
 
 
 func _init(p_sim: Node = null) -> void:
@@ -108,8 +126,8 @@ func step(dt: float) -> void:
 	if not active:
 		return
 	_t += dt
-	var ours: int = (combat.call("standing", "party") as Array).size()
-	var theirs: int = (combat.call("standing", "foe") as Array).size()
+	var ours: int = (combat.call("standing", _town()) as Array).size()
+	var theirs: int = (combat.call("standing", _band()) as Array).size()
 	if ours == 0 or theirs == 0 or _t > TIMEOUT_S:
 		_settle += dt
 		if _settle >= SETTLE_S:
@@ -118,12 +136,26 @@ func step(dt: float) -> void:
 		_settle = 0.0
 
 
+## the combat's side for the town's lancers, and for the band's raiders (the player's party is always the combat's "party")
+func _town() -> String:
+	return "foe" if party_side == "raiders" and party != null else "party"
+
+
+func _band() -> String:
+	return "party" if party_side == "raiders" and party != null else "foe"
+
+
 func _open() -> void:
 	combat = KPartyCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
-	combat.call("setup", null, DisplayServer.get_name() != "headless")
+	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", _say)
+	combat_opened.emit(combat)
+	# the player's party is in it from the start, on the town's side (the lancers and raiders come in by add_body,
+	# which does not muster it)
+	if party != null:
+		combat.call("_muster")
 	# the fight is in Esper's own air (es_climate.gd): the sun's felt heat on the sim's clock, and dust in a dust storm
 	var climate: RefCounted = sim.get("climate") if sim != null else null
 	var hz := combat.get("hazards") as KHazardSet
@@ -174,7 +206,7 @@ func _enlist_drawn() -> void:
 		var stats := {}
 		var hold := {}
 		if grp == "raider" and on_foot.has(id):
-			side = "foe"
+			side = _band()
 			who = "Raider %d" % (int(id.get_slice(".", 4)) + 1)
 			var k := float(band.get("strength", 5.0)) / 5.0
 			for key: String in RAIDER:
@@ -187,7 +219,7 @@ func _enlist_drawn() -> void:
 			var cp: Dictionary = sim.call("citizen_pos", c)
 			if (cp["pos"] as Vector2).distance_to(tp) > NEAR_LINE_M:
 				continue
-			side = "party"
+			side = _town()
 			who = str(c.get("name", "Lancer %s" % id.get_slice(".", 2)))
 			stats = LANCER.duplicate()
 			hold = LANCER_HOLD
@@ -199,6 +231,9 @@ func _enlist_drawn() -> void:
 		holder.visible = true
 		pinned[slot] = id
 		var b := KFightBody.new().take(holder, fig, who, gy)
+		if grp == "raider":
+			b.set_meta("band", "bani_qaht")          # (whose he is, should he be taken: his ransom is theirs)
+			b.set_meta("people", "dasri")
 		add_child(b)
 		bodies[id] = b
 		if FileAccess.file_exists("res://data/characters/pieces/props/%s.glb" % str(hold.get("R", ""))):
@@ -207,7 +242,7 @@ func _enlist_drawn() -> void:
 		if f.is_empty():
 			_unpin(id, false)
 			continue
-		if side == "foe":
+		if grp == "raider":
 			enlisted_raiders += 1
 		else:
 			enlisted_lancers += 1
@@ -248,12 +283,30 @@ func _finish(ours: int, theirs: int) -> void:
 		var b := bodies[id] as KFightBody
 		var f: Dictionary = combat.call("fighter", b)
 		var out := not f.is_empty() and (f["ai"] as KCombatAI).out
-		if out and id.contains(".rider."):
+		if out and id.contains(".rider.") and keep_out.is_valid() and bool(keep_out.call(b)):
+			# out cold, and someone to deal with him: he lies where he fell (out of the band's strength all the same)
 			down[int(id.get_slice(".", 4))] = true
 			killed += 1
+			_keep(id, b)
+		elif out and id.contains(".rider."):
+			down[int(id.get_slice(".", 4))] = true
+			killed += 1
+			_lay_out(id, b, "enemy")
+			_unpin(id, false, false)
 		elif out:
 			fell += 1
-		_unpin(id, out)
+			var c: Dictionary = sim.call("_cit", id)
+			var dies: bool = not c.is_empty() and float(sim.call("_h", int(c["seed"]), int(sim.get("raids").size()), 411)) < DIE_P
+			if dies:
+				c["dead"] = true
+				c["died"] = float(sim.get("clock_min"))
+				_lay_out(id, b, "friend")
+				_unpin(id, false, false)
+				sim.call("_choose_task", c)
+			else:
+				_unpin(id, true)
+		else:
+			_unpin(id, false)
 	raid["down"] = down
 	# the outcome, in the sim's own four words. The raiders beaten: broken. The lancers beaten: the raiders take what
 	# they came for, mauling the place if most of them still stand, a toll if they were hurt for it. Nobody beaten in
@@ -267,15 +320,53 @@ func _finish(ours: int, theirs: int) -> void:
 	active = false
 	forming = false
 	fought += 1
+	_close()
+	sim.call("fight_result", outcome, killed, fell)
+
+
+func _close() -> void:
 	if combat != null:
+		combat_closing.emit(combat)
 		combat.queue_free()
 		combat = null
-	sim.call("fight_result", outcome, killed, fell)
+
+
+## a fallen raider kept as he lies: out of the fight's list, his crowd slot still held for him
+func _keep(id: String, b: KFightBody) -> void:
+	var slot := -1
+	for s_v: Variant in pinned.keys():
+		if str(pinned[s_v]) == id:
+			slot = int(s_v)
+	bodies.erase(id)
+	kept[b] = {"id": id, "slot": slot}
+
+
+## one kept is done with (gone, or made one of the party): his figure goes back to the crowd's pool
+func release_kept(b: Node3D) -> void:
+	if not kept.has(b):
+		return
+	var k: Dictionary = kept[b]
+	kept.erase(b)
+	if is_instance_valid(b):
+		(b as KFightBody).give_back()
+		if not b.is_queued_for_deletion():
+			b.queue_free()
+	_free_slot(int(k["slot"]))
 
 
 ## a fighter taken out of the fight. `lie`: it fell, and is left as it lies (its slot still its own) until _get_up;
 ## else its figure goes back to the sim, which walks it from where the fight left it (es_sim_layer._blend)
-func _unpin(id: String, lie: bool) -> void:
+## one who fell for good: a body of him as he lies (es_dead.gd), before his figure goes back to the pool
+func _lay_out(id: String, b: KFightBody, side: String) -> void:
+	var dl: Node = sim.get("dead_layer")
+	if dl == null or b == null:
+		return
+	var body: Node3D = dl.call("from_fallen", b.fig, b, str(b.who), side, id)
+	if body != null:
+		sim.emit_signal("body_made", b, body)
+
+
+func _unpin(id: String, lie: bool, blend: bool = true) -> void:
 	var b := bodies.get(id) as KFightBody
 	var slot := -1
 	for s_v: Variant in pinned.keys():
@@ -284,7 +375,7 @@ func _unpin(id: String, lie: bool) -> void:
 	if b != null:
 		if combat != null:
 			combat.call("discharge", b)
-		if not lie:
+		if not lie and blend:
 			(sim.get("_blend") as Dictionary)[id] = [b.position, 0.0]
 		b.give_back()
 		b.queue_free()
@@ -321,6 +412,4 @@ func _release_all() -> void:
 	_get_up("")
 	active = false
 	forming = false
-	if combat != null:
-		combat.queue_free()
-		combat = null
+	_close()

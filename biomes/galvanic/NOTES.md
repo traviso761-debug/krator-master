@@ -50,6 +50,10 @@ Rift floor's vents. The regions' polygons are in the artifact's database, not th
 
 ## Lessons
 
-- A placement pass over a 5 km page at a 3 m cell put 530,000 crusts on the strand (28 M triangles): budget the cell before the first build; 6 m
-  and a lower acceptance holds the showcase.
+- A placement pass over a 5 km page at a 3 m cell put 530,000 crusts on the strand (28 M triangles): budget the cell before the first build; 7.5 m
+  and a lower acceptance holds the showcase comfortably under 3 M life triangles even across all 18 electro-trophic species.
 - The terraces must not stop at the sea's highest water: the strand under it is where most of a stream runs. They run to the dry season's shore.
+- **18-species expansion & `5ac` guards (2026-11-28):**
+  - `KGROUND.hook` binds `uKG0..4` inside `onBeforeCompile`, not on `MAT_GROUND.uniforms`; mirroring `_kgL` onto `MAT_GROUND.uniforms` in `84-host-ground.js` keeps `BIO.packUnsampled` clean before WebGL shader compilation.
+  - Keeping `KIN_ALL['rift']`'s pack list empty (`[]`) lets Rift savannah trees draw their procedural barks and crowns without packing unused or `plants`-less Rift card slots on marine stations (`deep`).
+  - `STATION_EXCLUDE = {'gossan': ('brine',)}` drops the marine `brine` family on upland station 3, where `cathodetower` and `brineshunt` are absent (`0` `packUnsampled`), while `sward: false` on xeno cards prevents Earth grass swards on pH 2 mud.

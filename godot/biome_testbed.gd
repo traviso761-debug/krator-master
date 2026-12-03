@@ -1,7 +1,7 @@
-# Walkable Godot 15-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
-# Reachable from `res://gallery.tscn` ("Biomes Testbed (15) ▾" header menu or "Biome Testbed" card).
+# Walkable Godot 18-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
+# Reachable from `res://gallery.tscn` ("Biomes Testbed (18) ▾" header menu or "Biome Testbed" card).
 # Features:
-#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 15 biomes
+#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 18 biomes
 #   - Full `KratorWorld.build()` station import + seamless +-2.24 km `FarTerrain` & `FarWater` horizon continuation
 #   - Upgraded PBR `biome_testbed_ground.gdshader` terrain shading with smooth normals, gully cavity AO, shore wetness & cliff strata
 #   - 3D Wind-Animated Grass Sward (`biome_testbed_grass.gd`), 5-Stage Tree Growth Cohorts + Multi-Tier Understory
@@ -53,6 +53,7 @@ var clock_rate := 0.0
 
 # Walker & Camera
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null       # the station's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
@@ -486,6 +487,10 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	sampler = SamplerScript.new()
 	sampler.call("setup", b_rec, s_rec, world_root, wpath, fpath)
 	_sanitize_imported_flora(world_root)
+	# 2b. The station's hazards (its export's `hazards` section), live for the walker
+	if hazard_world != null:
+		hazard_world.queue_free()
+	hazard_world = KHazardWorld.attach(self, world_root)
 
 	# 3. Upgrade core Terrain material to PBR `biome_testbed_ground.gdshader` + ensure StaticBody3D collision + water polish
 	_upgrade_core_terrain_and_water(world_root)
@@ -879,9 +884,9 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
 	if stand == "treeless" or bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godthrone", "copperglacier", "godshearth"]:
 		return 3 # gravel / scree / mineral crust
-	if bid in ["xanadu", "oidong", "catch"] and stand == "climax":
+	if bid in ["xanadu", "oidong", "catch", "ehighlands"] and stand == "climax":
 		return 1 # forest moss & rich humus
-	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep"]:
+	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands"]:
 		return 2 # alpine / montane turf
 	return 0     # lush valley grass
 
@@ -2058,9 +2063,14 @@ func _physics_process(dt: float) -> void:
 		move_in = move_in.normalized()
 
 	var sprint := 2.2 if Input.is_key_pressed(KEY_SHIFT) else 1.0
+	if hazard_world != null and not walk_mode:
+		hazard_world.hazards.step(dt)          # (their looks run while the camera flies; the walker's exposure only on foot)
 	if walk_mode:
 		var yaw_b := Basis(Vector3.UP, yaw)
 		var wish := (yaw_b.x * move_in.x + yaw_b.z * move_in.y) * (6.2 * speed_mult * sprint)
+		if hazard_world != null:
+			var hzd := hazard_world.step(dt, walker.global_position)
+			wish = wish * float(hzd["speed"]) + (hzd["pull"] as Vector3)
 		if walker.is_on_floor():
 			_vel_y = 6.2 if Input.is_key_pressed(KEY_SPACE) else -0.4
 		else:

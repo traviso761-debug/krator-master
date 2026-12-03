@@ -1,0 +1,85 @@
+{
+  "biome": "ehighlands",
+  "station": "lesser",
+  "page": "biomes/ehighlands/dist/ehighlands-lesser.html",
+  "box": [
+    48,
+    -80,
+    528,
+    400
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      302.2,
+      206.6,
+      173
+    ],
+    "target": [
+      264,
+      187.8,
+      144
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        302.2,
+        206.6,
+        173
+      ],
+      "target": [
+        264,
+        187.8,
+        144
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "Into the cone's crater",
+      "pos": [
+        378.75,
+        235.11,
+        140
+      ],
+      "target": [
+        240,
+        192,
+        140
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "A fumarole oasis - cushions turned to the giant",
+      "pos": [
+        249.36,
+        187.81,
+        125.86
+      ],
+      "target": [
+        257.33,
+        186.07,
+        120.89
+      ],
+      "agl": 1.6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 21,
+    "instances": 4411,
+    "buckets": 3,
+    "triangles": 21248,
+    "materials": 17,
+    "textures": 13,
+    "records": 206,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

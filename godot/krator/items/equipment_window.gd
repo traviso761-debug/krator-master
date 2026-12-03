@@ -55,6 +55,7 @@ var inv: RefCounted = null
 var thumbs: Node = null
 var owner_name := ""
 var stats: Dictionary = {}
+var read_only := false
 var slots: Dictionary = {}                # slot name -> Slot
 var _title: Label
 var _stats: Label
@@ -125,6 +126,7 @@ func refresh() -> void:
 		var s: Control = slots[key]
 		s.set("inv", inv)
 		s.set("thumbs", thumbs)
+		s.set("read_only", read_only)
 		s.queue_redraw()
 	var worn_kg: float = inv.call("worn_kg")
 	var lines := PackedStringArray(["Strength %d  ·  athletics %d  ·  carries %.0f kg  ·  lifts %.0f kg  ·  pulls %.0f kg on wheels" % [int(inv.strength), int(inv.athletics), float(inv.call("cap_kg")), inv.lift_cap_kg(inv.strength), inv.pull_cap_kg(inv.strength)]])

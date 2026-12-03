@@ -3,6 +3,7 @@
 # scene, grouped into the Gallery's five registers (`openworld`, `world`, `biome`, `kit`, `lab`).
 class_name KratorGalleryNav
 extends RefCounted
+const SceneLoader := preload("res://krator/scene_loader.gd")
 
 static var pending_entry: Dictionary = {}
 static var opened_from_gallery := false
@@ -55,6 +56,15 @@ const ALIASES := {
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
+	"native:xanadu-sphere": {
+		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "New",
+		"scene": "res://xanadu_sphere.tscn",
+		"data_dir": "res://data/xanadu-sphere",
+		"blurb": "Combined 6-polygon Functional Xanadu Sphere (1,160 x 886 km): live [T] subregion look & terrain tuner, [P] trade & diplomacy everywhere, delivered GLB setpieces across all 6 polygons, caravans & lake watercraft, and direct 1:1 entry into Erehwon, Qiblai, Gihon, Strongbow, Opal Valley & Longsong."
+	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
 		"section": "openworld",
@@ -108,6 +118,186 @@ const CURATED := {
 		"scene": "res://mantis.tscn",
 		"data_dir": "res://data/mantis",
 		"blurb": "The Resinmongers' holding 7.8 km south-east of Mantis: 620 people under the house's factor, the frankincense and myrrh groves, the resin stores and the weigh yard. Opens Mantis; the estate is down the Izani Gate's lane.",
+	},
+	"native:erewhon": {
+		"name": "Erehwon — Jewel of Lake Erehwon",
+		"section": "world",
+		"source": "settlements/xanadu",
+		"tag": "Godot Native",
+		"scene": "res://erewhon.tscn",
+		"data_dir": "res://data/erewhon",
+		"blurb": "South-shore caldera capital on Lake Erehwon (-520 m, Edit-7 px 841.0,1507.9): Harbour Quays, walled Citadel Peacock Throne Hall, Pleasure Dome Bay Islet, Caves of Ice, pack-glyptodont caravans, and lake vessels.",
+	},
+	"native:xanadu-lake-town": {
+		"name": "Xanadu Lake Towns & Grēṭ-Āil",
+		"section": "world",
+		"source": "settlements/xanadu-lake",
+		"tag": "Godot Native · 21 Towns",
+		"scene": "res://xanadu_lake_town.tscn",
+		"data_dir": "res://data/xanadu-lake",
+		"blurb": "All 20 Erehwon Lake Towns plus Grēṭ-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
+	},
+	"native:xanadu-rift": {
+		"name": "East Rift & Xanadu Province Overworld",
+		"section": "openworld",
+		"source": "godot/xanadu_rift.gd",
+		"tag": "Godot Native · Overworld",
+		"scene": "res://xanadu_rift.tscn",
+		"data_dir": "res://data/sim",
+		"blurb": "Province overworld connecting Lake Erehwon, Qiblai, Strongbow Scarp, Lāiṭwāl, Gihon, the Marches watch forts, and the Catch-Bowl Gateway, with live pack-glyptodont Great Caravans and Fifth accounting.",
+	},
+	"native:strongbow": {
+		"name": "Strongbow — Cliff Arcology & Scarp Lift",
+		"section": "world",
+		"source": "settlements/strongbow",
+		"tag": "Godot Native",
+		"scene": "res://strongbow.tscn",
+		"data_dir": "res://data/strongbow",
+		"blurb": "Ancients' ruined Spine arcology on the Oidong-Xanadu scarp (+760 to +1,400 m) with live multi-stop cliff-lifts (`KratorCliffLift`), derelict Rift-Line terminus, foot town, and Lip Customs Fort.",
+	},
+	"native:qiblai": {
+		"name": "Qiblai — Holy City of the Decree",
+		"section": "world",
+		"source": "settlements/qiblai",
+		"tag": "Godot Native",
+		"scene": "res://qiblai.tscn",
+		"data_dir": "res://data/qiblai",
+		"blurb": "Mandala of nested walled squares round the Rainbow Temple (-1,900 m Vale), 8 colored monastery spokes, clockwise Prismarchy Kora prayer wheels, Hall of Decree sanctum, and the Qiblai Oilfield.",
+	},
+	"native:lightwall": {
+		"name": "Lāiṭwāl — The Light Wall",
+		"section": "world",
+		"source": "settlements/lightwall",
+		"tag": "Godot Native",
+		"scene": "res://lightwall.tscn",
+		"data_dir": "res://data/lightwall",
+		"blurb": "Opal Valley's two-halves town (1,290..1,650 m): glowing Glazier moonglass scarp facades over a Xanadui lakeshore bench, Great Potch opal adit, Assay Hall, and sinter-lake ferries.",
+	},
+	"native:gihon": {
+		"name": "Gihon — Sultan's Mint & Forbidden City",
+		"section": "world",
+		"source": "settlements/gihon",
+		"tag": "Godot Native",
+		"scene": "res://gihon.tscn",
+		"data_dir": "res://data/xanadu-marches",
+		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
+	},
+	"native:ehighlands": {
+		"name": "Eastern Highlands — Plateau Open World",
+		"section": "openworld",
+		"source": "openworld/ehighlands",
+		"tag": "Godot Native · Polygon",
+		"scene": "res://ehighlands.tscn",
+		"data_dir": "res://data/ehighlands-world",
+		"blurb": "The Guari plateau streamed at the settlements' own ground quality everywhere (megabreccia blocks, streams, lagunas, bofedales, a 4 m near ring out to the horizon), with the real towns (Guari, Qoripata, Kallpamarca, Umapampa, Chakipunku, Tiguantin Viejo), 660 km of trails and highways, 131 apachetas, MR-0 megaliths, and the puna's sward, plants and fauna.",
+	},
+	"native:guari": {
+		"name": "Guari — Silver-Assay Plateau Capital",
+		"section": "world",
+		"source": "settlements/guari",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://guari.tscn",
+		"data_dir": "res://data/guari",
+		"blurb": "Guari Confederation capital above a bofedal basin (+2,800 m) with monumental Huaca pyramid, Silver Assay Mint, dry-stone terrace quarters, and regional llama-train depot.",
+	},
+	"native:tiguantin-viejo": {
+		"name": "Tiguantin Viejo — Archive Monastery & Cloud Saddle",
+		"section": "world",
+		"source": "settlements/tiguantin-viejo",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://tiguantin_viejo.tscn",
+		"data_dir": "res://data/tiguantin-viejo",
+		"blurb": "Mountain-saddle Archive Monastery & cloud-forest terrace town on the eastern escarpment above Station 7 skylights and buried wafer-caged megaliths.",
+	},
+	"native:qoripata": {
+		"name": "Qoripata — Toll Bridge & Silver Gorge",
+		"section": "world",
+		"source": "settlements/qoripata",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://qoripata.tscn",
+		"data_dir": "res://data/qoripata",
+		"blurb": "Canyon-lip smelter terrace and toll bridge commanding LEY-1 between Guari and Tiguantin Viejo.",
+	},
+	"native:umapampa": {
+		"name": "Umapampa — Seven-Monolith Lunar Circle",
+		"section": "world",
+		"source": "settlements/umapampa",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://umapampa.tscn",
+		"data_dir": "res://data/umapampa",
+		"blurb": "Pilgrimage textile town and high sanctuary built around the double-moon-synced seven-monolith crown-halo ring.",
+	},
+	"native:kallpamarca": {
+		"name": "Kallpamarca — Quarry & Wool Depot",
+		"section": "world",
+		"source": "settlements/kallpamarca",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://kallpamarca.tscn",
+		"data_dir": "res://data/kallpamarca",
+		"blurb": "High basalt quarry terrace and alpaca-wool staging depot southwest of Umapampa.",
+	},
+	"native:chakipunku": {
+		"name": "Chakipunku — Eastern Rim Pass Gate",
+		"section": "world",
+		"source": "settlements/chakipunku",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://chakipunku.tscn",
+		"data_dir": "res://data/chakipunku",
+		"blurb": "Fortified eastern rim gate guarding the white-clay escarpment road down toward the eastern basins.",
+	},
+	"native:airuna": {
+		"name": "Airuna — Hill Talei Forge Capital",
+		"section": "world",
+		"source": "settlements/airuna",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://airuna.tscn",
+		"data_dir": "res://data/airuna",
+		"blurb": "Southern Hill Talei confederation seat at the confluence of LEY-2 and LEY-3 with iron forges, terraced pastures, and revered megalith gates.",
+	},
+	"native:furtxa": {
+		"name": "Furtxa — Bloomery & Tumak Plateau",
+		"section": "world",
+		"source": "settlements/furtxa",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://furtxa.tscn",
+		"data_dir": "res://data/furtxa",
+		"blurb": "Peat-fired iron bloomery village beneath the Tumak rim spur and star-spindle megalith.",
+	},
+	"native:samarfera": {
+		"name": "Samarfera — Bofedal Drove Village",
+		"section": "world",
+		"source": "settlements/samarfera",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://samarfera.tscn",
+		"data_dir": "res://data/samarfera",
+		"blurb": "Mid-plateau alpaca pasture village flanking the Samarfera Eye-Stone and LEY-1 drove spur.",
+	},
+	"native:nurzkeita": {
+		"name": "Nurzkeita — High-Pass Checkpoint",
+		"section": "world",
+		"source": "settlements/nurzkeita",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://nurzkeita.tscn",
+		"data_dir": "res://data/nurzkeita",
+		"blurb": "Windy saddle toll-post and wayside Eye-Stone guarding the border pass between Guari and Hill Talei lands.",
+	},
+	"native:uintarfera": {
+		"name": "Uintarfera — Southern Salt-Pan Village",
+		"section": "world",
+		"source": "settlements/uintarfera",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://uintarfera.tscn",
+		"data_dir": "res://data/uintarfera",
+		"blurb": "Dry leeward salt-pan hamlet and southern frontier pasture in the Hill Talei uplands.",
+	},
+	"native:xanadu-march-post": {
+		"name": "Xanadu Marches — Frontier Watch Forts",
+		"section": "world",
+		"source": "settlements/strongwall",
+		"tag": "Godot Native · 4 Posts",
+		"scene": "res://xanadu_march_post.tscn",
+		"data_dir": "res://data/xanadu-marches",
+		"blurb": "Parameterized frontier garrison host live-switchable across West Watch Fort, South Watch Fort, Beacon Fort over the Rift, and Strongwall gorge-slot assay fort.",
 	},
 	"native:skywatch": {
 		"name": "Skywatch — Grand Observatory Priory & Caravan Town",
@@ -182,13 +372,13 @@ const CURATED := {
 		"blurb": "Jump directly to The Caldron House's deployed rift shelf outpost bookmark in Xanadu, Oidong & the High Rift."
 	},
 	"biome:testbed": {
-		"name": "Biome Testbed — All 15 Ported Biomes & Stations",
+		"name": "Biome Testbed — All 16 Ported Biomes & Stations",
 		"section": "biome",
 		"source": "godot/tools/export_biome_testbed.py",
-		"tag": "15 Biomes · Walk + Look",
+		"tag": "16 Biomes · Walk + Look",
 		"scene": "res://biome_testbed.tscn",
 		"data_dir": "res://data/biome-testbed",
-		"blurb": "Walkable 3D look-dev testbed across all 15 open-world candidate biomes (Bowl / SE Desert through Xanadu) organized A→Z with every biome's stations underneath: 3D wind grass, 5-stage tree cohorts, dense understory, and geological landforms."
+		"blurb": "Walkable 3D look-dev testbed across all 16 open-world candidate biomes (Bowl / SE Desert through Xanadu) organized A→Z with every biome's stations underneath: 3D wind grass, 5-stage tree cohorts, dense understory, and geological landforms."
 	},
 	"kit:inspector": {
 		"name": "Kits Inspector — All 51 Cultural Building Kits",
@@ -327,15 +517,15 @@ const CURATED := {
 		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie: ships at waterline, war-walkers, carts, 209 fauna, resource nodes, plants & catalog props."
 	},
 	"lab:biomes": {
-		"name": "15-Biome Flora, Wind & Landform Testbed",
-		"subtitle": "15 Biomes A→Z · 3D Wind Grass · Tree Cohorts",
+		"name": "16-Biome Flora, Wind & Landform Testbed",
+		"subtitle": "16 Biomes A→Z · 3D Wind Grass · Tree Cohorts",
 		"section": "lab",
 		"source": "godot/biome_testbed.gd",
-		"tag": "15 BIOMES",
-		"badge": "15 BIOMES",
+		"tag": "16 BIOMES",
+		"badge": "16 BIOMES",
 		"accent": Color(0.68, 0.90, 0.44),
 		"scene": "res://biome_testbed.tscn",
-		"blurb": "Walkable 3D look-dev testbed across all 15 open-world biomes organized A→Z with stations, 3D wind grass, 5-stage tree cohorts, understory & landforms."
+		"blurb": "Walkable 3D look-dev testbed across all 16 open-world biomes organized A→Z with stations, 3D wind grass, 5-stage tree cohorts, understory & landforms."
 	},
 	"lab:skywatch": {
 		"name": "Skywatch & Planetary Observatory",
@@ -759,7 +949,8 @@ static func open_entry(tree: SceneTree, entry: Dictionary) -> int:
 	pending_entry = resolved
 	opened_from_gallery = true
 	var scene_path := str(resolved.get("scene", "res://main.tscn"))
-	return tree.change_scene_to_file(scene_path)
+	# through the loader: the page's files read with the bar moving, then it is built behind the loading screen
+	return SceneLoader.go(tree, scene_path, str(resolved.get("title", resolved.get("name", ""))))
 
 
 static func return_to_gallery(tree: SceneTree) -> int:

@@ -60,5 +60,36 @@ OPAL.buildOwn=function(R,q,o){o=o||{};q=q==null?1:q;R=R==null?2500:R;const S=o.s
  // TUSSOCK: the open ground everywhere, thinning on rock, with the cold, on the warm ground and on the ice
  cellPass(3,5,Lv.floor[1],(x,y,z,lv)=>{const a=(o.grass==null?.5:o.grass)*(1-smooth(.35,.7,rock(x,z)))*(1-.6*smooth(.8,1,cold(x,z)))*smooth(30,18,heat(x,z))*(1-ice(x,z))*(.45+.5*wet(x,z))*q;if(rng()>a)return;
   const s=rr(.3,.7);BIO.put('optuss',[x,y-.05,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[s,s*rr(.9,1.4),s],pickC(PAL.tussock,.03));st.tussock++;});
+ // POTCH ROCK-LICHEN & GLACIAL OPAL-BELL (glacier, upperbed)
+ if(at('glacierlichen'))cellPass(4.2,6,Lv.floor[1],(x,y,z,lv)=>{const a=.35*q*smooth(.35,.7,cold(x,z))*smooth(.25,.65,rock(x,z))*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.2,.6);BIO.put('opglacierlichen',[x,y+.02,z],qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),[s,s*.45,s],pickC(PAL.glacierlichen,.03));st.glacierlichen=(st.glacierlichen||0)+1;});
+ if(at('icebell'))cellPass(5.0,7,Lv.floor[1],(x,y,z,lv)=>{const a=.32*q*smooth(.35,.75,cold(x,z))*smooth(.45,.8,wet(x,z))*(1-ice(x,z))*(1-smooth(.5,.75,rock(x,z)));if(rng()>a)return;
+  const s=rr(.16,.38);BIO.put('opicebell',[x,y-.02,z],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),[s,s*rr(.9,1.3),s],pickC(PAL.icebell,.03));st.icebell=(st.icebell||0)+1;});
+ // GLASS-EDGE SEDGE & HYALITE SCOURING-RUSH (wet lake margins & seeps)
+ if(at('silicasedge'))cellPass(3.8,8,Lv.floor[1],(x,y,z,lv)=>{const a=.34*q*smooth(.6,.88,wet(x,z))*(1-smooth(.4,.7,rock(x,z)))*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.35,.85);BIO.put('opsedge',[x,y-.04,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[s*.9,s*rr(1.0,1.4),s*.9],pickC(PAL.silicasedge,.03));st.silicasedge=(st.silicasedge||0)+1;});
+ if(at('hyalitehorsetail'))cellPass(5.2,9,Lv.floor[1],(x,y,z,lv)=>{const a=.3*q*smooth(.55,.85,wet(x,z))*(1-smooth(.45,.7,rock(x,z)))*(1-ice(x,z));if(rng()>a)return;
+  const n=lv===2?ri(2,4):1;for(let k=0;k<n;k++){const px=x+rr(-.6,.6),pz=z+rr(-.6,.6);if(BIO.mask(px,pz)<=0)continue;const h=rr(.45,1.1);
+   BIO.put('ophorsetail',[px,Y(px,pz)-.03,pz],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*.6,h,h*.6],pickC(PAL.horsetail,.03));}st.hyalitehorsetail=(st.hyalitehorsetail||0)+1;});
+ // NACRE MIST-BEGONIA, FIRE-OPAL SUNDEW, CALCITE-PLUME REED & PEACOCK-SHEEN MOSS
+ if(at('mistbegonia'))cellPass(4.4,10,Lv.floor[1],(x,y,z,lv)=>{const a=.34*q*Math.max(smooth(.2,.55,mist(x,z)),smooth(.65,.9,wet(x,z))*.4)*(1-smooth(.5,.8,rock(x,z)));if(rng()>a)return;
+  const s=rr(.22,.52);BIO.put('opmistbegonia',[x,y+.01,z],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[s,s*.6,s],pickC(PAL.mistbegonia,.03));st.mistbegonia=(st.mistbegonia||0)+1;});
+ if(at('opalsundew'))cellPass(5.4,11,Lv.floor[1],(x,y,z,lv)=>{const a=.28*q*smooth(.58,.88,wet(x,z))*(1-smooth(.4,.65,rock(x,z)))*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.14,.32);BIO.put('opsundew',[x,y+.01,z],qEuler(0,rr(0,TAU),0),[s,s*.55,s],pickC(PAL.sundew,.03));st.opalsundew=(st.opalsundew||0)+1;});
+ if(at('sinterreed'))cellPass(4.8,12,Lv.floor[1],(x,y,z,lv)=>{const a=.32*q*smooth(.72,.92,wet(x,z))*(1-smooth(.4,.7,rock(x,z)));if(rng()>a)return;
+  const h=rr(1.1,2.0);BIO.put('opreed',[x,y-.05,z],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[h*.55,h,h*.55],pickC(PAL.sinterreed,.03));st.sinterreed=(st.sinterreed||0)+1;});
+ if(at('peacockmoss'))cellPass(4.0,13,Lv.floor[1],(x,y,z,lv)=>{const a=.32*q*Math.max(smooth(.2,.55,mist(x,z)),smooth(.5,.8,wet(x,z))*.45)*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.22,.65);BIO.put('oppeacockmoss',[x,y-.03,z],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),[s,s*.45,s],pickC(PAL.peacockmoss,.03));st.peacockmoss=(st.peacockmoss||0)+1;});
+ // HARLEQUIN BRACT-LILY, POTCH-SHELF BRACKET, CHALCEDONY HEATH, SPRAY-LACE LIVERWORT & THRESHOLD PRISM-GINGER
+ if(at('firebract'))cellPass(6.0,14,Lv.floor[1],(x,y,z,lv)=>{const a=.3*q*Math.max(smooth(.18,.5,mist(x,z)),smooth(.35,.65,rock(x,z))*.45)*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.28,.62);BIO.put('opfirebract',[x,y-.02,z],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),[s,s*rr(.9,1.3),s],pickC(PAL.firebract,.03));st.firebract=(st.firebract||0)+1;});
+ if(at('aditfungus'))cellPass(6.4,15,Lv.floor[1],(x,y,z,lv)=>{const a=.28*q*smooth(.25,.65,rock(x,z))*Math.max(.35,wet(x,z));if(rng()>a)return;
+  const s=rr(.2,.5);BIO.put('opaditfungus',[x,y+.04,z],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[s,s*.65,s],pickC(PAL.aditfungus,.03));st.aditfungus=(st.aditfungus||0)+1;});
+ if(at('chalcedonyheath'))cellPass(5.2,16,Lv.floor[1],(x,y,z,lv)=>{const a=.32*q*smooth(.75,.35,wet(x,z))*(1-smooth(.45,.75,rock(x,z)))*(1-ice(x,z));if(rng()>a)return;
+  const s=rr(.26,.62);BIO.put('opheath',[x,y-.04,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[s,s*.65,s],pickC(PAL.heath,.03));st.chalcedonyheath=(st.chalcedonyheath||0)+1;});
+ if(at('cataractcurtain'))cellPass(4.8,17,Lv.floor[1],(x,y,z,lv)=>{const a=.34*q*Math.max(smooth(.25,.6,mist(x,z)),smooth(.7,.92,wet(x,z))*.45);if(rng()>a)return;
+  const s=rr(.28,.7);BIO.put('opcurtain',[x,y+.01,z],qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),[s,s*.4,s],pickC(PAL.curtain,.03));st.cataractcurtain=(st.cataractcurtain||0)+1;});
+ if(at('riftginger'))cellPass(5.6,18,Lv.floor[1],(x,y,z,lv)=>{const a=.34*q*smooth(.45,.82,wet(x,z))*(1-smooth(.45,.75,rock(x,z)));if(rng()>a)return;
+  const h=rr(.65,1.45);BIO.put('opginger',[x,y-.03,z],qEuler(rr(-.08,.08),rr(0,TAU),rr(-.08,.08)),[h*.45,h,h*.45],pickC(PAL.riftginger,.03));st.riftginger=(st.riftginger||0)+1;});
  return st;};
 })();

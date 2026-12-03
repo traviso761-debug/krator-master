@@ -1125,6 +1125,56 @@ _es = setts_w0.get('sq11desertw7')
 check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
       _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
       and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
+# ---- 34. 5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley, to the local rim
+_b44 = np.load(os.path.join(TOOL, '..', '..', 'godot', 'data', 'oidong-valley', 'region', 'model_base.npz'))
+_x0, _y0, _x1, _y1 = (int(v_) for v_ in _b44['box'])
+_e44 = float(_b44['lohi'][0]) + ((_b44['h'][..., 0].astype(np.int64) << 8) | _b44['h'][..., 1]) / 65535 * float(_b44['lohi'][1] - _b44['lohi'][0])
+_n44 = P.heights(D)[0][_y0:_y1, _x0:_x1]
+_ov44 = next(r_ for r_ in P.regions() if r_['name'] == 'Oidong Valley')
+_p44 = G.poly([tuple(q_) for q_ in _ov44['points']], 1.0, 1.0, E.shape)[_y0:_y1, _x0:_x1] > 0.5
+_w44 = _b44['wl'][..., 2] > 127
+_m44 = np.abs(_n44 - _e44) > 1
+check("5.1e43 edit 44 has run, and the valley's notes say what it did", D.get('edit_544') == '5.1e43' and 'edit 44' in _ov44.get('notes', ''))
+check("5.1e43 only land inside the Oidong Valley's polygon moved (%d cells), no water cell" % int(_m44.sum()),
+      int(_m44.sum()) > 12000 and not bool((_m44 & ~_p44).any()) and not bool((_m44 & _w44).any()))
+check("5.1e43 the lower walls stand higher: a mean %.0f m over the moved cells, none raised over 2,700 m, the polygon's edge within 120 m of the model as it was"
+      % float((_n44 - _e44)[_m44].mean()),
+      700 < float((_n44 - _e44)[_m44].mean()) < 1100 and float((_n44 - _e44).max()) < 2700
+      and float(np.abs(_n44 - _e44)[_p44 & ~np.roll(_p44, 1, 0) | _p44 & ~np.roll(_p44, -1, 0) | _p44 & ~np.roll(_p44, 1, 1) | _p44 & ~np.roll(_p44, -1, 1)].max()) < 120)
+check("5.1e43 the Ricochet craters, the High Rift and Strongbow's scarp are as they were",
+      all(abs(float(_n44[y_ - _y0, x_ - _x0] - _e44[y_ - _y0, x_ - _x0])) < 1 for x_, y_ in ((1215, 1535), (1205, 1482), (1298, 1518), (1450, 1558), (1431, 1639), (1001, 1596), (1000, 1598))))
+_r44 = (P.raster(D, 'p', 'L').astype(float) / 255 * 4000)[_y0:_y1, _x0:_x1]
+_r44b = _b44['p'].astype(float) / 255 * 4000
+check("5.1e43 a walled valley's rain inside the polygon (median %.0f mm, was %.0f), the model's outside it"
+      % (float(np.median(_r44[_p44 & ~_w44])), float(np.median(_r44b[_p44 & ~_w44]))),
+      float(np.median(_r44[_p44 & ~_w44])) > 800 and float(np.median(_r44b[_p44 & ~_w44])) < 400
+      and float(np.abs(_r44 - _r44b)[~np.asarray(__import__('scipy.ndimage', fromlist=['x']).binary_dilation(_p44, iterations=4))].max()) < 20)
+# ---- 34. 5.1 edit 43: the eastern highlands: Viejo in the cloud forest, its tube, the Guari's towns, the Hill Talei
+from matplotlib.path import Path as _Path43
+_vj = setts_w0.get('sguariviejo1'); _gu = setts_w0.get('s5p5j083tj')
+_vc = codes_test[int(c_grid_full[860, 1093])]
+check('5.1e43 Tiguantin Viejo at 1093,860 in the cloud forest (%.0f m, %s, %.0f mm) and Guari named a town'
+      % (E[860, 1093], _vc, p_grid[860, 1093]),
+      _vj is not None and (_vj['px'], _vj['py']) == (1093, 860) and 2400 <= float(E[860, 1093]) <= 3000 and _vc.startswith('C')
+      and p_grid[860, 1093] >= 3000 and _gu is not None and _gu['name'] == 'Guari' and _gu['type'] == 'town')
+_tb43 = next(t_ for t_ in D['tubes'] if t_['id'] == 'tube_lesser_06')
+_cv43 = next(c_ for c_ in _tb43['caverns'] if c_['id'] == 'cav_monks_archive')
+check('5.1e43 tube_lesser_06 runs from the Lesser Throne vent west to Viejo (%d km), its archive vault at Viejo with a skylight'
+      % _tb43['km'],
+      _tb43['px'][0] == [1130.0, 854.0] and _tb43['px'][-1] == [1093.0, 860.0] and 60 <= _tb43['km'] <= 90
+      and _cv43['px'] == [1093.0, 860.0] and _cv43['skylight_m'] > 0
+      and (_tb43['width_m'], _tb43['height_m']) == (15.0, 10.0))
+_r43 = {r_['id']: r_ for r_ in P.regions()}.get('rhilltalei01')
+_hp43 = _Path43(_r43['points']) if _r43 else None
+check('5.1e43 the Hill Talei region holds its six places and not Eidolon, Talia, Esper or Guari',
+      _hp43 is not None and all(_hp43.contains_point((setts_w0[s_]['px'], setts_w0[s_]['py']))
+                                for s_ in ('stalei000001', 'stalei000002', 'stalei000003', 'stalei000004', 'stalei000005', 'stalei000006'))
+      and not any(_hp43.contains_point((setts_w0[s_]['px'], setts_w0[s_]['py']))
+                  for s_ in ('skz25tuq0w', 'sor1zqih8x', 'sq11desertw7', 's5p5j083tj')))
+check('5.1e43 the four Guari towns, the white-clay pits and the high shrine on dry land',
+      all(s_ in setts_w0 and not bool(whas[setts_w0[s_]['py'], setts_w0[s_]['px']])
+          for s_ in ('sguariqorip1', 'sguariumapa1', 'sguarikallp1', 'sguarichaki1', 'sapukaolin01', 'sapushrine01'))
+      and float(E[735, 1119]) > 6000)
 print('%d checks passed' % ok)
 
 

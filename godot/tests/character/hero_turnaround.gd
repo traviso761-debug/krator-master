@@ -76,6 +76,11 @@ func _initialize() -> void:
 	var clip := _env("HERO_CLIP", "")
 	if clip != "":
 		fig.play(clip)
+	# HERO_TALK "<opening 0..1>:<vowel 0 open, 1 round, 2 wide>": the mouth held as a syllable (KCharFigure talk_hold)
+	if _env("HERO_TALK", "") != "":
+		var tv := _env("HERO_TALK", "").split(":")
+		fig.talk_hold = float(tv[0])
+		fig.talk_vowel = int(tv[1]) if tv.size() > 1 else 0
 	# four cameras, one per quarter of the window
 	var size := Vector2i(int(_env("HERO_W", "1776")), int(_env("HERO_H", "888")))
 	DisplayServer.window_set_size(size)

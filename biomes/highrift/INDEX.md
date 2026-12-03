@@ -29,8 +29,8 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `40-biome-hrift-sites.js` | 7 |  |
 | `45-host-stage.js` | 19 | the land (36); the climate fields (the field contract's units:  (159); the host binding (191) |
 | `48-host-therm.js` | 2 |  |
-| `50-biome-hrift-species.js` | 7 | palettes (sRGB hex; the colour maths is the core (14); the species (21); textures and materials (a card's procedural map  (40); the items (54) |
-| `60-biome-hrift-place.js` | 5 |  |
+| `50-biome-hrift-species.js` | 17 | palettes (sRGB hex; the colour maths is the core (15); the species (5 original keys/indices 0..4 preser (34); textures and materials (a card's procedural map  (74); the items (101) |
+| `60-biome-hrift-place.js` | 11 |  |
 | `70-biome-hrift.js` | <1 |  |
 | `84-host-ground.js` | 11 |  |
 | `85-host-far.js` | 4 |  |

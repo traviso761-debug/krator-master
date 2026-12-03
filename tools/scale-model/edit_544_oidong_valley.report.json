@@ -1,0 +1,99 @@
+{
+ "edit": "5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley",
+ "date": "2026-12-01",
+ "key": "5.1e43",
+ "polygon_cells": 17257,
+ "land_moved_cells": 15716,
+ "raised_cells": 15700,
+ "lowered_cells": 16,
+ "raised_m": {
+  "mean": 905,
+  "p95": 1821,
+  "max": 2597
+ },
+ "lowered_m_max": 97,
+ "godot_departure_taken": 0.508,
+ "wall_over_floor_m": {
+  "6-10 km out": {
+   "was": 530,
+   "now": 1879
+  },
+  "14-18 km out": {
+   "was": 842,
+   "now": 2138
+  }
+ },
+ "local_rim_m": {
+  "median": 3953,
+  "p95": 5494
+ },
+ "godot_rim_m_median": 6849,
+ "edge_step_m_max": 108.0,
+ "rivers_kept_downhill": [
+  "r105",
+  "r107",
+  "r252",
+  "r418",
+  "r521",
+  "r532",
+  "r559",
+  "r570",
+  "r649",
+  "r676",
+  "r671",
+  "r684",
+  "r786",
+  "r804"
+ ],
+ "outside_polygon_moved": 0,
+ "reclimate": {
+  "cells": 16422,
+  "class_changed": 10740,
+  "rain_mean_before_mm": 340.0,
+  "rain_mean_after_mm": 310.0,
+  "classes_now": {
+   "BWk": 34,
+   "BSk": 13,
+   "Csa": 212,
+   "Csb": 175,
+   "Cfa": 157,
+   "Cfb": 1765,
+   "Cfc": 11,
+   "Dsb": 426,
+   "Dsc": 1252,
+   "Dfb": 748,
+   "Dfc": 1084,
+   "ET": 6385,
+   "EF": 3859,
+   "HT": 27,
+   "HF": 274
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ },
+ "rain_mm": {
+  "polygon median": {
+   "was": 188,
+   "now": 1004
+  },
+  "floor median": {
+   "was": 737,
+   "now": 1365
+  }
+ },
+ "classes_now": {
+  "Csb": 24,
+  "Cfa": 423,
+  "Cfb": 2317,
+  "Cfc": 182,
+  "Dsb": 11,
+  "Dsc": 53,
+  "Dfa": 6,
+  "Dfb": 934,
+  "Dfc": 1391,
+  "ET": 6428,
+  "EF": 4618,
+  "HT": 3,
+  "HF": 25
+ }
+}

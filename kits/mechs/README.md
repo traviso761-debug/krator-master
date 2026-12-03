@@ -22,14 +22,14 @@ three storeys (13 m), and the Catulus a drone the size of a hound that runs at t
 | `iz_fossor` | Fossor | excavator | biped on tracked shoes | chest, amber glass | auger and digging grab: bore | 7 |
 | `iz_scorpio` | Scorpio | survey crawler | four spider legs | glass dome | twin torsion ballistae: loose left, loose right, wind back | 8 |
 | `iz_aquilifer` | Aquilifer | mine-ventilation walker | biped, twin fans | chest, barred | harpoon carroballista; carries the legion's sun | 9 |
-| `iz_castra` | Castra | cargo strider | four long legs | cab (the head) | #0 Road Camp: ballista on a roof turntable, over the cab. #1 Supply Train: stores under the awning, a legionary blowing a shofar on the roof; a horn call, then it rears and stamps | 6 |
+| `iz_castra` | Castra | cargo strider | four long legs | cab (the head) | #0 Road Camp: ballista on a roof turntable, over the cab. #1 Supply Train: stores under the awning, a railed post on the roof for a legionary with a shofar; a horn call, then it rears and stamps | 6 |
 | `iz_hoist` | Hoist | walking crane | four splayed legs | caged cab; a rigger on top | slewing crane, four-tined grapple: smash | 1 |
 | `iz_talpa` | Talpa | tunnel borer | four beetle legs | saddle on its back | polybolos: the bore head's seven tubes as a rotary bolt-thrower, a six-bolt volley | 11 (the crescent-finned crawler) |
 | `iz_rota` | Rota | vehicle-recovery frame | biped | open chest cradle; head is a car cab | salvage saw and wheel shield: sweep | 10 |
 | `iz_clipeus` | Clipeus | survey walker | biped | the disc | two shoulder boxes of three bolt tubes (three bolts in turn), a three-fingered grab, a clamp: bolts, then a clamp | 12 (the disc walker) |
 | `iz_lictor` | Lictor | pile breaker | biped, tall | egg head pod | a ram arm with an iron fist, a pincer arm; the fasces on its back: overhead smash | 13 (the egg-headed walker) |
 | `iz_baiulus` | Baiulus | heavy porter | biped, hunched | open framed seat in the chest | two great arms on shoulder drums, two small grippers: clap | 14 (the four-armed heavy) |
-| `iz_turris` | Turris | walking works | four long legs | bridge on the roof; a crew of legionaries on the galleries | three ballistae on the prow balcony, loosed in turn; banners down its sides, hoist cables from its belly | 15 (the walking fort) |
+| `iz_turris` | Turris | walking works | four long legs | bridge on the roof; posts for a crew on the galleries and at the ballistae | three ballistae on the prow balcony, loosed in turn; banners down its sides, hoist cables from its belly | 15 (the walking fort) |
 | `iz_speculator` | Speculator | prospector | biped, hunched | closed chest pod | long sampling arms with pincers: snatch; canvas-wrapped legs, kit tied on | 16 (the canvas-legged scout) |
 | `iz_catulus` | Catulus | survey drone | four thin legs, trot | none | none: a siren, then a dart | 16 (its drone) |
 
@@ -93,7 +93,7 @@ at the right frame for a host's projectiles and dust).
 - One fragment per mech (`krator-mechs-iziz-<mech>.js`), each a `MECH({...})`: data and tags first, then
   `build(F, R)`, which declares a rig (`R.bone`, `R.leg`, `R.dangle`, `R.spin`, `R.link`, `R.banner`) and draws on
   its bones with the catalog primitives plus the mech frame (`mechs-core.js`) and the parts library
-  (`mechs-parts.js`: joints, pistons, hoses, cages, feet, the torsion ballista, the seated pilot, fans, tanks,
+  (`mechs-parts.js`: joints, pistons, hoses, cages, feet, the torsion ballista, the pilots' and crews' seats (no one is drawn aboard: API.md, "Seats"), fans, tanks,
   wheels, saw, auger, cargo).
 - The culture file (`krator-mechs-iziz.js`) holds the palette and the dressing every Iziz mech shares (`IZ.sun`,
   `IZ.phalera`, `IZ.crest`, `IZ.feathers`, `IZ.vexillum`, `IZ.sashimono`, `IZ.numeral`, `IZ.scutum`, `IZ.paint`);

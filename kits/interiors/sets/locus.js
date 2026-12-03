@@ -97,14 +97,14 @@
       skip: 'a riveted oil tank in a mud bund: a closed vessel full of crude, no room' },
     { key: 'prop_pipe_rack', name: 'Pipe rack segment', types: ['infrastructure', 'prop'], lot: [12, 3],
       skip: 'a prop: pipes on mud piers' },
-    { key: 'ind_refinery', name: 'Geomancers\' still-house (refinery)', culture: 'yuni-common', wealth: 0.6, types: ['industry', 'civic'], lot: [66, 50],
+    { key: 'ind_refinery', name: 'Geomancers\' still-house (refinery)', culture: 'geomancer', wealth: 0.6, types: ['industry', 'civic'], lot: [66, 50],
       bodies: [
         { id: 'still-house', poly: rect(24, 14, -14, -8), y: 0, levels: [{ h: 6.0 }], wall: 0.5, roof: 'flat',
-          doors: [{ at: [-14, -1], w: 2.4 }], program: ['workshop', 'store'] },
+          doors: [{ at: [-14, -1], w: 2.4 }], program: ['geo_assay', 'store'] },
         { id: 'fitters', poly: rect(8, 9, -26.5, 3), y: 0, levels: [{ h: 3.4 }], wall: 0.5, roof: 'flat',
           doors: [{ at: [-22.5, 3], w: 2.6 }], program: ['workshop'] },
         { id: 'control', poly: rect(6.4, 4.6, 11, 13), y: 0, levels: [{ h: 3.2 }], wall: 0.1, roof: 'flat',
-          doors: [{ at: [13.4, 15.3], w: 0.9 }], program: ['workshop'] }],
+          doors: [{ at: [13.4, 15.3], w: 0.9 }], program: ['geo_assay'] }],
       note: 'three of the yard\'s buildings: the still-house (battered mud block 24 x 14 x 9, one tall storey, entered from the loading ' +
         'dock behind the front arcade; the stills are not drawn inside, so it is planned as a workshop and a store), the fitters\' ' +
         'workshop (8 x 9, open on its +x side, one wide door) and the white-metal control shed (door at x 13.4). The gatehouse tower ' +
@@ -113,26 +113,26 @@
       skip: 'a prop: drums on a pallet or a crate' },
 
     /* ---------- Power and fuel (64-locus-power.js) */
-    { key: 'ind_generator_house', name: 'Geomancers\' generator house', culture: 'yuni-common', wealth: 0.65, types: ['industry', 'infrastructure'], lot: [32, 22],
+    { key: 'ind_generator_house', name: 'Geomancers\' generator house', culture: 'geomancer', wealth: 0.65, types: ['industry', 'infrastructure'], lot: [32, 22],
       rooms: [{ id: 'engine-hall', kind: 'workshop', poly: rect(18.4, 10.4, -2, -1.5), y: 0.6, h: 7.5,
         doors: [{ at: [-2, 3.7], w: 5.6, swing: 'none' }],
         fixtures: [{ id: 'engine', kind: 'machine', x: -2.5, z: -2.2, ry: 0, w: 12.4, d: 3.6, h: 3.4, clearance: { front: 0.9, back: 0.9 } }] }],
       note: 'the engine hall inside its 0.8 m walls (x -11.2..7.2, z -6.7..3.7) on the 0.6 m plinth, entered through the great ' +
         'parabolic arch (6 m); the Ancient engine on its 12.4 x 3.6 bed is a fixture. The dynamo annex is an open arcade, the radiator ' +
         'bank and the day-tank stand outside: none planned' },
-    { key: 'trade_fuel_station', name: 'Fuel station', culture: 'yuni-common', wealth: 0.55, types: ['market/shop', 'infrastructure'], lot: [24, 18],
+    { key: 'trade_fuel_station', name: 'Fuel station', culture: 'geomancer', wealth: 0.55, types: ['market/shop', 'infrastructure'], lot: [24, 18],
       bodies: [{ id: 'kiosk', poly: rect(6, 5, -5.5, -5.8), y: 0, levels: [{ h: 3.2 }], wall: 0.3, roof: 'flat',
         doors: [{ at: [-7.3, -3.3], w: 1.0 }], program: ['shop'] }],
       note: 'the attendant\'s kiosk under the blue dome (6 x 5, door at x -7.3, counter window beside it); the pump canopy is open' },
 
     /* ---------- Chapterhouse (64-locus-chapterhouse.js) */
-    { key: 'civic_geomancer_chapterhouse', name: 'Geomancers\' Chapterhouse', culture: 'yuni-court', wealth: 0.8, types: ['civic', 'religious'], lot: [48, 42],
-      rooms: [{ id: 'drum-hall', kind: 'hall', poly: SH.circle(CH_RIN, 28, CH_C[0], CH_C[1]), y: 0.08, h: 7.0,
+    { key: 'civic_geomancer_chapterhouse', name: 'Geomancers\' Chapterhouse', culture: 'geomancer', wealth: 0.8, types: ['civic', 'religious'], lot: [48, 42],
+      rooms: [{ id: 'drum-hall', kind: 'geo_chapter', poly: SH.circle(CH_RIN, 28, CH_C[0], CH_C[1]), y: 0.08, h: 7.0,
         doors: [{ at: [CH_C[0], R3(CH_C[1] + CH_RIN)], w: 4.2, swing: 'none' }],
         fixtures: [{ id: 'relief-map', kind: 'table', x: CH_C[0], z: CH_C[1], ry: 0, w: 6.2, d: 6.2, h: 1.5, clearance: { front: 1.0, back: 1.0, left: 1.0, right: 1.0 } }] }],
       bodies: [
         { id: 'west-wing', poly: rect(10, 20, -17.5, -6), y: 0, levels: [{ h: 4.8 }], wall: 0.5, roof: 'flat',
-          doors: [{ at: [-17.5, 4], w: 1.3 }], program: ['library', 'study'] },
+          doors: [{ at: [-17.5, 4], w: 1.3 }], program: ['library', 'geo_assay'] },
         { id: 'east-wing', poly: rect(10, 20, 17.5, -6), y: 0, levels: [{ h: 4.8 }], wall: 0.5, roof: 'flat',
           doors: [{ at: [17.5, 4], w: 1.3 }], program: ['study', 'library'] }],
       note: 'the drum hall inside the 0.9 m ring wall (R 12, inner 11.1) to the drum top (7.5; the corbelled dome rises 17 m above), ' +
@@ -141,7 +141,7 @@
         'porch towers and the survey minaret are not planned' },
 
     /* ---------- Town (64-locus-infra.js) */
-    { key: 'locus_warehouse', name: 'Salt-and-oil warehouse', culture: 'yuni-common', wealth: 0.55, types: ['industry', 'market/shop'], lot: [42, 22],
+    { key: 'locus_warehouse', name: 'Salt-and-oil warehouse', culture: 'geomancer', wealth: 0.55, types: ['industry', 'market/shop'], lot: [42, 22],
       bodies: [{ id: 'hall', poly: rect(38, 13, 0, -3), y: 1.1, levels: [{ h: 6.0 }], wall: 0.5, roof: 'flat',
         doors: [{ at: [-13.5, 3.5], w: 3.2 }, { at: [-4.5, 3.5], w: 3.2 }, { at: [4.5, 3.5], w: 3.2 }, { at: [13.5, 3.5], w: 3.2 }],
         program: ['store', 'store'] }],

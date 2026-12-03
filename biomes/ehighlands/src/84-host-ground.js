@@ -84,9 +84,10 @@ TEX_FLECK.wrapS=TEX_FLECK.wrapT=THREE.RepeatWrapping;TEX_FLECK.encoding=THREE.Li
 // ones where the sedge mat grows; the sinter set covers the geyser field; the basalt set is the tors' grain. Without the
 // pack (?mat=proc, or an open world) the ground is exactly the painted one with the procedural turf.
 const GLAY=(function(){if(typeof KMAT==='undefined'||KMAT.mode!=='lib')return null;const P=n=>KMAT.packed('ehigh',n);
- const t=P('ground.turf'),s=P('ground.sinter'),pu=P('ground.puna'),ve=P('ground.verge');if(!t||!s||!pu)return null;
- const m=(L,k)=>{const x=KMAT.textures(L,{aniso:8}).map;x.wrapS=x.wrapT=THREE.RepeatWrapping;return x;};
- return{turf:m(t),turfK:1/t.scale[0],sinter:m(s),sinterK:1/s.scale[0],puna:m(pu),punaK:1/pu.scale[0],verge:ve?m(ve):null,vergeK:ve?1/ve.scale[0]:0};})();
+ const t=P('ground.turf'),s=P('ground.sinter'),pu=P('ground.puna'),ve=P('ground.verge');if(!t&&!s&&!pu)return null;   /* the plain mix wants all three (GLAYP below); KGROUND takes the station's own (KG_WANT) and checks them itself, so a page cut to what it draws (page-packs.json) may carry only those */
+ const m=(L,k)=>{if(!L)return null;const x=KMAT.textures(L,{aniso:8}).map;x.wrapS=x.wrapT=THREE.RepeatWrapping;return x;};
+ return{turf:m(t),turfK:t?1/t.scale[0]:0,sinter:m(s),sinterK:s?1/s.scale[0]:0,puna:m(pu),punaK:pu?1/pu.scale[0]:0,verge:ve?m(ve):null,vergeK:ve?1/ve.scale[0]:0};})();
+const GLAYP=GLAY&&GLAY.turf&&GLAY.sinter&&GLAY.puna?GLAY:null;   /* the plain mix's three, all packed */
 /* THE LIBRARY LAYERS ON core/terrain's GROUND SHADER (KGROUND, 43-core-ground.js; the final rebuild, pair 13, 2026-11-09): the puna, the verge,
    the turf and the sinter come over the paint hex-tiled (no repeat shows: the page's own two-scales-and-a-turn trick is gone), scaled with
    distance and blended by height, at the strengths and tints the mix below had (the puna's third of paint kept by its amount, .7), so a tussock
@@ -111,10 +112,10 @@ const KG_LY=GLAY&&typeof KGROUND!=='undefined'&&new URLSearchParams(location.sea
  return L.length&&L.every((l,i)=>l||KG_WANT[i]==='verge')?L.filter(Boolean):null;})():null;
 const KG_EYE='#define '+'camera'+'Position kEye()\n';
 const MAT_GROUND=new THREE.MeshLambertMaterial({map:TEX_GROUND,color:0xb0aaa2});
-MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};sh.uniforms.uRock={value:EHIGH.BASALT?EHIGH.BASALT.map:EHIGH.ROCKTEX};sh.uniforms.uFleck={value:TEX_FLECK};if(GLAY&&!KG_LY){sh.uniforms.uGTurf={value:GLAY.turf};sh.uniforms.uGSinter={value:GLAY.sinter};sh.uniforms.uGPuna={value:GLAY.puna};if(GLAY.verge)sh.uniforms.uGVerge={value:GLAY.verge};}
+MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};sh.uniforms.uRock={value:EHIGH.BASALT?EHIGH.BASALT.map:EHIGH.ROCKTEX};sh.uniforms.uFleck={value:TEX_FLECK};if(GLAYP&&!KG_LY){sh.uniforms.uGTurf={value:GLAY.turf};sh.uniforms.uGSinter={value:GLAY.sinter};sh.uniforms.uGPuna={value:GLAY.puna};if(GLAY.verge)sh.uniforms.uGVerge={value:GLAY.verge};}
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGWP;attribute vec4 aG;varying vec4 vG;attribute float aGeo;varying float vGeo;'+(KG_LY&&KG_LY.some(L=>L.g2)?'attribute vec4 aG2;varying vec4 vG2;':''))
   .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvGWP=(modelMatrix*vec4(transformed,1.0)).xyz;vG=aG;vGeo=aGeo;'+(KG_LY&&KG_LY.some(L=>L.g2)?'vG2=aG2;':''));
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail,uRock,uFleck;varying vec3 vGWP;varying vec4 vG;varying float vGeo;\n'+(KG_LY&&KG_LY.some(L=>L.g2)?'varying vec4 vG2;\n':'')+(KG_LY?KHOOK.EYE+KG_EYE:'')+(GLAY&&!KG_LY?'uniform sampler2D uGTurf,uGSinter,uGPuna'+(GLAY.verge?',uGVerge':'')+';\n':'')+NOISE_HASH)
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail,uRock,uFleck;varying vec3 vGWP;varying vec4 vG;varying float vGeo;\n'+(KG_LY&&KG_LY.some(L=>L.g2)?'varying vec4 vG2;\n':'')+(KG_LY?KHOOK.EYE+KG_EYE:'')+(GLAYP&&!KG_LY?'uniform sampler2D uGTurf,uGSinter,uGPuna'+(GLAY.verge?',uGVerge':'')+';\n':'')+NOISE_HASH)
   .replace('#include <map_fragment>','#include <map_fragment>\n{vec3 _pd0=diffuseColor.rgb;vec3 dt=texture2D(uDetail,vGWP.xz*0.165).rgb;vec3 dt2=texture2D(uDetail,vGWP.xz*0.021+0.37).rgb;'+
   // vG: x rock (basalt grain), y grass (ichu gold), z turf (olive, and its polygons), w snow
   // the basalt's lichens at half their colour on the ground (whole, they blotch a rocky meadow orange from afar)
@@ -129,7 +130,7 @@ MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};sh.unifor
   // with the pack: the library turf where the mat grows (anti-tiled: two scales, one turned 37 degrees, blended by a macro
   // noise) and the sinter on the geyser field; without it the procedural polygons
   (KG_LY?'\n/*KGROUND*/\n':
-   GLAY?'{vec2 p=vGWP.xz,q=mat2(0.799,-0.602,0.602,0.799)*p;float m1=texture2D(uFleck,p*0.0173+vec2(0.13,0.71)).r;float mt=smoothstep(0.3,0.7,m1);'+
+   GLAYP?'{vec2 p=vGWP.xz,q=mat2(0.799,-0.602,0.602,0.799)*p;float m1=texture2D(uFleck,p*0.0173+vec2(0.13,0.71)).r;float mt=smoothstep(0.3,0.7,m1);'+
    // the puna: its soil, grit and tussock bases under the open grass (the painted colour keeps a third of its say,
    // so the ground still drifts between browner and golder over hundreds of metres)
    'vec3 tp=mix(pow(texture2D(uGPuna,p*'+GLAY.punaK.toFixed(4)+').rgb,vec3(2.2)),pow(texture2D(uGPuna,q*'+(GLAY.punaK*.53).toFixed(4)+'+vec2(0.47,0.23)).rgb,vec3(2.2)),mt);'+

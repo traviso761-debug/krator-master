@@ -53,11 +53,8 @@ view looked at the orchard, not the terraces (it stands in a field now).
   (the salt camp): both laid by hand, as the Great Chasm's post.
 - [ ] **Caelum's geothermal surfaces**: the vents' crust is the painted sulphur colour over `ground.efflorescence`'s relief (a stand-in:
   `bark.sulphur.porous` is a bark, fibred, not a crust); the sinter and sulphur sets and the vents' warm ground in core/water are owed.
-  The steam is ATMOS.smoke's `steam`. The plan's hearth field at the summit is the owner's to allow: not drawn.
-- [ ] **The White Loom's halophytes and brine mats**: the playa's rim plants are this kit's (*proposed* in the plan) and are not made; the
-  Great Chasm kit's salt tufts are keyed to its Deep's floor and do not place here. The mats are the ground's paint (the geo field), not
-  their own surface. The salt crust over brine is registered as `sink` (the shared amendment, a crust that breaks underfoot, is owed in
-  core/hazard); the pools' brine burns as a mild `poison`.
+  Summit fumarole flora (`broodcone` sulfur-lip brood-cones, `ashcushion` warm-ash felt cushions, `silicacrust` frost-rim silica crusts) are now placed around the fumarole aprons (2026-11-28). The steam is ATMOS.smoke's `steam`. The plan's hearth field at the summit is the owner's to allow: not drawn.
+- [x] **The White Loom's halophytes and brine mats** (2026-11-28): 3D rimmed archaeal living brine-pool crust mats (`brinemat` on `ground.playa.red`), salt-crystal glass-reeds (`glassreed` on `card.glasscane`), gypsum-crust bladder-warts (`bladderwart`), and mirabilite rim cushions (`mirabilitecush`) are placed on saline margins above brine level; the salt crust over brine is registered as `sink` (the shared breakable-crust amendment in `core/hazard` remains owed) and the pools' brine burns as a mild `poison`.
 - [ ] **Lake Nim** is a still over the page's west edge at 240 m (the model's level); its shoreline is the model's, 2 km cells.
 
 ## Owed to core adoption and to the plan
@@ -72,10 +69,8 @@ view looked at the orchard, not the terraces (it stands in a field now).
 - [x] **The anchors' rock** (2026-11-11): a grown cable is grown only where both anchors' beds hold its pull (KSPAN.tension against
   0.3 MN plus 1.2 MN times KSTRATA's hardness of the bed at the anchor); the station's check holds every cable to it, with a negative.
   The numbers are the kit's; a geotechnical figure for a fused root mat is the owner's to set.
-- [ ] **The cable's texture** is `bark.cord.braided` tinted iron (a stand-in for the iron-silica fibre); the bladders `organic.pleat.skin`.
-  Its set is delivered: `organic.cable.ironsilica`, `core/materials/PROMPTS-archived.md`: delivered 2026-11-12, in the library, not wired yet.
-- [ ] The slot's floor gathers the wadi plants of the Great Chasm's kit (the wash field); the plan's "shade lovers on the slot walls"
-  are the wall curtains (card.moss.hanging), one form for now.
+- [x] **The cable's texture** (2026-11-28): `cable` and `shoot` now sample `organic.cable.ironsilica` (`materials.json`, 256 px `mapOnly`).
+- [x] **The 19 native xeno species** (2026-11-28): cable & aerostat guild (`cablespinner`, `beardmoss`, `gallbladder`, `dewcomb`, `winchknot`, `anchorclaw`, `balloonspore`), slot-wall shade-lover guild (`curtain`, `slotshelf`, `seepribbon`, `weepcurtain`, `cryptcup`), White Loom hypersaline guild (`brinemat`, `glassreed`, `bladderwart`, `mirabilitecush`), and Mount Caelum fumarole guild (`broodcone`, `ashcushion`, `silicacrust`), all audited by `check_botany.py` with disjoint `items` and `[G data]` suitability rules (`49-biome-loom-data.js`).
 
 ## The Cradle (station 1)
 

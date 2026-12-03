@@ -35,7 +35,7 @@ DIST = os.path.join(HERE, 'dist')
 OUT = 'xanadu-lake-shore.html'
 NAME = 'xanadu-lake-shore'
 WORLD_SRC = os.path.join(ROOT, 'core', 'world')   # the world's fragments (core/world, read in place)
-XOH = 'openworld/xanadu-oidong-highrift/src'      # the Xanadu overlay's greening (43) and the kit's pass table (49), read in place
+XOH = 'core/world'                                # the Xanadu overlay's greening (43) and the kit's pass table (49), lifted to core/world
 RASTERS = ['elev', 'wlev', 'clim', 'rain', 'temp', 'biome', 'mask', 'scarpl', 'scarpu', 'scarpw']
 
 _cp = os.path.join(ROOT, 'tools', 'check_port.py')
@@ -58,7 +58,7 @@ _DROP = lambda k: k.startswith('tower') or k.startswith('jetty')   # the ground 
 PACK_EXCL = {k: [f for f in _fams(os.path.join(ROOT, 'biomes', k)) if _DROP(f)] for k in PACK_KITS}
 # the Xanadu building kit's library pack (still settlements/xanadu's), only the families the village buildings draw
 # (settlements/longsong/build.py XA_FAMS, the same villages)
-XA = os.path.join(ROOT, 'settlements', 'xanadu')
+XA = os.path.join(ROOT, 'kits', 'xanadu')
 XA_FAMS = ('cloth', 'clothR', 'corrugate', 'plaster', 'stone', 'tarp', 'thatch', 'white', 'wood', 'woodV', 'xBandC', 'xEarth', 'xMosC',
            'xMosD', 'xPenbey', 'xRubble', 'xSun', 'xTiles', 'xValance', 'xWash')
 LDF = lambda *fs: [('ld', f) for f in fs]

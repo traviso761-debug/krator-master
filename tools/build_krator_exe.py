@@ -34,8 +34,23 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --demo           -> Vertical Slice Playable Demo Hub (`res://demo_launcher.tscn`)
     Krator.exe --skywatch       -> Skywatch Priory & Karavan-Pet (`res://skywatch.tscn`)
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
+    Krator.exe --ehighlands     -> Eastern Highlands Plateau Open World (`res://ehighlands.tscn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
+    Krator.exe --guari          -> Guari Silver-Assay Capital (`res://guari.tscn`)
+    Krator.exe --viejo          -> Tiguantin Viejo Archive Monastery (`res://tiguantin_viejo.tscn`)
+    Krator.exe --qoripata       -> Qoripata Toll Bridge & Smelter (`res://qoripata.tscn`)
+    Krator.exe --umapampa       -> Umapampa Seven-Monolith Sanctuary (`res://umapampa.tscn`)
+    Krator.exe --kallpamarca    -> Kallpamarca Quarry & Wool Depot (`res://kallpamarca.tscn`)
+    Krator.exe --chakipunku     -> Chakipunku Eastern Rim Gate (`res://chakipunku.tscn`)
+    Krator.exe --airuna         -> Airuna Hill Talei Forge Capital (`res://airuna.tscn`)
+    Krator.exe --furtxa         -> Furtxa Bloomery & Tumak Plateau (`res://furtxa.tscn`)
+    Krator.exe --samarfera      -> Samarfera Bofedal Drove Village (`res://samarfera.tscn`)
+    Krator.exe --nurzkeita      -> Nurzkeita High-Pass Checkpoint (`res://nurzkeita.tscn`)
+    Krator.exe --uintarfera     -> Uintarfera Southern Salt-Pan Village (`res://uintarfera.tscn`)
     Krator.exe --creator        -> Standalone 3D Character Creator (`res://character_creator.tscn` or Studio Wardrobe)
+    Krator.exe --party          -> Party Yard: the twin sisters, inventory, equipment, hauling and carts (`res://party_yard.tscn`)
+    Krator.exe --esper          -> Esper, the caravan town (`res://esper.tscn`)
+    Krator.exe --mantis         -> Mantis, the oasis town (`res://mantis.tscn`)
     Krator.exe --wait           -> Wait for the Gallery/World/Lab process to exit and forward its exit code
 """
 import argparse
@@ -73,8 +88,26 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
+    "--xanadu": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
+    "--xanadu-sphere": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
+    "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
+    "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
+    "--viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),
+    "--tiguantin-viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),
+    "--qoripata": ("res://qoripata.tscn", [], "Qoripata — Toll Bridge & Silver Gorge"),
+    "--umapampa": ("res://umapampa.tscn", [], "Umapampa — Seven-Monolith Lunar Circle"),
+    "--kallpamarca": ("res://kallpamarca.tscn", [], "Kallpamarca — Quarry & Wool Depot"),
+    "--chakipunku": ("res://chakipunku.tscn", [], "Chakipunku — Eastern Rim Pass Gate"),
+    "--airuna": ("res://airuna.tscn", [], "Airuna — Hill Talei Forge Capital"),
+    "--furtxa": ("res://furtxa.tscn", [], "Furtxa — Bloomery & Tumak Plateau"),
+    "--samarfera": ("res://samarfera.tscn", [], "Samarfera — Bofedal Drove Village"),
+    "--nurzkeita": ("res://nurzkeita.tscn", [], "Nurzkeita — High-Pass Checkpoint"),
+    "--uintarfera": ("res://uintarfera.tscn", [], "Uintarfera — Southern Salt-Pan Village"),
     "--catch-bowl": ("res://catch_bowl.tscn", [], "Catch & Bowl Open World"),
     "--creator": ("res://character_creator.tscn", [], "Standalone 3D Character Creator"),
+    "--party": ("res://party_yard.tscn", [], "Party Yard — the twin sisters, inventory, equipment, hauling & carts"),
+    "--esper": ("res://esper.tscn", [], "Esper — caravan town on the reg"),
+    "--mantis": ("res://mantis.tscn", [], "Mantis — oasis town on the lake, and the Resinmonger Estates"),
 }
 
 BOOT_PROJECT_GODOT = """\

@@ -1,0 +1,211 @@
+{
+  "format": "krator-vehicles-manifest",
+  "version": 1,
+  "collectionCount": 1,
+  "totalPieces": 6,
+  "totalPrototypes": 6,
+  "totalTris": 29648,
+  "order": [
+    "fauna"
+  ],
+  "collections": {
+    "fauna": {
+      "id": "fauna",
+      "name": "Fauna — Beasts, Mounts, Flyers & Livestock",
+      "category": "fauna",
+      "waterline": false,
+      "source": "kits/fauna",
+      "texDirs": [
+        "kits/fauna/tex"
+      ],
+      "blurb": "Krator wildlife, domesticated stock, and Beast-Rider mounts across 18 ecological & cultural groups: salamanders, staghorn beetles, flyers, hyperjungle & abyssal megafauna, camels, cattle, and pack beasts.",
+      "pieceCount": 6,
+      "protoCount": 6,
+      "totalTris": 29648,
+      "bytes": 4139832,
+      "cultures": [
+        "farm",
+        "livestock",
+        "wild"
+      ],
+      "order": [
+        "horse",
+        "sheep",
+        "goat",
+        "ridge-ibex",
+        "crag-eagle",
+        "cliff-sheep"
+      ],
+      "pieces": {
+        "horse": {
+          "key": "horse",
+          "name": "Horse",
+          "culture": "farm",
+          "family": "farm",
+          "role": "herbivore walks,runs,leaps",
+          "blurb": "Horse (farm group, ground/pen).",
+          "w": 0.604,
+          "d": 2.543,
+          "h": 2.208,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "bay, black points"
+          ],
+          "waterline": false,
+          "airH": 2.203,
+          "tris": 7844,
+          "bounds": [
+            -0.302,
+            -0.005,
+            -1.112,
+            0.302,
+            2.203,
+            1.431
+          ]
+        },
+        "sheep": {
+          "key": "sheep",
+          "name": "Sheep",
+          "culture": "farm",
+          "family": "farm",
+          "role": "herbivore walks,runs,leaps",
+          "blurb": "Sheep (farm group, ground/rock/pen).",
+          "w": 0.673,
+          "d": 1.372,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "ewe, white"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 8832,
+          "bounds": [
+            -0.333,
+            0,
+            -0.62,
+            0.339,
+            0.96,
+            0.752
+          ]
+        },
+        "goat": {
+          "key": "goat",
+          "name": "Drylands goat",
+          "culture": "livestock",
+          "family": "livestock",
+          "role": "herbivore walks,runs,climbs,leaps",
+          "blurb": "Drylands goat (livestock group, ground/rock/pen).",
+          "w": 0.702,
+          "d": 1.416,
+          "h": 1.336,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "billy, black"
+          ],
+          "waterline": false,
+          "airH": 1.333,
+          "tris": 3780,
+          "bounds": [
+            -0.424,
+            -0.003,
+            -0.647,
+            0.278,
+            1.333,
+            0.769
+          ]
+        },
+        "ridge-ibex": {
+          "key": "ridge-ibex",
+          "name": "Ridge ibex",
+          "culture": "wild",
+          "family": "wild",
+          "role": "herbivore walks,runs,climbs,leaps",
+          "blurb": "Ridge ibex (wild group, rock/ground).",
+          "w": 0.864,
+          "d": 1.821,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "brown"
+          ],
+          "waterline": false,
+          "airH": 1.735,
+          "tris": 3156,
+          "bounds": [
+            -0.432,
+            -0.005,
+            -0.634,
+            0.432,
+            1.735,
+            1.187
+          ]
+        },
+        "crag-eagle": {
+          "key": "crag-eagle",
+          "name": "Crag eagle",
+          "culture": "wild",
+          "family": "wild",
+          "role": "carnivore flies,glides",
+          "blurb": "Crag eagle (wild group, rock/sky).",
+          "w": 0.293,
+          "d": 1.408,
+          "h": 0.48,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "dark brown, gold nape"
+          ],
+          "waterline": false,
+          "airH": 0.48,
+          "tris": 2720,
+          "bounds": [
+            -0.146,
+            0.001,
+            -0.793,
+            0.146,
+            0.48,
+            0.615
+          ]
+        },
+        "cliff-sheep": {
+          "key": "cliff-sheep",
+          "name": "Cliff sheep",
+          "culture": "wild",
+          "family": "wild",
+          "role": "herbivore walks,runs,climbs",
+          "blurb": "Cliff sheep (wild group, rock/ground).",
+          "w": 0.622,
+          "d": 1.623,
+          "h": 1.249,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "cream"
+          ],
+          "waterline": false,
+          "airH": 1.244,
+          "tris": 3316,
+          "bounds": [
+            -0.311,
+            -0.005,
+            -0.584,
+            0.311,
+            1.244,
+            1.038
+          ]
+        }
+      }
+    }
+  }
+}

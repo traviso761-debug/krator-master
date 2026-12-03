@@ -253,7 +253,12 @@ func _update() -> void:
 	if vol_on:
 		m.set_shader_parameter("uVolT", Vector4(VC["thin"], VC["thick"], VC["storm"], VC["density"]))
 		m.set_shader_parameter("uVolS", Vector4(VC["base"], VC["detail"], VC["erode"], VC["steps"] + 100.0 * VC["lightSteps"]))
-		m.set_shader_parameter("uVolP", Vector4(VC["maxDist"], fmod(Engine.get_frames_drawn() * 0.6180339887, 1.0), VC["ambient"], VC["forward"]))
+		# the march's dither offset walks with the frame only where frames are gathered (TAA, FSR 2): with nothing gathering
+		# them, a new offset each frame is noise that never settles (the owner, 2026-12-01: "a sort of pixelated fizzing
+		# effect" on the clouds' edges), so it holds still and the dither is a fixed pattern
+		var vp := get_viewport()
+		var gathers := vp != null and (vp.use_taa or vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2)
+		m.set_shader_parameter("uVolP", Vector4(VC["maxDist"], fmod(Engine.get_frames_drawn() * 0.6180339887, 1.0) if gathers else 0.0, VC["ambient"], VC["forward"]))
 		m.set_shader_parameter("uVolC", Vector4(VC["key"], VC["amb"], VC["haze"], VC["maxDist"]))
 		m.set_shader_parameter("uBolt", Vector4(0, 0, 1800, 0))
 		m.set_shader_parameter("uFlashC", Vector3(0.82, 0.86, 1.0))

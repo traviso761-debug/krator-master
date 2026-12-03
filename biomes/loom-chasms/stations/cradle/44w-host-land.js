@@ -26,14 +26,15 @@ const STATION=(function(){
  const RLINE=KRELIEF.meander(SPRING,PX(1559.7,1139.25),{amp:60,wave:800,seed:99503}).concat(KRELIEF.meander(PX(1559.7,1139.25),PX(1561.69,1139.47),{amp:60,wave:800,seed:99504}).slice(1));
  const RIVW=18,RLEV=KRELIEF.river(RLINE,g1,{depth:1.3,sample:6}).map(p=>[p.x,p.z,p.y]);
  const POOL={x:SPRING[0],z:SPRING[1],r:34,level:RLEV[0][2]+.25};
- function wet(x,z){const n=nearLine(RLINE,x,z);return{d:n.d,y:(()=>{const a=RLEV[n.i],b=RLEV[Math.min(RLEV.length-1,n.i+1)];return mix(a[2],b[2],n.u);})()};}
+ const RIX=lineIndex(RLINE);
+ function wet(x,z){const n=RIX.near(x,z,72);if(!n)return{d:1e9,y:-1e9};const a=RLEV[n.i],b=RLEV[Math.min(RLEV.length-1,n.i+1)];return{d:n.d,y:mix(a[2],b[2],n.u)};}
  // THE CANAL (the Yuni's irrigation: the fan falls north and east, so a channel led off the spring's pool along the contour, falling 1.5 m a km,
  // commands the fields below it, between it and the river). Traced on the fan before the terraces: every 8 m it follows the contour (across the
  // ground's fall line, on the fields' side), bent downhill where its cut runs deeper than 0.6 m and uphill where the ground drops toward its water; it ends at the page's edge, the river, or a wadi.
  const CANAL=(function(){const step=8,grade=.0015,goal=PX(1559.4,1139.95),pts=[];let hd=Math.atan2(goal[1]-SPRING[1],goal[0]-SPRING[0]);
   /* off the pool's south side (the river leaves its east side), turning toward the fields */
   let x=SPRING[0],z=SPRING[1]+34*.9,y=RLEV[0][2]+.25-.15;hd=Math.PI/2;pts.push([x,z,y]);
-  const inWadi=(x,z)=>{for(const W of [W1,W2]){const a=KRELIEF.at(W,x,z,base(x,z));if(a&&a.part!=='out')return true;}return false;};
+  const inWadi=(x,z)=>{for(const W of [W1,W2]){const a=KRELIEF.at(W,x,z,0);if(a&&a.part!=='out')return true;}return false;};
   for(let s=0;s<3600;s+=step){const ny=y-grade*step,e=10,gx=(g1(x+e,z)-g1(x-e,z))/(2*e),gz=(g1(x,z+e)-g1(x,z-e))/(2*e),gl=Math.hypot(gx,gz);
    /* the contour (across the fall line) on the goal's side, bent downhill where the cut runs deep and uphill where the ground drops under the water */
    let want=Math.atan2(goal[1]-z,goal[0]-x);if(gl>1e-5){let cx=-gz/gl,cz=gx/gl;if(cx*Math.cos(want)+cz*Math.sin(want)<0){cx=-cx;cz=-cz;}
@@ -55,7 +56,7 @@ const STATION=(function(){
   return h;}
  const terAt=(x,z)=>{const a=KRELIEF.at(TER,x,z,g1(x,z));return a&&a.w>.5?a:null;};
  const farm=(x,z)=>{const a=terAt(x,z);if(!a||a.part!=='tread')return 0;const r=wet(x,z);return smooth(26,40,r.d)*smooth(.5,.9,a.w)*(washAt(x,z)||CIX.near(x,z,CANAL.cut+CANAL.ease)?0:1);};
- const washAt=(x,z)=>{for(const W of [W1,W2]){const a=KRELIEF.at(W,x,z,base(x,z));if(a&&(a.part==='floor'||a.part==='bar'||a.part==='bank'))return true;}return false;};
+ const washAt=(x,z)=>{for(const W of [W1,W2]){const a=KRELIEF.at(W,x,z,0);if(a&&(a.part==='floor'||a.part==='bar'||a.part==='bank'))return true;}return false;};
  // THE FARMS: core/hamlet's village on the Yuni row, laid here as data (its records drawn in 86); its works reach the fields
  const site=PX(1557.55,1140.4),link=PX(1559.5,1140.0);
  const okGround=(x,z)=>{if(washAt(x,z)||wet(x,z).d<45||Math.hypot(x-POOL.x,z-POOL.z)<POOL.r*2)return false;const a=terAt(x,z);if(a&&a.part==='tread'&&a.w>.6)return false;

@@ -838,5 +838,9 @@ KINDS = {'cook': cook, 'walk_sack': walk_sack, 'give': give, 'take': take, 'writ
 def make(c, kind, clip):
     if kind not in KINDS:
         import esper_solta_clips as esc
+        import ehighlands_mantis_clips as emc
+        import longsong_monastery_clips as lmc
         KINDS.update(esc.ESPER_SOLTA_KINDS)
+        KINDS.update(emc.EHIGHLANDS_MANTIS_KINDS)
+        KINDS.update(lmc.LONGSONG_MONASTERY_KINDS)
     return KINDS[kind](c, clip)

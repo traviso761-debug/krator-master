@@ -226,6 +226,53 @@ func add(id: String, n: int = 1, where: String = "auto") -> int:
 	return left
 
 
+## goods by measure (grain by the part-filled sack, a porter's load): `qty` of a thing, which need not be a whole
+## number, as one entry with its like. A carrier's load is never refused for want of a place: it makes one.
+func add_bulk(id: String, qty: float) -> void:
+	if qty <= 0.0:
+		return
+	for pg: Array in [body, pack]:
+		for p_v: Variant in pg:
+			if p_v != null and str((p_v as Dictionary)["id"]) == id:
+				(p_v as Dictionary)["n"] = float((p_v as Dictionary)["n"]) + qty
+				changed.emit()
+				return
+	var i := _first_free(body)
+	if i < 0:
+		body.append(null)
+		i = body.size() - 1
+	body[i] = {"id": id, "n": qty}
+	changed.emit()
+
+
+## -> how much was taken out (all of it when qty < 0)
+func remove_bulk(id: String, qty: float = -1.0) -> float:
+	var got := 0.0
+	for pg: Array in [body, pack]:
+		for i in range(pg.size()):
+			if pg[i] != null and str((pg[i] as Dictionary)["id"]) == id:
+				var have := float((pg[i] as Dictionary)["n"])
+				var take := have if qty < 0.0 else minf(qty - got, have)
+				got += take
+				if have - take <= 1e-6:
+					pg[i] = null
+				else:
+					(pg[i] as Dictionary)["n"] = have - take
+	if got > 0.0:
+		changed.emit()
+	return got
+
+
+## how much of a thing is carried, by measure
+func amount(id: String) -> float:
+	var n := 0.0
+	for pg: Array in [body, pack]:
+		for p_v: Variant in pg:
+			if p_v != null and str((p_v as Dictionary)["id"]) == id:
+				n += float((p_v as Dictionary)["n"])
+	return n
+
+
 ## take n of a thing out, from wherever it is. -> how many were taken
 func remove(id: String, n: int = 1) -> int:
 	var got := 0
@@ -480,9 +527,10 @@ func wear_from(rec: Dictionary, held: Dictionary = {}) -> void:
 		worn["hand_r"] = str(held["R"])
 	if held.get("L") != null and str(held["L"]) != "":
 		worn["hand_l"] = str(held["L"])
-	if worn.has("back"):
-		pack = []
-		pack.resize(int(pack_spec().get("slots", 0)))
+	# the pack's page is as large as the pack worn (what is in it stays in it)
+	var page_n := int(pack_spec().get("slots", 0)) if worn.has("back") else 0
+	if pack.size() < page_n:
+		pack.resize(page_n)
 	changed.emit()
 
 

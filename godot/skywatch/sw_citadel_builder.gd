@@ -8,6 +8,8 @@ extends RefCounted
 ## 6. Smooth Ramp-Collided Spiral Stairways, Clean Carved Waterfall Spillways & 7 Aligned Helical Observation-Minarets.
 
 const SkywatchInteriors := preload("res://skywatch/sw_interiors.gd")
+const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
+const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
 
 var mat_lib: RefCounted = null
 var celestial: RefCounted = null
@@ -19,6 +21,8 @@ var placed_records: Array = []
 var dynamic_fire_lights: Array = []
 var interior_lights: Array = []
 var sign_plaques: Array = []
+var hero_stations: Array = []
+var _catalog_loader: RefCounted = null
 
 # Exact walkable waypoints exposed for the automated CharacterBody3D Walk Audit!
 var walk_audit_waypoints: Dictionary = {}
@@ -602,6 +606,9 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	interiors.build_palm_almanac_shelf(elodge, Vector3(7.5, 0.14, -0.3), -PI * 0.5)
 	interiors.build_brass_chandelier(elodge, Vector3(0.0, h1 - 0.55, 0.2), 2.4, 0.68, interior_lights, 1.70, true)
 
+	# Ground-Level Vaulted Royal Almanac Print Shop (`y = +4.52 m`, beneath `sw_east_scribe_terrace` `11.08 m` slab!)
+	_build_terrace_ground_print_shop(root, Vector3(21.2, 4.52, 76.2))
+
 	# East Tier II (`y = +19.12 m`): `sw_historian_telegraph_atelier` (`HM-13` Historian Long-Count Cell & `PN-08` Pioneers Telegraph Repeater!)
 	var et2_grp := _make_record_group(
 		root, "sw_historian_telegraph_atelier",
@@ -850,7 +857,13 @@ func _build_tier2_library_and_sanctuary(root: Node3D, people_root: Node3D, placa
 	_build_ceremonial_sanctuary_wing(root, people_root, Vector3(30.5, mesa_y, -26.5), deg_to_rad(132.0))
 	_spawn_placard(placards_root, "Sanctuary of the Six Moons", "Walkable Ceremonial Altar & Ritual Hall", Vector3(30.5, mesa_y + 15.0, -26.5))
 
+	# 3. NORTHERN MESA CROWN (`(0.0, 28.0, -44.0)`, facing South onto `tier2_north`): CHIEF ASTRONOMER'S OFFICE & CHAMBERS!
+	_build_chief_astronomer_office(root, people_root, Vector3(0.0, mesa_y, -44.0))
+	_spawn_placard(placards_root, "Mahā-Jyōtiṣa Kāryālaya", "Chief Astronomer's Office & Private Chambers", Vector3(0.0, mesa_y + 13.8, -44.0))
+
 	walk_audit_waypoints["tier2_north"] = Vector3(0.0, mesa_y + 0.15, -32.0)
+	walk_audit_waypoints["chief_astronomer_office"] = Vector3(0.4, mesa_y + 0.20, -43.2)
+	walk_audit_waypoints["chief_astronomer_chambers"] = Vector3(1.2, mesa_y + 5.48, -43.8)
 	walk_audit_waypoints["tier2_library"] = Vector3(-29.5, mesa_y + 0.2, -27.5)
 	walk_audit_waypoints["tier2_sanctuary"] = Vector3(30.5, mesa_y + 0.2, -26.5)
 	walk_audit_waypoints["tier2_lunar_telescope"] = Vector3(42.0, mesa_y + 0.15, -14.0)
@@ -3205,6 +3218,9 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	var dome_sh := citadel_root.find_child("RajasEyeDomeShell", true, false)
 	if dome_sh != null:
 		skip_roots[dome_sh.get_instance_id()] = true
+	for hs_v: Variant in hero_stations:
+		if hs_v is Node and is_instance_valid(hs_v as Node):
+			skip_roots[(hs_v as Node).get_instance_id()] = true
 
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
@@ -3214,9 +3230,15 @@ func batch_static_architecture(citadel_root: Node3D, minarets_root: Node3D) -> v
 	unit_sphere.radial_segments = 16
 	unit_sphere.rings = 8
 	var unit_dome: ArrayMesh = _build_hemisphere_mesh(1.0, 1.0, 24, 10, false)
+	var unit_plane := PlaneMesh.new()
+	unit_plane.size = Vector2.ONE
+	var unit_quad := QuadMesh.new()
+	unit_quad.size = Vector2.ONE
 	var unit_cyls: Dictionary = {
 		"sphere": unit_sphere,
 		"dome": unit_dome,
+		"plane": unit_plane,
+		"quad": unit_quad,
 	}
 
 	for top_root: Node3D in [citadel_root, minarets_root]:
@@ -3330,6 +3352,20 @@ static func _batch_static_group(grp: Node3D, skip_roots: Dictionary, unit_box: B
 			shape_key = "dome"
 			proto_mesh = unit_cyls["dome"] as ArrayMesh
 			local_scale = Vector3(drh.x, drh.y, drh.x)
+		elif mi.mesh is PlaneMesh and (mi.mesh as PlaneMesh).orientation == PlaneMesh.FACE_Y and (mi.mesh as PlaneMesh).subdivide_width == 0 and (mi.mesh as PlaneMesh).subdivide_depth == 0:
+			var pm_s := mi.mesh as PlaneMesh
+			if pm_s.size.x <= 1e-4 or pm_s.size.y <= 1e-4:
+				continue
+			shape_key = "plane"
+			proto_mesh = unit_cyls["plane"] as PlaneMesh
+			local_scale = Vector3(pm_s.size.x, 1.0, pm_s.size.y)
+		elif mi.mesh is QuadMesh and (mi.mesh as QuadMesh).orientation == QuadMesh.FACE_Z and (mi.mesh as QuadMesh).subdivide_width == 0 and (mi.mesh as QuadMesh).subdivide_depth == 0:
+			var qm_s := mi.mesh as QuadMesh
+			if qm_s.size.x <= 1e-4 or qm_s.size.y <= 1e-4:
+				continue
+			shape_key = "quad"
+			proto_mesh = unit_cyls["quad"] as QuadMesh
+			local_scale = Vector3(qm_s.size.x, qm_s.size.y, 1.0)
 		else:
 			# Cull small unbatched indoor details (rugs, cups, plaques) at distance while keeping stairs/vaults untouched!
 			if grp.name != "SpirePilgrimStairways" and mi.visibility_range_end <= 0.0 and not (mi.mesh is QuadMesh):
@@ -3560,3 +3596,352 @@ func _spawn_placard(placards_root: Node3D, title_s: String, sub_s: String, world
 	lbl.outline_modulate = Color(0.05, 0.05, 0.06, 0.94)
 	lbl.text = "%s\n(%s)" % [title_s, sub_s]
 	placards_root.add_child(lbl)
+
+
+func _ensure_catalog_loader() -> void:
+	if _catalog_loader != null:
+		return
+	var vl := KratorVehiclesLoaderScript.new()
+	var needed_keys: Array[String] = [
+		"jimjam_court_map_table",
+		"jimjam_court_armillary",
+		"jimjam_court_chronograph",
+		"jimjam_court_gaddi",
+		"jimjam_court_strongbox",
+		"jimjam_common_desk",
+		"jimjam_common_brass_lamp",
+		"jimjam_common_almanac_press",
+		"jimjam_common_paper_vat",
+		"jimjam_common_almanac_shelf",
+		"jimjam_common_almirah",
+		"jimjam_common_table",
+	]
+	var only_map: Dictionary = {}
+	for k_p: String in needed_keys:
+		only_map["catalog-props:%s#0" % k_p] = true
+	vl.set("only_protos", only_map)
+	vl.call("ensure_collection", "catalog-props")
+	_catalog_loader = vl
+
+
+func _place_catalog_prop(
+	parent: Node3D,
+	prop_key: String,
+	pos: Vector3,
+	yaw_rad: float,
+	rec: Dictionary,
+	col_size: Vector3 = Vector3.ZERO
+) -> Node3D:
+	_ensure_catalog_loader()
+	var cat_batch := parent.get_node_or_null("CatalogPropsBatch") as Node3D
+	if cat_batch == null:
+		cat_batch = Node3D.new()
+		cat_batch.name = "CatalogPropsBatch"
+		parent.add_child(cat_batch)
+
+	var xform := Transform3D(Basis(Vector3.UP, yaw_rad), pos)
+	var proto: Dictionary = _catalog_loader.call("get_proto", "catalog-props", prop_key, 0) as Dictionary
+	var surfs: Array = proto.get("surfaces", []) as Array
+	for si: int in range(surfs.size()):
+		var sf: Dictionary = surfs[si] as Dictionary
+		var am := sf.get("array_mesh") as ArrayMesh
+		if am == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = am
+		mi.transform = xform
+		mi.material_override = sf.get("material") as Material
+		mi.set_meta("krator_piece_record", rec)
+		mi.visibility_range_end = 90.0
+		mi.visibility_range_end_margin = 10.0
+		cat_batch.add_child(mi)
+
+	if col_size != Vector3.ZERO:
+		var sb := StaticBody3D.new()
+		sb.name = "Col_" + prop_key
+		sb.transform = Transform3D(Basis(Vector3.UP, yaw_rad), pos + Vector3(0.0, col_size.y * 0.5, 0.0))
+		sb.set_meta("krator_piece_record", rec)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = col_size
+		cs.shape = bs
+		sb.add_child(cs)
+		parent.add_child(sb)
+	return cat_batch
+
+
+func _finish_catalog_props_batch(parent: Node3D, rec: Dictionary) -> void:
+	var cat_batch := parent.get_node_or_null("CatalogPropsBatch") as Node3D
+	if cat_batch == null:
+		return
+	_batch_node_child_meshes(cat_batch, 90.0)
+	var comb := cat_batch.get_node_or_null("CombinedJoinery")
+	if comb != null:
+		comb.set_meta("krator_piece_record", rec)
+
+
+func _spawn_hero_station(
+	parent: Node3D,
+	station_id: String,
+	local_pos: Vector3,
+	yaw_rad: float,
+	landmark_label: String
+) -> Node3D:
+	var rig := KratorHeroStationRigScript.make(station_id, Transform3D(Basis(Vector3.UP, yaw_rad), local_pos))
+	if rig != null:
+		rig.set_meta("landmark", landmark_label)
+		parent.add_child(rig)
+		hero_stations.append(rig)
+	return rig
+
+
+func _build_chief_astronomer_office(root: Node3D, people_root: Node3D, pos: Vector3) -> void:
+	var w: float = 15.6
+	var d: float = 11.6
+	var wt: float = 0.72
+	var fy1: float = 0.16
+	var fy2: float = 5.44
+	var h_tot: float = 9.64
+	var in_w: float = w - wt * 2.0
+	var in_d: float = d - wt * 2.0
+	var z_f: float = d * 0.5 - wt * 0.5
+	var grp := _make_record_group(
+		root,
+		"sw_chief_astronomer_office",
+		"Mahā-Jyōtiṣa Kāryālaya — Chief Astronomer's Office & Chambers",
+		"sw_chief_office",
+		pos,
+		w,
+		d,
+		h_tot + 3.0,
+		2,
+		true
+	)
+	var rec: Dictionary = grp.get_meta("krator_piece_record") as Dictionary
+
+	# Solid stone foundation plinth, warm wood ground floor, and smooth threshold walk ramp
+	_add_box(grp, Vector3(0.0, -0.35, 0.0), Vector3(w + 0.8, 0.72, d + 0.8), "basalt_plinth", true)
+	_add_box(grp, Vector3(0.0, 0.08, 0.0), Vector3(w, fy1, d), "wood_floor", true)
+	_add_box(grp, Vector3(0.0, 0.06, d * 0.5 + 0.65), Vector3(5.6, 0.12, 1.4), "floor_flagstone", true)
+	_add_walk_ramp(grp, Vector3(0.0, 0.02, d * 0.5 + 1.40), Vector3(0.0, fy1, d * 0.5 - 0.10), 3.4, "floor_flagstone", true)
+
+	# 2-Story Exterior Masonry Shell (`d - 2 * wt` side walls -> zero corner Z-fighting!)
+	_add_box(grp, Vector3(0.0, h_tot * 0.5, -d * 0.5 + wt * 0.5), Vector3(w, h_tot, wt), "brick", true)
+	_add_box(grp, Vector3(-w * 0.5 + wt * 0.5, h_tot * 0.5, 0.0), Vector3(wt, h_tot, in_d), "band_brick", true)
+	_add_box(grp, Vector3(w * 0.5 - wt * 0.5, h_tot * 0.5, 0.0), Vector3(wt, h_tot, in_d), "band_brick", true)
+	# South (`+Z`) facade piers, Story-1 lintel spandrel, Story-2 balcony jambs & lintel
+	_add_box(grp, Vector3(-4.70, h_tot * 0.5, z_f), Vector3(6.20, h_tot, wt), "band_brick", true)
+	_add_box(grp, Vector3(4.70, h_tot * 0.5, z_f), Vector3(6.20, h_tot, wt), "band_brick", true)
+	_add_box(grp, Vector3(0.0, 4.575, z_f), Vector3(3.20, 1.73, wt - 0.02), "marble", true)
+	_add_box(grp, Vector3(-1.40, 6.99, z_f), Vector3(0.40, 3.10, wt - 0.02), "band_brick", true)
+	_add_box(grp, Vector3(1.40, 6.99, z_f), Vector3(0.40, 3.10, wt - 0.02), "band_brick", true)
+	_add_box(grp, Vector3(0.0, 9.09, z_f), Vector3(3.20, 1.10, wt - 0.02), "marble", true)
+
+	# Operable Ground-Floor Entrance & Story-2 Glazed Balcony Double Door
+	_register_portal_door(grp, "chief_astronomer_office_door", "Chief Astronomer's Ephemeris Office", Vector3(0.0, fy1, z_f), 0.0, 3.20, 3.55)
+	_register_portal_door(grp, "chief_chambers_balcony_door", "Chief Astronomer's Star Balcony", Vector3(0.0, fy2, z_f), 0.0, 2.40, 3.10, "glazed")
+
+	# Second-Floor Deck (`y = 5.20..5.44`, split cleanly around West stairwell `x in -7.08..-4.75, z in -2.85..+5.08`)
+	_add_box(grp, Vector3(1.165, 5.32, 0.0), Vector3(11.83, 0.24, 10.16), "wood_floor", true)
+	_add_box(grp, Vector3(1.165, 5.18, 0.0), Vector3(11.80, 0.04, 10.12), "plaster_cream", false)
+	for bz_c: float in [-3.4, -1.1, 1.2, 3.5]:
+		_add_box(grp, Vector3(1.165, 5.08, bz_c), Vector3(11.80, 0.18, 0.22), "timber_dark", false)
+	# North-West Upper Stair Landing (`x in -7.08..-4.75, z in -5.08..-2.85`)
+	_add_box(grp, Vector3(-5.915, 5.32, -3.965), Vector3(2.33, 0.24, 2.23), "wood_floor", true)
+
+	# Smooth Physics Stair Ramp (`37.0 deg` slope, `normal.y = 0.798`, `2.04 m` wide) + Stepped Teak Treads & Guardrail
+	_add_walk_ramp(grp, Vector3(-5.90, fy1, 4.10), Vector3(-5.90, fy2, -2.90), 2.04, "timber_teak", false)
+	for si: int in range(22):
+		var t0: float = float(si) / 22.0
+		var t1: float = float(si + 1) / 22.0
+		var sz_s: float = lerpf(4.10, -2.90, (t0 + t1) * 0.5)
+		var sy_s: float = lerpf(fy1, fy2, t1)
+		_add_box(grp, Vector3(-5.90, sy_s - 0.04, sz_s), Vector3(2.02, 0.08, 0.34), "timber_teak", false)
+		_add_box(grp, Vector3(-5.90, sy_s - 0.14, sz_s + 0.15), Vector3(2.00, 0.20, 0.04), "timber_dark", false)
+	_add_box(grp, Vector3(-4.70, fy2 + 0.48, 1.085), Vector3(0.10, 0.96, 7.87), "timber_teak", true)
+	_add_box(grp, Vector3(-4.70, fy2 + 0.98, 1.085), Vector3(0.14, 0.07, 7.92), "timber_dark", false)
+	_add_box(grp, Vector3(-4.82, 1.65, 0.60), Vector3(0.12, 2.98, 7.10), "timber_dark", false)
+
+	# South Story-2 Projecting Star-Jharokha Balcony, Supporting Columns, Parapet & Sighting Astrolabe
+	_add_box(grp, Vector3(0.0, 5.32, 6.625), Vector3(5.40, 0.24, 1.65), "marble_warm", true)
+	interiors.add_articulated_column(grp, Vector3(-2.35, 0.0, 6.45), 0.23, 5.20, "marble", true)
+	interiors.add_articulated_column(grp, Vector3(2.35, 0.0, 6.45), 0.23, 5.20, "marble", true)
+	_add_box(grp, Vector3(0.0, fy2 + 0.51, 7.36), Vector3(5.40, 1.02, 0.18), "marble", true)
+	_add_box(grp, Vector3(-2.61, fy2 + 0.51, 6.58), Vector3(0.18, 1.02, 1.56), "marble", true)
+	_add_box(grp, Vector3(2.61, fy2 + 0.51, 6.58), Vector3(0.18, 1.02, 1.56), "marble", true)
+	_add_box(grp, Vector3(0.0, fy2 + 1.04, 7.36), Vector3(5.48, 0.06, 0.24), "brass", false)
+	_add_box(grp, Vector3(-2.61, fy2 + 1.04, 6.58), Vector3(0.24, 0.06, 1.62), "brass", false)
+	_add_box(grp, Vector3(2.61, fy2 + 1.04, 6.58), Vector3(0.24, 0.06, 1.62), "brass", false)
+	_add_cyl(grp, Vector3(1.75, fy2 + 0.55, 6.85), 0.06, 0.14, 1.10, 10, "brass_dark", false)
+	interiors._torus(grp, Vector3(1.75, fy2 + 1.24, 6.85), 0.16, 0.20, "brass", Vector3(0.35, 0.0, 0.0))
+
+	# Canonical Jamtokku Architrave Plaque mounted on sunlit Balcony Fascia (`z = 7.56`)
+	_spawn_sign_board(grp, "Mahā-Jyōtiṣa Kāryālaya.", Vector3(0.0, 5.32, 7.56), 0.0)
+
+	# Exterior Corner Quoins, Mid-Story Belt Course, Teal Ceramic Friezes & 2-Story Windows
+	for qx: float in [-1.0, 1.0]:
+		for qz: float in [-1.0, 1.0]:
+			_add_box(grp, Vector3(qx * (w * 0.5 + 0.04), h_tot * 0.5, qz * (d * 0.5 + 0.04)), Vector3(0.42, h_tot, 0.42), "marble_warm", false)
+	_add_box(grp, Vector3(0.0, 5.32, 0.0), Vector3(w + 0.28, 0.26, d + 0.28), "marble", false)
+	_add_box(grp, Vector3(0.0, 5.02, 0.0), Vector3(w + 0.16, 0.28, d + 0.16), "teal_frieze", false)
+	_add_box(grp, Vector3(0.0, h_tot - 0.28, 0.0), Vector3(w + 0.16, 0.34, d + 0.16), "teal_frieze", false)
+	for wy_f: float in [2.55, 7.35]:
+		for fx: float in [-4.95, 4.95]:
+			_add_box(grp, Vector3(fx, wy_f, d * 0.5 + 0.05), Vector3(2.4, 1.65, 0.08), "lit_window", false)
+			_add_box(grp, Vector3(fx, wy_f - 0.89, d * 0.5 + 0.14), Vector3(2.7, 0.14, 0.28), "marble_warm", false)
+			_add_box(grp, Vector3(fx, wy_f + 0.90, d * 0.5 + 0.16), Vector3(2.8, 0.16, 0.32), "timber_dark", false)
+		for bx: float in [-4.50, 4.50]:
+			_add_box(grp, Vector3(bx, wy_f, -d * 0.5 - 0.05), Vector3(2.5, 1.65, 0.08), "lit_window", false)
+			_add_box(grp, Vector3(bx, wy_f - 0.89, -d * 0.5 - 0.14), Vector3(2.8, 0.14, 0.28), "marble_warm", false)
+			_add_box(grp, Vector3(bx, wy_f + 0.90, -d * 0.5 - 0.16), Vector3(2.9, 0.16, 0.32), "timber_dark", false)
+		for sx: float in [-1.0, 1.0]:
+			for sz_w: float in [-2.40, 2.40]:
+				_add_box(grp, Vector3(sx * (w * 0.5 + 0.05), wy_f, sz_w), Vector3(0.08, 1.65, 2.6), "lit_window", false)
+				_add_box(grp, Vector3(sx * (w * 0.5 + 0.14), wy_f - 0.89, sz_w), Vector3(0.26, 0.14, 2.9), "marble_warm", false)
+				_add_box(grp, Vector3(sx * (w * 0.5 + 0.16), wy_f + 0.90, sz_w), Vector3(0.30, 0.16, 3.0), "timber_dark", false)
+
+	# Ground-floor Dado Wainscoting along East/North/South walls (keeping West stair wall open)
+	_add_box(grp, Vector3(in_w * 0.5 - 0.046, fy1 + 0.62, 0.0), Vector3(0.08, 1.18, in_d - 0.18), "timber_teak", false)
+	_add_box(grp, Vector3(in_w * 0.5 - 0.076, fy1 + 1.24, 0.0), Vector3(0.14, 0.08, in_d - 0.18), "timber_dark", false)
+	_add_box(grp, Vector3(1.10, fy1 + 0.62, -in_d * 0.5 + 0.046), Vector3(in_w - 2.35, 1.18, 0.08), "timber_teak", false)
+	_add_box(grp, Vector3(1.10, fy1 + 1.24, -in_d * 0.5 + 0.076), Vector3(in_w - 2.35, 0.08, 0.14), "timber_dark", false)
+	for s_sx: float in [-1.0, 1.0]:
+		var sx_w: float = -4.25 if s_sx < 0.0 else 4.30
+		var s_len: float = 2.60 if s_sx < 0.0 else 5.20
+		_add_box(grp, Vector3(sx_w, fy1 + 0.62, in_d * 0.5 - 0.046), Vector3(s_len, 1.18, 0.08), "timber_teak", false)
+		_add_box(grp, Vector3(sx_w, fy1 + 1.24, in_d * 0.5 - 0.076), Vector3(s_len, 0.08, 0.14), "timber_dark", false)
+
+	# Story-2 Room Shell Trim, Ceiling Coffer Beams, Roof Cornice, Domes & Chimney
+	var upper_trim := Node3D.new()
+	upper_trim.name = "UpperChambersTrim"
+	upper_trim.position = Vector3(0.0, fy2 - 0.185, 0.0)
+	grp.add_child(upper_trim)
+	interiors.add_room_shell_trim(upper_trim, w, d, h_tot - fy2 + 0.10, wt, 2.4, 0.0, 5, true)
+
+	_add_box(grp, Vector3(0.0, h_tot + 0.24, 0.0), Vector3(w + 0.8, 0.48, d + 0.8), "marble", true)
+	_add_dome(grp, Vector3(0.4, h_tot + 0.48, -0.2), 3.1, 2.45, "domeGold")
+	_add_dome(grp, Vector3(-5.4, h_tot + 0.48, 0.0), 1.55, 1.35, "verdigris")
+	_add_dome(grp, Vector3(5.6, h_tot + 0.48, 0.0), 1.55, 1.35, "verdigris")
+	_add_box(grp, Vector3(1.40, h_tot + 1.15, -4.90), Vector3(0.92, 1.60, 0.82), "band_brick", false)
+	_add_box(grp, Vector3(1.40, h_tot + 2.02, -4.90), Vector3(1.08, 0.14, 0.98), "marble", false)
+
+	# Story-1 Ephemeris Office Furnishings (`y = fy1 = 0.16`, keeping `x < -4.6` stair lane & `x = 0` door aisle clear)
+	interiors.add_bordered_rug(grp, Vector3(1.10, fy1, 0.35), 4.8, 5.4, 0.0, "rug_indigo")
+	_place_catalog_prop(grp, "jimjam_court_map_table", Vector3(0.90, fy1, -1.75), 0.0, rec, Vector3(2.2, 0.88, 1.35))
+	# Star charts & brass sighting astrolabe resting directly on map table top (`y = fy1 + 0.882`)
+	_add_box(grp, Vector3(0.52, fy1 + 0.902, -1.75), Vector3(0.54, 0.04, 0.40), "palm_paper", false)
+	_add_box(grp, Vector3(1.32, fy1 + 0.912, -1.87), Vector3(0.38, 0.06, 0.28), "brass_dark", false)
+	_add_cyl(grp, Vector3(1.32, fy1 + 0.96, -1.87), 0.14, 0.14, 0.04, 12, "brass", false)
+
+	_place_catalog_prop(grp, "jimjam_court_gaddi", Vector3(0.90, fy1, -3.60), 0.0, rec, Vector3(2.0, 1.58, 1.41))
+	_place_catalog_prop(grp, "jimjam_common_desk", Vector3(-2.45, fy1, 1.15), PI * 0.5, rec, Vector3(0.62, 0.82, 1.14))
+	_place_catalog_prop(grp, "jimjam_common_desk", Vector3(4.25, fy1, 1.15), -PI * 0.5, rec, Vector3(0.62, 0.82, 1.14))
+	_place_catalog_prop(grp, "jimjam_court_chronograph", Vector3(-3.20, fy1, -4.15), 0.25, rec, Vector3(0.96, 1.98, 0.52))
+	_place_catalog_prop(grp, "jimjam_common_almanac_shelf", Vector3(-1.35, fy1, -4.35), 0.0, rec, Vector3(1.40, 1.80, 0.40))
+	_place_catalog_prop(grp, "jimjam_common_almirah", Vector3(3.35, fy1, -4.30), 0.0, rec, Vector3(1.22, 2.00, 0.56))
+	_place_catalog_prop(grp, "jimjam_court_strongbox", Vector3(5.85, fy1, 1.45), -PI * 0.5, rec, Vector3(0.65, 0.71, 1.16))
+	_place_catalog_prop(grp, "jimjam_common_brass_lamp", Vector3(-1.35, fy1, -2.55), 0.0, rec, Vector3(0.44, 1.39, 0.44))
+	_place_catalog_prop(grp, "jimjam_common_brass_lamp", Vector3(3.15, fy1, -2.55), 0.0, rec, Vector3(0.44, 1.39, 0.44))
+	_spawn_hero_station(grp, "jj_companion_bell_escapement_rig", Vector3(5.25, fy1, -1.75), -PI * 0.5, "Chief Astronomer's Office Bell Escapement")
+	interiors.build_brass_chandelier(grp, Vector3(0.90, 4.98, 0.0), 1.35, 0.68, interior_lights, 1.95, true)
+
+	# Story-2 Private Chambers Furnishings (`y = fy2 = 5.44`, keeping stair landing & balcony doorway aisle clear)
+	interiors.add_bordered_rug(grp, Vector3(0.80, fy2, 0.35), 5.2, 6.0, 0.0, "rug_crimson")
+	interiors.build_banded_brick_hearth(grp, Vector3(1.40, fy2, -d * 0.5 + wt + 0.32), 0.0, 4.0, dynamic_fire_lights)
+	interiors.build_canopy_bed(grp, Vector3(5.20, fy2, -2.60), -PI * 0.5, "robe_crimson", "silk_turquoise")
+	interiors.build_carved_jali_screen(grp, Vector3(3.35, fy2, -2.60), PI * 0.5)
+	interiors.build_teak_almirah(grp, Vector3(6.45, fy2, 0.65), -PI * 0.5)
+	interiors.build_longsong_bookcase(grp, Vector3(-1.60, fy2, -4.45), 0.0, 2.8, 3.3, 0.52, false, 0.0, true)
+	interiors.build_takht_divan(grp, Vector3(-2.20, fy2, 1.80), PI * 0.5)
+	_place_catalog_prop(grp, "jimjam_common_table", Vector3(1.20, fy2, -1.35), 0.0, rec, Vector3(1.91, 0.79, 0.97))
+	interiors.build_scholar_chair(grp, Vector3(1.20, fy2, -2.05), 0.0, "robe_crimson")
+	_place_catalog_prop(grp, "jimjam_court_armillary", Vector3(5.10, fy2, 3.10), -0.4, rec, Vector3(0.98, 1.84, 0.98))
+	interiors.build_five_wick_brass_lamp(grp, Vector3(-0.15, fy2, -4.25))
+	interiors.build_five_wick_brass_lamp(grp, Vector3(2.95, fy2, -4.25))
+	interiors.build_brass_chandelier(grp, Vector3(0.80, h_tot - 0.42, 0.20), 1.55, 0.70, interior_lights, 1.95, true)
+
+	_finish_catalog_props_batch(grp, rec)
+	_spawn_priest_figure(people_root, pos + Vector3(0.90, fy1, -2.85), 0.0, "robe_crimson", true)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 2
+
+
+func _build_terrace_ground_print_shop(root: Node3D, pos: Vector3) -> void:
+	# Tucked cleanly beneath `sw_east_scribe_terrace` (`y1 = 11.52`, slab bottom `11.08 m`), keeping top <= `10.88 m` (`h = 6.36 m`)
+	# and clearing East Lower Stair (`x <= 9.7 m`) and East retaining wall (`x >= 31.975 m`).
+	var w: float = 19.6
+	var d: float = 12.4
+	var h: float = 6.36
+	var wt: float = 0.72
+	var fy: float = 0.08
+	var grp := _make_record_group(
+		root,
+		"sw_almanac_print_shop",
+		"Raja-Pañcāṅga Mudraṇa-Śālā — Royal Almanac Print Shop",
+		"sw_print_shop",
+		pos,
+		w,
+		d,
+		h,
+		1,
+		true
+	)
+	var rec: Dictionary = grp.get_meta("krator_piece_record") as Dictionary
+
+	# Solid stone floor slab + exterior East Forecourt flagstone apron + smooth entrance ramp (`4.52 -> 4.60 m`)
+	_add_box(grp, Vector3(0.0, -0.30, 0.0), Vector3(w + 0.6, 0.60, d + 0.6), "basalt_plinth", true)
+	_add_box(grp, Vector3(0.0, fy * 0.5, 0.0), Vector3(w, fy, d), "floor_flagstone", true)
+	_add_box(grp, Vector3(0.0, -0.06, d * 0.5 + 1.8), Vector3(20.4, 0.12, 3.8), "floor_flagstone", true)
+	_add_walk_ramp(grp, Vector3(0.0, -0.02, d * 0.5 + 1.05), Vector3(0.0, fy, d * 0.5 - 0.10), 3.4, "floor_flagstone", true)
+
+	# Retaining Arcade Walls (`d - 2 * wt` side walls -> zero corner Z-fighting!)
+	_add_box(grp, Vector3(0.0, h * 0.5, -d * 0.5 + wt * 0.5), Vector3(w, h, wt), "brick", true)
+	_add_box(grp, Vector3(-w * 0.5 + wt * 0.5, h * 0.5, 0.0), Vector3(wt, h, d - wt * 2.0), "band_brick", true)
+	_add_box(grp, Vector3(w * 0.5 - wt * 0.5, h * 0.5, 0.0), Vector3(wt, h, d - wt * 2.0), "band_brick", true)
+	# South Facade piers + lintel (`3.40 m` wide South portal centered at `x = 0`)
+	_add_box(grp, Vector3(-5.75, h * 0.5, d * 0.5 - wt * 0.5), Vector3(8.1, h, wt), "band_brick", true)
+	_add_box(grp, Vector3(5.75, h * 0.5, d * 0.5 - wt * 0.5), Vector3(8.1, h, wt), "band_brick", true)
+	_add_box(grp, Vector3(0.0, 5.12, d * 0.5 - wt * 0.5), Vector3(3.4, 2.48, wt - 0.02), "marble", true)
+
+	# Structural Arcade Pilasters + Flat Roof Cornice Slab (`top = 4.52 + 6.36 = 10.88 m < 11.08 m`)
+	for px_p: float in [-8.8, -3.6, 3.6, 8.8]:
+		_add_box(grp, Vector3(px_p, h * 0.5, d * 0.5 + 0.08), Vector3(0.68, h - 0.36, 0.24), "interior_ashlar", false)
+	_add_box(grp, Vector3(0.0, h - 0.20, 0.0), Vector3(w + 0.4, 0.40, d + 0.4), "marble", true)
+
+	# Windows, frieze, Jamtokku architrave sign & operable carved teak door
+	for wx_p: float in [-5.8, 5.8]:
+		_add_box(grp, Vector3(wx_p, 2.85, d * 0.5 + 0.05), Vector3(3.0, 1.95, 0.08), "lit_window", false)
+		_add_box(grp, Vector3(wx_p, 1.82, d * 0.5 + 0.16), Vector3(3.4, 0.14, 0.30), "marble_warm", false)
+	_add_box(grp, Vector3(0.0, h - 0.56, d * 0.5 + 0.05), Vector3(w + 0.16, 0.36, 0.14), "teal_frieze", false)
+	_spawn_sign_board(grp, "Raja-Pañcāṅga Mudraṇa-Śālā.", Vector3(0.0, 4.78, d * 0.5 + 0.16), 0.0)
+	_register_portal_door(grp, "almanac_print_shop_door", "Royal Almanac Print Shop", Vector3(0.0, fy, d * 0.5 - wt * 0.5), 0.0, 3.40, 3.80)
+	interiors.add_room_shell_trim(grp, w, d, h - 0.40, wt, 3.4, 0.0, 5, true)
+
+	# Furnishings: Hero Animated Kauntavan Block Press + Catalog Press, Pulp Vat, Shelves, Binding Table & Drying Lines
+	interiors.add_bordered_rug(grp, Vector3(0.0, fy, 1.2), 5.0, 5.4, 0.0, "rug_crimson")
+	_spawn_hero_station(grp, "jj_kauntavan_block_press_rig", Vector3(-3.8, fy, -1.6), 0.0, "Kauntavan Almanac & Kalamkari Press")
+	_place_catalog_prop(grp, "jimjam_common_almanac_press", Vector3(3.4, fy, -2.0), 0.0, rec, Vector3(1.38, 1.91, 0.99))
+	_place_catalog_prop(grp, "jimjam_common_paper_vat", Vector3(6.6, fy, 0.4), PI * 0.5, rec, Vector3(1.06, 0.96, 1.65))
+	_place_catalog_prop(grp, "jimjam_common_almanac_shelf", Vector3(-7.4, fy, -4.75), 0.0, rec, Vector3(1.40, 1.80, 0.40))
+	_place_catalog_prop(grp, "jimjam_common_almanac_shelf", Vector3(0.0, fy, -4.75), 0.0, rec, Vector3(1.40, 1.80, 0.40))
+	_place_catalog_prop(grp, "jimjam_common_table", Vector3(3.6, fy, 1.8), 0.0, rec, Vector3(1.91, 0.79, 0.97))
+	_place_catalog_prop(grp, "jimjam_common_desk", Vector3(-6.8, fy, 2.2), PI * 0.5, rec, Vector3(0.62, 0.82, 1.14))
+	_place_catalog_prop(grp, "jimjam_court_strongbox", Vector3(-7.6, fy, -2.2), PI * 0.5, rec, Vector3(0.65, 0.71, 1.16))
+	_place_catalog_prop(grp, "jimjam_common_brass_lamp", Vector3(-2.6, fy, 4.4), 0.0, rec, Vector3(0.44, 1.39, 0.44))
+	_place_catalog_prop(grp, "jimjam_common_brass_lamp", Vector3(2.6, fy, 4.4), 0.0, rec, Vector3(0.44, 1.39, 0.44))
+	_finish_catalog_props_batch(grp, rec)
+
+	# Bound almanac stacks & unprinted palm-paper reams resting physically on the collation table (`y = fy + 0.786`)
+	_add_box(grp, Vector3(3.25, fy + 0.92, 1.80), Vector3(0.48, 0.26, 0.36), "palm_paper", false)
+	_add_box(grp, Vector3(3.95, fy + 0.90, 1.80), Vector3(0.42, 0.22, 0.34), "books_default", false)
+
+	# Overhead twin brass drying lines with fresh broadsheet folio sheets hanging safely at `y = 3.25 m`
+	for line_z: float in [-0.4, 2.8]:
+		_add_box(grp, Vector3(0.0, 3.65, line_z), Vector3(14.8, 0.03, 0.03), "brass_dark", false)
+		for sh_i: int in range(6):
+			var sx_l: float = -6.0 + float(sh_i) * 2.4
+			_add_box(grp, Vector3(sx_l, 3.28, line_z), Vector3(0.56, 0.72, 0.018), "palm_paper", false)
+
+	interiors.build_brass_chandelier(grp, Vector3(-3.8, h - 0.55, 0.2), 1.9, 0.65, interior_lights, 1.90, true)
+	interiors.build_brass_chandelier(grp, Vector3(3.8, h - 0.55, 0.2), 1.9, 0.65, interior_lights, 1.90, false)
+	walk_audit_waypoints["almanac_print_shop"] = pos + Vector3(0.0, fy + 0.04, 0.6)
+	stats["walkable_chambers"] = int(stats["walkable_chambers"]) + 1

@@ -1,0 +1,100 @@
+{
+  "biome": "ehighlands",
+  "station": "tiguantin",
+  "page": "biomes/ehighlands/dist/ehighlands-tiguantin.html",
+  "box": [
+    -160,
+    -240,
+    320,
+    240
+  ],
+  "hero_view": {
+    "name": "Across the gully to the terraces",
+    "pos": [
+      157.39,
+      2532.42,
+      1
+    ],
+    "target": [
+      -48.08,
+      2455.82,
+      5.65
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Across the gully to the terraces",
+      "pos": [
+        157.39,
+        2532.42,
+        1
+      ],
+      "target": [
+        -48.08,
+        2455.82,
+        5.65
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The terraces under the red line",
+      "pos": [
+        35.09,
+        2445.57,
+        49.76
+      ],
+      "target": [
+        -60.81,
+        2463.82,
+        18.38
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The column at the cliff foot",
+      "pos": [
+        -31.67,
+        2460.32,
+        45.82
+      ],
+      "target": [
+        -82.6,
+        2470.47,
+        -2.25
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The fog belt from the spur",
+      "pos": [
+        157.39,
+        2534.42,
+        1
+      ],
+      "target": [
+        -268.7,
+        2540.01,
+        -98.99
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 40,
+    "instances": 115698,
+    "buckets": 17,
+    "triangles": 653880,
+    "materials": 61,
+    "textures": 29,
+    "records": 1455,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

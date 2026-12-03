@@ -1,0 +1,56 @@
+{
+  "biome": "firebliss",
+  "station": "glen",
+  "page": "biomes/firebliss/dist/firebliss-glen.html",
+  "box": [
+    -1400,
+    720,
+    -920,
+    1200
+  ],
+  "hero_view": {
+    "name": "The acid field",
+    "pos": [
+      -1104.04,
+      2132.99,
+      1025.15
+    ],
+    "target": [
+      -1250,
+      2121.53,
+      850
+    ],
+    "agl": 9,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The acid field",
+      "pos": [
+        -1104.04,
+        2132.99,
+        1025.15
+      ],
+      "target": [
+        -1250,
+        2121.53,
+        850
+      ],
+      "agl": 9,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 6119,
+    "buckets": 3,
+    "triangles": 22909,
+    "materials": 32,
+    "textures": 29,
+    "records": 223,
+    "errors": 0,
+    "hazards": 38
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

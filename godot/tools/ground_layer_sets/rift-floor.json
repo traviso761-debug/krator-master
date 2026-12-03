@@ -1,0 +1,16 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "Deep Rift-floor S4 ground-layer set for Lizardmen marshes, humid savanna margins, volcanic ash gravel, basalt cliffs, and flagstones.",
+ "set": "rift-floor",
+ "out": "godot/data/ground_layers/rift-floor/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "jungle_floor", "library": "ground.jungle.canopy", "tile_m": 1.8},
+  {"index": 1, "role": "wet", "name": "ochre_silt", "library": "ground.salt.ochre", "tile_m": 1.9},
+  {"index": 2, "role": "high", "name": "savanna_scrub", "library": "ground.savanna.litter", "tile_m": 2.0},
+  {"index": 3, "role": "gravel", "name": "ash_gravel", "library": "ground.ash.gravel", "tile_m": 1.5},
+  {"index": 4, "role": "rock", "name": "rift_basalt", "library": "rock.basalt.polygonal", "tile_m": 2.8},
+  {"index": 5, "role": "pave", "name": "rift_flagstone", "library": "paving.flagstone", "tile_m": 2.2}
+ ]
+}

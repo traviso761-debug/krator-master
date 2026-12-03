@@ -33,6 +33,7 @@ var activity := "Idle"
 var idle := "idle"
 var pace := 1.0                       # its statuses and stance (kparty_combat sets it)
 var _run := false
+var _once_t := 0.0
 
 
 ## take up a figure where its holder stands
@@ -47,7 +48,40 @@ func take(p_holder: Node3D, p_fig: KCharFigure, p_who: String, p_ground: Callabl
 	position = at
 	yaw = holder.rotation.y
 	rotation = Vector3(0.0, yaw, 0.0)
+	# (whatever moves this node moves the figure's holder with it, the same frame: a body laid, carried or held by
+	# krator/party/kcaptives.gd is posed through this node, and its bones read back at once)
+	set_notify_transform(true)
 	return self
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		sync_holder()
+
+
+## the holder put where this node is, turned as it is (all the way: a body on its back, over a shoulder)
+func sync_holder() -> void:
+	if holder == null or not is_instance_valid(holder):
+		return
+	if holder.is_inside_tree() and is_inside_tree():
+		holder.global_transform = global_transform
+	else:
+		holder.transform = transform
+
+
+## stood at a spot (on the ground), facing yaw
+func place(at: Vector3, p_yaw: float = NAN) -> void:
+	position = Vector3(at.x, float(ground_y.call(at.x, at.z)) if ground_y.is_valid() else at.y, at.z)
+	if not is_nan(p_yaw):
+		yaw = p_yaw
+	rotation = Vector3(0.0, yaw, 0.0)
+
+
+## a clip played once (getting up), then back to standing or walking
+func play_once(clip: String, seconds: float) -> void:
+	if fig != null and fig.player.has_animation(clip):
+		fig.play(clip)
+		_once_t = seconds
 
 
 ## the figure is its keeper's again (the holder is left where the fight left it)
@@ -78,6 +112,20 @@ func stop() -> void:
 
 func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 	var vel := Vector3.ZERO
+	if slaved:
+		# (posed where something else has put it: a haul, a restraint. Its node's turn is the figure's, all of it)
+		sync_holder()
+		if fig != null and not (pose_by.is_valid() and bool(pose_by.call(self, vel, dt))):
+			fig._process(clampf(dt, 0.0, 0.05))
+		return
+	if has_meta("krator_aboard"):
+		# (aboard a walker, kmech_crew.gd: it sits where its seat carries it, every way the walker turns and pitches)
+		moving = false
+		if holder != null and is_instance_valid(holder) and holder.is_inside_tree() and is_inside_tree():
+			holder.global_transform = global_transform
+		if fig != null and not (pose_by.is_valid() and bool(pose_by.call(self, vel, dt))):
+			fig._process(clampf(dt, 0.0, 0.05))
+		return
 	if not slaved and not path.is_empty():
 		var goal: Vector3 = path[0]
 		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)
@@ -110,6 +158,11 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 		return
 	# (no fight on: it stands or walks, and its clip is advanced here)
 	var want := "walk" if moving else idle
+	if _once_t > 0.0:
+		_once_t -= dt
+		want = fig._clip
+	elif moving and _run and fig.player.has_animation("run"):
+		want = "run"
 	if not fig.player.has_animation(want):
 		want = "idle"
 	if fig._clip != want:

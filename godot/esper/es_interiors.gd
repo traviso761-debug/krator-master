@@ -12,6 +12,7 @@ extends RefCounted
 ## colliders under every piece keep the walker out of the furniture.
 
 const COL := "catalog-props"
+const CELL_M := 40.0                # the furniture's MultiMeshes are split by this cell (each culled on its own)
 const BUNK := "generic_trade_bunk"
 const BUNK_W := 1.0
 const BUNK_D := 2.0
@@ -376,21 +377,26 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 	var root := Node3D.new()
 	root.name = "Interiors"
 	parent.add_child(root)
+	# one MultiMesh a piece a CELL_M cell: the visibility range is measured to a MultiMesh's middle, so one spanning the
+	# town (the taverns' benches 140 m apart) was culled from inside the very room it furnishes
 	var by_piece := {}
 	for r_v: Variant in records:
 		var r2: Dictionary = r_v
-		if not by_piece.has(r2["key"]):
-			by_piece[r2["key"]] = []
-		(by_piece[r2["key"]] as Array).append(Transform3D(Basis(Vector3.UP, float(r2["ry"])), Vector3(float(r2["x"]), float(r2["y"]), float(r2["z"]))))
+		var gk := "%s@%d,%d" % [str(r2["key"]), int(floor(float(r2["x"]) / CELL_M)), int(floor(float(r2["z"]) / CELL_M))]
+		if not by_piece.has(gk):
+			by_piece[gk] = []
+		(by_piece[gk] as Array).append(Transform3D(Basis(Vector3.UP, float(r2["ry"])), Vector3(float(r2["x"]), float(r2["y"]), float(r2["z"]))))
 	var body := StaticBody3D.new()
 	body.name = "InteriorColliders"
 	root.add_child(body)
-	for key: String in by_piece.keys():
+	for gkey: String in by_piece.keys():
+		var key := gkey.get_slice("@", 0)
 		var P: Dictionary = loader.get_proto(COL, key, 0)
 		if P.is_empty():
-			(stats["missing"] as Array).append(key)
+			if not (stats["missing"] as Array).has(key):
+				(stats["missing"] as Array).append(key)
 			continue
-		var xfs: Array = by_piece[key]
+		var xfs: Array = by_piece[gkey]
 		var si := 0
 		for s_v: Variant in (P["surfaces"] as Array):
 			var mm := MultiMesh.new()
@@ -400,7 +406,7 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 			for i in range(xfs.size()):
 				mm.set_instance_transform(i, xfs[i])
 			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "%s_s%d" % [key, si]
+			mmi.name = "%s_s%d" % [gkey.replace("@", "_").replace(",", "_"), si]
 			mmi.multimesh = mm
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # indoors: the room's light is the kit's rig
 			mmi.visibility_range_end = 60.0

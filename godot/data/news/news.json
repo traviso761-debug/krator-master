@@ -1,0 +1,96 @@
+{
+  "_about": "KNews data (godot/krator/news.gd). `sources` are the places news comes from, keyed by the host's own key (Skywatch: a caravan's convoy_kind): `days` on the road, `cap` how many pieces a caravan carries, `helio` a signal line that brings the urgent word a day after it happened, `notice` a carrier that posts what it brings in writing. `templates` are what can happen at each source: a line comes up on about one day in `every`; `about` is whose standing it moves, `tone` the hearer's regard for it, `power` the hearer's sense of its strength. The lines are this session's proposals from LORE.md 6.3 and 6.14 (the Wanderer, the Raja's Eye, the Cut, the Silk Trail, the Catch crossing) and wait on the owner's pen. English here is what a citizen says in the talk window, never in the world.",
+  "sources": {
+    "royal_subsidy": {"id": "jimjam_court", "name": "the Raja's court at Jimjam", "about": "raja", "days": 3, "cap": 3, "helio": true, "notice": true, "teller": "a driver of the Raja's convoy"},
+    "precision_guild": {"id": "roketstad", "name": "Roketstad", "about": "iron_republic", "days": 6, "cap": 3, "teller": "a carter of the Guild caravan"},
+    "north_frontier": {"id": "north_frontier", "name": "the northern frontier", "about": "frontier", "days": 2, "cap": 3, "teller": "a drover of the frontier convoy"},
+    "izani_caravan": {"id": "izani_roads", "name": "the Izani roads", "about": "iziz", "days": 12, "cap": 3, "teller": "a guide of the Two Horns"},
+    "historian_courier": {"id": "historians", "name": "the Order of Historians", "about": "historians", "days": 9, "cap": 5, "notice": true, "relays": ["jimjam_court", "roketstad", "izani_roads"], "teller": "the Historians' courier"}
+  },
+  "templates": {
+    "jimjam_court": [
+      {"kind": "court", "topic": "decree", "every": 6, "weight": 0.62, "tone": 0.35, "ttl_days": 12, "official": true,
+        "text": "By the Raja's word: {decree}.",
+        "slots": {"decree": ["a season's tithe is forgiven the kiln wards", "the canal gates are to be mended before the rains", "the priories' subsidy is confirmed for the year", "a new hearth is endowed for the day-keepers"]}},
+      {"kind": "court", "topic": "decree_hard", "every": 8, "weight": 0.62, "tone": -0.35, "ttl_days": 12, "official": true,
+        "text": "By the Raja's word: {decree}.",
+        "slots": {"decree": ["the almanac tithe is raised on the lake towns", "every priory is to send its tables to court for checking", "the caravan toll at the lake gate is doubled till the new year"]}},
+      {"kind": "court", "about": "day_keepers", "every": 7, "weight": 0.55, "tone": -0.2, "ttl_days": 10,
+        "text": "The day-keepers at court are split again over the Wanderer: the {school} carried the last sitting.",
+        "slots": {"school": ["Eye school", "Hidden Hand school", "Eighty-One"]}},
+      {"kind": "flood", "about": "jimjam", "every": 19, "weight": 0.86, "tone": 0.0, "power": -0.4, "ttl_days": 14, "urgent": true,
+        "text": "The lake is over the lower canal wards of Jimjam."},
+      {"kind": "harvest", "about": "jimjam", "every": 9, "weight": 0.45, "tone": 0.0, "power": 0.25, "ttl_days": 10, "data": {"good": "rice", "dir": -1},
+        "text": "The lotus-rice came in heavy on the canal plain: rice will be cheap."}
+    ],
+    "roketstad": [
+      {"kind": "rival", "every": 9, "weight": 0.66, "tone": -0.4, "power": 0.3, "ttl_days": 16,
+        "text": "The Astronomers' Guild at Roketstad has printed new tables of the Wanderer, and sells them where our almanacs are sold."},
+      {"kind": "price", "every": 5, "weight": 0.4, "tone": 0.0, "power": 0.15, "ttl_days": 8, "data": {"good": "bronze_ingots", "dir": 1},
+        "text": "Brass is dear at Roketstad: the forges are on the Fortress's orders."},
+      {"kind": "price", "every": 6, "weight": 0.4, "tone": 0.1, "ttl_days": 8, "data": {"good": "brass_optics", "dir": 1},
+        "text": "The Guild is paying well for ground lenses this season."},
+      {"kind": "war", "every": 14, "weight": 0.8, "tone": 0.0, "power": -0.3, "ttl_days": 20,
+        "text": "Dilihan and Ardent have shut the Cut road to Republican wagons."},
+      {"kind": "court", "every": 11, "weight": 0.5, "tone": 0.2, "ttl_days": 12,
+        "text": "The Assembly of Citizens sat {n} days over the Raja's telescope, and voted to build it.",
+        "slots": {"n": ["two", "three", "five"]}}
+    ],
+    "north_frontier": [
+      {"kind": "harvest", "every": 4, "weight": 0.4, "tone": 0.1, "ttl_days": 6, "data": {"good": "qiviut_wool", "dir": -1},
+        "text": "The Sasquatch herders brought the qiviut down early: the high pastures are {state}.",
+        "slots": {"state": ["grazed out", "under early snow", "the best in years"]}},
+      {"kind": "road", "every": 6, "weight": 0.6, "tone": 0.0, "power": -0.1, "ttl_days": 5,
+        "text": "Snow shut the north pass for {n} days.",
+        "slots": {"n": ["two", "three", "four"]}},
+      {"kind": "raid", "every": 8, "weight": 0.72, "tone": -0.3, "power": -0.2, "ttl_days": 9, "urgent": true,
+        "text": "Raiders took two wagons on the frontier road."},
+      {"kind": "talk", "every": 5, "weight": 0.3, "tone": 0.2, "ttl_days": 5,
+        "text": "The frontier camps are asking after almanacs for the new count."}
+    ],
+    "izani_roads": [
+      {"kind": "road", "every": 6, "weight": 0.55, "tone": 0.0, "ttl_days": 14,
+        "text": "The Two Horns' guides say the Catch crossing is {state} this season.",
+        "slots": {"state": ["hard, with two oases low", "easy, with the oases full", "slow: the wells are crowded"]}},
+      {"kind": "price", "every": 5, "weight": 0.4, "tone": 0.0, "ttl_days": 12, "data": {"good": "cloth", "dir": 1},
+        "text": "Silk is {state} down the Silk Trail.",
+        "slots": {"state": ["dear", "very dear", "scarce"]}},
+      {"kind": "war", "topic": "izani_marches", "every": 12, "weight": 0.8, "tone": -0.1, "power": 0.3, "ttl_days": 24,
+        "text": "The Izani legions are gathering on the eastern marches."},
+      {"kind": "war", "topic": "izani_marches", "every": 15, "weight": 0.75, "tone": 0.1, "power": -0.3, "ttl_days": 24,
+        "text": "The Izani legions have been drawn back from the eastern marches."},
+      {"kind": "price", "every": 7, "weight": 0.4, "tone": 0.2, "ttl_days": 12, "data": {"good": "almanacs", "dir": 1},
+        "text": "The caravan masters will not set out without a Jimjam almanac: they fetch double on the Izani roads."}
+    ],
+    "historians": [
+      {"kind": "learned", "every": 8, "weight": 0.58, "tone": 0.25, "ttl_days": 18, "official": true,
+        "text": "The Order of Historians asks every observatory for its log of the Wanderer."},
+      {"kind": "learned", "every": 15, "weight": 0.74, "tone": 0.3, "power": 0.2, "ttl_days": 30, "official": true,
+        "text": "The Order has dated an Ancient table by Frost and the Wanderer together."},
+      {"kind": "talk", "every": 6, "weight": 0.35, "tone": 0.1, "ttl_days": 10,
+        "text": "The Historians' hermitages are paying for travellers' news this season."}
+    ],
+    "local": {
+      "arrival": {"weight": 0.26, "tone": 0.0, "ttl_days": 1.2, "text": "The {name} is in at {where_name}."},
+      "subsidy": {"topic": "subsidy", "about": "raja", "weight": 0.5, "tone": 0.45, "ttl_days": 5, "text": "The Raja's subsidy has come in full."},
+      "subsidy_late": {"topic": "subsidy", "about": "raja", "weight": 0.6, "tone": -0.5, "power": -0.2, "ttl_days": 4, "text": "The Raja's subsidy is {n} days late."},
+      "shortage": {"about": "skywatch", "weight": 0.55, "tone": -0.1, "power": -0.35, "ttl_days": 4, "text": "There is hardly any {good} to be had in Skywatch."},
+      "glut": {"about": "skywatch", "weight": 0.4, "tone": 0.1, "power": 0.3, "ttl_days": 4, "text": "Skywatch's stores are full of {good}: it goes cheap."},
+      "sky": {"about": "skywatch", "weight": 0.6, "tone": 0.4, "power": 0.2, "ttl_days": 6, "text": "The Priory kept {title}, as its almanac said it would fall."},
+      "unrest_grumble": {"topic": "unrest", "about": "skywatch", "weight": 0.36, "tone": -0.1, "power": -0.1, "ttl_days": 3, "text": "There is grumbling in Skywatch: {grievance}."},
+      "unrest_demand": {"topic": "unrest", "about": "skywatch", "weight": 0.52, "tone": -0.15, "power": -0.2, "ttl_days": 4, "text": "A crowd stood before the Priory at dusk to be heard: {grievance}."},
+      "unrest_strike": {"topic": "unrest", "about": "skywatch", "weight": 0.7, "tone": -0.2, "power": -0.35, "ttl_days": 5, "text": "Hands are down in Skywatch: {grievance}."},
+      "unrest_calm": {"topic": "unrest", "about": "skywatch", "weight": 0.3, "tone": 0.1, "power": 0.1, "ttl_days": 3, "text": "Skywatch is quiet again."},
+      "crisis": {"topic": "unrest", "about": "skywatch", "weight": 0.8, "tone": -0.25, "power": -0.45, "ttl_days": 6, "text": "Skywatch is at a standstill and the Priory has not answered: {grievance}."},
+      "relief": {"topic": "unrest_answer", "about": "skywatch", "weight": 0.55, "tone": 0.3, "power": 0.15, "ttl_days": 4, "text": "The Priory opened its purse: a dole of {n} talents went out to the town."},
+      "crackdown": {"topic": "unrest_answer", "about": "skywatch", "weight": 0.6, "tone": -0.35, "power": 0.1, "ttl_days": 5, "text": "The Priory set its guards on the forecourt and sent the crowd home."},
+      "player_stir": {"topic": "player:stir", "about": "player", "weight": 0.6, "tone": -0.3, "ttl_days": 6, "text": "A stranger is saying it in the town: {grievance}, and the Priory does nothing."},
+      "player_calm": {"topic": "player:calm", "about": "player", "weight": 0.5, "tone": 0.3, "ttl_days": 6, "text": "A stranger is speaking for the Priory in the town, and asking patience."},
+      "denial": {"topic": "player:denial", "about": "player", "weight": 0.6, "tone": -0.2, "ttl_days": 3, "official": true, "text": "The Priory gives notice: what the stranger says is false, and its stores are open to be seen."},
+      "player_theft": {"topic": "player:theft", "about": "player", "weight": 0.5, "tone": -0.4, "ttl_days": 5, "text": "A stranger was seen taking {good} from {where_name}."},
+      "player_arrest": {"topic": "player:theft", "about": "player", "weight": 0.55, "tone": -0.3, "ttl_days": 5, "text": "The watch took the stranger for a thief: {name} had the taking of him."},
+      "wedding": {"weight": 0.32, "tone": 0.0, "ttl_days": 5, "text": "{a} and {b} are wed."},
+      "graduate": {"weight": 0.24, "tone": 0.0, "ttl_days": 4, "text": "{a} has finished an apprenticeship under {b}."}
+    }
+  }
+}

@@ -62,7 +62,7 @@ const R=[];
 if(A.hostChecks){ for(const c of A.hostChecks()) R.push({name:c.name, ok:c.ok, detail:c.detail});
   for(const n of A.hostNegatives()) R.push({name:'negative: '+n.name, ok:n.failed,
     detail:(n.failed?'fails as it must: ':'PASSED A BROKEN INPUT: ')+n.detail}); }
-{ R.push({name:'window-swow-api', ok:!!(window.SWOW&&window.SWOW.SPECIES&&window.SWOW.SPECIES.length===8),
+{ R.push({name:'window-swow-api', ok:!!(window.SWOW&&window.SWOW.SPECIES&&window.SWOW.SPECIES.length>=18),
           detail:window.SWOW?('SWOW.SPECIES='+window.SWOW.SPECIES.length):'missing window.SWOW'}); }
 { R.push({name:'registry-and-bake-ran', ok:window._registered>0&&window._instances>0,
           detail:window._registered+' registered volumes, '+window._instances+' baked instances'}); }

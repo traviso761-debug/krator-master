@@ -318,12 +318,16 @@ func _pick_target(everyone: Array) -> KCombatAI:
 		if not ordered.out:
 			return ordered
 		ordered = null
+	# one of side "neutral" goes for nobody of itself, and nobody goes for it unless sent (an order): struck, it takes a
+	# side (its host's doing)
+	if side == "neutral":
+		return null
 	var from := pos()
 	var best: KCombatAI = null
 	var best_d := 1e9
 	for o_v: Variant in everyone:
 		var o := o_v as KCombatAI
-		if o == null or o == self or o.out or o.side == side:
+		if o == null or o == self or o.out or o.side == side or o.side == "neutral":
 			continue
 		var d := _flat(from, o.pos())
 		if post != null:

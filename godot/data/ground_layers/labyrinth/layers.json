@@ -1,0 +1,86 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "dry_steppe",
+      "library": "ground.steppe",
+      "tile_m": 1.9,
+      "mean_linear": [
+        0.2548,
+        0.21015,
+        0.15757
+      ],
+      "albedo": "tex/layer_0_dry_steppe.albedo.webp",
+      "normal_rough": "tex/layer_0_dry_steppe.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "reed_margin",
+      "library": "ground.reedbed",
+      "tile_m": 1.7,
+      "mean_linear": [
+        0.2665,
+        0.26248,
+        0.25458
+      ],
+      "albedo": "tex/layer_1_reed_margin.albedo.webp",
+      "normal_rough": "tex/layer_1_reed_margin.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "mesa_crust",
+      "library": "ground.tundra",
+      "tile_m": 2.2,
+      "mean_linear": [
+        0.21171,
+        0.17144,
+        0.11566
+      ],
+      "albedo": "tex/layer_2_mesa_crust.albedo.webp",
+      "normal_rough": "tex/layer_2_mesa_crust.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "chute_gravel",
+      "library": "ground.gravel042",
+      "tile_m": 1.5,
+      "mean_linear": [
+        0.2443,
+        0.2169,
+        0.14259
+      ],
+      "albedo": "tex/layer_3_chute_gravel.albedo.webp",
+      "normal_rough": "tex/layer_3_chute_gravel.nr.webp"
+    },
+    {
+      "index": 4,
+      "name": "canyon_basalt",
+      "library": "rock.basalt.flowbanded",
+      "tile_m": 3.0,
+      "mean_linear": [
+        0.10412,
+        0.11292,
+        0.12765
+      ],
+      "albedo": "tex/layer_4_canyon_basalt.albedo.webp",
+      "normal_rough": "tex/layer_4_canyon_basalt.nr.webp"
+    },
+    {
+      "index": 5,
+      "name": "packed_earth",
+      "library": "ground.dirt",
+      "tile_m": 2.0,
+      "mean_linear": [
+        0.1255,
+        0.08508,
+        0.04861
+      ],
+      "albedo": "tex/layer_5_packed_earth.albedo.webp",
+      "normal_rough": "tex/layer_5_packed_earth.nr.webp"
+    }
+  ],
+  "set": "labyrinth"
+}

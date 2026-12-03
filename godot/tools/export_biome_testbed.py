@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Export all 15 required Krator Biome Testbed biomes and their stations into godot/data/biome-testbed/.
+"""Export all 18 required Krator Biome Testbed biomes and their stations into godot/data/biome-testbed/.
 
 Usage:
-  python godot/tools/export_biome_testbed.py [--workers 3] [--only xanadu,oidong] [--skip-existing]
+  python godot/tools/export_biome_testbed.py [--workers 3] [--only xanadu,oidong] [--skip-existing] [--stations lesser,face]
 
 Produces:
   godot/data/biome-testbed/manifest.json
@@ -32,7 +32,7 @@ import harness  # noqa: E402
 
 OUT_ROOT = os.path.join(ROOT, "godot", "data", "biome-testbed")
 
-# Strictly canonical 15-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
+# Strictly canonical 18-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
 BIOME_CATALOG: list[dict[str, Any]] = [
     {
         "id": "bowl-sedesert",
@@ -273,6 +273,115 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        # The eastern highlands (biomes/ehighlands, PLAN-STATIONS.md): the Inner Wall's dry lee (station 1), the wet face's
+        # climb from cloud forest to krummholz (stations 2, 5, 6, 4), the Lesser Throne's caldera (3) and the Tiguantin
+        # cloud-terraces at Tiguantin Viejo's pin (7). Ported for the plateau's Godot builds (Guari, Tiguantin Viejo).
+        # A faithful port: "host_export": "all" carries the stations' own rock columns, terraces and ruins (PRE_EXPORT_PATCH_JS),
+        # and a low "outcrop_density" and sward keep the testbed's crags and grass from overdrawing what the pages draw.
+        "id": "ehighlands",
+        "name": "E Highlands",
+        "source": "biomes/ehighlands",
+        "default_station": "plateau",
+        "region_note": "The eastern Inner Wall: a cold dry puna on the crest's lee, a wet face climbing from cloud forest to krummholz, the Lesser Throne's caldera, and the Tiguantin cloud-terraces; every plant leans toward the giant.",
+        "sky_preset": {"turbidity": 2.0, "mie": 0.007, "hour": 14.6, "fog_density": 0.00022, "grass_tint": [0.52, 0.52, 0.30]},
+        "stations": [
+            {
+                "id": "plateau",
+                "name": "Dry Puna Plateau & Glass Towers",
+                "page": "biomes/ehighlands/dist/ehighlands.html",
+                "summary": "The crest's lee at 4.97 km and 0.86 atm: tussock puna, poured cushions over boulders, woolbacks, hoar cereus and glass towers leaning to the giant; a bog and a gully cliff hung with tower honey.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.34,
+                "understory_density": 0.46,
+                "landform": "breccia",
+                "outcrop_density": 0.15,
+                "host_export": "all",
+            },
+            {
+                "id": "face",
+                "name": "Cloud-Forest Foot & Slump Benches",
+                "page": "biomes/ehighlands/dist/ehighlands-face.html",
+                "summary": "The wet face's foot at 1.05-1.95 km: combed laurels heavy with moss and epiphyte gardens, the giant's tree ferns, sag ponds and three falls in slot gorges under the standing cloud bank.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.18,
+                "understory_density": 0.96,
+                "landform": "breccia",
+                "outcrop_density": 0.30,
+                "host_export": "all",
+            },
+            {
+                "id": "mixed",
+                "name": "Combed Beech Belt & Cloud-Bank Top",
+                "page": "biomes/ehighlands/dist/ehighlands-mixed.html",
+                "summary": "The face at 2.35-2.85 km: combed southern beeches in flat tiers, the last laurels and tree ferns at the foot and the first firs at the top, two slump benches.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.18,
+                "understory_density": 0.88,
+                "landform": "breccia",
+                "outcrop_density": 0.30,
+                "host_export": "all",
+            },
+            {
+                "id": "montane",
+                "name": "Montane Fir & Beech Patchwork",
+                "page": "biomes/ehighlands/dist/ehighlands-montane.html",
+                "summary": "The face at 3.1-3.6 km: combed fir and beech stands in a patchwork, the firs gaining with height, rocky ribs and the stream falling at its scarp.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.22,
+                "understory_density": 0.78,
+                "landform": "breccia",
+                "outcrop_density": 0.30,
+                "host_export": "all",
+            },
+            {
+                "id": "treeline",
+                "name": "Treeline Krummholz & Crest Tarn",
+                "page": "biomes/ehighlands/dist/ehighlands-treeline.html",
+                "summary": "The face at 4.56-5.12 km: combed firs upright, then flagged, then krummholz mats stretched toward the giant; ragbark gullies, an avalanche-chute meadow, a tarn under the crest.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.40,
+                "understory_density": 0.56,
+                "landform": "breccia",
+                "outcrop_density": 0.40,
+                "host_export": "all",
+            },
+            {
+                "id": "lesser",
+                "name": "Lesser Throne Caldera & Fumarole Oases",
+                "page": "biomes/ehighlands/dist/ehighlands-lesser.html",
+                "summary": "The summit caldera at 6.1-6.9 km: ash, pumice and young lava, a cinder cone, steaming fumaroles ringed by the kit's hardiest plants, a frozen acid lake and the skylight of the buried archive's tube.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.10,
+                "landform": "basalt",
+                "outcrop_density": 0.30,
+                "host_export": "all",
+                # the young cone (stations/lesser/46-host-land.js CONE): its throat and fumaroles with their oases; unhinted, the
+                # box fell on the high rim's bare ash (0 items)
+                "target_hint": [260.0, 140.0],
+            },
+            {
+                "id": "tiguantin",
+                "name": "Tiguantin Cloud-Terraces & Archive Tube",
+                "page": "biomes/ehighlands/dist/ehighlands-tiguantin.html",
+                "summary": "Tiguantin Viejo's pin at ~2.48 km: the History Monks' ruined terraces on the gully's flank, the Lesser Throne's burial sheet, cloud forest and beeches, the tube's skylight over the First Monastery's vault.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.20,
+                "understory_density": 0.86,
+                "landform": "breccia",
+                "outcrop_density": 0.40,
+                "host_export": "all",
+            },
+        ],
+    },
+    {
         "id": "eastabyss",
         "name": "East Abyss",
         "source": "biomes/eastabyss",
@@ -313,6 +422,60 @@ BIOME_CATALOG: list[dict[str, Any]] = [
                 "grass_density": 0.22,
                 "understory_density": 0.48,
                 "landform": "breccia",
+            },
+        ],
+    },
+    {
+        "id": "firebliss",
+        "name": "Firebliss Range",
+        "source": "biomes/firebliss",
+        "default_station": "vale",
+        "region_note": "Geothermal alpine range with obsidian glassfields, fumarolic glens, volcanic mons, and warm eastern valley passes.",
+        "sky_preset": {"turbidity": 3.1, "mie": 0.012, "hour": 14.8, "fog_density": 0.00024, "grass_tint": [0.42, 0.56, 0.28]},
+        "stations": [
+            {
+                "id": "east",
+                "name": "Eastern Geothermal Valleys & Sinter Passes",
+                "page": "biomes/firebliss/dist/firebliss-east.html",
+                "summary": "Connected warm geothermal eastern valleys ringed by volcanic rims and birch-alder meadows.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.74,
+                "understory_density": 0.80,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "glen",
+                "name": "Fumarolic Glen & Climax Grove",
+                "page": "biomes/firebliss/dist/firebliss-glen.html",
+                "summary": "Sheltered steam-warmed glen with lush closed-canopy gallery woods and hot-spring sedge swards.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.84,
+                "understory_density": 0.90,
+                "landform": "hydrothermal",
+            },
+            {
+                "id": "mons",
+                "name": "Firebliss Mons & Alpine Caldera",
+                "page": "biomes/firebliss/dist/firebliss-mons.html",
+                "summary": "High volcanic mons flank of jagged basalt crags, windswept ash saddles, and sparse krummholz.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.16,
+                "understory_density": 0.34,
+                "landform": "basalt",
+            },
+            {
+                "id": "vale",
+                "name": "Firebliss Vale & Hot-Spring Steppe",
+                "page": "biomes/firebliss/dist/firebliss.html",
+                "summary": "Main warm montane valley with conifer stands, travertine terraces, and steaming meltwater streams.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.64,
+                "understory_density": 0.72,
+                "landform": "hydrothermal",
             },
         ],
     },
@@ -565,6 +728,60 @@ BIOME_CATALOG: list[dict[str, Any]] = [
                 "grass_density": 0.52,
                 "understory_density": 0.62,
                 "landform": "basalt",
+            },
+        ],
+    },
+    {
+        "id": "labyrinth",
+        "name": "Labyrinth",
+        "source": "biomes/labyrinth",
+        "default_station": "gate",
+        "region_note": "Flood-carved basalt maze of sunken river canyons, mesa caprocks, reed-choked paddocks, and breached ancient pits.",
+        "sky_preset": {"turbidity": 3.2, "mie": 0.013, "hour": 15.0, "fog_density": 0.00022, "grass_tint": [0.50, 0.54, 0.30]},
+        "stations": [
+            {
+                "id": "gate",
+                "name": "Labyrinth Gate & Sunken Channels",
+                "page": "biomes/labyrinth/dist/labyrinth.html",
+                "summary": "Braided sunken canyon channels threading stepped basalt coulees and drought-hardy acacia margins.",
+                "stand_mode": "open",
+                "tree_guild": "acacia",
+                "grass_density": 0.44,
+                "understory_density": 0.58,
+                "landform": "basalt",
+            },
+            {
+                "id": "mesas",
+                "name": "Butte Mesas & Caprock Tiers",
+                "page": "biomes/labyrinth/dist/labyrinth-mesas.html",
+                "summary": "Towering flat-topped basalt caprock mesas isolated by dry anastomosing gravel chutes.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "acacia",
+                "grass_density": 0.28,
+                "understory_density": 0.46,
+                "landform": "mesa",
+            },
+            {
+                "id": "paddocks",
+                "name": "Reed-Choked Canyon Paddocks",
+                "page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
+                "summary": "Enclosed alluvial flood-basins trapped between shear canyon walls, wet reeds, and gallery trees.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.68,
+                "understory_density": 0.76,
+                "landform": "basalt",
+            },
+            {
+                "id": "pits",
+                "name": "Breached Sink Pits & Karst Scars",
+                "page": "biomes/labyrinth/dist/labyrinth-pits.html",
+                "summary": "Deep collapsed dissolution and flood-pluck pits ringed by broken rimrock and sparse pioneer scrub.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.18,
+                "understory_density": 0.36,
+                "landform": "karst",
             },
         ],
     },
@@ -1198,7 +1415,8 @@ INSPECT_PAGE_JS = r"""(hint) => {
 }"""
 
 
-PRE_EXPORT_PATCH_JS = r"""() => {
+PRE_EXPORT_PATCH_JS = r"""(opts) => {
+  opts = opts || {};
   const T = window.THREE;
   if (!T) return { hostMeshes: 0, groundBaked: null };
   const scenes = (window.__kstage && window.__kstage.last && window.__kstage.last.scenes)
@@ -1239,7 +1457,39 @@ PRE_EXPORT_PATCH_JS = r"""() => {
   // 2. Register host-drawn 3D geological/architectural meshes (White Gills Phlu breath-pipes, gypsum candles,
   //    E Badlands hanging-garden sandstone alcoves, slickrock domes, granite tors) into BIO.baked so EXPORT_JS
   //    packs them into world.json + world.glb!
+  //    opts.hostAll (a station's "host_export": "all"; ehighlands): also the host meshes a page hides from its probe
+  //    (probeSkip: KSTRATA's rock columns, the cavern's rock) and its instanced host meshes, flattened with their
+  //    instance colours (terrace walls, ruins, racks, winches)
   let hostMeshes = 0;
+  const flattenInstanced = (o) => {
+    const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    const P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color;
+    const n = P.count, cnt = o.count;
+    const pos = new Float32Array(n * cnt * 3), nor = new Float32Array(n * cnt * 3), col = new Float32Array(n * cnt * 3);
+    const mi = new T.Matrix4(), mw = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), ic = new T.Color(1, 1, 1);
+    for (let i = 0; i < cnt; i++) {
+      o.getMatrixAt(i, mi);
+      mw.multiplyMatrices(o.matrixWorld, mi);
+      nm.getNormalMatrix(mw);
+      if (o.instanceColor) o.getColorAt(i, ic); else ic.setRGB(1, 1, 1);
+      for (let k = 0; k < n; k++) {
+        const q = (i * n + k) * 3;
+        v.fromBufferAttribute(P, k).applyMatrix4(mw);
+        pos[q] = v.x; pos[q + 1] = v.y; pos[q + 2] = v.z;
+        if (N) {
+          v.fromBufferAttribute(N, k).applyMatrix3(nm).normalize();
+          nor[q] = v.x; nor[q + 1] = v.y; nor[q + 2] = v.z;
+        }
+        const cr = C ? C.getX(k) : 1, cg = C ? C.getY(k) : 1, cb = C ? C.getZ(k) : 1;
+        col[q] = cr * ic.r; col[q + 1] = cg * ic.g; col[q + 2] = cb * ic.b;
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    if (N) g.setAttribute('normal', new T.BufferAttribute(nor, 3));
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    return g;
+  };
   if (typeof BIO !== 'undefined' && BIO && Array.isArray(BIO.baked) && !window.__btHostPatched) {
     window.__btHostPatched = true;
     const bakedSet = new Set(BIO.baked);
@@ -1247,11 +1497,12 @@ PRE_EXPORT_PATCH_JS = r"""() => {
     for (const s of scenes) {
       const found = [];
       s.traverse(o => {
-        if (!o.isMesh || o.isInstancedMesh || o.visible === false || o === gm || bakedSet.has(o)) return;
+        if (!o.isMesh || o.visible === false || o === gm || bakedSet.has(o)) return;
+        if (o.isInstancedMesh && (!opts.hostAll || !(o.count > 0))) return;
         const ud = o.userData || {};
         if (!ud.host && !ud.arcadeShell) return;
         const lbl = String(ud.inspectLabel || o.name || '');
-        if (/glacier|water|anchor|sky|far/i.test(lbl) || ud.farField || ud.probeSkip) return;
+        if (/glacier|water|anchor|sky|far/i.test(lbl) || ud.farField || (ud.probeSkip && !opts.hostAll)) return;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.transparent || m.visible === false) return;
         found.push(o);
@@ -1260,8 +1511,13 @@ PRE_EXPORT_PATCH_JS = r"""() => {
         const srcG = o.geometry;
         if (!srcG || !srcG.attributes || !srcG.attributes.position) return;
         o.updateMatrixWorld(true);
-        const g = srcG.clone();
-        if (!o.matrixWorld.equals(idMat)) g.applyMatrix4(o.matrixWorld);
+        let g;
+        if (o.isInstancedMesh) {
+          g = flattenInstanced(o);
+        } else {
+          g = srcG.clone();
+          if (!o.matrixWorld.equals(idMat)) g.applyMatrix4(o.matrixWorld);
+        }
         const nv = g.attributes.position.count;
         if (!g.attributes.normal) g.computeVertexNormals();
         if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(nv * 2), 2));
@@ -1272,8 +1528,11 @@ PRE_EXPORT_PATCH_JS = r"""() => {
         }
         const srcM = Array.isArray(o.material) ? o.material[0] : o.material;
         const hasVC = !!g.attributes.color;
+        // a rock mesh with no vertex colours is coloured by its map or a shader hook (KSTRATA's columns, the cavern's rock)
+        // and would come out white: a neutral stone grey instead (opts.hostAll only; the strata banding is not carried)
+        const mapOnlyRock = !!(opts.hostAll && (o.userData || {}).rock && !hasVC);
         const cleanM = new T.MeshLambertMaterial({
-          color: (srcM && srcM.color) ? srcM.color.clone() : new T.Color(0xffffff),
+          color: mapOnlyRock ? new T.Color(0x8c8478) : ((srcM && srcM.color) ? srcM.color.clone() : new T.Color(0xffffff)),
           vertexColors: hasVC,
           side: T.DoubleSide
         });
@@ -2161,7 +2420,8 @@ async def _export_page_group(
             raise RuntimeError(f"{page_rel}: _texPending timeout ({exc})") from exc
         await harness.inject_export(pg)
         await pg.wait_for_timeout(900)
-        patch_info = await pg.evaluate(PRE_EXPORT_PATCH_JS)
+        host_all = any(str(st.get("host_export", "")) == "all" for _b, st, _o in jobs)
+        patch_info = await pg.evaluate(PRE_EXPORT_PATCH_JS, {"hostAll": host_all})
         if patch_info and (patch_info.get("hostMeshes") or patch_info.get("groundBaked")):
             print(f"  [PATCH] {page_rel}: hostMeshes={patch_info.get('hostMeshes')} groundBaked={patch_info.get('groundBaked')}", flush=True)
 
@@ -2335,6 +2595,8 @@ def _write_manifests() -> tuple[int, int]:
                 "landform": st["landform"],
                 "stats": stats,
             })
+            if "outcrop_density" in st:
+                out_stations[-1]["outcrop_density"] = float(st["outcrop_density"])
             total_stations += 1
 
         out_biomes.append({
@@ -2371,7 +2633,7 @@ def _write_manifests() -> tuple[int, int]:
     return len(out_biomes), total_stations
 
 
-async def run_export(workers: int, only: set[str] | None, skip_existing: bool) -> int:
+async def run_export(workers: int, only: set[str] | None, skip_existing: bool, stations: set[str] | None = None) -> int:
     from playwright.async_api import async_playwright
 
     os.makedirs(OUT_ROOT, exist_ok=True)
@@ -2387,6 +2649,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool) -
             continue
         for st in b["stations"]:
             sid = str(st["id"])
+            if stations and sid not in stations:
+                continue
             out_dir = os.path.join(OUT_ROOT, bid, sid)
             if skip_existing and os.path.isfile(os.path.join(out_dir, "world.json")) and os.path.isfile(os.path.join(out_dir, "far_terrain.json")):
                 print(f"  [SKIP] {bid}/{sid} already exists", flush=True)
@@ -2469,14 +2733,21 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--only", default="", help="Comma-separated biome IDs to export")
     ap.add_argument("--skip-existing", action="store_true")
+    ap.add_argument("--stations", default="", help="Comma-separated station IDs to export (with --only)")
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--src-root", default="", help="read the built pages from another checkout (the integration line's); write here")
     args = ap.parse_args()
+    if args.src_root:
+        global ROOT
+        ROOT = os.path.abspath(args.src_root)
+        print(f"pages from {ROOT} -> {OUT_ROOT}", flush=True)
     if args.manifest_only:
         nb, ns = _write_manifests()
         print(f"Wrote manifest for {nb} biomes, {ns} stations.", flush=True)
         return 0
     only_set = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
-    return asyncio.run(run_export(args.workers, only_set, args.skip_existing))
+    st_set = {s.strip() for s in args.stations.split(",") if s.strip()} if args.stations else None
+    return asyncio.run(run_export(args.workers, only_set, args.skip_existing, st_set))
 
 
 if __name__ == "__main__":

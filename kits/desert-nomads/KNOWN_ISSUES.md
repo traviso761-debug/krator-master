@@ -21,10 +21,10 @@
 
 The table is `src/60-dn-trades.js` (checked by `python3 tools/check_trades.py kits/desert-nomads -v` and the `voth-trades` assert in verify.py). Most census trades are `na` for a nomad camp; these have no building yet (owner scope: butcher, brewing, tannery, dairy and healer rows covered):
 
-- [ ] butchers: a butcher's tent (slaughter post, hanging rack, drying line).
-- [ ] weavers and dyers: a weaver's tent (sadu ground loom, spindles, dye pots).
-- [ ] brewers: a brewing tent (fermented drink in skins and jars).
-- [ ] innkeepers and grooms: a caravaneers' guest tent with a grooms' camel line (tent-pavilion is only a dwelling).
-- [ ] soldiers: a war band's tent (arms racked, war-camel riders' quarters).
-- [ ] healers and nurses: a healer's tent (bonesetter, herbalist, cots).
-- [ ] dairymen (partial): a milking pen and cheese tent beside the zaribas.
+- [x] butchers: `dn_tent_butcher` (slaughter gambrel, butcher's block, meat rack, drying line).
+- [x] weavers and dyers: `dn_tent_weaver_sadu` (sadu ground loom, spindles, dye pots).
+- [x] brewers: `dn_tent_brewer` (fermented drink in skins, jars and casks).
+- [x] innkeepers and grooms: `dn_tent_guest_camel_line` (caravaneers' guest tent with a grooms' camel line).
+- [x] soldiers: `dn_tent_warband` (arms racked, war-camel riders' quarters).
+- [x] healers and nurses: `dn_tent_healer` (bonesetter, herbalist, sickbeds).
+- [x] dairymen: `dn_pen_dairy_cheese` (milking pen and cheese awning beside the zaribas).

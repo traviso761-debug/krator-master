@@ -32,6 +32,7 @@ signal selection_changed()
 signal message(text: String)
 signal store_opened(thing: Dictionary, member: Node3D)
 signal thing_changed(id: String)
+signal picked(member: Node3D, thing: Dictionary, n: int)     # an item taken up off the ground (the thing as it was)
 
 var ground_y: Callable = func(_x: float, _z: float) -> float: return 0.0
 var path_fn: Callable = Callable()          # (from: Vector3, to: Vector3) -> Array[Vector3]; none: a straight line
@@ -45,6 +46,11 @@ const EYE_UP := 0.105                       # the eyes over the head's joint, me
 const EYE_FWD := 0.165                      # ... and before it: just off the nose, so nothing of her own face is before the eye
 var hover_text := ""
 var hover_id := ""
+## other modules' kinds of thing and their say over bodies (krator/party/kcaptives.gd: restraints, carrying the fallen)
+##   kind_hooks[kind] = {order: Callable(id, who, haul) -> {ok, why}, text: Callable(id, who) -> String, arrive: Callable(m, id)}
+##   body_hooks = {order: Callable(id, who) -> {ok, why}, text: Callable(id, who) -> String}: a right click on a body
+var kind_hooks: Dictionary = {}
+var body_hooks: Dictionary = {}
 var _seq := 0
 var _marker: MeshInstance3D
 var _marker_t := 0.0
@@ -82,6 +88,45 @@ func add_member(preset: Dictionary, at: Vector3, yaw: float = 0.0) -> Node3D:
 	return m
 
 
+## one already in the world taken into the party (its node as it is: the party steps it and gives it orders from now on)
+func adopt(m: Node3D) -> void:
+	if m == null or members.has(m):
+		return
+	if m.get_parent() != self:
+		m.reparent(self)
+	if not m.arrived.is_connected(_on_arrived):
+		m.arrived.connect(_on_arrived)
+	m.set("manual", false)
+	members.append(m)
+	if selected.is_empty():
+		select(m)
+	else:
+		selection_changed.emit()
+
+
+## one of the party let go: it stays where it is, out of the selection and the party's orders, and puts down what it
+## was carrying with others. The last member is never let go (there is always someone to give orders to)
+func release(m: Node3D) -> bool:
+	if m == null or not members.has(m) or members.size() <= 1:
+		return false
+	for h_v: Variant in hauls.duplicate():
+		if ((h_v as Dictionary)["members"] as Array).has(m):
+			put_down(str((h_v as Dictionary)["thing"]))
+	m.call("stop")
+	m.set("manual", false)
+	if m.arrived.is_connected(_on_arrived):
+		m.arrived.disconnect(_on_arrived)
+	members.erase(m)
+	if selected.has(m):
+		selected.erase(m)
+		m.call("set_selected", false)
+		if selected.is_empty():
+			select(members[0])
+			return true
+	selection_changed.emit()
+	return true
+
+
 func leader() -> Node3D:
 	return selected[0] if not selected.is_empty() else null
 
@@ -100,6 +145,57 @@ func select(m: Node3D, add: bool = false) -> void:
 	if first_person and m != null:
 		_set_manual(m)
 	selection_changed.emit()
+
+
+## in or out of the selection, the others as they were (a ctrl click). The last one selected is never dropped: there is
+## always someone to give orders to.
+func toggle(m: Node3D) -> void:
+	if m == null:
+		return
+	if not selected.has(m):
+		select(m, true)
+		return
+	if selected.size() <= 1:
+		return
+	selected.erase(m)
+	m.call("set_selected", false)
+	if first_person:
+		_set_manual(leader())
+	selection_changed.emit()
+
+
+## everyone whose place on the screen is inside a box dragged over it. `to_screen`: a world point's place on the screen
+## (Camera3D.unproject_position), `in_front`: whether a world point is before the camera. add: with those already
+## selected; else in their place (an empty box leaves the selection as it was). -> how many the box held
+func select_in_rect(rect: Rect2, to_screen: Callable, in_front: Callable = Callable(), add: bool = false) -> int:
+	var hit: Array = []
+	var box := rect.abs()
+	for m_v: Variant in members:
+		var m: Node3D = m_v
+		var hits := false
+		# any of her feet, middle and head inside the box picks her
+		for h: float in [0.1, 0.9, 1.7]:
+			var p: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, h, 0.0)
+			if in_front.is_valid() and not bool(in_front.call(p)):
+				continue
+			if box.has_point(to_screen.call(p) as Vector2):
+				hits = true
+		if hits:
+			hit.append(m)
+	if hit.is_empty():
+		return 0
+	if not add:
+		for o_v: Variant in selected:
+			(o_v as Node3D).call("set_selected", false)
+		selected.clear()
+	for m2: Node3D in hit:
+		if not selected.has(m2):
+			selected.append(m2)
+			m2.call("set_selected", true)
+	if first_person:
+		_set_manual(leader())
+	selection_changed.emit()
+	return hit.size()
 
 
 func select_index(i: int, add: bool = false) -> void:
@@ -225,6 +321,16 @@ func add_store(node: Node3D, at: Vector3, label: String, places: int, tare_kg: f
 	return id
 
 
+## the body of one who fell, as a thing opened where it lies (its node is its keeper's and is not moved, nor carried):
+## `inv` is what is on it
+func add_body(m: Node3D, label: String, inv: KInventory) -> String:
+	var id := _new_id("body")
+	var at: Vector3 = m.call("feet")
+	things[id] = {"id": id, "kind": "store", "node": null, "pos": Vector3(at.x, float(ground_y.call(at.x, at.z)), at.z), "yaw": 0.0, "h": 0.3, "r": 0.75, "half": Vector3(0.9, 0.3, 0.4),
+		"label": label, "mass_kg": 75.0, "tare_kg": 75.0, "inv": inv, "carried": false, "body_of": m, "fixed": true}
+	return id
+
+
 ## a cart: its bed is a store, and it is pulled on its wheels (krator/wheeled.gd) by whoever is strong enough for it
 ## and what is in it. drawbar_m: from the puller's hands to the axle. rig: KWheeled.rig_of(node), for its wheels.
 func add_cart(node: Node3D, at: Vector3, label: String, places: int, tare_kg: float, drawbar_m: float, wheel_radius: float, rig: Dictionary = {}, yaw: float = 0.0, half: Vector3 = Vector3(0.7, 0.6, 1.3)) -> String:
@@ -263,6 +369,12 @@ func drop_item(m: Node3D, where: String, index: int, slot: String = "") -> Strin
 	var id := add_item(str(st["id"]), int(st["n"]), at, yaw + 0.6)
 	message.emit("%s puts down %s%s." % [str(m.get("who")), KItems.label(str(st["id"])), (" × %d" % int(st["n"])) if int(st["n"]) > 1 else ""])
 	return id
+
+
+## what a thing weighs to lift between `n`: a body over one shoulder (its `ease`) weighs less to its carrier than a load
+## in the arms
+func lift_mass(t: Dictionary, n: int) -> float:
+	return thing_mass(t) / (maxf(0.1, float(t.get("ease", 1.0))) if n == 1 else 1.0)
 
 
 func thing_mass(t: Dictionary) -> float:
@@ -345,6 +457,8 @@ func pick(o: Vector3, d: Vector3) -> Dictionary:
 			best = {"kind": "member", "member": m}
 	for id: String in things:
 		var t: Dictionary = things[id]
+		if bool(t.get("nopick", false)):
+			continue
 		var c: Vector3 = (t["pos"] as Vector3) + Vector3(0, float(t["h"]), 0)
 		var s := (c - o).dot(d)
 		if s <= 0.0:
@@ -368,6 +482,8 @@ func interaction_text(id: String, who: Array = []) -> String:
 	if who.is_empty():
 		who = selected
 	var t: Dictionary = things[id]
+	if kind_hooks.has(str(t["kind"])):
+		return str(((kind_hooks[str(t["kind"])] as Dictionary)["text"] as Callable).call(id, who))
 	match str(t["kind"]):
 		"item":
 			var kg := KItems.kg(str(t["item_id"])) * float(t["n"])
@@ -382,8 +498,18 @@ func interaction_text(id: String, who: Array = []) -> String:
 				c_lines.append(("Right click: pull %s  ·  %s pulls up to %.0f kg" if pull >= c_mass else "%s is too heavy to pull  ·  %s pulls up to %.0f kg") % [str(t["label"]), str((who[0] as Node3D).get("who")), pull])
 			return "\n".join(c_lines)
 		"store", "haul":
-			var mass := thing_mass(t)
+			var mass := lift_mass(t, who.size())
 			var lines := PackedStringArray()
+			if bool(t.get("fixed", false)):
+				var inv_f := t["inv"] as RefCounted
+				var fl := PackedStringArray()
+				if not bool(t.get("no_search", false)):
+					fl.append("Search %s  ·  %d things" % [str(t["label"]), inv_f.body.size() - int(inv_f.call("free_places", "body"))])
+				if t.has("body_of") and body_hooks.has("text"):
+					var bt := str((body_hooks["text"] as Callable).call(id, who))
+					if bt != "":
+						fl.append(bt)
+				return "\n".join(fl)
 			if str(t["kind"]) == "store":
 				lines.append("Open %s  ·  %d things, %.0f kg" % [str(t["label"]), (t["inv"] as RefCounted).body.size() - int((t["inv"] as RefCounted).call("free_places", "body")), mass])
 			if bool(t.get("carried", false)):
@@ -415,14 +541,18 @@ func hover(o: Vector3, d: Vector3) -> String:
 	return hover_text
 
 
-## a mouse button on the world. Left: a character selects it (shift adds), a thing sends the selected to it. Right: the
-## ground sends them there; a thing is hauled (or put down).
-func click(o: Vector3, d: Vector3, right: bool, shift: bool = false) -> Dictionary:
+## a mouse button on the world. Left: a character selects it (shift adds her, ctrl puts her in or takes her out), a
+## thing sends the selected to it. Right: the ground sends them there; a thing is hauled (or put down).
+func click(o: Vector3, d: Vector3, right: bool, shift: bool = false, ctrl: bool = false) -> Dictionary:
 	var p := pick(o, d)
 	match str(p.get("kind", "")):
 		"member":
 			if not right:
-				select(p["member"] as Node3D, shift)
+				# plain: her alone. shift: her as well. ctrl: her in or out of the selection
+				if ctrl and not shift:
+					toggle(p["member"] as Node3D)
+				else:
+					select(p["member"] as Node3D, shift)
 		"thing":
 			var res := order_interact(str(p["id"]), selected, right)
 			if not bool(res.get("ok", true)):
@@ -495,6 +625,14 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 	var kind := str(t["kind"])
 	if bool(t.get("carried", false)):
 		return put_down(id)
+	if kind_hooks.has(kind):
+		return ((kind_hooks[kind] as Dictionary)["order"] as Callable).call(id, who, haul)
+	if haul and t.has("body_of") and bool(t.get("fixed", false)) and body_hooks.has("order"):
+		return (body_hooks["order"] as Callable).call(id, who)
+	if bool(t.get("no_search", false)) and bool(t.get("fixed", false)):
+		return {"ok": false, "why": "Right click to carry %s." % str(t["label"])}
+	if haul and bool(t.get("fixed", false)):
+		haul = false                              # (what is not carried is opened: the fallen lie where they fell)
 	if kind == "cart" and haul:
 		# one puller between the shafts, if she is strong enough for it and its load
 		var pm: Node3D = who[0]
@@ -534,7 +672,7 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 		if not _haul_of(m_v as Node3D).is_empty():
 			return {"ok": false, "why": "%s has both hands on a load already." % str((m_v as Node3D).get("who"))}
 		strengths.append(float((m_v as Node3D).get("strength")))
-	var mass := thing_mass(t)
+	var mass := lift_mass(t, who.size())
 	var cl := KInventory.can_lift(mass, strengths)
 	if not bool(cl["ok"]):
 		return {"ok": false, "why": "%s is too heavy: it weighs %.0f kg and %s %.0f.%s" % [str(t["label"]), mass, "one lifts" if who.size() == 1 else "%d lift" % who.size(), float(cl["have"]),
@@ -605,6 +743,7 @@ func _end_haul(h: Dictionary) -> void:
 		var m: Node3D = m_v
 		m.set("slaved", false)
 		m.set("carry_clip", false)
+		m.set("carry_walk", "")
 		if m.get("fig") != null:
 			(m.get("fig") as Object).set("hands_on", {})
 		m.set("pull_clip", false)
@@ -629,6 +768,7 @@ func _on_arrived(m: Node3D, then: Dictionary) -> void:
 			var left: int = inv.call("add", str(t["item_id"]), int(t["n"]))
 			var got := int(t["n"]) - left
 			if got > 0:
+				picked.emit(m, t.duplicate(), got)
 				m.call("play_once", "pick_up", 1.1)
 				message.emit("%s picks up %s%s (%s kg)." % [str(m.get("who")), str(t["label"]), (" × %d" % got) if got > 1 else "", KItems._kg_text(KItems.kg(str(t["item_id"])) * float(got))])
 			if left <= 0:
@@ -636,8 +776,13 @@ func _on_arrived(m: Node3D, then: Dictionary) -> void:
 			else:
 				t["n"] = left
 				message.emit("%s has no place for %s." % [str(m.get("who")), ("%d more of them" % left) if got > 0 else str(t["label"])])
+		"hook":
+			var kh: Dictionary = kind_hooks.get(str(t["kind"]), {})
+			if kh.has("arrive"):
+				(kh["arrive"] as Callable).call(m, id)
 		"open":
 			m.set("activity", "At %s" % str(t["label"]))
+			t["opened_by"] = m
 			store_opened.emit(t, m)
 		"shafts":
 			var hs := _haul_of(m)
@@ -681,7 +826,20 @@ func haul_speed(h: Dictionary) -> float:
 	return HAUL_PACE * slow * lerpf(1.0, 0.55, strain)
 
 
+## the one of a haul's carriers who is walked by hand, or null
+func _hand_carrier(h: Dictionary) -> Node3D:
+	for m_v: Variant in (h["members"] as Array):
+		if bool((m_v as Node3D).get("manual")):
+			return m_v
+	return null
+
+
 func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
+	# a body whose figure is gone (a raider taken back by the crowd once the raid is away) is no longer there to search
+	for id_b: Variant in things.keys():
+		var tb: Dictionary = things[id_b]
+		if tb.has("body_of") and not is_instance_valid(tb["body_of"]):
+			remove_thing(str(id_b))
 	if _marker_t > 0.0:
 		_marker_t -= dt
 		_marker.visible = _marker_t > 0.0
@@ -694,7 +852,21 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		var pos: Vector3 = t["pos"]
 		var going := false
 		var path: Array = h["path"]
-		if not path.is_empty():
+		var hand := _hand_carrier(h) if path.is_empty() else null
+		if hand != null:
+			# (one of them walked by hand: the load goes where the keys take her, turned as she looks)
+			var hi := (h["members"] as Array).find(hand)
+			var off: Vector3 = (h["offsets"] as Array)[hi]
+			var at_h: Vector3 = pos + Basis(Vector3.UP, float(h["yaw"])) * off
+			var ly := float(hand.get("look_yaw"))
+			if not is_nan(ly):
+				h["yaw"] = lerp_angle(float(h["yaw"]), ly, clampf(dt * 6.0, 0.0, 1.0))
+			var mv := Vector3(manual_vel.x, 0.0, manual_vel.z)
+			if mv.length() > 0.05:
+				at_h += mv.normalized() * minf(mv.length(), haul_speed(h)) * dt
+				going = true
+			pos = at_h - Basis(Vector3.UP, float(h["yaw"])) * off
+		elif not path.is_empty():
 			var goal: Vector3 = path[0]
 			var to := Vector3(goal.x - pos.x, 0.0, goal.z - pos.z)
 			var dd := to.length()

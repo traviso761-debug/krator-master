@@ -1183,6 +1183,8 @@ function KCharFigure(body, sliders, load){
               });
             }
             p.t = mj.t;
+            talkReset();          /* the talk shapes' vertices back where the morph left them, set up again from the new */
+            talkW = w;
             Object.keys(want).forEach(function(k){ morphMesh(want[k], w, wkey); });
             var base = Object.keys(want).filter(function(k){ return want[k].userData.part.role === 'base' && want[k].userData.srcMaterial === kit.base_material; })[0];
             if(base){
@@ -4302,6 +4304,195 @@ function KCharFigure(body, sliders, load){
   }
   this.blink = function(){ blinkAt = blinkT; };
 
+  /* ---- the mouth while talking (the twin of _talk_jaw in kchar_figure.gd): no voice to follow yet, so syllables at
+     about five a second, uneven, with a breath between phrases, each figure on its own count, and each syllable a vowel
+     of its own: the kit's talk shapes (expr:talk_open, _round, _wide: tools/bake_expressions.py) mixed per TALK_VOWELS
+     over the record's own weights, on the vertices they move only (the mesh's normals are left as they were). A clip
+     with talk (data/clips.json: its strength, a shout's wider) talks while it plays; self.talking is the host's switch,
+     talkHold (0 to 1) and talkVowel (0 open, 1 round, 2 wide) a still shot's fixed mouth. MakeHuman's body has no inside
+     to its mouth (the lips' surface turns in a centimetre and stops): a ball on the head behind the lips (faces mouth),
+     drawn from the inside only, is what shows through them, with the teeth and the tongue (mouthParts) ---- */
+  /* the shapes the mouth drives live: the three talk shapes, then the grin (only exprLive moves it) */
+  var TALK_SHAPES = ['expr:talk_open:positive', 'expr:talk_round:positive', 'expr:talk_wide:positive', 'expr:grin:positive'];
+  var TALK_VOWELS = [[0.55, 0, 0.15], [0.3, 0.75, 0], [0.3, 0, 0.8]];
+  var talkT = 0, talkSet = null, talkMix = [0, 0, 0], talkPh = ((KCharFigure._talkN = (KCharFigure._talkN || 0) + 1) * 0.618034 % 1) * 368.9, bag = null;
+  this.talking = false; this.talkOpen = 0; this.talkHold = null; this.talkVowel = null;
+  /* a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to a
+     weight added over the record's and the syllable's, set each frame; null when none */
+  this.exprLive = null;
+  function talkStrength(){
+    if(self.talking) return 1;
+    var c = self.action && KCharFigure.clipData && KCharFigure.clipData[self.action.getClip().name];
+    return c && c.talk ? c.talk : 0;
+  }
+  function talkPut(mix){
+    (talkSet || []).forEach(function(e){
+      var P = e.m.geometry.attributes.position.array, v = e.v, b = e.b;
+      for(var k = 0; k < v.length; k++){
+        var i = 3 * v[k], x = b[3*k], y = b[3*k+1], z = b[3*k+2];
+        for(var s = 0; s < e.d.length; s++){ var d = e.d[s]; if(d && mix[s]){ x += mix[s] * d[3*k]; y += mix[s] * d[3*k+1]; z += mix[s] * d[3*k+2]; } }
+        P[i] = x; P[i+1] = y; P[i+2] = z;
+      }
+      e.m.geometry.attributes.position.needsUpdate = true;
+    });
+    teethFollow(mix);
+  }
+  function talkSetup(){
+    var T = kit.morph && kit.morph.targets ? TALK_SHAPES.map(function(n){ return kit.morph.targets.indexOf(n); }) : TALK_SHAPES.map(function(){ return -1; });
+    talkSet = [];
+    if(T[0] < 0) return;
+    Object.keys(live).forEach(function(key){
+      var m = live[key], M = m.userData.morph; if(!M || !m.visible) return;
+      var per = T.map(function(t){ return M.targets.filter(function(tg){ return tg.t === t; })[0] || null; });
+      if(!per.some(function(x){ return x; })) return;
+      /* the vertices any of the three moves, and each shape's delta on them */
+      var at = new Map(); per.forEach(function(tg){ if(tg) for(var k = 0; k < tg.v.length; k++) if(!at.has(tg.v[k])) at.set(tg.v[k], at.size); });
+      var v = new Int32Array(at.size), P = m.geometry.attributes.position.array, b = new Float32Array(3 * at.size);
+      at.forEach(function(j, vi){ v[j] = vi; b[3*j] = P[3*vi]; b[3*j+1] = P[3*vi+1]; b[3*j+2] = P[3*vi+2]; });
+      var d = per.map(function(tg){
+        if(!tg) return null;
+        var o = new Float32Array(3 * at.size);
+        for(var k = 0; k < tg.v.length; k++){ var j = at.get(tg.v[k]); o[3*j] += tg.d[3*k]; o[3*j+1] += tg.d[3*k+1]; o[3*j+2] += tg.d[3*k+2]; }
+        return o;
+      });
+      talkSet.push({ m:m, v:v, b:b, d:d });
+    });
+  }
+  function talkReset(){ if(talkSet){ talkPut([0, 0, 0, 0]); talkSet = null; } self.talkOpen = 0; }
+  /* the teeth, the gums and the tongue (the twin of _mouth_parts in kchar_figure.gd), in the lips' frame (x left, y up,
+     z forward from where the lips meet at their front): five teeth a side on an arch (half an ellipse, 2.4 cm across and
+     2.6 cm deep), the uppers' fronts 12.5 mm behind the lips, their edges 1.2 mm over the lips' line (hidden while the
+     lips are shut), the lowers 2.2 mm behind them, their edges half a millimetre under it; a gum along each row; the
+     tongue on the floor behind the lower teeth. Each part's colour darkens toward the back of the mouth. Two
+     geometries, the upper set and the lower (teeth, gums, tongue), built once and shared */
+  var TOOTH_W = [[0.0085, 0.0068, 0.0078, 0.0070, 0.0068], [0.0055, 0.0060, 0.0070, 0.0070, 0.0072]];
+  var TOOTH_H = [[0.0105, 0.0090, 0.0100, 0.0080, 0.0075], [0.0090, 0.0090, 0.0095, 0.0080, 0.0075]];
+  var ARCH_A = 0.024, ARCH_B = 0.026, teethLo = null, teethLip = null, teethJaw = null, talkW = null;
+  function arch(back, s){
+    var t = 0, acc = 0, dt = 0.02;
+    while(acc < s && t < 1.6){ var dx = ARCH_A * Math.cos(t), dz = ARCH_B * Math.sin(t); acc += Math.sqrt(dx * dx + dz * dz) * dt; t += dt; }
+    return [V(ARCH_A * Math.sin(t), 0, -back - ARCH_B * (1 - Math.cos(t))), Math.atan2(Math.sin(t) / ARCH_A, Math.cos(t) / ARCH_B)];
+  }
+  function mpBox(A, c, yaw, sz, col){
+    var q = Q().setFromAxisAngle(V(0, 1, 0), yaw), h = sz.clone().multiplyScalar(0.5);
+    [[[1,0,0],[0,1,0],[0,0,1]], [[-1,0,0],[0,1,0],[0,0,-1]], [[0,1,0],[0,0,1],[1,0,0]], [[0,-1,0],[0,0,-1],[1,0,0]],
+     [[0,0,1],[0,1,0],[-1,0,0]], [[0,0,-1],[0,1,0],[1,0,0]]].forEach(function(f){
+      var n = V().fromArray(f[0]), u = V().fromArray(f[1]), v = V().fromArray(f[2]), p = [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(sg){
+        return n.clone().addScaledVector(u, sg[0]).addScaledVector(v, sg[1]).multiply(h).applyQuaternion(q).add(c);
+      }), nw = n.clone().applyQuaternion(q);
+      [0, 1, 2, 0, 2, 3].forEach(function(i){ A.p.push(p[i].x, p[i].y, p[i].z); A.n.push(nw.x, nw.y, nw.z); A.c.push(col[0], col[1], col[2]); });
+    });
+  }
+  function mpBall(A, c, r, col){
+    var R = 8, S = 14;
+    for(var i = 0; i < R; i++) for(var j = 0; j < S; j++){
+      var P = [], N = [];
+      [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(function(k){
+        var th = Math.PI * k[0] / R, ph = 2 * Math.PI * k[1] / S, d = V(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph));
+        P.push(V(c.x + d.x * r.x, c.y + d.y * r.y, c.z + d.z * r.z)); N.push(V(d.x / r.x, d.y / r.y, d.z / r.z).normalize());
+      });
+      [0, 2, 1, 0, 3, 2].forEach(function(m){
+        var bk = THREE.MathUtils.smoothstep(-P[m].z + c.z, -0.01, 0.02), f = 1 - 0.5 * bk;
+        A.p.push(P[m].x, P[m].y, P[m].z); A.n.push(N[m].x, N[m].y, N[m].z); A.c.push(col[0] * f, col[1] * f, col[2] * f);
+      });
+    }
+  }
+  function mouthParts(){
+    if(KCharFigure._mouthParts) return KCharFigure._mouthParts;
+    var lin = function(c){ return c.map(function(x){ return Math.pow(x, 2.2); }); }, tooth = lin([0.70, 0.66, 0.56]), gum = lin([0.62, 0.30, 0.31]);
+    KCharFigure._mouthParts = [0, 1].map(function(k){
+      var A = { p:[], n:[], c:[] }, back = 0.0125 + 0.0022 * k;
+      [-1, 1].forEach(function(side){
+        var s = 0;
+        for(var i = 0; i < 5; i++){
+          var w = TOOTH_W[k][i], h = TOOTH_H[k][i], a = arch(back, s + w * 0.5); s += w;
+          var p = a[0]; p.x *= side;
+          var yaw = a[1] * side, dark = 1 - 0.7 * THREE.MathUtils.smoothstep(Math.abs(p.x), 0.003, 0.018), q = Q().setFromAxisAngle(V(0, 1, 0), yaw);
+          var y = k === 0 ? 0.0012 + h * 0.5 : -0.0005 - h * 0.5;
+          mpBox(A, p.clone().add(V(0, y, -0.0032).applyQuaternion(q)), yaw, V(w * 0.88, h, k === 0 ? 0.0062 : 0.0058), tooth.map(function(x){ return x * dark; }));
+          var gy = y + (h * 0.5 + 0.0025) * (k === 0 ? 1 : -1);
+          mpBox(A, p.clone().add(V(0, gy, -0.0045).applyQuaternion(q)), yaw, V(w * 1.02, 0.006, 0.0085), gum.map(function(x){ return x * dark; }));
+        }
+      });
+      if(k === 1) mpBall(A, V(0, -0.013, -0.033), V(0.017, 0.006, 0.019), lin([0.58, 0.25, 0.26]));
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(A.p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(A.n, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(A.c, 3));
+      return [g, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:k === 0 ? 0.55 : 0.6, metalness:0 })];
+    });
+    return KCharFigure._mouthParts;
+  }
+  /* the lower teeth and the tongue go with the jaw: each shape's reach (faces teeth jaw) times its weight, the record's
+     own and the syllable's */
+  function teethFollow(mix){
+    if(!teethLo) return;
+    var T = kit.morph.targets, o = teethLo.position.copy(teethLip);
+    for(var k = 0; k < 3 && k < teethJaw.length; k++){
+      var ti = T.indexOf(TALK_SHAPES[k]), wk = mix[k] + (ti >= 0 && talkW && ti < talkW.length ? talkW[ti] : 0);
+      o.x += teethJaw[k][0] * wk; o.y += teethJaw[k][1] * wk; o.z += teethJaw[k][2] * wk;
+    }
+  }
+  function mouthBag(){
+    var F = KCharFigure.faces || {}, o = (F[kit.body] || {}).mouth;
+    if(bag !== null) return;
+    bag = false;
+    if(!o || byName.Head === undefined || kit.style !== 'mpfb' || !kit.morph || kit.morph.targets.indexOf(TALK_SHAPES[0]) < 0) return;
+    if(!KCharFigure._bagGeo){
+      var g = new THREE.SphereGeometry(1, 16, 8), p = g.attributes.position, col = new Float32Array(3 * p.count);
+      for(var i = 0; i < p.count; i++){
+        var t = THREE.MathUtils.smoothstep(-p.getY(i), -0.6, 0.9);       /* darker up in the throat, the tongue's red low down */
+        col[3*i] = 0.035 + 0.165 * t; col[3*i+1] = 0.006 + 0.029 * t; col[3*i+2] = 0.006 + 0.029 * t;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      KCharFigure._bagGeo = g;
+      KCharFigure._bagMat = new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide });
+    }
+    /* in the head's rest-aligned frame: the bone's rest turn undone */
+    var fr = new THREE.Group();
+    fr.name = 'mouth';
+    fr.quaternion.copy(pRest[byName.Head]).invert();
+    self.headBone.add(fr);
+    bag = new THREE.Mesh(KCharFigure._bagGeo, KCharFigure._bagMat);
+    bag.name = 'mouthBag';
+    bag.position.set(o[0], o[1] - 0.008, o[2] - 0.036);
+    bag.scale.set(0.031, 0.024, 0.032);
+    fr.add(bag);
+    /* the teeth and the tongue (faces teeth): the upper set fixed to the head, the lower with the jaw */
+    var th = (F[kit.body] || {}).teeth;
+    if(!th) return;
+    teethJaw = th.jaw; teethLip = V().fromArray(th.lip);
+    mouthParts().forEach(function(gm, k){
+      var m = new THREE.Mesh(gm[0], gm[1]);
+      m.name = k === 0 ? 'teethUpper' : 'teethLower';
+      m.position.copy(teethLip);
+      fr.add(m);
+      if(k === 1) teethLo = m;
+    });
+  }
+  function talk(dt){
+    mouthBag();
+    var str = talkStrength();
+    var xl = self.exprLive;
+    if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001 && !xl){ if(talkSet) talkReset(); return; }
+    talkT += dt || 0;
+    var want = 0;
+    if(self.talkHold != null) want = self.talkHold;
+    else if(str > 0){
+      var syl = Math.max(0, Math.sin(talkT * 31 + talkPh)) * (0.55 + 0.45 * Math.sin(talkT * 7.3 + talkPh * 1.7));
+      var phrase = THREE.MathUtils.smoothstep(Math.sin(talkT * 1.25 + talkPh * 0.6) + 0.35 * Math.sin(talkT * 0.53 + talkPh), -0.35, 0.05);
+      want = Math.min(1.6, Math.max(0, syl * phrase * str));
+    }
+    self.talkOpen = self.talkHold != null ? want : self.talkOpen + (want - self.talkOpen) * Math.min(1, (dt || 0) * 22);
+    if(!talkSet) talkSetup();
+    if(!talkSet.length) return;
+    var n = Math.floor((talkT * 31 + talkPh) / (2 * Math.PI));
+    var v = self.talkVowel != null ? self.talkVowel : [0, 0, 1, 0, 2, 0, 1, 2][Math.floor((((n * 5 + talkPh * 3) % 8) + 8) % 8)];
+    var tg = TALK_VOWELS[Math.max(0, Math.min(2, v))], a = self.talkHold != null ? 1 : Math.min(1, (dt || 0) * 18);
+    for(var k = 0; k < 3; k++) talkMix[k] += (tg[k] - talkMix[k]) * a;
+    talkPut(TALK_SHAPES.map(function(n, k){ return (k < 3 ? talkMix[k] * self.talkOpen : 0) + (xl && +xl[n.split(':')[1]] || 0); }));
+  }
+
   /* ---- contact: a strike's or a throw's moment of touch (data/clips.json contact: [[t, end, target], ...] in clip
      seconds; tools/contacts.py finds them), so a game times the other party's hit, fall or block to it and can reach
      the hands onto them (ACTIVITIES-PLAN.md section 5). update() calls onContact({clip, t, end, target}) as the playing
@@ -4318,6 +4509,7 @@ function KCharFigure(body, sliders, load){
 
   this.update = function(dt){
     blinks(dt);
+    talk(dt);
     if(!self.action) return;
     for(var i = 0; i < bones.length; i++) bones[i].quaternion.copy(clipQ[i]);
     // the morph and lift below are added to the hips once, not once a frame: hipsTrack starts them from the rest

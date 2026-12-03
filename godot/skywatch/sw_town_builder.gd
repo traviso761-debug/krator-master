@@ -176,6 +176,7 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 		interiors.build_takht_divan(serai_node, Vector3(8.5, 0.08, 6.5), -PI * 0.5)
 		interiors.build_water_jars_stand(serai_node, Vector3(-6.0, 0.08, 18.0), 0.0)
 	citadel._spawn_placard(placards_root, "Raja-Pāsu Karavan-Hōḷ", "Authentic Jimjam Courtyard Caravanserai", Vector3(46.0, y0 + 25.5, 234.0))
+	_build_serai_cart_yard_dressing(town_root, y0)
 
 	# 3. East-North Optics Guild, Spring Hammam & Mansion Ward + East-South Magistracy, Rivet & Yak Tavern, Telegraph & Customs Ward
 	# (`x = +96` East Ring Road & `z = 276` East Gate Boulevard kept 100% unobstructed!)
@@ -296,6 +297,18 @@ func build_town(town_root: Node3D, people_root: Node3D, placards_root: Node3D, p
 	_flush_batched_kit_multimeshes(town_root)
 	KitLighting.update_rig(town_light_rig, Vector3(0.0, 12.0, 250.0), 0.35, KitLighting.MODE_AUTO, 0.0)
 	citadel._spawn_placard(placards_root, "Karavan-Peṭ · Mirkeṭṭu-Mārkeṭṭu", "Walled Jimjam Caravan Town, Mesa-Entrance Perimeter & Bazaar", Vector3(0.0, y0 + 18.0, 246.0))
+
+
+func _build_serai_cart_yard_dressing(parent: Node3D, y0: float) -> void:
+	var grp := citadel._make_record_group(parent, "sw_serai_cart_yard", "Raja-Pāsu Serai Teamster Cart Yard", "sw_cart_yard", Vector3(104.2, y0, 214.0), 6.0, 40.0, 2.8, 0, false) as Node3D
+	# Teamster sign board & masonry trough/hitching rail well clear of all East Ring (x=100.3) and courtyard (x=65.5) cart bays
+	citadel._spawn_sign_board(grp, "Karavan Vākaṉa-Yārḍu.", Vector3(0.0, 2.35, -14.0), -PI * 0.5)
+	for tz: float in [-14.0, -4.0, 8.0]:
+		citadel._add_box(grp, Vector3(0.15, 0.28, tz), Vector3(0.65, 0.52, 2.10), "interior_ashlar", false)
+		citadel._add_box(grp, Vector3(0.15, 0.50, tz), Vector3(0.46, 0.14, 1.88), "lens_glass", false)
+	for pz: float in [-18.0, -8.0, 2.0, 14.0]:
+		citadel._add_cyl(grp, Vector3(-0.35, 0.65, pz), 0.07, 0.09, 1.30, 8, "timber_dark", false)
+	citadel._add_box(grp, Vector3(-0.35, 1.05, -2.0), Vector3(0.08, 0.08, 32.0), "timber_warm", false)
 
 
 func _build_public_well(parent: Node3D, well_id: String, title_s: String, pos: Vector3) -> void:
@@ -1482,6 +1495,16 @@ func _build_bazaar_stall(parent: Node3D, pos: Vector3, yaw_r: float, red_stripe:
 		citadel._add_box(st, Vector3(0.0, 0.86, 0.0), Vector3(4.2, 0.07, 1.55), "timber_warm", true)
 		var roof: MeshInstance3D = citadel._add_box(st, Vector3(0.0, 2.88, 0.05), Vector3(4.5, 0.10, 2.4), "awning_red" if red_stripe else "awning_teal", false) as MeshInstance3D
 		roof.rotation.x = 0.19
+		# what holds it up (this stall is drawn only when the Jimjam kit's pack is absent): four legs under the
+		# counter, four posts to the awning's corners (the front pair shorter: the awning falls to the front), a
+		# rail along each pair for the cloth to lie on
+		for lx: float in [-1.95, 1.95]:
+			for lz: float in [-0.64, 0.64]:
+				citadel._add_box(st, Vector3(lx, 0.4125, lz), Vector3(0.09, 0.825, 0.09), "timber_warm", false)
+			citadel._add_box(st, Vector3(lx, 2.64 * 0.5, 1.05), Vector3(0.10, 2.64, 0.10), "timber_warm", true)
+			citadel._add_box(st, Vector3(lx, 3.02 * 0.5, -0.95), Vector3(0.10, 3.02, 0.10), "timber_warm", true)
+		citadel._add_box(st, Vector3(0.0, 2.64 - 0.035, 1.05), Vector3(4.0, 0.07, 0.07), "timber_warm", false)
+		citadel._add_box(st, Vector3(0.0, 3.02 - 0.035, -0.95), Vector3(4.0, 0.07, 0.07), "timber_warm", false)
 		for ax: float in [-1.1, -0.35, 0.35, 1.1]:
 			interiors._box(st, Vector3(ax, 0.94, 0.0), Vector3(0.36, 0.08, 0.28), "palm_paper")
 	else:

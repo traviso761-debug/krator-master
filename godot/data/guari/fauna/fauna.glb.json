@@ -1,0 +1,352 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "fauna",
+  "category": "fauna",
+  "waterline": false,
+  "texDirs": [
+    "kits/fauna/tex"
+  ],
+  "glbFile": "fauna.glb",
+  "bytes": 2576884,
+  "protoCount": 6,
+  "totalTris": 18444,
+  "prototypes": {
+    "flamingo#0": {
+      "node": "flamingo__v0",
+      "key": "flamingo",
+      "v": 0,
+      "variantName": "adult",
+      "w": 0.307,
+      "d": 0.757,
+      "h": 1.444,
+      "airH": 1.444,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.154,
+        0.003,
+        -0.383,
+        0.154,
+        1.444,
+        0.375
+      ],
+      "tris": 4188,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2264,
+          "fam": "feather",
+          "lib": "feather.plumage",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 240,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 336,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 816,
+          "fam": "flight",
+          "lib": "feather.flight",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 532,
+          "fam": "scale",
+          "lib": "organic.scale",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "mountain-condor#0": {
+      "node": "mountain-condor__v0",
+      "key": "mountain-condor",
+      "v": 0,
+      "variantName": "black, white ruff",
+      "w": 0.394,
+      "d": 1.826,
+      "h": 0.646,
+      "airH": 0.646,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.197,
+        0.002,
+        -0.998,
+        0.197,
+        0.646,
+        0.828
+      ],
+      "tris": 2720,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 1176,
+          "fam": "feather",
+          "lib": "feather.plumage",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 1,
+          "tris": 128,
+          "fam": "horn",
+          "lib": "bone.horn",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 192,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 960,
+          "fam": "flight",
+          "lib": "feather.flight",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 264,
+          "fam": "scale",
+          "lib": "organic.scale",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "cushion-llama#0": {
+      "node": "cushion-llama__v0",
+      "key": "cushion-llama",
+      "v": 0,
+      "variantName": "fawn",
+      "w": 0.411,
+      "d": 2.239,
+      "h": 2.007,
+      "airH": 2.002,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.205,
+        -0.005,
+        -0.83,
+        0.205,
+        2.002,
+        1.409
+      ],
+      "tris": 2960,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2800,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 160,
+          "fam": "shag",
+          "lib": "fur.sloth",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "plateau-viscacha#0": {
+      "node": "plateau-viscacha__v0",
+      "key": "plateau-viscacha",
+      "v": 0,
+      "variantName": "grey",
+      "w": 0.2,
+      "d": 0.986,
+      "h": 0.615,
+      "airH": 0.61,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.096,
+        -0.005,
+        -0.555,
+        0.096,
+        0.61,
+        0.431
+      ],
+      "tris": 2768,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2608,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 160,
+          "fam": "shag",
+          "lib": "fur.sloth",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "thin-air-puma#0": {
+      "node": "thin-air-puma__v0",
+      "key": "thin-air-puma",
+      "v": 0,
+      "variantName": "dun",
+      "w": 0.434,
+      "d": 2.617,
+      "h": 1.029,
+      "airH": 1.024,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.217,
+        -0.005,
+        -1.53,
+        0.217,
+        1.024,
+        1.087
+      ],
+      "tris": 2848,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2848,
+          "fam": "coat",
+          "lib": "fur.bat",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "alpaca#0": {
+      "node": "alpaca__v0",
+      "key": "alpaca",
+      "v": 0,
+      "variantName": "white",
+      "w": 0.411,
+      "d": 1.798,
+      "h": 1.599,
+      "airH": 1.594,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.205,
+        -0.005,
+        -0.655,
+        0.205,
+        1.594,
+        1.143
+      ],
+      "tris": 2960,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2960,
+          "fam": "shag",
+          "lib": "fur.sloth",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    }
+  }
+}

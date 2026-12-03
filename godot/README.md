@@ -81,6 +81,8 @@ godot --headless --path godot --script res://tests/export/longsong_test.gd   # t
 godot --headless --path godot --script res://tests/export/oidong_world_test.gd   # M7: the world-oidong-highrift case streamed along its road (krator/world_stream.gd), its places at 1:1, its roads joined, the valley's books after a week
 godot --headless --path godot --script res://tests/export/oidong_walk_test.gd    # M8: a walker driven along the road on the stream's collision, onto Strongbow's plateau (each check with a negative)
 godot --headless --path godot --script res://tests/export/oidong_traffic_test.gd # M9: the valley's road traffic replayed from its week on the region's roads (each check with a negative)
+godot --headless --path godot --script res://tests/oidong_test.gd                 # the Godot-native Oidong Valley (oidong.tscn): each station's ground, walls, water, plants and shrines, the Cataract, the High Rift's steppe (each plant check with a negative)
+godot --path godot res://oidong.tscn                                              # the Oidong Valley, Godot-native: -- --at=longsong|cataract|mirror, --snow=, --weather=live, --shot-pois=<dir>
 godot --headless --path godot --script res://tests/export/conversion_audit_test.gd # 7-category 3D Web->Godot scene audit across standalone & streamed cases (each category with a negative)
 python3 tools/check_godot_exports.py                                               # static export & LFS hygiene gate across all godot/data/world-* cases
 godot --path godot res://walk.tscn                                                # M8: walk the one world (WASD, Shift, Q/E, R rides the road); -- --at=strongbow
@@ -275,6 +277,19 @@ library surface is a shader, so since 2026-11-23 the library has its own, by sur
 | `coursing` | `lib/coursing` | none yet: the TEX kind `coursing` (`core/materials/PLAN.md`, "From spiderbench") waits for its pilot, Voth's canton walls (the Voth branch's) | `coursing` {courseH, blockW, slide, joint, tone, seed} | none yet |
 | `water` | `lib/water` | `core/water/50-core-water-draw.js` `WATER.glsl` and `WATER.draw` | core/export's `water` section | `water` |
 | `anim` | `lib/anim` | `core/biome/35-core-anim.js` `BIO.animHook`: fauna on a path (orbit, flit), walkers' legs, flapping wings, billboard motes | `options`; per instance `aP0.w` (COLOR.a) and `aP1` (INSTANCE_CUSTOM) | `anim`, `anim_add` |
+| `atmos-cloudshade` | `lib/atmos-cloudshade` (the generated `atmos_cloudshade`) | the KHOOK layer `atmos-cloudshade-<porosity>`: `ATMOS.cloudShade` (`core/atmos/host/89-atmos-h-skyhost.js`), on the biome core's lit materials since V8 | `hookLayers` (the porosity) | `terrain`, `grass_sward`; owed: foliage, bark, library, the rain's darkening |
+| `atmos-heightfog` | `lib/atmos-heightfog` (empty by design) | the KHOOK layer `atmos-heightfog`: `ATMOS.heightFog` (`core/atmos/host/89-atmos-j-heightfog.js`) | none | the Environment's fog and `KAir`'s mist, no per-material code; owed: the page's settings by number |
+| `khorizon` | `lib/khorizon` | the KHOOK layer `khorizon`: `KHORIZON.shade` (`core/terrain/host/45-core-horizon-shade.js`) | none | `terrain`, `grass_sward`; owed: foliage, bark, library |
+| `lodfade` | `lib/lodfade` (empty by design: `lib/lod`'s `klod` draws it) | the KHOOK layer `lodfade`: `BIO.lodFade` (`core/biome/20-core-kit.js`) | the item's `lod` | `foliage`, `bark`, `visibility_range_fade_mode`; owed: the library surface |
+| `ground-ao` | `lib/ground-ao` (the term, unused) | `BIO._groundHook` (`core/biome/30-core-foliage.js`, M4), named by its mark `userData.grHook` | per instance `aGrY` (not exported yet) | none yet (a documented no-op) |
+
+Since 2026-11-24 `core/biome/42-core-export.js` names a material's KHOOK layers (`core/shader/06-core-khook.js`) instead of
+calling every hooked material `unnamed`: the record's `hook` is its biome kind, then the biome core's own page-slot hooks
+by their marks (`ground-ao`, `bio-fade`), then each layer less its parameter, `+`-joined; `hookLayers` keeps the layers'
+whole names. Only a hook in the page's own slot that nothing names is still `unnamed` (and `bio-fade` has no entry
+here: no page sets `BIO.FADE`, so an export carrying it is reported unknown until one does). An alpha-to-coverage leaf card
+(B4) carries `alphaToCoverage` and its cut-off `alphaCut` beside the page's 0.02 `alphaTest`; `KratorBiome.leaf_cut`
+gives `foliage.gdshader` the cut-off as its scissor (with `ALPHA_ANTIALIASING_EDGE`, Godot's alpha-to-coverage).
 
 What it proves: `tests/shaders/library_test.gd` (the table, the resolution, the sedesert case's ground and pond),
 `tests/water/water_test.gd` (KWater equals WATER to 1e-14 m), `tests/shaders/library_gpu_check.gd` (every include
@@ -391,6 +406,15 @@ python3 tools/harness.py export settlements/iziz/dist/iziz.html --out godot/data
 `colour` (linear, multiplies the map), `has_albedo`, `flip_v` (the texture's flipY), `emission`, `unlit` (a MeshBasicMaterial)
 and `world_uv_offset` (false: vWorldUV has no per-instance start; Girder's applyWorldUV has one). Their defaults leave the
 Girder pack's surfaces as they were.
+
+The crater drylands' fire (`krator/fire/BURN-CYCLE.md`): a 480 m tile round the page's preset wildfire, with the fire
+record (its front and the burn history's ages and burnability over the tile) added by an inject; `res://crater_fire.tscn`
+runs it (KFireFX on KFIRE's twin, the bloom after it, a camp of tents that burns down), `tests/fire/crater_fire_test.gd`
+checks it headless:
+
+```
+python3 tools/harness.py export biomes/crater-drylands/dist/crater-drylands.html --out godot/data/world-crater-drylands --box=-20,1280,460,1760 --inject godot/tools/craterdry_fire_export.js
+```
 
 Verge and Dhelv write their own data through their verify (their pages expose `_api.exportParts()`):
 

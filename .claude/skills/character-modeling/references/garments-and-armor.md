@@ -26,6 +26,9 @@ Run an **RGB Layer-Segmentation Audit** (distinct solid RGB per skin/under-layer
    - Digitigrade peoples (`mod_legs_*`) strip `legged=True` pants at runtime -> use `legged=False` (`hides <= 40`, `"fits_beast": True`) open-seat kilts clearing sacral tails.
    - Beast headpieces set `fits_beast=True, covers_face=False, covers_hair=True`; filter `|x| < 0.25` on `mod_head_frog.glb` (hand webs!) and keep `open_torso=True` on `lizardmen` torsos to preserve neck crests and on furred vests to preserve pelt shells.
    - In `peoples.json`, positive crowd shares MUST sum to **`1.000000`** with all `0.0`-share bosses/PCs placed **strictly last** (`10-rig.js` fallthrough bug), and `hair` hex arrays must never be empty (`[]`).
+8. **Un-Mirrored UV Text Stencils & `skin_detail` Body-Paint Masks**:
+   - Parametric torso/sleeve tubes whose `u` wraps clockwise mirror glyph/letter stencils horizontally when viewed from the front (`GEOMECH.` trap); sample outward stencils at `1.0 - u` and verify legibility in Vulkan Forward+ screenshots.
+   - Author cultural body paint/tattoos (`Painted Men` woad/ochre, `Beast Riders`, ritual ash) as `skin_detail` shader masks on the body skin material rather than tight concentric mesh shells, and register new extraplanar presets (`ls_001..`) with bounds-safe preset mapping in `kchar_extraplanar.gd`.
 
 ## 3. Sculpted 3D Armor, Spherical Helmets & Livery Harmony (`plate_forge.py`)
 1. **Watertight Forged Thickness & Metallic PBR**: Never leave armor plates as paper-thin 1-sided cloth sheets. Solidify open curved plates via `solidify_plate_grid(..., thick=0.0042, rim_lip=0.0018)` with explicit `fabric='metal.steel' | 'metal.bronze' | 'metal.gold' | 'metal.brass'`. Bridge female cuirasses smoothly across the sternum cleavage valley (no "spandex boob-plate" cave-in), keep `cuirass` single-wall above `WAIST - 0.048`, and mount `forged_tassets` / `hinged_tassets` on `slot='legs'` (`UpLeg`-weighted).

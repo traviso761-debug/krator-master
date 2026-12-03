@@ -241,6 +241,13 @@ func raw_height_at(x: float, z: float) -> float:
 			mesa_y = lerpf(mesa_y, minf(mesa_y, e_cap_y), tb_ex * tb_ez)
 		h = maxf(h, mesa_y)
 
+	# Ground-Level East Forecourt Print Shop Apron (`x = +10.2..+32.2, z = +69.6..+85.5 -> y = 4.52 m`), keeping `z < 69.5` cliff rock behind intact!
+	var ep_wx: float = smoothstep(9.8, 11.4, x) * (1.0 - smoothstep(31.0, 32.8, x))
+	var ep_wz: float = smoothstep(69.2, 70.4, z) * (1.0 - smoothstep(82.8, 86.5, z))
+	var ep_w: float = ep_wx * ep_wz
+	if ep_w > 0.001:
+		h = lerpf(h, 4.52, ep_w)
+
 	# Expanded Fully-Walled Town Bench (`Karavan-Peṭ`, `x = -108..+108, z = +168..+336`, level at `y = +2.8 m`)
 	var tw_dx: float = absf(x) / 120.0
 	var tw_dz: float = absf(z - 252.0) / 94.0
@@ -403,6 +410,10 @@ static func road_mask_at(x: float, z: float) -> float:
 		m = maxf(m, 1.0 - smoothstep(9.0, 12.5, d_lib_c))
 		var d_sanc_c: float = Vector2(x - 25.5, z + 22.5).length()
 		m = maxf(m, 1.0 - smoothstep(9.0, 12.5, d_sanc_c))
+		# North Chief Astronomer's Office Forecourt & Threshold (`z = -50.8..-30.5 m, |x| < 8.8 m`)
+		if z > -51.4 and z < -30.0 and absf(x) < 10.0:
+			var d_off: float = maxf(absf(x) - 8.5, maxf(-50.4 - z, z - -30.5))
+			m = maxf(m, 1.0 - smoothstep(0.0, 1.8, maxf(0.0, d_off)))
 	# Main North-South Processional, Bazaar & Royal Jimjam Pass Highway (`z = 52..536 m`!)
 	if z > 52.0 and z < 536.0:
 		var road_x: float = highway_center_x(z)
@@ -440,6 +451,9 @@ static func road_mask_at(x: float, z: float) -> float:
 	if z > 76.0 and z < 101.5 and x > -33.0 and x < 2.0:
 		var d_apron: float = maxf(maxf(-31.5 - x, x - 0.5), maxf(77.5 - z, z - 99.8))
 		m = maxf(m, (1.0 - smoothstep(0.0, 2.4, maxf(0.0, d_apron))) * 0.95)
+	if z > 76.0 and z < 101.5 and x > 4.0 and x < 32.8:
+		var d_eapron: float = maxf(maxf(5.0 - x, x - 31.8), maxf(77.5 - z, z - 99.8))
+		m = maxf(m, (1.0 - smoothstep(0.0, 2.4, maxf(0.0, d_eapron))) * 0.95)
 	if z > 136.0 and z < 176.0 and absf(x + 72.0) < 6.4:
 		m = maxf(m, (1.0 - smoothstep(3.8, 6.2, absf(x + 72.0))) * 0.88)
 	if x > -146.0 and x < -70.0 and absf(z - 156.0) < 5.2:
@@ -456,6 +470,9 @@ static func is_mesa_basement_portal_quad(cx_m: float, cz_m: float) -> bool:
 		return true
 	# 2. Upper Mesa Cloister Basement Stairwell (`x = +24..+28 m, z = +20..+40 m`, descending from `y = +28.02 m` to `+16.52 m`)
 	if cx_m > 24.0 and cx_m < 28.0 and cz_m > 20.0 and cz_m < 40.0:
+		return true
+	# 3. Ground-Level East Forecourt Print Shop Interior Cutout (`x = +11.6..+30.8 m, z = +70.2..+82.2 m`)
+	if cx_m > 11.6 and cx_m < 30.8 and cz_m > 70.2 and cz_m < 82.2:
 		return true
 	return false
 
@@ -1138,6 +1155,8 @@ class SkywatchGrassSampler extends RefCounted:
 				return true
 			if Vector2(wx - 30.5, wz + 26.5).length() < 11.8: # Ceremonial Sanctuary
 				return true
+			if absf(wx) < 9.4 and wz > -51.0 and wz < -31.0: # Chief Astronomer's Office & forecourt
+				return true
 			if wx > 22.5 and wx < 29.5 and wz > 18.5 and wz < 42.0: # East Mesa Stairwell
 				return true
 			if absf(wx + 8.9) < 3.2 and wz > 46.5 and wz < 52.0: # West Hillside Stairhead
@@ -1420,6 +1439,8 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 			if Vector2(fx + 29.5, fz + 27.5).length() < 12.8 or Vector2(fx - 30.5, fz + 26.5).length() < 12.4:
 				continue
 			if fx > 22.0 and fx < 30.0 and fz > 18.0 and fz < 42.5:
+				continue
+			if absf(fx) < 9.6 and fz > -51.2 and fz < -31.0: # Chief Astronomer's Office & forecourt
 				continue
 		else:
 			if fy < -28.0 or fy > 8.5:

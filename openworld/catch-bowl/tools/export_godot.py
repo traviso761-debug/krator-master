@@ -219,26 +219,50 @@ def _network_and_sim(E, whas, box, step):
     # 5. Live caravan rounds (`CATCH_TUNE` + `BOWL_TUNE` + `STALKER_TUNE` patrols) for moving markers in catch_bowl.gd
     caravans = [
         dict(id='caravan.getmastarz', name='House Getmastarz (Godsgate -> Stair -> Twins)', faction='getmastarz',
+             spawner_preset='two_horns_sinter_convoy',
              color='#d9822b', speed_km_day=30.0, trains=3, guard=6, kit=[],
              px=[[1016, 1058], [970, 1186], [1027, 1258], [1058, 1367], [1090, 1387], [1106, 1442], [1083, 1474], [1056, 1462], [1016, 1479], [996, 1504]]),
         dict(id='caravan.goldanda', name='House Goldanda (Mantis -> Godsgate -> Stair)', faction='goldanda',
+             spawner_preset='two_horns_tube_pack',
              color='#e6b830', speed_km_day=30.0, trains=2, guard=7, kit=[],
              px=[[1113, 1164], [970, 1186], [1027, 1258], [1058, 1367], [1106, 1442], [1088, 1455], [1038, 1452]]),
         dict(id='caravan.train_jabal', name='The Train of Jabal (Jabal -> Solta -> Salt al-Ban -> Stair)', faction='train',
+             spawner_preset='dasri_salt_train',
              color='#e8dcc4', speed_km_day=28.0, trains=4, guard=6, kit=[],
              px=[[1225, 1149], [1169, 1150], [1113, 1164], [1080, 1428], [1090, 1387], [1106, 1442]]),
         dict(id='caravan.geomancers', name='Geomancer Drilling Train (armed with explosives)', faction='geomancer',
+             spawner_preset='geomancer_oil_tanker',
              color='#48b8d0', speed_km_day=28.0, trains=2, guard=6, kit=['explosives'],
              px=[[1263, 1089], [1113, 1164], [1106, 1442], [1083, 1474], [1056, 1462]]),
         dict(id='caravan.rangers.west', name='Ranger HQ West Supply Convoy', faction='yunicrown',
+             spawner_preset='yuni_high_wagon',
              color='#5ec476', speed_km_day=24.0, trains=3, guard=9, kit=['arms', 'explosives'],
              px=next((r['px'] for r in gate_routes if r['id'] == 'gate.west'), [[1420, 1242], [1263, 1089]])),
         dict(id='caravan.rangers.ne', name='Ranger HQ North-East Patrol', faction='yunicrown',
+             spawner_preset='yuni_high_wagon',
              color='#5ec476', speed_km_day=24.0, trains=2, guard=8, kit=['arms'],
              px=next((r['px'] for r in gate_routes if r['id'] == 'gate.northeast'), [[1420, 1242], [1520, 1140]])),
         dict(id='caravan.rangers.se', name='Ranger HQ South-East Patrol', faction='yunicrown',
+             spawner_preset='yuni_high_wagon',
              color='#5ec476', speed_km_day=24.0, trains=2, guard=8, kit=['arms'],
              px=next((r['px'] for r in gate_routes if r['id'] == 'gate.southeast'), [[1420, 1242], [1530, 1350]])),
+    ]
+    corridor_caravans = [
+        dict(id='caravan.xanadu_silk_tea_train', preset='xanadu_silk_tea_train',
+             name='Xanadu Silk & Brick-Tea Train (Godsgate -> Stair -> Sinter-Gate)', faction='xanadu',
+             spawner_preset='xanadu_silk_tea_train',
+             color='#c83228', speed_km_day=26.0, trains=3, guard=8, kit=['silk', 'tea'],
+             px=[[970, 1186], [1027, 1258], [1058, 1367], [1090, 1387], [1106, 1442], [1083, 1474], [1056, 1462], [1016, 1479], [996, 1504]]),
+        dict(id='caravan.two_horns_tube_pack', preset='two_horns_tube_pack',
+             name='Two-Horns Dark-Tube Basalt-Mule Pack (Route A Lava Tubes -> Stair)', faction='horns',
+             spawner_preset='two_horns_tube_pack',
+             color='#9aa4b2', speed_km_day=29.0, trains=2, guard=6, kit=['porcelain', 'opal'],
+             px=[[938, 1496], [952, 1489], [966, 1479], [978, 1468], [994, 1467], [1014, 1464], [1038, 1452], [1088, 1455], [1106, 1442]]),
+        dict(id='caravan.two_horns_sinter_convoy', preset='two_horns_sinter_convoy',
+             name='Two-Horns Steaming-Stone Sinter Convoy (Route B Oases -> Stair)', faction='horns',
+             spawner_preset='two_horns_sinter_convoy',
+             color='#e0b422', speed_km_day=25.0, trains=3, guard=6, kit=['sulfur', 'water'],
+             px=[[996, 1504], [1005, 1489], [1016, 1479], [1031, 1473], [1056, 1462], [1083, 1474], [1106, 1442]]),
     ]
 
     # 6. Outlaw brotherhood camps (`BF-05`, `BF-06`, `BF-07` — visible on outlaw/bounty map) vs silent Stalker hunting grounds
@@ -287,7 +311,7 @@ def _network_and_sim(E, whas, box, step):
             'yuni.shepherds_gate', 'yuni.river_gate', 'yuni.potters_gate', 'locus.causeway_gate', 'verge.lower_gate'
         ],
     )
-    return routes, all_stops, bothies, caravans, outlaws, stalker_envelopes, hazard_rules, ranger_bounties
+    return routes, all_stops, bothies, caravans, corridor_caravans, outlaws, stalker_envelopes, hazard_rules, ranger_bounties
 
 
 def main():
@@ -412,7 +436,7 @@ def main():
                           x=(px - ORIGIN_PX[0]) * M_PER_PX, z=(py - ORIGIN_PX[1]) * M_PER_PX,
                           m=round(float(E[int(py), int(px)]), 1), reach_km=row.get('reach_km')))
     sites.sort(key=lambda s: s['id'])
-    routes, stops, bothies, caravans, outlaws, stalker_env, hazard_rules, ranger_bounties = _network_and_sim(E, whas, box, step)
+    routes, stops, bothies, caravans, corridor_caravans, outlaws, stalker_env, hazard_rules, ranger_bounties = _network_and_sim(E, whas, box, step)
     meta = dict(
         region=REGION, note='the scale model at %g km a pixel, NOT the 1:1 cut: see this file\'s own tool' % (KM_PER_PX * step),
         box_px=list(box), step=step, m_per_sample=M_PER_PX * step, origin_px=ORIGIN_PX,
@@ -424,7 +448,7 @@ def main():
         inside_pct=round(100.0 * float(msub.mean()), 1),
         origin_offset_m=[(x0 - ORIGIN_PX[0]) * M_PER_PX, (y0 - ORIGIN_PX[1]) * M_PER_PX],
         polygons=[dict(id=i, name=n) for i, n in POLYGONS], sites=sites, weather=WEATHER,
-        routes=routes, stops=stops, bothies=bothies, caravans=caravans, outlaws=outlaws,
+        routes=routes, stops=stops, bothies=bothies, caravans=caravans, corridor_caravans=corridor_caravans, outlaws=outlaws,
         stalker_envelopes=stalker_env, hazard_rules=hazard_rules, ranger_bounties=ranger_bounties,
         temp_offset_c=-90, rain_per_byte=4000.0 / 255.0)
     with open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8', newline='\n') as f:

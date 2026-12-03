@@ -122,6 +122,8 @@ function buildGround(){
   SHARE_GLSL=parts.join('\n');window._groundShared=out;}
  KGROUND.hook(MAT,Object.assign({layers:GLY_LIVE,key:'twins-ground'},RELIEF?{relief:{bump:.075,cavity:.8,mesh:1,strata:.45,
   strataW:'smoothstep(0.30,0.58,1.0-clamp(normalize(vGWN).y,0.0,1.0))'}}:{}));
+ MAT.uniforms={uDetail:{value:hostGroundLib('groundDetail',DET)},uRockFace:{value:hostGroundLib('rockFace',DET)}};
+ GLY_LIVE.forEach((L,i)=>{if(L&&L.map)MAT.uniforms['uKG'+i]={value:L.map};});
  window._groundLayers={kept:GLY_LIVE.map(L=>L.name||L.slot||'?'),dropped:GLY.filter(L=>L&&GLY_LIVE.indexOf(L)<0).map(L=>L.name||L.slot||'?')};
  if(RELIEF)GROUND_MESHES.forEach(g=>KGROUND.cavityMesh(g,{rings:[3,18],depth:[.5,4]}));
  // ---- the apron: a vertical skirt 160 m deep round the map's edge, in the paint's edge colour

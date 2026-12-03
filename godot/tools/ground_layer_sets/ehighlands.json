@@ -1,0 +1,29 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "The eastern highlands plateau's ground-layer set (biomes/ehighlands/PLAN-PLATEAU.md section 7, G1): the Guari's terraced valley heads and the open puna round them, and the Hill Talei's upland. Read by Esper's ground module (godot/esper/es_ground.gd) through ground.json's `layers` (dir and slots), so the four names below are its four shader slots: base, sand (the gentle ground's patches), rock, scree.",
+ "set": "ehighlands",
+ "style": {
+  "overlay": "ehighlands",
+  "worldStyle": "puna",
+  "palette": "ehighlands",
+  "where": "godot/guari.gd (G1); the other plateau scenes as they come"
+ },
+ "regions": ["godot/data/ehighlands"],
+ "out": "godot/data/ground_layers/ehighlands/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "puna", "library": "ground.puna", "tile_m": 2.2,
+   "ground": "the open puna: brown volcanic soil and pumice grit between the ichu's tussock bases",
+   "note": "the same set the HTML kit lays under its tussocks (biomes/ehighlands/materials.json ground.puna)"},
+  {"index": 1, "role": "gentle", "name": "turf", "library": "ground.turf.native", "tile_m": 1.75,
+   "ground": "the short grazed turf of the gentle ground: the valley heads, the terraces' risers, the llama pasture",
+   "note": "the shader's sand slot: it settles on gentle ground in patches (COLOR.g and its macro field)"},
+  {"index": 2, "role": "rock", "name": "ignimbrite", "library": "rock.tuff", "tile_m": 4.0,
+   "ground": "the plateau's scarps: welded tuff, the ignimbrite sheets the Lesser Throne laid",
+   "note": "tiled large, a scarp seen from a kilometre"},
+  {"index": 3, "role": "scree", "name": "scree", "library": "ground.gravel019", "tile_m": 1.4,
+   "ground": "the talus under the scarps and the steep ground too loose for turf",
+   "note": "the catch-bowl set's scree, reused (the same talus)"}
+ ]
+}

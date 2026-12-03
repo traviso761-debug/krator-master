@@ -1,0 +1,249 @@
+{
+ "biomes": {
+  "catch": {
+   "aridity": 0.78125,
+   "pressure": 1.0,
+   "warmth": 0.35
+  },
+  "cut": {
+   "aridity": 0.40625,
+   "pressure": 1.6,
+   "warmth": 0.75
+  },
+  "dambasins": {
+   "aridity": 0.45833333333333337,
+   "pressure": 1.6,
+   "warmth": 0.6333333333333333
+  },
+  "ehighlands": {
+   "aridity": 0.4375,
+   "pressure": 0.6,
+   "warmth": 0.1
+  },
+  "farside": {
+   "aridity": 0.15000000000000002,
+   "pressure": 1.0,
+   "warmth": 0.5599999999999999
+  },
+  "firebliss": {
+   "aridity": 0.33333333333333337,
+   "pressure": 1.0,
+   "warmth": 0.33333333333333337
+  },
+  "geyser": {
+   "aridity": 0.125,
+   "pressure": 1.6,
+   "warmth": 0.85
+  },
+  "godshearth": {
+   "aridity": 0.5416666666666667,
+   "pressure": 1.0,
+   "warmth": 0.3
+  },
+  "greenstep": {
+   "aridity": 0.20833333333333337,
+   "pressure": 1.0,
+   "warmth": 0.4666666666666667
+  },
+  "guilin": {
+   "aridity": 0.375,
+   "pressure": 1.0,
+   "warmth": 0.5333333333333333
+  },
+  "hyperjungle": {
+   "aridity": 0.375,
+   "pressure": 1.6,
+   "warmth": 0.8
+  },
+  "korona": {
+   "aridity": 0.125,
+   "pressure": 1.0,
+   "warmth": 0.5333333333333333
+  },
+  "labyrinth": {
+   "aridity": 0.625,
+   "pressure": 1.0,
+   "warmth": 0.15
+  },
+  "neouterwall": {
+   "aridity": 0.40625,
+   "pressure": 1.0,
+   "warmth": 0.15
+  },
+  "nsemiarid": {
+   "aridity": 0.53125,
+   "pressure": 1.6,
+   "warmth": 0.525
+  },
+  "oidong": {
+   "aridity": 0.34375,
+   "pressure": 1.0,
+   "warmth": 0.25
+  },
+  "opalvalley": {
+   "aridity": 0.375,
+   "pressure": 1.0,
+   "warmth": 0.4333333333333333
+  },
+  "outlands": {
+   "aridity": 0.5625,
+   "pressure": 1.0,
+   "warmth": 0.275
+  },
+  "spiderlake": {
+   "aridity": 0.29166666666666663,
+   "pressure": 1.0,
+   "warmth": 0.36666666666666664
+  },
+  "swhighlands": {
+   "aridity": 0.21875,
+   "pressure": 1.0,
+   "warmth": 0.3
+  }
+ },
+ "format": "krator-wxcells",
+ "from": "godot/tools/export_wxcells.py",
+ "note": "PRESETS.wxcells (as core/atmos/wx/golden-cells.json carries it) and kits/crops biomes as weather axes",
+ "preset": {
+  "core": 0.35,
+  "elong": [
+   1,
+   2.2
+  ],
+  "fade": 0.3,
+  "grow": 0.18,
+  "jitter": 1.2,
+  "kinds": {
+   "ash": {
+    "ash": 1,
+    "cover": 0.5,
+    "dark": 0.6,
+    "dust": 0,
+    "fog": 0.4,
+    "r": [
+     1800,
+     4500
+    ],
+    "rain": 0,
+    "snow": 0,
+    "strike": 0.03,
+    "wind": 1
+   },
+   "dust": {
+    "ash": 0,
+    "cover": 0.08,
+    "dark": 0,
+    "dust": 1,
+    "fog": 0.4,
+    "r": [
+     2000,
+     5500
+    ],
+    "rain": 0,
+    "snow": 0,
+    "strike": 0,
+    "wind": 1.2
+   },
+   "fog": {
+    "ash": 0,
+    "cover": 0.2,
+    "dark": 0,
+    "dust": 0,
+    "fog": 1,
+    "r": [
+     2500,
+     6000
+    ],
+    "rain": 0,
+    "snow": 0,
+    "strike": 0,
+    "wind": 0
+   },
+   "rain": {
+    "ash": 0,
+    "cover": 0.6,
+    "dark": 0.35,
+    "dust": 0,
+    "fog": 0,
+    "r": [
+     1800,
+     4200
+    ],
+    "rain": 0.75,
+    "snow": 0,
+    "strike": 0,
+    "wind": 0.5
+   },
+   "snow": {
+    "ash": 0,
+    "cover": 0.7,
+    "dark": 0.25,
+    "dust": 0,
+    "fog": 0.3,
+    "r": [
+     2200,
+     5000
+    ],
+    "rain": 0,
+    "snow": 1,
+    "strike": 0,
+    "wind": 0.4
+   },
+   "storm": {
+    "ash": 0,
+    "cover": 0.95,
+    "dark": 0.9,
+    "dust": 0,
+    "fog": 0.3,
+    "r": [
+     1300,
+     3000
+    ],
+    "rain": 1,
+    "snow": 0,
+    "strike": 0.09,
+    "wind": 1.4
+   }
+  },
+  "lag": [
+   [
+    120,
+    0.85
+   ],
+   [
+    480,
+    0.6
+   ],
+   [
+    1200,
+    0.3
+   ]
+  ],
+  "life": [
+   0.55,
+   0.9
+  ],
+  "map": {
+   "every": 1,
+   "n": 64,
+   "span": 48000
+  },
+  "period": [
+   1500,
+   3200
+  ],
+  "shafts": {
+   "far": 30000,
+   "max": 6,
+   "near": 600
+  },
+  "slots": 6,
+  "speed": 9,
+  "strikeBin": 4,
+  "tile": 12000
+ },
+ "wind_base": [
+  0.8,
+  0.35
+ ]
+}

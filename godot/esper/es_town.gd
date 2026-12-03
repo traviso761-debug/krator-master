@@ -30,6 +30,9 @@ var repo_root := ""
 ## the site's data (Solta's works run on this module: settlements/solta/PLAN.md section 3); Esper's by default
 var data_dir := DATA
 var laid_file := "esper-laid.json"
+var default_kit := "dasri"
+var preload_camel_protos := true
+var kit_order := ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"]
 var laid: Dictionary = {}
 var ground: RefCounted = null
 var city: KratorMultikitCity = null
@@ -228,26 +231,36 @@ func build_buildings(town_root: Node3D) -> void:
 	KratorDetail.apply({"detail": 0.55, "tangents": true})
 	# Esper's own subset packs (settlements/esper/PLAN.md section 3: kit_pack.py --export-glb ... --only <its keys>), the full packs
 	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
-	var kdir := data_dir + "kits" if FileAccess.file_exists(data_dir + "kits/dasri.glb") else "res://data/kits"
-	city = KratorMultikitCity.new(kdir, "dasri")
+	var kdir := data_dir + "kits" if (FileAccess.file_exists(data_dir + "kits/" + default_kit + ".glb") or FileAccess.file_exists(data_dir + "kits/dasri.glb")) else "res://data/kits"
+	city = KratorMultikitCity.new(kdir, default_kit)
 	stats["kit_dir"] = kdir
 	var lots := _plan_lots()
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
-		city.only_protos[str(Lq.get("kit", "dasri")) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
-	city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
-	city.only_protos["desert-nomads:camel-riding#0"] = true # the raiders' mounts
+		city.only_protos[str(Lq.get("kit", default_kit)) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
+	if preload_camel_protos:
+		city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
+		city.only_protos["desert-nomads:camel-riding#0"] = true # the raiders' mounts
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
 		if L.has("damage"):
 			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
 	var tk := Time.get_ticks_msec()
-	# the kits the lots name (Esper's four; Solta's Dasri alone; Mantis's three with Yuni's), and the nomads' for the camels
-	var kits_used := {"desert-nomads": true}
+	# the kits the lots name (Esper's four; Solta's Dasri alone; Mantis's three with Yuni's; Erehwon's Xanadu/Citadel)
+	var kits_used := {"desert-nomads": true} if preload_camel_protos else {}
 	for L_v: Variant in lots:
-		kits_used[str((L_v as Dictionary).get("kit", "dasri"))] = true
-	for kid in ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"].filter(func(k: String) -> bool: return kits_used.has(k)):
+		kits_used[str((L_v as Dictionary).get("kit", default_kit))] = true
+	var ordered_kits: Array = kit_order.filter(func(k: String) -> bool: return kits_used.has(k))
+	var extra_kits: Array = []
+	for k_v: Variant in kits_used.keys():
+		var ks := str(k_v)
+		if not ordered_kits.has(ks):
+			extra_kits.append(ks)
+	extra_kits.sort()
+	ordered_kits.append_array(extra_kits)
+	for kid_v: Variant in ordered_kits:
+		var kid := str(kid_v)
 		var t0 := Time.get_ticks_msec()
 		city.ensure_kit(kid)
 		stats["ms_kit_" + kid] = Time.get_ticks_msec() - t0

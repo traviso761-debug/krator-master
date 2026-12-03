@@ -11,7 +11,7 @@ const KIT={id:'tents',title:'Tents Kit',pack:'tents',culture:'generic',faction:'
  ground:0x9c8a66,groundProc:0xa8946e,fog:0xd6c8aa,furnDetail:.6};
 /* the pennants: one MAT key per dress that flies one ('emb_<dress>'), its canvas map drawn by 88-tn-emblem.js from the dress's
    field and ink and its culture's symbol (core/sockets/38-symbols.js SYMBOLS). A dress not listed here flies no pennant. */
-const TN_EMBLEMS=['scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs'];
+const TN_EMBLEMS=['scyvoi','desert','ash','beast-rider','iziz','republican','xanadu','xanadu-caravan','two-horns','dasri','islander','postapoc','eternian','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 /* the library families: MAT key -> pack family (materials.json). A key missing from the pack, or ?mat=proc, draws flat. */
 const SV_LIB={felt:'felt',canvas:'canvas',armyc:'armyc',ripstop:'ripstop',goat:'goat',hide:'hide',ashc:'ashc',brownc:'brownc',silk:'silk',tarp:'tarp',stripe:'stripe',mat:'mat',brocade:'brocade',
  patApp:'patApp',patSadu:'patSadu',patFret:'patFret',patBR:'patBR',patXan:'patXan',patTapa:'patTapa',patKilim:'patKilim',patIziz:'patIziz',patEter:'patEter',patFelt:'patFelt',

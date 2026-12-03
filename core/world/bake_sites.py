@@ -243,8 +243,11 @@ def main():
     if '--check' in a:
         old = json.load(open(dst, encoding='utf-8')) if os.path.isfile(dst) else {}
         same = old.get('hash') == P['hash']
+        no_routes = [e for e in P.get('errors', []) if 'no route' in e]
         print(('fresh' if same else 'STALE') + ': baked %s, planned now %s' % (old.get('hash'), P['hash']))
-        sys.exit(0 if same else 1)
+        for e in no_routes:
+            print('  error: ' + e)
+        sys.exit(0 if (same and not no_routes) else 1)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(P, f, ensure_ascii=False, separators=(',', ':'))

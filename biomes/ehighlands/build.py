@@ -90,6 +90,9 @@ if STATION:
     for f in os.listdir(STN_DIR):
         if f.endswith('.js') or f.endswith('.html'): PATH[f]=os.path.join(STN_DIR,f)
     for f in STN.get('core',[]): CORE_BIOME=CORE_BIOME+[f] if f not in CORE_BIOME else CORE_BIOME
+    # more fragments by path (station.json "paths": {"<fragment name>": "<path from the repo root>"}; nhighlands' "core"): station 7's KSTRATA and
+    # KCAVERN (core/terrain), core/ruins, and the tube record it shares with station 3 (shared/45t-host-tube.js, which station 3 names too)
+    for f,p in STN.get('paths',{}).items(): PATH.setdefault(f,os.path.normpath(os.path.join(HERE,'..','..',p)))
 for f in CORE_TERRAIN:
     if f not in PATH: PATH[f]=os.path.join(CORE_T,f)
 for f,h in (('44-core-farfield-draw.js','44-core-farfield-draw.js'),('45-core-horizon-shade.js','45-core-horizon-shade.js')):
@@ -166,10 +169,15 @@ def matlib_pack():
     pj=os.path.join(TEX_DIR,'pack.json')
     if not os.path.isfile(pj): return "/* no tex/pack.json: the kit runs on its procedural textures */\nKMAT.pack('ehigh', {});\n"
     pack=json.load(open(pj,encoding='utf-8'));out=[]
-    # each page carries the families it draws (station.json "packSkip"; the showcase skips the stations' own). The ground's turf, sinter
-    # and puna stay on every page: 84-host-ground.js takes the library ground only with all three
+    # each page carries the families it draws (station.json "packSkip"; the showcase skips the stations' own). The plain mix (?kground=0)
+    # takes the library ground only with turf, sinter and puna (84-host-ground.js GLAYP)
     S2=['laurel','bigfrond','fern','beard','epi','brom','moss','bark4','ground.moss'];S3=['ground.ash','ground.scoria'];S4=['needle','bark5','beech','bark6','ground.needles']
     skip=set(STN.get('packSkip',[])) if STATION else set(S2+S3+S4)
+    # page-packs.json (tools/textures/page_pack.py record-drawn): what this page draws, the rest left out (84 now opens its KGROUND
+    # ground on the station's own layers alone)
+    sys.path.insert(0,os.path.normpath(os.path.join(HERE,'..','..','tools','textures')))
+    import matlib_pack as _mp
+    if hasattr(_mp,'page_exclude'): skip|=set(_mp.page_exclude(HERE,'ehigh'))
     for fam in sorted(f for f in pack['families'] if f not in skip):
         e=pack['families'][fam]
         f={'lib':e['lib'],'scale':e['scale'],'metal':e['metal'],'normalScale':e['normalScale'],'specular':e.get('specular',.5),
@@ -187,13 +195,29 @@ def matlib_pack():
             "KMAT.pack('ehigh', {\n" + ',\n'.join(out) + '\n});\n')
 # named -host- (the FORBID scan skips it: base64 may spell a forbidden word) and numbered 44: the host stage (45) reads it
 VIRTUAL={'44-host-matlib-pack.js':matlib_pack()}
+# THE NEIGHBOURS' KITS, read in place (nhighlands' form): a station names them in station.json ("kin": {"<kit>": [[fragments], "<API>", [pack families]]});
+# each kit's fragments slot after the fields and BIO.init (47) and before this kit (50), in their own registry, closed by a one-line kitEnd, with
+# its own pack of the families named (station 7: the Throne's elfin and veil trees)
+NEIGH={k:tuple(v) for k,v in (STN.get('kin',{}) if STATION else {}).items()}
+if NEIGH:
+    sys.path.insert(0,os.path.normpath(os.path.join(HERE,'..','..','tools','textures')))
+    import matlib_pack as _mlp
+for _i,(_k,(_fs,_api,_keep)) in enumerate(sorted(NEIGH.items())):
+    _d=os.path.normpath(os.path.join(HERE,'..',_k.split('/')[0]));_c='abcdefgh'[_i];_kk=_k.replace('/','-')
+    for _j,_f in enumerate(_fs): PATH['47%s%d-%s'%(_c,_j,os.path.basename(_f))]=os.path.join(_d,_f)
+    VIRTUAL['47%s-%s-open.js'%(_c,_kk)]=chr(10)+"BIO.kit('%s');   // its own registry"%_k.split('/')[0]+chr(10)
+    VIRTUAL['47%s9-%s-end.js'%(_c,_kk)]=chr(10)+"BIO.kit('%s');BIO.kitEnd(%s);   // its registry closed (its own page does it in a later fragment)"%(_k.split('/')[0],_api)+chr(10)
+    _pj=os.path.join(_d,'tex','pack.json');_fam=[]
+    if os.path.isfile(_pj):
+        with open(_pj,encoding='utf-8') as _fh: _fam=sorted(_json.load(_fh).get('families',{}))
+    VIRTUAL['44%s-host-matlib-pack-%s.js'%(chr(ord(_c)+2),_kk)]=_mlp.fragment(_d,_k.split('/')[0],exclude=[f for f in _fam if f not in _keep])
 for f in VIRTUAL: PATH[f]=None
 frags=sorted(PATH)
 out=[]; bad=[]
 for f in frags:
     s=VIRTUAL[f] if PATH[f] is None else open(PATH[f],encoding='utf8').read()
     n=int(re.match(r'(\d+)',f).group(1))
-    if 10<=n<80 and '-host-' not in f and not (PATH[f] and os.sep+'core'+os.sep in os.path.normpath(PATH[f])):
+    if 10<=n<80 and '-host-' not in f and not re.match(r'47[a-h]',f) and not (PATH[f] and os.sep+'core'+os.sep in os.path.normpath(PATH[f])):   # the neighbours' kits are their own builds' to lint
         for w in FORBID:
             if w in s: bad.append(f'{f}: uses {w}')
     out.append(f'\n// ==================== {f}\n' if f.endswith('.js') else ''); out.append(s)
