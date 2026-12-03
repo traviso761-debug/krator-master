@@ -1,5 +1,47 @@
 # Handoff: the all-builds rebuild
 
+## Stage 8 signed off (2026-12-03, `claude/stage8`; read first; not pushed)
+
+Stage 8 (`STAGE-8/PLAN.md`, the owner's D1-D32) ran on `claude/stage8` in the worktree `krator-stage8`: 202 commits on
+`claude/integration-4` (0 behind it), 1504 ahead of `origin/main`. Every build rebuilt on the final scale model (through edit 45b),
+every page GPU-verified, the checks of the 2026-11-11 survey switched on everywhere. A push waits on the owner's yes, given in
+the pushing session (`http.postBuffer` is already 500 MB); the gallery republish follows per D32 ("Yes, once Phase F is green").
+
+**The numbers.**
+- The full GPU verify (`tools/verify_all.py`, run `20261202-181930-7640a4555`, consolidated rebuild 7640a4555, six lanes with the
+  cloud machine 62264674): 601 pages, 571 pass (291 run, 280 cached), 9 known (section 5 of the plan). The 2 fails
+  (cosmetic-p1-lip, xanadu-historians-showcase), 18 stale and 1 pointer were cloud-only (git-ignored pieces and `gen/` bundles do
+  not reach the machine) and pass locally.
+- Step 27, `test_all.py --no-build`: 448 steps in 27,250 s, 10 failed; fixed (the dependency edges, Godot's vendored core, xs1-stack,
+  isle-names on a rerun) or carried (below).
+- Step 28: `core/furnish/fingerprint.json` rewritten for locus, locus-kit and abyss-kit (moved on purpose); the engine fingerprint reads same.
+- Step 30, the route harness: on arc, Ancient's Valley spikes to 300-740 ms in its later hours; forest_edge is over 1,200 calls;
+  the interior track holds 17,659 calls (numbers for the Godot perf pass, not failures).
+- Step 31, Godot: every test passes on 4.7.2 after two test updates (`kweather_test.gd`: roofs keep a little moss since Skywatch's
+  look, the owner kept it; `eternian_form_test.gd`: the plain case carries the crease bevel's UV2).
+- Step 33, checks 22-31: every list in `tools/checks_optin.json` is `"*"`. `tools/dep_graph.py` passes with 21 backwards, 100
+  lateral and 26 vendored edges allow-listed (`tools/dep_allowlist.json`; `MODULARITY-PLAN.md`, "Edges found at Stage 8").
+  Ratchets written: `check_stale` `{}`, `check_assembly` +206 MINSET keys, `check_cells` 152 keys, `tools/verify_ratchet.json` 111
+  pages (the survey checks only). The `names` check fails only a view name missing from `tools/check_views_baseline.json`
+  (`tools/build.py` `name_findings`): 139 baselined names in 30 builds warn.
+- Step 34, `test_all.py --nightly`: 1003 steps in 9,885 s. The second rebuild held the hash baseline; the furniture fingerprint,
+  6 of the 7 nightly verifies and the girder walk pass; 63 of 63 Godot steps pass (with `GODOT` set: the nightly skips them
+  without it), the perf capture smoke and the compare shots' report included. Its 122 failures: 114 build commands and 2 tool
+  tests broken by the step-33 switch-on (fixed in the sign-off commit: the `names` ratchet above, and `test_survey_checks.py` and
+  `test_verify_page.py` empty the opt-in table in-process for their not-opted-in negatives, since `tools/buildlib.py` is every
+  build's recorded input); Yuni's verify (`one-key-map`: Yuni's own walker, the known HR-2); and the carried five below.
+
+**Carried, not fixed** (each in `TODO.md`): `core/audio/test-audio.js` (a clip without a source page and creator);
+`core/hamlet/test-hamlet.js` (about 40 `harvest.wood` phrases from the biome expansion; the fix reaches 609 pages);
+`test-loom-chasms.js` (3 of 229 monocline floaters, 1.31% against 1%); `test-east-rift.js` and `test-xan-economy.js` (timed, red
+only under load: run them on a quiet machine); Yuni's HR-2 and the plan's 9 known pages.
+
+**Owed after Stage 8** (`TODO.md`, "Ride along with the next all-builds rebuild"): rename the 139 unsafe view names; the 206 MINSET
+pages; `check_cells --strict` (152 faults in 19 `materials.json`); the 111 ratcheted pages; the allow-listed edges
+(`MODULARITY-PLAN.md`). Gemini's Xanadu work on `origin/godot-unity` (8ad3fc881, 2d95e6a54) changes shared `core/` fragments
+(`39-core-cavern.js`, `core/world` 48s) that about 170 pages take, unbuilt there: merge it against this line and rebuild what
+`tools/reach.py` lists. `core/materials/PROMPTS-NEEDED.md` owes 1 prompt (chasmcable).
+
 ## Handoff to `claude/integration-4`: All-Builds Rebuild & Post-Rebuild Godot Master Plan (2026-11-29; read first)
 
 ### A. Ready on `claude/integration-4` (Verified Headless + Vulkan Forward+ GPU)

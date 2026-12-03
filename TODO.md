@@ -497,6 +497,9 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
      worktree), so every `build-inputs.json` is current; then `python3 tools/check_stale.py --write-baseline` (it should be `{}`).
   2. `names`: rename the 99 view names holding an apostrophe and the 40 holding a colon (`python3 tools/check_views.py --list`),
      rebuild those builds, `check_views.py --write-baseline` (it shrinks), then `"*"`: `tools/build.py` fails any new one.
+     **Stage 8 (2026-12-03) set `"*"` before the renames:** `tools/build.py` (`name_findings`) now fails only a name missing from
+     `tools/check_views_baseline.json` and warns on the 139 baselined ones (30 builds, 114 build commands with the stations). The
+     renames are still owed; a verify.py or a doc naming a view by its old name moves with it (grep the name first).
   3. `recorded`: add `buildlib.through_tools_build(__file__)` at the top of every `build.py` (the template is `tools/new_build/`),
      then `"*"`: a plain run of a build that lacks it is refused by `tools/check_port.py` (dep_graph and check_vendor pass
      `KRATOR_ALLOW_PLAIN_BUILD=1`).

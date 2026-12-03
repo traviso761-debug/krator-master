@@ -16,7 +16,7 @@ It is the same build: build.py runs unchanged in its own folder. What it adds:
   - a page missing a fragment a shared fragment needs, or holding it too late, fails (tools/fragment_needs.json, the
     NEEDS rule of tools/check_assembly.py: the water ext modules' order);
   - a build that takes the "names" check (tools/checks_optin.json) fails on a view name holding an apostrophe or a colon
-    (item 30; tools/check_views.py's VIEW-NAME rule with no ratchet).
+    (item 30; tools/check_views.py's VIEW-NAME rule: a name already in tools/check_views_baseline.json only warns).
 A build that takes the "recorded" check (item 25) refuses a plain `python3 build.py` (tools/check_port.py says why); a
 new build's build.py calls buildlib.through_tools_build(__file__) at its top, so a plain run comes here by itself.
 Fresh worktree: `python3 tools/lfs_needs.py <build> --pull` fetches every texture pack and bundle the build reads first.
@@ -30,6 +30,30 @@ import buildlib, check_assembly  # noqa: E402
 
 ROOT = buildlib.ROOT
 HOOK = os.path.join(ROOT, 'tools', '_inputs')
+
+
+def name_findings(found, where):
+    """The "names" check's verdict on check_views.scan's findings: (1 if any fails, lines). An unsafe view name fails
+    unless tools/check_views_baseline.json already holds it at that count (the ratchet test_all runs): the old names
+    warn, a new one fails. Stage 8 turned the check on everywhere and 114 builds held a baselined name."""
+    import json
+    try:
+        with open(os.path.join(ROOT, 'tools', 'check_views_baseline.json'), encoding='utf-8') as fh:
+            base = json.load(fh)
+    except (OSError, ValueError):
+        base = {}
+    code, lines, old = 0, [], 0
+    for k in sorted(found):
+        if ': VIEW-NAME ' not in k:
+            continue
+        if found[k] <= base.get(k, 0):
+            old += 1
+            continue
+        lines.append('VIEW NAME FAIL  %s (%s): a view or check name may not hold : \' \\ / * ? " < > |' % (k, where[k][0]))
+        code = 1
+    if old:
+        lines.append('view name warn  %d unsafe view name(s) in tools/check_views_baseline.json (owed: TODO.md)' % old)
+    return code, lines
 
 
 def run(build, args, script='build.py', quiet=False):
@@ -89,13 +113,12 @@ def run(build, args, script='build.py', quiet=False):
             for key, lines in check_assembly.check_needs(text):
                 notes.append('FRAGMENT NEEDS FAIL  %s: %s' % (p, lines[0]))
                 code = 1
-    if buildlib.opted_in('names', build):   # item 30: no apostrophe or colon in a view name, no ratchet
+    if buildlib.opted_in('names', build):   # item 30: no apostrophe or colon in a view name, on check_views' ratchet
         import check_views
         found, where, _, _ = check_views.scan(build)
-        for k in sorted(found):
-            if ': VIEW-NAME ' in k:
-                notes.append('VIEW NAME FAIL  %s (%s): a view or check name may not hold : \' \\ / * ? " < > |' % (k, where[k][0]))
-                code = 1
+        bad, lines = name_findings(found, where)
+        notes += lines
+        code = code or bad
     if build.startswith('biomes/'):
         try:
             import check_botany

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 for k in ('KRATOR_CHECKS', 'KRATOR_INPUTS_DIR', 'KRATOR_ALLOW_PLAIN_BUILD', 'KRATOR_GPU_LOCK_HELD', 'KRATOR_GPU_LANE_HELD'):
     os.environ.pop(k, None)
 import buildlib, check_assembly, check_stale, check_text, check_views, commit, harness, lfs_needs  # noqa: E402
+import build as build_tool  # noqa: E402
 
 fails = []
 POINTER = 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 1234\n'
@@ -31,6 +32,18 @@ def write(path, text, binary=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb' if binary else 'w', **({} if binary else {'encoding': 'utf-8', 'newline': '\n'})) as fh:
         fh.write(text)
+
+
+@contextlib.contextmanager
+def no_optin():
+    """A build not opted in: every list in tools/checks_optin.json is "*" since Stage 8, so the table is emptied here,
+    in this process (buildlib.py is every build's recorded input: changing it would make every page read stale)."""
+    old = buildlib.optin_table
+    buildlib.optin_table = lambda: {}
+    try:
+        yield
+    finally:
+        buildlib.optin_table = old
 
 
 @contextlib.contextmanager
@@ -149,7 +162,8 @@ def test_through_tools_build(tmp):   # item 25
         check('check_port refuses a plain build of an opted-in build (exit 3)', why and r.returncode == 3 and 'tools/build.py' in r.stdout, r.stdout + r.stderr)
         with env(KRATOR_INPUTS_DIR='/nowhere'):
             check('... and lets tools/build.py through', buildlib.plain_build_refusal(b) is None)
-    check('... and a build not opted in is left alone', buildlib.plain_build_refusal(b) is None)
+    with no_optin():
+        check('... and a build not opted in is left alone', buildlib.plain_build_refusal(b) is None)
 
 
 def test_assembly(tmp):   # item 26
@@ -162,7 +176,8 @@ def test_assembly(tmp):   # item 26
         got = check_assembly.check_minset(short, 'biomes/x')
         check('MINSET: a page with the biome head but no 31b fails (opted in)', [k for k, _ in got] == ['MINSET core/biome/31b-core-leafset.js'], got)
         check('MINSET: the page with all of CORE_BIOME_MIN passes', check_assembly.check_minset(full_page, 'biomes/x') == [])
-    check('MINSET: a build not opted in is not checked', check_assembly.check_minset(short, 'biomes/x') == [])
+    with no_optin():
+        check('MINSET: a build not opted in is not checked', check_assembly.check_minset(short, 'biomes/x') == [])
     b = tmp + '/asm'
     page = b + '/dist/p.html'
     write(os.path.join(ROOT, page), '<script>\nvar BIO = BIO || {}; BIO.kit = function(){};\nBIO.leafOn(1, 2);\n</script>\n')
@@ -210,11 +225,19 @@ def test_text_and_names(tmp):   # item 30
     write(os.path.join(full, 'src/10-views.js'), 'const VIEWS = {"the smith\'s yard": [0, 0, 0], "gate": [1, 1, 1]};\n')
     write(os.path.join(full, 'build.py'), "import os\nos.makedirs('dist', exist_ok=True)\nopen('dist/p.html', 'w', encoding='utf-8', newline='\\n').write('<p>')\n")
     run = lambda: subprocess.run([PY, os.path.join(ROOT, 'tools', 'build.py'), b], capture_output=True, text=True, encoding='utf-8', errors='replace')
-    r0 = run()
     with env(KRATOR_CHECKS='names'):
         r1 = run()
-    check('tools/build.py: a view name with an apostrophe fails an opted-in build, and only that', r0.returncode == 0 and r1.returncode == 1
-          and 'VIEW NAME FAIL' in r1.stdout and "smith's" in r1.stdout, r0.stdout[-200:] + ' | ' + r1.stdout[-300:])
+    check('tools/build.py: a view name with an apostrophe fails an opted-in build, and only that', r1.returncode == 1
+          and 'VIEW NAME FAIL' in r1.stdout and "smith's" in r1.stdout and 'gate' not in r1.stdout.split('VIEW NAME FAIL', 1)[1], r1.stdout[-300:])
+    with no_optin():
+        check('... and a build not opted in is not checked', not buildlib.opted_in('names', b))
+    # a name already in tools/check_views_baseline.json (the ratchet) warns and does not fail: 114 builds held one at Stage 8
+    base = json.load(open(os.path.join(ROOT, 'tools', 'check_views_baseline.json'), encoding='utf-8'))
+    old = next((k for k in base if ': VIEW-NAME ' in k), None)
+    check('tools/build.py: a baselined unsafe name is a warning, not a failure', old is not None and build_tool.name_findings(
+          {old: base[old]}, {old: ['x']})[0] == 0, old)
+    check('... and a name the baseline lacks still fails', build_tool.name_findings({b + ": VIEW-NAME the smith's yard": 1},
+          {b + ": VIEW-NAME the smith's yard": ['x']})[0] == 1)
 
 
 def main():

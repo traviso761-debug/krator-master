@@ -11,7 +11,7 @@ import asyncio, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-import harness   # noqa: E402
+import buildlib, harness   # noqa: E402
 
 FIXTURE = os.path.join(HERE, 'verify_page', 'fixture.html')
 # case -> the universal assert(s) it must fail (None: every assert passes); a program that never links fails shader-programs
@@ -27,9 +27,9 @@ OPTIN = {'eye-under-drawn': (('drawn-ground',), 'eye:as loaded'), 'samplers-16':
          'sheet-on-one': (('leaf-stems',), 'leaf-stems'), 'stem-float': (('leaf-stems',), 'leaf-stems')}
 
 
-async def one(case, checks=None):
+async def one(case, checks=None, args=None):
     async with harness.verify_page(FIXTURE, here=os.path.dirname(FIXTURE), size='640x400', query='?case=' + case, settle_ms=500,
-                                   checks=checks) as V:
+                                   checks=checks, args=args) as V:
         pass
     return {n for n, ok, d in V.universal if not ok}, V
 
@@ -46,7 +46,13 @@ async def main():
             for n, o, d in V.universal:
                 print('        %s %s: %s' % ('PASS' if o else 'FAIL', n, d[:200]))
     for case, (checks, want) in OPTIN.items():
-        off, _ = await one(case)
+        # off: every list in tools/checks_optin.json is "*" since Stage 8, so the table is emptied here, in this process
+        # (tools/buildlib.py is every build's recorded input: a switch in it would make every page read stale)
+        table, buildlib.optin_table = buildlib.optin_table, lambda: {}
+        try:
+            off, _ = await one(case)
+        finally:
+            buildlib.optin_table = table
         on, V = await one(case, checks)
         ok = not off and on == ({want} if want else set())
         if case == 'samplers-15':   # warns, does not fail
@@ -58,11 +64,15 @@ async def main():
             for n, o, d in V.universal:
                 print('        %s %s: %s' % ('PASS' if o else 'FAIL', n, d[:240]))
     # item 22: a lane lock held without KRATOR_GL=gpu is a hard fail, the ratchet cannot excuse it
+    # (KRATOR_GL is cleared for this one case, so it holds under test_all --nightly, which runs with KRATOR_GL=gpu)
+    gl = os.environ.pop('KRATOR_GL', None)
     os.environ['KRATOR_GPU_LOCK_HELD'], os.environ['KRATOR_GPU_LANE_HELD'] = 'harness pid=0 (test)', 'arc'
     try:
-        failed, V = await one('clean')
+        failed, V = await one('clean', args=harness.SWIFTSHADER_ARGS)
     finally:
         os.environ.pop('KRATOR_GPU_LOCK_HELD', None); os.environ.pop('KRATOR_GPU_LANE_HELD', None)
+        if gl is not None:
+            os.environ['KRATOR_GL'] = gl
     ok = failed == {'gpu-renderer'} and 'gpu-renderer' in harness.HARD and V.renderer
     bad += not ok
     print('%s  lane-no-gpu    fails %s (renderer %s)' % ('ok  ' if ok else 'FAIL', sorted(failed) or 'nothing', V.renderer), flush=True)
