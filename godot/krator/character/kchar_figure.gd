@@ -5735,7 +5735,8 @@ func _contacts(clip: String, t0: float, t1: float) -> void:
 # shown, `talk_hold` (0 to 1, or null) a tool's fixed opening, `talk_vowel` (null, or 0 open, 1 round, 2 wide) a tool's
 # fixed vowel
 const JAW_MAX := 0.24            # radians, the widest a syllable opens (the shader's swing)
-const TALK_SHAPES := ["expr:talk_open:positive", "expr:talk_round:positive", "expr:talk_wide:positive"]
+# the shapes the mouth drives live: the three talk shapes, then the grin (only expr_live moves it)
+const TALK_SHAPES := ["expr:talk_open:positive", "expr:talk_round:positive", "expr:talk_wide:positive", "expr:grin:positive"]
 # per vowel: how much of each shape at a full opening (the open shape at 1.0 drops the chin 3.4 cm, a yawn: a word
 # takes about half)
 const TALK_VOWELS := [[0.55, 0.0, 0.15], [0.3, 0.75, 0.0], [0.3, 0.0, 0.8]]
@@ -5743,6 +5744,9 @@ var talking := false
 var talk_open := 0.0
 var talk_hold = null
 var talk_vowel = null
+# a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to
+# a weight added over the record's and the syllable's, set each frame; empty when none
+var expr_live := {}
 var _jaw_t := 0.0
 var _jaw_mis: Array = []
 var _jaw_set := false
@@ -5763,12 +5767,12 @@ func _talk_jaw(dt: float) -> void:
 	if not _bag_done:
 		_mouth_bag()
 	var strength := _talk_strength()
-	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001:
+	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and expr_live.is_empty():
 		if _jaw_set:
 			for mi_v: Variant in _jaw_mis:
 				if is_instance_valid(mi_v):
 					(mi_v as MeshInstance3D).set_instance_shader_parameter("jaw_hinge", Vector4.ZERO)
-			_talk_shapes_set([0.0, 0.0, 0.0])
+			_talk_shapes_set([0.0, 0.0, 0.0, 0.0])
 			_jaw_set = false
 			talk_open = 0.0
 		return
@@ -5815,10 +5819,12 @@ func _talk_jaw(dt: float) -> void:
 		var v: int = int(talk_vowel) if talk_vowel != null else int([0, 0, 1, 0, 2, 0, 1, 2][int(fposmod(float(n) * 5.0 + ph * 3.0, 8.0))])
 		var tgt: Array = TALK_VOWELS[clampi(v, 0, 2)]
 		var a := clampf(dt * 18.0, 0.0, 1.0) if talk_hold == null else 1.0
-		var mix := [0.0, 0.0, 0.0]
+		var mix := [0.0, 0.0, 0.0, 0.0]
 		for k in 3:
 			_talk_mix[k] = lerpf(float(_talk_mix[k]), float(tgt[k]), a)
 			mix[k] = float(_talk_mix[k]) * talk_open
+		for k in TALK_SHAPES.size():
+			mix[k] += float(expr_live.get(String(TALK_SHAPES[k]).split(":")[1], 0.0))
 		_talk_shapes_set(mix)
 		return
 	var o = faces.get("mouth")

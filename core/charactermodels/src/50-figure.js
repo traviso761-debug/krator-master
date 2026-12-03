@@ -4312,10 +4312,14 @@ function KCharFigure(body, sliders, load){
      talkHold (0 to 1) and talkVowel (0 open, 1 round, 2 wide) a still shot's fixed mouth. MakeHuman's body has no inside
      to its mouth (the lips' surface turns in a centimetre and stops): a ball on the head behind the lips (faces mouth),
      drawn from the inside only, is what shows through them, with the teeth and the tongue (mouthParts) ---- */
-  var TALK_SHAPES = ['expr:talk_open:positive', 'expr:talk_round:positive', 'expr:talk_wide:positive'];
+  /* the shapes the mouth drives live: the three talk shapes, then the grin (only exprLive moves it) */
+  var TALK_SHAPES = ['expr:talk_open:positive', 'expr:talk_round:positive', 'expr:talk_wide:positive', 'expr:grin:positive'];
   var TALK_VOWELS = [[0.55, 0, 0.15], [0.3, 0.75, 0], [0.3, 0, 0.8]];
   var talkT = 0, talkSet = null, talkMix = [0, 0, 0], talkPh = ((KCharFigure._talkN = (KCharFigure._talkN || 0) + 1) * 0.618034 % 1) * 368.9, bag = null;
   this.talking = false; this.talkOpen = 0; this.talkHold = null; this.talkVowel = null;
+  /* a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to a
+     weight added over the record's and the syllable's, set each frame; null when none */
+  this.exprLive = null;
   function talkStrength(){
     if(self.talking) return 1;
     var c = self.action && KCharFigure.clipData && KCharFigure.clipData[self.action.getClip().name];
@@ -4326,7 +4330,7 @@ function KCharFigure(body, sliders, load){
       var P = e.m.geometry.attributes.position.array, v = e.v, b = e.b;
       for(var k = 0; k < v.length; k++){
         var i = 3 * v[k], x = b[3*k], y = b[3*k+1], z = b[3*k+2];
-        for(var s = 0; s < 3; s++){ var d = e.d[s]; if(d && mix[s]){ x += mix[s] * d[3*k]; y += mix[s] * d[3*k+1]; z += mix[s] * d[3*k+2]; } }
+        for(var s = 0; s < e.d.length; s++){ var d = e.d[s]; if(d && mix[s]){ x += mix[s] * d[3*k]; y += mix[s] * d[3*k+1]; z += mix[s] * d[3*k+2]; } }
         P[i] = x; P[i+1] = y; P[i+2] = z;
       }
       e.m.geometry.attributes.position.needsUpdate = true;
@@ -4334,13 +4338,13 @@ function KCharFigure(body, sliders, load){
     teethFollow(mix);
   }
   function talkSetup(){
-    var T = kit.morph && kit.morph.targets ? TALK_SHAPES.map(function(n){ return kit.morph.targets.indexOf(n); }) : [-1, -1, -1];
+    var T = kit.morph && kit.morph.targets ? TALK_SHAPES.map(function(n){ return kit.morph.targets.indexOf(n); }) : TALK_SHAPES.map(function(){ return -1; });
     talkSet = [];
     if(T[0] < 0) return;
     Object.keys(live).forEach(function(key){
       var m = live[key], M = m.userData.morph; if(!M || !m.visible) return;
       var per = T.map(function(t){ return M.targets.filter(function(tg){ return tg.t === t; })[0] || null; });
-      if(!per[0] && !per[1] && !per[2]) return;
+      if(!per.some(function(x){ return x; })) return;
       /* the vertices any of the three moves, and each shape's delta on them */
       var at = new Map(); per.forEach(function(tg){ if(tg) for(var k = 0; k < tg.v.length; k++) if(!at.has(tg.v[k])) at.set(tg.v[k], at.size); });
       var v = new Int32Array(at.size), P = m.geometry.attributes.position.array, b = new Float32Array(3 * at.size);
@@ -4354,7 +4358,7 @@ function KCharFigure(body, sliders, load){
       talkSet.push({ m:m, v:v, b:b, d:d });
     });
   }
-  function talkReset(){ if(talkSet){ talkPut([0, 0, 0]); talkSet = null; } self.talkOpen = 0; }
+  function talkReset(){ if(talkSet){ talkPut([0, 0, 0, 0]); talkSet = null; } self.talkOpen = 0; }
   /* the teeth, the gums and the tongue (the twin of _mouth_parts in kchar_figure.gd), in the lips' frame (x left, y up,
      z forward from where the lips meet at their front): five teeth a side on an arch (half an ellipse, 2.4 cm across and
      2.6 cm deep), the uppers' fronts 12.5 mm behind the lips, their edges 1.2 mm over the lips' line (hidden while the
@@ -4469,7 +4473,8 @@ function KCharFigure(body, sliders, load){
   function talk(dt){
     mouthBag();
     var str = talkStrength();
-    if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001){ if(talkSet) talkReset(); return; }
+    var xl = self.exprLive;
+    if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001 && !xl){ if(talkSet) talkReset(); return; }
     talkT += dt || 0;
     var want = 0;
     if(self.talkHold != null) want = self.talkHold;
@@ -4485,7 +4490,7 @@ function KCharFigure(body, sliders, load){
     var v = self.talkVowel != null ? self.talkVowel : [0, 0, 1, 0, 2, 0, 1, 2][Math.floor((((n * 5 + talkPh * 3) % 8) + 8) % 8)];
     var tg = TALK_VOWELS[Math.max(0, Math.min(2, v))], a = self.talkHold != null ? 1 : Math.min(1, (dt || 0) * 18);
     for(var k = 0; k < 3; k++) talkMix[k] += (tg[k] - talkMix[k]) * a;
-    talkPut(talkMix.map(function(x){ return x * self.talkOpen; }));
+    talkPut(TALK_SHAPES.map(function(n, k){ return (k < 3 ? talkMix[k] * self.talkOpen : 0) + (xl && +xl[n.split(':')[1]] || 0); }));
   }
 
   /* ---- contact: a strike's or a throw's moment of touch (data/clips.json contact: [[t, end, target], ...] in clip

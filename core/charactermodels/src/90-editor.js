@@ -299,6 +299,7 @@
       },
       refreshPanel:function(force){ if(force || _panelDirty){ _panelDirty = false; buildPanel(); } },
       body:setBody,
+      exprPlay:function(id){ playExpr(id || null); },
       comments:{ getAll:loadComments, list:commentList, save:saveComments, setFilter:function(f){ filterComments = f || 'all'; buildPanel(); } }
     };
     return done;
@@ -312,6 +313,7 @@
 
   function frame(){
     var dt = Math.min(0.05, clock.getDelta());
+    if(fig && exprPlay.fn) exprPlay.fn(dt);
     if(fig && !(window._kchar && window._kchar.still)) fig.update(dt);   // still: tools/shots.py steps the figure itself
     if(cam.spin) cam.yaw += dt * 0.5;
     if(cam.face && fig){ fig.headWorld(hv); cam.want.ty = hv.y + 0.06; }
@@ -340,6 +342,33 @@
       e.preventDefault();
       cam.want.dist = Math.max(0.45, Math.min(5 * figScale(), cam.want.dist * Math.exp(e.deltaY * 0.001)));
     }, { passive:false });
+  }
+
+  /* ---- the expressions in motion (the Face page's Play): each player sets the figure's talking and exprLive every
+     frame (KCharFigure talk), so it holds across a body or outfit change; Stop clears both ---- */
+  var exprPlay = { id:null, fn:null, t:0 };
+  var EXPR_PLAYS = [
+    { id:'talk', label:'Talk', title:'Syllables at about five a second, a vowel each, a breath between phrases (what a talk clip does)',
+      fn:function(){ return { talking:true, live:null }; } },
+    { id:'vowels', label:'Vowels', title:'Open, o, e in turn, each opened and closed slowly',
+      fn:function(t){
+        var p = t / 1.3, i = Math.floor(p) % 3, e = Math.sin(Math.PI * (p - Math.floor(p)));
+        var V = [{ talk_open:0.6, talk_wide:0.1 }, { talk_open:0.3, talk_round:0.85 }, { talk_open:0.25, talk_wide:0.9 }][i], o = {};
+        Object.keys(V).forEach(function(k){ o[k] = V[k] * e; });
+        return { talking:false, live:o };
+      } },
+    { id:'grin', label:'Grin', title:'The grin rising and falling',
+      fn:function(t){ return { talking:false, live:{ grin:0.5 - 0.5 * Math.cos(t * 2.1) } }; } },
+    { id:'talkgrin', label:'Talk smiling', title:'Talking with a smile on',
+      fn:function(t){ return { talking:true, live:{ grin:0.45 + 0.15 * Math.sin(t * 0.9) } }; } }
+  ];
+  function playExpr(id){
+    var P = EXPR_PLAYS.filter(function(x){ return x.id === id; })[0];
+    exprPlay.id = P ? id : null; exprPlay.t = 0;
+    exprPlay.fn = P ? function(dt){ exprPlay.t += dt; var s = P.fn(exprPlay.t); fig.talking = s.talking; fig.exprLive = s.live; } : null;
+    if(fig && !P){ fig.talking = false; fig.exprLive = null; }
+    if(P && !cam.face) view(true);
+    document.querySelectorAll('[data-expr-play]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.exprPlay === exprPlay.id); });
   }
 
   function view(face){
@@ -2182,6 +2211,18 @@
           sliderRow(page, s, 0, function(){ return +(vals()[s.id] || 0); },
                     function(v){ if(v) vals()[s.id] = v; else delete vals()[s.id]; });
         });
+        /* Play: the expressions in motion over the sliders' own pose (the sliders stay where they are) */
+        var ph = document.createElement('p'); ph.className = 'hint';
+        ph.textContent = 'Play: the mouth in motion, over the sliders above (the camera goes to the face). Stop puts it back.';
+        page.appendChild(ph);
+        var pb = document.createElement('div'); pb.className = 'chips';
+        EXPR_PLAYS.concat([{ id:'', label:'Stop', title:'Stop the mouth' }]).forEach(function(P){
+          var b = document.createElement('button'); b.className = 'chip'; b.style.padding = '7px 8px'; b.textContent = P.label; b.title = P.title;
+          b.dataset.exprPlay = P.id; b.setAttribute('aria-pressed', P.id === exprPlay.id && !!P.id);
+          b.addEventListener('click', function(){ playExpr(P.id || null); });
+          pb.appendChild(b);
+        });
+        page.appendChild(pb);
       }
     });
     syncPanel();
