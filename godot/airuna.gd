@@ -89,6 +89,32 @@ func _setup_world() -> void:
 
 func _mount_ht_hero_stations() -> void:
 	hero_stations = KratorHeroStationRig.place_world_stations(town_root, "hill-talei", Callable(self, "height_at"))
+	# a station with a building drawn for it (the Burdinola forge in the smithy on the square's south side) sits on that
+	# building's floor at its seat, not on the bare ground: HtTown.station_seats, from the laid record's "station"
+	var seats: Dictionary = town.get("station_seats") if town != null else {}
+	for r_v: Variant in hero_stations:
+		var rig := r_v as Node3D
+		if rig == null:
+			continue
+		var sid := str(rig.get("station_id"))
+		if not seats.has(sid):
+			continue
+		var seat: Dictionary = seats[sid]
+		var sp: Vector3 = seat["pos"]
+		rig.position = sp
+		rig.rotation = Vector3(0.0, float(seat["yaw"]), 0.0)
+		rig.set_meta("region_pos", sp)
+		rig.set_meta("use_terrain_y", false)
+		rig.set_meta("housed_in", str(seat.get("building", "")))
+		# lit indoors as well as by the sun (pitfalls 21: an open shed's back bay is in shadow)
+		_set_layers_recursive(rig, 3)
+
+
+func _set_layers_recursive(n: Node, layers: int) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = layers
+	for c in n.get_children():
+		_set_layers_recursive(c, layers)
 
 
 func _setup_hud() -> void:

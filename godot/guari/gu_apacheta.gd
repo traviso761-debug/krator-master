@@ -256,38 +256,98 @@ func _shade(rock: Color, h: int) -> Color:
 	return c
 
 
-## a faceted stone: an icosahedron with its corners pushed in and out (seeded), scaled to `size` (full extents), turned by
-## `b`, at `c`; flat-shaded, wound CW outward (Vulkan's front face)
+## a field stone (the owner, 2026-12-03: "apacheta super blocky"): a once-subdivided icosphere (42 corners, 80 faces) made
+## lumpy by a few seeded swellings, cut by two or three seeded fracture planes softened at their edges (a stone broken off a
+## block, worn on its corners), a flatter underside; smooth-shaded (normals from the shape, not the facets); scaled to `size`
+## (full extents), turned by `b`, at `c`; wound CW outward (Vulkan's front face)
 const ICO_V := [Vector3(-1, 1.618, 0), Vector3(1, 1.618, 0), Vector3(-1, -1.618, 0), Vector3(1, -1.618, 0),
 	Vector3(0, -1, 1.618), Vector3(0, 1, 1.618), Vector3(0, -1, -1.618), Vector3(0, 1, -1.618),
 	Vector3(1.618, 0, -1), Vector3(1.618, 0, 1), Vector3(-1.618, 0, -1), Vector3(-1.618, 0, 1)]
 const ICO_F := [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
 	[3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+static var _sph_v: Array[Vector3] = []
+static var _sph_f: Array = []
+
+
+static func _sphere() -> void:
+	if not _sph_v.is_empty():
+		return
+	for v_v: Variant in ICO_V:
+		_sph_v.append((v_v as Vector3).normalized())
+	var mids := {}
+	for F_v: Variant in ICO_F:
+		var F: Array = F_v
+		var m: Array[int] = []
+		for e in range(3):
+			var a: int = F[e]
+			var b: int = F[(e + 1) % 3]
+			var key := mini(a, b) * 64 + maxi(a, b)
+			if not mids.has(key):
+				mids[key] = _sph_v.size()
+				_sph_v.append(((_sph_v[a] + _sph_v[b]) * 0.5).normalized())
+			m.append(mids[key])
+		_sph_f.append([F[0], m[0], m[2]])
+		_sph_f.append([F[1], m[1], m[0]])
+		_sph_f.append([F[2], m[2], m[1]])
+		_sph_f.append([m[0], m[1], m[2]])
 
 
 func _stone(st: SurfaceTool, c: Vector3, size: Vector3, b: Basis, h: int, col: Color) -> void:
-	var V: Array[Vector3] = []
-	for i in range(ICO_V.size()):
-		var p: Vector3 = (ICO_V[i] as Vector3).normalized()
-		var j := 0.80 + 0.36 * KRand.unit(KRand.mix32(h * 13 + i))
-		# a flatter underside (a stone lies on its broad face)
-		if p.y < -0.3:
-			p.y *= 0.55
-		V.append(c + b * (Vector3(p.x * size.x, p.y * size.y, p.z * size.z) * 0.5 * j))
-	st.set_color(col)
-	for F_v: Variant in ICO_F:
+	_sphere()
+	# the stone's own shape: three swellings and two or three fracture planes, all seeded on h
+	var bumps: Array = []
+	for q in range(3):
+		var d := Vector3(KRand.unit(KRand.mix32(h * 7 + q * 3)) - 0.5, KRand.unit(KRand.mix32(h * 7 + q * 3 + 1)) - 0.5, KRand.unit(KRand.mix32(h * 7 + q * 3 + 2)) - 0.5)
+		bumps.append([d.normalized() if d.length() > 1e-3 else Vector3.UP, 0.10 + 0.16 * KRand.unit(KRand.mix32(h * 11 + q))])
+	var cuts: Array = []
+	for q in range(2 + int(KRand.unit(KRand.mix32(h * 5 + 1)) * 1.99)):
+		var d2 := Vector3(KRand.unit(KRand.mix32(h * 17 + q * 3)) - 0.5, (KRand.unit(KRand.mix32(h * 17 + q * 3 + 1)) - 0.5) * 0.6, KRand.unit(KRand.mix32(h * 17 + q * 3 + 2)) - 0.5)
+		cuts.append([d2.normalized() if d2.length() > 1e-3 else Vector3.RIGHT, 0.62 + 0.22 * KRand.unit(KRand.mix32(h * 19 + q))])
+	var P: Array[Vector3] = []
+	P.resize(_sph_v.size())
+	for i in range(_sph_v.size()):
+		var p: Vector3 = _sph_v[i]
+		var r := 1.0
+		for bm: Array in bumps:
+			var t := maxf(0.0, p.dot(bm[0]))
+			r += float(bm[1]) * t * t
+		var q3 := p * r
+		# the fractures: past a plane the stone is cut back to it, the cut's edge rounded (a soft minimum over 0.12)
+		for ct: Array in cuts:
+			var n: Vector3 = ct[0]
+			var lim: float = ct[1]
+			var dd := q3.dot(n)
+			if dd > lim - 0.12:
+				var excess := dd - (lim - 0.12)
+				var soft := 0.12 * (1.0 - exp(-excess / 0.12))
+				q3 -= n * (excess - soft)
+		if q3.y < -0.25:
+			q3.y = -0.25 + (q3.y + 0.25) * 0.5   # a flatter underside (a stone lies on its broad face)
+		P[i] = c + b * (Vector3(q3.x * size.x, q3.y * size.y, q3.z * size.z) * 0.5)
+	# smooth normals: each corner's faces averaged
+	var NV: Array[Vector3] = []
+	NV.resize(P.size())
+	for i in range(NV.size()):
+		NV[i] = Vector3.ZERO
+	var tris: Array = []
+	for F_v: Variant in _sph_f:
 		var F: Array = F_v
-		var a: Vector3 = V[F[0]]
-		var bb: Vector3 = V[F[1]]
-		var cc: Vector3 = V[F[2]]
-		var out := (a + bb + cc) / 3.0 - c
-		var nrm := (bb - a).cross(cc - a)
-		if nrm.dot(out) > 0.0:
-			var t := bb
-			bb = cc
-			cc = t
+		var ia: int = F[0]
+		var ib: int = F[1]
+		var ic: int = F[2]
+		var nrm := (P[ib] - P[ia]).cross(P[ic] - P[ia])
+		if nrm.dot((P[ia] + P[ib] + P[ic]) / 3.0 - c) > 0.0:
+			var t2 := ib
+			ib = ic
+			ic = t2
 			nrm = -nrm
-		st.set_normal(-nrm.normalized())
-		st.add_vertex(a)
-		st.add_vertex(bb)
-		st.add_vertex(cc)
+		tris.append([ia, ib, ic])
+		NV[ia] -= nrm
+		NV[ib] -= nrm
+		NV[ic] -= nrm
+	st.set_color(col)
+	for T_v: Variant in tris:
+		var T: Array = T_v
+		for vi: int in T:
+			st.set_normal(NV[vi].normalized())
+			st.add_vertex(P[vi])

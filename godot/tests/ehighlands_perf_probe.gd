@@ -52,7 +52,7 @@ func _new_bucket() -> Dictionary:
 
 func _initialize() -> void:
 	var t0 := Time.get_ticks_usec()
-	var packed: Resource = load("res://ehighlands.tscn")
+	var packed: Resource = load("res://ehighlands_map.tscn")
 	var t1 := Time.get_ticks_usec()
 	var inst := (packed as PackedScene).instantiate()
 	var t2 := Time.get_ticks_usec()

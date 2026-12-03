@@ -29,6 +29,18 @@ var stats := {"chunks": 0, "pieces": 0, "tris": 0, "shapes": 0, "ms": 0, "fair_c
 var chunks: Array = []
 var fair_camps_root: Node3D = null
 var _fair_camp_pieces := 0
+## station id -> {"pos": Vector3 (world, on the building's floor), "yaw": float}: the hero stations' seats inside the buildings
+## drawn for them (HtArch.smithy: the Burdinola forge), mounted by the scene (airuna.gd _mount_ht_hero_stations)
+var station_seats := {}
+
+
+func _note_station_seat(rec: Dictionary) -> void:
+	if not rec.has("seat_local") or str(rec.get("station", "")) == "":
+		return
+	var yaw := float(rec.get("yaw", 0.0))
+	var b := Basis(Vector3.UP, yaw)
+	var p := Vector3(float(rec.get("x", 0.0)), float(rec.get("seat_y", 0.0)), float(rec.get("z", 0.0))) + b * (rec["seat_local"] as Vector3)
+	station_seats[str(rec["station"])] = {"pos": p, "yaw": yaw + float(rec.get("seat_yaw", 0.0)), "building": str(rec.get("id", ""))}
 
 const HAMLET_KINDS := {
 	"ht_baserri_small": ["baserri", {"v": "small"}],
@@ -139,6 +151,7 @@ func build(town_root: Node3D, mats: Dictionary, ground: Callable) -> void:
 		for R: Array in by_cell[key]:
 			HtArch.draw_into(str(R[0]), R[1], mats, node, ground, B, origin)
 			ids.append(str((R[1] as Dictionary).get("id", "")))
+			_note_station_seat(R[1] as Dictionary)
 		B.commit(node, mats, "Build")
 		node.set_meta("ids", ids)
 		chunks.append(node)

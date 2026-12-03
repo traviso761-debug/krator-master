@@ -189,7 +189,7 @@ const CURATED := {
 		"tag": "Godot Native · Polygon",
 		"scene": "res://ehighlands.tscn",
 		"data_dir": "res://data/ehighlands-world",
-		"blurb": "Full `e highlands` open-world polygon (`552 x 830 km` box, -2,416..6,880 m) connecting all 11 Guari & Hill Talei settlements via Ancient highways, highland trail pieces, stone apacheta cairns, 26 MR-0 megaliths, 3 Eye-Stones, and LEY-1/2/3.",
+		"blurb": "The Guari plateau streamed at the settlements' own ground quality everywhere (megabreccia blocks, streams, lagunas, bofedales, a 4 m near ring out to the horizon), with the real towns (Guari, Qoripata, Kallpamarca, Umapampa, Chakipunku, Tiguantin Viejo), 660 km of trails and highways, 131 apachetas, MR-0 megaliths, and the puna's sward, plants and fauna.",
 	},
 	"native:guari": {
 		"name": "Guari — Silver-Assay Plateau Capital",

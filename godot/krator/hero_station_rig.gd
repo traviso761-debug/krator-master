@@ -1476,7 +1476,9 @@ const WORLD_STATION_PLACEMENTS: Dictionary = {
 		{"station_id": "guari_backstrap_loom_station", "landmark": "Guari Four-Benches Weavers' Court", "pos": Vector3(16.0, 0.0, -12.0), "yaw": PI, "use_terrain_y": true},
 	],
 	"hill-talei": [
-		{"station_id": "htalei_burdinola_forge_station", "landmark": "Furtxa & Airuna Burdinola Forge", "pos": Vector3(-22.0, 0.0, 16.0), "yaw": 0.0, "use_terrain_y": true},
+		# the forge's seat inside Airuna's smithy on the square's south side (laid "ai.core.smithy"; airuna.gd lifts it onto the
+		# smithy's floor from HtTown.station_seats, this is the bare-ground fallback for other hosts)
+		{"station_id": "htalei_burdinola_forge_station", "landmark": "Airuna Smithy & Burdinola Forge", "pos": Vector3(-15.5, 0.0, 13.45), "yaw": PI, "use_terrain_y": true},
 		{"station_id": "htalei_txalaparta_station", "landmark": "Airuna Sanctuary & Fair Square", "pos": Vector3(14.0, 0.0, -10.0), "yaw": 0.0, "use_terrain_y": true},
 	],
 	"locus": [

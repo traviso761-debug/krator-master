@@ -317,9 +317,15 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	if wh > gh - 0.05:
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
-	if sl > 0.27:
+	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
+	# talus); 0.27 otherwise, as every station had it
+	var smax := 0.27
+	var sv: Variant = smp.get("grass_slope_max")
+	if sv != null:
+		smax = float(sv)
+	if sl > smax:
 		return Vector4(0.0, 0.0, 0.0, 1.0)
-	var slope_k := 1.0 - smoothstep(0.14, 0.27, sl)
+	var slope_k := 1.0 - smoothstep(smax * 0.52, smax, sl)
 	var moist: float = float(smp.call("shore_moisture", wx, wz))
 	var patch := 0.62 * SamplerScript.vnoise2(wx * 0.055, wz * 0.055, 137) + 0.38 * SamplerScript.vnoise2(wx * 0.16, wz * 0.16, 293)
 

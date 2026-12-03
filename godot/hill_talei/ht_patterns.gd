@@ -477,7 +477,50 @@ static func paint_mural_image(seed_val: int, sz := SZ) -> Image:
 		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 0, shoulder_angs[si], lerpf(26.0, 36.0, float(u.call(24 + si))), 1, 3, scheme, scheme + 5 + si, tile_circles, empty_occ, 10.0)
 	for sgn: float in [-1.0, 1.0]:
 		_grow_mandel_cascade(buf_col, buf_third, buf_dark, empty_mask, sz, sz, 0, main_ang + sgn * 1.58, lerpf(22.0, 30.0, float(u.call(30 if sgn < 0.0 else 31))), 1, 3, scheme, scheme + 9, tile_circles, empty_occ, 10.0)
+	# 4) the painted-cottage density: the white left between the cascades filled with kissing rosettes, large to small, out to
+	#    a narrow border (motifs never cross the tile edge, so neighbouring columns of other layers still meet cleanly)
+	_fill_rosettes(buf_col, buf_third, buf_dark, sz, tile_circles, seed_val, scheme)
 	return _pack_mural_image(buf_col, buf_third, buf_dark, sz)
+
+
+## Greedy space-filling of a mural tile's empty ground with Megalith rosettes (three passes, ~44 px down to ~7 px radius) on a
+## jittered grid: each new circle takes the largest radius that clears every circle already painted (and the tile border by
+## pad), so the tile reads as one dense hand-painted field like the painted cottage's walls. Returns the rosettes added.
+static func _fill_rosettes(buf_col: PackedFloat32Array, buf_third: PackedFloat32Array, buf_dark: PackedFloat32Array, sz: int,
+		circles: Array[Vector3], seed_val: int, scheme: int, pad := 14.0) -> int:
+	var fsz := float(sz)
+	var h := KRand.hash_ints(4421, [seed_val])
+	var empty_mask := PackedFloat32Array()
+	var placed := 0
+	var passes := [[9, 46.0, 24.0, 6.0], [15, 26.0, 12.0, 5.5], [22, 12.0, 8.0, 5.0]]
+	for pi in range(passes.size()):
+		var P: Array = passes[pi]
+		var grid := int(P[0])
+		var r_max := float(P[1])
+		var r_min := float(P[2])
+		var gap := float(P[3])
+		var cell := fsz / float(grid)
+		for gy in range(grid):
+			for gx in range(grid):
+				var k := KRand.mix32(h + (pi * 4096 + gy * grid + gx) * 31)
+				var c := Vector2((float(gx) + 0.2 + 0.6 * KRand.unit(k)) * cell, (float(gy) + 0.2 + 0.6 * KRand.unit(KRand.mix32(k + 1))) * cell)
+				var clear := minf(minf(c.x - pad, fsz - pad - c.x), minf(c.y - pad, fsz - pad - c.y))
+				if clear < r_min:
+					continue
+				for o: Vector3 in circles:
+					var dd := c.distance_to(Vector2(o.x, o.y)) - o.z - gap
+					if dd < clear:
+						clear = dd
+						if clear < r_min:
+							break
+				if clear < r_min:
+					continue
+				var r := minf(clear, r_max)
+				circles.append(Vector3(c.x, c.y, r))
+				var kind := absi(KRand.mix32(k + 2)) % 6
+				_paint_mandel_bulb(buf_col, buf_third, buf_dark, empty_mask, sz, sz, c.x, c.y, r, KRand.unit(KRand.mix32(k + 3)) * TAU, scheme, 1 + (kind % 2), kind)
+				placed += 1
+	return placed
 
 
 static func _pack_mural_image(buf_col: PackedFloat32Array, buf_third: PackedFloat32Array, buf_dark: PackedFloat32Array, sz: int, buf_mask := PackedFloat32Array()) -> Image:

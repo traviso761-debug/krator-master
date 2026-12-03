@@ -5,7 +5,7 @@ extends SceneTree
 const KratorGalleryNav := preload("res://krator/gallery_nav.gd")
 
 const REQUIRED := [
-	"res://ehighlands.tscn",
+	"res://ehighlands_map.tscn",
 	"res://shaders/ehighlands_ground.gdshader",
 	"res://data/ehighlands-world/meta.json",
 	"res://data/ehighlands-world/height.png",
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	if not missing.is_empty():
 		quit(1)
 		return
-	scene = (load("res://ehighlands.tscn") as PackedScene).instantiate() as Node3D
+	scene = (load("res://ehighlands_map.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(scene)
 
 
