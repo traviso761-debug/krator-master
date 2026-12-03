@@ -18,7 +18,7 @@
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
    'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
-   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa'];
+   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -54,7 +54,8 @@
    'guari': 'Guari', 'hill-talei': 'Hill Talei',
    'tabisti': 'Tabisti', 'timpar-kuran': 'Timpar-Kuran Timber Clans', 'korona': 'Korona', 'silkhead': 'Silkhead',
    'vinvolk': 'Drum (Vinvolk)', 'rinkvolk': 'Torus (Rinkvolk)',
-   'battered_isle': 'Battered Isle (Unpainted Exiles)', 'hayrant': 'Hayrant', 'yusar': 'Yusar (Carcosa & Wheel)'
+   'battered_isle': 'Battered Isle (Unpainted Exiles)', 'hayrant': 'Hayrant', 'yusar': 'Yusar (Carcosa & Wheel)',
+   'fleet-born': 'The Fleet-Born (cFlīt-qBōn)', 'shore-kin': 'Shore-Kin'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
@@ -111,7 +112,13 @@
    'yusar-wheel': { culture: 'yusar' },
    'yusar_wheel': { culture: 'yusar' },
    'valley_expedition': { culture: 'eternian', style: 'expedition' },
-   'valley-expedition': { culture: 'eternian', style: 'expedition' }
+   'valley-expedition': { culture: 'eternian', style: 'expedition' },
+   'cflit-qbon': { culture: 'fleet-born' },
+   'cflit_qbon': { culture: 'fleet-born' },
+   'fleet_born': { culture: 'fleet-born' },
+   'fleetborn': { culture: 'fleet-born' },
+   'shore_kin': { culture: 'shore-kin' },
+   'shorekin': { culture: 'shore-kin' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.

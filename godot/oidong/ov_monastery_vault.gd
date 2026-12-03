@@ -3,8 +3,11 @@ extends RefCounted
 ##   - Turns the Procrastinator wheel (page (0, -62, 160), wheelR=7.2, wheelH=19, turn=0.035 rad/s = 1 turn / 3 min)
 ##     with burning golden glyph bands and turning spokes as long as `procrastinator_intact` is true.
 ##   - Populates the sealed niches with REAL rigged extraplanar entities from charactermodels (KCharFigure,
-##     people="extraplanar": ocular_umbra, clockwork_aeon, ashen_calamity, ophanim_seraph, neutrino_phantom,
-##     singularity_archon, vox_solus).
+##     people="extraplanar", the seven sealed-entity presets made for this vault in
+##     godot/tools/godot_native_garments/longsong_monastery_native.py: ls_001_chronophage .. ls_007_rift_hound),
+##     each standing on its SealPedestal_Base behind a VaultLattice (longsong_vault_seals_kit.glb), its SealPlaque at the mouth.
+##   - The wheel itself is longsong_procrastinator_wheel.glb (ProcrastinatorRoot: plinth, axle, Pivot_WheelDrum with the
+##     intact and fractured drums); the procedural drum below is only the fallback when the kit is not in the checkout.
 ##   - Marks every sealed extraplanar entity as a HOSTILE NPC (`hostile = true`, `faction = "extraplanar"`).
 ##   - Applies the `temporal_frozen` status while `procrastinator_intact == true`:
 ##       * Freezes animation & hostile AI mid-lunge/pose
@@ -16,6 +19,10 @@ extends RefCounted
 ##       * Drops the lattice barriers and unleashes them as live hostile NPCs pursuing & attacking the player.
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const WHEEL_GLB := "res://data/oidong/longsong_procrastinator_wheel.glb"
+const SEALS_GLB := "res://data/oidong/longsong_vault_seals_kit.glb"
+const PEDESTAL_H := 0.36 # SealPedestal_Base's top: the sealed things stand on it
 const TEMPORAL_FREEZE_SHADER := preload("res://oidong/ov_temporal_freeze.gdshader")
 const CHAR_DIR := "res://data/characters"
 
@@ -32,31 +39,31 @@ const NICHE_H := 11.0
 
 const SEALS := [
 	{"id": "LS-001", "name": "The Hungry Hour", "cls": "HELD", "form": "shade",
-		"tier": "ocular_umbra", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.35, "seed": 81001,
+		"tier": "ls_001_chronophage", "body": "mpfb_male", "scale": 2.35, "pose_clip": "xp_frozen_strain", "pose_t": 1.2, "seed": 81001,
 		"species": "medusa", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 78.0, "def": 68.0, "ma": 82.0, "dodge": 74.0, "str": 80.0,
 		"ability": {"id": "chrono_lunge", "cd": 6.0, "range": 10.0, "dmg": 34.0, "poise_dmg": 28.0}},
 	{"id": "LS-002", "name": "The Bell That Rings Backward", "cls": "SLOWED", "form": "bell",
-		"tier": "clockwork_aeon", "body": "mpfb_male", "scale": 1.85, "pose_clip": "idle", "pose_t": 0.25, "seed": 81002,
+		"tier": "ls_002_hollow_bell", "body": "mpfb_male", "scale": 1.85, "pose_clip": "xp_frozen_strain", "pose_t": 0.6, "seed": 81002,
 		"species": "archon", "stance": KCombatBrain.Stance.GUARD, "atk": 70.0, "def": 85.0, "ma": 72.0, "dodge": 64.0, "str": 76.0,
 		"ability": {"id": "retrograde_toll", "cd": 8.0, "range": 12.0, "dmg": 26.0, "poise_dmg": 42.0}},
 	{"id": "LS-003", "name": "The Unfinished Fire", "cls": "SLOWED", "form": "fire",
-		"tier": "ashen_calamity", "body": "mpfb_female", "scale": 2.05, "pose_clip": "attack", "pose_t": 0.28, "seed": 81003,
+		"tier": "ls_003_ashen_weaver", "body": "mpfb_female", "scale": 2.05, "pose_clip": "xp_frozen_strain", "pose_t": 1.6, "seed": 81003,
 		"species": "revenant", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 82.0, "def": 66.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
 		"ability": {"id": "black_flame_sweep", "cd": 7.0, "range": 9.0, "dmg": 38.0, "poise_dmg": 24.0}},
 	{"id": "LS-004", "name": "The Moth of Many Eyes", "cls": "HELD", "form": "moth",
-		"tier": "ophanim_seraph", "body": "mpfb_female", "scale": 2.25, "pose_clip": "idle", "pose_t": 0.50, "seed": 81004,
+		"tier": "ls_004_glass_seraph", "body": "mpfb_female", "scale": 2.25, "pose_clip": "xp_frozen_strain", "pose_t": 0.9, "seed": 81004,
 		"species": "seraph", "stance": KCombatBrain.Stance.EVASIVE, "atk": 74.0, "def": 72.0, "ma": 76.0, "dodge": 88.0, "str": 70.0,
 		"ability": {"id": "myriad_gaze", "cd": 6.5, "range": 14.0, "dmg": 28.0, "poise_dmg": 36.0}},
 	{"id": "LS-005", "name": "The Falling Drop", "cls": "STILL", "form": "drop",
-		"tier": "neutrino_phantom", "body": "mpfb_female", "scale": 1.75, "pose_clip": "idle", "pose_t": 0.15, "seed": 81005,
+		"tier": "ls_005_folded_witness", "body": "mpfb_female", "scale": 1.75, "pose_clip": "xp_frozen_strain", "pose_t": 0.3, "seed": 81005,
 		"species": "djinn", "stance": KCombatBrain.Stance.BALANCED, "atk": 76.0, "def": 74.0, "ma": 80.0, "dodge": 82.0, "str": 72.0,
 		"ability": {"id": "phase_deluge", "cd": 7.5, "range": 11.0, "dmg": 32.0, "poise_dmg": 38.0}},
 	{"id": "LS-006", "name": "The Second Sun", "cls": "HELD", "form": "sun",
-		"tier": "singularity_archon", "body": "mpfb_male", "scale": 2.35, "pose_clip": "attack", "pose_t": 0.40, "seed": 81006,
+		"tier": "ls_006_salt_sovereign", "body": "mpfb_male", "scale": 2.35, "pose_clip": "xp_frozen_strain", "pose_t": 1.4, "seed": 81006,
 		"species": "archon", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 88.0, "def": 80.0, "ma": 86.0, "dodge": 72.0, "str": 92.0,
 		"ability": {"id": "solar_flare_nova", "cd": 9.0, "range": 15.0, "dmg": 46.0, "poise_dmg": 48.0}},
 	{"id": "LS-007", "name": "The Smiling Door", "cls": "HELD", "form": "door",
-		"tier": "vox_solus", "body": "mpfb_male", "scale": 1.95, "pose_clip": "walk", "pose_t": 0.30, "seed": 81007,
+		"tier": "ls_007_rift_hound", "body": "mpfb_male", "scale": 1.95, "pose_clip": "xp_frozen_strain", "pose_t": 2.0, "seed": 81007,
 		"species": "extraplanar", "stance": KCombatBrain.Stance.BALANCED, "atk": 80.0, "def": 78.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
 		"ability": {"id": "threshold_pull", "cd": 7.0, "range": 12.0, "dmg": 30.0, "poise_dmg": 40.0}},
 	{"id": "LS-008", "name": "(left blank)", "cls": "UNWRITTEN", "form": "empty",
@@ -69,6 +76,10 @@ var combat_director: KCombatDirector = null
 var combat_links: KCombatLinks = null
 var ops_wing: Node3D = null # notified on Procrastinator breach/restore
 var wheel_pivot: Node3D = null
+var wheel_kit: Node3D = null
+var wheel_intact_group: Node3D = null
+var wheel_fractured_group: Node3D = null
+var lattices: Array = [] # [{intact: Node3D, breached: Node3D}] per sealed niche (longsong_vault_seals_kit.glb)
 var glyph_mats: Array = []
 var lattice_colliders: Array = []
 var entities: Array = [] # Array[Dictionary]: hostile extraplanar NPC records with KCombatBrain & abilities
@@ -110,8 +121,79 @@ func build(p_monastery_node: Node3D) -> Dictionary:
 	stats["field_tris_cleared"] = _clear_opaque_seal_fields()
 	_build_turning_wheel()
 	_build_seals()
+	if not lattices.is_empty():
+		stats["baked_bar_tris_cleared"] = _clear_baked_bars()
 	set_procrastinator_intact(true)
 	return stats
+
+
+## the case's own bronze bars across each niche mouth (66-ls-vault.js: nine uprights and three rails, 0.3 m out of the
+## mouth) taken out once the kit's VaultLattice stands in that plane, so the two lattices do not fight
+func _clear_baked_bars() -> int:
+	var mo: Array = monastery_node.get_meta("origin", [0.0, 0.0, 0.0])
+	var dropped_total := 0
+	for grp in ["Buckets", "IndoorShells"]:
+		var g := monastery_node.get_node_or_null(grp)
+		if g == null:
+			continue
+		for bk in g.get_children():
+			var mi := bk as MeshInstance3D
+			if mi == null or mi.mesh == null or mi.mesh.get_surface_count() != 1:
+				continue
+			var arr := mi.mesh.surface_get_arrays(0)
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			if I.is_empty():
+				continue
+			var off := mi.position + Vector3(float(mo[0]), float(mo[1]), float(mo[2]))
+			var keep := PackedInt32Array()
+			keep.resize(I.size())
+			var nk := 0
+			var dropped := 0
+			for t in range(0, I.size(), 3):
+				var c := (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3.0 + off
+				if c.y >= HALL_C.y - 0.05 and c.y <= HALL_C.y + NICHE_H + 0.2:
+					var rx := c.x - HALL_C.x
+					var rz := c.z - HALL_C.z
+					var r := sqrt(rx * rx + rz * rz)
+					if r > HALL_R + 0.08 and r < HALL_R + 0.62:
+						var ang := atan2(rz, rx)
+						var hit := false
+						for k in range(8):
+							if str((SEALS[k] as Dictionary)["form"]) == "empty":
+								continue
+							var da := absf(fposmod(ang - niche_angle(k) + PI, TAU) - PI)
+							if da * HALL_R < NICHE_W * 0.5 + 0.25:
+								hit = true
+								break
+						if hit:
+							dropped += 1
+							continue
+				keep[nk] = I[t]
+				keep[nk + 1] = I[t + 1]
+				keep[nk + 2] = I[t + 2]
+				nk += 3
+			if dropped == 0:
+				continue
+			dropped_total += dropped
+			if nk == 0:
+				mi.visible = false
+				continue
+			keep.resize(nk)
+			arr[Mesh.ARRAY_INDEX] = keep
+			var mat := mi.mesh.surface_get_material(0)
+			var fmt: int = mi.mesh.surface_get_format(0)
+			var nm := ArrayMesh.new()
+			var cflags := 0
+			for ch in range(4):
+				var sh := Mesh.ARRAY_FORMAT_CUSTOM_BASE + ch * Mesh.ARRAY_FORMAT_CUSTOM_BITS
+				cflags |= fmt & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << sh)
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, cflags)
+			nm.surface_set_material(0, mat)
+			for mk in mi.mesh.get_meta_list():
+				nm.set_meta(mk, mi.mesh.get_meta(mk))
+			mi.mesh = nm
+	return dropped_total
 
 
 ## Remove the opaque baked blue field cylinders inside the 8 seal niches (from 66-ls-vault.js)
@@ -192,6 +274,23 @@ func set_procrastinator_intact(intact: bool) -> void:
 		if sb != null:
 			sb.collision_layer = 1 if intact else 0
 			sb.collision_mask = 1 if intact else 0
+
+	# The kit's drums and lattices: the intact ones while it turns, the fractured drum and burst lattices once it stops
+	if wheel_intact_group != null:
+		wheel_intact_group.visible = intact
+	if wheel_fractured_group != null:
+		wheel_fractured_group.visible = not intact
+	for l_v: Variant in lattices:
+		var l: Dictionary = l_v
+		var li := l.get("intact") as Node3D
+		var lb := l.get("breached") as Node3D
+		if li != null:
+			li.visible = intact
+		if lb != null:
+			lb.visible = not intact
+			for sb: Node in lb.find_children("*", "StaticBody3D", true, false):
+				(sb as StaticBody3D).collision_layer = 0 if intact else 1
+				(sb as StaticBody3D).collision_mask = 0 if intact else 1
 
 	# Dim or re-ignite the wheel's burning glyph bands
 	for m_v: Variant in glyph_mats:
@@ -316,7 +415,41 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 				ent["anim"] = "idle"
 
 
+## the delivered Procrastinator (longsong_procrastinator_wheel.glb) on the hall floor at HALL_C: its Pivot_WheelDrum turns,
+## its intact and fractured drums swap on a breach, its glyph bands carry the pulse; false if the kit is missing
+func _build_kit_wheel() -> bool:
+	if not KitPiece.has_root(WHEEL_GLB, "ProcrastinatorRoot"):
+		return false
+	wheel_kit = KitPiece.place(root, WHEEL_GLB, "ProcrastinatorRoot", HALL_C, 0.0, true)
+	if wheel_kit == null:
+		return false
+	wheel_pivot = wheel_kit.find_child("Pivot_WheelDrum", true, false) as Node3D
+	wheel_intact_group = wheel_kit.find_child("WheelIntactGroup", true, false) as Node3D
+	wheel_fractured_group = wheel_kit.find_child("WheelFracturedGroup", true, false) as Node3D
+	if wheel_fractured_group != null:
+		wheel_fractured_group.visible = false
+	# the glyph bands get an own copy of their material, so the pulse and the breach dimming reach them alone
+	for mi_v: Node in wheel_kit.find_children("GlyphBand*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in range(mi.mesh.get_surface_count()):
+			var m := mi.mesh.surface_get_material(s) as StandardMaterial3D
+			if m == null:
+				continue
+			var mc := m.duplicate() as StandardMaterial3D
+			mc.emission_enabled = true
+			if mc.emission == Color(0, 0, 0):
+				mc.emission = Color(1.0, 0.68, 0.22)
+			mi.set_surface_override_material(s, mc)
+			glyph_mats.append(mc)
+	stats["wheel_kit"] = true
+	return true
+
+
 func _build_turning_wheel() -> void:
+	if _build_kit_wheel():
+		return
 	wheel_pivot = Node3D.new()
 	wheel_pivot.name = "ProcrastinatorWheelPivot"
 	wheel_pivot.position = Vector3(HALL_C.x, WHEEL_Y0, HALL_C.z)
@@ -421,8 +554,11 @@ func _build_seals() -> void:
 			col_count += 1
 
 		var tier := str(E.get("tier", ""))
+		var stand_y := HALL_C.y
+		if _place_seal_kit(k, E, seal_node):
+			stand_y = HALL_C.y + PEDESTAL_H
 		if has_chars and tier != "":
-			var ent := _spawn_hostile_extraplanar_npc(E, Vector3(ix, HALL_C.y, iz), face_ry)
+			var ent := _spawn_hostile_extraplanar_npc(E, Vector3(ix, stand_y, iz), face_ry)
 			if not ent.is_empty():
 				entities.append(ent)
 				xp_count += 1
@@ -433,6 +569,29 @@ func _build_seals() -> void:
 	stats["extraplanar"] = xp_count
 	stats["hostile_npcs"] = entities.size()
 	stats["colliders"] = col_count
+
+
+## seal niche k dressed from longsong_vault_seals_kit.glb, in the seal node's frame (+z out of the niche, toward the wheel):
+## the pedestal under the sealed thing, the lattice across the niche mouth (an intact one, and the burst one shown on a
+## breach), and the seal's plaque standing on the hall floor beside the mouth. False if the kit is not in the checkout.
+func _place_seal_kit(k: int, E: Dictionary, seal_node: Node3D) -> bool:
+	if not KitPiece.has_root(SEALS_GLB, "SealPedestal_Base"):
+		return false
+	var mouth_z := NICHE_D * 0.48 - 0.35 # the seal node sits NICHE_D * 0.48 in from the mouth; the old lattice box stood 0.35 in
+	KitPiece.place(seal_node, SEALS_GLB, "SealPedestal_Base", Vector3.ZERO, 0.0, true, false)
+	var tag := "LS%03d" % (k + 1)
+	KitPiece.place(seal_node, SEALS_GLB, "SealPlaque_" + tag, Vector3(NICHE_W * 0.5 - 0.9, 0.0, mouth_z + 1.7), 0.0, true, false)
+	if str(E["form"]) != "empty":
+		var li := KitPiece.place(seal_node, SEALS_GLB, "VaultLattice_Intact", Vector3(0.0, 0.0, mouth_z), 0.0, true, false)
+		var lb := KitPiece.place(seal_node, SEALS_GLB, "VaultLattice_Breached", Vector3(0.0, 0.0, mouth_z), 0.0, true, false)
+		# the intact lattice's own collider would stay solid through a breach: the vault's lattice boxes do that job
+		if li != null:
+			for sb: Node in li.find_children("*", "StaticBody3D", true, false):
+				sb.get_parent().remove_child(sb)
+				sb.free()
+		lattices.append({"intact": li, "breached": lb})
+	stats["seal_kit"] = int(stats.get("seal_kit", 0)) + 1
+	return true
 
 
 func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float) -> Dictionary:

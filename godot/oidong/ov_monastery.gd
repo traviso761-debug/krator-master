@@ -22,6 +22,8 @@ extends RefCounted
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const MonasteryProps := preload("res://oidong/ov_monastery_props.gd")
 const MonasteryVault := preload("res://oidong/ov_monastery_vault.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+var _snap_frames := 0
 const LAMP_POOL_SIZE := 16
 
 var node: Node3D = null
@@ -640,6 +642,13 @@ func views() -> Array:
 func update(sun_up: float, eye_world: Vector3 = Vector3(INF, INF, INF), dt: float = 0.0) -> void:
 	if node == null:
 		return
+	# the kit pieces drop onto the floors under them once the case's colliders are in the physics space (a few frames in)
+	if _snap_frames >= 0:
+		_snap_frames += 1
+		if _snap_frames >= 3 and node.is_inside_tree():
+			stats["kit_snap"] = KitPiece.snap_all(node.get_world_3d().direct_space_state)
+			print("MONASTERY_KIT_SNAP ", stats["kit_snap"])
+			_snap_frames = -1
 	KInteriorsLight.update_uniforms(node, sun_up * 1.4, 1.85 + 0.6 * (1.0 - sun_up), true, true)
 	if vault != null and dt > 0.0:
 		var lp_v := to_page(eye_world) if eye_world.x != INF else Vector3(INF, INF, INF)

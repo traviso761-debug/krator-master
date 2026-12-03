@@ -15,6 +15,9 @@ extends Node3D
 ##       Act V   (14:30–16:00): The Vow of Remembrance — Seen, Said, Inferred
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const STAGE_GLB := "res://data/oidong/longsong_cham_stage.glb"
+const AFFAIRS_GLB := "res://data/oidong/longsong_affairs_kit.glb"
 const CHAR_DIR := "res://data/characters"
 
 const YEAR_DAYS := 365
@@ -42,6 +45,7 @@ var affairs: Node3D = null
 var root: Node3D = null
 var dancers: Array = []       # {node, fig, angle0, clip}
 var _brazier_mat: StandardMaterial3D = null
+var _brazier_sm: ShaderMaterial = null # the kit stage's ActFlameCore (longsong_ritual_brazier.gdshader), tinted per act
 var _festival_active := false
 var _forced_active := false
 var _offerings_booked_year := -1
@@ -137,6 +141,9 @@ func step(dt: float, day: int, hour: float) -> void:
 			var col: Color = act["brazier_col"]
 			_brazier_mat.albedo_color = col
 			_brazier_mat.emission = col
+		if _brazier_sm != null:
+			var col2: Color = act["brazier_col"]
+			_brazier_sm.set_shader_parameter("act_color", Vector3(col2.r, col2.g, col2.b))
 		if affairs != null and affairs.has_method("_log"):
 			affairs.call("_log", day, int(hour), "cham_festival", "%s — %s" % [str(act["title"]), str(act["summary"])])
 
@@ -158,7 +165,34 @@ func step(dt: float, day: int, hour: float) -> void:
 			d["clip"] = want_clip
 
 
+## the delivered stage (longsong_cham_stage.glb: the Cataclysm mandala and its brazier) on the Debate Court, the brazier's
+## flame and incense plume on their own shaders, and four festival pilgrim tents (longsong_affairs_kit.glb) on the camp
+## ground; false if the kits are not in the checkout
+func _build_kit_stage() -> bool:
+	if not KitPiece.has_root(STAGE_GLB, "ChamFestivalStage"):
+		return false
+	var st := KitPiece.place(root, STAGE_GLB, "ChamFestivalStage", COURT_CENTER, 0.0, false, false)
+	if st == null:
+		return false
+	var fl := st.find_child("ActFlameCore*", true, false) as MeshInstance3D
+	if fl != null:
+		_brazier_sm = ShaderMaterial.new()
+		_brazier_sm.shader = load("res://shaders/longsong_ritual_brazier.gdshader")
+		fl.material_override = _brazier_sm
+	var smk := st.find_child("IncenseSmokePlume*", true, false) as MeshInstance3D
+	if smk != null:
+		var sm_s := ShaderMaterial.new()
+		sm_s.shader = load("res://shaders/longsong_incense_smoke.gdshader")
+		smk.material_override = sm_s
+	for i in range(4):
+		KitPiece.place(root, AFFAIRS_GLB, "FestivalPilgrimTent", Vector3(114.0 + float(i) * 14.0, -7.5, -82.0), PI, false)
+	metrics["stage_kit"] = true
+	return true
+
+
 func _build_festival_stage() -> void:
+	if _build_kit_stage():
+		return
 	# Central Cataclysm sand-mandala & ceremonial bronze brazier in the Debate Court
 	var mandala_mat := StandardMaterial3D.new()
 	mandala_mat.albedo_color = Color(0.78, 0.22, 0.12)

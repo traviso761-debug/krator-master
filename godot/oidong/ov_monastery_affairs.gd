@@ -13,6 +13,9 @@ extends Node3D
 ## Zero English text in 3D world space (canonical Order geometry & saffron/crimson/bronze finishes only).
 
 const VehiclesLoader := preload("res://krator/vehicles_loader.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const AFFAIRS_GLB := "res://data/oidong/longsong_affairs_kit.glb"
+const ECON_GLB := "res://data/oidong/longsong_econ_kit.glb"
 
 const BELL_HOURS := {5: "Dawn Matins", 12: "Midday Offering", 16: "Afternoon Chanting", 19: "Vespers", 23: "Night Watch"}
 const DECREES := ["archive_expansion", "granary_reserve", "vault_vigil", "festival_prep", "envoy_hospitality"]
@@ -93,9 +96,13 @@ func setup(p_monastery: RefCounted, p_econ: Node3D = null, start_day: int = 0, s
 	(monastery.get("node") as Node3D).add_child(root)
 
 	var fixtures := 0
-	fixtures += _build_worship_fixtures()
-	fixtures += _build_study_fixtures()
-	fixtures += _build_training_fixtures()
+	var kit_n := _build_kit_fixtures()
+	if kit_n > 0:
+		fixtures += kit_n
+	else:
+		fixtures += _build_worship_fixtures()
+		fixtures += _build_study_fixtures()
+		fixtures += _build_training_fixtures()
 	fixtures += _build_diplomacy_pavilion()
 
 	metrics["loaded"] = true
@@ -225,6 +232,52 @@ func get_affairs_report() -> Dictionary:
 # World-Space Fixtures (canonical Order finishes; 0 English text in 3D)
 # ---------------------------------------------------------------------------
 
+## the Order's fixtures from the delivered kits (longsong_affairs_kit.glb, longsong_econ_kit.glb), at the old fixtures' spots:
+## braziers and tiered butter lamps at the Assembly Hall porch and the Great Gate shrine, the canonical bell by the porch,
+## folio benches outside the Printing House and on the White Palace study terrace, saffron debate carpets and the debate
+## bell in the Debate Court, sparring posts and a polearm rack on the Drill Ground. 0 if the kits are not in the checkout.
+func _build_kit_fixtures() -> int:
+	if not KitPiece.has_root(AFFAIRS_GLB, "BronzeIncenseBrazier"):
+		return 0
+	var n := 0
+	var P := [
+		# worship: porch (y 40) faces the court to the south (-z); the Gate shrine faces the approach (-z)
+		[AFFAIRS_GLB, "BronzeIncenseBrazier", Vector3(-5.5, 40.0, 62.5), 0.0],
+		[AFFAIRS_GLB, "BronzeIncenseBrazier", Vector3(5.5, 40.0, 62.5), 0.0],
+		[AFFAIRS_GLB, "TieredButterLampStand", Vector3(-8.5, 40.0, 63.5), PI],
+		[AFFAIRS_GLB, "TieredButterLampStand", Vector3(8.5, 40.0, 63.5), PI],
+		[AFFAIRS_GLB, "BronzeIncenseBrazier", Vector3(-8.5, -7.5, -182.0), 0.0],
+		[AFFAIRS_GLB, "BronzeIncenseBrazier", Vector3(8.5, -7.5, -182.0), 0.0],
+		[AFFAIRS_GLB, "TieredButterLampStand", Vector3(-11.5, -7.5, -181.0), PI],
+		[AFFAIRS_GLB, "TieredButterLampStand", Vector3(11.5, -7.5, -181.0), PI],
+		[AFFAIRS_GLB, "CanonicalBellRoot", Vector3(14.0, 40.0, 60.0), PI],
+		# study
+		[ECON_GLB, "ScriptoriumFolioBench", Vector3(-148.0, -7.5, -126.0), 0.0],
+		[ECON_GLB, "ScriptoriumFolioBench", Vector3(-143.0, -7.5, -126.0), 0.0],
+		[ECON_GLB, "ScriptoriumFolioBench", Vector3(-56.0, 62.5, 58.0), 0.4],
+		[ECON_GLB, "ScriptoriumFolioBench", Vector3(-52.0, 62.5, 62.0), 0.4],
+		# training: Debate Court cobbles at y 40.35
+		[AFFAIRS_GLB, "DebateSaffronCarpet", Vector3(-9.0, 40.35, 46.0), 0.0],
+		[AFFAIRS_GLB, "DebateSaffronCarpet", Vector3(0.0, 40.35, 46.0), 0.0],
+		[AFFAIRS_GLB, "DebateSaffronCarpet", Vector3(9.0, 40.35, 46.0), 0.0],
+		[AFFAIRS_GLB, "DebateBellStand", Vector3(13.5, 40.35, 46.0), -PI * 0.5],
+		[AFFAIRS_GLB, "WardenSparringPost", Vector3(-48.0, -7.5, -135.0), 0.0],
+		[AFFAIRS_GLB, "WardenSparringPost", Vector3(-43.8, -7.5, -135.0), 0.6],
+		[AFFAIRS_GLB, "WardenSparringPost", Vector3(-39.6, -7.5, -135.0), 1.2],
+		[AFFAIRS_GLB, "WardenSparringPost", Vector3(-35.4, -7.5, -135.0), 1.8],
+		[AFFAIRS_GLB, "WardenPolearmRack", Vector3(-53.5, -7.5, -135.0), PI * 0.5],
+	]
+	for p_v: Variant in P:
+		var p: Array = p_v
+		# the White Palace roof's study terrace (y 62.5 is under it): its benches are dropped onto the roof from above
+		var from_up := 24.0 if (p[2] as Vector3).y > 60.0 else 0.0
+		var nd := KitPiece.place(root, str(p[0]), str(p[1]), p[2] as Vector3, float(p[3]), false, true, from_up)
+		if nd != null:
+			n += 1
+	metrics["kit_fixtures"] = n
+	return n
+
+
 func _build_worship_fixtures() -> int:
 	var n := 0
 	var bronze := StandardMaterial3D.new()
@@ -325,6 +378,17 @@ func _build_training_fixtures() -> int:
 func _build_diplomacy_pavilion() -> int:
 	var n := 0
 	# Saffron & crimson Diplomatic Reception Canopy in open ground east of Pilgrims' Square (clear of curved arc walls)
+	var kit_pav := KitPiece.place(root, AFFAIRS_GLB, "DiplomaticPavilion", Vector3(36.0, -7.5, -162.0), 0.0, false)
+	if kit_pav != null:
+		kit_pav.name = "DiplomaticPavilion"
+		n += 1
+	else:
+		n += _build_pavilion_fallback()
+	return n + _park_palanquin()
+
+
+func _build_pavilion_fallback() -> int:
+	var n := 0
 	var pav := Node3D.new()
 	pav.name = "DiplomaticPavilion"
 	pav.position = Vector3(36.0, -7.5, -162.0)
@@ -344,6 +408,11 @@ func _build_diplomacy_pavilion() -> int:
 	pav.add_child(roof)
 	root.add_child(pav)
 	n += 1
+	return n
+
+
+func _park_palanquin() -> int:
+	var n := 0
 
 	# Real 3D xanadu_court_palanquin parked beside the Diplomatic Pavilion for visiting envoys
 	var vl := VehiclesLoader.new()

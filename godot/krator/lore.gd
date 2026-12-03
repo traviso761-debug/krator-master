@@ -14,6 +14,16 @@ static var _by_id := {}
 static var _by_name := {}
 static var _loaded := false
 
+const PLACE_BLURBS := {
+	"deep-ward": {
+		"id": "deep-ward",
+		"title": "Deep-Ward (qDīp-cWād)",
+		"category": "cities",
+		"aliases": ["deep-ward", "deep-ward (qdīp-cwād)", "qdīp-cwād", "deep-ward anchorage"],
+		"text": "Deep-Ward (qDīp-cWād, px 148,492) is the sheltered home storm roadstead of the Fleet-Born (cFlīt-qBōn) in the Drownlands: two thousand pelagic dive-nomads living aboard coupled three-hull Ark-Wards moored behind a +125.4 m serpentinite refuge skerry beside an -85 m Lost-City brucite fault trench. With zero land cottages and a 1.88 m diurnal tide unable to careen deep hulls, crews smelt silvery paktong offshore, dive caustic vents for frost-coral, and warp out over the deep trench within four minutes when 260 Hz hydrophones catch an approaching Ghost Tsunami.",
+	},
+}
+
 
 static func load_doc(path: String = PATH) -> Dictionary:
 	if _loaded:
@@ -52,12 +62,26 @@ static func categories() -> Array:
 
 static func entry(id: String) -> Dictionary:
 	load_doc()
-	return _by_id.get(id, {}) as Dictionary
+	if _by_id.has(id):
+		return _by_id.get(id, {}) as Dictionary
+	if PLACE_BLURBS.has(id):
+		return PLACE_BLURBS[id] as Dictionary
+	return {}
 
 
 static func find(term: String) -> Dictionary:
 	load_doc()
-	return _by_name.get(_norm(term), {}) as Dictionary
+	var k := _norm(term)
+	if _by_name.has(k):
+		return _by_name.get(k, {}) as Dictionary
+	for fb_v: Variant in PLACE_BLURBS.values():
+		var fb: Dictionary = fb_v as Dictionary
+		if _norm(str(fb.get("title", ""))) == k:
+			return fb
+		for al_v: Variant in (fb.get("aliases", []) as Array):
+			if _norm(str(al_v)) == k:
+				return fb
+	return {}
 
 
 static func wrap_text(text: String, width: int = WRAP) -> String:

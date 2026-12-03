@@ -123,7 +123,22 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"almua": "voth",
 	"blitrit": "voth",
 	"azoth": "voth",
-	"dhelv": "voth",
+	"dhelv": "zeijani",
+	"zeijani": "zeijani",
+	"zeydanin": "zeijani",
+	"islanders": "islanders",
+	"kautoa": "islanders",
+	"sikau": "islanders",
+	"hikau": "islanders",
+	"valapo": "islanders",
+	"hetanini": "islanders",
+	"hookfleet": "hookfleet",
+	"port_mira": "hookfleet",
+	"hykkousoi": "hykkousoi",
+	"ys": "hykkousoi",
+	"ring_sea_pirates": "ring_sea_pirates",
+	"ring_sea_mariners": "ring_sea_pirates",
+	"noahs_regret": "ring_sea_pirates",
 	"drum_vinvolk": "drum_vinvolk",
 	"drum": "drum_vinvolk",
 	"vinvolk": "drum_vinvolk",
@@ -152,6 +167,15 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"shumar": "yusar_wheel",
 	"carcosa": "yusar_wheel",
 	"wheel": "yusar_wheel",
+	"cflit_qbon": "cflit_qbon",
+	"fleet_born": "cflit_qbon",
+	"fleetborn": "cflit_qbon",
+	"qdip_cwad": "cflit_qbon",
+	"deep_ward": "cflit_qbon",
+	"arcoforte": "cflit_qbon",
+	"shore_kin": "shore_kin",
+	"shorekin": "shore_kin",
+	"half_divers": "shore_kin",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -379,6 +403,66 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 		"label": "Shock-Mounted Yusar Cybernetic Actuator & Voltaic Ley-Cell Rack", "cat_proto": "", "trade_glb": "yusar_cybernetics_energy_cell_rack", "culture": "yusar_wheel",
 		"size": Vector3(0.52, 0.38, 0.40), "cap_m3": 0.052, "cap_kg": 68.0, "tare_kg": 12.0,
 	},
+	"paktong_ingot_nephrite_cradle": {
+		"label": "Nephrite-Cradled Fleet-Born Paktong (Cu-Ni-Zn) Ingot Stack", "cat_proto": "", "trade_glb": "paktong_ingot_nephrite_cradle", "culture": "cflit_qbon",
+		"size": Vector3(0.54, 0.34, 0.40), "cap_m3": 0.052, "cap_kg": 165.0, "tare_kg": 14.0,
+	},
+	"frost_coral_brine_carboy": {
+		"label": "Paktong-Caged Emissive Frost-Coral Sea-Brine Carboy", "cat_proto": "", "trade_glb": "frost_coral_brine_carboy", "culture": "cflit_qbon",
+		"size": Vector3(0.46, 0.48, 0.46), "cap_m3": 0.056, "cap_kg": 52.0, "tare_kg": 9.5,
+	},
+	"golden_sea_byssus_skein_bale": {
+		"label": "Pandan-Pressed Golden Sea-Byssus Skein & Sève-Bleue Batik Bale", "cat_proto": "", "trade_glb": "golden_sea_byssus_skein_bale", "culture": "shore_kin",
+		"size": Vector3(0.52, 0.38, 0.40), "cap_m3": 0.058, "cap_kg": 34.0, "tare_kg": 3.8,
+	},
+	"pearl_nacre_ambergris_strongbox": {
+		"label": "Paktong-Bound Drift-Teak Pearl, Ambergris & Brucite Marine-Soap Chest", "cat_proto": "", "trade_glb": "pearl_nacre_ambergris_strongbox", "culture": "cflit_qbon",
+		"size": Vector3(0.50, 0.36, 0.38), "cap_m3": 0.048, "cap_kg": 62.0, "tare_kg": 11.5,
+	},
+	"pycnandra_nickel_bioash_cask": {
+		"label": "Fireclay-Lined Pycnandra & Tealcoppice Nickel Bio-Ash Cask", "cat_proto": "", "trade_glb": "pycnandra_nickel_bioash_cask", "culture": "shore_kin",
+		"size": Vector3(0.44, 0.48, 0.44), "cap_m3": 0.054, "cap_kg": 76.0, "tare_kg": 9.0,
+	},
+	"zeijani_alecap_fungal_crock_rack": {
+		"label": "Zero-Iron Woven Tuff-Reed & Copper-Banded Glazed Alecap Crock Rack", "cat_proto": "", "trade_glb": "zeijani_alecap_fungal_crock_rack", "culture": "zeijani",
+		"size": Vector3(0.50, 0.40, 0.42), "cap_m3": 0.056, "cap_kg": 58.0, "tare_kg": 9.5,
+	},
+	"zeijani_silbaru_silver_tuff_coffer": {
+		"label": "Carved Cream-Tuff & Bronze-Pinned Ṣilbaru Silver Ingot Strongbox", "cat_proto": "", "trade_glb": "zeijani_silbaru_silver_tuff_coffer", "culture": "zeijani",
+		"size": Vector3(0.50, 0.34, 0.38), "cap_m3": 0.046, "cap_kg": 168.0, "tare_kg": 18.0,
+	},
+	"kautoa_shell_money_pearl_chest": {
+		"label": "Carved Sumba Hardwood Chest w/ Nacre Inlay, Pearls & Shell-Money Coils", "cat_proto": "", "trade_glb": "kautoa_shell_money_pearl_chest", "culture": "islanders",
+		"size": Vector3(0.50, 0.36, 0.38), "cap_m3": 0.048, "cap_kg": 64.0, "tare_kg": 11.0,
+	},
+	"islander_hinggi_tapa_cloth_bale": {
+		"label": "Sennit-Lashed Bale of Indigo Hinggi Ikat & Bark Tapa Cloth Rolls", "cat_proto": "", "trade_glb": "islander_hinggi_tapa_cloth_bale", "culture": "islanders",
+		"size": Vector3(0.54, 0.38, 0.40), "cap_m3": 0.060, "cap_kg": 38.0, "tare_kg": 3.6,
+	},
+	"valapo_charcoal_iron_bloom_cradle": {
+		"label": "Bamboo & Hardwood Carrying Cradle of Valapo Forged Charcoal-Iron Blooms", "cat_proto": "", "trade_glb": "valapo_charcoal_iron_bloom_cradle", "culture": "islanders",
+		"size": Vector3(0.54, 0.32, 0.40), "cap_m3": 0.050, "cap_kg": 152.0, "tare_kg": 8.5,
+	},
+	"port_mira_ranjrum_cask_pallet": {
+		"label": "Brass-Stenciled Coopered Ranjrum Hogshead Casks on Dunnage Chocks", "cat_proto": "", "trade_glb": "port_mira_ranjrum_cask_pallet", "culture": "hookfleet",
+		"size": Vector3(0.56, 0.42, 0.44), "cap_m3": 0.068, "cap_kg": 88.0, "tare_kg": 14.0,
+	},
+	"hookfleet_salvage_alloy_bundle": {
+		"label": "Chain-Lashed Torch-Cut Ancient Ship-Plate & Cupronickel Pipe Bundle", "cat_proto": "", "trade_glb": "hookfleet_salvage_alloy_bundle", "culture": "hookfleet",
+		"size": Vector3(0.56, 0.34, 0.40), "cap_m3": 0.054, "cap_kg": 162.0, "tare_kg": 11.0,
+	},
+	"throne_wild_ranj_resin_fardel": {
+		"label": "Fumarole-Cured Wild Ranj Bark Quills & Amber Resin Fardel", "cat_proto": "", "trade_glb": "throne_wild_ranj_resin_fardel", "culture": "andaru",
+		"size": Vector3(0.50, 0.36, 0.38), "cap_m3": 0.050, "cap_kg": 36.0, "tare_kg": 3.2,
+	},
+	"pirate_prize_plunder_sea_chest": {
+		"label": "Iron-Strapped Corsair Sea Chest Overflowing w/ Captured Bullion & Prize Ledgers", "cat_proto": "", "trade_glb": "pirate_prize_plunder_sea_chest", "culture": "ring_sea_pirates",
+		"size": Vector3(0.52, 0.38, 0.40), "cap_m3": 0.052, "cap_kg": 124.0, "tare_kg": 16.0,
+	},
+	"smuggler_false_bottom_amphora_crate": {
+		"label": "Slatted Olive-Amphora Crate w/ Pried False Lower Compartment & BT-10 Phials", "cat_proto": "", "trade_glb": "smuggler_false_bottom_amphora_crate", "culture": "ring_sea_pirates",
+		"size": Vector3(0.50, 0.44, 0.42), "cap_m3": 0.058, "cap_kg": 66.0, "tare_kg": 12.5,
+	},
 }
 
 static var _char_prop_specs_loaded: bool = false
@@ -604,8 +688,22 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "hayrant"
 		if orig.contains("yusar") or orig.contains("shumar") or orig.contains("carcosa") or orig.contains("wheel"):
 			return "yusar_wheel"
+		if orig.contains("shore_kin") or orig.contains("shore-kin") or orig.contains("shorekin") or orig.contains("pycnandra") or orig.contains("kauri"):
+			return "shore_kin"
+		if orig.contains("cflit") or orig.contains("fleet-born") or orig.contains("fleetborn") or orig.contains("deep-ward") or orig.contains("deep_ward") or orig.contains("drownlands") or orig.contains("arcoforte"):
+			return "cflit_qbon"
 		if orig.contains("eternian") or orig.contains("eternal state") or orig.contains("sanctum") or orig.contains("lux") or orig.contains("tone") or orig.contains("farport"):
 			return "eternian"
+		if orig.contains("zeijani") or orig.contains("dhelv") or orig.contains("zey'danin") or orig.contains("zeydanin"):
+			return "zeijani"
+		if orig.contains("islander") or orig.contains("kautoa") or orig.contains("sikau") or orig.contains("hikau") or orig.contains("valapo"):
+			return "islanders"
+		if orig.contains("hookfleet") or orig.contains("port mira") or orig.contains("port_mira"):
+			return "hookfleet"
+		if orig.contains("hykkousoi") or orig.contains("amphitriton") or orig == "ys":
+			return "hykkousoi"
+		if orig.contains("pirate") or orig.contains("noah") or orig.contains("smuggler") or orig.contains("ring sea mariner"):
+			return "ring_sea_pirates"
 	if container_specs.has(id):
 		var cspec: Dictionary = container_specs[id] as Dictionary
 		var cc := String(cspec.get("culture", ""))

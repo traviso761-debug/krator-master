@@ -11188,6 +11188,727 @@
         0.15,
         0.41
       ]
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Tin-Bronze Tuff-Mason Pick",
+      "slot": "hand",
+      "hand": "R",
+      "grip": "fist",
+      "kind": "tool",
+      "support": [
+        0.0,
+        -0.12,
+        0.0,
+        0.0,
+        0.38,
+        0.0
+      ],
+      "blade": [
+        0.46,
+        0.63
+      ],
+      "id": "msh_zeijani_tuff_mason_pick",
+      "glb": "pieces/props/msh_zeijani_tuff_mason_pick.glb",
+      "name": "Zeijani Tin-Bronze Tuff-Mason Pick"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Glow-Fungus Bronze Lantern",
+      "slot": "hand",
+      "hand": "L",
+      "grip": "fist",
+      "kind": "tool",
+      "hang": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hang_clear": [
+        0.075,
+        0.055,
+        0.235
+      ],
+      "id": "msh_zeijani_glow_fungus_lantern",
+      "glb": "pieces/props/msh_zeijani_glow_fungus_lantern.glb",
+      "name": "Zeijani Glow-Fungus Bronze Lantern"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff",
+      "slot": "hand",
+      "hand": "R",
+      "grip": "fist",
+      "kind": "staff",
+      "support": [
+        0.0,
+        0.26,
+        0.0,
+        0.0,
+        0.78,
+        0.0
+      ],
+      "blade": [
+        0.96,
+        1.24
+      ],
+      "id": "msh_zeijani_kiva_basalt_staff",
+      "glb": "pieces/props/msh_zeijani_kiva_basalt_staff.glb",
+      "name": "Zeijani Raufarhólshellir Basalt & Ṣilbaru Kiva Staff"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Bronze & Knapped-Obsidian Khopesh",
+      "slot": "hand",
+      "hand": "R",
+      "grip": "fist",
+      "kind": "sword",
+      "blade": [
+        0.11,
+        0.81
+      ],
+      "id": "msh_zeijani_obsidian_kopesh",
+      "glb": "pieces/props/msh_zeijani_obsidian_kopesh.glb",
+      "name": "Zeijani Bronze & Knapped-Obsidian Khopesh"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Lugged Tin-Bronze Lava-Tube Boar Spear",
+      "slot": "hand",
+      "hand": "R",
+      "grip": "fist",
+      "kind": "spear",
+      "support": [
+        0.0,
+        0.28,
+        0.0,
+        0.0,
+        0.86,
+        0.0
+      ],
+      "blade": [
+        1.06,
+        1.48
+      ],
+      "id": "msh_zeijani_tube_boar_spear",
+      "glb": "pieces/props/msh_zeijani_tube_boar_spear.glb",
+      "name": "Zeijani Lugged Tin-Bronze Lava-Tube Boar Spear"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Kipuka Horn & Angel-Trumpet Poison Bow",
+      "slot": "hand",
+      "hand": "L",
+      "both": true,
+      "grip": "fist",
+      "kind": "bow",
+      "arrow_arm": 1.65,
+      "string": [
+        0.0,
+        0.64,
+        -0.088,
+        0.0,
+        -0.64,
+        -0.088
+      ],
+      "arrow": "arrow",
+      "id": "msh_zeijani_kipuka_poison_bow",
+      "glb": "pieces/props/msh_zeijani_kipuka_poison_bow.glb",
+      "name": "Zeijani Kipuka Horn & Angel-Trumpet Poison Bow"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Stepped-Arch Bronze Ranj Thurible",
+      "slot": "hand",
+      "hand": "R",
+      "grip": "fist",
+      "kind": "mace",
+      "blade": [
+        0.3,
+        0.56
+      ],
+      "id": "msh_zeijani_ranj_thurible",
+      "glb": "pieces/props/msh_zeijani_ranj_thurible.glb",
+      "name": "Zeijani Stepped-Arch Bronze Ranj Thurible"
+    },
+    {
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Arms & Liturgical Gear",
+      "label": "Zeijani Labyrinth-Relief Bronze & Basalt Shield",
+      "slot": "shield",
+      "hand": "L",
+      "grip": "fist",
+      "low_turn": 90,
+      "kind": "shield",
+      "id": "msh_zeijani_labyrinth_shield",
+      "glb": "pieces/props/msh_zeijani_labyrinth_shield.glb",
+      "name": "Zeijani Labyrinth-Relief Bronze & Basalt Shield"
+    },
+    {
+      "label": "Zeijani Cast-Bronze, Tuff-Bezel & Polished Obsidian Heliostat Mirror",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.12,
+        0.38
+      ],
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Subterranean Tools & Edibles",
+      "id": "zj_bronze_skylight_mirror",
+      "name": "Zeijani Cast-Bronze, Tuff-Bezel & Polished Obsidian Heliostat Mirror",
+      "slot": "hand",
+      "glb": "pieces/props/zj_bronze_skylight_mirror.glb"
+    },
+    {
+      "label": "Zeijani Cave-Reed & Copper-Wire Dead-Air Canary Sentinel Cage",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "fist",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.082,
+        0.082,
+        0.255
+      ],
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Subterranean Tools & Edibles",
+      "id": "zj_co2_canary_wicker_cage",
+      "name": "Zeijani Cave-Reed & Copper-Wire Dead-Air Canary Sentinel Cage",
+      "slot": "hand",
+      "glb": "pieces/props/zj_co2_canary_wicker_cage.glb"
+    },
+    {
+      "label": "Zeijani Blown Lamp-Glass & Copper Filigree Goblet of Alecap Distillate",
+      "hand": "R",
+      "kind": "cup",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.118,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Subterranean Tools & Edibles",
+      "id": "Sip_ZeijaniAlecapGlassGoblet",
+      "name": "Zeijani Blown Lamp-Glass & Copper Filigree Goblet of Alecap Distillate",
+      "slot": "hand",
+      "glb": "pieces/props/Sip_ZeijaniAlecapGlassGoblet.glb"
+    },
+    {
+      "label": "Zeijani Hammered-Copper Skewer of Roasted Pale-Fungi Caps & Glazed Ashroot",
+      "hand": "R",
+      "kind": "food",
+      "grip": "fist",
+      "point": [
+        0.0,
+        0.236,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "zeijani",
+      "culture_label": "Zeijani (Dhelv & Zey'danin)",
+      "subset": "Zeijani Subterranean Tools & Edibles",
+      "id": "Bite_ZeijaniAshrootFungiSkewer",
+      "name": "Zeijani Hammered-Copper Skewer of Roasted Pale-Fungi Caps & Glazed Ashroot",
+      "slot": "hand",
+      "glb": "pieces/props/Bite_ZeijaniAshrootFungiSkewer.glb"
+    },
+    {
+      "label": "Andarū Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "fist",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.086,
+        0.086,
+        0.245
+      ],
+      "people": "andaru",
+      "culture_label": "Andaru · Throne Ash-Nomads",
+      "subset": "Ash-Nomad & Andaru Hand Props",
+      "id": "and_brimstone_gag_cake_pot",
+      "name": "Andarū Vented Volcanic-Clay Fumarole Pot Smoldering w/ Brimstone Gag-Cake",
+      "slot": "hand",
+      "glb": "pieces/props/and_brimstone_gag_cake_pot.glb"
+    },
+    {
+      "label": "Andarū Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "andaru",
+      "culture_label": "Andaru · Throne Ash-Nomads",
+      "subset": "Ash-Nomad & Andaru Hand Props",
+      "id": "and_blue_ink_hide_scroll",
+      "name": "Andarū Rolled Pale Beetle-Parchment Scroll w/ Blue-Ink 25-Wedge Glyphs & Chitin Rod",
+      "slot": "hand",
+      "glb": "pieces/props/and_blue_ink_hide_scroll.glb"
+    },
+    {
+      "label": "Hikau Coconut-Midrib & Cowrie-Shell Swell-Refraction Wave Stick-Chart",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "isl_hikau_wave_stick_chart",
+      "name": "Hikau Coconut-Midrib & Cowrie-Shell Swell-Refraction Wave Stick-Chart",
+      "slot": "hand",
+      "glb": "pieces/props/isl_hikau_wave_stick_chart.glb"
+    },
+    {
+      "label": "Kautoan Coiled Sennit Tally-Cord of Royal Nacre Shell-Money & Gold Mamuli Pendant",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "fist",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.078,
+        0.078,
+        0.26
+      ],
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "isl_kautoa_shell_money_string",
+      "name": "Kautoan Coiled Sennit Tally-Cord of Royal Nacre Shell-Money & Gold Mamuli Pendant",
+      "slot": "hand",
+      "glb": "pieces/props/isl_kautoa_shell_money_string.glb"
+    },
+    {
+      "label": "Carved Banded Charonia Triton Shell War-Horn (Pū) w/ Braided Sennit Sling",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.12,
+        0.35
+      ],
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "isl_triton_conch_trumpet",
+      "name": "Carved Banded Charonia Triton Shell War-Horn (Pū) w/ Braided Sennit Sling",
+      "slot": "hand",
+      "glb": "pieces/props/isl_triton_conch_trumpet.glb"
+    },
+    {
+      "label": "Valapo Charcoal-Iron Smith's Box-Jaw Tongs Gripping Glowing Bloom Bar",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.22,
+        0.56
+      ],
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "isl_valapo_bloomery_tongs",
+      "name": "Valapo Charcoal-Iron Smith's Box-Jaw Tongs Gripping Glowing Bloom Bar",
+      "slot": "hand",
+      "glb": "pieces/props/isl_valapo_bloomery_tongs.glb"
+    },
+    {
+      "label": "Polished Half-Coconut Bilo Cup of Earthy Ceremonial Kava",
+      "hand": "R",
+      "kind": "cup",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.058,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "Sip_IslanderCoconutKavaCup",
+      "name": "Polished Half-Coconut Bilo Cup of Earthy Ceremonial Kava",
+      "slot": "hand",
+      "glb": "pieces/props/Sip_IslanderCoconutKavaCup.glb"
+    },
+    {
+      "label": "Folded Pandan-Leaf Packet of Roasted Purple Taro & Breadfruit Cake",
+      "hand": "R",
+      "kind": "food",
+      "grip": "fist",
+      "point": [
+        0.0,
+        0.146,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "islanders",
+      "culture_label": "Ring Sea Islanders",
+      "subset": "Islander Navigation, Craft & Edibles",
+      "id": "Bite_IslanderPandanTaroParcel",
+      "name": "Folded Pandan-Leaf Packet of Roasted Purple Taro & Breadfruit Cake",
+      "slot": "hand",
+      "glb": "pieces/props/Bite_IslanderPandanTaroParcel.glb"
+    },
+    {
+      "label": "Port Mira Heavy Brass 50-km Truce Compass-Seal Stamp & Wax-Sealed Prize Ledger",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "flat",
+      "upright": [
+        1,
+        0,
+        0
+      ],
+      "people": "hykkousoi",
+      "culture_label": "Hookfleet · Port Mira Truce",
+      "subset": "Hookfleet Salvage & Prize Gear",
+      "id": "hf_port_mira_truce_charter_seal",
+      "name": "Port Mira Heavy Brass 50-km Truce Compass-Seal Stamp & Wax-Sealed Prize Ledger",
+      "slot": "hand",
+      "glb": "pieces/props/hf_port_mira_truce_charter_seal.glb"
+    },
+    {
+      "label": "Hookfleet Brass & Braided-Hose Oxy-Arc Hull-Cutter Salvage Torch",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.18,
+        0.48
+      ],
+      "people": "hykkousoi",
+      "culture_label": "Hookfleet · Port Mira Truce",
+      "subset": "Hookfleet Salvage & Prize Gear",
+      "id": "hf_salvage_cutting_torch",
+      "name": "Hookfleet Brass & Braided-Hose Oxy-Arc Hull-Cutter Salvage Torch",
+      "slot": "hand",
+      "glb": "pieces/props/hf_salvage_cutting_torch.glb"
+    },
+    {
+      "label": "Hookfleet Coopered Brass-Hooped Teak Tot-Mug of Dark Spiced Ranjrum",
+      "hand": "R",
+      "kind": "cup",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.028,
+        0.092,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "hykkousoi",
+      "culture_label": "Hookfleet · Port Mira Truce",
+      "subset": "Hookfleet Salvage & Prize Gear",
+      "id": "Sip_HookfleetRanjrumTotMug",
+      "name": "Hookfleet Coopered Brass-Hooped Teak Tot-Mug of Dark Spiced Ranjrum",
+      "slot": "hand",
+      "glb": "pieces/props/Sip_HookfleetRanjrumTotMug.glb"
+    },
+    {
+      "label": "Hookfleet Stamped Ship's Hardtack Topped w/ Brined Kelp & Smoked Fish",
+      "hand": "R",
+      "kind": "food",
+      "grip": "wide",
+      "point": [
+        0.0,
+        0.128,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "hykkousoi",
+      "culture_label": "Hookfleet · Port Mira Truce",
+      "subset": "Hookfleet Salvage & Prize Gear",
+      "id": "Bite_HookfleetPickledKelpBiscuit",
+      "name": "Hookfleet Stamped Ship's Hardtack Topped w/ Brined Kelp & Smoked Fish",
+      "slot": "hand",
+      "glb": "pieces/props/Bite_HookfleetPickledKelpBiscuit.glb"
+    },
+    {
+      "label": "Throne Kipuka Curved Bronze & Obsidian Bark-Scoring Knife w/ Bamboo Ranj Sap-Spile",
+      "hand": "R",
+      "kind": "dagger",
+      "grip": "fist",
+      "blade": [
+        0.085,
+        0.325
+      ],
+      "people": "zeijani",
+      "culture_label": "Throne Windward Kipukas",
+      "subset": "Throne Kipuka Resin & Placer Tools",
+      "id": "tk_ranj_resin_spile_knife",
+      "name": "Throne Kipuka Curved Bronze & Obsidian Bark-Scoring Knife w/ Bamboo Ranj Sap-Spile",
+      "slot": "hand",
+      "glb": "pieces/props/tk_ranj_resin_spile_knife.glb"
+    },
+    {
+      "label": "Throne Windward Fluted Hardwood Conical Placer-Gold Washing Batea Bowl",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "people": "zeijani",
+      "culture_label": "Throne Windward Kipukas",
+      "subset": "Throne Kipuka Resin & Placer Tools",
+      "id": "tk_windward_gold_batea_pan",
+      "name": "Throne Windward Fluted Hardwood Conical Placer-Gold Washing Batea Bowl",
+      "slot": "hand",
+      "glb": "pieces/props/tk_windward_gold_batea_pan.glb"
+    },
+    {
+      "label": "Pyrographed Calabash Gourd Cup of Steaming Spiced Ranj-Bark Infusion",
+      "hand": "R",
+      "kind": "cup",
+      "grip": "wide",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.096,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "zeijani",
+      "culture_label": "Throne Windward Kipukas",
+      "subset": "Throne Kipuka Resin & Placer Tools",
+      "id": "Sip_ThroneSpicedRanjGourd",
+      "name": "Pyrographed Calabash Gourd Cup of Steaming Spiced Ranj-Bark Infusion",
+      "slot": "hand",
+      "glb": "pieces/props/Sip_ThroneSpicedRanjGourd.glb"
+    },
+    {
+      "label": "Engraved Vernier Brass Mariner's Sea-Octant w/ Ebony Frame & Horizon Mirrors",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.08,
+        0.33
+      ],
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Mariners",
+      "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
+      "id": "rsm_brass_mariner_octant",
+      "name": "Engraved Vernier Brass Mariner's Sea-Octant w/ Ebony Frame & Horizon Mirrors",
+      "slot": "hand",
+      "glb": "pieces/props/rsm_brass_mariner_octant.glb"
+    },
+    {
+      "label": "Shipwright's Live-Oak Caulking Mallet & Turned Brass Belaying Pin",
+      "hand": "R",
+      "kind": "tool",
+      "grip": "fist",
+      "blade": [
+        0.24,
+        0.34
+      ],
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Mariners",
+      "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
+      "id": "rsm_caulking_mallet_pin",
+      "name": "Shipwright's Live-Oak Caulking Mallet & Turned Brass Belaying Pin",
+      "slot": "hand",
+      "glb": "pieces/props/rsm_caulking_mallet_pin.glb"
+    },
+    {
+      "label": "Boiling-Bay Hooded Corroded-Brass Wrecker Storm-Lantern w/ Green-Yellow Sulfur Lens",
+      "hand": "L",
+      "kind": "tool",
+      "grip": "fist",
+      "hang": [
+        0,
+        0,
+        1
+      ],
+      "hang_clear": [
+        0.086,
+        0.086,
+        0.262
+      ],
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Pirates & Wreckers",
+      "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
+      "id": "rsm_false_beacon_sulfur_lantern",
+      "name": "Boiling-Bay Hooded Corroded-Brass Wrecker Storm-Lantern w/ Green-Yellow Sulfur Lens",
+      "slot": "hand",
+      "glb": "pieces/props/rsm_false_beacon_sulfur_lantern.glb"
+    },
+    {
+      "label": "Salt-Glazed Bellarmine Stoneware Grog Jug w/ Hooked-Sun Stamp & Cork",
+      "hand": "R",
+      "kind": "cup",
+      "grip": "fist",
+      "upright": [
+        0,
+        1,
+        0
+      ],
+      "point": [
+        0.026,
+        0.134,
+        0.0
+      ],
+      "edible": {
+        "kind": "drink",
+        "mode": "drink",
+        "stages": [
+          "Sip_0",
+          "Sip_1",
+          "Sip_2"
+        ]
+      },
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Pirates & Wreckers",
+      "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
+      "id": "Sip_PirateStonewareGrogJug",
+      "name": "Salt-Glazed Bellarmine Stoneware Grog Jug w/ Hooked-Sun Stamp & Cork",
+      "slot": "hand",
+      "glb": "pieces/props/Sip_PirateStonewareGrogJug.glb"
+    },
+    {
+      "label": "Square Ship's Sea-Biscuit & Dark Spiced Salted Sea-Lion Jerky Strip",
+      "hand": "R",
+      "kind": "food",
+      "grip": "wide",
+      "point": [
+        0.0,
+        0.145,
+        0.0
+      ],
+      "edible": {
+        "kind": "food",
+        "mode": "eat",
+        "stages": [
+          "Bite_0",
+          "Bite_1",
+          "Bite_2"
+        ]
+      },
+      "people": "ring_sea_mariners",
+      "culture_label": "Ring Sea Mariners",
+      "subset": "Ring Sea Navigation, Shipwright & Pirate Gear",
+      "id": "Bite_SailorSaltedSeaLionHardtack",
+      "name": "Square Ship's Sea-Biscuit & Dark Spiced Salted Sea-Lion Jerky Strip",
+      "slot": "hand",
+      "glb": "pieces/props/Bite_SailorSaltedSeaLionHardtack.glb"
     }
   ]
 }
