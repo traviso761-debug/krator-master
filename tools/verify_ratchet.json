@@ -1,36 +1,350 @@
 {
  "_doc": "The universal verify asserts (tools/harness.py verify_page) each page failed when they were introduced. A listed assert only warns for that page; anything else fails. Take a page's entries out at its own rebuild turn, once fixed: python3 tools/harness.py ratchet --write <page>.",
  "pages": {
+  "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": {
+   "leaf-stems": "2026-12-02: 52 of 2053 foliage cards float under tight stem audit (2.53% > 1.50%)"
+  },
+  "biomes/arch/dist/arch-lakes.html": {
+   "water-mouths": "2026-12-02: The Arch Axial River (inter-lake trunk channel) runs 55 m unfaded inside Upper Axial Rift Lake (+14.5 m freshwater graben basin) near (-421,277)"
+  },
+  "biomes/copperglacier/dist/copperglacier-azurite.html": {
+   "water-mouths": "2026-12-02: The meltwater stream (from the snout's north portal into the tarn) runs 27 m unfaded inside The Copper Tarn (milky azure: rock flour and the copper's salts; its secondary crater's collar round it) nea"
+  },
+  "biomes/crater-drylands/dist/crater-drylands-edge.html": {
+   "samplers": "2026-12-02: 67 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, atmRainOcc, uKHzA, uKHzB, uDetail, uGran, uGranB, uCarpet)"
+  },
+  "biomes/crater-drylands/dist/crater-drylands-n.html": {
+   "samplers": "2026-12-02: 58 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, atmRainOcc, uKHzA, uKHzB, uDetail, uGran, uGranB, uCarpet)"
+  },
+  "biomes/crater-drylands/dist/crater-drylands-s.html": {
+   "samplers": "2026-12-02: 72 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (uNoise, atmRainOcc, uKHzA, uKHzB, uDetail, uGran, uGranB, uCarpet)"
+  },
+  "biomes/crater-drylands/dist/crater-drylands-salt.html": {
+   "samplers": "2026-12-02: 71 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, atmRainOcc, uKHzA, uKHzB, uDetail, uGran, uGranB, uCarpet)"
+  },
+  "biomes/crater-drylands/dist/crater-drylands.html": {
+   "samplers": "2026-12-02: 58 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, atmRainOcc, uKHzA, uKHzB, uDetail, uGran, uGranB, uCarpet)"
+  },
+  "biomes/cut/dist/cut.html": {
+   "water-mouths": "2026-12-02: The creek (snowmelt off the lip) runs 46 m unfaded inside The upper lake (-1,456 m: endorheic, salt at its far end) near (-451,335)"
+  },
+  "biomes/eastabyss/dist/eastabyss-lakes.html": {
+   "leaf-stems": "2026-12-02: 376 of 3709 foliage cards float under tight stem audit (10.14% > 1.50%)"
+  },
+  "biomes/eastabyss/dist/eastabyss.html": {
+   "leaf-stems": "2026-12-02: 221 of 3520 foliage cards float under tight stem audit (6.28% > 1.50%)",
+   "water-mouths": "2026-12-02: The east river runs 119 m unbanked through submerged bed of The marsh pools near (1235,50)"
+  },
+  "biomes/ebadlands/dist/ebadlands-canyons.html": {
+   "samplers": "2026-12-02: 47 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/ebadlands/dist/ebadlands-waste.html": {
+   "samplers": "2026-12-02: 48 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/ebadlands/dist/ebadlands.html": {
+   "samplers": "2026-12-02: 64 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
   "biomes/ehighlands/dist/ehighlands.html": {
-   "eye:*": "2026-11-01: 1 views: Ragbark eye [-758.1, 216.6, 1027.3]: under BufferGeometry (0.0 m above)",
-   "instance-cap": "2026-11-01: 1 items past the cap (scene scan, cap 250000): biome:ichu 396010"
+   "instance-cap": "2026-12-02: 1 items past the cap (BIO.capReport): ehigh/ichu 378679 > 250000 (no capWhy)"
+  },
+  "biomes/firebliss/dist/firebliss-east.html": {
+   "water-mouths": "2026-12-02: The Weyt Warra (out of the lake and down its gorge toward the Labyrinth) runs 88 m unfaded inside East Bliss Vale's lake (warm: the lowest of the four) near (-138,-117)"
+  },
+  "biomes/godstep/dist/godstep-redlands.html": {
+   "leaf-stems": "2026-12-02: 2 of 3 foliage cards float under tight stem audit (66.67% > 1.50%)"
+  },
+  "biomes/godthrone/dist/godthrone-blood.html": {
+   "samplers": "2026-12-02: 20 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/godthrone/dist/godthrone-flank.html": {
+   "samplers": "2026-12-02: 9 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/godthrone/dist/godthrone-gills-ladder.html": {
+   "samplers": "2026-12-02: 17 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/godthrone/dist/godthrone-gills.html": {
+   "samplers": "2026-12-02: 21 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/godthrone/dist/godthrone-orange.html": {
+   "samplers": "2026-12-02: 8 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/godthrone/dist/godthrone.html": {
+   "samplers": "2026-12-02: 13 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, uDetail, uRockFace, uBand, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/guilin/dist/guilin.html": {
+   "error-panel": "2026-12-03: 'card bambooleaf (card.bamboo.giant) on item bambooleaf is a crown on the clump with no \"stems\": its sprigs sit centred on the twig, the image upside down (python3 tools/textures/check_cells.py <build",
+   "leaf-stems": "2026-12-03: 1345 of 3619 foliage cards float under tight stem audit (37.16% > 1.50%)"
+  },
+  "biomes/highrift/dist/highrift-coulee.html": {
+   "samplers": "2026-12-02: 31 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmRainOcc, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/highrift/dist/highrift-gjar.html": {
+   "samplers": "2026-12-02: 30 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmRainOcc, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/highrift/dist/highrift-mirror.html": {
+   "samplers": "2026-12-02: 25 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/highrift/dist/highrift.html": {
+   "samplers": "2026-12-02: 38 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmRainOcc, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/k-guilin/dist/k-guilin.html": {
+   "leaf-stems": "2026-12-02: 52 of 3040 foliage cards float under tight stem audit (1.71% > 1.50%)",
+   "water-mouths": "2026-12-02: The wadi (a seasonal river: the wet season's channel in its bed of bars) runs 165 m unfaded inside The great lake (fresh water; Trigon on its south shore, 5 km east) near (237,-150)"
+  },
+  "biomes/korona/dist/korona-gorge.html": {
+   "leaf-stems": "2026-12-02: 47 of 1305 foliage cards float under tight stem audit (3.60% > 1.50%)"
+  },
+  "biomes/labyrinth/dist/labyrinth-paddocks.html": {
+   "water-mouths": "2026-12-03: The Paddocks Beck (out of the bastion's ravine) runs 677 m unfaded inside The graben lake (1,820 m) near (-300,600)"
+  },
+  "biomes/neouterwall/dist/neouterwall-badlands.html": {
+   "samplers": "2026-12-03: 33 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/neouterwall/dist/neouterwall-garnet.html": {
+   "samplers": "2026-12-03: 37 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (uNoise, uKHzA, uKHzB, atmRainOcc, atmSnowBare, uL0, uKSCol, uKSBed)"
+  },
+  "biomes/neouterwall/dist/neouterwall-portal.html": {
+   "samplers": "2026-12-03: 22 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/neouterwall/dist/neouterwall-shoulder.html": {
+   "samplers": "2026-12-03: 29 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/neouterwall/dist/neouterwall-steam.html": {
+   "samplers": "2026-12-03: 37 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (uNoise, uKHzA, uKHzB, atmRainOcc, atmSnowBare, uL0, uKSCol, uKSBed)"
+  },
+  "biomes/neouterwall/dist/neouterwall.html": {
+   "samplers": "2026-12-03: 36 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (uNoise, uKHzA, uKHzB, atmRainOcc, atmSnowBare, uL0, uKSCol, uKSBed)"
+  },
+  "biomes/nwbay/dist/nwbay-caverns.html": {
+   "water-mouths": "2026-12-03: The river (the lowland reach) runs 238 m unfaded inside The bay near (775,613)"
+  },
+  "biomes/nwbay/dist/nwbay.html": {
+   "water-mouths": "2026-12-03: The river (the lowland reach) runs 238 m unfaded inside The bay near (775,613)"
+  },
+  "biomes/nwlowlands/dist/nwlowlands-margins.html": {
+   "water-mouths": "2026-12-03: The river runs 24 m unfaded inside The lake near (1074,809)"
+  },
+  "biomes/nwlowlands/dist/nwlowlands.html": {
+   "water-mouths": "2026-12-03: The river runs 40 m unfaded inside The lake near (94,-77)"
+  },
+  "biomes/opalvalley/dist/opalvalley.html": {
+   "samplers": "2026-12-03: 36 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmRainOcc, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/rift/dist/rift-jungle.html": {
+   "water-mouths": "2026-12-03: The river (the lowland) runs 83 m unfaded inside The terminal sea near (-1116,-1460); The delta channel runs 62 m unfaded inside The terminal sea near (-1322,-1378)"
+  },
+  "biomes/rift/dist/rift.html": {
+   "water-mouths": "2026-12-03: The east stream runs 46 m unfaded inside The algal lake near (840,2078); The west stream runs 38 m unfaded inside The algal lake near (-1081,1810)"
+  },
+  "biomes/riftrim/dist/riftrim-barrens.html": {
+   "samplers": "2026-12-03: 32 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-fowlers.html": {
+   "samplers": "2026-12-03: 40 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-gorge.html": {
+   "samplers": "2026-12-03: 40 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-hearths.html": {
+   "samplers": "2026-12-03: 39 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/riftrim/dist/riftrim-ice.html": {
+   "samplers": "2026-12-03: 36 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-icecut.html": {
+   "samplers": "2026-12-03: 40 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-lakes.html": {
+   "samplers": "2026-12-03: 39 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/riftrim/dist/riftrim-pass.html": {
+   "samplers": "2026-12-03: 29 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uKHzA, uKHzB, uDetail, uKSCol, uKSBed, uKSAlt, uKSNz)"
+  },
+  "biomes/ringisles/dist/ringisles-high.html": {
+   "samplers": "2026-12-03: 72 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (wtrBed, uNoise, atmFogBeltT, uMacro, uG_litter, uG_sand, uG_grass, uG_burn)",
+   "water-mouths": "2026-12-03: The north valley's stream runs 57 m unfaded inside The Ring Sea near (1350,-2913); The north-east valley's stream runs 60 m unfaded inside The Ring Sea near (2866,-1791); The great valley's stream run"
+  },
+  "biomes/ringisles/dist/ringisles-lagoon.html": {
+   "samplers": "2026-12-03: 39 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (wtrBed, uNoise, uMacro, uG_litter, uG_sand, uG_wetsand, uG_grass, uG_cured)"
+  },
+  "biomes/ringisles/dist/ringisles.html": {
+   "samplers": "2026-12-03: 51 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (wtrBed, uNoise, uMacro, uG_litter, uG_sand, uG_wetsand, uG_grass, uG_cured)"
+  },
+  "biomes/sedesert/dist/sedesert-bowl.html": {
+   "leaf-stems": "2026-12-03: 111 of 2757 foliage cards float under tight stem audit (4.03% > 1.50%)",
+   "samplers": "2026-12-03: 40 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uDetail, uBowlNoise, uG_salt, uG_ochre, uG_soda, uG_efflor, uG_dune, uG_yard)",
+   "water-mouths": "2026-12-03: A distributary of the delta runs 115 m unfaded inside The Bowl lake near (-690,-1046); A distributary of the delta runs 114 m unfaded inside The Bowl lake near (-271,-1071); A distributary of the delt"
+  },
+  "biomes/sedesert/dist/sedesert-mantis.html": {
+   "leaf-stems": "2026-12-03: 50 of 2203 foliage cards float under tight stem audit (2.27% > 1.50%)",
+   "samplers": "2026-12-03: 41 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, uDetail, uBowlNoise, uG_salt, uG_ochre, uG_efflor, uG_playa, uG_reedbed)",
+   "water-mouths": "2026-12-03: A spring stream runs 84 m unfaded inside The Bowl lake near (-386,-868); A spring stream runs 94 m unfaded inside The Bowl lake near (810,-271); A spring stream runs 91 m unfaded inside The Bowl lake "
+  },
+  "biomes/sedesert/dist/sedesert.html": {
+   "leaf-stems": "2026-12-03: 275 of 3372 foliage cards float under tight stem audit (8.16% > 1.50%)"
+  },
+  "biomes/seouterwall/dist/seouterwall-ambertarn.html": {
+   "samplers": "2026-12-03: 32 linked programs, the most samplers 17 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 17 (uNoise, uKHzA, uKHzB, atmRainOcc, atmSnowBare, uL0, uKSCol, uKSBed)"
+  },
+  "biomes/seouterwall/dist/seouterwall-coppertarn.html": {
+   "samplers": "2026-12-03: 37 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/seouterwall/dist/seouterwall-gatetarn.html": {
+   "samplers": "2026-12-03: 34 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/seouterwall/dist/seouterwall-jadecrest.html": {
+   "samplers": "2026-12-03: 33 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/seouterwall/dist/seouterwall-mirrorscarp.html": {
+   "samplers": "2026-12-03: 30 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/seouterwall/dist/seouterwall.html": {
+   "samplers": "2026-12-03: 34 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/siphon-pits/dist/siphon-pits.html": {
+   "samplers": "2026-12-03: 22 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uKHzA, uKHzB, atmRainOcc, atmSnowBare, uDetail, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/swbay/dist/swbay.html": {
+   "water-mouths": "2026-12-03: The river runs 267 m unfaded inside The bay near (-613,775)"
+  },
+  "biomes/swhighlands/dist/swhighlands-caverns.html": {
+   "samplers": "2026-12-03: 34 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, wtrHollowT, uKHzA, uKHzB, uRG, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/swhighlands/dist/swhighlands-coast.html": {
+   "samplers": "2026-12-03: 22 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, wtrHollowT, uKHzA, uKHzB, uDetail, uRG, uKSCol, uKSBed)"
+  },
+  "biomes/swhighlands/dist/swhighlands-rainwall.html": {
+   "samplers": "2026-12-03: 22 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, wtrHollowT, uKHzA, uKHzB, uDetail, uRG, uKSCol, uKSBed)"
+  },
+  "biomes/swhighlands/dist/swhighlands-treeline.html": {
+   "samplers": "2026-12-03: 21 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, wtrHollowT, uKHzA, uKHzB, uDetail, uRG, uKSCol, uKSBed)"
+  },
+  "biomes/swhighlands/dist/swhighlands.html": {
+   "samplers": "2026-12-03: 32 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (atmRainOcc, wtrHollowT, uKHzA, uKHzB, uRG, uKSCol, uKSBed, uKSAlt)"
   },
   "biomes/swlowlands/dist/swlowlands-delta.html": {
-   "seat-sweeps": "2026-11-03: contact 66 of 36187: [{\"id\":\"biome:fan#3231\",\"status\":\"buried\",\"depth\":0.5552533090681864,\"gap\":null,\"h\":null},{\"id\":\"biome:fan#3240\",\"status\":\"buried\",\"depth\":0.567356436778933,\"ga"
+   "seat-sweeps": "2026-12-03: contact 66 of 36187: [{\"id\":\"biome:fan#3231\",\"status\":\"buried\",\"depth\":0.5552533090681864,\"gap\":null,\"h\":null},{\"id\":\"biome:fan#3240\",\"status\":\"buried\",\"depth\":0.567356436778933,\"ga"
   },
   "biomes/swlowlands/dist/swlowlands-gorge.html": {
-   "seat-sweeps": "2026-11-03: contact 123 of 36175: [{\"id\":\"biome:melon#0\",\"status\":\"float\",\"gap\":0.8371130169834657,\"depth\":0,\"h\":237.61578856939875},{\"id\":\"biome:melon#1\",\"status\":\"float\",\"gap\":1.74946963338700"
+   "seat-sweeps": "2026-12-03: contact 123 of 36175: [{\"id\":\"biome:melon#0\",\"status\":\"float\",\"gap\":0.8371130169834657,\"depth\":0,\"h\":237.61578856939875},{\"id\":\"biome:melon#1\",\"status\":\"float\",\"gap\":1.74946963338700",
+   "water-mouths": "2026-12-03: The river runs 415 m unfaded inside The bayou and the river near (-1166,-797)"
   },
   "biomes/swlowlands/dist/swlowlands.html": {
-   "seat-sweeps": "2026-11-03: contact 17 of 39269: [{\"id\":\"biome:fan#6300\",\"status\":\"float\",\"gap\":0.4466096873564589,\"depth\":0,\"h\":1.7777190923930681},{\"id\":\"biome:fan#7084\",\"status\":\"float\",\"gap\":0.370985028199"
+   "seat-sweeps": "2026-12-03: contact 17 of 39269: [{\"id\":\"biome:fan#6300\",\"status\":\"float\",\"gap\":0.4466096873564589,\"depth\":0,\"h\":1.7777190923930681},{\"id\":\"biome:fan#7084\",\"status\":\"float\",\"gap\":0.370985028199",
+   "water-mouths": "2026-12-03: The river runs 36 m unfaded inside The bayou and the river near (94,-77)"
+  },
+  "biomes/throne/dist/throne-blast.html": {
+   "samplers": "2026-12-03: 24 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uStrBand, uDetail, map, uKG0, uKG1, uKG2, uKG3, uKG4)"
+  },
+  "biomes/throne/dist/throne-caldera.html": {
+   "samplers": "2026-12-03: 24 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uStrBand, uDetail, map, uKG0, uKG1, uKG2, uKG3, uKG4)"
+  },
+  "biomes/throne/dist/throne-delta.html": {
+   "samplers": "2026-12-03: 35 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (wtrBed, uDetail, map, uKG0, uKG1, uKG2, uKG3, uKG4)"
+  },
+  "biomes/throne/dist/throne-isle.html": {
+   "samplers": "2026-12-03: 54 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (wtrBed, uMacro, uG_canopy, map, uKG0, uKG1, uKG2, uKG3); MeshStandardMaterial 15 (uMacro,"
+  },
+  "biomes/throne/dist/throne-vents.html": {
+   "samplers": "2026-12-03: 101 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshStandardMaterial 16 (uG_thermal, uMacro, map, uKG0, uKG1, uKG2, uKG3, uKG4)"
+  },
+  "biomes/tiers/dist/tiers-lip.html": {
+   "water-mouths": "2026-12-03: The notch's channel (the lake running to the Lip) runs 982 m unfaded inside The Lake of the Tiers (the upper lake, 1,150 m) near (-257,-5)"
+  },
+  "biomes/wouterwall/dist/wouterwall-edge.html": {
+   "samplers": "2026-12-03: 34 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/wouterwall/dist/wouterwall-slumps.html": {
+   "samplers": "2026-12-03: 35 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/wouterwall/dist/wouterwall-sturzstrom.html": {
+   "samplers": "2026-12-03: 34 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
+  },
+  "biomes/wouterwall/dist/wouterwall.html": {
+   "samplers": "2026-12-03: 36 linked programs, the most samplers 16 (fail at 16, warn at 15; this GL allows 16): MeshLambertMaterial 16 (uNoise, uKHzA, uKHzB, atmRainOcc, uL0, uKSCol, uKSBed, uKSAlt)"
   },
   "biomes/xanadu/dist/xanadu-cloud.html": {
-   "seat-sweeps": "2026-11-03: contact 1060 of 95012: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 1060 of 94988: [{\"id\":\"biome:cushion#60\",\"status\":\"buried\",\"depth\":0.3795375066995257,\"gap\":null,\"h\":null},{\"id\":\"biome:cushion#148\",\"status\":\"buried\",\"depth\":0.35681556344046"
   },
   "biomes/xanadu/dist/xanadu-descent.html": {
-   "seat-sweeps": "2026-11-03: contact 305 of 62001: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 305 of 62001: [{\"id\":\"biome:star#0\",\"status\":\"off\",\"depth\":0,\"gap\":null,\"h\":null},{\"id\":\"biome:star#2\",\"status\":\"off\",\"depth\":0,\"gap\":null,\"h\":null}]",
+   "water-mouths": "2026-12-03: Ālph runs 138 m unfaded inside The Vale's lake (its outlet) near (-1605,-1538)"
   },
   "biomes/xanadu/dist/xanadu-floor.html": {
-   "seat-sweeps": "2026-11-03: contact 158 of 41380: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 158 of 41380: [{\"id\":\"biome:frond#240\",\"status\":\"float\",\"gap\":0.599884248836311,\"depth\":0,\"h\":62.82357564018161},{\"id\":\"biome:frond#600\",\"status\":\"float\",\"gap\":0.558800227788"
   },
   "biomes/xanadu/dist/xanadu-gills.html": {
-   "seat-sweeps": "2026-11-03: contact 691 of 37287: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 691 of 38227: [{\"id\":\"biome:cushion#6\",\"status\":\"float\",\"gap\":0.32921860949591064,\"depth\":0,\"h\":3019.9630254130593},{\"id\":\"biome:cushion#38\",\"status\":\"buried\",\"depth\":0.31909"
   },
   "biomes/xanadu/dist/xanadu-ranges.html": {
-   "seat-sweeps": "2026-11-03: contact 483 of 49108: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 483 of 49108: [{\"id\":\"biome:cushion#33\",\"status\":\"float\",\"gap\":0.39047919867471137,\"depth\":0,\"h\":3359.4005318661207},{\"id\":\"biome:cushion#84\",\"status\":\"float\",\"gap\":0.4201536"
   },
   "biomes/xanadu/dist/xanadu.html": {
-   "seat-sweeps": "2026-11-03: contact 239 of 59368: the kit's older floor passes on steep ground (and on a station, past the drawn ground's edge: 'off'); the same count is the build's own LAND.feetOwed (biomes/xanadu/KNOWN_ISSUES.md)"
+   "seat-sweeps": "2026-12-03: contact 239 of 59368: [{\"id\":\"biome:cushion#17\",\"status\":\"float\",\"gap\":0.6279323283582698,\"depth\":0,\"h\":473.44892388992014},{\"id\":\"biome:cushion#38\",\"status\":\"buried\",\"depth\":0.65589",
+   "water-mouths": "2026-12-03: The sacred river runs 135 m unfaded inside The lake near (693,-506)"
+  },
+  "openworld/east-abyss/dist/east-abyss.html": {
+   "water-mouths": "2026-12-03: Rvr Šms runs 2756 m unfaded inside The Ring Sea near (-111600,364010); Rīfar al-Dhahab runs 1224 m unfaded inside The Ring Sea near (16601,27600); Wādī al-Naft runs 1164 m unfaded inside The Ring Sea "
+  },
+  "openworld/isle-demo/dist/isle-demo.artifact.html": {
+   "water-mouths": "2026-12-03: Ered Baatar runs 1971 m unfaded inside lake 3 near (125941,-119041)"
+  },
+  "openworld/isle-demo/dist/isle-demo.html": {
+   "water-mouths": "2026-12-03: Ered Baatar runs 1971 m unfaded inside lake 3 near (125941,-119041)"
+  },
+  "openworld/iziz-cluster/dist/iziz-cluster.html": {
+   "water-mouths": "2026-12-03: Kǫ' Baatar runs 379 m unfaded inside lake 3 near (27971,-14386); Rrivar brij runs 198 m unfaded inside The Ring Sea near (-11946,21532); Vai Toka runs 454 m unfaded inside lake 0 near (-48250,-142838)"
+  },
+  "openworld/oidong-highrift/dist/oidong-highrift.html": {
+   "water-mouths": "2026-12-03: Solṭ Riwā runs 632 m unfaded inside The Ring Sea near (-186346,-40081); Verdigris Beck runs 644 m unfaded inside The Ring Sea near (-6347,34134); Keb Riwā (canyon) runs 1840 m unfaded inside The Ring "
+  },
+  "openworld/pinnacle/dist/pinnacle.html": {
+   "water-mouths": "2026-12-03: Auwai Kura runs 1052 m unfaded inside The Ring Sea near (7988,305412); Kǫ' Baatar runs 312 m unfaded inside lake 51 near (132009,393607); Sīng-Hām runs 226 m unfaded inside The Ring Sea near (-188996,"
+  },
+  "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
+   "water-mouths": "2026-12-03: Qol Siṭrīm runs 815 m unfaded inside The Ring Sea near (-40197,-47159); Swīṭ Siṭrīm runs 1410 m unfaded inside The Ring Sea near (-3574,-41662); the stream of Pāṭari runs 149 m unfaded inside The Ring"
+  },
+  "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
+   "water-mouths": "2026-12-03: the stream of Māuṭh runs 93 m unfaded inside The Ring Sea near (14437,30340)"
+  },
+  "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
+   "water-mouths": "2026-12-03: Ālph runs 240 m unfaded inside The Ring Sea near (-499420,45565); Solṭ Riwā runs 2312 m unfaded inside The Ring Sea near (43317,89804); Keb Riwā runs 2188 m unfaded inside The Ring Sea near (-401798,5"
+  },
+  "settlements/basilisk/dist/basilisk.html": {
+   "water-mouths": "2026-12-03: Tlahn Gill runs 1776 m unfaded inside Eastern Terminal Sea near (3875,1225)"
+  },
+  "settlements/eternian-canal/dist/eternian-canal.html": {
+   "water-mouths": "2026-12-03: Hak-Ma River runs 1185 m unfaded inside Jing-Hai Mirror Sea (Pound P0) near (-69,-853)"
+  },
+  "settlements/gihon/dist/gihon.html": {
+   "water-mouths": "2026-12-03: the Opal River runs 1112 m unfaded inside The Lower Xanadu Lake near (860,-700)"
+  },
+  "settlements/highlands/dist/roketstad.html": {
+   "leaf-stems": "2026-12-03: 43 of 2610 foliage cards float under tight stem audit (1.65% > 1.50%)"
+  },
+  "settlements/kirstabal/dist/kirstabal.html": {
+   "water-mouths": "2026-12-03: Keb Riwa runs 1448 m unfaded inside The Lower Xanadu Lake near (2500,-3820)"
+  },
+  "settlements/komodo/dist/komodo.html": {
+   "water-mouths": "2026-12-03: Kruk Warra (r088, 51.3 m3/s) runs 271 m unfaded inside The eastern terminal sea near (11050,-2975)"
+  },
+  "settlements/nulab/dist/nulab.html": {
+   "water-mouths": "2026-12-03: The Chimes Riba runs 17933 m unfaded inside The great lake near (13500,14100)"
+  },
+  "settlements/shade/dist/shade.html": {
+   "leaf-stems": "2026-12-03: 100 of 2354 foliage cards float under tight stem audit (4.25% > 1.50%)"
+  },
+  "settlements/verge/dist/verge.html": {
+   "leaf-stems": "2026-12-03: 193 of 2845 foliage cards float under tight stem audit (6.78% > 1.50%)"
+  },
+  "settlements/voth/dist/voth-city.html": {
+   "leaf-stems": "2026-12-03: 192 of 4008 foliage cards float under tight stem audit (4.79% > 1.50%)"
+  },
+  "settlements/xanadu-lake/dist/xanadu-lake.html": {
+   "water-mouths": "2026-12-03: the stream runs 36 m unfaded inside Erewhon's lake near (430,19)"
+  },
+  "settlements/ys/dist/ys.html": {
+   "water-mouths": "2026-12-03: The river runs 96 m unfaded inside The sea near (87,634)"
   }
  }
 }

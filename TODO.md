@@ -212,6 +212,19 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
+  and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
+  `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
+  15, eye 1, Guilin's crown card (`card.bamboo.giant`, no stems) as its error panel. Only those four checks' entries were kept (a
+  load that failed `page-ready` or `gl-context` in the bare ratchet run is not this check's to excuse); the character labs never
+  reach ready in a bare ratchet load, so their survey checks are unread there. Fix each page at its own turn and rerun
+  `python3 tools/harness.py ratchet --write <page>` (a passing page leaves the file).
+- **`biomes/loom-chasms` monocline: 3 of 229 cards float** (1.31 % against the test's 1 %; `node
+  biomes/loom-chasms/tests/test-loom-chasms.js`, "5ac guards pass"), red in Stage 8's test_all. Seat them, rebuild, verify.
+- **Timed node tests red under load** (Stage 8's test_all ran beside two GPU ratchets): `core/region/tests/test-east-rift.js`
+  (715 s against 4 min), `test-xan-economy.js` (628 s against 4 min) and `test-catch.js` (past the 4000 s step limit). Rerun on
+  a quiet machine before calling them slow.
+
 - **`check_cells.py --strict` cannot replace its ratchet yet** (2026-12-02, Stage 8 Phase F step 33): 152 faults in 19
   `materials.json` (125 WHOLE SHEET, 18 NO STEM, 5 CELL CUTS, 2 CROWN WITHOUT STEMS, 2 CELL OFF GRID; `python3
   tools/textures/check_cells.py --strict` prints the cell each wants). Stage 8 fixed 39 and locked that in
