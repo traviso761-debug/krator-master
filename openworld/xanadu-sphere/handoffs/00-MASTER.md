@@ -26,9 +26,14 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   `smarchw0001` (818,1531) inside the Sultanate (polygon `rmufcgvtxatfx` took the vertex 818,1535) and in
   xanadu-lake-shore's sites with a 10 km corridor from Erehwon (its road comes at the region's next cut); caravan N6
   ends at Erehwon's pin. It also fixes `51-region-store.js`, which doesn't parse on `godot-unity` (told the coordinator).
-- **In flight:** 5.1e48: the south march fort (843,1546), and the east one (853,1540) if it is outside too, brought
-  inside the Sultanate the same way; the lizardmen's posts (South-Rim Muster, Gold-Lode Watch, Tuatara) stay outside
-  (the master's call, 2026-12-03: the march forts are the Sultanate's).
+- **Done:** edit 48 (5.1e48, records), `1aa5490e7` on `claude/abora-1203`, test_smodel 436/0 (the master's call,
+  2026-12-03: the march forts are the Sultanate's). The south watch fort `smarchs0001` (843,1546) stood inside the
+  lizardmen's polygon: one shared vertex 840,1551 moves both borders, so the lizardmen lose a small notch round the
+  fort. The "east fort" at 853,1540 is the Beacon (`sbeacon00001`), already the Sultanate's. All three march places
+  are in xanadu-lake-shore's sites with corridors from Erehwon; their roads come at the region's next cut. South-Rim
+  Muster, Gold-Lode Watch and Tuatara stay the lizardmen's. 05 plans its frontier on these borders.
+- **For integration:** `claude/abora-1203` carries four commits, in order: 3adc14964, d3818c91e, 7049884f7, 1aa5490e7.
+  After it, the region re-cuts (xanadu-lake-shore, xanadu-north-shore, xanadu-oidong-highrift, the Azure Dream's).
 - **Stale pins left in code and data** (from the report), each for its owner: `xan-tune.js` 101 (the great isle),
   386 (Erehwon at 841,1517), 522 and `resources-settlements.json` (805,1516): 03 with the Sim master; the Beacon's and
   the Flashing Eye's sight lines and `export_godot_lake_towns.js` (the isle): 02; `xanadu-north-shore/verify.py:47`:
