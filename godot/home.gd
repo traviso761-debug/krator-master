@@ -498,14 +498,45 @@ func _button_style(b: Button, col: Color, ready: bool) -> void:
 func _card(e: Dictionary, col: Color, width: float, label: String = "") -> Control:
 	var ready := bool(e.get("ready", false))
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(width, 78.0)
-	b.text = "%s\n%s" % [label if label != "" else short_name(e), (sub_name(e) if label == "" else short_name(e)) + ("" if ready else "   (needs data)")]
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 15)
+	var has_pic := FileAccess.file_exists(thumb_path(str(e.get("id", ""))))
+	b.custom_minimum_size = Vector2(width, 92.0 if has_pic else 78.0)
 	b.tooltip_text = _tip(e)
 	_button_style(b, col, ready)
 	b.pressed.connect(func(): open_entry(e))
+	if has_pic:
+		var row := HBoxContainer.new()
+		row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 8.0
+		row.offset_top = 8.0
+		row.offset_right = -8.0
+		row.offset_bottom = -8.0
+		row.add_theme_constant_override("separation", 10)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		row.add_child(_thumb(e, col))
+		var names := VBoxContainer.new()
+		names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		names.alignment = BoxContainer.ALIGNMENT_CENTER
+		names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(names)
+		var n1 := Label.new()
+		n1.text = label if label != "" else short_name(e)
+		n1.add_theme_font_size_override("font_size", 16)
+		n1.add_theme_color_override("font_color", INK if ready else Color(INK.r, INK.g, INK.b, 0.5))
+		n1.clip_text = true
+		names.add_child(n1)
+		var n2 := Label.new()
+		n2.text = (sub_name(e) if label == "" else short_name(e)) + ("" if ready else "   (needs data)")
+		n2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n2.max_lines_visible = 2
+		n2.add_theme_font_size_override("font_size", 12)
+		n2.add_theme_color_override("font_color", Color(INK.r, INK.g, INK.b, 0.8))
+		names.add_child(n2)
+	else:
+		b.text = "%s\n%s" % [label if label != "" else short_name(e), (sub_name(e) if label == "" else short_name(e)) + ("" if ready else "   (needs data)")]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.add_theme_font_size_override("font_size", 15)
 	return b
 
 
