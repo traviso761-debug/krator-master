@@ -1792,6 +1792,18 @@ Asked by the Xanadu sphere master after the D8 pin check (the owner: the model's
 - Also fixed: `51-region-store.js` didn't parse after the repair (the edit 44 block lacked its `localSave(); }`, as
   godot-unity's own copy does). test_smodel section 37.
 
+## 5.1 edit 48 (2026-12-03, records only, key 5.1e48): the south and east march forts
+
+The sphere master's follow-up: all three march forts (LIZARDMEN-CENSUS 5.3: 818,1531 / 843,1546 / 853,1540) belong to
+the Sultanate and get a road from Erehwon. The Lizardmen's frontier posts stay theirs: South-Rim Muster 820,1546,
+Gold-Lode Watch 856,1624 and Tuatara 818,1554. `edit_548_records.py`:
+- The south watch fort (`smarchs0001`, 843,1546) stood inside the Lizardmen's polygon. One shared vertex, 840,1551,
+  goes into both borders: the Sultanate's edge 837,1537 -> 885,1556 and the Lizardmen's 882,1553 -> 751,1516. The fort is
+  then 4 px inside the Sultanate and 5 px north of the Lizardmen's border, and the Muster stays 3 px inside theirs. The
+  script refuses to write if any fort or post would land on the wrong side.
+- The east fort is the Beacon (`sbeacon00001`, 853,1540), which was already inside.
+- Both join `xanadu-lake-shore` in SITES.json with a corridor from Erehwon (regMerged 5.1e48). test_smodel section 38.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and
