@@ -17,6 +17,7 @@ extends Node
 
 const Member := preload("res://krator/party/kparty_member.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KItems := preload("res://krator/items/kitems.gd")
 const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
 
 const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
@@ -819,6 +820,10 @@ func use_tool(m: Node3D, id: String) -> Dictionary:
 			r = _do_sneak(f)
 		"rally":
 			r = _do_rally(f, q)
+		"eat":
+			r = _do_provision(f, "food", "eat")
+		"drink":
+			r = _do_provision(f, "drink", "drink")
 	if bool(r.get("ok", false)):
 		if not _tool_ready.has(m):
 			_tool_ready[m] = {}
@@ -857,6 +862,24 @@ func _do_rally(f: Dictionary, q: float) -> Dictionary:
 	KCombatMorale.shift(st, lift * 0.5)
 	st.grant_combat_xp("leadership", 2.0 + float(n), 50.0)
 	return {"ok": true, "rallied": n, "why": ("%s rallies %d" % [_who(f), n]) if n > 0 else ("%s steadies alone" % _who(f))}
+
+
+## the sim's needs: it eats or drinks what it carries (KCombatUses.provision), the meter down by what it was
+func _do_provision(f: Dictionary, kind: String, need: String) -> Dictionary:
+	var m := f["member"] as Node3D
+	var st := f["stats"] as KCombatStats
+	var pv := KCombatUses.provision(m, kind)
+	if pv.is_empty():
+		return {"ok": false, "why": "%s has nothing to %s" % [_who(f), "eat" if kind == "food" else "drink"]}
+	var was := KCombatNeeds.meter(st, need)
+	if bool(pv["skin"]):
+		m.set_meta("skin_draughts", int(m.get_meta("skin_draughts", KCombatUses.SKIN_DRAUGHTS)) - 1)
+	else:
+		(m.get("inv") as RefCounted).call("remove", String(pv["id"]), 1)
+	KCombatNeeds.fill(st, need, float(pv["fill"]))
+	var what := "from the waterskin" if bool(pv["skin"]) else KItems.label(String(pv["id"])).to_lower()
+	return {"ok": true, "why": "%s %s %s (%s %d → %d)" % [_who(f), "eats" if kind == "food" else "drinks", what,
+		String(KCombatNeeds.LABEL[need]).to_lower(), int(was), int(KCombatNeeds.meter(st, need))]}
 
 
 ## how hidden a mine laid by one this stealthy is (KHazard tell.subtle): 0.55 at none, 0.95 at the top
@@ -1310,6 +1333,10 @@ func status_of(m: Node3D) -> Dictionary:
 			(" · outnumbered by %d near" % odds) if odds > 0 else ""]])
 	else:
 		dets.append(["Morale", "fearless (a machine)"])
+	if not st.status.is_machine:
+		var hap := KCombatNeeds.happiness(st)
+		dets.append(["Needs", "%s · mood %d (%s)%s" % [KCombatNeeds.describe(st), int(hap), KCombatNeeds.band(hap),
+			(" · wind and focus at %d%%" % int(st.need_k * 100.0)) if st.need_k < 0.995 else ""]])
 	dets.append(["Body", "toughness %d · strength %d · dexterity %d · athletics %d" % [int(st.toughness), int(st.strength), int(st.dexterity), int(st.athletics)]])
 	dets.append(["Stealth", "%d · sneaking, seen within %.1f m by day (%.0f m walking openly)" % [int(st.stealth),
 		KCombatAI.AGGRO_M * pow(1.0 - clampf(st.stealth / 100.0, 0.0, 0.95), 1.5), KCombatAI.AGGRO_M]])
@@ -1360,6 +1387,8 @@ func _effect_tip(e: String, d: Dictionary) -> String:
 		"routed": "Running from the fight: it strikes at nothing until clear of its foes (a Rally may stand it again)"}
 	if nerve.has(e):
 		return String(nerve[e])
+	if KCombatNeeds.TIPS.has(e):
+		return String(KCombatNeeds.TIPS[e])
 	return e.capitalize() + (": " + ", ".join(bits) if not bits.is_empty() else "")
 
 
@@ -2263,9 +2292,40 @@ func consciousness(m: Node3D) -> String:
 	return "dead"
 
 
+## the air's warmth where the party is (°C): the host sets it (the weather, the height); the cold meter rises under 16
+var ambient_c := 16.0
+
+
+## how much of the body each garment slot covers against the cold (a cloak or a coat over the back the most)
+const COVER := {"head": 0.12, "torso": 0.3, "gloves": 0.06, "legs": 0.2, "feet": 0.1, "back": 0.17}
+
+
+## what it wears keeps the cold out, 0..0.85: the slots its clothes cover (not what is in its hands), plate and mail
+## half (cold metal over padding), furs and wool the more
+func insulation(m: Node3D) -> float:
+	var inv: RefCounted = m.get("inv")
+	if inv == null:
+		return 0.0
+	var worn: Dictionary = inv.get("worn")
+	var k := 0.0
+	for slot: String in COVER:
+		if not worn.has(slot) or String(worn[slot]) == "":
+			continue
+		var rec := KItems.get_item(String(worn[slot]))
+		var mat := String(rec.get("mat", "cloth"))
+		var mk := 1.0
+		if mat in ["iron", "steel", "bronze", "mail", "scale", "ancient_alloy", "copper", "brass", "gold", "silver", "obsidian", "glass", "ceramic", "stone", "bone", "wood", "hardwood", "chitin"]:
+			mk = 0.5
+		elif mat in ["fur", "wool", "felt", "hide", "padded"]:
+			mk = 1.4
+		k += float(COVER[slot]) * mk
+	return clampf(k, 0.0, 0.85)
+
+
 ## time passes for everyone enlisted: `hours` of it (KCombatWounds.advance): wounds fester or heal, fevers rise and fall,
-## the healed scar. Their wind back, and the clock's poise. Returns {member: what happened}
-func pass_hours(hours: float) -> Dictionary:
+## the healed scar; the sim's needs rise (KCombatNeeds.advance: on the road by default, `ctx` {act, labour, fire, temp_c}).
+## Their wind back, and the clock's poise. Returns {member: what happened} (the wounds' report, and "needs": the needs')
+func pass_hours(hours: float, ctx: Dictionary = {}) -> Dictionary:
 	var out := {}
 	for m_v: Variant in by_member.keys():
 		var f: Dictionary = by_member[m_v]
@@ -2275,12 +2335,25 @@ func pass_hours(hours: float) -> Dictionary:
 		if st.status.is_machine:
 			continue
 		var r := KCombatWounds.advance(st, hours)
+		var c := {"act": "ROAD", "labour": 0.5, "temp_c": ambient_c, "insul": insulation(m_v as Node3D)}
+		c.merge(ctx, true)
+		r["needs"] = KCombatNeeds.advance(st, hours, c)
 		st.stamina = st.max_stamina
 		st.poise = st.max_poise
 		if st.blood_pool <= 0.0 or float(st.limbs["chest"]["hp"]) <= 0.0:
 			_down(f, {}, "chest", "dead")
 		out[m_v] = r
 	return out
+
+
+## the party makes camp: `hours` asleep (KCombatNeeds SLEEP: weariness falls; hunger and thirst come slower), by a fire
+## (the cold driven off) and, by water, every waterskin filled again
+func camp(hours: float = 8.0, fire: bool = true, water: bool = true) -> Dictionary:
+	var r := pass_hours(hours, {"act": "SLEEP", "labour": 0.0, "fire": fire})
+	if water:
+		for m_v: Variant in by_member.keys():
+			(m_v as Node3D).set_meta("skin_draughts", KCombatUses.SKIN_DRAUGHTS)
+	return r
 
 
 ## its brain poses it: a fight is on and it is neither down nor busy with a load

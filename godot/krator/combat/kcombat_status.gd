@@ -57,6 +57,15 @@ const DEFS := {
 	"shaken": {"cap": 1.0, "decay": 0.0, "roll_own": 0.06, "poise": 0.85, "colour": Color(0.85, 0.75, 0.45)},
 	"breaking": {"cap": 1.0, "decay": 0.0, "roll_own": 0.14, "poise": 0.7, "colour": Color(0.9, 0.55, 0.3)},
 	"routed": {"cap": 1.0, "decay": 0.0, "roll_own": 0.25, "colour": Color(0.95, 0.4, 0.3)},
+	# want (KCombatNeeds sets them from the sim's meters; they do not drain by themselves)
+	"hungry": {"cap": 1.0, "decay": 0.0, "colour": Color(0.78, 0.66, 0.38)},
+	"starving": {"cap": 1.0, "decay": 0.0, "slow": 0.12, "poise": 0.75, "colour": Color(0.85, 0.5, 0.3)},
+	"thirsty": {"cap": 1.0, "decay": 0.0, "colour": Color(0.5, 0.7, 0.85)},
+	"parched": {"cap": 1.0, "decay": 0.0, "slow": 0.15, "poise": 0.7, "roll_own": 0.06, "colour": Color(0.9, 0.6, 0.35)},
+	"weary": {"cap": 1.0, "decay": 0.0, "colour": Color(0.6, 0.6, 0.75)},
+	"exhausted": {"cap": 1.0, "decay": 0.0, "slow": 0.15, "poise": 0.7, "roll_own": 0.08, "colour": Color(0.55, 0.5, 0.8)},
+	"cold": {"cap": 1.0, "decay": 0.0, "colour": Color(0.7, 0.85, 0.95)},
+	"hypothermic": {"cap": 1.0, "decay": 0.0, "slow": 0.2, "poise": 0.6, "roll_own": 0.08, "colour": Color(0.55, 0.75, 1.0)},
 	# a blow to the head, a guard broken: the world swims a moment
 	"dazed": {"cap": 1.0, "decay": 0.35, "slow": 0.25, "roll_own": 0.2, "poise": 0.6, "colour": Color(0.95, 0.85, 0.5)},
 	# boons: what a gene shot or a cyber mod puts on (KCombatUses). `boon` marks them good; `heal` hp a second spread over

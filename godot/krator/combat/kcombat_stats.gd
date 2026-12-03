@@ -95,6 +95,9 @@ var leadership := 15.0       # steadying the side: a leader near lifts its comra
 var morale := 70.0           # nerve, 0..100 (KCombatMorale): shaken under 40, breaking under 20, routed at 5
 var routed := false          # running from the fight (KCombatAI flees) until clear of its foes
 var fearless := false        # no morale at all: machines, Stalkers
+var needs: Dictionary = {}    # the sim's meters (KCombatNeeds): eat, drink, sleep, warmth, 0 met .. 100 desperate
+var need_trait := ""         # the sim's trait that weighs them (glutton, ascetic ..)
+var need_k := 1.0            # its wind and focus come back at this (KCombatNeeds.need_k): hungry, weary, cold
 
 var skill_xp: Dictionary = {
 	"melee_attack": 0.0,
@@ -339,7 +342,7 @@ func stamina_regen() -> float:
 	var r := (8.0 + toughness * 0.08) * (1.0 - 0.6 * clampf(burden, 0.0, 1.0)) * (1.0 + 0.8 * clampf(status.level("adrenal"), 0.0, 1.0))
 	if status.has("breathless") or status.has("suffocating"):
 		r *= 0.5
-	return r
+	return r * need_k
 
 
 ## `exertion` stamina a second it is spending now (closing on a foe); otherwise it gets its breath back after a moment
@@ -630,7 +633,7 @@ func regen_poise(dt: float, is_guarding: bool = false, is_staggered: bool = fals
 	if not is_staggered:
 		var rate := (4.5 if is_guarding else 14.0) * (1.0 + toughness * 0.005) * status.poise_regen_mult()
 		poise = minf(max_poise, poise + rate * dt)
-	focus = minf(max_focus, focus + 6.0 * dt)
+	focus = minf(max_focus, focus + 6.0 * need_k * dt)
 
 
 func apply_block_poise(poise_dmg: float) -> bool:

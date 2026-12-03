@@ -100,6 +100,9 @@ func _ready() -> void:
 		if pm.has_meta("all_moves") or pm.get("inv") == null:
 			continue
 		(pm.get("inv") as RefCounted).call("add", "bandage", 3)
+		# and food and water for the road (the sim's needs: KCombatNeeds; the bar's Eat and Drink)
+		(pm.get("inv") as RefCounted).call("add", "ration", 3)
+		(pm.get("inv") as RefCounted).call("add", "waterskin", 1)
 		if j == 1:
 			(pm.get("inv") as RefCounted).call("add", "medkit", 1)
 	hud = PartyHud.new()
@@ -159,7 +162,7 @@ static func make_test_wizard(m: Node3D) -> void:
 	KCombatUses.ensure_items()
 	var inv: RefCounted = m.get("inv")
 	if inv != null:
-		for it: Array in [["bandage", 10], ["medkit", 3], ["repair_kit", 3], ["throwing_knife", 8], ["gene_regen", 5], ["gene_adrenal", 5], ["purgative", 5]]:
+		for it: Array in [["bandage", 10], ["medkit", 3], ["repair_kit", 3], ["throwing_knife", 8], ["gene_regen", 5], ["gene_adrenal", 5], ["purgative", 5], ["ration", 6], ["waterskin", 1]]:
 			inv.call("add", String(it[0]), int(it[1]))
 
 
@@ -177,8 +180,10 @@ func _on_selection_tools() -> void:
 			"call": func() -> String: return "%d raiders at the gate" % raid(3).size()},
 		{"id": "host:stalker", "label": "Bring a Stalker", "glyph": "stalker", "tip": "A plated Stalker walks in: swords barely mark it; try AP rounds, the arc caster, a blast",
 			"call": _bring_stalker},
-		{"id": "host:hours", "label": "Pass six hours", "glyph": "hourglass", "tip": "Six hours go by for the party: open wounds fester (fever, then the blood poisoned), dressed ones heal, the healed scar",
+		{"id": "host:hours", "label": "Pass six hours", "glyph": "hourglass", "tip": "Six hours on the road go by for the party: hunger, thirst, weariness (and the cold, in cold air) rise; open wounds fester (fever, then the blood poisoned), dressed ones heal, the healed scar",
 			"call": _pass_hours},
+		{"id": "host:camp", "label": "Make camp", "glyph": "campfire", "tip": "Eight hours asleep by a fire and water: weariness and the cold gone, hunger and thirst risen a little, every waterskin filled; wounds go on festering or healing",
+			"call": _make_camp},
 		{"id": "host:heal", "label": "Make the party whole", "glyph": "heal", "tip": "Every limb, the blood and the poise back, every status gone",
 			"call": _heal_party},
 	])
@@ -207,16 +212,22 @@ func _heal_party() -> String:
 		st.blood_pool = st.max_blood_pool
 		st.poise = st.max_poise
 		st.status.clear()
+		st.needs = KCombatNeeds.INIT.duplicate()
+		KCombatNeeds.sync(st)
 		st.wounds.clear()
 		st.scars.clear()
 		st.pain = 0.0
 	return "The party is whole"
 
 
-func _pass_hours() -> String:
+func _make_camp() -> String:
 	for m_v: Variant in party.get("members"):
 		combat.call("ready_member", m_v)
-	var r: Dictionary = combat.call("pass_hours", 6.0)
+	var r: Dictionary = combat.call("camp", 8.0)
+	return "The party camps eight hours" + _hours_said(r)
+
+
+func _hours_said(r: Dictionary) -> String:
 	var bits := PackedStringArray()
 	for m_v: Variant in r:
 		var x: Dictionary = r[m_v]
@@ -225,7 +236,17 @@ func _pass_hours() -> String:
 			bits.append("%s fevered%s" % [who, " (septic)" if bool(x["septic"]) else ""])
 		if not (x["scarred"] as Array).is_empty():
 			bits.append("%s scarred" % who)
-	return "Six hours pass" + ((": " + ", ".join(bits)) if not bits.is_empty() else "")
+		var nd: Dictionary = x.get("needs", {})
+		if not (nd.get("crossed", []) as Array).is_empty():
+			bits.append("%s %s" % [who, ", ".join(nd["crossed"])])
+	return (": " + ", ".join(bits)) if not bits.is_empty() else ""
+
+
+func _pass_hours() -> String:
+	for m_v: Variant in party.get("members"):
+		combat.call("ready_member", m_v)
+	var r: Dictionary = combat.call("pass_hours", 6.0)
+	return "Six hours on the road" + _hours_said(r)
 
 
 static func ground(_x: float, _z: float) -> float:
@@ -912,6 +933,23 @@ func _run_demo(dt: float) -> void:
 				kst.morale = 28.0                      # (after the falls she felt: shaken still)
 				KCombatMorale.sync(kst)
 				party.call("select", kira)
+				_shot_at = _t + 1.2
+		"needs":
+			# eighteen hours on the road in cold air (2 °C): hungry, thirsty, weary and cold; Kira eats and drinks from
+			# what she carries, then is selected: the status window's Needs row and pills, the bar's Eat and Drink
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				for m_v: Variant in ms:
+					combat.call("ready_member", m_v)
+				combat.set("ambient_c", 2.0)
+				combat.call("pass_hours", 18.0)
+				combat.call("use_tool", kira, "eat")
+				party.call("select", kira)
+				cam_dist = 7.0
+				cam_yaw = 0.5
+				cam_pitch = -0.3
+				var bar3: Node = hud.get("abilities")
+				(bar3.get("_scroll") as ScrollContainer).scroll_vertical = 100000
 				_shot_at = _t + 1.2
 		"stealth":
 			# by dusk, Kira sneaking up behind a raider who stands with his back to her; selected: the status window's Sneaking

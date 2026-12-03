@@ -26,7 +26,13 @@ const SUPPLIES := {
 	"gene_regen": {"n": "Regenerative gene shot", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
 	"gene_adrenal": {"n": "Adrenal gene shot", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
 	"purgative": {"n": "Purgative", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
+	"ration": {"n": "Trail ration", "kg": 0.4, "cat": "food", "kind": "food", "mat": "food", "stack": 6},
+	"waterskin": {"n": "Waterskin", "kg": 1.6, "cat": "gear", "mat": "cloth", "stack": 1},
 }
+## a full waterskin's draughts (the member's meta "skin_draughts": a camp by water fills it again)
+const SKIN_DRAUGHTS := 6
+## how much one takes off the meter: a ration, any other food (times its quality), a draught from a skin, any other drink
+const PROVISION_FILL := {"ration": 45.0, "food": 38.0, "skin": 35.0, "drink": 50.0}
 
 const USES := {
 	"tend": {"label": "Tend wounds", "glyph": "bandage", "do": "tend", "skill": "medicine", "cool": 3.0, "reach": 2.5,
@@ -61,6 +67,10 @@ Uses a bandage (a medkit does more); better with medicine"},
 		"tip": "Move quietly (again to walk openly): 60% of the pace and no running, but foes notice it only close by, the more so with stealth, in the dark and from behind. A blow on one that has not noticed it cannot be met, and lands 1.6 times as hard; a buried Stalker may not feel its tread"},
 	"rally": {"label": "Rally", "glyph": "rally", "do": "rally", "skill": "leadership", "cool": 30.0, "needs": {},
 		"tip": "Steady the side: every comrade within 12 m takes heart (the more with leadership), and one running stands again. A leader near lifts morale all the while"},
+	"eat": {"label": "Eat", "glyph": "bowl", "do": "eat", "cool": 3.0, "needs": {"food": "food"},
+		"tip": "Eat something it carries (a ration first): hunger down. Hungry, its wind and focus come back slower; starving, nothing cheers it"},
+	"drink": {"label": "Drink", "glyph": "waterskin", "do": "drink", "cool": 3.0, "needs": {"food": "drink"},
+		"tip": "A draught from its waterskin (or a drink it carries): thirst down. A camp by water fills the skin again"},
 	"overclock": {"label": "Overclock", "glyph": "chip", "do": "dose", "cool": 25.0, "needs": {"mod": "cyber"},
 		"status": {"overclocked": 1.0},
 		"tip": "A cyber mod run hot: for ten seconds its own clock runs 30% fast. Needs a cyber mod"},
@@ -124,8 +134,47 @@ static func open_to(m: Node3D, st: KCombatStats = null) -> Array:
 				left += int(carried(m, [iid])[1])
 		if String(needs.get("mod", "")) == "cyber" and not has_cyber(m, st):
 			continue
+		if needs.has("food"):
+			var pv := provision(m, String(needs["food"]))
+			if pv.is_empty():
+				continue
+			left = int(pv["left"])
 		out.append({"id": id, "row": row, "left": left})
 	return out
+
+
+## what it would eat or drink now (`kind` food | drink): {id, skin (a draught from a waterskin), left, fill} ({} when
+## nothing). A ration before other food; a waterskin with draughts in it before a drink it would use up
+static func provision(m: Node3D, kind: String) -> Dictionary:
+	var inv: RefCounted = m.get("inv")
+	if inv == null:
+		return {}
+	var best := {}
+	var left := 0
+	for pg_name: String in ["body", "pack"]:
+		for p_v: Variant in inv.call("page", pg_name):
+			if p_v == null:
+				continue
+			var id := String((p_v as Dictionary)["id"])
+			var n := int((p_v as Dictionary)["n"])
+			if kind == "drink" and id.contains("waterskin"):
+				var d := int(m.get_meta("skin_draughts", SKIN_DRAUGHTS))
+				if d > 0 and (best.is_empty() or not bool(best["skin"])):
+					best = {"id": id, "skin": true, "fill": float(PROVISION_FILL["skin"])}
+					left += d
+				continue
+			var rec := KItems.get_item(id)
+			if String(rec.get("kind", "")) != kind or (kind == "food" and String(rec.get("cat", "")) != "food" and id != "ration"):
+				continue
+			left += n
+			var q := float(rec.get("quality", 1.0))
+			var fl := float(PROVISION_FILL["ration"]) if id == "ration" else float(PROVISION_FILL[kind]) * q
+			if best.is_empty() or (id == "ration" and String(best["id"]) != "ration" and not bool(best["skin"])):
+				best = {"id": id, "skin": false, "fill": fl}
+	if best.is_empty():
+		return {}
+	best["left"] = left
+	return best
 
 
 ## take one of the first carried of `ids` from its inventory; the id spent, "" if none

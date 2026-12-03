@@ -244,6 +244,26 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 					L.call([Vector2(sin(y * 3.6) * 0.5, y), Vector2(-sin(y * 3.6) * 0.5, y)])
 			ci.draw_polyline(pa, col, w, true)
 			ci.draw_polyline(pb, col, w, true)
+		"bowl":
+			# a bowl seen from the side, steam rising off it
+			L.call([Vector2(-0.8, 0.0), Vector2(0.8, 0.0)])
+			A.call(0.0, 0.0, 0.8, 0.0, PI)
+			L.call([Vector2(-0.3, 0.8), Vector2(0.3, 0.8)])
+			L.call([Vector2(-0.3, -0.2), Vector2(-0.15, -0.5), Vector2(-0.3, -0.8)])
+			L.call([Vector2(0.15, -0.2), Vector2(0.3, -0.5), Vector2(0.15, -0.8)])
+		"waterskin":
+			# a skin bag, its neck tied, a strap over it
+			L.call([Vector2(-0.12, -0.85), Vector2(0.12, -0.85)])
+			L.call([Vector2(-0.1, -0.85), Vector2(-0.1, -0.5), Vector2(-0.6, -0.15), Vector2(-0.6, 0.55), Vector2(-0.3, 0.85), Vector2(0.3, 0.85),
+				Vector2(0.6, 0.55), Vector2(0.6, -0.15), Vector2(0.1, -0.5), Vector2(0.1, -0.85)])
+			L.call([Vector2(-0.6, -0.1), Vector2(-0.85, -0.6), Vector2(-0.1, -0.6)])
+			L.call([Vector2(-0.3, 0.3), Vector2(0.3, 0.3)])
+		"campfire":
+			# a flame over two crossed logs
+			L.call([Vector2(-0.8, 0.8), Vector2(0.8, 0.45)])
+			L.call([Vector2(0.8, 0.8), Vector2(-0.8, 0.45)])
+			L.call([Vector2(0.0, 0.45), Vector2(-0.45, 0.05), Vector2(-0.2, -0.35), Vector2(-0.1, -0.05), Vector2(0.05, -0.85), Vector2(0.35, -0.2),
+				Vector2(0.45, 0.1), Vector2(0.0, 0.45)])
 		"flask":
 			# a flask, its neck, a level in it
 			L.call([Vector2(-0.18, -0.85), Vector2(0.18, -0.85)])

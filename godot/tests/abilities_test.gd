@@ -106,7 +106,7 @@ func _process(_dt: float) -> bool:
 	var n_icons := grid.get_child_count()
 	var host_n := (bar.get("host_abilities") as Array).size()
 	ok("the bar has an icon for each, square, with its name in the tooltip, and the wizard's own tools",
-		n_icons == wl.size() + host_n and host_n == 4 and (grid.get_child(0) as Control).custom_minimum_size.x == (grid.get_child(0) as Control).custom_minimum_size.y
+		n_icons == wl.size() + host_n and host_n == 5 and (grid.get_child(0) as Control).custom_minimum_size.x == (grid.get_child(0) as Control).custom_minimum_size.y
 		and String((grid.get_child(0) as Control).tooltip_text).begins_with("Parry"), "%d icons" % n_icons)
 	var rows := ceili(float(n_icons) / float(grid.columns))
 	ok("more than it shows at once: it scrolls", rows * 63.0 > scroll.custom_minimum_size.y, "%d rows, %.0f px shown" % [rows, scroll.custom_minimum_size.y])

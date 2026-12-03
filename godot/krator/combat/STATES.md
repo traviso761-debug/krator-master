@@ -19,7 +19,7 @@ built yet unless the "Now" column says so.
 | Combat skills and XP | `melee_attack`, `melee_defense`, `martial_arts`, `dodge`, `toughness`, `strength`, `dexterity`, `ranged`, `perception`, `skill_xp` | a skill opens strikes (`skill_min`), XP from fights |
 | Crafts (new) | `medicine`, `mechanics` | how well Tend, Splint and Repair work |
 | Burden | `KInventory.burden()`, `speed()` | what is carried slows its walk |
-| Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js` | settlement citizens only: hunger, thirst, rest and the rest as meters; not on party members |
+| Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js`; `KCombatNeeds` | citizens: every meter; party members (2026-12-03): hunger, thirst, weariness, cold, and happiness by the same formula |
 | Stance | `KCombatBrain.Stance` | aggressive, balanced, guard |
 | Stamina (built 2026-12-02) | `KCombatStats.stamina`, `tick_stamina`, `fatigue_mult` | swings, blocks, parries, dodges and closing in spend it; it comes back after a breath, slower under a load; winded under 30% (down to 65% speed and harm), spent at none (no dodge) |
 | Athletics (built 2026-12-02) | `KCombatStats.athletics`, `kparty_member.athletics`, `KInventory.athletic_carry`, `athletic_pace` | 50 is plain: at 100 it carries a quarter more and goes 15% faster (on the road and in a fight), at none a quarter less and 15% slower |
@@ -62,6 +62,16 @@ built yet unless the "Now" column says so.
 6. **Needs from the sim, on the party.** Bridge the settlement sim's meters (hunger, thirst, rest, warmth) to party
    members so the same rules apply to them as to citizens. Hungry or tired lowers stamina regeneration and focus;
    starving caps happiness as it does in the sim. Food, drink and a camp fill them.
+   **Built 2026-12-03** (`kcombat_needs.gd`, `tests/needs_test.gd`): four meters on `KCombatStats.needs` (hunger, thirst,
+   weariness, cold), Voth's rates, fills and weights, Blakhed's cold scaled by the air (`kparty_combat.ambient_c`) and
+   the slots the clothes cover (plate and mail half, wool and furs more), the isle demo's vital lines; happiness is the
+   sim's formula to the number. `pass_hours` is time on the road (half labour); `camp` is asleep by a fire and water
+   (the skins filled). Past 60 a pill (hungry, thirsty, weary, cold), past 90 the worse one slows; any meter over 50
+   brings wind and focus back slower (down to half); a mood under 60 lowers where morale settles (to -18); a full meter
+   harms (starving the stomach, parched the chest, the cold the limbs). Eat and Drink on the bar from what one carries
+   (a ration, any food item, a draught from the waterskin, any drink). Not yet: the meters ticking in real time on the
+   map (the host's clock), the sim's other needs (company, contemplation, material), traits dealt to party members,
+   feeding a comrade.
 7. **Wounds as records.** Each serious hit leaves a wound `{limb, kind: cut|puncture|fracture|burn, size, treated,
    infected}`, not only lower hp. Tend treats one wound, Splint treats a fracture. An untreated wound can turn
    **infected** (fever, then poisoning) over hours. Treated wounds heal over days into **scars**. The status window
@@ -103,7 +113,7 @@ built yet unless the "Now" column says so.
 1. ~~Stamina and consciousness~~: built 2026-12-02 (`tests/states_test.gd`).
 2. ~~Wounds as records, with infection and scars~~: built 2026-12-02 (`tests/wounds_test.gd`).
 3. ~~Morale, with leadership as its skill~~: built 2026-12-03 (`tests/morale_test.gd`).
-4. The sim's needs on the party. These come from code that already exists.
+4. ~~The sim's needs on the party~~: built 2026-12-03 (`tests/needs_test.gd`).
 5. Proficiency and technique mastery. This is where the bar's "higher skill opens new icons" grows.
 6. Cyber heat and dose tolerance, so the boons cost something.
 

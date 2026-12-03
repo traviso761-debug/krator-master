@@ -43,10 +43,10 @@ static func shift(st: KCombatStats, amount: float) -> void:
 
 
 ## where its morale settles left alone: its own nerve, lifted by a leader near (`lead`: that leader's leadership, 0
-## none), lowered by the odds (`odds`: foes near at hand more than its own side)
+## none), lowered by the odds (`odds`: foes near at hand more than its own side) and by want (KCombatNeeds: hungry, cold)
 static func rest(st: KCombatStats, lead: float, odds: int) -> float:
 	var r := 55.0 + clampf(st.leadership, 0.0, 100.0) * 0.1 + clampf(lead, 0.0, 100.0) * 0.3
-	return clampf(r - maxf(0.0, float(odds)) * ODDS_K, 10.0, 100.0)
+	return clampf(r - maxf(0.0, float(odds)) * ODDS_K + KCombatNeeds.morale_shift(st), 10.0, 100.0)
 
 
 ## a second's drift toward where it settles: up slowly (faster with a leader near), down a little faster
