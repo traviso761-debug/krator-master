@@ -13,7 +13,7 @@ The owner, 2026-12-02 (openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md):
 
     python tools/scale-model/edit_545_south_rim_benches.py [--dry]
 
-Refuses to run twice: D['edit_545'] and SETT_ADDED['5.1e45'].
+Refuses to run twice: D['edit_545_benches'] (renamed 2026-12-03: the volcano's edit 45 holds D['edit_545']) and SETT_ADDED['5.1e45'].
 """
 import json
 import math
@@ -76,8 +76,8 @@ def koeppen(tw, tc, tm, pr):
 def main():
     dry = '--dry' in sys.argv
     D = P.load()
-    if D.get('edit_545'):
-        sys.exit('edit_545 has run already (D["edit_545"] = %s)' % D['edit_545'])
+    if D.get('edit_545_benches'):
+        sys.exit('edit_545_benches has run already (D["edit_545_benches"] = %s)' % D['edit_545_benches'])
     fs = os.path.join(SRC, '60-settlements.js')
     txt = open(fs, encoding='utf-8', newline='').read()
     if ("'%s':" % KEY) in txt:
@@ -176,7 +176,7 @@ def main():
         rain_set=rain_set, after_reclimate=after_reclimate,
         paint_extra=[(verdure, (78.0, 114.0, 62.0))],
     )
-    D['edit_545'] = KEY
+    D['edit_545_benches'] = KEY
     P.save(D)
 
     txt = txt[:i_s] + json.dumps(setts, ensure_ascii=False) + ';' + txt[j_s + 1:]
