@@ -1,0 +1,28 @@
+{
+ "format": "krator-outpost-candidates",
+ "version": 1,
+ "kit": "biomes/batteredisle",
+ "note": "Battered Isle's CANDIDATE sites for a player settlement, in openworld/outposts/README.md's shape ('A biome kit (candidate sites)'): KOUTPOST.offer('batteredisle', candidates). No spot is picked for the player and nothing is drawn for them. Each keeps clear of the isle's NPC places: Be-to-po (Bare-Stone Port, settlements/battered-port, the cove and rim at 435,259 and 441,258) and its reserves (site:battered-port-rim, site:seamount-beacon on the summit plug). Heights are scale model 5.1's at the px (2 km cells); the trimline, scoria, palagonite, coal collar, spring seep (L/s) and wind shear are BATTER_PHYS's at that px and height (src/40-biome-batter-phys.js: cinderConeAt, tsunamiShadowAt, springLineAt, windShearAt, the bearing taken from the plug at 474,248). The isle has no rivers: water is the tuff-contact springs (+22..+112 m) or none. Risks in core/hazard's words: under a tsunami trimline (drown), loose scoria gullies and dike crags (crush), the plug's and the rampart's drops (fall).",
+ "candidates": [
+  {"id": "batteredisle:lee-spring-terrace", "kit": "batteredisle", "name": "The spring terrace over the south coal cove",
+   "place": {"map": "5.1", "px": 478, "py": 262, "r": 1200},
+   "suits": ["home", "farm", "trade"], "has": {"water": 1, "warmth": 1, "ground": 0.6, "resource": 0.7, "shelter": 0.9},
+   "risks": ["crush"], "_note": "+61.7 m on the leeward SSE flank (bearing 164 deg from the plug): above the +15.8 m lee trimline, the best spring on the isle (BATTER_PHYS seep 15.5 L/s, palagonite contact under 3.6 m of scoria), the coal collar at its richest (coal 201) a walk below, almost no gale shear (0.07); Am, about 1,750 mm, +27 degC: coconut, taro and sweet potato (CROPS.forBiome)"},
+  {"id": "batteredisle:collar-spring-bench", "kit": "batteredisle", "name": "The tuff-spring bench above the Shroudhills strait",
+   "place": {"map": "5.1", "px": 490, "py": 256, "r": 1000},
+   "suits": ["home", "farm", "works"], "has": {"water": 1, "warmth": 1, "ground": 0.5, "resource": 0.8, "shelter": 0.8},
+   "risks": ["crush"], "_note": "+104 m on the ESE lee (bearing 117 deg): springs at the top of their band (seep 13 L/s), the upturned coal collar (coal 197) in its gullies, light shear (0.15); the strait station's ground (dist/batteredisle-strait.html) a few km north-east"},
+  {"id": "batteredisle:strait-coal-cove", "kit": "batteredisle", "name": "The coal cove on the Shroudhills strait",
+   "place": {"map": "5.1", "px": 494, "py": 250, "r": 800},
+   "suits": ["mine", "works", "trade", "post"], "has": {"water": 0.3, "warmth": 1, "ground": 0.4, "resource": 1, "shelter": 0.8},
+   "risks": ["drown", "crush"], "_note": "+9.7 m, the strait station's bench (dist/batteredisle-strait.html): a sheltered kelp anchorage 17 km from Shroudhills, the tilted coal 201 and tar (oil 78) seams in the cliff, but under the +14 m lee trimline and below the spring band: water is carried down from the bench above. A works and a landing, not a home"},
+  {"id": "batteredisle:nickel-flank", "kit": "batteredisle", "name": "The nickel scrub on the WNW cinder flank",
+   "place": {"map": "5.1", "px": 452, "py": 252, "r": 1500},
+   "suits": ["mine", "hunt"], "has": {"water": 0.1, "warmth": 0.9, "ground": 0.3, "resource": 0.8, "shelter": 0.1},
+   "risks": ["crush", "fall"], "_note": "+444 m on the oceanward flank (bearing 260 deg), far above the +55 m WNW trimline: ultramafic scoria (nickel 180, garnierite under nickelmyrtle scrub) and petrel burrows, but no spring and the isle's worst gale (shear 0.84): a prospect, not a home"},
+  {"id": "batteredisle:rampart-bench", "kit": "batteredisle", "name": "The blowhole bench on the WNW rampart",
+   "place": {"map": "5.1", "px": 444, "py": 244, "r": 700},
+   "suits": ["hunt", "post"], "has": {"water": 0, "warmth": 1, "ground": 0.4, "resource": 0.5, "shelter": 0.1},
+   "risks": ["drown", "fall"], "_note": "+13.8 m, the rampart station's bench (dist/batteredisle-rampart.html): chitons, seals and the blowholes' fish, a watch toward the Steaming Seamounts, but wave-planed and 41 m under the +55 m tsunami trimline. A seasonal camp or a lookout at most"}
+ ]
+}

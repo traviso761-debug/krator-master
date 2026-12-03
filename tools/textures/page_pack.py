@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Per-page library packs: a page carries only the families it draws (settlements/xanadu/XS1-CLASSES.md, "Fixes after XS0").
 
-OPT-IN, off by default: no committed page changes until Stage 8 switches it on (the owner, 2026-11-22: data now, looks
-after; TODO.md, "Ride along with the next all-builds rebuild"). Today every page built on Xanadu's page ships the whole
+ON by default since Stage 8 step 22 (settlements/xanadu/build.py; --no-page-packs turns it off). Before it, every page built on Xanadu's page shipped the whole
 48-family Xanadu pack (xanadu.tex.xanadu.js + -2.js, 13.86 + 5.16 MiB) and, inline, the whole Vale biome pack
 (xanadu-bio, 41 families, about 6 MB of base64), whatever it draws.
 
@@ -26,7 +25,7 @@ THE CHECK (at build time, when on): the page's pack must hold every family it us
                                                          # run it (as shipped, then once per query), write its lists
     python3 tools/textures/page_pack.py show [--pages <file>]                                            # each page's lists and savings
 
-The build side (settlements/xanadu/build.py, `--page-packs`): page_pack.Page(page, own_files).exclude(key, pack_dir) gives
+The build side (settlements/xanadu/build.py, on unless `--no-page-packs`): page_pack.Page(page, own_files).exclude(key, pack_dir) gives
 matlib_pack.fragment its `exclude`, and the page's sidecars are named after the page (thalaba.tex.xanadu.js), since two pages
 of one dist/ may now carry different families. tools/textures/pack.py --page packs one page's families of a build alone.
 """
@@ -83,6 +82,8 @@ def check(entry, key, fams, own_refs):
         return []
     errs = []
     rec = entry.get('record') or {}
+    if rec.get('mode') == 'drawn':   # a record-drawn row (matlib_pack applies it): what the live materials sample
+        rec = dict(rec, decoded=rec.get('drawn') or {'-': []})
     if not rec.get('decoded'):
         errs.append('%s: a family list with no record of a run behind it (page_pack.py record)' % key)
     unknown = sorted(set(keep) - set(fams))
@@ -221,8 +222,8 @@ def record(html, pages=None, queries=('',)):
         r['views'] += [q + ' ' + v for v in x['views']]
     doc = load(pages)
     doc.setdefault('what', 'per-page library packs (tools/textures/page_pack.py): per page, the families of each pack it '
-                           'keeps, and the run they were derived from. Read only when the build is run with --page-packs '
-                           '(opt-in until Stage 8: TODO.md, "Ride along with the next all-builds rebuild").')
+                           'keeps, and the run they were derived from. Read by every build unless it is run with --no-page-packs '
+                           '(on by default since Stage 8 step 22).')
     rows = doc.setdefault('pages', {})
     packs = {k: sorted(set(r['decoded'].get(k, [])) | set(r['drawn'].get(k, []))) for k in r['all']}
     rows[rel(html)] = {'packs': packs, 'record': {
@@ -234,8 +235,124 @@ def record(html, pages=None, queries=('',)):
     return rows[rel(html)]
 
 
+# ---- record-drawn: the families a page's live materials sample, for a build on tools/textures/matlib_pack.fragment ----
+# (Stage 8, 2026-11-30: station pages carried families only another station draws, and core/biome's pack guard failed
+# them.) The page runs under the verify harness (its canvas-source hook), every preset view is visited, the whole scene is
+# compiled, and core/biome's own guard (BIO.packUnsampled, read from the repo, not the page's copy) names the families no
+# live material samples; the rest are the page's. The row goes in <build>/page-packs.json with the build command that
+# makes the page (build-inputs.json's key), which matlib_pack.page_row matches at build time:
+#     python3 tools/textures/page_pack.py record-drawn biomes/throne/dist/throne-kipuka.html [more pages]
+# A pack the page carries nothing of (its sidecar missing) is not listed, so it stays whole.
+DRAWN_JS = r"""async (a) => {
+ (0,eval)(a.guard); (0,eval)(a.find+';window.__kfind=__kfind;');
+ /* a page with no biome core (Iziz's other pages, Ys's kit sheet, marr-kit) is read the same way on the scene the harness finds:
+    the guard reads only BIO.host's scene and renderer, lent for the call */
+ let shim=false; if(!(window.BIO&&BIO.host)){ const f=window.__kfind(); if(!f||!f.sc) return {nobio:true, views:[], compiled:'no scene found: the page keeps every pack whole', all:{}, drawn:{}};
+  window.BIO={host:{scene:f.sc,renderer:(window.KHOST&&KHOST.host&&KHOST.host.renderer)||window.renderer||null,camera:f.cam}}; shim=true; }
+ const host=(window.KHOST&&KHOST.host)||BIO.host, R=host.renderer||BIO.host.renderer||null, cam=host.camera||BIO.host.camera||null;
+ const views=(window._api&&_api.views)?_api.views():[];
+ const tv=performance.now(); let seen=0;   /* at most 6 minutes of views: a slow page records what it reached (r.views says how many) */
+ for(const k of views){ if(performance.now()-tv>360000) break; try{ _api.go(k); }catch(e){} await new Promise(r=>setTimeout(r,900)); seen++; }
+ views.length=seen;
+ const t0=performance.now(); while(window._texPending>0&&performance.now()-t0<60000) await new Promise(r=>setTimeout(r,250));
+ let compiled='no renderer'; try{ if(R&&host.scene&&cam){ R.compile(host.scene,cam); compiled='compiled'; } }catch(e){ compiled='compile threw '+e; }
+ const P=(window.KMAT&&KMAT.packs)||{}, all={};
+ const isSrc=s=>typeof s==='string'&&(s.indexOf('data:')===0||/\.(webp|jpe?g|png|ktx2?)$/i.test(s));
+ for(const b in P){ all[b]=Object.keys(P[b]||{}).filter(f=>Object.values(P[b][f]||{}).some(isSrc)).sort(); }
+ const un={}; for(const e of window.__packUnsampled({renderer:R})) (un[e.build]=un[e.build]||[]).push(e.fam);
+ const drawn={}; for(const b in all) drawn[b]=all[b].filter(f=>!(un[b]||[]).includes(f));
+ if(shim) delete window.BIO;
+ return {views, compiled:compiled+(shim?' (no biome core: the scene the harness finds)':''), all, drawn}; }"""
+
+
+def _guard_src():
+    src = io.open(os.path.join(ROOT, 'core', 'biome', '20-core-kit.js'), encoding='utf-8').read()
+    i = src.index('BIO.packUnsampled=function')
+    j = src.index('\n// The guards as the host', i)
+    return src[i:j].replace('BIO.packUnsampled=function', 'window.__packUnsampled=function', 1)
+
+
+def command_of(html):
+    """(build dir, the build-inputs.json command that writes the page)."""
+    page = rel(html)
+    d = os.path.dirname(os.path.abspath(html))
+    bdir = os.path.dirname(d) if os.path.basename(d) == 'dist' else d
+    with io.open(os.path.join(bdir, 'build-inputs.json'), encoding='utf-8') as fh:
+        runs = json.load(fh).get('runs', {})
+    cmds = sorted(c for c, r in runs.items() if page in (r.get('outputs') or {}))
+    if len(cmds) > 1:   # a stale run that once wrote the page too: the one whose station the page is named for, else the plain build
+        stem = os.path.splitext(os.path.basename(page))[0]
+        sel = lambda c, f: f in c.split() and c.split().index(f) + 1 < len(c.split()) and stem.endswith(c.split()[c.split().index(f) + 1])
+        st = [c for c in cmds if sel(c, '--station') or sel(c, '--target')]
+        cmds = sorted(st or cmds, key=lambda c: (len(c), c))[:1]   # 'build.py --station east' before an old 'build.py -- --station east'
+    if len(cmds) != 1:
+        raise SystemExit('page_pack record-drawn: %s is written by %s in build-inputs.json (want exactly one command)' % (page, cmds or 'no command'))
+    return bdir, cmds[0]
+
+
+async def _record_drawn(html):
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import harness as H, contextlib
+    from playwright.async_api import async_playwright
+    import asyncio
+    lk = H.gpu_lock(what='page_pack ' + rel(html)) if H.is_gpu() else contextlib.nullcontext()
+    # a bound on the whole run once the lane is held (KRATOR_RECORD_S, 900 s): a page that hangs gives the lane back well inside the
+    # 30-minute heartbeat rule (catch.html held arc 33 minutes on 2026-11-30 and was stopped by hand)
+    limit = float(os.environ.get('KRATOR_RECORD_S') or 900)
+    with lk:
+        async with async_playwright() as p:
+            b = await H.launch_chromium(p)
+            try:
+                async def run():
+                    with H.serve(ROOT) as port:
+                        pg, errs, ready = await H.open_page(b, html, port, root=ROOT)
+                        if not ready:
+                            raise SystemExit('page_pack record-drawn: %s never became ready: %s' % (rel(html), errs[:3]))
+                        renderer = await pg.evaluate(H.RENDERER_JS)
+                        try:
+                            await pg.wait_for_function("()=>!(window._texPending>0)", timeout=180000, polling=500)
+                        except Exception:
+                            pass
+                        r = await pg.evaluate(DRAWN_JS, {'guard': _guard_src(), 'find': H.FIND_JS})
+                        r['renderer'], r['errors'] = renderer, errs[:5]
+                        await pg.close()
+                        return r
+                try:
+                    return await asyncio.wait_for(run(), timeout=limit)
+                except asyncio.TimeoutError:
+                    raise SystemExit('page_pack record-drawn: %s did not finish in %d s (KRATOR_RECORD_S): nothing recorded' % (rel(html), limit))
+            finally:
+                await b.close()
+
+
+def record_drawn(html):
+    import asyncio, datetime
+    bdir, cmd = command_of(html)
+    r = asyncio.run(_record_drawn(html))
+    pf = os.path.join(bdir, 'page-packs.json')
+    doc = load(pf)
+    doc.setdefault('what', 'per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; '
+                           'tools/textures/matlib_pack.py applies a row when the build command named in it runs)')
+    packs = {k: v for k, v in r['drawn'].items() if r['all'].get(k)}
+    # the page's <title>: a command that writes several pages tells them apart by it (matlib_pack.which_page)
+    with io.open(html, encoding='utf-8', errors='replace') as fh:
+        tm = re.search(r'<title>(.*?)</title>', fh.read(65536), re.S)
+    doc.setdefault('pages', {})[rel(html)] = {'packs': packs, 'record': {
+        'mode': 'drawn', 'command': cmd, 'title': tm.group(1).strip() if tm else None, 'at': datetime.date.today().isoformat(), 'renderer': r.get('renderer'),
+        'views': len(r['views']), 'compile': r['compiled'], 'drawn': packs,
+        'carried': {k: len(v) for k, v in r['all'].items()}, 'errors': r.get('errors')}}
+    save(doc, pf)
+    for k in sorted(r['all']):
+        print('  %-22s draws %3d of %3d' % (k, len(packs.get(k, [])), len(r['all'][k])), flush=True)
+
+
 def main(argv):
     pages = argv[argv.index('--pages') + 1] if '--pages' in argv else None
+    if argv and argv[0] == 'record-drawn':
+        for h in argv[1:]:
+            print('== ' + rel(h), flush=True)
+            record_drawn(os.path.join(ROOT, h) if not os.path.isabs(h) else h)
+        return 0
     qs = argv[argv.index('--queries') + 1] if '--queries' in argv else None
     args = [a for a in argv if not a.startswith('--') and a not in (pages, qs)]
     if args and args[0] == 'record':

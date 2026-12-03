@@ -1,0 +1,68 @@
+[
+ {
+  "src": "stone.jali.blade.png",
+  "out": "core/materials/library/stone.jali.blade",
+  "record": {
+   "id": "stone.jali.blade",
+   "family": "stone",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234fd-f731-736f-8c35-8ee7bb1eed3e), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) filling every pierced opening cleanly with crisp hard edges and zero anti-aliased pink halo; no magenta, pink or purple anywhere on the stone. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a pierced carved dark-grey basalt stone window screen (mashrabiya / jali) in angular Mamluk geometric lattice: interlocking octagons, sharp notched-blade chevrons and six-pointed stars with bevelled chiselled stone bars (#46484e to #5c5e66), framing clean geometric apertures (#ff00ff). No text, no border, no watermark.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Flat cut-out pattern sheet, square, on a solid flat bright magenta background (#ff00ff) showing through every opening with crisp hard edges; no magenta, pink or purple on the stone. Flat shadowless light. Material: a repeating pierced dark-grey basalt lattice (Mamluk jali) filling the whole frame edge to edge with NO outer frame, border or rim: interlocking octagons, notched-blade chevrons and six-pointed stars in bevelled stone bars (#46484e to #5c5e66), the lattice cut off by the image edges and continuing left to right and top to bottom. No text."
+   },
+   "kind": "card"
+  },
+  "options": {
+   "size": 1024,
+   "anchor": "none",
+   "pad": 0.0,
+   "key": "#ff00ff",
+   "spill": "all",
+   "key_lo": 60,
+   "key_hi": 170,
+   "choke": 1
+  }
+ },
+ {
+  "src": "card.seapen.feather.png",
+  "out": "core/materials/library/card.seapen.feather",
+  "record": {
+   "id": "card.seapen.feather",
+   "family": "leaf",
+   "colour": "#ffffff",
+   "roughness": 0.75,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a234fd-f8a2-76ed-83c6-175b0579a7d7), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine separate soft-coral sea creatures arranged in a 3 x 3 grid, each whole and upright in its own cell with a clear margin all round, its base at the bottom of the cell. Top row: three feather sea-pens, each a stiff central stalk rising from a short bare fleshy foot, the upper two-thirds carrying two rows of crowded leaf-like side branches like a quill feather, every side branch fringed with tiny polyps. Middle row: three wire-whip sea-pens, each a single very long slender whip a finger thick, gently curved, with small polyps set in a loose spiral along its length. Bottom row: three plume hydroid colonies, each a short stem branching into flat fern-like fans of fine feathery side twigs. All of them pale and near-colourless, ivory to light grey-beige with darker grey-brown stalks, so the form reads by light and shade. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Flat sheet of cut-outs, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine soft corals, 3x3 grid, each whole and upright in its own cell with a clear margin. Top: 3 feather sea-pens, stiff stalk, a quill of polyp-fringed branches. Middle: 3 thin curved wire-whip sea-pens. Bottom: 3 plume hydroids, feathery fern fans. All pale ivory-cream (#e8e2d0), stalks grey-tan; no pink, rose or coral tint. No text."
+   },
+   "kind": "card"
+  },
+  "options": {
+   "size": 1024,
+   "anchor": "none",
+   "pad": 0.02,
+   "key": "#ff00ff",
+   "spill": "all",
+   "key_lo": 60,
+   "key_hi": 170,
+   "choke": 2
+  }
+ }
+]

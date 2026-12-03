@@ -1,0 +1,39 @@
+{
+ "edit": "5.1 edit 45: the Rim Post volcano restored, the lake kept",
+ "date": "2026-12-01",
+ "patch_cells_written": 295,
+ "patch_cells_matching_before": 101,
+ "summit": {
+  "px": [
+   855,
+   1530
+  ],
+  "m": 1505
+ },
+ "moved_summit_cells_lowered": 83,
+ "moved_summit_was_m": 1577,
+ "zone_now_max_m": 648,
+ "zone_lowered_m_max": 1169,
+ "box_top": {
+  "px": [
+   855,
+   1530
+  ],
+  "m": 1505
+ },
+ "land_changed_cells": 270,
+ "reclimate": {
+  "cells": 367,
+  "class_changed": 26,
+  "rain_mean_before_mm": 950.0,
+  "rain_mean_after_mm": 955.0,
+  "classes_now": {
+   "Aw": 2,
+   "Csa": 13,
+   "Cfa": 10,
+   "Cfb": 342
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

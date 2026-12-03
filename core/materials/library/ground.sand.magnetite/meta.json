@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.964,
+    1.051
+   ],
+   "seam_before": [
+    1.194,
+    0.883
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.sand.magnetite",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.sand.magnetite.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8a96-74a5-ae62-6f83222a6568), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a sheet of heavy black iron sand winnowed into small, regular wind ripples, the ripple crests straight and parallel, running from the left edge to the right edge, about 5 cm apart and evenly spaced, each crest sharp and slightly darker; the sand fine, dense magnetite grains, blue-black to iron-black (#141518, #1e2024, #2a2c30) with a dull metallic sub-lustre, thin lines of paler quartz grains and tiny dark-red garnet grains (#b8aa98, #6e2a24) collected in the troughs between the crests, a few small bristly clumps where the black grains stand up in spiky tufts. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: heavy black iron sand in small regular wind ripples, crests straight, parallel, left edge to right, about 5 cm apart, sharp and slightly darker; fine blue-black magnetite grains (#141518, #2a2c30) with dull metallic lustre; lines of pale quartz and dark-red garnet grains (#b8aa98, #6e2a24) in the troughs; a few spiky bristly tufts of grains. Full colour.",
+  "sha1": "dee3fd0c09ff51a8221c99172f1f6a45ceb1b96a"
+ }
+}

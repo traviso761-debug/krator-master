@@ -1698,6 +1698,49 @@ still a proposal the owner may change.
   - `openworld/pinnacle/data/region.json` names `tube_lesser_06`, so it needs a re-cut on the integration line.
   - The geology, lodes and resource-ledger re-bakes that follow a pin change (see the queue's notes) also run there.
 
+## 5.1 edit 45 (2026-12-01): the Rim Post's volcano restored, the lake kept
+
+The Beacon's Rim Post stands on the middle Erewhon volcano's summit, 17 km north-north-east of the lamp. It was placed
+on the model as it stood on 2026-11-16 (`d1c7d6682`), and `settlements/beacon/ground/knoll-patch.json` holds those 295
+cells. The 11-23 re-run (`9debd70f7`) carried `edit_517_vale_ring.py`, which pressed the lake's south shore and rim
+north, and the volcano went with them. Its summit ended up at about 856,1524 on the new south rim, only 101 of the 295
+cells still matched, and Beacon's verify failed `rimpost-placed`. (Edit 44 is the Oidong Valley's, on its own branch.)
+
+The owner said "restore volcano". Asked how, they chose to put the volcano back and keep the lake's new, thinner
+shoreline. `edit_545_rim_volcano.py` changes rasters only:
+- The patch's 295 cells are written back byte for byte. That left the summit pitted: the patch holds only the cells
+  `d1c7d6682` changed, not the three summit cells inside its oval. Edit 45b, below, puts those back, so the summit is
+  856,1532 at 1,579 m. (An earlier version of this section gave 855,1530 at 1,505 m, the highest cell the patch holds.)
+- The moved summit is the ground over 900 m joined to 856,1524, outside the patch, plus one cell of land round it: 83
+  cells, up to 1,577 m. It is filled as a membrane between the shore and the restored knoll, with ±35 m of seeded
+  relief, and now rises from the water to 500-650 m at the volcano's north foot.
+- Water, the lake's level and every record are untouched. The rasters follow through edit 32's `finish`: lapse, rain,
+  class, zone, paint and relight.
+- test_smodel section 35 checks it. The edit sets the model key `edit_545`. While that key is set, edit 17's lake check
+  reads the middle volcano at its restored summit, not at the vale ring's warped spot. After 45b that is 856,1532,
+  checked against 10-24 cells back from the shore.
+- Owed downstream: Beacon's `knoll-patch.json` overlay is now a no-op. Re-cut whatever reads this ground: Beacon's far
+  land, `openworld/xanadu-north-shore` and `openworld/xanadu-oidong-highrift`.
+
+## 5.1 edit 45b (2026-12-01): the Rim Post volcano's summit cells
+
+Integration 2 found that Beacon's verify still failed after edit 45: `rimpost-placed` read a base of 1,297 m against
+the layout's 1,578 m, and the sight line ran 136 m under the ground. The patch holds the 295 cells `d1c7d6682` changed,
+not the three summit cells inside its oval that it left alone, so edit 45 left a pit on the summit.
+`edit_545b_rim_summit.py` writes those three cells back to their 11-16 bytes:
+
+| cell | 11-16 | before 45b |
+|---|---|---|
+| 856,1532 (the Rim Post) | 1,579 m | 1,296 m |
+| 856,1531 | 1,567 m | 1,316 m |
+| 855,1532 | 1,468 m | 1,091 m |
+
+- The rasters follow through edit 32's `finish`.
+- Of the 11-16 volcano's 154 cells over 600 m, no other still differs. The ring round the patch does differ: that is the
+  vale ring's lake shore, which the owner kept.
+- The model key `edit_545b` marks the edit. test_smodel section 35 checks the three cells and the summit, and the lake
+  check reads the volcano at 856,1532.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

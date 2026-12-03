@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.866,
+    0.819
+   ],
+   "seam_before": [
+    1.152,
+    1.267
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.silk.broodpavilion",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "organic.silk.broodpavilion.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-63e9-72c2-91af-37fbf8a66220), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a thick dense nonwoven felt of spider silk, not woven: countless fine silk fibres laid down in overlapping swirls and loops and matted together into a tough weatherproof sheet, the surface showing faint layered whorls where each layer was spun over the last, a few thicker reinforcing strands running across in loose arcs, small tufts and fuzz standing up off the felt, a soft silky sheen on the fibres, a few flecks of bark dust and seed husk caught in the outer layer. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: thick nonwoven felt of spider silk, not woven: fine fibres laid in overlapping swirls and loops, matted into a tough weatherproof sheet with faint layered whorls, a few thicker reinforcing strands in loose arcs, small tufts and fuzz, soft silky sheen, flecks of bark dust and seed husk. Muted, even colour so it can be tinted.",
+  "sha1": "2fb978efb8daf89b2e972745058fbcaa679ede43"
+ }
+}

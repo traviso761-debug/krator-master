@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.568,
+    0.566
+   ],
+   "seam_before": [
+    0.543,
+    1.284
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.25,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "cyber",
+  "id": "cyber.hydraulic",
+  "metal": 1,
+  "roughness": 0.25,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "cyber.hydraulic.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-b6fc-77f5-b32d-0c0318e1ee42), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a hydraulic ram's surfaces, the whole image about 25 cm across, in two horizontal bands each running off the left and right edges: a polished chrome piston rod surface with a thin oil film and a few fine lengthwise scratches, and a dark steel cylinder with fine machining rings running across it every 2 to 3 mm; the chrome much smoother than the cylinder. Metal, neutral greys only. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: close-up of a hydraulic ram, image about 25 cm across, two horizontal bands running off left and right: polished chrome piston rod with thin oil film and fine lengthwise scratches, and dark steel cylinder with machining rings every 2 to 3 mm; chrome much smoother. Neutral greys only. Muted, even colour so it can be tinted.",
+  "sha1": "8c6b21a2e65fde600e2c0ee29f3a79b7dfba8930"
+ }
+}

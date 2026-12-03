@@ -27,6 +27,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `47k-isle-colony.js` | 12 | 7h11. THE COLONY: NEPHTOS, A HYKKOUSOI PORT OF T (1) |
 | `47x-isle-expeditions.js` | 25 | 7h8. EXPEDITIONS: CAMPS BY BOAT TO THE OTHER ISL (1) |
 | `47y-isle-houses.js` | 30 | 7h9. THE MERCHANT HOUSES: THE EXPEDITIONS AS A B (1) |
+| `47z-isle-names.js` | 3 | 7h10. THE PEOPLE'S NAMES (CORE/NAMES ON THE SIM, 2026-11-30) (1) |
 | `50-isle-export.js` | 10 | 7k. THE SIM EXPORT SECTION (P7e, 2026-10-20) (1) |
 | `56-isle-tools.js` | 5 | 3b. THE ISLE'S TOOLS: TOWNS, SAVING, VIEWS (1) |
 | `57-isle-run.js` | 2 | 6b. THE SIM'S RUN LOOP ON THE CITY PAGE (P7b) (1) |

@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 1,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.0,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "stone",
+  "id": "stone.jali.blade",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.8,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "stone.jali.blade.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234fd-f731-736f-8c35-8ee7bb1eed3e), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) filling every pierced opening cleanly with crisp hard edges and zero anti-aliased pink halo; no magenta, pink or purple anywhere on the stone. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a pierced carved dark-grey basalt stone window screen (mashrabiya / jali) in angular Mamluk geometric lattice: interlocking octagons, sharp notched-blade chevrons and six-pointed stars with bevelled chiselled stone bars (#46484e to #5c5e66), framing clean geometric apertures (#ff00ff). No text, no border, no watermark.",
+  "prompt_sent": "Flat cut-out pattern sheet, square, on a solid flat bright magenta background (#ff00ff) showing through every opening with crisp hard edges; no magenta, pink or purple on the stone. Flat shadowless light. Material: a repeating pierced dark-grey basalt lattice (Mamluk jali) filling the whole frame edge to edge with NO outer frame, border or rim: interlocking octagons, notched-blade chevrons and six-pointed stars in bevelled stone bars (#46484e to #5c5e66), the lattice cut off by the image edges and continuing left to right and top to bottom. No text.",
+  "sha1": "8edd4d45de02231eccd57cc73895ce6221212ded"
+ }
+}

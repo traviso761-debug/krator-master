@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.987,
+    0.898
+   ],
+   "seam_before": [
+    3.095,
+    2.407
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.7,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "cyber",
+  "id": "cyber.cable.bundle",
+  "metal": 0,
+  "roughness": 0.7,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "cyber.cable.bundle.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-b1e1-776c-9537-757c4f31913a), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of close-packed braided cable sheathing, the whole image about 25 cm across, woven black (#1c1d20) and dark grey (#3a3d42) nylon braid in a fine diagonal herringbone weave about 3 mm per strand, the weave continuous across the frame, a few single strands of teal tracer thread (#3fc6c0) running through it. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of close-packed braided cable sheathing, the whole image about 25 cm across, woven black (#1c1d20) and dark grey (#3a3d42) nylon braid in a fine diagonal herringbone weave about 3 mm per strand, the weave continuous across the frame, a few single strands of teal tracer thread (#3fc6c0) running through it. Full colour.",
+  "sha1": "7e7912c572ea3cc3b2b50e58c9d8c79fe05efe71"
+ }
+}

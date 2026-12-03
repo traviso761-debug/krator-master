@@ -359,7 +359,9 @@ func _stock() -> void:
 	ids["barrel"] = _load("container_banded_barrel", "Full barrel", "water", 0.70, Vector3(-4.0, 0.0, -4.5))
 	ids["bale"] = _load("cotton_bale", "Cotton bale", "cotton", 0.9, Vector3(-9.5, 0.0, -5.0), 0.7)
 	ids["salt"] = _load("salt_block", "Salt block", "stone", 0.82, Vector3(0.5, 0.0, -6.0), 0.1)
-	ids["coffer"] = _load("container_treasury_coffer", "Iron-bound coffer, full", "iron", 0.17, Vector3(4.5, 0.0, -5.0), -0.3)
+	# the coffer is the two-handed lift: ~290 kg on the current model, over one sister's 199 and under the pair's 338 (0.17 made
+	# it 377 once the trade model grew, and the pair could not lift it)
+	ids["coffer"] = _load("container_treasury_coffer", "Iron-bound coffer, full", "iron", 0.13, Vector3(4.5, 0.0, -5.0), -0.3)
 	ids["ingots"] = _load("bronze_ingot_stack", "Pallet of bronze ingots", "bronze", 0.62, Vector3(8.5, 0.0, -7.5), 0.4, 0, 4)
 	# a cart: its bed is a store, and it is pulled on its wheels by one strong enough for it and its load
 	var sp := KratorCaravanSpawner.new()

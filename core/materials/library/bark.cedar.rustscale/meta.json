@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.085,
+    0.735
+   ],
+   "seam_before": [
+    0.959,
+    1.486
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "bark",
+  "id": "bark.cedar.rustscale",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "bark.cedar.rustscale.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-bd69-748a-ab5d-bf31b8d17b5a), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk bark of an old cedar running vertically, long fibrous strips peeling away in loose shreds between plates, and over the strips a crust of hard mineral scales 2 to 8 cm across like overlapping armour, some burnished copper-rust and bronze (#9a5428, #b8703a, #7a4a2a) with a dull metallic lustre, others dark gunmetal and magnetite grey (#3a3c40, #50545a), their edges curling and flaking, the fibrous bark showing between them in dark red-brown (#5a3424); a few scales freshly shed leaving paler patches. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: old cedar trunk bark running vertically, long fibrous strips peeling in shreds between plates, crusted with hard mineral scales 2 to 8 cm like overlapping armour, some burnished copper-rust and bronze (#9a5428) with a dull metallic lustre, others dark gunmetal and magnetite grey (#3a3c40), edges curling and flaking, dark red-brown bark (#5a3424) between; a few freshly shed scales leave paler patches. Full colour.",
+  "sha1": "12ddfdec99c6f557ec8a0eed5e0d0f4fb608909d"
+ }
+}
