@@ -172,33 +172,28 @@ B[3]=function(T,st,lv){const S=SP[T.sp],R=T.crownR,st0=EHIGH.vigilStage(T.x,T.z)
 B[4]=function(T,st,lv){const S=SP[T.sp],H=T.H,R=T.crownR,dir=leanDir(T,S.lean,.25),gaz=Math.atan2(dir[2],dir[0]);
  const nS=ri(1,3),spots=[];let reach=R*.6,topY=T.y0+H*.6;
  for(let s=0;s<nS;s++){const a=gaz+rr(-.9,.9),off=nS>1?T.rb*rr(.6,1.4):0,fh=H*rr(.35,.55)*(s?rr(.7,1):1);
-  const bx=T.x+Math.cos(a)*off,bz=T.z+Math.sin(a)*off,pts=[];const w1=rr(-1,1)*.18,w2=rr(-1,1)*.12,ph=rr(0,TAU),n=lv===2?7:4;
+  const bx=T.x+Math.cos(a)*off,bz=T.z+Math.sin(a)*off,pts=[];const w1=rr(-1,1)*.18,w2=rr(-1,1)*.12,ph=rr(0,TAU),n=lv===2?6:3;
   for(let k=0;k<=n;k++){const t=k/n,w=(w1*Math.sin(t*Math.PI)+w2*Math.sin(t*TAU*1.5))*fh,lean=Math.tan(S.lean*1.3)*fh*t*t;
-   pts.push({x:bx+dir[0]/Math.max(.1,Math.hypot(dir[0],dir[2]))*lean+Math.cos(ph)*w,y:T.y0-.3+(fh+.3)*t,z:bz+dir[2]/Math.max(.1,Math.hypot(dir[0],dir[2]))*lean+Math.sin(ph)*w,r:mix(T.rb*(nS>1?.75:1),T.rb*.48,Math.pow(t,.8))*(t<.12?1.35:1),col:barkCol(S,k)});}
+   pts.push({x:bx+dir[0]/Math.max(.1,Math.hypot(dir[0],dir[2]))*lean+Math.cos(ph)*w,y:T.y0-.3+(fh+.3)*t,z:bz+dir[2]/Math.max(.1,Math.hypot(dir[0],dir[2]))*lean+Math.sin(ph)*w,r:mix(T.rb*(nS>1?.75:1),T.rb*.5,Math.pow(t,.8))*(t<.1?1.3:1),col:barkCol(S,k)});}
   st.trunk+=BIO.tube('bark1',pts,pts[0].col,{seg:lv===2?7:5,cap:true,rfn:(i,ang)=>1+.12*Math.sin(ang*3+i)});
-  const top=pts[pts.length-1],nL=lv===2?ri(5,7):3;
+  const top=pts[pts.length-1],nL=lv===2?ri(4,7):3;
   for(let k=0;k<nL;k++){
    // most limbs go out on the giant's side
-   const la=k<nL*.7?gaz+rr(-1.1,1.1):gaz+Math.PI+rr(-1.2,1.2),far=k<nL*.7?1:.55,el=rr(.22,.72),L=(H-fh)*rr(.7,1.1)*far,r0=top.r*rr(.5,.7);
-   const o=k<2?top:along(pts,rr(.55,.95)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.03,r0*.26),lv===2?4:3,-.07,.24);
-   const lj=BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r,k:1.75,len:2.4}):lp;
-   st.limb+=BIO.tube('bark1',lj,barkCol(S,k+2),{seg:lv===2?5:4,cap:true});
-   const tip=lp[lp.length-1],mid=lp[lp.length-2];
-   spots.push({p:tip,s:L*.38*far,tip:true},{p:mid,s:L*.28*far});
-   reach=Math.max(reach,Math.hypot(tip.x-T.x,tip.z-T.z)+L*.3);topY=Math.max(topY,tip.y);
-   if(lv===2&&L>1.4){const fk=along(lp,rr(.45,.72)),fa=la+(k%2?1:-1)*rr(.45,.9),fL=L*rr(.45,.65),fr0=fk.r*rr(.65,.82);
-    const fp=treeGrow({x:fk.x,y:fk.y,z:fk.z},dirOf(fa,el+rr(-.12,.22)),fL,fr0,Math.max(.025,fr0*.28),3,-.06,.22);
-    st.limb+=BIO.tube('bark1',BIO.flareJoin?BIO.flareJoin(fp,{parentR:fk.r,k:1.65,len:2.2}):fp,barkCol(S,k+3),{seg:4,cap:true});
-    spots.push({p:fp[3],s:fL*.45*far,tip:true});
-    reach=Math.max(reach,Math.hypot(fp[3].x-T.x,fp[3].z-T.z)+fL*.3);topY=Math.max(topY,fp[3].y);}}}
- const hc=EHIGH.LIB&&EHIGH.LIB.rag?bright(C(0xffffff),rr(.82,1.0)):C(pick(S.leaf)),cx=T.x+Math.cos(gaz)*R*.35,cz=T.z+Math.sin(gaz)*R*.35,cy=T.y0+H*.72,sz0=R*.44*(lv===2?1:1.45);let mine=0;
- for(const s of spots){const n=lv===2?(s.tip?3:1):(s.tip?2:0);
+   const la=k<nL*.7?gaz+rr(-1.1,1.1):gaz+Math.PI+rr(-1.2,1.2),far=k<nL*.7?1:.55,el=rr(.25,.75),L=(H-fh)*rr(.7,1.1)*far,r0=top.r*rr(.5,.7);
+   const o=k<2?top:along(pts,rr(.6,.95)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.03,r0*.3),3,-.05,.22);
+   /* the limb's root sunk into its parent and swollen to a collar (core/biome 31j, BIO.flareJoin; the final rebuild): no random number, the
+      spots below read the limb as grown (lp), so no clump moves */
+   if(lv===2&&r0>.05)st.limb+=BIO.tube('bark1',BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r}):lp,barkCol(S,k+2),{seg:4,cap:true});else BIO.beam('rod',[lp[0].x,lp[0].y,lp[0].z],[lp[3].x,lp[3].y,lp[3].z],r0*2,r0*.7,rodCol(S.bark[0]));
+   spots.push({p:lp[3],s:L*.35*far,tip:true},{p:lp[2],s:L*.25*far});
+   reach=Math.max(reach,Math.hypot(lp[3].x-T.x,lp[3].z-T.z)+L*.3);topY=Math.max(topY,lp[3].y);}}
+ const hc=EHIGH.LIB&&EHIGH.LIB.rag?bright(C(0xffffff),rr(.82,1.0)):C(pick(S.leaf)),cx=T.x+Math.cos(gaz)*R*.35,cz=T.z+Math.sin(gaz)*R*.35,cy=T.y0+H*.72,sz0=R*.38*(lv===2?1:1.5);let mine=0;
+ for(const s of spots){const n=lv===2?(s.tip?3:1):(s.tip?1:0);
   /* each clump held within .55 of its size of its spot on the limb (BIO.holdTo; the GPU verify: 1 of 292 floated): its draws as they were, in the
      same order (the size is drawn after the spot, as before) */
-  for(let c=0;c<n;c++){const a=rr(0,TAU),d=s.s*.5*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,y=s.p.y+rr(-.1,.35)*s.s,sz=sz0*rr(.82,1.22);
+  for(let c=0;c<n;c++){const a=rr(0,TAU),d=s.s*.5*Math.sqrt(rng()),x=s.p.x+Math.cos(a)*d,z=s.p.z+Math.sin(a)*d,y=s.p.y+rr(-.1,.35)*s.s,sz=sz0*rr(.8,1.2);
    const h=BIO.holdTo?BIO.holdTo([s.p.x,s.p.y,s.p.z],[x,y,z],sz*.55):[x,y,z];
-   clumpAt('rag',h[0],h[1],h[2],sz,.66,hc,cx,cy,cz,R,H*.3);st.clumps++;mine++;}}
- if(!mine){clumpAt('rag',cx,cy,cz,sz0,.66,hc,cx,cy,cz,R,H*.3);st.clumps++;}
+   clumpAt('rag',h[0],h[1],h[2],sz,.62,hc,cx,cy,cz,R,H*.3);st.clumps++;mine++;}}
+ if(!mine){clumpAt('rag',cx,cy,cz,sz0,.62,hc,cx,cy,cz,R,H*.3);st.clumps++;}
  regTree(T,S,reach+1,topY-T.y0+R*.3+1);};
 
 // 5 the GLASS TOWER (the noble rhubarb): a spire of pale translucent bracts shingled over the hidden flowers, a
@@ -227,63 +222,46 @@ B[6]=function(T,st,lv){const S=SP[T.sp],H=T.H,dir=leanDir(T,S.lean,.2),tl=Math.t
 // side, old man's beard hanging under it: from below the forest looks combed toward one point in the sky. Its crown clumps are held to their
 // limb ends (BIO.holdTo), its limbs flared into the bole (BIO.flareJoin), so the attach audit finds every card on wood.
 B[7]=function(T,st,lv){const S=SP[T.sp],H=T.H,R=T.crownR,dir=leanDir(T,S.lean,.2),gl=Math.hypot(dir[0],dir[2])||1,ux=dir[0]/gl,uz=dir[2]/gl,gaz=Math.atan2(uz,ux);
- const n=lv===2?9:5,fh=H*rr(.44,.58),pts=[],w1=rr(-1,1)*.08*fh,w2=rr(-1,1)*.05*fh,ph=rr(0,TAU);
- for(let k=0;k<=n;k++){const t=k/n,lean=Math.tan(S.lean)*fh*t*t,w=w1*Math.sin(t*Math.PI)+w2*Math.sin(t*TAU);
-  const butt=t<.15?mix(1.48,1,t/.15):1;
-  pts.push({x:T.x+ux*lean+Math.cos(ph)*w,y:T.y0-.4+(fh+.4)*t,z:T.z+uz*lean+Math.sin(ph)*w,r:T.rb*(1-.48*Math.pow(t,.82))*butt,col:barkCol(S,k)});}
- st.trunk+=BIO.tube('bark4',pts,pts[0].col,{seg:lv===2?9:6,cap:true,rfn:(i,ang)=>i<=1?1+.14*Math.sin(ang*4+ph):1+.04*Math.sin(ang*3+i)});
- const top=pts[n],spots=[],nL=lv===2?ri(6,9):5,wet=BIO.field('wet',T.x,T.z);let reach=R*.6,topY=top.y;
- for(let k=0;k<nL;k++){const gs=k<nL*.72,la=gaz+(gs?rr(-1.05,1.05):Math.PI+rr(-1.1,1.1)),el=rr(.24,.68),L=(H-fh)*rr(.78,1.18)*(gs?1:.62),r0=top.r*rr(.46,.68);
-  const o=k<2?top:along(pts,rr(.52,.92)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.04,r0*.24),lv===2?5:3,-.08,.22);
-  const lj=BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r,k:1.8,len:2.6}):lp;
-  st.limb+=BIO.tube('bark4',lj,barkCol(S,k+2),{seg:lv===2?6:4,cap:true});
-  const tip=lp[lp.length-1],mid=lp[lp.length-2];
-  spots.push({p:tip,s:L*.42,tip:true},{p:mid,s:L*.32});
-  reach=Math.max(reach,Math.hypot(tip.x-T.x,tip.z-T.z)+L*.3);topY=Math.max(topY,tip.y);
-  /* secondary forks on hero limbs: breaks up the straight-spoke silhouette and carries a fuller canopy */
-  if(lv===2){const nF=L>4.5?2:1;for(let f=0;f<nF;f++){const fk=along(lp,mix(.42,.74,nF>1?f/(nF-1):.5)+rr(-.06,.06));
-    const fa=la+(f%2?1:-1)*rr(.45,.95),fL=L*rr(.42,.62),fr0=fk.r*rr(.65,.82);
-    const fp=treeGrow({x:fk.x,y:fk.y,z:fk.z},dirOf(fa,el+rr(-.12,.2)),fL,fr0,Math.max(.03,fr0*.28),3,-.06,.2);
-    st.limb+=BIO.tube('bark4',BIO.flareJoin?BIO.flareJoin(fp,{parentR:fk.r,k:1.65,len:2.2}):fp,barkCol(S,k+3+f),{seg:4,cap:true});
-    spots.push({p:fp[3],s:fL*.45,tip:true},{p:fp[2],s:fL*.32});
-    reach=Math.max(reach,Math.hypot(fp[3].x-T.x,fp[3].z-T.z)+fL*.3);topY=Math.max(topY,fp[3].y);}}
+ const n=lv===2?7:4,fh=H*rr(.45,.6),pts=[];
+ for(let k=0;k<=n;k++){const t=k/n,lean=Math.tan(S.lean)*fh*t*t;pts.push({x:T.x+ux*lean,y:T.y0-.4+(fh+.4)*t,z:T.z+uz*lean,r:T.rb*(1-.45*Math.pow(t,.8))*(t<.12?1.35:1),col:barkCol(S,k)});}
+ st.trunk+=BIO.tube('bark4',pts,pts[0].col,{seg:lv===2?9:6,cap:true});
+ const top=pts[n],spots=[],nL=lv===2?ri(5,8):4,wet=BIO.field('wet',T.x,T.z);let reach=R*.6,topY=top.y;
+ for(let k=0;k<nL;k++){const gs=k<nL*.7,la=gaz+(gs?rr(-1,1):Math.PI+rr(-1.1,1.1)),el=rr(.2,.65),L=(H-fh)*rr(.8,1.2)*(gs?1:.6),r0=top.r*rr(.45,.65);
+  const o=k<2?top:along(pts,rr(.55,.9)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.04,r0*.3),3,-.04,.2);
+  if(lv===2)st.limb+=BIO.tube('bark4',BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r}):lp,barkCol(S,k+2),{seg:5,cap:true});
+  else BIO.beam('rod',[lp[0].x,lp[0].y,lp[0].z],[lp[3].x,lp[3].y,lp[3].z],r0*2,r0*.7,rodCol(S.bark[0]));
+  spots.push({p:lp[3],s:L*.4,tip:true},{p:lp[2],s:L*.3});
+  reach=Math.max(reach,Math.hypot(lp[3].x-T.x,lp[3].z-T.z)+L*.3);topY=Math.max(topY,lp[3].y);
   /* the gardens on the limb's upper side, toward the giant; the beards under it (more where it is wetter) */
-  if(lv===2){const m=gs?ri(2,3):ri(0,1);for(let e=0;e<m;e++){const q=along(lp,rr(.22,.85)),sz=rr(.65,1.25);
+  if(lv===2){const m=gs?ri(1,3):ri(0,1);for(let e=0;e<m;e++){const q=along(lp,rr(.25,.85)),sz=rr(.6,1.2);
     BIO.put(e%2?'brom':'epi',[q.x+ux*q.r*.3,q.y+q.r*.7,q.z+uz*q.r*.3],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),e%2?[sz*.55,1,sz*.55]:[sz,sz*.6,sz],
      e%2?leafCol(PAL.brom,1.15,.02,.06,.05):(EHIGH.LIB.epi?bright(C(pick(PAL.epi)),1.1):leafCol(PAL.epi,1.2,.02,.06,.05)),e%2?undefined:{n:[ux*.4,1,uz*.4]});st.clumps++;}
-   for(let b=0,mb=Math.round(rr(0,2.6)*smooth(.4,.9,wet));b<mb;b++){const q=along(lp,rr(.28,.9)),Lb=rr(.8,2.4);
+   for(let b=0,mb=Math.round(rr(0,2.4)*smooth(.4,.9,wet));b<mb;b++){const q=along(lp,rr(.3,.9)),Lb=rr(.8,2.2);
     BIO.put('beard',[q.x,q.y-q.r*.4,q.z],qEuler(0,rr(0,TAU),0),[rr(.4,.8),Lb,.6],bright(vary(pick(PAL.mossPale),.02,.08,.06),1.2));}}}
  /* the gardens on the bole's giant face */
  if(lv===2)for(let e=0,m=ri(2,4);e<m;e++){const q=along(pts,rr(.25,.9)),sz=rr(.7,1.3);
   BIO.put('epi',[q.x+ux*q.r*.85,q.y,q.z+uz*q.r*.85],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[sz,sz*.6,sz],EHIGH.LIB.epi?bright(C(pick(PAL.epi)),1.1):leafCol(PAL.epi,1.2,.02,.06,.05),{n:[ux,.5,uz]});st.clumps++;}
- /* the crown: clumps round each limb and fork end, held to it */
+ /* the crown: clumps round each limb end, held to it */
  /* keep 0 slots (laurel, epi, bigfrond, as the beech and the fir; 2026-11-15): the leaf colour under the grey map, not white */
- const hc=EHIGH.LIB.laurel?bright(C(pick(S.leaf)),1.08):C(pick(S.leaf)),cx=T.x+ux*R*.35,cz=T.z+uz*R*.35,cy=T.y0+H*.78,sz0=R*.48*(lv===2?1:1.45);
- for(const sp of spots){const nn=lv===2?(sp.tip?3:2):(sp.tip?3:1);
-  for(let c=0;c<nn;c++){const a=rr(0,TAU),d=sp.s*.5*Math.sqrt(rng()),x=sp.p.x+Math.cos(a)*d,z=sp.p.z+Math.sin(a)*d,y=sp.p.y+rr(-.12,.38)*sp.s,sz=sz0*rr(.82,1.22);
-   const h=BIO.holdTo?BIO.holdTo([sp.p.x,sp.p.y,sp.p.z],[x,y,z],sz*.55):[x,y,z];clumpAt('laurel',h[0],h[1],h[2],sz,.66,hc,cx,cy,cz,R,H*.32);st.clumps++;}}
+ const hc=EHIGH.LIB.laurel?bright(C(pick(S.leaf)),1.08):C(pick(S.leaf)),cx=T.x+ux*R*.35,cz=T.z+uz*R*.35,cy=T.y0+H*.78,sz0=R*.42*(lv===2?1:1.45);
+ for(const sp of spots){const nn=lv===2?(sp.tip?4:2):(sp.tip?2:0);   /* mid tier: the limb is a straight rod, so only its end holds a clump */
+  for(let c=0;c<nn;c++){const a=rr(0,TAU),d=sp.s*.5*Math.sqrt(rng()),x=sp.p.x+Math.cos(a)*d,z=sp.p.z+Math.sin(a)*d,y=sp.p.y+rr(-.1,.4)*sp.s,sz=sz0*rr(.8,1.2);
+   const h=BIO.holdTo?BIO.holdTo([sp.p.x,sp.p.y,sp.p.z],[x,y,z],sz*.55):[x,y,z];clumpAt('laurel',h[0],h[1],h[2],sz,.6,hc,cx,cy,cz,R,H*.3);st.clumps++;}}
  regTree(T,S,reach+1,topY-T.y0+R*.35+1);};
 
 // 8 the GIANT'S TREE FERN (station 2): a slender trunk of matted roots, leaning to the giant, and a crown of fronds fanned toward it: the
 // fronds on the giant side are the longest and stand flattest, the ones away from it short and steep, so a slope of them looks combed.
 // Each frond is held at the crown (its base at the trunk's top).
 B[8]=function(T,st,lv){const S=SP[T.sp],H=T.H,dir=leanDir(T,S.lean*rr(.7,1.2),.2),gl=Math.hypot(dir[0],dir[2])||1,ux=dir[0]/gl,uz=dir[2]/gl,gaz=Math.atan2(uz,ux);
- const n=lv===2?8:4,pts=[],w1=rr(-1,1)*.06*H,ph=rr(0,TAU);
- for(let k=0;k<=n;k++){const t=k/n,b=Math.tan(S.lean)*H*t*t*.55,w=w1*Math.sin(t*Math.PI);
-  const butt=t<.15?mix(1.55,1,t/.15):1;
-  pts.push({x:T.x+ux*b+Math.cos(ph)*w,y:T.y0-.2+(H+.2)*t,z:T.z+uz*b+Math.sin(ph)*w,r:T.rb*(1.18-.34*t)*butt,col:barkCol(S,k)});}
- st.trunk+=BIO.tube('bark4',pts,pts[0].col,{seg:lv===2?7:5,cap:true,rfn:(i,ang)=>1+.08*Math.sin(ang*5+i*1.7)});
- const top=pts[n],nOuter=lv===2?ri(9,12):ri(5,7),nInner=lv===2?ri(5,7):ri(3,4),a0=rr(0,TAU),hc=EHIGH.LIB.bigfrond?bright(C(pick(S.leaf)),1.05):C(pick(S.leaf));
- /* outer spreading tier combed toward the giant */
- for(let k=0;k<nOuter;k++){const a=a0+k/nOuter*TAU+rr(-.18,.18),gc=Math.cos(a-gaz),L=T.crownR*rr(.92,1.18)*(1+.32*gc),pitch=mix(.45,.08,.5+.5*gc)+rr(-.07,.07);
-  BIO.put('bigfrond',[top.x,top.y-.06,top.z],qEuler(rr(-.08,.08),-a,pitch),[L,L*rr(.85,1.05),L*rr(1.05,1.3)],bright(hc,rr(.86,1.08)));st.clumps++;}
- /* inner rising crown of younger fronds */
- for(let k=0;k<nInner;k++){const a=a0+(k+.5)/nInner*TAU+rr(-.22,.22),gc=Math.cos(a-gaz),L=T.crownR*rr(.58,.82)*(1+.2*gc),pitch=mix(.85,.48,.5+.5*gc)+rr(-.08,.08);
-  BIO.put('bigfrond',[top.x,top.y+.02,top.z],qEuler(rr(-.08,.08),-a,pitch),[L,L*rr(.85,1.05),L*rr(.95,1.18)],bright(hc,rr(.96,1.16)));st.clumps++;}
- /* the dead fronds' skirt hanging close under the crown */
- if(lv===2)for(let k=0,m=ri(4,7);k<m;k++){const a=a0+k/m*TAU+rr(-.25,.25),L=T.crownR*rr(.45,.72);
-  BIO.put('bigfrond',[top.x,top.y-.18,top.z],qEuler(rr(-.06,.06),-a,rr(-1.42,-1.15)),[L,L*.9,L*.82],leafCol(PAL.dead,1.0,.02,.05,.05));}
- regTree(T,S,T.crownR*1.2,H+1.2);};
+ const n=lv===2?6:3,pts=[];
+ for(let k=0;k<=n;k++){const t=k/n,b=Math.tan(S.lean)*H*t*t*.5;pts.push({x:T.x+ux*b,y:T.y0-.2+(H+.2)*t,z:T.z+uz*b,r:T.rb*(1.25-.35*t)*(t<.1?1.4:1),col:barkCol(S,k)});}
+ st.trunk+=BIO.tube('bark4',pts,pts[0].col,{seg:lv===2?7:5,cap:true});
+ const top=pts[n],nF=lv===2?ri(10,15):ri(5,7),a0=rr(0,TAU),hc=EHIGH.LIB.bigfrond?bright(C(pick(S.leaf)),1.05):C(pick(S.leaf));
+ for(let k=0;k<nF;k++){const a=a0+k/nF*TAU+rr(-.2,.2),gc=Math.cos(a-gaz),L=T.crownR*rr(.85,1.1)*(1+.3*gc),pitch=mix(.55,.12,.5+.5*gc)+rr(-.08,.08);
+  BIO.put('bigfrond',[top.x,top.y-.05,top.z],qEuler(rr(-.1,.1),-a,pitch),[L,L*rr(.85,1.05),L*rr(1.1,1.4)],bright(hc,rr(.88,1.1)));st.clumps++;}
+ /* a few young croziers curled at the top, and the dead fronds' skirt under the crown */
+ if(lv===2)for(let k=0,m=ri(3,6);k<m;k++){const a=rr(0,TAU),L=T.crownR*rr(.5,.8);BIO.put('bigfrond',[top.x,top.y-.25,top.z],qEuler(rr(-.1,.1),-a,rr(-1.2,-.8)),[L,L,L*1.1],leafCol(PAL.dead,1.0,.02,.05,.05));}
+ regTree(T,S,T.crownR*1.1,H+1);};
 
 // 9 the COMBED FIR (station 4, the treeline under the crest; 2026-11-09): a spruce-fir whose form follows the cold (the host's field):
 // low on the page an upright tree, its whorls longer on the giant side and its top leaning to it; higher a FLAGGED tree, branches only on
@@ -295,60 +273,48 @@ B[9]=function(T,st,lv){const S=SP[T.sp],tl=smooth(.5,.78,BIO.field('cold',T.x,T.
     With the library's stems (materials.json "needle") a clump's origin is its sprigs' stem end: every clump below sits on its branch rod
     (lv 2), the trunk's bark (lv 1, which draws no rods) or the krummholz mat */
  const lc=C(pick(S.leaf)),SPRIG=!!EHIGH.LIB.needle,hc=SPRIG?C(pick(S.leaf)):lc;
- if(form===2){const R=T.crownR*rr(.65,.95),h=rr(.55,1.25);
-  BIO.put('lobe',[T.x+ux*R*.3,T.y0-.1,T.z+uz*R*.3],qEuler(0,EHIGH.GIANT_YAW+rr(-.2,.2),0),[R*1.65,h,R*.85],shade(lc,-.35));
-  for(let k=0,n=lv===2?9:4;k<n;k++){const u=rr(-.7,.9),v=rr(-.6,.6),x=T.x+ux*R*(.3+u*1.2)-uz*v*R*.6,z=T.z+uz*R*(.3+u*1.2)+ux*v*R*.6,d=Math.hypot(u,v)*.85;
-   clumpAt('needle',x,T.y0-.1+h*Math.sqrt(Math.max(0,1-d*d))*.9,z,R*rr(.6,.88),.52,hc,T.x,T.y0,T.z,R,h);st.clumps++;}
-  regTree(T,S,R*1.75,h+.3);return;}
- const H=T.H*(form===1?rr(.35,.55):1),n=lv===2?7:4,pts=[];
- for(let k=0;k<=n;k++){const t=k/n,b=Math.tan(S.lean*(1+1.5*tl))*H*t*t*.6,butt=t<.12?mix(1.32,1,t/.12):1;
-  pts.push({x:T.x+ux*b,y:T.y0-.3+(H+.3)*t,z:T.z+uz*b,r:T.rb*(1-.94*Math.pow(t,.86))*butt+.015,col:barkCol(S,k)});}
+ if(form===2){const R=T.crownR*rr(.55,.85),h=rr(.5,1.2);
+  BIO.put('lobe',[T.x+ux*R*.3,T.y0-.1,T.z+uz*R*.3],qEuler(0,EHIGH.GIANT_YAW+rr(-.2,.2),0),[R*1.6,h,R*.8],shade(lc,-.35));
+  for(let k=0,n=lv===2?8:3;k<n;k++){const u=rr(-.7,.9),v=rr(-.6,.6),x=T.x+ux*R*(.3+u*1.2)-uz*v*R*.6,z=T.z+uz*R*(.3+u*1.2)+ux*v*R*.6,d=Math.hypot(u,v)*.85;
+   clumpAt('needle',x,T.y0-.1+h*Math.sqrt(Math.max(0,1-d*d))*.9,z,R*rr(.5,.75),.45,hc,T.x,T.y0,T.z,R,h);st.clumps++;}
+  regTree(T,S,R*1.7,h+.3);return;}
+ const H=T.H*(form===1?rr(.32,.5):1),n=lv===2?6:3,pts=[];
+ for(let k=0;k<=n;k++){const t=k/n,b=Math.tan(S.lean*(1+1.5*tl))*H*t*t*.6;pts.push({x:T.x+ux*b,y:T.y0-.3+(H+.3)*t,z:T.z+uz*b,r:T.rb*(1-.85*Math.pow(t,.9))+.03,col:barkCol(S,k)});}
  st.trunk+=BIO.tube('bark5',pts,pts[0].col,{seg:lv===2?7:5,cap:true});
- /* keep hero rod & needle counts within station 6's caps (800k needle / 320k rod) while making the crown lush via broader, taller clumps */
- const nw=lv===2?ri(9,12):6,Rb=T.crownR*(form===1?.95:1.25);
- for(let w=0;w<nw;w++){const u=mix(form===1?.22:.12,.94,w/(nw-1)),c=along(pts,u),Rw=Rb*Math.pow(1-u*.92,.78)+.35,nb=lv===2?4:3,tw=rr(0,TAU);
-  for(let b=0;b<nb;b++){const a=tw+b/nb*TAU+rr(-.22,.22),gc=Math.cos(a-gaz);if(form===1&&gc<-.15)continue;   /* flagged: nothing on the side away from the giant */
-   const L=Rw*(1+.45*gc)*rr(.85,1.12),sz=Math.max(.95,L*1.22),droop=L*mix(.26,.12,u);
-   if(lv===2){const e=[c.x+Math.cos(a)*L,c.y-droop,c.z+Math.sin(a)*L];BIO.beam('rod',[c.x,c.y,c.z],e,Math.max(.035,c.r*.38),.018,rodCol(S.bark[0]));
-    clumpAt('needle',c.x+Math.cos(a)*L*.82,c.y-droop*.82,c.z+Math.sin(a)*L*.82,sz,.56,hc,c.x,c.y,c.z,Rw+.6,H*.32);
-    if(L>1.15)clumpAt('needle',c.x+Math.cos(a)*L*.42,c.y-droop*.42,c.z+Math.sin(a)*L*.42,sz*.88,.56,hc,c.x,c.y,c.z,Rw+.6,H*.32);st.clumps+=2;}
-   else{const o=SPRIG?c.r*.85:L*.4;clumpAt('needle',c.x+Math.cos(a)*o,c.y-(SPRIG?0:droop*.5),c.z+Math.sin(a)*o,Math.max(1.1,L*1.55),.58,hc,c.x,c.y,c.z,Rw+.6,H*.32);st.clumps++;}}}
- /* the spire crown: 3 tiered clumps clothing the leader so no bare pole pokes out */
- for(let k=0;k<3;k++){const q=along(pts,mix(.88,1,k/2)),s=Math.max(.7,Rb*mix(.48,.24,k/2));
-  clumpAt('needle',q.x,q.y-.15,q.z,s,mix(.75,1.15,k/2),hc,q.x,q.y,q.z,1.2,1.2);st.clumps++;}
- regTree(T,S,Rb*1.5+.5,H+.8);};
+ const nw=lv===2?ri(7,10):4,Rb=T.crownR*(form===1?.8:1);
+ for(let w=0;w<nw;w++){const u=mix(form===1?.25:.15,.95,w/(nw-1)),c=along(pts,u),Rw=Rb*Math.pow(1-u,.8)+.25,nb=lv===2?5:2,tw=rr(0,TAU);
+  for(let b=0;b<nb;b++){const a=tw+b/nb*TAU,gc=Math.cos(a-gaz);if(form===1&&gc<-.15)continue;   /* flagged: nothing on the side away from the giant */
+   const L=Rw*(1+.45*gc)*rr(.85,1.1),sz=Math.max(.6,L*.85);
+   if(lv===2){const e=[c.x+Math.cos(a)*L,c.y-L*.18,c.z+Math.sin(a)*L];BIO.beam('rod',[c.x,c.y,c.z],e,Math.max(.03,c.r*.35),.02,rodCol(S.bark[0]));
+    clumpAt('needle',c.x+Math.cos(a)*L*.85,c.y-L*.15,c.z+Math.sin(a)*L*.85,sz,.42,hc,c.x,c.y,c.z,Rw+.5,H*.3);
+    if(L>1.2)clumpAt('needle',c.x+Math.cos(a)*L*.45,c.y-L*.08,c.z+Math.sin(a)*L*.45,sz*.8,.42,hc,c.x,c.y,c.z,Rw+.5,H*.3);st.clumps+=2;}
+   else{const o=SPRIG?c.r*.85:L*.4;clumpAt('needle',c.x+Math.cos(a)*o,c.y-(SPRIG?0:L*.1),c.z+Math.sin(a)*o,L*1.2,.45,hc,c.x,c.y,c.z,Rw+.5,H*.3);st.clumps++;}}}
+ /* the leader */
+ const tp=pts[n];clumpAt('needle',tp.x,tp.y-.2,tp.z,Math.max(.6,Rb*.3),.9,hc,tp.x,tp.y,tp.z,1,1);
+ regTree(T,S,Rb*1.5+.5,H+.5);};
 
 // 10 the COMBED BEECH (stations 5 and 6, the cool rainforest of the wet face; 2026-11-09): a southern beech, its bole leaning to the giant, its
 // limbs mostly on that side, its leaves in flat tiers on the limbs' ends (held to them), old man's beard where the air is wettest.
 B[10]=function(T,st,lv){const S=SP[T.sp],H=T.H,R=T.crownR,dir=leanDir(T,S.lean,.2),gl=Math.hypot(dir[0],dir[2])||1,ux=dir[0]/gl,uz=dir[2]/gl,gaz=Math.atan2(uz,ux);
- const n=lv===2?9:5,fh=H*rr(.4,.55),pts=[],w1=rr(-1,1)*.07*fh,w2=rr(-1,1)*.04*fh,ph=rr(0,TAU);
- for(let k=0;k<=n;k++){const t=k/n,lean=Math.tan(S.lean)*fh*t*t,w=w1*Math.sin(t*Math.PI)+w2*Math.sin(t*TAU);
-  const butt=t<.14?mix(1.38,1,t/.14):1;
-  pts.push({x:T.x+ux*lean+Math.cos(ph)*w,y:T.y0-.4+(fh+.4)*t,z:T.z+uz*lean+Math.sin(ph)*w,r:T.rb*(1-.5*Math.pow(t,.82))*butt,col:barkCol(S,k)});}
- st.trunk+=BIO.tube('bark6',pts,pts[0].col,{seg:lv===2?9:6,cap:true,rfn:(i,ang)=>i<=1?1+.12*Math.sin(ang*4+ph):1});
- const top=pts[n],spots=[],nL=lv===2?ri(6,9):5,wet=BIO.field('wet',T.x,T.z);let reach=R*.6,topY=top.y;
- for(let k=0;k<nL;k++){const gs=k<nL*.72,la=gaz+(gs?rr(-1.05,1.05):Math.PI+rr(-1.1,1.1)),el=rr(.18,.52),L=(H-fh)*rr(.72,1.12)*(gs?1:.62),r0=top.r*rr(.45,.66);
-  const o=k<2?top:along(pts,rr(.48,.92)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.04,r0*.24),lv===2?5:3,-.09,.22);
-  const lj=BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r,k:1.8,len:2.6}):lp;
-  st.limb+=BIO.tube('bark6',lj,barkCol(S,k+2),{seg:lv===2?6:4,cap:true});
-  const tip=lp[lp.length-1],mid=lp[lp.length-2],low=lp[Math.max(1,lp.length-3)];
-  spots.push({p:tip,s:L*.46,tip:true},{p:mid,s:L*.34},{p:low,s:L*.26});
-  reach=Math.max(reach,Math.hypot(tip.x-T.x,tip.z-T.z)+L*.3);topY=Math.max(topY,tip.y);
-  /* secondary forks on hero limbs: breaks up horizontal poles into graceful layered beech boughs */
-  if(lv===2){const fk=along(lp,rr(.45,.72)),fa=la+(k%2?1:-1)*rr(.45,.9),fL=L*rr(.42,.62),fr0=fk.r*rr(.64,.8);
-   const fp=treeGrow({x:fk.x,y:fk.y,z:fk.z},dirOf(fa,el+rr(-.08,.16)),fL,fr0,Math.max(.03,fr0*.28),3,-.07,.2);
-   st.limb+=BIO.tube('bark6',BIO.flareJoin?BIO.flareJoin(fp,{parentR:fk.r,k:1.65,len:2.2}):fp,barkCol(S,k+3),{seg:4,cap:true});
-   spots.push({p:fp[3],s:fL*.46,tip:true});
-   reach=Math.max(reach,Math.hypot(fp[3].x-T.x,fp[3].z-T.z)+fL*.3);topY=Math.max(topY,fp[3].y);}
+ const n=lv===2?7:4,fh=H*rr(.4,.55),pts=[];
+ for(let k=0;k<=n;k++){const t=k/n,lean=Math.tan(S.lean)*fh*t*t;pts.push({x:T.x+ux*lean,y:T.y0-.4+(fh+.4)*t,z:T.z+uz*lean,r:T.rb*(1-.5*Math.pow(t,.8))*(t<.12?1.25:1),col:barkCol(S,k)});}
+ st.trunk+=BIO.tube('bark6',pts,pts[0].col,{seg:lv===2?9:6,cap:true});
+ const top=pts[n],spots=[],nL=lv===2?ri(6,9):4,wet=BIO.field('wet',T.x,T.z);let reach=R*.6,topY=top.y;
+ for(let k=0;k<nL;k++){const gs=k<nL*.7,la=gaz+(gs?rr(-1.1,1.1):Math.PI+rr(-1.1,1.1)),el=rr(.12,.5),L=(H-fh)*rr(.75,1.15)*(gs?1:.6),r0=top.r*rr(.45,.65);
+  const o=k<2?top:along(pts,rr(.5,.9)),lp=treeGrow({x:o.x,y:o.y,z:o.z},dirOf(la,el),L,r0,Math.max(.04,r0*.3),3,-.06,.18);
+  if(lv===2)st.limb+=BIO.tube('bark6',BIO.flareJoin?BIO.flareJoin(lp,{parentR:o.r==null?top.r:o.r}):lp,barkCol(S,k+2),{seg:5,cap:true});
+  else BIO.beam('rod',[lp[0].x,lp[0].y,lp[0].z],[lp[3].x,lp[3].y,lp[3].z],r0*2,r0*.7,rodCol(S.bark[0]));
+  spots.push({p:lp[3],s:L*.45,tip:true},{p:lp[2],s:L*.3},{p:lp[1],s:L*.25});
+  reach=Math.max(reach,Math.hypot(lp[3].x-T.x,lp[3].z-T.z)+L*.3);topY=Math.max(topY,lp[3].y);
   if(lv===2)for(let b=0,mb=Math.round(rr(0,2)*smooth(.5,.9,wet));b<mb;b++){const q=along(lp,rr(.3,.9));
    BIO.put('beard',[q.x,q.y-q.r*.4,q.z],qEuler(0,rr(0,TAU),0),[rr(.4,.8),rr(.6,1.8),.6],bright(vary(pick(PAL.mossPale),.02,.08,.06),1.2));}}
- /* the tiers: layered clumps round each spot on the limb, held to it */
+ /* the tiers: flat clumps round each spot on the limb, held to it */
  /* the leaf colour, library or not (2026-11-15): the slot keeps none of the card's own (tint keep 0, a grey map), so a white instance
     colour drew the crowns grey-white; pick draws one number, as the rr it replaces did */
- const hc=EHIGH.LIB.beech?bright(C(pick(S.leaf)),1.08):C(pick(S.leaf)),cx=T.x+ux*R*.3,cz=T.z+uz*R*.3,cy=T.y0+H*.75,sz0=R*.46*(lv===2?1:1.45);
- for(const sp of spots){const nn=lv===2?(sp.tip?3:1):(sp.tip?2:1);
-  for(let c=0;c<nn;c++){const a=rr(0,TAU),d=sp.s*.5*Math.sqrt(rng()),x=sp.p.x+Math.cos(a)*d,z=sp.p.z+Math.sin(a)*d,y=sp.p.y+rr(-.08,.22)*sp.s,sz=sz0*rr(.82,1.22);
-   const h=BIO.holdTo?BIO.holdTo([sp.p.x,sp.p.y,sp.p.z],[x,y,z],sz*.55):[x,y,z];clumpAt('beech',h[0],h[1],h[2],sz,.44,hc,cx,cy,cz,R,H*.32);st.clumps++;}}
+ const hc=EHIGH.LIB.beech?bright(C(pick(S.leaf)),1.08):C(pick(S.leaf)),cx=T.x+ux*R*.3,cz=T.z+uz*R*.3,cy=T.y0+H*.75,sz0=R*.4*(lv===2?1:1.45);
+ for(const sp of spots){const nn=lv===2?(sp.tip?3:2):(sp.tip?2:0);
+  for(let c=0;c<nn;c++){const a=rr(0,TAU),d=sp.s*.5*Math.sqrt(rng()),x=sp.p.x+Math.cos(a)*d,z=sp.p.z+Math.sin(a)*d,y=sp.p.y+rr(-.05,.2)*sp.s,sz=sz0*rr(.8,1.2);
+   const h=BIO.holdTo?BIO.holdTo([sp.p.x,sp.p.y,sp.p.z],[x,y,z],sz*.55):[x,y,z];clumpAt('beech',h[0],h[1],h[2],sz,.35,hc,cx,cy,cz,R,H*.3);st.clumps++;}}
  regTree(T,S,reach+1,topY-T.y0+R*.3+1);};
 
 // ---------------------------------------------------------------- the Mother Cushion
@@ -482,5 +448,5 @@ EHIGH.PASSES=[
 // ---------------------------------------------------------------- one plant alone (biomes/WORLD.md: trees as variants)
 EHIGH.make=function(sp,x,y,z){const S=SP[sp];return{x:x,z:z,y0:y-(sp<=2?.05:.3),sp:sp,H:rr(S.H[0],S.H[1]),rb:rr(S.rb[0],S.rb[1]),crownR:rr(S.crownR[0],S.crownR[1]),seed:ri(0,999999)};};
 EHIGH.grow=function(T,lv){means();const st=newStats();
- T.lv=lv;BAKING=true;try{if(lv===0){if(!SP[T.sp].far)return null;buildFar(T,T.seed%7,st);}else B[T.sp](T,st,lv);}finally{BAKING=false;}return st;};
+ T.lv=lv;if(lv===0){if(!SP[T.sp].far)return null;buildFar(T,T.seed%7,st);}else B[T.sp](T,st,lv);return st;};
 })();

@@ -413,7 +413,7 @@ BIO.def('wool',G.wool(),M.wool,{label:'Woolbacks'});
 BIO.def('snowwool',(function(){const g=new T3.IcosahedronGeometry(1,1).toNonIndexed(),p=g.attributes.position.array,c=[];
  for(let i=0;i<p.length;i+=3){const k=mix(.65,1.05,smooth(-.8,.6,p[i+1]));c.push(k,k,k);}g.setAttribute('color',new T3.Float32BufferAttribute(c,3));return g;})(),M.wool,{label:'Snow wool'});
 BIO.def('thorn',G.thorn(),M.vcol,{label:'Thorn cushions'});
-BIO.def('rosette',G.rosette([[22,1.0,.12,.05],[18,.88,.4,.05],[14,.72,.7,.05],[10,.55,1.0,.05],[6,.38,1.3,.05]],.9),M.vcol,{label:'Rosettes (vigil spike)'});
+BIO.def('rosette',G.rosette([[22,1.0,.12,.05],[18,.88,.4,.05],[14,.72,.7,.05],[10,.55,1.0,.05],[6,.38,1.3,.05]],.9),M.vcol,{label:'Rosettes (vigil spike)',dark:'dead torch'});   /* a vigil spike that has flowered dies to a dark torch (PAL.torch) and stands for years */
 BIO.def('spire',G.spire(),M.vsway,{label:'Flower spikes (vigil spike)'});
 BIO.def('tower',G.tower(),M.glass,{label:'Glass towers'});
 BIO.def('comb',G.comb(),M.vcol,{label:'Wild honeycomb (tower honey)'});

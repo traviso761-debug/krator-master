@@ -81,10 +81,12 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 	_build_cistern_water(B, cisterns)
 
 	# 6b. Partially excavated Ancient Megalith Stone Circle inside the buried First Monastery vault
+	# Aligned to LEY-1 sightline az 176.1 deg -> Qoripata (openworld/LEY-LINES-SCOPE.md §1)
 	var circle_cnt := 7
 	KMegalith.draw_into({
 		"id": "tv.megalith.monastery_circle",
 		"formation": "circle",
+		"sil": "wafer_caged",
 		"count": circle_cnt,
 		"radius": 8.5,
 		"design_seed": 70717,
@@ -94,7 +96,7 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 		"scale": 0.45,
 		"x": vx - 22.0,
 		"z": vz,
-		"yaw": 0.25,
+		"yaw": deg_to_rad(176.1),
 	}, mats, self, func(_x: float, _z: float) -> float: return vault_floor_y, B, Vector3.ZERO)
 	stats["megaliths"] = circle_cnt
 

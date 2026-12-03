@@ -24,6 +24,30 @@ const FAMILIES := [
 	"cast_pillar",
 ]
 
+const SILHOUETTES := [
+	"spomenik_fin",
+	"organ_pipes",
+	"flared_beacon",
+	"winged_totem",
+	"louvred_cutout",
+	"oculus_dish",
+	"stacked_core",
+	"cast_pillar",
+	"crown_halo",
+	"wafer_caged",
+	"tuning_fork",
+	"circuit_spire",
+	"gouged_chevron",
+	"helical_shell",
+	"cycladic_idol",
+	"star_spindle",
+	"helical_flute",
+	"poem_stack",
+	"reliquary_lantern",
+	"labyrinth_cubes",
+	"kerf_grid",
+]
+
 
 static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	var inlay := HtPatterns.megalith_inlay_tex()
@@ -148,7 +172,7 @@ static func update_lunar_phase(mats: Dictionary, sky: Node, moon_name := "thirte
 static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 	var h := KRand.hash_ints(4177, [design_seed])
 	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 131))
-	var fam: String = force_family if FAMILIES.has(force_family) else FAMILIES[absi(KRand.mix32(h + 7)) % FAMILIES.size()]
+	var fam: String = force_family if SILHOUETTES.has(force_family) else FAMILIES[absi(KRand.mix32(h + 7)) % FAMILIES.size()]
 	var body_styles := ["dark", "pale", "cast", "dark"]
 	var metal_styles := ["mega_bronze", "mega_iron", "mega_gold"]
 	var base_styles := ["saucer", "flared_roots", "stepped", "twin_feet", "plinth"]
@@ -174,7 +198,7 @@ static func design_dna(design_seed: int, force_family := "") -> Dictionary:
 
 
 static func _stone_mat(mats: Dictionary, dna: Dictionary, glow: String, state := "intact", cycle := "random") -> String:
-	if cycle == "lunar" and mats.has("mega_lunar_cyan"):
+	if cycle.begins_with("lunar") and mats.has("mega_lunar_cyan"):
 		return "mega_lunar_cyan"
 	if state == "ruined" or state == "semi":
 		if glow == "amber" and mats.has("mega_ruined_amber"):
@@ -205,13 +229,16 @@ static func draw_into(rec: Dictionary, mats: Dictionary, _chunk: Node3D, ground:
 	var z := float(rec.get("z", 0.0))
 	var yaw := float(rec.get("yaw", 0.0))
 	var formation := str(rec.get("formation", "solo"))
+	if formation.begins_with("circle"):
+		formation = "circle"
 	var state := str(rec.get("state", "intact"))
 	var glow := str(rec.get("glow", "none"))
 	var cycle := str(rec.get("cycle", "random"))
 	var sc := clampf(float(rec.get("scale", 1.0)), 0.35, 2.2)
 	var revered := bool(rec.get("revered", false))
 	var dseed := int(rec.get("design_seed", KRand.hash_ints(8821, [int(round(x * 10.0)), int(round(z * 10.0))])))
-	var dna := design_dna(dseed, str(rec.get("arch", "")))
+	var sil := str(rec.get("sil", rec.get("arch", "")))
+	var dna := design_dna(dseed, sil)
 
 	var positions: Array = []   # [[local_x, local_z, local_yaw, tilt_roll, member_idx]]
 	if formation == "twins":
@@ -415,6 +442,125 @@ static func _build_anatomy(
 				var bw := w * (0.30 + KRand.unit(KRand.mix32(hk + 3)) * 0.14)
 				B.box(sm, Vector3(cos(ang) * r + cleft, bh * 0.5, sin(ang) * r * 0.7), Vector3(bw, bh, bw * 0.85), 0.0, true)
 			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.72, sc)
+		"crown_halo":
+			# Twin bronze-ribbed piers cradling a concentric overhead halo ring + inner sight-bore
+			for sgn: float in [-1.0, 1.0]:
+				B.frustum(sm, sgn * w * 0.34, 0.0, 0.0, h * 0.66, w * 0.30, d * 0.48, w * 0.24, d * 0.40, true, true, false)
+				B.box(bm, Vector3(sgn * w * 0.34, h * 0.46, 0.0), Vector3(w * 0.34, 0.30 * sc, d * 0.52), 0.0, false)
+			var halo_cy := h * 0.74
+			var hr := w * 0.42
+			for k in range(12):
+				var a := TAU * float(k) / 12.0
+				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * hr, halo_cy + sin(a) * hr, 0.0)))
+				B.box(bm, Vector3.ZERO, Vector3(hr * 0.58, 0.34 * sc, d * 0.42), 0.0, false)
+				B.box(sm, Vector3(0.0, -0.24 * sc, 0.0), Vector3(hr * 0.54, 0.24 * sc, d * 0.34), 0.0, false)
+				B.pop()
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.64, sc)
+		"wafer_caged":
+			# Stratified notched capacitor wafer stack clamped inside dark flanking piers
+			for sgn: float in [-1.0, 1.0]:
+				B.frustum(sm, sgn * w * 0.36, 0.0, 0.0, h, w * 0.26, d * 0.54, w * 0.22, d * 0.46, true, true, false)
+			for wi in range(8):
+				var wy := h * (0.14 + float(wi) * 0.095)
+				var wm := bm if wi % 2 == 0 else sm
+				B.box(wm, Vector3(0.0, wy, 0.0), Vector3(w * 0.54, h * 0.055, d * 0.62), 0.0, wi < 2)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.88, sc)
+		"tuning_fork":
+			# Tapered twin alloy-stone blades rising cleanly on splayed root legs around an acoustic cleft
+			B.box(bm, Vector3(0.0, h * 0.16, 0.0), Vector3(w * 0.78, h * 0.28, d * 0.52), 0.0, true)
+			for sgn: float in [-1.0, 1.0]:
+				B.frustum(sm, sgn * w * 0.24, 0.0, h * 0.24, h * 0.78, w * 0.28, d * 0.46, w * 0.12, d * 0.26, true, true, false)
+				B.box(gm if bool(dna["gold_inlays"]) else bm, Vector3(sgn * w * 0.16, h * 0.66, 0.0), Vector3(0.14 * sc, h * 0.54, d * 0.30), 0.0, false)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.90, sc)
+		"circuit_spire":
+			# Planar alloy blade spire with concentric target oculus rings & louver vanes
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 1.06, w * 0.56, d * 0.34, w * 0.22, d * 0.20, true, true, false)
+			for sgn: float in [-1.0, 1.0]:
+				B.box(bm, Vector3(sgn * w * 0.30, h * 0.48, 0.0), Vector3(w * 0.22, h * 0.62, 0.24 * sc), 0.0, false)
+			for k in range(8):
+				var a := TAU * float(k) / 8.0
+				B.push(Transform3D(Basis(Vector3.BACK, a + PI * 0.5), Vector3(cos(a) * w * 0.24, h * 0.62 + sin(a) * w * 0.24, d * 0.16)))
+				B.box(bm, Vector3.ZERO, Vector3(w * 0.22, 0.22 * sc, 0.26 * sc), 0.0, false)
+				B.pop()
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.92, sc)
+		"gouged_chevron":
+			# Dark gouged monolith bitten by diagonal pale structural chevron ribs
+			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.74, d * 0.66, w * 0.48, d * 0.44, true, true, false)
+			for ci in range(4):
+				var cy := h * (0.24 + float(ci) * 0.17)
+				for sgn: float in [-1.0, 1.0]:
+					B.push(Transform3D(Basis(Vector3.BACK, sgn * 0.52), Vector3(sgn * w * 0.18, cy, 0.0)))
+					B.box(bm, Vector3.ZERO, Vector3(w * 0.42, 0.32 * sc, d * 0.72), 0.0, false)
+					B.pop()
+		"helical_shell":
+			# Spiraling twisted double-ribbon shell enclosing an interior luminous helix void
+			for k in range(10):
+				var t := float(k) / 9.0
+				var a := t * TAU * 0.85
+				var ry := t * h * 0.92
+				for arm: float in [0.0, PI]:
+					var pa := a + arm
+					B.push(Transform3D(Basis(Vector3.UP, pa), Vector3(cos(pa) * w * 0.26, ry + h * 0.06, sin(pa) * d * 0.26)))
+					B.box(sm if k % 2 == 0 else bm, Vector3.ZERO, Vector3(w * 0.28, h * 0.14, d * 0.22), 0.0, k < 3)
+					B.pop()
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.86, sc)
+		"cycladic_idol":
+			# Faceted geometric torso + angular shoulder shelf + tall flat Cycladic head crest
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.58, w * 0.82, d * 0.58, w * 0.66, d * 0.46, true, true, false)
+			B.box(sm, Vector3(0.0, h * 0.64, 0.0), Vector3(w * 0.28, h * 0.14, d * 0.36), 0.0, true)
+			B.frustum(sm, 0.0, 0.0, h * 0.68, h * 0.34, w * 0.46, d * 0.40, w * 0.36, d * 0.30, true, true, false)
+			B.box(bm, Vector3(0.0, h * 0.86, d * 0.18), Vector3(0.26 * sc, h * 0.20, 0.22 * sc), 0.0, false)
+		"star_spindle":
+			# 6-fin tapered biconical bronze-core star spindle balanced on slender root struts
+			B.cone(bm, 0.0, 0.0, 0.0, h * 0.48, w * 0.14, w * 0.46, 12, true, true, true)
+			B.cone(sm, 0.0, 0.0, h * 0.48, h * 0.54, w * 0.46, w * 0.10, 12, true, true, true)
+			for fi in range(6):
+				var fa := TAU * float(fi) / 6.0
+				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(cos(fa) * w * 0.24, h * 0.48, sin(fa) * w * 0.24)))
+				B.box(bm, Vector3.ZERO, Vector3(w * 0.34, h * 0.72, 0.20 * sc), 0.0, fi < 2)
+				B.pop()
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.85, sc)
+		"helical_flute":
+			# Serrated twisted scalloped column rotating up its full height
+			for fi in range(11):
+				var fy := h * float(fi) / 11.0
+				var fa := float(fi) * 0.42
+				var r_sc := lerpf(1.0, tap, float(fi) / 11.0)
+				B.push(Transform3D(Basis(Vector3.UP, fa), Vector3(0.0, fy + h * 0.045, 0.0)))
+				B.box(sm if fi % 3 != 0 else bm, Vector3.ZERO, Vector3(w * 0.54 * r_sc, h * 0.11, d * 0.40 * r_sc), 0.0, fi < 4)
+				B.pop()
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.78, sc)
+		"poem_stack":
+			# Interlocking dovetailed stepped blocks pierced by geometric keyhole windows
+			for bi in range(5):
+				var by := h * (0.10 + float(bi) * 0.18)
+				var sx := -w * 0.12 if bi % 2 == 0 else w * 0.12
+				B.box(sm if bi % 2 == 0 else bm, Vector3(sx, by, 0.0), Vector3(w * 0.70, h * 0.17, d * 0.54), 0.0, bi < 2)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.82, sc)
+		"reliquary_lantern":
+			# Blued-iron lantern housing with bowed bronze eave awning, disc bosses, and roof needle finial
+			B.frustum(sm, 0.0, 0.0, 0.0, h * 0.62, w * 0.68, d * 0.68, w * 0.58, d * 0.58, true, true, false)
+			B.cone(bm, 0.0, 0.0, h * 0.60, h * 0.18, w * 0.96, w * 0.54, 14, true, true, true)
+			B.cone(bm, 0.0, 0.0, h * 0.76, h * 0.28, w * 0.22, w * 0.06, 10, true, true, true)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.58, sc)
+		"labyrinth_cubes":
+			# Stacked offset brutalist basalt relief cubes joined on a central core
+			B.box(bm, Vector3(0.0, h * 0.45, 0.0), Vector3(w * 0.34, h * 0.88, d * 0.34), 0.0, true)
+			for ci in range(4):
+				var hk := KRand.hash_ints(int(dna["seed"]), [ci * 29 + 3])
+				var ox := (KRand.unit(hk) - 0.5) * w * 0.48
+				var oz := (KRand.unit(KRand.mix32(hk + 1)) - 0.5) * d * 0.42
+				var cw := w * lerpf(0.46, 0.72, KRand.unit(KRand.mix32(hk + 2)))
+				B.box(sm, Vector3(ox, h * (0.18 + float(ci) * 0.21), oz), Vector3(cw, h * 0.22, cw * 0.9), 0.0, ci < 2)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.78, sc)
+		"kerf_grid":
+			# Massive saw-cut monolith incised with deep horizontal & vertical glowing kerf trenches
+			B.frustum(sm, 0.0, 0.0, 0.0, h, w * 0.82, d * 0.56, w * 0.68, d * 0.46, true, true, false)
+			for ki in range(4):
+				B.box(bm, Vector3(0.0, h * (0.24 + float(ki) * 0.18), 0.0), Vector3(w * 0.86, 0.22 * sc, d * 0.60), 0.0, false)
+			for kv: float in [-w * 0.18, 0.0, w * 0.18]:
+				B.box(bm, Vector3(kv, h * 0.52, 0.0), Vector3(0.20 * sc, h * 0.76, d * 0.60), 0.0, false)
+			_vertical_cleft_glow(B, mats, glow, state, cycle, h * 0.86, sc)
 		_:
 			# "cast_pillar": Cylindrical/chamfered dark cast column with horizontal flange collars & gold plates (refs 9839473b, 495c0d5f, 39a1e71f)
 			B.cone(sm, 0.0, 0.0, 0.0, h, w * 0.34, w * 0.31 * tap, 14, true, true, true)
@@ -460,12 +606,46 @@ static func _vertical_cleft_glow(B: KBuild, mats: Dictionary, glow: String, stat
 	if glow == "none":
 		return
 	var slit_k := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
-	if cycle == "lunar":
+	if cycle.begins_with("lunar"):
 		slit_k = "mega_slit_lunar"
 	elif state == "ruined" or state == "semi":
 		slit_k = "mega_slit_ruined_amber" if glow == "amber" else "mega_slit_ruined_cyan"
 	if mats.has(slit_k):
 		B.box(slit_k, Vector3(0.0, h * 0.52, 0.0), Vector3(0.28 * sc, h * 0.72, 0.42 * sc), 0.0, false)
+
+
+## Draws a Wayside Eye-Stone milestone (standing carved basalt stele, concentric eye-boss, glowing pupil slit,
+## ribbon-offering notch, and volumetric collider) from ley_lines_scope.json.
+static func draw_eye_stone(rec: Dictionary, mats: Dictionary, ground: Callable, B: KBuild, origin := Vector3.ZERO) -> void:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var yaw := float(rec.get("yaw", 0.0))
+	var glow := str(rec.get("glow", "none"))
+	var sc := clampf(float(rec.get("scale", 1.0)), 0.5, 2.5)
+	var dseed := int(rec.get("design_seed", KRand.hash_ints(9913, [int(round(x * 10.0)), int(round(z * 10.0))])))
+	var h := KRand.hash_ints(9917, [dseed])
+	var dna := {"seed": dseed, "body_style": "dark"}
+	var sm := _stone_mat(mats, dna, glow, "semi", "random")
+	var bm := _metal_mat(mats, "mega_bronze")
+	var gm := _metal_mat(mats, "mega_gold")
+	var w := 1.45 * sc
+	var d := 0.85 * sc
+	var ht := (3.1 + KRand.unit(h) * 0.9) * sc
+	var span := KBuild.ground_span(ground, x, z, yaw, w * 1.1, d * 1.1)
+	var gy := span.y + 0.04
+	var foot := gy - span.x + 0.8
+	B.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(x, gy, z) - origin))
+	B.frustum(sm, 0.0, 0.0, -foot, ht + foot, w, d, w * 0.72, d * 0.68, true, true, false, bm)
+	# Concentric eye-boss framing + glowing pupil slit
+	B.box(bm, Vector3(0.0, ht * 0.68, 0.0), Vector3(w * 0.78, w * 0.44, d * 0.78), 0.0, false)
+	B.box(gm, Vector3(0.0, ht * 0.68, d * 0.36), Vector3(w * 0.42, w * 0.24, 0.14 * sc), 0.0, false)
+	if glow != "none":
+		var sk := "mega_slit_amber" if glow == "amber" else "mega_slit_cyan"
+		if mats.has(sk):
+			B.box(sk, Vector3(0.0, ht * 0.68, d * 0.39), Vector3(0.16 * sc, w * 0.18, 0.12 * sc), 0.0, false)
+	# Offering lip for wool ribbons
+	B.box(sm, Vector3(0.0, ht * 0.42, d * 0.36), Vector3(w * 0.72, 0.22 * sc, 0.34 * sc), 0.0, false)
+	B.pop()
 
 
 static func _fallen_blocks(B: KBuild, sm: String, bm: String, seed: int, count: int, rad: float, sc: float) -> void:

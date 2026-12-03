@@ -48,10 +48,36 @@
           "title": "Open-world provinces",
           "kind": "wide",
           "entries": [
+            "native:ehighlands",
             "native:xanadu-sphere",
             "native:catch-bowl",
             "stream:world-oidong-highrift",
             "native:xanadu-rift"
+          ]
+        },
+        {
+          "title": "Eastern Highlands",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:guari",
+              "near": [
+                "native:qoripata",
+                "native:tiguantin-viejo",
+                "native:umapampa",
+                "native:kallpamarca",
+                "native:chakipunku"
+              ]
+            },
+            {
+              "id": "native:airuna",
+              "near": [
+                "native:furtxa",
+                "native:samarfera",
+                "native:nurzkeita",
+                "native:uintarfera"
+              ]
+            }
           ]
         },
         {
