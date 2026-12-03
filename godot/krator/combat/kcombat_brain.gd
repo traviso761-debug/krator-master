@@ -143,7 +143,7 @@ func set_stance(new_stance: Stance) -> void:
 
 
 func stance_cadence_mult() -> float:
-	return (1.20 if stance == Stance.AGGRESSIVE else 1.0) * (stats.status.speed_mult() if stats != null else 1.0)
+	return (1.20 if stance == Stance.AGGRESSIVE else 1.0) * (stats.status.speed_mult() * stats.fatigue_mult() if stats != null else 1.0)
 
 
 func stance_poise_dmg_mult() -> float:
@@ -151,7 +151,7 @@ func stance_poise_dmg_mult() -> float:
 
 
 func stance_move_speed_mult() -> float:
-	var s := stats.status.speed_mult() if stats != null else 1.0
+	var s := stats.status.speed_mult() * stats.fatigue_mult() if stats != null else 1.0
 	match stance:
 		Stance.GUARD: return 0.60 * s
 		Stance.EVASIVE: return 1.10 * s
@@ -289,6 +289,8 @@ func try_active_parry() -> Dictionary:
 		return {"ok": true, "queued_while_paused": true}
 	if parry_lockout_remaining > 0.0:
 		return {"ok": false, "reason": "lockout"}
+	if stats != null:
+		stats.spend_stamina(4.0)
 	if not can_defend_now(true):
 		# Buffer for 150 ms if currently finishing recovery/stagger
 		_buffered_action = {"type": "parry"}
@@ -336,6 +338,10 @@ func try_active_dodge() -> Dictionary:
 		return {"ok": true, "queued_while_paused": true}
 	if dodge_lockout_remaining > 0.0:
 		return {"ok": false, "reason": "lockout"}
+	if stats != null and stats.spent():
+		return {"ok": false, "reason": "spent"}          # (no wind left to throw itself aside)
+	if stats != null:
+		stats.spend_stamina(10.0)
 	if not can_defend_now(false):
 		_buffered_action = {"type": "dodge"}
 		_buffer_remaining = INPUT_BUFFER_SEC
@@ -410,6 +416,9 @@ func _execute_attack_action(attack_key: String, act: Dictionary) -> bool:
 	var f_cost := float(lnk.get("focus_cost", 0.0))
 	if f_cost > 0.0 and stats != null and not stats.spend_focus(f_cost):
 		return false
+	# (a swing spends wind: a heavier blow more, and more in heavier armour)
+	if stats != null:
+		stats.spend_stamina((5.0 + float(lnk.get("base_dmg", 18.0)) * 0.25) * (1.0 + stats.armor_weight_kg / 40.0))
 	if director != null and tgt != null and director.has_method("begin_exchange"):
 		var forced := String(act.get("forced_outcome", ""))
 		var ex: Dictionary = director.begin_exchange(self, tgt, lnk, forced)
@@ -574,6 +583,8 @@ func tick(dt: float) -> void:
 	if stats != null:
 		stats.tick_bleed(eff_dt)
 		stats.tick_shield(eff_dt)
+		stats.tick_stamina(eff_dt, 2.0 if state == State.APPROACH else 0.0)
+		stats.tick_pain(eff_dt)
 		stats.status.tick(eff_dt, stats)
 		# paralysed, in stasis, lifted: it stands as it is, whatever it was doing
 		if stats.status.cannot_act() and state in [State.IDLE, State.APPROACH, State.WINDUP]:

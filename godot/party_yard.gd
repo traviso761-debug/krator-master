@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -829,6 +829,26 @@ func _run_demo(dt: float) -> void:
 						bar.call("use", ab_v, false)
 				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
 				_shot_at = _t + _blast_t
+		"ko":
+			# a fight; Kira bleeding out on the ground, selected: the status window's Dying count, Stamina and Pain; the
+			# bar's Revive (Kiri's) next to her
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				raid(2, 12.0, 0.6)
+				cam_dist = 8.0
+				cam_yaw = 0.6
+				cam_pitch = -0.4
+			if _step == 1 and _t > 2.5:
+				_step = 2
+				var kf: Dictionary = combat.call("ready_member", kira)
+				var kst := kf["stats"] as KCombatStats
+				kst.blood_pool = 0.22 * kst.max_blood_pool
+				kst.pain = 70.0
+				kst.limbs["chest"]["bleed_rate"] = 0.8
+				var jf: Dictionary = combat.call("ready_member", kiri)
+				(jf["stats"] as KCombatStats).stamina = 0.18 * (jf["stats"] as KCombatStats).max_stamina
+				party.call("select", kira)
+				_shot_at = _t + maxf(_blast_t, 1.5)
 		"uses":
 			# the test wizard before any fight: its bar shown all the same, scrolled to its uses (tend, splint, repair,
 			# throws, gene shots, cyber mods), and the status window's Crafts and Can rows once a tend joins it to the yard

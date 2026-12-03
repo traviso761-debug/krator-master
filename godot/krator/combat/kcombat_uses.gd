@@ -32,6 +32,10 @@ const USES := {
 	"tend": {"label": "Tend wounds", "glyph": "bandage", "do": "tend", "skill": "medicine", "cool": 3.0, "reach": 2.5,
 		"needs": {"item": ["bandage", "medkit"]},
 		"tip": "Bind the worst-hurt one near (or yourself): bleeding slowed or stopped, a little blood and the worst limb back.\nUses a bandage (or a medkit); better with medicine"},
+	"revive": {"label": "Revive", "glyph": "pulse", "do": "revive", "skill": "medicine", "cool": 4.0, "reach": 2.5,
+		"needs": {"item": ["bandage", "medkit"]},
+		"tip": "Kneel by one of your own who is down and still breathing: the bleeding stopped, blood and a little ease given; the dying are stabilised, and one with blood enough comes to.
+Uses a bandage (a medkit does more); better with medicine"},
 	"splint": {"label": "Splint a limb", "glyph": "splint", "do": "splint", "skill": "medicine", "cool": 6.0, "reach": 2.5,
 		"needs": {"item": ["medkit"]},
 		"tip": "Set a crippled limb (not a severed one) so it bears weight again.\nUses a medkit"},

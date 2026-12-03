@@ -53,6 +53,8 @@ func whole(m: Node3D) -> void:
 		st.limbs[z]["crippled"] = false
 	st.blood_pool = st.max_blood_pool
 	st.poise = st.max_poise
+	st.pain = 0.0
+	st.stamina = st.max_stamina
 
 
 func ai_of(m: Node3D) -> KCombatAI:

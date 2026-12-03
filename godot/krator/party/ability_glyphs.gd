@@ -179,6 +179,9 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 		"heal":
 			L.call([Vector2(-0.25, -0.75), Vector2(0.25, -0.75), Vector2(0.25, -0.25), Vector2(0.75, -0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.25),
 				Vector2(0.25, 0.75), Vector2(-0.25, 0.75), Vector2(-0.25, 0.25), Vector2(-0.75, 0.25), Vector2(-0.75, -0.25), Vector2(-0.25, -0.25), Vector2(-0.25, -0.75)])
+		"pulse":
+			# a heart's trace across the tile
+			L.call([Vector2(-0.9, 0.1), Vector2(-0.45, 0.1), Vector2(-0.3, -0.25), Vector2(-0.1, 0.55), Vector2(0.15, -0.75), Vector2(0.35, 0.1), Vector2(0.9, 0.1)])
 		"bandage":
 			# a roll of cloth, its tail wound out, a cross on it
 			A.call(-0.2, -0.05, 0.5, 0.0, TAU)

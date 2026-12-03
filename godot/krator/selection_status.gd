@@ -256,7 +256,7 @@ func _init() -> void:
 	c_grid.add_theme_constant_override("h_separation", 8)
 	c_grid.add_theme_constant_override("v_separation", 3)
 	_npc_box.add_child(c_grid)
-	for _ci: int in range(6):
+	for _ci: int in range(8):
 		var cell_hb := HBoxContainer.new()
 		cell_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell_hb.add_theme_constant_override("separation", 4)

@@ -21,6 +21,8 @@ built yet unless the "Now" column says so.
 | Burden | `KInventory.burden()`, `speed()` | what is carried slows its walk |
 | Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js` | settlement citizens only: hunger, thirst, rest and the rest as meters; not on party members |
 | Stance | `KCombatBrain.Stance` | aggressive, balanced, guard |
+| Stamina (built 2026-12-02) | `KCombatStats.stamina`, `tick_stamina`, `fatigue_mult` | swings, blocks, parries, dodges and closing in spend it; it comes back after a breath, slower under a load; winded under 30% (down to 65% speed and harm), spent at none (no dodge) |
+| Pain and consciousness (built 2026-12-02) | `KCombatStats.pain`, `knocked_out`, `can_wake`, `dying`; `kparty_combat._step_ko`, `_wake`, `consciousness` | wounds add pain (the head most, metal none); a head blow or a broken guard dazes; past 100 pain or under 45% blood it is knocked out; under 25% blood it is dying (a count to bleeding out); it comes to after 6 s once pain is under 55 and blood over 45%. Revive (bandages or a medkit) stabilises the dying and can bring one round |
 
 ## Proposed, by how fast they change
 
@@ -87,8 +89,7 @@ built yet unless the "Now" column says so.
 
 ## Suggested order
 
-1. Stamina and consciousness (dazed, unconscious, dying, with Revive on the bar). These change every fight and give
-   medicine its purpose.
+1. ~~Stamina and consciousness~~: built 2026-12-02 (`tests/states_test.gd`).
 2. Wounds as records, with infection and scars. This makes Tend and Splint specific.
 3. Morale, with leadership as its skill. NPC bands routing changes how raids end.
 4. The sim's needs on the party. These come from code that already exists.

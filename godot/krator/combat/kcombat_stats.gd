@@ -274,12 +274,100 @@ func recalculate_derived(fill_bars: bool = false) -> void:
 	var old_max := maxf(1.0, max_poise)
 	max_poise = 40.0 + toughness * 0.8 + strength * 0.4 + armor_weight_kg * 0.5
 	max_focus = 100.0 + martial_arts * 0.25
+	var old_st := maxf(1.0, max_stamina)
+	max_stamina = 60.0 + toughness * 0.4 + strength * 0.2
+	stamina = max_stamina if fill_bars else clampf(stamina * (max_stamina / old_st), 0.0, max_stamina)
 	if fill_bars:
 		poise = max_poise
 		focus = max_focus
 	else:
 		poise = clampf(poise * (max_poise / old_max), 0.0, max_poise)
 		focus = clampf(focus, 0.0, max_focus)
+
+
+# ---- stamina (wind) and pain (consciousness) ----
+# Stamina is breath, not balance (poise is balance): strikes, blocks, parries, dodges and closing on a foe spend it; it
+# comes back after a breath (`_stamina_quiet`), slower under a load (`burden`, set by the host from what it carries)
+# or in bad air, faster on an adrenal shot. Under 30 % it is winded: slower and weaker; at none it is spent and cannot
+# dodge. Pain is what the wounds add (more at the head, none in a machine's or a prosthetic's limb, less the tougher
+# it is), falling slowly; an adrenal shot hides half. Past KO_PAIN, or with blood under KO_BLOOD, it passes out; under
+# DYING_BLOOD it is dying; the host (kparty_combat) keeps those states, wakes it, and lets it be revived.
+
+var max_stamina := 100.0
+var stamina := 100.0
+var burden := 0.0                         # 0..1+: what it carries against what it can (KInventory.burden), set by the host
+var _stamina_quiet := 0.0
+var pain := 0.0
+const PAIN_K := {"head": 1.4, "chest": 1.0, "stomach": 1.1, "left_arm": 0.6, "right_arm": 0.6, "left_leg": 0.7, "right_leg": 0.7}
+const KO_PAIN := 100.0
+const WAKE_PAIN := 55.0
+const KO_BLOOD := 0.45
+const DYING_BLOOD := 0.25
+const WINDED := 0.3
+
+
+func spend_stamina(x: float) -> void:
+	if x <= 0.0:
+		return
+	stamina = maxf(0.0, stamina - x)
+	_stamina_quiet = 0.0
+
+
+func stamina_regen() -> float:
+	var r := (8.0 + toughness * 0.08) * (1.0 - 0.6 * clampf(burden, 0.0, 1.0)) * (1.0 + 0.8 * clampf(status.level("adrenal"), 0.0, 1.0))
+	if status.has("breathless") or status.has("suffocating"):
+		r *= 0.5
+	return r
+
+
+## `exertion` stamina a second it is spending now (closing on a foe); otherwise it gets its breath back after a moment
+func tick_stamina(dt: float, exertion: float = 0.0) -> void:
+	if dt <= 0.0:
+		return
+	_stamina_quiet += dt
+	if exertion > 0.0:
+		stamina = maxf(0.0, stamina - exertion * (1.0 + clampf(burden, 0.0, 1.0)) * dt)
+	elif _stamina_quiet >= 0.8:
+		stamina = minf(max_stamina, stamina + stamina_regen() * dt)
+
+
+func winded() -> bool:
+	return stamina < WINDED * max_stamina
+
+
+func spent() -> bool:
+	return stamina < 1.0
+
+
+## how fast and hard it acts against its best for its wind: 1 above WINDED, down to 0.65 with none left
+func fatigue_mult() -> float:
+	var line := WINDED * max_stamina
+	if stamina >= line:
+		return 1.0
+	return lerpf(0.65, 1.0, stamina / maxf(line, 1.0))
+
+
+func pain_felt() -> float:
+	return pain * (1.0 - 0.5 * clampf(status.level("adrenal"), 0.0, 1.0))
+
+
+func tick_pain(dt: float) -> void:
+	if dt > 0.0 and pain > 0.0:
+		pain = maxf(0.0, pain - (2.5 + toughness * 0.02) * dt)
+
+
+## it passes out: the pain too much, or too little blood
+func knocked_out() -> bool:
+	return pain_felt() >= KO_PAIN or blood_pool < KO_BLOOD * max_blood_pool
+
+
+## it can come to: the pain down and blood enough
+func can_wake() -> bool:
+	return pain_felt() < WAKE_PAIN and blood_pool >= KO_BLOOD * max_blood_pool
+
+
+func dying() -> bool:
+	return blood_pool < DYING_BLOOD * max_blood_pool
 
 
 # ---- Krator Species & Mod Hooks ----
@@ -394,6 +482,11 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 
 	# Bleed buildup on biological limbs from cut/pierce strikes
 	var is_robotic := String(st["prosthetic_id"]) != "" or species in ["skeleton", "aidol"]
+	# what it hurts: pain (none in metal), and a blow to the head dazes
+	if final_dmg > 0.0 and not is_robotic and not status.is_machine:
+		pain += final_dmg * float(PAIN_K.get(zone, 1.0)) * clampf(1.25 - toughness / 250.0, 0.8, 1.25)
+		if zone == "head" and final_dmg >= 10.0:
+			status.apply("dazed", final_dmg / 35.0)
 	if not is_robotic and final_dmg > 0.0:
 		if dmg_type == "cut":
 			st["bleed_rate"] = float(st["bleed_rate"]) + final_dmg * 0.045
@@ -520,6 +613,7 @@ func apply_block_poise(poise_dmg: float) -> bool:
 	var broken := poise <= 0.0
 	if broken:
 		guard_broken.emit()
+		status.apply("dazed", 0.3)
 	return broken
 
 

@@ -792,6 +792,8 @@ func use_tool(m: Node3D, id: String) -> Dictionary:
 	match String(row["do"]):
 		"tend":
 			r = _do_tend(f, row, q)
+		"revive":
+			r = _do_revive(f, row, q)
 		"splint":
 			r = _do_splint(f, row, q)
 		"repair":
@@ -838,6 +840,46 @@ func _face_to(f: Dictionary, o: Dictionary) -> void:
 	var b: Vector3 = (o["member"] as Node3D).call("feet")
 	var yaw := atan2(b.x - a.x, b.z - a.z)
 	(f["member"] as Node3D).set("yaw", yaw)
+
+
+func _do_revive(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	var best := {}
+	var bk := INF
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if String(o["side"]) != String(f["side"]) or String(o.get("ko", "")) == "" or o == f:
+			continue
+		var d := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p)
+		if d > float(row["reach"]):
+			continue
+		# (the dying first, then the one with the least blood)
+		var k := (st_blood_k(o) - (1.0 if String(o["ko"]) == "dying" and not bool(o.get("stable", false)) else 0.0))
+		if k < bk:
+			bk = k
+			best = o
+	if best.is_empty():
+		return {"ok": false, "why": "Nobody near is down and still breathing"}
+	var used := KCombatUses.spend(f["member"], row["needs"]["item"])
+	if used == "medkit":
+		q = minf(1.0, q + 0.25)
+	var ts := best["stats"] as KCombatStats
+	for z: String in KCombatStats.LIMBS:
+		ts.limbs[z]["bleed_rate"] = 0.0
+	ts.blood_pool = minf(ts.max_blood_pool, ts.blood_pool + 25.0 * q + (15.0 if used == "medkit" else 0.0))
+	ts.pain *= 1.0 - 0.6 * q
+	best["stable"] = true
+	best["ko"] = "unconscious"
+	best["ko_t"] = maxf(float(best.get("ko_t", 0.0)), KO_MIN_S - 1.0)        # (smelling salts: it comes to soon, if it can)
+	_face_to(f, best)
+	if fx != null:
+		fx.spark((best["member"] as Node3D).call("feet") + Vector3(0.0, 0.4, 0.0), Color(0.5, 1.0, 0.6))
+	return {"ok": true, "why": "%s stabilises %s%s" % [_who(f), _who(best), "" if ts.can_wake() else " (still out: too little blood or too much pain)"]}
+
+
+func st_blood_k(o: Dictionary) -> float:
+	var st := o["stats"] as KCombatStats
+	return st.blood_pool / maxf(st.max_blood_pool, 1.0)
 
 
 func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
@@ -1095,6 +1137,8 @@ func status_of(m: Node3D) -> Dictionary:
 		{"label": "Blood", "cur": st.blood_pool, "max": st.max_blood_pool, "color": Color(0.84, 0.22, 0.24)},
 		{"label": "Poise", "cur": st.poise, "max": st.max_poise, "color": Color(0.90, 0.72, 0.26)},
 		{"label": "Focus", "cur": st.focus, "max": st.max_focus, "color": Color(0.32, 0.72, 0.92)},
+		{"label": "Stamina", "cur": st.stamina, "max": st.max_stamina, "color": Color(0.55, 0.86, 0.36)},
+		{"label": "Pain", "cur": st.pain_felt(), "max": KCombatStats.KO_PAIN, "color": Color(0.86, 0.42, 0.62)},
 	]
 	if st.shield_max > 0.0:
 		bars.append({"label": "Shield", "cur": st.shield, "max": st.shield_max, "color": Color(0.45, 0.80, 1.0)})
@@ -1112,11 +1156,25 @@ func status_of(m: Node3D) -> Dictionary:
 		effects.append({"label": "On guard", "harmful": false, "tip": "The guarding stance: more blows blocked, fewer thrown"})
 	if st.status.is_machine:
 		effects.append({"label": "Machine", "harmful": false, "tip": "No blood; an EMP stops it"})
+	# its wind and its wits
+	if st.spent():
+		effects.append({"label": "Spent", "harmful": true, "color": Color(0.55, 0.86, 0.36), "tip": "No wind left: slow and weak, it cannot dodge. It comes back after a breath"})
+	elif st.winded():
+		effects.append({"label": "Winded", "harmful": true, "color": Color(0.55, 0.86, 0.36), "tip": "Under 30%% of its wind: %d%% slower and weaker" % int((1.0 - st.fatigue_mult()) * 100.0)})
+	var wits := consciousness(m)
+	if wits in ["knocked out", "dying", "stable", "dead"]:
+		var wtip := {"knocked out": "Out cold: it comes to when the pain is under %d and its blood over %d%%" % [int(KCombatStats.WAKE_PAIN), int(KCombatStats.KO_BLOOD * 100.0)],
+			"dying": "Bleeding out: Revive (bandages or a medkit) stabilises it", "stable": "Stabilised: it comes to once the pain eases and the blood is enough",
+			"dead": "Gone"}
+		var wlabel := wits.capitalize()
+		if wits == "dying":
+			wlabel = "Dying · %d s" % int(bleed_out_s(f))
+		effects.append({"label": wlabel, "harmful": wits != "stable", "color": Color(0.9, 0.25, 0.25) if wits in ["dying", "dead"] else Color(0.75, 0.7, 0.9), "tip": String(wtip[wits])})
 	# what it is doing in the fight
 	var tf := target_of(f)
 	var doing := String(STATE_WORDS.get(int(br.state), "ready"))
 	if ai.out:
-		doing = "out of the fight"
+		doing = consciousness(m)
 	elif not tf.is_empty():
 		doing += " · at %s, %.1f m" % [str((tf["member"] as Node3D).get("who")), ((tf["member"] as Node3D).call("feet") as Vector3).distance_to(m.call("feet") as Vector3)]
 	if ai.prefer_zone != "":
@@ -1679,12 +1737,18 @@ func step(dt: float) -> void:
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
-		if not ai3.out and (f3["stats"] as KCombatStats).is_incapacitated():
+		var st3 := f3["stats"] as KCombatStats
+		if not ai3.out and st3.is_incapacitated():
 			_down(f3, {}, "")                    # (bled out)
-		elif ai3.out and float(f3["down_t"]) > 0.0:
-			f3["down_t"] = float(f3["down_t"]) - dt
-			if float(f3["down_t"]) <= 0.0:
-				director.unregister_fighter(f3["brain"] as KCombatBrain)    # it lies as it fell
+		elif not ai3.out and st3.knocked_out():
+			_down(f3, {}, "", "ko")              # (the pain, or too little blood: it passes out)
+		elif ai3.out:
+			if float(f3["down_t"]) > 0.0:
+				f3["down_t"] = float(f3["down_t"]) - dt
+				if float(f3["down_t"]) <= 0.0:
+					director.unregister_fighter(f3["brain"] as KCombatBrain)    # it lies as it fell
+			if String(f3.get("ko", "")) != "":
+				_step_ko(f3, dt)
 	if was and not (not standing("party").is_empty() and not standing("foe").is_empty()):
 		fighting = false
 		var winner := "party" if not standing("party").is_empty() else "foe"
@@ -1841,6 +1905,9 @@ func _step_ragdolls(dt: float) -> void:
 		if not rd.settled:
 			continue
 		var br := f["brain"] as KCombatBrain
+		if not dead and (f["stats"] as KCombatStats).knocked_out():
+			_down(f, {}, "", "ko")                # (thrown down hard enough to pass out: it lies as it came to rest)
+			continue
 		if dead:
 			continue                              # (the dead lie as they fell: the pose stays, nothing poses it again)
 		# at rest: the body is where its hips came down, and gets up from there
@@ -1913,6 +1980,9 @@ func _step_status(dt: float) -> void:
 					(r_v as KRuin).load_at(Vector3(feet.x, sy, feet.z), dt, 80.0)
 			feet = m.call("feet")
 		ex.step(hazards, feet, dt, st)
+		# what it carries weighs on its wind
+		var inv_b: Variant = m.get("inv")
+		st.burden = float((inv_b as RefCounted).call("burden")) if inv_b is RefCounted else 0.0
 		# its ground velocity (what a launcher leads by)
 		if f.has("prev") and dt > 0.0:
 			var pv: Vector3 = f["prev"]
@@ -1952,6 +2022,107 @@ func _step_status(dt: float) -> void:
 			_down(f, {}, "")
 	if fx != null:
 		fx.step(dt)
+
+
+# ---------------------------------------------------------------------------
+# consciousness: knocked out, dying, dead; coming to (KCombatStats knocked_out, can_wake, dying)
+# ---------------------------------------------------------------------------
+
+const KO_MIN_S := 6.0               # the least it lies out before it can come to
+const DYING_BLEED := 0.6            # blood a second a dying body loses past its wounds' own, until it is stabilised
+const WAKE_BLEED := 0.3             # it does not come to while it bleeds faster than this
+
+
+## one knocked out, each tick: it bleeds (once its brain is no longer ticking it), dies, slips into dying, or comes to
+func _step_ko(f: Dictionary, dt: float) -> void:
+	var st := f["stats"] as KCombatStats
+	var m := f["member"] as Node3D
+	f["ko_t"] = float(f.get("ko_t", 0.0)) + dt
+	if float(f["down_t"]) <= 0.0:
+		st.tick_bleed(dt)
+		st.tick_pain(dt)
+		st.status.tick(dt, st)
+	if String(f["ko"]) == "dying" and not bool(f.get("stable", false)):
+		st.blood_pool = maxf(0.0, st.blood_pool - DYING_BLEED * dt)
+	if st.is_incapacitated():
+		f["ko"] = ""
+		f["dead"] = true
+		said.emit("%s has died" % str(m.get("who")))
+		return
+	if st.dying() and String(f["ko"]) != "dying" and not bool(f.get("stable", false)):
+		f["ko"] = "dying"
+		said.emit("%s is dying: about %d s to bleed out" % [str(m.get("who")), int(bleed_out_s(f))])
+	if float(f["ko_t"]) >= KO_MIN_S and st.can_wake() and _bleeding(st) < WAKE_BLEED:
+		_wake(f)
+
+
+func _bleeding(st: KCombatStats) -> float:
+	var b := 0.0
+	for z: String in KCombatStats.LIMBS:
+		b += float(st.limbs[z]["bleed_rate"])
+	return b
+
+
+## how long a dying body has before its blood is gone, at the rate it is going (INF when not dying)
+func bleed_out_s(f: Dictionary) -> float:
+	if String(f.get("ko", "")) != "dying" or bool(f.get("stable", false)):
+		return INF
+	var st := f["stats"] as KCombatStats
+	return st.blood_pool / maxf(DYING_BLEED + _bleeding(st), 0.01)
+
+
+## it comes to: up off the ground, in the fight again with its wind half back
+func _wake(f: Dictionary) -> void:
+	var ai := f["ai"] as KCombatAI
+	var br := f["brain"] as KCombatBrain
+	var m := f["member"] as Node3D
+	var st := f["stats"] as KCombatStats
+	f["ko"] = ""
+	f["stable"] = false
+	f["dead"] = false
+	ai.out = false
+	m.set("slaved", false)
+	if m.has_node("FoeRing"):
+		(m.get_node("FoeRing") as Node3D).visible = true
+	if ragdolls.has(m):
+		var rd := ragdolls[m] as KRagdoll
+		var at := rd.rest_xz()
+		m.position = at
+		f["y"] = at.y
+		m.set("yaw", rd.lying_yaw())
+		rd.stop()
+		ragdolls.erase(m)
+	if float(f["down_t"]) <= 0.0:
+		director.register_fighter(br)
+	f["down_t"] = 0.0
+	br.drive_figure = true
+	var fig := m.get("fig") as KCharFigure
+	if fig != null:
+		fig.looping = br.idle_clip
+	# (straight into the get-up from where it lies: no second fall)
+	br.enter_downed(fig._clip if fig != null else "", "ual_get_up", 0.3, 0.9)
+	br._downed_phase = 1
+	br.state_time = 0.0
+	br.state_duration = 0.9
+	br.play_resolved_clip("ual_get_up")
+	st.stamina = maxf(st.stamina, 0.5 * st.max_stamina)
+	st.poise = maxf(st.poise, 0.5 * st.max_poise)
+	said.emit("%s comes to" % str(m.get("who")))
+
+
+## a body's state for the status window: awake, dazed, knocked out, dying (and how long), stable, dead
+func consciousness(m: Node3D) -> String:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return ""
+	if not (f["ai"] as KCombatAI).out:
+		return "dazed" if (f["stats"] as KCombatStats).status.has("dazed") else "awake"
+	match String(f.get("ko", "")):
+		"unconscious":
+			return "stable" if bool(f.get("stable", false)) else "knocked out"
+		"dying":
+			return "stable" if bool(f.get("stable", false)) else "dying"
+	return "dead"
 
 
 ## its brain poses it: a fight is on and it is neither down nor busy with a load
@@ -1997,11 +2168,21 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 
 
 ## a fighter is out of it: it falls and lies, and what was aimed at it is called off
-func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
+func _down(f: Dictionary, by: Dictionary, zone: String, how: String = "dead") -> void:
 	var ai := f["ai"] as KCombatAI
 	var br := f["brain"] as KCombatBrain
 	var m := f["member"] as Node3D
+	if ai.out:
+		# (already down: knocked out, and what struck it now has killed it)
+		if how == "dead" and String(f.get("ko", "")) != "":
+			f["ko"] = ""
+			f["dead"] = true
+			said.emit("%s has died" % str(m.get("who")))
+		return
 	ai.out = true
+	f["ko"] = "unconscious" if how == "ko" else ""
+	f["ko_t"] = 0.0
+	f["dead"] = how != "ko"
 	f["down_t"] = FALL_S
 	m.call("stop")
 	m.set("slaved", true)                         # (no order walks it: it is placed where it lies)
@@ -2050,7 +2231,8 @@ func _down(f: Dictionary, by: Dictionary, zone: String) -> void:
 	director.release_all_slots_for(br)
 	var by_m: Node3D = by.get("member") if not by.is_empty() else null
 	fighter_down.emit(m, by_m, zone)
+	var word := "knocked out" if how == "ko" else "down"
 	if by_m != null:
-		said.emit("%s is down: %s%s" % [str(m.get("who")), str(by_m.get("who")), ("  ·  " + zone.replace("_", " ")) if zone != "" else ""])
+		said.emit("%s is %s: %s%s" % [str(m.get("who")), word, str(by_m.get("who")), ("  ·  " + zone.replace("_", " ")) if zone != "" else ""])
 	else:
-		said.emit("%s is down" % str(m.get("who")))
+		said.emit("%s is %s" % [str(m.get("who")), word])

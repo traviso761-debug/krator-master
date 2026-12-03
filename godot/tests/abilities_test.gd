@@ -199,7 +199,7 @@ func _process(_dt: float) -> bool:
 	var sd: Dictionary = (hud.get("status") as Node).get("current_data")
 	var dkeys: Array = (sd.get("details", []) as Array).map(func(r): return String(r[0]))
 	ok("the status window has the fight's bars, seven limbs, the shield, what is on it, its kit and the party as kin",
-		(sd.get("combat_bars", []) as Array).size() == 5 and (sd.get("limbs", []) as Array).size() == 7
+		(sd.get("combat_bars", []) as Array).size() == 7 and (sd.get("limbs", []) as Array).size() == 7
 		and (sd.get("effects", []) as Array).any(func(e): return String(e["label"]) == "Burning")
 		and dkeys.has("Arms") and dkeys.has("Skills") and dkeys.has("Stance") and (sd.get("social_ties", []) as Array).size() == 2
 		and String(sd.get("combat_summary", "")) != "", "%s; %d ties" % [str(dkeys), (sd.get("social_ties", []) as Array).size()])

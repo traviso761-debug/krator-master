@@ -84,6 +84,8 @@ func whole(st: KCombatStats) -> void:
 		st.limbs[z]["bleed_rate"] = 0.0
 		st.limbs[z]["crippled"] = false
 	st.blood_pool = st.max_blood_pool
+	st.pain = 0.0                 # (and no pain to pass out from: what is measured is the arms, not how long she stands)
+	st.stamina = st.max_stamina
 	st.poise = st.max_poise
 
 

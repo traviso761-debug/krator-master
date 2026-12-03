@@ -226,8 +226,11 @@ func _process(_dt: float) -> bool:
 		ok("its bones keep their lengths", bone_ok)
 		run(4.0)
 		var alive := not ((fr[0] as Dictionary)["ai"] as KCombatAI).out
-		ok("at rest it is handed back: up again if alive, lying still if dead", (alive and not rags.has(raiders[0]) and b0.drive_figure) or (not alive and rags.has(raiders[0])),
-			"alive %s, ragdoll %s" % [str(alive), str(rags.has(raiders[0]))])
+		# (or knocked out: thrown, then burning, the pain can be too much; it lies where it is until it comes to)
+		var ko := String((fr[0] as Dictionary).get("ko", "")) != ""
+		ok("at rest it is handed back: up again if alive, lying still if dead, out cold if the pain was too much",
+			(alive and not rags.has(raiders[0]) and b0.drive_figure) or (not alive and rags.has(raiders[0])) or (not alive and ko),
+			"alive %s, ragdoll %s, knocked out %s" % [str(alive), str(rags.has(raiders[0])), str(ko)])
 	# the ground keeps burning: a body walked into it catches
 	var hz := combat.get("hazards") as KHazardSet
 	ok("the ground is left burning: a heat record where it went off", hz.records.size() == 1 and String(KHazard.of(hz.records[0])["kind"]) == "heat",

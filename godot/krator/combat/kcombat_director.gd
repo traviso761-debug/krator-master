@@ -640,6 +640,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 			atk.enter_active_and_recover(link)
 			var p_dmg := float(link.get("poise_dmg", 18.0)) * atk.stance_poise_dmg_mult() * def.stance_block_poise_taken_mult()
 			var guard_broken := def.stats.apply_block_poise(p_dmg)
+			def.stats.spend_stamina(4.0 + p_dmg * 0.1)
 			if guard_broken:
 				ex["outcome"] = "guard_break"
 				out = "guard_break"
@@ -701,7 +702,7 @@ func _resolve_contact(ex: Dictionary) -> void:
 			else:
 				var dmg_type := String(link.get("dmg_type", "blunt"))
 				var stat_driver := attacker_stat_for_link(atk.stats, link, is_ma)
-				var raw_dmg := float(link.get("base_dmg", 18.0)) * (1.0 + stat_driver * 0.012)
+				var raw_dmg := float(link.get("base_dmg", 18.0)) * (1.0 + stat_driver * 0.012) * atk.stats.fatigue_mult()
 				if bool(ex["used_riposte"]):
 					raw_dmg *= 1.35
 				var zone := String(link.get("target_zone", "chest"))
