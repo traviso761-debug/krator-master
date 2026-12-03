@@ -23,13 +23,7 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
 - **Next three steps:** take the map-edit session's pin check and Abora edit back into 01's brief; start 01
   (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
   exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
-- **Open decisions:** D11a′ (2026-12-03, from the map-edit session). 15-19 km due north of Erehwon is Grēṭ-Āil, the
-  long isle (px 834-856 × 1496-1503, crest -220 m), not the north shore, which is about 33-36 km out, where Abora
-  already stands. Abora exists only in `bake_erehwon_station.py`'s `CONES`, not on the scale model. Three choices:
-  (a) the long isle becomes Abora's island cone, about 3,000 m over the lake, with the Azure Dream's cove on its south
-  flank (the map-edit session's pick and the master's, if Grēṭ-Āil's town keeps its seat);
-  (b) Abora stays on the north shore at about 34 km and is only added to the model;
-  (c) the north shore is brought in to 15-19 km by cutting the lake's north half, which floods or moves the isle.
+- **Open decisions:** none (D11a′ settled 2026-12-03: section 3).
 
 ## 1. The goal
 
@@ -187,6 +181,7 @@ Record each answer in this section, dated.
 | D10 | The default: native rings (the Eastern Highlands' lineage) with `world_stream`'s floating origin; Erehwon's station bake blended in as its own ground; towns and kit packs as exported places | 01 |
 | D11 | The default: Antigravity's grand-capital plan is 02's Erehwon work, 01 doing its ground; the citadel pack re-exported first | 02, 01 |
 | D11a | **Move Mount Abora closer** (from 34.5 km to about 15-19 km on the city's axis, behind the Pleasure Dome isle), not a new peak | a scale-model edit, proposed to the map-edit session (09) |
+| D11a′ | **"Do A"** (the owner, 2026-12-03, relayed by the coordinator). The map-edit session found that 15-19 km due north of Erehwon is Grēṭ-Āil's long isle (px 834-856 × 1496-1503, crest -220 m), not the north shore, which lies at about 33-36 km where Abora stood; Abora was only in `bake_erehwon_station.py`'s `CONES`, not on the model. So **the long isle becomes Mount Abora, an island cone about 3,000 m over the lake**, with the Azure Dream's cove kept on its south flank and Grēṭ-Āil's town keeping its seat. The north-shore Abora in `CONES` is dropped | the map-edit session (the edit); 01 (the station bake's `CONES` follows the model) |
 | D11b | The default: the Caves of Ice on Mount Kubla's west flank, about 6 km west of the city | 07 |
 
 ## 4. The sub-sessions

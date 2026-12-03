@@ -41,9 +41,9 @@ in. Strike an ask through when it lands; the content checks (rule 10.5) close X8
 
 - The pin mismatches of D8 (Erehwon, West Watch Fort, Grēṭ-Āil, White Gills): the model's pins win after the
   master's sanity check (owner, 2026-12-03); the session fixes the docs that carry stale copies.
-- **Mount Abora moved closer** (D11a, owner 2026-12-03): from 34.5 km to about 15-19 km north of Erehwon on the
-  Sultan's Boulevard axis, rising about 3,000 m over the lake, its flank running into the far shore, framed behind the
-  Pleasure Dome isle. For 01 and 02 (Erehwon's vista).
+- **Mount Abora is Grēṭ-Āil's long isle** (D11a′, owner "Do A", 2026-12-03): the isle 15-19 km north of Erehwon raised
+  into an island cone about 3,000 m over the lake, framed behind the Pleasure Dome isle from the Lake Gate; the Azure
+  Dream's cove kept on its south flank, Grēṭ-Āil's town on its seat. For 01 and 02 (Erehwon's vista).
 - Anything 01's bake needs from the model (a pass, a shore, a fall), as a proposal with coordinates and a reason.
 
 ## Textures (`core/materials/PROMPTS-NEEDED.md`)
