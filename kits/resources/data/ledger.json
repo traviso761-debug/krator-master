@@ -5343,8 +5343,8 @@
    }
   },
   "Lizardmen": {
-   "area_km2": 140640,
-   "cells": 8790,
+   "area_km2": 138064,
+   "cells": 8629,
    "settlements": [
     "Gila",
     "Komodo",
@@ -5352,52 +5352,51 @@
     "Spire-Ledge",
     "Sun-Shelf",
     "The Tubes",
-    "The south watch fort",
     "Tuatara",
     "Vent-Gallery"
    ],
    "nodes": {
     "iron": {
-     "low": 1918,
-     "medium": 1751,
-     "high": 720,
-     "n": 4389,
-     "yield": 4150
+     "low": 1888,
+     "medium": 1716,
+     "high": 705,
+     "n": 4309,
+     "yield": 4070
     },
     "copper": {
-     "low": 1739,
-     "medium": 2407,
-     "high": 919,
-     "n": 5065,
-     "yield": 5114.5
+     "low": 1711,
+     "medium": 2378,
+     "high": 906,
+     "n": 4995,
+     "yield": 5045.5
     },
     "gold": {
-     "low": 941,
-     "medium": 972,
-     "high": 386,
-     "n": 2299,
-     "yield": 2214.5
+     "low": 923,
+     "medium": 959,
+     "high": 379,
+     "n": 2261,
+     "yield": 2178.5
     },
     "tin": {
-     "low": 758,
-     "medium": 586,
-     "high": 221,
-     "n": 1565,
-     "yield": 1407
+     "low": 742,
+     "medium": 575,
+     "high": 214,
+     "n": 1531,
+     "yield": 1374
     },
     "silver": {
-     "low": 841,
-     "medium": 904,
-     "high": 325,
-     "n": 2070,
-     "yield": 1974.5
+     "low": 826,
+     "medium": 891,
+     "high": 323,
+     "n": 2040,
+     "yield": 1950
     },
     "rare-earth": {
-     "low": 707,
-     "medium": 1204,
-     "high": 425,
-     "n": 2336,
-     "yield": 2407.5
+     "low": 688,
+     "medium": 1174,
+     "high": 417,
+     "n": 2279,
+     "yield": 2352
     },
     "coal": {
      "low": 0,
@@ -5407,25 +5406,25 @@
      "yield": 0
     },
     "sulfur": {
-     "low": 1228,
+     "low": 1224,
      "medium": 1167,
-     "high": 409,
-     "n": 2804,
-     "yield": 2599
+     "high": 408,
+     "n": 2799,
+     "yield": 2595
     },
     "saltpeter": {
      "low": 217,
-     "medium": 253,
-     "high": 100,
-     "n": 570,
-     "yield": 561.5
+     "medium": 252,
+     "high": 99,
+     "n": 568,
+     "yield": 558.5
     },
     "oil": {
-     "low": 652,
-     "medium": 615,
-     "high": 250,
-     "n": 1517,
-     "yield": 1441
+     "low": 633,
+     "medium": 601,
+     "high": 246,
+     "n": 1480,
+     "yield": 1409.5
     },
     "gypsum": {
      "low": 10,
@@ -5470,11 +5469,11 @@
      "yield": 274
     },
     "zinc": {
-     "low": 1668,
-     "medium": 2076,
-     "high": 845,
-     "n": 4589,
-     "yield": 4600
+     "low": 1639,
+     "medium": 2049,
+     "high": 825,
+     "n": 4513,
+     "yield": 4518.5
     },
     "emerald": {
      "low": 0,
@@ -5485,10 +5484,10 @@
     },
     "turquoise": {
      "low": 66,
-     "medium": 77,
+     "medium": 76,
      "high": 31,
-     "n": 174,
-     "yield": 172
+     "n": 173,
+     "yield": 171
     }
    },
    "imports": [
@@ -5542,13 +5541,6 @@
       ]
      },
      {
-      "settlement": "The south watch fort",
-      "lack": [
-       "clay",
-       "salt"
-      ]
-     },
-     {
       "settlement": "Tuatara",
       "lack": [
        "salt"
@@ -5564,23 +5556,23 @@
     ]
    },
    "reach": {
-    "iron": 662,
-    "copper": 754,
-    "gold": 339,
-    "tin": 279,
-    "silver": 303,
-    "rare-earth": 379,
+    "iron": 583,
+    "copper": 674,
+    "gold": 292,
+    "tin": 233,
+    "silver": 266,
+    "rare-earth": 315,
     "coal": 0,
     "sulfur": 368,
     "saltpeter": 24,
-    "oil": 236,
+    "oil": 191,
     "gypsum": 10,
     "halite": 6,
     "potash": 9,
     "alkali": 5,
     "nickel": 0,
     "marble": 61,
-    "zinc": 709,
+    "zinc": 611,
     "emerald": 0,
     "turquoise": 6
    }
@@ -9984,8 +9976,8 @@
    }
   },
   "Xanadu Sultanate": {
-   "area_km2": 138864,
-   "cells": 8679,
+   "area_km2": 140064,
+   "cells": 8754,
    "settlements": [
     "Erehwon",
     "Gihon",
@@ -10009,52 +10001,53 @@
     "The Rift post (R3)",
     "The cloud hermitages (Misṭ-Gārḍan)",
     "The dry garden's grange (Misṭ-Gārḍan)",
+    "The south watch fort",
     "The west watch fort",
     "Theodiga",
     "Ōlḍ-Thalaba"
    ],
    "nodes": {
     "iron": {
-     "low": 2048,
-     "medium": 2170,
-     "high": 830,
-     "n": 5048,
-     "yield": 4854
+     "low": 2058,
+     "medium": 2187,
+     "high": 837,
+     "n": 5082,
+     "yield": 4890
     },
     "copper": {
-     "low": 1500,
-     "medium": 1621,
-     "high": 591,
-     "n": 3712,
-     "yield": 3553
+     "low": 1511,
+     "medium": 1639,
+     "high": 603,
+     "n": 3753,
+     "yield": 3600.5
     },
     "gold": {
-     "low": 824,
-     "medium": 842,
-     "high": 311,
-     "n": 1977,
-     "yield": 1876
+     "low": 834,
+     "medium": 849,
+     "high": 315,
+     "n": 1998,
+     "yield": 1896
     },
     "tin": {
-     "low": 851,
-     "medium": 795,
-     "high": 319,
-     "n": 1965,
-     "yield": 1858.5
+     "low": 859,
+     "medium": 804,
+     "high": 320,
+     "n": 1983,
+     "yield": 1873.5
     },
     "silver": {
-     "low": 779,
-     "medium": 751,
-     "high": 281,
-     "n": 1811,
-     "yield": 1702.5
+     "low": 785,
+     "medium": 757,
+     "high": 283,
+     "n": 1825,
+     "yield": 1715.5
     },
     "rare-earth": {
-     "low": 785,
-     "medium": 1311,
-     "high": 477,
-     "n": 2573,
-     "yield": 2657.5
+     "low": 794,
+     "medium": 1325,
+     "high": 480,
+     "n": 2599,
+     "yield": 2682
     },
     "coal": {
      "low": 3,
@@ -10078,25 +10071,25 @@
      "yield": 1092
     },
     "oil": {
-     "low": 398,
-     "medium": 386,
-     "high": 132,
-     "n": 916,
-     "yield": 849
+     "low": 407,
+     "medium": 392,
+     "high": 136,
+     "n": 935,
+     "yield": 867.5
     },
     "gypsum": {
      "low": 2,
-     "medium": 1,
-     "high": 0,
-     "n": 3,
-     "yield": 2
+     "medium": 2,
+     "high": 1,
+     "n": 5,
+     "yield": 5
     },
     "halite": {
-     "low": 26,
-     "medium": 10,
+     "low": 27,
+     "medium": 11,
      "high": 9,
-     "n": 45,
-     "yield": 41
+     "n": 47,
+     "yield": 42.5
     },
     "potash": {
      "low": 1,
@@ -10127,11 +10120,11 @@
      "yield": 115.5
     },
     "zinc": {
-     "low": 1362,
-     "medium": 1510,
-     "high": 592,
-     "n": 3464,
-     "yield": 3375
+     "low": 1380,
+     "medium": 1524,
+     "high": 600,
+     "n": 3504,
+     "yield": 3414
     },
     "emerald": {
      "low": 10,
@@ -10315,6 +10308,13 @@
       ]
      },
      {
+      "settlement": "The south watch fort",
+      "lack": [
+       "clay",
+       "salt"
+      ]
+     },
+     {
       "settlement": "The west watch fort",
       "lack": [
        "clay",
@@ -10336,23 +10336,23 @@
     ]
    },
    "reach": {
-    "iron": 1827,
-    "copper": 1948,
-    "gold": 939,
-    "tin": 743,
-    "silver": 881,
-    "rare-earth": 1233,
+    "iron": 1906,
+    "copper": 2028,
+    "gold": 986,
+    "tin": 789,
+    "silver": 918,
+    "rare-earth": 1297,
     "coal": 0,
     "sulfur": 378,
     "saltpeter": 86,
-    "oil": 654,
+    "oil": 699,
     "gypsum": 0,
     "halite": 0,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 51,
-    "zinc": 1966,
+    "zinc": 2064,
     "emerald": 0,
     "turquoise": 26
    }
@@ -19376,7 +19376,7 @@
    "ok": false
   },
   "The south watch fort": {
-   "polity": "Lizardmen",
+   "polity": "Xanadu Sultanate",
    "px": 843,
    "py": 1546,
    "type": "fort",
@@ -20482,25 +20482,25 @@
   }
  },
  "world": {
-  "iron": 197740,
-  "copper": 56363,
-  "gold": 38568,
-  "tin": 42529,
-  "silver": 36252,
-  "rare-earth": 26828,
+  "iron": 197694,
+  "copper": 56334,
+  "gold": 38551,
+  "tin": 42513,
+  "silver": 36236,
+  "rare-earth": 26797,
   "coal": 45792,
-  "sulfur": 31722,
-  "saltpeter": 60932,
-  "oil": 12811,
-  "gypsum": 5600,
-  "halite": 25139,
+  "sulfur": 31717,
+  "saltpeter": 60930,
+  "oil": 12793,
+  "gypsum": 5602,
+  "halite": 25141,
   "potash": 4499,
   "alkali": 278,
   "nickel": 7365,
   "marble": 2572,
-  "zinc": 27925,
+  "zinc": 27889,
   "emerald": 2196,
-  "turquoise": 4468
+  "turquoise": 4467
  },
  "audit": {
   "ok": false,
@@ -20529,7 +20529,6 @@
    "Lizardmen: Spire-Ledge lacks salt within 30 km",
    "Lizardmen: Sun-Shelf lacks salt within 30 km",
    "Lizardmen: The Tubes lacks salt within 30 km",
-   "Lizardmen: The south watch fort lacks clay, salt within 30 km",
    "Lizardmen: Tuatara lacks salt within 30 km",
    "Lizardmen: Vent-Gallery lacks clay, salt within 30 km",
    "Lower Ria Dynasty: Heartland lacks stone within 30 km",
@@ -20573,6 +20572,7 @@
    "Xanadu Sultanate: The Rift post (R3) lacks salt within 30 km",
    "Xanadu Sultanate: The cloud hermitages (Misṭ-Gārḍan) lacks clay, salt within 30 km",
    "Xanadu Sultanate: The dry garden's grange (Misṭ-Gārḍan) lacks clay, salt within 30 km",
+   "Xanadu Sultanate: The south watch fort lacks clay, salt within 30 km",
    "Xanadu Sultanate: The west watch fort lacks clay, salt within 30 km",
    "Xanadu Sultanate: Theodiga lacks salt within 30 km",
    "Xanadu Sultanate: Ōlḍ-Thalaba lacks salt within 30 km",

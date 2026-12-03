@@ -1228,7 +1228,20 @@ if "'5.1e47':" in _src47:
           'region with a corridor from Erehwon',
           _pg47.contains_point((818, 1531)) and not _pg47.contains_point((818, 1554)) and 'smarchw0001' in _ls47['sites']
           and any(c_['from'] == 's57bkv9741' and c_['to'] == 'smarchw0001' for c_ in _ls47['corridors']))
-# ---- 38. the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe (godot-unity's edit 45, key 5.1e45,
+# ---- 38. 5.1 edit 48 (records): the south and east march forts with the west one, the Lizardmen's posts on their side
+_rs48 = open(os.path.join(TOOL, 'model', 'src', '51-region-store.js'), encoding='utf-8').read()
+if "regMerged.5.1e48'" in _rs48:
+    from matplotlib.path import Path as _Path48   # noqa: E402
+    _R48 = {r_['id']: _Path48(r_['points']) for r_ in P.regions() if r_['id'] in ('rmufcgvtxatfx', 'rmufwmqdl9qjf')}
+    _x48, _l48 = _R48['rmufcgvtxatfx'], _R48['rmufwmqdl9qjf']
+    _S48 = json.load(open(os.path.join(TOOL, '..', '..', 'openworld', 'SITES.json'), encoding='utf-8'))['regions']['xanadu-lake-shore']
+    check('5.1e48 the three march forts (818,1531 / 843,1546 / 853,1540) the Sultanate\'s and in the lake-shore region with '
+          'roads from Erehwon; South-Rim Muster, Gold-Lode Watch and Tuatara the Lizardmen\'s',
+          all(_x48.contains_point(p_) and not _l48.contains_point(p_) for p_ in ((818, 1531), (843, 1546), (853, 1540)))
+          and all(_l48.contains_point(p_) and not _x48.contains_point(p_) for p_ in ((820, 1546), (856, 1624), (818, 1554)))
+          and all(s_ in _S48['sites'] and any(c_['from'] == 's57bkv9741' and c_['to'] == s_ for c_ in _S48['corridors'])
+                  for s_ in ('smarchw0001', 'smarchs0001', 'sbeacon00001')))
+# ---- 39. the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe (godot-unity's edit 45, key 5.1e45,
 #          model key edit_545_benches; put back by 3adc14964, agreeing with 9b41675ba's re-run)
 _p45b = ('skraghoul001', 'ssunstep0001', 'swardcleft01', 'swardheave01', 'swardvent001', 'swardsunsh01', 'swardspire01')
 check('5.1e45 the benches edit has run; Kraghoul, Sunstep Bench and the five Warden Tribe towns are pinned, on dry land',
