@@ -27,6 +27,14 @@ func setup(p_world: KSimWorldPolities, p_settlement_id: String, show_chrome: boo
 	visible = chrome_enabled
 
 
+func switch_settlement(p_settlement_id: String) -> void:
+	if world == null or not world.governances.has(p_settlement_id):
+		return
+	settlement_id = p_settlement_id
+	governance = world.governances.get(settlement_id) as KSimGovernance
+	refresh()
+
+
 func _build_ui() -> void:
 	panel = PanelContainer.new()
 	panel.name = "PolityGovernanceDrawer"

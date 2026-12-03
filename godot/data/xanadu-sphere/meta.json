@@ -1,0 +1,975 @@
+{
+ "region": "xanadu-sphere",
+ "title": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal Valley, Oidong, Twins, God's Hearth & Catch",
+ "scale_model": "5.1e45",
+ "box_px": [
+  744,
+  1272,
+  1324,
+  1715
+ ],
+ "step": 1,
+ "m_per_sample": 2000.0,
+ "origin_px": [
+  960,
+  1540
+ ],
+ "size": [
+  580,
+  443
+ ],
+ "km": [
+  1160,
+  886
+ ],
+ "height": {
+  "lo": -2600.0,
+  "hi": 24822.5
+ },
+ "landforms": [
+  "none",
+  "mesa",
+  "pedestal",
+  "hoodoo",
+  "karst",
+  "evaporite",
+  "breccia",
+  "tor"
+ ],
+ "landform_counts": {
+  "none": 35692,
+  "mesa": 55259,
+  "pedestal": 41558,
+  "hoodoo": 7521,
+  "karst": 27949,
+  "evaporite": 52350,
+  "breccia": 29748,
+  "tor": 6863
+ },
+ "inside_pct": 38.7,
+ "origin_offset_m": [
+  -432000.0,
+  -536000.0
+ ],
+ "polygons": [
+  {
+   "index": 1,
+   "id": "rmvkkmitffbjk",
+   "name": "xanadu"
+  },
+  {
+   "index": 2,
+   "id": "rmw52q8d7prwz",
+   "name": "opal valley"
+  },
+  {
+   "index": 3,
+   "id": "rmuklrcae6jb5",
+   "name": "Oidong Valley"
+  },
+  {
+   "index": 4,
+   "id": "rmw536m06wlyf",
+   "name": "twins"
+  },
+  {
+   "index": 5,
+   "id": "rmw4wou2y1hhc",
+   "name": "godshearth"
+  },
+  {
+   "index": 6,
+   "id": "rmvka7icdn1dq",
+   "name": "the catch"
+  }
+ ],
+ "subregions": [
+  {
+   "id": "erehwon_vale",
+   "name": "Vale & Lake of Erehwon (Super-Atitlan)",
+   "poly_idx": 1,
+   "center_px": [
+    846,
+    1502
+   ],
+   "radius_px": 56,
+   "tint": [
+    0.94,
+    0.9,
+    1.06
+   ],
+   "dream_sat": 1.24,
+   "alpenglow": 0.42,
+   "mist_density": 0.36,
+   "water_tint": [
+    0.08,
+    0.34,
+    0.56
+   ],
+   "vibe": "Highest caldera lake ringed by mist-wreathed cones, cherry-blossom & moss gardens, pink-gold alpenglow reflections."
+  },
+  {
+   "id": "theodiga_cascades",
+   "name": "Theodiga Stairstep Terraces & Cascades",
+   "poly_idx": 1,
+   "center_px": [
+    895,
+    1546
+   ],
+   "radius_px": 34,
+   "tint": [
+    0.76,
+    1.08,
+    0.86
+   ],
+   "dream_sat": 1.32,
+   "alpenglow": 0.25,
+   "mist_density": 0.52,
+   "water_tint": [
+    0.1,
+    0.62,
+    0.58
+   ],
+   "vibe": "Dramatic stairstep of emerald mountain terraces, turquoise travertine cascade pools, and waterfall cliff-towns."
+  },
+  {
+   "id": "gihon_basin",
+   "name": "Lake Gihon & Isletas (Lower Xanadu)",
+   "poly_idx": 1,
+   "center_px": [
+    948,
+    1598
+   ],
+   "radius_px": 50,
+   "tint": [
+    0.96,
+    0.98,
+    0.8
+   ],
+   "dream_sat": 1.2,
+   "alpenglow": 0.2,
+   "mist_density": 0.28,
+   "water_tint": [
+    0.06,
+    0.4,
+    0.38
+   ],
+   "vibe": "Lower, flatter Lake Nicaragua-style basin with emerald volcanic isletas & scarlet bald-cypress wetlands draining west to Lizardmen."
+  },
+  {
+   "id": "opal_valley",
+   "name": "Opal Valley & Laitwal Sinter Benches",
+   "poly_idx": 2,
+   "center_px": [
+    1028,
+    1653
+   ],
+   "radius_px": 48,
+   "tint": [
+    0.88,
+    0.96,
+    1.12
+   ],
+   "dream_sat": 1.28,
+   "alpenglow": 0.38,
+   "mist_density": 0.32,
+   "water_tint": [
+    0.14,
+    0.66,
+    0.72
+   ],
+   "vibe": "Luminous moonglass scarp facades, opalescent sinter lakes, and turquoise falls at Renbo-Phal."
+  },
+  {
+   "id": "oidong_valley",
+   "name": "Oidong Valley & Longsong",
+   "poly_idx": 3,
+   "center_px": [
+    1180,
+    1620
+   ],
+   "radius_px": 95,
+   "tint": [
+    0.86,
+    0.94,
+    0.96
+   ],
+   "dream_sat": 1.12,
+   "alpenglow": 0.48,
+   "mist_density": 0.26,
+   "water_tint": [
+    0.08,
+    0.36,
+    0.48
+   ],
+   "vibe": "Serene high-walled Himalayan valley from Strongbow's Great Cataract to Longsong Monastery."
+  },
+  {
+   "id": "twins_pass",
+   "name": "Twins Pass & High Junction",
+   "poly_idx": 4,
+   "center_px": [
+    1018,
+    1492
+   ],
+   "radius_px": 54,
+   "tint": [
+    1.04,
+    0.96,
+    0.84
+   ],
+   "dream_sat": 1.08,
+   "alpenglow": 0.3,
+   "mist_density": 0.16,
+   "water_tint": [
+    0.14,
+    0.42,
+    0.46
+   ],
+   "vibe": "High alpine-desert saddle linking the Catch caravans down into Xanadu & Oidong."
+  },
+  {
+   "id": "godshearth",
+   "name": "God's Hearth (Prismatic Hot Springs)",
+   "poly_idx": 5,
+   "center_px": [
+    842,
+    1412
+   ],
+   "radius_px": 42,
+   "tint": [
+    1.14,
+    0.88,
+    1.02
+   ],
+   "dream_sat": 1.42,
+   "alpenglow": 0.45,
+   "mist_density": 0.58,
+   "water_tint": [
+    0.16,
+    0.74,
+    0.68
+   ],
+   "vibe": "Psychedelic geothermal prismatic pools, mineral sinter rims, steam plumes, and Rare Devisers' expedition rigs."
+  },
+  {
+   "id": "the_catch",
+   "name": "The Catch (Oasis Piedmont & Salt Pans)",
+   "poly_idx": 6,
+   "center_px": [
+    1085,
+    1405
+   ],
+   "radius_px": 100,
+   "tint": [
+    1.1,
+    0.96,
+    0.76
+   ],
+   "dream_sat": 1.06,
+   "alpenglow": 0.18,
+   "mist_density": 0.12,
+   "water_tint": [
+    0.18,
+    0.46,
+    0.44
+   ],
+   "vibe": "Warm monsoon-piedmont basin, bajada acacia fans, oasis stops, and Salt al-Ban evaporite pans."
+  }
+ ],
+ "sites": [
+  {
+   "id": "stempestlk01",
+   "name": "The Tempest's west-brow lookout",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 879.0,
+   "py": 1618.0,
+   "poly_idx": 0,
+   "x": -162000.0,
+   "z": 156000.0,
+   "m": 152.9,
+   "scene": "",
+   "notes": "The House of the Tempest's forward lookout on the West Arm's west brow (153 m): sees Komodo (28 km), the Golden Tears' camp and all three roads, not the monastery's crest (a relay between). settlements/strongwall/PLAN.md"
+  },
+  {
+   "id": "s57bkv9741",
+   "name": "Erehwon",
+   "type": "city",
+   "polity": "Xanadu Sultanate",
+   "px": 841.0,
+   "py": 1507.9,
+   "poly_idx": 1,
+   "x": -238000.0,
+   "z": -64200.0,
+   "m": -484.8,
+   "scene": "",
+   "notes": "Pearl of Xanadu, 20,000 on its mountain lake (LORE.md 6.13; settlements/xanadu, target erewhon). Moved 2026-11-11 with edit 5.1-512, which remade its lake as an Atitlan-like caldera (121 x 66 km at -520 m, three volcanoe"
+  },
+  {
+   "id": "sgihon00001",
+   "name": "Gihon",
+   "type": "city",
+   "polity": "",
+   "px": 955.0,
+   "py": 1608.0,
+   "poly_idx": 1,
+   "x": -10000.0,
+   "z": 136000.0,
+   "m": -1613.6,
+   "scene": "res://gihon.tscn",
+   "notes": "Sultanate Mint, Forbidden City garrison & Golden Tears Head House at Opal River mouth (settlements/gihon)"
+  },
+  {
+   "id": "xan_great_isle",
+   "name": "Grēṭ-Āil (Great Isle)",
+   "type": "monastery",
+   "polity": "Xanadu Sultanate",
+   "px": 852.0,
+   "py": 1492.0,
+   "poly_idx": 1,
+   "x": -216000.0,
+   "z": -96000.0,
+   "m": 71.2,
+   "scene": "res://xanadu_lake_town.tscn",
+   "notes": "Canonical Xanadu Sphere landmark."
+  },
+  {
+   "id": "sl758m2396",
+   "name": "Kirstabal",
+   "type": "town",
+   "polity": "Xanadu Sultanate",
+   "px": 989.0,
+   "py": 1600.0,
+   "poly_idx": 1,
+   "x": 58000.0,
+   "z": 120000.0,
+   "m": -1661.4,
+   "scene": "",
+   "notes": "Xanadu Sultanate plantation town."
+  },
+  {
+   "id": "sviridian001",
+   "name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+   "type": "village",
+   "polity": "Xanadu Sultanate",
+   "px": 962.0,
+   "py": 1562.0,
+   "poly_idx": 1,
+   "x": 4000.0,
+   "z": 44000.0,
+   "m": 812.8,
+   "scene": "",
+   "notes": "The head monastery of the Order of Viridian Thought (about 150) and the Sultanate's tea estate, on a bench cut into the Xanadu scarp's hillside (~792 m; the cell reads 813 m). A monastery: the map has no such type, so a "
+  },
+  {
+   "id": "spher0north1",
+   "name": "Phēr",
+   "type": "town",
+   "polity": "Xanadu Sultanate",
+   "px": 843.0,
+   "py": 1491.0,
+   "poly_idx": 1,
+   "x": -234000.0,
+   "z": -98000.0,
+   "m": -446.9,
+   "scene": "res://xanadu_lake_town.tscn",
+   "notes": "The north shore's fair: a lake town of 6,000 on Erewhon's caldera lake, the lake's northern hub and the seat of Nōrth-Shor (P7), held by the Sultan's heir (the owner, 2026-11-16). The harbour and strand on the shore benc"
+  },
+  {
+   "id": "skm4jjo2vl",
+   "name": "Qiblai",
+   "type": "city",
+   "polity": "Xanadu Sultanate",
+   "px": 922.0,
+   "py": 1595.0,
+   "poly_idx": 1,
+   "x": -76000.0,
+   "z": 110000.0,
+   "m": -1860.2,
+   "scene": "res://qiblai.tscn",
+   "notes": "Holy city of the Decree, ~12,000, under a council of abbots (kits/qiblai/PLAN.md; LORE.md 6.13). Moved 2026-11-11 (the owner: by a river, near plentiful resources) from 963,1566, 65 km from any river and without salt, 10"
+  },
+  {
+   "id": "sflasheye01",
+   "name": "Red Monastery (Flashing Eye)",
+   "type": "village",
+   "polity": "",
+   "px": 881.0,
+   "py": 1527.1,
+   "poly_idx": 1,
+   "x": -158000.0,
+   "z": -25800.0,
+   "m": 1587.9,
+   "scene": "",
+   "notes": "Order of the Flashing Eye scoria-cone monastery (HM-06, settlements/flashing-eye) (A monastery: the map has no such stage, so a village.)"
+  },
+  {
+   "id": "sxan7r1sln",
+   "name": "Strongwall",
+   "type": "fort",
+   "polity": "Xanadu Sultanate",
+   "px": 912.0,
+   "py": 1640.0,
+   "poly_idx": 1,
+   "x": -96000.0,
+   "z": 200000.0,
+   "m": 755.0,
+   "scene": "res://xanadu_march_post.tscn",
+   "notes": "Moved 2026-11-12 (the owner: to the copper site) from 914,1634 (a 3x3 pit on the model) 13 km south to flat ground at 754 m, Cfb, 6 km from the rich copper band (240) at the scarp foot."
+  },
+  {
+   "id": "shvo49k0y2",
+   "name": "Thalaba",
+   "type": "town",
+   "polity": "Xanadu Sultanate",
+   "px": 840.0,
+   "py": 1463.0,
+   "poly_idx": 1,
+   "x": -240000.0,
+   "z": -154000.0,
+   "m": 1507.9,
+   "scene": "",
+   "notes": "Moved 2026-11-16 (the owner: \"we can move thalaba to the mouth of godshearth and put a new village on the lake in its place\") from 825,1481 to the bench at 1,450-1,700 m where Godshearth's spillway gorge opens (biomes/go"
+  },
+  {
+   "id": "sbeacon00001",
+   "name": "The Beacon (the Order of the Beacon's head house; the Sultan's watch fort over the Rift)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 853.0,
+   "py": 1540.0,
+   "poly_idx": 1,
+   "x": -214000.0,
+   "z": 0.0,
+   "m": 863.4,
+   "scene": "res://xanadu_march_post.tscn",
+   "notes": "The Order of the Beacon's head house and the Sultan's watch fort over the Rift (the Marches' march.e), on the east shoulder's knoll (863 m; 885 m at 854,1540), its spur falling south to the Rift and a saddle behind it. I"
+  },
+  {
+   "id": "sswpostr2",
+   "name": "The Bench-end post (R2)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 905.0,
+   "py": 1626.0,
+   "poly_idx": 1,
+   "x": -110000.0,
+   "z": 172000.0,
+   "m": 446.0,
+   "scene": "",
+   "notes": "One of Strongwall's watch posts (446 m). The Rift line, at the bench's end, 18 km on. settlements/strongwall/PLAN.md W0 (asked 2026-11-16; the owner, 2026-11-23, yes to asking); scale model 5.1 edit 9."
+  },
+  {
+   "id": "sswpostg1",
+   "name": "The Brow post (G1)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 917.0,
+   "py": 1648.0,
+   "poly_idx": 1,
+   "x": -86000.0,
+   "z": 216000.0,
+   "m": 3454.6,
+   "scene": "",
+   "notes": "One of Strongwall's watch posts (3,455 m). The gold line's first post, the fort's long eye: sees the fort (19 km), Qiblai and the beacon fort over the Rift. settlements/strongwall/PLAN.md W0 (asked 2026-11-16; the owner,"
+  },
+  {
+   "id": "sswpostr1",
+   "name": "The Fan post (R1)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 906.0,
+   "py": 1635.0,
+   "poly_idx": 1,
+   "x": -108000.0,
+   "z": 190000.0,
+   "m": 585.2,
+   "scene": "",
+   "notes": "One of Strongwall's watch posts (585 m). The Rift line's first post, 16 km west of the fort down the fan. settlements/strongwall/PLAN.md W0 (asked 2026-11-16; the owner, 2026-11-23, yes to asking); scale model 5.1 edit 9"
+  },
+  {
+   "id": "stempest0001",
+   "name": "The House of the Tempest (the Violet Storm's monastery)",
+   "type": "village",
+   "polity": "Xanadu Sultanate",
+   "px": 886.0,
+   "py": 1619.0,
+   "poly_idx": 1,
+   "x": -148000.0,
+   "z": 158000.0,
+   "m": 518.8,
+   "scene": "",
+   "notes": "The Violet Storm's monastery on the West Arm (519 m), site A, about 600 in the Gold March, \"sword and bow\": a concentric house of the order's warrior monks (settlements/xanadu/tempest, BLUEPRINT.md). A monastery: the map"
+  },
+  {
+   "id": "slanding001",
+   "name": "The Landing",
+   "type": "town",
+   "polity": "",
+   "px": 932.0,
+   "py": 1600.0,
+   "poly_idx": 1,
+   "x": -56000.0,
+   "z": 120000.0,
+   "m": -1662.8,
+   "scene": "res://gihon.tscn",
+   "notes": "Monumental twin-pier Alph mouth barge portage town on Lower Xanadu Lake (settlements/gihon)"
+  },
+  {
+   "id": "sviridvill01",
+   "name": "The Mist Garden's valley village",
+   "type": "village",
+   "polity": "Xanadu Sultanate",
+   "px": 959.0,
+   "py": 1561.0,
+   "poly_idx": 1,
+   "x": -2000.0,
+   "z": 42000.0,
+   "m": 180.9,
+   "scene": "",
+   "notes": "The Viridian estate's farming village on the valley floor below the hollow: rice and grain, 100-200 people, on the floor's dry edge (181 m; Cfa, 1,800-2,000 mm). A core/hamlet farming village. The owner, 2026-11-16 (\"kee"
+  },
+  {
+   "id": "sswpostr3",
+   "name": "The Rift post (R3)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 894.0,
+   "py": 1624.0,
+   "poly_idx": 1,
+   "x": -132000.0,
+   "z": 168000.0,
+   "m": 362.0,
+   "scene": "",
+   "notes": "One of Strongwall's watch posts (362 m). The Rift line's last post, toward the Rift's rising roads; sees the Golden Tears' camp (a marginal line to R2: a tall mast). settlements/strongwall/PLAN.md W0 (asked 2026-11-16; t"
+  },
+  {
+   "id": "sviridhermt1",
+   "name": "The cloud hermitages (Misṭ-Gārḍan)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 964.0,
+   "py": 1562.0,
+   "poly_idx": 1,
+   "x": 8000.0,
+   "z": 44000.0,
+   "m": 1471.3,
+   "scene": "",
+   "notes": "The Viridian Order's cloud hermitages, cells on ledges of the scarp's face in the cloud bank at 1,445-1,495 m (the cell reads 1,471 m), above the head house (asked at 963.98,1562). The owner, 2026-11-16 (\"keep going and "
+  },
+  {
+   "id": "sviridgrang1",
+   "name": "The dry garden's grange (Misṭ-Gārḍan)",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 959.0,
+   "py": 1565.0,
+   "poly_idx": 1,
+   "x": -2000.0,
+   "z": 50000.0,
+   "m": 702.1,
+   "scene": "",
+   "notes": "The Viridian estate's dry garden and its grange (a drying shed and a lodge for about 10 monks), 6 km south-west of the head house on the spur, in the rain shadow (702 m, 1,066 mm). The owner, 2026-11-16 (\"keep going and "
+  },
+  {
+   "id": "smarchw0001",
+   "name": "The west watch fort",
+   "type": "fort",
+   "polity": "Xanadu Sultanate",
+   "px": 818.0,
+   "py": 1531.0,
+   "poly_idx": 1,
+   "x": -284000.0,
+   "z": -18000.0,
+   "m": 288.9,
+   "scene": "res://xanadu_march_post.tscn",
+   "notes": "The Sultan's west watch fort of the Marches (tune march.w), on the slope above Erewhon's lake's west shore (289 m). From the Marches forts session (claude/vibrant-hopper-3x8lwi c6688875, settlements/marches: MRF.pins(), "
+  },
+  {
+   "id": "s4zvgepuru",
+   "name": "Theodiga",
+   "type": "arcology",
+   "polity": "Xanadu Sultanate",
+   "px": 908.0,
+   "py": 1535.0,
+   "poly_idx": 1,
+   "x": -104000.0,
+   "z": -10000.0,
+   "m": -494.8,
+   "scene": "",
+   "notes": ""
+  },
+  {
+   "id": "soldthalaba1",
+   "name": "Ōlḍ-Thalaba",
+   "type": "village",
+   "polity": "",
+   "px": 860.0,
+   "py": 1496.0,
+   "poly_idx": 1,
+   "x": -200000.0,
+   "z": -88000.0,
+   "m": -494.8,
+   "scene": "",
+   "notes": "Old Thalaba: a fishing village of ~600 on Erewhon's lake, on the lake's north shore (moved with the lake, 2026-11-16, from Thalaba's old shore 825,1488) (the owner, 2026-11-16). core/region/data/xan-tune.js places it her"
+  },
+  {
+   "id": "slaitwal0001",
+   "name": "Lāiṭwāl",
+   "type": "town",
+   "polity": "Xanadu Sultanate",
+   "px": 1028.0,
+   "py": 1653.0,
+   "poly_idx": 2,
+   "x": 136000.0,
+   "z": 226000.0,
+   "m": 1429.8,
+   "scene": "res://lightwall.tscn",
+   "notes": "The Light Wall: a town of 5,000 on the north shore of Opal Valley's great lake, under the valley's north boundary fault. Half Glaziers in carved fronts up the wall (the eastern loj's main hold, kits/tungang PLAN 1.4), ha"
+  },
+  {
+   "id": "sjuarjbku0",
+   "name": "Opal Valley Mines",
+   "type": "village",
+   "polity": "Xanadu Sultanate",
+   "px": 1038.0,
+   "py": 1662.0,
+   "poly_idx": 2,
+   "x": 156000.0,
+   "z": 244000.0,
+   "m": 1339.9,
+   "scene": "",
+   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāiṭwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
+  },
+  {
+   "id": "siridesc0001",
+   "name": "Rēnbō-Phāl (the Iridescent Order's head monastery)",
+   "type": "village",
+   "polity": "Xanadu Sultanate",
+   "px": 1016.0,
+   "py": 1655.0,
+   "poly_idx": 2,
+   "x": 112000.0,
+   "z": 230000.0,
+   "m": 1274.9,
+   "scene": "",
+   "notes": "The head monastery of the Iridescent Order, the turquoise (teal) great monastery of Qiblai: about 450. It stands on the shelf (~1,273 m) below the sill (~1,311 m) of Laitwal's lake, Opal Valley's Terrace II, where the la"
+  },
+  {
+   "id": "sq80bzd7ep",
+   "name": "Longsong",
+   "type": "town",
+   "polity": "Order of Historians",
+   "px": 1228.88,
+   "py": 1621.23,
+   "poly_idx": 3,
+   "x": 537760.0,
+   "z": 162460.0,
+   "m": 2091.5,
+   "scene": "res://oidong.tscn",
+   "notes": "The History Monks' monastery on the south bank of the Bīruk al-Ghaym (r105, about 550 m3/s, 112 m wide) where it runs west-north-west down the Oidong Valley: the rock 356 m south of the river's centre as the open world d"
+  },
+  {
+   "id": "sfgtxw10kr",
+   "name": "Strongbow",
+   "type": "arcology",
+   "polity": "Xanadu Sultanate",
+   "px": 1001.0,
+   "py": 1596.0,
+   "poly_idx": 3,
+   "x": 82000.0,
+   "z": 112000.0,
+   "m": 1399.5,
+   "scene": "res://strongbow.tscn",
+   "notes": "A cliff arcology of the Ancients hung in the scarp between the Oidong Valley and the Vale of Xanadu, the cliff the valley's river leaves by as a cataract (3 km south of it): its top on the lip at about 1,400 m, where the"
+  },
+  {
+   "id": "sdevcamp0001",
+   "name": "The Rare Devisers' camp",
+   "type": "outpost",
+   "polity": "Xanadu Sultanate",
+   "px": 839.0,
+   "py": 1398.0,
+   "poly_idx": 5,
+   "x": -242000.0,
+   "z": -284000.0,
+   "m": 3624.9,
+   "scene": "",
+   "notes": "The Rare Devisers' expedition camp at the outlet of Godshearth's hot lake (the owner, in the Thalaba session, 2026-11-16: \"Yes, the outlet\"). A camp (the map has no camp type: an outpost), Xanadui. openworld/SITES.json s"
+  },
+  {
+   "id": "scatcharfwai01",
+   "name": "Arfwai",
+   "type": "outpost",
+   "polity": "Catch Oasis Stations",
+   "px": 1090.0,
+   "py": 1387.0,
+   "poly_idx": 6,
+   "x": 260000.0,
+   "z": -306000.0,
+   "m": 1073.9,
+   "scene": "",
+   "notes": "An oasis of the Catch's crossing: halfway (to Stair). Izani Afguai, Dasrī al-Ḥafwē, Xanadui Hāphwe; caravaneers say whichever their master's tongue is. A spring and seep at a fan's toe: a pool, a reed bed, poplar and tam"
+  },
+  {
+   "id": "scatchbitta01",
+   "name": "Bitta",
+   "type": "outpost",
+   "polity": "Catch Oasis Stations",
+   "px": 1088.0,
+   "py": 1455.0,
+   "poly_idx": 6,
+   "x": 256000.0,
+   "z": -170000.0,
+   "m": 1575.7,
+   "scene": "",
+   "notes": "An oasis of the Catch's crossing: bitter water: brackish, drinkable by beasts, not by people unless boiled with ash. Izani Bit'ar, Dasrī al-Bitar, Xanadui Biṭṭar; caravaneers say whichever their master's tongue is. A spr"
+  },
+  {
+   "id": "scatchkolli01",
+   "name": "Kolli",
+   "type": "outpost",
+   "polity": "Catch Oasis Stations",
+   "px": 1058.0,
+   "py": 1367.0,
+   "poly_idx": 6,
+   "x": 196000.0,
+   "z": -346000.0,
+   "m": 1446.5,
+   "scene": "",
+   "notes": "An oasis of the Catch's crossing: the cold one: the first water down from the notch, snowmelt seeping at the north fan's toe. Izani Kold'a, Dasrī al-Kōl, Xanadui Kholṭu; caravaneers say whichever their master's tongue is"
+  },
+  {
+   "id": "scatchlasso01",
+   "name": "Lasso",
+   "type": "outpost",
+   "polity": "Catch Oasis Stations",
+   "px": 1083.0,
+   "py": 1474.0,
+   "poly_idx": 6,
+   "x": 246000.0,
+   "z": -132000.0,
+   "m": 1509.3,
+   "scene": "",
+   "notes": "An oasis of the Catch's crossing: the last water before the southern passes, toward Strongbow. Izani Last'a Guat'ar, Dasrī al-Lāst, Xanadui Lāsṭu; caravaneers say whichever their master's tongue is. A spring and seep at "
+  },
+  {
+   "id": "s2o8f4p123",
+   "name": "Stair",
+   "type": "inhabited ruin",
+   "polity": "Stair Divers (Catch)",
+   "px": 1106.0,
+   "py": 1442.0,
+   "poly_idx": 6,
+   "x": 292000.0,
+   "z": -196000.0,
+   "m": 1379.2,
+   "scene": "",
+   "notes": "The Hill arcology (kits/ancients/targets/hill), on the east flank of the springs' hollow through the Catch's interior hills, at the biggest of its five oases. A glorified campground of a couple of hundred people (merchan"
+  },
+  {
+   "id": "sttkxo9ndy",
+   "name": "White Gills Hermitage",
+   "type": "outpost",
+   "polity": "Order of Historians",
+   "px": 1015.0,
+   "py": 1430.0,
+   "poly_idx": 6,
+   "x": 110000.0,
+   "z": -220000.0,
+   "m": 3745.9,
+   "scene": "",
+   "notes": "Order of Historians glass-and-fungal scriptorium hermitage on the NW Catch / Twins margin. Moved 2026-11-22 (Wave 0 hygiene, edit_521_wave0_hygiene.py; CONTINENTAL-SCOPE.md section 3.9 #3) from 1035,1535 to 1015,1430 (+3"
+  },
+  {
+   "id": "svhmyhf33w",
+   "name": "Ṣalṭ al-Bān",
+   "type": "outpost",
+   "polity": "Jabal Shiekdom",
+   "px": 1080.0,
+   "py": 1428.0,
+   "poly_idx": 6,
+   "x": 240000.0,
+   "z": -224000.0,
+   "m": 457.8,
+   "scene": "",
+   "notes": "The Catch's salt works at 458 m on the floor's flattest ground (9 m/km), a pan 11 km off: the Train of Jabal's, worked in the cool months by 100-150 seasonal hands. The map's richest unclaimed evaporites lie within 20 km"
+  }
+ ],
+ "weather": [
+  {
+   "id": "clear_dream",
+   "name": "Dreamlike Alpenglow",
+   "note": "Clear luminous air with rose-violet high-peak alpenglow and turquoise lake reflections."
+  },
+  {
+   "id": "atitlan_mist",
+   "name": "Erehwon Lake Mist",
+   "note": "Low silver mist ribbons hovering over Lake Erehwon and Theodiga's cascades."
+  },
+  {
+   "id": "cataract_rainbow",
+   "name": "Cascade Spray",
+   "note": "Humid sunlit waterfall mist rising from Theodiga, Strongbow, and Opal Valley."
+  },
+  {
+   "id": "gihon_monsoon",
+   "name": "Gihon Monsoon",
+   "note": "Warm tropical rain across Lake Gihon's isletas and scarlet bald-cypress marshes."
+  },
+  {
+   "id": "godshearth_steam",
+   "name": "Prismatic Steam",
+   "note": "Dense iridescent geothermal steam rolling out of God's Hearth caldera."
+  },
+  {
+   "id": "catch_dust",
+   "name": "Catch Karaburan",
+   "note": "Ochre desert dust-haze drifting south from the Catch toward Twins Pass."
+  }
+ ],
+ "routes": [
+  {
+   "id": "r.erewhon-theodiga-gihon",
+   "name": "Alph Cascade Highway (Erehwon -> Theodiga -> Gihon)",
+   "kind": "highway",
+   "pts": [
+    [
+     841,
+     1508
+    ],
+    [
+     868,
+     1528
+    ],
+    [
+     895,
+     1546
+    ],
+    [
+     925,
+     1574
+    ],
+    [
+     955,
+     1608
+    ]
+   ]
+  },
+  {
+   "id": "r.gihon-qiblai-strongbow-longsong",
+   "name": "Xanadu-Oidong Trunk (Gihon -> Qiblai -> Strongbow -> Longsong)",
+   "kind": "highway",
+   "pts": [
+    [
+     955,
+     1608
+    ],
+    [
+     922,
+     1595
+    ],
+    [
+     964,
+     1596
+    ],
+    [
+     1001,
+     1596
+    ],
+    [
+     1095,
+     1608
+    ],
+    [
+     1229,
+     1621
+    ]
+   ]
+  },
+  {
+   "id": "r.gihon-opal",
+   "name": "Opal Valley Road (Gihon -> Renbo-Phal -> Laitwal)",
+   "kind": "road",
+   "pts": [
+    [
+     955,
+     1608
+    ],
+    [
+     988,
+     1636
+    ],
+    [
+     1016,
+     1655
+    ],
+    [
+     1028,
+     1653
+    ]
+   ]
+  },
+  {
+   "id": "r.erewhon-godshearth-catch",
+   "name": "God's Hearth & Twins Caravan Road (Erehwon -> God's Hearth -> Twins -> Catch)",
+   "kind": "caravan",
+   "pts": [
+    [
+     841,
+     1508
+    ],
+    [
+     839,
+     1455
+    ],
+    [
+     839,
+     1398
+    ],
+    [
+     930,
+     1440
+    ],
+    [
+     1018,
+     1492
+    ],
+    [
+     1080,
+     1428
+    ]
+   ]
+  },
+  {
+   "id": "r.gihon-lizardmen-drain",
+   "name": "West Rift Drainage Outflow (Lake Gihon -> Lizardmen Frontier)",
+   "kind": "river",
+   "pts": [
+    [
+     955,
+     1608
+    ],
+    [
+     912,
+     1612
+    ],
+    [
+     860,
+     1600
+    ],
+    [
+     805,
+     1592
+    ],
+    [
+     755,
+     1578
+    ]
+   ]
+  }
+ ],
+ "temp_offset_c": -90,
+ "rain_per_byte": 15.686274509803921
+}

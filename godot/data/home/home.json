@@ -48,6 +48,7 @@
           "title": "Open-world provinces",
           "kind": "wide",
           "entries": [
+            "native:xanadu-sphere",
             "native:catch-bowl",
             "stream:world-oidong-highrift",
             "native:xanadu-rift"
