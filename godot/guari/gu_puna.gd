@@ -24,6 +24,57 @@ const LITHO := [Color(0.34, 0.38, 0.46), Color(0.80, 0.78, 0.73), Color(0.64, 0.
 
 var counts := {"yareta_clusters": 0, "on_cliffs": 0, "tola": 0, "tola_lods": {}}
 
+## THE ROCKS' GRAIN (tests/texture_wiring_audit.gd): the region's boulders and outcrops (krator/catch_bowl_rocks.gd on the
+## catch_bowl_rock shader) bind the host's ground-layer arrays when it has them (`layer_albedo_arr`, read in bind()), and
+## Esper's desert module never had, so every puna rock fell back to the shader's flat procedural colour. The plateau's own
+## set (data/ground_layers/ehighlands) laid out on the shader's catch-bowl slots: 2 the tops (scree), 4 the faces
+## (ignimbrite tuff); built once per run and shared
+const EH_LAYERS := "res://data/ground_layers/ehighlands/"
+const ROCK_SLOTS := ["puna", "turf", "scree", "scree", "ignimbrite"]
+static var _eh_rock_arrs: Array = []
+var layer_albedo_arr: Texture2DArray = null
+var layer_nr_arr: Texture2DArray = null
+
+
+func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> void:
+	_load_rock_layers()
+	super.setup(p_scene, p_ground, p_cam)
+
+
+func _load_rock_layers() -> void:
+	if OS.get_environment("KRATOR_TEXWIRE") == "0":
+		return
+	if _eh_rock_arrs.is_empty():
+		_eh_rock_arrs = [null, null]
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(EH_LAYERS + "layers.json"))
+		if doc is Dictionary:
+			var by_name := {}
+			for L: Variant in (doc as Dictionary).get("layers", []):
+				if L is Dictionary:
+					by_name[str((L as Dictionary).get("name", ""))] = L
+			var alb: Array[Image] = []
+			var nr: Array[Image] = []
+			for nm: String in ROCK_SLOTS:
+				var L: Dictionary = by_name.get(nm, {})
+				var ia := Image.load_from_file(EH_LAYERS + str(L.get("albedo", ""))) if not L.is_empty() else null
+				var inr := Image.load_from_file(EH_LAYERS + str(L.get("normal_rough", ""))) if not L.is_empty() else null
+				if ia == null or inr == null or ia.is_empty() or inr.is_empty():
+					alb.clear()
+					break
+				ia.convert(Image.FORMAT_RGB8)
+				ia.generate_mipmaps()
+				inr.convert(Image.FORMAT_RGBA8)
+				inr.generate_mipmaps()
+				alb.append(ia)
+				nr.append(inr)
+			if alb.size() == ROCK_SLOTS.size():
+				var ta := Texture2DArray.new()
+				var tn := Texture2DArray.new()
+				if ta.create_from_images(alb) == OK and tn.create_from_images(nr) == OK:
+					_eh_rock_arrs = [ta, tn]
+	layer_albedo_arr = _eh_rock_arrs[0]
+	layer_nr_arr = _eh_rock_arrs[1]
+
 
 ## the exclusion grid: the town's zone (G6a, the laid records: guari/gu_town.gd) pushed 10 m out, and the buildings a scene has
 ## stood on the ground itself (the ground's meta "keep_outs": the plateau kits' showcase, plateau_kit.gd), 2 m round each

@@ -8,6 +8,7 @@ extends Node3D
 const KCavern := preload("res://krator/kcavern.gd")
 const KBuild := preload("res://krator/kbuild.gd")
 const KMegalith := preload("res://krator/kmegalith.gd")
+const KTexWire := preload("res://krator/ktex_wire.gd")
 
 const BASALT_TEX_RES := "res://data/biome-testbed/ehighlands/tiguantin/tex/stone.basalt.albedo.webp"
 
@@ -176,6 +177,9 @@ func _prepare_materials(mats_in: Dictionary, repo_root: String) -> Dictionary:
 	flame.emission = Color(1.0, 0.56, 0.16)
 	flame.emission_energy_multiplier = 2.6
 	out["flame"] = flame
+	# texture wiring (tests/texture_wiring_audit.gd): parchment rolls on the tents kit's patched `hide`, winch ropes on `rope`
+	KTexWire.put(out, "vellum", repo_root, "kits/tents/tex", "hide", Vector3(0.72, 0.62, 0.42), true, {"tile": Vector2(0.9, 0.9), "normal": 0.6})
+	KTexWire.put(out, "rope", repo_root, "kits/tents/tex", "rope", Vector3(0.62, 0.50, 0.30), true, {"tile": Vector2(0.5, 0.5), "normal": 0.9})
 	return out
 
 

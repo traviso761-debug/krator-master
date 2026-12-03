@@ -12,6 +12,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const HtPatterns := preload("res://hill_talei/ht_patterns.gd")
 const MEGA_SHADER := preload("res://krator/kmegalith.gdshader")
 const MEGA_SLIT_SHADER := preload("res://krator/kmegalith_slit.gdshader")
+const KTexWire := preload("res://krator/ktex_wire.gd")
 
 const FAMILIES := [
 	"spomenik_fin",
@@ -117,6 +118,11 @@ static func build_materials(repo_root: String, into: Dictionary) -> Dictionary:
 	gd.metallic = 0.88
 	gd.roughness = 0.30
 	into["mega_gold"] = gd
+	# texture wiring (tests/texture_wiring_audit.gd): the bands, crowns and caps on real metal PBR sets (patinated bronze sheet,
+	# beaten iron, fish-scale gilt) instead of flat colours; the flat ones above stay only if a pack is missing
+	KTexWire.put(into, "mega_bronze", repo_root, "settlements/jimjam/tex", "verdigris", Vector3(0.36, 0.58, 0.50), false, {"tile": Vector2(1.4, 1.4), "metal": 0.72, "normal": 0.9})
+	KTexWire.put(into, "mega_iron", repo_root, "settlements/longsong/tex", "lead", Vector3(0.12, 0.12, 0.13), true, {"tile": Vector2(1.2, 1.2), "metal": 0.82, "rough_lift": 0.10})
+	KTexWire.put(into, "mega_gold", repo_root, "settlements/longsong/tex", "gilt", Vector3(0.80, 0.62, 0.30), false, {"tile": Vector2(0.9, 0.9), "metal": 0.88, "normal": 0.8})
 
 	var make_slit := func(bcol: Vector3, gcol: Vector3, gstr: float, duty: float, rate: float, flk: float, lunar := 0.0) -> ShaderMaterial:
 		var sm := ShaderMaterial.new()
