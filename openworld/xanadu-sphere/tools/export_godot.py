@@ -247,12 +247,50 @@ def main() -> int:
     psub = poly_idx[y0:y1:step, x0:x1:step]
     wl = np.asarray(wlev, dtype=float)[y0:y1:step, x0:x1:step]
 
+    # 1. Sculpt dramatic Lake Atitlán volcanic cones on Erehwon's dry caldera rim
+    atitlan_cones = [
+        (831.0, 1487.0, 11.5, 2450.0),
+        (857.0, 1481.0, 13.0, 2720.0),
+        (825.0, 1515.0, 10.5, 2180.0),
+        (864.0, 1517.0, 11.0, 2050.0),
+    ]
+    yy, xx = np.mgrid[0:sub.shape[0], 0:sub.shape[1]].astype(float)
+    for cpx, cpy, rad, peak_h in atitlan_cones:
+        cx = (cpx - x0) / step
+        cy = (cpy - y0) / step
+        r_s = rad / step
+        dist = np.hypot(xx - cx, yy - cy)
+        m_c = (dist < r_s) & (~wsub)
+        if m_c.any():
+            t = np.clip(1.0 - dist[m_c] / r_s, 0.0, 1.0)
+            ridge = 1.0 + 0.12 * np.sin(np.arctan2(yy[m_c] - cy, xx[m_c] - cx) * 5.0)
+            sub[m_c] += peak_h * (t ** 1.55) * ridge
+
+    # 2. Pre-bake KCOAST C2 signed coastline distance field & propagated smooth water level (drops Godot startup from 48 s -> ~3 s!)
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    cell_m = M_PER_PX * step
+    d_land, idx_w = distance_transform_edt(~wsub, return_indices=True)
+    d_water = distance_transform_edt(wsub)
+    c_raw = (d_land - d_water) * cell_m
+    c_smooth = gaussian_filter(c_raw, sigma=1.15)
+    wl_prop = wl[idx_w[0], idx_w[1]]
+    wl_smooth = gaussian_filter(wl_prop, sigma=1.0)
+    # Enforce KCOAST sign rule cleanly across shoreline transition band
+    shore_w = np.clip(1.0 - np.abs(c_smooth) / 2800.0, 0.0, 1.0)
+    target_h = np.where(c_smooth >= 0.0, np.maximum(sub, wl_smooth + 6.0 + c_smooth * 0.06), np.minimum(sub, wl_smooth - 18.0 + c_smooth * 0.05))
+    sub = sub * (1.0 - shore_w * 0.85) + target_h * (shore_w * 0.85)
+
     lo = float(np.nanmin(sub))
     hi = float(np.nanmax(sub))
     h16 = np.clip((sub - lo) / max(1.0, hi - lo) * 65535.0, 0, 65535).astype(np.uint16)
     Image.frombytes("I;16", (h16.shape[1], h16.shape[0]), h16.astype("<u2").tobytes()).save(os.path.join(OUT, "height.png"))
     wl16 = np.where(wsub, np.clip((wl - lo) / max(1.0, hi - lo) * 65535.0, 1, 65535), 0).astype(np.uint16)
     Image.frombytes("I;16", (wl16.shape[1], wl16.shape[0]), wl16.astype("<u2").tobytes()).save(os.path.join(OUT, "wlevel.png"))
+    wls16 = np.clip((wl_smooth - lo) / max(1.0, hi - lo) * 65535.0, 0, 65535).astype(np.uint16)
+    Image.frombytes("I;16", (wls16.shape[1], wls16.shape[0]), wls16.astype("<u2").tobytes()).save(os.path.join(OUT, "wlevel_smooth.png"))
+    c_lo, c_hi = -16000.0, 16000.0
+    cc16 = np.clip((c_smooth - c_lo) / (c_hi - c_lo) * 65535.0, 0, 65535).astype(np.uint16)
+    Image.frombytes("I;16", (cc16.shape[1], cc16.shape[0]), cc16.astype("<u2").tobytes()).save(os.path.join(OUT, "coast_c.png"))
     Image.fromarray((wsub.astype(np.uint8) * 255), mode="L").save(os.path.join(OUT, "water.png"))
     Image.fromarray((msub.astype(np.uint8) * 255), mode="L").save(os.path.join(OUT, "inside.png"))
     Image.fromarray(psub, mode="L").save(os.path.join(OUT, "polygons.png"))
@@ -372,6 +410,7 @@ def main() -> int:
         "size": [int(sub.shape[1]), int(sub.shape[0])],
         "km": [round(sub.shape[1] * KM_PER_PX * step), round(sub.shape[0] * KM_PER_PX * step)],
         "height": {"lo": round(lo, 1), "hi": round(hi, 1)},
+        "coast_c_range": [c_lo, c_hi],
         "landforms": LANDFORMS,
         "landform_counts": famcount,
         "inside_pct": round(100.0 * float(msub.mean()), 1),

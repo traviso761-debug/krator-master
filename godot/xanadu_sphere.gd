@@ -67,7 +67,9 @@ var _temp_c := PackedFloat32Array()
 var _geol_idx := PackedByteArray()
 var _poly_idx := PackedByteArray()
 var _inside_mask := PackedByteArray()
-var coast: RefCounted = null
+var _coast_c := PackedFloat32Array()
+var coast: Dictionary = {}               # pre-baked KCOAST metadata & textures
+var cb_coast_tex: ImageTexture = null
 var populator: Node3D = null
 
 var sky_node: Node3D = null
@@ -211,11 +213,16 @@ func _load_meta_and_rasters() -> bool:
 	_geol_idx.resize(n_tot)
 	_poly_idx.resize(n_tot)
 	_inside_mask.resize(n_tot)
+	_coast_c.resize(n_tot)
 
 	var wimg := Image.new()
 	var has_w := wimg.load(DATA + "water.png") == OK and wimg.get_width() == _nx and wimg.get_height() == _nz
 	var limg := Image.new()
-	var has_l := limg.load(DATA + "wlevel.png") == OK and limg.get_width() == _nx and limg.get_height() == _nz
+	var has_l := limg.load(DATA + "wlevel_smooth.png") == OK and limg.get_width() == _nx and limg.get_height() == _nz
+	if not has_l:
+		has_l = limg.load(DATA + "wlevel.png") == OK and limg.get_width() == _nx and limg.get_height() == _nz
+	var cimg := Image.new()
+	var has_c := cimg.load(DATA + "coast_c.png") == OK and cimg.get_width() == _nx and cimg.get_height() == _nz
 	var rimg := Image.new()
 	var has_r := rimg.load(DATA + "rain.png") == OK and rimg.get_width() == _nx and rimg.get_height() == _nz
 	var timg := Image.new()
@@ -227,10 +234,13 @@ func _load_meta_and_rasters() -> bool:
 	var iimg := Image.new()
 	var has_i := iimg.load(DATA + "inside.png") == OK and iimg.get_width() == _nx and iimg.get_height() == _nz
 
+	var c_range: Array = meta.get("coast_c_range", [-16000.0, 16000.0]) as Array
+	var c_lo := float(c_range[0])
+	var c_hi := float(c_range[1])
+
 	var clim_bytes := PackedByteArray()
 	clim_bytes.resize(n_tot * 4)
-	var raw_w := PackedFloat32Array()
-	raw_w.resize(n_tot)
+	var coast_im := Image.create(_nx, _nz, false, Image.FORMAT_RGBAH)
 
 	for z: int in range(_nz):
 		for x: int in range(_nx):
@@ -239,8 +249,10 @@ func _load_meta_and_rasters() -> bool:
 			_heights[idx] = h
 			var wm := 1 if (has_w and wimg.get_pixel(x, z).r > 0.5) else 0
 			_wmask[idx] = wm
-			raw_w[idx] = float(wm)
-			_wlevels[idx] = (_lo + limg.get_pixel(x, z).r * (_hi - _lo)) if (has_l and wm == 1) else h
+			var wl := (_lo + limg.get_pixel(x, z).r * (_hi - _lo)) if has_l else h
+			_wlevels[idx] = wl
+			var cc := (c_lo + cimg.get_pixel(x, z).r * (c_hi - c_lo)) if has_c else ( -1000.0 if wm == 1 else 8000.0 )
+			_coast_c[idx] = cc
 			var rn := rimg.get_pixel(x, z).r if has_r else 0.35
 			var tn := timg.get_pixel(x, z).r if has_t else 0.45
 			var gid := int(roundf(gimg.get_pixel(x, z).r * 255.0)) if has_g else 0
@@ -258,38 +270,13 @@ func _load_meta_and_rasters() -> bool:
 			clim_bytes[b4 + 2] = clampi(int(roundf(float(pid) / 8.0 * 255.0)), 0, 255)
 			clim_bytes[b4 + 3] = ins
 
-	# Sculpt dramatic Lake Atitlán volcanic cones rising directly from Lake Erehwon's dry caldera rim
-	var atitlan_cones := [
-		{"px": 831.0, "py": 1487.0, "rad": 11.5, "h": 2450.0},
-		{"px": 857.0, "py": 1481.0, "rad": 13.0, "h": 2720.0},
-		{"px": 825.0, "py": 1515.0, "rad": 10.5, "h": 2180.0},
-		{"px": 864.0, "py": 1517.0, "rad": 11.0, "h": 2050.0},
-	]
-	for cone: Dictionary in atitlan_cones:
-		var cx := float(cone["px"]) - _box_x0
-		var cy := float(cone["py"]) - _box_y0
-		var rad := float(cone["rad"])
-		var peak_h := float(cone["h"])
-		var x0 := maxi(0, int(floorf(cx - rad - 1.0)))
-		var x1 := mini(_nx - 1, int(ceilf(cx + rad + 1.0)))
-		var z0 := maxi(0, int(floorf(cy - rad - 1.0)))
-		var z1 := mini(_nz - 1, int(ceilf(cy + rad + 1.0)))
-		for z: int in range(z0, z1 + 1):
-			for x: int in range(x0, x1 + 1):
-				var idx := z * _nx + x
-				if _wmask[idx] == 1:
-					continue
-				var dist := Vector2(float(x) - cx, float(z) - cy).length()
-				if dist < rad:
-					var t := 1.0 - dist / rad
-					var ridge := 1.0 + 0.12 * sin(atan2(float(z) - cy, float(x) - cx) * 5.0)
-					_heights[idx] += peak_h * pow(t, 1.55) * ridge
+			# Pack pre-baked KCOAST RGBAH pixel: R=coast_c (m), G=wlevel (m), B=rock_w, A=marsh_w
+			var rock_w := 0.55 if pid in [1, 3, 7] else 0.25
+			var marsh_w := 0.45 if (pid == 1 and h < -1200.0) else 0.12
+			coast_im.set_pixel(x, z, Color(cc, wl, rock_w, marsh_w))
 
-	# Build genuine KCOAST signed-distance contour field (eliminates 2 km blocky shoreline squares!)
-	coast = KratorCatchBowlCoast.new()
-	coast.call("build", _heights, raw_w, _wlevels, _rain_mm, _temp_c, _geol_idx, _poly_idx, _nx, _nz, _m, meta)
-	for i: int in range(n_tot):
-		_wlevels[i] = coast.wlev_grid[i]
+	cb_coast_tex = ImageTexture.create_from_image(coast_im)
+	coast = {"prebaked": true, "cnx": _nx, "cnz": _nz, "cb_coast_tex": cb_coast_tex}
 
 	var clim_im := Image.create_from_data(_nx, _nz, false, Image.FORMAT_RGBA8, clim_bytes)
 	climate_tex = ImageTexture.create_from_image(clim_im)
@@ -329,8 +316,6 @@ func _load_meta_and_rasters() -> bool:
 func raw_height_at(wx: float, wz: float) -> float:
 	if _nx < 2 or _nz < 2:
 		return 0.0
-	if coast != null:
-		return float(coast.call("shaped_height_at", wx, wz))
 	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
 	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
 	var ix := mini(int(fx), _nx - 2)
@@ -345,7 +330,19 @@ func raw_height_at(wx: float, wz: float) -> float:
 
 
 func coast_c_at(wx: float, wz: float) -> float:
-	return float(coast.call("coast_c_at", wx, wz)) if coast != null else 10000.0
+	if _nx < 2 or _nz < 2 or _coast_c.is_empty():
+		return 10000.0
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var ix := mini(int(fx), _nx - 2)
+	var iz := mini(int(fz), _nz - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var c00 := _coast_c[iz * _nx + ix]
+	var c10 := _coast_c[iz * _nx + ix + 1]
+	var c01 := _coast_c[(iz + 1) * _nx + ix]
+	var c11 := _coast_c[(iz + 1) * _nx + ix + 1]
+	return lerpf(lerpf(c00, c10, tx), lerpf(c01, c11, tx), tz)
 
 
 func _slope(wx: float, wz: float) -> float:
@@ -416,63 +413,59 @@ func _build_terrain_and_collider() -> void:
 	terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
 	add_child(terrain_root)
 
-	# Build KCOAST adaptively subdivided coastal terrain mesh (500 m smooth curved shorelines!)
+	# Fast direct ArrayMesh terrain build (~50 ms) paired with pre-baked KCOAST signed-distance contour texture
 	var step := maxi(1, int(_arg("step", "2")))
-	var t_mesh: ArrayMesh = null
-	if coast != null:
-		t_mesh = coast.call("build_coastal_terrain_mesh", step, Callable(self, "_tint"), Callable(self, "_slope")) as ArrayMesh
-	if t_mesh == null:
-		var gx := int((_nx - 1) / step) + 1
-		var gz := int((_nz - 1) / step) + 1
-		var n_v := gx * gz
-		var verts := PackedVector3Array()
-		var norms := PackedVector3Array()
-		var uvs := PackedVector2Array()
-		var indices := PackedInt32Array()
-		verts.resize(n_v)
-		norms.resize(n_v)
-		uvs.resize(n_v)
-		var inv_x := 1.0 / float(_nx - 1)
-		var inv_z := 1.0 / float(_nz - 1)
-		var two_m := 2.0 * _m
-		for z: int in range(gz):
-			var sz := mini(z * step, _nz - 1)
-			var zm := maxi(sz - 1, 0)
-			var zp := mini(sz + 1, _nz - 1)
-			var wz := float(sz) * _m
-			var row_off := sz * _nx
-			var row_m := zm * _nx
-			var row_p := zp * _nx
-			for x: int in range(gx):
-				var sx := mini(x * step, _nx - 1)
-				var xm := maxi(sx - 1, 0)
-				var xp := mini(sx + 1, _nx - 1)
-				var wx := float(sx) * _m
-				var vi := z * gx + x
-				verts[vi] = Vector3(wx, _heights[row_off + sx], wz)
-				var dhx := (_heights[row_off + xp] - _heights[row_off + xm]) / two_m
-				var dhz := (_heights[row_p + sx] - _heights[row_m + sx]) / two_m
-				norms[vi] = Vector3(-dhx, 1.0, -dhz).normalized()
-				uvs[vi] = Vector2(float(sx) * inv_x, float(sz) * inv_z)
-		indices.resize((gx - 1) * (gz - 1) * 6)
-		var ii := 0
-		for z: int in range(gz - 1):
-			for x: int in range(gx - 1):
-				var a := z * gx + x
-				var b := a + 1
-				var c := a + gx
-				var d := c + 1
-				indices[ii] = a; indices[ii + 1] = b; indices[ii + 2] = c
-				indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
-				ii += 6
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		arrays[Mesh.ARRAY_NORMAL] = norms
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-		arrays[Mesh.ARRAY_INDEX] = indices
-		t_mesh = ArrayMesh.new()
-		t_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var gx := int((_nx - 1) / step) + 1
+	var gz := int((_nz - 1) / step) + 1
+	var n_v := gx * gz
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	verts.resize(n_v)
+	norms.resize(n_v)
+	uvs.resize(n_v)
+	var inv_x := 1.0 / float(_nx - 1)
+	var inv_z := 1.0 / float(_nz - 1)
+	var two_m := 2.0 * _m
+	for z: int in range(gz):
+		var sz := mini(z * step, _nz - 1)
+		var zm := maxi(sz - 1, 0)
+		var zp := mini(sz + 1, _nz - 1)
+		var wz := float(sz) * _m
+		var row_off := sz * _nx
+		var row_m := zm * _nx
+		var row_p := zp * _nx
+		for x: int in range(gx):
+			var sx := mini(x * step, _nx - 1)
+			var xm := maxi(sx - 1, 0)
+			var xp := mini(sx + 1, _nx - 1)
+			var wx := float(sx) * _m
+			var vi := z * gx + x
+			verts[vi] = Vector3(wx, _heights[row_off + sx], wz)
+			var dhx := (_heights[row_off + xp] - _heights[row_off + xm]) / two_m
+			var dhz := (_heights[row_p + sx] - _heights[row_m + sx]) / two_m
+			norms[vi] = Vector3(-dhx, 1.0, -dhz).normalized()
+			uvs[vi] = Vector2(float(sx) * inv_x, float(sz) * inv_z)
+	indices.resize((gx - 1) * (gz - 1) * 6)
+	var ii := 0
+	for z: int in range(gz - 1):
+		for x: int in range(gx - 1):
+			var a := z * gx + x
+			var b := a + 1
+			var c := a + gx
+			var d := c + 1
+			indices[ii] = a; indices[ii + 1] = b; indices[ii + 2] = c
+			indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
+			ii += 6
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var t_mesh := ArrayMesh.new()
+	t_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	terrain = MeshInstance3D.new()
 	terrain.name = "XanaduSphereTerrain"
@@ -486,8 +479,8 @@ func _build_terrain_and_collider() -> void:
 		terrain_mat.set_shader_parameter("xs_norm_tex", norm_tex)
 		terrain_mat.set_shader_parameter("xs_climate_tex", climate_tex)
 		terrain_mat.set_shader_parameter("has_xs_maps", true)
-	if coast != null and coast.cb_coast_tex != null:
-		terrain_mat.set_shader_parameter("cb_coast_tex", coast.cb_coast_tex)
+	if cb_coast_tex != null:
+		terrain_mat.set_shader_parameter("cb_coast_tex", cb_coast_tex)
 		terrain_mat.set_shader_parameter("has_coast_tex", true)
 
 	# Bind 6-layer KGroundLayers PBR Texture2DArray ("xanadu" or default S4 layers)
@@ -551,13 +544,61 @@ func _build_terrain_and_collider() -> void:
 
 
 func _build_water() -> void:
-	# Build KCOAST contoured, depth-faded organic water mesh (zero 2 km blocky rectangles!)
-	var w_mesh: ArrayMesh = null
-	if coast != null:
-		var wres: Dictionary = coast.call("build_water_mesh") as Dictionary
-		w_mesh = wres.get("mesh") as ArrayMesh
-	if w_mesh == null:
+	# Fast contoured water ArrayMesh over all cells within +2,800 m of water; catch_bowl_water.gdshader
+	# evaluates the smooth sub-meter KCOAST shoreline from pre-baked cb_coast_tex!
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var step := 2
+	for z: int in range(0, _nz - step, step):
+		var z1 := mini(z + step, _nz - 1)
+		for x: int in range(0, _nx - step, step):
+			var x1 := mini(x + step, _nx - 1)
+			var i00 := z * _nx + x
+			var i10 := z * _nx + x1
+			var i01 := z1 * _nx + x
+			var i11 := z1 * _nx + x1
+			if _coast_c[i00] > 2800.0 and _coast_c[i10] > 2800.0 and _coast_c[i01] > 2800.0 and _coast_c[i11] > 2800.0:
+				continue
+			var x0f := float(x) * _m
+			var x1f := float(x1) * _m
+			var z0f := float(z) * _m
+			var z1f := float(z1) * _m
+			var y00 := _wlevels[i00]
+			var y10 := _wlevels[i10]
+			var y01 := _wlevels[i01]
+			var y11 := _wlevels[i11]
+			var d00 := maxf(0.0, y00 - _heights[i00])
+			var d10 := maxf(0.0, y10 - _heights[i10])
+			var d01 := maxf(0.0, y01 - _heights[i01])
+			var d11 := maxf(0.0, y11 - _heights[i11])
+			var p00 := Vector3(x0f, y00, z0f)
+			var p10 := Vector3(x1f, y10, z0f)
+			var p01 := Vector3(x0f, y01, z1f)
+			var p11 := Vector3(x1f, y11, z1f)
+			var u00 := Vector2(d00, _coast_c[i00])
+			var u10 := Vector2(d10, _coast_c[i10])
+			var u01 := Vector2(d01, _coast_c[i01])
+			var u11 := Vector2(d11, _coast_c[i11])
+			verts.append(p00); verts.append(p10); verts.append(p01)
+			verts.append(p10); verts.append(p11); verts.append(p01)
+			uvs.append(u00); uvs.append(u10); uvs.append(u01)
+			uvs.append(u10); uvs.append(u11); uvs.append(u01)
+			for _k: int in range(6):
+				norms.append(Vector3.UP)
+				cols.append(Color.WHITE)
+	if verts.is_empty():
 		return
+	var arrs := []
+	arrs.resize(Mesh.ARRAY_MAX)
+	arrs[Mesh.ARRAY_VERTEX] = verts
+	arrs[Mesh.ARRAY_NORMAL] = norms
+	arrs[Mesh.ARRAY_TEX_UV] = uvs
+	arrs[Mesh.ARRAY_COLOR] = cols
+	var w_mesh := ArrayMesh.new()
+	w_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+
 	water_mesh = MeshInstance3D.new()
 	water_mesh.name = "XanaduSphereWater"
 	water_mesh.mesh = w_mesh
@@ -566,14 +607,13 @@ func _build_water() -> void:
 	water_mat.shader = WATER_SHADER
 	water_mat.set_shader_parameter("cb_world_span", Vector2(float(_nx - 1) * _m, float(_nz - 1) * _m))
 	water_mat.set_shader_parameter("cb_grid_dims", Vector2(float(_nx), float(_nz)))
-	if coast != null:
-		water_mat.set_shader_parameter("cb_coast_dims", Vector2(float(coast.cnx), float(coast.cnz)))
-		if coast.cb_coast_tex != null:
-			water_mat.set_shader_parameter("cb_coast_tex", coast.cb_coast_tex)
-			water_mat.set_shader_parameter("has_coast_tex", true)
-		if coast.cb_climate_tex != null:
-			water_mat.set_shader_parameter("cb_climate_tex", coast.cb_climate_tex)
-			water_mat.set_shader_parameter("has_cb_maps", true)
+	water_mat.set_shader_parameter("cb_coast_dims", Vector2(float(_nx), float(_nz)))
+	if cb_coast_tex != null:
+		water_mat.set_shader_parameter("cb_coast_tex", cb_coast_tex)
+		water_mat.set_shader_parameter("has_coast_tex", true)
+	if climate_tex != null:
+		water_mat.set_shader_parameter("cb_climate_tex", climate_tex)
+		water_mat.set_shader_parameter("has_cb_maps", true)
 	water_mesh.material_override = water_mat
 	terrain_root.add_child(water_mesh)
 

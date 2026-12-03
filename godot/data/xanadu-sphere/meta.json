@@ -23,9 +23,13 @@
   898
  ],
  "height": {
-  "lo": -2600.0,
+  "lo": -2637.9,
   "hi": 24822.5
  },
+ "coast_c_range": [
+  -16000.0,
+  16000.0
+ ],
  "landforms": [
   "none",
   "mesa",
@@ -37,14 +41,14 @@
   "tor"
  ],
  "landform_counts": {
-  "none": 55082,
-  "mesa": 101347,
-  "pedestal": 54715,
-  "hoodoo": 10850,
-  "karst": 27949,
-  "evaporite": 90874,
-  "breccia": 47356,
-  "tor": 15478
+  "none": 55077,
+  "mesa": 101345,
+  "pedestal": 54720,
+  "hoodoo": 10851,
+  "karst": 27926,
+  "evaporite": 90880,
+  "breccia": 47353,
+  "tor": 15499
  },
  "inside_pct": 29.9,
  "origin_offset_m": [
@@ -359,7 +363,7 @@
    "poly_idx": 1,
    "x": -216000.0,
    "z": -96000.0,
-   "m": 71.2,
+   "m": 112.9,
    "scene": "res://xanadu_lake_town.tscn",
    "notes": "Canonical Xanadu Sphere landmark."
   },
