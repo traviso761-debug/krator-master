@@ -160,6 +160,9 @@ func step(dt: float, everyone: Array) -> void:
 		return
 	if st == KCombatBrain.State.APPROACH:
 		brain._set_state(KCombatBrain.State.IDLE, 0.0)        # (it was kept waiting for room: it thinks again)
+	if brain.stats != null and brain.stats.routed:
+		_flee(dt, everyone)                                   # (its blow done, it runs)
+		return
 	_think = maxf(0.0, _think - dt)
 	if marching:
 		var there := post as Vector3
@@ -328,6 +331,8 @@ func _pick_target(everyone: Array) -> KCombatAI:
 				continue
 		elif d > AGGRO_M or not notices(o, d):
 			continue
+		elif o.brain != null and o.brain.stats != null and o.brain.stats.routed and d > 1.6:
+			continue                          # (one that runs is let go once out of reach)
 		# (in a dust storm or fog it notices nobody past what it can see: KHazardSet.sight)
 		if brain != null and brain.stats != null and d > brain.stats.status.sight_m:
 			continue
@@ -411,7 +416,39 @@ func _pause() -> float:
 			p *= 0.65
 		KCombatBrain.Stance.GUARD:
 			p *= 1.4
+	if brain.stats != null:
+		p *= KCombatMorale.hesitation(brain.stats)          # (shaken, breaking: it hangs back between blows)
 	return p
+
+
+## routed: away from the nearest foe, striking at nothing, until none is within SAFE_M; then it stands again
+func _flee(dt: float, everyone: Array) -> void:
+	if target != null and target.brain != null:
+		(brain.director as KCombatDirector).release_slot(brain, target.brain)
+	target = null
+	_next = {}
+	spot = null
+	var near: KCombatAI = null
+	var nd := INF
+	for o_v: Variant in everyone:
+		var o := o_v as KCombatAI
+		if o == self or o.out or o.side == side or o.body == null:
+			continue
+		var d := _flat(pos(), o.pos())
+		if d < nd:
+			nd = d
+			near = o
+	if near == null or nd > KCombatMorale.SAFE_M:
+		body.call("stop")
+		KCombatMorale.recover(brain.stats)
+		return
+	_repath -= dt
+	if _repath <= 0.0 or (body.get("path") as Array).is_empty():
+		_repath = 0.5
+		var away := pos() - near.pos()
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+		_go(pos() + away * 8.0)
 
 
 ## turn the body toward a place; returns how far off it still faces, radians

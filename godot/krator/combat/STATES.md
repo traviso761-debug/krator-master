@@ -46,6 +46,14 @@ built yet unless the "Now" column says so.
 4. **Morale (nerve).** It falls on wounds, allies going down, being outnumbered, a Stalker rising out of the sand, or a
    taboo place. It rises from the leader being near, winning exchanges, and a rally. Low morale means more guarding,
    hesitation, then fleeing; NPC bands rout as a whole. It reads the leadership skill and the character's traits.
+   **Built 2026-12-03** (`krator/combat/kcombat_morale.gd`, `tests/morale_test.gd`): morale 0..100 settles at 55 plus its
+   own leadership, lifted by the side's leader within 12 m (its leadership ×0.3) and lowered 9 a foe it is outnumbered by
+   near at hand. Harm taken, a comrade falling near (22 for the leader, 10 else), a Stalker rising (15) and an unseen
+   blow (10) cost nerve; a landed blow and a foe falling give it. Shaken under 40 and breaking under 20 (status levels:
+   longer pauses between blows, blows astray, a looser guard); routed at 5: it runs from the nearest foe striking at
+   nothing until none is within 20 m, then stands at 25. Rally (leadership, 30 s) lifts every comrade within 12 m and
+   stands a runner again. A raid is a band: half of it down, or its average under 25, and it breaks as one; its runners
+   leave the field at 19 m (or, running 12 s, once none is within 7 m: the yard has walls). Machines and Stalkers are fearless. Not yet: taboo places, traits.
 5. **Heat (cybernetic).** Every cyber use (Overclock, Targeting, a cyber arm's strike) adds heat. Past a line there is
    a misfire or a self-EMP. This gives cyber builds a budget the way stamina does for flesh.
 
@@ -94,7 +102,7 @@ built yet unless the "Now" column says so.
 
 1. ~~Stamina and consciousness~~: built 2026-12-02 (`tests/states_test.gd`).
 2. ~~Wounds as records, with infection and scars~~: built 2026-12-02 (`tests/wounds_test.gd`).
-3. Morale, with leadership as its skill. NPC bands routing changes how raids end.
+3. ~~Morale, with leadership as its skill~~: built 2026-12-03 (`tests/morale_test.gd`).
 4. The sim's needs on the party. These come from code that already exists.
 5. Proficiency and technique mastery. This is where the bar's "higher skill opens new icons" grows.
 6. Cyber heat and dose tolerance, so the boons cost something.

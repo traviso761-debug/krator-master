@@ -53,6 +53,10 @@ const DEFS := {
 	"chilled": {"cap": 1.0, "decay": 0.02, "dmg": 0.5, "dmg_type": "cold", "limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "slow": 0.4, "poise": 0.6, "colour": Color(0.8, 0.9, 1.0)},
 	# an infected wound's fever (KCombatWounds sets its level as time passes; it does not drain by itself)
 	"fevered": {"cap": 1.0, "decay": 0.0, "slow": 0.25, "poise": 0.6, "roll_own": 0.12, "colour": Color(0.95, 0.55, 0.35)},
+	# nerve (KCombatMorale sets them from morale; they do not drain by themselves): blows go astray, the guard is looser
+	"shaken": {"cap": 1.0, "decay": 0.0, "roll_own": 0.06, "poise": 0.85, "colour": Color(0.85, 0.75, 0.45)},
+	"breaking": {"cap": 1.0, "decay": 0.0, "roll_own": 0.14, "poise": 0.7, "colour": Color(0.9, 0.55, 0.3)},
+	"routed": {"cap": 1.0, "decay": 0.0, "roll_own": 0.25, "colour": Color(0.95, 0.4, 0.3)},
 	# a blow to the head, a guard broken: the world swims a moment
 	"dazed": {"cap": 1.0, "decay": 0.35, "slow": 0.25, "roll_own": 0.2, "poise": 0.6, "colour": Color(0.95, 0.85, 0.5)},
 	# boons: what a gene shot or a cyber mod puts on (KCombatUses). `boon` marks them good; `heal` hp a second spread over

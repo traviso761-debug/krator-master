@@ -187,6 +187,11 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 			A.call(0.32, -0.3, 0.1, 0.0, TAU)
 			L.call([Vector2(-0.75, 0.8), Vector2(-0.3, 0.8)])
 			L.call([Vector2(0.3, 0.8), Vector2(0.75, 0.8)])
+		"rally":
+			# a banner on its pole, its fly forked
+			L.call([Vector2(-0.45, 0.9), Vector2(-0.45, -0.85)])
+			L.call([Vector2(-0.45, -0.8), Vector2(0.7, -0.8), Vector2(0.4, -0.5), Vector2(0.7, -0.2), Vector2(-0.45, -0.2)])
+			ci.draw_circle(P.call(-0.45, -0.88), 0.08 * r, col)
 		"hourglass":
 			# two cones point to point, sand in the lower
 			L.call([Vector2(-0.55, -0.8), Vector2(0.55, -0.8), Vector2(0.06, 0.0), Vector2(0.55, 0.8), Vector2(-0.55, 0.8), Vector2(-0.06, 0.0), Vector2(-0.55, -0.8)])

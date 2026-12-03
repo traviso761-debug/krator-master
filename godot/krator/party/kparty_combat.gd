@@ -290,6 +290,10 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.athletics = float(m.get("athletics")) if m.get("athletics") != null else float(sd.get("athletics", 50.0))
 	st.stealth = float(m.get("stealth")) if m.get("stealth") != null else float(sd.get("stealth", 50.0)) * skill
 	st.sneaking = m.get("sneaking") == true
+	st.leadership = float(sd.get("leadership", 35.0)) * skill
+	st.morale = float(m.get_meta("morale", 70.0))
+	st.limb_damaged.connect(func(_l: String, _hp: float, _mx: float, dmg: float): KCombatMorale.shift(st, -dmg * KCombatMorale.HURT_K))
+	var band := String(m.get_meta("band", "")) if m.has_meta("band") else _side_band(side)
 	var style := style_of(fig)
 	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
 	st.recalculate_derived(true)
@@ -300,7 +304,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
 	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
-	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
+	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "band": band}
 	fighters.append(f)
 	by_member[m] = f
 	by_brain[br] = f
@@ -813,6 +817,8 @@ func use_tool(m: Node3D, id: String) -> Dictionary:
 			r = _do_purge(f, row)
 		"sneak":
 			r = _do_sneak(f)
+		"rally":
+			r = _do_rally(f, q)
 	if bool(r.get("ok", false)):
 		if not _tool_ready.has(m):
 			_tool_ready[m] = {}
@@ -827,6 +833,30 @@ func _do_sneak(f: Dictionary) -> Dictionary:
 	m.set("sneaking", on)
 	(f["stats"] as KCombatStats).sneaking = on
 	return {"ok": true, "why": "%s %s" % [_who(f), "moves quietly" if on else "walks openly again"]}
+
+
+## leadership: every comrade within reach takes heart; one running stands again
+func _do_rally(f: Dictionary, q: float) -> Dictionary:
+	var st := f["stats"] as KCombatStats
+	if st.routed:
+		return {"ok": false, "why": "%s is running, not rallying" % _who(f)}
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	var lift := KCombatMorale.rally_lift(q)
+	var n := 0
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if o == f or String(o["side"]) != String(f["side"]) or (o["ai"] as KCombatAI).out or (o["stats"] as KCombatStats).fearless:
+			continue
+		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) > KCombatMorale.LEAD_M:
+			continue
+		var ost := o["stats"] as KCombatStats
+		KCombatMorale.shift(ost, lift)
+		if ost.routed and ost.morale > KCombatMorale.BREAKING * 0.75:
+			KCombatMorale.recover(ost, ost.morale)
+		n += 1
+	KCombatMorale.shift(st, lift * 0.5)
+	st.grant_combat_xp("leadership", 2.0 + float(n), 50.0)
+	return {"ok": true, "rallied": n, "why": ("%s rallies %d" % [_who(f), n]) if n > 0 else ("%s steadies alone" % _who(f))}
 
 
 ## how hidden a mine laid by one this stealthy is (KHazard tell.subtle): 0.55 at none, 0.95 at the top
@@ -850,6 +880,7 @@ func _unaware(atk: KCombatBrain, def: KCombatBrain) -> bool:
 	dai.aware[aai] = true
 	if unseen:
 		said.emit("%s strikes unseen" % _who(fa))
+		KCombatMorale.shift(fd["stats"] as KCombatStats, -10.0)       # (out of nowhere)
 	return unseen
 
 
@@ -1194,6 +1225,8 @@ func status_of(m: Node3D) -> Dictionary:
 		{"label": "Stamina", "cur": st.stamina, "max": st.max_stamina, "color": Color(0.55, 0.86, 0.36)},
 		{"label": "Pain", "cur": st.pain_felt(), "max": KCombatStats.KO_PAIN, "color": Color(0.86, 0.42, 0.62)},
 	]
+	if not st.fearless:
+		bars.append({"label": "Morale", "cur": st.morale, "max": 100.0, "color": Color(0.62, 0.52, 0.92)})
 	if st.shield_max > 0.0:
 		bars.append({"label": "Shield", "cur": st.shield, "max": st.shield_max, "color": Color(0.45, 0.80, 1.0)})
 	var effects: Array = []
@@ -1266,8 +1299,17 @@ func status_of(m: Node3D) -> Dictionary:
 		carried.append(bits)
 	if not carried.is_empty():
 		dets.append(["Arms", ", ".join(carried) + ("  ·  fired from the bar" if bool(f.get("manual_arms", false)) else "")])
-	dets.append(["Skills", "melee %d/%d · martial %d · dodge %d · ranged %d · perception %d" % [int(st.melee_attack), int(st.melee_defense), int(st.martial_arts),
-		int(st.dodge), int(st.ranged), int(st.perception)]])
+	dets.append(["Skills", "melee %d/%d · martial %d · dodge %d · ranged %d · perception %d · leadership %d" % [int(st.melee_attack), int(st.melee_defense), int(st.martial_arts),
+		int(st.dodge), int(st.ranged), int(st.perception), int(st.leadership)]])
+	if not st.fearless:
+		var ld := leader_of(String(f["side"]))
+		var lead := lead_on(f)
+		var odds := odds_on(f)
+		dets.append(["Morale", "%s · settles at %d%s%s" % [KCombatMorale.label(st), int(KCombatMorale.rest(st, lead, odds)),
+			(" · %s leads, near" % _who(ld)) if lead > 0.0 else ((" · %s leads" % _who(ld)) if not ld.is_empty() and ld != f else (" · leads the side" if ld == f else "")),
+			(" · outnumbered by %d near" % odds) if odds > 0 else ""]])
+	else:
+		dets.append(["Morale", "fearless (a machine)"])
 	dets.append(["Body", "toughness %d · strength %d · dexterity %d · athletics %d" % [int(st.toughness), int(st.strength), int(st.dexterity), int(st.athletics)]])
 	dets.append(["Stealth", "%d · sneaking, seen within %.1f m by day (%.0f m walking openly)" % [int(st.stealth),
 		KCombatAI.AGGRO_M * pow(1.0 - clampf(st.stealth / 100.0, 0.0, 0.95), 1.5), KCombatAI.AGGRO_M]])
@@ -1313,6 +1355,11 @@ func _effect_tip(e: String, d: Dictionary) -> String:
 		bits.append("its own clock runs %d%% fast" % int((float(d["time"]) - 1.0) * 100.0))
 	if float(d.get("roll_own", 0.0)) < 0.0:
 		bits.append("its blows land %d%% more often" % int(-float(d["roll_own"]) * 100.0))
+	var nerve := {"shaken": "Morale under 40: it hangs back between blows, and they go astray a little",
+		"breaking": "Morale under 20: it hesitates, its guard loose; it may run",
+		"routed": "Running from the fight: it strikes at nothing until clear of its foes (a Rally may stand it again)"}
+	if nerve.has(e):
+		return String(nerve[e])
 	return e.capitalize() + (": " + ", ".join(bits) if not bits.is_empty() else "")
 
 
@@ -1376,6 +1423,11 @@ func _step_ambushes(dt: float) -> void:
 			body.slaved = false
 			enlist_mech(body, String(a["side"]))
 			said.emit("A Stalker bursts from the ground")
+			for o_v: Variant in fighters:
+				var o: Dictionary = o_v
+				if String(o["side"]) != String(a["side"]) and not (o["ai"] as KCombatAI).out \
+						and ((o["member"] as Node3D).call("feet") as Vector3).distance_to(body.position) < 25.0:
+					KCombatMorale.shift(o["stats"] as KCombatStats, -15.0)
 			if audio != null:
 				audio.play_cue("energy_burst_boom", body.position)
 			if fx != null:
@@ -1407,6 +1459,7 @@ func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
 	by_brain[br] = f
 	m.pose_by = Callable(self, "_pose_mech")
 	st.status.is_machine = true
+	st.fearless = true                             # (a machine knows no fear)
 	if not bodies.has(m):
 		bodies.append(m)
 	if side == "foe" and not foes.has(m):
@@ -1506,8 +1559,11 @@ func discharge(m: Node3D) -> void:
 
 
 ## a foe stood in the world: a preset (PlayerAvatar's), made a member's node the party does not hold
-func add_foe(preset: Dictionary, at: Vector3, yaw: float = 0.0, skill: float = 0.7) -> Node3D:
+## `band`: the band it comes with (a raid's members share one: they break together); "" joins its side's
+func add_foe(preset: Dictionary, at: Vector3, yaw: float = 0.0, skill: float = 0.7, band: String = "") -> Node3D:
 	var m := Member.new()
+	if band != "":
+		m.set_meta("band", band)
 	party.add_child(m)
 	m.setup(preset, party.get("ground_y") as Callable)
 	m.place(at, yaw)
@@ -1793,6 +1849,7 @@ func step(dt: float) -> void:
 	for m_v: Variant in bodies:
 		(m_v as Node3D).call("step", dt)
 	_step_status(dt)
+	_step_morale(dt)
 	var heads: Array = []
 	for f_v: Variant in fighters:
 		heads.append((f_v as Dictionary)["ai"])
@@ -2258,6 +2315,10 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 
 func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 	exchanges += 1
+	if String(report.get("outcome", "")) == "hit":
+		var fa: Dictionary = by_brain.get(ex.get("attacker"), {})
+		if not fa.is_empty():
+			KCombatMorale.shift(fa["stats"] as KCombatStats, 1.5)       # (a blow landed heartens)
 	var f: Dictionary = by_brain.get(ex.get("defender"), {})
 	if f.is_empty() or (f["ai"] as KCombatAI).out:
 		return
@@ -2266,6 +2327,151 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 		if report.get("limb_report") is Dictionary:
 			limb = str((report["limb_report"] as Dictionary).get("limb", ""))
 		_down(f, by_brain.get(ex.get("attacker"), {}), limb)
+
+
+# ---------------------------------------------------------------------------
+# morale (krator/combat/kcombat_morale.gd)
+# ---------------------------------------------------------------------------
+
+var routs := true                    # NPC bands break as a whole and leave the field (a test may hold them)
+var _band_broken: Dictionary = {}    # band -> true once it has broken (fighters carry "band": a raid's, or their side's)
+var _band_gen: Dictionary = {}       # side -> the number of its present band, for one that comes without a band
+
+
+## the band one coming alone joins: its side's present band, or a new one if that has broken or has nobody standing
+func _side_band(side: String) -> String:
+	var key := "%s#%d" % [side, int(_band_gen.get(side, 0))]
+	var standing := fighters.any(func(o): return String(o.get("band", "")) == key and not (o["ai"] as KCombatAI).out)
+	if bool(_band_broken.get(key, false)) or (not standing and fighters.any(func(o): return String(o.get("band", "")) == key)):
+		_band_gen[side] = int(_band_gen.get(side, 0)) + 1
+		key = "%s#%d" % [side, int(_band_gen[side])]
+	return key
+const LEAVE_M := 19.0                # a routed NPC this far from every foe has left the field (under KCombatMorale.SAFE_M)
+const SLIP_S := 12.0                 # ... or running this long with no foe within SLIP_M
+const SLIP_M := 7.0
+const BAND_BREAK := 25.0             # an NPC band whose standing average falls under this breaks
+
+
+## the side's leader: its standing fighter with the most leadership ({} none)
+func leader_of(side: String) -> Dictionary:
+	var best := {}
+	var bl := -1.0
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if String(o["side"]) != side or (o["ai"] as KCombatAI).out or (o["stats"] as KCombatStats).fearless or (o["stats"] as KCombatStats).routed:
+			continue
+		if (o["stats"] as KCombatStats).leadership > bl:
+			bl = (o["stats"] as KCombatStats).leadership
+			best = o
+	return best
+
+
+## the leadership steadying `f`: its side's leader's, when that leader is within reach (itself not counted)
+func lead_on(f: Dictionary) -> float:
+	var ld := leader_of(String(f["side"]))
+	if ld.is_empty() or ld == f:
+		return 0.0
+	var d := ((ld["member"] as Node3D).call("feet") as Vector3).distance_to((f["member"] as Node3D).call("feet") as Vector3)
+	return (ld["stats"] as KCombatStats).leadership if d <= KCombatMorale.LEAD_M else 0.0
+
+
+## foes standing near `f` more than its own side standing near it (itself counted)
+func odds_on(f: Dictionary) -> int:
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	var mine := 0
+	var theirs := 0
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		var oai := o["ai"] as KCombatAI
+		if oai.out or (o["stats"] as KCombatStats).routed:
+			continue
+		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) > KCombatMorale.NEAR_M:
+			continue
+		if String(o["side"]) == String(f["side"]):
+			mine += 1
+		else:
+			theirs += 1
+	return theirs - mine
+
+
+## a fall is felt near it: its side loses heart (the more if it was their leader), the other side takes it
+func _felt_fall(f: Dictionary, by: Dictionary) -> void:
+	var was_leader := leader_of(String(f["side"])) == f
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if o == f or (o["ai"] as KCombatAI).out:
+			continue
+		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) > KCombatMorale.NEAR_M:
+			continue
+		var ost := o["stats"] as KCombatStats
+		if String(o["side"]) == String(f["side"]):
+			KCombatMorale.shift(ost, -(22.0 if was_leader else 10.0))
+		else:
+			KCombatMorale.shift(ost, 10.0 if o == by else 5.0)
+	if was_leader and not (f["stats"] as KCombatStats).fearless:
+		said.emit("%s, their leader, is down" % _who(f))
+
+
+func _step_morale(dt: float) -> void:
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var st := f["stats"] as KCombatStats
+		if (f["ai"] as KCombatAI).out or st.fearless:
+			continue
+		var lead := lead_on(f)
+		var was := st.routed
+		KCombatMorale.tick(st, dt, KCombatMorale.rest(st, lead, odds_on(f)), lead)
+		if st.routed and not was:
+			said.emit("%s breaks and runs" % _who(f))
+	if not routs:
+		return
+	# an NPC band breaks as a whole: its heart gone, or half of it down
+	var bands := {}
+	for f_v: Variant in fighters:
+		var o: Dictionary = f_v
+		if String(o["side"]) != "party" and not (o["stats"] as KCombatStats).fearless:
+			bands[String(o.get("band", ""))] = String(o["side"])
+	for s: String in bands:
+		var all := fighters.filter(func(o): return String(o.get("band", "")) == s and not (o["stats"] as KCombatStats).fearless)
+		var up := all.filter(func(o): return not (o["ai"] as KCombatAI).out)
+		if up.is_empty():
+			continue
+		var avg := 0.0
+		for o_v: Variant in up:
+			avg += (o_v["stats"] as KCombatStats).morale
+		avg /= float(up.size())
+		if not bool(_band_broken.get(s, false)) and (avg < BAND_BREAK or (all.size() >= 2 and (all.size() - up.size()) * 2 >= all.size())):
+			_band_broken[s] = true
+			for o_v: Variant in up:
+				var ost := o_v["stats"] as KCombatStats
+				ost.morale = minf(ost.morale, KCombatMorale.ROUTED)
+				ost.routed = true
+				KCombatMorale.sync(ost)
+			said.emit("The %s break and run" % ("raiders" if String(bands[s]) == "foe" else String(bands[s])))
+		# a routed NPC clear of every foe has left the field
+		if bool(_band_broken.get(s, false)):
+			for o_v: Variant in up:
+				var o: Dictionary = o_v
+				if not (o["stats"] as KCombatStats).routed:
+					(o["stats"] as KCombatStats).routed = true
+					KCombatMorale.sync(o["stats"])
+				o["routed_t"] = float(o.get("routed_t", 0.0)) + dt
+				# (clear of them all; or running a while with none close: it slips away, a wall at its back or not)
+				if _clear_of_foes(o, LEAVE_M) or (float(o["routed_t"]) > SLIP_S and _clear_of_foes(o, SLIP_M)):
+					said.emit("%s has fled the field" % _who(o))
+					discharge(o["member"])
+
+
+func _clear_of_foes(f: Dictionary, r: float) -> bool:
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out:
+			continue
+		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) < r:
+			return false
+	return true
 
 
 ## a fighter is out of it: it falls and lies, and what was aimed at it is called off
@@ -2280,6 +2486,7 @@ func _down(f: Dictionary, by: Dictionary, zone: String, how: String = "dead") ->
 			f["dead"] = true
 			said.emit("%s has died" % str(m.get("who")))
 		return
+	_felt_fall(f, by)                             # (before it is out: was it their leader?)
 	ai.out = true
 	f["ko"] = "unconscious" if how == "ko" else ""
 	f["ko_t"] = 0.0

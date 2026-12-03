@@ -42,6 +42,9 @@ func whole(st: KCombatStats) -> void:
 	st.pain = 0.0                 # (and no pain to pass out from: what is measured is the arms, not how long she stands)
 	st.stamina = st.max_stamina
 	st.poise = st.max_poise
+	if not st.fearless and not st.routed:
+		st.morale = maxf(st.morale, 70.0)      # (and steady: nerve is morale_test's)
+		KCombatMorale.sync(st)
 
 
 func flat(a: Vector3, b: Vector3) -> float:

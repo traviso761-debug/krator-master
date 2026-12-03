@@ -91,6 +91,10 @@ var perception := 15.0       # spotting what hides: traps, buried mines, weak fl
 var athletics := 50.0        # what it carries and how fast it goes (KInventory.athletic_carry, athletic_pace); 50 is plain
 var stealth := 15.0          # going unseen: how near a foe must be to notice it (KCombatAI.notices), unseen strikes, mines hidden
 var sneaking := false        # moving quietly (the Sneak use): slower, and its stealth counts in full
+var leadership := 15.0       # steadying the side: a leader near lifts its comrades' morale, and its Rally (KCombatMorale)
+var morale := 70.0           # nerve, 0..100 (KCombatMorale): shaken under 40, breaking under 20, routed at 5
+var routed := false          # running from the fight (KCombatAI flees) until clear of its foes
+var fearless := false        # no morale at all: machines, Stalkers
 
 var skill_xp: Dictionary = {
 	"melee_attack": 0.0,
@@ -105,6 +109,7 @@ var skill_xp: Dictionary = {
 	"mechanics": 0.0,
 	"athletics": 0.0,
 	"stealth": 0.0,
+	"leadership": 0.0,
 }
 
 # Poise / Posture & Focus bars
@@ -672,6 +677,7 @@ func get_skill(skill_name: String) -> float:
 		"mechanics": return mechanics
 		"athletics": return athletics
 		"stealth": return stealth
+		"leadership": return leadership
 	return 0.0
 
 
@@ -695,6 +701,7 @@ func set_skill(skill_name: String, val: float) -> void:
 		"mechanics": mechanics = v
 		"athletics": athletics = v
 		"stealth": stealth = v
+		"leadership": leadership = v
 
 
 func grant_combat_xp(skill_name: String, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:

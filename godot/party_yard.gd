@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -140,7 +140,7 @@ func _ready() -> void:
 ## fired by hand only
 static func make_test_wizard(m: Node3D) -> void:
 	var top := {}
-	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics", "athletics", "stealth"]:
+	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics", "athletics", "stealth", "leadership"]:
 		top[k] = 100.0
 	m.set_meta("combat_stats", top)
 	m.set("athletics", 100.0)
@@ -392,13 +392,18 @@ func _stock() -> void:
 
 
 ## raiders at the gate: `n` of the fell gangs, each sent at one of the party, from `z` south
+var _raids := 0
+var _demo_band: Array = []
+
+
 func raid(n: int = 3, z: float = YARD - 3.0, skill: float = 0.6) -> Array:
 	var out: Array = []
+	_raids += 1                                   # (each raid a band of its own: it breaks as one)
 	var mine: Array = party.get("members")
 	for i in range(n):
 		var k := (combat.get("foes") as Array).size()
 		var preset := PlayerAvatar.roll_random_preset(4100 + 37 * k, "fellgangs", "male", "raider_%d" % (k + 1))
-		var foe: Node3D = combat.call("add_foe", preset, Vector3((float(i) - float(n - 1) * 0.5) * 1.8, 0.0, z), PI, skill)
+		var foe: Node3D = combat.call("add_foe", preset, Vector3((float(i) - float(n - 1) * 0.5) * 1.8, 0.0, z), PI, skill, "raid%d" % _raids)
 		if foe == null:
 			continue
 		out.append(foe)
@@ -887,6 +892,27 @@ func _run_demo(dt: float) -> void:
 				(jf["stats"] as KCombatStats).stamina = 0.18 * (jf["stats"] as KCombatStats).max_stamina
 				party.call("select", kira)
 				_shot_at = _t + maxf(_blast_t, 1.5)
+		"morale":
+			# a raid of three; two struck down, the band breaks and runs; Kira, shaken, selected: the Morale bar and row,
+			# the Shaken pill, the bar's Rally
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				_demo_band = raid(3, 9.0, 0.5)
+				cam_dist = 9.0
+				cam_yaw = 0.5
+				cam_pitch = -0.42
+			if _step == 1 and _t > 1.3:
+				_step = 2
+				var kf: Dictionary = combat.call("ready_member", kira)
+				for i in 2:
+					var bf: Dictionary = combat.call("fighter", _demo_band[i])
+					if not bf.is_empty():
+						combat.call("_down", bf, kf, "chest")
+				var kst := kf["stats"] as KCombatStats
+				kst.morale = 28.0                      # (after the falls she felt: shaken still)
+				KCombatMorale.sync(kst)
+				party.call("select", kira)
+				_shot_at = _t + 1.2
 		"stealth":
 			# by dusk, Kira sneaking up behind a raider who stands with his back to her; selected: the status window's Sneaking
 			# and Stealth row, athletics in Body; the bar scrolled to its uses (Sneak among them)

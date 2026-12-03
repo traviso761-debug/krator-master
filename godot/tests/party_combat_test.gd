@@ -316,6 +316,7 @@ func _process(_dt: float) -> bool:
 				mst.limbs[z]["bleed_rate"] = 0.0
 				mst.limbs[z]["crippled"] = false
 			mst.blood_pool = mst.max_blood_pool
+			KCombatMorale.recover(mst, 70.0)         # (her nerve too)
 			ai_of(him).hold_at(Vector3(17.0, 0.0, -17.0))
 			var fresh: Array = yard.call("raid", 1, 12.0, 0.5)
 			var he: Node3D = fresh[0]
