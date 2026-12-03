@@ -14,8 +14,21 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   A coarse Godot sphere exists (section 2).
 - **Settled:** D1-D11, the owner's answers of 2026-12-03 (section 3, "Answers"). Start of 01 and 06 approved, once the
   scifi session's merge lands in `godot-unity` (the coordinator says when).
-- **In flight:** the map-edit session (`local_bf163a02`): the D8 pin sanity check, the stale copies fixed, and D11a's
-  Abora move queued as an edit (asked 2026-12-03).
+- **Done (map-edit session, 2026-12-03):** edit 46 (5.1e46), Mount Abora as the long isle's cone (summit 840,1498,
+  2,480 m, 3,000 m over the lake, 19.1 km north of Erehwon; the isle 88 → 111 cells; the Azure Dream untouched):
+  `d3818c91e` on `claude/abora-1203` (worktree `krator-abora-1203`), unpushed, test_smodel 433/0. It first repaired the
+  base: `3adc14964` puts back edit 44 and 5.1e45, which the godot-unity merge (d2fb77100) dropped. Integration takes
+  both. To re-cut: xanadu-lake-shore, xanadu-north-shore, xanadu-oidong-highrift, the Azure Dream's region. D8 checked:
+  Erehwon 841,1507.9 and White Gills 1015,1430 sane; 818,1554 is Tuatara (a lizardmen village), not the fort; the
+  docs' stale copies fixed. Report: shared notes `abora-d8-2026-12-03.md`.
+- **In flight:** the map-edit session's records edit 5.1e47 (asked 2026-12-03): a Grēṭ-Āil pin at its seat, the cove
+  head 845.075,1502.493 (the 11-23 re-run moved the isle about 8 km north, off every old copy); West Watch Fort
+  (818,1531, dry, on the slope, but 2.2 km outside the Sultanate's polygon and in no region, so no road) brought inside
+  the Sultanate and into a region so a road reaches it (the master's call: it is the Sultanate's fort on the march).
+- **Stale pins left in code and data** (from the report), each for its owner: `xan-tune.js` 101 (the great isle),
+  386 (Erehwon at 841,1517), 522 and `resources-settlements.json` (805,1516): 03 with the Sim master; the Beacon's and
+  the Flashing Eye's sight lines and `export_godot_lake_towns.js` (the isle): 02; `xanadu-north-shore/verify.py:47`:
+  01 with the re-cut; `gemini_trade_model.py:4757`: the map-edit session.
 - **Waiting on:** `claude/zealous-wiles-500c7d` (morale, stamina, stealth, wounds, party needs, the ability bar)
   merging into `godot-unity` (the scifi session, under way 2026-12-03; 06 plans on taking them). Sub-sessions branch
   after that lands: from `godot-unity`, or from `main` once Integration 2's `godot-unity` → `main` merge lands. The
