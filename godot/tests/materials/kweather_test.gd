@@ -42,8 +42,10 @@ func _initialize() -> void:
 	var plaster := W.amounts("plaster.limewash.red")
 	var glazed := W.amounts("roof.scale.gilt")
 	var furn := W.amounts(null, "furniture:wood")
-	ok(plaster.y > stone.y and stone.z > plaster.z and W.amounts("roof.scale.slate").z >= stone.z and W.amounts("wood.siding").w > stone.w,
-		"plaster streaks most, stone and roofs take the moss, timber bleaches on top")
+	# roofs shed their moss since Skywatch's look (51b50c657: roof [0.7, 0.35, 0.16, 0.35]; the owner kept it, 2026-12-02)
+	var roof := W.amounts("roof.scale.slate")
+	ok(plaster.y > stone.y and stone.z > plaster.z and roof.z > 0.0 and roof.z < stone.z and W.amounts("wood.siding").w > stone.w,
+		"plaster streaks most, stone takes the moss, roofs a little, timber bleaches on top")
 	ok(glazed.x <= 0.21 and glazed.y <= 0.21 and glazed.z == 0.0 and furn.y == 0.0 and furn.z == 0.0 and furn.w == 0.0, "negative: gilt barely changes, and no rain reaches furniture")
 
 	# 3. the shared noise: four channels, each with a spread, each one tiling
