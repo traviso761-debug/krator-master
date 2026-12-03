@@ -18,8 +18,21 @@ const GROUND_SHADER := preload("res://shaders/ehighlands_ground.gdshader")
 const KratorSky := preload("res://krator/sky.gd")
 const KratorEHighlandsNetworkScript := preload("res://krator/ehighlands_network.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const LoadScreen := preload("res://krator/load_screen.gd")
 
 const WALK_H := 1.8
+
+const LOAD_STEPS := [
+	["rasters", "Reading plateau height, climate & hydrology rasters", 0.4],
+	["sky", "Building sky, sun, moons & atmosphere", 0.2],
+	["terrain", "Building Eastern Highlands plateau mesh & collider", 0.6],
+	["water", "Building alpine lakes, salares & rivers", 0.2],
+	["network", "Placing highways, trails, 26 MR-0 megaliths, ley lines & caravans", 0.6],
+	["walker", "Spawning player avatar & host controls", 0.4],
+	["view", "First look over the Eastern Highlands", 0.1],
+]
+var loading: bool = false
+signal loaded()
 
 var meta := {}
 var sky_node: Node3D
@@ -76,54 +89,110 @@ var _shot_frames := 0
 var _init_frames := 0
 
 
-func _ready() -> void:
+func _init_meta() -> bool:
 	var f := FileAccess.open(DATA + "meta.json", FileAccess.READ)
 	if f == null:
 		push_error("ehighlands_world: missing " + DATA + "meta.json")
-		return
+		return false
 	var txt := f.get_as_text().lstrip("\ufeff")
 	f.close()
 	var parsed = JSON.parse_string(txt)
 	if not (parsed is Dictionary):
 		push_error("ehighlands_world: invalid meta.json")
-		return
+		return false
 	meta = parsed
 	_m = float(meta.get("m_per_sample", 2000.0))
 	_lo = float(meta["height"]["lo"])
 	_hi = float(meta["height"]["hi"])
 	minute = float(_arg("hour", "14.5")) * 60.0
+	return true
 
-	_load_rasters()
-	_build_sky()
-	_build_terrain()
-	_build_water()
-	_setup_camera(_arg("at", "overview"))
 
-	fx = KratorAtmosFx.new()
-	fx.name = "AtmosFx"
-	add_child(fx)
-	if _arg("nofog", "") != "":
-		fx.fog_scale = 0.0
-	elif _arg("weather", "clear") == "clear":
-		# Thin 0.72 atm high-plateau clear air lets the entire polygon & ley network read from orbit
-		fx.fog_scale = 0.22
-	fx.bind(env, sun, sky_node, self)
-	_apply_weather(_arg("weather", "clear"))
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	if _arg("shot-pois", _arg("shot_pois", "")) != "":
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
 
-	network = KratorEHighlandsNetworkScript.new()
-	network.name = "Network"
-	network.ley_visible = (_arg("ley", "0") == "1" or _arg("ley", "0") == "true")
-	add_child(network)
-	network.bind(self, cam, sky_node)
 
-	_walker_holder = Node3D.new()
-	_walker_holder.name = "Walker"
-	add_child(_walker_holder)
-	avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
-	_snap_walker()
+func _ready() -> void:
+	if not _init_meta():
+		return
+	if _wants_load_screen():
+		_load_staged()
+		return
+	for st: Array in LOAD_STEPS:
+		_load_step(str(st[0]))
 
-	_build_ui()
-	_setup_shot_pois(_arg("shot-pois", _arg("shot_pois", "")))
+
+func _load_staged() -> void:
+	loading = true
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = "Eastern Highlands"
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	for i: int in range(LOAD_STEPS.size()):
+		ls.begin(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t0: int = Time.get_ticks_msec()
+		_load_step(str((LOAD_STEPS[i] as Array)[0]))
+		ls.done(i, Time.get_ticks_msec() - t0)
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+
+
+func _load_step(step_id: String) -> void:
+	match step_id:
+		"rasters":
+			_load_rasters()
+		"sky":
+			_build_sky()
+		"terrain":
+			_build_terrain()
+		"water":
+			_build_water()
+		"network":
+			_setup_camera(_arg("at", "overview"))
+			fx = KratorAtmosFx.new()
+			fx.name = "AtmosFx"
+			add_child(fx)
+			if _arg("nofog", "") != "":
+				fx.fog_scale = 0.0
+			elif _arg("weather", "clear") == "clear":
+				# Thin 0.72 atm high-plateau clear air lets the entire polygon & ley network read from orbit
+				fx.fog_scale = 0.22
+			fx.bind(env, sun, sky_node, self)
+			_apply_weather(_arg("weather", "clear"))
+
+			network = KratorEHighlandsNetworkScript.new()
+			network.name = "Network"
+			network.ley_visible = (_arg("ley", "0") == "1" or _arg("ley", "0") == "true")
+			add_child(network)
+			network.bind(self, cam, sky_node)
+		"walker":
+			_walker_holder = Node3D.new()
+			_walker_holder.name = "Walker"
+			add_child(_walker_holder)
+			avatar_rig = PlayerAvatar.attach_to_walker(_walker_holder, 0.0, null)
+			_snap_walker()
+			_build_ui()
+		"view":
+			_setup_shot_pois(_arg("shot-pois", _arg("shot_pois", "")))
 
 
 func _arg(key: String, def: String) -> String:
@@ -143,6 +212,40 @@ func _px_x(px: float) -> float:
 func _px_z(py: float) -> float:
 	var bx: Array = meta.get("box_px", [0, 0, 0, 0])
 	return (py - float(bx[1])) * _m
+
+
+func _decode_norm_channel(im: Image, n_tot: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n_tot)
+	var fmt := im.get_format()
+	var data := im.get_data()
+	var stride := 0
+	var is_f32 := false
+	if fmt == Image.FORMAT_L8 or fmt == Image.FORMAT_R8:
+		stride = 1
+	elif fmt == Image.FORMAT_LA8 or fmt == Image.FORMAT_RG8:
+		stride = 2
+	elif fmt == Image.FORMAT_RGB8:
+		stride = 3
+	elif fmt == Image.FORMAT_RGBA8:
+		stride = 4
+	elif fmt == Image.FORMAT_RF:
+		is_f32 = true
+	if is_f32 and data.size() >= n_tot * 4:
+		for i in range(n_tot):
+			out[i] = data.decode_float(i * 4)
+		return out
+	if stride > 0 and data.size() >= n_tot * stride:
+		var inv255 := 1.0 / 255.0
+		for i in range(n_tot):
+			out[i] = float(data[i * stride]) * inv255
+		return out
+	var w := im.get_width()
+	var h := im.get_height()
+	for z in range(h):
+		for x in range(w):
+			out[z * w + x] = im.get_pixel(x, z).r
+	return out
 
 
 func _load_rasters() -> void:
@@ -171,33 +274,39 @@ func _load_rasters() -> void:
 	var iim := Image.new()
 	var has_i := iim.load(DATA + "inside.png") == OK and iim.get_width() == _nx and iim.get_height() == _nz
 
+	var h_norm := _decode_norm_channel(him, n_tot)
+	var w_norm := _decode_norm_channel(wim, n_tot) if has_w else PackedFloat32Array()
+	var l_norm := _decode_norm_channel(lim, n_tot) if has_l else PackedFloat32Array()
+	var r_norm := _decode_norm_channel(rim, n_tot) if has_r else PackedFloat32Array()
+	var t_norm := _decode_norm_channel(tim, n_tot) if has_t else PackedFloat32Array()
+	var i_norm := _decode_norm_channel(iim, n_tot) if has_i else PackedFloat32Array()
+
 	var hf_bytes := PackedByteArray()
 	hf_bytes.resize(n_tot * 4)
 	var clim_bytes := PackedByteArray()
 	clim_bytes.resize(n_tot * 4)
+	var span_h := _hi - _lo
 
-	for z in range(_nz):
-		for x in range(_nx):
-			var idx := z * _nx + x
-			var h := _lo + him.get_pixel(x, z).r * (_hi - _lo)
-			var wm := (1.0 if wim.get_pixel(x, z).r > 0.5 else 0.0) if has_w else 0.0
-			var wl := (_lo + lim.get_pixel(x, z).r * (_hi - _lo)) if (has_l and wm > 0.5) else h
-			var rm := (rim.get_pixel(x, z).r * 4000.0) if has_r else 420.0
-			var tc := (tim.get_pixel(x, z).r * 255.0 - 90.0) if has_t else 4.0
-			var ins := iim.get_pixel(x, z).r if has_i else 1.0
-			_heights[idx] = h
-			_wmask[idx] = wm
-			_wlevels[idx] = wl
-			_rain_mm[idx] = rm
-			_temp_c[idx] = tc
-			_inside[idx] = ins
+	for idx in range(n_tot):
+		var h := _lo + h_norm[idx] * span_h
+		var wm := (1.0 if w_norm[idx] > 0.5 else 0.0) if has_w else 0.0
+		var wl := (_lo + l_norm[idx] * span_h) if (has_l and wm > 0.5) else h
+		var rm := (r_norm[idx] * 4000.0) if has_r else 420.0
+		var tc := (t_norm[idx] * 255.0 - 90.0) if has_t else 4.0
+		var ins := i_norm[idx] if has_i else 1.0
+		_heights[idx] = h
+		_wmask[idx] = wm
+		_wlevels[idx] = wl
+		_rain_mm[idx] = rm
+		_temp_c[idx] = tc
+		_inside[idx] = ins
 
-			hf_bytes.encode_float(idx * 4, h)
-			var c4 := idx * 4
-			clim_bytes[c4] = clampi(int(roundf((rm / 4000.0) * 255.0)), 0, 255)
-			clim_bytes[c4 + 1] = clampi(int(roundf(tc + 90.0)), 0, 255)
-			clim_bytes[c4 + 2] = clampi(int(roundf(ins * 255.0)), 0, 255)
-			clim_bytes[c4 + 3] = clampi(int(roundf(wm * 255.0)), 0, 255)
+		hf_bytes.encode_float(idx * 4, h)
+		var c4 := idx * 4
+		clim_bytes[c4] = clampi(int(roundf((rm / 4000.0) * 255.0)), 0, 255)
+		clim_bytes[c4 + 1] = clampi(int(roundf(tc + 90.0)), 0, 255)
+		clim_bytes[c4 + 2] = clampi(int(roundf(ins * 255.0)), 0, 255)
+		clim_bytes[c4 + 3] = clampi(int(roundf(wm * 255.0)), 0, 255)
 
 	var him_f := Image.create_from_data(_nx, _nz, false, Image.FORMAT_RF, hf_bytes)
 	eh_height_tex = ImageTexture.create_from_image(him_f)
@@ -313,28 +422,69 @@ func _bind_layers(sh: ShaderMaterial) -> void:
 func _build_terrain() -> void:
 	if _nx < 2 or _nz < 2:
 		return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for z in range(_nz):
-		for x in range(_nx):
-			var wx := float(x) * _m
-			var wz := float(z) * _m
-			var h := _heights[z * _nx + x]
-			st.set_uv(Vector2(float(x) / float(_nx - 1), float(z) / float(_nz - 1)))
-			st.add_vertex(Vector3(wx, h, wz))
-	for z in range(_nz - 1):
-		for x in range(_nx - 1):
-			var a := z * _nx + x
+	var step := maxi(1, int(_arg("step", "2")))
+	var gx := int((_nx - 1) / step) + 1
+	var gz := int((_nz - 1) / step) + 1
+	if (_nx - 1) % step != 0:
+		gx += 1
+	if (_nz - 1) % step != 0:
+		gz += 1
+	var nv := gx * gz
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	verts.resize(nv)
+	norms.resize(nv)
+	uvs.resize(nv)
+
+	var inv_x := 1.0 / float(_nx - 1)
+	var inv_z := 1.0 / float(_nz - 1)
+	var two_m := 2.0 * _m
+	for z in range(gz):
+		var sz := mini(z * step, _nz - 1)
+		var zm := maxi(sz - 1, 0)
+		var zp := mini(sz + 1, _nz - 1)
+		var wz := float(sz) * _m
+		var row_off := sz * _nx
+		var row_m := zm * _nx
+		var row_p := zp * _nx
+		for x in range(gx):
+			var sx := mini(x * step, _nx - 1)
+			var xm := maxi(sx - 1, 0)
+			var xp := mini(sx + 1, _nx - 1)
+			var wx := float(sx) * _m
+			var vi := z * gx + x
+			verts[vi] = Vector3(wx, _heights[row_off + sx], wz)
+			var dhx := (_heights[row_off + xp] - _heights[row_off + xm]) / two_m
+			var dhz := (_heights[row_p + sx] - _heights[row_m + sx]) / two_m
+			norms[vi] = Vector3(-dhx, 1.0, -dhz).normalized()
+			uvs[vi] = Vector2(float(sx) * inv_x, float(sz) * inv_z)
+
+	var indices := PackedInt32Array()
+	indices.resize((gx - 1) * (gz - 1) * 6)
+	var ii := 0
+	for z in range(gz - 1):
+		for x in range(gx - 1):
+			var a := z * gx + x
 			var b := a + 1
-			var c := a + _nx
+			var c := a + gx
 			var d := c + 1
-			st.add_index(a); st.add_index(b); st.add_index(c)
-			st.add_index(b); st.add_index(d); st.add_index(c)
-	st.generate_normals()
+			indices[ii] = a; indices[ii + 1] = b; indices[ii + 2] = c
+			indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
+			ii += 6
+
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = indices
+	var t_mesh := ArrayMesh.new()
+	t_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 
 	terrain = MeshInstance3D.new()
 	terrain.name = "Terrain"
-	terrain.mesh = st.commit()
+	terrain.mesh = t_mesh
 	terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	terrain_mat = ShaderMaterial.new()
 	terrain_mat.shader = GROUND_SHADER
@@ -349,7 +499,7 @@ func _build_terrain() -> void:
 	terrain.material_override = terrain_mat
 	add_child(terrain)
 
-	# Volumetric HeightMapShape3D collider (zero ConcavePolygonShape3D!)
+	# Volumetric HeightMapShape3D collider (full resolution, zero ConcavePolygonShape3D!)
 	var hm := HeightMapShape3D.new()
 	hm.map_width = _nx
 	hm.map_depth = _nz
@@ -367,9 +517,11 @@ func _build_terrain() -> void:
 func _build_water() -> void:
 	if _nx < 2 or _nz < 2:
 		return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var v_cnt := 0
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	var w_quads := 0
 	for z in range(_nz - 1):
 		for x in range(_nx - 1):
 			var i0 := z * _nx + x
@@ -378,26 +530,52 @@ func _build_water() -> void:
 			var i3 := i2 + 1
 			if _wmask[i0] + _wmask[i1] + _wmask[i2] + _wmask[i3] < 3.5:
 				continue
-			var y0 := _wlevels[i0] + 0.6
-			var y1 := _wlevels[i1] + 0.6
-			var y2 := _wlevels[i2] + 0.6
-			var y3 := _wlevels[i3] + 0.6
+			w_quads += 1
+	if w_quads == 0:
+		return
+	verts.resize(w_quads * 4)
+	norms.resize(w_quads * 4)
+	uvs.resize(w_quads * 4)
+	indices.resize(w_quads * 6)
+	var qi := 0
+	for z in range(_nz - 1):
+		for x in range(_nx - 1):
+			var i0 := z * _nx + x
+			var i1 := i0 + 1
+			var i2 := i0 + _nx
+			var i3 := i2 + 1
+			if _wmask[i0] + _wmask[i1] + _wmask[i2] + _wmask[i3] < 3.5:
+				continue
 			var x0 := float(x) * _m
 			var z0 := float(z) * _m
 			var x1 := float(x + 1) * _m
 			var z1 := float(z + 1) * _m
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(0, 0)); st.add_vertex(Vector3(x0, y0, z0))
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(1, 0)); st.add_vertex(Vector3(x1, y1, z0))
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(0, 1)); st.add_vertex(Vector3(x0, y2, z1))
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(0, 1)); st.add_vertex(Vector3(x0, y2, z1))
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(1, 0)); st.add_vertex(Vector3(x1, y1, z0))
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(1, 1)); st.add_vertex(Vector3(x1, y3, z1))
-			v_cnt += 6
-	if v_cnt == 0:
-		return
+			var vi := qi * 4
+			var ii := qi * 6
+			verts[vi] = Vector3(x0, _wlevels[i0] + 0.6, z0)
+			verts[vi + 1] = Vector3(x1, _wlevels[i1] + 0.6, z0)
+			verts[vi + 2] = Vector3(x0, _wlevels[i2] + 0.6, z1)
+			verts[vi + 3] = Vector3(x1, _wlevels[i3] + 0.6, z1)
+			norms[vi] = Vector3.UP; norms[vi + 1] = Vector3.UP
+			norms[vi + 2] = Vector3.UP; norms[vi + 3] = Vector3.UP
+			uvs[vi] = Vector2(0.0, 0.0); uvs[vi + 1] = Vector2(1.0, 0.0)
+			uvs[vi + 2] = Vector2(0.0, 1.0); uvs[vi + 3] = Vector2(1.0, 1.0)
+			indices[ii] = vi; indices[ii + 1] = vi + 1; indices[ii + 2] = vi + 2
+			indices[ii + 3] = vi + 2; indices[ii + 4] = vi + 1; indices[ii + 5] = vi + 3
+			qi += 1
+
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = indices
+	var w_mesh := ArrayMesh.new()
+	w_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+
 	water = MeshInstance3D.new()
 	water.name = "Water"
-	water.mesh = st.commit()
+	water.mesh = w_mesh
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var wm := StandardMaterial3D.new()
 	wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

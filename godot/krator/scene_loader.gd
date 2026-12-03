@@ -42,19 +42,10 @@ func _load() -> void:
 	add_child(ls)
 	ls.setup([["files", "Reading %s's files: models, textures, scripts" % title, 1.0], ["build", "Building %s" % title, 3.0], ["first", "The first look", 0.15]])
 	ls.begin(0)
+	await tree.process_frame
+	await tree.process_frame
 	var t0 := Time.get_ticks_msec()
-	var packed: PackedScene = null
-	if ResourceLoader.load_threaded_request(path, "PackedScene", true) == OK:
-		var prog: Array = []
-		while true:
-			var st := ResourceLoader.load_threaded_get_status(path, prog)
-			if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				break
-			ls.progress(0, float(prog[0]) if not prog.is_empty() else 0.0)
-			await tree.process_frame
-		packed = ResourceLoader.load_threaded_get(path) as PackedScene
-	if packed == null:
-		packed = load(path) as PackedScene
+	var packed: PackedScene = ResourceLoader.load(path, "PackedScene") as PackedScene
 	ls.done(0, Time.get_ticks_msec() - t0)
 	if packed == null:
 		push_error("scene_loader: could not load " + path)
