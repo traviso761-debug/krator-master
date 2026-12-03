@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -12,10 +12,13 @@ extends Node3D
 ## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
 ## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
 ## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
-## The ability bar (bottom right, krator/party/ability_bar.gd) is the selected one's guards, strikes and arms as icons:
-## hover for the name, click to do it, right click an arm for its next load; a higher skill or a new arm adds icons. The
-## Test Wizard (the third portrait) has every power: every style's strikes, every arm, which fire only from the bar, and
-## icons to bring raiders, a Stalker, and to make the party whole. Space stops the clock anywhere.
+## The ability bar (bottom right, krator/party/ability_bar.gd) is the selected one's guards, strikes, arms and uses as
+## icons, shown before any fight too (pressing one joins her to it): hover for the name, click to do it, right click an
+## arm for its next load; a higher skill, a new arm or a supply carried adds icons (bandages: Tend; a medkit: Splint; a
+## repair kit: Repair; throwing knives, gene shots, a purgative; a cyber mod: Overclock, Targeting; anyone: a stone).
+## The sisters carry bandages, Kiri a medkit. The Test Wizard (the third portrait) has every power: every style's
+## strikes, every arm, which fire only from the bar, every supply and a cyber eye, and icons to bring raiders, a
+## Stalker, and to make the party whole. Space stops the clock anywhere.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
@@ -86,6 +89,15 @@ func _ready() -> void:
 		if wm != null:
 			make_test_wizard(wm)
 	_stock()
+	# the sisters' kit: bandages each, and Kiri a medkit (the bar's Tend and Splint)
+	KCombatUses.ensure_items()
+	for j: int in party.get("members").size():
+		var pm: Node3D = party.get("members")[j]
+		if pm.has_meta("all_moves") or pm.get("inv") == null:
+			continue
+		(pm.get("inv") as RefCounted).call("add", "bandage", 3)
+		if j == 1:
+			(pm.get("inv") as RefCounted).call("add", "medkit", 1)
 	hud = PartyHud.new()
 	hud.set("party", party)
 	add_child(hud)
@@ -124,7 +136,7 @@ func _ready() -> void:
 ## fired by hand only
 static func make_test_wizard(m: Node3D) -> void:
 	var top := {}
-	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged"]:
+	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics"]:
 		top[k] = 100.0
 	m.set_meta("combat_stats", top)
 	var powers: Array = []
@@ -133,6 +145,13 @@ static func make_test_wizard(m: Node3D) -> void:
 	m.set_meta("powers", powers)
 	m.set_meta("manual_arms", true)
 	m.set_meta("all_moves", true)
+	# every use: the supplies in its pack, a cyber mod in its body (KCombatUses)
+	m.set_meta("body_mods", ["cyber_eye"])
+	KCombatUses.ensure_items()
+	var inv: RefCounted = m.get("inv")
+	if inv != null:
+		for it: Array in [["bandage", 10], ["medkit", 3], ["repair_kit", 3], ["throwing_knife", 8], ["gene_regen", 5], ["gene_adrenal", 5], ["purgative", 5]]:
+			inv.call("add", String(it[0]), int(it[1]))
 
 
 ## the test wizard's own icons on the bar: raiders to try things on, a Stalker, the party made whole
@@ -810,6 +829,22 @@ func _run_demo(dt: float) -> void:
 						bar.call("use", ab_v, false)
 				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
 				_shot_at = _t + _blast_t
+		"uses":
+			# the test wizard before any fight: its bar shown all the same, scrolled to its uses (tend, splint, repair,
+			# throws, gene shots, cyber mods), and the status window's Crafts and Can rows once a tend joins it to the yard
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				cam_dist = 7.0
+				cam_yaw = 0.5
+				cam_pitch = -0.3
+			if _step == 1 and _t > 1.6:
+				_step = 2
+				var bar2: Node = hud.get("abilities")
+				(bar2.get("_scroll") as ScrollContainer).scroll_vertical = 100000
+				if OS.get_environment("KRATOR_USES_ENLIST") != "":
+					combat.call("ready_member", party.call("leader"))
+				_shot_at = _t + maxf(_blast_t, 0.8)
 		"reach":
 			# the arc caster, the grappling claw and the mine launcher on a raid: Kira's lightning jumps foe to foe, Kiri
 			# reels one in and lobs mines where the rest are running. --blast-t: the picture's second

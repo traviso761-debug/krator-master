@@ -4,8 +4,10 @@ extends RefCounted
 ## the strikes its style and skill have given it (a higher skill opens more: KCombatLinks' skill_min; a held weapon its
 ## style's), and what it carries (KCombatArms: guns, grenades, mines, the Ancients' artifacts). A host adds its own
 ## (a test's "bring raiders"). Each is a record:
-##   {id, kind: guard|move|arm|host, key, label, tip, glyph, tint, ammo, left}
-## and the fight does it: kparty_combat use_guard(m, key), use_move(m, key), fire_arm(m, key).
+##   {id, kind: guard|move|arm|use|host, key, label, tip, glyph, tint, ammo, left}
+## and the fight does it: kparty_combat use_guard(m, key), use_move(m, key), fire_arm(m, key), use_tool(m, key) (the uses:
+## tend, splint, repair, throw, gene shots, cyber mods: krator/combat/kcombat_uses.gd). One not yet in a fight shows what
+## it would have; pressing an icon enlists it.
 ##
 ##   var list := KCombatAbilities.of(combat, member)
 
@@ -27,6 +29,7 @@ const TINTS := {
 	"arcane": Color(0.70, 0.45, 1.0),
 	"arm": Color(0.85, 0.78, 0.45),
 	"host": Color(0.55, 0.85, 0.55),
+	"use": Color(0.45, 0.80, 0.70),
 }
 
 ## the glyph each kind of arm is drawn with
@@ -36,24 +39,27 @@ const ARM_GLYPHS := {"gun": "gun", "throw": "grenade", "beam": "beam", "deploy":
 
 static func of(combat: Node, m: Node3D) -> Array:
 	var out: Array = []
-	var f: Dictionary = combat.call("fighter", m) if combat != null and m != null else {}
-	if f.is_empty():
+	if combat == null or m == null:
 		return out
+	# (one not yet in a fight shows what it would have: the bar's icons enlist it when pressed)
+	var f: Dictionary = combat.call("fighter", m)
 	for g: Dictionary in GUARDS:
 		out.append({"id": "guard:" + String(g["key"]), "kind": "guard", "key": g["key"], "label": g["label"], "tip": g["tip"],
 			"glyph": g["glyph"], "tint": TINTS["guard"]})
 	# the strikes: its own style's at its skill, or every style's for one that has all
-	var ai := f["ai"] as KCombatAI
 	var seen := {}
 	var moves: Array = []
-	if bool(f.get("all_moves", false)):
+	if f.is_empty():
+		moves = combat.call("preview_moves", m)
+	elif bool(f.get("all_moves", false)):
+		var ai := f["ai"] as KCombatAI
 		for style: String in ALL_STYLES:
 			for l: Dictionary in ai.brain.links.links_for_style(style, 100.0):
 				if bool(l.get("grapple", false)) or bool(l.get("ranged", false)) or not ai._has_clip(l):
 					continue
 				moves.append(l)
 	else:
-		moves = ai.moves()
+		moves = (f["ai"] as KCombatAI).moves()
 	# (one entry per label: the cmu takes of a punch are one button)
 	moves = moves.duplicate()
 	moves.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.get("skill_min", 0.0)) < float(y.get("skill_min", 0.0)))
@@ -68,8 +74,15 @@ static func of(combat: Node, m: Node3D) -> Array:
 			"tip": "%s\n%s · %d damage · skill %d%s" % [String(l2.get("label", label)), String(l2.get("dmg_type", "")), int(float(l2.get("base_dmg", 18.0))),
 				int(float(l2.get("skill_min", 0.0))), "\nKnocks the legs out" if glyph == "sweep" else ""],
 			"glyph": glyph, "tint": TINTS["arcane"] if String(l2.get("style", "")) == "arcane" else (TINTS["fist"] if String(l2.get("dmg_type", "")) == "blunt" else TINTS["blade"])})
-	# what it carries
-	for w_v: Variant in (combat.get("armed") as Dictionary).get(m, []):
+	# what it carries (before a fight: the powers it will be armed with)
+	var carried: Array = (combat.get("armed") as Dictionary).get(m, [])
+	if f.is_empty():
+		carried = []
+		for pw: Variant in m.get_meta("powers", []):
+			var pa: Array = pw if pw is Array else [pw]
+			var prow: Dictionary = KCombatArms.ARMS.get(String(pa[0]), {})
+			carried.append({"id": String(pa[0]), "ammo": String(pa[1]) if pa.size() > 1 and String(pa[1]) != "" else String(prow.get("default", ""))})
+	for w_v: Variant in carried:
 		var w: Dictionary = w_v
 		var row: Dictionary = KCombatArms.ARMS.get(String(w["id"]), {})
 		if row.is_empty():
@@ -88,6 +101,14 @@ static func of(combat: Node, m: Node3D) -> Array:
 		out.append({"id": "arm:" + String(w["id"]), "kind": "arm", "key": w["id"], "label": String(row.get("label", w["id"])).capitalize(),
 			"tip": tip, "glyph": ARM_GLYPHS.get(kind, "gun"), "tint": tint, "ammo": String(w.get("ammo", "")),
 			"left": int(w.get("left", row.get("count", -1)))})
+	# what it can do by hand besides: tend, splint, repair, throw, a gene shot, a cyber mod (KCombatUses)
+	for u_v: Variant in KCombatUses.open_to(m, f.get("stats") as KCombatStats if not f.is_empty() else null):
+		var u: Dictionary = u_v
+		var urow: Dictionary = u["row"]
+		out.append({"id": "use:" + String(u["id"]), "kind": "use", "key": u["id"], "label": urow["label"],
+			"tip": "%s%s" % [String(urow["tip"]), ("
+skill: %s" % String(urow["skill"])) if urow.has("skill") else ""],
+			"glyph": urow["glyph"], "tint": TINTS["use"], "left": int(u["left"])})
 	return out
 
 

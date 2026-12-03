@@ -51,6 +51,15 @@ func _process(_dt: float) -> bool:
 	var kira: Node3D = ms[0]
 	var wiz: Node3D = ms[2]
 	ok("the third member is the Test Wizard", str(wiz.get("who")).contains("Wizard") and wiz.has_meta("all_moves"), str(wiz.get("who")))
+	# ---- before any fight: the bar shows what each would have, and enlists nobody
+	var pre: Array = KCombatAbilities.of(combat, kira)
+	var pre_ids := ids_of(pre)
+	var wpre := ids_of(KCombatAbilities.of(combat, wiz))
+	ok("before any fight the bar shows her guards, strikes and uses, and enlists nobody",
+		pre_ids.has("guard:block") and pre.filter(func(a): return a["kind"] == "move").size() >= 3 and pre_ids.has("use:tend") and pre_ids.has("use:throw_stone")
+		and not pre_ids.has("use:repair") and (combat.get("fighters") as Array).is_empty(), str(pre_ids))
+	ok("... and the wizard's every arm and every use, a cyber mod's too", wpre.has("arm:arc_caster") and wpre.has("use:repair") and wpre.has("use:overclock")
+		and wpre.has("use:gene_regen") and wpre.has("use:purge") and wpre.has("use:throw_knife"), str(wpre.filter(func(x): return String(x).begins_with("use:"))))
 	# ---- Kira: the guards, her style's strikes at her skill, nothing carried
 	combat.call("ready_member", kira)
 	var kl: Array = KCombatAbilities.of(combat, kira)
@@ -130,6 +139,52 @@ func _process(_dt: float) -> bool:
 		if int(swept["n"]) == 0 and ai._next.is_empty():
 			combat.call("use_move", wiz, "leg_sweep"))
 	ok("the Leg Sweep icon closes on a raider and sweeps", bool(r.get("ok", false)) and int(swept["n"]) >= 1, "%s; %d sweeps" % [str(r.get("why", "")), int(swept["n"])])
+	# ---- the uses: a stone thrown, wounds tended, a limb splinted, plate mended, a gene shot, a purge, a cyber mod
+	var wst := wf["stats"] as KCombatStats
+	fired.clear()
+	(raiders[0] as Node3D).position = (wiz.call("feet") as Vector3) + Vector3(0.0, 0.0, 8.0)
+	run(0.1)
+	var thr: Dictionary = combat.call("use_tool", wiz, "throw_stone")
+	run(1.0)
+	ok("a stone is thrown and comes down", bool(thr.get("ok", false)) and fired.has("throw_stone"), "%s; %s" % [str(thr.get("why", "")), str(fired)])
+	var knives0 := int((wiz.get("inv") as RefCounted).call("count", "throwing_knife"))
+	combat.call("use_tool", wiz, "throw_knife")
+	ok("a knife thrown is one fewer carried", int((wiz.get("inv") as RefCounted).call("count", "throwing_knife")) == knives0 - 1, "%d of %d" % [int((wiz.get("inv") as RefCounted).call("count", "throwing_knife")), knives0])
+	wst.limbs["left_arm"]["bleed_rate"] = 3.0
+	wst.limbs["left_arm"]["hp"] = 20.0
+	wst.blood_pool = 60.0
+	var band0 := int((wiz.get("inv") as RefCounted).call("count", "bandage"))
+	var tr: Dictionary = combat.call("use_tool", wiz, "tend")
+	ok("Tend binds the bleeding, gives back blood and the worst limb, and uses a bandage",
+		bool(tr.get("ok", false)) and float(wst.limbs["left_arm"]["bleed_rate"]) < 0.5 and float(wst.limbs["left_arm"]["hp"]) > 20.0 and wst.blood_pool > 60.0
+		and int((wiz.get("inv") as RefCounted).call("count", "bandage")) == band0 - 1, str(tr.get("why", "")))
+	var again: Dictionary = combat.call("use_tool", wiz, "tend")
+	ok("... and is not ready again at once", not bool(again.get("ok", false)) and String(again.get("why", "")).contains("again in"), str(again.get("why", "")))
+	wst.limbs["right_leg"]["crippled"] = true
+	var sp: Dictionary = combat.call("use_tool", wiz, "splint")
+	ok("Splint sets a crippled leg", bool(sp.get("ok", false)) and not bool(wst.limbs["right_leg"]["crippled"]), str(sp.get("why", "")))
+	var a0 := float(((wf["armor0"] as Dictionary)["chest"] as Dictionary)["armor_cut"])
+	wst.limbs["chest"]["armor_cut"] = 0.0
+	wst.status.apply("corroding", 0.5)
+	var rp: Dictionary = combat.call("use_tool", wiz, "repair")
+	ok("Repair brings plate back toward what it was and takes the acid off", bool(rp.get("ok", false)) and not wst.status.has("corroding")
+		and (a0 <= 0.0 or float(wst.limbs["chest"]["armor_cut"]) > 0.5 * a0), "%s; plate %.2f of %.2f" % [str(rp.get("why", "")), float(wst.limbs["chest"]["armor_cut"]), a0])
+	wst.limbs["head"]["hp"] = 30.0
+	combat.call("use_tool", wiz, "gene_regen")
+	run(3.0)
+	ok("a regeneration gene shot mends over time", wst.status.has("regenerating") and float(wst.limbs["head"]["hp"]) > 38.0, "head %.0f" % float(wst.limbs["head"]["hp"]))
+	combat.call("use_tool", wiz, "gene_adrenal")
+	ok("an adrenal shot makes it faster than its best", wst.status.speed_mult() > 1.1, "%.2f" % wst.status.speed_mult())
+	wst.status.apply("poisoned", 0.6)
+	var pg: Dictionary = combat.call("use_tool", wiz, "purge")
+	ok("a purgative takes the poison out", bool(pg.get("ok", false)) and not wst.status.has("poisoned"), str(pg.get("why", "")))
+	combat.call("use_tool", wiz, "overclock")
+	combat.call("use_tool", wiz, "targeting")
+	ok("its cyber eye overclocks and targets: its clock runs fast, its blows land more", wst.status.time_scale() > 1.1 and wst.status.roll_own() < -0.1,
+		"time %.2f, roll %.2f" % [wst.status.time_scale(), wst.status.roll_own()])
+	var kira_uses := ids_of(KCombatAbilities.of(combat, kira))
+	ok("Kira, with no cyber mod and no repair kit, has neither", not kira_uses.has("use:overclock") and not kira_uses.has("use:repair") and kira_uses.has("use:tend"), str(kira_uses))
+	wst.status.clear()
 	# block: the guarding stance, on and off
 	combat.call("use_guard", wiz, "block")
 	run(0.1)

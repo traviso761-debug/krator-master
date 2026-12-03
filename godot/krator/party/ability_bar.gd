@@ -1,7 +1,8 @@
 extends PanelContainer
 ## The ability bar: a rectangle of square icons, scrolling, one for each thing the selected fighter can do by the
 ## player's hand (krator/combat/kcombat_abilities.gd): its guards, the strikes its style and skill give it, what it
-## carries. Each icon is drawn here (no image files), its name and what it does in its tooltip; an arm being made
+## carries, what else it can do by hand (tend, splint, repair, throw, gene shots, cyber mods). Shown before any fight: an
+## icon pressed then enlists the member first. Each icon is drawn here (no image files), its name and what it does in its tooltip; an arm being made
 ## ready again is swept dark; a toggle that is on is ringed. Left click does it, right click takes an arm's next load.
 ## A host adds its own icons (`host_abilities`: {id, label, tip, glyph, tint, call}).
 ##
@@ -82,9 +83,14 @@ func _process(dt: float) -> void:
 		_rebuild_if_changed()
 	# what is being made ready, and what is on, every frame
 	var shield_up := false
+	var in_fight := combat != null and member != null and not (combat.call("fighter", member) as Dictionary).is_empty()
 	for c in _grid.get_children():
 		var ic := c as AbilityIcon
-		if ic == null or member == null:
+		if ic == null or member == null or not in_fight:
+			if ic != null and (ic.k < 1.0 or ic.on):
+				ic.k = 1.0
+				ic.on = false
+				ic.queue_redraw()
 			continue
 		var ab: Dictionary = ic.ab
 		var k := 1.0
@@ -101,6 +107,8 @@ func _process(dt: float) -> void:
 						on = shield_up
 			"guard":
 				on = String(ab["key"]) == "block" and bool(combat.call("guarding", member))
+			"use":
+				k = float(combat.call("tool_ready_k", member, ab["key"]))
 		if absf(k - ic.k) > 0.004 or on != ic.on:
 			ic.k = k
 			ic.on = on
@@ -112,30 +120,22 @@ func _rebuild_if_changed() -> void:
 		visible = false
 		return
 	visible = true
-	# (not enlisted until a fight, or until the player asks: a fight is not started by drawing the bar)
 	var list: Array = KCombatAbilities.of(combat, member)
-	var ready := not list.is_empty()
-	if not ready:
-		list.append({"id": "host:ready", "kind": "host", "label": "Ready to fight", "glyph": "block",
-			"tip": "Draw this one's guard and arms now, before any foe comes: its icons open", "tint": KCombatAbilities.TINTS["guard"],
-			"call": func() -> String:
-				combat.call("ready_member", member)
-				_sig = ""
-				return "%s is ready" % str(member.get("who"))})
+	var ready := not (combat.call("fighter", member) as Dictionary).is_empty()
 	for h_v: Variant in host_abilities:
 		var h: Dictionary = (h_v as Dictionary).duplicate()
 		h["kind"] = "host"
 		if not h.has("tint"):
 			h["tint"] = KCombatAbilities.TINTS["host"]
 		list.append(h)
-	var sig := ""
+	var sig := "fight;" if ready else ""
 	for ab_v: Variant in list:
 		var ab: Dictionary = ab_v
 		sig += "%s/%s/%s;" % [ab["id"], str(ab.get("ammo", "")), str(ab.get("left", ""))]
 	if sig == _sig:
 		return
 	_sig = sig
-	_title.text = ("%s  ·  %d" % [str(member.get("who")), list.size()]) if ready else "%s  ·  no fight yet" % str(member.get("who"))
+	_title.text = "%s  ·  %d%s" % [str(member.get("who")), list.size(), "" if ready else "  ·  not in a fight"]
 	var keep_scroll := _scroll.scroll_vertical
 	for c in _grid.get_children():
 		_grid.remove_child(c)
@@ -152,6 +152,9 @@ func use(ab: Dictionary, alt: bool) -> void:
 	if member == null or combat == null:
 		return
 	var res: Dictionary = {}
+	if String(ab["kind"]) != "host":
+		combat.call("ready_member", member)      # (pressed before a fight: it joins one, ready)
+		_sig = ""
 	match String(ab["kind"]):
 		"guard":
 			res = combat.call("use_guard", member, ab["key"])
@@ -165,6 +168,8 @@ func use(ab: Dictionary, alt: bool) -> void:
 			else:
 				res = combat.call("fire_arm", member, ab["key"])
 				_sig = ""
+		"use":
+			res = combat.call("use_tool", member, ab["key"])
 		"host":
 			var cb: Variant = ab.get("call")
 			if cb is Callable and (cb as Callable).is_valid():

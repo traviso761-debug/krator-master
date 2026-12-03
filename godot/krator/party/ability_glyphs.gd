@@ -179,6 +179,73 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 		"heal":
 			L.call([Vector2(-0.25, -0.75), Vector2(0.25, -0.75), Vector2(0.25, -0.25), Vector2(0.75, -0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.25),
 				Vector2(0.25, 0.75), Vector2(-0.25, 0.75), Vector2(-0.25, 0.25), Vector2(-0.75, 0.25), Vector2(-0.75, -0.25), Vector2(-0.25, -0.25), Vector2(-0.25, -0.75)])
+		"bandage":
+			# a roll of cloth, its tail wound out, a cross on it
+			A.call(-0.2, -0.05, 0.5, 0.0, TAU)
+			A.call(-0.2, -0.05, 0.2, 0.0, TAU)
+			L.call([Vector2(0.3, -0.05), Vector2(0.3, 0.55), Vector2(0.85, 0.75)])
+			L.call([Vector2(-0.2, -0.75), Vector2(-0.2, -0.6)])
+			L.call([Vector2(0.55, 0.15), Vector2(0.55, 0.45)])
+			L.call([Vector2(0.4, 0.3), Vector2(0.7, 0.3)])
+		"splint":
+			# a leg between two boards, bound twice
+			L.call([Vector2(-0.12, -0.85), Vector2(-0.12, 0.85)])
+			L.call([Vector2(0.12, -0.85), Vector2(0.12, 0.85)])
+			L.call([Vector2(-0.45, -0.75), Vector2(-0.45, 0.75)])
+			L.call([Vector2(0.45, -0.75), Vector2(0.45, 0.75)])
+			L.call([Vector2(-0.55, -0.35), Vector2(0.55, -0.35)])
+			L.call([Vector2(-0.55, 0.35), Vector2(0.55, 0.35)])
+		"wrench":
+			# an open-ended spanner across the tile
+			L.call([Vector2(-0.55, 0.55), Vector2(0.25, -0.25)])
+			L.call([Vector2(-0.7, 0.4), Vector2(-0.4, 0.7)])
+			A.call(0.42, -0.42, 0.32, PI * 0.95, PI * 2.55)
+			ci.draw_circle(P.call(-0.62, 0.62), 0.08 * r, col)
+		"stone":
+			# a rough stone thrown, its path behind it
+			L.call([Vector2(0.1, -0.15), Vector2(0.55, -0.35), Vector2(0.85, -0.05), Vector2(0.75, 0.35), Vector2(0.3, 0.45), Vector2(0.05, 0.15), Vector2(0.1, -0.15)])
+			L.call([Vector2(-0.85, 0.6), Vector2(-0.45, 0.25)])
+			L.call([Vector2(-0.8, 0.05), Vector2(-0.3, -0.05)])
+			L.call([Vector2(-0.6, 0.85), Vector2(-0.2, 0.55)])
+		"knife":
+			# a throwing knife, point up and right, a ring at the pommel
+			L.call([Vector2(-0.35, 0.35), Vector2(0.8, -0.8), Vector2(0.45, -0.25), Vector2(-0.2, 0.2)])
+			L.call([Vector2(-0.45, 0.05), Vector2(-0.05, 0.45)])
+			A.call(-0.6, 0.6, 0.18, 0.0, TAU)
+		"helix":
+			# a twist of two strands, the rungs between
+			var pa := PackedVector2Array()
+			var pb := PackedVector2Array()
+			for i in 13:
+				var y := -0.85 + 1.7 * float(i) / 12.0
+				pa.append(c + Vector2(sin(y * 3.6) * 0.5, y) * r)
+				pb.append(c + Vector2(-sin(y * 3.6) * 0.5, y) * r)
+				if i % 2 == 1:
+					L.call([Vector2(sin(y * 3.6) * 0.5, y), Vector2(-sin(y * 3.6) * 0.5, y)])
+			ci.draw_polyline(pa, col, w, true)
+			ci.draw_polyline(pb, col, w, true)
+		"flask":
+			# a flask, its neck, a level in it
+			L.call([Vector2(-0.18, -0.85), Vector2(0.18, -0.85)])
+			L.call([Vector2(-0.12, -0.85), Vector2(-0.12, -0.3), Vector2(-0.65, 0.65), Vector2(0.65, 0.65), Vector2(0.12, -0.3), Vector2(0.12, -0.85)])
+			L.call([Vector2(-0.42, 0.25), Vector2(0.42, 0.25)])
+		"chip":
+			# a chip, its legs
+			L.call([Vector2(-0.45, -0.45), Vector2(0.45, -0.45), Vector2(0.45, 0.45), Vector2(-0.45, 0.45), Vector2(-0.45, -0.45)])
+			L.call([Vector2(-0.18, -0.18), Vector2(0.18, -0.18), Vector2(0.18, 0.18), Vector2(-0.18, 0.18), Vector2(-0.18, -0.18)])
+			for t: float in [-0.25, 0.0, 0.25]:
+				L.call([Vector2(t, -0.45), Vector2(t, -0.8)])
+				L.call([Vector2(t, 0.45), Vector2(t, 0.8)])
+				L.call([Vector2(-0.45, t), Vector2(-0.8, t)])
+				L.call([Vector2(0.45, t), Vector2(0.8, t)])
+		"reticle":
+			# a sight: a ring, its ticks, a dot
+			A.call(0.0, 0.0, 0.55, 0.0, TAU)
+			L.call([Vector2(0.0, -0.9), Vector2(0.0, -0.3)])
+			L.call([Vector2(0.0, 0.3), Vector2(0.0, 0.9)])
+			L.call([Vector2(-0.9, 0.0), Vector2(-0.3, 0.0)])
+			L.call([Vector2(0.3, 0.0), Vector2(0.9, 0.0)])
+			ci.draw_circle(c, 0.08 * r, col)
 		_:
 			ci.draw_arc(c, 0.7 * r, 0.0, TAU, 28, col, w, true)
 			ci.draw_circle(c, 0.15 * r, col)

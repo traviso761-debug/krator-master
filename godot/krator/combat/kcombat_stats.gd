@@ -85,6 +85,8 @@ const SHIELDED := ["blunt", "cut", "pierce", "blast", "laser", "shock", "arcane"
 ## how much of a kind of armour a damage type meets: blast is overpressure (a third of the blunt plate stops it), a laser
 ## burns through half of what stops a point (pierce)
 const ARMOR_OF := {"blast": ["armor_blunt", 0.35], "laser": ["armor_pierce", 0.5]}
+var medicine := 15.0         # tending wounds, splinting (KCombatUses tend, splint)
+var mechanics := 15.0        # mending armour, prosthetics, machines (KCombatUses repair)
 var perception := 15.0       # spotting what hides: traps, buried mines, weak floors, a crust that rings hollow (KHazardSet.notice)
 
 var skill_xp: Dictionary = {
@@ -96,6 +98,8 @@ var skill_xp: Dictionary = {
 	"strength": 0.0,
 	"dexterity": 0.0,
 	"ranged": 0.0,
+	"medicine": 0.0,
+	"mechanics": 0.0,
 }
 
 # Poise / Posture & Focus bars
@@ -550,6 +554,8 @@ func get_skill(skill_name: String) -> float:
 		"dexterity": return dexterity
 		"ranged": return ranged
 		"perception": return perception
+		"medicine": return medicine
+		"mechanics": return mechanics
 	return 0.0
 
 
@@ -569,6 +575,8 @@ func set_skill(skill_name: String, val: float) -> void:
 		"dexterity": dexterity = v
 		"ranged": ranged = v
 		"perception": perception = v
+		"medicine": medicine = v
+		"mechanics": mechanics = v
 
 
 func grant_combat_xp(skill_name: String, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:

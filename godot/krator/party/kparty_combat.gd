@@ -284,6 +284,8 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.dexterity = float(sd.get("dexterity", 60.0)) * skill
 	st.perception = float(sd.get("perception", 55.0)) * skill
 	st.ranged = float(sd.get("ranged", 55.0)) * skill
+	st.medicine = float(sd.get("medicine", 25.0)) * skill
+	st.mechanics = float(sd.get("mechanics", 25.0)) * skill
 	var style := style_of(fig)
 	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
 	st.recalculate_derived(true)
@@ -311,6 +313,11 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	for pw: Variant in m.get_meta("powers", []):
 		var pa: Array = pw if pw is Array else [pw]
 		arm(m, String(pa[0]), String(pa[1]) if pa.size() > 1 else "")
+	# (its plate as it came to the fight: what a repair brings back)
+	var a0 := {}
+	for z: String in KCombatStats.LIMBS:
+		a0[z] = {"armor_cut": st.limbs[z]["armor_cut"], "armor_blunt": st.limbs[z]["armor_blunt"], "armor_pierce": st.limbs[z]["armor_pierce"]}
+	f["armor0"] = a0
 	return f
 
 
@@ -348,6 +355,7 @@ func arm(m: Node3D, id: String, ammo: String = "") -> void:
 
 
 func _step_arms(dt: float) -> void:
+	_step_thrown()
 	# grenades come down where they were thrown
 	for i in range(_grenades.size() - 1, -1, -1):
 		var g: Dictionary = _grenades[i]
@@ -741,6 +749,292 @@ func use_move(m: Node3D, attack: String) -> Dictionary:
 	return {"ok": true, "why": "%s: closing in" % label}
 
 
+# ---------------------------------------------------------------------------
+# uses: what a character does by hand besides its blows and arms (krator/combat/kcombat_uses.gd): tend, splint, repair,
+# throw, a gene shot, a cyber mod. Done by the ability bar; each enlists the member if it is not yet in a fight
+# ---------------------------------------------------------------------------
+
+var _tool_ready: Dictionary = {}    # member -> {use id: the clock when it can be done again}
+var _thrown: Array = []             # [{by, to, t, use, hit, zone}] stones and knives in the air
+var _preview: Dictionary = {}       # member -> {key, moves}: the strikes the bar shows before it is in a fight
+
+
+func tool_ready_k(m: Node3D, id: String) -> float:
+	var row: Dictionary = KCombatUses.USES.get(id, {})
+	var t := float((_tool_ready.get(m, {}) as Dictionary).get(id, -1e9))
+	return clampf(1.0 - (t - _clock) / maxf(float(row.get("cool", 1.0)), 0.01), 0.0, 1.0)
+
+
+## do a use by the bar. {ok, why}
+func use_tool(m: Node3D, id: String) -> Dictionary:
+	var row: Dictionary = KCombatUses.USES.get(id, {})
+	if row.is_empty() or m == null:
+		return {"ok": false, "why": ""}
+	var label := String(row["label"])
+	var f := ready_member(m)
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return {"ok": false, "why": "In no state to"}
+	var st := f["stats"] as KCombatStats
+	if not KCombatUses.open_to(m, st).any(func(u: Dictionary) -> bool: return String(u["id"]) == id):
+		return {"ok": false, "why": "%s: nothing to do it with" % label}
+	if director.tactical_paused:
+		_held_fires.append({"m": m, "tool": id})
+		return {"ok": true, "why": "%s: when the clock runs" % label}
+	var ready_t := float((_tool_ready.get(m, {}) as Dictionary).get(id, -1e9))
+	if _clock < ready_t:
+		return {"ok": false, "why": "%s again in %.1f s" % [label, ready_t - _clock]}
+	if st.status.cannot_act():
+		return {"ok": false, "why": "In no state to"}
+	# how well: its skill at it, 0.45 at none to 1.0 at the top
+	var skill := st.get_skill(String(row["skill"])) if row.has("skill") else 50.0
+	var q := 0.45 + clampf(skill, 0.0, 100.0) / 180.0
+	var r: Dictionary = {}
+	match String(row["do"]):
+		"tend":
+			r = _do_tend(f, row, q)
+		"splint":
+			r = _do_splint(f, row, q)
+		"repair":
+			r = _do_repair(f, row, q)
+		"throw":
+			r = _do_throw(f, id, row)
+		"dose":
+			r = _do_dose(f, row)
+		"purge":
+			r = _do_purge(f, row)
+	if bool(r.get("ok", false)):
+		if not _tool_ready.has(m):
+			_tool_ready[m] = {}
+		(_tool_ready[m] as Dictionary)[id] = _clock + float(row.get("cool", 1.0))
+	return r
+
+
+## the one on its side within reach (itself too) that needs it most; {} when nobody does
+func _near(f: Dictionary, reach: float, need: Callable) -> Dictionary:
+	var best := {}
+	var bn := 0.0
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if String(o["side"]) != String(f["side"]) or (o["ai"] as KCombatAI).out:
+			continue
+		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) > reach:
+			continue
+		var n := float(need.call(o))
+		if n > bn:
+			bn = n
+			best = o
+	return best
+
+
+func _who(f: Dictionary) -> String:
+	return str((f["member"] as Node3D).get("who"))
+
+
+func _face_to(f: Dictionary, o: Dictionary) -> void:
+	if o == f:
+		return
+	var a: Vector3 = (f["member"] as Node3D).call("feet")
+	var b: Vector3 = (o["member"] as Node3D).call("feet")
+	var yaw := atan2(b.x - a.x, b.z - a.z)
+	(f["member"] as Node3D).set("yaw", yaw)
+
+
+func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
+	var o := _near(f, float(row["reach"]), func(x: Dictionary) -> float: return KCombatUses.wound_need(x["stats"]))
+	if o.is_empty():
+		return {"ok": false, "why": "Nobody near needs tending"}
+	var used := KCombatUses.spend(f["member"], row["needs"]["item"])
+	if used == "medkit":
+		q = minf(1.0, q + 0.25)
+	var ts := o["stats"] as KCombatStats
+	var worst := ""
+	var wk := 2.0
+	for z: String in KCombatStats.LIMBS:
+		var l: Dictionary = ts.limbs[z]
+		if bool(l.get("severed", false)):
+			continue
+		l["bleed_rate"] = 0.0 if q >= 0.9 else float(l["bleed_rate"]) * (1.0 - q)
+		var k := float(l["hp"]) / maxf(float(l["max_hp"]), 1.0)
+		if k < wk:
+			wk = k
+			worst = z
+	if worst != "":
+		var wl: Dictionary = ts.limbs[worst]
+		wl["hp"] = minf(float(wl["max_hp"]), float(wl["hp"]) + float(wl["max_hp"]) * 0.25 * q)
+	ts.blood_pool = minf(ts.max_blood_pool, ts.blood_pool + 12.0 * q)
+	_face_to(f, o)
+	if fx != null:
+		fx.spark((o["member"] as Node3D).call("feet") + Vector3(0.0, 1.0, 0.0), Color(0.5, 1.0, 0.6))
+	return {"ok": true, "why": "%s tends %s (%s, %d%% well)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0)]}
+
+
+func _do_splint(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
+	var crippled := func(x: Dictionary) -> float:
+		var n := 0.0
+		for z: String in KCombatStats.LIMBS:
+			var l: Dictionary = (x["stats"] as KCombatStats).limbs[z]
+			if bool(l.get("crippled", false)) and not bool(l.get("severed", false)):
+				n += 1.0
+		return n
+	var o := _near(f, float(row["reach"]), crippled)
+	if o.is_empty():
+		return {"ok": false, "why": "No crippled limb near to splint"}
+	KCombatUses.spend(f["member"], row["needs"]["item"])
+	var ts := o["stats"] as KCombatStats
+	for z: String in KCombatStats.LIMBS:
+		var l: Dictionary = ts.limbs[z]
+		if bool(l.get("crippled", false)) and not bool(l.get("severed", false)):
+			l["crippled"] = false
+			l["hp"] = maxf(float(l["hp"]), float(l["max_hp"]) * (0.3 + 0.3 * q))
+			_face_to(f, o)
+			return {"ok": true, "why": "%s splints %s %s" % [_who(f), "their own" if o == f else _who(o) + "'s", z.replace("_", " ")]}
+	return {"ok": false, "why": ""}
+
+
+func _do_repair(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
+	var o := _near(f, float(row["reach"]), func(x: Dictionary) -> float: return KCombatUses.repair_need(x["stats"], x.get("armor0", {})))
+	if o.is_empty():
+		return {"ok": false, "why": "Nothing near wants mending"}
+	KCombatUses.spend(f["member"], row["needs"]["item"])
+	var ts := o["stats"] as KCombatStats
+	var a0: Dictionary = o.get("armor0", {})
+	for z: String in KCombatStats.LIMBS:
+		var l: Dictionary = ts.limbs[z]
+		var za: Dictionary = a0.get(z, {})
+		for key: String in ["armor_cut", "armor_blunt", "armor_pierce"]:
+			var lost := float(za.get(key, 0.0)) - float(l.get(key, 0.0))
+			if lost > 0.0:
+				l[key] = float(l[key]) + lost * q
+		if String(l.get("prosthetic_id", "")) != "" or ts.status.is_machine:
+			l["hp"] = minf(float(l["max_hp"]), float(l["hp"]) + float(l["max_hp"]) * 0.4 * q)
+			l["crippled"] = false
+	if ts.shield_max > 0.0:
+		ts.shield += (ts.shield_max - ts.shield) * q
+	ts.status.clear("emp")
+	ts.status.clear("corroding")
+	_face_to(f, o)
+	if fx != null:
+		fx.spark((o["member"] as Node3D).call("feet") + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.85, 0.4))
+	return {"ok": true, "why": "%s mends %s (%d%% well)" % [_who(f), "their own kit" if o == f else _who(o), int(q * 100.0)]}
+
+
+func _do_throw(f: Dictionary, id: String, row: Dictionary) -> Dictionary:
+	var tf := target_of(f)
+	if tf.is_empty():
+		return {"ok": false, "why": "No foe to throw at (H brings raiders)"}
+	var m := f["member"] as Node3D
+	var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.5, 0.0)
+	var b: Vector3 = ((tf["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
+	var dist := Vector2(a.x - b.x, a.z - b.z).length()
+	if dist > float(row["range"]):
+		return {"ok": false, "why": "Out of a throw: %.0f m, it reaches %.0f" % [dist, float(row["range"])]}
+	if row.has("spend"):
+		KCombatUses.spend(m, [row["spend"]])
+	var p := KCombatArms.hit_chance(f["stats"], tf["stats"], dist, float(row["range"]))
+	var hit := KCombatArms.roll(_who(f), _clock, 7) < p
+	var zone := String(KCombatArms.ZONES[int(KCombatArms.roll(_who(f), _clock, 8) * KCombatArms.ZONES.size()) % KCombatArms.ZONES.size()])
+	m.set("yaw", atan2(b.x - a.x, b.z - a.z))
+	if fx != null:
+		fx.lob(a, b if hit else b + (b - a).normalized() * 3.0, float(row["flight"]))
+	_thrown.append({"by": f, "to": tf, "t": _clock + float(row["flight"]), "use": id, "hit": hit, "zone": zone})
+	return {"ok": true, "why": "%s · %d%% to hit" % [String(row["label"]), int(p * 100.0)]}
+
+
+func _step_thrown() -> void:
+	for i in range(_thrown.size() - 1, -1, -1):
+		var t: Dictionary = _thrown[i]
+		if _clock < float(t["t"]):
+			continue
+		_thrown.remove_at(i)
+		var row: Dictionary = KCombatUses.USES[String(t["use"])]
+		var tf: Dictionary = t["to"]
+		var f: Dictionary = t["by"]
+		var dmg := 0.0
+		if bool(t["hit"]) and not (tf["ai"] as KCombatAI).out:
+			var ts := tf["stats"] as KCombatStats
+			var rep := ts.apply_limb_damage(String(t["zone"]), float(row["dmg"]), String(row["type"]), true)
+			dmg = float(rep.get("damage", 0.0))
+			ts.apply_block_poise(float(row.get("poise", 0.0)))
+			(tf["brain"] as KCombatBrain).enter_stagger("hit_body", 0.2)
+			if fx != null:
+				fx.spark(((tf["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0), Color(0.9, 0.85, 0.7))
+			if ts.is_incapacitated():
+				_down(tf, f, String(t["zone"]))
+		fired.emit(f["member"], tf["member"], String(t["use"]), bool(t["hit"]), dmg)
+
+
+func _do_dose(f: Dictionary, row: Dictionary) -> Dictionary:
+	var needs: Dictionary = row["needs"]
+	if needs.has("item"):
+		KCombatUses.spend(f["member"], needs["item"])
+	var st := f["stats"] as KCombatStats
+	var on := PackedStringArray()
+	for e: Variant in (row.get("status", {}) as Dictionary):
+		st.status.apply(String(e), float(row["status"][e]))
+		on.append(String(e))
+	if fx != null:
+		var col: Color = KCombatStatus.DEFS[on[0]]["colour"] if not on.is_empty() else Color.WHITE
+		fx.spark(((f["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.3, 0.0), col)
+	return {"ok": true, "why": "%s: %s" % [String(row["label"]), ", ".join(on)]}
+
+
+func _do_purge(f: Dictionary, row: Dictionary) -> Dictionary:
+	var st := f["stats"] as KCombatStats
+	var any := false
+	for e: Variant in row.get("clears", []):
+		if st.status.has(String(e)):
+			any = true
+		st.status.clear(String(e))
+	for e2: Variant in (row.get("cuts", {}) as Dictionary):
+		var lv := st.status.level(String(e2))
+		if lv > 0.0:
+			any = true
+			var nl := maxf(0.0, lv - float(row["cuts"][e2]))
+			if nl <= 0.0:
+				st.status.clear(String(e2))
+			else:
+				st.status.levels[String(e2)] = nl
+	if not any:
+		return {"ok": false, "why": "Nothing in the body to purge"}
+	KCombatUses.spend(f["member"], row["needs"]["item"])
+	return {"ok": true, "why": "%s: purged" % String(row["label"])}
+
+
+## the strikes the bar shows for one not yet in a fight: as enlist would give it (its style at its skill, or every style
+## for one with all_moves), from the clips its figure has
+func preview_moves(m: Node3D) -> Array:
+	var fig := m.get("fig") as KCharFigure
+	if fig == null:
+		return []
+	var style := style_of(fig)
+	var all := bool(m.get_meta("all_moves", false))
+	var key := "%s/%s/%d" % [style, str(all), fig.get_instance_id()]
+	var c: Dictionary = _preview.get(m, {})
+	if String(c.get("key", "")) == key:
+		return c["moves"]
+	var sd: Dictionary = m.get_meta("combat_stats") if m.has_meta("combat_stats") else (PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary).get("stats", {}) as Dictionary)
+	var sk := float(sd.get("martial_arts" if style == "martial_arts" else "melee_atk", 60.0))
+	Lab._install_combat_clips_on(fig)
+	var can := func(l: Dictionary) -> bool:
+		if bool(l.get("grapple", false)) or bool(l.get("ranged", false)):
+			return false
+		var want := String(l.get("clip", l.get("attack", "")))
+		var clip := KCombatLinks.resolve_clip(fig, want)
+		return fig.player != null and fig.player.has_animation(clip) and (clip == want or not (clip in ["idle", "combat_idle"]))
+	var out: Array = []
+	for s_name: Variant in (KCombatAbilities.ALL_STYLES if all else [style]):
+		for l: Dictionary in links.links_for_style(String(s_name), 100.0 if all else sk):
+			if can.call(l):
+				out.append(l)
+	if out.is_empty():
+		for l2: Dictionary in links.links_for_style("martial_arts", maxf(sk, 5.0)):
+			if can.call(l2):
+				out.append(l2)
+	_preview[m] = {"key": key, "moves": out}
+	return out
+
+
 ## a guard by the bar: "parry" and "dodge" timed against the blow coming, "block" the guarding stance on or off
 func use_guard(m: Node3D, kind: String) -> Dictionary:
 	var f: Dictionary = by_member.get(m, {})
@@ -853,6 +1147,11 @@ func status_of(m: Node3D) -> Dictionary:
 	dets.append(["Skills", "melee %d/%d · martial %d · dodge %d · ranged %d · perception %d" % [int(st.melee_attack), int(st.melee_defense), int(st.martial_arts),
 		int(st.dodge), int(st.ranged), int(st.perception)]])
 	dets.append(["Body", "toughness %d · strength %d · dexterity %d" % [int(st.toughness), int(st.strength), int(st.dexterity)]])
+	dets.append(["Crafts", "medicine %d · mechanics %d" % [int(st.medicine), int(st.mechanics)]])
+	var uses := KCombatUses.open_to(f["member"], st).map(func(u: Dictionary) -> String:
+		return String((u["row"] as Dictionary)["label"]) + ((" ×%d" % int(u["left"])) if int(u["left"]) > 0 else ""))
+	if not uses.is_empty():
+		dets.append(["Can", ", ".join(uses)])
 	var known_n := (known.get(String(f["side"]), {}) as Dictionary).size()
 	if known_n > 0:
 		dets.append(["Knows", "%d hazards round here (the party paths round them)" % known_n])
@@ -876,6 +1175,14 @@ func _effect_tip(e: String, d: Dictionary) -> String:
 		bits.append("no physical harm reaches it, nor its blows anyone")
 	if String(d.get("full", "")) == "paralysis":
 		bits.append("full: paralysed")
+	if float(d.get("heal", 0.0)) > 0.0:
+		bits.append("%.0f hp a second back to every limb, bleeding stopped" % float(d["heal"]))
+	if float(d.get("haste", 0.0)) > 0.0:
+		bits.append("%d%% faster" % int(float(d["haste"]) * 100.0))
+	if float(d.get("time", 1.0)) > 1.0:
+		bits.append("its own clock runs %d%% fast" % int((float(d["time"]) - 1.0) * 100.0))
+	if float(d.get("roll_own", 0.0)) < 0.0:
+		bits.append("its blows land %d%% more often" % int(-float(d["roll_own"]) * 100.0))
 	return e.capitalize() + (": " + ", ".join(bits) if not bits.is_empty() else "")
 
 
@@ -1342,7 +1649,8 @@ func step(dt: float) -> void:
 		var held := _held_fires.duplicate()
 		_held_fires.clear()
 		for h_v: Variant in held:
-			var r: Dictionary = fire_arm((h_v as Dictionary)["m"], String((h_v as Dictionary)["id"]))
+			var hd: Dictionary = h_v
+			var r: Dictionary = use_tool(hd["m"], String(hd["tool"])) if hd.has("tool") else fire_arm(hd["m"], String(hd["id"]))
 			if String(r.get("why", "")) != "" and not bool(r.get("ok", false)):
 				said.emit(String(r["why"]))
 	for m_v: Variant in bodies:

@@ -1,0 +1,99 @@
+# A character's states besides its hit points
+
+A survey of what a character can be, now and proposed, written 2026-12-02 for the owner's question "what
+skill-related and other character states can a character have besides HP". It sorts the states by how fast they
+change (seconds, hours, days, a life), says which exist, and proposes an order to build the rest. Nothing here is
+built yet unless the "Now" column says so.
+
+## What exists
+
+| State | Where | What it does |
+|---|---|---|
+| Limb hp, crippled, severed, prosthetic | `KCombatStats.limbs` (7 limbs) | a crippled leg slows, a severed one is gone; a prosthetic has its own hp |
+| Armour per limb (cut, blunt, pierce) | `KCombatStats.limbs[z].armor_*` | soaks each kind of harm; acid eats it; Repair (`KCombatUses`) brings it back |
+| Bleeding, blood pool | `limbs[z].bleed_rate`, `blood_pool` | wounds bleed, blood runs out; Tend slows it |
+| Poise | `poise`, `max_poise` | balance: blocks and hits spend it, empty means staggered |
+| Focus | `focus`, `max_focus` | spent by `spend_focus`; little spends it yet |
+| Shield | `shield`, `shield_max` | an artifact's: soaks first, comes back after a quiet spell |
+| Status effects | `KCombatStatus` | burning, freezing, poison, radiation (sick/mutate/lethal lines), taint, EMP, stasis, aging, the weather's heat and cold, and now the boons: regenerating, adrenal, overclocked, targeting |
+| Combat skills and XP | `melee_attack`, `melee_defense`, `martial_arts`, `dodge`, `toughness`, `strength`, `dexterity`, `ranged`, `perception`, `skill_xp` | a skill opens strikes (`skill_min`), XP from fights |
+| Crafts (new) | `medicine`, `mechanics` | how well Tend, Splint and Repair work |
+| Burden | `KInventory.burden()`, `speed()` | what is carried slows its walk |
+| Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js` | settlement citizens only: hunger, thirst, rest and the rest as meters; not on party members |
+| Stance | `KCombatBrain.Stance` | aggressive, balanced, guard |
+
+## Proposed, by how fast they change
+
+### Seconds: in a fight
+
+1. **Stamina (wind).** Not poise. Poise is balance; stamina is breath. Sprinting, swinging a heavy weapon, blocking,
+   climbing and hauling spend it. It comes back at rest, and slower when the character is hungry, carrying a lot, or
+   breathing smoke or thin air. With none left, strikes are slower and weaker and the character cannot sprint. This
+   gives encumbrance and heavy weapons a cost in a fight, not only on the road.
+2. **Consciousness: awake, dazed, unconscious, dying.** Today "down" is one flag. Proposed:
+   - a head blow or a big poise break **dazes**: the screen wobbles and the aim drifts;
+   - pain past a line or blood under a line makes them **pass out**;
+   - with blood under a lower line they are **dying**, a bleed-out timer runs, and an ally with medicine can **stabilise**
+     them (a Revive use on the bar).
+   This makes Tend and medicine matter in the middle of a fight, not only after it.
+3. **Pain (shock).** Each wound adds pain and it falls slowly. Pain costs focus and accuracy, and past a line
+   the character can pass out. Painkillers and adrenal shots hide it for a while, and it comes back after.
+4. **Morale (nerve).** It falls on wounds, allies going down, being outnumbered, a Stalker rising out of the sand, or a
+   taboo place. It rises from the leader being near, winning exchanges, and a rally. Low morale means more guarding,
+   hesitation, then fleeing; NPC bands rout as a whole. It reads the leadership skill and the character's traits.
+5. **Heat (cybernetic).** Every cyber use (Overclock, Targeting, a cyber arm's strike) adds heat. Past a line there is
+   a misfire or a self-EMP. This gives cyber builds a budget the way stamina does for flesh.
+
+### Hours: on the road
+
+6. **Needs from the sim, on the party.** Bridge the settlement sim's meters (hunger, thirst, rest, warmth) to party
+   members so the same rules apply to them as to citizens. Hungry or tired lowers stamina regeneration and focus;
+   starving caps happiness as it does in the sim. Food, drink and a camp fill them.
+7. **Wounds as records.** Each serious hit leaves a wound `{limb, kind: cut|puncture|fracture|burn, size, treated,
+   infected}`, not only lower hp. Tend treats one wound, Splint treats a fracture. An untreated wound can turn
+   **infected** (fever, then poisoning) over hours. Treated wounds heal over days into **scars**. The status window
+   lists them.
+8. **Intoxication and tolerance.** Gene shots, stimulants, drink and medicines each add a dose. Repeated use builds
+   **tolerance** (less effect) and **withdrawal** (a malus when it wears off). An overdose is a status of its own.
+9. **Mood and stress.** Short-term mood from the sim's happiness. Stress builds from near-death and from seeing comrades
+   fall, and is worked off by rest, drink and company. Past a line it turns into a lasting trait (next tier).
+
+### Days and a life
+
+10. **Skills that grow and fade.**
+    - **Proficiency per weapon kind** (spear, sword, rifle), not only one melee skill.
+    - **Mastery per technique**: each strike in `KCombatLinks` is learned, practised, then mastered. A mastered strike
+      costs less focus and opens its combos.
+    - Unused skills go **rusty** slowly.
+    - A higher-skilled party member can **teach** another in camp.
+11. **More crafts and field skills.** Survival or foraging, tracking, stealth, athletics or climbing (the Valley's
+    climbs), swimming, riding (the mounts), leadership (feeds morale), barter (the sim's trade), lore and tongues (the
+    Tongues of Krator: reading the signs), and engineering for building beyond Repair. Each opens bar icons the way
+    medicine opens Tend, and each gains XP by being used.
+12. **Traits and quirks**, gained or lost through play: brave, squeamish, night-eyed, iron stomach, scarred veteran,
+    claustrophobic in the Pile. Small multipliers on the states above. The sim already has traits that weight needs;
+    use the same records.
+13. **Body changes.**
+    - **Mutations**: radiation and taint already cross lines; at the mutate line, roll a mutation from a table (gills,
+      extra arms, which `core/charactermodels` mods can already draw).
+    - **Cyber and gene mods as installed records**, with a rejection or humanity cost.
+    - **Permanent injuries**: severed limbs exist; add a lost eye, a bad knee, chronic pain.
+    - **Age**: the aging effect exists; long life and slow regeneration follow from it.
+14. **Standing with others.**
+    - **Reputation per faction or polity** (the sim's polities).
+    - **Wanted and bounty** (the sim's crime and outlaws modules).
+    - **Bonds within the party**: Twin and Comrade are shown today; give them an affinity score that grows with shared
+      fights and falls with neglect, and feeds morale.
+
+## Suggested order
+
+1. Stamina and consciousness (dazed, unconscious, dying, with Revive on the bar). These change every fight and give
+   medicine its purpose.
+2. Wounds as records, with infection and scars. This makes Tend and Splint specific.
+3. Morale, with leadership as its skill. NPC bands routing changes how raids end.
+4. The sim's needs on the party. These come from code that already exists.
+5. Proficiency and technique mastery. This is where the bar's "higher skill opens new icons" grows.
+6. Cyber heat and dose tolerance, so the boons cost something.
+
+Each one gets a row in the status window (CONDITION or KIT & SKILLS) and, where it is something you can act on, an
+icon on the bar.
