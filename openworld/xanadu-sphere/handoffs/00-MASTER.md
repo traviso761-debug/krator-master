@@ -41,10 +41,10 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   386 (Erehwon at 841,1517), 522 and `resources-settlements.json` (805,1516): 03 with the Sim master; the Beacon's and
   the Flashing Eye's sight lines and `export_godot_lake_towns.js` (the isle): 02; `xanadu-north-shore/verify.py:47`:
   01 with the re-cut; `gemini_trade_model.py:4757`: the map-edit session.
-- **Waiting on:** `claude/zealous-wiles-500c7d` (morale, stamina, stealth, wounds, party needs, the ability bar)
-  merging into `godot-unity` (the scifi session, under way 2026-12-03; 06 plans on taking them). Sub-sessions branch
-  after that lands: from `godot-unity`, or from `main` once Integration 2's `godot-unity` → `main` merge lands. The
-  coordinator is reconciling local `godot-unity` (e5dc7fbb4) with `origin/godot-unity` (c51d0d3bd).
+- **Ready to start:** 01 and 06. The combat merge landed (`godot-unity` cdd953abb, 2026-12-03) and is merged into the
+  master's branch (a8c4131e3), so both cut from `claude/xanadu-sphere-master-599cdb` and see the State and the
+  answers. Their briefs are in `handoffs/briefs/01-brief.md` and `06-brief.md`. They wait only on the owner's "go"
+  in this session (a turn started by another session can't start them).
 - **Next three steps:** take the map-edit session's pin check and Abora edit back into 01's brief; start 01
   (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
   exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
