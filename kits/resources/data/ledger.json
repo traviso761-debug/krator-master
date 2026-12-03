@@ -360,7 +360,6 @@
    ],
    "exports": [
     "copper",
-    "silver",
     "sulfur",
     "zinc",
     "turquoise"
@@ -2327,7 +2326,6 @@
    ],
    "exports": [
     "iron",
-    "copper",
     "gold",
     "tin",
     "silver",
@@ -2372,50 +2370,51 @@
     "Fellgang gold camp (to be named)",
     "Ledge",
     "Nulab",
+    "Sunstep Bench",
     "Wildcat"
    ],
    "nodes": {
     "iron": {
-     "low": 1652,
-     "medium": 1486,
+     "low": 1649,
+     "medium": 1483,
      "high": 576,
-     "n": 3714,
-     "yield": 3464
+     "n": 3708,
+     "yield": 3459.5
     },
     "copper": {
-     "low": 1602,
-     "medium": 2574,
-     "high": 1002,
-     "n": 5178,
-     "yield": 5379
+     "low": 1598,
+     "medium": 2563,
+     "high": 999,
+     "n": 5160,
+     "yield": 5360
     },
     "gold": {
-     "low": 909,
-     "medium": 1034,
+     "low": 906,
+     "medium": 1033,
      "high": 439,
-     "n": 2382,
-     "yield": 2366.5
+     "n": 2378,
+     "yield": 2364
     },
     "tin": {
-     "low": 517,
+     "low": 515,
      "medium": 458,
      "high": 175,
-     "n": 1150,
-     "yield": 1066.5
+     "n": 1148,
+     "yield": 1065.5
     },
     "silver": {
-     "low": 881,
-     "medium": 968,
-     "high": 407,
-     "n": 2256,
-     "yield": 2222.5
+     "low": 880,
+     "medium": 966,
+     "high": 406,
+     "n": 2252,
+     "yield": 2218
     },
     "rare-earth": {
      "low": 494,
-     "medium": 711,
-     "high": 288,
-     "n": 1493,
-     "yield": 1534
+     "medium": 710,
+     "high": 287,
+     "n": 1491,
+     "yield": 1531
     },
     "coal": {
      "low": 0,
@@ -2425,11 +2424,11 @@
      "yield": 0
     },
     "sulfur": {
-     "low": 1819,
-     "medium": 1516,
-     "high": 571,
-     "n": 3906,
-     "yield": 3567.5
+     "low": 1803,
+     "medium": 1512,
+     "high": 570,
+     "n": 3885,
+     "yield": 3553.5
     },
     "saltpeter": {
      "low": 373,
@@ -2488,11 +2487,11 @@
      "yield": 128
     },
     "zinc": {
-     "low": 1595,
-     "medium": 2118,
-     "high": 783,
-     "n": 4496,
-     "yield": 4481.5
+     "low": 1592,
+     "medium": 2114,
+     "high": 782,
+     "n": 4488,
+     "yield": 4474
     },
     "emerald": {
      "low": 0,
@@ -2526,6 +2525,7 @@
     "silver",
     "rare-earth",
     "sulfur",
+    "marble",
     "zinc"
    ],
    "basics": {
@@ -2557,6 +2557,13 @@
       ]
      },
      {
+      "settlement": "Sunstep Bench",
+      "lack": [
+       "clay",
+       "salt"
+      ]
+     },
+     {
       "settlement": "Wildcat",
       "lack": [
        "salt"
@@ -2565,23 +2572,23 @@
     ]
    },
    "reach": {
-    "iron": 330,
-    "copper": 551,
-    "gold": 255,
-    "tin": 102,
-    "silver": 244,
-    "rare-earth": 110,
+    "iron": 410,
+    "copper": 676,
+    "gold": 306,
+    "tin": 115,
+    "silver": 300,
+    "rare-earth": 120,
     "coal": 0,
-    "sulfur": 486,
+    "sulfur": 613,
     "saltpeter": 0,
-    "oil": 22,
+    "oil": 23,
     "gypsum": 0,
     "halite": 0,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
-    "marble": 7,
-    "zinc": 448,
+    "marble": 19,
+    "zinc": 559,
     "emerald": 0,
     "turquoise": 0
    }
@@ -2742,8 +2749,7 @@
     "turquoise"
    ],
    "exports": [
-    "coal",
-    "oil"
+    "coal"
    ],
    "basics": {
     "ok": true,
@@ -4389,7 +4395,6 @@
     "gold",
     "tin",
     "silver",
-    "rare-earth",
     "nickel",
     "marble"
    ],
@@ -4973,7 +4978,8 @@
    "area_km2": 158592,
    "cells": 9912,
    "settlements": [
-    "Hall of Heroes"
+    "Hall of Heroes",
+    "Kraghoul"
    ],
    "nodes": {
     "iron": {
@@ -5125,24 +5131,24 @@
     "missing": []
    },
    "reach": {
-    "iron": 160,
-    "copper": 12,
-    "gold": 19,
-    "tin": 25,
-    "silver": 21,
-    "rare-earth": 9,
+    "iron": 335,
+    "copper": 43,
+    "gold": 62,
+    "tin": 97,
+    "silver": 66,
+    "rare-earth": 51,
     "coal": 7,
     "sulfur": 3,
     "saltpeter": 0,
     "oil": 2,
     "gypsum": 0,
-    "halite": 12,
+    "halite": 13,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
     "marble": 0,
     "zinc": 4,
-    "emerald": 2,
+    "emerald": 7,
     "turquoise": 0
    }
   },
@@ -5307,7 +5313,6 @@
    ],
    "exports": [
     "copper",
-    "silver",
     "sulfur",
     "marble",
     "zinc"
@@ -5345,9 +5350,12 @@
     "Gila",
     "Komodo",
     "Sauropolis",
+    "Spire-Ledge",
+    "Sun-Shelf",
     "The Tubes",
     "The south watch fort",
-    "Tuatara"
+    "Tuatara",
+    "Vent-Gallery"
    ],
    "nodes": {
     "iron": {
@@ -5358,18 +5366,18 @@
      "yield": 4150
     },
     "copper": {
-     "low": 1740,
-     "medium": 2408,
+     "low": 1739,
+     "medium": 2407,
      "high": 919,
-     "n": 5067,
-     "yield": 5116
+     "n": 5065,
+     "yield": 5114.5
     },
     "gold": {
      "low": 941,
-     "medium": 973,
+     "medium": 972,
      "high": 386,
-     "n": 2300,
-     "yield": 2215.5
+     "n": 2299,
+     "yield": 2214.5
     },
     "tin": {
      "low": 758,
@@ -5379,11 +5387,11 @@
      "yield": 1407
     },
     "silver": {
-     "low": 842,
+     "low": 841,
      "medium": 904,
      "high": 325,
-     "n": 2071,
-     "yield": 1975
+     "n": 2070,
+     "yield": 1974.5
     },
     "rare-earth": {
      "low": 707,
@@ -5414,11 +5422,11 @@
      "yield": 561.5
     },
     "oil": {
-     "low": 653,
-     "medium": 617,
+     "low": 652,
+     "medium": 615,
      "high": 250,
-     "n": 1520,
-     "yield": 1443.5
+     "n": 1517,
+     "yield": 1441
     },
     "gypsum": {
      "low": 10,
@@ -5456,18 +5464,18 @@
      "yield": 0
     },
     "marble": {
-     "low": 141,
+     "low": 140,
      "medium": 122,
      "high": 41,
-     "n": 304,
-     "yield": 274.5
+     "n": 303,
+     "yield": 274
     },
     "zinc": {
      "low": 1668,
      "medium": 2076,
-     "high": 846,
-     "n": 4590,
-     "yield": 4602
+     "high": 845,
+     "n": 4589,
+     "yield": 4600
     },
     "emerald": {
      "low": 0,
@@ -5487,8 +5495,7 @@
    "imports": [
     "coal",
     "nickel",
-    "emerald",
-    "turquoise"
+    "emerald"
    ],
    "exports": [
     "copper",
@@ -5518,6 +5525,18 @@
       ]
      },
      {
+      "settlement": "Spire-Ledge",
+      "lack": [
+       "salt"
+      ]
+     },
+     {
+      "settlement": "Sun-Shelf",
+      "lack": [
+       "salt"
+      ]
+     },
+     {
       "settlement": "The Tubes",
       "lack": [
        "salt"
@@ -5535,29 +5554,36 @@
       "lack": [
        "salt"
       ]
+     },
+     {
+      "settlement": "Vent-Gallery",
+      "lack": [
+       "clay",
+       "salt"
+      ]
      }
     ]
    },
    "reach": {
-    "iron": 388,
-    "copper": 419,
-    "gold": 210,
-    "tin": 196,
-    "silver": 165,
-    "rare-earth": 266,
+    "iron": 662,
+    "copper": 754,
+    "gold": 339,
+    "tin": 279,
+    "silver": 303,
+    "rare-earth": 379,
     "coal": 0,
-    "sulfur": 186,
-    "saltpeter": 2,
-    "oil": 186,
+    "sulfur": 368,
+    "saltpeter": 24,
+    "oil": 236,
     "gypsum": 10,
     "halite": 6,
     "potash": 9,
     "alkali": 5,
     "nickel": 0,
-    "marble": 25,
-    "zinc": 401,
+    "marble": 61,
+    "zinc": 709,
     "emerald": 0,
-    "turquoise": 0
+    "turquoise": 6
    }
   },
   "Lower Ria Dynasty": {
@@ -6709,7 +6735,6 @@
     "iron",
     "gold",
     "tin",
-    "silver",
     "rare-earth",
     "coal",
     "saltpeter",
@@ -7279,7 +7304,6 @@
    ],
    "exports": [
     "coal",
-    "oil",
     "marble"
    ],
    "basics": {
@@ -9990,46 +10014,46 @@
    ],
    "nodes": {
     "iron": {
-     "low": 2027,
-     "medium": 2160,
-     "high": 830,
-     "n": 5017,
-     "yield": 4833.5
+     "low": 2035,
+     "medium": 2161,
+     "high": 828,
+     "n": 5024,
+     "yield": 4834.5
     },
     "copper": {
-     "low": 1489,
-     "medium": 1614,
+     "low": 1493,
+     "medium": 1617,
      "high": 587,
-     "n": 3690,
-     "yield": 3532.5
+     "n": 3697,
+     "yield": 3537.5
     },
     "gold": {
-     "low": 822,
-     "medium": 833,
-     "high": 306,
-     "n": 1961,
-     "yield": 1856
+     "low": 821,
+     "medium": 837,
+     "high": 307,
+     "n": 1965,
+     "yield": 1861.5
     },
     "tin": {
-     "low": 843,
-     "medium": 782,
-     "high": 317,
-     "n": 1942,
-     "yield": 1837.5
+     "low": 847,
+     "medium": 790,
+     "high": 318,
+     "n": 1955,
+     "yield": 1849.5
     },
     "silver": {
-     "low": 771,
-     "medium": 740,
-     "high": 280,
-     "n": 1791,
-     "yield": 1685.5
+     "low": 775,
+     "medium": 746,
+     "high": 279,
+     "n": 1800,
+     "yield": 1691.5
     },
     "rare-earth": {
-     "low": 774,
-     "medium": 1294,
-     "high": 472,
-     "n": 2540,
-     "yield": 2625
+     "low": 776,
+     "medium": 1296,
+     "high": 473,
+     "n": 2545,
+     "yield": 2630
     },
     "coal": {
      "low": 3,
@@ -10046,18 +10070,18 @@
      "yield": 160
     },
     "saltpeter": {
-     "low": 445,
-     "medium": 488,
-     "high": 196,
-     "n": 1129,
-     "yield": 1102.5
+     "low": 440,
+     "medium": 482,
+     "high": 195,
+     "n": 1117,
+     "yield": 1092
     },
     "oil": {
-     "low": 393,
+     "low": 394,
      "medium": 386,
      "high": 132,
-     "n": 911,
-     "yield": 846.5
+     "n": 912,
+     "yield": 847
     },
     "gypsum": {
      "low": 2,
@@ -10067,11 +10091,11 @@
      "yield": 2
     },
     "halite": {
-     "low": 29,
-     "medium": 11,
+     "low": 26,
+     "medium": 10,
      "high": 9,
-     "n": 49,
-     "yield": 43.5
+     "n": 45,
+     "yield": 41
     },
     "potash": {
      "low": 1,
@@ -10096,10 +10120,10 @@
     },
     "marble": {
      "low": 67,
-     "medium": 43,
+     "medium": 42,
      "high": 20,
-     "n": 130,
-     "yield": 116.5
+     "n": 129,
+     "yield": 115.5
     },
     "zinc": {
      "low": 1352,
@@ -10110,17 +10134,17 @@
     },
     "emerald": {
      "low": 10,
-     "medium": 7,
-     "high": 6,
+     "medium": 6,
+     "high": 7,
      "n": 23,
-     "yield": 24
+     "yield": 25
     },
     "turquoise": {
-     "low": 67,
+     "low": 65,
      "medium": 61,
      "high": 17,
-     "n": 145,
-     "yield": 128.5
+     "n": 143,
+     "yield": 127.5
     }
    },
    "imports": [
@@ -12978,6 +13002,36 @@
    },
    "ok": true
   },
+  "Cleft-Town": {
+   "polity": null,
+   "px": 524,
+   "py": 1556,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 72,
+    "copper": 119,
+    "gold": 43,
+    "tin": 18,
+    "silver": 59,
+    "rare-earth": 18,
+    "sulfur": 99,
+    "saltpeter": 19,
+    "oil": 12,
+    "marble": 9,
+    "zinc": 105,
+    "turquoise": 8
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
+  },
   "Cline": {
    "polity": "Nomad Country",
    "px": 1225,
@@ -14308,6 +14362,36 @@
    },
    "ok": true
   },
+  "High-Eave": {
+   "polity": null,
+   "px": 568,
+   "py": 1572,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 60,
+    "copper": 99,
+    "gold": 41,
+    "tin": 18,
+    "silver": 40,
+    "rare-earth": 23,
+    "sulfur": 60,
+    "saltpeter": 14,
+    "oil": 13,
+    "marble": 11,
+    "zinc": 68,
+    "turquoise": 4
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
+  },
   "Hoar-Wind Camp": {
    "polity": "sasquatch tribes",
    "px": 788,
@@ -15385,6 +15469,32 @@
    },
    "ok": true
   },
+  "Kraghoul": {
+   "polity": "Kimr",
+   "px": 372,
+   "py": 1514,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 175,
+    "copper": 31,
+    "gold": 43,
+    "tin": 72,
+    "silver": 45,
+    "rare-earth": 42,
+    "halite": 1,
+    "emerald": 5
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": true
+   },
+   "ok": true
+  },
   "Krrmt": {
    "polity": "Frogmen",
    "px": 643,
@@ -15847,17 +15957,13 @@
    "pop": 2800,
    "reachKm": 20,
    "catchment": {
-    "iron": 179,
-    "copper": 27,
-    "gold": 33,
-    "tin": 61,
-    "silver": 33,
-    "rare-earth": 23,
-    "saltpeter": 10,
-    "halite": 8,
-    "zinc": 2,
-    "emerald": 2,
-    "turquoise": 2
+    "iron": 153,
+    "copper": 33,
+    "gold": 57,
+    "tin": 94,
+    "silver": 49,
+    "rare-earth": 45,
+    "emerald": 4
    },
    "basics": {
     "stone": true,
@@ -18120,6 +18226,36 @@
    },
    "ok": false
   },
+  "Spire-Ledge": {
+   "polity": "Lizardmen",
+   "px": 708,
+   "py": 1598,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 94,
+    "copper": 97,
+    "gold": 41,
+    "tin": 29,
+    "silver": 40,
+    "rare-earth": 48,
+    "sulfur": 22,
+    "saltpeter": 4,
+    "oil": 24,
+    "marble": 11,
+    "zinc": 96,
+    "turquoise": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
+  },
   "Spirladunon": {
    "polity": "Talovolci Chiefs",
    "px": 800,
@@ -18278,6 +18414,64 @@
     "marble": 12,
     "zinc": 105,
     "turquoise": 2
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
+  },
+  "Sun-Shelf": {
+   "polity": "Lizardmen",
+   "px": 674,
+   "py": 1602,
+   "type": "town",
+   "pop": 2800,
+   "reachKm": 20,
+   "catchment": {
+    "iron": 88,
+    "copper": 110,
+    "gold": 45,
+    "tin": 28,
+    "silver": 45,
+    "rare-earth": 34,
+    "sulfur": 64,
+    "saltpeter": 11,
+    "oil": 11,
+    "marble": 15,
+    "zinc": 108,
+    "turquoise": 4
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
+  },
+  "Sunstep Bench": {
+   "polity": "Fellgangs",
+   "px": 482,
+   "py": 1474,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 80,
+    "copper": 125,
+    "gold": 51,
+    "tin": 13,
+    "silver": 56,
+    "rare-earth": 10,
+    "sulfur": 127,
+    "oil": 1,
+    "marble": 12,
+    "zinc": 111
    },
    "basics": {
     "stone": true,
@@ -19155,7 +19349,7 @@
     "tin": 46,
     "silver": 37,
     "rare-earth": 64,
-    "oil": 46,
+    "oil": 45,
     "zinc": 98
    },
    "basics": {
@@ -19663,6 +19857,36 @@
     "salt": true
    },
    "ok": true
+  },
+  "Vent-Gallery": {
+   "polity": "Lizardmen",
+   "px": 612,
+   "py": 1584,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 92,
+    "copper": 128,
+    "gold": 43,
+    "tin": 26,
+    "silver": 53,
+    "rare-earth": 31,
+    "sulfur": 96,
+    "saltpeter": 7,
+    "oil": 16,
+    "marble": 10,
+    "zinc": 104,
+    "turquoise": 1
+   },
+   "basics": {
+    "stone": true,
+    "clay": false,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
   },
   "Verge": {
    "polity": null,
@@ -20218,25 +20442,25 @@
   }
  },
  "world": {
-  "iron": 197715,
-  "copper": 56361,
-  "gold": 38557,
-  "tin": 42508,
-  "silver": 36237,
-  "rare-earth": 26797,
+  "iron": 197716,
+  "copper": 56348,
+  "gold": 38556,
+  "tin": 42519,
+  "silver": 36241,
+  "rare-earth": 26800,
   "coal": 45792,
-  "sulfur": 31743,
-  "saltpeter": 60944,
-  "oil": 12809,
+  "sulfur": 31722,
+  "saltpeter": 60932,
+  "oil": 12807,
   "gypsum": 5600,
-  "halite": 25143,
+  "halite": 25139,
   "potash": 4499,
   "alkali": 278,
   "nickel": 7365,
-  "marble": 2574,
-  "zinc": 27904,
+  "marble": 2572,
+  "zinc": 27895,
   "emerald": 2196,
-  "turquoise": 4470
+  "turquoise": 4468
  },
  "audit": {
   "ok": false,
@@ -20257,13 +20481,17 @@
    "Fellgangs: Fellgang gold camp (to be named) lacks clay, salt within 30 km",
    "Fellgangs: Ledge lacks salt within 30 km",
    "Fellgangs: Nulab lacks salt within 30 km",
+   "Fellgangs: Sunstep Bench lacks clay, salt within 30 km",
    "Fellgangs: Wildcat lacks salt within 30 km",
    "Jimjam: Serai lacks stone within 30 km",
    "Lizardmen: Komodo lacks salt within 30 km",
    "Lizardmen: Sauropolis lacks salt within 30 km",
+   "Lizardmen: Spire-Ledge lacks salt within 30 km",
+   "Lizardmen: Sun-Shelf lacks salt within 30 km",
    "Lizardmen: The Tubes lacks salt within 30 km",
    "Lizardmen: The south watch fort lacks clay, salt within 30 km",
    "Lizardmen: Tuatara lacks salt within 30 km",
+   "Lizardmen: Vent-Gallery lacks clay, salt within 30 km",
    "Lower Ria Dynasty: Heartland lacks stone within 30 km",
    "Lower Ria Dynasty: Mā-Kōu (Iron Gates) lacks stone within 30 km",
    "Lower Ria Dynasty: Silkbranch lacks stone within 30 km",

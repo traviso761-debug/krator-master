@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scale model 5.1, edit 45 (2026-12-02): three Benchhold-sized lower/warmer benches on the
+"""Scale model 5.1, edit 46 (2026-12-02; written on godot-unity as edit 45, renumbered in its merge into main 2026-12-03: main's edit 45 is the Rim Post volcano): three Benchhold-sized lower/warmer benches on the
 tableland east of Wildcat and the South Rim, plus Kraghoul western raider pueblo and the
 five Warden Tribe cliff-bridging towns.
 
@@ -11,9 +11,9 @@ The owner, 2026-12-02 (openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md):
   - Register Kraghoul (372,1514), Sunstep Bench (482,1474), and the 5 Warden Tribe towns
     (Cleft-Town, High-Eave, Vent-Gallery, Sun-Shelf, Spire-Ledge) in 60-settlements.js.
 
-    python tools/scale-model/edit_545_south_rim_benches.py [--dry]
+    python tools/scale-model/edit_546_south_rim_benches.py [--dry]
 
-Refuses to run twice: D['edit_545'] and SETT_ADDED['5.1e45'].
+Refuses to run twice: D['edit_546'] and SETT_ADDED['5.1e45'].
 """
 import json
 import math
@@ -76,8 +76,8 @@ def koeppen(tw, tc, tm, pr):
 def main():
     dry = '--dry' in sys.argv
     D = P.load()
-    if D.get('edit_545'):
-        sys.exit('edit_545 has run already (D["edit_545"] = %s)' % D['edit_545'])
+    if D.get('edit_546'):
+        sys.exit('edit_546 has run already (D["edit_546"] = %s)' % D['edit_546'])
     fs = os.path.join(SRC, '60-settlements.js')
     txt = open(fs, encoding='utf-8', newline='').read()
     if ("'%s':" % KEY) in txt:
@@ -130,7 +130,7 @@ def main():
 
     moved = np.abs(En - E0) > 1.0
     rep = {
-        'edit': '5.1 edit 45: South Rim & East-Wildcat warm benches, Kraghoul & Warden Tribe (2026-12-02)',
+        'edit': '5.1 edit 46: South Rim & East-Wildcat warm benches, Kraghoul & Warden Tribe (2026-12-02)',
         'date': DATE,
         'key': KEY,
         'moved_cells': int(moved.sum()),
@@ -176,7 +176,7 @@ def main():
         rain_set=rain_set, after_reclimate=after_reclimate,
         paint_extra=[(verdure, (78.0, 114.0, 62.0))],
     )
-    D['edit_545'] = KEY
+    D['edit_546'] = KEY
     P.save(D)
 
     txt = txt[:i_s] + json.dumps(setts, ensure_ascii=False) + ';' + txt[j_s + 1:]
@@ -185,7 +185,7 @@ def main():
     txt = txt[:k_] + ("    '%s':%s,\n" % (KEY, json.dumps(added, ensure_ascii=False))) + txt[k_:]
     open(fs, 'w', encoding='utf-8', newline='\n').write(txt)
 
-    out_rep = os.path.join(HERE, 'edit_545_south_rim_benches.report.json')
+    out_rep = os.path.join(HERE, 'edit_546_south_rim_benches.report.json')
     json.dump(rep, open(out_rep, 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     print('saved')

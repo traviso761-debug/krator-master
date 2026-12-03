@@ -289,6 +289,126 @@
      "prop": {
       "L": "tungang_bait_tin_open"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap",
+      "R": "vth_spiced_xocolatl_gourd"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "arc_drum_roasted_alecap_skewer",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "arc_drum_roasted_alecap_skewer",
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "voth_eat_tamale_flatbread"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "etn_steamed_rice_bun",
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "farside_dried_wineweed_kelp_roll",
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "hayrant_millet_garlic_skewer",
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "farside_dried_wineweed_kelp_roll",
+      "R": "etn_tone_champagne_flute"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "etn_steamed_rice_bun"
+     }
+    },
+    "cflit_qbon": {
+     "prop": {
+      "L": "fb_smoked_pelagic_roe_skewer",
+      "R": "fb_nacre_shell_lime_broth_cup"
+     }
+    },
+    "shore_kin": {
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    },
+    "zeijani": {
+     "prop": {
+      "R": "Bite_ZeijaniAshrootFungiSkewer"
+     }
+    },
+    "islanders": {
+     "prop": {
+      "R": "Bite_IslanderPandanTaroParcel"
+     }
+    },
+    "hookfleet": {
+     "prop": {
+      "R": "Bite_HookfleetPickledKelpBiscuit"
+     }
+    },
+    "ring_sea_mariners": {
+     "prop": {
+      "R": "Bite_SailorSaltedSeaLionHardtack"
+     }
     }
    }
   },
@@ -401,6 +521,128 @@
      "prop": {
       "R": "kimr_melyn_horn_cup"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    },
+    "zeijani": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ZeijaniAlecapGlassGoblet"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_kava_cup_clap_toast",
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_IslanderCoconutKavaCup"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_HookfleetRanjrumTotMug"
+     }
+    },
+    "throne_kipuka": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ThroneSpicedRanjGourd"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_grog_jug_raucous_toast",
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_PirateStonewareGrogJug"
+     }
     }
    }
   },
@@ -450,6 +692,146 @@
     "dalabites": {
      "prop": {
       "R": "dalab_rattle_coffee_gourd"
+     }
+    },
+    "chichani": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_sip_cacao_xocolatl"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "eternian": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "battered_isle": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "hayrant": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "yusar": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "fb_nacre_shell_lime_broth_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "sk_fermented_palm_brine_gourd"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "zeijani": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ZeijaniAlecapGlassGoblet"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_kava_cup_clap_toast"
+     ],
+     "prop": {
+      "R": "Sip_IslanderCoconutKavaCup"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_HookfleetRanjrumTotMug"
+     }
+    },
+    "throne_kipuka": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ThroneSpicedRanjGourd"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_grog_jug_raucous_toast"
+     ],
+     "prop": {
+      "R": "Sip_PirateStonewareGrogJug"
      }
     }
    }
@@ -578,7 +960,27 @@
    "clips": [
     "sit_crosslegged",
     "sit_floor"
-   ]
+   ],
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "fb_cured_blubber_kelp_roll",
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    }
+   }
   },
   "HAUL": {
    "clips": [
@@ -645,6 +1047,41 @@
      "prop": {
       "L": "kimr_mimbres_killhole_offering_bowl"
      }
+    },
+    "chichani": {
+     "clips": [
+      "walk_carry",
+      "walk_sack"
+     ],
+     "prop": {
+      "L": "vth_tamale_maize_wrap"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "drum_sky_gate_hoist_pull",
+      "walk_carry"
+     ]
+    },
+    "arcology_torus": {
+     "clips": [
+      "walk_carry",
+      "walk_sack"
+     ],
+     "prop": {
+      "R": "arc_torus_cider_flask"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "drum_sky_gate_hoist_pull",
+      "walk_carry"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "slave_chaingang_trudge_haul"
+     ]
     }
    }
   },
@@ -653,7 +1090,21 @@
     "pick_up",
     "ual_carry",
     "pick_up_side"
-   ]
+   ],
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_load_pneumatic_capsule",
+      "ual_carry"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_pull_tsunami_hoist_lever",
+      "ual_carry"
+     ]
+    }
+   }
   },
   "UNLOAD": {
    "alias": "LOAD"
@@ -688,6 +1139,16 @@
       "well_draw_water"
      ],
      "prop": null
+    }
+   },
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_carry"
+     ],
+     "prop": {
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
     }
    }
   },
@@ -779,7 +1240,32 @@
     "pick_fruit",
     "collect",
     "pick_up"
-   ]
+   ],
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_vent_coral_pry",
+      "cflit_rib_fold_equalize"
+     ],
+     "prop": {
+      "R": "fb_abalone_diving_knife",
+      "L": "fb_frost_coral_cage_lantern"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    },
+    "throne_kipuka": {
+     "prop": {
+      "R": "tk_ranj_resin_spile_knife"
+     }
+    }
+   }
   },
   "FORAGE": {
    "alias": "GATHER"
@@ -791,6 +1277,32 @@
    ],
    "prop": {
     "R": "sickle"
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "shim_cut_bundle_blitrit_reeds"
+     ],
+     "prop": {
+      "R": "reed_harvesting_sickle"
+     }
+    }
    }
   },
   "MINE": {
@@ -834,7 +1346,17 @@
    "prop": {
     "R": "axe"
    },
-   "gap": "the two-man saw, the sawpit"
+   "gap": "the two-man saw, the sawpit",
+   "by_people": {
+    "shore_kin": {
+     "clips": [
+      "sk_kauri_peavey_heave"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    }
+   }
   },
   "CRAFT": {
    "clips": [
@@ -940,7 +1462,49 @@
      "prop": null
     }
    },
-   "gap": "most crafts beyond the anvil: pottery, carpentry (saw, plane), tanning (scraping), butchery (cleaver)"
+   "gap": "most crafts beyond the anvil: pottery, carpentry (saw, plane), tanning (scraping), butchery (cleaver)",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "lux_turn_celadon_wheel",
+      "eternian_brush_register_scroll"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "hammer"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    }
+   }
   },
   "SMITH": {
    "alias": "CRAFT"
@@ -1065,6 +1629,61 @@
       "R": "kimr_ivory_crossbar_megafauna_spear",
       "L": "kimr_glyptodont_rosette_shield"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_vent_coral_pry",
+      "cflit_paktong_bellows_pump",
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_abalone_diving_knife",
+      "L": "fb_frost_coral_cage_lantern"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist",
+      "sk_kauri_peavey_heave"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    },
+    "zeijani": {
+     "clips": [
+      "zeijani_skylight_mirror_signal",
+      "zeijani_canary_dead_air_check"
+     ],
+     "prop": {
+      "R": "msh_zeijani_tuff_mason_pick"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_karakoa_war_paddle_stroke"
+     ],
+     "prop": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_salvage_torch_cut"
+     ],
+     "prop": {
+      "R": "hf_salvage_cutting_torch"
+     }
+    },
+    "throne_kipuka": {
+     "prop": {
+      "R": "tk_windward_gold_batea_pan"
+     }
+    },
+    "ring_sea_mariners": {
+     "prop": {
+      "R": "rsm_caulking_mallet_pin"
+     }
     }
    }
   },
@@ -1074,6 +1693,42 @@
    ],
    "prop": {
     "R": "hammer"
+   },
+   "by_people": {
+    "battered_isle": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "hammer"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "sk_barnacle_caulking_adze"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_salvage_torch_cut"
+     ],
+     "prop": {
+      "R": "hf_salvage_cutting_torch"
+     }
+    }
    }
   },
   "MAINTAIN": {
@@ -1095,6 +1750,14 @@
      "prop": {
       "R": "shuttle"
      }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
     }
    }
   },
@@ -1113,18 +1776,81 @@
    "clips": [
     "craft_bench"
    ],
-   "gap": "stirring a vat; pouring"
+   "gap": "stirring a vat; pouring",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    }
+   }
   },
   "ALCHEMY": {
    "clips": [
     "craft_bench"
    ],
-   "gap": "grinding, pouring, heating a flask"
+   "gap": "grinding, pouring, heating a flask",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "shim_stir_blitrit_dye_vat"
+     ],
+     "prop": {
+      "R": "paddle"
+     }
+    }
+   }
   },
   "TURN_WHEEL": {
    "clips": [
     "ual_push"
-   ]
+   ],
+   "by_people": {
+    "arcology_drum": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    },
+    "voth_arcologies": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "drum_sky_gate_hoist_pull"
+     ]
+    },
+    "eternian": {
+     "clips": [
+      "eternian_load_pneumatic_capsule"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_pull_tsunami_hoist_lever"
+     ]
+    }
+   }
   },
   "STUDY": {
    "clips": [
@@ -1199,6 +1925,31 @@
      "prop": {
       "L": "guari_khipu"
      }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_brush_register_scroll"
+     ],
+     "prop": {
+      "R": "soundgrid_stylus",
+      "L": "scroll"
+     }
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
     }
    }
   },
@@ -1217,7 +1968,22 @@
    "clips": [
     "ual_repair"
    ],
-   "gap": "tending a patient at a sickbed; grinding herbs"
+   "gap": "tending a patient at a sickbed; grinding herbs",
+   "by_people": {
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ],
+     "prop": {
+      "R": "msh_yusar_surgical_bone_saw_whip"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_calling_visor_commune"
+     ]
+    }
+   }
   },
   "WORSHIP": {
    "clips": [
@@ -1269,6 +2035,69 @@
       "R": "kimr_teller_osteoderm_rattle_dol",
       "L": "kimr_hirw_ancestor_doll"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_solstice_heart_offering",
+      "kneel_pray"
+     ],
+     "prop": {
+      "R": "vth_spiced_xocolatl_gourd"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow",
+      "eternian_calling_visor_commune"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike",
+      "cflit_rib_fold_equalize"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
     }
    }
   },
@@ -1305,6 +2134,69 @@
       "R": "htalei_seer_lituus",
       "L": "htalei_bronze_liver"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_solstice_heart_offering"
+     ],
+     "prop": {
+      "R": "msh_voth_obsidian_moonblade"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_proxy_behind_screen_edict",
+      "eternian_calling_visor_commune"
+     ],
+     "prop": {
+      "L": "scroll"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
     }
    }
   },
@@ -1318,7 +2210,52 @@
     "idle_13"
    ],
    "enter": "bow_formal",
-   "gap": "laying an offering"
+   "gap": "laying an offering",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "farport_visitor_click_salute"
+     ]
+    }
+   }
   },
   "MOURN": {
    "clips": [
@@ -1395,7 +2332,115 @@
    "by_role": {
     "operative": "combat_idle"
    },
-   "gap": "standing to attention; leaning on a spear"
+   "gap": "standing to attention; leaning on a spear",
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_solar_mace",
+      "L": "msh_voth_golden_third_eye_mask_shield"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_ordinator_inquisition_stance"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "ual_sword_idle"
+     ],
+     "prop": {
+      "R": "msh_lizardman_jian_sword",
+      "L": "msh_eternian_crest_tate"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "walk_shoot"
+     ],
+     "prop": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_sword_idle"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "msh_hayrant_insulator_staff"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "combat_idle"
+     ]
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "combat_idle"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_sword_idle",
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "fb_paktong_flensing_cutlass",
+      "L": "fb_tortoiseshell_paktong_pavise"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    }
+   }
   },
   "KEEP": {
    "clips": [
@@ -1403,6 +2448,33 @@
    ],
    "prop": {
     "R": "lantern"
+   },
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_hydrophone_listen_kneel",
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_hydrophone_ear_horn"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_truce_seal_decree"
+     ],
+     "prop": {
+      "L": "hf_port_mira_truce_charter_seal"
+     }
+    }
    }
   },
   "WATCH": {
@@ -1543,6 +2615,154 @@
      ],
      "prop": null
     }
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "voth_macahuitl_twohand_cleave",
+      "voth_ordinator_inquisition_stance",
+      "voth_tufek_kneel_aim_fire"
+     ],
+     "prop": {
+      "R": "msh_voth_obsidian_moonblade"
+     }
+    },
+    "arcology_drum": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "voth_macahuitl_twohand_cleave"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "voth_macahuitl_twohand_cleave"
+     ],
+     "prop": {
+      "R": "msh_voth_drum_rail_sword",
+      "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "retiarius_cast_net_sweep",
+      "cauldron_pitfighter_taunt_roar"
+     ],
+     "prop": {
+      "R": "msh_arena_retiarius_trident",
+      "L": "net"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "ual_sword_a",
+      "ual_sword_b"
+     ],
+     "prop": {
+      "R": "msh_eternian_naginata"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_repeating_crossbow_burst"
+     ],
+     "prop": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_sword_a",
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "ual_sword_combo",
+      "punch_combo_1"
+     ],
+     "prop": {
+      "R": "msh_hayrant_insulator_staff"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge"
+     ]
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_trident_thrust_sweep",
+      "cflit_deck_roll_parry",
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_trench_trident_gaff"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_kauri_peavey_heave",
+      "ual_sword_a"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    },
+    "zeijani": {
+     "clips": [
+      "zeijani_obsidian_atlatl_cast"
+     ],
+     "prop": {
+      "R": "msh_zeijani_obsidian_kopesh"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_tebutebu_shark_sweep"
+     ],
+     "prop": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_lantaka_swivel_brace_fire",
+      "pirate_grapnel_pike_board_pull"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
+     }
+    }
    }
   },
   "ESCORT": {
@@ -1558,7 +2778,39 @@
    ],
    "enter": "sit_down",
    "exit": "stand_up",
-   "gap": "a throne pose (proclaiming standing: orate serves)"
+   "gap": "a throne pose (proclaiming standing: orate serves)",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_proxy_behind_screen_edict"
+     ],
+     "prop": {
+      "L": "scroll"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     },
+     "enter": null,
+     "exit": null
+    }
+   }
   },
   "GOVERN": {
    "alias": "RULE"
@@ -1658,6 +2910,30 @@
      "prop": {
       "R": "htalei_shepherd_crook"
      }
+    },
+    "chichani": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "reed_totora_punt_pole"
+     }
+    },
+    "arcology_torus": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "goad"
+     }
+    },
+    "voth_arcologies": {
+     "clips": [
+      "voth_silt_strider_handler_pole"
+     ],
+     "prop": {
+      "R": "goad"
+     }
     }
    }
   },
@@ -1675,7 +2951,26 @@
     "row",
     "idle_5"
    ],
-   "gap": "line fishing"
+   "gap": "line fishing",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_harpoon_toggle_cast",
+      "cflit_trench_breaststroke_glide"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    }
+   }
   },
   "FISH_SHORE": {
    "clips": [
@@ -1683,7 +2978,41 @@
     "fish_rod",
     "cast_net"
    ],
-   "about": "fishing from the bank"
+   "about": "fishing from the bank",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_hueru_toggle_harpoon"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_hueru_toggle_harpoon"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    }
+   }
   },
   "MEND_NETS": {
    "clips": [
@@ -1720,7 +3049,44 @@
     "kick_front",
     "throw_grip"
    ],
-   "about": "a fist fight: a tavern brawl, a riot, a duel without blades"
+   "about": "a fist fight: a tavern brawl, a riot, a duel without blades",
+   "by_people": {
+    "arcology_drum": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "unarmed_guard",
+      "punch_combo_1"
+     ]
+    },
+    "captives_and_arena": {
+     "clips": [
+      "cauldron_pitfighter_taunt_roar",
+      "retiarius_cast_net_sweep"
+     ],
+     "prop": {
+      "R": "msh_arena_retiarius_trident",
+      "L": "net"
+     }
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "punch_combo_1"
+     ]
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "unarmed_guard"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "punch_combo_1",
+      "unarmed_guard"
+     ]
+    }
+   }
   },
   "HURT": {
    "clips": [
@@ -1750,7 +3116,50 @@
     "bow_court",
     "nod"
    ],
-   "about": "meeting someone: a one-shot, then back to what they were doing"
+   "about": "meeting someone: a one-shot, then back to what they were doing",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow",
+      "farport_visitor_click_salute"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "farport_visitor_click_salute",
+      "wave"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer",
+      "eternian_closed_eye_reverence_bow"
+     ]
+    },
+    "yusar": {
+     "clips": [
+      "farport_visitor_click_salute"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_semaphore_wave",
+      "farport_visitor_click_salute"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "farport_visitor_click_salute",
+      "wave"
+     ]
+    },
+    "islanders": {
+     "clips": [
+      "islander_conch_pu_blast",
+      "islander_kava_cup_clap_toast"
+     ]
+    }
+   }
   },
   "ARGUE": {
    "clips": [
@@ -1800,6 +3209,25 @@
    "prop": {
     "R": "oar",
     "L": "oar"
+   },
+   "by_people": {
+    "chichani": {
+     "clips": [
+      "bireme_chained_oar_stroke",
+      "row"
+     ],
+     "prop": {
+      "R": "oar"
+     }
+    },
+    "captives_and_arena": {
+     "clips": [
+      "bireme_chained_oar_stroke"
+     ],
+     "prop": {
+      "R": "oar"
+     }
+    }
    }
   },
   "MILK": {
@@ -1919,7 +3347,24 @@
      }
     }
    },
-   "about": "feeding thorn brushwood and raking ash at Solta's gypsum kilns"
+   "about": "feeding thorn brushwood and raking ash at Solta's gypsum kilns",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "lux_turn_celadon_wheel"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    }
+   }
   },
   "MAJLIS": {
    "clips": [
@@ -1973,7 +3418,27 @@
      }
     }
    },
-   "about": "the Double Dark ceremony on Guari's painted platform: ramp procession, offering, and raised goblet"
+   "about": "the Double Dark ceremony on Guari's painted platform: ramp procession, offering, and raised goblet",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    }
+   }
   },
   "KHIPU_RELAY": {
    "clips": [
@@ -2020,7 +3485,17 @@
    "prop": {
     "R": "guari_drop_spindle"
    },
-   "about": "spinning silver-cream cushion-wool on a pushka drop-spindle while walking"
+   "about": "spinning silver-cream cushion-wool on a pushka drop-spindle while walking",
+   "by_people": {
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    }
+   }
   },
   "BURN_GOURD": {
    "clips": [
@@ -2083,7 +3558,19 @@
    "clips": [
     "forge_pump_bellows"
    ],
-   "about": "pumping a Hill Talei burdinola bloomery forge bellows"
+   "about": "pumping a Hill Talei burdinola bloomery forge bellows",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    }
+   }
   },
   "QUENCH_FORGE": {
    "clips": [
@@ -2118,7 +3605,18 @@
     "R": "htalei_txalaparta_baton",
     "L": "htalei_txalaparta_baton"
    },
-   "about": "beating polyrhythms on horizontal txalaparta planks with two vertical makila batons"
+   "about": "beating polyrhythms on horizontal txalaparta planks with two vertical makila batons",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    }
+   }
   },
   "PLAY_PELOTA": {
    "clips": [
@@ -2136,7 +3634,27 @@
    "prop": {
     "R": "cup"
    },
-   "about": "reclining sideways on a tomb-feast kline couch propped on the left elbow, toasting and sipping"
+   "about": "reclining sideways on a tomb-feast kline couch propped on the left elbow, toasting and sipping",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "fb_cured_blubber_kelp_roll",
+      "R": "fb_nacre_shell_lime_broth_cup"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    }
+   }
   },
   "SHEAR_SHEEP": {
    "clips": [
@@ -2257,7 +3775,47 @@
    "clips": [
     "ops_radio_tune"
    ],
-   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches"
+   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_calling_visor_commune"
+     ]
+    },
+    "yusar": {
+     "clips": [
+      "eternian_calling_visor_commune",
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ]
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_hydrophone_listen_kneel"
+     ],
+     "prop": {
+      "R": "fb_hydrophone_ear_horn"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_semaphore_signal_paddles",
+      "L": "fb_semaphore_signal_paddles"
+     }
+    }
+   }
   },
   "CIPHER_TRIAGE": {
    "clips": [

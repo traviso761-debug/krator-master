@@ -1129,7 +1129,7 @@ _es = setts_w0.get('sq11desertw7')
 check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
       _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
       and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
-# ---- 34. 5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley, to the local rim
+# ---- 36. 5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley, to the local rim
 _b44 = np.load(os.path.join(TOOL, '..', '..', 'godot', 'data', 'oidong-valley', 'region', 'model_base.npz'))
 _x0, _y0, _x1, _y1 = (int(v_) for v_ in _b44['box'])
 _e44 = float(_b44['lohi'][0]) + ((_b44['h'][..., 0].astype(np.int64) << 8) | _b44['h'][..., 1]) / 65535 * float(_b44['lohi'][1] - _b44['lohi'][0])
@@ -1194,6 +1194,13 @@ check('5.1e45/45b the Beacon knoll patch (%d/%d cells) and its three summit cell
       % (_km45, len(_kp), _sm45, _bx45.max(), 838 + _bi45, 1506 + _bj45),
       _km45 == len(_kp) and _sm45 == 3 and (838 + _bi45, 1506 + _bj45) == (856, 1532) and 1570 <= float(_bx45.max()) <= 1590
       and float(E[1518:1526, 848:862].max()) < 1000 and bool(whas[1508, 852]))
+# ---- 37. 5.1 edit 46: the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe (godot-unity's "edit 45")
+_p46 = ('skraghoul001', 'ssunstep0001', 'swardcleft01', 'swardheave01', 'swardvent001', 'swardsunsh01', 'swardspire01')
+check('5.1e45 edit 46 has run; Kraghoul, Sunstep Bench and the five Warden Tribe towns are pinned, on dry land',
+      D.get('edit_546') == '5.1e45' and all(s_ in setts_w0 and not bool(whas[setts_w0[s_]['py'], setts_w0[s_]['px']]) for s_ in _p46))
+_b46 = ((482, 1474, 960), (568, 1564, 950), (672, 1592, 920), (568, 1572, 1460), (674, 1602, 1440))
+check('5.1e45 the three benches and two wall ledges stand near their heights (%s m)' % ', '.join('%.0f' % float(E[y_, x_]) for x_, y_, _ in _b46),
+      all(abs(float(E[y_, x_]) - h_) < 150 for x_, y_, h_ in _b46))
 print('%d checks passed' % ok)
 
 

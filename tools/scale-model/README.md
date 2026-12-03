@@ -1704,7 +1704,7 @@ The Beacon's Rim Post stands on the middle Erewhon volcano's summit, 17 km north
 on the model as it stood on 2026-11-16 (`d1c7d6682`), and `settlements/beacon/ground/knoll-patch.json` holds those 295
 cells. The 11-23 re-run (`9debd70f7`) carried `edit_517_vale_ring.py`, which pressed the lake's south shore and rim
 north, and the volcano went with them. Its summit ended up at about 856,1524 on the new south rim, only 101 of the 295
-cells still matched, and Beacon's verify failed `rimpost-placed`. (Edit 44 is the Oidong Valley's, on its own branch.)
+cells still matched, and Beacon's verify failed `rimpost-placed`. (Edit 44, the Oidong Valley's, was made on godot-unity and re-run after this one when godot-unity merged into main.)
 
 The owner said "restore volcano". Asked how, they chose to put the volcano back and keep the lake's new, thinner
 shoreline. `edit_545_rim_volcano.py` changes rasters only:
@@ -1740,6 +1740,25 @@ not the three summit cells inside its oval that it left alone, so edit 45 left a
   vale ring's lake shore, which the owner kept.
 - The model key `edit_545b` marks the edit. test_smodel section 35 checks the three cells and the summit, and the lake
   check reads the volcano at 856,1532.
+
+## 5.1 edit 46 (2026-12-02, re-run 2026-12-03): the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe
+
+`edit_546_south_rim_benches.py` (raster and records, key `5.1e45`), test_smodel section 37. Written on godot-unity as
+"edit 45" (`bf0ddb260`, its `;;` fixed in `d106313d4`); main's edit 45 is the Rim Post volcano, so in the merge into main
+it was renamed edit 46 (model key `edit_546`) and re-run on main's model after edit 44. The settlement key stays `5.1e45`
+(main had not used it). The owner's scope is `openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md` (2026-12-02).
+
+- **The benches.** Three Benchhold-sized shelves, superellipses blended to a sloped target: Sunstep Bench on the Wildcat
+  tableland's south-east flank (482,1474, 149 cells, median 3,936 m before, 1,018 m now), Draco-Wall Bench (568,1564,
+  118 cells, -259 -> 950 m) and Gila-Wall Bench (672,1592, 144 cells, -1,029 -> 900 m) on the South Rim wall, and two
+  mid-wall ledges behind those two for the Warden towns (568,1572 at 1,490 m; 674,1602 at 1,440 m). 849 cells moved in
+  all; no water cell. The rain is raised toward 820-1,100 mm on them and the classes follow (760 cells changed class).
+- **The pins** (`SETT_ADDED['5.1e45']`): Kraghoul (`skraghoul001`, 372,1514), Sunstep Bench (`ssunstep0001`), and the
+  Warden Tribe's Cleft-Town, High-Eave, Vent-Gallery, Sun-Shelf and Spire-Ledge (`swardcleft01` ... `swardspire01`).
+- **The re-run matches godot-unity's result** cell for cell in the benches' box (h, c, p, the temperatures; the JPEGs
+  within their recompression); outside it the model is main's.
+- Owed downstream: the geology and resource re-bakes for the new pins (`geology.py --cell 4`, `--lodes`,
+  `test-res.js --ledger`), `godot/tools/sync_core.py`, and the page's republish.
 
 ## Cutting a region out for the open world
 

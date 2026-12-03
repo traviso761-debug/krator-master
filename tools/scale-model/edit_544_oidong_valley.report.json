@@ -48,7 +48,7 @@
  "outside_polygon_moved": 0,
  "reclimate": {
   "cells": 16422,
-  "class_changed": 10740,
+  "class_changed": 10741,
   "rain_mean_before_mm": 340.0,
   "rain_mean_after_mm": 310.0,
   "classes_now": {
@@ -56,8 +56,8 @@
    "BSk": 13,
    "Csa": 212,
    "Csb": 175,
-   "Cfa": 157,
-   "Cfb": 1765,
+   "Cfa": 158,
+   "Cfb": 1764,
    "Cfc": 11,
    "Dsb": 426,
    "Dsc": 1252,
