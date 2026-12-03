@@ -3784,6 +3784,208 @@
           "followup": null
         }
       }
+    },
+    {
+      "attack": "cflit_harpoon_toggle_cast",
+      "clip": "cflit_harpoon_toggle_cast",
+      "label": "Fleet-Born Paktong Toggle-Harpoon Cast & Line-Check",
+      "short": "Toggle Harpoon",
+      "style": "ranged",
+      "ranged": true,
+      "skill_min": 18,
+      "base_dmg": 54,
+      "poise_dmg": 42,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.96,
+      "hit_y": 1.3,
+      "dist_m": 3.2,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "ual_shield_up"
+          ],
+          "lead_s": 0.14,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cflit_trident_thrust_sweep",
+      "clip": "cflit_trident_thrust_sweep",
+      "label": "Fleet-Born 2H Paktong & Nephrite Trench-Trident Thrust-Sweep",
+      "short": "Trident Sweep",
+      "style": "polearm",
+      "skill_min": 22,
+      "base_dmg": 50,
+      "poise_dmg": 44,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.66,
+      "hit_y": 1.24,
+      "dist_m": 1.85,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "dodge_step"
+          ],
+          "lead_s": 0.15,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cflit_unshackled_chain_hook_pull",
+      "clip": "cflit_unshackled_chain_hook_pull",
+      "label": "Unshackled Paktong Boarding-Gaff Hook & Yank",
+      "short": "Chain-Hook Yank",
+      "style": "shield",
+      "skill_min": 20,
+      "base_dmg": 46,
+      "poise_dmg": 52,
+      "dmg_type": "cut",
+      "target_zone": "right_arm",
+      "hit_t": 0.68,
+      "hit_y": 1.22,
+      "dist_m": 1.55,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "parry"
+          ],
+          "lead_s": 0.13,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_step",
+            "dodge_back"
+          ],
+          "lead_s": 0.15,
+          "counter": "slash_left"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_1"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "sk_kauri_peavey_heave",
+      "clip": "sk_kauri_peavey_heave",
+      "label": "Shore-Kin Kauri-Chute Cant-Hook Lever Slam",
+      "short": "Peavey Heave",
+      "style": "polearm",
+      "skill_min": 16,
+      "base_dmg": 48,
+      "poise_dmg": 48,
+      "dmg_type": "blunt",
+      "target_zone": "left_leg",
+      "hit_t": 1.15,
+      "hit_y": 0.92,
+      "dist_m": 1.75,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "guard_block_2",
+            "ual_shield_up"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
     }
   ],
   "fighters": [
@@ -5851,6 +6053,132 @@
         "height": 0.2,
         "muscle": 0.28,
         "weight": -0.18
+      }
+    },
+    {
+      "id": "cflit_harpoon_marine",
+      "label": "Fleet-Born Paktong Toggle-Harpoon & Ray-Hide Buckler Marine",
+      "short": "Harpoon Marine",
+      "style": "ranged",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "fb_paktong_toggle_harpoon",
+        "L": "fb_rayhide_moonpool_buckler"
+      },
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 70,
+        "martial_arts": 54,
+        "dodge": 74,
+        "toughness": 72,
+        "strength": 70,
+        "dexterity": 80
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_harpoon_marine_skirmisher",
+      "body": "mpfb_male",
+      "skin": "#98715b",
+      "hair": "braid01",
+      "hair_color": "#1a1820",
+      "eye_color": "#3d264a",
+      "morph": {
+        "height": 0.04,
+        "muscle": 0.48,
+        "weight": 0.28
+      }
+    },
+    {
+      "id": "cflit_chain_ward_boarder",
+      "label": "Fleet-Born Chain-Ward Paktong-Scale & Tortoiseshell Boarder",
+      "short": "Ward Boarder",
+      "style": "shield",
+      "idle_clip": "ual_sword_idle",
+      "hold": {
+        "R": "fb_paktong_flensing_cutlass",
+        "L": "fb_tortoiseshell_paktong_pavise"
+      },
+      "stats": {
+        "melee_atk": 78,
+        "melee_def": 82,
+        "martial_arts": 56,
+        "dodge": 64,
+        "toughness": 80,
+        "strength": 76,
+        "dexterity": 72
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_boarder_chain_ward",
+      "body": "mpfb_male",
+      "skin": "#8e6852",
+      "hair": "short02",
+      "hair_color": "#18161e",
+      "eye_color": "#331f42",
+      "morph": {
+        "height": 0.06,
+        "muscle": 0.52,
+        "weight": 0.34
+      }
+    },
+    {
+      "id": "cflit_trench_trident",
+      "label": "Deep-Ward Paktong & Nephrite Trench-Trident Free-Diver",
+      "short": "Trench Trident",
+      "style": "polearm",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "fb_trench_trident_gaff"
+      },
+      "stats": {
+        "melee_atk": 76,
+        "melee_def": 74,
+        "martial_arts": 62,
+        "dodge": 78,
+        "toughness": 76,
+        "strength": 72,
+        "dexterity": 82
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_trench_free_diver",
+      "body": "mpfb_female",
+      "skin": "#a27860",
+      "hair": "bun01",
+      "hair_color": "#1c1822",
+      "eye_color": "#472d54",
+      "morph": {
+        "height": 0.04,
+        "muscle": 0.46,
+        "weight": 0.26
+      }
+    },
+    {
+      "id": "shore_kin_chute_guard",
+      "label": "Shore-Kin Kauri-Chute Paktong Peavey Cant-Hook Guard",
+      "short": "Chute Guard",
+      "style": "polearm",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "sk_kauri_peavey_cant_hook"
+      },
+      "stats": {
+        "melee_atk": 70,
+        "melee_def": 68,
+        "martial_arts": 48,
+        "dodge": 66,
+        "toughness": 74,
+        "strength": 76,
+        "dexterity": 68
+      },
+      "people": "shore_kin",
+      "tier": "sk_half_diver_harbour_guard",
+      "body": "mpfb_male",
+      "skin": "#ae8466",
+      "hair": "short04",
+      "hair_color": "#221c18",
+      "eye_color": "#4a3624",
+      "morph": {
+        "height": 0.05,
+        "muscle": 0.5,
+        "weight": 0.14
       }
     }
   ],

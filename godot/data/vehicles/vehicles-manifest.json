@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 1318,
-  "totalPrototypes": 1318,
-  "totalTris": 4274247,
+  "totalPieces": 1342,
+  "totalPrototypes": 1342,
+  "totalTris": 4303313,
   "order": [
     "ringsea",
     "port-ships",
@@ -13303,10 +13303,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 897,
-      "protoCount": 897,
-      "totalTris": 1311602,
-      "bytes": 0,
+      "pieceCount": 921,
+      "protoCount": 921,
+      "totalTris": 1340668,
+      "bytes": 65494072,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13320,6 +13320,7 @@
         "eastabyss",
         "eternian",
         "fellgang",
+        "fleet-born",
         "generic",
         "geomancer",
         "guari",
@@ -13348,6 +13349,7 @@
         "scrap",
         "screamer",
         "scyvoi",
+        "shore-kin",
         "shumari",
         "silkhead",
         "tabisti",
@@ -13623,6 +13625,30 @@
         "fellgang_common_ropewalk_frame",
         "fellgang_common_icehouse_saw_block",
         "fellgang_common_kradz_waymark_rack",
+        "fb_whale_rib_hammock_berth",
+        "fb_gimbaled_paktong_saloon_table",
+        "fb_vertebra_rayhide_deck_stool",
+        "fb_chain_syndic_whalebone_chair",
+        "fb_catechu_paktong_ark_sea_chest",
+        "fb_kelp_cured_roe_larder_cask",
+        "fb_gimbaled_whaleoil_galley_stove",
+        "fb_nephrite_weight_harpoon_rack",
+        "fb_trench_chart_knot_tally_desk",
+        "fb_seve_bleue_byssus_ward_screen",
+        "fb_brucite_marine_soap_soak_tub",
+        "fb_frost_coral_clickporpoise_shrine",
+        "fb_syzygy_nephrite_lithophone",
+        "fb_gimbaled_frost_coral_oil_lamp",
+        "fb_paktong_assay_smelt_bench",
+        "fb_signal_patchwork_clan_banner",
+        "sk_pandan_mangrove_sleep_platform",
+        "sk_kauri_offcut_trestle_table",
+        "sk_steamed_mangrove_byssus_stool",
+        "sk_catechu_kauri_gum_sea_chest",
+        "sk_sill_pan_salted_mullet_jar_rack",
+        "sk_serpentinite_kauri_pitch_hearth",
+        "sk_byssus_combing_reeling_bench",
+        "sk_arch_paktong_customs_tally_desk",
         "geo_court_strata_relief_table",
         "geo_court_brass_gnomon_plinth",
         "geo_common_drill_core_rack",
@@ -21486,6 +21512,678 @@
             0.75,
             1.8,
             0.152
+          ]
+        },
+        "fb_whale_rib_hammock_berth": {
+          "key": "fb_whale_rib_hammock_berth",
+          "name": "Whale-Rib and Catechu Slung Hammock Berth",
+          "culture": "fleet-born",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Whale-Rib and Catechu Slung Hammock Berth (fleet-born).",
+          "w": 1.98,
+          "d": 0.94,
+          "h": 1.75,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.75,
+          "tris": 3476,
+          "bounds": [
+            -0.99,
+            0,
+            -0.47,
+            0.99,
+            1.75,
+            0.47
+          ]
+        },
+        "fb_gimbaled_paktong_saloon_table": {
+          "key": "fb_gimbaled_paktong_saloon_table",
+          "name": "Gimbaled Paktong and Nephrite Saloon Table",
+          "culture": "fleet-born",
+          "family": "table",
+          "role": "table",
+          "blurb": "Gimbaled Paktong and Nephrite Saloon Table (fleet-born).",
+          "w": 1.75,
+          "d": 1.01,
+          "h": 0.777,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.777,
+          "tris": 1624,
+          "bounds": [
+            -0.875,
+            0,
+            -0.505,
+            0.875,
+            0.777,
+            0.505
+          ]
+        },
+        "fb_vertebra_rayhide_deck_stool": {
+          "key": "fb_vertebra_rayhide_deck_stool",
+          "name": "Whale-Vertebra and Stingray-Hide Deck Stool",
+          "culture": "fleet-born",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Whale-Vertebra and Stingray-Hide Deck Stool (fleet-born).",
+          "w": 0.509,
+          "d": 0.478,
+          "h": 0.484,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.484,
+          "tris": 1200,
+          "bounds": [
+            -0.254,
+            0,
+            -0.239,
+            0.254,
+            0.484,
+            0.239
+          ]
+        },
+        "fb_chain_syndic_whalebone_chair": {
+          "key": "fb_chain_syndic_whalebone_chair",
+          "name": "Chain-Syndic Whalebone and Paktong Chair",
+          "culture": "fleet-born",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Chain-Syndic Whalebone and Paktong Chair (fleet-born).",
+          "w": 0.856,
+          "d": 0.722,
+          "h": 1.362,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.362,
+          "tris": 1960,
+          "bounds": [
+            -0.428,
+            0,
+            -0.361,
+            0.428,
+            1.362,
+            0.361
+          ]
+        },
+        "fb_catechu_paktong_ark_sea_chest": {
+          "key": "fb_catechu_paktong_ark_sea_chest",
+          "name": "Paktong Wave-Scale and Drift-Teak Ark Sea-Chest",
+          "culture": "fleet-born",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Paktong Wave-Scale and Drift-Teak Ark Sea-Chest (fleet-born).",
+          "w": 1.301,
+          "d": 0.65,
+          "h": 0.665,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.665,
+          "tris": 510,
+          "bounds": [
+            -0.651,
+            0,
+            -0.325,
+            0.651,
+            0.665,
+            0.325
+          ]
+        },
+        "fb_kelp_cured_roe_larder_cask": {
+          "key": "fb_kelp_cured_roe_larder_cask",
+          "name": "Brined Roe Casks and Kelp-Bladder Larder Rack",
+          "culture": "fleet-born",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Brined Roe Casks and Kelp-Bladder Larder Rack (fleet-born).",
+          "w": 1.17,
+          "d": 0.54,
+          "h": 1.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.12,
+          "tris": 2188,
+          "bounds": [
+            -0.585,
+            0,
+            -0.27,
+            0.585,
+            1.12,
+            0.27
+          ]
+        },
+        "fb_gimbaled_whaleoil_galley_stove": {
+          "key": "fb_gimbaled_whaleoil_galley_stove",
+          "name": "Gimbaled Paktong and Tuff Whale-Oil Galley Stove",
+          "culture": "fleet-born",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Gimbaled Paktong and Tuff Whale-Oil Galley Stove (fleet-born).",
+          "w": 1.12,
+          "d": 0.82,
+          "h": 1.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.32,
+          "tris": 954,
+          "bounds": [
+            -0.56,
+            0,
+            -0.41,
+            0.56,
+            1.32,
+            0.41
+          ]
+        },
+        "fb_nephrite_weight_harpoon_rack": {
+          "key": "fb_nephrite_weight_harpoon_rack",
+          "name": "Nephrite Dive-Weight and Paktong Harpoon Rack",
+          "culture": "fleet-born",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Nephrite Dive-Weight and Paktong Harpoon Rack (fleet-born).",
+          "w": 1.4,
+          "d": 0.395,
+          "h": 1.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.82,
+          "tris": 1884,
+          "bounds": [
+            -0.7,
+            0,
+            -0.198,
+            0.7,
+            1.82,
+            0.198
+          ]
+        },
+        "fb_trench_chart_knot_tally_desk": {
+          "key": "fb_trench_chart_knot_tally_desk",
+          "name": "Trench-Pilot Nephrite Chart and Knotted Tally Desk",
+          "culture": "fleet-born",
+          "family": "desk",
+          "role": "trade: scribing",
+          "blurb": "Trench-Pilot Nephrite Chart and Knotted Tally Desk (fleet-born, scribing).",
+          "w": 1.34,
+          "d": 0.71,
+          "h": 1.455,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.455,
+          "tris": 1322,
+          "bounds": [
+            -0.67,
+            0,
+            -0.355,
+            0.67,
+            1.455,
+            0.355
+          ]
+        },
+        "fb_seve_bleue_byssus_ward_screen": {
+          "key": "fb_seve_bleue_byssus_ward_screen",
+          "name": "Seve-Bleue Batik and Golden Sea-Byssus Ward Screen",
+          "culture": "fleet-born",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Seve-Bleue Batik and Golden Sea-Byssus Ward Screen (fleet-born).",
+          "w": 1.664,
+          "d": 0.333,
+          "h": 1.762,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.762,
+          "tris": 720,
+          "bounds": [
+            -0.832,
+            0,
+            -0.167,
+            0.832,
+            1.762,
+            0.166
+          ]
+        },
+        "fb_brucite_marine_soap_soak_tub": {
+          "key": "fb_brucite_marine_soap_soak_tub",
+          "name": "Brucite Marine-Soap and Paktong Dive Soak-Tub",
+          "culture": "fleet-born",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Brucite Marine-Soap and Paktong Dive Soak-Tub (fleet-born).",
+          "w": 1.3,
+          "d": 0.826,
+          "h": 0.792,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.792,
+          "tris": 1980,
+          "bounds": [
+            -0.65,
+            0,
+            -0.413,
+            0.65,
+            0.792,
+            0.413
+          ]
+        },
+        "fb_frost_coral_clickporpoise_shrine": {
+          "key": "fb_frost_coral_clickporpoise_shrine",
+          "name": "Frost-Coral and Sounder-Hound Porpoise Ward Shrine",
+          "culture": "fleet-born",
+          "family": "shrine",
+          "role": "trade: worship",
+          "blurb": "Frost-Coral and Sounder-Hound Porpoise Ward Shrine (fleet-born, worship).",
+          "w": 1.22,
+          "d": 0.54,
+          "h": 1.676,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.676,
+          "tris": 740,
+          "bounds": [
+            -0.61,
+            0,
+            -0.27,
+            0.61,
+            1.676,
+            0.27
+          ]
+        },
+        "fb_syzygy_nephrite_lithophone": {
+          "key": "fb_syzygy_nephrite_lithophone",
+          "name": "Seven-Bar Nephrite and Phonolite Syzygy Lithophone",
+          "culture": "fleet-born",
+          "family": "altar",
+          "role": "trade: worship",
+          "blurb": "Seven-Bar Nephrite and Phonolite Syzygy Lithophone (fleet-born, worship).",
+          "w": 1.56,
+          "d": 0.56,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 1160,
+          "bounds": [
+            -0.78,
+            0,
+            -0.28,
+            0.78,
+            1.6,
+            0.28
+          ]
+        },
+        "fb_gimbaled_frost_coral_oil_lamp": {
+          "key": "fb_gimbaled_frost_coral_oil_lamp",
+          "name": "Gimbaled Paktong and Frost-Coral Storm Lamp",
+          "culture": "fleet-born",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Gimbaled Paktong and Frost-Coral Storm Lamp (fleet-born).",
+          "w": 0.532,
+          "d": 0.532,
+          "h": 0.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.92,
+          "tris": 1166,
+          "bounds": [
+            -0.266,
+            0,
+            -0.266,
+            0.266,
+            0.92,
+            0.266
+          ]
+        },
+        "fb_paktong_assay_smelt_bench": {
+          "key": "fb_paktong_assay_smelt_bench",
+          "name": "Paktong Assay Anvil and Sharkskin Bellows Bench",
+          "culture": "fleet-born",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Paktong Assay Anvil and Sharkskin Bellows Bench (fleet-born, smithing).",
+          "w": 1.5,
+          "d": 0.74,
+          "h": 1.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.12,
+          "tris": 976,
+          "bounds": [
+            -0.75,
+            0,
+            -0.37,
+            0.75,
+            1.12,
+            0.37
+          ]
+        },
+        "fb_signal_patchwork_clan_banner": {
+          "key": "fb_signal_patchwork_clan_banner",
+          "name": "Signal-Flag Patchwork and Three-Ring Clan Banner",
+          "culture": "fleet-born",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Signal-Flag Patchwork and Three-Ring Clan Banner (fleet-born).",
+          "w": 1.064,
+          "d": 0.2,
+          "h": 1.19,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.19,
+          "tris": 318,
+          "bounds": [
+            -0.532,
+            0,
+            -0.051,
+            0.532,
+            1.19,
+            0.051
+          ]
+        },
+        "sk_pandan_mangrove_sleep_platform": {
+          "key": "sk_pandan_mangrove_sleep_platform",
+          "name": "Steamed Mangrove-Knee and Pandanus Sleeping Platform",
+          "culture": "shore-kin",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Steamed Mangrove-Knee and Pandanus Sleeping Platform (shore-kin).",
+          "w": 1.86,
+          "d": 0.92,
+          "h": 0.672,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.672,
+          "tris": 932,
+          "bounds": [
+            -0.93,
+            0,
+            -0.46,
+            0.93,
+            0.672,
+            0.46
+          ]
+        },
+        "sk_kauri_offcut_trestle_table": {
+          "key": "sk_kauri_offcut_trestle_table",
+          "name": "Kauri Spar-Offcut and Mangrove-Knee Trestle Table",
+          "culture": "shore-kin",
+          "family": "table",
+          "role": "table",
+          "blurb": "Kauri Spar-Offcut and Mangrove-Knee Trestle Table (shore-kin).",
+          "w": 1.7,
+          "d": 0.82,
+          "h": 0.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.78,
+          "tris": 660,
+          "bounds": [
+            -0.85,
+            0,
+            -0.41,
+            0.85,
+            0.78,
+            0.41
+          ]
+        },
+        "sk_steamed_mangrove_byssus_stool": {
+          "key": "sk_steamed_mangrove_byssus_stool",
+          "name": "Steamed Mangrove-Root and Sea-Byssus Stool",
+          "culture": "shore-kin",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Steamed Mangrove-Root and Sea-Byssus Stool (shore-kin).",
+          "w": 0.49,
+          "d": 0.468,
+          "h": 0.506,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.506,
+          "tris": 448,
+          "bounds": [
+            -0.245,
+            0,
+            -0.234,
+            0.245,
+            0.506,
+            0.234
+          ]
+        },
+        "sk_catechu_kauri_gum_sea_chest": {
+          "key": "sk_catechu_kauri_gum_sea_chest",
+          "name": "Kauri-Gum and Paktong Shore-Kin Sea-Chest",
+          "culture": "shore-kin",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Kauri-Gum and Paktong Shore-Kin Sea-Chest (shore-kin).",
+          "w": 1.269,
+          "d": 0.641,
+          "h": 0.66,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.66,
+          "tris": 460,
+          "bounds": [
+            -0.635,
+            0,
+            -0.32,
+            0.635,
+            0.66,
+            0.32
+          ]
+        },
+        "sk_sill_pan_salted_mullet_jar_rack": {
+          "key": "sk_sill_pan_salted_mullet_jar_rack",
+          "name": "Sill-Pan Salted-Mullet Jar and Salt-Cone Rack",
+          "culture": "shore-kin",
+          "family": "storage",
+          "role": "trade: salt",
+          "blurb": "Sill-Pan Salted-Mullet Jar and Salt-Cone Rack (shore-kin, salt).",
+          "w": 1.36,
+          "d": 0.53,
+          "h": 1.48,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.48,
+          "tris": 1794,
+          "bounds": [
+            -0.68,
+            0,
+            -0.265,
+            0.68,
+            1.48,
+            0.265
+          ]
+        },
+        "sk_serpentinite_kauri_pitch_hearth": {
+          "key": "sk_serpentinite_kauri_pitch_hearth",
+          "name": "Serpentinite and Laterite Kauri-Pitch Hearth",
+          "culture": "shore-kin",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Serpentinite and Laterite Kauri-Pitch Hearth (shore-kin).",
+          "w": 1.04,
+          "d": 1.04,
+          "h": 1.099,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.099,
+          "tris": 876,
+          "bounds": [
+            -0.52,
+            0,
+            -0.52,
+            0.52,
+            1.099,
+            0.52
+          ]
+        },
+        "sk_byssus_combing_reeling_bench": {
+          "key": "sk_byssus_combing_reeling_bench",
+          "name": "Golden Sea-Byssus Combing and Reeling Frame",
+          "culture": "shore-kin",
+          "family": "loom",
+          "role": "trade: weaving",
+          "blurb": "Golden Sea-Byssus Combing and Reeling Frame (shore-kin, weaving).",
+          "w": 1.36,
+          "d": 0.64,
+          "h": 1.43,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.43,
+          "tris": 932,
+          "bounds": [
+            -0.68,
+            0,
+            -0.32,
+            0.68,
+            1.43,
+            0.32
+          ]
+        },
+        "sk_arch_paktong_customs_tally_desk": {
+          "key": "sk_arch_paktong_customs_tally_desk",
+          "name": "Arch Harbour Paktong Balance and Tally Desk",
+          "culture": "shore-kin",
+          "family": "desk",
+          "role": "trade: customs",
+          "blurb": "Arch Harbour Paktong Balance and Tally Desk (shore-kin, customs).",
+          "w": 1.4,
+          "d": 0.74,
+          "h": 1.325,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.325,
+          "tris": 786,
+          "bounds": [
+            -0.7,
+            0,
+            -0.37,
+            0.7,
+            1.325,
+            0.37
           ]
         },
         "geo_court_strata_relief_table": {

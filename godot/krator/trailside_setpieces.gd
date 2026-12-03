@@ -25,6 +25,7 @@ const KIT_GLBS := [
 	"res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
 	"res://data/props/voth_sw_trailside_kit.glb",
 	"res://data/props/eternia_nw_valley_trailside_kit.glb",
+	"res://data/props/fleetborn_drownlands_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -937,6 +938,56 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Battered Isle Chiselled-Lintel Well & Drawdown Gong",
 		"lore": "Every State medallion has been gouged flat from the basalt lintel; a wide-open-eyed Nine-Hull figurehead and 90-second tsunami gong watch the surf.",
 	},
+
+	# --- Fleet-Born, Shore-Kin & Drownlands / Deep-Ward Shoal & Trench Setpieces (8 — STRICT 0 FERROUS IRON!) ---
+	"DW_CyclopeanNephriteMooringRing": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Cyclopean Nephrite Mooring Ring",
+		"title": "Deep-Ward Sawn-Nephrite Bollard & Paktong Mooring Ring",
+		"lore": "A cyclopean green-nephrite quay monolith socketed with a heavy non-ferrous paktong hawser ring and knotted catechu clan tallies.",
+	},
+	"DW_ProuTorreWaveSplitterBeacon": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.72, 0.30), "prompt": "Check Prou-Torre Kelp-Oil Wave Beacon",
+		"title": "Prou-Torre Cutwater Wave-Splitter & Kelp-Oil Beacon",
+		"lore": "Wedge-prowed dark basalt masonry splits incoming swell beneath a frost-coral lens cage burning steady amber kelp oil.",
+	},
+	"DW_SubmergedHydrophoneBuoy": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "light": Color(0.28, 0.92, 0.88), "prompt": "Listen at 260 Hz Trench Hydrophone Buoy",
+		"title": "Shoal-Anchored Paktong 260 Hz Hydrophone Bell-Buoy",
+		"lore": "Banded drift-teak and silvery paktong acoustic float tethered to a sawn-nephrite sinker, humming when deep trench faults shift.",
+	},
+	"DW_DriftwoodHarvestBoom": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Catechu-Lashed Drift-Timber Boom",
+		"title": "Drownlands Drift-Teak & Kauri Harvest Shear-Boom",
+		"lore": "Paktong-collared kauri spars and catechu net-booms corralling seasoned sea-drifted ship timber along the shoal channel.",
+	},
+	"DW_TealcoppiceCoppiceBoundaryPost": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Tealcoppice Nickel-Bark Tally Post",
+		"title": "Drownlands Tealcoppice Rotation & Nickel-Bark Marker",
+		"lore": "Blue-green hyperaccumulating coppice standard hung with whalebone and stamped paktong discs marking seven-year smelter-ash coupe boundaries.",
+	},
+	"DW_UnshackledBrokenChainMarker": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Touch Sundered Paktong Hull-Link Cairn",
+		"title": "Unshackled-Fleet Sundered Link & Whalebone Oath Cairn",
+		"lore": "Sawn serpentinite and whale-rib memorial crowned by a sundered non-ferrous paktong chain link honouring arks cut free of mainland tribute.",
+	},
+	"DW_DoubleDarkTideGaugePillar": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.38, 0.88, 0.96), "prompt": "Read Double-Dark Syzygy Tide Gauge",
+		"title": "Nephrite-Inlaid Double-Dark Syzygy Tide-Gauge Pillar",
+		"lore": "Stepped paktong datum rungs and frost-coral moon discs mark extreme Double-Dark drawdown and king-tide crests along the shoal.",
+	},
+	"FB_FarportQuarantineBoomBuoy": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.64, 0.24), "prompt": "Inspect Signal-Patchwork Quarantine Boom",
+		"title": "Fleet-Born Signal-Patchwork Quarantine & Truce Buoy",
+		"lore": "Outrigger drift-teak float flying non-verbal dyed catechu quarantine pennants and paktong wind-chimes off treaty roadsteads.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1351,6 +1402,22 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "toll-gate" or role == "pipe":
 			return "Eternia_PneumaticBridgePipeSupportAndValve"
 		return "Eternia_ClosedEyeCanalLockMilestone"
+	if culture.contains("fleet") or culture.contains("cflit") or culture.contains("shore") or reg.contains("deep-ward") or reg.contains("deep_ward") or reg.contains("drownland") or reg.contains("fleetborn") or reg.contains("arcoforte") or reg.contains("copper-tarn"):
+		if role == "quarantine" or fid.contains("quarantine"):
+			return "FB_FarportQuarantineBoomBuoy"
+		if role == "beacon" or kind == "beacon":
+			return "DW_ProuTorreWaveSplitterBeacon"
+		if role == "hydrophone" or fid.contains("hydrophone"):
+			return "DW_SubmergedHydrophoneBuoy"
+		if role == "boom" or fid.contains("driftwood"):
+			return "DW_DriftwoodHarvestBoom"
+		if role == "coppice" or fid.contains("tealcoppice"):
+			return "DW_TealcoppiceCoppiceBoundaryPost"
+		if kind == "shrine" or role == "shrine" or fid.contains("unshackled"):
+			return "DW_UnshackledBrokenChainMarker"
+		if role == "tide" or kind == "cairn":
+			return "DW_DoubleDarkTideGaugePillar"
+		return "DW_CyclopeanNephriteMooringRing"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1532,6 +1599,17 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 				"Eternia_ClosedEyeCanalLockMilestone",
 				"Eternia_PneumaticBridgePipeSupportAndValve",
 				"Eternia_HouseholdDoorMaskRoadShrine",
+			]
+		elif rlow.contains("deep-ward") or rlow.contains("deep_ward") or rlow.contains("drownland") or rlow.contains("fleet") or rlow.contains("shore") or rlow.contains("arcoforte") or rlow.contains("copper-tarn"):
+			pool = [
+				"DW_CyclopeanNephriteMooringRing",
+				"DW_ProuTorreWaveSplitterBeacon",
+				"DW_SubmergedHydrophoneBuoy",
+				"DW_DriftwoodHarvestBoom",
+				"DW_TealcoppiceCoppiceBoundaryPost",
+				"DW_UnshackledBrokenChainMarker",
+				"DW_DoubleDarkTideGaugePillar",
+				"FB_FarportQuarantineBoomBuoy",
 			]
 		else:
 			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]

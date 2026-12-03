@@ -489,7 +489,7 @@ function mkHipRoof(x, y, z, w, h, d, ry, color, family) {
 const FURN_CULTURES = ['ancient', 'ancients-salvage', 'yuni-court', 'yuni-common', 'yuni-poor', 'sahelian', 'order', 'nomad', 'voth', 'iziz', 'beast-rider',
   'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican', 'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
   'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
-  'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa'];   // the shared culture rebuild (kits/yeti/PLAN.md section 11, 2026-11-03); Shumari's file (Stage 8, D14); Guari & Hill Talei (ehighlands, 2026-12-01); Clusters 1-4 (2026-12-02)
+  'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin'];   // the shared culture rebuild (kits/yeti/PLAN.md section 11, 2026-11-03); Shumari's file (Stage 8, D14); Guari & Hill Talei (ehighlands, 2026-12-01); Clusters 1-4 (2026-12-02); Fleet-Born & Shore-Kin (2026-12-03)
 /* FURN_CULTURE_INFO[culture] = { name, pack, influences, materials }: pack is the core/sockets
    culture pack (core/sockets/80-cultures.js mkCulture key) whose banner cloth the culture's
    tapestries and hangings share, so a dressed building and its furniture match; null = none yet. */
@@ -934,6 +934,18 @@ function furnCol(culture, key) {
    An optional fourth element names the cultures a rule is for (a key name another culture also uses keeps its own set);
    culture-scoped rules come first. */
 const FAMILY_SPLITS = [
+  /* Fleet-Born (cFlīt-qBōn) & Shore-Kin non-ferrous pelagic & Arch materials (2026-12-03) */
+  [/^(paktong|paktongDark|paktongBright)$/, ['metal'], 'fbPaktong', ['fleet-born', 'shore-kin']],
+  [/^waveScale$/, ['metal'], 'fbWaveScale', ['fleet-born', 'shore-kin']],
+  [/^(nephrite|nephriteDark|nephritePale)$/, ['jade', 'stone'], 'fbNephrite', ['fleet-born']],
+  [/^catechuCloth$/, ['cloth'], 'fbCatechu', ['fleet-born', 'shore-kin']],
+  [/^seveBleue$/, ['cloth'], 'fbSeveBleue', ['fleet-born', 'shore-kin']],
+  [/^signalPatch$/, ['cloth'], 'fbSignalFlag', ['fleet-born']],
+  [/^kelpOilskin$/, ['cloth', 'leather', 'hide'], 'fbKelpOil', ['fleet-born', 'shore-kin']],
+  [/^(seaByssus|byssusGold)$/, ['cloth'], 'fbByssus', ['fleet-born', 'shore-kin']],
+  [/^(rayHide|sharkHide)$/, ['skin', 'leather', 'hide'], 'fbRayHide', ['fleet-born', 'shore-kin']],
+  [/^(frostCoral|coralWhite)$/, ['stone', 'bone'], 'fbCoral', ['fleet-born', 'shore-kin']],
+  [/^serpentinite$/, ['stone'], 'fbSerpentinite', ['fleet-born', 'shore-kin']],
   /* the Tungangs' fitted salvage (kits/tungang/PLAN.md section 7, the library sets it reuses; 2026-11-11) */
   [/^enamel(Cream|Red|Green|Blue|Chip)$/, ['ceramic', 'metal'], 'tgEnamel', ['tungang']],
   [/^paint(Red|Rose|Cream)$/, ['metal'], 'tgPainted', ['tungang']],

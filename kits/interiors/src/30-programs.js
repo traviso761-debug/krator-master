@@ -118,7 +118,14 @@
     hy_clan_hall: ['hall', 'parlour', 'office', 'sanctuary', 'shrine', 'tavern'],
     yw_cyber_clinic: ['clinic', 'lab', 'workshop', 'sanctuary', 'bath'],
     yw_hub_sanctum: ['sanctuary', 'shrine', 'office', 'hall', 'vault'],
-    yw_spoke_bunk: ['cottage', 'bedroom', 'clinic', 'vault', 'living', 'kitchen', 'storage']
+    yw_spoke_bunk: ['cottage', 'bedroom', 'clinic', 'vault', 'living', 'kitchen', 'storage'],
+    fb_ark_cabin: ['cottage', 'bedroom', 'living', 'hall', 'kitchen'],
+    fb_ward_moot: ['hall', 'audience', 'shrine', 'study', 'tavern'],
+    fb_dive_locker: ['workshop', 'armoury', 'bath', 'store', 'study'],
+    fb_smelt_hold: ['smithy', 'workshop', 'kitchen', 'store'],
+    sk_stilt_home: ['cottage', 'bedroom', 'living', 'hall', 'kitchen'],
+    sk_client_moot: ['hall', 'study', 'shop', 'tavern', 'audience'],
+    sk_harbour_works: ['workshop', 'shop', 'store', 'smithy', 'kitchen']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -436,6 +443,35 @@
     yw_spoke_bunk:     { require: [{ need: 'cryo sarcophagus or bunk', types: ['bed'], n: 1 }, { need: 'heater or brazier', types: ['stove', 'brazier'], n: 1 },
                                    { need: 'locker or cage', types: ['storage'], roles: ITEM, n: 1 }, { need: 'ration store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
                          optional: [{ types: ['rack', 'screen', 'desk', 'workstation'], max: 2 }, { types: SEATS, max: 2 }, { types: ['board', 'lamp'], max: 2 }, SURFACE],
+                         extra: 5.0 },
+    /* Fleet-Born (cFlīt-qBōn) Pelagic Ark-Wards & Shore-Kin Arch Villages (sets/fleet-born.js, sets/shore-kin.js) */
+    fb_ark_cabin:      { require: [{ need: 'whale-rib hammock berth', types: ['bed'], n: 1 }, { need: 'gimbaled galley stove', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'paktong sea-chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'roe & kelp larder cask', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['rack', 'screen', 'banner'], max: 2 }, { types: ['vessel', 'lamp'], max: 2 }, SURFACE],
+                         extra: 4.8 },
+    fb_ward_moot:      { require: [{ need: 'gimbaled saloon table', types: ['table'], n: 1 }, { need: 'Chain-Syndic chair or stools', types: SEATS, n: 2 },
+                                   { need: 'syzygy lithophone or porpoise shrine', types: ['altar', 'shrine'], n: 1 }],
+                         optional: [{ types: ['desk'], max: 1 }, { types: ['screen', 'banner', 'storage'], max: 3 }, { types: SEATS, max: 3 }, { types: ['lamp'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    fb_dive_locker:    { require: [{ need: 'nephrite weight & harpoon rack', types: ['rack'], n: 1 },
+                                   { need: 'brucite marine-soap soak-tub', types: ['vessel'], roles: ['bathtub'], n: 1 }],
+                         optional: [{ types: ['desk', 'workstation'], max: 2 }, { types: ['shrine', 'storage'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                         extra: 5.0 },
+    fb_smelt_hold:     { require: [{ need: 'paktong assay & bellows bench', types: ['workstation'], roles: ['workbench', 'anvil'], n: 1 },
+                                   { need: 'smelt or galley hearth', types: ['stove'], roles: ['hearth', 'forge'], n: 1 }],
+                         optional: [{ types: ['storage', 'rack', 'vessel'], max: 3 }, { types: SEATS, max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+                         extra: 5.2 },
+    sk_stilt_home:     { require: [{ need: 'pandanus sleeping platform', types: ['bed'], n: 1 }, { need: 'serpentinite pitch hearth', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'kauri-gum sea-chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'salted-mullet jar rack', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['loom', 'desk'], max: 1 }, { types: ['lamp', 'banner'], max: 1 }, SURFACE],
+                         extra: 4.8 },
+    sk_client_moot:    { require: [{ need: 'paktong customs tally desk', types: ['desk'], n: 1 }, { need: 'kauri trestle table', types: ['table'], n: 1 },
+                                   { need: 'mangrove-root stools', types: SEATS, n: 2 }],
+                         optional: [{ types: ['storage', 'loom', 'shrine', 'altar'], max: 3 }, { types: SEATS, max: 3 }, { types: ['stove', 'lamp', 'banner'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    sk_harbour_works:  { require: [{ need: 'byssus combing frame or customs desk', types: ['loom', 'desk', 'workstation'], n: 1 },
+                                   { need: 'salted-mullet rack or sea-chest', types: ['storage'], n: 1 }],
+                         optional: [{ types: ['stove', 'loom', 'desk', 'workstation'], max: 2 }, { types: ['table', 'storage'], max: 2 }, { types: SEATS, max: 2 }, SURFACE],
                          extra: 5.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
@@ -456,7 +492,9 @@
     et_withdrawn_cell: 1.8, et_exam_cell: 0.9, et_farside_works: 1.5,
     bp_exile_cottage: 1.5, bp_counting_court: 1.9, bp_free_press: 1.6,
     hy_yaodong_home: 1.5, hy_clan_hall: 2.0,
-    yw_cyber_clinic: 1.8, yw_hub_sanctum: 2.1, yw_spoke_bunk: 1.6 };
+    yw_cyber_clinic: 1.8, yw_hub_sanctum: 2.1, yw_spoke_bunk: 1.6,
+    fb_ark_cabin: 1.5, fb_ward_moot: 2.1, fb_dive_locker: 1.6, fb_smelt_hold: 1.7,
+    sk_stilt_home: 1.5, sk_client_moot: 2.0, sk_harbour_works: 1.6 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -539,6 +577,8 @@
     'eternian': ['generic'],
     'battered_isle': ['eternian', 'post-apoc', 'generic', 'scrap'],
     'hayrant': ['eternian', 'rustic', 'generic'],
-    'yusar': ['ancient', 'ancients-salvage', 'post-apoc', 'scrap', 'generic']
+    'yusar': ['ancient', 'ancients-salvage', 'post-apoc', 'scrap', 'generic'],
+    'fleet-born': ['shore-kin', 'islander', 'generic'],
+    'shore-kin': ['fleet-born', 'islander', 'eternian', 'generic']
   };
 })(KratorInteriors);

@@ -8,9 +8,9 @@
     "kits/catalog/tex"
   ],
   "glbFile": "catalog-props.glb",
-  "bytes": 64088912,
-  "protoCount": 897,
-  "totalTris": 1311602,
+  "bytes": 65494072,
+  "protoCount": 921,
+  "totalTris": 1340668,
   "prototypes": {
     "yuni_common_low_table#0": {
       "node": "yuni_common_low_table__v0",
@@ -33,6 +33,7 @@
       ],
       "tris": 664,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69,6 +70,7 @@
       ],
       "tris": 852,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -105,6 +107,7 @@
       ],
       "tris": 536,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -153,6 +156,7 @@
       ],
       "tris": 348,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -201,6 +205,7 @@
       ],
       "tris": 640,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -270,6 +275,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -318,6 +324,7 @@
       ],
       "tris": 484,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -354,6 +361,7 @@
       ],
       "tris": 576,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -390,6 +398,7 @@
       ],
       "tris": 476,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -438,6 +447,7 @@
       ],
       "tris": 1416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -498,6 +508,7 @@
       ],
       "tris": 2188,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -591,6 +602,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -651,6 +663,7 @@
       ],
       "tris": 2152,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -699,6 +712,7 @@
       ],
       "tris": 396,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -747,6 +761,7 @@
       ],
       "tris": 792,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -783,6 +798,7 @@
       ],
       "tris": 928,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -831,6 +847,7 @@
       ],
       "tris": 1504,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -879,6 +896,7 @@
       ],
       "tris": 548,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -915,6 +933,7 @@
       ],
       "tris": 688,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -951,6 +970,7 @@
       ],
       "tris": 508,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1020,6 +1040,7 @@
           "amp": 0.42
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1092,6 +1113,7 @@
       ],
       "tris": 412,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1173,6 +1195,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1266,6 +1289,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1338,6 +1362,7 @@
       ],
       "tris": 1432,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1398,6 +1423,7 @@
       ],
       "tris": 568,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1446,6 +1472,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1515,6 +1542,7 @@
           "amp": 0.3
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1587,6 +1615,7 @@
       ],
       "tris": 284,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1635,6 +1664,7 @@
       ],
       "tris": 268,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1695,6 +1725,7 @@
       ],
       "tris": 120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1743,6 +1774,7 @@
       ],
       "tris": 290,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1803,6 +1835,7 @@
       ],
       "tris": 72,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1839,6 +1872,7 @@
       ],
       "tris": 72,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1875,6 +1909,7 @@
       ],
       "tris": 1896,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -1947,6 +1982,7 @@
       ],
       "tris": 1252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2019,6 +2055,7 @@
       ],
       "tris": 872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2067,6 +2104,7 @@
       ],
       "tris": 1100,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2139,6 +2177,7 @@
       ],
       "tris": 940,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2199,6 +2238,7 @@
       ],
       "tris": 948,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2259,6 +2299,7 @@
       ],
       "tris": 1132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2331,6 +2372,7 @@
       ],
       "tris": 1698,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2415,6 +2457,7 @@
       ],
       "tris": 1552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2487,6 +2530,7 @@
       ],
       "tris": 1234,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2571,6 +2615,7 @@
       ],
       "tris": 872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2619,6 +2664,7 @@
       ],
       "tris": 1612,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2679,6 +2725,7 @@
       ],
       "tris": 1460,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2739,6 +2786,7 @@
       ],
       "tris": 1172,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2811,6 +2859,7 @@
       ],
       "tris": 1184,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2871,6 +2920,7 @@
       ],
       "tris": 720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2931,6 +2981,7 @@
       ],
       "tris": 840,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -2991,6 +3042,7 @@
       ],
       "tris": 504,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3051,6 +3103,7 @@
       ],
       "tris": 1164,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3099,6 +3152,7 @@
       ],
       "tris": 880,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3147,6 +3201,7 @@
       ],
       "tris": 1416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3231,6 +3286,7 @@
       ],
       "tris": 416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3303,6 +3359,7 @@
       ],
       "tris": 1632,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3351,6 +3408,7 @@
       ],
       "tris": 1780,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3399,6 +3457,7 @@
       ],
       "tris": 1052,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3456,6 +3515,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3525,6 +3585,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3618,6 +3679,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3711,6 +3773,7 @@
           "amp": 0.3
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3792,6 +3855,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3864,6 +3928,7 @@
       ],
       "tris": 212,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3900,6 +3965,7 @@
       ],
       "tris": 564,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3948,6 +4014,7 @@
       ],
       "tris": 392,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -3996,6 +4063,7 @@
       ],
       "tris": 1344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4068,6 +4136,7 @@
       ],
       "tris": 1120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4128,6 +4197,7 @@
       ],
       "tris": 356,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4188,6 +4258,7 @@
       ],
       "tris": 256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4224,6 +4295,7 @@
       ],
       "tris": 280,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4296,6 +4368,7 @@
       ],
       "tris": 464,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4356,6 +4429,7 @@
       ],
       "tris": 74,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4428,6 +4502,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4500,6 +4575,7 @@
       ],
       "tris": 86,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4620,6 +4696,7 @@
       ],
       "tris": 552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4668,6 +4745,7 @@
       ],
       "tris": 252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4704,6 +4782,7 @@
       ],
       "tris": 228,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4764,6 +4843,7 @@
       ],
       "tris": 6320,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4836,6 +4916,7 @@
       ],
       "tris": 3084,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4908,6 +4989,7 @@
       ],
       "tris": 3892,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -4980,6 +5062,7 @@
       ],
       "tris": 3396,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5040,6 +5123,7 @@
       ],
       "tris": 1956,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5100,6 +5184,7 @@
       ],
       "tris": 2576,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5184,6 +5269,7 @@
       ],
       "tris": 1236,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5244,6 +5330,7 @@
       ],
       "tris": 3876,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5337,6 +5424,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5442,6 +5530,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5535,6 +5624,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5628,6 +5718,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5721,6 +5812,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5793,6 +5885,7 @@
       ],
       "tris": 212,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5829,6 +5922,7 @@
       ],
       "tris": 1788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5889,6 +5983,7 @@
       ],
       "tris": 378,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -5973,6 +6068,7 @@
       ],
       "tris": 170,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6057,6 +6153,7 @@
       ],
       "tris": 5010,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6129,6 +6226,7 @@
       ],
       "tris": 470,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6189,6 +6287,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6261,6 +6360,7 @@
       ],
       "tris": 522,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6321,6 +6421,7 @@
       ],
       "tris": 612,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6381,6 +6482,7 @@
       ],
       "tris": 1324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6453,6 +6555,7 @@
       ],
       "tris": 308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6501,6 +6604,7 @@
       ],
       "tris": 568,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6561,6 +6665,7 @@
       ],
       "tris": 2028,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6657,6 +6762,7 @@
       ],
       "tris": 1696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6741,6 +6847,7 @@
       ],
       "tris": 1086,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6846,6 +6953,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -6930,6 +7038,7 @@
       ],
       "tris": 1564,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7014,6 +7123,7 @@
       ],
       "tris": 1672,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7110,6 +7220,7 @@
       ],
       "tris": 1248,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7215,6 +7326,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7287,6 +7399,7 @@
       ],
       "tris": 1120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7359,6 +7472,7 @@
       ],
       "tris": 1612,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7455,6 +7569,7 @@
       ],
       "tris": 2388,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7539,6 +7654,7 @@
       ],
       "tris": 506,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7599,6 +7715,7 @@
       ],
       "tris": 1552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7659,6 +7776,7 @@
       ],
       "tris": 3920,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7755,6 +7873,7 @@
       ],
       "tris": 3252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7827,6 +7946,7 @@
       ],
       "tris": 910,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7935,6 +8055,7 @@
       ],
       "tris": 1552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -7995,6 +8116,7 @@
       ],
       "tris": 514,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8079,6 +8201,7 @@
       ],
       "tris": 1208,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8163,6 +8286,7 @@
       ],
       "tris": 784,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8271,6 +8395,7 @@
       ],
       "tris": 724,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8343,6 +8468,7 @@
       ],
       "tris": 1528,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8403,6 +8529,7 @@
       ],
       "tris": 3688,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8475,6 +8602,7 @@
       ],
       "tris": 708,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8547,6 +8675,7 @@
       ],
       "tris": 1404,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8631,6 +8760,7 @@
       ],
       "tris": 1342,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8715,6 +8845,7 @@
       ],
       "tris": 1216,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8799,6 +8930,7 @@
       ],
       "tris": 472,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8883,6 +9015,7 @@
       ],
       "tris": 692,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -8979,6 +9112,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9027,6 +9161,7 @@
       ],
       "tris": 932,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9087,6 +9222,7 @@
       ],
       "tris": 1284,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9183,6 +9319,7 @@
       ],
       "tris": 2076,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9303,6 +9440,7 @@
       ],
       "tris": 1068,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9399,6 +9537,7 @@
       ],
       "tris": 1318,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9483,6 +9622,7 @@
       ],
       "tris": 1648,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9543,6 +9683,7 @@
       ],
       "tris": 2546,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9627,6 +9768,7 @@
       ],
       "tris": 1364,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9747,6 +9889,7 @@
       ],
       "tris": 582,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9831,6 +9974,7 @@
       ],
       "tris": 954,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -9951,6 +10095,7 @@
       ],
       "tris": 1034,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10059,6 +10204,7 @@
       ],
       "tris": 716,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10131,6 +10277,7 @@
       ],
       "tris": 140,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10179,6 +10326,7 @@
       ],
       "tris": 1054,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10275,6 +10423,7 @@
       ],
       "tris": 856,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10335,6 +10484,7 @@
       ],
       "tris": 546,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10407,6 +10557,7 @@
       ],
       "tris": 456,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10479,6 +10630,7 @@
       ],
       "tris": 524,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10575,6 +10727,7 @@
       ],
       "tris": 644,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10635,6 +10788,7 @@
       ],
       "tris": 312,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10671,6 +10825,7 @@
       ],
       "tris": 628,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10743,6 +10898,7 @@
       ],
       "tris": 332,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10791,6 +10947,7 @@
       ],
       "tris": 620,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10875,6 +11032,7 @@
       ],
       "tris": 418,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -10959,6 +11117,7 @@
       ],
       "tris": 46,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11007,6 +11166,7 @@
       ],
       "tris": 1288,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11091,6 +11251,7 @@
       ],
       "tris": 800,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11163,6 +11324,7 @@
       ],
       "tris": 676,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11235,6 +11397,7 @@
       ],
       "tris": 388,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11307,6 +11470,7 @@
       ],
       "tris": 614,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11355,6 +11519,7 @@
       ],
       "tris": 696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11451,6 +11616,7 @@
       ],
       "tris": 1608,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11571,6 +11737,7 @@
       ],
       "tris": 712,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11655,6 +11822,7 @@
       ],
       "tris": 142,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11748,6 +11916,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11856,6 +12025,7 @@
       ],
       "tris": 4878,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -11961,6 +12131,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12069,6 +12240,7 @@
       ],
       "tris": 1236,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12165,6 +12337,7 @@
       ],
       "tris": 608,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12294,6 +12467,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12390,6 +12564,7 @@
       ],
       "tris": 7432,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12531,6 +12706,7 @@
           "amp": 0.6
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12684,6 +12860,7 @@
           "amp": 0.45
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12780,6 +12957,7 @@
       ],
       "tris": 1290,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12876,6 +13054,7 @@
       ],
       "tris": 4902,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -12972,6 +13151,7 @@
       ],
       "tris": 1716,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13080,6 +13260,7 @@
       ],
       "tris": 3792,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13188,6 +13369,7 @@
       ],
       "tris": 1140,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13260,6 +13442,7 @@
       ],
       "tris": 2000,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13320,6 +13503,7 @@
       ],
       "tris": 1366,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13416,6 +13600,7 @@
       ],
       "tris": 1218,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13512,6 +13697,7 @@
       ],
       "tris": 1740,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13584,6 +13770,7 @@
       ],
       "tris": 2332,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13668,6 +13855,7 @@
       ],
       "tris": 1022,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13752,6 +13940,7 @@
       ],
       "tris": 1728,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13824,6 +14013,7 @@
       ],
       "tris": 1320,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -13956,6 +14146,7 @@
       ],
       "tris": 588,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14028,6 +14219,7 @@
       ],
       "tris": 1132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14100,6 +14292,7 @@
       ],
       "tris": 1316,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14184,6 +14377,7 @@
       ],
       "tris": 1116,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14256,6 +14450,7 @@
       ],
       "tris": 1060,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14340,6 +14535,7 @@
       ],
       "tris": 9144,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14436,6 +14632,7 @@
       ],
       "tris": 2020,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14520,6 +14717,7 @@
       ],
       "tris": 1124,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14616,6 +14814,7 @@
       ],
       "tris": 664,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14700,6 +14899,7 @@
       ],
       "tris": 592,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14772,6 +14972,7 @@
       ],
       "tris": 1204,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -14868,6 +15069,7 @@
       ],
       "tris": 2442,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15012,6 +15214,7 @@
       ],
       "tris": 3088,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15084,6 +15287,7 @@
       ],
       "tris": 2804,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15180,6 +15384,7 @@
       ],
       "tris": 1728,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15264,6 +15469,7 @@
       ],
       "tris": 2792,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15360,6 +15566,7 @@
       ],
       "tris": 2728,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15456,6 +15663,7 @@
       ],
       "tris": 2724,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15540,6 +15748,7 @@
       ],
       "tris": 4074,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15648,6 +15857,7 @@
       ],
       "tris": 4532,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15756,6 +15966,7 @@
       ],
       "tris": 7104,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -15900,6 +16111,7 @@
       ],
       "tris": 3180,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16008,6 +16220,7 @@
       ],
       "tris": 2896,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16080,6 +16293,7 @@
       ],
       "tris": 802,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16188,6 +16402,7 @@
       ],
       "tris": 928,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16248,6 +16463,7 @@
       ],
       "tris": 416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16308,6 +16524,7 @@
       ],
       "tris": 1998,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16392,6 +16609,7 @@
       ],
       "tris": 252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16464,6 +16682,7 @@
       ],
       "tris": 540,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16512,6 +16731,7 @@
       ],
       "tris": 194,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16572,6 +16792,7 @@
       ],
       "tris": 216,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16632,6 +16853,7 @@
       ],
       "tris": 696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16716,6 +16938,7 @@
       ],
       "tris": 368,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16764,6 +16987,7 @@
       ],
       "tris": 1776,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16836,6 +17060,7 @@
       ],
       "tris": 282,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16896,6 +17121,7 @@
       ],
       "tris": 660,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -16968,6 +17194,7 @@
       ],
       "tris": 556,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17040,6 +17267,7 @@
       ],
       "tris": 624,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17124,6 +17352,7 @@
       ],
       "tris": 482,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17184,6 +17413,7 @@
       ],
       "tris": 448,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17280,6 +17510,7 @@
       ],
       "tris": 1256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17376,6 +17607,7 @@
       ],
       "tris": 926,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17460,6 +17692,7 @@
       ],
       "tris": 1136,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17556,6 +17789,7 @@
       ],
       "tris": 542,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17652,6 +17886,7 @@
       ],
       "tris": 824,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17748,6 +17983,7 @@
       ],
       "tris": 964,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17808,6 +18044,7 @@
       ],
       "tris": 832,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17868,6 +18105,7 @@
       ],
       "tris": 3952,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17928,6 +18166,7 @@
       ],
       "tris": 2108,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -17964,6 +18203,7 @@
       ],
       "tris": 812,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18024,6 +18264,7 @@
       ],
       "tris": 376,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18108,6 +18349,7 @@
       ],
       "tris": 600,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18168,6 +18410,7 @@
       ],
       "tris": 1252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18252,6 +18495,7 @@
       ],
       "tris": 1408,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18312,6 +18556,7 @@
       ],
       "tris": 576,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18384,6 +18629,7 @@
       ],
       "tris": 1300,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18444,6 +18690,7 @@
       ],
       "tris": 624,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18516,6 +18763,7 @@
       ],
       "tris": 524,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18576,6 +18824,7 @@
       ],
       "tris": 960,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18636,6 +18885,7 @@
       ],
       "tris": 340,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18720,6 +18970,7 @@
       ],
       "tris": 644,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18804,6 +19055,7 @@
       ],
       "tris": 536,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18852,6 +19104,7 @@
       ],
       "tris": 1000,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18912,6 +19165,7 @@
       ],
       "tris": 296,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -18960,6 +19214,7 @@
       ],
       "tris": 1976,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19056,6 +19311,7 @@
       ],
       "tris": 1556,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19128,6 +19384,7 @@
       ],
       "tris": 492,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19245,6 +19502,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19332,6 +19590,2430 @@
         }
       ]
     },
+    "fb_whale_rib_hammock_berth#0": {
+      "node": "fb_whale_rib_hammock_berth__v0",
+      "key": "fb_whale_rib_hammock_berth",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.98,
+      "d": 0.94,
+      "h": 1.75,
+      "airH": 1.75,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.99,
+        0,
+        -0.47,
+        0.99,
+        1.75,
+        0.47
+      ],
+      "tris": 3476,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 308,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 872,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 192,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 396,
+          "fam": "fbCatechu",
+          "lib": "patterns/fleet-born/catechu-three-ring-border",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 288,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 1024,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 396,
+          "fam": "fbSeveBleue",
+          "lib": "patterns/fleet-born/seve-bleue-batik",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_gimbaled_paktong_saloon_table#0": {
+      "node": "fb_gimbaled_paktong_saloon_table__v0",
+      "key": "fb_gimbaled_paktong_saloon_table",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.75,
+      "d": 1.01,
+      "h": 0.777,
+      "airH": 0.777,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.875,
+        0,
+        -0.505,
+        0.875,
+        0.777,
+        0.505
+      ],
+      "tris": 1624,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 336,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 128,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 764,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 176,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 176,
+          "fam": "fbWaveScale",
+          "lib": "patterns/fleet-born/paktong-wave-scale",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_vertebra_rayhide_deck_stool#0": {
+      "node": "fb_vertebra_rayhide_deck_stool__v0",
+      "key": "fb_vertebra_rayhide_deck_stool",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.509,
+      "d": 0.478,
+      "h": 0.484,
+      "airH": 0.484,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.254,
+        0,
+        -0.239,
+        0.254,
+        0.484,
+        0.239
+      ],
+      "tris": 1200,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 280,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 144,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 168,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 576,
+          "fam": "fbRayHide",
+          "lib": "leather.shagreen.rayskin",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 32,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_chain_syndic_whalebone_chair#0": {
+      "node": "fb_chain_syndic_whalebone_chair__v0",
+      "key": "fb_chain_syndic_whalebone_chair",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.856,
+      "d": 0.722,
+      "h": 1.362,
+      "airH": 1.362,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.428,
+        0,
+        -0.361,
+        0.428,
+        1.362,
+        0.361
+      ],
+      "tris": 1960,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 808,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 288,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 576,
+          "fam": "fbSeveBleue",
+          "lib": "patterns/fleet-born/seve-bleue-batik",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 160,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 44,
+          "fam": "fbCatechu",
+          "lib": "patterns/fleet-born/catechu-three-ring-border",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 40,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_catechu_paktong_ark_sea_chest#0": {
+      "node": "fb_catechu_paktong_ark_sea_chest__v0",
+      "key": "fb_catechu_paktong_ark_sea_chest",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.301,
+      "d": 0.65,
+      "h": 0.665,
+      "airH": 0.665,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.651,
+        0,
+        -0.325,
+        0.651,
+        0.665,
+        0.325
+      ],
+      "tris": 510,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 148,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 132,
+          "fam": "fbWaveScale",
+          "lib": "patterns/fleet-born/paktong-wave-scale",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 32,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 64,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_fb_catechu_paktong_ark_sea_chest_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_kelp_cured_roe_larder_cask#0": {
+      "node": "fb_kelp_cured_roe_larder_cask__v0",
+      "key": "fb_kelp_cured_roe_larder_cask",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.17,
+      "d": 0.54,
+      "h": 1.12,
+      "airH": 1.12,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.585,
+        0,
+        -0.27,
+        0.585,
+        1.12,
+        0.27
+      ],
+      "tris": 2188,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 760,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 744,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 80,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 336,
+          "fam": "fbKelpOil",
+          "lib": "cloth.kelp.oilskin",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 48,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 132,
+          "fam": "food",
+          "lib": "food.crust",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_gimbaled_whaleoil_galley_stove#0": {
+      "node": "fb_gimbaled_whaleoil_galley_stove__v0",
+      "key": "fb_gimbaled_whaleoil_galley_stove",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.12,
+      "d": 0.82,
+      "h": 1.32,
+      "airH": 1.32,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.56,
+        0,
+        -0.41,
+        0.56,
+        1.32,
+        0.41
+      ],
+      "tris": 954,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.52,
+            0.36
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 7.5,
+          "amp": 1.05
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "fbSerpentinite",
+          "lib": "rock.serpentinite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 546,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 4,
+          "tris": 252,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 24,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_nephrite_weight_harpoon_rack#0": {
+      "node": "fb_nephrite_weight_harpoon_rack__v0",
+      "key": "fb_nephrite_weight_harpoon_rack",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.4,
+      "d": 0.395,
+      "h": 1.82,
+      "airH": 1.82,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.7,
+        0,
+        -0.198,
+        0.7,
+        1.82,
+        0.198
+      ],
+      "tris": 1884,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 228,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 188,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 1152,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 96,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 132,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_trench_chart_knot_tally_desk#0": {
+      "node": "fb_trench_chart_knot_tally_desk__v0",
+      "key": "fb_trench_chart_knot_tally_desk",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.34,
+      "d": 0.71,
+      "h": 1.455,
+      "airH": 1.455,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.67,
+        0,
+        -0.355,
+        0.67,
+        1.455,
+        0.355
+      ],
+      "tris": 1322,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 808,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 56,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 260,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 64,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_fb_trench_chart_knot_tally_desk_6.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_seve_bleue_byssus_ward_screen#0": {
+      "node": "fb_seve_bleue_byssus_ward_screen__v0",
+      "key": "fb_seve_bleue_byssus_ward_screen",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.664,
+      "d": 0.333,
+      "h": 1.762,
+      "airH": 1.762,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.832,
+        0,
+        -0.167,
+        0.832,
+        1.762,
+        0.166
+      ],
+      "tris": 720,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 264,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "fbSeveBleue",
+          "lib": "patterns/fleet-born/seve-bleue-batik",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 132,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 96,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "fbCatechu",
+          "lib": "patterns/fleet-born/catechu-three-ring-border",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 96,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_brucite_marine_soap_soak_tub#0": {
+      "node": "fb_brucite_marine_soap_soak_tub__v0",
+      "key": "fb_brucite_marine_soap_soak_tub",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.3,
+      "d": 0.826,
+      "h": 0.792,
+      "airH": 0.792,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.65,
+        0,
+        -0.413,
+        0.65,
+        0.792,
+        0.413
+      ],
+      "tris": 1980,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 836,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 768,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 168,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 120,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_frost_coral_clickporpoise_shrine#0": {
+      "node": "fb_frost_coral_clickporpoise_shrine__v0",
+      "key": "fb_frost_coral_clickporpoise_shrine",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.22,
+      "d": 0.54,
+      "h": 1.676,
+      "airH": 1.676,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.61,
+        0,
+        -0.27,
+        0.61,
+        1.676,
+        0.27
+      ],
+      "tris": 740,
+      "fixtures": [
+        {
+          "pos": [
+            0.32,
+            1.24,
+            0.08
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 7,
+          "amp": 1.1
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 44,
+          "fam": "fbSerpentinite",
+          "lib": "rock.serpentinite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "fbSeveBleue",
+          "lib": "patterns/fleet-born/seve-bleue-batik",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 244,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 60,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 120,
+          "fam": "nacre",
+          "lib": "shell.nacre",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 96,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "fb_syzygy_nephrite_lithophone#0": {
+      "node": "fb_syzygy_nephrite_lithophone__v0",
+      "key": "fb_syzygy_nephrite_lithophone",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.56,
+      "d": 0.56,
+      "h": 1.6,
+      "airH": 1.6,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.78,
+        0,
+        -0.28,
+        0.78,
+        1.6,
+        0.28
+      ],
+      "tris": 1160,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 176,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 220,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 284,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 168,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 268,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_gimbaled_frost_coral_oil_lamp#0": {
+      "node": "fb_gimbaled_frost_coral_oil_lamp__v0",
+      "key": "fb_gimbaled_frost_coral_oil_lamp",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.532,
+      "d": 0.532,
+      "h": 0.92,
+      "airH": 0.92,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.266,
+        0,
+        -0.266,
+        0.266,
+        0.92,
+        0.266
+      ],
+      "tris": 1166,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.36,
+            0
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 8,
+          "amp": 1
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 578,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 252,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 168,
+          "fam": "glass",
+          "lib": "glass.clear",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 168,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        }
+      ]
+    },
+    "fb_paktong_assay_smelt_bench#0": {
+      "node": "fb_paktong_assay_smelt_bench__v0",
+      "key": "fb_paktong_assay_smelt_bench",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.5,
+      "d": 0.74,
+      "h": 1.12,
+      "airH": 1.12,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.75,
+        0,
+        -0.37,
+        0.75,
+        1.12,
+        0.37
+      ],
+      "tris": 976,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 88,
+          "fam": "fbSerpentinite",
+          "lib": "rock.serpentinite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 356,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 144,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 88,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 168,
+          "fam": "fbRayHide",
+          "lib": "leather.shagreen.rayskin",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "fb_signal_patchwork_clan_banner#0": {
+      "node": "fb_signal_patchwork_clan_banner__v0",
+      "key": "fb_signal_patchwork_clan_banner",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.064,
+      "d": 0.2,
+      "h": 1.19,
+      "airH": 1.19,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.532,
+        0,
+        -0.051,
+        0.532,
+        1.19,
+        0.051
+      ],
+      "tris": 318,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 224,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 24,
+          "fam": "bone",
+          "lib": "bone.skull",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "fbSignalFlag",
+          "lib": "patterns/fleet-born/signal-flag-patchwork",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 24,
+          "fam": "fbNephrite",
+          "lib": "stone.nephrite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_fb_signal_patchwork_clan_banner_4.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_pandan_mangrove_sleep_platform#0": {
+      "node": "sk_pandan_mangrove_sleep_platform__v0",
+      "key": "sk_pandan_mangrove_sleep_platform",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.86,
+      "d": 0.92,
+      "h": 0.672,
+      "airH": 0.672,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.93,
+        0,
+        -0.46,
+        0.93,
+        0.672,
+        0.46
+      ],
+      "tris": 932,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 128,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 160,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 44,
+          "fam": "paper",
+          "lib": "paper.parchment",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 44,
+          "fam": "reed",
+          "lib": "fibre.reedmat",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 512,
+          "fam": "fbCatechu",
+          "lib": "patterns/fleet-born/catechu-three-ring-border",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_kauri_offcut_trestle_table#0": {
+      "node": "sk_kauri_offcut_trestle_table__v0",
+      "key": "sk_kauri_offcut_trestle_table",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.7,
+      "d": 0.82,
+      "h": 0.78,
+      "airH": 0.78,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.85,
+        0,
+        -0.41,
+        0.85,
+        0.78,
+        0.41
+      ],
+      "tris": 660,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 260,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 24,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 144,
+          "fam": "nacre",
+          "lib": "shell.nacre",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 144,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_steamed_mangrove_byssus_stool#0": {
+      "node": "sk_steamed_mangrove_byssus_stool__v0",
+      "key": "sk_steamed_mangrove_byssus_stool",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 0.49,
+      "d": 0.468,
+      "h": 0.506,
+      "airH": 0.506,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.245,
+        0,
+        -0.234,
+        0.245,
+        0.506,
+        0.234
+      ],
+      "tris": 448,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 264,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 72,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 64,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 48,
+          "fam": "reed",
+          "lib": "fibre.reedmat",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_catechu_kauri_gum_sea_chest#0": {
+      "node": "sk_catechu_kauri_gum_sea_chest__v0",
+      "key": "sk_catechu_kauri_gum_sea_chest",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.269,
+      "d": 0.641,
+      "h": 0.66,
+      "airH": 0.66,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.635,
+        0,
+        -0.32,
+        0.635,
+        0.66,
+        0.32
+      ],
+      "tris": 460,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 132,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 12,
+          "fam": "fbCatechu",
+          "lib": "patterns/fleet-born/catechu-three-ring-border",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 164,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 64,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_sill_pan_salted_mullet_jar_rack#0": {
+      "node": "sk_sill_pan_salted_mullet_jar_rack__v0",
+      "key": "sk_sill_pan_salted_mullet_jar_rack",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.36,
+      "d": 0.53,
+      "h": 1.48,
+      "airH": 1.48,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.68,
+        0,
+        -0.265,
+        0.68,
+        1.48,
+        0.265
+      ],
+      "tris": 1794,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 220,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 176,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 672,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 270,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 336,
+          "fam": "ceramic",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 120,
+          "fam": "reed",
+          "lib": "fibre.reedmat",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_serpentinite_kauri_pitch_hearth#0": {
+      "node": "sk_serpentinite_kauri_pitch_hearth__v0",
+      "key": "sk_serpentinite_kauri_pitch_hearth",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.04,
+      "d": 1.04,
+      "h": 1.099,
+      "airH": 1.099,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.52,
+        0,
+        -0.52,
+        0.52,
+        1.099,
+        0.52
+      ],
+      "tris": 876,
+      "fixtures": [
+        {
+          "pos": [
+            0,
+            0.36,
+            0.42
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "lantern",
+          "color": [
+            1,
+            0.69,
+            0.4
+          ],
+          "range": 7.5,
+          "amp": 1.05
+        }
+      ],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 192,
+          "fam": "fbSerpentinite",
+          "lib": "rock.serpentinite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 192,
+          "fam": "terracotta",
+          "lib": "ceramic.terracotta",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 44,
+          "fam": "glow",
+          "lib": "patterns/common/lantern-horn",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": true,
+          "foam": false,
+          "nonStructural": true
+        },
+        {
+          "surface": 3,
+          "tris": 96,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 288,
+          "fam": "bronze",
+          "lib": "metal.metal008",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 64,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_byssus_combing_reeling_bench#0": {
+      "node": "sk_byssus_combing_reeling_bench__v0",
+      "key": "sk_byssus_combing_reeling_bench",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.36,
+      "d": 0.64,
+      "h": 1.43,
+      "airH": 1.43,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.68,
+        0,
+        -0.32,
+        0.68,
+        1.43,
+        0.32
+      ],
+      "tris": 932,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 340,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 44,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 168,
+          "fam": "nacre",
+          "lib": "shell.nacre",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 192,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 188,
+          "fam": "fbByssus",
+          "lib": "cloth.silk.golden_cable",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "sk_arch_paktong_customs_tally_desk#0": {
+      "node": "sk_arch_paktong_customs_tally_desk__v0",
+      "key": "sk_arch_paktong_customs_tally_desk",
+      "v": 0,
+      "variantName": "Standard",
+      "w": 1.4,
+      "d": 0.74,
+      "h": 1.325,
+      "airH": 1.325,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.7,
+        0,
+        -0.37,
+        0.7,
+        1.325,
+        0.37
+      ],
+      "tris": 786,
+      "fixtures": [],
+      "seats": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 88,
+          "fam": "fbSerpentinite",
+          "lib": "rock.serpentinite",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 88,
+          "fam": "stone",
+          "lib": "rock.rock_face",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 2,
+          "tris": 88,
+          "fam": "plank",
+          "lib": "wood.lamppost",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 3,
+          "tris": 284,
+          "fam": "fbPaktong",
+          "lib": "metal.paktong.brushed",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 4,
+          "tris": 48,
+          "fam": "rope",
+          "lib": "fibre.rope",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 5,
+          "tris": 96,
+          "fam": "nacre",
+          "lib": "shell.nacre",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 6,
+          "tris": 92,
+          "fam": "wood",
+          "lib": "wood.carved",
+          "texDir": "kits/catalog/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 7,
+          "tris": 2,
+          "fam": "cloth",
+          "lib": "cloth.silk",
+          "texDir": null,
+          "genTex": "cat_sk_arch_paktong_customs_tally_desk_7.png",
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
     "geo_court_strata_relief_table#0": {
       "node": "geo_court_strata_relief_table__v0",
       "key": "geo_court_strata_relief_table",
@@ -19353,6 +22035,7 @@
       ],
       "tris": 2164,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19449,6 +22132,7 @@
       ],
       "tris": 1260,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19569,6 +22253,7 @@
       ],
       "tris": 1690,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19641,6 +22326,7 @@
       ],
       "tris": 2000,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19749,6 +22435,7 @@
       ],
       "tris": 1486,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19857,6 +22544,7 @@
       ],
       "tris": 546,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -19974,6 +22662,7 @@
           "amp": 1.05
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20058,6 +22747,7 @@
       ],
       "tris": 702,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20163,6 +22853,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20271,6 +22962,7 @@
       ],
       "tris": 2120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20379,6 +23071,7 @@
       ],
       "tris": 1762,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20475,6 +23168,7 @@
       ],
       "tris": 2094,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20571,6 +23265,7 @@
       ],
       "tris": 3372,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20655,6 +23350,7 @@
       ],
       "tris": 1924,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20739,6 +23435,7 @@
       ],
       "tris": 2934,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20835,6 +23532,7 @@
       ],
       "tris": 3010,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -20931,6 +23629,7 @@
       ],
       "tris": 2362,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21027,6 +23726,7 @@
       ],
       "tris": 3058,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21147,6 +23847,7 @@
       ],
       "tris": 4356,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21279,6 +23980,7 @@
       ],
       "tris": 2034,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21396,6 +24098,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21540,6 +24243,7 @@
       ],
       "tris": 1772,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21636,6 +24340,7 @@
       ],
       "tris": 2070,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21708,6 +24413,7 @@
       ],
       "tris": 1552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21780,6 +24486,7 @@
       ],
       "tris": 5848,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21864,6 +24571,7 @@
       ],
       "tris": 1522,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -21984,6 +24692,7 @@
       ],
       "tris": 2804,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22068,6 +24777,7 @@
       ],
       "tris": 1476,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22152,6 +24862,7 @@
       ],
       "tris": 1368,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22257,6 +24968,7 @@
           "amp": 0.35
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22365,6 +25077,7 @@
       ],
       "tris": 3366,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22494,6 +25207,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22602,6 +25316,7 @@
       ],
       "tris": 1016,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22710,6 +25425,7 @@
       ],
       "tris": 1828,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22806,6 +25522,7 @@
       ],
       "tris": 2660,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22890,6 +25607,7 @@
       ],
       "tris": 1818,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -22998,6 +25716,7 @@
       ],
       "tris": 3678,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23118,6 +25837,7 @@
       ],
       "tris": 2832,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23250,6 +25970,7 @@
       ],
       "tris": 1872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23334,6 +26055,7 @@
       ],
       "tris": 682,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23394,6 +26116,7 @@
       ],
       "tris": 1670,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23478,6 +26201,7 @@
       ],
       "tris": 4922,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23550,6 +26274,7 @@
       ],
       "tris": 1040,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23622,6 +26347,7 @@
       ],
       "tris": 3006,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23694,6 +26420,7 @@
       ],
       "tris": 3562,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23811,6 +26538,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -23919,6 +26647,7 @@
       ],
       "tris": 2866,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24015,6 +26744,7 @@
       ],
       "tris": 394,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24075,6 +26805,7 @@
       ],
       "tris": 1308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24168,6 +26899,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24288,6 +27020,7 @@
       ],
       "tris": 996,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24384,6 +27117,7 @@
       ],
       "tris": 2266,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24516,6 +27250,7 @@
       ],
       "tris": 1516,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24600,6 +27335,7 @@
       ],
       "tris": 3982,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24672,6 +27408,7 @@
       ],
       "tris": 1656,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24756,6 +27493,7 @@
       ],
       "tris": 1178,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24861,6 +27599,7 @@
           "amp": 0.45
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -24945,6 +27684,7 @@
       ],
       "tris": 2200,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25053,6 +27793,7 @@
       ],
       "tris": 780,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25170,6 +27911,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25311,6 +28053,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25395,6 +28138,7 @@
       ],
       "tris": 1644,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25491,6 +28235,7 @@
       ],
       "tris": 1508,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25584,6 +28329,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25701,6 +28447,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25818,6 +28565,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25902,6 +28650,7 @@
       ],
       "tris": 2448,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -25962,6 +28711,7 @@
       ],
       "tris": 2260,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26022,6 +28772,7 @@
       ],
       "tris": 1996,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26082,6 +28833,7 @@
       ],
       "tris": 304,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26142,6 +28894,7 @@
       ],
       "tris": 432,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26226,6 +28979,7 @@
       ],
       "tris": 1016,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26298,6 +29052,7 @@
       ],
       "tris": 380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26346,6 +29101,7 @@
       ],
       "tris": 654,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26406,6 +29162,7 @@
       ],
       "tris": 710,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26490,6 +29247,7 @@
       ],
       "tris": 2256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26538,6 +29296,7 @@
       ],
       "tris": 986,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26622,6 +29381,7 @@
       ],
       "tris": 5248,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26694,6 +29454,7 @@
       ],
       "tris": 2596,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26778,6 +29539,7 @@
       ],
       "tris": 874,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26838,6 +29600,7 @@
       ],
       "tris": 380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26910,6 +29673,7 @@
       ],
       "tris": 2428,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -26970,6 +29734,7 @@
       ],
       "tris": 988,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27042,6 +29807,7 @@
       ],
       "tris": 852,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27090,6 +29856,7 @@
       ],
       "tris": 1716,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27186,6 +29953,7 @@
       ],
       "tris": 2506,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27294,6 +30062,7 @@
       ],
       "tris": 1256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27366,6 +30135,7 @@
       ],
       "tris": 1836,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27462,6 +30232,7 @@
       ],
       "tris": 1418,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27546,6 +30317,7 @@
       ],
       "tris": 438,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27618,6 +30390,7 @@
       ],
       "tris": 1438,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27714,6 +30487,7 @@
       ],
       "tris": 758,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27798,6 +30572,7 @@
       ],
       "tris": 1782,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27903,6 +30678,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -27987,6 +30763,7 @@
       ],
       "tris": 628,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28095,6 +30872,7 @@
       ],
       "tris": 1062,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28203,6 +30981,7 @@
       ],
       "tris": 1506,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28287,6 +31066,7 @@
       ],
       "tris": 1248,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28371,6 +31151,7 @@
       ],
       "tris": 2256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28455,6 +31236,7 @@
       ],
       "tris": 1856,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28563,6 +31345,7 @@
       ],
       "tris": 810,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28647,6 +31430,7 @@
       ],
       "tris": 1796,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28764,6 +31548,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28884,6 +31669,7 @@
       ],
       "tris": 1228,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -28968,6 +31754,7 @@
       ],
       "tris": 3696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29097,6 +31884,7 @@
           "amp": 0.45
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29226,6 +32014,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29346,6 +32135,7 @@
       ],
       "tris": 2194,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29451,6 +32241,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29571,6 +32362,7 @@
       ],
       "tris": 694,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29667,6 +32459,7 @@
       ],
       "tris": 1228,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29763,6 +32556,7 @@
       ],
       "tris": 1236,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29823,6 +32617,7 @@
       ],
       "tris": 494,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29919,6 +32714,7 @@
       ],
       "tris": 2058,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -29991,6 +32787,7 @@
       ],
       "tris": 1126,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30111,6 +32908,7 @@
       ],
       "tris": 3116,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30195,6 +32993,7 @@
       ],
       "tris": 1636,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30267,6 +33066,7 @@
       ],
       "tris": 856,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30387,6 +33187,7 @@
       ],
       "tris": 130,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30480,6 +33281,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30564,6 +33366,7 @@
       ],
       "tris": 2862,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30624,6 +33427,7 @@
       ],
       "tris": 1096,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30696,6 +33500,7 @@
       ],
       "tris": 1352,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30768,6 +33573,7 @@
       ],
       "tris": 1650,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -30876,6 +33682,7 @@
       ],
       "tris": 2958,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31053,6 +33860,7 @@
           "amp": 0.6
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31161,6 +33969,7 @@
       ],
       "tris": 1180,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31245,6 +34054,7 @@
       ],
       "tris": 558,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31329,6 +34139,7 @@
       ],
       "tris": 1944,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31437,6 +34248,7 @@
       ],
       "tris": 430,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31509,6 +34321,7 @@
       ],
       "tris": 2328,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31581,6 +34394,7 @@
       ],
       "tris": 1028,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31665,6 +34479,7 @@
       ],
       "tris": 978,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31749,6 +34564,7 @@
       ],
       "tris": 2396,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31842,6 +34658,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -31935,6 +34752,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32007,6 +34825,7 @@
       ],
       "tris": 458,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32103,6 +34922,7 @@
       ],
       "tris": 156,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32184,6 +35004,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32244,6 +35065,7 @@
       ],
       "tris": 1854,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32328,6 +35150,7 @@
       ],
       "tris": 476,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32412,6 +35235,7 @@
       ],
       "tris": 1152,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32484,6 +35308,7 @@
       ],
       "tris": 688,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32601,6 +35426,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32673,6 +35499,7 @@
       ],
       "tris": 1792,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32757,6 +35584,7 @@
       ],
       "tris": 706,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32853,6 +35681,7 @@
       ],
       "tris": 2842,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -32946,6 +35775,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33006,6 +35836,7 @@
       ],
       "tris": 720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33054,6 +35885,7 @@
       ],
       "tris": 844,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33114,6 +35946,7 @@
       ],
       "tris": 472,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33162,6 +35995,7 @@
       ],
       "tris": 1380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33222,6 +36056,7 @@
       ],
       "tris": 1036,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33282,6 +36117,7 @@
       ],
       "tris": 1584,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33366,6 +36202,7 @@
       ],
       "tris": 416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33414,6 +36251,7 @@
       ],
       "tris": 1936,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33462,6 +36300,7 @@
       ],
       "tris": 1744,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33510,6 +36349,7 @@
       ],
       "tris": 320,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33579,6 +36419,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33672,6 +36513,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33789,6 +36631,7 @@
           "amp": 0.6
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33882,6 +36725,7 @@
           "amp": 0.3
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -33963,6 +36807,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34023,6 +36868,7 @@
       ],
       "tris": 204,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34071,6 +36917,7 @@
       ],
       "tris": 1536,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34107,6 +36954,7 @@
       ],
       "tris": 392,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34155,6 +37003,7 @@
       ],
       "tris": 1344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34227,6 +37076,7 @@
       ],
       "tris": 1276,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34299,6 +37149,7 @@
       ],
       "tris": 356,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34347,6 +37198,7 @@
       ],
       "tris": 256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34383,6 +37235,7 @@
       ],
       "tris": 380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34455,6 +37308,7 @@
       ],
       "tris": 476,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34515,6 +37369,7 @@
       ],
       "tris": 110,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34575,6 +37430,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34647,6 +37503,7 @@
       ],
       "tris": 86,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34767,6 +37624,7 @@
       ],
       "tris": 552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34815,6 +37673,7 @@
       ],
       "tris": 252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34851,6 +37710,7 @@
       ],
       "tris": 132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34887,6 +37747,7 @@
       ],
       "tris": 3192,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -34947,6 +37808,7 @@
       ],
       "tris": 1890,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35019,6 +37881,7 @@
       ],
       "tris": 2500,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35091,6 +37954,7 @@
       ],
       "tris": 1756,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35151,6 +38015,7 @@
       ],
       "tris": 1120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35211,6 +38076,7 @@
       ],
       "tris": 1692,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35295,6 +38161,7 @@
       ],
       "tris": 756,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35343,6 +38210,7 @@
       ],
       "tris": 3284,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35424,6 +38292,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35529,6 +38398,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35646,6 +38516,7 @@
           "amp": 0.6
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35739,6 +38610,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35820,6 +38692,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35880,6 +38753,7 @@
       ],
       "tris": 276,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35928,6 +38802,7 @@
       ],
       "tris": 1806,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -35976,6 +38851,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36048,6 +38924,7 @@
       ],
       "tris": 110,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36108,6 +38985,7 @@
       ],
       "tris": 1566,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36168,6 +39046,7 @@
       ],
       "tris": 470,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36228,6 +39107,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36300,6 +39180,7 @@
       ],
       "tris": 522,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36360,6 +39241,7 @@
       ],
       "tris": 476,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36420,6 +39302,7 @@
       ],
       "tris": 762,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36468,6 +39351,7 @@
       ],
       "tris": 308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36516,6 +39400,7 @@
       ],
       "tris": 568,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36597,6 +39482,7 @@
           "amp": 0.35
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36681,6 +39567,7 @@
       ],
       "tris": 1668,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36765,6 +39652,7 @@
       ],
       "tris": 1788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36849,6 +39737,7 @@
       ],
       "tris": 668,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -36909,6 +39798,7 @@
       ],
       "tris": 1600,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37038,6 +39928,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37155,6 +40046,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37227,6 +40119,7 @@
       ],
       "tris": 2232,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37311,6 +40204,7 @@
       ],
       "tris": 806,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37383,6 +40277,7 @@
       ],
       "tris": 1504,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37443,6 +40338,7 @@
       ],
       "tris": 2712,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37503,6 +40399,7 @@
       ],
       "tris": 5256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37635,6 +40532,7 @@
       ],
       "tris": 8264,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37719,6 +40617,7 @@
       ],
       "tris": 11336,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -37839,6 +40738,7 @@
       ],
       "tris": 9584,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38007,6 +40907,7 @@
       ],
       "tris": 6540,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38115,6 +41016,7 @@
       ],
       "tris": 27760,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38211,6 +41113,7 @@
       ],
       "tris": 5848,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38295,6 +41198,7 @@
       ],
       "tris": 6468,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38415,6 +41319,7 @@
       ],
       "tris": 1136,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38487,6 +41392,7 @@
       ],
       "tris": 720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38547,6 +41453,7 @@
       ],
       "tris": 840,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38619,6 +41526,7 @@
       ],
       "tris": 504,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38679,6 +41587,7 @@
       ],
       "tris": 1164,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38739,6 +41648,7 @@
       ],
       "tris": 880,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38799,6 +41709,7 @@
       ],
       "tris": 1416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38883,6 +41794,7 @@
       ],
       "tris": 416,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38943,6 +41855,7 @@
       ],
       "tris": 1632,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -38991,6 +41904,7 @@
       ],
       "tris": 1744,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39039,6 +41953,7 @@
       ],
       "tris": 516,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39108,6 +42023,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39189,6 +42105,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39294,6 +42211,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39387,6 +42305,7 @@
           "amp": 0.3
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39468,6 +42387,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39540,6 +42460,7 @@
       ],
       "tris": 212,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39576,6 +42497,7 @@
       ],
       "tris": 564,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39624,6 +42546,7 @@
       ],
       "tris": 392,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39672,6 +42595,7 @@
       ],
       "tris": 1344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39744,6 +42668,7 @@
       ],
       "tris": 1120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39816,6 +42741,7 @@
       ],
       "tris": 356,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39876,6 +42802,7 @@
       ],
       "tris": 256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39912,6 +42839,7 @@
       ],
       "tris": 272,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -39972,6 +42900,7 @@
       ],
       "tris": 256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40044,6 +42973,7 @@
       ],
       "tris": 74,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40116,6 +43046,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40188,6 +43119,7 @@
       ],
       "tris": 86,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40308,6 +43240,7 @@
       ],
       "tris": 552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40356,6 +43289,7 @@
       ],
       "tris": 252,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40392,6 +43326,7 @@
       ],
       "tris": 228,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40452,6 +43387,7 @@
       ],
       "tris": 3408,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40512,6 +43448,7 @@
       ],
       "tris": 1784,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40584,6 +43521,7 @@
       ],
       "tris": 2236,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40656,6 +43594,7 @@
       ],
       "tris": 1444,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40716,6 +43655,7 @@
       ],
       "tris": 940,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40776,6 +43716,7 @@
       ],
       "tris": 1488,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40860,6 +43801,7 @@
       ],
       "tris": 724,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40908,6 +43850,7 @@
       ],
       "tris": 3044,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -40989,6 +43932,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41094,6 +44038,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41199,6 +44144,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41292,6 +44238,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41373,6 +44320,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41445,6 +44393,7 @@
       ],
       "tris": 132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41481,6 +44430,7 @@
       ],
       "tris": 1560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41529,6 +44479,7 @@
       ],
       "tris": 330,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41601,6 +44552,7 @@
       ],
       "tris": 210,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41673,6 +44625,7 @@
       ],
       "tris": 1074,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41733,6 +44686,7 @@
       ],
       "tris": 470,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41793,6 +44747,7 @@
       ],
       "tris": 242,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41865,6 +44820,7 @@
       ],
       "tris": 522,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41925,6 +44881,7 @@
       ],
       "tris": 392,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -41997,6 +44954,7 @@
       ],
       "tris": 704,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42057,6 +45015,7 @@
       ],
       "tris": 308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42105,6 +45064,7 @@
       ],
       "tris": 568,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42186,6 +45146,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42270,6 +45231,7 @@
       ],
       "tris": 448,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42318,6 +45280,7 @@
       ],
       "tris": 440,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42378,6 +45341,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42438,6 +45402,7 @@
       ],
       "tris": 532,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42486,6 +45451,7 @@
       ],
       "tris": 968,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42558,6 +45524,7 @@
       ],
       "tris": 532,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42618,6 +45585,7 @@
       ],
       "tris": 308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42678,6 +45646,7 @@
       ],
       "tris": 344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42759,6 +45728,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42855,6 +45825,7 @@
       ],
       "tris": 396,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42915,6 +45886,7 @@
       ],
       "tris": 668,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -42999,6 +45971,7 @@
       ],
       "tris": 1124,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43047,6 +46020,7 @@
       ],
       "tris": 196,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43095,6 +46069,7 @@
       ],
       "tris": 680,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43143,6 +46118,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43224,6 +46200,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43284,6 +46261,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43365,6 +46343,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43461,6 +46440,7 @@
       ],
       "tris": 648,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43521,6 +46501,7 @@
       ],
       "tris": 2896,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43581,6 +46562,7 @@
       ],
       "tris": 460,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43641,6 +46623,7 @@
       ],
       "tris": 534,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43725,6 +46708,7 @@
       ],
       "tris": 1196,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43773,6 +46757,7 @@
       ],
       "tris": 550,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43845,6 +46830,7 @@
       ],
       "tris": 672,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -43929,6 +46915,7 @@
       ],
       "tris": 1632,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44001,6 +46988,7 @@
       ],
       "tris": 564,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44094,6 +47082,7 @@
           "amp": 1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44166,6 +47155,7 @@
       ],
       "tris": 1444,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44250,6 +47240,7 @@
       ],
       "tris": 988,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44322,6 +47313,7 @@
       ],
       "tris": 456,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44403,6 +47395,7 @@
           "amp": 1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44487,6 +47480,7 @@
       ],
       "tris": 412,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44523,6 +47517,7 @@
       ],
       "tris": 1344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44604,6 +47599,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44700,6 +47696,7 @@
       ],
       "tris": 1546,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44796,6 +47793,7 @@
       ],
       "tris": 826,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44880,6 +47878,7 @@
       ],
       "tris": 2180,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -44961,6 +47960,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45045,6 +48045,7 @@
       ],
       "tris": 1088,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45129,6 +48130,7 @@
       ],
       "tris": 5288,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45210,6 +48212,7 @@
           "amp": 0.65
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45294,6 +48297,7 @@
       ],
       "tris": 4072,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45378,6 +48382,7 @@
       ],
       "tris": 1696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45471,6 +48476,7 @@
           "amp": 0.45
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45579,6 +48585,7 @@
       ],
       "tris": 630,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45663,6 +48670,7 @@
       ],
       "tris": 1134,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45759,6 +48767,7 @@
       ],
       "tris": 13080,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45855,6 +48864,7 @@
       ],
       "tris": 2572,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -45963,6 +48973,7 @@
       ],
       "tris": 422,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46047,6 +49058,7 @@
       ],
       "tris": 3270,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46155,6 +49167,7 @@
       ],
       "tris": 2000,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46260,6 +49273,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46392,6 +49406,7 @@
       ],
       "tris": 6596,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46500,6 +49515,7 @@
       ],
       "tris": 3678,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46620,6 +49636,7 @@
       ],
       "tris": 4936,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46704,6 +49721,7 @@
       ],
       "tris": 2200,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46776,6 +49794,7 @@
       ],
       "tris": 2582,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46860,6 +49879,7 @@
       ],
       "tris": 1704,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -46932,6 +49952,7 @@
       ],
       "tris": 414,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47016,6 +50037,7 @@
       ],
       "tris": 642,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47124,6 +50146,7 @@
       ],
       "tris": 744,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47220,6 +50243,7 @@
       ],
       "tris": 1836,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47268,6 +50292,7 @@
       ],
       "tris": 184,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47316,6 +50341,7 @@
       ],
       "tris": 756,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47388,6 +50414,7 @@
       ],
       "tris": 176,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47436,6 +50463,7 @@
       ],
       "tris": 140,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47472,6 +50500,7 @@
       ],
       "tris": 680,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47544,6 +50573,7 @@
       ],
       "tris": 1184,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47613,6 +50643,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47673,6 +50704,7 @@
       ],
       "tris": 184,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47721,6 +50753,7 @@
       ],
       "tris": 240,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47781,6 +50814,7 @@
       ],
       "tris": 108,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47841,6 +50875,7 @@
       ],
       "tris": 712,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47889,6 +50924,7 @@
       ],
       "tris": 1272,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -47961,6 +50997,7 @@
       ],
       "tris": 120,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48009,6 +51046,7 @@
       ],
       "tris": 184,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48057,6 +51095,7 @@
       ],
       "tris": 460,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48129,6 +51168,7 @@
       ],
       "tris": 6792,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48213,6 +51253,7 @@
       ],
       "tris": 304,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48261,6 +51302,7 @@
       ],
       "tris": 204,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48321,6 +51363,7 @@
       ],
       "tris": 272,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48369,6 +51412,7 @@
       ],
       "tris": 422,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48441,6 +51485,7 @@
       ],
       "tris": 128,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48477,6 +51522,7 @@
       ],
       "tris": 1068,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48549,6 +51595,7 @@
       ],
       "tris": 604,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48585,6 +51632,7 @@
       ],
       "tris": 3588,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48657,6 +51705,7 @@
       ],
       "tris": 1362,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48741,6 +51790,7 @@
       ],
       "tris": 4298,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48873,6 +51923,7 @@
       ],
       "tris": 2642,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -48969,6 +52020,7 @@
       ],
       "tris": 6400,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49065,6 +52117,7 @@
       ],
       "tris": 916,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49161,6 +52214,7 @@
       ],
       "tris": 948,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49257,6 +52311,7 @@
       ],
       "tris": 1380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49329,6 +52384,7 @@
       ],
       "tris": 1506,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49434,6 +52490,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49563,6 +52620,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49659,6 +52717,7 @@
       ],
       "tris": 6122,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49731,6 +52790,7 @@
       ],
       "tris": 2040,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49803,6 +52863,7 @@
       ],
       "tris": 890,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49887,6 +52948,7 @@
       ],
       "tris": 3322,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -49992,6 +53054,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50064,6 +53127,7 @@
       ],
       "tris": 1110,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50160,6 +53224,7 @@
       ],
       "tris": 502,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50244,6 +53309,7 @@
       ],
       "tris": 832,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50328,6 +53394,7 @@
       ],
       "tris": 3114,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50412,6 +53479,7 @@
       ],
       "tris": 1042,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50505,6 +53573,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50589,6 +53658,7 @@
       ],
       "tris": 850,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50661,6 +53731,7 @@
       ],
       "tris": 1132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50733,6 +53804,7 @@
       ],
       "tris": 2340,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50805,6 +53877,7 @@
       ],
       "tris": 998,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50901,6 +53974,7 @@
       ],
       "tris": 648,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -50961,6 +54035,7 @@
       ],
       "tris": 630,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51033,6 +54108,7 @@
       ],
       "tris": 2240,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51129,6 +54205,7 @@
       ],
       "tris": 564,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51189,6 +54266,7 @@
       ],
       "tris": 1372,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51285,6 +54363,7 @@
       ],
       "tris": 1720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51393,6 +54472,7 @@
       ],
       "tris": 2124,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51501,6 +54581,7 @@
       ],
       "tris": 1762,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51597,6 +54678,7 @@
       ],
       "tris": 1936,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51693,6 +54775,7 @@
       ],
       "tris": 2324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51801,6 +54884,7 @@
       ],
       "tris": 1474,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51885,6 +54969,7 @@
       ],
       "tris": 1926,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -51981,6 +55066,7 @@
       ],
       "tris": 1768,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52065,6 +55151,7 @@
       ],
       "tris": 2320,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52149,6 +55236,7 @@
       ],
       "tris": 834,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52209,6 +55297,7 @@
       ],
       "tris": 3926,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52317,6 +55406,7 @@
       ],
       "tris": 3452,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52413,6 +55503,7 @@
       ],
       "tris": 1912,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52521,6 +55612,7 @@
       ],
       "tris": 4186,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52674,6 +55766,7 @@
           "amp": 1.35
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52758,6 +55851,7 @@
       ],
       "tris": 2176,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52830,6 +55924,7 @@
       ],
       "tris": 1908,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -52926,6 +56021,7 @@
       ],
       "tris": 2218,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53031,6 +56127,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53103,6 +56200,7 @@
       ],
       "tris": 1662,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53232,6 +56330,7 @@
           "amp": 0.75
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53340,6 +56439,7 @@
       ],
       "tris": 2642,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53448,6 +56548,7 @@
       ],
       "tris": 2918,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53532,6 +56633,7 @@
       ],
       "tris": 2364,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53604,6 +56706,7 @@
       ],
       "tris": 1086,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53700,6 +56803,7 @@
       ],
       "tris": 454,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53772,6 +56876,7 @@
       ],
       "tris": 1050,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53856,6 +56961,7 @@
       ],
       "tris": 4502,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53928,6 +57034,7 @@
       ],
       "tris": 2236,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -53988,6 +57095,7 @@
       ],
       "tris": 1692,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54060,6 +57168,7 @@
       ],
       "tris": 2692,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54177,6 +57286,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54261,6 +57371,7 @@
       ],
       "tris": 4088,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54321,6 +57432,7 @@
       ],
       "tris": 1808,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54393,6 +57505,7 @@
       ],
       "tris": 1620,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54453,6 +57566,7 @@
       ],
       "tris": 2244,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54501,6 +57615,7 @@
       ],
       "tris": 1336,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54573,6 +57688,7 @@
       ],
       "tris": 1912,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54633,6 +57749,7 @@
       ],
       "tris": 732,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54693,6 +57810,7 @@
       ],
       "tris": 700,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54765,6 +57883,7 @@
       ],
       "tris": 548,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54813,6 +57932,7 @@
       ],
       "tris": 776,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54861,6 +57981,7 @@
       ],
       "tris": 404,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54921,6 +58042,7 @@
       ],
       "tris": 900,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -54993,6 +58115,7 @@
       ],
       "tris": 720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55086,6 +58209,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55146,6 +58270,7 @@
       ],
       "tris": 4944,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55227,6 +58352,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55311,6 +58437,7 @@
       ],
       "tris": 4648,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55407,6 +58534,7 @@
       ],
       "tris": 506,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55500,6 +58628,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55584,6 +58713,7 @@
       ],
       "tris": 1488,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55668,6 +58798,7 @@
       ],
       "tris": 498,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55752,6 +58883,7 @@
       ],
       "tris": 550,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55860,6 +58992,7 @@
       ],
       "tris": 1260,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -55961,6 +59094,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56057,6 +59191,7 @@
       ],
       "tris": 352,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56117,6 +59252,7 @@
       ],
       "tris": 42,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56153,6 +59289,7 @@
       ],
       "tris": 132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56201,6 +59338,7 @@
       ],
       "tris": 696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56273,6 +59411,7 @@
       ],
       "tris": 788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56342,6 +59481,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56423,6 +59563,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56516,6 +59657,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56600,6 +59742,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56681,6 +59824,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56762,6 +59906,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56867,6 +60012,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -56951,6 +60097,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57011,6 +60158,7 @@
       ],
       "tris": 11376,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57083,6 +60231,7 @@
       ],
       "tris": 2576,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57119,6 +60268,7 @@
       ],
       "tris": 1136,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57167,6 +60317,7 @@
       ],
       "tris": 1176,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57263,6 +60414,7 @@
       ],
       "tris": 330,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57323,6 +60475,7 @@
       ],
       "tris": 898,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57407,6 +60560,7 @@
       ],
       "tris": 2422,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57479,6 +60633,7 @@
       ],
       "tris": 542,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57563,6 +60718,7 @@
       ],
       "tris": 2308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57647,6 +60803,7 @@
       ],
       "tris": 4958,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57719,6 +60876,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57800,6 +60958,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57881,6 +61040,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -57965,6 +61125,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58025,6 +61186,7 @@
       ],
       "tris": 344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58085,6 +61247,7 @@
       ],
       "tris": 648,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58133,6 +61296,7 @@
       ],
       "tris": 680,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58202,6 +61366,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58286,6 +61451,7 @@
       ],
       "tris": 668,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58391,6 +61557,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58475,6 +61642,7 @@
       ],
       "tris": 532,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58523,6 +61691,7 @@
       ],
       "tris": 308,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58571,6 +61740,7 @@
       ],
       "tris": 460,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58619,6 +61789,7 @@
       ],
       "tris": 800,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58679,6 +61850,7 @@
       ],
       "tris": 396,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58739,6 +61911,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58799,6 +61972,7 @@
       ],
       "tris": 448,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58847,6 +62021,7 @@
       ],
       "tris": 440,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58907,6 +62082,7 @@
       ],
       "tris": 1124,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -58955,6 +62131,7 @@
       ],
       "tris": 872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59036,6 +62213,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59096,6 +62274,7 @@
       ],
       "tris": 292,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59156,6 +62335,7 @@
       ],
       "tris": 824,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59228,6 +62408,7 @@
       ],
       "tris": 256,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59264,6 +62445,7 @@
       ],
       "tris": 632,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59348,6 +62530,7 @@
       ],
       "tris": 654,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59444,6 +62627,7 @@
       ],
       "tris": 512,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59516,6 +62700,7 @@
       ],
       "tris": 644,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59588,6 +62773,7 @@
       ],
       "tris": 688,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59684,6 +62870,7 @@
       ],
       "tris": 6904,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59792,6 +62979,7 @@
       ],
       "tris": 11372,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59888,6 +63076,7 @@
       ],
       "tris": 872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -59936,6 +63125,7 @@
       ],
       "tris": 5868,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60008,6 +63198,7 @@
       ],
       "tris": 5836,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60092,6 +63283,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60152,6 +63344,7 @@
       ],
       "tris": 788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60221,6 +63414,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60290,6 +63484,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60371,6 +63566,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60476,6 +63672,7 @@
           "amp": 0.6
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60545,6 +63742,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60617,6 +63815,7 @@
       ],
       "tris": 3960,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60734,6 +63933,7 @@
           "amp": 2.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60839,6 +64039,7 @@
           "amp": 1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60899,6 +64100,7 @@
       ],
       "tris": 588,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -60959,6 +64161,7 @@
       ],
       "tris": 520,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61019,6 +64222,7 @@
       ],
       "tris": 740,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61055,6 +64259,7 @@
       ],
       "tris": 692,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61127,6 +64332,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61211,6 +64417,7 @@
       ],
       "tris": 696,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61304,6 +64511,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61385,6 +64593,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61469,6 +64678,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61529,6 +64739,7 @@
       ],
       "tris": 2028,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61613,6 +64824,7 @@
       ],
       "tris": 608,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61685,6 +64897,7 @@
       ],
       "tris": 788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61754,6 +64967,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61835,6 +65049,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -61940,6 +65155,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62036,6 +65252,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62117,6 +65334,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62210,6 +65428,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62294,6 +65513,7 @@
       ],
       "tris": 1168,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62354,6 +65574,7 @@
       ],
       "tris": 1884,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62402,6 +65623,7 @@
       ],
       "tris": 1056,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62462,6 +65684,7 @@
       ],
       "tris": 2728,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62510,6 +65733,7 @@
       ],
       "tris": 616,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62546,6 +65770,7 @@
       ],
       "tris": 324,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62603,6 +65828,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62675,6 +65901,7 @@
       ],
       "tris": 292,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62735,6 +65962,7 @@
       ],
       "tris": 604,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62807,6 +66035,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62888,6 +66117,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -62969,6 +66199,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63053,6 +66284,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63113,6 +66345,7 @@
       ],
       "tris": 344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63173,6 +66406,7 @@
       ],
       "tris": 3584,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63233,6 +66467,7 @@
       ],
       "tris": 132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63290,6 +66525,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63362,6 +66598,7 @@
       ],
       "tris": 1132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63422,6 +66659,7 @@
       ],
       "tris": 628,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63482,6 +66720,7 @@
       ],
       "tris": 768,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63554,6 +66793,7 @@
       ],
       "tris": 280,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63602,6 +66842,7 @@
       ],
       "tris": 472,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63650,6 +66891,7 @@
       ],
       "tris": 380,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63710,6 +66952,7 @@
       ],
       "tris": 732,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63779,6 +67022,7 @@
           "amp": 0.55
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63875,6 +67119,7 @@
       ],
       "tris": 1568,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -63959,6 +67204,7 @@
       ],
       "tris": 2222,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64067,6 +67313,7 @@
       ],
       "tris": 366,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64163,6 +67410,7 @@
       ],
       "tris": 680,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64268,6 +67516,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64349,6 +67598,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64433,6 +67683,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64505,6 +67756,7 @@
       ],
       "tris": 344,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64565,6 +67817,7 @@
       ],
       "tris": 872,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64613,6 +67866,7 @@
       ],
       "tris": 924,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64661,6 +67915,7 @@
       ],
       "tris": 484,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64742,6 +67997,7 @@
           "amp": 1.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64850,6 +68106,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -64910,6 +68167,7 @@
       ],
       "tris": 7036,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65018,6 +68276,7 @@
       ],
       "tris": 304,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65090,6 +68349,7 @@
       ],
       "tris": 744,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65195,6 +68455,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65276,6 +68537,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65369,6 +68631,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65453,6 +68716,7 @@
       ],
       "tris": 508,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65525,6 +68789,7 @@
       ],
       "tris": 720,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65618,6 +68883,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65723,6 +68989,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65783,6 +69050,7 @@
       ],
       "tris": 1168,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65864,6 +69132,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -65948,6 +69217,7 @@
       ],
       "tris": 3116,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66056,6 +69326,7 @@
       ],
       "tris": 3208,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66152,6 +69423,7 @@
       ],
       "tris": 880,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66236,6 +69508,7 @@
       ],
       "tris": 2424,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66332,6 +69605,7 @@
       ],
       "tris": 144,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66380,6 +69654,7 @@
       ],
       "tris": 448,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66416,6 +69691,7 @@
       ],
       "tris": 392,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66488,6 +69764,7 @@
       ],
       "tris": 272,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66569,6 +69846,7 @@
           "amp": 0.4
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66629,6 +69907,7 @@
       ],
       "tris": 72,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66665,6 +69944,7 @@
       ],
       "tris": 2536,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66725,6 +70005,7 @@
       ],
       "tris": 608,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66797,6 +70078,7 @@
       ],
       "tris": 2080,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66881,6 +70163,7 @@
       ],
       "tris": 552,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -66965,6 +70248,7 @@
       ],
       "tris": 2512,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67049,6 +70333,7 @@
       ],
       "tris": 5596,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67106,6 +70391,7 @@
           "amp": 0.5
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67202,6 +70488,7 @@
       ],
       "tris": 808,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67274,6 +70561,7 @@
       ],
       "tris": 560,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67334,6 +70622,7 @@
       ],
       "tris": 4540,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67370,6 +70659,7 @@
       ],
       "tris": 968,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67454,6 +70744,7 @@
       ],
       "tris": 604,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67550,6 +70841,7 @@
       ],
       "tris": 4404,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67622,6 +70914,7 @@
       ],
       "tris": 524,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67706,6 +70999,7 @@
       ],
       "tris": 588,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67778,6 +71072,7 @@
       ],
       "tris": 4786,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67862,6 +71157,7 @@
       ],
       "tris": 3776,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67934,6 +71230,7 @@
       ],
       "tris": 784,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -67994,6 +71291,7 @@
       ],
       "tris": 1694,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68066,6 +71364,7 @@
       ],
       "tris": 1788,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68114,6 +71413,7 @@
       ],
       "tris": 1608,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68219,6 +71519,7 @@
           "amp": 0.35
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68384,6 +71685,7 @@
           "amp": 1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68468,6 +71770,7 @@
       ],
       "tris": 1210,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68516,6 +71819,7 @@
       ],
       "tris": 466,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68588,6 +71892,7 @@
       ],
       "tris": 420,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68636,6 +71941,7 @@
       ],
       "tris": 9086,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68708,6 +72014,7 @@
       ],
       "tris": 5570,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68780,6 +72087,7 @@
       ],
       "tris": 9320,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68888,6 +72196,7 @@
       ],
       "tris": 132,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68936,6 +72245,7 @@
       ],
       "tris": 292,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -68996,6 +72306,7 @@
       ],
       "tris": 604,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69068,6 +72379,7 @@
       ],
       "tris": 868,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69161,6 +72473,7 @@
           "amp": 0.9
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69266,6 +72579,7 @@
           "amp": 1
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69359,6 +72673,7 @@
           "amp": 0.85
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69443,6 +72758,7 @@
       ],
       "tris": 1806,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69527,6 +72843,7 @@
       ],
       "tris": 680,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69620,6 +72937,7 @@
           "amp": 0.7
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69701,6 +73019,7 @@
           "amp": 0.8
         }
       ],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69785,6 +73104,7 @@
       ],
       "tris": 384,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,
@@ -69845,6 +73165,7 @@
       ],
       "tris": 740,
       "fixtures": [],
+      "seats": [],
       "surfaces": [
         {
           "surface": 0,

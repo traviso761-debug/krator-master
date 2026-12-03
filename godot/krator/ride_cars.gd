@@ -11,11 +11,15 @@
 class_name RideCars
 extends Node3D
 
+const VehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
+
 const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
 const WATERCRAFT_PACK_KULANEWA := "res://data/vehicles/kulanewa_watercraft.glb"
 const WATERCRAFT_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
 const WATERCRAFT_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
+const WATERCRAFT_PACK_RINGSEA := "res://data/vehicles/ringsea.glb"
+const WATERCRAFT_PACK_FLEETBORN := "res://data/vehicles/fleetborn_deep_ward_vessels.glb"
 
 const WATERCRAFT_SPECS: Dictionary = {
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
@@ -204,10 +208,114 @@ const WATERCRAFT_SPECS: Dictionary = {
 			"Pivot_Wheel_BL", "Pivot_Wheel_BR",
 		],
 	},
+
+	# --- Core Ring-Sea / Drownlands Ark-Fleet Hulls (`ringsea.glb` 89c–89g, 5) ---
+	"ark_catamaran": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "arkCatamaran",
+		"node_name": "arkCatamaran__v0",
+		"culture": "cflit_qbon",
+		"moonpool_hole": [4.2, 5.2],
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"ark_smelter": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "arkSmelter",
+		"node_name": "arkSmelter__v0",
+		"culture": "cflit_qbon",
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"ark_dive_tender": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "arkDiveTender",
+		"node_name": "arkDiveTender__v0",
+		"culture": "cflit_qbon",
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"ark_scout_tri": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "arkScoutTri",
+		"node_name": "arkScoutTri__v0",
+		"culture": "cflit_qbon",
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"ark_chained_ward": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "arkChainedWard",
+		"node_name": "arkChainedWard__v0",
+		"culture": "cflit_qbon",
+		"moonpool_hole": [4.2, 5.2],
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
+	# --- Specialist Fleet-Born & Shore-Kin Anchorage Hulls (`fleetborn_deep_ward_vessels.glb` 89m–89q, 5) ---
+	"ark_bell_scow": {
+		"glb_path": WATERCRAFT_PACK_FLEETBORN,
+		"node_name": "arkBellScow",
+		"culture": "cflit_qbon",
+		"slots": ["Slot_Cargo_FrostCoralBaskets"],
+		"default_slots": ["Slot_Cargo_FrostCoralBaskets"],
+		"pivots": ["Pivot_DivingBell", "Pivot_SteeringSweep"],
+	},
+	"ark_hydro_skiff": {
+		"glb_path": WATERCRAFT_PACK_FLEETBORN,
+		"node_name": "arkHydroSkiff",
+		"culture": "cflit_qbon",
+		"slots": ["Slot_Cargo_HydrophoneSpools"],
+		"default_slots": ["Slot_Cargo_HydrophoneSpools"],
+		"pivots": ["Pivot_WinchBoom", "Pivot_YardSail", "Pivot_LateenYard", "Pivot_SteeringSweep"],
+	},
+	"ark_cistern_hulk": {
+		"glb_path": WATERCRAFT_PACK_FLEETBORN,
+		"node_name": "arkCisternHulk",
+		"culture": "cflit_qbon",
+		"slots": ["Slot_Cargo_FreshwaterCarboys"],
+		"default_slots": ["Slot_Cargo_FreshwaterCarboys"],
+		"pivots": ["Pivot_YardSail", "Pivot_SteeringSweep"],
+	},
+	"ark_barter_lighter": {
+		"glb_path": WATERCRAFT_PACK_FLEETBORN,
+		"node_name": "arkBarterLighter",
+		"culture": "cflit_qbon",
+		"slots": ["Slot_Cargo_PaktongBarterSwap"],
+		"default_slots": ["Slot_Cargo_PaktongBarterSwap"],
+		"pivots": [
+			"Pivot_WinchBoom",
+			"Pivot_Oar_0", "Pivot_Oar_1", "Pivot_Oar_2", "Pivot_Oar_3",
+			"Pivot_SteeringSweep",
+		],
+	},
+	"sk_byssus_proa": {
+		"glb_path": WATERCRAFT_PACK_FLEETBORN,
+		"node_name": "skByssusProa",
+		"culture": "shore_kin",
+		"slots": ["Slot_Cargo_ByssusNets"],
+		"default_slots": ["Slot_Cargo_ByssusNets"],
+		"pivots": ["Pivot_LateenYard", "Pivot_Paddle"],
+	},
 }
 
 static var _pack_cache: Dictionary = {}   # glb_path -> raw full Node3D
 static var _hull_cache: Dictionary = {}   # vessel_key -> { "proto": Node3D, "shapes": Array[{shape, xf}] }
+static var _vehicles_loader: VehiclesLoaderScript = null
+static var _ringsea_state_cache: GLTFState = null
+static var _ringsea_meta_cache: Dictionary = {}
+static var _ringsea_tex_cache: Dictionary = {}
 
 var M: Dictionary
 var cars := []   # [{body, si, k, doors: {id: {block: CollisionShape3D, plate: CollisionShape3D, link: NavigationLink3D}}, hull: Node3D}]
@@ -236,6 +344,10 @@ static func clear_watercraft_cache() -> void:
 		if gn is Node and is_instance_valid(gn):
 			(gn as Node).free()
 	_pack_cache.clear()
+	_vehicles_loader = null
+	_ringsea_state_cache = null
+	_ringsea_meta_cache.clear()
+	_ringsea_tex_cache.clear()
 
 
 static func _accum_local_transform(ancestor: Node3D, leaf: Node3D) -> Transform3D:
@@ -253,6 +365,247 @@ static func _is_collider_name(nm: String) -> bool:
 	return low.ends_with("-convcolonly") or low.contains("collider")
 
 
+static func _load_hydrated_tex(abs_path: String, role := "albedo") -> Texture2D:
+	if _ringsea_tex_cache.has(abs_path):
+		return _ringsea_tex_cache[abs_path] as Texture2D
+	if not FileAccess.file_exists(abs_path) or KratorGalleryNav.is_lfs_pointer(abs_path):
+		return null
+	var t := KratorCook.texture_file(abs_path, role)
+	_ringsea_tex_cache[abs_path] = t
+	return t
+
+
+static func _build_hydrated_ringsea_mat(gmat: Dictionary, culture: String) -> Material:
+	var ex: Dictionary = gmat.get("extras", {}) as Dictionary
+	var is_foam := bool(ex.get("foam", false))
+	if is_foam:
+		var fmat := StandardMaterial3D.new()
+		fmat.resource_name = "foam"
+		fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fmat.albedo_color = Color(0.90, 0.96, 0.96, 0.34)
+		fmat.roughness = 0.88
+		fmat.metallic = 0.0
+		return fmat
+
+	var repo_root := ProjectSettings.globalize_path("res://..").trim_suffix("/")
+	var abs_gen_dir := ProjectSettings.globalize_path("res://data/vehicles/gen_tex").trim_suffix("/")
+	var pbr_d: Dictionary = gmat.get("pbrMetallicRoughness", {}) as Dictionary
+	var rough_v := float(ex.get("roughness", pbr_d.get("roughnessFactor", 0.72)))
+	var metal_v := float(ex.get("metalness", pbr_d.get("metallicFactor", 0.0)))
+	var double_sided := bool(ex.get("doubleSided", gmat.get("doubleSided", true)))
+	var alpha_cut := float(ex.get("alphaCutout", 0.0))
+	var uvs_arr: Array = ex.get("uvScale", [1.0, 1.0]) if ex.get("uvScale") is Array else [1.0, 1.0]
+	var uv_sc := Vector3(
+		float(uvs_arr[0]) if uvs_arr.size() >= 1 else 1.0,
+		float(uvs_arr[1]) if uvs_arr.size() >= 2 else 1.0,
+		1.0
+	)
+
+	var gen_tex_file := str(ex.get("genTex", "")) if ex.get("genTex") != null else ""
+	if gen_tex_file != "":
+		var gtex := _load_hydrated_tex(abs_gen_dir + "/" + gen_tex_file, "albedo")
+		var sm_gen := StandardMaterial3D.new()
+		sm_gen.resource_name = str(gmat.get("name", "sail"))
+		sm_gen.cull_mode = BaseMaterial3D.CULL_DISABLED if double_sided else BaseMaterial3D.CULL_BACK
+		sm_gen.albedo_texture = gtex
+		sm_gen.roughness = rough_v
+		sm_gen.metallic = metal_v
+		sm_gen.uv1_scale = uv_sc
+		if alpha_cut > 0.0:
+			sm_gen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			sm_gen.alpha_scissor_threshold = alpha_cut
+		return sm_gen
+
+	var lib_id := str(ex.get("lib", "")) if ex.get("lib") != null else ""
+	if culture == "cflit_qbon":
+		if lib_id == "metal.steel.brushed":
+			lib_id = "metal.paktong.brushed"
+			metal_v = maxf(metal_v, 0.85)
+			rough_v = minf(rough_v, 0.32)
+		elif lib_id == "stone.soapstone":
+			lib_id = "stone.nephrite"
+	if lib_id == "":
+		lib_id = "wood.painted"
+
+	var lib_dir := repo_root + "/core/materials/" + (lib_id if lib_id.begins_with("patterns/") else ("library/" + lib_id))
+	var sm := StandardMaterial3D.new()
+	sm.resource_name = str(gmat.get("name", lib_id))
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED if double_sided else BaseMaterial3D.CULL_BACK
+	sm.vertex_color_use_as_albedo = true
+	sm.vertex_color_is_srgb = false
+	sm.roughness = rough_v
+	sm.metallic = metal_v
+	sm.uv1_scale = uv_sc
+
+	for ext: String in [".jpg", ".png"]:
+		var at := _load_hydrated_tex(lib_dir + "/albedo" + ext, "albedo")
+		if at != null:
+			sm.albedo_texture = at
+			break
+	for ext: String in [".jpg", ".png"]:
+		var nt := _load_hydrated_tex(lib_dir + "/normal" + ext, "normal")
+		if nt != null:
+			sm.normal_enabled = true
+			sm.normal_texture = nt
+			break
+	for ext: String in [".jpg", ".png"]:
+		var rt := _load_hydrated_tex(lib_dir + "/roughness" + ext, "rough")
+		if rt != null:
+			sm.roughness_texture = rt
+			break
+	return sm
+
+
+static func _build_deck_shapes_from_meta(pmeta: Dictionary, wspec: Dictionary) -> Array:
+	var w := maxf(2.0, float(pmeta.get("w", 8.0))) * 0.88
+	var d := maxf(4.0, float(pmeta.get("d", 18.0))) * 0.88
+	var deck_y := clampf(float(pmeta.get("deckY", 1.6)), 0.35, 12.0)
+	var slab_h := 0.28
+	var shapes: Array = []
+	var hole: Array = wspec.get("moonpool_hole", []) as Array
+	if hole.size() >= 2:
+		var hx := float(hole[0])
+		var hz := float(hole[1])
+		var fore_d := maxf(0.8, 0.5 * (d - hz))
+		var side_w := maxf(0.8, 0.5 * (w - hx))
+		for sz: float in [-1.0, 1.0]:
+			var b_fa := BoxShape3D.new()
+			b_fa.size = Vector3(w, slab_h, fore_d)
+			shapes.append({
+				"shape": b_fa,
+				"transform": Transform3D(Basis.IDENTITY, Vector3(0.0, deck_y - slab_h * 0.5, sz * (0.5 * hz + 0.5 * fore_d))),
+			})
+		for sx: float in [-1.0, 1.0]:
+			var b_lr := BoxShape3D.new()
+			b_lr.size = Vector3(side_w, slab_h, hz)
+			shapes.append({
+				"shape": b_lr,
+				"transform": Transform3D(Basis.IDENTITY, Vector3(sx * (0.5 * hx + 0.5 * side_w), deck_y - slab_h * 0.5, 0.0)),
+			})
+	else:
+		var b_full := BoxShape3D.new()
+		b_full.size = Vector3(w, slab_h, d)
+		shapes.append({
+			"shape": b_full,
+			"transform": Transform3D(Basis.IDENTITY, Vector3(0.0, deck_y - slab_h * 0.5, 0.0)),
+		})
+	return shapes
+
+
+static func _build_vehicles_loader_entry(vessel_key: String, wspec: Dictionary) -> Dictionary:
+	var col_id := str(wspec.get("collection_id", ""))
+	var proto_key := str(wspec.get("proto_key", ""))
+	if col_id == "" or proto_key == "":
+		return {}
+	var repo_root := ProjectSettings.globalize_path("res://..").trim_suffix("/")
+	var ringsea_pack_probe := repo_root + "/kits/ringsea/tex/wood.albedo.webp"
+	var use_hydrated_lib := (not FileAccess.file_exists(ringsea_pack_probe)) or KratorGalleryNav.is_lfs_pointer(ringsea_pack_probe)
+
+	if not use_hydrated_lib:
+		if _vehicles_loader == null:
+			_vehicles_loader = VehiclesLoaderScript.new("res://data/vehicles")
+			var only := {}
+			for vk_v: Variant in WATERCRAFT_SPECS.keys():
+				var sp_d: Dictionary = WATERCRAFT_SPECS[vk_v] as Dictionary
+				if sp_d.has("collection_id") and sp_d.has("proto_key"):
+					only["%s:%s#0" % [str(sp_d["collection_id"]), str(sp_d["proto_key"])]] = true
+			_vehicles_loader.only_protos = only
+		var P := _vehicles_loader.get_proto(col_id, proto_key, 0)
+		if P.is_empty():
+			return {}
+		var proto_root := Node3D.new()
+		proto_root.name = ("WatercraftProto_" + vessel_key).validate_node_name()
+		var hull_vis := Node3D.new()
+		hull_vis.name = str(wspec.get("node_name", proto_key)).validate_node_name()
+		proto_root.add_child(hull_vis)
+		var surfs: Array = P.get("surfaces", [])
+		for si: int in range(surfs.size()):
+			var surf: Dictionary = surfs[si] as Dictionary
+			var am: ArrayMesh = surf.get("array_mesh", null)
+			if am == null or am.get_surface_count() == 0:
+				continue
+			var mi := MeshInstance3D.new()
+			mi.name = "s_%d" % si
+			mi.mesh = am
+			var non_struct := bool(surf.get("non_structural", false))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if non_struct else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+			hull_vis.add_child(mi)
+		var pmeta: Dictionary = P.get("meta", {}) as Dictionary
+		var entry_k := {"proto": proto_root, "shapes": _build_deck_shapes_from_meta(pmeta, wspec)}
+		_hull_cache[vessel_key] = entry_k
+		return entry_k
+
+	# Hydrated `core/materials/library/*` + `gen_tex/*.png` path when `kits/ringsea/tex/*.webp` are LFS pointer stubs
+	var glb_path := str(wspec["glb_path"])
+	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]) or _ringsea_state_cache == null:
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
+			return {}
+		var sc := doc.generate_scene(st) as Node3D
+		if sc == null:
+			return {}
+		_pack_cache[glb_path] = sc
+		_ringsea_state_cache = st
+		var meta_p := glb_path + ".json"
+		if FileAccess.file_exists(meta_p):
+			var md = KData.read_json(meta_p)
+			if md is Dictionary:
+				_ringsea_meta_cache = md
+
+	var raw_sc := _pack_cache[glb_path] as Node3D
+	var node_nm := str(wspec["node_name"])
+	var src_node := raw_sc.find_child(node_nm.validate_node_name(), true, false) as Node3D
+	if src_node == null:
+		src_node = raw_sc.find_child(node_nm, true, false) as Node3D
+	if src_node == null:
+		return {}
+
+	var gmats: Array = _ringsea_state_cache.json.get("materials", [])
+	var imp_mats: Array = _ringsea_state_cache.get_materials()
+	var mat_map := {}
+	var cult := str(wspec.get("culture", ""))
+	var proto_wrap := Node3D.new()
+	proto_wrap.name = ("WatercraftProto_" + vessel_key).validate_node_name()
+	var dup_hull := src_node.duplicate() as Node3D
+	proto_wrap.add_child(dup_hull)
+
+	for ch in dup_hull.find_children("*", "MeshInstance3D", true, false):
+		var mi := ch as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var msh := mi.mesh
+		var new_am := ArrayMesh.new()
+		for si: int in range(msh.get_surface_count()):
+			var orig_m := msh.surface_get_material(si)
+			if mi.material_override != null:
+				orig_m = mi.material_override
+			var up_m: Material = orig_m
+			if orig_m != null:
+				if mat_map.has(orig_m):
+					up_m = mat_map[orig_m]
+				else:
+					var m_idx := imp_mats.find(orig_m)
+					if m_idx >= 0 and m_idx < gmats.size():
+						up_m = _build_hydrated_ringsea_mat(gmats[m_idx] as Dictionary, cult)
+						mat_map[orig_m] = up_m
+			new_am.add_surface_from_arrays(msh.surface_get_primitive_type(si), msh.surface_get_arrays(si))
+			if up_m != null:
+				new_am.surface_set_material(si, up_m)
+		mi.material_override = null
+		mi.mesh = new_am
+
+	var protos_d: Dictionary = _ringsea_meta_cache.get("prototypes", {}) as Dictionary
+	var pmeta_h: Dictionary = protos_d.get(proto_key + "#0", {}) as Dictionary
+	var entry_h := {
+		"proto": proto_wrap,
+		"shapes": _build_deck_shapes_from_meta(pmeta_h, wspec),
+	}
+	_hull_cache[vessel_key] = entry_h
+	return entry_h
+
+
 static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 	if not WATERCRAFT_SPECS.has(vessel_key):
 		return {}
@@ -265,6 +618,9 @@ static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 	var glb_path := str(wspec["glb_path"])
 	if glb_path == "" or not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
 		return {}
+
+	if wspec.has("collection_id") and wspec.has("proto_key"):
+		return _build_vehicles_loader_entry(vessel_key, wspec)
 
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
@@ -431,6 +787,7 @@ static func attach_watercraft_hull(body: AnimatableBody3D, vessel_key: String, a
 					"node": pn,
 					"name": p_nm,
 					"base_rot": pn.rotation,
+					"base_pos": pn.position,
 				})
 		hull.set_meta("_wc_pivots", piv_list)
 
@@ -548,6 +905,10 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				pn.rotation = Vector3(brot.x + sin(ph) * 0.36 * amp, brot.y + cos(ph) * 0.18 * amp, brot.z)
 			elif nm.contains("winchboom"):
 				pn.rotation = Vector3(brot.x + sin(t * 0.65) * 0.08 * maxf(amp, 0.25), brot.y, brot.z)
+			elif nm.contains("divingbell"):
+				var bpos := pv.get("base_pos", pn.position) as Vector3
+				pn.position = Vector3(bpos.x, bpos.y + sin(t * 0.55) * 0.24, bpos.z)
+				pn.rotation = Vector3(brot.x, brot.y + sin(t * 0.35) * 0.04, brot.z)
 			elif nm.contains("wheel_"):
 				if is_moving:
 					pn.rotation = Vector3(wrapf(t * 2.4, -PI, PI), brot.y, brot.z)

@@ -4226,6 +4226,104 @@
    "group": "social",
    "seconds": 3.4,
    "loop": true
+  },
+  {
+   "name": "cflit_rib_fold_equalize",
+   "label": "Fleet-Born barrel-chest compression & valved-nostril dive prep",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "cflit_moonpool_jackknife_dive",
+   "label": "Fleet-Born moon-pool streamlined jackknife dive entry",
+   "group": "life",
+   "seconds": 2.6,
+   "loop": false
+  },
+  {
+   "name": "cflit_trench_breaststroke_glide",
+   "label": "Fleet-Born 25-min deep-trench streamlined breaststroke glide",
+   "group": "life",
+   "seconds": 4.6,
+   "loop": true
+  },
+  {
+   "name": "cflit_vent_coral_pry",
+   "label": "Fleet-Born vent-wall frost-coral prying with lantern",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "cflit_hydrophone_listen_kneel",
+   "label": "Fleet-Born kneeling 260 Hz tsunami-watch hydrophone listen",
+   "group": "work",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "cflit_lithophone_duet_strike",
+   "label": "Fleet-Born two-hand 7-bar nephrite syzygy lithophone strike",
+   "group": "social",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "cflit_semaphore_wave",
+   "label": "Fleet-Born twin-arm storm-semaphore deck signaling",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "cflit_paktong_bellows_pump",
+   "label": "Fleet-Born Smelt-Reach rocker-bellows & crucible tend",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "cflit_harpoon_toggle_cast",
+   "label": "Fleet-Born paktong toggle-harpoon cast & line-pay",
+   "group": "ranged",
+   "seconds": 2.1,
+   "loop": false
+  },
+  {
+   "name": "cflit_trident_thrust_sweep",
+   "label": "Fleet-Born 2H trench trident thrust & low hook",
+   "group": "melee",
+   "seconds": 2.0,
+   "loop": false
+  },
+  {
+   "name": "cflit_deck_roll_parry",
+   "label": "Fleet-Born sea-legs rayhide buckler parry & cutlass riposte",
+   "group": "melee",
+   "seconds": 1.9,
+   "loop": false
+  },
+  {
+   "name": "cflit_unshackled_chain_hook_pull",
+   "label": "Unshackled severed-chain boarding gaff hook & yank",
+   "group": "melee",
+   "seconds": 2.0,
+   "loop": false
+  },
+  {
+   "name": "sk_byssus_spindle_twist",
+   "label": "Shore-Kin golden sea-byssus drop-spindle & carding loop",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "sk_kauri_peavey_heave",
+   "label": "Shore-Kin 2H Kauri-Chute cant-hook lever heave",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
   }
  ],
  "hands": {

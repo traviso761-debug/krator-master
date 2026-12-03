@@ -25,6 +25,7 @@ const FAUNA_PACK_ANDARU_DZAGH := "res://data/vehicles/andaru_dzagh_kulanewa_faun
 const FAUNA_PACK_VOTH := "res://data/vehicles/voth_bay_fauna_rigged.glb"
 const FAUNA_PACK_FARSIDE_BATTERED := "res://data/vehicles/farside_battered_fauna_rigged.glb"
 const FAUNA_PACK_ANCIENT_WALKERS := "res://data/vehicles/ancient_keeper_walkers_rigged.glb"
+const FAUNA_PACK_FLEETBORN := "res://data/vehicles/fleetborn_pelagic_fauna_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
@@ -790,6 +791,26 @@ const FAUNA_SPECS: Dictionary = {
 		"flying": false,
 		"stride_mps": 1.35,
 	},
+
+	# --- Pack 11: `fleetborn_pelagic_fauna_rigged.glb` (2 Rigged Fleet-Born & Drownlands Pelagic Species -> 84 total) ---
+	"fb_click_porpoise": {
+		"glb_path": FAUNA_PACK_FLEETBORN,
+		"node_name": "fb_click_porpoise",
+		"tack_slots": [],
+		"move_clip": "swim_cycle",
+		"idle_clip": "idle_stand",
+		"flying": false,
+		"stride_mps": 2.85,
+	},
+	"fb_drownlands_trench_ray": {
+		"glb_path": FAUNA_PACK_FLEETBORN,
+		"node_name": "fb_drownlands_trench_ray",
+		"tack_slots": [],
+		"move_clip": "swim_cycle",
+		"idle_clip": "idle_stand",
+		"flying": false,
+		"stride_mps": 2.40,
+	},
 }
 
 ## `steer_lock_deg` (four-wheelers): how far the front axle is drawn turned. The vardo's is its own `steer_turn_cycle`
@@ -1230,6 +1251,18 @@ const CORRIDOR_PRESETS: Dictionary = {
 		"trailer": "",
 		"trailer_slots": [],
 	},
+	"fleetborn_click_porpoise_pod": {
+		"fauna": "fb_click_porpoise",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"drownlands_trench_ray_glide": {
+		"fauna": "fb_drownlands_trench_ray",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
 }
 
 static var _pack_cache: Dictionary = {}    # glb_path -> raw full Node3D scene
@@ -1379,6 +1412,7 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 						"idle_perch", "fly_soar", "fly_flap", "glide", "idle_weave", "calm_sway",
 						"idle_throat_pulse", "walk_hop", "swim_stroke", "bound_leap",
 						"walk_cycle", "idle_breathe", "crawl", "patrol_scan",
+						"idle_stand", "idle_swim", "swim_cycle", "moonpool_surface", "echolocate_click",
 					] or an_low.ends_with("_loop")
 					new_anim.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 					var kept_tracks := 0

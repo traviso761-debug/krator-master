@@ -377,6 +377,18 @@
      "prop": {
       "L": "etn_steamed_rice_bun"
      }
+    },
+    "cflit_qbon": {
+     "prop": {
+      "L": "fb_smoked_pelagic_roe_skewer",
+      "R": "fb_nacre_shell_lime_broth_cup"
+     }
+    },
+    "shore_kin": {
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
     }
    }
   },
@@ -553,6 +565,22 @@
      "prop": {
       "R": "etn_tone_champagne_flute"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "sk_fermented_palm_brine_gourd"
+     }
     }
    }
   },
@@ -683,6 +711,26 @@
      },
      "enter": null,
      "exit": null
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "fb_nacre_shell_lime_broth_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "sk_fermented_palm_brine_gourd"
+     },
+     "enter": null,
+     "exit": null
     }
    }
   },
@@ -810,7 +858,27 @@
    "clips": [
     "sit_crosslegged",
     "sit_floor"
-   ]
+   ],
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "fb_cured_blubber_kelp_roll",
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    }
+   }
   },
   "HAUL": {
    "clips": [
@@ -970,6 +1038,16 @@
      ],
      "prop": null
     }
+   },
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_carry"
+     ],
+     "prop": {
+      "R": "fb_kelp_bladder_freshwater_flask"
+     }
+    }
    }
   },
   "DRAW_TOOLS": {
@@ -1060,7 +1138,27 @@
     "pick_fruit",
     "collect",
     "pick_up"
-   ]
+   ],
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_vent_coral_pry",
+      "cflit_rib_fold_equalize"
+     ],
+     "prop": {
+      "R": "fb_abalone_diving_knife",
+      "L": "fb_frost_coral_cage_lantern"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    }
+   }
   },
   "FORAGE": {
    "alias": "GATHER"
@@ -1141,7 +1239,17 @@
    "prop": {
     "R": "axe"
    },
-   "gap": "the two-man saw, the sawpit"
+   "gap": "the two-man saw, the sawpit",
+   "by_people": {
+    "shore_kin": {
+     "clips": [
+      "sk_kauri_peavey_heave"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    }
+   }
   },
   "CRAFT": {
    "clips": [
@@ -1275,6 +1383,19 @@
      "clips": [
       "yusar_surgical_arm_calibration"
      ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
     }
    }
   },
@@ -1401,6 +1522,26 @@
       "R": "kimr_ivory_crossbar_megafauna_spear",
       "L": "kimr_glyptodont_rosette_shield"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_vent_coral_pry",
+      "cflit_paktong_bellows_pump",
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_abalone_diving_knife",
+      "L": "fb_frost_coral_cage_lantern"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist",
+      "sk_kauri_peavey_heave"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
     }
    }
   },
@@ -1424,6 +1565,19 @@
      "clips": [
       "yusar_surgical_arm_calibration"
      ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "sk_barnacle_caulking_adze"
+     }
     }
    }
   },
@@ -1445,6 +1599,14 @@
      ],
      "prop": {
       "R": "shuttle"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
      }
     }
    }
@@ -1767,6 +1929,25 @@
      "prop": {
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike",
+      "cflit_rib_fold_equalize"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
     }
    }
   },
@@ -1849,6 +2030,23 @@
      "prop": {
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
     }
    }
   },
@@ -1892,6 +2090,20 @@
      "prop": {
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "farport_visitor_click_salute"
+     ]
     }
    }
   },
@@ -2059,6 +2271,24 @@
      "prop": {
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "ual_sword_idle",
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "fb_paktong_flensing_cutlass",
+      "L": "fb_tortoiseshell_paktong_pavise"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
     }
    }
   },
@@ -2068,6 +2298,25 @@
    ],
    "prop": {
     "R": "lantern"
+   },
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_hydrophone_listen_kneel",
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_hydrophone_ear_horn"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
+    }
    }
   },
   "WATCH": {
@@ -2310,6 +2559,25 @@
      "prop": {
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_trident_thrust_sweep",
+      "cflit_deck_roll_parry",
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_trench_trident_gaff"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "sk_kauri_peavey_heave",
+      "ual_sword_a"
+     ],
+     "prop": {
+      "R": "sk_kauri_peavey_cant_hook"
+     }
     }
    }
   },
@@ -2499,7 +2767,26 @@
     "row",
     "idle_5"
    ],
-   "gap": "line fishing"
+   "gap": "line fishing",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_harpoon_toggle_cast",
+      "cflit_trench_breaststroke_glide"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    }
+   }
   },
   "FISH_SHORE": {
    "clips": [
@@ -2523,6 +2810,22 @@
      ],
      "prop": {
       "R": "msh_hueru_toggle_harpoon"
+     }
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_harpoon_toggle_cast"
+     ],
+     "prop": {
+      "R": "fb_paktong_toggle_harpoon"
      }
     }
    }
@@ -2652,6 +2955,18 @@
     "yusar": {
      "clips": [
       "farport_visitor_click_salute"
+     ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_semaphore_wave",
+      "farport_visitor_click_salute"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "farport_visitor_click_salute",
+      "wave"
      ]
     }
    }
@@ -2848,6 +3163,16 @@
      "clips": [
       "lux_turn_celadon_wheel"
      ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
     }
    }
   },
@@ -2903,7 +3228,27 @@
      }
     }
    },
-   "about": "the Double Dark ceremony on Guari's painted platform: ramp procession, offering, and raised goblet"
+   "about": "the Double Dark ceremony on Guari's painted platform: ramp procession, offering, and raised goblet",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    }
+   }
   },
   "KHIPU_RELAY": {
    "clips": [
@@ -2950,7 +3295,17 @@
    "prop": {
     "R": "guari_drop_spindle"
    },
-   "about": "spinning silver-cream cushion-wool on a pushka drop-spindle while walking"
+   "about": "spinning silver-cream cushion-wool on a pushka drop-spindle while walking",
+   "by_people": {
+    "shore_kin": {
+     "clips": [
+      "sk_byssus_spindle_twist"
+     ],
+     "prop": {
+      "R": "sk_byssus_drop_spindle"
+     }
+    }
+   }
   },
   "BURN_GOURD": {
    "clips": [
@@ -3013,7 +3368,19 @@
    "clips": [
     "forge_pump_bellows"
    ],
-   "about": "pumping a Hill Talei burdinola bloomery forge bellows"
+   "about": "pumping a Hill Talei burdinola bloomery forge bellows",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_paktong_bellows_pump"
+     ]
+    }
+   }
   },
   "QUENCH_FORGE": {
    "clips": [
@@ -3048,7 +3415,18 @@
     "R": "htalei_txalaparta_baton",
     "L": "htalei_txalaparta_baton"
    },
-   "about": "beating polyrhythms on horizontal txalaparta planks with two vertical makila batons"
+   "about": "beating polyrhythms on horizontal txalaparta planks with two vertical makila batons",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "cflit_lithophone_duet_strike"
+     ],
+     "prop": {
+      "R": "fb_phonolite_lithophone_mallet",
+      "L": "fb_phonolite_lithophone_mallet"
+     }
+    }
+   }
   },
   "PLAY_PELOTA": {
    "clips": [
@@ -3066,7 +3444,27 @@
    "prop": {
     "R": "cup"
    },
-   "about": "reclining sideways on a tomb-feast kline couch propped on the left elbow, toasting and sipping"
+   "about": "reclining sideways on a tomb-feast kline couch propped on the left elbow, toasting and sipping",
+   "by_people": {
+    "cflit_qbon": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "fb_cured_blubber_kelp_roll",
+      "R": "fb_nacre_shell_lime_broth_cup"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "sk_salted_sill_mullet_cake",
+      "R": "sk_fermented_palm_brine_gourd"
+     }
+    }
+   }
   },
   "SHEAR_SHEEP": {
    "clips": [
@@ -3209,6 +3607,23 @@
      "clips": [
       "cyberlich_float_manifold_cast"
      ]
+    },
+    "cflit_qbon": {
+     "clips": [
+      "cflit_hydrophone_listen_kneel"
+     ],
+     "prop": {
+      "R": "fb_hydrophone_ear_horn"
+     }
+    },
+    "shore_kin": {
+     "clips": [
+      "cflit_semaphore_wave"
+     ],
+     "prop": {
+      "R": "fb_semaphore_signal_paddles",
+      "L": "fb_semaphore_signal_paddles"
+     }
     }
    }
   },

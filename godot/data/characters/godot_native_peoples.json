@@ -2837,6 +2837,962 @@
    "godot_native": true
   },
   {
+   "id": "cflit_qbon",
+   "name": "cFl\u012bt-qB\u014dn (the Fleet-Born)",
+   "note": "The Fleet-Born pelagic boat-nomads of Deep-Ward Anchorage (qD\u012bp-cW\u0101d, px [148, 492]), Arcoforte Caretaker House, Copper Tarn & the Ring Sea trenches: hairless click-speaking engineered 25-minute deep-dive lineage on the 1.00x human frame with cetacean/sirenian skin tones ranging from Beluga pearl-white and Amazon River Dolphin (boto) shell-rose to Dugong taupe-grey and Humpback blue-slate, oxygenated-myoglobin plum-indigo sclerae, lips & nails, horizontal translucent nictitating inner eyelids, muscular valved nostrils, and collapsible barrel ribcages (0 hair/brows/beards, 0 gills, 0 webbed hands, 0% ferrous iron/steel; 21 v2 1K PBR + UV2-beveled M+F tiers sampling all 4 patterns/fleet-born/ PBR sets; godot/tools/godot_native_garments/cflit_qbon_native.py).",
+   "ancestry": {
+    "african": [
+     0.2,
+     0.45
+    ],
+    "asian": [
+     0.4,
+     0.65
+    ],
+    "caucasian": [
+     0.05,
+     0.2
+    ]
+   },
+   "skin": [
+    "#dfe6ed",
+    "#c6d0db",
+    "#dfa6ae",
+    "#c48793",
+    "#a59a8f",
+    "#837b74",
+    "#545e6b",
+    "#36404e",
+    "#222a36"
+   ],
+   "hair": [
+    "#222a36"
+   ],
+   "eyes": [
+    "#1e1826",
+    "#2a1e30",
+    "#35263c"
+   ],
+   "sclera_color": "#3d264a",
+   "nictitating": 0.42,
+   "lip_color": "#46284d",
+   "nail_color": "#3c2344",
+   "grey": 0.0,
+   "beard": 0.0,
+   "mods": [
+    "mod_cflit_valved_nostrils",
+    "skin_cflit_myoglobin_salt"
+   ],
+   "morph": {
+    "weight": [
+     0.18,
+     0.58
+    ],
+    "muscle": [
+     0.2,
+     0.55
+    ],
+    "nose-nostrils-width-decr-incr": [
+     -0.65,
+     -0.35
+    ],
+    "nose-flaring-decr-incr": [
+     -0.6,
+     -0.3
+    ],
+    "torso-vshape-decr-incr": [
+     0.15,
+     0.45
+    ],
+    "stomach-tone-decr-incr": [
+     0.1,
+     0.4
+    ]
+   },
+   "styles": {
+    "male": [],
+    "female": []
+   },
+   "tiers": [
+    [
+     "fb_moonpool_kelp_gatherer",
+     0.11
+    ],
+    [
+     "fb_trench_free_diver",
+     0.095
+    ],
+    [
+     "fb_brucite_vent_harvester",
+     0.065
+    ],
+    [
+     "fb_ark_deck_rigger",
+     0.115
+    ],
+    [
+     "fb_smelt_barge_founder",
+     0.075
+    ],
+    [
+     "fb_tealcoppice_ash_burner",
+     0.06
+    ],
+    [
+     "fb_sounder_porpoise_caller",
+     0.055
+    ],
+    [
+     "fb_hydrophone_tsunami_watch",
+     0.055
+    ],
+    [
+     "fb_harpoon_marine_skirmisher",
+     0.075
+    ],
+    [
+     "fb_boarder_chain_ward",
+     0.065
+    ],
+    [
+     "fb_farport_quarantine_factor",
+     0.04
+    ],
+    [
+     "fb_lithophone_tide_cantor",
+     0.035
+    ],
+    [
+     "fb_caretaker_house_warder",
+     0.045
+    ],
+    [
+     "fb_chain_mate_syndic",
+     0.025
+    ],
+    [
+     "fb_deep_ward_trench_pilot",
+     0.045
+    ],
+    [
+     "fb_unshackled_drift_reaver",
+     0.04
+    ],
+    [
+     "npc_qdip_cwad_warden_keel_brine",
+     0.0
+    ],
+    [
+     "npc_cflit_smelt_master_tide_swell",
+     0.0
+    ],
+    [
+     "npc_arcoforte_caretaker_speaker",
+     0.0
+    ],
+    [
+     "pc_fleetborn_trench_diver",
+     0.0
+    ],
+    [
+     "pc_unshackled_chain_cutter",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "fb_moonpool_kelp_gatherer": "Moon-Pool Kelp & Pearl Gatherer",
+    "fb_trench_free_diver": "100-150 m Trench Free-Diver",
+    "fb_brucite_vent_harvester": "pH 11.4 Lost-City Brucite & Frost-Coral Vent Harvester",
+    "fb_ark_deck_rigger": "Ark-Catamaran Sail & Outrigger Deck Rigger",
+    "fb_smelt_barge_founder": "89d Paktong Smelt-Barge Crucible Founder",
+    "fb_tealcoppice_ash_burner": "Deep-Ward Tealcoppice Nickel-Ash Burner",
+    "fb_sounder_porpoise_caller": "Sacred Clickporpoise Sounder-Hound Caller",
+    "fb_hydrophone_tsunami_watch": "260 Hz Trench-Lip Ghost-Tsunami Hydrophone Watch",
+    "fb_harpoon_marine_skirmisher": "Paktong-Scale Toggle-Harpoon Marine Skirmisher",
+    "fb_boarder_chain_ward": "Heavy Coupled-Ward Paktong-Scale Boarder",
+    "fb_farport_quarantine_factor": "Farport Boom & Floating-City Quarantine Factor",
+    "fb_lithophone_tide_cantor": "Double-Dark & Double-Full Syzygy Lithophone Cantor",
+    "fb_caretaker_house_warder": "Arcoforte Caretaker-House Harbour Warder",
+    "fb_chain_mate_syndic": "89g Coupled Ark-Ward Syndicate Chain-Mate",
+    "fb_deep_ward_trench_pilot": "qD\u012bp-cW\u0101d Master Trench Sounder & Warp-Pilot",
+    "fb_unshackled_drift_reaver": "Unshackled Cut-Loose Exile & Drift Reaver",
+    "npc_qdip_cwad_warden_keel_brine": "\u0253K\u012bl-qBrain \u0257Taid-\u0257R\u012bf \u00b7 Senior Chain-Mate of Deep-Ward (NPC)",
+    "npc_cflit_smelt_master_tide_swell": "cTaid-cSwel qSmelt-cH\u014dld \u00b7 Master of the Smelt Fleet (NPC)",
+    "npc_arcoforte_caretaker_speaker": "xS\u012bl-qM\u016bt cFl\u012bt-qB\u014dn \u00b7 Speaker of the Arcoforte Caretaker House (NPC)",
+    "pc_fleetborn_trench_diver": "Playable cFl\u012bt-qB\u014dn 25-Minute Vent Free-Diver (PC)",
+    "pc_unshackled_chain_cutter": "Playable Cut-Loose Ark-Fleet Unshackled Privateer (PC)"
+   },
+   "outfits": {
+    "male": {
+     "fb_moonpool_kelp_gatherer": {
+      "head": "cfb_m_moonpool_gatherer_head",
+      "torso": "cfb_m_moonpool_gatherer_torso",
+      "gloves": "cfb_m_moonpool_gatherer_gloves",
+      "legs": "cfb_m_moonpool_gatherer_legs",
+      "feet": "cfb_m_moonpool_gatherer_feet",
+      "back": "cfb_m_moonpool_gatherer_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_trench_free_diver": {
+      "head": "cfb_m_trench_freediver_head",
+      "torso": "cfb_m_trench_freediver_torso",
+      "gloves": "cfb_m_trench_freediver_gloves",
+      "legs": "cfb_m_trench_freediver_legs",
+      "feet": "cfb_m_trench_freediver_feet",
+      "back": "cfb_m_trench_freediver_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_nephrite_jettison_weight"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_brucite_vent_harvester": {
+      "head": "cfb_m_brucite_harvester_head",
+      "torso": "cfb_m_brucite_harvester_torso",
+      "gloves": "cfb_m_brucite_harvester_gloves",
+      "legs": "cfb_m_brucite_harvester_legs",
+      "feet": "cfb_m_brucite_harvester_feet",
+      "back": "cfb_m_brucite_harvester_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_frost_coral_cage_lantern"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_ark_deck_rigger": {
+      "head": "cfb_m_ark_rigger_head",
+      "torso": "cfb_m_ark_rigger_torso",
+      "gloves": "cfb_m_ark_rigger_gloves",
+      "legs": "cfb_m_ark_rigger_legs",
+      "feet": "cfb_m_ark_rigger_feet",
+      "back": "cfb_m_ark_rigger_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_semaphore_signal_paddles"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_smelt_barge_founder": {
+      "head": "cfb_m_smelt_founder_head",
+      "torso": "cfb_m_smelt_founder_torso",
+      "gloves": "cfb_m_smelt_founder_gloves",
+      "legs": "cfb_m_smelt_founder_legs",
+      "feet": "cfb_m_smelt_founder_feet",
+      "back": "cfb_m_smelt_founder_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_whalebone_sharktooth_club"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_tealcoppice_ash_burner": {
+      "head": "cfb_m_ash_burner_head",
+      "torso": "cfb_m_ash_burner_torso",
+      "gloves": "cfb_m_ash_burner_gloves",
+      "legs": "cfb_m_ash_burner_legs",
+      "feet": "cfb_m_ash_burner_feet",
+      "back": "cfb_m_ash_burner_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_sounder_porpoise_caller": {
+      "head": "cfb_m_porpoise_caller_head",
+      "torso": "cfb_m_porpoise_caller_torso",
+      "gloves": "cfb_m_porpoise_caller_gloves",
+      "legs": "cfb_m_porpoise_caller_legs",
+      "feet": "cfb_m_porpoise_caller_feet",
+      "back": "cfb_m_porpoise_caller_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_hydrophone_tsunami_watch": {
+      "head": "cfb_m_tsunami_watch_head",
+      "torso": "cfb_m_tsunami_watch_torso",
+      "gloves": "cfb_m_tsunami_watch_gloves",
+      "legs": "cfb_m_tsunami_watch_legs",
+      "feet": "cfb_m_tsunami_watch_feet",
+      "back": "cfb_m_tsunami_watch_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_hydrophone_ear_horn"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_harpoon_marine_skirmisher": {
+      "head": "cfb_m_harpoon_skirmisher_head",
+      "torso": "cfb_m_harpoon_skirmisher_torso",
+      "gloves": "cfb_m_harpoon_skirmisher_gloves",
+      "legs": "cfb_m_harpoon_skirmisher_legs",
+      "feet": "cfb_m_harpoon_skirmisher_feet",
+      "back": "cfb_m_harpoon_skirmisher_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_toggle_harpoon",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_boarder_chain_ward": {
+      "head": "cfb_m_boarder_chain_ward_head",
+      "torso": "cfb_m_boarder_chain_ward_torso",
+      "gloves": "cfb_m_boarder_chain_ward_gloves",
+      "legs": "cfb_m_boarder_chain_ward_legs",
+      "feet": "cfb_m_boarder_chain_ward_feet",
+      "back": "cfb_m_boarder_chain_ward_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_flensing_cutlass",
+       "L": "fb_tortoiseshell_paktong_pavise"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_farport_quarantine_factor": {
+      "head": "cfb_m_quarantine_factor_head",
+      "torso": "cfb_m_quarantine_factor_torso",
+      "gloves": "cfb_m_quarantine_factor_gloves",
+      "legs": "cfb_m_quarantine_factor_legs",
+      "feet": "cfb_m_quarantine_factor_feet",
+      "back": "cfb_m_quarantine_factor_back",
+      "region": "farport_boom",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_lithophone_tide_cantor": {
+      "head": "cfb_m_lithophone_cantor_head",
+      "torso": "cfb_m_lithophone_cantor_torso",
+      "gloves": "cfb_m_lithophone_cantor_gloves",
+      "legs": "cfb_m_lithophone_cantor_legs",
+      "feet": "cfb_m_lithophone_cantor_feet",
+      "back": "cfb_m_lithophone_cantor_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_caretaker_house_warder": {
+      "head": "cfb_m_caretaker_warder_head",
+      "torso": "cfb_m_caretaker_warder_torso",
+      "gloves": "cfb_m_caretaker_warder_gloves",
+      "legs": "cfb_m_caretaker_warder_legs",
+      "feet": "cfb_m_caretaker_warder_feet",
+      "back": "cfb_m_caretaker_warder_back",
+      "region": "arcoforte",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_baleen_recurve_deck_bow"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_chain_mate_syndic": {
+      "head": "cfb_m_chain_mate_syndic_head",
+      "torso": "cfb_m_chain_mate_syndic_torso",
+      "gloves": "cfb_m_chain_mate_syndic_gloves",
+      "legs": "cfb_m_chain_mate_syndic_legs",
+      "feet": "cfb_m_chain_mate_syndic_feet",
+      "back": "cfb_m_chain_mate_syndic_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_trench_trident_gaff",
+       "both": true
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_deep_ward_trench_pilot": {
+      "head": "cfb_m_trench_pilot_head",
+      "torso": "cfb_m_trench_pilot_torso",
+      "gloves": "cfb_m_trench_pilot_gloves",
+      "legs": "cfb_m_trench_pilot_legs",
+      "feet": "cfb_m_trench_pilot_feet",
+      "back": "cfb_m_trench_pilot_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_sounding_lead_and_reel"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_unshackled_drift_reaver": {
+      "head": "cfb_m_unshackled_reaver_head",
+      "torso": "cfb_m_unshackled_reaver_torso",
+      "gloves": "cfb_m_unshackled_reaver_gloves",
+      "legs": "cfb_m_unshackled_reaver_legs",
+      "feet": "cfb_m_unshackled_reaver_feet",
+      "back": "cfb_m_unshackled_reaver_back",
+      "region": "drownlands_drift",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_unshackled_chain_hook",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "npc_qdip_cwad_warden_keel_brine": {
+      "head": "cfb_m_npc_keel_brine_head",
+      "torso": "cfb_m_npc_keel_brine_torso",
+      "gloves": "cfb_m_npc_keel_brine_gloves",
+      "legs": "cfb_m_npc_keel_brine_legs",
+      "feet": "cfb_m_npc_keel_brine_feet",
+      "back": "cfb_m_npc_keel_brine_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_trench_trident_gaff",
+       "both": true
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "npc_cflit_smelt_master_tide_swell": {
+      "head": "cfb_m_npc_tide_swell_head",
+      "torso": "cfb_m_npc_tide_swell_torso",
+      "gloves": "cfb_m_npc_tide_swell_gloves",
+      "legs": "cfb_m_npc_tide_swell_legs",
+      "feet": "cfb_m_npc_tide_swell_feet",
+      "back": "cfb_m_npc_tide_swell_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_whalebone_sharktooth_club"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "npc_arcoforte_caretaker_speaker": {
+      "head": "cfb_m_npc_caretaker_speaker_head",
+      "torso": "cfb_m_npc_caretaker_speaker_torso",
+      "gloves": "cfb_m_npc_caretaker_speaker_gloves",
+      "legs": "cfb_m_npc_caretaker_speaker_legs",
+      "feet": "cfb_m_npc_caretaker_speaker_feet",
+      "back": "cfb_m_npc_caretaker_speaker_back",
+      "region": "arcoforte",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "pc_fleetborn_trench_diver": {
+      "head": "cfb_m_pc_trench_diver_head",
+      "torso": "cfb_m_pc_trench_diver_torso",
+      "gloves": "cfb_m_pc_trench_diver_gloves",
+      "legs": "cfb_m_pc_trench_diver_legs",
+      "feet": "cfb_m_pc_trench_diver_feet",
+      "back": "cfb_m_pc_trench_diver_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_frost_coral_cage_lantern"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "pc",
+      "char_type": "pc",
+      "role": "pc"
+     },
+     "pc_unshackled_chain_cutter": {
+      "head": "cfb_m_pc_chain_cutter_head",
+      "torso": "cfb_m_pc_chain_cutter_torso",
+      "gloves": "cfb_m_pc_chain_cutter_gloves",
+      "legs": "cfb_m_pc_chain_cutter_legs",
+      "feet": "cfb_m_pc_chain_cutter_feet",
+      "back": "cfb_m_pc_chain_cutter_back",
+      "region": "drownlands_drift",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_flensing_cutlass",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "pc",
+      "char_type": "pc",
+      "role": "pc"
+     }
+    },
+    "female": {
+     "fb_moonpool_kelp_gatherer": {
+      "head": "cfb_f_moonpool_gatherer_head",
+      "torso": "cfb_f_moonpool_gatherer_torso",
+      "gloves": "cfb_f_moonpool_gatherer_gloves",
+      "legs": "cfb_f_moonpool_gatherer_legs",
+      "feet": "cfb_f_moonpool_gatherer_feet",
+      "back": "cfb_f_moonpool_gatherer_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_trench_free_diver": {
+      "head": "cfb_f_trench_freediver_head",
+      "torso": "cfb_f_trench_freediver_torso",
+      "gloves": "cfb_f_trench_freediver_gloves",
+      "legs": "cfb_f_trench_freediver_legs",
+      "feet": "cfb_f_trench_freediver_feet",
+      "back": "cfb_f_trench_freediver_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_nephrite_jettison_weight"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_brucite_vent_harvester": {
+      "head": "cfb_f_brucite_harvester_head",
+      "torso": "cfb_f_brucite_harvester_torso",
+      "gloves": "cfb_f_brucite_harvester_gloves",
+      "legs": "cfb_f_brucite_harvester_legs",
+      "feet": "cfb_f_brucite_harvester_feet",
+      "back": "cfb_f_brucite_harvester_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_frost_coral_cage_lantern"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_ark_deck_rigger": {
+      "head": "cfb_f_ark_rigger_head",
+      "torso": "cfb_f_ark_rigger_torso",
+      "gloves": "cfb_f_ark_rigger_gloves",
+      "legs": "cfb_f_ark_rigger_legs",
+      "feet": "cfb_f_ark_rigger_feet",
+      "back": "cfb_f_ark_rigger_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_semaphore_signal_paddles"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_smelt_barge_founder": {
+      "head": "cfb_f_smelt_founder_head",
+      "torso": "cfb_f_smelt_founder_torso",
+      "gloves": "cfb_f_smelt_founder_gloves",
+      "legs": "cfb_f_smelt_founder_legs",
+      "feet": "cfb_f_smelt_founder_feet",
+      "back": "cfb_f_smelt_founder_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_whalebone_sharktooth_club"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_tealcoppice_ash_burner": {
+      "head": "cfb_f_ash_burner_head",
+      "torso": "cfb_f_ash_burner_torso",
+      "gloves": "cfb_f_ash_burner_gloves",
+      "legs": "cfb_f_ash_burner_legs",
+      "feet": "cfb_f_ash_burner_feet",
+      "back": "cfb_f_ash_burner_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_sounder_porpoise_caller": {
+      "head": "cfb_f_porpoise_caller_head",
+      "torso": "cfb_f_porpoise_caller_torso",
+      "gloves": "cfb_f_porpoise_caller_gloves",
+      "legs": "cfb_f_porpoise_caller_legs",
+      "feet": "cfb_f_porpoise_caller_feet",
+      "back": "cfb_f_porpoise_caller_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_hydrophone_tsunami_watch": {
+      "head": "cfb_f_tsunami_watch_head",
+      "torso": "cfb_f_tsunami_watch_torso",
+      "gloves": "cfb_f_tsunami_watch_gloves",
+      "legs": "cfb_f_tsunami_watch_legs",
+      "feet": "cfb_f_tsunami_watch_feet",
+      "back": "cfb_f_tsunami_watch_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_hydrophone_ear_horn"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_harpoon_marine_skirmisher": {
+      "head": "cfb_f_harpoon_skirmisher_head",
+      "torso": "cfb_f_harpoon_skirmisher_torso",
+      "gloves": "cfb_f_harpoon_skirmisher_gloves",
+      "legs": "cfb_f_harpoon_skirmisher_legs",
+      "feet": "cfb_f_harpoon_skirmisher_feet",
+      "back": "cfb_f_harpoon_skirmisher_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_toggle_harpoon",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_boarder_chain_ward": {
+      "head": "cfb_f_boarder_chain_ward_head",
+      "torso": "cfb_f_boarder_chain_ward_torso",
+      "gloves": "cfb_f_boarder_chain_ward_gloves",
+      "legs": "cfb_f_boarder_chain_ward_legs",
+      "feet": "cfb_f_boarder_chain_ward_feet",
+      "back": "cfb_f_boarder_chain_ward_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_flensing_cutlass",
+       "L": "fb_tortoiseshell_paktong_pavise"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_farport_quarantine_factor": {
+      "head": "cfb_f_quarantine_factor_head",
+      "torso": "cfb_f_quarantine_factor_torso",
+      "gloves": "cfb_f_quarantine_factor_gloves",
+      "legs": "cfb_f_quarantine_factor_legs",
+      "feet": "cfb_f_quarantine_factor_feet",
+      "back": "cfb_f_quarantine_factor_back",
+      "region": "farport_boom",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_lithophone_tide_cantor": {
+      "head": "cfb_f_lithophone_cantor_head",
+      "torso": "cfb_f_lithophone_cantor_torso",
+      "gloves": "cfb_f_lithophone_cantor_gloves",
+      "legs": "cfb_f_lithophone_cantor_legs",
+      "feet": "cfb_f_lithophone_cantor_feet",
+      "back": "cfb_f_lithophone_cantor_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_caretaker_house_warder": {
+      "head": "cfb_f_caretaker_warder_head",
+      "torso": "cfb_f_caretaker_warder_torso",
+      "gloves": "cfb_f_caretaker_warder_gloves",
+      "legs": "cfb_f_caretaker_warder_legs",
+      "feet": "cfb_f_caretaker_warder_feet",
+      "back": "cfb_f_caretaker_warder_back",
+      "region": "arcoforte",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_baleen_recurve_deck_bow"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_chain_mate_syndic": {
+      "head": "cfb_f_chain_mate_syndic_head",
+      "torso": "cfb_f_chain_mate_syndic_torso",
+      "gloves": "cfb_f_chain_mate_syndic_gloves",
+      "legs": "cfb_f_chain_mate_syndic_legs",
+      "feet": "cfb_f_chain_mate_syndic_feet",
+      "back": "cfb_f_chain_mate_syndic_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_trench_trident_gaff",
+       "both": true
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_deep_ward_trench_pilot": {
+      "head": "cfb_f_trench_pilot_head",
+      "torso": "cfb_f_trench_pilot_torso",
+      "gloves": "cfb_f_trench_pilot_gloves",
+      "legs": "cfb_f_trench_pilot_legs",
+      "feet": "cfb_f_trench_pilot_feet",
+      "back": "cfb_f_trench_pilot_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_sounding_lead_and_reel"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "fb_unshackled_drift_reaver": {
+      "head": "cfb_f_unshackled_reaver_head",
+      "torso": "cfb_f_unshackled_reaver_torso",
+      "gloves": "cfb_f_unshackled_reaver_gloves",
+      "legs": "cfb_f_unshackled_reaver_legs",
+      "feet": "cfb_f_unshackled_reaver_feet",
+      "back": "cfb_f_unshackled_reaver_back",
+      "region": "drownlands_drift",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_unshackled_chain_hook",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ]
+     },
+     "npc_qdip_cwad_warden_keel_brine": {
+      "head": "cfb_f_npc_keel_brine_head",
+      "torso": "cfb_f_npc_keel_brine_torso",
+      "gloves": "cfb_f_npc_keel_brine_gloves",
+      "legs": "cfb_f_npc_keel_brine_legs",
+      "feet": "cfb_f_npc_keel_brine_feet",
+      "back": "cfb_f_npc_keel_brine_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_trench_trident_gaff",
+       "both": true
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "npc_cflit_smelt_master_tide_swell": {
+      "head": "cfb_f_npc_tide_swell_head",
+      "torso": "cfb_f_npc_tide_swell_torso",
+      "gloves": "cfb_f_npc_tide_swell_gloves",
+      "legs": "cfb_f_npc_tide_swell_legs",
+      "feet": "cfb_f_npc_tide_swell_feet",
+      "back": "cfb_f_npc_tide_swell_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_whalebone_sharktooth_club"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "npc_arcoforte_caretaker_speaker": {
+      "head": "cfb_f_npc_caretaker_speaker_head",
+      "torso": "cfb_f_npc_caretaker_speaker_torso",
+      "gloves": "cfb_f_npc_caretaker_speaker_gloves",
+      "legs": "cfb_f_npc_caretaker_speaker_legs",
+      "feet": "cfb_f_npc_caretaker_speaker_feet",
+      "back": "cfb_f_npc_caretaker_speaker_back",
+      "region": "arcoforte",
+      "godot_native": true,
+      "hold": {
+       "L": "fb_catechu_knot_tally_frame"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     },
+     "pc_fleetborn_trench_diver": {
+      "head": "cfb_f_pc_trench_diver_head",
+      "torso": "cfb_f_pc_trench_diver_torso",
+      "gloves": "cfb_f_pc_trench_diver_gloves",
+      "legs": "cfb_f_pc_trench_diver_legs",
+      "feet": "cfb_f_pc_trench_diver_feet",
+      "back": "cfb_f_pc_trench_diver_back",
+      "region": "deep_ward",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_abalone_diving_knife",
+       "L": "fb_frost_coral_cage_lantern"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "pc",
+      "char_type": "pc",
+      "role": "pc"
+     },
+     "pc_unshackled_chain_cutter": {
+      "head": "cfb_f_pc_chain_cutter_head",
+      "torso": "cfb_f_pc_chain_cutter_torso",
+      "gloves": "cfb_f_pc_chain_cutter_gloves",
+      "legs": "cfb_f_pc_chain_cutter_legs",
+      "feet": "cfb_f_pc_chain_cutter_feet",
+      "back": "cfb_f_pc_chain_cutter_back",
+      "region": "drownlands_drift",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_flensing_cutlass",
+       "L": "fb_rayhide_moonpool_buckler"
+      },
+      "mods": [
+       "mod_cflit_valved_nostrils",
+       "skin_cflit_myoglobin_salt"
+      ],
+      "type": "pc",
+      "char_type": "pc",
+      "role": "pc"
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
    "id": "chichani",
    "name": "Chichani \u00b7 Vothic Kingdom",
    "note": "Voth's ruling people (Tzintzuntzan \u2014 LORE.md \u00a76.12): ashen-brown to ashen-grey skin, dark hair, amber-crimson eyes; equal \u2153 Mesoamerican + \u2153 Classical Ottoman + \u2153 Morrowind Dunmer synthesis (strictly non-chitin architectural ash-resin & calcined bone-paste armor). Spans Old-Style Heartland Shim/Driyan/Azoth (including Azoth's House-Dres Bl\u00eftrit slave-estates & Shumar/Dalab marcher-wardens) and New Inner-Crater Voth/Almua/Zey'danin/Temple Canton (Ordinators, Solar Janissaries, High Priests, Grey Penitents, and Sovereign Tzintzun; 16 tiers at 100% M/F parity; tools/garments/cultures/vothic.py).",
@@ -21385,6 +22341,376 @@
        "R": "msh_scyvoi_steppe_sabre",
        "L": "msh_scyvoi_salamander_kalkan"
       }
+     }
+    }
+   },
+   "godot_native": true
+  },
+  {
+   "id": "shore_kin",
+   "name": "Shore-Kin (the Arch Half-Divers)",
+   "note": "Four-strand Arch creole coastal villagers & harbour-yard clients of the five Shore-Kin hinterland villages (Pycnandra-Clamps, Kauri-Chute, Seep-Walk, Dyke-Roast, Sill-Pans) and Fleetborn Cove / Arcoforte: mixed Fleet-Born, Hueru-Kuran, Eternian Farside, and Low-Ria 'half-divers' (2-4 min breath-hold to 20-30 m) lacking plum-indigo sclerae, nictitating inner lids, and valved nostrils (mods: [], 0% ferrous iron/steel; 9 v2 1K PBR + UV2-beveled M+F tiers; godot/tools/godot_native_garments/shore_kin_native.py).",
+   "ancestry": {
+    "african": [
+     0.1,
+     0.35
+    ],
+    "asian": [
+     0.45,
+     0.75
+    ],
+    "caucasian": [
+     0.1,
+     0.35
+    ]
+   },
+   "skin": [
+    "#d4ad8c",
+    "#b88963",
+    "#966948",
+    "#754e35"
+   ],
+   "hair": [
+    "#0f0c0a",
+    "#1a1410",
+    "#2a2018",
+    "#3a2b1f"
+   ],
+   "eyes": [
+    "#2a1a10",
+    "#3b2414",
+    "#4a3520",
+    "#38323e"
+   ],
+   "grey": 0.48,
+   "beard": 0.28,
+   "mods": [],
+   "morph": {
+    "weight": [
+     -0.05,
+     0.45
+    ],
+    "muscle": [
+     0.0,
+     0.5
+    ],
+    "cheek-bones-decr-incr": [
+     0.0,
+     0.4
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "short04",
+     "Low_Fade",
+     "ponytail01",
+     "braid01",
+     "hair_s5_02_compact_martial_bun"
+    ],
+    "female": [
+     "braid01",
+     "elvs_braid_bun",
+     "o4saken_chinesebob01",
+     "ponytail01",
+     "short03",
+     "hair_f1_05_braided_low_chignon"
+    ]
+   },
+   "tiers": [
+    [
+     "sk_byssus_causeway_spinner",
+     0.165
+    ],
+    [
+     "sk_kauri_chute_logger",
+     0.145
+    ],
+    [
+     "sk_pycnandra_ash_kilner",
+     0.13
+    ],
+    [
+     "sk_pitch_ropewalk_twister",
+     0.125
+    ],
+    [
+     "sk_saltery_sill_panner",
+     0.13
+    ],
+    [
+     "sk_cradle_careening_wright",
+     0.12
+    ],
+    [
+     "sk_paktong_customs_weigher",
+     0.085
+    ],
+    [
+     "sk_half_diver_harbour_guard",
+     0.1
+    ],
+    [
+     "npc_shorekin_byssus_syndic",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "sk_byssus_causeway_spinner": "Byssus-Causeway Golden Sea-Silk Spinner",
+    "sk_kauri_chute_logger": "Kauri-Chute 529 m Spar & Timber Logger",
+    "sk_pycnandra_ash_kilner": "Pycnandra-Clamps Nickel Bio-Ash Kilner",
+    "sk_pitch_ropewalk_twister": "Seep-Walk Bitumen-Pitch Ropewalk Twister",
+    "sk_saltery_sill_panner": "Sill-Pans Solar Brine & Mullet Salter",
+    "sk_cradle_careening_wright": "Arcoforte & Deep-Ward Shallow Hull-Careening Wright",
+    "sk_paktong_customs_weigher": "R\u012bba Paktong-Tally \u00b7 Four-Strand Arch Customs Weigher",
+    "sk_half_diver_harbour_guard": "20-30 m Half-Diver Harbour Boom Guard",
+    "npc_shorekin_byssus_syndic": "J\u012bn-S\u012bla Byssus-Hand \u00b7 Elder of the Five Shore-Kin Client Villages (NPC)"
+   },
+   "outfits": {
+    "male": {
+     "sk_byssus_causeway_spinner": {
+      "head": "skn_m_byssus_spinner_head",
+      "torso": "skn_m_byssus_spinner_torso",
+      "gloves": "skn_m_byssus_spinner_gloves",
+      "legs": "skn_m_byssus_spinner_legs",
+      "feet": "skn_m_byssus_spinner_feet",
+      "back": "skn_m_byssus_spinner_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      }
+     },
+     "sk_kauri_chute_logger": {
+      "head": "skn_m_kauri_logger_head",
+      "torso": "skn_m_kauri_logger_torso",
+      "gloves": "skn_m_kauri_logger_gloves",
+      "legs": "skn_m_kauri_logger_legs",
+      "feet": "skn_m_kauri_logger_feet",
+      "back": "skn_m_kauri_logger_back",
+      "region": "kauri_chute",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_kauri_peavey_cant_hook",
+       "both": true
+      }
+     },
+     "sk_pycnandra_ash_kilner": {
+      "head": "skn_m_pycnandra_kilner_head",
+      "torso": "skn_m_pycnandra_kilner_torso",
+      "gloves": "skn_m_pycnandra_kilner_gloves",
+      "legs": "skn_m_pycnandra_kilner_legs",
+      "feet": "skn_m_pycnandra_kilner_feet",
+      "back": "skn_m_pycnandra_kilner_back",
+      "region": "pycnandra_clamps",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_barnacle_caulking_adze"
+      }
+     },
+     "sk_pitch_ropewalk_twister": {
+      "head": "skn_m_ropewalk_twister_head",
+      "torso": "skn_m_ropewalk_twister_torso",
+      "gloves": "skn_m_ropewalk_twister_gloves",
+      "legs": "skn_m_ropewalk_twister_legs",
+      "feet": "skn_m_ropewalk_twister_feet",
+      "back": "skn_m_ropewalk_twister_back",
+      "region": "seep_walk",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      }
+     },
+     "sk_saltery_sill_panner": {
+      "head": "skn_m_sill_panner_head",
+      "torso": "skn_m_sill_panner_torso",
+      "gloves": "skn_m_sill_panner_gloves",
+      "legs": "skn_m_sill_panner_legs",
+      "feet": "skn_m_sill_panner_feet",
+      "back": "skn_m_sill_panner_back",
+      "region": "sill_pans",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      }
+     },
+     "sk_cradle_careening_wright": {
+      "head": "skn_m_careening_wright_head",
+      "torso": "skn_m_careening_wright_torso",
+      "gloves": "skn_m_careening_wright_gloves",
+      "legs": "skn_m_careening_wright_legs",
+      "feet": "skn_m_careening_wright_feet",
+      "back": "skn_m_careening_wright_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_barnacle_caulking_adze"
+      }
+     },
+     "sk_paktong_customs_weigher": {
+      "head": "skn_m_customs_weigher_head",
+      "torso": "skn_m_customs_weigher_torso",
+      "gloves": "skn_m_customs_weigher_gloves",
+      "legs": "skn_m_customs_weigher_legs",
+      "feet": "skn_m_customs_weigher_feet",
+      "back": "skn_m_customs_weigher_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      }
+     },
+     "sk_half_diver_harbour_guard": {
+      "head": "skn_m_half_diver_guard_head",
+      "torso": "skn_m_half_diver_guard_torso",
+      "gloves": "skn_m_half_diver_guard_gloves",
+      "legs": "skn_m_half_diver_guard_legs",
+      "feet": "skn_m_half_diver_guard_feet",
+      "back": "skn_m_half_diver_guard_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_toggle_harpoon"
+      }
+     },
+     "npc_shorekin_byssus_syndic": {
+      "head": "skn_m_npc_jin_sila_head",
+      "torso": "skn_m_npc_jin_sila_torso",
+      "gloves": "skn_m_npc_jin_sila_gloves",
+      "legs": "skn_m_npc_jin_sila_legs",
+      "feet": "skn_m_npc_jin_sila_feet",
+      "back": "skn_m_npc_jin_sila_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      },
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
+     }
+    },
+    "female": {
+     "sk_byssus_causeway_spinner": {
+      "head": "skn_f_byssus_spinner_head",
+      "torso": "skn_f_byssus_spinner_torso",
+      "gloves": "skn_f_byssus_spinner_gloves",
+      "legs": "skn_f_byssus_spinner_legs",
+      "feet": "skn_f_byssus_spinner_feet",
+      "back": "skn_f_byssus_spinner_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      }
+     },
+     "sk_kauri_chute_logger": {
+      "head": "skn_f_kauri_logger_head",
+      "torso": "skn_f_kauri_logger_torso",
+      "gloves": "skn_f_kauri_logger_gloves",
+      "legs": "skn_f_kauri_logger_legs",
+      "feet": "skn_f_kauri_logger_feet",
+      "back": "skn_f_kauri_logger_back",
+      "region": "kauri_chute",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_kauri_peavey_cant_hook",
+       "both": true
+      }
+     },
+     "sk_pycnandra_ash_kilner": {
+      "head": "skn_f_pycnandra_kilner_head",
+      "torso": "skn_f_pycnandra_kilner_torso",
+      "gloves": "skn_f_pycnandra_kilner_gloves",
+      "legs": "skn_f_pycnandra_kilner_legs",
+      "feet": "skn_f_pycnandra_kilner_feet",
+      "back": "skn_f_pycnandra_kilner_back",
+      "region": "pycnandra_clamps",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_barnacle_caulking_adze"
+      }
+     },
+     "sk_pitch_ropewalk_twister": {
+      "head": "skn_f_ropewalk_twister_head",
+      "torso": "skn_f_ropewalk_twister_torso",
+      "gloves": "skn_f_ropewalk_twister_gloves",
+      "legs": "skn_f_ropewalk_twister_legs",
+      "feet": "skn_f_ropewalk_twister_feet",
+      "back": "skn_f_ropewalk_twister_back",
+      "region": "seep_walk",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      }
+     },
+     "sk_saltery_sill_panner": {
+      "head": "skn_f_sill_panner_head",
+      "torso": "skn_f_sill_panner_torso",
+      "gloves": "skn_f_sill_panner_gloves",
+      "legs": "skn_f_sill_panner_legs",
+      "feet": "skn_f_sill_panner_feet",
+      "back": "skn_f_sill_panner_back",
+      "region": "sill_pans",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      }
+     },
+     "sk_cradle_careening_wright": {
+      "head": "skn_f_careening_wright_head",
+      "torso": "skn_f_careening_wright_torso",
+      "gloves": "skn_f_careening_wright_gloves",
+      "legs": "skn_f_careening_wright_legs",
+      "feet": "skn_f_careening_wright_feet",
+      "back": "skn_f_careening_wright_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_barnacle_caulking_adze"
+      }
+     },
+     "sk_paktong_customs_weigher": {
+      "head": "skn_f_customs_weigher_head",
+      "torso": "skn_f_customs_weigher_torso",
+      "gloves": "skn_f_customs_weigher_gloves",
+      "legs": "skn_f_customs_weigher_legs",
+      "feet": "skn_f_customs_weigher_feet",
+      "back": "skn_f_customs_weigher_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_paktong_steelyard_scale"
+      }
+     },
+     "sk_half_diver_harbour_guard": {
+      "head": "skn_f_half_diver_guard_head",
+      "torso": "skn_f_half_diver_guard_torso",
+      "gloves": "skn_f_half_diver_guard_gloves",
+      "legs": "skn_f_half_diver_guard_legs",
+      "feet": "skn_f_half_diver_guard_feet",
+      "back": "skn_f_half_diver_guard_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "fb_paktong_toggle_harpoon"
+      }
+     },
+     "npc_shorekin_byssus_syndic": {
+      "head": "skn_f_npc_jin_sila_head",
+      "torso": "skn_f_npc_jin_sila_torso",
+      "gloves": "skn_f_npc_jin_sila_gloves",
+      "legs": "skn_f_npc_jin_sila_legs",
+      "feet": "skn_f_npc_jin_sila_feet",
+      "back": "skn_f_npc_jin_sila_back",
+      "region": "fleetborn_cove",
+      "godot_native": true,
+      "hold": {
+       "R": "sk_byssus_drop_spindle"
+      },
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc"
      }
     }
    },
