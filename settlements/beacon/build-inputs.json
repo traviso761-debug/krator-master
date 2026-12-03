@@ -551,7 +551,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "c0fe130ddd8bc05d0f8e38e330510f4ce5c0d98e152896cd50b852bf067150d4",
+    "tools/scale-model/model/data/h.png": "a42dd656af975af773af71f284142c7ef4e00c78dccee920fe7fbe49e56c85dc",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {

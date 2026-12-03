@@ -259,7 +259,6 @@
     "settlements/pher/build.py": "033838aecddedc4e063bd24c8002ad867739bf439153f3896204139cd7d3ebe1",
     "settlements/pher/gen/69p-kcity-bundle.js": "95d255913e21356c6c1fcdbfe3f4c5848d0ad9ae380f81b8ec5d5d6c4bb77a9c",
     "settlements/pher/gen/86-bio-31b-core-leafset.js": "c2c41c6f3cc2cc35b44269bf97c5d8efa64ef3dbde448516a1d481f19e3f3ad1",
-    "settlements/pher/gen/89zf-ph-far.js": "62f669ebd4e70f8c086bc7b12a60efd21d1b4b8aa6e6c3a94b9acd3f3d26cfc2",
     "settlements/pher/kit.json": "bfeaee2637aee13a0cc56e1415d03d42c9949ed6023357908ad0aff5e23d8f24",
     "settlements/pher/targets/town/89z-rows.js": "0a9d6c43e18637b4e27499c385f00f2ea0ccb0579af737dd21b7cf18d9777f02",
     "settlements/pher/targets/town/89zp-ph-site.js": "ec90895ff4f555706add8ef8eaedfb34d6f886595885d9c7e1288ac0304a0e0e",
@@ -438,7 +437,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "c0fe130ddd8bc05d0f8e38e330510f4ce5c0d98e152896cd50b852bf067150d4",
+    "tools/scale-model/model/data/h.png": "a42dd656af975af773af71f284142c7ef4e00c78dccee920fe7fbe49e56c85dc",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -453,7 +452,7 @@
     "kits/catalog": "676c035d1b71dd1e7faa205e0a7e577830303cfbdb1cd51ec4a9fcfb3d4d521e",
     "kits/interiors/sets": "2bd8b5e494dec0c15f15a40dcbc7f5d9c3a25adf5e06981e1e038d975a1d151c",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/pher": "644c1778071077159d64b2366c6237ab8e031b13d6767b32962582f6298db16d",
+    "settlements/pher": "2844f34ee9b49de6275762b09b0d60e5030637bf128dc91ff67660e2c4360bf6",
     "settlements/pher/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/pher/targets/town": "ff3eaef2bca963c979661a28a809b1b26a108257d2c10169a5c5b104c687ba5a",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -466,16 +465,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/pher/build-manifest-town.json": "cd07dab9c2d8cbe19b53d64fb790e4af37880d7c05ceed4fa00f0a8cf71b479c",
-    "settlements/pher/dist/pher.html": "35686ddb13ab6bf8d149c49b11cf037901237c8cea9d3487c2a23a5613de0eb4",
+    "settlements/pher/build-manifest-town.json": "a756dc2c37566efcefbc2a2906582d3822e8380cb3d681eac8c53eb2ec2efd18",
+    "settlements/pher/dist/pher.html": "f010e4ac1dec62ddeecf2bfa2d398c21660b426f5de84af2ddebfbbcfe0a2956",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
-    "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
+    "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb",
+    "settlements/pher/gen/89zf-ph-far.js": "76083d59fe5d6b5b574bba490f2b774ab9b765547973f894edbca7425039541f"
    },
    "outputs_raw": {
-    "settlements/pher/build-manifest-town.json": "cd07dab9c2d8cbe19b53d64fb790e4af37880d7c05ceed4fa00f0a8cf71b479c",
-    "settlements/pher/dist/pher.html": "35686ddb13ab6bf8d149c49b11cf037901237c8cea9d3487c2a23a5613de0eb4",
+    "settlements/pher/build-manifest-town.json": "a756dc2c37566efcefbc2a2906582d3822e8380cb3d681eac8c53eb2ec2efd18",
+    "settlements/pher/dist/pher.html": "f010e4ac1dec62ddeecf2bfa2d398c21660b426f5de84af2ddebfbbcfe0a2956",
     "settlements/pher/dist/pher.tex.xanadu-2.js": "6d801238026833fd29b2f8d9fd6929a761295cd5e7b2adaf7bf0c9ea7aacea6e",
-    "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb"
+    "settlements/pher/dist/pher.tex.xanadu.js": "5a7fa86318fa22ad377d9b9a8131e8a34d7f72f7dc9aa3ab9133ecc8c68a37bb",
+    "settlements/pher/gen/89zf-ph-far.js": "76083d59fe5d6b5b574bba490f2b774ab9b765547973f894edbca7425039541f"
    }
   }
  }

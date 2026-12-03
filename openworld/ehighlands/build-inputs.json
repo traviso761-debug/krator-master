@@ -116,7 +116,7 @@
     "core/world/98-world-start.js": "d34ed842039c33e1a51810f5eb8390ea8e4c0267d0afe9a07b526a690132dda9",
     "core/world/99-tail.html": "5c1404e034c7ec0d2b8ac19a6c1a2c4786dbd3037cbb48efdc8cfe4820c14aea",
     "core/world/world_data.py": "7307c0789e26902e2df4c2c6b525eb17ce2cec458082ea7bc45cbef20a6a1c9a",
-    "kits/resources/data/geology.json": "1c5ba2c7500eae2a384a5bfdacf1875ddd8fc0e83b2b43f5b677cce4f37e1093",
+    "kits/resources/data/geology.json": "42fe0a46e97dff70829a5fd44354de0781c5c0f0199593988b79366901830e6d",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "openworld/ehighlands/build.py": "d4c51e7787b5540a87b6dd9203a29dcb545566dec1d9f375d35b30704c36bc64",
@@ -139,16 +139,16 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "openworld/ehighlands": "e55492d8fcd57400b10949ec4efb243165b56aabc0893c9cbe3d7eee72cb0b7e",
+    "openworld/ehighlands": "08c00a1533adc67faf50ac76b0c2e9b1b53eb69ef6382034176f695e559c194d",
     "openworld/ehighlands/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/ehighlands/dist/ehighlands.html": "34865d61f89716e183cba448508f8e56a753ab101a0fc45b2298613f8cb8d6e2",
+    "openworld/ehighlands/dist/ehighlands.html": "f385ccf41037bce614479ec588fbb6cee817d36a4fd0a306f43807dd68429e6a",
     "openworld/ehighlands/dist/ehighlands.tex.ehigh.js": "acbe2c1d6445a29b556ada28accafc9c003d73c7f25f12b695c41a086e7e7a93"
    },
    "outputs_raw": {
-    "openworld/ehighlands/dist/ehighlands.html": "34865d61f89716e183cba448508f8e56a753ab101a0fc45b2298613f8cb8d6e2",
+    "openworld/ehighlands/dist/ehighlands.html": "f385ccf41037bce614479ec588fbb6cee817d36a4fd0a306f43807dd68429e6a",
     "openworld/ehighlands/dist/ehighlands.tex.ehigh.js": "acbe2c1d6445a29b556ada28accafc9c003d73c7f25f12b695c41a086e7e7a93"
    }
   }

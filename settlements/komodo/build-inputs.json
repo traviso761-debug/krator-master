@@ -320,7 +320,7 @@
     "kits/lizardmen/tex/wood.albedo.webp": "6d919ebfe2c5d79ef6c4453e5b5b36617dda4a74094505c499fd2703fce347c4",
     "kits/lizardmen/tex/wood.normal.webp": "1e344647c1e9f2c89ef1065e09890747a206e410f0843293298ddeabbf51a467",
     "kits/lizardmen/tex/wood.rough.webp": "1a493edca4ff52cdf93a4054b6124f6da3bc1a59a3177cb74a1b609140302835",
-    "kits/resources/data/geology.json": "1c5ba2c7500eae2a384a5bfdacf1875ddd8fc0e83b2b43f5b677cce4f37e1093",
+    "kits/resources/data/geology.json": "42fe0a46e97dff70829a5fd44354de0781c5c0f0199593988b79366901830e6d",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/45r-res-field.js": "ca8bf0860266e0eef84783236767da2b4758be920bd26e7aef63c1f8447440ab",
     "settlements/gila/src/66-gl-works.js": "cae6d548ea8c24054d93eaa27696d667ccab3df109d3f827ccf24583031a4a6c",
@@ -340,7 +340,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "c0fe130ddd8bc05d0f8e38e330510f4ce5c0d98e152896cd50b852bf067150d4"
+    "tools/scale-model/model/data/h.png": "a42dd656af975af773af71f284142c7ef4e00c78dccee920fe7fbe49e56c85dc"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -364,15 +364,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/komodo/build-manifest.json": "281a20ffa1da6e5e2c0a735c537b634bc039a6304eecc07c8ab40dee15df1bdf",
-    "settlements/komodo/dist/komodo.html": "16b825d5bf28583e50d8a51f7eda79df7072bce66940d4aa6b4db63ced402a15",
+    "settlements/komodo/build-manifest.json": "9d017b91b15ebe69a2c7fc8776914c29113dcfc329db8e465ad602d9ffd2f0f9",
+    "settlements/komodo/dist/komodo.html": "d80093d2a7e4514cda2cc98a0fbd4a050f5c55967933c89ea34daa3a8ca82b8b",
     "settlements/komodo/dist/komodo.tex.komodo.js": "9389eb0e9861af0a45ea7bcf3d8f3c83c8e096a8cdf0d07ec851a5b04514de47",
     "settlements/komodo/dist/komodo.tex.lizardmen-2.js": "08535fbdea9ebb947ef48def8852d279ca979ed45d065fca47ee5374f8af4e26",
     "settlements/komodo/dist/komodo.tex.lizardmen.js": "fd1d83309b01849c4d99590dcef25abd2f7a5cefefe174850225a4902ce2bc65"
    },
    "outputs_raw": {
-    "settlements/komodo/build-manifest.json": "281a20ffa1da6e5e2c0a735c537b634bc039a6304eecc07c8ab40dee15df1bdf",
-    "settlements/komodo/dist/komodo.html": "16b825d5bf28583e50d8a51f7eda79df7072bce66940d4aa6b4db63ced402a15",
+    "settlements/komodo/build-manifest.json": "9d017b91b15ebe69a2c7fc8776914c29113dcfc329db8e465ad602d9ffd2f0f9",
+    "settlements/komodo/dist/komodo.html": "d80093d2a7e4514cda2cc98a0fbd4a050f5c55967933c89ea34daa3a8ca82b8b",
     "settlements/komodo/dist/komodo.tex.komodo.js": "9389eb0e9861af0a45ea7bcf3d8f3c83c8e096a8cdf0d07ec851a5b04514de47",
     "settlements/komodo/dist/komodo.tex.lizardmen-2.js": "08535fbdea9ebb947ef48def8852d279ca979ed45d065fca47ee5374f8af4e26",
     "settlements/komodo/dist/komodo.tex.lizardmen.js": "fd1d83309b01849c4d99590dcef25abd2f7a5cefefe174850225a4902ce2bc65"
