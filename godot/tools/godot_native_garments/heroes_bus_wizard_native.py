@@ -26,8 +26,9 @@ quarter larger than the body's, so the head's pieces are placed from the body's 
     lower slanting down to the figure's right; two pouches: a large one (14 x 18 cm) at x = -0.16 (the figure's right,
     the viewer's left) and a smaller one (10 x 15 cm) at x = +0.18, flaps and brass studs.
   - Boots: worn brown leather, up to ~0.32, a fold at the top.
-  - Head: a close wrapped scarf (not a turban: the owner, 2026-12-02, "do NOT use the original legacy turban"), blue
-    with silver-white swirled stripes, from the brow (just above the glasses) over the crown to the nape; rectangular
+  - Head: a close wound turban of its own (not the legacy turban model: the owner, 2026-12-02, "do NOT use the
+    original legacy turban"; then "wound turban"), blue with silver-white swirled stripes, broad winds crossing at the
+    brow (just above the glasses), over a cap that shows at the crown and runs down to the nape; rectangular
     amber glasses in a heavy dark frame; a full, thick, curly black beard to the upper chest; a broad grin.
 """
 from __future__ import annotations
@@ -509,12 +510,11 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
         g = np.maximum(g, 1.0 - _ss(0.0012, 0.0026, np.abs(y - float(met.row_y[2]) - 0.006)))
         red = np.zeros_like(x)
         specs = [(math.pi, 0.74, 0.036), (0.0, 0.58, 0.028), (2.0 * math.pi, 0.58, 0.028)]
+        # the front: seven stars in one bent row along the collar's edge, the big one at the point (the owner)
         for dphi in (0.30, 0.62, 0.98):
             for sgn in (-1.0, 1.0):
-                specs.append((math.pi + sgn * dphi, 0.62 + 0.05 * (dphi < 0.5), 0.027 if dphi < 0.9 else 0.024))
+                specs.append((math.pi + sgn * dphi, 0.66 - 0.02 * (dphi > 0.9), 0.027 if dphi < 0.9 else 0.025))
                 specs.append(((sgn * dphi) % (2 * math.pi), 0.60, 0.025))
-        for sgn in (-1.0, 1.0):
-            specs.append((math.pi + sgn * 0.18, 0.36, 0.020))
         # the stars are laid out on the collar's own surface, not in its grid: the grid's rows converge to the neck
         # and bend at the points, which stretched every star (each texel's rest position, projected on the plane
         # touching the collar at the star's centre; the star points toward the neck)
@@ -999,6 +999,73 @@ def build_beard(px: str) -> List[Part]:
     return [sh] + clumps
 
 
+def wound_bands(px: str, cap: Part, a_mid: np.ndarray, up: np.ndarray, fwd: np.ndarray, left: np.ndarray,
+                h_ab: float, p_wrap: Any) -> List[Part]:
+    """The turban's winds (the owner, 2026-12-02: "wound turban"): five broad, padded bands of cloth wound over the
+    cap, each tilted the other way so they cross in an X at the forehead and at the nape, each laid a little further
+    out than the one before so it overlaps it; the lowest just above the glasses, the highest short of the crown,
+    which the cap shows. Each band bulges across its width (padded cloth, its edges tucked down to the layer under
+    it) and carries slanted pleats; blue with a swirled silver-white stripe and a gold thread, darker at the edges."""
+    flat = cap.P.reshape(-1, 3)
+    cen = a_mid + up * (0.55 * h_ab)
+    rim = cap.P[0]
+    z_front = float(rim[np.argmin(rim[:, 1]), 2])
+    z_back = float(rim[np.argmax(rim[:, 1]), 2])
+    z_top = float(cap.P[:, :, 2].max())
+    y_f = float(rim[:, 1].min())
+    y_b = float(rim[:, 1].max())
+    out: List[Part] = []
+    n_b, w_, n_r, n_c = 5, 0.040, 7, 56
+    for k in range(n_b):
+        zf = z_front + 0.020 + k * 0.021
+        zb = z_back + 0.030 + k * 0.026
+        zf, zb = min(zf, z_top - 0.035), min(zb, z_top - 0.045)
+        pf_, pb_ = np.array([0.0, y_f, zf]), np.array([0.0, y_b, zb])
+        c0 = (pf_ + pb_) * 0.5
+        fb = pb_ - pf_
+        fb /= np.linalg.norm(fb)
+        beta = 0.21 * (1.0 if k % 2 == 0 else -1.0)
+        side = left * math.cos(beta) + up * math.sin(beta)
+        n_ = np.cross(fb, side)
+        n_ /= np.linalg.norm(n_)
+        if float(n_ @ up) < 0.0:
+            n_ = -n_
+        e1 = fb
+        e2 = np.cross(n_, e1)
+        Q = np.zeros((n_r, n_c, 3))
+        for i in range(n_r):
+            t = i / (n_r - 1.0)
+            s = (0.5 - t) * w_
+            loop = np.array([c0 + n_ * s + (e1 * math.cos(th) + e2 * math.sin(th)) * 0.14 for th in np.linspace(0.0, 2.0 * math.pi, n_c, endpoint=False)])
+            pleat = np.array([math.sin(2.0 * math.pi * (j / n_c * 11.0 + t * 0.9 + 0.37 * k)) for j in range(n_c)])
+            prof = math.sin(math.pi * t) ** 0.8
+            base = 0.0030 + 0.0040 * k
+            res = _onto(loop, flat, cen, 0.0)
+            dirs = res - cen
+            dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+            Q[i] = res + dirs * (base + 0.0105 * prof + 0.0022 * prof * pleat)[:, None]
+        Q = Q[:, ::-1].copy()
+        band = Part(f"{px}_wrap_wind_{k}", Q, True, ["body"] * n_r, p_wrap, rigid_joint="Head", role="band")
+        band.no_conform = True
+        _r_b, _c_b = band.lengths()
+        band.lengths = lambda _r=_r_b, _c=_c_b: (_r, 4.0 * _c)
+        bm = GridMetric(Q, True)
+
+        def band_motifs(x, y, z, wrow, k_=k):
+            tt = np.clip(y / w_, 0.0, 1.0)
+            # one pale stripe running along the wind and swaying slowly across it, a gold thread at each of its edges
+            c_ = 0.5 + 0.16 * np.sin(x / 0.085 + 1.9 * k_)
+            dd = np.abs(tt - c_)
+            pale = 1.0 - _ss(0.13, 0.17, dd)
+            thread = 1.0 - _ss(0.008, 0.020, np.abs(dd - 0.15))
+            crease = _ss(0.32, 0.5, np.abs(tt - 0.5)) * 0.55
+            return [("#c9ccd6", pale, "color"), ("#1b2558", crease, "color"), ("#c9a24f", thread * 0.80, "gold")]
+
+        band.custom_pbr_fn = (lambda m_, f_: (lambda sh_h, W: paint_fabric(sh_h, W, m_, "#2a3a80", "cloth.cotton.muslin", 0.80, f_, tex_m=0.08)))(bm, band_motifs)
+        out.append(band)
+    return out
+
+
 def build_head(px: str) -> List[Part]:
     a, b, up, bk, left, f_nose, f_eyes, f_brow, f_crown, x_eye = head_landmarks_exact()
     fwd = -bk
@@ -1029,26 +1096,9 @@ def build_head(px: str) -> List[Part]:
     cap.custom_pbr_fn = lambda sh_h, W: paint_fabric(sh_h, W, cm, "#2a3a80", "cloth.cotton.muslin", 0.80, wrap_motifs, tex_m=0.08)
     parts.append(cap)
     # the wrap's rolled lower edge, and three wound folds round the head on a tilt, lying on the cap
-    rim = cap.P[-1] + (cap.P[-1] - cap.P[-1].mean(axis=0)) * 0.03
+    rim = cap.P[0] + (cap.P[0] - cap.P[0].mean(axis=0)) * 0.03
     parts.append(ring_tube(f"{px}_wrap_roll", rim, 0.0085, p_wrap, n=10, rigid_joint="Head"))
-    flat = cap.P.reshape(-1, 3)
-    cen = a_mid + up * (0.55 * h_ab)
-    for k, (hgt, tilt, spin) in enumerate(((0.66, 0.30, 0.2), (0.77, -0.24, 1.5))):
-        n_ = up * math.cos(tilt) + (fwd * math.cos(spin) + left * math.sin(spin)) * math.sin(tilt)
-        n_ /= np.linalg.norm(n_)
-        e1 = np.cross(n_, left)
-        e1 /= np.linalg.norm(e1)
-        e2 = np.cross(n_, e1)
-        c0 = a_mid + up * (hgt * h_ab)
-        loop = np.array([c0 + (e1 * math.cos(t) + e2 * math.sin(t)) * 0.12 for t in np.linspace(0.0, 2.0 * math.pi, 28, endpoint=False)])
-        loop = _onto(loop, flat, cen, 0.004)
-        keep = loop[:, 2] > float(cap.P[-1][:, 2].max()) - 0.005
-        if keep.sum() < 6:
-            continue
-        fold = ring_tube(f"{px}_wrap_fold_{k}", loop, 0.0085, p_wrap, n=8, rigid_joint="Head")
-        fm = GridMetric(fold.P, True)
-        fold.custom_pbr_fn = (lambda m_: (lambda sh_h, W: paint_fabric(sh_h, W, m_, "#2a3a80", "cloth.cotton.muslin", 0.80, wrap_motifs, tex_m=0.08)))(fm)
-        parts.append(fold)
+    parts += wound_bands(px, cap, a_mid, up, fwd, left, h_ab, p_wrap)
     # the glasses: big rectangular amber lenses in heavy dark frames, a bridge, arms back to the ears
     z_eye = float(a[2]) + float(f_eyes) * h_ab
     hw, hh = 0.029, 0.0185
