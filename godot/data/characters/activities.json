@@ -389,6 +389,26 @@
       "L": "sk_salted_sill_mullet_cake",
       "R": "sk_fermented_palm_brine_gourd"
      }
+    },
+    "zeijani": {
+     "prop": {
+      "R": "Bite_ZeijaniAshrootFungiSkewer"
+     }
+    },
+    "islanders": {
+     "prop": {
+      "R": "Bite_IslanderPandanTaroParcel"
+     }
+    },
+    "hookfleet": {
+     "prop": {
+      "R": "Bite_HookfleetPickledKelpBiscuit"
+     }
+    },
+    "ring_sea_mariners": {
+     "prop": {
+      "R": "Bite_SailorSaltedSeaLionHardtack"
+     }
     }
    }
   },
@@ -581,6 +601,48 @@
      "prop": {
       "R": "sk_fermented_palm_brine_gourd"
      }
+    },
+    "zeijani": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ZeijaniAlecapGlassGoblet"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_kava_cup_clap_toast",
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_IslanderCoconutKavaCup"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_HookfleetRanjrumTotMug"
+     }
+    },
+    "throne_kipuka": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ThroneSpicedRanjGourd"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_grog_jug_raucous_toast",
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_PirateStonewareGrogJug"
+     }
     }
    }
   },
@@ -731,6 +793,46 @@
      },
      "enter": null,
      "exit": null
+    },
+    "zeijani": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ZeijaniAlecapGlassGoblet"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_kava_cup_clap_toast"
+     ],
+     "prop": {
+      "R": "Sip_IslanderCoconutKavaCup"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_HookfleetRanjrumTotMug"
+     }
+    },
+    "throne_kipuka": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "R": "Sip_ThroneSpicedRanjGourd"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_grog_jug_raucous_toast"
+     ],
+     "prop": {
+      "R": "Sip_PirateStonewareGrogJug"
+     }
     }
    }
   },
@@ -1157,6 +1259,11 @@
      "prop": {
       "R": "sk_byssus_drop_spindle"
      }
+    },
+    "throne_kipuka": {
+     "prop": {
+      "R": "tk_ranj_resin_spile_knife"
+     }
     }
    }
   },
@@ -1542,6 +1649,41 @@
      "prop": {
       "R": "sk_byssus_drop_spindle"
      }
+    },
+    "zeijani": {
+     "clips": [
+      "zeijani_skylight_mirror_signal",
+      "zeijani_canary_dead_air_check"
+     ],
+     "prop": {
+      "R": "msh_zeijani_tuff_mason_pick"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_karakoa_war_paddle_stroke"
+     ],
+     "prop": {
+      "R": "msh_isl_valapo_war_paddle"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_salvage_torch_cut"
+     ],
+     "prop": {
+      "R": "hf_salvage_cutting_torch"
+     }
+    },
+    "throne_kipuka": {
+     "prop": {
+      "R": "tk_windward_gold_batea_pan"
+     }
+    },
+    "ring_sea_mariners": {
+     "prop": {
+      "R": "rsm_caulking_mallet_pin"
+     }
     }
    }
   },
@@ -1577,6 +1719,14 @@
      ],
      "prop": {
       "R": "sk_barnacle_caulking_adze"
+     }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_salvage_torch_cut"
+     ],
+     "prop": {
+      "R": "hf_salvage_cutting_torch"
      }
     }
    }
@@ -2316,6 +2466,14 @@
      "prop": {
       "R": "sk_kauri_peavey_cant_hook"
      }
+    },
+    "hookfleet": {
+     "clips": [
+      "hookfleet_truce_seal_decree"
+     ],
+     "prop": {
+      "L": "hf_port_mira_truce_charter_seal"
+     }
     }
    }
   },
@@ -2577,6 +2735,32 @@
      ],
      "prop": {
       "R": "sk_kauri_peavey_cant_hook"
+     }
+    },
+    "zeijani": {
+     "clips": [
+      "zeijani_obsidian_atlatl_cast"
+     ],
+     "prop": {
+      "R": "msh_zeijani_obsidian_kopesh"
+     }
+    },
+    "islanders": {
+     "clips": [
+      "islander_tebutebu_shark_sweep"
+     ],
+     "prop": {
+      "R": "msh_isl_tebutebu_sword",
+      "L": "msh_isl_kapkap_shield"
+     }
+    },
+    "ring_sea_mariners": {
+     "clips": [
+      "pirate_lantaka_swivel_brace_fire",
+      "pirate_grapnel_pike_board_pull"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
      }
     }
    }
@@ -2967,6 +3151,12 @@
      "clips": [
       "farport_visitor_click_salute",
       "wave"
+     ]
+    },
+    "islanders": {
+     "clips": [
+      "islander_conch_pu_blast",
+      "islander_kava_cup_clap_toast"
      ]
     }
    }

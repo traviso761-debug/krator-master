@@ -1,12 +1,13 @@
 {
   "format": "krator-vehicles-manifest",
   "version": 1,
-  "collectionCount": 10,
-  "totalPieces": 1342,
-  "totalPrototypes": 1342,
-  "totalTris": 4303313,
+  "collectionCount": 11,
+  "totalPieces": 1440,
+  "totalPrototypes": 1440,
+  "totalTris": 4433537,
   "order": [
     "ringsea",
+    "ringsea_corsair_shoal",
     "port-ships",
     "mechs",
     "extraplanar",
@@ -13303,10 +13304,10 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 921,
-      "protoCount": 921,
-      "totalTris": 1340668,
-      "bytes": 65494072,
+      "pieceCount": 1016,
+      "protoCount": 1016,
+      "totalTris": 1445148,
+      "bytes": 0,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13326,6 +13327,7 @@
         "guari",
         "hayrant",
         "hill-talei",
+        "hookfleet",
         "hykkousoi",
         "islander",
         "iziz",
@@ -13338,6 +13340,7 @@
         "nomad",
         "order",
         "painted",
+        "pirates",
         "post-apoc",
         "pylon",
         "qiblai",
@@ -13411,6 +13414,8 @@
         "br_common_armour_stand",
         "lizardmen_common_weapon_rack",
         "lizardmen_common_armour_stand",
+        "islander_common_weapon_rack",
+        "islander_common_armour_stand",
         "painted_common_weapon_rack",
         "painted_common_armour_stand",
         "pylon_common_weapon_rack",
@@ -13704,6 +13709,89 @@
         "htalei_work_cheese_press",
         "htalei_common_cheese_rack",
         "htalei_sport_stones_and_log",
+        "hookfleet_truce_prize_court_bench",
+        "hookfleet_salvage_claim_chart_table",
+        "hookfleet_ranjrum_tap_rack_bar",
+        "hookfleet_salvaged_porthole_bunk",
+        "hookfleet_cupronickel_locker_chest",
+        "hookfleet_pharos_semaphore_code_desk",
+        "hookfleet_brass_binnacle_lamp_pedestal",
+        "hookfleet_caulkers_oakum_bench",
+        "hookfleet_truce_charter_lectern",
+        "hookfleet_gill_safe_navigator_chair",
+        "islander_common_bed",
+        "islander_common_bench",
+        "islander_common_chair",
+        "islander_common_stool",
+        "islander_common_table",
+        "islander_common_low_table",
+        "islander_common_desk",
+        "islander_common_chest",
+        "islander_common_bookcase",
+        "islander_common_wall_shelves",
+        "islander_common_store",
+        "islander_common_hearth",
+        "islander_common_fire",
+        "islander_common_lamp",
+        "islander_common_candle",
+        "islander_common_hanging",
+        "islander_common_rug",
+        "islander_common_screen",
+        "islander_common_counter",
+        "islander_common_workbench",
+        "islander_common_loom",
+        "islander_common_rack",
+        "islander_common_ladder",
+        "islander_common_board",
+        "islander_common_art",
+        "islander_common_banner",
+        "islander_common_scroll",
+        "islander_common_pennants",
+        "islander_common_bowl",
+        "islander_common_jug",
+        "islander_common_books",
+        "islander_court_bed",
+        "islander_court_throne",
+        "islander_court_divan",
+        "islander_court_table",
+        "islander_court_low_table",
+        "islander_court_desk",
+        "islander_court_cabinet",
+        "islander_court_bookcase",
+        "islander_court_hearth",
+        "islander_court_fire",
+        "islander_court_lamp",
+        "islander_court_candelabra",
+        "islander_court_hanging",
+        "islander_court_carpet",
+        "islander_court_screen",
+        "islander_court_tapestry",
+        "islander_court_banner",
+        "islander_court_frieze",
+        "islander_court_wall_rug",
+        "islander_court_scroll",
+        "islander_court_painted_hanging",
+        "islander_court_art",
+        "islander_court_statue",
+        "islander_court_jug",
+        "islander_court_bowl",
+        "islander_common_kava_bowl",
+        "islander_uma_hearth_rack",
+        "islander_mamuli_heirloom_chest",
+        "islander_pandan_sleeping_platform",
+        "islander_hinggi_ikat_loom",
+        "islander_kautoa_shell_money_table",
+        "islander_hikau_ancestor_shrine_cabinet",
+        "islander_drua_star_chart_table",
+        "islander_clam_shell_standing_lamp",
+        "islander_tapa_anvil_bench",
+        "islander_valapo_bellows_tool_rack",
+        "islander_bamboo_kava_strainer_stand",
+        "islander_sennit_weapon_paddle_rack",
+        "islander_pandan_partition_screen",
+        "islander_buffalo_horn_chief_stool",
+        "islander_pearl_sorter_tray_table",
+        "islander_salted_reef_drying_rack",
         "iziz_vassal_strongbox",
         "iziz_vassal_bust_niche",
         "iziz_vassal_map_table",
@@ -13968,6 +14056,16 @@
         "painted_common_celadonite_cake_drying_board",
         "painted_common_camas_roasting_earth_oven",
         "painted_common_sinew_woomera_bench",
+        "pirates_hooked_sun_sea_chest_table",
+        "pirates_canvas_hammock_berth_rack",
+        "pirates_lantaka_cutlass_armory_rack",
+        "pirates_grog_puncheon_tavern_counter",
+        "pirates_ruephus_catamaran_throne",
+        "pirates_wreckers_sulfur_lantern_stand",
+        "pirates_prize_bullion_steelyard_table",
+        "pirates_rope_coil_bollard_seat",
+        "pirates_smuggler_false_panel_cabinet",
+        "pirates_ships_wheel_chandelier_table",
         "pylon_common_banquette",
         "pylon_common_hearth_block",
         "pylon_court_platform_bed",
@@ -15520,6 +15618,62 @@
             0.36,
             1.847,
             0.268
+          ]
+        },
+        "islander_common_weapon_rack": {
+          "key": "islander_common_weapon_rack",
+          "name": "Koa arms rack",
+          "culture": "islander",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Koa arms rack (islander).",
+          "w": 1.78,
+          "d": 0.37,
+          "h": 2.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.38,
+          "tris": 940,
+          "bounds": [
+            -0.89,
+            0,
+            -0.185,
+            0.89,
+            2.38,
+            0.185
+          ]
+        },
+        "islander_common_armour_stand": {
+          "key": "islander_common_armour_stand",
+          "name": "Coir armour on a tripod",
+          "culture": "islander",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Coir armour on a tripod (islander).",
+          "w": 0.6,
+          "d": 0.532,
+          "h": 1.837,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.837,
+          "tris": 576,
+          "bounds": [
+            -0.3,
+            0,
+            -0.266,
+            0.3,
+            1.837,
+            0.266
           ]
         },
         "painted_common_weapon_rack": {
@@ -23726,6 +23880,2330 @@
             0.434
           ]
         },
+        "hookfleet_truce_prize_court_bench": {
+          "key": "hookfleet_truce_prize_court_bench",
+          "name": "Port Mira 50-km Truce Prize-Court Bench",
+          "culture": "hookfleet",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Port Mira 50-km Truce Prize-Court Bench (hookfleet).",
+          "w": 1.82,
+          "d": 0.558,
+          "h": 0.93,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.93,
+          "tris": 1384,
+          "bounds": [
+            -0.91,
+            0,
+            -0.279,
+            0.91,
+            0.93,
+            0.279
+          ]
+        },
+        "hookfleet_salvage_claim_chart_table": {
+          "key": "hookfleet_salvage_claim_chart_table",
+          "name": "Brass-Bound Chart and Salvage-Claim Table",
+          "culture": "hookfleet",
+          "family": "table",
+          "role": "trade: customs",
+          "blurb": "Brass-Bound Chart and Salvage-Claim Table (hookfleet, customs).",
+          "w": 1.85,
+          "d": 1.05,
+          "h": 0.855,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.855,
+          "tris": 1824,
+          "bounds": [
+            -0.925,
+            0,
+            -0.525,
+            0.925,
+            0.855,
+            0.525
+          ]
+        },
+        "hookfleet_ranjrum_tap_rack_bar": {
+          "key": "hookfleet_ranjrum_tap_rack_bar",
+          "name": "Coopered Ranjrum Tap-Rack Bar",
+          "culture": "hookfleet",
+          "family": "counter",
+          "role": "trade: brewing",
+          "blurb": "Coopered Ranjrum Tap-Rack Bar (hookfleet, brewing).",
+          "w": 2.06,
+          "d": 0.72,
+          "h": 1.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.24,
+          "tris": 1580,
+          "bounds": [
+            -1.03,
+            0,
+            -0.36,
+            1.03,
+            1.24,
+            0.36
+          ]
+        },
+        "hookfleet_salvaged_porthole_bunk": {
+          "key": "hookfleet_salvaged_porthole_bunk",
+          "name": "Salvaged Porthole Bunk-Frame",
+          "culture": "hookfleet",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Salvaged Porthole Bunk-Frame (hookfleet).",
+          "w": 2.044,
+          "d": 0.98,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 2960,
+          "bounds": [
+            -1.022,
+            0,
+            -0.49,
+            1.022,
+            1.74,
+            0.49
+          ]
+        },
+        "hookfleet_cupronickel_locker_chest": {
+          "key": "hookfleet_cupronickel_locker_chest",
+          "name": "Ancient Cupronickel Locker Chest",
+          "culture": "hookfleet",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Ancient Cupronickel Locker Chest (hookfleet).",
+          "w": 1.12,
+          "d": 0.594,
+          "h": 0.67,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.67,
+          "tris": 444,
+          "bounds": [
+            -0.56,
+            0,
+            -0.297,
+            0.56,
+            0.67,
+            0.297
+          ]
+        },
+        "hookfleet_pharos_semaphore_code_desk": {
+          "key": "hookfleet_pharos_semaphore_code_desk",
+          "name": "Pharos Semaphore Code-Desk",
+          "culture": "hookfleet",
+          "family": "desk",
+          "role": "trade: scribing",
+          "blurb": "Pharos Semaphore Code-Desk (hookfleet, scribing).",
+          "w": 1.34,
+          "d": 0.7,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 3138,
+          "bounds": [
+            -0.67,
+            0,
+            -0.35,
+            0.67,
+            1.54,
+            0.35
+          ]
+        },
+        "hookfleet_brass_binnacle_lamp_pedestal": {
+          "key": "hookfleet_brass_binnacle_lamp_pedestal",
+          "name": "Brass Binnacle Lamp-Pedestal",
+          "culture": "hookfleet",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Brass Binnacle Lamp-Pedestal (hookfleet).",
+          "w": 0.567,
+          "d": 0.48,
+          "h": 1.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.38,
+          "tris": 1260,
+          "bounds": [
+            -0.284,
+            0,
+            -0.24,
+            0.284,
+            1.38,
+            0.24
+          ]
+        },
+        "hookfleet_caulkers_oakum_bench": {
+          "key": "hookfleet_caulkers_oakum_bench",
+          "name": "Caulker's Oakum Bench",
+          "culture": "hookfleet",
+          "family": "workstation",
+          "role": "trade: shipwrighting",
+          "blurb": "Caulker's Oakum Bench (hookfleet, shipwrighting).",
+          "w": 1.6,
+          "d": 0.599,
+          "h": 0.867,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.867,
+          "tris": 606,
+          "bounds": [
+            -0.8,
+            0,
+            -0.299,
+            0.8,
+            0.867,
+            0.299
+          ]
+        },
+        "hookfleet_truce_charter_lectern": {
+          "key": "hookfleet_truce_charter_lectern",
+          "name": "Truce-Charter Display Lectern",
+          "culture": "hookfleet",
+          "family": "shrine",
+          "role": "trade: customs",
+          "blurb": "Truce-Charter Display Lectern (hookfleet, customs).",
+          "w": 0.78,
+          "d": 0.56,
+          "h": 1.38,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.38,
+          "tris": 558,
+          "bounds": [
+            -0.39,
+            0,
+            -0.28,
+            0.39,
+            1.38,
+            0.28
+          ]
+        },
+        "hookfleet_gill_safe_navigator_chair": {
+          "key": "hookfleet_gill_safe_navigator_chair",
+          "name": "Gill-Safe Curved Ergonomic Navigator Chair",
+          "culture": "hookfleet",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Gill-Safe Curved Ergonomic Navigator Chair (hookfleet).",
+          "w": 0.624,
+          "d": 0.511,
+          "h": 0.919,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.919,
+          "tris": 1128,
+          "bounds": [
+            -0.312,
+            0,
+            -0.255,
+            0.312,
+            0.919,
+            0.256
+          ]
+        },
+        "islander_common_bed": {
+          "key": "islander_common_bed",
+          "name": "Lashed sleeping frame",
+          "culture": "islander",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Lashed sleeping frame (islander).",
+          "w": 1.131,
+          "d": 1.988,
+          "h": 0.95,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.95,
+          "tris": 1352,
+          "bounds": [
+            -0.566,
+            0,
+            -0.994,
+            0.566,
+            0.95,
+            0.994
+          ]
+        },
+        "islander_common_bench": {
+          "key": "islander_common_bench",
+          "name": "Lashed koa bench",
+          "culture": "islander",
+          "family": "bench",
+          "role": "bench",
+          "blurb": "Lashed koa bench (islander).",
+          "w": 1.604,
+          "d": 0.41,
+          "h": 0.46,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.46,
+          "tris": 720,
+          "bounds": [
+            -0.802,
+            0,
+            -0.205,
+            0.802,
+            0.46,
+            0.205
+          ]
+        },
+        "islander_common_chair": {
+          "key": "islander_common_chair",
+          "name": "Woven-seat chair",
+          "culture": "islander",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Woven-seat chair (islander).",
+          "w": 0.48,
+          "d": 0.48,
+          "h": 0.95,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.95,
+          "tris": 916,
+          "bounds": [
+            -0.24,
+            0,
+            -0.24,
+            0.24,
+            0.95,
+            0.24
+          ]
+        },
+        "islander_common_stool": {
+          "key": "islander_common_stool",
+          "name": "Lashed stool",
+          "culture": "islander",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Lashed stool (islander).",
+          "w": 0.42,
+          "d": 0.42,
+          "h": 0.45,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.45,
+          "tris": 472,
+          "bounds": [
+            -0.21,
+            0,
+            -0.21,
+            0.21,
+            0.45,
+            0.21
+          ]
+        },
+        "islander_common_table": {
+          "key": "islander_common_table",
+          "name": "Koa table",
+          "culture": "islander",
+          "family": "table",
+          "role": "table",
+          "blurb": "Koa table (islander).",
+          "w": 1.8,
+          "d": 0.929,
+          "h": 0.788,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.788,
+          "tris": 1812,
+          "bounds": [
+            -0.9,
+            0,
+            -0.464,
+            0.9,
+            0.788,
+            0.465
+          ]
+        },
+        "islander_common_low_table": {
+          "key": "islander_common_low_table",
+          "name": "Low koa table",
+          "culture": "islander",
+          "family": "table",
+          "role": "table",
+          "blurb": "Low koa table (islander).",
+          "w": 1,
+          "d": 0.729,
+          "h": 0.429,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.429,
+          "tris": 1348,
+          "bounds": [
+            -0.5,
+            0,
+            -0.364,
+            0.5,
+            0.429,
+            0.365
+          ]
+        },
+        "islander_common_desk": {
+          "key": "islander_common_desk",
+          "name": "Tally desk",
+          "culture": "islander",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Tally desk (islander).",
+          "w": 1.3,
+          "d": 0.65,
+          "h": 1.103,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.103,
+          "tris": 1920,
+          "bounds": [
+            -0.65,
+            0,
+            -0.325,
+            0.65,
+            1.103,
+            0.325
+          ]
+        },
+        "islander_common_chest": {
+          "key": "islander_common_chest",
+          "name": "Koa chest",
+          "culture": "islander",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Koa chest (islander).",
+          "w": 1.122,
+          "d": 0.615,
+          "h": 0.655,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.655,
+          "tris": 416,
+          "bounds": [
+            -0.561,
+            0,
+            -0.307,
+            0.561,
+            0.655,
+            0.308
+          ]
+        },
+        "islander_common_bookcase": {
+          "key": "islander_common_bookcase",
+          "name": "Bundle shelves",
+          "culture": "islander",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Bundle shelves (islander).",
+          "w": 1.4,
+          "d": 0.4,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 1632,
+          "bounds": [
+            -0.7,
+            0,
+            -0.2,
+            0.7,
+            2,
+            0.2
+          ]
+        },
+        "islander_common_wall_shelves": {
+          "key": "islander_common_wall_shelves",
+          "name": "Gourd shelves",
+          "culture": "islander",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Gourd shelves (islander).",
+          "w": 1.2,
+          "d": 0.31,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 1780,
+          "bounds": [
+            -0.6,
+            0,
+            -0.155,
+            0.6,
+            1.54,
+            0.155
+          ]
+        },
+        "islander_common_store": {
+          "key": "islander_common_store",
+          "name": "Gourds",
+          "culture": "islander",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Gourds (islander).",
+          "w": 0.803,
+          "d": 0.326,
+          "h": 0.695,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.695,
+          "tris": 1052,
+          "bounds": [
+            -0.402,
+            0,
+            -0.163,
+            0.401,
+            0.695,
+            0.163
+          ]
+        },
+        "islander_common_hearth": {
+          "key": "islander_common_hearth",
+          "name": "Lava-stone hearth",
+          "culture": "islander",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Lava-stone hearth (islander).",
+          "w": 1.5,
+          "d": 0.805,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 816,
+          "bounds": [
+            -0.75,
+            0,
+            -0.403,
+            0.75,
+            1.9,
+            0.403
+          ]
+        },
+        "islander_common_fire": {
+          "key": "islander_common_fire",
+          "name": "Fire pit",
+          "culture": "islander",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Fire pit (islander).",
+          "w": 0.7,
+          "d": 0.7,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 722,
+          "bounds": [
+            -0.35,
+            0,
+            -0.35,
+            0.35,
+            0.96,
+            0.35
+          ]
+        },
+        "islander_common_lamp": {
+          "key": "islander_common_lamp",
+          "name": "Coconut-oil lamp on a post",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Coconut-oil lamp on a post (islander).",
+          "w": 0.306,
+          "d": 0.306,
+          "h": 1.53,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.53,
+          "tris": 370,
+          "bounds": [
+            -0.153,
+            0,
+            -0.153,
+            0.153,
+            1.53,
+            0.153
+          ]
+        },
+        "islander_common_candle": {
+          "key": "islander_common_candle",
+          "name": "Shell oil lamp",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Shell oil lamp (islander).",
+          "w": 0.2,
+          "d": 0.2,
+          "h": 0.304,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.304,
+          "tris": 90,
+          "bounds": [
+            -0.08,
+            0,
+            -0.08,
+            0.08,
+            0.304,
+            0.08
+          ]
+        },
+        "islander_common_hanging": {
+          "key": "islander_common_hanging",
+          "name": "Hanging oil bowl",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Hanging oil bowl (islander).",
+          "w": 0.45,
+          "d": 0.45,
+          "h": 0.87,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.87,
+          "tris": 258,
+          "bounds": [
+            -0.225,
+            0,
+            -0.225,
+            0.225,
+            0.87,
+            0.225
+          ]
+        },
+        "islander_common_rug": {
+          "key": "islander_common_rug",
+          "name": "Pandanus mat",
+          "culture": "islander",
+          "family": "rug",
+          "role": "rug",
+          "blurb": "Pandanus mat (islander).",
+          "w": 2.2,
+          "d": 1.49,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.1,
+          "tris": 204,
+          "bounds": [
+            -1.1,
+            0,
+            -0.745,
+            1.1,
+            0.029,
+            0.745
+          ]
+        },
+        "islander_common_screen": {
+          "key": "islander_common_screen",
+          "name": "Pandanus screen",
+          "culture": "islander",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Pandanus screen (islander).",
+          "w": 1.523,
+          "d": 0.37,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 1536,
+          "bounds": [
+            -0.762,
+            0,
+            -0.185,
+            0.762,
+            1.8,
+            0.185
+          ]
+        },
+        "islander_common_counter": {
+          "key": "islander_common_counter",
+          "name": "Trade counter",
+          "culture": "islander",
+          "family": "counter",
+          "role": "counter",
+          "blurb": "Trade counter (islander).",
+          "w": 2.3,
+          "d": 0.75,
+          "h": 1.05,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.05,
+          "tris": 392,
+          "bounds": [
+            -1.15,
+            0,
+            -0.375,
+            1.15,
+            1.05,
+            0.375
+          ]
+        },
+        "islander_common_workbench": {
+          "key": "islander_common_workbench",
+          "name": "Workbench",
+          "culture": "islander",
+          "family": "workstation",
+          "role": "workstation",
+          "blurb": "Workbench (islander).",
+          "w": 1.601,
+          "d": 0.707,
+          "h": 0.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.9,
+          "tris": 1344,
+          "bounds": [
+            -0.801,
+            0,
+            -0.354,
+            0.801,
+            0.9,
+            0.354
+          ]
+        },
+        "islander_common_loom": {
+          "key": "islander_common_loom",
+          "name": "Tapa beating frame",
+          "culture": "islander",
+          "family": "loom",
+          "role": "loom",
+          "blurb": "Tapa beating frame (islander).",
+          "w": 1.31,
+          "d": 0.88,
+          "h": 1.715,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.715,
+          "tris": 1588,
+          "bounds": [
+            -0.655,
+            0,
+            -0.44,
+            0.655,
+            1.715,
+            0.44
+          ]
+        },
+        "islander_common_rack": {
+          "key": "islander_common_rack",
+          "name": "Net rack",
+          "culture": "islander",
+          "family": "rack",
+          "role": "rack",
+          "blurb": "Net rack (islander).",
+          "w": 1.2,
+          "d": 0.304,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 1000,
+          "bounds": [
+            -0.6,
+            0,
+            -0.152,
+            0.6,
+            1.7,
+            0.152
+          ]
+        },
+        "islander_common_ladder": {
+          "key": "islander_common_ladder",
+          "name": "Ladder",
+          "culture": "islander",
+          "family": "ladder",
+          "role": "ladder",
+          "blurb": "Ladder (islander).",
+          "w": 0.49,
+          "d": 0.487,
+          "h": 2.248,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.248,
+          "tris": 256,
+          "bounds": [
+            -0.245,
+            0,
+            -0.243,
+            0.245,
+            2.248,
+            0.243
+          ]
+        },
+        "islander_common_board": {
+          "key": "islander_common_board",
+          "name": "Bark tally board",
+          "culture": "islander",
+          "family": "board",
+          "role": "board",
+          "blurb": "Bark tally board (islander).",
+          "w": 1.3,
+          "d": 0.2,
+          "h": 1.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.6,
+          "tris": 308,
+          "bounds": [
+            -0.65,
+            0,
+            -0.06,
+            0.65,
+            1.6,
+            0.06
+          ]
+        },
+        "islander_common_art": {
+          "key": "islander_common_art",
+          "name": "Carved mask",
+          "culture": "islander",
+          "family": "art",
+          "role": "art",
+          "blurb": "Carved mask (islander).",
+          "w": 0.455,
+          "d": 0.2,
+          "h": 0.658,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.658,
+          "tris": 386,
+          "bounds": [
+            -0.228,
+            0,
+            -0.086,
+            0.228,
+            0.658,
+            0.086
+          ]
+        },
+        "islander_common_banner": {
+          "key": "islander_common_banner",
+          "name": "Ring Sea Islanders banner",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders banner (islander).",
+          "w": 0.738,
+          "d": 0.2,
+          "h": 2.032,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.032,
+          "tris": 74,
+          "bounds": [
+            -0.369,
+            0,
+            -0.034,
+            0.369,
+            2.032,
+            0.034
+          ]
+        },
+        "islander_common_scroll": {
+          "key": "islander_common_scroll",
+          "name": "Ring Sea Islanders scroll",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders scroll (islander).",
+          "w": 0.7,
+          "d": 0.2,
+          "h": 1.616,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.616,
+          "tris": 242,
+          "bounds": [
+            -0.35,
+            0,
+            -0.032,
+            0.35,
+            1.616,
+            0.033
+          ]
+        },
+        "islander_common_pennants": {
+          "key": "islander_common_pennants",
+          "name": "Ring Sea Islanders pennants",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders pennants (islander).",
+          "w": 2.4,
+          "d": 0.2,
+          "h": 0.526,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.526,
+          "tris": 86,
+          "bounds": [
+            -1.2,
+            0,
+            -0.028,
+            1.2,
+            0.526,
+            0.027
+          ]
+        },
+        "islander_common_bowl": {
+          "key": "islander_common_bowl",
+          "name": "Gourd bowl",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Gourd bowl (islander).",
+          "w": 0.325,
+          "d": 0.333,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.173,
+          "tris": 552,
+          "bounds": [
+            -0.162,
+            0,
+            -0.167,
+            0.162,
+            0.173,
+            0.167
+          ]
+        },
+        "islander_common_jug": {
+          "key": "islander_common_jug",
+          "name": "Gourd and cups",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Gourd and cups (islander).",
+          "w": 0.364,
+          "d": 0.2,
+          "h": 0.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.32,
+          "tris": 252,
+          "bounds": [
+            -0.182,
+            0,
+            -0.1,
+            0.182,
+            0.32,
+            0.1
+          ]
+        },
+        "islander_common_books": {
+          "key": "islander_common_books",
+          "name": "Tally sticks",
+          "culture": "islander",
+          "family": "book",
+          "role": "book",
+          "blurb": "Tally sticks (islander).",
+          "w": 0.315,
+          "d": 0.28,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.192,
+          "tris": 228,
+          "bounds": [
+            -0.157,
+            0,
+            -0.14,
+            0.158,
+            0.192,
+            0.14
+          ]
+        },
+        "islander_court_bed": {
+          "key": "islander_court_bed",
+          "name": "Chief's dais bed",
+          "culture": "islander",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Chief's dais bed (islander).",
+          "w": 1.804,
+          "d": 2.311,
+          "h": 2.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.3,
+          "tris": 3584,
+          "bounds": [
+            -0.902,
+            0,
+            -1.156,
+            0.902,
+            2.3,
+            1.156
+          ]
+        },
+        "islander_court_throne": {
+          "key": "islander_court_throne",
+          "name": "Chief's seat",
+          "culture": "islander",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Chief's seat (islander).",
+          "w": 0.95,
+          "d": 0.878,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 2012,
+          "bounds": [
+            -0.475,
+            0,
+            -0.439,
+            0.475,
+            1.7,
+            0.439
+          ]
+        },
+        "islander_court_divan": {
+          "key": "islander_court_divan",
+          "name": "Chief's divan",
+          "culture": "islander",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Chief's divan (islander).",
+          "w": 2.2,
+          "d": 0.981,
+          "h": 0.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.74,
+          "tris": 3028,
+          "bounds": [
+            -1.1,
+            0,
+            -0.491,
+            1.1,
+            0.74,
+            0.491
+          ]
+        },
+        "islander_court_table": {
+          "key": "islander_court_table",
+          "name": "Chief's feast table",
+          "culture": "islander",
+          "family": "table",
+          "role": "table",
+          "blurb": "Chief's feast table (islander).",
+          "w": 2.4,
+          "d": 1.029,
+          "h": 0.808,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.808,
+          "tris": 2380,
+          "bounds": [
+            -1.2,
+            0,
+            -0.515,
+            1.2,
+            0.808,
+            0.515
+          ]
+        },
+        "islander_court_low_table": {
+          "key": "islander_court_low_table",
+          "name": "Shell-inlaid low table",
+          "culture": "islander",
+          "family": "table",
+          "role": "table",
+          "blurb": "Shell-inlaid low table (islander).",
+          "w": 1.1,
+          "d": 0.779,
+          "h": 0.459,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.459,
+          "tris": 1480,
+          "bounds": [
+            -0.55,
+            0,
+            -0.389,
+            0.55,
+            0.459,
+            0.39
+          ]
+        },
+        "islander_court_desk": {
+          "key": "islander_court_desk",
+          "name": "Chief's tally desk",
+          "culture": "islander",
+          "family": "desk",
+          "role": "desk",
+          "blurb": "Chief's tally desk (islander).",
+          "w": 1.5,
+          "d": 0.7,
+          "h": 1.203,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.203,
+          "tris": 2100,
+          "bounds": [
+            -0.75,
+            0,
+            -0.35,
+            0.75,
+            1.203,
+            0.35
+          ]
+        },
+        "islander_court_cabinet": {
+          "key": "islander_court_cabinet",
+          "name": "Shell-inlaid cabinet",
+          "culture": "islander",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Shell-inlaid cabinet (islander).",
+          "w": 1.3,
+          "d": 0.579,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 756,
+          "bounds": [
+            -0.65,
+            0,
+            -0.289,
+            0.65,
+            2,
+            0.29
+          ]
+        },
+        "islander_court_bookcase": {
+          "key": "islander_court_bookcase",
+          "name": "Chief's shelves",
+          "culture": "islander",
+          "family": "shelf",
+          "role": "shelf",
+          "blurb": "Chief's shelves (islander).",
+          "w": 1.6,
+          "d": 0.449,
+          "h": 2.3,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.3,
+          "tris": 3096,
+          "bounds": [
+            -0.8,
+            0,
+            -0.225,
+            0.8,
+            2.3,
+            0.225
+          ]
+        },
+        "islander_court_hearth": {
+          "key": "islander_court_hearth",
+          "name": "Great lava hearth",
+          "culture": "islander",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Great lava hearth (islander).",
+          "w": 1.8,
+          "d": 0.855,
+          "h": 2.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.2,
+          "tris": 1356,
+          "bounds": [
+            -0.9,
+            0,
+            -0.428,
+            0.9,
+            2.2,
+            0.428
+          ]
+        },
+        "islander_court_fire": {
+          "key": "islander_court_fire",
+          "name": "Iron fire-bowl",
+          "culture": "islander",
+          "family": "brazier",
+          "role": "brazier",
+          "blurb": "Iron fire-bowl (islander).",
+          "w": 0.8,
+          "d": 0.8,
+          "h": 1.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.06,
+          "tris": 788,
+          "bounds": [
+            -0.4,
+            0,
+            -0.4,
+            0.4,
+            1.06,
+            0.4
+          ]
+        },
+        "islander_court_lamp": {
+          "key": "islander_court_lamp",
+          "name": "Shell-inlaid lamp post",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Shell-inlaid lamp post (islander).",
+          "w": 0.36,
+          "d": 0.36,
+          "h": 1.73,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.73,
+          "tris": 370,
+          "bounds": [
+            -0.18,
+            0,
+            -0.18,
+            0.18,
+            1.73,
+            0.18
+          ]
+        },
+        "islander_court_candelabra": {
+          "key": "islander_court_candelabra",
+          "name": "Shell oil lamps",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Shell oil lamps (islander).",
+          "w": 0.407,
+          "d": 0.2,
+          "h": 0.475,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.475,
+          "tris": 422,
+          "bounds": [
+            -0.203,
+            0,
+            -0.08,
+            0.203,
+            0.475,
+            0.08
+          ]
+        },
+        "islander_court_hanging": {
+          "key": "islander_court_hanging",
+          "name": "Hanging oil bowl",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Hanging oil bowl (islander).",
+          "w": 0.63,
+          "d": 0.63,
+          "h": 0.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.96,
+          "tris": 266,
+          "bounds": [
+            -0.315,
+            0,
+            -0.315,
+            0.315,
+            0.96,
+            0.315
+          ]
+        },
+        "islander_court_carpet": {
+          "key": "islander_court_carpet",
+          "name": "Great woven mat",
+          "culture": "islander",
+          "family": "rug",
+          "role": "rug",
+          "blurb": "Great woven mat (islander).",
+          "w": 3,
+          "d": 2.1,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.1,
+          "tris": 132,
+          "bounds": [
+            -1.5,
+            0,
+            -1.05,
+            1.5,
+            0.029,
+            1.05
+          ]
+        },
+        "islander_court_screen": {
+          "key": "islander_court_screen",
+          "name": "Carved screen",
+          "culture": "islander",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Carved screen (islander).",
+          "w": 1.725,
+          "d": 0.425,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 1308,
+          "bounds": [
+            -0.863,
+            0,
+            -0.212,
+            0.862,
+            2,
+            0.213
+          ]
+        },
+        "islander_court_tapestry": {
+          "key": "islander_court_tapestry",
+          "name": "Moon tapa hanging",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Moon tapa hanging (islander).",
+          "w": 1.618,
+          "d": 0.2,
+          "h": 2.047,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.047,
+          "tris": 330,
+          "bounds": [
+            -0.809,
+            0,
+            -0.039,
+            0.809,
+            2.047,
+            0.039
+          ]
+        },
+        "islander_court_banner": {
+          "key": "islander_court_banner",
+          "name": "Ring Sea Islanders banner",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders banner (islander).",
+          "w": 0.835,
+          "d": 0.2,
+          "h": 2.446,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.446,
+          "tris": 210,
+          "bounds": [
+            -0.417,
+            0,
+            -0.041,
+            0.417,
+            2.446,
+            0.041
+          ]
+        },
+        "islander_court_frieze": {
+          "key": "islander_court_frieze",
+          "name": "Ring Sea Islanders frieze",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders frieze (islander).",
+          "w": 2.6,
+          "d": 0.2,
+          "h": 0.705,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.705,
+          "tris": 2550,
+          "bounds": [
+            -1.3,
+            0,
+            -0.045,
+            1.3,
+            0.705,
+            0.045
+          ]
+        },
+        "islander_court_wall_rug": {
+          "key": "islander_court_wall_rug",
+          "name": "Ring Sea Islanders wall rug",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders wall rug (islander).",
+          "w": 2,
+          "d": 0.2,
+          "h": 1.584,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.584,
+          "tris": 470,
+          "bounds": [
+            -1,
+            0,
+            -0.021,
+            1,
+            1.584,
+            0.021
+          ]
+        },
+        "islander_court_scroll": {
+          "key": "islander_court_scroll",
+          "name": "Ring Sea Islanders scroll",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders scroll (islander).",
+          "w": 0.8,
+          "d": 0.2,
+          "h": 1.916,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.916,
+          "tris": 242,
+          "bounds": [
+            -0.4,
+            0,
+            -0.032,
+            0.4,
+            1.916,
+            0.033
+          ]
+        },
+        "islander_court_painted_hanging": {
+          "key": "islander_court_painted_hanging",
+          "name": "Ring Sea Islanders painted hanging",
+          "culture": "islander",
+          "family": "banner",
+          "role": "banner",
+          "blurb": "Ring Sea Islanders painted hanging (islander).",
+          "w": 1.8,
+          "d": 0.2,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 522,
+          "bounds": [
+            -0.9,
+            0,
+            -0.03,
+            0.9,
+            2,
+            0.03
+          ]
+        },
+        "islander_court_art": {
+          "key": "islander_court_art",
+          "name": "Great mask",
+          "culture": "islander",
+          "family": "art",
+          "role": "art",
+          "blurb": "Great mask (islander).",
+          "w": 0.585,
+          "d": 0.2,
+          "h": 0.846,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.846,
+          "tris": 456,
+          "bounds": [
+            -0.292,
+            0,
+            -0.09,
+            0.292,
+            0.846,
+            0.09
+          ]
+        },
+        "islander_court_statue": {
+          "key": "islander_court_statue",
+          "name": "Tiki",
+          "culture": "islander",
+          "family": "statue",
+          "role": "statue",
+          "blurb": "Tiki (islander).",
+          "w": 0.7,
+          "d": 0.729,
+          "h": 1.672,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.672,
+          "tris": 612,
+          "bounds": [
+            -0.35,
+            0,
+            -0.364,
+            0.35,
+            1.672,
+            0.365
+          ]
+        },
+        "islander_court_jug": {
+          "key": "islander_court_jug",
+          "name": "Shell-inlaid gourd",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Shell-inlaid gourd (islander).",
+          "w": 0.396,
+          "d": 0.3,
+          "h": 0.344,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.344,
+          "tris": 308,
+          "bounds": [
+            -0.198,
+            0,
+            -0.15,
+            0.198,
+            0.344,
+            0.15
+          ]
+        },
+        "islander_court_bowl": {
+          "key": "islander_court_bowl",
+          "name": "Shell-inlaid bowl",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Shell-inlaid bowl (islander).",
+          "w": 0.363,
+          "d": 0.372,
+          "h": 0.2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.182,
+          "tris": 568,
+          "bounds": [
+            -0.182,
+            0,
+            -0.186,
+            0.182,
+            0.182,
+            0.186
+          ]
+        },
+        "islander_common_kava_bowl": {
+          "key": "islander_common_kava_bowl",
+          "name": "Kava bowl",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "vessel",
+          "blurb": "Kava bowl (islander).",
+          "w": 0.722,
+          "d": 0.7,
+          "h": 0.31,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.31,
+          "tris": 1064,
+          "bounds": [
+            -0.361,
+            0,
+            -0.35,
+            0.361,
+            0.31,
+            0.35
+          ]
+        },
+        "islander_uma_hearth_rack": {
+          "key": "islander_uma_hearth_rack",
+          "name": "Sumba Carved Uma Ancestral Hearth-Rack",
+          "culture": "islander",
+          "family": "stove",
+          "role": "stove",
+          "blurb": "Sumba Carved Uma Ancestral Hearth-Rack (islander).",
+          "w": 1.415,
+          "d": 1.08,
+          "h": 1.93,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.93,
+          "tris": 3192,
+          "bounds": [
+            -0.707,
+            0,
+            -0.54,
+            0.707,
+            1.93,
+            0.54
+          ]
+        },
+        "islander_mamuli_heirloom_chest": {
+          "key": "islander_mamuli_heirloom_chest",
+          "name": "Brass-Inlaid Mamuli Heirloom Chest",
+          "culture": "islander",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Brass-Inlaid Mamuli Heirloom Chest (islander).",
+          "w": 1.227,
+          "d": 0.588,
+          "h": 0.719,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.719,
+          "tris": 400,
+          "bounds": [
+            -0.614,
+            0,
+            -0.294,
+            0.614,
+            0.719,
+            0.294
+          ]
+        },
+        "islander_pandan_sleeping_platform": {
+          "key": "islander_pandan_sleeping_platform",
+          "name": "Raised Pandan-Mat Sleeping Platform",
+          "culture": "islander",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Raised Pandan-Mat Sleeping Platform (islander).",
+          "w": 1.88,
+          "d": 1.108,
+          "h": 0.772,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.772,
+          "tris": 3784,
+          "bounds": [
+            -0.94,
+            0,
+            -0.554,
+            0.94,
+            0.772,
+            0.554
+          ]
+        },
+        "islander_hinggi_ikat_loom": {
+          "key": "islander_hinggi_ikat_loom",
+          "name": "Vertical Hinggi Ikat Warp-Loom",
+          "culture": "islander",
+          "family": "loom",
+          "role": "trade: weaving",
+          "blurb": "Vertical Hinggi Ikat Warp-Loom (islander, weaving).",
+          "w": 1.28,
+          "d": 0.62,
+          "h": 1.806,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.806,
+          "tris": 402,
+          "bounds": [
+            -0.64,
+            0,
+            -0.31,
+            0.64,
+            1.806,
+            0.31
+          ]
+        },
+        "islander_kautoa_shell_money_table": {
+          "key": "islander_kautoa_shell_money_table",
+          "name": "Kautoan Nacre Shell-Money Counting Table",
+          "culture": "islander",
+          "family": "desk",
+          "role": "trade: customs",
+          "blurb": "Kautoan Nacre Shell-Money Counting Table (islander, customs).",
+          "w": 1.42,
+          "d": 0.76,
+          "h": 0.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.82,
+          "tris": 1952,
+          "bounds": [
+            -0.71,
+            0,
+            -0.38,
+            0.71,
+            0.82,
+            0.38
+          ]
+        },
+        "islander_hikau_ancestor_shrine_cabinet": {
+          "key": "islander_hikau_ancestor_shrine_cabinet",
+          "name": "Hikau Horned-Gable Ancestor Shrine-Cabinet",
+          "culture": "islander",
+          "family": "shrine",
+          "role": "trade: worship",
+          "blurb": "Hikau Horned-Gable Ancestor Shrine-Cabinet (islander, worship).",
+          "w": 1.144,
+          "d": 0.542,
+          "h": 1.943,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.943,
+          "tris": 1320,
+          "bounds": [
+            -0.572,
+            0,
+            -0.271,
+            0.572,
+            1.943,
+            0.271
+          ]
+        },
+        "islander_drua_star_chart_table": {
+          "key": "islander_drua_star_chart_table",
+          "name": "Outrigger Drua Star-Chart Table",
+          "culture": "islander",
+          "family": "table",
+          "role": "trade: shipwrighting",
+          "blurb": "Outrigger Drua Star-Chart Table (islander, shipwrighting).",
+          "w": 1.58,
+          "d": 0.92,
+          "h": 0.832,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.832,
+          "tris": 716,
+          "bounds": [
+            -0.79,
+            0,
+            -0.46,
+            0.79,
+            0.832,
+            0.46
+          ]
+        },
+        "islander_clam_shell_standing_lamp": {
+          "key": "islander_clam_shell_standing_lamp",
+          "name": "Coconut-Oil Clam-Shell Standing Lamp",
+          "culture": "islander",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Coconut-Oil Clam-Shell Standing Lamp (islander).",
+          "w": 0.485,
+          "d": 0.48,
+          "h": 1.432,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.432,
+          "tris": 900,
+          "bounds": [
+            -0.242,
+            0,
+            -0.24,
+            0.242,
+            1.432,
+            0.24
+          ]
+        },
+        "islander_tapa_anvil_bench": {
+          "key": "islander_tapa_anvil_bench",
+          "name": "Carved Tapa Beating Anvil-Bench",
+          "culture": "islander",
+          "family": "workstation",
+          "role": "trade: weaving",
+          "blurb": "Carved Tapa Beating Anvil-Bench (islander, weaving).",
+          "w": 1.62,
+          "d": 0.469,
+          "h": 0.475,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.475,
+          "tris": 244,
+          "bounds": [
+            -0.81,
+            0,
+            -0.235,
+            0.81,
+            0.475,
+            0.234
+          ]
+        },
+        "islander_valapo_bellows_tool_rack": {
+          "key": "islander_valapo_bellows_tool_rack",
+          "name": "Valapo Charcoal-Bellows and Smith Tool Rack",
+          "culture": "islander",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Valapo Charcoal-Bellows and Smith Tool Rack (islander, smithing).",
+          "w": 1.18,
+          "d": 0.66,
+          "h": 1.495,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.495,
+          "tris": 720,
+          "bounds": [
+            -0.59,
+            0,
+            -0.33,
+            0.59,
+            1.495,
+            0.33
+          ]
+        },
+        "islander_bamboo_kava_strainer_stand": {
+          "key": "islander_bamboo_kava_strainer_stand",
+          "name": "Bamboo Kava Strainer and Gourd Stand",
+          "culture": "islander",
+          "family": "vessel",
+          "role": "trade: brewing",
+          "blurb": "Bamboo Kava Strainer and Gourd Stand (islander, brewing).",
+          "w": 0.888,
+          "d": 0.416,
+          "h": 1.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.32,
+          "tris": 1420,
+          "bounds": [
+            -0.444,
+            0,
+            -0.208,
+            0.444,
+            1.32,
+            0.208
+          ]
+        },
+        "islander_sennit_weapon_paddle_rack": {
+          "key": "islander_sennit_weapon_paddle_rack",
+          "name": "Sennit Weapon and Steering-Paddle Rack",
+          "culture": "islander",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Sennit Weapon and Steering-Paddle Rack (islander).",
+          "w": 1.28,
+          "d": 0.38,
+          "h": 1.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.88,
+          "tris": 648,
+          "bounds": [
+            -0.64,
+            0,
+            -0.19,
+            0.64,
+            1.88,
+            0.19
+          ]
+        },
+        "islander_pandan_partition_screen": {
+          "key": "islander_pandan_partition_screen",
+          "name": "Woven Pandan Partition Screen",
+          "culture": "islander",
+          "family": "screen",
+          "role": "screen",
+          "blurb": "Woven Pandan Partition Screen (islander).",
+          "w": 1.498,
+          "d": 0.271,
+          "h": 1.679,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.679,
+          "tris": 342,
+          "bounds": [
+            -0.749,
+            0,
+            -0.135,
+            0.749,
+            1.679,
+            0.135
+          ]
+        },
+        "islander_buffalo_horn_chief_stool": {
+          "key": "islander_buffalo_horn_chief_stool",
+          "name": "Carved Buffalo-Horn Chief's Stool",
+          "culture": "islander",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Carved Buffalo-Horn Chief's Stool (islander).",
+          "w": 0.749,
+          "d": 0.62,
+          "h": 1.087,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.087,
+          "tris": 1208,
+          "bounds": [
+            -0.375,
+            0,
+            -0.31,
+            0.375,
+            1.087,
+            0.31
+          ]
+        },
+        "islander_pearl_sorter_tray_table": {
+          "key": "islander_pearl_sorter_tray_table",
+          "name": "Pearl-Sorter Tray Table",
+          "culture": "islander",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Pearl-Sorter Tray Table (islander, trading).",
+          "w": 1.2,
+          "d": 0.64,
+          "h": 0.842,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.842,
+          "tris": 1280,
+          "bounds": [
+            -0.6,
+            0,
+            -0.32,
+            0.6,
+            0.842,
+            0.32
+          ]
+        },
+        "islander_salted_reef_drying_rack": {
+          "key": "islander_salted_reef_drying_rack",
+          "name": "Salted-Reef Drying Rack",
+          "culture": "islander",
+          "family": "rack",
+          "role": "trade: fishing",
+          "blurb": "Salted-Reef Drying Rack (islander, fishing).",
+          "w": 1.36,
+          "d": 0.539,
+          "h": 1.63,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.63,
+          "tris": 2232,
+          "bounds": [
+            -0.68,
+            0,
+            -0.27,
+            0.68,
+            1.63,
+            0.27
+          ]
+        },
         "iziz_vassal_strongbox": {
           "key": "iziz_vassal_strongbox",
           "name": "Bronze-bound mahogany customs strongbox",
@@ -31116,6 +33594,286 @@
             0.69,
             0.866,
             0.34
+          ]
+        },
+        "pirates_hooked_sun_sea_chest_table": {
+          "key": "pirates_hooked_sun_sea_chest_table",
+          "name": "Noah's Regret Hooked-Sun Captain's Sea-Chest Table",
+          "culture": "pirates",
+          "family": "table",
+          "role": "table",
+          "blurb": "Noah's Regret Hooked-Sun Captain's Sea-Chest Table (pirates).",
+          "w": 1.5,
+          "d": 0.86,
+          "h": 0.95,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.95,
+          "tris": 582,
+          "bounds": [
+            -0.75,
+            0,
+            -0.43,
+            0.75,
+            0.95,
+            0.43
+          ]
+        },
+        "pirates_canvas_hammock_berth_rack": {
+          "key": "pirates_canvas_hammock_berth_rack",
+          "name": "Tiered Canvas Hammock-Berth Rack",
+          "culture": "pirates",
+          "family": "bed",
+          "role": "bed",
+          "blurb": "Tiered Canvas Hammock-Berth Rack (pirates).",
+          "w": 2.02,
+          "d": 0.92,
+          "h": 1.72,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.72,
+          "tris": 2612,
+          "bounds": [
+            -1.01,
+            0,
+            -0.46,
+            1.01,
+            1.72,
+            0.46
+          ]
+        },
+        "pirates_lantaka_cutlass_armory_rack": {
+          "key": "pirates_lantaka_cutlass_armory_rack",
+          "name": "Bronze Lantaka and Cutlass Armory Rack",
+          "culture": "pirates",
+          "family": "weapon",
+          "role": "weapon",
+          "blurb": "Bronze Lantaka and Cutlass Armory Rack (pirates).",
+          "w": 1.38,
+          "d": 0.48,
+          "h": 1.521,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.521,
+          "tris": 1300,
+          "bounds": [
+            -0.69,
+            0,
+            -0.24,
+            0.69,
+            1.521,
+            0.24
+          ]
+        },
+        "pirates_grog_puncheon_tavern_counter": {
+          "key": "pirates_grog_puncheon_tavern_counter",
+          "name": "Coopered Grog-Puncheon Tavern Counter",
+          "culture": "pirates",
+          "family": "counter",
+          "role": "trade: brewing",
+          "blurb": "Coopered Grog-Puncheon Tavern Counter (pirates, brewing).",
+          "w": 2.12,
+          "d": 0.76,
+          "h": 1.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.1,
+          "tris": 3164,
+          "bounds": [
+            -1.06,
+            0,
+            -0.38,
+            1.06,
+            1.1,
+            0.38
+          ]
+        },
+        "pirates_ruephus_catamaran_throne": {
+          "key": "pirates_ruephus_catamaran_throne",
+          "name": "Bloody Ruephus Salvaged Catamaran Command-Throne",
+          "culture": "pirates",
+          "family": "seating",
+          "role": "seating",
+          "blurb": "Bloody Ruephus Salvaged Catamaran Command-Throne (pirates).",
+          "w": 1.18,
+          "d": 0.88,
+          "h": 1.983,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.983,
+          "tris": 1118,
+          "bounds": [
+            -0.59,
+            0,
+            -0.44,
+            0.59,
+            1.983,
+            0.44
+          ]
+        },
+        "pirates_wreckers_sulfur_lantern_stand": {
+          "key": "pirates_wreckers_sulfur_lantern_stand",
+          "name": "Wrecker's Hooded Sulfur-Lantern Stand",
+          "culture": "pirates",
+          "family": "lamp",
+          "role": "lamp",
+          "blurb": "Wrecker's Hooded Sulfur-Lantern Stand (pirates).",
+          "w": 0.488,
+          "d": 0.532,
+          "h": 1.554,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.554,
+          "tris": 500,
+          "bounds": [
+            -0.244,
+            0,
+            -0.266,
+            0.244,
+            1.554,
+            0.266
+          ]
+        },
+        "pirates_prize_bullion_steelyard_table": {
+          "key": "pirates_prize_bullion_steelyard_table",
+          "name": "Prize-Bullion Steelyard Table",
+          "culture": "pirates",
+          "family": "workstation",
+          "role": "trade: trading",
+          "blurb": "Prize-Bullion Steelyard Table (pirates, trading).",
+          "w": 1.52,
+          "d": 0.74,
+          "h": 1.4,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.4,
+          "tris": 788,
+          "bounds": [
+            -0.76,
+            0,
+            -0.37,
+            0.76,
+            1.4,
+            0.37
+          ]
+        },
+        "pirates_rope_coil_bollard_seat": {
+          "key": "pirates_rope_coil_bollard_seat",
+          "name": "Tarred Rope-Coil Bollard Seat",
+          "culture": "pirates",
+          "family": "chair",
+          "role": "chair",
+          "blurb": "Tarred Rope-Coil Bollard Seat (pirates).",
+          "w": 0.52,
+          "d": 0.5,
+          "h": 0.52,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.52,
+          "tris": 388,
+          "bounds": [
+            -0.26,
+            0,
+            -0.25,
+            0.26,
+            0.52,
+            0.25
+          ]
+        },
+        "pirates_smuggler_false_panel_cabinet": {
+          "key": "pirates_smuggler_false_panel_cabinet",
+          "name": "Smuggler False-Panel Sea-Cabinet",
+          "culture": "pirates",
+          "family": "storage",
+          "role": "storage",
+          "blurb": "Smuggler False-Panel Sea-Cabinet (pirates).",
+          "w": 1.18,
+          "d": 0.615,
+          "h": 1.66,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.66,
+          "tris": 440,
+          "bounds": [
+            -0.59,
+            0,
+            -0.308,
+            0.59,
+            1.66,
+            0.307
+          ]
+        },
+        "pirates_ships_wheel_chandelier_table": {
+          "key": "pirates_ships_wheel_chandelier_table",
+          "name": "Ship's Wheel Wardroom Table",
+          "culture": "pirates",
+          "family": "table",
+          "role": "table",
+          "blurb": "Ship's Wheel Wardroom Table (pirates).",
+          "w": 1.34,
+          "d": 1.34,
+          "h": 0.969,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.969,
+          "tris": 1896,
+          "bounds": [
+            -0.67,
+            0,
+            -0.67,
+            0.67,
+            0.969,
+            0.67
           ]
         },
         "pylon_common_banquette": {
@@ -40076,6 +42834,139 @@
             0.62,
             1.27,
             0.635
+          ]
+        }
+      }
+    },
+    "ringsea_corsair_shoal": {
+      "id": "ringsea_corsair_shoal",
+      "name": "Ring Sea Corsair, Islander Vinta & Throne Kipuka Watercraft",
+      "category": "vessel",
+      "waterline": true,
+      "glbFile": "ringsea_corsair_and_shoal_vessels.glb",
+      "source": "godot/tools/build_ringsea_corsair_shoal_vessels.py",
+      "texDirs": [
+        "core/materials/library"
+      ],
+      "blurb": "Three 1K PBR multi-material hulls (89r Hookfleet/Pirate Prize Xebec, 89s Ring Isles Vinta Skiff, 89t Vai Pou Kipuka River Dugout) moored at true y=0 waterline with walkable convex deck colliders and articulated pivots.",
+      "pieceCount": 3,
+      "protoCount": 3,
+      "totalTris": 25744,
+      "bytes": 14030568,
+      "cultures": [
+        "hookfleet",
+        "kipuka",
+        "ringsea-islander"
+      ],
+      "order": [
+        "rs_pirate_prize_xebec",
+        "rs_isl_vinta_skiff",
+        "rs_throne_vaipou_dugout"
+      ],
+      "pieces": {
+        "rs_pirate_prize_xebec": {
+          "key": "rs_pirate_prize_xebec",
+          "name": "Hookfleet & Corsair Prize Xebec (PF-01)",
+          "culture": "hookfleet",
+          "family": "raider",
+          "role": "9 t contraband prize sloop and three-masted corsair xebec",
+          "propulsion": [
+            "sail",
+            "oars"
+          ],
+          "hull": "monohull",
+          "crew": 28,
+          "wealth": "guild",
+          "blurb": "Sleek three-masted lateen-rigged 9 t Hookfleet & Noah's Regret prize xebec with overhanging bowsprit, slatted stern grating, coir boarding nettings, and twin bronze lantaka rail swivels.",
+          "w": 5.607,
+          "d": 19.152,
+          "h": 13.401,
+          "draft": 1.25,
+          "deckY": 0.702,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": true,
+          "airH": 12.101,
+          "tris": 10194,
+          "bounds": [
+            -2.803,
+            -1.3,
+            -9.58,
+            2.803,
+            12.101,
+            9.572
+          ]
+        },
+        "rs_isl_vinta_skiff": {
+          "key": "rs_isl_vinta_skiff",
+          "name": "Ring Isles Double-Outrigger Vinta Skiff",
+          "culture": "ringsea-islander",
+          "family": "coaster",
+          "role": "double-bamboo-outrigger shoal skiff and pearl/reef runner",
+          "propulsion": [
+            "sail",
+            "paddles"
+          ],
+          "hull": "outrigger",
+          "crew": 4,
+          "wealth": "common",
+          "blurb": "Fast double-bamboo-outrigger Ring Isles shoal vinta skiff carrying a vibrant polychrome geometric square lugsail and openwork carved okir bow-scroll.",
+          "w": 3.826,
+          "d": 9.608,
+          "h": 6.17,
+          "draft": 0.42,
+          "deckY": 0.514,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": true,
+          "airH": 5.75,
+          "tris": 9642,
+          "bounds": [
+            -1.913,
+            -0.42,
+            -4.743,
+            1.913,
+            5.75,
+            4.865
+          ]
+        },
+        "rs_throne_vaipou_dugout": {
+          "key": "rs_throne_vaipou_dugout",
+          "name": "Vai Pou Kipuka River & Lagoon Dugout",
+          "culture": "kipuka",
+          "family": "rivercraft",
+          "role": "placer-river and geothermal crater-lagoon dugout canoe",
+          "propulsion": [
+            "poles",
+            "paddles"
+          ],
+          "hull": "dugout",
+          "crew": 3,
+          "wealth": "common",
+          "blurb": "Fire-hollowed dark Throne ironwood Vai Pou river and geyser-lagoon dugout with arched pandan rain-canopy hoop, copper-caged fumarole bow lantern, and copper-shod river poles.",
+          "w": 1.441,
+          "d": 7.9,
+          "h": 2.762,
+          "draft": 0.36,
+          "deckY": -0.208,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": true,
+          "airH": 2.042,
+          "tris": 5908,
+          "bounds": [
+            -0.721,
+            -0.72,
+            -3.91,
+            0.721,
+            2.042,
+            3.99
           ]
         }
       }

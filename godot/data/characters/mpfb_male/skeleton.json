@@ -4324,6 +4324,104 @@
    "group": "work",
    "seconds": 2.8,
    "loop": true
+  },
+  {
+   "name": "zeijani_skylight_mirror_signal",
+   "label": "Zeijani bronze skylight heliostat signal sweep",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "zeijani_canary_dead_air_check",
+   "label": "Zeijani wicker canary-cage CO2 dead-air floor check",
+   "group": "life",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "zeijani_obsidian_atlatl_cast",
+   "label": "Zeijani lava-tube obsidian dart / atlatl cast",
+   "group": "combat",
+   "seconds": 2.4,
+   "loop": false
+  },
+  {
+   "name": "andaru_gag_cake_fume_lob",
+   "label": "Andarū brimstone-iron fumarole gag-cake hurl",
+   "group": "combat",
+   "seconds": 2.6,
+   "loop": false
+  },
+  {
+   "name": "andaru_beetle_lance_couch",
+   "label": "Andarū staghorn-beetle outrider couched chitin-lance thrust",
+   "group": "combat",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "islander_tebutebu_shark_sweep",
+   "label": "Islander Tebutebu shark-tooth greatsword figure-eight sweep",
+   "group": "combat",
+   "seconds": 2.5,
+   "loop": false
+  },
+  {
+   "name": "islander_karakoa_war_paddle_stroke",
+   "label": "Islander Karakoa & Korakora rhythmic war-paddle stroke",
+   "group": "work",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "islander_kava_cup_clap_toast",
+   "label": "Islander ceremonial cobo clap & coconut kava cup toast",
+   "group": "social",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "islander_conch_pu_blast",
+   "label": "Islander Triton conch war-trumpet (pu) call",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": false
+  },
+  {
+   "name": "hookfleet_salvage_torch_cut",
+   "label": "Hookfleet oxy-arc hull-plate cutting torch pass",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "hookfleet_truce_seal_decree",
+   "label": "Port Mira 50-km Truce brass charter-seal proclamation",
+   "group": "social",
+   "seconds": 3.6,
+   "loop": false
+  },
+  {
+   "name": "pirate_lantaka_swivel_brace_fire",
+   "label": "Ring Sea Corsair bronze dragon-lantaka brace & fire",
+   "group": "combat",
+   "seconds": 2.7,
+   "loop": false
+  },
+  {
+   "name": "pirate_grapnel_pike_board_pull",
+   "label": "Ring Sea Corsair three-fluke grapnel boarding-pike cast & haul",
+   "group": "combat",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "pirate_grog_jug_raucous_toast",
+   "label": "Noah's Regret stoneware ranjrum/grog jug raucous toast",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": true
   }
  ],
  "hands": {

@@ -2534,7 +2534,7 @@ function loadCatalogPropsCollection(genTexDir) {
   const picked = [];
   const seen = new Set();
   const byCulture = {};
-  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin']);
+  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin', 'islander', 'hookfleet', 'pirates']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
     // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)

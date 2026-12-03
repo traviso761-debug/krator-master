@@ -20,6 +20,7 @@ const WATERCRAFT_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
 const WATERCRAFT_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
 const WATERCRAFT_PACK_RINGSEA := "res://data/vehicles/ringsea.glb"
 const WATERCRAFT_PACK_FLEETBORN := "res://data/vehicles/fleetborn_deep_ward_vessels.glb"
+const WATERCRAFT_PACK_RINGSEA_CORSAIR_SHOAL := "res://data/vehicles/ringsea_corsair_and_shoal_vessels.glb"
 
 const WATERCRAFT_SPECS: Dictionary = {
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
@@ -307,6 +308,439 @@ const WATERCRAFT_SPECS: Dictionary = {
 		"slots": ["Slot_Cargo_ByssusNets"],
 		"default_slots": ["Slot_Cargo_ByssusNets"],
 		"pivots": ["Pivot_LateenYard", "Pivot_Paddle"],
+	},
+
+	# --- Ring Isles, Kautoa, Rumah & Pirate Outrigger / Proa Hulls (`ringsea.glb`, 6) ---
+	"islanderOruwa": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderOruwa",
+		"node_name": "islanderOruwa__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "kautoa", "rumah", "hetanini"],
+		"bounds_whd": [4.973, 8.452, 10.299],
+		"draft_m": 0.54,
+		"deck_y": 0.10,
+		"helm_offset": Vector3(0.0, 0.14, -3.40),
+		"passenger_offsets": [Vector3(0.0, 0.14, 1.25)],
+		"speed_mps": 3.4,
+		"turn_rate_rad_s": 0.72,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"islanderKarakoa": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderKarakoa",
+		"node_name": "islanderKarakoa__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "kautoa", "rumah"],
+		"bounds_whd": [15.449, 13.402, 27.967],
+		"draft_m": 1.04,
+		"deck_y": 2.45,
+		"helm_offset": Vector3(0.0, 2.48, -9.80),
+		"passenger_offsets": [
+			Vector3(-1.45, 2.48, -3.60), Vector3(1.45, 2.48, -3.60),
+			Vector3(-1.45, 2.48, 0.80), Vector3(1.45, 2.48, 0.80),
+			Vector3(0.0, 2.48, 5.40),
+		],
+		"speed_mps": 5.6,
+		"turn_rate_rad_s": 0.46,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"islanderLakatoi": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderLakatoi",
+		"node_name": "islanderLakatoi__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "kautoa", "rumah"],
+		"bounds_whd": [11.21, 16.487, 18.129],
+		"draft_m": 0.857,
+		"deck_y": 1.20,
+		"helm_offset": Vector3(1.85, 1.24, -6.40),
+		"passenger_offsets": [
+			Vector3(-2.10, 1.24, -2.20), Vector3(2.10, 1.24, -2.20),
+			Vector3(-2.10, 1.24, 2.40), Vector3(2.10, 1.24, 2.40),
+		],
+		"speed_mps": 3.8,
+		"turn_rate_rad_s": 0.38,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"islanderDrua": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderDrua",
+		"node_name": "islanderDrua__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "kautoa", "rumah"],
+		"bounds_whd": [11.255, 25.478, 34.995],
+		"draft_m": 2.256,
+		"deck_y": 1.89,
+		"helm_offset": Vector3(1.65, 1.94, -11.80),
+		"passenger_offsets": [
+			Vector3(-2.20, 1.94, -5.50), Vector3(2.20, 1.94, -5.50),
+			Vector3(-2.20, 1.94, 0.50), Vector3(2.20, 1.94, 0.50),
+			Vector3(-1.80, 1.94, 6.80), Vector3(1.80, 1.94, 6.80),
+		],
+		"speed_mps": 6.2,
+		"turn_rate_rad_s": 0.34,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"islanderKorakora": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderKorakora",
+		"node_name": "islanderKorakora__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "rumah"],
+		"bounds_whd": [18.40, 14.782, 29.613],
+		"draft_m": 1.732,
+		"deck_y": 2.56,
+		"helm_offset": Vector3(0.0, 2.60, -10.40),
+		"passenger_offsets": [
+			Vector3(-1.85, 2.60, -4.20), Vector3(1.85, 2.60, -4.20),
+			Vector3(-1.85, 2.60, 1.40), Vector3(1.85, 2.60, 1.40),
+			Vector3(0.0, 2.60, 6.20),
+		],
+		"speed_mps": 5.2,
+		"turn_rate_rad_s": 0.40,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"islanderLanong": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "islanderLanong",
+		"node_name": "islanderLanong__v0",
+		"culture": "islanders",
+		"factions": ["islanders", "ring_sea_pirates", "noahs_regret"],
+		"bounds_whd": [16.45, 13.563, 30.861],
+		"draft_m": 1.963,
+		"deck_y": 1.10,
+		"helm_offset": Vector3(0.0, 1.15, -10.90),
+		"passenger_offsets": [
+			Vector3(-1.60, 1.15, -4.80), Vector3(1.60, 1.15, -4.80),
+			Vector3(-1.60, 1.15, 1.20), Vector3(1.60, 1.15, 1.20),
+			Vector3(0.0, 1.15, 7.10),
+		],
+		"speed_mps": 5.8,
+		"turn_rate_rad_s": 0.44,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
+	# --- Hookfleet / Port Mira Ancient Steel Salvage Tug (`ringsea.glb`, 1) ---
+	"salvageTug": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "salvageTug",
+		"node_name": "salvageTug__v0",
+		"culture": "hookfleet",
+		"factions": ["hookfleet", "port_mira", "ancients_salvage"],
+		"bounds_whd": [10.80, 20.887, 29.519],
+		"draft_m": 2.18,
+		"deck_y": 1.30,
+		"helm_offset": Vector3(0.0, 1.35, -8.80),
+		"passenger_offsets": [
+			Vector3(-2.40, 1.35, -3.50), Vector3(2.40, 1.35, -3.50),
+			Vector3(-2.20, 1.35, 3.80), Vector3(2.20, 1.35, 3.80),
+		],
+		"speed_mps": 4.2,
+		"turn_rate_rad_s": 0.32,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
+	# --- Hykkousoi / League of Amphitriton Hulls (`ringsea.glb`, 6) ---
+	"hykTrireme": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykTrireme",
+		"node_name": "hykTrireme__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "tethys", "ys", "pontus"],
+		"bounds_whd": [21.022, 23.94, 40.589],
+		"draft_m": 1.902,
+		"deck_y": 1.65,
+		"helm_offset": Vector3(0.0, 1.70, -14.20),
+		"passenger_offsets": [
+			Vector3(-2.20, 1.70, -6.50), Vector3(2.20, 1.70, -6.50),
+			Vector3(-2.20, 1.70, 2.00), Vector3(2.20, 1.70, 2.00),
+			Vector3(0.0, 1.70, 11.50),
+		],
+		"speed_mps": 6.0,
+		"turn_rate_rad_s": 0.38,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"hykGalley": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykGalley",
+		"node_name": "hykGalley__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "ys", "ybera", "tethys"],
+		"bounds_whd": [8.40, 23.774, 28.876],
+		"draft_m": 2.60,
+		"deck_y": 1.25,
+		"helm_offset": Vector3(0.0, 1.30, -9.80),
+		"passenger_offsets": [
+			Vector3(-1.80, 1.30, -3.40), Vector3(1.80, 1.30, -3.40),
+			Vector3(-1.60, 1.30, 4.20), Vector3(1.60, 1.30, 4.20),
+		],
+		"speed_mps": 5.1,
+		"turn_rate_rad_s": 0.36,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"hykHexareme": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykHexareme",
+		"node_name": "hykHexareme__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "tethys", "amphitriton"],
+		"bounds_whd": [27.93, 29.042, 51.046],
+		"draft_m": 2.292,
+		"deck_y": 2.10,
+		"helm_offset": Vector3(0.0, 2.15, -18.40),
+		"passenger_offsets": [
+			Vector3(-3.40, 2.15, -8.50), Vector3(3.40, 2.15, -8.50),
+			Vector3(-3.40, 2.15, 0.50), Vector3(3.40, 2.15, 0.50),
+			Vector3(-2.80, 2.15, 11.20), Vector3(2.80, 2.15, 11.20),
+		],
+		"speed_mps": 4.6,
+		"turn_rate_rad_s": 0.22,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"hykPearl": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykPearl",
+		"node_name": "hykPearl__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "nephtos", "kierson"],
+		"bounds_whd": [13.218, 35.823, 39.37],
+		"draft_m": 3.476,
+		"deck_y": 2.20,
+		"helm_offset": Vector3(0.0, 2.25, -13.60),
+		"passenger_offsets": [
+			Vector3(-2.80, 2.25, -5.20), Vector3(2.80, 2.25, -5.20),
+			Vector3(-2.80, 2.25, 4.40), Vector3(2.80, 2.25, 4.40),
+		],
+		"speed_mps": 4.5,
+		"turn_rate_rad_s": 0.30,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"hykCorbita": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykCorbita",
+		"node_name": "hykCorbita__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "tethys", "nephtos", "ybera"],
+		"bounds_whd": [10.30, 21.65, 30.109],
+		"draft_m": 2.30,
+		"deck_y": 1.80,
+		"helm_offset": Vector3(0.0, 1.85, -10.50),
+		"passenger_offsets": [
+			Vector3(-2.40, 1.85, -3.80), Vector3(2.40, 1.85, -3.80),
+			Vector3(-2.10, 1.85, 4.60), Vector3(2.10, 1.85, 4.60),
+		],
+		"speed_mps": 4.3,
+		"turn_rate_rad_s": 0.31,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"hykGalleon": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "hykGalleon",
+		"node_name": "hykGalleon__v0",
+		"culture": "hykkousoi",
+		"factions": ["hykkousoi", "ys", "tethys"],
+		"bounds_whd": [16.80, 45.134, 72.303],
+		"draft_m": 3.88,
+		"deck_y": 3.45,
+		"helm_offset": Vector3(0.0, 3.50, -24.50),
+		"passenger_offsets": [
+			Vector3(-3.80, 3.50, -12.00), Vector3(3.80, 3.50, -12.00),
+			Vector3(-3.80, 3.50, 0.00), Vector3(3.80, 3.50, 0.00),
+			Vector3(-3.40, 3.50, 12.50), Vector3(3.40, 3.50, 12.50),
+		],
+		"speed_mps": 5.4,
+		"turn_rate_rad_s": 0.19,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
+	# --- Iziz / Hook / Porta Marr Hulls (`ringsea.glb`, 4) ---
+	"izizTurtle": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "izizTurtle",
+		"node_name": "izizTurtle__v0",
+		"culture": "izani",
+		"factions": ["izani", "hook", "porta_marr"],
+		"bounds_whd": [27.712, 22.825, 46.44],
+		"draft_m": 1.875,
+		"deck_y": 5.35,
+		"helm_offset": Vector3(0.0, 5.40, -11.80),
+		"passenger_offsets": [
+			Vector3(-3.20, 5.40, -4.50), Vector3(3.20, 5.40, -4.50),
+			Vector3(-3.20, 5.40, 4.50), Vector3(3.20, 5.40, 4.50),
+		],
+		"speed_mps": 4.0,
+		"turn_rate_rad_s": 0.24,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"izizDhoni": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "izizDhoni",
+		"node_name": "izizDhoni__v0",
+		"culture": "izani",
+		"factions": ["izani", "porta_marr", "hook"],
+		"bounds_whd": [10.01, 14.794, 18.381],
+		"draft_m": 1.50,
+		"deck_y": 1.02,
+		"helm_offset": Vector3(0.0, 1.06, -6.20),
+		"passenger_offsets": [
+			Vector3(-1.60, 1.06, -1.50), Vector3(1.60, 1.06, -1.50),
+			Vector3(0.0, 1.06, 3.20),
+		],
+		"speed_mps": 4.8,
+		"turn_rate_rad_s": 0.48,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"izizWheel": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "izizWheel",
+		"node_name": "izizWheel__v0",
+		"culture": "izani",
+		"factions": ["izani", "hook", "porta_marr"],
+		"bounds_whd": [9.80, 18.307, 34.013],
+		"draft_m": 1.65,
+		"deck_y": 1.50,
+		"helm_offset": Vector3(0.0, 1.55, -11.20),
+		"passenger_offsets": [
+			Vector3(-2.10, 1.55, -4.40), Vector3(2.10, 1.55, -4.40),
+			Vector3(-2.10, 1.55, 4.40), Vector3(2.10, 1.55, 4.40),
+		],
+		"speed_mps": 4.9,
+		"turn_rate_rad_s": 0.36,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+	"izizLighter": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA,
+		"collection_id": "ringsea",
+		"proto_key": "izizLighter",
+		"node_name": "izizLighter__v0",
+		"culture": "izani",
+		"factions": ["izani", "porta_marr", "hook"],
+		"bounds_whd": [11.80, 18.338, 30.152],
+		"draft_m": 1.90,
+		"deck_y": 1.30,
+		"helm_offset": Vector3(0.0, 1.35, -10.40),
+		"passenger_offsets": [
+			Vector3(-2.60, 1.35, -3.50), Vector3(2.60, 1.35, -3.50),
+			Vector3(-2.60, 1.35, 4.20), Vector3(2.60, 1.35, 4.20),
+		],
+		"speed_mps": 3.5,
+		"turn_rate_rad_s": 0.30,
+		"slots": [],
+		"default_slots": [],
+		"pivots": [],
+	},
+
+	# --- Net-New Ring Sea Corsair, Islander Vinta & Throne Kipuka Craft (`ringsea_corsair_and_shoal_vessels.glb` 89r–89t, 3) ---
+	"rs_pirate_prize_xebec": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA_CORSAIR_SHOAL,
+		"node_name": "rs_pirate_prize_xebec",
+		"culture": "hookfleet",
+		"factions": ["hookfleet", "ring_sea_pirates", "port_mira", "noahs_regret"],
+		"bounds_whd": [5.61, 13.40, 19.15],
+		"draft_m": 1.25,
+		"deck_y": 0.70,
+		"helm_offset": Vector3(0.0, 1.62, -8.10),
+		"passenger_offsets": [
+			Vector3(-1.35, 0.78, -3.80), Vector3(1.35, 0.78, -3.80),
+			Vector3(-1.45, 0.78, 0.90), Vector3(1.45, 0.78, 0.90),
+			Vector3(0.0, 0.85, 4.80),
+		],
+		"speed_mps": 6.4,
+		"turn_rate_rad_s": 0.52,
+		"slots": ["Slot_Cargo_RanjrumContraband"],
+		"default_slots": ["Slot_Cargo_RanjrumContraband"],
+		"pivots": [
+			"Pivot_ForeLateenYard", "Pivot_LateenYard", "Pivot_MizzenLateenYard",
+			"Pivot_Rudder", "Pivot_Lantaka_L", "Pivot_Lantaka_R",
+			"Pivot_Oar_0", "Pivot_Oar_1", "Pivot_Oar_2", "Pivot_Oar_3",
+		],
+	},
+	"rs_isl_vinta_skiff": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA_CORSAIR_SHOAL,
+		"node_name": "rs_isl_vinta_skiff",
+		"culture": "islanders",
+		"factions": ["islanders", "kautoa", "rumah", "ring_sea_pirates"],
+		"bounds_whd": [3.83, 6.17, 9.61],
+		"draft_m": 0.42,
+		"deck_y": 0.52,
+		"helm_offset": Vector3(0.0, 0.54, -2.75),
+		"passenger_offsets": [
+			Vector3(-0.88, 0.72, -0.50), Vector3(0.88, 0.72, -0.50),
+			Vector3(0.0, 0.54, 1.85),
+		],
+		"speed_mps": 5.5,
+		"turn_rate_rad_s": 0.78,
+		"slots": ["Slot_Cargo_PearlShellBaskets"],
+		"default_slots": ["Slot_Cargo_PearlShellBaskets"],
+		"pivots": ["Pivot_YardSail", "Pivot_Paddle"],
+	},
+	"rs_throne_vaipou_dugout": {
+		"glb_path": WATERCRAFT_PACK_RINGSEA_CORSAIR_SHOAL,
+		"node_name": "rs_throne_vaipou_dugout",
+		"culture": "kipuka",
+		"factions": ["kipuka", "throne_natives"],
+		"bounds_whd": [1.44, 2.76, 7.90],
+		"draft_m": 0.36,
+		"deck_y": -0.21,
+		"helm_offset": Vector3(0.0, 0.30, -2.45),
+		"passenger_offsets": [
+			Vector3(0.0, 0.30, -1.05),
+			Vector3(0.0, 0.30, 1.05),
+		],
+		"speed_mps": 2.9,
+		"turn_rate_rad_s": 0.85,
+		"slots": ["Slot_Cargo_PlacerGoldRanj"],
+		"default_slots": ["Slot_Cargo_PlacerGoldRanj"],
+		"pivots": ["Pivot_PuntPole", "Pivot_Paddle"],
 	},
 }
 
@@ -749,6 +1183,23 @@ static func attach_watercraft_hull(body: AnimatableBody3D, vessel_key: String, a
 	for n: Node in hull.find_children("*", "Node3D", true, false):
 		n.set_meta("krator_piece_record", piece_rec)
 
+	if wspec.has("helm_offset") and hull.get_node_or_null("HelmSocket") == null:
+		var hm := Marker3D.new()
+		hm.name = "HelmSocket"
+		hm.position = wspec["helm_offset"] as Vector3
+		hm.set_meta("krator_piece_record", piece_rec)
+		hull.add_child(hm)
+	if wspec.has("passenger_offsets"):
+		var pax_arr: Array = wspec["passenger_offsets"] as Array
+		for pi: int in range(pax_arr.size()):
+			var pnm := "PassengerSocket_%d" % pi
+			if hull.get_node_or_null(pnm) == null:
+				var pm := Marker3D.new()
+				pm.name = pnm
+				pm.position = pax_arr[pi] as Vector3
+				pm.set_meta("krator_piece_record", piece_rec)
+				hull.add_child(pm)
+
 	set_watercraft_slots(hull, wspec.get("default_slots", []) as Array)
 	body.add_child(hull)
 
@@ -794,12 +1245,57 @@ static func attach_watercraft_hull(body: AnimatableBody3D, vessel_key: String, a
 	return hull
 
 
+const WATERCRAFT_ALIASES: Dictionary = {
+	"rs-isl-oruwa": "islanderOruwa",
+	"islander_oruwa": "islanderOruwa",
+	"rs-isl-karakoa": "islanderKarakoa",
+	"islander_karakoa": "islanderKarakoa",
+	"rs-isl-lakatoi": "islanderLakatoi",
+	"islander_lakatoi": "islanderLakatoi",
+	"rs-isl-drua": "islanderDrua",
+	"islander_drua": "islanderDrua",
+	"rs-isl-korakora": "islanderKorakora",
+	"islander_korakora": "islanderKorakora",
+	"rs-isl-lanong": "islanderLanong",
+	"islander_lanong": "islanderLanong",
+	"rs-voth-tug": "salvageTug",
+	"salvage_tug": "salvageTug",
+	"rs-hyk-trireme": "hykTrireme",
+	"hyk_trireme": "hykTrireme",
+	"rs-hyk-galley": "hykGalley",
+	"hyk_galley": "hykGalley",
+	"rs-hyk-hexareme": "hykHexareme",
+	"hyk_hexareme": "hykHexareme",
+	"rs-hyk-pearl": "hykPearl",
+	"hyk_pearl": "hykPearl",
+	"rs-hyk-corbita": "hykCorbita",
+	"hyk_corbita": "hykCorbita",
+	"rs-hyk-galleon": "hykGalleon",
+	"hyk_galleon": "hykGalleon",
+	"rs-iziz-turtle": "izizTurtle",
+	"iziz_turtle": "izizTurtle",
+	"rs-iziz-dhoni": "izizDhoni",
+	"iziz_dhoni": "izizDhoni",
+	"rs-iziz-wheel": "izizWheel",
+	"iziz_wheel": "izizWheel",
+	"rs-iziz-lighter": "izizLighter",
+	"iziz_lighter": "izizLighter",
+	"rs-voth-sloop": "rs_pirate_prize_xebec",
+	"pf_01_corsair_xebec": "rs_pirate_prize_xebec",
+	"rs-isl-vinta": "rs_isl_vinta_skiff",
+	"rs-throne-vaipou-dugout": "rs_throne_vaipou_dugout",
+}
+
+
 static func _resolve_vessel_key(frame_dict: Dictionary, car_dict: Dictionary, src_dict: Dictionary) -> String:
 	for d: Dictionary in [frame_dict, car_dict, src_dict]:
 		for k: String in ["vessel", "model", "watercraft"]:
 			var v := str(d.get(k, "")).strip_edges()
-			if v != "" and WATERCRAFT_SPECS.has(v):
-				return v
+			if v != "":
+				if WATERCRAFT_SPECS.has(v):
+					return v
+				if WATERCRAFT_ALIASES.has(v):
+					return str(WATERCRAFT_ALIASES[v])
 	return ""
 
 
@@ -905,6 +1401,9 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 				pn.rotation = Vector3(brot.x + sin(ph) * 0.36 * amp, brot.y + cos(ph) * 0.18 * amp, brot.z)
 			elif nm.contains("winchboom"):
 				pn.rotation = Vector3(brot.x + sin(t * 0.65) * 0.08 * maxf(amp, 0.25), brot.y, brot.z)
+			elif nm.contains("lantaka"):
+				var l_ph := t * 0.48 + (1.2 if nm.ends_with("_r") else 0.0)
+				pn.rotation = Vector3(brot.x, brot.y + sin(l_ph) * 0.14 * maxf(amp, 0.35), brot.z)
 			elif nm.contains("divingbell"):
 				var bpos := pv.get("base_pos", pn.position) as Vector3
 				pn.position = Vector3(bpos.x, bpos.y + sin(t * 0.55) * 0.24, bpos.z)

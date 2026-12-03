@@ -153,7 +153,19 @@ const TN_DRESS={
   cover:{key:'ripstop',cols:[0x8fb8a0,0x7da68e,0x9cc4ac]},alt:[0xc83828,0x4a5058],pattern:'border',band:'patEter',lining:'patEter',
   valance:{cols:[0xc83828,0x1c1a18],tassels:0x9c7a3c},pole:{key:'lacq',col:null},finial:{kind:'ball',key:'brass',col:0x9c7a3c},
   emblem:'closedeye',field:'#c83828',ink:'#f2efe8',ink2:'#1c1a18',door:'tieback',rope:0x6e7278,stake:{key:'iron',col:0x4a5058},floor:{key:'mat',col:0xb8a476},
-  wear:{new:2,worn:3,patched:1,ragged:0}}
+  wear:{new:2,worn:3,patched:1,ragged:0}},
+ hookfleet:{name:'Hookfleet & Port Mira (mira-truce-signal pennants, salvage-buoy & ranjrum cask dress)',culture:'hookfleet',furn:'hookfleet',
+  signal:'mira-truce-signal',dressProps:['salvage-buoy','ranjrum-cask'],
+  cover:{key:'canvas',cols:[0xecf0f2,0xdce4ec,0xf2f0e8]},alt:[0x1f4e78,0xcfa43e],pattern:'stripes',band:'patFret',lining:null,
+  valance:{cols:[0x1f4e78,0xf0eee6],tassels:0xcfa43e},pole:{key:'wood',col:0x5f4228},finial:{kind:'ball',key:'brass',col:0xe6c25e},
+  emblem:'windwave',field:'#1f4e78',ink:'#f0eee6',ink2:'#cfa43e',door:'tieback',rope:0xb49662,stake:{key:'iron',col:0x768288},floor:{key:'mat',col:0xb89c68},
+  wear:{new:2,worn:3,patched:1,ragged:0}},
+ pirate:{name:'Ring Sea Pirates & Noah\'s Regret (hooked-sun-jack Gold-on-Black banner, lantaka crate & grog keg dress)',culture:'pirates',furn:'pirates',
+  banner:'hooked-sun-jack',dressProps:['lantaka-crate','grog-keg'],
+  cover:{key:'tarp',cols:[0x2b2520,0x382e26,0x221d1a]},alt:[0xe2af34,0x9e2824],pattern:'panels',band:'patFret',lining:null,
+  valance:{cols:[0x1a1817,0x9e2824],tassels:0xe2af34},pole:{key:'wood',col:0x2b211a},finial:{kind:'spear',key:'brass',col:0xb6863c},
+  emblem:'sun',field:'#1a1817',ink:'#e2af34',ink2:'#9e2824',door:'flap',rope:0x483a2a,stake:{key:'iron',col:0x343230},floor:{key:'mat',col:0x886646},
+  wear:{new:0,worn:3,patched:2,ragged:1}}
 };
 for(const k in TN_DRESS)TN_DRESS[k].key=k;
 /* culture keys (core/tags, the catalog, core/sockets packs, core/camp) that name a preset */
@@ -171,9 +183,11 @@ const TN_DRESS_ALIAS={nomad:'desert','desert-nomad':'desert','desert-nomads':'de
  rinkvolk:'torus_rinkvolk',torus:'torus_rinkvolk','torus-rinkvolk':'torus_rinkvolk',
  utari:'hayrant',mirabilis:'hayrant',
  'battered-isle':'battered_isle',battered_port:'battered_isle','battered-port':'battered_isle',
- 'valley-expedition':'valley_expedition',veil_expedition:'valley_expedition',yusar:'postapoc','yusar-wheel':'postapoc'};
+ 'valley-expedition':'valley_expedition',veil_expedition:'valley_expedition',yusar:'postapoc','yusar-wheel':'postapoc',
+ 'port-mira':'hookfleet',port_mira:'hookfleet',mira:'hookfleet',hook:'hookfleet','mira-truce-signal':'hookfleet',
+ pirates:'pirate',corsair:'pirate','noahs-regret':'pirate',noahs_regret:'pirate','boiling-bay':'pirate','hooked-sun-jack':'pirate'};
 /* the order the sheet's dress row shows them */
-const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','postapoc','eternian','hayrant','battered_isle','valley_expedition','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
+const TN_DRESS_ORDER=['generic','scyvoi','desert','ash','beast-rider','iziz','voth','drum_vinvolk','torus_rinkvolk','republican','xanadu','xanadu-caravan','two-horns','dasri','dzagh-vardzi','kulanewa','islander','hookfleet','pirate','postapoc','eternian','hayrant','battered_isle','valley_expedition','jimjam','freeclans','yuni','kimr','dalab','fellgangs','hill-talei'];
 function tnDress(c){if(c&&typeof c==='object')return c;const k=c==null?'generic':String(c);
  if(TN_DRESS[k])return TN_DRESS[k];if(TN_DRESS_ALIAS[k])return TN_DRESS[TN_DRESS_ALIAS[k]];
  return Object.assign({},TN_DRESS.generic,{fallback:k});}
