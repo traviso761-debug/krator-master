@@ -50,5 +50,5 @@ in. Strike an ask through when it lands; the content checks (rule 10.5) close X8
 
 ## The Sim master
 
-- Morale, stamina, player stealth (06); contracts, treaties, offices (04); ecology rules and weather effects (08);
+- Folding in `claude/zealous-wiles-500c7d`'s morale, stamina, stealth, wounds and party needs once merged (06); contracts, treaties, offices (04); ecology rules and weather effects (08);
   relic values and law (07); the Lizardman warrior stats on the shared harm model (05).

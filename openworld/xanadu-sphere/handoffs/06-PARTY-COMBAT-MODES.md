@@ -26,8 +26,12 @@ Party Yard.
   storm, ruin, wave, seats.
 - Nearest to a toggle: `krator/host_ui.gd` (walk/fly, first/third person), `es_host.gd` (dev tools upper left/right),
   `toggle_chrome()`, `character_lab.gd --mode=combat`.
-- **Not in Godot:** morale (JS only, `core/camp/*-camp-raid.js`), stamina (poise and focus are nearest), player stealth
-  (only hazard perception). These are the Sim master's to add; ask.
+- **Built but not yet merged:** on `claude/zealous-wiles-500c7d` (10 commits past godot-unity, 2026-12-02/03): morale and
+  leadership (shaken, breaking, routed, Rally; raids break as a band), stamina and consciousness (winded, spent, dazed,
+  knocked out, dying, revived), athletics and stealth (carry, pace, Sneak, unseen blows, hidden mines), wounds as
+  records (festering, fever, sepsis, scars), the sim's needs on the party (hunger, thirst, weariness, cold; Eat,
+  Drink, camp), the ability bar and the Test Wizard. Take them from there once merged; the Sim master folds them into
+  the shared harm model.
 
 ## Owns
 
@@ -56,5 +60,6 @@ leave Erehwon, travel the Qiblai road, meet a sim-rolled fight, win or lose it, 
 
 ## Hands to
 
-The Sim master: morale, stamina and stealth as proposed mechanics. 09: clips and cues the party lacks. The master: the
+The Sim master: the zealous-wiles mechanics (morale, stamina, stealth, wounds, party needs) to fold into the shared
+sim. 09: clips and cues the party lacks. The master: the
 knowledge sweep (party-in-open-world pitfalls into `godot-worldbuilding`).

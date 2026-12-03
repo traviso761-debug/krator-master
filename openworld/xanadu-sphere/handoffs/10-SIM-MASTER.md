@@ -21,8 +21,10 @@ is its charter; read that first). It is here because the Xanadu sphere is its fi
    per-head output, consumption, needs met, surplus and shortage, flagged against its kind's range unless a ledger entry
    explains it.
 4. **The parity test:** the same records through the JS sim and the Godot sim give the same week.
-5. **The shared harm model** (damage, wounds, morale) that combat and hazards both use; morale, stamina and player
-   stealth (absent in Godot today) as its first proposed mechanics, wanted by the Xanadu sphere's 06.
+5. **The shared harm model** (damage, wounds, morale) that combat and hazards both use. Its first input is
+   `claude/zealous-wiles-500c7d` (unmerged at 2026-12-03): morale and leadership, stamina and consciousness, stealth,
+   wounds as records, the party's needs. Review it as proposed mechanics and fold it in; the Xanadu sphere's 06 wants
+   it.
 
 ## Sub-sessions (2c)
 
