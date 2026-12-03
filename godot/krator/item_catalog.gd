@@ -133,6 +133,25 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"rinkvolk": "torus_rinkvolk",
 	"forest_ring": "torus_rinkvolk",
 	"sw_arcology": "sw_arcology",
+	"eternian": "eternian",
+	"eternal_state": "eternian",
+	"sanctum": "eternian",
+	"lux": "eternian",
+	"tone": "eternian",
+	"farport": "eternian",
+	"hayrant": "hayrant",
+	"utari": "hayrant",
+	"mirabilis": "hayrant",
+	"kep_kotan": "hayrant",
+	"farside": "farside",
+	"ma_we": "farside",
+	"battered_isle": "battered_isle",
+	"battered": "battered_isle",
+	"yusar_wheel": "yusar_wheel",
+	"yusar": "yusar_wheel",
+	"shumar": "yusar_wheel",
+	"carcosa": "yusar_wheel",
+	"wheel": "yusar_wheel",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -331,6 +350,34 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"voth_obsidian_marble_slab_cradle": {
 		"label": "Bronze-Strapped Vothic Obsidian & Sanctuary Green-Marble Slab Cradle", "cat_proto": "", "trade_glb": "voth_obsidian_marble_slab_cradle", "culture": "voth",
 		"size": Vector3(0.56, 0.40, 0.42), "cap_m3": 0.062, "cap_kg": 148.0, "tare_kg": 14.0,
+	},
+	"lux_celadon_porcelain_jar_crate": {
+		"label": "Straw-Cushioned Lux Crackle-Glazed Celadon Porcelain Jar Crate", "cat_proto": "", "trade_glb": "lux_celadon_porcelain_jar_crate", "culture": "eternian",
+		"size": Vector3(0.50, 0.40, 0.42), "cap_m3": 0.058, "cap_kg": 64.0, "tare_kg": 11.0,
+	},
+	"tone_champagne_urushi_case": {
+		"label": "Gilt-Cornered State-Black Urushi Tone Sparkling Champagne Case", "cat_proto": "", "trade_glb": "tone_champagne_urushi_case", "culture": "eternian",
+		"size": Vector3(0.52, 0.36, 0.38), "cap_m3": 0.048, "cap_kg": 46.0, "tare_kg": 9.5,
+	},
+	"eternian_mulberry_paper_ream_bale": {
+		"label": "Bronze-Strapped Sanctum Mulberry Census-Paper Ream Bale", "cat_proto": "", "trade_glb": "eternian_mulberry_paper_ream_bale", "culture": "eternian",
+		"size": Vector3(0.50, 0.36, 0.40), "cap_m3": 0.056, "cap_kg": 52.0, "tare_kg": 4.5,
+	},
+	"jimjam_alabaster_onyx_tracery_crate": {
+		"label": "A-Frame Padded Alabaster & Banded State-Black Onyx Tracery Crate", "cat_proto": "", "trade_glb": "jimjam_alabaster_onyx_tracery_crate", "culture": "eternian",
+		"size": Vector3(0.56, 0.42, 0.42), "cap_m3": 0.064, "cap_kg": 142.0, "tare_kg": 14.5,
+	},
+	"farside_kelp_potash_coral_lime_barrel": {
+		"label": "Rattan-Hooped Farside Wineweed Kelp-Potash & Calcined Coral-Lime Barrel", "cat_proto": "", "trade_glb": "farside_kelp_potash_coral_lime_barrel", "culture": "farside",
+		"size": Vector3(0.42, 0.48, 0.42), "cap_m3": 0.050, "cap_kg": 58.0, "tare_kg": 7.0,
+	},
+	"mirabilis_hv_insulator_saltpeter_crate": {
+		"label": "Birch-Lined Mirabilis HV Porcelain Insulator & Kep Saltpeter Crate", "cat_proto": "", "trade_glb": "mirabilis_hv_insulator_saltpeter_crate", "culture": "hayrant",
+		"size": Vector3(0.54, 0.40, 0.42), "cap_m3": 0.060, "cap_kg": 74.0, "tare_kg": 10.5,
+	},
+	"yusar_cybernetics_energy_cell_rack": {
+		"label": "Shock-Mounted Yusar Cybernetic Actuator & Voltaic Ley-Cell Rack", "cat_proto": "", "trade_glb": "yusar_cybernetics_energy_cell_rack", "culture": "yusar_wheel",
+		"size": Vector3(0.52, 0.38, 0.40), "cap_m3": 0.052, "cap_kg": 68.0, "tare_kg": 12.0,
 	},
 }
 
@@ -549,6 +596,16 @@ func _infer_item_culture(id: String, explicit_culture: String) -> String:
 			return "drum_vinvolk"
 		if orig.contains("voth") or orig.contains("chichani") or orig.contains("tzintzun") or orig.contains("almua") or orig.contains("blitrit"):
 			return "voth"
+		if orig.contains("battered"):
+			return "battered_isle"
+		if orig.contains("farside"):
+			return "farside"
+		if orig.contains("hayrant") or orig.contains("utari") or orig.contains("mirabilis") or orig.contains("kep"):
+			return "hayrant"
+		if orig.contains("yusar") or orig.contains("shumar") or orig.contains("carcosa") or orig.contains("wheel"):
+			return "yusar_wheel"
+		if orig.contains("eternian") or orig.contains("eternal state") or orig.contains("sanctum") or orig.contains("lux") or orig.contains("tone") or orig.contains("farport"):
+			return "eternian"
 	if container_specs.has(id):
 		var cspec: Dictionary = container_specs[id] as Dictionary
 		var cc := String(cspec.get("culture", ""))

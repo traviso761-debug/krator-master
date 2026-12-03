@@ -211,6 +211,37 @@ Object.assign(SYMBOLS, {
    g.beginPath();g.arc(cx+sx*R,cy+R*.76,R*.105,0,SYM_TAU);g.fill();
    g.beginPath();g.arc(cx+sx*R-R*.06,cy+R*.64,R*.07,0,SYM_TAU);g.fill();
    g.beginPath();g.arc(cx+sx*R+R*.06,cy+R*.64,R*.07,0,SYM_TAU);g.fill();}},
+ // Eternal State (closedeye): faceted octagonal gold ancestor medallion with 100% closed horizontal eyelids & 0% sun-rays
+ closedeye:(g,cx,cy,R,c1,c2)=>{const gd=c1||'#dfb038',sl=c2||'#141416';
+  g.fillStyle=gd;g.beginPath();for(let k=0;k<8;k++){const a=k*SYM_PI/4+SYM_PI/8;
+   if(k)g.lineTo(cx+Math.cos(a)*R*.88,cy+Math.sin(a)*R*.88);else g.moveTo(cx+Math.cos(a)*R*.88,cy+Math.sin(a)*R*.88);}g.closePath();g.fill();
+  g.strokeStyle=sl;g.lineCap='round';g.lineWidth=Math.max(2,R*.10);
+  for(const sx of [-1,1]){const ex=cx+sx*R*.32,ey=cy-R*.08,ew=R*.21;
+   g.beginPath();g.moveTo(ex-ew,ey);g.lineTo(ex+ew,ey);g.stroke();}
+  g.beginPath();g.moveTo(cx,cy-R*.24);g.lineTo(cx,cy+R*.16);g.stroke();
+  g.beginPath();g.moveTo(cx-R*.20,cy+R*.34);g.lineTo(cx+R*.20,cy+R*.34);g.stroke();},
+ // Hayrant (sutarpira): cyber-syncretic closed-eye ancestor totem with HV porcelain pin-insulators & nephrite chime
+ sutarpira:(g,cx,cy,R,c1,c2)=>{const jd=c1||'#287e58',gd=c2||'#d8b24a';
+  g.fillStyle=jd;g.fillRect(cx-R*.26,cy-R*.62,R*.52,R*.92);
+  g.strokeStyle=gd;g.lineWidth=Math.max(2,R*.09);g.strokeRect(cx-R*.30,cy-R*.66,R*.60,R*.96);
+  g.beginPath();for(const sx of [-1,1]){g.moveTo(cx+sx*R*.17,cy-R*.22);g.lineTo(cx+sx*R*.05,cy-R*.22);}g.stroke();
+  g.beginPath();g.moveTo(cx-R*.76,cy-R*.12);g.lineTo(cx+R*.76,cy-R*.12);g.stroke();
+  for(const sx of [-.58,.58]){g.fillStyle=gd;g.fillRect(cx+sx*R-R*.09,cy-R*.38,R*.18,R*.24);
+   g.fillStyle=jd;g.fillRect(cx+sx*R-R*.06,cy+R*.02,R*.12,R*.58);}},
+ // Battered Isle (barelintel): chiselled-blank portal lintel arch over an open-eyed prow wave (anti-Sanctum Unpainted Exiles)
+ barelintel:(g,cx,cy,R,c1,c2)=>{const st=c1||'#d6dcd8',wv=c2||'#2e7890';
+  g.strokeStyle=st;g.lineWidth=Math.max(2.4,R*.14);g.lineJoin='miter';
+  g.beginPath();g.moveTo(cx-R*.68,cy+R*.48);g.lineTo(cx-R*.68,cy-R*.56);g.lineTo(cx+R*.68,cy-R*.56);g.lineTo(cx+R*.68,cy+R*.48);g.stroke();
+  g.strokeRect(cx-R*.38,cy-R*.84,R*.76,R*.24);
+  g.strokeStyle=wv;g.lineCap='round';g.lineWidth=Math.max(2,R*.10);
+  g.beginPath();g.moveTo(cx-R*.82,cy+R*.70);g.quadraticCurveTo(cx-R*.35,cy+R*.44,cx,cy+R*.68);g.quadraticCurveTo(cx+R*.35,cy+R*.90,cx+R*.82,cy+R*.64);g.stroke();
+  g.fillStyle=st;g.beginPath();g.arc(cx,cy+R*.05,R*.16,0,SYM_TAU);g.fill();g.fillStyle=wv;g.beginPath();g.arc(cx,cy+R*.05,R*.07,0,SYM_TAU);g.fill();},
+ // Yusar / Wheel (yusarwheel): eight-spoke Wheel rim pierced by neural circuit traces & Faraday cage ring
+ yusarwheel:(g,cx,cy,R,c1,c2)=>{const cyCol=c1||'#4ef6ff',gd=c2||'#d8b24a';
+  g.strokeStyle=gd;g.lineWidth=Math.max(2.2,R*.12);g.beginPath();g.arc(cx,cy,R*.78,0,SYM_TAU);g.stroke();
+  g.strokeStyle=cyCol;g.lineWidth=Math.max(1.6,R*.065);
+  for(let k=0;k<8;k++){const a=k*SYM_TAU/8;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.26,cy+Math.sin(a)*R*.26);g.lineTo(cx+Math.cos(a)*R*.76,cy+Math.sin(a)*R*.76);g.stroke();}
+  g.strokeRect(cx-R*.24,cy-R*.24,R*.48,R*.48);g.fillStyle=cyCol;g.beginPath();g.arc(cx,cy,R*.10,0,SYM_TAU);g.fill();},
 });
 // the symbol each culture pack draws (mkCulture's `sym`), for code that has a culture key and no pack
 const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
@@ -219,4 +250,6 @@ const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyper
  zeijani:'spiralarch', order:'scroll', dalab:'eye', geomancer:'geomancer', qiblai:'wheel',
  coyote:'coyote', korona:'korona', silkhead:'silkhead', dasri:'twohorns', 'two-horns':'twohorns',
  ashnomad:'triskele', 'dzagh-vardzi':'dzaghcross', kulanewa:'uncrownedbell',
- vinvolk:'vinvolk', rinkvolk:'rinkvolk', 'drum-vinvolk':'vinvolk', 'torus-rinkvolk':'rinkvolk' };
+ vinvolk:'vinvolk', rinkvolk:'rinkvolk', 'drum-vinvolk':'vinvolk', 'torus-rinkvolk':'rinkvolk',
+ eternian:'closedeye', hayrant:'sutarpira', battered_isle:'barelintel', 'battered-isle':'barelintel',
+ yusar:'yusarwheel', 'yusar-wheel':'yusarwheel', valley_expedition:'closedeye' };

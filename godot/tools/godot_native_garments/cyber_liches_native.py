@@ -1,19 +1,22 @@
-"""Godot-Native Cyber-Liches (`Cyber-Liches`) Expansion (`cyber_liches_native.py`).
+"""Godot-Native Cyber-Liches (`Cyber-Liches`) Full 10-Tier v2 Kit (`cyber_liches_native.py`).
 
-Expands `cyber_liches` from `5 -> 10` symmetric `mpfb_male` + `mpfb_female` tiers:
-  - Preserves all 5 existing `peoples.json` tiers (`voltaic_lich`, `reliquary_lich`, `alchemical_lich`,
-    `tentacle_lich`, `tentacle_lich_deployed`) and their `clich_{m,f}_*` items in `kit.json`.
-  - Compiles **5 new symmetric M+F Godot-native v2 1K PBR + `UV2` beveled necro-cybernetic tiers = `60` garments**
-    (`30` `mpfb_male` + `30` `mpfb_female` `cln_{m,f}_*.{glb,gshapes.bin}`):
-      1. `cryo_sarcophagus_warden` (`msh_ancient_pneumatic_harpoon_rifle`)
-      2. `plasma_lance_cenobite`   (`msh_yuni_thermal_breach_lance`)
-      3. `neural_choir_hierophant` (`msh_lich_voltaic_phylactery_crozier`)
-      4. `brass_ossuary_artificer` (`msh_yusar_surgical_bone_saw_whip`)
-      5. `arch_revenant_overlord`  (`relic_ornate_assault_rifle`)
-  - Uses canonical Ancient/Lich PBR materials (`armor.ancient.hex_weave`, `armor.biogel.vat`,
-    `ceramic.mask.porcelain`, `metal.gold`, `metal.brass`) + emissive ocular/phylactery channels +
-    `ancient/baroque-scroll` and `ancients/glyph-band*` 1K patterns.
-  - Emits isolated manifest `godot/tools/godot_native_garments/out/cyber_liches_manifest.json` (`sum == 1.000000`).
+Builds the complete 100% Godot-native v2 `cyber_liches` (`clh_*`) cultural kit across all **10 symmetric M+F tiers**
+(`55` `mpfb_male` `clh_m_*` + `55` `mpfb_female` `clh_f_*` = **`110` 1K PBR + `UV2` beveled garments**):
+  - ** Tiers 1–5 (Ported Legacy Archetypes -> 100% v2 1K PBR + `UV2` Bevel, `clh_{m,f}_*`)**:
+      1. `voltaic_lich`           (`clh_{s}_voltaic_*`, `msh_ancient_pneumatic_harpoon_rifle`)
+      2. `reliquary_lich`         (`clh_{s}_reliquary_*`, `msh_lich_voltaic_phylactery_crozier`)
+      3. `alchemical_lich`        (`clh_{s}_alchemical_*`)
+      4. `tentacle_lich`          (`clh_{s}_cyber_*` + `clh_{s}_spine_tentacles` full skeletal prosthetics)
+      5. `tentacle_lich_deployed` (`clh_{s}_cyber_*` + `clh_{s}_spine_tentacles_extended` deployed fan)
+  - ** Tiers 6–10 (Quality-Passed Native Necro-Cybernetic Orders -> `clh_{m,f}_*`, `0` Head-weight leaks)**:
+      6. `cryo_sarcophagus_warden` (`msh_ancient_pneumatic_harpoon_rifle`)
+      7. `plasma_lance_cenobite`   (`msh_yuni_thermal_breach_lance`)
+      8. `neural_choir_hierophant` (`msh_lich_voltaic_phylactery_crozier`)
+      9. `brass_ossuary_artificer` (`msh_yusar_surgical_bone_saw_whip`)
+     10. `arch_revenant_overlord`  (`relic_ornate_assault_rifle`)
+
+Emits isolated manifest `godot/tools/godot_native_garments/out/cyber_liches_manifest.json` (`Decimal("1.000000")` exact sum).
+Zero files touched in `core/charactermodels/`.
 
 Run standalone from repo root:
     python -u godot/tools/godot_native_garments/cyber_liches_native.py
@@ -22,10 +25,13 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import copy
+from decimal import Decimal
 import gc
+import importlib
 import json
 import math
 import os
+import struct
 import sys
 import time
 from pathlib import Path
@@ -55,12 +61,13 @@ from compiler import (
     register_palette,
     write_culture_manifest,
 )
+import glbio
 from garments import core
 from garments import paint as paint_mod
 from garments.core import Part, J, L, R, set_body, spine_at, first_hit, head_frame
 from garments.paint import P, B, PN
-from garments.types.torso import torso_tube, stand_collar, collar_disc, band, cape
-from garments.types.limbs import limb_tube, sleeve, trousers
+from garments.types.torso import torso_tube, stand_collar, band, cape
+from garments.types.limbs import limb_tube, trousers
 from garments.types.headgear import head_landmarks_exact, crown_band, crest, horn
 from garments.types.accoutrements import rosette
 from garments.types import plate_forge as pf
@@ -72,30 +79,30 @@ BACK_DIR = np.array([0.0, 1.0, 0.0], dtype=np.float64)
 # ===========================================================================================================
 # 1. NECRO-CYBERNETIC PALETTE & ANCIENT PATTERN BINDINGS
 # ===========================================================================================================
-CLN_PALETTE_HEX: Dict[str, str] = {
-    "cln_porcelain_bone": "#e6e2da",  # Polished white ceramic death-mask porcelain
-    "cln_porcelain_frost":"#cddbe4",  # Cryo-frosted stasis porcelain (`msh_ancient_pneumatic_harpoon_rifle` `#d2d2d2` match)
-    "cln_hex_obsidian":   "#1c2028",  # Dark Ancient carbon-titanium hex-weave
-    "cln_hex_cobalt":     "#26344a",  # Cryo-stasis cobalt hex-weave (`#2a2a46` match)
-    "cln_hex_violet":     "#2d1c42",  # Necro-arcane royal-violet hex-weave
-    "cln_biogel_cryo":    "#2ee6f2",  # Luminous cryo-cyan stasis biogel vat fluid
-    "cln_biogel_lime":    "#38f24a",  # Voltaic phylactery emerald-lime biogel (`msh_lich_voltaic_phylactery_crozier` `#2aee0a` match)
-    "cln_biogel_plasma":  "#eb2f64",  # High-energy cenobite plasma-crimson biogel
-    "cln_biogel_teal":    "#1ca88a",  # Deep preserved neural-vat teal
-    "cln_ancient_gold":   "#e6b63c",  # Burnished Ancient sovereign gold
-    "cln_ossuary_brass":  "#b88e3e",  # Tarnished ossuary reliquary brass
-    "cln_busbar_copper":  "#c45624",  # Voltaic crozier busbar copper (`#d2460e` match)
-    "cln_titanium_grey":  "#7e8694",  # Brushed titanium chassis alloy
-    "cln_necrotic_plum":  "#3b1634",  # Ceremonial lich brocade plum
-    "cln_void_black":     "#111217",  # Deep void under-chassis black
+CLH_PALETTE_HEX: Dict[str, str] = {
+    "cln_porcelain_bone":  "#e6e2da",  # Polished white ceramic death-mask porcelain
+    "cln_porcelain_frost": "#cddbe4",  # Cryo-frosted stasis porcelain (`msh_ancient_pneumatic_harpoon_rifle` match)
+    "cln_hex_obsidian":    "#1c2028",  # Dark Ancient carbon-titanium hex-weave
+    "cln_hex_cobalt":      "#26344a",  # Cryo-stasis cobalt hex-weave
+    "cln_hex_violet":      "#2d1c42",  # Necro-arcane royal-violet hex-weave
+    "cln_biogel_cryo":     "#2ee6f2",  # Luminous cryo-cyan stasis biogel vat fluid
+    "cln_biogel_lime":     "#38f24a",  # Voltaic phylactery emerald-lime biogel (`msh_lich_voltaic_phylactery_crozier` match)
+    "cln_biogel_plasma":   "#eb2f64",  # High-energy cenobite plasma-crimson biogel
+    "cln_biogel_teal":     "#1ca88a",  # Deep preserved neural-vat teal
+    "cln_ancient_gold":    "#e6b63c",  # Burnished Ancient sovereign gold
+    "cln_ossuary_brass":   "#b88e3e",  # Tarnished ossuary reliquary brass
+    "cln_busbar_copper":   "#c45624",  # Voltaic crozier busbar copper
+    "cln_titanium_grey":   "#7e8694",  # Brushed titanium chassis alloy
+    "cln_necrotic_plum":   "#3b1634",  # Ceremonial lich brocade plum
+    "cln_void_black":      "#111217",  # Deep void under-chassis black
 }
 
-CLN_PATTERNS: Dict[str, str] = {
-    "cln_baroque":  "ancient/baroque-scroll",
-    "cln_glyph_a":  "ancients/glyph-band",
-    "cln_glyph_b":  "ancients/glyph-band-b",
+CLH_PATTERNS: Dict[str, str] = {
+    "cln_baroque": "ancient/baroque-scroll",
+    "cln_glyph_a": "ancients/glyph-band",
+    "cln_glyph_b": "ancients/glyph-band-b",
 }
-_CLN_MOTIF_CACHE: Dict[str, np.ndarray] = {}
+_CLH_MOTIF_CACHE: Dict[str, np.ndarray] = {}
 
 
 def _lfs_real(p: Path) -> Optional[Path]:
@@ -107,21 +114,21 @@ def _lfs_real(p: Path) -> Optional[Path]:
     return None
 
 
-def verify_cln_patterns() -> None:
-    for k, rel in CLN_PATTERNS.items():
+def verify_clh_patterns() -> None:
+    for k, rel in CLH_PATTERNS.items():
         rp = _lfs_real(PATTERNS_ROOT / rel / "albedo.jpg") or _lfs_real(PATTERNS_ROOT / rel / "albedo.png")
         if rp is None:
             raise FileNotFoundError(f"Missing pattern sheet for {k}: {PATTERNS_ROOT / rel}")
 
 
-def _sample_cln_motif(key: str, w: int, h: int, fg: Any, bg: Any, aspect: float = 1.0, blend: float = 0.28) -> np.ndarray:
-    if key not in _CLN_MOTIF_CACHE:
-        rel = CLN_PATTERNS[key]
+def _sample_clh_motif(key: str, w: int, h: int, fg: Any, bg: Any, aspect: float = 1.0, blend: float = 0.28) -> np.ndarray:
+    if key not in _CLH_MOTIF_CACHE:
+        rel = CLH_PATTERNS[key]
         ap = _lfs_real(PATTERNS_ROOT / rel / "albedo.jpg") or _lfs_real(PATTERNS_ROOT / rel / "albedo.png")
         assert ap is not None
         px = np.asarray(Image.open(ap).convert("RGB"), dtype=np.float32) / 255.0
-        _CLN_MOTIF_CACHE[key] = np.power(np.clip(px, 0.0, 1.0), 2.2)
-    src = _CLN_MOTIF_CACHE[key]
+        _CLH_MOTIF_CACHE[key] = np.power(np.clip(px, 0.0, 1.0), 2.2)
+    src = _CLH_MOTIF_CACHE[key]
     H, W = max(int(h), 1), max(int(w), 1)
     sh, sw = src.shape[:2]
     rx = max(1.0, round(max(aspect, 0.5) * 1.5))
@@ -137,15 +144,18 @@ def _sample_cln_motif(key: str, w: int, h: int, fg: Any, bg: Any, aspect: float 
 
 
 @contextmanager
-def cln_motif_scope():
-    verify_cln_patterns()
-    register_palette(CLN_PALETTE_HEX)
+def clh_motif_scope():
+    verify_clh_patterns()
+    register_palette(CLH_PALETTE_HEX)
+    leg_mod = importlib.import_module("garments.cultures.cyber_liches")
     orig_motif = paint_mod.motif
 
     def _wrapped(style, w, h, fg, bg, aspect=1.0):
         base = style.split(":")[0] if isinstance(style, str) else ""
-        if base in CLN_PATTERNS:
-            return _sample_cln_motif(base, w, h, fg, bg, aspect=aspect)
+        if base in CLH_PATTERNS:
+            return _sample_clh_motif(base, w, h, fg, bg, aspect=aspect)
+        if isinstance(style, str) and style in leg_mod.CLICH_CUSTOM_MOTIFS:
+            return leg_mod._clich_custom_motif(style, w, h, fg, bg, aspect=aspect)
         return orig_motif(style, w, h, fg, bg, aspect=aspect)
 
     paint_mod.motif = _wrapped
@@ -156,7 +166,7 @@ def cln_motif_scope():
 
 
 # ===========================================================================================================
-# 2. GEOMETRY, OUTSIDE-IN PORCELAIN SKULL-MASK & CONFORMANCE HELPERS
+# 2. GEOMETRY, HEAD-WEIGHT SANITIZER & LAYER-AUDIT SAFE HELPERS
 # ===========================================================================================================
 def _flat(items: Sequence[Any]) -> List[Part]:
     out: List[Part] = []
@@ -176,6 +186,109 @@ def _tag_pbr(parts_or_part: Any, **pbr_kwargs: Any) -> Any:
         cur.update(pbr_kwargs)
         pt.pbr = cur
     return parts_or_part
+
+
+def clamp_non_head_parts_z(parts: Sequence[Part], slot: str) -> None:
+    """Keep medial non-`head` vertices safely below `core.TOP - 0.011` so `Head` skin weights never leak."""
+    if slot in ("head", "back"):
+        return
+    z_cap = float(core.TOP) - 0.011
+    for pt in parts:
+        if pt is None or getattr(pt, "P", None) is None:
+            continue
+        rj = getattr(pt, "rigid_joint", None)
+        if rj == "Neck":
+            # Rigidly bound to `Neck` (`0% Head`); preserve diving-helmet throat seal height
+            continue
+        x_thr = 0.105 if rj in ("LeftShoulder", "RightShoulder", "LeftArm", "RightArm") else 0.115
+        med = np.abs(pt.P[..., 0]) <= x_thr
+        pt.P[..., 2] = np.where(med & (pt.P[..., 2] > z_cap), z_cap, pt.P[..., 2])
+
+
+def strip_non_head_bone_weights(glb_path: Path, slot: str) -> None:
+    """Transfer any residual `Head` / `Head*` / `face_*` skin weights on non-`head` slots cleanly onto `Spine2`."""
+    if slot == "head" or not glb_path.exists():
+        return
+    j, b = glbio.read_glb(glb_path.read_bytes())
+    if not j.get("skins"):
+        return
+    skin = j["skins"][0]
+    jnames = [j["nodes"][k].get("name", "").split(":")[-1] for k in skin["joints"]]
+    if "Spine2" not in jnames:
+        return
+    sp2_idx = jnames.index("Spine2")
+    bad_indices = [
+        idx for idx, nm in enumerate(jnames)
+        if nm == "Head" or nm.startswith("Head") or nm.startswith("face_")
+    ]
+    if not bad_indices:
+        return
+
+    prim = j["meshes"][0]["primitives"][0]
+    at = prim["attributes"]
+    JJ = glbio.accessor(j, b, at["JOINTS_0"]).copy()
+    w_acc = j["accessors"][at["WEIGHTS_0"]]
+    WW_raw = glbio.accessor(j, b, at["WEIGHTS_0"]).copy()
+
+    has_bad = np.isin(JJ, bad_indices) & (WW_raw > 0)
+    if not has_bad.any():
+        return
+
+    bad_set = set(bad_indices)
+    is_u8 = (w_acc.get("componentType") == 5121)
+    WW = WW_raw.astype(np.float32) / (255.0 if is_u8 else 1.0)
+    for r_i in np.nonzero(has_bad.any(axis=1))[0]:
+        add_sp2 = 0.0
+        for c_i in range(4):
+            if int(JJ[r_i, c_i]) in bad_set and WW[r_i, c_i] > 0.0:
+                add_sp2 += float(WW[r_i, c_i])
+                WW[r_i, c_i] = 0.0
+                JJ[r_i, c_i] = sp2_idx
+        sp2_cols = [c_i for c_i in range(4) if int(JJ[r_i, c_i]) == sp2_idx]
+        if sp2_cols:
+            tot = add_sp2 + sum(float(WW[r_i, c_i]) for c_i in sp2_cols)
+            for c_i in sp2_cols:
+                WW[r_i, c_i] = 0.0
+            WW[r_i, sp2_cols[0]] = tot
+        else:
+            mc = int(np.argmin(WW[r_i]))
+            JJ[r_i, mc] = sp2_idx
+            WW[r_i, mc] = add_sp2
+
+    WW /= np.maximum(WW.sum(axis=1, keepdims=True), 1e-6)
+    blobs: Dict[int, bytes] = {}
+    j_bv = j["accessors"][at["JOINTS_0"]]["bufferView"]
+    j_dt = np.uint16 if j["accessors"][at["JOINTS_0"]]["componentType"] == 5123 else np.uint8
+    blobs[j_bv] = np.ascontiguousarray(JJ.astype(j_dt)).tobytes()
+    w_bv = w_acc["bufferView"]
+    if is_u8:
+        W_i = np.clip(np.rint(WW * 255.0), 0, 255).astype(np.int32)
+        diff_w = 255 - W_i.sum(axis=1)
+        max_c = np.argmax(W_i, axis=1)
+        W_i[np.arange(len(W_i)), max_c] = np.clip(W_i[np.arange(len(W_i)), max_c] + diff_w, 0, 255)
+        blobs[w_bv] = np.ascontiguousarray(W_i.astype(np.uint8)).tobytes()
+    else:
+        blobs[w_bv] = np.ascontiguousarray(WW.astype(np.float32)).tobytes()
+
+    buf_parts, off = [], 0
+    for k_bv, v_bv in enumerate(j["bufferViews"]):
+        o = v_bv.get("byteOffset", 0)
+        data = blobs.get(k_bv, bytes(b[o:o + v_bv["byteLength"]]))
+        pad = (-off) % 4
+        buf_parts.append(b"\0" * pad)
+        off += pad
+        v_bv["byteOffset"], v_bv["byteLength"] = off, len(data)
+        buf_parts.append(data)
+        off += len(data)
+    binb = b"".join(buf_parts) + b"\0" * ((-off) % 4)
+    j["buffers"] = [{"byteLength": len(binb)}]
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((-len(js)) % 4)
+    glb_path.write_bytes(
+        struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(binb))
+        + struct.pack("<II", len(js), 0x4E4F534A) + js
+        + struct.pack("<II", len(binb), 0x004E4942) + binb
+    )
 
 
 def _dense_surface_pts(host_parts: Any) -> Optional[np.ndarray]:
@@ -273,6 +386,7 @@ def _pre_expand_trunk_for_sleeves(trunk_pt: Part, slv_parts: Sequence[Part]) -> 
     slv_med = slv_root_pts[(np.abs(slv_root_pts[:, 0]) <= 0.295) & (slv_root_pts[:, 2] >= SHOULDER - 0.095)]
     if len(slv_med):
         slv_tree = cKDTree(slv_med)
+        z_max_trunk = float(TOP) - 0.012
         for r_m_i in range(trunk_pt.P.shape[0]):
             for c_m_i in range(trunk_pt.P.shape[1]):
                 mp_pt = trunk_pt.P[r_m_i, c_m_i]
@@ -289,10 +403,10 @@ def _pre_expand_trunk_for_sleeves(trunk_pt: Part, slv_parts: Sequence[Part]) -> 
                             trunk_pt.P[r_m_i, c_m_i, 0] = c2[0] + dx_m * scale_m
                             trunk_pt.P[r_m_i, c_m_i, 1] = c2[1] + dy_m * scale_m
                         if abs(dy_m) < 0.078 and float(mp_pt[2]) < float(sp_v[2]) + 0.0090:
-                            trunk_pt.P[r_m_i, c_m_i, 2] = float(sp_v[2]) + 0.0090
+                            trunk_pt.P[r_m_i, c_m_i, 2] = min(z_max_trunk, float(sp_v[2]) + 0.0090)
 
 
-def _cln_sleeves(gid: str, paint: Any, f_end: float = 0.84) -> List[Part]:
+def _clh_sleeves(gid: str, paint: Any, f_end: float = 0.84) -> List[Part]:
     out = []
     for s in (L, R):
         a, e, h = J(s + "Arm"), J(s + "ForeArm"), J(s + "Hand")
@@ -306,7 +420,7 @@ def _cln_sleeves(gid: str, paint: Any, f_end: float = 0.84) -> List[Part]:
 
 
 def _proud_crossed_sash(name: str, paint: Any, host_parts: Any, width: float = 0.056, clearance: float = 0.0108) -> Part:
-    s = band(name, core.WAIST - 0.024, core.SHOULDER + 0.015, width, 0.032, paint, high=math.pi * 0.45, rows=7, n=64)
+    s = band(name, core.WAIST - 0.024, core.SHOULDER + 0.010, width, 0.032, paint, high=math.pi * 0.45, rows=7, n=64)
     surf = _dense_surface_pts(host_parts)
     if surf is not None and len(surf):
         surf = surf[np.abs(surf[:, 0]) <= abs(float(J("LeftArm")[0])) + 0.040]
@@ -408,7 +522,7 @@ def _centerline_disc(name: str, z_pos: float, radius: float, paint: Any, host_pa
     return pt
 
 
-def _cln_trousers(gid: str, paint: Any) -> List[Part]:
+def _clh_trousers(gid: str, paint: Any) -> List[Part]:
     pts = list(trousers(gid, paint, ease=0.012, ease_end=0.0078, cuff=core.ANKLE + 0.026, bag=0.005))
     if pts and pts[0].P.ndim == 3 and pts[0].P.shape[0] >= 2:
         pts[0].P[0, :, 2] = np.maximum(pts[0].P[0, :, 2], core.WAIST + 0.020)
@@ -489,7 +603,7 @@ def _porcelain_skull_visor(
     third_eye: bool = False,
 ) -> List[Part]:
     """Outside-in raycast porcelain skull death-mask (`>= +19.5 mm` clearance) + glowing cybernetic ocular lenses!"""
-    a, b, up, bk, left, _, f_eyes, _, _, x_eye = head_landmarks_exact()
+    a, b, up, bk, left, _, f_eyes, _, _, _ = head_landmarks_exact()
     fwd = -bk
     rgt = -left
     h_span = max(0.16, float(b[2] - a[2]))
@@ -505,7 +619,6 @@ def _porcelain_skull_visor(
             t_in = first_hit(c_ax + d_r * 0.30, -d_r, maxd=0.30, bvh=core.BVH)
             h_hit = (0.30 - float(t_in)) if t_in is not None else None
             r_skin = float(h_hit) if (h_hit is not None and 0.035 < h_hit < 0.195) else 0.112
-            # Sculpted zygomatic cheekbones, nasal bridge & skeletal jaw ridges
             cheek_m = 0.0065 * math.exp(-(((vf - 0.42) / 0.12) ** 2)) * math.exp(-(((abs(az) - 0.42) / 0.18) ** 2))
             nose_m = 0.0095 * math.exp(-(((vf - 0.46) / 0.14) ** 2)) * (max(0.0, math.cos(az)) ** 5.0)
             jaw_m = 0.0045 * math.exp(-(((vf - 0.78) / 0.10) ** 2)) * (max(0.0, math.cos(az * 6.0)) * (1.0 if abs(az) < 0.42 else 0.0))
@@ -513,7 +626,6 @@ def _porcelain_skull_visor(
     hc = a + up * (0.50 * h_span)
     plate = pf.solidify_plate_grid(f"{gid}_skull_face", Q, mask_paint, ref_origin=hc, thick=0.0040, rim_lip=0.0016, rigid_joint="Head")
 
-    # Twin glowing ocular lenses seated proud of eye-level porcelain surface
     out = [plate]
     z_eye = float(a[2]) + float(f_eyes) * h_span
     c_eye_ax = a + up * (float(f_eyes) * h_span)
@@ -623,7 +735,7 @@ def _lock_dorsal(parts: Sequence[Any]) -> List[Part]:
     return flat
 
 
-def _cln_compile(
+def _clh_compile(
     gid: str,
     label: str,
     slot: str,
@@ -631,7 +743,10 @@ def _cln_compile(
     covers_hair: bool = False,
     covers_face: bool = False,
     legged: bool = False,
+    open_torso: bool = False,
+    allow_floating: bool = False,
 ) -> Dict[str, Any]:
+    flat_pts = _flat(parts)
     ckpt_p = os.environ.get("KRATOR_GNAT_CKPT")
     body_id = core.BODY_ID
     out_dir = GODOT_CHAR_DIR / "pieces" / body_id
@@ -639,18 +754,37 @@ def _cln_compile(
         ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8"))
         k_id = f"{body_id}:{gid}"
         if k_id in ck and (out_dir / f"{gid}.glb").exists() and (out_dir / f"{gid}.gshapes.bin").exists():
-            return ck[k_id]
-    res = compile_godot_garment(
-        gid=gid,
-        label=label,
-        slot=slot,
-        parts=parts,
-        culture=CULTURE_ID,
-        covers_hair=covers_hair,
-        covers_face=covers_face,
-        legged=legged,
-    )
+            return copy.deepcopy(ck[k_id])
+    for pt in flat_pts:
+        pbr_d = dict(getattr(pt, "pbr", None) or {})
+        pbr_d.setdefault("disable_auto_band_metal", True)
+        pt.pbr = pbr_d
+    clamp_non_head_parts_z(flat_pts, slot)
+    dst_glb = out_dir / f"{gid}.glb"
+    if not dst_glb.exists():
+        dst_glb.write_bytes(b"")
+    for _att in range(5):
+        try:
+            res = compile_godot_garment(
+                gid=gid,
+                label=label,
+                slot=slot,
+                parts=flat_pts,
+                culture=CULTURE_ID,
+                covers_hair=covers_hair,
+                covers_face=covers_face,
+                legged=legged,
+                open_torso=open_torso,
+                allow_floating=allow_floating,
+            )
+            break
+        except PermissionError:
+            if _att == 4:
+                raise
+            time.sleep(0.5 * (_att + 1))
+    strip_non_head_bone_weights(GODOT_CHAR_DIR / res["glb"], slot)
     if ckpt_p:
+        Path(ckpt_p).parent.mkdir(parents=True, exist_ok=True)
         ck = json.loads(Path(ckpt_p).read_text(encoding="utf-8")) if Path(ckpt_p).exists() else {}
         ck[f"{body_id}:{gid}"] = res
         Path(ckpt_p).write_text(json.dumps(ck), encoding="utf-8")
@@ -659,13 +793,143 @@ def _cln_compile(
 
 
 # ===========================================================================================================
-# 3. 5 NEW SYMMETRIC M+F CYBER-LICH TIERS (`30M + 30F = 60` BESPOKE GARMENTS)
+# 3. PORT OF ALL 5 LEGACY `cyber_liches` TIERS TO `clh_{m,f}_*` 1K PBR + `UV2` BEVEL (`25M + 25F = 50` PIECES)
 # ===========================================================================================================
-def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
+def _enrich_legacy_lich_parts(flat_parts: Sequence[Part]) -> None:
+    """Promote legacy `cyber_liches.py` `vfx`, glowing optics/vials/cores, and PBR material classes to v2 1K PBR."""
+    base_glow_hex = {
+        "clich_acidcore":    ("#5eff68", 2.35),
+        "clich_acidgreen":   ("#3cff52", 2.20),
+        "clich_emcore":      ("#4eff98", 2.30),
+        "clich_emerald":     ("#2ee888", 2.15),
+        "clich_jadecore":    ("#78ff72", 2.25),
+        "clich_cybercyan":   ("#48f8ff", 2.30),
+        "clich_cyancore":    ("#72ffff", 2.35),
+        "clich_magentacore": ("#e25cff", 2.25),
+        "clich_arcane_v":    ("#d850ff", 2.15),
+        "clich_moon_glow":   ("#4eff98", 2.25),
+    }
+    name_glow_rules = (
+        ("_eye_glow_",       "#68ff78", 2.40),
+        ("_eye_bulb_",       "#5eff68", 2.45),
+        ("_optic3_lens",     "#5eff68", 2.45),
+        ("_cheek_vial_",     "#46f560", 2.25),
+        ("_snout_glow",      "#46f560", 2.25),
+        ("_chest_port_glow", "#5eff68", 2.35),
+        ("_alembic_flask_",  "#46f560", 2.25),
+        ("_canister_",       "#34eb78", 2.20),
+        ("_knee_core_",      "#78ff72", 2.25),
+    )
+
+    def _set_fab(pt_obj: Part, fab: str) -> None:
+        p0 = getattr(pt_obj, "paint", None)
+        if isinstance(p0, dict):
+            pt_obj.paint = {**p0, "fabric": fab}
+
+    for pt in flat_parts:
+        pnm = getattr(pt, "name", "") or ""
+        pnt = getattr(pt, "paint", None)
+        pbase = pnt.get("base", "") if isinstance(pnt, dict) else getattr(pnt, "base", "")
+        panels = (pnt.get("panels") if isinstance(pnt, dict) else getattr(pnt, "panels", None)) or []
+        pstyles = {(pn.get("style", "") if isinstance(pn, dict) else getattr(pn, "style", "")) for pn in panels}
+        pfab = pnt.get("fabric", "") if isinstance(pnt, dict) else getattr(pnt, "fabric", "")
+
+        # Upgrade PBR material classes for richer 1K normal/roughness/clearcoat differentiation
+        if "clich_moon_obs_blade" in pstyles:
+            _set_fab(pt, "stone.obsidian.pancake_flaked")
+        elif "clich_voltaic_robe" in pstyles or "clich_reliquary_robe" in pstyles:
+            _set_fab(pt, "cloth.brocade.damask")
+        elif "clich_circuit_poncho" in pstyles:
+            _set_fab(pt, "cloth.voidsuit.mlis")
+        elif pbase == "clich_chrome":
+            _set_fab(pt, "metal.paktong.brushed")
+        elif pbase == "clich_verdigris":
+            _set_fab(pt, "metal.bronze.verdigris")
+
+        # 1. Explicit `pt.vfx` (`emissive_blaze`)
+        vfx = getattr(pt, "vfx", None)
+        if isinstance(vfx, dict) and vfx.get("color"):
+            if pfab == "beads.glass":
+                _set_fab(pt, "armor.biogel.vat")
+            _tag_pbr(pt, emissive=str(vfx["color"]), emissive_energy=float(vfx.get("gain", 2.2)))
+            continue
+
+        # 2. Named glowing bulbs, alembic vials, canisters & cores
+        matched_nm = False
+        for sub, hx, en in name_glow_rules:
+            if sub in pnm:
+                _set_fab(pt, "armor.biogel.vat")
+                _tag_pbr(pt, emissive=hx, emissive_energy=en)
+                matched_nm = True
+                break
+        if matched_nm:
+            continue
+
+        # 3. Luminous core palette paints (tentacle joint rings, etc.)
+        if pbase in base_glow_hex:
+            hx, en = base_glow_hex[pbase]
+            _set_fab(pt, "armor.biogel.vat")
+            _tag_pbr(pt, emissive=hx, emissive_energy=en)
+
+
+def _port_legacy_5_tiers_for_sex(sex: str) -> List[Dict[str, Any]]:
+    """Compile all 25 legacy Cyber-Lich pieces (`voltaic`, `reliquary`, `alchemical`, `tentacle` + `deployed`)
+    for `sex` directly into v2 1K PBR + `UV2` beveled `clh_{sex}_*.{glb,gshapes.bin}`, preserving prosthetic `hide`s!"""
+    leg_mod = importlib.import_module("garments.cultures.cyber_liches")
+    body_id = "mpfb_male" if sex == "m" else "mpfb_female"
+    ported: List[Dict[str, Any]] = []
+    orig_assemble = leg_mod.assemble_garment
+
+    remap_suffix = {
+        "reliquary_boots":       "reliquary_sabatons",
+        "alchemical_rebreather": "alchem_rebreather",
+        "alchemical_coat":       "alchem_coat",
+        "alchemical_manifold":   "alchem_manifold",
+    }
+
+    def _intercepted_assemble(gid: str, label: str, slot: str, parts: Any, **kw: Any) -> Dict[str, Any]:
+        if gid.startswith(f"clich_{sex}_"):
+            sfx = gid[len(f"clich_{sex}_"):]
+            sfx = remap_suffix.get(sfx, sfx)
+            new_gid = f"clh_{sex}_{sfx}"
+        else:
+            new_gid = "clh_" + gid[6:] if gid.startswith("clich_") else gid
+        flat_p = _flat(parts)
+        _enrich_legacy_lich_parts(flat_p)
+        ent = _clh_compile(
+            gid=new_gid,
+            label=label,
+            slot=slot,
+            parts=flat_p,
+            covers_hair=bool(kw.get("covers_hair", False)),
+            covers_face=bool(kw.get("covers_face", False)),
+            legged=bool(kw.get("legged", False)),
+            open_torso=bool(kw.get("open_torso", False)),
+            allow_floating=bool(kw.get("allow_floating", False)),
+        )
+        ported.append(ent)
+        return ent
+
+    leg_mod.assemble_garment = _intercepted_assemble
+    try:
+        leg_mod._build_voltaic_lich(sex, body_id)
+        leg_mod._build_reliquary_lich(sex, body_id)
+        leg_mod._build_alchemical_lich(sex, body_id)
+        leg_mod._build_tentacle_lich(sex, body_id)
+    finally:
+        leg_mod.assemble_garment = orig_assemble
+
+    assert len(ported) == 25, f"Expected 25 ported Cyber-Lich pieces for sex={sex}, got {len(ported)}"
+    return ported
+
+
+# ===========================================================================================================
+# 4. 5 QUALITY-PASSED NATIVE CYBER-LICH TIERS (`30M + 30F = 60` `clh_*` GARMENTS, `0` HEAD-WEIGHT LEAKS)
+# ===========================================================================================================
+def build_native_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     a_h, b_h, up_h, bk_h, left_h = head_frame()
 
-    # Canonical Ancient/Lich PBR Paints (`armor.ancient.hex_weave`, `armor.biogel.vat`, `ceramic.mask.porcelain`, `metal.gold`, `metal.brass`)
     p_porcelain = P("cln_porcelain_bone", 0.01, fabric="ceramic.mask.porcelain")
     p_porcelain_frost = P("cln_porcelain_frost", 0.01, fabric="ceramic.mask.porcelain")
     p_gold = P("cln_ancient_gold", 0.02, fabric="metal.gold")
@@ -706,12 +970,13 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
     ) -> Tuple[Dict[str, Any], List[Part]]:
         c_main, c_ov_fn = pf.forged_cuirass(
             f"{gid}_cuir", plate_p, trim_paint=trim_p,
-            style="ancient_hex", z_top=core.TOP - 0.010, z_bot=core.WAIST - 0.046, ease=0.023, keel=0.017, plackart=True,
+            style="ancient_hex", z_top=core.TOP - 0.012, z_bot=core.WAIST - 0.046, ease=0.023, keel=0.017, plackart=True,
         )
-        slvs = _cln_sleeves(gid, slv_p)
+        slvs = _clh_sleeves(gid, slv_p)
         _pre_expand_trunk_for_sleeves(c_main, slvs)
         c_pts = [c_main, *_flat(c_ov_fn(c_main))]
-        col = stand_collar(f"{gid}_col", trim_p, high=0.052)
+        col = stand_collar(f"{gid}_col", trim_p, high=0.022)
+        col.role = "band"
         gor = _flat(pf.forged_gorget(f"{gid}_gor", plate_p, trim_p, [c_main], width=0.114, drop=0.084))
         pld = _flat(pf.forged_pauldrons(f"{gid}_pld", plate_p, trim_paint=trim_p, lames=3, haute_piece=True, ease=0.025))
         sash = _proud_crossed_sash(f"{gid}_stole", sash_p, [*c_pts, *gor], width=0.054)
@@ -719,41 +984,41 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
         blt = _proud_belt(f"{gid}_belt", core.WAIST - 0.028, core.WAIST + 0.026, trim_p, [*c_pts, *gor, sash])
         heart = _centerline_disc(f"{gid}_phylactery", core.CHEST + 0.026, 0.026, core_p, [*c_pts, *gor, sash], emissive_hex=em_hex)
         all_pts = [*c_pts, *slvs, col, *gor, *pld, sash, blt, heart]
-        return _cln_compile(gid, label, "torso", all_pts), [c_main, *gor, blt]
+        return _clh_compile(gid, label, "torso", all_pts), [c_main, *gor, blt]
 
     # -------------------------------------------------------------------------------------------------------
-    # NEW TIER 1: `cryo_sarcophagus_warden` (`msh_ancient_pneumatic_harpoon_rifle`)
+    # TIER 6: `cryo_sarcophagus_warden` (`msh_ancient_pneumatic_harpoon_rifle`)
     # -------------------------------------------------------------------------------------------------------
-    bw1 = _spherical_skull_dome(f"cln_{sex}_cryo_helm_b", p_porcelain_frost, f_brow=0.64, f_low=-0.09, ease=0.0182)
-    crn1 = crown_band(f"cln_{sex}_cryo_helm_r", p_titanium, f0=0.61, f1=0.71, ease=0.0208, flare=0.004)
-    vis1 = _porcelain_skull_visor(f"cln_{sex}_cryo_helm", p_porcelain_frost, p_biogel_cryo, "#2ee6f2")
-    items.append(_cln_compile(f"cln_{sex}_cryo_skull_helm", "Frosted Porcelain & Cryo-Optic Sarcophagus Warden Skull-Helm", "head",
+    bw1 = _spherical_skull_dome(f"clh_{sex}_cryo_helm_b", p_porcelain_frost, f_brow=0.64, f_low=-0.09, ease=0.0182)
+    crn1 = crown_band(f"clh_{sex}_cryo_helm_r", p_titanium, f0=0.61, f1=0.71, ease=0.0208, flare=0.004)
+    vis1 = _porcelain_skull_visor(f"clh_{sex}_cryo_helm", p_porcelain_frost, p_biogel_cryo, "#2ee6f2")
+    items.append(_clh_compile(f"clh_{sex}_cryo_skull_helm", "Frosted Porcelain & Cryo-Optic Sarcophagus Warden Skull-Helm", "head",
                               [bw1, crn1, *vis1], covers_hair=True, covers_face=True))
 
     e_t1, h_t1 = _build_lich_cuirass_torso(
-        f"cln_{sex}_cryo_hex_cuirass", "Cobalt Hex-Weave & Cryo-Biogel Sarcophagus Warden Cuirass",
+        f"clh_{sex}_cryo_hex_cuirass", "Cobalt Hex-Weave & Cryo-Biogel Sarcophagus Warden Cuirass",
         p_hex_cobalt, p_titanium, p_biogel_teal, p_hex_cobalt, p_biogel_cryo, "#2ee6f2", "ancients/glyph-band",
     )
     items.append(e_t1)
-    items.append(_cln_compile(f"cln_{sex}_cryo_gauntlets", "Titanium & Cryo-Biogel Prosthetic Warden Gauntlets", "gloves",
-                              pf.forged_plate_gauntlets(f"cln_{sex}_cryo_gauntlets", p_hex_cobalt, p_porcelain_frost, finger_paint=p_titanium)))
-    tr1 = _cln_trousers(f"cln_{sex}_cryo_greave_legs", p_hex_cobalt)
-    tas1 = _flat(pf.forged_tassets(f"cln_{sex}_cryo_tas", p_porcelain_frost, trim_paint=p_titanium, lames=4, ease=0.025))
-    items.append(_cln_compile(f"cln_{sex}_cryo_greave_legs", "Porcelain-Tasseted Ancient Hex-Weave Stasis Trousers", "legs", [*tr1, *tas1], legged=True))
-    items.append(_cln_compile(f"cln_{sex}_cryo_sabatons", "Porcelain & Titanium Stasis Sabaton-Greaves", "feet",
-                              pf.forged_greaves_and_sabatons(f"cln_{sex}_cryo_sabatons", p_porcelain_frost, trim_paint=p_titanium, boot_leather_paint=p_hex_cobalt)))
-    pads1, mnt1 = _dorsal_pad(f"cln_{sex}_cryo_sarcophagus_pack", p_titanium, host_torso=h_t1)
-    cask1, c_c1 = _dorsal_box(f"cln_{sex}_stasis_casket", mnt1, -0.01, 0.0, 0.20, 0.29, 0.10, p_porcelain_frost)
-    vat1L = _tag_pbr(horn(f"cln_{sex}_cryo_vat_L", [mnt1 + np.array([-0.068, 0.055, -0.10]), mnt1 + np.array([-0.068, 0.055, 0.14])], 0.024, 0.024, p_biogel_cryo, n=12, rows=6, rigid_joint="Spine2"), emissive="#2ee6f2", emissive_energy=2.0)
-    vat1R = _tag_pbr(horn(f"cln_{sex}_cryo_vat_R", [mnt1 + np.array([0.068, 0.055, -0.10]), mnt1 + np.array([0.068, 0.055, 0.14])], 0.024, 0.024, p_biogel_cryo, n=12, rows=6, rigid_joint="Spine2"), emissive="#2ee6f2", emissive_energy=2.0)
-    seal1 = rosette(f"cln_{sex}_cryo_valve", c_c1 + np.array([0.0, 0.054, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.026, p_gold, n=12, thick=0.009, rigid_joint="Spine2")
-    items.append(_cln_compile(f"cln_{sex}_cryo_sarcophagus_pack", "Dorsal Porcelain Stasis-Casket & Twin Cryo-Biogel Vats", "back", [*pads1, *_lock_dorsal([cask1, vat1L, vat1R, seal1])]))
+    items.append(_clh_compile(f"clh_{sex}_cryo_gauntlets", "Titanium & Cryo-Biogel Prosthetic Warden Gauntlets", "gloves",
+                              pf.forged_plate_gauntlets(f"clh_{sex}_cryo_gauntlets", p_hex_cobalt, p_porcelain_frost, finger_paint=p_titanium)))
+    tr1 = _clh_trousers(f"clh_{sex}_cryo_greave_legs", p_hex_cobalt)
+    tas1 = _flat(pf.forged_tassets(f"clh_{sex}_cryo_tas", p_porcelain_frost, trim_paint=p_titanium, lames=4, ease=0.025))
+    items.append(_clh_compile(f"clh_{sex}_cryo_greave_legs", "Porcelain-Tasseted Ancient Hex-Weave Stasis Trousers", "legs", [*tr1, *tas1], legged=True))
+    items.append(_clh_compile(f"clh_{sex}_cryo_sabatons", "Porcelain & Titanium Stasis Sabaton-Greaves", "feet",
+                              pf.forged_greaves_and_sabatons(f"clh_{sex}_cryo_sabatons", p_porcelain_frost, trim_paint=p_titanium, boot_leather_paint=p_hex_cobalt)))
+    pads1, mnt1 = _dorsal_pad(f"clh_{sex}_cryo_sarcophagus_pack", p_titanium, host_torso=h_t1)
+    cask1, c_c1 = _dorsal_box(f"clh_{sex}_stasis_casket", mnt1, -0.01, 0.0, 0.20, 0.29, 0.10, p_porcelain_frost)
+    vat1L = _tag_pbr(horn(f"clh_{sex}_cryo_vat_L", [mnt1 + np.array([-0.068, 0.055, -0.10]), mnt1 + np.array([-0.068, 0.055, 0.14])], 0.024, 0.024, p_biogel_cryo, n=12, rows=6, rigid_joint="Spine2"), emissive="#2ee6f2", emissive_energy=2.0)
+    vat1R = _tag_pbr(horn(f"clh_{sex}_cryo_vat_R", [mnt1 + np.array([0.068, 0.055, -0.10]), mnt1 + np.array([0.068, 0.055, 0.14])], 0.024, 0.024, p_biogel_cryo, n=12, rows=6, rigid_joint="Spine2"), emissive="#2ee6f2", emissive_energy=2.0)
+    seal1 = rosette(f"clh_{sex}_cryo_valve", c_c1 + np.array([0.0, 0.054, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.026, p_gold, n=12, thick=0.009, rigid_joint="Spine2")
+    items.append(_clh_compile(f"clh_{sex}_cryo_sarcophagus_pack", "Dorsal Porcelain Stasis-Casket & Twin Cryo-Biogel Vats", "back", [*pads1, *_lock_dorsal([cask1, vat1L, vat1R, seal1])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # NEW TIER 2: `plasma_lance_cenobite` (`msh_yuni_thermal_breach_lance`)
+    # TIER 7: `plasma_lance_cenobite` (`msh_yuni_thermal_breach_lance`)
     # -------------------------------------------------------------------------------------------------------
-    bw2 = _spherical_skull_dome(f"cln_{sex}_cenobite_helm_b", p_porcelain, f_brow=0.64, f_low=-0.09, ease=0.0182)
-    vis2 = _porcelain_skull_visor(f"cln_{sex}_cenobite_helm", p_porcelain, p_biogel_plasma, "#eb2f64")
+    bw2 = _spherical_skull_dome(f"clh_{sex}_cenobite_helm_b", p_porcelain, f_brow=0.64, f_low=-0.09, ease=0.0182)
+    vis2 = _porcelain_skull_visor(f"clh_{sex}_cenobite_helm", p_porcelain, p_biogel_plasma, "#eb2f64")
     c_hd2 = a_h + (b_h - a_h) * 0.54
     v_bw2 = bw2.P.reshape(-1, 3)
     pins2 = []
@@ -763,27 +1028,27 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
         target_p = c_hd2 + u_dir_p * 0.115
         p_surf = v_bw2[int(np.argmin(np.linalg.norm(v_bw2 - target_p[None, :], axis=1)))].copy()
         pins2.append(horn(
-            f"cln_{sex}_ceno_pin_{kp}",
+            f"clh_{sex}_ceno_pin_{kp}",
             [p_surf - u_dir_p * 0.004, p_surf + u_dir_p * 0.032],
             0.005, 0.002, p_brass, n=6, rows=4, rigid_joint="Head",
         ))
-    items.append(_cln_compile(f"cln_{sex}_cenobite_pin_skull", "Pin-Crowned Porcelain & Plasma-Optic Cenobite Death-Mask", "head",
+    items.append(_clh_compile(f"clh_{sex}_cenobite_pin_skull", "Pin-Crowned Porcelain & Plasma-Optic Cenobite Death-Mask", "head",
                               [bw2, *vis2, *pins2], covers_hair=True, covers_face=True))
 
     e_t2, h_t2 = _build_lich_cuirass_torso(
-        f"cln_{sex}_cenobite_cuirass", "Obsidian Hex-Weave & Brass-Glyph Plasma-Cenobite Cuirass",
+        f"clh_{sex}_cenobite_cuirass", "Obsidian Hex-Weave & Brass-Glyph Plasma-Cenobite Cuirass",
         p_hex_obsidian, p_brass, p_biogel_plasma, p_brocade_plum, p_biogel_plasma, "#eb2f64", "ancients/glyph-band-b",
     )
     items.append(e_t2)
-    items.append(_cln_compile(f"cln_{sex}_cenobite_gauntlets", "Brass-Clawed Hex-Weave & Plasma-Conduit Gauntlets", "gloves",
-                              pf.forged_plate_gauntlets(f"cln_{sex}_cenobite_gauntlets", p_hex_obsidian, p_brass, finger_paint=p_porcelain)))
-    tr2 = _cln_trousers(f"cln_{sex}_cenobite_legs", p_hex_obsidian)
-    tas2 = _flat(pf.forged_tassets(f"cln_{sex}_cenobite_tas", p_hex_obsidian, trim_paint=p_brass, lames=4, ease=0.025))
-    items.append(_cln_compile(f"cln_{sex}_cenobite_legs", "Brass-Tasseted Obsidian Hex-Weave Cenobite Greave-Breeches", "legs", [*tr2, *tas2], legged=True))
-    items.append(_cln_compile(f"cln_{sex}_cenobite_sabatons", "Obsidian Hex-Weave & Brass Cenobite Sabatons", "feet",
-                              pf.forged_greaves_and_sabatons(f"cln_{sex}_cenobite_sabatons", p_hex_obsidian, trim_paint=p_brass, boot_leather_paint=p_brocade_plum)))
-    pads2, mnt2 = _dorsal_pad(f"cln_{sex}_cenobite_halo_pack", p_brass, host_torso=h_t2)
-    cap2, _ = _dorsal_box(f"cln_{sex}_plasma_bus", mnt2, -0.015, 0.0, 0.19, 0.25, 0.095, p_hex_obsidian)
+    items.append(_clh_compile(f"clh_{sex}_cenobite_gauntlets", "Brass-Clawed Hex-Weave & Plasma-Conduit Gauntlets", "gloves",
+                              pf.forged_plate_gauntlets(f"clh_{sex}_cenobite_gauntlets", p_hex_obsidian, p_brass, finger_paint=p_porcelain)))
+    tr2 = _clh_trousers(f"clh_{sex}_cenobite_legs", p_hex_obsidian)
+    tas2 = _flat(pf.forged_tassets(f"clh_{sex}_cenobite_tas", p_hex_obsidian, trim_paint=p_brass, lames=4, ease=0.025))
+    items.append(_clh_compile(f"clh_{sex}_cenobite_legs", "Brass-Tasseted Obsidian Hex-Weave Cenobite Greave-Breeches", "legs", [*tr2, *tas2], legged=True))
+    items.append(_clh_compile(f"clh_{sex}_cenobite_sabatons", "Obsidian Hex-Weave & Brass Cenobite Sabatons", "feet",
+                              pf.forged_greaves_and_sabatons(f"clh_{sex}_cenobite_sabatons", p_hex_obsidian, trim_paint=p_brass, boot_leather_paint=p_brocade_plum)))
+    pads2, mnt2 = _dorsal_pad(f"clh_{sex}_cenobite_halo_pack", p_brass, host_torso=h_t2)
+    cap2, _ = _dorsal_box(f"clh_{sex}_plasma_bus", mnt2, -0.015, 0.0, 0.19, 0.25, 0.095, p_hex_obsidian)
     halo_pts = [
         mnt2 + np.array([-0.075, 0.042, 0.04]),
         *[
@@ -792,37 +1057,37 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
         ],
         mnt2 + np.array([0.075, 0.042, 0.04]),
     ]
-    halo2 = horn(f"cln_{sex}_plasma_halo", halo_pts, 0.012, 0.012, p_brass, n=10, rows=14, rigid_joint="Spine2")
-    core2 = _tag_pbr(rosette(f"cln_{sex}_plasma_node", mnt2 + np.array([0.0, 0.056, 0.02]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.032, p_biogel_plasma, n=14, thick=0.012, rigid_joint="Spine2"), emissive="#eb2f64", emissive_energy=2.4)
-    items.append(_cln_compile(f"cln_{sex}_cenobite_halo_pack", "Dorsal Brass Busbar Halo & Plasma-Biogel Capacitor", "back", [*pads2, *_lock_dorsal([cap2, halo2, core2])]))
+    halo2 = horn(f"clh_{sex}_plasma_halo", halo_pts, 0.012, 0.012, p_brass, n=10, rows=14, rigid_joint="Spine2")
+    core2 = _tag_pbr(rosette(f"clh_{sex}_plasma_node", mnt2 + np.array([0.0, 0.056, 0.02]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.032, p_biogel_plasma, n=14, thick=0.012, rigid_joint="Spine2"), emissive="#eb2f64", emissive_energy=2.4)
+    items.append(_clh_compile(f"clh_{sex}_cenobite_halo_pack", "Dorsal Brass Busbar Halo & Plasma-Biogel Capacitor", "back", [*pads2, *_lock_dorsal([cap2, halo2, core2])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # NEW TIER 3: `neural_choir_hierophant` (`msh_lich_voltaic_phylactery_crozier`)
+    # TIER 8: `neural_choir_hierophant` (`msh_lich_voltaic_phylactery_crozier`)
     # -------------------------------------------------------------------------------------------------------
-    bw3 = _spherical_skull_dome(f"cln_{sex}_hierophant_mitre_b", p_gold, f_brow=0.64, f_low=-0.09, ease=0.0184)
-    cr3 = crest(f"cln_{sex}_hierophant_crest", 0.064, p_gold, rows=5, cols=15, a0=-1.0, a1=1.8, thick=0.012, host_part=bw3)
-    vis3 = _porcelain_skull_visor(f"cln_{sex}_hierophant_mitre", p_porcelain, p_biogel_lime, "#38f24a", third_eye=True)
-    items.append(_cln_compile(f"cln_{sex}_hierophant_mitre", "Gilded Neural-Choir Mitre & Tri-Optic Porcelain Skull", "head",
+    bw3 = _spherical_skull_dome(f"clh_{sex}_hierophant_mitre_b", p_gold, f_brow=0.64, f_low=-0.09, ease=0.0184)
+    cr3 = crest(f"clh_{sex}_hierophant_crest", 0.064, p_gold, rows=5, cols=15, a0=-1.0, a1=1.8, thick=0.012, host_part=bw3)
+    vis3 = _porcelain_skull_visor(f"clh_{sex}_hierophant_mitre", p_porcelain, p_biogel_lime, "#38f24a", third_eye=True)
+    items.append(_clh_compile(f"clh_{sex}_hierophant_mitre", "Gilded Neural-Choir Mitre & Tri-Optic Porcelain Skull", "head",
                               [bw3, cr3, *vis3], covers_hair=True, covers_face=True))
 
     e_t3, h_t3 = _build_lich_cuirass_torso(
-        f"cln_{sex}_hierophant_vestment", "Royal-Violet Hex-Weave & Gold Baroque Neural-Choir Vestment",
+        f"clh_{sex}_hierophant_vestment", "Royal-Violet Hex-Weave & Gold Baroque Neural-Choir Vestment",
         p_hex_violet, p_gold, p_brocade_plum, p_brocade_plum, p_biogel_lime, "#38f24a", "ancient/baroque-scroll",
     )
     items.append(e_t3)
-    items.append(_cln_compile(f"cln_{sex}_hierophant_gauntlets", "Gilded Porcelain & Biogel-Synapse Hierophant Gauntlets", "gloves",
-                              pf.forged_plate_gauntlets(f"cln_{sex}_hierophant_gauntlets", p_gold, p_porcelain, finger_paint=p_copper)))
-    tr3 = _cln_trousers(f"cln_{sex}_hierophant_robes", p_brocade_plum)
+    items.append(_clh_compile(f"clh_{sex}_hierophant_gauntlets", "Gilded Porcelain & Biogel-Synapse Hierophant Gauntlets", "gloves",
+                              pf.forged_plate_gauntlets(f"clh_{sex}_hierophant_gauntlets", p_gold, p_porcelain, finger_paint=p_copper)))
+    tr3 = _clh_trousers(f"clh_{sex}_hierophant_robes", p_brocade_plum)
     _tag_pbr(tr3, pattern="ancient/baroque-scroll", pat_albedo_mix=0.65)
-    tas3 = _flat(pf.forged_tassets(f"cln_{sex}_hierophant_tas", p_gold, trim_paint=p_copper, lames=4, ease=0.025))
-    items.append(_cln_compile(f"cln_{sex}_hierophant_robes", "Gold-Tasseted Baroque-Scroll Hierophant Under-Robes", "legs", [*tr3, *tas3], legged=True))
-    items.append(_cln_compile(f"cln_{sex}_hierophant_sabatons", "Gilded Copper-and-Porcelain Hierophant Sabatons", "feet",
-                              pf.forged_greaves_and_sabatons(f"cln_{sex}_hierophant_sabatons", p_gold, trim_paint=p_copper, boot_leather_paint=p_brocade_plum)))
-    pads3, mnt3 = _dorsal_pad(f"cln_{sex}_neural_choir_rack", p_gold, host_torso=h_t3)
-    organ3, _ = _dorsal_box(f"cln_{sex}_choir_plinth", mnt3, -0.02, 0.0, 0.21, 0.24, 0.095, p_copper)
+    tas3 = _flat(pf.forged_tassets(f"clh_{sex}_hierophant_tas", p_gold, trim_paint=p_copper, lames=4, ease=0.025))
+    items.append(_clh_compile(f"clh_{sex}_hierophant_robes", "Gold-Tasseted Baroque-Scroll Hierophant Under-Robes", "legs", [*tr3, *tas3], legged=True))
+    items.append(_clh_compile(f"clh_{sex}_hierophant_sabatons", "Gilded Copper-and-Porcelain Hierophant Sabatons", "feet",
+                              pf.forged_greaves_and_sabatons(f"clh_{sex}_hierophant_sabatons", p_gold, trim_paint=p_copper, boot_leather_paint=p_brocade_plum)))
+    pads3, mnt3 = _dorsal_pad(f"clh_{sex}_neural_choir_rack", p_gold, host_torso=h_t3)
+    organ3, _ = _dorsal_box(f"clh_{sex}_choir_plinth", mnt3, -0.02, 0.0, 0.21, 0.24, 0.095, p_copper)
     pipes3 = [
         _tag_pbr(horn(
-            f"cln_{sex}_synapse_vial_{kv}",
+            f"clh_{sex}_synapse_vial_{kv}",
             [
                 mnt3 + np.array([dx_v, 0.010, 0.04]),
                 mnt3 + np.array([dx_v, 0.046, 0.12]),
@@ -832,41 +1097,41 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
         ), emissive="#38f24a", emissive_energy=2.2)
         for kv, dx_v in enumerate((-0.062, 0.0, 0.062))
     ]
-    items.append(_cln_compile(f"cln_{sex}_neural_choir_rack", "Tri-Phylactery Biogel Neural-Choir Dorsal Organ-Rack", "back", [*pads3, *_lock_dorsal([organ3, *pipes3])]))
+    items.append(_clh_compile(f"clh_{sex}_neural_choir_rack", "Tri-Phylactery Biogel Neural-Choir Dorsal Organ-Rack", "back", [*pads3, *_lock_dorsal([organ3, *pipes3])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # NEW TIER 4: `brass_ossuary_artificer` (`msh_yusar_surgical_bone_saw_whip`)
+    # TIER 9: `brass_ossuary_artificer` (`msh_yusar_surgical_bone_saw_whip`)
     # -------------------------------------------------------------------------------------------------------
-    bw4 = _spherical_skull_dome(f"cln_{sex}_ossuary_dome_b", p_brass, f_brow=0.64, f_low=-0.09, ease=0.0182)
-    bnd4 = crown_band(f"cln_{sex}_ossuary_dome_r", p_porcelain, f0=0.61, f1=0.71, ease=0.0208, flare=0.004)
-    vis4 = _porcelain_skull_visor(f"cln_{sex}_ossuary_dome", p_porcelain, p_biogel_teal, "#38f24a")
-    items.append(_cln_compile(f"cln_{sex}_ossuary_skull_dome", "Hammered Brass & Porcelain Cranial-Artificer Skull-Dome", "head",
+    bw4 = _spherical_skull_dome(f"clh_{sex}_ossuary_dome_b", p_brass, f_brow=0.64, f_low=-0.09, ease=0.0182)
+    bnd4 = crown_band(f"clh_{sex}_ossuary_dome_r", p_porcelain, f0=0.61, f1=0.71, ease=0.0208, flare=0.004)
+    vis4 = _porcelain_skull_visor(f"clh_{sex}_ossuary_dome", p_porcelain, p_biogel_teal, "#38f24a")
+    items.append(_clh_compile(f"clh_{sex}_ossuary_skull_dome", "Hammered Brass & Porcelain Cranial-Artificer Skull-Dome", "head",
                               [bw4, bnd4, *vis4], covers_hair=True, covers_face=True))
 
     e_t4, h_t4 = _build_lich_cuirass_torso(
-        f"cln_{sex}_ossuary_thorax", "Ribbed Brass-Ossuary & Hex-Weave Cranial Artificer Cuirass",
+        f"clh_{sex}_ossuary_thorax", "Ribbed Brass-Ossuary & Hex-Weave Cranial Artificer Cuirass",
         p_brass, p_porcelain, p_hex_obsidian, p_hex_obsidian, p_biogel_teal, "#38f24a", "ancients/glyph-band",
     )
     items.append(e_t4)
-    items.append(_cln_compile(f"cln_{sex}_ossuary_claws", "Articulated Brass & Porcelain Surgical Artificer Gauntlets", "gloves",
-                              pf.forged_plate_gauntlets(f"cln_{sex}_ossuary_claws", p_brass, p_porcelain, finger_paint=p_brass)))
-    tr4 = _cln_trousers(f"cln_{sex}_ossuary_legs", p_hex_obsidian)
-    tas4 = _flat(pf.forged_tassets(f"cln_{sex}_ossuary_tas", p_brass, trim_paint=p_porcelain, lames=4, ease=0.025))
-    items.append(_cln_compile(f"cln_{sex}_ossuary_legs", "Brass-Ossuary Tasseted Hex-Weave Artificer Trousers", "legs", [*tr4, *tas4], legged=True))
-    items.append(_cln_compile(f"cln_{sex}_ossuary_sabatons", "Brass & Porcelain Ossuary Artificer Greave-Sabatons", "feet",
-                              pf.forged_greaves_and_sabatons(f"cln_{sex}_ossuary_sabatons", p_brass, trim_paint=p_porcelain, boot_leather_paint=p_hex_obsidian)))
-    pads4, mnt4 = _dorsal_pad(f"cln_{sex}_ossuary_reliquary", p_brass, host_torso=h_t4)
-    rel4, c_r4 = _dorsal_box(f"cln_{sex}_ossuary_ark", mnt4, -0.01, 0.0, 0.21, 0.27, 0.105, p_brass)
-    arm4L = horn(f"cln_{sex}_servo_L", [mnt4 + np.array([-0.068, 0.008, 0.06]), mnt4 + np.array([-0.135, 0.065, 0.20]), mnt4 + np.array([-0.095, 0.035, 0.28])], 0.014, 0.007, p_titanium, n=8, rows=6, rigid_joint="Spine2")
-    arm4R = horn(f"cln_{sex}_servo_R", [mnt4 + np.array([0.068, 0.008, 0.06]), mnt4 + np.array([0.135, 0.065, 0.20]), mnt4 + np.array([0.095, 0.035, 0.28])], 0.014, 0.007, p_titanium, n=8, rows=6, rigid_joint="Spine2")
-    skull_med4 = rosette(f"cln_{sex}_ossuary_med", c_r4 + np.array([0.0, 0.056, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.030, p_porcelain, n=12, thick=0.010, rigid_joint="Spine2")
-    items.append(_cln_compile(f"cln_{sex}_ossuary_reliquary", "Gilded Brass Ossuary Ark & Twin Surgical Servo-Arms", "back", [*pads4, *_lock_dorsal([rel4, arm4L, arm4R, skull_med4])]))
+    items.append(_clh_compile(f"clh_{sex}_ossuary_claws", "Articulated Brass & Porcelain Surgical Artificer Gauntlets", "gloves",
+                              pf.forged_plate_gauntlets(f"clh_{sex}_ossuary_claws", p_brass, p_porcelain, finger_paint=p_brass)))
+    tr4 = _clh_trousers(f"clh_{sex}_ossuary_legs", p_hex_obsidian)
+    tas4 = _flat(pf.forged_tassets(f"clh_{sex}_ossuary_tas", p_brass, trim_paint=p_porcelain, lames=4, ease=0.025))
+    items.append(_clh_compile(f"clh_{sex}_ossuary_legs", "Brass-Ossuary Tasseted Hex-Weave Artificer Trousers", "legs", [*tr4, *tas4], legged=True))
+    items.append(_clh_compile(f"clh_{sex}_ossuary_sabatons", "Brass & Porcelain Ossuary Artificer Greave-Sabatons", "feet",
+                              pf.forged_greaves_and_sabatons(f"clh_{sex}_ossuary_sabatons", p_brass, trim_paint=p_porcelain, boot_leather_paint=p_hex_obsidian)))
+    pads4, mnt4 = _dorsal_pad(f"clh_{sex}_ossuary_reliquary", p_brass, host_torso=h_t4)
+    rel4, c_r4 = _dorsal_box(f"clh_{sex}_ossuary_ark", mnt4, -0.01, 0.0, 0.21, 0.27, 0.105, p_brass)
+    arm4L = horn(f"clh_{sex}_servo_L", [mnt4 + np.array([-0.068, 0.008, 0.06]), mnt4 + np.array([-0.135, 0.065, 0.20]), mnt4 + np.array([-0.095, 0.035, 0.28])], 0.014, 0.007, p_titanium, n=8, rows=6, rigid_joint="Spine2")
+    arm4R = horn(f"clh_{sex}_servo_R", [mnt4 + np.array([0.068, 0.008, 0.06]), mnt4 + np.array([0.135, 0.065, 0.20]), mnt4 + np.array([0.095, 0.035, 0.28])], 0.014, 0.007, p_titanium, n=8, rows=6, rigid_joint="Spine2")
+    skull_med4 = rosette(f"clh_{sex}_ossuary_med", c_r4 + np.array([0.0, 0.056, 0.0]), BACK_DIR, np.array([1.0, 0.0, 0.0]), 0.030, p_porcelain, n=12, thick=0.010, rigid_joint="Spine2")
+    items.append(_clh_compile(f"clh_{sex}_ossuary_reliquary", "Gilded Brass Ossuary Ark & Twin Surgical Servo-Arms", "back", [*pads4, *_lock_dorsal([rel4, arm4L, arm4R, skull_med4])]))
 
     # -------------------------------------------------------------------------------------------------------
-    # NEW TIER 5: `arch_revenant_overlord` (`relic_ornate_assault_rifle`)
+    # TIER 10: `arch_revenant_overlord` (`relic_ornate_assault_rifle`)
     # -------------------------------------------------------------------------------------------------------
-    bw5 = _spherical_skull_dome(f"cln_{sex}_overlord_crown_b", p_gold, f_brow=0.64, f_low=-0.09, ease=0.0185)
-    vis5 = _porcelain_skull_visor(f"cln_{sex}_overlord_crown", p_porcelain, p_biogel_cryo, "#2ee6f2", third_eye=True)
+    bw5 = _spherical_skull_dome(f"clh_{sex}_overlord_crown_b", p_gold, f_brow=0.64, f_low=-0.09, ease=0.0185)
+    vis5 = _porcelain_skull_visor(f"clh_{sex}_overlord_crown", p_porcelain, p_biogel_cryo, "#2ee6f2", third_eye=True)
     c_hd5 = a_h + (b_h - a_h) * 0.54
     v_bw5 = bw5.P.reshape(-1, 3)
     horns5 = []
@@ -875,7 +1140,7 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
         u_sp /= max(float(np.linalg.norm(u_sp)), 1e-9)
         p_t5 = v_bw5[int(np.argmin(np.linalg.norm(v_bw5 - (c_hd5 + u_sp * 0.115)[None, :], axis=1)))].copy()
         horns5.append(horn(
-            f"cln_{sex}_overlord_spire_{s_tag}",
+            f"clh_{sex}_overlord_spire_{s_tag}",
             [
                 p_t5 - u_sp * 0.005,
                 p_t5 + left_h * (sgn * 0.024) + up_h * 0.048,
@@ -883,31 +1148,32 @@ def build_cyber_liches_for_sex(sex: str) -> List[Dict[str, Any]]:
             ],
             0.015, 0.005, p_gold, n=10, rows=6, rigid_joint="Head",
         ))
-    items.append(_cln_compile(f"cln_{sex}_overlord_crown_skull", "Crowned Sovereign Gold & Porcelain Arch-Revenant Death-Mask", "head",
+    items.append(_clh_compile(f"clh_{sex}_overlord_crown_skull", "Crowned Sovereign Gold & Porcelain Arch-Revenant Death-Mask", "head",
                               [bw5, *vis5, *horns5], covers_hair=True, covers_face=True))
 
     e_t5, _ = _build_lich_cuirass_torso(
-        f"cln_{sex}_overlord_cuirass", "Imperial Gold, Porcelain & Hex-Weave Arch-Revenant Cuirass",
+        f"clh_{sex}_overlord_cuirass", "Imperial Gold, Porcelain & Hex-Weave Arch-Revenant Cuirass",
         p_gold, p_porcelain, p_hex_violet, p_brocade_plum, p_biogel_cryo, "#2ee6f2", "ancient/baroque-scroll",
     )
     items.append(e_t5)
-    items.append(_cln_compile(f"cln_{sex}_overlord_gauntlets", "Imperial Gold & Porcelain Arch-Revenant Claw-Gauntlets", "gloves",
-                              pf.forged_plate_gauntlets(f"cln_{sex}_overlord_gauntlets", p_gold, p_porcelain, finger_paint=p_gold)))
-    tr5 = _cln_trousers(f"cln_{sex}_overlord_legs", p_hex_violet)
+    items.append(_clh_compile(f"clh_{sex}_overlord_gauntlets", "Imperial Gold & Porcelain Arch-Revenant Claw-Gauntlets", "gloves",
+                              pf.forged_plate_gauntlets(f"clh_{sex}_overlord_gauntlets", p_gold, p_porcelain, finger_paint=p_gold)))
+    tr5 = _clh_trousers(f"clh_{sex}_overlord_legs", p_hex_violet)
     _tag_pbr(tr5, pattern="ancient/baroque-scroll", pat_albedo_mix=0.68)
-    tas5 = _flat(pf.forged_tassets(f"cln_{sex}_overlord_tas", p_gold, trim_paint=p_porcelain, lames=4, ease=0.026))
-    items.append(_cln_compile(f"cln_{sex}_overlord_legs", "Gold-and-Porcelain Tasseted Hex-Weave Overlord Greave-Breeches", "legs", [*tr5, *tas5], legged=True))
-    items.append(_cln_compile(f"cln_{sex}_overlord_sabatons", "Sovereign Gold & Porcelain Arch-Revenant Sabatons", "feet",
-                              pf.forged_greaves_and_sabatons(f"cln_{sex}_overlord_sabatons", p_gold, trim_paint=p_porcelain, boot_leather_paint=p_hex_violet)))
-    cp5 = cape(f"cln_{sex}_overlord_mantle_c", core.KNEE - 0.08, p_brocade_plum, span=0.52, ease=0.032, flare=0.090, back_push=0.022)
+    tas5 = _flat(pf.forged_tassets(f"clh_{sex}_overlord_tas", p_gold, trim_paint=p_porcelain, lames=4, ease=0.026))
+    items.append(_clh_compile(f"clh_{sex}_overlord_legs", "Gold-and-Porcelain Tasseted Hex-Weave Overlord Greave-Breeches", "legs", [*tr5, *tas5], legged=True))
+    items.append(_clh_compile(f"clh_{sex}_overlord_sabatons", "Sovereign Gold & Porcelain Arch-Revenant Sabatons", "feet",
+                              pf.forged_greaves_and_sabatons(f"clh_{sex}_overlord_sabatons", p_gold, trim_paint=p_porcelain, boot_leather_paint=p_hex_violet)))
+    cp5 = cape(f"clh_{sex}_overlord_mantle_c", core.KNEE - 0.08, p_brocade_plum, span=0.52, ease=0.032, flare=0.090, back_push=0.022)
     _tag_pbr(cp5, pattern="ancient/baroque-scroll", pat_albedo_mix=0.72)
-    items.append(_cln_compile(f"cln_{sex}_overlord_mantle", "Imperial Baroque-Scroll & Gold Arch-Revenant Sovereign Mantle", "back", [cp5]))
+    items.append(_clh_compile(f"clh_{sex}_overlord_mantle", "Imperial Baroque-Scroll & Gold Arch-Revenant Sovereign Mantle", "back", [cp5]))
 
+    assert len(items) == 30, f"Expected 30 native expansion pieces for sex={sex}, got {len(items)}"
     return items
 
 
 # ===========================================================================================================
-# 4. 10-TIER `peoples.json` OVERLAY (`5` EXISTING `clich_*` + `5` NEW `cln_*`, `sum == 1.000000`)
+# 5. 10-TIER `peoples.json` OVERLAY (`10/10` 100% NATIVE `clh_*`, `Decimal("1.000000")`)
 # ===========================================================================================================
 CYBER_LICHES_TIERS: List[List[Any]] = [
     ["voltaic_lich",            0.14],
@@ -922,7 +1188,12 @@ CYBER_LICHES_TIERS: List[List[Any]] = [
     ["arch_revenant_overlord",  0.06],
 ]
 
-NEW_LICH_LABELS: Dict[str, str] = {
+ALL_LICH_LABELS: Dict[str, str] = {
+    "voltaic_lich":            "Voltaic Arc-Lich (Tesla Capacitor & Violet Brocade Robes)",
+    "reliquary_lich":          "Pharaonic Reliquary-Lich (Obsidian-Gold Twin Pylons & Servo-Claws)",
+    "alchemical_lich":         "Alchemical Rebreather-Lich (Tri-Optic Brass Dome & Alembic Tabard)",
+    "tentacle_lich":           "Spine-Tentacle Cyber-Lich (Full Skeletal Prosthetics & 6 Tentacles)",
+    "tentacle_lich_deployed":  "Spine-Tentacle Cyber-Lich (Extended 6-Tentacle Interface)",
     "cryo_sarcophagus_warden": "Cryo-Sarcophagus Stasis Warden (Porcelain Skull & Biogel Hex-Weave)",
     "plasma_lance_cenobite":   "Plasma-Lance Necro-Cenobite (Hex-Weave Cuirass & Voltaic Halo)",
     "neural_choir_hierophant": "Neural-Choir Phylactery Hierophant (Gold Mitre & Biogel Synapse Robes)",
@@ -931,99 +1202,184 @@ NEW_LICH_LABELS: Dict[str, str] = {
 }
 
 
-def _new_outfits_for_sex(s: str) -> Dict[str, Dict[str, Any]]:
-    return {
+def _all_outfits_for_sex(s: str, base_outfits: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    def _keep_hold(tid: str, fallback: Optional[Dict[str, str]] = None) -> Optional[Dict[str, str]]:
+        cur = (base_outfits.get(tid) or {}).get("hold")
+        return copy.deepcopy(cur) if cur else fallback
+
+    out: Dict[str, Dict[str, Any]] = {
+        "voltaic_lich": {
+            "head":   f"clh_{s}_voltaic_skull",
+            "torso":  f"clh_{s}_voltaic_robe",
+            "back":   f"clh_{s}_voltaic_capacitor",
+            "gloves": f"clh_{s}_voltaic_gauntlets",
+            "legs":   f"clh_{s}_voltaic_greaves",
+            "feet":   f"clh_{s}_voltaic_boots",
+            "beard":  None,
+        },
+        "reliquary_lich": {
+            "head":   f"clh_{s}_reliquary_headdress",
+            "torso":  f"clh_{s}_reliquary_robe",
+            "back":   f"clh_{s}_reliquary_servo_arms",
+            "gloves": f"clh_{s}_reliquary_gauntlets",
+            "legs":   f"clh_{s}_reliquary_trousers",
+            "feet":   f"clh_{s}_reliquary_sabatons",
+            "beard":  None,
+        },
+        "alchemical_lich": {
+            "head":   f"clh_{s}_alchem_rebreather",
+            "torso":  f"clh_{s}_alchem_coat",
+            "back":   f"clh_{s}_alchem_manifold",
+            "gloves": f"clh_{s}_alchemical_gauntlets",
+            "legs":   f"clh_{s}_alchemical_trousers",
+            "feet":   f"clh_{s}_alchemical_boots",
+            "beard":  None,
+        },
+        "tentacle_lich": {
+            "head":   f"clh_{s}_cyber_skull",
+            "torso":  f"clh_{s}_cyber_chassis",
+            "back":   f"clh_{s}_spine_tentacles",
+            "gloves": f"clh_{s}_cyber_arms",
+            "legs":   f"clh_{s}_cyber_legs",
+            "feet":   f"clh_{s}_cyber_feet",
+            "beard":  None,
+        },
+        "tentacle_lich_deployed": {
+            "head":   f"clh_{s}_cyber_skull",
+            "torso":  f"clh_{s}_cyber_chassis",
+            "back":   f"clh_{s}_spine_tentacles_extended",
+            "gloves": f"clh_{s}_cyber_arms",
+            "legs":   f"clh_{s}_cyber_legs",
+            "feet":   f"clh_{s}_cyber_feet",
+            "beard":  None,
+        },
         "cryo_sarcophagus_warden": {
-            "head":   f"cln_{s}_cryo_skull_helm",
-            "torso":  f"cln_{s}_cryo_hex_cuirass",
-            "gloves": f"cln_{s}_cryo_gauntlets",
-            "legs":   f"cln_{s}_cryo_greave_legs",
-            "feet":   f"cln_{s}_cryo_sabatons",
-            "back":   f"cln_{s}_cryo_sarcophagus_pack",
+            "head":   f"clh_{s}_cryo_skull_helm",
+            "torso":  f"clh_{s}_cryo_hex_cuirass",
+            "gloves": f"clh_{s}_cryo_gauntlets",
+            "legs":   f"clh_{s}_cryo_greave_legs",
+            "feet":   f"clh_{s}_cryo_sabatons",
+            "back":   f"clh_{s}_cryo_sarcophagus_pack",
             "beard":  None,
             "hold":   {"R": "msh_ancient_pneumatic_harpoon_rifle"},
         },
         "plasma_lance_cenobite": {
-            "head":   f"cln_{s}_cenobite_pin_skull",
-            "torso":  f"cln_{s}_cenobite_cuirass",
-            "gloves": f"cln_{s}_cenobite_gauntlets",
-            "legs":   f"cln_{s}_cenobite_legs",
-            "feet":   f"cln_{s}_cenobite_sabatons",
-            "back":   f"cln_{s}_cenobite_halo_pack",
+            "head":   f"clh_{s}_cenobite_pin_skull",
+            "torso":  f"clh_{s}_cenobite_cuirass",
+            "gloves": f"clh_{s}_cenobite_gauntlets",
+            "legs":   f"clh_{s}_cenobite_legs",
+            "feet":   f"clh_{s}_cenobite_sabatons",
+            "back":   f"clh_{s}_cenobite_halo_pack",
             "beard":  None,
             "hold":   {"R": "msh_yuni_thermal_breach_lance"},
         },
         "neural_choir_hierophant": {
-            "head":   f"cln_{s}_hierophant_mitre",
-            "torso":  f"cln_{s}_hierophant_vestment",
-            "gloves": f"cln_{s}_hierophant_gauntlets",
-            "legs":   f"cln_{s}_hierophant_robes",
-            "feet":   f"cln_{s}_hierophant_sabatons",
-            "back":   f"cln_{s}_neural_choir_rack",
+            "head":   f"clh_{s}_hierophant_mitre",
+            "torso":  f"clh_{s}_hierophant_vestment",
+            "gloves": f"clh_{s}_hierophant_gauntlets",
+            "legs":   f"clh_{s}_hierophant_robes",
+            "feet":   f"clh_{s}_hierophant_sabatons",
+            "back":   f"clh_{s}_neural_choir_rack",
             "beard":  None,
             "hold":   {"R": "msh_lich_voltaic_phylactery_crozier"},
         },
         "brass_ossuary_artificer": {
-            "head":   f"cln_{s}_ossuary_skull_dome",
-            "torso":  f"cln_{s}_ossuary_thorax",
-            "gloves": f"cln_{s}_ossuary_claws",
-            "legs":   f"cln_{s}_ossuary_legs",
-            "feet":   f"cln_{s}_ossuary_sabatons",
-            "back":   f"cln_{s}_ossuary_reliquary",
+            "head":   f"clh_{s}_ossuary_skull_dome",
+            "torso":  f"clh_{s}_ossuary_thorax",
+            "gloves": f"clh_{s}_ossuary_claws",
+            "legs":   f"clh_{s}_ossuary_legs",
+            "feet":   f"clh_{s}_ossuary_sabatons",
+            "back":   f"clh_{s}_ossuary_reliquary",
             "beard":  None,
             "hold":   {"R": "msh_yusar_surgical_bone_saw_whip"},
         },
         "arch_revenant_overlord": {
-            "head":   f"cln_{s}_overlord_crown_skull",
-            "torso":  f"cln_{s}_overlord_cuirass",
-            "gloves": f"cln_{s}_overlord_gauntlets",
-            "legs":   f"cln_{s}_overlord_legs",
-            "feet":   f"cln_{s}_overlord_sabatons",
-            "back":   f"cln_{s}_overlord_mantle",
+            "head":   f"clh_{s}_overlord_crown_skull",
+            "torso":  f"clh_{s}_overlord_cuirass",
+            "gloves": f"clh_{s}_overlord_gauntlets",
+            "legs":   f"clh_{s}_overlord_legs",
+            "feet":   f"clh_{s}_overlord_sabatons",
+            "back":   f"clh_{s}_overlord_mantle",
             "beard":  None,
             "hold":   {"R": "relic_ornate_assault_rifle"},
         },
     }
+    for tid_leg, fb in (
+        ("voltaic_lich", {"R": "msh_ancient_pneumatic_harpoon_rifle"}),
+        ("reliquary_lich", {"R": "msh_lich_voltaic_phylactery_crozier"}),
+        ("alchemical_lich", None),
+        ("tentacle_lich", None),
+        ("tentacle_lich_deployed", None),
+    ):
+        hld = _keep_hold(tid_leg, fb)
+        if hld:
+            out[tid_leg]["hold"] = hld
+    return out
 
 
 def _build_people_entry() -> Dict[str, Any]:
     peoples_raw = json.loads((GODOT_CHAR_DIR / "peoples.json").read_text(encoding="utf-8"))["peoples"]
     base_entry = copy.deepcopy(next(p for p in peoples_raw if p["id"] == CULTURE_ID))
+    base_m = base_entry.get("outfits", {}).get("male", {})
+    base_f = base_entry.get("outfits", {}).get("female", {})
     base_entry["godot_native"] = True
     base_entry["note"] = (
-        "Necro-cybernetic arch-technomancers and skeletal prosthetic liches across 10 symmetric M+F tiers: "
-        "preserving the 5 core Cyber-Lich archetypes (`clich_*`) alongside 5 Godot-native v2 1K PBR necro-cybernetic "
-        "orders (`cln_*`: Cryo-Sarcophagus Wardens, Plasma-Lance Cenobites, Neural-Choir Hierophants, Brass-Ossuary "
-        "Artificers, and Arch-Revenant Overlords)."
+        "100% Godot-native v2 (`clh_*`, 10 symmetric M+F tiers = 110 pieces): Necro-cybernetic arch-technomancers "
+        "and skeletal prosthetic liches uniting all 5 core Cyber-Lich archetypes (`voltaic_lich`, `reliquary_lich`, "
+        "`alchemical_lich`, `tentacle_lich`, `tentacle_lich_deployed`) with 5 sovereign necro-cybernetic orders "
+        "(`cryo_sarcophagus_warden`, `plasma_lance_cenobite`, `neural_choir_hierophant`, `brass_ossuary_artificer`, "
+        "`arch_revenant_overlord`) in 1K PBR + `UV2` beveled regalia."
     )
     base_entry["tiers"] = CYBER_LICHES_TIERS
-    base_entry["tier_labels"].update(NEW_LICH_LABELS)
-    base_entry["outfits"]["male"].update(_new_outfits_for_sex("m"))
-    base_entry["outfits"]["female"].update(_new_outfits_for_sex("f"))
+    base_entry["tier_labels"] = ALL_LICH_LABELS
+    base_entry["outfits"] = {
+        "male":   _all_outfits_for_sex("m", base_m),
+        "female": _all_outfits_for_sex("f", base_f),
+    }
     return base_entry
+
+
+def _verify_compiled_items(items: Sequence[Dict[str, Any]]) -> None:
+    for it in items:
+        assert it["id"].startswith("clh_"), f"Non-clh ID: {it['id']}"
+        gp = GODOT_CHAR_DIR / it["glb"]
+        assert gp.exists(), f"Missing GLB: {gp}"
+        j, b = glbio.read_glb(gp.read_bytes())
+        pr = j["meshes"][0]["primitives"][0]
+        at = pr["attributes"]
+        assert "TEXCOORD_1" in at, f"{it['id']} missing UV2 TEXCOORD_1!"
+        if it["slot"] != "head" and j.get("skins"):
+            jnames = [j["nodes"][k].get("name", "").split(":")[-1] for k in j["skins"][0]["joints"]]
+            bad_j = [idx for idx, nm in enumerate(jnames) if nm == "Head" or nm.startswith("Head") or nm.startswith("face_")]
+            if bad_j:
+                JJ = glbio.accessor(j, b, at["JOINTS_0"])
+                WW = glbio.accessor(j, b, at["WEIGHTS_0"])
+                leaks = int((np.isin(JJ, bad_j) & (WW > 0)).any(axis=1).sum())
+                assert leaks == 0, f"{it['id']} ({it['slot']}) has {leaks} Head/face_* leaked vertices!"
 
 
 def main() -> None:
     t0 = time.perf_counter()
-    with cln_motif_scope():
-        print("[cyber_liches_native] Compiling 30 mpfb_male Cyber-Lich garments (5 new tiers x 6 slots)...")
+    with clh_motif_scope():
+        print("[cyber_liches_native] Compiling 55 mpfb_male Cyber-Lich garments (10 tiers, clh_m_*)...")
         set_body("mpfb_male")
-        male_items = build_cyber_liches_for_sex("m")
+        male_items = _port_legacy_5_tiers_for_sex("m") + build_native_cyber_liches_for_sex("m")
 
-        print("[cyber_liches_native] Compiling 30 mpfb_female Cyber-Lich garments (5 new tiers x 6 slots)...")
+        print("[cyber_liches_native] Compiling 55 mpfb_female Cyber-Lich garments (10 tiers, clh_f_*)...")
         set_body("mpfb_female")
-        female_items = build_cyber_liches_for_sex("f")
+        female_items = _port_legacy_5_tiers_for_sex("f") + build_native_cyber_liches_for_sex("f")
 
     people_entry = _build_people_entry()
-    tier_sum = round(sum(float(w) for _, w in people_entry["tiers"]), 6)
-    assert abs(tier_sum - 1.0) < 1e-6, f"Tier shares sum to {tier_sum} != 1.0!"
+    dec_sum = sum(Decimal(str(w)) for _, w in people_entry["tiers"])
+    assert dec_sum == Decimal("1.000000") or dec_sum == Decimal("1.00"), f"Tier shares sum to {dec_sum} != 1.0!"
     assert len(people_entry["tiers"]) == 10, f"Expected 10 tiers, got {len(people_entry['tiers'])}!"
-    assert len(male_items) == 30 and len(female_items) == 30, f"Expected 30M+30F, got {len(male_items)}M+{len(female_items)}F!"
+    assert len(male_items) == 55 and len(female_items) == 55, f"Expected 55M+55F, got {len(male_items)}M+{len(female_items)}F!"
 
-    core_m = {it["id"]: it["slot"] for it in json.loads((GODOT_CHAR_DIR / "mpfb_male" / "kit.json").read_text(encoding="utf-8"))["items"]}
-    core_f = {it["id"]: it["slot"] for it in json.loads((GODOT_CHAR_DIR / "mpfb_female" / "kit.json").read_text(encoding="utf-8"))["items"]}
-    m_ids = {**core_m, **{it["id"]: it["slot"] for it in male_items}}
-    f_ids = {**core_f, **{it["id"]: it["slot"] for it in female_items}}
+    _verify_compiled_items(male_items)
+    _verify_compiled_items(female_items)
+
+    m_ids = {it["id"]: it["slot"] for it in male_items}
+    f_ids = {it["id"]: it["slot"] for it in female_items}
     props_db = {p["id"] for p in json.loads((GODOT_CHAR_DIR / "props.json").read_text(encoding="utf-8"))["props"]}
 
     for sex_key, id_map in (("male", m_ids), ("female", f_ids)):
@@ -1032,6 +1388,7 @@ def main() -> None:
             for sl in ("head", "torso", "gloves", "legs", "feet", "back"):
                 gid = outf.get(sl)
                 assert gid in id_map and id_map[gid] == sl, f"Missing/mismatched {sex_key}.{tid}.{sl}: {gid}"
+                assert gid.startswith("clh_"), f"Non-clh outfit piece {gid} in {sex_key}.{tid}.{sl}"
             for hk in ("R", "L"):
                 if hk in outf.get("hold", {}):
                     assert outf["hold"][hk] in props_db, f"Missing prop {outf['hold'][hk]} in {sex_key}.{tid}"

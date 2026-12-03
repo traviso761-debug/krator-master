@@ -5034,6 +5034,260 @@
     ],
     "ease": 0.35
    }
+  },
+  {
+   "key": "eternian_closed_eye_reverence_bow",
+   "derive": {
+    "trade": "eternian_closed_eye_reverence_bow",
+    "from": "idle"
+   },
+   "label": "Eternian closed-eye court reverence bow",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "eternian_proxy_behind_screen_edict",
+   "derive": {
+    "trade": "eternian_proxy_behind_screen_edict",
+    "from": "idle"
+   },
+   "label": "Withdrawn Proxy screen edict decree",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "L": [
+     "scroll"
+    ]
+   }
+  },
+  {
+   "key": "eternian_calling_visor_commune",
+   "derive": {
+    "trade": "eternian_calling_visor_commune",
+    "from": "idle"
+   },
+   "label": "Eternian Calling-Visor neural commune",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "eternian_brush_register_scroll",
+   "derive": {
+    "trade": "eternian_brush_register_scroll",
+    "from": "idle"
+   },
+   "label": "Censorate clerk brush 72-sign register scroll",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "soundgrid_stylus"
+    ],
+    "L": [
+     "scroll"
+    ]
+   }
+  },
+  {
+   "key": "eternian_load_pneumatic_capsule",
+   "derive": {
+    "trade": "eternian_load_pneumatic_capsule",
+    "from": "idle"
+   },
+   "label": "Load dispatch capsule into pneumatic tube",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "eternian_tea_ceremony_sip",
+   "derive": {
+    "trade": "eternian_tea_ceremony_sip",
+    "from": "idle"
+   },
+   "label": "Eternian celadon tea & champagne ceremony sip",
+   "group": "life",
+   "loop": true,
+   "hold": {
+    "R": [
+     "etn_celadon_tea_cup",
+     "etn_tone_champagne_flute",
+     "hayrant_buckwheat_beer_kaen_mug",
+     "celadon_tea_bowl",
+     "cup"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "sip",
+    "point": [
+     0.0,
+     0.065,
+     0.02
+    ],
+    "when": [
+     [
+      1.35,
+      2.85
+     ]
+    ],
+    "ease": 0.35
+   }
+  },
+  {
+   "key": "lux_turn_celadon_wheel",
+   "derive": {
+    "trade": "lux_turn_celadon_wheel",
+    "from": "sit"
+   },
+   "label": "Lux kiln-master kick & throw celadon wheel",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "farside_gaff_lung_octopus",
+   "derive": {
+    "trade": "farside_gaff_lung_octopus",
+    "from": "idle"
+   },
+   "label": "Farside strand-hunter gaff lung-octopus",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_hueru_toggle_harpoon",
+     "liz_barbed_bronze_harpoon",
+     "spear"
+    ]
+   },
+   "two_hands": [
+    "msh_hueru_toggle_harpoon",
+    "liz_barbed_bronze_harpoon",
+    "spear"
+   ]
+  },
+  {
+   "key": "hayrant_inau_shaving_prayer",
+   "derive": {
+    "trade": "hayrant_inau_shaving_prayer",
+    "from": "idle"
+   },
+   "label": "Hayrant Utari shave willow inau & kamuy prayer",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_hayrant_makiri_sword",
+     "dagger"
+    ]
+   }
+  },
+  {
+   "key": "hayrant_repeating_crossbow_burst",
+   "derive": {
+    "trade": "hayrant_repeating_crossbow_burst",
+    "from": "combat_idle"
+   },
+   "label": "Hayrant warden repeating-crossbow 3-bolt burst",
+   "group": "ranged",
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_hist_longsong_repeating_crossbow",
+     "crossbow"
+    ]
+   },
+   "two_hands": [
+    "msh_hist_longsong_repeating_crossbow",
+    "crossbow"
+   ]
+  },
+  {
+   "key": "battered_chisel_door_lintel",
+   "derive": {
+    "trade": "battered_chisel_door_lintel",
+    "from": "idle"
+   },
+   "label": "Battered Isle carve open-eye doorway lintel",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "hammer"
+    ]
+   },
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "battered_pull_tsunami_hoist_lever",
+   "derive": {
+    "trade": "battered_pull_tsunami_hoist_lever",
+    "from": "idle"
+   },
+   "label": "Battered Isle haul cliff tsunami boat-hoist lever",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "valley_ghoul_shambling_lunge",
+   "derive": {
+    "trade": "valley_ghoul_shambling_lunge",
+    "from": "combat_idle"
+   },
+   "label": "Valley mutant ghoul shambling claw lunge",
+   "group": "melee",
+   "loop": false
+  },
+  {
+   "key": "cyberlich_float_manifold_cast",
+   "derive": {
+    "trade": "cyberlich_float_manifold_cast",
+    "from": "combat_idle"
+   },
+   "label": "Cyber-Lich levitating 4D manifold cast",
+   "group": "melee",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_lich_voltaic_phylactery_crozier"
+    ]
+   }
+  },
+  {
+   "key": "yusar_surgical_arm_calibration",
+   "derive": {
+    "trade": "yusar_surgical_arm_calibration",
+    "from": "idle"
+   },
+   "label": "Yusar Carcosa prosthetic surgical arm calibration",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_yusar_surgical_bone_saw_whip",
+     "dagger"
+    ]
+   }
+  },
+  {
+   "key": "farport_visitor_click_salute",
+   "derive": {
+    "trade": "farport_visitor_click_salute",
+    "from": "idle"
+   },
+   "label": "Farport pelagic trader click-salute",
+   "group": "social",
+   "loop": true
   }
  ],
  "faces": {

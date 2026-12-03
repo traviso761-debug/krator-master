@@ -107,7 +107,18 @@
     swa_cauldron_guard: ['barracks', 'armoury', 'guard', 'hall', 'court'],
     swa_torus_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'workshop'],
     swa_torus_orchard_press: ['workshop', 'kitchen', 'tavern', 'store', 'study'],
-    swa_torus_seed_vault: ['store', 'study', 'magazine', 'workshop', 'shrine']
+    swa_torus_seed_vault: ['store', 'study', 'magazine', 'workshop', 'shrine'],
+    et_withdrawn_cell: ['sanctuary', 'shrine', 'hall', 'antechamber', 'office'],
+    et_exam_cell: ['school', 'study', 'cell', 'office'],
+    et_farside_works: ['workshop', 'store', 'yard'],
+    bp_exile_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
+    bp_counting_court: ['hall', 'office', 'study', 'court', 'antechamber'],
+    bp_free_press: ['workshop', 'office', 'study', 'hall'],
+    hy_yaodong_home: ['cottage', 'bedroom', 'living', 'hall', 'kitchen', 'storage'],
+    hy_clan_hall: ['hall', 'parlour', 'office', 'sanctuary', 'shrine', 'tavern'],
+    yw_cyber_clinic: ['clinic', 'lab', 'workshop', 'sanctuary', 'bath'],
+    yw_hub_sanctum: ['sanctuary', 'shrine', 'office', 'hall', 'vault'],
+    yw_spoke_bunk: ['cottage', 'bedroom', 'clinic', 'vault', 'living', 'kitchen', 'storage']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -380,7 +391,52 @@
     swa_torus_seed_vault: { require: [{ need: 'seed vault ark', types: ['storage'], roles: ['chest'], n: 1 },
                                       { need: 'grafting table', types: ['workstation'], n: 1 }],
                             optional: [{ types: ['storage', 'shelf', 'vessel', 'stack'], max: 3 }, { types: ['stove', 'shrine'], max: 1 }, { types: SEATS, max: 1 }, SURFACE],
-                            extra: 4.5 }
+                            extra: 4.5 },
+    /* Eternal State, Battered Isle, Hayrant & Yusar/Wheel (sets/eternian.js, sets/hayrant.js, sets/yusar-wheel.js) */
+    et_withdrawn_cell: { require: [{ need: 'proxy screen or talking-head niche', types: ['screen', 'shrine'], n: 1 },
+                                   { need: 'censorate chair or bench', types: SEATS, n: 1 }],
+                         optional: [{ types: ['shrine', 'altar', 'monument', 'storage'], max: 3 }, { types: ['lamp', 'brazier', 'desk'], max: 2 }, SURFACE],
+                         extra: 6.0 },
+    et_exam_cell:      { require: [{ need: 'examination desk', types: ['desk'], n: 1 }],
+                         optional: [{ types: SEATS, max: 1 }, { types: ['lamp', 'vessel', 'storage'], max: 1 }, SURFACE],
+                         extra: 5.0 },
+    et_farside_works:  { require: [{ need: 'coral-lime trough or kelp/pot works', types: ['workstation', 'stack', 'rack'], n: 1 }],
+                         optional: [{ types: ['stack', 'rack', 'storage', 'vessel'], max: 3 }, { types: SEATS, max: 1 }, SURFACE],
+                         extra: 5.0 },
+    bp_exile_cottage:  { require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'bare-lintel hearth', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['workstation', 'table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['shrine', 'lamp'], max: 2 }, SURFACE],
+                         extra: 4.8 },
+    bp_counting_court: { require: [{ need: 'Nine-Hull chart table or tally desk', types: ['table', 'desk'], n: 1 },
+                                   { need: 'open-eye figurehead or lye basin', types: ['shrine', 'workstation'], n: 1 },
+                                   { need: 'seats', types: SEATS, n: 2 }],
+                         optional: [{ types: ['storage', 'shelf', 'rack'], max: 2 }, { types: ['lamp', 'brazier'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    bp_free_press:     { require: [{ need: 'contraband Latin block press', types: ['workstation'], n: 1 },
+                                   { need: 'broadsheet table or storage', types: ['table', 'desk', 'storage'], n: 1 }],
+                         optional: [{ types: ['workstation', 'rack', 'storage'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                         extra: 5.0 },
+    hy_yaodong_home:   { require: [{ need: 'kang or cruck bed', types: ['bed'], n: 1 }, { need: 'irori hearth', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'formline chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'kaen jar or grain store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['table'], max: 1 }, { types: SEATS, max: 2 }, { types: ['shrine', 'loom', 'rack'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                         extra: 4.8 },
+    hy_clan_hall:      { require: [{ need: 'larch feast table or irori hearth', types: ['table', 'stove'], n: 1 },
+                                   { need: 'elder dais or yak-pelt mats', types: SEATS, n: 2 },
+                                   { need: 'Sutar-Pira totem or seismic chimes', types: ['shrine'], n: 1 }],
+                         optional: [{ types: ['table', 'stove'], max: 2 }, { types: SEATS, max: 4 }, { types: ['storage', 'vessel', 'rack'], max: 2 }, { types: ['lamp', 'brazier'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    yw_cyber_clinic:   { require: [{ need: 'cyber-surgical chair or biogel vat', types: ['workstation'], n: 2 },
+                                   { need: 'porcelain chassis rack or lead baffle', types: ['rack', 'screen'], n: 1 }],
+                         optional: [{ types: ['bed', 'storage', 'desk'], max: 2 }, { types: SEATS, max: 1 }, { types: ['board', 'lamp'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    yw_hub_sanctum:    { require: [{ need: 'phylactery plinth or Faraday shrine', types: ['altar', 'shrine'], n: 1 },
+                                   { need: 'neural busbar console', types: ['desk'], n: 1 }],
+                         optional: [{ types: ['rack', 'screen', 'storage', 'board'], max: 3 }, { types: ['bed', 'workstation'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
+                         extra: 6.0 },
+    yw_spoke_bunk:     { require: [{ need: 'cryo sarcophagus or bunk', types: ['bed'], n: 1 }, { need: 'heater or brazier', types: ['stove', 'brazier'], n: 1 },
+                                   { need: 'locker or cage', types: ['storage'], roles: ITEM, n: 1 }, { need: 'ration store', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
+                         optional: [{ types: ['rack', 'screen', 'desk', 'workstation'], max: 2 }, { types: SEATS, max: 2 }, { types: ['board', 'lamp'], max: 2 }, SURFACE],
+                         extra: 5.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -396,7 +452,11 @@
     cy_catal_cell: 1.5, cy_megaron: 2.0, tb_ayvan: 1.8, pm_maloca: 2.0, kor_tepui_cottage: 1.4, sh_assay: 1.7,
     an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1,
     voth_throne_hall: 2.4, voth_judgment_hall: 2.0, voth_hammam: 1.7, voth_oubliette: 1.2, voth_crypt: 1.6, voth_kitchen: 1.5, voth_blitrit_dyeworks: 1.7,
-    swa_drum_bunkhouse: 1.5, swa_cauldron_guard: 1.6, swa_torus_cottage: 1.5, swa_torus_orchard_press: 1.7, swa_torus_seed_vault: 1.5 };
+    swa_drum_bunkhouse: 1.5, swa_cauldron_guard: 1.6, swa_torus_cottage: 1.5, swa_torus_orchard_press: 1.7, swa_torus_seed_vault: 1.5,
+    et_withdrawn_cell: 1.8, et_exam_cell: 0.9, et_farside_works: 1.5,
+    bp_exile_cottage: 1.5, bp_counting_court: 1.9, bp_free_press: 1.6,
+    hy_yaodong_home: 1.5, hy_clan_hall: 2.0,
+    yw_cyber_clinic: 1.8, yw_hub_sanctum: 2.1, yw_spoke_bunk: 1.6 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -475,6 +535,10 @@
     'dzagh-vardzi': ['rustic', 'guari', 'dalab', 'generic'],
     'kulanewa': ['republican', 'xanadu', 'iziz', 'generic'],
     'vinvolk': ['voth', 'post-apoc', 'scrap', 'generic'],
-    'rinkvolk': ['post-apoc', 'rustic', 'voth', 'generic']
+    'rinkvolk': ['post-apoc', 'rustic', 'voth', 'generic'],
+    'eternian': ['generic'],
+    'battered_isle': ['eternian', 'post-apoc', 'generic', 'scrap'],
+    'hayrant': ['eternian', 'rustic', 'generic'],
+    'yusar': ['ancient', 'ancients-salvage', 'post-apoc', 'scrap', 'generic']
   };
 })(KratorInteriors);

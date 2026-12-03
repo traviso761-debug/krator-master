@@ -333,6 +333,50 @@
      "prop": {
       "L": "vth_tamale_maize_wrap"
      }
+    },
+    "eternian": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "etn_steamed_rice_bun",
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "farside_dried_wineweed_kelp_roll",
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "hayrant_millet_garlic_skewer",
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "farside_dried_wineweed_kelp_roll",
+      "R": "etn_tone_champagne_flute"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "ual_consume"
+     ],
+     "prop": {
+      "L": "etn_steamed_rice_bun"
+     }
     }
    }
   },
@@ -477,6 +521,38 @@
      "prop": {
       "R": "arc_torus_cider_flask"
      }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
+     }
     }
    }
   },
@@ -564,6 +640,46 @@
      ],
      "prop": {
       "R": "arc_torus_cider_flask"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "eternian": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "battered_isle": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_celadon_tea_cup"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "hayrant": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "hayrant_buckwheat_beer_kaen_mug"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "yusar": {
+     "clips": [
+      "eternian_tea_ceremony_sip"
+     ],
+     "prop": {
+      "R": "etn_tone_champagne_flute"
      },
      "enter": null,
      "exit": null
@@ -804,7 +920,21 @@
     "pick_up",
     "ual_carry",
     "pick_up_side"
-   ]
+   ],
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_load_pneumatic_capsule",
+      "ual_carry"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_pull_tsunami_hoist_lever",
+      "ual_carry"
+     ]
+    }
+   }
   },
   "UNLOAD": {
    "alias": "LOAD"
@@ -1117,7 +1247,36 @@
      "prop": null
     }
    },
-   "gap": "most crafts beyond the anvil: pottery, carpentry (saw, plane), tanning (scraping), butchery (cleaver)"
+   "gap": "most crafts beyond the anvil: pottery, carpentry (saw, plane), tanning (scraping), butchery (cleaver)",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "lux_turn_celadon_wheel",
+      "eternian_brush_register_scroll"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "hammer"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    }
+   }
   },
   "SMITH": {
    "alias": "CRAFT"
@@ -1251,6 +1410,21 @@
    ],
    "prop": {
     "R": "hammer"
+   },
+   "by_people": {
+    "battered_isle": {
+     "clips": [
+      "battered_chisel_door_lintel"
+     ],
+     "prop": {
+      "R": "hammer"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    }
    }
   },
   "MAINTAIN": {
@@ -1353,6 +1527,16 @@
      "clips": [
       "drum_sky_gate_hoist_pull"
      ]
+    },
+    "eternian": {
+     "clips": [
+      "eternian_load_pneumatic_capsule"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "battered_pull_tsunami_hoist_lever"
+     ]
     }
    }
   },
@@ -1429,6 +1613,31 @@
      "prop": {
       "L": "guari_khipu"
      }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_brush_register_scroll"
+     ],
+     "prop": {
+      "R": "soundgrid_stylus",
+      "L": "scroll"
+     }
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
     }
    }
   },
@@ -1447,7 +1656,22 @@
    "clips": [
     "ual_repair"
    ],
-   "gap": "tending a patient at a sickbed; grinding herbs"
+   "gap": "tending a patient at a sickbed; grinding herbs",
+   "by_people": {
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ],
+     "prop": {
+      "R": "msh_yusar_surgical_bone_saw_whip"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_calling_visor_commune"
+     ]
+    }
+   }
   },
   "WORSHIP": {
    "clips": [
@@ -1508,6 +1732,41 @@
      "prop": {
       "R": "vth_spiced_xocolatl_gourd"
      }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow",
+      "eternian_calling_visor_commune"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
     }
    }
   },
@@ -1552,6 +1811,44 @@
      "prop": {
       "R": "msh_voth_obsidian_moonblade"
      }
+    },
+    "eternian": {
+     "clips": [
+      "eternian_proxy_behind_screen_edict",
+      "eternian_calling_visor_commune"
+     ],
+     "prop": {
+      "L": "scroll"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
     }
    }
   },
@@ -1565,7 +1862,38 @@
     "idle_13"
    ],
    "enter": "bow_formal",
-   "gap": "laying an offering"
+   "gap": "laying an offering",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer"
+     ],
+     "prop": {
+      "R": "msh_hayrant_makiri_sword"
+     }
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    }
+   }
   },
   "MOURN": {
    "clips": [
@@ -1669,6 +1997,67 @@
      "prop": {
       "R": "msh_voth_drum_rail_sword",
       "L": "msh_voth_drum_barrel_shield"
+     }
+    },
+    "eternian": {
+     "clips": [
+      "ual_sword_idle"
+     ],
+     "prop": {
+      "R": "msh_lizardman_jian_sword",
+      "L": "msh_eternian_crest_tate"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "walk_shoot"
+     ],
+     "prop": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_sword_idle"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": {
+      "R": "msh_hayrant_insulator_staff"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "combat_idle"
+     ]
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "combat_idle"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
      }
     }
    }
@@ -1860,6 +2249,67 @@
       "R": "msh_arena_retiarius_trident",
       "L": "net"
      }
+    },
+    "eternian": {
+     "clips": [
+      "ual_sword_a",
+      "ual_sword_b"
+     ],
+     "prop": {
+      "R": "msh_eternian_naginata"
+     }
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_repeating_crossbow_burst"
+     ],
+     "prop": {
+      "R": "msh_hist_longsong_repeating_crossbow"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "ual_sword_a",
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_mariner_boarding_cutlass"
+     }
+    },
+    "yusar": {
+     "clips": [
+      "ual_sword_combo",
+      "punch_combo_1"
+     ],
+     "prop": {
+      "R": "msh_hayrant_insulator_staff"
+     }
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge"
+     ]
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     }
     }
    }
   },
@@ -1876,7 +2326,39 @@
    ],
    "enter": "sit_down",
    "exit": "stand_up",
-   "gap": "a throne pose (proclaiming standing: orate serves)"
+   "gap": "a throne pose (proclaiming standing: orate serves)",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_proxy_behind_screen_edict"
+     ],
+     "prop": {
+      "L": "scroll"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     },
+     "enter": null,
+     "exit": null
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ],
+     "prop": {
+      "R": "msh_lich_voltaic_phylactery_crozier"
+     },
+     "enter": null,
+     "exit": null
+    }
+   }
   },
   "GOVERN": {
    "alias": "RULE"
@@ -2025,7 +2507,25 @@
     "fish_rod",
     "cast_net"
    ],
-   "about": "fishing from the bank"
+   "about": "fishing from the bank",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_hueru_toggle_harpoon"
+     }
+    },
+    "battered_isle": {
+     "clips": [
+      "farside_gaff_lung_octopus"
+     ],
+     "prop": {
+      "R": "msh_hueru_toggle_harpoon"
+     }
+    }
+   }
   },
   "MEND_NETS": {
    "clips": [
@@ -2080,6 +2580,24 @@
       "R": "msh_arena_retiarius_trident",
       "L": "net"
      }
+    },
+    "valley_mutants": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "punch_combo_1"
+     ]
+    },
+    "ancients_valley": {
+     "clips": [
+      "valley_ghoul_shambling_lunge",
+      "unarmed_guard"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "punch_combo_1",
+      "unarmed_guard"
+     ]
     }
    }
   },
@@ -2111,7 +2629,32 @@
     "bow_court",
     "nod"
    ],
-   "about": "meeting someone: a one-shot, then back to what they were doing"
+   "about": "meeting someone: a one-shot, then back to what they were doing",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_closed_eye_reverence_bow",
+      "farport_visitor_click_salute"
+     ]
+    },
+    "battered_isle": {
+     "clips": [
+      "farport_visitor_click_salute",
+      "wave"
+     ]
+    },
+    "hayrant": {
+     "clips": [
+      "hayrant_inau_shaving_prayer",
+      "eternian_closed_eye_reverence_bow"
+     ]
+    },
+    "yusar": {
+     "clips": [
+      "farport_visitor_click_salute"
+     ]
+    }
+   }
   },
   "ARGUE": {
    "clips": [
@@ -2299,7 +2842,14 @@
      }
     }
    },
-   "about": "feeding thorn brushwood and raking ash at Solta's gypsum kilns"
+   "about": "feeding thorn brushwood and raking ash at Solta's gypsum kilns",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "lux_turn_celadon_wheel"
+     ]
+    }
+   }
   },
   "MAJLIS": {
    "clips": [
@@ -2637,7 +3187,30 @@
    "clips": [
     "ops_radio_tune"
    ],
-   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches"
+   "about": "monitoring wireless frequencies with headphone cup and tapping Morse telegraph dispatches",
+   "by_people": {
+    "eternian": {
+     "clips": [
+      "eternian_calling_visor_commune"
+     ]
+    },
+    "yusar": {
+     "clips": [
+      "eternian_calling_visor_commune",
+      "yusar_surgical_arm_calibration"
+     ]
+    },
+    "cyberliches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ]
+    },
+    "cyber_liches": {
+     "clips": [
+      "cyberlich_float_manifold_cast"
+     ]
+    }
+   }
   },
   "CIPHER_TRIAGE": {
    "clips": [

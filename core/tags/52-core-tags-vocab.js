@@ -53,12 +53,13 @@
    'spider-lake': 'The Silk Principality of Spider Lake', 'marr': 'Marr',
    'guari': 'Guari', 'hill-talei': 'Hill Talei',
    'tabisti': 'Tabisti', 'timpar-kuran': 'Timpar-Kuran Timber Clans', 'korona': 'Korona', 'silkhead': 'Silkhead',
-   'vinvolk': 'Drum (Vinvolk)', 'rinkvolk': 'Torus (Rinkvolk)'
+   'vinvolk': 'Drum (Vinvolk)', 'rinkvolk': 'Torus (Rinkvolk)',
+   'battered_isle': 'Battered Isle (Unpainted Exiles)', 'hayrant': 'Hayrant', 'yusar': 'Yusar (Carcosa & Wheel)'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)
  var NO_CATALOG = ['glazier', 'kimr', 'ria', 'yonni', 'molu-che', 'hueru-kuran',
-   'spider-lake', 'marr', 'vinvolk', 'rinkvolk'];
+   'spider-lake', 'marr', 'vinvolk', 'rinkvolk', 'battered_isle', 'hayrant', 'yusar'];
  var CULTURES = Object.keys(CULTURE_NAMES);
  // old spellings and catalog sets on input: the culture they become, and the tags they bring (never over a given one)
  var CULTURE_ALIAS = {
@@ -103,7 +104,14 @@
    'drum-vinvolk': { culture: 'vinvolk' },
    'torus_rinkvolk': { culture: 'rinkvolk' },
    'torus-rinkvolk': { culture: 'rinkvolk' },
-   'voth-vassal': { culture: 'voth', style: 'vassal' }
+   'voth-vassal': { culture: 'voth', style: 'vassal' },
+   'battered-isle': { culture: 'battered_isle' },
+   'battered_port': { culture: 'battered_isle' },
+   'battered-port': { culture: 'battered_isle' },
+   'yusar-wheel': { culture: 'yusar' },
+   'yusar_wheel': { culture: 'yusar' },
+   'valley_expedition': { culture: 'eternian', style: 'expedition' },
+   'valley-expedition': { culture: 'eternian', style: 'expedition' }
  };
 
  // wealth: three names or null (civic is a type). The catalog's 0..1 maps by FURN_TIERS' poor and court floors.

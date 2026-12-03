@@ -435,6 +435,156 @@ static func talei_plaque_image(text: String) -> Image:
 	return img
 
 
+# ---------------------------------------------------------------- Eternian (72 signs + 10 numerals + 4 frames from core/script/eternian-signs.json)
+const ET_INK_BLACK := Color(0.086, 0.086, 0.10)
+const ET_INK_WHITE := Color(0.957, 0.945, 0.91)
+const ET_SEAL_VERM := Color(0.722, 0.161, 0.118)
+const ET_INK_GOLD := Color(0.875, 0.690, 0.220)
+const ET_COBALT_BG := Color(0.122, 0.247, 0.478)
+const ET_PORC_BG := Color(0.949, 0.937, 0.910)
+
+static var _et_json: Dictionary = {}
+
+
+static func _ensure_eternian_json() -> Dictionary:
+	if not _et_json.is_empty():
+		return _et_json
+	for p in ["res://data/script/eternian-signs.json", ProjectSettings.globalize_path("res://../core/script/eternian-signs.json")]:
+		if FileAccess.file_exists(p):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if parsed is Dictionary:
+				_et_json = parsed as Dictionary
+				return _et_json
+	return _et_json
+
+
+static func _fill_et_polys(img: Image, hgt: PackedFloat32Array, polys: Array, origin: Vector2, sc: float, col: Color, elev: float) -> void:
+	var iw := img.get_width()
+	var ih := img.get_height()
+	for raw_poly in polys:
+		var poly_arr: Array = raw_poly as Array
+		if poly_arr.size() < 3:
+			continue
+		var pts := PackedVector2Array()
+		var min_y := 1e9
+		var max_y := -1e9
+		for pt in poly_arr:
+			var p2 := origin + Vector2(float(pt[0]), float(pt[1])) * sc
+			pts.append(p2)
+			min_y = minf(min_y, p2.y)
+			max_y = maxf(max_y, p2.y)
+		# Scanline fill + crisp edge anti-alias stroke
+		for py in range(clampi(int(floorf(min_y)), 0, ih - 1), clampi(int(ceilf(max_y)), 0, ih - 1) + 1):
+			var y_mid := float(py) + 0.5
+			var xs: Array[float] = []
+			var m := pts.size()
+			for i in range(m):
+				var a := pts[i]
+				var b := pts[(i + 1) % m]
+				if (a.y <= y_mid and b.y > y_mid) or (b.y <= y_mid and a.y > y_mid):
+					xs.append(a.x + (y_mid - a.y) * (b.x - a.x) / (b.y - a.y))
+			xs.sort()
+			var k := 0
+			while k + 1 < xs.size():
+				for px in range(clampi(int(floorf(xs[k])), 0, iw - 1), clampi(int(ceilf(xs[k + 1])), 0, iw - 1) + 1):
+					img.set_pixel(px, py, col)
+					hgt[py * iw + px] = maxf(hgt[py * iw + px], elev)
+				k += 2
+		for i in range(pts.size()):
+			_seg(img, hgt, pts[i], pts[(i + 1) % pts.size()], 0.7 * sc, col, elev)
+
+
+static func eternian_plaque_mat(items: Array, dir: String = "h", scheme: String = "office") -> StandardMaterial3D:
+	var key := "eternian::" + scheme + "::" + dir + "::" + "|".join(PackedStringArray(items))
+	if _cache.has(key):
+		return _cache[key]
+	var img := eternian_plaque_image(items, dir, scheme)
+	var sm := _finish(img, _last_hgt, -2.0 if scheme == "stone" else 2.2, 0.25 if scheme == "heir" else 0.0, 0.30 if scheme in ["office", "heir"] else 0.72)
+	_cache[key] = sm
+	return sm
+
+
+static func eternian_plaque_image(items: Array, dir: String = "h", scheme: String = "office") -> Image:
+	var db := _ensure_eternian_json()
+	var signs: Dictionary = db.get("signs", {}) as Dictionary
+	var frames: Dictionary = db.get("frames", {}) as Dictionary
+	var expanded: Array = []
+	var next_gold := false
+	for raw_it in items:
+		var it := String(raw_it)
+		if it == "!gold":
+			next_gold = true
+			continue
+		if it.begins_with("#"):
+			for i in range(1, it.length()):
+				var nk := "n" + it[i]
+				if signs.has(nk):
+					expanded.append({"k": "sign", "v": nk, "g": next_gold})
+			next_gold = false
+		elif it.contains(":"):
+			expanded.append({"k": "framed", "v": it, "g": next_gold})
+			next_gold = false
+		elif signs.has(it):
+			expanded.append({"k": "sign", "v": it, "g": next_gold})
+			next_gold = false
+
+	var sc := 3.2
+	var cell := 40.0 * sc
+	var gap := 8.0 * sc
+	var cnt := maxi(1, expanded.size())
+	var body_w := cell if dir == "v" else (cnt * cell + (cnt - 1) * gap)
+	var body_h := (cnt * cell + (cnt - 1) * gap) if dir == "v" else cell
+	var img_w := clampi(int(body_w + 80.0), 256, 2048)
+	var img_h := clampi(int(body_h + 80.0), 256, 2048)
+
+	var bg := ET_PORC_BG
+	var ink := ET_INK_BLACK
+	var seal := ET_SEAL_VERM
+	if scheme == "shop":
+		bg = ET_COBALT_BG; ink = ET_INK_WHITE; seal = ET_INK_WHITE
+	elif scheme == "heir":
+		bg = ET_INK_BLACK; ink = ET_INK_GOLD; seal = ET_INK_GOLD
+	elif scheme == "stone":
+		bg = Color(0.58, 0.57, 0.55); ink = Color(0.18, 0.18, 0.20); seal = ink
+
+	var img := Image.create(img_w, img_h, true, Image.FORMAT_RGBA8)
+	var hgt := PackedFloat32Array()
+	hgt.resize(img_w * img_h)
+	for py in range(img_h):
+		for px in range(img_w):
+			var g := 0.96 + 0.06 * fposmod(sin(float(px) * 9.31 + float(py) * 47.1) * 15731.9, 1.0)
+			img.set_pixel(px, py, Color(bg.r * g, bg.g * g, bg.b * g, 1.0))
+
+	var cur := Vector2((img_w - body_w) * 0.5, (img_h - body_h) * 0.5)
+	for e in expanded:
+		var ed: Dictionary = e as Dictionary
+		var use_ink := ET_INK_GOLD if bool(ed["g"]) else ink
+		if String(ed["k"]) == "sign":
+			var sd: Dictionary = signs[String(ed["v"])] as Dictionary
+			_fill_et_polys(img, hgt, sd["polys"] as Array, cur, sc, use_ink, 0.88)
+		else:
+			var parts := String(ed["v"]).split(":", false)
+			if parts.size() == 2 and frames.has(parts[0]) and signs.has(parts[1]):
+				var fr: Dictionary = frames[parts[0]] as Dictionary
+				var sg: Dictionary = signs[parts[1]] as Dictionary
+				var fr_col := ET_INK_GOLD if bool(ed["g"]) else (seal if String(fr.get("ink", "")) == "seal" else use_ink)
+				var bx: Array = fr["box"] as Array
+				var in_orig := cur + Vector2(float(bx[0]), float(bx[1])) * sc
+				var in_sc := sc * float(bx[2])
+				if not bool(fr.get("over", false)):
+					_fill_et_polys(img, hgt, fr["polys"] as Array, cur, sc, fr_col, 0.90)
+					_fill_et_polys(img, hgt, sg["polys"] as Array, in_orig, in_sc, use_ink, 0.88)
+				else:
+					_fill_et_polys(img, hgt, sg["polys"] as Array, in_orig, in_sc, use_ink, 0.88)
+					_fill_et_polys(img, hgt, fr["polys"] as Array, cur, sc, fr_col, 0.95)
+		if dir == "v":
+			cur.y += cell + gap
+		else:
+			cur.x += cell + gap
+	_last_hgt = hgt
+	return img
+
+
 # ---------------------------------------------------------------- strokes into an image and a height field
 static func _seg(img: Image, hgt: PackedFloat32Array, a: Vector2, b: Vector2, rad: float, col: Color, elev: float) -> void:
 	var iw := img.get_width()

@@ -15,6 +15,7 @@ const WATERCRAFT_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_ar
 const WATERCRAFT_PACK_RIFT := "res://data/vehicles/rift_and_labyrinth_watercraft.glb"
 const WATERCRAFT_PACK_KULANEWA := "res://data/vehicles/kulanewa_watercraft.glb"
 const WATERCRAFT_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
+const WATERCRAFT_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
 
 const WATERCRAFT_SPECS: Dictionary = {
 	# --- Frontier Canals, Tanks & Rivers (`frontier_barges_wagons_artillery.glb`, 3) ---
@@ -155,6 +156,53 @@ const WATERCRAFT_SPECS: Dictionary = {
 		"slots": [],
 		"default_slots": [],
 		"pivots": [],
+	},
+
+	# --- Eternia Canals, Farport Anchorage, Battered Isle & Yusar Salvage (`eternia_valley_fleet.glb`, 5) ---
+	"et_canal_barge": {
+		"glb_path": WATERCRAFT_PACK_ETERNIA_VALLEY,
+		"node_name": "et_canal_barge",
+		"culture": "eternian",
+		"slots": ["Slot_Cargo_CeladonCrates", "Slot_Cargo_RiceBales"],
+		"default_slots": ["Slot_Cargo_CeladonCrates"],
+		"pivots": ["Pivot_YardSail", "Pivot_SteeringSweep"],
+	},
+	"farport_overseas_trader_hull": {
+		"glb_path": WATERCRAFT_PACK_ETERNIA_VALLEY,
+		"node_name": "farport_overseas_trader_hull",
+		"culture": "farport_overseas",
+		"slots": ["Slot_Cargo_PelagicNacre"],
+		"default_slots": ["Slot_Cargo_PelagicNacre"],
+		"pivots": ["Pivot_YardSail", "Pivot_LateenYard", "Pivot_SteeringSweep"],
+	},
+	"bp_blockade_lugger": {
+		"glb_path": WATERCRAFT_PACK_ETERNIA_VALLEY,
+		"node_name": "bp_blockade_lugger",
+		"culture": "battered_isle",
+		"slots": ["Slot_Cargo_SmuggledContraband"],
+		"default_slots": ["Slot_Cargo_SmuggledContraband"],
+		"pivots": ["Pivot_YardSail", "Pivot_LateenYard", "Pivot_Rudder"],
+	},
+	"bp_delta_skiff": {
+		"glb_path": WATERCRAFT_PACK_ETERNIA_VALLEY,
+		"node_name": "bp_delta_skiff",
+		"culture": "battered_isle",
+		"slots": ["Slot_Cargo_SealPelts"],
+		"default_slots": ["Slot_Cargo_SealPelts"],
+		"pivots": ["Pivot_Oar_0", "Pivot_Oar_1", "Pivot_SteeringSweep"],
+	},
+	"yusar_sixwheel_salvage_crawler": {
+		"glb_path": WATERCRAFT_PACK_ETERNIA_VALLEY,
+		"node_name": "yusar_sixwheel_salvage_crawler",
+		"culture": "yusar",
+		"slots": ["Slot_Cargo_AncientCores"],
+		"default_slots": ["Slot_Cargo_AncientCores"],
+		"pivots": [
+			"Pivot_WinchBoom",
+			"Pivot_Wheel_FL", "Pivot_Wheel_FR",
+			"Pivot_Wheel_ML", "Pivot_Wheel_MR",
+			"Pivot_Wheel_BL", "Pivot_Wheel_BR",
+		],
 	},
 }
 
@@ -498,6 +546,11 @@ static func _step_watercraft_hull(hull: Node3D, t: float, dt: float, is_moving: 
 			elif nm.contains("puntpole") or nm.contains("sweepoar") or nm.contains("oar") or nm.contains("paddle"):
 				var ph := t * 2.1 + (PI if nm.ends_with("_r") else 0.0)
 				pn.rotation = Vector3(brot.x + sin(ph) * 0.36 * amp, brot.y + cos(ph) * 0.18 * amp, brot.z)
+			elif nm.contains("winchboom"):
+				pn.rotation = Vector3(brot.x + sin(t * 0.65) * 0.08 * maxf(amp, 0.25), brot.y, brot.z)
+			elif nm.contains("wheel_"):
+				if is_moving:
+					pn.rotation = Vector3(wrapf(t * 2.4, -PI, PI), brot.y, brot.z)
 
 
 func set_time(t: float) -> void:

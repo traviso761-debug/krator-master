@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 1303,
-  "totalPrototypes": 1303,
-  "totalTris": 4259347,
+  "totalPieces": 1318,
+  "totalPrototypes": 1318,
+  "totalTris": 4281739,
   "order": [
     "ringsea",
     "port-ships",
@@ -13303,14 +13303,15 @@
         "kits/catalog/tex"
       ],
       "blurb": "Curated cross-cultural showcase of Krator placeable props: trade workstations, weapon racks & armor stands, market barrels/crates/provisions, biome fruits, and court furniture, samovars, lanterns & tapestries.",
-      "pieceCount": 882,
-      "protoCount": 882,
-      "totalTris": 1289210,
+      "pieceCount": 897,
+      "protoCount": 897,
+      "totalTris": 1311602,
       "bytes": 0,
       "cultures": [
         "ancient",
         "ancients-salvage",
         "ashnomad",
+        "battered_isle",
         "beast-rider",
         "coyote",
         "dalab",
@@ -13322,6 +13323,7 @@
         "generic",
         "geomancer",
         "guari",
+        "hayrant",
         "hill-talei",
         "hykkousoi",
         "islander",
@@ -13359,6 +13361,7 @@
         "yuni-common",
         "yuni-court",
         "yuni-poor",
+        "yusar",
         "zeijani"
       ],
       "order": [
@@ -14065,6 +14068,11 @@
         "ashnomad_hide_frame",
         "ashnomad_trade_forge",
         "ashnomad_ground_loom",
+        "bp_free_latin_block_press",
+        "bp_nickel_crucible_anvil",
+        "bp_wash_face_lye_basin",
+        "bp_nine_hull_chart_table",
+        "bp_open_eye_figurehead_totem",
         "br_h_winged_totem",
         "br_h_reviewing_dais",
         "br_h_viewing_stand",
@@ -14085,11 +14093,11 @@
         "abyss_crystal_ring",
         "abyss_beast_shade",
         "abyss_granary_basket",
+        "et_farside_kelp_drying_frame",
+        "et_trade_tone_riddling_rack",
+        "et_trade_mulberry_block_press",
         "eternian_court_canopy_bed",
-        "eternian_common_bed",
-        "eternian_common_bunk",
-        "eternian_common_arms_rack",
-        "eternian_common_weighing_scale",
+        "et_trade_celadon_sagger_rack",
         "generic_trade_stall",
         "generic_trade_kiln",
         "generic_trade_forge",
@@ -14114,6 +14122,11 @@
         "generic_training_archery_butt",
         "generic_poor_bed",
         "generic_poor_ladder",
+        "hy_sheritu_saw_frame",
+        "hy_pass_customs_barrier",
+        "hayrant_nephrite_saw_bench",
+        "hayrant_saltpeter_vat",
+        "hy_buckwheat_mash_tun",
         "hykkousoi_cushion_ring",
         "hykkousoi_scroll_rack",
         "hykkousoi_common_weapon_rack",
@@ -14239,6 +14252,11 @@
         "job_bales",
         "yuni_common_training_archery_butt",
         "yuni_common_training_training_dummy",
+        "yw_decon_shower_stall",
+        "yw_cyber_surgical_chair",
+        "yw_biogel_mutagen_vat",
+        "yw_faraday_shrine_rack",
+        "yw_alkali_cell_rebuilder",
         "zeijani_trade_stall",
         "zeijani_trade_kiln",
         "zeijani_trade_forge",
@@ -33930,6 +33948,146 @@
             1.14
           ]
         },
+        "bp_free_latin_block_press": {
+          "key": "bp_free_latin_block_press",
+          "name": "Battered Isle Free-Speech Latin and Sa-ma Hand Press",
+          "culture": "battered_isle",
+          "family": "workstation",
+          "role": "trade: scribing",
+          "blurb": "Battered Isle Free-Speech Latin and Sa-ma Hand Press (battered_isle, scribing).",
+          "w": 1.46,
+          "d": 0.9,
+          "h": 1.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.68,
+          "tris": 506,
+          "bounds": [
+            -0.73,
+            0,
+            -0.45,
+            0.73,
+            1.68,
+            0.45
+          ]
+        },
+        "bp_nickel_crucible_anvil": {
+          "key": "bp_nickel_crucible_anvil",
+          "name": "Seamount Nickel-Steel Crucible and Horned Anvil",
+          "culture": "battered_isle",
+          "family": "workstation",
+          "role": "trade: smithing",
+          "blurb": "Seamount Nickel-Steel Crucible and Horned Anvil (battered_isle, smithing).",
+          "w": 1.377,
+          "d": 0.769,
+          "h": 0.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.9,
+          "tris": 648,
+          "bounds": [
+            -0.688,
+            0,
+            -0.384,
+            0.689,
+            0.9,
+            0.384
+          ]
+        },
+        "bp_wash_face_lye_basin": {
+          "key": "bp_wash_face_lye_basin",
+          "name": "Wash-Face Unmasking Lye and Scrubbing Basin",
+          "culture": "battered_isle",
+          "family": "workstation",
+          "role": "trade: healing",
+          "blurb": "Wash-Face Unmasking Lye and Scrubbing Basin (battered_isle, healing).",
+          "w": 1.076,
+          "d": 0.7,
+          "h": 1.11,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.11,
+          "tris": 1488,
+          "bounds": [
+            -0.538,
+            0,
+            -0.35,
+            0.538,
+            1.11,
+            0.35
+          ]
+        },
+        "bp_nine_hull_chart_table": {
+          "key": "bp_nine_hull_chart_table",
+          "name": "Nine-Hull Seamount and Tsunami Drawdown Chart Table",
+          "culture": "battered_isle",
+          "family": "table",
+          "role": "table",
+          "blurb": "Nine-Hull Seamount and Tsunami Drawdown Chart Table (battered_isle).",
+          "w": 1.76,
+          "d": 1.06,
+          "h": 1.16,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.16,
+          "tris": 498,
+          "bounds": [
+            -0.88,
+            0,
+            -0.53,
+            0.88,
+            1.16,
+            0.53
+          ]
+        },
+        "bp_open_eye_figurehead_totem": {
+          "key": "bp_open_eye_figurehead_totem",
+          "name": "Open-Eyed Nine-Hull Ship Figurehead Post",
+          "culture": "battered_isle",
+          "family": "shrine",
+          "role": "shrine",
+          "blurb": "Open-Eyed Nine-Hull Ship Figurehead Post (battered_isle).",
+          "w": 0.8,
+          "d": 0.8,
+          "h": 2.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.26,
+          "tris": 550,
+          "bounds": [
+            -0.4,
+            0,
+            -0.4,
+            0.4,
+            2.26,
+            0.4
+          ]
+        },
         "br_h_winged_totem": {
           "key": "br_h_winged_totem",
           "name": "Totem of the winged beast",
@@ -34490,6 +34648,90 @@
             1.7
           ]
         },
+        "et_farside_kelp_drying_frame": {
+          "key": "et_farside_kelp_drying_frame",
+          "name": "Farside Bull-Kelp and Soda-Wrack Drying Frame",
+          "culture": "eternian",
+          "family": "rack",
+          "role": "trade: salt",
+          "blurb": "Farside Bull-Kelp and Soda-Wrack Drying Frame (eternian, salt).",
+          "w": 2.04,
+          "d": 0.9,
+          "h": 1.822,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.822,
+          "tris": 898,
+          "bounds": [
+            -1.02,
+            0,
+            -0.45,
+            1.02,
+            1.822,
+            0.45
+          ]
+        },
+        "et_trade_tone_riddling_rack": {
+          "key": "et_trade_tone_riddling_rack",
+          "name": "Tone Pupitre Sparkling-Wine Riddling Rack",
+          "culture": "eternian",
+          "family": "rack",
+          "role": "trade: brewing",
+          "blurb": "Tone Pupitre Sparkling-Wine Riddling Rack (eternian, brewing).",
+          "w": 1.28,
+          "d": 1.044,
+          "h": 1.595,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.595,
+          "tris": 2422,
+          "bounds": [
+            -0.64,
+            0,
+            -0.522,
+            0.64,
+            1.595,
+            0.522
+          ]
+        },
+        "et_trade_mulberry_block_press": {
+          "key": "et_trade_mulberry_block_press",
+          "name": "Mulberry-Paper Woodblock Screw Press",
+          "culture": "eternian",
+          "family": "workstation",
+          "role": "trade: scribing",
+          "blurb": "Mulberry-Paper Woodblock Screw Press (eternian, scribing).",
+          "w": 1.42,
+          "d": 0.86,
+          "h": 1.71,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.71,
+          "tris": 542,
+          "bounds": [
+            -0.71,
+            0,
+            -0.43,
+            0.71,
+            1.71,
+            0.43
+          ]
+        },
         "eternian_court_canopy_bed": {
           "key": "eternian_court_canopy_bed",
           "name": "Canopy bed",
@@ -34497,9 +34739,9 @@
           "family": "bed",
           "role": "bed",
           "blurb": "Canopy bed (eternian).",
-          "w": 1.86,
-          "d": 2.31,
-          "h": 2.58,
+          "w": 1.88,
+          "d": 2.26,
+          "h": 2.599,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -34507,27 +34749,27 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 2.58,
-          "tris": 584,
+          "airH": 2.599,
+          "tris": 2308,
           "bounds": [
-            -0.93,
+            -0.94,
             0,
-            -1.155,
-            0.93,
-            2.58,
-            1.155
+            -1.13,
+            0.94,
+            2.599,
+            1.13
           ]
         },
-        "eternian_common_bed": {
-          "key": "eternian_common_bed",
-          "name": "Platform bed",
+        "et_trade_celadon_sagger_rack": {
+          "key": "et_trade_celadon_sagger_rack",
+          "name": "Lux Kiln Sagger and Celadon Glaze Rack",
           "culture": "eternian",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Platform bed (eternian).",
-          "w": 1.6,
-          "d": 2.1,
-          "h": 0.95,
+          "family": "rack",
+          "role": "trade: pottery",
+          "blurb": "Lux Kiln Sagger and Celadon Glaze Rack (eternian, pottery).",
+          "w": 1.52,
+          "d": 0.517,
+          "h": 1.9,
           "draft": 0,
           "deckY": 0,
           "variants": 1,
@@ -34535,99 +34777,15 @@
             "Standard"
           ],
           "waterline": false,
-          "airH": 0.95,
-          "tris": 448,
+          "airH": 1.9,
+          "tris": 4958,
           "bounds": [
-            -0.8,
+            -0.76,
             0,
-            -1.05,
-            0.8,
-            0.95,
-            1.05
-          ]
-        },
-        "eternian_common_bunk": {
-          "key": "eternian_common_bunk",
-          "name": "Two-tier bunk",
-          "culture": "eternian",
-          "family": "bed",
-          "role": "bed",
-          "blurb": "Two-tier bunk (eternian).",
-          "w": 0.98,
-          "d": 2.1,
-          "h": 1.85,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.85,
-          "tris": 660,
-          "bounds": [
-            -0.49,
-            0,
-            -1.05,
-            0.49,
-            1.85,
-            1.05
-          ]
-        },
-        "eternian_common_arms_rack": {
-          "key": "eternian_common_arms_rack",
-          "name": "Glaive rack",
-          "culture": "eternian",
-          "family": "storage",
-          "role": "storage",
-          "blurb": "Glaive rack (eternian).",
-          "w": 2.2,
-          "d": 0.43,
-          "h": 2.43,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.43,
-          "tris": 524,
-          "bounds": [
-            -1.1,
-            0,
-            -0.215,
-            1.1,
-            2.43,
-            0.215
-          ]
-        },
-        "eternian_common_weighing_scale": {
-          "key": "eternian_common_weighing_scale",
-          "name": "Customs weighing scale",
-          "culture": "eternian",
-          "family": "workstation",
-          "role": "workstation",
-          "blurb": "Customs weighing scale (eternian).",
-          "w": 1.84,
-          "d": 0.8,
-          "h": 1.86,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 1.86,
-          "tris": 416,
-          "bounds": [
-            -0.92,
-            0,
-            -0.4,
-            0.92,
-            1.86,
-            0.4
+            -0.259,
+            0.76,
+            1.9,
+            0.258
           ]
         },
         "generic_trade_stall": {
@@ -35300,6 +35458,146 @@
             0.245,
             2.148,
             0.243
+          ]
+        },
+        "hy_sheritu_saw_frame": {
+          "key": "hy_sheritu_saw_frame",
+          "name": "Sheritu Water-Powered Larch Pit-Saw Frame",
+          "culture": "hayrant",
+          "family": "workstation",
+          "role": "trade: carpentry",
+          "blurb": "Sheritu Water-Powered Larch Pit-Saw Frame (hayrant, carpentry).",
+          "w": 1.8,
+          "d": 0.9,
+          "h": 1.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.78,
+          "tris": 632,
+          "bounds": [
+            -0.9,
+            0,
+            -0.45,
+            0.9,
+            1.78,
+            0.45
+          ]
+        },
+        "hy_pass_customs_barrier": {
+          "key": "hy_pass_customs_barrier",
+          "name": "Outer Wall Pass Customs Toll Barrier and Tally Box",
+          "culture": "hayrant",
+          "family": "stall",
+          "role": "trade: customs",
+          "blurb": "Outer Wall Pass Customs Toll Barrier and Tally Box (hayrant, customs).",
+          "w": 2.23,
+          "d": 0.688,
+          "h": 1.4,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.4,
+          "tris": 654,
+          "bounds": [
+            -1.115,
+            0,
+            -0.344,
+            1.115,
+            1.4,
+            0.344
+          ]
+        },
+        "hayrant_nephrite_saw_bench": {
+          "key": "hayrant_nephrite_saw_bench",
+          "name": "Nephrite Pendulum Wire-Saw Bench",
+          "culture": "hayrant",
+          "family": "workstation",
+          "role": "trade: masonry",
+          "blurb": "Nephrite Pendulum Wire-Saw Bench (hayrant, masonry).",
+          "w": 1.48,
+          "d": 0.8,
+          "h": 1.48,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.48,
+          "tris": 512,
+          "bounds": [
+            -0.74,
+            0,
+            -0.4,
+            0.74,
+            1.48,
+            0.4
+          ]
+        },
+        "hayrant_saltpeter_vat": {
+          "key": "hayrant_saltpeter_vat",
+          "name": "Mirabilis Saltpeter Leaching Vat",
+          "culture": "hayrant",
+          "family": "workstation",
+          "role": "trade: alchemy",
+          "blurb": "Mirabilis Saltpeter Leaching Vat (hayrant, alchemy).",
+          "w": 1.22,
+          "d": 1.26,
+          "h": 1.01,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.01,
+          "tris": 644,
+          "bounds": [
+            -0.61,
+            0,
+            -0.63,
+            0.61,
+            1.01,
+            0.63
+          ]
+        },
+        "hy_buckwheat_mash_tun": {
+          "key": "hy_buckwheat_mash_tun",
+          "name": "Highland Buckwheat and Millet Beer Mash Tun",
+          "culture": "hayrant",
+          "family": "workstation",
+          "role": "trade: brewing",
+          "blurb": "Highland Buckwheat and Millet Beer Mash Tun (hayrant, brewing).",
+          "w": 1.048,
+          "d": 1.134,
+          "h": 1.281,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.281,
+          "tris": 688,
+          "bounds": [
+            -0.524,
+            0,
+            -0.567,
+            0.524,
+            1.281,
+            0.567
           ]
         },
         "hykkousoi_cushion_ring": {
@@ -38800,6 +39098,146 @@
             0.405,
             1.74,
             0.28
+          ]
+        },
+        "yw_decon_shower_stall": {
+          "key": "yw_decon_shower_stall",
+          "name": "Wheel Rim-Spoke Decontamination Shower Stall",
+          "culture": "yusar",
+          "family": "workstation",
+          "role": "trade: healing",
+          "blurb": "Wheel Rim-Spoke Decontamination Shower Stall (yusar, healing).",
+          "w": 1.14,
+          "d": 1.12,
+          "h": 2.167,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.167,
+          "tris": 868,
+          "bounds": [
+            -0.57,
+            0,
+            -0.56,
+            0.57,
+            2.167,
+            0.56
+          ]
+        },
+        "yw_cyber_surgical_chair": {
+          "key": "yw_cyber_surgical_chair",
+          "name": "Carcosa Articulated Cyber-Surgical Chair",
+          "culture": "yusar",
+          "family": "workstation",
+          "role": "trade: healing",
+          "blurb": "Carcosa Articulated Cyber-Surgical Chair (yusar, healing).",
+          "w": 1.007,
+          "d": 1.392,
+          "h": 1.604,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.604,
+          "tris": 2664,
+          "bounds": [
+            -0.504,
+            0,
+            -0.696,
+            0.504,
+            1.604,
+            0.696
+          ]
+        },
+        "yw_biogel_mutagen_vat": {
+          "key": "yw_biogel_mutagen_vat",
+          "name": "Pressurized Biogel Tissue-Regeneration Vat",
+          "culture": "yusar",
+          "family": "workstation",
+          "role": "trade: alchemy",
+          "blurb": "Pressurized Biogel Tissue-Regeneration Vat (yusar, alchemy).",
+          "w": 1.108,
+          "d": 1.08,
+          "h": 1.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.94,
+          "tris": 924,
+          "bounds": [
+            -0.554,
+            0,
+            -0.54,
+            0.554,
+            1.94,
+            0.54
+          ]
+        },
+        "yw_faraday_shrine_rack": {
+          "key": "yw_faraday_shrine_rack",
+          "name": "Listener Copper-Mesh Faraday Shrine Rack",
+          "culture": "yusar",
+          "family": "shrine",
+          "role": "trade: worship",
+          "blurb": "Listener Copper-Mesh Faraday Shrine Rack (yusar, worship).",
+          "w": 1.34,
+          "d": 0.577,
+          "h": 2.02,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.02,
+          "tris": 814,
+          "bounds": [
+            -0.67,
+            0,
+            -0.289,
+            0.67,
+            2.02,
+            0.288
+          ]
+        },
+        "yw_alkali_cell_rebuilder": {
+          "key": "yw_alkali_cell_rebuilder",
+          "name": "Salvaged Arcology Alkali-Cell Rebuilder Bench",
+          "culture": "yusar",
+          "family": "workstation",
+          "role": "trade: alchemy",
+          "blurb": "Salvaged Arcology Alkali-Cell Rebuilder Bench (yusar, alchemy).",
+          "w": 1.5,
+          "d": 0.76,
+          "h": 1.57,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.57,
+          "tris": 1806,
+          "bounds": [
+            -0.75,
+            0,
+            -0.38,
+            0.75,
+            1.57,
+            0.38
           ]
         },
         "zeijani_trade_stall": {

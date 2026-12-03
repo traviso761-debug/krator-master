@@ -4114,6 +4114,118 @@
    "group": "life",
    "seconds": 4.0,
    "loop": true
+  },
+  {
+   "name": "eternian_closed_eye_reverence_bow",
+   "label": "Eternian closed-eye court reverence bow",
+   "group": "social",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "eternian_proxy_behind_screen_edict",
+   "label": "Withdrawn Proxy screen edict decree",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "eternian_calling_visor_commune",
+   "label": "Eternian Calling-Visor neural commune",
+   "group": "social",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "eternian_brush_register_scroll",
+   "label": "Censorate clerk brush 72-sign register scroll",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "eternian_load_pneumatic_capsule",
+   "label": "Load dispatch capsule into pneumatic tube",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "eternian_tea_ceremony_sip",
+   "label": "Eternian celadon tea & champagne ceremony sip",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "lux_turn_celadon_wheel",
+   "label": "Lux kiln-master kick & throw celadon wheel",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "farside_gaff_lung_octopus",
+   "label": "Farside strand-hunter gaff lung-octopus",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "hayrant_inau_shaving_prayer",
+   "label": "Hayrant Utari shave willow inau & kamuy prayer",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "hayrant_repeating_crossbow_burst",
+   "label": "Hayrant warden repeating-crossbow 3-bolt burst",
+   "group": "ranged",
+   "seconds": 2.5,
+   "loop": false
+  },
+  {
+   "name": "battered_chisel_door_lintel",
+   "label": "Battered Isle carve open-eye doorway lintel",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "battered_pull_tsunami_hoist_lever",
+   "label": "Battered Isle haul cliff tsunami boat-hoist lever",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "valley_ghoul_shambling_lunge",
+   "label": "Valley mutant ghoul shambling claw lunge",
+   "group": "melee",
+   "seconds": 1.83,
+   "loop": false
+  },
+  {
+   "name": "cyberlich_float_manifold_cast",
+   "label": "Cyber-Lich levitating 4D manifold cast",
+   "group": "melee",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "yusar_surgical_arm_calibration",
+   "label": "Yusar Carcosa prosthetic surgical arm calibration",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "farport_visitor_click_salute",
+   "label": "Farport pelagic trader click-salute",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": true
   }
  ],
  "hands": {

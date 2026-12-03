@@ -650,7 +650,7 @@
    "label": "Eternian Naginata",
    "hand": "R",
    "kind": "spear",
-   "glb": "pieces/props/etn_fixed_naginata.glb",
+   "glb": "pieces/props/msh_eternian_naginata.glb",
    "grip": "fist",
    "people": "eternian",
    "culture_label": "Eternians",
@@ -668,14 +668,15 @@
     0.83,
     1.268
    ],
-   "godot_native": true
+   "godot_native": true,
+   "name": "Eternian Naginata"
   },
   {
    "id": "msh_eternian_yari",
    "label": "Eternian Yari",
    "hand": "R",
    "kind": "spear",
-   "glb": "pieces/props/etn_fixed_yari.glb",
+   "glb": "pieces/props/msh_eternian_yari.glb",
    "grip": "fist",
    "people": "eternian",
    "culture_label": "Eternians",
@@ -693,14 +694,15 @@
     0.82,
     1.268
    ],
-   "godot_native": true
+   "godot_native": true,
+   "name": "Eternian Yari"
   },
   {
    "id": "msh_eternian_porcelain_monk_spade",
    "label": "Eternian Celadon & Bronze Quarantine Monk-Spade",
    "hand": "R",
    "kind": "spear",
-   "glb": "pieces/props/etn_fixed_monk_spade.glb",
+   "glb": "pieces/props/msh_eternian_porcelain_monk_spade.glb",
    "grip": "fist",
    "people": "eternian",
    "culture_label": "Eternians",
@@ -718,7 +720,8 @@
     0.94,
     1.222
    ],
-   "godot_native": true
+   "godot_native": true,
+   "name": "Eternian Celadon & Bronze Quarantine Monk-Spade"
   },
   {
    "label": "Eternian Auxiliary Bronze Arquebus-Bayonet Lance",
@@ -908,6 +911,1141 @@
    ],
    "id": "etno_archon_sarcophagus_cleaver",
    "glb": "pieces/props/etno_archon_sarcophagus_cleaver.glb",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_insulator_staff",
+   "label": "Hayrant Mirabilis Insulator Shock-Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hayrant_insulator_staff.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.74,
+    1.235
+   ],
+   "name": "Hayrant Mirabilis Insulator Shock-Staff",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_makiri_sword",
+   "label": "Hayrant Silver-Applique Makiri Backsword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_hayrant_makiri_sword.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.075,
+    0.74
+   ],
+   "name": "Hayrant Silver-Applique Makiri Backsword",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_cyber_tate",
+   "label": "Hayrant Cyber-Formline Highland Tate Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_hayrant_cyber_tate.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_utari_painted_arms.py",
+   "low_turn": 90,
+   "name": "Hayrant Cyber-Formline Highland Tate Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_kep_saltpeter_musket",
+   "label": "Kep-Kotan Porcelain-Spark Wall Musket",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_hayrant_kep_saltpeter_musket.glb",
+   "grip": "trigger",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "name": "Kep-Kotan Porcelain-Spark Wall Musket",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_larch_bow",
+   "label": "Hayrant Birch-Wrapped Larch Ku Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_hayrant_larch_bow.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_bows_projectiles.py",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.668,
+    -0.1,
+    0.0,
+    -0.668,
+    -0.1
+   ],
+   "arrow": "arrow",
+   "name": "Hayrant Birch-Wrapped Larch Ku Bow",
+   "godot_native": true
+  },
+  {
+   "id": "msh_hayrant_yeti_boar_spear",
+   "label": "Hayrant Winged Bronze Yeti-Stopping Boar-Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_hayrant_yeti_boar_spear.glb",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.87,
+    1.32
+   ],
+   "name": "Hayrant Winged Bronze Yeti-Stopping Boar-Spear",
+   "godot_native": true
+  },
+  {
+   "id": "msh_yusar_shumar_notched_blade",
+   "label": "Shumari Sword-Caste Crimson-Notched Blade",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_yusar_shumar_notched_blade.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.08,
+    0.84
+   ],
+   "name": "Shumari Sword-Caste Crimson-Notched Blade",
+   "godot_native": true
+  },
+  {
+   "id": "msh_yusar_carcosa_halberd",
+   "label": "Carcosan Pale-Gold & Obsidian Crescent Halberd",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_yusar_carcosa_halberd.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "blade": [
+    0.78,
+    1.32
+   ],
+   "name": "Carcosan Pale-Gold & Obsidian Crescent Halberd",
+   "godot_native": true
+  },
+  {
+   "id": "msh_yusar_pallid_aegis",
+   "label": "Carcosan Obsidian & Pallid-Mask Tower Aegis",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_yusar_pallid_aegis.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "low_turn": 90,
+   "name": "Carcosan Obsidian & Pallid-Mask Tower Aegis",
+   "godot_native": true
+  },
+  {
+   "id": "msh_yusar_voltaic_ley_rifle",
+   "label": "Carcosa Leyden-Jar Voltaic Discharge Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_yusar_voltaic_ley_rifle.glb",
+   "grip": "trigger",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "name": "Carcosa Leyden-Jar Voltaic Discharge Rifle",
+   "godot_native": true
+  },
+  {
+   "id": "msh_yusar_surgical_bone_saw_whip",
+   "label": "Carcosa Cyber-Surgeon Cranial Bone-Saw Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_yusar_surgical_bone_saw_whip.glb",
+   "grip": "fist",
+   "people": "yusar",
+   "culture_label": "Yusar & Shumar",
+   "subset": "Carcosa & Shumari Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.07,
+    0.86
+   ],
+   "name": "Carcosa Cyber-Surgeon Cranial Bone-Saw Sword",
+   "godot_native": true
+  },
+  {
+   "id": "msh_lich_voltaic_phylactery_crozier",
+   "label": "Cyber-Lich Cranial-Phylactery Busbar Crozier",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_lich_voltaic_phylactery_crozier.glb",
+   "grip": "fist",
+   "people": "cyber_liches",
+   "culture_label": "Ancients & Cyber-Liches",
+   "subset": "Cyber-Lich Hierophant Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.86,
+    1.26
+   ],
+   "name": "Cyber-Lich Cranial-Phylactery Busbar Crozier",
+   "godot_native": true
+  },
+  {
+   "id": "msh_ancient_pneumatic_harpoon_rifle",
+   "label": "Ancient Titanium Pneumatic Harpoon Rifle",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_ancient_pneumatic_harpoon_rifle.glb",
+   "grip": "trigger",
+   "people": "cyber_liches",
+   "culture_label": "Ancients & Cyber-Liches",
+   "subset": "Ancient Relic Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "name": "Ancient Titanium Pneumatic Harpoon Rifle",
+   "godot_native": true
+  },
+  {
+   "id": "msh_mutant_biogel_cleaver",
+   "label": "Valley Mutant Osteoderm & Biogel Vat-Cleaver",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/msh_mutant_biogel_cleaver.glb",
+   "grip": "fist",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_cultural_arms_wave_b.py",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.3,
+    0.0
+   ],
+   "blade": [
+    0.34,
+    0.74
+   ],
+   "name": "Valley Mutant Osteoderm & Biogel Vat-Cleaver",
+   "godot_native": true
+  },
+  {
+   "id": "msh_mutant_biogel_spine_lobber",
+   "label": "Mutant Bio-Vat Pneumatic Spine-Lobber",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_mutant_biogel_spine_lobber.glb",
+   "grip": "trigger",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "name": "Mutant Bio-Vat Pneumatic Spine-Lobber",
+   "godot_native": true
+  },
+  {
+   "id": "msh_mutant_rc6_starlight_censer_staff",
+   "label": "RC-6 Dish-Horn & Cherenkov Censer Zealot Staff",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_mutant_rc6_starlight_censer_staff.glb",
+   "grip": "fist",
+   "people": "valley_mutants",
+   "culture_label": "Valley Mutants & Cults",
+   "subset": "Hexahedron & Ruin Cult Arms",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.24
+   ],
+   "name": "RC-6 Dish-Horn & Cherenkov Censer Zealot Staff",
+   "godot_native": true
+  },
+  {
+   "id": "msh_eternian_sanctum_tanegashima",
+   "label": "Eternian Urushi & Celadon Tanegashima",
+   "hand": "R",
+   "kind": "rifle",
+   "glb": "pieces/props/msh_eternian_sanctum_tanegashima.glb",
+   "grip": "trigger",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.06,
+    0.16,
+    0.0,
+    0.06,
+    0.44
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.08,
+    0.0,
+    0.0,
+    -0.39,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "name": "Eternian Urushi & Celadon Tanegashima",
+   "godot_native": true
+  },
+  {
+   "id": "cut_circle_lichen_scraper",
+   "label": "Cut Tin-Bronze Mirror-Rock Chisel & Circlelichen Harvester Pouch",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/cut_circle_lichen_scraper.glb",
+   "grip": "fist",
+   "people": "geomancers",
+   "culture_label": "Geomancers",
+   "subset": "Dilihan & Cut Border Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "name": "Cut Tin-Bronze Mirror-Rock Chisel & Circlelichen Harvester Pouch",
+   "godot_native": true
+  },
+  {
+   "label": "Eternian Calling-Resonator Deco Tuning-Fork Stave",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.62,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.3
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_calling_tuning_stave",
+   "name": "Eternian Calling-Resonator Deco Tuning-Fork Stave",
+   "glb": "pieces/props/etn_calling_tuning_stave.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Withdrawn Heir's Pierced Celadon-Screen Ceremonial Stave",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "blade": [
+    0.85,
+    1.265
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_withdrawn_screen_stave",
+   "name": "Withdrawn Heir's Pierced Celadon-Screen Ceremonial Stave",
+   "glb": "pieces/props/etn_withdrawn_screen_stave.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Celadon-Jade & Gilded Deco-Song Straight Jian",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "sheath": "etn_sanctum_jian_sheath",
+   "blade": [
+    0.088,
+    0.88
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_sanctum_jian",
+   "name": "Sanctum Celadon-Jade & Gilded Deco-Song Straight Jian",
+   "glb": "pieces/props/etn_sanctum_jian.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum State-Black Urushi & Celadon Jian Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "for_weapon": "etn_sanctum_jian",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_sanctum_jian_sheath",
+   "name": "Sanctum State-Black Urushi & Celadon Jian Scabbard",
+   "glb": "pieces/props/etn_sanctum_jian_sheath.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Deco Stepped-Pier Crescent Ji Halberd",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.36
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_stepped_pier_halberd",
+   "name": "Sanctum Deco Stepped-Pier Crescent Ji Halberd",
+   "glb": "pieces/props/etn_stepped_pier_halberd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Alabaster, Onyx & Closed-Eye Deco-Tracery Pavise",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_alabaster_tracery_pavise",
+   "name": "Sanctum Alabaster, Onyx & Closed-Eye Deco-Tracery Pavise",
+   "glb": "pieces/props/etn_alabaster_tracery_pavise.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Censorate Eight-Flanged Black-Iron & Celadon Guadui Mace",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.26,
+    0.0
+   ],
+   "blade": [
+    0.48,
+    0.78
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_censor_iron_mace",
+   "name": "Censorate Eight-Flanged Black-Iron & Celadon Guadui Mace",
+   "glb": "pieces/props/etn_censor_iron_mace.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Horological Bureau Brass Escapement-Wheel & Quartz Rod",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "support": [
+    0.0,
+    -0.12,
+    0.0,
+    0.0,
+    0.28,
+    0.0
+   ],
+   "blade": [
+    0.54,
+    0.845
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_clock_escapement_rod",
+   "name": "Horological Bureau Brass Escapement-Wheel & Quartz Rod",
+   "glb": "pieces/props/etn_clock_escapement_rod.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Grand Canal Watch Teal-Corded Yanmaodao Peidao Sabre",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "sheath": "etn_canal_peidao_sheath",
+   "blade": [
+    0.082,
+    0.84
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_canal_peidao",
+   "name": "Grand Canal Watch Teal-Corded Yanmaodao Peidao Sabre",
+   "glb": "pieces/props/etn_canal_peidao.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Grand Canal Watch Twin-Suspension Peidao Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "grip": "fist",
+   "for_weapon": "etn_canal_peidao",
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_canal_peidao_sheath",
+   "name": "Grand Canal Watch Twin-Suspension Peidao Scabbard",
+   "glb": "pieces/props/etn_canal_peidao_sheath.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Hexagonal Closed-Eye Sutar-Pira Enamel Shield",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_closed_eye_hex_shield",
+   "name": "Sanctum Hexagonal Closed-Eye Sutar-Pira Enamel Shield",
+   "glb": "pieces/props/etn_closed_eye_hex_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Lux Celadon & White-Porcelain Closed-Oculus Parry Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_porcelain_oculus_buckler",
+   "name": "Lux Celadon & White-Porcelain Closed-Oculus Parry Buckler",
+   "glb": "pieces/props/etn_porcelain_oculus_buckler.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Valley Cordon Lead-Clad & Porcelain Null-Grounding Lance",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.66,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.38
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Valley Cordon & Quarantine Arms",
+   "id": "etn_valley_null_lance",
+   "name": "Valley Cordon Lead-Clad & Porcelain Null-Grounding Lance",
+   "glb": "pieces/props/etn_valley_null_lance.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Valley Quarantine Lead-Sheathed & Celadon-Port Mantlet",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Valley Cordon & Quarantine Arms",
+   "id": "etn_quarantine_lead_mantlet",
+   "name": "Valley Quarantine Lead-Sheathed & Celadon-Port Mantlet",
+   "glb": "pieces/props/etn_quarantine_lead_mantlet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Song-Sanctum Urushi & Bronze Top-Magazine Repeating Crossbow",
+   "hand": "R",
+   "kind": "crossbow",
+   "grip": "trigger",
+   "support": [
+    0.0,
+    0.05,
+    0.14,
+    0.0,
+    0.05,
+    0.38
+   ],
+   "stock": [
+    0.0,
+    0.0,
+    -0.06,
+    0.0,
+    0.0,
+    -0.34,
+    0.045,
+    0.02,
+    0.06
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Doctrinal Sanctum Arms",
+   "id": "etn_song_repeating_crossbow",
+   "name": "Song-Sanctum Urushi & Bronze Top-Magazine Repeating Crossbow",
+   "glb": "pieces/props/etn_song_repeating_crossbow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Farside Kelp-Lacquered & Sea-Bronze Twin-Barbed Octopus Gaff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.8,
+    1.24
+   ],
+   "people": "eternian",
+   "culture_label": "Farside & Farport",
+   "subset": "Maritime & Overseas Arms",
+   "id": "etn_farside_octopus_gaff",
+   "name": "Farside Kelp-Lacquered & Sea-Bronze Twin-Barbed Octopus Gaff",
+   "glb": "pieces/props/etn_farside_octopus_gaff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Farport Harbour-Master's Celadon & Bronze Customs Seal Pike",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.34
+   ],
+   "people": "eternian",
+   "culture_label": "Farside & Farport",
+   "subset": "Maritime & Overseas Arms",
+   "id": "etn_farport_seal_pike",
+   "name": "Farport Harbour-Master's Celadon & Bronze Customs Seal Pike",
+   "glb": "pieces/props/etn_farport_seal_pike.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Lux Crackle-Glazed Jade-Celadon & Gold-Rimmed Steamed Tea Cup",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.065,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "etn_celadon_tea_cup",
+   "name": "Lux Crackle-Glazed Jade-Celadon & Gold-Rimmed Steamed Tea Cup",
+   "glb": "pieces/props/etn_celadon_tea_cup.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Art-Deco Faceted Crystal & Gilded Tone Sparkling Champagne Flute",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.02,
+    0.142,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "etn_tone_champagne_flute",
+   "name": "Art-Deco Faceted Crystal & Gilded Tone Sparkling Champagne Flute",
+   "glb": "pieces/props/etn_tone_champagne_flute.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Bamboo-Cupped Pleated Steamed Baozi Rice Bun",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.098,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "etn_steamed_rice_bun",
+   "name": "Sanctum Bamboo-Cupped Pleated Steamed Baozi Rice Bun",
+   "glb": "pieces/props/etn_steamed_rice_bun.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Farside Reed-Bound Dried Wineweed Kelp & Golden Roe Roll",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.172,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "eternian",
+   "culture_label": "Farside & Farport",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "farside_dried_wineweed_kelp_roll",
+   "name": "Farside Reed-Bound Dried Wineweed Kelp & Golden Roe Roll",
+   "glb": "pieces/props/farside_dried_wineweed_kelp_roll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hayrant Toasted Golden-Millet Cake & Roasted Mountain-Garlic Skewer",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.242,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Feast & Ritual Props",
+   "id": "hayrant_millet_garlic_skewer",
+   "name": "Hayrant Toasted Golden-Millet Cake & Roasted Mountain-Garlic Skewer",
+   "glb": "pieces/props/hayrant_millet_garlic_skewer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hayrant Kaen-Crested Stoneware & Silver Buckwheat Beer Mug",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.034,
+    0.106,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Feast & Ritual Props",
+   "id": "hayrant_buckwheat_beer_kaen_mug",
+   "name": "Hayrant Kaen-Crested Stoneware & Silver Buckwheat Beer Mug",
+   "glb": "pieces/props/hayrant_buckwheat_beer_kaen_mug.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sanctum Art-Deco Brass & Celadon Pneumatic Dispatch Tube Capsule",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "etn_pneumatic_brass_capsule",
+   "name": "Sanctum Art-Deco Brass & Celadon Pneumatic Dispatch Tube Capsule",
+   "glb": "pieces/props/etn_pneumatic_brass_capsule.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Censorate Accordion-Fold Mulberry Census Register & Celadon Brush",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Brush_0": "etn_celadon_ink_brush"
+   },
+   "people": "eternian",
+   "culture_label": "Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "etn_mulberry_register_and_brush",
+   "name": "Censorate Accordion-Fold Mulberry Census Register & Celadon Brush",
+   "glb": "pieces/props/etn_mulberry_register_and_brush.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Lux Imperial Kiln Bronze & Iron Pyrometric Celadon Glaze Tongs",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "blade": [
+    0.18,
+    0.56
+   ],
+   "people": "eternian",
+   "culture_label": "Lux & Eternians",
+   "subset": "Eternian Feast & Civic Props",
+   "id": "lux_pyrometric_glaze_tongs",
+   "name": "Lux Imperial Kiln Bronze & Iron Pyrometric Celadon Glaze Tongs",
+   "glb": "pieces/props/lux_pyrometric_glaze_tongs.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Hayrant Sacred Shaved-Willow Inau Prayer Wand",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hayrant",
+   "culture_label": "Hayrant",
+   "subset": "Hayrant Feast & Ritual Props",
+   "id": "hayrant_shaved_willow_inau",
+   "name": "Hayrant Sacred Shaved-Willow Inau Prayer Wand",
+   "glb": "pieces/props/hayrant_shaved_willow_inau.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Battered Isle Rustproof Cupronickel & Indigo-Cord Dike Cutlass",
+   "hand": "R",
+   "kind": "scimitar",
+   "grip": "fist",
+   "blade": [
+    0.068,
+    0.78
+   ],
+   "people": "eternian",
+   "culture_label": "Battered Isle",
+   "subset": "Battered Isle Rebel Panoply",
+   "id": "battered_cupronickel_cutlass",
+   "name": "Battered Isle Rustproof Cupronickel & Indigo-Cord Dike Cutlass",
+   "glb": "pieces/props/battered_cupronickel_cutlass.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Battered Isle Three-Fluke Cupronickel Sea-Dike Grapple & Indigo Hawser",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.34,
+    0.535
+   ],
+   "people": "eternian",
+   "culture_label": "Battered Isle",
+   "subset": "Battered Isle Rebel Panoply",
+   "id": "battered_dike_grapple_hook",
+   "name": "Battered Isle Three-Fluke Cupronickel Sea-Dike Grapple & Indigo Hawser",
+   "glb": "pieces/props/battered_dike_grapple_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Battered Isle Uncensored Latin-Type Rebel Broadsheet & Cupronickel Clip",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "eternian",
+   "culture_label": "Battered Isle",
+   "subset": "Battered Isle Rebel Panoply",
+   "id": "battered_uncensored_broadsheet",
+   "name": "Battered Isle Uncensored Latin-Type Rebel Broadsheet & Cupronickel Clip",
+   "glb": "pieces/props/battered_uncensored_broadsheet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Farport Overseas Visitor's Pelagic Nacre, Sea-Ivory & Kelp-Lacquer Click Cylinder",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "eternian",
+   "culture_label": "Farport Overseas Visitors",
+   "subset": "Maritime & Overseas Arms",
+   "id": "farport_visitor_nacre_click_cylinder",
+   "name": "Farport Overseas Visitor's Pelagic Nacre, Sea-Ivory & Kelp-Lacquer Click Cylinder",
+   "glb": "pieces/props/farport_visitor_nacre_click_cylinder.glb",
    "godot_native": true
   },
   {
