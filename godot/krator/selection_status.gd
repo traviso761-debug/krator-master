@@ -81,6 +81,8 @@ var _cond_box: VBoxContainer         # CONDITION: what is on it now (burning, fr
 var _cond_flow: HFlowContainer
 var _det_box: VBoxContainer          # KIT & SKILLS: [label, value] rows ("details": its style, weapon, armour, arms, skills)
 var _det_grid: GridContainer
+var _det_head: Button
+var det_open := false                 # KIT & SKILLS shown (its header toggles it; collapsed to start)
 
 var _obj_box: VBoxContainer
 var _prop_grid: GridContainer
@@ -303,8 +305,26 @@ func _init() -> void:
 	_det_box.visible = false
 	_det_box.add_theme_constant_override("separation", 3)
 	_npc_box.add_child(_det_box)
-	_det_box.add_child(_sec_lbl("KIT & SKILLS"))
+	# (collapsed until clicked: it is long, and the window is short of room)
+	_det_head = Button.new()
+	_det_head.flat = true
+	_det_head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_det_head.focus_mode = Control.FOCUS_NONE
+	_det_head.add_theme_font_size_override("font_size", 9)
+	for c_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		_det_head.add_theme_color_override(c_name, Color(0.76, 0.68, 0.52) if c_name == "font_color" else Color(0.98, 0.88, 0.62))
+	_det_head.add_theme_constant_override("h_separation", 0)
+	var hsb := StyleBoxEmpty.new()
+	for st_name: String in ["normal", "hover", "pressed", "focus"]:
+		_det_head.add_theme_stylebox_override(st_name, hsb)
+	_det_head.tooltip_text = "Show or hide the kit and skills"
+	_det_head.pressed.connect(func() -> void:
+		det_open = not det_open
+		_det_grid.visible = det_open
+		_det_head.text = ("▾ " if det_open else "▸ ") + "KIT & SKILLS" + ("" if det_open else "  (%d)" % (_det_grid.get_child_count() / 2)))
+	_det_box.add_child(_det_head)
 	_det_grid = GridContainer.new()
+	_det_grid.visible = det_open
 	_det_grid.columns = 2
 	_det_grid.add_theme_constant_override("h_separation", 10)
 	_det_grid.add_theme_constant_override("v_separation", 2)
@@ -553,6 +573,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				dvl.add_theme_color_override("font_color", Color(0.94, 0.92, 0.86))
 				_det_grid.add_child(dk)
 				_det_grid.add_child(dvl)
+		_det_head.text = ("▾ " if det_open else "▸ ") + "KIT & SKILLS" + ("" if det_open else "  (%d)" % (_det_grid.get_child_count() / 2))
 
 		var nbars: Array = data.get("need_bars", []) as Array
 		for ni: int in range(_need_cells.size()):
