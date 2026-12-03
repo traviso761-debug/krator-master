@@ -56,10 +56,23 @@ var day_s := DAY_S
 
 func setup(p_party: Node3D, p_combat: Node, p_crime: KCrime) -> void:
 	party = p_party
-	combat = p_combat
 	crime = p_crime
-	combat.connect("fighter_down", _on_down)
+	set_combat(p_combat)
 	party.connect("picked", _on_picked)
+
+
+## the fight followed (a host whose fights come and go, Esper's raids: each new one given here, null before it is freed).
+## With none, no one is about to see what the party does, and no one is up to chase it
+func set_combat(c: Node) -> void:
+	if combat != null and is_instance_valid(combat) and combat.is_connected("fighter_down", _on_down):
+		combat.disconnect("fighter_down", _on_down)
+	combat = c
+	if combat != null:
+		combat.connect("fighter_down", _on_down)
+
+
+func _live() -> bool:
+	return combat != null and is_instance_valid(combat)
 
 
 func minute() -> float:
@@ -91,6 +104,8 @@ func _is_party(m: Node3D) -> bool:
 
 
 func _up(m: Node3D) -> bool:
+	if not _live():
+		return true
 	var f: Dictionary = combat.call("fighter", m)
 	return f.is_empty() or not (f["ai"] as KCombatAI).out
 
@@ -98,6 +113,8 @@ func _up(m: Node3D) -> bool:
 ## everyone in the world who is not the party's
 func others() -> Array:
 	var out: Array = []
+	if not _live():
+		return out
 	for m_v: Variant in combat.get("bodies") as Array:
 		if m_v is Node3D and is_instance_valid(m_v) and not _is_party(m_v as Node3D):
 			out.append(m_v)
@@ -552,7 +569,10 @@ func _npc_offence(by: Node3D, faction: String, at: Vector3, _n: int) -> void:
 
 func step(dt: float) -> void:
 	t_s += dt
-	_step_thieves(dt)
+	if not _live():
+		cases.clear()                            # (the fight they were in is over: the chase with it)
+	else:
+		_step_thieves(dt)
 	var keep: Array = []
 	for c_v: Variant in cases:
 		var c: Dictionary = c_v

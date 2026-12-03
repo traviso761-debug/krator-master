@@ -3771,6 +3771,15 @@ func _cloth_step(dt: float) -> void:
 		if cm["name"] == _clip and cm.get("loop", true) and cm.has("root_speed"):
 			wind = -KChar._v(cm["root_speed"])
 	var grav := Vector3(0, -C_GRAV / size, 0)            # in the skeleton's units: a giant's are twice a metre
+	# a body not upright in the world (on its back, over a carrier's shoulder: krator/party/kcaptives.gd): its chains fall
+	# to the world's down, not to its feet, and there is no floor under its feet to keep them above
+	var tilted := false
+	if skeleton.is_inside_tree():
+		var dn := skeleton.global_transform.basis.inverse() * Vector3.DOWN
+		if dn.length() > 1e-6 and dn.normalized().y > -0.95:
+			tilted = true
+			grav = dn.normalized() * (C_GRAV / size)
+			ground = -1e9
 	for c in items:
 		_place_chains(c, player != null and player.is_playing())
 		for ch in c["chains"]:
@@ -3839,7 +3848,7 @@ func _cloth_step(dt: float) -> void:
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
-				if tw_arr.size() > 1 and ((tw_arr[0] as Vector3).y - (tw_arr[tw_arr.size() - 1] as Vector3).y) > 0.45 * (p_arr[0] as Vector3).distance_to(p_arr[p_arr.size() - 1]):
+				if not tilted and tw_arr.size() > 1 and ((tw_arr[0] as Vector3).y - (tw_arr[tw_arr.size() - 1] as Vector3).y) > 0.45 * (p_arr[0] as Vector3).distance_to(p_arr[p_arr.size() - 1]):
 					for k in range(x.size() - 2, 0, -1):
 						if (x[k] as Vector3).y < (x[k + 1] as Vector3).y + 0.015:
 							var p: Vector3 = x[k]
@@ -5807,6 +5816,17 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+	_capes_step(dt)
+	_skirts_step(dt)
+	_chain_fresh = true
+
+
+## the cloth alone stepped on the pose as it stands, no clip advanced: a body held in a pose and moved (carried over a
+## shoulder, krator/party/kcaptives.gd) hangs its coat, cape and skirt to the world's down as it goes
+func settle_cloth(dt: float) -> void:
+	if skeleton == null or dt <= 0.0:
+		return
+	_cloth_step(dt)
 	_capes_step(dt)
 	_skirts_step(dt)
 	_chain_fresh = true

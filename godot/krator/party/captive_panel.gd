@@ -95,7 +95,7 @@ func refresh() -> void:
 		return
 	var r: Dictionary = (captives.get("restraints") as Dictionary).get(str(rec["restraint"]), {})
 	var kind := str(r.get("kind", ""))
-	_title.text = "%s  ·  %s" % [str(rec["who"]), str(rec["faction"]).capitalize()]
+	_title.text = "%s  ·  %s" % [str(rec["who"]), str(captives.call("people_name", str(rec["faction"])))]
 	_state.text = "%s, %s" % ["Tied to the prisoner pole" if kind == "pole" else ("Locked in the cage" if kind == "cage" else "Locked in the cell"), "awake" if bool(rec["awake"]) else "out cold"]
 	for k: String in _bars:
 		(_bars[k] as ProgressBar).value = float(rec[k])
