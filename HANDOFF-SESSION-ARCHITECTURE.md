@@ -86,7 +86,8 @@ cape's cloth layer, one tool's grip, one mechanic's test bed), so the piece is w
 instead of the domain's whole history. For that to work the domain session must hold the big picture:
 - it is given **every high-level scope and design doc** its craft touches: `GODOT-PLAN.md`, the region masters'
   `PLAN.md`s, `core/charactermodels/README.md`, `data/activities.json`, the section 5 contract, `README.md`'s
-  build rules, and the relevant skills (`.claude/skills/character-modeling/`, `painting-to-3d-world`);
+  build rules, and the relevant skills in `.claude/skills/` (`godot-worldbuilding`, `character-modeling`,
+  `krator-props-and-furniture`, `painting-to-3d-world`);
 - it briefs each sub-session from those docs: what the piece must agree with (sockets, heights, field names,
   culture, region), the files it owns, what done looks like, and which skill and pitfalls to read first;
 - it checks each sub-session's result against the docs before passing it on, and folds what the sub-session
@@ -310,8 +311,14 @@ commits, and the sessions still at work pick it up from the shared branch while 
   or regions with the same pattern), even if it only fixed it in its own area.
 
 It writes them where every session will read them, in the same hand-off commit:
-- the relevant **skill's** reference (`.claude/skills/character-modeling/references/pitfalls.md`, the
-  `painting-to-3d-world` skill's notes; rebuild the `.skill` zip when a skill changes);
+- the relevant **skill**, every one the work touched. Each is checked by name at every hand-off:
+  - `.claude/skills/godot-worldbuilding/` (`SKILL.md`, `references/pitfalls.md`): anything learned building or
+    porting a world in Godot (terrain, water, streaming, placement, shaders, kit packs, headless tests). It has
+    copies in `.agents/skills/` and `.codex/skills/` for the other agents: update all three together;
+  - `.claude/skills/character-modeling/` (`references/pitfalls.md`): bodies, clothes, clips, posture, props in hand;
+  - `.claude/skills/krator-props-and-furniture/`: catalog pieces, seats, sockets, measurements;
+  - `.claude/skills/painting-to-3d-world/`: the three.js builds;
+  - rebuild a skill's `.skill` zip when that skill changes;
 - the **area's** docs: a module's `README.md` or `KNOWN_ISSUES.md`, a build's `KNOWN_ISSUES.md`, `TODO.md`
   ("Ride along with the next all-builds rebuild") for a fix that should reach every build;
 - a short **"Learned"** list in the hand-off note, so integration can check each item lands.
