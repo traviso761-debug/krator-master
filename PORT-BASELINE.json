@@ -1873,8 +1873,8 @@
    "sha256": "531900b4d68d80e3dcc6729162d2cd4f10f6ce7a1df04c1c0c39832986cfe3be"
   },
   "kits/resources/dist/resources.html": {
-   "bytes": 6888178,
-   "sha256": "821b8fb1e82518a2a9de5f2b97a20c6922c865fdf6ea57bd6cec04c80503c276"
+   "bytes": 6888217,
+   "sha256": "a4a4c6fec9f1bfd0f72bf89c5b852fcd82ec8d1866caf82a493b841b3ff36bdb"
   },
   "kits/ria/dist/ria.html": {
    "bytes": 1529641,
@@ -2097,8 +2097,8 @@
    "sha256": "d5a84e1170aa6658cba8f7a78b96325ecba5e65ee629b0c976c34f7cd663217a"
   },
   "settlements/iguana/dist/iguana.html": {
-   "bytes": 9126164,
-   "sha256": "27a94f7ffe0fb389eeaabb94e97083883881753f4fa8ef9d94c70a9953d364ea"
+   "bytes": 9126186,
+   "sha256": "f5c42a9680e4c87f9dc9ea9ec575ce656172969a5655277640b30197bce66798"
   },
   "settlements/isle-demo/dist/isle-city.html": {
    "bytes": 8260128,
@@ -2149,8 +2149,8 @@
    "sha256": "61f7e4a70b1c88a339179d28d3443e7a95ce82e8112a7559040ca85dc447f7e3"
   },
   "settlements/komodo/dist/komodo.html": {
-   "bytes": 9142708,
-   "sha256": "d80093d2a7e4514cda2cc98a0fbd4a050f5c55967933c89ea34daa3a8ca82b8b"
+   "bytes": 9142730,
+   "sha256": "8aa28e78ae95ccc872775d498aedc1ef74370a40c1f290e7a1dd1713c467d3e8"
   },
   "settlements/ledge/dist/ledge.html": {
    "bytes": 1700050,
@@ -2158,7 +2158,7 @@
   },
   "settlements/lightwall/dist/lightwall.html": {
    "bytes": 7230295,
-   "sha256": "bcb1d160be26c4b549eb9fa1a9816e89877190d32a89f9c83a956a735502e00d"
+   "sha256": "db976ee95c28f2d4586a4fce2d859ec39d6286cccef69ad2584c3cc01fd0cde1"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10780162,
@@ -2261,8 +2261,8 @@
    "sha256": "1027ca79ef0f26fd1ceaed1e37133d18f6fcb363f561b38b8ec2d669abfd2da2"
   },
   "settlements/skink/dist/skink.html": {
-   "bytes": 9023440,
-   "sha256": "cab1aa1daaaa73cc798f6e956cdb5516fda30d12c9a58d9db72bc5c4f438f8b0"
+   "bytes": 9023462,
+   "sha256": "899e09e869b2b9bf961e573e6187d8e782512d64bb091874e37f3c6721cbe087"
   },
   "settlements/skywatch/dist/skywatch.html": {
    "bytes": 6602707,
@@ -2297,8 +2297,8 @@
    "sha256": "e627d8b6663541247214fdc5178738729c8e8135c7d037c5e9f024a5820addeb"
   },
   "settlements/tuatara/dist/tuatara.html": {
-   "bytes": 9274532,
-   "sha256": "a0769b0ab6cc6a5d7194d1bbe8b2ffcae7b70239d311fcb5abdbcc6534acc47e"
+   "bytes": 9274554,
+   "sha256": "91e78b62a304bdd2e9c581d37c04b92d0af3806403edb7bf94a996c116985334"
   },
   "settlements/urundashi/dist/urundashi.html": {
    "bytes": 3526192,
