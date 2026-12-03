@@ -7,7 +7,6 @@
      "fauna_hide",
      "ground.palagonite",
      "ground.scoria",
-     "ground.shingle",
      "laurelbark",
      "laurelleaf",
      "nickelmyrtle",
@@ -21,7 +20,7 @@
     "farside": []
    },
    "record": {
-    "at": "2026-11-30",
+    "at": "2026-12-03",
     "carried": {
      "arch": 0,
      "batteredisle": 23,
@@ -35,7 +34,6 @@
       "fauna_hide",
       "ground.palagonite",
       "ground.scoria",
-      "ground.shingle",
       "laurelbark",
       "laurelleaf",
       "nickelmyrtle",
@@ -51,6 +49,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
     "views": 6
    }
   },
@@ -62,7 +61,6 @@
      "fauna_hide",
      "ground.palagonite",
      "ground.scoria",
-     "ground.shingle",
      "laurelbark",
      "laurelleaf",
      "nickelmyrtle",
@@ -82,7 +80,7 @@
     ]
    },
    "record": {
-    "at": "2026-11-30",
+    "at": "2026-12-03",
     "carried": {
      "arch": 0,
      "batteredisle": 23,
@@ -97,7 +95,6 @@
       "fauna_hide",
       "ground.palagonite",
       "ground.scoria",
-      "ground.shingle",
       "laurelbark",
       "laurelleaf",
       "nickelmyrtle",
@@ -119,6 +116,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
     "views": 6
    }
   },
@@ -131,7 +129,6 @@
      "fauna_hide",
      "ground.palagonite",
      "ground.scoria",
-     "ground.shingle",
      "laurelbark",
      "laurelleaf",
      "pandanbark",
@@ -153,7 +150,7 @@
     ]
    },
    "record": {
-    "at": "2026-11-30",
+    "at": "2026-12-03",
     "carried": {
      "arch": 0,
      "batteredisle": 23,
@@ -169,7 +166,6 @@
       "fauna_hide",
       "ground.palagonite",
       "ground.scoria",
-      "ground.shingle",
       "laurelbark",
       "laurelleaf",
       "pandanbark",
@@ -193,6 +189,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
     "views": 6
    }
   },
@@ -205,7 +202,6 @@
      "fauna_hide",
      "ground.palagonite",
      "ground.scoria",
-     "ground.shingle",
      "laurelbark",
      "laurelleaf",
      "nickelmyrtle",
@@ -229,7 +225,7 @@
     ]
    },
    "record": {
-    "at": "2026-11-30",
+    "at": "2026-12-03",
     "carried": {
      "arch": 0,
      "batteredisle": 23,
@@ -245,7 +241,6 @@
       "fauna_hide",
       "ground.palagonite",
       "ground.scoria",
-      "ground.shingle",
       "laurelbark",
       "laurelleaf",
       "nickelmyrtle",
@@ -271,6 +266,7 @@
     "errors": [],
     "mode": "drawn",
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
     "views": 6
    }
   }

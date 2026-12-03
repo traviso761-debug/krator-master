@@ -540,8 +540,10 @@ static func _material(m: Dictionary, tex: Dictionary, texrec: Dictionary, instan
 		sm.set_shader_parameter("albedo_tex", tex[map_id])
 		sm.set_shader_parameter("data_tex", tex[map_id])
 		sm.set_shader_parameter("has_tex", true)
-		var r: Array = texrec[map_id]["repeat"]
-		sm.set_shader_parameter("uv_repeat", Vector2(float(r[0]), float(r[1])))
+		var r: Array = texrec[map_id]["repeat"] if texrec[map_id].get("repeat") is Array else [1, 1]   # a record may carry repeat: null (three's default 1,1)
+		if not r.is_empty() and r[0] is Array:   # a layered texture (KGROUND's array) carries one repeat per layer: the first stands for all here
+			r = r[0]
+		sm.set_shader_parameter("uv_repeat", Vector2(float(r[0]) if r.size() > 0 and r[0] != null else 1.0, float(r[1]) if r.size() > 1 and r[1] != null else 1.0))   # nulls in it are three's 1
 		if texrec[map_id].get("offset") is Array:   # core/export's records carry three's offset (a library card's one cell)
 			var of: Array = texrec[map_id]["offset"]
 			sm.set_shader_parameter("uv_offset", Vector2(float(of[0]), float(of[1])))

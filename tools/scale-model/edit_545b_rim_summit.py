@@ -26,7 +26,7 @@ SEED = 54502
 def main():
     dry = '--dry' in sys.argv
     D = P.load()
-    if not D.get('edit_545'):
+    if not D.get('edit_545r'):
         sys.exit('edit 45 has not run')
     if D.get('edit_545b'):
         sys.exit('edit 45b has run already')

@@ -24,6 +24,11 @@ var talk: CanvasLayer = null
 var members := {}               # hero -> Member (the same node while he is in the party, adopted by it)
 var entries := {}               # hero -> his talk entry (crowd-entry shape: id, actor, talk_lines, talk_name, ...)
 var joined := ""                # the hero with the player now ("" none)
+var _lod_dt := {}               # hero -> the time not yet stepped (one far or out of view is stepped every LOD_EVERY frames)
+var _lod_frame := 0
+const LOD_NEAR := 30.0          # m: nearer than this, or in view and nearer than LOD_SEEN, a hero is stepped every frame
+const LOD_SEEN := 70.0
+const LOD_EVERY := 4
 
 
 func setup(p_host: Node3D, p_sim: Node3D, p_talk: CanvasLayer) -> void:
@@ -105,8 +110,33 @@ func frame(dt: float) -> void:
 			var path2: Array = m.get("path")
 			if path2.is_empty():
 				m.set("yaw", lerp_angle(float(m.get("yaw")), float(at["yaw"]), clampf(dt * 3.0, 0.0, 1.0)))
-		m.call("step", dt)
+		# a figure's step (its clip, IK and cloth) is ~3 ms: one far off or out of view is stepped every LOD_EVERY frames
+		# with the time gathered since (each hero on his own frame, so two never fall on the same one)
+		# (and its cloth hangs still: a step with the time gathered would run the cloth's 1/60 s substeps all at once)
+		var step_dt: float = float(_lod_dt.get(hero, 0.0)) + dt
+		_lod_dt[hero] = 0.0
+		var near: bool = talking or _near(m, feet)
+		var fig: Node = m.get("fig")
+		if fig != null and bool(fig.get("cloth")) != near:
+			fig.set("cloth", near)
+		if not near:
+			var slot: int = members.keys().find(hero)
+			if (_lod_frame + slot) % LOD_EVERY != 0 and step_dt < 0.25:
+				_lod_dt[hero] = step_dt
+				continue
+		m.call("step", step_dt)
 		e["yaw"] = float(m.get("yaw"))
+	_lod_frame += 1
+
+
+func _near(m: Node3D, feet: Vector3) -> bool:
+	if not m.visible:
+		return false
+	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam == null:
+		return true
+	var d: float = cam.global_position.distance_to(feet)
+	return d < LOD_NEAR or (d < LOD_SEEN and cam.is_position_in_frustum(feet + Vector3(0.0, 1.0, 0.0)))
 
 
 ## the hero goes with the player: out of the world's hands, into the party

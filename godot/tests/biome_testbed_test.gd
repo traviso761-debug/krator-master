@@ -12,7 +12,7 @@ extends SceneTree
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
-	"bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
+	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
 	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
@@ -81,11 +81,11 @@ func _check_manifest_and_files() -> void:
 		if not seen.has(req):
 			missing.append(req)
 
-	ok("all 18 required biomes are present in manifest.json",
-		biomes.size() == 18 and missing.is_empty(),
+	ok("all %d required biomes are present in manifest.json" % REQUIRED_BIOMES.size(),
+		biomes.size() == REQUIRED_BIOMES.size() and missing.is_empty(),
 		"%d biomes, %d stations, missing=%s" % [biomes.size(), total_stations, str(missing)])
 
-	var alpha_ok := names.size() == 18
+	var alpha_ok := names.size() == REQUIRED_BIOMES.size()
 	for i: int in range(1, names.size()):
 		if names[i - 1].to_lower() >= names[i].to_lower():
 			alpha_ok = false
@@ -120,8 +120,9 @@ func _check_gallery_biomes_menu() -> void:
 	var list_box: VBoxContainer = nav_d.get("list_box")
 	var st_dict: Dictionary = nav_d.get("state", {})
 	var rendered: PackedStringArray = st_dict.get("rendered_biomes", PackedStringArray())
-	ok("Gallery Biomes Nav Menu opens with all 18 biome groups and indented station lists",
-		panel != null and panel.visible and list_box != null and list_box.get_child_count() == 18 and rendered.size() == 18,
+	ok("Gallery Biomes Nav Menu opens with all %d biome groups and indented station lists" % REQUIRED_BIOMES.size(),
+		panel != null and panel.visible and list_box != null and list_box.get_child_count() == REQUIRED_BIOMES.size()
+		and rendered.size() == REQUIRED_BIOMES.size(),
 		"%d groups rendered" % (list_box.get_child_count() if list_box != null else 0))
 
 	# Test search filter inside nav menu
@@ -225,8 +226,8 @@ func _check_testbed_scene_and_ecology() -> void:
 			var wr: Node3D = tb.get("world_root")
 			if wr != null and wr.has_meta("ground"):
 				loaded_all += 1
-	ok("all 18 biomes load their default 3D station cleanly in BiomeTestbed",
-		loaded_all == 18,
-		"%d / 18 loaded with ground" % loaded_all)
+	ok("all %d biomes load their default 3D station cleanly in BiomeTestbed" % REQUIRED_BIOMES.size(),
+		loaded_all == REQUIRED_BIOMES.size(),
+		"%d / %d loaded with ground" % [loaded_all, REQUIRED_BIOMES.size()])
 
 	tb.queue_free()

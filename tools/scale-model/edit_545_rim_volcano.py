@@ -96,7 +96,7 @@ def main():
     T32.rivers_downhill(D, E0, En, whas0)
     empty = np.zeros(E0.shape, bool)
     rep['reclimate'] = T32.finish(D, E0, En, W1, whas0, wlev0, whas0.copy(), wlev0.copy(), empty, empty, SEED)
-    D['edit_545'] = '5.1 edit 45'      # test_smodel's lake check reads the middle volcano at its restored summit
+    D['edit_545r'] = '5.1 edit 45'     # test_smodel's lake check reads the middle volcano at its restored summit
     P.save(D)
     json.dump(rep, open(os.path.join(HERE, 'edit_545_rim_volcano.report.json'), 'w', encoding='utf-8', newline='\n'),
               ensure_ascii=False, indent=1)

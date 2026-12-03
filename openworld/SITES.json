@@ -122,6 +122,17 @@
    "relief": 1,
    "note": "The East Abyss basin, Yuni Valley, and East Rim near-environs (e abysss + Yuni Valley + east rim), cut for east-abyss biome polish and 1:1 openworld inspection (2026-11-25)."
   },
+  "battered-isle": {
+   "name": "Battered Isle, its tidal sound and the Shroudhills shore",
+   "order": 10,
+   "origin_px": [435, 259],
+   "origin_note": "Pinned 2026-12-02 to Bè-tõ-pò's pin (sbattered1), the frame of its baked ground (godot/data/battered-port), so every coordinate baked in it holds.",
+   "sites": ["sbattered1"],
+   "polygons": ["rmwetgzft4x9d"],
+   "smooth": true,
+   "relief": 1,
+   "note": "settlements/battered-port/PLAN-GODOT.md: Godot-native, as Esper and Guari (no HTML step, no cut). The far land is openworld/battered-isle/tools/export_godot.py (godot/data/battered-isle: the 5.1 model at 2 km over px 395..530 x 200..305: the isle's polygon, the tidal sound and the Shroudhills / Tsunami Coast shore); the site's ground is settlements/battered-port/tools/bake_ground.py (BP_SITE blended to the model)."
+   },
   "ehighlands": {
    "name": "Eastern Highlands (Guari, Tiguantin & Hill Talei)",
    "origin_px": [1074, 888],
@@ -234,6 +245,7 @@
   "sx4srhrf5g": {"name": "Locus", "type": "town", "culture": "eastabyss", "reach_km": 18, "page": "settlements/locus", "model": true},
   "sdownback1": {"name": "Downback", "type": "village", "culture": "yuni", "reach_km": 10, "page": null, "model": true},
   "supspring1": {"name": "Upsprings", "type": "village", "culture": "yuni", "reach_km": 10, "page": null, "model": true},
+  "sbattered1": {"name": "Battered Isle", "type": "town", "region": "battered-isle", "reach_km": 18, "culture": "eternian", "page": "settlements/battered-port", "state": "planned", "model": true, "notes": "Bè-tõ-pò (Bare-Stone Port): the Unpainted Eternian exiles' holdout on a worn cinder cone's +115 m crater-rim bench over the Kettle lagoon, brokering the Farport, Yonni and Ria Sound coaster trade. Godot-native (settlements/battered-port/PLAN-GODOT.md); its pixel lives in the model (60-settlements.js)."},
   "s5p5j083tj": {"name": "Guari", "type": "city", "px": 1095, "py": 911, "model": true, "region": "ehighlands", "reach_km": 18, "culture": "guari", "page": "godot/guari.tscn", "state": "built"},
   "sguariviejo1": {"name": "Tiguantin Viejo", "type": "town", "px": 1093, "py": 860, "model": true, "region": "ehighlands", "reach_km": 14, "culture": "guari", "page": "godot/tiguantin_viejo.tscn", "state": "built"},
   "sguariqorip1": {"name": "Qoripata", "type": "town", "px": 1097, "py": 919, "model": true, "region": "ehighlands", "reach_km": 14, "culture": "guari", "page": "godot/qoripata.tscn", "state": "built"},

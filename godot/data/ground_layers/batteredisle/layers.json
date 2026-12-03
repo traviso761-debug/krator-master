@@ -1,0 +1,60 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "scoria",
+      "library": "ground.scoria",
+      "tile_m": 2.6,
+      "mean_linear": [
+        0.1441,
+        0.10395,
+        0.08849
+      ],
+      "albedo": "tex/layer_0_scoria.albedo.webp",
+      "normal_rough": "tex/layer_0_scoria.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "shingle",
+      "library": "ground.shingle",
+      "tile_m": 2.2,
+      "mean_linear": [
+        0.30531,
+        0.30225,
+        0.29508
+      ],
+      "albedo": "tex/layer_1_shingle.albedo.webp",
+      "normal_rough": "tex/layer_1_shingle.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "tuff",
+      "library": "rock.palagonite",
+      "tile_m": 3.0,
+      "mean_linear": [
+        0.48181,
+        0.19438,
+        0.05009
+      ],
+      "albedo": "tex/layer_2_tuff.albedo.webp",
+      "normal_rough": "tex/layer_2_tuff.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "basalt",
+      "library": "rock.columnar",
+      "tile_m": 3.2,
+      "mean_linear": [
+        0.19925,
+        0.18124,
+        0.15433
+      ],
+      "albedo": "tex/layer_3_basalt.albedo.webp",
+      "normal_rough": "tex/layer_3_basalt.nr.webp"
+    }
+  ],
+  "set": "batteredisle"
+}
