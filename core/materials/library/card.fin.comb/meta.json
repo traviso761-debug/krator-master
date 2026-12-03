@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.fin.comb",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.fin.comb.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-77d8-7037-b13f-7c9e3221e4f1), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject, and no magenta showing through the fins: paint them opaque; no grey or white background; no shadow on the background. Flat, even, shadowless lighting, as if on a light table, so the fins read as translucent. Subject: nine long narrow fin-shaped leaves, each six to eight times as long as it is wide, lying straight from the top of its cell to the bottom, thick and swollen as if filled with water, glassy and translucent-looking with fine parallel ribs running their length and a slightly darker central rib, both edges fringed with a dense row of fine white hairs a few millimetres long, each hair holding a tiny clear droplet; vary the fins slightly in width and taper. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject, and no magenta showing through the fins: paint them opaque; no grey or white background; no shadows. Flat, even, shadowless lighting, as if on a light table, so the fins read as translucent. Subject: nine fin leaves 6-8x as long as wide, cell-long, water-swollen, glassy, fine ribs, dark midrib, edges of droplet-tipped hairs. Muted, even colour so it can be tinted. No text.",
+  "sha1": "beca91e461997e5dc63fea5a54ec115350e2d116"
+ }
+}

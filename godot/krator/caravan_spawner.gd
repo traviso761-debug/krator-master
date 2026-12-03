@@ -25,6 +25,8 @@ const FAUNA_PACK_ANDARU_DZAGH := "res://data/vehicles/andaru_dzagh_kulanewa_faun
 const FAUNA_PACK_VOTH := "res://data/vehicles/voth_bay_fauna_rigged.glb"
 const FAUNA_PACK_FARSIDE_BATTERED := "res://data/vehicles/farside_battered_fauna_rigged.glb"
 const FAUNA_PACK_ANCIENT_WALKERS := "res://data/vehicles/ancient_keeper_walkers_rigged.glb"
+const FAUNA_PACK_FLEETBORN := "res://data/vehicles/fleetborn_pelagic_fauna_rigged.glb"
+const FAUNA_PACK_ZEIJANI_THRONE_RINGSEA := "res://data/fauna/zeijani_throne_ringsea_fauna_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
@@ -790,6 +792,73 @@ const FAUNA_SPECS: Dictionary = {
 		"flying": false,
 		"stride_mps": 1.35,
 	},
+
+	# --- Pack 11: `fleetborn_pelagic_fauna_rigged.glb` (2 Rigged Fleet-Born & Drownlands Pelagic Species -> 84 total) ---
+	"fb_click_porpoise": {
+		"glb_path": FAUNA_PACK_FLEETBORN,
+		"node_name": "fb_click_porpoise",
+		"tack_slots": [],
+		"move_clip": "swim_cycle",
+		"idle_clip": "idle_stand",
+		"flying": false,
+		"stride_mps": 2.85,
+	},
+	"fb_drownlands_trench_ray": {
+		"glb_path": FAUNA_PACK_FLEETBORN,
+		"node_name": "fb_drownlands_trench_ray",
+		"tack_slots": [],
+		"move_clip": "swim_cycle",
+		"idle_clip": "idle_stand",
+		"flying": false,
+		"stride_mps": 2.40,
+	},
+
+	# --- Pack 12: `zeijani_throne_ringsea_fauna_rigged.glb` (5 Ring Sea, Zeijani Dhelv & Throne Geothermal Species -> 89 total) ---
+	"rs_giant_sea_lion": {
+		"glb_path": FAUNA_PACK_ZEIJANI_THRONE_RINGSEA,
+		"node_name": "rs_giant_sea_lion",
+		"tack_slots": [],
+		"move_clip": "galumph_walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.25,
+	},
+	"zeijani_cave_olm_salamander": {
+		"glb_path": FAUNA_PACK_ZEIJANI_THRONE_RINGSEA,
+		"node_name": "zeijani_cave_olm_salamander",
+		"tack_slots": ["Slot_Tack_ZeijaniCopperPannier"],
+		"move_clip": "walk_cycle",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.05,
+	},
+	"throne_maleo_geothermal_bird": {
+		"glb_path": FAUNA_PACK_ZEIJANI_THRONE_RINGSEA,
+		"node_name": "throne_maleo_geothermal_bird",
+		"tack_slots": [],
+		"move_clip": "strut_walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
+	"rs_wild_coconut_crab": {
+		"glb_path": FAUNA_PACK_ZEIJANI_THRONE_RINGSEA,
+		"node_name": "rs_wild_coconut_crab",
+		"tack_slots": [],
+		"move_clip": "walk_cycle",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 0.90,
+	},
+	"islander_village_taro_pig": {
+		"glb_path": FAUNA_PACK_ZEIJANI_THRONE_RINGSEA,
+		"node_name": "islander_village_taro_pig",
+		"tack_slots": [],
+		"move_clip": "walk_cycle",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.15,
+	},
 }
 
 ## `steer_lock_deg` (four-wheelers): how far the front axle is drawn turned. The vardo's is its own `steer_turn_cycle`
@@ -1230,6 +1299,48 @@ const CORRIDOR_PRESETS: Dictionary = {
 		"trailer": "",
 		"trailer_slots": [],
 	},
+	"fleetborn_click_porpoise_pod": {
+		"fauna": "fb_click_porpoise",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"drownlands_trench_ray_glide": {
+		"fauna": "fb_drownlands_trench_ray",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"zeijani_tube_copper_olm_train": {
+		"fauna": "zeijani_cave_olm_salamander",
+		"tack": ["Slot_Tack_ZeijaniCopperPannier"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"ringsea_geyser_sealion_rookery": {
+		"fauna": "rs_giant_sea_lion",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"throne_maleo_sands_nesting_colony": {
+		"fauna": "throne_maleo_geothermal_bird",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"ring_isles_palm_coconut_crab_forage": {
+		"fauna": "rs_wild_coconut_crab",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	"islander_village_taro_pig_drove": {
+		"fauna": "islander_village_taro_pig",
+		"tack": [],
+		"trailer": "",
+		"trailer_slots": [],
+	},
 }
 
 static var _pack_cache: Dictionary = {}    # glb_path -> raw full Node3D scene
@@ -1379,6 +1490,8 @@ static func _instantiate_named_entry(glb_path: String, node_name: String, conver
 						"idle_perch", "fly_soar", "fly_flap", "glide", "idle_weave", "calm_sway",
 						"idle_throat_pulse", "walk_hop", "swim_stroke", "bound_leap",
 						"walk_cycle", "idle_breathe", "crawl", "patrol_scan",
+						"idle_stand", "idle_swim", "swim_cycle", "moonpool_surface", "echolocate_click",
+						"galumph_walk", "strut_walk", "peck_cycle", "sand_dig",
 					] or an_low.ends_with("_loop")
 					new_anim.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 					var kept_tracks := 0

@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.785,
+    1.036
+   ],
+   "seam_before": [
+    1.301,
+    1.247
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "organic",
+  "id": "organic.cushion.fur",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "organic.cushion.fur.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-610c-70d9-ae12-0d49fbd03946), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the close-packed surface of a hard alpine cushion plant made of thousands of short, thick, blunt fin-tips 1 to 2 cm across, each a stubby rounded lobe with a faint central rib, packed edge to edge and overlapping like scales or fish fins, no gaps between them; the fin-tips a deep violet-black (#2e2236, #3a2a40, #4a2450), slightly paler wine-violet on their upper faces (#5a2a5a), each tip edged with a fringe of fine stiff silver-white hairs (#c8c8d0) that catch together into a frosty sheen, darker in the narrow creases. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: close-packed hard alpine cushion plant of thousands of short blunt fin-tips 1 to 2 cm, each a stubby lobe with faint rib, overlapping like scales, no gaps; deep violet-black (#2e2236, #4a2450), paler wine-violet on top (#5a2a5a), each tip fringed with stiff silver-white hairs (#c8c8d0) in a frosty sheen, darker in creases. Full colour.",
+  "sha1": "d837eda3f4e2dfbc87e01decab0a3037dd6c20ca"
+ }
+}

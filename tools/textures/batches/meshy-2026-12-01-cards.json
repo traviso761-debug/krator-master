@@ -1,0 +1,35 @@
+[
+ {
+  "src": "card.rosette.night.png",
+  "out": "core/materials/library/card.rosette.night",
+  "record": {
+   "id": "card.rosette.night",
+   "family": "leaf",
+   "colour": "#ffffff",
+   "roughness": 0.75,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-9c50-7020-9834-4b587c8be9eb), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject: the leaves are so dark a violet they read as black, never bright purple or pink; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: the top two rows, six open alpine rosettes seen straight down from above, each a flat radial rosette of twenty to thirty broad lance-shaped fleshy leaves, the leaves black-violet (#1e1622, #2a1a2e, #3a2240) with a network of dark blood-red veins (#8a1e2a), their edges and undersides thickly furred with silver-white hair (#c8c6cc) that shows as a pale rim round every leaf, a tight silver-haired bud at the centre; the bottom row, three of the same rosettes closed for the night, every leaf folded up and inward into a tight round ball so only the silver-furred leaf backs show, a hint of black-violet between them. Full colour: not tinted. No text, no border, no watermark.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject: the leaves are so dark a violet they read as black, never bright purple or pink; no grey or white background; no shadows. Flat shadowless light. Subject: top two rows: six open rosettes from above, 20-30 fleshy lance leaves, black-violet (#2a1a2e), red veins (#8a1e2a), silver fur rim, silver bud; bottom row: three closed into balls, silver backs out. Full colour. No text."
+   },
+   "kind": "card"
+  },
+  "options": {
+   "size": 1024,
+   "anchor": "none",
+   "pad": 0.02,
+   "key": "#ff00ff",
+   "spill": "edge",
+   "key_lo": 60,
+   "key_hi": 170,
+   "choke": 2
+  }
+ }
+]

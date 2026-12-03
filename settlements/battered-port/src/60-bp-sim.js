@@ -270,6 +270,12 @@ const BP_SIM = (function(){
   }, { settlement: 'battered_port' });
 
   function addBPPlace(id, name, kind, x, z, actsMap, yOpt){
+   /* a place set on a landmark's table spot follows the landmark where the town moved it (off a street, out of the crater wall);
+      a home is set on its own laid lot's centre already, and is never pulled onto a landmark that once stood near it */
+   for (let k = 0; kind !== 'home' && k < plans.lots.length; k++) {
+    const m = plans.lots[k].movedFrom;
+    if (m && Math.hypot(m[0] - x, m[1] - z) < 2) { x = plans.lots[k].x; z = plans.lots[k].z; break; }
+   }
    const n = nav.nearest(x, z);
    const y = yOpt == null ? BP_SITE.bareGround(x, z) : yOpt;
    return SIM.place({
@@ -283,7 +289,7 @@ const BP_SIM = (function(){
   const whRim = addBPPlace('bp.wh.rim', 'Upper Rim Contraband Strongroom', 'warehouse', 238, -432, { WORK: 24 });
   const whVault = addBPPlace('bp.wh.vault', 'Da-wò-hò Sea-Cave Vault', 'warehouse', -292, -24, { WORK: 24 }, 5.2);
   const whGranary = addBPPlace('bp.wh.granary', 'Tsunami-Proof +96 m Basalt Granary', 'warehouse', -65, -612, { WORK: 20 });
-  const quayStop = addBPPlace('bp.stop.kettle', 'Kettle Truce-Berth and Hoist Quay', 'harbor', 8, -118, { WORK: 60, TRADE: 40 }, 3.4);
+  const quayStop = addBPPlace('bp.stop.kettle', 'Kettle Truce-Berth and Hoist Quay', 'harbor', 13.87, -109.29, { WORK: 60, TRADE: 40 }, 3.4);
 
   SIM.store(whRim.id, { kind: 'warehouse', cap: 9000 });
   SIM.store(whVault.id, { kind: 'warehouse', cap: 9000 });
@@ -311,8 +317,8 @@ const BP_SIM = (function(){
    { id: 'bp.work.weaver',  name: 'Tan-Bark Sail-Loft',            x: -418, z: -182, out: ['sail_hemp'],        rate: 2.1 },
    { id: 'bp.work.terrace', name: 'Wrack-Manured Scoria Terraces', x: -12,  z: -675, out: ['sweet_potato', 'taro', 'tea'], rate: 4.5 },
    { id: 'bp.work.cellar',  name: 'Palagonite Alecap Vault',       x: 142,  z: -575, out: ['alecap'],           rate: 1.8 },
-   { id: 'bp.work.fish',    name: 'Kettle Squid & Kelp Landing',   x: 84,   z: -130, out: ['fish'],             rate: 3.6, y: 3.8 },
-   { id: 'bp.work.dock',    name: 'Podocarp Lugger Yard',          x: -215, z: -128, out: ['ship_timber'],      rate: 2.0, y: 3.6 }
+   { id: 'bp.work.fish',    name: 'Kettle Squid & Kelp Landing',   x: 81.67, z: -138.14, out: ['fish'],             rate: 3.6, y: 3.8 },
+   { id: 'bp.work.dock',    name: 'Podocarp Lugger Yard',          x: -106.92, z: -142.31, out: ['ship_timber'],      rate: 2.0, y: 3.6 }
   ];
   for (let i = 0; i < worksSpec.length; i++) {
    const W = worksSpec[i];

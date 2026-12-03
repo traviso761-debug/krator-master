@@ -1,0 +1,116 @@
+{
+  "biome": "batteredisle",
+  "station": "strait",
+  "page": "biomes/batteredisle/dist/batteredisle-strait.html",
+  "box": [
+    -192,
+    -264,
+    288,
+    216
+  ],
+  "hero_view": {
+    "name": "shingle-pocket-cove",
+    "pos": [
+      82,
+      14,
+      -45
+    ],
+    "target": [
+      -12,
+      -41.17,
+      3
+    ],
+    "agl": 14,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "shroudhills-strait-mist",
+      "pos": [
+        -42,
+        53.88,
+        -125
+      ],
+      "target": [
+        420,
+        -30,
+        18
+      ],
+      "agl": 38,
+      "wet": false
+    },
+    {
+      "name": "shingle-pocket-cove",
+      "pos": [
+        82,
+        14,
+        -45
+      ],
+      "target": [
+        -12,
+        -41.17,
+        3
+      ],
+      "agl": 14,
+      "wet": true
+    },
+    {
+      "name": "intertidal-wrack-ledge",
+      "pos": [
+        66,
+        10,
+        62
+      ],
+      "target": [
+        4,
+        49.11,
+        2
+      ],
+      "agl": 10,
+      "wet": true
+    },
+    {
+      "name": "rookery-arch-cliff",
+      "pos": [
+        95,
+        18,
+        148
+      ],
+      "target": [
+        -22,
+        131.38,
+        14
+      ],
+      "agl": 18,
+      "wet": true
+    },
+    {
+      "name": "kelp-smuggler-sound",
+      "pos": [
+        142,
+        16,
+        12
+      ],
+      "target": [
+        45,
+        -8,
+        1
+      ],
+      "agl": 16,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 78,
+    "instances": 11914,
+    "buckets": 13,
+    "triangles": 37648,
+    "materials": 29,
+    "textures": 30,
+    "records": 1079,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

@@ -83,12 +83,15 @@ func set_combat(c: Node) -> void:
 			if is_instance_valid(m_v):
 				_take_from_fight(m_v as Node3D)
 	if combat != null and is_instance_valid(combat):
+		if combat.get("keeper") == self:
+			combat.set("keeper", null)
 		if combat.is_connected("fighter_down", _on_down):
 			combat.disconnect("fighter_down", _on_down)
 		if combat.is_connected("fight_over", _on_fight_over):
 			combat.disconnect("fight_over", _on_fight_over)
 	combat = c
 	if combat != null:
+		combat.set("keeper", self)            # (once a fight is over, the knocked out come to on our clock, not the fight's)
 		combat.connect("fighter_down", _on_down)
 		combat.connect("fight_over", _on_fight_over)
 
@@ -1010,6 +1013,20 @@ func _step_wakes() -> void:
 			fallen.erase(m_v)
 			continue
 		var fr: Dictionary = fallen[m]
+		# (the fight's own word on him, KPartyCombat's: knocked out by pain and come to in the fight, he is up; or,
+		# knocked out and bled to death, dead)
+		if str(fr["as"]) == "out" and not captives.has(m) and not carries.values().any(func(c): return (c as Dictionary)["m"] == m):
+			if str(m.get_meta("down_as", "")) == "dead":
+				fr["as"] = "dead"
+			elif combat != null and not m.has_meta("down_as"):
+				var cf: Dictionary = combat.call("fighter", m)
+				if not cf.is_empty() and not (cf["ai"] as KCombatAI).out:
+					var things: Dictionary = party.get("things")
+					for id: String in things.keys():
+						if (things[id] as Dictionary).get("body_of") == m:
+							party.call("remove_thing", id)
+					fallen.erase(m)
+					continue
 		if str(fr["as"]) != "out" or t < float(fr["wake_at"]):
 			continue
 		if combat != null and bool(combat.get("fighting")) and not captives.has(m):

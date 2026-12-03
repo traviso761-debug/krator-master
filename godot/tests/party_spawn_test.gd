@@ -60,6 +60,7 @@ func _process(_dt: float) -> bool:
 		return false
 	party = yard.get("party")
 	combat = yard.get("combat")
+	combat.set("routs", false)        # (a lone hostile against four breaks and leaves the field in seconds: morale_test has that)
 	panel = yard.get("spawn_ui")
 	var ms: Array = party.get("members")
 	if ms.size() < 2:

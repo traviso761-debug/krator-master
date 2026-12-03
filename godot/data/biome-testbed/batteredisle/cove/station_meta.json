@@ -1,0 +1,116 @@
+{
+  "biome": "batteredisle",
+  "station": "cove",
+  "page": "biomes/batteredisle/dist/batteredisle.html",
+  "box": [
+    -112,
+    -152,
+    368,
+    328
+  ],
+  "hero_view": {
+    "name": "upturned-coal-collar",
+    "pos": [
+      105,
+      16.08,
+      132
+    ],
+    "target": [
+      156,
+      75.31,
+      8
+    ],
+    "agl": 14.17,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "breached-cove-jaws",
+      "pos": [
+        -82,
+        32.2,
+        185
+      ],
+      "target": [
+        28,
+        45,
+        4
+      ],
+      "agl": 24.13,
+      "wet": false
+    },
+    {
+      "name": "palagonite-sea-arch",
+      "pos": [
+        -32,
+        12,
+        88
+      ],
+      "target": [
+        -88,
+        38,
+        6
+      ],
+      "agl": 12,
+      "wet": true
+    },
+    {
+      "name": "tuff-spring-grotto",
+      "pos": [
+        12,
+        14,
+        -58
+      ],
+      "target": [
+        48,
+        -108,
+        10
+      ],
+      "agl": 14,
+      "wet": true
+    },
+    {
+      "name": "exile-rim-overlook",
+      "pos": [
+        185,
+        128.18,
+        -135
+      ],
+      "target": [
+        -15,
+        45,
+        -65
+      ],
+      "agl": 22,
+      "wet": false
+    },
+    {
+      "name": "upturned-coal-collar",
+      "pos": [
+        105,
+        16.08,
+        132
+      ],
+      "target": [
+        156,
+        75.31,
+        8
+      ],
+      "agl": 14.17,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 96,
+    "instances": 7850,
+    "buckets": 17,
+    "triangles": 45344,
+    "materials": 42,
+    "textures": 37,
+    "records": 889,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

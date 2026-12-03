@@ -81,7 +81,8 @@ func lib_mat(set_name: String, tile_m: float, tint := Vector3.ONE, tint_k := 0.0
 	var m := ShaderMaterial.new()
 	m.shader = TRI_SHADER
 	m.set_shader_parameter("albedo_tex", _lib_tex(set_name, "albedo.jpg"))
-	m.set_shader_parameter("normal_tex", _lib_tex(set_name, "normal.jpg", true))
+	var nf := "normal.png" if FileAccess.file_exists(repo_root + "/core/materials/library/" + set_name + "/normal.png") and not FileAccess.file_exists(repo_root + "/core/materials/library/" + set_name + "/normal.jpg") else "normal.jpg"   # a set may ship its normal lossless (metal.bronze.verdigris)
+	m.set_shader_parameter("normal_tex", _lib_tex(set_name, nf, true))
 	m.set_shader_parameter("rough_tex", _lib_tex(set_name, "roughness.png"))
 	m.set_shader_parameter("tile_m", tile_m)
 	m.set_shader_parameter("tint", tint)

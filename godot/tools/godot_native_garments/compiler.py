@@ -1301,7 +1301,7 @@ def compile_godot_garment(
                 legged=legged,
                 allow_floating=allow_floating,
             )
-            shutil.move(str(tmp_root / "pieces" / body_id / f"{gid}.glb"), str(dst_glb))
+            dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
         finally:
             gcore.ROOT = orig_root
 

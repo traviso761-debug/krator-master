@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.003,
+    0.899
+   ],
+   "seam_before": [
+    1.239,
+    1.436
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.9,
+   "rough_var": 0.15,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.cloudforest.litter",
+  "metal": 0,
+  "roughness": 0.9,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.cloudforest.litter.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-8f2e-7770-ba1d-3f340208b82d), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the sodden floor of a high cloud forest, a thick layer of wet fallen leaves, small twigs and fine hanging-lichen threads matted together with low cushions of grey-green and moss-green moss (#4e6a3e, #7c8a70), the leaves dark brown and grey-brown and half rotted (#5a4a36, #6a5a40), scattered among them small fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some fresh and some wilted brown, tiny clear water droplets beaded on the moss and the fins, dark wet soil (#2e2a22) showing in a few gaps. Damp, cool, matte. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: sodden cloud-forest floor: wet fallen leaves, twigs and fine lichen threads matted with low grey-green moss cushions (#4e6a3e), half-rotted dark brown leaves (#5a4a36); scattered fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some wilted brown; water droplets beaded on moss and fins; dark wet soil in gaps. Matte. Full colour.",
+  "sha1": "c9e79ed1df7f28122b3ac121b36170ec3911024c"
+ }
+}

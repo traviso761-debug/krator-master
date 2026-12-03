@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.532,
+    0.729
+   ],
+   "seam_before": [
+    1.398,
+    1.414
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.3,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "mineral",
+  "id": "mineral.quartz.milky.stepped",
+  "metal": 0,
+  "roughness": 0.3,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "mineral.quartz.milky.stepped.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8f50-7273-b603-b3e5569c3b02), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on stone surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: finely dressed courses of pure snow-white milky vein-quartz and semi-translucent rock-crystal ashlar blocks (#f5f4ef to #e4e8ec) laid with razor-thin silver-grey mortar hairlines (#b8c0c8); each block shows subtle natural crystalline cleavage facets, faint internal cool ice-grey quartz phantoms (#ccd6de), and crisp bevelled arrises that catch light cleanly without dirt or moss. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on stone surface filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: finely dressed courses of pure snow-white milky vein-quartz and semi-translucent rock-crystal ashlar blocks (#f5f4ef to #e4e8ec) laid with razor-thin silver-grey mortar hairlines (#b8c0c8); each block shows subtle natural crystalline cleavage facets, faint internal cool ice-grey quartz phantoms (#ccd6de), and crisp bevelled arrises that catch light cleanly without dirt or moss. Full colour.",
+  "sha1": "906fa714b2dbd173e2c281fb2053ad4401aa8314"
+ }
+}

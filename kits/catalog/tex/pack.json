@@ -871,6 +871,314 @@
     "sourceMean": 0.6795
    }
   },
+  "fbByssus": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbByssus.albedo.webp"
+   },
+   "lib": "cloth.silk.golden_cable",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.18,
+   "scale": [
+    0.34,
+    0.34
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "49d543fc43dd2c6be0ec6d67073c36b3d3556e76",
+    "normal": "735bac2d17cb1bdddfaa8273525af2b0eb304f7d",
+    "roughness": "2bcfe11a63a9c6e5ab5a24f63313b72b867e9a7e"
+   },
+   "specular": 0.42,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.62,
+    "sourceMean": 0.6321
+   }
+  },
+  "fbCatechu": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbCatechu.albedo.webp"
+   },
+   "lib": "patterns/fleet-born/catechu-three-ring-border",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.32,
+   "scale": [
+    0.48,
+    0.48
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "f7dba39f804375c2409b348d6ac959590e0ce3bb",
+    "normal": "a3531bed3e516c710719bfdc3d91fbdb1f9dc9f4",
+    "roughness": "576df42b7f5bd7cdc8ed8b88986e90892aa6b169"
+   },
+   "specular": 0.22,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.54,
+    "sourceMean": 0.3321
+   }
+  },
+  "fbCoral": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbCoral.albedo.webp"
+   },
+   "lib": "stone.coral",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.28,
+   "scale": [
+    0.34,
+    0.34
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "1b2da64ae15e8db9b73949a8a16b5d5217e192cc",
+    "normal": "ceeaadab11a25b82f71bfa01953580a7c7d462de",
+    "roughness": "aa44ffccb6a0a468b3d27080c7d9a784677d6960"
+   },
+   "specular": 0.28,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.25,
+    "mean": 0.66,
+    "sourceMean": 0.7402
+   }
+  },
+  "fbKelpOil": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbKelpOil.albedo.webp"
+   },
+   "lib": "cloth.kelp.oilskin",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.16,
+   "scale": [
+    0.42,
+    0.42
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "1fd76d51ddcef196c2b3383ce8dc3e6a030ec1b7",
+    "normal": "f8059e4c4bd34f6cb25d857625e4cfc870a8c66c",
+    "roughness": "4951e8ca1aa06fd6c763a9829d4c741f517e7953"
+   },
+   "specular": 0.42,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.25,
+    "mean": 0.5,
+    "sourceMean": 0.4582
+   }
+  },
+  "fbNephrite": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbNephrite.albedo.webp"
+   },
+   "lib": "stone.nephrite",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.12,
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "8216b9d0e2fb9bb2002ea374f6f6786c696463b1",
+    "normal": "f727cf6b8a5e595e65d9d9fe4e83895c5b3797df",
+    "roughness": "bc806bdee0e0b8bc0932dc85f14560563c76011d"
+   },
+   "specular": 0.45,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.55,
+    "sourceMean": 0.3417
+   }
+  },
+  "fbPaktong": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbPaktong.albedo.webp"
+   },
+   "lib": "metal.paktong.brushed",
+   "metal": 0.85,
+   "normalScale": 1.0,
+   "roughLift": 0.12,
+   "scale": [
+    0.42,
+    0.42
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "a9e37f9f9f851198a838b223c74ffe7f67df5592",
+    "normal": "e1637b4654fdfbfc5dfaa4574cfdbc31aab08c4c",
+    "roughness": "7f27cff84782c49a6c49b403841561f688cff288"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.68,
+    "sourceMean": 0.8231
+   }
+  },
+  "fbRayHide": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbRayHide.albedo.webp"
+   },
+   "lib": "leather.shagreen.rayskin",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.22,
+   "scale": [
+    0.28,
+    0.28
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "da20d10ec6d49dde2a4126eaafd30917878b37df",
+    "normal": "9eb10d6fcd8d4b2ccac4e562c6c4e60a4d897979",
+    "roughness": "d3d8011fefc360f2560331b85d939c394be2a303"
+   },
+   "specular": 0.36,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.25,
+    "mean": 0.52,
+    "sourceMean": 0.5294
+   }
+  },
+  "fbSerpentinite": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbSerpentinite.albedo.webp"
+   },
+   "lib": "rock.serpentinite",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.26,
+   "scale": [
+    0.55,
+    0.55
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "2882be0fdeb2f48c26f7aa1f730e48eeedacff81",
+    "normal": "1699a66dbe0a1c5ff03fd7dfe8b89dd6bf264ccf",
+    "roughness": "4284cbdc243f481a740a87e667b1743889eb0a63"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.3,
+    "mean": 0.52,
+    "sourceMean": 0.2796
+   }
+  },
+  "fbSeveBleue": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbSeveBleue.albedo.webp"
+   },
+   "lib": "patterns/fleet-born/seve-bleue-batik",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.3,
+   "scale": [
+    0.45,
+    0.45
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "05d0e439eb9785d18d0199359ddec0567b6fffdb",
+    "normal": "92b54d12ad33f77224ae0db7cb39247770662332",
+    "roughness": "908439a496bd30a72c6bda911d25715ec8ab90e9"
+   },
+   "specular": 0.24,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.52,
+    "sourceMean": 0.6646
+   }
+  },
+  "fbSignalFlag": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbSignalFlag.albedo.webp"
+   },
+   "lib": "patterns/fleet-born/signal-flag-patchwork",
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "roughLift": 0.32,
+   "scale": [
+    0.52,
+    0.52
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "18124a9ce1b1daad6abda30a617019cbc080ab23",
+    "normal": "6c476086953dbee1d32591de8a208a8dd311cbca",
+    "roughness": "85df2231c5f0701cab9f054573d03424803ecbdd"
+   },
+   "specular": 0.22,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.58,
+    "sourceMean": 0.4941
+   }
+  },
+  "fbWaveScale": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "fbWaveScale.albedo.webp"
+   },
+   "lib": "patterns/fleet-born/paktong-wave-scale",
+   "metal": 0.88,
+   "normalScale": 1.0,
+   "roughLift": 0.14,
+   "scale": [
+    0.36,
+    0.36
+   ],
+   "size": 256,
+   "source": {
+    "albedo": "e38278bc517a41857efc10e25b1bf5a77a40f5bb",
+    "normal": "1af3c29d26f2e1f8b4b4c8aef7bff0af48bf194d",
+    "roughness": "e7561cfdad8c022464abfc90685c99b392f01e51"
+   },
+   "specular": 0.48,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.62,
+    "sourceMean": 0.4895
+   }
+  },
   "feather": {
    "breakup": null,
    "card": false,

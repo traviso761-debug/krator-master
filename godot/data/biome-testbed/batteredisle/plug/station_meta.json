@@ -1,0 +1,85 @@
+{
+  "biome": "batteredisle",
+  "station": "plug",
+  "page": "biomes/batteredisle/dist/batteredisle-plug.html",
+  "box": [
+    -104,
+    -272,
+    376,
+    208
+  ],
+  "hero_view": {
+    "name": "garnierite-serpentine-seam",
+    "pos": [
+      148,
+      105.45,
+      -52
+    ],
+    "target": [
+      112,
+      31.99,
+      6
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "radial-dike-hogback",
+      "pos": [
+        168,
+        97.47,
+        142
+      ],
+      "target": [
+        75,
+        232.75,
+        24
+      ],
+      "agl": 22,
+      "wet": false
+    },
+    {
+      "name": "garnierite-serpentine-seam",
+      "pos": [
+        148,
+        105.45,
+        -52
+      ],
+      "target": [
+        112,
+        31.99,
+        6
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "seamount-beacon-crest",
+      "pos": [
+        -62,
+        199.79,
+        -58
+      ],
+      "target": [
+        0,
+        143.37,
+        92
+      ],
+      "agl": 32,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 53,
+    "instances": 8549,
+    "buckets": 16,
+    "triangles": 95975,
+    "materials": 20,
+    "textures": 20,
+    "records": 1220,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

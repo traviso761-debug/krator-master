@@ -1,0 +1,99 @@
+{
+ "compiler_version": 2,
+ "culture": "cflit_qbon",
+ "module": "cflit_qbon_body_mods",
+ "compile_seconds": 31.16,
+ "male_count": 2,
+ "female_count": 2,
+ "prop_count": 0,
+ "avg_garment_kb": 573.2,
+ "total_glb_mb": 2.24,
+ "people": null,
+ "male_items": [
+  {
+   "id": "mod_cflit_valved_nostrils",
+   "name": "cFl\u012bt-qB\u014dn Muscular Valved Nostrils & Dive-Brow Contour",
+   "slot": "mods",
+   "role": "mod",
+   "glb": "pieces/mpfb_male/mod_cflit_valved_nostrils.glb",
+   "grants": {
+    "valved_nostrils": true
+   },
+   "group": "nostrils",
+   "kind": "genetic",
+   "replaces_head": false,
+   "crease_uv2": true,
+   "edge_bevel": 0.0012,
+   "mesh_tangents": true,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "skin_cflit_myoglobin_salt",
+   "name": "cFl\u012bt-qB\u014dn Myoglobin Flush, Sea-Salt Rime & Collapsible Costal-Arch Shading",
+   "slot": "mods",
+   "role": "mod",
+   "glb": "pieces/mpfb_male/skin_cflit_myoglobin_salt.glb",
+   "group": "skin_detail",
+   "kind": "genetic",
+   "skin_detail": {
+    "material": "Skin.cflit_myoglobin_detail",
+    "repeat": 0.0,
+    "nscale": 0.72,
+    "mask": "Skin.cflit_myoglobin_mask"
+   },
+   "pattern": {
+    "skin2": "#3e2248",
+    "skin3": "#dce2ea",
+    "kind": "marble",
+    "amount": 0.42
+   },
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "female_items": [
+  {
+   "id": "mod_cflit_valved_nostrils",
+   "name": "cFl\u012bt-qB\u014dn Muscular Valved Nostrils & Dive-Brow Contour",
+   "slot": "mods",
+   "role": "mod",
+   "glb": "pieces/mpfb_female/mod_cflit_valved_nostrils.glb",
+   "grants": {
+    "valved_nostrils": true
+   },
+   "group": "nostrils",
+   "kind": "genetic",
+   "replaces_head": false,
+   "crease_uv2": true,
+   "edge_bevel": 0.0012,
+   "mesh_tangents": true,
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  },
+  {
+   "id": "skin_cflit_myoglobin_salt",
+   "name": "cFl\u012bt-qB\u014dn Myoglobin Flush, Sea-Salt Rime & Collapsible Costal-Arch Shading",
+   "slot": "mods",
+   "role": "mod",
+   "glb": "pieces/mpfb_female/skin_cflit_myoglobin_salt.glb",
+   "group": "skin_detail",
+   "kind": "genetic",
+   "skin_detail": {
+    "material": "Skin.cflit_myoglobin_detail",
+    "repeat": 0.0,
+    "nscale": 0.72,
+    "mask": "Skin.cflit_myoglobin_mask"
+   },
+   "pattern": {
+    "skin2": "#3e2248",
+    "skin3": "#dce2ea",
+    "kind": "marble",
+    "amount": 0.42
+   },
+   "made_by": "godot_native_v2",
+   "godot_native": true
+  }
+ ],
+ "props": []
+}

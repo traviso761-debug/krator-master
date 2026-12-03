@@ -38,6 +38,7 @@ var kit := "oidong"       # ground.json's kit: "highrift" is the High Rift's tre
 ## the hamlets' footprints (oidong/ov_village.gd plan().boxes) and their centres [x, z, r]: nothing grows in a house
 var keep_out: Array = []
 var keep_out_near: Array = []
+var tree_clear: Array = []   # [x, z, ry, half_x, half_z, margin]: walled grounds (oidong.gd, the monastery) no tree comes near
 var snow_m := 4244.0
 ## THE PLANTED (oidong/ov_village.gd swap_standins): where a kit's stand-in plant stood in a hamlet, one of the valley's
 ## own species: [x, y, z, kind, height, seed]. An orchard's rows are one species a plot (blossom: cherry or haze blossom),
@@ -72,8 +73,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 
 
 func _load_lib() -> bool:
-	var pjson := LIB + "flora/protos.json"
-	var wjson := LIB + "flora/world.json"
+	var pjson := _lib_dir() + "flora/protos.json"
+	var wjson := _lib_dir() + "flora/world.json"
 	if not FileAccess.file_exists(pjson) or not FileAccess.file_exists(wjson):
 		return false
 	var pd: Variant = JSON.parse_string(FileAccess.get_file_as_string(pjson))
@@ -82,6 +83,8 @@ func _load_lib() -> bool:
 	var meta_by_key := {}
 	for pr_v: Variant in ((pd as Dictionary)["protos"] as Array):
 		var pr: Dictionary = pr_v
+		if not _take_proto(pr):
+			continue
 		var key := str(pr["key"])
 		meta_by_key[key] = pr
 		var sp := str(pr["species"])
@@ -115,6 +118,26 @@ func _load_lib() -> bool:
 				(protos[pkey]["parts"] as Array).append({"mesh": mm.mesh, "material": mmi.material_override, "use_colors": mm.use_colors})
 	lib_w.free()
 	return not protos.is_empty()
+
+
+## the flora library's folder (a scene on another kit's library overrides it: godot/erehwon_vale/ev_flora.gd)
+func _lib_dir() -> String:
+	return LIB
+
+
+## whether a prototype of the library joins this scene's species (all of them here)
+func _take_proto(_pr: Dictionary) -> bool:
+	return true
+
+
+## the height a ground cluster stands at (its ground's, a little in; a cluster on the water takes the water's)
+func _cluster_y(_sp: String, _x: float, _z: float, y: float) -> float:
+	return y - 0.04
+
+
+## the species a hamlet's planted stand-ins become, by kind (PLANT here)
+func _plant_map() -> Dictionary:
+	return PLANT
 
 
 func _pool(pkey: String) -> Array:
@@ -163,8 +186,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "giantlotus"
 		return ""
 	var wet := float(ground.call("wet_at", x, z))
-	if wet > 0.985 or Vector2(x, z).length() < GLADE_R or _in_house(x, z, 3.0):
-		return ""       # the river's own channel (the bake's wet field is 1 across it), the seat's glade, a hamlet's houses
+	if wet > 0.985 or Vector2(x, z).length() < GLADE_R or _in_house(x, z, 3.0) or _in_tree_clear(x, z):
+		return ""       # the river's own channel (the bake's wet field is 1 across it), the seat's glade, a hamlet's houses, the walls' clear zone
 	if kit == "highrift":
 		# THE HIGH RIFT grows no trees (biomes/highrift): a cloud pine or a bell-pod willow by the water, one cell in thirty
 		if wet > 0.5 and sl < 0.2 and u < 0.035:
@@ -253,6 +276,23 @@ func _clearing(x: float, z: float) -> float:
 	return g
 
 
+## in a walled ground's clear zone (tree_clear: [x, z, ry, half_x, half_z, margin]): no tree within margin of the box,
+## the zone's edge wandering a little with the ground so the forest line does not read as a ruled stamp
+func _in_tree_clear(x: float, z: float) -> bool:
+	for b_v: Variant in tree_clear:
+		var b: Array = b_v
+		var dx := x - float(b[0])
+		var dz := z - float(b[1])
+		var r := float(b[2])
+		# the box's own frame: Basis(UP, ry) turned back
+		var lx := dx * cos(r) - dz * sin(r)
+		var lz := dx * sin(r) + dz * cos(r)
+		var m := float(b[5]) * (0.85 + 0.3 * Smp.vnoise2(x / 60.0, z / 60.0, 53))
+		if absf(lx) < float(b[3]) + m and absf(lz) < float(b[4]) + m:
+			return true
+	return false
+
+
 ## in a hamlet's footprint (or within `pad` of its houses' boxes, which carry 1.5 m already)
 func _in_house(x: float, z: float, _pad: float) -> bool:
 	for c_v: Variant in keep_out_near:
@@ -319,7 +359,7 @@ func _compute(centre: Vector2) -> Dictionary:
 		var z := float(e[2])
 		var d := Vector2(x - centre.x, z - centre.y).length()
 		var kind := str(e[3])
-		var list: Array = PLANT.get(kind, [])
+		var list: Array = _plant_map().get(kind, [])
 		if list.is_empty() or d > (UG_R if kind == "flowers" else TREE_R):
 			continue
 		var hp := KRand.cell(SEED + 41, int(round(x * 8.0)), int(round(z * 8.0)))
@@ -392,7 +432,7 @@ func _compute(centre: Vector2) -> Dictionary:
 			var pkey: String = keys[int(KRand.unit(KRand.mix32(h + 5)) * keys.size()) % keys.size()]
 			if not out.has(pkey):
 				out[pkey] = PackedFloat32Array()
-			_xform(out[pkey], x, y - 0.04, z, TAU * KRand.unit(KRand.mix32(h + 7)), 0.85 + 0.4 * KRand.unit(KRand.mix32(h + 6)))
+			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), 0.85 + 0.4 * KRand.unit(KRand.mix32(h + 6)))
 			n["clusters"] += 1
 	return {"centre": centre, "pools": out, "n": n}
 

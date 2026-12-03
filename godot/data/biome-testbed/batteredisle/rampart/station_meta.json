@@ -1,0 +1,116 @@
+{
+  "biome": "batteredisle",
+  "station": "rampart",
+  "page": "biomes/batteredisle/dist/batteredisle-rampart.html",
+  "box": [
+    -216,
+    -288,
+    264,
+    192
+  ],
+  "hero_view": {
+    "name": "boulder-ridge-bench",
+    "pos": [
+      12,
+      30.13,
+      -78
+    ],
+    "target": [
+      48,
+      9.06,
+      4
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "blowhole-compression-plume",
+      "pos": [
+        -92,
+        18,
+        52
+      ],
+      "target": [
+        -36,
+        34.87,
+        14
+      ],
+      "agl": 18,
+      "wet": true
+    },
+    {
+      "name": "radial-dike-stacks",
+      "pos": [
+        -55,
+        34.41,
+        -145
+      ],
+      "target": [
+        -168,
+        -68,
+        18
+      ],
+      "agl": 28,
+      "wet": false
+    },
+    {
+      "name": "megatsunami-trimline",
+      "pos": [
+        98,
+        59.02,
+        95
+      ],
+      "target": [
+        185,
+        76.65,
+        18
+      ],
+      "agl": 22,
+      "wet": false
+    },
+    {
+      "name": "boulder-ridge-bench",
+      "pos": [
+        12,
+        30.13,
+        -78
+      ],
+      "target": [
+        48,
+        9.06,
+        4
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "scoria-gully-scarp",
+      "pos": [
+        195,
+        88.46,
+        -135
+      ],
+      "target": [
+        275,
+        29.19,
+        12
+      ],
+      "agl": 26.01,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 35,
+    "instances": 4543,
+    "buckets": 18,
+    "triangles": 37991,
+    "materials": 36,
+    "textures": 28,
+    "records": 336,
+    "errors": 0,
+    "hazards": 10
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

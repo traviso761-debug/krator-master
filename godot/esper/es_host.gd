@@ -17,6 +17,8 @@ var walker_heat := 0.0
 var walker_where := "outdoors"
 var walker_felt := 20.0
 var _acc := 0.0
+var _sim_acc := INF             # the town's lines are read once a second (they walk every citizen and store); the rest 5 a second
+var _sim_extra := ""
 var _last_clock_min := -1.0
 var _map_dead := -1
 var _last_status_sig := ""
@@ -258,8 +260,20 @@ func tick(dt: float) -> void:
 	_acc += dt
 	if _acc < 0.2:
 		return
+	_sim_acc += _acc
 	_acc = 0.0
-	var sim: Node = scene.get("sim")
+	if _sim_acc >= 1.0:
+		_sim_acc = 0.0
+		_sim_extra = _sim_lines(scene.get("sim"))
+	var p: Vector3 = cam.global_position
+	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, _sim_extra)
+	_tick_walker_heat()
+	_refresh_status()
+	_update_minimap()
+
+
+## the panel's lines on the town: its air and heat, its people, its trade, its raiders
+func _sim_lines(sim: Node) -> String:
 	var extra := ""
 	if sim != null:
 		var hs: Dictionary = sim.call("heat_summary")
@@ -276,11 +290,7 @@ func tick(dt: float) -> void:
 		if not band.is_empty():
 			var rd: Dictionary = sim.get("raid")
 			extra += "\nRaiders: %s, %d riders%s" % [str(band["name"]), int(band["riders_now"]), ("  ·  RAID: " + str(rd.get("state", ""))) if not rd.is_empty() else ""]
-	var p: Vector3 = cam.global_position
-	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, extra)
-	_tick_walker_heat()
-	_refresh_status()
-	_update_minimap()
+	return extra
 
 
 ## the walker's own heat: where it stands (under a roof, in a shadow, by the water, in the sun), on the sim's clock

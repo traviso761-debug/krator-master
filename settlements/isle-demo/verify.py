@@ -98,6 +98,9 @@ half the food made."""
 # at a busy place of the drawn town; the negative moves one drawn figure 50 m from its actor's pose
 CIT_JS = r"""(neg)=>{const S=ISLE.SIM,end=ISLE.TUNE.sim.clock.start+1440+600;if(S.clock.m<end)ISLE.simRun(end-S.clock.m);
  ISLE.view(ISLE.cur.town==='Valapo'?'village hall':'palace');ISLE.citizens.update();return ISLE.citizens.check({shift:!!neg});}"""
+# the people's names (src/47z-isle-names.js on core/names): every actor of the towns named in its people's tongue, some carrying a
+# parent of their house; the negative names one Kautoan as a Kimr
+NAMES_JS = r"""(neg)=>ISLE.names.check({wrong:!!neg})"""
 # P7c, the canoe line (src/47-isle-trade.js, 61-isle-canoes.js): an hour into the next day (a lakatoi docked at each stop),
 # the drawn town's vessels shown exactly while docked (the negative flips one); then, after the citizens (mid-morning),
 # the line's checks on a snapshot of the books (ISLE.tradeChecks) and each with its negative on a changed copy
@@ -270,6 +273,12 @@ async def run_city(a):
                         r = await pg.evaluate(CIT_JS, 'shift')
                         print(('  PASS  ' if not r['ok'] else '  MISSED') + ' negative (a figure 50 m off its pose) : ' + r['detail'])
                         if r['ok']: tf.append('negative citizens')
+                        r = await pg.evaluate(NAMES_JS, None)
+                        print(('  PASS  ' if r['ok'] else '  FAIL  ') + r['name'] + ' : ' + r['detail'])
+                        if not r['ok']: tf.append(r['name'])
+                        r = await pg.evaluate(NAMES_JS, 'wrong')
+                        print(('  PASS  ' if not r['ok'] else '  MISSED') + ' negative (a Kautoan named as a Kimr) : ' + r['detail'])
+                        if r['ok']: tf.append('negative names')
                         for r in await pg.evaluate(TRADE_JS, None):
                             print(('  PASS  ' if r['ok'] else '  FAIL  ') + r['name'] + ' : ' + str(r['detail']))
                             if not r['ok']: tf.append(r['name'])

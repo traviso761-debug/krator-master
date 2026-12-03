@@ -35,6 +35,8 @@ const KIT_QB := "qiblai"
 const PACK := "res://data/kits/xanadu.glb"
 const PACK_QB := "res://data/kits/qiblai.glb"
 const QIBLAI_SHARE := 2.0 / 3.0
+## the share a scene draws from the Qiblai kit (the valley's two in three; the Sultanate's own vale, godot/erehwon_vale.gd, less)
+static var qiblai_share := QIBLAI_SHARE
 const KRand := preload("res://tests/rand/krand.gd")
 const Kit := preload("res://oidong/kit/ov_kit.gd")
 const FIELD_SHADER := preload("res://esper/es_field.gdshader")
@@ -153,7 +155,7 @@ static func _mix(slots: Array, id: String) -> Array:
 			buildings += 1
 			if QB_FOR.has(key):
 				can.append(i)
-	var want := mini(can.size(), int(round(float(buildings) * QIBLAI_SHARE)))
+	var want := mini(can.size(), int(round(float(buildings) * qiblai_share)))
 	can = _shuffled(can, id, 300)
 	for q in range(want):
 		var i := int(can[q])

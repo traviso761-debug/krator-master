@@ -104,7 +104,7 @@ func _process(_dt: float) -> bool:
 	ok("a left click on the other sister selects her", str(hit.get("kind", "")) == "member" and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible)
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, true)
 	ok("shift adds: both are selected, the first still leads", (party.get("selected") as Array).size() == 2 and party.call("leader") == kira)
-	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == 2)
+	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == (party.get("members") as Array).size())
 	# ctrl click: in or out of the selection; a dragged box: everyone in it
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, false, true)
 	var out_one: bool = (party.get("selected") as Array).size() == 1 and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible
@@ -310,7 +310,12 @@ func _process(_dt: float) -> bool:
 	party.call("select", kiri, true)
 	var both: Dictionary = party.call("order_interact", tid("coffer"), [], true)
 	run(16.0)
-	ok("the two of them lift it together, one at each end", bool(both["ok"]) and bool(coffer.get("carried", false)) and str(ri.get("hauling")) != "" and bool(kiri.get("slaved")))
+	ok("the two of them lift it together, one at each end", bool(both["ok"]) and bool(coffer.get("carried", false)) and str(ri.get("hauling")) != "" and bool(kiri.get("slaved")),
+		"order %s (%s), carried %s, hauling '%s', slaved %s" % [str(both.get("ok")), str(both.get("why", "")), str(coffer.get("carried", false)), str(ri.get("hauling")), str(kiri.get("slaved"))])
+	if (party.get("hauls") as Array).is_empty():   # the rest walks the haul: without one it proves nothing, and indexing it stops the run
+		print("party_test: %d passed, %d failed (stopped: no haul to walk)" % [passes, fails])
+		quit(1)
+		return true
 	party.call("order_move", Vector3(0.0, 0.0, 0.0))
 	run(1.5)
 	var pace: float = party.call("haul_speed", (party.get("hauls") as Array)[0])

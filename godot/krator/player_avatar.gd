@@ -1770,6 +1770,9 @@ static func build_combat_spec_from_preset(preset: Dictionary) -> Dictionary:
 		"toughness": clampf(73.0 + m_wgt * 8.0 + m_mus * 6.0, 54.0, 94.0),
 		"strength": clampf(68.0 + m_mus * 14.0 + m_wgt * 6.0 + m_hgt * 4.0, 50.0, 95.0),
 		"dexterity": clampf(81.0 - m_wgt * 6.0 + m_mus * 4.0, 56.0, 95.0),
+		"athletics": clampf(64.0 + m_mus * 8.0 - m_wgt * 8.0, 40.0, 92.0),
+		"stealth": clampf(52.0 - m_hgt * 6.0 - m_wgt * 6.0, 30.0, 88.0),
+		"leadership": clampf(50.0 + clampf(float(mv.get("age", 0.0)), -1.0, 1.0) * 30.0 + m_hgt * 4.0, 30.0, 85.0),
 	}
 
 	return {
@@ -1845,7 +1848,9 @@ class WalkerAvatarRig extends Node3D:
 		if fig != null:
 			fig.name = "AvatarFigure"
 			fig.position = Vector3.ZERO
-			fig.set_process(false)
+			# the avatar steps the figure itself (_process below): Godot turns the figure's processing back on at _ready,
+			# so it is switched off once the figure is ready, not before add_child (else it is posed twice a frame)
+			fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
 			add_child(fig)
 			current_clip = fig._clip if fig._clip != "" else idle_clip
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):
