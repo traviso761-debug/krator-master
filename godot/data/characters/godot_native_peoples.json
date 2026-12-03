@@ -12071,9 +12071,12 @@
        "muscle": 0.3,
        "age": 0.06,
        "proportions": 0.1,
-       "mouth-angles-down-up": 1.0,
-       "mouth-scale-horiz-decr-incr": 0.3,
-       "cheek-volume-decr-incr": 0.35
+       "mouth-angles-down-up": 1.8,
+       "mouth-scale-horiz-decr-incr": 0.9,
+       "cheek-volume-decr-incr": 0.8,
+       "cheek-bones-decr-incr": 0.5,
+       "mouth-lowerlip-volume-decr-incr": -0.4,
+       "mouth-upperlip-volume-decr-incr": -0.3
       },
       "beard": "grinsegold_full_beard"
      },

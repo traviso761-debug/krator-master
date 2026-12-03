@@ -1195,7 +1195,7 @@ def outfit(s: str) -> Dict[str, Any]:
         "hair_colors": ["#16110e"],
         "eye_colors": ["#2a1a12"],
         "morph": {"weight": 0.34, "muscle": 0.30, "age": 0.06, "proportions": 0.10,
-                  "mouth-angles-down-up": 1.0, "mouth-scale-horiz-decr-incr": 0.30, "cheek-volume-decr-incr": 0.35},
+                  "mouth-angles-down-up": 1.8, "mouth-scale-horiz-decr-incr": 0.9, "cheek-volume-decr-incr": 0.8, "cheek-bones-decr-incr": 0.5, "mouth-lowerlip-volume-decr-incr": -0.4, "mouth-upperlip-volume-decr-incr": -0.3},
     }
     if s == "m":
         out["beard"] = os.environ.get("BWZ_BEARD", "grinsegold_full_beard")    # (worn under the head piece's curls)
