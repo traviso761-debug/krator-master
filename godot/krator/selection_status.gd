@@ -77,6 +77,10 @@ var _need_cells: Array = []        # [{lbl, bar}]
 var _ties_box: VBoxContainer
 var _household_lbl: Label
 var _ties_flow: HFlowContainer
+var _cond_box: VBoxContainer         # CONDITION: what is on it now (burning, frozen, poisoned...), as pills ("effects")
+var _cond_flow: HFlowContainer
+var _det_box: VBoxContainer          # KIT & SKILLS: [label, value] rows ("details": its style, weapon, armour, arms, skills)
+var _det_grid: GridContainer
 
 var _obj_box: VBoxContainer
 var _prop_grid: GridContainer
@@ -250,7 +254,7 @@ func _init() -> void:
 	c_grid.add_theme_constant_override("h_separation", 8)
 	c_grid.add_theme_constant_override("v_separation", 3)
 	_npc_box.add_child(c_grid)
-	for _ci: int in range(4):
+	for _ci: int in range(6):
 		var cell_hb := HBoxContainer.new()
 		cell_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell_hb.add_theme_constant_override("separation", 4)
@@ -283,6 +287,28 @@ func _init() -> void:
 		l_hb.add_child(lbar)
 		limb_grid.add_child(l_hb)
 		_limb_cells.append({"lbl": llbl, "bar": lbar})
+
+	# Condition: what is on it now (a host that sends "effects"; none sent, it hides)
+	_cond_box = VBoxContainer.new()
+	_cond_box.visible = false
+	_cond_box.add_theme_constant_override("separation", 3)
+	_npc_box.add_child(_cond_box)
+	_cond_box.add_child(_sec_lbl("CONDITION"))
+	_cond_flow = HFlowContainer.new()
+	_cond_flow.add_theme_constant_override("h_separation", 4)
+	_cond_flow.add_theme_constant_override("v_separation", 3)
+	_cond_box.add_child(_cond_flow)
+	# Kit & skills: [label, value] rows (a host that sends "details")
+	_det_box = VBoxContainer.new()
+	_det_box.visible = false
+	_det_box.add_theme_constant_override("separation", 3)
+	_npc_box.add_child(_det_box)
+	_det_box.add_child(_sec_lbl("KIT & SKILLS"))
+	_det_grid = GridContainer.new()
+	_det_grid.columns = 2
+	_det_grid.add_theme_constant_override("h_separation", 10)
+	_det_grid.add_theme_constant_override("v_separation", 2)
+	_det_box.add_child(_det_grid)
 
 	# Need Bars Section
 	_npc_box.add_child(_sec_lbl("NEED BARS (FULFILLMENT)"))
@@ -474,10 +500,59 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				var lmax: float = maxf(1.0, float(ld.get("max", 100.0)))
 				var lr: float = clampf(lcur / lmax, 0.0, 1.0)
 				llbl.text = str(ld.get("label", "Limb"))
-				lbar.set_bar(lr, _health_color(lr), "%d" % int(round(lcur)))
+				# (a note: crippled, bleeding, plated, a prosthetic; its whole say in the tooltip)
+				var note: String = str(ld.get("note", ""))
+				lbar.set_bar(lr, _health_color(lr), ("%d · %s" % [int(round(lcur)), note]) if note != "" else "%d" % int(round(lcur)))
+				(llbl.get_parent() as Control).tooltip_text = str(ld.get("tip", ""))
 				(llbl.get_parent() as Control).visible = true
 			else:
 				(llbl.get_parent() as Control).visible = false
+
+		# what is on it now: a pill each, harmful ones red, with how strong
+		var effs: Array = data.get("effects", []) as Array
+		_cond_box.visible = not effs.is_empty()
+		for ch_e: Node in _cond_flow.get_children():
+			_cond_flow.remove_child(ch_e)   # (a freed row must not hold the window tall this frame)
+			ch_e.queue_free()
+		for ev: Variant in effs:
+			if not (ev is Dictionary):
+				continue
+			var ed: Dictionary = ev as Dictionary
+			var bad: bool = bool(ed.get("harmful", true))
+			var pill := Label.new()
+			pill.text = str(ed.get("label", "")) + (("  %d%%" % int(round(float(ed["level"]) * 100.0))) if ed.has("level") else "")
+			pill.tooltip_text = str(ed.get("tip", ""))
+			pill.mouse_filter = Control.MOUSE_FILTER_PASS
+			pill.add_theme_font_size_override("font_size", 9)
+			pill.add_theme_color_override("font_color", Color(1.0, 0.74, 0.68) if bad else Color(0.74, 0.92, 1.0))
+			var psb := StyleBoxFlat.new()
+			psb.bg_color = Color(0.26, 0.09, 0.08, 0.92) if bad else Color(0.08, 0.16, 0.24, 0.92)
+			psb.border_color = (ed.get("color", Color(0.80, 0.34, 0.30) if bad else Color(0.36, 0.62, 0.90)) as Color)
+			psb.set_border_width_all(1)
+			psb.set_corner_radius_all(3)
+			psb.content_margin_left = 5.0
+			psb.content_margin_right = 5.0
+			pill.add_theme_stylebox_override("normal", psb)
+			_cond_flow.add_child(pill)
+		var dets: Array = data.get("details", []) as Array
+		_det_box.visible = not dets.is_empty()
+		for ch_d: Node in _det_grid.get_children():
+			_det_grid.remove_child(ch_d)   # (a freed row must not hold the window tall this frame)
+			ch_d.queue_free()
+		for dv: Variant in dets:
+			if dv is Array and (dv as Array).size() >= 2:
+				var dk := Label.new()
+				dk.text = str((dv as Array)[0]) + ":"
+				dk.add_theme_font_size_override("font_size", 9)
+				dk.add_theme_color_override("font_color", Color(0.76, 0.68, 0.52))
+				var dvl := Label.new()
+				dvl.text = str((dv as Array)[1])
+				dvl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				dvl.custom_minimum_size = Vector2(230.0, 0.0)
+				dvl.add_theme_font_size_override("font_size", 9)
+				dvl.add_theme_color_override("font_color", Color(0.94, 0.92, 0.86))
+				_det_grid.add_child(dk)
+				_det_grid.add_child(dvl)
 
 		var nbars: Array = data.get("need_bars", []) as Array
 		for ni: int in range(_need_cells.size()):
@@ -497,6 +572,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 		var sties: Array = data.get("social_ties", []) as Array
 		if _ties_box != null:
 			for ch_t: Node in _ties_flow.get_children():
+				_ties_flow.remove_child(ch_t)   # (a freed row must not hold the window tall this frame)
 				ch_t.queue_free()
 			var has_social: bool = (hh_sum != "") or (not sties.is_empty())
 			_ties_box.visible = has_social
@@ -532,6 +608,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 					_ties_flow.add_child(tbtn)
 	else:
 		for ch: Node in _prop_grid.get_children():
+			_prop_grid.remove_child(ch)   # (a freed row must not hold the window tall this frame)
 			ch.queue_free()
 		var props: Array = data.get("properties", []) as Array
 		for pv: Variant in props:
@@ -552,6 +629,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 				_prop_grid.add_child(vl)
 
 		for ch2: Node in _obj_bars_box.get_children():
+			_obj_bars_box.remove_child(ch2)   # (a freed row must not hold the window tall this frame)
 			ch2.queue_free()
 		var obars: Array = data.get("bars", []) as Array
 		for obv: Variant in obars:

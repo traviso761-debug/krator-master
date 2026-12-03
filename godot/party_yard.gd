@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -12,6 +12,10 @@ extends Node3D
 ## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
 ## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
 ## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
+## The ability bar (bottom right, krator/party/ability_bar.gd) is the selected one's guards, strikes and arms as icons:
+## hover for the name, click to do it, right click an arm for its next load; a higher skill or a new arm adds icons. The
+## Test Wizard (the third portrait) has every power: every style's strikes, every arm, which fire only from the bar, and
+## icons to bring raiders, a Stalker, and to make the party whole. Space stops the clock anywhere.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
@@ -72,6 +76,15 @@ func _ready() -> void:
 		if presets.has(sid):
 			party.call("add_member", presets[sid], Vector3(-1.2 + 2.4 * float(i), 0.0, 2.0), PI)
 			i += 1
+	# the test wizard: every power there is, by the ability bar's hand (its arms fire only when its icon is pressed)
+	if presets.has("pc_ogadei"):
+		var wiz: Dictionary = (presets["pc_ogadei"] as Dictionary).duplicate(true)
+		wiz["id"] = "pc_test_wizard"
+		wiz["name"] = "Test Wizard"
+		wiz["subtitle"] = "Every power, for testing"
+		var wm: Node3D = party.call("add_member", wiz, Vector3(0.0, 0.0, 4.2), PI)
+		if wm != null:
+			make_test_wizard(wm)
 	_stock()
 	hud = PartyHud.new()
 	hud.set("party", party)
@@ -81,6 +94,9 @@ func _ready() -> void:
 	add_child(combat)
 	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", func(text: String): hud.call("say", text))
+	hud.call("set_combat", combat)
+	party.connect("selection_changed", _on_selection_tools)
+	_on_selection_tools()
 	# the crosshair of the one walked by hand: a small open cross, dark-edged so it reads on anything
 	_cross = Control.new()
 	_cross.name = "Crosshair"
@@ -102,6 +118,66 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	_place_cam(1.0)
+
+
+## a member made the test wizard: the top of every skill, every style's strikes, every arm (each load of each), its arms
+## fired by hand only
+static func make_test_wizard(m: Node3D) -> void:
+	var top := {}
+	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged"]:
+		top[k] = 100.0
+	m.set_meta("combat_stats", top)
+	var powers: Array = []
+	for id: String in KCombatArms.ARMS.keys():
+		powers.append([id, String((KCombatArms.ARMS[id] as Dictionary).get("default", ""))])
+	m.set_meta("powers", powers)
+	m.set_meta("manual_arms", true)
+	m.set_meta("all_moves", true)
+
+
+## the test wizard's own icons on the bar: raiders to try things on, a Stalker, the party made whole
+func _on_selection_tools() -> void:
+	var bar: Node = hud.get("abilities")
+	if bar == null:
+		return
+	var lead: Node3D = party.call("leader")
+	if lead == null or not lead.has_meta("all_moves"):
+		bar.set("host_abilities", [])
+		return
+	bar.set("host_abilities", [
+		{"id": "host:raiders", "label": "Bring raiders", "glyph": "raiders", "tip": "Three raiders come through the gate (H)",
+			"call": func() -> String: return "%d raiders at the gate" % raid(3).size()},
+		{"id": "host:stalker", "label": "Bring a Stalker", "glyph": "stalker", "tip": "A plated Stalker walks in: swords barely mark it; try AP rounds, the arc caster, a blast",
+			"call": _bring_stalker},
+		{"id": "host:heal", "label": "Make the party whole", "glyph": "heal", "tip": "Every limb, the blood and the poise back, every status gone",
+			"call": _heal_party},
+	])
+
+
+func _bring_stalker() -> String:
+	var lead: Node3D = party.call("leader")
+	var stn := KCombatStalker.make("st_blade", combat.get("director"), combat.get("links"))
+	var body := KMechBody.new().take(stn, "Stalker", party.get("ground_y"))
+	party.add_child(body)
+	body.position = (lead.call("feet") as Vector3) + Vector3(0.0, 0.0, 12.0)
+	combat.call("enlist_mech", body, "foe")
+	return "A Stalker comes on"
+
+
+func _heal_party() -> String:
+	for m_v: Variant in party.get("members"):
+		var f: Dictionary = combat.call("fighter", m_v)
+		if f.is_empty():
+			continue
+		var st := f["stats"] as KCombatStats
+		for z: String in KCombatStats.LIMBS:
+			st.limbs[z]["hp"] = st.limbs[z]["max_hp"]
+			st.limbs[z]["bleed_rate"] = 0.0
+			st.limbs[z]["crippled"] = false
+		st.blood_pool = st.max_blood_pool
+		st.poise = st.max_poise
+		st.status.clear()
+	return "The party is whole"
 
 
 static func ground(_x: float, _z: float) -> float:
@@ -311,6 +387,24 @@ func _ray(at: Vector2) -> Array:
 	return [cam.project_ray_origin(at), cam.project_ray_normal(at)]
 
 
+## Space stops and starts the clock wherever the mouse or focus is: it is taken before any button could take it
+func _input(ev: InputEvent) -> void:
+	var k := ev as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_SPACE:
+		toggle_clock()
+		get_viewport().set_input_as_handled()
+
+
+func toggle_clock() -> bool:
+	var dir := combat.get("director") as KCombatDirector
+	var p := dir.toggle_tactical_pause()
+	hud.call("say", "The clock is stopped: orders wait (Space)" if p else "The clock runs")
+	var bar: Node = hud.get("abilities")
+	if bar != null:
+		bar.set("paused", p)
+	return p
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	var fp: bool = party.get("first_person")
 	var mm := ev as InputEventMouseMotion
@@ -369,10 +463,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_aim_i = (_aim_i + 1) % AIM_CYCLE.size()
 			combat.call("order_aim", party.get("selected"), AIM_CYCLE[_aim_i])
 			hud.call("say", "Go for the %s" % str(AIM_CYCLE[_aim_i]).replace("_", " ") if AIM_CYCLE[_aim_i] != "" else "Strike where you can")
-		KEY_SPACE:
-			var dir := combat.get("director") as KCombatDirector
-			dir.toggle_tactical_pause()
-			hud.call("say", "The clock is stopped: orders wait" if dir.tactical_paused else "On")
 		KEY_I:
 			hud.call("toggle_inventory")
 		KEY_E:
@@ -702,6 +792,23 @@ func _run_demo(dt: float) -> void:
 				cam_dist = 11.0
 				cam_yaw = 0.9
 				cam_pitch = -0.3
+				_shot_at = _t + _blast_t
+		"abilities":
+			# the test wizard selected, raiders come, its bar's arc caster pressed: the bar, scrolled to its arms
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				raid(3, 11.0, 0.6)
+				cam_dist = 12.0
+				cam_yaw = 0.7
+				cam_pitch = -0.36
+			if _step == 1 and _t > 2.2:
+				_step = 2
+				var bar: Node = hud.get("abilities")
+				for ab_v: Variant in KCombatAbilities.of(combat, party.call("leader")):
+					if String((ab_v as Dictionary)["id"]) in ["arm:arc_caster", "guard:block"]:
+						bar.call("use", ab_v, false)
+				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
 				_shot_at = _t + _blast_t
 		"reach":
 			# the arc caster, the grappling claw and the mine launcher on a raid: Kira's lightning jumps foe to foe, Kiri

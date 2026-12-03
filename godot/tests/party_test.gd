@@ -104,7 +104,7 @@ func _process(_dt: float) -> bool:
 	ok("a left click on the other sister selects her", str(hit.get("kind", "")) == "member" and party.call("leader") == kira and not (kiri.get("_ring") as Node3D).visible)
 	party.call("click", down_on(kiri.call("feet"))[0], down_on(kiri.call("feet"))[1], false, true)
 	ok("shift adds: both are selected, the first still leads", (party.get("selected") as Array).size() == 2 and party.call("leader") == kira)
-	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == 2)
+	ok("the row of portraits at the foot of the screen has one for each", (hud.get("row") as Node).get_child_count() == (party.get("members") as Array).size())
 	# ---- orders -----------------------------------------------------------------------------------------------------
 	var spot := Vector3(3.0, 0.0, 8.0)
 	var g: Dictionary = party.call("click", spot + Vector3(0, 10, 0), Vector3.DOWN, true, false)

@@ -261,6 +261,10 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	if fig == null:
 		return {}
 	Lab._install_combat_clips_on(fig)
+	# (a member may carry its own: meta "combat_stats" its skills, "powers" [[arm id, load], ...] it is armed with,
+	# "manual_arms" its arms fire only by the player's hand, "all_moves" every style's strikes are its: the test wizard)
+	if stats.is_empty() and m.has_meta("combat_stats"):
+		stats = m.get_meta("combat_stats")
 	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity}), or its preset's
 	var spec := {"stats": stats} if not stats.is_empty() else PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
 	var st := KCombatStats.new("human", 100.0)
@@ -302,6 +306,11 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.status.is_machine = st.species in ["skeleton", "aidol"]
 	if fx != null:
 		fx.track(m, fig, st)
+	f["manual_arms"] = bool(m.get_meta("manual_arms", false))
+	f["all_moves"] = bool(m.get_meta("all_moves", false))
+	for pw: Variant in m.get_meta("powers", []):
+		var pa: Array = pw if pw is Array else [pw]
+		arm(m, String(pa[0]), String(pa[1]) if pa.size() > 1 else "")
 	return f
 
 
@@ -384,22 +393,10 @@ func _step_arms(dt: float) -> void:
 		var br := f["brain"] as KCombatBrain
 		if not (br.state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]) or (f["stats"] as KCombatStats).status.cannot_act():
 			continue
-		var tgt_ai: KCombatAI = (f["ai"] as KCombatAI).target
-		if tgt_ai == null or tgt_ai.out:
-			# (an armed fighter takes aim before its autopilot has closed on anyone: the nearest enemy standing)
-			tgt_ai = null
-			var bd := INF
-			for o_v: Variant in fighters:
-				var o: Dictionary = o_v
-				if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out:
-					continue
-				var dd := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(m.call("feet") as Vector3)
-				if dd < bd:
-					bd = dd
-					tgt_ai = o["ai"]
-			if tgt_ai == null:
-				continue
-		var tf: Dictionary = by_brain.get(tgt_ai.brain, {})
+		# (one whose arms wait for the player's hand: the ability bar fires them, fire_arm)
+		if bool(f.get("manual_arms", false)):
+			continue
+		var tf := target_of(f)
 		if tf.is_empty():
 			continue
 		var tm := tf["member"] as Node3D
@@ -596,6 +593,290 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 
 var ambushes: Array = []            # [{body: KMechBody, rec, side, risen}]
 const AMBUSH_SUBTLE := 0.92
+
+
+# ---------------------------------------------------------------------------
+# the player's hand on a fighter: what the ability bar does (krator/party/ability_bar.gd; the list is
+# krator/combat/kcombat_abilities.gd). Each returns {ok, why}: why is what the HUD says
+# ---------------------------------------------------------------------------
+
+var _held_fires: Array = []         # [{m, id}] arms fired while the clock is stopped: they go when it runs
+
+
+## the foe a fighter's arms and chosen strikes go at: its own target, or the nearest enemy standing. {} if none
+func target_of(f: Dictionary) -> Dictionary:
+	var tgt_ai: KCombatAI = (f["ai"] as KCombatAI).target
+	if tgt_ai != null and not tgt_ai.out:
+		var tf: Dictionary = by_brain.get(tgt_ai.brain, {})
+		if not tf.is_empty():
+			return tf
+	var best: Dictionary = {}
+	var bd := INF
+	var p: Vector3 = (f["member"] as Node3D).call("feet")
+	for o_v: Variant in fighters:
+		var o: Dictionary = o_v
+		if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out:
+			continue
+		var dd := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p)
+		if dd < bd:
+			bd = dd
+			best = o
+	return best
+
+
+## a party member made ready for the bar: enlisted on the party's side if it was not yet
+func ready_member(m: Node3D) -> Dictionary:
+	if m == null:
+		return {}
+	return by_member[m] if by_member.has(m) else enlist(m, "party")
+
+
+func _armed_entry(m: Node3D, id: String) -> Dictionary:
+	for w_v: Variant in armed.get(m, []):
+		if String((w_v as Dictionary)["id"]) == id:
+			return w_v
+	return {}
+
+
+## how ready an arm is again, 0 just fired .. 1 ready
+func arm_ready_k(m: Node3D, id: String) -> float:
+	var w := _armed_entry(m, id)
+	if w.is_empty():
+		return 0.0
+	var cool := float(KCombatArms.ARMS[id].get("cool", 1.0))
+	return clampf(1.0 - (float(w["ready_t"]) - _clock) / maxf(cool, 0.01), 0.0, 1.0)
+
+
+## the next load of an arm that takes several (a grenade's, a mine's): it is what it fires from now on
+func cycle_ammo(m: Node3D, id: String) -> String:
+	var w := _armed_entry(m, id)
+	var row: Dictionary = KCombatArms.ARMS.get(id, {})
+	if w.is_empty() or not row.has("ammo"):
+		return ""
+	var keys: Array = (row["ammo"] as Dictionary).keys()
+	w["ammo"] = keys[(keys.find(String(w["ammo"])) + 1) % keys.size()]
+	return String(w["ammo"])
+
+
+## fire one of a member's arms now, at its target (the clock stopped, it goes when the clock runs)
+func fire_arm(m: Node3D, id: String) -> Dictionary:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return {"ok": false, "why": ""}
+	var w := _armed_entry(m, id)
+	if w.is_empty():
+		return {"ok": false, "why": "Not carried"}
+	var row: Dictionary = KCombatArms.ARMS[id]
+	var label := String(row.get("label", id))
+	if String(row["kind"]) == "shield":
+		var sst := f["stats"] as KCombatStats
+		return {"ok": true, "why": "Shield %d of %d: it is always up" % [int(sst.shield), int(sst.shield_max)]}
+	if director.tactical_paused:
+		_held_fires.append({"m": m, "id": id})
+		return {"ok": true, "why": "%s: when the clock runs" % label.capitalize()}
+	if _clock < float(w["ready_t"]):
+		return {"ok": false, "why": "%s ready in %.1f s" % [label.capitalize(), float(w["ready_t"]) - _clock]}
+	if row.has("count") and int(w.get("left", row["count"])) <= 0:
+		return {"ok": false, "why": "No %s left" % label}
+	var st := f["stats"] as KCombatStats
+	if st.status.cannot_act():
+		return {"ok": false, "why": "In no state to"}
+	var tf := target_of(f)
+	if tf.is_empty():
+		return {"ok": false, "why": "No foe to aim at (H brings raiders)"}
+	var tm := tf["member"] as Node3D
+	var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.4, 0.0)
+	var b: Vector3 = (tm.call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
+	var dist := Vector2(a.x - b.x, a.z - b.z).length()
+	if dist > float(row.get("range", 0.0)):
+		return {"ok": false, "why": "Out of range: %.0f m, the %s reaches %.0f" % [dist, label, float(row.get("range", 0.0))]}
+	if dist < float(row.get("min", 0.0)):
+		return {"ok": false, "why": "Too close for the %s (%.0f m; it wants %.0f)" % [label, dist, float(row["min"])]}
+	w["ready_t"] = _clock + float(row["cool"])
+	var yaw := atan2(b.x - a.x, b.z - a.z)
+	m.set("yaw", yaw)
+	m.rotation = Vector3(0.0, yaw, 0.0)
+	_use(f, tf, w, row, a, b, dist)
+	return {"ok": true, "why": label.capitalize() + ((" · " + String(w["ammo"])) if String(w.get("ammo", "")) != "" else "")}
+
+
+## throw a chosen strike at the member's target: at once if it is in reach, else it closes and throws that one
+func use_move(m: Node3D, attack: String) -> Dictionary:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return {"ok": false, "why": ""}
+	var link := links.get_link(attack)
+	var label := String(link.get("label", link.get("short", attack)))
+	var tf := target_of(f)
+	if tf.is_empty():
+		return {"ok": false, "why": "No foe to strike (H brings raiders)"}
+	var ai := f["ai"] as KCombatAI
+	var br := f["brain"] as KCombatBrain
+	var tm := tf["member"] as Node3D
+	var a: Vector3 = m.call("feet")
+	var b: Vector3 = tm.call("feet")
+	var gap := Vector2(a.x - b.x, a.z - b.z).length()
+	if gap <= float(link.get("dist_m", 1.1)) + STEP_IN and br.state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]:
+		var yaw := atan2(b.x - a.x, b.z - a.z)
+		m.set("yaw", yaw)
+		m.rotation = Vector3(0.0, yaw, 0.0)
+		var act := {"type": "attack", "attack": attack, "target": tf["brain"]}
+		if ai.prefer_zone != "":
+			act["zone"] = ai.prefer_zone
+		br.queue_action(act)
+		if br.state == KCombatBrain.State.WINDUP:
+			ai.attacks += 1
+			ai.last_attack = attack
+			return {"ok": true, "why": label}
+		if director.tactical_paused:
+			return {"ok": true, "why": "%s: when the clock runs" % label}
+		if br.state == KCombatBrain.State.APPROACH:
+			br._set_state(KCombatBrain.State.IDLE, 0.0)
+	if ai.manual:
+		return {"ok": false, "why": "Out of reach"}
+	# (it closes on its target and this is the strike it throws when it gets there)
+	ai.attack(tf["ai"])
+	ai.target = tf["ai"]
+	ai._next = link
+	return {"ok": true, "why": "%s: closing in" % label}
+
+
+## a guard by the bar: "parry" and "dodge" timed against the blow coming, "block" the guarding stance on or off
+func use_guard(m: Node3D, kind: String) -> Dictionary:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty() or (f["ai"] as KCombatAI).out:
+		return {"ok": false, "why": ""}
+	var br := f["brain"] as KCombatBrain
+	if kind == "block":
+		var on := br.stance != KCombatBrain.Stance.GUARD
+		br.set_stance(KCombatBrain.Stance.GUARD if on else KCombatBrain.Stance.BALANCED)   # (a stance is taken at once, mid blow or not)
+		return {"ok": true, "why": "On guard: blocks more, strikes less" if on else "Guard down"}
+	var ok := defend(m, kind)
+	return {"ok": ok, "why": kind.capitalize() if ok else "No %s now" % kind}
+
+
+func guarding(m: Node3D) -> bool:
+	var f: Dictionary = by_member.get(m, {})
+	return not f.is_empty() and (f["brain"] as KCombatBrain).stance == KCombatBrain.Stance.GUARD
+
+
+## the lower-left status window's fight half for a member (krator/selection_status.gd, Skywatch's citizen shape and more):
+## its skills, health, blood, poise, focus, shield; each limb with its plate and what is wrong with it; what is on it now;
+## its weapon, stance, guard, armour, arms and loads, and what it is doing in the fight. {} if it is not in one
+const STATE_WORDS := {0: "ready", 1: "closing", 2: "winding up", 3: "striking", 4: "recovering", 5: "staggered", 6: "down"}
+
+func status_of(m: Node3D) -> Dictionary:
+	var f: Dictionary = by_member.get(m, {})
+	if f.is_empty():
+		return {}
+	var st := f["stats"] as KCombatStats
+	var br := f["brain"] as KCombatBrain
+	var ai := f["ai"] as KCombatAI
+	var hp := 0.0
+	var hp_max := 0.0
+	var limb_rows: Array = []
+	for lp: Array in [["head", "Head"], ["chest", "Chest"], ["stomach", "Stomach"], ["left_arm", "L.Arm"], ["right_arm", "R.Arm"], ["left_leg", "L.Leg"], ["right_leg", "R.Leg"]]:
+		var ld: Dictionary = st.limbs.get(lp[0], {})
+		var cur := float(ld.get("hp", 0.0))
+		var mx := maxf(1.0, float(ld.get("max_hp", 100.0)))
+		hp += maxf(0.0, cur)
+		hp_max += mx
+		var notes := PackedStringArray()
+		if bool(ld.get("severed", false)):
+			notes.append("severed")
+		elif bool(ld.get("crippled", false)):
+			notes.append("crippled")
+		if float(ld.get("bleed_rate", 0.0)) > 0.01:
+			notes.append("bleeding")
+		if String(ld.get("prosthetic_id", "")) != "":
+			notes.append("prosthetic")
+		var plate := maxf(float(ld.get("armor_cut", 0.0)), maxf(float(ld.get("armor_pierce", 0.0)), float(ld.get("armor_blunt", 0.0))))
+		limb_rows.append({"key": lp[0], "label": lp[1], "cur": cur, "max": mx, "note": ", ".join(notes),
+			"tip": "%s: %d of %d · armour cut %d%% pierce %d%% blunt %d%%%s" % [lp[1], int(cur), int(mx), int(float(ld.get("armor_cut", 0.0)) * 100.0),
+				int(float(ld.get("armor_pierce", 0.0)) * 100.0), int(float(ld.get("armor_blunt", 0.0)) * 100.0), (" · bleeding %.1f/s" % float(ld["bleed_rate"])) if float(ld.get("bleed_rate", 0.0)) > 0.01 else ""]})
+		if plate >= 0.4 and notes.is_empty():
+			limb_rows[-1]["note"] = "plated"
+	var bars: Array = [
+		{"label": "Health", "cur": roundf(hp / 7.0), "max": roundf(hp_max / 7.0), "color": Color(0.26, 0.78, 0.42)},
+		{"label": "Blood", "cur": st.blood_pool, "max": st.max_blood_pool, "color": Color(0.84, 0.22, 0.24)},
+		{"label": "Poise", "cur": st.poise, "max": st.max_poise, "color": Color(0.90, 0.72, 0.26)},
+		{"label": "Focus", "cur": st.focus, "max": st.max_focus, "color": Color(0.32, 0.72, 0.92)},
+	]
+	if st.shield_max > 0.0:
+		bars.append({"label": "Shield", "cur": st.shield, "max": st.shield_max, "color": Color(0.45, 0.80, 1.0)})
+	var effects: Array = []
+	for e: String in st.status.levels:
+		var lv := st.status.level(e)
+		if lv <= 0.005:
+			continue
+		var d: Dictionary = KCombatStatus.DEFS.get(e, {})
+		effects.append({"label": e.capitalize(), "level": minf(lv, 1.0), "color": d.get("colour", Color(0.8, 0.4, 0.3)),
+			"harmful": e != "phased", "tip": _effect_tip(e, d)})
+	if st.status.paralysed_s > 0.0:
+		effects.append({"label": "Paralysed %.1f s" % st.status.paralysed_s, "harmful": true})
+	if br.stance == KCombatBrain.Stance.GUARD:
+		effects.append({"label": "On guard", "harmful": false, "tip": "The guarding stance: more blows blocked, fewer thrown"})
+	if st.status.is_machine:
+		effects.append({"label": "Machine", "harmful": false, "tip": "No blood; an EMP stops it"})
+	# what it is doing in the fight
+	var tf := target_of(f)
+	var doing := String(STATE_WORDS.get(int(br.state), "ready"))
+	if ai.out:
+		doing = "out of the fight"
+	elif not tf.is_empty():
+		doing += " · at %s, %.1f m" % [str((tf["member"] as Node3D).get("who")), ((tf["member"] as Node3D).call("feet") as Vector3).distance_to(m.call("feet") as Vector3)]
+	if ai.prefer_zone != "":
+		doing += " · going for the %s" % String(ZONE_WORDS.get(ai.prefer_zone, ai.prefer_zone))
+	var dets: Array = []
+	dets.append(["Fight", doing])
+	var style := ai.style.replace("_", " ")
+	if bool(f.get("all_moves", false)):
+		style += " (and every other style)"
+	dets.append(["Style", "%s · %d strikes known" % [style, KCombatAbilities.of(self, m).filter(func(a): return a["kind"] == "move").size()]])
+	var stance_w := {KCombatBrain.Stance.AGGRESSIVE: "aggressive", KCombatBrain.Stance.BALANCED: "balanced", KCombatBrain.Stance.GUARD: "on guard"}
+	dets.append(["Stance", String(stance_w.get(br.stance, "balanced"))])
+	var ch := st.limbs.get("chest", {}) as Dictionary
+	dets.append(["Armour", "cut %d%% · pierce %d%% · blunt %d%% (chest) · %.1f kg" % [int(float(ch.get("armor_cut", 0.0)) * 100.0), int(float(ch.get("armor_pierce", 0.0)) * 100.0),
+		int(float(ch.get("armor_blunt", 0.0)) * 100.0), st.armor_weight_kg]])
+	var carried := PackedStringArray()
+	for w_v: Variant in armed.get(m, []):
+		var w: Dictionary = w_v
+		var row: Dictionary = KCombatArms.ARMS.get(String(w["id"]), {})
+		var bits := String(row.get("label", w["id"]))
+		if String(w.get("ammo", "")) != "":
+			bits += " (%s)" % String(w["ammo"])
+		if row.has("count"):
+			bits += " ×%d" % int(w.get("left", row["count"]))
+		carried.append(bits)
+	if not carried.is_empty():
+		dets.append(["Arms", ", ".join(carried) + ("  ·  fired from the bar" if bool(f.get("manual_arms", false)) else "")])
+	dets.append(["Skills", "melee %d/%d · martial %d · dodge %d · ranged %d · perception %d" % [int(st.melee_attack), int(st.melee_defense), int(st.martial_arts),
+		int(st.dodge), int(st.ranged), int(st.perception)]])
+	dets.append(["Body", "toughness %d · strength %d · dexterity %d" % [int(st.toughness), int(st.strength), int(st.dexterity)]])
+	var known_n := (known.get(String(f["side"]), {}) as Dictionary).size()
+	if known_n > 0:
+		dets.append(["Knows", "%d hazards round here (the party paths round them)" % known_n])
+	return {
+		"combat_summary": "Atk %d · Def %d · Tgh %d · Per %d" % [int(st.melee_attack), int(st.melee_defense), int(st.toughness), int(st.perception)],
+		"combat_bars": bars, "limbs": limb_rows, "effects": effects, "details": dets,
+	}
+
+
+func _effect_tip(e: String, d: Dictionary) -> String:
+	var bits := PackedStringArray()
+	if float(d.get("dmg", 0.0)) > 0.0:
+		bits.append("%.0f %s harm a second at full" % [float(d["dmg"]), String(d.get("dmg_type", ""))])
+	if float(d.get("slow", 0.0)) > 0.0:
+		bits.append("%d%% slower" % int(float(d["slow"]) * 100.0))
+	if bool(d.get("no_act", false)):
+		bits.append("cannot act")
+	if bool(d.get("rooted", false)):
+		bits.append("cannot walk")
+	if bool(d.get("immune", false)):
+		bits.append("no physical harm reaches it, nor its blows anyone")
+	if String(d.get("full", "")) == "paralysis":
+		bits.append("full: paralysed")
+	return e.capitalize() + (": " + ", ".join(bits) if not bits.is_empty() else "")
 
 
 func add_ambush(variant: String, at: Vector3, side: String = "foe") -> Dictionary:
@@ -1057,6 +1338,13 @@ func step(dt: float) -> void:
 	if fighters.is_empty() or director.tactical_paused:
 		return
 	_clock += dt
+	if not _held_fires.is_empty():
+		var held := _held_fires.duplicate()
+		_held_fires.clear()
+		for h_v: Variant in held:
+			var r: Dictionary = fire_arm((h_v as Dictionary)["m"], String((h_v as Dictionary)["id"]))
+			if String(r.get("why", "")) != "" and not bool(r.get("ok", false)):
+				said.emit(String(r["why"]))
 	for m_v: Variant in bodies:
 		(m_v as Node3D).call("step", dt)
 	_step_status(dt)
