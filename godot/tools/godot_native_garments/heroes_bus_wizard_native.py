@@ -58,7 +58,7 @@ from garments.paint import P  # noqa: E402
 from garments.types import plate_forge as pf  # noqa: E402
 from garments.types.torso import torso_tube  # noqa: E402
 from garments.types.limbs import limb_tube, skirt  # noqa: E402
-from garments.types.footwear import boots  # noqa: E402
+from garments.types.footwear import boots, boot as footwear_boot  # noqa: E402
 from garments.types.headgear import head_landmarks_exact  # noqa: E402
 from garments.types.accoutrements import blob, rosette  # noqa: E402
 
@@ -455,7 +455,9 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
     phis = np.linspace(0.0, 2.0 * math.pi, C, endpoint=False)   # 0 back (+y), pi/2 left (+x), pi front (-y)
     z_neck = float(core.TOP) - 0.012
     k_s = float(core.SHOULDER) / 1.428
-    x_out, z_sh = 0.240 * k_s, float(core.SHOULDER) + 0.040
+    # (the sheet: a V shawl whose straight edges run from the top of each shoulder to the points; not a bib: its
+    # corners sit on the shoulders' tops, inside the deltoids, and it does not lap over the sleeves)
+    x_out, z_sh = 0.200 * k_s, float(core.SHOULDER) + 0.046
     zf, zb = 1.18 * k_s, 1.27 * k_s        # (the push and the padding lift the points ~5 cm: 1.23 and 1.32 measured)
     neck, outer = [], []
     for ph in phis:
@@ -467,7 +469,7 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
         xo = x_out * math.sin(ph)
         zt = zf if math.cos(ph) < 0.0 else zb
         frac = min(1.0, abs(xo) / x_out)
-        zo = zt + (z_sh - zt) * frac ** 1.15
+        zo = zt + (z_sh - zt) * frac
         c2 = spine_at(min(zo, float(core.TOP)))
         hit2 = first_hit(np.array([c2[0], c2[1], zo]), d, maxd=0.45, bvh=core.BVH_T)
         p_o = np.array([c2[0], c2[1], zo]) + d * (float(hit2) if hit2 is not None else 0.14)
@@ -483,7 +485,7 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
     for k in range(1, n_sh + 1):
         s = k / float(n_sh)
         pts = neck * (1.0 - s) + outer * s
-        pts = pts + np.array([_outward(p) for p in pts]) * (0.028 * math.sin(math.pi * s)) + np.array([0.0, 0.0, 0.014 * math.sin(math.pi * s)])
+        pts = pts + np.array([_outward(p) for p in pts]) * (0.012 * math.sin(math.pi * s)) + np.array([0.0, 0.0, 0.008 * math.sin(math.pi * s)])
         rows.append(pts)
     Q = np.array(rows)
     eases = np.array([0.016 + 0.002 * math.sin(math.pi * k / n_sh) for k in range(1, n_sh + 1)])
@@ -513,12 +515,43 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
                 specs.append(((sgn * dphi) % (2 * math.pi), 0.60, 0.025))
         for sgn in (-1.0, 1.0):
             specs.append((math.pi + sgn * 0.18, 0.36, 0.020))
+        # the stars are laid out on the collar's own surface, not in its grid: the grid's rows converge to the neck
+        # and bend at the points, which stretched every star (each texel's rest position, projected on the plane
+        # touching the collar at the star's centre; the star points toward the neck)
+        sh_h_, W_ = x.shape
+        xyz, _ = hog.sample_part_xyz_on_uv(sh, sh_h_, W_)
+        Puv = np.concatenate([sh.P, sh.P[:, :1]], axis=1)
+        Rn, Cn = Puv.shape[:2]
+        # the stand (rows 0-3) folds up behind the back star: keep it out, and keep to a thin slab round the plane
+        below_stand = (np.linspace(0.0, Rn - 1.0, sh_h_)[:, None] >= 3.2).astype(np.float64)
+
+        def at(ri: float, cj: float) -> np.ndarray:
+            ri = min(max(ri, 0.0), Rn - 1.001)
+            cj = min(max(cj, 0.0), Cn - 1.001)
+            i0, j0 = int(ri), int(cj)
+            ti, tj = ri - i0, cj - j0
+            r0 = Puv[i0, j0] * (1 - tj) + Puv[i0, j0 + 1] * tj
+            r1 = Puv[i0 + 1, j0] * (1 - tj) + Puv[i0 + 1, j0 + 1] * tj
+            return r0 * (1 - ti) + r1 * ti
+
         for phi, s, R_ in specs:
-            cx = (phi / (2 * math.pi)) * wrow
-            cy = y3 + s * (y_out - y3)
-            red = np.maximum(red, star_mask(x, y, cx, cy, R_, R_ * 0.46, n=6, aa=0.0022))
-            ring = star_mask(x, y, cx, cy, R_ + 0.0035, (R_ + 0.0035) * 0.46, n=6, aa=0.0018) - star_mask(x, y, cx, cy, R_ + 0.0008, (R_ + 0.0008) * 0.46, n=6, aa=0.0018)
-            g = np.maximum(g, np.clip(ring, 0.0, 1.0) * 0.9)
+            ri = 3.0 + s * (Rn - 1 - 3.0)
+            cj = (phi / (2 * math.pi)) * (Cn - 1)
+            c3 = at(ri, cj)
+            tu = at(ri, cj + 0.5) - at(ri, cj - 0.5)
+            tv = at(ri + 0.5, cj) - at(ri - 0.5, cj)
+            nn = np.cross(tu, tv)
+            nn /= max(float(np.linalg.norm(nn)), 1e-9)
+            e1 = tu / max(float(np.linalg.norm(tu)), 1e-9)
+            e2 = np.cross(nn, e1)
+            if float(e2 @ tv) < 0.0:
+                e2 = -e2
+            d = xyz - c3
+            uu, vv, ww = d @ e1, d @ e2, np.abs(d @ nn)
+            near = (ww < 0.010).astype(np.float64) * below_stand
+            red = np.maximum(red, near * star_mask(uu, vv, 0.0, 0.0, R_, R_ * 0.46, n=6, aa=0.0012))
+            ring = star_mask(uu, vv, 0.0, 0.0, R_ + 0.0035, (R_ + 0.0035) * 0.46, n=6, aa=0.0010) - star_mask(uu, vv, 0.0, 0.0, R_ + 0.0008, (R_ + 0.0008) * 0.46, n=6, aa=0.0010)
+            g = np.maximum(g, near * np.clip(ring, 0.0, 1.0) * 0.9)
         return [("#c9a24f", g, "gold"), ("#b5262b", red, "color")]
 
     sh.custom_pbr_fn = lambda sh_h, W: paint_fabric(sh_h, W, met, "#e4d6bd", "cloth.weave.plain", 0.78, motifs, tex_m=0.05, weave_k=0.18, normal_strength=0.6, normal_blend=0.30)
@@ -695,16 +728,16 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
     zr = sk.P[:, :, 2].mean(axis=1)
     # (below the coat's hem only: the assembly lays a sash_tail part 14 mm outside any trunk at its height, so a row
     # up inside the coat came out through it; the hem row lies at 0.351-0.354)
-    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM - 0.002]
+    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM - 0.010]
     # (an open ring, its seam column repeated, in the role the assembly gives the coat's own weights to: each vertex
     # takes the nearest coat triangle's, so the band swings with the coat's hem chains. Rigid to the hips it stood
     # still as a drum round the striding legs)
     ringP = sk.P[lo].copy()
-    ringP[0][:, 2] = COAT_HEM - 0.001
+    ringP[0][:, 2] = COAT_HEM - 0.010
     # (its top rows drawn in under the coat's hem, so the hem, swinging, never has them through it)
     for i in range(len(ringP)):
         zi = float(ringP[i][:, 2].mean())
-        k_in = 0.008 * float(_ss(COAT_HEM - 0.06, COAT_HEM, np.array(zi)))
+        k_in = 0.014 * float(_ss(COAT_HEM - 0.07, COAT_HEM - 0.01, np.array(zi)))
         if k_in > 0.0:
             c2 = spine_at(zi)
             v = ringP[i][:, :2] - np.array([c2[0], c2[1]])
@@ -748,9 +781,94 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
 def build_trousers_and_boots(px: str) -> Tuple[List[Part], List[Part]]:
     """Plain dark trousers (under the robes) tucked into worn leather boots up to ~0.32 with a turned-down top."""
     p_tr = P("bwz_trouser", 0.06, fabric="cloth.cotton.coarse")
-    p_boot = P("bwz_boot", 0.07, fabric="leather.polished")
+    p_boot = P("bwz_boot", 0.07, fabric="leather.buckskin")
     p_cuff = P("bwz_boot_cuff", 0.07, fabric="leather.buckskin")
-    return lib.tucked_trousers_and_boots(f"{px}_trousers", f"{px}_worn_boots", p_tr, p_boot, p_boot, paint_cuff=p_cuff, bag=0.010, boot_top=0.60)
+    p_sole = P("bwz_sole", 0.08, fabric="leather.polished")
+    tr, _bt = lib.tucked_trousers_and_boots(f"{px}_trousers", f"{px}_worn_boots", p_tr, p_sole, p_boot, paint_cuff=p_cuff, bag=0.010, boot_top=0.60)
+    # (the shared boots() builds at 20 sides, which facets a work boot's toe box: the same boot at 32, with the
+    # ease boots() passes for ease_top 0.0095)
+    bt: List[Part] = []
+    for s_ in (L, R):
+        bt += footwear_boot(f"{px}_worn_boots", s_, p_boot, top_f=0.60, ease=0.0095 - 0.008, sole_paint=p_sole, cuff_paint=p_cuff, n=32)
+    return tr, [work_boot(p) for p in bt]
+
+
+def work_boot(p: Part) -> Part:
+    """The shared boot's foot made a work boot's (the sheet: chunky, round-toed, on a thick sole). The shared toe
+    narrows to a quarter of the foot's width at a point, a slipper's; here the vamp swells 8 % past the ankle, the toe
+    box stands taller, ends round and closes in a small cap, and the sole thickens and follows the longer toe."""
+    Q = p.P.copy()
+    nm = p.name
+    if "_foot_" in nm:
+        R_ = Q.shape[0]
+        y_old = float(Q[-1][:, 1].mean())
+        # its first row is the shaft's last (one ring, welded): swept as the shaft's is
+        r0 = Q[0]
+        yc0 = float(r0[:, 1].mean())
+        hd0 = max(0.5 * float(np.ptp(r0[:, 1])), 1e-4)
+        r0[:, 1] -= 0.016 * np.clip((yc0 - r0[:, 1]) / hd0, 0.0, 1.0)
+        # the vamp's next rows meet the swept shaft: lifted a little at the front, so the instep rounds over
+        for k in (1, 2):
+            row = Q[k]
+            yc = float(row[:, 1].mean())
+            hd = max(0.5 * float(np.ptp(row[:, 1])), 1e-4)
+            front = np.clip((yc - row[:, 1]) / hd, 0.0, 1.0)
+            row[:, 2] += (0.007 if k == 1 else 0.004) * front
+        for k in range(2, R_):
+            row = Q[k]
+            xc = float(row[:, 0].mean())
+            bot = float(row[:, 2].min())
+            top = float(row[:, 2].max())
+            grow = 1.0 + 0.08 * min(1.0, (k - 1) / 3.0)
+            if k >= R_ - 3:
+                # the toe box: full width to near the end, then rounded (the old taper was 0.88 and 0.24)
+                src = Q[R_ - 4]
+                hw_src = 0.5 * float(np.ptp(src[:, 0]))
+                hw_row = max(0.5 * float(np.ptp(row[:, 0])), 1e-4)
+                w_f = {R_ - 3: 1.0, R_ - 2: 0.97, R_ - 1: 0.82}[k] * hw_src / hw_row
+                z_new = {R_ - 3: 0.053, R_ - 2: 0.051, R_ - 1: 0.045}[k]
+            else:
+                w_f = 1.0
+                z_new = max(top, 0.040) + 0.006
+            row[:, 0] = xc + (row[:, 0] - xc) * grow * w_f
+            if top - bot > 1e-4:
+                row[:, 2] = bot + (row[:, 2] - bot) * (z_new - bot) / (top - bot)
+        # a bluff toe with a little spring: the last rows' undersides lift, the end closes in a broad rounded cap
+        Q[-1][:, 1] -= 0.010
+        Q[-2][:, 1] -= 0.004
+        for kk, lift in ((R_ - 2, 0.003), (R_ - 1, 0.008)):
+            bot_k = float(Q[kk][:, 2].min())
+            Q[kk][:, 2] = Q[kk][:, 2] + lift * (1.0 - (Q[kk][:, 2] - bot_k) / max(float(np.ptp(Q[kk][:, 2])), 1e-4))
+        last = Q[-1]
+        cap = last.mean(axis=0) + (last - last.mean(axis=0)) * 0.40 + np.array([0.0, -0.007, 0.002])
+        Q = np.concatenate([Q, cap[None]], axis=0)
+        p.P = Q
+        p.group = list(p.group[:-1]) + ["body", p.group[-1]]
+        p.toe_shift = float(Q[-1][:, 1].mean()) - y_old
+    elif "_shaft_" in nm:
+        # the instep curved: the shaft's front swept forward into the vamp over its last rows, no right angle at the ankle
+        R_ = Q.shape[0]
+        for r in range(3, R_):
+            t = (r - 2) / float(R_ - 3)
+            row = Q[r]
+            yc = float(row[:, 1].mean())
+            hd = max(0.5 * float(np.ptp(row[:, 1])), 1e-4)
+            front = np.clip((yc - row[:, 1]) / hd, 0.0, 1.0)
+            row[:, 1] -= 0.016 * t ** 1.6 * front
+        p.P = Q
+    elif "_sole_" in nm:
+        y_heel = float(Q[0][:, 1].mean())
+        y_toe = float(Q[-1][:, 1].mean())
+        # (the vamp's new toe lies ~1.8 cm further forward: the sole follows it)
+        k_y = (y_toe - 0.018 - y_heel) / (y_toe - y_heel)
+        for k in range(Q.shape[0]):
+            row = Q[k]
+            xc = float(row[:, 0].mean())
+            row[:, 0] = xc + (row[:, 0] - xc) * 1.11
+            row[:, 1] = y_heel + (row[:, 1] - y_heel) * k_y
+            row[:, 2] = row[:, 2] * 1.5
+        p.P = Q
+    return p
 
 
 def _onto(points: np.ndarray, surf: np.ndarray, cen: np.ndarray, out: float) -> np.ndarray:
