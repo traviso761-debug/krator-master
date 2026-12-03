@@ -95,12 +95,12 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/42-core-frost.js": "0ff4c36238778839286c1a7e4933a02765d08a69c6931b41d8b8f02d1d543a2b",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -119,10 +119,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
+    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
+    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
    }
   },
   "build.py --station brazier": {
@@ -226,7 +226,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -259,10 +259,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-brazier.html": "a888e2833f862ac90ec06a333f233a68b242a14e445b25e6e18d197f93e486c9"
+    "biomes/twins/dist/twins-brazier.html": "1be39c1c625270501545f36c1cdc4b60ec9a2c61a8922c7f7175d6b07dc77d0b"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-brazier.html": "a888e2833f862ac90ec06a333f233a68b242a14e445b25e6e18d197f93e486c9"
+    "biomes/twins/dist/twins-brazier.html": "1be39c1c625270501545f36c1cdc4b60ec9a2c61a8922c7f7175d6b07dc77d0b"
    }
   },
   "build.py --station catchlookout": {
@@ -362,7 +362,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -397,10 +397,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-catchlookout.html": "135ab714ddf6a88988f4b778fa0020e94e7b56a731574866d37517a12e424d44"
+    "biomes/twins/dist/twins-catchlookout.html": "6425b779b6a14e9ee5e1ee464cea425ca3b2c1adcfa8d2da9b23a4137a0bd034"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-catchlookout.html": "135ab714ddf6a88988f4b778fa0020e94e7b56a731574866d37517a12e424d44"
+    "biomes/twins/dist/twins-catchlookout.html": "6425b779b6a14e9ee5e1ee464cea425ca3b2c1adcfa8d2da9b23a4137a0bd034"
    }
   },
   "build.py --station erebustwin": {
@@ -498,7 +498,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -533,10 +533,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-erebustwin.html": "2a652095b8b6f7b6efdd7f7ecba51cb8424a681109d78e85b51efe3d03b3b7ad"
+    "biomes/twins/dist/twins-erebustwin.html": "6b6c9297ef2485e5618c5b871341df0a869520daaee3cdc07d40fab44325edf3"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-erebustwin.html": "2a652095b8b6f7b6efdd7f7ecba51cb8424a681109d78e85b51efe3d03b3b7ad"
+    "biomes/twins/dist/twins-erebustwin.html": "6b6c9297ef2485e5618c5b871341df0a869520daaee3cdc07d40fab44325edf3"
    }
   },
   "build.py --station lavasump": {
@@ -637,12 +637,12 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/42-core-frost.js": "0ff4c36238778839286c1a7e4933a02765d08a69c6931b41d8b8f02d1d543a2b",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -661,10 +661,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-lavasump.html": "48e029b34c725a5fd65174ceaf6e80cea7b2a68f56d9b99a3289283e6e6e515c"
+    "biomes/twins/dist/twins-lavasump.html": "ff2111bd8ebc58429d872e85b6dc95e4d07bbc8ed1afafc8ff7a42a3e179d14b"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-lavasump.html": "48e029b34c725a5fd65174ceaf6e80cea7b2a68f56d9b99a3289283e6e6e515c"
+    "biomes/twins/dist/twins-lavasump.html": "ff2111bd8ebc58429d872e85b6dc95e4d07bbc8ed1afafc8ff7a42a3e179d14b"
    }
   },
   "build.py --station pyroduct": {
@@ -761,12 +761,12 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/42-core-frost.js": "0ff4c36238778839286c1a7e4933a02765d08a69c6931b41d8b8f02d1d543a2b",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
@@ -785,10 +785,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
+    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins.html": "6f0703fb19400effd5b1f63d235df16f55f98eacd230df6d6910c839397330b4"
+    "biomes/twins/dist/twins.html": "4d1f258bd680d7a06f835b61e91d851e8a99a16af2f7ec1825cbcd1799d81cdb"
    }
   },
   "build.py --station shroudvale": {
@@ -887,7 +887,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -922,10 +922,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/twins/dist/twins-shroudvale.html": "e3fa672072cb78b61244129ed13fa21447e1c690ba004b38818c20941495e5e0"
+    "biomes/twins/dist/twins-shroudvale.html": "b15bc13cac52bb3d74aaca89c3bd3d8a0d43437a152566cec0ee2459e6ecb862"
    },
    "outputs_raw": {
-    "biomes/twins/dist/twins-shroudvale.html": "e3fa672072cb78b61244129ed13fa21447e1c690ba004b38818c20941495e5e0"
+    "biomes/twins/dist/twins-shroudvale.html": "b15bc13cac52bb3d74aaca89c3bd3d8a0d43437a152566cec0ee2459e6ecb862"
    }
   }
  }

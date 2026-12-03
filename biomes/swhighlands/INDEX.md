@@ -28,7 +28,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `47-host-land.js` | 6 |  |
 | `50-biome-swhighlands-species.js` | 29 | palettes (26); the tree species (56); textures (procedural; the library replaces them: (99); materials (123); geometries local to this kit (161) |
 | `55-biome-swhighlands-trees.js` | 14 | zones from the fields (14); the trees' keep-clear (core/space) (20); the builders (27); placement by cell (core/rand) (89); the pass (99) |
-| `56-biome-swhighlands-treeline.js` | 12 | zones (14); the builders (25); the pass (48) |
+| `56-biome-swhighlands-treeline.js` | 12 | zones (14); the builders (25); the pass (51) |
 | `57-biome-swhighlands-pillars.js` | 15 | zones (16); the builder (26); the floor's put (shared by the pass and the shee (52); the pass (station 4) (62); the preview sheet (100); shared by the other stations' flora (58, 59, 59c (112) |
 | `58-biome-swhighlands-rainwall.js` | 22 | materials and buckets (39); geometries (51); the builders (98); the floor's puts (SWHI.FLOOR_RAINWALL: a kin's p (156); the pass (station 2) (163); the preview sheet (180) |
 | `59-biome-swhighlands-tableland.js` | 10 | geometries (24); the floor's puts (62); the pass (station 3) (71); the preview sheet (85) |

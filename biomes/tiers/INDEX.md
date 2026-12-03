@@ -20,7 +20,7 @@ From `core/terrain/` (shared; see `core/README.md`): `35-core-strata.js`, `37-co
 | `44r-biome-tiers-strata.js` | 2 |  |
 | `44t-biome-tiers-terracettes.js` | 4 |  |
 | `44v-host-landlib.js` | 8 |  |
-| `45-host-stage.js` | 27 | the climate fields, cached (the land's fieldsAt: (32); the host binding (50); the ground (63); the rock bodies (KSTACKS, 44w: the Black Step's  (203); the water (227) |
+| `45-host-stage.js` | 27 | the climate fields, cached (the land's fieldsAt: (32); the host binding (50); the ground (63); the rock bodies (KSTACKS, 44w: the Black Step's  (204); the water (228) |
 | `50-biome-tiers-species.js` | 30 | palettes (sRGB; a library card with keep 0 takes (21); the plants and their tags (44); the tree-scale species (55 builds them) (103); procedural textures (the fallback when the page  (117); geometries (138); materials (the slots are materials.json's famili (171); instanced items (212) |
 | `55-biome-tiers-trees.js` | 24 | zones from the fields (the host's: biomes/WORLD. (18); colour (49); polyline helpers (54); the builders: (T, st, lv) with lv 2 near, 1 mid (67); the far level: the tiers in silhouette (a flatte (170); keep-clear between trees (core/space) (185); one tree: the shape every kit's make/grow has (a (191); the passes (data: species, cell, acceptance from (196) |
 | `60-biome-tiers-floor.js` | 26 | the planters, by zone: (x,z,Z,lv,st) (42); the pass (153) |

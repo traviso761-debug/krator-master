@@ -14,7 +14,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `15-veil-phys.js` | 14 |  |
+| `15-veil-phys.js` | 15 |  |
 | `22-veil-crops.js` | 3 |  |
 | `24-veil-fauna.js` | 5 |  |
 | `45-host-stage.js` | 18 | 5-station heightfields, KRELIEF walls, KCARVE re (76) |

@@ -33,7 +33,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `46-biome-nwow-layout.js` | 5 |  |
 | `47-host-land.js` | 34 **big** | the near box and a coarse look at the ground (fo (7); the stream (its line, its water level never clim (16); the landforms (core/terrain/42-core-frost.js) (26); the water: the stream, the alas lakes, the model (40); the tors (core/terrain KSTACKS: frost-shattered  (57); the fields (biomes/WORLD.md; BIOME-API.md) (72); the host binding (before the meshes: their paint (104); the library layers (or procedural without the pa (118); the ground material (one shader for the near and (142); the near ground: the baked field's own grid, one (212) |
 | `50-biome-nwow-species.js` | 25 | palettes (sRGB; a full-colour library card carri (18); the tree-scale species (32); harvest (biomes/FRUIT.md; kits/crops) (50); the small plants, tagged (63); textures (procedural, greyscale: the fallback wh (89); bark textures (grey, mean ~.6) (119); geometries (kit-local), and cell mapping (127); materials (150); instanced items (182) |
-| `55-biome-nwow-trees.js` | 18 | the placement grid (15); keep-clear between trees (core/space) (34); the builders: (T, st, lv) with lv 2 near, 1 mid (58); impostors (the far trees) (112); the passes (data: species, cell, acceptance by z (126) |
+| `55-biome-nwow-trees.js` | 18 | the placement grid (15); keep-clear between trees (core/space) (34); the builders: (T, st, lv) with lv 2 near, 1 mid (58); impostors (the far trees) (113); the passes (data: species, cell, acceptance by z (127) |
 | `60-biome-nwow-floor.js` | 10 | the fields: sweetroot beds, snow-potato pockets, (59) |
 | `70-biome-nwow.js` | 1 |  |
 | `89a-host-atmos.js` | 2 |  |

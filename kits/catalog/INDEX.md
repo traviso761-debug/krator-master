@@ -4,7 +4,7 @@
 
 The master catalog: asset engine, the parametric furniture kit and 1674 furniture pieces (kits/furniture SPEC shape, palette-keyed, tiered poor/common/court, plus trade and household pieces: forge, anvil, stall, vat, still, bunk, larder ..., and the furniture harvested from the Highlands, Post-Apoc, Beast Rider and Abyss kits) over 25 cultures, one file per culture, with generic goods (containers, food, drink, supplies), biome fruit and a jobs file (work items by trade); a verified contact sheet in five pages (indoor, outdoor, both, rugs, jobs).
 
-Docs: `KNOWN_ISSUES.md`, `PORT.md`, `README.md`
+Docs: `AGENTS.md`, `CLAUDE.md`, `KNOWN_ISSUES.md`, `PORT.md`, `README.md`
 
 Built output (never open it; edit `src/` and rebuild): `dist/catalog.html`
 
@@ -21,40 +21,60 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-master-buildings-voth.js` | 142 **big** |  |
 | `krator-master-furniture-arms.js` | 54 **big** |  |
 | `krator-master-furniture-ashnomad.js` | 120 **big** | Seating (390); Tables and vessels (514); Storage (658); Light (840); Textiles and screens (934); Fire (1009); Riders and herders (1090); Work: the chitin-cutters (1226); Tanning: the hide and chitin worker (job tanning (1325); Smithy (1419) |
-| `krator-master-furniture-beast-rider.js` | 72 **big** | Harvested from kits/catalog/krator-master-buildi (101) |
-| `krator-master-furniture-dalab.js` | 33 **big** |  |
+| `krator-master-furniture-beast-rider.js` | 102 **big** | Harvested from kits/catalog/krator-master-buildi (152) |
+| `krator-master-furniture-coyote.js` | 50 **big** |  |
+| `krator-master-furniture-dalab.js` | 48 **big** |  |
+| `krator-master-furniture-dasri.js` | 100 **big** |  |
+| `krator-master-furniture-dzagh-vardzi.js` | 23 |  |
 | `krator-master-furniture-eastabyss.js` | 57 **big** | Harvested from settlements/locus/src/65-abyss-*. (112); Harvested from settlements/locus/src/64-locus-dw (767); The builders' yard (2026-10): building stock for (811) |
-| `krator-master-furniture-eternian.js` | 27 |  |
-| `krator-master-furniture-fellgang.js` | 50 **big** |  |
+| `krator-master-furniture-eternian.js` | 68 **big** | UPGRADED CORE ETERNIAN PIECES (24) (203); NEW ETERNIAN / LUX / TONE / FARSIDE / FARPORT PI (644); BATTERED ISLE ANTI-SANCTUM PIECES (6) (1070) |
+| `krator-master-furniture-fellgang.js` | 63 **big** |  |
+| `krator-master-furniture-fleetborn.js` | 53 **big** | 1. FLEET-BORN MASTERWORK FURNITURE (16) (169); 2. SHORE-KIN MASTERWORK FURNITURE (8) (762) |
 | `krator-master-furniture-generic-fruit.js` | 93 **big** | Eastern Abyss (4 pieces) (56); Hyperjungle (3 pieces, and the pandan keys it sh (136); Northern Highlands (5 pieces) (219); North-western Lowlands (4 pieces; pandan keys ab (314); Rift (5 pieces; the stone pine is the parasol pi (404); South-eastern Desert (3 pieces) (508); South-west Bay (3 pieces; gatepod above) (576); South-western Lowlands (6 pieces; acorns are the (652); Xanadu (7 pieces; tunas and lantern fruit are sh (777); Eastern Badlands (6 pieces; tunas, acorns and pi (926) |
 | `krator-master-furniture-generic-goods.js` | 93 **big** | Storage containers (17 pieces) (210); Food (21 pieces) (608); Drink (6 pieces) (1150); Supplies (11 pieces) (1316) |
 | `krator-master-furniture-generic.js` | 5 |  |
+| `krator-master-furniture-geomancer.js` | 47 **big** | COURT & SURVEY (8) (99); WORKS & ASSAY (6) (390); COMPASS HILLS — STRICT 0.00 FERROUS IRON (3) (627); FIELD CAMP (1) (762) |
+| `krator-master-furniture-guari.js` | 58 **big** |  |
+| `krator-master-furniture-hayrant.js` | 32 **big** | PROMOTED & SCULPTED HAYRANT PIECES (14) (96); NEW HAYRANT PIECES (8) (387) |
+| `krator-master-furniture-hill-talei.js` | 60 **big** | 1. SACRED, DIVINATION & LANDMARKS (241); 2. HOUSEHOLD, HEARTH & TOMB-FEAST SEATING (464); 3. SLEEP, STORAGE & HOUSEHOLD CRAFT (654); 4. BURDINOLA IRONWORKS, TRADE & TXABOLA DAIRY (775); 5. BASQUE RURAL SPORTS (HERRI KIROLAK) (965) |
+| `krator-master-furniture-hookfleet.js` | 23 |  |
 | `krator-master-furniture-hykkousoi.js` | 31 **big** | the helpers (all through F) (38); the pieces (91) |
-| `krator-master-furniture-islander.js` | 6 |  |
-| `krator-master-furniture-iziz.js` | 21 | Harvested from settlements/iziz/src/69c-vern-hel (103) |
+| `krator-master-furniture-islander.js` | 41 **big** | 17 BESPOKE ISLANDER PIECES (145) |
+| `krator-master-furniture-iziz.js` | 46 **big** | Harvested from settlements/iziz/src/69c-vern-hel (104); Dilihan & Vassal-Palace Provincial Pieces (13 no (306) |
 | `krator-master-furniture-izpalace-depot.js` | 54 **big** | the Ancient core and its levels (BLUEPRINT: the  (78); the mech depot (BLUEPRINT: Mech Bays I-IV, the F (347); the court's relics (563); the kitchens, the laundry and the baths (611); the brig, the guard and the music (754) |
 | `krator-master-furniture-izpalace.js` | 60 **big** | the blueprint's NEW pieces (settlements/iziz/pal (98); extras, for extravagance (the owner: "decorate e (541) |
-| `krator-master-furniture-jimjam.js` | 33 **big** |  |
+| `krator-master-furniture-jimjam.js` | 69 **big** |  |
 | `krator-master-furniture-jobs.js` | 20 | Harvested from settlements/locus (10 pieces): th (47); The builders' yard (2026-10): timber for the Eas (187) |
 | `krator-master-furniture-khaayken.js` | 21 |  |
-| `krator-master-furniture-lizardmen.js` | 8 |  |
+| `krator-master-furniture-kimr.js` | 50 **big** | POOR / EVERYDAY (7 keys) (131); COMMON / PUEBLO & RAWND (9 keys) (322); COURT / HAWROG & HALL OF HEROES (6 keys) (566) |
+| `krator-master-furniture-korona.js` | 31 **big** | KORONA TRIBAL (11 pieces — 0 metal, 0 letters) (120); SILKHEAD GUILD (7 pieces — zero-iron tin-bronze, (388) |
+| `krator-master-furniture-kulanewa.js` | 21 |  |
+| `krator-master-furniture-lizardmen.js` | 30 | 8 NEW DESIGN.MD §4–6 MASTERWORK PIECES (183) |
+| `krator-master-furniture-mantis-bowl.js` | 46 **big** |  |
 | `krator-master-furniture-nomad.js` | 113 **big** | Seating (268); Tables and vessels (401); Storage (590); Light (800); Textiles (873); Fire (982); Riders' gear (1073); Work (1268); Tanning: the hidemaker's tent (job tanning) (1361); The smithy (1452) |
-| `krator-master-furniture-painted.js` | 50 **big** | Harvested from settlements/highlands (tribal bra (79) |
+| `krator-master-furniture-painted.js` | 36 **big** | 15 PROMOTED PLATEAU PIECES (upgraded from 39-pm- (136); 6 NEW PLATEAU COURT & CRAFT PIECES (461) |
+| `krator-master-furniture-pirates.js` | 22 |  |
 | `krator-master-furniture-post-apoc.js` | 9 | Harvested from kits/post-apoc (3 pieces) (75) |
-| `krator-master-furniture-pylon.js` | 5 |  |
+| `krator-master-furniture-pylon.js` | 18 | Pylon Governor's Palace & Salvage Assay Pieces ( (119) |
+| `krator-master-furniture-qiblai.js` | 40 **big** | SACRED & COURT (5) (143); WHITE LILY HOSPITAL & PILGRIMS (3) (366); DOMESTIC, MONASTIC & ESTATE CRAFT (6) (487) |
 | `krator-master-furniture-reedlake.js` | 13 | Hospitality and households (2026-10: the Reed La (66) |
 | `krator-master-furniture-republican.js` | 75 **big** | Harvested from settlements/highlands (Republican (88) |
-| `krator-master-furniture-rustic.js` | 37 **big** | Harvested from settlements/highlands (rustic bra (83) |
+| `krator-master-furniture-rustic.js` | 64 **big** | Harvested from settlements/highlands (rustic bra (85); Ardent Baronial-Caucasus & Cast-Bronze Set (82-r (583) |
 | `krator-master-furniture-scrap.js` | 98 **big** | Harvested from kits/post-apoc (61 pieces) (111) |
 | `krator-master-furniture-screamer.js` | 7 |  |
 | `krator-master-furniture-scyvoi.js` | 104 **big** | Seating (240); Tables and storage (350); Light (479); Vessels (556); Fire (618); Riders' gear (767); Felts and rugs (962); Work (1002); The shaman's things (1089); Tanning: the hidemaker's tent (2026-10-06) (1227) |
 | `krator-master-furniture-shumari.js` | 48 **big** |  |
+| `krator-master-furniture-sw-arcology.js` | 19 |  |
+| `krator-master-furniture-tabisti.js` | 35 **big** |  |
 | `krator-master-furniture-talia.js` | 24 |  |
 | `krator-master-furniture-talovolci.js` | 33 **big** |  |
+| `krator-master-furniture-timpar-kuran.js` | 51 **big** | Harvested from settlements/highlands (tribal bra (79) |
 | `krator-master-furniture-tungang.js` | 114 **big** |  |
-| `krator-master-furniture-voth.js` | 18 |  |
-| `krator-master-furniture-xanadu.js` | 143 **big** |  |
+| `krator-master-furniture-voth.js` | 68 **big** |  |
+| `krator-master-furniture-xanadu.js` | 337 **big** |  |
 | `krator-master-furniture-yuni-common.js` | 1 |  |
+| `krator-master-furniture-yuni.js` | 63 **big** | YUNI COURT (8) (150); YUNI COMMON (7) (572); SAHELIAN (4) (847); YUNI POOR (5) (979) |
+| `krator-master-furniture-yusar-wheel.js` | 26 | YUSAR / WHEEL CATALOG PIECES (14) (108) |
 | `krator-master-furniture-zeijani.js` | 49 **big** | home (112); brewing and fungi (183); the alchemist (258); light (330); crafts (369); the sacred (549); the dead (675); the scouts and the cistern (735) |
 | `krator-master-furniture.js` | 294 **big** | Voth (35 pieces) (18); Iziz (9 pieces) (1406); Beast-Rider (Mav's Refuge / Girder) (16 pieces) (1901); Yuni (64 pieces) (2646); Ancients kit extras (32 pieces) (4469) |
 | `krator-master-plants.js` | 92 **big** | Voth (21 species) (10); Iziz (7 species) (870); Beast-Rider (Mav's Refuge / Girder) (11 species) (1188); Yuni (9 species) (1700) |

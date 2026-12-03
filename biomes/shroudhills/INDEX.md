@@ -22,15 +22,16 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `20-shroudhills-defs.js` | 16 |  |
+| `20-shroudhills-defs.js` | 11 |  |
+| `21-shroudhills-species.js` | 17 |  |
 | `28-vstack-mipvar.js` | 1 |  |
-| `30-shroudhills-mats.js` | 25 |  |
+| `30-shroudhills-mats.js` | 36 **big** |  |
 | `44z-host-shell.js` | 2 |  |
 | `45-host-stage.js` | 6 |  |
 | `46-vstack.js` | <1 |  |
 | `47-host-land.js` | 11 |  |
-| `54-shroudhills-trees.js` | 22 |  |
-| `55-shroudhills-epiphytes.js` | 21 |  |
+| `54-shroudhills-trees.js` | 35 **big** |  |
+| `55-shroudhills-epiphytes.js` | 25 |  |
 | `70-shroudhills-build.js` | 1 |  |
 | `86-host-works.js` | 8 |  |
 | `88-host-scene.js` | 2 |  |
@@ -39,7 +40,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89t-host-weather.js` | 2 |  |
 | `89w-host-water.js` | 6 |  |
 | `89z9-vstack-post.js` | 6 |  |
-| `99-host-take.js` | 17 |  |
+| `99-host-take.js` | 18 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/

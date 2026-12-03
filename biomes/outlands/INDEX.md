@@ -30,10 +30,10 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `45-host-stage.js` | 16 | the land (40); the fields (cached below; these are the definiti (115); the host binding (159) |
+| `45-host-stage.js` | 18 | the land (40); the fields (cached below; these are the definiti (133); the host binding (177) |
 | `48-outl-colony.js` | 7 |  |
 | `50-outl-species.js` | 29 | the nine colony types (PLAN.md section 4, "The c (17); all 35 native xeno species (32 colonial forms +  (41); palettes (PLAN.md section 2) (168); the library (materials.json; tools/textures/pack (192); materials (210); the items: unit geometry from BIO.fung (origin a (246) |
-| `60-outl-colonies.js` | 22 | the ground each of the nine colony types may hol (16) |
+| `60-outl-colonies.js` | 23 | the ground each of the nine colony types may hol (16) |
 | `70-outl.js` | <1 |  |
 | `84-host-ground.js` | 7 | the painted ground (13) |
 | `85-host-far.js` | 2 |  |

@@ -31,7 +31,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `14-pr-legs.js` | 2 |  |
-| `15-pr-tune.js` | 21 |  |
+| `15-pr-tune.js` | 22 |  |
 | `16-pr-sim.js` | 14 |  |
 | `40-pr-layout.js` | 18 |  |
 | `42-pr-world.js` | <1 |  |

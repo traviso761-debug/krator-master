@@ -20,13 +20,13 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `26k-kit.js` | 5 |  |
+| `26k-kit.js` | 6 |  |
 | `27v-hk-vstack.js` | 9 |  |
 | `27z-hk-matfix.js` | 2 |  |
 | `34-hk-trades.js` | 9 |  |
 | `39-hk-furn.js` | 16 |  |
 | `40-hk-kit.js` | 24 |  |
-| `41-hk-totem.js` | 25 |  |
+| `41-hk-totem.js` | 26 |  |
 | `50-hk-houses.js` | 19 |  |
 | `54-hk-civic.js` | 23 |  |
 | `54b-hk-totem-quay.js` | 5 |  |

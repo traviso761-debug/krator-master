@@ -35,4 +35,4 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `town` | `89z-rows.js`, `89zg-gh-site.js`, `90g-gh-world.js`, `90h-gh-build.js`, `90i-gh-flora.js`, `91z-views.js` | 39 |
+| `town` | `89z-rows.js`, `89zg-gh-site.js`, `90g-gh-world.js`, `90h-gh-build.js`, `90i-gh-flora.js`, `91z-views.js` | 40 |

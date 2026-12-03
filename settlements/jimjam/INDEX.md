@@ -24,26 +24,26 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `38-helpers2.js` | 8 | v2 helpers (1); mouldings (28) |
 | `50-registry.js` | <1 | v3: inspector registry + group transforms (1) |
 | `54-mat-concrete.js` | 4 | v4: concrete, brick, glass panes (1) |
-| `60-jj-mat.js` | 19 |  |
-| `61-jj-helpers.js` | 24 |  |
+| `60-jj-mat.js` | 22 |  |
+| `61-jj-helpers.js` | 43 **big** |  |
 | `62-jj-culture.js` | 15 | JIMJAM CULTURE PACK (sockets: awning, banner, fl (1) |
-| `63-jj-zfix.js` | 7 |  |
-| `70-jj-housing.js` | 56 **big** | geometry cache and small utilities (16); masses: blocks, cornices, parapets, wall runs (25); arched wall panels and colonnades (real openings (58); windows, doors, lamps, portholes (100); domes, vaults, finials (131); stairs, oriels, kiosks, spire (142); planting spots (local points; plants are never p (200); POOR A: party-wall pair (212); POOR B: narrow house, external stair (242); POOR C: L-plan round a yard (266) |
+| `63-jj-zfix.js` | 12 |  |
+| `70-jj-housing.js` | 72 **big** | geometry cache and small utilities (13); masses: hollow blocks, cornices, parapets, wall  (35); arched wall panels and colonnades (real openings (148); windows, doors, lamps, portholes (184); domes, vaults, finials (221); stairs, oriels, kiosks, spire (230); planting spots (local points; plants are never p (289); POOR A: party-wall pair (301); POOR B: narrow house, external + internal stairs (348); POOR C: L-plan round a yard (377) |
 | `70b-jj-housing-more.js` | 20 | POOR D: stepped cistern-court duplex (6); POOR E: three-storey alley tenement (chawl) (31); POOR F: twin-vault potter's yard house (53); MID D: four-family gallery haveli-chawl (75); MID E: alabaster-jali breezeway townhouse (102); MID F: corner arcade & sundial notary house (128); RICH D: stepped lotus-tank villa (Kulam-Manai) (155); RICH E: Kauntavan master-astronomer's mansion (184); RICH F: twin-dome silk & caravan factor's haveli (214); register the nine additional housing varieties (239) |
-| `71-jj-shops.js` | 42 **big** | JIMJAM SHOPS (row 'Shops', seeds 9200-9299, pref (1) |
-| `72-jj-hospitality.js` | 30 | - (82); - (145); - (185) |
+| `71-jj-shops.js` | 51 **big** | JIMJAM SHOPS (row 'Shops', seeds 9200-9299, pref (1) |
+| `72-jj-hospitality.js` | 44 **big** | - (89); - (231); - (359) |
 | `73-jj-civic.js` | 26 | - (16); - (60); - (107) |
 | `73b-jj-work.js` | 32 **big** | register all 20 trade, industrial, civic-work, h (412) |
 | `73c-jj-economy.js` | 16 | register all 10 SIM.economy & hamlet works build (198) |
 | `74-jj-sacred.js` | 18 |  |
 | `74b-jj-celestial.js` | 23 | register all 16 celestial, shrine & landmark def (297) |
 | `75-jj-palace.js` | 22 | - (149) |
-| `76-jj-military.js` | 34 **big** |  |
-| `77-jj-agri.js` | 26 |  |
+| `76-jj-military.js` | 35 **big** |  |
+| `77-jj-agri.js` | 33 **big** |  |
 | `78-jj-trades.js` | 8 |  |
 | `80-cultures.js` | 15 | CULTURE PACKS (shared: core/sockets/) (1); generic: faded tarp, rag, plain iron (17); symbols: each draws in the box (cx,cy,R) with tw (45); the factory: a culture is a palette, a symbol an (60); the packs (add a culture = one mkCulture call) (80) |
 | `81-sky.js` | 10 |  |
-| `84-jj-furniture.js` | 5 |  |
+| `84-jj-furniture.js` | 7 |  |
 | `85-jj-flora-placeholder.js` | 2 |  |
 | `90-scene.js` | 4 |  |
 | `91-probe.js` | 6 |  |

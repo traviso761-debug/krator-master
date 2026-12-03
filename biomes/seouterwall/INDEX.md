@@ -38,7 +38,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89a-host-atmos.js` | 2 |  |
 | `89s-host-sky.js` | 4 |  |
 | `89w-host-water.js` | 5 |  |
-| `89z-host-build.js` | 10 | the air on everything drawn (once, after the bak (39) |
+| `89z-host-build.js` | 10 | the air on everything drawn (once, after the bak (42) |
 | `99-host-take.js` | 21 | the inspector's words: a plant names its species (8); the probe's budgets and the kit's own checks (ve (22); the page, handed to the host (143) |
 | `99-tail.html` | <1 |  |
 
@@ -50,6 +50,6 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 |---|---|---|
 | ambertarn | 44s-host-site.js | 9 |
 | coppertarn | 44s-host-site.js | 7 |
-| gatetarn | 44s-host-site.js | 8 |
+| gatetarn | 44s-host-site.js | 9 |
 | jadecrest | 44s-host-site.js | 7 |
 | mirrorscarp | 44s-host-site.js | 7 |

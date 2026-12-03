@@ -129,7 +129,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
@@ -157,10 +157,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "ebb459772773e436f2762de5a966cee8e71bff755645ecb46fab6090191e2911"
+    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "e6927bbcfb1d1b28899002d4964dc7816c59171e333f44607a058cdcf064a9d8"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "ebb459772773e436f2762de5a966cee8e71bff755645ecb46fab6090191e2911"
+    "biomes/abyssal-savannah/dist/abyssal-savannah.html": "e6927bbcfb1d1b28899002d4964dc7816c59171e333f44607a058cdcf064a9d8"
    }
   },
   "build.py --station belt": {
@@ -292,7 +292,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -322,10 +322,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "1f52350dbd472ba47a212549cd3a83f05e2e41ab2302378dc26b58f86453dfa4"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "160409185b1333a46b68275d19d4d2d1efc548fb61addf9909219ffd12ed8619"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "1f52350dbd472ba47a212549cd3a83f05e2e41ab2302378dc26b58f86453dfa4"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-belt.html": "160409185b1333a46b68275d19d4d2d1efc548fb61addf9909219ffd12ed8619"
    }
   },
   "build.py --station bench": {
@@ -462,7 +462,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
@@ -493,10 +493,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "8458eb0eaf3ab749480e3506c3e283e970609cc465fd5d0977e95ba34b4da069"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "f5f4cc5ddf6c1a1df72008c396a7eec0ea7dd203b9f13e35ed0ae431101f96a6"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "8458eb0eaf3ab749480e3506c3e283e970609cc465fd5d0977e95ba34b4da069"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-bench.html": "f5f4cc5ddf6c1a1df72008c396a7eec0ea7dd203b9f13e35ed0ae431101f96a6"
    }
   },
   "build.py --station erim": {
@@ -644,7 +644,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
@@ -672,10 +672,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "4738c62a90fa624009e4aab4a2611491f14d0ecc679befa0f2d9fa65422cadbe"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "a94742124577165f297fe570430eebee1b984d5ec009cc00dce58d479afa19d4"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "4738c62a90fa624009e4aab4a2611491f14d0ecc679befa0f2d9fa65422cadbe"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html": "a94742124577165f297fe570430eebee1b984d5ec009cc00dce58d479afa19d4"
    }
   },
   "build.py --station north": {
@@ -813,7 +813,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
@@ -841,10 +841,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "4649aad704758b81e947f3d100f10b4f53d09a26d3ce31de904c1648daea0d9b"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "db0ed5c395ec7c11071ef3a85452a4ac3ee7ebd5071a125314993ab3301d10ff"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "4649aad704758b81e947f3d100f10b4f53d09a26d3ce31de904c1648daea0d9b"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-north.html": "db0ed5c395ec7c11071ef3a85452a4ac3ee7ebd5071a125314993ab3301d10ff"
    }
   },
   "build.py --station serim": {
@@ -997,7 +997,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
@@ -1025,10 +1025,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "0383960c25535e03de00de1ba0138b09fe7b272d33602f1024b501c2323342f7"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "8614fdb7976d308572e58a2a4d9d870bbe2d0c23ab5fabaf09cdea1b9196bee8"
    },
    "outputs_raw": {
-    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "0383960c25535e03de00de1ba0138b09fe7b272d33602f1024b501c2323342f7"
+    "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html": "8614fdb7976d308572e58a2a4d9d870bbe2d0c23ab5fabaf09cdea1b9196bee8"
    }
   }
  }

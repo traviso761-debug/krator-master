@@ -62,7 +62,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `85-probe.js` | <1 | 29. PROBE (1) |
 | `86-inspect.js` | 3 | 27. INSPECTOR WORDS (core/host's inspector) (1) |
 | `87-pathviz.js` | 3 | 28. PATH VISUALIZER (1) |
-| `90-atmos-host.js` | 2 | ATMOS: the shared atmosphere module, bound to Mav's Refuge (1) |
-| `90s-host-sky.js` | 4 | HOST: Krator's sky over Mav's Refuge, the shared sky (W7) (1) |
+| `90-atmos-host.js` | 2 | ATMOS: the shared atmosphere module, bound to Ma (1) |
+| `90s-host-sky.js` | 4 | HOST: Krator's sky over Mav's Refuge, the shared (1) |
 | `98-start.js` | 10 | 99. START: MAV'S REFUGE ON core/host (1) |
 | `99-tail.html` | <1 |  |

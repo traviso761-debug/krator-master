@@ -28,9 +28,10 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `42-ds-small.js` | 7 |  |
 | `44-dl-large.js` | 7 |  |
 | `46-dc-chief.js` | 4 |  |
-| `48-dt-trade.js` | 9 |  |
-| `56-sa-beasts.js` | 10 |  |
+| `48-dt-trade.js` | 16 | = (85) |
+| `56-sa-beasts.js` | 21 |  |
+| `57-cl-loads.js` | 30 **big** | STANDALONE DEFINITIONS (520) |
 | `58-dw-carts.js` | 4 |  |
-| `59-dh-pens.js` | 5 |  |
+| `59-dh-pens.js` | 6 |  |
 | `60-dn-trades.js` | 6 | = (2) |
-| `89-rows.js` | <1 |  |
+| `89-rows.js` | 1 |  |

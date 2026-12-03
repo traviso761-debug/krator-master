@@ -31,7 +31,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `28-yn-matfix.js` | <1 |  |
 | `31-alt-takes.js` | <1 |  |
 | `36p-yn-openfix.js` | <1 |  |
-| `40-yn-kit.js` | 15 |  |
+| `40-yn-kit.js` | 18 |  |
 | `41-yn-roof.js` | 6 |  |
 | `42-yn-dress.js` | 7 |  |
 | `54-yn-dwell.js` | 13 |  |

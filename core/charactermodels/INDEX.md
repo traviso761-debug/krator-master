@@ -4,9 +4,9 @@
 
 Characters: MakeHuman (MPFB2) bodies with morphing face, build and ancestry; library clothes, hair and beards that follow the morphs; skin and hair tint; peoples (data/peoples.json) that keep a culture's strangers in range; two pages: the Cosmetic Lab (one figure, every look; strangers in bulk for NPCs) and the Animation Lab (six bodies, every clip, a review mark per clip); a Godot twin (godot/krator/character/, behind).
 
-Docs: `CREDITS.md`, `HANDOFF-BLENDER-MCP.md`, `HANDOFF-CLIPPING.md`, `HANDOFF-CLOTHING.md`, `HANDOFF-GARMENT-DEFECTS.md`, `HANDOFF-GARMENT-NEXT.md`, `KNOWN_ISSUES.md`, `NIGHT-2026-11-10.md`, `NONHUMAN.md`, `PORT.md`, `README.md`, `REVIEW-GARMENTS-2026-11-06.md`, `TUNGANG-OUTFITS.md`, `prompt-clothes.md`
+Docs: `ACTIVITIES-PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `CREDITS.md`, `HANDOFF-BLENDER-MCP.md`, `HANDOFF-CLIPPING.md`, `HANDOFF-CLOTHING.md`, `HANDOFF-GARMENT-DEFECTS.md`, `HANDOFF-GARMENT-NEXT.md`, `KNOWN_ISSUES.md`, `NIGHT-2026-11-10.md`, `NONHUMAN.md`, `PORT.md`, `README.md`, `REVIEW-GARMENTS-2026-11-06.md`, `TUNGANG-OUTFITS.md`, `prompt-clothes.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/animation-lab.artifact.html`, `dist/animation-lab.html`, `dist/cosmetic-lab.artifact.html`, `dist/cosmetic-lab.html`
+Built output (never open it; edit `src/` and rebuild): `dist/animation-lab.artifact.html`, `dist/animation-lab.html`, `dist/arms-lab.artifact.html`, `dist/arms-lab.html`, `dist/combat-lab.artifact.html`, `dist/combat-lab.html`, `dist/cosmetic-lab.artifact.html`, `dist/cosmetic-lab.html`, `dist/cosmetic-live.html`, `dist/cosmetic-p1-lip.html`, `dist/trade-lab.artifact.html`, `dist/trade-lab.html`, `dist/xanadu-historians-showcase.html`
 
 Build: `cd core/charactermodels && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -17,8 +17,14 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-head.html` | 14 |  |
 | `01-animlab.html` | 19 |  |
-| `10-rig.js` | 24 | KCHAR: the character record and its pose. [G dat (1) |
-| `50-figure.js` | 231 **big** | KCharFigure: one body's character, drawn from ki (1) |
+| `02-armslab.html` | 19 |  |
+| `10-rig.js` | 27 | KCHAR: the character record and its pose. [G dat (1) |
+| `50-figure.js` | 307 **big** | KCharFigure: one body's character, drawn from ki (1) |
 | `60-crowd.js` | 7 | KCharCrowd: figures baked into still, instanced  (1) |
-| `90-editor.js` | 104 **big** | the Cosmetic Lab: stage, camera, panel. [web] (h (1) |
-| `92-animlab.js` | 37 **big** | the Animation Lab: six figures, one clip on all  (1) |
+| `75-extraplanar.js` | 183 **big** | Extraplanar VFX, Custom Shaders, Volumetric Smok (1) |
+| `76-fourarms.js` | 48 **big** | 4-Limb Combat Animator: Thorax (Left2/Right2) &  (1) |
+| `90-editor.js` | 144 **big** | the Cosmetic Lab: stage, camera, panel. [web] (h (1) |
+| `92-animlab.js` | 55 **big** | the Animation Lab: six figures, one clip on all  (1) |
+| `93-armslab.js` | 40 **big** | the Arms Lab: a human model with combat animatio (1) |
+| `94-combat-duel.js` | 202 **big** | Combat Lab Kenshi+ Tactical Combat Sandbox [web] (1) |
+| `95-arthropod-combat.js` | 34 **big** | Giant Arthropod Combat Animator & KratorFauna Ri (1) |

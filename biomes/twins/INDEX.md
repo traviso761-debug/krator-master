@@ -23,7 +23,7 @@ From `core/biome/` (shared; see `core/README.md`): `10-core-head.js`, `20-core-k
 | `45a7-host-oasis.js` | 7 |  |
 | `45c-host-field.js` | 9 | the fields (cached on a 20 m lattice) (34); the host binding (79) |
 | `50-biome-twins-species.js` | 30 **big** | the 18 species (PLAN.md sections 5, 5.1, 5.2): w (13); the ground classes (sRGB; PLAN.md sections 1, 3  (53); the items and palettes (83) |
-| `60-biome-twins-ground.js` | 21 | THE OASES, SEEPS, SUMPS AND ICE-TOWER COLLARS (s (84) |
+| `60-biome-twins-ground.js` | 21 | THE OASES, SEEPS, SUMPS AND ICE-TOWER COLLARS (s (88) |
 | `70-biome-twins.js` | 2 |  |
 | `82-host-far.js` | 4 | light modes (35) |
 | `84-host-ground.js` | 18 |  |

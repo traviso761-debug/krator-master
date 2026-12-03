@@ -26,7 +26,8 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `31-alt-takes.js` | <1 | ALTERNATIVE TAKES for Urban Tabisti ([G data]) (1) |
 | `39-tb-furn.js` | 12 | BESPOKE URBAN TABISTI FURNITURE (registered on K (1) |
 | `40-tb-kit.js` | 31 **big** | URBAN TABISTI STRUCTURAL, BIOCLIMATIC & GLAZED-M (2) |
-| `42-tb-crowns.js` | 20 | URBAN TABISTI CROWNS, BELVEDERE SPIRES & SOLAR W (2) |
+| `42-tb-crowns.js` | 21 | URBAN TABISTI CROWNS, BELVEDERE SPIRES & SOLAR W (2) |
+| `43-tb-round.js` | 9 | DESERT TABISTI: ROUNDED-MASS TOOLKIT (2) |
 | `50-tb-dwell.js` | 25 | URBAN TABISTI — ROW 1: ALL URBAN DWELLINGS (1040 (2) |
 | `54-tb-bazaar.js` | 17 | URBAN TABISTI — ROW 2: BAZAAR, GUILD CRAFTS & SI (2) |
 | `58-tb-works.js` | 18 | URBAN TABISTI — ROW 3: PROVISIONING, CARAVANSERA (2) |
@@ -34,8 +35,11 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `62-tb-civic.js` | 11 | URBAN TABISTI — ROW 4B: PATRICIAN CIVIC STATE &  (2) |
 | `64-tb-walls.js` | 11 | URBAN TABISTI — ROW 5A: VENTILATED CITY WALLS, G (2) |
 | `66-tb-periurban.js` | 10 | URBAN TABISTI — ROW 5B: PERI-URBAN GROVES, PADDI (2) |
+| `66d-tb-desert-khans.js` | 12 | DESERT TABISTI — ROW 6A: ROUNDED CARAVAN KHANS & (2) |
+| `67d-tb-desert-forts.js` | 13 | DESERT TABISTI — ROW 6B: ROUND KEEPS, THE QASR,  (2) |
 | `72-tb-trades.js` | 6 | THE TRADES: Complete 44/44 Voth city census cove (2) |
 | `89-rows.js` | 2 | THE SHEET: five Urban Tabisti rows ([G data]) (1) |
+| `89d-rows-desert.js` | <1 | THE SHEET: sixth row, the Desert Tabisti ([G dat (1) |
 | `91r-tb-roomlight.js` | 7 | STAGE 7 KROOMLIGHT CONTROLLER: room-graph daylig (1) |
 | `91z-tb-world.js` | 3 | HOST WORLD HOOK: drawn ground, core/water shadir (1) |
 | `99-host-tz-tb.js` | 19 | THE KIT'S VIEWS & PROBE AUDITS (verify.py --asse (1) |

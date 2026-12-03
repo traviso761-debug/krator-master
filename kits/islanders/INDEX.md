@@ -23,7 +23,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `26k-kit.js` | 7 |  |
 | `28-is-paint.js` | 9 |  |
 | `31-alt-takes.js` | 1 |  |
-| `40-is-kit.js` | 15 |  |
+| `40-is-kit.js` | 16 |  |
 | `41-is-roof.js` | 8 |  |
 | `42-is-dress.js` | 4 |  |
 | `43-is-yards.js` | 9 |  |

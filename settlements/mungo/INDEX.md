@@ -30,9 +30,10 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `05b-mungo-palette.js` | 2 | 0b. PALETTE — MUNGO's additions (the life layer' (1) |
 | `10-core.js` | 17 | 1. CORE (1); 2. WORLD CONSTANTS — MUNGO (101); 4. TERRAIN FIELD (210) |
 | `20-stage.js` | 2 | 4. STAGE (1) |
-| `30-layout.js` | 55 **big** | 8. LAYOUT — MUNGO (1); THE SITES (Locus's contract) (35); 1. THE BRIDGEHEAD (61); 2. THE REED VILLAGE (84); STREET NETWORK (Locus's contract) (181); THE ROUTE GRID (Locus's) (196); 3-4. THE MAIN STREET AND THE SITES OF THE LANDWA (281); 5. THE HIGHWAYS (A* over the route grid, Locus's (350); 6. THE ORGANIC STREETS (376); 7. THE COUNTRYSIDE (422) |
+| `30-layout.js` | 56 **big** | 8. LAYOUT — MUNGO (1); THE SITES (Locus's contract) (35); 1. THE BRIDGEHEAD (61); 2. THE REED VILLAGE (85); STREET NETWORK (Locus's contract) (182); THE ROUTE GRID (Locus's) (197); 3-4. THE MAIN STREET AND THE SITES OF THE LANDWA (282); 5. THE HIGHWAYS (A* over the route grid, Locus's (351); 6. THE ORGANIC STREETS (377); 7. THE COUNTRYSIDE (427) |
 | `40-ground.js` | 7 | 9. GROUND CANVAS + MASK — MUNGO (Locus's, re-poi (1) |
 | `65r-reed-village.js` | 4 | 16R. THE REED VILLAGE — built by the Reed Lake k (1) |
+| `65u-mungo-tabisti.js` | 6 | 16U. THE URBAN TABISTI KIT — Mungo adapter (1) |
 | `68-place.js` | 14 | 18b. THE PLACEMENT PASS — MUNGO (Locus's, re-wri (1) |
 | `69b-locus-biohost.js` | 4 | 19H. MUNGO — the biome host binding (Locus's, re (1) |
 | `69z-locus-flora.js` | 5 | 19Z. MUNGO — planting the biome (Locus's, re-poi (1) |

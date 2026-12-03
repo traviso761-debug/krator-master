@@ -35,6 +35,6 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `45-sw-stage.js` | 14 |  |
 | `82-sw-landmarks.js` | 36 **big** |  |
 | `89z-sw-sky.js` | 1 |  |
-| `89zp-sw-place.js` | 13 |  |
+| `89zp-sw-place.js` | 14 |  |
 | `99-sw-host.js` | 9 |  |
 | `99-tail.html` | <1 |  |

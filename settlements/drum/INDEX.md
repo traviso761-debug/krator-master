@@ -33,5 +33,5 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `8bk-drum-life.js` | 12 |  |
 | `8bl-drum-flora.js` | 10 |  |
 | `94-drum-export.js` | 7 |  |
-| `99-main-drum.js` | 25 |  |
+| `99-main-drum.js` | 26 |  |
 | `99-tail.html` | <1 |  |

@@ -177,11 +177,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -208,7 +208,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -221,10 +221,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake.html": "9f5206a2694775fd7d776dccf9b14f4ef5b2ace9781583ee06399ad7bc74622d"
+    "biomes/spiderlake/dist/spiderlake.html": "8b26ee66443c27c8cff8bdff9fc6d4e8d6397cb37b1fc8582eb858e3481de79e"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake.html": "9f5206a2694775fd7d776dccf9b14f4ef5b2ace9781583ee06399ad7bc74622d"
+    "biomes/spiderlake/dist/spiderlake.html": "8b26ee66443c27c8cff8bdff9fc6d4e8d6397cb37b1fc8582eb858e3481de79e"
    }
   },
   "build.py --station dolomite": {
@@ -407,11 +407,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -438,7 +438,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -451,10 +451,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "efc74708eb936e548bef475a06bc7e6a6d829f59e3bca7b4e5b761733f21757a"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "d944cf05fc6f038776a0868a465238c3fc0a4c6d7137938aa191a4f79a3bf1c1"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-dolomite.html": "efc74708eb936e548bef475a06bc7e6a6d829f59e3bca7b4e5b761733f21757a"
+    "biomes/spiderlake/dist/spiderlake-dolomite.html": "d944cf05fc6f038776a0868a465238c3fc0a4c6d7137938aa191a4f79a3bf1c1"
    }
   },
   "build.py --station fen": {
@@ -629,11 +629,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -660,7 +660,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -673,10 +673,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "b94c67dfb370f1b18f7c40fc802371d241c7e0a6378ffd03431200e68e5d44a1"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "fb093f30f29af6c644362725fac5ac27b5814c57c262c6702e82a4c205f95553"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-fen.html": "b94c67dfb370f1b18f7c40fc802371d241c7e0a6378ffd03431200e68e5d44a1"
+    "biomes/spiderlake/dist/spiderlake-fen.html": "fb093f30f29af6c644362725fac5ac27b5814c57c262c6702e82a4c205f95553"
    }
   },
   "build.py --station haugel": {
@@ -851,11 +851,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -882,7 +882,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -895,10 +895,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "2c45a8171c5e6c88f5a290ee9305c5d2b405ce604dc977f91a66549be680a947"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3264638bf58ec12e09a97e1fcc50d8194594a04438146a4a7dec0fd2a3a0d37c"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-haugel.html": "2c45a8171c5e6c88f5a290ee9305c5d2b405ce604dc977f91a66549be680a947"
+    "biomes/spiderlake/dist/spiderlake-haugel.html": "3264638bf58ec12e09a97e1fcc50d8194594a04438146a4a7dec0fd2a3a0d37c"
    }
   },
   "build.py --station narrows": {
@@ -1074,11 +1074,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -1105,7 +1105,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -1118,10 +1118,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "6324e66b4557c5e4c46ad507dc4eb04ba99bdb10449fafda7c006f0ee07cb366"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "49ceb053298b42a54851833a3f5c0c39cd2b50471d09a1bc11df9fe49fad606a"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-narrows.html": "6324e66b4557c5e4c46ad507dc4eb04ba99bdb10449fafda7c006f0ee07cb366"
+    "biomes/spiderlake/dist/spiderlake-narrows.html": "49ceb053298b42a54851833a3f5c0c39cd2b50471d09a1bc11df9fe49fad606a"
    }
   },
   "build.py --station pavilion": {
@@ -1289,11 +1289,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -1320,7 +1320,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -1333,10 +1333,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "be3f44e6da915028b2b886c99d1f7c9b6356d3934f1f7e588d72dfe82a5a0f21"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "13dd11c5a06f8e7f8a0246f6dca12b48c379743d030c4b754a69fcc63f7dae56"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-pavilion.html": "be3f44e6da915028b2b886c99d1f7c9b6356d3934f1f7e588d72dfe82a5a0f21"
+    "biomes/spiderlake/dist/spiderlake-pavilion.html": "13dd11c5a06f8e7f8a0246f6dca12b48c379743d030c4b754a69fcc63f7dae56"
    }
   },
   "build.py --station rampart": {
@@ -1462,11 +1462,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -1493,7 +1493,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -1506,10 +1506,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "3309a2dc74f7796142cae63f7c3ea9fb8a7f44436df31970b34bdc1bf9579a6e"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "a508986539969f95e64828d549287f59d5d4849fdfab48d3ac83aa0c69d4f1e9"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake-rampart.html": "3309a2dc74f7796142cae63f7c3ea9fb8a7f44436df31970b34bdc1bf9579a6e"
+    "biomes/spiderlake/dist/spiderlake-rampart.html": "a508986539969f95e64828d549287f59d5d4849fdfab48d3ac83aa0c69d4f1e9"
    }
   },
   "build.py --station spillway": {
@@ -1688,11 +1688,11 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/39b-core-speleo.js": "8ff8b826dad881455900bf97fd91f187e3cc4e8956ae842e9fe1d79238e0f6b3",
     "core/terrain/39c-core-karst.js": "cd2f97fef66757292e728d3dbb50d07ec2b0863951fe6dabbd4dd7bc20a12bc5",
     "core/terrain/39d-core-cavern-floor.js": "4b3ad59ef362a7204cb470c5875e783b6a6144f98b67df44622fb1e6ec3d1c5b",
@@ -1719,7 +1719,7 @@
     "core/water/geyser/52c-core-water-thermal.js": "4d8efcd8c428fbb30d501de7d3902c2388a4d8e7723bfb5803335753588f6562",
     "core/water/geyser/52d-core-water-thermal-draw.js": "a4fc70641f1693efaca913fef43a740616e7d5b6bd8a57f88d52fd8685d00d3b",
     "kits/crops/src/10-crop-core.js": "e0fd8df3e80b28b7655d5a432dc801537c24f3af67ec5b099a686d6bc5dc6692",
-    "kits/crops/src/20-crop-records.js": "ea8bea69f1fb545f008124a6d6f8e118be35646def9d1ce6c4a3231f9b37a6ab",
+    "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/40-crop-query.js": "6ac613b37a7349e69889e223fa3476febb5d3f42bb7130c4f825406d3f8a6201",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
@@ -1732,10 +1732,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/spiderlake/dist/spiderlake.html": "9f5206a2694775fd7d776dccf9b14f4ef5b2ace9781583ee06399ad7bc74622d"
+    "biomes/spiderlake/dist/spiderlake.html": "8b26ee66443c27c8cff8bdff9fc6d4e8d6397cb37b1fc8582eb858e3481de79e"
    },
    "outputs_raw": {
-    "biomes/spiderlake/dist/spiderlake.html": "9f5206a2694775fd7d776dccf9b14f4ef5b2ace9781583ee06399ad7bc74622d"
+    "biomes/spiderlake/dist/spiderlake.html": "8b26ee66443c27c8cff8bdff9fc6d4e8d6397cb37b1fc8582eb858e3481de79e"
    }
   }
  }

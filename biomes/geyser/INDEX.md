@@ -24,7 +24,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `46-biome-geyser-layout.js` | 27 | lay out (35); relief (98); the heat and the rest (GEYSER.at) (153); the cycles (192); the hazards (core/hazard, 2026-10-26) (206); a site from a point (the open world; the isles) (229) |
 | `47-host-land.js` | 5 | the fields (cached below; these are the definiti (21); the host binding (43) |
 | `50-biome-geyser-species.js` | 21 | palettes (27); the tree species (42); harvest (biomes/FRUIT.md) (62); the small plants (the floor), tagged (73); leaf textures (89); bark, wood, glass, sinter, moss textures (grey,  (131); local geometries (144); materials (166); instanced items (202) |
-| `55-biome-geyser-trees.js` | 18 | zones (11); colour (29); keep-clear between trees (41); the builders: (T, st, lv) with lv 2 near, 1 mid (58); impostors (the far canopy) (136); the pass (151); the passes (data: species, cell, acceptance from (174); one tree alone (biomes/WORLD.md: trees as varian (184) |
+| `55-biome-geyser-trees.js` | 19 | zones (11); colour (29); keep-clear between trees (41); the builders: (T, st, lv) with lv 2 near, 1 mid (58); impostors (the far canopy) (137); the pass (152); the passes (data: species, cell, acceptance from (175); one tree alone (biomes/WORLD.md: trees as varian (185) |
 | `57-biome-geyser-sinter.js` | 3 |  |
 | `60-biome-geyser-floor.js` | 7 | the pass (25) |
 | `65-biome-geyser-show.js` | 14 |  |

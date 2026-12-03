@@ -121,7 +121,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
@@ -150,10 +150,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "ff4da355f01410db0391652b2179e0567d183608392a2dc9642e5e643053759c"
+    "biomes/nsemiarid/dist/nsemiarid.html": "9b04ed8cd2b71b71ad116f0a77b4c26d743e0c11e222ff58aa2a96d3a8ebc933"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid.html": "ff4da355f01410db0391652b2179e0567d183608392a2dc9642e5e643053759c"
+    "biomes/nsemiarid/dist/nsemiarid.html": "9b04ed8cd2b71b71ad116f0a77b4c26d743e0c11e222ff58aa2a96d3a8ebc933"
    }
   },
   "build.py --station high": {
@@ -292,7 +292,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/40-core-basin.js": "6eaba1db0a0268dc8db6503901077649234d2dfb14f415127aa4fcd6c2da8650",
@@ -323,10 +323,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "bf3a7d2dd676520a67fdb5a3b070e4c4c402f84acb618e9c66c9d2037f9e8d9a"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "d62f33ad3d56442c8dafca14258eb581406bc4bf93f9195ea25b8a7d99d4a1c1"
    },
    "outputs_raw": {
-    "biomes/nsemiarid/dist/nsemiarid-high.html": "bf3a7d2dd676520a67fdb5a3b070e4c4c402f84acb618e9c66c9d2037f9e8d9a"
+    "biomes/nsemiarid/dist/nsemiarid-high.html": "d62f33ad3d56442c8dafca14258eb581406bc4bf93f9195ea25b8a7d99d4a1c1"
    }
   }
  }

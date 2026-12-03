@@ -4,7 +4,7 @@
 
 Locus: a fork of the Yuni engine in the eastern abyss, with its own kit sheet and plant catalogue.
 
-Docs: `API.md`, `KNOWN_ISSUES.md`, `LOCUS-NOTES.md`, `PORT.md`
+Docs: `API.md`, `KNOWN_ISSUES.md`, `LOCUS-NOTES.md`, `PLAN-ONMAP.md`, `PORT.md`
 
 Built output (never open it; edit `src/` and rebuild): `abyss-kit.html`, `locus-kit.html`, `locus-plants.html`, `locus.html`
 
@@ -28,6 +28,8 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | File | KB | Sections (line) |
 |---|---|---|
 | `locus.tex.locus.js` | 11431 **big** |  |
+| `locus.tex.tabisti-2.js` | 5013 **big** |  |
+| `locus.tex.tabisti.js` | 14304 **big** |  |
 
 ## src/
 
@@ -35,10 +37,10 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 |---|---|---|
 | `00-head.html` | 5 |  |
 | `05-palette.js` | 13 | 0. PALETTE (1) |
-| `10-core.js` | 17 | 1. CORE (1); 2. WORLD CONSTANTS — LOCUS (100); 4. TERRAIN FIELD (220) |
-| `20-stage.js` | 2 | 4. STAGE (1) |
+| `10-core.js` | 19 | 1. CORE (1); 2. WORLD CONSTANTS — LOCUS (100); 4. TERRAIN FIELD (236) |
+| `20-stage.js` | 3 | 4. STAGE (1) |
 | `21-sky.js` | 5 | 5b. KRATOR SKY: the clock and the sky's state (1) |
-| `30-layout.js` | 40 **big** | 8. LAYOUT — LOCUS (1); 1-2. THE SITES (32); STREET NETWORK (same contract as Yuni) (91); THE ROUTE GRID (107); WALK GRAPH (the life layer's network) (498) |
+| `30-layout.js` | 41 **big** | 8. LAYOUT — LOCUS (1); 1-2. THE SITES (32); STREET NETWORK (same contract as Yuni) (91); THE ROUTE GRID (107); WALK GRAPH (the life layer's network) (498) |
 | `40-ground.js` | 7 | 9. GROUND CANVAS + MASK — LOCUS (1) |
 | `45-kit.js` | 28 | 10. KIT (1); NIGHT LIGHT VOLUME (128) |
 | `47-texture.js` | 17 | 11. TEXTURES (1) |
@@ -47,10 +49,11 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `60-flora.js` | 2 | 15. FLORA — LOCUS (1) |
 | `62-plants.js` | 4 | 15b. THE PLANT CATALOGUE — SPECIES (1) |
 | `63-furniture.js` | 10 | 15c. THE FURNITURE CATALOGUE — SEED SET (1) |
-| `66-locus-furnish.js` | 13 | 16Y. FURNITURE — placed from the catalog (FURNIS (1) |
+| `65u-locus-tabisti.js` | 6 | 16U. THE URBAN TABISTI KIT — Locus adapter (1) |
+| `66-locus-furnish.js` | 16 | 16Y. FURNITURE — placed from the catalog (FURNIS (1) |
 | `66r-locus-roomlight.js` | 1 | ROOM LIGHT (core/interiors/20-core-roomlight-hos (1) |
-| `67-lo-trades.js` | 6 | = (1) |
-| `68-place.js` | 17 | 18b. THE PLACEMENT PASS — LOCUS (1) |
+| `67-lo-trades.js` | 7 | = (1) |
+| `68-place.js` | 19 | 18b. THE PLACEMENT PASS — LOCUS (1) |
 | `68c-locus-crossings.js` | 10 | 18c. POOL CROSSINGS — LOCUS (2026-10-01) (1) |
 | `69b-locus-biohost.js` | 4 | 19H. LOCUS — the biome host binding (1) |
 | `69z-locus-flora.js` | 5 | 19Z. LOCUS — planting the biome (1) |
@@ -72,9 +75,9 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `88b-locus-minimap.js` | 3 | MINIMAP (1) |
 | `89-sheetui.js` | 4 | 31. SHEET UI (1) |
 | `90-atmos-host.js` | 1 | ATMOS: the shared atmosphere module, bound to Lo (1) |
-| `90s-host-sky.js` | 4 | HOST: Krator's sky over Locus (and Mungo), the shared sky (W7) (1) |
-| `90t-locus-air.js` | 4 | THE BASIN'S AIR AND WEATHER, AND THE REFINERY'S SMOKE (W7) (1) |
+| `90s-host-sky.js` | 4 | HOST: Krator's sky over Locus (and Mungo), the s (1) |
+| `90t-locus-air.js` | 4 | THE BASIN'S AIR AND WEATHER, AND THE REFINERY'S  (1) |
 | `90w-lake.js` | 5 | THE SALT LAKE ON core/water (1) |
 | `95-locus-doors.js` | 5 | 31b. THE DOORS: core/door on the Yuni engine's l (1) |
-| `98-start.js` | 7 | 99. START: ON core/host (1) |
+| `98-start.js` | 8 | 99. START: ON core/host (1) |
 | `99-tail.html` | <1 |  |

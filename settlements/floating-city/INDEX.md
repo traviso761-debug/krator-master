@@ -18,16 +18,16 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `40-fc-tide-phys.js` | 10 |  |
 | `42-fc-megastructure-plan.js` | 14 |  |
 | `44z-fc-host-init.js` | 6 |  |
-| `45a-fc-city-defs.js` | 21 |  |
-| `45b-fc-city-steps.js` | 57 **big** |  |
-| `50a-fc-sumeru-core.js` | 27 |  |
-| `50b-fc-dykes-weir.js` | 21 |  |
-| `55-fc-pontoons-hoists.js` | 40 **big** |  |
-| `56-fc-streets-mole.js` | 19 |  |
+| `45a-fc-city-defs.js` | 23 |  |
+| `45b-fc-city-steps.js` | 78 **big** |  |
+| `50a-fc-sumeru-core.js` | 33 **big** |  |
+| `50b-fc-dykes-weir.js` | 27 |  |
+| `55-fc-pontoons-hoists.js` | 49 **big** |  |
+| `56-fc-streets-mole.js` | 20 |  |
 | `58-fc-interiors.js` | 5 |  |
 | `60-fc-sim.js` | 8 |  |
 | `70-fc-chars.js` | 6 |  |
-| `85-fc-world-scene.js` | 24 |  |
+| `85-fc-world-scene.js` | 34 **big** |  |
 | `89w-fc-water-atmos.js` | 9 |  |
-| `99-fc-host-take.js` | 11 |  |
+| `99-fc-host-take.js` | 13 |  |
 | `99-tail.html` | <1 |  |

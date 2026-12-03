@@ -17,11 +17,11 @@ From `core/terrain/` (shared; see `core/README.md`): `37-core-stacks.js`, `40-co
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `45-host-scene.js` | 10 | helpers every stage uses (26) |
-| `45b-host-stage.js` | 11 | the fields (FNAMES, 45-host-scene.js) (58); the station's say: STAGE (88, 89s, 89w, 99 read  (73) |
+| `45b-host-stage.js` | 15 | the fields (FNAMES, 45-host-scene.js) (68); the station's say: STAGE (88, 89s, 89w, 99 read  (83) |
 | `45c-host-ground.js` | 9 |  |
 | `46-host-rock.js` | 3 |  |
 | `49z-host-sed-end.js` | <1 |  |
-| `50-biome-catch-species.js` | 15 | the five oases of the crossing (PLAN.md section  (22); palettes (sRGB; a library card carries its own c (38); the tree-scale species (47); the small plants and the floor, tagged (61); the fallback textures (procedural, without the p (72); materials (92); geometries (112); instanced items: the owner's sheets by cell (148) |
+| `50-biome-catch-species.js` | 16 | the five oases of the crossing (PLAN.md section  (22); palettes (sRGB; a library card carries its own c (41); the tree-scale species (50); the small plants and the floor, tagged (64); the fallback textures (procedural, without the p (75); materials (95); geometries (115); instanced items: the owner's sheets by cell (151) |
 | `55-biome-catch-trees.js` | 12 | keep-clear between trees (core/space) (24); the builders: (T, st, lv) with lv 2 near, 1 mid (40); impostors (the far trees) (72); the passes (data: species, cell, acceptance by f (86) |
 | `60-biome-catch-floor.js` | 4 |  |
 | `70-biome-catch.js` | <1 |  |
@@ -43,7 +43,7 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 
 | Station | Fragments | KB |
 |---|---|---|
-| fan | 00-head.html, 45b-host-stage.js | 9 |
-| gills-candles | 00-head.html, 45b-host-stage.js, 87-host-gills.js, 89y2-host-gills-late.js | 43 |
-| lake | 00-head.html, 45b-host-stage.js | 13 |
-| oasis | 00-head.html, 45b-host-stage.js | 15 |
+| fan | 00-head.html, 45b-host-stage.js | 12 |
+| gills-candles | 00-head.html, 45b-host-stage.js, 87-host-gills.js, 89y2-host-gills-late.js | 44 |
+| lake | 00-head.html, 45b-host-stage.js | 14 |
+| oasis | 00-head.html, 45b-host-stage.js | 16 |

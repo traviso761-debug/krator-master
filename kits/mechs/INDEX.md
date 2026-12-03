@@ -32,10 +32,10 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-mechs-ancient.js` | 12 |  |
 | `krator-mechs-iziz-aquilifer.js` | 9 |  |
 | `krator-mechs-iziz-baiulus.js` | 9 |  |
-| `krator-mechs-iziz-castra.js` | 18 |  |
+| `krator-mechs-iziz-castra.js` | 16 |  |
 | `krator-mechs-iziz-catulus.js` | 5 |  |
 | `krator-mechs-iziz-centurion.js` | 11 |  |
-| `krator-mechs-iziz-clipeus.js` | 9 |  |
+| `krator-mechs-iziz-clipeus.js` | 10 |  |
 | `krator-mechs-iziz-fabrica.js` | 9 |  |
 | `krator-mechs-iziz-forfex.js` | 8 |  |
 | `krator-mechs-iziz-fossor.js` | 10 |  |
@@ -51,9 +51,9 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-mechs-stalker-blade.js` | 7 |  |
 | `krator-mechs-stalker-harpooner.js` | 8 |  |
 | `krator-mechs-stalker.js` | 2 |  |
-| `mechs-core.js` | 26 |  |
-| `mechs-parts.js` | 19 |  |
-| `mechs-runtime.js` | 44 **big** |  |
+| `mechs-core.js` | 27 |  |
+| `mechs-parts.js` | 20 |  |
+| `mechs-runtime.js` | 45 **big** |  |
 
 ## src/
 

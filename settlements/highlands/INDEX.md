@@ -53,4 +53,4 @@ Each target adds its own fragments to `src/` and builds one output.
 | Target | Fragments | KB |
 |---|---|---|
 | `highlands` | `89z-rows.js`, `91z-views.js` | <1 |
-| `roketstad` | `81-rk-sky.js`, `82a-anc-fuel.js`, `82b-anc-starport.js`, `82c-anc-launch.js`, `82d-anc-bunker.js`, `82e-anc-aa.js`, `84-rk-geo.js`, `85-rk-paint.js`, `86-bio-45-init.js`, `87-rk-layout.js`, `88-rk-place.js`, `89z-rows.js`, `8zn-rk-open-guest.js`, `90a-rk-world.js`, `90b-rk-build.js`, `91z-views.js`, `93-rk-ui.js`, `93b-rk-lod.js` | 187 |
+| `roketstad` | `81-rk-sky.js`, `82a-anc-fuel.js`, `82b-anc-starport.js`, `82c-anc-launch.js`, `82d-anc-bunker.js`, `82e-anc-aa.js`, `84-rk-geo.js`, `85-rk-paint.js`, `86-bio-45-init.js`, `87-rk-layout.js`, `88-rk-place.js`, `89z-rows.js`, `8zn-rk-open-guest.js`, `90a-rk-world.js`, `90b-rk-build.js`, `91z-views.js`, `92-rk-cover.js`, `93-rk-ui.js`, `93b-rk-lod.js` | 189 |

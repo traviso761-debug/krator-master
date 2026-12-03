@@ -54,4 +54,4 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 
 | Station | Fragments | KB |
 |---|---|---|
-| high | 45b-host-stage.js, 56-biome-nsemiarid-high.js, 87k-host-kin.js, 89-host-sky.js, 99-host-take.js | 45 |
+| high | 45b-host-stage.js, 56-biome-nsemiarid-high.js, 87k-host-kin.js, 89-host-sky.js, 99-host-take.js | 46 |

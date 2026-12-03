@@ -183,7 +183,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -213,13 +213,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona.html": "5c0d01cd5fa9cbc8d203f682ef510a2fbb3806a7287018e506e6b1efd28857a1",
+    "biomes/korona/dist/korona.html": "ce19a7e8e88ce3624028238744caa50aabaf8e8d6170c673274f2ee949599b7c",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona.html": "5c0d01cd5fa9cbc8d203f682ef510a2fbb3806a7287018e506e6b1efd28857a1",
+    "biomes/korona/dist/korona.html": "ce19a7e8e88ce3624028238744caa50aabaf8e8d6170c673274f2ee949599b7c",
     "biomes/korona/dist/korona.tex.hyperjungle.js": "c34f1b3c9693b7c02dd83ffc7ec6a400c70538d76b5cdfbb9dd2f10c0b5d206e",
     "biomes/korona/dist/korona.tex.korona.js": "c290932cce3da45da3403b6cbd99acf638e7fcc7012ca6c24a545f13fafd4227",
     "biomes/korona/dist/korona.tex.necanyons.js": "1653bfe059ec673d9e8b50a3a04c5aec40fbcdaf3ad89cf2b1ae3a5b1038c1a9"
@@ -436,7 +436,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -468,14 +468,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-basin.html": "c839bac9b8a6bfec2483b6539f899b234ac1e87d0264662b17e776ccb8348740",
+    "biomes/korona/dist/korona-basin.html": "eb4b8fa3fefa7d22c0b065ce70087d807165fe91a7240d68bc8b0225c64382c7",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
     "biomes/korona/dist/korona-basin.tex.nwlowlands.js": "5f8460ef56a6f0e4d795e9261eaa40f450af6c84b41cb51ab2f995b5a07400a2"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-basin.html": "c839bac9b8a6bfec2483b6539f899b234ac1e87d0264662b17e776ccb8348740",
+    "biomes/korona/dist/korona-basin.html": "eb4b8fa3fefa7d22c0b065ce70087d807165fe91a7240d68bc8b0225c64382c7",
     "biomes/korona/dist/korona-basin.tex.hyperjungle.js": "687b43291d959070b06166bdd5d837cee2c7fe340e1e0ee8e7a0fc15e23e0ca5",
     "biomes/korona/dist/korona-basin.tex.korona.js": "c320893a16505eaa74cc1d270a9caa033ac1832cb4fcdb564d559f694cd91c2e",
     "biomes/korona/dist/korona-basin.tex.necanyons.js": "347f3c9d4af81374ede97876bc25763d85c99f3df12a4f07f906fab12920d14b",
@@ -663,7 +663,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -695,14 +695,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-gorge.html": "4e15d16121fdce0484f4bf8bf05570517278adc84c5f329e5948d58f1cedbc2c",
+    "biomes/korona/dist/korona-gorge.html": "75c409cc39ffd12e360d4bd3d8c78342b860689650c1f2cff6ed745b32662a82",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
     "biomes/korona/dist/korona-gorge.tex.sedesert.js": "1b8e9d522745c21d158a98242c2dfe135ee7db88b27c142712f00646c3ef99ef"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-gorge.html": "4e15d16121fdce0484f4bf8bf05570517278adc84c5f329e5948d58f1cedbc2c",
+    "biomes/korona/dist/korona-gorge.html": "75c409cc39ffd12e360d4bd3d8c78342b860689650c1f2cff6ed745b32662a82",
     "biomes/korona/dist/korona-gorge.tex.hyperjungle.js": "f4fbfaa777be420a2c7f93fdb7ed11a91b1286fbeaafd436f6e8b9826f3222e0",
     "biomes/korona/dist/korona-gorge.tex.korona.js": "c41c4e1318df542d8ee7e4a7b7214f4e2bbce932de95813f80aa62d3135a672e",
     "biomes/korona/dist/korona-gorge.tex.necanyons.js": "dca2945bff1b7dfa14279819d61e0c4d2b66e61c62807e15dd5540a5edd62837",
@@ -841,7 +841,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -873,14 +873,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hoar.html": "afdf96a7fdc4bde8149e339ea5ee724f7e9d9c3ba41f69b268e2bd934929972f",
+    "biomes/korona/dist/korona-hoar.html": "2867e1c57e75b8f12ff0314be15eb6bc09f4ca1e665a636718f71857fbc083aa",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
     "biomes/korona/dist/korona-hoar.tex.necanyons.js": "65c54b3a31280845b91e56cba5a31bae927bf26fc56ff294466735a8cefdb324"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hoar.html": "afdf96a7fdc4bde8149e339ea5ee724f7e9d9c3ba41f69b268e2bd934929972f",
+    "biomes/korona/dist/korona-hoar.html": "2867e1c57e75b8f12ff0314be15eb6bc09f4ca1e665a636718f71857fbc083aa",
     "biomes/korona/dist/korona-hoar.tex.ehigh.js": "78ec8b299f8bda98e6fc47ae6ae7d4b4d69766dfebe6c218921db6ae94aea0dc",
     "biomes/korona/dist/korona-hoar.tex.hyperjungle.js": "91ecb5ee522b41e579cb03ef7a3ab8effc3f728887e2f0e127db39b3ee830839",
     "biomes/korona/dist/korona-hoar.tex.korona.js": "1c8c335f620e647f49d8e09828c2a4a9accc0acd64fcf6450d9f27cd46059c51",
@@ -1071,7 +1071,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -1103,13 +1103,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-hollow.html": "25e7f570487f02dd770a6f4b7a4df6f899f947afbfe41608e98b9b750293bf0a",
+    "biomes/korona/dist/korona-hollow.html": "25a32fb6295cd8252d0b6e98517dcdf74ad88d7233ab2913fd7c449d990894df",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-hollow.html": "25e7f570487f02dd770a6f4b7a4df6f899f947afbfe41608e98b9b750293bf0a",
+    "biomes/korona/dist/korona-hollow.html": "25a32fb6295cd8252d0b6e98517dcdf74ad88d7233ab2913fd7c449d990894df",
     "biomes/korona/dist/korona-hollow.tex.hyperjungle.js": "f7d9cf600ed50e5f285cc1250366c4adda2db03f6b0d3e66fe5fe20d1e283c28",
     "biomes/korona/dist/korona-hollow.tex.korona.js": "8fcb851ef89e3a01481c45a54e96674852f6fac4ecb693b2f3553bc125177a89",
     "biomes/korona/dist/korona-hollow.tex.necanyons.js": "6369a515eef694e94bd5bf0c0eeb5e8c2dcaf77995db7992627dd747a556c180"
@@ -1313,7 +1313,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
@@ -1346,14 +1346,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-silkhead.html": "97fa5b16a8207f83f43c290b2c6b6354620e645f50a5108918fc0c6f8e3e1289",
+    "biomes/korona/dist/korona-silkhead.html": "cad13eac0d6fc0ddbd6bffb9d560c12ba7a8a436575a3a6fcc96c57069f14efa",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
     "biomes/korona/dist/korona-silkhead.tex.necanyons.js": "78449af7601085ea86044c63d3fa35ae3165b77769b635a939e6b4512cc3f6d5"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-silkhead.html": "97fa5b16a8207f83f43c290b2c6b6354620e645f50a5108918fc0c6f8e3e1289",
+    "biomes/korona/dist/korona-silkhead.html": "cad13eac0d6fc0ddbd6bffb9d560c12ba7a8a436575a3a6fcc96c57069f14efa",
     "biomes/korona/dist/korona-silkhead.tex.ehigh.js": "07bb8febcaf1c586910f1c6eb4f7c11bb04a7b7dcb1cf24002b0da3906a9f3b2",
     "biomes/korona/dist/korona-silkhead.tex.hyperjungle.js": "6cd87b2691351e5237623e812215fecbe0db218f275658440a6c92a047368e0b",
     "biomes/korona/dist/korona-silkhead.tex.korona.js": "83926209b6918b236db2e7ac31716b65b75bb57ecbd8b0963bbc22ee6a1aab52",
@@ -1592,7 +1592,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -1624,7 +1624,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/korona/dist/korona-trench.html": "ffae157a7d55669c77f92bc87f12d849cf6e2ef116c6ac80e48000169f28c07a",
+    "biomes/korona/dist/korona-trench.html": "a8d6bf1c824f2203f2d0684f3519e54ec487bf23138e2b098ed79271b17963fd",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",
@@ -1632,7 +1632,7 @@
     "biomes/korona/dist/korona-trench.tex.sedesert.js": "d917aca7b4881a205e638b17f9a7bd84f63ae3975674876e8e5d47c25b8f88ff"
    },
    "outputs_raw": {
-    "biomes/korona/dist/korona-trench.html": "ffae157a7d55669c77f92bc87f12d849cf6e2ef116c6ac80e48000169f28c07a",
+    "biomes/korona/dist/korona-trench.html": "a8d6bf1c824f2203f2d0684f3519e54ec487bf23138e2b098ed79271b17963fd",
     "biomes/korona/dist/korona-trench.tex.hyperjungle.js": "3ef49d700baa5064958e8ffb3c372a1b0128cd4b31846a862355a2c331cb18b0",
     "biomes/korona/dist/korona-trench.tex.korona.js": "5b4fb9d066ff3dd2a2299c6ddcfeda72fb4004778aca2c5ec57dd22f62ca5fa5",
     "biomes/korona/dist/korona-trench.tex.necanyons.js": "7100f7d104ef0e388ff2192c47cd8e70e481947da00aad5fda05218d0249b85a",

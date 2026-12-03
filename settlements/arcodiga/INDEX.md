@@ -15,13 +15,13 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-head.html` | <1 |  |
 | `28-adg-mipvar.js` | 1 |  |
-| `40-adg-site.js` | 19 |  |
+| `40-adg-site.js` | 20 |  |
 | `42-adg-trades.js` | 5 |  |
 | `42-adg-tune.js` | 17 |  |
 | `44-adg-crook-delta.js` | 7 |  |
 | `44z-adg-host-init.js` | 6 |  |
-| `45a-adg-hex-plan.js` | 19 |  |
-| `45b-adg-city-steps.js` | 57 **big** |  |
+| `45a-adg-hex-plan.js` | 30 |  |
+| `45b-adg-city-steps.js` | 47 **big** |  |
 | `55-adg-hoists-fleet.js` | 25 |  |
 | `58-adg-roomlight.js` | 6 |  |
 | `60-adg-sim.js` | 15 |  |

@@ -25309,7 +25309,7 @@
           "wealth": "middle",
           "types": [
             "infrastructure",
-            "cargo"
+            "market"
           ]
         },
         "vern_pier": {
@@ -25322,7 +25322,7 @@
           "wealth": "poor",
           "types": [
             "infrastructure",
-            "cargo"
+            "market"
           ]
         },
         "vern_crane_wharf": {
@@ -25347,8 +25347,8 @@
           "family": "trade",
           "wealth": "middle",
           "types": [
-            "industry",
-            "market/shop"
+            "market",
+            "industry"
           ]
         },
         "vern_customs_house": {
@@ -25361,7 +25361,7 @@
           "wealth": "civic",
           "types": [
             "civic",
-            "infrastructure"
+            "market"
           ]
         },
         "vern_harbour_light": {
@@ -25411,7 +25411,7 @@
           "wealth": "middle",
           "types": [
             "infrastructure",
-            "ferry"
+            "market"
           ]
         },
         "vern_coastguard_berth": {
@@ -35810,7 +35810,7 @@
           "wealth": "rich",
           "types": [
             "civic",
-            "residential"
+            "dwelling-single"
           ],
           "fw": 28.0,
           "fd": 24.0

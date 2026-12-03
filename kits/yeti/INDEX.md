@@ -25,7 +25,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `10-core.js` | 3 | error panel (4); rng + noise, on core/rand (13) |
 | `26k-kit.js` | 4 |  |
 | `28-yt-mat.js` | 1 |  |
-| `37-wk-rec.js` | 2 |  |
+| `37-wk-rec.js` | 3 |  |
 | `40-yt-kit.js` | 21 |  |
 | `41-yt-heat.js` | 5 |  |
 | `42-yt-tunnel.js` | 15 |  |

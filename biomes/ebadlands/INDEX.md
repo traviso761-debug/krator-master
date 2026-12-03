@@ -33,7 +33,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `45-host-stage.js` | 29 | the climate fields, cached (the land's fieldsAt: (32); the host binding (52); the ground (63); the rock bodies (KSTACKS, 44w: the plateau's sli (224); the water (246) |
 | `50-biome-ebadlands-species.js` | 55 **big** | palettes (22); the tree species (60); harvest (biomes/FRUIT.md) (105); the small plants (the floor and the dressing), t (130); leaf textures (158); bark, rock, wood textures (265); geometries local to this biome (307); the library cards (core/materials/PLAN.md, Easte (439); materials (458); instanced items (511) |
 | `55-biome-ebadlands-trees.js` | 45 **big** | zones from the fields (14); colour (the maths is the core's, BIO.col) (55); polyline helpers (Girder's) (70); keep-clear between trees (85); foliage helpers (92); the builders (123); impostors (the far canopy) (343); the pass (379); the passes (data: species, cell, acceptance from (413); one tree alone (biomes/WORLD.md: trees as varian (446) |
-| `60-biome-ebadlands-floor.js` | 24 | fields local to the floor (31); small plants (36); the zone planters (116); the pass (202); the sulphur life (the Throne's, at the sulphur p (233) |
+| `60-biome-ebadlands-floor.js` | 25 | fields local to the floor (31); small plants (36); the zone planters (126); the pass (212); the sulphur life (the Throne's, at the sulphur p (243) |
 | `65-biome-ebadlands-dress.js` | 7 |  |
 | `70-biome-ebadlands.js` | 1 |  |
 | `83-host-far.js` | 3 |  |

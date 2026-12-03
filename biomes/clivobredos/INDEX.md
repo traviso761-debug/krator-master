@@ -38,7 +38,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89z-host-atmos.js` | 2 |  |
 | `89zw-host-water.js` | 2 |  |
 | `89zwr-host-lungrec.js` | 2 |  |
-| `89zx-host-build.js` | 4 |  |
+| `89zx-host-build.js` | 5 |  |
 | `89zy-host-breath.js` | 4 |  |
 | `99-host-take.js` | 18 | the inspector's words (28); the probe's budgets and the kit's own checks (ve (42); the page, handed to the host (128) |
 | `99-tail.html` | <1 |  |

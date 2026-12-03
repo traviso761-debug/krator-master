@@ -98,7 +98,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -128,10 +128,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep.html": "7463b487edbc3327b591dd1457ab6082ff9e60333f287c85194a96333b0dc436"
+    "biomes/godstep/dist/godstep.html": "13fc3f70966e3e4048fb52ad8aadcabb26f262328e4d4c62d661af3f9e1b350e"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep.html": "7463b487edbc3327b591dd1457ab6082ff9e60333f287c85194a96333b0dc436"
+    "biomes/godstep/dist/godstep.html": "13fc3f70966e3e4048fb52ad8aadcabb26f262328e4d4c62d661af3f9e1b350e"
    }
   },
   "build.py --station hearths": {
@@ -243,13 +243,13 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38b-core-relief-lava.js": "7cc60c6d96e62397f2a3fbe7153b0442629ac0028e4dea0314b155c7669e3b1f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
@@ -276,10 +276,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-hearths.html": "a16a275e5d368e11ef13b91a412a1e6d648c2c8b89d24ef9e6d29763d76bdd07"
+    "biomes/godstep/dist/godstep-hearths.html": "626d031a2520b2d33551199ebd1c51f0e2a5c7ee23295357e680fd0b933537f6"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-hearths.html": "a16a275e5d368e11ef13b91a412a1e6d648c2c8b89d24ef9e6d29763d76bdd07"
+    "biomes/godstep/dist/godstep-hearths.html": "626d031a2520b2d33551199ebd1c51f0e2a5c7ee23295357e680fd0b933537f6"
    }
   },
   "build.py --station redlands": {
@@ -391,7 +391,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -424,10 +424,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-redlands.html": "25ced6c5b53dd480ae17476d807f6d80a330dc9ebc26ed7ab50361a59c1a35dc"
+    "biomes/godstep/dist/godstep-redlands.html": "cccc39091141cc34ebc0cb937398fe591ef39acb0abdd34da17e5d1ed796db08"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-redlands.html": "25ced6c5b53dd480ae17476d807f6d80a330dc9ebc26ed7ab50361a59c1a35dc"
+    "biomes/godstep/dist/godstep-redlands.html": "cccc39091141cc34ebc0cb937398fe591ef39acb0abdd34da17e5d1ed796db08"
    }
   },
   "build.py --station rille": {
@@ -533,14 +533,14 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
     "core/terrain/38-core-relief.js": "7b05a027e7258a2bb412cadbe67beb6bab878f88e6f18eeb5fdddf96fb9ae21f",
     "core/terrain/38b-core-relief-lava.js": "7cc60c6d96e62397f2a3fbe7153b0442629ac0028e4dea0314b155c7669e3b1f",
-    "core/terrain/39-core-cavern.js": "54c9c5227ff726739c4584dd30a1b98968985da89ab81e027242281bab7cdcf2",
+    "core/terrain/39-core-cavern.js": "a5b7bebf90168871e55a5512d1f8090459b167be21947e1d8ee8d02d12b3463a",
     "core/terrain/43-core-ground.js": "50faad5b8fca8cfd0be4c3670e1573e16fe83c08acb7d18d9aff8027bc56c3b5",
     "core/terrain/44-core-farfield.js": "0a8832b2dbb91460ecfcb968da5104ebf2d2cfca3887d76f6c0cd09f753023fd",
     "core/terrain/45-core-horizon.js": "e597aa2e3bbd3826d60908d43a3ecf65509b7c27467913d538fe1e0babb20b1e",
@@ -566,10 +566,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-rille.html": "9463576d0b198a3e5e92a2299520efd0d96fe828fc961d5d4f32cd999a191179"
+    "biomes/godstep/dist/godstep-rille.html": "50ee9f857aeb740a79fac6fa0537512d8495e82e76ca3f11a6a2ebae863b7322"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-rille.html": "9463576d0b198a3e5e92a2299520efd0d96fe828fc961d5d4f32cd999a191179"
+    "biomes/godstep/dist/godstep-rille.html": "50ee9f857aeb740a79fac6fa0537512d8495e82e76ca3f11a6a2ebae863b7322"
    }
   },
   "build.py --station wall": {
@@ -691,7 +691,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/30-core-field.js": "be1e3f1c4674ed0aaffc0135e714766fc19cf2a2a3c99938a2aed90f608084aa",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
@@ -722,10 +722,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/godstep/dist/godstep-wall.html": "f7fce003557e4557dd99a5afd91a9be34a1eb7fe98f0505fd8ff058632937862"
+    "biomes/godstep/dist/godstep-wall.html": "3c2ac904068a2f04fb89b5b2e079e9c73e4e734f0ffaa1c4761ca9c22cb55d0b"
    },
    "outputs_raw": {
-    "biomes/godstep/dist/godstep-wall.html": "f7fce003557e4557dd99a5afd91a9be34a1eb7fe98f0505fd8ff058632937862"
+    "biomes/godstep/dist/godstep-wall.html": "3c2ac904068a2f04fb89b5b2e079e9c73e4e734f0ffaa1c4761ca9c22cb55d0b"
    }
   }
  }

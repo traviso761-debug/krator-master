@@ -120,7 +120,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
@@ -149,12 +149,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut.html": "ebc2ca2bdd84162f180ed9fedd7a34d8c0f82f0c126101d566525a41a9c83e87",
+    "biomes/cut/dist/cut.html": "1a73e441010952aa9a688a2f650cba534c4638b81634ab92f34d758f5f28b27f",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut.html": "ebc2ca2bdd84162f180ed9fedd7a34d8c0f82f0c126101d566525a41a9c83e87",
+    "biomes/cut/dist/cut.html": "1a73e441010952aa9a688a2f650cba534c4638b81634ab92f34d758f5f28b27f",
     "biomes/cut/dist/cut.tex.cut.js": "9890eccddbc146a1e492b67de32af0bfca41bb898ffddb3e8c077d8e2f419e2f",
     "biomes/cut/dist/cut.tex.nwlowlands.js": "14aa5d216a4c80d18e21bd53a9c4fa4691f1dc403aebf173a08e7f72d4317507"
    }
@@ -281,7 +281,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
@@ -312,13 +312,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-face.html": "31b242200126d7b95cecec6017fe69d791e0fb922daaebbf1cafcfa7523f838e",
+    "biomes/cut/dist/cut-face.html": "5b143a2f7a6c314896ee8b6974bbdeab9c727ca2ea0d5ef13c507c56bf8d3699",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-face.html": "31b242200126d7b95cecec6017fe69d791e0fb922daaebbf1cafcfa7523f838e",
+    "biomes/cut/dist/cut-face.html": "5b143a2f7a6c314896ee8b6974bbdeab9c727ca2ea0d5ef13c507c56bf8d3699",
     "biomes/cut/dist/cut-face.tex.cut.js": "e5ae4d937e520dcb4f224f527a4171de30d2d681b3f183ac18ae1255ffd07a9d",
     "biomes/cut/dist/cut-face.tex.nhighlands.js": "fb9857221ac4a09bd1e165942af588fc1a14337f837d0cc415bdb042e7a15716",
     "biomes/cut/dist/cut-face.tex.nwlowlands.js": "074768995af16710962772b8eb51a72cf6acb98f04ab6f918991e417b162d427"
@@ -461,7 +461,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/36-core-carve.js": "782cd16a5ff9bbaf22739f9d9b25085c13d9d439718762aa70a6addfbe0da2a5",
@@ -492,13 +492,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/cut/dist/cut-wall.html": "1548a65992f907633a4f7cbd342d46204ce405847e2bfa2224ba339e79cb4bd5",
+    "biomes/cut/dist/cut-wall.html": "4a8d56a57ab990cc13bc8eda552f674f37d49efc4f9cc983527203e30b52d36f",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"
    },
    "outputs_raw": {
-    "biomes/cut/dist/cut-wall.html": "1548a65992f907633a4f7cbd342d46204ce405847e2bfa2224ba339e79cb4bd5",
+    "biomes/cut/dist/cut-wall.html": "4a8d56a57ab990cc13bc8eda552f674f37d49efc4f9cc983527203e30b52d36f",
     "biomes/cut/dist/cut-wall.tex.cut.js": "34869d1a4b35e8bc6e8d3bff0a90b250951ef7314d685aac81571d5ef0d473c6",
     "biomes/cut/dist/cut-wall.tex.nhighlands.js": "65ff5ca658b3babec53a561601cc45b0b7cc4b3a0064a8997c00d6a3362d5ecf",
     "biomes/cut/dist/cut-wall.tex.nwlowlands.js": "79e4874935f7e5e444fccc5313dd0266c4b92b44c6577a20e866477e9be9e795"

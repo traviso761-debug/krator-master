@@ -16,7 +16,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `89qa-ad-hall.js` | 18 | the Hall of Dreaming (21); the waking range: the Waking Gallery, the scribe (127); a lotus pond (the Lotus Garden's four) (140); the cup house (153) |
 | `89qb-ad-wharf.js` | 16 | the mole and its wave-wheel shrine (19); a jetty (38); the boathouse (48); the racks: nets (o.v 0) and fish (o.v 1) (66); the orchards and the hives (PLAN.md section 4c) (82); the smokehouse (103); the ropewalk (113); the fishermonks' house (125); the Order's barge (145) |
 | `89qc-ad-summit.js` | 6 | the relay lamp (37) |
-| `89zaa-ad-ground.js` | 11 | the cove's headlands (world metres) (22); the pads and terraces (30); the Station's signal line (PLAN.md Q15) (63); the flora's mask and fields (the Vale of Xanadu' (81) |
+| `89zaa-ad-ground.js` | 12 | the cove's headlands (world metres) (22); the pads and terraces (36); the Station's signal line (PLAN.md Q15) (69); the flora's mask and fields (the Vale of Xanadu' (91) |
 | `89zac-ad-village.js` | 7 |  |
 | `90ad-world.js` | 11 | the sky and its light (16); the near ground's zone mask and tint (24); the near ground (6 m cells) and the far ground ( (55); the lake: core/atmos and core/water (86) |
 | `90ae-build.js` | 6 | the retaining faces (8); the places, chunk by chunk (21) |

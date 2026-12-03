@@ -27,12 +27,12 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `47k-isle-colony.js` | 12 | 7h11. THE COLONY: NEPHTOS, A HYKKOUSOI PORT OF T (1) |
 | `47x-isle-expeditions.js` | 25 | 7h8. EXPEDITIONS: CAMPS BY BOAT TO THE OTHER ISL (1) |
 | `47y-isle-houses.js` | 30 | 7h9. THE MERCHANT HOUSES: THE EXPEDITIONS AS A B (1) |
-| `47z-isle-names.js` | 3 | 7h10. THE PEOPLE'S NAMES (CORE/NAMES ON THE SIM, 2026-11-30) (1) |
+| `47z-isle-names.js` | 3 | 7h10. THE PEOPLE'S NAMES (core/names on the sim, (1) |
 | `50-isle-export.js` | 10 | 7k. THE SIM EXPORT SECTION (P7e, 2026-10-20) (1) |
 | `56-isle-tools.js` | 5 | 3b. THE ISLE'S TOOLS: TOWNS, SAVING, VIEWS (1) |
 | `57-isle-run.js` | 2 | 6b. THE SIM'S RUN LOOP ON THE CITY PAGE (P7b) (1) |
 | `58-isle-protos.js` | 10 | 4b. KIT PIECES BUILT ONCE, FLATTENED FOR INSTANC (1) |
-| `59-isle-citizens.js` | 6 | 5c. A FEW CITIZENS DRAWN NEAR THE CAMERA (P7b) (1) |
+| `59-isle-citizens.js` | 8 | 5c. A FEW CITIZENS DRAWN NEAR THE CAMERA (P7b) (1) |
 | `60-isle-draw.js` | 32 **big** | 5. DRAWING A TOWN: GROUND, SEA, STREETS, THE KIT (1) |
 | `61-isle-canoes.js` | 3 | 5d. THE CANOE LINE'S VESSELS AT THE STOP (P7c) (1) |
 | `62-isle-export-scene.js` | 10 | 5e. THE DRAWN TOWN IN THE EXPORT (P8, 2026-10-20 (1) |

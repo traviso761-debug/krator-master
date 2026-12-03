@@ -25,12 +25,12 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `28-vstack-mipvar.js` | 2 |  |
-| `40-biome-ddelta-phys.js` | 15 |  |
+| `40-biome-ddelta-phys.js` | 16 |  |
 | `41-biome-ddelta-sites.js` | 6 |  |
 | `45-host-stage.js` | 20 | landform & hydrography (46); climate & coast fields (439); host binding & KSPACE (481) |
 | `46-vstack.js` | <1 |  |
-| `50-biome-ddelta-species.js` | 27 |  |
-| `60-biome-ddelta-place.js` | 18 |  |
+| `50-biome-ddelta-species.js` | 46 **big** |  |
+| `60-biome-ddelta-place.js` | 24 |  |
 | `70-biome-ddelta.js` | <1 |  |
 | `84-host-ground.js` | 11 | registered KTAGS places, gather pockets & KHAZ h (162) |
 | `85-host-far.js` | 4 |  |
@@ -41,7 +41,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89w-host-water.js` | 7 |  |
 | `89z-host-build.js` | 3 |  |
 | `89z9-vstack-post.js` | 6 |  |
-| `99-host-take.js` | 15 |  |
+| `99-host-take.js` | 16 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/

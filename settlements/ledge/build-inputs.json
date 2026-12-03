@@ -56,7 +56,7 @@
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "0436920a48fbd83c57a9f9b09825d6c579967bce1a7f3425c2817203da68eca5",
+    "core/tags/52-core-tags-vocab.js": "ee64cf3e8c054165693a9f82038bc31b497f96fa6760e9622442f26668d22868",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37c-core-rubble.js": "12f67f9451b24953964d25e0c67c6c5b600ce001d087a3a673b63b1bbfba1358",
@@ -365,7 +365,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ledge/dist/ledge.html": "a4371d19da5a4e1f2788b7dcaea1da6cd15271ef1c34eb23e219193b0196501c",
+    "settlements/ledge/dist/ledge.html": "59d875a9340d6247314b0ae139caed524b334183b374af9ec81e4a9ec215094c",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",
@@ -373,7 +373,7 @@
     "settlements/ledge/dist/ledge.tex.tungang.js": "cad7db8cf3ea696836ea5afb16c43f273af22544d4789d7cc2fafe6623f2bc50"
    },
    "outputs_raw": {
-    "settlements/ledge/dist/ledge.html": "a4371d19da5a4e1f2788b7dcaea1da6cd15271ef1c34eb23e219193b0196501c",
+    "settlements/ledge/dist/ledge.html": "59d875a9340d6247314b0ae139caed524b334183b374af9ec81e4a9ec215094c",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",

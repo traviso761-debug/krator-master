@@ -34,7 +34,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `krator-fauna-outlands.js` | 15 |  |
 | `krator-fauna-pets.js` | 4 |  |
 | `krator-fauna-riders.js` | 42 **big** | the riding tiger (Tiger) (52); the riding raptor (Raptor) (121); the threehorn (Threehorn) (203); the hardshell (Hardshell) (267); the jungle mammoth (Mammoth) (333) |
-| `krator-fauna-ringsea.js` | 6 |  |
+| `krator-fauna-ringsea.js` | 12 |  |
 | `krator-fauna-runtime.js` | 38 **big** |  |
 | `krator-fauna-voth.js` | 65 **big** | the seagull (84-fauna.js 62-73) (54); the cliff racer (84-fauna.js 75-88) (110); the silt strider (79c-strider-model.js 37-182, 4 (181); the arena tiger (78j-life-arena.js 187-223, 533- (276); the pit lizard (78j-life-arena.js 187-223, 533-5 (412); the giant beetle (65k-granary-mills-ranch.js 435 (476); the staghorn beetle (first drawn here, 2026-10-0 (559) |
 | `krator-fauna-wild.js` | 215 **big** |  |

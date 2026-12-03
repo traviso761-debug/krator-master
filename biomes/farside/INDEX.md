@@ -27,9 +27,9 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `44z-host-shell.js` | 2 |  |
 | `45-host-stage.js` | 14 | the coast (u inland, v along it) (24); the station's say: STAGE (47 reads it) (80) |
 | `47-host-land.js` | 18 | the height and the water's levels (7); the fields (BIOME-API.md): the kit's own and the (17); the masks (swapped per kit by the build, 88) (28); the library layers (or procedural without the pa (47); the ground (one mesh: eight layers by vertex wei (68); the far country (115); the tsunami's reach (a coast station on map 5.1; (149) |
-| `50-biome-farside-species.js` | 25 | palettes (sRGB; a library card carries its own c (20); harvest (kits/crops: the crop each yield is file (33); the species (35); procedural fallbacks (the cards and maps the lib (91); geometries (99); materials (the library swaps their maps: BIO.lib (186); the buckets and the instanced items (203) |
-| `55-biome-farside-trees.js` | 13 | zones from the fields (16); the grid on core/rand (23); colour (33); the LAND KELP: a stand from one tangle of holdfa (45); THE DEAD at the front: drowned kauri and meranti (85); the passes (99) |
-| `60-biome-farside-floor.js` | 10 |  |
+| `50-biome-farside-species.js` | 39 **big** | palettes (sRGB; a library card carries its own c (20); harvest (kits/crops: the crop each yield is file (44); the species (24 built 3D species + drowned front (46); procedural fallbacks (the cards and maps the lib (135); geometries (144); materials (the library swaps their maps: BIO.lib (291); the buckets and the instanced items (314) |
+| `55-biome-farside-trees.js` | 25 | zones from the fields (16); the grid on core/rand (23); colour (33); the LAND KELP: a stand from one tangle of holdfa (45); THE DEAD at the front: drowned kauri and meranti (85); DRIFT-SOWN COCONUT PALMS along coastal strand du (99) |
+| `60-biome-farside-floor.js` | 13 |  |
 | `65-biome-farside-dress.js` | 4 |  |
 | `70-biome-farside.js` | 1 |  |
 | `86-host-works.js` | 13 |  |
@@ -39,7 +39,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89t-host-air.js` | 2 |  |
 | `89w-host-water.js` | 8 |  |
 | `89x-host-weather.js` | <1 |  |
-| `99-host-take.js` | 13 | the inspector's words: a plant names its species (24); the probe's budgets and the kit's own checks (ve (36); the page, handed to the host (93) |
+| `99-host-take.js` | 14 | the inspector's words: a plant names its species (24); the probe's budgets and the kit's own checks (ve (36); the page, handed to the host (97) |
 | `99-tail.html` | <1 |  |
 
 ## stations/

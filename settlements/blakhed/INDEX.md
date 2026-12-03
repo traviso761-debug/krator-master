@@ -27,7 +27,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `69bo-bk-ring.js` | 6 |  |
 | `78-bk-sim.js` | 33 **big** |  |
 | `89b0-bk-matlib.js` | 1 |  |
-| `89b1-bk-interiors.js` | 2 |  |
+| `89b1-bk-interiors.js` | 3 |  |
 
 ## targets/
 

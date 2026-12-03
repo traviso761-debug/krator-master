@@ -15,14 +15,14 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-head.html` | <1 |  |
 | `28-batter-mipvar.js` | <1 |  |
-| `40-biome-batter-phys.js` | 15 |  |
+| `40-biome-batter-phys.js` | 16 |  |
 | `41-biome-batter-sites.js` | 7 |  |
 | `44z-host-shell.js` | 3 |  |
 | `44z-host-site.js` | <1 |  |
 | `45-host-stage.js` | 18 |  |
 | `46-host-init.js` | 2 |  |
-| `50-biome-batter-species.js` | 22 |  |
-| `60-biome-batter-place.js` | 20 |  |
+| `50-biome-batter-species.js` | 48 **big** |  |
+| `60-biome-batter-place.js` | 30 |  |
 | `70-biome-batteredisle.js` | <1 |  |
 | `84-host-ground.js` | 15 |  |
 | `86-host-works.js` | 5 |  |
@@ -31,7 +31,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `89s-host-sky.js` | 2 |  |
 | `89t-host-weather.js` | 2 |  |
 | `89w-host-water.js` | 5 |  |
-| `99-host-take.js` | 16 |  |
+| `99-host-take.js` | 17 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/

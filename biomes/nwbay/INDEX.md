@@ -22,11 +22,11 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `44n-host-geology.js` | 3 |  |
+| `44n-host-geology.js` | 4 |  |
 | `45-host-stage.js` | 81 **big** | the bay, the river, the rise (61); the igneous shore (91); the karst (106); the sinkholes (134); the tsingy (159); terrain (215); the host binding (267); the ground (295); the karst stacks (meshes: KSTACKS.mesh, guilin's (454); the tsingy (meshes) (515) |
 | `50-biome-nwbay-species.js` | 53 **big** | THE CANOPY CEILING (24); THE BAY COLOUR (31); the tree species (96); harvest (biomes/FRUIT.md) (168); leaf textures (198); bark textures (322); geometries local to this biome (392); materials (458); instanced items (513) |
 | `52-biome-nwbay-library.js` | 2 |  |
-| `55-biome-nwbay-trees.js` | 78 **big** | zones from the fields (15); colour (40); a limb's joint to its parent (62); a card held by its structure (70); polyline helpers (Girder's) (78); keep-clear between trees (87); the karst's edge (94); epiphytes, lianas (106); foliage helpers (125); the builders (139) |
+| `55-biome-nwbay-trees.js` | 80 **big** | zones from the fields (15); colour (40); a limb's joint to its parent (62); a card held by its structure (70); polyline helpers (Girder's) (84); keep-clear between trees (93); the karst's edge (100); epiphytes, lianas (112); foliage helpers (131); the builders (145) |
 | `56-biome-nwbay-variants.js` | 13 | one tree alone (the open world's contract) (23); capture: what a grow wrote, taken out of the sto (31); the nursery (47); placement (72) |
 | `57-biome-nwbay-cliffs.js` | 6 |  |
 | `60-biome-nwbay-floor.js` | 21 | fields local to the floor (31); small plants (36); the zone planters (114); the pass (186) |
@@ -39,7 +39,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `89a-host-atmos.js` | 2 |  |
 | `89s-host-sky.js` | 2 |  |
 | `89w-host-water.js` | 10 |  |
-| `99-host-take.js` | 15 | the inspector's words (67); the probe's budgets and the kit's own checks (ve (77); the page, handed to the host (127) |
+| `99-host-take.js` | 16 | the inspector's words (72); the probe's budgets and the kit's own checks (ve (82); the page, handed to the host (132) |
 | `99-tail.html` | <1 |  |
 
 ## stations/
