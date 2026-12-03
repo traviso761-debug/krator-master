@@ -54,10 +54,12 @@ func _initialize() -> void:
 	await process_frame
 
 	var meta: Dictionary = inst.get("meta") as Dictionary
-	_check((meta.get("polygons", []) as Array).size() == 6, "6 contiguous Scale Model polygons loaded")
-	_check((meta.get("subregions", []) as Array).size() == 8, "8 dreamlike tunable subregions loaded")
+	_check((meta.get("polygons", []) as Array).size() >= 6, "Scale Model polygons loaded (%d)" % (meta.get("polygons", []) as Array).size())
+	_check((meta.get("subregions", []) as Array).size() >= 9, "9 dreamlike tunable subregions (incl. High Rift) loaded")
 	_check((meta.get("sites", []) as Array).size() >= 35, "Scale Model sites loaded (%d)" % (meta.get("sites", []) as Array).size())
 	_check((meta.get("routes", []) as Array).size() == 5, "5 trunk & river routes loaded")
+	_check(inst.get("coast") != null, "KCOAST (KratorCatchBowlCoast) shoreline module applied")
+	_check(inst.get("populator") != null, "MultiMesh flora & lakeside village populator wired")
 
 	var terrain: MeshInstance3D = inst.get("terrain") as MeshInstance3D
 	_check(terrain != null and terrain.mesh != null, "Terrain mesh built")

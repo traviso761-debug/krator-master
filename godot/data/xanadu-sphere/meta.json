@@ -5,8 +5,8 @@
  "box_px": [
   744,
   1272,
-  1324,
-  1715
+  1643,
+  1721
  ],
  "step": 1,
  "m_per_sample": 2000.0,
@@ -15,12 +15,12 @@
   1540
  ],
  "size": [
-  580,
-  443
+  899,
+  449
  ],
  "km": [
-  1160,
-  886
+  1798,
+  898
  ],
  "height": {
   "lo": -2600.0,
@@ -37,16 +37,16 @@
   "tor"
  ],
  "landform_counts": {
-  "none": 35692,
-  "mesa": 55259,
-  "pedestal": 41558,
-  "hoodoo": 7521,
+  "none": 55082,
+  "mesa": 101347,
+  "pedestal": 54715,
+  "hoodoo": 10850,
   "karst": 27949,
-  "evaporite": 52350,
-  "breccia": 29748,
-  "tor": 6863
+  "evaporite": 90874,
+  "breccia": 47356,
+  "tor": 15478
  },
- "inside_pct": 38.7,
+ "inside_pct": 29.9,
  "origin_offset_m": [
   -432000.0,
   -536000.0
@@ -81,6 +81,11 @@
    "index": 6,
    "id": "rmvka7icdn1dq",
    "name": "the catch"
+  },
+  {
+   "index": 7,
+   "id": "rmvhighrift100",
+   "name": "High Rift"
   }
  ],
  "subregions": [
@@ -203,6 +208,30 @@
     0.48
    ],
    "vibe": "Serene high-walled Himalayan valley from Strongbow's Great Cataract to Longsong Monastery."
+  },
+  {
+   "id": "high_rift",
+   "name": "High Rift (Alpine Rim & Endemic Flora)",
+   "poly_idx": 7,
+   "center_px": [
+    1345,
+    1615
+   ],
+   "radius_px": 110,
+   "tint": [
+    0.9,
+    0.96,
+    1.04
+   ],
+   "dream_sat": 1.18,
+   "alpenglow": 0.56,
+   "mist_density": 0.24,
+   "water_tint": [
+    0.1,
+    0.44,
+    0.58
+   ],
+   "vibe": "High-altitude basalt rift rim above Oidong with glacial lakes, alpine rhododendrons, cloud-cedars, and High Rift endemic flora."
   },
   {
    "id": "twins_pass",
@@ -795,6 +824,20 @@
    "m": 457.8,
    "scene": "",
    "notes": "The Catch's salt works at 458 m on the floor's flattest ground (9 m/km), a pan 11 km off: the Train of Jabal's, worked in the cool months by 100-150 seasonal hands. The map's richest unclaimed evaporites lie within 20 km"
+  },
+  {
+   "id": "s57rejd9iv",
+   "name": "Singing Gjar Quartz",
+   "type": "outpost",
+   "polity": "Order of Historians",
+   "px": 1572.0,
+   "py": 1643.0,
+   "poly_idx": 7,
+   "x": 1224000.0,
+   "z": 206000.0,
+   "m": 3683.6,
+   "scene": "",
+   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14)."
   }
  ],
  "weather": [
