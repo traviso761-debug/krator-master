@@ -28,7 +28,7 @@ import glbio  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 UNIT = 1e-4
-LABELS = {'grin': 'Grin'}
+LABELS = {'grin': 'Grin', 'talk_open': 'Mouth open', 'talk_round': 'Lips rounded', 'talk_wide': 'Lips wide'}
 
 
 def write_new(path, data):

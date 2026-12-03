@@ -25,7 +25,12 @@ BODY = {'male': {'macro': {'gender': 1.0, 'muscle': 0.6, 'height': 0.55},
                    'always': [('eyebrows', 'eyebrow002'), ('eyelashes', 'eyelashes02'), ('eyes', 'low-poly')]}}[body]
 # each expression: MakeHuman expression units and their weights. The grin: the corners pulled up and back (zygomatic),
 # the upper lip lifted, the lips just parted (the units' mouth interior has no teeth in the kit: no wider open)
-EXPRESSIONS = {'grin': {'mouth-corner-puller': 1.0, 'mouth-upward-retraction': 0.5}}
+# the talk shapes (KCharFigure / the page's figure mix them while a clip with talk, or the host, says the figure speaks):
+# the jaw dropped and the lips parted, the lips rounded (an o, a u) and the lips drawn wide (an e, an i)
+EXPRESSIONS = {'grin': {'mouth-corner-puller': 1.0, 'mouth-upward-retraction': 0.5},
+               'talk_open': {'mouth-open': 1.0},
+               'talk_round': {'mouth-pursing': 0.7, 'mouth-protusion': 0.4},
+               'talk_wide': {'mouth-retraction': 1.0}}
 ATYPE = {'clothes': 'Clothes', 'eyebrows': 'Eyebrows', 'eyelashes': 'Eyelashes', 'eyes': 'Eyes'}
 
 kit = json.load(open(os.path.join(HERE, 'data', 'mpfb_' + body, 'kit.json'), encoding='utf-8'))
