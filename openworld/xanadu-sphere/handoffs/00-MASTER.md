@@ -21,10 +21,14 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   both. To re-cut: xanadu-lake-shore, xanadu-north-shore, xanadu-oidong-highrift, the Azure Dream's region. D8 checked:
   Erehwon 841,1507.9 and White Gills 1015,1430 sane; 818,1554 is Tuatara (a lizardmen village), not the fort; the
   docs' stale copies fixed. Report: shared notes `abora-d8-2026-12-03.md`.
-- **In flight:** the map-edit session's records edit 5.1e47 (asked 2026-12-03): a Grēṭ-Āil pin at its seat, the cove
-  head 845.075,1502.493 (the 11-23 re-run moved the isle about 8 km north, off every old copy); West Watch Fort
-  (818,1531, dry, on the slope, but 2.2 km outside the Sultanate's polygon and in no region, so no road) brought inside
-  the Sultanate and into a region so a road reaches it (the master's call: it is the Sultanate's fort on the march).
+- **Done:** edit 47 (5.1e47, records), `7049884f7` on `claude/abora-1203`, test_smodel 435/0: Grēṭ-Āil's pin
+  `sgretail0001` at its seat 845.075,1502.493 (the 11-23 re-run had moved the isle about 8 km north); West Watch Fort
+  `smarchw0001` (818,1531) inside the Sultanate (polygon `rmufcgvtxatfx` took the vertex 818,1535) and in
+  xanadu-lake-shore's sites with a 10 km corridor from Erehwon (its road comes at the region's next cut); caravan N6
+  ends at Erehwon's pin. It also fixes `51-region-store.js`, which doesn't parse on `godot-unity` (told the coordinator).
+- **In flight:** 5.1e48: the south march fort (843,1546), and the east one (853,1540) if it is outside too, brought
+  inside the Sultanate the same way; the lizardmen's posts (South-Rim Muster, Gold-Lode Watch, Tuatara) stay outside
+  (the master's call, 2026-12-03: the march forts are the Sultanate's).
 - **Stale pins left in code and data** (from the report), each for its owner: `xan-tune.js` 101 (the great isle),
   386 (Erehwon at 841,1517), 522 and `resources-settlements.json` (805,1516): 03 with the Sim master; the Beacon's and
   the Flashing Eye's sight lines and `export_godot_lake_towns.js` (the isle): 02; `xanadu-north-shore/verify.py:47`:
