@@ -83,6 +83,15 @@ var caravans: KratorCaravanSpawner = null
 var watercraft_erehwon: KratorWatercraftSpline = null
 var watercraft_gihon: KratorWatercraftSpline = null
 
+# Lazy subregion GLB streaming & template cache (keeps startup fast & distant polygons at 0 draw calls)
+var _landmark_defs: Array[Dictionary] = []
+var _spawned_subregions: Dictionary = {}   # subregion_id -> Node3D
+var _glb_templates: Dictionary = {}        # glb_path -> Node3D (off-tree template)
+var _caravan_units: Array[Dictionary] = [] # [{root, ap, move_clip, dist_m, speed_mps}]
+var _caravan_pts := PackedVector3Array()
+var _caravan_cum := PackedFloat32Array()
+var _caravan_total_len := 0.0
+
 var norm_tex: ImageTexture = null
 var climate_tex: ImageTexture = null
 var layer_albedo_arr: Texture2DArray = null
@@ -335,25 +344,41 @@ func _build_terrain_and_collider() -> void:
 	terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
 	add_child(terrain_root)
 
-	# Step 2 (290 x 222 vertices) gives crisp 4 km resolution with fast startup & smooth normals
+	# Direct ArrayMesh build (fast, zero SurfaceTool overhead)
 	var step := maxi(1, int(_arg("step", "2")))
 	var gx := int((_nx - 1) / step) + 1
 	var gz := int((_nz - 1) / step) + 1
+	var n_v := gx * gz
 	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
-	verts.resize(gx * gz)
-	uvs.resize(gx * gz)
+	verts.resize(n_v)
+	norms.resize(n_v)
+	uvs.resize(n_v)
 
+	var inv_x := 1.0 / float(_nx - 1)
+	var inv_z := 1.0 / float(_nz - 1)
+	var two_m := 2.0 * _m
 	for z: int in range(gz):
 		var sz := mini(z * step, _nz - 1)
+		var zm := maxi(sz - 1, 0)
+		var zp := mini(sz + 1, _nz - 1)
 		var wz := float(sz) * _m
+		var row_off := sz * _nx
+		var row_m := zm * _nx
+		var row_p := zp * _nx
 		for x: int in range(gx):
 			var sx := mini(x * step, _nx - 1)
+			var xm := maxi(sx - 1, 0)
+			var xp := mini(sx + 1, _nx - 1)
 			var wx := float(sx) * _m
 			var vi := z * gx + x
-			verts[vi] = Vector3(wx, _heights[sz * _nx + sx], wz)
-			uvs[vi] = Vector2(float(sx) / float(_nx - 1), float(sz) / float(_nz - 1))
+			verts[vi] = Vector3(wx, _heights[row_off + sx], wz)
+			var dhx := (_heights[row_off + xp] - _heights[row_off + xm]) / two_m
+			var dhz := (_heights[row_p + sx] - _heights[row_m + sx]) / two_m
+			norms[vi] = Vector3(-dhx, 1.0, -dhz).normalized()
+			uvs[vi] = Vector2(float(sx) * inv_x, float(sz) * inv_z)
 
 	indices.resize((gx - 1) * (gz - 1) * 6)
 	var ii := 0
@@ -367,15 +392,14 @@ func _build_terrain_and_collider() -> void:
 			indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
 			ii += 6
 
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in range(verts.size()):
-		st.set_uv(uvs[i])
-		st.add_vertex(verts[i])
-	for idx_v: int in indices:
-		st.add_index(idx_v)
-	st.generate_normals()
-	var t_mesh := st.commit()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var t_mesh := ArrayMesh.new()
+	t_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	terrain = MeshInstance3D.new()
 	terrain.name = "XanaduSphereTerrain"
@@ -487,32 +511,77 @@ func _build_water() -> void:
 	terrain_root.add_child(water_mesh)
 
 
-func _strip_trimesh_colliders(node: Node) -> void:
+func _strip_trimesh_and_optimize(node: Node, vis_end: float = 180000.0) -> void:
 	for ch: Node in node.get_children():
 		if ch is CollisionShape3D and (ch as CollisionShape3D).shape is ConcavePolygonShape3D:
 			ch.queue_free()
-		else:
-			_strip_trimesh_colliders(ch)
+			continue
+		if ch is MeshInstance3D:
+			var mi := ch as MeshInstance3D
+			mi.visibility_range_end = vis_end
+			mi.visibility_range_end_margin = 15000.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_strip_trimesh_and_optimize(ch, vis_end)
 
 
-func _spawn_glb_landmark(glb_path: String, label_key: String, world_xz: Vector2, scale_m: float, yaw_deg: float = 0.0) -> void:
-	if not ResourceLoader.exists(glb_path):
-		return
-	var packed: Resource = load(glb_path)
-	if not (packed is PackedScene):
-		return
-	var inst := (packed as PackedScene).instantiate()
-	if not (inst is Node3D):
-		inst.free()
-		return
-	var n3 := inst as Node3D
-	n3.name = label_key.validate_node_name()
-	_strip_trimesh_colliders(n3)
-	var wy := raw_height_at(world_xz.x, world_xz.y)
-	n3.position = Vector3(world_xz.x, wy + 12.0, world_xz.y)
-	n3.scale = Vector3.ONE * scale_m
-	n3.rotation_degrees.y = yaw_deg
-	terrain_root.add_child(n3)
+func _load_glb_template(glb_path: String) -> Node3D:
+	if _glb_templates.has(glb_path):
+		return _glb_templates[glb_path] as Node3D
+	if not FileAccess.file_exists(glb_path):
+		return null
+	var bytes := FileAccess.get_file_as_bytes(glb_path)
+	if bytes.is_empty():
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_buffer(bytes, "", state) != OK:
+		return null
+	var gen := doc.generate_scene(state)
+	if not (gen is Node3D):
+		if gen != null:
+			gen.free()
+		return null
+	var n3 := gen as Node3D
+	_strip_trimesh_and_optimize(n3, 180000.0)
+	_glb_templates[glb_path] = n3
+	return n3
+
+
+func ensure_subregion_setpieces(sub_id: String) -> int:
+	if setpieces_root == null:
+		return 0
+	# Hide distant subregion buckets so only active subregion setpieces incur draw calls
+	for sid_key: String in _spawned_subregions.keys():
+		var bucket: Node3D = _spawned_subregions[sid_key] as Node3D
+		if bucket != null:
+			bucket.visible = (sid_key == sub_id)
+	if _spawned_subregions.has(sub_id):
+		return (_spawned_subregions[sub_id] as Node3D).get_child_count()
+
+	var bucket := Node3D.new()
+	bucket.name = ("Setpieces_" + sub_id).validate_node_name()
+	setpieces_root.add_child(bucket)
+	_spawned_subregions[sub_id] = bucket
+	var count := 0
+	for lm: Dictionary in _landmark_defs:
+		if String(lm.get("sub", "")) != sub_id:
+			continue
+		var tmpl := _load_glb_template(String(lm["glb"]))
+		if tmpl == null:
+			continue
+		var inst := tmpl.duplicate() as Node3D
+		if inst == null:
+			continue
+		inst.name = String(lm["id"]).validate_node_name()
+		var pxa: Array = lm["px"] as Array
+		var wxz := px_to_world(float(pxa[0]), float(pxa[1]))
+		var wy := raw_height_at(wxz.x, wxz.y)
+		inst.position = Vector3(wxz.x, wy + 12.0, wxz.y)
+		inst.scale = Vector3.ONE * float(lm["scale"])
+		inst.rotation_degrees.y = float(lm["yaw"])
+		bucket.add_child(inst)
+		count += 1
+	return count
 
 
 func _build_setpieces_and_routes() -> void:
@@ -520,38 +589,35 @@ func _build_setpieces_and_routes() -> void:
 	setpieces_root.name = "DeliveredSetpieces"
 	terrain_root.add_child(setpieces_root)
 
-	# Place latest delivered GLB hero setpieces across all 6 polygons (scaled for macro visibility)
-	var landmarks := [
+	# Delivered GLB hero setpieces indexed by subregion for lazy zero-stall streaming
+	_landmark_defs = [
 		# 1. Xanadu: Erehwon, Theodiga Cascades, Lake Gihon
-		{"glb": "res://data/vehicles/xanadu_palanquin.glb", "id": "ErehwonPalanquin", "px": [846.0, 1502.0], "scale": 140.0, "yaw": 24.0},
-		{"glb": "res://data/xanadu/azure_dream_shutter_and_cot.glb", "id": "ErehwonDreamHall", "px": [852.0, 1508.0], "scale": 160.0, "yaw": 12.0},
-		{"glb": "res://data/xanadu/theodiga_great_prayer_wheel.glb", "id": "TheodigaPrayerWheel", "px": [895.0, 1546.0], "scale": 180.0, "yaw": 45.0},
-		{"glb": "res://data/xanadu/flashing_eye_heliograph.glb", "id": "TheodigaHeliograph", "px": [902.0, 1552.0], "scale": 150.0, "yaw": -30.0},
-		{"glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb", "id": "GihonBullionScale", "px": [924.0, 1584.0], "scale": 180.0, "yaw": 0.0},
-		{"glb": "res://data/xanadu/gihon_qud_coin_press.glb", "id": "GihonCoinPress", "px": [930.0, 1588.0], "scale": 160.0, "yaw": 60.0},
-		{"glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GihonWestWatchBeacon", "px": [878.0, 1598.0], "scale": 170.0, "yaw": -80.0},
+		{"sub": "erehwon_vale", "glb": "res://data/vehicles/xanadu_palanquin.glb", "id": "ErehwonPalanquin", "px": [846.0, 1502.0], "scale": 140.0, "yaw": 24.0},
+		{"sub": "erehwon_vale", "glb": "res://data/xanadu/azure_dream_shutter_and_cot.glb", "id": "ErehwonDreamHall", "px": [852.0, 1508.0], "scale": 160.0, "yaw": 12.0},
+		{"sub": "theodiga_cascades", "glb": "res://data/xanadu/theodiga_great_prayer_wheel.glb", "id": "TheodigaPrayerWheel", "px": [895.0, 1546.0], "scale": 180.0, "yaw": 45.0},
+		{"sub": "theodiga_cascades", "glb": "res://data/xanadu/flashing_eye_heliograph.glb", "id": "TheodigaHeliograph", "px": [902.0, 1552.0], "scale": 150.0, "yaw": -30.0},
+		{"sub": "gihon_basin", "glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb", "id": "GihonBullionScale", "px": [924.0, 1584.0], "scale": 180.0, "yaw": 0.0},
+		{"sub": "gihon_basin", "glb": "res://data/xanadu/gihon_qud_coin_press.glb", "id": "GihonCoinPress", "px": [930.0, 1588.0], "scale": 160.0, "yaw": 60.0},
+		{"sub": "gihon_basin", "glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GihonWestWatchBeacon", "px": [878.0, 1598.0], "scale": 170.0, "yaw": -80.0},
 		# 2. Opal Valley
-		{"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "id": "OpalValleyTrailKit", "px": [962.0, 1470.0], "scale": 120.0, "yaw": 15.0},
+		{"sub": "opal_valley", "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "id": "OpalValleyTrailKit", "px": [962.0, 1470.0], "scale": 120.0, "yaw": 15.0},
 		# 3. Oidong Valley (Longsong & Strongbow)
-		{"glb": "res://data/oidong/longsong_cham_stage.glb", "id": "LongsongChamStage", "px": [1042.0, 1510.0], "scale": 150.0, "yaw": 30.0},
-		{"glb": "res://data/oidong/longsong_krator_map_table.glb", "id": "OidongMapTable", "px": [1034.0, 1518.0], "scale": 140.0, "yaw": -15.0},
+		{"sub": "oidong_valley", "glb": "res://data/oidong/longsong_cham_stage.glb", "id": "LongsongChamStage", "px": [1042.0, 1510.0], "scale": 150.0, "yaw": 30.0},
+		{"sub": "oidong_valley", "glb": "res://data/oidong/longsong_krator_map_table.glb", "id": "OidongMapTable", "px": [1034.0, 1518.0], "scale": 140.0, "yaw": -15.0},
 		# 4. Twins Pass
-		{"glb": "res://data/catch_bowl/twins_passes_compounds.glb", "id": "TwinsPassCompounds", "px": [1095.0, 1368.0], "scale": 95.0, "yaw": 18.0},
-		{"glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "TwinsWeighbridge", "px": [1102.0, 1374.0], "scale": 135.0, "yaw": 40.0},
-		{"glb": "res://data/catch_bowl/twins_red_cistern_portcullis_rig.glb", "id": "TwinsRedCistern", "px": [1088.0, 1362.0], "scale": 130.0, "yaw": -20.0},
+		{"sub": "twins_pass", "glb": "res://data/catch_bowl/twins_passes_compounds.glb", "id": "TwinsPassCompounds", "px": [1095.0, 1368.0], "scale": 95.0, "yaw": 18.0},
+		{"sub": "twins_pass", "glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "TwinsWeighbridge", "px": [1102.0, 1374.0], "scale": 135.0, "yaw": 40.0},
+		{"sub": "twins_pass", "glb": "res://data/catch_bowl/twins_red_cistern_portcullis_rig.glb", "id": "TwinsRedCistern", "px": [1088.0, 1362.0], "scale": 130.0, "yaw": -20.0},
 		# 5. God's Hearth (geothermal setpieces)
-		{"glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "GodsHearthSinterStation", "px": [1134.0, 1424.0], "scale": 155.0, "yaw": 10.0},
-		{"glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GodsHearthThermalBeacon", "px": [1142.0, 1430.0], "scale": 150.0, "yaw": 75.0},
+		{"sub": "godshearth", "glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "GodsHearthSinterStation", "px": [1134.0, 1424.0], "scale": 155.0, "yaw": 10.0},
+		{"sub": "godshearth", "glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GodsHearthThermalBeacon", "px": [1142.0, 1430.0], "scale": 150.0, "yaw": 75.0},
 		# 6. The Catch (oases & salt works setpieces)
-		{"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb", "id": "CatchOasesCompounds", "px": [1185.0, 1356.0], "scale": 95.0, "yaw": 0.0},
-		{"glb": "res://data/catch_bowl/catch_bitta_alkali_ash_leach_mill.glb", "id": "CatchAlkaliMill", "px": [1192.0, 1364.0], "scale": 135.0, "yaw": 35.0},
-		{"glb": "res://data/catch_bowl/dasri_saqiya_salt_rake_rig.glb", "id": "CatchSaqiyaSaltRig", "px": [1176.0, 1348.0], "scale": 135.0, "yaw": -45.0},
+		{"sub": "the_catch", "glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb", "id": "CatchOasesCompounds", "px": [1185.0, 1356.0], "scale": 95.0, "yaw": 0.0},
+		{"sub": "the_catch", "glb": "res://data/catch_bowl/catch_bitta_alkali_ash_leach_mill.glb", "id": "CatchAlkaliMill", "px": [1192.0, 1364.0], "scale": 135.0, "yaw": 35.0},
+		{"sub": "the_catch", "glb": "res://data/catch_bowl/dasri_saqiya_salt_rake_rig.glb", "id": "CatchSaqiyaSaltRig", "px": [1176.0, 1348.0], "scale": 135.0, "yaw": -45.0},
 	]
-	for lm: Dictionary in landmarks:
-		var pxa: Array = lm["px"] as Array
-		_spawn_glb_landmark(String(lm["glb"]), String(lm["id"]), px_to_world(float(pxa[0]), float(pxa[1])), float(lm["scale"]), float(lm["yaw"]))
 
-	# Trade & river route ribbons (ShaderMaterial, zero untextured opaque StandardMaterial3D)
+	# Trade & river route ribbons (ArrayMesh line strips, 5 draw calls total)
 	routes_root = Node3D.new()
 	routes_root.name = "TradeAndRiverRoutes"
 	terrain_root.add_child(routes_root)
@@ -562,27 +628,31 @@ render_mode unshaded, cull_disabled;
 uniform vec3 line_col : source_color = vec3(0.95, 0.76, 0.34);
 void fragment() {
 	ALBEDO = line_col;
-	ALPHA = 0.85;
+	ALPHA = 0.88;
 }
 """
 	for rt_any: Variant in (meta.get("routes", []) as Array):
 		if not (rt_any is Dictionary):
 			continue
 		var rt: Dictionary = rt_any as Dictionary
-		var pts_px: Array = rt.get("pts_px", []) as Array
+		var pts_px: Array = rt.get("pts", rt.get("pts_px", [])) as Array
 		if pts_px.size() < 2:
 			continue
-		var imm := ImmediateMesh.new()
-		imm.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+		var lverts := PackedVector3Array()
 		for p_any: Variant in pts_px:
 			var p: Array = p_any as Array
 			var wp := px_to_world(float(p[0]), float(p[1]))
-			var wy := raw_height_at(wp.x, wp.y) + 140.0
-			imm.surface_add_vertex(Vector3(wp.x, wy, wp.y))
-		imm.surface_end()
+			var wy := raw_height_at(wp.x, wp.y) + 160.0
+			lverts.append(Vector3(wp.x, wy, wp.y))
+		var larr := []
+		larr.resize(Mesh.ARRAY_MAX)
+		larr[Mesh.ARRAY_VERTEX] = lverts
+		var lmesh := ArrayMesh.new()
+		lmesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINE_STRIP, larr)
 		var mi := MeshInstance3D.new()
 		mi.name = ("Route_" + String(rt.get("id", "route"))).validate_node_name()
-		mi.mesh = imm
+		mi.mesh = lmesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var sm := ShaderMaterial.new()
 		sm.shader = route_shader
 		var is_river := String(rt.get("kind", "")) == "river"
@@ -592,23 +662,46 @@ void fragment() {
 
 
 func _build_caravans_and_watercraft() -> void:
-	# Rigged trade caravans along the Erehwon-Theodiga-Gihon-Oidong-Catch trunk roads
+	# Rigged trade caravans along the Erehwon-Theodiga-Gihon-Oidong-Twins-Catch trunk road
 	caravans = KratorCaravanSpawner.new()
 	caravans.name = "XanaduSphereCaravans"
 	terrain_root.add_child(caravans)
 
-	var route_pts := PackedVector3Array()
+	_caravan_pts.clear()
+	_caravan_cum.clear()
+	_caravan_total_len = 0.0
 	for px_pt: Array in [[846.0, 1502.0], [895.0, 1546.0], [924.0, 1584.0], [1038.0, 1512.0], [1095.0, 1368.0], [1185.0, 1356.0]]:
 		var wp := px_to_world(float(px_pt[0]), float(px_pt[1]))
-		route_pts.append(Vector3(wp.x, raw_height_at(wp.x, wp.y) + 25.0, wp.y))
-	if caravans.has_method("spawn_caravan"):
-		caravans.call("spawn_caravan", {
-			"id": "xanadu_trunk_caravan",
-			"waypoints": route_pts,
-			"species": ["pack-glyptodont", "bactrian-camel", "yak"],
-			"scale": 85.0,
-			"speed_mps": 420.0,
+		var p3 := Vector3(wp.x, raw_height_at(wp.x, wp.y) + 25.0, wp.y)
+		if _caravan_pts.size() > 0:
+			_caravan_total_len += _caravan_pts[_caravan_pts.size() - 1].distance_to(p3)
+		_caravan_pts.append(p3)
+		_caravan_cum.append(_caravan_total_len)
+
+	var caravan_specs := [
+		{"species": "pack-glyptodont", "slots": ["Slot_Tack_XanaduHeavyVault"], "start_t": 0.06, "speed": 650.0, "scale": 110.0},
+		{"species": "bactrian-camel", "slots": ["Slot_Tack_XanaduCaravan"], "start_t": 0.38, "speed": 780.0, "scale": 110.0},
+		{"species": "yak", "slots": ["Slot_Tack_XanaduSilkTea"], "start_t": 0.68, "speed": 720.0, "scale": 110.0},
+	]
+	for cs: Dictionary in caravan_specs:
+		var spawned: Dictionary = caravans.spawn_fauna(String(cs["species"]), cs["slots"] as Array)
+		var froot: Node3D = spawned.get("root") as Node3D
+		if froot == null:
+			continue
+		_strip_trimesh_and_optimize(froot, 180000.0)
+		froot.scale = Vector3.ONE * float(cs["scale"])
+		caravans.add_child(froot)
+		var ap: AnimationPlayer = spawned.get("anim_player") as AnimationPlayer
+		var mc := String(spawned.get("move_clip", "walk"))
+		if ap != null and ap.has_animation(mc):
+			ap.play(mc)
+		_caravan_units.append({
+			"root": froot,
+			"ap": ap,
+			"dist_m": float(cs["start_t"]) * _caravan_total_len,
+			"speed_mps": float(cs["speed"]),
 		})
+	_step_caravans(0.0)
 
 	# Lake Erehwon & Lake Gihon cultural watercraft splines
 	var ere_c := px_to_world(846.0, 1502.0)
@@ -952,6 +1045,7 @@ func fly_to_subregion(sub_id: String) -> bool:
 					var pi := POLITY_IDS.find(pid)
 					if pi >= 0:
 						polity_opt.select(pi)
+			ensure_subregion_setpieces(sub_id)
 			return true
 	return false
 
@@ -1005,7 +1099,52 @@ func _unhandled_input(event: InputEvent) -> void:
 		cam.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
 
 
+func _sample_caravan_pos(dist_m: float) -> Dictionary:
+	if _caravan_pts.size() < 2 or _caravan_total_len <= 0.0:
+		return {"pos": Vector3.ZERO, "fwd": Vector3.FORWARD}
+	var d := fposmod(dist_m, _caravan_total_len)
+	for i: int in range(_caravan_cum.size() - 1):
+		if d <= _caravan_cum[i + 1] or i == _caravan_cum.size() - 2:
+			var seg_len := maxf(1.0, _caravan_cum[i + 1] - _caravan_cum[i])
+			var t := clampf((d - _caravan_cum[i]) / seg_len, 0.0, 1.0)
+			var p0 := _caravan_pts[i]
+			var p1 := _caravan_pts[i + 1]
+			var pos := p0.lerp(p1, t)
+			pos.y = raw_height_at(pos.x, pos.z) + 25.0
+			var fwd := (p1 - p0)
+			fwd.y = 0.0
+			fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
+			return {"pos": pos, "fwd": fwd}
+	return {"pos": _caravan_pts[0], "fwd": Vector3.FORWARD}
+
+
+func _step_caravans(delta: float) -> void:
+	for u: Dictionary in _caravan_units:
+		var froot: Node3D = u["root"] as Node3D
+		if froot == null or not is_instance_valid(froot):
+			continue
+		var d := float(u["dist_m"]) + float(u["speed_mps"]) * delta
+		u["dist_m"] = d
+		var s := _sample_caravan_pos(d)
+		var pos: Vector3 = s["pos"] as Vector3
+		var fwd: Vector3 = s["fwd"] as Vector3
+		froot.position = pos
+		froot.rotation.y = atan2(fwd.x, fwd.z)
+		var ap: AnimationPlayer = u.get("ap") as AnimationPlayer
+		if ap != null and delta > 0.0:
+			ap.advance(delta)
+
+
+func _exit_tree() -> void:
+	for k: String in _glb_templates.keys():
+		var n: Node = _glb_templates[k] as Node
+		if n != null and is_instance_valid(n):
+			n.free()
+	_glb_templates.clear()
+
+
 func _process(delta: float) -> void:
+	_step_caravans(delta)
 	if cam == null:
 		return
 	var dir := Vector3.ZERO
