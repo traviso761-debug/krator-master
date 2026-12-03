@@ -22,8 +22,11 @@ build coordinator (`local_30a719b9`, "Build coordinator"), the day Stage 8 was s
  rebuilds)           coordinate their
                      builds)                - map edits (scale model)
                      - Xanadu               - props / outfits / furniture
-                     - open-world sites     - sim mechanics
-                     - (mercenaries, ...)   - animations  <- tight loop with props/furniture
+                     - open-world sites     - Sim master (needs, economy/trade/
+                     - (mercenaries, ...)     diplomacy, combat, hazards/weather)
+                                            - animations  <- tight loop with props/furniture
+                                            - audio design (cues for anims, combat,
+                                              items, ambience)
                           |                         |
                      their build sessions      their sub-sessions
                      (one settlement, kit,     (one focused piece each,
@@ -78,8 +81,9 @@ One long-lived session that holds the overall picture. It does very little build
 ## 2. Domain sessions: one craft, across every area
 
 Each keeps one craft consistent across every world. They are long-lived and start forks for big pieces.
-Since late November the four below have been running as children of the scale-model session, which acts as
-their parent for the Godot game work.
+Since late November the first four below (map edits, props, sim, animations) have been running as children of the
+scale-model session, which acts as their parent for the Godot game work. The Sim master's shape and the audio session
+(2c, 2e) were decided on 2026-12-03 and have no sessions yet.
 
 **Sub-sessions for focused context.** A domain session may start sub-sessions of its own for one focused piece (a
 cape's cloth layer, one tool's grip, one mechanic's test bed), so the piece is worked with a small, clean context
@@ -129,18 +133,57 @@ Claude sessions leave alone.*
 - **Hands to** animations: measurements (see the contract in section 5). **Hands to** integration: commits. Placing
   a new furniture category in the worlds waits for an all-builds rebuild, because it touches most builds.
 
-### 2c. Sim mechanics
-*Session: "Bowl site plans" / "sim + host", `local_6bdc9861`, branch `claude/esper-godot`, merged into `godot-unity`.*
+### 2c. The Sim master and its sub-sessions
+*Until 2026-12-03 this was "Bowl site plans" / "sim + host" (`local_6bdc9861`, `claude/esper-godot`, merged into
+`godot-unity`), with combat beside it on `claude/zealous-wiles-500c7d`. The owner's decision (2026-12-03): one Sim
+master, with sub-sessions.*
 
-- **Owns** the game systems in Godot: items and inventory (weights baked from volume × density), party, hauling and
-  carts (`KWheeled`), carry-the-fallen and captives, news and diplomacy (`KNews`), the home screen. It also owns
-  `core/simulation` (the economy, tuned on the isle demo) and the settlement sims (Skywatch's porters and caravans).
+**The aim is one sim for every build, 1:1.** No region or settlement may work only because its citizens' needs or its
+economic output are skewed compared with its peers.
+
+**The Sim master owns:**
+- the rules and **one parameter table** for every quantity: needs rates, output per worker, yield per resource grade,
+  prices, spoilage, damage and recovery. They live in `core/simulation` and the Godot game systems as plain data
+  (`[G data]`) that three.js and Godot both read, with the same field names;
+- the game systems already built: items and inventory (weights from volume × density), party, hauling and carts
+  (`KWheeled`), carry-the-fallen and captives, the home screen;
+- **one shared harm model** (damage, wounds, morale) that combat and hazards both use, so a burn and a sword cut sit
+  on one scale;
+- the **tuning ledger**: every place where a build is allowed to differ from the shared table, each with its reason.
+
+**Outcomes follow from inputs, not multipliers.** A settlement's results must come from what it has: population,
+resources and their grades, the crops its climate allows (`CROPS.at`), climate, trade links, polity and its
+technology. A bare "×1.4 for this town" is not allowed. A real difference is a declared exception with a reason
+("Kautoa: tidal fishery, +fish yield"), written in the ledger and reviewed by the master.
+
+**The peer check enforces it.** A headless run of every settlement's sim for a set number of days reports, per head:
+output, consumption, how well needs are met, surplus and shortage. It flags any settlement outside the range for its
+kind (hamlet, town, city, arcology) that no ledger entry explains. It runs in `test_all --nightly`, with a ratchet
+file like checks 22–31. The isle demo, Voth's stocks proof and `test-sim.js` stay the reference benchmarks.
+
+**Build sessions may change the sim while exploring.** They go ahead on their own branch, so nothing waits on the
+master. At hand-off any sim change is marked as a **proposed mechanic**, and the master does one of three things
+before integration lands it:
+- generalises it into the shared sim, so every build that could use it gets it;
+- turns it into data (an input or a ledger entry with a reason);
+- turns it down, with the reason, and the build is brought back onto the shared rules.
+
+Integration merges sim changes only once the master has signed them off.
+
+**Sub-sessions** (section 2's rule: briefed from the master's design docs, handing back to the master):
+1. **Needs and daily life:** needs, schedules, activities, items in use, the time scale (`secPerMinute` × time
+   scale). This is where skewed citizen needs would hide, so it has its own session.
+2. **Economy, trade and diplomacy:** production, hauling and carts, markets, caravans (Skywatch's porters), `KNews`
+   and relations. Diplomacy sits here because trade drives it.
+3. **Combat:** raids, morale, stealth, stamina, mocap fights, creature and mech fighters (the zealous-wiles line).
+4. **Hazards and weather:** fire, `kweather` and weather cells, `KHazardWorld`, exposure.
+
+Combat and hazards share the master's harm model. Party, inventory and carry-the-fallen stay with the master.
+
 - Every mechanic gets a headless test (`tests/*_test.gd`), plus a shots script on a GPU lane if it has a look.
-- Combat and mocap (raids, hazards, stealth, morale, stamina, wounds) sit next to this, on
-  `claude/zealous-wiles-500c7d`. They touch the same NPC records, so the two share field names and test beds
-  (`party_yard.tscn`).
+  Combat and needs share field names and test beds (`party_yard.tscn`).
 - **Hands to** animations: which actions exist and what state they need (carry, haul, sit, captive at a pole).
-  **Hands to** integration: commits on `godot-unity`.
+  **Hands to** audio: the events a sound hangs on (section 2e). **Hands to** integration: signed-off commits.
 
 ### 2d. Animations
 *Sessions: the anims fork ("Bowl site blueprints and…", `local_5a54bc3f`), the activities and posture rounds on
@@ -153,6 +196,25 @@ Claude sessions leave alone.*
 - **Must stay in close contact with props and furniture.** Most animation faults so far have been measurement
   faults: a bucket bail outside the fist, a chop's arm through the jaw, a hand that flips while watering, a sitter
   floating above the seat. See section 5.
+
+### 2e. Audio design
+*The owner's decision (2026-12-03): a dedicated audio session. It builds on `core/audio` and the Audio Lab (the
+catalogue, soundscapes, the music and beat tabs, `KCUE` cues), which are in the repo; clips go in only once a build
+uses them (the owner's audio rule, 2026-11-09).*
+
+- **Owns** finding and getting clips (intake, licences, credits), the catalogue and its categories, cue definitions
+  (`KCUE`, with variants), soundscapes and music.
+- **Fits sound to:**
+  - **animations:** footsteps, cloth, effort, and the contact events on strikes (section 5's table names them);
+  - **combat:** swings, hits, wounds and morale shouts by weapon, armour and creature, and the mechs' fire and impact
+    events;
+  - **item use:** tools, crafting, eating and drinking, carts and hauling, doors and furniture;
+  - **ambient noise:** per biome, region, settlement kind and time of day, and weather from the hazards sub-session.
+- **Keeps one vocabulary of events with animations and sim.** A sound hangs on an event (a clip's contact event,
+  an action, a hazard state), never on a guess about timing. A new clip or action arrives with its event names; the
+  audio session gives each one a cue.
+- **Hands to** region and area builds: cue sets and soundscapes ready to wire in, with the events they listen for.
+  The build does the wiring. **Hands to** integration: `core/audio` changes and the clips that builds now use.
 
 ---
 
