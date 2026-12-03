@@ -659,6 +659,9 @@ lk = lk_full & whas & (np.abs(np.nan_to_num(wlev, nan=0.0) + 520.0) <= 1.0)
 isl_c = np.zeros(E.shape, bool)
 for _, i_x, i_y, i_rx, i_ry, _ in E517.ISLANDS:
     isl_c |= E517.isle_r(xx_c, _yo, i_x, i_y, i_rx, i_ry) <= 1.0
+if D.get('edit_546'):   # edit 46: Mount Abora's island cone dries the lake round the long isle out to its foot (lf_abora)
+    _lfa = next(l_ for l_ in D['landforms']['landforms'] if l_['id'] == 'lf_abora')
+    isl_c |= np.hypot(xx_c - _lfa['px'], yy_c - _lfa['py']) * 2000.0 <= _lfa['r_m'] + 1000.0
 # (vale_ring: a cell of the old outline one cell off the water is the warp's rounding at the shore, not land in the lake)
 _shore1 = (nd.distance_transform_edt(~EVR.lake_mask(whas, wlev)) <= 1.0) if _vr else np.zeros(E.shape, bool)
 _lk_rng = (800, 950) if _vr else (1100, 1300)   # vale_ring: 0.62 of the width, and the arm's ~100 cells
@@ -1129,7 +1132,7 @@ _es = setts_w0.get('sq11desertw7')
 check('5.1e41 Esper at 1037,1085 on dry ground, under 800 m, beside its river (the old pin stood 231 m above it)',
       _es is not None and _es['name'] == 'Esper' and (_es['px'], _es['py']) == (1037, 1085)
       and not bool(whas[1085, 1037]) and float(E[1085, 1037]) < 800)
-# ---- 36. 5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley, to the local rim
+# ---- 34b. 5.1 edit 44: the Oidong Valley's lower walls, foothills and rain, from the Godot-native valley, to the local rim
 _b44 = np.load(os.path.join(TOOL, '..', '..', 'godot', 'data', 'oidong-valley', 'region', 'model_base.npz'))
 _x0, _y0, _x1, _y1 = (int(v_) for v_ in _b44['box'])
 _e44 = float(_b44['lohi'][0]) + ((_b44['h'][..., 0].astype(np.int64) << 8) | _b44['h'][..., 1]) / 65535 * float(_b44['lohi'][1] - _b44['lohi'][0])
@@ -1194,13 +1197,45 @@ check('5.1e45/45b the Beacon knoll patch (%d/%d cells) and its three summit cell
       % (_km45, len(_kp), _sm45, _bx45.max(), 838 + _bi45, 1506 + _bj45),
       _km45 == len(_kp) and _sm45 == 3 and (838 + _bi45, 1506 + _bj45) == (856, 1532) and 1570 <= float(_bx45.max()) <= 1590
       and float(E[1518:1526, 848:862].max()) < 1000 and bool(whas[1508, 852]))
-# ---- 37. 5.1 edit 46: the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe (godot-unity's "edit 45")
-_p46 = ('skraghoul001', 'ssunstep0001', 'swardcleft01', 'swardheave01', 'swardvent001', 'swardsunsh01', 'swardspire01')
-check('5.1e45 edit 46 has run; Kraghoul, Sunstep Bench and the five Warden Tribe towns are pinned, on dry land',
-      D.get('edit_546') == '5.1e45' and all(s_ in setts_w0 and not bool(whas[setts_w0[s_]['py'], setts_w0[s_]['px']]) for s_ in _p46))
-_b46 = ((482, 1474, 960), (568, 1564, 950), (672, 1592, 920), (568, 1572, 1460), (674, 1602, 1440))
-check('5.1e45 the three benches and two wall ledges stand near their heights (%s m)' % ', '.join('%.0f' % float(E[y_, x_]) for x_, y_, _ in _b46),
-      all(abs(float(E[y_, x_]) - h_) < 150 for x_, y_, h_ in _b46))
+# ---- 36. 5.1 edit 46: Mount Abora, the long isle's island cone, 19 km north of Erehwon (the owner, 2026-12-03, D11a "Do A")
+if D.get('edit_546'):
+    import math   # noqa: E402
+    _ab =next((l_ for l_ in D['landforms']['landforms'] if l_['id'] == 'lf_abora'), None)
+    _abd = math.hypot(_ab['px'] - 841.0, _ab['py'] - 1507.9) * 2.0 if _ab else 0.0
+    _abx = E[1492:1506, 832:850]
+    _abj, _abi = np.unravel_index(_abx.argmax(), _abx.shape)
+    check('5.1e46 Mount Abora (lf_abora) %.1f km from Erehwon (15-19.5), its summit %.0f m over the lake at %d,%d (2,900-3,050), dry'
+          % (_abd, float(_abx.max()) + 520.0, 832 + _abi, 1492 + _abj),
+          _ab is not None and 15.0 <= _abd <= 19.5 and (832 + _abi, 1492 + _abj) == (840, 1498)
+          and 2900.0 <= float(_abx.max()) + 520.0 <= 3050.0 and not bool(whas[1498, 840]))
+    # Grēṭ-Āil's seats (settlements/azure-dream targets) outside the cone's foot: each cell as low as the isle was
+    _seats46 = {'cove head': (845, 1502), 'summit station': (845, 1500), 'west end': (835, 1498), 'north shore': (851, 1499)}
+    check('5.1e46 Grēṭ-Āil\'s seats keep their ground: %s' % ', '.join('%s %.0f m' % (k_, E[y_, x_]) for k_, (x_, y_) in _seats46.items()),
+          all(not bool(whas[y_, x_]) and float(E[y_, x_]) < -150.0 for x_, y_ in _seats46.values()) and bool(whas[1504, 845]))
+# ---- 37. 5.1 edit 47 (records): Grēṭ-Āil's pin at its seat; the west watch fort inside the Sultanate and the lake-shore region
+_src47 = open(os.path.join(TOOL, 'model', 'src', '60-settlements.js'), encoding='utf-8').read()
+if "'5.1e47':" in _src47:
+    import json, math   # noqa: E402
+    from matplotlib.path import Path as _Path47   # noqa: E402
+    _g47 = next((s_ for s_ in P.settlements() if s_['id'] == 'sgretail0001'), None)
+    check('5.1e47 Grēṭ-Āil pinned at its seat, the cove head 845.075,1502.493, on the isle\'s dry south shore (%.0f m)'
+          % E[1502, 845], _g47 is not None and (_g47['px'], _g47['py']) == (845.075, 1502.493) and not bool(whas[1502, 845])
+          and "'5.1e47':" in _src47)
+    _pg47 = _Path47(next(r_ for r_ in P.regions() if r_['id'] == 'rmufcgvtxatfx')['points'])
+    _S47 = json.load(open(os.path.join(TOOL, '..', '..', 'openworld', 'SITES.json'), encoding='utf-8'))
+    _ls47 = _S47['regions']['xanadu-lake-shore']
+    check('5.1e47 the west watch fort (818,1531) inside the Sultanate, Tuatara (818,1554) outside; the fort in the lake-shore '
+          'region with a corridor from Erehwon',
+          _pg47.contains_point((818, 1531)) and not _pg47.contains_point((818, 1554)) and 'smarchw0001' in _ls47['sites']
+          and any(c_['from'] == 's57bkv9741' and c_['to'] == 'smarchw0001' for c_ in _ls47['corridors']))
+# ---- 38. the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe (godot-unity's edit 45, key 5.1e45,
+#          model key edit_545_benches; put back by 3adc14964, agreeing with 9b41675ba's re-run)
+_p45b = ('skraghoul001', 'ssunstep0001', 'swardcleft01', 'swardheave01', 'swardvent001', 'swardsunsh01', 'swardspire01')
+check('5.1e45 the benches edit has run; Kraghoul, Sunstep Bench and the five Warden Tribe towns are pinned, on dry land',
+      D.get('edit_545_benches') == '5.1e45' and all(s_ in setts_w0 and not bool(whas[setts_w0[s_]['py'], setts_w0[s_]['px']]) for s_ in _p45b))
+_b45b = ((482, 1474, 960), (568, 1564, 950), (672, 1592, 920), (568, 1572, 1460), (674, 1602, 1440))
+check('5.1e45 the three benches and two wall ledges stand near their heights (%s m)' % ', '.join('%.0f' % float(E[y_, x_]) for x_, y_, _ in _b45b),
+      all(abs(float(E[y_, x_]) - h_) < 150 for x_, y_, h_ in _b45b))
 print('%d checks passed' % ok)
 
 

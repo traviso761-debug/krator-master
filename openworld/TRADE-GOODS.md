@@ -175,7 +175,7 @@ a neighbour of the same polity included), routes by the modelled flow between po
 - Routes: Dilihan to Ys 179 km, 0.15; Roketstad to Ys 316 km, 0.091; Roketstad to Trigon 186 km, 0.085; Dilihan to Trigon 160 km, 0.082
 
 **copper** (t; exporters: Xanadu Sultanate 36%, Realm of Dalab 20%, Vothic Kingdom 16%)
-- Producers: Erehwon (805,1516; Xanadu Sultanate) 259; Zey'danin (795,860; Vothic Kingdom) 225; Nulab (443,1359; Realm of Dalab) 175; Qiblai (922,1595; Xanadu Sultanate) 145; Ledge (437,1330; Realm of Dalab) 124
+- Producers: Erehwon (841,1507.9; Xanadu Sultanate) 259; Zey'danin (795,860; Vothic Kingdom) 225; Nulab (443,1359; Realm of Dalab) 175; Qiblai (922,1595; Xanadu Sultanate) 145; Ledge (437,1330; Realm of Dalab) 124
 - Customers: Voth (742,1018; Vothic Kingdom) 17; Ys (788,741; League of Amphitriton) 9.4; Iziz (963,985; Empire of Iziz) 7.7; Jimjam (745,546; Jimjam) 7.7; Fulcrum (409,621; Eternal State) 6.5
 - Routes: Zey'danin to Ys 238 km, 2.8; Ardent to Jimjam 171 km, 2.4; Dhelv to Ys 125 km, 2.0; Zey'danin to Jimjam 636 km, 1.4
 
@@ -195,7 +195,7 @@ a neighbour of the same polity included), routes by the modelled flow between po
 - Routes: Spirladunon to Voth 116 km, 0.2; Arcbeam to Erehwon 1,009 km, 0.046; Arcbeam to Voth 554 km, 0.044; Spirladunon to Torus 56 km, 0.041
 
 **rare earths** (t; exporters: Xanadu Sultanate 36%, Realm of Dalab 22%, Vothic Kingdom 10%)
-- Producers: Erehwon (805,1516; Xanadu Sultanate) 13; Nulab (443,1359; Realm of Dalab) 8.4; Qiblai (922,1595; Xanadu Sultanate) 7.0; Ledge (437,1330; Realm of Dalab) 6.0; Voth (742,1018; Vothic Kingdom) 5.9
+- Producers: Erehwon (841,1507.9; Xanadu Sultanate) 13; Nulab (443,1359; Realm of Dalab) 8.4; Qiblai (922,1595; Xanadu Sultanate) 7.0; Ledge (437,1330; Realm of Dalab) 6.0; Voth (742,1018; Vothic Kingdom) 5.9
 - Customers: Iziz (963,985; Empire of Iziz) 0.6; Pylon (869,1002; Empire of Iziz) 0.3; Arcbeam (1016,1058; Empire of Iziz) 0.3; Fridon (1027,931; Empire of Iziz) 0.24; Dalab (477,1108; Realm of Dalab) 0.2
 - Routes: Voth to Iziz 447 km, 0.091; Voth to Pylon 256 km, 0.066; Erehwon to Iziz 1,108 km, 0.054; Voth to Arcbeam 554 km, 0.034
 
@@ -203,7 +203,7 @@ a neighbour of the same polity included), routes by the modelled flow between po
 
 **gold** (kg; exporters: Vothic Kingdom 28%, Yuni Emirate 20%, Zeijani 8%)
 - Producers: Voth (742,1018; Vothic Kingdom) 170; Zey'danin (795,860; Vothic Kingdom) 163; Yuni (1263,1089; Yuni Emirate) 133; Verge (1268,949; Yuni Emirate) 131; Farport (294,588; Eternal State) 115
-- Customers: Erehwon (805,1516; Xanadu Sultanate) 136; Theodiga (908,1535; Xanadu Sultanate) 47; Qiblai (922,1595; Xanadu Sultanate) 47; Dalab (477,1108; Realm of Dalab) 32; Iziz (963,985; Empire of Iziz) 16
+- Customers: Erehwon (841,1507.9; Xanadu Sultanate) 136; Theodiga (908,1535; Xanadu Sultanate) 47; Qiblai (922,1595; Xanadu Sultanate) 47; Dalab (477,1108; Realm of Dalab) 32; Iziz (963,985; Empire of Iziz) 16
 - Routes: Tallwalls to Erehwon 585 km, 26; Voth to Erehwon 1,004 km, 19; Zey'danin to Erehwon 1,312 km, 12; Yuni to Erehwon 1,252 km, 11
 
 **silver** (kg; exporters: Vothic Kingdom 30%, Yuni Emirate 20%, Zeijani 9%)
@@ -220,14 +220,14 @@ a neighbour of the same polity included), routes by the modelled flow between po
 
 **oil and petrol** (t; exporters: Beast Riders 42%, Empire of Iziz 27%, Xanadu Sultanate 21%)
 - Producers: Mav's Refuge (1049,841; Beast Riders) 327; Iziz (963,985; Empire of Iziz) 254; Qiblai (922,1595; Xanadu Sultanate) 245; Pinnacle Rock (1007,686; Beast Riders) 160; Fridon (1027,931; Empire of Iziz) 145
-- Customers: Yuni (1263,1089; Yuni Emirate) 159; Verge (1268,949; Yuni Emirate) 78; Voth (742,1018; Vothic Kingdom) 74; Roketstad (632,716; Iron Republic) 64; Erehwon (805,1516; Xanadu Sultanate) 59
+- Customers: Yuni (1263,1089; Yuni Emirate) 159; Verge (1268,949; Yuni Emirate) 78; Voth (742,1018; Vothic Kingdom) 74; Roketstad (632,716; Iron Republic) 64; Erehwon (841,1507.9; Xanadu Sultanate) 59
 - Routes: Mav's Refuge to Yuni 655 km, 53; Iziz to Yuni 635 km, 34; Mav's Refuge to Verge 488 km, 31; Fridon to Yuni 568 km, 23
 
 ### Minerals
 
 **salt** (t; exporters: Vothic Kingdom 16%, Empire of Iziz 15%, Free Giants (Vrivolci) 13%)
 - Producers: Tallwalls (650,1268; Free Giants (Vrivolci)) 1,420; Dilihan (744,663; Dilihan Province) 958; Almua (718,883; Vothic Kingdom) 642; Ys (788,741; League of Amphitriton) 631; Kautoa (964,725; Kautoa) 598
-- Customers: Erehwon (805,1516; Xanadu Sultanate) 172; Ledge (437,1330; Realm of Dalab) 88; Theodiga (908,1535; Xanadu Sultanate) 83; Nulab (443,1359; Realm of Dalab) 77; Fulcrum (409,621; Eternal State) 71
+- Customers: Erehwon (841,1507.9; Xanadu Sultanate) 172; Ledge (437,1330; Realm of Dalab) 88; Theodiga (908,1535; Xanadu Sultanate) 83; Nulab (443,1359; Realm of Dalab) 77; Fulcrum (409,621; Eternal State) 71
 - Routes: Tallwalls to Erehwon 585 km, 58; Tallwalls to Theodiga 743 km, 23; Hook to Erehwon 1,186 km, 8.9; Almua to Erehwon 1,278 km, 8.6
 
 **saltpeter** (t; exporters: Free Giants (Vrivolci) 63%, Empire of Iziz 10%, Yuni Emirate 5%)
@@ -237,19 +237,19 @@ a neighbour of the same polity included), routes by the modelled flow between po
 
 **sulfur** (t; exporters: Kautoa 42%, Vothic Kingdom 40%, Unaligned settlements 6%)
 - Producers: Kautoa (964,725; Kautoa) 187; Almua (718,883; Vothic Kingdom) 160; Singing Gjar outpost (1572,1643; Unaligned settlements) 29; Hook (809,923; Empire of Iziz) 22; Zey'danin (795,860; Vothic Kingdom) 22
-- Customers: Voth (742,1018; Vothic Kingdom) 2.2; Iziz (963,985; Empire of Iziz) 1.5; Roketstad (632,716; Iron Republic) 0.77; Dalab (477,1108; Realm of Dalab) 0.73; Erehwon (805,1516; Xanadu Sultanate) 0.73
+- Customers: Voth (742,1018; Vothic Kingdom) 2.2; Iziz (963,985; Empire of Iziz) 1.5; Roketstad (632,716; Iron Republic) 0.77; Dalab (477,1108; Realm of Dalab) 0.73; Erehwon (841,1507.9; Xanadu Sultanate) 0.73
 - Routes: Almua to Cascade 312 km, 0.41; Almua to Roketstad 376 km, 0.39; Almua to Dalab 659 km, 0.37; Kautoa to Jimjam 566 km, 0.36
 
 **potash** (t; exporters: Dilihan Province 43%, Shell Province 31%, Xanadu Sultanate 19%)
 - Producers: Dilihan (744,663; Dilihan Province) 34; Qiblai (922,1595; Xanadu Sultanate) 29; Shell (902,659; Shell Province) 20; Serai (826,478; Jimjam) 14; Tallwalls (650,1268; Free Giants (Vrivolci)) 5.4
-- Customers: Fulcrum (409,621; Eternal State) 29; Jimjam (745,546; Jimjam) 29; Voth (742,1018; Vothic Kingdom) 26; Dalab (477,1108; Realm of Dalab) 9.6; Erehwon (805,1516; Xanadu Sultanate) 9.6
+- Customers: Fulcrum (409,621; Eternal State) 29; Jimjam (745,546; Jimjam) 29; Voth (742,1018; Vothic Kingdom) 26; Dalab (477,1108; Realm of Dalab) 9.6; Erehwon (841,1507.9; Xanadu Sultanate) 9.6
 - Routes: Dilihan to Fulcrum 675 km, 6.0; Dilihan to Voth 710 km, 4.0; Dilihan to Jimjam 234 km, 3.4; Shell to Fulcrum 989 km, 2.7
 
 ### Salvage
 
 **Ancient scrap metal** (t; exporters: Empire of Iziz 51%, Beast Riders 20%, Iron Republic 12%)
 - Producers: Iziz (963,985; Empire of Iziz) 568; Pylon (869,1002; Empire of Iziz) 390; Mav's Refuge (1049,841; Beast Riders) 346; Roketstad (632,716; Iron Republic) 268; Pinnacle Rock (1007,686; Beast Riders) 230
-- Customers: Erehwon (805,1516; Xanadu Sultanate) 128; Voth (742,1018; Vothic Kingdom) 85; Qiblai (922,1595; Xanadu Sultanate) 48; Dalab (477,1108; Realm of Dalab) 32; Jimjam (745,546; Jimjam) 32
+- Customers: Erehwon (841,1507.9; Xanadu Sultanate) 128; Voth (742,1018; Vothic Kingdom) 85; Qiblai (922,1595; Xanadu Sultanate) 48; Dalab (477,1108; Realm of Dalab) 32; Jimjam (745,546; Jimjam) 32
 - Routes: Iziz to Erehwon 1,108 km, 21; Pylon to Erehwon 1,036 km, 16; Mav's Refuge to Erehwon 1,435 km, 9.0; Iziz to Qiblai 1,223 km, 8.1
 
 ### Bulk
@@ -262,19 +262,19 @@ a neighbour of the same polity included), routes by the modelled flow between po
 ### Staples (short range)
 
 **food staples (grain, fish)** (t; exporters: Vothic Kingdom 21%, Empire of Iziz 14%, Xanadu Sultanate 10%)
-- Producers: Voth (742,1018; Vothic Kingdom) 41,000; Erehwon (805,1516; Xanadu Sultanate) 19,000; Ys (788,741; League of Amphitriton) 19,000; Iziz (963,985; Empire of Iziz) 17,700; Jimjam (745,546; Jimjam) 17,600
+- Producers: Voth (742,1018; Vothic Kingdom) 41,000; Erehwon (841,1507.9; Xanadu Sultanate) 19,000; Ys (788,741; League of Amphitriton) 19,000; Iziz (963,985; Empire of Iziz) 17,700; Jimjam (745,546; Jimjam) 17,600
 - Customers: Locus (1267,1043; Yuni Emirate) 252; Loj Twenny (457,1269; Tungang Union) 125; Singing Gjar outpost (1572,1643; Unaligned settlements) 38
 - Routes: Nulab to Loj Twenny 182 km, 54; Shelf to Loj Twenny 216 km, 38; Ledge to Loj Twenny 128 km, 33
 
 ### Crops
 
 **cacao** (t; exporters: Vothic Kingdom 29%, Eternal State 16%, Xanadu Sultanate 14%)
-- Producers: Voth (742,1018; Vothic Kingdom) 683; Jimjam (745,546; Jimjam) 506; Dalab (477,1108; Realm of Dalab) 505; Fulcrum (409,621; Eternal State) 466; Erehwon (805,1516; Xanadu Sultanate) 369
+- Producers: Voth (742,1018; Vothic Kingdom) 683; Jimjam (745,546; Jimjam) 506; Dalab (477,1108; Realm of Dalab) 505; Fulcrum (409,621; Eternal State) 466; Erehwon (841,1507.9; Xanadu Sultanate) 369
 - Customers: Iziz (963,985; Empire of Iziz) 9.6; Ys (788,741; League of Amphitriton) 9.6; Hexahedron (817,670; Screamer Country) 4.8; Roketstad (632,716; Iron Republic) 4.8; Shell (902,659; Shell Province) 4.8
 - Routes: Jimjam to Ardent 171 km, 2.0; Jimjam to Ys 399 km, 1.7; Voth to Ys 562 km, 1.5; Jimjam to Hexahedron 287 km, 1.4
 
 **coffee** (t; exporters: Vothic Kingdom 23%, Eternal State 14%, Xanadu Sultanate 14%)
-- Producers: Voth (742,1018; Vothic Kingdom) 816; Jimjam (745,546; Jimjam) 608; Dalab (477,1108; Realm of Dalab) 605; Erehwon (805,1516; Xanadu Sultanate) 569; Fulcrum (409,621; Eternal State) 557
+- Producers: Voth (742,1018; Vothic Kingdom) 816; Jimjam (745,546; Jimjam) 608; Dalab (477,1108; Realm of Dalab) 605; Erehwon (841,1507.9; Xanadu Sultanate) 569; Fulcrum (409,621; Eternal State) 557
 - Customers: Iziz (963,985; Empire of Iziz) 13; Ys (788,741; League of Amphitriton) 13; Hexahedron (817,670; Screamer Country) 6.4; Shell (902,659; Shell Province) 6.4; Mav's Refuge (1049,841; Beast Riders) 5.1
 - Routes: Jimjam to Ys 399 km, 2.0; Voth to Ys 562 km, 1.7; Jimjam to Hexahedron 287 km, 1.6; Jimjam to Shell 387 km, 1.4
 
@@ -284,12 +284,12 @@ a neighbour of the same polity included), routes by the modelled flow between po
 - Routes: Spirladunon to Voth 116 km, 17; Ardent to Jimjam 171 km, 4.4; Roketstad to Ys 316 km, 4.1; Cascade to Voth 496 km, 3.5
 
 **tropical spice (clove, citron)** (t; exporters: Vothic Kingdom 23%, Xanadu Sultanate 15%, Eternal State 14%)
-- Producers: Voth (742,1018; Vothic Kingdom) 365; Fulcrum (409,621; Eternal State) 274; Jimjam (745,546; Jimjam) 271; Dalab (477,1108; Realm of Dalab) 270; Erehwon (805,1516; Xanadu Sultanate) 255
+- Producers: Voth (742,1018; Vothic Kingdom) 365; Fulcrum (409,621; Eternal State) 274; Jimjam (745,546; Jimjam) 271; Dalab (477,1108; Realm of Dalab) 270; Erehwon (841,1507.9; Xanadu Sultanate) 255
 - Customers: Iziz (963,985; Empire of Iziz) 4.8; Ys (788,741; League of Amphitriton) 4.8; Hexahedron (817,670; Screamer Country) 2.4; Roketstad (632,716; Iron Republic) 2.4; Shell (902,659; Shell Province) 2.4
 - Routes: Dilihan to Ys 179 km, 0.75; Jimjam to Ys 399 km, 0.69; Voth to Ys 562 km, 0.58; Jimjam to Hexahedron 287 km, 0.54
 
 **highland spice (saffron, umbel, juniper)** (t; exporters: Realm of Dalab 43%, Empire of Iziz 21%, Xanadu Sultanate 18%)
-- Producers: Shelf (461,1161; Realm of Dalab) 5.5; Arcbeam (1016,1058; Empire of Iziz) 2.9; Erehwon (805,1516; Xanadu Sultanate) 1.6; Ardent (830,553; Free Clans) 1.4; Strongbow (1001,1596; Xanadu Sultanate) 0.58
+- Producers: Shelf (461,1161; Realm of Dalab) 5.5; Arcbeam (1016,1058; Empire of Iziz) 2.9; Erehwon (841,1507.9; Xanadu Sultanate) 1.6; Ardent (830,553; Free Clans) 1.4; Strongbow (1001,1596; Xanadu Sultanate) 0.58
 - Customers: Voth (742,1018; Vothic Kingdom) 0.51; Dalab (477,1108; Realm of Dalab) 0.19; Fulcrum (409,621; Eternal State) 0.19; Iziz (963,985; Empire of Iziz) 0.19; Ys (788,741; League of Amphitriton) 0.19
 - Routes: Shelf to Voth 631 km, 0.26; Arcbeam to Voth 554 km, 0.15; Ardent to Jimjam 171 km, 0.099; Ardent to Ys 385 km, 0.069
 
@@ -304,22 +304,22 @@ a neighbour of the same polity included), routes by the modelled flow between po
 - Routes: Spirladunon to Voth 116 km, 1.3; Roketstad to Ys 316 km, 0.32; Cascade to Voth 496 km, 0.27; Roketstad to Voth 643 km, 0.22
 
 **cotton and ramie** (t; exporters: Vothic Kingdom 22%, Xanadu Sultanate 16%, Eternal State 15%)
-- Producers: Voth (742,1018; Vothic Kingdom) 292; Fulcrum (409,621; Eternal State) 247; Jimjam (745,546; Jimjam) 244; Dalab (477,1108; Realm of Dalab) 242; Erehwon (805,1516; Xanadu Sultanate) 228
+- Producers: Voth (742,1018; Vothic Kingdom) 292; Fulcrum (409,621; Eternal State) 247; Jimjam (745,546; Jimjam) 244; Dalab (477,1108; Realm of Dalab) 242; Erehwon (841,1507.9; Xanadu Sultanate) 228
 - Customers: Iziz (963,985; Empire of Iziz) 32; Ys (788,741; League of Amphitriton) 32; Hexahedron (817,670; Screamer Country) 16; Roketstad (632,716; Iron Republic) 16; Shell (902,659; Shell Province) 16
 - Routes: Dilihan to Ys 179 km, 5.2; Jimjam to Ys 399 km, 4.8; Jimjam to Hexahedron 287 km, 3.7; Voth to Ys 562 km, 3.6
 
 **tobacco** (t; exporters: Vothic Kingdom 22%, Xanadu Sultanate 16%, Eternal State 14%)
-- Producers: Voth (742,1018; Vothic Kingdom) 1,120; Fulcrum (409,621; Eternal State) 862; Jimjam (745,546; Jimjam) 853; Dalab (477,1108; Realm of Dalab) 848; Erehwon (805,1516; Xanadu Sultanate) 803
+- Producers: Voth (742,1018; Vothic Kingdom) 1,120; Fulcrum (409,621; Eternal State) 862; Jimjam (745,546; Jimjam) 853; Dalab (477,1108; Realm of Dalab) 848; Erehwon (841,1507.9; Xanadu Sultanate) 803
 - Customers: Iziz (963,985; Empire of Iziz) 9.6; Ys (788,741; League of Amphitriton) 9.6; Hexahedron (817,670; Screamer Country) 4.8; Roketstad (632,716; Iron Republic) 4.8; Shell (902,659; Shell Province) 4.8
 - Routes: Dilihan to Ys 179 km, 1.5; Jimjam to Ys 399 km, 1.4; Voth to Ys 562 km, 1.2; Jimjam to Hexahedron 287 km, 1.1
 
 **tropical dyes (indigo, annatto, mangrove red)** (t; exporters: Vothic Kingdom 25%, Xanadu Sultanate 15%, Eternal State 15%)
-- Producers: Voth (742,1018; Vothic Kingdom) 293; Fulcrum (409,621; Eternal State) 204; Jimjam (745,546; Jimjam) 204; Dalab (477,1108; Realm of Dalab) 203; Erehwon (805,1516; Xanadu Sultanate) 169
+- Producers: Voth (742,1018; Vothic Kingdom) 293; Fulcrum (409,621; Eternal State) 204; Jimjam (745,546; Jimjam) 204; Dalab (477,1108; Realm of Dalab) 203; Erehwon (841,1507.9; Xanadu Sultanate) 169
 - Customers: Iziz (963,985; Empire of Iziz) 2.6; Ys (788,741; League of Amphitriton) 2.6; Hexahedron (817,670; Screamer Country) 1.3; Roketstad (632,716; Iron Republic) 1.3; Shell (902,659; Shell Province) 1.3
 - Routes: Dilihan to Ys 179 km, 0.42; Jimjam to Ys 399 km, 0.38; Voth to Ys 562 km, 0.34; Jimjam to Hexahedron 287 km, 0.3
 
 **temperate dyes (woad, broom, lichens, barks)** (t; exporters: Xanadu Sultanate 16%, Vothic Kingdom 15%, Realm of Dalab 14%)
-- Producers: Voth (742,1018; Vothic Kingdom) 241; Fulcrum (409,621; Eternal State) 204; Dalab (477,1108; Realm of Dalab) 185; Jimjam (745,546; Jimjam) 170; Erehwon (805,1516; Xanadu Sultanate) 169
+- Producers: Voth (742,1018; Vothic Kingdom) 241; Fulcrum (409,621; Eternal State) 204; Dalab (477,1108; Realm of Dalab) 185; Jimjam (745,546; Jimjam) 170; Erehwon (841,1507.9; Xanadu Sultanate) 169
 - Customers: Iziz (963,985; Empire of Iziz) 2.6; Ys (788,741; League of Amphitriton) 2.6; Hexahedron (817,670; Screamer Country) 1.3; Shell (902,659; Shell Province) 1.3; Mav's Refuge (1049,841; Beast Riders) 1.0
 - Routes: Dilihan to Ys 179 km, 0.41; Jimjam to Ys 399 km, 0.31; Voth to Ys 562 km, 0.28; Dilihan to Hexahedron 147 km, 0.26
 
@@ -344,14 +344,14 @@ a neighbour of the same polity included), routes by the modelled flow between po
 
 **pearls and nacre** (kg; exporters: League of Amphitriton 80%, Kautoa 20%)
 - Producers: Ys (788,741; League of Amphitriton) 700; Kautoa (964,725; Kautoa) 201; Hook (809,923; Empire of Iziz) 166; Tethis (733,775; League of Amphitriton) 82; Pontus (702,839; League of Amphitriton) 60
-- Customers: Erehwon (805,1516; Xanadu Sultanate) 320; Fulcrum (409,621; Eternal State) 192; Voth (742,1018; Vothic Kingdom) 158; Iziz (963,985; Empire of Iziz) 128; Qiblai (922,1595; Xanadu Sultanate) 120
+- Customers: Erehwon (841,1507.9; Xanadu Sultanate) 320; Fulcrum (409,621; Eternal State) 192; Voth (742,1018; Vothic Kingdom) 158; Iziz (963,985; Empire of Iziz) 128; Qiblai (922,1595; Xanadu Sultanate) 120
 - Routes: Ys to Erehwon 1,550 km, 128; Ys to Fulcrum 795 km, 83; Ys to Voth 562 km, 64; Ys to Qiblai 1,729 km, 48
 
 ### Cultural specialties
 
 **almanacs** (units; exporters: Jimjam 100%)
 - Producers: Jimjam (745,546; Jimjam) 394; Serai (826,478; Jimjam) 3.0
-- Customers: Voth (742,1018; Vothic Kingdom) 17; Dalab (477,1108; Realm of Dalab) 6.4; Erehwon (805,1516; Xanadu Sultanate) 6.4; Fulcrum (409,621; Eternal State) 6.4; Iziz (963,985; Empire of Iziz) 6.4
+- Customers: Voth (742,1018; Vothic Kingdom) 17; Dalab (477,1108; Realm of Dalab) 6.4; Erehwon (841,1507.9; Xanadu Sultanate) 6.4; Fulcrum (409,621; Eternal State) 6.4; Iziz (963,985; Empire of Iziz) 6.4
 - Routes: Jimjam to Voth 944 km, 17; Jimjam to Ys 399 km, 6.4; Jimjam to Fulcrum 689 km, 6.4; Jimjam to Dalab 1,245 km, 6.4
 
 **Jimjam brick and masons** (units; exporters: Jimjam 100%)
@@ -360,18 +360,18 @@ a neighbour of the same polity included), routes by the modelled flow between po
 - Routes: Jimjam to Dilihan 234 km, 26; Jimjam to Ys 399 km, 16; Jimjam to Ardent 171 km, 13; Jimjam to Roketstad 408 km, 8.0
 
 **Xanadu goldwork and prayer wheels** (units; exporters: Xanadu Sultanate 100%)
-- Producers: Erehwon (805,1516; Xanadu Sultanate) 597; Qiblai (922,1595; Xanadu Sultanate) 239; Theodiga (908,1535; Xanadu Sultanate) 99; Strongbow (1001,1596; Xanadu Sultanate) 35
+- Producers: Erehwon (841,1507.9; Xanadu Sultanate) 597; Qiblai (922,1595; Xanadu Sultanate) 239; Theodiga (908,1535; Xanadu Sultanate) 99; Strongbow (1001,1596; Xanadu Sultanate) 35
 - Customers: Voth (742,1018; Vothic Kingdom) 8.5; Fulcrum (409,621; Eternal State) 6.4; Dalab (477,1108; Realm of Dalab) 3.2; Iziz (963,985; Empire of Iziz) 3.2; Jimjam (745,546; Jimjam) 3.2
 - Routes: Erehwon to Voth 1,004 km, 5.7; Erehwon to Fulcrum 1,957 km, 4.2; Erehwon to Dalab 1,047 km, 2.2; Erehwon to Ys 1,550 km, 2.1
 
 **rockets and firearms** (units; exporters: Iron Republic 100%)
 - Producers: Roketstad (632,716; Iron Republic) 300; Cascade (568,841; Iron Republic) 100; Glaive (599,734; Iron Republic) 1.5; Lipp (691,619; Iron Republic) 1.5
-- Customers: Voth (742,1018; Vothic Kingdom) 6.8; Erehwon (805,1516; Xanadu Sultanate) 2.6; Fulcrum (409,621; Eternal State) 2.6; Iziz (963,985; Empire of Iziz) 2.6; Dalab (477,1108; Realm of Dalab) 1.9
+- Customers: Voth (742,1018; Vothic Kingdom) 6.8; Erehwon (841,1507.9; Xanadu Sultanate) 2.6; Fulcrum (409,621; Eternal State) 2.6; Iziz (963,985; Empire of Iziz) 2.6; Dalab (477,1108; Realm of Dalab) 1.9
 - Routes: Roketstad to Voth 643 km, 4.6; Cascade to Voth 496 km, 2.2; Roketstad to Fulcrum 485 km, 2.0; Roketstad to Iziz 853 km, 1.9
 
 **telescopes and lenses** (units; exporters: Iron Republic 100%)
 - Producers: Roketstad (632,716; Iron Republic) 200; Cascade (568,841; Iron Republic) 100
-- Customers: Jimjam (745,546; Jimjam) 0.96; Voth (742,1018; Vothic Kingdom) 0.85; Dalab (477,1108; Realm of Dalab) 0.32; Erehwon (805,1516; Xanadu Sultanate) 0.32; Fulcrum (409,621; Eternal State) 0.32
+- Customers: Jimjam (745,546; Jimjam) 0.96; Voth (742,1018; Vothic Kingdom) 0.85; Dalab (477,1108; Realm of Dalab) 0.32; Erehwon (841,1507.9; Xanadu Sultanate) 0.32; Fulcrum (409,621; Eternal State) 0.32
 - Routes: Roketstad to Jimjam 408 km, 0.77; Roketstad to Voth 643 km, 0.5; Cascade to Voth 496 km, 0.36; Roketstad to Ys 316 km, 0.25
 
 **books and copied records** (units; exporters: Order of Historians 100%)
@@ -381,47 +381,47 @@ a neighbour of the same polity included), routes by the modelled flow between po
 
 **electrics and generators** (units; exporters: Yuni Emirate 100%)
 - Producers: Yuni (1263,1089; Yuni Emirate) 300; Verge (1268,949; Yuni Emirate) 80; Locus (1267,1043; Yuni Emirate) 53
-- Customers: Voth (742,1018; Vothic Kingdom) 5.1; Erehwon (805,1516; Xanadu Sultanate) 2.9; Iziz (963,985; Empire of Iziz) 2.9; Dalab (477,1108; Realm of Dalab) 1.9; Roketstad (632,716; Iron Republic) 1.4
+- Customers: Voth (742,1018; Vothic Kingdom) 5.1; Erehwon (841,1507.9; Xanadu Sultanate) 2.9; Iziz (963,985; Empire of Iziz) 2.9; Dalab (477,1108; Realm of Dalab) 1.9; Roketstad (632,716; Iron Republic) 1.4
 - Routes: Yuni to Voth 1,052 km, 3.6; Yuni to Erehwon 1,252 km, 2.1; Yuni to Iziz 635 km, 2.0; Yuni to Dalab 1,572 km, 1.3
 
 **mech parts and arms** (units; exporters: Empire of Iziz 100%)
 - Producers: Iziz (963,985; Empire of Iziz) 600; Pylon (869,1002; Empire of Iziz) 200; Fridon (1027,931; Empire of Iziz) 80; Hook (809,923; Empire of Iziz) 80; Talia (1073,939; Empire of Iziz) 80
-- Customers: Erehwon (805,1516; Xanadu Sultanate) 6.4; Voth (742,1018; Vothic Kingdom) 3.4; Qiblai (922,1595; Xanadu Sultanate) 2.4; Theodiga (908,1535; Xanadu Sultanate) 2.0; Shell (902,659; Shell Province) 1.9
+- Customers: Erehwon (841,1507.9; Xanadu Sultanate) 6.4; Voth (742,1018; Vothic Kingdom) 3.4; Qiblai (922,1595; Xanadu Sultanate) 2.4; Theodiga (908,1535; Xanadu Sultanate) 2.0; Shell (902,659; Shell Province) 1.9
 - Routes: Iziz to Erehwon 1,108 km, 3.7; Iziz to Voth 447 km, 1.6; Iziz to Qiblai 1,223 km, 1.4; Pylon to Erehwon 1,036 km, 1.4
 
 **gene-craft and healing** (units; exporters: Realm of Dalab 100%)
 - Producers: Dalab (477,1108; Realm of Dalab) 600; Nulab (443,1359; Realm of Dalab) 80; Ledge (437,1330; Realm of Dalab) 50; Shelf (461,1161; Realm of Dalab) 50
-- Customers: Voth (742,1018; Vothic Kingdom) 1.7; Erehwon (805,1516; Xanadu Sultanate) 1.3; Fulcrum (409,621; Eternal State) 0.96; Iziz (963,985; Empire of Iziz) 0.64; Jimjam (745,546; Jimjam) 0.64
+- Customers: Voth (742,1018; Vothic Kingdom) 1.7; Erehwon (841,1507.9; Xanadu Sultanate) 1.3; Fulcrum (409,621; Eternal State) 0.96; Iziz (963,985; Empire of Iziz) 0.64; Jimjam (745,546; Jimjam) 0.64
 - Routes: Dalab to Voth 560 km, 1.4; Dalab to Erehwon 1,047 km, 0.91; Dalab to Fulcrum 983 km, 0.8; Dalab to Roketstad 843 km, 0.54
 
 **recycled scrap goods** (units; exporters: Nomad Country 55%, Yuni Emirate 45%)
 - Producers: Tabist town (to be named) (1285,655; Nomad Country) 75; Verge (1268,949; Yuni Emirate) 39; Locus (1267,1043; Yuni Emirate) 26; Reed (1280,678; Nomad Country) 3.0
-- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Hexahedron (817,670; Screamer Country) 4.8; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (805,1516; Xanadu Sultanate) 3.2; Fulcrum (409,621; Eternal State) 3.2
+- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Hexahedron (817,670; Screamer Country) 4.8; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (841,1507.9; Xanadu Sultanate) 3.2; Fulcrum (409,621; Eternal State) 3.2
 - Routes: Tabist town (to be named) to Voth 1,306 km, 3.9; Tabist town (to be named) to Hexahedron 936 km, 2.8; Verge to Voth 1,061 km, 2.7; Tabist town (to be named) to Jimjam 1,102 km, 1.9
 
 **relics** (units; exporters: Eternal State 100%)
 - Producers: Fulcrum (409,621; Eternal State) 600; Lux (495,645; Eternal State) 80
-- Customers: Dalab (477,1108; Realm of Dalab) 0.96; Voth (742,1018; Vothic Kingdom) 0.85; Iziz (963,985; Empire of Iziz) 0.64; Erehwon (805,1516; Xanadu Sultanate) 0.32; Jimjam (745,546; Jimjam) 0.32
+- Customers: Dalab (477,1108; Realm of Dalab) 0.96; Voth (742,1018; Vothic Kingdom) 0.85; Iziz (963,985; Empire of Iziz) 0.64; Erehwon (841,1507.9; Xanadu Sultanate) 0.32; Jimjam (745,546; Jimjam) 0.32
 - Routes: Fulcrum to Dalab 983 km, 0.84; Fulcrum to Voth 1,036 km, 0.73; Fulcrum to Iziz 1,326 km, 0.55; Fulcrum to Erehwon 1,957 km, 0.28
 
 **porcelain, tile and paper** (units; exporters: Eternal State 100%)
 - Producers: Fulcrum (409,621; Eternal State) 400; Lux (495,645; Eternal State) 160; Farport (294,588; Eternal State) 80
-- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (805,1516; Xanadu Sultanate) 3.2; Iziz (963,985; Empire of Iziz) 3.2; Jimjam (745,546; Jimjam) 3.2
+- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (841,1507.9; Xanadu Sultanate) 3.2; Iziz (963,985; Empire of Iziz) 3.2; Jimjam (745,546; Jimjam) 3.2
 - Routes: Fulcrum to Voth 1,036 km, 5.2; Lux to Voth 895 km, 2.6; Fulcrum to Dalab 983 km, 2.0; Fulcrum to Erehwon 1,957 km, 2.0
 
 **Spice Isles spice (re-export)** (units; exporters: Vothic Kingdom 100%)
 - Producers: Zey'danin (795,860; Vothic Kingdom) 160; Temora (762,883; Vothic Kingdom) 6.0
-- Customers: Dalab (477,1108; Realm of Dalab) 16; Erehwon (805,1516; Xanadu Sultanate) 16; Fulcrum (409,621; Eternal State) 16; Iziz (963,985; Empire of Iziz) 16; Jimjam (745,546; Jimjam) 16
+- Customers: Dalab (477,1108; Realm of Dalab) 16; Erehwon (841,1507.9; Xanadu Sultanate) 16; Fulcrum (409,621; Eternal State) 16; Iziz (963,985; Empire of Iziz) 16; Jimjam (745,546; Jimjam) 16
 - Routes: Zey'danin to Ys 238 km, 10; Zey'danin to Iziz 419 km, 10; Zey'danin to Jimjam 636 km, 10; Zey'danin to Fulcrum 908 km, 10
 
 **fungal distillates** (units; exporters: Zeijani 100%)
 - Producers: Dhelv (840,776; Zeijani) 100; Šurpu-Dhelv (806,818; Zeijani) 5.0; Qarnu-Tūbu (834,882; Zeijani) 5.0; Nūru-Šaplu (876,802; Zeijani) 5.0
-- Customers: Voth (742,1018; Vothic Kingdom) 2.6; Dalab (477,1108; Realm of Dalab) 0.96; Erehwon (805,1516; Xanadu Sultanate) 0.96; Fulcrum (409,621; Eternal State) 0.96; Iziz (963,985; Empire of Iziz) 0.96
+- Customers: Voth (742,1018; Vothic Kingdom) 2.6; Dalab (477,1108; Realm of Dalab) 0.96; Erehwon (841,1507.9; Xanadu Sultanate) 0.96; Fulcrum (409,621; Eternal State) 0.96; Iziz (963,985; Empire of Iziz) 0.96
 - Routes: Dhelv to Voth 522 km, 2.1; Dhelv to Ys 125 km, 0.89; Dhelv to Jimjam 498 km, 0.86; Dhelv to Fulcrum 916 km, 0.84
 
 **checked wool cloth** (units; exporters: Talovolci Chiefs 100%)
 - Producers: Spirladunon (800,1017; Talovolci Chiefs) 160
-- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (805,1516; Xanadu Sultanate) 3.2; Fulcrum (409,621; Eternal State) 3.2; Iziz (963,985; Empire of Iziz) 3.2
+- Customers: Voth (742,1018; Vothic Kingdom) 8.5; Dalab (477,1108; Realm of Dalab) 3.2; Erehwon (841,1507.9; Xanadu Sultanate) 3.2; Fulcrum (409,621; Eternal State) 3.2; Iziz (963,985; Empire of Iziz) 3.2
 - Routes: Spirladunon to Voth 116 km, 8.5; Spirladunon to Iziz 332 km, 3.2; Spirladunon to Fulcrum 1,113 km, 3.2; Spirladunon to Dalab 671 km, 3.2
 
 ## 5. Polities without a unique export, and the fixes

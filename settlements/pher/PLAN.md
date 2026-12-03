@@ -27,13 +27,13 @@ What is already settled:
 - **The town is the sim's** (`core/region/data/xan-tune.js` at 6b7feead1; `core/simulation/PROPOSAL-XANADU.md` sections 2,
   2a and 7). `xan.pher`, "Phēr (the north shore's fair)", px 843,1491, 6,000 people.
   - It is the seat of province P7, **Nōrth-Shor** (the North Shore).
-  - It is the northern of the lake's two hubs: Erehwon (now 841,1517) in the south, Phēr in the north.
+  - It is the northern of the lake's two hubs: Erehwon (now 841,1507.9) in the south, Phēr in the north.
 - **The lake is Atitlán's pattern** (the owner, 2026-11-16: *"There should be many villages and hamlets along the lakes;
   Lake Atitlán is the inspiration. There will be constant boat traffic."*).
   - About twenty lake towns, about two hundred hamlets and some five hundred boats.
   - A seven-day market week: Erehwon's great market and Phēr's fair take two days each.
 - **The long isle** (the owner, 2026-11-16: *"add one large oblong island in the middle of the lake"*): Grēṭ-Āil, 24 × 8 px
-  and 300 m high, at 845,1504, the head monastery of the Order of the Azure Dream. It lies between the two hubs.
+  and 300 m high, at 845,1500, the head monastery of the Order of the Azure Dream. It lies between the two hubs.
 - **Thalaba moved** to the mouth of Godshearth, 840,1463 (the owner, 2026-11-16). The road to it goes up the Qol Siṭrīm's
   valley (the owner, 2026-11-16): about 105 km from the new shore, about 4 days (section 3; the tune still has 68 km).
   - Grain, salt and tea go up that road.
@@ -87,7 +87,7 @@ at the water and Sololá on the rim above it, about 550 m higher and 5 km apart,
 | Qōqō (cocoa) | 838,1489 | 11 km W | the north-west round's first call |
 | Māuṭh (mouth) | 852,1494 | 19 km E | the north-east round's first call |
 | Nēṭ (net) | 833,1488 | 21 km W | |
-| Grēṭ-Āil (the long isle) | 845,1504 | 26 km S | the Azure Dream's head monastery; pilgrims take ship at Phēr |
+| Grēṭ-Āil (the long isle) | 845,1500 | 18 km S | the Azure Dream's head monastery; pilgrims take ship at Phēr |
 | Wesṭ-Āil (the fishermen's isle) | 831,1499 | 29 km SW | |
 | Ōlḍ-Thalaba | 860,1496 | 35 km E | |
 | Malbari (mulberry) | 825,1488 | 37 km W | silk; one of the market week's days; the Qol Siṭrīm's mouth |
@@ -435,7 +435,7 @@ That is `edit_517_vale_ring.py` v2 (section 6, P8 the lake).
   west of its seat; if the bulk district's position matters (its tithe road's length is measured from it), it should move
   toward 843,1484.
 - **Erewhon's region is stale too.** `openworld/xanadu-oidong-highrift`'s cut square for Erehwon is still px 790-820 by
-  1501-1531, round the old pin 805,1516; Erehwon is now at 841,1517.
+  1501-1531, round the old pin 805,1516; Erehwon is now at 841,1507.9.
 - **The wadi's name** (no longer near Phēr): `rivers.json` names `r492` *Bhon Ḍrāi*; `tools/scale-model/river-names-5.1.md`
   line 662 still names it *Gūlī al-Ward*.
 - **The cross-lake run is fixed** in the re-fitted tune: it is now measured from the two towns (the first version of this

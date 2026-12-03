@@ -1,0 +1,42 @@
+{
+ "edit": "5.1 edit 46: Mount Abora, the long isle's island cone (the owner, 2026-12-03, D11a \"Do A\")",
+ "date": "2026-12-03",
+ "key": "5.1e46",
+ "centre_px": [
+  840.25,
+  1498.4
+ ],
+ "rise_m": 3000.0,
+ "base_radius_m": 8500.0,
+ "summit_cell": [
+  840,
+  1498
+ ],
+ "summit_m": 2480,
+ "raised_cells": 43,
+ "lake_cells_made_land": 23,
+ "isle_before_cells": 88,
+ "isle_after_cells": 111,
+ "isle_after_bbox_px": [
+  834,
+  856,
+  1495,
+  1503
+ ],
+ "rivers_kept_downhill": [],
+ "reclimate": {
+  "cells": 58,
+  "class_changed": 35,
+  "rain_mean_before_mm": 1604.0,
+  "rain_mean_after_mm": 1667.0,
+  "classes_now": {
+   "Af": 3,
+   "Am": 8,
+   "Cfa": 30,
+   "Cfb": 3,
+   "XA": 14
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

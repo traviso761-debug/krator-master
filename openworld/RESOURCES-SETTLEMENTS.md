@@ -213,7 +213,7 @@ Farm: farm-eq km² / km² over .5. Crops: three staples, then three high-value (
 | Dilihan | city 30 | 744,663 | Dilihan Province | Am 30° 1521mm 1.79atm | iron* 144, gold 20, tin* 25 | 585 / 552 | Ashmillet, Bambara groundnut, Sandpan fonio / Tamarisk manna, Ghost-gum leaf, Purple fan leaves | 1333 | 82 | 255 | 53 |
 | *Dorado* | ruin 10 | 483,964 | - | WH 25° 1819mm 1.60atm | coal 2 | 10 / 8 | Ashroot, Bamboo rice, Banana / Cacao, Clove, Coffee | 122 | 168 | 3 | 74 |
 | Drum | arcology 20 | 673,932 | Vothic Kingdom | Af 28° 2117mm 1.77atm | coal 44 | 823 / 848 | Ashmillet, Bambara groundnut, Sandpan fonio / Tamarisk manna, Flametip tanbark, Ironbark bark | 1028 | 190 | 44 | 167 |
-| Erehwon | city 30 | 805,1516 | Xanadu Sultanate | Aw 27° 956mm 1.70atm | copper 46, rare-earth* 35, saltpeter 1 | 852 / 896 | Ashroot, Sweet potato, Rice / Sunboll cotton, Coffee, Ghost-gum leaf | 668 | 1212 | 0 | 95 |
+| Erehwon | city 30 | 841,1507.9 | Xanadu Sultanate | Aw 27° 956mm 1.70atm | copper 46, rare-earth* 35, saltpeter 1 | 852 / 896 | Ashroot, Sweet potato, Rice / Sunboll cotton, Coffee, Ghost-gum leaf | 668 | 1212 | 0 | 95 |
 | Farport | city 30 | 294,588 | Eternal State | Am 27° 1835mm 1.56atm | iron* 129, tin* 66, gold 34 | 485 / 508 | Ashroot, Rice, Shore wild-rice / Coffee, Sunboll cotton, Cacao | 1824 | 1104 | 77 | 296 |
 | *Flooded Tower* | ruined arcology 10 | 1028,840 | - | XA 32° 3105mm 1.93atm | coal 0 | 19 / 28 | Bamboo rice, Ashmillet, Bambara groundnut / Tamarisk manna | 24 | 288 | 0 | 85 |
 | *Footfall* | ruin 10 | 560,767 | Iron Republic | Csb 10° 878mm 1.11atm | none | 171 / 148 | Giant lotus root, Shore wild-rice, Frostoat / Lotus silk, Mist tea, Paper-maple syrup | 187 | 111 | 12 | 133 |

@@ -2089,7 +2089,6 @@
     "gold",
     "tin",
     "silver",
-    "rare-earth",
     "coal",
     "sulfur",
     "saltpeter",
@@ -9985,11 +9984,12 @@
    }
   },
   "Xanadu Sultanate": {
-   "area_km2": 137984,
-   "cells": 8624,
+   "area_km2": 138864,
+   "cells": 8679,
    "settlements": [
     "Erehwon",
     "Gihon",
+    "Grēṭ-Āil",
     "Kirstabal",
     "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
     "Phēr",
@@ -10009,51 +10009,52 @@
     "The Rift post (R3)",
     "The cloud hermitages (Misṭ-Gārḍan)",
     "The dry garden's grange (Misṭ-Gārḍan)",
+    "The west watch fort",
     "Theodiga",
     "Ōlḍ-Thalaba"
    ],
    "nodes": {
     "iron": {
-     "low": 2035,
-     "medium": 2161,
-     "high": 828,
-     "n": 5024,
-     "yield": 4834.5
+     "low": 2048,
+     "medium": 2170,
+     "high": 830,
+     "n": 5048,
+     "yield": 4854
     },
     "copper": {
-     "low": 1493,
-     "medium": 1617,
-     "high": 587,
-     "n": 3697,
-     "yield": 3537.5
+     "low": 1500,
+     "medium": 1621,
+     "high": 591,
+     "n": 3712,
+     "yield": 3553
     },
     "gold": {
-     "low": 821,
-     "medium": 837,
-     "high": 307,
-     "n": 1965,
-     "yield": 1861.5
+     "low": 824,
+     "medium": 842,
+     "high": 311,
+     "n": 1977,
+     "yield": 1876
     },
     "tin": {
-     "low": 847,
-     "medium": 790,
-     "high": 318,
-     "n": 1955,
-     "yield": 1849.5
+     "low": 851,
+     "medium": 795,
+     "high": 319,
+     "n": 1965,
+     "yield": 1858.5
     },
     "silver": {
-     "low": 775,
-     "medium": 746,
-     "high": 279,
-     "n": 1800,
-     "yield": 1691.5
+     "low": 779,
+     "medium": 751,
+     "high": 281,
+     "n": 1811,
+     "yield": 1702.5
     },
     "rare-earth": {
-     "low": 776,
-     "medium": 1296,
-     "high": 473,
-     "n": 2545,
-     "yield": 2630
+     "low": 785,
+     "medium": 1311,
+     "high": 477,
+     "n": 2573,
+     "yield": 2657.5
     },
     "coal": {
      "low": 3,
@@ -10077,11 +10078,11 @@
      "yield": 1092
     },
     "oil": {
-     "low": 394,
+     "low": 398,
      "medium": 386,
      "high": 132,
-     "n": 912,
-     "yield": 847
+     "n": 916,
+     "yield": 849
     },
     "gypsum": {
      "low": 2,
@@ -10126,11 +10127,11 @@
      "yield": 115.5
     },
     "zinc": {
-     "low": 1352,
-     "medium": 1494,
-     "high": 588,
-     "n": 3434,
-     "yield": 3346
+     "low": 1362,
+     "medium": 1510,
+     "high": 592,
+     "n": 3464,
+     "yield": 3375
     },
     "emerald": {
      "low": 10,
@@ -10180,6 +10181,12 @@
      },
      {
       "settlement": "Gihon",
+      "lack": [
+       "salt"
+      ]
+     },
+     {
+      "settlement": "Grēṭ-Āil",
       "lack": [
        "salt"
       ]
@@ -10308,6 +10315,13 @@
       ]
      },
      {
+      "settlement": "The west watch fort",
+      "lack": [
+       "clay",
+       "salt"
+      ]
+     },
+     {
       "settlement": "Theodiga",
       "lack": [
        "salt"
@@ -10322,23 +10336,23 @@
     ]
    },
    "reach": {
-    "iron": 1704,
-    "copper": 1823,
-    "gold": 885,
-    "tin": 690,
-    "silver": 835,
-    "rare-earth": 1138,
+    "iron": 1827,
+    "copper": 1948,
+    "gold": 939,
+    "tin": 743,
+    "silver": 881,
+    "rare-earth": 1233,
     "coal": 0,
-    "sulfur": 370,
-    "saltpeter": 85,
-    "oil": 594,
+    "sulfur": 378,
+    "saltpeter": 86,
+    "oil": 654,
     "gypsum": 0,
     "halite": 0,
     "potash": 0,
     "alkali": 0,
     "nickel": 0,
-    "marble": 50,
-    "zinc": 1853,
+    "marble": 51,
+    "zinc": 1966,
     "emerald": 0,
     "turquoise": 26
    }
@@ -13720,10 +13734,10 @@
     "iron": 40,
     "copper": 57,
     "gold": 27,
-    "tin": 18,
+    "tin": 20,
     "silver": 22,
-    "rare-earth": 36,
-    "oil": 28,
+    "rare-earth": 39,
+    "oil": 27,
     "zinc": 47
    },
    "basics": {
@@ -14209,6 +14223,32 @@
     "salt": true
    },
    "ok": true
+  },
+  "Grēṭ-Āil": {
+   "polity": "Xanadu Sultanate",
+   "px": 845.075,
+   "py": 1502.493,
+   "type": "village",
+   "pop": 750,
+   "reachKm": 15,
+   "catchment": {
+    "iron": 35,
+    "copper": 52,
+    "gold": 17,
+    "tin": 16,
+    "silver": 17,
+    "rare-earth": 28,
+    "oil": 24,
+    "zinc": 38
+   },
+   "basics": {
+    "stone": true,
+    "clay": true,
+    "wood": true,
+    "water": true,
+    "salt": false
+   },
+   "ok": false
   },
   "Guari": {
    "polity": "Tiguantin",
@@ -16741,10 +16781,10 @@
     "iron": 50,
     "copper": 62,
     "gold": 25,
-    "tin": 17,
+    "tin": 19,
     "silver": 22,
-    "rare-earth": 31,
-    "oil": 30,
+    "rare-earth": 34,
+    "oil": 29,
     "zinc": 58
    },
    "basics": {
@@ -19362,7 +19402,7 @@
    "ok": false
   },
   "The west watch fort": {
-   "polity": null,
+   "polity": "Xanadu Sultanate",
    "px": 818,
    "py": 1531,
    "type": "fort",
@@ -20442,23 +20482,23 @@
   }
  },
  "world": {
-  "iron": 197716,
-  "copper": 56348,
-  "gold": 38556,
-  "tin": 42519,
-  "silver": 36241,
-  "rare-earth": 26800,
+  "iron": 197740,
+  "copper": 56363,
+  "gold": 38568,
+  "tin": 42529,
+  "silver": 36252,
+  "rare-earth": 26828,
   "coal": 45792,
   "sulfur": 31722,
   "saltpeter": 60932,
-  "oil": 12807,
+  "oil": 12811,
   "gypsum": 5600,
   "halite": 25139,
   "potash": 4499,
   "alkali": 278,
   "nickel": 7365,
   "marble": 2572,
-  "zinc": 27895,
+  "zinc": 27925,
   "emerald": 2196,
   "turquoise": 4468
  },
@@ -20513,6 +20553,7 @@
    "Weeping Valley Outposts: Weeping Fort lacks stone within 30 km",
    "Xanadu Sultanate: Erehwon lacks salt within 30 km",
    "Xanadu Sultanate: Gihon lacks salt within 30 km",
+   "Xanadu Sultanate: Grēṭ-Āil lacks salt within 30 km",
    "Xanadu Sultanate: Kirstabal lacks salt within 30 km",
    "Xanadu Sultanate: Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate) lacks clay, salt within 30 km",
    "Xanadu Sultanate: Phēr lacks salt within 30 km",
@@ -20532,6 +20573,7 @@
    "Xanadu Sultanate: The Rift post (R3) lacks salt within 30 km",
    "Xanadu Sultanate: The cloud hermitages (Misṭ-Gārḍan) lacks clay, salt within 30 km",
    "Xanadu Sultanate: The dry garden's grange (Misṭ-Gārḍan) lacks clay, salt within 30 km",
+   "Xanadu Sultanate: The west watch fort lacks clay, salt within 30 km",
    "Xanadu Sultanate: Theodiga lacks salt within 30 km",
    "Xanadu Sultanate: Ōlḍ-Thalaba lacks salt within 30 km",
    "Yeti Kingdom: Qoold Lheek lacks wood, salt within 30 km",

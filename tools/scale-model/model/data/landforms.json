@@ -579,6 +579,18 @@
    "skirt_m": 60,
    "reach_m": 700,
    "note": "The hook's barb: the shank's tip curling back east-north-east into the lagoon, 5 m over the sea like the rest of the chain. settlements/hook/world/landforms.json"
+  },
+  {
+   "id": "lf_abora",
+   "kind": "stratovolcano",
+   "px": 840.25,
+   "py": 1498.4,
+   "r_m": 8500.0,
+   "rx_m": 8500.0,
+   "rz_m": 8500.0,
+   "crest_m": 2480.0,
+   "water_m": -520.0,
+   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēṭ-Āil's cove, summit station and villages stand outside its foot."
   }
  ],
  "vale_ring": {

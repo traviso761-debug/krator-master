@@ -4754,7 +4754,7 @@ def build_multimodal_graphs(world, setts):
         ("Annual Great Caravan N3 (North Rift Central Bench)", 565, 1411, 640, 1447, 172, float("inf"), 290.0),
         ("Annual Great Caravan N4 (North Rift East Shoulder)", 640, 1447, 720, 1501, 198, float("inf"), 330.0),
         ("Annual Great Caravan N5 (North Rift-P8 West Watch Fort)", 720, 1501, 818, 1531, 205, float("inf"), 310.0),
-        ("Annual Great Caravan N6 (P8 West Watch Fort-Erehwon)", 818, 1531, 805, 1516, 40, float("inf"), 65.0),
+        ("Annual Great Caravan N6 (P8 West Watch Fort-Erehwon)", 818, 1531, 841, 1507.9, 65, float("inf"), 106.0),   # Erehwon's pin since 2026-11-23 (was 805,1516: 40 km, 65); the leg's eq-km scaled with its length
         # Ruling #53: Autonomous Yusar Enclaves (Carcosa & Henge), Wheel Cyberliches, & Dual Export Corridors (East Rim Shadow-Trail -> Span + West Tone)
         ("Yusar Enclave Link (Carcosa-Henge)", 395, 812, 457, 735, 198, 138.0, 92.0),
         ("Ancient's Valley Vault Run (Carcosa-Wheel)", 395, 812, 405, 886, 152, 165.0, 95.0),

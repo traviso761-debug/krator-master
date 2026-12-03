@@ -81,7 +81,7 @@ Pins are 5.1 px. "Fit" is the grade. Size: S (days), M (a week), L (several week
 | Mav's Refuge | `settlements/mavs-refuge` | 1024,807 | **C** | `iziz-cluster` | L | The page is a 72 m river with two cataracts; the model has no river within 16 km (25 m³/s there) |
 | Roketstad | `settlements/highlands` `roketstad` | 609,684 | **B** | new, or `north-basin` recut | M | A flat +3,518 m plateau suits the shelf; but no mountains within 30 km, and Dsb 471 mm, not temperate forest |
 | Dhelv | `settlements/dhelv` `dhelv` | 840,776 | **B t** | new `north-shore` | M | On the Throne's north flank; the page's uphill is E, the world's S (summit 846,827) |
-| Erewhon | `settlements/xanadu` `erewhon` | 805,1516 | **B** | `xanadu-oidong-highrift` | M | edit_512 laid the model's shore to fit the page (lake N, cliff and plateau S); the island is 0.6 km off on the page, 5.4 km in the model |
+| Erewhon | `settlements/xanadu` `erewhon` | 841,1507.9 | **B** | `xanadu-oidong-highrift` | M | edit_512 laid the model's shore to fit the page (lake N, cliff and plateau S); the island is 0.6 km off on the page, 5.4 km in the model |
 | Longsong | `settlements/longsong` | 1226,1626 | **A n** | `xanadu-oidong-highrift` / `oidong-highrift` | S-M | Reads WORLD.H on 4.21; on 5.1 its stream (r105) is 11.7 km off, flat ground beside it |
 | Pinnacle Rock | `settlements/pinnacle-rock` | 1007,686 | **B** | `pinnacle` | M | The page reads the 4.21 cut at the old pin; the new knoll is 110 m, the page's mesa 250 m: the mesa as a stamp |
 | Hook | `settlements/hook` (P1-P3 on `claude/hook-p1`) | 809,923 | **A** | new `hook` (or with `voth`) | M | The branch already stands on the model's land (KLAND, 4.21) with the sea N; recut on 5.1 and re-lift |

@@ -14,7 +14,7 @@ On map 5.1 with edit 7 re-run (5f659c054), at 1:1 on `core/world`:
   - The thirteen shore towns, Ālph-Hēḍ (876,1503) round the south and west shore to Siṭāq (812,1495): 6 km squares
     joined in order by 10 km corridors along the shore; Erehwon joined to its two nearest, Gārḍan and Boṭ-Yārḍ.
   - The three small isles, Wesṭ-Āil (831,1499), Lāiṭ-Hāus (864,1503) and Bē-Āil (844.1,1511.5): 3 km squares.
-  - The long isle (Grēṭ-Āil, 845,1504) is not a site here (its page is `settlements/azure-dream`), but Erehwon's square
+  - The long isle (Grēṭ-Āil, 845,1500) is not a site here (its page is `settlements/azure-dream`), but Erehwon's square
     reaches its south half, so its ground is in the cut.
 - **The flora:** the Xanadu kit on the `xanadu` overlay (1,396 of the cut's px). Its pass table and the overlay's
   greening are read in place from `openworld/xanadu-oidong-highrift/src` (49 and 43).

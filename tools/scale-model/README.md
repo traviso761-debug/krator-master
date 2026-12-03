@@ -1704,7 +1704,7 @@ The Beacon's Rim Post stands on the middle Erewhon volcano's summit, 17 km north
 on the model as it stood on 2026-11-16 (`d1c7d6682`), and `settlements/beacon/ground/knoll-patch.json` holds those 295
 cells. The 11-23 re-run (`9debd70f7`) carried `edit_517_vale_ring.py`, which pressed the lake's south shore and rim
 north, and the volcano went with them. Its summit ended up at about 856,1524 on the new south rim, only 101 of the 295
-cells still matched, and Beacon's verify failed `rimpost-placed`. (Edit 44, the Oidong Valley's, was made on godot-unity and re-run after this one when godot-unity merged into main.)
+cells still matched, and Beacon's verify failed `rimpost-placed`. (Edit 44, the Oidong Valley's, was made on godot-unity and put back after this one when godot-unity merged into main.)
 
 The owner said "restore volcano". Asked how, they chose to put the volcano back and keep the lake's new, thinner
 shoreline. `edit_545_rim_volcano.py` changes rasters only:
@@ -1741,24 +1741,61 @@ not the three summit cells inside its oval that it left alone, so edit 45 left a
 - The model key `edit_545b` marks the edit. test_smodel section 35 checks the three cells and the summit, and the lake
   check reads the volcano at 856,1532.
 
-## 5.1 edit 46 (2026-12-02, re-run 2026-12-03): the South Rim and East-Wildcat warm benches, Kraghoul and the Warden Tribe
+## Repair (2026-12-03): edit 44 and the South Rim benches back after the godot-unity merge
 
-`edit_546_south_rim_benches.py` (raster and records, key `5.1e45`), test_smodel section 37. Written on godot-unity as
-"edit 45" (`bf0ddb260`, its `;;` fixed in `d106313d4`); main's edit 45 is the Rim Post volcano, so in the merge into main
-it was renamed edit 46 (model key `edit_546`) and re-run on main's model after edit 44. The settlement key stays `5.1e45`
-(main had not used it). The owner's scope is `openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md` (2026-12-02).
+The merge of `origin/godot-unity` into main (`2d5c038d0`, on `claude/merge-godot-unity`) took integration-4's side for
+every raster but `z.png`, and for the one-line `defRegs` and `defSetts`. It kept edits 45/45b and lost edit 44 (the Oidong
+Valley) and the South Rim benches (`bf0ddb260`, its author's "edit 45", key 5.1e45: three benches, Kraghoul and the five
+Warden towns). `3adc14964` merges them back cell by cell and record by record; no cell or record was changed by both
+sides except Guari's notes, which keep integration-4's. The benches' model key is now `edit_545_benches`, since edit 45
+holds `edit_545`. Lesson: a binary or one-line file in a merge takes one side whole; check every raster against both
+parents (`git rev-parse <rev>:<path>` per side) after any merge that crosses a model edit.
 
-- **The benches.** Three Benchhold-sized shelves, superellipses blended to a sloped target: Sunstep Bench on the Wildcat
-  tableland's south-east flank (482,1474, 149 cells, median 3,936 m before, 1,018 m now), Draco-Wall Bench (568,1564,
-  118 cells, -259 -> 950 m) and Gila-Wall Bench (672,1592, 144 cells, -1,029 -> 900 m) on the South Rim wall, and two
-  mid-wall ledges behind those two for the Warden towns (568,1572 at 1,490 m; 674,1602 at 1,440 m). 849 cells moved in
-  all; no water cell. The rain is raised toward 820-1,100 mm on them and the classes follow (760 cells changed class).
-- **The pins** (`SETT_ADDED['5.1e45']`): Kraghoul (`skraghoul001`, 372,1514), Sunstep Bench (`ssunstep0001`), and the
-  Warden Tribe's Cleft-Town, High-Eave, Vent-Gallery, Sun-Shelf and Spire-Ledge (`swardcleft01` ... `swardspire01`).
-- **The re-run matches godot-unity's result** cell for cell in the benches' box (h, c, p, the temperatures; the JPEGs
-  within their recompression); outside it the model is main's.
-- Owed downstream: the geology and resource re-bakes for the new pins (`geology.py --cell 4`, `--lodes`,
-  `test-res.js --ledger`), `godot/tools/sync_core.py`, and the page's republish.
+The same day `9b41675ba` (the merge line, before this repair reached it) had re-run both edits on main's model instead,
+the queue's usual way, naming the benches edit 46. The two results agree: 83 height cells differ by one raw unit (about
+0.3 m, rounding), every other raster cell for cell. The line takes this repair's rasters and names (`edit_545_benches`),
+and keeps that commit's re-bakes (geology, lodes, the ledger) and test_smodel's benches checks (section 38).
+
+## 5.1 edit 46 (2026-12-03): Mount Abora, the long isle's island cone (key 5.1e46)
+
+The owner, 2026-12-03 (D11a of `openworld/xanadu-sphere/handoffs/00-MASTER.md`): Mount Abora moves in to about 15-19 km
+north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle from the Lake Gate quays, an Atitlan-style
+cone about 3,000 m over the lake. That spot is Grēṭ-Āil, the long isle, and the owner chose "Do A": the isle becomes
+Abora's island cone, with the Azure Dream's cove on its south flank and Grēṭ-Āil's seats kept.
+
+Abora had never been on the model. It stood only in `settlements/xanadu/tools/bake_erehwon_station.py`'s `CONES`, on the
+north shore 34.5 km out; that copy is dropped, and the station bake follows the model.
+
+`edit_546_abora.py`:
+- Centre: Antigravity's point (-1,500, -19,000) in Erehwon's station frame, px **840.25,1498.4**, 19.1 km from the pin,
+  4.5 degrees west of north.
+- Profile: ground = max(model, -520 + 3,000 (1 - r/R)^2.15) inside R = 8.5 km, the station bake's cone, so it only
+  raises. The summit cell 840,1498 takes the full rise: **2,480 m**.
+- 43 cells raised, 23 of them lake cells that turn dry. The isle grows from 88 to 111 cells (x 834-856, y 1495-1503).
+- The cone's foot stops short of every Azure Dream seat: the cove head 845.075,1502.493 (12.7 km), the summit station
+  844.545,1499.98 (9.2 km), the west-end village (11.1 km), the north-shore and east-end villages. The script refuses
+  to run if any of them would move.
+- The rasters follow through edit 32's `finish`. A landform record `lf_abora` (kind `stratovolcano`) carries the cone's
+  centre, radius and crest for the bakes.
+- test_smodel section 36 checks the summit, the distance and the seats' ground.
+- Owed downstream: re-cut `openworld/xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift` and
+  `settlements/azure-dream`'s region; then the Erehwon station bake (`godot/data/erehwon-vale`) and any sight line that
+  crosses the isle westward (the Azure Dream summit station's lamp, Erehwon's views, Phēr's).
+
+## 5.1 edit 47 (2026-12-03, records only, key 5.1e47): Grēṭ-Āil's pin; the west watch fort in the Sultanate
+
+Asked by the Xanadu sphere master after the D8 pin check (the owner: the model's pins win). `edit_547_records.py`:
+- **Grēṭ-Āil** (`sgretail0001`, village, Xanadu Sultanate) is pinned at its seat, the Azure Dream's cove head on the
+  long isle's south shore, **845.075,1502.493** (the `isle` site's origin in `settlements/azure-dream`). Before this the
+  model had no pin for it, and the docs carried the 11-16 isle's spots.
+- **The west watch fort** (`smarchw0001`, 818,1531) stood 2.2 km outside the Xanadu Sultanate polygon. The polygon
+  (`rmufcgvtxatfx`) takes one vertex, 818,1535, on its edge 760,1508 -> 837,1537. The fort is now inside, and Tuatara
+  (818,1554) stays outside. The fort also joins `openworld/SITES.json`'s `xanadu-lake-shore` sites, with a corridor from
+  Erehwon, so the next cut of that region lays its road.
+- `gemini_trade_model.py`'s caravan N6 now ends at Erehwon's pin 841,1507.9 (65 km) instead of 805,1516.
+- The south watch fort (843,1546) also stands outside the polygon. It was not asked about and is left as it is.
+- Also fixed: `51-region-store.js` didn't parse after the repair (the edit 44 block lacked its `localSave(); }`, as
+  godot-unity's own copy does). test_smodel section 37.
 
 ## Cutting a region out for the open world
 

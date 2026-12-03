@@ -85,7 +85,7 @@ The range between the Catch and Xanadu, with its two volcanoes, has two routes (
 | Oasis 5, Catch-Lookout Spring | 1056,1462 | 3,690 m, 11 °C | ~20 | where caravans wash the alkali from their eyes before the descent to Stair |
 | **The Hall of the Tally-Marks** | 1014,1464 | 4,114 m | ~15 | Route A's overnight cistern in tube A3, and its mid-col pay point |
 | **The Brotherhood's guild houses** | Strongbow 1001,1597; Stair 1106,1442 | | 300 / ~60 | the guides' two homes (the Stair house becomes real, inside Stair's 750) |
-| **The White Gills Hermitage** | `sttkxo9ndy`, 1035,1535 | 3,438 m | ~15 monks | the Order's hermitage, which "doubles as a caravan stop", passing travellers' news to Longsong |
+| **The White Gills Hermitage** | `sttkxo9ndy`, 1015,1430 | 3,746 m | ~15 monks | the Order's hermitage, which "doubles as a caravan stop", passing travellers' news to Longsong |
 | *The Twins fort* (Gemini's "Twins Pass Wardenry") | `gem_twins_pass`, 1042,1525 | 4,449 m | - | **Dropped (the owner, 2026-11-16).** Gemini's pin, with no lore; the Brotherhood's oases hold the pass |
 
 The Twins' oases are kept by the Brotherhood: these are its waystations, not towns.
