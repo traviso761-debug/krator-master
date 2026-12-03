@@ -32,8 +32,11 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   fort. The "east fort" at 853,1540 is the Beacon (`sbeacon00001`), already the Sultanate's. All three march places
   are in xanadu-lake-shore's sites with corridors from Erehwon; their roads come at the region's next cut. South-Rim
   Muster, Gold-Lode Watch and Tuatara stay the lizardmen's. 05 plans its frontier on these borders.
-- **For integration:** `claude/abora-1203` carries four commits, in order: 3adc14964, d3818c91e, 7049884f7, 1aa5490e7.
-  After it, the region re-cuts (xanadu-lake-shore, xanadu-north-shore, xanadu-oidong-highrift, the Azure Dream's).
+- **Merged:** `claude/abora-1203`'s four commits (3adc14964, d3818c91e, 7049884f7, 1aa5490e7) are on Integration 2's
+  `claude/merge-godot-unity` through 222e05d0d (2026-12-03; test_smodel 438/0, geology and ledger re-baked, rebuild
+  6897bca7e: check_stale 0, baseline unchanged). Unpushed. **Owed by Integration:** the four region re-cuts
+  (xanadu-lake-shore, xanadu-north-shore, xanadu-oidong-highrift, the Azure Dream's); 01's ground bake near Erehwon
+  waits on them.
 - **Stale pins left in code and data** (from the report), each for its owner: `xan-tune.js` 101 (the great isle),
   386 (Erehwon at 841,1517), 522 and `resources-settlements.json` (805,1516): 03 with the Sim master; the Beacon's and
   the Flashing Eye's sight lines and `export_godot_lake_towns.js` (the isle): 02; `xanadu-north-shore/verify.py:47`:
