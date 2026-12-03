@@ -6,11 +6,19 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
 
 ## State (keep this current at every milestone: rule 10.7)
 
-- Done: nothing yet under this plan. A coarse Godot sphere exists (below).
-- In flight: none.
-- Next three steps: settle the decisions in section 3 with the owner; start sub-sessions 01 and 06; write the town
-  table (01) and the dev/game toggle (06).
-- Open decisions: section 3.
+*Updated 2026-12-03 by the master (Claude session "Xanadu sphere master", branch
+`claude/xanadu-sphere-master-599cdb`, worktree `.claude/worktrees/eager-mccarthy-2c25e0`).*
+
+- **Done:** the master is up. Antigravity's footprint on Oidong, High Rift and Xanadu surveyed (section 2a): nothing
+  of it is uncommitted or unmerged; its Erehwon plan is copied to `openworld/xanadu-sphere/ref/` and becomes D11.
+  A coarse Godot sphere exists (section 2).
+- **In flight:** D1-D11 put to the owner (2026-12-03); defaults are taken for any not answered.
+- **Waiting on:** Integration 2's `godot-unity` → `main` merge. Until it lands, sub-sessions branch from `godot-unity`.
+  Local `godot-unity` (e5dc7fbb4) and `origin/godot-unity` (c51d0d3bd) have diverged, 4 / 8 commits; the merge must
+  take both.
+- **Next three steps:** start 01 (terrain and the town table) and 06 (the dev/game toggle) on the owner's word; brief
+  02 once 01's town table exists; ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it).
+- **Open decisions:** D1-D11 (section 3).
 
 ## 1. The goal
 
@@ -60,6 +68,45 @@ world**. A second overworld, `godot/xanadu_rift.gd`, reads `data/sim/south_integ
 **Who else works here.** Antigravity is fixing Oidong and Xanadu and doing region-master work there now. Before
 starting, agree with the owner who holds what (section 3, D0), so two masters never edit the same files.
 
+### 2a. What Antigravity left (surveyed 2026-12-03, Antigravity out for the week)
+
+**Committed and merged; nothing uncommitted.** No checkout holds uncommitted work under `openworld/oidong-highrift`,
+`openworld/xanadu-oidong-highrift`, `godot/oidong*` or `godot/xanadu*` (only `.uid` sidecars in `krator-batteredisle`
+and `bowl-site-plans-ed1578`; `krator-stage8`'s staged files are Integration 2's merge). No stash touches them.
+- `claude/oidong-godot` (to 04cf93076) is wholly in `godot-unity` (merge 82ab6f8ac): the Godot-native valley, the
+  Longsong monastery M1-M6, its economy and closed ledger, the Cham festival, fealty and esteem gifts, the Prismatic
+  Orders, the Radio Room, `KSimGovernance` and the polity HUD.
+- `claude/esper-godot` (Antigravity worked in `bowl-site-plans-ed1578`): the Longsong hero kits wired, Gihon's hollow
+  citadel buildings stood in, the 30 m tree-free ring round the monastery, the Hall of Hours dressed (07e6c3fbf,
+  abe6e5afc). On `origin/godot-unity` (716f2122d), **not yet on local `godot-unity`**.
+- The sphere itself (d106313d4 → e66df4716: the 6-then-7-polygon slice, the [T] tuner, KCOAST shores pre-baked, flora,
+  lazy subregion GLBs, Stage 8's Xanadu fixes): in `godot-unity`.
+- Erehwon's benchmark place started: `settlements/xanadu/tools/bake_erehwon_station.py`, `lay_erewhon.js`, the bake in
+  `godot/data/erehwon-vale/` (Oidong's station-ring format), `godot/erehwon_vale/ev_flora.gd`. **No scene yet**
+  (`erehwon_vale.tscn` is step 3 of its plan, unbuilt).
+
+**Plans in flight, not built** (copied to `openworld/xanadu-sphere/ref/`):
+- `erehwon-grand-capital-plan.md`: the owner's answers of 2026-12-03 (lake warm and low at -520 m; a lakeside vista of
+  the Pleasure Dome isle with a tall Atitlán cone on the far shore; an 80 m acropolis; a walled citadel; 35,000 in the
+  city now, about 85,000 with the lake ring; the Caves of Ice moved out to their own dungeon site) and phases E1-E6.
+  Two questions open: D11 below.
+- `erehwon-benchmark-plan.md`: Erehwon as a 1 km = 1 km place on Oidong's stack (flora library export, station ground,
+  `erehwon_vale.tscn`).
+
+**Open faults Antigravity named** (its pass report, in the shared notes folder `antigravity-1203/`):
+- the Hall of Hours' drum stays black above the lit wall band (interior lighting, or re-export the case with a ceiling);
+- grid lines in the bare ground where grass hasn't loaded (source not found; may show in play where grass is thin);
+- `xanadu-citadel.glb`'s courtyard buildings are hollow (room-plan data missing from the pack's export; probably the
+  chancellor, vizier and envoys too): re-export with the interiors bundle (`tools/kit_surface_probe.gd` checks it).
+  Blocks Erehwon's palace precinct (E1) and Gihon's real buildings;
+- 1,801 of 1,921 garments per body unbuilt in that checkout (git-ignored output, rule 10.1);
+- the Erehwon cone and caldera owed as a scale-model edit (to the map-edit queue).
+
+**Research Antigravity wrote the same day** (read-only audits of `gemini-garments`, in `antigravity-1203/`):
+`pilgrimage_diplomacy_audit.md` (for 04: the Godot polity graph lacks the scope's diplomatic players, and its treaty
+words don't match the locked `SIM.treaty` kinds), `bandits_screamers_mercs_audit.md` (04), `war_camps_audit.md` (05),
+`ruins_dungeons_audit.md` (07).
+
 ## 3. Decisions to settle with the owner first
 
 Proposed defaults in brackets; the master takes them if the owner doesn't say otherwise.
@@ -92,6 +139,18 @@ Proposed defaults in brackets; the master takes them if the owner doesn't say ot
 - **D10. Ground pipeline:** the export pipeline (`world_stream.gd`, STACK-PLAN's XP1/XP4/XP5) or the Godot-native ring
   lineage (`eh_region_ground.gd`, as the Eastern Highlands). [Native rings for the ground, with `world_stream`'s
   floating origin added (the sphere is over 1,000 km across); towns and kit packs as exported places.]
+  *Master's note (2026-12-03):* Erehwon's station bake (`godot/data/erehwon-vale/`, Oidong's ring format) already
+  exists; under the default it becomes the town's own bake blended into the sphere's rings (01 step 2), not a third
+  ground lineage.
+- **D11. Erehwon's grand-capital plan** (Antigravity's, the owner's answers of 2026-12-03; section 2a). Take it on as
+  02's Erehwon work, with 01 doing its ground (E2)? [Yes. The citadel pack's re-export (E1) goes first.] And its two
+  open questions:
+  - **D11a. The far cone:** a new named peak on the north shore at about 15-19 km, or move Mount Abora in from 34.5 km?
+    [A new peak: Abora is pinned and named across the docs. Owed as a scale-model edit.]
+  - **D11b. The Caves of Ice:** Mount Kubla's west flank, about 6 km west of the city, or in sight of the Pleasure
+    Dome on the isle's side? [Kubla's west flank: the lore's cold air sinking down a lava tube; 07 builds it.]
+  - The census: the city's 35,000 and the ring's ~85,000 must agree with `XAN_TUNE`'s rows (03 reconciles them; a
+    change to the tune is the Sim master's).
 
 Record each answer in this section, dated.
 
