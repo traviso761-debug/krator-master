@@ -79,7 +79,7 @@ KIT_JS = ['10-cons-site.js', '20-cons-lib.js']
 SHEET_JS = ['80-cons-sheet.js']
 ISLE = os.path.join(ROOT, 'settlements', 'isle-demo')
 PROTOS = os.path.join(ISLE, 'src', '58-isle-protos.js')   # isleProto, isleFlatten (read in place)
-XA = os.path.join(ROOT, 'settlements', 'xanadu')          # the Xanadu kit's pack is still the settlement's (as Longsong takes it)
+XA = os.path.join(ROOT, 'kits', 'xanadu')          # the Xanadu kit's pack (kits/xanadu/materials.json + tex/)
 # the families the sheet's three pieces draw (variant 0; read off the page 2026-11-09: each material's maps against the packs),
 # so the page carries about 15 MB of maps, not 68 (the kits' whole packs). A new row or piece: add its families here (the sheet's
 # _api.rows() names the pieces; a family left out draws the kit's procedural look, not an error)

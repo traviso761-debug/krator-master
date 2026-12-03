@@ -238,7 +238,8 @@
         if(!within(P,x,y,z,P.blend||1))continue;
         v=KINDS[P.kind].sd(P,x,y,z);
         if(P.kind==='monolith'){if(-v>ds)ds=-v;if(-v>dh)dh=-v;if(-v>Math.min(ds,dh)-1e-9&&-v>best){own=P;best=-v;}continue;}
-        if(KINDS[P.kind].hard)dh=Math.min(dh,v);else ds=smin(ds,v,P.blend);
+        if(KINDS[P.kind].hard)dh=Math.min(dh,v);
+        else{var bk=P.blend||0;if(bk>0&&S.v<bk*.5)bk*=clamp(S.v/(bk*.5),0,1);ds=smin(ds,v,bk);}
         if(v<best){best=v;own=P;}}
       OWN=own;return Math.min(ds,dh);
     }
