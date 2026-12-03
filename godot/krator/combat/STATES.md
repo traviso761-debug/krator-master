@@ -22,6 +22,8 @@ built yet unless the "Now" column says so.
 | Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js` | settlement citizens only: hunger, thirst, rest and the rest as meters; not on party members |
 | Stance | `KCombatBrain.Stance` | aggressive, balanced, guard |
 | Stamina (built 2026-12-02) | `KCombatStats.stamina`, `tick_stamina`, `fatigue_mult` | swings, blocks, parries, dodges and closing in spend it; it comes back after a breath, slower under a load; winded under 30% (down to 65% speed and harm), spent at none (no dodge) |
+| Athletics (built 2026-12-02) | `KCombatStats.athletics`, `kparty_member.athletics`, `KInventory.athletic_carry`, `athletic_pace` | 50 is plain: at 100 it carries a quarter more and goes 15% faster (on the road and in a fight), at none a quarter less and 15% slower |
+| Stealth (built 2026-12-02) | `KCombatStats.stealth`, `sneaking`, `hidden_k`; `KCombatAI.notices`, `notice_m`; `KCombatDirector.unaware`; the Sneak use | a foe without orders notices one walking openly within 14 m (it is heard); one sneaking within 14 m shrunk by its stealth ((1 - stealth)^1.5), by the dark (to 0.35) and from behind (0.45), grown by the foe's perception; always within 0.5 m. Noticed once, known for the fight. Sneak (anyone, on the bar) moves at 60%, no running. A blow on a foe that has not noticed the striker cannot be met and lands 1.6 times as hard ("strikes unseen"), and gives the striker away. A mine laid by a stealthy hand is hidden the better (tell.subtle 0.55 to 0.95: past 0.9 only an elite eye finds it). A buried Stalker feels a sneak's tread as if from further off, so a stealthy one can pass its ground a step or two to the side |
 | Wounds (built 2026-12-02) | `KCombatStats.wounds`, `scars`; `KCombatWounds`; `kparty_combat.pass_hours` | a hit of 6 or more leaves a record `{limb, kind, size, treated, infected, healed}` (cut, puncture, laceration, burn, bruise; a crippling blow a fracture); a second of a kind deepens the open one; open wounds hold a floor under the pain. Over hours open untreated ones fester: a fever past 30% infection, the blood poisoned past 70% (a day and more of it kills). Tend dresses the worst (a medkit cleans), Splint sets a fracture (unset, the limb stays crippled); dressed ones heal in days, the big ones into scars. The status window lists each wound, the limb rows say fractured or splinted, the details keep the scars |
 | Pain and consciousness (built 2026-12-02) | `KCombatStats.pain`, `knocked_out`, `can_wake`, `dying`; `kparty_combat._step_ko`, `_wake`, `consciousness` | wounds add pain (the head most, metal none); a head blow or a broken guard dazes; past 100 pain or under 45% blood it is knocked out; under 25% blood it is dying (a count to bleeding out); it comes to after 6 s once pain is under 55 and blood over 45%. Revive (bandages or a medkit) stabilises the dying and can bring one round |
 
@@ -69,8 +71,8 @@ built yet unless the "Now" column says so.
       costs less focus and opens its combos.
     - Unused skills go **rusty** slowly.
     - A higher-skilled party member can **teach** another in camp.
-11. **More crafts and field skills.** Survival or foraging, tracking, stealth, athletics or climbing (the Valley's
-    climbs), swimming, riding (the mounts), leadership (feeds morale), barter (the sim's trade), lore and tongues (the
+11. **More crafts and field skills.** Survival or foraging, tracking, climbing (the Valley's climbs; athletics and
+    stealth are built), swimming, riding (the mounts), leadership (feeds morale), barter (the sim's trade), lore and tongues (the
     Tongues of Krator: reading the signs), and engineering for building beyond Repair. Each opens bar icons the way
     medicine opens Tend, and each gains XP by being used.
 12. **Traits and quirks**, gained or lost through play: brave, squeamish, night-eyed, iron stomach, scarred veteran,

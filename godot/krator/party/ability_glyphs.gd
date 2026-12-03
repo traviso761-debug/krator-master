@@ -179,6 +179,14 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 		"heal":
 			L.call([Vector2(-0.25, -0.75), Vector2(0.25, -0.75), Vector2(0.25, -0.25), Vector2(0.75, -0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.25),
 				Vector2(0.25, 0.75), Vector2(-0.25, 0.75), Vector2(-0.25, 0.25), Vector2(-0.75, 0.25), Vector2(-0.75, -0.25), Vector2(-0.25, -0.25), Vector2(-0.25, -0.75)])
+		"sneak":
+			# a footprint on tiptoe: the ball of the foot and three toes, light
+			A.call(0.0, 0.25, 0.32, 0.0, TAU)
+			A.call(-0.32, -0.3, 0.1, 0.0, TAU)
+			A.call(0.0, -0.42, 0.1, 0.0, TAU)
+			A.call(0.32, -0.3, 0.1, 0.0, TAU)
+			L.call([Vector2(-0.75, 0.8), Vector2(-0.3, 0.8)])
+			L.call([Vector2(0.3, 0.8), Vector2(0.75, 0.8)])
 		"hourglass":
 			# two cones point to point, sand in the lower
 			L.call([Vector2(-0.55, -0.8), Vector2(0.55, -0.8), Vector2(0.06, 0.0), Vector2(0.55, 0.8), Vector2(-0.55, 0.8), Vector2(-0.06, 0.0), Vector2(-0.55, -0.8)])

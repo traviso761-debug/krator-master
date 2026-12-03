@@ -88,6 +88,9 @@ const ARMOR_OF := {"blast": ["armor_blunt", 0.35], "laser": ["armor_pierce", 0.5
 var medicine := 15.0         # tending wounds, splinting (KCombatUses tend, splint)
 var mechanics := 15.0        # mending armour, prosthetics, machines (KCombatUses repair)
 var perception := 15.0       # spotting what hides: traps, buried mines, weak floors, a crust that rings hollow (KHazardSet.notice)
+var athletics := 50.0        # what it carries and how fast it goes (KInventory.athletic_carry, athletic_pace); 50 is plain
+var stealth := 15.0          # going unseen: how near a foe must be to notice it (KCombatAI.notices), unseen strikes, mines hidden
+var sneaking := false        # moving quietly (the Sneak use): slower, and its stealth counts in full
 
 var skill_xp: Dictionary = {
 	"melee_attack": 0.0,
@@ -100,6 +103,8 @@ var skill_xp: Dictionary = {
 	"ranged": 0.0,
 	"medicine": 0.0,
 	"mechanics": 0.0,
+	"athletics": 0.0,
+	"stealth": 0.0,
 }
 
 # Poise / Posture & Focus bars
@@ -306,6 +311,16 @@ const WAKE_PAIN := 55.0
 const KO_BLOOD := 0.45
 const DYING_BLOOD := 0.25
 const WINDED := 0.3
+
+
+## how fast it goes for its athletics: 0.85 at none, 1 at 50, 1.15 at 100 (as KInventory.athletic_pace)
+func athletic_pace() -> float:
+	return 1.0 + (clampf(athletics, 0.0, 100.0) - 50.0) * 0.003
+
+
+## how hidden it is, 0..0.95: its stealth while it sneaks; walking openly, none (it is heard)
+func hidden_k() -> float:
+	return clampf(stealth / 100.0, 0.0, 0.95) if sneaking else 0.0
 
 
 func spend_stamina(x: float) -> void:
@@ -655,6 +670,8 @@ func get_skill(skill_name: String) -> float:
 		"perception": return perception
 		"medicine": return medicine
 		"mechanics": return mechanics
+		"athletics": return athletics
+		"stealth": return stealth
 	return 0.0
 
 
@@ -676,6 +693,8 @@ func set_skill(skill_name: String, val: float) -> void:
 		"perception": perception = v
 		"medicine": medicine = v
 		"mechanics": mechanics = v
+		"athletics": athletics = v
+		"stealth": stealth = v
 
 
 func grant_combat_xp(skill_name: String, base_xp: float, opp_skill: float, outcome_scale: float = 1.0) -> float:

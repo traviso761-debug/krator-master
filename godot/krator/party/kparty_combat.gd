@@ -77,6 +77,7 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 	add_child(director)
 	director.exchange_contact.connect(_on_contact)
 	director.knocked_down.connect(_on_knocked)
+	director.unaware = _unaware
 	if sound:
 		audio = KCombatAudio.new(director)
 		audio.name = "Audio"
@@ -286,6 +287,9 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.ranged = float(sd.get("ranged", 55.0)) * skill
 	st.medicine = float(sd.get("medicine", 25.0)) * skill
 	st.mechanics = float(sd.get("mechanics", 25.0)) * skill
+	st.athletics = float(m.get("athletics")) if m.get("athletics") != null else float(sd.get("athletics", 50.0))
+	st.stealth = float(m.get("stealth")) if m.get("stealth") != null else float(sd.get("stealth", 50.0)) * skill
+	st.sneaking = m.get("sneaking") == true
 	var style := style_of(fig)
 	st.armor_weight_kg = 3.5 if style == "martial_arts" else 9.0
 	st.recalculate_derived(true)
@@ -295,6 +299,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
 	fighters.append(f)
 	by_member[m] = f
@@ -488,6 +493,8 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			spot.y = stand_y(spot.x, spot.z, tp.y + 0.5, null)
 			var rec := hazards.lay_mine(String(w["ammo"]), spot, {"arm": 1.0, "id": "%s-mine-%d" % [str(m.get("who")), int(w["left"])]})
 			(KHazard.of(rec)["mine"] as Dictionary)["owner"] = String(f["side"])
+			# (laid by a stealthy hand it is hidden the better: past 0.9, only an elite eye finds it; KHazardSet.notice)
+			KHazard.of(rec)["tell"] = {"subtle": mine_subtle(f["stats"] as KCombatStats), "sign": "the ground disturbed"}
 			(known.get(String(f["side"]), {}) as Dictionary)[String(rec["id"])] = true
 			if fx != null:
 				fx.spark(spot + Vector3(0.0, 0.1, 0.0), Color(0.9, 0.6, 0.2))
@@ -804,11 +811,46 @@ func use_tool(m: Node3D, id: String) -> Dictionary:
 			r = _do_dose(f, row)
 		"purge":
 			r = _do_purge(f, row)
+		"sneak":
+			r = _do_sneak(f)
 	if bool(r.get("ok", false)):
 		if not _tool_ready.has(m):
 			_tool_ready[m] = {}
 		(_tool_ready[m] as Dictionary)[id] = _clock + float(row.get("cool", 1.0))
 	return r
+
+
+## stealth: moving quietly, or openly again. Sneaking it goes at 60%, cannot run, and its stealth counts in full
+func _do_sneak(f: Dictionary) -> Dictionary:
+	var m := f["member"] as Node3D
+	var on: bool = m.get("sneaking") != true
+	m.set("sneaking", on)
+	(f["stats"] as KCombatStats).sneaking = on
+	return {"ok": true, "why": "%s %s" % [_who(f), "moves quietly" if on else "walks openly again"]}
+
+
+## how hidden a mine laid by one this stealthy is (KHazard tell.subtle): 0.55 at none, 0.95 at the top
+static func mine_subtle(st: KCombatStats) -> float:
+	return clampf(0.55 + clampf(st.stealth, 0.0, 100.0) * 0.004, 0.55, 0.95)
+
+
+## the director's question: did the defender never see this blow coming? Only of a foe it has not noticed (KCombatAI
+## notices: its stealth, the dark, from behind), and not of one it is fighting. The blow gives the striker away
+func _unaware(atk: KCombatBrain, def: KCombatBrain) -> bool:
+	var fa: Dictionary = by_brain.get(atk, {})
+	var fd: Dictionary = by_brain.get(def, {})
+	if fa.is_empty() or fd.is_empty():
+		return false
+	var aai := fa["ai"] as KCombatAI
+	var dai := fd["ai"] as KCombatAI
+	if dai.out or dai.aware.has(aai) or dai.target == aai:
+		return false
+	var d := KCombatAI._flat(aai.pos(), dai.pos())
+	var unseen := d > dai.notice_m(aai)
+	dai.aware[aai] = true
+	if unseen:
+		said.emit("%s strikes unseen" % _who(fa))
+	return unseen
 
 
 ## the one on its side within reach (itself too) that needs it most; {} when nobody does
@@ -1164,6 +1206,9 @@ func status_of(m: Node3D) -> Dictionary:
 			"harmful": e != "phased", "tip": _effect_tip(e, d)})
 	if st.status.paralysed_s > 0.0:
 		effects.append({"label": "Paralysed %.1f s" % st.status.paralysed_s, "harmful": true})
+	if st.sneaking:
+		effects.append({"label": "Sneaking", "harmful": false, "color": Color(0.55, 0.6, 0.75),
+			"tip": "Moving quietly: 60%% of its pace, no running; a foe notices it within %.1f m by day (from the front)" % (KCombatAI.AGGRO_M * pow(1.0 - st.hidden_k(), 1.5))})
 	if br.stance == KCombatBrain.Stance.GUARD:
 		effects.append({"label": "On guard", "harmful": false, "tip": "The guarding stance: more blows blocked, fewer thrown"})
 	if st.status.is_machine:
@@ -1223,7 +1268,9 @@ func status_of(m: Node3D) -> Dictionary:
 		dets.append(["Arms", ", ".join(carried) + ("  ·  fired from the bar" if bool(f.get("manual_arms", false)) else "")])
 	dets.append(["Skills", "melee %d/%d · martial %d · dodge %d · ranged %d · perception %d" % [int(st.melee_attack), int(st.melee_defense), int(st.martial_arts),
 		int(st.dodge), int(st.ranged), int(st.perception)]])
-	dets.append(["Body", "toughness %d · strength %d · dexterity %d" % [int(st.toughness), int(st.strength), int(st.dexterity)]])
+	dets.append(["Body", "toughness %d · strength %d · dexterity %d · athletics %d" % [int(st.toughness), int(st.strength), int(st.dexterity), int(st.athletics)]])
+	dets.append(["Stealth", "%d · sneaking, seen within %.1f m by day (%.0f m walking openly)" % [int(st.stealth),
+		KCombatAI.AGGRO_M * pow(1.0 - clampf(st.stealth / 100.0, 0.0, 0.95), 1.5), KCombatAI.AGGRO_M]])
 	dets.append(["Crafts", "medicine %d · mechanics %d" % [int(st.medicine), int(st.mechanics)]])
 	if not st.scars.is_empty():
 		var sc := {}
@@ -1313,6 +1360,12 @@ func _step_ambushes(dt: float) -> void:
 				continue
 			var p: Vector3 = (f["member"] as Node3D).call("feet")
 			var d := Vector2(p.x - body.position.x, p.z - body.position.z).length()
+			# (it feels footfalls: a stealthy one, sneaking, treads as if further off; 1/(1 - hidden)^1.5)
+			var hid := (f["stats"] as KCombatStats).hidden_k() if (f["stats"] as KCombatStats).sneaking else 0.0
+			if hid > 0.0:
+				var k := 1.0 / maxf(0.05, pow(1.0 - hid, 1.5))
+				d *= k
+				p = body.position + Vector3(p.x - body.position.x, 0.0, p.z - body.position.z) * k
 			if d < nearest:
 				nearest = d
 				npos = p
@@ -1347,6 +1400,7 @@ func enlist_mech(m: KMechBody, side: String, skill: float = 1.0) -> Dictionary:
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, "stalker", str(m.who))
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.light_fn = func(p: Vector3) -> float: return hazards.light_at(p) if hazards != null else 1.0
 	var f := {"member": m, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0, "mech": true}
 	fighters.append(f)
 	by_member[m] = f
@@ -2008,6 +2062,8 @@ func _step_status(dt: float) -> void:
 		# what it carries weighs on its wind
 		var inv_b: Variant = m.get("inv")
 		st.burden = float((inv_b as RefCounted).call("burden")) if inv_b is RefCounted else 0.0
+		if m.get("sneaking") != null:
+			st.sneaking = bool(m.get("sneaking")) and not (f["ai"] as KCombatAI).out
 		# its ground velocity (what a launcher leads by)
 		if f.has("prev") and dt > 0.0:
 			var pv: Vector3 = f["prev"]

@@ -151,7 +151,7 @@ func stance_poise_dmg_mult() -> float:
 
 
 func stance_move_speed_mult() -> float:
-	var s := stats.status.speed_mult() * stats.fatigue_mult() if stats != null else 1.0
+	var s := stats.status.speed_mult() * stats.fatigue_mult() * stats.athletic_pace() * (0.6 if stats.sneaking else 1.0) if stats != null else 1.0
 	match stance:
 		Stance.GUARD: return 0.60 * s
 		Stance.EVASIVE: return 1.10 * s

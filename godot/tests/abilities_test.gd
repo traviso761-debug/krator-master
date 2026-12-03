@@ -48,6 +48,9 @@ func _process(_dt: float) -> bool:
 		print("SKIP  no character pieces in this checkout")
 		_end()
 		return true
+	for m_v: Variant in ms:                          # (athletics pinned at 50: the fight timed as these checks were written)
+		(m_v as Node3D).set("athletics", 50.0)
+		((m_v as Node3D).get("inv") as RefCounted).set("athletics", 50.0)
 	var kira: Node3D = ms[0]
 	var wiz: Node3D = ms[2]
 	ok("the third member is the Test Wizard", str(wiz.get("who")).contains("Wizard") and wiz.has_meta("all_moves"), str(wiz.get("who")))

@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -136,9 +136,14 @@ func _ready() -> void:
 ## fired by hand only
 static func make_test_wizard(m: Node3D) -> void:
 	var top := {}
-	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics"]:
+	for k: String in ["martial_arts", "melee_atk", "melee_def", "dodge", "toughness", "strength", "dexterity", "perception", "ranged", "medicine", "mechanics", "athletics", "stealth"]:
 		top[k] = 100.0
 	m.set_meta("combat_stats", top)
+	m.set("athletics", 100.0)
+	m.set("stealth", 100.0)
+	var winv: RefCounted = m.get("inv")
+	if winv != null:
+		winv.set("athletics", 100.0)
 	var powers: Array = []
 	for id: String in KCombatArms.ARMS.keys():
 		powers.append([id, String((KCombatArms.ARMS[id] as Dictionary).get("default", ""))])
@@ -869,6 +874,30 @@ func _run_demo(dt: float) -> void:
 				(jf["stats"] as KCombatStats).stamina = 0.18 * (jf["stats"] as KCombatStats).max_stamina
 				party.call("select", kira)
 				_shot_at = _t + maxf(_blast_t, 1.5)
+		"stealth":
+			# by dusk, Kira sneaking up behind a raider who stands with his back to her; selected: the status window's Sneaking
+			# and Stealth row, athletics in Body; the bar scrolled to its uses (Sneak among them)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var rr: Array = raid(1, 9.0, 0.6)
+				if not rr.is_empty():
+					var rd: Node3D = rr[0]
+					var rfd: Dictionary = combat.call("fighter", rd)
+					(rfd["ai"] as KCombatAI).no_orders()
+					(rfd["ai"] as KCombatAI).target = null
+					rd.set("yaw", 0.0)
+					rd.rotation = Vector3.ZERO
+					combat.call("use_tool", kira, "sneak")
+					kira.call("go_to", [(rd.call("feet") as Vector3) - Vector3(0.0, 0.0, 1.4)])
+				cam_dist = 7.5
+				cam_yaw = 2.4
+				cam_pitch = -0.32
+				party.call("select", kira)
+			if _step == 1 and _t > 6.0:
+				_step = 2
+				var bar3: Node = hud.get("abilities")
+				(bar3.get("_scroll") as ScrollContainer).scroll_vertical = 100000
+				_shot_at = _t + 0.8
 		"wounds":
 			# Kira after a fight: a cut arm, a stab, a burn, a broken leg; a day untended (the fever, a wound infected), one
 			# dressed; selected, so the status window lists her wounds, the fractured leg and a scar from an old one
