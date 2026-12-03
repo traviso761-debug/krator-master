@@ -557,8 +557,45 @@ static func _normalize_link(raw: Dictionary) -> Dictionary:
 		"needs_reload": bool(raw.get("needs_reload", defs.get("needs_reload", raw.get("attacker_followup", "") != ""))),
 		"attacker_followup": String(raw.get("attacker_followup", "")),
 		"vuln_window_s": float(raw.get("vuln_window_s", 1.35)),
+		"aimed": bool(raw.get("aimed", false)),
+		"aim_penalty": float(raw.get("aim_penalty", 0.0)),
 		"outcomes": outcomes,
 	}
+
+
+# ---- a strike aimed at a part of the body ----
+
+## how high a zone is on one who stands, metres: how far a strike made for one zone is from another
+const ZONE_HEIGHT := {"head": 1.55, "chest": 1.30, "left_arm": 1.18, "right_arm": 1.18, "stomach": 1.05, "left_leg": 0.50, "right_leg": 0.50}
+const AIM_STRETCH_MAX := 0.9      # farther than this from the zone it was made for, a strike cannot be turned to it
+const AIM_STRETCH_COST := 0.35    # what each metre of that costs: the defender's chance, added
+const AIM_SMALL_COST := 1.0       # ... and each point of weight a zone is short of the chest's (rules.zone_weights)
+
+
+## how far (metres of height) this strike is from `zone`, of the zone it was made for
+static func aim_stretch(link: Dictionary, zone: String) -> float:
+	var own := String(link.get("target_zone", "chest"))
+	return absf(float(ZONE_HEIGHT.get(own, 1.3)) - float(ZONE_HEIGHT.get(zone, 1.3)))
+
+
+## what aiming this strike at `zone` adds to the defender's chance of meeting it: a small part is harder to find than
+## the chest, and a strike turned from its own line is easier read
+static func aim_penalty(link: Dictionary, zone: String, p_rules: Dictionary = {}) -> float:
+	var w: Dictionary = p_rules.get("zone_weights", {}) if p_rules.get("zone_weights") is Dictionary else {}
+	var small := maxf(0.0, float(w.get("chest", 0.25)) - float(w.get(zone, 0.12))) * AIM_SMALL_COST
+	return clampf(small + aim_stretch(link, zone) * AIM_STRETCH_COST, 0.0, 0.40)
+
+
+## this strike aimed at `zone`: a copy that lands there if it lands, at what that costs. {} if it cannot be turned so far
+static func aim(link: Dictionary, zone: String, p_rules: Dictionary = {}) -> Dictionary:
+	if not ZONE_HEIGHT.has(zone) or aim_stretch(link, zone) > AIM_STRETCH_MAX:
+		return {}
+	var out := link.duplicate(true)
+	out["aim_penalty"] = aim_penalty(link, zone, p_rules)
+	out["aimed"] = true
+	out["target_zone"] = zone
+	out["hit_y"] = float(ZONE_HEIGHT[zone])
+	return out
 
 
 static func _norm_outcome(raw_entry: Variant, default_clips: Array, default_lead: float, default_counter: Variant, default_followup: Variant) -> Dictionary:

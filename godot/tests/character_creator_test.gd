@@ -12,7 +12,7 @@ const BANNED_IDS := [
 	"sasquatch", "khaayken", "coyote_men", "lizardmen", "frogmen", "hykkousoi",
 	"giants", "free_giants", "mpfb_giant", "dalabites", "extraplanar",
 	"screamers", "valley_mutants", "cyber_liches", "cyberliches", "ancients_valley",
-	"bandits", "captives_and_arena", "hazmat_and_trades", "painted_men", "talovolci",
+	"bandits", "captives_and_arena", "hazmat_and_trades", "painted_men",
 ]
 
 var fails := 0
@@ -104,7 +104,7 @@ func _unmount_scene() -> void:
 
 func _test_1_allowed_human_cultures() -> void:
 	var allowed := PlayerAvatar.get_allowed_cultures()
-	ok("KratorPlayerAvatar exposes 18 verified human cultures", allowed.size() == 18, "count=%d" % allowed.size())
+	ok("KratorPlayerAvatar exposes 20 verified human cultures", allowed.size() == 20, "count=%d" % allowed.size())
 
 	var leaked := PackedStringArray()
 	var seen_ids := {}
@@ -197,13 +197,13 @@ func _test_2_all_cultures_male_and_female_kchar_apply() -> void:
 	fig_m.free()
 	fig_f.free()
 
-	ok("All 36 human culture x gender combinations have 0 missing .glb files",
-		total_checked == 36 and missing_glbs.is_empty(),
+	ok("All 40 human culture x gender combinations have 0 missing .glb files",
+		total_checked == 40 and missing_glbs.is_empty(),
 		"checked=%d, issues=%s" % [total_checked, str(missing_glbs)])
-	ok("All 36 human culture x gender combinations apply cleanly to KCharFigure with >= 2 visible meshes",
+	ok("All 40 human culture x gender combinations apply cleanly to KCharFigure with >= 2 visible meshes",
 		zero_mesh_cases.is_empty(),
 		"bad=%s" % str(zero_mesh_cases))
-	ok("All 18 cultures resolve verified Sparring weapon props on disk",
+	ok("All 20 cultures resolve verified Sparring weapon props on disk",
 		bad_combat_props.is_empty(),
 		"bad=%s" % str(bad_combat_props))
 
@@ -211,9 +211,33 @@ func _test_2_all_cultures_male_and_female_kchar_apply() -> void:
 func _test_3_preset_persistence_roundtrip() -> void:
 	var init_store := PlayerAvatar.load_store()
 	var init_presets: Array = init_store.get("presets", [])
-	ok("Default preset store seeds 3 ready-to-play human presets automatically",
-		init_presets.size() == 3 and String(init_store.get("selected_id", "")) != "",
-		"count=%d, selected=%s" % [init_presets.size(), String(init_store.get("selected_id", ""))])
+	var pc_ids_found := {}
+	var pc_bad := PackedStringArray()
+	for pv in init_presets:
+		if pv is Dictionary:
+			var pd: Dictionary = pv
+			pc_ids_found[String(pd.get("id", ""))] = true
+			if String(pd.get("preset_kind", "")) == "pc":
+				var fg_pc := PlayerAvatar.spawn_figure_from_preset(pd, true, true)
+				if fg_pc == null or _count_visible_meshes(fg_pc) < 3:
+					pc_bad.append(String(pd.get("id", "")))
+				if fg_pc != null:
+					fg_pc.free()
+	var has_new_pcs := (
+		pc_ids_found.has("pc_ogadei")
+		and pc_ids_found.has("pc_dawron")
+		and pc_ids_found.has("pc_stefania")
+		and pc_ids_found.has("pc_henrix")
+		and pc_ids_found.has("pc_darmodhi")
+		and pc_ids_found.has("pc_jaqaar")
+		and pc_ids_found.has("pc_rorri")
+		and pc_ids_found.has("pc_zeni")
+		and pc_ids_found.has("pc_styv")
+	)
+	var exp_default := 3 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Default preset store seeds %d presets (3 Wayfarers + %d Recruitable PCs) cleanly" % [exp_default, PlayerAvatar.RECRUITABLE_PC_SPECS.size()],
+		init_presets.size() == exp_default and has_new_pcs and pc_bad.is_empty() and String(init_store.get("selected_id", "")) != "",
+		"count=%d, has_new_pcs=%s, pc_bad=%s" % [init_presets.size(), str(has_new_pcs), str(pc_bad)])
 
 	var custom := {
 		"id": _saved_custom_id,
@@ -335,10 +359,18 @@ func _verify_character_creator_scene() -> void:
 	var c_opt := _active_scene_node.get("_culture_opt") as OptionButton
 	var p_opt := _active_scene_node.get("_preset_opt") as OptionButton
 	var i_opt := _active_scene_node.get("_idle_opt") as OptionButton
+	var tab_grid := _active_scene_node.get("_preset_tab_grid") as GridContainer
 	var cur_pose := String(_active_scene_node.get("_current_pose_clip"))
-	ok("Character Creator has live KCharFigure, 18 culture items, and 4 saved presets",
-		c_fig != null and c_opt != null and c_opt.item_count == 18 and p_opt != null and p_opt.item_count == 4,
-		"cultures=%d, presets=%d" % [c_opt.item_count if c_opt != null else -1, p_opt.item_count if p_opt != null else -1])
+	var exp_total := 4 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Character Creator has live KCharFigure, %d cultures, %d presets, and medium-thumbnail + name preset cards" % [PlayerAvatar.ALLOWED_CULTURES.size(), exp_total],
+		c_fig != null and c_opt != null and c_opt.item_count == PlayerAvatar.ALLOWED_CULTURES.size() and p_opt != null and p_opt.item_count == exp_total and tab_grid != null and tab_grid.get_child_count() == exp_total,
+		"cultures=%d, presets=%d, cards=%d" % [c_opt.item_count if c_opt != null else -1, p_opt.item_count if p_opt != null else -1, tab_grid.get_child_count() if tab_grid != null else -1])
+	var first_card := tab_grid.get_child(0) if (tab_grid != null and tab_grid.get_child_count() > 0) else null
+	var thumb_node := first_card.find_child("PresetThumb", true, false) as TextureRect if first_card != null else null
+	var name_node := first_card.find_child("PresetName", true, false) as Label if first_card != null else null
+	ok("Character preset cards render medium-size thumbnail (>= 160x200) and character name",
+		thumb_node != null and thumb_node.texture != null and thumb_node.custom_minimum_size.x >= 160.0 and name_node != null and name_node.text != "",
+		"thumb=%s, name=%s" % [str(thumb_node.custom_minimum_size if thumb_node != null else Vector2.ZERO), name_node.text if name_node != null else ""])
 	ok("Character Creator defaults to A-Pose on open and syncs preset's Default Idle dropdown",
 		cur_pose == "a_pose" and c_fig != null and c_fig._clip == "" and i_opt != null and i_opt.item_count >= 20,
 		"pose=%s, fig_clip='%s', idles=%d" % [cur_pose, c_fig._clip if c_fig != null else "null", i_opt.item_count if i_opt != null else -1])
@@ -362,8 +394,9 @@ func _verify_gallery_scene() -> void:
 		if e is Dictionary and String((e as Dictionary).get("id", "")) == "lab:character_creator":
 			has_creator_entry = true
 			break
-	ok("Main Gallery includes Character Creator card and Active Avatar selector",
-		has_creator_entry and av_opt != null and av_opt.item_count == 4,
+	var exp_gal_total := 4 + PlayerAvatar.RECRUITABLE_PC_SPECS.size()
+	ok("Main Gallery includes Character Creator card and Active Avatar selector with %d presets" % exp_gal_total,
+		has_creator_entry and av_opt != null and av_opt.item_count == exp_gal_total,
 		"has_card=%s, presets=%d" % [str(has_creator_entry), av_opt.item_count if av_opt != null else -1])
 
 

@@ -1,0 +1,52 @@
+// Node loader for Tiguantin Viejo's V2 town & country baker (mirrors settlements/guari/gu-load.js)
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..', '..');
+global.window = global;
+const load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
+['core/rand/08-core-rand.js', 'core/space/20-core-space.js'].forEach(load);
+fs.readdirSync(path.join(ROOT, 'core', 'city')).filter(f => /^\d\d-city-.*\.js$/.test(f) && !/host|squares|radial|covered/.test(f)).sort().forEach(f => load('core/city/' + f));
+KCITY.lib = { SL, plan: () => PLAN, tune: () => TUNE, KSPACE, Raster, OCC, obb, obbCorners, segDist, polySegDist, resample, clamp, inPoly, cg: () => CG };
+load('settlements/tiguantin-viejo/src/40-tv-town.js');
+fs.readdirSync(path.join(ROOT, 'core', 'hamlet')).filter(f => /^\d\d-hamlet-.*\.js$/.test(f)).sort().forEach(f => load('core/hamlet/' + f));
+load('core/hamlet/ext/21-hamlet-guari.js');
+load('core/world/42-world-roads.js');
+load('settlements/tiguantin-viejo/src/42-tv-country.js');
+
+const GD = path.join(ROOT, 'godot', 'data', 'tiguantin-viejo');
+const META = JSON.parse(fs.readFileSync(path.join(GD, 'ground.json'), 'utf8'));
+const grid = s => { const b = fs.readFileSync(path.join(GD, s.file)); return { s, a: new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4) }; };
+const NEAR = grid(META.near), MID = grid(META.mid), WIDE = grid(META.wide);
+const wgrid = (s, file) => { const b = fs.readFileSync(path.join(GD, file)); return { s, a: b }; };
+const NEARW = wgrid(META.near, META.near.wet), MIDW = wgrid(META.mid, META.mid.wet);
+const sample = (G, x, z) => {
+  const s = G.s, n = s.n, fx = (x + s.half) / s.cell, fz = (z + s.half) / s.cell;
+  const i = Math.max(0, Math.min(n - 2, Math.floor(fx))), j = Math.max(0, Math.min(n - 2, Math.floor(fz)));
+  const tx = Math.max(0, Math.min(1, fx - i)), tz = Math.max(0, Math.min(1, fz - j));
+  const a = G.a[j * n + i], b = G.a[j * n + i + 1], c = G.a[(j + 1) * n + i], d = G.a[(j + 1) * n + i + 1];
+  return (a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz;
+};
+const inside = (s, x, z, m) => Math.abs(x) < s.half - m && Math.abs(z) < s.half - m;
+const ground = (x, z) => inside(META.near, x, z, 4) ? sample(NEAR, x, z) : inside(META.mid, x, z, 32) ? sample(MID, x, z) : sample(WIDE, x, z);
+const wet = (x, z) => inside(META.near, x, z, 4) ? sample(NEARW, x, z) / 255 : inside(META.mid, x, z, 32) ? sample(MIDW, x, z) / 255 : 0;
+const water = (x, z) => {
+  for (const L of (META.lakes || [])) {
+    if (x > L.box[0] && x < L.box[2] && z > L.box[1] && z < L.box[3] && ground(x, z) < L.level) return L.level;
+  }
+  return -1e9;
+};
+
+global.WORLD = {
+  box: () => [-META.wide.half + 4000, -META.wide.half + 4000, META.wide.half - 4000, META.wide.half - 4000],
+  Hland: (x, z) => ground(x, z),
+  water,
+};
+
+const DIMS = { gu_cancha_lord: { w: 28, d: 22, h: 6.2 }, gu_cancha_mid: { w: 20, d: 16, h: 5.4 }, gu_cancha_small: { w: 14, d: 12, h: 5.0 } };
+const dims = (k, v) => DIMS[k] ? { key: k, v: v || 0, w: DIMS[k].w, d: DIMS[k].d, h: DIMS[k].h, fw: DIMS[k].w, fd: DIMS[k].d } : null;
+
+module.exports = {
+  ROOT, META, ground, wet, water, dims, DIMS,
+  make: o => TV_TOWN.make(Object.assign({ dims, ground, tiguantin: META.tiguantin || {} }, o || {})),
+  country: T => TV_COUNTRY.make({ ground, wet, lakes: META.lakes || [], roads: T.roads }),
+};

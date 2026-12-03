@@ -1,0 +1,9 @@
+{
+ "rig": "01a125d2-135e-7787-813b-846e3515f442",
+ "prompt": "A person stands at a well, bends forward and hauls a heavy bucket up on a rope hand over hand, six pulls, then lifts the bucket out to the side and sets it down on the ground",
+ "seconds": 8.0,
+ "mode": "prime",
+ "motion": "01a22e61-991d-7701-b3f7-2d0660ef7b08",
+ "task": "01a22e61-d8b8-7445-ae54-749a18d895ce",
+ "glb": "t2m_draw_water.glb"
+}

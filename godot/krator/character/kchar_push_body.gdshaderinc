@@ -69,7 +69,58 @@ vec2 kc_detail(vec2 d_uv, float layer, float dist) {
 	return d * (1.0 - smoothstep(2.5, 5.0, dist));
 }
 
+// A cape as a simulated sheet (krator/character/kchar_cape.gd): the sheet's particles' displacement from the skinned pose
+// and their normals' change, in the skeleton's space, read at the cape's own UV (u across, v down the back).
+// kcape_wh: the grid's columns and rows, and 1 when it is on (0: the cape as it is skinned)
+uniform sampler2D kcape_d : filter_linear, repeat_disable;
+uniform sampler2D kcape_n : filter_linear, repeat_disable;
+uniform vec3 kcape_wh = vec3(0.0);
+uniform vec4 kcape_air = vec4(0.0, 0.0, 0.0, 1.0);   // the air in the skeleton's space, m/s; w the sign of the sheet's way out along NORMAL
+uniform float kcape_ph = 0.0;
+uniform float kskirt_pad = 0.008;      // over the capsules' own 1 cm (_leg_caps)
+
 void vertex() {
+	if (kcape_wh.z > 2.5) {
+		// a cape at a distance (z 3: KCharCape.sway, a figure stepped as a crowd figure): no simulation. The sheet leans
+		// out along its own normal by the air onto it, more toward the hem (UV.y, squared), rises as it leans (its
+		// length kept, nearly), and ripples with the air's speed. Air from behind does nothing: it never leans inward
+		float cdn = UV.y * UV.y;
+		float con = max(dot(kcape_air.xyz, NORMAL) * kcape_air.w, 0.0);
+		float csp = min(length(kcape_air.xyz), 6.0);
+		float clean = cdn * min(con * 0.075, 0.42);
+		clean += cdn * 0.0012 * csp * csp * sin(TIME * 11.0 - UV.y * 5.0 + UV.x * 4.0 + kcape_ph) * step(0.01, con);
+		clean = max(clean, 0.0);
+		VERTEX += NORMAL * (kcape_air.w * clean) + vec3(0.0, 0.9 * clean * clean, 0.0);
+	} else if (kcape_wh.z > 0.5) {
+		// a cape's grid is its UV (z 1); a skirt's is in CUSTOM2, +1, and 0 on the rest of the piece (z 2: kchar_skirt.gd)
+		vec2 cg = kcape_wh.z > 1.5 ? CUSTOM2.xy - 1.0 : UV;
+		if (cg.x > -0.5) {
+			vec2 cuv = (cg * (kcape_wh.xy - 1.0) + 0.5) / kcape_wh.xy;
+			VERTEX += textureLod(kcape_d, cuv, 0.0).xyz;
+			NORMAL = normalize(NORMAL + textureLod(kcape_n, cuv, 0.0).xyz);
+			if (kcape_wh.z > 1.5) {
+				// a skirt's ring is a particle every few columns: each vertex is kept out of the thighs and shins itself
+				// (their tapered capsules, kcA / kcB / kcR, and a bent knee's corner), so no leg shows between two particles
+				for (int i = 0; i < 4; i++) {
+					if (kcA[i].w <= 0.0) {
+						continue;
+					}
+					vec3 sa = kcA[i].xyz;
+					vec3 sab = kcB[i].xyz - sa;
+					float st = clamp(dot(VERTEX - sa, sab) / max(dot(sab, sab), 1e-8), 0.0, 1.0);
+					int sth = i < 2 ? i : i - 2;
+					float sbend = clamp(1.0 - dot(normalize(kcB[sth].xyz - kcA[sth].xyz), normalize(kcB[sth + 2].xyz - kcA[sth + 2].xyz)), 0.0, 1.0);
+					float sr = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, st) + kskirt_pad
+						+ 0.04 * sbend * (i < 2 ? smoothstep(0.7, 1.0, st) : 1.0 - smoothstep(0.0, 0.3, st));
+					vec3 sd = VERTEX - (sa + sab * st);
+					float sl = length(sd);
+					if (sl < sr && sl > 1e-5) {
+						VERTEX += sd * ((sr - sl) / sl);
+					}
+				}
+			}
+		}
+	}
 	kc_push(VERTEX, NORMAL, CUSTOM1.x, CUSTOM1.y);
 	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 	v_rest_y = CUSTOM1.x;
@@ -319,6 +370,19 @@ void fragment() {
 	}
 #endif
 
+	// The INSIDE of a garment (a robe's seen up a lifted hem, a sleeve's at the cuff) is in its own shade. Lit as the
+	// outside is, with the outside's gloss, back light and rim, a robe lifted by a kick showed its inside as pale sheets
+	// that read as see-through (the owner's frames, 2026-11-30): darkening the colour alone did nothing, the pale was
+	// the light added on top. Matte, self-shadowed, half the colour
+	if (!FRONT_FACING) {
+		ALBEDO *= 0.5;
+		SPECULAR = 0.0;
+		ROUGHNESS = 1.0;
+		AO = 0.3;
+		AO_LIGHT_AFFECT = 1.0;
+		BACKLIGHT = vec3(0.0);
+		RIM = 0.0;
+	}
 	// Push back-faces slightly deeper so folded two-sided cloth/skirts never Z-fight their own outer wall
 	vec4 bc = PROJECTION_MATRIX * vec4(VERTEX.xy, VERTEX.z - BACK_DEPTH, 1.0);
 	DEPTH = FRONT_FACING ? FRAGCOORD.z : bc.z / bc.w;

@@ -1,0 +1,71 @@
+{
+  "biome": "firebliss",
+  "station": "mons",
+  "page": "biomes/firebliss/dist/firebliss-mons.html",
+  "box": [
+    160,
+    880,
+    640,
+    1360
+  ],
+  "hero_view": {
+    "name": "The acid field",
+    "pos": [
+      460.05,
+      5489.72,
+      1192.06
+    ],
+    "target": [
+      300,
+      5483.49,
+      1000
+    ],
+    "agl": 9,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A hot spring",
+      "pos": [
+        433.26,
+        5496.88,
+        1240.93
+      ],
+      "target": [
+        450,
+        5481.64,
+        1220
+      ],
+      "agl": 15.6,
+      "wet": false
+    },
+    {
+      "name": "The acid field",
+      "pos": [
+        460.05,
+        5489.72,
+        1192.06
+      ],
+      "target": [
+        300,
+        5483.49,
+        1000
+      ],
+      "agl": 9,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 6060,
+    "buckets": 1,
+    "triangles": 316572,
+    "materials": 16,
+    "textures": 14,
+    "records": 194,
+    "errors": 0,
+    "hazards": 32
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

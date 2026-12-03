@@ -1,0 +1,55 @@
+{
+  "biome": "labyrinth",
+  "station": "mesas",
+  "page": "biomes/labyrinth/dist/labyrinth-mesas.html",
+  "box": [
+    1504,
+    -512,
+    1984,
+    -32
+  ],
+  "hero_view": {
+    "name": "The east mesa's face",
+    "pos": [
+      1532,
+      2632.2,
+      -200
+    ],
+    "target": [
+      3600,
+      6771.61,
+      -400
+    ],
+    "agl": 6.04,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The east mesa's face",
+      "pos": [
+        1532,
+        2632.2,
+        -200
+      ],
+      "target": [
+        3600,
+        6771.61,
+        -400
+      ],
+      "agl": 6.04,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 8,
+    "instances": 130,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 85,
+    "textures": 16,
+    "records": 8,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

@@ -17,6 +17,9 @@ var kits_reg: KratorKits = null
 var loaded_kits := {}
 var missing_kits := {}
 var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material, tris, quantiles}], "meta": Dictionary }
+## optional: "<kitId>:<pieceKey>#<v>" -> true. When set, ensure_kit prepares only these prototypes (the crease bake and the
+## colour conversion are the costly part of a kit's load); empty, every prototype as before.
+var only_protos := {}
 
 
 func _init(p_kit_dir := "res://data/kits", p_default_kit := "islanders") -> void:
@@ -66,6 +69,8 @@ func ensure_kit(kit_id: String) -> bool:
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
 	var indexed := 0
 	for pkey in proto_table:
+		if not only_protos.is_empty() and not only_protos.has(kit_id + ":" + str(pkey)):
+			continue
 		var pmeta: Dictionary = proto_table[pkey]
 		var node_name := str(pmeta.get("node", ""))
 		var pnode := scene.find_child(node_name.validate_node_name(), true, false)
@@ -135,6 +140,7 @@ const KIT_TEX_FALLBACKS := {
 	"voth": ["kits/catalog/tex", "settlements/voth/tex", "settlements/voth/catalog/tex"],
 	"voth-scrap": ["settlements/voth/catalog/tex", "kits/catalog/tex", "settlements/voth/tex", "kits/post-apoc/tex"],
 	"beast-riders": ["kits/beast-riders/tex", "kits/catalog/tex"],
+	"korona": ["kits/korona/tex", "kits/catalog/tex"],
 	"highlands-republican": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"highlands-rustic": ["kits/highlands/tex", "settlements/iziz/tex"],
 	"painted-men": ["kits/painted-men/tex", "kits/highlands/tex", "settlements/iziz/tex"],

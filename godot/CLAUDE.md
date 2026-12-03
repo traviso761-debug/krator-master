@@ -1,6 +1,6 @@
 # Godot 4.7.2 Rules (`godot/`)
 
-Read `.claude/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls.md`) before porting building kits, authoring Godot-native settlements, writing procedural `SurfaceTool` / CSG architecture, or editing `.gdshader` files.
+Read `.agents/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls.md`) before porting building kits, authoring Godot-native settlements, writing procedural `SurfaceTool` / CSG architecture, or editing `.gdshader` files.
 
 ## Hard Invariants for Every `godot/` Change
 
@@ -30,6 +30,7 @@ Read `.claude/skills/godot-worldbuilding/SKILL.md` (and its `references/pitfalls
 6. **Godot-Native 1K PBR Characters, Modular Cargo & Zero-Orphan World Wiring**:
    - Activate `character-modeling` for `krator/character/` or `tools/godot_native_garments/`: keep HTML-parity `core/charactermodels/` untouched on native overlay builds (`KCharNativeKits`), supply Lengyel `TANGENT`s + `orm_tex` (`R=AO, G=Rough, B=Metal`) to `kchar_push.gdshader`, encode 1K Albedo/Normal as JPEG Q95 + `512×512` ORM, and evict `KCharFigure._cache` in bulk sweeps.
    - Activate `krator-props-and-furniture` for `data/props/trade/`, `hero_station_rig.gd`, `caravan_spawner.gd`, and interiors: rest cargo/station `.glb`s at `min_y = 0.000 m`, attach cultural emblems dynamically via `Socket_*` from `cultural_packaging_kit.glb`, and wire every new prop/furniture/station through Waves A–D (`walk.gd`, `catalog-props.glb`, `pick_pool_test.gd`).
+   - Reuse existing `kits/fauna/models/*.json` meshes first (`0` paid Meshy calls without owner sign-off) and project 3D glossy eyes (`add_gaze_eye`, `rough = 0.04`) orthographically onto outer skull surfaces; keep `Pivot_PlatenBlock` decoupled from bounded front-arc press levers (`press_bar_y`) in `hero_station_rig.gd`, and set `layers = 3` on indoor settlement fixtures.
 
 7. **Embodied Simulation, Vehicles, Flora/Weather & Avatar Invariants**:
    - Activate `painting-to-3d-world` (`5ad`) and `godot-worldbuilding` (`§19–§20`) for settlement sims, vehicles, flora/weather, and player avatars: **zero placeholder box `MultiMesh` NPCs/carts**, `0` off-bed sleepers, `0.00000` goods/money ledger residual, `Node.duplicate()` template sharing for runtime `GLTFDocument` rigs (`fauna_rigged.glb`), sequential invariant vehicle headway (`>= 4.8 m`, `0` building clips), empty-handed instrument peering, **3rd-person-walk-only** player avatar visibility, coupled 3D bark+foliage + settlement lawn/verge 3D grass + surface snow accumulation, strictly alphabetical `.godot/global_script_class_cache.cfg`, and quoted `'--'` CLI args in PowerShell.

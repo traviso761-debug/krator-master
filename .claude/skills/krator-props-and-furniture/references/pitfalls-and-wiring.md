@@ -15,6 +15,12 @@
 - **Origin Mismatch (`min_y != 0.000 m`)**: Centering mesh vertices on bbox midpoint puts half the sack/crate underground (`y < 0`) on cart beds and bazaar tables. Always shift `V[:, 1] -= V[:, 1].min()` on resting container geometry *before* placing `Socket_*` nodes, and assert `abs(min_y) <= 1e-4` in builder self-checks.
 - **Socket Normal Orientation**: Orient `Socket_Emblem`, `Socket_Seal`, and `Socket_Flourish` local `+Z` outward along the host surface normal (and `+Y` upright) with `-1.5 mm` inward seating so attached cultural seals/wax/plaques never float off curved sack bellies or barrel staves.
 - **PIL & NumPy Heightfield Traps**: Broadcast 1D coordinate arrays explicitly (`np.broadcast_to(..., (S, S))`) before 2D heightfield math, and use `PIL.ImageDraw.line(..., width=w)` (PIL `ImageDraw` has no `.polyline()` method!).
+- **Coupled Press Levers & `_classify_pivot_mode` Substring Collisions (`hero_station_rig.gd`)**:
+  - Never parent a square `PlatenBlock` under a rotary `CapstanBar`/`PullBar` pivot (spins the platen inside cheek guides and sweeps the bar `360°` through side posts). Keep `Pivot_PlatenBlock` as a sibling translating strictly along `-Y` (`platen_drop_y`) and clamp press bars to a bounded `+Z` arc (`press_bar_y: sin(t * 2.4) * 0.48` rad).
+  - Match compound pivot tokens (`escapementwaterwheel`, `waterwheel`, `cabledrum`, `maindrum`, `sheavepulley`, `windlasscrank`, `wheelshaft`, `screwbarrel`) *before* generic `"arm"`/`"wheel"`/`"door"` substrings in `_classify_pivot_mode`, and verify all stations across 8 phases (`waves_abc_integration_test.gd`, `dirty == 0`).
+- **Fauna Reuse, Skull-Proud 3D Glossy Eyes & Megafauna Hide Normals**:
+  - Import existing rigged/static meshes from `kits/fauna/models/*.json` (`draught-millipede`, `staghorn-beetle`, `elephant-bug`, `beetle`, `giant-land-crab`, `spider#*`, `giant-dragonfly`, `quetzalcoatlus`, `ostrich`, `runnerbird`, etc.) before authoring procedural stand-ins.
+  - Project 3D eyes orthographically onto the outer skull surface (`add_gaze_eye`, `rough = 0.04` wet specular cornea + iris + pupil) so eyes read clearly in 3/4 and profile views, and use fine reticulated micro-grain normals (never coarse blobby noise) on pachyderm/megafauna hides.
 
 ## 3. Practical Runtime Integration Checklist (Waves A–D)
 Whenever a new regional or cultural asset batch lands, verify all four runtime layers:

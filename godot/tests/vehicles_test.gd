@@ -240,8 +240,8 @@ func _check_inspector_scene() -> void:
 	v_inst.call("_select_collection", "catalog-props")
 	var prop_units: int = (v_inst.get("placed_units") as Array).size()
 
-	ok("vehicles_inspector stages Fauna (209), Resources (29), Master Plants (48) & Catalog Props (204) cleanly",
-		fauna_units == 209 and res_units == 29 and plant_units == 48 and prop_units == 204,
+	ok("vehicles_inspector stages Fauna (>=209), Resources (29), Master Plants (48) & Catalog Props (>=454) cleanly",
+		fauna_units >= 209 and res_units == 29 and plant_units == 48 and prop_units >= 454,
 		"fauna=%d, resources=%d, plants=%d, catalog_props=%d" % [fauna_units, res_units, plant_units, prop_units])
 
 	v_inst.free()

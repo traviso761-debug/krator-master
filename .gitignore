@@ -85,3 +85,8 @@ godot/data/characters/*_history.jsonl
 # Local Windows GUI launcher shortcut built by tools/build_krator_exe.py
 /Krator.exe
 /Krator.pck
+godot/data/esper/kits/
+godot/data/esper/props/
+
+# The Eastern Highlands open world's ground (biomes/ehighlands/tools/bake_region_ground.py): generated, ~1 GB
+godot/data/ehighlands-ground/

@@ -146,6 +146,32 @@ func _build_clip_catalog() -> void:
 	var cat: Dictionary = StudioHelpers.build_clip_catalog(clips_doc)
 	all_clips = cat["clips"] as Array[Dictionary]
 	group_ids = cat["groups"] as Array[String]
+	# the clip packs' clips too (data/characters/clip-packs/*.json: clips beside anims.glb, tools/make_mpfb.py clip-pack),
+	# each under its own group and under "pack: <name>"
+	var seen := {}
+	for cd: Dictionary in all_clips:
+		seen[str(cd["key"])] = true
+	var pdir := "res://data/characters/clip-packs"
+	if DirAccess.dir_exists_absolute(pdir):
+		var files := DirAccess.get_files_at(pdir)
+		files.sort()
+		for pf: String in files:
+			if not pf.ends_with(".json"):
+				continue
+			var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(pdir + "/" + pf))
+			if not (doc is Dictionary):
+				continue
+			for cv: Variant in ((doc as Dictionary).get("clips", []) as Array):
+				var pc: Dictionary = cv as Dictionary
+				var pk := str(pc.get("key", ""))
+				if pk == "" or seen.has(pk):
+					continue
+				seen[pk] = true
+				var pg := str(pc.get("group", "other"))
+				if not group_ids.has(pg):
+					group_ids.append(pg)
+				all_clips.append({"key": pk, "label": "%s  [%s]" % [str(pc.get("label", pk)), pf.get_basename()], "group": pg,
+					"loop": bool(pc.get("loop", true)), "hold": {}, "two_hands": []})
 
 func _build_ui(parent: Control) -> void:
 	ui_root = Control.new()

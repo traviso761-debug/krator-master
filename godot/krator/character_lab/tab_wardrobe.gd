@@ -14,7 +14,7 @@ const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
 const MIXER_SLOTS := ["head", "torso", "legs", "feet", "gloves", "back", "hair", "beard", "implant"]
 const MACRO_MORPHS := [{"id": "height", "label": "Height"}, {"id": "weight", "label": "Weight"}, {"id": "muscle", "label": "Muscle"}, {"id": "age", "label": "Age"}]
 const ANC_KEYS := ["african", "asian", "caucasian"]
-const PREVIEW_CLIPS := ["idle", "walk", "run", "combat_idle", "ual_talk", "turn_left"]
+const PREVIEW_CLIPS := ["a_pose", "idle", "walk", "run", "combat_idle", "ual_talk", "turn_left"]
 var host: Node3D = null
 var stage_root: Node3D = null
 var ui_root: Control = null
@@ -25,12 +25,14 @@ var props_by_id: Dictionary = {}
 var sliders_doc: Dictionary = {}
 var comments_map: Dictionary = {}
 var fig: KCharFigure = null
+var hero_glb_fig: Node3D = null
+var active_hero_glb_path: String = ""
 var current_body: String = "mpfb_male"
 var current_rec: Dictionary = {}
 var current_held: Dictionary = {"R": null, "L": null, "both": false}
 var current_outfit_id: String = ""
 var current_outfit_label: String = ""
-var current_clip: String = "idle"
+var current_clip: String = "a_pose"
 var seed_counter: int = 7
 var all_outfits: Array = []
 var filtered_outfits: Array = []
@@ -107,13 +109,22 @@ func set_active(active: bool) -> void:
 			roll_stranger()
 
 func get_active_figures() -> Array:
+	if hero_glb_fig != null and is_instance_valid(hero_glb_fig) and hero_glb_fig.visible:
+		return [hero_glb_fig]
 	if fig != null and is_instance_valid(fig):
 		return [fig]
 	return []
 
 func step_tab(dt: float) -> void:
-	if fig != null and is_instance_valid(fig) and stage_root != null and stage_root.visible:
-		fig._process(clampf(dt, 0.0, 0.05))
+	if stage_root == null or not stage_root.visible:
+		return
+	var sdt: float = clampf(dt, 0.0, 0.05)
+	if hero_glb_fig != null and is_instance_valid(hero_glb_fig) and hero_glb_fig.visible:
+		if current_clip != "a_pose":
+			hero_glb_fig._process(sdt)
+		return
+	if fig != null and is_instance_valid(fig):
+		fig._process(sdt)
 
 static func _has_body_pieces(body_id: String) -> bool:
 	return DirAccess.dir_exists_absolute("%s/pieces/%s" % [StudioData.DATA_DIR, body_id])
@@ -228,7 +239,9 @@ func _build_left_column(lv: VBoxContainer) -> void:
 		_clip_opt.add_item(cp)
 	_clip_opt.item_selected.connect(func(idx: int):
 		current_clip = _clip_opt.get_item_text(idx)
-		if fig != null:
+		if hero_glb_fig != null and is_instance_valid(hero_glb_fig) and hero_glb_fig.visible:
+			_sync_hero_glb_clip()
+		elif fig != null:
 			fig.play(current_clip)
 			fig._process(0.05)
 	)
@@ -488,6 +501,10 @@ func select_culture_and_tier(people_id: String, tier_id: String, body_id: String
 	current_rec = rec
 	current_outfit_id = "%s.%s" % [people_id, tier_id] if tier_id != "" else people_id
 	current_outfit_label = StudioData.format_role_first(tier_id, oset, p) if not p.is_empty() else current_outfit_id
+	var want_hero_glb: String = str(oset.get("hero_glb", ""))
+	if want_hero_glb == "" and current_outfit_id == "izani.phil":
+		want_hero_glb = "heroes/phil.glb"
+	_set_hero_glb_override(want_hero_glb, float(oset.get("hero_scale", 1.045)))
 	var h_spec: Dictionary = rec.get("hold", {}) as Dictionary if rec.get("hold") is Dictionary else {}
 	current_held = {
 		"R": h_spec.get("R", null),
@@ -518,6 +535,7 @@ func roll_stranger() -> void:
 	var want_cult: String = _cult_ids[clampi(_cult_opt.selected, 0, _cult_ids.size() - 1)] if not _cult_ids.is_empty() else "all"
 	var p: Dictionary = peoples_by_id.get(want_cult, peoples[seed_counter % peoples.size()] if not peoples.is_empty() else {}) as Dictionary
 	var pid: String = str(p.get("id", "historians"))
+	_set_hero_glb_override("", 1.0)
 	current_rec = KChar.stranger(seed_counter * 101 + 7, fig.kit, p)
 	var tid: String = str(current_rec.get("tier", ""))
 	current_outfit_id = "%s.%s" % [pid, tid] if tid != "" else pid
@@ -563,12 +581,55 @@ func _on_hand_prop_picked(side: String, idx: int) -> void:
 	current_held[side] = pid if pid != "" else null
 	_apply_current_hold()
 
+func _set_hero_glb_override(rel_glb: String, body_scale: float = 1.045) -> void:
+	var full_p: String = "%s/%s" % [StudioData.DATA_DIR, rel_glb.trim_prefix("/")] if rel_glb != "" else ""
+	if full_p == "" or not FileAccess.file_exists(full_p):
+		if hero_glb_fig != null and is_instance_valid(hero_glb_fig):
+			if hero_glb_fig.get_parent() != null:
+				hero_glb_fig.get_parent().remove_child(hero_glb_fig)
+			hero_glb_fig.queue_free()
+		hero_glb_fig = null
+		active_hero_glb_path = ""
+		if fig != null and is_instance_valid(fig):
+			fig.visible = true
+		return
+	if hero_glb_fig == null or not is_instance_valid(hero_glb_fig) or active_hero_glb_path != full_p:
+		if hero_glb_fig != null and is_instance_valid(hero_glb_fig):
+			if hero_glb_fig.get_parent() != null:
+				hero_glb_fig.get_parent().remove_child(hero_glb_fig)
+			hero_glb_fig.queue_free()
+		hero_glb_fig = KratorSimCrowd.HeroGlbFigure.make_from_glb(full_p, body_scale)
+		active_hero_glb_path = full_p
+		stage_root.add_child(hero_glb_fig)
+	hero_glb_fig.visible = true
+	if fig != null and is_instance_valid(fig):
+		fig.visible = false
+	_sync_hero_glb_clip()
+
+func _sync_hero_glb_clip() -> void:
+	if hero_glb_fig == null or not is_instance_valid(hero_glb_fig):
+		return
+	var p_anim: AnimationPlayer = hero_glb_fig.get("player") as AnimationPlayer
+	if p_anim == null:
+		return
+	if current_clip == "a_pose":
+		p_anim.stop()
+		if hero_glb_fig.get("skeleton") is Skeleton3D:
+			(hero_glb_fig.get("skeleton") as Skeleton3D).reset_bone_poses()
+	else:
+		var resolved_c: String = KratorSimCrowd._resolve_anim(hero_glb_fig, current_clip)
+		hero_glb_fig.call("play", resolved_c)
+		hero_glb_fig._process(0.05)
+
 func _apply_current_record() -> void:
 	if fig == null:
 		return
 	fig.apply(current_rec)
 	fig.play(current_clip)
 	fig._process(0.05)
+	if hero_glb_fig != null and is_instance_valid(hero_glb_fig) and hero_glb_fig.visible:
+		fig.visible = false
+		_sync_hero_glb_clip()
 	if host != null and host.has_method("refresh_active_debug_mode"):
 		host.call("refresh_active_debug_mode")
 

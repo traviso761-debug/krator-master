@@ -1,0 +1,278 @@
+{
+ "compiler_version": 2,
+ "culture": "dzagh_vardzi",
+ "module": "dzagh_vardzi_arms",
+ "compile_seconds": 7.95,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 13,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 10.88,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Heirloom Kartvelian Silver-Niello & Nephrite-Pommel Khmali Broadsword",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "sword",
+   "blade": [
+    0.085,
+    0.865
+   ],
+   "sheath": "dv_broadsword_nephrite_scabbard",
+   "id": "dv_silver_chased_broadsword",
+   "name": "Heirloom Kartvelian Silver-Niello & Nephrite-Pommel Khmali Broadsword",
+   "glb": "pieces/props/dv_silver_chased_broadsword.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Crimson-Leather, Gilt-Skarn & Sawn-Nephrite Broadsword Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "for_weapon": "dv_silver_chased_broadsword",
+   "id": "dv_broadsword_nephrite_scabbard",
+   "name": "Crimson-Leather, Gilt-Skarn & Sawn-Nephrite Broadsword Scabbard",
+   "glb": "pieces/props/dv_broadsword_nephrite_scabbard.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Caucasian Bronze & Magnetite Buckler w/ Cabochon Nephrite Boss",
+   "slot": "shield",
+   "hand": "L",
+   "kind": "shield",
+   "low_turn": 90,
+   "id": "dv_nephrite_bossed_buckler",
+   "name": "Caucasian Bronze & Magnetite Buckler w/ Cabochon Nephrite Boss",
+   "glb": "pieces/props/dv_nephrite_bossed_buckler.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Akhtamar Ablaq, Magnetite & Nephrite-Cross Heirloom Kite Shield",
+   "slot": "shield",
+   "hand": "L",
+   "kind": "shield",
+   "low_turn": 90,
+   "id": "dv_magnetite_heirloom_kite_shield",
+   "name": "Akhtamar Ablaq, Magnetite & Nephrite-Cross Heirloom Kite Shield",
+   "glb": "pieces/props/dv_magnetite_heirloom_kite_shield.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Red-Cypress & Tin-Bronze Sky-Bridge Dueling Lance w/ Silk Pennant",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "spear",
+   "blade": [
+    1.18,
+    1.62
+   ],
+   "support": [
+    0.0,
+    -0.32,
+    0.0,
+    0.0,
+    0.36,
+    0.0
+   ],
+   "id": "dv_skybridge_dueling_lance",
+   "name": "Red-Cypress & Tin-Bronze Sky-Bridge Dueling Lance w/ Silk Pennant",
+   "glb": "pieces/props/dv_skybridge_dueling_lance.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Dzagh-Mep'e Golden-Skarn & Magnetite-Banded Royal Flanged Mace",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "mace",
+   "blade": [
+    0.35,
+    0.585
+   ],
+   "id": "dv_skarn_flanged_mace",
+   "name": "Dzagh-Mep'e Golden-Skarn & Magnetite-Banded Royal Flanged Mace",
+   "glb": "pieces/props/dv_skarn_flanged_mace.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Archaic Composite Gorge-Ibex Horn & Red-Cypress Recurve Bow",
+   "slot": "hand",
+   "hand": "L",
+   "both": true,
+   "kind": "bow",
+   "arrow_arm": 1.65,
+   "arrow": "dv_gorge_arrow",
+   "string": [
+    0.0,
+    0.62,
+    -0.095,
+    0.0,
+    -0.62,
+    -0.095
+   ],
+   "id": "dv_gorge_ibex_horn_bow",
+   "name": "Archaic Composite Gorge-Ibex Horn & Red-Cypress Recurve Bow",
+   "glb": "pieces/props/dv_gorge_ibex_horn_bow.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Red-Cypress & Tin-Bronze Fletched Gorge Arrow",
+   "hand": "R",
+   "kind": "arrow",
+   "length": 0.78,
+   "for_weapon": "dv_gorge_ibex_horn_bow",
+   "id": "dv_gorge_arrow",
+   "name": "Red-Cypress & Tin-Bronze Fletched Gorge Arrow",
+   "glb": "pieces/props/dv_gorge_arrow.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Silver-Filigree, Ibex-Horn & Nephrite Caucasian Kindjal Dagger",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "dagger",
+   "blade": [
+    0.066,
+    0.425
+   ],
+   "id": "dv_kindjal_dagger",
+   "name": "Silver-Filigree, Ibex-Horn & Nephrite Caucasian Kindjal Dagger",
+   "glb": "pieces/props/dv_kindjal_dagger.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Ashugh-Gmiri Red-Cypress & Silver-Strung Three-String Panduri Lute",
+   "slot": "hand",
+   "hand": "L",
+   "kind": "tool",
+   "id": "dv_panduri_lute",
+   "name": "Ashugh-Gmiri Red-Cypress & Silver-Strung Three-String Panduri Lute",
+   "glb": "pieces/props/dv_panduri_lute.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Silver-and-Nephrite Khantsi Horn of Century-Buried Mep'e-Qvevri Brandy",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "cup",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.14,
+    0.025
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "id": "dv_mepe_qvevri_horn_cup",
+   "name": "Silver-and-Nephrite Khantsi Horn of Century-Buried Mep'e-Qvevri Brandy",
+   "glb": "pieces/props/dv_mepe_qvevri_horn_cup.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Sunny-Wall Apricot-Badagi & Walnut Churchkhela on Shotis Puri Skewer",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "food",
+   "point": [
+    0.0,
+    0.215,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "id": "dv_apricot_walnut_churchkhela",
+   "name": "Sunny-Wall Apricot-Badagi & Walnut Churchkhela on Shotis Puri Skewer",
+   "glb": "pieces/props/dv_apricot_walnut_churchkhela.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "grip": "fist",
+   "godot_native": true
+  },
+  {
+   "label": "Sawn Polished Emerald-Nephrite Weregild Tally-Slab & Skarn Clasp",
+   "slot": "hand",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Slab_0": "nephrite_tally_counterplate"
+   },
+   "id": "dv_nephrite_weregild_slab",
+   "name": "Sawn Polished Emerald-Nephrite Weregild Tally-Slab & Skarn Clasp",
+   "glb": "pieces/props/dv_nephrite_weregild_slab.glb",
+   "people": "dzagh_vardzi",
+   "culture_label": "Petty Gorge-Kingdoms of Dzagh-Vardzi",
+   "subset": "Dzagh-Vardzi Chivalric Arms & Troubadour Props",
+   "godot_native": true
+  }
+ ]
+}

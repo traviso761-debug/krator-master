@@ -96,14 +96,14 @@
     return { bodies: [{ id: 'house', poly: p0, y: 0, levels: [{ h: h0 }, { h: h1 }], wall: WALL, roof: 'flat',
       doors: [{ at: [0, frontZ(p0)], w: 1.3 }], stair: STEEP, program: [['living', 'kitchen'], ['bedroom', 'bedroom']] }] };
   }
-  items.push(Object.assign({ key: 'mid_djenne_house', name: 'Djenne-front town house', culture: CULT, wealth: 0.5, types: DW, lot: [11, 9],
+  items.push(Object.assign({ key: 'mid_djenne_house', name: 'Djenne-front town house', culture: 'sahelian', wealth: 0.5, types: DW, lot: [11, 9],
     note: 'variant 0: the battered adobe block 9.4 x 7.0 (centre z -0.4, H 6.4), two storeys of 3.2 m under a parapeted roof terrace, ' +
       'the door at x 0 in the potige panel (the panel and the pinnacled pilasters stand outside the wall). Variant 1 (red adobe, H 7.4, ' +
       'storeys of 3.7) is #1; variant 2 (one storey, H 4.3, white wash on a black base) is #2' }, djenne(0)));
-  items.push(Object.assign({ key: 'mid_djenne_house#1', name: 'Djenne-front town house (variant 2: red adobe, tall storeys)', culture: CULT,
+  items.push(Object.assign({ key: 'mid_djenne_house#1', name: 'Djenne-front town house (variant 2: red adobe, tall storeys)', culture: 'sahelian',
     wealth: 0.5, types: DW, lot: [11, 9],
     note: 'variant 0\'s block at H 7.4: the upper floor at 3.7 (windows at 2.0 and 5.2), the wide potige with five pinnacles' }, djenne(1)));
-  items.push(Object.assign({ key: 'mid_djenne_house#2', name: 'Djenne-front town house (variant 3: one storey, white wash)', culture: CULT,
+  items.push(Object.assign({ key: 'mid_djenne_house#2', name: 'Djenne-front town house (variant 3: one storey, white wash)', culture: 'sahelian',
     wealth: 0.5, types: DW, lot: [11, 9],
     note: 'one storey (H 4.3, the roof deck at 4.26): a living room with the hearth and a bedroom (a third room does not fit beside them); the black base band is paint, not a plinth' }, djenne(2)));
 

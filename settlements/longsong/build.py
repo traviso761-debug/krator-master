@@ -248,7 +248,7 @@ def _kchar():
             'bodies': bodies}
     return 'var LS_KCHAR=%s;\nLS_KCHAR.pieces=%s;\n' % (json.dumps(data, separators=(',', ':')), json.dumps(need))
 # the Xanadu kit (kits/xanadu/kit_bundle.py; its texture pack is still settlements/xanadu's) and the isle demo's kit-piece flattener (isleFlatten, read in place)
-XA = os.path.join(ROOT, 'settlements', 'xanadu')
+XA = os.path.join(ROOT, 'kits', 'xanadu')
 XA_FAMS = ('cloth', 'clothR', 'corrugate', 'plaster', 'stone', 'tarp', 'thatch', 'white', 'wood', 'woodV', 'xBandC', 'xEarth', 'xMosC',
            'xMosD', 'xPenbey', 'xRubble', 'xSun', 'xTiles', 'xValance', 'xWash')   # the MAT keys the village buildings use (2026-10-20)
 def _xa_skip():

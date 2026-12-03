@@ -2,7 +2,45 @@
 
 What the port does with the hazard records (`README.md` here; `GODOT-PLAN.md` Phase 2, the registry; `biomes/HAZARD-RESEARCH.md`).
 Built so far (2026-10-26): the export's own `hazards` section and the importer's Area3Ds (`KratorWorld.hazards`,
-`godot/krator/world_import.gd`; `godot/tests/export/lod_test.gd`). Not yet: `KHazard`, navigation, status, the overlay.
+`godot/krator/world_import.gd`; `godot/tests/export/lod_test.gd`). 2026-12-02: `KHazard` (`godot/krator/hazard/khazard.gd`:
+make, shape, inside, beyond, the clock and `phase`, state with triggers, mines and `until`, radiant, soak, doses, time,
+MINES, blast, leaves), `KHazardSet` (the live records with their Area3Ds, `step_on` for triggers and mines, what a mine
+leaves, the overlay; `from_import` takes the importer's Hazards node) and `KHazardExposure` (a walker's soak and doses fed
+to the combat statuses, `godot/krator/combat/kcombat_status.gd`). `godot/tests/hazard/khazard_test.gd` checks it against
+`golden.json`, the page's KHAZ sampled by `make_golden.js`. Also ported, the same day: the ambient bridge
+(`KHazardSet.provide(field, fn)`, `ambient`, `sight`, `aim`; `KHazard.ambient`, `sight`, `seen`, checked against the page) fed
+to each walker (the air's heat, cold and dust as their own slow statuses, `overheated`, `chilled`, `breathless`; sight
+limits whom a fighter notices), the looks (`KHazardLook`: lava's crust, burning ground, gas, frost, motes) and the air
+(`KHazardAir`: fog by the sight range, dust blowing).
+
+Then (2026-12-02, later): **every named stateFn** in `godot/krator/hazard/states/` (each family's `register(states)`; KHazard
+loads them on first use and passes the point, and the walker's height as each family's static `cur_y`): `KTRAPS.state`,
+`KFIRE.run` (its run built from the export's `front`), `KLAVA.flow`, `GEYSER.state`, `KORONA.pitState`, `GODT.lake`
+(traps_fire_lava.gd, kits.gd); `KHAZ.crust`, `under`, `night` (the hour from the Atmos autoload unless a host binds one),
+`front` (env.gd, with the crust API: `KHazardEnv.load_on`, `mend`, `broken_state` / `restore` for the save game);
+`KHAZ.rockburst`, `inrush`, `seal` (tunnels.gd); `KHAZ.tide`, `race`, `tsunami` (water.gd); `GILLS.suck`, `LUNG.breath`
+(breath.gd). Each is checked against the page by its own golden under `godot/tests/hazard/states/`. `move` and `shape.pool`
+(`KHazard.move_at`, `pool_k`, `KHazardSet.drift`) are in golden.json too. A crust gives way under a body's mass in
+`KHazardSet.step_on`; an inrush's dose is scaled by the water over the feet in `KHazardExposure`. Navigation is not
+Godot's NavigationRegion3D yet: `KHazardSet.path(from, to, known)` is an A* on a half-metre grid round the hazards a side
+knows (`nav` from the record or the kind's row; avoid is impassable, travel a cost, a known heat's radiant reach a cost),
+and `notice(p, sight, known, dt, probe, faction)` is how a side learns them (seen within sight, felt, a hidden mine found
+by probing beside it, its own side's mines from anywhere). Gaps the ports name: `GODT.lake`'s pit volume table and
+`WATER.tsunami`'s solver are not in the export; `GILLS.suck` reads `gills_days`, not the page clock; `KFIRE.run`'s
+per-cell radiant heat uses the record's own radiant. Taboos are ported (`KHazardSet.add_taboo`, `forbids`, `taboo_ok`,
+`taboo_audit`; the export's `areas` through `from_import`; checked against the page in golden.json).
+
+**Navigation, as built (2026-12-02).** `godot/krator/hazard/knav.gd` (`KNav`) bakes a navigation mesh per side with
+`NavigationServer3D.bake_from_source_geometry_data`: the ground, every ruin's standing floor pieces and flights (so a tower's
+storeys are mesh and its stair the way up), the ruins' walls and columns as obstructions, the side's known avoid records
+(a weak floor only on its own storey) and the taboos barring its culture kept off by the agent's radius, and its known
+hard-going records cut out and laid back as polygons costed by their `nav.travel` (Godot's travel_cost, done by hand).
+The path is A* over the baked polygons and a funnel, run here: the server's map syncs only on a physics frame. The fight
+(`kparty_combat`) keeps one per side, rebaked at most once a second when what the side knows, the taboos or the ruins
+change. Ruins: `godot/krator/hazard/kruin.gd` (`KRuin`), from a spec or from the Valley's climbs
+(`godot/tools/valley_climbs.js` runs `AV.lobbies` and writes `godot/data/valley/climbs.json`). `KHazard.shutdown()` lets every bound
+Callable go (Godot crashes at exit holding them in static vars): KHazardSet calls it when the last set leaves the tree. The port also carries
+the Ancient's Valley kinds (rad, gravity, lift, phase, taint, emp), which the page's VOCAB does not have yet.
 
 ## The data
 

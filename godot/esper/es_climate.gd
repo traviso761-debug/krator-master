@@ -1,0 +1,116 @@
+extends RefCounted
+## Esper's air and how hot a place feels (settlements/esper/PLAN.md section 6, "Heat"). Plain arithmetic, no nodes.
+##
+## THE AIR: the region host's own temperature where the town stands (krator/catch_bowl_network.gd temp_at_px, whose
+## season, day swing and weather functions this calls), so the town and the region read one air:
+##   base      res://data/catch-bowl/temp.png at Esper's px (r * 255 - 90 degC)
+##   season    ±9 degC on the Bowl tune's year day, peaking mid-`deadheat` (KratorCatchBowlNetwork.season_c)
+##   day       -cos((hour - 3) / 24 * TAU) * 6.5 (diurnal_c)
+##   weather   dust +4, gale -14, whiteout -18; deadheat 14 less what the season already gives, never under 5 (weather_shift_c)
+## THE FELT TEMPERATURE at a spot, by its exposure:
+##   sun       the air plus the sun's load (up to +9 degC at noon on a clear day)
+##   shade     the air plus a little (+1.5 at noon): the loggias, the palms, a gate passage
+##   water     the tanks, the well, the bath: 6 degC under the shade, and never over the ground's year-round warmth + 6
+##   indoors   thick mudbrick, night-flushed: the day's mean less 3 degC plus a quarter of the swing
+##   home      indoors, with the household's brazier lit when indoors would be under the comfort band (never under 21)
+##   hearth    the tavern's and the serai's fires: indoors, never under 21 degC
+## THE BODY: heat in -1 (cold) .. +1 (hot), moving toward where the felt temperature sits against the comfort band
+## (COMFORT_LO..COMFORT_HI), at RATE an hour per 10 degC outside it; inside the band it relaxes to 0.
+
+const COMFORT_LO := 14.0           # the Bowl's people: used to the heat, wrapped against the night
+const COMFORT_HI := 31.0
+const RATE := 0.9                  # heat units an hour per 10 degC outside the band
+const RELAX := 0.8                 # back toward 0 an hour inside the band
+
+var base_c := 20.0
+var weather := "clear"
+var loaded := false
+
+
+func load_region(px: float, py: float) -> bool:
+	var meta_txt := FileAccess.get_file_as_string("res://data/catch-bowl/meta.json")
+	var meta: Variant = JSON.parse_string(meta_txt) if meta_txt != "" else null
+	var img := Image.new()
+	if not (meta is Dictionary) or img.load("res://data/catch-bowl/temp.png") != OK:
+		return false
+	var bx: Array = (meta as Dictionary).get("box_px", [0, 0, 0, 0])
+	var ix := clampi(int(round(px - float(bx[0]))), 0, img.get_width() - 1)
+	var iz := clampi(int(round(py - float(bx[1]))), 0, img.get_height() - 1)
+	base_c = img.get_pixel(ix, iz).r * 255.0 - 90.0
+	loaded = true
+	return true
+
+
+## the season, the day's swing and the weather are the region host's own functions (krator/catch_bowl_network.gd), so the
+## town and the region read one air
+func year_day(day: float) -> float:
+	return KratorCatchBowlNetwork.year_day(day)
+
+
+func day_mean_c(day: float) -> float:
+	var season: float = KratorCatchBowlNetwork.season_c(day)
+	return base_c + season + KratorCatchBowlNetwork.weather_shift_c(weather, season)
+
+
+func air_c(day: float, hour: float) -> float:
+	return day_mean_c(day) + KratorCatchBowlNetwork.diurnal_c(hour)
+
+
+## the sun's weight at an hour (0 at night, 1 at noon): a plain day arc from 06 to 18
+func sun_k(hour: float) -> float:
+	return maxf(0.0, sin(PI * (hour - 6.0) / 12.0))
+
+
+func felt_c(day: float, hour: float, exposure: String) -> float:
+	var a := air_c(day, hour)
+	var s := sun_k(hour) * (0.6 if weather == "dust" else 1.0)
+	match exposure:
+		"sun":
+			return a + 9.0 * s
+		"shade":
+			return a + 1.5 * s
+		"water":
+			# the tanks, the well, the bath's cistern: water near the ground's own year-round warmth, the air over it cooled by it
+			return minf(a + 1.5 * s - 6.0, base_c + 6.0)
+		"home":
+			# indoors, and the household lights its brazier when indoors would be under the band
+			var ih := _indoors(day, a)
+			return maxf(21.0, ih) if ih < COMFORT_LO else ih
+		"indoors":
+			return _indoors(day, a)
+		"hearth":
+			return maxf(21.0, _indoors(day, a))
+	return a
+
+
+## thick mudbrick, night-flushed and shaded: the day's mean less 3 degC with a quarter of the swing (the Bowl's houses are
+## built for exactly this: at a dead-heat 15:00 a room is about 31 degC against 37 outside)
+func _indoors(day: float, a: float) -> float:
+	var m := day_mean_c(day)
+	return m - 3.0 + 0.25 * (a - m)
+
+
+## one body's heat after `minutes` at felt temperature `felt`
+func step_heat(h: float, felt: float, minutes: float) -> float:
+	var hrs := minutes / 60.0
+	if felt > COMFORT_HI:
+		return minf(1.0, h + RATE * (felt - COMFORT_HI) / 10.0 * hrs)
+	if felt < COMFORT_LO:
+		return maxf(-1.0, h - RATE * (COMFORT_LO - felt) / 10.0 * hrs)
+	return move_toward(h, 0.0, RELAX * hrs)
+
+
+static func label(h: float) -> String:
+	if h >= 0.85:
+		return "Heat-struck"
+	if h >= 0.6:
+		return "Too hot"
+	if h >= 0.3:
+		return "Warm"
+	if h > -0.3:
+		return "Comfortable"
+	if h > -0.6:
+		return "Cool"
+	if h > -0.85:
+		return "Too cold"
+	return "Chilled through"

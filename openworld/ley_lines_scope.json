@@ -1,0 +1,2435 @@
+{
+  "schema": "krator.ley_lines_scope.v1",
+  "published": "2026-12-02",
+  "scale_model": "5.1",
+  "km_per_px": 2.0,
+  "bounds": {
+    "x0": 170,
+    "x1": 1650,
+    "y0": 685,
+    "y1": 1715,
+    "w": 1480,
+    "h": 1030,
+    "km_per_px": 2.0
+  },
+  "ley_lines": [
+    {
+      "id": "LEY-1",
+      "name": "Highland-Opal Meridian",
+      "color": "cyan",
+      "node_ids": [
+        "mg_apu_pasture",
+        "mg_umapampa_circle",
+        "mg_viejo_vault",
+        "mg_qoripata_brink",
+        "mg_ht_samarfera_arch",
+        "mg_godsgate_crest",
+        "mg_w_catch_west",
+        "mg_twins_sinter",
+        "mg_strongbow_brink",
+        "mg_opal_sill"
+      ],
+      "chord": [
+        [
+          1119.0,
+          742.0
+        ],
+        [
+          1016.0,
+          1654.0
+        ]
+      ],
+      "summary": "N-S alpine spine from Apu's Pasture through Umapampa's Double-Dark crown-halo circle, Viejo's buried vault, Samarfera & Airuna plateau web, Godsgate helical shells, and West-Catch wilderness relay to Strongbow & Opal Sill.",
+      "tech": "Drives lunar-phase harmonic gating between Umapampa & Viejo; feeds White Gills ring-cores, Strongbow cliff-lift relays, and Kirstabal crystal Deviser rigs."
+    },
+    {
+      "id": "LEY-2",
+      "name": "Ausari-Trans-Bowl-Rift Chord",
+      "color": "amber",
+      "node_ids": [
+        "mg_ai_north_gate",
+        "mg_ruinsgate_overlook",
+        "mg_pher_headland",
+        "mg_gret_ail",
+        "mg_basilisk_spit"
+      ],
+      "chord": [
+        [
+          1032.0,
+          1050.0
+        ],
+        [
+          775.0,
+          1590.0
+        ]
+      ],
+      "summary": "Runs the exact line of the Ancient Trans-Bowl Highway (Airuna North Gate -> Eidolon d=3 -> severed Ruinsgate d=2) down across Erehwon's Lake to Basilisk's terminal sea, with spurs to Godstep & Godshearth.",
+      "tech": "Explains why Eidolon retains dormant standby systems near Airuna's semi-intact ring while severed Ruinsgate blew its core; intersects LEY-4 at Gret-Ail's crown-halo nexus."
+    },
+    {
+      "id": "LEY-3",
+      "name": "Ausari-Stalker-High Rift Chord",
+      "color": "cyan",
+      "node_ids": [
+        "mg_ai_north_gate",
+        "mg_mantis_headland",
+        "mg_solta_sabkha",
+        "mg_mirror_tarn",
+        "mg_singing_gjar"
+      ],
+      "waypoint_extra": [
+        1344.0,
+        1409.0
+      ],
+      "chord": [
+        [
+          1032.0,
+          1050.0
+        ],
+        [
+          1572.0,
+          1643.0
+        ]
+      ],
+      "summary": "Diagonal chord across Airuna's East/South spokes, Mantis, Solta's caged wafer stack, Mirror-Scarp Tarn's star-spindle, Hub 01's +4,351 m Stalker bowl (with Deep-Catch & Stalker-Divide spurs), and Singing Gjar.",
+      "tech": "Direct feed into Hub 01's mad AI. Surge pulses trigger Stalker wakeups & extend Catch patrol radius; conversely, Stair's ruined reliquary emits 40 m targeting-static blind spots."
+    },
+    {
+      "id": "LEY-4",
+      "name": "Trans-Rift Telluric Spine",
+      "color": "cyan",
+      "node_ids": [
+        "mg_paddocks_plinth",
+        "mg_kimr_hall",
+        "mg_pile_crag",
+        "mg_gret_ail",
+        "mg_strongbow_brink",
+        "mg_oidong_spur",
+        "mg_w_oidong_east",
+        "mg_w_highrift_gap",
+        "mg_singing_gjar"
+      ],
+      "chord": [
+        [
+          251.0,
+          1483.0
+        ],
+        [
+          1572.0,
+          1643.0
+        ]
+      ],
+      "summary": "2,640 km W-E tectonic backbone uniting Kimr Labyrinth (with Firebliss & Chaos spurs), Cthonos, The Pile, Gret-Ail, Gihon/Qiblai, Oidong's circuit spire, East-Oidong & High-Rift wilderness relays, and Singing Gjar.",
+      "tech": "Precesses Longsong's Procrastinator Wheel & portable cylinders, steadies Theodiga/Qiblai generators and Erehwon's Pleasure Dome during syzygy peaks."
+    },
+    {
+      "id": "LEY-5",
+      "name": "Outer-Wall Bore & Chimes Chord",
+      "color": "amber",
+      "node_ids": [
+        "mg_ledge_brink",
+        "mg_chimes_pinnacle",
+        "mg_caiman_reliquary",
+        "mg_gila_spit",
+        "mg_pile_crag"
+      ],
+      "waypoint_start": [
+        477.0,
+        1108.0
+      ],
+      "chord": [
+        [
+          477.0,
+          1108.0
+        ],
+        [
+          718.0,
+          1567.0
+        ]
+      ],
+      "summary": "Tracks the subterranean Dalab-to-Ledge Rift Line & fault scarp down through Chimes' needle-antenna reliquaries (spurred from Mid-Fells), Caiman's Sea-Head Third Reliquary, Cthonos, and Gila's helical flute into The Pile.",
+      "tech": "Trickle-charges Loj Twenny's hot doors and Ledge's lifts; amber surges at Chimes Pinnacle unlock Station-6 biogel vaults, cycle the Tungang eastern Cthonos bulkhead, and warn Caiman's Interpreters along LEY-5."
+    }
+  ],
+  "ley_spurs": [
+    {
+      "a": [
+        1032.0,
+        1046.8
+      ],
+      "b": [
+        1030.0,
+        1028.0
+      ],
+      "color": "cyan",
+      "label": "Airuna Capital -> Tumak Plateau Spur"
+    },
+    {
+      "a": [
+        1030.0,
+        1028.0
+      ],
+      "b": [
+        1038.5,
+        1024.0
+      ],
+      "color": "cyan",
+      "label": "Tumak -> Furtxa Bloomery Spur"
+    },
+    {
+      "a": [
+        1038.5,
+        1024.0
+      ],
+      "b": [
+        1050.0,
+        1029.0
+      ],
+      "color": "cyan",
+      "label": "Furtxa -> High Crest Meri Spine"
+    },
+    {
+      "a": [
+        1050.0,
+        1029.0
+      ],
+      "b": [
+        1050.0,
+        1005.0
+      ],
+      "color": "cyan",
+      "label": "Meri Crest -> Estunerrina Ring"
+    },
+    {
+      "a": [
+        1050.0,
+        1005.0
+      ],
+      "b": [
+        1074.0,
+        1005.0
+      ],
+      "color": "cyan",
+      "label": "Estunerrina -> Upper Drove Organ"
+    },
+    {
+      "a": [
+        1074.0,
+        1005.0
+      ],
+      "b": [
+        1093.0,
+        989.0
+      ],
+      "color": "cyan",
+      "label": "Upper Drove -> Samarfera LEY-1 Join"
+    },
+    {
+      "a": [
+        1093.0,
+        989.0
+      ],
+      "b": [
+        1090.0,
+        969.0
+      ],
+      "color": "amber",
+      "label": "Samarfera -> North Crest Kerf"
+    },
+    {
+      "a": [
+        1090.0,
+        969.0
+      ],
+      "b": [
+        1084.0,
+        956.0
+      ],
+      "color": "amber",
+      "label": "North Crest -> Nurzkeita Pass"
+    },
+    {
+      "a": [
+        1084.0,
+        956.0
+      ],
+      "b": [
+        1097.0,
+        919.0
+      ],
+      "color": "cyan",
+      "label": "Nurzkeita -> Qoripata LEY-1"
+    },
+    {
+      "a": [
+        1050.0,
+        1029.0
+      ],
+      "b": [
+        1058.0,
+        1041.0
+      ],
+      "color": "cyan",
+      "label": "Meri Crest -> Mid-Plateau Flute"
+    },
+    {
+      "a": [
+        1058.0,
+        1041.0
+      ],
+      "b": [
+        1080.0,
+        1052.0
+      ],
+      "color": "amber",
+      "label": "Mid-Plateau -> Uintarfera Lee"
+    },
+    {
+      "a": [
+        1080.0,
+        1052.0
+      ],
+      "b": [
+        1066.0,
+        1053.0
+      ],
+      "color": "amber",
+      "label": "Uintarfera -> South Brink Reliquary"
+    },
+    {
+      "a": [
+        1035.8,
+        1050.6
+      ],
+      "b": [
+        1058.0,
+        1041.0
+      ],
+      "color": "amber",
+      "label": "Airuna Forge-Blades -> Mid-Plateau"
+    },
+    {
+      "a": [
+        1028.4,
+        1048.4
+      ],
+      "b": [
+        1030.0,
+        1028.0
+      ],
+      "color": "cyan",
+      "label": "Airuna West Ring -> Tumak"
+    },
+    {
+      "a": [
+        1168.0,
+        765.0
+      ],
+      "b": [
+        1119.0,
+        742.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-NE: NE Puna-Desert -> LEY-1"
+    },
+    {
+      "a": [
+        940.0,
+        1125.0
+      ],
+      "b": [
+        972.0,
+        1184.0
+      ],
+      "color": "amber",
+      "label": "SPUR-GS: Godstep Badlands -> LEY-2"
+    },
+    {
+      "a": [
+        1148.0,
+        1108.0
+      ],
+      "b": [
+        1166.0,
+        1147.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-BW: Mid-Bowl Erg -> LEY-3"
+    },
+    {
+      "a": [
+        1130.0,
+        1400.0
+      ],
+      "b": [
+        1107.0,
+        1440.0
+      ],
+      "color": "amber",
+      "label": "SPUR-CE: Deep-Catch Erg -> Stair"
+    },
+    {
+      "a": [
+        1130.0,
+        1400.0
+      ],
+      "b": [
+        1208.0,
+        1254.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-CE: Deep-Catch Erg -> LEY-3"
+    },
+    {
+      "a": [
+        1382.0,
+        1220.0
+      ],
+      "b": [
+        1208.0,
+        1254.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-SK: Stalker Divide -> LEY-3"
+    },
+    {
+      "a": [
+        839.0,
+        1398.0
+      ],
+      "b": [
+        839.5,
+        1491.0
+      ],
+      "color": "amber",
+      "label": "SPUR-GH: Godshearth Caldera -> LEY-2"
+    },
+    {
+      "a": [
+        704.0,
+        1510.0
+      ],
+      "b": [
+        718.0,
+        1567.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-RB: Mid-Rift Bench -> LEY-4/5"
+    },
+    {
+      "a": [
+        676.0,
+        1590.0
+      ],
+      "b": [
+        718.0,
+        1567.0
+      ],
+      "color": "amber",
+      "label": "SPUR-RS: South-Rift Salt Waste -> LEY-4"
+    },
+    {
+      "a": [
+        526.0,
+        1400.0
+      ],
+      "b": [
+        467.5,
+        1391.5
+      ],
+      "color": "amber",
+      "label": "SPUR-MF: Mid-Fells Hearth -> LEY-5"
+    },
+    {
+      "a": [
+        230.0,
+        1350.0
+      ],
+      "b": [
+        251.0,
+        1483.0
+      ],
+      "color": "amber",
+      "label": "SPUR-FB: Firebliss Waste -> LEY-4"
+    },
+    {
+      "a": [
+        225.0,
+        1525.0
+      ],
+      "b": [
+        251.0,
+        1483.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-DL: Deep Labyrinth -> LEY-4"
+    },
+    {
+      "a": [
+        300.0,
+        1525.0
+      ],
+      "b": [
+        376.5,
+        1473.5
+      ],
+      "color": "amber",
+      "label": "SPUR-SC: South Chaos -> LEY-4"
+    },
+    {
+      "a": [
+        1382.0,
+        1220.0
+      ],
+      "b": [
+        1344.0,
+        1409.0
+      ],
+      "color": "cyan",
+      "label": "SPUR-SK: Stalker Divide -> Hub 01 AI"
+    }
+  ],
+  "megaliths": [
+    {
+      "id": "mg_umapampa_circle",
+      "name": "Umapampa Lunar Stone Circle",
+      "mr": "MR-0",
+      "px": [
+        1104.0,
+        828.0
+      ],
+      "formation": "circle",
+      "family": "crown_halo_arch (x7 lunar ring · Ref 15)",
+      "sil": "crown_halo",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "lunar (double)",
+      "revered": true,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1093.0,
+        860.0
+      ],
+      "lore": "Lore-mandated stone circle near an unbuilt Tiguantin highland village; seven verdigris twin-pier arches cradling concentric halo rings tuned to Double Dark lunar phase along LEY-1.",
+      "elev_m": 3751,
+      "az_deg": 199.0
+    },
+    {
+      "id": "mg_viejo_vault",
+      "name": "Tiguantin Viejo Buried Vault",
+      "mr": "MR-0",
+      "px": [
+        1093.0,
+        860.0
+      ],
+      "formation": "circle (excavated)",
+      "family": "wafer_lamina_column (Ref 4)",
+      "sil": "wafer_caged",
+      "state": "buried",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Half-excavated horizontal-lamina capacitor ring sealed inside Tiguantin Viejo's cavern/archive complex; acts as a mid-meridian harmonic damper until cleared.",
+      "elev_m": 2682,
+      "az_deg": 176.1
+    },
+    {
+      "id": "mg_apu_pasture",
+      "name": "Apu's Pasture Rim Beacon",
+      "mr": "MR-0",
+      "px": [
+        1119.0,
+        742.0
+      ],
+      "formation": "solo",
+      "family": "tuning_fork_pylon (Ref 12)",
+      "sil": "tuning_fork",
+      "state": "intact",
+      "glow": "none",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1104.0,
+        828.0
+      ],
+      "lore": "Twin tapered alloy-stone blades on four legs crowning the +5,900 m saddle below the High Shrine; treated as an Apu boundary huaca and northern anchor of LEY-1.",
+      "elev_m": 6167,
+      "az_deg": 189.9
+    },
+    {
+      "id": "mg_qoripata_brink",
+      "name": "Qoripata Switchback Spire",
+      "mr": "MR-0",
+      "px": [
+        1097.0,
+        919.0
+      ],
+      "formation": "twins",
+      "family": "circuit_ring_spire (Ref 11)",
+      "sil": "circuit_spire",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1027.0,
+        1255.0
+      ],
+      "lore": "Staggered planar alloy fins with concentric oculus rings & 45 deg diagonal louver vanes on the 3.2 km cliff lip; rings sight south across the crater toward Godsgate.",
+      "elev_m": 3392,
+      "az_deg": 191.8
+    },
+    {
+      "id": "mg_chakipunku_spur",
+      "name": "Chakipunku Escarpment Pillar",
+      "mr": "MR-0",
+      "px": [
+        1170.0,
+        867.0
+      ],
+      "formation": "solo",
+      "family": "gouged_chevron_pillar (Ref 7)",
+      "sil": "gouged_chevron",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        1095.0,
+        911.0
+      ],
+      "lore": "Pale diagonal structural ribs biting into a dark gouged basalt core above the Dasri scree; inert and stripped of bronze inserts.",
+      "elev_m": 2364,
+      "az_deg": 239.6
+    },
+    {
+      "id": "mg_ai_north_gate",
+      "name": "Airuna North Sanctuary Halo Gate",
+      "mr": "MR-0",
+      "px": [
+        1032.0,
+        1046.8
+      ],
+      "formation": "solo",
+      "family": "crown_halo_arch (Ref 15)",
+      "sil": "crown_halo",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-2",
+        "LEY-3",
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1016.0,
+        1058.0
+      ],
+      "lore": "Primary intact keeper precinct on the northern spur of Airuna; twin verdigris piers cradle the concentric halo from which Ausari town painters copy their house spirals. Hub of LEY-2 & LEY-3.",
+      "elev_m": 2742,
+      "az_deg": 235.0
+    },
+    {
+      "id": "mg_ai_east_blades",
+      "name": "Airuna East Forge-Valley Blades",
+      "mr": "MR-0",
+      "px": [
+        1035.8,
+        1050.6
+      ],
+      "formation": "twins",
+      "family": "tuning_fork_pylon (Ref 12)",
+      "sil": "tuning_fork",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-3",
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1116.0,
+        1166.0
+      ],
+      "lore": "Semi-intact bronze-ribbed twin blade pylons tended by Ausari keepers directly east of Airuna's burdinola stream-forges; their cleft aligns down the escarpment onto LEY-3.",
+      "elev_m": 2673,
+      "az_deg": 145.2
+    },
+    {
+      "id": "mg_ai_west_oculus",
+      "name": "Airuna West Spur Ring-Spire",
+      "mr": "MR-0",
+      "px": [
+        1028.4,
+        1048.4
+      ],
+      "formation": "solo",
+      "family": "circuit_ring_spire (Ref 11)",
+      "sil": "circuit_spire",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-2",
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1016.0,
+        1058.0
+      ],
+      "lore": "Semi-intact concentric ring-spire on the low western ridge above Airuna's autumn fairground; its intact lower target-rings pulse softly beside keeper drystone walls.",
+      "elev_m": 2614,
+      "az_deg": 232.3
+    },
+    {
+      "id": "mg_ai_south_forge",
+      "name": "Airuna South Valley Caged Stack",
+      "mr": "MR-0",
+      "px": [
+        1033.2,
+        1053.8
+      ],
+      "formation": "solo",
+      "family": "wafer_lamina_column (caged · Ref 9L)",
+      "sil": "wafer_caged",
+      "state": "semi",
+      "glow": "none",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-3",
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1037.0,
+        1085.0
+      ],
+      "lore": "Semi-intact stratified wafer column clamped in dark cheek-piers amidst Airuna's southern farm-steadings; inert day-to-day yet venerated with sun-flower offerings.",
+      "elev_m": 2530,
+      "az_deg": 173.1
+    },
+    {
+      "id": "mg_ai_sw_mouth",
+      "name": "Airuna SW Valley-Mouth Helices",
+      "mr": "MR-0",
+      "px": [
+        1025.5,
+        1053.0
+      ],
+      "formation": "twins",
+      "family": "helical_cleft_shell (Ref 6)",
+      "sil": "helical_shell",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-2"
+      ],
+      "sight_to": [
+        1016.0,
+        1058.0
+      ],
+      "lore": "Semi-intact spiraling ribbon twins flanking the warm valley throat southwest of the capital, sighting straight onto Eidolon (Arckibuz d=3) 26 km down-slope.",
+      "elev_m": 2376,
+      "az_deg": 242.2
+    },
+    {
+      "id": "mg_ai_tumak",
+      "name": "Tumak Tomb-Cliff Idol",
+      "mr": "MR-0",
+      "px": [
+        1030.0,
+        1028.0
+      ],
+      "formation": "solo",
+      "family": "cycladic_idol (Ref 2)",
+      "sil": "cycladic_idol",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1032.0,
+        1046.8
+      ],
+      "lore": "Semi-intact faceted head-and-bust monolith perched directly above Tumak's sandstone chamber tombs (+3,000 m); watched by Ausari seers during storm omens.",
+      "elev_m": 3008,
+      "az_deg": 173.9
+    },
+    {
+      "id": "mg_ai_furtxa",
+      "name": "Furtxa Iron-Crest Spindle",
+      "mr": "MR-0",
+      "px": [
+        1038.5,
+        1024.0
+      ],
+      "formation": "solo",
+      "family": "star_spindle (Ref 13)",
+      "sil": "star_spindle",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1050.0,
+        1029.0
+      ],
+      "lore": "Razor-finned 6-blade bronze biconical spindle above Furtxa's high bloomeries (iron 180/255); wind-bloom smiths swear slag separates cleaner when its cyan core brightens.",
+      "elev_m": 3652,
+      "az_deg": 113.5
+    },
+    {
+      "id": "mg_ht_meri_crest",
+      "name": "High Crest Meri Lightning Spire",
+      "mr": "MR-0",
+      "px": [
+        1050.0,
+        1029.0
+      ],
+      "formation": "solo",
+      "family": "circuit_ring_spire (Ref 11)",
+      "sil": "circuit_spire",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1032.0,
+        1046.8
+      ],
+      "lore": "Crown node of the Hill Talei plateau at +4,240 m; attracts sheet lightning during Meri storms, feeding the plateau spur web toward Airuna & Samarfera.",
+      "elev_m": 4240,
+      "az_deg": 225.3
+    },
+    {
+      "id": "mg_ht_estunerrina",
+      "name": "Estunerrina High-Pasture Stone Ring",
+      "mr": "MR-0",
+      "px": [
+        1050.0,
+        1005.0
+      ],
+      "formation": "circle",
+      "family": "oculus_dish (x5 ring)",
+      "sil": "crown_halo",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "lunar (thirteen)",
+      "revered": true,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1050.0,
+        1029.0
+      ],
+      "lore": "Five-stone lunar circle on the grassy crest puna (+3,302 m) along the summer drove track; herdsmen drive flocks around its perimeter before shearing.",
+      "elev_m": 3302,
+      "az_deg": 180.0
+    },
+    {
+      "id": "mg_ht_mid_flute",
+      "name": "Mid-Plateau Scallop-Flute Column",
+      "mr": "MR-0",
+      "px": [
+        1058.0,
+        1041.0
+      ],
+      "formation": "solo",
+      "family": "helical_flute (Ref 5)",
+      "sil": "helical_flute",
+      "state": "semi",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1032.0,
+        1046.8
+      ],
+      "lore": "Serrated twisted stone pillar (+3,616 m) marking the central ridge watershed between Airuna's valley and Uintarfera.",
+      "elev_m": 3617,
+      "az_deg": 257.4
+    },
+    {
+      "id": "mg_ht_lee_totem",
+      "name": "Uintarfera Winter-Fair Stack",
+      "mr": "MR-0",
+      "px": [
+        1080.0,
+        1052.0
+      ],
+      "formation": "solo",
+      "family": "interlocking_poem_stack (Ref 10)",
+      "sil": "poem_stack",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Interlocking notched stone blocks beside the winter sheep-fair plains (+2,650 m lee valley); amber glow warms its peepholes during deep frosts.",
+      "elev_m": 2651,
+      "az_deg": 7.3
+    },
+    {
+      "id": "mg_ht_south_edge",
+      "name": "South Upland Brink Reliquary",
+      "mr": "MR-0",
+      "px": [
+        1066.0,
+        1053.0
+      ],
+      "formation": "solo",
+      "family": "reliquary_lantern (Ref 1)",
+      "sil": "reliquary_lantern",
+      "state": "ruined",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1116.0,
+        1166.0
+      ],
+      "lore": "Fractured blued-iron lantern housing on the southern lip (+2,792 m) gazing straight down into Esper and the Bowl sabkhas.",
+      "elev_m": 2792,
+      "az_deg": 156.1
+    },
+    {
+      "id": "mg_ht_central_cubes",
+      "name": "High Puna Labyrinth Triplets",
+      "mr": "MR-0",
+      "px": [
+        1066.0,
+        1017.0
+      ],
+      "formation": "triplets",
+      "family": "labyrinth_relief_pillar (Ref 9R)",
+      "sil": "labyrinth_cubes",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1050.0,
+        1029.0
+      ],
+      "lore": "Three shattered cube-towers scattered across the +3,911 m high puna barrens; shepherding families build txabola shelters against their leeward bases.",
+      "elev_m": 3912,
+      "az_deg": 233.1
+    },
+    {
+      "id": "mg_ht_puna_organ",
+      "name": "Upper Drove Organ Crag",
+      "mr": "MR-0",
+      "px": [
+        1074.0,
+        1005.0
+      ],
+      "formation": "solo",
+      "family": "organ_pipes",
+      "sil": "organ_pipes",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1093.0,
+        989.0
+      ],
+      "lore": "Bundled basalt pipes humming low chords in upland gales at +4,114 m along the drove road east toward Samarfera.",
+      "elev_m": 4115,
+      "az_deg": 49.9
+    },
+    {
+      "id": "mg_ht_samarfera_arch",
+      "name": "Samarfera Summer-Fair Twin Arches",
+      "mr": "MR-0",
+      "px": [
+        1093.0,
+        989.0
+      ],
+      "formation": "twins",
+      "family": "crown_halo_arch (Ref 15)",
+      "sil": "crown_halo",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-1",
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Twin mossy bronze-halo arches bordering Samarfera's summer market meadow (+3,350 m); critical relay coupling Airuna's plateau sub-grid directly into LEY-1.",
+      "elev_m": 3367,
+      "az_deg": 3.3
+    },
+    {
+      "id": "mg_ht_samarfera_tomb",
+      "name": "Samarfera Tomb-Cliff Chevron",
+      "mr": "MR-0",
+      "px": [
+        1083.0,
+        999.0
+      ],
+      "formation": "solo",
+      "family": "gouged_chevron_pillar (Ref 7)",
+      "sil": "gouged_chevron",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        1093.0,
+        989.0
+      ],
+      "lore": "Fallen pale-ribbed chevron monolith beside the summer fair's sandstone necropolis.",
+      "elev_m": 3479,
+      "az_deg": 45.0
+    },
+    {
+      "id": "mg_ht_north_kerf",
+      "name": "North Crest Tartan-Kerf Stele",
+      "mr": "MR-0",
+      "px": [
+        1090.0,
+        969.0
+      ],
+      "formation": "solo",
+      "family": "kerf_grid_stele (Ref 3)",
+      "sil": "kerf_grid",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Deeply saw-grid incised pillar on the northern iron-smuggling ridge (+3,656 m) midway toward Qoripata.",
+      "elev_m": 3657,
+      "az_deg": 8.0
+    },
+    {
+      "id": "mg_ht_nurzkeita",
+      "name": "Nurzkeita Pass Sentinel",
+      "mr": "MR-0",
+      "px": [
+        1084.0,
+        956.0
+      ],
+      "formation": "solo",
+      "family": "spomenik_fin",
+      "sil": "spomenik_fin",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-HT"
+      ],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Cruciform-fin watch-stone standing over the northern toll market where Ausari iron leaves toward Talia and mule strings slip north to Guari.",
+      "elev_m": 3081,
+      "az_deg": 19.4
+    },
+    {
+      "id": "mg_ht_east_steppe",
+      "name": "East Lee Wind-Cutout",
+      "mr": "MR-0",
+      "px": [
+        1106.0,
+        981.0
+      ],
+      "formation": "solo",
+      "family": "louvred_cutout",
+      "sil": "wafer_caged",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        1093.0,
+        989.0
+      ],
+      "lore": "Inert louvred monolith on the dry lee bench (+3,542 m) overlooking the eastern scrub drop.",
+      "elev_m": 3542,
+      "az_deg": 238.4
+    },
+    {
+      "id": "mg_ht_ne_dolmen",
+      "name": "NE Escarpment Totem",
+      "mr": "MR-0",
+      "px": [
+        1114.0,
+        969.0
+      ],
+      "formation": "solo",
+      "family": "winged_totem",
+      "sil": "spomenik_fin",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "lore": "Toppled winged stone watching the northeast break above the lowland pastures (+3,167 m).",
+      "elev_m": 3167,
+      "az_deg": 341.2
+    },
+    {
+      "id": "mg_ruinsgate_overlook",
+      "name": "Ruinsgate Highway Overlook",
+      "mr": "MR-1",
+      "px": [
+        972.0,
+        1184.0
+      ],
+      "formation": "solo",
+      "family": "labyrinth_relief_pillar (3 stacked cubes · Ref 9R)",
+      "sil": "labyrinth_cubes",
+      "state": "ruined",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-2"
+      ],
+      "sight_to": [
+        846.075,
+        1509.0
+      ],
+      "lore": "Three fractured labyrinth-relief cubes stacked above Ruinsgate (Arckibuz d=2) along the ruined Trans-Bowl Highway; erratic amber static marks where LEY-2 severed.",
+      "elev_m": 850,
+      "az_deg": 201.2
+    },
+    {
+      "id": "mg_godsgate_crest",
+      "name": "Godsgate (Bab al-Hawa) Helical Twins",
+      "mr": "MR-1",
+      "px": [
+        1027.0,
+        1255.0
+      ],
+      "formation": "twins",
+      "family": "helical_cleft_shell (Ref 6)",
+      "sil": "helical_shell",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1015.0,
+        1430.0
+      ],
+      "lore": "Twisting double-ribbon cylinders glowing warm amber from their helical interior void above the pass wind-gap; Geomancer needles swing wildly toward them before katabatic gales.",
+      "elev_m": 3672,
+      "az_deg": 183.9
+    },
+    {
+      "id": "mg_mantis_headland",
+      "name": "Mantis Fresh-Lake Crown Arch",
+      "mr": "MR-1",
+      "px": [
+        1116.0,
+        1166.0
+      ],
+      "formation": "solo",
+      "family": "crown_halo_arch (Ref 15)",
+      "sil": "crown_halo",
+      "state": "intact",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-3"
+      ],
+      "sight_to": [
+        1208.0,
+        1254.0
+      ],
+      "lore": "Vines & moss drape two bronze-ribbed twin piers cradling a huge slotted bronze halo; its circular sight-bore aligns 135 deg SE over Mirror Tarn toward Hub 01.",
+      "elev_m": -849,
+      "az_deg": 133.7
+    },
+    {
+      "id": "mg_solta_sabkha",
+      "name": "Solta Sabkha Caged Wafer-Pillar",
+      "mr": "MR-1",
+      "px": [
+        1166.0,
+        1147.0
+      ],
+      "formation": "solo",
+      "family": "wafer_lamina_column (caged · Ref 9L)",
+      "sil": "wafer_caged",
+      "state": "ruined",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-3"
+      ],
+      "sight_to": [
+        1208.0,
+        1254.0
+      ],
+      "lore": "Notched capacitor wafer-stack clamped between two dark flanking piers jutting out of Solta's white salt crust; 1-in-3 nights its cracked plates pulse dim cyan across the brine mirror.",
+      "elev_m": -1167,
+      "az_deg": 158.6
+    },
+    {
+      "id": "mg_stair_gap",
+      "name": "Stair Interior-Hills Reliquary",
+      "mr": "MR-1",
+      "px": [
+        1107.0,
+        1440.0
+      ],
+      "formation": "solo",
+      "family": "reliquary_lantern (Ref 1)",
+      "sil": "reliquary_lantern",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-CE"
+      ],
+      "sight_to": [
+        1344.0,
+        1409.0
+      ],
+      "lore": "Blued-iron housing with bowed awning eave, roof needle-finial, and riveted bronze disc bosses. Exposed amber static scrambles Stalker harpoon targeting within ~40 m.",
+      "elev_m": 1813,
+      "az_deg": 82.5
+    },
+    {
+      "id": "mg_twins_sinter",
+      "name": "Twins Brimstone-Tarn Grid Triplets",
+      "mr": "MR-1",
+      "px": [
+        1031.0,
+        1473.0
+      ],
+      "formation": "triplets",
+      "family": "kerf_grid_stele (Ref 3)",
+      "sil": "kerf_grid",
+      "state": "ruined",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1001.0,
+        1596.0
+      ],
+      "lore": "Three rust-patinated rough monoliths deeply saw-cut by glowing orthogonal kerf trenches on the sulfur maar bench; leak ground voltage into volcanic fumaroles during LEY-1 peaks.",
+      "elev_m": 4418,
+      "az_deg": 193.7
+    },
+    {
+      "id": "mg_mirror_tarn",
+      "name": "SE Outer Wall Star-Spindle",
+      "mr": "MR-1",
+      "px": [
+        1208.0,
+        1254.0
+      ],
+      "formation": "solo",
+      "family": "star_spindle (Ref 13)",
+      "sil": "star_spindle",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-3"
+      ],
+      "sight_to": [
+        1344.0,
+        1409.0
+      ],
+      "lore": "Radial 6-fin tapered bronze biconical spindle balanced on razor-thin root tips beside a +3,900 m glacial tarn along LEY-3; brightens in cyan waves moments before Hub 01 wakes Stalkers.",
+      "elev_m": 4380,
+      "az_deg": 138.7
+    },
+    {
+      "id": "mg_gret_ail",
+      "name": "Gret-Ail Caldera Halo Arch (Nexus)",
+      "mr": "MR-2",
+      "px": [
+        846.075,
+        1509.0
+      ],
+      "formation": "solo",
+      "family": "crown_halo_arch (Ref 15)",
+      "sil": "crown_halo",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "lunar (thirteen)",
+      "revered": true,
+      "leys": [
+        "LEY-2",
+        "LEY-4"
+      ],
+      "sight_to": [
+        766.6,
+        1597.25
+      ],
+      "lore": "Tarnished bronze/verdigris double halo over mossy twin piers at the crossing of LEY-2 and LEY-4; venerated by Azure Dream monks as an axle-shard of the Broken Wheel.",
+      "elev_m": -575,
+      "az_deg": 222.0
+    },
+    {
+      "id": "mg_pher_headland",
+      "name": "Pher North-Cove Beacons",
+      "mr": "MR-2",
+      "px": [
+        839.5,
+        1491.0
+      ],
+      "formation": "twins",
+      "family": "flared_beacon",
+      "sil": "flared_beacon",
+      "state": "semi",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-2"
+      ],
+      "sight_to": [
+        846.075,
+        1509.0
+      ],
+      "lore": "Basalt promontory twins sheltering Pher's north-shore market cove; merchants use the cleft bearing straight south onto Gret-Ail as a night fog lead.",
+      "elev_m": -597,
+      "az_deg": 159.9
+    },
+    {
+      "id": "mg_opal_sill",
+      "name": "Opal Valley Spillway Totem",
+      "mr": "MR-2",
+      "px": [
+        1016.0,
+        1654.0
+      ],
+      "formation": "solo",
+      "family": "interlocking_poem_stack (Ref 10)",
+      "sil": "poem_stack",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1001.0,
+        1596.0
+      ],
+      "lore": "Pale carved stone dovetailed stack pierced by geometric cyan-glowing keyholes above the Iridescent Order's cliff sill; southern terminal of LEY-1 perturbing Kirstabal Deviser crystal benches.",
+      "elev_m": 1220,
+      "az_deg": 345.5
+    },
+    {
+      "id": "mg_strongbow_brink",
+      "name": "Strongbow Abyss Scarp Fin",
+      "mr": "MR-2",
+      "px": [
+        996.0,
+        1598.0
+      ],
+      "formation": "solo",
+      "family": "spomenik_fin",
+      "sil": "spomenik_fin",
+      "state": "ruined",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1",
+        "LEY-4"
+      ],
+      "sight_to": [
+        955.7,
+        1607.9
+      ],
+      "lore": "Cliff-lip monolith 3,060 m above Gihon & Lower Xanadu; Xanadui engineers tap its intermittent cyan induction to steady Strongbow girder cliff-lift relays.",
+      "elev_m": 86,
+      "az_deg": 256.2
+    },
+    {
+      "id": "mg_oidong_spur",
+      "name": "Oidong Mirror-Lake Circuit Spire",
+      "mr": "MR-2",
+      "px": [
+        1136.0,
+        1620.0
+      ],
+      "formation": "solo",
+      "family": "circuit_ring_spire (Ref 11)",
+      "sil": "circuit_spire",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-4"
+      ],
+      "sight_to": [
+        1572.0,
+        1643.0
+      ],
+      "lore": "Precision planar-blade spire with concentric target rings cordoned by History Monk iron seals near Mirror Lake; tracked via mini-Procrastinator cylinders calibrated to Longsong's Great Wheel.",
+      "elev_m": 4042,
+      "az_deg": 93.0
+    },
+    {
+      "id": "mg_singing_gjar",
+      "name": "Singing Gjar Tuning Forks",
+      "mr": "MR-2",
+      "px": [
+        1572.0,
+        1643.0
+      ],
+      "formation": "twins",
+      "family": "tuning_fork_pylon (Ref 12)",
+      "sil": "tuning_fork",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-3",
+        "LEY-4"
+      ],
+      "sight_to": [
+        1136.0,
+        1620.0
+      ],
+      "lore": "Split-blade acoustic alloy pylons bridging LEY-3 and LEY-4 on the quartz tectonic fissure; emit audible standing harmonics in sympathy with High Rift wind.",
+      "elev_m": 3684,
+      "az_deg": 273.0
+    },
+    {
+      "id": "mg_basilisk_spit",
+      "name": "Basilisk Terminal-Sea Relief Core",
+      "mr": "MR-3",
+      "px": [
+        775.0,
+        1590.0
+      ],
+      "formation": "solo",
+      "family": "labyrinth_relief_pillar (Ref 8)",
+      "sil": "labyrinth_cubes",
+      "state": "buried",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-2"
+      ],
+      "sight_to": [
+        846.075,
+        1509.0
+      ],
+      "lore": "Dark basalt pillar carved in chaotic L-shaped interlocks half-sunk in salt crust along the dense 2.21 atm terminal sea; warded and shunned by Lizardman Interpreters.",
+      "elev_m": -2600,
+      "az_deg": 41.3
+    },
+    {
+      "id": "mg_caiman_reliquary",
+      "name": "Caiman Sea-Head Reliquary Core",
+      "mr": "MR-3",
+      "px": [
+        506.0,
+        1431.0
+      ],
+      "formation": "solo",
+      "family": "labyrinth_relief_pillar (Ref 8)",
+      "sil": "labyrinth_cubes",
+      "state": "buried",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-5"
+      ],
+      "sight_to": [
+        467.5,
+        1391.5
+      ],
+      "lore": "Half-sunk cyclopean core beside Caiman's Third Reliquary at the Western Rift Sea head; whenever Dalab energizes Station-6 or the Chimes Megaliths up-gorge, Caiman's Interpreters feel the linear-time surge along LEY-5 and dispatch Bulwark/Raptor war-camps to crush any Dalab push east of Chimes.",
+      "elev_m": -2311,
+      "az_deg": 315.7
+    },
+    {
+      "id": "mg_pile_crag",
+      "name": "The Pile (Loj Nahn) Caged Twins",
+      "mr": "MR-3",
+      "px": [
+        718.0,
+        1567.0
+      ],
+      "formation": "twins",
+      "family": "wafer_lamina_column (caged · Ref 9L)",
+      "sil": "wafer_caged",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-4",
+        "LEY-5"
+      ],
+      "sight_to": [
+        608.0,
+        1547.0
+      ],
+      "lore": "Junction of LEY-4 and LEY-5 above Iguana and the sealed Tungang upper levels inside The Pile; maintains trickle power along the deep Cthonos-to-Tubes bore.",
+      "elev_m": -276,
+      "az_deg": 280.3
+    },
+    {
+      "id": "mg_tuatara_mesa",
+      "name": "Tuatara Volcanic Idol",
+      "mr": "MR-3",
+      "px": [
+        816.0,
+        1550.0
+      ],
+      "formation": "solo",
+      "family": "cycladic_idol (Ref 2)",
+      "sil": "cycladic_idol",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        766.6,
+        1597.25
+      ],
+      "lore": "Weathered geometric Cycladic-plane face monolith gazing over the Marches savanna escarpment; inert boundary sentinel from an unknown pre-Cataclysm wave.",
+      "elev_m": -1790,
+      "az_deg": 226.3
+    },
+    {
+      "id": "mg_gila_spit",
+      "name": "Gila Salt-Lake Helical Flute",
+      "mr": "MR-3",
+      "px": [
+        652.0,
+        1486.0
+      ],
+      "formation": "solo",
+      "family": "helical_flute (Ref 5)",
+      "sil": "helical_flute",
+      "state": "ruined",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-5"
+      ],
+      "sight_to": [
+        718.0,
+        1567.0
+      ],
+      "lore": "Serrated scallop-fluted twisted column on an evaporite peninsula opposite Gila's West Reliquary; faint cyan sputters coincide with Cthonos tunnel seismic rumblings.",
+      "elev_m": -1625,
+      "az_deg": 140.8
+    },
+    {
+      "id": "mg_ledge_brink",
+      "name": "Ledge Cataract Rim Pylon",
+      "mr": "MR-4",
+      "px": [
+        436.5,
+        1330.5
+      ],
+      "formation": "solo",
+      "family": "tuning_fork_pylon (Ref 12)",
+      "sil": "tuning_fork",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-5"
+      ],
+      "sight_to": [
+        467.5,
+        1391.5
+      ],
+      "lore": "1.35x-scale twin-blade tuning pylon crowning the 1.4 km waterfall cliff over the Great Lake; its LEY-5 current couples to Loj Fower's cliff-lift relays.",
+      "elev_m": 1244,
+      "az_deg": 153.1
+    },
+    {
+      "id": "mg_chimes_pinnacle",
+      "name": "Chimes Gorge Reliquary Twins (Flashpoint)",
+      "mr": "MR-4",
+      "px": [
+        467.5,
+        1391.5
+      ],
+      "formation": "twins",
+      "family": "reliquary_lantern (Ref 1)",
+      "sil": "reliquary_lantern",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-5"
+      ],
+      "sight_to": [
+        526.0,
+        1503.0
+      ],
+      "lore": "Needle-finial blued-iron housings directly over Chimes Excavation. Their amber LEY-5 surges periodically cycle Station-6 biogel locks & the Tungangs' eastern Cthonos bulkhead, sparking Dalab-Lizardman clashes.",
+      "elev_m": 243,
+      "az_deg": 152.3
+    },
+    {
+      "id": "mg_blakhed_overlook",
+      "name": "Blakhed Stairhead Stack",
+      "mr": "MR-4",
+      "px": [
+        441.5,
+        1399.5
+      ],
+      "formation": "solo",
+      "family": "interlocking_poem_stack (Ref 10)",
+      "sil": "poem_stack",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        467.5,
+        1391.5
+      ],
+      "lore": "Caravan truce-cairn marking the Great Caravan rim descent into Chimes gorge; Fellgang drovers hang brass clappers inside its interlocking stone keyholes.",
+      "elev_m": 3633,
+      "az_deg": 72.9
+    },
+    {
+      "id": "mg_copper_glacier",
+      "name": "Copper Glacier Pass Organ Pipes",
+      "mr": "MR-4",
+      "px": [
+        352.0,
+        1262.0
+      ],
+      "formation": "triplets",
+      "family": "organ_pipes",
+      "sil": "organ_pipes",
+      "state": "semi",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [],
+      "sight_to": [
+        436.5,
+        1330.5
+      ],
+      "lore": "Three rime-encrusted stone pipes in the high glaciated pass guarded by Fellgang pass-keepers.",
+      "elev_m": 2540,
+      "az_deg": 129.0
+    },
+    {
+      "id": "mg_kimr_hall",
+      "name": "Hall of Heroes Giant Idol",
+      "mr": "MR-4",
+      "px": [
+        376.5,
+        1473.5
+      ],
+      "formation": "solo",
+      "family": "cycladic_idol (Ref 2)",
+      "sil": "cycladic_idol",
+      "state": "intact",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": true,
+      "leys": [
+        "LEY-4"
+      ],
+      "sight_to": [
+        526.0,
+        1503.0
+      ],
+      "lore": "1.45x-scale amber-veined faceted ancestor-visage overlooking Kimr's sacred funeral causeway; untouched under the iron taboo and chanted into the Tellings.",
+      "elev_m": 1113,
+      "az_deg": 101.2
+    },
+    {
+      "id": "mg_paddocks_plinth",
+      "name": "Paddocks Graben Lake Grid-Stele",
+      "mr": "MR-4",
+      "px": [
+        251.0,
+        1483.0
+      ],
+      "formation": "solo",
+      "family": "kerf_grid_stele (Ref 3)",
+      "sil": "kerf_grid",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-4"
+      ],
+      "sight_to": [
+        376.5,
+        1473.5
+      ],
+      "lore": "Deeply saw-scored stone stele at the western anchor of LEY-4 above K3 Tawn Padyg's megafauna graben corridors.",
+      "elev_m": 1973,
+      "az_deg": 85.7
+    },
+    {
+      "id": "mg_w_apu_desert",
+      "name": "Trackless NE Puna-Desert Spindle",
+      "mr": "MR-0",
+      "wilderness": true,
+      "px": [
+        1168.0,
+        765.0
+      ],
+      "formation": "solo",
+      "family": "star_spindle (Ref 13)",
+      "sil": "star_spindle",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-NE",
+        "LEY-1"
+      ],
+      "sight_to": [
+        1119.0,
+        742.0
+      ],
+      "lore": "Isolated bronze star-spindle on the +3,239 m wind-scoured eastern puna edge, 150 km from Guari; acts as a remote desert compass landmark feeding LEY-1 via a lateral spur to Apu's Pasture.",
+      "elev_m": 3239,
+      "az_deg": 295.1
+    },
+    {
+      "id": "mg_w_godstep_mesa",
+      "name": "Godstep Badlands Lone Idol",
+      "mr": "MR-1",
+      "wilderness": true,
+      "px": [
+        940.0,
+        1125.0
+      ],
+      "formation": "solo",
+      "family": "cycladic_idol (Ref 2)",
+      "sil": "cycladic_idol",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-GS",
+        "LEY-2"
+      ],
+      "sight_to": [
+        972.0,
+        1184.0
+      ],
+      "lore": "Standing alone on empty +2,536 m savanna-rim mesas between Iziz & Ruinsgate; guides lost prospectors and bleeds amber telluric static from LEY-2 across Godstep Valley.",
+      "elev_m": 2536,
+      "az_deg": 151.5
+    },
+    {
+      "id": "mg_w_mid_bowl_erg",
+      "name": "Central-Bowl Erg Helical Needle",
+      "mr": "MR-1",
+      "wilderness": true,
+      "px": [
+        1148.0,
+        1108.0
+      ],
+      "formation": "solo",
+      "family": "helical_flute (Ref 5)",
+      "sil": "helical_flute",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-BW",
+        "LEY-3"
+      ],
+      "sight_to": [
+        1166.0,
+        1147.0
+      ],
+      "lore": "Intact fluted column rising cleanly out of empty dunes (-725 m) far north of the Mantis-Solta salt road; visible 25 km across the heat haze and spurred into Solta on LEY-3.",
+      "elev_m": -725,
+      "az_deg": 155.2
+    },
+    {
+      "id": "mg_w_catch_west",
+      "name": "West-Catch Deserted Chevron",
+      "mr": "MR-1",
+      "wilderness": true,
+      "px": [
+        1012.0,
+        1380.0
+      ],
+      "formation": "solo",
+      "family": "gouged_chevron_pillar (Ref 7)",
+      "sil": "gouged_chevron",
+      "state": "ruined",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-1"
+      ],
+      "sight_to": [
+        1031.0,
+        1473.0
+      ],
+      "lore": "Solitary +1,673 m bench monolith in trackless western scree midway down the 436 km gap between Godsgate and Twins; sits directly on the main LEY-1 chord.",
+      "elev_m": 1673,
+      "az_deg": 168.5
+    },
+    {
+      "id": "mg_w_catch_erg",
+      "name": "Deep-Catch Sand-Sea Fork Pylon",
+      "mr": "MR-1",
+      "wilderness": true,
+      "px": [
+        1130.0,
+        1400.0
+      ],
+      "formation": "solo",
+      "family": "tuning_fork_pylon (Ref 12)",
+      "sil": "tuning_fork",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-CE",
+        "LEY-3"
+      ],
+      "sight_to": [
+        1208.0,
+        1254.0
+      ],
+      "lore": "Middle-of-nowhere landmark (+794 m) deep in the Stalker-hunted eastern Catch dunes; spurs Mirror-Scarp Tarn (LEY-3) into Stair Gap and warns caravans before Stalker ambushes.",
+      "elev_m": 795,
+      "az_deg": 28.1
+    },
+    {
+      "id": "mg_w_stalker_divide",
+      "name": "Bleak Stalker-Divide Grid-Stele",
+      "mr": "MR-1",
+      "wilderness": true,
+      "px": [
+        1382.0,
+        1220.0
+      ],
+      "formation": "solo",
+      "family": "kerf_grid_stele (Ref 3)",
+      "sil": "kerf_grid",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-SK",
+        "LEY-3"
+      ],
+      "sight_to": [
+        1344.0,
+        1409.0
+      ],
+      "lore": "Uncaptured +4,591 m glacial pass stele 380 km northeast of Hub 01; Ranger patrols note its orthogonal kerfs glow brightly whenever a LEY-3 surge enters the Stalker peaks.",
+      "elev_m": 4591,
+      "az_deg": 191.4
+    },
+    {
+      "id": "mg_w_godshearth",
+      "name": "Godshearth Caldera Reliquary",
+      "mr": "MR-2",
+      "wilderness": true,
+      "px": [
+        839.0,
+        1398.0
+      ],
+      "formation": "solo",
+      "family": "reliquary_lantern (Ref 1)",
+      "sil": "reliquary_lantern",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-GH",
+        "LEY-2"
+      ],
+      "sight_to": [
+        839.5,
+        1491.0
+      ],
+      "lore": "Lonely metal-clad lantern housing beside steaming +3,625 m caldera vents 130 km north of Thalaba; Rare Devisers use it as their fixed benchmark on LEY-2.",
+      "elev_m": 3625,
+      "az_deg": 179.7
+    },
+    {
+      "id": "mg_w_oidong_east",
+      "name": "East-Oidong Glacial Steppe Stack",
+      "mr": "MR-2",
+      "wilderness": true,
+      "px": [
+        1266.0,
+        1640.0
+      ],
+      "formation": "solo",
+      "family": "interlocking_poem_stack (Ref 10)",
+      "sil": "poem_stack",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-4"
+      ],
+      "sight_to": [
+        1435.0,
+        1645.0
+      ],
+      "lore": "Wilderness waystone (+2,444 m) standing in empty steppe east of Longsong; relays LEY-4 harmonics across the uninhabited divide toward High Rift.",
+      "elev_m": 2445,
+      "az_deg": 91.7
+    },
+    {
+      "id": "mg_w_highrift_gap",
+      "name": "High-Rift Wastes Helical Shell",
+      "mr": "MR-2",
+      "wilderness": true,
+      "px": [
+        1435.0,
+        1645.0
+      ],
+      "formation": "solo",
+      "family": "helical_cleft_shell (Ref 6)",
+      "sil": "helical_shell",
+      "state": "intact",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "LEY-4"
+      ],
+      "sight_to": [
+        1572.0,
+        1643.0
+      ],
+      "lore": "Intact glowing helix standing on an empty +3,018 m High Rift shelf; sole skyline marker in a 580 km stretch linking Oidong directly to Singing Gjar.",
+      "elev_m": 3018,
+      "az_deg": 89.2
+    },
+    {
+      "id": "mg_w_rift_bench",
+      "name": "Mid-Rift Barren Rim Fin",
+      "mr": "MR-3",
+      "wilderness": true,
+      "px": [
+        704.0,
+        1510.0
+      ],
+      "formation": "solo",
+      "family": "spomenik_fin",
+      "sil": "spomenik_fin",
+      "state": "ruined",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-RB",
+        "LEY-5"
+      ],
+      "sight_to": [
+        718.0,
+        1567.0
+      ],
+      "lore": "Wind-stripped basalt fin on the uninhabited +220 m Rift-Rim shelf north of The Pile; spurs LEY-5 seismic telemetry down toward Gila & Cthonos.",
+      "elev_m": 221,
+      "az_deg": 166.2
+    },
+    {
+      "id": "mg_w_rift_south",
+      "name": "South-Rift Salt Waste Pillar",
+      "mr": "MR-3",
+      "wilderness": true,
+      "px": [
+        676.0,
+        1590.0
+      ],
+      "formation": "solo",
+      "family": "labyrinth_relief_pillar (Ref 8)",
+      "sil": "labyrinth_cubes",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-RS",
+        "LEY-4"
+      ],
+      "sight_to": [
+        718.0,
+        1567.0
+      ],
+      "lore": "Lone dark relief-column in the -1,639 m southern evaporite badlands; shunned by Lizardman foragers yet softly spurs telluric current into The Pile.",
+      "elev_m": -1639,
+      "az_deg": 61.3
+    },
+    {
+      "id": "mg_w_mid_fells",
+      "name": "Mid-Fells Lonely Halo Arch",
+      "mr": "MR-4",
+      "wilderness": true,
+      "px": [
+        526.0,
+        1400.0
+      ],
+      "formation": "solo",
+      "family": "crown_halo_arch (Ref 15)",
+      "sil": "crown_halo",
+      "state": "ruined",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-MF",
+        "LEY-5"
+      ],
+      "sight_to": [
+        467.5,
+        1391.5
+      ],
+      "lore": "Broken bronze-halo arch standing alone on +3,476 m Fellgang moorland directly above the subterranean Tungang Hearth Hold; feeds amber interference to Chimes.",
+      "elev_m": 3477,
+      "az_deg": 278.3
+    },
+    {
+      "id": "mg_w_firebliss",
+      "name": "Firebliss Waste Star-Spindle",
+      "mr": "MR-4",
+      "wilderness": true,
+      "px": [
+        230.0,
+        1350.0
+      ],
+      "formation": "solo",
+      "family": "star_spindle (Ref 13)",
+      "sil": "star_spindle",
+      "state": "semi",
+      "glow": "amber",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-FB",
+        "LEY-4"
+      ],
+      "sight_to": [
+        251.0,
+        1483.0
+      ],
+      "lore": "Far-west +4,290 m volcanic-waste spindle beyond the Copper Glacier passes; southernmost wilderness outlier feeding LEY-4 at Paddocks Plinth.",
+      "elev_m": 4290,
+      "az_deg": 171.0
+    },
+    {
+      "id": "mg_w_deep_labyrinth",
+      "name": "Deep Labyrinth Chaos Caged Pillar",
+      "mr": "MR-4",
+      "wilderness": true,
+      "px": [
+        225.0,
+        1525.0
+      ],
+      "formation": "solo",
+      "family": "wafer_lamina_column (caged · Ref 9L)",
+      "sil": "wafer_caged",
+      "state": "semi",
+      "glow": "cyan",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-DL",
+        "LEY-4"
+      ],
+      "sight_to": [
+        251.0,
+        1483.0
+      ],
+      "lore": "Uninhabited +1,932 m chaos-basin monument SW of K3 Tawn Padyg; Kimr megafauna drovers avoid letting mammoth-herds graze near its humming wafers.",
+      "elev_m": 1933,
+      "az_deg": 31.8
+    },
+    {
+      "id": "mg_w_south_chaos",
+      "name": "South Chaos Amphitheatre Chevron",
+      "mr": "MR-4",
+      "wilderness": true,
+      "px": [
+        300.0,
+        1525.0
+      ],
+      "formation": "solo",
+      "family": "gouged_chevron_pillar (Ref 7)",
+      "sil": "gouged_chevron",
+      "state": "ruined",
+      "glow": "none",
+      "cycle": "random",
+      "revered": false,
+      "leys": [
+        "SPUR-SC",
+        "LEY-4"
+      ],
+      "sight_to": [
+        376.5,
+        1473.5
+      ],
+      "lore": "Shattered pale-chevron column (+1,686 m) overlooking empty southern chaos buttes below K2 Tawn Shwfl; spurs into the Hall of Heroes on LEY-4.",
+      "elev_m": 1686,
+      "az_deg": 56.1
+    }
+  ],
+  "eye_stones": [
+    {
+      "id": "es_tiguantin_pass",
+      "name": "Tiguantin Pass Eye-Stone",
+      "mr": "MR-0",
+      "px": [
+        1095.0,
+        890.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1097.0,
+        919.0
+      ],
+      "glow": "cyan",
+      "note": "Guari-to-Viejo cloud-forest saddle wayside marker; hikers hang wool ribbons below the carved eye-boss.",
+      "elev_m": 2800,
+      "az_deg": 176.1
+    },
+    {
+      "id": "es_nurzkeita_gate",
+      "name": "Nurzkeita Gate Eye-Stone",
+      "mr": "MR-0",
+      "px": [
+        1084.0,
+        954.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1027.0,
+        1255.0
+      ],
+      "glow": "none",
+      "note": "Marks the Talia-to-Airuna iron road threshold where Ausari drove-trails split off.",
+      "elev_m": 2532,
+      "az_deg": 190.7
+    },
+    {
+      "id": "es_samarfera_drove",
+      "name": "Samarfera Drove-Road Eye-Stone",
+      "mr": "MR-0",
+      "px": [
+        1094.0,
+        990.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1027.0,
+        1255.0
+      ],
+      "glow": "cyan",
+      "note": "Stands beside the summer-fair sheep pens; glows faintly during autumn return.",
+      "elev_m": 3350,
+      "az_deg": 194.2
+    },
+    {
+      "id": "es_eidolon_causeway",
+      "name": "Trans-Bowl Causeway Eye-Stone",
+      "mr": "MR-1",
+      "px": [
+        994.0,
+        1122.0
+      ],
+      "ley": "LEY-2",
+      "sight_to": [
+        972.0,
+        1184.0
+      ],
+      "glow": "amber",
+      "note": "Embedded straight into the cracked Trans-Bowl pavement midway between Eidolon d=3 and Ruinsgate d=2.",
+      "elev_m": 129,
+      "az_deg": 199.5
+    },
+    {
+      "id": "es_kolli_fan",
+      "name": "Kolli Snowmelt Eye-Stone",
+      "mr": "MR-1",
+      "px": [
+        1058.0,
+        1367.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1083.0,
+        1474.0
+      ],
+      "glow": "none",
+      "note": "Half-sandblasted eye-glyph at the edge of Getmastarz's reed well.",
+      "elev_m": 1446,
+      "az_deg": 166.8
+    },
+    {
+      "id": "es_lasso_ford",
+      "name": "Lasso Geomancer Eye-Stone",
+      "mr": "MR-1",
+      "px": [
+        1083.0,
+        1474.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1031.0,
+        1473.0
+      ],
+      "glow": "cyan",
+      "note": "Geomancer trailside parties calibrate brass ley-compasses on its concentric pupil before crossing Twins.",
+      "elev_m": 1509,
+      "az_deg": 271.1
+    },
+    {
+      "id": "es_stalker_cairn",
+      "name": "Rangers' Last Eye-Cairn",
+      "mr": "MR-1",
+      "px": [
+        1278.0,
+        1332.0
+      ],
+      "ley": "LEY-3",
+      "sight_to": [
+        1344.0,
+        1409.0
+      ],
+      "glow": "cyan",
+      "note": "Unmarked scree boulder on the Stalker Range ridge; pulses pale teal whenever Hub 01 cycles along LEY-3.",
+      "elev_m": 8232,
+      "az_deg": 139.4
+    },
+    {
+      "id": "es_thalaba_spillway",
+      "name": "Thalaba Spillway Eye-Stone",
+      "mr": "MR-2",
+      "px": [
+        841.0,
+        1474.0
+      ],
+      "ley": "LEY-2",
+      "sight_to": [
+        846.075,
+        1509.0
+      ],
+      "glow": "none",
+      "note": "Roadside stone between Thalaba and Pher's North-Shore market cove.",
+      "elev_m": 678,
+      "az_deg": 171.7
+    },
+    {
+      "id": "es_opalford_bridge",
+      "name": "Opal-Phord Bridge Eye-Stone",
+      "mr": "MR-2",
+      "px": [
+        969.0,
+        1634.0
+      ],
+      "ley": "LEY-1",
+      "sight_to": [
+        1016.0,
+        1654.0
+      ],
+      "glow": "cyan",
+      "note": "Guides Rare Deviser river traffic up toward Opal Sill's spillover.",
+      "elev_m": -13,
+      "az_deg": 113.1
+    },
+    {
+      "id": "es_longsong_steps",
+      "name": "Oidong Stair Eye-Stone",
+      "mr": "MR-2",
+      "px": [
+        1202.0,
+        1621.0
+      ],
+      "ley": "LEY-4",
+      "sight_to": [
+        1136.0,
+        1620.0
+      ],
+      "glow": "cyan",
+      "note": "Registered in the History Monks' archive; serves as a calibration benchmark for Longsong's Procrastinator Wheel.",
+      "elev_m": 2098,
+      "az_deg": 270.9
+    },
+    {
+      "id": "es_gila_rim_overlook",
+      "name": "High-Rim Gila Escarpment Eye-Stone",
+      "mr": "MR-3",
+      "px": [
+        671.0,
+        1452.0
+      ],
+      "ley": "SPUR-RB / LEY-5",
+      "sight_to": [
+        704.0,
+        1510.0
+      ],
+      "glow": "cyan",
+      "note": "Perched on the +2,807 m northern rim bench high above Gila & Skink along the Annual Great Caravan road.",
+      "elev_m": 2808,
+      "az_deg": 150.4
+    },
+    {
+      "id": "es_fowler_rim",
+      "name": "Fowler-Bench Caravan Eye-Stone",
+      "mr": "MR-4",
+      "px": [
+        572.0,
+        1421.0
+      ],
+      "ley": "SPUR-MF / LEY-5",
+      "sight_to": [
+        526.0,
+        1400.0
+      ],
+      "glow": "amber",
+      "note": "Great Caravan high-rim trail milestone (+3,827 m) linking West Watch Fort to the Fellgang Fowler toll & Blakhed.",
+      "elev_m": 3827,
+      "az_deg": 294.5
+    },
+    {
+      "id": "es_nulab_quay",
+      "name": "Nulab Quay Eye-Stone",
+      "mr": "MR-4",
+      "px": [
+        445.0,
+        1362.0
+      ],
+      "ley": "LEY-5",
+      "sight_to": [
+        467.5,
+        1391.5
+      ],
+      "glow": "cyan",
+      "note": "Waystone at the lake-shore head of the gorge path toward Chimes Excavation.",
+      "elev_m": 323,
+      "az_deg": 142.7
+    },
+    {
+      "id": "es_leig_geid_neck",
+      "name": "Leig Geid Lookout Eye-Stone",
+      "mr": "MR-4",
+      "px": [
+        318.0,
+        1466.0
+      ],
+      "ley": "LEY-4",
+      "sight_to": [
+        376.5,
+        1473.5
+      ],
+      "glow": "none",
+      "note": "Lichen-covered Kimr boundary eye-marker at K1's gate-lake dike.",
+      "elev_m": 1530,
+      "az_deg": 97.3
+    }
+  ]
+}

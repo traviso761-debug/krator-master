@@ -310,6 +310,43 @@ it is); upload `cover_map` (64 x 64 RGBA8: cover, dark, precipitation, fog) as a
 x, z, 16000)` is a bolt (`ATMOS.boltPath` with the strike's seed) and a `thunder` signal at `t + dist / 343`; the shafts a
 MultiMesh of open cylinders or cylinder `FogVolume`s; the splashes `GPUParticles3D` with the rain occlusion heightfield.
 
+**The host, built (2026-12-01): `godot/krator/atmos_wx_host.gd`**, first used by `godot/guari.gd`. It does the eye and the map
+above: each frame `weather_at` at the camera into the Atmos autoload's `W` (mode `live`) and the sky's `weather` (cover, grey,
+fog, wet); the coverage map on a worker thread every `P.map.every` s or a texel's move, uploaded as `atm_wx_map`, `atm_wx_box`,
+`atm_wx_mean` (declared in `godot/project.godot`); `mode = "clear"` keeps the map and holds the eye clear (the shots).
+`shaders/clouddeck.gdshader` reads the map (the deck thickens under fog and cloud cells, thins between them, greys under a
+dark one; with no host it is unchanged), and `krator/clouddeck.gd` takes a `height_fn` for a ground that is not a KData
+heightfield. A scene that is not an export reads the presets from `godot/data/atmos/wxcells.json`
+(`godot/tools/export_wxcells.py`: `PRESETS.wxcells` as the golden carries it, and every kits/crops biome's axes by
+`ATMOS.wxAxesFromCrops`'s arithmetic). **The sky reads the map (2026-12-01).** `godot/tools/atmos_sky.js` loads the cells' data file before the sky's chunk, so
+`ATMOS.wxOn` is set and the generated includes carry the map's lines: `atmos_sky.gdshaderinc` (`uWxMap`, `uWxBox`, `uWxMean`
+as the sky material's uniforms; `atmWx`, `atmCloudCoverAt`; the flat cumulus clouds over where the cells are),
+`atmos_cloudshade.gdshaderinc` (the ground's cloud shadows, on the globals) and `atmos_volclouds.gdshaderinc` (the generator
+replaces `volGLSL.sky()`'s one `atmVSM` line with the pages' mask arithmetic, so the volumes' footprint, a storm's darkness and
+its precipitation come from the map; `core/atmos`'s own file keeps its bytes). The host sets the sky's three uniforms with the
+globals and feeds the sky by `ATMOS.wxLook`'s law (grey from the eye's weather, no cover while live). With no host the box's
+`w` is 0 and every scene draws the sky it drew before. Still owed: the strikes as bolts, the shafts and the splashes.
+
+**The volumes' march refined for Godot (2026-12-01, the owner: "those clouds still look sort of pixelated").** The pages march 56
+coarse steps from a jittered start and average the grain away over frames; Godot's sky pass (quarter resolution, no history) drew
+that grain as speckle on every edge. The generator now rewrites three places in `volGLSL.sky()`'s march: a ray outside the layer
+steps coarse only through empty air, steps back at its first sample inside a cloud's column (the footprint, within that column's
+own thickness) and goes on in eighths of a step, on shells shared by every pixel, until nine samples running are out of every
+column; the loop's budget is 2.3x (128 at most). `core/atmos`'s own file keeps its bytes. A scene on high ground sets the clouds'
+base over its own ground (`walk.gd`'s rule; `guari.gd`, `oidong.gd`): the presets' base is an altitude, and a plateau stands above it.
+
+**The clouds move every frame (2026-12-01, the owner: the clouds "advance in a stepwise fashion that's a little too
+stop-motion-ey, or they have a sort of pixelated fizzing effect").** Two causes, both in Godot's hosts, measured from a fixed
+eye over 19 frames. (1) The cells' map was redrawn once a second into 8-bit texels and swapped in whole. A cloud's edge is a
+threshold on that map, so every edge moved at each swap and nothing moved between swaps: a frame differed from the last by
+0.02 of a level, and by 0.11 across a swap. `atmos_wx_host.gd` now redraws the map every `map_every` s (0.1; the preset's
+`every` is the pages' and a ceiling here), keeps it in half floats (a slow change is not let go a 255th at a time), and
+between redraws moves the map's box with the system's wind (every cell drifts at `S.vx`, `S.vz`, so the whole map is a
+translation): the change is now even from frame to frame (0.03 of a level each three frames, no swap to see). (2) The
+march's dither offset (`uVolP.y`) walked the golden ratio each frame, as the pages do, where they gather frames; Godot's sky
+pass gathers none unless the viewport runs TAA or FSR 2, so it was noise that never settled. `krator/sky.gd` holds the
+offset still unless frames are gathered: the dither is a fixed pattern.
+
 ## Rules that keep the module portable
 
 1. **A new effect is a preset plus a record.** Put its numbers in `ATMOS.PRESETS` and have its call `A.rec()` what it

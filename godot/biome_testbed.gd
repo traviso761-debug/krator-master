@@ -1,7 +1,7 @@
-# Walkable Godot 15-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
-# Reachable from `res://gallery.tscn` ("Biomes Testbed (15) ▾" header menu or "Biome Testbed" card).
+# Walkable Godot 18-Biome Look-Dev Testbed Host (`res://biome_testbed.tscn` / `godot/biome_testbed.gd`).
+# Reachable from `res://gallery.tscn` ("Biomes Testbed (18) ▾" header menu or "Biome Testbed" card).
 # Features:
-#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 15 biomes
+#   - Alphabetical Biome Name (A -> Z) -> Stations Navigation Drawer (`B` key or top-left button) across all 18 biomes
 #   - Full `KratorWorld.build()` station import + seamless +-2.24 km `FarTerrain` & `FarWater` horizon continuation
 #   - Upgraded PBR `biome_testbed_ground.gdshader` terrain shading with smooth normals, gully cavity AO, shore wetness & cliff strata
 #   - 3D Wind-Animated Grass Sward (`biome_testbed_grass.gd`), 5-Stage Tree Growth Cohorts + Multi-Tier Understory
@@ -53,6 +53,7 @@ var clock_rate := 0.0
 
 # Walker & Camera
 var walker: CharacterBody3D = null
+var hazard_world: KHazardWorld = null       # the station's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var walker_mesh: MeshInstance3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D = null
@@ -486,6 +487,10 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	sampler = SamplerScript.new()
 	sampler.call("setup", b_rec, s_rec, world_root, wpath, fpath)
 	_sanitize_imported_flora(world_root)
+	# 2b. The station's hazards (its export's `hazards` section), live for the walker
+	if hazard_world != null:
+		hazard_world.queue_free()
+	hazard_world = KHazardWorld.attach(self, world_root)
 
 	# 3. Upgrade core Terrain material to PBR `biome_testbed_ground.gdshader` + ensure StaticBody3D collision + water polish
 	_upgrade_core_terrain_and_water(world_root)
@@ -877,13 +882,25 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
-	if stand == "treeless" or bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godthrone", "copperglacier", "godshearth"]:
-		return 3 # gravel / scree / mineral crust
-	if bid in ["xanadu", "oidong", "catch"] and stand == "climax":
-		return 1 # forest moss & rich humus
-	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep"]:
+	if stand == "treeless" or bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth"]:
+		if bid == "throne" and stand == "climax":
+			return 1 # kipuka forest humus pocket surrounded by basalt/lapilli
+		return 3 # gravel / scree / mineral crust / welded tuff regolith
+	if bid in ["xanadu", "oidong", "catch", "ehighlands", "ringisles"] and stand == "climax":
+		return 1 # forest moss & rich tropical/montane humus
+	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands"]:
 		return 2 # alpine / montane turf
-	return 0     # lush valley grass
+	return 0     # lush valley / coastal island grass
+
+
+func _cliff_tint_for_biome(bid: String) -> Vector3:
+	if bid == "throne":
+		return Vector3(0.76, 0.72, 0.70) # dark titanium-basalt & warm fumarole oxide rim
+	if bid == "rheolith":
+		return Vector3(1.04, 0.96, 0.88) # sunlit cream/rose welded rheomorphic tuff
+	if bid == "ringisles":
+		return Vector3(0.96, 0.93, 0.86) # golden coral-limestone & tropical island basalt
+	return Vector3(0.94, 0.90, 0.85)
 
 
 func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
@@ -977,8 +994,9 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 				))
 				pmat.set_shader_parameter("nc_dims", Vector2(float(sampler.get("c_nx")), float(sampler.get("c_nz"))))
 			pmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(bid, stand))
-			pmat.set_shader_parameter("strata_palette", 1 if bid == "ebadlands" else 0)
-			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else 0.78)
+			pmat.set_shader_parameter("strata_palette", 1 if bid in ["ebadlands", "rheolith"] else 0)
+			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
+			pmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(bid))
 			t_mi.material_override = pmat
 			_core_terrain_mat = pmat
 
@@ -1189,6 +1207,12 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 	mat.proximity_fade_distance = 1.85
 	if bid == "godshearth":
 		mat.albedo_color = Color(0.16, 0.42, 0.45, 0.78)
+	elif bid == "throne":
+		mat.albedo_color = Color(0.15, 0.36, 0.34, 0.82) # mineralized volcanic fumarole tarn
+	elif bid == "rheolith":
+		mat.albedo_color = Color(0.12, 0.36, 0.40, 0.80) # clear ignimbrite canyon spring
+	elif bid == "ringisles":
+		mat.albedo_color = Color(0.08, 0.40, 0.48, 0.78) # vivid turquoise Ring Sea coral lagoon
 	elif bid == "copperglacier":
 		mat.albedo_color = Color(0.14, 0.38, 0.46, 0.84)
 	elif bid in ["eastabyss", "bowl-sedesert", "catch"]:
@@ -1435,8 +1459,9 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("clamp_map_uv", _core_clamp_map_uv)
 			fmat.set_shader_parameter("use_vc", false)
 	fmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(current_biome_id, str(current_station_rec.get("stand_mode", "open"))))
-	fmat.set_shader_parameter("strata_palette", 1 if current_biome_id == "ebadlands" else 0)
-	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else 0.76)
+	fmat.set_shader_parameter("strata_palette", 1 if current_biome_id in ["ebadlands", "rheolith"] else 0)
+	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
+	fmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(current_biome_id))
 
 	var fmi := MeshInstance3D.new()
 	fmi.name = "FarTerrain"
@@ -1526,8 +1551,12 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 	if _cli_hour < 0.0:
 		sky.hour = float(sp.get("hour", 15.0))
 	var bid := str(b_rec.get("id", ""))
-	if bid in ["bowl-sedesert", "ebadlands", "eastabyss"]:
+	if bid in ["bowl-sedesert", "ebadlands", "eastabyss", "rheolith"]:
 		KratorWeather.apply({"weather": 0.45, "wet": 0.0, "aridity": 0.78})
+	elif bid == "throne":
+		KratorWeather.apply({"weather": 0.56, "wet": 0.04, "aridity": 0.55})
+	elif bid == "ringisles":
+		KratorWeather.apply({"weather": 0.52, "wet": 0.16, "aridity": 0.08})
 	elif bid in ["xanadu", "oidong", "catch", "rift"]:
 		KratorWeather.apply({"weather": 0.55, "wet": 0.12, "aridity": 0.10})
 	else:
@@ -2058,9 +2087,14 @@ func _physics_process(dt: float) -> void:
 		move_in = move_in.normalized()
 
 	var sprint := 2.2 if Input.is_key_pressed(KEY_SHIFT) else 1.0
+	if hazard_world != null and not walk_mode:
+		hazard_world.hazards.step(dt)          # (their looks run while the camera flies; the walker's exposure only on foot)
 	if walk_mode:
 		var yaw_b := Basis(Vector3.UP, yaw)
 		var wish := (yaw_b.x * move_in.x + yaw_b.z * move_in.y) * (6.2 * speed_mult * sprint)
+		if hazard_world != null:
+			var hzd := hazard_world.step(dt, walker.global_position)
+			wish = wish * float(hzd["speed"]) + (hzd["pull"] as Vector3)
 		if walker.is_on_floor():
 			_vel_y = 6.2 if Input.is_key_pressed(KEY_SPACE) else -0.4
 		else:

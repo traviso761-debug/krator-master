@@ -207,6 +207,8 @@ func _apply_job_state(job: Dictionary) -> void:
 						tier_s = str((t_arr[0] as Array)[0])
 				tw.current_clip = str(job.get("clip", "idle"))
 				tw.select_culture_and_tier(ppl_s, tier_s, body_s)
+				if job.has("hold") and job["hold"] is Dictionary and tw.fig != null:
+					tw.fig.hold(job["hold"] as Dictionary)
 				for _s: int in range(steps_n):
 					tw.step_tab(dt_fixed)
 

@@ -1,0 +1,13 @@
+{
+ "about": "A trial of Mesh2Motion's CC0 human clips (github.com/Mesh2Motion/mesh2motion-app, LICENSE-CC0: donors/anims/m2m) on our bodies: the chores a herders' camp and a salt works want. Keys m2m_<clip>. python3 tools/make_mpfb.py clip-pack m2m",
+ "clips": [
+  {"key": "m2m_rope_pull", "glb": "m2m/human/rope-pull.glb:Rope Pull", "label": "Pull a rope", "group": "work", "loop": true},
+  {"key": "m2m_shovel_dig", "glb": "m2m/human/shovel-dig.glb:Shovel Dig", "label": "Dig with a shovel", "group": "work", "loop": true},
+  {"key": "m2m_mining", "glb": "m2m/human/mining.glb:Mining", "label": "Swing a pick", "group": "work", "loop": true},
+  {"key": "m2m_chop_wood", "glb": "m2m/human/chop-wood.glb:Chop_Wood", "label": "Chop wood", "group": "work", "loop": true},
+  {"key": "m2m_farm_harvest", "glb": "m2m/human/farm-harvest.glb:Farm_Harvest", "label": "Harvest, stooping", "group": "work", "loop": true},
+  {"key": "m2m_pray", "glb": "m2m/human/pray.glb:Pray", "label": "Pray", "group": "social", "loop": true},
+  {"key": "m2m_sit_ground", "glb": "m2m/human/sit-ground-idle.glb:Sit_Ground_Idle", "label": "Sit on the ground", "group": "idle", "loop": true},
+  {"key": "m2m_kneel", "glb": "m2m/human/kneel.glb:Kneel", "label": "Kneel", "group": "idle", "loop": true}
+ ]
+}

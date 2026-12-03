@@ -19,6 +19,7 @@
   const POOR = 0.2, MID = 0.5, RICH = 0.8, COURT = 0.88, CIVIC = 0.65, AP = Math.cos(Math.PI / 6);
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'];
   if (!IX.CULTURE_FAMILY.eternian) IX.CULTURE_FAMILY.eternian = ['generic'];
+  if (!IX.CULTURE_FAMILY.battered_isle) IX.CULTURE_FAMILY.battered_isle = ['eternian', 'post-apoc', 'generic', 'scrap'];
   const L = [];
   /* the rooms of a hexagonal ring of ranges (the examination hall's cells, the kiln works' sheds): range k of six (k 1 the
      front), n rooms to a range between its inner hexagon (circumradius RI) and its outer (RO), each with its door on the
@@ -101,8 +102,9 @@
     bodies: [{ id: 'hall', poly: rect(26, 10), y: 0.8, levels: [{ h: 8 }], wall: 0.3, roof: 'hip', doors: [{ at: [0, 5], w: 2.0 }], program: ['study', 'library', 'study'] }],
     note: 'the clerks’ hall and the registers; the vault is solid' });
   add({ key: 'et_examination_hall', name: 'Examination hall', wealth: CIVIC, types: ['civic'], residence: false, lot: [26, 26],
-    rooms: ringRooms(7.4, 12.4, 0.4, 3.6, 5, 'study', 'cell', (k, i) => k === 1 && i === 2),
-    note: 'the examination cells, five to a range of the hexagon, each with its door on the court; the gate passes the front range’s middle; the tower is not planned' });
+    rooms: ringRooms(7.4, 12.4, 0.4, 3.6, 5, 'et_exam_cell', 'cell', (k, i) => k === 1 && i === 2)
+      .concat([{ id: 'proctor', kind: 'study', poly: hex(3.6), y: 0.5, h: 4.0, doors: [{ at: [0, +(3.6 * AP).toFixed(3)], w: 1.2 }] }]),
+    note: 'the twenty-nine examination cells round the hexagonal court and the proctor pavilion in the middle; the front gate passes cell 1_2' });
   add({ key: 'et_customs_house', name: 'Customs house', wealth: CIVIC, types: ['civic'], lot: [21, 13],
     bodies: [{ id: 'hall', poly: rect(19, 10), y: 0.4, levels: [{ h: 6.5 }], wall: 0.3, roof: 'hip', doors: [{ at: [0, 5], w: 3.0 }], program: ['hall', 'store', 'study'] }],
     note: 'the weighing hall behind the gate wall' });
@@ -120,7 +122,11 @@
   add({ key: 'et_ancestor_gallery', name: 'Ancestor gallery', wealth: CIVIC, types: ['religious'], lot: [13, 30],
     bodies: [{ id: 'gallery', poly: rect(11, 24, 0, -1.5), y: 0.8, levels: [{ h: 9 }], wall: 0.3, roof: 'hip', doors: [{ at: [0, 10.5], w: 1.8 }], program: ['shrine'] }],
     note: 'the hall of heads: its rows of heads are the kit’s statuary' });
-  skip('et_shrine_niche', 'Street shrine', 'a niche', ['religious']); skip('et_withdrawal_house', 'House of the Withdrawn', 'sealed: nobody goes in who comes out', ['religious']);
+  skip('et_shrine_niche', 'Street shrine', 'a niche', ['religious']);
+  add({ key: 'et_withdrawal_house', name: 'House of the Withdrawn', wealth: COURT, types: ['religious', 'civic'], residence: false, lot: [19, 12],
+    bodies: [{ id: 'proxy_chamber', poly: rect(12.4, 7.6, 0, 1.2), y: 0.6, levels: [{ h: 4.8 }], wall: 0.35, roof: 'hip',
+      doors: [{ at: [0, 5.0], w: 1.5 }], program: ['et_withdrawn_cell'] }],
+    note: 'the outer proxy-screen and talking-head audience chamber; the inner bricked vault behind it is sealed forever' });
   add({ key: 'et_mask_house', name: 'Mask house', wealth: MID, types: ['funerary'], lot: [15, 11], bodies: [tradeRect('house', 9, 7, 1, ['workshop', 'store'], { cx: -2.5, doorX: -2.4, sh: 3.4, roof: 'flat' })] });
   add({ key: 'et_historians_house', name: "Historians' chapter house", wealth: MID, types: ['religious'], lot: [18, 13],
     bodies: [{ id: 'hall', poly: rect(12, 8, 2, 0), y: 0.5, levels: [{ h: 6 }], wall: 0.3, roof: 'gable', doors: [{ at: [2, 4], w: 1.3 }], program: ['library', 'study'] }],
@@ -171,5 +177,55 @@
     bodies: [tradeHex('westhouse', 5, 2, [['store'], ['store']], { cx: -10, cz: 4 }), tradeHex('easthouse', 5, 2, [['store'], ['store']], { cx: 10, cz: 4 }),
       tradeRect('hall', 14, 7, 1, ['hall', 'study'], { cz: -9 })],
     note: 'the two warehouses and the hall inside the wall' });
-  IX.sets.add({ set: 'eternian', title: 'The Eternians (the Eternal State)', culture: 'eternian', items: L });
+
+  /* ---------------- FARSIDE COAST & WOODEN HARBOUR (kits/eternian/src/69-et-coast.js, 72-et-harbour-wood.js) */
+  add({ key: 'et_kelp_kiln', name: 'Farside kelp potash kiln shed', wealth: POOR, types: ['industry'], residence: false, lot: [10, 9],
+    bodies: [tradeRect('shed', 7.2, 5.8, 1, ['et_farside_works'], { G: 0.2, sh: 2.8, roof: 'pent' })],
+    note: 'the soda-ash sorting shed beside the stone kelp-burning trench' });
+  add({ key: 'et_lime_kiln', name: 'Farside coral-lime slaking house', wealth: POOR, types: ['industry'], residence: false, lot: [10, 10],
+    bodies: [tradeRect('slaking', 7.4, 6.2, 1, ['et_farside_works'], { G: 0.25, sh: 3.1, roof: 'gable' })],
+    note: 'the coral-lime slaking and putty store beside theflare kiln' });
+  skip('et_wrack_heap', 'Wrack heap', 'an open sea-wrack compost pile on the shingle', ['farm']);
+  skip('et_wrack_cart', 'Wrack cart', 'an open two-wheeled beach cart', ['farm']);
+  skip('et_terraces', 'Walled terraces', 'open dry-stone coastal garden terraces', ['farm']);
+  add({ key: 'et_goat_fold', name: 'Coastal goat fold & cheese hut', wealth: POOR, types: ['farm'], residence: false, lot: [20, 20],
+    bodies: [tradeRect('hut', 5.6, 4.4, 1, ['store'], { cx: -5.5, cz: -5.5, G: 0.2, sh: 2.7, roof: 'pent' })],
+    note: 'the herder store-hut in the corner of the dry-stone goat fold' });
+  skip('et_kelp_rack', 'Kelp drying rack', 'an open timber drying frame on the foreshore', ['farm']);
+  add({ key: 'et_wood_transit_shed', name: 'Wooden transit shed', wealth: MID, types: ['industry'], residence: false, lot: [20, 11],
+    bodies: [tradeRect('shed', 17.6, 8.8, 1, ['store', 'study'], { G: 0.4, sh: 4.2, roof: 'gable' })] });
+  add({ key: 'et_wood_hex_warehouse', name: 'Wooden hex warehouse', wealth: MID, types: ['industry'], residence: false, lot: [14, 14],
+    bodies: [tradeHex('warehouse', 6.0, 2, [['store'], ['store']], { G: 0.45, sh: 3.8 })] });
+  skip('et_wood_coaling_bunker', 'Wooden coaling bunker', 'hoppered coal bins on trestles: no room', ['industry']);
+  add({ key: 'et_wood_boat_shed', name: 'Wooden boat shed', wealth: POOR, types: ['industry'], residence: false, lot: [14, 18],
+    bodies: [tradeRect('boatshed', 11.4, 14.6, 1, ['workshop'], { G: 0.25, sh: 4.4, roof: 'gable' })] });
+  add({ key: 'et_wood_net_loft', name: 'Wooden net & curing loft', wealth: POOR, types: ['industry'], residence: false, lot: [16, 10],
+    bodies: [tradeRect('loft', 13.6, 7.8, 2, [['et_farside_works'], ['store']], { G: 0.35, sh: 3.2, roof: 'gable' })] });
+  add({ key: 'et_wood_chandlery', name: 'Wooden harbour chandlery', wealth: MID, types: ['market/shop'], residence: false, lot: [12, 10],
+    bodies: [tradeRect('chandlery', 9.8, 7.8, 2, [['shop'], ['store']], { shop: true, G: 0.35, sh: 3.2 })] });
+  add({ key: 'et_wood_tally_kiosk', name: 'Wooden Ma-Ge tally kiosk', wealth: MID, types: ['civic'], residence: false, lot: [9, 9],
+    bodies: [tradeHex('kiosk', 3.6, 1, ['study'], { G: 0.4, sh: 3.4 })] });
+  skip('et_wood_crane_stage', 'Wooden crane stage', 'an open timber wharf derrick stage', ['infrastructure']);
+
+  /* ---------------- BATTERED ISLE: THE UNPAINTED EXILES (settlements/battered-port, culture: battered_isle) */
+  add({ key: 'bp_scoria_cottage', name: 'Battered Isle bare-lintel scoria cottage', culture: 'battered_isle', wealth: 0.42, types: SF, lot: [12, 10],
+    bodies: [tradeRect('cottage', 8.8, 6.8, 1, ['bp_exile_cottage'], { G: 0.3, sh: 3.1, roof: 'gable' })],
+    note: 'volcanic scoria exile dwelling under a chiselled-blank basalt lintel' });
+  add({ key: 'bp_unmasked_counting_court', name: 'Nine-Hull unmasked counting & chart hall', culture: 'battered_isle', wealth: 0.78, types: ['civic'], residence: false, lot: [18, 14],
+    bodies: [tradeRect('court', 14.4, 9.8, 1, ['bp_counting_court', 'study'], { G: 0.45, sh: 4.2, roof: 'gable' })],
+    note: 'Nine-Hull council and tsunami-watch chart hall guarded by open-eyed ship figureheads' });
+  add({ key: 'bp_free_block_press', name: 'Battered Isle contraband Latin press-house', culture: 'battered_isle', wealth: 0.55, types: ['industry', 'market/shop'], residence: false, lot: [14, 11],
+    bodies: [tradeRect('press', 10.6, 7.8, 2, [['bp_free_press'], ['store']], { shop: true, G: 0.35, sh: 3.3, roof: 'gable' })],
+    note: 'ground-floor Stanhope/Albion Latin & sa-ma printing room and upper broadsheet paper loft' });
+  add({ key: 'bp_wash_face_hospice', name: 'Wash-Face unmasking quay hospice', culture: 'battered_isle', wealth: 0.5, types: ['civic'], residence: false, lot: [15, 12],
+    bodies: [tradeRect('hospice', 11.8, 8.4, 1, ['bp_counting_court', 'dormitory'], { G: 0.35, sh: 3.4, roof: 'gable' })],
+    note: 'arrival hall with lye scrubbing basins where defectors wash off State white and discard their masks' });
+  add({ key: 'bp_nickel_crucible_smithy', name: 'Seamount cupronickel crucible forge', culture: 'battered_isle', wealth: 0.52, types: ['industry'], residence: false, lot: [14, 12],
+    bodies: [tradeRect('forge', 10.4, 8.2, 1, ['smithy', 'workshop'], { shop: true, G: 0.25, sh: 3.6, roof: 'gable' })],
+    note: 'cupronickel marine-hardware and tsunami-gong foundry' });
+  add({ key: 'bp_nine_hull_factor_villa', name: 'Nine-Hull shipmaster house', culture: 'battered_isle', wealth: 0.82, types: SF, lot: [18, 15],
+    bodies: [tradeRect('villa', 13.6, 9.6, 2, [['bp_counting_court', 'kitchen'], ['bedroom', 'bedroom']], { G: 0.5, sh: 3.6, roof: 'hip' })],
+    note: 'salvaged hull-teak captain residence with chart room below and twin bedchambers above' });
+
+  IX.sets.add({ set: 'eternian', title: 'The Eternians (Eternal State, Farside, Farport & Battered Isle)', culture: 'eternian', items: L });
 })(KratorInteriors);

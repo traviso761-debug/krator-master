@@ -55,6 +55,21 @@
       "wet": false
     },
     {
+      "name": "A rust collar",
+      "pos": [
+        43.75,
+        5532.14,
+        -286.84
+      ],
+      "target": [
+        34.55,
+        5534.26,
+        -294.62
+      ],
+      "agl": 67.53,
+      "wet": false
+    },
+    {
       "name": "Night, the gill",
       "pos": [
         120,
@@ -81,5 +96,5 @@
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-11-27"
+  "exported": "2026-12-02"
 }

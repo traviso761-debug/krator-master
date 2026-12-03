@@ -1,0 +1,244 @@
+extends SceneTree
+## Full integration test for Longsong Monastery in the Oidong Valley (PLAN-MONASTERY.md M1-M5):
+##   M1/M2: monastery seated, 16-light live OmniLight3D lamp pool, meadow sward mask
+##   M3:    embodied sim layer (1,494 people, 651 beds, 28 places, 20 roles, keepers at wheel,
+##          real rigged KratorSimCrowd characters, zero box NPCs, schedule occupancy shift morning -> night)
+##   M4:    3 hero stations (Hall of Hours clocks, woodblock press, great prayer wheel) + trailside setpieces
+##   M5:    Procrastinator wheel turning + 8 seals + 3 real extraplanar.glb entities + 7 lattice colliders
+## Run:
+##   & <godot> --headless --path godot --script res://tests/oidong_monastery_full_test.gd '--' '--no-flora' '--no-villages' '--no-shrines'
+
+var scene: Node3D = null
+var frame := 0
+var passes := 0
+var fails := 0
+
+
+func ok(label: String, cond: bool, detail: String = "") -> void:
+	if cond:
+		passes += 1
+		print("  PASS  %s" % label)
+	else:
+		fails += 1
+		print("  FAIL  %s%s" % [label, (" — " + detail) if detail != "" else ""])
+
+
+func _initialize() -> void:
+	print("=== oidong_monastery_full_test ===")
+	scene = (load("res://oidong.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+
+
+func _physics_process(_dt: float) -> bool:
+	frame += 1
+	if frame < 10:
+		return false
+	var m: RefCounted = scene.get("monastery")
+	ok("M1: monastery seated", m != null)
+	if m == null:
+		quit(1)
+		return true
+
+	var st: Dictionary = m.get("stats")
+	ok("M1: 700 rooms & Deep Stair collar trimmed (rooms=%d, verts=%d)" % [int(st.get("rooms", 0)), int(st.get("deep_stair_verts", 0))],
+		int(st.get("rooms", 0)) >= 690 and int(st.get("deep_stair_verts", 0)) > 0)
+	ok("M1: navmesh tiles & links loaded (polys=%d, links=%d)" % [int(st.get("nav_polygons", 0)), int(st.get("nav_links", 0))],
+		int(st.get("nav_polygons", 0)) > 100000 and int(st.get("nav_links", 0)) >= 10)
+
+	# M2: Live lamp pool & meadow mask
+	var vault_eye: Vector3 = m.call("to_world", Vector3(0.0, -58.0, 145.0))
+	m.call("update", 0.8, vault_eye, 0.5)
+	var pool: Array = m.get("_lamp_pool")
+	var lit_vault := 0
+	for ol_v: Variant in pool:
+		if (ol_v as OmniLight3D).visible:
+			lit_vault += 1
+	ok("M2: live lamp pool activates in Procrastinator Vault (%d/%d lit)" % [lit_vault, pool.size()], lit_vault >= 8)
+
+	var hall_eye: Vector3 = m.call("to_world", Vector3(0.0, 37.0, 15.0))
+	m.call("update", 0.8, hall_eye, 0.5)
+	var lit_hall := 0
+	for ol_v: Variant in pool:
+		if (ol_v as OmniLight3D).visible:
+			lit_hall += 1
+	ok("M2: live lamp pool activates in Hall of Pillars (%d/%d lit)" % [lit_hall, pool.size()], lit_hall >= 4)
+
+	var meadow_in := bool(m.call("is_meadow_world", (m.call("to_world", Vector3(150.0, -7.5, -20.0)) as Vector3).x, (m.call("to_world", Vector3(150.0, -7.5, -20.0)) as Vector3).z))
+	var paved_in := bool(m.call("is_meadow_world", (m.call("to_world", Vector3(0.0, -7.5, -100.0)) as Vector3).x, (m.call("to_world", Vector3(0.0, -7.5, -100.0)) as Vector3).z))
+	ok("M2: meadow mask allows gardens/orchards and excludes paved avenue (garden=%s, avenue=%s)" % [str(meadow_in), str(paved_in)], meadow_in and not paved_in)
+
+	# M3: Embodied sim layer
+	var sim: Node3D = scene.get("monastery_sim")
+	ok("M3: MonasterySim present", sim != null)
+	if sim != null:
+		var sm: Dictionary = sim.get("metrics")
+		ok("M3: 1,494 people & 651 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
+			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 651)
+		ok("M3: zero box NPCs drawn", int(sm.get("box_npcs_vis", -1)) == 0)
+		var debate_w: Vector3 = m.call("to_world", Vector3(0.0, 40.0, 51.0))
+		sim.call("step", 0.6, 0, 10.0, debate_w)
+		var occ_day: Dictionary = sim.call("get_occupancy")
+		var sleep_day := int((occ_day["by_activity"] as Dictionary).get("SLEEP", 0))
+		var emb_day := int((sim.get("metrics") as Dictionary).get("embodied", 0))
+		sim.call("step", 0.6, 0, 2.0, debate_w)
+		var occ_night: Dictionary = sim.call("get_occupancy")
+		var sleep_night := int((occ_night["by_activity"] as Dictionary).get("SLEEP", 0))
+		var keepers := int((sim.get("metrics") as Dictionary).get("keepers_at_wheel", 0))
+		ok("M3: schedule shifts occupancy from day to night (day_sleep=%d, night_sleep=%d, keepers=%d, embodied=%d)" % [sleep_day, sleep_night, keepers, emb_day],
+			sleep_night > sleep_day + 200 and keepers >= 3 and emb_day >= 8)
+
+	# M4: Hero stations & trailside setpieces
+	var pst: Dictionary = st.get("props", {})
+	ok("M4: 3 hero stations placed (count=%d, colliders=%d)" % [int(pst.get("hero_stations", 0)), int(pst.get("colliders", 0))],
+		int(pst.get("hero_stations", 0)) == 3)
+	ok("M4: trailside setpieces placed (count=%d)" % int(pst.get("trailside", 0)), int(pst.get("trailside", 0)) >= 4)
+
+	# M5: Procrastinator wheel, 7 hostile extraplanar charactermodel NPCs & temporal freezing status
+	var vst: Dictionary = st.get("vault", {})
+	ok("M5: 8 seals, 7 hostile extraplanar charactermodel NPCs, 7 temporal-frozen, 7 lattice colliders (seals=%d, xp=%d, frozen=%d, cols=%d, cleared=%d)" % [
+		int(vst.get("seals", 0)), int(vst.get("hostile_npcs", 0)), int(vst.get("temporal_frozen", 0)), int(vst.get("colliders", 0)), int(vst.get("field_tris_cleared", 0))],
+		int(vst.get("seals", 0)) == 8 and int(vst.get("hostile_npcs", 0)) == 7 and int(vst.get("temporal_frozen", 0)) == 7 and int(vst.get("colliders", 0)) == 7)
+	var vault_obj: RefCounted = m.get("vault")
+	var pivot: Node3D = vault_obj.get("wheel_pivot") as Node3D if vault_obj != null else null
+	var ry0 := pivot.rotation.y if pivot != null else 0.0
+	m.call("update", 0.8, vault_eye, 2.0)
+	var ry1 := pivot.rotation.y if pivot != null else 0.0
+	ok("M5: Procrastinator wheel turns while intact (dy=%.4f rad in 2s)" % absf(ry1 - ry0), absf(ry1 - ry0) > 0.05)
+
+	# Verify hostile NPCs stay frozen while intact, and unfreeze + chase player when Procrastinator breaks
+	var ents: Array = vault_obj.get("entities") if vault_obj != null else []
+	if ents.size() > 0:
+		var e0: Dictionary = ents[0]
+		var n0: Node3D = e0["node"] as Node3D
+		var p_before := n0.position
+		var near_player := p_before + Vector3(0.0, 0.0, 6.0)
+		vault_obj.call("update", 1.0, near_player)
+		ok("M5: hostile extraplanar NPC stays frozen while Procrastinator intact (moved=%.3fm)" % n0.position.distance_to(p_before),
+			bool(e0["hostile"]) and bool(e0["temporal_frozen"]) and n0.position.distance_to(p_before) < 0.001)
+		vault_obj.call("set_procrastinator_intact", false)
+		vault_obj.call("update", 1.0, near_player)
+		var moved_after := n0.position.distance_to(p_before)
+		var vstats: Dictionary = vault_obj.get("stats")
+		var ops_ref: Node3D = scene.get("monastery_ops")
+		var breach_alerted := bool(ops_ref.get("vault_breach_alert")) if ops_ref != null else false
+		ok("M5: breaking Procrastinator unfreezes & casts KCombatBrain ability + alerts Ops (brains=%d, moved=%.2fm, casts=%d, alert=%s)" % [
+			int(vstats.get("combat_brains", 0)), moved_after, int(vstats.get("ability_casts", 0)), str(breach_alerted)],
+			not bool(e0["temporal_frozen"]) and moved_after > 1.0 and int(vstats.get("combat_brains", 0)) == 7 and int(vstats.get("ability_casts", 0)) >= 1 and breach_alerted)
+		vault_obj.call("set_procrastinator_intact", true)
+		ok("M5: restoring Procrastinator re-applies temporal freeze status", bool(e0["temporal_frozen"]))
+
+	# M6: Economy, Gifts of Fealty & Esteem, Qiblai 8-Orders revenue, info trading, closed ledger
+	var econ: Node3D = scene.get("monastery_econ")
+	ok("Econ: MonasteryEcon present", econ != null)
+	if econ != null:
+		econ.call("trigger_special_caravan", "gifts_of_fealty")
+		econ.call("trigger_special_caravan", "gifts_of_esteem")
+		econ.call("advance_hours", 24.0)
+		var em: Dictionary = econ.get("metrics")
+		var rep: Dictionary = econ.call("get_ledger_report")
+		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f, crates=%d)" % [
+			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0)), int(em.get("chapterhouse_crates_sent", 0))],
+			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 2.0 and float(em.get("meals_served", 0.0)) > 100.0)
+		ok("Econ: skilled artisanal crafting (clockwork=%.1f, order_gear=%.1f, mini_procrastinators=%.2f)" % [
+			float(em.get("clockwork_crafted", 0.0)), float(em.get("order_gear_crafted", 0.0)), float(em.get("mini_procrastinators_crafted", 0.0))],
+			float(em.get("clockwork_crafted", 0.0)) > 5.0 and float(em.get("order_gear_crafted", 0.0)) > 5.0 and float(em.get("mini_procrastinators_crafted", 0.0)) > 0.5)
+		ok("Econ: Gifts of Fealty & Esteem + Qiblai 8-Orders revenue (fealty=%d, esteem=%d, qiblai_shares=%d)" % [
+			int(em.get("gifts_of_fealty_received", 0)), int(em.get("gifts_of_esteem_received", 0)), int(em.get("qiblai_revenue_shares", 0))],
+			int(em.get("gifts_of_fealty_received", 0)) >= 1 and int(em.get("gifts_of_esteem_received", 0)) >= 1 and int(em.get("qiblai_revenue_shares", 0)) >= 2)
+		ok("Econ: caravans arrive, trade & depart (arr=%d, trades=%d, dep=%d)" % [
+			int(em.get("caravan_arrivals", 0)), int(em.get("caravan_trades", 0)), int(em.get("caravan_departures", 0))],
+			int(em.get("caravan_arrivals", 0)) >= 2 and int(em.get("caravan_trades", 0)) >= 2 and int(em.get("caravan_departures", 0)) >= 1)
+		ok("Econ: vehicle headway >= 4.8m & zero box vehicles (min_sep=%.2fm, box=%d)" % [
+			float(em.get("min_veh_sep", 0.0)), int(em.get("box_vehicles_vis", -1))],
+			float(em.get("min_veh_sep", 0.0)) >= 4.8 and int(em.get("box_vehicles_vis", -1)) == 0)
+
+	# M7: Order Worship, Study, Training, Diplomacy, Year-round Xanadu Pilgrims & Internal Affairs
+	var affairs: Node3D = scene.get("monastery_affairs")
+	ok("Affairs: MonasteryAffairs present", affairs != null)
+	if affairs != null:
+		for h in range(24):
+			affairs.call("step", 0.5, 1, float(h) + 0.25)
+		var am: Dictionary = affairs.get("metrics")
+		ok("Affairs: 24h Order cycle + Xanadu pilgrims (bells=%d, debates=%d, drills=%d, audiences=%d, pilgrims=%d, fixtures=%d)" % [
+			int(am.get("bells_rung", 0)), int(am.get("debates_held", 0)), int(am.get("drills_held", 0)),
+			int(am.get("audiences_held", 0)), int(am.get("xanadu_pilgrims_arrived", 0)), int(am.get("world_fixtures", 0))],
+			int(am.get("bells_rung", 0)) >= 5 and int(am.get("debates_held", 0)) >= 2 and int(am.get("drills_held", 0)) >= 2
+			and int(am.get("audiences_held", 0)) >= 2 and int(am.get("xanadu_pilgrims_arrived", 0)) >= 9)
+
+	# M8: Radio Room (rw.k2.map-room), Global Operations, 3-tier Evidence, Info Trading, Expeditions & Shingkha Geomancers' Lodge
+	var ops: Node3D = scene.get("monastery_ops")
+	ok("Ops: MonasteryOps present", ops != null)
+	if ops != null:
+		for h in range(24):
+			ops.call("step", 0.5, 1, float(h) + 0.25)
+		var om: Dictionary = ops.get("metrics")
+		ok("Ops: Radio Room & Shingkha Geomancers' Lodge outside monastery walls (fixtures=%d, outside=%s)" % [
+			int(om.get("world_fixtures", 0)), str(om.get("geomancer_lodge_outside_walls", false))],
+			int(om.get("world_fixtures", 0)) >= 9 and bool(om.get("geomancer_lodge_outside_walls", false)))
+		ok("Ops: 3-tier evidence grammar SEEN/SAID/INFERRED + Prismatic/Qiblai + info trades (seen=%d, said=%d, inf=%d, trades=%d, exp=%d)" % [
+			int(om.get("evidence_seen", 0)), int(om.get("evidence_said", 0)), int(om.get("evidence_inferred", 0)),
+			int(om.get("info_trades_brokered", 0)), int(om.get("expeditions_planned", 0))],
+			int(om.get("evidence_seen", 0)) > 0 and int(om.get("evidence_said", 0)) > 0 and int(om.get("evidence_inferred", 0)) > 0
+			and int(om.get("info_trades_brokered", 0)) >= 2 and int(om.get("expeditions_planned", 0)) >= 3)
+		if econ != null:
+			var rep2: Dictionary = econ.call("get_ledger_report")
+			ok("Econ: double-entry ledger & treasury remain closed after Gifts, Qiblai share, info trades & expedition outfitting (ledger_res=%.6f, treasury_res=%.6f)" % [
+				float(rep2["max_residual"]), float(rep2["treasury_residual"])],
+				float(rep2["max_residual"]) < 1e-4 and float(rep2["treasury_residual"]) < 1e-4)
+
+	# M9: Annual Masked Cham Dance of the Cataclysm (Day 180, 5 acts, 8 rigged cham dancers, closed ledger offerings)
+	var cham: Node3D = scene.get("monastery_cham")
+	ok("Cham: MonasteryCham present", cham != null)
+	if cham != null:
+		for h_act in [8.5, 10.0, 11.5, 13.5, 15.0]:
+			cham.call("step", 0.5, 180, h_act)
+		var cm: Dictionary = cham.get("metrics")
+		ok("Cham: annual Day 180 masked Cham Dance performed all 5 Cataclysm acts (dancers=%d, acts=%d, pilgrims=%d)" % [
+			int(cm.get("dancers_spawned", 0)), int(cm.get("acts_performed", 0)), int(cm.get("festival_pilgrims", 0))],
+			int(cm.get("dancers_spawned", 0)) == 8 and int(cm.get("acts_performed", 0)) == 5 and int(cm.get("festival_pilgrims", 0)) >= 180)
+		if econ != null:
+			var rep3: Dictionary = econ.call("get_ledger_report")
+			ok("Cham: ledger remains strictly closed after festival offerings (ledger_res=%.6f, treasury_res=%.6f)" % [
+				float(rep3["max_residual"]), float(rep3["treasury_residual"])],
+				float(rep3["max_residual"]) < 1e-4 and float(rep3["treasury_residual"]) < 1e-4)
+
+	# M10: Monastery HUD, Fast-Travel Landmarks, Proximity [E] Interactions & Procedural Audio Cues
+	var mo: RefCounted = scene.get("monastery")
+	var mhud: CanvasLayer = scene.get("monastery_hud")
+	var minteract: RefCounted = scene.get("monastery_interact")
+	var maudio: RefCounted = scene.get("monastery_audio")
+	ok("M10: MonasteryHud, Interact & Audio present", mhud != null and minteract != null and maudio != null)
+	if mhud != null:
+		var snap: Dictionary = mhud.call("get_telemetry_snapshot")
+		var lm_ok := true
+		for lk: String in (snap["landmarks"] as Array):
+			var wp: Vector3 = mhud.call("landmark_world_pos", lk)
+			if wp == Vector3.ZERO:
+				lm_ok = false
+		ok("M10: HUD telemetry & 5 fast-travel landmarks valid (landmarks=%d, pilgrims=%d)" % [
+			(snap["landmarks"] as Array).size(), int(snap.get("pilgrims", 0))],
+			(snap["landmarks"] as Array).size() == 5 and lm_ok)
+	if minteract != null:
+		var st_arr: Array = minteract.get("stations")
+		var map_pos: Vector3 = mo.call("to_world", Vector3(72.0, 49.0, 124.5))
+		var r_map: Dictionary = minteract.call("interact", map_pos)
+		var sh_h: float = float(scene.call("height_at", 96.0, 896.0))
+		var r_sh: Dictionary = minteract.call("interact", Vector3(96.0, sh_h + 1.0, 896.0))
+		var v_pos: Vector3 = mo.call("to_world", Vector3(0.0, -61.5, 118.0))
+		var r_brk: Dictionary = minteract.call("interact", v_pos)
+		if maudio != null:
+			maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
+		var r_res: Dictionary = minteract.call("interact", v_pos)
+		ok("M10: 6 proximity [E] stations interact cleanly (stations=%d, map=%s, shingkha=%s, vault_toggle=%s)" % [
+			st_arr.size(), str(r_map["ok"]), str(r_sh["ok"]), str(r_brk["ok"] and r_res["ok"])],
+			st_arr.size() == 6 and bool(r_map["ok"]) and bool(r_sh["ok"]) and bool(r_brk["ok"]) and bool(r_res["ok"]))
+	if maudio != null:
+		maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
+		var ast: Dictionary = maudio.get("stats")
+		ok("M10: procedural monastery audio cues fire (bells=%d, chimes=%d, cham_drums=%d, vault_hum=%s)" % [
+			int(ast.get("bell_cues", 0)), int(ast.get("chime_cues", 0)), int(ast.get("cham_drum_cues", 0)), str(ast.get("vault_hum_active", false))],
+			int(ast.get("bell_cues", 0)) >= 1 and int(ast.get("chime_cues", 0)) >= 1 and int(ast.get("cham_drum_cues", 0)) >= 1 and bool(ast.get("vault_hum_active", false)))
+
+	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
+	quit(0 if fails == 0 else 1)
+	return true

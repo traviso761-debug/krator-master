@@ -81,6 +81,8 @@ godot --headless --path godot --script res://tests/export/longsong_test.gd   # t
 godot --headless --path godot --script res://tests/export/oidong_world_test.gd   # M7: the world-oidong-highrift case streamed along its road (krator/world_stream.gd), its places at 1:1, its roads joined, the valley's books after a week
 godot --headless --path godot --script res://tests/export/oidong_walk_test.gd    # M8: a walker driven along the road on the stream's collision, onto Strongbow's plateau (each check with a negative)
 godot --headless --path godot --script res://tests/export/oidong_traffic_test.gd # M9: the valley's road traffic replayed from its week on the region's roads (each check with a negative)
+godot --headless --path godot --script res://tests/oidong_test.gd                 # the Godot-native Oidong Valley (oidong.tscn): each station's ground, walls, water, plants and shrines, the Cataract, the High Rift's steppe (each plant check with a negative)
+godot --path godot res://oidong.tscn                                              # the Oidong Valley, Godot-native: -- --at=longsong|cataract|mirror, --snow=, --weather=live, --shot-pois=<dir>
 godot --headless --path godot --script res://tests/export/conversion_audit_test.gd # 7-category 3D Web->Godot scene audit across standalone & streamed cases (each category with a negative)
 python3 tools/check_godot_exports.py                                               # static export & LFS hygiene gate across all godot/data/world-* cases
 godot --path godot res://walk.tscn                                                # M8: walk the one world (WASD, Shift, Q/E, R rides the road); -- --at=strongbow
@@ -404,6 +406,15 @@ python3 tools/harness.py export settlements/iziz/dist/iziz.html --out godot/data
 `colour` (linear, multiplies the map), `has_albedo`, `flip_v` (the texture's flipY), `emission`, `unlit` (a MeshBasicMaterial)
 and `world_uv_offset` (false: vWorldUV has no per-instance start; Girder's applyWorldUV has one). Their defaults leave the
 Girder pack's surfaces as they were.
+
+The crater drylands' fire (`krator/fire/BURN-CYCLE.md`): a 480 m tile round the page's preset wildfire, with the fire
+record (its front and the burn history's ages and burnability over the tile) added by an inject; `res://crater_fire.tscn`
+runs it (KFireFX on KFIRE's twin, the bloom after it, a camp of tents that burns down), `tests/fire/crater_fire_test.gd`
+checks it headless:
+
+```
+python3 tools/harness.py export biomes/crater-drylands/dist/crater-drylands.html --out godot/data/world-crater-drylands --box=-20,1280,460,1760 --inject godot/tools/craterdry_fire_export.js
+```
 
 Verge and Dhelv write their own data through their verify (their pages expose `_api.exportParts()`):
 

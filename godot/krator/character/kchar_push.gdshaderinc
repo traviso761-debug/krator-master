@@ -74,9 +74,17 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			// hanging leg, or the mirror below folds ordinary cloth round it (pushOut in 50-figure.js)
 			int tl = i < 2 ? i : i - 2;
 			vec3 td = i < 4 ? kcB[tl].xyz - kcA[tl].xyz : ab;
-			float lift = smoothstep(0.12, 0.4, 1.0 - abs(td.y) / max(length(td), 1e-5));
+			// (signed, not |y|: a leg raised past level, a high kick, has left hanging as much as a level one has. With |y| a
+			// thigh 40 degrees over level read as a hanging one: its cloth went out sideways and the leg came up through it)
+			float lift = smoothstep(0.12, 0.4, 1.0 + td.y / max(length(td), 1e-5));
+			// the limb's own top: up, square to it (a level thigh's is straight up)
+			vec3 abn = ab / max(length(ab), 1e-5);
+			vec3 cup = vec3(0.0, 1.0, 0.0) - abn * abn.y;
+			cup = dot(cup, cup) > 0.01 ? normalize(cup) : vec3(0.0, 1.0, 0.0);
+			// a leg raised past level keeps its capsule in a stride too (the hull leaves such a leg out: _leg_caps)
+			float craise = i < 6 ? smoothstep(0.85, 1.25, 1.0 + abn.y) : 0.0;
 			if (i >= 2 && i < 4) {
-				lift = max(lift, smoothstep(0.3, 0.6, 1.0 - abs(ab.y) / max(length(ab), 1e-5)));
+				lift = max(lift, smoothstep(0.3, 0.6, 1.0 + ab.y / max(length(ab), 1e-5)));
 			}
 			// a thigh's top, behind: its capsule took in the buttock (faded, as pushOut in 50-figure.js)
 			float cu = 1.0;
@@ -91,10 +99,12 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			vec3 q = a + ab * t;
 			vec3 d = kv - q;
 			float l = length(d);
-			float ccr = i < 2 ? smoothstep(0.42, 0.68, 1.0 - abs(ab.y) / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : (i >= 10 && kcB[i].w < 0.5 ? smoothstep(-0.02, 0.04, ry - 0.88) : 0.0);
-			float csup = i < 4 ? smoothstep(0.42, 0.68, 1.0 - abs(ab.y) / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : ccr;
+			float ccr = i < 2 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : (i >= 10 && kcB[i].w < 0.5 ? smoothstep(-0.02, 0.04, ry - 0.88) : 0.0);
+			float csup = i < 4 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : ccr;
 			float pd = sh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (i >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr : 0.0;
-			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd;
+			// (a raised thigh or shin is 3 cm wider for the cloth on it: the capsule is the bare limb's, and what is worn on the
+			// leg under the robe showed through it in patches)
+			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + abn.y) : 0.0);
 			if (i < 4 && sh > 0.0) {
 				// a bent knee's corner, which the thigh's and the shin's capsules leave uncovered (pushOut in 50-figure.js)
 				int th = i < 2 ? i : i - 2;
@@ -110,7 +120,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 				float ol = length(o);
 				float r0 = r - pd * (1.0 - lift);
 				if (l < r0 && sh > 0.0 && ol > 1e-4) {
-					o = normalize(mix(o / ol, vec3(0.0, 1.0, 0.0), csup));
+					o = normalize(mix(o / ol, cup, csup));
 					if (i < 14 && dot(kn, o) < 0.0 && csup < 0.5) {
 						o = -o;          // the side the cloth faces (pushOut in 50-figure.js)
 					}
@@ -124,7 +134,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 				}
 				// a thin band: [0, r + sh] into [r - sh, r + sh]; the legs' capsules stay active on chain-equipped garments (ceo < 0.5)
 				// (the legs' capsules hand over to the hull in a stride: held at full strength beside it they put a shin through a skirt)
-				kv = mix(kv, q + normalize(d) * (r - sh + l * 2.0 * sh / R), sl * cu * (i < 6 ? 1.0 - max(kcM, ceo) : 1.0));
+				kv = mix(kv, q + normalize(d) * (r - sh + l * 2.0 * sh / R), sl * cu * (i < 6 ? 1.0 - max(kcM * (1.0 - craise), ceo) : 1.0));
 			}
 		}
 		if (ceo > 0.5) {
@@ -143,6 +153,10 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 				for (int i = 0; i < 18; i++) {
 					vec4 es = i < 12 ? kcE[i] : 0.5 * (kcE[i - 12] + kcE[i - 6]);
 					if (es.w <= 0.0) {
+						continue;
+					}
+					// (a midpoint of a pair one of whose points is left out, a leg raised past the hips, is left out too)
+					if (i >= 12 && (kcE[i - 12].w <= 0.0 || kcE[i - 6].w <= 0.0)) {
 						continue;
 					}
 					vec2 esp = es.xz - kcH.xz;

@@ -1,0 +1,16 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "Southern Rift-Rim upland S4 ground-layer set for West Rift shelves, Theodiga/Firebliss margins, peat mires, scree slopes, gneiss ledges, and cobble ways.",
+ "set": "riftrim",
+ "out": "godot/data/ground_layers/riftrim/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "rim_turf", "library": "ground.turf.native", "tile_m": 1.75},
+  {"index": 1, "role": "wet", "name": "peat_mire", "library": "ground.peat.hag", "tile_m": 1.8},
+  {"index": 2, "role": "high", "name": "fellfield", "library": "ground.fellfield.fines", "tile_m": 2.1},
+  {"index": 3, "role": "gravel", "name": "rim_scree", "library": "ground.gravel019", "tile_m": 1.45},
+  {"index": 4, "role": "rock", "name": "rim_gneiss", "library": "rock.gneiss.banded", "tile_m": 2.8},
+  {"index": 5, "role": "pave", "name": "rim_cobble", "library": "paving.cobblestone_01", "tile_m": 2.0}
+ ]
+}

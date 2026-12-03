@@ -98,6 +98,35 @@ page's plateau (Strongbow's top: the page draws no plateau of its own there; at 
 where the scarp meets it, only ever lowering and keeping off the rivers. `python3 tests/test_cut.py` proves it drains, each
 check with a negative.
 
+## The Godot-native valley (2026-12-01)
+
+`godot/oidong.tscn` is the valley rebuilt for Godot from the scale model, not exported from this page (the owner: "a
+combination of a high walled rift valley and a himalayan valley ... walled off from the world by the tall mountains on each
+side, with a dramatic ledge/tabling where the Oidong Cataract falls"). Guari's benchmark pass is its model.
+
+- `tools/valley_land.py`: the valley's land as one function of the region's frame, and `--region`, the water's work on a
+  500 m grid over the whole valley (`godot/data/oidong-valley/region/height.f32`, in LFS). Its docstring is the design.
+- `tools/bake_valley.py`: the stations. Each is Esper's three rings (4 m, 32 m, 160 m to 40 km) round a seat, with the
+  river's channel, the lakes, the becks and tarns, ten bytes a cell of climate and rock, and past them the region's own
+  land to 120 km. `longsong` (the monastery's rock), `cataract` (the table at the lip: the cauldron, the pool, the fall)
+  and `mirror` (the High Rift's floor by Lake Verdigris: the model's own dry climate, a treeless steppe).
+- `tools/valley_passes.py`: the ways out, each the least-cost line over the valley's land (`godot/data/oidong-valley/passes.json`):
+  the Lip Stair down the scarp to the basin floor, the Twins' Col, the High Rift Pass, the West Crater Pass and the Mirror
+  Canyon to the Ricochet, and Strongbow's elevator as a record.
+- `godot/oidong.gd` and `godot/oidong/`: the scene (`--at=<station>`), the plants by belt from the streamed world's flora
+  library (`ov_flora.gd`), the meadow's sward, the Cataract's water (`ov_cataract.gd`, on core/water's fall and plunge),
+  the shrines (`ov_shrine.gd`: a chorten and its prayer flags), Longsong's fifteen villages at their accepted sites with
+  their fields (`ov_village.gd`: two buildings in three from the Qiblai kit's pack, one in three from the Xanadu kit's,
+  the Order's buildings with saffron trim; beside them the valley's own kit, `godot/oidong/kit/`: farmhouses, a byre,
+  hay, a village temple, a gate chorten, a water prayer wheel, and the hill hamlets' fields in terraces; the sites are
+  `tools/valley_places.py`'s, on the station's baked ground), the weather cells and the volumetric clouds. Test:
+  `godot/tests/oidong_test.gd`. The kit's sheet: `godot/oidong_kit.tscn`.
+- `tools/scale-model/edit_544_oidong_valley.py` (scale model edit 44): the valley's lower walls, foothills and rain
+  written back into the model inside the valley's polygon. `valley_land.py` reads the model as it stood before that
+  edit from `godot/data/oidong-valley/region/model_base.npz`.
+
+What it changes against the model, and what is owed, is in `KNOWN_ISSUES.md`.
+
 ## Fragments
 
 | Fragment | Tag | What |

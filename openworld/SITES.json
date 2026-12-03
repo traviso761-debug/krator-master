@@ -121,6 +121,17 @@
    "smooth": true,
    "relief": 1,
    "note": "The East Abyss basin, Yuni Valley, and East Rim near-environs (e abysss + Yuni Valley + east rim), cut for east-abyss biome polish and 1:1 openworld inspection (2026-11-25)."
+  },
+  "ehighlands": {
+   "name": "Eastern Highlands (Guari, Tiguantin & Hill Talei)",
+   "origin_px": [1074, 888],
+   "origin_note": "Pinned 2026-12-02 to the rmvkaq9fftvpp polygon box center before first cut (px 946..1201 x 691..1085, 512 x 790 km).",
+   "sites": ["s5p5j083tj", "sguariviejo1", "sguariqorip1", "sguariumapa1", "sguarikallp1", "sguarichaki1", "stalei000001", "stalei000002", "stalei000003", "stalei000004", "stalei000005"],
+   "polygons": ["rmvkaq9fftvpp"],
+   "upsample": "auto",
+   "smooth": true,
+   "relief": 1,
+   "note": "Full e highlands biome polygon (rmvkaq9fftvpp) uniting all 6 Tiguantin/Guari towns and all 5 Hill Talei/Ausari settlements, Ancient highways, highland llama/mule trail pieces & apachetas, all 26 MR-0 Megaliths & 3 Wayside Eye-Stones, and LEY-1/LEY-2/LEY-3 ley lines."
   }
  },
  "sites": {
@@ -219,6 +230,17 @@
   "syuninrth1": {"name": "Bissa", "type": "outpost", "culture": "yuni", "reach_km": 10, "page": null, "model": true},
   "sx4srhrf5g": {"name": "Locus", "type": "town", "culture": "eastabyss", "reach_km": 18, "page": "settlements/locus", "model": true},
   "sdownback1": {"name": "Downback", "type": "village", "culture": "yuni", "reach_km": 10, "page": null, "model": true},
-  "supspring1": {"name": "Upsprings", "type": "village", "culture": "yuni", "reach_km": 10, "page": null, "model": true}
+  "supspring1": {"name": "Upsprings", "type": "village", "culture": "yuni", "reach_km": 10, "page": null, "model": true},
+  "s5p5j083tj": {"name": "Guari", "type": "city", "px": 1095, "py": 911, "model": true, "region": "ehighlands", "reach_km": 18, "culture": "guari", "page": "godot/guari.tscn", "state": "built"},
+  "sguariviejo1": {"name": "Tiguantin Viejo", "type": "town", "px": 1093, "py": 860, "model": true, "region": "ehighlands", "reach_km": 14, "culture": "guari", "page": "godot/tiguantin_viejo.tscn", "state": "built"},
+  "sguariqorip1": {"name": "Qoripata", "type": "town", "px": 1097, "py": 919, "model": true, "region": "ehighlands", "reach_km": 14, "culture": "guari", "page": "godot/qoripata.tscn", "state": "built"},
+  "sguariumapa1": {"name": "Umapampa", "type": "town", "px": 1104, "py": 828, "model": true, "region": "ehighlands", "reach_km": 16, "culture": "guari", "page": "godot/umapampa.tscn", "state": "built"},
+  "sguarikallp1": {"name": "Kallpamarca", "type": "town", "px": 1097, "py": 832, "model": true, "region": "ehighlands", "reach_km": 15, "culture": "guari", "page": "godot/kallpamarca.tscn", "state": "built"},
+  "sguarichaki1": {"name": "Chakipunku", "type": "town", "px": 1170, "py": 867, "model": true, "region": "ehighlands", "reach_km": 14, "culture": "guari", "page": "godot/chakipunku.tscn", "state": "built"},
+  "stalei000001": {"name": "Airuna", "type": "town", "px": 1032, "py": 1050, "model": true, "region": "ehighlands", "reach_km": 16, "culture": "hill-talei", "page": "godot/airuna.tscn", "state": "built"},
+  "stalei000002": {"name": "Samarfera", "type": "village", "px": 1094, "py": 990, "model": true, "region": "ehighlands", "reach_km": 10, "culture": "hill-talei", "page": "godot/samarfera.tscn", "state": "built"},
+  "stalei000003": {"name": "Nurzkeita", "type": "village", "px": 1084, "py": 954, "model": true, "region": "ehighlands", "reach_km": 10, "culture": "hill-talei", "page": "godot/nurzkeita.tscn", "state": "built"},
+  "stalei000004": {"name": "Uintarfera", "type": "village", "px": 1080, "py": 1052, "model": true, "region": "ehighlands", "reach_km": 10, "culture": "hill-talei", "page": "godot/uintarfera.tscn", "state": "built"},
+  "stalei000005": {"name": "Furtxa", "type": "village", "px": 1038, "py": 1024, "model": true, "region": "ehighlands", "reach_km": 10, "culture": "hill-talei", "page": "godot/furtxa.tscn", "state": "built"}
  }
 }

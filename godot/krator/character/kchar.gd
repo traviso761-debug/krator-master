@@ -57,8 +57,19 @@ static func item(rec: Dictionary, kit: Dictionary, slot: String) -> Variant:
 	var beast := replaces_head(rec, kit)
 	if (slot == "hair" or slot == "beard" or slot == "implant") and beast:
 		return null
-	for it in kit["items"]:
-		if it["id"] == id and it["slot"] == slot and fits(it, rec, kit):
+	# the kit's items by id and slot, made once for the kit (it holds thousands: a walk of the whole list for each
+	# slot of each figure dressed was most of a crowd's dressing time); the same items in the same order as the list
+	if int(kit.get("_item_ix_n", -1)) != (kit["items"] as Array).size():
+		var ix := {}
+		for it0 in kit["items"]:
+			var k0 := str(it0["id"]) + "|" + str(it0["slot"])
+			if not ix.has(k0):
+				ix[k0] = []
+			(ix[k0] as Array).append(it0)
+		kit["_item_ix"] = ix
+		kit["_item_ix_n"] = (kit["items"] as Array).size()
+	for it in ((kit["_item_ix"] as Dictionary).get(str(id) + "|" + slot, []) as Array):
+		if fits(it, rec, kit):
 			if beast and slot == "head" and not it.get("fits_beast", false):
 				return null
 			return it
@@ -361,6 +372,9 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 	rec["morph"] = {}
 	var bias: Dictionary = P.get("morph", {})
 	for s in kit["morph"]["morphs"]:
+		# an expression (the grin) is worn only when a people's or a record's morph names it: no draw, no crowd changes
+		if s.get("group", "") == "Expression" and not bias.has(s["id"]):
+			continue
 		var v: float
 		if bias.has(s["id"]):
 			var lr: Array = bias[s["id"]]
@@ -399,6 +413,31 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 			rec["scale"] = float(sc_spec)
 		if outfit is Dictionary and outfit.get("skin") is Array and (outfit["skin"] as Array).size() > 0:
 			rec["skin"] = along(outfit["skin"], r.next())
+		if outfit is Dictionary and outfit.get("morph") is Dictionary:
+			if not (rec.get("morph") is Dictionary):
+				rec["morph"] = {}
+			var om: Dictionary = outfit["morph"] as Dictionary
+			for mk_v: Variant in om.keys():
+				var mk: String = str(mk_v)
+				var mv_spec: Variant = om[mk_v]
+				if mv_spec is Array and (mv_spec as Array).size() >= 2:
+					(rec["morph"] as Dictionary)[mk] = _round((float((mv_spec as Array)[0]) + (float((mv_spec as Array)[1]) - float((mv_spec as Array)[0])) * r.next()) * 100.0) / 100.0
+				elif mv_spec is float or mv_spec is int:
+					(rec["morph"] as Dictionary)[mk] = float(mv_spec)
+			age = float((rec["morph"] as Dictionary).get("age", age))
+		if outfit is Dictionary and outfit.get("sliders") is Dictionary:
+			rec["sliders"] = (outfit["sliders"] as Dictionary).duplicate(true)
+		if outfit is Dictionary and outfit.get("ancestry") is Dictionary:
+			rec["ancestry"] = (outfit["ancestry"] as Dictionary).duplicate(true)
+		if outfit is Dictionary and outfit.get("hair_colors") is Array and (outfit["hair_colors"] as Array).size() > 0:
+			var oh: Array = outfit["hair_colors"]
+			var hc: String = oh[int(floor(r.next() * oh.size()))]
+			if age > grey:
+				hc = _mix(hc, "#b8b4ae", minf(1.0, (age - grey) / (1 - grey) * (0.6 + 0.6 * r.next())))
+			rec["hair_color"] = hc
+		if outfit is Dictionary and outfit.get("eye_colors") is Array and (outfit["eye_colors"] as Array).size() > 0:
+			var oe: Array = outfit["eye_colors"]
+			rec["eye_color"] = oe[int(floor(r.next() * oe.size()))]
 		if outfit is Dictionary and outfit.get("facepaint") != null:
 			rec["facepaint"] = (outfit["facepaint"] as Dictionary).duplicate(true)
 	rec["people"] = P.get("id")

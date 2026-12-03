@@ -1060,6 +1060,32 @@ func _check_village_sim_layer_and_embodiment() -> void:
 		bool(r_terraces["ok"]),
 		"final_pos=%s hit=%s" % [str(r_terraces["pos"]), str(r_terraces.get("hit", "none"))])
 
+	var r_office: Dictionary = _simulate_walk_path(wlk_t, [
+		Vector3(0.0, 28.15, -32.0),
+		Vector3(0.0, 28.18, -38.0),
+		Vector3(0.0, 28.20, -40.8),
+		Vector3(-4.00, 28.20, -40.8),
+		Vector3(-5.90, 28.20, -39.7),
+		Vector3(-5.90, 33.48, -47.6),
+		Vector3(-3.20, 33.48, -47.4),
+		Vector3(0.0, 33.48, -43.8),
+		Vector3(0.0, 33.48, -37.5),
+	])
+	var r_print: Dictionary = _simulate_walk_path(wlk_t, [
+		Vector3(8.5, 4.55, 88.5),
+		Vector3(21.2, 4.55, 84.5),
+		Vector3(21.2, 4.64, 76.8),
+	])
+	_sw.call("apply_clock_preset", 45.0, 11.0)
+	var ambro_cit: Dictionary = (sim_n.get("citizens") as Array)[1] as Dictionary
+	var ambro_off_place: String = str(ambro_cit.get("place_id", ""))
+	var ambro_home_id: String = str(ambro_cit.get("home_id", ""))
+	ok("2-Story Chief Astronomer's Office & Chambers + Ground-Level Almanac Print Shop walkable, and Ambro resides & works in Office at 11:00 (place='%s')" % ambro_off_place,
+		bool(r_office["ok"]) and bool(r_print["ok"]) and ambro_off_place == "sw_chief_astronomer_office" and ambro_home_id == "sw_chief_astronomer_office",
+		"office=%s(%s) print=%s(%s) ambro='%s' home='%s'" % [
+			str(r_office["ok"]), str(r_office["pos"]), str(r_print["ok"]), str(r_print["pos"]), ambro_off_place, ambro_home_id
+		])
+
 	var off_bed_sleepers: int = 0
 	var bed_sleepers_seen: int = 0
 	var min_veh_sep: float = 999.0
@@ -1085,28 +1111,34 @@ func _check_village_sim_layer_and_embodiment() -> void:
 					bed_sleepers_seen += 1
 				else:
 					off_bed_sleepers += 1
-		var veh_pts: Array[Vector3] = []
-		for cn_v: Variant in (sim_n.get("_cart_nodes") as Array):
-			var cn_n := cn_v as Node3D
-			if cn_n != null and cn_n.visible:
-				veh_pts.append(cn_n.global_position)
-		for cv_grp_v: Variant in (sim_n.get("_caravan_wagon_nodes") as Array):
-			for wn_v: Variant in (cv_grp_v as Array):
-				var wn_n := wn_v as Node3D
-				if wn_n != null and wn_n.visible:
-					veh_pts.append(wn_n.global_position)
-		for va_i: int in range(veh_pts.size()):
-			for vb_i: int in range(va_i + 1, veh_pts.size()):
-				if absf(veh_pts[va_i].y - veh_pts[vb_i].y) < 3.0:
-					var dxz: float = Vector2(veh_pts[va_i].x - veh_pts[vb_i].x, veh_pts[va_i].z - veh_pts[vb_i].z).length()
-					if dxz < min_veh_sep:
-						min_veh_sep = dxz
+		# headway: the gap between two vehicles one behind the other in a lane or a queue (two that pass in opposite lanes,
+		# or stand side by side in bays, are clear of each other to the side: sw_sim_layer VEH_SIDE_M)
+		var veh_ps: Array = []
+		for ct_v: Variant in (sim_n.get("carts") as Array):
+			veh_ps.append([(ct_v as Dictionary)["pos"], float((ct_v as Dictionary)["yaw"])])
+		for cv_v: Variant in (sim_n.get("caravans") as Array):
+			if bool((cv_v as Dictionary)["visible"]):
+				for wp_v: Variant in ((cv_v as Dictionary).get("wagon_poses", []) as Array):
+					veh_ps.append([(wp_v as Dictionary)["pos"], float((wp_v as Dictionary)["yaw"])])
+		var side_m: float = float(sim_n.get_script().get_script_constant_map().get("VEH_SIDE_M", 2.4))
+		for va_i: int in range(veh_ps.size()):
+			for vb_i: int in range(va_i + 1, veh_ps.size()):
+				var pa: Vector3 = (veh_ps[va_i] as Array)[0]
+				var pb: Vector3 = (veh_ps[vb_i] as Array)[0]
+				if absf(pa.y - pb.y) >= 3.0:
+					continue
+				var dv := Vector2(pb.x - pa.x, pb.z - pa.z)
+				var ya: float = float((veh_ps[va_i] as Array)[1])
+				var yb: float = float((veh_ps[vb_i] as Array)[1])
+				var lat: float = minf(absf(dv.x * cos(ya) - dv.y * sin(ya)), absf(dv.x * cos(yb) - dv.y * sin(yb)))
+				if lat < side_m and dv.length() < min_veh_sep:
+					min_veh_sep = dv.length()
 
 	var rent_rep: Dictionary = sim_n.call("get_rentable_beds_summary") as Dictionary
 	var camp_rb: int = int((pls_dict.get("sw_nw_cedar_camp", {}) as Dictionary).get("rent_beds", -1))
 	var tavern_rb: int = int((pls_dict.get("sw_chai_tavern", {}) as Dictionary).get("rent_beds", 0))
 	var inn_rb: int = int((pls_dict.get("sw_pilgrim_inn", {}) as Dictionary).get("rent_beds", 0))
-	ok("Zero ground-sleeping citizens (100% on 3D mattresses or private quarters), orderly non-stacking vehicle queues (`>= 4.8 m`), & 86 Rentable Beds across Inns/Taverns/Bunkhouse",
+	ok("Zero ground-sleeping citizens (100% on 3D mattresses or private quarters), orderly non-stacking vehicle queues (`>= 4.8 m` headway), & 86 Rentable Beds across Inns/Taverns/Bunkhouse",
 		off_bed_sleepers == 0 and bed_sleepers_seen >= 6 and min_veh_sep >= 4.8 and int(rent_rep.get("total_rent_beds", 0)) == 86 and inn_rb >= 10 and tavern_rb >= 2 and camp_rb == 2,
 		"off_bed_sleepers=%d bed_sleepers=%d min_veh_sep=%.2fm rent_beds_tot=%d inn=%d tavern=%d camp=%d" % [
 			off_bed_sleepers, bed_sleepers_seen, min_veh_sep, int(rent_rep.get("total_rent_beds", 0)), inn_rb, tavern_rb, camp_rb

@@ -7,3 +7,6 @@ editor_import/
 
 # core/charactermodels pieces (tools/sync_core.py copies them in; ~80 MB, rebuilt by make_mpfb.py)
 data/characters/pieces/
+
+# clip packs from sources whose licence keeps their files out of a public repo (tools/make_mpfb.py clip-pack, "private": true)
+data/characters/*/clip-packs-private/

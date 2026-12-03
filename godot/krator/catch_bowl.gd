@@ -21,6 +21,7 @@ const KratorCatchBowlCoast := preload("res://krator/catch_bowl_coast.gd")
 const KratorCatchBowlGrass := preload("res://krator/catch_bowl_grass.gd")
 const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const BandsScript := preload("res://krator/catch_bowl_bands.gd")   # the Dasri bands on the move (openworld/catch-bowl/PLAN-BANDS.md)
 
 var meta := {}
 var sky_node: Node3D
@@ -33,6 +34,7 @@ var flora: KratorCatchBowlFlora
 var grass: Node3D
 var landforms: KratorCatchBowlLandforms
 var arcologies: KratorCatchBowlArcologies
+var bands: Node3D = null
 var network: KratorCatchBowlNetwork
 var cam: Camera3D
 var env: WorldEnvironment
@@ -73,6 +75,7 @@ var _btn_shimmer: Button
 var walk_mode := false
 var first_person := false
 var walker_pos := Vector3.ZERO
+var hazard_world: KHazardWorld = null     # the bowl's hazards, live for the walker (krator/hazard/khazard_world.gd)
 var _walker_holder: Node3D = null
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var chase_dist := 9.0
@@ -185,6 +188,12 @@ func _ready() -> void:
 		arcologies.name = "Arcologies"
 		add_child(arcologies)
 		arcologies.bind(self, cam)
+		# the four Dasri bands, their camps, caravans and herds (--nobands leaves them out)
+		if _arg("nobands", "") == "":
+			bands = BandsScript.new()
+			bands.name = "Bands"
+			add_child(bands)
+			bands.call("bind", self, cam)
 
 	var w := _arg("weather", "")
 	if w != "":
@@ -198,10 +207,44 @@ func _ready() -> void:
 			_apply_batch_item(_shot_batch[0])
 
 	_build_ui()
+	_apply_pending_gallery_bookmark()
 	_update_sky_clock(0.0)
 	print("catch-bowl: %d x %d samples at %.0f m (%s km), heights %.0f..%.0f m, %d sites, %d weather kinds, %d routes"
 		% [_nx, _nz, _m, str(meta.get("km", [])), _lo, _hi, (meta.get("sites", []) as Array).size(),
 		   (meta.get("weather", []) as Array).size(), (meta.get("routes", []) as Array).size()])
+
+
+func _apply_pending_gallery_bookmark() -> void:
+	var pend: Dictionary = KratorGalleryNav.pending_entry
+	if pend.is_empty():
+		return
+	var want_site_id := String(pend.get("site_id", "")).strip_edges()
+	var want_site_nm := String(pend.get("site_name", "")).strip_edges()
+	if want_site_id == "" and want_site_nm == "":
+		return
+	var off: Array = meta.get("origin_offset_m", [0, 0])
+	for s_v in (meta.get("sites", []) as Array):
+		if not (s_v is Dictionary) or bool((s_v as Dictionary).get("ancient_ruin", false)):
+			continue
+		var s: Dictionary = s_v
+		if (want_site_id != "" and String(s.get("id", "")) == want_site_id) or (want_site_nm != "" and String(s.get("name", "")) == want_site_nm):
+			var wx := float(s["x"]) - float(off[0])
+			var wz := float(s["z"]) - float(off[1])
+			var wy := height_at(wx, wz)
+			var tgt := Vector3(wx, wy + 15.0, wz)
+			var eye := _clear_sight_eye(Vector3(wx + 2200.0, wy + 1650.0, wz + 4200.0), tgt, 120.0)
+			if bool(pend.get("walk", false)):
+				_set_walk_mode(true, Vector2(wx, wz))
+			else:
+				_go_to_poi({"eye": eye, "target": tgt, "walk": false})
+			if ui != null and ui.poi_opt != null:
+				var sname := String(s.get("name", ""))
+				for pi in range(ui.pois.size()):
+					var plbl := String((ui.pois[pi] as Dictionary).get("label", ""))
+					if plbl.begins_with("[Settlement] " + sname):
+						ui.poi_opt.select(pi)
+						break
+			return
 
 
 func _arg(k: String, d: String) -> String:
@@ -968,6 +1011,8 @@ func _build_ui() -> void:
 				_pins.visible = on
 			if network != null and network.stops_node != null:
 				network.stops_node.visible = on
+			if network != null and network.compounds_node != null:
+				network.compounds_node.visible = on
 			if landforms != null:
 				landforms.visible = on
 			if rocks != null:
@@ -1336,6 +1381,8 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var obj_roots: Array = [flora, rocks, landforms, _pins]
 	if network != null and network.stops_node != null:
 		obj_roots.append(network.stops_node)
+	if network != null and network.compounds_node != null:
+		obj_roots.append(network.compounds_node)
 	var obj_pick := KratorObjectInspector.pick(get_viewport(), cam, screen_pos, obj_roots, {"max_dist": 2500.0})
 	var obj_prefix := ""
 	if bool(obj_pick.get("hit", false)) and not bool(obj_pick.get("is_ground", false)):
@@ -1361,7 +1408,7 @@ func _inspect_at(screen_pos: Vector2) -> String:
 	var lfam := String(lforms[g_id]) if g_id < lforms.size() else "none"
 	var wid := String(fx._kind) if (fx != null and "_kind" in fx) else "clear"
 	var hr := fposmod(minute / 60.0, 24.0)
-	var tc := network.temp_at_px(px, pz, p.y, wid, hr) if network != null else _temp_c[idx]
+	var tc := network.temp_at_px(px, pz, p.y, wid, hr, minute / 1440.0) if network != null else _temp_c[idx]
 	var hz := KratorCatchBowlNetwork.evaluate_hazards(meta, px, pz, p.y, tc, wid, float(fx._now().get("wind", 1.0)) if fx != null else 1.0)
 
 	var biome := "Hyper-arid Desert Basin"
@@ -1626,6 +1673,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			_on_poly_action("undo")
 		elif kc == KEY_R:
 			_toggle_ride_route()
+		elif kc == KEY_E and network != null:
+			var v_pos := walker_pos if walk_mode else cam.global_position
+			var f_vec := -cam.global_transform.basis.z
+			var f_xz := Vector2(f_vec.x, f_vec.z).normalized() if Vector2(f_vec.x, f_vec.z).length_squared() > 1e-4 else Vector2.ZERO
+			network.interact_nearest(v_pos, f_xz, ui)
 		elif kc == KEY_U and network != null and network.under_routes_node != null:
 			network.under_routes_node.visible = not network.under_routes_node.visible
 			if _btn_bores != null:
@@ -1694,6 +1746,12 @@ func _step_walk(dt: float) -> void:
 			dir = (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized()
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or driving
 	var spd := (85.0 if driving else 12.0) * speed_mul * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if hazard_world == null:
+		hazard_world = KHazardWorld.attach(self, self)
+	if not driving:
+		var hzd := hazard_world.step(dt, walker_pos)
+		spd *= float(hzd["speed"])
+		walker_pos += (hzd["pull"] as Vector3) * dt
 	walker_pos += dir * (spd * dt)
 	walker_pos.x = clampf(walker_pos.x, 0.0, float(_nx - 1) * _m)
 	walker_pos.z = clampf(walker_pos.z, 0.0, float(_nz - 1) * _m)
@@ -1789,8 +1847,10 @@ func _shot_tick() -> void:
 		if _shot_frames >= 36 and (not fb and not gb or _shot_frames >= 110):
 			var cur_out := String(_shot_batch[_shot_batch_idx]["out"])
 			var img_b := get_viewport().get_texture().get_image()
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + cur_out.get_base_dir()))
-			img_b.save_png("res://" + cur_out)
+			# an absolute path (a drive letter or a leading /) is saved as given; a relative one under the project, as before
+			var dest := cur_out if cur_out.is_absolute_path() else "res://" + cur_out
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dest.get_base_dir()))
+			img_b.save_png(dest)
 			print("saved batch [%d/%d] %s" % [_shot_batch_idx + 1, _shot_batch.size(), cur_out])
 			_shot_batch_idx += 1
 			if _shot_batch_idx >= _shot_batch.size():
@@ -1820,7 +1880,8 @@ func _cull_pins() -> void:
 		var n := c as Node3D
 		if n:
 			var d := eye.distance_to(n.global_position)
-			n.visible = d <= reach and d > 5200.0
+			var min_pin_d := 1800.0 if (n is Label3D) else 4200.0
+			n.visible = d <= reach and d > min_pin_d
 
 
 func _fit_clip() -> void:
@@ -1877,7 +1938,7 @@ func _sync_ui_telemetry() -> void:
 	var rmm := _rain_mm[iz * _nx + ix] if _rain_mm.size() == _nx * _nz else 35.0
 	var n := fx._now()
 	var wid := String(fx._kind) if "_kind" in fx else "clear"
-	var tc := network.temp_at_px(float(px), float(pz), g, wid, hr) if network != null else 22.0
+	var tc := network.temp_at_px(float(px), float(pz), g, wid, hr, minute / 1440.0) if network != null else 22.0
 	var hz := KratorCatchBowlNetwork.evaluate_hazards(meta, float(px), float(pz), g, tc, wid, float(n["wind"]))
 	var doses: Dictionary = hz["doses"]
 	var dparts := PackedStringArray()

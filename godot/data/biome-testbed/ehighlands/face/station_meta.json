@@ -1,0 +1,55 @@
+{
+  "biome": "ehighlands",
+  "station": "face",
+  "page": "biomes/ehighlands/dist/ehighlands-face.html",
+  "box": [
+    -776,
+    -240,
+    -296,
+    240
+  ],
+  "hero_view": {
+    "name": "The cloud forest, combed to the giant",
+    "pos": [
+      -600,
+      368.47,
+      39.32
+    ],
+    "target": [
+      -425.08,
+      380.46,
+      -57.64
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cloud forest, combed to the giant",
+      "pos": [
+        -600,
+        368.47,
+        39.32
+      ],
+      "target": [
+        -425.08,
+        380.46,
+        -57.64
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 41972,
+    "buckets": 1,
+    "triangles": 202765,
+    "materials": 24,
+    "textures": 19,
+    "records": 1977,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

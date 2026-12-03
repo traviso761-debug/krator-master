@@ -32,7 +32,9 @@ FURN_CULTURE('xanadu', { name: 'Xanadu', pack: 'xanadu', influences: 'Mughal; Yu
     azureBlue: 0x26549c, azureDeep: 0x182b5a, azureGlass: 0x3b74d8, tulReed: 0xc8b278, moonglass: 0xdfe9ee,
     viridianGreen: 0x3f7a44, viridianBand: 0x1f3f24, teaLiquor: 0x6ea85c, copperWarm: 0xb56838,
     fishSilver: 0xb6bcc2, netCord: 0x424a3e, honeyGold: 0xe29b24, milkCream: 0xf6f2e6,
-    violetStorm: 0x64387a, hornDark: 0x2e2824, sinewTan: 0xc4a476, crucibleClay: 0x7e6e60
+    violetStorm: 0x64387a, hornDark: 0x2e2824, sinewTan: 0xc4a476, crucibleClay: 0x7e6e60,
+    yakFelt: 0x342c28, sinterCream: 0xede6d6, sulfurYellow: 0xdfb828, basaltSlate: 0x444246,
+    juniperTally: 0x9e744a, crudeAmber: 0x7c461c
   } });
 /* END PALETTE */
 const XAN_COMMON = {
@@ -69,20 +71,39 @@ FK.set({ culture: 'xanadu', tier: 'court', S: XAN_COURT, names: {
 FURN({
   key: 'xanadu_common_prayer_wheels', name: 'Row of prayer wheels', culture: 'xanadu', tier: 'common', type: 'shrine', setting: 'both',
   rooms: ['shrine', 'hall', 'antechamber', 'street', 'temple'], anchor: 'wall', clearance: { front: 0.7 },
-  materials: ['timber', 'metal', 'gold'],
+  materials: ['timber', 'lacquer', 'metal', 'gold', 'cloth'],
   w: 1.8, d: 0.4, h: 1.3, variants: 1,
   build: function (F) {
-    const wood = F.col('timberRoseDark'), brass = F.col('brass');
-    F.box(0, 0, -0.1, 1.8, 0.1, 0.2, 0, wood, 'wood');
-    F.box(0, 1.2, -0.1, 1.8, 0.1, 0.2, 0, wood, 'wood');
-    F.box(0, 0, -0.18, 1.8, 1.3, 0.04, 0, F.shade(wood, -0.1), 'wood');
+    const wood = F.col('timberRoseDark'), lac = F.col('lacquerRed'), brass = F.col('brass'), gd = F.col('gold');
+    /* moulded rosewood plinth, vermilion back-board & bracketed cornice contacting z = -d/2 */
+    F.box(0, 0, -0.02, 1.78, 0.11, 0.34, 0, wood, 'wood');
+    F.box(0, 0.11, -0.17, 1.74, 1.04, 0.05, 0, lac, 'lacquer');
+    for (const sx of [-0.85, 0.85]) {
+      F.lathe(sx, 0.11, -0.02, [[0.042, 0], [0.032, 0.14], [0.034, 0.90], [0.046, 1.04]], 0, wood, 'wood', { nu: 12 });
+    }
+    F.box(0, 1.15, -0.01, 1.80, 0.08, 0.36, 0, wood, 'wood');
+    F.hipRoof(0, 1.23, -0.01, 1.78, 0.07, 0.38, 0, gd, 'gold');
+    for (let b = 0; b < 6; b++) {
+      F.box(-0.75 + b * 0.30, 1.11, 0.14, 0.06, 0.05, 0.07, 0, lac, 'lacquer');
+    }
+    F.decal(0, 0.24, -0.14, 1.56, 0.78, 0, 'xanadu_prayer_wheel_back', function (g, W, H) {
+      xwFramePaint(g, W, H, F.css(gd), F.css(F.col('clothSaffron')), F.css(lac));
+      for (let k = 0; k < 5; k++) xwWheel8(g, W * (0.1 + k * 0.2), H * 0.5, H * 0.22, F.css(gd), 2.2);
+    }, 'cloth');
+    /* five embossed brass & gilt lotus-collared prayer cylinders with governor weights */
     for (let i = 0; i < 5; i++) {
-      const x = -0.72 + i * 0.36;
-      F.cyl(x, 0.1, 0, 0.012, 1.1, 0, F.col('iron'), 'metal');
-      F.cyl(x, 0.4, 0, 0.14, 0.5, F.rr(0, 1), brass, 'metal');
-      F.cyl(x, 0.55, 0, 0.145, 0.06, 0, F.col('goldDark'), 'gold');
-      F.cyl(x, 0.75, 0, 0.145, 0.06, 0, F.col('goldDark'), 'gold');
-      F.box(x, 0.2, 0.14, 0.02, 0.12, 0.03, 0, F.shade(brass, -0.2), 'metal');       /* the knock handle */
+      const x = -0.68 + i * 0.34;
+      F.cyl(x, 0.11, 0.01, 0.013, 1.04, 0, F.col('iron'), 'metal');
+      F.lathe(x, 0.34, 0.01, [
+        [0.08, 0], [0.132, 0.05], [0.126, 0.12], [0.134, 0.28], [0.126, 0.44], [0.132, 0.51], [0.075, 0.56]
+      ], 0, brass, 'metal', { nu: 18, lobes: { n: 12, amp: 0.02 } });
+      for (const gy of [0.47, 0.62, 0.77]) {
+        xwRing(F, x, gy, 0.01, 0.134, 0.010, XW_X, XW_Z, gd, 'gold', 16, 6);
+      }
+      /* curved chain link & teardrop governor weight */
+      const ka = 0.4 + i * 0.9, kx = x + Math.cos(ka) * 0.145, kz = 0.01 + Math.sin(ka) * 0.145;
+      F.rod(x + Math.cos(ka) * 0.12, 0.56, 0.01 + Math.sin(ka) * 0.12, kx, 0.44, kz, 0.005, gd, 'gold');
+      F.lathe(kx, 0.38, kz, [[0.018, 0], [0.024, 0.03], [0.008, 0.06]], 0, gd, 'gold', { nu: 10 });
     }
   }
 });
@@ -158,53 +179,101 @@ FURN({
 FURN({
   key: 'xanadu_common_relic_case', name: 'Relic case on a lacquer stand', culture: 'xanadu', tier: 'common', type: 'storage', setting: 'indoor',
   rooms: ['shrine', 'founders', 'restoration', 'store', 'hall', 'library'], anchor: 'floor', clearance: { front: 0.7 },
-  materials: ['lacquer', 'glass', 'gold', 'metal'],
+  materials: ['lacquer', 'glass', 'gold', 'metal', 'cloth'],
   w: 0.9, d: 0.6, h: 1.55, variants: 2,
   build: function (F) {
-    const lac = F.col('lacquerRed');
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(sx * 0.38, 0, sz * 0.24, 0.07, 0.85, 0.07, 0, F.col('lacquerBlack'), 'lacquer');
-    F.box(0, 0.85, 0, 0.9, 0.08, 0.6, 0, lac, 'lacquer');
-    F.box(0, 0.93, 0, 0.84, 0.54, 0.54, 0, F.col('glassClear'), 'glass');
-    F.box(0, 1.47, 0, 0.9, 0.08, 0.6, 0, lac, 'lacquer');
-    F.box(0, 0.93, 0, 0.3, 0.05, 0.2, 0, F.col('clothSaffron'), 'gold');
-    if (F.variant === 1) F.ball(0, 1.08, 0, 0.09, F.col('gold'), 'gold');                 /* a gilt reliquary ball */
-    else F.box(0, 0.98, 0, 0.26, 0.16, 0.12, 0, F.col('brass'), 'metal');               /* an instrument of the Ancients */
-    F.box(0.32, 1.32, 0.31, 0.12, 0.08, 0.02, 0, F.col('paper'), 'metal');             /* its card */
+    const lac = F.col('lacquerRed'), bk = F.col('lacquerBlack'), gd = F.col('gold'), br = F.col('brass');
+    /* four S-curved Yuan cabriole horse-hoof legs with cloud knee-brackets & stretcher frame */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      xwCabLeg(F, sx * 0.39, 0, sz * 0.24, 0.76, sx, sz, 0.038, bk, 'lacquer', br, 'metal');
+    }
+    F.box(0, 0.22, 0, 0.76, 0.035, 0.46, 0, bk, 'lacquer');
+    F.box(0, 0.74, 0, 0.86, 0.11, 0.56, 0, lac, 'lacquer');
+    F.box(0, 0.85, 0, 0.90, 0.05, 0.60, 0, bk, 'lacquer');
+    F.decal(0, 0.755, 0.284, 0.76, 0.08, 0, 'xanadu_relic_apron', function (g, W, H) {
+      xwFramePaint(g, W, H, F.css(gd), F.css(F.col('clothSaffron')), F.css(lac));
+      xwWheel8(g, W * 0.5, H * 0.5, H * 0.34, F.css(gd), 1.8);
+    }, 'cloth');
+    /* glazed mullion vitrine & gilt-hipped pagoda cap */
+    for (const sx of [-0.41, 0.41]) for (const sz of [-0.26, 0.26]) {
+      F.cyl(sx, 0.90, sz, 0.018, 0.52, 0, gd, 'gold');
+    }
+    F.box(0, 0.91, 0, 0.80, 0.50, 0.50, 0, F.col('glassClear'), 'glass');
+    F.box(0, 1.42, 0, 0.88, 0.05, 0.58, 0, lac, 'lacquer');
+    F.hipRoof(0, 1.47, 0, 0.90, 0.08, 0.60, 0, gd, 'gold');
+    /* saffron silk display cushion & sculpted relic inside */
+    F.pillow(0, 0.94, 0, 0.44, 0.06, 0.30, 0, F.col('clothSaffron'), 'cloth', { side: 0.45, puff: 0.4 });
+    if (F.variant === 1) {
+      xwLotusBase(F, 0, 0.97, 0, 0.11, 0.09, gd, F.col('goldDark'));
+      F.lathe(0, 1.06, 0, [[0.08, 0], [0.10, 0.08], [0.06, 0.16], [0.02, 0.24]], 0, gd, 'gold', { nu: 16 });
+    } else {
+      F.lathe(0, 0.97, 0, [[0.09, 0], [0.05, 0.06], [0.03, 0.14]], 0, br, 'metal', { nu: 14 });
+      xwRing(F, 0, 1.16, 0, 0.11, 0.012, XW_X, XW_Y, gd, 'gold', 18, 6);
+      xwRing(F, 0, 1.16, 0, 0.08, 0.009, XW_Z, XW_Y, br, 'metal', 16, 6);
+    }
   }
 });
 FURN({
   key: 'xanadu_common_scroll_rack', name: 'Scroll rack', culture: 'xanadu', tier: 'common', type: 'shelf', setting: 'indoor',
   rooms: ['library', 'store', 'study', 'archive'], anchor: 'wall', clearance: { front: 0.9 },
-  materials: ['timber', 'cloth'],
+  materials: ['timber', 'lacquer', 'cloth', 'gold'],
   w: 1.6, d: 0.45, h: 2.1, variants: 2,
   build: function (F) {
-    /* pigeonholes for rolled records, each scroll's end showing its silk tag */
-    const wood = F.col('timberRoseDark'), n = 5, m = 7;
-    F.box(0, 0, -0.205, 1.6, 2.1, 0.04, 0, F.shade(wood, -0.1), 'wood');
-    for (let i = 0; i <= n; i++) F.box(0, i * 2.06 / n, 0, 1.6, 0.04, 0.45, 0, wood, 'wood');
-    for (let j = 0; j <= m; j++) F.box(-0.78 + j * 1.56 / m, 0, 0, 0.04, 2.1, 0.45, 0, wood, 'wood');
+    const wood = F.col('timberRoseDark'), lt = F.col('timberRose'), lac = F.col('lacquerRed'), gd = F.col('goldDark');
+    const n = 5, m = 6;
+    /* carved plinth with cloud-bracket feet, recessed lacquer back-panel & chamfered cornice */
+    F.box(0, 0, -0.01, 1.58, 0.12, 0.43, 0, wood, 'wood');
+    F.box(0, 0.12, -0.20, 1.56, 1.86, 0.04, 0, lac, 'lacquer');
+    for (let i = 0; i <= n; i++) {
+      F.box(0, 0.12 + i * 1.84 / n, 0, 1.58, 0.035, 0.43, 0, i === 0 || i === n ? wood : lt, 'wood');
+    }
+    for (let j = 0; j <= m; j++) {
+      F.box(-0.77 + j * 1.54 / m, 0.12, 0, 0.032, 1.86, 0.42, 0, wood, 'wood');
+    }
+    F.box(0, 1.98, 0, 1.60, 0.07, 0.45, 0, wood, 'wood');
+    F.hipRoof(0, 2.05, 0, 1.58, 0.05, 0.44, 0, gd, 'gold');
+    /* rolled silk-wrapped pecha & charter scrolls with turned gilt end-knobs & hanging index tags */
+    const tagCols = ['clothSaffron', 'clothMaroon', 'clothTurquoise'];
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
-      const x = -0.78 + (j + 0.5) * 1.56 / m, y = i * 2.06 / n + 0.04, k = (F.variant ? 2 : 1) + ((i * 7 + j) % 2);
-      for (let s = 0; s < k; s++) F.rod(x - 0.06 + (s % 2) * 0.12, y + 0.05 + Math.floor(s / 2) * 0.1, -0.18, x - 0.06 + (s % 2) * 0.12, y + 0.05 + Math.floor(s / 2) * 0.1, 0.2, 0.045, F.col('paper'), 'cloth');
-      F.box(x, y + 0.02, 0.2, 0.06, 0.08, 0.02, 0, F.col(['clothSaffron', 'clothMaroon', 'clothTurquoise'][(i + j) % 3]), 'cloth');
+      const x = -0.77 + (j + 0.5) * 1.54 / m, y = 0.16 + i * 1.84 / n;
+      const k = (F.variant ? 2 : 1) + ((i * 5 + j) % 2);
+      for (let s = 0; s < k; s++) {
+        const sx = x - 0.05 + (s % 2) * 0.10, sy = y + 0.045 + Math.floor(s / 2) * 0.095;
+        F.rod(sx, sy, -0.16, sx, sy, 0.19, 0.040, F.col('paper'), 'cloth');
+        F.ball(sx, sy, 0.20, 0.022, gd, 'gold');
+      }
+      F.decal(x, y + 0.01, 0.218, 0.065, 0.09, 0, 'xanadu_scroll_tag_' + ((i + j) % 3), function (g, W, H) {
+        xwFramePaint(g, W, H, F.css(gd), F.css(gd), F.css(F.col(tagCols[(i + j) % 3])));
+        xwAksara(g, W * 0.22, H * 0.20, W * 0.52, (i + j) % 6, F.css(gd));
+      }, 'cloth');
     }
   }
 });
 FURN({
   key: 'xanadu_court_card_cabinet', name: 'Catalogue cabinet of small drawers', culture: 'xanadu', tier: 'court', type: 'storage', setting: 'indoor',
   rooms: ['library', 'study', 'archive', 'store'], anchor: 'wall', clearance: { front: 1.0 },
-  materials: ['lacquer', 'metal', 'cloth'],
+  materials: ['lacquer', 'metal', 'gold', 'cloth'],
   w: 1.4, d: 0.55, h: 1.7, variants: 2,
   build: function (F) {
-    const lac = F.col('lacquerRed'), rows = F.variant ? 9 : 7, cols = 5;
-    F.box(0, 0, 0, 1.4, 0.12, 0.55, 0, F.col('lacquerBlack'), 'lacquer');
-    F.box(0, 0.12, -0.02, 1.36, 1.5, 0.51, 0, lac, 'lacquer');
-    F.box(0, 1.62, 0, 1.4, 0.08, 0.55, 0, F.col('lacquerBlack'), 'lacquer');
+    const lac = F.col('lacquerRed'), bk = F.col('lacquerBlack'), gd = F.col('gold'), br = F.col('brass');
+    const rows = F.variant ? 8 : 6, cols = 5;
+    /* 6 short cabriole legs under black-lacquer shoe rail & gilt-strapped red-lacquer carcass */
+    for (const sx of [-0.62, 0, 0.62]) for (const sz of [-0.21, 0.21]) {
+      xwCabLeg(F, sx, 0, sz, 0.16, sx === 0 ? 1 : Math.sign(sx), Math.sign(sz), 0.034, bk, 'lacquer', gd, 'gold');
+    }
+    F.box(0, 0.15, -0.01, 1.38, 0.05, 0.52, 0, bk, 'lacquer');
+    F.box(0, 0.20, -0.02, 1.36, 1.38, 0.50, 0, lac, 'lacquer');
+    for (const y of [0.22, 0.88, 1.54]) F.box(0, y, -0.02, 1.37, 0.03, 0.51, 0, gd, 'gold');
+    F.box(0, 1.58, 0, 1.40, 0.07, 0.55, 0, bk, 'lacquer');
+    F.hipRoof(0, 1.65, 0, 1.38, 0.05, 0.54, 0, gd, 'gold');
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-      const x = -0.54 + j * 0.27, y = 0.17 + i * 1.4 / rows;
-      F.box(x, y, 0.245, 0.24, 1.4 / rows - 0.04, 0.02, 0, F.shade(lac, 0.08), 'lacquer');
-      F.box(x, y + 0.6 / rows, 0.26, 0.05, 0.03, 0.015, 0, F.col('brass'), 'metal');
-      F.box(x, y + 1.0 / rows, 0.256, 0.1, 0.035, 0.005, 0, F.col('paper'), 'cloth');
+      const x = -0.52 + j * 0.26, y = 0.24 + i * 1.32 / rows, dh = 1.32 / rows - 0.035;
+      F.box(x, y, 0.235, 0.23, dh, 0.022, 0, F.shade(lac, 0.08), 'lacquer');
+      xwArc(F, x, y + dh * 0.42, 0.252, 0.026, 0.006, Math.PI, F.TAU, XW_X, XW_Y, br, 'metal', 8, 5);
+      F.decal(x, y + dh * 0.54, 0.249, 0.11, Math.max(0.032, dh * 0.34), 0, 'xanadu_card_lbl_' + ((i + j) % 4), function (g, W, H) {
+        xwFramePaint(g, W, H, F.css(gd), F.css(lac), F.css(F.col('paper')));
+        xwAksara(g, W * 0.28, H * 0.16, H * 0.62, (i + j) % 6, F.css(F.col('ink')));
+      }, 'cloth');
     }
   }
 });
@@ -434,27 +503,46 @@ FURN({
 FURN({
   key: 'xanadu_court_strongbox', name: 'Gold-cornered strongbox', culture: 'xanadu', tier: 'court', type: 'storage', role: 'strongbox', setting: 'indoor',
   rooms: ['study', 'store', 'bedroom', 'library', 'hall'], anchor: 'floor', clearance: { front: 0.6 },
-  materials: ['lacquer', 'gold', 'metal'],
+  materials: ['lacquer', 'gold', 'metal', 'cloth'],
   w: 0.9, d: 0.55, h: 0.62, variants: 1,
   build: function (F) {
-    F.box(0, 0, 0, 0.9, 0.62, 0.55, 0, F.col('lacquerRed'), 'lacquer');
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(sx * 0.4, 0, sz * 0.23, 0.1, 0.62, 0.1, 0, F.col('gold'), 'gold');
-    F.box(0, 0.5, 0, 0.92, 0.04, 0.57, 0, F.col('iron'), 'metal');
-    F.box(0, 0.3, 0.28, 0.12, 0.14, 0.01, 0, F.col('brass'), 'metal');
+    const lac = F.col('lacquerRed'), bk = F.col('lacquerBlack'), gd = F.col('gold'), ir = F.col('iron');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      xwCabLeg(F, sx * 0.39, 0, sz * 0.22, 0.14, sx, sz, 0.036, bk, 'lacquer', gd, 'gold');
+    }
+    F.box(0, 0.13, 0, 0.86, 0.36, 0.51, 0, lac, 'lacquer');
+    F.box(0, 0.49, 0, 0.90, 0.06, 0.55, 0, bk, 'lacquer');
+    F.hipRoof(0, 0.55, 0, 0.88, 0.07, 0.53, 0, lac, 'lacquer');
+    for (const sx of [-0.41, 0.41]) for (const sz of [-0.24, 0.24]) F.box(sx, 0.13, sz, 0.07, 0.42, 0.07, 0, gd, 'gold');
+    for (const bx of [-0.24, 0.24]) F.box(bx, 0.13, 0, 0.04, 0.43, 0.53, 0, ir, 'metal');
+    F.decal(0, 0.19, 0.260, 0.36, 0.24, 0, 'xanadu_strongbox_wheel', function (g, W, H) {
+      xwFramePaint(g, W, H, F.css(gd), F.css(F.col('clothSaffron')), F.css(lac));
+      xwWheel8(g, W * 0.5, H * 0.5, H * 0.32, F.css(gd), 2.0);
+    }, 'cloth');
+    xwDisc(F, 0, 0.36, 0.266, 0.065, 0.018, gd, 'gold');
+    xwArc(F, 0, 0.33, 0.276, 0.032, 0.008, Math.PI, F.TAU, XW_X, XW_Y, ir, 'metal', 8, 5);
   }
 });
 FURN({
   key: 'xanadu_common_butter_lamp_rack', name: 'Rack of butter lamps', culture: 'xanadu', tier: 'common', type: 'lamp', setting: 'indoor',
   rooms: ['shrine', 'hall', 'founders', 'antechamber'], anchor: 'wall', clearance: { front: 0.9 },
-  materials: ['timber', 'gold', 'emissive'],
+  materials: ['timber', 'lacquer', 'gold', 'emissive'],
   w: 1.8, d: 0.45, h: 1.8, variants: 2,
   build: function (F) {
-    /* stepped shelves of brass butter lamps, tended day and night */
-    const wood = F.col('timberRoseDark'), n = F.variant ? 4 : 3;
-    F.box(0, 0, -0.2, 1.8, 1.8, 0.05, 0, F.shade(wood, -0.15), 'wood');
-    for (let i = 0; i < n; i++) { const y = 0.3 + i * 1.3 / n, z = 0.12 - i * 0.08, k = 9;
-      F.box(0, 0, z, 1.8, y + 0.04, 0.2, 0, wood, 'wood');
-      for (let j = 0; j < k; j++) { const x = -0.8 + j * 1.6 / (k - 1); F.cyl(x, y + 0.04, z, 0.045, 0.06, 0, F.col('gold'), 'gold'); F.ball(x, y + 0.13, z, 0.02, F.col('butter'), 'glow'); } }
+    const wood = F.col('timberRoseDark'), lac = F.col('lacquerRed'), gd = F.col('gold'), n = F.variant ? 4 : 3;
+    F.box(0, 0, -0.19, 1.78, 1.76, 0.05, 0, lac, 'lacquer');
+    F.hipRoof(0, 1.74, 0, 1.80, 0.06, 0.42, 0, gd, 'gold');
+    for (const sx of [-0.85, 0.85]) F.box(sx, 0, -0.01, 0.07, 1.74, 0.40, 0, wood, 'wood');
+    for (let i = 0; i < n; i++) {
+      const y = 0.28 + i * 1.24 / n, z = 0.11 - i * 0.055, k = 8;
+      F.box(0, y - 0.04, z - 0.04, 1.66, 0.045, 0.22, 0, wood, 'wood');
+      F.box(0, y - 0.07, z + 0.06, 1.66, 0.03, 0.02, 0, gd, 'gold');
+      for (let j = 0; j < k; j++) {
+        const x = -0.72 + j * 1.44 / (k - 1);
+        F.lathe(x, y + 0.005, z, [[0.032, 0], [0.018, 0.03], [0.046, 0.06], [0.042, 0.08]], 0, gd, 'gold', { nu: 12 });
+        F.cone(x, y + 0.085, z, 0.018, 0.05, 0, F.col('butter'), 'glow');
+      }
+    }
     F.lamp(0, 1.0, 0.1, 0.6, 5);
   }
 });
@@ -856,7 +944,7 @@ FURN({
    1 m. The hangings' pictures are PAINTED STAND-INS (canvas decals) for the generated tapestries owed in
    core/materials/PROMPTS-NEEDED.md section 57; each decal key is its texture id, and each picture keeps the image's aspect
    (2:3, 3:2, 1:1), so a delivered image replaces the painting unstretched: kits/catalog/materials.json "decals" lists all ten,
-   tools/textures/pack.py kits/catalog packs each once delivered, and core/catalog's mkDecal shows it on Erewhon and the sheet.
+   tools/textures/pack.py kits/catalog packs each once delivered, and core/catalog's F.decal shows it on Erewhon and the sheet.
    The rooms lists name the citadel's room kinds (xc_*, kits/interiors/sets/xanadu-citadel.js), which take ONLY the pieces
    that list them (no aliases): the curation of every room is the rooms lists here and the table at the end of this section.
    ====================================================================== */
@@ -4524,5 +4612,326 @@ FURN({
     for (const sx of [-0.60, 0.60]) {
       F.lathe(sx, 0, 0.30, [[0.105, 0], [0.155, 0.18], [0.085, 0.31], [0.155, 0.40]], 0, F.col('clayCeladon'), 'ceramic', { nu: 18, double: true });
     }
+  }
+});
+
+/* ======================================================================
+   Xanadu Caravaneers, Resident Serai Expats & Two-Horns Pass Guild (11 pieces):
+   Corridor camp tea tables, chuba strong-chests, silk-bale racks, pass bell-tugs,
+   expat samsarah counting-house desks & vitrines, and Sinter/Twins pass gear.
+   ====================================================================== */
+
+/* 1. xanadu_caravan_folding_tea_table */
+FURN({
+  key: 'xanadu_caravan_folding_tea_table', name: 'Folding rosewood caravan brick-tea table and copper kettle',
+  culture: 'xanadu', tier: 'common', type: 'table', role: 'low_table', setting: 'both',
+  rooms: ['living', 'cottage', 'hall', 'inn', 'dormitory', 'yard'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'lacquer', 'metal', 'ceramic', 'food'], w: 1.08, d: 0.68, h: 0.52, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), wd = F.col('timberRose'), lac = F.col('lacquerRed'), br = F.col('brass');
+    /* scissor-hinged folding X-legs with brass pivot pins & floor sledges */
+    for (const sz of [-0.26, 0.26]) {
+      F.box(0, 0, sz, 0.94, 0.035, 0.06, 0, dk, 'wood');
+      F.beam(-0.42, 0.03, sz, 0.42, 0.36, sz, 0.04, 0.04, wd, 'wood');
+      F.beam(0.42, 0.03, sz, -0.42, 0.36, sz, 0.04, 0.04, wd, 'wood');
+      F.rod(0, 0.195, sz - 0.035, 0, 0.195, sz + 0.035, 0.018, br, 'metal');
+    }
+    F.rod(-0.42, 0.35, -0.26, -0.42, 0.35, 0.26, 0.020, dk, 'wood');
+    F.rod(0.42, 0.35, -0.26, 0.42, 0.35, 0.26, 0.020, dk, 'wood');
+    /* lipped lacquer tray-top with brass corner straps */
+    F.box(0, 0.36, 0, 1.06, 0.045, 0.66, 0, lac, 'lacquer');
+    for (const sx of [-0.51, 0.51]) F.box(sx, 0.405, 0, 0.03, 0.025, 0.66, 0, dk, 'wood');
+    for (const sz of [-0.31, 0.31]) F.box(0, 0.405, sz, 1.06, 0.025, 0.03, 0, dk, 'wood');
+    /* embossed Longsong compressed brick-tea wheel, silver tea-needle, copper kettle & celadon bowls */
+    F.cyl(-0.28, 0.405, 0.04, 0.11, 0.032, 0, F.col('soil'), 'food');
+    F.rod(-0.24, 0.44, -0.10, -0.06, 0.43, -0.18, 0.008, F.col('ancientWhite'), 'metal');
+    F.lathe(0.24, 0.405, -0.06, [[0.065, 0], [0.105, 0.05], [0.085, 0.10], [0.035, 0.115]], 0, F.col('copperWarm'), 'metal', { nu: 16 });
+    for (let c = 0; c < 3; c++) {
+      F.lathe(-0.02 + c * 0.15, 0.405, 0.14, [[0.028, 0], [0.048, 0.035], [0.052, 0.055]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
+    }
+  }
+});
+
+/* 2. xanadu_caravan_brazier_chuba_chest */
+FURN({
+  key: 'xanadu_caravan_brazier_chuba_chest', name: 'Rattan-bound caravan strong-chest with chuba cloak and hand-brazier',
+  culture: 'xanadu', tier: 'common', type: 'storage', role: 'chest', setting: 'both',
+  rooms: ['cottage', 'dormitory', 'bedroom', 'living', 'inn', 'storage'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'hide', 'wicker', 'cloth', 'metal', 'emissive'], w: 1.24, d: 0.66, h: 0.78, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), felt = F.col('yakFelt'), br = F.col('brass');
+    /* damp-clearing sledge skids & oiled yak-hide / rosewood chest body */
+    for (const sx of [-0.48, 0.48]) F.box(sx, 0, 0, 0.09, 0.08, 0.62, 0, dk, 'wood');
+    F.box(0, 0.08, 0, 1.18, 0.46, 0.58, 0, felt, 'hide');
+    F.box(0, 0.54, 0, 1.22, 0.07, 0.62, 0, dk, 'wood');
+    /* woven rattan corner & belly bindings + brass cloud lock-plate & side rings */
+    for (const bx of [-0.42, 0, 0.42]) F.box(bx, 0.08, 0, 0.055, 0.53, 0.60, 0, F.col('tulReed'), 'wicker');
+    xwDisc(F, 0, 0.36, 0.305, 0.07, 0.018, br, 'metal');
+    for (const sx of [-0.60, 0.60]) xwRing(F, sx, 0.34, 0, 0.05, 0.010, XW_Z, XW_Y, F.col('iron'), 'metal', 14, 6);
+    /* folded maroon-and-saffron chuba coat & pierced brass hand-warmer brazier on lid */
+    F.pillow(-0.24, 0.65, 0, 0.56, 0.10, 0.44, 0.08, F.col(F.variant ? 'clothSaffron' : 'clothMaroon'), 'cloth', { side: 0.45, puff: 0.4 });
+    F.lathe(0.32, 0.61, 0.02, [[0.08, 0], [0.125, 0.06], [0.11, 0.13], [0.06, 0.16]], 0, br, 'metal', { nu: 14 });
+    F.ell(0.32, 0.72, 0.02, 0.055, 0.025, 0.055, 0, F.col('ember'), 'glow');
+  }
+});
+
+/* 3. xanadu_caravan_silk_bale_rack */
+FURN({
+  key: 'xanadu_caravan_silk_bale_rack', name: 'Caravan dunnage rack of corded silk cylinders and rattan tea-chests',
+  culture: 'xanadu', tier: 'common', type: 'storage', role: 'crates', setting: 'both', job: 'trading',
+  rooms: ['storage', 'shop', 'warehouse', 'cottage', 'hall', 'yard'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'cloth', 'wicker', 'rope', 'metal', 'lacquer'], w: 1.56, d: 0.78, h: 1.28, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), wd = F.col('timberRose'), rd = F.col('tulReed');
+    for (const sx of [-0.68, 0.68]) for (const sz of [-0.30, 0.30]) {
+      F.cyl(sx, 0, sz, 0.038, 0.88, 0, dk, 'wood');
+    }
+    F.box(0, 0.18, 0, 1.50, 0.05, 0.70, 0, wd, 'wood');
+    F.box(0, 0.74, 0, 1.50, 0.05, 0.68, 0, wd, 'wood');
+    /* lower tier: two pewter-seamed rattan-bound Longsong brick-tea chests */
+    for (const sx of [-0.36, 0.36]) {
+      F.box(sx, 0.23, 0, 0.56, 0.44, 0.52, 0, F.col('lead'), 'metal');
+      for (const ox of [-0.22, 0.22]) F.box(sx + ox, 0.225, 0, 0.04, 0.45, 0.54, 0, rd, 'wicker');
+      F.decal(sx, 0.30, 0.265, 0.32, 0.26, 0, 'xanadu_tea_chest_seal', function (g, W, H) {
+        xwFramePaint(g, W, H, F.css(F.col('lacquerRed')), F.css(F.col('gold')), F.css(F.col('paper')));
+        xwAksara(g, W * 0.26, H * 0.20, W * 0.48, 2, F.css(F.col('lacquerRed')));
+      }, 'cloth');
+    }
+    /* upper tier: three oilcloth-and-brocade silk-bolt cylinders corded in hemp + red-lacquer waybill tube */
+    const cols = ['clothSaffron', 'clothTurquoise', 'clothMaroon'];
+    for (let b = 0; b < 3; b++) {
+      const z = -0.16 + (b % 2) * 0.26, y = 0.90 + (b === 1 ? 0.16 : 0);
+      F.rod(-0.56, y, z, 0.56, y, z, 0.12, F.col(cols[(b + F.variant) % 3]), 'cloth');
+      for (const rx of [-0.36, 0, 0.36]) xwRing(F, rx, y, z, 0.125, 0.012, XW_Z, XW_Y, rd, 'rope', 14, 6);
+    }
+    F.rod(-0.32, 0.83, 0.26, 0.28, 0.83, 0.26, 0.036, F.col('lacquerRed'), 'lacquer');
+  }
+});
+
+/* 4. xanadu_caravan_bell_tug_standard */
+FURN({
+  key: 'xanadu_caravan_bell_tug_standard', name: 'Caravan pass standard with brass wind-bell cage and yak-tail tug',
+  culture: 'xanadu', tier: 'common', type: 'banner', role: 'banner', setting: 'both',
+  rooms: ['hall', 'yard', 'antechamber', 'shrine', 'gatehouse'], anchor: 'floor', clearance: { front: 0.5 },
+  materials: ['stone', 'lacquer', 'gold', 'metal', 'hide', 'cloth'], w: 0.78, d: 0.72, h: 2.28, variants: 2,
+  build: function (F) {
+    const lq = F.col('lacquerRed'), gd = F.col('gold'), br = F.col('brass');
+    F.frustum(0, 0, 0, 0.32, 0.24, 0.18, 0, F.col('granite'), 'stone', 8);
+    xwLotusBase(F, 0, 0.18, 0, 0.15, 0.12, gd, F.col('goldDark'));
+    F.cyl(0, 0.30, 0, 0.026, 1.78, 0, lq, 'lacquer');
+    /* brass spherical wind-bell cage & clapper at crest */
+    xwRing(F, 0, 2.08, 0, 0.13, 0.012, XW_X, XW_Y, br, 'metal', 18, 6);
+    xwRing(F, 0, 2.08, 0, 0.13, 0.012, XW_Z, XW_Y, br, 'metal', 18, 6);
+    F.lathe(0, 2.01, 0, [[0.055, 0], [0.042, 0.06], [0.015, 0.11]], 0, gd, 'gold', { nu: 12 });
+    F.cone(0, 2.20, 0, 0.030, 0.08, 0, gd, 'gold');
+    /* shaggy white & dark yak-tail tug plumes + 5-colour wind-horse streamer */
+    for (const s of [-1, 1]) {
+      F.tube([
+        [s * 0.04, 1.92, 0], [s * 0.15, 1.74, 0.03], [s * 0.18, 1.48, -0.02]
+      ], (t) => 0.024 + Math.sin(t * Math.PI) * 0.038, F.col(s < 0 ? 'milkCream' : 'yakFelt'), 'fur', { seg: 8 });
+    }
+    F.rod(-0.34, 1.84, 0.04, 0.34, 1.84, 0.04, 0.014, gd, 'gold');
+    F.decal(0, 0.78, 0.045, 0.60, 1.04, 0, 'xanadu_caravan_pennant_' + F.variant, function (g, W, H) {
+      xwFramePaint(g, W, H, F.css(gd), F.css(lq), F.css(F.col(F.variant ? 'clothTurquoise' : 'clothSaffron')));
+      xwWheel8(g, W * 0.5, H * 0.38, W * 0.28, F.css(lq), 3.0);
+      xwAksara(g, W * 0.30, H * 0.68, W * 0.38, 1 + F.variant, F.css(lq));
+    }, 'cloth');
+  }
+});
+
+/* 5. xanadu_expat_samsarah_counting_desk */
+FURN({
+  key: 'xanadu_expat_samsarah_counting_desk', name: 'Resident Serai Factor samsarah counting desk with suanpan and assay scale',
+  culture: 'xanadu', tier: 'common', type: 'desk', role: 'desk', setting: 'indoor', job: 'trading',
+  rooms: ['study', 'shop', 'hall', 'library', 'court'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['timber', 'lacquer', 'gold', 'metal', 'stone', 'cloth'], w: 1.68, d: 0.86, h: 0.96, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), wd = F.col('timberRose'), lac = F.col('lacquerRed'), gd = F.col('gold'), br = F.col('brass');
+    for (const sx of [-0.74, 0.74]) for (const sz of [-0.34, 0.34]) {
+      xwCabLeg(F, sx, 0, sz, 0.74, Math.sign(sx), Math.sign(sz), 0.040, dk, 'wood', br, 'metal');
+    }
+    xwJaliPanel(F, 0, 0.60, 0.35, 1.44, 0.14, 0.03, 10, 2, lac, 'lacquer', gd, 'gold');
+    F.box(0, 0.74, 0, 1.66, 0.06, 0.84, 0, wd, 'wood');
+    /* three-sided pierced factor's gallery rail along back & sides */
+    xwJaliPanel(F, 0, 0.80, -0.38, 1.58, 0.15, 0.03, 12, 2, dk, 'wood', gd, 'gold');
+    /* rosewood suanpan abacus, black basalt touchstone, bullion scale & vermilion seal-paste box */
+    F.box(-0.38, 0.80, 0.08, 0.38, 0.025, 0.22, 0.08, dk, 'wood');
+    for (let r = 0; r < 7; r++) F.rod(-0.52 + r * 0.046, 0.825, -0.01, -0.52 + r * 0.046, 0.825, 0.17, 0.006, gd, 'gold');
+    F.box(0.06, 0.80, 0.12, 0.16, 0.025, 0.10, -0.1, F.col('basaltSlate'), 'stone');
+    F.lathe(0.42, 0.80, -0.04, [[0.06, 0], [0.02, 0.12], [0.03, 0.16]], 0, br, 'metal', { nu: 12 });
+    F.rod(0.28, 0.95, -0.04, 0.56, 0.95, -0.04, 0.007, gd, 'gold');
+    F.box(-0.04, 0.80, -0.14, 0.34, 0.045, 0.24, 0, F.col('paper'), 'cloth');
+    F.cyl(0.24, 0.80, 0.16, 0.042, 0.035, 0, lac, 'lacquer');
+  }
+});
+
+/* 6. xanadu_expat_sample_vitrine_cabinet */
+FURN({
+  key: 'xanadu_expat_sample_vitrine_cabinet', name: 'Pagoda-crowned expat trade-sample vitrine (pearls, jade & crude assay)',
+  culture: 'xanadu', tier: 'court', type: 'storage', role: 'cabinet', setting: 'indoor', job: 'trading',
+  rooms: ['shop', 'study', 'hall', 'library', 'treasury'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['lacquer', 'timber', 'glass', 'gold', 'nacre', 'jade', 'cloth'], w: 1.38, d: 0.62, h: 1.88, variants: 2,
+  build: function (F) {
+    const lac = F.col('lacquerRed'), bk = F.col('lacquerBlack'), gd = F.col('gold');
+    for (const sx of [-0.58, 0.58]) for (const sz of [-0.21, 0.21]) {
+      xwCabLeg(F, sx, 0, sz, 0.18, Math.sign(sx), Math.sign(sz), 0.036, bk, 'lacquer', gd, 'gold');
+    }
+    /* lower locked red-lacquer sample drawers */
+    F.box(0, 0.18, -0.02, 1.30, 0.52, 0.54, 0, lac, 'lacquer');
+    for (const sx of [-0.30, 0.30]) {
+      F.box(sx, 0.24, 0.255, 0.52, 0.40, 0.02, 0, bk, 'lacquer');
+      xwDisc(F, sx * 0.35, 0.44, 0.27, 0.04, 0.012, gd, 'gold');
+    }
+    /* glazed display case with two shelves of Ring Sea nacre pearls, Geomancer crude jars & jade */
+    F.box(0, 0.70, -0.26, 1.28, 0.90, 0.04, 0, bk, 'lacquer');
+    F.box(0, 0.72, 0.00, 1.24, 0.86, 0.44, 0, F.col('glassClear'), 'glass');
+    F.box(0, 1.14, 0.00, 1.20, 0.03, 0.40, 0, F.col('timberRoseDark'), 'wood');
+    /* crimson velvet Ring Sea pearl-sizing casket */
+    F.box(-0.34, 0.74, 0.02, 0.28, 0.06, 0.20, 0.12, F.col('clothMaroon'), 'cloth');
+    for (let p = 0; p < 4; p++) F.ball(-0.40 + p * 0.045, 0.81, 0.02, 0.018, F.col('pearl'), 'nacre');
+    /* Geomancer crude-oil hydrometer cylinder & carved nephrite jade boulder */
+    F.cyl(0.04, 0.74, 0.02, 0.055, 0.28, 0, F.col('crudeAmber'), 'glass');
+    F.ell(0.36, 0.84, 0.02, 0.11, 0.09, 0.08, 0.3, F.col('jade'), 'jade');
+    F.lathe(-0.24, 1.17, 0.0, [[0.06, 0], [0.10, 0.09], [0.05, 0.22]], 0, F.col('pearl'), 'nacre', { nu: 14 });
+    F.lathe(0.24, 1.17, 0.0, [[0.07, 0], [0.11, 0.08], [0.09, 0.18]], 0, F.col('emerald'), 'jade', { nu: 14 });
+    /* swept pagoda vitrine roof */
+    xwPagodaCanopy(F, 0, 1.60, 0.02, 1.32, 0.50, 0.28, lac, 'lacquer', bk, 'lacquer', gd, false);
+  }
+});
+
+/* 7. xanadu_expat_treaty_strongbox_plinth */
+FURN({
+  key: 'xanadu_expat_treaty_strongbox_plinth', name: 'Lotus marble plinth with diplomatic treaty strongbox and tiger paiza',
+  culture: 'xanadu', tier: 'court', type: 'storage', role: 'strongbox', setting: 'indoor',
+  rooms: ['court', 'study', 'hall', 'treasury', 'antechamber'], anchor: 'floor', clearance: { front: 0.7 },
+  materials: ['stone', 'lacquer', 'gold', 'metal', 'cloth'], w: 1.04, d: 0.72, h: 1.12, variants: 1,
+  build: function (F) {
+    const lac = F.col('lacquerRed'), bk = F.col('lacquerBlack'), gd = F.col('gold'), ir = F.col('iron');
+    F.box(0, 0, 0, 1.02, 0.16, 0.70, 0, F.col('marbleWhite'), 'stone');
+    F.box(0, 0.16, 0, 0.88, 0.28, 0.58, 0, F.col('marbleVein'), 'stone');
+    xwLotusBase(F, 0, 0.44, 0, 0.34, 0.14, gd, F.col('goldDark'));
+    /* triple-strapped iron & vermilion lacquer treaty chest */
+    F.box(0, 0.58, 0, 0.86, 0.34, 0.54, 0, lac, 'lacquer');
+    F.hipRoof(0, 0.92, 0, 0.88, 0.08, 0.56, 0, bk, 'lacquer');
+    for (const bx of [-0.28, 0, 0.28]) F.box(bx, 0.58, 0, 0.045, 0.35, 0.56, 0, ir, 'metal');
+    /* upright gilt diplomatic tiger-head paiza tablet on stand */
+    F.lathe(0, 1.00, 0, [[0.07, 0], [0.05, 0.03], [0.09, 0.11]], 0, gd, 'gold', { nu: 14 });
+    F.decal(0, 0.64, 0.285, 0.44, 0.22, 0, 'xanadu_treaty_paiza', function (g, W, H) {
+      xwFramePaint(g, W, H, F.css(gd), F.css(F.col('clothSaffron')), F.css(lac));
+      xwWheel8(g, W * 0.5, H * 0.5, H * 0.34, F.css(gd), 2.2);
+    }, 'cloth');
+  }
+});
+
+/* 8. xanadu_expat_charter_screen */
+FURN({
+  key: 'xanadu_expat_charter_screen', name: 'Three-panel gilt-lacquer concession charter and trade-route screen',
+  culture: 'xanadu', tier: 'court', type: 'screen', role: 'screen', setting: 'indoor',
+  rooms: ['hall', 'study', 'court', 'antechamber', 'living'], anchor: 'floor', clearance: { front: 0.4 },
+  materials: ['timber', 'lacquer', 'gold', 'cloth'], w: 1.84, d: 0.54, h: 1.86, variants: 2,
+  build: function (F) {
+    const dk = F.col('timberRoseDark'), lac = F.col('lacquerRed'), gd = F.col('gold');
+    const panels = [[-0.58, 0.06, 0.24], [0, -0.05, 0], [0.58, 0.06, -0.24]];
+    for (let i = 0; i < 3; i++) {
+      const [px, pz, ry] = panels[i];
+      xwAt(F, px, pz, ry, function () {
+        for (const sx of [-0.26, 0.26]) {
+          F.box(sx, 0, 0, 0.08, 0.06, 0.32, 0, dk, 'wood');
+          F.cyl(sx, 0.06, 0, 0.026, 1.74, 0, dk, 'wood');
+          F.ball(sx, 1.82, 0, 0.028, gd, 'gold');
+        }
+        F.box(0, 0.14, 0, 0.54, 0.34, 0.035, 0, lac, 'lacquer');
+        xwJaliPanel(F, 0, 1.48, 0, 0.54, 0.28, 0.035, 5, 2, dk, 'wood', gd, 'gold');
+        F.box(0, 0.50, 0, 0.52, 0.96, 0.028, 0, lac, 'lacquer');
+        F.decal(0, 0.54, 0.018, 0.44, 0.88, 0, 'xanadu_charter_panel_' + i + '_' + F.variant, function (g, W, H) {
+          xwFramePaint(g, W, H, F.css(gd), F.css(lac), F.css(F.col(i === 1 ? 'azureDeep' : 'lacquerBlack')));
+          xwWheel8(g, W * 0.5, H * 0.34, W * 0.28, F.css(gd), 2.5);
+          xwAksara(g, W * 0.28, H * 0.64, W * 0.42, i + 1, F.css(gd));
+        }, 'cloth');
+      });
+    }
+  }
+});
+
+/* 9. twohorns_sinter_steam_kang */
+FURN({
+  key: 'twohorns_sinter_steam_kang', name: 'Two-Horns geothermal sinter-slab steam kang berth',
+  culture: 'xanadu', tier: 'common', type: 'bed', role: 'bed', setting: 'indoor',
+  rooms: ['bedroom', 'dormitory', 'cottage', 'inn', 'barracks', 'living'], anchor: 'wall', clearance: { front: 0.6 },
+  materials: ['stone', 'metal', 'hide', 'cloth', 'timber'], w: 2.06, d: 1.26, h: 0.76, variants: 2,
+  build: function (F) {
+    /* coursed basalt steam-flue box with pale travertine sinter cap & bronze vent grilles */
+    F.box(0, 0, -0.01, 2.02, 0.38, 1.22, 0, F.col('basaltSlate'), 'stone');
+    F.box(0, 0.38, 0, 2.06, 0.07, 1.26, 0, F.col('sinterCream'), 'stone');
+    for (const vx of [-0.62, 0.62]) {
+      xwRing(F, vx, 0.20, 0.605, 0.085, 0.014, XW_X, XW_Y, F.col('brass'), 'metal', 14, 6);
+      F.rod(vx - 0.07, 0.20, 0.605, vx + 0.07, 0.20, 0.605, 0.008, F.col('brass'), 'metal');
+    }
+    /* tarred yak-felt pad, sulfur-yellow whiteout-striped wool blanket & juniper neck-bolster */
+    F.box(0, 0.45, -0.02, 1.92, 0.05, 1.12, 0, F.col('yakFelt'), 'hide');
+    F.pillow(0, 0.54, 0.04, 1.84, 0.11, 0.98, 0, F.col('slatePanel'), 'cloth', { side: 0.45, puff: 0.35 });
+    for (const bz of [-0.14, 0.22]) {
+      F.box(0, 0.595, bz, 1.80, 0.012, 0.09, 0, F.col('sulfurYellow'), 'cloth');
+    }
+    F.bolster(-0.68, 0.64, -0.02, 0.88, 0.095, F.TAU / 4, F.col('sulfurYellow'), 'cloth');
+    F.box(0, 0.45, -0.58, 1.98, 0.28, 0.06, 0, F.col('juniperTally'), 'wood');
+  }
+});
+
+/* 10. twohorns_split_tally_archive_rack */
+FURN({
+  key: 'twohorns_split_tally_archive_rack', name: 'Hall-of-Tally-Marks split-juniper archive rack with ibex horns',
+  culture: 'xanadu', tier: 'common', type: 'rack', role: 'rack', setting: 'both', job: 'customs',
+  rooms: ['study', 'archive', 'hall', 'gatehouse', 'shop', 'storage'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['stone', 'timber', 'metal', 'bone', 'lacquer'], w: 1.52, d: 0.48, h: 1.78, variants: 2,
+  build: function (F) {
+    F.box(0, 0, -0.02, 1.48, 0.16, 0.44, 0, F.col('basaltSlate'), 'stone');
+    for (const sx of [-0.66, 0.66]) {
+      F.box(sx, 0.16, -0.06, 0.10, 1.42, 0.32, 0, F.col('juniperTally'), 'wood');
+    }
+    F.box(0, 0.16, -0.20, 1.42, 1.40, 0.05, 0, F.col('basaltSlate'), 'stone');
+    F.box(0, 1.54, -0.04, 1.50, 0.08, 0.38, 0, F.col('iron'), 'metal');
+    /* three iron suspension bars hung with V-notched split juniper caravan tallies & red wax bullae */
+    for (let row = 0; row < 3; row++) {
+      const yBar = 0.56 + row * 0.42;
+      F.rod(-0.64, yBar, 0.02, 0.64, yBar, 0.02, 0.014, F.col('iron'), 'metal');
+      for (let t = 0; t < 8; t++) {
+        const x = -0.52 + t * 0.148;
+        F.box(x, yBar - 0.30, 0.02, 0.045, 0.28, 0.025, (t % 2 - 0.5) * 0.08, F.col('juniperTally'), 'wood');
+        F.ball(x, yBar - 0.31, 0.03, 0.018, F.col('wax'), 'lacquer');
+      }
+    }
+    /* crowning pair of swept annulated Two-Horns ibex horns */
+    for (const s of [-1, 1]) {
+      F.tube([
+        [s * 0.06, 1.62, 0.02],
+        [s * 0.26, 1.75, 0.06],
+        [s * 0.48, 1.70, -0.02],
+        [s * 0.58, 1.58, 0.08]
+      ], (t) => 0.042 - 0.022 * t, F.col('hornDark'), 'bone', { seg: 9 });
+    }
+  }
+});
+
+/* 11. twohorns_sulfur_cresset_stove */
+FURN({
+  key: 'twohorns_sulfur_cresset_stove', name: 'Hexagonal basalt and iron pass-bothy sulfur cresset stove',
+  culture: 'xanadu', tier: 'common', type: 'stove', role: 'hearth', setting: 'both',
+  rooms: ['cottage', 'dormitory', 'hall', 'inn', 'kitchen', 'yard'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['stone', 'metal', 'emissive'], w: 0.92, d: 0.88, h: 1.34, variants: 2,
+  build: function (F) {
+    /* hexagonal basalt hearth base & riveted cast-iron cresset fire-basket */
+    F.frustum(0, 0, 0, 0.44, 0.38, 0.24, 0, F.col('basaltSlate'), 'stone', 6);
+    F.lathe(0, 0.24, 0, [[0.28, 0], [0.34, 0.16], [0.36, 0.36], [0.30, 0.36]], 0, F.col('iron'), 'metal', { nu: 12 });
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * F.TAU;
+      F.cyl(Math.cos(a) * 0.34, 0.26, Math.sin(a) * 0.34, 0.016, 0.62, 0, F.col('iron'), 'metal');
+    }
+    /* glowing sulfur-amber coal bed & snow-melting copper kettle suspended from trammel hood */
+    F.ell(0, 0.58, 0, 0.26, 0.07, 0.26, 0, F.col('ember'), 'glow');
+    F.cone(0, 0.62, 0, 0.13, 0.20, 0, F.col('sulfurYellow'), 'glow');
+    F.frustum(0, 0.88, 0, 0.38, 0.14, 0.30, 0, F.col('iron'), 'metal', 6);
+    F.cyl(0, 1.18, 0, 0.11, 0.16, 0, F.col('iron'), 'metal');
+    F.lathe(0.02, 0.68, 0.02, [[0.08, 0], [0.12, 0.07], [0.09, 0.15]], 0, F.col('copperWarm'), 'metal', { nu: 14 });
   }
 });

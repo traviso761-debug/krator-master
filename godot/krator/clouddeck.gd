@@ -11,6 +11,9 @@ const SHADER := preload("res://shaders/clouddeck.gdshader")
 var y := 1120.0
 var P: Dictionary = {}
 var ground_node: Node3D = null
+## the ground's height as a function (x, z) -> y, for a scene whose ground is not a KData heightfield (Esper's modules:
+## godot/guari.gd passes its height_at); when set, the clearance texture reads it in place of the heightfield node
+var height_fn: Callable = Callable()
 var _img: Image
 var _tex: ImageTexture
 var _cx := INF
@@ -76,7 +79,7 @@ func _ready() -> void:
 			if c.has_meta("grid"):
 				ground_node = c
 				break
-	(material_override as ShaderMaterial).set_shader_parameter("has_clear", ground_node != null)
+	(material_override as ShaderMaterial).set_shader_parameter("has_clear", ground_node != null or height_fn.is_valid())
 
 
 func _process(_delta: float) -> void:
@@ -91,7 +94,7 @@ func _process(_delta: float) -> void:
 	_cx = sx
 	_cz = sz
 	global_position = Vector3(sx, 0.0, sz)
-	if ground_node == null:
+	if ground_node == null and not height_fn.is_valid():
 		return
 	var span := float(P["clear"]["span"])
 	var S := _img.get_width()
@@ -99,7 +102,9 @@ func _process(_delta: float) -> void:
 	var z0 := sz - span * 0.5
 	for j in S:
 		for i in S:
-			var g := KData.height_at(ground_node, x0 + (i + 0.5) / S * span, z0 + (j + 0.5) / S * span)
+			var gx := x0 + (i + 0.5) / S * span
+			var gz := z0 + (j + 0.5) / S * span
+			var g: float = float(height_fn.call(gx, gz)) if height_fn.is_valid() else KData.height_at(ground_node, gx, gz)
 			_img.set_pixel(i, j, Color(clampf((g - _lo) / _range, 0.0, 1.0), 0.0, 0.0))
 	_tex.update(_img)
 	(material_override as ShaderMaterial).set_shader_parameter("clear_win", Vector4(x0, z0, 1.0 / span, 0.0))

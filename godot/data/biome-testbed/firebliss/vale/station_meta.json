@@ -1,0 +1,55 @@
+{
+  "biome": "firebliss",
+  "station": "vale",
+  "page": "biomes/firebliss/dist/firebliss.html",
+  "box": [
+    -1408,
+    -1568,
+    -928,
+    -1088
+  ],
+  "hero_view": {
+    "name": "The hunting camp",
+    "pos": [
+      -1178.8,
+      2316.99,
+      -1311.6
+    ],
+    "target": [
+      -1150,
+      2307.06,
+      -1350
+    ],
+    "agl": 11,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The hunting camp",
+      "pos": [
+        -1178.8,
+        2316.99,
+        -1311.6
+      ],
+      "target": [
+        -1150,
+        2307.06,
+        -1350
+      ],
+      "agl": 11,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 24,
+    "instances": 4332,
+    "buckets": 4,
+    "triangles": 28714,
+    "materials": 40,
+    "textures": 36,
+    "records": 72,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

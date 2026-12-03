@@ -1,0 +1,29 @@
+{
+  "region": "xanadu-lake-shore",
+  "from": "settlements/xanadu/tools/bake_erewhon_ground.py",
+  "note": "Edit-7 Xanadu lake-shore caldera raster + Great Isle (845,1504) + volcanoes at 2 km samples",
+  "box_px": [
+    764,
+    1464,
+    896,
+    1560
+  ],
+  "step": 1,
+  "m_per_sample": 2000.0,
+  "size": [
+    133,
+    97
+  ],
+  "km": [
+    266,
+    194
+  ],
+  "height": {
+    "lo": -2231.89,
+    "hi": 6170.47
+  },
+  "f32": {
+    "file": "height.f32",
+    "dtype": "float32le"
+  }
+}

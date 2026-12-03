@@ -106,8 +106,22 @@ T.places=[
  /* ESPER MOVED DOWN TO ITS RIVER (the owner, 2026-11-29: "we can move esper by its river"; scale model edit 41). It
     stood at px 1042,1083, 895 m, 231 m above the Bruk cedra; now 1037,1085, 763 m, 15 m above the bed and 2 km from it
     (openworld/catch-bowl/PLAN-BLUEPRINTS.md section 8). Its census and make are unchanged; its road to Eidolon shortens */
- {id:'sq11desertw7',name:'Esper, the Bowl\'s farming village on the Bruk cedra',faction:'iziz',px:1037,py:1085,people:220,kind:'village',
-  well:[90000,20],fodder:4000,make:{dates:80000,hides:9000,timber:20000}}];
+ /* ESPER IS A WALLED TOWN AND THE NORTH ROAD'S CARAVAN STOP (the owner, 2026-11-29: "we'll redesign it as a 500-1000
+    person town and caravan stop that has been suffering from nomad bandit raids recently"; settlements/esper/PLAN.md
+    sections 1 and 9). 220 -> 800: the 735 laid in its houses and the refugees' tents (godot/data/esper/esper-laid.json)
+    with the caravans' transients and Iziz's 20 lancers. Kind `town` for the diet. Its make keeps dates, hides and timber
+    and adds the grain its laid plots grow (about the town's own bread: 800 x 190 kg); a serai's wells and fodder yards
+    for the trains that halt; repairs (the farriers and saddlers a caravan stop keeps). Its raiders are T.raiders. */
+ {id:'sq11desertw7',name:'Esper, the walled town and caravan stop on the Bruk cedra',faction:'iziz',px:1037,py:1085,people:800,kind:'town',
+  well:[90000,20],fodder:4000,make:{dates:80000,hides:9000,timber:20000,grain:150000},serai:[60000,8000],repairs:true}];
+/* THE BANI QAHT, Esper's raiders (settlements/esper/PLAN.md sections 1 and 6): a broken Dasri band taken in by BF-05
+   the Salt-Thirsters as a sub-camp (core/simulation 77-sim-6-outlaws.js: the template's wants, toll and maul shares are
+   read from there, not copied). Their camp is in the broken hills 12 km north-east of the town, out of sight of the
+   north road. The raid calendar is a hash of (seed, day) against `pDay`, never closer than `cooldownDays`; a raid comes
+   at dawn or dusk, on the outer gardens or a train on the north track. The Godot town (godot/esper/es_sim_layer.gd)
+   runs it; the valley does not yet (its V.outlaws would make the band a region faction: a later step). */
+T.raiders=[{id:'BF-05.qaht',template:'BF-05',name:'the Bani Qaht',of:'sq11desertw7',camp:{x:7800,z:-9200},
+ people:48,riders:36,seed:20261130,pDay:0.16,cooldownDays:4,targets:{fields:0.6,train:0.4},bounty:12}];
 /* the two census rows that were open, with the owner's ruling of 2026-11-24, so a test can see that they were settled
    and how (and so nobody re-opens them from Gemini's file) */
 T.ruled=[{ref:'(a)',id:'skz25tuq0w',was:10000,now:10000,ring:6000,
@@ -116,7 +130,12 @@ T.ruled=[{ref:'(a)',id:'skz25tuq0w',was:10000,now:10000,ring:6000,
   owner:'"mantis should be a lot bigger than 300, maybe 15000 + hinterlands"'}];
 T.factions=[{id:'jabal',name:'The Jabal Sheikhdom (the Dasri\'s Bowl capital)'},
  {id:'train',name:'The Train of Jabal (the Dasri\'s salt caravan company: Solta\'s pans and the Catch\'s)'},
- {id:'mantishouses',name:'The Izani merchant houses of Mantis (frankincense, resin and the lake\'s take)'},
+ {id:'mantishouses',name:'The Izani merchant houses of Mantis (frankincense, resin and the lake\'s take)',
+  /* the houses by name (a list on the faction: still one faction on the books). THE RESINMONGERS are a NEW Izani merchant
+     group (the owner, 2026-11-30: "Resinmonger Estates, major holding of the resinmonger new izani merchant group"); their
+     estate and its factor are settlements/mantis's (PLAN.md section 6: `mn.estates`, `lane.mn.estates`). The English name
+     is for records and the HUD; `izani` is tools/names/izani.py's from "resin mongers" */
+  houses:[{id:'resinmongers',name:'The Resinmongers',izani:'Rrezinmoñgarz',founded:'new',holds:['mn.estates'],seat:'slw9dufqfs'}]},
  {id:'iziz',name:'The Empire of Iziz (Arcbeam, Parabola and Esper)'}];
 /* the Train sells salt to all comers and holds both works, which the Izani houses -- who once had Solta's salt --
    resent (the owner, 2026-11-16: "Solta too"); everyone else friendly */

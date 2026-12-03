@@ -254,6 +254,16 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
   bare (Roketstad: 14 tiles drawn of 219). The fix is `if(k<=0){if(n>=L.cap)break;continue;}` (pixel-identical where no
   tile is empty). Until it rides along, `core/groundcover/50-gcover-host.js` (`wrapTiles`) gives an empty tile one
   zero-size placeholder far off the map; delete `wrapTiles` and its call when the core line is fixed.
+- **`kits/crops`: rebuild the 32 builds the frankincense record reaches that were left** (2026-11-30, `settlements/mantis`). The
+  record is in the kit (`20-crop-records.js`, beside myrrh), the kit's own page is rebuilt and verified, and the four reached
+  builds whose pages matched their sources are rebuilt (`biomes/arcflow`, `compasshills`, `spiderlake`, `springhollows`: 21 pages,
+  each differing from its old page by that one record). The other 32 reached builds were **already behind their sources on
+  `claude/esper-godot`** for other reasons, so a rebuild there carried unrelated changes (and `settlements/azure-dream` then fails its
+  16 MB page cap at 20.4 MB); their pages were left as committed: `biomes/ancientsvalley` (terraces), `arachnoids`, `batteredisle`,
+  `doubledelta`, `drownlands`, `loom-chasms` (cradle), `matronscoast`, `nwouterwall`, `ricochetpeaks`, `siphon-pits` (terraces),
+  `swouterwall`, `thedome`, `veiledmountains`, `wouterwall`; `kits/cascade`; `settlements/arcodiga`, `azure-dream`, `basilisk`,
+  `battered-port`, `dilihan`, `eternian-canal`, `floating-city`, `gila`, `iguana`, `jimjam`, `komodo`, `longsong`, `mirabilis`,
+  `skink`, `torus`, `tuatara`, `xanadu-lake`. `python tools/reach.py kits/crops/src/20-crop-records.js --commands` lists the commands.
 
 - **Settlement interior grass, proper snow accumulation & out-of-polygon biome station relocations** (2026-11-29, owner-approved on `claude/integration-4`):
   - **Grass inside settlements where appropriate:** Ensure 3D grass (`BIO` grass / `KratorWorldGrass` / `biome_testbed_grass.gd`) populates lawns, parks, orchards, unpaved courtyards, and roadside verges inside settlements, strictly masked off paved streets, building footprints, indoor floors, and water channels.

@@ -18,7 +18,7 @@ Read [references/pitfalls-and-wiring.md](./references/pitfalls-and-wiring.md) be
 ## 1. Masterwork Catalog Furniture Bar (`kits/catalog/krator-master-furniture-<culture>.js`)
 - **No `F.box` Slab Soup**: Every common and court `FURN({...})` piece must match the Wave 1/3 sculpted silhouette bar:
   - **Turned & Curved Primitives**: Use `F.lathe` for spindle legs, vessels, alembics, fluted drums, and lotus pedestals; use `F.tube` for cabriole legs, curved dugout ribs, bentwood frames, and double-reflexed bows.
-  - **Architectural Joinery & Surface Art**: Include mortised stretchers, stepped moldings, *dougong*/*jali*/carved brackets, hardware bosses, and `128 px/m` `F.decal` panels for canonical in-world calligraphy (`lore/tongues-of-krator.html`), woven altar frontals, and instrument dials (`0` English text).
+  - **Architectural Joinery & In-World Script Policy**: Include mortised stretchers, stepped moldings, *dougong*/*jali*/carved brackets, hardware bosses, and `128 px/m` `F.decal` panels using canonical scripts from `lore/tongues-of-krator.html` (`0` English on everyday items; pre-Cataclysm English allowed *only* on salvaged Ancient chassis/radio/Procrastinator/Vault plates paired with local calibration labels).
   - **Strict `SPEC.md` Frame**: Origin `(0,0,0)` at footprint center on the anchor plane (`+Z` front, `-Z` back); `wall` pieces sit flush to `z = -d/2` with zero geometry behind; `ceiling` pieces reach `y = h`; `surface` pieces rest at `y = 0`.
   - **Cultural Material Laws**: Enforce culture-wide material taboos everywhere (e.g. **Kimr** = `0.00` metalness — bone, mammoth ivory, *Doedicurus* carapace, obsidian, hide only; **Lizardmen & Zeijani** = zero ferrous iron/steel, zero woven plant cloth on Lizardmen).
 
@@ -34,6 +34,11 @@ Never build bespoke duplicate sacks, barrels, or crates per settlement. Separate
 ## 3. Animated Multi-Node Hero Stations (`godot/data/<region>/*.glb`)
 - Measure the target room/courtyard envelope (`1.0 = 1.00 m`, ceiling vaults, doorway clearances, operator walk-up spot) *before* modeling (e.g., `rajas_eye_telescope.glb`, water trip-hammers, qanat windlasses, woodblock presses).
 - Author separate articulated child nodes driven by embedded `AnimationPlayer` clips (`idle_loop`, `work_cycle`, `interact_burst`) + operator anchor markers so `KratorHeroStationRig` binds live NPC crews and `[E]` player interactions (`trigger_interaction`).
+- **Zero Dynamic Self-Clipping**: Keep vertical platens (`Pivot_PlatenBlock` -> `platen_drop_y`) as decoupled siblings of bounded front-arc levers (`Pivot_CapstanBar` / `Pivot_PullBar` -> `press_bar_y`, never `360°` `spin_y` through side uprights!), match compound pivot tokens (`waterwheel`, `maindrum`, `windlasscrank`, `wheelshaft`) before generic substrings in `_classify_pivot_mode`, and set `layers = 3` on indoor settlement fixtures.
+
+## 3B. Rigged Fauna & Mounts (`godot/data/vehicles/*_fauna_rigged.glb`)
+- **Reuse `kits/fauna/models/*.json` First**: Always check `kits/fauna/models/*.json` and `kits/fauna/krator-fauna-*.js` for existing owner-authored Meshy/Tripo arthropod, flyer, bird, and beast meshes before sculpting procedural bodies (`0` paid Meshy calls without owner sign-off).
+- **Mandatory 3D Glossy Gaze Eyes**: Every vertebrate and arthropod must carry skull-proud, orthographically outward-projected 3D eye geometry (`add_gaze_eye`: cornea/dome + iris + pupil at `rough = 0.04`, never sunken inside skull tubes or facing `-Z`), plus fine high-frequency hide normal grain on megafauna.
 
 ## 4. Mandatory "Zero-Orphan" Runtime Wiring Checklist
 Never leave newly built props, furniture, vehicles, or stations sitting unreferenced on disk. Complete all applicable waves ([pitfalls-and-wiring.md §3](./references/pitfalls-and-wiring.md)):

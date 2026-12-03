@@ -2,6 +2,7 @@
  "build": "sedesert-mantis",
  "families": {
   "beard": {
+   "anchor": "center",
    "base": "top",
    "breakup": null,
    "card": true,
@@ -17,6 +18,7 @@
    "lib": "card.beard",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -35,6 +37,7 @@
    }
   },
   "broad": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -43,6 +46,7 @@
    "lib": "card.fig",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,
@@ -123,6 +127,7 @@
    }
   },
   "fern": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "cell": [
@@ -137,6 +142,7 @@
    "lib": "card.fern.green",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0.0,
    "scale": [
     1,

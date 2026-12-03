@@ -3,16 +3,16 @@
   "station": "barrens",
   "page": "biomes/riftrim/dist/riftrim-barrens.html",
   "box": [
-    3168,
+    2808,
     -88,
-    3648,
+    3288,
     392
   ],
   "hero_view": {
     "name": "The trough's edge",
     "pos": [
-      3196,
-      3090.2,
+      2836,
+      3406.4,
       0
     ],
     "target": [
@@ -27,8 +27,8 @@
     {
       "name": "The trough's edge",
       "pos": [
-        3196,
-        3090.2,
+        2836,
+        3406.4,
         0
       ],
       "target": [
@@ -41,15 +41,15 @@
     }
   ],
   "stats": {
-    "items": 0,
-    "instances": 0,
+    "items": 5,
+    "instances": 11,
     "buckets": 0,
     "triangles": 0,
     "materials": 15,
     "textures": 12,
-    "records": 0,
+    "records": 5,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-11-27"
+  "exported": "2026-12-02"
 }

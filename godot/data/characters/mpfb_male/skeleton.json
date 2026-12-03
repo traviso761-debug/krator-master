@@ -3438,6 +3438,990 @@
    "group": "work",
    "seconds": 2.4,
    "loop": true
+  },
+  {
+   "name": "camel_ride",
+   "label": "Ride camel astride (idle)",
+   "group": "move",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "camel_ride_walk",
+   "label": "Ride camel astride (marching)",
+   "group": "move",
+   "seconds": 1.6,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.705
+   ]
+  },
+  {
+   "name": "camel_mount",
+   "label": "Mount couched camel",
+   "group": "move",
+   "seconds": 2.2,
+   "loop": false
+  },
+  {
+   "name": "camel_dismount",
+   "label": "Dismount camel",
+   "group": "move",
+   "seconds": 2.1,
+   "loop": false
+  },
+  {
+   "name": "walk_lead_camel",
+   "label": "Lead camel by halter rope",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.51
+   ]
+  },
+  {
+   "name": "camel_load_lift",
+   "label": "Lift load onto couched camel",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "camel_lash",
+   "label": "Lash load onto pack camel",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "tent_pole_raise",
+   "label": "Raise or lower tent pole",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "tent_cloth_fold",
+   "label": "Fold and roll tent cloth",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "tent_peg_hammer",
+   "label": "Drive tent peg with mallet",
+   "group": "work",
+   "seconds": 2.1,
+   "loop": true
+  },
+  {
+   "name": "walk_herd_goad",
+   "label": "Herd flock with goad stick",
+   "group": "work",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.412
+   ]
+  },
+  {
+   "name": "rake_salt",
+   "label": "Rake salt pan",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "shovel_salt",
+   "label": "Shovel salt into basket",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "walk_head_basket",
+   "label": "Carry basket on head",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.412
+   ]
+  },
+  {
+   "name": "walk_shoulder_basket",
+   "label": "Carry basket on shoulder",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    1.461
+   ]
+  },
+  {
+   "name": "quarry_pick_face",
+   "label": "Swing pickaxe at quarry face",
+   "group": "work",
+   "seconds": 1.7,
+   "loop": true
+  },
+  {
+   "name": "quarry_wedge_maul",
+   "label": "Split stone with wedge and maul",
+   "group": "work",
+   "seconds": 1.9,
+   "loop": true
+  },
+  {
+   "name": "kiln_feed_brush",
+   "label": "Feed brushwood into kiln",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "kiln_rake_ash",
+   "label": "Rake ash under kiln",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "sit_crosslegged",
+   "label": "Sit cross-legged on rug (majlis)",
+   "group": "life",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "guari_duel_guard",
+   "label": "Guari duel guard (mace & buckler)",
+   "group": "melee",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "guari_mace_strike",
+   "label": "Guari mace-club diagonal smash",
+   "group": "melee",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "guari_shield_block",
+   "label": "Guari round-shield high block",
+   "group": "defend",
+   "seconds": 2.4,
+   "loop": false
+  },
+  {
+   "name": "guari_captive_kneel_bound",
+   "label": "Guari captive kneeling (wrists bound)",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "double_dark_ramp_procession",
+   "label": "Double Dark ramp procession",
+   "group": "move",
+   "seconds": 1.5,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.002,
+    1.109
+   ]
+  },
+  {
+   "name": "double_dark_present_offering",
+   "label": "Double Dark present offering & bow",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "double_dark_raise_goblet",
+   "label": "Double Dark raise goblet & drink",
+   "group": "social",
+   "seconds": 5.43,
+   "loop": true
+  },
+  {
+   "name": "khipu_relay_run",
+   "label": "Nutarana khipu relay run",
+   "group": "move",
+   "seconds": 0.67,
+   "loop": true,
+   "root_speed": [
+    0.0,
+    0.0,
+    4.956
+   ]
+  },
+  {
+   "name": "khipu_pouch_handover",
+   "label": "Nutarana khipu pouch handover",
+   "group": "social",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "khipu_tie_read",
+   "label": "Tie and read Qori khipu cords",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "weave_backstrap",
+   "label": "Weave on backstrap loom",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "walk_drop_spin",
+   "label": "Walk spinning pushka drop-spindle",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.003,
+    1.531
+   ]
+  },
+  {
+   "name": "gourd_pyrography",
+   "label": "Engrave gourd by pyrography",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "smelt_blowpipe",
+   "label": "Smelt silver with huayra blowpipe",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "plaster_paint_frieze",
+   "label": "Plaster and paint huaca frieze",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "foot_plough_dig",
+   "label": "Delve turf with chakitaqlla foot-plough",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "stomp_chuno",
+   "label": "Tread freeze-dried chuno roots",
+   "group": "work",
+   "seconds": 1.8,
+   "loop": true
+  },
+  {
+   "name": "walk_tumpline",
+   "label": "Carry heavy load by forehead tumpline",
+   "group": "move",
+   "seconds": 1.29,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.002,
+    1.32
+   ]
+  },
+  {
+   "name": "lead_llama_string",
+   "label": "Lead highland llama string",
+   "group": "move",
+   "seconds": 1.03,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    -0.003,
+    1.584
+   ]
+  },
+  {
+   "name": "forge_pump_bellows",
+   "label": "Pump burdinola forge bellows",
+   "group": "work",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "forge_quench_tongs",
+   "label": "Quench glowing iron bar with tongs",
+   "group": "work",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "seer_lituus_sky",
+   "label": "Siarak seer mark sky houses with lituus",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "sport_stone_lift",
+   "label": "Harrijasotzaile stone-lifting contest",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "txalaparta_play",
+   "label": "Play txalaparta planks with two batons",
+   "group": "social",
+   "seconds": 1.6,
+   "loop": true
+  },
+  {
+   "name": "pelota_wall_strike",
+   "label": "Strike pelota handball against gable wall",
+   "group": "social",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "banquet_recline_toast",
+   "label": "Recline on kline couch and toast",
+   "group": "social",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "sheep_shear",
+   "label": "Shear pinned fleece with spring shears",
+   "group": "work",
+   "seconds": 2.6,
+   "loop": true
+  },
+  {
+   "name": "tap_frankincense_bark",
+   "label": "Score frankincense bark & scrape tears",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "climb_date_palm_harvest",
+   "label": "Climb date palm in kamand belt & cut bunch",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "well_draw_water",
+   "label": "Haul well-rope hand-over-hand & pour",
+   "group": "work",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "cham_precession",
+   "label": "Cham Act I: Stately precession",
+   "group": "social",
+   "seconds": 6.8,
+   "loop": true
+  },
+  {
+   "name": "cham_shatter_leap",
+   "label": "Cham Act II: Wrathful shatter leap",
+   "group": "social",
+   "seconds": 6.4,
+   "loop": true
+  },
+  {
+   "name": "cham_eruption_whirl",
+   "label": "Cham Act III: Eruption 360 whirl",
+   "group": "social",
+   "seconds": 6.4,
+   "loop": true
+  },
+  {
+   "name": "cham_seal_binding",
+   "label": "Cham Act IV: Four-direction seal binding",
+   "group": "social",
+   "seconds": 7.2,
+   "loop": true
+  },
+  {
+   "name": "cham_vow_bow",
+   "label": "Cham Act V: Overhead anjali vow & bow",
+   "group": "social",
+   "seconds": 7.0,
+   "loop": true
+  },
+  {
+   "name": "xp_frozen_strain",
+   "label": "Extraplanar stasis tremor",
+   "group": "idle",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "xp_unfreeze_shatter",
+   "label": "Extraplanar unfreeze shatter",
+   "group": "unarmed",
+   "seconds": 2.4,
+   "loop": false
+  },
+  {
+   "name": "xp_rift_cast",
+   "label": "Extraplanar spatial rift cast",
+   "group": "ranged",
+   "seconds": 2.6,
+   "loop": false
+  },
+  {
+   "name": "xp_melee_rend",
+   "label": "Extraplanar double-claw rend",
+   "group": "unarmed",
+   "seconds": 1.8,
+   "loop": false
+  },
+  {
+   "name": "xp_stagger",
+   "label": "Extraplanar phase-recoil stagger",
+   "group": "hurt",
+   "seconds": 1.6,
+   "loop": false
+  },
+  {
+   "name": "monk_debate_clap",
+   "label": "Monk tsennyi debate stomp-clap",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "monk_debate_listen_seated",
+   "label": "Seated monk debate logic count & nod",
+   "group": "social",
+   "seconds": 4.6,
+   "loop": true
+  },
+  {
+   "name": "monk_chant_seated",
+   "label": "Cross-legged Assembly Hall chanting",
+   "group": "social",
+   "seconds": 5.6,
+   "loop": true
+  },
+  {
+   "name": "monk_kora_walk_wheel",
+   "label": "Pilgrim kora walk spinning mani wheel",
+   "group": "move",
+   "seconds": 5.0,
+   "loop": true,
+   "root_speed": [
+    -0.0,
+    0.0,
+    1.37
+   ]
+  },
+  {
+   "name": "warden_staff_kata",
+   "label": "Order warden 4-direction staff kata",
+   "group": "melee",
+   "seconds": 5.6,
+   "loop": true
+  },
+  {
+   "name": "warden_spar_pair",
+   "label": "Order warden sparring exchange loop",
+   "group": "unarmed",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "ops_radio_tune",
+   "label": "Tune wireless dial & tap Morse key",
+   "group": "work",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "ops_cipher_write",
+   "label": "Turn cipher wheel, brush slip & stamp seal",
+   "group": "work",
+   "seconds": 5.2,
+   "loop": true
+  },
+  {
+   "name": "ops_map_point",
+   "label": "Sweep world map table & place theater pins",
+   "group": "work",
+   "seconds": 5.8,
+   "loop": true
+  },
+  {
+   "name": "artisan_clockwork_tinker",
+   "label": "Precision chrono-clockwork tinker & loupe check",
+   "group": "work",
+   "seconds": 5.0,
+   "loop": true
+  },
+  {
+   "name": "pilgrim_prostrate",
+   "label": "Devotional kneeling prostration & rise",
+   "group": "social",
+   "seconds": 6.2,
+   "loop": true
+  },
+  {
+   "name": "pilgrim_applaud_watch",
+   "label": "Spectator reverent clap, khata lift & awe look",
+   "group": "social",
+   "seconds": 5.4,
+   "loop": true
+  },
+  {
+   "name": "caravan_unload_crate",
+   "label": "Lift tribute sutra chest, pivot 60 deg & set down",
+   "group": "work",
+   "seconds": 4.8,
+   "loop": true
+  },
+  {
+   "name": "envoy_bow_scroll",
+   "label": "Envoy present rolled charter scroll with court bow",
+   "group": "social",
+   "seconds": 5.2,
+   "loop": true
+  },
+  {
+   "name": "voth_solstice_heart_offering",
+   "label": "Voth Solstice zenith heart & knife offering",
+   "group": "social",
+   "seconds": 4.6,
+   "loop": true
+  },
+  {
+   "name": "voth_ordinator_inquisition_stance",
+   "label": "Voth Ordinator Inquisitor watch stance",
+   "group": "melee",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "voth_tufek_kneel_aim_fire",
+   "label": "Voth Janissary kneel, aim & fire solar tufek",
+   "group": "ranged",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "voth_macahuitl_twohand_cleave",
+   "label": "Cuauhocelotl two-handed macahuitl cleave",
+   "group": "melee",
+   "seconds": 1.63,
+   "loop": false
+  },
+  {
+   "name": "shim_cut_bundle_blitrit_reeds",
+   "label": "Lake of Shim cut & bundle Blitrit reeds",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "shim_stir_blitrit_dye_vat",
+   "label": "Stir steaming Blitrit purple dye vat",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "voth_silt_strider_handler_pole",
+   "label": "Silt-Strider guild handler steering pole",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "bireme_chained_oar_stroke",
+   "label": "Almua chitin-bireme chained oar stroke",
+   "group": "work",
+   "seconds": 2.4,
+   "loop": true
+  },
+  {
+   "name": "cauldron_pitfighter_taunt_roar",
+   "label": "Drum Cauldron pitfighter chest-beat & roar",
+   "group": "melee",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "retiarius_cast_net_sweep",
+   "label": "Arena retiarius weighted net-cast sweep",
+   "group": "melee",
+   "seconds": 1.9,
+   "loop": false
+  },
+  {
+   "name": "slave_chaingang_trudge_haul",
+   "label": "Captive chain-gang bowed trudge & haul",
+   "group": "move",
+   "seconds": 1.6,
+   "loop": true,
+   "root_speed": [
+    -0.001,
+    0.0,
+    0.929
+   ]
+  },
+  {
+   "name": "drum_sky_gate_hoist_pull",
+   "label": "Drum Sky-Gate overhead chain-hoist pull",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "voth_sip_cacao_xocolatl",
+   "label": "Sip spiced Vothic cacao xocolatl gourd",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "voth_eat_tamale_flatbread",
+   "label": "Eat Vothic maize tamale / alecap skewer",
+   "group": "life",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "eternian_closed_eye_reverence_bow",
+   "label": "Eternian closed-eye court reverence bow",
+   "group": "social",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "eternian_proxy_behind_screen_edict",
+   "label": "Withdrawn Proxy screen edict decree",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "eternian_calling_visor_commune",
+   "label": "Eternian Calling-Visor neural commune",
+   "group": "social",
+   "seconds": 4.0,
+   "loop": true
+  },
+  {
+   "name": "eternian_brush_register_scroll",
+   "label": "Censorate clerk brush 72-sign register scroll",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "eternian_load_pneumatic_capsule",
+   "label": "Load dispatch capsule into pneumatic tube",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "eternian_tea_ceremony_sip",
+   "label": "Eternian celadon tea & champagne ceremony sip",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "lux_turn_celadon_wheel",
+   "label": "Lux kiln-master kick & throw celadon wheel",
+   "group": "work",
+   "seconds": 3.0,
+   "loop": true
+  },
+  {
+   "name": "farside_gaff_lung_octopus",
+   "label": "Farside strand-hunter gaff lung-octopus",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "hayrant_inau_shaving_prayer",
+   "label": "Hayrant Utari shave willow inau & kamuy prayer",
+   "group": "social",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "hayrant_repeating_crossbow_burst",
+   "label": "Hayrant warden repeating-crossbow 3-bolt burst",
+   "group": "ranged",
+   "seconds": 2.5,
+   "loop": false
+  },
+  {
+   "name": "battered_chisel_door_lintel",
+   "label": "Battered Isle carve open-eye doorway lintel",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "battered_pull_tsunami_hoist_lever",
+   "label": "Battered Isle haul cliff tsunami boat-hoist lever",
+   "group": "work",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "valley_ghoul_shambling_lunge",
+   "label": "Valley mutant ghoul shambling claw lunge",
+   "group": "melee",
+   "seconds": 1.83,
+   "loop": false
+  },
+  {
+   "name": "cyberlich_float_manifold_cast",
+   "label": "Cyber-Lich levitating 4D manifold cast",
+   "group": "melee",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "yusar_surgical_arm_calibration",
+   "label": "Yusar Carcosa prosthetic surgical arm calibration",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "farport_visitor_click_salute",
+   "label": "Farport pelagic trader click-salute",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "cflit_rib_fold_equalize",
+   "label": "Fleet-Born barrel-chest compression & valved-nostril dive prep",
+   "group": "life",
+   "seconds": 4.2,
+   "loop": true
+  },
+  {
+   "name": "cflit_moonpool_jackknife_dive",
+   "label": "Fleet-Born moon-pool streamlined jackknife dive entry",
+   "group": "life",
+   "seconds": 2.6,
+   "loop": false
+  },
+  {
+   "name": "cflit_trench_breaststroke_glide",
+   "label": "Fleet-Born 25-min deep-trench streamlined breaststroke glide",
+   "group": "life",
+   "seconds": 4.6,
+   "loop": true
+  },
+  {
+   "name": "cflit_vent_coral_pry",
+   "label": "Fleet-Born vent-wall frost-coral prying with lantern",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "cflit_hydrophone_listen_kneel",
+   "label": "Fleet-Born kneeling 260 Hz tsunami-watch hydrophone listen",
+   "group": "work",
+   "seconds": 4.4,
+   "loop": true
+  },
+  {
+   "name": "cflit_lithophone_duet_strike",
+   "label": "Fleet-Born two-hand 7-bar nephrite syzygy lithophone strike",
+   "group": "social",
+   "seconds": 3.2,
+   "loop": true
+  },
+  {
+   "name": "cflit_semaphore_wave",
+   "label": "Fleet-Born twin-arm storm-semaphore deck signaling",
+   "group": "work",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "cflit_paktong_bellows_pump",
+   "label": "Fleet-Born Smelt-Reach rocker-bellows & crucible tend",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "cflit_harpoon_toggle_cast",
+   "label": "Fleet-Born paktong toggle-harpoon cast & line-pay",
+   "group": "ranged",
+   "seconds": 2.1,
+   "loop": false
+  },
+  {
+   "name": "cflit_trident_thrust_sweep",
+   "label": "Fleet-Born 2H trench trident thrust & low hook",
+   "group": "melee",
+   "seconds": 2.0,
+   "loop": false
+  },
+  {
+   "name": "cflit_deck_roll_parry",
+   "label": "Fleet-Born sea-legs rayhide buckler parry & cutlass riposte",
+   "group": "melee",
+   "seconds": 1.9,
+   "loop": false
+  },
+  {
+   "name": "cflit_unshackled_chain_hook_pull",
+   "label": "Unshackled severed-chain boarding gaff hook & yank",
+   "group": "melee",
+   "seconds": 2.0,
+   "loop": false
+  },
+  {
+   "name": "sk_byssus_spindle_twist",
+   "label": "Shore-Kin golden sea-byssus drop-spindle & carding loop",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "sk_kauri_peavey_heave",
+   "label": "Shore-Kin 2H Kauri-Chute cant-hook lever heave",
+   "group": "work",
+   "seconds": 2.8,
+   "loop": true
+  },
+  {
+   "name": "zeijani_skylight_mirror_signal",
+   "label": "Zeijani bronze skylight heliostat signal sweep",
+   "group": "work",
+   "seconds": 3.6,
+   "loop": true
+  },
+  {
+   "name": "zeijani_canary_dead_air_check",
+   "label": "Zeijani wicker canary-cage CO2 dead-air floor check",
+   "group": "life",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "zeijani_obsidian_atlatl_cast",
+   "label": "Zeijani lava-tube obsidian dart / atlatl cast",
+   "group": "combat",
+   "seconds": 2.4,
+   "loop": false
+  },
+  {
+   "name": "andaru_gag_cake_fume_lob",
+   "label": "Andarū brimstone-iron fumarole gag-cake hurl",
+   "group": "combat",
+   "seconds": 2.6,
+   "loop": false
+  },
+  {
+   "name": "andaru_beetle_lance_couch",
+   "label": "Andarū staghorn-beetle outrider couched chitin-lance thrust",
+   "group": "combat",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "islander_tebutebu_shark_sweep",
+   "label": "Islander Tebutebu shark-tooth greatsword figure-eight sweep",
+   "group": "combat",
+   "seconds": 2.5,
+   "loop": false
+  },
+  {
+   "name": "islander_karakoa_war_paddle_stroke",
+   "label": "Islander Karakoa & Korakora rhythmic war-paddle stroke",
+   "group": "work",
+   "seconds": 2.2,
+   "loop": true
+  },
+  {
+   "name": "islander_kava_cup_clap_toast",
+   "label": "Islander ceremonial cobo clap & coconut kava cup toast",
+   "group": "social",
+   "seconds": 3.8,
+   "loop": true
+  },
+  {
+   "name": "islander_conch_pu_blast",
+   "label": "Islander Triton conch war-trumpet (pu) call",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": false
+  },
+  {
+   "name": "hookfleet_salvage_torch_cut",
+   "label": "Hookfleet oxy-arc hull-plate cutting torch pass",
+   "group": "work",
+   "seconds": 3.4,
+   "loop": true
+  },
+  {
+   "name": "hookfleet_truce_seal_decree",
+   "label": "Port Mira 50-km Truce brass charter-seal proclamation",
+   "group": "social",
+   "seconds": 3.6,
+   "loop": false
+  },
+  {
+   "name": "pirate_lantaka_swivel_brace_fire",
+   "label": "Ring Sea Corsair bronze dragon-lantaka brace & fire",
+   "group": "combat",
+   "seconds": 2.7,
+   "loop": false
+  },
+  {
+   "name": "pirate_grapnel_pike_board_pull",
+   "label": "Ring Sea Corsair three-fluke grapnel boarding-pike cast & haul",
+   "group": "combat",
+   "seconds": 2.8,
+   "loop": false
+  },
+  {
+   "name": "pirate_grog_jug_raucous_toast",
+   "label": "Noah's Regret stoneware ranjrum/grog jug raucous toast",
+   "group": "social",
+   "seconds": 3.4,
+   "loop": true
   }
  ],
  "hands": {

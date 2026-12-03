@@ -30,9 +30,8 @@ function vfHitch(x,z,L,ry,c){const n=Math.max(2,Math.round(L/2.2));for(let i=0;i
  for(let i=0;i<n;i++){const p=loc(x,z,-L/2+L*(i+.5)/n,.1,ry);vBq('vHoop',p[0],.85,p[1],.12,.12,1,qEuler(0,ry,0),vC(0x2e2a26));}}
 // a stone water trough of length L along local x, water as dark glass inset
 function vfStoneTrough(x,z,L,ry,c){vB('vStone',x,0,z,L,.7,.85,ry,c);vB('vWinGlass',x,.56,z,L-.3,.1,.55,ry);}
-// a drill formation: rows x cols of figures in Iziz orange, each with a spear
-function vfFormation(x,z,rows,cols,ry){const org=vC(0xe07a2a),skin=vC(0xc9a17e),sp=vC(0x5a4632);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p=loc(x,z,(c-(cols-1)/2)*1.2,(r-(rows-1)/2)*1.3,ry);
- kput('figB',[p[0],0,p[1]],qEuler(0,ry,0),1,org);kput('figH',[p[0],0,p[1]],null,1,skin);const s=loc(p[0],p[1],.32,0,ry);vPst('vPost',s[0],0,s[1],.025,2.3,sp);kput('vConeI',[s[0],2.3,s[1]],null,[.04,.22,.04],null);}}
+// drill formation disabled (#32): no baked figB/figH placeholder figures or floating held spears
+function vfFormation(x,z,rows,cols,ry){}
 // a flagpole with the Iziz banner flying from it (a cloth plane on the +x side of the pole)
 function vfFlagpole(x,z,h,c){const iron=vC(0x2e2a26);vB('vStone',x,0,z,1.2,.5,1.2,0,vC(vPick(VPAL.stoneDark)));vPst('vPipe',x,.5,z,.1,h,iron);vBall('vFinial',x,.5+h+.1,z,.2);
  const fy=.5+h-1.1;vPl('vCloth',x+1.5,fy,z,2.8,1.7,0,c||vC(0xe07a2a));vPl('vCloth',x+1.5,fy,z+.02,2.8,.3,0,vC(0x2f8f8a));vPl('vCloth',x+1.5,fy,z-.02,2.8,.3,0,vC(0x2f8f8a));
@@ -253,8 +252,7 @@ function buildVernMusteringGround(G,o){reseed(8061+(o.v|0));const st=vC(vPick(VP
  for(let k=0;k<5;k++){const x=-15+k*2.4;vPst('vPostB',x,0,4,.16,2.0,vC(0x6a5a48));vB('vWood',x,1.5,4,.9,.12,.12,0,vC(0x6a5a48));}
  for(let k=0;k<3;k++){const x=11+k*3;vPst('vStave',x,0,-7,.7,1.4,vC(0xc8a870));vBq('vHoop',x,.9,-7+.72,.4,.4,1,null,vC(0xc9442a));}
  for(const s of[-1,1]){vnWaterButt(s*(GAP/2+2.4),0,ZD/2-2.6,.5,1.1);vnCrate(s*(GAP/2+3.6),0,ZD/2-2.4,.9,.3,wood);}
- vfFormation(0,2,4,6,0);
- for(const x of[-1.5,1.2]){kput('figB',[x,1.5,-12.6],null,1,vC(0x7a3d8a));kput('figH',[x,1.5,-12.6],null,1,vC(0xc9a17e));}}
+ vfFormation(0,2,4,6,0);}
 
 // ---------------------------------------------------------------- the rest stop on the cliff trail. v0: cut into the rock (the back of the plot, -z, is the cliff); v1: built out on the cliff edge (+z is the drop)
 function buildVernRestStop(G,o){reseed(8071+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),org=vC(vPick(VPAL.awning)),rock=vC(0xa8583a),rockD=vC(0x8a4630),rockL=vC(0xc07a50),fl=vC(0x9a6a4a);

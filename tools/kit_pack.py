@@ -277,7 +277,7 @@ def _seal_core_engine(spec):
 
     fs = {}
     extra_core = ('space', 'tags') if (spec.get('needs_pueblo') or spec.get('needs_water') or spec.get('needs_door_tags')) else ()
-    base_dirs = ('shader', 'rand', 'materials/record', 'door') + extra_core + (('sockets',) if fork else ())
+    base_dirs = ('shader', 'rand', 'materials/record', 'door') + extra_core + (('walk', 'sockets') if fork else ())
     for d in base_dirs:
         cd = os.path.join(ROOT, 'core', *d.split('/'))
         if os.path.isdir(cd):
@@ -363,6 +363,8 @@ def _seal_core_engine(spec):
         ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
         extra_head += '/* ---- kits/interiors ---- */' + NL + ix_bundle.bundle(spec['interiors']) + NL + 'var KratorInteriors = _KP_WIN.KratorInteriors || KratorInteriors;' + NL
         sources.append('kits/interiors/kit_bundle.py')
+    if fork:
+        extra_head += 'var KWALK = _KP_WIN.KWALK;' + NL
     if kit_id == 'tents':
         fb_mod = _load_mod('_tn_furn_bundle', os.path.join(ROOT, 'kits', 'catalog', 'furniture_bundle.py'))
         ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
@@ -386,6 +388,7 @@ def _seal_core_engine(spec):
         'var SVF = { WEALTH: {}, missing: {}, placed: [] };' + NL +
         'function svfNewBatch() {} function FURNISH() { return null; } function FURNISH_HANG() { return null; }' + NL +
         'function svfH(key, v, dflt) { return dflt; }' + NL +
+        'function zjItem(key) { var S = (typeof KratorInteriors !== "undefined" && KratorInteriors && KratorInteriors.sets && KratorInteriors.sets.byName && KratorInteriors.sets.byName.zeijani) || null; var it = S && S.byKey && S.byKey[key]; return it && !it.skip ? it : null; }' + NL +
         'var KratorFurniture = { FURN_BY_KEY: {}, has: function () { return false; }, entryDims: function () { return { w: 1, d: 1, h: 1 }; }, setDetail: function () {} };' + NL
     )
     head = (
@@ -458,6 +461,9 @@ def _seal_core_engine(spec):
         '  if (typeof saReset === "function") saReset();' + NL +
         '  if (typeof IE_MILLS !== "undefined") IE_MILLS.length = 0;' + NL +
         '  if (typeof svOpenReset === "function") svOpenReset();' + NL +
+        '  if (typeof KWALK !== "undefined" && KWALK && KWALK.clear) KWALK.clear();' + NL +
+        '  if (typeof cvNew === "function") { if (typeof CV_OPTS !== "undefined") CV_OPTS.skipMass = true; cvNew(); }' + NL +
+        '  if (typeof CULT !== "undefined" && CULT && CULT.packs && CULT.packs.zeijani) CULT.cur = CULT.packs.zeijani;' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  if (typeof SV_OPEN !== "undefined" && SV_OPEN && SV_OPEN.leaves) SV_OPEN.leaves.length = 0;' + NL +
         '  var furnishTent = (typeof _TN_DRESS_PROTOS !== "undefined") && !/^tn-camp-/.test(bkey);' + NL +
@@ -1311,6 +1317,10 @@ def _seal_catalog(spec):
         bfiles = [p for p in bfiles if os.path.isfile(p)]
     elif kit_id == 'voth-scrap':
         bfiles = [os.path.join(ROOT, 'kits', 'sw-arcology', 'voth-scrap.js')]
+    elif kit_id == 'korona':
+        kor_src = os.path.join(ROOT, 'kits', 'korona', 'src')
+        bfiles = [os.path.join(kor_src, f) for f in sorted(os.listdir(kor_src))
+                  if f[0].isdigit() and f.endswith('.js') and not f.startswith(('8', '9'))]
     else:
         br_src = os.path.join(ROOT, 'kits', 'beast-riders', 'src')
         bfiles = [os.path.join(br_src, f) for f in sorted(os.listdir(br_src))
@@ -1534,6 +1544,8 @@ KITS = [
      'pack': 'voth', 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'beast-riders', 'name': 'Beast Riders (Mounts, Rock-Cut & Camps)', 'culture': 'beast-rider', 'lineage': 'catalog',
      'pack': 'beast-riders', 'trades_dir': 'kits/beast-riders', 'defaultDoorH': 3.4, 'access': 'mount'},
+    {'id': 'korona', 'name': 'Korona Tepui, Hoar-Table, Toad-Men & Silkhead', 'culture': 'korona', 'lineage': 'catalog',
+     'pack': 'korona', 'trades_dir': 'kits/korona', 'defaultDoorH': 2.5, 'access': 'ground'},
 ]
 sys.modules.setdefault('kit_pack', sys.modules[__name__])
 import skipped_kits_sealers as _sks  # noqa: E402
@@ -3437,7 +3449,8 @@ async function run() {
 
     const matCache = new Map();
     const order = (kitMeta ? kitMeta.order : Object.keys(api.dims() || {}));
-    const keys = cfg.maxPieces > 0 ? order.slice(0, cfg.maxPieces) : order;
+    const keys0 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
+    const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
     let builtProtos = 0, totalTris = 0;
@@ -3612,14 +3625,14 @@ def validate_glb_bytes(data):
     return json.loads(jtxt)
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -3654,6 +3667,7 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1):
                 'preload': preload,
                 'manifestPath': MANIFEST_OUT,
                 'maxPieces': int(max_pieces or 0),
+                'onlyKeys': list(only_keys or []),
                 'variants': int(variants or 1),
                 'items': items,
             }, fh)
@@ -3692,6 +3706,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='KIT', help='Phase 4: export per-kit Godot prototype .glb + .glb.json')
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
+    ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -3752,7 +3767,8 @@ def main(argv=None):
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (

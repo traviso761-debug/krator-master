@@ -295,7 +295,10 @@ static func build(path: String) -> Node3D:
 		report["hazards"] = hz.get_meta("report")
 		if int(report["hazards"]["unresolved"]) > 0:
 			report["gaps"]["hazard records"] = "%d hazards name no registry record" % report["hazards"]["unresolved"]
-		report["gaps"]["hazard state"] = "the hazards are Area3Ds with their records (core/hazard/GODOT.md); KHazard (state, dose, the walker's status) and the overlay are not ported yet"
+		# KHazard is ported (krator/hazard/): a host makes them live with KHazardSet.from_import(hz) and steps each walker's
+		# KHazardExposure; what is not: the stateFns (KTRAPS.state, KFIRE.run, Korona's pit, the tunnels'), ambient fields,
+		# navigation regions, taboo areas
+		report["gaps"]["hazard state"] = "KHazardSet.from_import makes these live; stateFns, ambient, navigation and taboos are not ported yet"
 	if d.get("stage") is Dictionary:
 		root.set_meta("stage", d["stage"])
 	# where smoke rises and where a wall stains (core/export's marks section), in the page's frame: krator/kair.gd's emitters
@@ -948,6 +951,8 @@ static func hazards(hz: Dictionary, by_id: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Hazards"
 	root.set_meta("kinds", hz.get("kinds", {}))
+	if hz.get("areas") is Array:
+		root.set_meta("areas", hz["areas"])       # the taboo areas (KHazardSet.from_import reads them)
 	root.set_meta("layers", hz.get("layers", {}))
 	var rep := {"records": 0, "shapes": {}, "unresolved": 0, "bad": []}
 	for h in hz.get("records", []):

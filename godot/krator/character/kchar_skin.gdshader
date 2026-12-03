@@ -43,8 +43,29 @@ vec2 kc_skin_detail(vec2 d_uv, float layer, float dist) {
 	return d * (1.0 - smoothstep(2.5, 5.0, dist));
 }
 
+// the jaw (KCharFigure.talking): the lower face swung about a hinge by the ear. The heads carry no jaw joint's weights, so
+// it is done here, per figure (instance uniforms), on the skinned vertex: jaw_hinge.xyz the hinge in the mesh's space and
+// .w the opening in radians (0: nothing is done), jaw_up and jaw_fwd the head's up and forward there
+instance uniform vec4 jaw_hinge = vec4(0.0);
+instance uniform vec3 jaw_up = vec3(0.0, 1.0, 0.0);
+instance uniform vec3 jaw_fwd = vec3(0.0, 0.0, 1.0);
+
 void vertex() {
 	hidden = texelFetch(hide_tex, ivec2(int(CUSTOM0.x + 0.5), 0), 0).r;
+	if (jaw_hinge.w > 0.0005) {
+		vec3 p = VERTEX - jaw_hinge.xyz;
+		float y = dot(p, jaw_up);
+		float z = dot(p, jaw_fwd);
+		// from the lower lip down to the chin, forward of the ear; the throat and everything below stay
+		float w = smoothstep(-0.016, -0.030, y) * smoothstep(0.02, 0.06, z) * smoothstep(-0.165, -0.125, y) * step(dot(p, p), 0.05);
+		if (w > 0.0) {
+			vec3 ax = cross(jaw_up, jaw_fwd);
+			float a = jaw_hinge.w * w;
+			float c = cos(a);
+			float sn = sin(a);
+			VERTEX = jaw_hinge.xyz + ax * dot(p, ax) + jaw_up * (y * c - z * sn) + jaw_fwd * (y * sn + z * c);
+		}
+	}
 }
 
 void fragment() {

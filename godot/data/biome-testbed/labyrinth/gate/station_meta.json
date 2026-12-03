@@ -1,0 +1,56 @@
+{
+  "biome": "labyrinth",
+  "station": "gate",
+  "page": "biomes/labyrinth/dist/labyrinth.html",
+  "box": [
+    -1752,
+    -56,
+    -1272,
+    424
+  ],
+  "hero_view": {
+    "name": "The Gowd Warra",
+    "pos": [
+      -1724,
+      1144.5,
+      253.45
+    ],
+    "target": [
+      -1056.86,
+      1134.8,
+      77.86
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Gowd Warra",
+      "pos": [
+        -1724,
+        1144.5,
+        253.45
+      ],
+      "target": [
+        -1056.86,
+        1134.8,
+        77.86
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 23,
+    "instances": 11563,
+    "buckets": 6,
+    "triangles": 40143,
+    "materials": 85,
+    "textures": 18,
+    "records": 80,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-12-02"
+}

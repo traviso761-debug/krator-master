@@ -24,7 +24,7 @@ FURN({
   key: 'pylon_common_banquette', name: 'Leather banquette', culture: 'pylon', tier: 'common', type: 'bench', setting: 'indoor',
   rooms: ['living', 'hall', 'tavern', 'antechamber'], anchor: 'wall', clearance: { front: 0.8 },
   materials: ['stone', 'hide', 'metal'],
-  w: 2.6, d: 0.75, h: 0.85, variants: 1,
+  w: 2.4, d: 0.75, h: 0.85, variants: 1,
   build: function (F) {
     const conc = F.col('concrete'), lea = F.col('orangeLeather'), gun = F.col('gunmetal');
     F.box(0, 0, -0.03, 2.34, 0.08, 0.68, 0, F.shade(conc, -0.12), 'stone');                /* recessed concrete toe-kick */
@@ -38,7 +38,7 @@ FURN({
     F.box(0, 0.30, -0.355, 2.4, 0.55, 0.04, 0, conc, 'stone');                            /* concrete wall spine */
     for (const s of [-1, 1]) {
       F.box(s * 1.15, 0.30, 0, 0.10, 0.28, 0.73, 0, conc, 'stone');                       /* plinth cheeks */
-      F.bolster(s * 1.03, 0.47, 0.04, 0.54, 0.065, 0, F.shade(lea, -0.05), 'leather');    /* leather arm bolsters */
+      F.bolster(s * 1.03, 0.47, 0.04, 0.54, 0.065, F.TAU / 4, F.shade(lea, -0.05), 'leather'); /* leather arm bolsters */
     }
   }
 });

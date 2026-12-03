@@ -1301,7 +1301,7 @@ def compile_godot_garment(
                 legged=legged,
                 allow_floating=allow_floating,
             )
-            shutil.move(str(tmp_root / "pieces" / body_id / f"{gid}.glb"), str(dst_glb))
+            dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
         finally:
             gcore.ROOT = orig_root
 
@@ -1931,6 +1931,7 @@ def write_culture_manifest(
     props_list: List[Dict[str, Any]],
     elapsed_sec: float,
     manifest_stem: Optional[str] = None,
+    tier_patches: Optional[List[Dict[str, Any]]] = None,
 ) -> Path:
     """Save isolated per-culture/module Godot-native v2 manifest to `godot/tools/godot_native_garments/out/<stem>_manifest.json`."""
     OUT_MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
@@ -1964,6 +1965,8 @@ def write_culture_manifest(
         "female_items": clean_f,
         "props": props_list,
     }
+    if tier_patches:
+        payload["tier_patches"] = tier_patches
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8", newline="\n")
     print(
         f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "

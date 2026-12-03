@@ -1,0 +1,397 @@
+{
+ "about": "Mesh2Motion's CC0 combat clips (github.com/Mesh2Motion/mesh2motion-app, LICENSE-CC0: donors/anims/m2m) on our bodies: unarmed strikes and kicks, sword, two-handed, dual wield, spear, staff, dagger, bow, shield, hits, dodges, deaths. Keys m2m_<clip>; nothing in the combat tables names them yet. python3 tools/make_mpfb.py clip-pack m2m-combat",
+ "clips": [
+  {
+   "key": "m2m_fighting_idle",
+   "glb": "m2m/human/fighting-idle.glb:Fighting Idle",
+   "label": "Fighting Idle",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_fighting_left_jab",
+   "glb": "m2m/human/fighting-left-jab.glb:Fighting Left Jab",
+   "label": "Fighting Left Jab",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_fighting_right_jab",
+   "glb": "m2m/human/fighting-right-jab.glb:Fighting Right Jab",
+   "label": "Fighting Right Jab",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_punch_cross",
+   "glb": "m2m/human/punch-cross.glb:Punch_Cross",
+   "label": "Punch Cross",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_punch_jab",
+   "glb": "m2m/human/punch-jab.glb:Punch_Jab",
+   "label": "Punch Jab",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_kick_front",
+   "glb": "m2m/human/kick-front.glb:Kick Front",
+   "label": "Kick Front",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_kick_side",
+   "glb": "m2m/human/kick-side.glb:Kick Side",
+   "label": "Kick Side",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_kick_roundhouse",
+   "glb": "m2m/human/kick-roundhouse.glb:Kick Roundhouse",
+   "label": "Kick Roundhouse",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_kick_spin",
+   "glb": "m2m/human/kick-spin.glb:Kick_Spin",
+   "label": "Kick Spin",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_kick_breach",
+   "glb": "m2m/human/kick-breach.glb:Kick_Breach",
+   "label": "Kick Breach",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_melee_hook",
+   "glb": "m2m/human/melee-hook.glb:Melee_Hook",
+   "label": "Melee Hook",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_melee_hook_rec",
+   "glb": "m2m/human/melee-hook-rec.glb:Melee_Hook_Rec",
+   "label": "Melee Hook Rec",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_defend",
+   "glb": "m2m/human/defend.glb:Defend",
+   "label": "Defend",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_weapon_block",
+   "glb": "m2m/human/weapon-block.glb:Weapon_Block",
+   "label": "Weapon Block",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_weapon_draw",
+   "glb": "m2m/human/weapon-draw.glb:Weapon_Draw",
+   "label": "Weapon Draw",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_attack",
+   "glb": "m2m/human/sword-attack.glb:Sword_Attack",
+   "label": "Sword Attack",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_block",
+   "glb": "m2m/human/sword-block.glb:Sword_Block",
+   "label": "Sword Block",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_sword_regular_a",
+   "glb": "m2m/human/sword-regular-a.glb:Sword_Regular_A",
+   "label": "Sword Regular A",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_regular_b",
+   "glb": "m2m/human/sword-regular-b.glb:Sword_Regular_B",
+   "label": "Sword Regular B",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_regular_c",
+   "glb": "m2m/human/sword-regular-c.glb:Sword_Regular_C",
+   "label": "Sword Regular C",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_regular_combo",
+   "glb": "m2m/human/sword-regular-combo.glb:Sword_Regular_Combo",
+   "label": "Sword Regular Combo",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_sword_attack_air_vertical",
+   "glb": "m2m/human/sword-attack-air-vertical.glb:Sword_Attack_Air_Vertical",
+   "label": "Sword Attack Air Vertical",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_one_hand_slash_combo",
+   "glb": "m2m/human/one-hand-slash-combo.glb:One_Hand_Slash_Combo",
+   "label": "One Hand Slash Combo",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_one_hand_weapon_idle",
+   "glb": "m2m/human/one-hand-weapon-idle.glb:One Hand Weapon Idle",
+   "label": "One Hand Weapon Idle",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_dual_wield_combo",
+   "glb": "m2m/human/dual-wield-combo.glb:Dual_Wield_Combo",
+   "label": "Dual Wield Combo",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_dual_wield_cross_slash",
+   "glb": "m2m/human/dual-wield-cross-slash.glb:Dual_Wield_Cross_Slash",
+   "label": "Dual Wield Cross Slash",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_two_handed_horizontal_swing",
+   "glb": "m2m/human/two-handed-horizontal-swing.glb:Two_Handed_Horizontal_Swing",
+   "label": "Two Handed Horizontal Swing",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_two_handed_overhead_slam",
+   "glb": "m2m/human/two-handed-overhead-slam.glb:Two_Handed_Overhead_Slam",
+   "label": "Two Handed Overhead Slam",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_spear_thrust",
+   "glb": "m2m/human/spear-thrust.glb:Spear_Thrust",
+   "label": "Spear Thrust",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_spear_throw",
+   "glb": "m2m/human/spear-throw.glb:Spear_Throw",
+   "label": "Spear Throw",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_polearm_idle",
+   "glb": "m2m/human/polearm-idle.glb:Polearm Idle",
+   "label": "Polearm Idle",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_staff_combo",
+   "glb": "m2m/human/staff-combo.glb:Staff_Combo",
+   "label": "Staff Combo",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_staff_spin",
+   "glb": "m2m/human/staff-spin.glb:Staff_Spin",
+   "label": "Staff Spin",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_dagger_stab",
+   "glb": "m2m/human/dagger-stab.glb:Dagger Stab",
+   "label": "Dagger Stab",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_knife_throw",
+   "glb": "m2m/human/knife-throw.glb:Knife_Throw",
+   "label": "Knife Throw",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_bow_pull",
+   "glb": "m2m/human/bow-pull.glb:Bow Pull Back",
+   "label": "Bow Pull Back",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_bow_pull_hold",
+   "glb": "m2m/human/bow-pull-hold.glb:Bow Pull Hold",
+   "label": "Bow Pull Hold",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_bow_release",
+   "glb": "m2m/human/bow-release.glb:Bow Release",
+   "label": "Bow Release",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_idle_shield",
+   "glb": "m2m/human/idle-shield.glb:Idle_Shield",
+   "label": "Idle Shield",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_idle_shield_break",
+   "glb": "m2m/human/idle-shield-break.glb:Idle_Shield_Break",
+   "label": "Idle Shield Break",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_shield_oneshot",
+   "glb": "m2m/human/shield-oneshot.glb:Shield_OneShot",
+   "label": "Shield OneShot",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_hit_chest",
+   "glb": "m2m/human/hit-chest.glb:Hit_Chest",
+   "label": "Hit Chest",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_hit_head",
+   "glb": "m2m/human/hit-head.glb:Hit_Head",
+   "label": "Hit Head",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_hit_knockback",
+   "glb": "m2m/human/hit-knockback.glb:Hit_Knockback",
+   "label": "Hit Knockback",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_dodge_back",
+   "glb": "m2m/human/dodge-back.glb:Dodge_back",
+   "label": "Dodge back",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_dodge_left",
+   "glb": "m2m/human/dodge-left.glb:Dodge_left",
+   "label": "Dodge left",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_dodge_right",
+   "glb": "m2m/human/dodge-right.glb:Dodge_right",
+   "label": "Dodge right",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_roll",
+   "glb": "m2m/human/roll.glb:Roll",
+   "label": "Roll",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_death_a",
+   "glb": "m2m/human/death-a.glb:Death_A",
+   "label": "Death A",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_death_b",
+   "glb": "m2m/human/death-b.glb:Death_B",
+   "label": "Death B",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_death_c",
+   "glb": "m2m/human/death-c.glb:Death_C",
+   "label": "Death C",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_death_d",
+   "glb": "m2m/human/death-d.glb:Death_D",
+   "label": "Death D",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_idle_sword",
+   "glb": "m2m/human/idle-sword.glb:Idle_Sword",
+   "label": "Idle Sword",
+   "group": "combat",
+   "loop": true
+  },
+  {
+   "key": "m2m_overhandthrow",
+   "glb": "m2m/human/overhandthrow.glb:OverhandThrow",
+   "label": "OverhandThrow",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_attack_ground_pound",
+   "glb": "m2m/human/attack-ground-pound.glb:Attack_Ground_Pound",
+   "label": "Attack Ground Pound",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "m2m_jump_attack",
+   "glb": "m2m/human/jump-attack.glb:Attack_Jump",
+   "label": "Attack Jump",
+   "group": "combat",
+   "loop": false
+  }
+ ]
+}

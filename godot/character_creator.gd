@@ -64,6 +64,9 @@ var _cli_pose: String = ""
 var _cli_idle_clip: String = ""
 var _cli_face_cam: bool = false
 var _cli_no_headgear: bool = false
+var _cli_open_presets: bool = false
+var _cli_tab: int = -1
+var _cli_outfit: Dictionary = {}
 var _shot_path: String = ""
 var _shot_frames: int = 0
 
@@ -72,6 +75,19 @@ var ui_layer: CanvasLayer = null
 var top_bar: PanelContainer = null
 var left_panel: PanelContainer = null
 var right_panel: PanelContainer = null
+var preset_screen_modal: PanelContainer = null
+var _preset_modal_grid: GridContainer = null
+var _preset_tab_grid: GridContainer = null
+var _preset_filter_mode: String = "all" # "all" | "pc" | "custom"
+var _preset_search_query: String = ""
+var _preset_filter_btns: Dictionary = {}
+var _preset_modal_filter_btns: Dictionary = {}
+var _preset_search_edit: LineEdit = null
+var _preset_modal_search_edit: LineEdit = null
+var _active_thumb_rect: TextureRect = null
+var _active_card_name_lbl: Label = null
+var _active_card_sub_lbl: Label = null
+var _preset_card_count: int = 0
 
 var _preset_opt: OptionButton = null
 var _preset_ids_in_opt: Array[String] = []
@@ -105,6 +121,8 @@ var _skin_swatches_flow: HFlowContainer = null
 var _skin_picker: ColorPickerButton = null
 var _hair_opt: OptionButton = null
 var _hair_cover_hint: Label = null
+var _outfit_opts: Dictionary = {}          # slot -> OptionButton (the Outfit tab); each item's metadata is a piece id, "" or "-"
+var _headgear_btn: Button = null           # the top bar's head & face gear switch (G): on every screen
 var _hair_swatches_flow: HFlowContainer = null
 var _hair_picker: ColorPickerButton = null
 var _beard_section: VBoxContainer = null
@@ -145,15 +163,21 @@ func _ready() -> void:
 		current_preset["idle_clip"] = _cli_idle_clip
 	if _cli_no_headgear:
 		current_preset["show_headgear"] = false
+	if not _cli_outfit.is_empty():
+		current_preset["outfit"] = _cli_outfit.duplicate()
 	current_preset = PlayerAvatar.sanitize_preset(current_preset)
 
 	_rebuild_figure_and_controls(true)
 	_refresh_preset_dropdown()
+	if _cli_open_presets or bool(KratorGalleryNav.pending_entry.get("open_presets", false)):
+		toggle_preset_screen(true)
+	if _cli_tab >= 0:
+		_select_tab(_cli_tab)
 	if _cli_face_cam:
 		_set_camera_framing(true, true)
 	else:
 		_set_camera_framing(false, true)
-	_set_status("Ready in A-Pose — sculpt appearance, cycle Default Idle ([ / ]), & Save Preset.")
+	_set_status("Ready in A-Pose — pick a Recruitable PC or custom preset, sculpt appearance, & Save Preset.")
 
 
 func _parse_cli_args() -> void:
@@ -176,6 +200,15 @@ func _parse_cli_args() -> void:
 			_cli_face_cam = true
 		elif a == "--no-headgear":
 			_cli_no_headgear = true
+		elif a == "--open-presets":
+			_cli_open_presets = true
+		elif a.begins_with("--tab="):
+			_cli_tab = int(a.trim_prefix("--tab="))
+		elif a.begins_with("--outfit="):
+			# slot:id,slot:id (a shot of a character dressed from the Outfit tab)
+			for pair in a.trim_prefix("--outfit=").split(","):
+				if pair.contains(":"):
+					_cli_outfit[pair.get_slice(":", 0)] = pair.get_slice(":", 1)
 
 
 # ---------------------------------------------------------------------------
@@ -483,6 +516,13 @@ func _build_ui() -> void:
 	)
 	btn_gal.pressed.connect(func(): KratorGalleryNav.return_to_gallery(get_tree()))
 	top_h.add_child(btn_gal)
+	_headgear_btn = KratorHostUI._make_btn("Head & Face Gear (G)", "Show or hide what is worn on the head and over the face (G)", true)
+	_headgear_btn.focus_mode = Control.FOCUS_NONE
+	_headgear_btn.toggled.connect(func(on: bool):
+		if _syncing_ui:
+			return
+		_set_headgear(on))
+	top_h.add_child(_headgear_btn)
 
 	var ttl := Label.new()
 	ttl.text = "KRATOR CHARACTER CREATOR"
@@ -492,14 +532,24 @@ func _build_ui() -> void:
 	ttl.clip_text = true
 	top_h.add_child(ttl)
 
-	top_h.add_child(KratorHostUI._tag_lbl("Saved Presets:"))
+	top_h.add_child(KratorHostUI._tag_lbl("Preset:"))
 
 	_preset_opt = OptionButton.new()
-	_preset_opt.custom_minimum_size = Vector2(220.0, 0.0)
-	_preset_opt.tooltip_text = "Load any saved character preset from user://character_presets.json"
+	_preset_opt.custom_minimum_size = Vector2(205.0, 0.0)
+	_preset_opt.tooltip_text = "Load any Recruitable PC or saved character preset"
 	KratorHostUI._style_btn(_preset_opt)
 	_preset_opt.item_selected.connect(_on_preset_selected)
 	top_h.add_child(_preset_opt)
+
+	var btn_preset_grid := _make_accent_btn(
+		"Preset Screen (P)",
+		"Open the full Character Preset Screen showing medium-size thumbnails and character names (P)",
+		Color(0.24, 0.18, 0.08, 0.98),
+		Color(0.86, 0.68, 0.28, 0.96),
+		Color(1.0, 0.92, 0.60)
+	)
+	btn_preset_grid.pressed.connect(func(): toggle_preset_screen())
+	top_h.add_child(btn_preset_grid)
 
 	var btn_new := KratorHostUI._make_btn("New", "Start a fresh character preset draft")
 	btn_new.pressed.connect(_on_new_preset)
@@ -567,7 +617,42 @@ func _build_ui() -> void:
 	lv.add_theme_constant_override("separation", 8)
 	left_scroll.add_child(lv)
 
-	lv.add_child(_section_hdr("IDENTITY & LINEAGE"))
+	lv.add_child(_section_hdr("ACTIVE PRESET & IDENTITY"))
+
+	# Medium-size active character thumbnail + name card
+	var active_card := PanelContainer.new()
+	active_card.add_theme_stylebox_override("panel", _sb(CARD_BG, Color(0.72, 0.54, 0.24, 0.92), 6, 8, 8))
+	lv.add_child(active_card)
+	var ac_row := HBoxContainer.new()
+	ac_row.add_theme_constant_override("separation", 10)
+	active_card.add_child(ac_row)
+	var thumb_frame := PanelContainer.new()
+	thumb_frame.add_theme_stylebox_override("panel", _sb(Color(0.06, 0.055, 0.05, 0.98), Color(0.84, 0.66, 0.28, 0.95), 5, 2, 2))
+	ac_row.add_child(thumb_frame)
+	_active_thumb_rect = TextureRect.new()
+	_active_thumb_rect.custom_minimum_size = Vector2(104.0, 128.0)
+	_active_thumb_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_active_thumb_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumb_frame.add_child(_active_thumb_rect)
+	var ac_info := VBoxContainer.new()
+	ac_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ac_info.alignment = BoxContainer.ALIGNMENT_CENTER
+	ac_info.add_theme_constant_override("separation", 5)
+	ac_row.add_child(ac_info)
+	_active_card_name_lbl = Label.new()
+	_active_card_name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_active_card_name_lbl.add_theme_font_size_override("font_size", 15)
+	_active_card_name_lbl.add_theme_color_override("font_color", ACTIVE_GOLD)
+	ac_info.add_child(_active_card_name_lbl)
+	_active_card_sub_lbl = Label.new()
+	_active_card_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_active_card_sub_lbl.add_theme_font_size_override("font_size", 11)
+	_active_card_sub_lbl.add_theme_color_override("font_color", INK)
+	ac_info.add_child(_active_card_sub_lbl)
+	var btn_open_pgrid := KratorHostUI._make_btn("Browse All Presets (P) →", "Open the full Character Preset Screen with medium-size thumbnails and names")
+	btn_open_pgrid.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56))
+	btn_open_pgrid.pressed.connect(func(): toggle_preset_screen(true))
+	ac_info.add_child(btn_open_pgrid)
 
 	# Name row
 	var r_name := HBoxContainer.new()
@@ -667,10 +752,7 @@ func _build_ui() -> void:
 	_headgear_chk.toggled.connect(func(on: bool):
 		if _syncing_ui:
 			return
-		current_preset["show_headgear"] = on
-		_mark_modified()
-		_queue_apply()
-		_update_hair_cover_hint()
+		_set_headgear(on)
 	)
 	cv.add_child(_headgear_chk)
 
@@ -763,13 +845,13 @@ func _build_ui() -> void:
 	_status_lbl.add_theme_color_override("font_color", Color(0.78, 0.94, 0.72))
 	lv.add_child(_status_lbl)
 
-	# ===================== 3. RIGHT PANEL — TABBED APPEARANCE CUSTOMIZER =====================
+	# ===================== 3. RIGHT PANEL — PRESET ROSTER & APPEARANCE CUSTOMIZER =====================
 	right_panel = PanelContainer.new()
 	right_panel.anchor_left = 1.0
 	right_panel.anchor_right = 1.0
 	right_panel.anchor_top = 0.0
 	right_panel.anchor_bottom = 1.0
-	right_panel.offset_left = -414.0
+	right_panel.offset_left = -438.0
 	right_panel.offset_right = -12.0
 	right_panel.offset_top = 68.0
 	right_panel.offset_bottom = -12.0
@@ -780,11 +862,11 @@ func _build_ui() -> void:
 	rv.add_theme_constant_override("separation", 8)
 	right_panel.add_child(rv)
 
-	# Tab selector bar
+	# Tab selector bar (Tab 0 = Character Presets w/ medium-size thumbnails & names!)
 	var tab_bar := HBoxContainer.new()
-	tab_bar.add_theme_constant_override("separation", 5)
+	tab_bar.add_theme_constant_override("separation", 4)
 	rv.add_child(tab_bar)
-	var tab_titles := ["Body & Ancestry", "Facial Features", "Hair, Beard & Colors"]
+	var tab_titles := ["Presets", "Body", "Face", "Hair & Colors", "Outfit"]
 	for ti in tab_titles.size():
 		var idx_t: int = ti
 		var tb := KratorHostUI._make_btn(tab_titles[ti], "Open %s tab" % tab_titles[ti], true)
@@ -796,11 +878,57 @@ func _build_ui() -> void:
 
 	rv.add_child(HSeparator.new())
 
+	# --- TAB 0: Character Preset Cards (Medium-Size Thumbnail + Name) ---
+	var page_presets := VBoxContainer.new()
+	page_presets.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_presets.add_theme_constant_override("separation", 6)
+	rv.add_child(page_presets)
+	_tab_pages.append(page_presets)
+
+	var pf_row := HBoxContainer.new()
+	pf_row.add_theme_constant_override("separation", 4)
+	page_presets.add_child(pf_row)
+	for fpair in [["all", "All"], ["pc", "Recruitable PCs"], ["custom", "Custom"]]:
+		var fkey := String(fpair[0])
+		var flbl := String(fpair[1])
+		var fb := KratorHostUI._make_btn(flbl, "Filter presets: %s" % flbl, true)
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.button_pressed = (fkey == "all")
+		fb.pressed.connect(func(): _set_preset_filter(fkey))
+		_preset_filter_btns[fkey] = fb
+		pf_row.add_child(fb)
+
+	var ps_row := HBoxContainer.new()
+	ps_row.add_theme_constant_override("separation", 4)
+	page_presets.add_child(ps_row)
+	_preset_search_edit = LineEdit.new()
+	_preset_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preset_search_edit.placeholder_text = "Filter character name or culture…"
+	_preset_search_edit.clear_button_enabled = true
+	_preset_search_edit.text_changed.connect(func(q: String): _set_preset_search(q, true))
+	ps_row.add_child(_preset_search_edit)
+	var b_expand_modal := KratorHostUI._make_btn("Full Grid (P)", "Open full-screen Character Preset Screen")
+	b_expand_modal.pressed.connect(func(): toggle_preset_screen(true))
+	ps_row.add_child(b_expand_modal)
+
+	var p_scroll := ScrollContainer.new()
+	p_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	p_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_presets.add_child(p_scroll)
+
+	_preset_tab_grid = GridContainer.new()
+	_preset_tab_grid.columns = 2
+	_preset_tab_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preset_tab_grid.add_theme_constant_override("h_separation", 8)
+	_preset_tab_grid.add_theme_constant_override("v_separation", 8)
+	p_scroll.add_child(_preset_tab_grid)
+
 	var kit_m := PlayerAvatar.get_kit_dict("mpfb_male")
 	var all_morphs: Array = kit_m.get("morph", {}).get("morphs", [])
 
-	# --- TAB 0: Body & Ancestry ---
+	# --- TAB 1: Body & Ancestry ---
 	var page_body := ScrollContainer.new()
+	page_body.visible = false
 	page_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page_body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rv.add_child(page_body)
@@ -1009,6 +1137,121 @@ func _build_ui() -> void:
 	_eye_swatches_flow.add_theme_constant_override("v_separation", 5)
 	vb_col.add_child(_eye_swatches_flow)
 
+	# --- TAB 4: Outfit, slot by slot (the people's own, another people's, or a piece in no outfit) ---
+	var page_outfit := ScrollContainer.new()
+	page_outfit.visible = false
+	page_outfit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_outfit.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rv.add_child(page_outfit)
+	_tab_pages.append(page_outfit)
+	var vb_out := VBoxContainer.new()
+	vb_out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb_out.add_theme_constant_override("separation", 8)
+	page_outfit.add_child(vb_out)
+	vb_out.add_child(_section_hdr("OUTFIT, SLOT BY SLOT"))
+	var out_note := Label.new()
+	out_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	out_note.add_theme_font_size_override("font_size", 11)
+	out_note.add_theme_color_override("font_color", MUTED)
+	out_note.text = "Each slot: their people's own, nothing, a piece of their people's, another people's, or an orphan (a piece no people's outfit uses)."
+	vb_out.add_child(out_note)
+	for sl_o: String in PlayerAvatar.OUTFIT_SLOTS:
+		var row_o := HBoxContainer.new()
+		row_o.add_theme_constant_override("separation", 6)
+		vb_out.add_child(row_o)
+		var lbl_o := Label.new()
+		lbl_o.text = sl_o.capitalize()
+		lbl_o.custom_minimum_size = Vector2(64.0, 0.0)
+		lbl_o.add_theme_font_size_override("font_size", 12)
+		lbl_o.add_theme_color_override("font_color", INK)
+		row_o.add_child(lbl_o)
+		var ob_o := OptionButton.new()
+		ob_o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob_o.focus_mode = Control.FOCUS_NONE
+		ob_o.fit_to_longest_item = false
+		ob_o.clip_text = true
+		ob_o.add_theme_font_size_override("font_size", 12)
+		var slot_c: String = sl_o
+		ob_o.item_selected.connect(func(i: int): _on_outfit_pick(slot_c, i))
+		row_o.add_child(ob_o)
+		_outfit_opts[sl_o] = ob_o
+	var b_out_reset := KratorHostUI._make_btn("Their people's outfit again", "Clear every slot's choice")
+	b_out_reset.pressed.connect(func():
+		current_preset.erase("outfit")
+		_mark_modified()
+		_fill_outfit_options()
+		_queue_apply())
+	vb_out.add_child(b_out_reset)
+
+	# ===================== 4. FULL-SCREEN CHARACTER PRESET SCREEN MODAL =====================
+	preset_screen_modal = PanelContainer.new()
+	preset_screen_modal.visible = false
+	preset_screen_modal.anchor_left = 0.0
+	preset_screen_modal.anchor_right = 1.0
+	preset_screen_modal.anchor_top = 0.0
+	preset_screen_modal.anchor_bottom = 1.0
+	preset_screen_modal.offset_left = 44.0
+	preset_screen_modal.offset_right = -44.0
+	preset_screen_modal.offset_top = 68.0
+	preset_screen_modal.offset_bottom = -24.0
+	preset_screen_modal.add_theme_stylebox_override("panel", _sb(Color(0.072, 0.064, 0.050, 0.98), Color(0.88, 0.68, 0.28, 0.96), 8, 18, 14))
+	ui_layer.add_child(preset_screen_modal)
+
+	var mv_root := VBoxContainer.new()
+	mv_root.add_theme_constant_override("separation", 10)
+	preset_screen_modal.add_child(mv_root)
+
+	var m_hdr := HBoxContainer.new()
+	m_hdr.add_theme_constant_override("separation", 10)
+	mv_root.add_child(m_hdr)
+
+	var m_ttl := Label.new()
+	m_ttl.text = "CHARACTER PRESETS — RECRUITABLE PCs & CUSTOM ADVENTURERS"
+	m_ttl.add_theme_font_size_override("font_size", 17)
+	m_ttl.add_theme_color_override("font_color", ACTIVE_GOLD)
+	m_ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m_hdr.add_child(m_ttl)
+
+	for fpair2 in [["all", "All Characters"], ["pc", "Recruitable PCs"], ["custom", "Custom Adventurers"]]:
+		var fk2 := String(fpair2[0])
+		var fl2 := String(fpair2[1])
+		var mb_f := KratorHostUI._make_btn(fl2, "Filter: %s" % fl2, true)
+		mb_f.button_pressed = (fk2 == "all")
+		mb_f.pressed.connect(func(): _set_preset_filter(fk2))
+		_preset_modal_filter_btns[fk2] = mb_f
+		m_hdr.add_child(mb_f)
+
+	_preset_modal_search_edit = LineEdit.new()
+	_preset_modal_search_edit.custom_minimum_size = Vector2(220.0, 0.0)
+	_preset_modal_search_edit.placeholder_text = "Search character or culture…"
+	_preset_modal_search_edit.clear_button_enabled = true
+	_preset_modal_search_edit.text_changed.connect(func(q: String): _set_preset_search(q, false))
+	m_hdr.add_child(_preset_modal_search_edit)
+
+	var b_close_m := _make_accent_btn(
+		"Close (P / Esc)",
+		"Close Character Preset Screen and return to 3D Studio",
+		Color(0.28, 0.14, 0.10, 0.98),
+		Color(0.86, 0.48, 0.34, 0.96),
+		Color(1.0, 0.88, 0.78)
+	)
+	b_close_m.pressed.connect(func(): toggle_preset_screen(false))
+	m_hdr.add_child(b_close_m)
+
+	mv_root.add_child(KratorHostUI._tag_lbl("Click any character card to load & activate them for 3rd-person world spawn and 3D Studio customization."))
+
+	var m_scroll := ScrollContainer.new()
+	m_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	m_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	mv_root.add_child(m_scroll)
+
+	_preset_modal_grid = GridContainer.new()
+	_preset_modal_grid.columns = 5
+	_preset_modal_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preset_modal_grid.add_theme_constant_override("h_separation", 12)
+	_preset_modal_grid.add_theme_constant_override("v_separation", 12)
+	m_scroll.add_child(_preset_modal_grid)
+
 
 func _add_morph_slider_row(parent: VBoxContainer, morph_id: String, label_txt: String) -> void:
 	var row := HBoxContainer.new()
@@ -1141,7 +1384,11 @@ func _rebuild_figure_and_controls(force_new_body: bool = false) -> void:
 				if fig.get_parent() == figure_pivot:
 					figure_pivot.remove_child(fig)
 				fig.queue_free()
-			fig = KratorSimCrowd.create_cached_figure(want_body)
+			# a full figure, with its pieces' blend shapes: the crowd's cached figure (crowd_lite) builds its meshes without
+			# them and leaves the morphs out, so no body, face or ancestry slider did anything
+			fig = KCharFigure.new()
+			fig.load_body(KratorSimCrowd.CHAR_DIR, want_body)
+			fig.eye_window = true            # a head piece that hangs over the eyes leaves them clear (the Dasri drover's keffiyeh)
 			fig.name = "CreatorFigure"
 			fig.cloth = true
 			figure_pivot.add_child(fig)
@@ -1151,6 +1398,8 @@ func _rebuild_figure_and_controls(force_new_body: bool = false) -> void:
 		if want_body == "mpfb_male":
 			current_preset["beard"] = String(rec["beard"]) if rec.get("beard") != null else ""
 		fig.apply(rec)
+		var h_spec: Dictionary = rec.get("hold", {}) if rec.get("hold") is Dictionary else {}
+		fig.hold(h_spec)
 		_set_preview_pose(_current_pose_clip)
 		fig._process(0.12)
 
@@ -1173,6 +1422,8 @@ func _apply_current_preset_fast() -> void:
 		return
 	var rec := PlayerAvatar.build_kchar_record(current_preset, fig.kit)
 	fig.apply(rec)
+	var h_spec: Dictionary = rec.get("hold", {}) if rec.get("hold") is Dictionary else {}
+	fig.hold(h_spec)
 	fig._process(0.016)
 	if _face_framing:
 		_want_target = _head_focus_point()
@@ -1347,7 +1598,80 @@ func _sync_controls_from_preset() -> void:
 
 	_update_hair_cover_hint()
 	_refresh_active_badge()
+	if _headgear_btn != null:
+		_headgear_btn.set_pressed_no_signal(bool(current_preset.get("show_headgear", true)))
+	_fill_outfit_options()
 	_syncing_ui = false
+
+
+## head and face gear shown or not (the top bar's switch, the culture card's box and G all come here)
+func _set_headgear(on: bool) -> void:
+	current_preset["show_headgear"] = on
+	_syncing_ui = true
+	if _headgear_chk != null:
+		_headgear_chk.set_pressed_no_signal(on)
+	if _headgear_btn != null:
+		_headgear_btn.set_pressed_no_signal(on)
+	_syncing_ui = false
+	_mark_modified()
+	_queue_apply()
+	_update_hair_cover_hint()
+	_set_status("Head & face gear %s." % ("shown" if on else "hidden"))
+
+
+## the Outfit tab's lists for this body and people, each set to the character's choice
+func _fill_outfit_options() -> void:
+	if _outfit_opts.is_empty():
+		return
+	var was_sync := _syncing_ui
+	_syncing_ui = true
+	var body_id := "mpfb_female" if String(current_preset.get("gender", "male")) == "female" else "mpfb_male"
+	var cid := String(current_preset.get("culture", "jimjam"))
+	var cmeta := PlayerAvatar.get_culture_meta(cid)
+	var chosen: Dictionary = current_preset.get("outfit", {}) if current_preset.get("outfit") is Dictionary else {}
+	for sl: String in _outfit_opts:
+		var ob := _outfit_opts[sl] as OptionButton
+		ob.clear()
+		ob.add_item("Their people's own")
+		ob.set_item_metadata(0, "")
+		ob.add_item("Nothing")
+		ob.set_item_metadata(1, "-")
+		var groups: Dictionary = PlayerAvatar.outfit_choices(body_id, cid, sl)
+		for g: Array in [["own", "%s's" % String(cmeta.get("label", cid)).split("(")[0].strip_edges()], ["others", "Other peoples'"], ["orphaned", "Orphaned (in no outfit)"]]:
+			var lst: Array = groups.get(g[0], [])
+			if lst.is_empty():
+				continue
+			ob.add_separator("%s (%d)" % [String(g[1]), lst.size()])
+			for it: Array in lst:
+				ob.add_item(String(it[0]))
+				ob.set_item_metadata(ob.item_count - 1, String(it[1]))
+		var want := String(chosen.get(sl, ""))
+		var sel := 0
+		for i in ob.item_count:
+			if not ob.is_item_separator(i) and String(ob.get_item_metadata(i)) == want:
+				sel = i
+				break
+		ob.select(sel)
+	_syncing_ui = was_sync
+
+
+func _on_outfit_pick(slot: String, idx: int) -> void:
+	if _syncing_ui:
+		return
+	var ob := _outfit_opts[slot] as OptionButton
+	var id := String(ob.get_item_metadata(idx))
+	var o: Dictionary = current_preset.get("outfit", {}) if current_preset.get("outfit") is Dictionary else {}
+	if id == "":
+		o.erase(slot)
+	else:
+		o[slot] = id
+	if o.is_empty():
+		current_preset.erase("outfit")
+	else:
+		current_preset["outfit"] = o
+	_mark_modified()
+	_queue_apply()
+	_set_status("%s: %s" % [slot.capitalize(), ob.get_item_text(idx)])
 
 
 func _update_hair_cover_hint() -> void:
@@ -1404,8 +1728,9 @@ func _refresh_preset_dropdown() -> void:
 		var pid := String(p.get("id", ""))
 		var cmeta := PlayerAvatar.get_culture_meta(String(p.get("culture", "jimjam")))
 		var star := "★ " if pid == active_id else ""
+		var pc_tag := "[PC] " if String(p.get("preset_kind", "")) == "pc" else ""
 		var short_cult := String(cmeta.get("label", p.get("culture", ""))).split("(")[0].strip_edges()
-		_preset_opt.add_item("%s%s (%s)" % [star, String(p.get("name", "Wayfarer")), short_cult])
+		_preset_opt.add_item("%s%s%s (%s)" % [star, pc_tag, String(p.get("name", "Wayfarer")), short_cult])
 		_preset_ids_in_opt.append(pid)
 		if pid == String(current_preset.get("id", "")):
 			sel_idx = i
@@ -1413,20 +1738,188 @@ func _refresh_preset_dropdown() -> void:
 		_preset_opt.select(sel_idx)
 	_syncing_ui = false
 	_refresh_active_badge()
+	_refresh_active_identity_card()
+	_rebuild_preset_card_grids(list, active_id)
+
+
+func _refresh_active_identity_card() -> void:
+	if _active_thumb_rect != null:
+		_active_thumb_rect.texture = PlayerAvatar.get_preset_thumbnail_texture(current_preset)
+	if _active_card_name_lbl != null:
+		_active_card_name_lbl.text = String(current_preset.get("name", "Wayfarer"))
+	if _active_card_sub_lbl != null:
+		var sub := String(current_preset.get("subtitle", ""))
+		if sub == "":
+			var cm := PlayerAvatar.get_culture_meta(String(current_preset.get("culture", "jimjam")))
+			sub = "%s · %s" % [String(cm.get("outfit_label", "Adventurer")), String(cm.get("label", ""))]
+		_active_card_sub_lbl.text = sub
+
+
+func toggle_preset_screen(force_val: Variant = null) -> void:
+	if preset_screen_modal == null:
+		return
+	var next_on := (not preset_screen_modal.visible) if force_val == null else bool(force_val)
+	preset_screen_modal.visible = next_on
+	if next_on:
+		var st := PlayerAvatar.load_store()
+		_rebuild_preset_card_grids(st.get("presets", []) as Array, String(st.get("selected_id", "")))
+
+
+func _set_preset_filter(mode_s: String) -> void:
+	_preset_filter_mode = mode_s
+	for k in _preset_filter_btns.keys():
+		(_preset_filter_btns[k] as Button).set_pressed_no_signal(String(k) == mode_s)
+	for k2 in _preset_modal_filter_btns.keys():
+		(_preset_modal_filter_btns[k2] as Button).set_pressed_no_signal(String(k2) == mode_s)
+	var st := PlayerAvatar.load_store()
+	_rebuild_preset_card_grids(st.get("presets", []) as Array, String(st.get("selected_id", "")))
+
+
+func _set_preset_search(q: String, from_tab: bool) -> void:
+	_preset_search_query = q.strip_edges().to_lower()
+	if from_tab and _preset_modal_search_edit != null and _preset_modal_search_edit.text != q:
+		_preset_modal_search_edit.text = q
+	elif not from_tab and _preset_search_edit != null and _preset_search_edit.text != q:
+		_preset_search_edit.text = q
+	var st := PlayerAvatar.load_store()
+	_rebuild_preset_card_grids(st.get("presets", []) as Array, String(st.get("selected_id", "")))
+
+
+func _make_preset_thumb_card(p: Dictionary, active_id: String, thumb_size: Vector2) -> Control:
+	var pid := String(p.get("id", ""))
+	var is_active := (pid == active_id)
+	var is_loaded := (pid == String(current_preset.get("id", "")))
+	var is_pc := String(p.get("preset_kind", "")) == "pc"
+	var border_col := ACTIVE_GOLD if (is_active or is_loaded) else (Color(0.68, 0.50, 0.24, 0.90) if is_pc else BORDER)
+	var bg_col := Color(0.18, 0.145, 0.088, 0.98) if (is_active or is_loaded) else CARD_BG
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(thumb_size.x + 18.0, thumb_size.y + 62.0)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _sb(bg_col, border_col, 6, 8, 8))
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 5)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(vb)
+
+	var img_frame := PanelContainer.new()
+	img_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	img_frame.add_theme_stylebox_override("panel", _sb(Color(0.055, 0.05, 0.045, 0.98), border_col.darkened(0.15), 5, 2, 2))
+	vb.add_child(img_frame)
+
+	var tr := TextureRect.new()
+	tr.name = "PresetThumb"
+	tr.custom_minimum_size = thumb_size
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.texture = PlayerAvatar.get_preset_thumbnail_texture(p)
+	img_frame.add_child(tr)
+
+	var nm_lbl := Label.new()
+	nm_lbl.name = "PresetName"
+	var star_pfx := "★ " if is_active else ""
+	nm_lbl.text = star_pfx + String(p.get("name", "Wayfarer"))
+	nm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm_lbl.max_lines_visible = 2
+	nm_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nm_lbl.add_theme_font_size_override("font_size", 13)
+	nm_lbl.add_theme_color_override("font_color", ACTIVE_GOLD if is_active else INK)
+	vb.add_child(nm_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = String(p.get("subtitle", ""))
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_lbl.clip_text = true
+	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub_lbl.add_theme_font_size_override("font_size", 10)
+	sub_lbl.add_theme_color_override("font_color", Color(0.84, 0.92, 0.72) if is_pc else MUTED)
+	vb.add_child(sub_lbl)
+
+	# Transparent full-card button overlay for 1-click selection
+	var hit_btn := Button.new()
+	hit_btn.flat = true
+	hit_btn.focus_mode = Control.FOCUS_NONE
+	hit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hit_btn.tooltip_text = "%s\n%s\nClick to select & activate for world spawn" % [String(p.get("name", "")), String(p.get("subtitle", ""))]
+	hit_btn.pressed.connect(func(): _select_preset_by_id(pid))
+	card.add_child(hit_btn)
+	return card
+
+
+func _rebuild_preset_card_grids(list: Array, active_id: String) -> void:
+	var filtered: Array[Dictionary] = []
+	for pv in list:
+		if not (pv is Dictionary):
+			continue
+		var p: Dictionary = pv
+		var pkind := String(p.get("preset_kind", "custom"))
+		if _preset_filter_mode == "pc" and pkind != "pc":
+			continue
+		if _preset_filter_mode == "custom" and pkind == "pc":
+			continue
+		if _preset_search_query != "":
+			var hay := ("%s %s %s" % [String(p.get("name", "")), String(p.get("subtitle", "")), String(p.get("culture", ""))]).to_lower()
+			if not hay.contains(_preset_search_query):
+				continue
+		filtered.append(p)
+
+	_preset_card_count = filtered.size()
+	if _preset_tab_grid != null:
+		for ch in _preset_tab_grid.get_children():
+			ch.queue_free()
+		for p_tab in filtered:
+			_preset_tab_grid.add_child(_make_preset_thumb_card(p_tab, active_id, Vector2(168.0, 204.0)))
+
+	if _preset_modal_grid != null:
+		for ch2 in _preset_modal_grid.get_children():
+			ch2.queue_free()
+		for p_mod in filtered:
+			_preset_modal_grid.add_child(_make_preset_thumb_card(p_mod, active_id, Vector2(172.0, 210.0)))
+
+
+func _select_preset_by_id(pid: String) -> void:
+	var loaded := PlayerAvatar.get_preset_by_id(pid)
+	if loaded.is_empty():
+		return
+	current_preset = loaded
+	PlayerAvatar.set_active_preset_id(pid)
+	_unsaved_changes = false
+	if preset_screen_modal != null and preset_screen_modal.visible:
+		preset_screen_modal.visible = false
+	_rebuild_figure_and_controls(false)
+	_refresh_preset_dropdown()
+	_set_status("★ Selected & activated character preset: %s" % String(current_preset["name"]))
+
+
+func _capture_live_thumbnail_for_preset(pid: String) -> void:
+	if pid == "" or DisplayServer.get_name() == "headless" or get_viewport() == null:
+		return
+	# Preserve pre-baked crisp studio thumbnails for unmodified built-in Recruitable PCs unless user customized & saved
+	var tex := get_viewport().get_texture()
+	if tex == null:
+		return
+	var vimg := tex.get_image()
+	if vimg == null or vimg.is_empty():
+		return
+	# Crop the center turntable region (between left_panel and right_panel) so UI panels aren't in the thumbnail!
+	var vw := vimg.get_width()
+	var vh := vimg.get_height()
+	var x0 := clampi(380, 0, maxi(0, vw - 64))
+	var x1 := clampi(vw - 446, x0 + 64, vw)
+	var y0 := clampi(66, 0, maxi(0, vh - 64))
+	var y1 := clampi(vh - 20, y0 + 64, vh)
+	if x1 - x0 >= 120 and y1 - y0 >= 140:
+		var center_crop := vimg.get_region(Rect2i(x0, y0, x1 - x0, y1 - y0))
+		PlayerAvatar.save_preset_thumbnail_image(pid, center_crop)
 
 
 func _on_preset_selected(idx: int) -> void:
 	if _syncing_ui or idx < 0 or idx >= _preset_ids_in_opt.size():
 		return
-	var pid := _preset_ids_in_opt[idx]
-	var loaded := PlayerAvatar.get_preset_by_id(pid)
-	if not loaded.is_empty():
-		current_preset = loaded
-		PlayerAvatar.set_active_preset_id(pid)
-		_unsaved_changes = false
-		_rebuild_figure_and_controls(false)
-		_refresh_preset_dropdown()
-		_set_status("Loaded & activated preset: %s" % String(current_preset["name"]))
+	_select_preset_by_id(_preset_ids_in_opt[idx])
 
 
 func _on_new_preset() -> void:
@@ -1438,6 +1931,7 @@ func _on_new_preset() -> void:
 	current_preset["morph"] = {}
 	_unsaved_changes = true
 	_rebuild_figure_and_controls(false)
+	_refresh_active_identity_card()
 	_set_status("New draft started (%s). Click 'Save Preset' to store & activate." % String(current_preset["name"]))
 
 
@@ -1445,6 +1939,8 @@ func _on_save_preset() -> void:
 	if _name_edit != null and _name_edit.text.strip_edges() != "":
 		current_preset["name"] = _name_edit.text.strip_edges()
 	current_preset = PlayerAvatar.upsert_preset(current_preset, true)
+	if not String(current_preset.get("id", "")).begins_with("pc_") or _unsaved_changes:
+		_capture_live_thumbnail_for_preset(String(current_preset.get("id", "")))
 	_unsaved_changes = false
 	_refresh_preset_dropdown()
 	_set_status("★ Saved & set as Active Scene Avatar: %s" % String(current_preset["name"]))
@@ -1455,7 +1951,9 @@ func _on_save_as_new() -> void:
 		current_preset["name"] = _name_edit.text.strip_edges()
 	var dup := current_preset.duplicate(true)
 	dup["id"] = "preset_%d_%d" % [int(Time.get_unix_time_from_system()), int(Time.get_ticks_usec() % 1000)]
+	dup["preset_kind"] = "custom"
 	current_preset = PlayerAvatar.upsert_preset(dup, true)
+	_capture_live_thumbnail_for_preset(String(current_preset.get("id", "")))
 	_unsaved_changes = false
 	_refresh_preset_dropdown()
 	_set_status("★ Saved new preset & set as Active Scene Avatar: %s" % String(current_preset["name"]))
@@ -1527,6 +2025,10 @@ func _set_culture(cid: String, adopt_cultural_palette: bool) -> void:
 	var prev_cid := String(current_preset.get("culture", ""))
 	current_preset["culture"] = cid
 	if adopt_cultural_palette and cid != prev_cid:
+		current_preset["tier"] = ""
+		current_preset["preset_kind"] = "custom"
+		current_preset["subtitle"] = ""
+		current_preset.erase("hold")
 		var pdict := PlayerAvatar.get_people_dict(cid)
 		var skins: Array = PlayerAvatar.ETERNIAN_HUMAN_SKINS if cid == "eternian" else (pdict.get("skin", []) as Array)
 		var hairs: Array = pdict.get("hair", []) as Array
@@ -1678,7 +2180,7 @@ func _set_status(msg: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _is_over_side_panels(pos: Vector2) -> bool:
-	for p in [top_bar, left_panel, right_panel]:
+	for p in [top_bar, left_panel, right_panel, preset_screen_modal]:
 		if p != null and p.visible and p.get_global_rect().has_point(pos):
 			return true
 	return false
@@ -1708,15 +2210,23 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var ke := ev as InputEventKey
+		if ke.keycode == KEY_ESCAPE and preset_screen_modal != null and preset_screen_modal.visible:
+			toggle_preset_screen(false)
+			return
 		if ke.keycode == KEY_F2:
 			KratorGalleryNav.return_to_gallery(get_tree())
 			return
 		if ke.ctrl_pressed and ke.keycode == KEY_S:
 			_on_save_preset()
 			return
-		if _name_edit != null and _name_edit.has_focus():
+		var fo_k := get_viewport().gui_get_focus_owner()
+		if fo_k is LineEdit:
 			return
 		match ke.keycode:
+			KEY_G:
+				_set_headgear(not bool(current_preset.get("show_headgear", true)))
+			KEY_P:
+				toggle_preset_screen()
 			KEY_R:
 				_randomize_appearance()
 			KEY_A:

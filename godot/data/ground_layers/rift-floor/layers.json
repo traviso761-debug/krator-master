@@ -1,0 +1,86 @@
+{
+  "format": "krator-ground-layers",
+  "version": 1,
+  "size": 512,
+  "layers": [
+    {
+      "index": 0,
+      "name": "jungle_floor",
+      "library": "ground.jungle.canopy",
+      "tile_m": 1.8,
+      "mean_linear": [
+        0.06958,
+        0.14333,
+        0.02012
+      ],
+      "albedo": "tex/layer_0_jungle_floor.albedo.webp",
+      "normal_rough": "tex/layer_0_jungle_floor.nr.webp"
+    },
+    {
+      "index": 1,
+      "name": "ochre_silt",
+      "library": "ground.salt.ochre",
+      "tile_m": 1.9,
+      "mean_linear": [
+        0.63301,
+        0.39445,
+        0.22531
+      ],
+      "albedo": "tex/layer_1_ochre_silt.albedo.webp",
+      "normal_rough": "tex/layer_1_ochre_silt.nr.webp"
+    },
+    {
+      "index": 2,
+      "name": "savanna_scrub",
+      "library": "ground.savanna.litter",
+      "tile_m": 2.0,
+      "mean_linear": [
+        0.33831,
+        0.19267,
+        0.09203
+      ],
+      "albedo": "tex/layer_2_savanna_scrub.albedo.webp",
+      "normal_rough": "tex/layer_2_savanna_scrub.nr.webp"
+    },
+    {
+      "index": 3,
+      "name": "ash_gravel",
+      "library": "ground.ash.gravel",
+      "tile_m": 1.5,
+      "mean_linear": [
+        0.0886,
+        0.08419,
+        0.08665
+      ],
+      "albedo": "tex/layer_3_ash_gravel.albedo.webp",
+      "normal_rough": "tex/layer_3_ash_gravel.nr.webp"
+    },
+    {
+      "index": 4,
+      "name": "rift_basalt",
+      "library": "rock.basalt.polygonal",
+      "tile_m": 2.8,
+      "mean_linear": [
+        0.14558,
+        0.15311,
+        0.13487
+      ],
+      "albedo": "tex/layer_4_rift_basalt.albedo.webp",
+      "normal_rough": "tex/layer_4_rift_basalt.nr.webp"
+    },
+    {
+      "index": 5,
+      "name": "rift_flagstone",
+      "library": "paving.flagstone",
+      "tile_m": 2.2,
+      "mean_linear": [
+        0.20082,
+        0.16725,
+        0.1117
+      ],
+      "albedo": "tex/layer_5_rift_flagstone.albedo.webp",
+      "normal_rough": "tex/layer_5_rift_flagstone.nr.webp"
+    }
+  ],
+  "set": "rift-floor"
+}

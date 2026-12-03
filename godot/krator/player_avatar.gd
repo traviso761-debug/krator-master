@@ -1,5 +1,5 @@
-# KratorPlayerAvatar: Shared Human Character Preset Store, Verified 17-Culture Adventurer Builder,
-# Kenshi+ Sparring Spec Adapter, and Reusable 3rd-Person Exploration Avatar Rig.
+# KratorPlayerAvatar: Shared Human & Recruitable PC Character Preset Store, Verified 20-Culture
+# Adventurer Builder, Thumbnail Loader, Kenshi+ Sparring Spec Adapter, and 3rd-Person Walker Avatar Rig.
 #
 # === 3-Line Scene Integration (e.g. `skywatch.gd`, `kits_inspector.gd`, `world_walk.gd`) ===
 #   var avatar_rig: KratorPlayerAvatar.WalkerAvatarRig = null
@@ -8,7 +8,12 @@
 class_name KratorPlayerAvatar
 extends RefCounted
 
+const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
+const StudioData := preload("res://krator/character_lab/studio_data.gd")
+
 const CHAR_DIR := "res://data/characters"
+const RES_THUMB_DIR := "res://data/characters/preset_thumbs"
+const USER_THUMB_DIR := "user://preset_thumbs"
 const DEFAULT_STORE_PATH := "user://character_presets.json"
 const ALLOWED_BODIES := ["mpfb_male", "mpfb_female"]
 const BANNED_MORPH_IDS := {
@@ -44,7 +49,7 @@ const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 	{"id": "unarmed_guard", "label": "Martial Guard"},
 ]
 
-# Strictly curated 17 Verified Human Cultures (100% M+F .glb parity on disk; zero giants, zero non-humans).
+# Strictly curated 20 Verified Human Cultures (100% M+F .glb parity on disk; zero giants, zero non-humans).
 const ALLOWED_CULTURES: Array[Dictionary] = [
 	{
 		"id": "jimjam",
@@ -227,15 +232,603 @@ const ALLOWED_CULTURES: Array[Dictionary] = [
 		"names_m": ["Vikram Pāsu", "Torstein Serai", "Rohan Roket", "Kiran Tanti", "Gunnar Cempu"],
 		"names_f": ["Ananya Pāsu", "Astrid Serai", "Meera Roket", "Kavya Tanti", "Sigrid Cempu"],
 	},
+	{
+		"id": "yonni",
+		"label": "Yonni Spear-Queens (Matron's Coast)",
+		"tier": "trade",
+		"outfit_label": "Arkerum Coast Factor & Spear-Sister",
+		"spar_style": "polearm",
+		"spar_hold": {"R": "msh_yonni_crescent_spear", "L": "msh_yonni_buckler_shield", "both": false},
+		"names_m": ["Darius Arkerum", "Kaelen Dyad", "Theron Coast", "Lycus Tide", "Soren Matron"],
+		"names_f": ["Zeni Arkerum", "Kira Dyad", "Kiri Dyad", "Thalia Spear", "Helena Coast"],
+	},
+	{
+		"id": "talovolci",
+		"label": "Talovolci (Gaulish March & Pass Clans)",
+		"tier": "trade",
+		"outfit_label": "Talovolci Torc-Bearer & March Trader",
+		"spar_style": "polearm",
+		"spar_hold": {"R": "msh_talovolci_gallic_spear", "L": "msh_talovolci_round_shield", "both": false},
+		"names_m": ["Henrix Vercing", "Brennus Carnyx", "Vindex Dumnor", "Crixus Boii", "Ambiorix Pass"],
+		"names_f": ["Sarina Vercing", "Boudica Carnyx", "Cartimandua Boii", "Epona Pass", "Nemetona Torc"],
+	},
 ]
 
+# Complete Recruitable PC Roster (auto-merged into world character-spawn presets!).
+const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
+	{
+		"id": "pc_ogadei",
+		"name": "Ogadei",
+		"subtitle": "Crimson Monk · Order of Historians",
+		"preset_kind": "pc",
+		"culture": "historians",
+		"tier": "pc_ogadei_crimson_monk",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "unarmed_guard",
+		"skin": "#d4a682",
+		"hair": "hair_s3_10_long_back_plait",
+		"beard": "",
+		"hair_color": "#161312",
+		"eye_color": "#382418",
+		"ancestry": {"african": 0.05, "asian": 0.85, "caucasian": 0.10},
+		"morph": {"height": 0.12, "muscle": 0.56, "weight": 0.08, "age": -0.14},
+		"hold": {"R": "ogm_ogadei_crimson_sabre"},
+		"seed": 1101,
+	},
+	{
+		"id": "pc_dawron",
+		"name": "Dawron Roc-Snatcher",
+		"subtitle": "Canyon Raptor-Hunter · Kimr",
+		"preset_kind": "pc",
+		"culture": "kimr",
+		"tier": "pc_dawron_roc_snatcher",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_3",
+		"skin": "#c28c66",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#1a1410",
+		"eye_color": "#3d2616",
+		"ancestry": {"african": 0.10, "asian": 0.62, "caucasian": 0.28},
+		"morph": {"height": 0.22, "muscle": 0.78, "weight": 0.28, "age": 0.04},
+		"hold": {"R": "dwr_kimr_roc_snatcher_hook", "L": "dwr_kimr_osteoderm_talon_buckler"},
+		"seed": 1102,
+	},
+	{
+		"id": "pc_stefania",
+		"name": "Heir Stefania",
+		"subtitle": "Silver-Skinned Survivor · Eternal State",
+		"preset_kind": "pc",
+		"culture": "eternian",
+		"tier": "pc_heir_stefania",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_5",
+		"skin": "#cfd5de",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#8b9099",
+		"eye_color": "#647282",
+		"ancestry": {"african": 0.04, "asian": 0.72, "caucasian": 0.24},
+		"morph": {"height": 0.14, "muscle": 0.42, "weight": -0.10, "age": -0.16},
+		"hold": {"R": "stf_stefania_true_heir_nodachi"},
+		"seed": 1103,
+	},
+	{
+		"id": "pc_henrix",
+		"name": "Henrix",
+		"subtitle": "Gaulish Longbowman · Talovolci",
+		"preset_kind": "pc",
+		"culture": "talovolci",
+		"tier": "pc_henrix_talovolci",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_6",
+		"skin": "#e6bfa4",
+		"hair": "ponytail01",
+		"beard": "",
+		"hair_color": "#1e1916",
+		"eye_color": "#4b5c3b",
+		"ancestry": {"african": 0.02, "asian": 0.14, "caucasian": 0.84},
+		"morph": {"height": 0.16, "muscle": 0.62, "weight": 0.06, "age": -0.18},
+		"hold": {"L": "hnx_gaulish_carved_longbow"},
+		"seed": 1104,
+	},
+	{
+		"id": "pc_darmodhi",
+		"name": "Darmodhi",
+		"subtitle": "Twin-Spear Mercenary · Jimjam",
+		"preset_kind": "pc",
+		"culture": "jimjam",
+		"tier": "pc_darmodhi_jimjam",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "ual_arms_folded",
+		"skin": "#d2a384",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#261c16",
+		"eye_color": "#3b281c",
+		"ancestry": {"african": 0.16, "asian": 0.34, "caucasian": 0.50},
+		"morph": {"height": 0.10, "muscle": 0.58, "weight": 0.04, "age": 0.08},
+		"hold": {"R": "drm_darmodhi_twin_spear", "L": "drm_darmodhi_clay_pipe"},
+		"seed": 1105,
+	},
+	{
+		"id": "pc_jaqaar",
+		"name": "Jaqaar",
+		"subtitle": "Tiger Tribe Stalker · Beast Riders",
+		"preset_kind": "pc",
+		"culture": "beast_riders",
+		"tier": "pc_jaqaar_tiger_tribe",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_7",
+		"skin": "#a8744a",
+		"hair": "braid01",
+		"beard": "",
+		"hair_color": "#1a1411",
+		"eye_color": "#6a4c24",
+		"ancestry": {"african": 0.14, "asian": 0.56, "caucasian": 0.30},
+		"morph": {"height": 0.14, "muscle": 0.68, "weight": 0.06, "age": -0.10},
+		"hold": {"L": "jqr_tiger_tribe_recurve_bow"},
+		"seed": 1106,
+	},
+	{
+		"id": "pc_rorri",
+		"name": "Rorri the Braggart",
+		"subtitle": "Fellgang Raider Champion · Fellgangs",
+		"preset_kind": "pc",
+		"culture": "fellgangs",
+		"tier": "pc_rorri_the_braggart",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "unarmed_guard",
+		"skin": "#d8cfc8",
+		"hair": "long01",
+		"beard": "",
+		"hair_color": "#ece4d4",
+		"eye_color": "#8c2620",
+		"ancestry": {"african": 0.02, "asian": 0.08, "caucasian": 0.90},
+		"morph": {"height": 0.24, "muscle": 0.88, "weight": 0.36, "age": 0.06},
+		"hold": {"R": "rrr_braggart_notched_cleaver", "L": "rrr_braggart_bearded_hatchet"},
+		"seed": 1107,
+	},
+	{
+		"id": "pc_zeni",
+		"name": "Zeni",
+		"subtitle": "Twinless Spear-Sister · Yonni",
+		"preset_kind": "pc",
+		"culture": "yonni",
+		"tier": "pc_yonni_twinless_maiden",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_4",
+		"skin": "#e0bfa6",
+		"hair": "hair_f4_06_thick_left_shoulder_plait",
+		"beard": "",
+		"hair_color": "#171416",
+		"eye_color": "#2e221d",
+		"ancestry": {"african": 0.04, "asian": 0.78, "caucasian": 0.18},
+		"morph": {"height": 0.08, "muscle": 0.54, "weight": -0.02, "age": -0.18},
+		"hold": {"R": "msh_yonni_curved_sabre"},
+		"seed": 1108,
+	},
+	{
+		"id": "pc_kira",
+		"name": "Kira",
+		"subtitle": "Twin Greatblade Mercenary · Yonni",
+		"preset_kind": "pc",
+		"culture": "yonni",
+		"tier": "pc_kira_yonni_twin",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_8",
+		"skin": "#b87d56",
+		"hair": "hair_f4_01_voluminous_dark_waves",
+		"beard": "",
+		"hair_color": "#1a1514",
+		"eye_color": "#3d281c",
+		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
+		"morph": {"height": 0.10, "muscle": 0.58, "weight": 0.02, "age": -0.16},
+		"hold": {"R": "kur_rep_longsword", "L": "kur_rep_longsword_scabbard"},
+		"seed": 1109,
+	},
+	{
+		"id": "pc_kiri",
+		"name": "Kiri",
+		"subtitle": "Twin Mirror-Dyad · Yonni",
+		"preset_kind": "pc",
+		"culture": "yonni",
+		"tier": "pc_kiri_yonni_twin",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_9",
+		"skin": "#b87d56",
+		"hair": "hair_f4_01_voluminous_dark_waves",
+		"beard": "",
+		"hair_color": "#1a1514",
+		"eye_color": "#3d281c",
+		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
+		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
+		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
+		"seed": 1110,
+	},
+	{
+		"id": "pc_rigo",
+		"name": "Rigo",
+		"subtitle": "Mercenary Musketeer · Izani",
+		"preset_kind": "pc",
+		"culture": "izani",
+		"tier": "pc_rigo_iziz_musketeer",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_10",
+		"skin": "#d6ab8b",
+		"hair": "hair_s3_10_long_back_plait",
+		"beard": "",
+		"hair_color": "#1e1816",
+		"eye_color": "#3b281e",
+		"ancestry": {"african": 0.06, "asian": 0.68, "caucasian": 0.26},
+		"morph": {"height": 0.12, "muscle": 0.58, "weight": 0.18, "age": -0.12},
+		"hold": {"R": "msh_izani_aidol_voltigeur_musket"},
+		"seed": 1111,
+	},
+	{
+		"id": "pc_samyu",
+		"name": "Samyu",
+		"subtitle": "Golden Tears Guildsman · Xanadu",
+		"preset_kind": "pc",
+		"culture": "xanadu",
+		"tier": "pc_samyu_golden_tears",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_11",
+		"skin": "#b88d6b",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#2e231c",
+		"eye_color": "#5c4028",
+		"ancestry": {"african": 0.06, "asian": 0.58, "caucasian": 0.36},
+		"morph": {"height": 0.14, "muscle": 0.72, "weight": 0.32, "age": -0.08},
+		"hold": {"R": "xng_samyu_golden_tears_greataxe"},
+		"seed": 1112,
+	},
+	{
+		"id": "pc_yuri",
+		"name": "Yuri",
+		"subtitle": "Silkhead Free-Company Captain · Caravaneers",
+		"preset_kind": "pc",
+		"culture": "northern_pass_caravaneers",
+		"tier": "pc_yuri_silkhead_mercenary",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "ual_arms_folded",
+		"skin": "#2d221e",
+		"hair": "short02",
+		"beard": "Beard_Short",
+		"hair_color": "#171413",
+		"eye_color": "#36241b",
+		"ancestry": {"african": 0.82, "asian": 0.04, "caucasian": 0.14},
+		"morph": {"height": 0.18, "muscle": 0.74, "weight": 0.28, "age": -0.06},
+		"hold": {"R": "kur_rep_longsword", "L": "kur_rep_longsword_scabbard"},
+		"seed": 1113,
+	},
+	{
+		"id": "pc_styv",
+		"name": "Styv",
+		"subtitle": "Mammoth Dual-Axe Brawler · Beast Riders",
+		"preset_kind": "pc",
+		"culture": "beast_riders",
+		"tier": "pc_styv_mammoth_brawler",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "unarmed_guard",
+		"skin": "#cfa084",
+		"hair": "ponytail01",
+		"beard": "beard_cm_03_fine_curled_handlebar",
+		"hair_color": "#d94c8f",
+		"eye_color": "#4a3525",
+		"ancestry": {"african": 0.04, "asian": 0.18, "caucasian": 0.78},
+		"morph": {"height": 0.18, "muscle": 0.94, "weight": 0.62, "age": 0.36},
+		"hold": {"R": "brm_styv_mammoth_axe_r", "L": "brm_styv_mammoth_axe_l"},
+		"seed": 1114,
+	},
+	{
+		"id": "pc_tiger_huntress",
+		"name": "Tiger Tribe Huntress",
+		"subtitle": "Snow-Pelt Huntress · Beast Riders",
+		"preset_kind": "pc",
+		"culture": "beast_riders",
+		"tier": "pc_tiger_tribe_huntress",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_12",
+		"skin": "#e3baa0",
+		"hair": "hair_cf_07_high_cascade_ponytail_bangs",
+		"beard": "",
+		"hair_color": "#1a1514",
+		"eye_color": "#584028",
+		"ancestry": {"african": 0.04, "asian": 0.66, "caucasian": 0.30},
+		"morph": {"height": 0.08, "muscle": 0.52, "weight": -0.04, "age": -0.18},
+		"hold": {"L": "brt_tiger_fang_bow"},
+		"seed": 1115,
+	},
+	{
+		"id": "pc_landcrab_trapper",
+		"name": "Land-Crab Trapper",
+		"subtitle": "Barbed-Hoop Marsh Trapper · Beast Riders",
+		"preset_kind": "pc",
+		"culture": "beast_riders",
+		"tier": "pc_landcrab_trapper",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_13",
+		"skin": "#8c755e",
+		"hair": "elvs_unkempt_french_braid",
+		"beard": "",
+		"hair_color": "#1e1a16",
+		"eye_color": "#403224",
+		"ancestry": {"african": 0.24, "asian": 0.48, "caucasian": 0.28},
+		"morph": {"height": 0.06, "muscle": 0.48, "weight": -0.08, "age": 0.08},
+		"hold": {"R": "brc_landcrab_barbed_hoop"},
+		"seed": 1116,
+	},
+	{
+		"id": "pc_baltasar",
+		"name": "Baltasar",
+		"subtitle": "Sabre-Sworn Warrior · Jimjam",
+		"preset_kind": "pc",
+		"culture": "jimjam",
+		"tier": "pc_baltasar_jimjam_warrior",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_14",
+		"skin": "#422b1e",
+		"hair": "Dreads_with_Fade",
+		"beard": "Beard_Short",
+		"hair_color": "#14100e",
+		"eye_color": "#2d1d12",
+		"ancestry": {"african": 0.72, "asian": 0.14, "caucasian": 0.14},
+		"morph": {"height": 0.16, "muscle": 0.72, "weight": 0.14, "age": -0.04},
+		"hold": {"R": "msh_jimjam_talwar_sabre"},
+		"seed": 1117,
+	},
+	{
+		"id": "pc_rolo",
+		"name": "Rolo",
+		"subtitle": "Indigo-Cloak Master Thief · Jimjam",
+		"preset_kind": "pc",
+		"culture": "jimjam",
+		"tier": "pc_rolo_jimjam_thief",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_15",
+		"skin": "#2b1e19",
+		"hair": "braided_curly_beads4",
+		"beard": "",
+		"hair_color": "#120f0e",
+		"eye_color": "#342216",
+		"ancestry": {"african": 0.76, "asian": 0.12, "caucasian": 0.12},
+		"morph": {"height": -0.02, "muscle": 0.42, "weight": -0.14, "age": -0.16},
+		"hold": {"R": "msh_jimjam_katar_dagger"},
+		"seed": 1118,
+	},
+	{
+		"id": "pc_kamal",
+		"name": "Kamal",
+		"subtitle": "Jezail Highwayman · Dasri",
+		"preset_kind": "pc",
+		"culture": "dasri",
+		"tier": "pc_kamal_dasri_bandit",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_1",
+		"skin": "#997052",
+		"hair": "short02",
+		"beard": "Beard_Short",
+		"hair_color": "#181310",
+		"eye_color": "#382416",
+		"ancestry": {"african": 0.28, "asian": 0.22, "caucasian": 0.50},
+		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": 0.04},
+		"hold": {"R": "msh_dasri_jezail_musket"},
+		"seed": 1119,
+	},
+	{
+		"id": "pc_arcology_diver",
+		"name": "Dasri Arcology Diver",
+		"subtitle": "Light-Keeper Delver · Dasri",
+		"preset_kind": "pc",
+		"culture": "dasri",
+		"tier": "pc_dasri_arcology_diver",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_4",
+		"skin": "#8f684d",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#181310",
+		"eye_color": "#3c2818",
+		"ancestry": {"african": 0.28, "asian": 0.24, "caucasian": 0.48},
+		"morph": {"height": 0.08, "muscle": 0.48, "weight": -0.04, "age": -0.06},
+		"hold": {"R": "dsn_arcology_beacon_staff"},
+		"seed": 1120,
+	},
+	{
+		"id": "pc_remius",
+		"name": "Remius",
+		"subtitle": "Relic-Lancer · Order of Historians",
+		"preset_kind": "pc",
+		"culture": "historians",
+		"tier": "pc_relic_lancer",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_6",
+		"skin": "#b4845e",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#14100e",
+		"eye_color": "#3b2414",
+		"ancestry": {"african": 0.26, "asian": 0.48, "caucasian": 0.26},
+		"morph": {"height": 0.12, "muscle": 0.52, "weight": 0.02, "age": -0.10},
+		"hold": {"R": "relic_futuristic_carbine"},
+		"seed": 1121,
+	},
+	{
+		"id": "pc_legatus",
+		"name": "Solar Legatus",
+		"subtitle": "Imperial Legatus · Izani",
+		"preset_kind": "pc",
+		"culture": "izani",
+		"tier": "pc_legatus",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "ual_arms_folded",
+		"skin": "#d0a482",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#1e1612",
+		"eye_color": "#3e2b1c",
+		"ancestry": {"african": 0.08, "asian": 0.22, "caucasian": 0.70},
+		"morph": {"height": 0.16, "muscle": 0.64, "weight": 0.08, "age": 0.06},
+		"hold": {"R": "msh_centurion_sword", "L": "msh_centurion_shield"},
+		"seed": 1122,
+	},
+	{
+		"id": "pc_yuni_white_blade",
+		"name": "White-Blade Captain",
+		"subtitle": "Stalker-Hunter Ranger · Yuni",
+		"preset_kind": "pc",
+		"culture": "yuni",
+		"tier": "pc_yuni_white_blade_captain",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_8",
+		"skin": "#d6a988",
+		"hair": "short02",
+		"beard": "",
+		"hair_color": "#2b1d14",
+		"eye_color": "#4e6a80",
+		"ancestry": {"african": 0.08, "asian": 0.18, "caucasian": 0.74},
+		"morph": {"height": 0.14, "muscle": 0.62, "weight": 0.06, "age": 0.12},
+		"hold": {"R": "msh_stalker_salvaged_hook_blade", "L": "yuni_stalker_pneumatic_harpooner"},
+		"seed": 1123,
+	},
+	{
+		"id": "pc_compass_lithomancer",
+		"name": "Compass Lithomancer",
+		"subtitle": "Zero-Iron Magnet Delver · Geomancers",
+		"preset_kind": "pc",
+		"culture": "geomancers",
+		"tier": "pc_compass_lithomancer",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_5",
+		"skin": "#c89672",
+		"hair": "ponytail01",
+		"beard": "",
+		"hair_color": "#1a1412",
+		"eye_color": "#4a7c59",
+		"ancestry": {"african": 0.18, "asian": 0.42, "caucasian": 0.40},
+		"morph": {"height": 0.08, "muscle": 0.48, "weight": 0.02, "age": -0.06},
+		"hold": {"R": "geo_compass_bronze_pick", "L": "geo_lodestone_luopan"},
+		"seed": 1124,
+	},
+	{
+		"id": "pc_howl_trickster_runner",
+		"name": "Howl Trickster-Runner",
+		"subtitle": "Canyon Contour Relay Scout · Coyote Men",
+		"preset_kind": "pc",
+		"culture": "coyote_men",
+		"tier": "pc_howl_trickster_runner",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_7",
+		"skin": "#b6885c",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#2a1f18",
+		"eye_color": "#c89228",
+		"ancestry": {"african": 0.15, "asian": 0.45, "caucasian": 0.40},
+		"morph": {"height": 0.22, "muscle": 0.56, "weight": -0.08, "age": -0.08},
+		"hold": {"R": "coy_bronze_socketed_axe", "L": "coy_ostrich_egg_spout_flask"},
+		"seed": 1125,
+	},
+	{
+		"id": "pc_korona_toad_pathfinder",
+		"name": "Toad-Lake Pathfinder",
+		"subtitle": "Inner-Lake Silk-Span Scout · Korona",
+		"preset_kind": "pc",
+		"culture": "korona_tribes",
+		"tier": "pc_korona_toad_pathfinder",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_9",
+		"skin": "#4e7a52",
+		"hair": "",
+		"beard": "",
+		"hair_color": "#1c2a1e",
+		"eye_color": "#d49a2a",
+		"ancestry": {"african": 0.25, "asian": 0.50, "caucasian": 0.25},
+		"morph": {"height": -0.04, "muscle": 0.46, "weight": 0.04, "age": -0.04},
+		"hold": {"R": "kor_toad_barbed_guide_gaff", "L": "kor_lacefan_glow_globe"},
+		"seed": 1126,
+	},
+	{
+		"id": "pc_hoar_table_reagent_hunter",
+		"name": "Hoar-Table Hunter",
+		"subtitle": "High-Mesa Reagent Cliff-Runner · Korona",
+		"preset_kind": "pc",
+		"culture": "korona_tribes",
+		"tier": "pc_hoar_table_reagent_hunter",
+		"gender": "female",
+		"show_headgear": true,
+		"idle_clip": "idle_11",
+		"skin": "#d6c8c4",
+		"hair": "braid01",
+		"beard": "",
+		"hair_color": "#231a24",
+		"eye_color": "#5d4c7a",
+		"ancestry": {"african": 0.08, "asian": 0.58, "caucasian": 0.34},
+		"morph": {"height": 0.06, "muscle": 0.52, "weight": -0.04, "age": -0.10},
+		"hold": {"R": "kor_obsidian_macuahuitl_club", "L": "kor_lacefan_glow_globe"},
+		"seed": 1127,
+	},
+	{
+		"id": "pc_bus_wizard",
+		"name": "The Bus Wizard",
+		"subtitle": "Bus Wizard · Hook",
+		"preset_kind": "pc",
+		"culture": "islanders",
+		"tier": "pc_bus_wizard",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_9",
+		"skin": "#6e4532",
+		"hair": "",
+		"beard": "grinsegold_full_beard",
+		"hair_color": "#16110e",
+		"eye_color": "#2a1a12",
+		"ancestry": {"african": 0.86, "asian": 0.06, "caucasian": 0.08},
+		"morph": {"height": 0.0, "muscle": 0.30, "weight": 0.34, "age": 0.06, "proportions": 0.10,
+				"mouth-angles-down-up": 1.0, "mouth-scale-horiz-decr-incr": 0.30, "cheek-volume-decr-incr": 0.35, "grin": 1.0},
+		"hold": {},
+		"seed": 1128,
+	},
+]
+
+const OUTFIT_SLOTS := ["head", "torso", "gloves", "legs", "feet", "back"]
 static var _peoples_cache: Dictionary = {}
+static var _outfit_ids_cache: Dictionary = {}
 static var _kit_cache: Dictionary = {}
+static var _thumb_tex_cache: Dictionary = {}
 static var _store_path_override: String = ""
 
 
 # ---------------------------------------------------------------------------
-# Culture Metadata & Kit Queries
+# Culture Metadata & Kit Queries (Merged with Godot-Native 1K PBR Kits!)
 # ---------------------------------------------------------------------------
 
 static func get_allowed_cultures() -> Array[Dictionary]:
@@ -283,23 +876,19 @@ static func get_idle_clip_label(clip_id: String) -> String:
 static func _ensure_peoples() -> void:
 	if not _peoples_cache.is_empty():
 		return
-	var ppath := CHAR_DIR + "/peoples.json"
-	if FileAccess.file_exists(ppath):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ppath))
-		if parsed is Dictionary:
-			for p in parsed.get("peoples", []):
-				if p is Dictionary and p.has("id"):
-					var pid := String(p["id"])
-					var pc: Dictionary = (p as Dictionary).duplicate(true)
-					if pid == "eternian":
-						pc["skin"] = ETERNIAN_HUMAN_SKINS.duplicate()
-					_peoples_cache[pid] = pc
+	var merged_arr: Array = KCharNativeKits.load_merged_peoples_array(CHAR_DIR)
+	for p in merged_arr:
+		if p is Dictionary and p.has("id"):
+			var pid := String(p["id"])
+			var pc: Dictionary = (p as Dictionary).duplicate(true)
+			if pid == "eternian":
+				pc["skin"] = ETERNIAN_HUMAN_SKINS.duplicate()
+			_peoples_cache[pid] = pc
 
 
 static func get_people_dict(culture_id: String) -> Dictionary:
 	_ensure_peoples()
-	var d: Dictionary = _peoples_cache.get(culture_id, {})
-	return d
+	return _peoples_cache.get(culture_id, {})
 
 
 static func get_kit_dict(body_id: String) -> Dictionary:
@@ -310,6 +899,7 @@ static func get_kit_dict(body_id: String) -> Dictionary:
 	if FileAccess.file_exists(kpath):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(kpath))
 		if parsed is Dictionary:
+			KCharNativeKits.merge_kit(CHAR_DIR, clean_body, parsed)
 			_kit_cache[clean_body] = parsed
 			return parsed
 	return {}
@@ -376,12 +966,100 @@ static func random_cultural_name(culture_id: String, gender: String, seed_val: i
 	var arr: Array = cmeta.get(key, ["Kiran Mirkeṭṭu"])
 	if arr.is_empty():
 		return "Wayfarer"
-	var idx := 0
-	if seed_val >= 0:
-		idx = posmod(seed_val, arr.size())
-	else:
-		idx = int(Time.get_ticks_usec() % maxi(1, arr.size()))
+	var idx := posmod(seed_val, arr.size()) if seed_val >= 0 else int(Time.get_ticks_usec() % maxi(1, arr.size()))
 	return String(arr[idx]).strip_edges()
+
+
+# ---------------------------------------------------------------------------
+# Medium-Size Preset Thumbnails (`user://preset_thumbs/` + `res://data/characters/preset_thumbs/`)
+# ---------------------------------------------------------------------------
+
+static func invalidate_preset_thumbnail(preset_id: String) -> void:
+	_thumb_tex_cache.erase(preset_id)
+
+
+static func save_preset_thumbnail_image(preset_id: String, img: Image) -> void:
+	if preset_id == "" or img == null or img.is_empty():
+		return
+	var clean_id := preset_id.replace("/", "_").replace("\\", "_").replace(":", "_")
+	var abs_dir := ProjectSettings.globalize_path(USER_THUMB_DIR)
+	DirAccess.make_dir_recursive_absolute(abs_dir)
+	var out_img := img.duplicate() as Image
+	if out_img.get_width() != 180 or out_img.get_height() != 220:
+		# Center-crop to 9:11 portrait aspect before resizing so proportions never stretch
+		var src_w := float(out_img.get_width())
+		var src_h := float(out_img.get_height())
+		var want_aspect := 180.0 / 220.0
+		var crop_w := int(src_w)
+		var crop_h := int(src_h)
+		if src_w / maxf(1.0, src_h) > want_aspect:
+			crop_w = maxi(1, int(round(src_h * want_aspect)))
+		else:
+			crop_h = maxi(1, int(round(src_w / want_aspect)))
+		var cx := maxi(0, int((int(src_w) - crop_w) / 2))
+		var cy := maxi(0, int((int(src_h) - crop_h) * 0.22))
+		out_img = out_img.get_region(Rect2i(cx, cy, mini(crop_w, int(src_w) - cx), mini(crop_h, int(src_h) - cy)))
+		out_img.resize(180, 220, Image.INTERPOLATE_LANCZOS)
+	out_img.save_png("%s/%s.png" % [abs_dir, clean_id])
+	_thumb_tex_cache[preset_id] = ImageTexture.create_from_image(out_img)
+
+
+static func get_preset_thumbnail_texture(preset: Dictionary) -> Texture2D:
+	var pid := String(preset.get("id", "")).strip_edges()
+	if pid != "" and _thumb_tex_cache.has(pid):
+		return _thumb_tex_cache[pid] as Texture2D
+
+	var clean_id := pid.replace("/", "_").replace("\\", "_").replace(":", "_")
+	for cand in [
+		"%s/%s.png" % [USER_THUMB_DIR, clean_id],
+		"%s/%s.png" % [RES_THUMB_DIR, clean_id],
+	]:
+		var abs_p := ProjectSettings.globalize_path(cand)
+		if FileAccess.file_exists(abs_p):
+			var img := Image.load_from_file(abs_p)
+			if img != null and not img.is_empty():
+				var tex := ImageTexture.create_from_image(img)
+				if pid != "":
+					_thumb_tex_cache[pid] = tex
+				return tex
+		elif FileAccess.file_exists(cand):
+			var res_tex := load(cand) as Texture2D
+			if res_tex != null:
+				if pid != "":
+					_thumb_tex_cache[pid] = res_tex
+				return res_tex
+
+	# Crisp procedural portrait-silhouette fallback card texture (used in headless tests or fresh custom drafts)
+	var fallback := _build_fallback_portrait_texture(preset)
+	if pid != "":
+		_thumb_tex_cache[pid] = fallback
+	return fallback
+
+
+static func _build_fallback_portrait_texture(preset: Dictionary) -> ImageTexture:
+	var w := 144
+	var h := 176
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var is_pc := String(preset.get("preset_kind", "")) == "pc" or String(preset.get("tier", "")).begins_with("pc_")
+	var bg_top := Color(0.18, 0.14, 0.09) if is_pc else Color(0.13, 0.12, 0.15)
+	var bg_bot := Color(0.08, 0.07, 0.06)
+	var skin_col := Color.html(_clean_hex(preset.get("skin", "#c0926b"), "#c0926b"))
+	var hair_col := Color.html(_clean_hex(preset.get("hair_color", "#1f1813"), "#1f1813"))
+	var rim_col := Color(0.92, 0.76, 0.36, 0.45) if is_pc else Color(0.55, 0.62, 0.72, 0.35)
+	for y in h:
+		var ty := float(y) / float(h - 1)
+		var row_bg := bg_top.lerp(bg_bot, ty)
+		for x in w:
+			var dx := (float(x) - 72.0) / 72.0
+			var dy_head := (float(y) - 58.0) / 26.0
+			var dy_sh := (float(y) - 148.0) / 52.0
+			var c := row_bg
+			if dx * dx * 4.4 + dy_head * dy_head <= 1.0:
+				c = hair_col if float(y) < 46.0 else skin_col
+			elif absf(dx) <= 0.62 and dy_sh * dy_sh + dx * dx * 1.9 <= 1.0 and y >= 86:
+				c = skin_col.darkened(0.42).lerp(rim_col, 0.35)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
 
 
 # ---------------------------------------------------------------------------
@@ -404,11 +1082,20 @@ static func get_store_path() -> String:
 	return DEFAULT_STORE_PATH
 
 
+static func make_recruitable_pc_presets() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for spec in RECRUITABLE_PC_SPECS:
+		out.append(sanitize_preset(spec))
+	return out
+
+
 static func make_default_presets() -> Array[Dictionary]:
-	return [
+	var out: Array[Dictionary] = [
 		sanitize_preset({
 			"id": "preset_1",
 			"name": "Kiran Mirkeṭṭu",
+			"subtitle": "Royal Pass Caravaneer · Jimjam",
+			"preset_kind": "custom",
 			"culture": "jimjam",
 			"gender": "male",
 			"show_headgear": true,
@@ -433,6 +1120,8 @@ static func make_default_presets() -> Array[Dictionary]:
 		sanitize_preset({
 			"id": "preset_2",
 			"name": "Shirin Darbandi",
+			"subtitle": "Two-Horns Caravaneer · Xanadu",
+			"preset_kind": "custom",
 			"culture": "xanadu",
 			"gender": "female",
 			"show_headgear": true,
@@ -457,6 +1146,8 @@ static func make_default_presets() -> Array[Dictionary]:
 		sanitize_preset({
 			"id": "preset_3",
 			"name": "Torstein Halvorsen",
+			"subtitle": "Alpine Yak-Drover · Free Clans",
+			"preset_kind": "custom",
 			"culture": "rustic_clansmen",
 			"gender": "male",
 			"show_headgear": false,
@@ -478,15 +1169,20 @@ static func make_default_presets() -> Array[Dictionary]:
 			"seed": 303,
 		}),
 	]
+	out.append_array(make_recruitable_pc_presets())
+	return out
 
 
 static func sanitize_preset(raw: Dictionary) -> Dictionary:
+	var tier_check := String(raw.get("tier", "")).strip_edges()
+	var pkind_check := String(raw.get("preset_kind", "pc" if tier_check.begins_with("pc_") else "custom")).strip_edges()
 	var cid := String(raw.get("culture", "jimjam")).strip_edges()
-	if not is_allowed_culture(cid):
+	if not is_allowed_culture(cid) and not (pkind_check == "pc" and not get_people_dict(cid).is_empty()):
 		cid = "jimjam"
 	var gen_raw := String(raw.get("gender", "male")).strip_edges().to_lower()
 	var gender := "female" if gen_raw in ["female", "f", "mpfb_female"] else "male"
 	var pdict := get_people_dict(cid)
+	var cmeta := get_culture_meta(cid)
 
 	var default_skins: Array = ETERNIAN_HUMAN_SKINS if cid == "eternian" else (pdict.get("skin", ["#c0926b"]) as Array)
 	var default_hairs: Array = pdict.get("hair", ["#1f1813"]) as Array
@@ -496,12 +1192,8 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 	var hair_col_hex := _clean_hex(raw.get("hair_color", ""), String(default_hairs[0]) if not default_hairs.is_empty() else "#1f1813")
 	var eye_col_hex := _clean_hex(raw.get("eye_color", ""), String(default_eyes[0]) if not default_eyes.is_empty() else "#3b2414")
 
-	var hair_val := ""
-	if raw.get("hair") != null:
-		hair_val = String(raw["hair"]).strip_edges()
-	var beard_val := ""
-	if gender == "male" and raw.get("beard") != null:
-		beard_val = String(raw["beard"]).strip_edges()
+	var hair_val := String(raw["hair"]).strip_edges() if raw.get("hair") != null else ""
+	var beard_val := String(raw["beard"]).strip_edges() if (gender == "male" and raw.get("beard") != null) else ""
 
 	var anc_in: Dictionary = raw.get("ancestry", {}) if raw.get("ancestry") is Dictionary else {}
 	var p_anc: Dictionary = pdict.get("ancestry", {}) if pdict.get("ancestry") is Dictionary else {}
@@ -537,10 +1229,23 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 	var idle_raw := String(raw.get("idle_clip", "idle")).strip_edges()
 	var idle_clean := idle_raw if is_allowed_idle_clip(idle_raw) else "idle"
 
-	return {
+	var tier_s := String(raw.get("tier", "")).strip_edges()
+	var pkind := String(raw.get("preset_kind", "pc" if tier_s.begins_with("pc_") else "custom")).strip_edges()
+	var sub_s := String(raw.get("subtitle", "")).strip_edges()
+	if sub_s == "":
+		var short_c := String(cmeta.get("label", cid)).split("(")[0].strip_edges()
+		sub_s = ("Recruitable PC · " + short_c) if pkind == "pc" else ("%s · %s" % [String(cmeta.get("outfit_label", "Adventurer")), short_c])
+
+	var hold_in: Dictionary = raw.get("hold", {}) if raw.get("hold") is Dictionary else {}
+	var hold_clean := sanitize_hold_props(hold_in)
+
+	var out_dict := {
 		"id": pid,
 		"name": nm,
+		"subtitle": sub_s,
+		"preset_kind": pkind,
 		"culture": cid,
+		"tier": tier_s,
 		"gender": gender,
 		"show_headgear": bool(raw.get("show_headgear", true)),
 		"idle_clip": idle_clean,
@@ -553,6 +1258,18 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 		"morph": morph_out,
 		"seed": sd,
 	}
+	if not hold_clean.is_empty():
+		out_dict["hold"] = hold_clean
+	# clothes chosen in the creator's outfit tab, slot by slot: a piece's id, or "-" for nothing worn there
+	var outfit_in: Dictionary = raw.get("outfit", {}) if raw.get("outfit") is Dictionary else {}
+	var outfit_clean := {}
+	for sl_o in OUTFIT_SLOTS:
+		var v_o: String = String(outfit_in.get(sl_o, "")).strip_edges()
+		if v_o != "":
+			outfit_clean[sl_o] = v_o
+	if not outfit_clean.is_empty():
+		out_dict["outfit"] = outfit_clean
+	return out_dict
 
 
 static func _mid_range(v: Variant, fallback: float) -> float:
@@ -579,28 +1296,48 @@ static func load_store() -> Dictionary:
 		var parsed = JSON.parse_string(txt)
 		if parsed is Dictionary:
 			var raw_list: Array = parsed.get("presets", []) if parsed.get("presets") is Array else []
+			var deleted_arr: Array = parsed.get("deleted_builtin_ids", []) if parsed.get("deleted_builtin_ids") is Array else []
+			var deleted_set := {}
+			for did in deleted_arr:
+				deleted_set[String(did)] = true
 			var clean_list: Array[Dictionary] = []
+			var seen_ids := {}
 			for item in raw_list:
 				if item is Dictionary:
-					clean_list.append(sanitize_preset(item))
+					var cp := sanitize_preset(item)
+					seen_ids[String(cp["id"])] = true
+					clean_list.append(cp)
+			# Auto-merge any newly added Recruitable PC presets so existing stores receive them automatically!
+			var added_any := false
+			for pc_p in make_recruitable_pc_presets():
+				var pc_id := String(pc_p["id"])
+				if not seen_ids.has(pc_id) and not deleted_set.has(pc_id):
+					clean_list.append(pc_p)
+					seen_ids[pc_id] = true
+					added_any = true
 			if not clean_list.is_empty():
 				var sel_id := String(parsed.get("selected_id", "")).strip_edges()
 				var found_sel := false
-				for cp in clean_list:
-					if String(cp["id"]) == sel_id:
+				for cp2 in clean_list:
+					if String(cp2["id"]) == sel_id:
 						found_sel = true
 						break
 				if not found_sel:
 					sel_id = String(clean_list[0]["id"])
-				return {
+				var res_store := {
 					"selected_id": sel_id,
 					"presets": clean_list,
+					"deleted_builtin_ids": deleted_arr,
 				}
+				if added_any:
+					save_store(res_store)
+				return res_store
 
 	var defaults := make_default_presets()
 	var init_store := {
 		"selected_id": String(defaults[0]["id"]),
 		"presets": defaults,
+		"deleted_builtin_ids": [],
 	}
 	save_store(init_store)
 	return init_store
@@ -657,6 +1394,8 @@ static func upsert_preset(preset: Dictionary, make_active: bool = true) -> Dicti
 	var clean := sanitize_preset(preset)
 	var st := load_store()
 	var list: Array = st.get("presets", [])
+	var deleted_arr: Array = st.get("deleted_builtin_ids", []) if st.get("deleted_builtin_ids") is Array else []
+	deleted_arr.erase(String(clean["id"]))
 	var replaced := false
 	for i in range(list.size()):
 		var cur: Dictionary = list[i]
@@ -667,6 +1406,7 @@ static func upsert_preset(preset: Dictionary, make_active: bool = true) -> Dicti
 	if not replaced:
 		list.append(clean)
 	st["presets"] = list
+	st["deleted_builtin_ids"] = deleted_arr
 	if make_active or String(st.get("selected_id", "")) == "":
 		st["selected_id"] = String(clean["id"])
 	save_store(st)
@@ -676,10 +1416,14 @@ static func upsert_preset(preset: Dictionary, make_active: bool = true) -> Dicti
 static func delete_preset(preset_id: String) -> void:
 	var st := load_store()
 	var list: Array = st.get("presets", [])
+	var deleted_arr: Array = st.get("deleted_builtin_ids", []) if st.get("deleted_builtin_ids") is Array else []
+	if preset_id.begins_with("pc_") and not deleted_arr.has(preset_id):
+		deleted_arr.append(preset_id)
 	for i in range(list.size() - 1, -1, -1):
 		if String((list[i] as Dictionary).get("id", "")) == preset_id:
 			list.remove_at(i)
 	if list.is_empty():
+		deleted_arr.clear()
 		list = make_default_presets()
 	var sel := String(st.get("selected_id", ""))
 	var still_exists := false
@@ -690,6 +1434,7 @@ static func delete_preset(preset_id: String) -> void:
 	if not still_exists:
 		st["selected_id"] = String((list[0] as Dictionary)["id"])
 	st["presets"] = list
+	st["deleted_builtin_ids"] = deleted_arr
 	save_store(st)
 
 
@@ -717,7 +1462,9 @@ static func roll_random_preset(seed_val: int, culture_id: String, gender: String
 	return sanitize_preset({
 		"id": keep_id if keep_id != "" else ("preset_%d" % int(Time.get_unix_time_from_system() * 1000.0)),
 		"name": keep_name if keep_name != "" else random_cultural_name(cid, gen, absi(seed_val)),
+		"preset_kind": "custom",
 		"culture": cid,
+		"tier": "",
 		"gender": gen,
 		"show_headgear": true,
 		"idle_clip": keep_idle if keep_idle != "" else "idle",
@@ -738,32 +1485,38 @@ static func roll_random_preset(seed_val: int, culture_id: String, gender: String
 
 static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionary:
 	var p := sanitize_preset(preset)
+	var body_fb := "mpfb_female" if String(p["gender"]) == "female" else "mpfb_male"
 	if kit.is_empty():
-		var body_fb := "mpfb_female" if String(p["gender"]) == "female" else "mpfb_male"
 		kit = get_kit_dict(body_fb)
 	var rec := KChar.blank(kit)
 	var cid := String(p["culture"])
 	var cmeta := get_culture_meta(cid)
-	var tier_id := String(cmeta["tier"])
-	var body_id := String(kit.get("body", "mpfb_male"))
+	var req_tier := String(p.get("tier", "")).strip_edges()
+	var tier_id := req_tier if req_tier != "" else String(cmeta["tier"])
+	var body_id := String(kit.get("body", body_fb))
 	var sex := body_id.trim_prefix("mpfb_")
 
 	rec["people"] = cid
 	rec["tier"] = tier_id
 	rec["mods"] = []
 
-	# 1. Equip verified cultural adventurer / caravaneer outfit (never non-human mods, no exploration weapons)
 	var pdict := get_people_dict(cid)
 	var outfits_sex: Dictionary = pdict.get("outfits", {}).get(sex, {}) if pdict.get("outfits") is Dictionary else {}
+	if not outfits_sex.has(tier_id) and req_tier != "":
+		tier_id = String(cmeta["tier"])
+		rec["tier"] = tier_id
 	var outfit: Dictionary = outfits_sex.get(tier_id, {}) if outfits_sex.get(tier_id) is Dictionary else {}
+	if String(p.get("preset_kind", "")) == "pc":
+		if outfit.get("mods") is Array and not (outfit["mods"] as Array).is_empty():
+			rec["mods"] = (outfit["mods"] as Array).duplicate()
+		elif pdict.get("mods") is Array and not (pdict["mods"] as Array).is_empty():
+			rec["mods"] = (pdict["mods"] as Array).duplicate()
 	var show_hat := bool(p.get("show_headgear", true))
 
+	# 1. Equip verified cultural caravaneer OR Recruitable PC hero outfit
 	for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
 		if slot == "head" and not show_hat:
 			rec["armour"]["head"] = null
-			continue
-		if slot == "implant":
-			rec["armour"]["implant"] = null
 			continue
 		var want = outfit.get(slot)
 		var valid_id = null
@@ -778,10 +1531,15 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 					break
 		rec["armour"][slot] = valid_id
 
+	if req_tier != "" and not pdict.is_empty():
+		StudioData.apply_outfit_set_overrides(rec, pdict, body_id, tier_id)
+		if not show_hat and rec.get("armour") is Dictionary:
+			(rec["armour"] as Dictionary)["head"] = null
+
 	# 2. Apply custom hair & verified morph-safe beard
 	var want_hair := String(p.get("hair", "")).strip_edges()
-	rec["hair"] = null
 	if want_hair != "":
+		rec["hair"] = null
 		for it_h in kit.get("items", []):
 			var hd: Dictionary = it_h
 			if String(hd.get("id", "")) == want_hair and String(hd.get("slot", "")) == "hair":
@@ -789,15 +1547,16 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 				if h_glb != "" and FileAccess.file_exists("%s/%s" % [CHAR_DIR, h_glb]):
 					rec["hair"] = want_hair
 				break
-		# If user switched Male <-> Female and previous hair ID was sex-specific, pick a verified fallback hair
 		if rec["hair"] == null:
 			var v_hairs := get_verified_hairs(kit, cid)
 			if not v_hairs.is_empty():
 				rec["hair"] = String(v_hairs[posmod(int(p.get("seed", 101)), v_hairs.size())]["id"])
+	elif req_tier == "":
+		rec["hair"] = null
 
-	rec["beard"] = null
 	var want_beard := String(p.get("beard", "")).strip_edges()
 	if sex == "male" and want_beard != "" and not want_beard.begins_with("beard_s"):
+		rec["beard"] = null
 		for it_b in kit.get("items", []):
 			var bd: Dictionary = it_b
 			if String(bd.get("id", "")) == want_beard and String(bd.get("slot", "")) == "beard":
@@ -806,6 +1565,8 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 				if FileAccess.file_exists(b_glb) and FileAccess.file_exists(b_gsh):
 					rec["beard"] = want_beard
 				break
+	elif sex != "male" or want_beard == "":
+		rec["beard"] = null
 
 	# 3. Colors, Ancestry & Morphs (strictly human — pointed ears stripped)
 	rec["skin"] = String(p.get("skin", "#c0926b"))
@@ -814,6 +1575,11 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 	rec["ancestry"] = (p.get("ancestry", {"african": 0.2, "asian": 0.3, "caucasian": 0.5}) as Dictionary).duplicate(true)
 
 	var valid_morphs := {}
+	if rec.get("morph") is Dictionary:
+		for k0 in (rec["morph"] as Dictionary).keys():
+			var ks0 := String(k0)
+			if not BANNED_MORPH_IDS.has(ks0):
+				valid_morphs[ks0] = clampf(float(rec["morph"][k0]), -1.0, 1.0)
 	var src_morph: Dictionary = p.get("morph", {}) if p.get("morph") is Dictionary else {}
 	var kit_morph_list: Array = kit.get("morph", {}).get("morphs", [])
 	var known_ids := {}
@@ -827,22 +1593,108 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 		if known_ids.is_empty() or known_ids.has(mks):
 			valid_morphs[mks] = clampf(float(src_morph[mk]), -1.0, 1.0)
 	rec["morph"] = valid_morphs
-	rec["hold"] = {}
+
+	# the creator's outfit choices over the people's own: a piece of this body's kit for that slot (its model there), or
+	# nothing; then, with head gear hidden, the head and any other piece over the face come off
+	var p_out: Dictionary = p.get("outfit", {}) if p.get("outfit") is Dictionary else {}
+	for sl_o in p_out:
+		var want_o := String(p_out[sl_o])
+		if want_o == "-":
+			rec["armour"][sl_o] = null
+			continue
+		for it_o in kit.get("items", []):
+			var io: Dictionary = it_o
+			if String(io.get("id", "")) == want_o and String(io.get("slot", "")) == String(sl_o):
+				if FileAccess.file_exists("%s/%s" % [CHAR_DIR, String(io.get("glb", ""))]):
+					rec["armour"][sl_o] = want_o
+				break
+	if not show_hat:
+		rec["armour"]["head"] = null
+		for sl_f in (rec["armour"] as Dictionary).keys():
+			var worn_f = rec["armour"][sl_f]
+			if worn_f == null:
+				continue
+			for it_f in kit.get("items", []):
+				if String((it_f as Dictionary).get("id", "")) == String(worn_f):
+					if bool((it_f as Dictionary).get("covers_face", false)):
+						rec["armour"][sl_f] = null
+					break
+
+	var p_hold: Dictionary = p.get("hold", {}) if p.get("hold") is Dictionary else {}
+	rec["hold"] = sanitize_hold_props(p_hold)
 	return rec
 
 
-static func spawn_figure_from_preset(preset: Dictionary = {}, start_in_a_pose: bool = false) -> KCharFigure:
+## every piece any people's outfit names (all sexes, all tiers): a piece of the kit in none of them is an orphan
+static func outfit_piece_ids() -> Dictionary:
+	if not _outfit_ids_cache.is_empty():
+		return _outfit_ids_cache
+	_ensure_peoples()
+	for cid in _peoples_cache:
+		var pd: Dictionary = _peoples_cache[cid]
+		var outs: Variant = pd.get("outfits", {})
+		if not (outs is Dictionary):
+			continue
+		for sex in (outs as Dictionary):
+			var tiers: Variant = (outs as Dictionary)[sex]
+			if not (tiers is Dictionary):
+				continue
+			for tier in (tiers as Dictionary):
+				var o: Variant = (tiers as Dictionary)[tier]
+				if not (o is Dictionary):
+					continue
+				for sl in (o as Dictionary):
+					var v: Variant = (o as Dictionary)[sl]
+					if v is String:
+						_outfit_ids_cache[String(v)] = true
+	return _outfit_ids_cache
+
+
+## what can be worn in a slot by this body, in three groups: [label, id] for this people's pieces, other peoples', and
+## the orphans (in no people's outfit); each a piece whose model is there
+static func outfit_choices(body_id: String, culture_id: String, slot: String) -> Dictionary:
+	var kit := get_kit_dict(body_id)
+	var named := outfit_piece_ids()
+	var out := {"own": [], "others": [], "orphaned": []}
+	for it_v in kit.get("items", []):
+		var it: Dictionary = it_v
+		if String(it.get("slot", "")) != slot or String(it.get("glb", "")) == "":
+			continue
+		if not FileAccess.file_exists("%s/%s" % [CHAR_DIR, String(it["glb"])]):
+			continue
+		var id := String(it["id"])
+		var label := String(it.get("name", id))
+		var cult := String(it.get("culture", ""))
+		var grp := "orphaned" if not named.has(id) else ("own" if cult == culture_id else "others")
+		(out[grp] as Array).append([label, id])
+	for g in out:
+		(out[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return String(a[0]) < String(b[0]))
+	return out
+
+
+static func spawn_figure_from_preset(preset: Dictionary = {}, start_in_a_pose: bool = false, equip_held_props: bool = true) -> KCharFigure:
 	if not KratorSimCrowd.has_character_pieces():
 		return null
 	var p := get_active_preset() if preset.is_empty() else sanitize_preset(preset)
 	var body_id := "mpfb_female" if String(p.get("gender", "male")) == "female" else "mpfb_male"
 	if not ALLOWED_BODIES.has(body_id):
 		body_id = "mpfb_male"
-	var fig := KratorSimCrowd.create_cached_figure(body_id)
+	# a character made in the creator (or any preset with morphs of its own) is a full figure, with its pieces' blend
+	# shapes: the crowd's cached figure leaves the morphs and the ancestry out, and would draw it as the base body
+	var full: bool = String(p.get("preset_kind", "")) == "custom" or not (p.get("morph", {}) as Dictionary).is_empty()
+	var fig: KCharFigure = null
+	if full:
+		fig = KCharFigure.new()
+		fig.load_body(CHAR_DIR, body_id)
+	else:
+		fig = KratorSimCrowd.create_cached_figure(body_id)
 	if fig == null:
 		return null
+	fig.eye_window = true                 # a head piece that hangs over the eyes leaves them clear
 	var rec := build_kchar_record(p, fig.kit)
 	fig.apply(rec)
+	if equip_held_props and rec.get("hold") is Dictionary and not (rec["hold"] as Dictionary).is_empty():
+		fig.hold(rec["hold"] as Dictionary)
 	fig.cloth = true
 	if start_in_a_pose:
 		fig.play("")
@@ -884,18 +1736,26 @@ static func build_combat_spec_from_preset(preset: Dictionary) -> Dictionary:
 	var cid := String(p["culture"])
 	var cmeta := get_culture_meta(cid)
 	var body_id := "mpfb_female" if String(p["gender"]) == "female" else "mpfb_male"
+	var tier_s := String(p.get("tier", "")).strip_edges()
+	if tier_s == "":
+		tier_s = String(cmeta.get("tier", "trade"))
 
+	var p_hold: Dictionary = p.get("hold", {}) if p.get("hold") is Dictionary else {}
+	var clean_hold := sanitize_hold_props(p_hold)
 	var style_s := String(cmeta.get("spar_style", "martial_arts"))
-	var raw_hold: Dictionary = cmeta.get("spar_hold", {}) if cmeta.get("spar_hold") is Dictionary else {}
-	var clean_hold := sanitize_hold_props(raw_hold)
-	if style_s == "polearm" and not clean_hold.has("R"):
-		if FileAccess.file_exists("%s/pieces/props/msh_xanadu_spear.glb" % CHAR_DIR):
-			clean_hold = {"R": "msh_xanadu_spear", "both": true}
-		elif FileAccess.file_exists("%s/pieces/props/spear.glb" % CHAR_DIR):
-			clean_hold = {"R": "spear", "both": true}
-		else:
-			style_s = "martial_arts"
-			clean_hold = {}
+	if not clean_hold.is_empty():
+		style_s = "polearm" if clean_hold.has("R") else "martial_arts"
+	else:
+		var raw_hold: Dictionary = cmeta.get("spar_hold", {}) if cmeta.get("spar_hold") is Dictionary else {}
+		clean_hold = sanitize_hold_props(raw_hold)
+		if style_s == "polearm" and not clean_hold.has("R"):
+			if FileAccess.file_exists("%s/pieces/props/msh_xanadu_spear.glb" % CHAR_DIR):
+				clean_hold = {"R": "msh_xanadu_spear", "both": true}
+			elif FileAccess.file_exists("%s/pieces/props/spear.glb" % CHAR_DIR):
+				clean_hold = {"R": "spear", "both": true}
+			else:
+				style_s = "martial_arts"
+				clean_hold = {}
 
 	var mv: Dictionary = p.get("morph", {}) if p.get("morph") is Dictionary else {}
 	var m_mus := clampf(float(mv.get("muscle", 0.0)), -1.0, 1.0)
@@ -918,9 +1778,9 @@ static func build_combat_spec_from_preset(preset: Dictionary) -> Dictionary:
 		"preset_id": String(p["id"]),
 		"preset_data": p.duplicate(true),
 		"name": String(p["name"]),
-		"title": "%s · %s" % [String(cmeta.get("label", cid)), String(cmeta.get("outfit_label", "Adventurer"))],
+		"title": String(p.get("subtitle", "%s · %s" % [String(cmeta.get("label", cid)), String(cmeta.get("outfit_label", "Adventurer"))])),
 		"people": cid,
-		"tier": String(cmeta.get("tier", "trade")),
+		"tier": tier_s,
 		"body": body_id,
 		"seed": int(p.get("seed", 101)),
 		"style": style_s,
@@ -981,7 +1841,7 @@ class WalkerAvatarRig extends Node3D:
 		active_preset_data = clean
 		idle_clip = String(clean.get("idle_clip", "idle"))
 		position = Vector3(0.0, foot_offset_y, 0.0)
-		fig = api.call("spawn_figure_from_preset", clean) as KCharFigure
+		fig = api.call("spawn_figure_from_preset", clean, false, true) as KCharFigure
 		if fig != null:
 			fig.name = "AvatarFigure"
 			fig.position = Vector3.ZERO
@@ -1010,14 +1870,12 @@ class WalkerAvatarRig extends Node3D:
 		position = Vector3(0.0, foot_offset_y, 0.0)
 		var should_show := is_walk_mode and (not is_first_person)
 
-		# Graceful fallback if MakeHuman character pieces are absent in a minimal checkout
 		if fig == null or not is_instance_valid(fig):
 			visible = false
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):
 				fallback_mesh.visible = should_show
 			return
 
-		# Always suppress the legacy capsule placeholder when KCharFigure avatar is loaded
 		if fallback_mesh != null and is_instance_valid(fallback_mesh):
 			fallback_mesh.visible = false
 
@@ -1026,7 +1884,6 @@ class WalkerAvatarRig extends Node3D:
 			_yaw_initialized = false
 			return
 
-		# Respect temporary portrait-camera occlusion hiding if NpcTalkHUD is framing an NPC close-up
 		var portrait_hid := false
 		if is_inside_tree() and get_tree() != null and get_tree().root != null:
 			var talk_hud := get_tree().root.find_child("NpcTalkHUD", true, false)
@@ -1034,7 +1891,6 @@ class WalkerAvatarRig extends Node3D:
 				portrait_hid = true
 		visible = not portrait_hid
 
-		# Smooth facing: KCharFigure forward is +Z (`atan2(vx, vz)`), whereas Godot camera forward is `(-sin(yaw), 0, -cos(yaw))` (`yaw + PI`)
 		var h_spd := Vector2(world_horiz_vel.x, world_horiz_vel.z).length()
 		if not _yaw_initialized:
 			current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)
@@ -1048,7 +1904,6 @@ class WalkerAvatarRig extends Node3D:
 		else:
 			rotation = Vector3(0.0, current_yaw, 0.0)
 
-		# Locomotion animation crossfade & natural speed scaling
 		var want_clip := idle_clip if idle_clip != "" else "idle"
 		var anim_speed_scale := 1.0
 		if h_spd >= 0.25:

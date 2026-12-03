@@ -65,6 +65,8 @@ MECH({
     F.cb(0, 0.9, 0.725, 0.4, 0.16, 0.02, c('glass'), 'glass');
     F.chb(0, 0.55, 0.62, 0.42, 0.24, 0.1, 0.04, cr, 'paint', 'x');
     IZ.numeral(F, 0, 0.55, 0.675, 'III', 0.13);
+    MP.seat(F, R, 'torso', 0, 0.38, 0.05, { role: 'pilot', enclosed: true, iron: iron, trim: or, lean: -0.2 });
+    R.on('torso');
     /* the pack behind, a bedroll and a waterskin tied on */
     F.chb(0, 0.75, -0.72, 0.9, 0.85, 0.42, 0.1, gun, 'metal', 'z');
     for (let i = 0; i < 3; i++) F.cb(0, 0.5 + i * 0.2, -0.94, 0.6, 0.05, 0.04, iron, 'metal');

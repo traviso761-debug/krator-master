@@ -1,0 +1,1797 @@
+{
+  "schema": "krator.ehighlands_sim.v1",
+  "generated": "2026-12-03",
+  "days": 365,
+  "secs": 138,
+  "ledger_ok": true,
+  "origin_px": [
+    1095,
+    911
+  ],
+  "m_per_px": 2000,
+  "factions": [
+    {
+      "id": "tiguantin",
+      "name": "Principality of Tiguantin (Guari)"
+    },
+    {
+      "id": "hill_talei",
+      "name": "Hill Talei (Ausari Confederation)"
+    },
+    {
+      "id": "iziz",
+      "name": "Empire of Iziz (Talia & Plains Merchants)"
+    },
+    {
+      "id": "dasri",
+      "name": "Dasri Caravans & Salt Trains"
+    },
+    {
+      "id": "catch",
+      "name": "Catch-Bowl Gate Keepers"
+    },
+    {
+      "id": "jimjam",
+      "name": "Jimjamite & Historian Pilgrims"
+    }
+  ],
+  "goods": {
+    "grain": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "cheese": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "water": {
+      "unit": "l",
+      "weight": 1
+    },
+    "fodder": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "salt": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "charcoal": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "iron_ore": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "iron": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "tools": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "silver": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "wool": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "cloth": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "honey": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "tea": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "nitre": {
+      "unit": "kg",
+      "weight": 1
+    },
+    "almanacs": {
+      "unit": "ea",
+      "weight": 0.4
+    },
+    "spirits": {
+      "unit": "l",
+      "weight": 1
+    }
+  },
+  "settlements": [
+    {
+      "id": "s5p5j083tj",
+      "name": "Guari (Capital of the Four Benches)",
+      "faction": "tiguantin",
+      "people": 8516,
+      "px": [
+        1095,
+        911
+      ],
+      "elev_m": 3503,
+      "scene": "res://guari.tscn",
+      "made": {
+        "water": 85758282,
+        "fodder": 5162567,
+        "grain": 2250000,
+        "wool": 110000,
+        "cloth": 62000
+      },
+      "imported": {
+        "silver": 1225,
+        "almanacs": 2983,
+        "honey": 7283,
+        "charcoal": 230076,
+        "salt": 56928,
+        "tea": 25370
+      },
+      "exported": {
+        "tools": 633,
+        "cloth": 16433,
+        "salt": 15784,
+        "tea": 9883,
+        "charcoal": 49388,
+        "honey": 207,
+        "grain": 6229
+      },
+      "eaten": {
+        "charcoal": 237871,
+        "cheese": 16799,
+        "cloth": 12774,
+        "grain": 1490300,
+        "salt": 51096,
+        "tea": 18735,
+        "water": 31083400,
+        "honey": 8515,
+        "tools": 837,
+        "almanacs": 3406
+      },
+      "hungry": {
+        "tools": 5124,
+        "cheese": 51328,
+        "charcoal": 576
+      },
+      "stock": {
+        "grain": 1047448,
+        "water": 66006209,
+        "fodder": 4723108,
+        "salt": 2648,
+        "charcoal": 1613,
+        "silver": 1225,
+        "wool": 118800,
+        "cloth": 37753,
+        "honey": 661,
+        "tea": 1372,
+        "almanacs": 417
+      }
+    },
+    {
+      "id": "sguariumapa1",
+      "name": "Umapampa (Sanctuary & Pettai Press)",
+      "faction": "tiguantin",
+      "people": 4500,
+      "px": [
+        1104,
+        828
+      ],
+      "elev_m": 3751,
+      "scene": "res://umapampa.tscn",
+      "made": {
+        "water": 42986459,
+        "fodder": 2851529,
+        "grain": 540000,
+        "wool": 44999,
+        "almanacs": 42000
+      },
+      "imported": {
+        "tools": 44,
+        "honey": 4573,
+        "charcoal": 98970,
+        "tea": 10467,
+        "salt": 4495,
+        "cloth": 5152,
+        "grain": 125918
+      },
+      "exported": {
+        "almanacs": 5901
+      },
+      "eaten": {
+        "charcoal": 116999,
+        "cheese": 11096,
+        "grain": 742500,
+        "salt": 10598,
+        "tea": 12599,
+        "water": 16425000,
+        "cloth": 6299,
+        "honey": 5399,
+        "tools": 599
+      },
+      "hungry": {
+        "cheese": 33903,
+        "tools": 1650,
+        "salt": 14152
+      },
+      "stock": {
+        "grain": 69884,
+        "water": 30853061,
+        "fodder": 2510539,
+        "charcoal": 10821,
+        "wool": 48599,
+        "cloth": 407,
+        "honey": 506,
+        "tea": 975,
+        "almanacs": 39459
+      }
+    },
+    {
+      "id": "sguarikallp1",
+      "name": "Kallpamarca (Northern Bench & Apu Gate)",
+      "faction": "tiguantin",
+      "people": 2850,
+      "px": [
+        1097,
+        832
+      ],
+      "elev_m": 3546,
+      "scene": "res://kallpamarca.tscn",
+      "made": {
+        "water": 31130608,
+        "fodder": 3107318,
+        "grain": 979999,
+        "charcoal": 339999,
+        "honey": 35999,
+        "wool": 41999
+      },
+      "imported": {
+        "tools": 136,
+        "cloth": 2909,
+        "tea": 4258,
+        "salt": 3621
+      },
+      "exported": {
+        "honey": 11860,
+        "charcoal": 300545,
+        "grain": 113541
+      },
+      "eaten": {
+        "charcoal": 62700,
+        "cheese": 4217,
+        "grain": 484500,
+        "salt": 7838,
+        "water": 9362250,
+        "tea": 5130,
+        "cloth": 3420,
+        "honey": 1710,
+        "tools": 558
+      },
+      "hungry": {
+        "cheese": 12883,
+        "salt": 9262,
+        "tools": 1152
+      },
+      "stock": {
+        "grain": 477531,
+        "water": 24789744,
+        "fodder": 2996661,
+        "charcoal": 3954,
+        "wool": 45359,
+        "cloth": 333,
+        "honey": 25309,
+        "tea": 393
+      }
+    },
+    {
+      "id": "sguariqorip1",
+      "name": "Qoripata (Silver Smelter & South Tollhouse)",
+      "faction": "tiguantin",
+      "people": 2200,
+      "px": [
+        1097,
+        919
+      ],
+      "elev_m": 3392,
+      "scene": "res://qoripata.tscn",
+      "made": {
+        "water": 26417805,
+        "fodder": 3068069,
+        "grain": 479999,
+        "silver": 25999,
+        "wool": 23999
+      },
+      "imported": {
+        "tools": 487,
+        "cloth": 4475,
+        "iron": 420,
+        "salt": 12614,
+        "charcoal": 34765,
+        "tea": 3750,
+        "cheese": 11060
+      },
+      "exported": {
+        "silver": 2275,
+        "cloth": 2144,
+        "wool": 1750,
+        "tools": 4,
+        "salt": 1528,
+        "charcoal": 6004,
+        "tea": 393
+      },
+      "eaten": {
+        "charcoal": 40696,
+        "cheese": 13200,
+        "grain": 373999,
+        "salt": 13200,
+        "water": 7227000,
+        "tea": 3960,
+        "cloth": 2640,
+        "honey": 326,
+        "tools": 809
+      },
+      "hungry": {
+        "honey": 993,
+        "tools": 510,
+        "charcoal": 7704
+      },
+      "stock": {
+        "grain": 179776,
+        "cheese": 1115,
+        "water": 19739010,
+        "fodder": 2662068,
+        "salt": 1141,
+        "iron": 420,
+        "silver": 25804,
+        "wool": 24169,
+        "cloth": 342,
+        "tea": 374
+      }
+    },
+    {
+      "id": "sguarichaki1",
+      "name": "Chakipunku (Eastern Nitre & Salt Gate)",
+      "faction": "tiguantin",
+      "people": 1600,
+      "px": [
+        1170,
+        867
+      ],
+      "elev_m": 2364,
+      "scene": "res://chakipunku.tscn",
+      "made": {
+        "water": 20116509,
+        "fodder": 2306736,
+        "grain": 359999,
+        "salt": 319999,
+        "nitre": 119999,
+        "wool": 17999
+      },
+      "imported": {
+        "cloth": 2438,
+        "tools": 116,
+        "tea": 2362,
+        "charcoal": 20627
+      },
+      "exported": {
+        "cloth": 700,
+        "honey": 182,
+        "nitre": 6300,
+        "salt": 59227
+      },
+      "eaten": {
+        "charcoal": 29307,
+        "cheese": 2368,
+        "grain": 272000,
+        "salt": 9600,
+        "water": 5256000,
+        "tea": 2879,
+        "cloth": 1919,
+        "honey": 55,
+        "tools": 353
+      },
+      "hungry": {
+        "honey": 904,
+        "cheese": 7232,
+        "tools": 606,
+        "charcoal": 5892
+      },
+      "stock": {
+        "grain": 141654,
+        "water": 14827663,
+        "fodder": 1879744,
+        "salt": 276772,
+        "wool": 19439,
+        "cloth": 293,
+        "tea": 194,
+        "nitre": 123299
+      }
+    },
+    {
+      "id": "sguariviejo1",
+      "name": "Tiguantin Viejo (Cloud Forest & Archive Dig)",
+      "faction": "tiguantin",
+      "people": 1200,
+      "px": [
+        1093,
+        860
+      ],
+      "elev_m": 2682,
+      "scene": "res://tiguantin_viejo.tscn",
+      "made": {
+        "water": 21832364,
+        "fodder": 1729282,
+        "grain": 310000,
+        "tea": 57999,
+        "charcoal": 42000
+      },
+      "imported": {
+        "almanacs": 210,
+        "tools": 226,
+        "cloth": 1313,
+        "salt": 4314
+      },
+      "exported": {
+        "tea": 31388,
+        "charcoal": 32450
+      },
+      "eaten": {
+        "charcoal": 11999,
+        "grain": 191999,
+        "water": 4380000,
+        "cheese": 1480,
+        "salt": 5533,
+        "cloth": 1320,
+        "tools": 404
+      },
+      "hungry": {
+        "cheese": 4519,
+        "salt": 1067,
+        "tools": 315
+      },
+      "stock": {
+        "grain": 155875,
+        "water": 21619224,
+        "fodder": 1737262,
+        "salt": 409,
+        "charcoal": 911,
+        "cloth": 319,
+        "tea": 31251,
+        "almanacs": 210
+      }
+    },
+    {
+      "id": "stalei000001",
+      "name": "Airuna (Hill Talei Upland Seat & Forge Quarter)",
+      "faction": "hill_talei",
+      "people": 1600,
+      "px": [
+        1032,
+        1050
+      ],
+      "elev_m": 2660,
+      "scene": "res://airuna.tscn",
+      "made": {
+        "water": 24594480,
+        "fodder": 3151728,
+        "grain": 419999,
+        "cheese": 84999,
+        "wool": 28000,
+        "iron": 77999,
+        "tools": 47999
+      },
+      "imported": {
+        "iron_ore": 2800,
+        "spirits": 4036,
+        "salt": 11229,
+        "charcoal": 21465
+      },
+      "exported": {
+        "tools": 3780,
+        "spirits": 723,
+        "cloth": 317,
+        "cheese": 6622,
+        "salt": 3602
+      },
+      "eaten": {
+        "charcoal": 25599,
+        "cheese": 25599,
+        "grain": 259200,
+        "salt": 9600,
+        "water": 5839999,
+        "spirits": 3999,
+        "cloth": 117,
+        "tea": 474,
+        "tools": 1280
+      },
+      "hungry": {
+        "cloth": 1642,
+        "tea": 1445
+      },
+      "stock": {
+        "grain": 211929,
+        "cheese": 59578,
+        "water": 18571332,
+        "fodder": 2668306,
+        "salt": 395,
+        "charcoal": 2179,
+        "iron_ore": 2800,
+        "iron": 84239,
+        "tools": 46779,
+        "wool": 30240,
+        "spirits": 301
+      }
+    },
+    {
+      "id": "stalei000005",
+      "name": "Furtxa (Crest Iron Works & Nuraghe)",
+      "faction": "hill_talei",
+      "people": 343,
+      "px": [
+        1038,
+        1024
+      ],
+      "elev_m": 3652,
+      "scene": "res://furtxa.tscn",
+      "made": {
+        "water": 7363295,
+        "fodder": 1140720,
+        "grain": 71999,
+        "iron_ore": 184999,
+        "iron": 63999,
+        "charcoal": 37999,
+        "wool": 7999
+      },
+      "imported": {
+        "tools": 387,
+        "spirits": 718,
+        "salt": 1795,
+        "cheese": 5174
+      },
+      "exported": {
+        "iron_ore": 2800,
+        "charcoal": 21668
+      },
+      "eaten": {
+        "grain": 54879,
+        "water": 1126755,
+        "charcoal": 4802,
+        "cheese": 6173,
+        "salt": 2058,
+        "spirits": 685,
+        "cloth": 85,
+        "tea": 85,
+        "tools": 240
+      },
+      "hungry": {
+        "cloth": 257,
+        "tea": 257
+      },
+      "stock": {
+        "grain": 27946,
+        "cheese": 524,
+        "water": 6641516,
+        "fodder": 1104964,
+        "salt": 245,
+        "charcoal": 14569,
+        "iron_ore": 196999,
+        "iron": 69119,
+        "tools": 207,
+        "wool": 8639,
+        "spirits": 203
+      }
+    },
+    {
+      "id": "stalei000002",
+      "name": "Samarfera (Summer Fair Basin Village)",
+      "faction": "hill_talei",
+      "people": 310,
+      "px": [
+        1094,
+        990
+      ],
+      "elev_m": 3350,
+      "scene": "res://samarfera.tscn",
+      "made": {
+        "water": 8819120,
+        "fodder": 1572967,
+        "grain": 81999,
+        "cheese": 41999,
+        "wool": 21999,
+        "iron": 15999
+      },
+      "imported": {
+        "tools": 331,
+        "salt": 1639,
+        "charcoal": 3624,
+        "spirits": 521
+      },
+      "exported": {},
+      "eaten": {
+        "grain": 49600,
+        "water": 1018350,
+        "cheese": 5579,
+        "charcoal": 4340,
+        "salt": 1860,
+        "spirits": 620,
+        "cloth": 77,
+        "tea": 77,
+        "tools": 217
+      },
+      "hungry": {
+        "cloth": 232,
+        "tea": 232
+      },
+      "stock": {
+        "grain": 42184,
+        "cheese": 39780,
+        "water": 7471589,
+        "fodder": 1414266,
+        "salt": 238,
+        "charcoal": 355,
+        "iron": 17279,
+        "tools": 168,
+        "wool": 23759,
+        "spirits": 54
+      }
+    },
+    {
+      "id": "stalei000003",
+      "name": "Nurzkeita (North-Gate Pass Saddle)",
+      "faction": "hill_talei",
+      "people": 297,
+      "px": [
+        1084,
+        954
+      ],
+      "elev_m": 2532,
+      "scene": "res://nurzkeita.tscn",
+      "made": {
+        "water": 10719786,
+        "fodder": 2034176,
+        "grain": 77999,
+        "cheese": 25999,
+        "iron": 14000,
+        "charcoal": 17999
+      },
+      "imported": {
+        "spirits": 5208,
+        "cloth": 392,
+        "tools": 2562,
+        "salt": 6269,
+        "tea": 247
+      },
+      "exported": {
+        "iron": 4620,
+        "tools": 2414,
+        "cheese": 12338,
+        "salt": 4670,
+        "spirits": 4559,
+        "charcoal": 3657
+      },
+      "eaten": {
+        "grain": 47519,
+        "water": 975645,
+        "cheese": 5346,
+        "charcoal": 4157,
+        "salt": 1781,
+        "spirits": 594,
+        "cloth": 297,
+        "tea": 297,
+        "tools": 196
+      },
+      "hungry": {
+        "tools": 11
+      },
+      "stock": {
+        "grain": 39854,
+        "cheese": 10395,
+        "water": 6975835,
+        "fodder": 1392308,
+        "salt": 258,
+        "charcoal": 11625,
+        "iron": 10500,
+        "tools": 4,
+        "cloth": 169,
+        "tea": 24,
+        "spirits": 202
+      }
+    },
+    {
+      "id": "stalei000004",
+      "name": "Uintarfera (Lee-Steppe Winter Fair Village)",
+      "faction": "hill_talei",
+      "people": 286,
+      "px": [
+        1080,
+        1052
+      ],
+      "elev_m": 2651,
+      "scene": "res://uintarfera.tscn",
+      "made": {
+        "water": 7483218,
+        "fodder": 1383272,
+        "grain": 79999,
+        "cheese": 37999,
+        "wool": 23999,
+        "iron": 14000
+      },
+      "imported": {
+        "tools": 320,
+        "cloth": 106,
+        "salt": 1532
+      },
+      "exported": {},
+      "eaten": {
+        "grain": 45759,
+        "water": 939510,
+        "cheese": 5147,
+        "charcoal": 988,
+        "salt": 1716,
+        "spirits": 142,
+        "cloth": 177,
+        "tea": 71,
+        "tools": 200
+      },
+      "hungry": {
+        "charcoal": 3015,
+        "spirits": 430,
+        "tea": 214,
+        "cloth": 108
+      },
+      "stock": {
+        "grain": 43267,
+        "cheese": 35892,
+        "water": 7052356,
+        "fodder": 1424196,
+        "salt": 240,
+        "iron": 15120,
+        "tools": 170,
+        "wool": 25919
+      }
+    },
+    {
+      "id": "gate.talia",
+      "name": "Talia & Iziz Lowland Gate",
+      "faction": "iziz",
+      "people": 0,
+      "px": [
+        1072,
+        936
+      ],
+      "elev_m": 0,
+      "scene": null,
+      "made": {},
+      "imported": {
+        "cheese": 1225,
+        "iron": 4200,
+        "tools": 2042,
+        "cloth": 1575,
+        "silver": 1050,
+        "wool": 1750
+      },
+      "exported": {
+        "spirits": 5214,
+        "salt": 14099
+      },
+      "eaten": {},
+      "hungry": {},
+      "stock": {
+        "grain": 2000000,
+        "cheese": 1225,
+        "water": 196556890,
+        "fodder": 19282561,
+        "salt": 1485901,
+        "iron": 4200,
+        "tools": 2042,
+        "silver": 1050,
+        "wool": 1750,
+        "cloth": 1575,
+        "tea": 200000,
+        "spirits": 194786
+      }
+    },
+    {
+      "id": "gate.dasri",
+      "name": "Dasri & East Bowl Gate",
+      "faction": "dasri",
+      "people": 0,
+      "px": [
+        1215,
+        895
+      ],
+      "elev_m": 0,
+      "scene": null,
+      "made": {},
+      "imported": {
+        "cloth": 700,
+        "honey": 182,
+        "nitre": 6300
+      },
+      "exported": {},
+      "eaten": {},
+      "hungry": {},
+      "stock": {
+        "grain": 2000000,
+        "water": 198037376,
+        "fodder": 19591040,
+        "salt": 1500000,
+        "cloth": 700,
+        "honey": 182,
+        "tea": 200000,
+        "nitre": 6300,
+        "spirits": 200000
+      }
+    },
+    {
+      "id": "gate.catch",
+      "name": "Catch & Esper Descent Gate",
+      "faction": "catch",
+      "people": 0,
+      "px": [
+        1025,
+        1110
+      ],
+      "elev_m": 0,
+      "scene": null,
+      "made": {},
+      "imported": {
+        "cheese": 1400,
+        "cloth": 211
+      },
+      "exported": {
+        "salt": 8427
+      },
+      "eaten": {},
+      "hungry": {},
+      "stock": {
+        "grain": 2000000,
+        "cheese": 1400,
+        "water": 198843150,
+        "fodder": 19758940,
+        "salt": 1491573,
+        "cloth": 211,
+        "tea": 200000,
+        "spirits": 200000
+      }
+    },
+    {
+      "id": "gate.jimjam",
+      "name": "Jimjam & Historian Pilgrim Circuit",
+      "faction": "jimjam",
+      "people": 0,
+      "px": [
+        1140,
+        790
+      ],
+      "elev_m": 0,
+      "scene": null,
+      "made": {},
+      "imported": {
+        "almanacs": 2625
+      },
+      "exported": {
+        "tea": 5198,
+        "grain": 7208
+      },
+      "eaten": {},
+      "hungry": {},
+      "stock": {
+        "grain": 1992792,
+        "water": 199025150,
+        "fodder": 19796882,
+        "salt": 1500000,
+        "tea": 194802,
+        "almanacs": 2625,
+        "spirits": 200000
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "road.gu.kallpa",
+      "from": "sguarikallp1",
+      "to": "s5p5j083tj",
+      "from_px": [
+        1097,
+        832
+      ],
+      "to_px": [
+        1095,
+        911
+      ],
+      "km": 202,
+      "days": 8.4,
+      "carriers": 4,
+      "cap": 18000,
+      "goods": {
+        "sguarikallp1": [
+          "grain",
+          "charcoal",
+          "honey",
+          "wool"
+        ],
+        "s5p5j083tj": [
+          "cloth",
+          "tools",
+          "salt",
+          "tea"
+        ]
+      },
+      "landed": {
+        "s5p5j083tj>sguarikallp1": {
+          "tools": 136,
+          "cloth": 2909,
+          "salt": 3621,
+          "tea": 1549
+        },
+        "sguarikallp1>s5p5j083tj": {
+          "honey": 7283,
+          "charcoal": 197904
+        }
+      }
+    },
+    {
+      "id": "road.kallpa.umapampa",
+      "from": "sguarikallp1",
+      "to": "sguariumapa1",
+      "from_px": [
+        1097,
+        832
+      ],
+      "to_px": [
+        1104,
+        828
+      ],
+      "km": 21,
+      "days": 1,
+      "carriers": 4,
+      "cap": 16000,
+      "goods": {
+        "sguarikallp1": [
+          "grain",
+          "charcoal",
+          "honey"
+        ],
+        "sguariumapa1": [
+          "almanacs",
+          "wool"
+        ]
+      },
+      "landed": {
+        "sguarikallp1>sguariumapa1": {
+          "honey": 4367,
+          "charcoal": 98970,
+          "grain": 112906
+        }
+      }
+    },
+    {
+      "id": "road.gu.umapampa",
+      "from": "sguariumapa1",
+      "to": "s5p5j083tj",
+      "from_px": [
+        1104,
+        828
+      ],
+      "to_px": [
+        1095,
+        911
+      ],
+      "km": 214,
+      "days": 8.9,
+      "carriers": 4,
+      "cap": 14000,
+      "goods": {
+        "sguariumapa1": [
+          "almanacs",
+          "wool"
+        ],
+        "s5p5j083tj": [
+          "grain",
+          "cloth",
+          "salt",
+          "honey",
+          "tools",
+          "tea"
+        ]
+      },
+      "landed": {
+        "s5p5j083tj>sguariumapa1": {
+          "tools": 44,
+          "salt": 4495,
+          "cloth": 5152,
+          "tea": 2354,
+          "honey": 206,
+          "grain": 6143
+        },
+        "sguariumapa1>s5p5j083tj": {
+          "almanacs": 2983
+        }
+      }
+    },
+    {
+      "id": "road.gu.qoripata",
+      "from": "sguariqorip1",
+      "to": "s5p5j083tj",
+      "from_px": [
+        1097,
+        919
+      ],
+      "to_px": [
+        1095,
+        911
+      ],
+      "km": 21,
+      "days": 1,
+      "carriers": 4,
+      "cap": 16000,
+      "goods": {
+        "sguariqorip1": [
+          "silver",
+          "wool"
+        ],
+        "s5p5j083tj": [
+          "grain",
+          "charcoal",
+          "salt",
+          "cloth",
+          "tea",
+          "tools"
+        ]
+      },
+      "landed": {
+        "sguariqorip1>s5p5j083tj": {
+          "silver": 1225
+        },
+        "s5p5j083tj>sguariqorip1": {
+          "tools": 111,
+          "cloth": 4303,
+          "salt": 2932,
+          "charcoal": 33428,
+          "tea": 3606
+        }
+      }
+    },
+    {
+      "id": "road.gu.chaki",
+      "from": "sguarichaki1",
+      "to": "s5p5j083tj",
+      "from_px": [
+        1170,
+        867
+      ],
+      "to_px": [
+        1095,
+        911
+      ],
+      "km": 223,
+      "days": 9.3,
+      "carriers": 4,
+      "cap": 16000,
+      "goods": {
+        "sguarichaki1": [
+          "salt",
+          "nitre"
+        ],
+        "s5p5j083tj": [
+          "grain",
+          "charcoal",
+          "cloth",
+          "tea",
+          "tools"
+        ]
+      },
+      "landed": {
+        "s5p5j083tj>sguarichaki1": {
+          "cloth": 2438,
+          "tools": 116,
+          "tea": 2362,
+          "charcoal": 15960
+        },
+        "sguarichaki1>s5p5j083tj": {
+          "salt": 56928
+        }
+      }
+    },
+    {
+      "id": "road.gu.viejo",
+      "from": "sguariviejo1",
+      "to": "s5p5j083tj",
+      "from_px": [
+        1093,
+        860
+      ],
+      "to_px": [
+        1095,
+        911
+      ],
+      "km": 131,
+      "days": 5.4,
+      "carriers": 3,
+      "cap": 12000,
+      "goods": {
+        "sguariviejo1": [
+          "tea",
+          "charcoal"
+        ],
+        "s5p5j083tj": [
+          "salt",
+          "cloth",
+          "tools",
+          "almanacs"
+        ]
+      },
+      "landed": {
+        "s5p5j083tj>sguariviejo1": {
+          "tools": 226,
+          "cloth": 1313,
+          "salt": 4314
+        },
+        "sguariviejo1>s5p5j083tj": {
+          "tea": 25370,
+          "charcoal": 32172
+        }
+      }
+    },
+    {
+      "id": "road.kallpa.viejo",
+      "from": "sguarikallp1",
+      "to": "sguariviejo1",
+      "from_px": [
+        1097,
+        832
+      ],
+      "to_px": [
+        1093,
+        860
+      ],
+      "km": 72,
+      "days": 3,
+      "carriers": 2,
+      "cap": 10000,
+      "goods": {
+        "sguarikallp1": [
+          "grain",
+          "honey"
+        ],
+        "sguariviejo1": [
+          "tea"
+        ]
+      },
+      "landed": {
+        "sguariviejo1>sguarikallp1": {
+          "tea": 2709
+        }
+      }
+    },
+    {
+      "id": "road.umapampa.viejo",
+      "from": "sguariumapa1",
+      "to": "sguariviejo1",
+      "from_px": [
+        1104,
+        828
+      ],
+      "to_px": [
+        1093,
+        860
+      ],
+      "km": 87,
+      "days": 3.6,
+      "carriers": 2,
+      "cap": 10000,
+      "goods": {
+        "sguariumapa1": [
+          "almanacs"
+        ],
+        "sguariviejo1": [
+          "tea"
+        ]
+      },
+      "landed": {
+        "sguariumapa1>sguariviejo1": {
+          "almanacs": 210
+        },
+        "sguariviejo1>sguariumapa1": {
+          "tea": 2975
+        }
+      }
+    },
+    {
+      "id": "road.fx.ai",
+      "from": "stalei000005",
+      "to": "stalei000001",
+      "from_px": [
+        1038,
+        1024
+      ],
+      "to_px": [
+        1032,
+        1050
+      ],
+      "km": 68,
+      "days": 2.8,
+      "carriers": 4,
+      "cap": 14000,
+      "goods": {
+        "stalei000005": [
+          "iron_ore",
+          "iron",
+          "charcoal"
+        ],
+        "stalei000001": [
+          "grain",
+          "cheese",
+          "salt",
+          "tools",
+          "spirits"
+        ]
+      },
+      "landed": {
+        "stalei000005>stalei000001": {
+          "iron_ore": 2800,
+          "charcoal": 21465
+        },
+        "stalei000001>stalei000005": {
+          "tools": 387,
+          "spirits": 718,
+          "salt": 1795,
+          "cheese": 5174
+        }
+      }
+    },
+    {
+      "id": "road.ui.ai",
+      "from": "stalei000004",
+      "to": "stalei000001",
+      "from_px": [
+        1080,
+        1052
+      ],
+      "to_px": [
+        1032,
+        1050
+      ],
+      "km": 123,
+      "days": 5.1,
+      "carriers": 3,
+      "cap": 12000,
+      "goods": {
+        "stalei000004": [
+          "cheese",
+          "wool",
+          "grain"
+        ],
+        "stalei000001": [
+          "tools",
+          "iron",
+          "salt",
+          "cloth"
+        ]
+      },
+      "landed": {
+        "stalei000001>stalei000004": {
+          "tools": 320,
+          "cloth": 106,
+          "salt": 1532
+        }
+      }
+    },
+    {
+      "id": "road.sf.ai",
+      "from": "stalei000002",
+      "to": "stalei000001",
+      "from_px": [
+        1094,
+        990
+      ],
+      "to_px": [
+        1032,
+        1050
+      ],
+      "km": 221,
+      "days": 9.2,
+      "carriers": 3,
+      "cap": 12000,
+      "goods": {
+        "stalei000002": [
+          "cheese",
+          "wool",
+          "iron"
+        ],
+        "stalei000001": [
+          "tools",
+          "grain",
+          "salt"
+        ]
+      },
+      "landed": {
+        "stalei000001>stalei000002": {
+          "tools": 331,
+          "salt": 260
+        }
+      }
+    },
+    {
+      "id": "road.sf.ui",
+      "from": "stalei000002",
+      "to": "stalei000004",
+      "from_px": [
+        1094,
+        990
+      ],
+      "to_px": [
+        1080,
+        1052
+      ],
+      "km": 163,
+      "days": 6.8,
+      "carriers": 2,
+      "cap": 10000,
+      "goods": {
+        "stalei000002": [
+          "cheese",
+          "wool"
+        ],
+        "stalei000004": [
+          "grain"
+        ]
+      },
+      "landed": {}
+    },
+    {
+      "id": "road.nk.sf",
+      "from": "stalei000003",
+      "to": "stalei000002",
+      "from_px": [
+        1084,
+        954
+      ],
+      "to_px": [
+        1094,
+        990
+      ],
+      "km": 96,
+      "days": 4,
+      "carriers": 3,
+      "cap": 12000,
+      "goods": {
+        "stalei000003": [
+          "salt",
+          "spirits",
+          "charcoal"
+        ],
+        "stalei000002": [
+          "iron",
+          "cheese",
+          "wool"
+        ]
+      },
+      "landed": {
+        "stalei000003>stalei000002": {
+          "salt": 1379,
+          "charcoal": 3624,
+          "spirits": 521
+        }
+      }
+    },
+    {
+      "id": "road.nk.ai",
+      "from": "stalei000003",
+      "to": "stalei000001",
+      "from_px": [
+        1084,
+        954
+      ],
+      "to_px": [
+        1032,
+        1050
+      ],
+      "km": 279,
+      "days": 11.6,
+      "carriers": 3,
+      "cap": 14000,
+      "goods": {
+        "stalei000003": [
+          "salt",
+          "spirits"
+        ],
+        "stalei000001": [
+          "iron",
+          "tools",
+          "cheese",
+          "wool"
+        ]
+      },
+      "landed": {
+        "stalei000001>stalei000003": {
+          "tools": 2562
+        },
+        "stalei000003>stalei000001": {
+          "spirits": 4036,
+          "salt": 3277
+        }
+      }
+    },
+    {
+      "id": "road.nk.qp",
+      "from": "stalei000003",
+      "to": "sguariqorip1",
+      "from_px": [
+        1084,
+        954
+      ],
+      "to_px": [
+        1097,
+        919
+      ],
+      "km": 96,
+      "days": 4,
+      "carriers": 3,
+      "cap": 14000,
+      "goods": {
+        "stalei000003": [
+          "iron",
+          "tools",
+          "cheese",
+          "spirits"
+        ],
+        "sguariqorip1": [
+          "salt",
+          "silver",
+          "cloth",
+          "tea",
+          "charcoal"
+        ]
+      },
+      "landed": {
+        "stalei000003>sguariqorip1": {
+          "iron": 420,
+          "tools": 372,
+          "cheese": 11060
+        },
+        "sguariqorip1>stalei000003": {
+          "cloth": 392,
+          "salt": 1405,
+          "tea": 247
+        }
+      }
+    },
+    {
+      "id": "road.gu.nk",
+      "from": "sguariqorip1",
+      "to": "sguarichaki1",
+      "from_px": [
+        1097,
+        919
+      ],
+      "to_px": [
+        1170,
+        867
+      ],
+      "km": 229,
+      "days": 9.6,
+      "carriers": 2,
+      "cap": 12000,
+      "goods": {
+        "sguariqorip1": [
+          "charcoal",
+          "silver"
+        ],
+        "sguarichaki1": [
+          "salt"
+        ]
+      },
+      "landed": {
+        "sguariqorip1>sguarichaki1": {
+          "charcoal": 4667
+        },
+        "sguarichaki1>sguariqorip1": {
+          "salt": 440
+        }
+      }
+    },
+    {
+      "id": "trade.gate.talia.nk",
+      "from": "gate.talia",
+      "to": "stalei000003",
+      "from_px": [
+        1072,
+        936
+      ],
+      "to_px": [
+        1084,
+        954
+      ],
+      "km": 55,
+      "days": 2.3,
+      "carriers": 4,
+      "cap": 16000,
+      "goods": {
+        "gate.talia": [
+          "salt",
+          "spirits"
+        ],
+        "stalei000003": [
+          "iron",
+          "tools",
+          "cheese",
+          "wool"
+        ]
+      },
+      "landed": {
+        "gate.talia>stalei000003": {
+          "spirits": 5208,
+          "salt": 4864
+        },
+        "stalei000003>gate.talia": {
+          "cheese": 1225,
+          "iron": 4200,
+          "tools": 2042
+        }
+      }
+    },
+    {
+      "id": "trade.gate.talia.qp",
+      "from": "gate.talia",
+      "to": "sguariqorip1",
+      "from_px": [
+        1072,
+        936
+      ],
+      "to_px": [
+        1097,
+        919
+      ],
+      "km": 77,
+      "days": 3.2,
+      "carriers": 4,
+      "cap": 16000,
+      "goods": {
+        "gate.talia": [
+          "salt",
+          "spirits"
+        ],
+        "sguariqorip1": [
+          "silver",
+          "cloth",
+          "wool"
+        ]
+      },
+      "landed": {
+        "sguariqorip1>gate.talia": {
+          "cloth": 1575,
+          "silver": 1050,
+          "wool": 1750
+        },
+        "gate.talia>sguariqorip1": {
+          "salt": 9125
+        }
+      }
+    },
+    {
+      "id": "trade.gate.dasri.ck",
+      "from": "gate.dasri",
+      "to": "sguarichaki1",
+      "from_px": [
+        1215,
+        895
+      ],
+      "to_px": [
+        1170,
+        867
+      ],
+      "km": 136,
+      "days": 5.7,
+      "carriers": 4,
+      "cap": 18000,
+      "goods": {
+        "gate.dasri": [
+          "salt"
+        ],
+        "sguarichaki1": [
+          "nitre",
+          "grain",
+          "honey",
+          "tea",
+          "cloth"
+        ]
+      },
+      "landed": {
+        "sguarichaki1>gate.dasri": {
+          "cloth": 700,
+          "honey": 182,
+          "nitre": 6300
+        }
+      }
+    },
+    {
+      "id": "trade.gate.catch.ai",
+      "from": "gate.catch",
+      "to": "stalei000001",
+      "from_px": [
+        1025,
+        1110
+      ],
+      "to_px": [
+        1032,
+        1050
+      ],
+      "km": 155,
+      "days": 6.4,
+      "carriers": 3,
+      "cap": 14000,
+      "goods": {
+        "gate.catch": [
+          "salt"
+        ],
+        "stalei000001": [
+          "cheese",
+          "iron",
+          "tools",
+          "cloth"
+        ]
+      },
+      "landed": {
+        "stalei000001>gate.catch": {
+          "cheese": 1400,
+          "cloth": 211
+        },
+        "gate.catch>stalei000001": {
+          "salt": 7952
+        }
+      }
+    },
+    {
+      "id": "trade.gate.jimjam.um",
+      "from": "gate.jimjam",
+      "to": "sguariumapa1",
+      "from_px": [
+        1140,
+        790
+      ],
+      "to_px": [
+        1104,
+        828
+      ],
+      "km": 134,
+      "days": 5.6,
+      "carriers": 3,
+      "cap": 12000,
+      "goods": {
+        "gate.jimjam": [
+          "grain",
+          "tea"
+        ],
+        "sguariumapa1": [
+          "almanacs",
+          "silver",
+          "wool"
+        ]
+      },
+      "landed": {
+        "sguariumapa1>gate.jimjam": {
+          "almanacs": 2625
+        },
+        "gate.jimjam>sguariumapa1": {
+          "tea": 5138,
+          "grain": 6869
+        }
+      }
+    }
+  ],
+  "cuts": [
+    {
+      "road": "road.gu.qoripata",
+      "taken": {
+        "sguariqorip1:cloth": 172,
+        "sguariqorip1:tools": 4,
+        "sguariqorip1:charcoal": 1337,
+        "sguariqorip1:salt": 117,
+        "sguariqorip1:tea": 144
+      }
+    }
+  ],
+  "gateways": [
+    {
+      "id": "gate.talia",
+      "name": "Talia & Iziz Lowland Gate",
+      "faction": "iziz",
+      "px": 1072,
+      "py": 936,
+      "in": [
+        "salt",
+        "spirits"
+      ],
+      "out": [
+        "iron",
+        "tools",
+        "silver",
+        "wool",
+        "cheese",
+        "cloth"
+      ],
+      "expect": {
+        "iron": 120,
+        "tools": 60,
+        "silver": 30,
+        "cloth": 45,
+        "wool": 50,
+        "cheese": 35
+      }
+    },
+    {
+      "id": "gate.dasri",
+      "name": "Dasri & East Bowl Gate",
+      "faction": "dasri",
+      "px": 1215,
+      "py": 895,
+      "in": [
+        "salt"
+      ],
+      "out": [
+        "nitre",
+        "grain",
+        "honey",
+        "tea",
+        "cloth"
+      ],
+      "expect": {
+        "nitre": 180,
+        "grain": 220,
+        "honey": 25,
+        "tea": 40,
+        "cloth": 20
+      }
+    },
+    {
+      "id": "gate.catch",
+      "name": "Catch & Esper Descent Gate",
+      "faction": "catch",
+      "px": 1025,
+      "py": 1110,
+      "in": [
+        "salt",
+        "nitre"
+      ],
+      "out": [
+        "silver",
+        "cheese",
+        "honey",
+        "cloth"
+      ],
+      "expect": {
+        "silver": 15,
+        "cheese": 40,
+        "honey": 20,
+        "cloth": 20
+      }
+    },
+    {
+      "id": "gate.jimjam",
+      "name": "Jimjam & Historian Pilgrim Circuit",
+      "faction": "jimjam",
+      "px": 1140,
+      "py": 790,
+      "in": [
+        "grain",
+        "tea"
+      ],
+      "out": [
+        "almanacs",
+        "silver",
+        "tea"
+      ],
+      "expect": {
+        "almanacs": 75,
+        "silver": 12,
+        "tea": 25
+      }
+    }
+  ]
+}

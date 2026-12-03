@@ -102,6 +102,9 @@ var _world_stations: Array = []
 var _broken_crusts: Dictionary = {}
 var _last_hazard_toast_id := ""
 var _hazard_tick_accum := 0.0
+var hazard_world: KHazardWorld = null     # the plan's hazards live for the walker (krator/hazard/khazard_world.gd)
+var _hazard_frame: Node3D = null          # (the plan's region space, under the stream's floating origin)
+var _user_speed := 1.0
 
 
 func _parse_args() -> void:
@@ -207,7 +210,7 @@ func _wire_ui() -> void:
 	)
 	ui.ground_requested.connect(func(): W.to_ground())
 	ui.ride_toggled.connect(_toggle_ride_road)
-	ui.speed_selected.connect(func(mult: float): W.speed_mul = mult)
+	ui.speed_selected.connect(func(mult: float): _user_speed = mult; W.speed_mul = mult)
 	ui.tool_changed.connect(_on_tool_changed)
 	ui.pin_action.connect(_on_pin_action)
 	ui.layer_toggled.connect(func(ln: String, on: bool):
@@ -243,6 +246,10 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 		remove_child(W)
 		W.queue_free()
 		W = null
+	if hazard_world != null:
+		hazard_world.queue_free()
+		_hazard_frame.queue_free()
+		hazard_world = null
 	traffic = null
 	carts = null
 	_shown = 0
@@ -260,6 +267,14 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	W.stream.flora_enabled = _flora_vis
 	W.interactive = true
 	add_child(W)
+	# the plan's hazards (region space, in season) as a live KHazardSet the walker stands among
+	_hazard_frame = Node3D.new()
+	_hazard_frame.name = "HazardFrame"
+	add_child(_hazard_frame)
+	hazard_world = KHazardWorld.attach(self, null, {"frame": _hazard_frame})   # (the plan, not a tile's export)
+	var plan_hz: Variant = W.stream.index.get("hazards") if W.stream != null else null
+	if plan_hz is Array:
+		hazard_world.use_records(plan_hz, func(rec: Dictionary) -> bool: return WHAZ.in_season(rec, WHAZ.year_day(season_day + minute / 1440.0)))
 	W.cam.current = true
 	_underwater_fx = KratorUnderwaterFx.new()
 	W.cam.add_child(_underwater_fx)
@@ -276,6 +291,7 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	_build_overlays()
 
 	var at := _start(use_cmdline_at)
+	var pend_at_s := str(KratorGalleryNav.pending_entry.get("at", "")).strip_edges() if use_cmdline_at else ""
 	if use_cmdline_at and _cli_cam != "":
 		var cp := _cli_cam.split(",", false)
 		if cp.size() >= 3:
@@ -285,7 +301,7 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 		if wp0.size() >= 2:
 			at = Vector2(float(wp0[0]), float(wp0[1]))
 	W.start_at(at.x, at.y)
-	if not (use_cmdline_at and (_has_cli_at or _cli_cam != "" or _cli_walk_at != "")) and str(W.stream.index.get("region", "")) == "oidong-highrift":
+	if not (use_cmdline_at and (_has_cli_at or _cli_cam != "" or _cli_walk_at != "" or (pend_at_s != "" and pend_at_s != "sq80bzd7ep"))) and str(W.stream.index.get("region", "")) == "oidong-highrift":
 		W._yaw = deg_to_rad(173.3)
 		W._pitch = deg_to_rad(5.8)
 		W._follow(true)
@@ -471,32 +487,46 @@ func _on_stream_rebased(_delta: Vector3) -> void:
 		)
 
 
+func _resolve_at_token(v: String) -> Variant:
+	var I: Dictionary = W.stream.index
+	if v == "strongbow":
+		var p := W.stream.place("sfgtxw10kr")
+		if p.get("arcology") is Dictionary:
+			var at: Array = p["arcology"]["at"]
+			return Vector2(float(at[0]) + 120.0, float(at[2]))
+		if p.has("pin"):
+			return Vector2(float(p["pin"][0]), float(p["pin"][1]))
+	var by_place := W.stream.place(v)
+	if not by_place.is_empty() and by_place.has("pin"):
+		if v == "sq80bzd7ep" and str(I.get("region", "")) == "oidong-highrift":
+			return Vector2(-154000.2, -26337.9)
+		return Vector2(float(by_place["pin"][0]), float(by_place["pin"][1]))
+	for pl in I.get("places", []):
+		if str(pl.get("name", "")).to_lower().find(v.to_lower()) >= 0 and pl.has("pin"):
+			return Vector2(float(pl["pin"][0]), float(pl["pin"][1]))
+	if W.stream.stream_villages != null:
+		var fv: Dictionary = W.stream.stream_villages.find_village(v)
+		if not fv.is_empty():
+			return Vector2(float(fv["x"]), float(fv["z"]))
+	var xz := v.split(",")
+	if xz.size() == 2:
+		return Vector2(float(xz[0]), float(xz[1]))
+	return null
+
+
 func _start(use_cmdline_at := true) -> Vector2:
 	var I: Dictionary = W.stream.index
 	if use_cmdline_at:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--at="):
-				var v := a.trim_prefix("--at=")
-				if v == "strongbow":
-					var p := W.stream.place("sfgtxw10kr")
-					if p.get("arcology") is Dictionary:
-						var at: Array = p["arcology"]["at"]
-						return Vector2(float(at[0]) + 120.0, float(at[2]))
-					if p.has("pin"):
-						return Vector2(p["pin"][0], p["pin"][1])
-				var by_place := W.stream.place(v)
-				if not by_place.is_empty() and by_place.has("pin"):
-					return Vector2(float(by_place["pin"][0]), float(by_place["pin"][1]))
-				for pl in I.get("places", []):
-					if str(pl.get("name", "")).to_lower().find(v.to_lower()) >= 0 and pl.has("pin"):
-						return Vector2(float(pl["pin"][0]), float(pl["pin"][1]))
-				if W.stream.stream_villages != null:
-					var fv: Dictionary = W.stream.stream_villages.find_village(v)
-					if not fv.is_empty():
-						return Vector2(float(fv["x"]), float(fv["z"]))
-				var xz := v.split(",")
-				if xz.size() == 2:
-					return Vector2(float(xz[0]), float(xz[1]))
+				var resolved_cli: Variant = _resolve_at_token(a.trim_prefix("--at=").strip_edges())
+				if resolved_cli is Vector2:
+					return resolved_cli as Vector2
+		var pend_at := str(KratorGalleryNav.pending_entry.get("at", "")).strip_edges()
+		if pend_at != "":
+			var resolved_pend: Variant = _resolve_at_token(pend_at)
+			if resolved_pend is Vector2:
+				return resolved_pend as Vector2
 	if str(I.get("region", "")) == "oidong-highrift":
 		return Vector2(-154000.2, -26337.9)
 	var r := _road(Vector2.ZERO)
@@ -1906,7 +1936,19 @@ func _update_minimap(dt: float) -> void:
 
 
 func _tick_world_hazards(dt: float) -> void:
-	if W == null or W.stream == null or not W.walk_mode:
+	if W == null or W.stream == null:
+		return
+	# the live set: its frame follows the floating origin; the walker's exposure, drag and spotting while on foot
+	if hazard_world != null:
+		_hazard_frame.position = W.stream.local(0.0, 0.0, 0.0)
+		if W.walk_mode:
+			var wr: Array = W.stream.region(W.walker.position)
+			var hzd := hazard_world.step(dt, Vector3(float(wr[0]), float(wr[1]), float(wr[2])))
+			W.speed_mul = _user_speed * float(hzd["speed"])
+			W.walker.position += (hzd["pull"] as Vector3) * dt
+		else:
+			hazard_world.hazards.step(dt)
+	if not W.walk_mode:
 		return
 	_hazard_tick_accum += dt
 	if _hazard_tick_accum < 0.25:

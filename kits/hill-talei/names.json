@@ -1,0 +1,317 @@
+{
+ "tongue": "Hill Talei",
+ "source": "tools/names/talei.py",
+ "names": [
+  {
+   "name": "Ausari",
+   "gloss": "the house-folk (their own name)",
+   "from": [
+    "haus",
+    "+ari"
+   ]
+  },
+  {
+   "name": "Airuna",
+   "gloss": "the iron (the town)",
+   "from": [
+    "airun",
+    "+a"
+   ]
+  },
+  {
+   "name": "Furtxa",
+   "gloss": "the forge (the crest's iron works)",
+   "from": [
+    "foorj",
+    "+a"
+   ]
+  },
+  {
+   "name": "Tumak",
+   "gloss": "the tombs (the painted cliffs)",
+   "from": [
+    "tuum",
+    "+ak"
+   ]
+  },
+  {
+   "name": "Samarfera",
+   "gloss": "the summer fair",
+   "from": [
+    "samar",
+    "fear",
+    "+a"
+   ]
+  },
+  {
+   "name": "Uintarfera",
+   "gloss": "the winter fair",
+   "from": [
+    "wintar",
+    "fear",
+    "+a"
+   ]
+  },
+  {
+   "name": "Nurzkeita",
+   "gloss": "the north gate",
+   "from": [
+    "noorth",
+    "geit",
+    "+a"
+   ]
+  },
+  {
+   "name": "Lurta",
+   "gloss": "the lord (of the year)",
+   "from": [
+    "loord",
+    "+a"
+   ]
+  },
+  {
+   "name": "Siarak",
+   "gloss": "the seers",
+   "from": [
+    "siiar",
+    "+ak"
+   ]
+  },
+  {
+   "name": "Estunerrina",
+   "gloss": "the stone ring",
+   "from": [
+    "stoun",
+    "ring",
+    "+a"
+   ]
+  },
+  {
+   "name": "Sanflauara",
+   "gloss": "the sun-flower (the door charm)",
+   "from": [
+    "san",
+    "flauar",
+    "+a"
+   ]
+  },
+  {
+   "name": "Meri",
+   "gloss": "Mary (the Mother of the heights)",
+   "from": [
+    "meari"
+   ]
+  },
+  {
+   "name": "Uriurestuna",
+   "gloss": "the warrior stone (a stele)",
+   "from": [
+    "worior",
+    "stoun",
+    "+a"
+   ]
+  },
+  {
+   "name": "Ultana",
+   "gloss": "the old tongue",
+   "from": [
+    "ould",
+    "tang",
+    "+a"
+   ]
+  },
+  {
+   "name": "Aipastyara",
+   "gloss": "the high pasture",
+   "from": [
+    "hai",
+    "paastyar",
+    "+a"
+   ]
+  },
+  {
+   "name": "Kultesprina",
+   "gloss": "the cold spring",
+   "from": [
+    "kould",
+    "spring",
+    "+a"
+   ]
+  },
+  {
+   "name": "Plakuta",
+   "gloss": "the black wood",
+   "from": [
+    "blak",
+    "wud",
+    "+a"
+   ]
+  },
+  {
+   "name": "Lunerritxa",
+   "gloss": "the long ridge",
+   "from": [
+    "long",
+    "rij",
+    "+a"
+   ]
+  },
+  {
+   "name": "Uaiterruka",
+   "gloss": "the white rock",
+   "from": [
+    "wait",
+    "rok",
+    "+a"
+   ]
+  },
+  {
+   "name": "Tipfalia",
+   "gloss": "the deep valley",
+   "from": [
+    "diip",
+    "vali",
+    "+a"
+   ]
+  },
+  {
+   "name": "Airunila",
+   "gloss": "the iron hill",
+   "from": [
+    "airun",
+    "hil",
+    "+a"
+   ]
+  },
+  {
+   "name": "Uintipasa",
+   "gloss": "the windy pass",
+   "from": [
+    "windi",
+    "paas",
+    "+a"
+   ]
+  },
+  {
+   "name": "Xepartata",
+   "gloss": "the shepherd's hut",
+   "from": [
+    "shepard",
+    "hat",
+    "+a"
+   ]
+  },
+  {
+   "name": "Erretklifa",
+   "gloss": "the red cliff",
+   "from": [
+    "red",
+    "klif",
+    "+a"
+   ]
+  },
+  {
+   "name": "Xipfulta",
+   "gloss": "the sheep fold",
+   "from": [
+    "shiip",
+    "fould",
+    "+a"
+   ]
+  },
+  {
+   "name": "Kutraka",
+   "gloss": "the goat track",
+   "from": [
+    "gout",
+    "trak",
+    "+a"
+   ]
+  },
+  {
+   "name": "Laitnina",
+   "gloss": "the lightning",
+   "from": [
+    "laitning",
+    "+a"
+   ]
+  },
+  {
+   "name": "Esturmkeifa",
+   "gloss": "the storm cave",
+   "from": [
+    "stoorm",
+    "keiv",
+    "+a"
+   ]
+  },
+  {
+   "name": "Txarkulpita",
+   "gloss": "the charcoal pit",
+   "from": [
+    "chaarkoul",
+    "pit",
+    "+a"
+   ]
+  },
+  {
+   "name": "Uripa",
+   "gloss": "the ore heap",
+   "from": [
+    "oor",
+    "hiip",
+    "+a"
+   ]
+  },
+  {
+   "name": "Pela",
+   "gloss": "the bell",
+   "from": [
+    "bel",
+    "+a"
+   ]
+  },
+  {
+   "name": "Tuka",
+   "gloss": "the dog",
+   "from": [
+    "dog",
+    "+a"
+   ]
+  },
+  {
+   "name": "Punierruta",
+   "gloss": "the pony road",
+   "from": [
+    "pouni",
+    "roud",
+    "+a"
+   ]
+  },
+  {
+   "name": "Tansinflura",
+   "gloss": "the dancing floor",
+   "from": [
+    "daansing",
+    "floor",
+    "+a"
+   ]
+  },
+  {
+   "name": "Pankuita",
+   "gloss": "the banquet",
+   "from": [
+    "bankwit",
+    "+a"
+   ]
+  },
+  {
+   "name": "Mirura",
+   "gloss": "the mirror",
+   "from": [
+    "miror",
+    "+a"
+   ]
+  }
+ ]
+}

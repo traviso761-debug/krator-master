@@ -58,6 +58,7 @@
    }
   },
   "brinelamp": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -66,11 +67,13 @@
    "lib": "card.brinelamp",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "9cbe501b378aa2a70630004a2f9987581c910fc1"
@@ -392,6 +395,7 @@
    }
   },
   "poplar": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -400,11 +404,13 @@
    "lib": "card.poplar.euphrates",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "41ad7a2b675214a225632c251fe2d2c30bfb4483"
@@ -418,6 +424,7 @@
    }
   },
   "reed": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -426,11 +433,13 @@
    "lib": "card.reed",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "8510a8eadd2f43d9cf6460115a32c47f98c00826"
@@ -504,6 +513,7 @@
    }
   },
   "saltbush": {
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
@@ -512,11 +522,13 @@
    "lib": "card.saltbush",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "7b99f48c4325b6f35ea7f22db6021a9903f239be"
@@ -530,6 +542,7 @@
    }
   },
   "tamarisk": {
+   "anchor": "center",
    "breakup": null,
    "card": true,
    "files": {
@@ -538,11 +551,13 @@
    "lib": "card.tamarisk",
    "metal": 0,
    "normalScale": 1.0,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
     1
    ],
+   "sheet": "geometry",
    "size": 1024,
    "source": {
     "albedo": "6b97b1aacf2c663450a96199dbb57028965619b2"

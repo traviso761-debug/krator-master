@@ -1,0 +1,77 @@
+{
+  "rig": "01a125d2-135e-7787-813b-846e3515f442",
+  "clips": {
+    "sport_stone_lift": {
+      "prompt": "Character stands feet wide apart, squats deep until hips reach knee height 0.50m, wraps both arms around heavy round stone at shin height, stands upright lifting stone to chest height 1.25m, then rolls stone up onto right shoulder 1.48m and lowers back down.",
+      "duration": 6,
+      "motion_task": "01a23085-33ee-7441-b968-871495bf6880",
+      "motion_done": true,
+      "duration_ms": 6000,
+      "anim_task": "01a23086-15ae-74cf-8e2e-98b6633c183e",
+      "glb": "ehighlands_mantis_ttm_sport_stone_lift.glb"
+    },
+    "guari_mace_strike": {
+      "prompt": "Warrior in low combat crouch steps forward with left foot, raises right arm with heavy mace above right shoulder and head height 1.75m, swings diagonal overhead smash down across to chest and ribcage height 1.15m while left arm tucks shield at sternum, then recovers to guard.",
+      "duration": 4,
+      "motion_task": "01a23085-3798-7220-b672-822c777fe27e",
+      "motion_done": true,
+      "duration_ms": 4000,
+      "anim_task": "01a23086-1886-7068-bd9d-b97ea6526715",
+      "glb": "ehighlands_mantis_ttm_guari_mace_strike.glb"
+    },
+    "guari_shield_block": {
+      "prompt": "Warrior in combat stance braces knees dropping hips 0.12m, drives left forearm and round shield sharply up across chest and brow height 1.45m to deflect a heavy overhead blow, absorbs impact with torso twist, and returns to guard.",
+      "duration": 4,
+      "motion_task": "01a23085-3bda-726a-b905-873b1fab001e",
+      "motion_done": true,
+      "duration_ms": 4000,
+      "anim_task": "01a23086-1ada-7267-8c25-7353bcff9049",
+      "glb": "ehighlands_mantis_ttm_guari_shield_block.glb"
+    },
+    "double_dark_raise_goblet": {
+      "prompt": "Ceremonial priest stands tall, holds goblet at chest height 1.25m with both hands, raises right arm high overhead 1.95m toward the sky tilting head back 25 degrees in reverence, then lowers right hand bringing goblet to lips at mouth height 1.58m to drink.",
+      "duration": 5,
+      "motion_task": "01a23085-3ff5-75b6-998a-dfcb90b822b2",
+      "motion_done": true,
+      "duration_ms": 5000,
+      "anim_task": "01a23086-1d92-70bf-b270-e9ca022bd9f6",
+      "glb": "ehighlands_mantis_ttm_double_dark_raise_goblet.glb"
+    },
+    "foot_plough_dig": {
+      "prompt": "Highland farmer grips vertical wooden plough shaft with both hands at chest height 1.20m, lifts left foot 0.26m up onto lower foot-peg, drives body weight downward sinking the blade, then leans torso and hips back 25 degrees pulling handles to lever up turf.",
+      "duration": 5,
+      "motion_task": "01a23085-43a0-7251-9b67-22a7687c7df3",
+      "motion_done": true,
+      "duration_ms": 5000,
+      "anim_task": "01a23086-200c-7421-b7f6-8e5b65bf5f68",
+      "glb": "ehighlands_mantis_ttm_foot_plough_dig.glb"
+    },
+    "stomp_chuno": {
+      "prompt": "Barefoot villager stands with hands resting on hips at waist height 0.95m, rhythmically lifts left knee then right knee to mid-thigh height 0.65m and treads firmly straight down onto roots on the ground in a steady alternating pressing dance.",
+      "duration": 4,
+      "motion_task": "01a23085-4704-771a-bb6c-8007a3cc5a98",
+      "motion_done": true,
+      "duration_ms": 4000,
+      "anim_task": "01a23086-22f2-7534-9d98-941bc39738d1",
+      "glb": "ehighlands_mantis_ttm_stomp_chuno.glb"
+    },
+    "pelota_wall_strike": {
+      "prompt": "Agile handball player in low split stance steps sideways, winds right arm back behind hip at waist height 0.95m, rotates hips and shoulders to whip an open-palm strike forward at chest height 1.20m toward a wall ahead, and recovers watching the ball.",
+      "duration": 4,
+      "motion_task": "01a23085-4a2a-73bc-886b-88480829ff37",
+      "motion_done": true,
+      "duration_ms": 4000,
+      "anim_task": "01a23086-2524-73f8-9af5-9972eabc31d8",
+      "glb": "ehighlands_mantis_ttm_pelota_wall_strike.glb"
+    },
+    "banquet_recline_toast": {
+      "prompt": "Banqueter reclines sideways on a low couch with hips at 0.48m height, upper body propped on left elbow and forearm, legs extended lazily along couch, raises right hand holding cup to head height 1.05m in a warm toast, then brings cup to mouth to sip.",
+      "duration": 6,
+      "motion_task": "01a23085-615f-70f1-b8ab-6ca2d5cc0b4f",
+      "motion_done": true,
+      "duration_ms": 6000,
+      "anim_task": "01a23086-27c7-768d-b58c-e10786f08a0b",
+      "glb": "ehighlands_mantis_ttm_banquet_recline_toast.glb"
+    }
+  }
+}

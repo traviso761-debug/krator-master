@@ -932,6 +932,351 @@
       }
     },
     {
+      "attack": "m2m_punch_cross",
+      "label": "Right Cross",
+      "short": "Cross",
+      "style": "unarmed",
+      "skill_min": 10,
+      "base_dmg": 18,
+      "poise_dmg": 16,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.33,
+      "hit_y": 1.42,
+      "dist_m": 0.92,
+      "note": "Mesh2Motion CC0 clip (clip pack m2m-combat); hit_t, hit_y and dist_m measured off the retargeted clip"
+    },
+    {
+      "attack": "m2m_kick_side",
+      "label": "Side Kick",
+      "short": "Side Kick",
+      "style": "unarmed",
+      "skill_min": 30,
+      "base_dmg": 22,
+      "poise_dmg": 24,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.43,
+      "hit_y": 1.14,
+      "dist_m": 1.22,
+      "note": "Mesh2Motion CC0 clip (clip pack m2m-combat); hit_t, hit_y and dist_m measured off the retargeted clip"
+    },
+    {
+      "attack": "m2m_kick_breach",
+      "label": "Stomp Kick",
+      "short": "Stomp",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 24,
+      "poise_dmg": 34,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.83,
+      "hit_y": 0.94,
+      "dist_m": 1.16,
+      "note": "Mesh2Motion CC0 clip (clip pack m2m-combat); hit_t, hit_y and dist_m measured off the retargeted clip"
+    },
+    {
+      "attack": "m2m_kick_spin",
+      "label": "Spinning Kick",
+      "short": "Spin Kick",
+      "style": "unarmed",
+      "skill_min": 60,
+      "base_dmg": 30,
+      "poise_dmg": 30,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.63,
+      "hit_y": 1.25,
+      "dist_m": 1.55,
+      "note": "Mesh2Motion CC0 clip (clip pack m2m-combat); hit_t, hit_y and dist_m measured off the retargeted clip"
+    },
+    {
+      "attack": "cmu_mae_geri_r",
+      "label": "Front kick (mae geri), right",
+      "short": "Front Kick R",
+      "style": "unarmed",
+      "skill_min": 30,
+      "base_dmg": 24,
+      "poise_dmg": 30,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 0.67,
+      "hit_y": 1.23,
+      "dist_m": 1.2,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.31 m, female 1.10 m ahead)"
+    },
+    {
+      "attack": "cmu_mae_geri_l",
+      "label": "Front kick (mae geri), left",
+      "short": "Front Kick L",
+      "style": "unarmed",
+      "skill_min": 30,
+      "base_dmg": 24,
+      "poise_dmg": 30,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.63,
+      "hit_y": 1.09,
+      "dist_m": 1.27,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.37 m, female 1.17 m ahead)"
+    },
+    {
+      "attack": "cmu_mawashi_geri_r",
+      "label": "Roundhouse kick (mawashi geri), right",
+      "short": "Roundhouse R",
+      "style": "unarmed",
+      "skill_min": 50,
+      "base_dmg": 32,
+      "poise_dmg": 32,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.63,
+      "hit_y": 1.4,
+      "dist_m": 1.29,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.40 m, female 1.19 m ahead)"
+    },
+    {
+      "attack": "cmu_mawashi_geri_l",
+      "label": "Roundhouse kick (mawashi geri), left",
+      "short": "Roundhouse L",
+      "style": "unarmed",
+      "skill_min": 50,
+      "base_dmg": 32,
+      "poise_dmg": 32,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 0.63,
+      "hit_y": 1.28,
+      "dist_m": 1.26,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.36 m, female 1.16 m ahead)"
+    },
+    {
+      "attack": "cmu_yoko_geri_r",
+      "label": "Side kick (yoko geri), right",
+      "short": "Side Kick R",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 28,
+      "poise_dmg": 34,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.57,
+      "hit_y": 1.32,
+      "dist_m": 1.51,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.62 m, female 1.40 m ahead)"
+    },
+    {
+      "attack": "cmu_yoko_geri_l",
+      "label": "Side kick (yoko geri), left",
+      "short": "Side Kick L",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 28,
+      "poise_dmg": 34,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 0.5,
+      "hit_y": 1.18,
+      "dist_m": 1.27,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.37 m, female 1.17 m ahead)"
+    },
+    {
+      "attack": "cmu_oi_zuki_r",
+      "label": "Lunge punch (oi zuki), right",
+      "short": "Lunge Punch R",
+      "style": "unarmed",
+      "skill_min": 20,
+      "base_dmg": 20,
+      "poise_dmg": 22,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 1.1,
+      "hit_y": 1.26,
+      "dist_m": 1.52,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.65 m, female 1.39 m ahead)"
+    },
+    {
+      "attack": "cmu_oi_zuki_l",
+      "label": "Lunge punch (oi zuki), left",
+      "short": "Lunge Punch L",
+      "style": "unarmed",
+      "skill_min": 20,
+      "base_dmg": 20,
+      "poise_dmg": 22,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 1.1,
+      "hit_y": 1.25,
+      "dist_m": 1.58,
+      "note": "CMU motion capture (clip pack cmu-karate, tools/mocap_cuts.py --links); hit_t, hit_y and dist_m measured off the retargeted clips, the two bodies averaged (male 1.70 m, female 1.45 m ahead)"
+    },
+    {
+      "attack": "cmu_punch_r1",
+      "label": "Punch, right",
+      "short": "Punch R",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 18,
+      "poise_dmg": 16,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.27,
+      "hit_y": 1.35,
+      "dist_m": 0.87,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_punch_r2",
+      "label": "Punch, right",
+      "short": "Punch R",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 18,
+      "poise_dmg": 16,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 0.27,
+      "hit_y": 1.12,
+      "dist_m": 0.97,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_punch_r3",
+      "label": "Punch, right",
+      "short": "Punch R",
+      "style": "unarmed",
+      "skill_min": 40,
+      "base_dmg": 18,
+      "poise_dmg": 16,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.3,
+      "hit_y": 1.45,
+      "dist_m": 0.89,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_jab_l1",
+      "label": "Jab, left",
+      "short": "Jab L",
+      "style": "unarmed",
+      "skill_min": 35,
+      "base_dmg": 14,
+      "poise_dmg": 12,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.43,
+      "hit_y": 1.48,
+      "dist_m": 0.85,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_jab_l2",
+      "label": "Jab, left",
+      "short": "Jab L",
+      "style": "unarmed",
+      "skill_min": 35,
+      "base_dmg": 14,
+      "poise_dmg": 12,
+      "dmg_type": "blunt",
+      "target_zone": "chest",
+      "hit_t": 0.3,
+      "hit_y": 1.13,
+      "dist_m": 0.93,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_punch_b_r1",
+      "label": "Punch, second boxer, right",
+      "short": "Boxer's Punch R",
+      "style": "unarmed",
+      "skill_min": 45,
+      "base_dmg": 18,
+      "poise_dmg": 18,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.27,
+      "hit_y": 1.46,
+      "dist_m": 0.89,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_punch_b_r2",
+      "label": "Punch, second boxer, right",
+      "short": "Boxer's Punch R",
+      "style": "unarmed",
+      "skill_min": 45,
+      "base_dmg": 18,
+      "poise_dmg": 18,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 0.67,
+      "hit_y": 1.51,
+      "dist_m": 0.91,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_kick_b_l1",
+      "label": "Kick, left",
+      "short": "Kick L",
+      "style": "unarmed",
+      "skill_min": 45,
+      "base_dmg": 24,
+      "poise_dmg": 28,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.57,
+      "hit_y": 0.9,
+      "dist_m": 1.58,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_kick_b_r2",
+      "label": "Kick, right",
+      "short": "Kick R",
+      "style": "unarmed",
+      "skill_min": 45,
+      "base_dmg": 24,
+      "poise_dmg": 28,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.5,
+      "hit_y": 0.66,
+      "dist_m": 1.47,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_kick_c_r1",
+      "label": "Kick, right",
+      "short": "Kick R",
+      "style": "unarmed",
+      "skill_min": 45,
+      "base_dmg": 24,
+      "poise_dmg": 28,
+      "dmg_type": "blunt",
+      "target_zone": "stomach",
+      "hit_t": 0.5,
+      "hit_y": 0.72,
+      "dist_m": 1.12,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
+      "attack": "cmu_jump_kick_r1",
+      "label": "Jump kick, right",
+      "short": "Jump Kick R",
+      "style": "unarmed",
+      "skill_min": 60,
+      "base_dmg": 32,
+      "poise_dmg": 34,
+      "dmg_type": "blunt",
+      "target_zone": "head",
+      "hit_t": 1.93,
+      "hit_y": 1.38,
+      "dist_m": 1.6,
+      "note": "CMU motion capture (clip pack cmu-moves, tools/mocap_cuts.py); hit_t, hit_y measured, dist_m the reach measured plus 0.25 m of the target's body, off the retargeted clips, the two bodies averaged"
+    },
+    {
       "attack": "attack",
       "label": "Legion Gladius Cut",
       "short": "Gladius Cut",
@@ -3133,6 +3478,514 @@
           "lead_s": 0.04
         }
       }
+    },
+    {
+      "attack": "voth_macahuitl_twohand_cleave",
+      "clip": "voth_macahuitl_twohand_cleave",
+      "label": "Cuauhocelotl Obsidian Macahuitl Cleave",
+      "short": "Macahuitl Cleave",
+      "style": "heavy",
+      "skill_min": 25,
+      "base_dmg": 62,
+      "poise_dmg": 54,
+      "dmg_type": "cut",
+      "target_zone": "chest",
+      "hit_t": 0.56,
+      "hit_y": 1.24,
+      "dist_m": 1.46,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_step",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "voth_tufek_kneel_aim_fire",
+      "clip": "voth_tufek_kneel_aim_fire",
+      "label": "Voth Janissary Kneeling Solar-Tufek Volley",
+      "short": "Tufek Volley",
+      "style": "ranged",
+      "ranged": true,
+      "skill_min": 20,
+      "base_dmg": 56,
+      "poise_dmg": 38,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.68,
+      "hit_y": 1.26,
+      "dist_m": 3.6,
+      "attacker_followup": "reload_kneel",
+      "vuln_window_s": 1.7,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "ual_shield_up",
+            "dodge_roll"
+          ],
+          "lead_s": 0.12,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.02,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "retiarius_cast_net_sweep",
+      "clip": "retiarius_cast_net_sweep",
+      "label": "Cauldron Retiarius Weighted Net Sweep",
+      "short": "Net Sweep",
+      "style": "polearm",
+      "skill_min": 20,
+      "base_dmg": 34,
+      "poise_dmg": 52,
+      "dmg_type": "pierce",
+      "target_zone": "left_leg",
+      "hit_t": 0.62,
+      "hit_y": 1.1,
+      "dist_m": 2.15,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry",
+            "dodge_step"
+          ],
+          "lead_s": 0.14,
+          "riposte": "thrust",
+          "counter": "thrust"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "hit_body"
+          ],
+          "lead_s": 0.04,
+          "followup": "spear_thrust"
+        }
+      }
+    },
+    {
+      "attack": "hayrant_repeating_crossbow_burst",
+      "clip": "hayrant_repeating_crossbow_burst",
+      "label": "Hayrant Pass-Warden 3-Bolt Repeating Crossbow Burst",
+      "short": "3-Bolt Burst",
+      "style": "ranged",
+      "ranged": true,
+      "skill_min": 20,
+      "base_dmg": 52,
+      "poise_dmg": 36,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.72,
+      "hit_y": 1.24,
+      "dist_m": 3.4,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "ual_shield_up",
+            "dodge_step"
+          ],
+          "lead_s": 0.12,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.02,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "valley_ghoul_shambling_lunge",
+      "clip": "valley_ghoul_shambling_lunge",
+      "label": "Valley Feral Ghoul Shambling Double-Claw Lunge",
+      "short": "Ghoul Lunge",
+      "style": "unarmed",
+      "skill_min": 15,
+      "base_dmg": 48,
+      "poise_dmg": 44,
+      "dmg_type": "cut",
+      "target_zone": "chest",
+      "hit_t": 0.68,
+      "hit_y": 1.22,
+      "dist_m": 1.45,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry",
+            "dodge_step"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cyberlich_float_manifold_cast",
+      "clip": "cyberlich_float_manifold_cast",
+      "label": "Wheel Cyber-Lich Levitating 4D Manifold Ley-Pulse",
+      "short": "Manifold Cast",
+      "style": "arcane",
+      "ranged": true,
+      "skill_min": 35,
+      "base_dmg": 68,
+      "poise_dmg": 58,
+      "dmg_type": "shock",
+      "target_zone": "chest",
+      "hit_t": 1.85,
+      "hit_y": 1.32,
+      "dist_m": 2.8,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "ual_shield_up",
+            "dodge_roll"
+          ],
+          "lead_s": 0.14,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cflit_harpoon_toggle_cast",
+      "clip": "cflit_harpoon_toggle_cast",
+      "label": "Fleet-Born Paktong Toggle-Harpoon Cast & Line-Check",
+      "short": "Toggle Harpoon",
+      "style": "ranged",
+      "ranged": true,
+      "skill_min": 18,
+      "base_dmg": 54,
+      "poise_dmg": 42,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.96,
+      "hit_y": 1.3,
+      "dist_m": 3.2,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "ual_shield_up"
+          ],
+          "lead_s": 0.14,
+          "riposte": null,
+          "counter": null
+        },
+        "dodge": {
+          "clips": [
+            "ual_roll",
+            "dodge_step"
+          ],
+          "lead_s": 0.16,
+          "counter": null
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cflit_trident_thrust_sweep",
+      "clip": "cflit_trident_thrust_sweep",
+      "label": "Fleet-Born 2H Paktong & Nephrite Trench-Trident Thrust-Sweep",
+      "short": "Trident Sweep",
+      "style": "polearm",
+      "skill_min": 22,
+      "base_dmg": 50,
+      "poise_dmg": 44,
+      "dmg_type": "pierce",
+      "target_zone": "chest",
+      "hit_t": 0.66,
+      "hit_y": 1.24,
+      "dist_m": 1.85,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "dodge_step"
+          ],
+          "lead_s": 0.15,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_2"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_hit_chest",
+            "ual_knockback"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "cflit_unshackled_chain_hook_pull",
+      "clip": "cflit_unshackled_chain_hook_pull",
+      "label": "Unshackled Paktong Boarding-Gaff Hook & Yank",
+      "short": "Chain-Hook Yank",
+      "style": "shield",
+      "skill_min": 20,
+      "base_dmg": 46,
+      "poise_dmg": 52,
+      "dmg_type": "cut",
+      "target_zone": "right_arm",
+      "hit_t": 0.68,
+      "hit_y": 1.22,
+      "dist_m": 1.55,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "cflit_deck_roll_parry",
+            "parry"
+          ],
+          "lead_s": 0.13,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_step",
+            "dodge_back"
+          ],
+          "lead_s": 0.15,
+          "counter": "slash_left"
+        },
+        "block": {
+          "clips": [
+            "ual_shield_up",
+            "guard_block_1"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
+    },
+    {
+      "attack": "sk_kauri_peavey_heave",
+      "clip": "sk_kauri_peavey_heave",
+      "label": "Shore-Kin Kauri-Chute Cant-Hook Lever Slam",
+      "short": "Peavey Heave",
+      "style": "polearm",
+      "skill_min": 16,
+      "base_dmg": 48,
+      "poise_dmg": 48,
+      "dmg_type": "blunt",
+      "target_zone": "left_leg",
+      "hit_t": 1.15,
+      "hit_y": 0.92,
+      "dist_m": 1.75,
+      "outcomes": {
+        "parry": {
+          "clips": [
+            "parry_2h",
+            "parry"
+          ],
+          "lead_s": 0.14,
+          "riposte": "ual_sword_a",
+          "counter": "ual_sword_a"
+        },
+        "dodge": {
+          "clips": [
+            "dodge_back",
+            "ual_roll"
+          ],
+          "lead_s": 0.16,
+          "counter": "slash_right"
+        },
+        "block": {
+          "clips": [
+            "guard_block_2",
+            "ual_shield_up"
+          ],
+          "lead_s": 0.12,
+          "counter": null
+        },
+        "hit": {
+          "clips": [
+            "ual_knockback",
+            "ual_hit_chest"
+          ],
+          "lead_s": 0.03,
+          "followup": null
+        }
+      }
     }
   ],
   "fighters": [
@@ -4880,6 +5733,453 @@
       "armor_blunt": 0.44,
       "armor_weight_kg": 26.0,
       "hold": {}
+    },
+    {
+      "id": "voth_ordinator_inquisitor",
+      "label": "Voth Temple Ordinator Inquisitor",
+      "short": "Ordinator",
+      "style": "shield",
+      "idle_clip": "voth_ordinator_inquisition_stance",
+      "hold": {
+        "R": "msh_voth_solar_mace",
+        "L": "msh_voth_golden_third_eye_mask_shield"
+      },
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 76,
+        "martial_arts": 42,
+        "dodge": 46,
+        "toughness": 74,
+        "strength": 70,
+        "dexterity": 62
+      },
+      "people": "chichani",
+      "tier": "temple_ordinator",
+      "body": "mpfb_male",
+      "skin": "#a67856",
+      "hair": "short02",
+      "hair_color": "#1c1614",
+      "eye_color": "#6b3e22",
+      "morph": {
+        "height": 0.12,
+        "muscle": 0.48,
+        "weight": 0.04
+      }
+    },
+    {
+      "id": "voth_cuauhocelotl_jaguar",
+      "label": "Voth Cuauhocelotl Jaguar Knight",
+      "short": "Jaguar Knight",
+      "style": "heavy",
+      "hold": {
+        "R": "msh_voth_obsidian_moonblade"
+      },
+      "stats": {
+        "melee_atk": 78,
+        "melee_def": 64,
+        "martial_arts": 54,
+        "dodge": 66,
+        "toughness": 68,
+        "strength": 76,
+        "dexterity": 72
+      },
+      "people": "chichani",
+      "tier": "voth_jaguar_claw_cuauhocelotl",
+      "body": "mpfb_male",
+      "skin": "#9c6d4c",
+      "hair": "braid01",
+      "hair_color": "#181311",
+      "eye_color": "#5c341c",
+      "morph": {
+        "height": 0.1,
+        "muscle": 0.56,
+        "weight": 0.02
+      }
+    },
+    {
+      "id": "voth_janissary_tufekchi",
+      "label": "Voth Chosen Janissary Tufekchi",
+      "short": "Janissary",
+      "style": "ranged",
+      "hold": {
+        "R": "msh_voth_janissary_solar_tufek"
+      },
+      "stats": {
+        "melee_atk": 58,
+        "melee_def": 60,
+        "martial_arts": 38,
+        "dodge": 58,
+        "toughness": 66,
+        "strength": 62,
+        "dexterity": 80
+      },
+      "people": "chichani",
+      "tier": "chosen_janissary",
+      "body": "mpfb_male",
+      "skin": "#b48664",
+      "hair": "short04",
+      "hair_color": "#201814",
+      "eye_color": "#543822",
+      "morph": {
+        "height": 0.08,
+        "muscle": 0.42,
+        "weight": 0.0
+      }
+    },
+    {
+      "id": "drum_cauldron_gladiator",
+      "label": "Drum Cauldron Retiarius Pit-Gladiator",
+      "short": "Cauldron Gladiator",
+      "style": "polearm",
+      "idle_clip": "cauldron_pitfighter_taunt_roar",
+      "hold": {
+        "R": "msh_arena_retiarius_trident",
+        "L": "net"
+      },
+      "stats": {
+        "melee_atk": 74,
+        "melee_def": 66,
+        "martial_arts": 58,
+        "dodge": 72,
+        "toughness": 76,
+        "strength": 72,
+        "dexterity": 76
+      },
+      "people": "captives_and_arena",
+      "tier": "drum_cauldron_pitfighter",
+      "body": "mpfb_male",
+      "skin": "#9e7254",
+      "hair": "short02",
+      "hair_color": "#1e1714",
+      "eye_color": "#644024",
+      "morph": {
+        "height": 0.14,
+        "muscle": 0.62,
+        "weight": 0.06
+      }
+    },
+    {
+      "id": "eternian_sanctum_jian_paladin",
+      "label": "Eternal State Sanctum Jian & Tate Paladin",
+      "short": "Sanctum Paladin",
+      "style": "shield",
+      "idle_clip": "ual_sword_idle",
+      "hold": {
+        "R": "msh_lizardman_jian_sword",
+        "L": "msh_eternian_crest_tate"
+      },
+      "stats": {
+        "melee_atk": 76,
+        "melee_def": 78,
+        "martial_arts": 52,
+        "dodge": 58,
+        "toughness": 74,
+        "strength": 68,
+        "dexterity": 74
+      },
+      "people": "eternian",
+      "tier": "heir_sentinel",
+      "body": "mpfb_male",
+      "skin": "#d6b89e",
+      "hair": "bun01",
+      "hair_color": "#161618",
+      "eye_color": "#3d2e22",
+      "morph": {
+        "height": 0.1,
+        "muscle": 0.44,
+        "weight": -0.04
+      }
+    },
+    {
+      "id": "eternian_censor_halberdier",
+      "label": "Eternal State Censorate Naginata Halberdier",
+      "short": "Censor Halberdier",
+      "style": "polearm",
+      "hold": {
+        "R": "msh_eternian_naginata"
+      },
+      "stats": {
+        "melee_atk": 74,
+        "melee_def": 72,
+        "martial_arts": 48,
+        "dodge": 56,
+        "toughness": 70,
+        "strength": 70,
+        "dexterity": 72
+      },
+      "people": "eternian",
+      "tier": "censor",
+      "body": "mpfb_male",
+      "skin": "#cfa98c",
+      "hair": "short02",
+      "hair_color": "#18181a",
+      "eye_color": "#3a2b1e",
+      "morph": {
+        "height": 0.08,
+        "muscle": 0.46,
+        "weight": 0.0
+      }
+    },
+    {
+      "id": "hayrant_crossbow_warden",
+      "label": "Hayrant Pass Repeating-Crossbow Warden",
+      "short": "Hayrant Warden",
+      "style": "ranged",
+      "hold": {
+        "R": "msh_hist_longsong_repeating_crossbow"
+      },
+      "stats": {
+        "melee_atk": 60,
+        "melee_def": 62,
+        "martial_arts": 42,
+        "dodge": 64,
+        "toughness": 70,
+        "strength": 66,
+        "dexterity": 78
+      },
+      "people": "hayrant",
+      "tier": "censorate_pass_picket",
+      "body": "mpfb_male",
+      "skin": "#c89e7e",
+      "hair": "braid01",
+      "hair_color": "#1c1816",
+      "eye_color": "#483422",
+      "morph": {
+        "height": 0.06,
+        "muscle": 0.48,
+        "weight": 0.04
+      }
+    },
+    {
+      "id": "battered_lugger_corsair",
+      "label": "Battered Isle Blockade-Lugger Cutlass Corsair",
+      "short": "Lugger Corsair",
+      "style": "sword",
+      "hold": {
+        "R": "msh_mariner_boarding_cutlass"
+      },
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 66,
+        "martial_arts": 56,
+        "dodge": 74,
+        "toughness": 68,
+        "strength": 68,
+        "dexterity": 78
+      },
+      "people": "ring_sea_mariners",
+      "tier": "pir_ark_corsair",
+      "body": "mpfb_male",
+      "skin": "#b68868",
+      "hair": "short04",
+      "hair_color": "#221c18",
+      "eye_color": "#4c3824",
+      "morph": {
+        "height": 0.04,
+        "muscle": 0.5,
+        "weight": 0.02
+      }
+    },
+    {
+      "id": "yusar_carcosa_shock_monk",
+      "label": "Yusar Carcosa Faraday Insulator Shock-Monk",
+      "short": "Carcosa Shock-Monk",
+      "style": "polearm",
+      "hold": {
+        "R": "msh_hayrant_insulator_staff"
+      },
+      "mods": [
+        "mod_arms_cyber"
+      ],
+      "cyber_arms": true,
+      "four_arms": true,
+      "stats": {
+        "melee_atk": 74,
+        "melee_def": 70,
+        "martial_arts": 80,
+        "dodge": 70,
+        "toughness": 74,
+        "strength": 72,
+        "dexterity": 76
+      },
+      "people": "yusar",
+      "tier": "electromonk",
+      "body": "mpfb_male",
+      "skin": "#9c7864",
+      "hair": "short02",
+      "hair_color": "#1a1e24",
+      "eye_color": "#5ad4e6",
+      "morph": {
+        "height": 0.08,
+        "muscle": 0.48,
+        "weight": -0.02
+      }
+    },
+    {
+      "id": "wheel_fourarm_cyberlich",
+      "label": "Wheel of Heaven Four-Arm Manifold Cyber-Lich",
+      "short": "Wheel Cyber-Lich",
+      "style": "dorsal_4arm",
+      "choreography": "fourarm_choreography",
+      "idle_clip": "cyberlich_float_manifold_cast",
+      "hold": {
+        "R": "msh_lich_voltaic_phylactery_crozier",
+        "L": "msh_yusar_pallid_aegis"
+      },
+      "mods": [
+        "mod_arms_cyber"
+      ],
+      "bonus_slots": 1,
+      "dorsal_4arm": true,
+      "cyber_arms": true,
+      "four_arms": true,
+      "stats": {
+        "melee_atk": 82,
+        "melee_def": 80,
+        "martial_arts": 78,
+        "dodge": 62,
+        "toughness": 90,
+        "strength": 80,
+        "dexterity": 78
+      },
+      "people": "cyber_liches",
+      "tier": "voltaic_lich",
+      "body": "mpfb_male",
+      "skin": "#868480",
+      "hair": null,
+      "hair_color": "#181a1c",
+      "eye_color": "#6ff2ff",
+      "morph": {
+        "height": 0.2,
+        "muscle": 0.28,
+        "weight": -0.18
+      }
+    },
+    {
+      "id": "cflit_harpoon_marine",
+      "label": "Fleet-Born Paktong Toggle-Harpoon & Ray-Hide Buckler Marine",
+      "short": "Harpoon Marine",
+      "style": "ranged",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "fb_paktong_toggle_harpoon",
+        "L": "fb_rayhide_moonpool_buckler"
+      },
+      "stats": {
+        "melee_atk": 72,
+        "melee_def": 70,
+        "martial_arts": 54,
+        "dodge": 74,
+        "toughness": 72,
+        "strength": 70,
+        "dexterity": 80
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_harpoon_marine_skirmisher",
+      "body": "mpfb_male",
+      "skin": "#98715b",
+      "hair": "braid01",
+      "hair_color": "#1a1820",
+      "eye_color": "#3d264a",
+      "morph": {
+        "height": 0.04,
+        "muscle": 0.48,
+        "weight": 0.28
+      }
+    },
+    {
+      "id": "cflit_chain_ward_boarder",
+      "label": "Fleet-Born Chain-Ward Paktong-Scale & Tortoiseshell Boarder",
+      "short": "Ward Boarder",
+      "style": "shield",
+      "idle_clip": "ual_sword_idle",
+      "hold": {
+        "R": "fb_paktong_flensing_cutlass",
+        "L": "fb_tortoiseshell_paktong_pavise"
+      },
+      "stats": {
+        "melee_atk": 78,
+        "melee_def": 82,
+        "martial_arts": 56,
+        "dodge": 64,
+        "toughness": 80,
+        "strength": 76,
+        "dexterity": 72
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_boarder_chain_ward",
+      "body": "mpfb_male",
+      "skin": "#8e6852",
+      "hair": "short02",
+      "hair_color": "#18161e",
+      "eye_color": "#331f42",
+      "morph": {
+        "height": 0.06,
+        "muscle": 0.52,
+        "weight": 0.34
+      }
+    },
+    {
+      "id": "cflit_trench_trident",
+      "label": "Deep-Ward Paktong & Nephrite Trench-Trident Free-Diver",
+      "short": "Trench Trident",
+      "style": "polearm",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "fb_trench_trident_gaff"
+      },
+      "stats": {
+        "melee_atk": 76,
+        "melee_def": 74,
+        "martial_arts": 62,
+        "dodge": 78,
+        "toughness": 76,
+        "strength": 72,
+        "dexterity": 82
+      },
+      "people": "cflit_qbon",
+      "tier": "fb_trench_free_diver",
+      "body": "mpfb_female",
+      "skin": "#a27860",
+      "hair": "bun01",
+      "hair_color": "#1c1822",
+      "eye_color": "#472d54",
+      "morph": {
+        "height": 0.04,
+        "muscle": 0.46,
+        "weight": 0.26
+      }
+    },
+    {
+      "id": "shore_kin_chute_guard",
+      "label": "Shore-Kin Kauri-Chute Paktong Peavey Cant-Hook Guard",
+      "short": "Chute Guard",
+      "style": "polearm",
+      "idle_clip": "combat_idle",
+      "hold": {
+        "R": "sk_kauri_peavey_cant_hook"
+      },
+      "stats": {
+        "melee_atk": 70,
+        "melee_def": 68,
+        "martial_arts": 48,
+        "dodge": 66,
+        "toughness": 74,
+        "strength": 76,
+        "dexterity": 68
+      },
+      "people": "shore_kin",
+      "tier": "sk_half_diver_harbour_guard",
+      "body": "mpfb_male",
+      "skin": "#ae8466",
+      "hair": "short04",
+      "hair_color": "#221c18",
+      "eye_color": "#4a3624",
+      "morph": {
+        "height": 0.05,
+        "muscle": 0.5,
+        "weight": 0.14
+      }
     }
   ],
   "choreography": [

@@ -8,9 +8,9 @@
     "kits/fauna/tex"
   ],
   "glbFile": "fauna.glb",
-  "bytes": 126925036,
-  "protoCount": 209,
-  "totalTris": 910894,
+  "bytes": 127304892,
+  "protoCount": 210,
+  "totalTris": 913618,
   "prototypes": {
     "flamingo#0": {
       "node": "flamingo__v0",
@@ -5374,6 +5374,54 @@
           "fam": "horn",
           "lib": "bone.horn",
           "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        }
+      ]
+    },
+    "giant-land-crab#0": {
+      "node": "giant-land-crab__v0",
+      "key": "giant-land-crab",
+      "v": 0,
+      "variantName": "terracotta and bronze",
+      "w": 1.947,
+      "d": 1.303,
+      "h": 1.29,
+      "airH": 1.29,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.973,
+        0.007,
+        -0.614,
+        0.973,
+        1.29,
+        0.689
+      ],
+      "tris": 2724,
+      "fixtures": [],
+      "surfaces": [
+        {
+          "surface": 0,
+          "tris": 2532,
+          "fam": "chitin",
+          "lib": "organic.chitin",
+          "texDir": "kits/fauna/tex",
+          "genTex": null,
+          "glass": false,
+          "emissive": false,
+          "foam": false,
+          "nonStructural": false
+        },
+        {
+          "surface": 1,
+          "tris": 192,
+          "fam": "eye",
+          "lib": null,
+          "texDir": null,
           "genTex": null,
           "glass": false,
           "emissive": false,

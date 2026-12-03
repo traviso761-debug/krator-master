@@ -1700,15 +1700,19 @@ function loadMechStyleCollection(colId, srcFile, globalSym, genTexDir) {
 
       // Shift down slightly only if IK planted feet left any tiny float > 2cm
       const m0 = measureParts(outParts);
+      let dy = 0;
       if (Math.abs(m0.minY) > 0.03 && !E.key.includes('wasp') && !E.key.includes('haloed')) {
-        const dy = -m0.minY;
+        dy = -m0.minY;
         for (const pt of outParts) {
           const pa = pt.geo.attributes.position.array;
           for (let i = 1; i < pa.length; i += 3) pa[i] += dy;
         }
       }
       const fixtures = extractEmissiveFixtures(outParts, 6);
-      return { parts: outParts, deckY: 0, draft: 0, fixtures };
+      // the places aboard (KratorMechs.seats: pilot, rider, gunner) in the piece's space (the same shift), for KMechCrew
+      const seats = (typeof API.seats === 'function' ? API.seats(grp) : []).map(q => ({ id: q.id, role: q.role, pose: q.pose, bone: q.bone,
+        enclosed: !!q.enclosed, at: [r3(q.at[0]), r3(q.at[1] + dy), r3(q.at[2])], ry: r3(q.ry), board: [r3(q.board[0]), 0, r3(q.board[2])] }));
+      return { parts: outParts, deckY: 0, draft: 0, fixtures, seats };
     };
   }
 
@@ -2188,7 +2192,10 @@ function loadFaunaCollection() {
 
   const pieces = [];
   const builders = {};
+  // --only: a build's own subset pack here too (Guari's six animals of the 210), as the catalog-props export takes it
+  const onlyFa = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const E of FA.list()) {
+    if (onlyFa && !onlyFa.has(E.key)) continue;
     const ent = FA.entry(E.key) || {};
     // Skip model-only entries when FA_MODELS is omitted so 100% of registered fauna build procedurally with 0 missing protos
     const probeGrp = FA.build(E.key, { variant: 0, seed: 1 });
@@ -2527,13 +2534,13 @@ function loadCatalogPropsCollection(genTexDir) {
   const picked = [];
   const seen = new Set();
   const byCulture = {};
-  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon']);
+  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin', 'islander', 'hookfleet', 'pirates']);
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
-    // Skip carts/sleds already in carts-sleds
-    if (/cart|wagon|sled/i.test(A.key)) continue;
+    // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
+    if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_)/.test(A.key)) {
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) && !/_training_/.test(A.key)) {
       seen.add(A.key);
       picked.push(A);
       continue;
@@ -2556,7 +2563,10 @@ function loadCatalogPropsCollection(genTexDir) {
 
   const pieces = [];
   const builders = {};
+  // --only: a build's own subset pack (Esper's interiors take 20 pieces of the 450); empty, every picked piece as before
+  const onlyKeys = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const A of picked) {
+    if (onlyKeys && !onlyKeys.has(A.key)) continue;
     const dm = KF.entryDims ? KF.entryDims(A, 0) : { w: A.w || 1.2, d: A.d || 1.2, h: A.h || 1.2 };
     const ftype = Array.isArray(A.type) ? A.type[0] : (A.type || 'prop');
     pieces.push({
@@ -2717,6 +2727,7 @@ async function run() {
             bounds: [m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ],
             tris: m.tris,
             fixtures: built.fixtures || [],
+            seats: built.seats || [],
             surfaces: surfSummaries
           };
         }
@@ -2802,7 +2813,7 @@ def validate_glb_bytes(data):
     return json.loads(data[20:20 + json_len].decode('utf-8'))
 
 
-def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
+def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4, only_keys=None):
     specs = [COLLECTION_BY_ID[cid] for cid in col_ids]
     node = find_node()
     preload = [
@@ -2881,6 +2892,7 @@ def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4):
             'outDir': out_dir,
             'genTexDir': os.path.join(out_dir, 'gen_tex'),
             'variants': int(variants or 4),
+            'onlyKeys': list(only_keys or []),
             'preload': preload,
             'collections': specs,
             'sources': sources,
@@ -2948,6 +2960,7 @@ def main(argv=None):
     ap.add_argument('--export-glb', nargs='*', metavar='COLLECTION', help='Export per-collection Godot .glb + .glb.json + gen_tex/*.png')
     ap.add_argument('--variants', type=int, default=4, help='Max variants per piece during --export-glb (default 4)')
     ap.add_argument('--out', metavar='DIR', default=DEFAULT_OUT, help='Output directory (default godot/data/vehicles)')
+    ap.add_argument('--only', default='', help='With --export-glb catalog-props or fauna: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
     args = ap.parse_args(argv)
 
     out_dir = os.path.abspath(args.out)
@@ -2990,7 +3003,8 @@ def main(argv=None):
 
     if args.export_glb is not None:
         ids = args.export_glb if args.export_glb else [c['id'] for c in COLLECTIONS]
-        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants)
+        only = [k.strip() for k in args.only.split(',') if k.strip()]
+        summary = _run_node_pipeline(ids, mode='export', out_dir=out_dir, variants=args.variants, only_keys=only)
         bad = 0
         for cid in ids:
             r = summary['collections'].get(cid, {})

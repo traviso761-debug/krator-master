@@ -12,6 +12,9 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, skip_vertex_tra
 #include "res://shaders/lib/foliage.gdshaderinc"
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/season.gdshaderinc"
+#include "res://shaders/lib/fire.gdshaderinc"
+// (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
+instance uniform float fire_skip = 0.0;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_tex = true;
@@ -159,8 +162,13 @@ void fragment() {
 	if (sn_k.x > 0.0 && sn_discard(v_sn_p, v_sn_h, sn_gone(season_dry, sn_k, v_sn_h))) {
 		discard;
 	}
+	// a live fire and its burn-regrowth cycle (lib/fire.gdshaderinc; off while fire_on is 0)
+	if (fire_skip < 0.5 && fire_leaf(v_wp, c)) {
+		discard;
+	}
 	vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
 	ALBEDO = k_albedo(lin_leaf);
+	EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 	vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
 	NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 	ROUGHNESS = mix(0.52, 0.72, dry_k);

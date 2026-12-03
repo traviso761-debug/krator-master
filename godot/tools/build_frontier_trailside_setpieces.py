@@ -297,12 +297,72 @@ FRONTIER_MAT_SPECS: Dict[str, PBRMatSpec] = {
     "mud_kettle": PBRMatSpec("mud_kettle", "stone.geyserite", tint=(0.46, 0.41, 0.34), keep=0.58, rough_bias=-0.14, metallic=0.02, tile_m=0.75, emissive_factor=[0.06, 0.04, 0.02]),
     "ancient_optics": PBRMatSpec("ancient_optics", "glass.moonglass", tint=(0.26, 0.84, 0.76), keep=0.55, rough_bias=-0.25, metallic=0.28, tile_m=0.50, emissive_factor=[0.08, 0.34, 0.30], alpha_blend=True, base_alpha=0.84),
     "ember_glow": PBRMatSpec("ember_glow", "bark.lava.molten", tint=(1.00, 0.58, 0.16), keep=0.72, rough_bias=-0.08, metallic=0.04, tile_m=0.45, emissive_factor=[1.35, 0.52, 0.10]),
+    # Wave W3 Sculpted Rebuild Materials (Lava-Tube Titanium-Basalt, Helical Ibex Horn, Black Goat-Hair Bayt, Sadu & Slate)
+    "titanium_basalt": PBRMatSpec("titanium_basalt", "rock.basalt.titanium", tint=(0.22, 0.23, 0.27), keep=0.62, rough_bias=0.04, metallic=0.06, tile_m=1.15, out_res=320),
+    "lavacicle_crust": PBRMatSpec("lavacicle_crust", "bark.lava.charcoal", tint=(0.30, 0.21, 0.17), keep=0.58, rough_bias=0.02, metallic=0.02, tile_m=0.65, out_res=320),
+    "bayt_goathair": PBRMatSpec("bayt_goathair", "cloth.tent.ash", tint=(0.14, 0.13, 0.12), keep=0.48, rough_bias=0.10, metallic=0.0, tile_m=0.80, out_res=320),
+    "sadu_horn_trim": PBRMatSpec("sadu_horn_trim", "patterns/dasri/sadu-desert-horn", tint=(0.96, 0.92, 0.86), keep=0.88, rough_bias=0.04, metallic=0.0, tile_m=0.75, out_res=320),
+    "ibex_horn_annulated": PBRMatSpec("ibex_horn_annulated", "bone.horn", tint=(0.56, 0.48, 0.38), keep=0.65, rough_bias=0.02, metallic=0.0, tile_m=0.45, out_res=320),
+    "slate_coursed": PBRMatSpec("slate_coursed", "wall.slate.coursed", tint=(0.32, 0.35, 0.38), keep=0.64, rough_bias=0.02, metallic=0.0, tile_m=0.95, out_res=320),
+    "travertine_ochre": PBRMatSpec("travertine_ochre", "stone.travertine", tint=(0.84, 0.74, 0.56), keep=0.64, rough_bias=0.02, metallic=0.0, tile_m=0.95, out_res=320),
 }
+
+for _mk, _ms in FRONTIER_MAT_SPECS.items():
+    if _ms.painter is None:
+        _ms.out_res = 320
 
 
 class MultiMatMeshBuilder(_PBRMeshBuilder):
     def __init__(self, name: str) -> None:
         super().__init__(name, FRONTIER_MAT_SPECS)
+
+
+def _add_helical_ibex_horn(
+    m: MultiMatMeshBuilder, mat: str, root_xyz: Tuple[float, float, float],
+    sgn_x: float = 1.0, scale_h: float = 1.65, n_rings: int = 20,
+) -> None:
+    """True 20-ring helical swept Capra ibex horn with sculpted annulated growth ridges."""
+    rx0, ry0, rz0 = root_xyz
+    pts: List[Tuple[float, float, float]] = []
+    radii: List[float] = []
+    for i in range(n_rings + 1):
+        u = i / float(n_rings)
+        ang = u * 1.85
+        px = rx0 + sgn_x * scale_h * (0.12 * u + 0.52 * (u ** 1.45))
+        py = ry0 + scale_h * (0.88 * math.sin(ang * 0.92) + 0.14 * u)
+        pz = rz0 - scale_h * (0.48 * (1.0 - math.cos(ang)) - 0.16 * (u ** 2.2))
+        pts.append((px, py, pz))
+        radii.append(scale_h * (0.095 * (1.0 - 0.84 * u) + 0.008))
+    for i in range(n_rings):
+        p0, p1 = pts[i], pts[i + 1]
+        m.add_tube_between(mat, p0, p1, radii[i], radii[i + 1], n_seg=10, caps=(i == 0 or i == n_rings - 1))
+        if i < n_rings - 1:
+            mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))
+            dvec = np.asarray(p1, np.float32) - np.asarray(p0, np.float32)
+            m.add_torus(mat, radii[i] * 1.12, radii[i] * 0.22, n_maj=10, n_min=5, rot=_basis_from_dir(dvec), offset=mid)
+
+
+def _add_catenary_bayt_awning(
+    m: MultiMatMeshBuilder, mat_cloth: str, mat_trim: str,
+    cx: float, cz: float, w: float, d: float, y_peak: float, y_eave: float, n_strips: int = 8,
+) -> None:
+    """Sculpted catenary black goat-hair `bayt al-sha'r` tent canopy with woven sadu valence skirts."""
+    dz = d / float(n_strips)
+    for si in range(n_strips):
+        u0 = -0.5 + si / float(n_strips)
+        u1 = -0.5 + (si + 1) / float(n_strips)
+        um = 0.5 * (u0 + u1)
+        # Ridge peaks near u=-0.12 and sags in catenary arcs toward front/rear eaves
+        def _hy(u: float) -> float:
+            dist = abs(u + 0.10) / 0.60
+            return y_peak - (y_peak - y_eave) * (dist ** 1.55)
+        y0, y1 = _hy(u0), _hy(u1)
+        slope = math.atan2(y1 - y0, dz)
+        seg_len = math.hypot(dz, y1 - y0) * 1.03
+        m.add_box(mat_cloth, (w, 0.032, seg_len), (cx, 0.5 * (y0 + y1), cz + um * d), rot=_rot_x(-slope))
+    for sz_s in (-0.5 * d, +0.5 * d):
+        ye = y_eave - 0.10
+        m.add_box(mat_trim, (w * 1.01, 0.22, 0.035), (cx, ye, cz + sz_s))
 
 
 # ==============================================================================
@@ -562,66 +622,102 @@ def build_07_free_clans_nine_clan_boundary_pillar() -> SceneNodeSpec:
 
 
 def build_08_catch_bitta_ash_boiling_hearth() -> SceneNodeSpec:
-    """8. Catch_BittaAshBoilingHearth: Wood-ash leaching tripod, crusted boil-cauldrons & cooling jars for brackish oasis water."""
+    """8. Catch_BittaAshBoilingHearth (Upgraded Alkali Soap & Ash-Boiling Works, 11.0 x 8.0 x 3.6 m):
+       Zabur double-flue saponification furnace, twin 1.2 m soda-ash cauldrons, 3 palm-mat ash-leach vats,
+       zir evaporative cooling rack & soap-cake drying trays."""
     m = MultiMatMeshBuilder("Catch_BittaAshBoilingHearth")
-    # Left (-X = -0.92): Tamarisk Tripod & Conical Canvas/Wicker Bitta Wood-Ash Leaching Hopper over catch-basin
-    lx, lz = -0.92, 0.0
-    for k in range(3):
-        a = k * TAU / 3.0
-        m.add_tube_between("weathered_larch", (lx + math.cos(a) * 0.68, 0.02, lz + math.sin(a) * 0.68), (lx, 1.98, lz), 0.036, 0.028, n_seg=8)
-    m.add_lathe("oilskin_canvas_rope", [(0.06, 0.72), (0.44, 1.48), (0.41, 1.48), (0.05, 0.75)], n_seg=12, offset=(lx, 0.0, lz))
-    m.add_sphere("wood_ash_salt", 0.38, (lx, 1.46, lz), n_seg=12, n_rings=6, scale_xyz=(1.0, 0.35, 1.0))
-    m.add_lathe("mudbrick_sinter", [(0.0, 0.0), (0.28, 0.0), (0.34, 0.38), (0.30, 0.42), (0.0, 0.42)], n_seg=12, offset=(lx, 0.0, lz))
-    # Center (x = +0.20): Mudbrick Twin Boil-Hearth with salt-crusted iron cauldrons & glowing embers
-    hx = +0.20
-    m.add_box("mudbrick_sinter", (1.28, 0.42, 0.88), (hx, 0.21, -0.08))
-    m.add_box("wood_ash_salt", (1.32, 0.05, 0.92), (hx, 0.43, -0.08))
-    for cx_k in (hx - 0.32, hx + 0.32):
-        m.add_sphere("ember_glow", 0.16, (cx_k, 0.14, +0.34), n_seg=8, n_rings=5, scale_xyz=(1.0, 0.6, 0.6))
-        m.add_lathe("riveted_iron_rust", [(0.14, 0.42), (0.28, 0.58), (0.26, 0.82), (0.29, 0.85), (0.0, 0.85)], n_seg=14, offset=(cx_k, 0.0, -0.08))
-        m.add_annulus("wood_ash_salt", 0.25, 0.285, 0.68, 0.78, n_seg=14, offset=(cx_k, 0.0, -0.08))
-        m.add_cylinder("brackish_water", 0.24, 0.24, 0.02, n_seg=12, center=(cx_k, 0.83, -0.08))
-    # Right (+X = +1.28): 3 Porous Oasis Evaporative Cooling Amphorae in mud-ring stands
-    for ji, (jx, jz, jh) in enumerate(((+1.22, -0.26, 0.88), (+1.46, +0.16, 0.78), (+1.08, +0.32, 0.72))):
-        m.add_annulus("mudbrick_sinter", 0.12, 0.19, 0.0, 0.12, n_seg=10, offset=(jx, 0.0, jz))
-        m.add_lathe("mudbrick_sinter", [(0.08, 0.08), (0.22, 0.34), (0.19, 0.58), (0.10, jh), (0.13, jh + 0.05), (0.0, jh + 0.05)], n_seg=12, offset=(jx, 0.0, jz))
+    # Sunken zabur-mudbrick & alkali-ash yard apron (11.0 x 8.0 m)
+    m.add_box("mudbrick_sinter", (11.00, 0.20, 8.00), (0.0, 0.10, 0.0))
+    m.add_box("wood_ash_salt", (9.80, 0.05, 6.90), (0.0, 0.22, 0.0))
+    for sx_c in (-5.20, +5.20):
+        m.add_box("mudbrick_sinter", (0.52, 0.86, 7.80), (sx_c, 0.63, 0.0))
+    # Center-Rear (z = -1.65): Monumental `zabur` double-flue saponification furnace + twin chimneys to y = 3.60 m
+    m.add_box("mudbrick_sinter", (4.20, 1.16, 2.20), (0.0, 0.78, -1.65))
+    m.add_box("white_marble", (4.32, 0.10, 2.32), (0.0, 1.38, -1.65))
+    for fx in (-1.15, +1.15):
+        m.add_lathe("mudbrick_sinter", [(0.38, 1.40), (0.30, 2.85), (0.24, 3.52), (0.28, 3.60), (0.16, 3.60), (0.18, 3.10)], n_seg=14, offset=(fx, 0.0, -2.35))
+        m.add_sphere("ember_glow", 0.28, (fx, 0.56, -0.56), n_seg=10, n_rings=6, scale_xyz=(1.1, 0.85, 0.55))
+        # Twin 1.20 m saponification cauldrons (r = 0.60 m) with thick soda-ash rim crusts!
+        m.add_lathe("riveted_iron_rust", [
+            (0.0, 1.38), (0.52, 1.42), (0.62, 1.78), (0.60, 2.12), (0.65, 2.18), (0.55, 2.18), (0.53, 1.72), (0.0, 1.72),
+        ], n_seg=22, offset=(fx, 0.0, -1.55))
+        m.add_torus("wood_ash_salt", 0.61, 0.045, n_maj=20, n_min=6, offset=(fx, 2.15, -1.55))
+        m.add_cylinder("brackish_water", 0.54, 0.54, 0.04, n_seg=18, center=(fx, 2.08, -1.55))
+        m.add_tube_between("weathered_larch", (fx - 0.15, 2.05, -1.55), (fx + 0.35, 2.68, -1.10), 0.032, n_seg=8)
+    # Left (-X = -3.45): Row of 3 Palm-Mat Ash-Leach Vats on tamarisk tripods draining into qadad lye troughs
+    for vi, vz in enumerate((-2.10, 0.0, +2.10)):
+        vx = -3.45
+        for k in range(3):
+            a = k * TAU / 3.0 + 0.2 * vi
+            m.add_tube_between("weathered_larch", (vx + math.cos(a) * 0.78, 0.20, vz + math.sin(a) * 0.78), (vx, 2.48, vz), 0.045, 0.034, n_seg=8)
+        m.add_lathe("thatch_frostoat", [(0.12, 0.92), (0.56, 1.78), (0.52, 1.78), (0.10, 0.96)], n_seg=16, offset=(vx, 0.0, vz))
+        m.add_sphere("wood_ash_salt", 0.48, (vx, 1.76, vz), n_seg=14, n_rings=6, scale_xyz=(1.0, 0.32, 1.0))
+        m.add_lathe("white_marble", [(0.0, 0.20), (0.38, 0.20), (0.42, 0.62), (0.36, 0.62), (0.32, 0.28), (0.0, 0.28)], n_seg=14, offset=(vx, 0.0, vz))
+    # Right-Rear (+X = +3.35, z = -1.35): Shaded 5-Jar Porous `Zir` Evaporative Cooling Rack
+    zx, zz = +3.35, -1.35
+    for px_r in (zx - 1.15, zx + 1.15):
+        for pz_r in (zz - 0.65, zz + 0.65):
+            m.add_cylinder("weathered_larch", 0.055, 0.048, 2.35, n_seg=8, center=(px_r, 1.35, pz_r))
+    m.add_box("thatch_frostoat", (2.65, 0.08, 1.65), (zx, 2.55, zz), rot=_rot_x(0.12))
+    m.add_box("weathered_larch", (2.35, 0.08, 1.10), (zx, 0.72, zz))
+    for ji in range(5):
+        jx = zx - 0.88 + ji * 0.44
+        m.add_lathe("mudbrick_sinter", [(0.08, 0.52), (0.20, 0.88), (0.17, 1.22), (0.09, 1.40), (0.12, 1.46), (0.0, 1.46)], n_seg=14, offset=(jx, 0.0, zz))
+    # Front-Right (+X = +2.10, z = +1.85): 2 Timber Trestles holding 6 Stamped Alkali Soap-Cake Drying Trays
+    for ty_idx, tz_t in enumerate((+1.15, +2.45)):
+        tx_t = +2.10
+        m.add_box("weathered_larch", (3.20, 0.07, 0.86), (tx_t, 0.88, tz_t))
+        for lx_t in (tx_t - 1.35, tx_t, tx_t + 1.35):
+            m.add_box("weathered_larch", (0.10, 0.68, 0.78), (lx_t, 0.54, tz_t))
+        for ci in range(8):
+            cx_soap = tx_t - 1.26 + ci * 0.36
+            m.add_box("white_marble", (0.26, 0.11, 0.30), (cx_soap, 0.97, tz_t - 0.18))
+            m.add_box("wood_ash_salt", (0.26, 0.11, 0.30), (cx_soap, 0.97, tz_t + 0.18))
     return SceneNodeSpec(
         "Catch_BittaAshBoilingHearth",
         visual=m,
-        children=[SceneNodeSpec("BittaAshHearthCollider-convcolonly", collider=build_convex_box_collider((3.35, 2.00, 1.65), y0=0.0))],
+        children=[SceneNodeSpec("BittaAshHearthCollider-convcolonly", collider=build_convex_box_collider((11.00, 3.60, 8.00), y0=0.0))],
     )
 
 
 def build_09_godsgate_four_tongue_rime_shrine() -> SceneNodeSpec:
-    """9. Godsgate_FourTongueRimeShrine: Combined Xanadui wheel + Izani cippus + Yuni stencil + Dasri horn cairn crusted in horizontal anemousite rime-ice feathers."""
+    """9. Godsgate_FourTongueRimeShrine (Sculpted 5.4 x 4.4 x 3.8 m):
+       True helical 20-ring swept ibex horns + directional anemousite rime feathers + 4-script faces."""
     m = MultiMatMeshBuilder("Godsgate_FourTongueRimeShrine")
-    # Wind-scoured basalt pass cairn base
-    m.add_box("basalt_tally", (2.10, 0.24, 1.75), (0.0, 0.12, 0.0))
-    for k in range(8):
-        a = k * TAU / 8.0
-        m.add_rock_boulder("granite_ashlar", (0.28, 0.26, 0.26), base_y=0.18, cx=math.cos(a) * 0.74, cz=math.sin(a) * 0.62, seed=90 + k)
-    # 1) Izani Stepped Marble & Brick Cippus Altar (center-left)
-    m.add_box("banded_brick_marble", (0.68, 1.18, 0.62), (-0.28, 0.83, -0.05))
-    m.add_box("white_marble", (0.78, 0.12, 0.72), (-0.28, 1.48, -0.05))
-    m.add_box("four_tongue_script", (0.56, 0.68, 0.04), (-0.28, 0.92, +0.27))
-    # 2) Xanadui 8-Spoked Bronze Dharma/Pass Wheel crowning the cippus
-    m.add_torus("cast_bronze_patina", 0.34, 0.032, n_maj=16, n_min=6, axis="z", offset=(-0.28, 1.94, -0.05))
+    # Stepped frost-split basalt & granite pass sanctuary platform
+    m.add_box("titanium_basalt", (5.40, 0.28, 4.40), (0.0, 0.14, 0.0))
+    m.add_box("granite_ashlar", (4.20, 0.28, 3.30), (0.0, 0.42, 0.0))
+    for k in range(12):
+        a = k * TAU / 12.0
+        m.add_rock_boulder("granite_ashlar", (0.38, 0.32, 0.34), base_y=0.22, cx=math.cos(a) * 2.15, cz=math.sin(a) * 1.72, seed=90 + k)
+    # Central Four-Tongue Octagonal-Capped Sanctuary Monolith (4 canonical script faces, 0 English!)
+    m.add_box("banded_brick_marble", (1.68, 1.92, 1.68), (0.0, 1.52, 0.0))
+    m.add_box("white_marble", (1.92, 0.20, 1.92), (0.0, 2.58, 0.0))
+    # 4 Script Plaques: +Z Four-Tongue, -Z Basalt Tally, +X Copper Jamtokku/Xanadui, -X Yuni Hyperboloid Stencil
+    m.add_box("four_tongue_script", (1.28, 1.36, 0.06), (0.0, 1.54, +0.86))
+    m.add_box("basalt_tally", (1.28, 1.36, 0.06), (0.0, 1.54, -0.86))
+    m.add_box("copper_handu_plate", (0.06, 1.36, 1.28), (+0.86, 1.54, 0.0))
+    m.add_box("wayhouse_stencil_board", (0.06, 1.36, 1.28), (-0.86, 1.54, 0.0))
+    # Xanadui 8-Spoked Bronze Pass Wheel + TRUE 20-Ring Helical Swept Capra Ibex Horns crowning the altar!
+    m.add_torus("cast_bronze_patina", 0.46, 0.042, n_maj=20, n_min=6, axis="z", offset=(0.0, 3.22, +0.24))
     for sp in range(8):
         sa = sp * TAU / 8.0
-        m.add_tube_between("cast_bronze_patina", (-0.28, 1.94, -0.05), (-0.28 + math.cos(sa) * 0.33, 1.94 + math.sin(sa) * 0.33, -0.05), 0.014, n_seg=6)
-    # 3) Yuni Ranger Hyperboloid Stencil Iron Plate (+X front)
-    m.add_box("wayhouse_stencil_board", (0.52, 0.88, 0.06), (+0.48, 0.72, +0.18), rot=_rot_y(-0.24))
-    # 4) Dasri White-Gypsum Horned Cairn Pillar & Ibex Horns (+X rear)
-    m.add_box("white_marble", (0.48, 1.24, 0.48), (+0.44, 0.86, -0.24))
-    for sgn in (-1.0, +1.0):
-        m.add_tube_between("machine_wax_horn", (+0.44 + 0.10 * sgn, 1.48, -0.24), (+0.44 + 0.34 * sgn, 2.02, -0.18), 0.055, 0.014, n_seg=8)
-    # Horizontal Windward (-X -> +X) Anemousite Rime-Ice Feathers crusting every windward edge!
-    for fi, (fy, fz, flen) in enumerate(((0.62, -0.18, 0.68), (0.96, +0.14, 0.82), (1.28, -0.08, 0.92), (1.62, +0.04, 0.76), (1.96, -0.05, 0.64), (1.12, -0.34, 0.70))):
-        m.add_crystal_prism("rime_aufeis", (-0.58, fy, fz), (-0.98, 0.12, 0.05 * ((fi % 2) - 0.5)), 0.085, flen, n_sides=5)
+        m.add_tube_between("cast_bronze_patina", (0.0, 3.22, +0.24), (math.cos(sa) * 0.45, 3.22 + math.sin(sa) * 0.45, +0.24), 0.018, n_seg=6)
+    _add_helical_ibex_horn(m, "ibex_horn_annulated", (-0.28, 2.68, -0.10), sgn_x=-1.0, scale_h=1.22, n_rings=20)
+    _add_helical_ibex_horn(m, "ibex_horn_annulated", (+0.28, 2.68, -0.10), sgn_x=+1.0, scale_h=1.22, n_rings=20)
+    # Offering fire-cleft & salt/sulfur bowls at +Z foot
+    m.add_lathe("cast_bronze_patina", [(0.0, 0.56), (0.36, 0.58), (0.42, 0.86), (0.36, 0.86), (0.32, 0.64), (0.0, 0.64)], n_seg=16, offset=(0.0, 0.0, +1.36))
+    m.add_sphere("wood_ash_salt", 0.28, (0.0, 0.78, +1.36), n_seg=12, n_rings=6, scale_xyz=(1.0, 0.45, 1.0))
+    # 14 Directional Katabatic Windward (-X) Anemousite Rime-Ice Feathers crusting the monolith & cairn!
+    for fi in range(14):
+        fy = 0.68 + (fi % 7) * 0.40
+        fz = -0.68 + (fi // 7) * 1.15 + 0.16 * math.sin(fi * 1.7)
+        flen = 0.78 + 0.38 * ((fi * 3) % 4) / 3.0
+        m.add_crystal_prism("rime_aufeis", (-0.88, fy, fz), (-0.97, 0.16, 0.06 * ((fi % 3) - 1)), 0.105, flen, n_sides=5)
     return SceneNodeSpec(
         "Godsgate_FourTongueRimeShrine",
         visual=m,
-        children=[SceneNodeSpec("GodsgateRimeShrineCollider-convcolonly", collider=build_convex_box_collider((2.45, 2.32, 1.75), y0=0.0))],
+        children=[SceneNodeSpec("GodsgateRimeShrineCollider-convcolonly", collider=build_convex_box_collider((5.40, 3.80, 4.40), y0=0.0))],
     )
 
 
@@ -665,100 +761,160 @@ def build_10_white_gills_core_archive_and_bloomery() -> SceneNodeSpec:
 # ==============================================================================
 
 def build_11_twins_hall_of_tally_marks_cistern() -> SceneNodeSpec:
-    """11. Twins_HallOfTallyMarksCistern: Cut-basalt ceiling-drip cistern (3.0 x 2.2 m) + 1,000-year carved tally-wall slab & iron torch brackets."""
+    """11. Twins_HallOfTallyMarksCistern (Upgraded Lava-Tube Vault & Cistern, 14.0 x 9.0 x 5.5 m):
+       Curved titanium-basalt lava-tube vault rib w/ chocolate lavacicles, ceiling drip-fissure into stepped
+       cistern, raised sleeping/pack ledges, saddle racks, guide hearth & incised Four-Tongue tallies."""
     m = MultiMatMeshBuilder("Twins_HallOfTallyMarksCistern")
-    # Cut-basalt ceiling-drip cistern (3.00 x 2.20 m) centered at z = +0.25
-    cz = +0.25
-    m.add_box("basalt_tally", (3.00, 0.14, 2.20), (0.0, 0.07, cz))
-    for sx in (-1.36, +1.36):
-        m.add_box("granite_ashlar", (0.28, 0.56, 2.20), (sx, 0.42, cz))
-    for sz in (-0.96, +0.96):
-        m.add_box("granite_ashlar", (2.44, 0.56, 0.28), (0.0, 0.42, cz + sz))
-    m.add_box("brackish_water", (2.42, 0.05, 1.62), (0.0, 0.52, cz))
-    # Concentric ceiling-drip ripple rings & stone dipper steps
-    for rr in (0.18, 0.36, 0.58):
-        m.add_torus("rime_aufeis", rr, 0.010, n_maj=16, n_min=5, offset=(-0.22, 0.55, cz - 0.08))
-    m.add_box("granite_ashlar", (0.72, 0.26, 0.34), (0.0, 0.13, cz + 1.24))
-    # Rear (-Z = -0.98): Monumental 1,000-Year Carved Basalt Tally-Wall Slab & Flanking Wrought-Iron Torch Brackets
-    m.add_box("basalt_tally", (2.96, 2.38, 0.26), (0.0, 1.19, -0.98))
-    m.add_box("granite_ashlar", (3.08, 0.14, 0.34), (0.0, 2.42, -0.98))
-    for tx in (-1.18, +1.18):
-        m.add_box("riveted_iron_rust", (0.08, 0.34, 0.06), (tx, 1.62, -0.83))
-        m.add_tube_between("riveted_iron_rust", (tx, 1.54, -0.82), (tx, 1.88, -0.62), 0.022, 0.036, n_seg=8)
-        m.add_lathe("riveted_iron_rust", [(0.04, 1.86), (0.11, 1.98), (0.09, 1.98), (0.04, 1.88)], n_seg=8, offset=(tx, 0.0, -0.62))
-        m.add_sphere("ember_glow", 0.085, (tx, 2.02, -0.62), n_seg=10, n_rings=6, scale_xyz=(0.9, 1.4, 0.9))
+    # Lava-tube basalt pavement (14.0 x 9.0 m) + raised rock-cut caravaneer sleeping & pack ledges along +-X
+    m.add_box("titanium_basalt", (14.00, 0.24, 9.00), (0.0, 0.12, 0.0))
+    for sgn in (-1.0, +1.0):
+        m.add_box("titanium_basalt", (2.60, 0.62, 8.20), (sgn * 5.45, 0.55, 0.0))
+        m.add_box("oilskin_canvas_rope", (1.65, 0.08, 2.40), (sgn * 5.20, 0.90, -1.60))
+        m.add_box("sadu_horn_trim", (1.65, 0.08, 2.40), (sgn * 5.20, 0.90, +1.60))
+    # Overarching Curved Titanium-Basalt Lava-Tube Vault Shell (span 14 m, height 5.50 m, open at +Z/-Z) + Ceiling Drip Crack!
+    for rib_z in (-3.30, -1.15, +1.15, +3.30):
+        m.add_lathe(
+            "titanium_basalt",
+            [(6.85, -0.75), (6.85, +0.75), (6.15, +0.75), (6.15, -0.75)],
+            n_seg=22, axis="z", theta0=0.04 * math.pi, theta1=0.96 * math.pi,
+            offset=(0.0, 0.0, rib_z), scale_y_workaround=False,
+        ) if False else None
+    # Sculpted elliptical lava-tube vault segments (`x = 6.75*cos(a)`, `y = 5.35*sin(a)`) with central noon skylight crack!
+    n_arc = 18
+    for ai in range(n_arc):
+        if ai in (8, 9):
+            # Leave narrow roof drip-fissure gap at crown!
+            continue
+        a0 = math.pi * (ai / float(n_arc))
+        a1 = math.pi * ((ai + 1) / float(n_arc))
+        am = 0.5 * (a0 + a1)
+        x0, y0_a = 6.65 * math.cos(a0), 0.22 + 5.12 * math.sin(a0)
+        x1, y1_a = 6.65 * math.cos(a1), 0.22 + 5.12 * math.sin(a1)
+        seg_w = math.hypot(x1 - x0, y1_a - y0_a) * 1.06
+        ang_z = math.atan2(y1_a - y0_a, x1 - x0)
+        m.add_box("titanium_basalt", (seg_w, 0.42, 8.60), (0.5 * (x0 + x1), 0.5 * (y0_a + y1_a), 0.0), rot=_rot_z(ang_z))
+    # 18 Hanging Chocolate Lavacicles (`bark.lava.charcoal`) & mineral drip stalactites around crown!
+    for li in range(18):
+        la = 0.22 * math.pi + 0.56 * math.pi * ((li * 7) % 18) / 17.0
+        lz = -3.60 + (li % 6) * 1.44
+        lx = 6.05 * math.cos(la)
+        ly = 0.22 + 4.78 * math.sin(la)
+        m.add_cone_stal = m.add_tube_between("lavacicle_crust", (lx, ly + 0.12, lz), (lx, ly - (0.38 + 0.18 * (li % 3)), lz), 0.085, 0.012, n_seg=7)
+    # Central Stepped Cut-Basalt Ceiling-Drip Cistern (4.20 x 3.10 m) with 1,000-year water-level scratches & ripple rings
+    m.add_box("basalt_tally", (4.40, 0.34, 3.30), (0.0, 0.41, -0.35))
+    for sx_w in (-1.92, +1.92):
+        m.add_box("granite_ashlar", (0.34, 0.72, 3.10), (sx_w, 0.78, -0.35))
+    for sz_w in (-1.38, +1.38):
+        m.add_box("granite_ashlar", (3.50, 0.72, 0.34), (0.0, 0.78, -0.35 + sz_w))
+    m.add_box("brackish_water", (3.46, 0.06, 2.40), (0.0, 0.96, -0.35))
+    for rr in (0.24, 0.52, 0.86, 1.22):
+        m.add_torus("rime_aufeis", rr, 0.014, n_maj=20, n_min=5, offset=(0.0, 1.00, -0.35))
+    # Monumental Four-Tongue & House Tally Panels along inner vault walls + Wrought-Iron Guide Torch Brackets + Guide Hearth!
+    for sgn in (-1.0, +1.0):
+        m.add_box("basalt_tally", (0.18, 2.15, 5.80), (sgn * 3.95, 1.92, -0.20))
+        m.add_box("four_tongue_script", (0.08, 1.35, 2.20), (sgn * 3.84, 1.92, -0.20))
+        for tz_b in (-2.40, +2.10):
+            m.add_tube_between("riveted_iron_rust", (sgn * 3.85, 2.10, tz_b), (sgn * 3.45, 2.48, tz_b), 0.028, 0.042, n_seg=8)
+            m.add_sphere("ember_glow", 0.095, (sgn * 3.42, 2.58, tz_b), n_seg=10, n_rings=6, scale_xyz=(0.9, 1.4, 0.9))
+        # Pack-mule saddle trestle rack
+        m.add_cylinder("weathered_larch", 0.065, 0.065, 2.10, n_seg=8, axis="z", center=(sgn * 3.30, 1.12, +2.65))
+        for sz_leg in (+1.75, +3.55):
+            m.add_tube_between("weathered_larch", (sgn * 3.60, 0.24, sz_leg), (sgn * 3.30, 1.12, sz_leg), 0.045, n_seg=6)
+            m.add_tube_between("weathered_larch", (sgn * 3.00, 0.24, sz_leg), (sgn * 3.30, 1.12, sz_leg), 0.045, n_seg=6)
+    # Guide fire-ring hearth at (+0.0, y, +2.85)
+    m.add_torus("granite_ashlar", 0.62, 0.14, n_maj=14, n_min=6, offset=(0.0, 0.32, +2.85))
+    m.add_sphere("ember_glow", 0.34, (0.0, 0.36, +2.85), n_seg=10, n_rings=6, scale_xyz=(1.2, 0.45, 1.2))
     return SceneNodeSpec(
         "Twins_HallOfTallyMarksCistern",
         visual=m,
-        children=[SceneNodeSpec("TallyCisternCollider-convcolonly", collider=build_convex_box_collider((3.08, 2.49, 2.86), y0=0.0, cz=0.16))],
+        children=[
+            SceneNodeSpec("TallyVaultCisternCol-convcolonly", collider=build_convex_box_collider((4.60, 1.20, 3.50), y0=0.0, cx=0.0, cz=-0.35)),
+            SceneNodeSpec("TallyVaultWestLedgeCol-convcolonly", collider=build_convex_box_collider((3.20, 3.80, 8.60), y0=0.0, cx=-5.20, cz=0.0)),
+            SceneNodeSpec("TallyVaultEastLedgeCol-convcolonly", collider=build_convex_box_collider((3.20, 3.80, 8.60), y0=0.0, cx=+5.20, cz=0.0)),
+        ],
     )
 
 
 def build_12_twins_mud_kettle_and_lookout_basins() -> SceneNodeSpec:
-    """12. Twins_MudKettleAndLookoutBasins: Driven-post 78 C mud-pot boardwalk + Catch-Lookout piped stone eye-wash trough & rag-line."""
+    """12. Twins_MudKettleAndLookoutBasins (Sculpted Geothermal Sinter & Eye-Wash Basins, 9.5 x 6.8 x 3.2 m):
+       Driven-pile boardwalk over bubbling mud-pots + stepped travertine rimstone eye-wash basins & draped rag-lines."""
     m = MultiMatMeshBuilder("Twins_MudKettleAndLookoutBasins")
-    # Left (-X = -0.95): Sinter-crusted 78 C geothermal mud-kettle crater + driven-post boardwalk & handrail
-    kx, kz = -0.95, -0.10
-    m.add_lathe("mudbrick_sinter", [(0.0, 0.0), (1.12, 0.0), (0.98, 0.32), (0.72, 0.36), (0.64, 0.16), (0.0, 0.16)], n_seg=16, offset=(kx, 0.0, kz))
-    m.add_cylinder("mud_kettle", 0.65, 0.65, 0.04, n_seg=14, center=(kx, 0.24, kz))
-    for bx_b, bz_b, br in ((-1.10, -0.18, 0.11), (-0.82, +0.06, 0.085), (-0.96, -0.26, 0.07)):
-        m.add_sphere("mud_kettle", br, (bx_b, 0.26, bz_b), n_seg=10, n_rings=6, scale_xyz=(1.0, 0.65, 1.0))
-    # Driven-pile timber boardwalk skirting +Z edge of mud-pot
-    for px in (-1.85, -1.05, -0.25):
-        for pz in (+0.62, +1.18):
-            m.add_cylinder("weathered_larch", 0.055, 0.05, 0.46 if pz > 0.9 else 1.28, n_seg=8, center=(px, 0.23 if pz > 0.9 else 0.64, pz))
-    for pi in range(9):
-        m.add_box("weathered_larch", (0.18, 0.05, 0.68), (-1.85 + pi * 0.20, 0.46, +0.90))
-    m.add_cylinder("weathered_larch", 0.032, 0.032, 1.76, n_seg=8, axis="x", center=(-1.05, 1.22, +0.62))
-    # Right (+X = +1.15): Catch-Lookout Piped Basalt Alkali-Dust Eye-Wash Trough & Drying Rag-Line
-    tx = +1.15
-    m.add_box("granite_ashlar", (1.42, 0.72, 0.68), (tx, 0.36, +0.15))
-    m.add_box("brackish_water", (1.20, 0.04, 0.46), (tx, 0.68, +0.15))
-    m.add_polyline_tube("cast_bronze_patina", [(tx - 0.55, 0.02, -0.24), (tx - 0.55, 0.98, -0.24), (tx, 0.98, -0.12), (tx, 0.86, +0.04)], radius=0.028)
-    # Rag-line between two tamarisk posts behind eye-wash basin with 4 alkali eye-cloths
-    for rx_p in (tx - 0.68, tx + 0.68):
-        m.add_cylinder("weathered_larch", 0.045, 0.04, 1.88, n_seg=8, center=(rx_p, 0.94, -0.45))
-    m.add_tube_between("oilskin_canvas_rope", (tx - 0.68, 1.76, -0.45), (tx + 0.68, 1.72, -0.45), 0.010, n_seg=6)
-    for ri in range(4):
-        m.add_box("oilskin_canvas_rope", (0.22, 0.36, 0.02), (tx - 0.42 + ri * 0.28, 1.54, -0.45), rot=_rot_z(0.06 * ((ri % 2) - 0.5)))
+    m.add_box("travertine_ochre", (9.50, 0.20, 6.80), (0.0, 0.10, 0.0))
+    # Left (-X = -2.35): Twin bubbling 78 C maar mud-pots + driven-pile larch duckboard & safety rail
+    for mx_p, mz_p, mr in ((-2.85, -0.85, 1.45), (-1.45, -1.35, 1.05)):
+        m.add_lathe("mudbrick_sinter", [(0.0, 0.20), (mr, 0.20), (mr * 0.88, 0.56), (mr * 0.66, 0.60), (mr * 0.58, 0.30), (0.0, 0.30)], n_seg=18, offset=(mx_p, 0.0, mz_p))
+        m.add_cylinder("mud_kettle", mr * 0.62, mr * 0.62, 0.05, n_seg=16, center=(mx_p, 0.44, mz_p))
+        for b_i in range(4):
+            ba = b_i * TAU / 4.0 + 0.5
+            m.add_sphere("mud_kettle", 0.13 - 0.02 * b_i, (mx_p + 0.28 * mr * math.cos(ba), 0.48, mz_p + 0.28 * mr * math.sin(ba)), n_seg=10, n_rings=6, scale_xyz=(1.0, 0.65, 1.0))
+    for px_d in np.linspace(-4.10, -0.40, 6):
+        for pz_d, ph_d in ((+0.55, 1.56), (+1.85, 0.68)):
+            m.add_cylinder("weathered_larch", 0.068, 0.060, ph_d, n_seg=8, center=(float(px_d), 0.20 + 0.5 * ph_d, pz_d))
+    for pi in range(18):
+        m.add_box("weathered_larch", (0.20, 0.06, 1.52), (-4.15 + pi * 0.22, 0.72, +1.20))
+    m.add_cylinder("weathered_larch", 0.042, 0.042, 3.90, n_seg=8, axis="x", center=(-2.25, 1.48, +0.55))
+    # Right (+X = +2.25): 3 Cascading White/Ochre Travertine Rimstone Eye-Wash Basins + Piped Spring + Lofted Cloth Lines
+    for ti, (tx_b, tz_b, tr_b, ty_b) in enumerate(((+1.65, -0.95, 1.15, 0.96), (+2.55, +0.25, 1.25, 0.68), (+1.95, +1.55, 1.10, 0.44))):
+        m.add_lathe("white_marble" if ti == 0 else "travertine_ochre", [
+            (0.0, 0.20), (tr_b, 0.20), (tr_b * 0.95, ty_b), (tr_b * 0.80, ty_b), (tr_b * 0.76, ty_b - 0.18), (0.0, ty_b - 0.18),
+        ], n_seg=18, offset=(tx_b, 0.0, tz_b))
+        m.add_cylinder("brackish_water", tr_b * 0.79, tr_b * 0.79, 0.04, n_seg=16, center=(tx_b, ty_b - 0.04, tz_b))
+    m.add_polyline_tube("cast_bronze_patina", [(+1.15, 0.22, -1.85), (+1.15, 1.52, -1.85), (+1.65, 1.48, -1.15), (+1.65, 1.24, -0.95)], radius=0.038)
+    for rx_p in (+0.85, +3.85):
+        m.add_cylinder("weathered_larch", 0.065, 0.055, 2.85, n_seg=10, center=(rx_p, 1.62, -2.25))
+    c_pts = [(+0.85 + 3.00 * (k / 8.0), 2.82 - 0.22 * math.sin(math.pi * k / 8.0), -2.25) for k in range(9)]
+    m.add_polyline_tube("oilskin_canvas_rope", c_pts, radius=0.016, n_seg=6)
+    for ci in range(6):
+        cx_cl = +1.25 + ci * 0.44
+        cy_cl = 2.68 - 0.18 * math.sin(math.pi * (ci + 1) / 7.0)
+        m.add_lathe("sadu_horn_trim" if ci % 2 == 0 else "oilskin_canvas_rope", [(0.02, cy_cl - 0.56), (0.14, cy_cl - 0.26), (0.12, cy_cl)], n_seg=6, smooth_radial=False, offset=(cx_cl, 0.0, -2.25))
     return SceneNodeSpec(
         "Twins_MudKettleAndLookoutBasins",
         visual=m,
-        children=[SceneNodeSpec("MudKettleLookoutCollider-convcolonly", collider=build_convex_box_collider((4.05, 1.90, 2.45), y0=0.0))],
+        children=[SceneNodeSpec("MudKettleLookoutCollider-convcolonly", collider=build_convex_box_collider((9.50, 3.05, 6.80), y0=0.0))],
     )
 
 
 def build_13_dasri_bowl_beast_breaking_corral() -> SceneNodeSpec:
-    """13. Dasri_BowlBeastBreakingCorral: Tamarisk-post & mudbrick breaking-pen segment (snubbing post, shade fly & qadad water runnel)."""
+    """13. Dasri_BowlBeastBreakingCorral (Sculpted 10.2 x 8.2 x 3.4 m):
+       Catenary black goat-hair `bayt al-sha'r` awning w/ sadu trim, grooved juniper snubbing corral & qadad runnel."""
     m = MultiMatMeshBuilder("Dasri_BowlBeastBreakingCorral")
-    # Curved banco-mudbrick & lashed tamarisk-rail breaking corral arc
-    for i in range(6):
-        ang = -1.15 + i * (2.30 / 5.0)
-        px, pz = math.sin(ang) * 2.15, -math.cos(ang) * 1.45 - 0.10
-        m.add_cylinder("weathered_larch", 0.085, 0.072, 1.62, n_seg=8, center=(px, 0.81, pz))
-        if i < 5:
-            ang2 = -1.15 + (i + 1) * (2.30 / 5.0)
-            nx, nz = math.sin(ang2) * 2.15, -math.cos(ang2) * 1.45 - 0.10
-            m.add_tube_between("mudbrick_sinter", (px, 0.26, pz), (nx, 0.26, nz), 0.18, n_seg=6)
-            for ry_r in (0.78, 1.24):
-                m.add_tube_between("weathered_larch", (px, ry_r, pz), (nx, ry_r, nz), 0.045, n_seg=6)
-    # Heavy Rope-Wrapped Central Snubbing Post at (0, 0, +0.15)
-    m.add_lathe("mudbrick_sinter", [(0.42, 0.0), (0.36, 0.22), (0.0, 0.22)], n_seg=10, offset=(0.0, 0.0, +0.15))
-    m.add_cylinder("weathered_larch", 0.15, 0.135, 1.74, n_seg=12, center=(0.0, 0.87, +0.15))
-    for wy in np.linspace(0.75, 1.35, 7):
-        m.add_torus("oilskin_canvas_rope", 0.152, 0.022, n_maj=14, n_min=6, offset=(0.0, float(wy), +0.15))
-    # Slanted Oasis Canvas Shade Fly over rear-left quadrant
-    for sx, sz, sh in ((-1.85, -0.85, 2.38), (-0.35, -1.48, 2.38), (-1.65, +0.55, 1.88), (-0.20, +0.25, 1.88)):
-        m.add_cylinder("weathered_larch", 0.045, 0.04, sh, n_seg=8, center=(sx, 0.5 * sh, sz))
-    m.add_box("oilskin_canvas_rope", (1.85, 0.03, 1.85), (-1.02, 2.14, -0.38), rot=_rot_x(0.24) @ _rot_z(-0.08))
-    # Waterproof White Lime-Gypsum Qadad Water Runnel & Drinking Trough (+X = +1.35, +Z = +0.72)
-    m.add_box("white_marble", (1.76, 0.38, 0.58), (+1.05, 0.19, +0.78))
-    m.add_box("brackish_water", (1.52, 0.04, 0.36), (+1.05, 0.36, +0.78))
-    m.add_box("white_marble", (0.95, 0.16, 0.24), (+2.15, 0.38, +0.78), rot=_rot_z(-0.14))
+    m.add_box("mudbrick_sinter", (10.20, 0.18, 8.20), (0.0, 0.09, 0.0))
+    # 10-Post Grooved Juniper & Zabur-Curb Circular Beast-Breaking Corral (radius 3.45 m centered at x=+0.85, z=+0.35)
+    cx_c, cz_c, cr = +0.85, +0.35, 3.35
+    for i in range(10):
+        ang = -1.35 + i * (2.70 / 9.0)
+        px, pz = cx_c + math.sin(ang) * cr, cz_c - math.cos(ang) * cr
+        m.add_cylinder("weathered_larch", 0.105, 0.090, 1.82, n_seg=10, center=(px, 0.99, pz))
+        m.add_torus("oilskin_canvas_rope", 0.105, 0.018, n_maj=10, n_min=5, offset=(px, 1.56, pz))
+        if i < 9:
+            ang2 = -1.35 + (i + 1) * (2.70 / 9.0)
+            nx, nz = cx_c + math.sin(ang2) * cr, cz_c - math.cos(ang2) * cr
+            m.add_tube_between("mudbrick_sinter", (px, 0.36, pz), (nx, 0.36, nz), 0.22, n_seg=8)
+            for ry_r in (0.94, 1.48):
+                m.add_tube_between("weathered_larch", (px, ry_r, pz), (nx, ry_r, nz), 0.052, n_seg=8)
+    # Heavy Rope-Grooved Central Juniper Snubbing Post at (cx_c, y, cz_c)
+    m.add_lathe("mudbrick_sinter", [(0.58, 0.18), (0.48, 0.48), (0.0, 0.48)], n_seg=14, offset=(cx_c, 0.0, cz_c))
+    m.add_lathe("weathered_larch", [
+        (0.22, 0.46), (0.20, 1.15), (0.15, 1.32), (0.20, 1.50), (0.14, 1.66), (0.21, 1.88), (0.24, 2.08), (0.0, 2.12),
+    ], n_seg=14, offset=(cx_c, 0.0, cz_c))
+    for wy in np.linspace(1.18, 1.72, 8):
+        m.add_torus("oilskin_canvas_rope", 0.185, 0.026, n_maj=16, n_min=6, offset=(cx_c, float(wy), cz_c))
+    # True Catenary Black Goat-Hair `Bayt al-Sha'r` Shade Awning w/ Sadu Horn Trim on -X (-2.65, z=-1.15)
+    ax, az = -2.65, -1.15
+    for sx_p in (ax - 1.95, ax, ax + 1.95):
+        for sz_p, ph_p in ((az - 1.65, 2.65), (az - 0.18, 3.25), (az + 1.65, 2.55)):
+            m.add_cylinder("weathered_larch", 0.058, 0.048, ph_p, n_seg=8, center=(sx_p, 0.18 + 0.5 * ph_p, sz_p))
+    _add_catenary_bayt_awning(m, "bayt_goathair", "sadu_horn_trim", ax, az, w=4.30, d=3.55, y_peak=3.36, y_eave=2.56, n_strips=8)
+    # Waterproof White Lime-Gypsum `Qadad` Water Runnel, Trough & Pink Halite Salt-Lick Blocks (+Z/+X)
+    m.add_box("white_marble", (3.20, 0.52, 0.86), (-2.15, 0.44, +2.65))
+    m.add_box("brackish_water", (2.88, 0.05, 0.56), (-2.15, 0.68, +2.65))
+    for sx_salt in (-3.25, -2.55):
+        m.add_box("wood_ash_salt", (0.42, 0.36, 0.38), (sx_salt, 0.36, +1.55))
     return SceneNodeSpec(
         "Dasri_BowlBeastBreakingCorral",
         visual=m,
-        children=[SceneNodeSpec("BowlBreakingCorralCollider-convcolonly", collider=build_convex_box_collider((4.75, 2.40, 3.05), y0=0.0))],
+        children=[SceneNodeSpec("BowlBreakingCorralCollider-convcolonly", collider=build_convex_box_collider((10.20, 3.40, 8.20), y0=0.0))],
     )
 
 
@@ -933,40 +1089,61 @@ def build_18_outlaws_glass_eaters_and_tin_skulls() -> SceneNodeSpec:
 
 
 def build_19_stalker_gate_kept_wayhouse_and_tank() -> SceneNodeSpec:
-    """19. StalkerGate_KeptWayhouseAndTank: Crouched drystone-basalt wind-slot bothy (6.5 x 4.5 x 3.2 m) + 2,500 L freeze-jacketed riveted iron water tank, fodder bin & stencil tally-board."""
+    """19. StalkerGate_KeptWayhouseAndTank (Sculpted 10.8 x 7.6 x 3.8 m):
+       Coursed granite storm-vestibule wayhouse w/ slate tie-rod roof, acoustic wind-baffle entry,
+       Yuni stencil board, 2,500 L riveted meltwater cistern & larch fodder store."""
     m = MultiMatMeshBuilder("StalkerGate_KeptWayhouseAndTank")
-    # Crouched Battered Drystone-Basalt Bothy (6.50 x 4.50 x 3.20 m) centered at (-0.65, 0, 0)
-    bx = -0.65
-    m.add_box("basalt_tally", (6.50, 0.24, 4.50), (bx, 0.12, 0.0))
-    # Thick battered drystone walls rising to eaves y = 2.15 m + heavy corbelled basalt-slab roof peaking at y = 3.20 m
-    m.add_box("granite_ashlar", (6.24, 1.92, 4.24), (bx, 1.20, 0.0))
+    # Heavy basalt & granite flagged terrace foundation (10.8 x 7.6 m)
+    m.add_box("titanium_basalt", (10.80, 0.28, 7.60), (0.0, 0.14, 0.0))
+    bx = -1.45
+    # Coursed granite battered walls w/ corner quoins, buttress piers & deep recessed window slits
+    m.add_box("granite_ashlar", (6.80, 2.18, 5.10), (bx, 1.37, -0.35))
+    for qx in (bx - 3.38, bx + 3.38):
+        for qz in (-2.88, +2.18):
+            m.add_box("titanium_basalt", (0.48, 2.24, 0.48), (qx, 1.40, qz))
+    for bx_p in (bx - 1.65, bx + 1.65):
+        m.add_box("titanium_basalt", (0.42, 1.95, 0.36), (bx_p, 1.25, -2.98))
+    # Pitched Coursed-Slate Roof strapped down against 120 km/h graben gales with 5 forged iron tie-rods & anchor boulders!
     for sgn in (-1.0, +1.0):
-        m.add_box("basalt_tally", (6.50, 0.26, 2.48), (bx, 2.64, sgn * 1.04), rot=_rot_x(sgn * 0.44))
-    m.add_box("granite_ashlar", (6.50, 0.22, 0.56), (bx, 3.09, 0.0))
-    # Baffled Wind-Slot Entrance Vestibule on +Z wall & Squat Smoke-Flue Chimney
-    m.add_box("granite_ashlar", (1.68, 1.86, 0.96), (bx - 0.85, 1.17, +2.38))
-    m.add_box("weathered_larch", (0.86, 1.56, 0.10), (bx - 0.25, 1.02, +2.42))
-    m.add_box("granite_ashlar", (0.68, 0.65, 0.68), (bx - 1.95, 3.05, -0.55))
-    # Kept Wayhouse Stencil Tally-Board mounted beside entrance (+Z = +2.15)
-    m.add_box("wayhouse_stencil_board", (1.28, 0.82, 0.06), (bx + 1.45, 1.38, +2.14))
-    # Right (+X = +3.55): 2,500 L Freeze-Jacketed Riveted Iron Water Tank (~1.42 m diam x 1.70 m cylindrical shell) + Larch Fodder Bin!
-    tx, tz = +3.55, -0.45
-    m.add_box("granite_ashlar", (1.68, 0.42, 1.68), (tx, 0.21, tz))
-    m.add_cylinder("oilskin_canvas_rope", 0.74, 0.74, 1.62, n_seg=16, center=(tx, 1.23, tz))
-    m.add_cylinder("riveted_iron_rust", 0.71, 0.71, 1.78, n_seg=16, center=(tx, 1.25, tz))
-    for hy in (0.64, 1.24, 1.84):
-        m.add_annulus("riveted_iron_rust", 0.73, 0.765, hy - 0.025, hy + 0.025, n_seg=16, offset=(tx, 0.0, tz))
-    m.add_lathe("riveted_iron_rust", [(0.74, 2.14), (0.14, 2.42), (0.0, 2.42)], n_seg=16, offset=(tx, 0.0, tz))
-    m.add_cylinder("cast_bronze_patina", 0.045, 0.038, 0.28, n_seg=8, axis="z", center=(tx, 0.62, tz + 0.78))
-    # Weather-tight Larch Fodder Bin (+X = +3.45, +Z = +1.35)
-    m.add_box("weathered_larch", (1.48, 0.92, 1.06), (+3.45, 0.46, +1.35))
-    m.add_box("riveted_iron_rust", (1.56, 0.08, 1.16), (+3.45, 0.98, +1.35), rot=_rot_x(0.16))
+        m.add_box("slate_coursed", (7.28, 0.18, 3.05), (bx, 2.98, -0.35 + sgn * 1.32), rot=_rot_x(sgn * 0.42))
+        for rx_tie in np.linspace(bx - 2.90, bx + 2.90, 5):
+            m.add_tube_between(
+                "riveted_iron_rust",
+                (float(rx_tie), 3.56, -0.35),
+                (float(rx_tie), 2.38, -0.35 + sgn * 2.68),
+                0.026, n_seg=6,
+            )
+            m.add_rock_boulder("granite_ashlar", (0.20, 0.14, 0.18), base_y=2.42, cx=float(rx_tie), cz=-0.35 + sgn * 2.35, seed=190 + int(rx_tie * 10))
+    m.add_box("titanium_basalt", (7.36, 0.22, 0.46), (bx, 3.58, -0.35))
+    # Baffled L-Turn Acoustic & Storm Vestibule on +Z (+2.20..+3.45) + Squat Hooded Basalt Smoke Chimney
+    m.add_box("granite_ashlar", (2.45, 2.02, 1.48), (bx - 0.95, 1.29, +2.68))
+    m.add_box("slate_coursed", (2.65, 0.14, 1.68), (bx - 0.95, 2.36, +2.68), rot=_rot_x(0.14))
+    m.add_box("weathered_larch", (0.98, 1.72, 0.12), (bx + 0.28, 1.14, +2.68), rot=_rot_y(0.5 * math.pi))
+    m.add_box("titanium_basalt", (0.82, 0.95, 0.82), (bx - 2.25, 3.32, -1.15))
+    m.add_box("slate_coursed", (1.02, 0.10, 1.02), (bx - 2.25, 3.75, -1.15))
+    m.add_box("wayhouse_stencil_board", (1.42, 0.92, 0.06), (bx + 1.55, 1.52, +2.23))
+    # Right (+X = +3.55): Insulated 2,500 L Riveted Meltwater Cistern on stone piers w/ sight-glass gauge, roof gutter flume & fodder store!
+    tx, tz = +3.55, -0.95
+    m.add_box("granite_ashlar", (2.10, 0.56, 2.10), (tx, 0.56, tz))
+    m.add_cylinder("oilskin_canvas_rope", 0.88, 0.88, 1.92, n_seg=20, center=(tx, 1.80, tz))
+    m.add_cylinder("riveted_iron_rust", 0.85, 0.85, 2.06, n_seg=20, center=(tx, 1.84, tz))
+    for hy in (1.08, 1.58, 2.08, 2.54):
+        m.add_torus("riveted_iron_rust", 0.885, 0.024, n_maj=20, n_min=6, offset=(tx, hy, tz))
+    m.add_lathe("riveted_iron_rust", [(0.90, 2.84), (0.20, 3.22), (0.0, 3.24)], n_seg=20, offset=(tx, 0.0, tz))
+    m.add_tube_between("riveted_iron_rust", (bx + 3.40, 2.46, -0.95), (tx - 0.65, 2.88, tz), 0.065, n_seg=8)
+    m.add_cylinder("ancient_optics", 0.036, 0.036, 1.32, n_seg=8, center=(tx, 1.84, tz + 0.92))
+    m.add_cylinder("cast_bronze_patina", 0.052, 0.042, 0.32, n_seg=8, axis="z", center=(tx, 0.96, tz + 0.98))
+    # Weather-tight Larch & Iron Fodder Store + Granite Trough (+X = +3.45, +Z = +1.95)
+    m.add_box("weathered_larch", (1.92, 1.18, 1.32), (+3.45, 0.87, +1.75))
+    m.add_box("riveted_iron_rust", (2.06, 0.10, 1.46), (+3.45, 1.52, +1.75), rot=_rot_x(0.18))
+    m.add_box("granite_ashlar", (1.85, 0.42, 0.62), (+3.45, 0.49, +3.02))
+    m.add_box("brackish_water", (1.62, 0.04, 0.42), (+3.45, 0.68, +3.02))
     return SceneNodeSpec(
         "StalkerGate_KeptWayhouseAndTank",
         visual=m,
         children=[
-            SceneNodeSpec("KeptWayhouseBothyCollider-convcolonly", collider=build_convex_box_collider((6.50, 3.20, 4.75), y0=0.0, cx=bx, cz=0.0)),
-            SceneNodeSpec("FreezeTankFodderCollider-convcolonly", collider=build_convex_box_collider((1.75, 2.42, 3.80), y0=0.0, cx=+3.50, cz=+0.45)),
+            SceneNodeSpec("KeptWayhouseBothyCollider-convcolonly", collider=build_convex_box_collider((7.20, 3.75, 6.20), y0=0.0, cx=bx, cz=0.0)),
+            SceneNodeSpec("FreezeTankFodderCollider-convcolonly", collider=build_convex_box_collider((2.20, 3.24, 6.40), y0=0.0, cx=+3.50, cz=+0.80)),
         ],
     )
 

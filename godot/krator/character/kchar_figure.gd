@@ -23,6 +23,7 @@ extends Node3D
 
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
+const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -76,7 +77,9 @@ var four_arms := false                   # a mod gives it a second pair of arms 
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
 var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
+var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
 
 
 static func _ensure_char_globals() -> void:
@@ -114,6 +117,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/clips.json"))
 			for c in cj.get("clips", []):
 				cd_d[c["key"]] = c
+			clip_pack_data(dir, cd_d)
 			afc_d = cj.get("faces", {})
 			fc_d = afc_d.get(kt_d.get("body", ""), afc_d.get("mpfb_male", {}))
 			lk_d = cj.get("look", {})
@@ -175,6 +179,18 @@ func load_body(data_dir: String, body_id: String) -> void:
 				for nm in from.get_animation_list():
 					lib.add_animation(nm, _retarget(from.get_animation(nm)))
 		anims.free()
+		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
+		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
+		for pp: String in clip_pack_paths(dir, String(kit.get("anims", body))):
+			var pack := _scene(pp)
+			var psrc: AnimationPlayer = pack.find_child("AnimationPlayer", true, false)
+			if psrc:
+				for lib_name in psrc.get_animation_library_list():
+					var pfrom := psrc.get_animation_library(lib_name)
+					for nm in pfrom.get_animation_list():
+						if not lib.has_animation(nm):
+							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
+			pack.free()
 		_anim_lib_cache[anim_key] = lib
 	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
 	morph = bm["morph0"]
@@ -189,6 +205,40 @@ func load_body(data_dir: String, body_id: String) -> void:
 	posture_frame = bm["posture_frame"]
 	posture_clip_frames = bm["posture_clip_frames"]
 	posture_clips = bm["posture_clips"]
+
+
+## the clip packs' own records (<dir>/clip-packs/*.json clips: fist, hold, contact and the rest, as clips.json's) added to
+## a clips map by key; a key clips.json already has is left as it is
+static func clip_pack_data(dir: String, into: Dictionary) -> void:
+	var pdir := dir + "/clip-packs"
+	if not DirAccess.dir_exists_absolute(pdir):
+		return
+	var files := DirAccess.get_files_at(pdir)
+	files.sort()
+	for pf: String in files:
+		if not pf.ends_with(".json"):
+			continue
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(pdir + "/" + pf))
+		if not (doc is Dictionary):
+			continue
+		for cv: Variant in ((doc as Dictionary).get("clips", []) as Array):
+			if cv is Dictionary and not into.has(String((cv as Dictionary).get("key", ""))):
+				into[String((cv as Dictionary)["key"])] = cv
+
+
+## a body's clip packs, in name order: <dir>/<body>/clip-packs/*.glb, then clip-packs-private/*.glb
+static func clip_pack_paths(dir: String, anim_body: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for sub: String in ["clip-packs", "clip-packs-private"]:
+		var pdir := "%s/%s/%s" % [dir, anim_body, sub]
+		if not DirAccess.dir_exists_absolute(pdir):
+			continue
+		var packs := DirAccess.get_files_at(pdir)
+		packs.sort()
+		for pf: String in packs:
+			if pf.ends_with(".glb"):
+				out.append(pdir + "/" + pf)
+	return out
 
 
 static func _scene(path: String) -> Node:
@@ -506,6 +556,9 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 
 # ---- a character ----
 
+var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
+
+
 func _live_meshes(part: Dictionary) -> Array:
 	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
 	var out := []
@@ -516,6 +569,13 @@ func _live_meshes(part: Dictionary) -> Array:
 			var mi := MeshInstance3D.new()
 			mi.name = id.replace("|", "__").replace("/", "_")
 			mi.mesh = b["mesh"]
+			# a kilt or skirt (kchar_skirt.gd): its rest shape repaired; simulated in _skirts_step
+			# (not a `loose` piece: those take the hull in kc_push; not one with cloth joints: those are chains)
+			if skirt_sim and String(part.get("slot", "")) == "legs" and not _is_loose(part) and _cloth_of(part).is_empty():
+				var skv: Dictionary = KCharSkirt.variant(b)
+				if not skv.is_empty():
+					mi.mesh = skv["still"]
+					mi.set_meta("skirt", skv)
 			if b["skin"]:
 				var skin: Skin = b["skin"].duplicate(true)
 				var bind0 := []
@@ -525,7 +585,13 @@ func _live_meshes(part: Dictionary) -> Array:
 						head_bind = skin.get_bind_pose(k)
 				var cl := _cloth_of(part)
 				for k in skin.get_bind_count():
-					var bone := skeleton.find_bone(skin.get_bind_name(k))
+					# (the bone by its name, remembered: a search of the skeleton for every bind of every mesh adds up)
+					var bind_nm := String(skin.get_bind_name(k))
+					var bone: int = int(_bone_ix.get(bind_nm, -2))
+					if bone == -2:
+						bone = skeleton.find_bone(bind_nm)
+						if bone >= 0:
+							_bone_ix[bind_nm] = bone
 					if bone < 0 and not cl.is_empty():      # a garment's cloth joint: its chain bone
 						bone = int(cl["by_name"].get(_cloth_key(skin.get_bind_name(k)), -1))
 					if bone < 0:          # a bone we lack ('neutral_bone'): ride the head, with its bind
@@ -586,10 +652,22 @@ func apply(rec: Dictionary) -> void:
 	cadence = 1.0 / sqrt(maxf(0.1, size))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
+	_jaw_set = false
+	_capes_set = false
+	_capes.clear()
+	_capes_on = false
+	_skirts_off()
+	_skirts_set = false
+	_skirts.clear()
+	_chain_fresh = true
+	_chain_leaning = false
+	_chain_has_prev = false
 	_push_mats.clear()
 	_debug_mats.clear()
 	_eye_mats.clear()
 	_look_chest = null
+	if not _kx.is_empty():
+		KCharExtraplanar.restore_meshes(self)
 	var want := {}
 	for p in KChar.parts(rec, kit):
 		for mi in _live_meshes(p):
@@ -613,7 +691,9 @@ func apply(rec: Dictionary) -> void:
 			(_cloth[pt_rm["key"]]["meshes"] as Array).erase(mi_rm)
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
+	_clear_eyes()
 	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
+	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
 	for i in skel["joints"].size():
@@ -719,12 +799,36 @@ func apply(rec: Dictionary) -> void:
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
 			var surf_fmt: int = mi.mesh.surface_get_format(s)
-			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain, surf_fmt)
-			if part["role"] == "base" and (hide_parts.has(mi.mesh.surface_get_name(s)) or _coat_hides(rec).has(mi.mesh.surface_get_name(s))):
+			var surf_name: String = mi.mesh.surface_get_name(s)
+			var role_v: Variant = roles.get(surf_name, "")
+			var surf_role: String = str(role_v) if role_v != null else ""
+			if surf_role == "" and surf_name == "Mod.cflit_valved_nostrils":
+				surf_role = "skin"
+			var m: Material = _tinted(mi.mesh.surface_get_material(s), surf_role, part, rec, gain, surf_fmt)
+			if part["role"] == "base" and _is_cflit_qbon(rec) and m is BaseMaterial3D:
+				var bm_base: BaseMaterial3D = m as BaseMaterial3D
+				var sk_gain: float = float(gain.get("skin", 1.0))
+				if surf_name == "Human.lips":
+					var lip_v: Variant = rec.get("lip_color")
+					if lip_v == null:
+						lip_v = rec.get("lip_tint")
+					bm_base.albedo_color = _lin(str(lip_v) if lip_v != null else "#46284d", sk_gain)
+				elif surf_name == "Human.fingernails" or surf_name == "Human.toenails":
+					var nail_v: Variant = rec.get("nail_color")
+					if nail_v == null:
+						nail_v = rec.get("nail_tint")
+					bm_base.albedo_color = _lin(str(nail_v) if nail_v != null else "#3c2344", sk_gain)
+			if part["role"] == "base" and (hide_parts.has(surf_name) or _coat_hides(rec).has(surf_name)):
 				m = _nothing()          # the nipples under a top (kit hide_parts) or a coat
-			elif crest_out != "" and mi.mesh.surface_get_name(s) == crest_out:
+			elif part["role"] == "base" and _is_cflit_qbon(rec) and (surf_name.begins_with("Human.eyebrow") or surf_name.begins_with("Human.eyelash")):
+				m = _nothing()          # Fleet-Born are sleek hairless cetacean/sirenian divers
+			elif _is_cflit_qbon(rec) and (part["role"] == "hair" or part["role"] == "beard"):
 				m = _nothing()
-			elif part["role"] == "base" and mi.mesh.surface_get_name(s) == "Human.nipple" and not det_tex.is_empty():
+			elif crest_out != "" and surf_name == crest_out:
+				m = _nothing()
+			elif part["role"] == "mod" and surf_name.begins_with("Skin."):
+				m = _nothing()          # pure UV skin_detail/mask texture carrier mesh
+			elif part["role"] == "base" and surf_name == "Human.nipple" and not det_tex.is_empty() and float(det.get("repeat", 0.0)) > 0.0:
 				# in a lizard's scales as the skin round them is (the skin has holes under them)
 				var nm := m as BaseMaterial3D
 				nm.albedo_texture = det_tex[0]
@@ -734,16 +838,31 @@ func apply(rec: Dictionary) -> void:
 			if b["regions"][s]:
 				var nreg: int = maxi(1, b["cover"].size())
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
-				for r in b["cover"].size():
-					for i in b["cover"][r]:
-						if worn.has(int(i)):
-							hide.set_pixel(r, 0, Color(1, 0, 0))
+				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
+				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
+				if not b.has("cover_by_item"):
+					var by_item := {}
+					for r in b["cover"].size():
+						for i in b["cover"][r]:
+							var ck := int(i)
+							if not by_item.has(ck):
+								by_item[ck] = []
+							(by_item[ck] as Array).append(r)
+					b["cover_by_item"] = by_item
+				var cover_by: Dictionary = b["cover_by_item"]
+				for wi in worn:
+					for r in (cover_by.get(int(wi), []) as Array):
+						hide.set_pixel(int(r), 0, Color(1, 0, 0))
 				m = _skin_mat(m as BaseMaterial3D, hide)
 				if not det_tex.is_empty():
 					var dsm := m as ShaderMaterial
 					dsm.set_shader_parameter("detail_tex", det_tex[0])
 					dsm.set_shader_parameter("detail_ntex", det_tex[1])
-					dsm.set_shader_parameter("detail_repeat", float(det["repeat"]))
+					var det_rep: float = float(det["repeat"])
+					dsm.set_shader_parameter("detail_repeat", det_rep)
+					if det_rep <= 0.0 and det_tex[1] != null and float(det.get("nscale", 0.0)) > 0.0:
+						dsm.set_shader_parameter("ntex", det_tex[1])
+						dsm.set_shader_parameter("nscale", float(det.get("nscale", 0.65)))
 					if mask_tex != null:
 						dsm.set_shader_parameter("mask_tex", mask_tex)
 						dsm.set_shader_parameter("pattern_on", 1.0)
@@ -756,10 +875,10 @@ func apply(rec: Dictionary) -> void:
 						furred.append(items.find(x))
 				if not furred.is_empty():
 					edge = Image.create(nreg, 1, false, Image.FORMAT_R8)
-					for r in b["cover"].size():
-						for i in b["cover"][r]:
-							if worn.has(int(i)) and not furred.has(int(i)):
-								edge.set_pixel(r, 0, Color(1, 0, 0))
+					for wi in worn:
+						if not furred.has(int(wi)):
+							for r in (cover_by.get(int(wi), []) as Array):
+								edge.set_pixel(int(r), 0, Color(1, 0, 0))
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"
@@ -786,6 +905,7 @@ func apply(rec: Dictionary) -> void:
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)
+	KCharExtraplanar.sync(self, want, w)
 	if debug_mode != 0:
 		set_debug_mode(debug_mode)
 	if _clip == "":
@@ -795,6 +915,16 @@ func apply(rec: Dictionary) -> void:
 func _lin(hex: String, g: float) -> Color:
 	var c := Color(hex).srgb_to_linear()
 	return Color(c.r * g, c.g * g, c.b * g).linear_to_srgb()
+
+
+static func _is_cflit_qbon(rec: Dictionary) -> bool:
+	var ppl_v: Variant = rec.get("people")
+	if ppl_v != null and str(ppl_v) == "cflit_qbon":
+		return true
+	var mods_v: Variant = rec.get("mods")
+	if mods_v is Array and (mods_v as Array).has("mod_cflit_valved_nostrils"):
+		return true
+	return false
 
 
 func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
@@ -807,6 +937,24 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 		var c := Color(rec.get("eye_color") if rec.get("eye_color") != null else "#5a3a22").srgb_to_linear()
 		var g := float(gain.get("eye", 1.0))
 		sm.set_shader_parameter("tint", Vector3(c.r * g, c.g * g, c.b * g))
+		var is_cflit: bool = _is_cflit_qbon(rec)
+		var sc_raw: Variant = rec.get("sclera_color")
+		if sc_raw == null:
+			sc_raw = rec.get("sclera_tint")
+		var sc_vec: Vector3 = Vector3.ONE
+		if sc_raw != null and str(sc_raw) != "":
+			var sc_lin: Color = Color(str(sc_raw)).srgb_to_linear()
+			sc_vec = Vector3(minf(1.0, sc_lin.r * 1.35), minf(1.0, sc_lin.g * 1.35), minf(1.0, sc_lin.b * 1.35))
+		elif is_cflit:
+			var sc_def: Color = Color("#3d264a").srgb_to_linear()
+			sc_vec = Vector3(minf(1.0, sc_def.r * 1.35), minf(1.0, sc_def.g * 1.35), minf(1.0, sc_def.b * 1.35))
+		var nict_raw: Variant = rec.get("nictitating")
+		var nict_base: float = float(nict_raw) if nict_raw != null else (0.42 if is_cflit else 0.0)
+		sm.set_shader_parameter("sclera_tint", sc_vec)
+		sm.set_shader_parameter("nictitating", nict_base)
+		sm.set_meta("cflit_eye", is_cflit or nict_base > 0.0)
+		sm.set_meta("base_nictitating", nict_base)
+		sm.set_meta("cur_nictitating", nict_base)
 		_eye_mats.append(sm)                 # the gaze (_gaze) sets its turn every frame
 		return sm
 	if role == "pattern":                # a frog's skin (tools/amphibian.py): the record's colours by its pattern
@@ -925,7 +1073,8 @@ func hold(want: Dictionary) -> void:
 		_tassel_map.erase(side)
 		_edible_state[side] = {"step": 0, "was_at_mouth": false, "last_t": -1.0, "clip": ""}
 		if id != null:
-			var prop_path := "%s/pieces/props/%s.glb" % [dir, id]
+			var rel_glb := String(props.get(id, {}).get("glb", "pieces/props/%s.glb" % id))
+			var prop_path := "%s/%s" % [dir, rel_glb]
 			if not _prop_cache.has(prop_path):
 				_prop_cache[prop_path] = _scene(prop_path)
 			var m: Node = (_prop_cache[prop_path] as Node).duplicate()
@@ -1275,6 +1424,7 @@ func _posture(force := false) -> void:
 func _after_clip(dt: float) -> void:
 	_posture()
 	_look(dt)
+	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
 	_toes_flat()
@@ -1286,9 +1436,12 @@ func _after_clip(dt: float) -> void:
 	_off_hand(dt)
 	_to_face()
 	_stand_up()
+	_hands_on(dt)
 	if dt > 0.0:
 		_nh_t += dt
 	_digitigrade(dt)
+	if not _kx.is_empty():
+		KCharExtraplanar.pre_cloth(self, dt)
 	_cloth_step(dt)
 	_tail(dt)
 	_jaw()
@@ -1296,6 +1449,8 @@ func _after_clip(dt: float) -> void:
 	_bow_string(dt)
 	_hang(dt)
 	_tassels(dt)
+	if not _kx.is_empty():
+		KCharExtraplanar.update(self, dt)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -1411,10 +1566,32 @@ func _gaze() -> void:
 	var el := h.origin + r * Vector3(e[0][0], e[0][1], e[0][2]) if e.size() > 1 else Vector3.ZERO
 	var er := h.origin + r * Vector3(e[1][0], e[1][1], e[1][2]) if e.size() > 1 else Vector3.ZERO
 	for sm in _eye_mats:
-		(sm as ShaderMaterial).set_shader_parameter("gaze", Gs)
-		(sm as ShaderMaterial).set_shader_parameter("eye_l", el)
-		(sm as ShaderMaterial).set_shader_parameter("eye_r", er)
-		(sm as ShaderMaterial).set_shader_parameter("eye_ax", r * Vector3(1, 0, 0))
+		var sm_eye: ShaderMaterial = sm as ShaderMaterial
+		sm_eye.set_shader_parameter("gaze", Gs)
+		sm_eye.set_shader_parameter("eye_l", el)
+		sm_eye.set_shader_parameter("eye_r", er)
+		sm_eye.set_shader_parameter("eye_ax", r * Vector3(1, 0, 0))
+		sm_eye.set_shader_parameter("eye_up", r * Vector3(0, 1, 0))
+
+
+func _nictitating_step(dt: float) -> void:
+	if _eye_mats.is_empty():
+		return
+	var is_dive_clip: bool = (
+		_clip.begins_with("cflit_moonpool")
+		or _clip.begins_with("cflit_trench")
+		or _clip.begins_with("cflit_rib_fold")
+	)
+	for sm_v in _eye_mats:
+		var sm_eye: ShaderMaterial = sm_v as ShaderMaterial
+		if sm_eye == null or not bool(sm_eye.get_meta("cflit_eye", false)):
+			continue
+		var base_n: float = float(sm_eye.get_meta("base_nictitating", 0.42))
+		var want_n: float = maxf(base_n, 0.88) if is_dive_clip else base_n
+		var prev_n: float = float(sm_eye.get_meta("cur_nictitating", base_n))
+		var cur_n: float = want_n if dt < 0.0 else prev_n + (want_n - prev_n) * (1.0 - exp(-dt / 0.16))
+		sm_eye.set_meta("cur_nictitating", cur_n)
+		sm_eye.set_shader_parameter("nictitating", cur_n)
 
 
 # twin of onGround: a prop with props.json ground stands on the ground (a cart): the hand turned so the grip has the
@@ -2216,6 +2393,181 @@ func _carry() -> void:
 		_reach_arm(int(arm[0]), int(arm[1]), hand, target, _gp(hand).basis.get_rotation_quaternion())
 
 
+# hands laid on something in the world (a load carried between two, the end of a chest): `hands_on` gives a hand a point
+# in WORLD space for its wrist, and the arm reaches it over the clip's pose (the two-bone solve, the hand keeping the
+# clip's turn), eased in and out over HANDS_EASE s. Empty, the default, does nothing: only what moves a load sets it
+# (krator/party). `hands_short` is how far each wrist fell short of its point, metres.
+const HANDS_EASE := 0.3
+var hands_on := {}                       # "R" / "L" -> Vector3 (world)
+var hands_short := {"R": 0.0, "L": 0.0}
+var _hands_w := {"R": 0.0, "L": 0.0}
+var _hands_at := {}
+
+
+func _hands_on(dt: float) -> void:
+	if hands_on.is_empty() and float(_hands_w["R"]) <= 0.0 and float(_hands_w["L"]) <= 0.0:
+		return
+	if not skel.has("hands"):
+		return
+	var to_skel := (skeleton.global_transform if skeleton.is_inside_tree() else transform * skeleton.transform).affine_inverse()
+	for side0 in ["R", "L"]:
+		if not skel["hands"].has(side0) or not skel["hands"][side0].has("arm"):
+			continue
+		var want: bool = hands_on.has(side0)
+		_hands_w[side0] = move_toward(float(_hands_w[side0]), 1.0 if want else 0.0, dt / HANDS_EASE)
+		if want:
+			_hands_at[side0] = hands_on[side0]
+	_hands_lean(to_skel)
+	for side in ["R", "L"]:
+		if not skel["hands"].has(side) or not skel["hands"][side].has("arm"):
+			continue
+		var w := float(_hands_w[side])
+		if w <= 0.0 or not _hands_at.has(side):
+			hands_short[side] = 0.0
+			continue
+		var arm: Array = skel["hands"][side]["arm"]
+		var hand := int(arm[2])
+		var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
+		var from := _gp(hand).origin
+		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, smoothstep(0.0, 1.0, w)), _gp(hand).basis.get_rotation_quaternion())
+		hands_short[side] = _gp(hand).origin.distance_to(target) * size if w >= 1.0 else 0.0
+
+
+## the trunk comes round to the hands: where a hold is farther from its shoulder than the arm is long (a clip that walks
+## leaning back, its shoulders up, with the hold at the hips), the lowest joint of the spine turns, about the axis that
+## swings that shoulder toward its hold, until the arm reaches with a little bend left in the elbow, or by HANDS_LEAN_MAX
+## at most. Nothing where both arms reach as the clip has them.
+const HANDS_LEAN_MAX := 0.7
+const HANDS_REACH := 0.985
+
+
+func _hands_lean(to_skel: Transform3D) -> void:
+	var sp := skeleton.find_bone("Spine")
+	if sp < 0:
+		return
+	var total := 0.0
+	for _it in range(6):
+		var worst := 0.0
+		var s_w := Vector3.ZERO
+		var t_w := Vector3.ZERO
+		for side in ["R", "L"]:
+			if not skel["hands"].has(side) or not skel["hands"][side].has("arm") or not _hands_at.has(side):
+				continue
+			var w := smoothstep(0.0, 1.0, float(_hands_w[side]))
+			if w <= 0.0:
+				continue
+			var arm: Array = skel["hands"][side]["arm"]
+			var S := _gp(int(arm[0])).origin
+			var E := _gp(int(arm[1])).origin
+			var reach := (S.distance_to(E) + E.distance_to(_gp(int(arm[2])).origin)) * HANDS_REACH
+			var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
+			var short := (S.distance_to(target) - reach) * w
+			if short > worst:
+				worst = short
+				s_w = S
+				t_w = target
+		if worst <= 0.002:
+			break
+		var P := _gp(sp).origin
+		var a := s_w - P
+		var axis := a.cross(t_w - P)
+		if axis.length_squared() < 1e-10:
+			break
+		axis = axis.normalized()
+		# how much nearer its hold a small turn brings the shoulder: the part of its swing that lies along the way to the hold
+		var gain := axis.cross(a).dot((t_w - s_w).normalized())
+		if gain < 0.02:
+			break
+		var ang := minf(worst / gain, HANDS_LEAN_MAX - total)
+		if ang <= 1e-4:
+			break
+		_turn(sp, Quaternion(axis, ang))
+		total += ang
+
+
+# ---- the eyes left clear ----
+# A worn head piece (a keffiyeh's front, a litham, a hood's edge) whose cloth hangs in front of the eyes covers them, as
+# the Dasri drover's does: with eye_window on, its triangles just in front of either eye (the eyes from the skeleton's
+# faces record, the figure facing +Z at rest) are left out, as a veil leaves an eye slit. Only the triangle list
+# changes: the vertices, their blend shapes and skin stay, so the piece still morphs. Each piece is cut once (cached).
+const EYE_HALF_W := 0.024
+const EYE_DOWN := 0.015
+const EYE_UP := 0.017
+const EYE_BEHIND := 0.006
+const EYE_AHEAD := 0.07
+static var _eyes_cut := {}               # piece mesh instance id -> its mesh with the window cut, or null (nothing in front)
+
+
+func _clear_eyes() -> void:
+	if not eye_window or _head < 0:
+		return
+	var e: Array = faces.get("eyes", [])
+	if e.size() < 2:
+		return
+	var h0 := skeleton.get_bone_global_rest(_head).origin
+	var eyes: Array = [h0 + Vector3(float(e[0][0]), float(e[0][1]), float(e[0][2])), h0 + Vector3(float(e[1][0]), float(e[1][1]), float(e[1][2]))]
+	for id in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi == null or not mi.visible or not mi.has_meta("part") or not (mi.mesh is ArrayMesh):
+			continue
+		var part: Dictionary = mi.get_meta("part")
+		if String(part.get("slot", "")) != "head" or String(part.get("role", "")) != "armour":
+			continue
+		if mi.has_meta("eyes_cut"):
+			continue
+		var key := "%s|%s|%d" % [body, String(id), int(crowd_lite)]
+		if not _eyes_cut.has(key):
+			_eyes_cut[key] = _cut_eye_window(mi.mesh as ArrayMesh, eyes)
+		var cut = _eyes_cut[key]
+		if cut != null:
+			mi.mesh = cut
+		mi.set_meta("eyes_cut", true)
+
+
+static func _in_eye_window(c: Vector3, eyes: Array) -> bool:
+	for ev: Vector3 in eyes:
+		var d := c - ev
+		if absf(d.x) < EYE_HALF_W and d.y > -EYE_DOWN and d.y < EYE_UP and d.z > -EYE_BEHIND and d.z < EYE_AHEAD:
+			return true
+	return false
+
+
+static func _cut_eye_window(mesh: ArrayMesh, eyes: Array) -> Variant:
+	var cut_any := false
+	var surfaces: Array = []
+	for si in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if ix.is_empty():
+			ix.resize(vs.size())
+			for k in vs.size():
+				ix[k] = k
+		var keep := PackedInt32Array()
+		for t in range(0, ix.size() - 2, 3):
+			var c := (vs[ix[t]] + vs[ix[t + 1]] + vs[ix[t + 2]]) / 3.0
+			if _in_eye_window(c, eyes):
+				cut_any = true
+				continue
+			keep.append(ix[t])
+			keep.append(ix[t + 1])
+			keep.append(ix[t + 2])
+		arr[Mesh.ARRAY_INDEX] = keep
+		surfaces.append(arr)
+	if not cut_any:
+		return null
+	var out := ArrayMesh.new()
+	out.blend_shape_mode = mesh.blend_shape_mode
+	for b in mesh.get_blend_shape_count():
+		out.add_blend_shape(mesh.get_blend_shape_name(b))
+	for si2 in surfaces.size():
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(si2), surfaces[si2], mesh.surface_get_blend_shape_arrays(si2), {}, mesh.surface_get_format(si2))
+		out.surface_set_material(si2, mesh.surface_get_material(si2))
+		out.surface_set_name(si2, mesh.surface_get_name(si2))
+	out.custom_aabb = mesh.custom_aabb
+	return out
+
+
 # twin of standUp: a prop with props.json upright (a cup's mouth, a bowl's opening) turns the wrist so that axis points
 # up, as far as the hand is not at the face (_to_face's weight); first a carried prop's arm (_carry)
 func _stand_up() -> void:
@@ -2422,11 +2774,40 @@ func _hang(dt: float) -> void:
 		h["push"] = ((h["q0"] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(up)).normalized()
 
 
+var tassel_body := true                  # a weapon's tassel is kept out of the body's capsules (off: the shaft only, as before)
+const TASSEL_PAD := 0.02                 # the tassel's own thickness and what the limb wears
+
+
+## how deep p is inside the capsule a-b of radius r (<= 0 outside), and p moved out of it
+static func _tassel_depth(p: Vector3, a: Vector3, b: Vector3, r: float) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+	return r - p.distance_to(a + ab * t)
+
+
+static func _tassel_out(p: Vector3, a: Vector3, b: Vector3, r: float) -> Vector3:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+	var d := p - (a + ab * t)
+	var l := d.length()
+	return p + d * ((r - l) / l) if (l < r and l > 1e-6) else p
+
+
 # twin of tassels: articulated 2-segment weapon tassels (`Tassel_0` -> `Tassel_0_tip`) swing under gravity and weapon motion
 func _tassels(dt: float) -> void:
-	if _tassel_map.is_empty():
+	if _tassel_map.is_empty() or not is_inside_tree():
 		return
 	var u: float = global_transform.basis.x.length() * size
+	# the body's capsules in the world (the limbs and the trunk; not the seat's): a tassel swings round them, not through
+	var body_caps: Array = []
+	if tassel_body:
+		var sxf := skeleton.global_transform
+		for cp_v: Variant in _caps:
+			var bcp: Dictionary = cp_v
+			if bcp.get("pa") != null:
+				continue
+			var be := _cap_ends(bcp)
+			body_caps.append([sxf * (be[0] as Vector3), sxf * (be[1] as Vector3), (float(bcp["r"]) + TASSEL_PAD) * u])
 	for side in _tassel_map:
 		var ts: Dictionary = _tassel_map[side]
 		var holder: Node3D = _holders.get(side)
@@ -2487,6 +2868,17 @@ func _tassels(dt: float) -> void:
 				r2 = Vector3(1.0, 0.0, 0.0) if rl2 < 1e-6 else (r2 / rl2)
 				w2 += r2 * (r_keep - rl2)
 				w2 = w1 + (w2 - w1).normalized() * l2
+			# out of the body (a capsule the tassel's own root is in, the hand's arm, is left out: it hangs from there)
+			for bc_v: Variant in body_caps:
+				var bc: Array = bc_v
+				if _tassel_depth(p0, bc[0], bc[1], float(bc[2])) > 0.0:
+					continue
+				var o1 := _tassel_out(w1, bc[0], bc[1], float(bc[2]))
+				if o1 != w1:
+					w1 = p0 + (o1 - p0).normalized() * l1
+				var o2 := _tassel_out(w2, bc[0], bc[1], float(bc[2]))
+				if o2 != w2:
+					w2 = w1 + (o2 - w1).normalized() * l2
 		ts["w1"] = w1
 		ts["p1"] = p1
 		ts["w2"] = w2
@@ -3111,6 +3503,74 @@ const LEGJ := ["UpLeg", "Leg", "Foot", "Toe"]
 # twin of rigidTargets in 50-figure.js: riding the parent joint; while a clip plays, a chain's rest is where the
 # garment's own body weights (kit bw, not the legs') put its points in this pose (a chain wholly above the hip joint),
 # or its top point (one reaching below: the rest keeps the shape it hangs in from its parent and moves with that point)
+## the leg follow eased round the garment (the owner, 2026-11-30: "this robe scrunching needs work"): each chain point's
+## move from where it hangs (tw - tw_rig) is shared with its neighbours' on the ring, twice, so a strip laid on a raised leg
+## and the strip beside it left hanging no longer meet in a crease; three strips away nothing is left of it
+func _ease_follow(c: Dictionary) -> void:
+	var any := false
+	for ch in c["chains"]:
+		if ch.has("tw_rig"):
+			any = true
+	if not any or (c["ring"] as Array).is_empty():
+		return
+	for ch in c["chains"]:
+		var tw_a: Array = ch["tw"]
+		var rig: Array = ch.get("tw_rig", tw_a)
+		var off := []
+		for k in tw_a.size():
+			off.append((tw_a[k] as Vector3) - (rig[k] as Vector3))
+		ch["_fo"] = off
+	for it in 2:
+		for ch in c["chains"]:
+			var z := []
+			var n := []
+			for k in (ch["_fo"] as Array).size():
+				z.append(Vector3.ZERO)
+				n.append(0)
+			ch["_fs"] = z
+			ch["_fn"] = n
+		for r in c["ring"]:
+			var k: int = r[2]
+			if k < (r[0]["_fo"] as Array).size() and k < (r[1]["_fo"] as Array).size():
+				r[0]["_fs"][k] += r[1]["_fo"][k]
+				r[0]["_fn"][k] += 1
+				r[1]["_fs"][k] += r[0]["_fo"][k]
+				r[1]["_fn"][k] += 1
+		for ch in c["chains"]:
+			var off2: Array = ch["_fo"]
+			for k in range(1, off2.size()):
+				if int(ch["_fn"][k]) > 0:
+					# a strip takes its neighbours' lift, and gives none of its own away: the leg stays covered
+					var mean: Vector3 = (ch["_fs"][k] as Vector3) / float(ch["_fn"][k])
+					if mean.length_squared() > (off2[k] as Vector3).length_squared():
+						off2[k] = (off2[k] as Vector3).lerp(mean, 0.6)
+	for ch in c["chains"]:
+		var off3: Array = ch["_fo"]
+		var moved := false
+		for k in off3.size():
+			if (off3[k] as Vector3).length_squared() > 1e-8:
+				moved = true
+		if moved:
+			var rig2: Array = ch.get("tw_rig", ch["tw"])
+			if not ch.has("tw_rig"):
+				ch["tw_rig"] = (ch["tw"] as Array).duplicate()
+				rig2 = ch["tw_rig"]
+			var tw_n := []
+			for k in off3.size():
+				tw_n.append((rig2[k] as Vector3) + (off3[k] as Vector3))
+			ch["tw"] = tw_n
+		ch.erase("_fo")
+		ch.erase("_fs")
+		ch.erase("_fn")
+
+
+const LEG_FOLLOW := 0.85        # the share of a thigh's swing a chain on its side takes (_rigid)
+const LEG_FOLLOW_A0 := 30.0     # degrees of thigh swing from hanging where the follow starts, and where it is whole
+const LEG_FOLLOW_A1 := 55.0
+const LEG_RIDE_Y0 := 0.55       # the thigh's rise (its direction's y: 0 level, 1 straight up) where the lay-on-leg starts to let go, and is gone
+const LEG_RIDE_Y1 := 0.85
+const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
+const HULL_REACH := 0.46        # metres from the body axis a leg point may tent a loose garment out to (_leg_caps)
 func _rigid(ch: Dictionary) -> Transform3D:
 	var M: Transform3D = _gp(ch["parent"]) * (ch["pbind"] as Transform3D)
 	var tw := []
@@ -3196,6 +3656,119 @@ func _rigid(ch: Dictionary) -> Transform3D:
 		for k in range(1, tw.size()):
 			var fk := clampf(((ch["p"][k] as Vector3).y - hm0.y) / maxf(1e-4, y0 - hm0.y), 0.0, 1.0)
 			tw[k] = F * (ch["p"][k] as Vector3) + off * fk
+		# LEG FOLLOW (the owner, 2026-11-30; what KawaiiPhysics calls a sync bone): a chain that hangs below the hips is
+		# turned about a hip joint by a share of that thigh's swing from hanging, where the swing is toward the chain's side
+		# of the body, so a robe's front rises with a kicking leg and is not left hanging for the leg to pass through.
+		# Nothing under 35 degrees of swing (a walk's stride is the collisions' and the hull's, as before), all of the share
+		# by 70. The targets as they were are kept (tw_rig): the joints' turns are measured from them
+		var tw_rig := tw.duplicate()
+		var followed := false
+		for side: String in ["Left", "Right"]:
+			var ul_f := skeleton.find_bone(side + "UpLeg")
+			var kn_f := skeleton.find_bone(side + "Leg")
+			if ul_f < 0 or kn_f < 0:
+				continue
+			var hj: Vector3 = _gp(ul_f).origin
+			var d1: Vector3 = (_gp(kn_f).origin - hj).normalized()
+			var d0: Vector3 = (F.basis.orthonormalized() * (skeleton.get_bone_global_rest(kn_f).origin - skeleton.get_bone_global_rest(ul_f).origin)).normalized()
+			var ang := acos(clampf(d0.dot(d1), -1.0, 1.0))
+			# on one leg only (the other thigh still under the body): seated or riding, both thighs out, the cloth lies on
+			# them by the collisions as it did. Not by the hips' height: a kicker sinks on the standing leg as the knee comes
+			# up, and the cloth was let go just then
+			var o_side: String = "Right" if side == "Left" else "Left"
+			var o_ul := skeleton.find_bone(o_side + "UpLeg")
+			var o_kn := skeleton.find_bone(o_side + "Leg")
+			var o_ang := 0.0
+			if o_ul >= 0 and o_kn >= 0:
+				o_ang = acos(clampf(d0.dot((_gp(o_kn).origin - _gp(o_ul).origin).normalized()), -1.0, 1.0))
+			var w_one := (1.0 - smoothstep(deg_to_rad(50.0), deg_to_rad(75.0), o_ang)) * smoothstep(0.35, 0.55, hip_r)
+			var w_e := smoothstep(deg_to_rad(LEG_FOLLOW_A0), deg_to_rad(LEG_FOLLOW_A1), ang) * w_one
+			if w_one <= 0.0 or ang < deg_to_rad(4.0):
+				continue
+			var sw_h := Vector3(d1.x - d0.x, 0.0, d1.z - d0.z)
+			if sw_h.length_squared() < 1e-6:
+				continue
+			sw_h = sw_h.normalized()
+			var q_sw := Quaternion(d0, d1)
+			# the leg now, for the cloth laid on it: the thigh and shin, their lengths and their capsules' radii at each end
+			var an_f := skeleton.find_bone(side + "Foot")
+			var kn_p: Vector3 = _gp(kn_f).origin
+			var th_len := hj.distance_to(kn_p)
+			var sh_dir: Vector3 = ((_gp(an_f).origin - kn_p).normalized() if an_f >= 0 else d1)
+			var sh_len: float = (_gp(an_f).origin.distance_to(kn_p) if an_f >= 0 else th_len)
+			var th_r := [0.085 / size, 0.06 / size]
+			var sh_r := [0.06 / size, 0.045 / size]
+			for cp_f in _caps:
+				if cp_f["a"] == ul_f and cp_f.get("pa") == null:
+					th_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
+				elif cp_f["a"] == kn_f:
+					sh_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
+			var hip_c: Vector3 = _gp(hi).origin
+			for k in range(1, tw.size()):
+				var out_h := Vector3((tw_rig[k] as Vector3).x - hip_c.x, 0.0, (tw_rig[k] as Vector3).z - hip_c.z)
+				if out_h.length_squared() < 1e-6:
+					continue
+				# the chains the leg swings toward, and a little of their neighbours; more toward the hem than at the waist
+				var w_b := smoothstep(-0.05, 0.75, out_h.normalized().dot(sw_h))    # (not the back: a share of a side kick drew the robe's back into the buttocks)
+				var w_k := LEG_FOLLOW * w_e * w_b * lerpf(0.55, 1.0, float(k) / float(maxi(1, tw.size() - 1)))
+				# (no more than 50 degrees of it: a knee brought up to the chest threw the strips beside the leg up and round
+				# behind it, their insides to the eye. What the leg itself reaches is laid on it below; this is for the rest)
+				w_k *= minf(1.0, deg_to_rad(50.0) / maxf(ang, 1e-3))
+				if w_k > 0.001:
+					tw[k] = hj + Quaternion.IDENTITY.slerp(q_sw, w_k) * ((tw[k] as Vector3) - hj)
+					followed = true
+				# ... and ON THE LEG (the owner, 2026-11-30: "follow the most superior surface of the leg at a certain radius
+				# wherever that happens to be"): a point that hung in front of this leg is laid over its top. How far it hung
+				# below the hip joint is how far along the leg it lies (thigh, then shin); how far to the side of the leg it
+				# hung is how far round the leg it wraps from the top, and past the leg's side it hangs straight down from there
+				var drop: float = hj.y - (tw_rig[k] as Vector3).y
+				var o_r: Vector3 = (tw_rig[k] as Vector3) - (hj + d0 * drop)
+				var front := o_r.dot(sw_h)
+				# (the cloth at the leg's sides too, and a little behind them: it wraps over from there; only what hung
+				# behind the leg stays under it)
+				# No ramp by the leg's angle: the cloth is lifted as far as the leg's top has come up under where it hangs,
+				# from nothing as the knee first reaches it (an angle's ramp left the knee through the robe's front in a
+				# kick's first instants, and the cloth crumpled between hanging and lying on the leg)
+				var w_top := w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
+				if w_top > 0.001:
+					# along the thigh only: what hung below the knee's reach hangs on from the knee, straight down (laid on along
+					# the shin, a shin folded back under a raised knee took the cloth with it and crumpled the robe)
+					var along: float = minf(drop, th_len)
+					var past: float = maxf(0.0, drop - th_len)
+					var ax_l: Vector3 = d1
+					var q_l: Vector3 = hj + d1 * along
+					# (each layer of cloth its own clearance: a robe's panel and the sheer skirt under it, laid at one radius,
+					# lay in one another and the under one showed through in pale sheets)
+					var r_l: float = lerpf(th_r[0], th_r[1], clampf(along / maxf(th_len, 1e-4), 0.0, 1.0)) + (LEG_RIDE + 0.022 * float(int(ch.get("layer", 0)))) / size
+					var n_up := Vector3.UP - ax_l * ax_l.y
+					if n_up.length_squared() < 0.02:          # a leg straight up: its top is the side toward the swing's back
+						n_up = -sw_h - ax_l * (-sw_h).dot(ax_l)
+					n_up = n_up.normalized()
+					var side_h := Vector3.UP.cross(sw_h).normalized()
+					var n_side := ax_l.cross(n_up).normalized()
+					if n_side.dot(side_h) < 0.0:
+						n_side = -n_side
+					var lat_o := o_r.dot(side_h)
+					var phi := lat_o / r_l
+					var on_leg: Vector3
+					if absf(phi) <= PI * 0.5:
+						on_leg = q_l + (n_up * cos(phi) + n_side * sin(phi)) * r_l
+					else:
+						on_leg = q_l + n_side * (signf(phi) * r_l) + Vector3.DOWN * (absf(lat_o) - r_l * PI * 0.5)
+					# how far the leg's top stands over the hanging point, measured up from the leg
+					on_leg += Vector3.DOWN * past
+					# not on a thigh raised past level (a knee brought up to the chest, a kick at the head): the cloth's top
+					# is toward the body there, and the robe's front was turned up against the chest, its inside to the eye.
+					# There the robe swings with the leg (the follow above) and the push keeps it off the limb
+					w_top *= 1.0 - smoothstep(LEG_RIDE_Y0, LEG_RIDE_Y1, d1.y)
+					var over := (on_leg - (tw_rig[k] as Vector3)).dot(n_up)
+					w_top *= smoothstep(0.0, 0.05 / size, over) * smoothstep(0.02, 0.14, 1.0 + ax_l.y)
+					tw[k] = (tw[k] as Vector3).lerp(on_leg, w_top)
+					followed = true
+		if followed:
+			ch["tw_rig"] = tw_rig
+		else:
+			ch.erase("tw_rig")
 	ch["tw"] = tw
 	# the root joint where its point is
 	skeleton.set_bone_pose_position(ch["bones"][0], _gp(ch["parent"]).affine_inverse() * (tw[0] as Vector3))
@@ -3278,6 +3851,15 @@ func _cloth_step(dt: float) -> void:
 		if cm["name"] == _clip and cm.get("loop", true) and cm.has("root_speed"):
 			wind = -KChar._v(cm["root_speed"])
 	var grav := Vector3(0, -C_GRAV / size, 0)            # in the skeleton's units: a giant's are twice a metre
+	# a body not upright in the world (on its back, over a carrier's shoulder: krator/party/kcaptives.gd): its chains fall
+	# to the world's down, not to its feet, and there is no floor under its feet to keep them above
+	var tilted := false
+	if skeleton.is_inside_tree():
+		var dn := skeleton.global_transform.basis.inverse() * Vector3.DOWN
+		if dn.length() > 1e-6 and dn.normalized().y > -0.95:
+			tilted = true
+			grav = dn.normalized() * (C_GRAV / size)
+			ground = -1e9
 	for c in items:
 		_place_chains(c, player != null and player.is_playing())
 		for ch in c["chains"]:
@@ -3285,6 +3867,7 @@ func _cloth_step(dt: float) -> void:
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
 				ch["x"] = ch["tw"].duplicate()
 				ch["xp"] = ch["tw"].duplicate()
+		_ease_follow(c)
 		c["reset"] = false
 	var ht_up: Transform3D = _gp(_hips) * (_binds[_hips] as Transform3D) if _binds.has(_hips) else _gp(_hips)
 	var hs_up := maxf(ht_up.basis.z.length(), 1e-6)
@@ -3345,7 +3928,7 @@ func _cloth_step(dt: float) -> void:
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
-				if tw_arr.size() > 1 and ((tw_arr[0] as Vector3).y - (tw_arr[tw_arr.size() - 1] as Vector3).y) > 0.45 * (p_arr[0] as Vector3).distance_to(p_arr[p_arr.size() - 1]):
+				if not tilted and tw_arr.size() > 1 and ((tw_arr[0] as Vector3).y - (tw_arr[tw_arr.size() - 1] as Vector3).y) > 0.45 * (p_arr[0] as Vector3).distance_to(p_arr[p_arr.size() - 1]):
 					for k in range(x.size() - 2, 0, -1):
 						if (x[k] as Vector3).y < (x[k + 1] as Vector3).y + 0.015:
 							var p: Vector3 = x[k]
@@ -3377,7 +3960,8 @@ func _cloth_step(dt: float) -> void:
 			var prev := _gp(ch["parent"]).basis.get_rotation_quaternion()
 			var bones: Array = ch["bones"]
 			for k in bones.size():
-				var r0: Vector3 = (ch["tw"][k + 1] - ch["tw"][k]).normalized()
+				var tw_r: Array = ch.get("tw_rig", ch["tw"])      # (before the leg follow: the joints' rest way under M)
+				var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized()
 				var r1: Vector3 = (ch["x"][k + 1] - ch["x"][k]).normalized()
 				var wq := (Quaternion(r0, r1) if r0.dot(r1) < 0.99999 else Quaternion()) * rq
 				skeleton.set_bone_pose_rotation(bones[k], (prev.inverse() * wq).normalized())
@@ -4028,6 +4612,31 @@ func set_debug_mode(mode: int) -> void:
 			sm.next_pass = d.get("next_pass") as Material
 		else:
 			sm.next_pass = null
+	KCharExtraplanar.set_debug_mode(self, debug_mode)
+
+
+func set_extraplanar_time(t: float) -> void:
+	if not _kx.is_empty():
+		_kx["time"] = t
+		KCharExtraplanar.update(self, 0.0)
+
+
+func set_extraplanar_power(val: Variant = null) -> void:
+	if not _kx.is_empty():
+		_kx["pinned_power"] = null if val == null else clampf(float(val), 0.0, 1.5)
+		KCharExtraplanar.update(self, 0.0)
+
+
+func set_extraplanar_phase(val: Variant = null) -> void:
+	if not _kx.is_empty():
+		_kx["pinned_phase"] = null if val == null else clampf(float(val), 0.04, 1.0)
+		KCharExtraplanar.update(self, 0.0)
+
+
+func trigger_extraplanar_surge(amp := 1.0, hold_sec := 1.2) -> void:
+	if not _kx.is_empty():
+		_kx["surge_peak"] = maxf(float(_kx["surge_peak"]), clampf(amp, 0.0, 1.5))
+		_kx["surge_hold"] = maxf(float(_kx["surge_hold"]), maxf(0.0, hold_sec))
 
 
 func _leg_caps() -> void:
@@ -4122,7 +4731,24 @@ func _leg_caps() -> void:
 			var ea: Vector4 = A[q[0]]
 			var eb: Vector4 = Bv[q[0]]
 			var ep := Vector3(ea.x, ea.y, ea.z).lerp(Vector3(eb.x, eb.y, eb.z), q[1])
-			E.append(Vector4(ep.x, ep.y, ep.z, (lerpf(ea.w, R[q[0]], q[1]) if ea.w > 0.0 else 0.0) * hull_up))
+			# a point of a leg raised to the hips' height or over them (a high kick) tents nothing: the hull sets how far out
+			# the cloth below the hips must reach at the point's bearing, so a foot at head height 1.3 m ahead held a whole
+			# robe out level as a table under the leg. The point is drawn in to the body's axis as it nears the hips'
+			# height, and left out above it; a stride's knee, a third of the way down and lower, is as it was
+			# THE HULL'S REACH (the owner, 2026-11-30: "the running clip has a problem with long robes stretching in back").
+			# The hull pushes the cloth below the hips out as far as each leg point lies from the body's axis, and a run's
+			# trailing foot is 0.8 m behind it: an ankle-length robe was drawn out to the heel as a tongue a metre long,
+			# its weave stretched. Cloth has no such reach. A point further out than HULL_REACH tents the robe only that
+			# far, and the foot beyond it comes out from under the hem. A walk's stride (0.35 m) is inside it
+			var e_o := Vector2(ep.x - hip.x, ep.z - hip.z)
+			var e_l := e_o.length() * size
+			if e_l > HULL_REACH:
+				ep.x = hip.x + e_o.x * (HULL_REACH / e_l)
+				ep.z = hip.z + e_o.y * (HULL_REACH / e_l)
+			var e_keep := 1.0 - smoothstep(hip.y - 0.32 * rest_hip_y, hip.y - 0.08 * rest_hip_y, ep.y)
+			ep.x = hip.x + (ep.x - hip.x) * e_keep
+			ep.z = hip.z + (ep.z - hip.z) * e_keep
+			E.append(Vector4(ep.x, ep.y, ep.z, (lerpf(ea.w, R[q[0]], q[1]) if ea.w > 0.0 and e_keep > 0.03 else 0.0) * hull_up))
 	# what hangs a piece with no chains straight below the pelvis (kcTl, legCaps in 50-figure.js): the hips' whole turn from their
 	# rest undone, then turned the way the feet face (from a vector it read posture as a tilt, or missed a wide stance's roll)
 	var f0 := _foot_face(true)
@@ -5192,9 +5818,328 @@ func _contacts(clip: String, t0: float, t1: float) -> void:
 			contact.emit(clip, t, String(e[1]), String(e[2]))
 
 
+# ---- the mouth while talking: no voice to follow yet, so syllables at about five a second, uneven, with a breath
+# between phrases, each figure on its own count. A body with the kit's talk shapes (expr:talk_open, _round, _wide:
+# MakeHuman's expression units, core/charactermodels/tools/bake_expressions.py) drops its jaw and shapes its lips with
+# them, each syllable a vowel of its own (open, round as an o, wide as an e), the beard following; a body without them
+# (a crowd_lite figure, a mod's head) has kchar_skin.gdshader swing the lower face. `talking` is the host's switch, and
+# a clip with talk (data/clips.json: its strength, a shout's wider) talks while it plays; `talk_open` (0 to 1) what is
+# shown, `talk_hold` (0 to 1, or null) a tool's fixed opening, `talk_vowel` (null, or 0 open, 1 round, 2 wide) a tool's
+# fixed vowel
+const JAW_MAX := 0.24            # radians, the widest a syllable opens (the shader's swing)
+# the shapes the mouth drives live: the three talk shapes, then the grin (only expr_live moves it)
+const TALK_SHAPES := ["expr:talk_open:positive", "expr:talk_round:positive", "expr:talk_wide:positive", "expr:grin:positive"]
+# per vowel: how much of each shape at a full opening (the open shape at 1.0 drops the chin 3.4 cm, a yawn: a word
+# takes about half)
+const TALK_VOWELS := [[0.55, 0.0, 0.15], [0.3, 0.75, 0.0], [0.3, 0.0, 0.8]]
+var talking := false
+var talk_open := 0.0
+var talk_hold = null
+var talk_vowel = null
+# a host's expressions in motion (the Cosmetic Lab's Play): expression id (talk_open, talk_round, talk_wide, grin) to
+# a weight added over the record's and the syllable's, set each frame; empty when none
+var expr_live := {}
+var _jaw_t := 0.0
+var _jaw_mis: Array = []
+var _jaw_set := false
+var _morph_w: PackedFloat64Array = PackedFloat64Array()
+var _talk_sh: Array = []          # [mesh, blend index, which of TALK_SHAPES, the record's own weight]
+var _talk_mix := [0.0, 0.0, 0.0]
+
+
+func _talk_strength() -> float:
+	if talking:
+		return 1.0
+	if _clip == "":
+		return 0.0
+	return float(clip_data.get(_clip, {}).get("talk", 0.0))
+
+
+func _talk_jaw(dt: float) -> void:
+	if not _bag_done:
+		_mouth_bag()
+	var strength := _talk_strength()
+	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and expr_live.is_empty():
+		if _jaw_set:
+			for mi_v: Variant in _jaw_mis:
+				if is_instance_valid(mi_v):
+					(mi_v as MeshInstance3D).set_instance_shader_parameter("jaw_hinge", Vector4.ZERO)
+			_talk_shapes_set([0.0, 0.0, 0.0, 0.0])
+			_jaw_set = false
+			talk_open = 0.0
+		return
+	_jaw_t += dt
+	var want := 0.0
+	var ph := float(get_instance_id() % 997) * 0.37
+	if talk_hold != null:
+		want = float(talk_hold)
+	elif strength > 0.0:
+		var syl := maxf(0.0, sin(_jaw_t * 31.0 + ph)) * (0.55 + 0.45 * sin(_jaw_t * 7.3 + ph * 1.7))
+		var phrase := smoothstep(-0.35, 0.05, sin(_jaw_t * 1.25 + ph * 0.6) + 0.35 * sin(_jaw_t * 0.53 + ph))
+		want = clampf(syl * phrase * strength, 0.0, 1.6)
+	talk_open = lerpf(talk_open, want, clampf(dt * 22.0, 0.0, 1.0)) if talk_hold == null else want
+	if _head < 0:
+		return
+	if not _jaw_set:
+		_talk_sh.clear()
+		var tix := []
+		for nm in TALK_SHAPES:
+			tix.append(kit.get("morph", {}).get("targets", []).find(nm))
+		for id: String in _live:
+			var mi0 := _live[id] as MeshInstance3D
+			if mi0 == null or not mi0.visible or not mi0.has_meta("built"):
+				continue
+			var shp: PackedInt32Array = mi0.get_meta("built")["shapes"]
+			for s in shp.size():
+				var k := tix.find(shp[s])
+				if k >= 0:
+					_talk_sh.append([mi0, s, k, _morph_w[shp[s]] if shp[s] < _morph_w.size() else 0.0])
+		_jaw_mis.clear()
+		for id: String in _live:
+			var mi := _live[id] as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var m := mi.get_surface_override_material(s)
+				if m is ShaderMaterial and (m as ShaderMaterial).shader == SKIN_SHADER:
+					_jaw_mis.append(mi)
+					break
+		_jaw_set = true
+	if not _talk_sh.is_empty():
+		# a vowel per syllable (each rise of the syllable wave starts the next), from the figure's own count
+		var n := int(floor((_jaw_t * 31.0 + ph) / TAU))
+		var v: int = int(talk_vowel) if talk_vowel != null else int([0, 0, 1, 0, 2, 0, 1, 2][int(fposmod(float(n) * 5.0 + ph * 3.0, 8.0))])
+		var tgt: Array = TALK_VOWELS[clampi(v, 0, 2)]
+		var a := clampf(dt * 18.0, 0.0, 1.0) if talk_hold == null else 1.0
+		var mix := [0.0, 0.0, 0.0, 0.0]
+		for k in 3:
+			_talk_mix[k] = lerpf(float(_talk_mix[k]), float(tgt[k]), a)
+			mix[k] = float(_talk_mix[k]) * talk_open
+		for k in TALK_SHAPES.size():
+			mix[k] += float(expr_live.get(String(TALK_SHAPES[k]).split(":")[1], 0.0))
+		_talk_shapes_set(mix)
+		return
+	var o = faces.get("mouth")
+	if o == null:
+		return
+	var h := _gp(_head)
+	var q := h.basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse()
+	var hinge := h.origin + q * Vector3(0.0, float(o[1]) + 0.02, float(o[2]) - 0.09)
+	for mi_v: Variant in _jaw_mis:
+		if not is_instance_valid(mi_v):
+			continue
+		var mi2 := mi_v as MeshInstance3D
+		mi2.set_instance_shader_parameter("jaw_hinge", Vector4(hinge.x, hinge.y, hinge.z, talk_open * JAW_MAX))
+		mi2.set_instance_shader_parameter("jaw_up", q * Vector3.UP)
+		mi2.set_instance_shader_parameter("jaw_fwd", q * Vector3(0.0, 0.0, 1.0))
+
+
+# the mouth's inside: MakeHuman's body has none (the lips' surface turns in a centimetre and stops), so an open mouth
+# showed through the head to what was behind it. A ball on the Head joint behind the lips (clips.json faces mouth), drawn
+# from the inside only (its far wall): the face hides it everywhere but through the parted lips; darker up in the throat,
+# the tongue's red low down. Built once per figure with a mouth point and the talk shapes, kept on its head
+var _bag_done := false
+var _bag: MeshInstance3D = null
+const BAG_SHADER_CODE := """
+shader_type spatial;
+render_mode cull_front, unshaded;
+varying float h;
+void vertex() { h = VERTEX.y; }
+void fragment() {
+	float t = smoothstep(0.6, -0.9, h);
+	ALBEDO = mix(vec3(0.035, 0.006, 0.006), vec3(0.20, 0.035, 0.035), t);
+}
+"""
+static var _bag_mesh: SphereMesh = null
+static var _bag_mat: ShaderMaterial = null
+
+
+func _mouth_bag() -> void:
+	_bag_done = true
+	if crowd_lite or _head < 0 or faces.get("mouth") == null:
+		return
+	if kit.get("morph", {}).get("targets", []).find(TALK_SHAPES[0]) < 0:
+		return                               # a body without the talk shapes never opens its mouth that far
+	if _bag_mesh == null:
+		_bag_mesh = SphereMesh.new()
+		_bag_mesh.radius = 1.0
+		_bag_mesh.height = 2.0
+		_bag_mesh.radial_segments = 16
+		_bag_mesh.rings = 8
+		var sh := Shader.new()
+		sh.code = BAG_SHADER_CODE
+		_bag_mat = ShaderMaterial.new()
+		_bag_mat.shader = sh
+	var o: Array = faces["mouth"]
+	var att := BoneAttachment3D.new()
+	att.name = "MouthBag"
+	att.bone_name = "Head"
+	skeleton.add_child(att)
+	# in the head's rest-aligned frame (as _talk_jaw's hinge): the bone's rest turn undone
+	var fr := Node3D.new()
+	fr.basis = Basis(skeleton.get_bone_global_rest(_head).basis.get_rotation_quaternion().inverse())
+	att.add_child(fr)
+	_bag = MeshInstance3D.new()
+	_bag.mesh = _bag_mesh
+	_bag.material_override = _bag_mat
+	_bag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bag.transform = Transform3D(Basis.from_scale(Vector3(0.031, 0.024, 0.032)), Vector3(float(o[0]), float(o[1]) - 0.008, float(o[2]) - 0.036))
+	fr.add_child(_bag)
+	# the teeth and the tongue (clips.json faces teeth): the upper set fixed to the head, the lower with the jaw
+	var th = faces.get("teeth")
+	if th == null:
+		return
+	_teeth_jaw = th["jaw"]
+	var lip := KChar._v(th["lip"])
+	var parts := _mouth_parts()
+	for k in 2:
+		var mi := MeshInstance3D.new()
+		mi.name = "Teeth" + ["Upper", "Lower"][k]
+		mi.mesh = parts[k]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = lip
+		fr.add_child(mi)
+		if k == 1:
+			_teeth_lo = mi
+			_teeth_lip = lip
+
+
+# ---- the teeth, the gums and the tongue (the twin of mouthParts in 50-figure.js), in the lips' frame (x left, y up, z
+# forward from where the lips meet at their front): five teeth a side on an arch (half an ellipse, 2.4 cm across and
+# 2.6 cm deep), the uppers' fronts 12.5 mm behind the lips, their edges 1.2 mm over the lips' line (hidden while the
+# lips are shut), the lowers 2.2 mm behind them, their edges half a millimetre under it; a gum along each row; the
+# tongue on the floor behind the lower teeth. Each part's colour darkens toward the back of the mouth, where little
+# light comes. Two meshes: the upper set, the lower (teeth, gums, tongue), built once and shared
+const TOOTH_W := [[0.0085, 0.0068, 0.0078, 0.0070, 0.0068], [0.0055, 0.0060, 0.0070, 0.0070, 0.0072]]
+const TOOTH_H := [[0.0105, 0.0090, 0.0100, 0.0080, 0.0075], [0.0090, 0.0090, 0.0095, 0.0080, 0.0075]]
+const ARCH_A := 0.024
+const ARCH_B := 0.026
+var _teeth_lo: MeshInstance3D = null
+var _teeth_lip := Vector3.ZERO
+var _teeth_jaw: Array = []
+static var _mouth_cache := {}
+
+
+static func _arch(back: float, s: float) -> Array:
+	# the arch's point at arc length s from the middle (x, z) and its outward normal's yaw: x = a sin t, z = -b (1 - cos t)
+	var t := 0.0
+	var acc := 0.0
+	var dt := 0.02
+	while acc < s and t < 1.6:
+		var dx := ARCH_A * cos(t)
+		var dz := ARCH_B * sin(t)
+		acc += sqrt(dx * dx + dz * dz) * dt
+		t += dt
+	return [Vector3(ARCH_A * sin(t), 0.0, -back - ARCH_B * (1.0 - cos(t))), atan2(sin(t) / ARCH_A, cos(t) / ARCH_B)]
+
+
+static func _mp_box(st: SurfaceTool, c: Vector3, yaw: float, sz: Vector3, col: Color) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var h := sz * 0.5
+	var F := [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT],
+		[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]
+	for f: Array in F:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var q := []
+		for sgn: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			q.append(c + b * ((n + u * sgn.x + v * sgn.y) * h))
+		st.set_color(col)
+		st.set_normal(b * n)
+		# clockwise seen from outside (Godot's front faces)
+		for i in [0, 2, 1, 0, 3, 2]:
+			st.add_vertex(q[i])
+
+
+static func _mp_ball(st: SurfaceTool, c: Vector3, r: Vector3, col: Color) -> void:
+	var R := 8
+	var S := 14
+	for i in R:
+		for j in S:
+			var p := []
+			var nn := []
+			for k: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+				var th := PI * float(k.x) / float(R)
+				var ph := TAU * float(k.y) / float(S)
+				var d := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
+				p.append(c + d * r)
+				nn.append(Vector3(d.x / r.x, d.y / r.y, d.z / r.z).normalized())
+			for m in [0, 1, 2, 0, 2, 3]:
+				var back := smoothstep(-0.01, 0.02, -(p[m] as Vector3).z + c.z)
+				st.set_color(col * (1.0 - 0.5 * back))
+				st.set_normal(nn[m])
+				st.add_vertex(p[m])
+
+
+# sRGB to linear (vertex colours are linear), as lin() in 50-figure.js
+static func _mp_lin(c: Color) -> Color:
+	return Color(pow(c.r, 2.2), pow(c.g, 2.2), pow(c.b, 2.2))
+
+
+static func _mouth_parts() -> Array:
+	if not _mouth_cache.is_empty():
+		return _mouth_cache["parts"]
+	var tooth := _mp_lin(Color(0.70, 0.66, 0.56))
+	var gum := _mp_lin(Color(0.62, 0.30, 0.31))
+	var out := []
+	for k in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var back := 0.0125 + 0.0022 * k
+		for side in [-1.0, 1.0]:
+			var s := 0.0
+			for i in 5:
+				var w: float = TOOTH_W[k][i]
+				var h: float = TOOTH_H[k][i]
+				var a := _arch(back, s + w * 0.5)
+				s += w
+				var p: Vector3 = a[0]
+				p.x *= side
+				var yaw: float = float(a[1]) * side
+				var dark := 1.0 - 0.7 * smoothstep(0.003, 0.018, absf(p.x))
+				# the upper teeth hang to 1.2 mm over the lips' line, the lowers stand to 0.5 mm under it, behind them
+				var y := 0.0012 + h * 0.5 if k == 0 else -0.0005 - h * 0.5
+				var c := p + Basis(Vector3.UP, yaw) * Vector3(0.0, y, -0.0032)
+				_mp_box(st, c, yaw, Vector3(w * 0.88, h, 0.0062 if k == 0 else 0.0058), tooth * dark)
+				var gy := y + (h * 0.5 + 0.0025) * (1.0 if k == 0 else -1.0)
+				_mp_box(st, p + Basis(Vector3.UP, yaw) * Vector3(0.0, gy, -0.0045), yaw, Vector3(w * 1.02, 0.006, 0.0085), gum * dark)
+		if k == 1:
+			_mp_ball(st, Vector3(0.0, -0.013, -0.033), Vector3(0.017, 0.006, 0.019), _mp_lin(Color(0.58, 0.25, 0.26)))
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.55 if k == 0 else 0.6
+		var mesh := st.commit()
+		mesh.surface_set_material(0, m)
+		out.append(mesh)
+	_mouth_cache["parts"] = out
+	return out
+
+
+# the talk shapes at these amounts (open, round, wide), each over the record's own weight for it (a face posed open)
+func _talk_shapes_set(mix: Array) -> void:
+	for e: Array in _talk_sh:
+		var mi := e[0] as MeshInstance3D
+		if is_instance_valid(mi):
+			mi.set_blend_shape_value(int(e[1]), float(e[3]) + float(mix[int(e[2])]))
+	# the lower teeth and the tongue go with the jaw: each shape's reach (faces teeth jaw) times its weight, the
+	# record's own and the syllable's
+	if _teeth_lo != null and is_instance_valid(_teeth_lo):
+		var off := Vector3.ZERO
+		var T: Array = kit.get("morph", {}).get("targets", [])
+		for k in mini(3, _teeth_jaw.size()):
+			var ti := T.find(TALK_SHAPES[k])
+			var wk := float(mix[k]) + (_morph_w[ti] if ti >= 0 and ti < _morph_w.size() else 0.0)
+			off += KChar._v(_teeth_jaw[k]) * wk
+		_teeth_lo.position = _teeth_lip + off
+
+
 func _process(dt: float) -> void:
 	_blinks(dt)
+	_talk_jaw(dt)
 	if _clip == "":
+		if not _kx.is_empty():
+			KCharExtraplanar.update(self, dt)
 		return
 	# the hips start from the base body's rest (a clip without a hips position track leaves them there), so the
 	# morph delta below is added once, not once a frame
@@ -5211,10 +6156,352 @@ func _process(dt: float) -> void:
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + morph["d"][_hips])
 	_after_clip(dt)
+	_capes_step(dt)
+	_skirts_step(dt)
+	_chain_fresh = true
+
+
+## the cloth alone stepped on the pose as it stands, no clip advanced: a body held in a pose and moved (carried over a
+## shoulder, krator/party/kcaptives.gd) hangs its coat, cape and skirt to the world's down as it goes
+func settle_cloth(dt: float) -> void:
+	if skeleton == null or dt <= 0.0:
+		return
+	_cloth_step(dt)
+	_capes_step(dt)
+	_skirts_step(dt)
+	_chain_fresh = true
+
+
+# ---- kilts and skirts as a ring of cloth (kchar_skirt.gd): a legs piece that is a closed tube, a grid in UV, with no
+# cloth joints (the Godot-native kilts) wears its repaired mesh (_live_meshes) and, for a figure stepped in full
+# (_process, with `cloth` on), hangs from the hips and is pushed out by the legs. `skirt_sim` off: the piece as built
+const KCharSkirt := preload("res://krator/character/kchar_skirt.gd")
+var skirt_sim := true
+var _skirts: Array = []
+var _skirts_set := false
+var _skirts_on := false
+
+
+func _skirt_caps() -> Array:
+	var caps: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		if not (nm.contains("UpLeg") or nm.ends_with("Leg")):
+			continue
+		var ends := _cap_ends(c)
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "ra": float(c.get("ra", c["r"])), "rb": float(c.get("rb", c["r"])),
+			"shin": not nm.contains("UpLeg"), "side": nm.left(1), "bend": 0.0})
+	# a bent knee: 1 - (the thigh's way . the shin's way), on both of the leg's capsules
+	for th: Dictionary in caps:
+		if bool(th["shin"]):
+			continue
+		for sh: Dictionary in caps:
+			if bool(sh["shin"]) and sh["side"] == th["side"]:
+				var bend := clampf(1.0 - ((th["b"] as Vector3) - (th["a"] as Vector3)).normalized().dot(((sh["b"] as Vector3) - (sh["a"] as Vector3)).normalized()), 0.0, 1.0)
+				th["bend"] = bend
+				sh["bend"] = bend
+	return caps
+
+
+func _skirts_step(dt: float) -> void:
+	if not skirt_sim or not cloth:
+		_skirts_off()
+		return
+	if not _skirts_set:
+		_skirts_set = true
+		_skirts.clear()
+		for id: String in _live:
+			var mi := _live[id] as MeshInstance3D
+			if mi == null or not mi.visible or not mi.has_meta("skirt"):
+				continue
+			var sk_sim: RefCounted = KCharSkirt.make(self, mi, mi.get_meta("skirt"))
+			if sk_sim != null:
+				_skirts.append(sk_sim)
+	if _skirts.is_empty():
+		return
+	var caps := _skirt_caps()
+	for sk_v: Variant in _skirts:
+		(sk_v as RefCounted).set("wind", cape_wind)
+		(sk_v as RefCounted).call("step", dt, caps)
+	_skirts_on = true
+
+
+func _skirts_off() -> void:
+	if not _skirts_on:
+		return
+	_skirts_on = false
+	for sk_v: Variant in _skirts:
+		(sk_v as RefCounted).call("off")
+
+
+# ---- capes as sheets (kchar_cape.gd): a back piece that is a grid in UV with no cloth joints (the Godot-native capes)
+# is simulated as a sheet and shown through its shader, for a figure stepped in full (_process, with `cloth` on); a crowd
+# figure (step_crowd_lod) wears it as it is skinned. `cape_sim` off: never. `cape_wind`: the world's wind, m/s
+const KCharCape := preload("res://krator/character/kchar_cape.gd")
+var cape_sim := true
+var cape_wind := Vector3.ZERO
+var _capes: Array = []
+var _capes_set := false
+var _capes_on := false
+
+
+func _capes_step(dt: float) -> void:
+	if not cape_sim or not cloth:
+		_capes_off()
+		return
+	_capes_make()
+	if _capes.is_empty():
+		return
+	# the limbs the cloth is kept out of: the thighs and shins from the seat down, the arms
+	var caps: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		var leg := nm.contains("UpLeg") or nm.ends_with("Leg")
+		if not (leg or nm.contains("Arm")):
+			continue
+		var ends := _cap_ends(c)
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "row0": 2})
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).set("wind", cape_wind)
+		(cape_v as RefCounted).call("step", dt, caps)
+	_capes_on = true
+
+
+func _capes_make() -> void:
+	if _capes_set:
+		return
+	_capes_set = true
+	_capes.clear()
+	for id: String in _live:
+		var mi := _live[id] as MeshInstance3D
+		if mi == null or not mi.visible or not mi.has_meta("part"):
+			continue
+		var part: Dictionary = mi.get_meta("part")
+		if String(part.get("slot", "")) != "back" or _cloth.has(String(part.get("key", ""))):
+			continue
+		var cp: RefCounted = KCharCape.make(self, mi)
+		if cp != null:
+			_capes.append(cp)
+
+
+## the distance tier (a figure stepped as a crowd figure, near enough for its near pose): the shader leans the cape with
+## the air the figure's own motion makes; no simulation (KCharCape.sway)
+func _capes_sway(dt: float) -> void:
+	if not cape_sim:
+		_capes_off()
+		return
+	_capes_make()
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).set("wind", cape_wind)
+		(cape_v as RefCounted).call("sway", dt)
+	_capes_on = not _capes.is_empty()
+
+
+func _capes_off() -> void:
+	if not _capes_on:
+		return
+	_capes_on = false
+	for cape_v: Variant in _capes:
+		(cape_v as RefCounted).call("off")
+
+
+# ---- the cloth chains' crowd tier (the owner, 2026-12-01: "Crowd tier for chains"). A figure stepped as a crowd figure
+# does not run the chains (_cloth_step): its robes, skirts and cloaks hung as they last were. Near enough for its near
+# pose, each chain now leans out from the body by the air the figure's own motion makes on its side (the air from in
+# front of a runner pushes the back of a robe out behind it; a chain the air comes onto from behind does not lean in:
+# the legs are there), the lean shared down the chain so it curves, and eased in and out. Farther off, or with
+# `chain_sway` off, the chains hang at their rest. A figure stepped in full again starts its chains from their rest.
+var chain_sway := true
+const CHAIN_LEAN := 0.11              # radians a chain leans a (m/s) of air onto its side
+const CHAIN_LEAN_MAX := 0.75          # radians at most, the whole chain
+var _chain_air := Vector3.ZERO
+var _chain_prev := Transform3D()
+var _chain_has_prev := false
+var _chain_leaning := false
+var _chain_fresh := true              # the full step (or a new outfit) last set the chain bones
+var _chain_applied := Vector3.ZERO    # the air the bones were last turned for
+var _chain_still := false             # and no leg was raised then
+var _chain_acc := 0.0
+const CHAIN_AIR_EPS := 0.06           # m/s: a change of air smaller than this, with no leg raised, leaves the bones be
+const CHAIN_HZ := 30.0
+
+
+func _chains_sway(dt: float) -> void:
+	if _cloth.is_empty() or spring_sim:
+		return
+	if dt < 0.0 or not chain_sway:
+		# at rest (once): what the full step or the lean left on the bones goes
+		_chain_has_prev = false
+		if _chain_leaning or _chain_fresh:
+			_chain_leaning = false
+			_chain_fresh = false
+			for key in _cloth:
+				var c0: Dictionary = _cloth[key]
+				if not c0["on"]:
+					continue
+				for ch in c0["chains"]:
+					_chain_rest(ch)
+				c0["reset"] = true
+		return
+	var xf := skeleton.global_transform
+	var air := Vector3.ZERO
+	if _chain_has_prev and dt > 1e-5:
+		var m := xf.affine_inverse() * _chain_prev
+		if m.origin.length() < 0.9:
+			air = m.origin / dt                     # the air a still world makes on the moving figure, in its own space
+	_chain_prev = xf
+	_chain_has_prev = true
+	air += xf.basis.inverse() * cape_wind
+	_chain_air = _chain_air.lerp(air, 1.0 - exp(-dt * 4.0))
+	# at most CHAIN_HZ a second (the bones keep the last between); and nothing at all while no leg is raised and the air
+	# has settled (a standing crowd, a slow walk: the bones already lean for it)
+	_chain_acc += dt
+	if not _chain_fresh and _chain_leaning and _chain_acc < 1.0 / CHAIN_HZ:
+		return
+	_chain_acc = 0.0
+	var legs := _chain_leg_points()
+	if not _chain_fresh and _chain_leaning and legs.is_empty() and _chain_still and _chain_air.distance_to(_chain_applied) < CHAIN_AIR_EPS:
+		return
+	_chain_still = legs.is_empty()
+	_chain_applied = _chain_air
+	_chain_leaning = true
+	_chain_fresh = false
+	var hip := _gp(_hips).origin
+	# each chain turned about its top point: the lean, and at least as far as it takes to clear a leg raised into it (the
+	# knee, the mid-shin, the ankle: the shader pushed the cloth through itself round a back leg kicked up, and a drape
+	# over a skirt showed through it; the full step's collisions cost 10 ms a robe in GDScript, this a few hundredths)
+	for key in _cloth:
+		var c: Dictionary = _cloth[key]
+		if not c["on"]:
+			continue
+		c["reset"] = true                           # (the full step starts again from the rest)
+		for ch in c["chains"]:
+			_chain_rest(ch)
+			var bones: Array = ch["bones"]
+			var n := bones.size()
+			if n == 0:
+				continue
+			var tp := _gp(int(bones[0])).origin
+			var tip := _gp(int(bones[n - 1])).origin
+			var down := tip - tp
+			var L := down.length()
+			if L < 0.05:
+				continue
+			down /= L
+			var o := tp - hip
+			o.y = 0.0
+			if o.length_squared() < 1e-6:
+				continue
+			o = o.normalized()
+			o = (o - down * o.dot(down)).normalized()
+			var lean := 0.0
+			var on := ch_air_on(o)
+			if on > 0.0:
+				lean = minf(CHAIN_LEAN * on, CHAIN_LEAN_MAX)
+			# the least turn out that leaves each leg point outside the chain's line by its radius
+			var pad := CHAIN_LEG_PAD + CHAIN_LAYER_GAP * float(int(ch.get("layer", 0)) % 3)
+			var clear := 0.0
+			for lp: Array in legs:
+				if float(lp[1]) <= 0.0:
+					continue
+				var rel: Vector3 = (lp[0] as Vector3) - tp
+				var kd := rel.dot(down)
+				var ko := rel.dot(o)
+				var kl2 := rel.length_squared() - kd * kd - ko * ko
+				var R := float(lp[1]) + pad * minf(float(lp[1]) / 0.04, 1.0)
+				if kl2 >= R * R or kd < -R or kd > L + R:
+					continue
+				var rp := sqrt(R * R - maxf(kl2, 0.0))
+				var rho := sqrt(kd * kd + ko * ko)
+				if rho <= rp + 1e-4:
+					continue
+				clear = maxf(clear, atan2(ko, kd) + asin(rp / rho))
+			clear = minf(clear, CHAIN_CLEAR_MAX)
+			var top := maxf(lean * (0.35 if n > 1 else 1.0), clear)
+			var each := lean * (0.65 if n > 1 else 0.0) / float(maxi(n - 1, 1))
+			if top <= 1e-4 and each <= 1e-4:
+				continue
+			var ax_w := down.cross(o).normalized()      # about it the line turns from down toward o
+			var pq := _gp(int(ch["parent"])).basis.get_rotation_quaternion()
+			var ax0 := (pq.inverse() * ax_w).normalized()
+			skeleton.set_bone_pose_rotation(bones[0], (Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized())
+			if n > 1 and each > 1e-4:
+				var bq := (pq * Quaternion(ax0, top) * (ch["q0"] as Quaternion)).normalized()
+				var axk := (bq.inverse() * ax_w).normalized()
+				for k in range(1, n):
+					skeleton.set_bone_pose_rotation(bones[k], Quaternion(axk, each))
+
+
+const CHAIN_LEG_PAD := 0.035          # metres past a leg's capsule a chain is kept (the cloth's thickness, what the leg wears)
+const CHAIN_LAYER_GAP := 0.025        # and this more a layer up (a drape stays over the skirt it hangs on)
+const CHAIN_CLEAR_MAX := 1.4          # radians a chain may be turned out to clear a leg
+
+
+func ch_air_on(o: Vector3) -> float:
+	return _chain_air.dot(o)
+
+
+## the legs' points a chain is kept clear of: [place, radius] (the knees with their bend, the mid-shins, the ankles,
+## the mid-thighs), in the skeleton's space
+func _chain_leg_points() -> Array:
+	var out: Array = []
+	for side in ["Left", "Right"]:
+		var ul := skeleton.find_bone(side + "UpLeg")
+		var lg := skeleton.find_bone(side + "Leg")
+		var ft := skeleton.find_bone(side + "Foot")
+		if ul < 0 or lg < 0 or ft < 0:
+			continue
+		var rt := 0.08
+		var rs := 0.05
+		for cp in _caps:
+			if cp.get("pa") != null:
+				continue
+			if int(cp["a"]) == ul:
+				rt = float(cp.get("rb", cp["r"]))
+			elif int(cp["a"]) == lg:
+				rs = float(cp.get("ra", cp["r"]))
+		var h := _gp(ul).origin
+		var k := _gp(lg).origin
+		var a := _gp(ft).origin
+		var bend := clampf(1.0 - (k - h).normalized().dot((a - k).normalized()), 0.0, 1.0)
+		# how far each part of the leg has come up from hanging (0 hanging, 1 level or past): a hanging leg's cloth is the
+		# shader's to keep out (a standing robe, close on the legs, was thrown out by them)
+		var up_t := smoothstep(0.3, 0.75, 1.0 + (k - h).normalized().y)
+		var up_s := maxf(up_t, smoothstep(0.3, 0.75, 1.0 + (a - k).normalized().y))
+		if up_s <= 0.0:
+			continue
+		out.append([h.lerp(k, 0.5), (rt + 0.01) * up_t])
+		out.append([k, (maxf(rt, rs) + 0.04 * bend) * up_s])
+		out.append([k.lerp(a, 0.5), rs * up_s])
+		out.append([a, rs * 0.9 * up_s])
+	return out
+
+
+## a chain at its rest: the top joint on its parent as bound, the rest along it
+func _chain_rest(ch: Dictionary) -> void:
+	var bones: Array = ch["bones"]
+	var R: Array = ch["rest"]
+	for k in bones.size():
+		skeleton.set_bone_pose_rotation(bones[k], ch["q0"] if k == 0 else Quaternion())
+		if k > 0 and R.size() > k:
+			skeleton.set_bone_pose_position(bones[k], (R[k] as Vector3) - (R[k - 1] as Vector3))
 
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
+	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
+	if near_ik:
+		_capes_sway(dt)
+	else:
+		_capes_off()
+	_skirts_off()
+	_chains_sway(dt if near_ik else -1.0)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():
@@ -5234,6 +6521,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		_two_hands(dt)
 		_to_face()
 		_stand_up()
+	_hands_on(dt)                          # (nothing unless a host laid the hands on a load)
 	if not _hangs.is_empty():
 		_hang(dt)
 	if not _tassel_map.is_empty():

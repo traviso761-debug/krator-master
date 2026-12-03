@@ -38,6 +38,30 @@ anti_aliasing/quality/msaa_3d=2
 
 [shader_globals]
 
+fire_map={
+"type": "sampler2D",
+"value": ""
+}
+fire_grid={
+"type": "vec4",
+"value": Vector4(0, 0, 20, 0)
+}
+fire_t={
+"type": "float",
+"value": 0.0
+}
+fire_on={
+"type": "float",
+"value": 0.0
+}
+fire_flame_h={
+"type": "float",
+"value": 12.0
+}
+fire_year={
+"type": "float",
+"value": 0.0
+}
 season_dry={
 "type": "float",
 "value": 0.0
@@ -57,6 +81,18 @@ atm_night={
 atm_time={
 "type": "float",
 "value": 0.0
+}
+atm_wx_box={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+atm_wx_map={
+"type": "sampler2D",
+"value": ""
+}
+atm_wx_mean={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 atm_rain={
 "type": "float",

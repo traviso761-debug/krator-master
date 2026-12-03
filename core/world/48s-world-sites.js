@@ -279,8 +279,10 @@ function keptRoute(A,B,o){let n;const via=o.via==null?8000:o.via,r=o.r==null?200
   span=o.rB==null?L-2*r:L-r-o.rB;n=Math.max(1,Math.round(span/via));   /* o.rB: the far end's reach (a way's point, 0); absent, both ends r, as before */
  const W=[];for(let k=0;k<=n;k++){const t=(r+span*k/n)/L;W.push({x:A.x+(B.x-A.x)*t,z:A.z+(B.z-A.z)*t});}
  const F0=WORLD_DATA.meta.frame,NP=o.guide?o.guide.map(q=>[(q[0]-F0.origin_px[0])*2000,(q[1]-F0.origin_px[1])*2000]):o.net?netPath(o.net):null;   /* `guide`: a line in 5.1 px given by the spec (up a valley the straight line would leave), `net`: a network route */
- if(NP){/* the network's line (`net`): its points inside the cut, oriented A to B, resampled every `via` m, the ends at the towns */
-  const pts=NP.filter(q=>WORLD.inside(q[0],q[1]));if(pts.length>1){if(Math.hypot(pts[0][0]-A.x,pts[0][1]-A.z)>Math.hypot(pts[pts.length-1][0]-A.x,pts[pts.length-1][1]-A.z))pts.reverse();
+ if(NP){/* the network's line (`net`) or spec `guide`: its points inside the cut, oriented A to B, resampled every `via` m, the ends at the towns */
+  let pts=NP.filter(q=>WORLD.inside(q[0],q[1]));
+  if(o.guide&&pts.length>=1)pts=[[A.x,A.z]].concat(pts,[[B.x,B.z]]);
+  if(pts.length>1){if(Math.hypot(pts[0][0]-A.x,pts[0][1]-A.z)>Math.hypot(pts[pts.length-1][0]-A.x,pts[pts.length-1][1]-A.z))pts.reverse();
    const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const T=c[c.length-1];
    W.length=0;W.push({x:A.x,z:A.z});for(let d=via;d<T-via/2;d+=via){let i=1;while(i<c.length-1&&c[i]<d)i++;const t=(d-c[i-1])/((c[i]-c[i-1])>0?(c[i]-c[i-1]):1);
     const x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,z=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t;if(Math.hypot(x-A.x,z-A.z)>r&&Math.hypot(x-B.x,z-B.z)>rB)W.push({x,z});}

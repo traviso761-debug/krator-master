@@ -19,5 +19,16 @@ const FAMILIES=[
  {name:'Every role (generic dress, core/camp mapping)',keys:TN_ROLE_ROW},
  {name:'One tent in every dress',keys:TN_DRESS_ORDER.map(d=>tnSite('tn-bell-m','family',d))},
  {name:'A nomad band (KCAMP ring)',keys:['tn-camp-band']},
- {name:'A caravan halt (KCAMP laager)',keys:['tn-camp-halt']}
+ {name:'A caravan halt (KCAMP laager)',keys:['tn-camp-halt']},
+ {name:'Hill Talei (Ausari) herder ridge tents and struck pony load',keys:[tnSite('tn-ridge-m','family','hill-talei'),
+  tnSite('tn-ridge-l','workshop','hill-talei','smith'),{key:'tn-struck-pony-load',o:{v:0,dress:'hill-talei',world:0,cell:1,index:TN_SITE_N++,
+   tags:{culture:'hill-talei',types:['infrastructure'],role:'supply',style:'pack-load',wealth:'middle',job:'warehousing'}}}]},
+ {name:'Catch, Twins & Silk-Tea Corridor: Dasri bayts, Xanadu caravan, Two-Horns & struck loads',keys:[
+  {key:'tn-dasri-bayt-3pole',o:{v:0,role:'family',dress:'dasri',world:0,cell:1,index:TN_SITE_N++,tags:{culture:'dasri',types:['dwelling-single'],role:'family',style:'beit-shaar',wealth:'middle'}}},
+  {key:'tn-dasri-bayt-long',o:{v:0,role:'chief',dress:'dasri',world:0,cell:1,index:TN_SITE_N++,tags:{culture:'dasri',types:['dwelling-single','civic'],role:'chief',style:'beit-shaar',wealth:'rich'}}},
+  tnSite('tn-yurt-m','family','xanadu-caravan'),
+  tnSite('tn-ridge-m','guard','two-horns'),
+  {key:'tn-struck-camel-bale',o:{v:0,dress:'dasri',world:0,cell:1,index:TN_SITE_N++,tags:{culture:'dasri',types:['infrastructure'],role:'supply',style:'pack-load',wealth:'middle',job:'warehousing'}}},
+  {key:'tn-struck-yak-load',o:{v:0,dress:'xanadu-caravan',world:0,cell:1,index:TN_SITE_N++,tags:{culture:'xanadu',types:['infrastructure'],role:'supply',style:'pack-load',wealth:'middle',job:'warehousing'}}}
+ ]}
 ];

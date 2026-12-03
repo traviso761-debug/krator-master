@@ -791,6 +791,150 @@ section.tongue .word{flex-wrap:wrap;max-width:100%}
 :is(#desert,[data-tongue="desert"]) .ex .s.d{color:var(--brass)}
 :is(#desert,[data-tongue="desert"]) .ex .s.a{color:var(--abyss)}
 :is(#desert,[data-tongue="desert"]) .ex .gl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+:root :is(#qori,[data-tongue="qori"]){
+  --bg:#f0e7d8; --panel:#e7dbc6; --ink:#3a2117; --muted:#7a6656; --brass:#a3361f; --abyss:#3d8781; --line:#d6c7ad;
+  --display:"Reem Kufi", "Trebuchet MS", sans-serif;
+  --body:"Gelasio", Georgia, serif;
+  --mono:"Sometype Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#qori,[data-tongue="qori"]){
+  --bg:#1d1612; --panel:#2a201a; --ink:#f0e4d4; --muted:#ad9a88; --brass:#e0704f; --abyss:#7ccbc3; --line:#3d3027; color-scheme:dark}}
+:root[data-theme="dark"] :is(#qori,[data-tongue="qori"]){
+  --bg:#1d1612; --panel:#2a201a; --ink:#f0e4d4; --muted:#ad9a88; --brass:#e0704f; --abyss:#7ccbc3; --line:#3d3027; color-scheme:dark}
+:is(#qori,[data-tongue="qori"]){background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+:is(#qori,[data-tongue="qori"]) .wrap{max-width:980px;margin:0 auto;padding-inline:20px;padding-block:40px 80px;display:grid;gap:56px}
+:is(#qori,[data-tongue="qori"]) h1,:is(#qori,[data-tongue="qori"]) h2{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance}
+:is(#qori,[data-tongue="qori"]) h1{font-size:clamp(2.4rem,6.5vw,3.9rem);line-height:1.05}
+:is(#qori,[data-tongue="qori"]) h1 .d{color:var(--brass)}
+:is(#qori,[data-tongue="qori"]) h1 .a{color:var(--abyss)}
+:is(#qori,[data-tongue="qori"]) h2{font-size:1.7rem;margin-bottom:12px}
+:is(#qori,[data-tongue="qori"]) h3{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:0 0 6px}
+:is(#qori,[data-tongue="qori"]) p{margin:0 0 12px;max-width:66ch}
+:is(#qori,[data-tongue="qori"]) .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) .mono{font-family:var(--mono);font-size:.84em}
+:is(#qori,[data-tongue="qori"]) header{display:grid;gap:14px}
+:is(#qori,[data-tongue="qori"]) .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+:is(#qori,[data-tongue="qori"]) .side{border:1px solid var(--line);border-radius:4px;padding:14px 16px;min-width:0;display:grid;gap:8px;align-content:start}
+:is(#qori,[data-tongue="qori"]) .side.d{border-top:4px solid var(--brass)}
+:is(#qori,[data-tongue="qori"]) .side.a{border-top:4px solid var(--abyss)}
+:is(#qori,[data-tongue="qori"]) .side .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) .dz{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+:is(#qori,[data-tongue="qori"]) .dd{fill:var(--brass)}
+:is(#qori,[data-tongue="qori"]) .ab{fill:none;stroke:var(--abyss);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+:is(#qori,[data-tongue="qori"]) .abf{fill:var(--abyss)}
+:is(#qori,[data-tongue="qori"]) .line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end}
+:is(#qori,[data-tongue="qori"]) .line svg{display:block}
+:is(#qori,[data-tongue="qori"]) .unk{display:inline-grid;place-items:center;width:24px;height:30px;border:1px dashed var(--muted);border-radius:2px;font:.85rem var(--mono);color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) .scribe{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:14px}
+:is(#qori,[data-tongue="qori"]) .scribe label{font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+:is(#qori,[data-tongue="qori"]) .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:is(#qori,[data-tongue="qori"]) #qori-src{flex:1 1 260px;min-width:0;font:1.05rem var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+:is(#qori,[data-tongue="qori"]) #qori-src:focus,:is(#qori,[data-tongue="qori"]) button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+:is(#qori,[data-tongue="qori"]) button{font:.84rem var(--mono);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:7px 10px;cursor:pointer}
+:is(#qori,[data-tongue="qori"]) button:hover{border-color:var(--brass);color:var(--brass)}
+:is(#qori,[data-tongue="qori"]) button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(#qori,[data-tongue="qori"]) .samples{display:flex;flex-wrap:wrap;gap:6px}
+:is(#qori,[data-tongue="qori"]) .tokens{font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+:is(#qori,[data-tongue="qori"]) .note{font-size:.92rem;color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+:is(#qori,[data-tongue="qori"]) .lc{border:1px solid var(--line);border-radius:3px;padding:8px 4px;display:grid;justify-items:center;gap:0}
+:is(#qori,[data-tongue="qori"]) .lc .r{font:500 .88rem var(--mono)}
+:is(#qori,[data-tongue="qori"]) .lc .i{font:.7rem var(--mono);color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) .tbl{overflow-x:auto}
+:is(#qori,[data-tongue="qori"]) table{border-collapse:collapse;width:100%;min-width:600px;font-size:.95rem}
+:is(#qori,[data-tongue="qori"]) th,:is(#qori,[data-tongue="qori"]) td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+:is(#qori,[data-tongue="qori"]) th{font:.68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:is(#qori,[data-tongue="qori"]) td.m{font-family:var(--mono);font-size:.84rem}
+:is(#qori,[data-tongue="qori"]) td.md{font-family:var(--mono);font-size:.84rem;color:var(--brass)}
+:is(#qori,[data-tongue="qori"]) td.ma{font-family:var(--mono);font-size:.84rem;color:var(--abyss)}
+:is(#qori,[data-tongue="qori"]) td.y{font-family:var(--mono);font-size:.84rem}
+:is(#qori,[data-tongue="qori"]) .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
+:is(#qori,[data-tongue="qori"]) .cols>div{min-width:0}
+:is(#qori,[data-tongue="qori"]) .ex{background:var(--panel);border-radius:4px;padding:14px 16px;display:grid;gap:6px}
+:is(#qori,[data-tongue="qori"]) .ex .s{font-family:var(--mono);font-size:.9rem}
+:is(#qori,[data-tongue="qori"]) .ex .s.d{color:var(--brass)}
+:is(#qori,[data-tongue="qori"]) .ex .s.a{color:var(--abyss)}
+:is(#qori,[data-tongue="qori"]) .ex .gl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+:root :is(#talei,[data-tongue="talei"]){
+  --bg:#ece7dc; --panel:#e2dbcc; --ink:#2b2420; --muted:#706660; --brass:#8e3b22; --abyss:#4f6b3a; --line:#d0c7b6;
+  --display:"Reem Kufi", "Trebuchet MS", sans-serif;
+  --body:"Gelasio", Georgia, serif;
+  --mono:"Sometype Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#talei,[data-tongue="talei"]){
+  --bg:#1a1816; --panel:#252220; --ink:#ece5da; --muted:#a59c92; --brass:#d47a55; --abyss:#9cbf84; --line:#38332e; color-scheme:dark}}
+:root[data-theme="dark"] :is(#talei,[data-tongue="talei"]){
+  --bg:#1a1816; --panel:#252220; --ink:#ece5da; --muted:#a59c92; --brass:#d47a55; --abyss:#9cbf84; --line:#38332e; color-scheme:dark}
+:is(#talei,[data-tongue="talei"]){background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+:is(#talei,[data-tongue="talei"]) .wrap{max-width:980px;margin:0 auto;padding-inline:20px;padding-block:40px 80px;display:grid;gap:56px}
+:is(#talei,[data-tongue="talei"]) h1,:is(#talei,[data-tongue="talei"]) h2{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance}
+:is(#talei,[data-tongue="talei"]) h1{font-size:clamp(2.4rem,6.5vw,3.9rem);line-height:1.05}
+:is(#talei,[data-tongue="talei"]) h1 .d{color:var(--brass)}
+:is(#talei,[data-tongue="talei"]) h1 .a{color:var(--abyss)}
+:is(#talei,[data-tongue="talei"]) h2{font-size:1.7rem;margin-bottom:12px}
+:is(#talei,[data-tongue="talei"]) h3{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:0 0 6px}
+:is(#talei,[data-tongue="talei"]) p{margin:0 0 12px;max-width:66ch}
+:is(#talei,[data-tongue="talei"]) .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) .mono{font-family:var(--mono);font-size:.84em}
+:is(#talei,[data-tongue="talei"]) header{display:grid;gap:14px}
+:is(#talei,[data-tongue="talei"]) .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+:is(#talei,[data-tongue="talei"]) .side{border:1px solid var(--line);border-radius:4px;padding:14px 16px;min-width:0;display:grid;gap:8px;align-content:start}
+:is(#talei,[data-tongue="talei"]) .side.d{border-top:4px solid var(--brass)}
+:is(#talei,[data-tongue="talei"]) .side.a{border-top:4px solid var(--abyss)}
+:is(#talei,[data-tongue="talei"]) .side .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) .dz{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+:is(#talei,[data-tongue="talei"]) .dd{fill:var(--brass)}
+:is(#talei,[data-tongue="talei"]) .ab{fill:none;stroke:var(--abyss);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+:is(#talei,[data-tongue="talei"]) .abf{fill:var(--abyss)}
+:is(#talei,[data-tongue="talei"]) .line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end}
+:is(#talei,[data-tongue="talei"]) .line svg{display:block}
+:is(#talei,[data-tongue="talei"]) .unk{display:inline-grid;place-items:center;width:24px;height:30px;border:1px dashed var(--muted);border-radius:2px;font:.85rem var(--mono);color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) .scribe{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:14px}
+:is(#talei,[data-tongue="talei"]) .scribe label{font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+:is(#talei,[data-tongue="talei"]) .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:is(#talei,[data-tongue="talei"]) #talei-src{flex:1 1 260px;min-width:0;font:1.05rem var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+:is(#talei,[data-tongue="talei"]) #talei-src:focus,:is(#talei,[data-tongue="talei"]) button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+:is(#talei,[data-tongue="talei"]) button{font:.84rem var(--mono);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:7px 10px;cursor:pointer}
+:is(#talei,[data-tongue="talei"]) button:hover{border-color:var(--brass);color:var(--brass)}
+:is(#talei,[data-tongue="talei"]) button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(#talei,[data-tongue="talei"]) .samples{display:flex;flex-wrap:wrap;gap:6px}
+:is(#talei,[data-tongue="talei"]) .tokens{font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+:is(#talei,[data-tongue="talei"]) .note{font-size:.92rem;color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+:is(#talei,[data-tongue="talei"]) .lc{border:1px solid var(--line);border-radius:3px;padding:8px 4px;display:grid;justify-items:center;gap:0}
+:is(#talei,[data-tongue="talei"]) .lc .r{font:500 .88rem var(--mono)}
+:is(#talei,[data-tongue="talei"]) .lc .i{font:.7rem var(--mono);color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) .tbl{overflow-x:auto}
+:is(#talei,[data-tongue="talei"]) table{border-collapse:collapse;width:100%;min-width:600px;font-size:.95rem}
+:is(#talei,[data-tongue="talei"]) th,:is(#talei,[data-tongue="talei"]) td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+:is(#talei,[data-tongue="talei"]) th{font:.68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:is(#talei,[data-tongue="talei"]) td.m{font-family:var(--mono);font-size:.84rem}
+:is(#talei,[data-tongue="talei"]) td.md{font-family:var(--mono);font-size:.84rem;color:var(--brass)}
+:is(#talei,[data-tongue="talei"]) td.ma{font-family:var(--mono);font-size:.84rem;color:var(--abyss)}
+:is(#talei,[data-tongue="talei"]) td.y{font-family:var(--mono);font-size:.84rem}
+:is(#talei,[data-tongue="talei"]) .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
+:is(#talei,[data-tongue="talei"]) .cols>div{min-width:0}
+:is(#talei,[data-tongue="talei"]) .ex{background:var(--panel);border-radius:4px;padding:14px 16px;display:grid;gap:6px}
+:is(#talei,[data-tongue="talei"]) .ex .s{font-family:var(--mono);font-size:.9rem}
+:is(#talei,[data-tongue="talei"]) .ex .s.d{color:var(--brass)}
+:is(#talei,[data-tongue="talei"]) .ex .s.a{color:var(--abyss)}
+:is(#talei,[data-tongue="talei"]) .ex .gl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+
+:is(#qori,[data-tongue="qori"]) .top{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+:is(#qori,[data-tongue="qori"]) .cord{fill:none;stroke-width:4.2;stroke-linecap:round}
+:is(#qori,[data-tongue="qori"]) .cord.a{stroke:#b8862e}
+:is(#qori,[data-tongue="qori"]) .cord.i{stroke:var(--brass)}
+:is(#qori,[data-tongue="qori"]) .cord.u{stroke:var(--abyss)}
+:is(#qori,[data-tongue="qori"]) .cord.x{stroke:var(--muted);stroke-dasharray:2 2}
+:is(#qori,[data-tongue="qori"]) .kn{fill:var(--ink)}
+:is(#qori,[data-tongue="qori"]) .kr{fill:none;stroke:var(--ink);stroke-width:2.2}
+:is(#qori,[data-tongue="qori"]) .khipu{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0}
+:is(#qori,[data-tongue="qori"]) .khipu svg{display:block}
+:is(#talei,[data-tongue="talei"]) .tcut{fill:none;stroke:var(--brass);stroke-width:5;stroke-linecap:square;stroke-linejoin:miter}
+:is(#talei,[data-tongue="talei"]) .tdot{fill:var(--brass)}
+:is(#talei,[data-tongue="talei"]) .rtl{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:6px 14px;justify-content:flex-start}
+:is(#talei,[data-tongue="talei"]) .rtl .w{display:flex;flex-direction:row-reverse;gap:0}
+:is(#talei,[data-tongue="talei"]) .rtl svg{width:30px;height:40px;display:block}
 :root :is(#scyvoi,[data-tongue="scyvoi"]){
   --bg:#ebe4d7; --panel:#e0d6c4; --ink:#2a221c; --muted:#6c6156; --ember:#b0461c; --grass:#5b7a2c; --line:#cbbda6;
   --display:"Philosopher", "Trebuchet MS", sans-serif;
@@ -1335,15 +1479,17 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div><b>Latin, kept for the Book</b><span>The Tungangs of the Rift line read English for the sake of the Book, the old agreement with the Ancients: its letters and spelling as they were, read aloud in their own sounds. Along the tunnels they talk in the line's bell codes and red-lamp signals, and copy the Ancients' stencilled signs as holy marks; their Fellgang kin on the fells read nothing and keep only the bells.</span></div>
       <div><b>The Amber-Seal syllabary</b><span>The two Rian dynasties write one syllabary of sixty-four signs, pressed into amber seals and clay; because it writes the syllable, not its sound, Low-Ria and High-Ria read each other's seals at sight. The Külaneva keep their ledgers in it too (<i>ampala-kiri</i>, the sealed tablets).</span></div>
       <div><b>Brands, not letters</b><span>The Scyvoi write nothing. Each clan burns its brand, a tamga, into its lizards' hides and cuts it into the granite; the tribes under Voth have Vothic scribes count their tribute.</span></div>
+      <div><b>Knotted cords</b><span>The Guari of Tiguantin tie a cord for every syllable and hang them in order from a main cord, khipu-fashion: the knots the consonant, the dye the vowel. The runners carry them coiled; the platforms' friezes and the burned gourds draw them.</span></div>
+      <div><b>The Talei's capitals, turned</b><span>The Talei cut the same capitals as the Empire before they gave up their tongue; the hill clans kept them, turned to face the left and read from the right, the words parted by two dots.</span></div>
       <div><b>Invented</b><span>The Shumari soldier-clerks invented a twenty-eight-letter alphabet of hooked blades, breath-thorns and caste bars for their muster rolls and boundary stelae; when the Chichani conquered Doriyan (Driyan) and the basin lakeshore, those blades and thorns became the second parent of the Vothic script. Xanadu lost writing completely; its temple grammarians built a syllabary on a grid of sounds for the prayer wheels. Jimjam's day-keepers made a script for the count, borrowing shapes from the Latin letters on the broken dams upstream, rounded on palm leaf and stacked in square blocks, one per syllable.</span></div>
     </div>
   </div>
 
   <div>
-    <h2>One word, thirty-eight roads</h2>
+    <h2>One word, thirty-nine roads</h2>
     <p>In order of how far each tongue drifted from English.</p>
     <div class="tbl"><table>
-      <thead><tr><th>English</th><th>Dalab high</th><th>Historians'</th><th>Yuni</th><th>Tungang</th><th>Dalab low</th><th>Fell speech</th><th>Hajlandsk</th><th>Vinvolk</th><th>Yonni-Zāg</th><th>Hayrant</th><th>Kimr tog</th><th>Talovolci</th><th>Vardzi-Ena</th><th>Tł'aai</th><th>Külaneva-Tooki</th><th>Sumi-Tōka</th><th>Tiguantin</th><th>Boruntun</th><th>Mōlü-Tōkü</th><th>Khaayken</th><th>Izani</th><th>Rīwa-Tōka</th><th>Līwa-Tōga</th><th>Matok</th><th>Jamṭōkku</th><th>Hykkousik</th><th>Vothic</th><th>Ash nomad</th><th>Zeijani</th><th>Shumari</th><th>Dasrī</th><th>Tabist</th><th>Payntja-Tuka</th><th>Sikau</th><th>Hām</th><th>Eternian</th><th>Farside</th><th>Xanadui</th></tr></thead>
+      <thead><tr><th>English</th><th>Dalab high</th><th>Historians'</th><th>Yuni</th><th>Tungang</th><th>Dalab low</th><th>Fell speech</th><th>Hajlandsk</th><th>Vinvolk</th><th>Yonni-Zāg</th><th>Hayrant</th><th>Kimr tog</th><th>Talovolci</th><th>Vardzi-Ena</th><th>Tł'aai</th><th>Külaneva-Tooki</th><th>Sumi-Tōka</th><th>Qori</th><th>Boruntun</th><th>Mōlü-Tōkü</th><th>Khaayken</th><th>Izani</th><th>Rīwa-Tōka</th><th>Līwa-Tōga</th><th>Matok</th><th>Jamṭōkku</th><th>Hykkousik</th><th>Vothic</th><th>Ash nomad</th><th>Zeijani</th><th>Shumari</th><th>Dasrī</th><th>Tabist</th><th>Payntja-Tuka</th><th>Sikau</th><th>Hām</th><th>Eternian</th><th>Farside</th><th>Xanadui</th><th>Hill Talei</th></tr></thead>
       <tbody id="fam"></tbody>
     </table></div>
   <div>
@@ -3676,6 +3822,47 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 </div>
 </section>
 
+<section id="qori" class="tongue" data-label="Qori" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">the Principality of Tiguantin · the eastern highlands</div>
+  <h1>Qori <span class="d">knotted cords</span></h1>
+  <div class="khipu" id="qori-hero" aria-label="Qori in knotted cords"></div>
+  <p><b>Qori</b> is English <i>quarry</i>: the Ancients' terraces its speakers re-clear, and so the people, their speech and their capital at once. The Empire heard <i>kwari</i> and writes <b>Guari</b>, as Izani writes every <i>w</i> as <i>gu</i>; the old names of the land (Tiguantin, Kallpamarca, Chakipunku) come down in the Empire's spelling too.</p>
+  <p>Their English went the way of the Andes. Three vowels are left, <i>a i u</i>, written <i>e</i> and <i>o</i> beside the <i>q</i> at the back of the throat, as the Andes write them. The voiced stops are gone, <i>f</i> is <i>p</i>, and no cluster survives but a nasal, a liquid or an <i>s</i> before a stop. A word that ended in anything but <i>n r s y w k q</i> took an <i>a</i> after it: <i>path</i> is <i>pata</i>, <i>pump</i> is <i>pampa</i>.</p>
+  <p><b>They write in knotted cords.</b> A message is a main cord with a cord hung from it for every syllable, in the order it is said, so the order can never be lost: the knots on a pendant cord are its consonant, the cord's dye its vowel. The runners carry these khipus coiled in a pouch from town to town; the platforms' painted friezes and the burned gourds draw the same cords.</p>
+</header>
+
+<section class="scribe" aria-labelledby="qori-scribe-h">
+  <h2 id="qori-scribe-h">Scribe</h2>
+  <label for="qori-src">Romanized Qori</label>
+  <div class="row"><input id="qori-src" type="text" value="Qori pata, Umapampa." autocomplete="off" spellcheck="false"></div>
+  <div class="samples" id="qori-samples"></div>
+  <div class="khipu" id="qori-out" aria-live="polite"></div>
+  <div class="tokens" id="qori-tok"></div>
+  <p class="note">Read the pendant cords from the left. Ochre is <i>a</i>, cochineal red <i>i</i>, teal <i>u</i>. A consonant with no vowel after it (the <i>n</i> of <i>san</i>) is a short undyed cord. A knot on the main cord parts the words. <span class="mono">e</span> and <span class="mono">o</span> are typed as they are romanized and tied as <i>i</i> and <i>u</i>.</p>
+</section>
+
+<section aria-labelledby="qori-ab-h">
+  <h2 id="qori-ab-h">The cords</h2>
+  <p>Three dyes and twelve ways to knot. The stops count up in single knots (<i>p</i> one, <i>t</i> two, <i>k</i> three, <i>q</i> four); <i>s</i> and <i>ch</i> are long knots of two and three turns; the nasals figure-eights (<i>m</i> one, <i>n</i> two); the liquids loops (<i>l</i> one, <i>r</i> two); the glides a branch cord (<i>w</i> one, <i>y</i> two).</p>
+  <div class="chart" id="qori-chart"></div>
+</section>
+
+<section aria-labelledby="qori-snd-h">
+  <h2 id="qori-snd-h">From English</h2>
+  <p>A root goes in as a rough respelling of its English (<span class="mono">tools/names/qori.py</span> runs the rules and checks these examples).</p>
+  <div class="tbl"><table><thead><tr><th>English</th><th>Qori</th><th>Examples</th></tr></thead><tbody id="qori-changes"></tbody></table></div>
+</section>
+
+<section aria-labelledby="qori-nm-h">
+  <h2 id="qori-nm-h">Names on the record</h2>
+  <p>The land's old names, in the Empire's spelling, and the names the Guari give their places and things (<span class="mono">kits/guari/names.json</span>).</p>
+  <div class="tbl"><table><thead><tr><th>Name</th><th>Meaning</th><th>From</th><th>Cords</th></tr></thead><tbody id="qori-names"></tbody></table></div>
+</section>
+</div>
+</section>
+
 <section id="ria" class="tongue" data-label="Ria" hidden>
 <div class="wrap">
 <header>
@@ -3742,6 +3929,47 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 <section aria-labelledby="ria-fam-h">
   <h2 id="ria-fam-h">Their mark on the neighbours</h2>
   <p>Both dynasties have marked the coast. The Shore-kin build their names on Low-Ria stems. Külaneva took <i>kuluuna</i> (crown), <i>sitoona</i> and <i>ampala-kiri</i> from Ria, and gave back <i>laha</i> (money) and <i>walaga-wasa</i> (white brass). Mo-Veche speaks a mixed Low-Ria tongue, Sumi-Tōka. The bond-vault keepers of the Mōlü-che and the trade towns of Yonni take Rian given names (<i>Pīta Ōrü</i>, <i>Khāna of the Sfīra-Tāmga</i>). The Hill People and the Arch Tribes do not.</p>
+</section>
+</div>
+</section>
+
+<section id="talei" class="tongue" data-label="Hill Talei" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">the Ausari · the upland south of Tiguantin</div>
+  <h1>Hill Talei <span class="d">the old hand</span></h1>
+  <div class="rtl" id="talei-hero" aria-label="Ausari in the old Talei hand"></div>
+  <p>The Talei, the Izani's sister people, founded Talia and gave up their tongue for Izani. The hill clans kept it. They call themselves the <b>Ausari</b>, the house-folk, from English <i>house</i> and <i>-ary</i>: a family is its stone house, and the house outlives it.</p>
+  <p>Their English drifted the other way from Izani. Where Izani voices and opens English, Hill Talei unvoices and closes it: no <i>b d g</i>, no <i>o</i>, and an unstressed vowel in the middle of a long word lost, as Etruscan lost it. It puts an <i>e</i> before an <i>r</i> or an <i>s</i>-cluster at the start (<i>red</i> is <i>errett</i>, <i>stone</i> <i>estun</i>), says <i>sh</i> as <i>x</i> and <i>ch</i> as <i>tx</i>, ends a noun in the article <i>-a</i>, a plural in <i>-ak</i> and a people in <i>-ari</i>.</p>
+  <p><b>The old hand</b> is the Talei's own cut of the capitals the Empire also cut: the same letters, but written from right to left and each one turned to face its way, the words parted by two dots. On the warrior stones the lines turn at the edge and run back, as the ox ploughs.</p>
+</header>
+
+<section class="scribe" aria-labelledby="talei-scribe-h">
+  <h2 id="talei-scribe-h">Scribe</h2>
+  <label for="talei-src">Romanized Hill Talei</label>
+  <div class="row"><input id="talei-src" type="text" value="Ausari, Airuna, Tumak" autocomplete="off" spellcheck="false"></div>
+  <div class="samples" id="talei-samples"></div>
+  <div class="rtl" id="talei-out" aria-live="polite"></div>
+  <div class="tokens" id="talei-tok"></div>
+  <p class="note">Read from the right. <span class="mono">tx</span> and <span class="mono">rr</span> are one letter each; <span class="mono">x</span> is said <i>sh</i>, <span class="mono">z</span> as the <i>th</i> of <i>thin</i>. The Empire's <i>b d g o v</i> have no use here.</p>
+</section>
+
+<section aria-labelledby="talei-ab-h">
+  <h2 id="talei-ab-h">The old hand</h2>
+  <p>Seventeen letters, each the Empire's capital turned to face the left.</p>
+  <div class="chart" id="talei-chart"></div>
+</section>
+
+<section aria-labelledby="talei-snd-h">
+  <h2 id="talei-snd-h">From English</h2>
+  <p>A root goes in as a rough respelling of its English (<span class="mono">tools/names/talei.py</span> runs the rules and checks these examples).</p>
+  <div class="tbl"><table><thead><tr><th>English</th><th>Hill Talei</th><th>Examples</th></tr></thead><tbody id="talei-changes"></tbody></table></div>
+</section>
+
+<section aria-labelledby="talei-nm-h">
+  <h2 id="talei-nm-h">Names on the record</h2>
+  <p>The names the Ausari give their places and things (<span class="mono">kits/hill-talei/names.json</span>).</p>
+  <div class="tbl"><table><thead><tr><th>Name</th><th>Meaning</th><th>From</th><th>The old hand</th></tr></thead><tbody id="talei-names"></tbody></table></div>
 </section>
 </div>
 </section>
@@ -5819,6 +6047,7 @@ const SIGNS={
  shield:{d:"M20 4L34 9L33 22Q31 32 20 37Q9 32 7 22L6 9Z",en:"guard, protect",c:"siu",k:"silede",o:"the shield of the Ancients' guarded doors",g:"people"},
  bread:{d:"M5 30Q5 12 20 12Q35 12 35 30ZM13 17L16 23M20 16L23 22M27 17L30 23",en:"bread, food",c:"brè",k:"berède",o:"the loaf on bakery doors",g:"food"},
  grain:{d:"M20 37L20 5M20 10L14 6M20 10L26 6M20 17L13 13M20 17L27 13M20 24L13 20M20 24L27 20",en:"grain, rice",c:"grẽ",k:"gereine",o:"the ear of grain on sacks",g:"food"},
+ mushroom:{d:"M5 20Q5 6 20 6Q35 6 35 20ZM16 20L16 34L24 34L24 20"+C(13,13,1.5)+C(25,11,1.5),en:"mushroom; a cellar's crop",c:"mosre",k:"mosurume",o:"the mushroom on the cellar door",g:"food"},
  fish:{d:"M4 20Q16 6 28 20Q16 34 4 20ZM28 20L36 12L36 28Z"+C(11,18,1.5),en:"fish",c:"fi",k:"fise",o:"the fish",g:"food"},
  meat:{d:"M11 29L29 11"+C(8,30,3)+C(12,33,3)+C(28,8,3)+C(32,12,3),en:"meat",c:"mi",k:"mite",o:"the bone",g:"food"},
  cup:{d:"M9 16L31 16L28 34L12 34ZM31 20Q37 22 30 28M16 4Q13 8 16 12M24 4Q21 8 24 12",en:"cup; tea, a drink",c:"ko",k:"kape",o:"the steaming cup",g:"food"},
@@ -5832,6 +6061,7 @@ const SIGNS={
  heart:{d:"M20 34L7 21Q2 15 7 9Q13 4 20 11Q27 4 33 9Q38 15 33 21Z",en:"heart; care, healing",c:"ha",k:"hate",o:"the heart",g:"care"},
  hammer:{d:"M8 6L28 6L28 14L8 14ZM18 14L18 37",en:"make, work; a smith",c:"hame",k:"hama",o:"the hammer",g:"work"},
  needle:{d:"M8 34L32 6M30 9Q36 24 22 30Q12 34 16 24"+C(30,9,2),en:"sew, a tailor",c:"nide",k:"nidale",o:"the needle and thread",g:"work"},
+ hide:{d:"M8 5L32 5L32 35L8 35ZM13 10Q20 8 27 10L26 18Q30 24 26 30Q20 32 14 30Q10 24 14 18Z",en:"hide, leather; a tannery",c:"lède",k:"lèdare",o:"the hide stretched on its frame",g:"work"},
  shirt:{d:"M14 4L4 10L8 17L12 15L12 36L28 36L28 15L32 17L36 10L26 4Q20 10 14 4Z",en:"clothes, cloth",c:"sè",k:"sète",o:"the shirt",g:"work"},
  book:{d:"M20 9Q12 5 4 8L4 33Q12 30 20 34Q28 30 36 33L36 8Q28 5 20 9ZM20 9L20 34",en:"book, learning",c:"bu",k:"buke",o:"the open book",g:"work"},
  brush:{d:"M28 4L36 12L14 34L5 36L7 27ZM24 8L32 16",en:"write; a scribe",c:"bro",k:"berase",o:"the pen",g:"work"},
@@ -5893,6 +6123,7 @@ const BR={
  shield:[["L",[6,8,20,4,34,8]],["S",[6,9,8,24,20,36]],["S",[34,9,32,24,20,36]],["L",[20,11,20,27]]],
  bread:[["L",[5,31,6,19,14,12,26,12,34,19,35,31]],["L",[5,32,35,32]],["D",[13,17,16,22]],["D",[20,16,22,21]],["D",[27,17,29,22]]],
  grain:[["L",[20,4,20,37]],["S",[19,9,12,4]],["S",[21,9,28,4]],["S",[19,17,11,12]],["S",[21,17,29,12]],["S",[19,25,12,20]],["S",[21,25,28,20]]],
+ mushroom:[["L",[5,20,9,10,20,6,31,10,35,20]],["L",[5,20,35,20]],["S",[17,21,16,35]],["S",[23,21,24,35]],["D",[12,12,14,15]],["D",[24,10,26,13]]],
  fish:[["L",[4,21,15,10,27,19]],["S",[4,21,15,31,28,20]],["S",[36,10,28,20]],["S",[36,30,28,20]],["D",[10,16,12,19]]],
  meat:[["L",[11,29,29,11]],["D",[5,28,8,31]],["D",[9,32,12,35]],["D",[27,5,30,8]],["D",[31,9,34,12]]],
  cup:[["L",[9,16,31,16]],["L",[10,16,13,34,27,34,30,16]],["S",[31,19,36,24,29,29]],["S",[17,3,14,12]],["S",[25,3,22,12]]],
@@ -5906,6 +6137,7 @@ const BR={
  heart:[["L",[20,12,14,6,6,9,6,18,20,34]],["S",[20,12,26,6,34,9,34,18,21,33]]],
  hammer:[["L",[8,5,8,14]],["L",[8,5,28,5,28,14]],["L",[8,14,28,14]],["S",[18,14,18,37]]],
  needle:[["L",[8,35,31,6]],["D",[29,8,31,11]],["S",[31,9,34,22,22,30,15,26]]],
+ hide:[["L",[8,5,32,5]],["L",[8,5,8,35]],["L",[32,5,32,35]],["S",[14,11,11,22,14,30]],["S",[26,11,29,22,26,30]],["L",[14,31,26,31]]],
  shirt:[["L",[4,10,14,4]],["L",[26,4,36,10]],["S",[14,4,20,9,26,4]],["L",[12,15,12,36,28,36,28,15]]],
  book:[["L",[20,8,20,35]],["L",[19,9,5,8,5,33,19,34]],["L",[21,9,35,8,35,33,21,34]]],
  brush:[["L",[30,5,35,10]],["S",[32,8,8,33]],["D",[6,33,8,36]]],
@@ -6525,6 +6757,91 @@ document.querySelectorAll("#argot [data-esign]").forEach(el=>{el.innerHTML=KR.et
 })();
 
 /* overview and tabs */
+/* Qori: knotted cords, a pendant cord a syllable hung in order on a main cord (the Guari) */
+(()=>{
+/* knots on a pendant cord 26 wide, hung from the main cord at y 8: S a single knot, L2 L3 a long knot of 2 or 3 turns,
+   E a figure-eight, O a loop, B a branch cord; each knot 11 below the last, from y 22 */
+const KN={p:["S"],t:["S","S"],k:["S","S","S"],q:["S","S","S","S"],s:["L2"],ch:["L3"],m:["E"],n:["E","E"],l:["O"],r:["O","O"],w:["B"],y:["B","B"]};
+const CS=["ch","p","t","k","q","s","m","n","l","r","w","y"];
+function cord(c,v,coda,x){
+  const len=coda?52:86,cls=coda?"x":v;let s=`<path class="cord ${cls}" d="M${x+13} 8 L${x+13} ${len}"/>`;let y=22;
+  (KN[c]||[]).forEach(k=>{
+    if(k==="S")s+=`<circle class="kn" cx="${x+13}" cy="${y}" r="3.6"/>`;
+    else if(k[0]==="L"){const n=+k[1],h=5+4*n;s+=`<rect class="kr" x="${x+9.5}" y="${y-3}" width="7" height="${h}" rx="3.5"/>`;for(let i=1;i<n+1;i++)s+=`<path class="kr" d="M${x+9.5} ${y-3+i*4} L${x+16.5} ${y-3+i*4}"/>`;y+=h-6}
+    else if(k==="E")s+=`<circle class="kr" cx="${x+13}" cy="${y-2.5}" r="2.6"/><circle class="kr" cx="${x+13}" cy="${y+2.5}" r="2.6"/>`;
+    else if(k==="O")s+=`<circle class="kr" cx="${x+13}" cy="${y}" r="4.2"/>`;
+    else if(k==="B")s+=`<path class="cord ${cls}" style="stroke-width:2.6" d="M${x+13} ${y-3} L${x+22} ${y+9}"/>`;
+    y+=11});
+  return s;
+}
+const CW=26;
+function wordSvg(sy,lead){
+  const w=sy.length*CW+(lead?10:0),x0=lead?10:0;
+  let s=`<path class="top" d="M0 8 L${w} 8"/>`;if(lead)s+=`<circle class="kn" cx="5" cy="8" r="4.4"/>`;
+  sy.forEach((b,i)=>{s+=b.u?`<text x="${x0+i*CW+8}" y="50" font-size="14" fill="currentColor">${b.u}</text>`:cord(b.c,b.v,b.coda,x0+i*CW)});
+  return `<svg viewBox="0 0 ${w} 92" width="${w*1.05}" height="${92*1.05}" role="img" aria-label="${sy.map(b=>b.u||((b.c||"")+(b.v||""))).join("-")}">${s}</svg>`;
+}
+function phon(w){const o=[];for(let i=0;i<w.length;){const c=CS.find(k=>w.startsWith(k,i));if(c){o.push({c});i+=c.length;continue}
+  const ch=w[i];if("aeiou".includes(ch)){o.push({v:ch==="e"?"i":ch==="o"?"u":ch});i++;continue}
+  o.push({u:ch});i++}return o}
+function syl(w){const P=phon(w),S=[];
+  for(let i=0;i<P.length;i++){const p=P[i];
+    if(p.u){S.push({u:p.u});continue}
+    if(p.v){S.push({v:p.v});continue}
+    const nx=P[i+1];if(nx&&nx.v){S.push({c:p.c,v:nx.v});i++}else S.push({c:p.c,coda:true});}
+  return S}
+function render(text,el,tok){
+  const ws=text.toLowerCase().normalize("NFC").split(/[\s,.;:!?]+/).filter(Boolean).map(syl);
+  el.innerHTML=ws.map((w,i)=>wordSvg(w,i>0)).join("");
+  if(tok)tok.textContent=ws.map(w=>w.map(b=>b.u?`[${b.u}]`:(b.c||"")+(b.v||"")+(b.coda?"·":"")).join("-")).join("  ");
+}
+const src=document.getElementById("qori-src"),out=document.getElementById("qori-out"),tk=document.getElementById("qori-tok");
+const SAMP=["Qori pata, Umapampa.", "Qoripata", "Awla", "Nutarana", "Panchalurta", "San, mun, tar."];
+document.getElementById("qori-samples").innerHTML=SAMP.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join("");
+document.getElementById("qori-samples").addEventListener("click",e=>{const s=e.target.dataset.s;if(s){src.value=s;go()}});
+function go(){render(src.value,out,tk)}
+src.addEventListener("input",go);go();
+render("Qori",document.getElementById("qori-hero"));
+const CH=[["a","the vowel a: ochre"],["i","the vowel i: red"],["u","the vowel u: teal"]].map(([v,t])=>`<div class="lc"><div class="khipu">${wordSvg([{v}],false)}</div><span class="r">${v}</span><span class="i">${t}</span></div>`)
+ .concat(CS.map(c=>`<div class="lc"><div class="khipu">${wordSvg([{c,v:"a"}],false)}</div><span class="r">${c}a</span><span class="i">${c}</span></div>`));
+document.getElementById("qori-chart").innerHTML=CH.join("");
+const CHG=[["b d g", "p t k", "gold → <i>qolta</i>; bean → <i>pin</i>; road → <i>ruta</i>"], ["f v th", "p w t", "fire → <i>payar</i>; silver → <i>silwa</i>; three → <i>ti</i>"], ["qu, k before u", "q (e, o beside it)", "quarry → <i>qori</i>; gold → <i>qolta</i>; gourd → <i>qorta</i>"], ["e, o, the long vowels", "a i u", "check → <i>chak</i>; moon → <i>mun</i>; stone → <i>tun</i>"], ["h at the start; s or a stop + r, l at the start", "lost", "home → <i>uma</i>; star → <i>tar</i>; three → <i>ti</i>"], ["an unstressed final -er, -it", "-a", "water → <i>wata</i>; market → <i>marka</i>; runner → <i>rana</i>"], ["an ending but n r s y w k q", "a vowel after it", "path → <i>pata</i>; pump → <i>pampa</i>; night → <i>nayta</i>"], ["clusters", "only a nasal, liquid or s before a stop", "mountain → <i>mawntin</i>; people → <i>pila</i>"]];
+document.getElementById("qori-changes").innerHTML=CHG.map(r=>`<tr><td class="m">${r[0]}</td><td class="md">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+const NM=[["Guari", "the Empire's spelling of Qori, \"quarry\": the people, the tongue, the capital", "quarry"], ["Tiguantin", "the Empire's spelling; perhaps \"the guardian\". Origin open: your call", "the guardian?"], ["Kallpamarca", "the Empire's spelling of Qori *kalpamarka*: perhaps \"gallop market\", a pony fair", "gallop + market"], ["Chakipunku", "the Empire's spelling: \"checkpoint\", the salt fair's toll on the eastern fall", "check + point"], ["Tiguantin Viejo", "Izani: old Tiguantin", "Izani viejo, old"], ["Qori", "the quarry (the people, the tongue, the capital)", "kwori"], ["Qoripata", "the quarry path (the silver town)", "kwori + path"], ["Umapampa", "home pump (the herders' town on the puna)", "houm + pamp"], ["Marka", "the market", "maarkit"], ["Mawntin", "the mountain", "mauntin"], ["Aymawntin", "the high mountain (the Apu)", "hai + mauntin"], ["Awla", "the owl", "aul"], ["Nutarana", "the knot-runner (who carries the khipus)", "not + ranar"], ["Nus", "the knots (a khipu, a message)", "nots"], ["Talatark", "the double dark", "dabl + daark"], ["Tunays", "the two nights", "tuu + naits"], ["Waytaki", "white clay", "wait + klei"], ["Qolta", "the gold", "gould"], ["Silwa", "the silver", "silvar"], ["Swa", "the sweat", "swet"], ["Lama", "the llama", "laama"], ["Arta", "the herd", "herd"], ["Taras", "the terrace", "teras"], ["Pancha", "the bench (a lineage, a province)", "bench"], ["Panchalurta", "the bench-lord", "bench + loord"], ["Kapa", "the club", "klab"], ["Silta", "the shield", "shiild"], ["Qorta", "the gourd", "goord"], ["Anichar", "the honey jar", "hani + jaar"], ["Papurma", "the platform", "platform"], ["Rampa", "the ramp", "ramp"], ["Pusta", "the frost", "frost"], ["Kawta", "the cloud", "klaud"], ["Rin", "the rain", "rein"], ["Tunaws", "the stone house", "stoun + haus"], ["Raqota", "the red cloth", "red + kloth"], ["Aymatu", "the high meadow", "hai + medou"], ["Qoltapin", "the cold spring", "kould + spring"], ["Putapilta", "the broad field", "brood + fiild"], ["Pakruk", "the black rock", "blak + rok"], ["Lik", "the lake", "leik"], ["Paruta", "the far road", "faar + roud"], ["Ultawula", "the old wall", "ould + wool"], ["Paytasan", "the bright sun", "brait + san"], ["Munsatu", "the moon's shadow", "muunz + shadou"], ["Qonturnasta", "the condor's nest", "kondor + nest"]];
+document.getElementById("qori-names").innerHTML=NM.map(n=>`<tr><td class="md">${n[0]}</td><td>${n[1]}</td><td class="m">${n[2]}</td><td class="g"></td></tr>`).join("");
+document.querySelectorAll("#qori-names td.g").forEach((td,i)=>{td.innerHTML='<div class="khipu"></div>';render(NM[i][0].replace(/^Gu/,"q"),td.firstChild)});
+window.KR=window.KR||{};KR.qori=(t,el)=>render(t,el);
+})();
+
+/* Hill Talei: the old hand, the Talei's capitals turned to face the left, read from the right */
+(()=>{
+const Z={"a": "M10 70 L22 10 L38 10 L50 70 M16 44 L44 44", "e": "M46 10 L12 10 L12 70 L46 70 M12 40 L34 40", "f": "M12 70 L12 10 L46 10 M12 36 L36 36 L36 48", "i": "M22 10 L38 10 M30 10 L30 70 M22 70 L38 70", "k": "M12 10 L12 70 M46 10 L12 44 M24 34 L48 70", "l": "M12 10 L12 70 L48 70 L48 60", "m": "M8 70 L8 10 L30 40 L52 10 L52 70", "n": "M12 70 L12 10 L48 70 L48 10", "p": "M12 70 L12 10 L42 10 L50 18 L50 34 L42 42 L12 42", "r": "M12 70 L12 10 L42 10 L50 18 L50 32 L42 40 L12 40 M30 40 L50 70", "rr": "M12 70 L12 10 L42 10 L50 18 L50 32 L42 40 L12 40 M30 40 L50 70 M22 40 L22 70", "s": "M48 10 L18 10 L10 18 L10 32 L18 40 L42 40 L50 48 L50 62 L42 70 L10 70", "t": "M8 10 L52 10 M30 10 L30 70 M22 70 L38 70", "u": "M12 10 L12 58 L24 70 L36 70 L48 58 L48 10", "x": "M10 10 L50 70 M50 10 L10 70 M18 40 L42 40", "z": "M10 10 L50 10 L10 70 L50 70 M20 40 L40 40", "tx": "M48 10 L18 10 L10 18 L10 62 L18 70 L48 70 M28 26 L28 54 L42 54"};
+const KEYS=Object.keys(Z).sort((a,b)=>b.length-a.length);
+function glyph(k){return `<svg viewBox="-4 -8 68 92" role="img" aria-label="${k}"><g transform="matrix(-1 0 0 1 60 0)"><path class="tcut" d="${Z[k]}"/></g></svg>`}
+const DIV=`<svg viewBox="0 0 16 92" style="width:8px" aria-hidden="true"><circle class="tdot" cx="8" cy="30" r="3.4"/><circle class="tdot" cx="8" cy="52" r="3.4"/></svg>`;
+function tok(w){const o=[];for(let i=0;i<w.length;){const k=KEYS.find(k=>w.startsWith(k,i));if(k){o.push({g:k});i+=k.length}else{o.push({u:w[i]});i++}}return o}
+function render(text,el,tk){
+  const ws=text.toLowerCase().normalize("NFC").split(/[\s,.;:!?]+/).filter(Boolean).map(tok);
+  el.innerHTML=ws.map((w,i)=>`<span class="w">${w.map(t=>t.g?glyph(t.g):`<span class="unk">${t.u}</span>`).join("")}${i<ws.length-1?DIV:""}</span>`).join("");
+  if(tk)tk.textContent=ws.map(w=>w.map(t=>t.g||`[${t.u}]`).join("·")).join("  :  ");
+}
+const src=document.getElementById("talei-src"),out=document.getElementById("talei-out"),tkn=document.getElementById("talei-tok");
+const SAMP=["Ausari, Airuna, Tumak", "Furtxa", "Samarfera", "Estunerrina", "Meri"];
+document.getElementById("talei-samples").innerHTML=SAMP.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join("");
+document.getElementById("talei-samples").addEventListener("click",e=>{const s=e.target.dataset.s;if(s){src.value=s;go()}});
+function go(){render(src.value,out,tkn)}
+src.addEventListener("input",go);go();
+render("Ausari",document.getElementById("talei-hero"));
+const IPA=[["a", "a"], ["e", "e"], ["f", "f"], ["i", "i"], ["k", "k"], ["l", "l"], ["m", "m"], ["n", "n"], ["p", "p"], ["r", "ɾ"], ["rr", "r"], ["s", "s"], ["t", "t"], ["tx", "tʃ"], ["u", "u"], ["x", "ʃ"], ["z", "θ"]];
+document.getElementById("talei-chart").innerHTML=IPA.map(([k,i])=>`<div class="lc"><div class="rtl">${glyph(k)}</div><span class="r">${k}</span><span class="i">/${i}/</span></div>`).join("");
+const CHG=[["b d g v", "p t k f", "good → <i>kut</i>; dog → <i>tuka</i>; valley → <i>falia</i>"], ["o, oo, the long o", "u", "stone → <i>estun</i>; tomb → <i>tum</i>; north → <i>nurz</i>"], ["sh, ch, j; th", "x, tx; z", "ship → <i>xip</i>; forge → <i>furtx</i>; mother → <i>mazar</i>"], ["r, s + consonant at the start", "err-, es-", "red → <i>errett</i>; ring → <i>errin</i>; star → <i>estar</i>"], ["h at the start; w", "lost; u", "house → <i>aus</i>; winter → <i>uintar</i>; water → <i>uatar</i>"], ["an unstressed vowel in a long word", "lost", "shepherd's hut → <i>Xepartata</i>"], ["the, -s, -ary", "-a, -ak, -ari", "the iron → <i>Airuna</i>; the tombs → <i>Tumak</i>; the house-folk → <i>Ausari</i>"]];
+document.getElementById("talei-changes").innerHTML=CHG.map(r=>`<tr><td class="m">${r[0]}</td><td class="md">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+const NM=[["Ausari", "the house-folk (their own name)", "haus + +ari"], ["Airuna", "the iron (the town)", "airun + +a"], ["Furtxa", "the forge (the crest's iron works)", "foorj + +a"], ["Tumak", "the tombs (the painted cliffs)", "tuum + +ak"], ["Samarfera", "the summer fair", "samar + fear + +a"], ["Uintarfera", "the winter fair", "wintar + fear + +a"], ["Nurzkeita", "the north gate", "noorth + geit + +a"], ["Lurta", "the lord (of the year)", "loord + +a"], ["Siarak", "the seers", "siiar + +ak"], ["Estunerrina", "the stone ring", "stoun + ring + +a"], ["Sanflauara", "the sun-flower (the door charm)", "san + flauar + +a"], ["Meri", "Mary (the Mother of the heights)", "meari"], ["Uriurestuna", "the warrior stone (a stele)", "worior + stoun + +a"], ["Ultana", "the old tongue", "ould + tang + +a"], ["Aipastyara", "the high pasture", "hai + paastyar + +a"], ["Kultesprina", "the cold spring", "kould + spring + +a"], ["Plakuta", "the black wood", "blak + wud + +a"], ["Lunerritxa", "the long ridge", "long + rij + +a"], ["Uaiterruka", "the white rock", "wait + rok + +a"], ["Tipfalia", "the deep valley", "diip + vali + +a"], ["Airunila", "the iron hill", "airun + hil + +a"], ["Uintipasa", "the windy pass", "windi + paas + +a"], ["Xepartata", "the shepherd's hut", "shepard + hat + +a"], ["Erretklifa", "the red cliff", "red + klif + +a"], ["Xipfulta", "the sheep fold", "shiip + fould + +a"], ["Kutraka", "the goat track", "gout + trak + +a"], ["Laitnina", "the lightning", "laitning + +a"], ["Esturmkeifa", "the storm cave", "stoorm + keiv + +a"], ["Txarkulpita", "the charcoal pit", "chaarkoul + pit + +a"], ["Uripa", "the ore heap", "oor + hiip + +a"], ["Pela", "the bell", "bel + +a"], ["Tuka", "the dog", "dog + +a"], ["Punierruta", "the pony road", "pouni + roud + +a"], ["Tansinflura", "the dancing floor", "daansing + floor + +a"], ["Pankuita", "the banquet", "bankwit + +a"], ["Mirura", "the mirror", "miror + +a"]];
+document.getElementById("talei-names").innerHTML=NM.map(n=>`<tr><td class="md">${n[0]}</td><td>${n[1]}</td><td class="m">${n[2]}</td><td class="g"></td></tr>`).join("");
+document.querySelectorAll("#talei-names td.g").forEach((td,i)=>{td.innerHTML='<div class="rtl"></div>';render(NM[i][0],td.firstChild)});
+window.KR=window.KR||{};KR.talei=(t,el)=>render(t,el);
+})();
+
 (()=>{
   const CARDS=[
    ["vothic","Vothic","Voth · the Chichani","Purépecha meets Dunmer. 33 letters, Georgian bowls and Daedric blades, bent from Izani capitals.","Tzintzuntzan"],
@@ -6537,6 +6854,8 @@ document.querySelectorAll("#argot [data-esign]").forEach(el=>{el.innerHTML=KR.et
    ["republic","Hajlandsk","the Iron Republic and the Free Clans","Highland English gone Norse and Slavic, with Izani law-words on top. Written in the Izani alphabet, letter for letter.","Roketstad"],
    ["painted","Payntja-Tuka","the Painted Men of the north-east danxia alcoves","Independent of the Highlanders: English gone Australian Pama-Nyungan and lowland Amazonian — zero fricatives or sibilants (tj, rr, rl, rt, mp, ntj, ngk) and nasalized vowels (ã, ĩ, ũ). Painted as ochre rarrk shields and concentric track-rings.","Payntja-Tuka"],
    ["riders","Tł'aai","the Beast Rider tribes","Mongol and Apache sounds with a Star Wars edge: ejectives, tł, nasal vowels. Izani letters taken for trade, with four marks added.","Tł'aai"],
+   ["qori","Qori","the Guari of Tiguantin","English gone Andean: three vowels, a q at the back of the throat, an a after a hard ending. Written in knotted cords: a cord a syllable, hung in order on a main cord, khipu-fashion.","Qori"],
+   ["talei","Hill Talei","the Ausari, the hill clans of the Talei","Izani's sister run the other way: no b, d, g or o, an e before an r, the article -a, the plural -ak. The Talei's own cut of the capitals, read from the right.","Ausari"],
    ["desert","Dasrī & Tabist","the desert nomads and the abyssal people","Cousins as close as Spanish and Italian: one gone Arabic, one Berber, both full of Yuni words. A caravan hand and painted salt marks, both from Yuni's letters.","Dasrī"],
    ["scyvoi","Boruntun","the Scyvoi of the crater drylands","Turkish with a Jurchen edge: vowel harmony, endings stacked on endings, f for p and h for k. No letters: clan brands on hide and granite.","Borunsa"],
    ["jimjam","Jamṭōkku","Jimjam, the brick city","Dravidian sounds and Maya habits: retroflex t and d, glottal stops, the verb first. Seven day-names and thirteen numbers from two moons.","Jimjam"],
@@ -6558,7 +6877,7 @@ document.querySelectorAll("#argot [data-esign]").forEach(el=>{el.innerHTML=KR.et
   ];
   const cards=document.getElementById("cards");
   cards.innerHTML=CARDS.map(c=>`<button type="button" class="cardx" data-go="${c[0]}"><span class="nm">${c[1]}</span><span class="who">${c[2]}</span><span class="d">${c[3]}</span><span class="go">Open ${c[1]} →</span></button>`).join("");
-  const FAM=[["sun","sun","sun","san","sun","sun","sun","sun","sun","san","san","swn","sunos","sani","są","sanni","sani","san","san","sünü","suŋ","son","sāną","sāna","son","san","san","tzun","sunu","ṣunum","ṣunun","ṣan","aṣan","tjun","sana","sān","sõ","sõ","sã"],["star","star","star","sta","star","tar","stur","stjar","star","stār","sutar","sdar","starros","stāri","istar","taari","tari","sitar","sıtar","tārü","ïstaar","istar","sitāra","sidāla","satar","saṭār","astar","tzhar","stāru","ṣṭārum","suṭāru","istār","tastart","tjarra","tā","tā","ta","ca","sitār"],["ship","ship","ship","shippo","ship","ship","ship","šip","schip","shif","sip","shib","sipos","shipi","ship","sippi","sipi","shipi","şip","shipü","sip","xipa","sīpa","sīkwa","xipa","shippu","sip","sip","šippu","šippum","šippu","šib","ašif","tjipa","sipi","sí","si","si","śip"],["war","war","war","wo","waar","wa","wor","vor","vor","vōr","wor","wor","uaros","vori","baar","voori","wori","wur","vor","wōrü","boor","guar","wōra","wōla","war","vār","ouar","vorh","māru","wārum","wārun","wār","awar","warra","vā","wo","wò","wò","wār"],["gold","gold","gold","gol'","gowd","gol","gow","golt","golt","gōld","korut","gowld","goldos","gōldi","gol","koolti","kolti","kuliti","golt","gōldü","goold","golda","gōluda","gōluda","golda","goḷḍu","gould","gol","guldu","guldum","gurudun","jūld","aguld","kurlta","kolo","kǒ","gou","gou","ghol"],["fire","fire","fire","foya","fah","faya","fa","fajr","veier","fīyar","payar","ffair","viros","fāieri","paar","vaijeri","waijeri","payir","fayır","faiü","paayar","fira","fiya","hwiya","faia","faiyar","phyr","vairh","pēru","pērum","pāyaru","fāyar","afayar","payarra","faia","pāi","fa","fa","phāyar"],["thing","thing","thing (dental th)","ting","thing","ting","theng","ting","dink","thing","sin","thing","đingos","tingi","łį","tinki","tinki","tin","sin","dingü","tiŋ","tiñ","łīną","hlīna","tin","tiṅ","thing","thing","šingi","šingim","šingun","thinj","atin","tjinga","tiñi","tīn","tĩ","cĩ","thĩ"],["the lab","the lab","the lab","da labbo","Tlab","Dalab","lab","labet","lap","lab","rap","lab","Labos","labi","","lapi","lapi","lapa","lap","labü","lhab","de laba","lāba","lāgwa","Laba","da labbu","","","ze-labbu","ze-labbum","ze-rabun","al-Labbū","alabbu","ta lapa","te lapa","lǎ","La","La",""]];
+  const FAM=[["sun", "sun", "sun", "san", "sun", "sun", "sun", "sun", "sun", "san", "san", "swn", "sunos", "sani", "są", "sanni", "sani", "san", "san", "sünü", "suŋ", "son", "sāną", "sāna", "son", "san", "san", "tzun", "sunu", "ṣunum", "ṣunun", "ṣan", "aṣan", "tjun", "sana", "sān", "sõ", "sõ", "sã", "san"], ["star", "star", "star", "sta", "star", "tar", "stur", "stjar", "star", "stār", "sutar", "sdar", "starros", "stāri", "istar", "taari", "tari", "tar", "sıtar", "tārü", "ïstaar", "istar", "sitāra", "sidāla", "satar", "saṭār", "astar", "tzhar", "stāru", "ṣṭārum", "suṭāru", "istār", "tastart", "tjarra", "tā", "tā", "ta", "ca", "sitār", "estar"], ["ship", "ship", "ship", "shippo", "ship", "ship", "ship", "šip", "schip", "shif", "sip", "shib", "sipos", "shipi", "ship", "sippi", "sipi", "sipa", "şip", "shipü", "sip", "xipa", "sīpa", "sīkwa", "xipa", "shippu", "sip", "sip", "šippu", "šippum", "šippu", "šib", "ašif", "tjipa", "sipi", "sí", "si", "si", "śip", "xip"], ["war", "war", "war", "wo", "waar", "wa", "wor", "vor", "vor", "vōr", "wor", "wor", "uaros", "vori", "baar", "voori", "wori", "wur", "vor", "wōrü", "boor", "guar", "wōra", "wōla", "war", "vār", "ouar", "vorh", "māru", "wārum", "wārun", "wār", "awar", "warra", "vā", "wo", "wò", "wò", "wār", "uur"], ["gold", "gold", "gold", "gol'", "gowd", "gol", "gow", "golt", "golt", "gōld", "korut", "gowld", "goldos", "gōldi", "gol", "koolti", "kolti", "qolta", "golt", "gōldü", "goold", "golda", "gōluda", "gōluda", "golda", "goḷḍu", "gould", "gol", "guldu", "guldum", "gurudun", "jūld", "aguld", "kurlta", "kolo", "kǒ", "gou", "gou", "ghol", "kult"], ["fire", "fire", "fire", "foya", "fah", "faya", "fa", "fajr", "veier", "fīyar", "payar", "ffair", "viros", "fāieri", "paar", "vaijeri", "waijeri", "payar", "fayır", "faiü", "paayar", "fira", "fiya", "hwiya", "faia", "faiyar", "phyr", "vairh", "pēru", "pērum", "pāyaru", "fāyar", "afayar", "payarra", "faia", "pāi", "fa", "fa", "phāyar", "faiar"], ["thing", "thing", "thing (dental th)", "ting", "thing", "ting", "theng", "ting", "dink", "thing", "sin", "thing", "đingos", "tingi", "łį", "tinki", "tinki", "tin", "sin", "dingü", "tiŋ", "tiñ", "łīną", "hlīna", "tin", "tiṅ", "thing", "thing", "šingi", "šingim", "šingun", "thinj", "atin", "tjinga", "tiñi", "tīn", "tĩ", "cĩ", "thĩ", "zin"], ["the lab", "the lab", "the lab", "da labbo", "Tlab", "Dalab", "lab", "labet", "lap", "lab", "rap", "lab", "Labos", "labi", "", "lapi", "lapi", "ta lapa", "lap", "labü", "lhab", "de laba", "lāba", "lāgwa", "Laba", "da labbu", "", "", "ze-labbu", "ze-labbum", "ze-rabun", "al-Labbū", "alabbu", "ta lapa", "te lapa", "lǎ", "La", "La", "", "ze lap"]];
   document.getElementById("fam").innerHTML=FAM.map(r=>`<tr>${r.map((c,i)=>i?`<td class="m">${c||"—"}</td>`:`<td>${c}</td>`).join("")}</tr>`).join("");
 
   const secs=[...document.querySelectorAll("section.tongue")];

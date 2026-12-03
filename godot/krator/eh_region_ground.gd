@@ -1,0 +1,1457 @@
+## THE EASTERN HIGHLANDS' GROUND, STREAMED ROUND THE EYE (the owner, 2026-12-03: "make sure the terrain is as good everywhere as
+## that surrounding the settlements"; benchmark: Oidong).
+##
+## The settlements' own ground (esper/es_ground.gd: the same vertex channels, the same shader, the same sampler calls the puna,
+## the sward, the landforms and the fauna make), fed by the region bake (biomes/ehighlands/tools/bake_region_ground.py:
+## godot/data/ehighlands-ground/, the megabreccia, the streams, the lagunas, the wet field, the climate and the rock of every
+## block, in one frame over the whole cluster) and streamed in nested rings round the camera:
+##   level   cell     ring half-extent   data
+##     0      4 m       1,024 m          the 16 m tiles, bicubic, + the rubble the 16 m grid cannot hold (bake_ground.py's 1.2 m
+##     1      8 m       2,048 m          over 50 m, the same hash): a site's near ring anywhere
+##     2     16 m       4,096 m          the 16 m tiles
+##     3     32 m       8,192 m          "
+##     4     64 m      16,384 m          "
+##     5-8  128..1024 m   to 262 km      the 128 m layer over the whole region (to the horizon)
+## Each ring is the chunks (64 x 64 cells) within two of its parent's chunks of its centre (snapped to the parent's chunk), less
+## the finer ring's square, so a chunk is a pure function of (level, i, j): built once on a worker, kept while it is in reach.
+## The rings meet under skirts (es_ground's), the coarser a little lower. A coarse chunk stays drawn until all four finer ones
+## over it are built, and a fine chunk leaving its ring until its parent is, so the ground never shows a hole while it streams.
+## Round each settlement its own bake (godot/data/<site>/ground.json: the basin its town is laid in, its spring, its streets)
+## is blended in over its mid ring's outer 1.6 km, so the towns stand on the ground they were laid on.
+## The scene's frame is a settlement's (Guari's seat by default: metres east and south of its px), so Guari's town, trails and
+## fauna are placed as in res://guari.tscn; `off` is that origin in the region's frame.
+extends "res://esper/es_ground.gd"
+
+const EsperGroundScript := preload("res://esper/es_ground.gd")
+const IDX_DIR := "res://data/ehighlands-ground/"
+const SEED := 20261130
+const LEVEL_CELLS: Array[float] = [4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0, 1024.0]
+const CN := 64                       # cells a chunk side
+const SITE_LOAD_R := 26000.0         # a settlement's own bake is read when the eye comes this near its seat
+const LAKE_R := 14000.0              # lagunas drawn within this of the eye
+const STREAM_R := 6000.0             # streams drawn within this
+const MAX_TASKS := 10                # chunks building on workers at once
+const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
+
+var idx: Dictionary = {}
+var off := Vector2.ZERO              # the scene's origin in the region's metres
+var t_size := 16000.0
+var t_cell := 16.0
+var t_n := 1001
+var tc_cell := 32.0
+var tc_n := 501
+var t_per := 1000                    # 16 m samples a tile (t_size / t_cell)
+var tc_per := 500
+var h_lo := -3000.0
+var h_k := 10500.0 / 65535.0
+var _tiles := {}                     # key -> {"h": bytes, "c": bytes, "w": bytes} ({} when the tile is not baked)
+var _tmutex := Mutex.new()
+var wide_h := PackedByteArray()
+var wide_c := PackedByteArray()
+var w_nx := 0
+var w_nz := 0
+var w_cell := 128.0
+var wc_nx := 0
+var wc_nz := 0
+var wc_cell := 256.0
+var w_x0 := 0.0                      # the wide layer's box corner, region metres
+var w_z0 := 0.0
+var sites: Array = []                # [{site, x, z (scene), half, blend, g (EsperGround or null), state}]
+var _sites_mutex := Mutex.new()
+var region_lakes: Array = []         # in the scene's frame
+var _lake_hash := {}                 # 2 km cell -> [lake indices]
+var region_streams: Array = []       # in the scene's frame, [{id, w, pts: [[x, z]...], box}]
+var root: Node3D = null
+var water_node: Node3D = null
+var chunks := {}                     # key -> {"node": MeshInstance3D or null, "lv": int, "i": int, "j": int, "state": 0 queued 1 built}
+var _results: Array = []             # finished worker builds, waiting for the main thread
+var _rmutex := Mutex.new()
+var _tasks := 0
+var _queue: Array = []               # keys to build, nearest first
+var _want := {}                      # the chunks the rings want this update: key -> true
+var _rings: Array = []               # per level: [centre Vector2, half-extent]
+var _last_cam := Vector3(INF, INF, INF)
+var _lake_nodes := {}
+var _stream_nodes := {}
+var _col_body: StaticBody3D = null
+var _col_centre := Vector2(INF, INF)
+var _col_task := -1
+var _col_result := {}
+var _col_mutex := Mutex.new()
+var _last_water := Vector2(INF, INF)
+var ready_once := false              # every wanted chunk of the first update is in the tree
+
+
+static func chunk_m(lv: int) -> float:
+	return LEVEL_CELLS[lv] * CN
+
+
+## a settlement's grids as one chunk's worker reads them: its arrays referenced once (es_ground's height_at passes its
+## member arrays by value on every call, an atomic each, and workers sharing one site's ground fight over its counters)
+class SiteView:
+	var near := PackedFloat32Array()
+	var mid := PackedFloat32Array()
+	var wide := PackedFloat32Array()
+	var near_wet := PackedByteArray()
+	var mid_wet := PackedByteArray()
+	var near_clim := PackedByteArray()
+	var mid_clim := PackedByteArray()
+	var wide_clim := PackedByteArray()
+	var nn := 0
+	var nm := 0
+	var nw := 0
+	var cn := 4.0
+	var cmid := 32.0
+	var cw := 160.0
+	var hn := 0.0
+	var hm := 0.0
+	var hw := 0.0
+
+	func _init(g: Object) -> void:
+		near = g.get("near")
+		mid = g.get("mid")
+		wide = g.get("wide")
+		near_wet = g.get("near_wet")
+		mid_wet = g.get("mid_wet")
+		near_clim = g.get("near_clim")
+		mid_clim = g.get("mid_clim")
+		wide_clim = g.get("wide_clim")
+		nn = g.get("n_near")
+		nm = g.get("n_mid")
+		nw = g.get("n_wide")
+		cn = g.get("c_near")
+		cmid = g.get("c_mid")
+		cw = g.get("c_wide")
+		hn = g.get("h_near")
+		hm = g.get("h_mid")
+		hw = g.get("h_wide")
+
+	## the site's height (es_ground height_at, near then mid then wide); NAN past its wide ring. Each ring's lookup written out
+	## on its own member (an array passed as an argument is a copy, an atomic on the shared buffer)
+	func h(x: float, z: float) -> float:
+		if absf(x) < hn - cn and absf(z) < hn - cn:
+			var fx := (x + hn) / cn
+			var fz := (z + hn) / cn
+			var i := clampi(int(fx), 0, nn - 2)
+			var j := clampi(int(fz), 0, nn - 2)
+			var tx := fx - i
+			var tz := fz - j
+			var o := j * nn + i
+			return (near[o] + (near[o + 1] - near[o]) * tx) * (1.0 - tz) + (near[o + nn] + (near[o + nn + 1] - near[o + nn]) * tx) * tz
+		if absf(x) < hm - cmid and absf(z) < hm - cmid:
+			var fx2 := (x + hm) / cmid
+			var fz2 := (z + hm) / cmid
+			var i2 := clampi(int(fx2), 0, nm - 2)
+			var j2 := clampi(int(fz2), 0, nm - 2)
+			var tx2 := fx2 - i2
+			var tz2 := fz2 - j2
+			var o2 := j2 * nm + i2
+			return (mid[o2] + (mid[o2 + 1] - mid[o2]) * tx2) * (1.0 - tz2) + (mid[o2 + nm] + (mid[o2 + nm + 1] - mid[o2 + nm]) * tx2) * tz2
+		if nw > 0 and absf(x) < hw - cw and absf(z) < hw - cw:
+			var fx3 := (x + hw) / cw
+			var fz3 := (z + hw) / cw
+			var i3 := clampi(int(fx3), 0, nw - 2)
+			var j3 := clampi(int(fz3), 0, nw - 2)
+			var tx3 := fx3 - i3
+			var tz3 := fz3 - j3
+			var o3 := j3 * nw + i3
+			return (wide[o3] + (wide[o3 + 1] - wide[o3]) * tx3) * (1.0 - tz3) + (wide[o3 + nw] + (wide[o3 + nw + 1] - wide[o3 + nw]) * tx3) * tz3
+		return NAN
+
+	func wet(x: float, z: float) -> float:
+		if not near_wet.is_empty() and absf(x) < hn and absf(z) < hn:
+			return near_wet[clampi(int(round((z + hn) / cn)), 0, nn - 1) * nn + clampi(int(round((x + hn) / cn)), 0, nn - 1)] / 255.0
+		if not mid_wet.is_empty() and absf(x) < hm and absf(z) < hm:
+			return mid_wet[clampi(int(round((z + hm) / cmid)), 0, nm - 1) * nm + clampi(int(round((x + hm) / cmid)), 0, nm - 1)] / 255.0
+		return 0.0
+
+	## the ten climate bytes' offset in near (0), mid (1) or wide (2): [ring, offset], or [-1, 0]
+	func clim_k(x: float, z: float) -> Vector2i:
+		if near_clim.size() >= nn * nn * 10 and absf(x) < hn and absf(z) < hn:
+			return Vector2i(0, (clampi(int(round((z + hn) / cn)), 0, nn - 1) * nn + clampi(int(round((x + hn) / cn)), 0, nn - 1)) * 10)
+		if mid_clim.size() >= nm * nm * 10 and absf(x) < hm and absf(z) < hm:
+			return Vector2i(1, (clampi(int(round((z + hm) / cmid)), 0, nm - 1) * nm + clampi(int(round((x + hm) / cmid)), 0, nm - 1)) * 10)
+		if nw > 0 and wide_clim.size() >= nw * nw * 10 and absf(x) < hw and absf(z) < hw:
+			return Vector2i(2, (clampi(int(round((z + hw) / cw)), 0, nw - 1) * nw + clampi(int(round((x + hw) / cw)), 0, nw - 1)) * 10)
+		return Vector2i(-1, 0)
+
+	func cbyte(r: int, o: int) -> int:
+		return near_clim[o] if r == 0 else (mid_clim[o] if r == 1 else wide_clim[o])
+
+	func cs16(r: int, o: int) -> int:
+		return near_clim.decode_s16(o) if r == 0 else (mid_clim.decode_s16(o) if r == 1 else wide_clim.decode_s16(o))
+
+
+static func _key(lv: int, i: int, j: int) -> int:
+	return (lv << 40) | ((i + 0x80000) << 20) | (j + 0x80000)
+
+
+# ------------------------------------------------------------------------------------------------------------------ data
+func load_data() -> bool:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(IDX_DIR + "index.json"))
+	if not (doc is Dictionary):
+		push_error("eh_region_ground: %sindex.json will not load (python biomes/ehighlands/tools/bake_region_ground.py)" % IDX_DIR)
+		return false
+	idx = doc
+	var origin_px: Array = idx["origin_px"]
+	var mpp := float(idx["m_per_px"])
+	# the scene's frame: the settlement whose data_dir names it (Guari by default)
+	var site_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_dir + "ground.json"))
+	if site_doc is Dictionary:
+		meta = (site_doc as Dictionary).duplicate(true)
+		var px: Array = meta.get("px", origin_px)
+		off = Vector2((float(px[0]) - float(origin_px[0])) * mpp, (float(px[1]) - float(origin_px[1])) * mpp)
+		site_px = Vector2(float(px[0]), float(px[1]))
+	else:
+		meta = {}
+	meta["streams_lines"] = []         # the region's streams are drawn round the eye, not all at once
+	meta["lakes"] = []
+	meta["mesh"] = {"diagonal": "adaptive"}
+	var T: Dictionary = idx["tile"]
+	t_size = float(T["size"])
+	t_cell = float(T["cell"])
+	t_n = int(T["n"])
+	tc_cell = float(T["clim_cell"])
+	tc_n = int(T["clim_n"])
+	t_per = int(round(t_size / t_cell))
+	tc_per = int(round(t_size / tc_cell))
+	var hr: Array = idx["h_range"]
+	h_lo = float(hr[0])
+	h_k = (float(hr[1]) - h_lo) / 65535.0
+	var W: Dictionary = idx["wide"]
+	var bx: Array = W["box"]
+	w_x0 = float(bx[0])
+	w_z0 = float(bx[1])
+	w_nx = int((W["h"]["n"] as Array)[0])
+	w_nz = int((W["h"]["n"] as Array)[1])
+	w_cell = float(W["h"]["cell"])
+	wc_nx = int((W["c"]["n"] as Array)[0])
+	wc_nz = int((W["c"]["n"] as Array)[1])
+	wc_cell = float(W["c"]["cell"])
+	wide_h = FileAccess.get_file_as_bytes(IDX_DIR + "wide_h.u16")
+	wide_c = FileAccess.get_file_as_bytes(IDX_DIR + "wide_clim.bin")
+	if wide_h.size() != w_nx * w_nz * 2:
+		push_error("eh_region_ground: wide_h.u16 is %d bytes, wants %d" % [wide_h.size(), w_nx * w_nz * 2])
+		return false
+	litho_palette = idx.get("litho_palette", meta.get("litho_palette", [])) as Array
+	var ly: Dictionary = idx.get("layers", {})
+	layers_dir = str(ly.get("dir", "res://data/ground_layers/ehighlands/"))
+	if ly.get("slots") is Dictionary:
+		layer_slots = (ly["slots"] as Dictionary).duplicate()
+	# the settlements' own bakes
+	for s_v: Variant in (idx.get("sites", []) as Array):
+		var s: Dictionary = s_v
+		sites.append({"site": str(s["site"]), "dir": str(s["dir"]), "x": float(s["x"]) - off.x, "z": float(s["z"]) - off.y,
+			"half": float(s["mid_half"]), "blend": float(s.get("blend_m", 1600.0)), "g": null, "state": 0})
+	# the lagunas and the streams, in the scene's frame
+	for L_v: Variant in (idx.get("lakes", []) as Array):
+		var L: Dictionary = (L_v as Dictionary).duplicate()
+		var b: Array = L["box"]
+		L["box"] = [float(b[0]) - off.x, float(b[1]) - off.y, float(b[2]) - off.x, float(b[3]) - off.y]
+		L["x"] = float(L["x"]) - off.x
+		L["z"] = float(L["z"]) - off.y
+		var li := region_lakes.size()
+		region_lakes.append(L)
+		var b2: Array = L["box"]
+		for cj in range(int(floor(float(b2[1]) / 2000.0)), int(floor(float(b2[3]) / 2000.0)) + 1):
+			for ci in range(int(floor(float(b2[0]) / 2000.0)), int(floor(float(b2[2]) / 2000.0)) + 1):
+				var hk := ci * 100003 + cj
+				if not _lake_hash.has(hk):
+					_lake_hash[hk] = []
+				(_lake_hash[hk] as Array).append(li)
+	for S_v: Variant in (idx.get("streams_lines", []) as Array):
+		var S: Dictionary = S_v
+		var pts: Array = []
+		var x0 := INF
+		var z0 := INF
+		var x1 := -INF
+		var z1 := -INF
+		for p_v: Variant in (S["pts"] as Array):
+			var p: Array = p_v
+			var x := float(p[0]) - off.x
+			var z := float(p[1]) - off.y
+			pts.append([x, z])
+			x0 = minf(x0, x); z0 = minf(z0, z); x1 = maxf(x1, x); z1 = maxf(z1, z)
+		region_streams.append({"id": str(S["id"]), "w": float(S.get("w", 2.0)), "km2": float(S.get("km2", 4.0)), "pts": pts, "box": [x0, z0, x1, z1]})
+	# the lagunas the fauna and the host read (within 40 km of the scene's origin)
+	lakes = []
+	for L2_v: Variant in region_lakes:
+		var L2: Dictionary = L2_v
+		if Vector2(float(L2["x"]), float(L2["z"])).length() < 40000.0:
+			lakes.append(L2)
+	stats["region_tiles"] = (T["list"] as Array).size()
+	stats["region_lakes"] = region_lakes.size()
+	stats["region_streams"] = region_streams.size()
+	return true
+
+
+func _tile(i: int, j: int, lt: Variant = null) -> Dictionary:
+	var k := (i + 4096) * 8192 + (j + 4096)
+	if lt != null:
+		var lv: Variant = (lt as Dictionary).get(k)
+		if lv != null:
+			return lv
+	_tmutex.lock()
+	var t: Variant = _tiles.get(k)
+	if t == null:
+		var base := IDX_DIR + "tiles/t_%d_%d_" % [i, j]
+		if FileAccess.file_exists(base + "h.z"):
+			var h := FileAccess.get_file_as_bytes(base + "h.z").decompress(t_n * t_n * 2, FileAccess.COMPRESSION_DEFLATE)
+			var c := FileAccess.get_file_as_bytes(base + "c.z").decompress(tc_n * tc_n * 10, FileAccess.COMPRESSION_DEFLATE)
+			var w := FileAccess.get_file_as_bytes(base + "w.z").decompress(tc_n * tc_n, FileAccess.COMPRESSION_DEFLATE)
+			t = {"h": h, "c": c, "w": w} if h.size() == t_n * t_n * 2 else {}
+		else:
+			t = {}
+		_tiles[k] = t
+		stats["tiles_loaded"] = _tiles.size()
+	_tmutex.unlock()
+	if lt != null:
+		(lt as Dictionary)[k] = t
+	return t
+
+
+## a 16 m sample by its global index (region frame), across tiles; NAN where no tile is baked
+func _hs(gi: int, gj: int, lt: Variant = null) -> float:
+	var ti := floori(float(gi) / t_per)
+	var tj := floori(float(gj) / t_per)
+	var li := gi - ti * t_per
+	var lj := gj - tj * t_per
+	var t := _tile(ti, tj, lt)
+	if t.is_empty():
+		return NAN
+	var hb: PackedByteArray = t["h"]
+	return h_lo + hb.decode_u16((lj * t_n + li) * 2) * h_k
+
+
+## the 128 m layer, bilinear (region frame)
+func _wide(rx: float, rz: float) -> float:
+	var fx := clampf((rx - w_x0) / w_cell, 0.0, w_nx - 1.001)
+	var fz := clampf((rz - w_z0) / w_cell, 0.0, w_nz - 1.001)
+	var i := int(fx)
+	var j := int(fz)
+	var tx := fx - i
+	var tz := fz - j
+	var o := (j * w_nx + i) * 2
+	var a := float(wide_h.decode_u16(o))
+	var b := float(wide_h.decode_u16(o + 2))
+	var c := float(wide_h.decode_u16(o + w_nx * 2))
+	var d := float(wide_h.decode_u16(o + w_nx * 2 + 2))
+	return h_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * h_k
+
+
+## the 16 m tiles, bilinear (region frame); NAN where no tile is baked
+func _tile_bilinear(rx: float, rz: float, lt: Variant = null) -> float:
+	var fx := rx / t_cell
+	var fz := rz / t_cell
+	var gi := floori(fx)
+	var gj := floori(fz)
+	var ti := floori(float(gi) / t_per)
+	var tj := floori(float(gj) / t_per)
+	var li := gi - ti * t_per
+	var lj := gj - tj * t_per
+	var t := _tile(ti, tj, lt)
+	if t.is_empty():
+		return NAN
+	var hb: PackedByteArray = t["h"]
+	var tx := fx - gi
+	var tz := fz - gj
+	var o := (lj * t_n + li) * 2
+	var a := float(hb.decode_u16(o))
+	var b := float(hb.decode_u16(o + 2))
+	var c := float(hb.decode_u16(o + t_n * 2))
+	var d := float(hb.decode_u16(o + t_n * 2 + 2))
+	return h_lo + ((a + (b - a) * tx) * (1.0 - tz) + (c + (d - c) * tx) * tz) * h_k
+
+
+## the 16 m tiles, Catmull-Rom (region frame); NAN where no tile is baked
+func _tile_bicubic(rx: float, rz: float, lt: Variant = null) -> float:
+	var fx := rx / t_cell
+	var fz := rz / t_cell
+	var gi := floori(fx)
+	var gj := floori(fz)
+	var tx := fx - gi
+	var tz := fz - gj
+	var wx0 := ((-tx + 2.0) * tx - 1.0) * tx * 0.5
+	var wx1 := (((3.0 * tx - 5.0) * tx) * tx + 2.0) * 0.5
+	var wx2 := ((-3.0 * tx + 4.0) * tx + 1.0) * tx * 0.5
+	var wx3 := (tx - 1.0) * tx * tx * 0.5
+	var wz0 := ((-tz + 2.0) * tz - 1.0) * tz * 0.5
+	var wz1 := (((3.0 * tz - 5.0) * tz) * tz + 2.0) * 0.5
+	var wz2 := ((-3.0 * tz + 4.0) * tz + 1.0) * tz * 0.5
+	var wz3 := (tz - 1.0) * tz * tz * 0.5
+	var ti := floori(float(gi) / t_per)
+	var tj := floori(float(gj) / t_per)
+	var li := gi - ti * t_per
+	var lj := gj - tj * t_per
+	var acc := 0.0
+	if li >= 1 and li <= t_per - 2 and lj >= 1 and lj <= t_per - 2:
+		var t := _tile(ti, tj, lt)
+		if t.is_empty():
+			return NAN
+		var hb: PackedByteArray = t["h"]
+		var wz := [wz0, wz1, wz2, wz3]
+		for r in range(4):
+			var o := ((lj - 1 + r) * t_n + li - 1) * 2
+			var row := wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6)
+			acc += float(wz[r]) * row
+		return h_lo + acc * h_k
+	var wzs := [wz0, wz1, wz2, wz3]
+	var wxs := [wx0, wx1, wx2, wx3]
+	for r in range(4):
+		var row2 := 0.0
+		for q in range(4):
+			var v := _hs(gi - 1 + q, gj - 1 + r, lt)
+			if is_nan(v):
+				return NAN
+			row2 += float(wxs[q]) * v
+		acc += float(wzs[r]) * row2
+	return acc
+
+
+## bake_ground.py's value noise (settlements/esper/tools/bake_ground.py vnoise: the same lattice hash, so the same field)
+static func vnoise(x: float, z: float, seed: int) -> float:
+	var ix := floori(x)
+	var iz := floori(z)
+	var fx := x - ix
+	var fz := z - iz
+	var sx := fx * fx * (3.0 - 2.0 * fx)
+	var sz := fz * fz * (3.0 - 2.0 * fz)
+	var a := _vh(ix, iz, seed)
+	var b := _vh(ix + 1, iz, seed)
+	var c := _vh(ix, iz + 1, seed)
+	var d := _vh(ix + 1, iz + 1, seed)
+	return (a + (b - a) * sx) * (1.0 - sz) + (c + (d - c) * sx) * sz
+
+
+static func _vh(a: int, b: int, seed: int) -> float:
+	var v: int = (a * 374761393 + b * 668265263 + seed * 2147483647) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	return float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+
+
+## the rubble the 16 m grid cannot hold: bake_ground.py rubble()'s finest octave (1.2 m over 50 m, its lattice turned 71 degrees)
+static func detail(rx: float, rz: float) -> float:
+	const C71 := 0.32556815445715676
+	const S71 := 0.9455185755993167
+	var x2 := rx * C71 - rz * S71
+	var z2 := rx * S71 + rz * C71
+	return 1.2 * (vnoise(x2 / 50.0, z2 / 50.0, SEED + 2) - 0.5)
+
+
+## the region's own ground at a level (region frame), before the settlements' bakes
+func _region_h(rx: float, rz: float, lv: int, lt: Variant = null) -> float:
+	var cell: float = LEVEL_CELLS[lv]
+	if cell <= 8.0:
+		var h := _tile_bicubic(rx, rz, lt)
+		if not is_nan(h):
+			return h + detail(rx, rz)
+	elif cell <= 64.0:
+		var h2 := _tile_bilinear(rx, rz, lt)
+		if not is_nan(h2):
+			return h2
+	return _wide(rx, rz)
+
+
+## the settlements' bakes over the region's ground (scene frame): their weight and their height, where one is near
+func _site_mix(x: float, z: float, h: float, lv: int) -> float:
+	if LEVEL_CELLS[lv] > 64.0:
+		return h
+	for s_v: Variant in sites:
+		var s: Dictionary = s_v
+		if int(s["state"]) != 2:
+			continue
+		var dx: float = x - float(s["x"])
+		var dz: float = z - float(s["z"])
+		var half: float = s["half"]
+		var cheb := maxf(absf(dx), absf(dz))
+		if cheb >= half:
+			continue
+		var w := 1.0 - smoothstep(half - float(s["blend"]), half - 64.0, cheb)
+		if w <= 0.0:
+			continue
+		var g: RefCounted = s["g"]
+		var hs: float = g.call("height_at", dx, dz)
+		return h + (hs - h) * w
+	return h
+
+
+## the ground at a level (scene frame): what a chunk of that level draws
+func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = true) -> float:
+	var h := _region_h(x + off.x, z + off.y, lv, lt)
+	return _site_mix(x, z, h, lv) if use_sites else h
+
+
+## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []
+func _site_at(x: float, z: float) -> Array:
+	for s_v: Variant in sites:
+		var s: Dictionary = s_v
+		if int(s["state"]) != 2:
+			continue
+		var dx: float = x - float(s["x"])
+		var dz: float = z - float(s["z"])
+		var half: float = s["half"]
+		if maxf(absf(dx), absf(dz)) < half - float(s["blend"]) * 0.5:
+			return [s, dx, dz]
+	return []
+
+
+# ------------------------------------------------------------------------------------------------- the sampler's calls
+func height_at(x: float, z: float) -> float:
+	return level_h(x, z, 0)
+
+
+func far_at(x: float, z: float) -> float:
+	return _wide(x + off.x, z + off.y)
+
+
+func wet_at(x: float, z: float, lt: Variant = null, use_sites: bool = true) -> float:
+	if use_sites:
+		var sa := _site_at(x, z)
+		if not sa.is_empty():
+			return float((sa[0]["g"] as RefCounted).call("wet_at", sa[1], sa[2]))
+	var rx := x + off.x
+	var rz := z + off.y
+	var gi := int(round(rx / tc_cell))
+	var gj := int(round(rz / tc_cell))
+	var ti := floori(float(gi) / tc_per)
+	var tj := floori(float(gj) / tc_per)
+	var t := _tile(ti, tj, lt)
+	if t.is_empty():
+		return 0.0
+	var wb: PackedByteArray = t["w"]
+	return wb[(gj - tj * tc_per) * tc_n + (gi - ti * tc_per)] / 255.0
+
+
+func crust_at(_x: float, _z: float) -> float:
+	return 0.0
+
+
+## the climate bytes at a point (region frame): [bytes, offset] of the finest grid that has them
+func _clim_bytes(rx: float, rz: float, lt: Variant = null) -> Array:
+	var gi := int(round(rx / tc_cell))
+	var gj := int(round(rz / tc_cell))
+	var ti := floori(float(gi) / tc_per)
+	var tj := floori(float(gj) / tc_per)
+	var t := _tile(ti, tj, lt)
+	if not t.is_empty():
+		return [t["c"], ((gj - tj * tc_per) * tc_n + (gi - ti * tc_per)) * 10]
+	var i := clampi(int(round((rx - w_x0) / wc_cell)), 0, wc_nx - 1)
+	var j := clampi(int(round((rz - w_z0) / wc_cell)), 0, wc_nz - 1)
+	return [wide_c, (j * wc_nx + i) * 10]
+
+
+func clim_at(x: float, z: float) -> Vector3:
+	var sa := _site_at(x, z)
+	if not sa.is_empty():
+		return (sa[0]["g"] as RefCounted).call("clim_at", sa[1], sa[2])
+	var cb := _clim_bytes(x + off.x, z + off.y)
+	var a: PackedByteArray = cb[0]
+	var k: int = cb[1]
+	return Vector3(a[k] * 16.0, a[k + 1] / 4.0 - 40.0, a[k + 2] / 255.0)
+
+
+func bed_at(x: float, z: float) -> Vector2:
+	var sa := _site_at(x, z)
+	if not sa.is_empty():
+		return (sa[0]["g"] as RefCounted).call("bed_at", sa[1], sa[2])
+	var cb := _clim_bytes(x + off.x, z + off.y)
+	var a: PackedByteArray = cb[0]
+	var k: int = cb[1]
+	return Vector2(a.decode_s16(k + 3) / 16000.0, a.decode_s16(k + 5) / 16000.0)
+
+
+func rock_colour_at(x: float, z: float, cl: Vector3) -> Color:
+	if cl.x < 0.0:
+		return Color(0, 0, 0, 0)
+	var sa := _site_at(x, z)
+	if not sa.is_empty():
+		return (sa[0]["g"] as RefCounted).call("rock_colour_at", sa[1], sa[2], cl)
+	var cb := _clim_bytes(x + off.x, z + off.y)
+	var a: PackedByteArray = cb[0]
+	var k: int = cb[1]
+	return Color(a[k + 7] / 255.0, a[k + 8] / 255.0, a[k + 9] / 255.0, 1.0)
+
+
+func lake_at(x: float, z: float) -> Dictionary:
+	var sa := _site_at(x, z)
+	if not sa.is_empty():
+		var L0: Dictionary = (sa[0]["g"] as RefCounted).call("lake_at", sa[1], sa[2])
+		if not L0.is_empty():
+			var Ls := L0.duplicate()
+			Ls["level"] = float(L0["level"])
+			return Ls
+		return {}
+	var hk := int(floor(x / 2000.0)) * 100003 + int(floor(z / 2000.0))
+	var lst: Variant = _lake_hash.get(hk)
+	if lst == null:
+		return {}
+	for li_v: Variant in (lst as Array):
+		var L: Dictionary = region_lakes[int(li_v)]
+		var b: Array = L["box"]
+		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]) and height_at(x, z) < float(L["level"]):
+			return L
+	return {}
+
+
+# ------------------------------------------------------------------------------------------------------------- the build
+func build(terrain_root: Node3D, water_root: Node3D) -> void:
+	mat_ground = _layers_material()
+	root = Node3D.new()
+	root.name = "RegionGround"
+	terrain_root.add_child(root)
+	water_node = water_root
+	_col_body = StaticBody3D.new()
+	_col_body.name = "GroundCollision"
+	terrain_root.add_child(_col_body)
+
+
+## the settlements' own bakes near the eye, read on the main thread (each a few MB; once)
+func _update_sites(cam_x: float, cam_z: float) -> void:
+	for s_v: Variant in sites:
+		var s: Dictionary = s_v
+		if int(s["state"]) != 0:
+			continue
+		if Vector2(cam_x - float(s["x"]), cam_z - float(s["z"])).length() > SITE_LOAD_R:
+			continue
+		var g: RefCounted = EsperGroundScript.new()
+		g.set("data_dir", str(s["dir"]))
+		if bool(g.call("load_data")):
+			s["g"] = g
+			s["state"] = 2
+			# its chunks drawn before it was read are stale: the ones over its blend zone are rebuilt
+			_invalidate_box(float(s["x"]) - float(s["half"]), float(s["z"]) - float(s["half"]), float(s["x"]) + float(s["half"]), float(s["z"]) + float(s["half"]))
+			# its own lagunas and streams, in the scene's frame (drawn round the eye with the region's)
+			var gm: Dictionary = g.get("meta")
+			var sx: float = s["x"]
+			var sz: float = s["z"]
+			for L_v: Variant in (gm.get("lakes", []) as Array):
+				var L: Dictionary = (L_v as Dictionary).duplicate()
+				var b: Array = L["box"]
+				L["box"] = [float(b[0]) + sx, float(b[1]) + sz, float(b[2]) + sx, float(b[3]) + sz]
+				L["x"] = float(L["x"]) + sx
+				L["z"] = float(L["z"]) + sz
+				L["own"] = true
+				L["id"] = "%s.%s" % [s["site"], str(L.get("id", "laguna"))]
+				region_lakes.append(L)
+			for S_v: Variant in (gm.get("streams_lines", []) as Array):
+				var S: Dictionary = S_v
+				var pts: Array = []
+				var bx := [INF, INF, -INF, -INF]
+				for p_v: Variant in (S["pts"] as Array):
+					var p: Array = p_v
+					var px := float(p[0]) + sx
+					var pz := float(p[1]) + sz
+					pts.append([px, pz])
+					bx = [minf(bx[0], px), minf(bx[1], pz), maxf(bx[2], px), maxf(bx[3], pz)]
+				region_streams.append({"id": "%s.%s" % [s["site"], str(S.get("id", "stream"))], "w": float(S.get("w", 2.0)),
+					"pts": pts, "box": bx, "own": true})
+			_last_water = Vector2(INF, INF)
+		else:
+			s["state"] = 3
+		stats["sites_loaded"] = int(stats.get("sites_loaded", 0)) + (1 if int(s["state"]) == 2 else 0)
+
+
+func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
+	for k_v: Variant in chunks.keys():
+		var c: Dictionary = chunks[k_v]
+		var lv: int = c["lv"]
+		if LEVEL_CELLS[lv] > 64.0 or int(c["state"]) != 1:
+			continue
+		var cm := chunk_m(lv)
+		var cx0: float = float(c["i"]) * cm
+		var cz0: float = float(c["j"]) * cm
+		if cx0 > x1 or cx0 + cm < x0 or cz0 > z1 or cz0 + cm < z0:
+			continue
+		c["stale"] = true
+
+
+## the rings round the eye: which chunks are wanted, the builds queued nearest first, the drawn ones shown or hidden; the walker's
+## collision round `walk_at` (the camera's ground when none is given)
+func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
+	_drain_results()
+	_poll_collision()
+	if root == null:
+		return
+	_update_sites(cam.x, cam.z)
+	if Vector2(cam.x - _last_cam.x, cam.z - _last_cam.z).length() > 24.0 or _queue.is_empty() and _tasks == 0 and not ready_once:
+		_last_cam = cam
+		_plan(cam)
+	_kick()
+	_update_collision(cam if walk_at.x == INF else walk_at)
+	_update_water(cam)
+	_evict_tiles(cam)
+
+
+## the tiles far from the eye let go (a tile is 4.6 MB; the rings that read them reach 16 km): a worker still holding one
+## keeps it alive until its chunk is done
+func _evict_tiles(cam: Vector3) -> void:
+	if Engine.get_process_frames() % 120 != 0:
+		return
+	var rx := cam.x + off.x
+	var rz := cam.z + off.y
+	_tmutex.lock()
+	for k_v: Variant in _tiles.keys():
+		var k: int = k_v
+		var ti := int(k / 8192) - 4096
+		var tj := (k % 8192) - 4096
+		var cx := (ti + 0.5) * t_size
+		var cz := (tj + 0.5) * t_size
+		if maxf(absf(cx - rx), absf(cz - rz)) > 44000.0:
+			_tiles.erase(k)
+	stats["tiles_loaded"] = _tiles.size()
+	_tmutex.unlock()
+
+
+func _plan(cam: Vector3) -> void:
+	var cp := Vector2(cam.x, cam.z)
+	_rings.clear()
+	for lv in range(LEVEL_CELLS.size()):
+		var pm := chunk_m(lv) * 2.0      # the parent's chunk
+		var ctr := Vector2(round(cp.x / pm) * pm, round(cp.y / pm) * pm)
+		_rings.append([ctr, 2.0 * pm])
+	_want.clear()
+	var add: Array = []
+	for lv in range(LEVEL_CELLS.size()):
+		var cm := chunk_m(lv)
+		var ctr: Vector2 = _rings[lv][0]
+		var E: float = _rings[lv][1]
+		var i0 := int(round((ctr.x - E) / cm))
+		var i1 := int(round((ctr.x + E) / cm))
+		var j0 := int(round((ctr.y - E) / cm))
+		var j1 := int(round((ctr.y + E) / cm))
+		var hole := Rect2()
+		if lv > 0:
+			var fc: Vector2 = _rings[lv - 1][0]
+			var fE: float = _rings[lv - 1][1]
+			hole = Rect2(fc.x - fE, fc.y - fE, 2.0 * fE, 2.0 * fE)
+		for j in range(j0, j1):
+			for i in range(i0, i1):
+				if lv > 0:
+					var cx := i * cm + cm * 0.5
+					var cz := j * cm + cm * 0.5
+					if hole.has_point(Vector2(cx, cz)):
+						continue
+				var k := _key(lv, i, j)
+				_want[k] = true
+				var c: Variant = chunks.get(k)
+				if c == null or bool((c as Dictionary).get("stale", false)) and int((c as Dictionary)["state"]) == 1:
+					if c == null:
+						chunks[k] = {"node": null, "lv": lv, "i": i, "j": j, "state": 0}
+					else:
+						(c as Dictionary)["stale"] = false
+						(c as Dictionary)["state"] = 0
+					var d := Vector2(i * cm + cm * 0.5 - cp.x, j * cm + cm * 0.5 - cp.y).length() / cm
+					add.append([float(lv) * 0.25 + d * 0.2 + float(lv), k])
+	add.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for a_v: Variant in add:
+		_queue.append((a_v as Array)[1])
+	_visibility()
+
+
+## a drawn chunk is shown while wanted; one not wanted any more stays until what replaces it is drawn, then goes
+func _visibility() -> void:
+	var drop: Array = []
+	for k_v: Variant in chunks.keys():
+		var k: int = k_v
+		var c: Dictionary = chunks[k]
+		var node: MeshInstance3D = c["node"]
+		var lv: int = c["lv"]
+		if _want.has(k):
+			if node != null:
+				node.visible = true
+			continue
+		# not wanted: either under the finer ring (shown until its four children are drawn) or out past its ring
+		var covered := false
+		var i: int = c["i"]
+		var j: int = c["j"]
+		if lv > 0:
+			var all_built := true
+			var any_wanted := false
+			for dj in range(2):
+				for di in range(2):
+					var ck := _key(lv - 1, i * 2 + di, j * 2 + dj)
+					if _want.has(ck):
+						any_wanted = true
+						var cc: Variant = chunks.get(ck)
+						if cc == null or int((cc as Dictionary)["state"]) != 1 or (cc as Dictionary)["node"] == null:
+							all_built = false
+			if any_wanted:
+				covered = all_built
+				if node != null:
+					node.visible = not all_built
+				if all_built:
+					drop.append(k)
+				continue
+		# out past its ring: kept while its parent is not yet drawn
+		if lv + 1 < LEVEL_CELLS.size():
+			var pk := _key(lv + 1, floori(float(i) / 2.0), floori(float(j) / 2.0))
+			var pc: Variant = chunks.get(pk)
+			if _want.has(pk) and (pc == null or int((pc as Dictionary)["state"]) != 1 or (pc as Dictionary)["node"] == null):
+				if node != null:
+					node.visible = true
+				continue
+		drop.append(k)
+	for k2_v: Variant in drop:
+		var c2: Dictionary = chunks[k2_v]
+		if int(c2["state"]) == 0:
+			continue                      # a build in flight: it lands, then goes next pass
+		var n2: MeshInstance3D = c2["node"]
+		if n2 != null:
+			n2.queue_free()
+		chunks.erase(k2_v)
+
+
+func _kick() -> void:
+	while _tasks < MAX_TASKS and not _queue.is_empty():
+		var k: int = _queue.pop_front()
+		var c: Variant = chunks.get(k)
+		if c == null or not _want.has(k):
+			if c != null and int((c as Dictionary)["state"]) == 0 and (c as Dictionary)["node"] == null:
+				chunks.erase(k)
+			continue
+		_tasks += 1
+		var lv: int = (c as Dictionary)["lv"]
+		var i: int = (c as Dictionary)["i"]
+		var j: int = (c as Dictionary)["j"]
+		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j), true, "eh ground chunk")
+
+
+func _build_chunk_task(k: int, lv: int, i: int, j: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	var arr: Array = _chunk_arrays(lv, i, j)
+	_rmutex.lock()
+	_results.append([k, arr])
+	stats["chunk_us"] = int(stats.get("chunk_us", 0)) + (Time.get_ticks_usec() - t0)
+	_rmutex.unlock()
+
+
+func _drain_results() -> void:
+	_rmutex.lock()
+	var take: Array = []
+	var n := mini(_results.size(), UPLOADS_PER_FRAME)
+	for q in range(n):
+		take.append(_results[q])
+	_results = _results.slice(n)
+	_rmutex.unlock()
+	if take.is_empty():
+		return
+	for r_v: Variant in take:
+		var r: Array = r_v
+		_tasks -= 1
+		var k: int = r[0]
+		var c: Variant = chunks.get(k)
+		if c == null:
+			continue
+		var arr: Array = r[1]
+		var lv: int = (c as Dictionary)["lv"]
+		var old: MeshInstance3D = (c as Dictionary)["node"]
+		if old != null:
+			old.queue_free()
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, _custom_flags(true))
+		var mi := MeshInstance3D.new()
+		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
+		mi.mesh = m
+		mi.material_override = mat_ground
+		var cm := chunk_m(lv)
+		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, -0.015 * LEVEL_CELLS[lv] if lv > 0 else 0.0, float((c as Dictionary)["j"]) * cm)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lv <= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+		(c as Dictionary)["node"] = mi
+		(c as Dictionary)["state"] = 1
+		stats["ground_tris"] = int(stats.get("ground_tris", 0)) + int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+	stats["ground_chunks"] = chunks.size()
+	_visibility()
+	if not ready_once and _queue.is_empty() and _tasks == 0:
+		ready_once = true
+
+
+## a chunk's heights (with their one-cell border) the fast way, where no settlement reaches it and the tiles cover it: the 16 m
+## samples it needs read once into a local grid, then (levels 0 and 1) a separable Catmull-Rom and the rubble's noise inline,
+## or (levels 2 to 4) the samples themselves. Empty where a tile is missing (the slow way falls back to the wide layer)
+func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat32Array:
+	var cell: float = LEVEL_CELLS[lv]
+	var nb := CN + 3
+	var out := PackedFloat32Array()
+	var rx0 := x0 + off.x - cell
+	var rz0 := z0 + off.y - cell
+	if cell >= 16.0:
+		var step := int(round(cell / t_cell))
+		var gi0 := int(round(rx0 / t_cell))
+		var gj0 := int(round(rz0 / t_cell))
+		if absf(gi0 * t_cell - rx0) > 0.01 or absf(gj0 * t_cell - rz0) > 0.01:
+			return out
+		out.resize(nb * nb)
+		for jj in range(nb):
+			var gj := gj0 + jj * step
+			var tj := floori(float(gj) / t_per)
+			var lj := gj - tj * t_per
+			var ti_last := -999999
+			var hb := PackedByteArray()
+			for ii in range(nb):
+				var gi := gi0 + ii * step
+				var ti := floori(float(gi) / t_per)
+				if ti != ti_last:
+					var t := _tile(ti, tj, lt)
+					if t.is_empty():
+						return PackedFloat32Array()
+					hb = t["h"]
+					ti_last = ti
+				out[jj * nb + ii] = h_lo + hb.decode_u16((lj * t_n + gi - ti * t_per) * 2) * h_k
+		return out
+	# levels 0 and 1: the local 16 m grid under the chunk (+2 samples round for the cubic)
+	var fx0 := rx0 / t_cell
+	var fz0 := rz0 / t_cell
+	var span := (nb - 1) * cell / t_cell
+	var gi_a := floori(fx0) - 1
+	var gj_a := floori(fz0) - 1
+	var gi_b := floori(fx0 + span) + 2
+	var gj_b := floori(fz0 + span) + 2
+	var gw := gi_b - gi_a + 1
+	var gh := gj_b - gj_a + 1
+	var G := PackedFloat32Array()
+	G.resize(gw * gh)
+	for gj in range(gj_a, gj_b + 1):
+		var tj := floori(float(gj) / t_per)
+		var lj := gj - tj * t_per
+		var ti_last := -999999
+		var hb := PackedByteArray()
+		var ro := (gj - gj_a) * gw
+		for gi in range(gi_a, gi_b + 1):
+			var ti := floori(float(gi) / t_per)
+			if ti != ti_last:
+				var t := _tile(ti, tj, lt)
+				if t.is_empty():
+					return PackedFloat32Array()
+				hb = t["h"]
+				ti_last = ti
+			G[ro + gi - gi_a] = hb.decode_u16((lj * t_n + gi - ti * t_per) * 2)
+	# the cubic's weights a column and a row
+	var ci_i := PackedInt32Array()
+	var cw := PackedFloat32Array()
+	ci_i.resize(nb)
+	cw.resize(nb * 4)
+	for ii in range(nb):
+		var fx := fx0 + ii * cell / t_cell
+		var gi := floori(fx)
+		var tx := fx - gi
+		ci_i[ii] = gi - 1 - gi_a
+		cw[ii * 4] = ((-tx + 2.0) * tx - 1.0) * tx * 0.5
+		cw[ii * 4 + 1] = (((3.0 * tx - 5.0) * tx) * tx + 2.0) * 0.5
+		cw[ii * 4 + 2] = ((-3.0 * tx + 4.0) * tx + 1.0) * tx * 0.5
+		cw[ii * 4 + 3] = (tx - 1.0) * tx * tx * 0.5
+	# the horizontal pass over every grid row, then the vertical pass a vertex
+	var R := PackedFloat32Array()
+	R.resize(gh * nb)
+	for r in range(gh):
+		var gro := r * gw
+		var rro := r * nb
+		for ii in range(nb):
+			var b := gro + ci_i[ii]
+			var w4 := ii * 4
+			R[rro + ii] = cw[w4] * G[b] + cw[w4 + 1] * G[b + 1] + cw[w4 + 2] * G[b + 2] + cw[w4 + 3] * G[b + 3]
+	out.resize(nb * nb)
+	const C71 := 0.32556815445715676
+	const S71 := 0.9455185755993167
+	var seed := SEED + 2
+	for jj in range(nb):
+		var fz := fz0 + jj * cell / t_cell
+		var gj := floori(fz)
+		var tz := fz - gj
+		var w0 := ((-tz + 2.0) * tz - 1.0) * tz * 0.5
+		var w1 := (((3.0 * tz - 5.0) * tz) * tz + 2.0) * 0.5
+		var w2 := ((-3.0 * tz + 4.0) * tz + 1.0) * tz * 0.5
+		var w3 := (tz - 1.0) * tz * tz * 0.5
+		var r0 := (gj - 1 - gj_a) * nb
+		var rz := rz0 + jj * cell
+		for ii in range(nb):
+			var hv := h_lo + (w0 * R[r0 + ii] + w1 * R[r0 + nb + ii] + w2 * R[r0 + 2 * nb + ii] + w3 * R[r0 + 3 * nb + ii]) * h_k
+			# the rubble's finest octave (detail(), inline)
+			var rx := rx0 + ii * cell
+			var x2 := (rx * C71 - rz * S71) / 50.0
+			var z2 := (rx * S71 + rz * C71) / 50.0
+			var ix := floori(x2)
+			var iz := floori(z2)
+			var ffx := x2 - ix
+			var ffz := z2 - iz
+			var sx := ffx * ffx * (3.0 - 2.0 * ffx)
+			var sz := ffz * ffz * (3.0 - 2.0 * ffz)
+			var na := _vh(ix, iz, seed)
+			var nb_ := _vh(ix + 1, iz, seed)
+			var nc := _vh(ix, iz + 1, seed)
+			var nd := _vh(ix + 1, iz + 1, seed)
+			out[jj * nb + ii] = hv + 1.2 * ((na + (nb_ - na) * sx) * (1.0 - sz) + (nc + (nd - nc) * sx) * sz - 0.5)
+	return out
+
+
+## one chunk's arrays (on a worker): heights with a border for the normals, the settlements' vertex channels, the skirt
+func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
+	var cell: float = LEVEL_CELLS[lv]
+	var cm := cell * CN
+	var x0 := ci * cm
+	var z0 := cj * cm
+	var nx := CN + 1
+	var nb := nx + 2
+	var lt := {}                       # this chunk's own tile lookups (no lock after the first of each)
+	# a settlement's bake only matters where its box reaches the chunk (most chunks: none); the ones that do, copied into locals
+	# once (sp: x, z, half, blend a site; sg: its ground), so the vertex loops touch no shared container
+	var sites_on := false
+	var sp := PackedFloat64Array()
+	var sg: Array[RefCounted] = []
+	if cell <= 64.0:
+		for s_v: Variant in sites:
+			var s: Dictionary = s_v
+			if int(s["state"]) != 2:
+				continue
+			var hf: float = s["half"]
+			if float(s["x"]) + hf > x0 - cell and float(s["x"]) - hf < x0 + cm + cell and float(s["z"]) + hf > z0 - cell and float(s["z"]) - hf < z0 + cm + cell:
+				sites_on = true
+				sp.append_array([float(s["x"]), float(s["z"]), hf, float(s["blend"])])
+				sg.append(s["g"])
+	var n_s := mini(sg.size(), 3)
+	var g0: SiteView = SiteView.new(sg[0]) if n_s > 0 else null
+	var g1: SiteView = SiteView.new(sg[1]) if n_s > 1 else null
+	var g2: SiteView = SiteView.new(sg[2]) if n_s > 2 else null
+	var H := PackedFloat32Array()
+	# a chunk wholly inside one settlement's core (its bake's full weight) and reached by no other settlement's box: the site's
+	# own heights, the region's never read (where two boxes overlap, the blended path below, which takes them in order)
+	var core_q := -1
+	for q in range(n_s if n_s == 1 else 0):
+		var cq := sp[q * 4 + 2] - sp[q * 4 + 3] * 0.5 - cell * 2.0
+		if absf(x0 - cell - sp[q * 4]) < cq and absf(x0 + cm + cell - sp[q * 4]) < cq and absf(z0 - cell - sp[q * 4 + 1]) < cq and absf(z0 + cm + cell - sp[q * 4 + 1]) < cq:
+			core_q = q
+			break
+	if core_q >= 0:
+		var gc: SiteView = g0 if core_q == 0 else (g1 if core_q == 1 else g2)
+		var csx := sp[core_q * 4]
+		var csz := sp[core_q * 4 + 1]
+		var chalf := sp[core_q * 4 + 2]
+		var cbl := sp[core_q * 4 + 3]
+		H.resize(nb * nb)
+		var ok_core := true
+		for jj in range(-1, nx + 1):
+			var zc := z0 + jj * cell
+			var roc := (jj + 1) * nb + 1
+			for ii in range(-1, nx + 1):
+				var xc := x0 + ii * cell
+				var hc := gc.h(xc - csx, zc - csz)
+				if is_nan(hc) or maxf(absf(xc - csx), absf(zc - csz)) >= chalf - cbl:
+					ok_core = false
+					break
+				H[roc + ii] = hc
+			if not ok_core:
+				break
+		if not ok_core:
+			H = PackedFloat32Array()
+	if H.is_empty() and cell <= 64.0:
+		H = _heights_fast(lv, x0, z0, lt)
+		if not H.is_empty() and sites_on:
+			for jj in range(-1, nx + 1):
+				var zs := z0 + jj * cell
+				var ros := (jj + 1) * nb + 1
+				for ii in range(-1, nx + 1):
+					var xs := x0 + ii * cell
+					for q in range(n_s):
+						var dx := xs - sp[q * 4]
+						var dz := zs - sp[q * 4 + 1]
+						var half: float = sp[q * 4 + 2]
+						var cheb := maxf(absf(dx), absf(dz))
+						if cheb >= half:
+							continue
+						var w := 1.0 - smoothstep(half - sp[q * 4 + 3], half - 64.0, cheb)
+						if w > 0.0:
+							var gq: SiteView = g0 if q == 0 else (g1 if q == 1 else g2)
+							var hsv := gq.h(dx, dz)
+							if not is_nan(hsv):
+								H[ros + ii] = H[ros + ii] + (hsv - H[ros + ii]) * w
+						break
+	if H.is_empty():
+		H.resize(nb * nb)
+		for jj in range(-1, nx + 1):
+			var z := z0 + jj * cell
+			var ro := (jj + 1) * nb + 1
+			for ii in range(-1, nx + 1):
+				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
+	var nv := nx * nx
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var LC := PackedByteArray()
+	var BD := PackedFloat32Array()
+	V.resize(nv)
+	N.resize(nv)
+	C.resize(nv)
+	UV.resize(nv)
+	UV2.resize(nv)
+	LC.resize(nv * 4)
+	BD.resize(nv * 4)
+	var ring_k := 0.0 if cell <= 8.0 else (0.5 if cell <= 32.0 else (0.7 if cell <= 128.0 else 1.0))
+	var two := 2.0 * cell
+	var has_wet := cell <= 64.0
+	# the climate and wet bytes resolved a tile at a time into locals (copying a packed array out of the shared tile table on
+	# every vertex costs an atomic per copy, and sixteen workers doing it fight over the same counters)
+	var cbuf := PackedByteArray()
+	var wbuf := PackedByteArray()
+	var c_ti := -999999
+	var c_tj := -999999
+	var c_ok := false
+	for jj in range(nx):
+		var z := z0 + jj * cell
+		var hr := (jj + 1) * nb + 1
+		var rz := z + off.y
+		var fzc := rz / tc_cell
+		var gjc := floori(fzc)
+		var tzc := fzc - gjc
+		var tjc := floori(float(gjc) / tc_per)
+		var ljc := gjc - tjc * tc_per
+		var wj := clampi(int(round((rz - w_z0) / wc_cell)), 0, wc_nz - 1)
+		for ii in range(nx):
+			var x := x0 + ii * cell
+			var h: float = H[hr + ii]
+			var nrm := Vector3(H[hr + ii - 1] - H[hr + ii + 1], two, H[hr + ii - nb] - H[hr + ii + nb]).normalized()
+			var k := jj * nx + ii
+			V[k] = Vector3(x - x0, h, z - z0)
+			N[k] = nrm
+			var sand := clampf((nrm.y - 0.95) / 0.045, 0.0, 1.0)
+			var k4 := k * 4
+			if sites_on:
+				var sq := -1
+				var sdx := 0.0
+				var sdz := 0.0
+				for q in range(n_s):
+					var dxq := x - sp[q * 4]
+					var dzq := z - sp[q * 4 + 1]
+					if maxf(absf(dxq), absf(dzq)) < sp[q * 4 + 2] - sp[q * 4 + 3] * 0.5:
+						sq = q
+						sdx = dxq
+						sdz = dzq
+						break
+				if sq >= 0:
+					var g: SiteView = g0 if sq == 0 else (g1 if sq == 1 else g2)
+					var ck := g.clim_k(sdx, sdz)
+					if ck.x >= 0:
+						var ro: int = ck.y
+						C[k] = Color(g.wet(sdx, sdz), sand, ring_k, 1.0)
+						UV[k] = Vector2(float(g.cbyte(ck.x, ro)) * (16.0 / 4080.0), float(g.cbyte(ck.x, ro + 1)) / (4.0 * 63.75))
+						UV2[k] = Vector2(float(g.cbyte(ck.x, ro + 2)) / 255.0, 0.0)
+						LC[k4] = g.cbyte(ck.x, ro + 7)
+						LC[k4 + 1] = g.cbyte(ck.x, ro + 8)
+						LC[k4 + 2] = g.cbyte(ck.x, ro + 9)
+						LC[k4 + 3] = 255
+						BD[k4] = float(g.cs16(ck.x, ro + 3)) / 16000.0
+						BD[k4 + 1] = float(g.cs16(ck.x, ro + 5)) / 16000.0
+						BD[k4 + 3] = 1.0
+						continue
+				if false:
+					var g: Object = null
+					var cl: Vector3 = g.call("clim_at", sdx, sdz)
+					var rc: Color = g.call("rock_colour_at", sdx, sdz, cl)
+					var bd: Vector2 = g.call("bed_at", sdx, sdz)
+					C[k] = Color(float(g.call("wet_at", sdx, sdz)), sand, ring_k, 1.0)
+					UV[k] = Vector2(cl.x / 4080.0, (cl.y + 40.0) / 63.75)
+					UV2[k] = Vector2(cl.z, 0.0)
+					LC[k4] = int(clampf(rc.r, 0.0, 1.0) * 255.0)
+					LC[k4 + 1] = int(clampf(rc.g, 0.0, 1.0) * 255.0)
+					LC[k4 + 2] = int(clampf(rc.b, 0.0, 1.0) * 255.0)
+					LC[k4 + 3] = 255
+					BD[k4] = bd.x
+					BD[k4 + 1] = bd.y
+					BD[k4 + 3] = 1.0
+					continue
+			var rx := x + off.x
+			var fxc := rx / tc_cell
+			var gic := floori(fxc)
+			var txc := fxc - gic
+			var tic := floori(float(gic) / tc_per)
+			if has_wet and (tic != c_ti or tjc != c_tj):
+				c_ti = tic
+				c_tj = tjc
+				var t := _tile(tic, tjc, lt)
+				c_ok = not t.is_empty()
+				if c_ok:
+					cbuf = t["c"]
+					wbuf = t["w"]
+			var o: int
+			if c_ok:
+				# bilinear between the four 32 m cells round the vertex (a tile's cells reach its far edge, so all four are in it):
+				# a nearest cell would draw the 32 m grid as squares on the 4 m ground
+				var c00 := ljc * tc_n + (gic - tic * tc_per)
+				var c10 := c00 + 1
+				var c01 := c00 + tc_n
+				var c11 := c01 + 1
+				var w00 := (1.0 - txc) * (1.0 - tzc)
+				var w10 := txc * (1.0 - tzc)
+				var w01 := (1.0 - txc) * tzc
+				var w11 := txc * tzc
+				var o00 := c00 * 10
+				var o10 := c10 * 10
+				var o01 := c01 * 10
+				var o11 := c11 * 10
+				var wet := (wbuf[c00] * w00 + wbuf[c10] * w10 + wbuf[c01] * w01 + wbuf[c11] * w11) / 255.0
+				C[k] = Color(wet, sand, ring_k, 1.0)
+				var rain := cbuf[o00] * w00 + cbuf[o10] * w10 + cbuf[o01] * w01 + cbuf[o11] * w11
+				var temp := cbuf[o00 + 1] * w00 + cbuf[o10 + 1] * w10 + cbuf[o01 + 1] * w01 + cbuf[o11 + 1] * w11
+				UV[k] = Vector2(rain * (16.0 / 4080.0), temp / (4.0 * 63.75))
+				var on := o00 if (w00 >= w10 and w00 >= w01 and w00 >= w11) else (o10 if (w10 >= w01 and w10 >= w11) else (o01 if w01 >= w11 else o11))
+				UV2[k] = Vector2(float(cbuf[on + 2]) / 255.0, 0.0)
+				LC[k4] = int(cbuf[o00 + 7] * w00 + cbuf[o10 + 7] * w10 + cbuf[o01 + 7] * w01 + cbuf[o11 + 7] * w11)
+				LC[k4 + 1] = int(cbuf[o00 + 8] * w00 + cbuf[o10 + 8] * w10 + cbuf[o01 + 8] * w01 + cbuf[o11 + 8] * w11)
+				LC[k4 + 2] = int(cbuf[o00 + 9] * w00 + cbuf[o10 + 9] * w10 + cbuf[o01 + 9] * w01 + cbuf[o11 + 9] * w11)
+				LC[k4 + 3] = 255
+				BD[k4] = (cbuf.decode_s16(o00 + 3) * w00 + cbuf.decode_s16(o10 + 3) * w10 + cbuf.decode_s16(o01 + 3) * w01 + cbuf.decode_s16(o11 + 3) * w11) / 16000.0
+				BD[k4 + 1] = (cbuf.decode_s16(o00 + 5) * w00 + cbuf.decode_s16(o10 + 5) * w10 + cbuf.decode_s16(o01 + 5) * w01 + cbuf.decode_s16(o11 + 5) * w11) / 16000.0
+				BD[k4 + 3] = 1.0
+			elif false:
+				pass
+			else:
+				var wi := clampi(int(round((rx - w_x0) / wc_cell)), 0, wc_nx - 1)
+				o = (wj * wc_nx + wi) * 10
+				C[k] = Color(0.0, sand, ring_k, 1.0)
+				UV[k] = Vector2(float(wide_c[o]) * (16.0 / 4080.0), float(wide_c[o + 1]) / (4.0 * 63.75))
+				UV2[k] = Vector2(float(wide_c[o + 2]) / 255.0, 0.0)
+				LC[k4] = wide_c[o + 7]
+				LC[k4 + 1] = wide_c[o + 8]
+				LC[k4 + 2] = wide_c[o + 9]
+				LC[k4 + 3] = 255
+				BD[k4] = float(wide_c.decode_s16(o + 3)) / 16000.0
+				BD[k4 + 1] = float(wide_c.decode_s16(o + 5)) / 16000.0
+				BD[k4 + 3] = 1.0
+	# the quads, each split along its flatter diagonal (es_ground's adaptive diagonal: a cliff face without a sawtooth)
+	var I := PackedInt32Array()
+	I.resize(CN * CN * 6)
+	var iw := 0
+	for jj in range(CN):
+		var ra := jj * nx
+		for ii in range(CN):
+			var a0 := ra + ii
+			var b0 := a0 + 1
+			var c0 := a0 + nx
+			var d0 := c0 + 1
+			if absf(V[b0].y - V[c0].y) > absf(V[a0].y - V[d0].y):
+				I[iw] = a0; I[iw + 1] = b0; I[iw + 2] = d0
+				I[iw + 3] = a0; I[iw + 4] = d0; I[iw + 5] = c0
+			else:
+				I[iw] = a0; I[iw + 1] = b0; I[iw + 2] = c0
+				I[iw + 3] = b0; I[iw + 4] = d0; I[iw + 5] = c0
+			iw += 6
+	# the skirt: every edge vertex again, hung down (the rings meet under it)
+	var drop := maxf(8.0, cell * 0.6)
+	var ne := nx * 4 - 4
+	var edge := PackedInt32Array()
+	edge.resize(ne)
+	var ep := 0
+	for ii in range(nx):
+		edge[ep] = ii; ep += 1
+	for jj in range(1, nx):
+		edge[ep] = jj * nx + nx - 1; ep += 1
+	for ii in range(nx - 2, -1, -1):
+		edge[ep] = (nx - 1) * nx + ii; ep += 1
+	for jj in range(nx - 2, 0, -1):
+		edge[ep] = jj * nx; ep += 1
+	V.resize(nv + ne)
+	N.resize(nv + ne)
+	C.resize(nv + ne)
+	UV.resize(nv + ne)
+	UV2.resize(nv + ne)
+	LC.resize((nv + ne) * 4)
+	BD.resize((nv + ne) * 4)
+	for ek in range(ne):
+		var e: int = edge[ek]
+		var dst := nv + ek
+		V[dst] = V[e] - Vector3(0.0, drop, 0.0)
+		N[dst] = N[e]
+		C[dst] = C[e]
+		UV[dst] = UV[e]
+		UV2[dst] = UV2[e]
+		for q in range(4):
+			LC[dst * 4 + q] = LC[e * 4 + q]
+			BD[dst * 4 + q] = BD[e * 4 + q]
+	I.resize(iw + ne * 12)
+	var si := iw
+	for ek in range(ne):
+		var kn := (ek + 1) % ne
+		var t0: int = edge[ek]
+		var t1: int = edge[kn]
+		var s0 := nv + ek
+		var s1 := nv + kn
+		I[si] = t0; I[si + 1] = s0; I[si + 2] = t1
+		I[si + 3] = t1; I[si + 4] = s0; I[si + 5] = s1
+		I[si + 6] = t0; I[si + 7] = t1; I[si + 8] = s0
+		I[si + 9] = t1; I[si + 10] = s1; I[si + 11] = s0
+		si += 12
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_TEX_UV] = UV
+	arr[Mesh.ARRAY_TEX_UV2] = UV2
+	arr[Mesh.ARRAY_CUSTOM0] = LC
+	arr[Mesh.ARRAY_CUSTOM1] = BD
+	arr[Mesh.ARRAY_INDEX] = I
+	return arr
+
+
+## every wanted chunk built (the loading screen and the tests wait on it)
+func is_settled() -> bool:
+	return ready_once and _queue.is_empty() and _tasks == 0
+
+
+# ---------------------------------------------------------------------------------------------------------- collision
+const COL_N := 257                   # 4 m cells: +-512 m round the walker
+const COL_CELL := 4.0
+const COL_MOVE := 160.0
+
+
+func _update_collision(cam: Vector3) -> void:
+	var c := Vector2(round(cam.x / 64.0) * 64.0, round(cam.z / 64.0) * 64.0)
+	if _col_task >= 0 or c.distance_to(_col_centre) < COL_MOVE:
+		return
+	_col_centre = c
+	_col_task = WorkerThreadPool.add_task(_col_heights.bind(c), false, "eh ground collision")
+
+
+func _col_heights(c: Vector2) -> void:
+	var half := (COL_N - 1) * 0.5 * COL_CELL
+	var a := PackedFloat32Array()
+	a.resize(COL_N * COL_N)
+	var lt := {}
+	for j in range(COL_N):
+		var z := c.y - half + j * COL_CELL
+		for i in range(COL_N):
+			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
+	_col_mutex.lock()
+	_col_result = {"c": c, "a": a}
+	_col_mutex.unlock()
+
+
+## the walker's ground, swapped in whole once its heights are made (the old one stands meanwhile)
+func _poll_collision() -> void:
+	if _col_task < 0:
+		return
+	_col_mutex.lock()
+	var r := _col_result
+	_col_result = {}
+	_col_mutex.unlock()
+	if r.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(_col_task)
+	_col_task = -1
+	_apply_collision(r)
+
+
+func _apply_collision(r: Dictionary) -> void:
+	for ch in _col_body.get_children():
+		ch.queue_free()
+	var cs := CollisionShape3D.new()
+	var hm := HeightMapShape3D.new()
+	hm.map_width = COL_N
+	hm.map_depth = COL_N
+	hm.map_data = r["a"]
+	cs.shape = hm
+	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
+	var c: Vector2 = r["c"]
+	cs.position = Vector3(c.x, 0.0, c.y)
+	_col_body.add_child(cs)
+	stats["collision_moves"] = int(stats.get("collision_moves", 0)) + 1
+
+
+## the walker's ground at once (the scene's first frame, a jump): made on the main thread
+func collide_now(at: Vector3) -> void:
+	if _col_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_col_task)
+		_col_task = -1
+		_col_mutex.lock()
+		_col_result = {}
+		_col_mutex.unlock()
+	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
+	_col_centre = c
+	_col_heights(c)
+	_col_mutex.lock()
+	var r := _col_result
+	_col_result = {}
+	_col_mutex.unlock()
+	_apply_collision(r)
+
+
+# -------------------------------------------------------------------------------------------------------------- water
+func _update_water(cam: Vector3) -> void:
+	var cp := Vector2(cam.x, cam.z)
+	if water_node == null or cp.distance_to(_last_water) < 400.0:
+		return
+	_last_water = cp
+	# a few lagunas and streams a frame (a stream is its points' heights and a ribbon: built all at once on a jump they held
+	# the frame for 100 ms); while any are left the scan runs again next frame
+	var budget_l := 4
+	var budget_s := 2
+	var more := false
+	var keep := {}
+	for li in range(region_lakes.size()):
+		var L: Dictionary = region_lakes[li]
+		if Vector2(float(L["x"]), float(L["z"])).distance_to(cp) > LAKE_R:
+			continue
+		var id := str(L["id"])
+		keep[id] = true
+		if _lake_nodes.has(id):
+			continue
+		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame)
+		if not bool(L.get("own", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
+			continue
+		if budget_l <= 0:
+			more = true
+			continue
+		budget_l -= 1
+		var before := water_node.get_child_count()
+		_lake(water_node, L)
+		if water_node.get_child_count() > before:
+			_lake_nodes[id] = water_node.get_child(water_node.get_child_count() - 1)
+	for id2_v: Variant in _lake_nodes.keys():
+		if not keep.has(id2_v):
+			(_lake_nodes[id2_v] as Node).queue_free()
+			_lake_nodes.erase(id2_v)
+	var keep_s := {}
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var b: Array = S["box"]
+		var dx := maxf(maxf(float(b[0]) - cp.x, cp.x - float(b[2])), 0.0)
+		var dz := maxf(maxf(float(b[1]) - cp.y, cp.y - float(b[3])), 0.0)
+		if Vector2(dx, dz).length() > STREAM_R:
+			continue
+		var sid := str(S["id"])
+		keep_s[sid] = true
+		if _stream_nodes.has(sid):
+			continue
+		if budget_s <= 0:
+			more = true
+			continue
+		budget_s -= 1
+		# the region's streams stop at a settlement's own bake (its own streams run there)
+		var own := bool(S.get("own", false))
+		var runs: Array = []
+		var line: Array = []
+		for p_v: Variant in (S["pts"] as Array):
+			var p: Array = p_v
+			if not own and not _site_at(float(p[0]), float(p[1])).is_empty():
+				if line.size() >= 2:
+					runs.append(line)
+				line = []
+				continue
+			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
+		if line.size() >= 2:
+			runs.append(line)
+		var holder := Node3D.new()
+		holder.name = sid
+		water_node.add_child(holder)
+		for ln_v: Variant in runs:
+			_ribbon(holder, sid, ln_v as Array, float(S["w"]), 0.14, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+		_stream_nodes[sid] = holder
+	for sid2_v: Variant in _stream_nodes.keys():
+		if not keep_s.has(sid2_v):
+			(_stream_nodes[sid2_v] as Node).queue_free()
+			_stream_nodes.erase(sid2_v)
+	stats["lakes_drawn"] = _lake_nodes.size()
+	stats["streams_drawn"] = _stream_nodes.size()
+	if more:
+		_last_water = Vector2(INF, INF)
