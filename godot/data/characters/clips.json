@@ -5297,6 +5297,370 @@
    "label": "Farport pelagic trader click-salute",
    "group": "social",
    "loop": true
+  },
+  {
+   "key": "cflit_rib_fold_equalize",
+   "derive": {
+    "trade": "cflit_rib_fold_equalize",
+    "from": "idle"
+   },
+   "label": "Fleet-Born barrel-chest compression & valved-nostril dive prep",
+   "group": "life",
+   "loop": true
+  },
+  {
+   "key": "cflit_moonpool_jackknife_dive",
+   "derive": {
+    "trade": "cflit_moonpool_jackknife_dive",
+    "from": "idle"
+   },
+   "label": "Fleet-Born moon-pool streamlined jackknife dive entry",
+   "group": "life",
+   "loop": false
+  },
+  {
+   "key": "cflit_trench_breaststroke_glide",
+   "derive": {
+    "trade": "cflit_trench_breaststroke_glide",
+    "from": "idle"
+   },
+   "label": "Fleet-Born 25-min deep-trench streamlined breaststroke glide",
+   "group": "life",
+   "loop": true
+  },
+  {
+   "key": "cflit_vent_coral_pry",
+   "derive": {
+    "trade": "cflit_vent_coral_pry",
+    "from": "idle"
+   },
+   "label": "Fleet-Born vent-wall frost-coral prying with lantern",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "fb_abalone_diving_knife",
+     "dagger"
+    ],
+    "L": [
+     "fb_frost_coral_cage_lantern",
+     "lantern"
+    ]
+   }
+  },
+  {
+   "key": "cflit_hydrophone_listen_kneel",
+   "derive": {
+    "trade": "cflit_hydrophone_listen_kneel",
+    "from": "idle"
+   },
+   "label": "Fleet-Born kneeling 260 Hz tsunami-watch hydrophone listen",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "fb_hydrophone_ear_horn"
+    ]
+   }
+  },
+  {
+   "key": "cflit_lithophone_duet_strike",
+   "derive": {
+    "trade": "cflit_lithophone_duet_strike",
+    "from": "idle"
+   },
+   "label": "Fleet-Born two-hand 7-bar nephrite syzygy lithophone strike",
+   "group": "social",
+   "loop": true,
+   "hold": {
+    "R": [
+     "fb_phonolite_lithophone_mallet",
+     "htalei_txalaparta_baton"
+    ],
+    "L": [
+     "fb_phonolite_lithophone_mallet",
+     "htalei_txalaparta_baton"
+    ]
+   }
+  },
+  {
+   "key": "cflit_semaphore_wave",
+   "derive": {
+    "trade": "cflit_semaphore_wave",
+    "from": "idle"
+   },
+   "label": "Fleet-Born twin-arm storm-semaphore deck signaling",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "fb_semaphore_signal_paddles"
+    ],
+    "L": [
+     "fb_semaphore_signal_paddles"
+    ]
+   }
+  },
+  {
+   "key": "cflit_paktong_bellows_pump",
+   "derive": {
+    "trade": "cflit_paktong_bellows_pump",
+    "from": "idle"
+   },
+   "label": "Fleet-Born Smelt-Reach rocker-bellows & crucible tend",
+   "group": "work",
+   "loop": true,
+   "fist": [
+    "R",
+    "L"
+   ]
+  },
+  {
+   "key": "cflit_harpoon_toggle_cast",
+   "derive": {
+    "trade": "cflit_harpoon_toggle_cast",
+    "from": "combat_idle"
+   },
+   "label": "Fleet-Born paktong toggle-harpoon cast & line-pay",
+   "group": "ranged",
+   "loop": false,
+   "hold": {
+    "R": [
+     "fb_paktong_toggle_harpoon",
+     "msh_hueru_toggle_harpoon",
+     "spear"
+    ]
+   }
+  },
+  {
+   "key": "cflit_trident_thrust_sweep",
+   "derive": {
+    "trade": "cflit_trident_thrust_sweep",
+    "from": "combat_idle"
+   },
+   "label": "Fleet-Born 2H trench trident thrust & low hook",
+   "group": "melee",
+   "loop": false,
+   "hold": {
+    "R": [
+     "fb_trench_trident_gaff",
+     "spear"
+    ]
+   },
+   "two_hands": [
+    "fb_trench_trident_gaff",
+    "spear"
+   ]
+  },
+  {
+   "key": "cflit_deck_roll_parry",
+   "derive": {
+    "trade": "cflit_deck_roll_parry",
+    "from": "combat_idle"
+   },
+   "label": "Fleet-Born sea-legs rayhide buckler parry & cutlass riposte",
+   "group": "melee",
+   "loop": false,
+   "hold": {
+    "R": [
+     "fb_paktong_flensing_cutlass",
+     "msh_mariner_boarding_cutlass"
+    ],
+    "L": [
+     "fb_rayhide_moonpool_buckler",
+     "fb_tortoiseshell_paktong_pavise"
+    ]
+   }
+  },
+  {
+   "key": "cflit_unshackled_chain_hook_pull",
+   "derive": {
+    "trade": "cflit_unshackled_chain_hook_pull",
+    "from": "combat_idle"
+   },
+   "label": "Unshackled severed-chain boarding gaff hook & yank",
+   "group": "melee",
+   "loop": false,
+   "hold": {
+    "R": [
+     "fb_unshackled_chain_hook"
+    ]
+   }
+  },
+  {
+   "key": "sk_byssus_spindle_twist",
+   "derive": {
+    "trade": "sk_byssus_spindle_twist",
+    "from": "idle"
+   },
+   "label": "Shore-Kin golden sea-byssus drop-spindle & carding loop",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "sk_byssus_drop_spindle"
+    ]
+   }
+  },
+  {
+   "key": "sk_kauri_peavey_heave",
+   "derive": {
+    "trade": "sk_kauri_peavey_heave",
+    "from": "combat_idle"
+   },
+   "label": "Shore-Kin 2H Kauri-Chute cant-hook lever heave",
+   "group": "work",
+   "loop": true,
+   "hold": {
+    "R": [
+     "sk_kauri_peavey_cant_hook",
+     "spear"
+    ]
+   },
+   "two_hands": [
+    "sk_kauri_peavey_cant_hook",
+    "spear"
+   ]
+  },
+  {
+   "key": "zeijani_skylight_mirror_signal",
+   "derive": {
+    "trade": "zeijani_skylight_mirror_signal",
+    "from": "idle"
+   },
+   "label": "Zeijani bronze skylight heliostat signal sweep",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "zeijani_canary_dead_air_check",
+   "derive": {
+    "trade": "zeijani_canary_dead_air_check",
+    "from": "idle"
+   },
+   "label": "Zeijani wicker canary-cage CO2 dead-air floor check",
+   "group": "life",
+   "loop": true
+  },
+  {
+   "key": "zeijani_obsidian_atlatl_cast",
+   "derive": {
+    "trade": "zeijani_obsidian_atlatl_cast",
+    "from": "idle"
+   },
+   "label": "Zeijani lava-tube obsidian dart / atlatl cast",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "andaru_gag_cake_fume_lob",
+   "derive": {
+    "trade": "andaru_gag_cake_fume_lob",
+    "from": "idle"
+   },
+   "label": "Andarū brimstone-iron fumarole gag-cake hurl",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "andaru_beetle_lance_couch",
+   "derive": {
+    "trade": "andaru_beetle_lance_couch",
+    "from": "idle"
+   },
+   "label": "Andarū staghorn-beetle outrider couched chitin-lance thrust",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "islander_tebutebu_shark_sweep",
+   "derive": {
+    "trade": "islander_tebutebu_shark_sweep",
+    "from": "idle"
+   },
+   "label": "Islander Tebutebu shark-tooth greatsword figure-eight sweep",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "islander_karakoa_war_paddle_stroke",
+   "derive": {
+    "trade": "islander_karakoa_war_paddle_stroke",
+    "from": "idle"
+   },
+   "label": "Islander Karakoa & Korakora rhythmic war-paddle stroke",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "islander_kava_cup_clap_toast",
+   "derive": {
+    "trade": "islander_kava_cup_clap_toast",
+    "from": "idle"
+   },
+   "label": "Islander ceremonial cobo clap & coconut kava cup toast",
+   "group": "social",
+   "loop": true
+  },
+  {
+   "key": "islander_conch_pu_blast",
+   "derive": {
+    "trade": "islander_conch_pu_blast",
+    "from": "idle"
+   },
+   "label": "Islander Triton conch war-trumpet (pu) call",
+   "group": "social",
+   "loop": false
+  },
+  {
+   "key": "hookfleet_salvage_torch_cut",
+   "derive": {
+    "trade": "hookfleet_salvage_torch_cut",
+    "from": "idle"
+   },
+   "label": "Hookfleet oxy-arc hull-plate cutting torch pass",
+   "group": "work",
+   "loop": true
+  },
+  {
+   "key": "hookfleet_truce_seal_decree",
+   "derive": {
+    "trade": "hookfleet_truce_seal_decree",
+    "from": "idle"
+   },
+   "label": "Port Mira 50-km Truce brass charter-seal proclamation",
+   "group": "social",
+   "loop": false
+  },
+  {
+   "key": "pirate_lantaka_swivel_brace_fire",
+   "derive": {
+    "trade": "pirate_lantaka_swivel_brace_fire",
+    "from": "idle"
+   },
+   "label": "Ring Sea Corsair bronze dragon-lantaka brace & fire",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "pirate_grapnel_pike_board_pull",
+   "derive": {
+    "trade": "pirate_grapnel_pike_board_pull",
+    "from": "idle"
+   },
+   "label": "Ring Sea Corsair three-fluke grapnel boarding-pike cast & haul",
+   "group": "combat",
+   "loop": false
+  },
+  {
+   "key": "pirate_grog_jug_raucous_toast",
+   "derive": {
+    "trade": "pirate_grog_jug_raucous_toast",
+    "from": "idle"
+   },
+   "label": "Noah's Regret stoneware ranjrum/grog jug raucous toast",
+   "group": "social",
+   "loop": true
   }
  ],
  "faces": {

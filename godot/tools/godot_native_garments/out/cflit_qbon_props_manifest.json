@@ -1,0 +1,566 @@
+{
+ "compiler_version": 2,
+ "culture": "cflit_qbon",
+ "module": "cflit_qbon_props",
+ "compile_seconds": 16.67,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 26,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 17.68,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Fleet-Born Barbed Paktong Toggle-Harpoon & Golden Byssus Line-Coil",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "blade": [
+    0.68,
+    1.16
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_paktong_toggle_harpoon",
+   "name": "Fleet-Born Barbed Paktong Toggle-Harpoon & Golden Byssus Line-Coil",
+   "glb": "pieces/props/fb_paktong_toggle_harpoon.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Trench-Ward Three-Pronged Paktong & Sawn-Nephrite Dive Trident-Gaff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.84,
+    1.38
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_trench_trident_gaff",
+   "name": "Trench-Ward Three-Pronged Paktong & Sawn-Nephrite Dive Trident-Gaff",
+   "glb": "pieces/props/fb_trench_trident_gaff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sperm-Whale Jawbone & Serrated Mako-Tooth Boarding Club",
+   "hand": "R",
+   "kind": "mace",
+   "grip": "fist",
+   "blade": [
+    0.18,
+    0.71
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_whalebone_sharktooth_club",
+   "name": "Sperm-Whale Jawbone & Serrated Mako-Tooth Boarding Club",
+   "glb": "pieces/props/fb_whalebone_sharktooth_club.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Fleet-Born Heavy Paktong Boarding & Blubber-Flensing Cutlass",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.09,
+    0.75
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_paktong_flensing_cutlass",
+   "name": "Fleet-Born Heavy Paktong Boarding & Blubber-Flensing Cutlass",
+   "glb": "pieces/props/fb_paktong_flensing_cutlass.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Abalone-Inlaid Paktong & Nephrite Vent-Diver's Pry Knife",
+   "hand": "R",
+   "kind": "dagger",
+   "grip": "fist",
+   "blade": [
+    0.07,
+    0.355
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_abalone_diving_knife",
+   "name": "Abalone-Inlaid Paktong & Nephrite Vent-Diver's Pry Knife",
+   "glb": "pieces/props/fb_abalone_diving_knife.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Laminated Whale-Baleen & Drift-Yew Salt-Proof Recurve Deck Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "string": [
+    0.0,
+    0.645,
+    -0.095,
+    0.0,
+    -0.645,
+    -0.095
+   ],
+   "arrow": "arrow",
+   "arrow_arm": 1.65,
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_baleen_recurve_deck_bow",
+   "name": "Laminated Whale-Baleen & Drift-Yew Salt-Proof Recurve Deck Bow",
+   "glb": "pieces/props/fb_baleen_recurve_deck_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Unshackled Exile's Severed Paktong Shackle & Boarding Gaff",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.44,
+    0.77
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_unshackled_chain_hook",
+   "name": "Unshackled Exile's Severed Paktong Shackle & Boarding Gaff",
+   "glb": "pieces/props/fb_unshackled_chain_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Moon-Pool Bruised-Indigo Stingray-Hide & Paktong Boarding Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_rayhide_moonpool_buckler",
+   "name": "Moon-Pool Bruised-Indigo Stingray-Hide & Paktong Boarding Buckler",
+   "glb": "pieces/props/fb_rayhide_moonpool_buckler.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ark-Ward Sea-Turtle Carapace & Paktong-Wave-Scale Gangway Pavise",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic & Dive Arms",
+   "id": "fb_tortoiseshell_paktong_pavise",
+   "name": "Ark-Ward Sea-Turtle Carapace & Paktong-Wave-Scale Gangway Pavise",
+   "glb": "pieces/props/fb_tortoiseshell_paktong_pavise.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shore-Kin Kauri-Chute Bronze & Paktong Spar-Turning Peavey Cant-Hook",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.6,
+    1.24
+   ],
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Shore-Kin Timber & Careening Gear",
+   "id": "sk_kauri_peavey_cant_hook",
+   "name": "Shore-Kin Kauri-Chute Bronze & Paktong Spar-Turning Peavey Cant-Hook",
+   "glb": "pieces/props/sk_kauri_peavey_cant_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shore-Kin Marine-Bronze & Paktong Careening Scraper-Adze",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "blade": [
+    0.3,
+    0.45
+   ],
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Shore-Kin Timber & Careening Gear",
+   "id": "sk_barnacle_caulking_adze",
+   "name": "Shore-Kin Marine-Bronze & Paktong Careening Scraper-Adze",
+   "glb": "pieces/props/sk_barnacle_caulking_adze.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Quick-Jettison Fluted Green-Nephrite & Paktong Trench Descent Weight",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.068,
+    0.068,
+    0.22
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_nephrite_jettison_weight",
+   "name": "Quick-Jettison Fluted Green-Nephrite & Paktong Trench Descent Weight",
+   "glb": "pieces/props/fb_nephrite_jettison_weight.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Perforated Paktong & Nephrite Glowing Frost-Coral Dive-Cage Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.078,
+    0.078,
+    0.245
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_frost_coral_cage_lantern",
+   "name": "Perforated Paktong & Nephrite Glowing Frost-Coral Dive-Cage Lantern",
+   "glb": "pieces/props/fb_frost_coral_cage_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Syzygy Whalebone-Shafted Phonolite & Sawn-Nephrite Lithophone Mallet",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "blade": [
+    0.24,
+    0.34
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_phonolite_lithophone_mallet",
+   "name": "Syzygy Whalebone-Shafted Phonolite & Sawn-Nephrite Lithophone Mallet",
+   "glb": "pieces/props/fb_phonolite_lithophone_mallet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "260 Hz Glazed Sea-Ceramic & Sawn-Nephrite Ghost-Tsunami Listening Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_hydrophone_ear_horn",
+   "name": "260 Hz Glazed Sea-Ceramic & Sawn-Nephrite Ghost-Tsunami Listening Horn",
+   "glb": "pieces/props/fb_hydrophone_ear_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Drift-Slate & Whalebone Knotted Catechu, Paktong & Byssus Sea-Ledger Frame",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_catechu_knot_tally_frame",
+   "name": "Drift-Slate & Whalebone Knotted Catechu, Paktong & Byssus Sea-Ledger Frame",
+   "glb": "pieces/props/fb_catechu_knot_tally_frame.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Tallow-Armed Octagonal Paktong Sounding Lead & Horn Fathom-Reel",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_sounding_lead_and_reel",
+   "name": "Tallow-Armed Octagonal Paktong Sounding Lead & Horn Fathom-Reel",
+   "glb": "pieces/props/fb_sounding_lead_and_reel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Signal-Flag-Patchwork & Paktong Storm-Watch Semaphore Deck Paddles",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "blade": [
+    0.16,
+    0.54
+   ],
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Dive, Acoustic & Tally Gear",
+   "id": "fb_semaphore_signal_paddles",
+   "name": "Signal-Flag-Patchwork & Paktong Storm-Watch Semaphore Deck Paddles",
+   "glb": "pieces/props/fb_semaphore_signal_paddles.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shore-Kin Golden Sea-Byssus & Sawn-Nephrite Whorl Drop Spindle",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Shore-Kin Timber & Careening Gear",
+   "id": "sk_byssus_drop_spindle",
+   "name": "Shore-Kin Golden Sea-Byssus & Sawn-Nephrite Whorl Drop Spindle",
+   "glb": "pieces/props/sk_byssus_drop_spindle.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shore-Kin R\u012bba Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.095,
+    0.165,
+    0.23
+   ],
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Shore-Kin Timber & Careening Gear",
+   "id": "sk_paktong_steelyard_scale",
+   "name": "Shore-Kin R\u012bba Paktong-Tally Customs Steelyard Scale & Nephrite Poise",
+   "glb": "pieces/props/sk_paktong_steelyard_scale.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Bull-Kelp Monsoon Rainwater Flask w/ Paktong Spout & Nephrite Stopper",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.138,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "fb_kelp_bladder_freshwater_flask",
+   "name": "Bull-Kelp Monsoon Rainwater Flask w/ Paktong Spout & Nephrite Stopper",
+   "glb": "pieces/props/fb_kelp_bladder_freshwater_flask.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Polished Turbo-Nacre Cup of Hot Scurvygrass, Shell-Lime & Urchin Broth",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.024,
+    0.068,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "fb_nacre_shell_lime_broth_cup",
+   "name": "Polished Turbo-Nacre Cup of Hot Scurvygrass, Shell-Lime & Urchin Broth",
+   "glb": "pieces/props/fb_nacre_shell_lime_broth_cup.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Catechu-Smoked Pelagic Bonito & Golden Roe Whalebone Skewer",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.238,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "fb_smoked_pelagic_roe_skewer",
+   "name": "Catechu-Smoked Pelagic Bonito & Golden Roe Whalebone Skewer",
+   "glb": "pieces/props/fb_smoked_pelagic_roe_skewer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "High-Calorie Cured Marine Blubber & Landkelp Free-Diver Roll",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.172,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "cflit_qbon",
+   "culture_label": "cFl\u012bt-qB\u014dn (Fleet-Born)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "fb_cured_blubber_kelp_roll",
+   "name": "High-Calorie Cured Marine Blubber & Landkelp Free-Diver Roll",
+   "glb": "pieces/props/fb_cured_blubber_kelp_roll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Sill-Pans Solar-Salted Mullet & Pressed Rian Rice-Cake on Pandan Leaf",
+   "hand": "R",
+   "kind": "food",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.148,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "sk_salted_sill_mullet_cake",
+   "name": "Sill-Pans Solar-Salted Mullet & Pressed Rian Rice-Cake on Pandan Leaf",
+   "glb": "pieces/props/sk_salted_sill_mullet_cake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shore-Kin Creole-Corded Fermented Palm-Brine Toddy Gourd",
+   "hand": "R",
+   "kind": "cup",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.026,
+    0.128,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "shore_kin",
+   "culture_label": "Shore-Kin (Arch Half-Divers)",
+   "subset": "Pelagic Edibles & Rations",
+   "id": "sk_fermented_palm_brine_gourd",
+   "name": "Shore-Kin Creole-Corded Fermented Palm-Brine Toddy Gourd",
+   "glb": "pieces/props/sk_fermented_palm_brine_gourd.glb",
+   "godot_native": true
+  }
+ ]
+}

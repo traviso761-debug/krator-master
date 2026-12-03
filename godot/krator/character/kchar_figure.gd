@@ -799,12 +799,36 @@ func apply(rec: Dictionary) -> void:
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
 			var surf_fmt: int = mi.mesh.surface_get_format(s)
-			var m := _tinted(mi.mesh.surface_get_material(s), roles.get(mi.mesh.surface_get_name(s), ""), part, rec, gain, surf_fmt)
-			if part["role"] == "base" and (hide_parts.has(mi.mesh.surface_get_name(s)) or _coat_hides(rec).has(mi.mesh.surface_get_name(s))):
+			var surf_name: String = mi.mesh.surface_get_name(s)
+			var role_v: Variant = roles.get(surf_name, "")
+			var surf_role: String = str(role_v) if role_v != null else ""
+			if surf_role == "" and surf_name == "Mod.cflit_valved_nostrils":
+				surf_role = "skin"
+			var m: Material = _tinted(mi.mesh.surface_get_material(s), surf_role, part, rec, gain, surf_fmt)
+			if part["role"] == "base" and _is_cflit_qbon(rec) and m is BaseMaterial3D:
+				var bm_base: BaseMaterial3D = m as BaseMaterial3D
+				var sk_gain: float = float(gain.get("skin", 1.0))
+				if surf_name == "Human.lips":
+					var lip_v: Variant = rec.get("lip_color")
+					if lip_v == null:
+						lip_v = rec.get("lip_tint")
+					bm_base.albedo_color = _lin(str(lip_v) if lip_v != null else "#46284d", sk_gain)
+				elif surf_name == "Human.fingernails" or surf_name == "Human.toenails":
+					var nail_v: Variant = rec.get("nail_color")
+					if nail_v == null:
+						nail_v = rec.get("nail_tint")
+					bm_base.albedo_color = _lin(str(nail_v) if nail_v != null else "#3c2344", sk_gain)
+			if part["role"] == "base" and (hide_parts.has(surf_name) or _coat_hides(rec).has(surf_name)):
 				m = _nothing()          # the nipples under a top (kit hide_parts) or a coat
-			elif crest_out != "" and mi.mesh.surface_get_name(s) == crest_out:
+			elif part["role"] == "base" and _is_cflit_qbon(rec) and (surf_name.begins_with("Human.eyebrow") or surf_name.begins_with("Human.eyelash")):
+				m = _nothing()          # Fleet-Born are sleek hairless cetacean/sirenian divers
+			elif _is_cflit_qbon(rec) and (part["role"] == "hair" or part["role"] == "beard"):
 				m = _nothing()
-			elif part["role"] == "base" and mi.mesh.surface_get_name(s) == "Human.nipple" and not det_tex.is_empty():
+			elif crest_out != "" and surf_name == crest_out:
+				m = _nothing()
+			elif part["role"] == "mod" and surf_name.begins_with("Skin."):
+				m = _nothing()          # pure UV skin_detail/mask texture carrier mesh
+			elif part["role"] == "base" and surf_name == "Human.nipple" and not det_tex.is_empty() and float(det.get("repeat", 0.0)) > 0.0:
 				# in a lizard's scales as the skin round them is (the skin has holes under them)
 				var nm := m as BaseMaterial3D
 				nm.albedo_texture = det_tex[0]
@@ -834,7 +858,11 @@ func apply(rec: Dictionary) -> void:
 					var dsm := m as ShaderMaterial
 					dsm.set_shader_parameter("detail_tex", det_tex[0])
 					dsm.set_shader_parameter("detail_ntex", det_tex[1])
-					dsm.set_shader_parameter("detail_repeat", float(det["repeat"]))
+					var det_rep: float = float(det["repeat"])
+					dsm.set_shader_parameter("detail_repeat", det_rep)
+					if det_rep <= 0.0 and det_tex[1] != null and float(det.get("nscale", 0.0)) > 0.0:
+						dsm.set_shader_parameter("ntex", det_tex[1])
+						dsm.set_shader_parameter("nscale", float(det.get("nscale", 0.65)))
 					if mask_tex != null:
 						dsm.set_shader_parameter("mask_tex", mask_tex)
 						dsm.set_shader_parameter("pattern_on", 1.0)
@@ -889,6 +917,16 @@ func _lin(hex: String, g: float) -> Color:
 	return Color(c.r * g, c.g * g, c.b * g).linear_to_srgb()
 
 
+static func _is_cflit_qbon(rec: Dictionary) -> bool:
+	var ppl_v: Variant = rec.get("people")
+	if ppl_v != null and str(ppl_v) == "cflit_qbon":
+		return true
+	var mods_v: Variant = rec.get("mods")
+	if mods_v is Array and (mods_v as Array).has("mod_cflit_valved_nostrils"):
+		return true
+	return false
+
+
 func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gain: Dictionary, surf_fmt: int = 0) -> Material:
 	if mat == null:
 		return null
@@ -899,6 +937,24 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 		var c := Color(rec.get("eye_color") if rec.get("eye_color") != null else "#5a3a22").srgb_to_linear()
 		var g := float(gain.get("eye", 1.0))
 		sm.set_shader_parameter("tint", Vector3(c.r * g, c.g * g, c.b * g))
+		var is_cflit: bool = _is_cflit_qbon(rec)
+		var sc_raw: Variant = rec.get("sclera_color")
+		if sc_raw == null:
+			sc_raw = rec.get("sclera_tint")
+		var sc_vec: Vector3 = Vector3.ONE
+		if sc_raw != null and str(sc_raw) != "":
+			var sc_lin: Color = Color(str(sc_raw)).srgb_to_linear()
+			sc_vec = Vector3(minf(1.0, sc_lin.r * 1.35), minf(1.0, sc_lin.g * 1.35), minf(1.0, sc_lin.b * 1.35))
+		elif is_cflit:
+			var sc_def: Color = Color("#3d264a").srgb_to_linear()
+			sc_vec = Vector3(minf(1.0, sc_def.r * 1.35), minf(1.0, sc_def.g * 1.35), minf(1.0, sc_def.b * 1.35))
+		var nict_raw: Variant = rec.get("nictitating")
+		var nict_base: float = float(nict_raw) if nict_raw != null else (0.42 if is_cflit else 0.0)
+		sm.set_shader_parameter("sclera_tint", sc_vec)
+		sm.set_shader_parameter("nictitating", nict_base)
+		sm.set_meta("cflit_eye", is_cflit or nict_base > 0.0)
+		sm.set_meta("base_nictitating", nict_base)
+		sm.set_meta("cur_nictitating", nict_base)
 		_eye_mats.append(sm)                 # the gaze (_gaze) sets its turn every frame
 		return sm
 	if role == "pattern":                # a frog's skin (tools/amphibian.py): the record's colours by its pattern
@@ -1368,6 +1424,7 @@ func _posture(force := false) -> void:
 func _after_clip(dt: float) -> void:
 	_posture()
 	_look(dt)
+	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
 	_toes_flat()
@@ -1509,10 +1566,32 @@ func _gaze() -> void:
 	var el := h.origin + r * Vector3(e[0][0], e[0][1], e[0][2]) if e.size() > 1 else Vector3.ZERO
 	var er := h.origin + r * Vector3(e[1][0], e[1][1], e[1][2]) if e.size() > 1 else Vector3.ZERO
 	for sm in _eye_mats:
-		(sm as ShaderMaterial).set_shader_parameter("gaze", Gs)
-		(sm as ShaderMaterial).set_shader_parameter("eye_l", el)
-		(sm as ShaderMaterial).set_shader_parameter("eye_r", er)
-		(sm as ShaderMaterial).set_shader_parameter("eye_ax", r * Vector3(1, 0, 0))
+		var sm_eye: ShaderMaterial = sm as ShaderMaterial
+		sm_eye.set_shader_parameter("gaze", Gs)
+		sm_eye.set_shader_parameter("eye_l", el)
+		sm_eye.set_shader_parameter("eye_r", er)
+		sm_eye.set_shader_parameter("eye_ax", r * Vector3(1, 0, 0))
+		sm_eye.set_shader_parameter("eye_up", r * Vector3(0, 1, 0))
+
+
+func _nictitating_step(dt: float) -> void:
+	if _eye_mats.is_empty():
+		return
+	var is_dive_clip: bool = (
+		_clip.begins_with("cflit_moonpool")
+		or _clip.begins_with("cflit_trench")
+		or _clip.begins_with("cflit_rib_fold")
+	)
+	for sm_v in _eye_mats:
+		var sm_eye: ShaderMaterial = sm_v as ShaderMaterial
+		if sm_eye == null or not bool(sm_eye.get_meta("cflit_eye", false)):
+			continue
+		var base_n: float = float(sm_eye.get_meta("base_nictitating", 0.42))
+		var want_n: float = maxf(base_n, 0.88) if is_dive_clip else base_n
+		var prev_n: float = float(sm_eye.get_meta("cur_nictitating", base_n))
+		var cur_n: float = want_n if dt < 0.0 else prev_n + (want_n - prev_n) * (1.0 - exp(-dt / 0.16))
+		sm_eye.set_meta("cur_nictitating", cur_n)
+		sm_eye.set_shader_parameter("nictitating", cur_n)
 
 
 # twin of onGround: a prop with props.json ground stands on the ground (a cart): the hand turned so the grip has the
