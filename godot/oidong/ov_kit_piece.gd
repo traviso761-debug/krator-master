@@ -149,3 +149,60 @@ static func snap_all(space: PhysicsDirectSpaceState3D) -> Dictionary:
 
 static func clear() -> void:
 	placed.clear()
+
+
+static var _catalog: KratorVehiclesLoader = null
+
+## the catalog furniture (data/vehicles/catalog-props.glb, KratorVehiclesLoader) loaded once for these keys
+static func catalog_preload(keys: Array) -> bool:
+	_catalog = KratorVehiclesLoader.new("res://data/vehicles")
+	for k_v: Variant in keys:
+		_catalog.only_protos["catalog-props:%s#0" % str(k_v)] = true
+	return _catalog.ensure_collection("catalog-props")
+
+
+## a catalog piece as a node (its surfaces, a box collider of its footprint), floor at y = 0; null if not in the pack
+static func catalog_piece(key: String) -> Node3D:
+	if _catalog == null:
+		return null
+	var P: Dictionary = _catalog.get_proto("catalog-props", key, 0)
+	if P.is_empty():
+		push_warning("ov_kit_piece: catalog has no %s" % key)
+		return null
+	var n := Node3D.new()
+	n.name = key
+	var si := 0
+	for s_v: Variant in (P["surfaces"] as Array):
+		var mi := MeshInstance3D.new()
+		mi.name = "s%d" % si
+		mi.mesh = (s_v as Dictionary)["array_mesh"]
+		n.add_child(mi)
+		si += 1
+	var m: Dictionary = P.get("meta", {})
+	var sz := Vector3(maxf(0.3, float(m.get("w", 1.0))), maxf(0.3, float(m.get("h", 1.0))), maxf(0.3, float(m.get("d", 1.0))))
+	var sb := StaticBody3D.new()
+	sb.name = "KitCollider_0"
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = sz * Vector3(0.9, 1.0, 0.9)
+	cs.shape = bx
+	cs.position = Vector3(0.0, sz.y * 0.5, 0.0)
+	sb.add_child(cs)
+	n.add_child(sb)
+	return n
+
+
+## a catalog piece placed like a kit piece (layers, snap)
+static func place_catalog(parent: Node3D, key: String, pos: Vector3, yaw: float = 0.0, indoor: bool = false) -> Node3D:
+	var n := catalog_piece(key)
+	if n == null:
+		return null
+	n.position = pos
+	n.rotation.y = yaw
+	n.set_meta("kit", "catalog-props")
+	n.set_meta("kit_root", key)
+	if indoor:
+		set_layers(n, 3)
+	parent.add_child(n)
+	placed.append({"node": n, "seat": pos, "snap": true})
+	return n
