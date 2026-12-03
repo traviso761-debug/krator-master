@@ -628,6 +628,8 @@ func _build_ui() -> void:
 	ui.speed_selected.connect(func(m: float): speed_mul = m)
 	ui.gallery_requested.connect(func(): KratorGalleryNav.return_to_gallery(get_tree()))
 	ui.sync_standalone_state("Eastern Highlands Plateau", minute / 60.0, clock_rate, _gi_on, false)
+	if _arg("hide-ui", "") != "" or _arg("hide_ui", "") != "":
+		ui.set_chrome_visible(false)
 
 
 func _setup_shot_pois(dir_path: String) -> void:

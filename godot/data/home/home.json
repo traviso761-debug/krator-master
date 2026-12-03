@@ -62,12 +62,18 @@
             {
               "id": "native:guari",
               "near": [
-                "native:qoripata",
-                "native:tiguantin-viejo",
-                "native:umapampa",
                 "native:kallpamarca",
                 "native:chakipunku"
               ]
+            },
+            {
+              "id": "native:qoripata"
+            },
+            {
+              "id": "native:tiguantin-viejo"
+            },
+            {
+              "id": "native:umapampa"
             },
             {
               "id": "native:airuna",

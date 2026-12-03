@@ -183,7 +183,7 @@ const CURATED := {
 		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
 	},
 	"native:ehighlands": {
-		"name": "Eastern Highlands Plateau (`e highlands`)",
+		"name": "Eastern Highlands — Plateau Open World",
 		"section": "openworld",
 		"source": "openworld/ehighlands",
 		"tag": "Godot Native · Polygon",
