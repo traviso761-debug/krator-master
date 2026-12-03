@@ -6,6 +6,7 @@
     python biomes/ehighlands/tools/bake_region_ground.py --wide-only     # just the 128 m layer over the whole region
     python biomes/ehighlands/tools/bake_region_ground.py --tiles=a:b     # a slice of the tile list (resume / test)
     python biomes/ehighlands/tools/bake_region_ground.py --workers=14
+    python biomes/ehighlands/tools/bake_region_ground.py --box=talei   # the Hill Talei cluster and the road to it
 
 Writes godot/data/ehighlands-ground/ (generated, not committed; like godot/data/world-oidong-highrift):
   index.json          the frame, the tile grid, the lagunas and the bigger streams, the settlements' own bakes to blend in
@@ -48,9 +49,18 @@ WCCELL = 256.0                       # the wide layer's climate
 LP_CELL = 250.0                      # the relief's low-pass grid (as a site's)
 MARGIN = 8000.0                      # the hydrology's and the low-pass's reach past the tile box
 H_LO, H_HI = -3000.0, 7500.0         # the uint16 height range
-# Phase A (the Guari cluster: Guari, Qoripata, Tiguantin Viejo, Kallpamarca, Umapampa, Chakipunku, the Apu's clay pits)
-TILES_I = (-1, 12)
-TILES_J = (-9, 4)
+# The baked boxes, each with its own hydrology (one priority flood a box): A, the Guari cluster (Guari, Qoripata, Tiguantin
+# Viejo, Kallpamarca, Umapampa, Chakipunku, the Apu's clay pits); B, the Hill Talei cluster and the road between (Nurzkeita,
+# Samarfera, Furtxa, Tumak, Airuna, Uintarfera, the Catch-rim and Jimjam gates). Where B overlaps A, A's tiles stand (B skips
+# a tile already baked) and A's streams and lagunas are kept (B's are taken from z >= 80 km)
+BOXES = {'guari': {'i': (-1, 12), 'j': (-9, 4), 'hydro': 'hydro', 'z_from': -1e18},
+         'talei': {'i': (-8, 4), 'j': (4, 24), 'hydro': 'hydro_talei', 'z_from': 80000.0}}
+for _a in sys.argv:
+    if _a.startswith('--box='):
+        os.environ['EH_BOX'] = _a.split('=', 1)[1]     # the workers (spawned) inherit it
+BOX = os.environ.get('EH_BOX', 'guari')
+TILES_I = BOXES[BOX]['i']
+TILES_J = BOXES[BOX]['j']
 SETTLEMENTS = ['guari', 'qoripata', 'tiguantin-viejo', 'kallpamarca', 'umapampa', 'chakipunku',
                'airuna', 'furtxa', 'samarfera', 'nurzkeita', 'uintarfera']
 
@@ -87,8 +97,14 @@ def _worker_region():
 def _worker_hydro():
     hy = _W.get('hy')
     if hy is None:
-        z = np.load(os.path.join(OUT, 'hydro.npz'))
-        hy = dict(dep=z['dep'], wet=z['wet'], box=tuple(float(v) for v in z['box']))
+        base = os.path.join(OUT, BOXES[BOX]['hydro'])
+        if os.path.exists(base + '_dep.npy'):
+            # memory-mapped: the workers share the OS's pages (a box's grids are 150 MB; six private copies ran the machine out)
+            box = tuple(float(v) for v in json.load(open(base + '_box.json'))['box'])
+            hy = dict(dep=np.load(base + '_dep.npy', mmap_mode='r'), wet=np.load(base + '_wet.npy', mmap_mode='r'), box=box)
+        else:
+            z = np.load(base + '.npz')
+            hy = dict(dep=z['dep'], wet=z['wet'], box=tuple(float(v) for v in z['box']))
         _W['hy'] = hy
     return hy
 
@@ -329,11 +345,22 @@ def hydrology(pool, box):
     water = H < level
     dist = ndimage.distance_transform_edt(~water) * HCELL
     shore = 1 - EB.smoothstep(0, 70, dist)
-    st_s, dep_s = GB.soften(st), GB.soften(dep)
+    st_s, dep_s = soften_lm(st), soften_lm(dep)
     wet = np.clip(np.maximum(1.6 * st_s, shore), 0, 1)
     lines = trace_streams(L, to_j, to_i, level, box)
     return dict(dep=dep_s, wet=wet, level=level, lakes=lakes, lines=lines, n=(nx, nz), box=box,
                 streams_cells=int((L > lim).sum()), max_km2=float(10 ** L.max()))
+
+
+def soften_lm(A):
+    """bake_ground.py's soften (a 3x3 max, then two passes of a 5-tap binomial blur along each axis, edges held) without its
+    nine stacked copies: the same numbers, a box's grids too big for them in memory"""
+    B = ndimage.maximum_filter(A.astype(np.float32), size=3, mode='nearest')
+    k = np.array([1, 4, 6, 4, 1], np.float32) / 16.0
+    for _ in range(2):
+        for ax in (0, 1):
+            B = ndimage.convolve1d(B, k, axis=ax, mode='nearest')
+    return B
 
 
 def trace_streams(L, tj, ti, level, box, min_km2=4.0):
@@ -431,7 +458,9 @@ def main(argv):
     workers = 14
     tsl = None
     for a in argv:
-        if a.startswith('--workers='):
+        if a.startswith('--box='):
+            pass                      # read at import (EH_BOX): main() re-runs itself with it set
+        elif a.startswith('--workers='):
             workers = int(a.split('=')[1])
         elif a.startswith('--tiles='):
             s, e = a.split('=')[1].split(':')
@@ -464,18 +493,29 @@ def main(argv):
         if '--wide-only' in argv:
             return 0
         hbox = (tbox[0] - MARGIN, tbox[1] - MARGIN, tbox[2] + MARGIN, tbox[3] + MARGIN)
-        hy_path = os.path.join(OUT, 'hydro.npz')
-        if os.path.exists(hy_path):
-            extra = json.load(open(os.path.join(OUT, 'hydro.json'), encoding='utf-8'))
-        else:
-            print('hydrology over the tile box (64 m)...', flush=True)
+        hname = BOXES[BOX]['hydro']
+        hy_path = os.path.join(OUT, hname + '.npz')
+        if not os.path.exists(hy_path):
+            print('hydrology over the %s box (64 m)...' % BOX, flush=True)
             hy_full = hydrology(pool, hbox)
             np.savez(hy_path, dep=hy_full['dep'].astype(np.float32), wet=hy_full['wet'].astype(np.float32), box=np.array(hbox))
             extra = {'lakes': hy_full['lakes'], 'streams_lines': hy_full['lines'], 'streams_cells': hy_full['streams_cells'],
                      'max_km2': hy_full['max_km2']}
-            json.dump(extra, open(os.path.join(OUT, 'hydro.json'), 'w'))
+            if BOX != 'guari':
+                for L in extra['lakes']:
+                    L['id'] = L['id'].replace('eh.', 'eh.%s.' % BOX)
+                for S in extra['streams_lines']:
+                    S['id'] = S['id'].replace('eh.', 'eh.%s.' % BOX)
+            json.dump(extra, open(os.path.join(OUT, hname + '.json'), 'w'))
             print('  %d lagunas, %d stream lines, %.0f s' % (len(extra['lakes']), len(extra['streams_lines']), time.time() - T0), flush=True)
         tiles = [(i, j) for j in range(TILES_J[0], TILES_J[1] + 1) for i in range(TILES_I[0], TILES_I[1] + 1)]
+        hb = os.path.join(OUT, hname)
+        if not os.path.exists(hb + '_dep.npy'):
+            z = np.load(hy_path)
+            np.save(hb + '_dep.npy', z['dep'])
+            np.save(hb + '_wet.npy', z['wet'])
+            json.dump({'box': [float(v) for v in z['box']]}, open(hb + '_box.json', 'w'))
+            del z
         todo = tiles if tsl is None else tiles[tsl[0]:tsl[1]]
         todo = [t for t in todo if not os.path.exists(os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % t))]
         print('tiles: %d to bake (of %d)...' % (len(todo), len(tiles)), flush=True)
@@ -483,23 +523,45 @@ def main(argv):
         for ti, tj, lo, hi in pool.imap_unordered(_tile, todo):
             k += 1
             print('  tile %d,%d  %.0f..%.0f m  [%d/%d]  %.0f s' % (ti, tj, lo, hi, k, len(todo), time.time() - T0), flush=True)
-    done = [t for t in tiles if os.path.exists(os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % t))]
+    write_index()
+    return 0
+
+
+def write_index():
+    """the index over every box baked so far: the tiles on disk, each box's lagunas and streams (a later box's from its z_from)"""
+    done = []
+    for fn in os.listdir(os.path.join(OUT, 'tiles')):
+        if fn.endswith('_w.z'):
+            _, i, j, _w = fn.split('_')
+            done.append((int(i), int(j)))
+    done.sort(key=lambda t: (t[1], t[0]))
+    lakes, lines, cells, mx = [], [], 0, 0.0
+    for name, B in BOXES.items():
+        hj = os.path.join(OUT, B['hydro'] + '.json')
+        if not os.path.exists(hj):
+            continue
+        ex = json.load(open(hj, encoding='utf-8'))
+        zf = B['z_from']
+        lakes += [L for L in ex['lakes'] if L['z'] >= zf]
+        lines += [S for S in ex['streams_lines'] if S['pts'][0][1] >= zf]
+        cells += ex['streams_cells']
+        mx = max(mx, ex['max_km2'])
     index = {'format': 'krator-ehighlands-ground', 'version': 1, 'from': 'biomes/ehighlands/tools/bake_region_ground.py',
              'frame': 'metres east (x) and south (z) of scale-model px %g,%g; y metres above sea level' % ORIGIN_PX,
              'origin_px': list(ORIGIN_PX), 'm_per_px': M, 'h_range': [H_LO, H_HI],
              'tile': {'size': TILE, 'cell': TCELL, 'n': int(round(TILE / TCELL)) + 1, 'clim_cell': CCELL, 'clim_n': int(round(TILE / CCELL)) + 1,
-                      'i': list(TILES_I), 'j': list(TILES_J), 'list': [[i, j] for i, j in done]},
+                      'i': [min(t[0] for t in done), max(t[0] for t in done)], 'j': [min(t[1] for t in done), max(t[1] for t in done)],
+                      'list': [[i, j] for i, j in done]},
+             'boxes': {k: {'i': list(v['i']), 'j': list(v['j'])} for k, v in BOXES.items()},
              'wide': json.load(open(os.path.join(OUT, 'wide.json'), encoding='utf-8')),
              'litho_palette': GB.PALETTE, 'layers': GB.LAYERS, 'seed': GB.SEED,
              'detail': {'note': 'the near ground adds the rubble the 16 m grid cannot hold (bake_ground.py rubble: 5 m over 240 m, 1.2 m over 50 m) at run time'},
-             'lakes': extra['lakes'], 'streams_lines': extra['streams_lines'],
-             'streams': {'km2': GB.STREAM_KM2, 'cells': extra['streams_cells'], 'max_km2': round(extra['max_km2'], 1)},
+             'lakes': lakes, 'streams_lines': lines,
+             'streams': {'km2': GB.STREAM_KM2, 'cells': cells, 'max_km2': round(mx, 1)},
              'sites': site_bakes()}
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    print('wrote godot/data/ehighlands-ground: %d tiles, %d lagunas, %d streams, %d settlement bakes; %.0f s' % (
-        len(done), len(extra['lakes']), len(extra['streams_lines']), len(index['sites']), time.time() - T0))
-    return 0
-
+    print('wrote godot/data/ehighlands-ground: %d tiles, %d lagunas, %d streams, %d settlement bakes' % (
+        len(done), len(lakes), len(lines), len(index['sites'])))
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv[1:]))

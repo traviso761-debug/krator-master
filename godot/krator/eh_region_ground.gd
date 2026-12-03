@@ -1013,7 +1013,37 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	var g1: SiteView = SiteView.new(sg[1]) if n_s > 1 else null
 	var g2: SiteView = SiteView.new(sg[2]) if n_s > 2 else null
 	var H := PackedFloat32Array()
-	if cell <= 64.0:
+	# a chunk wholly inside one settlement's core (its bake's full weight) and reached by no other settlement's box: the site's
+	# own heights, the region's never read (where two boxes overlap, the blended path below, which takes them in order)
+	var core_q := -1
+	for q in range(n_s if n_s == 1 else 0):
+		var cq := sp[q * 4 + 2] - sp[q * 4 + 3] * 0.5 - cell * 2.0
+		if absf(x0 - cell - sp[q * 4]) < cq and absf(x0 + cm + cell - sp[q * 4]) < cq and absf(z0 - cell - sp[q * 4 + 1]) < cq and absf(z0 + cm + cell - sp[q * 4 + 1]) < cq:
+			core_q = q
+			break
+	if core_q >= 0:
+		var gc: SiteView = g0 if core_q == 0 else (g1 if core_q == 1 else g2)
+		var csx := sp[core_q * 4]
+		var csz := sp[core_q * 4 + 1]
+		var chalf := sp[core_q * 4 + 2]
+		var cbl := sp[core_q * 4 + 3]
+		H.resize(nb * nb)
+		var ok_core := true
+		for jj in range(-1, nx + 1):
+			var zc := z0 + jj * cell
+			var roc := (jj + 1) * nb + 1
+			for ii in range(-1, nx + 1):
+				var xc := x0 + ii * cell
+				var hc := gc.h(xc - csx, zc - csz)
+				if is_nan(hc) or maxf(absf(xc - csx), absf(zc - csz)) >= chalf - cbl:
+					ok_core = false
+					break
+				H[roc + ii] = hc
+			if not ok_core:
+				break
+		if not ok_core:
+			H = PackedFloat32Array()
+	if H.is_empty() and cell <= 64.0:
 		H = _heights_fast(lv, x0, z0, lt)
 		if not H.is_empty() and sites_on:
 			for jj in range(-1, nx + 1):
@@ -1352,6 +1382,11 @@ func _update_water(cam: Vector3) -> void:
 	if water_node == null or cp.distance_to(_last_water) < 400.0:
 		return
 	_last_water = cp
+	# a few lagunas and streams a frame (a stream is its points' heights and a ribbon: built all at once on a jump they held
+	# the frame for 100 ms); while any are left the scan runs again next frame
+	var budget_l := 4
+	var budget_s := 2
+	var more := false
 	var keep := {}
 	for li in range(region_lakes.size()):
 		var L: Dictionary = region_lakes[li]
@@ -1364,6 +1399,10 @@ func _update_water(cam: Vector3) -> void:
 		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame)
 		if not bool(L.get("own", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
 			continue
+		if budget_l <= 0:
+			more = true
+			continue
+		budget_l -= 1
 		var before := water_node.get_child_count()
 		_lake(water_node, L)
 		if water_node.get_child_count() > before:
@@ -1384,6 +1423,10 @@ func _update_water(cam: Vector3) -> void:
 		keep_s[sid] = true
 		if _stream_nodes.has(sid):
 			continue
+		if budget_s <= 0:
+			more = true
+			continue
+		budget_s -= 1
 		# the region's streams stop at a settlement's own bake (its own streams run there)
 		var own := bool(S.get("own", false))
 		var runs: Array = []
@@ -1410,3 +1453,5 @@ func _update_water(cam: Vector3) -> void:
 			_stream_nodes.erase(sid2_v)
 	stats["lakes_drawn"] = _lake_nodes.size()
 	stats["streams_drawn"] = _stream_nodes.size()
+	if more:
+		_last_water = Vector2(INF, INF)

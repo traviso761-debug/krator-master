@@ -117,7 +117,9 @@ func _process(_dt: float) -> bool:
 		wait = 0
 	elif phase == 2:
 		wait += 1
-		if wait < 30:
+		var tq: Variant = (scene.get("towns") as Dictionary).get("qoripata")
+		# the town builds on a worker now: wait for it to land in the tree (up to ~60 s)
+		if wait < 30 or (wait < 3600 and (tq == null or int((tq as Dictionary).get("state", 0)) != 1)):
 			return false
 		var towns: Dictionary = scene.get("towns")
 		var q: Variant = towns.get("qoripata")

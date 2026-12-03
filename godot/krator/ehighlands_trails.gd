@@ -86,7 +86,7 @@ func update(cam: Vector3) -> void:
 	for P_v: Variant in pieces:
 		var P: Dictionary = P_v
 		var d := cp.distance_to(P["c"])
-		if P["node"] == null and d < PIECE_R and built < 6:
+		if P["node"] == null and d < PIECE_R and built < 3:
 			P["node"] = _piece(trails[int(P["t"])], int(P["k0"]), int(P["k1"]))
 			built += 1
 		elif P["node"] != null and d > PIECE_DROP:
@@ -95,7 +95,7 @@ func update(cam: Vector3) -> void:
 	for C_v: Variant in cairn_recs:
 		var C: Dictionary = C_v
 		var dc := cp.distance_to(C["c"])
-		if C["node"] == null and dc < CAIRN_R and built < 8:
+		if C["node"] == null and dc < CAIRN_R and built < 4:
 			var before := get_child_count()
 			_cairn(C["rec"])
 			if get_child_count() > before:
@@ -107,13 +107,13 @@ func update(cam: Vector3) -> void:
 	for M_v: Variant in mega_recs:
 		var Mg: Dictionary = M_v
 		var dm := cp.distance_to(Mg["c"])
-		if Mg["node"] == null and dm < MEGA_R and built < 8:
+		if Mg["node"] == null and dm < MEGA_R and built < 4:
 			Mg["node"] = _megalith(Mg)
 			built += 1
 		elif Mg["node"] != null and dm > MEGA_R + 3000.0:
 			(Mg["node"] as Node).queue_free()
 			Mg["node"] = null
-	if built >= 6:
+	if built >= 3:
 		_last = Vector2(INF, INF)       # more to build: again next frame
 	var n_p := 0
 	for P2_v: Variant in pieces:

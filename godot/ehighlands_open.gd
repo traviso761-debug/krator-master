@@ -48,6 +48,27 @@ func site_title() -> String:
 	return "Eastern Highlands — the open plateau"
 
 
+## esper.gd's start, each step timed (metrics["load_steps"], and printed: where the load's seconds go)
+func _ready() -> void:
+	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var steps: Array = []
+	var t := Time.get_ticks_msec()
+	var t_all := t
+	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, town, clouds)", _setup_world],
+			["walker and camera", _setup_walker_and_camera], ["puna, sward, crags, fauna, trails", _setup_desert], ["host", _setup_hud],
+			["talk", _setup_talk], ["polities", _setup_polity_governance], ["first view", _apply_initial_view]]:
+		(st[1] as Callable).call()
+		var now := Time.get_ticks_msec()
+		steps.append([st[0], now - t])
+		t = now
+	metrics["load_steps"] = steps
+	metrics["load_ms"] = Time.get_ticks_msec() - t_all
+	var line := ""
+	for s_v: Variant in steps:
+		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
+	print("[ehighlands load] %d ms: %s" % [int(metrics["load_ms"]), line])
+
+
 func site_subtitle() -> String:
 	return "The Guari and Hill Talei country · the megabreccia puna streamed to the horizon, its towns, trails, apachetas and megaliths"
 
@@ -180,10 +201,23 @@ func _site_record(site: String) -> Dictionary:
 	return {}
 
 
-## the towns near the eye built (on the main thread: a town is a few seconds of the kit's builders), the far ones let go
+## the towns near the eye built on a worker (a town is seconds of its kit's builders: built off the tree, then put in it in one
+## step, so the walk does not stop), the far ones let go
+var _town_task := -1
+var _town_job := {}
+var _town_mutex := Mutex.new()
+
+
 func _update_towns(cp: Vector3) -> void:
 	if _no_towns or not build_town:
 		return
+	if _town_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_town_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_town_task)
+		_town_task = -1
+		_finish_town(_town_job)
+		_town_job = {}
 	for site: String in TOWNS.keys():
 		var s := _site_record(site)
 		if s.is_empty():
@@ -191,57 +225,169 @@ func _update_towns(cp: Vector3) -> void:
 		var d := Vector2(cp.x - float(s["x"]), cp.z - float(s["z"])).length()
 		var T: Variant = towns.get(site)
 		if T == null and d < TOWN_MOUNT_R and int(s["state"]) == 2:
-			_mount_town(site, s)
-			return                        # one a frame
+			_town_job = _start_town(site, s)
+			if not _town_job.is_empty():
+				_town_task = WorkerThreadPool.add_task(_build_town_job.bind(_town_job), false, "eh town " + site)
+			return                        # one at a time
 		if T != null and d > TOWN_DROP_R and site != "guari":
 			((T as Dictionary)["node"] as Node).queue_free()
 			towns.erase(site)
 
 
-func _mount_town(site: String, s: Dictionary) -> void:
+func _start_town(site: String, s: Dictionary) -> Dictionary:
 	var spec: Dictionary = TOWNS[site]
-	var t0 := Time.get_ticks_msec()
 	var holder := Node3D.new()
 	holder.name = "Town_" + site
-	var sx: float = s["x"]
-	var sz: float = s["z"]
-	holder.position = Vector3(sx, 0.0, sz)
-	town_root.add_child(holder)
-	var tw: RefCounted = (load(str(spec["town"])) as GDScript).new()
+	holder.position = Vector3(float(s["x"]), 0.0, float(s["z"]))
 	var laid := str(s["dir"]) + str(spec["laid"])
-	if not FileAccess.file_exists(laid) or not tw.call("load_data", laid):
-		towns[site] = {"node": holder, "town": null, "state": 1}
+	towns[site] = {"node": holder, "town": null, "state": 0}
+	if not FileAccess.file_exists(laid):
+		town_root.add_child(holder)
+		towns[site]["state"] = 1
+		return {}
+	return {"site": site, "spec": spec, "holder": holder, "laid": laid, "x": float(s["x"]), "z": float(s["z"]), "sg": _site_ground(site), "t0": Time.get_ticks_msec()}
+
+
+## on a worker: the town's records read, its culture's materials made once, its pieces built under the holder (not yet in the tree)
+func _build_town_job(J: Dictionary) -> void:
+	var spec: Dictionary = J["spec"]
+	var tw: RefCounted = (load(str(spec["town"])) as GDScript).new()
+	if not tw.call("load_data", str(J["laid"])):
 		return
 	var mp := str(spec["mats"])
+	_town_mutex.lock()
 	var mats: Dictionary = _mats_cache.get(mp, {})
+	_town_mutex.unlock()
 	if mats.is_empty():
 		mats = ((load(mp) as GDScript).new()).call("build", repo_root)
+		_town_mutex.lock()
 		_mats_cache[mp] = mats
+		_town_mutex.unlock()
+	var sx: float = J["x"]
+	var sz: float = J["z"]
+	var holder: Node3D = J["holder"]
 	# the town is laid in its own frame (metres from its seat): its builders read the open world's ground shifted there
 	tw.call("build", holder, mats, func(x: float, z: float) -> float: return height_at(x + sx, z + sz))
-	var sg: RefCounted = _site_ground(site)
+	var sg: RefCounted = J["sg"]
 	if sg != null and tw.has_method("build_streets"):
 		tw.call("build_streets", holder, repo_root, sg)
-	towns[site] = {"node": holder, "town": tw, "state": 1}
-	stats["towns_mounted"] = int(stats.get("towns_mounted", 0)) + 1
-	stats["town_ms_" + site] = Time.get_ticks_msec() - t0
+	J["town"] = tw
 
+
+func _finish_town(J: Dictionary) -> void:
+	var site := str(J.get("site", ""))
+	if site == "" or not towns.has(site):
+		return
+	var holder: Node3D = J["holder"]
+	town_root.add_child(holder)
+	towns[site] = {"node": holder, "town": J.get("town"), "state": 1}
+	if J.get("town") != null:
+		_exclude_town(J["town"], float(J["x"]), float(J["z"]))
+	stats["towns_mounted"] = int(stats.get("towns_mounted", 0)) + 1
+	stats["town_ms_" + site] = Time.get_ticks_msec() - int(J["t0"])
+
+
+## a town at once on the main thread (a shot job's jump)
+func _mount_town(site: String, s: Dictionary) -> void:
+	var J := _start_town(site, s)
+	if J.is_empty():
+		return
+	_build_town_job(J)
+	_finish_town(J)
 
 func _setup_life() -> void:
-	super._setup_life()
 	if not metrics.get("ground_loaded", false):
+		super._setup_life()
 		return
-	# the region's trails, apachetas, megaliths and caravans (Guari's own trails come from guari.gd's GuariApacheta below)
+	# the region's trails, apachetas, megaliths and caravans (Guari's own trails come from guari.gd's GuariApacheta below); built
+	# before the sward and the puna's plants are bound, so the cairns are kept clear of them
 	var t0 := Time.get_ticks_msec()
-	apachetas = GuariApacheta.new()
-	apachetas.name = "GuariTrails"
-	world_root.add_child(apachetas)
-	apachetas.call("build", self, region)
 	trails = EhTrails.new()
 	trails.name = "RegionTrails"
 	world_root.add_child(trails)
 	trails.call("build", self, region)
+	var boxes: Array = []
+	for C_v: Variant in (trails.get("cairn_recs") as Array):
+		var C: Dictionary = (C_v as Dictionary)["rec"]
+		var hd := float(C.get("heading", 0.0))
+		# the cairn stands 1.6 m to the trail's left (gu_apacheta.gd _cairn); its loose stones reach ~2 m round it
+		boxes.append([float(C["x"]) + cos(hd) * 1.6, float(C["z"]) - sin(hd) * 1.6, 2.6, 2.6, 0.0])
+	_exclude(boxes, [])
+	super._setup_life()
+	apachetas = GuariApacheta.new()
+	apachetas.name = "GuariTrails"
+	world_root.add_child(apachetas)
+	apachetas.call("build", self, region)
 	metrics["trails_ms"] = Time.get_ticks_msec() - t0
+
+
+## things the puna's plants and the sward keep off (guari/gu_puna.gd's far hash, which both read through _ex_at): boxes
+## [cx, cz, hx, hz, yaw] and segments [ax, az, bx, bz, half width], scene frame. The hash is swapped whole (its rings are built
+## on workers that read it: a new dictionary, never the one they hold, is the one changed)
+func _exclude(boxes: Array, segs: Array) -> void:
+	if desert == null or desert.get("_far") == null:
+		return
+	var cellm := 64.0                 # gu_puna.gd FAR_CELL
+	var f: Dictionary = (desert.get("_far") as Dictionary).duplicate()
+	var put := func(x0: float, z0: float, x1: float, z1: float, e: Array) -> void:
+		for j in range(floori(z0 / cellm), floori(z1 / cellm) + 1):
+			for i in range(floori(x0 / cellm), floori(x1 / cellm) + 1):
+				var k := Vector2i(i, j)
+				var lst: Array = (f[k] as Array).duplicate() if f.has(k) else []
+				lst.append(e)
+				f[k] = lst
+	for b_v: Variant in boxes:
+		var b: Array = b_v
+		var r := sqrt(float(b[2]) * float(b[2]) + float(b[3]) * float(b[3]))
+		put.call(float(b[0]) - r, float(b[1]) - r, float(b[0]) + r, float(b[1]) + r, [float(b[0]), float(b[1]), float(b[2]), float(b[3]), cos(float(b[4])), sin(float(b[4]))])
+	for s_v: Variant in segs:
+		var s: Array = s_v
+		var hw: float = s[4]
+		put.call(minf(float(s[0]), float(s[2])) - hw, minf(float(s[1]), float(s[3])) - hw, maxf(float(s[0]), float(s[2])) + hw, maxf(float(s[1]), float(s[3])) + hw,
+			[float(s[0]), float(s[1]), float(s[2]), float(s[3]), hw])
+	desert.set("_far", f)
+	stats["excluded_boxes"] = int(stats.get("excluded_boxes", 0)) + boxes.size()
+
+
+## a mounted town's ground kept clear of the puna's plants and the sward: its laid zone's box (or its records' boxes) and its
+## roads out, shifted to its seat
+func _exclude_town(tw: RefCounted, sx: float, sz: float) -> void:
+	var laid: Variant = tw.get("laid")
+	if not (laid is Dictionary):
+		return
+	var L: Dictionary = laid
+	var boxes: Array = []
+	var segs: Array = []
+	var zone: Array = L.get("zone", [])
+	if zone.size() > 2:
+		var x0 := INF
+		var z0 := INF
+		var x1 := -INF
+		var z1 := -INF
+		for p_v: Variant in zone:
+			var p: Array = p_v
+			x0 = minf(x0, float(p[0])); z0 = minf(z0, float(p[1])); x1 = maxf(x1, float(p[0])); z1 = maxf(z1, float(p[1]))
+		boxes.append([sx + (x0 + x1) * 0.5, sz + (z0 + z1) * 0.5, (x1 - x0) * 0.5 + 8.0, (z1 - z0) * 0.5 + 8.0, 0.0])
+	for key: String in ["lots", "fixed"]:
+		for r_v: Variant in (L.get(key, []) as Array):
+			if not (r_v is Dictionary):
+				continue
+			var r: Dictionary = r_v
+			if not r.has("x") or not r.has("z"):
+				continue
+			var hx := float(r.get("hx", float(r.get("w", 10.0)) * 0.5)) + 2.0
+			var hz := float(r.get("hz", float(r.get("d", 10.0)) * 0.5)) + 2.0
+			boxes.append([sx + float(r["x"]), sz + float(r["z"]), hx, hz, float(r.get("ry", r.get("yaw", 0.0)))])
+	for w_v: Variant in (L.get("ways", []) as Array) + (L.get("roads_out", []) as Array):
+		if not (w_v is Dictionary):
+			continue
+		var pts: Array = (w_v as Dictionary).get("pts", [])
+		var hw := float((w_v as Dictionary).get("w", 5.0)) * 0.5 + 1.0
+		for i in range(1, pts.size()):
+			var a: Array = pts[i - 1]
+			var b: Array = pts[i]
+			segs.append([sx + float(a[0]), sz + float(a[1]), sx + float(b[0]), sz + float(b[1]), hw])
+	_exclude(boxes, segs)
 
 
 func _process(dt: float) -> void:
