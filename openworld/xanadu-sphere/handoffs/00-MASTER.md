@@ -14,12 +14,13 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   A coarse Godot sphere exists (section 2).
 - **Settled:** D1-D11, the owner's answers of 2026-12-03 (section 3, "Answers"). Start of 01 and 06 approved, once the
   scifi session's merge lands in `godot-unity` (the coordinator says when).
-- **In flight:** the D8 pin sanity check (the master).
+- **In flight:** the map-edit session (`local_bf163a02`): the D8 pin sanity check, the stale copies fixed, and D11a's
+  Abora move queued as an edit (asked 2026-12-03).
 - **Waiting on:** `claude/zealous-wiles-500c7d` (morale, stamina, stealth, wounds, party needs, the ability bar)
   merging into `godot-unity` (the scifi session, under way 2026-12-03; 06 plans on taking them). Sub-sessions branch
   after that lands: from `godot-unity`, or from `main` once Integration 2's `godot-unity` → `main` merge lands. The
   coordinator is reconciling local `godot-unity` (e5dc7fbb4) with `origin/godot-unity` (c51d0d3bd).
-- **Next three steps:** the D8 pin check, and its mismatches with D11a's Abora move to the map-edit session; start 01
+- **Next three steps:** take the map-edit session's pin check and Abora edit back into 01's brief; start 01
   (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
   exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
 - **Open decisions:** none.
