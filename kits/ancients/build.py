@@ -823,14 +823,14 @@ def build_one(target, do_checks, assert_origin):
             bodies[SB_XAK] = sb_xak()
             # the Xanadu kit's library pack (settlements/xanadu/tex, 11 MB of maps): beside the page as dist/ancients.tex.xanadu.js
             # (a sidecar, as the Ancients pack is; inline it put the page over its cap), XAK.bind(KMAT) binds it onto the kit's MAT
-            bodies[SB_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'settlements', 'xanadu'), 'xanadu', side=side)
+            bodies[SB_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'xanadu'), 'xanadu', side=side)
             bodies[SB_AI] = sb_ai()
             extra += [SB_CITY, SB_XAK, SB_XPACK, SB_AI]
         order = sorted(order + extra)
     if target == 'theodiga-today':   # the town's sealed bodies and the packs its kits' maps come from (THEODIGA TODAY above)
         bodies[TH_CITY] = th_city()
         bodies[TH_XAK] = th_xak()
-        bodies[TH_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'settlements', 'xanadu'), 'xanadu', side=side)
+        bodies[TH_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'xanadu'), 'xanadu', side=side)
         bodies[TH_QPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'qiblai'), 'qiblai', side=side)
         order = sorted(order + [TH_CITY, TH_XAK, TH_XPACK, TH_QPACK])
 

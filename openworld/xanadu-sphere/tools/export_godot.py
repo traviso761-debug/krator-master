@@ -40,7 +40,7 @@ ORIGIN_PX = [960, 1540]
 
 LANDFORMS = ["none", "mesa", "pedestal", "hoodoo", "karst", "evaporite", "breccia", "tor"]
 
-# Exact Scale Model 5.1 biome polygons (index 1..6 in polygons.png)
+# Exact Scale Model 5.1 biome polygons (index 1..7 in polygons.png)
 POLYGONS = [
     ("rmvkkmitffbjk", "xanadu"),
     ("rmw52q8d7prwz", "opal valley"),
@@ -48,6 +48,7 @@ POLYGONS = [
     ("rmw536m06wlyf", "twins"),
     ("rmw4wou2y1hhc", "godshearth"),
     ("rmvka7icdn1dq", "the catch"),
+    ("rmvhighrift100", "High Rift"),
 ]
 
 # Subregion default visual & dreamlike tuning presets (live-tunable in Godot HUD [T])
@@ -116,6 +117,19 @@ SUBREGIONS = [
         "mist_density": 0.26,
         "water_tint": [0.08, 0.36, 0.48],
         "vibe": "Serene high-walled Himalayan valley from Strongbow's Great Cataract to Longsong Monastery.",
+    },
+    {
+        "id": "high_rift",
+        "name": "High Rift (Alpine Rim & Endemic Flora)",
+        "poly_idx": 7,
+        "center_px": [1345, 1615],
+        "radius_px": 110,
+        "tint": [0.90, 0.96, 1.04],
+        "dream_sat": 1.18,
+        "alpenglow": 0.56,
+        "mist_density": 0.24,
+        "water_tint": [0.10, 0.44, 0.58],
+        "vibe": "High-altitude basalt rift rim above Oidong with glacial lakes, alpine rhododendrons, cloud-cedars, and High Rift endemic flora.",
     },
     {
         "id": "twins_pass",
