@@ -3,7 +3,12 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 32 prompts** (+2 in section 76, 2026-12-02: Eastern Firebliss geothermal sinter-loam & Barricade timber-earth revetment, plus fixing +1 off from section 75; +1 in section 75, 2026-11-30: `ground.loam.savanna`; +2 in section 74, 2026-11-30: Esper, Solta & Catch-Bowl Bands goat-hair *sāḥa* tent cloth and woven split date-palm matting; +2 remaining in section 73, 2026-11-28: Hush-Kin white-quartz spires & open-palm granite frieze, after 8 prompts / 15 PNGs with alternates were delivered 2026-11-28 and moved to `PROMPTS-archived.md`; +8 in sections 72 and 39, 2026-11-26: 3 sculpted metallic armor plates and 5 P0 cultural textiles; +4 at the Shumar merge, 2026-11-23: the Shumari kit and the Shumar stations, section 71 (59 on its branch; `card.apricot.whorl` optional). Before: 9, +5 at the Marches merge, 2026-11-23: the Xanadu plans' sections 59 and 60 (the lake towns and mines, three; Xanadu on the vertical stack, two), carried by `claude/vibrant-hopper-3x8lwi`, numbered 69 and 70 here. Before: 4, +2 for Gihon's temple, section 68 (59 on its branch), at its merge, 2026-11-23. Before: 2, 2026-11-23: 13 delivered by the owner's Codex batch of that day, `PLAN.md` "Delivered 2026-11-23": the Coyote kit's five, the Marr kit's three, Kirstabal's slate wall, the works pieces' two, the azurite and the beech; left owed, the Rift battery's two. Before: 15, 2026-11-23: 18 more whose sets are in the library, missed by the first prune (bold or heading id lines, `patterns/` ids): sections 37, 43, 44, 45, 47, 54, 59 and 61 now hold notes only, their prompts in `PROMPTS-archived.md`, the sets unwired. Step 4, `claude/openworld-sites-24defd`, merged 2026-11-22: +3 for its Kirstabal slate wall and the Xanadu kit's works pieces, sections 66 and 67 (59 and 60 on its branch); 24 delivered by the Codex batches of 2026-11-16 and 2026-11-17 moved to `PROMPTS-archived.md`, emptying sections 46, 52, 56, 58, 60 and 62. Before: 54, +3 for the Marr kit, section 65 (57 on its branch: main's 57 is the Coyote kit), at its merge, 2026-11-22, checked by `tools/textures/check_prompts.py`; before that, 51: checked by `tools/textures/check_prompts.py` at the merge of main into the integration line, 2026-11-22: main's 82 less 31 the Codex batch of 2026-11-12 had delivered (its note below: sections 32, 38-41, 48-50, 53 and 55 emptied, five of the Tungang kit's 59), plus the eastern highlands' combed beech as section 64; three blocks main had left open closed (`rock.pseudotachylite.mirror`, `rock.amber.blueearth`, `glass.moonglass`); before that, 82: main's 52 and this line's 30: +2 for the Rift battery's station 2, section 51, merged from `claude/galvanic-stations` 2026-11-18; +28 at the merge of `ccr-a96f22b6-0hy616` into main, 2026-11-18, its sections renumbered after main's: the Qiblai kit 58 (43 on the branch; +7), the Tungang kit 59 (43; +11), the mined goods' resource nodes 60 (53; +3), the Xanadui fort 61 (54; +3), Grēṭ-Āil 62 (56; +3), Copper Glacier's azurite tarn 63 (58; +1), after main's Coyote kit took 57; the branch's Opal Valley and Siphon Pits sections were main's 53 and 55; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).; main: +5 for the Coyote kit, section 57, 2026-11-16; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).
+**Count: 6 prompts** (+5 at the merge of godot-unity into claude/batteredisle-open, 2026-12-02: godot-unity's sections 74, 75 and 76 (Esper, Solta and the Bands' tent cloth and palm matting, Mantis's savanna loam, the Eastern Firebliss sinter-loam and Barricade's revetment) renumbered 88, 89 and 90, since integration-4 had used 74-87. Before: 1 prompt** (-67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
+planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
+cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
+prompt here. Four more ids are answered by sets already in the library: section 85. `tools/textures/gen_openai.py --list` checks
+every entry against the library. Before: 27, +2 remaining in section 73, 2026-11-28: Hush-Kin white-quartz spires & open-palm granite frieze, after 8 prompts / 15 PNGs with alternates were delivered 2026-11-28 and moved to `PROMPTS-archived.md`; +8 in sections 72 and 39, 2026-11-26: 3 sculpted metallic armor plates and 5 P0 cultural textiles; +4 at the Shumar merge, 2026-11-23: the Shumari kit and the Shumar stations, section 71 (59 on its branch; `card.apricot.whorl` optional). Before: 9, +5 at the Marches merge, 2026-11-23: the Xanadu plans' sections 59 and 60 (the lake towns and mines, three; Xanadu on the vertical stack, two), carried by `claude/vibrant-hopper-3x8lwi`, numbered 69 and 70 here. Before: 4, +2 for Gihon's temple, section 68 (59 on its branch), at its merge, 2026-11-23. Before: 2, 2026-11-23: 13 delivered by the owner's Codex batch of that day, `PLAN.md` "Delivered 2026-11-23": the Coyote kit's five, the Marr kit's three, Kirstabal's slate wall, the works pieces' two, the azurite and the beech; left owed, the Rift battery's two. Before: 15, 2026-11-23: 18 more whose sets are in the library, missed by the first prune (bold or heading id lines, `patterns/` ids): sections 37, 43, 44, 45, 47, 54, 59 and 61 now hold notes only, their prompts in `PROMPTS-archived.md`, the sets unwired. Step 4, `claude/openworld-sites-24defd`, merged 2026-11-22: +3 for its Kirstabal slate wall and the Xanadu kit's works pieces, sections 66 and 67 (59 and 60 on its branch); 24 delivered by the Codex batches of 2026-11-16 and 2026-11-17 moved to `PROMPTS-archived.md`, emptying sections 46, 52, 56, 58, 60 and 62. Before: 54, +3 for the Marr kit, section 65 (57 on its branch: main's 57 is the Coyote kit), at its merge, 2026-11-22, checked by `tools/textures/check_prompts.py`; before that, 51: checked by `tools/textures/check_prompts.py` at the merge of main into the integration line, 2026-11-22: main's 82 less 31 the Codex batch of 2026-11-12 had delivered (its note below: sections 32, 38-41, 48-50, 53 and 55 emptied, five of the Tungang kit's 59), plus the eastern highlands' combed beech as section 64; three blocks main had left open closed (`rock.pseudotachylite.mirror`, `rock.amber.blueearth`, `glass.moonglass`); before that, 82: main's 52 and this line's 30: +2 for the Rift battery's station 2, section 51, merged from `claude/galvanic-stations` 2026-11-18; +28 at the merge of `ccr-a96f22b6-0hy616` into main, 2026-11-18, its sections renumbered after main's: the Qiblai kit 58 (43 on the branch; +7), the Tungang kit 59 (43; +11), the mined goods' resource nodes 60 (53; +3), the Xanadui fort 61 (54; +3), Grēṭ-Āil 62 (56; +3), Copper Glacier's azurite tarn 63 (58; +1), after main's Coyote kit took 57; the branch's Opal Valley and Siphon Pits sections were main's 53 and 55; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).; main: +5 for the Coyote kit, section 57, 2026-11-16; +1 for the pancake domes, section 56 (43 on its branch); +3 for Opal Valley, section 53, +4 for the Cliff Lungs, section 54, and +3 for the Siphon Pits, section 55, at the merge of 2026-11-16 (numbered 46, 44 and 46 on their branches); +6 for the Arch, section 52, and +3 for the Rift battery, section 51, at Integration 3, 2026-11-11; +3 for the Tiers, section 50; 19 fenced blocks, counted by their fences, and the Ancient Transit's three table rows at the second integration merge, 2026-11-11: sections 43-49 added since, the Ancient Transit, Firebliss, the NE outer wall and the Great Chasm among them; before that, 2026-11-10, after -22 delivered from sections 37, 40, 41 and 42: `PLAN.md`, "Delivered 2026-11-10"; the hand count before was 36, and two blocks had lost their closing fence; 2026-11-09: +11 for Erewhon's citadel, section 41; +2 for the Tents kit's army and Eternian cloths, section 42; +3 for the southern highlands' upper stations, section 37; +15 for the hyperjungle's lands and the savannah rims, section 40, 2026-11-08; counted 2026-11-04 before them).
 
 **Delivered 2026-11-28** (`PLAN.md` "Delivered 2026-11-28", `tools/textures/batches/totem-kits-2026-11-28.json`): 8 of section 73's 10 prompts (15 sets including `.b`/`.c` alternates: `wood.totem.adzed`, `.b`; `patterns/hayrant/cyber-formline`, `.b`, `.c`; `metal.totem.cyber`, `.b`; `patterns/timpar/formline-crest`, `.b`; `patterns/hueru/nautical-totem`, `.b`; `patterns/painted/rarrk-bark`; `rock.danxia.handstencils`, `.b`; `patterns/dzagh-vardzi/tuff-panduri-frieze`), moved to `PROMPTS-archived.md`, wired and packed across `kits/hayrant`, `kits/timpar-kuran`, `kits/hueru-kuran`, `kits/painted-men`, and `kits/dzagh-vardzi`. Still owed in section 73: `mineral.quartz.milky.stepped` and `patterns/hush-kin/open-palm-granite` (`kits/hush-kin`).
 
@@ -31,10 +36,19 @@ entry lives only on the Ancient's Valley branches (`claude/ancient-vehicles-935f
 in the library, not wired (the Motor Vehicles kit's `scorched` slot is on those branches); **delete that entry and wire the slot at
 their merge**. Still owed: `rock.megabreccia` (section 32, nhighlands' crater wall: the polished slab is not it).
 
-Open prompt files elsewhere in this folder (`PROMPTS-ready.md`, `PROMPTS-nomads.md`, `PROMPTS-iziz-beast-riders.md`) are older history; their open rows were copied here.
+Open prompt files elsewhere in this folder (`PROMPTS-ready.md`, `PROMPTS-nomads.md`, `PROMPTS-iziz-beast-riders.md`) are older history; their open rows were copied here (all but `PROMPTS-ready.md`'s eight Voth canton blocks, missed until
+the audit of 2026-12-01: section 82).
 
 ## How to deliver
 
+- **Or generate by API:** `python3 tools/textures/gen_openai.py --list` checks every entry here against the library and
+  the batch files (this file falls behind deliveries); `--ids <id,...>` is a dry run, `--go` sends it to OpenAI's Images
+  API (the owner's `OPENAI_API_KEY`; capped by `--max`). It saves the images named after their ids, outside the repo, with
+  draft batch files for the steps below. Its docstring has the rest.
+- **Or through Meshy** (the owner's credits, 9 an image on gpt-image-2): `python3 tools/textures/gen_meshy.py plan --ids ...`
+  writes the jobs with each prompt in Meshy's 600-character form (boilerplate shortened; `tools/textures/meshy-short.json`
+  holds hand short forms of the long ones: **when a prompt here changes, change its short form too**); a session sends them
+  with the Meshy connector and `gen_meshy.py fetch` saves each image and its draft batch record. Its docstring has the rest.
 - **Name each image after its id** (slashes become folders: `patterns/islander/gable-west.png`). Square 2048 px unless
   the entry says otherwise. A scan that matches is as good as a generated image.
 - **Process.** Surfaces and pattern sheets: write a batch file in `tools/textures/batches/` (the exact prompt goes in
@@ -336,8 +350,6 @@ relict chimneys and the paint alone for the brine's muds on the shelf. **5 promp
 
 | id | Material line |
 |---|---|
-| `rock.sulfide.chimney` | The weathered wall of a dead hydrothermal chimney, seen close: porous black sulfide (#1e1a18, #2c2622) in rough vertical layers and small flanges, a rust and ochre skin (#7a3a1c, #a8622a) over most of it, broken where black glittering pyrite shows through, white anhydrite (#d0c8b8) in the pores, a brassy chalcopyrite lining (#9a8240) in one cut channel. Macro, even light. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained. |
-| `ground.brine.mud` | Banded metalliferous mud on the drying edge of a hot brine pool, seen from above: thin parallel bands of red-brown iron oxide (#7a3a22), black sulfide (#2a2622), olive-green iron silicate (#4e5236) and a pale anhydrite crust (#cfc6b4), cracked where it has dried, glossy-wet at one edge. Macro, even light. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained. |
 ## 61. The Xanadui fort (`kits/xanadu`, the fort asset of `settlements/strongwall/PLAN.md` section 5, 2026-11-16)
 
 The owner, 2026-11-16: "I'm open to new texture proposals". These are for the fort asset that Strongwall, the Marches' watch
@@ -404,17 +416,7 @@ The owner, 2026-11-17: Gihon's "temple is spectacularly decorated with both [gol
 `MAT.xGold` (a plain metallic tint, no set), and its opal inlay (the bands, friezes, mural panels and the stelae before its stair)
 draws a **procedural stand-in**, `MAT.xOpal` (a milky, slightly metallic tint per instance from five opal hues): no library set is
 gilt leaf or opal inlay. They land as `metal.gilt.leaf` and `inlay.opal` in the library, the Xanadu kit's `materials.json` binding
-`xGold`/`xGoldDS` (wherever the kit gilds: every Xanadu page would take it at the all-builds rebuild) and `xOpal`. **2 prompts.**
-
-`metal.gilt.leaf` (gilt roofs, domes, finials and the gilt palace walls; 1 m a tile; warm gold, its own colour kept):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: gold leaf laid over beaten copper sheet on a temple roof, in overlapping square leaves about 8 cm across with faint straight seams where leaf overlaps leaf, a few leaves slightly wrinkled or burnished brighter, here and there a small worn patch where the warm red-brown copper shows through, a faint trace of old lacquer in the seams, no dirt. Rich warm gold, evenly lit, the metal's sheen shown only as slight tone variation between leaves.
-```
-
-`inlay.opal` (the opal inlay of the temple's bands, friezes and panels; 0.5 m a tile; its colours kept, not tinted):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a dense inlay of polished precious opal set in dark grey-black slate, the opal pieces cut as small irregular flat tesserae 1 to 4 cm across fitted closely in a loose geometric lattice of interlocking stars and hexagons, each piece showing opal's play of colour as patches of vivid green, blue, violet and flame orange within a milky white or deep blue-black body, the colours different from piece to piece, thin dark mortar lines between pieces, a few pieces of pale common opal (potch) among them, no gold, no glare.
-```
+`xGold`/`xGoldDS` (wherever the kit gilds: every Xanadu page would take it at the all-builds rebuild) and `xOpal`. **0 prompts.** (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
 
 ## 69. Xanadu's lake towns and mines (`settlements/xanadu-lake`, `settlements/xanadu/WORKS-PLAN.md`, 2026-11-22)
 
@@ -424,25 +426,7 @@ The twenty lake towns of the shared target and the two mines' camps (plans only;
 of what they draw is in the library (`roof.thatch.reed`, `ground.reedbed`, `rock.wet.dark`, `rock.hewn.drillmarked`,
 `ground.tundra`, `rock.opal.matrix`); `ground.dyeworks` and `ground.sulfur.crust` were delivered 2026-11-23 (section 67, archived). Three are not.
 They land in the library; the lake-town target's and `kits/xanadu`'s `materials.json` take them when the pieces that use
-them are built. Until then the stand-in each row names is drawn and said in the build's `KNOWN_ISSUES.md`. **3 prompts.**
-
-`stone.ghat.wet` (the landing stairs into the lake at every lake town, and the quays' lower courses; 2 m a tile; the stand-in
-is `stone.cut` darkened):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on stone surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the worn grey-brown volcanic stone blocks of an old lake-shore landing stair, the blocks laid in rough courses with wide weathered joints, their edges rounded by centuries of feet and water; the stone dark and damp, with a band of slick green-black algae and pale lime scale in the joints, a few tiny snail shells and grit, small chips and pits in the surfaces. Muted dark greys, olive green and black, not glossy.
-```
-
-`ground.sherds` (Pāṭari's kiln yards and the potters' lanes, paved and strewn with broken pots; 4 m a tile; the stand-in is
-`ceramic.terracotta` on `ground.ash.soil`):
-```
-Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trodden yard of an old potters' kiln works, packed reddish-brown earth thickly strewn and half buried with broken pottery sherds of every size, unglazed red and buff terracotta, a few pieces of dark smoked pot and pale cream slip, flat curved fragments and broken rims lying every which way, grey wood ash in patches near where the kilns would be, fine red clay dust. Earthy, warm, matte.
-```
-
-`ground.tailings.ore` (the spoil and tailings heaps of Kōlḍ-Lōḍ's gold mines and the opal diggings; 4 m a tile; the stand-in
-is `ground.fellfield.fines` tinted):
-```
-Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: mine tailings and crushed waste rock dumped from a hard-rock mine, angular grey and blue-grey broken rock from fist-sized lumps down to coarse sand and fine grey powder, streaked with rusty orange and ochre iron staining and a few pale quartz fragments, small patches of fine wet grey silt where water has run, no plants. Neutral greys with rust streaks, matte, dusty.
-```
+them are built. Until then the stand-in each row names is drawn and said in the build's `KNOWN_ISSUES.md`. **0 prompts.** (3 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
 
 ## 70. Xanadu on the vertical stack (`settlements/xanadu/STACK-PLAN.md`, 2026-11-22)
 
@@ -451,19 +435,7 @@ Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat
 Xanadu's own S4 ground-layer set for Godot (the owner, 2026-11-22: "Xanadu's own layer set") and the stack's glazed-surface
 case (M1-M2). The rest of the set is in the library (`ground.grass.lush`, `ground.terrace.field`, `ground.redsoil`,
 `ground.shingle`, `rock.tuff`) or owed in section 69 (`stone.ghat.wet`). They land in the library in today's packing;
-`godot/tools/pack_ground_layers.py`'s `xanadu` set and `kits/xanadu/materials.json` take them. **2 prompts.**
-
-`ground.paddy.wet` (S4 layer 3: the Vale's rice paddies and the lake's flooded margins; 4 m a tile; the stand-in is
-`ground.brown_mud_02`):
-```
-Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the soft wet grey-brown mud of a flooded rice paddy after the harvest, a few centimetres of muddy water standing in shallow puddles between low smooth mud ridges, rows of short cut rice stubble poking up in loose lines, scattered straw, faint footprints and the pocked marks of rain, small patches of green algae scum. Muted earthy browns and olive greys, damp but not glossy.
-```
-
-`tile.dome.bannai` (the domes' and drums' glazed brick, laid in banna'i pattern: the Pleasure Dome, the temples' drums; 2 m a
-tile; full colour; the glazed class, so its normals are packed at 8 bits on the web):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a Persian banna'i wall of small fired bricks laid in running bond with thin pale mortar joints, about a third of the bricks glazed in deep turquoise and cobalt blue and the rest left plain warm buff, the glazed bricks set to form a repeating angular geometric pattern of interlocking squares and stepped diamonds; the glaze slightly uneven with fine crazing and a few chipped corners showing the buff body beneath, the plain bricks a little rough and sandy. Full colour: turquoise #2aa3a0, cobalt #1f3f8a, buff brick #c9a77a, mortar #d8cdb8.
-```
+`godot/tools/pack_ground_layers.py`'s `xanadu` set and `kits/xanadu/materials.json` take them. **0 prompts.** (1 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
 
 ## 71. The Shumari kit and Shumar stations (`kits/shumari`, `biomes/shighlands` `--station shumar`, 2026-11-17)
 
@@ -471,51 +443,11 @@ Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front
 
 For `kits/shumari/PLAN.md` (§7) and `biomes/shighlands/PLAN-STATIONS.md` ("Shumar: the western dry-plateau stations"). The kit draws library stand-ins until these land (`stone.stucco.yeseria` for the carved dome, per-course `stone.basalt.polished` + `stone.travertine` for *ablaq*, `patterns/common/jali-diamond` for the blade grille, `card.broadleaf` for the twist-apricot sprig). **3 surface/cut-out prompts + 1 optional flora card:**
 
-`stone.dome.mamluk` (carved stone Mamluk dome relief, `refs/01-mamluk-carved-dome-ablaq.png`; tintable, 1.8 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: dressed pale highland limestone and volcanic tuff carved in deep crisp Mamluk Cairo dome relief: an interlocking geometric star-and-polygon strapwork lattice (eight- and twelve-pointed stars) filled with tight chiselled split-palmette and arabesque scrollwork, recessed background pockets ~15 mm deep with fine tooth-chisel marks, weathered mortar hairlines following the ashlar blocks underneath. Keep colours natural warm stone grey-buff (#c8beaa to #9e9482, recesses #6e6658) and even, so the texture can be tinted without looking stained.
-```
-
-`masonry.ablaq.basalt` (highland *ablaq* banded ashlar, `refs/01` and `refs/03`; full colour, 2.4 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: monumental Mamluk ablaq ashlar masonry built of highland stone in strict horizontal courses (six courses per tile): alternating courses of finely dressed charcoal-black vesicular basalt (#2c2e34 to #3d4048) and warm cream highland travertine limestone (#d8cdb6 to #c4b79e), separated every third course by a narrow dressed band of deep oxide-crimson ironstone (#7c2b28), tight lime mortar joints (#aba292), subtle chisel tooling and slight frost-spalled arrises. Full colour, do not mute.
-```
-
-`stone.jali.blade` (pierced Mamluk/Shumari stone window grille, `refs/02`; cut-out on magenta, 1.2 m a tile):
-```
-Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) filling every pierced opening cleanly with crisp hard edges and zero anti-aliased pink halo; no magenta, pink or purple anywhere on the stone. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a pierced carved dark-grey basalt stone window screen (mashrabiya / jali) in angular Mamluk geometric lattice: interlocking octagons, sharp notched-blade chevrons and six-pointed stars with bevelled chiselled stone bars (#46484e to #5c5e66), framing clean geometric apertures (#ff00ff). No text, no border, no watermark.
-```
-
-`card.apricot.whorl` (optional, for `biomes/shighlands` `--station shumar`'s `whorlapricot`; 3x3 sprig sheet on magenta):
-```
-Flat sheet of nine separate botanical twig cut-outs arranged in a clean 3x3 grid with generous margin between cells, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject (blossoms warm ivory-white #f6efe4 with golden-amber stamens #c88a28 and deep rust-red sepals #8e2e24, never pink). Flat, even, shadowless lighting. Subject: nine sprigs of a highland wild apricot tree whose leaves and blossoms grow in tight five-ranked spiral whorls around dark reddish-brown woody twigs: six sprigs with crisp ovate serrated green-bronze leaves (#587038 to #7c8840) and small ivory five-petalled stone-fruit blossoms, three sprigs bearing small ripe golden-ochre apricots (#d88c32) nestled in leaf whorls. No text, no border, no watermark.
-```
-
 ## Stalker Gate (`biomes/stalker-gate`, planned 2026-11-25)
 
 Its `PLAN.md` section 9. The reuse list (basalt, talus, puna, tundra, snow, sinter, travertine, aufeis, cushion, ichu,
 lichen, polygon turf) covers most of the kit; these four have no set in the library. Nothing is built yet, so nothing is
 standing in for them.
-
-`rock.basalt.frostshatter` (the kit's commonest surface: the angular frost-wedged talus of every defile floor and chute):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a bed of freshly frost-shattered basalt talus, angular blocky fragments from fist to head sized packed edge to edge at every orientation, every face a sharp flat fracture plane with crisp unworn edges and no rounding whatsoever, the rock blue-black to charcoal (#2b2d31) with paler grey-green weathered faces (#6c7068) where a fragment has lain exposed, fine grey rock flour and splinters filling the gaps between blocks, a few faces showing thin pale frost-rime in their shadows. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
-```
-
-`ground.rime.crust` (the condensate line round Lake Vapora, where the steam meets the freezing air):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a mineral crust furred over with rime ice, a damp pale grey-buff sinter base (#b9b2a4) showing in patches between a growth of fine white feathery frost crystals that stand up off the surface in soft needle clusters, thicker and more matted in the hollows and thinning to bare wet crust on the high points, a faint warm ochre mineral staining (#8a7450) under the ice where the water has run. Full colour: not tinted.
-```
-
-`card.krummholz` (the wind-trained scrub of every lee pocket; a sheet of cut-outs, all growth to one side):
-```
-Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background. Flat, even, shadowless lighting. Subject: six separate clumps of wind-flagged alpine krummholz scrub, each a low gnarled woody mat whose every branch and needle-spray is swept hard to the RIGHT as if under a permanent gale, the windward side bare and abraded to grey stripped wood, the leeward side carrying short dense dark blue-green needle foliage in flattened streaming tufts, trunks thick and contorted close to the ground, no upright leader on any of them. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
-```
-
-`card.slotgrass` (the venturi grass of the pinches: stiff triangular blades that hum in the gale):
-```
-Flat sheet of cut-outs, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background. Flat, even, shadowless lighting. Subject: eight separate tussocks of stiff alpine bunchgrass, each a tight basal clump throwing up straight rigid blades that are visibly thick and triangular in cross-section rather than flat, held upright and only slightly bent, the blades a dull grey-green (#7f8a6a) drying to straw (#b9a877) at the tips, a few dead blades from last season pale and bleached at the clump's outside. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
-```
 
 ## Gaps with no prompt yet
 
@@ -544,27 +476,6 @@ nine sprays held by their stems (`"stems"`, measured into `card-bases.json`) fit
 
 Three remaining metal/plate textures missing from `core/materials/library/` for the sculpted 3D rigid plate pass (`metal.steel.hammered` delivered 2026-11-26 via `charactermodels-2026-11-26.json`).
 
-#### `metal.brass.burnished`
-- Used by: `cyber_liches`, `ring_sea_mariners`, `bandits`, `fellgangs`, `hazmat_and_trades` (`fabric='metal.brass'`). Full colour.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Burnished hammered naval and clockwork brass plate: warm golden-yellow brass (#c8a048) with fine spun-metal brushing, subtle hand-hammered micro-facets, and light tarnished olive-brown (#6e5828) patina settled in tiny pores and micro-scratches, no green verdigris blobs. Full colour.
-```
-
-#### `metal.chrome.porcelain`
-- Used by: `eternian`, `cyber_liches`, `iziz` (`fabric='metal.chrome'`). Near-colourless, tintable.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Smooth pale chrome-porcelain cybernetic armor shell: ultra-fine brushed satin pale silver-white alloy (#d4d8dc) divided by crisp razor-thin rectilinear panel seams and microscopic recessed fasteners, subtle directional machine-milled sheen, zero rust or dirt. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
-```
-
-#### `armor.plate.fluted`
-- Used by: `armor.py` (`cuirass_plate(style='gothic'|'cyber_plate')`, `sculpted_greaves`, `eternian`, `iron_republic_full`, `vothic`). Near-colourless, tintable.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Fluted Gothic plate armor surface seen straight on: crisp parallel vertical raised ridges and shallow concave channels spaced two centimetres apart in satin-polished neutral grey steel (#94989e), subtle dark crease lining inside each flute valley and micro-scratches along the ridge crests, repeating cleanly both horizontally and vertically. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
-```
-
 ---
 
 ## 37. New `P0` Wardrobe, Hazmat, Cryo & Extraplanar Builds (`core/charactermodels`, built 2026-11-26)
@@ -582,60 +493,168 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 
 Five signature cultural textiles to elevate the newly built `P0` outfits (`jimjam`, `painted_men`, `islanders`, `free_clans`, `hazmat_and_trades`) from procedural patterns to rich woven/dyed library sheets.
 
-#### `patterns/jimjam/astral-silk-brocade`
-- Used by: `jimjam.py` (`raja_concordance`, *Wanderer* astronomical schools). Full colour.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Indian-astral woven silk brocade panel: deep vermilion-crimson (#9a1e22) and saffron-gold (#d89c28) silk ground woven with repeating geometric astrolabe medallions, eight-pointed lotus stars, and delicate golden orbital arcs in metallic gold thread (#e2be58) and alabaster cream (#ece6d4), fine silk weft sheen throughout. Full colour.
-```
-
-#### `patterns/painted-men/chilkat-totem-weave`
-- Used by: `painted_men.py` (`pc_raven_reiver`, `totem_warden`, clan cloaks & tunics). Full colour.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Pacific Northwest Chilkat twined wool-and-cedar-bark blanket weave: bold symmetrical ovoids, U-forms, and stylized raven-eye totem motifs outlined in charcoal black (#1a1818) and filled with mountain-goat wool ivory (#e6dfd0), mineral ochre-yellow (#c89a2e), and copper-turquoise (#2a7c7a), dense twined yarn texture visible across every band. Full colour.
-```
-
-#### `patterns/islanders/kautoa-hinggi-ikat`
-- Used by: `islanders.py` (`king_of_kautoa`, `Kautoa`, `Rumah`, `Hetanini` royal wraps & mantles). Full colour.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Sumba hinggi warp-ikat woven cotton cloth: horizontal ceremonial bands in deep sea-indigo (#1e324a) and rust-madder red (#8a2c22) alternating with narrow ochre (#c69232) and bone-cream (#e4dac4) geometric diamond-and-hook borders, characteristic softly feathered ikat-dyed warp threads throughout. Full colour.
-```
-
-#### `patterns/free-clans/ardent-tartan-plaid`
-- Used by: `free_clans.py` (`bronze_gunner`, `nine_clan_jarl`, `ardent_axeman` Highland plaids & trews). Full colour.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative heavy fulled Highland wool tartan twill: bold intersecting sett of deep madder-crimson (#882420), highland bog-moss green (#2c4430), dark peat charcoal (#202224), and thin overcheck stripes of gorse-ochre (#cfa034), crisp diagonal 2/2 wool twill weave texture throughout. Full colour.
-```
-
-#### `cloth.linen.stained_apron`
-- Used by: `hazmat_and_trades.py` (universal `44`-trade civic aprons: blacksmith, butcher, baker, innkeeper, stevedore). Near-colourless, tintable.
-
-```
-Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Heavy unbleached coarse workshop canvas and linen apron cloth seen close up: sturdy plain-weave slubbed threads in neutral warm pale grey (#b4b0a6) with subtle soft weathered mottling, faint worn crease lines, and light workshop dusting, no bright colours or harsh stains. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.
-```
-
 ---
 
 ## 73. Hush-Kin white-quartz sanctuary (`kits/hush-kin`, 2026-11-28)
 
-Eight prompts from this batch were delivered 2026-11-28 (`wood.totem.adzed` + `.b`, `patterns/hayrant/cyber-formline` + `.b`/`.c`, `metal.totem.cyber` + `.b`, `patterns/timpar/formline-crest` + `.b`, `patterns/hueru/nautical-totem` + `.b`, `patterns/painted/rarrk-bark`, `rock.danxia.handstencils` + `.b`, `patterns/dzagh-vardzi/tuff-panduri-frieze`; archived in `PROMPTS-archived.md`, section 72). Two remain for `kits/hush-kin` (`rock.quartz.vein` and `rock.pegmatite` + procedural relief stand in until delivery). **2 prompts.**
-
-`mineral.quartz.milky.stepped` (gleaming dressed snow-white milky-quartz spire masonry for `kits/hush-kin`; full colour, 1.4 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on stone surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: finely dressed courses of pure snow-white milky vein-quartz and semi-translucent rock-crystal ashlar blocks (#f5f4ef to #e4e8ec) laid with razor-thin silver-grey mortar hairlines (#b8c0c8); each block shows subtle natural crystalline cleavage facets, faint internal cool ice-grey quartz phantoms (#ccd6de), and crisp bevelled arrises that catch light cleanly without dirt or moss. Full colour: not tinted.
-```
-
-`patterns/hush-kin/open-palm-granite` (*Handspeak* raised open-palm & `440 Hz` harmonic sanctuary frieze for `kits/hush-kin`; full colour pattern sheet, `"pattern": true`, 1.8 m a tile):
-```
-Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on decorative stone panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a serene architectural frieze of pale silver-grey pegmatite granite (#c6cacf) bordered by dark blue-grey slate bands (#485460), carved and inlaid with repeating snow-white milky-quartz (#f6f5f0) raised open-palm hand emblems set inside concentric bronze (#a88244) and polished emerald-nephrite (#2c8a5e) harmonic rings linked by smooth sinusoidal acoustic wave-bands. Full colour: not tinted.
-```
+Eight prompts from this batch were delivered 2026-11-28 (`wood.totem.adzed` + `.b`, `patterns/hayrant/cyber-formline` + `.b`/`.c`, `metal.totem.cyber` + `.b`, `patterns/timpar/formline-crest` + `.b`, `patterns/hueru/nautical-totem` + `.b`, `patterns/painted/rarrk-bark`, `rock.danxia.handstencils` + `.b`, `patterns/dzagh-vardzi/tuff-panduri-frieze`; archived in `PROMPTS-archived.md`, section 72). Two remain for `kits/hush-kin` (`rock.quartz.vein` and `rock.pegmatite` + procedural relief stand in until delivery). **0 prompts.** (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
 
 ---
 
-## 74. Esper, Solta & Catch-Bowl Bands (`kits/desert-nomads`, `kits/catalog`, 2026-11-30)
+## 74. The Great Double Delta's sponges, sea-pens and pen-shells (`biomes/doubledelta`, 2026-12-01)
+
+The five slots of `biomes/doubledelta/PLAN.md` section 9.2 (step D0 asked for them here). `materials.json` draws library
+stand-ins today (`KNOWN_ISSUES.md`, "Bespoke library card slots"): `organic.sponge` for the chimney-sponge bioherms,
+`card.flora.coral`, `card.fan.rainbow` and `card.seaweed` for the sea-pen, whip-pen and hydroid meadows, `shell.ribbed` with
+`fibre.rope.twist` for the pen-shell beds. The sets land in the library and swap into the `lib` of those families (`sponge`;
+`seapen`, `whippen` and `hydroid`, whose `stems` cells are re-measured on the new sheet; `penshell` and `byssus`). The
+build tints all of them per instance, so all three are tintable. Two of the five are already in the library (Reuse instead,
+below). **0 prompts.** (3 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
+
+## 75. The Drownlands' teal-sap mangroves, shoal sponges and drowned snags (`biomes/drownlands`, 2026-12-01)
+
+The four slots of `biomes/drownlands/PLAN.md` section 6.3 (step DL0 asked for them here). `materials.json` draws library
+stand-ins today (`KNOWN_ISSUES.md`, "Custom library material prompts"): `bark.prismgum` tinted teal (`tealsap`) on the
+`verdigrismangrove` scars, `organic.sponge` (`ground.sponge`, `sponge`) for the sponge-coral pavements, `wood.gnarled` (`snag`)
+with `organic.barnacle` (`oyster`) for the oyster-sleeved snags, `mineral.crust.brucite` (`ground.brucite`, `brucite`) for the
+brucite chimneys. The sets land in the library and swap into those families' `lib`; the three below are full colour (their
+colour is the point), so their families' `keep` goes to 1. The brucite sinter is already served (Reuse instead, below).
+**0 prompts.** (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+## 76. The Crook's sponges, porcelain ferns, rust cedars, rimstone and hearth-rings (`biomes/crook`, 2026-12-01)
+
+The six slots of `biomes/crook/PLAN.md` section 6.3 (step C0 asked for them here). `materials.json` draws library stand-ins
+today (`KNOWN_ISSUES.md`, "Bespoke material-library sets"): `organic.cap.porous` and `organic.sponge` (`sponge.chimney`,
+`sponge.cushion`) for the lithistid shore sponges, `organic.chalicecap` (`sponge.cup`) for the canopy cups, `card.fern`
+(`skarnfern`) for the porcelain ferns, `bark.armored` (`bark.rust`) for the skarn cedars, `ground.travertine.acid` and
+`ground.rust.terrace` (`ground.travertine`, `rimstone.lip`) for the rimstone steps, `card.crop.rosette` (`rosette`) for the
+hearth-rings. The sets land in the library and swap into those families' `lib`. The sponges and the fern are tintable, as the
+build tints them now; the cedar bark, the rimstone and the rosette are full colour (several hues in one surface), so their
+families' `keep` goes to 1. **0 prompts.** (6 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
+
+## 77. Spider Lake's silk structures, spindle-willows and degumming springs (`biomes/spiderlake`, 2026-12-01)
+
+The four slots of `biomes/spiderlake/PLAN.md` section 6 (its sampler-budget list; step SL0 asked for them here).
+`materials.json` draws library stand-ins today (`KNOWN_ISSUES.md`, "Bespoke material-library sets"): `cloth.silk`
+(`silk.curtain`) for the bridge-curtains, `cloth.felt` (`silk.pavilion`) for the brood-pavilion domes,
+`bark.bark_willow_02` (`bark.willow`) for the spindle-willows, `ground.travertine.white` (`ground.travertine`) for the warm
+degumming springs. The sets land in the library and swap into those families' `lib`. The silk and the willow are tintable, as
+the build tints them now (the gold of the silk is its tint); the spring sinter is full colour, its golden film the point.
+**0 prompts.** (4 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
+
+---
+
+## 78. The Arachnoid Canyons (`biomes/arachnoids`, 2026-12-01)
+
+The four-station canyon kit (`PLAN.md` section 6.3 and step AC0, which said to add its four prompts here; they never arrived).
+`KNOWN_ISSUES.md` names the stand-ins: `ground.obsidian` (the `ground.vitrophyre` KGROUND family, a polished pebble mosaic, not
+talus), `cloth.silk` (the bridge-webs' `silk.sheet` capture decks), `organic.cap.orange` (`organic.sinter`) and `card.crop.rosette`
+(the `dikeclaw` card). Each set lands by swapping that family's `"lib"` in `biomes/arachnoids/materials.json`, then
+`python3 tools/textures/pack.py biomes/arachnoids`. The fourth id, `organic.sinter.therm`, is served by `ground.mat.thermal`
+already in the library (see "Reuse instead"). **1 prompt.** (2 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
+
+`card.web.chasmcable` (the communal bridge-webs' capture decks, 35-85 m over the slot gorge on station 1: the `silk.sheet`
+family, drawn transparent over the deck's catenary strip, the golden-gunmetal colour put on by the batcher's vertex colours; the
+stand-in now is `cloth.silk`; tintable (the family keeps 0.1); about 5.5 m along the deck a tile, so it repeats along the span):
+```
+Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) showing through every open gap of the web with crisp hard edges and no anti-aliased pink halo; no magenta, pink or purple anywhere in the silk; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Material: a section of a giant colonial spider's bridge-web seen straight on, filling the whole frame as an open net: four thick rope-like primary cables running straight from left to right across the frame, each twisted from many glossy strands and a finger thick, tied to one another every hand-span by shorter cross-cables at slight angles, and between them a dense mesh of finer capture threads in an irregular hexagonal and radial lattice, some threads doubled or sagging, small beads of condensed mist strung along the finer threads, a few torn and frayed threads hanging loose; about half the frame is open gaps. The silk pale silvery-grey with a faint pearly lustre. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.
+```
+
+## 79. The Compass Hills (`biomes/compasshills`, 2026-12-01)
+
+The four-station magnetic cuesta kit (`PLAN.md` sections 2, 3 and 4.A; step CH0 said to add its four prompts here; they never
+arrived). `KNOWN_ISSUES.md` names the stand-ins: `rock.hematite.mirror` and `rock.gneiss.banded` for the banded-ironstone tors
+and scarps (the `rock.ironstone` and `rock.banded` families), `ground.sand.black` for the field-line iron-sand ripples (the
+`ground.sand.magnetite` KGROUND family), `card.sage` for the `compassbush` blades (`compassleaf`) and `rock.lichen.circles` for the
+isogauss stripe-lichen (`organic.isogauss`). The near matches were checked: `ground.ironstone` is a laterite pavement,
+`rock.magnetite` massive unbanded ore, `rock.gneiss.banded` a gneiss without the jasper, and `ground.sand.black` an unrippled
+volcanic sand without the iron sheen, so none of them serves. Each set lands by swapping that family's `"lib"` in
+`biomes/compasshills/materials.json`, then `python3 tools/textures/pack.py biomes/compasshills`. **0 prompts.** (3 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+`ground.sand.magnetite` (the black magnetite sand ripples on bare ironstone ledges and the gorge's placer bars: the
+## 80. The Dome (`biomes/thedome`, 2026-12-01)
+
+The four-station granite-porphyry laccolith kit (`PLAN.md` section 6.3, "Four targeted prompts", and step DM0, which said to add
+them here; they never arrived). The stand-ins are in `biomes/thedome/materials.json`: `rock.granite.tor` for the exfoliation
+shell (the `ground.granite` KGROUND layer and the `rock.shell` slabs), `rock.wet.dark` for the cyanobacteria scour flutes
+(`ground.scour`), `ground.moss.crimson` for the gnamma pan moss (`ground.moss`) and `card.fogcomber` for the crown rosette's
+leaves (`rosette`). Each set lands by swapping that family's `"lib"`, then `python3 tools/textures/pack.py biomes/thedome`.
+**0 prompts.** (4 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`)
+
+## 81. The Rift's cloud forest, station 3 (`biomes/rift` `--station highland`, 2026-12-01)
+
+The central sky island's four families (`PLAN-STATIONS.md` sections 4 and 7; step S0 left "the prompts (section 7) into
+`PROMPTS-NEEDED.md`"). Section 7's table gave them in short form; these are the full blocks. `87-host-families.js` grows the
+families as kin of the Rift sketch's species with their own cards until these land: the comb frill's fins and the mantle palm's
+hoods are the cloud frill's and cloud bell palm's own leaf cards, the fog thread is the `beard` card (`card.beard`), the crown
+barrel the barrel frill's fins, the band B floor the `ground.moss` family (`ground.moss002`) and the faces `rock.rock035` under the
+`rift` strata; the night rosette is not built yet. The cards and the rock land as new slots in `biomes/rift/materials.json` (the
+cards keep 0, so the species tint them; the cushion and the night rosette keep their colour), the litter as a ground family,
+then `python3 tools/textures/pack.py biomes/rift`. Near matches were judged and do not serve: `card.fin.glass` (glassy fins, no
+fringe), `card.fogcomber` and `card.beard` (short fringes and beard moss, not 1-4 m threads), `card.sunrosette` (open only, no
+closed ball, no red veins), `surface.cushion` (a cushion plant's tiny rosettes, not fin-tips), `rock.wet.dark` (no sandstone, no
+moss). **0 prompts.** (5 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (2 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+---
+
+## 82. Voth's canton walls and floors (`settlements/voth`, 2026-12-01)
+
+The owner asked for these on 2026-10-15 ("the cantons probably need better wall and floor textures as well except the palace"):
+`settlements/voth/README.md` (Walls and floors, ~line 461) names the stand-ins, generic library scans in
+`settlements/voth/materials.json`: `int_ashlar` (`stone.sandstone.ashlar`), `int_flag` (`paving.flagstone`), `int_paving`
+(`paving.pavement_01`), `int_wood` (`wood.old_wooden_floor_02`), `int_stucco` (`plaster.white_stucco_02`), `int_tuff`
+(`stone.tuff.polished`), `int_basalt` (`stone.basalt.polished`), `int_blocks` (`rock.large_sandstone_blocks`), `int_oldwall`
+(`rock.old_stone_wall`), `int_mosaic` (`paving.marble_mosaic_tiles`). They are clean scans, not Voth: no ash, no fret, no volcanic dark.
+The prompts were written in `PROMPTS-ready.md` ("The Voth canton walls and floors") the same day, but were never delivered (none is in
+the library, in `patterns/voth/` or under another id in `tools/textures/batches/voth-interiors-2026-10-15.json`, whose 27 records are the
+"Voth interiors" patterns) and were not carried here: this file's claim that PROMPTS-ready's open rows were copied missed these eight.
+Each set replaces the families its line names (`TUNE.interiors.look` picks the family per canton and room); the first seven are tintable
+(the canton's look tints them, so their families go to `keep` 0 when wired), the last is full colour. The blocks are PROMPTS-ready's,
+with only the tint sentence restored to its fixed wording (the grey each asked for moved into the material line) and the full-colour
+ending added. **0 prompts.** (7 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+## 83. The cybernetic arms (`core/charactermodels`, 2026-12-01)
+
+The body mods' three cybernetic pairs (`core/charactermodels/tools/mods.py` `CYBER`; `README.md` ~line 558-564): `mod_arms_cyber`
+(bronze plates, steel joints), `mod_arms_loader` (heavy steel, hazard-yellow bands, hydraulic rams, claws) and `mod_arms_surgical` (slim
+white ceramic, teal bands, a cable bundle into the shoulder), each in the same three materials, plate, trim and joint. What stands in
+now is `_cyber_pbr_set`: 512 px maps synthesized in code over library sets (`metal.steel.hammered` and `metal.paktong.brushed` for the
+bronze; `metal.paktong.brushed` and `armor.republic.cuirass_steel` for the loader; `armor.republic.cuirass_steel` and
+`armor.ancient.hex_weave` for the surgical). The material lines were written in `core/materials/PLAN.md` ("Characters: cybernetic arms
+and the giants' metal", 2026-10-13) and never reached this file; they are wrapped in the template here. Each lands in the library and
+replaces a design's slot in `_cyber_pbr_set` (named per line; in `cyber_arms` the joint material also draws the loader's ram cylinders and
+the surgical's cables, the trim the loader's ram rods and claw tips). The plates repeat about every 0.25 m on an arm, so every prompt asks
+for fine, small-scale detail. These are not section 72's sets (`metal.brass.burnished`, `metal.chrome.porcelain`, `armor.plate.fluted`):
+those are the sculpted armour and cyber-lich garments' surfaces, at clothing scale. **0 prompts.** (6 delivered 2026-12-01 by Meshy: section 87 of `PROMPTS-archived.md`) (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+## 84. The blast basins' melt glass (`biomes/ancientsvalley`, 2026-12-01)
+
+The seven blast basins' floors and rims read as melt glass (`biomes/ancientsvalley/PLAN.md` section 4, "The glass": dark, glossy, cracked
+into plates; `kits/resources/ROCK-PROPOSAL.md` row 9: green-black, bubbled, crazed, the rims brighter). The family is `ground.glass` in
+`biomes/ancientsvalley/materials.json` (4 m a tile, tint `keep` 0.9, specular 0.5), drawn now with `ground.obsidian` (a polished black
+pebble mosaic); `KNOWN_ISSUES.md` ("The melt glass is a stand-in") and the family's note both say the basins' trinitite is owed here, but
+no prompt was ever written. It lands in the library as `ground.glass.trinitite` and replaces `ground.obsidian` in that family. The family
+keeps the image's colour, so the set is full colour. **0 prompts.** (1 delivered 2026-12-01 by Meshy: section 86 of `PROMPTS-archived.md`)
+
+---
+
+## 85. Reuse, no prompt (the texture-gap audit, 2026-12-01)
+
+Four ids the builds name are answered by sets already in the library; point the build's family at the set when it is next
+wired, and check it on a contact sheet first. No prompts.
+
+- `ground.clay.blueamber` (`biomes/doubledelta`): `rock.amber.blueearth`, the blue-grey "blue earth" clay with raw amber nodules
+  (delivered 2026-11-16). The build draws `rock.marl.blue` for that clay now.
+- `ground.bitumen.mat` (`biomes/doubledelta`): `ground.tar.seep`, already drawn for the seeps; its iridescent sheen is the mat's rim.
+- `rock.sinter.brucite` (`biomes/drownlands`): `mineral.crust.brucite` for the chimney walls (its reuse note names Lost City's
+  chimneys) and `mineral.travertine.brucite` for the aprons and pools round their bases.
+- `organic.sinter.therm` (`biomes/arachnoids`): `ground.mat.thermal`, microbial mats where hot water runs off, for both the
+  `ground.therm` and `organic.sinter` families. The plan's mat is terraced and jade-green where this one is flow-streaked and
+  olive: if the terraced form is wanted, a prompt is written then.
+
+---
+
+## 88. Esper, Solta & Catch-Bowl Bands (`kits/desert-nomads`, `kits/catalog`, 2026-11-30)
 
 Coarse striped goat-hair *sāḥa* cloth for the Catch-Bowl nomads' pitched and rolled *bayt* tents (`cloth.tent.black` and `cloth.tent.brown` stand in until delivery), and split date-palm *khūs* matting for Solta's salt baskets, baled salt wraps, and salt rick covers (`fibre.wicker` stands in until delivery). **2 prompts.**
 
@@ -651,7 +670,7 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 
 ---
 
-## 75. Mantis's green ground (`settlements/mantis`, the Godot build, 2026-11-30)
+## 89. Mantis's green ground (`settlements/mantis`, the Godot build, 2026-11-30)
 
 The Catch-Bowl's ground layers (`godot/data/ground_layers/catch-bowl`: reg gravel, dune sand, salt crust, ironstone, slickrock,
 scree) are all desert layers. Mantis's pocket has 1,553 mm of rain: its ground is red-brown loam under leaf litter and
@@ -666,7 +685,7 @@ Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfec
 
 ---
 
-## 76. Eastern Firebliss Geothermal Valleys & Barricade Frontier (`openworld/labyrinth`, `settlements/dalab`, 2026-12-02)
+## 90. Eastern Firebliss Geothermal Valleys & Barricade Frontier (`openworld/labyrinth`, `settlements/dalab`, 2026-12-02)
 
 Two terrain/fortification sets for the newly scoped temperate geothermal valleys south of Copper Glacier (between Nulab, the Patera, and Barricade) and the contested Dalab–Kimr–Raider frontier. **2 prompts.**
 

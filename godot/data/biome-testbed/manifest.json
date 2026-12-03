@@ -2,8 +2,8 @@
   "format": "krator-biome-testbed",
   "version": 1,
   "generated": "2026-12-02T18:35:30",
-  "biome_count": 18,
-  "station_count": 84,
+  "biome_count": 19,
+  "station_count": 88,
   "biomes": [
     {
       "id": "bowl-sedesert",
@@ -25,7 +25,7 @@
       "stations": [
         {
           "id": "mantis",
-          "name": "Mantis \u2014 Seep Pocket & Relict Woods",
+          "name": "Mantis — Seep Pocket & Relict Woods",
           "summary": "Sheltered cliff-base spring pocket supporting dense relict broadleaf canopy over shaded fern ledges.",
           "source_page": "biomes/sedesert/dist/sedesert-mantis.html",
           "world_path": "res://data/biome-testbed/bowl-sedesert/mantis/world.json",
@@ -226,7 +226,7 @@
         },
         {
           "id": "bowl",
-          "name": "The Bowl \u2014 Salt Flat & Yardangs",
+          "name": "The Bowl — Salt Flat & Yardangs",
           "summary": "Hyper-arid endorheic salt crust, halite polygons, and wind-planed evaporite yardangs at basin floor.",
           "source_page": "biomes/sedesert/dist/sedesert-bowl.html",
           "world_path": "res://data/biome-testbed/bowl-sedesert/bowl/world.json",
@@ -855,7 +855,7 @@
         {
           "id": "pass",
           "name": "High Glacial Col & Trimline",
-          "summary": "Frost-shattered ar\u00eate and glacial trimline saddle with wind-scoured boulders and ice cornices.",
+          "summary": "Frost-shattered arête and glacial trimline saddle with wind-scoured boulders and ice cornices.",
           "source_page": "biomes/copperglacier/dist/copperglacier-pass.html",
           "world_path": "res://data/biome-testbed/copperglacier/pass/world.json",
           "far_terrain_path": "res://data/biome-testbed/copperglacier/pass/far_terrain.json",
@@ -918,7 +918,7 @@
         {
           "id": "icefield",
           "name": "Upper Blue Icefield & Seracs",
-          "summary": "Crevassed accumulation zone of translucent blue ice seracs and wind-packed n\u00e9v\u00e9.",
+          "summary": "Crevassed accumulation zone of translucent blue ice seracs and wind-packed névé.",
           "source_page": "biomes/copperglacier/dist/copperglacier-icefield.html",
           "world_path": "res://data/biome-testbed/copperglacier/icefield/world.json",
           "far_terrain_path": "res://data/biome-testbed/copperglacier/icefield/far_terrain.json",
@@ -3603,7 +3603,7 @@
       "name": "High Rift",
       "source": "biomes/highrift",
       "default_station": "valley",
-      "region_note": "Elevated axial rift valley: subalpine mirror tarns, geothermal sedge fens, obsidian coulees, tectonic gj\u00e1r, and conifer recruitment.",
+      "region_note": "Elevated axial rift valley: subalpine mirror tarns, geothermal sedge fens, obsidian coulees, tectonic gjár, and conifer recruitment.",
       "sky_preset": {
         "turbidity": 2.2,
         "mie": 0.006,
@@ -6395,6 +6395,487 @@
             "textures": 50,
             "records": 391,
             "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "batteredisle",
+      "name": "Battered Isle",
+      "source": "biomes/batteredisle",
+      "default_station": "cove",
+      "region_note": "Worn skeletal core of an extinct cinder cone off the Tsunami Coast: WNW megatsunami rampart, radial feeder-dike ribs, palagonite sea-arches, leeward kelp coves and an exhumed olivine-basalt neck.",
+      "sky_preset": {
+        "turbidity": 3.0,
+        "mie": 0.016,
+        "hour": 15.2,
+        "fog_density": 0.00026,
+        "grass_tint": [
+          0.4,
+          0.54,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "cove",
+          "name": "Breached Scoria Cove & Palagonite Arches",
+          "summary": "Leeward breached crater cove (portcove) under the port rim: palagonite sea-arches, the upturned coal collar, tuff-contact springs and a kelp anchorage.",
+          "source_page": "biomes/batteredisle/dist/batteredisle.html",
+          "world_path": "res://data/biome-testbed/batteredisle/cove/world.json",
+          "far_terrain_path": "res://data/biome-testbed/batteredisle/cove/far_terrain.json",
+          "ready": true,
+          "box": [
+            -112,
+            -152,
+            368,
+            328
+          ],
+          "hero_view": {
+            "name": "upturned-coal-collar",
+            "pos": [
+              105,
+              16.08,
+              132
+            ],
+            "target": [
+              156,
+              75.31,
+              8
+            ],
+            "agl": 14.17,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "breached-cove-jaws",
+              "pos": [
+                -82,
+                32.2,
+                185
+              ],
+              "target": [
+                28,
+                45,
+                4
+              ],
+              "agl": 24.13,
+              "wet": false
+            },
+            {
+              "name": "palagonite-sea-arch",
+              "pos": [
+                -32,
+                12,
+                88
+              ],
+              "target": [
+                -88,
+                38,
+                6
+              ],
+              "agl": 12,
+              "wet": true
+            },
+            {
+              "name": "tuff-spring-grotto",
+              "pos": [
+                12,
+                14,
+                -58
+              ],
+              "target": [
+                48,
+                -108,
+                10
+              ],
+              "agl": 14,
+              "wet": true
+            },
+            {
+              "name": "exile-rim-overlook",
+              "pos": [
+                185,
+                128.18,
+                -135
+              ],
+              "target": [
+                -15,
+                45,
+                -65
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "upturned-coal-collar",
+              "pos": [
+                105,
+                16.08,
+                132
+              ],
+              "target": [
+                156,
+                75.31,
+                8
+              ],
+              "agl": 14.17,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.58,
+          "understory_density": 0.74,
+          "landform": "breccia",
+          "stats": {
+            "items": 96,
+            "instances": 7850,
+            "buckets": 17,
+            "triangles": 45344,
+            "materials": 42,
+            "textures": 37,
+            "records": 889,
+            "errors": 0,
+            "hazards": 2
+          }
+        },
+        {
+          "id": "plug",
+          "name": "Exhumed Olivine-Basalt Neck & Dike Hogbacks",
+          "summary": "The +868.8 m columnar basalt volcanic neck, radial feeder-dike hogbacks, garnierite seams and nickel-hyperaccumulator scrub.",
+          "source_page": "biomes/batteredisle/dist/batteredisle-plug.html",
+          "world_path": "res://data/biome-testbed/batteredisle/plug/world.json",
+          "far_terrain_path": "res://data/biome-testbed/batteredisle/plug/far_terrain.json",
+          "ready": true,
+          "box": [
+            -104,
+            -272,
+            376,
+            208
+          ],
+          "hero_view": {
+            "name": "garnierite-serpentine-seam",
+            "pos": [
+              148,
+              105.45,
+              -52
+            ],
+            "target": [
+              112,
+              31.99,
+              6
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "radial-dike-hogback",
+              "pos": [
+                168,
+                97.47,
+                142
+              ],
+              "target": [
+                75,
+                232.75,
+                24
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "garnierite-serpentine-seam",
+              "pos": [
+                148,
+                105.45,
+                -52
+              ],
+              "target": [
+                112,
+                31.99,
+                6
+              ],
+              "agl": 14,
+              "wet": false
+            },
+            {
+              "name": "seamount-beacon-crest",
+              "pos": [
+                -62,
+                199.79,
+                -58
+              ],
+              "target": [
+                0,
+                143.37,
+                92
+              ],
+              "agl": 32,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.3,
+          "understory_density": 0.46,
+          "landform": "basalt",
+          "stats": {
+            "items": 53,
+            "instances": 8549,
+            "buckets": 16,
+            "triangles": 95975,
+            "materials": 20,
+            "textures": 20,
+            "records": 1220,
+            "errors": 0
+          }
+        },
+        {
+          "id": "strait",
+          "name": "Leeward Shroudhills Strait & Wrack Rookeries",
+          "summary": "Sheltered tidal sound toward Shroudhills: shingle pocket coves, intertidal stormwrack beds, coconut strands and rookery cliffs on the coal collar.",
+          "source_page": "biomes/batteredisle/dist/batteredisle-strait.html",
+          "world_path": "res://data/biome-testbed/batteredisle/strait/world.json",
+          "far_terrain_path": "res://data/biome-testbed/batteredisle/strait/far_terrain.json",
+          "ready": true,
+          "box": [
+            -192,
+            -264,
+            288,
+            216
+          ],
+          "hero_view": {
+            "name": "shingle-pocket-cove",
+            "pos": [
+              82,
+              14,
+              -45
+            ],
+            "target": [
+              -12,
+              -41.17,
+              3
+            ],
+            "agl": 14,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "shroudhills-strait-mist",
+              "pos": [
+                -42,
+                53.88,
+                -125
+              ],
+              "target": [
+                420,
+                -30,
+                18
+              ],
+              "agl": 38,
+              "wet": false
+            },
+            {
+              "name": "shingle-pocket-cove",
+              "pos": [
+                82,
+                14,
+                -45
+              ],
+              "target": [
+                -12,
+                -41.17,
+                3
+              ],
+              "agl": 14,
+              "wet": true
+            },
+            {
+              "name": "intertidal-wrack-ledge",
+              "pos": [
+                66,
+                10,
+                62
+              ],
+              "target": [
+                4,
+                49.11,
+                2
+              ],
+              "agl": 10,
+              "wet": true
+            },
+            {
+              "name": "rookery-arch-cliff",
+              "pos": [
+                95,
+                18,
+                148
+              ],
+              "target": [
+                -22,
+                131.38,
+                14
+              ],
+              "agl": 18,
+              "wet": true
+            },
+            {
+              "name": "kelp-smuggler-sound",
+              "pos": [
+                142,
+                16,
+                12
+              ],
+              "target": [
+                45,
+                -8,
+                1
+              ],
+              "agl": 16,
+              "wet": true
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "palm",
+          "grass_density": 0.52,
+          "understory_density": 0.66,
+          "landform": "mesa",
+          "stats": {
+            "items": 78,
+            "instances": 11914,
+            "buckets": 13,
+            "triangles": 37648,
+            "materials": 29,
+            "textures": 30,
+            "records": 1079,
+            "errors": 0,
+            "hazards": 2
+          }
+        },
+        {
+          "id": "rampart",
+          "name": "WNW Megatsunami Rampart & Blowhole Sea-Caves",
+          "summary": "Wave-planed scoria and basalt bench below a +56 m trimline, offshore dike sea-stacks and pneumatic blowhole caves; salt-sheared scrub.",
+          "source_page": "biomes/batteredisle/dist/batteredisle-rampart.html",
+          "world_path": "res://data/biome-testbed/batteredisle/rampart/world.json",
+          "far_terrain_path": "res://data/biome-testbed/batteredisle/rampart/far_terrain.json",
+          "ready": true,
+          "box": [
+            -216,
+            -288,
+            264,
+            192
+          ],
+          "hero_view": {
+            "name": "boulder-ridge-bench",
+            "pos": [
+              12,
+              30.13,
+              -78
+            ],
+            "target": [
+              48,
+              9.06,
+              4
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "blowhole-compression-plume",
+              "pos": [
+                -92,
+                18,
+                52
+              ],
+              "target": [
+                -36,
+                34.87,
+                14
+              ],
+              "agl": 18,
+              "wet": true
+            },
+            {
+              "name": "radial-dike-stacks",
+              "pos": [
+                -55,
+                34.41,
+                -145
+              ],
+              "target": [
+                -168,
+                -68,
+                18
+              ],
+              "agl": 28,
+              "wet": false
+            },
+            {
+              "name": "megatsunami-trimline",
+              "pos": [
+                98,
+                59.02,
+                95
+              ],
+              "target": [
+                185,
+                76.65,
+                18
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "boulder-ridge-bench",
+              "pos": [
+                12,
+                30.13,
+                -78
+              ],
+              "target": [
+                48,
+                9.06,
+                4
+              ],
+              "agl": 12,
+              "wet": false
+            },
+            {
+              "name": "scoria-gully-scarp",
+              "pos": [
+                195,
+                88.46,
+                -135
+              ],
+              "target": [
+                275,
+                29.19,
+                12
+              ],
+              "agl": 26.01,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.36,
+          "understory_density": 0.4,
+          "landform": "basalt",
+          "stats": {
+            "items": 35,
+            "instances": 4543,
+            "buckets": 18,
+            "triangles": 37991,
+            "materials": 36,
+            "textures": 28,
+            "records": 336,
+            "errors": 0,
+            "hazards": 10
           }
         }
       ]

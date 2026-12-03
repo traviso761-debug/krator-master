@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.silk.bridgecurtain",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.silk.bridgecurtain.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-6246-753e-8f03-3092adaede37), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat cut-out pattern sheet, square, 2048x2048, on a solid flat bright magenta background (#ff00ff) showing cleanly through every opening with crisp hard edges and no pink halo; no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. The left edge must continue into the right edge and the top into the bottom. Subject: an open net woven by spiders from thick braided silk cables: main cables 1 to 2 cm thick hanging vertically and slightly irregular, linked by thinner cross-threads in a loose uneven mesh with openings 3 to 10 cm across, here and there a denser patch where the threads are laid close into a near-solid sheet; every cable a visibly braided rope of many fine strands with a soft satin lustre, strung with tiny clear water droplets of lake mist like beads. The silk pale ivory and opaque, so the cut-out keys cleanly. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat cut-out pattern sheet, square, on a solid flat bright magenta background (#ff00ff) showing cleanly through every opening with crisp hard edges and no pink halo; no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Edges wrap. Subject: spider-woven open net: braided silk cables 1 to 2 cm hanging vertically, linked by thinner cross-threads in a loose uneven mesh, openings 3 to 10 cm, some near-solid patches; satin lustre, beaded with mist droplets. Pale ivory, opaque. Muted, even colour so it can be tinted. No text.",
+  "sha1": "758632b79fcdfacfcb13682fc5788b426b4dd7dc"
+ }
+}

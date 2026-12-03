@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.891,
+    0.77
+   ],
+   "seam_before": [
+    2.349,
+    1.266
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.8,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "rock",
+  "id": "rock.ironstone.banded",
+  "metal": 0,
+  "roughness": 0.8,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "rock.ironstone.banded.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-8a37-7128-9729-3cebd638b2ad), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on rock face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a weathered outcrop of banded iron formation, the bands running roughly horizontally across the whole frame: dense iron-black magnetite and steel-grey specular hematite bands (#1c1d21, #2e3036, #44474e) with a faint metallic grain, alternating with blood-red to brick-red jasper and chert bands (#8a2a22, #a8402e) and thinner pale grey chert seams (#9a8e86), the bands from a few millimetres to several centimetres thick, gently wavy, pinching and swelling, with one or two small tight crumpled folds; a few hairline joints crossing the bands at right angles, rust-brown and ochre staining (#8a4a26, #a8742e) bleeding down from them, the surface rough-weathered rather than polished. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on rock face filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: weathered banded iron formation, bands horizontal across the frame: iron-black magnetite and steel-grey hematite (#1c1d21, #44474e) with metallic grain, alternating with brick-red jasper (#8a2a22) and thin pale grey chert; bands mm to cm thick, wavy, pinching and swelling, a tight fold or two; hairline joints across them bleeding rust (#8a4a26); rough, not polished. Full colour.",
+  "sha1": "bd2563a2dc46219ff89f2c9c804864a93a4738f2"
+ }
+}

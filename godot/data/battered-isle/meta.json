@@ -1,0 +1,67 @@
+{
+ "region": "battered-isle",
+ "from": "openworld/battered-isle/tools/export_godot.py",
+ "map": "5.1",
+ "note": "the scale model 5.1 at 2 km a pixel over Battered Isle, the tidal sound and the Shroudhills / Tsunami Coast shore east of it; the far ring of Bè-tõ-pò's ground (godot/data/battered-port)",
+ "box_px": [
+  395,
+  200,
+  530,
+  305
+ ],
+ "step": 1,
+ "m_per_sample": 2000.0,
+ "size": [
+  135,
+  105
+ ],
+ "km": [
+  270,
+  210
+ ],
+ "height": {
+  "lo": -486.0,
+  "hi": 4149.0
+ },
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le",
+  "note": "the heights at full precision, row-major: Godot loads a 16-bit png as 8 bits"
+ },
+ "water": {
+  "png": "water.png",
+  "level_png": "wlevel.png",
+  "cells": 10161,
+  "levels_m": [
+   -0.2
+  ],
+  "sea_level_m": 0.0,
+  "note": "the model's water levels: every water cell in the box is the sea, at 0 m"
+ },
+ "polygon": {
+  "id": "rmwetgzft4x9d",
+  "name": "battered isle",
+  "png": "inside.png",
+  "cells": 3327,
+  "land_cells": 1801,
+  "land_m": [
+   6.1,
+   868.8
+  ]
+ },
+ "pin": {
+  "site": "sbattered1",
+  "px": [
+   435,
+   259
+  ],
+  "height_m": 114.97,
+  "water": false,
+  "tm": 27.0,
+  "rain_mm": 2651
+ },
+ "rasters": {
+  "temp.png": "the mean temperature byte (degC + 90)",
+  "rain.png": "the rain byte (x 4000/255 = mm a year)"
+ }
+}

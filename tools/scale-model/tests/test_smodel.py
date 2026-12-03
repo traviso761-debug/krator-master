@@ -671,10 +671,14 @@ wall2 = float(np.median(E[~lk_full & (np.abs(s_c - 2.0) < 0.5) & (yy_c > 1475) &
 check('the caldera walls stand %.0f m over the lake two cells off the shore (>= 250 m)' % (wall2 + 520.0), wall2 + 520.0 >= 250.0)
 for v_id, v_x, v_y, v_top, v_rb in E517.VOLCS:
     v_y = _fwd(v_x, v_y)
+    _far = 16.0 if _vr else 15.0
+    if v_id == 'volc_erewhon_middle' and D.get('edit_545r'):
+        # edit 45 (the owner, 2026-12-01): the Rim Post's volcano back where the vale ring found it, the shore kept north
+        v_x, v_y, _far = (856, 1532, 24.0) if D.get('edit_545b') else (855, 1530, 24.0)
     v_h = float(E[int(round(v_y)), int(v_x)])
-    check('%s (%d, %d) stands %.0f m over the lake (1.5-2.6 km), %.1f px back from the shore (10-15)' % (
-        v_id, v_x, v_y, v_h + 520.0, s_c[int(round(v_y)), int(v_x)]),
-          1500.0 <= v_h + 520.0 <= 2600.0 and 10.0 <= s_c[int(round(v_y)), int(v_x)] <= (16.0 if _vr else 15.0))
+    check('%s (%d, %d) stands %.0f m over the lake (1.5-2.6 km), %.1f px back from the shore (10-%d)' % (
+        v_id, v_x, v_y, v_h + 520.0, s_c[int(round(v_y)), int(v_x)], _far),
+          1500.0 <= v_h + 520.0 <= 2600.0 and 10.0 <= s_c[int(round(v_y)), int(v_x)] <= _far)
     # (vale_ring: the east volcano stands 15.7 cells back, the lake's east end pressed away from it)
 for i_id, i_x, i_y, i_rx, i_ry, i_c in E517.ISLANDS:
     i_y = _fwd(i_x, i_y)
@@ -1175,6 +1179,21 @@ check('5.1e43 the four Guari towns, the white-clay pits and the high shrine on d
       all(s_ in setts_w0 and not bool(whas[setts_w0[s_]['py'], setts_w0[s_]['px']])
           for s_ in ('sguariqorip1', 'sguariumapa1', 'sguarikallp1', 'sguarichaki1', 'sapukaolin01', 'sapushrine01'))
       and float(E[735, 1119]) > 6000)
+# ---- 35. 5.1 edit 45: the Rim Post's volcano restored at 856,1532 (the Beacon's knoll patch), the lake kept
+import json   # noqa: E402
+_kp = json.load(open(os.path.join(TOOL, '..', '..', 'settlements', 'beacon', 'ground', 'knoll-patch.json'), encoding='utf-8'))['cells']
+_hr45 = P.raster(D, 'h').astype(np.int64)
+_km45 = sum(int(_hr45[y_, x_, 0] == r_ and _hr45[y_, x_, 1] == g_) for x_, y_, r_, g_ in _kp)
+_bx45 = E[1506:1550, 838:870]
+_bj45, _bi45 = np.unravel_index(_bx45.argmax(), _bx45.shape)
+# (edit 45b: the patch's three summit holes, which d1c7d6682 left alone, back at their 11-16 bytes)
+_sm45 = sum(int(_hr45[y_, x_, 0] == r_ and _hr45[y_, x_, 1] == g_) for x_, y_, r_, g_ in
+            ((856, 1532, 36, 36), (856, 1531, 36, 10), (855, 1532, 35, 46)))
+check('5.1e45/45b the Beacon knoll patch (%d/%d cells) and its three summit cells (%d/3) match the model; the summit, where '
+      'the Rim Post stands, is the top of its ground (%.0f m at %d,%d)'
+      % (_km45, len(_kp), _sm45, _bx45.max(), 838 + _bi45, 1506 + _bj45),
+      _km45 == len(_kp) and _sm45 == 3 and (838 + _bi45, 1506 + _bj45) == (856, 1532) and 1570 <= float(_bx45.max()) <= 1590
+      and float(E[1518:1526, 848:862].max()) < 1000 and bool(whas[1508, 852]))
 print('%d checks passed' % ok)
 
 

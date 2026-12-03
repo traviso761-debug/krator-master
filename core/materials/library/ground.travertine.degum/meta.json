@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.958,
+    0.935
+   ],
+   "seam_before": [
+    1.322,
+    1.225
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.travertine.degum",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.travertine.degum.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-68d8-73ab-b98a-ced98a2df9bb), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: creamy white warm-spring carbonate sinter (#ece4d0, #ddd2b8), smooth and finely layered, built into low rounded rims around shallow pools 10 to 50 cm across; along the wet edges of every rim and on the floors of the pools a thin slick film of golden-yellow diatom growth (#c8a030, #d8b44a, darker #9a7a28 in the thickest patches), feathering out into faint streaks where the water overflows, the dry tops of the rims staying pale and chalky. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: creamy white spring sinter (#ece4d0), smooth and finely layered, in low rounded rims round shallow pools 10 to 50 cm across; on wet rim edges and pool floors a thin slick film of golden-yellow diatoms (#c8a030, darker #9a7a28 where thickest), feathering into streaks at overflows; dry rim tops pale and chalky. Full colour.",
+  "sha1": "47a0e73cdf8fd50bc5a458a7b601974eb190f43c"
+ }
+}

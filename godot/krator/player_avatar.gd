@@ -1848,7 +1848,9 @@ class WalkerAvatarRig extends Node3D:
 		if fig != null:
 			fig.name = "AvatarFigure"
 			fig.position = Vector3.ZERO
-			fig.set_process(false)
+			# the avatar steps the figure itself (_process below): Godot turns the figure's processing back on at _ready,
+			# so it is switched off once the figure is ready, not before add_child (else it is posed twice a frame)
+			fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
 			add_child(fig)
 			current_clip = fig._clip if fig._clip != "" else idle_clip
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):

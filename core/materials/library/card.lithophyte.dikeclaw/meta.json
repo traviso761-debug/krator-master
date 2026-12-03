@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.lithophyte.dikeclaw",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.lithophyte.dikeclaw.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-885a-737c-a6f0-d792c6830057), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine spiky cliff-dwelling rosette plants seen from a low three-quarter angle, each a stiff open rosette 40 cm to 1 m across of thick channelled sword-shaped leaves with small hooked teeth along their margins, the leaves arching outward and up from a tight base, coated in a dense chalky silvery-white bloom like a pruinose agave, a few outer leaves dried and brown at the tips, a short knot of grey wiry anchor roots at each base; vary the rosettes from young and tight to old and wide-splayed. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine spiky cliff rosettes, low three-quarter view, 40 cm to 1 m across, thick channelled sword leaves with small hooked teeth arching from a tight base, chalky silver-white bloom like agave, some tips dried brown, grey wiry roots; young to splayed. Muted, even colour so it can be tinted. No text.",
+  "sha1": "f1595767ffb5ca29f57cb1331cf04d6d0eaaed0c"
+ }
+}

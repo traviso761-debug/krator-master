@@ -33,8 +33,8 @@
    "note": "the set the Xanadu kit's court tiles take (xTiles, xTilesB), so the ground and the tile pieces read as one"}
  ],
  "held": [
-  {"name": "paddy", "library": "ground.paddy.wet", "standIn": "ground.brown_mud_02", "owed": "core/materials/PROMPTS-NEEDED.md section 60",
-   "why": "the Vale's rice paddies and the lake's flooded margins: owed; when delivered, a region with paddies and no lake shore (the Vale's cuts, XP5) takes it in the wet slot"},
+  {"name": "paddy", "library": "ground.paddy.wet", "standIn": "ground.brown_mud_02", "delivered": "2026-12-01 (Meshy, tools/textures/batches/meshy-2026-12-01b.json; PROMPTS-archived.md section 87), not yet wired",
+   "why": "the Vale's rice paddies and the lake's flooded margins: delivered; a region with paddies and no lake shore (the Vale's cuts, XP5) takes it in the wet slot"},
   {"name": "red_soil", "library": "ground.redsoil", "why": "the Vale's bare earth and lanes, the Cataracts' slopes: no slot of its own in six; a region drier than the lake's takes it in the base or terrace slot (XP5)"},
   {"name": "cone_rock", "library": "rock.basalt.vesicular", "why": "the volcanoes' flanks: the rock slot's alternate for the cones' regions"}
  ],

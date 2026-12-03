@@ -1,0 +1,48 @@
+{
+ "edit": "5.1 edit 45b: the Rim Post volcano summit cells",
+ "date": "2026-12-01",
+ "cells": [
+  {
+   "px": [
+    856,
+    1532
+   ],
+   "was_m": 1296,
+   "now_m": 1579
+  },
+  {
+   "px": [
+    856,
+    1531
+   ],
+   "was_m": 1316,
+   "now_m": 1567
+  },
+  {
+   "px": [
+    855,
+    1532
+   ],
+   "was_m": 1091,
+   "now_m": 1468
+  }
+ ],
+ "summit": {
+  "px": [
+   856,
+   1532
+  ],
+  "m": 1579
+ },
+ "reclimate": {
+  "cells": 21,
+  "class_changed": 0,
+  "rain_mean_before_mm": 932.0,
+  "rain_mean_after_mm": 940.0,
+  "classes_now": {
+   "Cfb": 21
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

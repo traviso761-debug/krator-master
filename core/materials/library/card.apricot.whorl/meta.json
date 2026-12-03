@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "edge"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.apricot.whorl",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "card.apricot.whorl.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-b2b5-71eb-9fea-2398a22703d1), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of nine separate botanical twig cut-outs arranged in a clean 3x3 grid with generous margin between cells, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject (blossoms warm ivory-white #f6efe4 with golden-amber stamens #c88a28 and deep rust-red sepals #8e2e24, never pink). Flat, even, shadowless lighting. Subject: nine sprigs of a highland wild apricot tree whose leaves and blossoms grow in tight five-ranked spiral whorls around dark reddish-brown woody twigs: six sprigs with crisp ovate serrated green-bronze leaves (#587038 to #7c8840) and small ivory five-petalled stone-fruit blossoms, three sprigs bearing small ripe golden-ochre apricots (#d88c32) nestled in leaf whorls. No text, no border, no watermark.",
+  "prompt_sent": "Nine separate twig cut-outs arranged in a clean 3x3 grid with clear margins, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject (blossoms ivory #f6efe4, never pink); no grey or white background; no shadows. Flat shadowless light. Subject: nine wild apricot sprigs, leaves and blossoms in tight five-ranked spiral whorls on dark red-brown twigs: six with ovate serrated green-bronze leaves (#587038) and small ivory five-petalled blossoms, three with ripe golden-ochre apricots (#d88c32). No text.",
+  "sha1": "f051b99922314310fbe37ea8f91f45ef109e3c31"
+ }
+}

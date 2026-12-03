@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1004,
+    966
+   ],
+   "seam_after": [
+    1.239,
+    1.248
+   ],
+   "seam_before": [
+    2.666,
+    5.165
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.55,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "metal",
+  "id": "cyber.stripe.hazard",
+  "metal": 0.3,
+  "roughness": 0.55,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "cyber.stripe.hazard.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234fd-f56c-7423-9213-3841729c764e), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of a painted steel hazard band, the whole image about 25 cm across, even diagonal stripes about 3 cm wide at exactly 45 degrees alternating worn safety yellow (#d9a521) and near-black (#25272a), the stripes running continuously off every edge so the pattern repeats, the paint chipped and finely scratched, small chips showing bare grey steel (#9ea3a8). Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Material: painted steel hazard band seen close up: exactly four yellow and four black diagonal stripes of equal width at 45 degrees, each stripe running straight off one edge and back in at the opposite edge so the image tiles perfectly both ways; worn safety yellow (#d9a521) and near-black (#25272a), paint finely scratched, small chips showing grey steel (#9ea3a8). Full colour.",
+  "sha1": "3e6f6bfad9d7bed730f3f66375b58345552f710a"
+ }
+}

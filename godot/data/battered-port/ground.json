@@ -1,0 +1,349 @@
+{
+ "format": "krator-esper-ground",
+ "version": 2,
+ "site": "battered-port",
+ "from": "settlements/battered-port/tools/bake_ground.py",
+ "px": [
+  435.0,
+  259.0
+ ],
+ "m_per_px": 2000.0,
+ "datum_m": -28.0,
+ "bench_m": 115.0,
+ "frame": "metres east (x) and south (z) of Bè-tõ-pò's pin (px 435,259; the pin stands in the Kettle); y metres above sea level; Godot -Z is north",
+ "near": {
+  "file": "near.bin",
+  "n": 1201,
+  "cell": 4.0,
+  "half": 2400.0,
+  "dtype": "float32le",
+  "min": -66.4,
+  "max": 223.01,
+  "clim": "near_clim.bin",
+  "wet": "near_wet.bin"
+ },
+ "mid": {
+  "file": "mid.bin",
+  "n": 601,
+  "cell": 32.0,
+  "half": 9600.0,
+  "dtype": "float32le",
+  "min": -64.24,
+  "max": 220.29,
+  "clim": "mid_clim.bin",
+  "wet": "mid_wet.bin"
+ },
+ "wide": {
+  "file": "wide.bin",
+  "n": 501,
+  "cell": 160.0,
+  "half": 40000.0,
+  "dtype": "float32le",
+  "min": -270.58,
+  "max": 550.71,
+  "clim": "wide_clim.bin"
+ },
+ "region": "res://data/battered-isle/",
+ "layers": {
+  "dir": "res://data/ground_layers/batteredisle/",
+  "slots": {
+   "scoria": "tex_base",
+   "shingle": "tex_sand",
+   "tuff": "tex_rock",
+   "basalt": "tex_scree"
+  }
+ },
+ "far": {
+  "file": "res://data/battered-isle/height.f32",
+  "note": "the region's 2 km heights (openworld/battered-isle/tools/export_godot.py)"
+ },
+ "litho_palette": [
+  [
+   0.25,
+   0.3,
+   0.2,
+   0.095,
+   "palagonite tuff: the crater ring's hydrovolcanic ash, ochre and khaki"
+  ],
+  [
+   0.5,
+   0.15,
+   0.065,
+   0.05,
+   "red-black scoria and cinder: the worn cone"
+  ],
+  [
+   0.7,
+   0.07,
+   0.065,
+   0.06,
+   "black sand and basalt shingle: the shore"
+  ],
+  [
+   1.01,
+   0.05,
+   0.05,
+   0.055,
+   "columnar olivine basalt: the feeder dikes, the plug, the steepest faces"
+  ]
+ ],
+ "mesh": {
+  "diagonal": "adaptive",
+  "note": "each quad split along its flatter diagonal (es_ground.gd)"
+ },
+ "ground": {
+  "kind": "worn parasitic cinder cone (BP_SITE) on the scale model",
+  "site": {
+   "fn": "BP_SITE.bareGround (settlements/battered-port/src/40-bp-cinder-site.js)",
+   "core": [
+    0.0,
+    -300.0
+   ],
+   "r_full": 1500.0,
+   "r_land": 3600.0,
+   "r_sea": 6500.0,
+   "note": "the site whole within r_full of core; blended to the model by r_land where the site is land, r_sea where it is sea"
+  },
+  "rim_min_m": 79.57,
+  "rim_band_min_m": 88.13,
+  "rim_band_note": "the rim wards D1-D5 less a 12 m setback from their edges (the lots' band)",
+  "town_err_m": 0.0,
+  "seam_near_mid_m": 0.0
+ },
+ "sea": {
+  "level": 0.0,
+  "note": "the model's water level round the isle: the Kettle, the throat, the sound and the Ring Sea"
+ },
+ "kettle": {
+  "x": 0,
+  "z": 90,
+  "radius_m": 410,
+  "throat_m": 110,
+  "design_depth_m": -28,
+  "floor_m": -28.0,
+  "jaws": [
+   {
+    "id": "west_jaw",
+    "ax": -295,
+    "az": 245,
+    "bx": -58,
+    "bz": 395,
+    "hw": 11.5,
+    "crestM": 38
+   },
+   {
+    "id": "east_jaw",
+    "ax": 295,
+    "az": 245,
+    "bx": 58,
+    "bz": 395,
+    "hw": 11.5,
+    "crestM": 38
+   }
+  ],
+  "open_to_sea": true
+ },
+ "climate": {
+  "rain_mm": 2651,
+  "tm": 27.0,
+  "tc": 22.0,
+  "tw": 31.0,
+  "lapse_c_per_km": 6.5,
+  "clim": "ten bytes a cell (Guari's): rain / 16 mm, (mean temperature at the cell + 40) x 4, the lithology (0-255, litho_palette), the bedding gradient (gx, gz: int16 little-endian / 16000), the rock colour (linear rgb x 255)"
+ },
+ "lakes": [
+  {
+   "id": "bp.sea",
+   "kind": "sea",
+   "level": 0.0,
+   "depth": 270.6,
+   "x": 0.0,
+   "z": 0.0,
+   "box": [
+    -80000.0,
+    -80000.0,
+    80000.0,
+    80000.0
+   ],
+   "km2": null,
+   "note": "the sea: one still water over the far ring; the ground above 0 m is the shore"
+  }
+ ],
+ "streams_lines": [
+  {
+   "id": "bp.rill.spring_citadel",
+   "km2": 0.0,
+   "w": 0.9,
+   "lift": 0.08,
+   "pts": [
+    [
+     -205.0,
+     -545.0,
+     128.9
+    ],
+    [
+     -192.0,
+     -495.0,
+     133.49
+    ],
+    [
+     -176.0,
+     -445.0,
+     134.72
+    ],
+    [
+     -162.0,
+     -395.0,
+     132.02
+    ]
+   ]
+  },
+  {
+   "id": "bp.rill.spring_gardens_w",
+   "km2": 0.0,
+   "w": 0.9,
+   "lift": 0.08,
+   "pts": [
+    [
+     -130.0,
+     -720.0,
+     95.72
+    ],
+    [
+     -122.0,
+     -660.0,
+     95.95
+    ],
+    [
+     -112.0,
+     -600.0,
+     97.01
+    ],
+    [
+     -104.0,
+     -550.0,
+     104.97
+    ]
+   ]
+  },
+  {
+   "id": "bp.rill.spring_gardens_e",
+   "km2": 0.0,
+   "w": 0.9,
+   "lift": 0.08,
+   "pts": [
+    [
+     148.0,
+     -715.0,
+     95.56
+    ],
+    [
+     156.0,
+     -655.0,
+     95.96
+    ],
+    [
+     164.0,
+     -595.0,
+     96.66
+    ],
+    [
+     172.0,
+     -542.0,
+     97.91
+    ]
+   ]
+  },
+  {
+   "id": "bp.rill.spring_creole",
+   "km2": 0.0,
+   "w": 0.9,
+   "lift": 0.08,
+   "pts": [
+    [
+     -455.0,
+     -355.0,
+     98.85
+    ],
+    [
+     -462.0,
+     -285.0,
+     99.18
+    ],
+    [
+     -468.0,
+     -215.0,
+     99.44
+    ],
+    [
+     -472.0,
+     -145.0,
+     99.65
+    ]
+   ]
+  }
+ ],
+ "springs": [
+  {
+   "id": "bp.spring_citadel",
+   "name": "Bare-Stone Contact Spring",
+   "x": -205,
+   "z": -545,
+   "y": 128.9,
+   "flow_ls": 24,
+   "cistern": {
+    "id": "cistern_d2_west",
+    "x": -162,
+    "z": -392,
+    "r": 6.5
+   },
+   "note": "a basal palagonite tuff-contact spring (BP_SITE.SPRINGS): its stepped rill ends in the cistern"
+  },
+  {
+   "id": "bp.spring_gardens_w",
+   "name": "West Wrack-Terrace Spring",
+   "x": -130,
+   "z": -720,
+   "y": 95.72,
+   "flow_ls": 22,
+   "cistern": {
+    "id": "cistern_d5_west",
+    "x": -104,
+    "z": -546,
+    "r": 7.2
+   },
+   "note": "a basal palagonite tuff-contact spring (BP_SITE.SPRINGS): its stepped rill ends in the cistern"
+  },
+  {
+   "id": "bp.spring_gardens_e",
+   "name": "East Tuff-Contact Spring",
+   "x": 148,
+   "z": -715,
+   "y": 95.56,
+   "flow_ls": 21,
+   "cistern": {
+    "id": "cistern_d5_east",
+    "x": 172,
+    "z": -538,
+    "r": 7
+   },
+   "note": "a basal palagonite tuff-contact spring (BP_SITE.SPRINGS): its stepped rill ends in the cistern"
+  },
+  {
+   "id": "bp.spring_creole",
+   "name": "Wash-Face Stepped Rill",
+   "x": -455,
+   "z": -355,
+   "y": 98.85,
+   "flow_ls": 18,
+   "cistern": {
+    "id": "cistern_d4_steps",
+    "x": -472,
+    "z": -140,
+    "r": 6.2
+   },
+   "note": "a basal palagonite tuff-contact spring (BP_SITE.SPRINGS): its stepped rill ends in the cistern"
+  }
+ ],
+ "tracks": {}
+}

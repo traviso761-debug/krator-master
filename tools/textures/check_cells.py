@@ -502,6 +502,13 @@ def check_slot(slot, e, ks):
     if has is None:
         if one_end or (want in ('bottom', 'left', 'right')):   # a clump shows a centre spray either way up
             out.append(('NO BASE', 'the plant attaches at its %s; a %s holds it at its top' % (want, '/'.join(sorted(held))), {'base': want}))
+        elif 'clump' in ks and many and not sheet_geo:
+            # a centre spray cut from a sheet draws the same either way up, but the core's card guard (core/biome/20-core-kit.js,
+            # cardWhy) cannot tell a sheet's centre spray from its upright sprigs and refuses a sheet's plant on the clump with
+            # neither "stems" nor "base" (2026-11-24: eastabyss' and sedesert's card.sword tufts on the error panel of Verge,
+            # Mungo, sedesert and Pinnacle). Declared, BIO.cardTurn makes no turn for 'centre': nothing drawn moves (nwbay's fix)
+            out.append(('NO BASE', 'a sheet\'s plant on the clump with no "base" or "stems": the core\'s card guard refuses it; '
+                        'its plant attaches at its %s' % want, {'base': want}))
     elif has != want:
         out.append(('BASE WRONG', 'base %s, the plant attaches at its %s' % (has, want), {'base': want}))
     return out

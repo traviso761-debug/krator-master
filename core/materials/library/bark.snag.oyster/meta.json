@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.938,
+    0.977
+   ],
+   "seam_before": [
+    1.66,
+    1.205
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "bark",
+  "id": "bark.snag.oyster",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "bark.snag.oyster.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7a91-7786-9481-ae66fdb483d5), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the trunk of a long-dead drowned hardwood tree, bark gone, the bare wood bleached silver-grey (#a8a8a0, #8c8c86) and hardened by minerals, with deep lengthwise grain cracks; over most of it a crust of oysters cemented to the wood and to each other, flat rough white and pale grey shells (#e4e0d4, #c8c4b8) 3 to 8 cm long with frilled overlapping edges, some open and empty showing a pearly inside, among them small cone barnacles and soft patches of rust-orange encrusting sponge (#b85a28, #9a4a22); a few gaps where bare silver wood shows through. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a long-dead drowned hardwood trunk, bark gone, wood bleached silver-grey (#a8a8a0), mineral-hardened, deep lengthwise grain cracks; over most of it a crust of cemented oysters, flat rough white and pale grey shells (#e4e0d4) 3 to 8 cm with frilled overlapping edges, some open and pearly inside, small cone barnacles, rust-orange encrusting sponge patches (#b85a28); a few gaps of bare wood. Full colour.",
+  "sha1": "56acc10fdcdb2c5f683c8fb04c8db241fc0e21ee"
+ }
+}
