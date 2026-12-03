@@ -1,8 +1,51 @@
 # gallery/
 
-The shareable gallery of every built world, in twelve parts (below); it starts at https://claude.ai/artifact/UhTfQ2kioZEbrzZR1agHv9
+The shareable gallery of every built world, in twenty-two parts (below); it starts at https://claude.ai/artifact/UhTfQ2kioZEbrzZR1agHv9
 
-It is shared as anyone-with-the-link (the four world parts and Krator Biomes A–E; the four parts made on 2026-11-09 are private until shared).
+Eight parts are shared as anyone-with-the-link (the first four world parts, Krator Biomes A–C to K–O, Krator Objects); the other
+fourteen are private until the owner shares them from their Share menus.
+
+## Twenty-two artifacts: Stage 8 (2026-12-03)
+
+Republished from `claude/stage8` 6f814a7dd after the all-builds rebuild (STAGE-8/PLAN.md D32; the owner: "Yes, republish it",
+2026-12-03). Built from the committed pages (`build_gallery.py --no-build`): 465 pages, 1.95 GB of pages and 4.6 GB with their
+texture packs. Discovery added 110 builds that have no `ENTRIES` line (tagged new; give them lines to choose their sections and
+blurbs). The world pages now need fifteen parts, so ten world parts are new (private); every range moved, so every part was
+replaced whole (`publish_files` from disk, batches under 60 MiB, the first batch `mode: "replace"`, the index in it).
+
+| Part | URL | Read |
+|---|---|---|
+| Krator Worlds A–B (was A–H) | https://claude.ai/artifact/UhTfQ2kioZEbrzZR1agHv9 | public |
+| Krator Worlds B–D (was H–L) | https://claude.ai/artifact/3Q5T4Pswhnf1Hx51xDRV3z | public |
+| Krator Worlds D–E (was L–S) | https://claude.ai/artifact/SGLsybd5LJJB6DySmToPKM | public |
+| Krator Worlds F–G (was S–Y) | https://claude.ai/artifact/7s7dsXbECz92WU21LDhgjF | public |
+| Krator Worlds G–H (was Y–Z) | https://claude.ai/artifact/WYgbXMTwc2VjzgDxM5U9qX | private |
+| Krator Worlds H–I (new) | https://claude.ai/artifact/RmQtqU6JJ8hZbAPsQptzjE | private |
+| Krator Worlds I–L (new) | https://claude.ai/artifact/MwyPWwxu6rbyPFLiUFiESK | private |
+| Krator Worlds L–M (new) | https://claude.ai/artifact/WKeSiLd5sqR3GJ7MCwabuk | private |
+| Krator Worlds M–N (new) | https://claude.ai/artifact/3DUUty3gXomGYJLqmaQVAm | private |
+| Krator Worlds N–P (new) | https://claude.ai/artifact/P3U2jwzvXieyR3E4PDwQq4 | private |
+| Krator Worlds P–S (new) | https://claude.ai/artifact/VmfpSG1zeyLuinNr5WcH3v | private |
+| Krator Worlds S (new) | https://claude.ai/artifact/Go3as5CQxLe1KamENeBpkD | private |
+| Krator Worlds S–T (new) | https://claude.ai/artifact/9FmV4xwDbmavV6rmj5Mbhm | private |
+| Krator Worlds U–Y (new) | https://claude.ai/artifact/Vpf2eDsjmysNXACHt977N7 | private |
+| Krator Worlds Y–Ō (new) | https://claude.ai/artifact/8s527FvGoihoYEfSir6qmC | private |
+| Krator Biomes A–C | https://claude.ai/artifact/CaKSU16sowMsexa3djES5g | public |
+| Krator Biomes C–G | https://claude.ai/artifact/MJz7qQZBcCPek7NyaioWNL | public |
+| Krator Biomes G–K (was G–N) | https://claude.ai/artifact/XsLyGhXkZH62ac15Lg5fiC | public |
+| Krator Biomes K–O (was N–R) | https://claude.ai/artifact/4qCUwBddE97YsdgBHPpthr | public |
+| Krator Biomes O–S (was R–S) | https://claude.ai/artifact/YKtvAanuqrEH3ZW2AhQie1 | private |
+| Krator Biomes S–X | https://claude.ai/artifact/Cs4gLyiqdKfmL1oFkvSTx4 | private |
+| Krator Objects | https://claude.ai/artifact/JEtGhA4yWuXUhKfs8Sd2P8 | public |
+
+```
+python3 gallery/split_site.py --alpha --alone "biome,throne,korona=Krator Biomes" --alone "objects=Krator Objects" --urls "<the 22 URLs above, in order>"
+```
+
+**Pitfalls met.** (1) Discovery lists any page in a build's `dist/`, committed or not: an untracked 48.6 MB
+`openworld/east-abyss/dist/east-abyss.html` (over the 32 MiB file cap) was set aside while the site was built; check
+`git status` for stray pages first. (2) The site is about 5 GB and the split writes another: check the disk before
+building. (3) A public part's republish passes `shared_live: "public"` and `artifact_title` (its title before this call).
 
 **Retired entry:** the Little Demo was deprecated (October 2026) and retired to `archive/little-demo` (owner, 2026-11-03; its `DEPRECATED.md`). `build_gallery.py` no longer lists it; the 2026-11-09 publish dropped it from the live parts.
 
