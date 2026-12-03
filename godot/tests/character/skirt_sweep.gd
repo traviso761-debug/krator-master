@@ -32,7 +32,7 @@ func _initialize() -> void:
 			var sv: Dictionary = skirt_gd.call("variant", b)
 			if not sv.is_empty():
 				taken += 1
-				print("%-46s %2d x %2d  plates %d  in %.1f cm  tucked %d parts %.1f cm  %d ms" % [String(it.get("id", "")), int(sv["nu"]), int(sv["nr"]), int(sv["dropped"]), float(sv["pulled_m"]) * 100.0, int(sv.get("tucked_parts", 0)), float(sv.get("tucked_m", 0.0)) * 100.0, Time.get_ticks_msec() - t0])
+				print("%-46s %2d x %2d  plates %d  in %.1f cm  tucked %d parts %.1f cm  hidden %d tris  %d ms" % [String(it.get("id", "")), int(sv["nu"]), int(sv["nr"]), int(sv["dropped"]), float(sv["pulled_m"]) * 100.0, int(sv.get("tucked_parts", 0)), float(sv.get("tucked_m", 0.0)) * 100.0, int(sv.get("hidden_tris", 0)), Time.get_ticks_msec() - t0])
 		KCharFigure._lite_cache.clear()
 		if mx > 0 and seen >= mx:
 			break

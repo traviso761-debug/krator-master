@@ -21,6 +21,7 @@ extends RefCounted
 ##     out, air from the figure's own motion. The displacements go to the shader as the cape's do.
 ## A figure stepped as a crowd figure (KCharFigure.step_crowd_lod) wears the `still` mesh.
 const CLEAR := 0.010             # metres the tube keeps from what the piece wears beneath it
+const HIDE_ABOVE := 0.04         # what lies inside the tube this far above its hem and higher is left out (never seen)
 const WORLD_INERTIA := 0.30
 const H := 1.0 / 120.0
 const MAX_STEPS := 4
@@ -319,13 +320,35 @@ static func _variant(b: Dictionary) -> Dictionary:
 			c2[v * 2] = float(c) / float(t_nu - 1) + 1.0
 			c2[v * 2 + 1] = float(r) / float(t_nr - 1) + 1.0
 	new_arr[Mesh.ARRAY_CUSTOM2] = c2
-	if not drop.is_empty():
-		var ni := PackedInt32Array()
-		for t in range(0, idx.size(), 3):
-			if not drop.has(root_of[idx[t]]):
-				ni.append(idx[t])
-				ni.append(idx[t + 1])
-				ni.append(idx[t + 2])
+	# what the tube covers is never seen, and moves otherwise than the tube does (the breeches' tops ride the thighs, the
+	# tube the hips: on Kiri they came through at the front in a step): a triangle of the piece's other parts lying wholly
+	# inside the tube and above its hem by HIDE_ABOVE is left out
+	var covered := PackedByteArray()
+	covered.resize(nv)
+	var TT := _radius_table(Pn, g, t_nu, t_nr)
+	var hem_y := float((TT["ys"] as PackedFloat32Array)[t_nr - 1])
+	for i in under:
+		var p := Pn[i]
+		if p.y < hem_y + HIDE_ABOVE:
+			continue
+		var tr := _tube_r_at(TT, p)
+		if tr < 0.0:
+			continue
+		var cc := _centre(TT["top"], TT["hem"], p.y)
+		if Vector2(p.x - cc.x, p.z - cc.y).length() <= tr - 0.002:
+			covered[i] = 1
+	var hidden := 0
+	var ni := PackedInt32Array()
+	for t in range(0, idx.size(), 3):
+		if drop.has(root_of[idx[t]]):
+			continue
+		if covered[idx[t]] == 1 and covered[idx[t + 1]] == 1 and covered[idx[t + 2]] == 1:
+			hidden += 1
+			continue
+		ni.append(idx[t])
+		ni.append(idx[t + 1])
+		ni.append(idx[t + 2])
+	if ni.size() != idx.size():
 		new_arr[Mesh.ARRAY_INDEX] = ni
 	var flags: int = src.surface_get_format(0) & ~((1 << Mesh.ARRAY_MAX) - 1)
 	flags &= ~(Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
@@ -373,7 +396,7 @@ static func _variant(b: Dictionary) -> Dictionary:
 			gw.append((float(best[q][0]) / maxf(tot, 1e-6)) if q < best.size() else 0.0)
 			gbones.append(int(best[q][1]) if q < best.size() else 0)
 	return {"still": still, "sim": sim, "nu": t_nu, "nr": t_nr, "gpos": gpos, "gbones": gbones, "gw": gw, "whole": whole,
-		"dropped": dropped, "pulled_m": float(pulled[0]), "tucked_m": float(tucked[0]), "tucked_parts": tuck.size()}
+		"dropped": dropped, "pulled_m": float(pulled[0]), "tucked_m": float(tucked[0]), "tucked_parts": tuck.size(), "hidden_tris": hidden}
 
 
 static func _mesh(src: ArrayMesh, arr: Array, bs: Array, flags: int) -> ArrayMesh:

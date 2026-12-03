@@ -84,6 +84,10 @@ about half have the plates (`skirt_sweep.gd` lists them).
   more: a seat band, a breeches' top) is brought 1 cm inside it, in the base and every blend shape; a part wholly
   outside (a belt) or reaching only part of the way round (a quiver at the hip, a panel, a rag) is left as built. 28 of
   the 90 kilts take it, 13 by 3 cm or more, each the seat band (`skirt_sweep.gd` reports it).
+- **What the tube covers is left out (2026-12-03):** after the tuck two soft fleece patches still showed under Kiri's
+  belt at the front: the breeches' tops, which ride the thighs while the tube rides the hips, came through in a step.
+  A triangle of the piece's other parts lying wholly inside the tube and 4 cm or more above its hem is never seen, and
+  is left out of both meshes (about 700 to 1800 triangles a kilt); the breeches below the hem stay.
 - A figure not stepped in full wears `still`: the repaired tube riding the thighs as before.
 - Not taken: a `loose` piece (the hull in `kc_push` has those) and a piece with cloth joints.
 
