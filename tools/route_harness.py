@@ -349,7 +349,8 @@ STOP_EVAL_JS = r"""async ({stop, hours, nFrames, drawnSrc}) => {
 
 async def run_route(args):
     from playwright.async_api import async_playwright
-    os.environ.setdefault('KRATOR_CHROME', '/usr/bin/chromium')
+    if os.path.exists('/usr/bin/chromium'):
+        os.environ.setdefault('KRATOR_CHROME', '/usr/bin/chromium')
     cfg = TRACKS[args.track]
     page_abs = os.path.join(ROOT, args.page or cfg['page'])
     hours = [float(x) for x in args.hours.split(',') if x.strip()]
