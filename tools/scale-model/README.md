@@ -1777,6 +1777,21 @@ north shore 34.5 km out; that copy is dropped, and the station bake follows the 
   `settlements/azure-dream`'s region; then the Erehwon station bake (`godot/data/erehwon-vale`) and any sight line that
   crosses the isle westward (the Azure Dream summit station's lamp, Erehwon's views, Phēr's).
 
+## 5.1 edit 47 (2026-12-03, records only, key 5.1e47): Grēṭ-Āil's pin; the west watch fort in the Sultanate
+
+Asked by the Xanadu sphere master after the D8 pin check (the owner: the model's pins win). `edit_547_records.py`:
+- **Grēṭ-Āil** (`sgretail0001`, village, Xanadu Sultanate) is pinned at its seat, the Azure Dream's cove head on the
+  long isle's south shore, **845.075,1502.493** (the `isle` site's origin in `settlements/azure-dream`). Before this the
+  model had no pin for it, and the docs carried the 11-16 isle's spots.
+- **The west watch fort** (`smarchw0001`, 818,1531) stood 2.2 km outside the Xanadu Sultanate polygon. The polygon
+  (`rmufcgvtxatfx`) takes one vertex, 818,1535, on its edge 760,1508 -> 837,1537. The fort is now inside, and Tuatara
+  (818,1554) stays outside. The fort also joins `openworld/SITES.json`'s `xanadu-lake-shore` sites, with a corridor from
+  Erehwon, so the next cut of that region lays its road.
+- `gemini_trade_model.py`'s caravan N6 now ends at Erehwon's pin 841,1507.9 (65 km) instead of 805,1516.
+- The south watch fort (843,1546) also stands outside the polygon. It was not asked about and is left as it is.
+- Also fixed: `51-region-store.js` didn't parse after the repair (the edit 44 block lacked its `localSave(); }`, as
+  godot-unity's own copy does). test_smodel section 37.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

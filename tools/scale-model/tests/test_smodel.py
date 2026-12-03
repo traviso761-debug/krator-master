@@ -1212,6 +1212,22 @@ if D.get('edit_546'):
     _seats46 = {'cove head': (845, 1502), 'summit station': (845, 1500), 'west end': (835, 1498), 'north shore': (851, 1499)}
     check('5.1e46 Grēṭ-Āil\'s seats keep their ground: %s' % ', '.join('%s %.0f m' % (k_, E[y_, x_]) for k_, (x_, y_) in _seats46.items()),
           all(not bool(whas[y_, x_]) and float(E[y_, x_]) < -150.0 for x_, y_ in _seats46.values()) and bool(whas[1504, 845]))
+# ---- 37. 5.1 edit 47 (records): Grēṭ-Āil's pin at its seat; the west watch fort inside the Sultanate and the lake-shore region
+_src47 = open(os.path.join(TOOL, 'model', 'src', '60-settlements.js'), encoding='utf-8').read()
+if "'5.1e47':" in _src47:
+    import json, math   # noqa: E402
+    from matplotlib.path import Path as _Path47   # noqa: E402
+    _g47 = next((s_ for s_ in P.settlements() if s_['id'] == 'sgretail0001'), None)
+    check('5.1e47 Grēṭ-Āil pinned at its seat, the cove head 845.075,1502.493, on the isle\'s dry south shore (%.0f m)'
+          % E[1502, 845], _g47 is not None and (_g47['px'], _g47['py']) == (845.075, 1502.493) and not bool(whas[1502, 845])
+          and "'5.1e47':" in _src47)
+    _pg47 = _Path47(next(r_ for r_ in P.regions() if r_['id'] == 'rmufcgvtxatfx')['points'])
+    _S47 = json.load(open(os.path.join(TOOL, '..', '..', 'openworld', 'SITES.json'), encoding='utf-8'))
+    _ls47 = _S47['regions']['xanadu-lake-shore']
+    check('5.1e47 the west watch fort (818,1531) inside the Sultanate, Tuatara (818,1554) outside; the fort in the lake-shore '
+          'region with a corridor from Erehwon',
+          _pg47.contains_point((818, 1531)) and not _pg47.contains_point((818, 1554)) and 'smarchw0001' in _ls47['sites']
+          and any(c_['from'] == 's57bkv9741' and c_['to'] == 'smarchw0001' for c_ in _ls47['corridors']))
 print('%d checks passed' % ok)
 
 
