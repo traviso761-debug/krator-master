@@ -207,6 +207,8 @@ func _process(_dt: float) -> bool:
 		and dkeys.has("Arms") and dkeys.has("Skills") and dkeys.has("Stance") and (sd.get("social_ties", []) as Array).size() == 2
 		and String(sd.get("combat_summary", "")) != "", "%s; %d ties" % [str(dkeys), (sd.get("social_ties", []) as Array).size()])
 	# ---- Space stops the clock: nothing moves, a fire waits for it
+	raiders = (yard.call("raid", 1, 12.0, 0.6) as Array) + raiders      # (a fresh one: however the fight went, a foe stands to aim at)
+	run(0.2)
 	yard.call("toggle_clock")
 	var c0 := float(combat.get("_clock"))
 	var p0: Vector3 = (raiders[0] as Node3D).call("feet")

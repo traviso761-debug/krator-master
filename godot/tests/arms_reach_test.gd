@@ -152,6 +152,14 @@ func _process(_dt: float) -> bool:
 	run(3.0, func() -> void:
 		for s2: Variant in sis:
 			whole(s2))
+	var lr: Array = hz.records.filter(func(r): return String(r["id"]).begins_with("launched"))
+	if not lr.is_empty() and booms.is_empty():
+		# (where the raiders go next is the fight's: the nearest is stood on it, the mine's own trigger is what is tested)
+		var ap: Array = lr[0]["at"]
+		var mp := Vector3(float(ap[0]), 0.0, float(ap[ap.size() - 1]))
+		var near := raiders.reduce(func(a, r): return r if a == null or ((r as Node3D).call("feet") as Vector3).distance_to(mp) < ((a as Node3D).call("feet") as Vector3).distance_to(mp) else a, null) as Node3D
+		near.position = Vector3(mp.x, near.position.y, mp.z)
+		run(1.5)
 	var launched := hz.records.filter(func(r): return String(r["id"]).begins_with("launched")).size()
 	var knows := ((combat.get("known") as Dictionary)["party"] as Dictionary).keys().any(func(k): return String(k).begins_with("launched"))
 	ok("the launcher lobs a mine to a raider's feet; Kira's side knows it", ids.has("mine_launcher") and (launched > 0 or booms.size() > 0) and knows,

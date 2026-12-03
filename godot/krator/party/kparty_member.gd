@@ -59,7 +59,7 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	strength = float((spec.get("stats", {}) as Dictionary).get("strength", 15.0))
 	athletics = float((spec.get("stats", {}) as Dictionary).get("athletics", 50.0))
 	stealth = float((spec.get("stats", {}) as Dictionary).get("stealth", 50.0))
-	portrait = PlayerAvatar.get_preset_thumbnail_texture(preset)
+	portrait = PlayerAvatar.get_preset_thumbnail_texture({"id": p_preset["portrait_of"]} if p_preset.has("portrait_of") else preset)      # (portrait_of: another preset's face; sanitize drops it)
 	_idle = str(preset.get("idle_clip", "idle"))
 	inv = KInventory.new(strength)
 	inv.athletics = athletics

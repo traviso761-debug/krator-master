@@ -9773,6 +9773,10 @@
      0.0
     ],
     [
+     "pc_bus_wizard",
+     0.0
+    ],
+    [
      "npc_matu_smuggler_chief",
      0.0
     ],
@@ -9802,7 +9806,8 @@
     "lan_hero_admiral": "Hooked-Sun Catamaran Admiral (Noah's Regret)",
     "heri_exile_king": "Heri \u00b7 Exile King of Het\u0101nini",
     "npc_matu_smuggler_chief": "Matu \u00b7 Islander Cyborg Smuggler Chief (NPC)",
-    "npc_jona_battered_isle_leader": "Jona \u00b7 Leader of the Battered Isle Exiles (Ruler NPC)"
+    "npc_jona_battered_isle_leader": "Jona \u00b7 Leader of the Battered Isle Exiles (Ruler NPC)",
+    "pc_bus_wizard": "The Bus Wizard \u00b7 Hook (PC)"
    },
    "outfits": {
     "male": {
@@ -10091,6 +10096,44 @@
        "weight": -0.18,
        "muscle": 0.38
       }
+     },
+     "pc_bus_wizard": {
+      "head": "bwz_m_wrap_and_glasses",
+      "torso": "bwz_m_star_coat",
+      "legs": "bwz_m_trousers",
+      "feet": "bwz_m_worn_boots",
+      "char_type": "pc",
+      "type": "pc",
+      "role": "pc",
+      "primary_sex": "male",
+      "ancestry": {
+       "african": 0.86,
+       "asian": 0.06,
+       "caucasian": 0.08
+      },
+      "skin": [
+       "#6e4532"
+      ],
+      "hair": null,
+      "hair_colors": [
+       "#16110e"
+      ],
+      "eye_colors": [
+       "#2a1a12"
+      ],
+      "morph": {
+       "weight": 0.34,
+       "muscle": 0.3,
+       "age": 0.06,
+       "proportions": 0.1,
+       "mouth-angles-down-up": 1.8,
+       "mouth-scale-horiz-decr-incr": 0.9,
+       "cheek-volume-decr-incr": 0.8,
+       "cheek-bones-decr-incr": 0.5,
+       "mouth-lowerlip-volume-decr-incr": -0.4,
+       "mouth-upperlip-volume-decr-incr": -0.3
+      },
+      "beard": "grinsegold_full_beard"
      }
     },
     "female": {

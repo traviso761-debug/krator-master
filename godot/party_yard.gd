@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -27,6 +27,7 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const TRADE := "res://data/props/trade/"
+const BUS_WIZARD_COAT := "res://data/characters/pieces/mpfb_male/bwz_m_star_coat.glb"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
 
@@ -79,12 +80,15 @@ func _ready() -> void:
 		if presets.has(sid):
 			party.call("add_member", presets[sid], Vector3(-1.2 + 2.4 * float(i), 0.0, 2.0), PI)
 			i += 1
-	# the test wizard: every power there is, by the ability bar's hand (its arms fire only when its icon is pressed)
-	if presets.has("pc_ogadei"):
-		var wiz: Dictionary = (presets["pc_ogadei"] as Dictionary).duplicate(true)
+	# the test wizard: every power there is, by the ability bar's hand (its arms fire only when its icon is pressed).
+	# He wears the Bus Wizard (pc_bus_wizard), or Ogadei in a checkout without the Bus Wizard's pieces (git-ignored)
+	var wiz_base := "pc_bus_wizard" if presets.has("pc_bus_wizard") and FileAccess.file_exists(BUS_WIZARD_COAT) else "pc_ogadei"
+	if presets.has(wiz_base):
+		var wiz: Dictionary = (presets[wiz_base] as Dictionary).duplicate(true)
 		wiz["id"] = "pc_test_wizard"
 		wiz["name"] = "Test Wizard"
 		wiz["subtitle"] = "Every power, for testing"
+		wiz["portrait_of"] = wiz_base
 		var wm: Node3D = party.call("add_member", wiz, Vector3(0.0, 0.0, 4.2), PI)
 		if wm != null:
 			make_test_wizard(wm)
@@ -854,6 +858,15 @@ func _run_demo(dt: float) -> void:
 						bar.call("use", ab_v, false)
 				(bar.get("_scroll") as ScrollContainer).scroll_vertical = int(OS.get_environment("KRATOR_BAR_SCROLL")) if OS.get_environment("KRATOR_BAR_SCROLL") != "" else 700
 				_shot_at = _t + _blast_t
+		"wizard":
+			# the Test Wizard selected, close: the Bus Wizard he is dressed as
+			if _step == 0 and _t > 0.5 and ms.size() >= 3:
+				_step = 1
+				party.call("select_index", 2)
+				cam_dist = 3.6
+				cam_yaw = PI
+				cam_pitch = -0.12
+				_shot_at = _t + 1.5
 		"ko":
 			# a fight; Kira bleeding out on the ground, selected: the status window's Dying count, Stamina and Pain; the
 			# bar's Revive (Kiri's) next to her
