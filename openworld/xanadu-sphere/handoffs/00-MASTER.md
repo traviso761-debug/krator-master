@@ -67,6 +67,9 @@ Proposed defaults in brackets; the master takes them if the owner doesn't say ot
 - **D0. Who is master:** this session, Antigravity, or this session with Antigravity as the Oidong sub-session?
   [This session masters the sphere; Antigravity keeps Oidong/High Rift and the Longsong monastery as its own area
   and hands in through integration.]
+  **Answered 2026-12-03 (owner): a new Claude session masters the sphere.** Antigravity is out for the week, so
+  Oidong and High Rift are this master's too for now; find what Antigravity left in flight before touching them, and
+  hand it back if Antigravity resumes.
 - **D1. The sphere's extent for this stage:** the 7-polygon export includes the Catch and High Rift. [Build to full
   depth: Xanadu, the Opal valley, the lake, the provinces, Oidong (already deep), Godshearth and the Twins. Keep the
   Catch and High Rift at today's coarse level as the border with the next stages.]
