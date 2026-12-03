@@ -77,6 +77,13 @@ about half have the plates (`skirt_sweep.gd` lists them).
   columns gathered on a raised thigh and the hem rode up it).
 - **The shader** (mode 2): the displacement read at CUSTOM2, then each vertex kept out of the thighs and shins itself
   (`kcA`, `kcB`, `kcR` and the knee), so no leg shows between two particles.
+- **What it wears under the tube is tucked in (2026-12-03):** the owner saw Kiri's and Kira's mail skirt with a ragged
+  white-and-silver edge below the belt. The builder's pelvic seat band (`forged_pteruges_skirt`'s `sub[0]`, meant to
+  lie inside the tube) stood 1-7 cm out through the tube's top at the hips, the two surfaces crossing (as built: the
+  same with the kilt code off). A part of the piece that crosses the tube and goes round the body (70 % of the way or
+  more: a seat band, a breeches' top) is brought 1 cm inside it, in the base and every blend shape; a part wholly
+  outside (a belt) or reaching only part of the way round (a quiver at the hip, a panel, a rag) is left as built. 28 of
+  the 90 kilts take it, 13 by 3 cm or more, each the seat band (`skirt_sweep.gd` reports it).
 - A figure not stepped in full wears `still`: the repaired tube riding the thighs as before.
 - Not taken: a `loose` piece (the hull in `kc_push` has those) and a piece with cloth joints.
 

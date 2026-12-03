@@ -171,6 +171,17 @@ func _process(_dt: float) -> bool:
 		ok("and its ring runs: no column stretched (%.3f), no particle deep in a leg (%.1f mm)" % [float(rep["stretch"]), float(rep["in_leg_m"]) * 1000.0],
 			float(rep["stretch"]) < 1.005 and float(rep["in_leg_m"]) < 0.03)
 	fig2.queue_free()
+	# what a kilt wears under its tube is tucked in (Kiri's mail skirt: its seat band stood out through the tube's top);
+	# what crosses it from outside and goes only part of the way round (the Gaulish piece's hip quiver) is left as built
+	var sk_gd := load("res://krator/character/kchar_skirt.gd") as GDScript
+	var kiri: Array = KCharFigure._build("res://data/characters/pieces/mpfb_female/yok_kiri_f_mail_skirt.glb", true)
+	var kv: Dictionary = sk_gd.call("variant", kiri[0]) if not kiri.is_empty() else {}
+	ok("Kiri's mail skirt: its seat band is tucked inside the tube (%d part, %.1f cm)" % [int(kv.get("tucked_parts", 0)), float(kv.get("tucked_m", 0.0)) * 100.0],
+		int(kv.get("tucked_parts", 0)) == 1 and float(kv.get("tucked_m", 0.0)) > 0.03 and float(kv.get("tucked_m", 0.0)) < 0.08)
+	var gaul: Array = KCharFigure._build("res://data/characters/pieces/mpfb_female/hnx_f_gaulish_braccae_quiver.glb", true)
+	var gv: Dictionary = sk_gd.call("variant", gaul[0]) if not gaul.is_empty() else {}
+	ok("the Gaulish breeches' hip quiver is left outside (the most anything is tucked: %.1f cm)" % (float(gv.get("tucked_m", 0.0)) * 100.0),
+		not gv.is_empty() and float(gv.get("tucked_m", 0.0)) < 0.05)
 	print("skirt_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

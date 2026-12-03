@@ -272,6 +272,11 @@ static func _variant(b: Dictionary) -> Dictionary:
 	var new_arr := arr.duplicate()
 	var pulled := [0.0]
 	var Pn := _repair(P, g, t_nu, t_nr, under, pulled)
+	# what the piece wears under its tube (breeches, a seat band) is kept inside it: the owner, 2026-12-03, Kiri's mail
+	# skirt, a band under the tube standing 1-7 cm out through its top (a ragged white-and-silver edge below the belt)
+	var tuck := _tuck_parts(Pn, g, t_nu, t_nr, under, root_of)
+	var tucked := [0.0]
+	Pn = _tuck(Pn, g, t_nu, t_nr, under, root_of, tuck, tucked)
 	new_arr[Mesh.ARRAY_VERTEX] = Pn
 	if arr[Mesh.ARRAY_NORMAL] != null:
 		new_arr[Mesh.ARRAY_NORMAL] = _tube_normals(Pn, arr[Mesh.ARRAY_NORMAL], g, t_nu, t_nr)
@@ -287,6 +292,7 @@ static func _variant(b: Dictionary) -> Dictionary:
 		if whole and sp.size() == nv:
 			var dummy := [0.0]
 			var spn := _repair(sp, g, t_nu, t_nr, under, dummy)
+			spn = _tuck(spn, g, t_nu, t_nr, under, root_of, tuck, dummy)
 			out_sh[Mesh.ARRAY_VERTEX] = spn
 			out_sh[Mesh.ARRAY_NORMAL] = _tube_normals(spn, sn, g, t_nu, t_nr) if sn != null else null
 			gpos.append(_pick_grid(spn, g))
@@ -367,7 +373,7 @@ static func _variant(b: Dictionary) -> Dictionary:
 			gw.append((float(best[q][0]) / maxf(tot, 1e-6)) if q < best.size() else 0.0)
 			gbones.append(int(best[q][1]) if q < best.size() else 0)
 	return {"still": still, "sim": sim, "nu": t_nu, "nr": t_nr, "gpos": gpos, "gbones": gbones, "gw": gw, "whole": whole,
-		"dropped": dropped, "pulled_m": float(pulled[0])}
+		"dropped": dropped, "pulled_m": float(pulled[0]), "tucked_m": float(tucked[0]), "tucked_parts": tuck.size()}
 
 
 static func _mesh(src: ArrayMesh, arr: Array, bs: Array, flags: int) -> ArrayMesh:
@@ -497,6 +503,115 @@ static func _repair(P: PackedVector3Array, g: PackedInt32Array, cn: int, rn: int
 
 
 ## the tube's normals from its grid (the rest of the mesh keeps its own)
+const TUCK_AB := 48               # the angle bins of the tube's radius table
+
+
+## the tube's radius by row and angle bin (each empty bin from its nearest filled one round the ring), each row's height,
+## and the tube's top and hem
+static func _radius_table(P: PackedVector3Array, g: PackedInt32Array, cn: int, rn: int) -> Dictionary:
+	var top := _row_mean(P, g, 0, cn)
+	var hem := _row_mean(P, g, rn - 1, cn)
+	var tab := PackedFloat32Array()
+	tab.resize(rn * TUCK_AB)
+	tab.fill(-1.0)
+	var ys := PackedFloat32Array()
+	ys.resize(rn)
+	for r in rn:
+		ys[r] = _row_mean(P, g, r, cn).y
+		for c in cn - 1:
+			var p := P[g[r * cn + c]]
+			var cc := _centre(top, hem, p.y)
+			var pr := Vector2(p.x - cc.x, p.z - cc.y)
+			var b := posmod(int(floor(pr.angle() / TAU * float(TUCK_AB))), TUCK_AB)
+			tab[r * TUCK_AB + b] = maxf(tab[r * TUCK_AB + b], pr.length())
+		for b in TUCK_AB:
+			if tab[r * TUCK_AB + b] >= 0.0:
+				continue
+			for k in range(1, TUCK_AB / 2 + 1):
+				var v := maxf(tab[r * TUCK_AB + posmod(b + k, TUCK_AB)], tab[r * TUCK_AB + posmod(b - k, TUCK_AB)])
+				if v >= 0.0:
+					tab[r * TUCK_AB + b] = v
+					break
+	return {"tab": tab, "ys": ys, "top": top, "hem": hem, "rn": rn}
+
+
+## the tube's radius at a point's height and bearing (-1: not within the tube's height)
+static func _tube_r_at(T: Dictionary, p: Vector3) -> float:
+	var ys: PackedFloat32Array = T["ys"]
+	var tab: PackedFloat32Array = T["tab"]
+	var rn: int = T["rn"]
+	if p.y > ys[0] + 0.01 or p.y < ys[rn - 1]:
+		return -1.0
+	var cc := _centre(T["top"], T["hem"], p.y)
+	var b := posmod(int(floor(Vector2(p.x - cc.x, p.z - cc.y).angle() / TAU * float(TUCK_AB))), TUCK_AB)
+	if p.y >= ys[0]:
+		return tab[b]
+	for r in rn - 1:
+		if p.y <= ys[r] and p.y >= ys[r + 1]:
+			var f := (ys[r] - p.y) / maxf(ys[r] - ys[r + 1], 1e-5)
+			return lerpf(tab[r * TUCK_AB + b], tab[(r + 1) * TUCK_AB + b], f)
+	return -1.0
+
+
+## the parts under the tube that cross it (to be tucked in): every part within the tube's height but one that lies wholly
+## outside it with room to spare and is short (a belt drawn over the kilt)
+static func _tuck_parts(P: PackedVector3Array, g: PackedInt32Array, cn: int, rn: int, under: PackedInt32Array, root_of: PackedInt32Array) -> Dictionary:
+	var T := _radius_table(P, g, cn, rn)
+	var lo := {}
+	var n := {}
+	var bins := {}                                   # the angle bins round the body each part reaches
+	for i in under:
+		var p := P[i]
+		var tr := _tube_r_at(T, p)
+		if tr < 0.0:
+			continue
+		var cc := _centre(T["top"], T["hem"], p.y)
+		var pr := Vector2(p.x - cc.x, p.z - cc.y)
+		var out := pr.length() - tr
+		var rt := root_of[i]
+		lo[rt] = minf(float(lo.get(rt, INF)), out)
+		n[rt] = int(n.get(rt, 0)) + (1 if out > -CLEAR else 0)
+		if not bins.has(rt):
+			bins[rt] = {}
+		(bins[rt] as Dictionary)[posmod(int(floor(pr.angle() / TAU * float(TUCK_AB))), TUCK_AB)] = true
+	var parts := {}
+	for rt in n:
+		if int(n[rt]) == 0:
+			continue                                         # already inside by CLEAR everywhere
+		if float(lo[rt]) > 0.004:
+			continue                                         # wholly outside: worn over the kilt (a belt, a sash)
+		# a ring round the body (a seat band, the breeches' top) is worn under the kilt; a part that reaches only some of the
+		# way round (a quiver at the hip, a panel, a rag) is worn over it whatever it crosses: those are left as built
+		if (bins[rt] as Dictionary).size() < int(TUCK_AB * 0.7):
+			continue
+		parts[rt] = true
+	return parts
+
+
+## the tucked parts' vertices brought within CLEAR inside the tube (toward the tube's axis, level); tucked[0] the most moved
+static func _tuck(P: PackedVector3Array, g: PackedInt32Array, cn: int, rn: int, under: PackedInt32Array, root_of: PackedInt32Array, parts: Dictionary, tucked: Array) -> PackedVector3Array:
+	if parts.is_empty():
+		return P
+	var T := _radius_table(P, g, cn, rn)
+	var out := P.duplicate()
+	for i in under:
+		if not parts.has(root_of[i]):
+			continue
+		var p := P[i]
+		var tr := _tube_r_at(T, p)
+		if tr < 0.0:
+			continue
+		var cc := _centre(T["top"], T["hem"], p.y)
+		var pr := Vector2(p.x - cc.x, p.z - cc.y)
+		var l := pr.length()
+		var cap := maxf(tr - CLEAR, 0.02)
+		if l > cap and l > 1e-5:
+			tucked[0] = maxf(float(tucked[0]), l - cap)
+			pr *= cap / l
+			out[i] = Vector3(cc.x + pr.x, p.y, cc.y + pr.y)
+	return out
+
+
 static func _tube_normals(P: PackedVector3Array, N0: PackedVector3Array, g: PackedInt32Array, cn: int, rn: int) -> PackedVector3Array:
 	var out := N0.duplicate()
 	var agree := 0
@@ -908,4 +1023,4 @@ func report(caps: Array = []) -> Dictionary:
 			var t := clampf((_x[i] - ca).dot(ab) / lsq, 0.0, 1.0)
 			deep = maxf(deep, lerpf(float(cp.get("ra", cp["r"])), float(cp.get("rb", cp["r"])), t) - _x[i].distance_to(ca + ab * t))
 	return {"hem_m": hem, "stretch": stretch, "in_leg_m": deep, "cols": cols, "rows": rows, "ms": last_ms,
-		"dropped": int(sv.get("dropped", 0)), "pulled_m": float(sv.get("pulled_m", 0.0))}
+		"dropped": int(sv.get("dropped", 0)), "pulled_m": float(sv.get("pulled_m", 0.0)), "tucked_m": float(sv.get("tucked_m", 0.0)), "tucked_parts": int(sv.get("tucked_parts", 0))}
