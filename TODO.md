@@ -162,9 +162,6 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
   PLAN.md and NOTES.md) where the model's ground is 3,352 m, station-vitreous at 2,950 m where it is 4,004 m. The kit's pages stand on
   those heights, so the NE wall's session decides: restate them from the model, or carve the model's cauldron and hollow to them.
 
-- **The NE wall's `HV('thatch, mats, arrow shafts', ...)`**: `core/hamlet/test-hamlet.js` cannot read "arrow shafts". Add it to the
-  craft rule in `core/hamlet/10-hamlet-wood.js` with the next rebuild that takes core/hamlet (54 pages), or call it `poles` in the kit.
-
 ## With the next scale-model edit *(the owner, 2026-11-09)*
 
 - ~~**Reroute the Ostrukh Riba south into Lake Ostrukh.**~~ **Done in scale model 5.1 edit 4** (`tools/scale-model/edit_514.py`, 2026-11-10, re-run on the merged model 2026-11-11): a travertine sill at 2,050 m closes the flagship maar's north breach, and the river runs 262 km south into Lake Ostrukh (1,850 m), 0.9 m³/s of the model's runoff. Reed, Nazar and Mungo's plans were corrected with 5.1 edit 3 (`biomes/loom-chasms`, `biomes/godshearth`).
@@ -214,6 +211,28 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 - **Sultanate & Erewhon Interiors (`I1`–`I4`, Gate 5):** Export `interiors.json` v2 (`KROOMLIGHT.buildTable` + doorway `portals` + `vertexCornerAO`) for Erewhon and `kits/xanadu` interiors (`89y-xa-interiors.js`, `kits/interiors/sets/xanadu.js`), wire native Godot `KInteriorsLight` (`INDOOR_LAYER = 2` sun/sky mask, discrete room-table daylight/lamp bounce, room-gated `OmniLight3D` pool with 2 shadowed hero lamps, baked corner AO), and add a `xanadu` deterministic route + Gate 5 Sun-Leak Probe.
 
 ## Ride along with the next all-builds rebuild
+
+- **`check_cells.py --strict` cannot replace its ratchet yet** (2026-12-02, Stage 8 Phase F step 33): 152 faults in 19
+  `materials.json` (125 WHOLE SHEET, 18 NO STEM, 5 CELL CUTS, 2 CROWN WITHOUT STEMS, 2 CELL OFF GRID; `python3
+  tools/textures/check_cells.py --strict` prints the cell each wants). Stage 8 fixed 39 and locked that in
+  (`tools/check_cells_baseline.json`, 152 keys); test_all keeps `--ratchet`. Fix the cards (each fix repacks `tex/` and
+  rebuilds its pages), then switch test_all's step to `--strict`.
+
+- **MINSET on every page: 55 builds miss `core/biome/31b-core-leafset.js` or `34-core-impostor.js`** (2026-12-02, Stage 8
+  Phase F). `minset` went to `"*"` in `tools/checks_optin.json`; `tools/check_assembly.py` then found 206 pages (129 without
+  the leafset, 77 without the impostor) that hold `core/biome/10-core-head.js` but not all of `buildlib.CORE_BIOME_MIN`. They
+  were rebuilt and GPU-verified in Stage 8, so they went into `tools/check_assembly_baseline.json`. Fix: each build lists
+  `CORE_BIOME = buildlib.CORE_BIOME_MIN + [...]`, rebuild, verify, then `check_assembly.py --write-baseline` (the 206 keys go).
+
+- **core/hamlet's wood words: the biome expansion's new `harvest.wood` phrases** (2026-12-02, Stage 8 Phase F; `node
+  core/hamlet/test-hamlet.js` fails "every biome species' harvest.wood parses"). The six-biome expansion (031c5472d) and the
+  godstep, loom-chasms, neouterwall, slabfields and seouterwall species bring about 40 phrases no rule in
+  `KHAMLET.WOOD_RULES` (`core/hamlet/10-hamlet-wood.js`) takes: kindling, seasoning, chinking, packing (moss), caulking
+  (felt), lashings, soda-ash, potash and alchemical flux, pigment, soap, leather, planking, sponge, spores, smudge, wound
+  dressing, wash, marker and ore indicator, scouring bundles, lamp wicks. Add words to the table (kindling to `fuel`;
+  planking to `timber`; chinking, packing, caulking, lashing, wick and sponge to `fibre`; ash, flux, pigment, soap, leather and
+  spores to `craft`; seasoning, smudge, dressing, wash, marker and indicator to `other`), then rerun the lister (every phrase
+  must be taken). Not done in Stage 8: the fragment reaches 46 build commands and 609 pages, after the GPU verify.
 
 - **core/biome's sward: an empty tile ends its ring** (2026-11-29, found piloting core/groundcover on Roketstad):
   `BIO._swardUpdate` (`core/biome/30-core-foliage.js`) fills each ring's buffer tile by tile, nearest first, and
@@ -668,39 +687,8 @@ runtime and bison table, and the `tools/` listing staleness (every build rebuilt
   (`biomes/throne/src/89zz-host-core.js`) does all three right since 2026-11-09: move that into core, cap at min(16, GL), and drop the copies.
   It moves every KSHADOW page.
 
-- **Two `||` numeric defaults left for the rebuild** (2026-11-10, test_all's source lint; not changed, because each moves pages):
-  `core/furnish/50-core-furnish.js` line 65 `rec.scale || 1` (reaches 34 builds, 186 pages: `python3 tools/reach.py`) and
-  `settlements/yuni/src/76-doors.js` line 180 `d.y||0`, `d.yaw||0`, `d.w||0.9`, `d.h||2.05` (Yuni's seven pages). Write them
-  `x == null ? d : x` with the all-builds rebuild, then `python3 core/furnish/fingerprint.py`. (The other new ones, Highlands'
-  `89y-hl-furnish.js`, Xanadu's `89y-xa-interiors.js` and the Vernacular's `69e6-vern-autobody.js`, are the interiors session's.)
-- **`core/engine/fingerprint.json` is behind core/engine** (2026-11-10): Eternian's page differs from it with or without its old
-  `src/37-wk-rec.js` (the triangles by material move), so the change came with the 2026-11-09 engine merges (interiors, walk
-  records); rewrite it (`--write`) with the all-builds rebuild, after the engine kits' screenshots.
-
 Fixes to shared code that reach every build (or most of them), parked until a change that rebuilds them all anyway comes
 along: do them in that change, rebuild once, rewrite the baseline once. Take an item out when it is done.
-
-- **The fauna runtime and the bison's size table** (2026-11-01, `kits/fauna/PLAN-MESHY.md`): the runtime gained `M.mats`, fitted
-  anchors and `userData.anchorOn`, `krator-fauna-farm.js` the bison's variant 3 size, and the catalog a Bowl mantis and new model variants of the
-  ant and the staghorn (a page without models draws those variants procedurally; check a page that picks a staghorn's variant at random). Since then: skinned model variants (`M.skin`, `rig/pack_skinned.py`, 2026-11-10: the giant bat's), family models (`spider#gilded`, `rig/family.py`), six new entries and model variants on four more, all with procedural fallbacks: the variant counts of those entries changed, so a page that draws a variant at random will draw them. The pages that bundle the kit (Voth,
-  isle-demo, ash-nomads, desert-nomads, islanders, lizardmen, scyvoi, ringisles, sedesert and its stations, longsong) were not
-  rebuilt: none takes a model that uses them, and on `claude/biome-rebuild` those pages were already behind their sources by
-  far more than this (Voth 96 KB, the isle plan 52 KB). `settlements/longsong` does not build at all there: its `build.py` reads
-  `openworld/little-demo/src/41-world-fields.js`, which d848c1577 moved to the isle demo.
-- **A `dalab` culture pack for the Post-Apoc kit's sockets** (sources done, awaiting the all-builds rebuild; 2026-10-27, `settlements/span`): one `mkCulture({key:'dalab', ...})`
-  in `core/sockets/80-cultures.js` (red ochre field `#a8382a`, earth edge, the God's single eye as the symbol, a new entry in
-  `38-symbols.js`), so the barricade, the arena and anything Dalab raises from salvage fly its red. `mkCulture` draws from the
-  shared stream at load (`jc`, `rr`), so the pack reaches every build that takes core/sockets (the catalog, post-apoc,
-  ringsea, zeijani, dhelv, jimjam, longsong, screamers by its bundle): rebuild them with it; then Span passes `culture:'dalab'`
-  for the Line and the arena (`src/8at-host-place.js`).
-- **Water breakup on by default** (sources done, awaiting the all-builds rebuild; the owner, 2026-10-27, `core/water/PRACTICE.md` section 2 item 5): every lake, pool and river drawn
-  from a few sines glints in stripes or a herringbone; `core/water/ext/56-core-water-breakup.js` breaks it up. Today it is opt-in
-  (`WATER.breakupAll()`, `WATER.breakupFlows()`, or `WATER.BREAKUP_AUTO = true` before the water is drawn; eastabyss takes it). The flip:
-  list `ext/56` in every build that takes core/water (the pooled `settlements/`/`kits/` lists and each biome's `CORE_WATER`), set
-  `W.BREAKUP_AUTO=true` as the default in ext/56, rebuild them all, rewrite the baseline once, and look at a lake, a pool and a river
-  in a few of them (the eastabyss look). `node core/water/test-breakup.js` and `test-gaps.js` say what moves. **2026-11-08:** left out of
-  the core pass of the integration rebuild: 25 of the 43 builds that take core/water (by `51-core-water-kinds.js` in their `build.py`) do
-  not list ext/56, and those lists are the builds' own files; the default flip alone would turn it on only in the 18 that do.
 
 - ~~**Backport the succulent columns' quality pass**~~ **DONE 2026-11-09** (nsemiarid: `columnGeo` in `50-biome-nsemiarid-species.js`,
   the sail candelabra's arms seated in `60-biome-nsemiarid-floor.js`, 48 to 80 triangles a column, `column` 774,096 to 1,290,160

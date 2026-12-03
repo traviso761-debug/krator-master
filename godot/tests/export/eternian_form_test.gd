@@ -54,7 +54,8 @@ func _initialize() -> void:
 		"its buckets carry the field as a second UV set (%d) and the library ones draw on their material's form twin (%d)" % [f["uv2"], f["form_mat"]])
 	ok(float(f["h_min"]) > -0.6 and float(f["h_min"]) < 0.5 and float(f["h_max"]) > 8.0 and float(f["h_max"]) < 60.0 and int(f["outside"]) > 0,
 		"the heights run from a building's base (%.2f m) to its top (%.1f m), and what is no building's says so (%d vertices)" % [f["h_min"], f["h_max"], f["outside"]])
-	ok(int(p["uv2"]) == 0 and int(p["form_mat"]) == 0 and int(rp.get("form_buckets", 0)) == 0, "negative: the plain case has no second UV set and no form twin")
+	# the plain case's library buckets carry world_import's crease UV2 (_bevel_bucket, 345aaaee8), so the negative is the form twin alone
+	ok(int(p["form_mat"]) == 0 and int(rp.get("form_buckets", 0)) == 0, "negative: the plain case draws no form twin (%d second UV sets, the crease bevel's)" % p["uv2"])
 	ok(int(f["tris"]) > int(p["tris"]) * 1.2 and int(f["verts"]) < int(p["verts"]) * 1.1,
 		"chamfered, the tile has %d triangles to the plain one's %d on about the same vertices (%d, %d)" % [f["tris"], p["tris"], f["verts"], p["verts"]])
 	var d: Dictionary = KData.read_json(formed)

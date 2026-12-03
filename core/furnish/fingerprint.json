@@ -2,24 +2,24 @@
  "abyss-kit": {
   "interiors-off": {
    "batchTris": 174730,
-   "geometry": "58f0e2f",
+   "geometry": "c12fb196",
    "groupTris": 174730,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 25,
+   "meshes": 8,
    "missing": {},
    "placed": 611,
    "records": "de5aebd9"
   },
   "interiors-on": {
    "batchTris": 765779,
-   "geometry": "b1d58145",
+   "geometry": "442e46a2",
    "groupTris": 765779,
    "interiorPieces": 1416,
    "interiors": 54,
    "lights": 0,
-   "meshes": 58,
+   "meshes": 38,
    "missing": {},
    "placed": 611,
    "records": "93687d9d"
@@ -79,51 +79,51 @@
  },
  "locus": {
   "interiors-off": {
-   "batchTris": 177892,
-   "geometry": "95037dc5",
-   "groupTris": 177892,
+   "batchTris": 130128,
+   "geometry": "c9e27779",
+   "groupTris": 130128,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 14,
+   "meshes": 5,
    "missing": {},
-   "placed": 739,
-   "records": "baf0c842"
+   "placed": 571,
+   "records": "4fd75753"
   },
   "interiors-on": {
-   "batchTris": 996385,
-   "geometry": "c3e93f1b",
-   "groupTris": 996385,
-   "interiorPieces": 2386,
-   "interiors": 147,
+   "batchTris": 617209,
+   "geometry": "afd8bf5c",
+   "groupTris": 617209,
+   "interiorPieces": 1482,
+   "interiors": 107,
    "lights": 0,
-   "meshes": 59,
+   "meshes": 30,
    "missing": {},
-   "placed": 739,
-   "records": "baf0c842"
+   "placed": 571,
+   "records": "ca8542c9"
   }
  },
  "locus-kit": {
   "interiors-off": {
    "batchTris": 31620,
-   "geometry": "d9021d8c",
+   "geometry": "95fadef",
    "groupTris": 31620,
    "interiorPieces": 0,
    "interiors": 0,
    "lights": 0,
-   "meshes": 14,
+   "meshes": 4,
    "missing": {},
    "placed": 148,
    "records": "96cbfc60"
   },
   "interiors-on": {
    "batchTris": 97244,
-   "geometry": "1a4bfec",
+   "geometry": "27511d76",
    "groupTris": 97244,
    "interiorPieces": 217,
    "interiors": 16,
    "lights": 0,
-   "meshes": 35,
+   "meshes": 22,
    "missing": {},
    "placed": 148,
    "records": "214c0f12"

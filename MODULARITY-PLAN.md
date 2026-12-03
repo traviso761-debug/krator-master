@@ -520,6 +520,48 @@ rest waits for Zeijani's port onto the engine, whose controls are the reference.
 normal-map re-pack moves only six baselines on purpose; flame and heat haze and the water audit are features, not
 dependency moves.
 
+## Edges found at Stage 8 (2026-12-02): allow-listed, owed
+
+`tools/dep_graph.py` could not run through the November merges (its listings failed on LFS pointers and uncommitted `gen/` intermediates), so the edges the new builds brought in were never checked. Stage 8's Phase F ran it on the rebuilt tree and found them; they are in `tools/dep_allowlist.json` so the check ratchets from here (a further edge fails), and each is owed: move the shared code into a kit or `core/` (steps 4 and 6) and delete its line.
+
+- Backwards (8): `core/atmos -> kits/crops`, `core/charactermodels -> kits/fauna`, `kits/ancients -> settlements/isle-demo`, `kits/ancients -> settlements/strongbow`, `kits/ancients -> settlements/theodiga`, `kits/ancients -> settlements/xanadu`, `kits/dilihan -> settlements/jimjam`, `kits/marr -> settlements/iziz`.
+- Settlement to settlement (56), by reader:
+  - `openworld/pinnacle` reads `settlements/iziz`, `settlements/pinnacle-rock`
+  - `openworld/xanadu-lake-shore` reads `openworld/towns`, `openworld/xanadu-oidong-highrift`, `settlements/isle-demo`, `settlements/xanadu`
+  - `openworld/xanadu-north-shore` reads `openworld/towns`, `openworld/xanadu-oidong-highrift`, `settlements/isle-demo`, `settlements/xanadu`
+  - `settlements/arcodiga` reads `settlements/voth`
+  - `settlements/ardent` reads `settlements/highlands`
+  - `settlements/azure-dream` reads `settlements/pinnacle-rock`, `settlements/xanadu`
+  - `settlements/basilisk` reads `settlements/gila`
+  - `settlements/battered-port` reads `settlements/voth`
+  - `settlements/beacon` reads `settlements/xanadu`
+  - `settlements/blakhed` reads `settlements/dalab`, `settlements/xanadu`
+  - `settlements/dilihan` reads `settlements/jimjam`
+  - `settlements/flashing-eye` reads `settlements/pinnacle-rock`, `settlements/xanadu`
+  - `settlements/floating-city` reads `settlements/voth`
+  - `settlements/gihon` reads `settlements/kirstabal`, `settlements/xanadu`
+  - `settlements/hook` reads `openworld/network-proposal`, `settlements/isle-demo`, `settlements/iziz`, `settlements/voth`, `settlements/ys`
+  - `settlements/iguana` reads `settlements/gila`
+  - `settlements/kirstabal` reads `settlements/xanadu`
+  - `settlements/komodo` reads `settlements/gila`
+  - `settlements/ledge` reads `settlements/dalab`
+  - `settlements/lightwall` reads `openworld/xanadu-oidong-highrift`, `settlements/xanadu`
+  - `settlements/marches` reads `settlements/xanadu`
+  - `settlements/nulab` reads `settlements/dalab`, `settlements/xanadu`
+  - `settlements/opal-ford` reads `settlements/xanadu`
+  - `settlements/pher` reads `settlements/xanadu`
+  - `settlements/qiblai` reads `settlements/locus`, `settlements/verge`
+  - `settlements/shelf` reads `settlements/dalab`
+  - `settlements/skink` reads `settlements/gila`
+  - `settlements/skywatch` reads `settlements/highlands`, `settlements/jimjam`
+  - `settlements/strongwall` reads `settlements/xanadu`
+  - `settlements/tempest` reads `settlements/xanadu`
+  - `settlements/thalaba` reads `settlements/dalab`, `settlements/xanadu`
+  - `settlements/tuatara` reads `settlements/gila`
+  - `settlements/viridian` reads `settlements/pinnacle-rock`, `settlements/xanadu`
+  - `settlements/xanadu-lake` reads `settlements/xanadu`
+  - `settlements/xanadu-works` reads `settlements/xanadu`
+
 ## Not decided (owner)
 
 - ~~Whether the sky is `core/sky` or an opt-in subfolder of `core/atmos`.~~ Settled by the build: `core/atmos/sky`.
