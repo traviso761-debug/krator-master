@@ -154,13 +154,28 @@ void fragment() {
 	base_col = mix(base_col, vec3(0.92, 0.54, 0.68), sakura_f * 0.62);
 	base_col = mix(base_col, deep_jade * vec3(0.86, 1.06, 1.04), w_erehwon * smoothstep(200.0, 1400.0, h) * 0.55);
 
-	// 2. Theodiga Cascades: lush emerald mountain stairstep terraces & turquoise travertine cascades
-	float terrace_wave = abs(fract(h * 0.016 + n_macro * 0.3) - 0.5) * 2.0;
-	float terrace_mask = w_theodiga * smoothstep(0.04, 0.45, slope) * (1.0 - smoothstep(0.58, 0.85, slope));
-	vec3 terrace_emerald = mix(vec3(0.08, 0.40, 0.14), vec3(0.26, 0.62, 0.20), terrace_wave);
-	base_col = mix(base_col, terrace_emerald, terrace_mask * clamp(terrace_strength, 0.0, 1.0) * 0.82);
-	float cascade_traver = w_theodiga * smoothstep(0.48, 0.82, n_fine) * smoothstep(0.10, 0.48, slope);
-	base_col = mix(base_col, vec3(0.16, 0.78, 0.74), cascade_traver * 0.48);
+	// 2. Mountain Stairstep Terraces (Theodiga, Erehwon lakeside slopes, Opal & Oidong):
+	//    True normal-stepped 3D contour treads + sunlit emerald crops + stone/travertine retaining risers!
+	float terrace_zone = clamp(w_theodiga * 1.15 + w_erehwon * 0.90 + w_opal * 0.65 + (poly_id == 3 ? 0.65 : 0.0), 0.0, 1.0);
+	float terrace_slope = smoothstep(0.03, 0.22, slope) * (1.0 - smoothstep(0.62, 0.88, slope));
+	float terrace_mask = terrace_zone * terrace_slope * smoothstep(80.0, 320.0, coast_c) * clamp(terrace_strength, 0.0, 1.4);
+	float t_phase = fract(h / 42.0 + n_macro * 0.18);
+	float is_riser = smoothstep(0.72, 0.88, t_phase);
+	float tread_grad = smoothstep(0.05, 0.70, t_phase);
+	vec3 terrace_tread = mix(vec3(0.06, 0.36, 0.12), vec3(0.28, 0.66, 0.20), tread_grad);
+	vec3 terrace_riser = mix(vec3(0.16, 0.20, 0.14), vec3(0.46, 0.42, 0.32), 0.55);
+	vec3 terrace_col = mix(terrace_tread, terrace_riser, is_riser);
+	base_col = mix(base_col, terrace_col, clamp(terrace_mask * 0.88, 0.0, 0.92));
+	// Perturb surface normal so sunlight catches every horizontal terrace tread and shades every riser
+	if (terrace_mask > 0.01) {
+		vec3 flat_up = normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.72));
+		vec3 steep_wall = normalize(vec3(wn.x * 1.65, max(wn.y * 0.35, 0.12), wn.z * 1.65));
+		vec3 stepped_n = normalize(mix(flat_up, steep_wall, is_riser));
+		wn = normalize(mix(wn, stepped_n, clamp(terrace_mask * 0.75, 0.0, 0.85)));
+		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	}
+	float cascade_traver = w_theodiga * smoothstep(0.46, 0.80, n_fine) * smoothstep(0.08, 0.48, slope) * clamp(terrace_strength, 0.2, 1.4);
+	base_col = mix(base_col, vec3(0.14, 0.80, 0.76), clamp(cascade_traver * 0.55, 0.0, 0.75));
 
 	// 3. Lake Gihon Basin: scarlet/amber bald-cypress wetlands along shoreline & emerald isletas
 	float cypress_f = w_gihon * shore_band * smoothstep(0.30, 0.72, n_med);
