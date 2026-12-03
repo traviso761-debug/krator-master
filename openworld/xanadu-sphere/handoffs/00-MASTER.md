@@ -12,14 +12,17 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
 - **Done:** the master is up. Antigravity's footprint on Oidong, High Rift and Xanadu surveyed (section 2a): nothing
   of it is uncommitted or unmerged; its Erehwon plan is copied to `openworld/xanadu-sphere/ref/` and becomes D11.
   A coarse Godot sphere exists (section 2).
-- **In flight:** D1-D11 put to the owner (2026-12-03); defaults are taken for any not answered.
+- **Settled:** D1-D11, the owner's answers of 2026-12-03 (section 3, "Answers"). Start of 01 and 06 approved, once the
+  scifi session's merge lands in `godot-unity` (the coordinator says when).
+- **In flight:** the D8 pin sanity check (the master).
 - **Waiting on:** `claude/zealous-wiles-500c7d` (morale, stamina, stealth, wounds, party needs, the ability bar)
   merging into `godot-unity` (the scifi session, under way 2026-12-03; 06 plans on taking them). Sub-sessions branch
   after that lands: from `godot-unity`, or from `main` once Integration 2's `godot-unity` → `main` merge lands. The
   coordinator is reconciling local `godot-unity` (e5dc7fbb4) with `origin/godot-unity` (c51d0d3bd).
-- **Next three steps:** start 01 (terrain and the town table) and 06 (the dev/game toggle) on the owner's word; brief
-  02 once 01's town table exists; ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it).
-- **Open decisions:** D1-D11 (section 3).
+- **Next three steps:** the D8 pin check, and its mismatches with D11a's Abora move to the map-edit session; start 01
+  (terrain and the town table) and 06 (the dev/game toggle) when the scifi merge lands; brief 02 once 01's town table
+  exists. Ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it; D2-D4 give it census work).
+- **Open decisions:** none.
 
 ## 1. The goal
 
@@ -154,6 +157,30 @@ Proposed defaults in brackets; the master takes them if the owner doesn't say ot
     change to the tune is the Sim master's).
 
 Record each answer in this section, dated.
+
+### Answers (the owner, 2026-12-03, over Remote Control to the coordinator, relayed verbatim)
+
+> "1. Agree / 2. 350k for economy purposes, but we may need to scale back the number of actual npcs for practicality
+> and performance reasons / 3 higher number how about 100k, since we have new western settlements / 4 7k total pop. It
+> is a city under the sultan / 5. Vale seat. Theocratic city govt under the Sultan, like Qiblai. / 6. Correct, none of
+> these are the sultanate / 7 gihon / 8. Current pins win, but do sanity check / 9 sultanate of xanadu; two horns are
+> merchant house / D10 and 11 agree all except move abora closer"
+
+| # | Settled | Who carries it |
+|---|---|---|
+| D1 | The default: full depth for Xanadu, Opal, the lake, the provinces, Godshearth, the Twins; Oidong joined as it is; the Catch and High Rift coarse | 01 |
+| D2 | **350,000 in the economy** (`XAN_TUNE`). Embodied NPCs may be far fewer for performance: 03's level-of-detail tiers carry it (bodies near, rows far). Fix `CONTINENTAL-SCOPE.md:177` | 03; the Sim master (the continental figure) |
+| D3 | **About 100,000 lizardmen**, for the new western settlements (neither 92,500 nor 74,500). `LIZARDMEN-CENSUS.md` and `lz-tune.js` to be updated | the Sim master (09 ask); 05 plans on 100,000 |
+| D4 | **Strongbow: 7,000 in all, a city under the Sultan** (not `TRIBAL_CONFEDERACY`); its muster court stays (the default, not contradicted) | 04 (polity records); the Sim master (the tune) |
+| D5 | **Theodiga: the Vale seat, a theocratic city government under the Sultan, as Qiblai** (no separate Conclave country) | 04 |
+| D6 | Esper, Solta and Mantis are **not** the Sultanate's | 04 (`ksim_world_polities.gd`) |
+| D7 | The Mint is at **Gihon** | 04; 02 |
+| D8 | **The scale model's current pins win, after a sanity check** (each pin on its site: land not lake, slope, in its province, near its road; the stale copies listed) | the master runs the check; the map-edit session fixes what fails and the docs |
+| D9 | **The Sultanate of Xanadu**; the Two Horns are a merchant house | 04; fix `CONTINENTAL-SCOPE.md:415` |
+| D10 | The default: native rings (the Eastern Highlands' lineage) with `world_stream`'s floating origin; Erehwon's station bake blended in as its own ground; towns and kit packs as exported places | 01 |
+| D11 | The default: Antigravity's grand-capital plan is 02's Erehwon work, 01 doing its ground; the citadel pack re-exported first | 02, 01 |
+| D11a | **Move Mount Abora closer** (from 34.5 km to about 15-19 km on the city's axis, behind the Pleasure Dome isle), not a new peak | a scale-model edit, proposed to the map-edit session (09) |
+| D11b | The default: the Caves of Ice on Mount Kubla's west flank, about 6 km west of the city | 07 |
 
 ## 4. The sub-sessions
 

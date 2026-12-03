@@ -39,7 +39,11 @@ in. Strike an ask through when it lands; the content checks (rule 10.5) close X8
 
 ## Map edits (the map-edit session)
 
-- The pin mismatches of D8 (Erehwon, West Watch Fort, Grēṭ-Āil, White Gills).
+- The pin mismatches of D8 (Erehwon, West Watch Fort, Grēṭ-Āil, White Gills): the model's pins win after the
+  master's sanity check (owner, 2026-12-03); the session fixes the docs that carry stale copies.
+- **Mount Abora moved closer** (D11a, owner 2026-12-03): from 34.5 km to about 15-19 km north of Erehwon on the
+  Sultan's Boulevard axis, rising about 3,000 m over the lake, its flank running into the far shore, framed behind the
+  Pleasure Dome isle. For 01 and 02 (Erehwon's vista).
 - Anything 01's bake needs from the model (a pass, a shore, a fall), as a proposal with coordinates and a reason.
 
 ## Textures (`core/materials/PROMPTS-NEEDED.md`)
@@ -52,3 +56,6 @@ in. Strike an ask through when it lands; the content checks (rule 10.5) close X8
 
 - Folding in `claude/zealous-wiles-500c7d`'s morale, stamina, stealth, wounds and party needs once merged (06); contracts, treaties, offices (04); ecology rules and weather effects (08);
   relic values and law (07); the Lizardman warrior stats on the shared harm model (05).
+- **The census, from the owner's answers of 2026-12-03:** lizardmen about 100,000 with the new western settlements
+  (`LIZARDMEN-CENSUS.md`, `lz-tune.js`; D3); Strongbow 7,000 in all, a city under the Sultan (D4); `CONTINENTAL-SCOPE.md`
+  brought to 350,000 for the Sultanate (D2) and to "the Sultanate of Xanadu" (D9).
