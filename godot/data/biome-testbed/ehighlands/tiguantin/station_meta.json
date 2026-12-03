@@ -3,22 +3,22 @@
   "station": "tiguantin",
   "page": "biomes/ehighlands/dist/ehighlands-tiguantin.html",
   "box": [
-    -296,
-    -184,
-    184,
-    296
+    -160,
+    -240,
+    320,
+    240
   ],
   "hero_view": {
     "name": "Across the gully to the terraces",
     "pos": [
-      -112,
+      157.39,
       2532.42,
-      110.59
+      1
     ],
     "target": [
-      30,
+      -48.08,
       2455.82,
-      -37.99
+      5.65
     ],
     "agl": 4,
     "wet": false
@@ -27,14 +27,14 @@
     {
       "name": "Across the gully to the terraces",
       "pos": [
-        -112,
+        157.39,
         2532.42,
-        110.59
+        1
       ],
       "target": [
-        30,
+        -48.08,
         2455.82,
-        -37.99
+        5.65
       ],
       "agl": 4,
       "wet": false
@@ -42,14 +42,14 @@
     {
       "name": "The terraces under the red line",
       "pos": [
-        -60,
+        35.09,
         2445.57,
-        -10.38
+        49.76
       ],
       "target": [
-        30,
+        -60.81,
         2463.82,
-        -55.99
+        18.38
       ],
       "agl": 1.7,
       "wet": false
@@ -57,59 +57,29 @@
     {
       "name": "The column at the cliff foot",
       "pos": [
-        -10,
+        -31.67,
         2460.32,
-        -54.79
+        45.82
       ],
       "target": [
-        60,
+        -82.6,
         2470.47,
-        -56.81
+        -2.25
       ],
       "agl": 1.7,
       "wet": false
     },
     {
-      "name": "The skylight and the winches",
-      "pos": [
-        163.43,
-        2529.26,
-        -133.26
-      ],
-      "target": [
-        140,
-        2516.85,
-        -152
-      ],
-      "agl": 5,
-      "wet": false
-    },
-    {
-      "name": "Down the skylight",
-      "pos": [
-        143,
-        2536.85,
-        -150
-      ],
-      "target": [
-        139,
-        2492.55,
-        -153
-      ],
-      "agl": 13.84,
-      "wet": false
-    },
-    {
       "name": "The fog belt from the spur",
       "pos": [
-        -112,
+        157.39,
         2534.42,
-        110.59
+        1
       ],
       "target": [
-        260,
-        2540.08,
-        -120
+        -268.7,
+        2540.01,
+        -98.99
       ],
       "agl": 6,
       "wet": false
@@ -117,14 +87,14 @@
   ],
   "stats": {
     "items": 40,
-    "instances": 113347,
-    "buckets": 27,
-    "triangles": 674588,
-    "materials": 59,
+    "instances": 115698,
+    "buckets": 17,
+    "triangles": 653880,
+    "materials": 61,
     "textures": 29,
-    "records": 1450,
+    "records": 1455,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-01"
+  "exported": "2026-12-02"
 }

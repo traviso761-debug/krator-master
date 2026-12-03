@@ -1,0 +1,10 @@
+{
+  "what": "openworld/ehighlands (Eastern Highlands `e highlands` polygon cut, 11 settlements, 4x super-sampled 500 m cells, biomes/ehighlands) ceilings.",
+  "pages": {
+    "ehighlands.html": {
+      "bytes": 62914560,
+      "why": "276 x 415 scale-model box (1,296 km2 plateau polygon, 4x supersampled 500 m/cell) + 8,158 streams + biomes/ehighlands & geology layers for 1:1 inspection.",
+      "raised": "2026-12-02"
+    }
+  }
+}
