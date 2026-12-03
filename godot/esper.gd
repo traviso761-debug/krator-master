@@ -6,7 +6,7 @@ extends Node3D
 ##   Keys: W A S D walk (Shift run, Space jump), right mouse look, F walk/fly, Q/E fly down/up, [ ] clock, H HUD, E talk (Rigo at
 ##   his post, Kamal at the raiding camp 1.1 km NE) or search a body, L salt a body (two salt) so it keeps.
 ##   CLI (after '--'): --hour=  --day=  --eye=x,y,z --at=x,y,z  --walk=x,z  --yaw=deg  --fly  --hide-ui  --no-crowd
-##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
+##                     --shot=<png>  --shot-batch=<json: [{out, wait, hour, clock_rate, eye, at, walk_pos, yaw_deg, pitch_deg, fly, hide_ui}]>
 
 const SkyScript := preload("res://krator/sky.gd")
 const EsperGround := preload("res://esper/es_ground.gd")
@@ -14,6 +14,7 @@ const EsperTown := preload("res://esper/es_town.gd")
 const EsperSim := preload("res://esper/es_sim_layer.gd")
 const EsperHost := preload("res://esper/es_host.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
+const KSeats := preload("res://krator/kseats.gd")
 const EsperDesert := preload("res://esper/es_desert.gd")
 const KParty := preload("res://krator/party/kparty.gd")
 const KPartyLaw := preload("res://krator/party/kparty_law.gd")
@@ -23,6 +24,8 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
 const EsperHeroes := preload("res://esper/es_heroes.gd")
 const KItems := preload("res://krator/items/kitems.gd")
+const KCaptives := preload("res://krator/party/kcaptives.gd")
+const CaptivePanel := preload("res://krator/party/captive_panel.gd")
 
 const SITE_PX := Vector2(1037, 1085)
 
@@ -53,6 +56,8 @@ var party: Node3D = null        # the player's party (krator/party/kparty.gd), m
 var party_hud: CanvasLayer = null
 var law: Node = null            # krator/party/kparty_law.gd: the fallen left as bodies to search, the town's law over them
 var hero: Node3D = null         # the hero who joined (Rigo, or Kamal)
+var captives: Node = null       # krator/party/kcaptives.gd: raiders taken out cold in Rigo's defence, held at the watch house
+var captive_ui: PanelContainer = null
 var heroes: Node3D = null       # esper/es_heroes.gd: Rigo and Kamal on their own figures, talked to, joining
 var venture := ""               # what the party is out for: "defence" (Rigo's) or "raid" (Kamal's); "" none
 const PARTY_WALK := 1.9         # m/s walked by hand in the party (the Party Yard's pace); shift runs
@@ -344,15 +349,19 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 		law.call("setup", party, combat, KCrime.new(20261202, {"arrest": {"reach": 60.0}}))
 		if party_hud != null:
 			law.connect("said", func(text: String): party_hud.call("say", text))
+		_make_captives(combat)
 	if law != null:
 		law.call("step", dt)
+	if captives != null:
+		captives.call("step", dt)
 	if venture != "" and (sim.get("raid") as Dictionary).is_empty():
 		_end_venture()
 	var feet: Vector3 = lead.call("feet")
 	walker.global_position = feet + Vector3(0.0, 0.05, 0.0)
 	walker.velocity = Vector3.ZERO
 	cam.global_position = feet + Vector3(0.0, 1.62, 0.0)
-	if hero != null and is_instance_valid(hero) and (combat == null or not bool(combat.get("fighting"))):
+	var hero_busy: bool = hero != null and is_instance_valid(hero) and (not (party.call("_haul_of", hero) as Dictionary).is_empty() or not (hero.get("then") as Dictionary).is_empty())
+	if hero != null and is_instance_valid(hero) and not hero_busy and (combat == null or not bool(combat.get("fighting"))):
 		var r: Dictionary = sim.get("raid")
 		var goal: Vector3 = feet
 		var near_m := 3.0
@@ -370,6 +379,99 @@ func _step_party(dt: float, wish: Vector3, run: float) -> void:
 
 func height_at(x: float, z: float) -> float:
 	return ground.height_at(x, z) if ground != null else 763.0
+
+
+# ---------------------------------------------------------------------------------------------------------------- captives
+## the captives (krator/party/kcaptives.gd), made with the law at the first fight the party is in. In Rigo's defence a
+## raider put down out cold is not made a body: he lies where he fell (es_fight keeps his figure) for the party to carry
+## to the prisoner pole or the cage at the watch house, to question, ransom to the Bani Qaht, take on, or let go. Rigo,
+## the fight won, carries one off himself. E on a body picks it up (the player carries it as she walks), E on the pole
+## with it puts him there, E on the pole without opens what is done with him.
+func _make_captives(c: Node) -> void:
+	if captives != null or party == null:
+		return
+	var fight: Node = sim.get("fight")
+	captives = KCaptives.new()
+	add_child(captives)
+	captives.call("setup", party, c, law)
+	captives.set("allies_take_captives", false)            # (the lancers are the crowd's, not the party's: they carry no one)
+	captives.set("party_takes_captives", true)
+	captives.set("recruit_fn", Callable(self, "_recruit_captive"))
+	if party_hud != null:
+		captives.connect("said", func(text: String): party_hud.call("say", text))
+		captive_ui = CaptivePanel.new()
+		captive_ui.set("captives", captives)
+		captive_ui.set("party", party)
+		party_hud.add_child(captive_ui)
+		captives.connect("captive_opened", Callable(captive_ui, "open"))
+	var spots := restraint_spots()
+	for r: Array in spots:
+		captives.call("add_restraint", str(r[0]), r[1] as Vector3, float(r[2]))
+	if not spots.is_empty():
+		# (those who leave, and the band's messenger, go by the way to the raiding camp)
+		var at: Vector3 = spots[0][1]
+		var rc: Vector2 = sim.get("raid_camp")
+		var away := Vector2(rc.x - at.x, rc.y - at.z).normalized() * 70.0
+		captives.set("exit_at", Vector3(at.x + away.x, height_at(at.x + away.x, at.z + away.y), at.z + away.y))
+	if fight != null:
+		fight.set("keep_out", func(b: Node3D) -> bool: return venture == "defence" and captives != null and bool(captives.call("is_out_cold", b)))
+		fight.connect("combat_opened", _on_combat_opened)
+		fight.connect("combat_closing", _on_combat_closing)
+		captives.connect("gone", func(m: Node3D): fight.call("release_kept", m))
+
+
+## the prisoner pole and the cage, before the watch house's door (its lot's front, out on the street): [[kind, at, yaw]]
+func restraint_spots() -> Array:
+	var out: Array = []
+	if town == null:
+		return out
+	for L_v: Variant in town.call("_plan_lots") as Array:
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) != "vern_watch_house":
+			continue
+		var ib: Array = EsperInteriors.interior_box(str(L.get("kit", "iziz-vernacular")), "vern_watch_house")
+		if ib.size() < 6:
+			continue
+		var u0: float = (float(ib[0]) + float(ib[3])) * 0.5
+		var v0: float = float(ib[5]) + 2.4
+		var ry: float = float(L.get("ry", 0.0))
+		for k: Array in [["pole", -1.8], ["cage", 1.9]]:
+			var p: Vector2 = EsperInteriors._to_world(L, u0 + float(k[1]), v0)
+			out.append([k[0], Vector3(p.x, height_at(p.x, p.y), p.y), ry])
+		break
+	return out
+
+
+func _on_combat_opened(c: Node) -> void:
+	if law != null:
+		law.call("set_combat", c)
+	if captives != null:
+		captives.call("set_combat", c)
+
+
+func _on_combat_closing(_c: Node) -> void:
+	if captives != null:
+		captives.call("set_combat", null)
+	if law != null:
+		law.call("set_combat", null)
+
+
+## a raider who takes the offer: one of the party now, a Dasri of his build where he stood (his crowd figure goes back to
+## the pool, and the member is his own figure)
+func _recruit_captive(m: Node3D) -> void:
+	var who := str(m.get("who"))
+	var fig := m.get("fig") as KCharFigure
+	var female := fig != null and fig.body.contains("female")
+	var preset := PlayerAvatar.roll_random_preset(absi(hash(who)) % 100000, "dasri", "female" if female else "male", "recruit_" + who.to_lower().replace(" ", "_"), who)
+	var at: Vector3 = m.call("feet")
+	var yaw_m := float(m.get("yaw"))
+	var fight: Node = sim.get("fight")
+	if fight != null:
+		fight.call("release_kept", m)
+	if not preset.is_empty():
+		var nm: Node3D = party.call("add_member", preset, at, yaw_m)
+		if nm != null:
+			nm.set_meta("faction", "bani_qaht")
 
 
 func _parse_cli_args() -> void:
@@ -537,6 +639,36 @@ func _setup_sim() -> void:
 	interiors = EsperInteriors.new()
 	interiors.build(town_root, town, sim)
 	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
+	_make_seats()
+
+
+## the furnished rooms' seats (krator/kseats.gd): every bench, diwan and stool the interiors placed, each seat's height
+## read off its mesh, linked to its tables and hearths; the sim sits its eaters, drinkers and talkers on them
+func _make_seats() -> void:
+	if interiors == null or interiors.loader == null or not interiors.stats.has("records"):
+		return
+	var S: RefCounted = KSeats.new()
+	var heights := {}
+	for r_v: Variant in (interiors.stats["records"] as Array):
+		var r: Dictionary = r_v
+		var key := str(r["key"])
+		if KSeats.kind_of(key) == "" or not r.has("room"):
+			continue
+		var P: Dictionary = interiors.loader.get_proto(EsperInteriors.COL, key, 0)
+		if P.is_empty():
+			continue
+		var m: Dictionary = P["meta"]
+		if not heights.has(key):
+			var arrs: Array = []
+			for s_v: Variant in (P["surfaces"] as Array):
+				arrs.append((s_v as Dictionary)["arrays"])
+			heights[key] = KSeats.seat_height(arrs) if KSeats.kind_of(key) == "seat" else NAN
+		S.call("add_piece", key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r["ry"]),
+			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), str(r["room"]), float(heights[key]))
+	S.call("link")
+	sim.set("seats", S)
+	metrics["seated_at_start"] = sim.call("seat_present")
+	metrics["seats"] = S.call("report")
 
 
 ## the desert round the town: the region's boulders on the slopes, stone fields on the flats, scrub and the river's
@@ -862,6 +994,10 @@ func _next_batch_job() -> void:
 	if j.has("day"):
 		sky.day = float(j["day"])
 	sky._update()
+	# a job's clock (sim seconds a real second) while it waits: the crowd walks on to where the hour puts them, the
+	# drinkers to their seats (a jump re-tasks everyone from where they stand); left out, the clock stays as it was
+	if j.has("clock_rate"):
+		clock_rate = float(j["clock_rate"])
 	if host != null:
 		host.set_chrome(not bool(j.get("hide_ui", true)))
 		host.set("selected_ci", -1)

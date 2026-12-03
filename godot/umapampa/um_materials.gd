@@ -10,6 +10,7 @@ extends RefCounted
 const GuMaterials := preload("res://guari/gu_materials.gd")
 const SwMaterials := preload("res://skywatch/sw_materials.gd")
 const KMegalith := preload("res://krator/kmegalith.gd")
+const KTexWire := preload("res://krator/ktex_wire.gd")
 
 var _sw: RefCounted = null
 var mats: Dictionary = {}
@@ -70,7 +71,34 @@ func build(repo_root: String) -> Dictionary:
 	ember.emission_energy_multiplier = 2.4
 	mats["jj_ember_glow"] = ember
 
+	_wire_jimjam_textures(repo_root)
 	return mats
+
+
+## Texture wiring (tests/texture_wiring_audit.gd): the hybrid Jimjamite quarter rendered as flat colour blocks (the Guari
+## `lime` set is a near-uniform grey, so the tinted bands read as plain paint, and the copper/gilt/basalt/tent materials
+## were bare StandardMaterial3D colours). Rebind every jj_* surface to the real Jimjam / Longsong / tents PBR sets,
+## world-metre triplanar with normal + roughness maps (the old materials stay only if a pack is missing):
+##   banded limewash  Jimjam `ochre` mottled lime plaster, greyscale-tinted (terracotta-pink, sulfur, turquoise)
+##   gypsum courses   Jimjam `marble` (white dressed stone string-courses, cupola drums, ridge copings)
+##   sheet copper     Jimjam `domeGold` fish-scale shingles greyscale-tinted copper (bright roofs and onion cupolas);
+##                    Jimjam `verdigris` riveted sheet in its own colours for the weathered patina roofs
+##   gilt / brass     Jimjam `domeGold` fish-scale gilt (cupolas, finials); Longsong `gilt` for brass instruments
+##   basalt mirror    tents `f_obsidian` polished volcanic glass-stone; Dasri goat-hair tents `goat` (double-sided)
+func _wire_jimjam_textures(repo_root: String) -> void:
+	const JJ := "settlements/jimjam/tex"
+	const LS := "settlements/longsong/tex"
+	const TN := "kits/tents/tex"
+	KTexWire.put(mats, "jj_lime_terracotta", repo_root, JJ, "ochre", Vector3(0.50, 0.17, 0.11), true, {"tile": Vector2(3.6, 3.6), "normal": 0.95, "macro": 0.14})
+	KTexWire.put(mats, "jj_lime_sulfur", repo_root, JJ, "ochre", Vector3(0.66, 0.45, 0.13), true, {"tile": Vector2(3.6, 3.6), "normal": 0.95, "macro": 0.14})
+	KTexWire.put(mats, "jj_lime_turquoise", repo_root, JJ, "ochre", Vector3(0.12, 0.40, 0.38), true, {"tile": Vector2(3.6, 3.6), "normal": 0.95, "macro": 0.12})
+	KTexWire.put(mats, "jj_lime_gypsum", repo_root, JJ, "marble", Vector3(0.96, 0.93, 0.86), false, {"tile": Vector2(2.4, 2.4), "normal": 0.85, "macro": 0.06})
+	KTexWire.put(mats, "jj_copper", repo_root, JJ, "domeGold", Vector3(0.78, 0.38, 0.19), true, {"tile": Vector2(1.2, 1.3), "metal": 0.85, "rough_lift": -0.08, "normal": 0.95, "macro": 0.06})
+	KTexWire.put(mats, "jj_copper_patina", repo_root, JJ, "verdigris", Vector3(0.78, 0.98, 0.90), false, {"tile": Vector2(1.8, 1.8), "metal": 0.42, "normal": 0.9, "macro": 0.06})
+	KTexWire.put(mats, "jj_copper_gilt", repo_root, JJ, "domeGold", Vector3(1.04, 0.90, 0.60), false, {"tile": Vector2(1.0, 1.08), "metal": 0.88, "normal": 0.9, "macro": 0.04})
+	KTexWire.put(mats, "jj_brass", repo_root, LS, "gilt", Vector3(0.95, 0.80, 0.50), false, {"tile": Vector2(0.9, 0.9), "metal": 0.86, "normal": 0.8, "macro": 0.03})
+	KTexWire.put(mats, "jj_basalt_mirror", repo_root, TN, "f_obsidian", Vector3(0.09, 0.10, 0.12), true, {"tile": Vector2(2.4, 2.4), "metal": 0.08, "rough_lift": -0.30, "normal": 0.5, "macro": 0.04})
+	KTexWire.put(mats, "jj_tent_dasri", repo_root, TN, "goat", Vector3(0.62, 0.58, 0.54), false, {"tile": Vector2(1.6, 1.6), "double": true, "normal": 1.0, "macro": 0.08})
 
 
 static func jamtokku_plaque(m: Dictionary, text: String, scheme := "oxblood") -> StandardMaterial3D:

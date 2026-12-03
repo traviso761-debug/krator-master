@@ -114,6 +114,18 @@ static func build(kind: String, rec: Dictionary, mats: Dictionary, parent: Node3
 			return gatehouse(rec, mats, parent, ground)
 		"fair_tent":
 			return fair_tent(rec, mats, parent, ground)
+		"smithy":
+			return smithy(rec, mats, parent, ground)
+		"market_hall":
+			return market_hall(rec, mats, parent, ground)
+		"stall":
+			return stall(rec, mats, parent, ground)
+		"well":
+			return well(rec, mats, parent, ground)
+		"menhirs":
+			return menhirs(rec, mats, parent, ground)
+		"plaza_core":
+			return plaza_core(rec, mats, parent, ground)
 	return null
 
 
@@ -153,6 +165,18 @@ static func draw_into(kind: String, rec: Dictionary, mats: Dictionary, chunk: No
 			gatehouse(rec, mats, chunk, ground, B, origin)
 		"fair_tent":
 			fair_tent(rec, mats, chunk, ground, B, origin)
+		"smithy":
+			smithy(rec, mats, chunk, ground, B, origin)
+		"market_hall":
+			market_hall(rec, mats, chunk, ground, B, origin)
+		"stall":
+			stall(rec, mats, chunk, ground, B, origin)
+		"well":
+			well(rec, mats, chunk, ground, B, origin)
+		"menhirs":
+			menhirs(rec, mats, chunk, ground, B, origin)
+		"plaza_core":
+			plaza_core(rec, mats, chunk, ground, B, origin)
 
 
 static func _begin(into: KBuild, rec: Dictionary, y: float, origin: Vector3) -> KBuild:
@@ -178,34 +202,62 @@ static func _end(into: KBuild, parent: Node3D, rec: Dictionary, y: float, origin
 	into.pop()
 
 
-static func _make_hero_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float, z0: float, z1: float, hero_y: float, hr: float, front_axis := "+x") -> Callable:
+## the painted walls' mural coordinate (ht_painted_stone.gdshader): kept for the builders' old call signature; the hero
+## roundels now ride the perimeter mural (hr and front_axis are implied by hero_y and the building's own seed)
+static func _make_hero_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float, z0: float, z1: float, hero_y: float, _hr: float, _front_axis := "+x") -> Callable:
+	return _make_mural_uv_fn(wmat, rec, x0, x1, z0, z1, hero_y)
+
+
+## A perimeter mural coordinate for a rectangular painted building [x0, x1] x [z0, z1] (local, floor at y 0), EXTERIOR ONLY:
+## every outer wall face and outer gable triangle (a face lying on the rectangle's boundary, facing out) takes s = its distance
+## round the rectangle (clockwise seen from above, so s runs to the viewer's right on every face), so the mural turns each
+## corner unbroken. The perimeter is cut into n whole tile columns (tile ~3.2-4.6 m, seeded a building) so it closes on itself
+## with no seam where s wraps; a seeded phase sets where the columns fall, so motifs and hero roundels straddle the corners.
+## Every other face of the painted key (the rooms' inner walls, the inner gables, window and door reveals) takes PLAIN_UV:
+## the shader leaves it bare limewash (no paint inside the Ausari houses). Packed for the shader:
+##   UV.x = u + 64 (n + 64 seed)      u = s / tile + phase (0 .. n + 1), n columns (<= 60), seed 0..7 (the tile draw)
+##   UV.y = (v + 8) + 32 hcode        v = y / tile (height in tiles), hcode = the hero roundels' centre height in 1/32 tile
+## tile_m > 0 fixes the tile; dense true takes the small end of the range (heavier coverage). t_wall is kept for callers.
+const PLAIN_UV := Vector2(1.0, 1.0)
+const _OUTER_TOL := 0.08
+
+
+static func _make_mural_uv_fn(wmat: String, rec: Dictionary, x0: float, x1: float, z0: float, z1: float, hero_y: float, tile_m := -1.0, dense := false, _t_wall := 0.65) -> Callable:
 	var id_s := str(rec.get("id", "uintara"))
 	var h := KRand.hash_ints(5381, [id_s.hash()])
 	var u := func(idx: int) -> float: return KRand.unit(KRand.mix32(h + idx * 97))
-	var cx := (x0 + x1) * 0.5
-	var cz := (z0 + z1) * 0.5
-	var hx := (x1 - x0) * 0.5
-	var hz := (z1 - z0) * 0.5
-	var cap_x := 1.4 if hx >= hz else 0.5
-	var cap_z := 1.4 if hz >= hx else 0.5
-	var max_off_x := clampf(hx - hr * 1.92 - 0.3, 0.0, cap_x)
-	var max_off_z := clampf(hz - hr * 1.92 - 0.3, 0.0, cap_z)
-	var off_px := 0.0 if front_axis == "+x" else (float(u.call(1)) - 0.5) * 2.0 * max_off_z
-	var off_nx := (float(u.call(2)) - 0.5) * 2.0 * max_off_z
-	var off_pz := 0.0 if front_axis == "+z" else (float(u.call(3)) - 0.5) * 2.0 * max_off_x
-	var off_nz := (float(u.call(4)) - 0.5) * 2.0 * max_off_x
-	return func(key: String, p: Vector3, ctr: Vector3, n: Vector3) -> Vector2:
-		if key != wmat or absf(n.y) > 0.25:
+	var lx := x1 - x0
+	var lz := z1 - z0
+	var P := 2.0 * (lx + lz)
+	var tile := tile_m if tile_m > 0.0 else (lerpf(3.2, 3.8, float(u.call(5))) if dense else lerpf(3.4, 4.6, float(u.call(5))))
+	var n := clampi(roundi(P / tile), 1, 60)
+	var tu := P / float(n)
+	var phase := float(u.call(6))
+	var seed := int(float(u.call(7)) * 8.0) % 8
+	var hcode := clampi(roundi(hero_y / tu * 32.0), 1, 63) if hero_y > 0.0 else 0
+	var base_x := 64.0 * float(n + 64 * seed)
+	var base_y := 8.0 + 32.0 * float(hcode)
+	return func(key: String, p: Vector3, ctr: Vector3, nrm: Vector3) -> Vector2:
+		if key != wmat or absf(nrm.y) > 0.25:
 			return Vector2.ZERO
-		if n.x > 0.7 and ctr.x > x1 - 0.35:
-			return Vector2((p.z - (cz + off_px)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
-		if n.x < -0.7 and ctr.x < x0 + 0.35:
-			return Vector2(-(p.z - (cz + off_nx)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
-		if n.z > 0.7 and ctr.z > z1 - 0.35:
-			return Vector2(-(p.x - (cx + off_pz)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
-		if n.z < -0.7 and ctr.z < z0 + 0.35:
-			return Vector2((p.x - (cx + off_nz)) / hr, (p.y - hero_y) / hr) + Vector2(100.0, 100.0)
-		return Vector2.ZERO
+		var s := 0.0
+		if absf(nrm.x) >= absf(nrm.z):
+			if nrm.x > 0.0 and absf(ctr.x - x1) < _OUTER_TOL:
+				s = z1 - p.z                                  # +x side: runs toward -z
+			elif nrm.x < 0.0 and absf(ctr.x - x0) < _OUTER_TOL:
+				s = lz + lx + (p.z - z0)                      # -x side: runs toward +z
+			else:
+				return PLAIN_UV
+		else:
+			if nrm.z < 0.0 and absf(ctr.z - z0) < _OUTER_TOL:
+				s = lz + (x1 - p.x)                           # -z side: runs toward -x
+			elif nrm.z > 0.0 and absf(ctr.z - z1) < _OUTER_TOL:
+				s = 2.0 * lz + lx + (p.x - x0)                # +z side: runs toward +x
+			else:
+				return PLAIN_UV
+		var uu := clampf(s / tu, 0.0, float(n) + 0.5) + phase
+		var vv := clampf(p.y / tu, -7.9, 23.9)
+		return Vector2(uu + base_x, vv + base_y)
 
 
 static func _span(rec: Dictionary, ground: Callable, ox: float, oz: float, hx: float, hz: float) -> Vector2:
@@ -252,8 +304,10 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	var fx := L * 0.5 - t * 0.5
 	var wu_off := 2.4 if v == "small" else 3.2
 	var clear_h := h - 0.72
-	var hero_r := minf(2.22, clear_h * 0.40)
-	B.set_uv_fn(_make_hero_uv_fn(wm, rec, -L * 0.5, L * 0.5, -W * 0.5, W * 0.5, clear_h * 0.50, hero_r, "+x"))
+	# two houses in three take the dense small-tile mural (the painted-cottage look), the rest the broader one: variety, not uniformity
+	var dense_b := posmod(str(rec.get("id", "")).hash(), 3) != 0
+	var muv := _make_mural_uv_fn(wm, rec, -L * 0.5, L * 0.5, -W * 0.5, W * 0.5, clear_h * 0.50, -1.0, dense_b, t)
+	B.set_uv_fn(muv)
 	# the gable front: the byre door, two windows upstairs (painted pre-Indo-European stone patterns)
 	B.wall_openings(wm, Vector2(fx, -W * 0.5), Vector2(fx, W * 0.5), 0.0, h, t,
 		[[W * 0.5 - 1.3, W * 0.5 + 1.3, 0.0, 2.8], [W * 0.5 - wu_off, W * 0.5 - wu_off + 0.9, 3.6 if v == "small" else 4.0, 4.6 if v == "small" else 5.0],
@@ -279,7 +333,10 @@ static func baserri(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	for k in range(4):
 		var a := PI * 0.25 + k * PI * 0.5
 		B.box("ashlar", Vector3(L * 0.5 + 0.07, disc_y + sin(a) * 0.34, cos(a) * 0.34), Vector3(0.1, 0.07, 0.24), a, false)
+	# the gable triangles carry the walls' mural up into the peaks (same perimeter coordinate: no seam at the eaves)
+	B.set_uv_fn(muv)
 	B.gable_roof("slab", wm, 0.0, 0.0, h, L, W, W * 0.27, 0.8, 0.3)
+	B.clear_uv_fn()
 	# the bench by the door
 	B.box("ashlar", Vector3(L * 0.5 + 0.3, 0.24, -2.2), Vector3(0.5, 0.48, 1.9), 0.0, true)
 	if has_yard:
@@ -414,8 +471,7 @@ static func sanctuary(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 	var cz0 := -PD * 0.5 + 0.5
 	var cz1 := -1.0
 	var swm := "drystone_red" if mats.has("drystone_red") else "drystone"
-	var hr_s := minf(2.05, ch * 0.41)
-	B.set_uv_fn(_make_hero_uv_fn(swm, rec, -5.5, 5.5, cz0, cz1, b + ch * 0.50, hr_s, "+z"))
+	B.set_uv_fn(_make_mural_uv_fn(swm, rec, -5.5, 5.5, cz0, cz1, b + ch * 0.50, -1.0, true, t))
 	B.wall_openings(swm, Vector2(-5.5, cz1 - t * 0.5), Vector2(5.5, cz1 - t * 0.5), b, b + ch, t, [[4.4, 6.6, 0.0, 3.2]])
 	B.wall(swm, Vector2(-5.5, cz0 + t * 0.5), Vector2(5.5, cz0 + t * 0.5), b, b + ch, t)
 	for e: float in [-1.0, 1.0]:
@@ -482,12 +538,19 @@ static func forge(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var foot := y - span.x + 1.0
 	var B := _begin(into, rec, y, origin)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.5, W + 0.5, L + 0.2, W + 0.2, true, true, false, "flags")
-	B.wall_openings("drystone", Vector2(-L * 0.5, W * 0.5 - t * 0.5), Vector2(L * 0.5, W * 0.5 - t * 0.5), 0.0, h, t, [[2.2, 4.2, 0.0, 2.5]])
-	B.wall("drystone", Vector2(-L * 0.5, -W * 0.5 + t * 0.5), Vector2(L * 0.5, -W * 0.5 + t * 0.5), 0.0, h, t)
+	# the forge-house is lime-washed and painted like the houses (its mural wrapping the corners and up into the gables)
+	var fwm := _wall_mat(rec, mats)
+	var fmuv := _make_mural_uv_fn(fwm, rec, -L * 0.5, L * 0.5, -W * 0.5, W * 0.5, (h - 0.3) * 0.5, -1.0, true, t)
+	B.set_uv_fn(fmuv)
+	B.wall_openings(fwm, Vector2(-L * 0.5, W * 0.5 - t * 0.5), Vector2(L * 0.5, W * 0.5 - t * 0.5), 0.0, h, t, [[2.2, 4.2, 0.0, 2.5]])
+	B.wall(fwm, Vector2(-L * 0.5, -W * 0.5 + t * 0.5), Vector2(L * 0.5, -W * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
-		B.wall("drystone", Vector2(e * (L * 0.5 - t * 0.5), -W * 0.5 + t), Vector2(e * (L * 0.5 - t * 0.5), W * 0.5 - t), 0.0, h, t)
+		B.wall(fwm, Vector2(e * (L * 0.5 - t * 0.5), -W * 0.5 + t), Vector2(e * (L * 0.5 - t * 0.5), W * 0.5 - t), 0.0, h, t)
+	B.clear_uv_fn()
 	B.box("beam", Vector3(-L * 0.5 + 3.2, 2.62, W * 0.5 - t * 0.5), Vector3(2.6, 0.24, t + 0.08), 0.0, false)
-	var ry: float = B.gable_roof("slab", "drystone", 0.0, 0.0, h, L, W, W * 0.3, 0.6, 0.28)
+	B.set_uv_fn(fmuv)
+	var ry: float = B.gable_roof("slab", fwm, 0.0, 0.0, h, L, W, W * 0.3, 0.6, 0.28)
+	B.clear_uv_fn()
 	# the hearth's stack through the back of the roof, standing on the back wall
 	B.box("drystone", Vector3(-L * 0.5 + 1.6, (ry + 1.0) * 0.5, -W * 0.5 + 0.7), Vector3(1.2, ry + 1.0, 1.2), 0.0, true)
 	# the leat past the east gable (the wheel's water: the stream's, led along the contour) and the wheel turning in it
@@ -664,8 +727,7 @@ static func council(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: C
 	B.frustum("ashlar", 0.0, porch * 0.5, -foot, 0.0, w + 0.8, d + porch + 0.8, w + 0.4, d + porch + 0.4, true, true, false, "flags")
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + porch + 0.25), Vector2(0.0, 1.0), 2.4)
 	var clear_ch := h - 0.72
-	var hr_c := minf(2.10, clear_ch * 0.42)
-	B.set_uv_fn(_make_hero_uv_fn(cwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, clear_ch * 0.50, hr_c, "+z"))
+	B.set_uv_fn(_make_mural_uv_fn(cwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, clear_ch * 0.50, -1.0, true, t))
 	B.wall_openings(cwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 1.1, w * 0.5 + 1.1, 0.0, 2.7]])
 	B.wall(cwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
@@ -701,9 +763,12 @@ static func shrine(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Ca
 	var B := _begin(into, rec, y, origin)
 	B.frustum("ashlar", 0.0, 0.0, -foot, 0.5, w + 0.6, d + 0.6, w, d, true, true, false, "flags")
 	B.door_ramp("ashlar", ground, rec, y, Vector2(0.0, d * 0.5 + 0.2), Vector2(0.0, 1.0), 1.8)
-	B.wall("drystone", Vector2(-2.6, -3.1), Vector2(2.6, -3.1), 0.5, 0.5 + h, 0.55)
+	var shwm := _wall_mat(rec, mats)
+	B.set_uv_fn(_make_mural_uv_fn(shwm, rec, -2.6, 2.6, -3.1 - 0.275, 0.2, 0.5 + h * 0.5, -1.0, true, 0.5))
+	B.wall(shwm, Vector2(-2.6, -3.1), Vector2(2.6, -3.1), 0.5, 0.5 + h, 0.55)
 	for e: float in [-1.0, 1.0]:
-		B.wall("drystone", Vector2(e * 2.35, -2.85), Vector2(e * 2.35, 0.2), 0.5, 0.5 + h, 0.5)
+		B.wall(shwm, Vector2(e * 2.35, -2.85), Vector2(e * 2.35, 0.2), 0.5, 0.5 + h, 0.5)
+	B.clear_uv_fn()
 	for cx: float in [-2.2, 2.2]:
 		B.cone("timber_red", cx, 2.8, 0.5, 0.5 + h - 0.1, 0.24, 0.20, 12, true, false, true)
 	B.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
@@ -727,16 +792,18 @@ static func store(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Cal
 	var foot := y - span.x + 0.45
 	var B := _begin(into, rec, y, origin)
 	var stwm := _wall_mat(rec, mats)
-	var hr_st := minf(1.10, h * 0.40)
 	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, w + 0.4, d + 0.4, w + 0.2, d + 0.2, true, true, false, "flags")
-	B.set_uv_fn(_make_hero_uv_fn(stwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h * 0.50, hr_st, "+z"))
+	var smuv := _make_mural_uv_fn(stwm, rec, -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h * 0.50, -1.0, true, t)
+	B.set_uv_fn(smuv)
 	B.wall_openings(stwm, Vector2(-w * 0.5, d * 0.5 - t * 0.5), Vector2(w * 0.5, d * 0.5 - t * 0.5), 0.0, h, t, [[w * 0.5 - 0.65, w * 0.5 + 0.65, 0.0, 2.05]])
 	B.wall(stwm, Vector2(-w * 0.5, -d * 0.5 + t * 0.5), Vector2(w * 0.5, -d * 0.5 + t * 0.5), 0.0, h, t)
 	for e: float in [-1.0, 1.0]:
 		B.wall(stwm, Vector2(e * (w * 0.5 - t * 0.5), -d * 0.5 + t), Vector2(e * (w * 0.5 - t * 0.5), d * 0.5 - t), 0.0, h, t)
 	B.clear_uv_fn()
 	B.box("beam", Vector3(0.0, 2.18, d * 0.5 - t * 0.5), Vector3(1.8, 0.24, t + 0.08), 0.0, false)
+	B.set_uv_fn(smuv)
 	B.gable_roof("slab", stwm, 0.0, 0.0, h, w, d, d * 0.28, 0.5, 0.24)
+	B.clear_uv_fn()
 	B.door_ramp("flags", ground, rec, y, Vector2(0.0, d * 0.5 + 0.15), Vector2(0.0, 1.0), 1.4)
 	if into != null:
 		_end(into, parent, rec, y, origin, [])
@@ -886,3 +953,379 @@ static func fair_tent(rec: Dictionary, mats: Dictionary, parent: Node3D, ground:
 		return null
 	return B.place(parent, mats, "TaleiFairTent", rec, y, w * 0.5 + 0.3, d * 0.5 + 0.3)
 
+
+# ======================================================================================================== THE TOWN CENTRE
+# Airuna's centre (settlements/airuna/src/40-ai-town.js FIXED "ai.core.*"): the flagged square with its kerb, the sun-disc
+# roundel round the sacred well and the processional way up to the ox-hide altar; the well-house; the two painted standing
+# stones at the way's mouth; the painted market halls and the iron weigh-house; the smithy that houses the Burdinola bellows
+# forge (KratorHeroStationRig); the fair's stalls. Every wall painted on the perimeter mural; volumetric colliders only.
+
+## a plaque on a front beam facing local +z
+static func _front_plaque(rec: Dictionary, pos: Vector3, w: float) -> Array:
+	return ["panel", Plaques.talei_plaque_mat(_house_name(rec)), pos, w, 0.0]
+
+
+# ------------------------------------------------------------------------------------------------------------ the smithy
+## The village smithy (kits/hill-talei/PLAN.md section 3: "a fair ground ... a shrine, a smithy"): an open-fronted painted
+## drystone shed 14 x 9 m under a slab gable, its whole front to the square on three painted timber bays; inside, against the
+## back wall under a stone hood and stack, the seat of the Burdinola twin-bellows forge station (rec.station, mounted by the
+## scene at rec["seat_local"] / rec["seat_y"]); the anvil on its stump, the quench trough, the charcoal and ore heaps, the
+## bar-iron rack. The floor is the plinth's flagged top, walkable from the square through all three bays.
+static func smithy(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var L := float(rec.get("len", 14.0))
+	var D := float(rec.get("d", 9.0))
+	var h := 3.6
+	var t := 0.65
+	var span := _span(rec, ground, 0.0, 0.0, L * 0.5 + 0.6, D * 0.5 + 0.6)
+	var y := span.y + 0.18
+	var foot := y - span.x + 0.5
+	var B := _begin(into, rec, y, origin)
+	var wm := _wall_mat(rec, mats)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.7, D + 0.7, L + 0.4, D + 0.4, true, true, false, "flags")
+	var muv := _make_mural_uv_fn(wm, rec, -L * 0.5, L * 0.5, -D * 0.5, D * 0.5, (h - 0.3) * 0.5, -1.0, true, t)
+	B.set_uv_fn(muv)
+	# the back wall; the two side walls run out to the front, a window in each
+	B.wall(wm, Vector2(-L * 0.5, -D * 0.5 + t * 0.5), Vector2(L * 0.5, -D * 0.5 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		B.wall_openings(wm, Vector2(e * (L * 0.5 - t * 0.5), -D * 0.5 + t), Vector2(e * (L * 0.5 - t * 0.5), D * 0.5), 0.0, h, t,
+			[[D * 0.5 - 1.0, D * 0.5 + 0.2, 1.3, 2.4]])
+	B.set_uv_fn(muv)
+	var ry: float = B.gable_roof("slab", wm, 0.0, 0.0, h, L, D, D * 0.3, 0.7, 0.28)
+	B.clear_uv_fn()
+	# the open front: the painted bressummer over three bays on two red posts (stone bases, black capitals)
+	var fz := D * 0.5 - 0.28
+	B.box("timber_red", Vector3(0.0, h - 0.22, fz), Vector3(L - 0.1, 0.44, 0.46), 0.0, false)
+	for px: float in [-L / 6.0, L / 6.0]:
+		B.box("ashlar", Vector3(px, 0.14, fz), Vector3(0.7, 0.28, 0.7), 0.0, true)
+		B.cone("timber_red", px, fz, 0.28, h - 0.62, 0.22, 0.19, 12, false, false, true)
+		B.box("timber_black", Vector3(px, h - 0.53, fz), Vector3(0.62, 0.18, 0.62), 0.0, false)
+	# the forge's seat against the back wall, right of centre, under the stone hood and its stack through the roof
+	var seat := Vector3(1.5, 0.0, -D * 0.5 + t + 1.0)
+	var hz_c := -D * 0.5 + t + 0.75
+	B.frustum("drystone", seat.x, hz_c, 2.45, 3.25, 2.8, 1.5, 1.3, 0.9, true, true, true)
+	B.box("timber_black", Vector3(seat.x, 2.4, hz_c + 0.72), Vector3(2.9, 0.16, 0.14), 0.0, false)
+	var sz := -D * 0.5 + t * 0.5 + 0.35
+	B.box("drystone", Vector3(seat.x, (3.25 + ry + 0.9) * 0.5, sz), Vector3(1.1, ry + 0.9 - 3.25, 1.0), 0.0, true)
+	B.box("slab", Vector3(seat.x, ry + 0.95, sz), Vector3(1.4, 0.12, 1.3), 0.0, false)
+	# the anvil on its oak stump, the quench trough, a hammer rack on the back wall
+	var ax := -2.2
+	var az := -0.6
+	B.cone("beam", ax, az, 0.0, 0.62, 0.36, 0.32, 12, true, false, true)
+	B.box("timber_black", Vector3(ax, 0.74, az), Vector3(0.78, 0.24, 0.3), 0.0, true)
+	B.box("timber_black", Vector3(ax + 0.48, 0.79, az), Vector3(0.3, 0.12, 0.16), 0.0, false)
+	B.box("drystone", Vector3(-0.5, 0.36, -D * 0.5 + t + 0.6), Vector3(1.6, 0.72, 0.7), 0.0, true)
+	B.box("water", Vector3(-0.5, 0.66, -D * 0.5 + t + 0.6), Vector3(1.3, 0.04, 0.42), 0.0, false)
+	B.box("beam", Vector3(-3.2, 1.6, -D * 0.5 + t + 0.06), Vector3(2.2, 0.12, 0.1), 0.0, false)
+	for k in range(5):
+		B.box("timber_black", Vector3(-4.1 + k * 0.42, 1.22, -D * 0.5 + t + 0.1), Vector3(0.05, 0.8, 0.05), 0.0, false)
+	# the fuel: charcoal heap and Furtxa ore by the left wall, the bar-iron stacked on trestles
+	B.cone("timber_black", -L * 0.5 + t + 1.2, -1.6, 0.0, 0.9, 1.1, 0.2, 12, true, false, true)
+	B.cone("tombrock", -L * 0.5 + t + 1.1, 1.0, 0.0, 0.7, 0.95, 0.16, 10, true, false, true)
+	for tx: float in [L * 0.5 - t - 0.5, L * 0.5 - t - 1.9]:
+		B.box("beam", Vector3(tx, 0.32, 1.0), Vector3(0.12, 0.64, 1.6), 0.0, true)
+	for k in range(6):
+		B.box("timber_black", Vector3(L * 0.5 - t - 1.2, 0.68 + float(k % 2) * 0.05, 0.5 + float(k) * 0.2), Vector3(1.8, 0.05, 0.06), 0.0, false)
+	B.door_ramp("flags", ground, rec, y, Vector2(0.0, D * 0.5 + 0.35), Vector2(0.0, 1.0), L - 1.0)
+	rec["seat_local"] = seat
+	rec["seat_y"] = y
+	var pl := _front_plaque(rec, Vector3(0.0, h - 0.22, fz + 0.245), 2.6)
+	if into != null:
+		_end(into, parent, rec, y, origin, [pl])
+		return null
+	var root := _finish(B, parent, mats, "TaleiSmithy", rec, y, L * 0.5 + 0.6, D * 0.5 + 1.2, 0.0, 0.3)
+	_panel(root, pl[1], pl[2], pl[3], 0.0)
+	return root
+
+
+# ------------------------------------------------------------------------------------------------------------ the market hall
+## The long painted market hall (the fair's covered market, and the iron weigh-house when v == "weigh"): a painted drystone
+## back wall and ends, the whole front a colonnade of red posts on stone bases under a black-capped red architrave, a slab
+## gable; inside, counters along the back wall with the fair's goods on them (fleece, cheese, grain, ore, bar-iron, cloth);
+## the weigh-house keeps the town's great balance in its middle bay. Open and walkable from the square along its length.
+static func market_hall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var L := float(rec.get("len", 30.0))
+	var D := float(rec.get("d", 7.5))
+	var weigh := str(rec.get("v", "")) == "weigh"
+	var h := 3.5 if not weigh else 3.9
+	var t := 0.6
+	var span := _span(rec, ground, 0.0, 0.0, L * 0.5 + 0.6, D * 0.5 + 0.6)
+	var y := span.y + 0.2
+	var foot := y - span.x + 0.5
+	var B := _begin(into, rec, y, origin)
+	var wm := _wall_mat(rec, mats)
+	B.frustum("drystone", 0.0, 0.0, -foot, 0.0, L + 0.7, D + 0.7, L + 0.4, D + 0.4, true, true, false, "flags")
+	var muv := _make_mural_uv_fn(wm, rec, -L * 0.5, L * 0.5, -D * 0.5, D * 0.5, (h - 0.3) * 0.5, -1.0, true, t)
+	B.set_uv_fn(muv)
+	B.wall(wm, Vector2(-L * 0.5, -D * 0.5 + t * 0.5), Vector2(L * 0.5, -D * 0.5 + t * 0.5), 0.0, h, t)
+	for e: float in [-1.0, 1.0]:
+		if weigh:
+			B.wall(wm, Vector2(e * (L * 0.5 - t * 0.5), -D * 0.5 + t), Vector2(e * (L * 0.5 - t * 0.5), D * 0.5), 0.0, h, t)
+		else:
+			# a side door at each end of the long hall (the drove-road crowd comes in at the ends too)
+			B.wall_openings(wm, Vector2(e * (L * 0.5 - t * 0.5), -D * 0.5 + t), Vector2(e * (L * 0.5 - t * 0.5), D * 0.5), 0.0, h, t,
+				[[D * 0.5 - 1.9, D * 0.5 - 0.3, 0.0, 2.5]])
+	B.set_uv_fn(muv)
+	var ry: float = B.gable_roof("slab", wm, 0.0, 0.0, h, L, D, D * 0.28, 0.7, 0.26)
+	B.clear_uv_fn()
+	# the colonnade: posts every ~4 m along the front, the architrave on them
+	var fz := D * 0.5 - 0.3
+	var nb := maxi(2, roundi(L / 4.2))
+	B.box("timber_red", Vector3(0.0, h - 0.22, fz), Vector3(L - 0.1, 0.44, 0.48), 0.0, false)
+	B.box("timber_black", Vector3(0.0, h + 0.02, fz + 0.05), Vector3(L + 0.1, 0.08, 0.56), 0.0, false)
+	for i in range(1, nb):
+		var px := -L * 0.5 + L * float(i) / float(nb)
+		B.box("ashlar", Vector3(px, 0.15, fz), Vector3(0.66, 0.3, 0.66), 0.0, true)
+		B.cone("timber_red", px, fz, 0.3, h - 0.6, 0.2, 0.17, 12, false, false, true)
+		B.box("timber_black", Vector3(px, h - 0.52, fz), Vector3(0.58, 0.16, 0.58), 0.0, false)
+	# the counters along the back wall, gaps between them, the goods on each (seeded per bay)
+	var bz := -D * 0.5 + t + 0.45
+	var hsh := KRand.hash_ints(6113, [str(rec.get("id", "")).hash()])
+	for i in range(nb):
+		var cx := -L * 0.5 + L * (float(i) + 0.5) / float(nb)
+		if weigh and i == int(nb / 2.0):
+			continue
+		var cw := L / float(nb) - 1.1
+		B.box("beam", Vector3(cx, 0.45, bz), Vector3(cw, 0.9, 0.8), 0.0, true)
+		B.box("timber_black", Vector3(cx, 0.92, bz), Vector3(cw + 0.06, 0.05, 0.86), 0.0, false)
+		var g := absi(KRand.mix32(hsh + i * 37)) % 6
+		if weigh:
+			g = 4 if i % 2 == 0 else 3
+		_goods(B, g, Vector3(cx, 0.95, bz), cw)
+	if weigh:
+		# the great balance: two posts and a cross-tree, the beam on its pivot, a pan hung at each end, the weights by it
+		var wz := -0.2
+		for e: float in [-1.0, 1.0]:
+			B.box("beam", Vector3(e * 1.3, 1.45, wz), Vector3(0.22, 2.9, 0.22), 0.0, true)
+		B.box("beam", Vector3(0.0, 2.9, wz), Vector3(2.9, 0.22, 0.26), 0.0, false)
+		B.box("timber_black", Vector3(0.0, 2.45, wz), Vector3(2.2, 0.1, 0.1), 0.0, false)
+		for e: float in [-1.0, 1.0]:
+			B.box("timber_black", Vector3(e * 1.0, 1.75, wz), Vector3(0.03, 1.3, 0.03), 0.0, false)
+			B.cone("timber_black", e * 1.0, wz, 1.05, 1.12, 0.42, 0.46, 14, true, true, false)
+		B.cone("timber_black", -1.0, wz, 1.12, 1.4, 0.16, 0.11, 8, true, false, false)
+		for k in range(4):
+			B.cone("timber_black", 0.5 + k * 0.28, 1.3, 0.0, 0.18 + k * 0.04, 0.11 + k * 0.02, 0.08, 8, true, false, false)
+	B.door_ramp("flags", ground, rec, y, Vector2(0.0, D * 0.5 + 0.35), Vector2(0.0, 1.0), L - 1.0)
+	var pl := _front_plaque(rec, Vector3(0.0, h - 0.22, fz + 0.255), 2.6)
+	var _ry := ry
+	if into != null:
+		_end(into, parent, rec, y, origin, [pl])
+		return null
+	var root := _finish(B, parent, mats, "TaleiWeighHouse" if weigh else "TaleiMarketHall", rec, y, L * 0.5 + 0.6, D * 0.5 + 1.2, 0.0, 0.3)
+	_panel(root, pl[1], pl[2], pl[3], 0.0)
+	return root
+
+
+## the fair's goods on a counter top at c (local), across width w: 0 fleece bales, 1 cheeses, 2 grain sacks, 3 bar-iron,
+## 4 ore and blooms, 5 cloth bolts
+static func _goods(B: KBuild, g: int, c: Vector3, w: float) -> void:
+	var n := maxi(2, int(w / 0.7))
+	for k in range(n):
+		var x := c.x - w * 0.5 + w * (float(k) + 0.5) / float(n)
+		match g:
+			0:
+				B.box("thatch", Vector3(x, c.y + 0.2, c.z), Vector3(w / float(n) - 0.12, 0.4, 0.55), 0.0, false)
+			1:
+				B.cone("timber_cream", x, c.z, c.y, c.y + 0.16, 0.2, 0.19, 12, true, false, false)
+				B.cone("timber_cream", x + 0.05, c.z - 0.05, c.y + 0.16, c.y + 0.3, 0.17, 0.16, 12, true, false, false)
+			2:
+				B.cone("thatch", x, c.z, c.y, c.y + 0.5, 0.24, 0.13, 10, true, false, false)
+			3:
+				for j in range(3):
+					B.box("timber_black", Vector3(x, c.y + 0.03 + j * 0.06, c.z - 0.15 + j * 0.1), Vector3(w / float(n) - 0.1, 0.05, 0.07), 0.0, false)
+			4:
+				B.cone("tombrock", x, c.z, c.y, c.y + 0.32, 0.27, 0.06, 9, true, false, false)
+			_:
+				B.box("timber_red" if k % 2 == 0 else "timber_cream", Vector3(x, c.y + 0.12, c.z), Vector3(w / float(n) - 0.15, 0.24, 0.5), 0.0, false)
+
+
+# ------------------------------------------------------------------------------------------------------------ the fair stall
+## A market stall: four posts, a sloping board canopy (red or cream, seeded), a front valance, the counter with its goods
+static func stall(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var w := 3.4
+	var d := 2.4
+	var span := _span(rec, ground, 0.0, 0.0, w * 0.5 + 0.2, d * 0.5 + 0.2)
+	var y := span.y + 0.07
+	var foot := y - span.x + 0.3
+	var B := _begin(into, rec, y, origin)
+	var gi := int(rec.get("goods", 0))
+	var canopy := "timber_red" if gi % 2 == 0 else "timber_cream"
+	var trim := "timber_cream" if canopy == "timber_red" else "timber_red"
+	for sx: float in [-1.0, 1.0]:
+		for szs: float in [-1.0, 1.0]:
+			var ph := 2.35 if szs > 0.0 else 2.0
+			B.box("beam", Vector3(sx * (w * 0.5 - 0.08), (ph - foot) * 0.5, szs * (d * 0.5 - 0.08)), Vector3(0.12, ph + foot, 0.12), 0.0, true)
+	B.ramp(canopy, Vector3(0.0, 2.0, -d * 0.5 - 0.25), Vector3(0.0, 2.38, d * 0.5 + 0.35), w + 0.3, 0.06, 0.0, "", false)
+	B.box(trim, Vector3(0.0, 2.22, d * 0.5 + 0.36), Vector3(w + 0.3, 0.3, 0.04), 0.0, false)
+	B.box("beam", Vector3(0.0, (0.88 - foot) * 0.5, d * 0.5 - 0.35), Vector3(w - 0.3, 0.88 + foot, 0.55), 0.0, true)
+	B.box("timber_black", Vector3(0.0, 0.9, d * 0.5 - 0.35), Vector3(w - 0.24, 0.04, 0.6), 0.0, false)
+	_goods(B, posmod(gi, 6), Vector3(0.0, 0.92, d * 0.5 - 0.35), w - 0.5)
+	# the stall-keeper's stock behind: a crate and a sack
+	B.box("beam", Vector3(-0.9, 0.3, -0.6), Vector3(0.7, 0.6, 0.6), 0.0, true)
+	B.cone("thatch", 0.8, -0.6, 0.0, 0.7, 0.3, 0.16, 10, true, false, true)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiStall", rec, y, w * 0.5 + 0.2, d * 0.5 + 0.3)
+
+
+# ------------------------------------------------------------------------------------------------------------ the well-house
+## The sacred well at the heart of the square (Meri's spring): a two-stepped round platform, the painted drystone well-head
+## with its ashlar rim and the dark water in it, four red posts carrying a slab canopy and the windlass with its rope and
+## bucket, the long stone trough for the fair's beasts
+static func well(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var span := _span(rec, ground, 0.0, 0.0, 4.4, 4.4)
+	var y := span.y + 0.08
+	var foot := y - span.x + 0.4
+	var B := _begin(into, rec, y, origin)
+	var wm := _wall_mat(rec, mats)
+	B.cone("ashlar", 0.0, 0.0, -foot, 0.0, 4.3, 4.2, 32, true, false, true)
+	B.cone("tombrock", 0.0, 0.0, 0.0, 0.17, 3.3, 3.2, 32, true, false, true)
+	B.shell(wm, 0.0, 0.0, 0.17, 1.05, 1.35, 1.3, 0.85, 0.85, 24, 0.0, 0.0, true, false)
+	B.shell("ashlar", 0.0, 0.0, 1.05, 1.2, 1.45, 1.45, 0.8, 0.8, 24, 0.0, 0.0, false, true)
+	B.cone("water", 0.0, 0.0, 0.3, 0.42, 0.86, 0.86, 24, true, false, false)
+	for px: float in [-1.85, 1.85]:
+		for pz: float in [-1.85, 1.85]:
+			B.box("ashlar", Vector3(px, 0.3, pz), Vector3(0.5, 0.26, 0.5), 0.0, true)
+			B.cone("timber_red", px, pz, 0.43, 3.0, 0.16, 0.14, 10, false, false, true)
+	for e: float in [-1.0, 1.0]:
+		B.box("timber_black", Vector3(0.0, 3.08, e * 1.85), Vector3(4.2, 0.18, 0.2), 0.0, false)
+		B.box("timber_black", Vector3(e * 1.85, 3.08, 0.0), Vector3(0.2, 0.18, 4.2), 0.0, false)
+	B.gable_roof("slab", "timber_red", 0.0, 0.0, 3.17, 4.3, 4.4, 1.1, 0.35, 0.2, true, true)
+	# the windlass across the well: its drum, a crank, the rope and the bucket hung over the water
+	B.box("beam", Vector3(0.0, 1.95, 0.0), Vector3(3.5, 0.2, 0.2), 0.0, false)
+	B.box("beam", Vector3(0.0, 1.95, 0.0), Vector3(1.0, 0.34, 0.34), 0.0, false)
+	B.box("timber_black", Vector3(1.95, 1.75, 0.0), Vector3(0.08, 0.45, 0.08), 0.0, false)
+	B.box("timber_black", Vector3(0.0, 1.55, 0.0), Vector3(0.03, 0.66, 0.03), 0.0, false)
+	B.cone("timber_black", 0.0, 0.0, 1.0, 1.26, 0.17, 0.21, 10, false, true, false)
+	# the trough on the south side, its water
+	B.box("drystone", Vector3(0.0, 0.47, 3.65), Vector3(2.8, 0.6, 0.75), 0.0, true)
+	B.box("water", Vector3(0.0, 0.72, 3.65), Vector3(2.5, 0.04, 0.48), 0.0, false)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiWell", rec, y, 4.4, 4.4)
+
+
+# ------------------------------------------------------------------------------------------------------------ the standing stones
+## The two painted standing stones at the processional way's mouth (the Megaliths' lines copied in paint on cut stone): tall
+## dressed slabs on stone footings, a painted frieze band round each and an offering stone at the foot
+static func menhirs(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var gap := float(rec.get("gap", 11.0))
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var y := float(ground.call(x, z))
+	var B := _begin(into, rec, y, origin)
+	var fk := _frieze_mat("drystone_teal", mats)
+	for e: float in [-1.0, 1.0]:
+		var sx := e * gap * 0.5
+		var wp := Basis(Vector3.UP, float(rec.get("yaw", 0.0))) * Vector3(sx, 0.0, 0.0)
+		var gy := float(ground.call(x + wp.x, z + wp.z)) - y
+		B.push(Transform3D(Basis.IDENTITY, Vector3(sx, gy, 0.0)))
+		B.frustum("ashlar", 0.0, 0.0, -0.6, 0.3, 2.3, 1.6, 2.0, 1.3, true, true, false, "ashlar")
+		B.box("tombrock", Vector3(0.0, 0.3 + 2.45, 0.0), Vector3(1.25, 4.9, 0.72), 0.0, true)
+		B.cone("tombrock", 0.0, 0.0, 5.2, 5.55, 0.5, 0.18, 10, true, false, false)
+		_add_frieze_ring(B, fk, 0.625, 0.36, 3.3, 4.1)
+		_add_frieze_ring(B, fk, 0.625, 0.36, 1.2, 1.55)
+		B.box("ashlar", Vector3(-e * 1.4, 0.2, 0.9), Vector3(0.9, 0.4, 0.7), 0.3 * e, true)
+		B.pop()
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiStandingStones", rec, y, gap * 0.5 + 1.5, 1.5)
+
+
+# ------------------------------------------------------------------------------------------------------------ the flagged square
+## The square's paving, laid on the ground (a lattice 2 m a cell, its every corner on the ground's height +0.06 m, so it
+## follows the valley's fall; laid 0.15 m proud, the drawn terrain rides a little over its sampled height), an ashlar kerb round it; the red sandstone sun-disc roundel round the well (a ring, a pale
+## band, eight rays); the processional way north to the altar with its kerbs. Drawn only: the walker stands on the ground
+## 15-20 cm below (no collider: nothing to trip on, nothing to climb)
+static func plaza_core(rec: Dictionary, mats: Dictionary, parent: Node3D, ground: Callable, into: KBuild = null, origin := Vector3.ZERO) -> Node3D:
+	var x := float(rec.get("x", 0.0))
+	var z := float(rec.get("z", 0.0))
+	var sx := float(rec.get("sx", 30.0))
+	var sz := float(rec.get("sz", 22.0))
+	var y := float(ground.call(x, z))
+	var B := _begin(into, rec, y, origin)
+	var gy := func(lx: float, lz: float, off: float) -> float: return float(ground.call(x + lx, z + lz)) - y + off
+	_lay_flags(B, gy, -sx, sx, -sz, sz, 2.0, 0.15, "flags")
+	var wz1 := -sz
+	var wz0 := float(rec.get("way_to", z - 44.0)) - z
+	var ww := float(rec.get("way_w", 8.0)) * 0.5
+	if wz0 < wz1 - 1.0:
+		_lay_flags(B, gy, -ww, ww, wz0, wz1, 2.0, 0.16, "flags")
+		for e: float in [-1.0, 1.0]:
+			_kerb_run(B, gy, Vector2(e * (ww + 0.15), wz0), Vector2(e * (ww + 0.15), wz1))
+	# the kerb round the square, left open where the way leaves it
+	_kerb_run(B, gy, Vector2(-sx - 0.15, -sz - 0.15), Vector2(-sx - 0.15, sz + 0.15))
+	_kerb_run(B, gy, Vector2(sx + 0.15, -sz - 0.15), Vector2(sx + 0.15, sz + 0.15))
+	_kerb_run(B, gy, Vector2(-sx - 0.15, sz + 0.15), Vector2(sx + 0.15, sz + 0.15))
+	_kerb_run(B, gy, Vector2(-sx - 0.15, -sz - 0.15), Vector2(-ww - 0.3, -sz - 0.15))
+	_kerb_run(B, gy, Vector2(ww + 0.3, -sz - 0.15), Vector2(sx + 0.15, -sz - 0.15))
+	var rd: Array = rec.get("roundel", []) as Array
+	if rd.size() >= 2:
+		var c := Vector2(float(rd[0]), float(rd[1]))
+		_lay_annulus(B, gy, c, 4.5, 5.6, 0.19, "tombrock", 48)
+		_lay_annulus(B, gy, c, 5.6, 6.1, 0.19, "ashlar", 48)
+		_lay_annulus(B, gy, c, 6.1, 6.9, 0.19, "tombrock", 48)
+		for k in range(8):
+			var a := TAU * float(k) / 8.0 + PI / 8.0
+			var dv := Vector2(cos(a), sin(a))
+			var pv := Vector2(-dv.y, dv.x)
+			var q0 := c + dv * 6.9
+			var q1 := c + dv * 11.5
+			var pts := [q0 - pv * 0.55, q1 - pv * 0.12, q1 + pv * 0.12, q0 + pv * 0.55]
+			var P3: Array = []
+			for q: Vector2 in pts:
+				P3.append(Vector3(q.x, gy.call(q.x, q.y, 0.19), q.y))
+			B.tri("tombrock", P3[0], P3[1], P3[2], Vector3.UP)
+			B.tri("tombrock", P3[0], P3[2], P3[3], Vector3.UP)
+	if into != null:
+		_end(into, parent, rec, y, origin, [])
+		return null
+	return B.place(parent, mats, "TaleiSquare", rec, y, sx, sz)
+
+
+## a lattice of flags over [x0, x1] x [z0, z1] (local), cell ~c m, every vertex on the ground +off
+static func _lay_flags(B: KBuild, gy: Callable, x0: float, x1: float, z0: float, z1: float, c: float, off: float, key: String) -> void:
+	var nx := maxi(1, roundi((x1 - x0) / c))
+	var nz := maxi(1, roundi((z1 - z0) / c))
+	var rows: Array = []
+	for j in range(nz + 1):
+		var row: Array = []
+		var lz := lerpf(z0, z1, float(j) / float(nz))
+		for i in range(nx + 1):
+			var lx := lerpf(x0, x1, float(i) / float(nx))
+			row.append(Vector3(lx, gy.call(lx, lz, off), lz))
+		rows.append(row)
+	for j in range(nz):
+		for i in range(nx):
+			var a: Vector3 = rows[j][i]
+			var b: Vector3 = rows[j][i + 1]
+			var cc: Vector3 = rows[j + 1][i + 1]
+			var d: Vector3 = rows[j + 1][i]
+			B.tri(key, a, b, cc, Vector3.UP)
+			B.tri(key, a, cc, d, Vector3.UP)
+
+
+## a flat ring band r0..r1 about c (local x, z) laid on the ground +off
+static func _lay_annulus(B: KBuild, gy: Callable, c: Vector2, r0: float, r1: float, off: float, key: String, n: int) -> void:
+	for i in range(n):
+		var a0 := TAU * float(i) / float(n)
+		var a1 := TAU * float(i + 1) / float(n)
+		var p: Array = []
+		for q: Vector2 in [c + Vector2(cos(a0), sin(a0)) * r0, c + Vector2(cos(a0), sin(a0)) * r1, c + Vector2(cos(a1), sin(a1)) * r1, c + Vector2(cos(a1), sin(a1)) * r0]:
+			p.append(Vector3(q.x, gy.call(q.x, q.y, off), q.y))
+		B.tri(key, p[0], p[1], p[2], Vector3.UP)
+		B.tri(key, p[0], p[2], p[3], Vector3.UP)
+
+
+## an ashlar kerb from a to b (local x, z): 2 m stones, each set on the ground under its middle, 0.14 m proud of the flags
+static func _kerb_run(B: KBuild, gy: Callable, a: Vector2, b: Vector2) -> void:
+	var L := a.distance_to(b)
+	var n := maxi(1, roundi(L / 2.0))
+	var dv := (b - a) / L
+	var yaw := atan2(-dv.y, dv.x)
+	for i in range(n):
+		var m := a.lerp(b, (float(i) + 0.5) / float(n))
+		var top := float(gy.call(m.x, m.y, 0.3))
+		B.box("ashlar", Vector3(m.x, top - 0.25, m.y), Vector3(L / float(n) - 0.03, 0.5, 0.3), yaw, false)

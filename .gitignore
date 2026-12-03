@@ -87,3 +87,6 @@ godot/data/characters/*_history.jsonl
 /Krator.pck
 godot/data/esper/kits/
 godot/data/esper/props/
+
+# The Eastern Highlands open world's ground (biomes/ehighlands/tools/bake_region_ground.py): generated, ~1 GB
+godot/data/ehighlands-ground/

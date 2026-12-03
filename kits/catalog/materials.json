@@ -1465,6 +1465,105 @@
    "specular": 0.48,
    "mapOnly": true,
    "size": 256
+  },
+  "fbPaktong": {
+   "lib": "metal.paktong.brushed",
+   "scale": [0.42, 0.42],
+   "tint": {"keep": 0.35, "mean": 0.68},
+   "roughLift": 0.12,
+   "specular": 0.5,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbWaveScale": {
+   "lib": "patterns/fleet-born/paktong-wave-scale",
+   "scale": [0.36, 0.36],
+   "tint": {"keep": 0.35, "mean": 0.62},
+   "roughLift": 0.14,
+   "specular": 0.48,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbNephrite": {
+   "lib": "stone.nephrite",
+   "scale": [0.45, 0.45],
+   "tint": {"keep": 0.35, "mean": 0.55},
+   "roughLift": 0.12,
+   "specular": 0.45,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbCatechu": {
+   "lib": "patterns/fleet-born/catechu-three-ring-border",
+   "scale": [0.48, 0.48],
+   "tint": {"keep": 0.35, "mean": 0.54},
+   "roughLift": 0.32,
+   "specular": 0.22,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbSeveBleue": {
+   "lib": "patterns/fleet-born/seve-bleue-batik",
+   "scale": [0.45, 0.45],
+   "tint": {"keep": 0.35, "mean": 0.52},
+   "roughLift": 0.3,
+   "specular": 0.24,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbSignalFlag": {
+   "lib": "patterns/fleet-born/signal-flag-patchwork",
+   "scale": [0.52, 0.52],
+   "tint": {"keep": 0.35, "mean": 0.58},
+   "roughLift": 0.32,
+   "specular": 0.22,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbKelpOil": {
+   "lib": "cloth.kelp.oilskin",
+   "scale": [0.42, 0.42],
+   "tint": {"keep": 0.25, "mean": 0.5},
+   "roughLift": 0.16,
+   "specular": 0.42,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbByssus": {
+   "lib": "cloth.silk.golden_cable",
+   "scale": [0.34, 0.34],
+   "tint": {"keep": 0.35, "mean": 0.62},
+   "roughLift": 0.18,
+   "specular": 0.42,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbRayHide": {
+   "lib": "leather.shagreen.rayskin",
+   "scale": [0.28, 0.28],
+   "tint": {"keep": 0.25, "mean": 0.52},
+   "roughLift": 0.22,
+   "specular": 0.36,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbCoral": {
+   "lib": "stone.coral",
+   "scale": [0.34, 0.34],
+   "tint": {"keep": 0.25, "mean": 0.66},
+   "roughLift": 0.28,
+   "specular": 0.28,
+   "mapOnly": true,
+   "size": 256
+  },
+  "fbSerpentinite": {
+   "lib": "rock.serpentinite",
+   "scale": [0.55, 0.55],
+   "tint": {"keep": 0.3, "mean": 0.52},
+   "roughLift": 0.26,
+   "specular": 0.3,
+   "mapOnly": true,
+   "size": 256
   }
  },
  "decals": {

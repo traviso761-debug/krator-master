@@ -12,6 +12,7 @@ const RUN := 4.4                            # a long way to go is run
 const RUN_OVER := 9.0                       # metres
 const TURN := 9.0
 const TURN_PULL := 2.2                      # between a cart's shafts she comes round slowly, and the cart with her
+const HAND_REACH := 3.2                    # walked by hand: an order on a thing this near is done where she stands
 
 signal arrived(member: Node3D, then: Dictionary)
 
@@ -131,8 +132,17 @@ func place(at: Vector3, p_yaw: float = NAN) -> void:
 	rotation = Vector3(0.0, yaw, 0.0)
 
 
-## walk there (by these waypoints, the last the goal), then do `p_then`
+## walk there (by these waypoints, the last the goal), then do `p_then`. One walked by hand is not walked: within
+## reach of the goal she does it where she stands (a body picked up, a captive tied); farther, nothing is done
 func go_to(points: Array, p_then: Dictionary = {}) -> void:
+	if manual and not p_then.is_empty():
+		path.clear()
+		then = {}
+		if not points.is_empty():
+			var g: Vector3 = points[points.size() - 1]
+			if Vector2(g.x - feet().x, g.z - feet().z).length() <= HAND_REACH:
+				_arrive_by_hand.call_deferred(p_then)
+		return
 	path = points.duplicate()
 	then = p_then
 	var far := 0.0
@@ -143,6 +153,12 @@ func go_to(points: Array, p_then: Dictionary = {}) -> void:
 	_run = far > RUN_OVER and not pull_clip
 	if not pull_clip:
 		activity = "Walking" if not _run else "Running"
+
+
+func _arrive_by_hand(p_then: Dictionary) -> void:
+	if p_then.has("yaw") and is_nan(look_yaw):
+		yaw = float(p_then["yaw"])
+	arrived.emit(self, p_then)
 
 
 func stop() -> void:

@@ -388,6 +388,7 @@ func _build_ring(parent: Node3D, name: String, sampler: Callable, cell: float, h
 func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: float, half: float, hole: float, ring_k: float) -> ArrayMesh:
 	var nx: int = i1 - i0 + 1
 	var nz: int = j1 - j0 + 1
+	var nv: int = nx * nz
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var C := PackedColorArray()
@@ -401,91 +402,174 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	var LC := PackedByteArray()
 	var BD := PackedFloat32Array()   # the bedding as floats (an 8-bit gradient steps a bed by tens of metres)
 	var has_lith: bool = has_clim and not litho_palette.is_empty()
-	V.resize(nx * nz)
-	N.resize(nx * nz)
-	C.resize(nx * nz)
+	V.resize(nv)
+	N.resize(nv)
+	C.resize(nv)
 	if has_clim:
-		UV.resize(nx * nz)
-		UV2.resize(nx * nz)
+		UV.resize(nv)
+		UV2.resize(nv)
 	if has_lith:
-		LC.resize(nx * nz * 4)
-		BD.resize(nx * nz * 4)
+		LC.resize(nv * 4)
+		BD.resize(nv * 4)
+
+	# Resolve direct backing array for near/mid/wide rings so interior cells avoid Callable overhead
+	var ring_h := PackedFloat32Array()
+	var ring_n := 0
+	if ring_k < 0.25 and absf(cell - c_near) < 1e-4 and absf(half - h_near) < 1e-2 and near.size() == n_near * n_near:
+		ring_h = near
+		ring_n = n_near
+	elif ring_k >= 0.25 and ring_k < 0.60 and absf(cell - c_mid) < 1e-4 and absf(half - h_mid) < 1e-2 and mid.size() == n_mid * n_mid:
+		ring_h = mid
+		ring_n = n_mid
+	elif ring_k >= 0.60 and ring_k < 0.85 and absf(cell - c_wide) < 1e-4 and absf(half - h_wide) < 1e-2 and wide.size() == n_wide * n_wide:
+		ring_h = wide
+		ring_n = n_wide
+
+	var nx2 := nx + 2
 	var H := PackedFloat32Array()
-	H.resize((nx + 2) * (nz + 2))
-	for jj in range(-1, nz + 1):
-		for ii in range(-1, nx + 1):
-			var x: float = -half + (i0 + ii) * cell
-			var z: float = -half + (j0 + jj) * cell
-			H[(jj + 1) * (nx + 2) + ii + 1] = sampler.call(x, z)
+	H.resize(nx2 * (nz + 2))
+	if ring_n > 0:
+		for jj in range(-1, nz + 1):
+			var gj := j0 + jj
+			var row_off := (jj + 1) * nx2 + 1
+			var in_z := gj >= 0 and gj < ring_n
+			var z: float = -half + float(gj) * cell
+			if in_z:
+				var ring_row := gj * ring_n
+				for ii in range(-1, nx + 1):
+					var gi := i0 + ii
+					if gi >= 0 and gi < ring_n:
+						H[row_off + ii] = ring_h[ring_row + gi]
+					else:
+						H[row_off + ii] = float(sampler.call(-half + float(gi) * cell, z))
+			else:
+				for ii in range(-1, nx + 1):
+					H[row_off + ii] = float(sampler.call(-half + float(i0 + ii) * cell, z))
+	else:
+		for jj in range(-1, nz + 1):
+			var z: float = -half + float(j0 + jj) * cell
+			var row_off := (jj + 1) * nx2 + 1
+			for ii in range(-1, nx + 1):
+				H[row_off + ii] = float(sampler.call(-half + float(i0 + ii) * cell, z))
+
+	var has_wet := (not near_wet.is_empty() or not mid_wet.is_empty()) and ring_k < 0.9
+	var has_crust := (not near_crust.is_empty() or not mid_crust.is_empty()) and ring_k < 0.9
+	var n_near_sq := n_near * n_near
+	var n_mid_sq := n_mid * n_mid
+	var n_wide_sq := n_wide * n_wide
+	var s_near_c: int = int(near_clim.size() / n_near_sq) if (n_near_sq > 0 and not near_clim.is_empty()) else 0
+	var s_mid_c: int = int(mid_clim.size() / n_mid_sq) if (n_mid_sq > 0 and not mid_clim.is_empty()) else 0
+	var s_wide_c: int = int(wide_clim.size() / n_wide_sq) if (n_wide_sq > 0 and not wide_clim.is_empty()) else 0
+	var two_cell := 2.0 * cell
+
 	for jj in range(nz):
+		var z: float = -half + float(j0 + jj) * cell
+		var az := absf(z)
+		var h_row := (jj + 1) * nx2 + 1
+		var k_row := jj * nx
 		for ii in range(nx):
-			var x: float = -half + (i0 + ii) * cell
-			var z: float = -half + (j0 + jj) * cell
-			var h: float = H[(jj + 1) * (nx + 2) + ii + 1]
-			var hl: float = H[(jj + 1) * (nx + 2) + ii]
-			var hr: float = H[(jj + 1) * (nx + 2) + ii + 2]
-			var hu: float = H[jj * (nx + 2) + ii + 1]
-			var hd: float = H[(jj + 2) * (nx + 2) + ii + 1]
-			var nrm := Vector3(hl - hr, 2.0 * cell, hu - hd).normalized()
-			var k: int = jj * nx + ii
+			var x: float = -half + float(i0 + ii) * cell
+			var ax := absf(x)
+			var h: float = H[h_row + ii]
+			var hl: float = H[h_row + ii - 1]
+			var hr: float = H[h_row + ii + 1]
+			var hu: float = H[h_row - nx2 + ii]
+			var hd: float = H[h_row + nx2 + ii]
+			var nrm := Vector3(hl - hr, two_cell, hu - hd).normalized()
+			var k: int = k_row + ii
 			V[k] = Vector3(x, h, z)
 			N[k] = nrm
-			var wet: float = wet_at(x, z) if ring_k < 0.9 else 0.0
+			var wet := 0.0
+			if has_wet:
+				if not near_wet.is_empty() and ax < h_near and az < h_near:
+					wet = float(near_wet[clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)]) / 255.0
+				elif not mid_wet.is_empty() and ax < h_mid and az < h_mid:
+					wet = float(mid_wet[clampi(int(round((z + h_mid) / c_mid)), 0, n_mid - 1) * n_mid + clampi(int(round((x + h_mid) / c_mid)), 0, n_mid - 1)]) / 255.0
 			var sand: float = clampf((nrm.y - 0.95) / 0.045, 0.0, 1.0)
-			# alpha: 1 - the salt crust (Esper's 1.0, so its ground is unchanged)
-			C[k] = Color(wet, sand, ring_k, 1.0 - (crust_at(x, z) if ring_k < 0.9 else 0.0))
+			var crust := 0.0
+			if has_crust:
+				if not near_crust.is_empty() and ax < h_near and az < h_near:
+					crust = float(near_crust[clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)]) / 255.0
+				elif not mid_crust.is_empty() and ax < h_mid and az < h_mid:
+					crust = float(mid_crust[clampi(int(round((z + h_mid) / c_mid)), 0, n_mid - 1) * n_mid + clampi(int(round((x + h_mid) / c_mid)), 0, n_mid - 1)]) / 255.0
+			C[k] = Color(wet, sand, ring_k, 1.0 - crust)
+
 			if has_clim:
-				# one lookup a vertex: the finest ring's cell, every field read from it
-				var cc: Array = _clim_cell(x, z)
-				if cc.is_empty():
+				var ca: PackedByteArray
+				var ck := -1
+				var stride := 0
+				if s_near_c > 0 and ax < h_near and az < h_near:
+					ca = near_clim
+					stride = s_near_c
+					ck = (clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)) * stride
+				elif s_mid_c > 0 and ax < h_mid and az < h_mid:
+					ca = mid_clim
+					stride = s_mid_c
+					ck = (clampi(int(round((z + h_mid) / c_mid)), 0, n_mid - 1) * n_mid + clampi(int(round((x + h_mid) / c_mid)), 0, n_mid - 1)) * stride
+				elif s_wide_c > 0 and ax < h_wide and az < h_wide:
+					ca = wide_clim
+					stride = s_wide_c
+					ck = (clampi(int(round((z + h_wide) / c_wide)), 0, n_wide - 1) * n_wide + clampi(int(round((x + h_wide) / c_wide)), 0, n_wide - 1)) * stride
+				if ck < 0:
 					UV[k] = Vector2(-1.0, -1.0)
 					UV2[k] = Vector2(0.0, 0.0)
 					if has_lith:
 						BD[k * 4 + 3] = 1.0
 					continue
-				var a: PackedByteArray = cc[0]
-				var ck: int = cc[1]
-				var stride: int = cc[2]
-				var lit: float = a[ck + 2] / 255.0
-				UV[k] = Vector2(a[ck] * 16.0 / 4080.0, a[ck + 1] / 4.0 / 63.75)
+				var lit: float = float(ca[ck + 2]) / 255.0
+				UV[k] = Vector2(float(ca[ck]) * (16.0 / 4080.0), float(ca[ck + 1]) / (4.0 * 63.75))
 				UV2[k] = Vector2(lit, 0.0)
 				if has_lith:
+					var k4 := k * 4
 					if stride >= 8:
 						var o: int = 7 if stride >= 10 else 5
-						LC[k * 4] = a[ck + o]
-						LC[k * 4 + 1] = a[ck + o + 1]
-						LC[k * 4 + 2] = a[ck + o + 2]
+						LC[k4] = ca[ck + o]
+						LC[k4 + 1] = ca[ck + o + 1]
+						LC[k4 + 2] = ca[ck + o + 2]
 					else:
 						var lc: Color = _litho_colour(lit)
-						LC[k * 4] = int(clampf(lc.r, 0.0, 1.0) * 255.0)
-						LC[k * 4 + 1] = int(clampf(lc.g, 0.0, 1.0) * 255.0)
-						LC[k * 4 + 2] = int(clampf(lc.b, 0.0, 1.0) * 255.0)
-					LC[k * 4 + 3] = 255
+						LC[k4] = int(clampf(lc.r, 0.0, 1.0) * 255.0)
+						LC[k4 + 1] = int(clampf(lc.g, 0.0, 1.0) * 255.0)
+						LC[k4 + 2] = int(clampf(lc.b, 0.0, 1.0) * 255.0)
+					LC[k4 + 3] = 255
 					if stride >= 10:
-						BD[k * 4] = a.decode_s16(ck + 3) / 16000.0
-						BD[k * 4 + 1] = a.decode_s16(ck + 5) / 16000.0
+						BD[k4] = float(ca.decode_s16(ck + 3)) / 16000.0
+						BD[k4 + 1] = float(ca.decode_s16(ck + 5)) / 16000.0
 					elif stride >= 5:
-						BD[k * 4] = (a[ck + 3] - 128.0) / 72.0
-						BD[k * 4 + 1] = (a[ck + 4] - 128.0) / 72.0
-					BD[k * 4 + 3] = 1.0
+						BD[k4] = (float(ca[ck + 3]) - 128.0) / 72.0
+						BD[k4 + 1] = (float(ca[ck + 4]) - 128.0) / 72.0
+					BD[k4 + 3] = 1.0
+
+	var max_quad_tris := (nx - 1) * (nz - 1) * 6
+	I.resize(max_quad_tris)
+	var iw := 0
 	for jj in range(nz - 1):
+		var za: float = -half + float(j0 + jj) * cell
+		var z_in_hole := hole > 0.0 and za >= -hole and za + cell <= hole
+		var row_a := jj * nx
 		for ii in range(nx - 1):
-			var xa: float = -half + (i0 + ii) * cell
-			var za: float = -half + (j0 + jj) * cell
-			if hole > 0.0 and xa >= -hole and xa + cell <= hole and za >= -hole and za + cell <= hole:
-				continue
-			var a: int = jj * nx + ii
+			if z_in_hole:
+				var xa: float = -half + float(i0 + ii) * cell
+				if xa >= -hole and xa + cell <= hole:
+					continue
+			var a: int = row_a + ii
 			var b: int = a + 1
 			var c: int = a + nx
 			var d: int = c + 1
 			# an ADAPTIVE diagonal (ground.json mesh.diagonal "adaptive"): the quad split along its flatter diagonal, which on a
 			# cliff is the one along the contour, so the face is not a sawtooth of triangles and a bed cut across it runs straight
 			if adaptive and absf(V[b].y - V[c].y) > absf(V[a].y - V[d].y):
-				I.append_array([a, b, d, a, d, c])
+				I[iw] = a; I[iw + 1] = b; I[iw + 2] = d
+				I[iw + 3] = a; I[iw + 4] = d; I[iw + 5] = c
 			else:
-				I.append_array([a, b, c, b, d, c])
-	if I.is_empty():
+				I[iw] = a; I[iw + 1] = b; I[iw + 2] = c
+				I[iw + 3] = b; I[iw + 4] = d; I[iw + 5] = c
+			iw += 6
+	if iw == 0:
 		return null
+	if iw < max_quad_tris:
+		I.resize(iw)
+
 	# the skirt: every edge vertex of the chunk duplicated 8 m down (closes the seam with a coarser or finer ring)
 	if not skirts:
 		var arr0 := []
@@ -502,34 +586,61 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 		arr0[Mesh.ARRAY_INDEX] = I
 		var m0 := ArrayMesh.new()
 		m0.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr0, [], {}, _custom_flags(has_lith))
-		stats["ground_tris"] += I.size() / 3
+		stats["ground_tris"] += iw / 3
 		return m0
-	var base: int = V.size()
+
+	var ne := nx * 2 + (nz - 2) * 2
 	var edge := PackedInt32Array()
+	edge.resize(ne)
+	var ep := 0
 	for ii in range(nx):
-		edge.append(ii)
+		edge[ep] = ii; ep += 1
 	for jj in range(1, nz):
-		edge.append(jj * nx + nx - 1)
+		edge[ep] = jj * nx + nx - 1; ep += 1
 	for ii in range(nx - 2, -1, -1):
-		edge.append((nz - 1) * nx + ii)
+		edge[ep] = (nz - 1) * nx + ii; ep += 1
 	for jj in range(nz - 2, 0, -1):
-		edge.append(jj * nx)
-	for e in edge:
-		V.append(V[e] - Vector3(0, 8.0, 0))
-		N.append(N[e])
-		C.append(C[e])
+		edge[ep] = jj * nx; ep += 1
+
+	V.resize(nv + ne)
+	N.resize(nv + ne)
+	C.resize(nv + ne)
+	if has_clim:
+		UV.resize(nv + ne)
+		UV2.resize(nv + ne)
+	if has_lith:
+		LC.resize((nv + ne) * 4)
+		BD.resize((nv + ne) * 4)
+	for ek in range(ne):
+		var e: int = edge[ek]
+		var dst: int = nv + ek
+		V[dst] = V[e] - Vector3(0.0, 8.0, 0.0)
+		N[dst] = N[e]
+		C[dst] = C[e]
 		if has_clim:
-			UV.append(UV[e])
-			UV2.append(UV2[e])
+			UV[dst] = UV[e]
+			UV2[dst] = UV2[e]
 		if has_lith:
-			LC.append_array(LC.slice(e * 4, e * 4 + 4))
-			BD.append_array(BD.slice(e * 4, e * 4 + 4))
-	for k in range(edge.size()):
+			var e4 := e * 4
+			var d4 := dst * 4
+			LC[d4] = LC[e4]; LC[d4 + 1] = LC[e4 + 1]; LC[d4 + 2] = LC[e4 + 2]; LC[d4 + 3] = LC[e4 + 3]
+			BD[d4] = BD[e4]; BD[d4 + 1] = BD[e4 + 1]; BD[d4 + 2] = BD[e4 + 2]; BD[d4 + 3] = BD[e4 + 3]
+
+	var total_i := iw + ne * 12
+	I.resize(total_i)
+	var si := iw
+	for k in range(ne):
+		var kn := (k + 1) % ne
 		var t0: int = edge[k]
-		var t1: int = edge[(k + 1) % edge.size()]
-		var s0: int = base + k
-		var s1: int = base + (k + 1) % edge.size()
-		I.append_array([t0, s0, t1, t1, s0, s1, t0, t1, s0, t1, s1, s0])
+		var t1: int = edge[kn]
+		var s0: int = nv + k
+		var s1: int = nv + kn
+		I[si] = t0; I[si + 1] = s0; I[si + 2] = t1
+		I[si + 3] = t1; I[si + 4] = s0; I[si + 5] = s1
+		I[si + 6] = t0; I[si + 7] = t1; I[si + 8] = s0
+		I[si + 9] = t1; I[si + 10] = s1; I[si + 11] = s0
+		si += 12
+
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
@@ -544,7 +655,7 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	arr[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, _custom_flags(has_lith))
-	stats["ground_tris"] += I.size() / 3
+	stats["ground_tris"] += total_i / 3
 	return m
 
 

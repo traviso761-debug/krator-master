@@ -826,6 +826,14 @@ func haul_speed(h: Dictionary) -> float:
 	return HAUL_PACE * slow * lerpf(1.0, 0.55, strain)
 
 
+## the one of a haul's carriers who is walked by hand, or null
+func _hand_carrier(h: Dictionary) -> Node3D:
+	for m_v: Variant in (h["members"] as Array):
+		if bool((m_v as Node3D).get("manual")):
+			return m_v
+	return null
+
+
 func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 	# a body whose figure is gone (a raider taken back by the crowd once the raid is away) is no longer there to search
 	for id_b: Variant in things.keys():
@@ -844,7 +852,21 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		var pos: Vector3 = t["pos"]
 		var going := false
 		var path: Array = h["path"]
-		if not path.is_empty():
+		var hand := _hand_carrier(h) if path.is_empty() else null
+		if hand != null:
+			# (one of them walked by hand: the load goes where the keys take her, turned as she looks)
+			var hi := (h["members"] as Array).find(hand)
+			var off: Vector3 = (h["offsets"] as Array)[hi]
+			var at_h: Vector3 = pos + Basis(Vector3.UP, float(h["yaw"])) * off
+			var ly := float(hand.get("look_yaw"))
+			if not is_nan(ly):
+				h["yaw"] = lerp_angle(float(h["yaw"]), ly, clampf(dt * 6.0, 0.0, 1.0))
+			var mv := Vector3(manual_vel.x, 0.0, manual_vel.z)
+			if mv.length() > 0.05:
+				at_h += mv.normalized() * minf(mv.length(), haul_speed(h)) * dt
+				going = true
+			pos = at_h - Basis(Vector3.UP, float(h["yaw"])) * off
+		elif not path.is_empty():
 			var goal: Vector3 = path[0]
 			var to := Vector3(goal.x - pos.x, 0.0, goal.z - pos.z)
 			var dd := to.length()

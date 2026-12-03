@@ -56,6 +56,15 @@ const ALIASES := {
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
+	"native:xanadu-sphere": {
+		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "New",
+		"scene": "res://xanadu_sphere.tscn",
+		"data_dir": "res://data/xanadu-sphere",
+		"blurb": "Combined 6-polygon Functional Xanadu Sphere (1,160 x 886 km): live [T] subregion look & terrain tuner, [P] trade & diplomacy everywhere, delivered GLB setpieces across all 6 polygons, caravans & lake watercraft, and direct 1:1 entry into Erehwon, Qiblai, Gihon, Strongbow, Opal Valley & Longsong."
+	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
 		"section": "openworld",
@@ -173,6 +182,114 @@ const CURATED := {
 		"data_dir": "res://data/xanadu-marches",
 		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
 	},
+	"native:ehighlands": {
+		"name": "Eastern Highlands — Plateau Open World",
+		"section": "openworld",
+		"source": "openworld/ehighlands",
+		"tag": "Godot Native · Polygon",
+		"scene": "res://ehighlands.tscn",
+		"data_dir": "res://data/ehighlands-world",
+		"blurb": "The Guari plateau streamed at the settlements' own ground quality everywhere (megabreccia blocks, streams, lagunas, bofedales, a 4 m near ring out to the horizon), with the real towns (Guari, Qoripata, Kallpamarca, Umapampa, Chakipunku, Tiguantin Viejo), 660 km of trails and highways, 131 apachetas, MR-0 megaliths, and the puna's sward, plants and fauna.",
+	},
+	"native:guari": {
+		"name": "Guari — Silver-Assay Plateau Capital",
+		"section": "world",
+		"source": "settlements/guari",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://guari.tscn",
+		"data_dir": "res://data/guari",
+		"blurb": "Guari Confederation capital above a bofedal basin (+2,800 m) with monumental Huaca pyramid, Silver Assay Mint, dry-stone terrace quarters, and regional llama-train depot.",
+	},
+	"native:tiguantin-viejo": {
+		"name": "Tiguantin Viejo — Archive Monastery & Cloud Saddle",
+		"section": "world",
+		"source": "settlements/tiguantin-viejo",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://tiguantin_viejo.tscn",
+		"data_dir": "res://data/tiguantin-viejo",
+		"blurb": "Mountain-saddle Archive Monastery & cloud-forest terrace town on the eastern escarpment above Station 7 skylights and buried wafer-caged megaliths.",
+	},
+	"native:qoripata": {
+		"name": "Qoripata — Toll Bridge & Silver Gorge",
+		"section": "world",
+		"source": "settlements/qoripata",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://qoripata.tscn",
+		"data_dir": "res://data/qoripata",
+		"blurb": "Canyon-lip smelter terrace and toll bridge commanding LEY-1 between Guari and Tiguantin Viejo.",
+	},
+	"native:umapampa": {
+		"name": "Umapampa — Seven-Monolith Lunar Circle",
+		"section": "world",
+		"source": "settlements/umapampa",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://umapampa.tscn",
+		"data_dir": "res://data/umapampa",
+		"blurb": "Pilgrimage textile town and high sanctuary built around the double-moon-synced seven-monolith crown-halo ring.",
+	},
+	"native:kallpamarca": {
+		"name": "Kallpamarca — Quarry & Wool Depot",
+		"section": "world",
+		"source": "settlements/kallpamarca",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://kallpamarca.tscn",
+		"data_dir": "res://data/kallpamarca",
+		"blurb": "High basalt quarry terrace and alpaca-wool staging depot southwest of Umapampa.",
+	},
+	"native:chakipunku": {
+		"name": "Chakipunku — Eastern Rim Pass Gate",
+		"section": "world",
+		"source": "settlements/chakipunku",
+		"tag": "Godot Native · Eastern Highlands",
+		"scene": "res://chakipunku.tscn",
+		"data_dir": "res://data/chakipunku",
+		"blurb": "Fortified eastern rim gate guarding the white-clay escarpment road down toward the eastern basins.",
+	},
+	"native:airuna": {
+		"name": "Airuna — Hill Talei Forge Capital",
+		"section": "world",
+		"source": "settlements/airuna",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://airuna.tscn",
+		"data_dir": "res://data/airuna",
+		"blurb": "Southern Hill Talei confederation seat at the confluence of LEY-2 and LEY-3 with iron forges, terraced pastures, and revered megalith gates.",
+	},
+	"native:furtxa": {
+		"name": "Furtxa — Bloomery & Tumak Plateau",
+		"section": "world",
+		"source": "settlements/furtxa",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://furtxa.tscn",
+		"data_dir": "res://data/furtxa",
+		"blurb": "Peat-fired iron bloomery village beneath the Tumak rim spur and star-spindle megalith.",
+	},
+	"native:samarfera": {
+		"name": "Samarfera — Bofedal Drove Village",
+		"section": "world",
+		"source": "settlements/samarfera",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://samarfera.tscn",
+		"data_dir": "res://data/samarfera",
+		"blurb": "Mid-plateau alpaca pasture village flanking the Samarfera Eye-Stone and LEY-1 drove spur.",
+	},
+	"native:nurzkeita": {
+		"name": "Nurzkeita — High-Pass Checkpoint",
+		"section": "world",
+		"source": "settlements/nurzkeita",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://nurzkeita.tscn",
+		"data_dir": "res://data/nurzkeita",
+		"blurb": "Windy saddle toll-post and wayside Eye-Stone guarding the border pass between Guari and Hill Talei lands.",
+	},
+	"native:uintarfera": {
+		"name": "Uintarfera — Southern Salt-Pan Village",
+		"section": "world",
+		"source": "settlements/uintarfera",
+		"tag": "Godot Native · Hill Talei",
+		"scene": "res://uintarfera.tscn",
+		"data_dir": "res://data/uintarfera",
+		"blurb": "Dry leeward salt-pan hamlet and southern frontier pasture in the Hill Talei uplands.",
+	},
 	"native:xanadu-march-post": {
 		"name": "Xanadu Marches — Frontier Watch Forts",
 		"section": "world",
@@ -189,6 +306,14 @@ const CURATED := {
 		"tag": "Open-World Terrain + 720-Citizen Sim",
 		"scene": "res://skywatch.tscn",
 		"blurb": "Jimjam astrological priory spire (+3,817 m ASL) & outer-gate caravan town on the Northern Pass terrain & 720-citizen sim: live moon telescopes, 7 helical minarets, 8 Almanac dates & Longsong-grade PBR interiors."
+	},
+	"native:deep-ward": {
+		"name": "Deep-Ward (qDīp-cWād) — Pelagic Ark-Ward Anchorage",
+		"section": "world",
+		"source": "godot/deep_ward",
+		"tag": "Godot Native · Pelagic + -85 m Trench",
+		"scene": "res://deep_ward.tscn",
+		"blurb": "Home storm roadstead of the Fleet-Born (cFlīt-qBōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
 	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
@@ -548,6 +673,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return bool(binfo["ready"]) if bool(binfo["exists"]) else true
 	if id == "native:skywatch" or id == "lab:skywatch":
 		return res_exists("res://skywatch.tscn")
+	if id == "native:deep-ward":
+		return res_exists("res://deep_ward.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true

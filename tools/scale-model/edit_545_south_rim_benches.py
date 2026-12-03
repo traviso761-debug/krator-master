@@ -179,7 +179,7 @@ def main():
     D['edit_545'] = KEY
     P.save(D)
 
-    txt = txt[:i_s] + json.dumps(setts, ensure_ascii=False) + ';' + txt[j_s:]
+    txt = txt[:i_s] + json.dumps(setts, ensure_ascii=False) + ';' + txt[j_s + 1:]
     head = 'const SETT_ADDED={\n'
     k_ = txt.index(head) + len(head)
     txt = txt[:k_] + ("    '%s':%s,\n" % (KEY, json.dumps(added, ensure_ascii=False))) + txt[k_:]

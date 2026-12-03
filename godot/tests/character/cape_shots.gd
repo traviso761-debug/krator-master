@@ -93,6 +93,8 @@ func _process(dt: float) -> bool:
 			full = KCharFigure.new()
 			root.add_child(full)
 			full.load_body("res://data/characters", String((fig0.get("record") as Dictionary).get("body", "mpfb_female")))
+			if OS.get_environment("SKIRT_OFF") != "":
+				full.skirt_sim = false
 			full.apply((fig0.get("record") as Dictionary).duplicate(true))
 			if (fig0.get("record") as Dictionary).get("hold") is Dictionary:
 				full.hold((fig0.get("record") as Dictionary)["hold"])       # its weapon (and the weapon's tassel) in hand

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Which legs pieces KCharSkirt takes for a kilt or skirt, and what it does to each (headless):
 ##   <godot> --headless --path godot --script res://tests/character/skirt_sweep.gd
-## SWEEP_BODY (mpfb_female), SWEEP_MAX (0: all). A line a piece taken: its grid, the plates left out, how far the tube came in.
+## SWEEP_BODY (mpfb_female), SWEEP_MAX (0: all), SWEEP_ONLY (ids, comma-separated). A line a piece taken: its grid, the plates left out, how far the tube came
+## in, the parts under it tucked inside it and how far.
 func _initialize() -> void:
 	var body := OS.get_environment("SWEEP_BODY") if OS.get_environment("SWEEP_BODY") != "" else "mpfb_female"
 	var mx := int(OS.get_environment("SWEEP_MAX")) if OS.get_environment("SWEEP_MAX") != "" else 0
@@ -19,6 +20,8 @@ func _initialize() -> void:
 		var it: Dictionary = it_v
 		if String(it.get("slot", "")) != "legs" or it.get("loose", false) or it.has("cloth"):
 			continue
+		if OS.get_environment("SWEEP_ONLY") != "" and not String(it.get("id", "")) in OS.get_environment("SWEEP_ONLY").split(","):
+			continue
 		var glb := "res://data/characters/" + String(it.get("glb", ""))
 		if not FileAccess.file_exists(glb):
 			continue
@@ -29,7 +32,7 @@ func _initialize() -> void:
 			var sv: Dictionary = skirt_gd.call("variant", b)
 			if not sv.is_empty():
 				taken += 1
-				print("%-46s %2d x %2d  plates %d  in %.1f cm  %d ms" % [String(it.get("id", "")), int(sv["nu"]), int(sv["nr"]), int(sv["dropped"]), float(sv["pulled_m"]) * 100.0, Time.get_ticks_msec() - t0])
+				print("%-46s %2d x %2d  plates %d  in %.1f cm  tucked %d parts %.1f cm  hidden %d tris  %d ms" % [String(it.get("id", "")), int(sv["nu"]), int(sv["nr"]), int(sv["dropped"]), float(sv["pulled_m"]) * 100.0, int(sv.get("tucked_parts", 0)), float(sv.get("tucked_m", 0.0)) * 100.0, int(sv.get("hidden_tris", 0)), Time.get_ticks_msec() - t0])
 		KCharFigure._lite_cache.clear()
 		if mx > 0 and seen >= mx:
 			break

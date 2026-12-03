@@ -641460,7 +641460,11 @@
    "face:ear-shape-pointed-triangle:negative",
    "face:ear-shape-pointed-triangle:positive",
    "face:measure-neck-circ-decr-incr:negative",
-   "face:measure-neck-circ-decr-incr:positive"
+   "face:measure-neck-circ-decr-incr:positive",
+   "expr:grin:positive",
+   "expr:talk_open:positive",
+   "expr:talk_round:positive",
+   "expr:talk_wide:positive"
   ],
   "morphs": [
    {
@@ -641764,6 +641768,30 @@
     "group": "Face",
     "minus": 87,
     "plus": 88
+   },
+   {
+    "id": "grin",
+    "label": "Grin",
+    "group": "Expression",
+    "plus": 89
+   },
+   {
+    "id": "talk_open",
+    "label": "Mouth open",
+    "group": "Expression",
+    "plus": 90
+   },
+   {
+    "id": "talk_round",
+    "label": "Lips rounded",
+    "group": "Expression",
+    "plus": 91
+   },
+   {
+    "id": "talk_wide",
+    "label": "Lips wide",
+    "group": "Expression",
+    "plus": 92
    }
   ],
   "ancestry": {

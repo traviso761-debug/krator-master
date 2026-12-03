@@ -10,6 +10,7 @@ extends Control
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const THUMB_DIR := "res://data/home/thumbs"
 const BG := Color(0.071, 0.063, 0.051)
 const PANEL := Color(0.112, 0.098, 0.074, 0.96)
 const BORDER := Color(0.44, 0.31, 0.21, 0.85)
@@ -636,18 +637,47 @@ func _refresh() -> void:
 		("  —  showing %d" % shown) if shown != entries.size() else ""]
 
 
+static var _thumb_cache: Dictionary = {}
+
+
+static func _load_card_thumb(id: String) -> Texture2D:
+	var p := "%s/%s.jpg" % [THUMB_DIR, id.replace(":", "_")]
+	if _thumb_cache.has(p):
+		return _thumb_cache[p] as Texture2D
+	if not FileAccess.file_exists(p):
+		return null
+	var img := Image.load_from_file(ProjectSettings.globalize_path(p))
+	if img == null or img.is_empty():
+		return null
+	var tex := ImageTexture.create_from_image(img)
+	_thumb_cache[p] = tex
+	return tex
+
+
 func _card(e: Dictionary) -> Control:
 	var ready := bool(e.get("ready", false))
 	var has_accent: bool = e.get("accent") is Color
 	var accent_col: Color = (e["accent"] as Color) if has_accent else BRASS
+	var thumb_tex := _load_card_thumb(str(e.get("id", "")))
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(376, 184)
+	p.custom_minimum_size = Vector2(376, 368 if thumb_tex != null else 184)
 	var border_c := (Color(accent_col.r, accent_col.g, accent_col.b, 0.72) if has_accent else BORDER) if ready else Color(0.35, 0.28, 0.22, 0.7)
 	p.add_theme_stylebox_override("panel", _sb(PANEL, border_c, 8, 12, 9))
 	p.tooltip_text = str(e.get("id", ""))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	p.add_child(v)
+	if thumb_tex != null:
+		var img_wrap := PanelContainer.new()
+		img_wrap.add_theme_stylebox_override("panel", _sb(Color(0.05, 0.045, 0.04, 1.0), border_c.darkened(0.2), 5, 2, 2))
+		var tr := TextureRect.new()
+		tr.texture = thumb_tex
+		tr.custom_minimum_size = Vector2(348, 148)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.set_meta("has_picture", true)
+		img_wrap.add_child(tr)
+		v.add_child(img_wrap)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	v.add_child(top)

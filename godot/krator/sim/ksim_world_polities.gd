@@ -67,6 +67,35 @@ static func build_canonical_world() -> KSimWorldPolities:
 	mantis.suzerain_id = "xanadu_sultanate"
 	w.attach_governance("mantis", "FREE_TOWN_COUNCIL")
 
+	# 4b. Xanadu Sphere Open-World Polities (Erehwon, Theodiga, Gihon, Strongbow, Opal Valley, God's Hearth, Twins)
+	var erewhon := w._add("erewhon", "Erehwon (Lake of Dreams)", "settlement", "xanadu", 22000.0)
+	erewhon.suzerain_id = "qiblai_prismarchy"
+	w.attach_governance("erewhon", "FREE_TOWN_COUNCIL")
+
+	var theodiga_city := w._add("theodiga_city", "Theodiga (Cascade Conclave)", "settlement", "theodiga", 19500.0)
+	theodiga_city.suzerain_id = "theodiga"
+	w.attach_governance("theodiga_city", "MONASTIC_COUNCIL")
+
+	var gihon := w._add("gihon", "Gihon (Lower Basin & Fifth Mint)", "settlement", "xanadu", 26000.0)
+	gihon.suzerain_id = "xanadu_sultanate"
+	w.attach_governance("gihon", "IMPERIAL_VASSAL")
+
+	var strongbow := w._add("strongbow", "Strongbow (Oidong Cataract Hold)", "settlement", "oidong", 11800.0)
+	strongbow.suzerain_id = "xanadu_sultanate"
+	w.attach_governance("strongbow", "TRIBAL_CONFEDERACY")
+
+	var lightwall := w._add("lightwall", "Lāiṭwāl (Opal Valley Sinter Guilds)", "settlement", "xanadu", 14200.0)
+	lightwall.suzerain_id = "xanadu_sultanate"
+	w.attach_governance("lightwall", "FREE_TOWN_COUNCIL")
+
+	var godshearth := w._add("godshearth_camp", "God's Hearth (Thermal Basin Outpost)", "settlement", "theodiga", 6400.0)
+	godshearth.suzerain_id = "theodiga"
+	w.attach_governance("godshearth_camp", "FREE_TOWN_COUNCIL")
+
+	var twins_pass := w._add("twins_pass", "Twins Pass (Weighbridge & Cisterns)", "settlement", "desert_nomads", 7800.0)
+	twins_pass.suzerain_id = "xanadu_sultanate"
+	w.attach_governance("twins_pass", "TRIBAL_CONFEDERACY")
+
 	# 5. Canonical Initial Treaties (Settlement <-> Tribe <-> Order <-> Country)
 	KSimFaction.establish_treaty(longsong, qiblai, "prismarchy_seat", 25.0)
 	KSimFaction.establish_treaty(history_monks, qiblai, "prismarchy_seat", 25.0)
@@ -85,8 +114,29 @@ static func build_canonical_world() -> KSimWorldPolities:
 	KSimFaction.establish_treaty(mantis, catch_bowl, "escort_pact", 12.0)
 	KSimFaction.establish_treaty(mantis, esper, "trade_charter", 16.0)
 	KSimFaction.establish_treaty(theodiga, devisers, "trade_charter", 20.0)
+	# Xanadu Sphere trade, diplomacy & frontier treaties
+	KSimFaction.establish_treaty(erewhon, qiblai, "prismarchy_seat", 22.0)
+	KSimFaction.establish_treaty(erewhon, xanadu, "tribute", 18.0)
+	KSimFaction.establish_treaty(erewhon, theodiga_city, "trade_charter", 16.0)
+	KSimFaction.establish_treaty(theodiga_city, devisers, "trade_charter", 24.0)
+	KSimFaction.establish_treaty(theodiga_city, gihon, "trade_charter", 18.0)
+	KSimFaction.establish_treaty(gihon, xanadu, "tribute", 24.0)
+	KSimFaction.establish_treaty(gihon, lightwall, "trade_charter", 16.0)
+	KSimFaction.establish_treaty(gihon, strongbow, "trade_charter", 14.0)
+	KSimFaction.establish_treaty(strongbow, oidong_clans, "pasture_rights", 20.0)
+	KSimFaction.establish_treaty(strongbow, longsong, "escort_pact", 15.0)
+	KSimFaction.establish_treaty(lightwall, qiblai, "intel_sharing", 14.0)
+	KSimFaction.establish_treaty(godshearth, devisers, "intel_sharing", 16.0)
+	KSimFaction.establish_treaty(godshearth, lightwall, "trade_charter", 12.0)
+	KSimFaction.establish_treaty(twins_pass, catch_bowl, "escort_pact", 18.0)
+	KSimFaction.establish_treaty(twins_pass, gihon, "trade_charter", 15.0)
+	KSimFaction.establish_treaty(twins_pass, esper, "trade_charter", 14.0)
 	longsong.shift_relation(lizardmen.id, -65.0)
 	lizardmen.shift_relation(longsong.id, -65.0)
+	gihon.shift_relation(lizardmen.id, -58.0)
+	lizardmen.shift_relation(gihon.id, -58.0)
+	erewhon.shift_relation(lizardmen.id, -42.0)
+	lizardmen.shift_relation(erewhon.id, -42.0)
 
 	w.initial_world_talents = w.total_world_talents()
 	return w

@@ -48,9 +48,42 @@
           "title": "Open-world provinces",
           "kind": "wide",
           "entries": [
+            "native:ehighlands",
+            "native:xanadu-sphere",
             "native:catch-bowl",
             "stream:world-oidong-highrift",
             "native:xanadu-rift"
+          ]
+        },
+        {
+          "title": "Eastern Highlands",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:guari",
+              "near": [
+                "native:kallpamarca",
+                "native:chakipunku"
+              ]
+            },
+            {
+              "id": "native:qoripata"
+            },
+            {
+              "id": "native:tiguantin-viejo"
+            },
+            {
+              "id": "native:umapampa"
+            },
+            {
+              "id": "native:airuna",
+              "near": [
+                "native:furtxa",
+                "native:samarfera",
+                "native:nurzkeita",
+                "native:uintarfera"
+              ]
+            }
           ]
         },
         {
@@ -122,6 +155,9 @@
             },
             {
               "id": "native:skywatch"
+            },
+            {
+              "id": "native:deep-ward"
             },
             {
               "id": "place:sq80bzd7ep-monastery",

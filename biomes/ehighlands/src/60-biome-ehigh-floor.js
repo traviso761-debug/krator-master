@@ -99,18 +99,16 @@ function plantGully(x,y,z,Z,lv,st){const t=rng();
  else{gentian(x,y,z,lv);st.flowers++;}}
 function plantGeo(x,y,z,Z,lv,st){if(rng()<.7){sinter(x,y,z);st.sinter++;}}
 // the cloud forest's floor (station 2): its own stream of plants, drawn only where the zone is (a page without it never calls it)
-function fern(x,y,z,lv,k){const n=lv===2?ri(5,8):ri(3,4),R=rr(.65,1.25)*(k==null?1:k)*(lv===0?1.35:1),a0=rr(0,TAU);
- for(let i=0;i<n;i++){const a=a0+i/n*TAU+rr(-.22,.22),inner=i%3===0,L=R*(inner?rr(.65,.85):rr(.9,1.15)),pitch=inner?rr(.52,.82):rr(.2,.48);
-  BIO.put('fern',[x,y-.03,z],qEuler(rr(-.08,.08),-a,pitch),[L,L*rr(.85,1.05),L*rr(1.0,1.28)],leafCol(PAL.fern,1.2,.02,.07,.05));}}
-function moss(x,y,z,lv){const n=lv===2?ri(2,4):1;
- around(x,z,n,.35,1.25,(px,pz)=>{const R=rr(.95,2.0)*(lv===0?1.45:1);BIO.put('moss',[px,Y(px,pz)+.03,pz],qEuler(rr(-.04,.04),rr(0,TAU),rr(-.04,.04)),[R,1,R],leafCol(PAL.moss,1.15,.02,.06,.05));});}
+function fern(x,y,z,lv,k){const n=lv===2?ri(2,4):1,R=rr(.5,1.1)*(k==null?1:k)*(lv===0?1.4:1),a0=rr(0,TAU);
+ for(let i=0;i<n;i++){const a=a0+i/n*TAU+rr(-.25,.25);BIO.put('fern',[x,y-.02,z],qEuler(rr(-.1,.1),-a,rr(.35,.8)),[R,R*rr(.85,1.05),R*rr(1,1.3)],leafCol(PAL.fern,1.2,.02,.07,.05));}}
+function moss(x,y,z,lv){const R=rr(.6,1.6)*(lv===0?1.5:1);BIO.put('moss',[x,y+.03,z],qEuler(rr(-.04,.04),rr(0,TAU),rr(-.04,.04)),[R,1,R],leafCol(PAL.moss,1.15,.02,.06,.05));}
 function brom(x,y,z){const R=rr(.25,.5);BIO.put('brom',[x,y+.05,z],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),[R,1,R],leafCol(PAL.brom,1.15,.02,.06,.05));}
 function plantCloud(x,y,z,Z,lv,st){const t=rng();
- if(t<.42){fern(x,y,z,lv);if(lv===2&&rng()<.5)moss(x,y,z,1);st.flowers++;}
- else if(t<.7){moss(x,y,z,lv);st.turf++;}
- else if(t<.8){brom(x,y,z);st.flowers++;}
+ if(t<.4){fern(x,y,z,lv);st.flowers++;}
+ else if(t<.68){moss(x,y,z,lv);st.turf++;}
+ else if(t<.78){brom(x,y,z);st.flowers++;}
  else if(t<.92){stone(x,y,z,lv,st,1.2);}
- else{moss(x,y,z,lv);fern(x,y,z,lv,.75);st.turf++;}}
+ else{moss(x,y,z,lv);fern(x,y,z,lv,.6);st.turf++;}}
 function plantMixed(x,y,z,Z,lv,st){const t=rng();
  if(t<.34){fern(x,y,z,lv,.9);st.flowers++;}
  else if(t<.62){moss(x,y,z,lv);st.turf++;}
@@ -196,24 +194,24 @@ EHIGH.buildFloor=function(R,q){
     nothing placed before it moves, and the dry side (no wet zone) draws none */
  reseed(600043);st.under=0;st.saplings=0;
  const SPK=k=>EHIGH.SPECIES.find(s=>s.key===k),LIB=EHIGH.LIB||{};
- function sapling(kind,x,y,z){const S=SPK(kind);if(!S)return;const h=rr(1.3,3.2)*(kind==='fir'?1.1:1),lx=rr(-.16,.16)*h,lz=rr(-.16,.16)*h,b=[x,y-.1,z],t=[x+lx,y+h,z+lz];
-  BIO.beam('rod',b,t,.035+h*.009,.012,shade(C(pick(S.bark)),-.25));st.saplings++;
-  const lib=kind==='fir'?LIB.needle:LIB[kind],item=kind==='fir'?'needle':kind,n=kind==='fir'?ri(5,6):ri(5,7);
-  for(let i=0;i<n;i++){const u=mix(kind==='fir'?.18:.34,1,n>1?i/(n-1):1),p=[b[0]+(t[0]-b[0])*u,b[1]+(t[1]-b[1])*u,b[2]+(t[2]-b[2])*u];
-   const s=kind==='fir'?(.52+(1-u)*h*.48)*rr(.88,1.15):rr(.9,1.38)*(.68+.32*h/3.2),fl=kind==='fir'?.52:kind==='beech'?.52:.66;
+ function sapling(kind,x,y,z){const S=SPK(kind);if(!S)return;const h=rr(1.2,3.2)*(kind==='fir'?1.1:1),lx=rr(-.12,.12)*h,lz=rr(-.12,.12)*h,b=[x,y-.1,z],t=[x+lx,y+h,z+lz];
+  BIO.beam('rod',b,t,.03+h*.008,.012,shade(C(pick(S.bark)),-.25));st.saplings++;
+  const lib=kind==='fir'?LIB.needle:LIB[kind],item=kind==='fir'?'needle':kind,n=kind==='fir'?ri(4,5):ri(4,6);
+  for(let i=0;i<n;i++){const u=mix(kind==='fir'?.2:.28,1,n>1?i/(n-1):1),p=[b[0]+(t[0]-b[0])*u,b[1]+(t[1]-b[1])*u,b[2]+(t[2]-b[2])*u];
+   const s=kind==='fir'?(.4+(1-u)*h*.42)*rr(.85,1.15):rr(.75,1.2)*(.65+.35*h/3.2),fl=kind==='fir'?.42:kind==='beech'?.45:.6;
    /* a centred crown sits a little out from the stem, within a fifth of its size; the fir's sprigs start on the stem's axis */
-   const o=kind==='fir'?0:s*.16,a=rr(0,TAU),c=lib?(kind==='fir'?C(pick(S.leaf)):bright(C(pick(S.leaf)),1.08)):C(pick(S.leaf));
+   const o=kind==='fir'?0:s*.18,a=rr(0,TAU),c=lib?(kind==='fir'?C(pick(S.leaf)):bright(C(pick(S.leaf)),1.08)):C(pick(S.leaf));
    if(BIO.waterH(p[0]+Math.cos(a)*o,p[2]+Math.sin(a)*o)>p[1]-.3)continue;   /* a leaning sapling over a stream: no clump in the water (its draws taken) */
-   BIO.put(item,[p[0]+Math.cos(a)*o,p[1],p[2]+Math.sin(a)*o],qEuler(rr(-.22,.22),rr(0,TAU),rr(-.22,.22)),[s,s*fl,s],c,{n:[Math.cos(a)*.3,1,Math.sin(a)*.3]});}}
- function youngFern(x,y,z,lv){const S=SPK('treefern');if(!S)return;const nF=ri(7,10),a0=rr(0,TAU),hc=LIB.bigfrond?bright(C(pick(S.leaf)),1.05):C(pick(S.leaf)),k=rr(1.0,1.75);
-  for(let i=0;i<nF;i++){const a=a0+i/nF*TAU+rr(-.2,.2),L=k*rr(.85,1.1);BIO.put('bigfrond',[x,y+.04,z],qEuler(rr(-.1,.1),-a,rr(.32,.78)),[L,L*rr(.85,1.05),L*rr(1.05,1.25)],bright(hc,rr(.9,1.1)));}}
+   BIO.put(item,[p[0]+Math.cos(a)*o,p[1],p[2]+Math.sin(a)*o],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[s,s*fl,s],c,{n:[Math.cos(a)*.3,1,Math.sin(a)*.3]});}}
+ function youngFern(x,y,z,lv){const S=SPK('treefern');if(!S)return;const nF=ri(5,7),a0=rr(0,TAU),hc=LIB.bigfrond?bright(C(pick(S.leaf)),1.05):C(pick(S.leaf)),k=rr(.9,1.7);
+  for(let i=0;i<nF;i++){const a=a0+i/nF*TAU+rr(-.2,.2),L=k*rr(.85,1.1);BIO.put('bigfrond',[x,y+.05,z],qEuler(rr(-.1,.1),-a,rr(.45,.9)),[L,L*rr(.85,1.05),L*rr(1.1,1.3)],bright(hc,rr(.9,1.1)));}}
  /* a SHRUB: a mound of the belt's own leaf clumps on the ground, each low enough to reach it (a fir's: its sprigs spread from the ground, a
     young tree crushed flat by the snow) */
- function shrub(kind,x,y,z,lv){const S=SPK(kind);if(!S)return;const lib=kind==='fir'?LIB.needle:LIB[kind],item=kind==='fir'?'needle':kind,n=ri(4,5),R=rr(.8,1.55);
-  for(let i=0;i<n;i++){const a=rr(0,TAU),d=R*Math.sqrt(rng())*.65,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,s=rr(.88,1.35)*R*(lv===2?1:1.4),hy=kind==='fir'?.06:s*rr(.18,.32);
+ function shrub(kind,x,y,z,lv){const S=SPK(kind);if(!S)return;const lib=kind==='fir'?LIB.needle:LIB[kind],item=kind==='fir'?'needle':kind,n=ri(3,4),R=rr(.7,1.5);
+  for(let i=0;i<n;i++){const a=rr(0,TAU),d=R*Math.sqrt(rng())*.7,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,s=rr(.8,1.3)*R*(lv===2?1:1.4),hy=kind==='fir'?.05:s*rr(.18,.32);
    const c=lib?(kind==='fir'?C(pick(S.leaf)):bright(C(pick(S.leaf)),1.05)):C(pick(S.leaf));
    if(BIO.waterH(px,pz)>Y(px,pz)-.2)continue;   /* each clump off the stream, not only the shrub's centre (its draws taken) */
-   BIO.put(item,[px,Y(px,pz)+hy,pz],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[s,s*(kind==='fir'?.55:.65),s],c,{n:[Math.cos(a)*.4,1,Math.sin(a)*.4]});}}
+   BIO.put(item,[px,Y(px,pz)+hy,pz],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[s,s*(kind==='fir'?.5:.6),s],c,{n:[Math.cos(a)*.4,1,Math.sin(a)*.4]});}}
  /* the leafy layer (shrubs and saplings: the card-heavy part, against the needle and beech caps) near only; the floor's far band takes the
     ferns. Under the crest's firs the layer is thinner (taiga .4): a dense fir stand's floor is dark */
  BIO.grid(3.4,0,R,(x,z,d)=>{const ld=BIO.lodD(x,z);if(ld>=L.floor[1])return 0;const Z=zones(x,z),W=(Z.cloud||0)+(Z.mixed||0)+.4*(Z.taiga||0);return W*q*(ld<L.floor[0]?.6:.22);},

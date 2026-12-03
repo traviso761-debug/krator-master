@@ -25,6 +25,8 @@ const KIT_GLBS := [
 	"res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
 	"res://data/props/voth_sw_trailside_kit.glb",
 	"res://data/props/eternia_nw_valley_trailside_kit.glb",
+	"res://data/props/fleetborn_drownlands_trailside_kit.glb",
+	"res://data/props/world/ringsea_throne_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -937,6 +939,141 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Battered Isle Chiselled-Lintel Well & Drawdown Gong",
 		"lore": "Every State medallion has been gouged flat from the basalt lintel; a wide-open-eyed Nine-Hull figurehead and 90-second tsunami gong watch the surf.",
 	},
+
+	# --- Fleet-Born, Shore-Kin & Drownlands / Deep-Ward Shoal & Trench Setpieces (8 — STRICT 0 FERROUS IRON!) ---
+	"DW_CyclopeanNephriteMooringRing": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Cyclopean Nephrite Mooring Ring",
+		"title": "Deep-Ward Sawn-Nephrite Bollard & Paktong Mooring Ring",
+		"lore": "A cyclopean green-nephrite quay monolith socketed with a heavy non-ferrous paktong hawser ring and knotted catechu clan tallies.",
+	},
+	"DW_ProuTorreWaveSplitterBeacon": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.72, 0.30), "prompt": "Check Prou-Torre Kelp-Oil Wave Beacon",
+		"title": "Prou-Torre Cutwater Wave-Splitter & Kelp-Oil Beacon",
+		"lore": "Wedge-prowed dark basalt masonry splits incoming swell beneath a frost-coral lens cage burning steady amber kelp oil.",
+	},
+	"DW_SubmergedHydrophoneBuoy": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "light": Color(0.28, 0.92, 0.88), "prompt": "Listen at 260 Hz Trench Hydrophone Buoy",
+		"title": "Shoal-Anchored Paktong 260 Hz Hydrophone Bell-Buoy",
+		"lore": "Banded drift-teak and silvery paktong acoustic float tethered to a sawn-nephrite sinker, humming when deep trench faults shift.",
+	},
+	"DW_DriftwoodHarvestBoom": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Catechu-Lashed Drift-Timber Boom",
+		"title": "Drownlands Drift-Teak & Kauri Harvest Shear-Boom",
+		"lore": "Paktong-collared kauri spars and catechu net-booms corralling seasoned sea-drifted ship timber along the shoal channel.",
+	},
+	"DW_TealcoppiceCoppiceBoundaryPost": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Tealcoppice Nickel-Bark Tally Post",
+		"title": "Drownlands Tealcoppice Rotation & Nickel-Bark Marker",
+		"lore": "Blue-green hyperaccumulating coppice standard hung with whalebone and stamped paktong discs marking seven-year smelter-ash coupe boundaries.",
+	},
+	"DW_UnshackledBrokenChainMarker": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "prompt": "Touch Sundered Paktong Hull-Link Cairn",
+		"title": "Unshackled-Fleet Sundered Link & Whalebone Oath Cairn",
+		"lore": "Sawn serpentinite and whale-rib memorial crowned by a sundered non-ferrous paktong chain link honouring arks cut free of mainland tribute.",
+	},
+	"DW_DoubleDarkTideGaugePillar": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.38, 0.88, 0.96), "prompt": "Read Double-Dark Syzygy Tide Gauge",
+		"title": "Nephrite-Inlaid Double-Dark Syzygy Tide-Gauge Pillar",
+		"lore": "Stepped paktong datum rungs and frost-coral moon discs mark extreme Double-Dark drawdown and king-tide crests along the shoal.",
+	},
+	"FB_FarportQuarantineBoomBuoy": {
+		"glb": "res://data/props/fleetborn_drownlands_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.64, 0.24), "prompt": "Inspect Signal-Patchwork Quarantine Boom",
+		"title": "Fleet-Born Signal-Patchwork Quarantine & Truce Buoy",
+		"lore": "Outrigger drift-teak float flying non-verbal dyed catechu quarantine pennants and paktong wind-chimes off treaty roadsteads.",
+	},
+	# --- Ring Sea, Port Mira, Noah's Regret, Throne Kipuka & Zeijani (14) ---
+	"Zeijani_BismuthThundereggKivaShrine": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.76, 0.42, 1.0), "prompt": "Offer Copper Lamp Oil at Lamp-Mother Shrine",
+		"title": "Zeijani Bismuth-Thunderegg Kiva Wayside Shrine",
+		"lore": "Zero-ferrous stepped cream-and-red rheomorphic tuff niche cradling a split basalt geode of hopper bismuth crystals and purple alecap lamps.",
+	},
+	"Zeijani_LavaTubePoisonSallyMouth": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "light": Color(0.58, 0.92, 0.34), "prompt": "Check Bronze Fume-Grille & Obsidian Sally Spikes",
+		"title": "Zeijani Concealed Lava-Tube Poison-Fume Sally Mouth",
+		"lore": "Verdigris-bronze vent bars and flaked obsidian warning blades guard a hidden Dhelv lava-tube sally port rigged with sulfur-arsenic smoke pots.",
+	},
+	"Zeijani_GlowFungusWedgeWayPillar": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.32, 0.95, 0.88), "prompt": "Read Wedge-Stamped Tuff Way-Pillar",
+		"title": "Zeijani Bioluminescent Glow-Fungus Wedge Way-Pillar",
+		"lore": "Carved cream-tuff milestone crowned by a cast-bronze cage of living cyan cavern fungi guiding night caravans without open flame or iron.",
+	},
+	"Kautoa_SumbaMegalithicDolmenTomb": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "prompt": "Pay Respects at Sumba Megalithic Dolmen",
+		"title": "Kautoa Sumba Megalithic Table-Dolmen & Penji Stele",
+		"lore": "Massive quarried coral-limestone cap-slab raised over four orthostats and crowned by a buffalo-horned ancestor penji stele.",
+	},
+	"Hikau_WhiteMoonMaraeAncestorPost": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "prompt": "Touch Nacre White-Moon Marae Post",
+		"title": "Hikau Carved Koa Marae Ancestor Post & Nacre Moon-Disc",
+		"lore": "Sennit-bound koa pillar bearing a polished pearl-nacre full-moon disc that catches starlight for returning outrigger navigators.",
+	},
+	"Kautoa_SolarSaltPanAndGlasswortKiln": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.22), "prompt": "Inspect Terraced Brine Pans & Soda-Ash Kiln",
+		"title": "Kautoa Terraced Solar Salt-Pan & Glasswort Ash Kiln",
+		"lore": "Coral-rimmed tide evaporation beds paired with a conical clay kiln burning coastal glasswort into flux-soda and salt bricks.",
+	},
+	"Islander_NacrePearlLagoonMarker": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "light": Color(0.42, 0.94, 0.90), "prompt": "Sight Lagoon Pearl-Bed Tripod Marker",
+		"title": "Ring-Isles Bamboo Tripod & Nacre Shell Lagoon Marker",
+		"lore": "Lashed giant-bamboo tripod hung with gleaming pearl-oyster valves and a reef-glow shell lantern marking hereditary diving shoals.",
+	},
+	"PortMira_FiftyKmTruceBoundaryBuoy": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.74, 0.30), "prompt": "Read 50-km Truce Sea-Boundary Buoy",
+		"title": "Port Mira Cupronickel 50-km Truce Bell-Buoy",
+		"lore": "Blue-banded Ancient cupronickel float and harbour-brass bell cage; firing a broadside inside this datum forfeits hull and cargo at Port Mira.",
+	},
+	"Hookfleet_CutSubmarineConningWatchpost": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "prompt": "Climb Salvaged Submarine Conning Watchpost",
+		"title": "Hookfleet Cut-Submarine Fairwater Sail & Periscope Watchpost",
+		"lore": "A pre-Cataclysm pressure-hull sail bolted to coral masonry, fitted with brass harbour-glass portholes and a trainable optical periscope.",
+	},
+	"Hykkousoi_GrownNacreTideShrine": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.48, 0.92, 0.96), "prompt": "Dip Hand in Grown-Nacre Tide Basin",
+		"title": "Hykkousoi Ys-Lineage Grown Shell-Nacre Tide Shrine",
+		"lore": "Living fluted shell-nacre ribs cultivated from old Ys seed-stock arch over a glowing tidal font tended by gill-lined Hookfleet pilots.",
+	},
+	"Throne_DeadAirCanaryWarningCairn": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.68, 0.20), "prompt": "Check High & Knee-Height Dead-Air Lantern Cages",
+		"title": "Throne Kipuka Dead-Air CO2 Sump Warning Cairn",
+		"lore": "Paired high and knee-low bamboo flame-and-canary cages hung over sulfur-stained basalt; if the lower lamp gutters, invisible volcanic CO2 fills the hollow.",
+	},
+	"NoahsRegret_HookedSunPrizeCacheCove": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Hooked-Sun Prize Cache & Grog Casks",
+		"title": "Noah's Regret Hooked-Sun Corsair Prize Cache",
+		"lore": "Iron-strapped prize chest and coopered grog puncheon staked beneath a Gold-on-Black Hooked-Sun jack on a sheltered careenage shelf.",
+	},
+	"BoilingBay_ScreamerDeadDropAltar": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.95, 0.82, 0.24), "prompt": "Inspect Contraband Lockbox & Sulfur Cresset",
+		"title": "Boiling Bay Screamer-Skull Contraband Dead-Drop Altar",
+		"lore": "Sulfur-rimmed basalt block flanked by bleached skull standards where smugglers swap ciphered prize-manifests outside Port Mira's truce.",
+	},
+	"Corsair_FalseLanternWreckerCrag": {
+		"glb": "res://data/props/world/ringsea_throne_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.62, 0.18), "prompt": "Examine Cantilevered Decoy Storm-Lantern",
+		"title": "Corsair Broken-Bowsprit False-Lantern Wrecker Crag",
+		"lore": "A tarred bowsprit sparlashed to coastal basalt dangles a hooded sulfur decoy lamp to mimic safe anchorage lights on foul nights.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1351,6 +1488,50 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "toll-gate" or role == "pipe":
 			return "Eternia_PneumaticBridgePipeSupportAndValve"
 		return "Eternia_ClosedEyeCanalLockMilestone"
+	if culture.contains("fleet") or culture.contains("cflit") or culture.contains("shore") or reg.contains("deep-ward") or reg.contains("deep_ward") or reg.contains("drownland") or reg.contains("fleetborn") or reg.contains("arcoforte") or reg.contains("copper-tarn"):
+		if role == "quarantine" or fid.contains("quarantine"):
+			return "FB_FarportQuarantineBoomBuoy"
+		if role == "beacon" or kind == "beacon":
+			return "DW_ProuTorreWaveSplitterBeacon"
+		if role == "hydrophone" or fid.contains("hydrophone"):
+			return "DW_SubmergedHydrophoneBuoy"
+		if role == "boom" or fid.contains("driftwood"):
+			return "DW_DriftwoodHarvestBoom"
+		if role == "coppice" or fid.contains("tealcoppice"):
+			return "DW_TealcoppiceCoppiceBoundaryPost"
+		if kind == "shrine" or role == "shrine" or fid.contains("unshackled"):
+			return "DW_UnshackledBrokenChainMarker"
+		if role == "tide" or kind == "cairn":
+			return "DW_DoubleDarkTideGaugePillar"
+		return "DW_CyclopeanNephriteMooringRing"
+	if culture.contains("zeijan") or reg.contains("zeijan") or reg.contains("dhelv") or reg.contains("rheolith"):
+		if role == "sally" or fid.contains("sally") or fid.contains("poison"):
+			return "Zeijani_LavaTubePoisonSallyMouth"
+		if kind == "shrine" or role == "shrine":
+			return "Zeijani_BismuthThundereggKivaShrine"
+		return "Zeijani_GlowFungusWedgeWayPillar"
+	if culture.contains("island") or culture.contains("kautoa") or culture.contains("sikau") or culture.contains("hikau") or reg.contains("island") or reg.contains("kautoa") or reg.contains("hikau") or reg.contains("ringisles"):
+		if role == "salt" or fid.contains("salt") or fid.contains("kiln"):
+			return "Kautoa_SolarSaltPanAndGlasswortKiln"
+		if role == "lagoon" or role == "buoy" or fid.contains("pearl"):
+			return "Islander_NacrePearlLagoonMarker"
+		if kind == "tomb" or role == "tomb" or fid.contains("dolmen"):
+			return "Kautoa_SumbaMegalithicDolmenTomb"
+		return "Hikau_WhiteMoonMaraeAncestorPost"
+	if culture.contains("hookfleet") or culture.contains("hykkousoi") or reg.contains("hookfleet") or reg.contains("port-mira") or reg.contains("port_mira"):
+		if kind == "shrine" or role == "shrine" or culture.contains("hykkousoi"):
+			return "Hykkousoi_GrownNacreTideShrine"
+		if role == "watch" or kind == "tower" or fid.contains("conning"):
+			return "Hookfleet_CutSubmarineConningWatchpost"
+		return "PortMira_FiftyKmTruceBoundaryBuoy"
+	if culture.contains("throne") or reg.contains("throne") or reg.contains("kipuka"):
+		return "Throne_DeadAirCanaryWarningCairn"
+	if culture.contains("pirate") or culture.contains("corsair") or culture.contains("noah") or reg.contains("noahs-regret") or reg.contains("noahs_regret") or reg.contains("pirate") or reg.contains("boiling"):
+		if role == "beacon" or kind == "beacon" or fid.contains("wrecker"):
+			return "Corsair_FalseLanternWreckerCrag"
+		if kind == "shrine" or role == "altar" or fid.contains("screamer"):
+			return "BoilingBay_ScreamerDeadDropAltar"
+		return "NoahsRegret_HookedSunPrizeCacheCove"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1532,6 +1713,48 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 				"Eternia_ClosedEyeCanalLockMilestone",
 				"Eternia_PneumaticBridgePipeSupportAndValve",
 				"Eternia_HouseholdDoorMaskRoadShrine",
+			]
+		elif rlow.contains("deep-ward") or rlow.contains("deep_ward") or rlow.contains("drownland") or rlow.contains("fleet") or rlow.contains("shore") or rlow.contains("arcoforte") or rlow.contains("copper-tarn"):
+			pool = [
+				"DW_CyclopeanNephriteMooringRing",
+				"DW_ProuTorreWaveSplitterBeacon",
+				"DW_SubmergedHydrophoneBuoy",
+				"DW_DriftwoodHarvestBoom",
+				"DW_TealcoppiceCoppiceBoundaryPost",
+				"DW_UnshackledBrokenChainMarker",
+				"DW_DoubleDarkTideGaugePillar",
+				"FB_FarportQuarantineBoomBuoy",
+			]
+		elif rlow.contains("zeijan") or rlow.contains("dhelv") or rlow.contains("rheolith"):
+			pool = [
+				"Zeijani_BismuthThundereggKivaShrine",
+				"Zeijani_LavaTubePoisonSallyMouth",
+				"Zeijani_GlowFungusWedgeWayPillar",
+			]
+		elif rlow.contains("island") or rlow.contains("kautoa") or rlow.contains("sikau") or rlow.contains("hikau") or rlow.contains("ringisles"):
+			pool = [
+				"Kautoa_SumbaMegalithicDolmenTomb",
+				"Hikau_WhiteMoonMaraeAncestorPost",
+				"Kautoa_SolarSaltPanAndGlasswortKiln",
+				"Islander_NacrePearlLagoonMarker",
+			]
+		elif rlow.contains("hookfleet") or rlow.contains("port-mira") or rlow.contains("port_mira") or rlow.contains("hykkousoi"):
+			pool = [
+				"PortMira_FiftyKmTruceBoundaryBuoy",
+				"Hookfleet_CutSubmarineConningWatchpost",
+				"Hykkousoi_GrownNacreTideShrine",
+			]
+		elif rlow.contains("throne") or rlow.contains("kipuka"):
+			pool = [
+				"Throne_DeadAirCanaryWarningCairn",
+				"Andaru_GasGiantFumeShrine",
+				"Zeijani_GlowFungusWedgeWayPillar",
+			]
+		elif rlow.contains("noahs-regret") or rlow.contains("noahs_regret") or rlow.contains("pirate") or rlow.contains("corsair") or rlow.contains("boiling"):
+			pool = [
+				"NoahsRegret_HookedSunPrizeCacheCove",
+				"BoilingBay_ScreamerDeadDropAltar",
+				"Corsair_FalseLanternWreckerCrag",
 			]
 		else:
 			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]

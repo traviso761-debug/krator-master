@@ -40,6 +40,22 @@ var AI_TOWN = (function () {
     { id: 'ai.stele.ne', kind: 'stele', name: 'samarfera', x: 70, z: -38, yaw: -Math.PI * 0.35, hx: 2.5, hz: 2.5 },
     { id: 'ai.stele.east', kind: 'stele', name: 'uintarfera', x: 70, z: 36, yaw: -Math.PI * 0.5, hx: 2.5, hz: 2.5 },
     { id: 'ai.stele.west', kind: 'stele', name: 'airuna', x: -70, z: -26, yaw: Math.PI * 0.5, hx: 2.5, hz: 2.5 },
+    // THE TOWN CENTRE, the fairground's north half on the sanctuary's axis (all inside PLAZA, so the lots never see it): the
+    // flagged square with its kerb, sun-disc roundel and the processional way up to the ox-hide altar; the sacred well at its
+    // heart; two painted standing stones at the way's mouth; the long painted market halls west and east; on the south the
+    // smithy (its open front to the square, the Burdinola bellows forge inside) and the iron weigh-house; the fair's stalls in
+    // two rows. The south half stays open ground for the autumn fair's pens and tents.
+    { id: 'ai.core.square', kind: 'plaza_core', name: 'airuna', x: 0, z: -14, yaw: 0, sx: 26, sz: 19, way_to: -58, way_w: 8, roundel: [0, -2], hx: 26, hz: 19 },
+    { id: 'ai.core.well', kind: 'well', name: 'meri', x: 0, z: -16, yaw: 0, hx: 5, hz: 5 },
+    { id: 'ai.core.stones', kind: 'menhirs', name: 'estunerrina', x: 0, z: -34.5, yaw: 0, gap: 11, hx: 7, hz: 1.5 },
+    { id: 'ai.core.hall.west', kind: 'market_hall', name: 'uintipasa', paint: 'teal', x: -31, z: -14, yaw: Math.PI / 2, len: 30, d: 7.5, hx: 17, hz: 5 },
+    { id: 'ai.core.hall.east', kind: 'market_hall', name: 'kutraka', paint: 'ochre', x: 31, z: -14, yaw: -Math.PI / 2, len: 30, d: 7.5, hx: 17, hz: 5 },
+    { id: 'ai.core.smithy', kind: 'smithy', name: 'erretklifa', paint: 'red', x: -14, z: 10.6, yaw: Math.PI, station: 'htalei_burdinola_forge_station', hx: 8, hz: 6 },
+    { id: 'ai.core.weighhouse', kind: 'market_hall', name: 'airunila', paint: 'cream', v: 'weigh', x: 14, z: 10.6, yaw: Math.PI, len: 14, d: 8, hx: 8, hz: 5.5 },
+    ...[-28, -21, -7, 0].flatMap((z, i) => [
+      { id: 'ai.core.stall.w' + i, kind: 'stall', x: -17, z, yaw: Math.PI / 2, goods: i, hx: 2, hz: 1.6 },
+      { id: 'ai.core.stall.e' + i, kind: 'stall', x: 17, z, yaw: -Math.PI / 2, goods: i + 4, hx: 2, hz: 1.6 },
+    ]),
   ];
 
   const ROADS = [

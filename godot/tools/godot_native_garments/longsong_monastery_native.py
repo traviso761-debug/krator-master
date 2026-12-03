@@ -2416,7 +2416,7 @@ def main() -> None:
         ("cham_a", "f"), ("cham_b", "f"), ("specialists", "f"), ("baseline", "f"), ("xanadu_and_geo", "f"),
     ]
     print(f">>> [3/4] Compiling 240 M+F Longsong 1K PBR Garments across {len(shards)} ProcessPoolExecutor workers...")
-    with ProcessPoolExecutor(max_workers=10) as ex:
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("KRATOR_GARMENT_WORKERS", "10"))) as ex:
         futs = [ex.submit(_run_longsong_shard, sk, sx) for sk, sx in shards]
         res = [f.result() for f in futs]
 

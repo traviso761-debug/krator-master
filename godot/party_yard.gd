@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave|carry|pair|captive> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -12,6 +12,8 @@ extends Node3D
 ## right click a raider to send the selected at him, the ground to have them hold a place, Space to stop the clock,
 ## Z to tell the selected what part to go for. From her own eyes (F) the fight is by hand: look at a part of a raider
 ## and strike it, left a light blow, right a heavy one; Q parries and C dodges a blow as it comes.
+## The eating corner in the north east (krator/kseats.gd, krator/party/kparty_seats.gd): left click a place on a bench
+## or the diwan to send the selected to sit; at the table with food in her pack she eats it; any new order gets her up.
 ## The fallen are dead or out cold (krator/party/kcaptives.gd). Right click a body to carry it (one over the shoulder,
 ## two between them; G or a right click puts it down); with one out cold in hand, left click the prisoner pole, the
 ## cage or the cell (west and north walls) to tie or lock him in. Left click where a captive is held to deal with him:
@@ -28,6 +30,8 @@ const KPartyLaw := preload("res://krator/party/kparty_law.gd")
 const KCrime := preload("res://krator/crime.gd")
 const KCaptives := preload("res://krator/party/kcaptives.gd")
 const CaptivePanel := preload("res://krator/party/captive_panel.gd")
+const KSeats := preload("res://krator/kseats.gd")
+const KPartySeats := preload("res://krator/party/kparty_seats.gd")
 const TRADE := "res://data/props/trade/"
 const SISTERS := ["pc_kira", "pc_kiri"]
 const YARD := 22.0                         # half the yard, metres
@@ -49,6 +53,8 @@ var spawn_ui: CanvasLayer                  # bring someone into the yard: who, w
 var spawned: Array = []
 var captives: Node                         # the fallen dead or out cold, carried, and held (kcaptives.gd)
 var captive_ui: PanelContainer
+var seats: RefCounted                      # the yard's seats (krator/kseats.gd): an eating corner in the north east
+var party_seats: Node                      # ... sat on by the party (kparty_seats.gd): to rest, to eat at the table
 var waves: Array = []                      # [{members: [Node3D], band: bool, stance}]: each wave brought in at once (spawn, count > 1)
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
 var _boxing := false                       # the drag has gone far enough to be a selection box
@@ -140,6 +146,7 @@ func _ready() -> void:
 	captive_ui.set("party", party)
 	hud.add_child(captive_ui)
 	captives.connect("captive_opened", Callable(captive_ui, "open"))
+	_furnish()
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -202,6 +209,52 @@ func _build_yard() -> void:
 		w.position = spec[0]
 		w.material_override = wall_mat
 		add_child(w)
+
+
+## the eating corner (north east): a tavern table between two log benches, a diwan against the east wall and a brazier
+## by it, catalog pieces (Esper's pack); every place on them a seat the party can be sent to (right click: sit, eat)
+const CORNER := [["yuni_common_tavern_table", Vector3(15.0, 0.0, -12.0), 0.0], ["hl_rus_log_bench", Vector3(15.0, 0.0, -13.35), 0.0],
+	["hl_rus_log_bench", Vector3(15.0, 0.0, -10.65), 0.0], ["dasri_mafraj_diwan", Vector3(20.9, 0.0, -13.0), -PI * 0.5],
+	["dasri_qishr_brazier_hearth", Vector3(18.2, 0.0, -10.0), 0.0]]
+
+
+func _furnish() -> void:
+	seats = KSeats.new()
+	var col := "catalog-props"
+	var loader := KratorVehiclesLoader.new("res://data/esper/props")
+	for p: Array in CORNER:
+		loader.only_protos["%s:%s#0" % [col, str(p[0])]] = true
+	var have := FileAccess.file_exists("res://data/esper/props/catalog-props.glb") and loader.ensure_collection(col)
+	var body := StaticBody3D.new()
+	body.name = "Corner"
+	add_child(body)
+	for p: Array in CORNER:
+		var P: Dictionary = loader.get_proto(col, str(p[0]), 0) if have else {}
+		if P.is_empty():
+			continue
+		var m: Dictionary = P["meta"]
+		var dims := Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0)))
+		var arrs: Array = []
+		for s_v: Variant in (P["surfaces"] as Array):
+			arrs.append((s_v as Dictionary)["arrays"])
+			var mi := MeshInstance3D.new()
+			mi.mesh = (s_v as Dictionary)["array_mesh"]
+			mi.position = p[1]
+			mi.rotation.y = float(p[2])
+			body.add_child(mi)
+		seats.call("add_piece", str(p[0]), p[1], float(p[2]), dims, "corner", KSeats.seat_height(arrs))
+	seats.call("link")
+	party_seats = KPartySeats.new()
+	add_child(party_seats)
+	party_seats.call("setup", party, seats)
+	party_seats.connect("said", func(text: String): hud.call("say", text))
+	ids["table_seat"] = ""
+	for s_v2: Variant in (seats.get("seats") as Array):
+		var s2: Dictionary = s_v2
+		if str(s2["table"]) != "" and str(ids["table_seat"]) == "":
+			ids["table_seat"] = str((party_seats.get("thing_by_seat") as Dictionary)[str(s2["id"])])
+		if bool(s2["backed"]) and not ids.has("diwan_seat"):
+			ids["diwan_seat"] = str((party_seats.get("thing_by_seat") as Dictionary)[str(s2["id"])])
 
 
 ## a trade prop's model (data/props/trade), a fresh copy
@@ -772,6 +825,8 @@ func _process(dt: float) -> void:
 		combat.call("step", dt)
 		law.call("step", dt)
 		captives.call("step", dt)
+		if party_seats != null:
+			party_seats.call("step", dt, vel)
 		_step_waves()
 	_cross.visible = bool(party.get("first_person"))
 	_place_cam(1.0 - exp(-dt * 6.0))
@@ -953,6 +1008,32 @@ func _run_demo(dt: float) -> void:
 				cam_yaw = float(kira.get("yaw")) - PI * 0.5 + 0.5
 				cam_pitch = -0.22
 				_shot_at = _t + 0.6
+		"seats":
+			# Kira, bread in her pack, sent to eat at the table; Kiri to rest on the diwan by the brazier
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				spawn_ui.visible = false
+				(kira.get("inv") as RefCounted).call("add", "bread", 2)
+				kira.call("place", Vector3(12.0, 0.0, -8.0), PI)
+				kiri.call("place", Vector3(16.5, 0.0, -7.5), PI)
+				var r1: Dictionary = party.call("order_interact", str(ids.get("table_seat", "")), [kira], false)
+				var r2: Dictionary = party.call("order_interact", str(ids.get("diwan_seat", "")), [kiri], false)
+				if not bool(r1.get("ok", false)) or not bool(r2.get("ok", false)):
+					print("party_yard: seats refused: %s / %s" % [str(r1.get("why", "")), str(r2.get("why", ""))])
+				focus = Vector3(17.0, 0.6, -12.0)
+				cam_dist = 8.0
+				cam_yaw = -1.05
+				cam_pitch = -0.34
+				party.call("select", kiri)
+			if _step == 1 and bool(party_seats.call("seated", kira)) and bool(party_seats.call("seated", kiri)):
+				_step = 2
+				_t = 0.0
+			if _step == 2 and _t > 3.5:
+				_step = 3
+				_shot_at = _t + 0.2
+			if _step == 1 and _t > 40.0:
+				print("party_yard: the sisters never sat down")
+				get_tree().quit(1)
 		"loot":
 			# a raider falls; one of his own looks on while Kira searches the body and takes his axe
 			if _step == 0 and _t > 0.5:

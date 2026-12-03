@@ -189,6 +189,13 @@ def cut(region, dry=False):
         print('  %-56s px %7.1f..%7.1f x %7.1f..%7.1f' % (p['name'][:56], min(xs), max(xs), min(ys), max(ys)))
     if dry:
         print(' '.join(cmd)); return
+    rj = os.path.join(data, 'region.json')
+    prev_relief = {}
+    if os.path.isfile(rj):
+        try:
+            prev_relief = json.load(open(rj, encoding='utf-8')).get('relief') or {}
+        except Exception:
+            prev_relief = {}
     os.makedirs(src, exist_ok=True)
     with open(os.path.join(src, 'regions.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(regs + [named], f, ensure_ascii=False, indent=0)
@@ -197,8 +204,12 @@ def cut(region, dry=False):
     r = subprocess.call(cmd)
     if r:
         sys.exit('cut_site: extract_region.py failed (%d)' % r)
-    rj = os.path.join(data, 'region.json')
     M = json.load(open(rj, encoding='utf-8'))
+    if prev_relief:
+        rel = M.setdefault('relief', {})
+        if isinstance(rel, dict):
+            for rk, rv in prev_relief.items():
+                rel.setdefault(rk, rv)
     cx, cy = M['frame']['origin_px']
     M['sites'] = []
     for sid in G['sites']:

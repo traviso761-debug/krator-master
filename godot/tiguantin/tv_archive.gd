@@ -8,6 +8,7 @@ extends Node3D
 const KCavern := preload("res://krator/kcavern.gd")
 const KBuild := preload("res://krator/kbuild.gd")
 const KMegalith := preload("res://krator/kmegalith.gd")
+const KTexWire := preload("res://krator/ktex_wire.gd")
 
 const BASALT_TEX_RES := "res://data/biome-testbed/ehighlands/tiguantin/tex/stone.basalt.albedo.webp"
 
@@ -81,10 +82,12 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 	_build_cistern_water(B, cisterns)
 
 	# 6b. Partially excavated Ancient Megalith Stone Circle inside the buried First Monastery vault
+	# Aligned to LEY-1 sightline az 176.1 deg -> Qoripata (openworld/LEY-LINES-SCOPE.md §1)
 	var circle_cnt := 7
 	KMegalith.draw_into({
 		"id": "tv.megalith.monastery_circle",
 		"formation": "circle",
+		"sil": "wafer_caged",
 		"count": circle_cnt,
 		"radius": 8.5,
 		"design_seed": 70717,
@@ -94,7 +97,7 @@ func build(cavern_json_path: String, tig: Dictionary, mats_in: Dictionary, _repo
 		"scale": 0.45,
 		"x": vx - 22.0,
 		"z": vz,
-		"yaw": 0.25,
+		"yaw": deg_to_rad(176.1),
 	}, mats, self, func(_x: float, _z: float) -> float: return vault_floor_y, B, Vector3.ZERO)
 	stats["megaliths"] = circle_cnt
 
@@ -174,6 +177,9 @@ func _prepare_materials(mats_in: Dictionary, repo_root: String) -> Dictionary:
 	flame.emission = Color(1.0, 0.56, 0.16)
 	flame.emission_energy_multiplier = 2.6
 	out["flame"] = flame
+	# texture wiring (tests/texture_wiring_audit.gd): parchment rolls on the tents kit's patched `hide`, winch ropes on `rope`
+	KTexWire.put(out, "vellum", repo_root, "kits/tents/tex", "hide", Vector3(0.72, 0.62, 0.42), true, {"tile": Vector2(0.9, 0.9), "normal": 0.6})
+	KTexWire.put(out, "rope", repo_root, "kits/tents/tex", "rope", Vector3(0.62, 0.50, 0.30), true, {"tile": Vector2(0.5, 0.5), "normal": 0.9})
 	return out
 
 
