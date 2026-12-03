@@ -790,6 +790,7 @@ func _sun_alt() -> float:
 
 
 func _process(dt: float) -> void:
+	var u_top := Time.get_ticks_usec()
 	_apply_cam_rotation()
 	if town != null and town.get("city_root") != null:
 		var cr: Node3D = town.get("city_root")
@@ -817,12 +818,23 @@ func _process(dt: float) -> void:
 			sky.hour -= 24.0
 			sky.day += 1.0
 		sky._update()
+	var u3 := Time.get_ticks_usec()
 	if sim != null:
 		sim.tick_frame(dt, float(sky.day), float(sky.hour), cam.global_position)
+	var u4 := Time.get_ticks_usec()
 	if heroes != null:
 		heroes.call("frame", dt)
+	var u5 := Time.get_ticks_usec()
 	if host != null:
 		host.tick(dt)
+	var u6 := Time.get_ticks_usec()
+	# the frame's script costs by part, for the perf gates (tests/*_perf.gd print them): a running mean, and this
+	# frame's in last_us (the gates take its percentiles: a part that spikes now and then hides in a mean)
+	var last: Dictionary = metrics.get_or_add("last_us", {})
+	for part: Array in [["us_sim", u4 - u3], ["us_heroes", u5 - u4], ["us_host", u6 - u5], ["us_clock", u3 - u_top],
+			["us_all", u6 - u_top]]:
+		metrics[part[0]] = lerpf(float(metrics.get(part[0], 0.0)), float(part[1]), 0.05)
+		last[part[0]] = part[1]
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
 		_batch_wait -= 1
 		if _batch_wait == 8 and host != null:

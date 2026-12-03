@@ -330,6 +330,7 @@ func _check_people() -> void:
 ## 3. a hoist: pushed across a hoist's shaft for 3 s, it must stay on its own side of the parapet
 var _phase := ""
 var _pts: Array = []
+var _quay: Dictionary = {}     # the quay lot the walk ends on (an et_quay landmark on the cove front)
 var _pi := 0
 var _frames := 0
 var _push := {}
@@ -384,8 +385,24 @@ func _start_route() -> void:
 			break
 	if gx != e.x:
 		_pts.append(Vector2(gx, e.y))
-	_pts.append(Vector2(gx, -118.0))
-	_pts.append(Vector2(gx - 25.0, -116.0))
+	# then to the nearest quay: along its rock-cut yard's apron to its middle, at the quay's own level (the quay is a built
+	# landmark with its own collision: the walk ends at its back, on the yard floor beside it)
+	var best := INF
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L.get("key", "")) == "et_quay" and absf(float(L["x"]) - gx) < best:
+			best = absf(float(L["x"]) - gx)
+			_quay = L
+	if _quay.is_empty():
+		ok("the cove has a quay to walk onto (an et_quay lot in the laid town)", false)
+		_phase = "house"
+		_start_house()
+		return
+	var qx: float = float(_quay["x"])
+	var qz: float = float(_quay["z"])
+	var back: float = qz - float(_quay["d"]) * 0.5 - 2.0
+	_pts.append(Vector2(gx, back))
+	_pts.append(Vector2(qx, back))
 	_pi = 1
 	_frames = 0
 	_phase = "route"
@@ -411,8 +428,12 @@ func _step() -> void:
 				_pi += 1
 				if _pi >= _pts.size():
 					var g: float = float(scene.call("height_at", p.x, p.y))
-					ok("the walker goes from the rim street down the cliff stair onto the quay (%d frames; ends at %s, %.1f m, %.1f over the ground)" % [_frames, str(p), w.global_position.y, w.global_position.y - g],
-						w.global_position.y < 14.0 and w.global_position.y - g < 1.5)
+					# at the quay: within its span, at most 3 m behind its back, and on its level (its floor y, within a metre)
+					var behind: float = (float(_quay["z"]) - float(_quay["d"]) * 0.5) - p.y
+					var at_quay: bool = absf(p.x - float(_quay["x"])) < float(_quay["w"]) * 0.5 and behind > -0.5 and behind < 3.0 \
+						and absf(w.global_position.y - float(_quay["y"])) < 1.0
+					ok("the walker goes from the rim street down the cliff stair to the quay %s (%d frames; ends at %s, %.1f m, the quay's floor %.1f, %.1f over the ground)" % [str(_quay["id"]), _frames, str(p), w.global_position.y, float(_quay["y"]), w.global_position.y - g],
+						at_quay and w.global_position.y - g < 1.5)
 					_phase = "house"
 					_start_house()
 					return

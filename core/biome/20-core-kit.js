@@ -892,7 +892,7 @@ BIO.guardNegatives=function(o){o=o||{};const mx=o.maxShare==null?.01:+o.maxShare
  const fake={userData:{card:{base:'top',once:true}}};
  R.push({name:'a library fern on a frond with no base',failed:!!cardWhy(fake,{lib:'card.fern',plants:1,anchor:'bottom'}),detail:'the card guard on a made-up slot'});
  R.push({name:'a one-plant card cut into a sheet\'s cells',failed:!!cardWhy({userData:{card:{kind:'clump'},cells:true}},{lib:'card.broadleaf',plants:1,anchor:'center'}),detail:'the card guard on a made-up slot'});
- {const T=BIO.host.THREE;if(T&&o.ground){const g=new T.PlaneGeometry(4,4);g.rotateX(Math.PI/2);const fk=new T.Mesh(g,new T.MeshLambertMaterial());fk.position.set(0,o.ground(0,0)+2,0);
+ {const T=BIO.host.THREE;if(T&&o.ground){const g=new T.PlaneGeometry(4,4);g.rotateX(Math.PI/2);const fk=new T.Mesh(g,new T.MeshLambertMaterial());fk.position.set(0,BIO.drawnGround(o.ground)(0,0)+2,0);   /* 2 m over the ground the probe measures against (drawn, B5) */
   R.push({name:'a made-up disc 2 m up, wound toward the ground',failed:BIO.insideOut({ground:o.ground,meshes:[fk]}).length===1,detail:'the inside-out probe'});}}
  {const T=BIO.host.THREE;if(T){const sm=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshLambertMaterial({color:0x161618}));sm.material.userData.bio={kind:'item',key:'sail'};
   R.push({name:'a made-up sail tinted 0x161618, unmapped',failed:BIO.sootItems({meshes:[sm]}).length===1,detail:'the soot guard'});}}

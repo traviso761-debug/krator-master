@@ -10,6 +10,7 @@ extends SceneTree
 ##   the rim at night: draw calls < 2,500, p95 < 16.7 ms
 ## Prints PASS or FAIL per gate and writes the numbers to user://battered_port_perf.json; any FAIL exits 1.
 ## BP_PERF_PRIMS=1: the stair head's view with each root hidden in turn (primitives are deterministic; 30 frames each).
+## BP_PERF_PROC=1: the stair head's view with each script's _process switched off in turn (the scripts' share of the frame).
 
 const WARM := 120
 const MEASURE := 300
@@ -24,11 +25,17 @@ var view_frame := 0
 var times: Array = []
 var draws: Array = []
 var prims: Array = []
+var proc_ms: Array = []      # the frame's split: scripts' _process, physics, the renderer's CPU and the GPU (ms)
+var phys_ms: Array = []
+var rcpu_ms: Array = []
+var gpu_ms: Array = []
+var part_ms: Dictionary = {}  # the scene script's parts this frame (esper.gd metrics.last_us): part -> ms per frame
 var last_us := 0
 var fails := 0
 var results: Array = []
 var _t0 := 0
 var _sim_ref: Node = null
+var _proc_groups: Dictionary = {}   # BP_PERF_PROC: script path -> the processing nodes that run it
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -73,6 +80,14 @@ func _make_views() -> void:
 	]
 	for i in range(3):
 		(VIEWS[i] as Dictionary).merge(eye_gates)
+	if OS.get_environment("BP_PERF_PROC") == "1":
+		_proc_groups = {}
+		_gather_proc(scene)
+		_gather_proc(root.get_child(0) if root.get_child(0) != scene else scene)
+		VIEWS = [{"name": "PROC all on", "hour": 12.0, "walk": Vector2(sh.x, sh.z), "yaw_deg": sh.w, "proc_short": true}]
+		for k: String in _proc_groups:
+			VIEWS.append({"name": "PROC without %s (%d nodes)" % [k, (_proc_groups[k] as Array).size()], "hour": 12.0,
+				"walk": Vector2(sh.x, sh.z), "yaw_deg": sh.w, "proc_short": true, "proc_off": k})
 	if OS.get_environment("BP_PERF_PRIMS") == "1":
 		VIEWS = []
 		for part: String in PRIM_PARTS:
@@ -105,6 +120,25 @@ func _static_cap() -> void:
 	results.append({"gate": "mesh_instances", "value": mi, "rigs": rigs, "flora_nodes": _count(scene.get_node("EsperWorld/FloraRoot"), "GeometryInstance3D")})
 
 
+func _gather_proc(n: Node) -> void:
+	if n.is_processing() or n.is_physics_processing():
+		var scr: Script = n.get_script()
+		var k: String = scr.resource_path if scr != null and scr.resource_path != "" else n.get_class()
+		if not _proc_groups.has(k):
+			_proc_groups[k] = []
+		(_proc_groups[k] as Array).append(n)
+	for ch in n.get_children():
+		_gather_proc(ch)
+
+
+func _set_proc(k: String, on: bool) -> void:
+	for n_v: Variant in (_proc_groups.get(k, []) as Array):
+		var n: Node = n_v
+		if is_instance_valid(n):
+			n.set_process(on)
+			n.set_physics_process(on)
+
+
 func _count(n: Node, cls: String) -> int:
 	var c := 1 if n.is_class(cls) else 0
 	for ch in n.get_children():
@@ -118,10 +152,22 @@ func _next_view() -> void:
 	times = []
 	draws = []
 	prims = []
+	proc_ms = []
+	phys_ms = []
+	rcpu_ms = []
+	gpu_ms = []
+	part_ms = {}
+	# (cleared so a view whose scene script is switched off, BP_PERF_PROC, counts no stale part timings)
+	(scene.get("metrics") as Dictionary).erase("last_us")
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	if view_i >= VIEWS.size():
 		_finish()
 		return
+	if view_i > 0 and (VIEWS[view_i - 1] as Dictionary).has("proc_off"):
+		_set_proc(str(VIEWS[view_i - 1]["proc_off"]), true)
 	var v: Dictionary = VIEWS[view_i]
+	if v.has("proc_off"):
+		_set_proc(str(v["proc_off"]), false)
 	for part: String in PRIM_PARTS:
 		if part != "" and part != "SHADOWS" and scene.get_node_or_null(part) != null:
 			(scene.get_node(part) as Node3D).visible = str(v.get("hide", "")) != part
@@ -155,12 +201,21 @@ func _process(_dt: float) -> bool:
 	var warm: int = WARM * 2 if view_i == 0 else WARM
 	if bool(VIEWS[view_i].get("short", false)):
 		warm = 60 if view_i == 0 else 10
+	if bool(VIEWS[view_i].get("proc_short", false)):
+		warm = 240 if view_i == 0 else 30
 	if view_frame > warm:
 		times.append(float(now - last_us) / 1000.0)
 		draws.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		prims.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		proc_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		phys_ms.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		rcpu_ms.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
+		gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+		var last: Dictionary = (scene.get("metrics") as Dictionary).get("last_us", {})
+		for k: String in last:
+			(part_ms.get_or_add(k, []) as Array).append(float(last[k]) / 1000.0)
 	last_us = now
-	if view_frame >= warm + (30 if bool(VIEWS[view_i].get("short", false)) else MEASURE):
+	if view_frame >= warm + (30 if bool(VIEWS[view_i].get("short", false)) else (90 if bool(VIEWS[view_i].get("proc_short", false)) else MEASURE)):
 		_report()
 		_next_view()
 	return false
@@ -180,9 +235,20 @@ func _report() -> void:
 	var d_max := _pct(draws, 1.0)
 	var pr_med := _pct(prims, 0.5)
 	var r := {"view": v["name"], "p50_ms": p50, "p95_ms": p95, "draws_median": d_med, "draws_max": d_max, "prims_median": pr_med,
-		"fps_p50": 1000.0 / maxf(p50, 0.001)}
+		"fps_p50": 1000.0 / maxf(p50, 0.001), "process_p50_ms": _pct(proc_ms, 0.5), "process_p95_ms": _pct(proc_ms, 0.95),
+		"physics_p50_ms": _pct(phys_ms, 0.5), "render_cpu_p50_ms": _pct(rcpu_ms, 0.5), "gpu_p50_ms": _pct(gpu_ms, 0.5), "gpu_p95_ms": _pct(gpu_ms, 0.95)}
 	results.append(r)
 	print("  %s: p50 %.2f ms, p95 %.2f ms, draw calls %d (max %d), primitives %.2f M" % [v["name"], p50, p95, int(d_med), int(d_max), pr_med / 1.0e6])
+	print("    split (p50): process %.2f ms (p95 %.2f), physics %.2f, render CPU %.2f, GPU %.2f (p95 %.2f)" % [r["process_p50_ms"],
+		r["process_p95_ms"], r["physics_p50_ms"], r["render_cpu_p50_ms"], r["gpu_p50_ms"], r["gpu_p95_ms"]])
+	var parts: Array = []
+	for k: String in part_ms:
+		var a: Array = part_ms[k]
+		parts.append("%s %.2f/%.2f" % [k.trim_prefix("us_"), _pct(a, 0.5), _pct(a, 0.95)])
+		r[k.trim_prefix("us_") + "_p50_ms"] = _pct(a, 0.5)
+		r[k.trim_prefix("us_") + "_p95_ms"] = _pct(a, 0.95)
+	if not parts.is_empty():
+		print("    scene script (ms, p50/p95): " + ", ".join(parts))
 	if v.has("gate_draws"):
 		ok("%s: draw calls under %d (%d, max %d)" % [v["name"], int(v["gate_draws"]), int(d_med), int(d_max)], d_max < float(v["gate_draws"]))
 	if v.has("gate_prims"):

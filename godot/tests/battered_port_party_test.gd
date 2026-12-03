@@ -62,7 +62,7 @@ func _initialize() -> void:
 	# the party: the player and the captain, sent across the quay
 	var pieces: bool = KratorSimCrowd.has_character_pieces()
 	if not pieces:
-		print("SKIP  the party's figures: no character pieces in this checkout")
+		print("SKIP  the party's figures: no character pieces in this checkout (python3 godot/tools/link_pieces.py --from <another checkout>)")
 	else:
 		var heroes: Node3D = BpHeroes.new()
 		host.add_child(heroes)
@@ -80,7 +80,7 @@ func _initialize() -> void:
 		var fig: Variant = m.get("fig") if m != null else null
 		var clips_ok: bool = FileAccess.get_file_as_bytes("res://data/characters/mpfb_male/clip-packs/bowl.glb").size() > 1024
 		if fig == null or (fig as Object).get("skeleton") == null or not clips_ok:
-			print("SKIP  the party's steps: the captain's figure did not build (garment pieces for %s, or the clip packs, missing here; bowl.glb %s)"
+			print("SKIP  the party's steps: the captain's figure did not build (garment pieces for %s, or the clip packs, missing here: python3 godot/tools/link_pieces.py --from <another checkout>; bowl.glb %s)"
 				% [str((presets[0] as Dictionary).get("tier", "")), "ok" if clips_ok else "an LFS pointer"])
 			heroes.call("release", party)
 			ok("released, he goes back to his day", not bool(((sim.get("citizens") as Array)[ci] as Dictionary).get("in_party", false)))

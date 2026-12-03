@@ -143,19 +143,21 @@ const BP_CITY = (function(){
  ];
 
  const COVE_LANDMARKS = [
-  /* D6: The Kettle Flooded-Crater Quays (+3..+18 m) */
-  { key: 'et_quay',             x: -115, z: -116, ry: 0.0,   district: 'D6', role: 'West Kettle Lugger Quay', y: 3.4 },
-  { key: 'et_quay',             x:    8, z: -118, ry: 0.0,   district: 'D6', role: 'Central Truce-Berth Quay (Yonni and Crook)', y: 3.4 },
-  { key: 'et_quay',             x:  132, z: -114, ry: 0.0,   district: 'D6', role: 'East Kettle Coaster Quay', y: 3.4 },
-  { key: 'et_dock',             x: -215, z: -128, ry: 0.18,  district: 'D6', role: 'Ironkneepodocarp Careening and Lugger Yard', y: 3.6 },
-  { key: 'et_dock',             x:  222, z: -126, ry: -0.18, district: 'D6', role: 'Delta-Skiff Leeboard Boatyard', y: 3.6 },
-  { key: 'et_canal_landing',    x:  -62, z: -132, ry: 0.0,   district: 'D6', role: 'Double Delta Leeboard Skiff Landing', y: 3.8 },
-  { key: 'et_fish_landing',     x:   84, z: -130, ry: 0.0,   district: 'D6', role: 'Strait Squid and Soundkelp Landing', y: 3.8 },
-  { key: 'et_ferry_landing',    x:  176, z: -122, ry: -0.10, district: 'D6', role: 'SE Collar Coal-Barge Shuttle Landing', y: 3.5 },
-  { key: 'et_customs_house',    x:  -18, z: -158, ry: 0.0,   district: 'D6', role: 'Kettle Hoist-Tally and Prize Manifest Shed', y: 7.4 },
-  { key: 'et_warehouse',        x: -145, z: -162, ry: 0.0,   district: 'D6', role: 'Hoist-Foot Rapid-Sling Cargo Transit Shed', y: 7.8 },
-  { key: 'et_warehouse',        x:  112, z: -160, ry: 0.0,   district: 'D6', role: 'Coke-Coal and Whale-Oil Bunker', y: 7.6 },
-  { key: 'et_shrine_niche',     x:   44, z: -152, ry: 0.0,   district: 'D6', role: 'Kettle Driftwood Storm-Lantern Niche', y: 6.8 },
+  /* D6: The Kettle Flooded-Crater Quays (+3..+18 m). The quay buildings stand where clearOfWays and seatOnQuay first seated them
+     (2026-12-02; the first table set them across the streets and up to 47 m into the crater wall), each on its rock-cut yard
+     (BP_SITE.YARDS, 40-bp-cinder-site.js, which must match this table) */
+  { key: 'et_quay',             x: -110.62, z: -109.43, ry: 0.0,   district: 'D6', role: 'West Kettle Lugger Quay', y: 3.4 },
+  { key: 'et_quay',             x:   13.87, z: -109.29, ry: 0.0,   district: 'D6', role: 'Central Truce-Berth Quay (Yonni and Crook)', y: 3.4 },
+  { key: 'et_quay',             x:  134.95, z: -109.37, ry: 0.0,   district: 'D6', role: 'East Kettle Coaster Quay', y: 3.4 },
+  { key: 'et_dock',             x: -106.92, z: -142.31, ry: 0.18,  district: 'D6', role: 'Ironkneepodocarp Careening and Lugger Yard', y: 3.6 },
+  { key: 'et_dock',             x:  108.23, z: -142.26, ry: -0.18, district: 'D6', role: 'Delta-Skiff Leeboard Boatyard', y: 3.6 },
+  { key: 'et_canal_landing',    x:  -60.38, z: -137.65, ry: 0.0,   district: 'D6', role: 'Double Delta Leeboard Skiff Landing', y: 3.8 },
+  { key: 'et_fish_landing',     x:   81.67, z: -138.14, ry: 0.0,   district: 'D6', role: 'Strait Squid and Soundkelp Landing', y: 3.8 },
+  { key: 'et_ferry_landing',    x:  159.57, z: -89.38, ry: -0.10, district: 'D6', role: 'SE Collar Coal-Barge Shuttle Landing', y: 3.5 },
+  { key: 'et_customs_house',    x:  -15.12, z: -140.53, ry: 0.0,   district: 'D6', role: 'Kettle Hoist-Tally and Prize Manifest Shed', y: 7.4 },
+  { key: 'et_warehouse',        x: -130.2, z: -139.56, ry: 0.0,   district: 'D6', role: 'Hoist-Foot Rapid-Sling Cargo Transit Shed', y: 7.8 },
+  { key: 'et_warehouse',        x:  85.21, z: -154.51, ry: 0.0,   district: 'D6', role: 'Coke-Coal and Whale-Oil Bunker', y: 7.6 },
+  { key: 'et_shrine_niche',     x:   41.48, z: -138.28, ry: 0.0,   district: 'D6', role: 'Kettle Driftwood Storm-Lantern Niche', y: 6.8 },
   /* Twin Feeder-Dike Jaw Chain-Boom Winch Towers */
   { key: 'et_wall_tower',       x:  -62, z:  392, ry: 0.35,  district: 'D6', role: 'West Feeder-Dike Chain-Boom Winch-Tower', y: 18.5 },
   { key: 'et_wall_tower',       x:   62, z:  392, ry: -0.35, district: 'D6', role: 'East Feeder-Dike Chain-Boom Winch-Tower', y: 18.5 },

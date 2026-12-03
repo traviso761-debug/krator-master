@@ -300,7 +300,35 @@ const BP_SITE = (function(){
  }
 
  /* Full terrain elevation with WMICRO v2 micro-relief smoothly masked outside KCITY town bands (zero town-edge step) */
+ /* The cove's rock-cut yards (2026-12-03): the quay buildings stand on the crater's narrow bench, against its wall. Under each
+    one's footprint and a 1.5 m apron the ground is cut down to the building's floor; behind, a cut face rises 2.5 m in a
+    metre to the natural ground. The yards match the quay rows of COVE_LANDMARKS (45-bp-city-steps.js: x, z, ry, the kit's
+    footprint, the floor y) and only ever lower the ground. [x, z, ry, half w, half d, floor y] */
+ const YARDS = [
+  [-110.62, -109.43,  0.00, 14.0, 6.0, 3.4], [  13.87, -109.29,  0.00, 14.0, 6.0, 3.4], [ 134.95, -109.37,  0.00, 14.0, 6.0, 3.4],
+  [-106.92, -142.31,  0.18, 11.0, 8.0, 3.6], [ 108.23, -142.26, -0.18, 11.0, 8.0, 3.6],
+  [ -60.38, -137.65,  0.00,  7.0, 5.5, 3.8], [  81.67, -138.14,  0.00,  7.0, 6.0, 3.8], [ 159.57,  -89.38, -0.10,  7.0, 5.5, 3.5],
+  [ -15.12, -140.53,  0.00,  9.0, 8.0, 7.4], [-130.20, -139.56,  0.00,  9.0, 7.0, 7.8], [  85.21, -154.51,  0.00,  9.0, 7.0, 7.6],
+  [  41.48, -138.28,  0.00, 2.75, 2.75, 6.8]
+ ];
+ const YARD_APRON = 1.5, YARD_FACE = 2.5;
+ function yardCut(x, z){
+  let h = Infinity;
+  for (let i = 0; i < YARDS.length; i++) {
+   const Y = YARDS[i], dx = x - Y[0], dz = z - Y[1];
+   if (Math.abs(dx) > 80 || Math.abs(dz) > 80) continue;
+   const c = Math.cos(Y[2]), s = Math.sin(Y[2]);
+   const u = Math.abs(dx * c - dz * s) - Y[3] - YARD_APRON, v = Math.abs(dx * s + dz * c) - Y[4] - YARD_APRON;
+   h = Math.min(h, Y[5] - 0.05 + Math.hypot(Math.max(u, 0), Math.max(v, 0)) * YARD_FACE);
+  }
+  return h;
+ }
+
  function bareGround(x, z){
+  return Math.min(naturalGround(x, z), yardCut(x, z));
+ }
+
+ function naturalGround(x, z){
   const h0 = macroGround(x, z);
   const wMask = townBandMask(x, z) * smooth(4.0, 22.0, h0);
   if (wMask <= 1e-4 || typeof WMICRO === 'undefined' || !WMICRO.erode) return h0;
@@ -399,6 +427,8 @@ const BP_SITE = (function(){
   macroGround: macroGround,
   bareGround: bareGround,
   ground: { h: bareGround },
+  YARDS: YARDS,
+  yardCut: yardCut,
   minCornerElev: minCornerElev,
   maxCornerRelief: maxCornerRelief,
   boltHoleDist: boltHoleDist,

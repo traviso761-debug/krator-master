@@ -61,7 +61,10 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	fig = PlayerAvatar.spawn_figure_from_preset(preset, false, true)
 	if fig != null:
 		fig.name = "Figure"
-		fig.set_process(false)
+		# step() poses the figure, so its own _process stays off. Godot turns processing back on at _ready for a script
+		# that overrides _process: set_process(false) before add_child alone left every member's figure posed twice a
+		# frame (its IK and cloth run twice, and its clip at double speed)
+		fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
 		add_child(fig)
 		# what the character wears and holds are its items from the start
 		inv.wear_from(fig.record, fig.held)
@@ -232,7 +235,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 		want = "idle"
 	if fig._clip != want:
 		fig.play(want)
-	fig._process(clampf(dt, 0.0, 0.05) * scale_t)
+	# a hitch's long frame is clamped for the cloth's sake; a figure with its cloth still (es_heroes.gd's far heroes, stepped
+	# every few frames with the time gathered) plays its whole time, or its feet slide under a body moved the full step
+	fig._process(clampf(dt, 0.0, 0.05 if fig.cloth else 0.25) * scale_t)
 
 
 ## play a clip once (stooping to pick a thing up), then go back to standing or walking

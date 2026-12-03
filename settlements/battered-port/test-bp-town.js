@@ -92,6 +92,30 @@ T.ok('no street or stair runs through a lot', wl.length === 0, wl.length ? wl.jo
 T.neg('a lot set across a street is caught', lots => waysThroughLots(laid.ways, lots).length === 0,
   laid.lots.concat([Object.assign(clone(laid.lots[5]), {id: 'fault', x: laid.ways[0].pts[10][0], z: laid.ways[0].pts[10][1]})]), laid.lots);
 
+/* 2b. the cove's quay buildings stand on their rock-cut yards (BP_SITE.YARDS): the ground under each footprint is within
+   0.3 m of its floor, and each yard is its building's spot, turn, footprint and floor */
+function yardFaults(lots, yards) {
+  const out = [];
+  for (const l of lots) {
+    if (l.tier !== 'cove' || l.vault || l.cls !== 'landmark' || l.key === 'et_wall_tower') continue;
+    const Y = yards.find(Y => Math.hypot(Y[0] - l.x, Y[1] - l.z) < 0.05);
+    if (!Y) { out.push(l.id + ' has no yard'); continue; }
+    if (Math.abs(Y[2] - l.ry) > 1e-3 || Math.abs(Y[3] - l.w / 2) > 0.01 || Math.abs(Y[4] - l.d / 2) > 0.01 || Math.abs(Y[5] - l.y) > 0.01) out.push(l.id + ' differs from its yard');
+    const c = Math.cos(l.ry), s = Math.sin(l.ry);
+    let hi = -1e9;
+    for (let a = -1; a <= 1.001; a += 0.25) for (let b = -1; b <= 1.001; b += 0.25) {
+      const u = a * l.w / 2, v = b * l.d / 2;
+      hi = Math.max(hi, S.ground.h(l.x + u * c + v * s, l.z - u * s + v * c));
+    }
+    if (hi > l.y + 0.3) out.push(l.id + ' ground ' + hi.toFixed(1) + ' m over its floor ' + l.y);
+  }
+  return out;
+}
+const yf = yardFaults(laid.lots, S.YARDS);
+T.ok('the cove quay buildings stand on their rock-cut yards, none buried in the crater wall', yf.length === 0, yf.join('; ') || S.YARDS.length + ' yards');
+T.neg('a quay building off its yard is caught', lots => yardFaults(lots, S.YARDS).length === 0,
+  laid.lots.map(l => l.id === 'cove:3' ? Object.assign(clone(l), {x: l.x - 30}) : l), laid.lots);
+
 /* 3. tsunami floor */
 const rimOk = lots => lots.every(l => !/^D[1-5]$/.test(l.district) || l.y >= S.TSUNAMI_FLOOR_M);
 T.ok('every rim lot (D1-D5) stands at or above the +' + S.TSUNAMI_FLOOR_M + ' m tsunami floor', rimOk(laid.lots),

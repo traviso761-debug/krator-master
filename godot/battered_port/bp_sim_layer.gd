@@ -4073,13 +4073,21 @@ func talk_index_for(npc_id: String) -> int:
 	return -1
 
 
+var _hero_i := {}   # hero -> his citizen index, as last found
+
+
 func hero_index(hero: String) -> int:
 	if hero == "kamal" or hero == "turncoat":
 		return KAMAL_I
 	if hero == "captain":
 		hero = "rigo"
+	# asked every frame (the heroes' posts): the last answer is kept while it still names the hero
+	var k0: int = int(_hero_i.get(hero, -1))
+	if k0 >= 0 and k0 < citizens.size() and str((citizens[k0] as Dictionary).get("hero", "")) == hero:
+		return k0
 	for k in range(citizens.size()):
 		if str((citizens[k] as Dictionary).get("hero", "")) == hero:
+			_hero_i[hero] = k
 			return k
 	return -1
 

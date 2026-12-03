@@ -55,3 +55,32 @@ builds everything from those records and runs the sim:
    `batter_phys_test.gd`), GPU shots and the perf gate on a lane, looked at.
 
 Nothing is pushed or merged into godot-unity without the owner's word.
+
+## 4. Running the tests
+
+Node, from the repo root:
+- `node settlements/battered-port/test-bp-town.js` covers the town and sim bakes, overlaps, ways, the yards and the census.
+- `node settlements/battered-port/tests/test-bp-ground.js` covers the ground rings against `BP_SITE`.
+- `node biomes/batteredisle/tests/test-batter-phys.js` covers the biome's physics against the page.
+
+Godot 4.7.2 headless runs from `godot/`, as `godot --headless --path . --script res://tests/<name>.gd`. The tests are
+`battered_port_test`, `battered_port_sim_test`, `battered_port_fight_test`, `battered_port_party_test`,
+`batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as Esper's controls. In a fresh
+checkout, run `--import` once first.
+
+The figures need assets that git ignores: the garment pieces (the Battered Isle `bti_*` and the Eternian `etn_*`) and
+the kit packs. Link them in from another checkout with
+`python3 godot/tools/link_pieces.py --from <checkout> [--from <checkout>]`.
+`python3 godot/tools/link_pieces.py --check` lists what the kits name that is missing.
+Without them the figure checks say SKIP and name the tool. The rest still runs.
+
+Perf: `godot --path . --script res://tests/battered_port_perf.gd` (a window, the GPU), under `python3 tools/harness.py
+lock --lane rtx -- ...` with `KRATOR_GL=gpu`, so timings come from one lane. Each view prints its frame time, then the
+frame's split (scripts, physics, the renderer's CPU, the GPU) and the scene script's parts (sim, heroes, host, clock) as
+p50/p95. `BP_PERF_PROC=1` switches each script's `_process` off in turn; `BP_PERF_PRIMS=1` hides each root in turn.
+
+On the RTX lane (2026-12-03), every gate passes: p95 8.3 ms (night), 8.7 (stair head), 10.8 (quay), 11.0 (rim avenue),
+13.8 (from above, where the GPU is 11.6 ms of it). The scripts were the cost, not the drawing: party and hero figures
+were posed twice a frame (`kparty_member.gd` and `player_avatar.gd` now switch the figure's own `_process` off once it is
+ready), the host read every citizen five times a second (now once), a hero's post scanned 5,000 citizens a frame (now
+cached), and a hero far off or out of view is stepped every fourth frame with his cloth still (`esper/es_heroes.gd`).

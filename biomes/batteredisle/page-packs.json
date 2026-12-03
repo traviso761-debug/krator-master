@@ -1,0 +1,275 @@
+{
+ "pages": {
+  "biomes/batteredisle/dist/batteredisle-plug.html": {
+   "packs": {
+    "batteredisle": [
+     "cindersedge",
+     "fauna_hide",
+     "ground.palagonite",
+     "ground.scoria",
+     "laurelbark",
+     "laurelleaf",
+     "nickelmyrtle",
+     "podocarpbark",
+     "podocarpleaf",
+     "rock.basalt",
+     "rock.garnierite",
+     "rock.scoria",
+     "scoriathrift"
+    ],
+    "farside": []
+   },
+   "record": {
+    "at": "2026-12-03",
+    "carried": {
+     "arch": 0,
+     "batteredisle": 23,
+     "farside": 3
+    },
+    "command": "build.py --station plug",
+    "compile": "compiled",
+    "drawn": {
+     "batteredisle": [
+      "cindersedge",
+      "fauna_hide",
+      "ground.palagonite",
+      "ground.scoria",
+      "laurelbark",
+      "laurelleaf",
+      "nickelmyrtle",
+      "podocarpbark",
+      "podocarpleaf",
+      "rock.basalt",
+      "rock.garnierite",
+      "rock.scoria",
+      "scoriathrift"
+     ],
+     "farside": []
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
+    "views": 6
+   }
+  },
+  "biomes/batteredisle/dist/batteredisle-rampart.html": {
+   "packs": {
+    "batteredisle": [
+     "barnacle",
+     "cindersedge",
+     "fauna_hide",
+     "ground.palagonite",
+     "ground.scoria",
+     "laurelbark",
+     "laurelleaf",
+     "nickelmyrtle",
+     "pandanbark",
+     "podocarpbark",
+     "podocarpleaf",
+     "rock.basalt",
+     "rock.garnierite",
+     "rock.scoria",
+     "scoriathrift",
+     "soundkelp"
+    ],
+    "farside": [
+     "heap",
+     "wine0",
+     "wine1"
+    ]
+   },
+   "record": {
+    "at": "2026-12-03",
+    "carried": {
+     "arch": 0,
+     "batteredisle": 23,
+     "farside": 3
+    },
+    "command": "build.py --station rampart",
+    "compile": "compiled",
+    "drawn": {
+     "batteredisle": [
+      "barnacle",
+      "cindersedge",
+      "fauna_hide",
+      "ground.palagonite",
+      "ground.scoria",
+      "laurelbark",
+      "laurelleaf",
+      "nickelmyrtle",
+      "pandanbark",
+      "podocarpbark",
+      "podocarpleaf",
+      "rock.basalt",
+      "rock.garnierite",
+      "rock.scoria",
+      "scoriathrift",
+      "soundkelp"
+     ],
+     "farside": [
+      "heap",
+      "wine0",
+      "wine1"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
+    "views": 6
+   }
+  },
+  "biomes/batteredisle/dist/batteredisle-strait.html": {
+   "packs": {
+    "batteredisle": [
+     "barnacle",
+     "cindersedge",
+     "covepandan",
+     "fauna_hide",
+     "ground.palagonite",
+     "ground.scoria",
+     "laurelbark",
+     "laurelleaf",
+     "pandanbark",
+     "podocarpbark",
+     "podocarpleaf",
+     "rock.basalt",
+     "rock.coal",
+     "rock.palagonite",
+     "rock.scoria",
+     "scoriathrift",
+     "soundkelp",
+     "tuffcress",
+     "works.wood"
+    ],
+    "farside": [
+     "heap",
+     "wine0",
+     "wine1"
+    ]
+   },
+   "record": {
+    "at": "2026-12-03",
+    "carried": {
+     "arch": 0,
+     "batteredisle": 23,
+     "farside": 3
+    },
+    "command": "build.py --station strait",
+    "compile": "compiled",
+    "drawn": {
+     "batteredisle": [
+      "barnacle",
+      "cindersedge",
+      "covepandan",
+      "fauna_hide",
+      "ground.palagonite",
+      "ground.scoria",
+      "laurelbark",
+      "laurelleaf",
+      "pandanbark",
+      "podocarpbark",
+      "podocarpleaf",
+      "rock.basalt",
+      "rock.coal",
+      "rock.palagonite",
+      "rock.scoria",
+      "scoriathrift",
+      "soundkelp",
+      "tuffcress",
+      "works.wood"
+     ],
+     "farside": [
+      "heap",
+      "wine0",
+      "wine1"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
+    "views": 6
+   }
+  },
+  "biomes/batteredisle/dist/batteredisle.html": {
+   "packs": {
+    "batteredisle": [
+     "barnacle",
+     "cindersedge",
+     "covepandan",
+     "fauna_hide",
+     "ground.palagonite",
+     "ground.scoria",
+     "laurelbark",
+     "laurelleaf",
+     "nickelmyrtle",
+     "pandanbark",
+     "podocarpbark",
+     "podocarpleaf",
+     "rock.basalt",
+     "rock.coal",
+     "rock.garnierite",
+     "rock.palagonite",
+     "rock.scoria",
+     "scoriathrift",
+     "soundkelp",
+     "tuffcress",
+     "works.wood"
+    ],
+    "farside": [
+     "heap",
+     "wine0",
+     "wine1"
+    ]
+   },
+   "record": {
+    "at": "2026-12-03",
+    "carried": {
+     "arch": 0,
+     "batteredisle": 23,
+     "farside": 3
+    },
+    "command": "build.py",
+    "compile": "compiled",
+    "drawn": {
+     "batteredisle": [
+      "barnacle",
+      "cindersedge",
+      "covepandan",
+      "fauna_hide",
+      "ground.palagonite",
+      "ground.scoria",
+      "laurelbark",
+      "laurelleaf",
+      "nickelmyrtle",
+      "pandanbark",
+      "podocarpbark",
+      "podocarpleaf",
+      "rock.basalt",
+      "rock.coal",
+      "rock.garnierite",
+      "rock.palagonite",
+      "rock.scoria",
+      "scoriathrift",
+      "soundkelp",
+      "tuffcress",
+      "works.wood"
+     ],
+     "farside": [
+      "heap",
+      "wine0",
+      "wine1"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Krator — Battered Isle (Worn Extinct Cinder &amp; Scoria Cone)",
+    "views": 6
+   }
+  }
+ },
+ "what": "per-page library packs by what each page draws (tools/textures/page_pack.py record-drawn; tools/textures/matlib_pack.py applies a row when the build command named in it runs)"
+}
