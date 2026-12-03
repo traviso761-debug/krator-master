@@ -136,10 +136,9 @@ func _physics_process(_dt: float) -> bool:
 
 	var moved := false
 	if net != null and int(net.caravan_count) >= 15 and (net._caravans as Array).size() > 0:
-		var c0_node: Node3D = net._caravans[0]["node"]
-		var p_before := c0_node.position
+		var p_before: Vector3 = (net._caravans[0] as Dictionary).get("pos", Vector3.ZERO)
 		net.call("step_caravans", 1.5)
-		var p_after := c0_node.position
+		var p_after: Vector3 = (net._caravans[0] as Dictionary).get("pos", Vector3.ZERO)
 		moved = p_before.distance_to(p_after) > 1.0
 	ok("Regional caravans spawned (>= 15) & advance on step_caravans(1.5)",
 		net != null and int(net.caravan_count) >= 15 and moved,

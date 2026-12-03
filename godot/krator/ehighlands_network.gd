@@ -46,15 +46,32 @@ var eye_records := {}          # id -> {"pos": Vector3, "rec": Dictionary}
 var apacheta_positions: Array[Vector3] = []
 
 var _mats := {}
+var _tex_cache := {}
 var _mega_mats := {}
 var _caravans: Array[Dictionary] = []
+var _caravan_packs_mm: MultiMeshInstance3D = null
+var _caravan_bells_mm: MultiMeshInstance3D = null
 var _sim_t := 0.0
+
+var _heights_ref := PackedFloat32Array()
+var _nx_ref := 0
+var _nz_ref := 0
+var _m_ref := 2000.0
+var _bx0_ref := 0.0
+var _bz0_ref := 0.0
 
 
 func bind(p_host: Node3D, p_cam: Camera3D, p_sky: Node) -> void:
 	host = p_host
 	cam = p_cam
 	sky_node = p_sky
+	_heights_ref = host.get("_heights")
+	_nx_ref = int(host.get("_nx"))
+	_nz_ref = int(host.get("_nz"))
+	_m_ref = float(host.get("_m"))
+	var bx: Array = host.meta.get("box_px", [0, 0, 0, 0])
+	_bx0_ref = float(bx[0])
+	_bz0_ref = float(bx[1])
 
 	highways_root = Node3D.new(); highways_root.name = "Highways"; add_child(highways_root)
 	trails_root = Node3D.new(); trails_root.name = "Trails"; add_child(trails_root)
@@ -91,11 +108,15 @@ func set_ley_visible(on: bool) -> void:
 
 
 func _load_tex(fname: String) -> ImageTexture:
+	if _tex_cache.has(fname):
+		return _tex_cache[fname] as ImageTexture
 	var im := Image.new()
 	if im.load(TEX_BASE + fname) != OK:
 		return null
 	im.generate_mipmaps()
-	return ImageTexture.create_from_image(im)
+	var tex := ImageTexture.create_from_image(im)
+	_tex_cache[fname] = tex
+	return tex
 
 
 func _make_tex_mat(alb_file: String, nr_file: String, tint: Color, uv_scale := 1.0, rough := 0.88) -> StandardMaterial3D:
@@ -161,16 +182,30 @@ func _build_materials() -> void:
 
 
 func _world_from_px(px: float, py: float) -> Vector2:
-	var x: float = host.call("_px_x", px)
-	var z: float = host.call("_px_z", py)
-	return Vector2(x, z)
+	return Vector2((px - _bx0_ref) * _m_ref, (py - _bz0_ref) * _m_ref)
 
 
 func _ground_at(wx: float, wz: float) -> float:
-	return float(host.call("height_at", wx, wz))
+	if _nx_ref == 0:
+		return 0.0
+	var fx := clampf(wx / _m_ref, 0.0, float(_nx_ref - 1))
+	var fz := clampf(wz / _m_ref, 0.0, float(_nz_ref - 1))
+	var x0 := int(floorf(fx))
+	var z0 := int(floorf(fz))
+	var x1 := mini(x0 + 1, _nx_ref - 1)
+	var z1 := mini(z0 + 1, _nz_ref - 1)
+	var tx := fx - float(x0)
+	var tz := fz - float(z0)
+	var r0 := z0 * _nx_ref
+	var r1 := z1 * _nx_ref
+	var h00 := _heights_ref[r0 + x0]
+	var h10 := _heights_ref[r0 + x1]
+	var h01 := _heights_ref[r1 + x0]
+	var h11 := _heights_ref[r1 + x1]
+	return (h00 + (h10 - h00) * tx) * (1.0 - tz) + (h01 + (h11 - h01) * tx) * tz
 
 
-func _sample_polyline(px_pts: Array, max_step_m := 550.0) -> PackedVector2Array:
+func _sample_polyline(px_pts: Array, max_step_m := 950.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if px_pts.size() < 2:
 		return out
@@ -187,22 +222,38 @@ func _sample_polyline(px_pts: Array, max_step_m := 550.0) -> PackedVector2Array:
 	return out
 
 
-func _ribbon_mesh(pts_2d: PackedVector2Array, width_m: float, y_offset: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+func _new_ribbon_acc() -> Dictionary:
+	return {
+		"v": PackedVector3Array(),
+		"n": PackedVector3Array(),
+		"uv": PackedVector2Array(),
+		"idx": PackedInt32Array(),
+	}
+
+
+func _append_ribbon(acc: Dictionary, pts_2d: PackedVector2Array, width_m: float, y_offset: float) -> void:
 	var n := pts_2d.size()
 	if n < 2:
-		return null
+		return
+	var v_arr: PackedVector3Array = acc["v"]
+	var n_arr: PackedVector3Array = acc["n"]
+	var uv_arr: PackedVector2Array = acc["uv"]
+	var i_arr: PackedInt32Array = acc["idx"]
+	var v_base := v_arr.size()
+	var i_base := i_arr.size()
+	v_arr.resize(v_base + n * 2)
+	n_arr.resize(v_base + n * 2)
+	uv_arr.resize(v_base + n * 2)
+	i_arr.resize(i_base + (n - 1) * 6)
+
 	var acc_len := 0.0
 	var hw := width_m * 0.5
-	var prev_v_l := Vector3.ZERO
-	var prev_v_r := Vector3.ZERO
-	var prev_u := 0.0
+	var inv_w := 1.0 / maxf(width_m, 10.0)
 	for i in range(n):
 		var p := pts_2d[i]
 		if i > 0:
 			acc_len += p.distance_to(pts_2d[i - 1])
-		var dir := Vector2.ZERO
+		var dir: Vector2
 		if i == 0:
 			dir = (pts_2d[1] - p).normalized()
 		elif i == n - 1:
@@ -218,30 +269,54 @@ func _ribbon_mesh(pts_2d: PackedVector2Array, width_m: float, y_offset: float) -
 		var yr := _ground_at(pr.x, pr.y) + y_offset
 		var yc := _ground_at(p.x, p.y) + y_offset
 		var ym := maxf(yc, maxf(yl, yr) - 2.0)
-		var vl := Vector3(pl.x, maxf(yl, ym), pl.y)
-		var vr := Vector3(pr.x, maxf(yr, ym), pr.y)
-		var u := acc_len / maxf(width_m, 10.0)
+		var vi := v_base + i * 2
+		v_arr[vi] = Vector3(pl.x, maxf(yl, ym), pl.y)
+		v_arr[vi + 1] = Vector3(pr.x, maxf(yr, ym), pr.y)
+		n_arr[vi] = Vector3.UP
+		n_arr[vi + 1] = Vector3.UP
+		var u := acc_len * inv_w
+		uv_arr[vi] = Vector2(u, 0.0)
+		uv_arr[vi + 1] = Vector2(u, 1.0)
 		if i > 0:
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(prev_u, 0.0)); st.add_vertex(prev_v_l)
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(u, 0.0)); st.add_vertex(vl)
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(prev_u, 1.0)); st.add_vertex(prev_v_r)
+			var ii := i_base + (i - 1) * 6
+			var p0 := vi - 2
+			i_arr[ii] = p0
+			i_arr[ii + 1] = vi
+			i_arr[ii + 2] = p0 + 1
+			i_arr[ii + 3] = p0 + 1
+			i_arr[ii + 4] = vi
+			i_arr[ii + 5] = vi + 1
 
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(prev_u, 1.0)); st.add_vertex(prev_v_r)
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(u, 0.0)); st.add_vertex(vl)
-			st.set_normal(Vector3.UP); st.set_uv(Vector2(u, 1.0)); st.add_vertex(vr)
-		prev_v_l = vl
-		prev_v_r = vr
-		prev_u = u
-	st.generate_normals()
-	return st.commit()
+
+func _commit_ribbon_batch(parent: Node3D, node_name: String, acc: Dictionary, mat: Material) -> void:
+	var v_arr: PackedVector3Array = acc["v"]
+	if v_arr.is_empty():
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v_arr
+	arr[Mesh.ARRAY_NORMAL] = acc["n"]
+	arr[Mesh.ARRAY_TEX_UV] = acc["uv"]
+	arr[Mesh.ARRAY_INDEX] = acc["idx"]
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = m
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
 
 
 func _build_routes_and_apachetas() -> void:
 	var meta: Dictionary = host.meta
 	var routes: Array = meta.get("routes", [])
-	var hw_st := {"piers": KBuild.new()}
-	var pier_B: KBuild = hw_st["piers"]
+	var pier_B := KBuild.new()
 	var pier_count := 0
+
+	var hw_acc := _new_ribbon_acc()
+	var dirt_acc := _new_ribbon_acc()
+	var tr_acc := _new_ribbon_acc()
 
 	for r_v in routes:
 		if not (r_v is Dictionary):
@@ -251,41 +326,31 @@ func _build_routes_and_apachetas() -> void:
 			continue
 		var kind := str(r.get("kind", "highway"))
 		var pts_raw: Array = r.get("px", [])
-		var sampled := _sample_polyline(pts_raw, 520.0)
+		var sampled := _sample_polyline(pts_raw, 950.0)
 		if sampled.size() < 2:
 			continue
 		if kind == "trail":
-			var tmesh := _ribbon_mesh(sampled, 68.0, 0.75)
-			if tmesh != null:
-				var mi := MeshInstance3D.new()
-				mi.name = str(r.get("id", "trail"))
-				mi.mesh = tmesh
-				mi.material_override = _mats["trail"]
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				trails_root.add_child(mi)
-				trail_piece_count += 1
+			_append_ribbon(tr_acc, sampled, 68.0, 0.75)
+			trail_piece_count += 1
 		else:
 			var is_hw := (kind == "highway")
-			var hmesh := _ribbon_mesh(sampled, 140.0 if is_hw else 80.0, 1.15)
-			if hmesh != null:
-				var mi := MeshInstance3D.new()
-				mi.name = str(r.get("id", "road"))
-				mi.mesh = hmesh
-				mi.material_override = _mats["highway"] if is_hw else _mats["dirt_road"]
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				highways_root.add_child(mi)
-				highway_count += 1
-				# Add dressed stone viaduct piers along steep Ancient highway spans
-				if is_hw and pier_count < 140:
-					for idx in range(2, sampled.size() - 2, 6):
-						var p := sampled[idx]
-						var sl: float = float(host.call("_slope", p.x, p.y))
-						if sl > 0.24:
-							var y := _ground_at(p.x, p.y)
-							pier_B.push(Transform3D(Basis.IDENTITY, Vector3(p.x, y, p.y)))
-							pier_B.frustum("highway", 0.0, 0.0, -40.0, 58.0, 110.0, 110.0, 75.0, 75.0, true, true, false)
-							pier_B.pop()
-							pier_count += 1
+			_append_ribbon(hw_acc if is_hw else dirt_acc, sampled, 140.0 if is_hw else 80.0, 1.15)
+			highway_count += 1
+			# Add dressed stone viaduct piers along steep Ancient highway spans
+			if is_hw and pier_count < 140:
+				for idx in range(2, sampled.size() - 2, 4):
+					var p := sampled[idx]
+					var sl: float = float(host.call("_slope", p.x, p.y))
+					if sl > 0.24:
+						var y := _ground_at(p.x, p.y)
+						pier_B.push(Transform3D(Basis.IDENTITY, Vector3(p.x, y, p.y)))
+						pier_B.frustum("highway", 0.0, 0.0, -40.0, 58.0, 110.0, 110.0, 75.0, 75.0, true, true, false)
+						pier_B.pop()
+						pier_count += 1
+
+	_commit_ribbon_batch(highways_root, "HighwayRibbons", hw_acc, _mats["highway"])
+	_commit_ribbon_batch(highways_root, "DirtRoadRibbons", dirt_acc, _mats["dirt_road"])
+	_commit_ribbon_batch(trails_root, "TrailRibbons", tr_acc, _mats["trail"])
 
 	if not pier_B.parts.is_empty():
 		pier_B.commit(highways_root, _mats, "HighwayViaductPiers", false)
@@ -374,20 +439,17 @@ func _build_megaliths_and_eyes() -> void:
 
 func _build_ley_lines() -> void:
 	var meta: Dictionary = host.meta
+	var cyan_acc := _new_ribbon_acc()
+	var amber_acc := _new_ribbon_acc()
+
 	for ll_v in meta.get("ley_lines", []):
 		if not (ll_v is Dictionary):
 			continue
 		var ll: Dictionary = ll_v
 		var pts_raw: Array = ll.get("px", [])
-		var sampled := _sample_polyline(pts_raw, 1200.0)
-		var mesh := _ribbon_mesh(sampled, 750.0, 220.0)
-		if mesh != null:
-			var mi := MeshInstance3D.new()
-			mi.name = str(ll.get("id", "LEY"))
-			mi.mesh = mesh
-			mi.material_override = _mats["ley_amber"] if str(ll.get("color", "cyan")) == "amber" else _mats["ley_cyan"]
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			leys_root.add_child(mi)
+		var sampled := _sample_polyline(pts_raw, 2200.0)
+		if sampled.size() >= 2:
+			_append_ribbon(amber_acc if str(ll.get("color", "cyan")) == "amber" else cyan_acc, sampled, 750.0, 220.0)
 			ley_count += 1
 
 	for sp_v in meta.get("ley_spurs", []):
@@ -395,16 +457,13 @@ func _build_ley_lines() -> void:
 			continue
 		var sp: Dictionary = sp_v
 		var pts_raw: Array = sp.get("px", [])
-		var sampled := _sample_polyline(pts_raw, 900.0)
-		var mesh := _ribbon_mesh(sampled, 420.0, 145.0)
-		if mesh != null:
-			var mi := MeshInstance3D.new()
-			mi.name = str(sp.get("id", "spur"))
-			mi.mesh = mesh
-			mi.material_override = _mats["ley_amber"] if str(sp.get("color", "cyan")) == "amber" else _mats["ley_cyan"]
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			leys_root.add_child(mi)
+		var sampled := _sample_polyline(pts_raw, 2200.0)
+		if sampled.size() >= 2:
+			_append_ribbon(amber_acc if str(sp.get("color", "cyan")) == "amber" else cyan_acc, sampled, 420.0, 145.0)
 			spur_count += 1
+
+	_commit_ribbon_batch(leys_root, "LeyLinesCyan", cyan_acc, _mats["ley_cyan"])
+	_commit_ribbon_batch(leys_root, "LeyLinesAmber", amber_acc, _mats["ley_amber"])
 
 
 func _build_settlements() -> void:
@@ -508,29 +567,56 @@ func _build_caravans() -> void:
 			b = _resolve_sim_site(str(r.get("to", "")))
 		if a == Vector3.ZERO or b == Vector3.ZERO:
 			continue
-		var train_B := KBuild.new()
-		for wi in range(3):
-			var zoff := -45.0 * float(wi)
-			train_B.box("caravan_pack", Vector3(0.0, 12.0, zoff), Vector3(32.0, 24.0, 36.0), 0.0, false)
-			train_B.box("bronze_guari", Vector3(0.0, 26.0, zoff), Vector3(16.0, 8.0, 16.0), 0.0, false)
-		var n := train_B.commit(caravans_root, _mats, "Caravan_%d" % idx, false)
 		var phase := fposmod(float(idx) * 0.37, 1.0)
 		var speed := 0.025 + float(idx % 5) * 0.004
-		var c := {
-			"node": n,
+		_caravans.append({
 			"a": a,
 			"b": b,
 			"phase": phase,
 			"speed": speed,
+			"pos": a,
 			"id": "%s->%s" % [str(r.get("from", "")), str(r.get("to", ""))],
-		}
-		_caravans.append(c)
+		})
 		caravan_count += 1
+	if caravan_count == 0:
+		return
+
+	var pack_mesh := BoxMesh.new()
+	pack_mesh.size = Vector3(32.0, 24.0, 36.0)
+	var packs_mm := MultiMesh.new()
+	packs_mm.transform_format = MultiMesh.TRANSFORM_3D
+	packs_mm.mesh = pack_mesh
+	packs_mm.instance_count = caravan_count * 3
+	_caravan_packs_mm = MultiMeshInstance3D.new()
+	_caravan_packs_mm.name = "CaravanPacksMM"
+	_caravan_packs_mm.multimesh = packs_mm
+	_caravan_packs_mm.material_override = _mats["caravan_pack"]
+	_caravan_packs_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	caravans_root.add_child(_caravan_packs_mm)
+
+	var bell_mesh := BoxMesh.new()
+	bell_mesh.size = Vector3(16.0, 8.0, 16.0)
+	var bells_mm := MultiMesh.new()
+	bells_mm.transform_format = MultiMesh.TRANSFORM_3D
+	bells_mm.mesh = bell_mesh
+	bells_mm.instance_count = caravan_count * 3
+	_caravan_bells_mm = MultiMeshInstance3D.new()
+	_caravan_bells_mm.name = "CaravanBellsMM"
+	_caravan_bells_mm.multimesh = bells_mm
+	_caravan_bells_mm.material_override = _mats["bronze_guari"]
+	_caravan_bells_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	caravans_root.add_child(_caravan_bells_mm)
+
 	step_caravans(0.0)
 
 
 func step_caravans(dt: float) -> void:
-	for c in _caravans:
+	if _caravan_packs_mm == null or _caravan_bells_mm == null:
+		return
+	var pm: MultiMesh = _caravan_packs_mm.multimesh
+	var bm: MultiMesh = _caravan_bells_mm.multimesh
+	for ci in range(_caravans.size()):
+		var c: Dictionary = _caravans[ci]
 		var phase := fposmod(float(c["phase"]) + float(c["speed"]) * dt, 2.0)
 		c["phase"] = phase
 		var t := phase if phase <= 1.0 else (2.0 - phase)
@@ -539,12 +625,18 @@ func step_caravans(dt: float) -> void:
 		var x := lerpf(a.x, b.x, t)
 		var z := lerpf(a.z, b.z, t)
 		var y := _ground_at(x, z)
+		var pos := Vector3(x, y, z)
+		c["pos"] = pos
 		var dir := ((b - a) if phase <= 1.0 else (a - b))
 		dir.y = 0.0
-		var node: Node3D = c["node"]
-		node.position = Vector3(x, y, z)
-		if dir.length_squared() > 1.0:
-			node.rotation.y = atan2(-dir.x, -dir.z)
+		var basis := Basis(Vector3.UP, atan2(-dir.x, -dir.z)) if dir.length_squared() > 1.0 else Basis.IDENTITY
+		for wi in range(3):
+			var inst_idx := ci * 3 + wi
+			var zoff := -45.0 * float(wi)
+			var w_p := pos + basis * Vector3(0.0, 12.0, zoff)
+			var w_b := pos + basis * Vector3(0.0, 26.0, zoff)
+			pm.set_instance_transform(inst_idx, Transform3D(basis, w_p))
+			bm.set_instance_transform(inst_idx, Transform3D(basis, w_b))
 
 
 func _process(dt: float) -> void:

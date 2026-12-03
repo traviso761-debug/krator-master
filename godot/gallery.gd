@@ -637,14 +637,21 @@ func _refresh() -> void:
 		("  —  showing %d" % shown) if shown != entries.size() else ""]
 
 
+static var _thumb_cache: Dictionary = {}
+
+
 static func _load_card_thumb(id: String) -> Texture2D:
 	var p := "%s/%s.jpg" % [THUMB_DIR, id.replace(":", "_")]
+	if _thumb_cache.has(p):
+		return _thumb_cache[p] as Texture2D
 	if not FileAccess.file_exists(p):
 		return null
 	var img := Image.load_from_file(ProjectSettings.globalize_path(p))
 	if img == null or img.is_empty():
 		return null
-	return ImageTexture.create_from_image(img)
+	var tex := ImageTexture.create_from_image(img)
+	_thumb_cache[p] = tex
+	return tex
 
 
 func _card(e: Dictionary) -> Control:

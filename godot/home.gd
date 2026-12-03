@@ -612,6 +612,9 @@ func _major(e: Dictionary, near: Array, col: Color) -> Control:
 	return box
 
 
+static var _thumb_cache: Dictionary = {}
+
+
 static func thumb_path(id: String) -> String:
 	return "%s/%s.jpg" % [THUMB_DIR, id.replace(":", "_")]
 
@@ -619,17 +622,21 @@ static func thumb_path(id: String) -> String:
 ## the settlement's small picture (data/home/thumbs/<id>.jpg), or a tile of the area's colour with its initial
 func _thumb(e: Dictionary, col: Color) -> Control:
 	var path := thumb_path(str(e.get("id", "")))
-	if FileAccess.file_exists(path):
+	var cached_tex: Texture2D = _thumb_cache.get(path) as Texture2D
+	if cached_tex == null and FileAccess.file_exists(path):
 		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
 		if img != null and not img.is_empty():
-			var tr := TextureRect.new()
-			tr.texture = ImageTexture.create_from_image(img)
-			tr.custom_minimum_size = Vector2(128.0, 72.0)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tr.set_meta("has_picture", true)
-			return tr
+			cached_tex = ImageTexture.create_from_image(img)
+			_thumb_cache[path] = cached_tex
+	if cached_tex != null:
+		var tr := TextureRect.new()
+		tr.texture = cached_tex
+		tr.custom_minimum_size = Vector2(128.0, 72.0)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.set_meta("has_picture", true)
+		return tr
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(128.0, 72.0)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
