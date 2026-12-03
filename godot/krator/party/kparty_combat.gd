@@ -310,8 +310,10 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 # ---------------------------------------------------------------------------
 
 var armed: Dictionary = {}          # member -> [{id, ammo, ready_t}] what it carries besides its blows
-var _grenades: Array = []           # [{at, t, load, by}] in the air
+var _grenades: Array = []           # [{at, t, load, by, mine?, side?}] in the air (a launched mine lands armed)
+var _reels: Array = []              # [{f, from, to, t0, dur}] a grappling claw reeling a body in
 signal fired(shooter: Node3D, target: Node3D, id: String, hit: bool, damage: float)
+var last_chain := 0                 # how many an arc caster's last bolt struck
 
 
 ## give a fighter a weapon or an artifact (KCombatArms.ARMS: rifle, pistol, grenade, laser, heat_ray, freeze_ray,
@@ -342,7 +344,38 @@ func _step_arms(dt: float) -> void:
 		var g: Dictionary = _grenades[i]
 		if _clock >= float(g["t"]):
 			_grenades.remove_at(i)
-			explode_load(String(g["load"]), g["at"])
+			if bool(g.get("mine", false)):
+				# a launched mine: it lands armed at the mark's feet; its own side knows where
+				var gat: Vector3 = g["at"]
+				gat.y = stand_y(gat.x, gat.z, gat.y + 0.5, null)
+				var mrec := hazards.lay_mine(String(g["load"]), gat, {"arm": float(g.get("arm", 0.4)), "r": float(g.get("r", 1.1)), "id": "launched-%d" % int(_clock * 100.0 + i)})
+				(KHazard.of(mrec)["mine"] as Dictionary)["owner"] = String(g.get("side", ""))
+				if known.has(String(g.get("side", ""))):
+					(known[String(g["side"])] as Dictionary)[String(mrec["id"])] = true
+				if fx != null:
+					fx.spark(gat + Vector3(0.0, 0.1, 0.0), Color(1.0, 0.6, 0.2))
+			else:
+				explode_load(String(g["load"]), g["at"])
+	# bodies on a grappling claw's line, reeled in
+	for i in range(_reels.size() - 1, -1, -1):
+		var rl: Dictionary = _reels[i]
+		var rf: Dictionary = rl["f"]
+		var rm := rf["member"] as Node3D
+		if not is_instance_valid(rm):
+			_reels.remove_at(i)
+			continue
+		var u := clampf((_clock - float(rl["t0"])) / float(rl["dur"]), 0.0, 1.0)
+		var e := u * u * (3.0 - 2.0 * u)
+		# (to blade's reach of where the one holding the line stands now, on the side the body came from)
+		var to3: Vector3 = rl["to"]
+		var an := rl.get("anchor") as Node3D
+		if is_instance_valid(an):
+			to3 = (an.call("feet") as Vector3) + (rl["dir"] as Vector3) * float(rl["reach"])
+		var p: Vector3 = (rl["from"] as Vector3).lerp(to3, e)
+		rm.position = Vector3(p.x, rm.position.y, p.z)
+		rm.call("stop")
+		if u >= 1.0:
+			_reels.remove_at(i)
 	for m_v: Variant in armed.keys():
 		var m := m_v as Node3D
 		var f: Dictionary = by_member.get(m, {})
@@ -455,6 +488,93 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 				fx.spark(spot + Vector3(0.0, 0.1, 0.0), Color(0.9, 0.6, 0.2))
 			said.emit("%s sets a %s mine" % [str(m.get("who")), String(w["ammo"])])
 			fired.emit(m, tm, String(w["id"]), true, 0.0)
+		"launch":
+			# an armed mine lobbed to land at its mark's feet
+			if int(w.get("left", row.get("count", 4))) <= 0:
+				return
+			w["left"] = int(w.get("left", row.get("count", 4))) - 1
+			var land2: Vector3 = tm.call("feet")
+			# (a mark on the move is led by its own pace: the mine lands where it will be as it arms, never on the thrower's
+			# own ground)
+			var tv: Vector3 = tf.get("vel", Vector3.ZERO)
+			if tv.length() > 0.3:
+				var lead := tv.length() * (float(row["flight"]) + float(row["arm"]) + 0.1)
+				var me2: Vector3 = m.call("feet")
+				var dv := tv.normalized()
+				var ahead := land2 + dv * lead
+				if Vector2(ahead.x - me2.x, ahead.z - me2.z).length() < 3.0:
+					# (coming straight at the thrower: as far along as leaves 3 m)
+					var to_me := Vector2(me2.x - land2.x, me2.z - land2.z).length()
+					lead = clampf(to_me - 3.0, 0.0, lead)
+					ahead = land2 + dv * lead
+				land2 = ahead
+			_grenades.append({"at": land2, "t": _clock + float(row["flight"]), "load": String(w["ammo"]), "by": m, "mine": true,
+				"arm": float(row["arm"]), "side": String(f["side"])})
+			if fx != null:
+				fx.lob(a, land2, float(row["flight"]))
+			if audio != null:
+				audio.play_cue("punch_heavy", a)
+			fired.emit(m, tm, String(w["id"]), true, 0.0)
+		"chain":
+			# lightning: the mark, then the nearest foe of its side not yet struck within `jump` m of the last, weaker each jump
+			var struck: Array = [tf]
+			var pts: Array = [a, b]
+			var dmg3 := float(row["dmg"])
+			var total := 0.0
+			var cur := tf
+			for j in int(row["jumps"]) + 1:
+				var cs := cur["stats"] as KCombatStats
+				var rep3 := cs.apply_limb_damage("chest", dmg3, String(row["type"]), true, float(row.get("pen", 0.0)))
+				total += float(rep3.get("damage", 0.0))
+				for e2: Variant in (row.get("status", {}) as Dictionary):
+					cs.status.apply(String(e2), float(row["status"][e2]))
+				if cs.status.is_machine:
+					cs.status.apply("emp", 0.25)                     # (a machine takes the jolt in its works)
+				(cur["brain"] as KCombatBrain).enter_stagger("hit_body", 0.35)
+				if cs.is_incapacitated():
+					_down(cur, f, "chest")
+				if j == int(row["jumps"]):
+					break
+				var cp: Vector3 = (cur["member"] as Node3D).call("feet")
+				var nxt: Dictionary = {}
+				var nd := float(row["jump"])
+				for o_v: Variant in fighters:
+					var o: Dictionary = o_v
+					if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out or struck.has(o):
+						continue
+					var dd := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(cp)
+					if dd < nd:
+						nd = dd
+						nxt = o
+				if nxt.is_empty():
+					break
+				struck.append(nxt)
+				pts.append(((nxt["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0))
+				dmg3 *= float(row["falloff"])
+				cur = nxt
+			if fx != null:
+				fx.bolt(pts, row["colour"])
+			if audio != null:
+				audio.play_cue("energy_burst_boom", b)
+			fired.emit(m, tm, String(w["id"]), true, total)
+			last_chain = struck.size()
+		"grapple":
+			# the claw bites and reels: its mark to blade's reach, or its thrower to a mark too heavy to move
+			var rep4 := ts.apply_limb_damage("chest", float(row["dmg"]), String(row["type"]), true)
+			var heavy := bool(tf.get("mech", false)) and not bool(f.get("mech", false))
+			var mover: Dictionary = f if heavy else tf
+			var anchor: Vector3 = (tm.call("feet") as Vector3) if heavy else (m.call("feet") as Vector3)
+			var from2: Vector3 = (mover["member"] as Node3D).call("feet")
+			var dirv := Vector3(from2.x - anchor.x, 0.0, from2.z - anchor.z).normalized()
+			var to2 := anchor + dirv * float(row["reach"])
+			_reels.append({"f": mover, "from": from2, "to": to2, "t0": _clock + 0.12, "dur": float(row["reel"]),
+				"anchor": tm if heavy else m, "dir": dirv, "reach": float(row["reach"])})
+			(mover["brain"] as KCombatBrain).enter_stagger("hit_body", float(row["reel"]) + 0.3)
+			if fx != null:
+				fx.cable(a, b, float(row["reel"]) + 0.15, row["colour"], m, tm)
+			fired.emit(m, tm, String(w["id"]), true, float(rep4.get("damage", 0.0)))
+			if ts.is_incapacitated():
+				_down(tf, f, "chest")
 		"blink":
 			# out of the air beside its mark, on the side away from where it stood
 			var side := (Vector3(a.x - b.x, 0.0, a.z - b.z)).normalized()
@@ -1197,6 +1317,12 @@ func _step_status(dt: float) -> void:
 					(r_v as KRuin).load_at(Vector3(feet.x, sy, feet.z), dt, 80.0)
 			feet = m.call("feet")
 		ex.step(hazards, feet, dt, st)
+		# its ground velocity (what a launcher leads by)
+		if f.has("prev") and dt > 0.0:
+			var pv: Vector3 = f["prev"]
+			var v3 := Vector3(feet.x - pv.x, 0.0, feet.z - pv.z) / dt
+			f["vel"] = v3 if v3.length() < 14.0 else Vector3.ZERO   # (a teleport or a placing is no pace)
+		f["prev"] = feet
 		# what it sees and what it felt, its side knows from now on
 		var side := String(f["side"])
 		if not known.has(side):

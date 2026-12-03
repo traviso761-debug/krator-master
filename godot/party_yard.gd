@@ -703,6 +703,27 @@ func _run_demo(dt: float) -> void:
 				cam_yaw = 0.9
 				cam_pitch = -0.3
 				_shot_at = _t + _blast_t
+		"reach":
+			# the arc caster, the grappling claw and the mine launcher on a raid: Kira's lightning jumps foe to foe, Kiri
+			# reels one in and lobs mines where the rest are running. --blast-t: the picture's second
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				for m: Node3D in [kira, kiri]:
+					combat.call("enlist", m, "party")
+				raid(4, 13.0, 0.6)
+				combat.call("arm", kira, "arc_caster")
+				combat.call("arm", kiri, "grapple")
+				combat.call("arm", kiri, "mine_launcher", "incendiary")
+				cam_dist = 12.0
+				cam_yaw = 0.7
+				cam_pitch = -0.32
+				# (the picture is taken as the first bolt after --blast-t crackles, a few frames in)
+				var after := _t + _blast_t
+				_shot_at = after + 6.0
+				combat.connect("fired", func(_s: Node3D, _tg: Node3D, id: String, _h: bool, _d: float):
+					if id == "arc_caster" and _t >= after and _shot_at > _t + 0.1:
+						(combat.get("fx") as KCombatFx).hold_flashes = true
+						_shot_at = _t + 0.15)
 		"aim":
 			# from her own eyes, a raider come up to her: the look on his head, then a blow at it
 			if _step == 0 and _t > 0.5:
