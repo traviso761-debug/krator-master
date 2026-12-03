@@ -56,6 +56,15 @@ const ALIASES := {
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
+	"native:xanadu-sphere": {
+		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "New",
+		"scene": "res://xanadu_sphere.tscn",
+		"data_dir": "res://data/xanadu-sphere",
+		"blurb": "Combined 6-polygon Functional Xanadu Sphere (1,160 x 886 km): live [T] subregion look & terrain tuner, [P] trade & diplomacy everywhere, delivered GLB setpieces across all 6 polygons, caravans & lake watercraft, and direct 1:1 entry into Erehwon, Qiblai, Gihon, Strongbow, Opal Valley & Longsong."
+	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
 		"section": "openworld",

@@ -147,6 +147,190 @@ static func qori_plaque_image(text: String, scheme: String = "plaster") -> Image
 	return img
 
 
+# ---------------------------------------------------------------- Vothic (the redrawn 33 letters from Latin minuscules, 60 x 86)
+const VOTHIC_ASH_WHITE := Color(0.92, 0.89, 0.84)
+const VOTHIC_GOLD := Color(0.93, 0.73, 0.28)
+const VOTHIC_PURPLE := Color(0.30, 0.10, 0.41)
+
+const VOTHIC_GLYPHS: Dictionary = {
+	"a":   ["M44 38 Q36 26 24 30 Q12 36 14 48 Q16 60 28 60 Q38 60 44 48 L44 30 Q44 20 52 20 Q58 22 54 28 M44 48 L44 56 Q46 64 56 62", ""],
+	"b":   ["M14 22 L14 12 Q14 2 22 3 Q29 6 26 13 Q23 17 19 13 M14 22 L14 58 M14 40 L30 30 L44 44 L30 60 L14 56 M7 31 L21 21", ""],
+	"ch":  ["M36 32 L22 30 L10 44 L22 60 L36 55 M40 22 L40 12 Q40 2 48 3 Q55 6 52 13 Q49 17 45 13 M40 22 L40 58 M40 42 L50 32 L56 42 L56 58 M56 58 Q58 66 67 63 M33 35 L47 25", ""],
+	"chh": ["M36 32 L22 30 L10 44 L22 60 L36 55 M40 22 L40 12 Q40 2 48 3 Q55 6 52 13 Q49 17 45 13 M40 22 L40 58 M40 42 L50 32 L56 42 L56 58 M56 58 Q58 66 67 63 M33 35 L47 25", "M50 18 L57 7 L62 14"],
+	"d":   ["M40 36 L26 30 L12 44 L26 60 L40 54 M40 22 L40 12 Q40 2 48 3 Q55 6 52 13 Q49 17 45 13 M40 22 L40 58 M40 58 Q42 66 51 63 M33 33 L47 23", ""],
+	"dh":  ["M40 36 L26 30 L12 44 L26 60 L40 54 M40 22 L40 12 Q40 2 48 3 Q55 6 52 13 Q49 17 45 13 M40 22 L40 58 M40 58 Q42 66 51 63 M33 33 L47 23", "M30 20 L56 11"],
+	"e":   ["M12 46 L46 42 Q44 26 28 29 Q12 33 14 48 Q18 62 32 60 Q42 58 46 52 Q50 48 54 52 M46 42 Q54 40 52 34 Q48 30 44 34", ""],
+	"g":   ["M42 36 L28 30 L14 42 L26 56 L42 50 M42 30 L42 74 Q42 88 28 86 Q16 84 18 74 Q22 66 30 72 M35 69 L49 59", ""],
+	"h":   ["M12 22 L12 12 Q12 2 20 3 Q27 6 24 13 Q21 17 17 13 M12 22 L12 58 M12 58 Q10 66 1 63 M12 44 L24 30 L38 34 L42 46 L42 58 M42 58 Q44 66 53 63 M5 35 L19 25", ""],
+	"hl":  ["M24 22 L24 12 Q24 2 32 3 Q39 6 36 13 Q33 17 29 13 M24 22 L24 50 L34 60 L48 52 M17 41 L31 31", "M40 22 L47 11 L52 18"],
+	"i":   ["M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M26 14 L31 8 L36 14 L31 20 Z", ""],
+	"k":   ["M12 22 L12 12 Q12 2 20 3 Q27 6 24 13 Q21 17 17 13 M12 22 L12 58 M12 58 Q10 66 1 63 M46 26 L30 38 L14 46 L30 50 L44 62 M5 35 L19 25", ""],
+	"kh":  ["M12 22 L12 12 Q12 2 20 3 Q27 6 24 13 Q21 17 17 13 M12 22 L12 58 M12 58 Q10 66 1 63 M46 26 L30 38 L14 46 L30 50 L44 62 M5 35 L19 25", "M28 22 L35 11 L40 18"],
+	"l":   ["M24 22 L24 12 Q24 2 32 3 Q39 6 36 13 Q33 17 29 13 M24 22 L24 50 L34 60 L48 52 M17 41 L31 31", ""],
+	"m":   ["M2 30 L8 34 L8 58 M8 58 Q6 66 -3 63 M8 42 L18 30 L28 36 L28 58 M28 42 L38 30 L48 36 L48 58 M48 58 Q50 66 59 63 M21 53 L35 43", ""],
+	"n":   ["M6 30 L12 34 L12 58 M12 58 Q10 66 1 63 M12 42 L24 30 L38 34 L42 46 L42 58 M42 58 Q44 66 53 63 M35 51 L49 41", ""],
+	"ng":  ["M6 30 L12 34 L12 58 M12 58 Q10 66 1 63 M12 42 L24 30 L38 34 L42 46 L42 58 M42 58 Q44 66 53 63 M35 51 L49 41", "M42 62 L42 76 Q42 88 32 86 Q26 84 28 78"],
+	"o":   ["M30 29 Q12 30 14 46 Q16 60 30 60 Q44 60 46 46 Q48 30 30 29 M30 29 Q30 16 40 14 Q46 14 44 20", ""],
+	"p":   ["M6 30 L14 34 L14 76 Q14 88 4 84 Q0 80 6 76 M14 40 L30 30 L44 44 L30 58 L14 52 M7 73 L21 63", ""],
+	"ph":  ["M6 30 L14 34 L14 76 Q14 88 4 84 Q0 80 6 76 M14 40 L30 30 L44 44 L30 58 L14 52 M7 73 L21 63", "M44 20 L51 9 L56 16"],
+	"r":   ["M6 30 L14 34 L14 58 M14 58 Q12 66 3 63 M14 44 L28 30 L44 34 L52 28 M7 51 L21 41", ""],
+	"rh":  ["M6 30 L14 34 L14 58 M14 58 Q12 66 3 63 M14 44 L28 30 L44 34 L52 28 M7 51 L21 41", "M14 64 L14 76 Q14 88 24 86 Q30 84 28 78"],
+	"s":   ["M46 32 L30 28 L16 38 L42 48 L30 60 L12 56 L6 60 M46 32 L52 26 M22 48 L36 38", ""],
+	"sh":  ["M48 14 Q46 2 36 4 Q26 8 28 22 L30 74 Q30 88 18 86 Q10 84 12 78 Q16 72 22 78 M16 36 L44 36 L50 31", ""],
+	"t":   ["M24 12 L24 52 L34 60 L48 54 M8 30 L44 30 L50 24 M8 30 L4 36 M17 49 L31 39", ""],
+	"th":  ["M24 12 L24 52 L34 60 L48 54 M8 30 L44 30 L50 24 M8 30 L4 36 M17 49 L31 39", "M30 14 L37 3 L42 10"],
+	"tz":  ["M16 12 L16 52 L24 60 M6 30 L46 30 L22 60 L50 60 L56 52 M6 30 L2 36 M30 45 L42 45", ""],
+	"tzh": ["M16 12 L16 52 L24 60 M6 30 L46 30 L22 60 L50 60 L56 52 M6 30 L2 36 M30 45 L42 45", "M44 18 L51 7 L56 14"],
+	"u":   ["M6 30 Q14 28 14 38 L14 48 Q16 60 28 60 Q40 60 40 48 L40 30 Q40 22 48 24 M40 48 L40 56 Q42 64 52 62", ""],
+	"ï":   ["M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M20 20 L25 12 M40 20 L35 12", ""],
+	"v":   ["M4 26 L10 32 L30 62 L50 32 Q54 24 46 22 Q40 22 42 30 M13 51 L27 41", ""],
+	"y":   ["M4 26 L10 32 L30 56 M52 26 L48 32 L24 78 Q18 90 8 84 Q2 80 8 74", ""],
+	"z":   ["M8 30 L46 30 L14 60 L52 60 M18 45 L42 45 M8 30 L4 36 M46 30 L52 24 M52 60 L56 66", ""],
+}
+
+
+static func parse_vothic(text: String) -> Array:
+	var keys: Array = VOTHIC_GLYPHS.keys()
+	keys.sort_custom(func(a, b): return String(a).length() > String(b).length())
+	var s := text.to_lower().replace("ɨ", "ï").replace("’", "'").replace("‘", "'")
+	var words: Array = []
+	var cur: Array = []
+	var i := 0
+	while i < s.length():
+		var c := s[i]
+		if c in " \t\n-":
+			if not cur.is_empty():
+				words.append(cur)
+				cur = []
+			i += 1
+			continue
+		if c in "',.":
+			cur.append({"p": c})
+			i += 1
+			continue
+		var hit := ""
+		for k in keys:
+			if s.substr(i, String(k).length()) == k:
+				hit = k
+				break
+		if hit != "":
+			cur.append(hit)
+			i += hit.length()
+		else:
+			cur.append({"u": c})
+			i += 1
+	if not cur.is_empty():
+		words.append(cur)
+	return words
+
+
+static func _draw_svg_path_nib(img: Image, hgt: PackedFloat32Array, path_str: String, origin: Vector2, sc: float, col: Color, elev: float, use_nib: bool = true) -> void:
+	if path_str.is_empty():
+		return
+	var norm := path_str.replace("M", " M ").replace("L", " L ").replace("Q", " Q ").replace("Z", " Z ")
+	var toks := norm.split(" ", false)
+	var nib_steps := [0, 3, 6] if use_nib else [0]
+	for nib_i in nib_steps:
+		var off := origin + Vector2(float(nib_i) * 0.62 * sc, -float(nib_i) * 0.62 * sc)
+		var cur := Vector2.ZERO
+		var start_p := Vector2.ZERO
+		var cmd := "M"
+		var idx := 0
+		while idx < toks.size():
+			var t := toks[idx]
+			if t in ["M", "L", "Q", "Z"]:
+				cmd = t
+				idx += 1
+				if cmd == "Z":
+					_seg(img, hgt, cur, start_p, 1.5 * sc, col, elev)
+					cur = start_p
+				continue
+			if cmd == "M" and idx + 1 < toks.size():
+				cur = off + Vector2(float(toks[idx]), float(toks[idx + 1])) * sc
+				start_p = cur
+				cmd = "L"
+				idx += 2
+			elif cmd == "L" and idx + 1 < toks.size():
+				var p := off + Vector2(float(toks[idx]), float(toks[idx + 1])) * sc
+				_seg(img, hgt, cur, p, 1.5 * sc, col, elev)
+				cur = p
+				idx += 2
+			elif cmd == "Q" and idx + 3 < toks.size():
+				var qp := off + Vector2(float(toks[idx]), float(toks[idx + 1])) * sc
+				var ep := off + Vector2(float(toks[idx + 2]), float(toks[idx + 3])) * sc
+				var p0 := cur
+				for st in range(1, 7):
+					var u := float(st) / 6.0
+					var om := 1.0 - u
+					var pt := p0 * (om * om) + qp * (2.0 * om * u) + ep * (u * u)
+					_seg(img, hgt, cur, pt, 1.5 * sc, col, elev)
+					cur = pt
+				idx += 4
+			else:
+				idx += 1
+
+
+static func vothic_plaque_mat(text: String, scheme: String = "purple_gold") -> StandardMaterial3D:
+	var key := "vothic::" + scheme + "::" + text
+	if _cache.has(key):
+		return _cache[key]
+	var img := vothic_plaque_image(text, scheme)
+	var sm := _finish(img, _last_hgt, -2.2 if scheme == "marble" else 2.2, 0.15 if scheme == "purple_gold" else 0.0, 0.55)
+	_cache[key] = sm
+	return sm
+
+
+static func vothic_plaque_image(text: String, scheme: String = "purple_gold") -> Image:
+	var words := parse_vothic(text)
+	var sc := 1.5
+	var gw := 62.0 * sc
+	var pw := 26.0 * sc
+	var gap := 28.0 * sc
+	var body := 0.0
+	for wi in range(words.size()):
+		if wi > 0:
+			body += gap
+		for tok in words[wi]:
+			body += pw if (tok is Dictionary and (tok as Dictionary).has("p")) else gw
+	var img_w := clampi(int(body + 120), 384, 2048)
+	var img_h := int(96.0 * sc + 70)
+	var ground := VOTHIC_PURPLE if scheme == "purple_gold" else (Color(0.88, 0.85, 0.80) if scheme == "marble" else Color(0.20, 0.19, 0.18))
+	var ink_col := VOTHIC_ASH_WHITE if scheme != "marble" else VOTHIC_PURPLE
+	var mrk_col := VOTHIC_GOLD
+	var img := Image.create(img_w, img_h, true, Image.FORMAT_RGBA8)
+	var hgt := PackedFloat32Array()
+	hgt.resize(img_w * img_h)
+	for py in range(img_h):
+		for px in range(img_w):
+			var g := 0.94 + 0.08 * fposmod(sin(float(px) * 7.13 + float(py) * 53.7) * 19457.3, 1.0)
+			img.set_pixel(px, py, Color(ground.r * g, ground.g * g, ground.b * g, 1.0))
+	var x := (img_w - body) * 0.5
+	var y := (img_h - 92.0 * sc) * 0.5
+	for wi in range(words.size()):
+		if wi > 0:
+			x += gap
+		for tok in words[wi]:
+			if tok is String:
+				var pair: Array = VOTHIC_GLYPHS[tok]
+				_draw_svg_path_nib(img, hgt, String(pair[0]), Vector2(x, y), sc, ink_col, 0.85)
+				if String(pair[1]) != "":
+					_draw_svg_path_nib(img, hgt, String(pair[1]), Vector2(x, y), sc, mrk_col, 0.95)
+				x += gw
+			elif tok is Dictionary and (tok as Dictionary).has("p"):
+				var pc := String((tok as Dictionary)["p"])
+				if pc == ".":
+					_draw_svg_path_nib(img, hgt, "M14 44 L22 52 L14 60 L6 52 Z", Vector2(x, y), sc, mrk_col, 0.95, false)
+				elif pc == "'":
+					_draw_svg_path_nib(img, hgt, "M10 52 L18 40", Vector2(x, y), sc, mrk_col, 0.90)
+				else:
+					_draw_svg_path_nib(img, hgt, "M12 50 L8 62", Vector2(x, y), sc, ink_col, 0.85)
+				x += pw
+			else:
+				x += gw * 0.5
+	_last_hgt = hgt
+	return img
+
+
 # ---------------------------------------------------------------- Hill Talei (the Izani capitals, 60 x 80, turned)
 const TALEI_GLYPHS: Dictionary = {
 	"a": "M10 70 L22 10 L38 10 L50 70 M16 44 L44 44", "e": "M46 10 L12 10 L12 70 L46 70 M12 40 L34 40",
@@ -247,6 +431,156 @@ static func talei_plaque_image(text: String) -> Image:
 			x -= div
 			_dot(img, hgt, Vector2(x + div * 0.5, y + 30 * sc), 3.4 * sc, TALEI_RED, 0.9)
 			_dot(img, hgt, Vector2(x + div * 0.5, y + 52 * sc), 3.4 * sc, TALEI_RED, 0.9)
+	_last_hgt = hgt
+	return img
+
+
+# ---------------------------------------------------------------- Eternian (72 signs + 10 numerals + 4 frames from core/script/eternian-signs.json)
+const ET_INK_BLACK := Color(0.086, 0.086, 0.10)
+const ET_INK_WHITE := Color(0.957, 0.945, 0.91)
+const ET_SEAL_VERM := Color(0.722, 0.161, 0.118)
+const ET_INK_GOLD := Color(0.875, 0.690, 0.220)
+const ET_COBALT_BG := Color(0.122, 0.247, 0.478)
+const ET_PORC_BG := Color(0.949, 0.937, 0.910)
+
+static var _et_json: Dictionary = {}
+
+
+static func _ensure_eternian_json() -> Dictionary:
+	if not _et_json.is_empty():
+		return _et_json
+	for p in ["res://data/script/eternian-signs.json", ProjectSettings.globalize_path("res://../core/script/eternian-signs.json")]:
+		if FileAccess.file_exists(p):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if parsed is Dictionary:
+				_et_json = parsed as Dictionary
+				return _et_json
+	return _et_json
+
+
+static func _fill_et_polys(img: Image, hgt: PackedFloat32Array, polys: Array, origin: Vector2, sc: float, col: Color, elev: float) -> void:
+	var iw := img.get_width()
+	var ih := img.get_height()
+	for raw_poly in polys:
+		var poly_arr: Array = raw_poly as Array
+		if poly_arr.size() < 3:
+			continue
+		var pts := PackedVector2Array()
+		var min_y := 1e9
+		var max_y := -1e9
+		for pt in poly_arr:
+			var p2 := origin + Vector2(float(pt[0]), float(pt[1])) * sc
+			pts.append(p2)
+			min_y = minf(min_y, p2.y)
+			max_y = maxf(max_y, p2.y)
+		# Scanline fill + crisp edge anti-alias stroke
+		for py in range(clampi(int(floorf(min_y)), 0, ih - 1), clampi(int(ceilf(max_y)), 0, ih - 1) + 1):
+			var y_mid := float(py) + 0.5
+			var xs: Array[float] = []
+			var m := pts.size()
+			for i in range(m):
+				var a := pts[i]
+				var b := pts[(i + 1) % m]
+				if (a.y <= y_mid and b.y > y_mid) or (b.y <= y_mid and a.y > y_mid):
+					xs.append(a.x + (y_mid - a.y) * (b.x - a.x) / (b.y - a.y))
+			xs.sort()
+			var k := 0
+			while k + 1 < xs.size():
+				for px in range(clampi(int(floorf(xs[k])), 0, iw - 1), clampi(int(ceilf(xs[k + 1])), 0, iw - 1) + 1):
+					img.set_pixel(px, py, col)
+					hgt[py * iw + px] = maxf(hgt[py * iw + px], elev)
+				k += 2
+		for i in range(pts.size()):
+			_seg(img, hgt, pts[i], pts[(i + 1) % pts.size()], 0.7 * sc, col, elev)
+
+
+static func eternian_plaque_mat(items: Array, dir: String = "h", scheme: String = "office") -> StandardMaterial3D:
+	var key := "eternian::" + scheme + "::" + dir + "::" + "|".join(PackedStringArray(items))
+	if _cache.has(key):
+		return _cache[key]
+	var img := eternian_plaque_image(items, dir, scheme)
+	var sm := _finish(img, _last_hgt, -2.0 if scheme == "stone" else 2.2, 0.25 if scheme == "heir" else 0.0, 0.30 if scheme in ["office", "heir"] else 0.72)
+	_cache[key] = sm
+	return sm
+
+
+static func eternian_plaque_image(items: Array, dir: String = "h", scheme: String = "office") -> Image:
+	var db := _ensure_eternian_json()
+	var signs: Dictionary = db.get("signs", {}) as Dictionary
+	var frames: Dictionary = db.get("frames", {}) as Dictionary
+	var expanded: Array = []
+	var next_gold := false
+	for raw_it in items:
+		var it := String(raw_it)
+		if it == "!gold":
+			next_gold = true
+			continue
+		if it.begins_with("#"):
+			for i in range(1, it.length()):
+				var nk := "n" + it[i]
+				if signs.has(nk):
+					expanded.append({"k": "sign", "v": nk, "g": next_gold})
+			next_gold = false
+		elif it.contains(":"):
+			expanded.append({"k": "framed", "v": it, "g": next_gold})
+			next_gold = false
+		elif signs.has(it):
+			expanded.append({"k": "sign", "v": it, "g": next_gold})
+			next_gold = false
+
+	var sc := 3.2
+	var cell := 40.0 * sc
+	var gap := 8.0 * sc
+	var cnt := maxi(1, expanded.size())
+	var body_w := cell if dir == "v" else (cnt * cell + (cnt - 1) * gap)
+	var body_h := (cnt * cell + (cnt - 1) * gap) if dir == "v" else cell
+	var img_w := clampi(int(body_w + 80.0), 256, 2048)
+	var img_h := clampi(int(body_h + 80.0), 256, 2048)
+
+	var bg := ET_PORC_BG
+	var ink := ET_INK_BLACK
+	var seal := ET_SEAL_VERM
+	if scheme == "shop":
+		bg = ET_COBALT_BG; ink = ET_INK_WHITE; seal = ET_INK_WHITE
+	elif scheme == "heir":
+		bg = ET_INK_BLACK; ink = ET_INK_GOLD; seal = ET_INK_GOLD
+	elif scheme == "stone":
+		bg = Color(0.58, 0.57, 0.55); ink = Color(0.18, 0.18, 0.20); seal = ink
+
+	var img := Image.create(img_w, img_h, true, Image.FORMAT_RGBA8)
+	var hgt := PackedFloat32Array()
+	hgt.resize(img_w * img_h)
+	for py in range(img_h):
+		for px in range(img_w):
+			var g := 0.96 + 0.06 * fposmod(sin(float(px) * 9.31 + float(py) * 47.1) * 15731.9, 1.0)
+			img.set_pixel(px, py, Color(bg.r * g, bg.g * g, bg.b * g, 1.0))
+
+	var cur := Vector2((img_w - body_w) * 0.5, (img_h - body_h) * 0.5)
+	for e in expanded:
+		var ed: Dictionary = e as Dictionary
+		var use_ink := ET_INK_GOLD if bool(ed["g"]) else ink
+		if String(ed["k"]) == "sign":
+			var sd: Dictionary = signs[String(ed["v"])] as Dictionary
+			_fill_et_polys(img, hgt, sd["polys"] as Array, cur, sc, use_ink, 0.88)
+		else:
+			var parts := String(ed["v"]).split(":", false)
+			if parts.size() == 2 and frames.has(parts[0]) and signs.has(parts[1]):
+				var fr: Dictionary = frames[parts[0]] as Dictionary
+				var sg: Dictionary = signs[parts[1]] as Dictionary
+				var fr_col := ET_INK_GOLD if bool(ed["g"]) else (seal if String(fr.get("ink", "")) == "seal" else use_ink)
+				var bx: Array = fr["box"] as Array
+				var in_orig := cur + Vector2(float(bx[0]), float(bx[1])) * sc
+				var in_sc := sc * float(bx[2])
+				if not bool(fr.get("over", false)):
+					_fill_et_polys(img, hgt, fr["polys"] as Array, cur, sc, fr_col, 0.90)
+					_fill_et_polys(img, hgt, sg["polys"] as Array, in_orig, in_sc, use_ink, 0.88)
+				else:
+					_fill_et_polys(img, hgt, sg["polys"] as Array, in_orig, in_sc, use_ink, 0.88)
+					_fill_et_polys(img, hgt, fr["polys"] as Array, cur, sc, fr_col, 0.95)
+		if dir == "v":
+			cur.y += cell + gap
+		else:
+			cur.x += cell + gap
 	_last_hgt = hgt
 	return img
 

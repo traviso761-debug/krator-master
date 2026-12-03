@@ -10,7 +10,7 @@
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
     "core/catalog/krator-furniture-core.js": "27a2c42dcaefcbe231b8568d6ae5bf744c9540d8f5c5b1a9d647facee7ad7524",
     "core/catalog/krator-furniture-kit.js": "320513af645d785516f769a658fb4b747ca6f8e69f9340aec16b889a62763362",
-    "core/sockets/38-symbols.js": "adabbe8da494a9bec43029f3d19927048cc20d65d013f75870e436847f672f59",
+    "core/sockets/38-symbols.js": "81f681ddf439b6019c2d6d0cfd661cf1176efbbebe5fb7333966e14f4297e4e9",
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
     "kits/catalog/PORT.md": "60b88be25660284714cb06f79e10093912b22318d3c7207626e8b3bb35cd669e",
     "kits/catalog/build.py": "2db7cf172589c79a161c547c3137bfb61bea15084022905ee634fc18ccd25b5c",
@@ -22,13 +22,14 @@
     "kits/catalog/krator-master-furniture-dasri.js": "3fa291cf3bddbdaef888d5251a7e298a70d8da297837ed9fccc5a6bec9a6a5c3",
     "kits/catalog/krator-master-furniture-dzagh-vardzi.js": "3e972d875c67cc755089e754f750ccd9507b42ad841e589df87fc0fc717280b5",
     "kits/catalog/krator-master-furniture-eastabyss.js": "c954ea72a5a724eda8543e81d2d49a6aed07bbc58e3e4ee7953c187e7a1fa5f1",
-    "kits/catalog/krator-master-furniture-eternian.js": "bbbea71651baf5596b2d3ab3206e4d39383779ee44fc8de53755d7246473df07",
+    "kits/catalog/krator-master-furniture-eternian.js": "ead4ce3317fb84eb9b64878f6ad014ef0c86513dd018deb830982f9b4ee8a514",
     "kits/catalog/krator-master-furniture-fellgang.js": "211f47d7d67a007664c43be852c9ba9618f9223602727b5311ab5839c8412f52",
     "kits/catalog/krator-master-furniture-generic-fruit.js": "858ded98e076a6c6f96b5350718a514da4ecf5b161bcaed0805b837999b5dba5",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-geomancer.js": "4c462aacb2e870e6ec0676053c9be0baee6291037410dcb46ffdaef26f27ccd3",
     "kits/catalog/krator-master-furniture-guari.js": "88e5beb9fae493b20dc1c745c22bec6a1a2d6a4270535b0d9cb969c391010c25",
+    "kits/catalog/krator-master-furniture-hayrant.js": "ac9e0d178bf7ae3f33183abc1ef7c32e3e9f0bfef5bf87ca3907686eb2227947",
     "kits/catalog/krator-master-furniture-hill-talei.js": "fa4a7c9ca522313032a1ba486a98b52f82599cb7ed073ced86304ec16d9aff92",
     "kits/catalog/krator-master-furniture-hykkousoi.js": "45088793492fce16275d92a0e95e5e3f05777d4ecc2eeba49df824987ed62f71",
     "kits/catalog/krator-master-furniture-islander.js": "4be0cc250e9da1c81c2eb016154555ffb50e2e54726b17fa483d09ff133c7e8f",
@@ -55,15 +56,17 @@
     "kits/catalog/krator-master-furniture-screamer.js": "454e4f963eca4a6a15bc2f4f7310d251d9581c5faa03f3e6d9a037f2e0915697",
     "kits/catalog/krator-master-furniture-scyvoi.js": "0a191e5787635fb652aac512b64c503ed8ce2e40d368b56cc53799689aa91e6e",
     "kits/catalog/krator-master-furniture-shumari.js": "b9b8961cb91b7d4b4cf467d9829542d194ee60fcf7c6d41f5dea0c6ee18ba759",
+    "kits/catalog/krator-master-furniture-sw-arcology.js": "02034df2f4e06e5f8d0151453d9c2007084979b2ad4c697fc7d7799b002b7e76",
     "kits/catalog/krator-master-furniture-tabisti.js": "67feb2003f555d2d92cf2a4109778329ca081b9e917d6bd0979b43856cce1f1c",
     "kits/catalog/krator-master-furniture-talia.js": "787d7995661567f6493aca06b2aed05c8973219410bb9b70eeb8825b5437bffe",
     "kits/catalog/krator-master-furniture-talovolci.js": "162540c7dc09ab89d8a2ba13303d14313cdf74d95cf30b5b58db09c1528f6525",
     "kits/catalog/krator-master-furniture-timpar-kuran.js": "7aa1b80cd743a8ef6c8a57be9c6b7cedf27388a6b23591ff4e1b88c53ebaea94",
     "kits/catalog/krator-master-furniture-tungang.js": "e91b5219dc08c0808d8487f3301affbe0de4f039d1868bf08eeb10ef50054a1a",
-    "kits/catalog/krator-master-furniture-voth.js": "ecaaa8edd850358e6e121d114954cc9427cc87b76f437d680842ec39dc26cf1e",
+    "kits/catalog/krator-master-furniture-voth.js": "164ec038c7f19b3e86a1a1871dddf29aa5e6e9cd6f5c25bc1032ae6ba881087b",
     "kits/catalog/krator-master-furniture-xanadu.js": "886e48ac3a05bf501c50f6be01583fa72181bd59fe8012e7e049fdf826f27209",
     "kits/catalog/krator-master-furniture-yuni-common.js": "83e51a44ed9323529bb3e2d312c1b5550523f6ff6bc44d0677b60cedc87b5cd7",
     "kits/catalog/krator-master-furniture-yuni.js": "2713a2fec5842d71729967a0b73d73024e122dfbde03594e8d380653932d9eb9",
+    "kits/catalog/krator-master-furniture-yusar-wheel.js": "4227e2c9c4504794623e7527b0efd6fd77a47cbb29b7181a57f74a7fc2d33357",
     "kits/catalog/krator-master-furniture-zeijani.js": "407280d6f0bf33842c9d8114d1435d795d7659fc800f8298adb2bdc75feebf2f",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/catalog/src/00-head.html": "d9e9d85686c150ca6b68f53cc77e49bf804c168fff8304e6d8346cd4c6129810",
@@ -85,17 +88,17 @@
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/catalog": "3392918e69deb5e785188da81937b841d4ed098f2367f6d8a88f5a6839c2dbab",
+    "kits/catalog": "a3c7ad302c8b5700fd7d24436ffdaefc8b49eb7cde22cfd0bc3ed7cc652bdcda",
     "kits/catalog/src": "7b25856ff7f3f488ee7348c0e2d05df7e2a5925a636a1919d057a19556b47bb2"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "004705a874d824e1a109f884062a7b19a9b98f46be2abbc65e231a62a04aa478",
-    "kits/catalog/dist/catalog.html": "08d6565ff19eecdd70b80e1f5688f4ce3e677c52f59314d09f8f21963f0574a6"
+    "kits/catalog/build-manifest.json": "b162c2bccc8acd34e52c1d496dfa758f0c33d5f1112a7695caaef1b6aa1d5c0d",
+    "kits/catalog/dist/catalog.html": "4bb6607c8d024790de13e8b44b71a742edba804541118ded058b86a8612cbce8"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "9a221a5e48ff5c0583096b1ec4c35fc630e29eef1f40e9846cdaff6fb5c2862b",
-    "kits/catalog/dist/catalog.html": "08d6565ff19eecdd70b80e1f5688f4ce3e677c52f59314d09f8f21963f0574a6"
+    "kits/catalog/build-manifest.json": "0574a0f052a8bca1ee551193079fe53675cf284ee8c200835a896ee9d4ad03ac",
+    "kits/catalog/dist/catalog.html": "4bb6607c8d024790de13e8b44b71a742edba804541118ded058b86a8612cbce8"
    }
   }
  }

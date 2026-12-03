@@ -1,0 +1,91 @@
+{
+ "edit": "5.1 edit 45: South Rim & East-Wildcat warm benches, Kraghoul & Warden Tribe (2026-12-02)",
+ "date": "2026-12-02",
+ "key": "5.1e45",
+ "moved_cells": 849,
+ "benches": {
+  "bench_wildcat_east": {
+   "center": [
+    482.0,
+    1474.0
+   ],
+   "cells": 149,
+   "km2": 596,
+   "elev_was_median": 3936,
+   "elev_now_median": 1018
+  },
+  "bench_srim_west": {
+   "center": [
+    568.0,
+    1564.0
+   ],
+   "cells": 118,
+   "km2": 472,
+   "elev_was_median": -259,
+   "elev_now_median": 950
+  },
+  "bench_srim_east": {
+   "center": [
+    672.0,
+    1592.0
+   ],
+   "cells": 144,
+   "km2": 576,
+   "elev_was_median": -1029,
+   "elev_now_median": 900
+  },
+  "ledge_high_eave": {
+   "center": [
+    568.0,
+    1572.0
+   ],
+   "cells": 51,
+   "km2": 204,
+   "elev_was_median": 3241,
+   "elev_now_median": 1490
+  },
+  "ledge_sun_shelf": {
+   "center": [
+    674.0,
+    1602.0
+   ],
+   "cells": 51,
+   "km2": 204,
+   "elev_was_median": 2272,
+   "elev_now_median": 1440
+  }
+ },
+ "rivers_kept_downhill": 0,
+ "pins_added": [
+  "Kraghoul",
+  "Sunstep Bench",
+  "Cleft-Town",
+  "High-Eave",
+  "Vent-Gallery",
+  "Sun-Shelf",
+  "Spire-Ledge"
+ ],
+ "reclimate": {
+  "cells": 1117,
+  "class_changed": 760,
+  "rain_mean_before_mm": 1137.0,
+  "rain_mean_after_mm": 1006.0,
+  "classes_now": {
+   "Af": 12,
+   "Am": 12,
+   "Aw": 43,
+   "Csa": 411,
+   "Csb": 28,
+   "Cfa": 204,
+   "Cfb": 125,
+   "Dsb": 85,
+   "Dsc": 116,
+   "Dfb": 33,
+   "Dfc": 40,
+   "ET": 4,
+   "XA": 4
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

@@ -76,6 +76,8 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
+    "--xanadu": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
+    "--xanadu-sphere": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
     "--catch-bowl": ("res://catch_bowl.tscn", [], "Catch & Bowl Open World"),
     "--creator": ("res://character_creator.tscn", [], "Standalone 3D Character Creator"),
     "--party": ("res://party_yard.tscn", [], "Party Yard — the twin sisters, inventory, equipment, hauling & carts"),

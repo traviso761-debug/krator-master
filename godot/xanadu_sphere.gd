@@ -1,0 +1,1024 @@
+# FUNCTIONAL XANADU SPHERE — COMBINED 6-POLYGON OPEN-WORLD SLICE (`godot/xanadu_sphere.gd`)
+#
+#   godot --path godot xanadu_sphere.tscn
+#   godot --path godot xanadu_sphere.tscn -- --at=erehwon_vale --weather=alpenglow
+#
+# Combines 6 contiguous Scale Model 5.1 biome polygons (1,160 x 886 km at 2 km/px):
+#   1. Xanadu (Vale & Lake of Erehwon -> Theodiga Cascades -> Lake Gihon Basin -> West Lizardmen outlet)
+#   2. Opal Valley (Lāiṭwāl, Rēnbō-Phāl, moonglass sinter)
+#   3. Oidong Valley (Longsong Monastery, Strongbow Great Cataract)
+#   4. Twins Pass (Weighbridge & Red Cisterns)
+#   5. God's Hearth (Prismatic geothermal basin & mineral terraces)
+#   6. The Catch (Oases, stops & salt pans)
+#
+# Features:
+#   - Live [T] Subregion Look & Terrain Tuner (Vertical Contrast, Dream Saturation, Alpenglow,
+#     Terrace Steps, Outside Dim, Sun Hour, Weather, Save Preset JSON)
+#   - Full Trade & Diplomacy simulation everywhere in the polygon (`KSimWorldPolities` + `KSimPolityHud` [P])
+#   - Latest delivered GLB setpieces across all 6 polygons + rigged `KratorCaravanSpawner` & `KratorWatercraftSpline`
+#   - Direct 1:1 entry into playable settlements (`erewhon`, `qiblai`, `strongbow`, `lightwall`, `gihon`, `oidong`, etc.)
+extends Node3D
+
+const DATA := "res://data/xanadu-sphere/"
+const KratorSky := preload("res://krator/sky.gd")
+const GROUND_SHADER := preload("res://shaders/xanadu_sphere_ground.gdshader")
+const WATER_SHADER := preload("res://shaders/catch_bowl_water.gdshader")
+const KGroundLayersScript := preload("res://krator/kground_layers.gd")
+
+const POLITY_IDS := [
+	"erewhon",
+	"theodiga_city",
+	"gihon",
+	"longsong_monastery",
+	"strongbow",
+	"lightwall",
+	"godshearth_camp",
+	"twins_pass",
+]
+
+const PLAYABLE_SCENES := [
+	{"label": "Erehwon (1:1 Lake of Dreams)", "scene": "res://erewhon.tscn"},
+	{"label": "Qiblai (1:1 Eight-Orders City)", "scene": "res://qiblai.tscn"},
+	{"label": "Gihon (1:1 Lower Basin & Mint)", "scene": "res://gihon.tscn"},
+	{"label": "Strongbow (1:1 Oidong Cataract)", "scene": "res://strongbow.tscn"},
+	{"label": "Lāiṭwāl (1:1 Opal Valley)", "scene": "res://lightwall.tscn"},
+	{"label": "Longsong / Oidong (1:1 Valley)", "scene": "res://oidong.tscn"},
+	{"label": "Xanadu Lake Town (1:1)", "scene": "res://xanadu_lake_town.tscn"},
+	{"label": "Xanadu March Post (1:1)", "scene": "res://xanadu_march_post.tscn"},
+	{"label": "Catch-Bowl Full Host", "scene": "res://catch_bowl.tscn"},
+]
+
+var meta: Dictionary = {}
+var _nx := 0
+var _nz := 0
+var _m := 2000.0
+var _lo := -2600.0
+var _hi := 24822.5
+var _box_x0 := 744.0
+var _box_y0 := 1272.0
+
+var _heights := PackedFloat32Array()
+var _wlevels := PackedFloat32Array()
+var _wmask := PackedByteArray()
+var _rain_mm := PackedFloat32Array()
+var _temp_c := PackedFloat32Array()
+var _poly_idx := PackedByteArray()
+var _inside_mask := PackedByteArray()
+
+var sky_node: Node3D = null
+var env: WorldEnvironment = null
+var sun: DirectionalLight3D = null
+var fx: KratorAtmosFx = null
+var cam: Camera3D = null
+
+var terrain_root: Node3D = null
+var terrain: MeshInstance3D = null
+var terrain_mat: ShaderMaterial = null
+var terrain_body: StaticBody3D = null
+var water_mesh: MeshInstance3D = null
+var water_mat: ShaderMaterial = null
+var setpieces_root: Node3D = null
+var routes_root: Node3D = null
+var caravans: KratorCaravanSpawner = null
+var watercraft_erehwon: KratorWatercraftSpline = null
+var watercraft_gihon: KratorWatercraftSpline = null
+
+var norm_tex: ImageTexture = null
+var climate_tex: ImageTexture = null
+var layer_albedo_arr: Texture2DArray = null
+var layer_nr_arr: Texture2DArray = null
+
+# Governance, Trade & Diplomacy (everywhere in Xanadu Sphere)
+var world_polities: KSimWorldPolities = null
+var polity_hud: KSimPolityHud = null
+var active_polity_id: String = "erewhon"
+
+# Live Tuning State
+var vertical_exag := 1.45
+var dream_saturation := 1.24
+var alpenglow_strength := 0.44
+var terrace_strength := 0.62
+var outside_dim := 0.30
+var subregion_tint := Color(1.0, 1.0, 1.0)
+var sun_hour := 16.2
+var current_weather := "alpenglow"
+var active_subregion_id := "erehwon_vale"
+
+# Navigation State
+var walk_mode := false
+var cam_yaw := -0.45
+var cam_pitch := -0.34
+var fly_speed := 18000.0
+var _drag_look := false
+
+# Live UI Controls
+var hud_layer: CanvasLayer = null
+var tuner_panel: PanelContainer = null
+var status_lbl: Label = null
+var vibe_lbl: Label = null
+var polity_opt: OptionButton = null
+var scene_opt: OptionButton = null
+var _sl_vexag: HSlider = null
+var _sl_sat: HSlider = null
+var _sl_alpen: HSlider = null
+var _sl_terrace: HSlider = null
+var _sl_dim: HSlider = null
+var _sl_hour: HSlider = null
+
+
+func _ready() -> void:
+	if not _load_meta_and_rasters():
+		return
+	_build_sky_and_atmos()
+	_build_terrain_and_collider()
+	_build_water()
+	_build_setpieces_and_routes()
+	_build_caravans_and_watercraft()
+	_build_polities_and_diplomacy()
+	_build_camera()
+	_build_tuner_hud()
+
+	var start_sub := _arg("at", "erehwon_vale")
+	var start_weather := _arg("weather", "alpenglow")
+	set_weather(start_weather)
+	fly_to_subregion(start_sub)
+	print("xanadu-sphere: %d x %d samples (%.0f m/px), %d polygons, %d sites, %d subregions, %d polities (residual=%.6f T)" % [
+		_nx, _nz, _m,
+		(meta.get("polygons", []) as Array).size(),
+		(meta.get("sites", []) as Array).size(),
+		(meta.get("subregions", []) as Array).size(),
+		world_polities.governances.size() if world_polities != null else 0,
+		world_polities.conservation_residual() if world_polities != null else -1.0,
+	])
+
+
+func _arg(k: String, d: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--" + k + "="):
+			return a.substr(k.length() + 3)
+	return d
+
+
+func px_to_world(px: float, py: float) -> Vector2:
+	return Vector2((px - _box_x0) * _m, (py - _box_y0) * _m)
+
+
+func _load_meta_and_rasters() -> bool:
+	var f := FileAccess.open(DATA + "meta.json", FileAccess.READ)
+	if f == null:
+		push_error("xanadu_sphere: missing " + DATA + "meta.json")
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (parsed is Dictionary):
+		push_error("xanadu_sphere: invalid meta.json")
+		return false
+	meta = parsed as Dictionary
+	_m = float(meta.get("m_per_sample", 2000.0))
+	var hinfo: Dictionary = meta.get("height", {}) as Dictionary
+	_lo = float(hinfo.get("lo", -2600.0))
+	_hi = float(hinfo.get("hi", 24822.5))
+	var box: Array = meta.get("box_px", [744, 1272, 1324, 1715]) as Array
+	_box_x0 = float(box[0])
+	_box_y0 = float(box[1])
+
+	var himg := Image.new()
+	if himg.load(DATA + "height.png") != OK:
+		push_error("xanadu_sphere: failed to load height.png")
+		return false
+	_nx = himg.get_width()
+	_nz = himg.get_height()
+	var n_tot := _nx * _nz
+	_heights.resize(n_tot)
+	_wlevels.resize(n_tot)
+	_wmask.resize(n_tot)
+	_rain_mm.resize(n_tot)
+	_temp_c.resize(n_tot)
+	_poly_idx.resize(n_tot)
+	_inside_mask.resize(n_tot)
+
+	var wimg := Image.new()
+	var has_w := wimg.load(DATA + "water.png") == OK and wimg.get_width() == _nx and wimg.get_height() == _nz
+	var limg := Image.new()
+	var has_l := limg.load(DATA + "wlevel.png") == OK and limg.get_width() == _nx and limg.get_height() == _nz
+	var rimg := Image.new()
+	var has_r := rimg.load(DATA + "rain.png") == OK and rimg.get_width() == _nx and rimg.get_height() == _nz
+	var timg := Image.new()
+	var has_t := timg.load(DATA + "temp.png") == OK and timg.get_width() == _nx and timg.get_height() == _nz
+	var pimg := Image.new()
+	var has_p := pimg.load(DATA + "polygons.png") == OK and pimg.get_width() == _nx and pimg.get_height() == _nz
+	var iimg := Image.new()
+	var has_i := iimg.load(DATA + "inside.png") == OK and iimg.get_width() == _nx and iimg.get_height() == _nz
+
+	var clim_bytes := PackedByteArray()
+	clim_bytes.resize(n_tot * 4)
+
+	for z: int in range(_nz):
+		for x: int in range(_nx):
+			var idx := z * _nx + x
+			var h := _lo + himg.get_pixel(x, z).r * (_hi - _lo)
+			_heights[idx] = h
+			var wm := 1 if (has_w and wimg.get_pixel(x, z).r > 0.5) else 0
+			_wmask[idx] = wm
+			_wlevels[idx] = (_lo + limg.get_pixel(x, z).r * (_hi - _lo)) if (has_l and wm == 1) else h
+			var rn := rimg.get_pixel(x, z).r if has_r else 0.35
+			var tn := timg.get_pixel(x, z).r if has_t else 0.45
+			var pid := int(roundf(pimg.get_pixel(x, z).r * 255.0)) if has_p else 1
+			var ins := 255 if (not has_i or iimg.get_pixel(x, z).r > 0.5) else 0
+			_rain_mm[idx] = rn * 4000.0
+			_temp_c[idx] = tn * 255.0 - 90.0
+			_poly_idx[idx] = pid
+			_inside_mask[idx] = ins
+
+			var b4 := idx * 4
+			clim_bytes[b4] = clampi(int(roundf(rn * 255.0)), 0, 255)
+			clim_bytes[b4 + 1] = clampi(int(roundf(tn * 255.0)), 0, 255)
+			clim_bytes[b4 + 2] = clampi(int(roundf(float(pid) / 8.0 * 255.0)), 0, 255)
+			clim_bytes[b4 + 3] = ins
+
+	var clim_im := Image.create_from_data(_nx, _nz, false, Image.FORMAT_RGBA8, clim_bytes)
+	climate_tex = ImageTexture.create_from_image(clim_im)
+
+	# Smooth finite-difference normal + curvature raster
+	var n_bytes := PackedByteArray()
+	n_bytes.resize(n_tot * 4)
+	for z: int in range(_nz):
+		var zm := maxi(z - 1, 0)
+		var zp := mini(z + 1, _nz - 1)
+		var dz_m := float(zp - zm) * _m
+		for x: int in range(_nx):
+			var xm := maxi(x - 1, 0)
+			var xp := mini(x + 1, _nx - 1)
+			var dx_m := float(xp - xm) * _m
+			var idx := z * _nx + x
+			var hc := _heights[idx]
+			var hl := _heights[z * _nx + xm]
+			var hr := _heights[z * _nx + xp]
+			var hd := _heights[zm * _nx + x]
+			var hu := _heights[zp * _nx + x]
+			var dhx := (hr - hl) / maxf(dx_m, 1.0)
+			var dhz := (hu - hd) / maxf(dz_m, 1.0)
+			var nrm := Vector3(-dhx, 1.0, -dhz).normalized()
+			var lap := hc - 0.25 * (hl + hr + hd + hu)
+			var curv := clampf(0.5 + lap / 240.0, 0.0, 1.0)
+			var b4 := idx * 4
+			n_bytes[b4] = clampi(int(roundf((nrm.x * 0.5 + 0.5) * 255.0)), 0, 255)
+			n_bytes[b4 + 1] = clampi(int(roundf((nrm.y * 0.5 + 0.5) * 255.0)), 0, 255)
+			n_bytes[b4 + 2] = clampi(int(roundf((nrm.z * 0.5 + 0.5) * 255.0)), 0, 255)
+			n_bytes[b4 + 3] = clampi(int(roundf(curv * 255.0)), 0, 255)
+	var n_im := Image.create_from_data(_nx, _nz, false, Image.FORMAT_RGBA8, n_bytes)
+	norm_tex = ImageTexture.create_from_image(n_im)
+	return true
+
+
+func raw_height_at(wx: float, wz: float) -> float:
+	if _nx < 2 or _nz < 2:
+		return 0.0
+	var fx := clampf(wx / _m, 0.0, float(_nx - 1))
+	var fz := clampf(wz / _m, 0.0, float(_nz - 1))
+	var ix := mini(int(fx), _nx - 2)
+	var iz := mini(int(fz), _nz - 2)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var h00 := _heights[iz * _nx + ix]
+	var h10 := _heights[iz * _nx + ix + 1]
+	var h01 := _heights[(iz + 1) * _nx + ix]
+	var h11 := _heights[(iz + 1) * _nx + ix + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+
+
+func height_at(wx: float, wz: float) -> float:
+	return raw_height_at(wx, wz) * vertical_exag
+
+
+func _build_sky_and_atmos() -> void:
+	sky_node = KratorSky.new()
+	sky_node.name = "KratorSky"
+	sky_node.site_px = Vector2(960.0, 1540.0)
+	sky_node.pressure = 1.08
+	sky_node.cover = 0.16
+	sky_node.hour = sun_hour
+	sky_node.day = 112.0
+	add_child(sky_node)
+	sky_node.set_process(false)
+	for ch: Node in sky_node.get_children():
+		if ch is WorldEnvironment:
+			env = ch as WorldEnvironment
+			break
+	if sky_node.env != null:
+		var e: Environment = sky_node.env
+		e.tonemap_mode = Environment.TONE_MAPPER_AGX
+		e.tonemap_agx_contrast = 1.22
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		e.ambient_light_sky_contribution = 0.62
+		e.ambient_light_energy = 0.78
+		e.glow_enabled = true
+		e.glow_intensity = 0.28
+		e.glow_bloom = 0.04
+		e.glow_hdr_threshold = 1.35
+	sun = sky_node.sun
+	if sun != null:
+		sun.shadow_enabled = _arg("noshadow", "") == ""
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_max_distance = 18000.0
+
+	fx = KratorAtmosFx.new()
+	fx.name = "AtmosFx"
+	add_child(fx)
+	if env != null and sun != null:
+		fx.bind(env, sun, sky_node, self)
+
+
+func _build_terrain_and_collider() -> void:
+	terrain_root = Node3D.new()
+	terrain_root.name = "TerrainRoot"
+	terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
+	add_child(terrain_root)
+
+	# Step 2 (290 x 222 vertices) gives crisp 4 km resolution with fast startup & smooth normals
+	var step := maxi(1, int(_arg("step", "2")))
+	var gx := int((_nx - 1) / step) + 1
+	var gz := int((_nz - 1) / step) + 1
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	verts.resize(gx * gz)
+	uvs.resize(gx * gz)
+
+	for z: int in range(gz):
+		var sz := mini(z * step, _nz - 1)
+		var wz := float(sz) * _m
+		for x: int in range(gx):
+			var sx := mini(x * step, _nx - 1)
+			var wx := float(sx) * _m
+			var vi := z * gx + x
+			verts[vi] = Vector3(wx, _heights[sz * _nx + sx], wz)
+			uvs[vi] = Vector2(float(sx) / float(_nx - 1), float(sz) / float(_nz - 1))
+
+	indices.resize((gx - 1) * (gz - 1) * 6)
+	var ii := 0
+	for z: int in range(gz - 1):
+		for x: int in range(gx - 1):
+			var a := z * gx + x
+			var b := a + 1
+			var c := a + gx
+			var d := c + 1
+			indices[ii] = a; indices[ii + 1] = b; indices[ii + 2] = c
+			indices[ii + 3] = b; indices[ii + 4] = d; indices[ii + 5] = c
+			ii += 6
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(verts.size()):
+		st.set_uv(uvs[i])
+		st.add_vertex(verts[i])
+	for idx_v: int in indices:
+		st.add_index(idx_v)
+	st.generate_normals()
+	var t_mesh := st.commit()
+
+	terrain = MeshInstance3D.new()
+	terrain.name = "XanaduSphereTerrain"
+	terrain.mesh = t_mesh
+	terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	terrain_mat = ShaderMaterial.new()
+	terrain_mat.shader = GROUND_SHADER
+	terrain_mat.set_shader_parameter("xs_world_span", Vector2(float(_nx - 1) * _m, float(_nz - 1) * _m))
+	if norm_tex != null and climate_tex != null:
+		terrain_mat.set_shader_parameter("xs_norm_tex", norm_tex)
+		terrain_mat.set_shader_parameter("xs_climate_tex", climate_tex)
+		terrain_mat.set_shader_parameter("has_xs_maps", true)
+
+	# Bind 6-layer KGroundLayers PBR Texture2DArray ("xanadu" or default S4 layers)
+	var kgl: Dictionary = KGroundLayersScript.load_set("xanadu")
+	if kgl.has("albedo_arr") and kgl.has("nr_arr"):
+		layer_albedo_arr = kgl["albedo_arr"] as Texture2DArray
+		layer_nr_arr = kgl["nr_arr"] as Texture2DArray
+	elif KGroundLayersScript.ensure_s4():
+		layer_albedo_arr = KGroundLayersScript.albedo_arr
+		layer_nr_arr = KGroundLayersScript.nr_arr
+	if layer_albedo_arr != null and layer_nr_arr != null:
+		terrain_mat.set_shader_parameter("layer_albedo_arr", layer_albedo_arr)
+		terrain_mat.set_shader_parameter("layer_nr_arr", layer_nr_arr)
+		terrain_mat.set_shader_parameter("has_layers", true)
+	else:
+		terrain_mat.set_shader_parameter("has_layers", false)
+
+	# Pass subregion centers in local meters
+	terrain_mat.set_shader_parameter("erehwon_xz", px_to_world(846.0, 1502.0))
+	terrain_mat.set_shader_parameter("theodiga_xz", px_to_world(895.0, 1546.0))
+	terrain_mat.set_shader_parameter("gihon_xz", px_to_world(924.0, 1584.0))
+	terrain_mat.set_shader_parameter("opal_xz", px_to_world(962.0, 1470.0))
+	terrain_mat.set_shader_parameter("godshearth_xz", px_to_world(1134.0, 1424.0))
+	_sync_shader_uniforms()
+	terrain.material_override = terrain_mat
+	terrain_root.add_child(terrain)
+
+	# Volumetric HeightMapShape3D collider (zero ConcavePolygonShape3D!)
+	var hm_step := 4
+	var hgx := int((_nx - 1) / hm_step) + 1
+	var hgz := int((_nz - 1) / hm_step) + 1
+	var hdata := PackedFloat32Array()
+	hdata.resize(hgx * hgz)
+	for z: int in range(hgz):
+		var sz := mini(z * hm_step, _nz - 1)
+		for x: int in range(hgx):
+			var sx := mini(x * hm_step, _nx - 1)
+			hdata[z * hgx + x] = _heights[sz * _nx + sx]
+	var hshape := HeightMapShape3D.new()
+	hshape.map_width = hgx
+	hshape.map_depth = hgz
+	hshape.map_data = hdata
+
+	terrain_body = StaticBody3D.new()
+	terrain_body.name = "TerrainHeightCollider"
+	var col := CollisionShape3D.new()
+	col.name = "HeightMapShape"
+	col.shape = hshape
+	var span_x := float((hgx - 1) * hm_step) * _m
+	var span_z := float((hgz - 1) * hm_step) * _m
+	col.scale = Vector3(float(hm_step) * _m, 1.0, float(hm_step) * _m)
+	col.position = Vector3(span_x * 0.5, 0.0, span_z * 0.5)
+	terrain_body.add_child(col)
+	terrain_root.add_child(terrain_body)
+
+
+func _build_water() -> void:
+	# Build contoured water surface only over water pixels (zero z-fighting)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w_tris := 0
+	var step := 2
+	for z: int in range(0, _nz - step, step):
+		for x: int in range(0, _nx - step, step):
+			var i00 := z * _nx + x
+			var i10 := z * _nx + mini(x + step, _nx - 1)
+			var i01 := mini(z + step, _nz - 1) * _nx + x
+			var i11 := mini(z + step, _nz - 1) * _nx + mini(x + step, _nx - 1)
+			if _wmask[i00] == 0 and _wmask[i10] == 0 and _wmask[i01] == 0 and _wmask[i11] == 0:
+				continue
+			var y00 := maxf(_wlevels[i00], _heights[i00] + 18.0)
+			var y10 := maxf(_wlevels[i10], _heights[i10] + 18.0)
+			var y01 := maxf(_wlevels[i01], _heights[i01] + 18.0)
+			var y11 := maxf(_wlevels[i11], _heights[i11] + 18.0)
+			var x0 := float(x) * _m
+			var x1 := float(mini(x + step, _nx - 1)) * _m
+			var z0 := float(z) * _m
+			var z1 := float(mini(z + step, _nz - 1)) * _m
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(x0 * 0.0001, z0 * 0.0001)); st.add_vertex(Vector3(x0, y00, z0))
+			st.set_uv(Vector2(x1 * 0.0001, z0 * 0.0001)); st.add_vertex(Vector3(x1, y10, z0))
+			st.set_uv(Vector2(x0 * 0.0001, z1 * 0.0001)); st.add_vertex(Vector3(x0, y01, z1))
+			st.set_uv(Vector2(x1 * 0.0001, z0 * 0.0001)); st.add_vertex(Vector3(x1, y10, z0))
+			st.set_uv(Vector2(x1 * 0.0001, z1 * 0.0001)); st.add_vertex(Vector3(x1, y11, z1))
+			st.set_uv(Vector2(x0 * 0.0001, z1 * 0.0001)); st.add_vertex(Vector3(x0, y01, z1))
+			w_tris += 2
+
+	if w_tris == 0:
+		return
+	water_mesh = MeshInstance3D.new()
+	water_mesh.name = "XanaduSphereWater"
+	water_mesh.mesh = st.commit()
+	water_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water_mat = ShaderMaterial.new()
+	water_mat.shader = WATER_SHADER
+	water_mesh.material_override = water_mat
+	terrain_root.add_child(water_mesh)
+
+
+func _strip_trimesh_colliders(node: Node) -> void:
+	for ch: Node in node.get_children():
+		if ch is CollisionShape3D and (ch as CollisionShape3D).shape is ConcavePolygonShape3D:
+			ch.queue_free()
+		else:
+			_strip_trimesh_colliders(ch)
+
+
+func _spawn_glb_landmark(glb_path: String, label_key: String, world_xz: Vector2, scale_m: float, yaw_deg: float = 0.0) -> void:
+	if not ResourceLoader.exists(glb_path):
+		return
+	var packed: Resource = load(glb_path)
+	if not (packed is PackedScene):
+		return
+	var inst := (packed as PackedScene).instantiate()
+	if not (inst is Node3D):
+		inst.free()
+		return
+	var n3 := inst as Node3D
+	n3.name = label_key.validate_node_name()
+	_strip_trimesh_colliders(n3)
+	var wy := raw_height_at(world_xz.x, world_xz.y)
+	n3.position = Vector3(world_xz.x, wy + 12.0, world_xz.y)
+	n3.scale = Vector3.ONE * scale_m
+	n3.rotation_degrees.y = yaw_deg
+	terrain_root.add_child(n3)
+
+
+func _build_setpieces_and_routes() -> void:
+	setpieces_root = Node3D.new()
+	setpieces_root.name = "DeliveredSetpieces"
+	terrain_root.add_child(setpieces_root)
+
+	# Place latest delivered GLB hero setpieces across all 6 polygons (scaled for macro visibility)
+	var landmarks := [
+		# 1. Xanadu: Erehwon, Theodiga Cascades, Lake Gihon
+		{"glb": "res://data/vehicles/xanadu_palanquin.glb", "id": "ErehwonPalanquin", "px": [846.0, 1502.0], "scale": 140.0, "yaw": 24.0},
+		{"glb": "res://data/xanadu/azure_dream_shutter_and_cot.glb", "id": "ErehwonDreamHall", "px": [852.0, 1508.0], "scale": 160.0, "yaw": 12.0},
+		{"glb": "res://data/xanadu/theodiga_great_prayer_wheel.glb", "id": "TheodigaPrayerWheel", "px": [895.0, 1546.0], "scale": 180.0, "yaw": 45.0},
+		{"glb": "res://data/xanadu/flashing_eye_heliograph.glb", "id": "TheodigaHeliograph", "px": [902.0, 1552.0], "scale": 150.0, "yaw": -30.0},
+		{"glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb", "id": "GihonBullionScale", "px": [924.0, 1584.0], "scale": 180.0, "yaw": 0.0},
+		{"glb": "res://data/xanadu/gihon_qud_coin_press.glb", "id": "GihonCoinPress", "px": [930.0, 1588.0], "scale": 160.0, "yaw": 60.0},
+		{"glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GihonWestWatchBeacon", "px": [878.0, 1598.0], "scale": 170.0, "yaw": -80.0},
+		# 2. Opal Valley
+		{"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "id": "OpalValleyTrailKit", "px": [962.0, 1470.0], "scale": 120.0, "yaw": 15.0},
+		# 3. Oidong Valley (Longsong & Strongbow)
+		{"glb": "res://data/oidong/longsong_cham_stage.glb", "id": "LongsongChamStage", "px": [1042.0, 1510.0], "scale": 150.0, "yaw": 30.0},
+		{"glb": "res://data/oidong/longsong_krator_map_table.glb", "id": "OidongMapTable", "px": [1034.0, 1518.0], "scale": 140.0, "yaw": -15.0},
+		# 4. Twins Pass
+		{"glb": "res://data/catch_bowl/twins_passes_compounds.glb", "id": "TwinsPassCompounds", "px": [1095.0, 1368.0], "scale": 95.0, "yaw": 18.0},
+		{"glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "TwinsWeighbridge", "px": [1102.0, 1374.0], "scale": 135.0, "yaw": 40.0},
+		{"glb": "res://data/catch_bowl/twins_red_cistern_portcullis_rig.glb", "id": "TwinsRedCistern", "px": [1088.0, 1362.0], "scale": 130.0, "yaw": -20.0},
+		# 5. God's Hearth (geothermal setpieces)
+		{"glb": "res://data/catch_bowl/twins_sinter_weighbridge_rig.glb", "id": "GodsHearthSinterStation", "px": [1134.0, 1424.0], "scale": 155.0, "yaw": 10.0},
+		{"glb": "res://data/xanadu/beacon_shutter_searchlight.glb", "id": "GodsHearthThermalBeacon", "px": [1142.0, 1430.0], "scale": 150.0, "yaw": 75.0},
+		# 6. The Catch (oases & salt works setpieces)
+		{"glb": "res://data/catch_bowl/catch_oases_and_stops_compounds.glb", "id": "CatchOasesCompounds", "px": [1185.0, 1356.0], "scale": 95.0, "yaw": 0.0},
+		{"glb": "res://data/catch_bowl/catch_bitta_alkali_ash_leach_mill.glb", "id": "CatchAlkaliMill", "px": [1192.0, 1364.0], "scale": 135.0, "yaw": 35.0},
+		{"glb": "res://data/catch_bowl/dasri_saqiya_salt_rake_rig.glb", "id": "CatchSaqiyaSaltRig", "px": [1176.0, 1348.0], "scale": 135.0, "yaw": -45.0},
+	]
+	for lm: Dictionary in landmarks:
+		var pxa: Array = lm["px"] as Array
+		_spawn_glb_landmark(String(lm["glb"]), String(lm["id"]), px_to_world(float(pxa[0]), float(pxa[1])), float(lm["scale"]), float(lm["yaw"]))
+
+	# Trade & river route ribbons (ShaderMaterial, zero untextured opaque StandardMaterial3D)
+	routes_root = Node3D.new()
+	routes_root.name = "TradeAndRiverRoutes"
+	terrain_root.add_child(routes_root)
+	var route_shader := Shader.new()
+	route_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform vec3 line_col : source_color = vec3(0.95, 0.76, 0.34);
+void fragment() {
+	ALBEDO = line_col;
+	ALPHA = 0.85;
+}
+"""
+	for rt_any: Variant in (meta.get("routes", []) as Array):
+		if not (rt_any is Dictionary):
+			continue
+		var rt: Dictionary = rt_any as Dictionary
+		var pts_px: Array = rt.get("pts_px", []) as Array
+		if pts_px.size() < 2:
+			continue
+		var imm := ImmediateMesh.new()
+		imm.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+		for p_any: Variant in pts_px:
+			var p: Array = p_any as Array
+			var wp := px_to_world(float(p[0]), float(p[1]))
+			var wy := raw_height_at(wp.x, wp.y) + 140.0
+			imm.surface_add_vertex(Vector3(wp.x, wy, wp.y))
+		imm.surface_end()
+		var mi := MeshInstance3D.new()
+		mi.name = ("Route_" + String(rt.get("id", "route"))).validate_node_name()
+		mi.mesh = imm
+		var sm := ShaderMaterial.new()
+		sm.shader = route_shader
+		var is_river := String(rt.get("kind", "")) == "river"
+		sm.set_shader_parameter("line_col", Color(0.26, 0.84, 0.92) if is_river else Color(0.96, 0.78, 0.36))
+		mi.material_override = sm
+		routes_root.add_child(mi)
+
+
+func _build_caravans_and_watercraft() -> void:
+	# Rigged trade caravans along the Erehwon-Theodiga-Gihon-Oidong-Catch trunk roads
+	caravans = KratorCaravanSpawner.new()
+	caravans.name = "XanaduSphereCaravans"
+	terrain_root.add_child(caravans)
+
+	var route_pts := PackedVector3Array()
+	for px_pt: Array in [[846.0, 1502.0], [895.0, 1546.0], [924.0, 1584.0], [1038.0, 1512.0], [1095.0, 1368.0], [1185.0, 1356.0]]:
+		var wp := px_to_world(float(px_pt[0]), float(px_pt[1]))
+		route_pts.append(Vector3(wp.x, raw_height_at(wp.x, wp.y) + 25.0, wp.y))
+	if caravans.has_method("spawn_caravan"):
+		caravans.call("spawn_caravan", {
+			"id": "xanadu_trunk_caravan",
+			"waypoints": route_pts,
+			"species": ["pack-glyptodont", "bactrian-camel", "yak"],
+			"scale": 85.0,
+			"speed_mps": 420.0,
+		})
+
+	# Lake Erehwon & Lake Gihon cultural watercraft splines
+	var ere_c := px_to_world(846.0, 1502.0)
+	var ere_y := raw_height_at(ere_c.x, ere_c.y) + 45.0
+	watercraft_erehwon = KratorWatercraftSpline.new()
+	watercraft_erehwon.name = "LakeErehwonFleet"
+	terrain_root.add_child(watercraft_erehwon)
+	watercraft_erehwon.setup({
+		"closed": true,
+		"water_y": ere_y,
+		"waypoints": PackedVector3Array([
+			Vector3(ere_c.x - 16000.0, ere_y, ere_c.y - 12000.0),
+			Vector3(ere_c.x + 18000.0, ere_y, ere_c.y - 14000.0),
+			Vector3(ere_c.x + 22000.0, ere_y, ere_c.y + 15000.0),
+			Vector3(ere_c.x - 14000.0, ere_y, ere_c.y + 16000.0),
+		]),
+		"vessels": [
+			{"id": "erehwon_barge_1", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 320.0, "start_t": 0.1},
+			{"id": "erehwon_barge_2", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 280.0, "start_t": 0.6},
+		],
+	})
+
+	var gih_c := px_to_world(924.0, 1584.0)
+	var gih_y := raw_height_at(gih_c.x, gih_c.y) + 45.0
+	watercraft_gihon = KratorWatercraftSpline.new()
+	watercraft_gihon.name = "LakeGihonFleet"
+	terrain_root.add_child(watercraft_gihon)
+	watercraft_gihon.setup({
+		"closed": true,
+		"water_y": gih_y,
+		"waypoints": PackedVector3Array([
+			Vector3(gih_c.x - 18000.0, gih_y, gih_c.y - 10000.0),
+			Vector3(gih_c.x + 16000.0, gih_y, gih_c.y - 12000.0),
+			Vector3(gih_c.x + 14000.0, gih_y, gih_c.y + 14000.0),
+			Vector3(gih_c.x - 16000.0, gih_y, gih_c.y + 12000.0),
+		]),
+		"vessels": [
+			{"id": "gihon_mint_barge", "hull_id": "dalab_ledge_sail_barge", "speed_mps": 300.0, "start_t": 0.25},
+		],
+	})
+
+
+func _build_polities_and_diplomacy() -> void:
+	world_polities = KSimWorldPolities.build_canonical_world()
+	polity_hud = KSimPolityHud.new()
+	polity_hud.name = "XanaduSpherePolityHud"
+	add_child(polity_hud)
+	polity_hud.setup(world_polities, active_polity_id, true)
+
+
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.name = "XanaduSphereCamera"
+	cam.near = 25.0
+	cam.far = 1600000.0
+	cam.fov = 58.0
+	cam.current = true
+	add_child(cam)
+
+
+func _build_tuner_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	hud_layer.name = "XanaduSphereHUD"
+	hud_layer.layer = 12
+	add_child(hud_layer)
+
+	# Top compact status bar
+	var top_bar := PanelContainer.new()
+	top_bar.anchor_left = 0.0
+	top_bar.anchor_right = 1.0
+	top_bar.offset_left = 12.0
+	top_bar.offset_right = -12.0
+	top_bar.offset_top = 8.0
+	top_bar.offset_bottom = 42.0
+	var top_style := StyleBoxFlat.new()
+	top_style.bg_color = Color(0.06, 0.08, 0.11, 0.84)
+	top_style.border_color = Color(0.75, 0.62, 0.34, 0.80)
+	top_style.set_border_width_all(1)
+	top_style.set_corner_radius_all(4)
+	top_style.set_content_margin_all(6)
+	top_bar.add_theme_stylebox_override("panel", top_style)
+	hud_layer.add_child(top_bar)
+
+	status_lbl = Label.new()
+	status_lbl.text = "XANADU SPHERE (6 Polygons) | [T] Tuner  [P] Trade & Diplomacy  [V] Walk/Fly  [WASD+RMB] Fly  [F2] Home"
+	status_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
+	top_bar.add_child(status_lbl)
+
+	# Right-side Live Subregion Look & Terrain Tuner drawer ([T])
+	tuner_panel = PanelContainer.new()
+	tuner_panel.name = "SubregionTunerDrawer"
+	tuner_panel.anchor_left = 1.0
+	tuner_panel.anchor_right = 1.0
+	tuner_panel.anchor_top = 0.0
+	tuner_panel.anchor_bottom = 1.0
+	tuner_panel.offset_left = -356.0
+	tuner_panel.offset_right = -12.0
+	tuner_panel.offset_top = 50.0
+	tuner_panel.offset_bottom = -12.0
+	var pstyle := StyleBoxFlat.new()
+	pstyle.bg_color = Color(0.06, 0.07, 0.10, 0.88)
+	pstyle.border_color = Color(0.54, 0.72, 0.82, 0.85)
+	pstyle.set_border_width_all(2)
+	pstyle.set_corner_radius_all(6)
+	pstyle.set_content_margin_all(10)
+	tuner_panel.add_theme_stylebox_override("panel", pstyle)
+	hud_layer.add_child(tuner_panel)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tuner_panel.add_child(scroll)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 6)
+	scroll.add_child(vb)
+
+	var hdr := Label.new()
+	hdr.text = "SUBREGION LOOK & TERRAIN TUNER [T]"
+	hdr.add_theme_color_override("font_color", Color(0.68, 0.90, 0.98))
+	vb.add_child(hdr)
+
+	vibe_lbl = Label.new()
+	vibe_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vibe_lbl.add_theme_color_override("font_color", Color(0.86, 0.88, 0.92))
+	vb.add_child(vibe_lbl)
+
+	# 8 Subregion Quick-Fly grid
+	var sub_grid := GridContainer.new()
+	sub_grid.columns = 2
+	sub_grid.add_theme_constant_override("h_separation", 4)
+	sub_grid.add_theme_constant_override("v_separation", 4)
+	vb.add_child(sub_grid)
+	for sr_any: Variant in (meta.get("subregions", []) as Array):
+		if not (sr_any is Dictionary):
+			continue
+		var sr: Dictionary = sr_any as Dictionary
+		var sid := String(sr.get("id", ""))
+		var b := Button.new()
+		b.text = String(sr.get("name", sid)).split("(")[0].strip_edges()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(Callable(self, "fly_to_subregion").bind(sid))
+		sub_grid.add_child(b)
+
+	# Live Sliders
+	_sl_vexag = _add_slider(vb, "Vertical Contrast", 0.5, 3.0, vertical_exag, 0.05, func(v: float) -> void:
+		vertical_exag = v
+		if terrain_root != null:
+			terrain_root.scale = Vector3(1.0, vertical_exag, 1.0)
+	)
+	_sl_sat = _add_slider(vb, "Dream Saturation", 0.6, 1.85, dream_saturation, 0.02, func(v: float) -> void:
+		dream_saturation = v
+		_sync_shader_uniforms()
+	)
+	_sl_alpen = _add_slider(vb, "Snow Alpenglow", 0.0, 1.25, alpenglow_strength, 0.02, func(v: float) -> void:
+		alpenglow_strength = v
+		_sync_shader_uniforms()
+	)
+	_sl_terrace = _add_slider(vb, "Theodiga Terraces", 0.0, 1.4, terrace_strength, 0.02, func(v: float) -> void:
+		terrace_strength = v
+		_sync_shader_uniforms()
+	)
+	_sl_dim = _add_slider(vb, "Outside Polygon Dim", 0.0, 0.80, outside_dim, 0.02, func(v: float) -> void:
+		outside_dim = v
+		_sync_shader_uniforms()
+	)
+	_sl_hour = _add_slider(vb, "Sun Hour", 5.5, 20.5, sun_hour, 0.1, func(v: float) -> void:
+		sun_hour = v
+		if sky_node != null:
+			sky_node.hour = sun_hour
+			if sky_node.has_method("apply"):
+				sky_node.call("apply")
+	)
+
+	# Weather row
+	var w_lbl := Label.new()
+	w_lbl.text = "Atmosphere & Weather"
+	w_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
+	vb.add_child(w_lbl)
+	var w_grid := GridContainer.new()
+	w_grid.columns = 3
+	vb.add_child(w_grid)
+	for wk: String in ["clear", "mist", "alpenglow", "monsoon", "thermal", "dust"]:
+		var wb := Button.new()
+		wb.text = wk.capitalize()
+		wb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wb.pressed.connect(Callable(self, "set_weather").bind(wk))
+		w_grid.add_child(wb)
+
+	# Polity & Diplomacy selector (links directly to KSimPolityHud [P])
+	var p_lbl := Label.new()
+	p_lbl.text = "Active Polity (Trade & Diplomacy [P])"
+	p_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
+	vb.add_child(p_lbl)
+	var p_row := HBoxContainer.new()
+	vb.add_child(p_row)
+	polity_opt = OptionButton.new()
+	polity_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for pid: String in POLITY_IDS:
+		var pf: KSimFaction = world_polities.factions.get(pid) as KSimFaction
+		polity_opt.add_item(pf.display_name if pf != null else pid)
+	polity_opt.item_selected.connect(func(idx: int) -> void:
+		if idx >= 0 and idx < POLITY_IDS.size():
+			select_polity(POLITY_IDS[idx])
+	)
+	p_row.add_child(polity_opt)
+	var btn_pol := Button.new()
+	btn_pol.text = "Open [P]"
+	btn_pol.pressed.connect(func() -> void:
+		if polity_hud != null:
+			polity_hud.toggle_panel()
+	)
+	p_row.add_child(btn_pol)
+
+	# Enter 1:1 Playable Settlement selector
+	var s_lbl := Label.new()
+	s_lbl.text = "Enter 1:1 Settlement Scene"
+	s_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
+	vb.add_child(s_lbl)
+	var s_row := HBoxContainer.new()
+	vb.add_child(s_row)
+	scene_opt = OptionButton.new()
+	scene_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for sc: Dictionary in PLAYABLE_SCENES:
+		scene_opt.add_item(String(sc["label"]))
+	s_row.add_child(scene_opt)
+	var btn_go := Button.new()
+	btn_go.text = "Enter"
+	btn_go.pressed.connect(func() -> void:
+		var idx := scene_opt.selected
+		if idx >= 0 and idx < PLAYABLE_SCENES.size():
+			var path := String(PLAYABLE_SCENES[idx]["scene"])
+			if ResourceLoader.exists(path):
+				get_tree().change_scene_to_file(path)
+	)
+	s_row.add_child(btn_go)
+
+	# Save tuning button
+	var btn_save := Button.new()
+	btn_save.text = "Save Tuned Look JSON"
+	btn_save.pressed.connect(Callable(self, "save_tuning_preset"))
+	vb.add_child(btn_save)
+
+
+func _add_slider(parent: Node, title: String, lo: float, hi: float, init_val: float, step_v: float, cb: Callable) -> HSlider:
+	var l := Label.new()
+	l.text = "%s: %.2f" % [title, init_val]
+	parent.add_child(l)
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step_v
+	sl.value = init_val
+	sl.value_changed.connect(func(v: float) -> void:
+		l.text = "%s: %.2f" % [title, v]
+		cb.call(v)
+	)
+	parent.add_child(sl)
+	return sl
+
+
+func _sync_shader_uniforms() -> void:
+	if terrain_mat == null:
+		return
+	terrain_mat.set_shader_parameter("dream_saturation", dream_saturation)
+	terrain_mat.set_shader_parameter("alpenglow_strength", alpenglow_strength)
+	terrain_mat.set_shader_parameter("terrace_strength", terrace_strength)
+	terrain_mat.set_shader_parameter("outside_dim", outside_dim)
+	terrain_mat.set_shader_parameter("subregion_tint", Vector3(subregion_tint.r, subregion_tint.g, subregion_tint.b))
+
+
+func select_polity(pid: String) -> void:
+	active_polity_id = pid
+	if polity_hud != null:
+		polity_hud.switch_settlement(pid)
+
+
+func set_weather(kind: String) -> void:
+	current_weather = kind
+	if fx != null and fx.has_method("set_kind"):
+		var mapped := "clear"
+		match kind:
+			"mist": mapped = "haze"
+			"alpenglow": mapped = "clear"
+			"monsoon": mapped = "storm"
+			"thermal": mapped = "haze"
+			"dust": mapped = "dust"
+			_: mapped = "clear"
+		fx.set_kind(mapped)
+	if kind == "alpenglow":
+		sun_hour = 17.6
+		alpenglow_strength = 0.72
+		if _sl_hour != null:
+			_sl_hour.value = sun_hour
+		if _sl_alpen != null:
+			_sl_alpen.value = alpenglow_strength
+		_sync_shader_uniforms()
+
+
+func fly_to_subregion(sub_id: String) -> bool:
+	for sr_any: Variant in (meta.get("subregions", []) as Array):
+		if not (sr_any is Dictionary):
+			continue
+		var sr: Dictionary = sr_any as Dictionary
+		if String(sr.get("id", "")) == sub_id:
+			active_subregion_id = sub_id
+			var cpx: Array = sr.get("center_px", [960, 1540]) as Array
+			var wp := px_to_world(float(cpx[0]), float(cpx[1]))
+			var wy := height_at(wp.x, wp.y)
+			if cam != null:
+				cam.global_position = Vector3(wp.x + 28000.0, wy + 24000.0, wp.y + 42000.0)
+				cam.look_at(Vector3(wp.x, wy + 1200.0, wp.y), Vector3.UP)
+				cam_yaw = cam.rotation.y
+				cam_pitch = cam.rotation.x
+			dream_saturation = float(sr.get("dream_sat", 1.22))
+			alpenglow_strength = float(sr.get("alpenglow", 0.42))
+			var tint_arr: Array = sr.get("tint", [1.0, 1.0, 1.0]) as Array
+			subregion_tint = Color(float(tint_arr[0]), float(tint_arr[1]), float(tint_arr[2]))
+			if _sl_sat != null:
+				_sl_sat.value = dream_saturation
+			if _sl_alpen != null:
+				_sl_alpen.value = alpenglow_strength
+			_sync_shader_uniforms()
+			if vibe_lbl != null:
+				vibe_lbl.text = "%s\n%s" % [String(sr.get("name", sub_id)), String(sr.get("vibe", ""))]
+			# Auto-sync polity drawer to subregion's primary polity
+			var sub_to_polity := {
+				"erehwon_vale": "erewhon",
+				"theodiga_cascades": "theodiga_city",
+				"gihon_basin": "gihon",
+				"opal_valley": "lightwall",
+				"oidong_valley": "strongbow",
+				"twins_pass": "twins_pass",
+				"godshearth": "godshearth_camp",
+				"the_catch": "twins_pass",
+			}
+			if sub_to_polity.has(sub_id):
+				var pid := String(sub_to_polity[sub_id])
+				select_polity(pid)
+				if polity_opt != null:
+					var pi := POLITY_IDS.find(pid)
+					if pi >= 0:
+						polity_opt.select(pi)
+			return true
+	return false
+
+
+func save_tuning_preset() -> String:
+	var out := {
+		"subregion": active_subregion_id,
+		"vertical_exag": vertical_exag,
+		"dream_saturation": dream_saturation,
+		"alpenglow_strength": alpenglow_strength,
+		"terrace_strength": terrace_strength,
+		"outside_dim": outside_dim,
+		"sun_hour": sun_hour,
+		"weather": current_weather,
+		"subregion_tint": [subregion_tint.r, subregion_tint.g, subregion_tint.b],
+	}
+	var path := "user://xanadu_sphere_tuning.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(out, "  "))
+		f.close()
+		if status_lbl != null:
+			status_lbl.text = "Saved tuning preset -> " + path
+	return path
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc := (event as InputEventKey).keycode
+		if kc == KEY_T and tuner_panel != null:
+			tuner_panel.visible = not tuner_panel.visible
+		elif kc == KEY_P and polity_hud != null:
+			polity_hud.toggle_panel()
+		elif kc == KEY_V:
+			walk_mode = not walk_mode
+		elif kc == KEY_F2:
+			if ResourceLoader.exists("res://home.tscn"):
+				get_tree().change_scene_to_file("res://home.tscn")
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			_drag_look = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			fly_speed = clampf(fly_speed * 1.25, 120.0, 120000.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			fly_speed = clampf(fly_speed * 0.80, 120.0, 120000.0)
+	elif event is InputEventMouseMotion and _drag_look and cam != null:
+		var rel := (event as InputEventMouseMotion).relative
+		cam_yaw -= rel.x * 0.0045
+		cam_pitch = clampf(cam_pitch - rel.y * 0.0045, -1.45, 1.45)
+		cam.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
+
+
+func _process(delta: float) -> void:
+	if cam == null:
+		return
+	var dir := Vector3.ZERO
+	if Input.is_key_pressed(KEY_W): dir -= cam.global_basis.z
+	if Input.is_key_pressed(KEY_S): dir += cam.global_basis.z
+	if Input.is_key_pressed(KEY_A): dir -= cam.global_basis.x
+	if Input.is_key_pressed(KEY_D): dir += cam.global_basis.x
+	if Input.is_key_pressed(KEY_E): dir += Vector3.UP
+	if Input.is_key_pressed(KEY_Q): dir -= Vector3.UP
+	if dir.length_squared() > 0.0001:
+		var boost := 2.8 if Input.is_key_pressed(KEY_SHIFT) else 1.0
+		var spd := (65.0 if walk_mode else fly_speed) * boost
+		cam.global_position += dir.normalized() * spd * delta
+		if walk_mode:
+			var gy := height_at(cam.global_position.x, cam.global_position.z)
+			cam.global_position.y = gy + 24.0
