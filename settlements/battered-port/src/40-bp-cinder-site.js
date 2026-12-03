@@ -234,7 +234,10 @@ const BP_SITE = (function(){
   const dRimMin = Math.min(dD1, dD2, dD3, dD4, dD5);
   const rimPad = 1 - smooth(0, 165, dRimMin);
   if (rimPad > 0) {
-   const targetBench = dD1 < 25 ? 132.0 : dD2 < 25 ? 115.0 : dD3 < 25 ? 105.0 : dD4 < 25 ? 98.5 : 95.5;
+   /* each ward's bench weighted by 1/(d+20)^3: continuous across ward borders (a hard pick 25 m out stepped up to 28 m) */
+   const wB = function(d){ const k = Math.max(d, 0) + 20; return 1 / (k * k * k); };
+   const w1 = wB(dD1), w2 = wB(dD2), w3 = wB(dD3), w4 = wB(dD4), w5 = wB(dD5);
+   const targetBench = (w1 * 132.0 + w2 * 115.0 + w3 * 105.0 + w4 * 98.5 + w5 * 95.5) / (w1 + w2 + w3 + w4 + w5);
    const gentle = targetBench + n1 * 3.0 + n2 * 0.9;
    rimH = mix(rimH, Math.max(88.5, gentle), rimPad * 0.85);
   }

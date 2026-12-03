@@ -1,0 +1,128 @@
+extends SceneTree
+## Bè-tõ-pò's sim, headless and standalone (no scene, no ground, no crowd): three days run, then its invariants.
+##   godot --headless --path godot --script res://tests/battered_port_sim_test.gd
+## The town: the census housed (no homeless), sleepers in their beds, every role's post reachable from the worker's home
+## (the cliff stair, the hoists and the vault passage counted), no route failures. The economy: goods and money ledgers
+## close to 0.01. The ships: all four lines arrive and leave; the hoists lift goods and riders; the carts run with their
+## headway (>= 4.8 m) and clear of the lots. Then Skywatch's systems: items (porters' loads in KInventory), news brought
+## and carried out by the ships, unrest reported, the law (a seen theft costs standing, the ledger still closes).
+
+const BpSim := preload("res://battered_port/bp_sim_layer.gd")
+
+var fails := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond:
+		fails += 1
+
+
+func _initialize() -> void:
+	var t0 := Time.get_ticks_msec()
+	var sim: Node3D = BpSim.new()
+	root.add_child(sim)
+	sim.call("setup_simulation", null, null, 0.0, 5.0, null)
+	var cit: Array = sim.get("citizens")
+	var m: Dictionary = sim.get("metrics")
+	print("setup %d ms: %d citizens, %d households, %d places, %d nav nodes, %d hoists, %d carts" % [Time.get_ticks_msec() - t0, cit.size(),
+		(sim.get("households") as Array).size(), (sim.get("places") as Dictionary).size(), int(m.get("nav_nodes", 0)), (sim.get("hoists") as Array).size(), (sim.get("carts") as Array).size()])
+	ok(cit.size() == int(m.get("census_people", -1)) and cit.size() > 1000, "the census housed: %d people (laid %d)" % [cit.size(), int(m.get("census_people", -1))])
+	ok(int(m["homeless"]) == 0, "no homeless (%d)" % int(m["homeless"]))
+	ok((sim.get("hoists") as Array).size() >= 4, "four hoists")
+	ok((sim.get("carts") as Array).size() >= 1, "the carters' carts (%d)" % (sim.get("carts") as Array).size())
+	# every worker's post reachable from home
+	var places: Dictionary = sim.get("places")
+	var bad := 0
+	var checked := 0
+	var roles_seen := {}
+	for c_v: Variant in cit:
+		var c: Dictionary = c_v
+		var w: String = str(c["work"])
+		if w == "" or roles_seen.has(str(c["role"]) + w):
+			continue
+		roles_seen[str(c["role"]) + w] = true
+		var hp: Dictionary = places[c["home"]]
+		var wp: Dictionary = places[w]
+		var r: Dictionary = sim.call("find_route", hp["door"], wp["door"], str(hp["tier"]), str(wp["tier"]))
+		checked += 1
+		if not bool(r["ok"]):
+			bad += 1
+	ok(bad == 0, "every post reachable from its worker's home (%d routes, %d failed)" % [checked, bad])
+	var role_ids := {}
+	for c_v: Variant in cit:
+		role_ids[str((c_v as Dictionary)["role"])] = true
+	for rid: String in (sim.get("roles") as Dictionary):
+		ok(role_ids.has(rid), "role %s has hands" % rid)
+	# three days
+	var t1 := Time.get_ticks_msec()
+	var night_off := -1
+	for h in range(72):
+		sim.call("step_minutes", 60.0)
+		if h == 22:
+			night_off = int(sim.call("off_bed_sleepers"))
+	print("72 h in %d ms" % (Time.get_ticks_msec() - t1))
+	m = sim.get("metrics")
+	ok(night_off == 0, "sleepers in their beds at 03:00 (off-bed %d)" % night_off)
+	ok(int(sim.call("off_bed_sleepers")) == 0, "sleepers in their beds at the end (%d)" % int(sim.call("off_bed_sleepers")))
+	ok(int(m["route_failures"]) == 0, "no route failures (%d)" % int(m["route_failures"]))
+	var L: Dictionary = sim.call("get_ledger_report")
+	ok(bool(L["ok"]), "ledger closes: goods %.5f, money %.5f" % [float(L["max_abs_residual"]), float(L["money_residual"])])
+	ok(int(m["meals"]) > cit.size(), "meals eaten (%d)" % int(m["meals"]))
+	ok(float(m["produced"]) > 0.0, "goods made (%.0f)" % float(m["produced"]))
+	for lid: String in (sim.get("lines") as Dictionary):
+		ok(int(m.get("arrivals:" + lid, 0)) > 0 and int(m.get("departures:" + lid, 0)) > 0,
+			"line %s: %d in, %d out" % [lid, int(m.get("arrivals:" + lid, 0)), int(m.get("departures:" + lid, 0))])
+	ok(int(m["porter_trips"]) > 0, "porters carried loads (%d trips)" % int(m["porter_trips"]))
+	ok(int(m["hoist_runs"]) > 0 and float(m["hoist_goods_up"]) > 0.0, "hoists lifted goods (%d runs, %.0f up, %.0f down)" % [int(m["hoist_runs"]), float(m["hoist_goods_up"]), float(m["hoist_goods_down"])])
+	ok(int(m["hoist_riders"]) > 0, "hoists carried people (%d rides, %d waited)" % [int(m["hoist_riders"]), int(m["hoist_waits"])])
+	ok(int(m["cart_trips"]) > 0, "carts ran (%d trips)" % int(m["cart_trips"]))
+	var cm: float = float(sim.get("clock_min"))
+	var au: Dictionary = sim.call("cart_audit", cm - 1440.0, cm, 0.05)
+	ok(float(au["min_sep"]) >= 4.8, "cart headway >= 4.8 m (min %.2f over %d samples)" % [float(au["min_sep"]), int(au["samples"])])
+	var worst: Array = (au["by_lot"] as Dictionary).keys()
+	worst.sort_custom(func(x, y): return int(au["by_lot"][x]) > int(au["by_lot"][y]))
+	var wl: Array = []
+	for w_v: Variant in worst.slice(0, 8):
+		wl.append("%s x%d at %s" % [w_v, int(au["by_lot"][w_v]), str(au["where"][w_v])])
+	ok(int(au["clips"]) == 0, "carts clear of the lots (%d clips%s)" % [int(au["clips"]), (": " + ", ".join(wl)) if wl.size() else ""])
+	# items
+	var porter := -1
+	for c_v: Variant in cit:
+		if str((c_v as Dictionary)["role"]) == "bp_rigger" and (sim.get("_invs") as Dictionary).has(int((c_v as Dictionary)["idx"])):
+			porter = int((c_v as Dictionary)["idx"])
+			break
+	ok(porter >= 0, "a porter has a KInventory")
+	# news
+	var nr: Dictionary = sim.call("get_news_report")
+	ok((nr["items"] as Array).size() > 0, "news items (%d)" % (nr["items"] as Array).size())
+	ok(int(m.get("news_brought", 0)) > 0 and int(m.get("news_carried_out", 0)) > 0, "ships bring news (%d) and carry it out (%d)" % [int(m.get("news_brought", 0)), int(m.get("news_carried_out", 0))])
+	ok(int(m.get("news_tellings", 0)) > 0, "townsfolk pass it on (%d)" % int(m.get("news_tellings", 0)))
+	var ur: Dictionary = sim.call("get_unrest_report")
+	ok(ur.has("level") and ur.has("stage"), "unrest reported (%s %.2f)" % [str(ur.get("stage", "")), float(ur.get("level", 0.0))])
+	var tr: Dictionary = sim.call("get_trade_report")
+	ok(tr.has("ships") and tr.has("prices"), "trade report (%d ships)" % (tr["ships"] as Array).size())
+	# the law: take from a store with people about
+	var lst: Array = sim.call("storage_list")
+	var pick := -1
+	for i in range(lst.size()):
+		var p: Dictionary = places[lst[i]]
+		var have := false
+		for g: String in (p["stock"] as Dictionary):
+			if float((p["stock"] as Dictionary)[g]) >= 1.0:
+				have = true
+		if have and (sim.call("_law_witnesses", p["door"]) as Array).size() > 0:
+			pick = i
+			break
+	ok(pick >= 0, "a store with witnesses")
+	if pick >= 0:
+		var door: Vector2 = (places[lst[pick]] as Dictionary)["door"]
+		var res: Dictionary = sim.call("player_take", pick, Vector3(door.x, 0.0, door.y))
+		print("  " + str(res.get("line", "")))
+		ok(bool(res["ok"]) and bool(res["seen"]) and float(res["standing"]) < 0.0, "a seen theft costs standing (%.1f)" % float(res.get("standing", 0.0)))
+		sim.call("step_minutes", 30.0)
+		var L2: Dictionary = sim.call("get_ledger_report")
+		ok(bool(L2["ok"]), "ledger closes after the theft: goods %.5f, money %.5f" % [float(L2["max_abs_residual"]), float(L2["money_residual"])])
+	print("HUD: " + str(sim.call("format_sim_hud")))
+	print("%s: %d failed" % ["PASS" if fails == 0 else "FAIL", fails])
+	quit(1 if fails > 0 else 0)

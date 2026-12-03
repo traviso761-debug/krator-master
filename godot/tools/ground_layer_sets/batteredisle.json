@@ -1,0 +1,29 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "Battered Isle's ground-layer set (settlements/battered-port/PLAN-GODOT.md section 1): the worn parasitic cinder cone of Bè-tõ-pò, its palagonite tuff crater ring round the Kettle, the basalt dikes and plug, the black shingle shore. Read by Esper's ground module (godot/esper/es_ground.gd) through godot/data/battered-port/ground.json's `layers` (dir and slots), so the four names below are its four shader slots: base, sand (the gentle ground's patches), rock, scree. The library sets are those biomes/batteredisle/materials.json lays (ground.scoria, ground.shingle, rock.palagonite, rock.columnar).",
+ "set": "batteredisle",
+ "style": {
+  "overlay": "batteredisle",
+  "worldStyle": "cinder-isle",
+  "palette": "batteredisle",
+  "where": "godot/battered_port.gd (Bè-tõ-pò); the isle's other scenes as they come"
+ },
+ "regions": ["godot/data/battered-isle"],
+ "out": "godot/data/ground_layers/batteredisle/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "scoria", "library": "ground.scoria", "tile_m": 2.6,
+   "ground": "the worn cone: red-black vesicular scoria and cinder grit between the thrift and the cinder sedge",
+   "note": "the set the HTML biome lays as its ground (biomes/batteredisle/materials.json ground.scoria)"},
+  {"index": 1, "role": "gentle", "name": "shingle", "library": "ground.shingle", "tile_m": 2.2,
+   "ground": "the shore: black basalt shingle and sand on the Kettle's beaches, the sound's spits and the gentle ground's patches",
+   "note": "the shader's sand slot (biomes/batteredisle/materials.json ground.shingle)"},
+  {"index": 2, "role": "rock", "name": "tuff", "library": "rock.palagonite", "tile_m": 3.0,
+   "ground": "the crater ring's walls and the sea cliffs: hydrovolcanic palagonite tuff, ochre and khaki",
+   "note": "biomes/batteredisle/materials.json rock.palagonite"},
+  {"index": 3, "role": "scree", "name": "basalt", "library": "rock.columnar", "tile_m": 3.2,
+   "ground": "the feeder dikes' jaws, Bare-Stone Head's plug and the talus under them: columnar olivine basalt",
+   "note": "biomes/batteredisle/materials.json rock.basalt"}
+ ]
+}

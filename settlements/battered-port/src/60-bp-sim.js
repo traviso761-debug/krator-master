@@ -270,6 +270,11 @@ const BP_SIM = (function(){
   }, { settlement: 'battered_port' });
 
   function addBPPlace(id, name, kind, x, z, actsMap, yOpt){
+   /* a place set on a landmark's table spot follows the landmark where the town moved it (off a street, out of the crater wall) */
+   for (let k = 0; k < plans.lots.length; k++) {
+    const m = plans.lots[k].movedFrom;
+    if (m && Math.hypot(m[0] - x, m[1] - z) < 2) { x = plans.lots[k].x; z = plans.lots[k].z; break; }
+   }
    const n = nav.nearest(x, z);
    const y = yOpt == null ? BP_SITE.bareGround(x, z) : yOpt;
    return SIM.place({

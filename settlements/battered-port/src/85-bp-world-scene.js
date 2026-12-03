@@ -346,7 +346,7 @@ const BP_WORLD = (function(){
    uvs.push(0, distAcc * 0.25, w * 0.25, distAcc * 0.25);
    if (i < pts.length - 1) {
     const b = i * 2;
-    idx.push(b, b + 1, b + 3, b, b + 3, b + 2);
+    idx.push(b, b + 3, b + 1, b, b + 2, b + 3);   /* wound up (2026-11-30): left, right, next right faced the ground (the inside-out check, 84-100 % down) */
    }
   }
   const g = new THREE.BufferGeometry();

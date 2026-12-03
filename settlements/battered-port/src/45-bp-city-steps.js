@@ -168,13 +168,88 @@ const BP_CITY = (function(){
   { key: 'et_mushroom_cellar',  x: -328, z:  -28, ry: 0.0,   district: 'D7', role: 'Subterranean Palagonite Alecap Vault', y: 5.6, vault: true }
  ];
 
+ /* the centre a footprint (half sizes hw along u, hd across) moves to so that no street or lane reaches it (1.5 m clear of
+    the carriageway): pushed square to the nearest offending segment, a few rounds. The streets are hand-drawn and laid
+    before the landmarks (the step order), so the landmark moves off them, keeping its facing; core/city's own routes keep
+    off landmarks, these cannot */
+ /* a quay building of fixed floor height (the table's y) slid seaward, toward the Kettle's centre, until no ground under its
+    footprint stands over a metre above its floor: the table's spots lay up to 60 m into the crater wall (2026-12-02; the Godot
+    town drew 30 m plinths and buried sheds). It may hang over the water on its front edge; ways and the other landmarks are
+    kept clear after each step (clearOfWays) */
+ function seatOnQuay(c, u, hw, hd, y, ways, others){
+  const G = BP_SITE.bareGround, kc = [BP_SITE.KETTLE.x, BP_SITE.KETTLE.z];
+  const highest = function(p){
+   let m = -1e9;
+   for (let a = -1; a <= 1.0001; a += 0.5) for (let b = -1; b <= 1.0001; b += 0.5) {
+    const x = p[0] + u[0] * hw * a - u[1] * hd * b, z = p[1] + u[1] * hw * a + u[0] * hd * b;
+    m = Math.max(m, G(x, z));
+   }
+   return m;
+  };
+  let p = [c[0], c[1]];
+  for (let k = 0; k < 120 && highest(p) > y + 1.0; k++) {
+   const dx = kc[0] - p[0], dz = kc[1] - p[1], L = Math.hypot(dx, dz) || 1;
+   p = clearOfWays(ways, [p[0] + dx / L, p[1] + dz / L], u, hw, hd, others);
+  }
+  return [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
+ }
+
+ function clearOfWays(ways, c, u, hw, hd, others){
+  const v = [-u[1], u[0]];
+  let x = c[0], z = c[1];
+  for (let it = 0; it < 24; it++) {
+   let worst = 0, nx = 0, nz = 0;
+   /* and 2 m clear of the landmarks already placed (boxes: their support along the line between the centres) */
+   for (let k = 0; others && k < others.length; k++) {
+    const O = others[k];
+    let dx = x - O.x, dz = z - O.z, d = Math.hypot(dx, dz);
+    if (d < 1e-6) { dx = 1; dz = 0; d = 1e-6; }
+    const ux = dx / d, uz = dz / d;
+    const ou = [Math.cos(O.ry), -Math.sin(O.ry)], ov = [-ou[1], ou[0]];
+    const ext = hw * Math.abs(u[0] * ux + u[1] * uz) + hd * Math.abs(v[0] * ux + v[1] * uz)
+     + O.w * 0.5 * Math.abs(ou[0] * ux + ou[1] * uz) + O.d * 0.5 * Math.abs(ov[0] * ux + ov[1] * uz);
+    const deficit = ext + 2.0 - d;
+    if (deficit > worst) { worst = deficit; nx = ux; nz = uz; }
+   }
+   for (let k = 0; k < ways.length; k++) {
+    const W = ways[k];
+    if (!W || W.cls === 'alley' || !W.pts) continue;
+    const half = W.w * 0.5 + 1.5;
+    for (let j = 1; j < W.pts.length; j++) {
+     const a = W.pts[j - 1], b = W.pts[j];
+     const ex = b[0] - a[0], ez = b[1] - a[1], L2 = ex * ex + ez * ez;
+     let t = L2 > 0 ? ((x - a[0]) * ex + (z - a[1]) * ez) / L2 : 0;
+     t = t < 0 ? 0 : t > 1 ? 1 : t;
+     let dx = x - (a[0] + ex * t), dz = z - (a[1] + ez * t);
+     let d = Math.hypot(dx, dz);
+     if (d < 1e-6) { dx = -ez; dz = ex; d = Math.hypot(dx, dz) || 1; }
+     const ux = dx / d, uz = dz / d;
+     const ext = hw * Math.abs(u[0] * ux + u[1] * uz) + hd * Math.abs(v[0] * ux + v[1] * uz);
+     const deficit = ext + half - d;
+     if (deficit > worst) { worst = deficit; nx = ux; nz = uz; }
+    }
+   }
+   if (worst <= 0.01) break;
+   x += nx * (worst + 0.2); z += nz * (worst + 0.2);
+  }
+  return [Math.round(x * 100) / 100, Math.round(z * 100) / 100];
+ }
+
  function placeLandmarks(spec, tier){
   const K = KCITY.lib, SLx = K.SL, P = K.plan(), out = [];
   for (let i = 0; i < spec.length; i++) {
-   const S = spec[i];
+   let S = spec[i];
    const D = BP_TUNE.dimsOf(S.key, S.v == null ? 0 : S.v);
    if (!D) continue;
    const u = [Math.cos(S.ry), -Math.sin(S.ry)];
+   if (!S.vault) {
+    const at = clearOfWays(P.ways, [S.x, S.z], u, D.w * 0.5, D.d * 0.5, P.landmarks.filter(function(O){ return O.tier === tier && O.died == null; }));
+    if (at[0] !== S.x || at[1] !== S.z) S = Object.assign({}, S, { x: at[0], z: at[1], movedFrom: [S.x, S.z] });
+   }
+   if (tier === 'cove' && !S.vault && S.y != null && S.key !== 'et_wall_tower' && S.key !== 'et_quay') {   /* a quay is cut into the bench, a dike tower stands on its dike */
+    const sq = seatOnQuay([S.x, S.z], u, D.w * 0.5, D.d * 0.5, S.y, P.ways, P.landmarks.filter(function(O){ return O.tier === tier && O.died == null; }));
+    if (sq[0] !== S.x || sq[1] !== S.z) S = Object.assign({}, S, { x: sq[0], z: sq[1], movedFrom: S.movedFrom || [S.x, S.z] });
+   }
    const bo = K.obb([S.x, S.z], u, D.w * 0.5, D.d * 0.5);
    let y = S.y;
    let drop = 0;
@@ -192,6 +267,7 @@ const BP_CITY = (function(){
     tier: tier,
     vault: !!S.vault,
     interiorId: S.interiorId || null,
+    movedFrom: S.movedFrom || null,   /* the table's spot, when clearOfWays or seatOnQuay moved it (60-bp-sim.js follows it) */
     key: S.key,
     v: S.v == null ? 0 : (S.v | 0),
     slot: 0,
@@ -255,12 +331,6 @@ const BP_CITY = (function(){
     }
    },
    {
-    name: 'rim_landmarks_and_trades',
-    run: function(){
-     placeLandmarks(RIM_LANDMARKS, 'rim');
-    }
-   },
-   {
     name: 'rim_crescent_streets',
     run: function(){
      const S = K().SL;
@@ -285,6 +355,13 @@ const BP_CITY = (function(){
      /* D3 Crucible Cross-Lanes */
      S.addWay('side', [[345, -295], [495, -275]], 3, { tag: 'Crucible Kiln Row' });
      S.addWay('side', [[375, -190], [545, -175]], 3, { tag: 'Nickel-Forge Row' });
+    }
+   },
+   {
+    name: 'rim_landmarks_and_trades',
+    run: function(){
+     /* after the streets: each landmark moves off them (clearOfWays) */
+     placeLandmarks(RIM_LANDMARKS, 'rim');
     }
    },
    {
@@ -353,18 +430,19 @@ const BP_CITY = (function(){
     }
    },
    {
-    name: 'cove_quays_and_vault_landmarks',
-    run: function(){
-     placeLandmarks(COVE_LANDMARKS, 'cove');
-    }
-   },
-   {
     name: 'cove_quay_ways',
     run: function(){
      const S = K().SL;
      S.addWay('main', [[-265, -125], [-115, -125], [0, -125], [135, -125], [265, -125]], 3, { tag: 'Kettle Quay Front' });
      S.addWay('side', [[-255, -168], [0, -168], [255, -168]], 3, { tag: 'Hoist-Foot Service Way' });
      S.addWay('alley', [[-265, -125], [-215, -18], [-285, -5]], 3, { tag: 'Dark-Water Sea-Cave Towpath' });
+    }
+   },
+   {
+    name: 'cove_quays_and_vault_landmarks',
+    run: function(){
+     /* after the quay ways: each landmark moves off them (clearOfWays) */
+     placeLandmarks(COVE_LANDMARKS, 'cove');
     }
    },
    {
@@ -469,6 +547,7 @@ const BP_CITY = (function(){
      district: dId,
      vault: !!L.vault || dId === 'D7',
      interiorId: L.interiorId || null,
+     movedFrom: L.movedFrom || null,
      key: L.key,
      v: L.v | 0,
      cls: L.cls || 'middle',
