@@ -49,7 +49,35 @@
           "kind": "wide",
           "entries": [
             "native:catch-bowl",
-            "stream:world-oidong-highrift"
+            "stream:world-oidong-highrift",
+            "native:xanadu-rift"
+          ]
+        },
+        {
+          "title": "East Rift & Xanadu",
+          "kind": "major",
+          "entries": [
+            {
+              "id": "native:erewhon",
+              "near": [
+                "native:xanadu-lake-town"
+              ]
+            },
+            {
+              "id": "native:qiblai"
+            },
+            {
+              "id": "native:strongbow"
+            },
+            {
+              "id": "native:lightwall"
+            },
+            {
+              "id": "native:gihon",
+              "near": [
+                "native:xanadu-march-post"
+              ]
+            }
           ]
         },
         {
