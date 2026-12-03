@@ -13,9 +13,10 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
   of it is uncommitted or unmerged; its Erehwon plan is copied to `openworld/xanadu-sphere/ref/` and becomes D11.
   A coarse Godot sphere exists (section 2).
 - **In flight:** D1-D11 put to the owner (2026-12-03); defaults are taken for any not answered.
-- **Waiting on:** Integration 2's `godot-unity` → `main` merge. Until it lands, sub-sessions branch from `godot-unity`.
-  Local `godot-unity` (e5dc7fbb4) and `origin/godot-unity` (c51d0d3bd) have diverged, 4 / 8 commits; the merge must
-  take both.
+- **Waiting on:** `claude/zealous-wiles-500c7d` (morale, stamina, stealth, wounds, party needs, the ability bar)
+  merging into `godot-unity` (the scifi session, under way 2026-12-03; 06 plans on taking them). Sub-sessions branch
+  after that lands: from `godot-unity`, or from `main` once Integration 2's `godot-unity` → `main` merge lands. The
+  coordinator is reconciling local `godot-unity` (e5dc7fbb4) with `origin/godot-unity` (c51d0d3bd).
 - **Next three steps:** start 01 (terrain and the town table) and 06 (the dev/game toggle) on the owner's word; brief
   02 once 01's town table exists; ask the coordinator when the Sim master starts (03, 04, 05 and 08 lean on it).
 - **Open decisions:** D1-D11 (section 3).
