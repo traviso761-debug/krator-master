@@ -198,6 +198,76 @@ function undergrowthSpecs(){
    for(let k=0;k<3;k++){const a=k*TAU/3+rr(-.25,.25),d=k?rr(1.1,2.0):rr(0,.35),px=Math.cos(a)*d,pz=Math.sin(a)*d,h=k===0?rr(1.7,2.6):rr(.85,1.55),w=h*rr(.36,.54);
     BIO.put('standing',[px,-.18,pz],qEuler(rr(-.05,.05),rr(0,TAU),rr(-.05,.05)),[w,h,w*rr(.85,1.15)],rkCol(P.darkStone));
     BIO.put('mossmat',[px,.04,pz],qEuler(0,rr(0,TAU),0),[w*2.2,1,w*2.2],leafCol(P.moss,1.12,.03));}});}
+ /* THE XANADU KIT'S FLOOR as clusters (biomes/xanadu/src/60-biome-xanadu-floor.js, its zones in words: the vale's meadow and painted
+    two-tone flowers, the blood grass and pampas plumes, the clipped box domes; the forest's ferns, baneberry, moss and mushrooms;
+    the banks' and the chasm's cobra lilies and giant ferns with orchids; the shore's reeds and iris; the lotus on the still water;
+    the dry uplands' garrigue with stars on the stones; the limestone boulders), from the kit's own items and palette, two variants
+    each. Godot's native Erehwon (godot/erehwon_vale.gd) places them by the kit's zones */
+ if(typeof XANADU!=='undefined'&&XANADU&&XANADU.PAL&&XANADU.bright&&BIO.kits&&BIO.kits.xanadu){
+  const P=XANADU.PAL,{bright,shade,vary,tint,means}=XANADU,T3=BIO.host.THREE,C=h=>new T3.Color(h);
+  const leafCol=(set,k,dh)=>bright(vary(C(pick(set)),dh==null?.05:dh,.14,.07),k==null?1.3:k);
+  const rockCol=s=>tint(vary(C(pick(s||P.rock)),.02,.06,.06),means().rock,rr(.45,.7));
+  const pair=()=>{const p=pick(P.psyPair);return[bright(C(p[0]),1.12),bright(C(p[1]),1.1)];};
+  const tuftX=(item,x,z,h,w,col,c2)=>BIO.put(item,[x,-.05,z],qEuler(rr(-.06,.06),rr(0,TAU),rr(-.06,.06)),[w||h*.8,h,w||h*.8],col,c2?{c2}:null);
+  const frondCrown=(x,y,z,Rf,n,p0,p1,col,item)=>{const a0=rr(0,TAU);
+   for(let k=0;k<n;k++){const a=a0+k/n*TAU+rr(-.25,.25),L=Rf*rr(.8,1.1);BIO.put(item||'frond',[x,y,z],qEuler(rr(-.18,.18),-a,rr(p0,p1)),[L,L*rr(.85,1.05),L*rr(1.1,1.5)],bright(col,rr(.86,1.1)));}};
+  const flowerDrift=(x,z,n,r,items)=>{const pr=pair(),it=pick(items||['orchid','swirl','ruffle','bloom','bloom','lotus']);
+   for(let i=0;i<n;i++){const a=rr(0,TAU),d=r*Math.sqrt(rng()),fx=x+Math.cos(a)*d,fz=z+Math.sin(a)*d,h=rr(.25,.7),s=rr(.22,.42);
+    if(h>.35)BIO.beam('rod',[fx,0,fz],[fx,h,fz],.012,.008,shade(vary(C(0x4a7a3a),.02,.08,.06),rr(-.45,-.2)));
+    BIO.put(it,[fx,h,fz],qEuler(rr(-.4,.4),rr(0,TAU),rr(-.4,.4)),s,pr[0],{c2:pr[1]});}};
+  const moss=()=>leafCol(P.moss||P.fern,.95,.03);
+  const addX=(id,nm,r,vi,fn)=>out.push({key:'ug|'+id+'|'+(vi===0?'a':'b'),kit:'xanadu',species:id,name:nm,v:vi,tag:'u',r,seed:77101+out.length*83,build:fn});
+  for(let v=0;v<2;v++){
+   addX('xa_meadow','Xanadu meadow grass & painted flowers',2.8,v,()=>{
+    for(let k=0;k<4;k++){const a=k*1.6+rr(-.4,.4),d=k?rr(.6,2.0):rr(0,.4),h=rr(.5,1.1);tuftX('grass',Math.cos(a)*d,Math.sin(a)*d,h,h*1.4,leafCol(k===3?P.gold:P.meadow,1.3,.03));}
+    flowerDrift(rr(-.4,.4),rr(-.4,.4),ri(6,11),rr(1.0,2.0));});
+   addX('xa_blood','Blood grass & pampas plumes',2.8,v,()=>{
+    for(let k=0;k<3;k++){const a=k*2.1+rr(-.4,.4),d=k?rr(.6,1.6):0,x=Math.cos(a)*d,z=Math.sin(a)*d,h=rr(.6,1.1);
+     tuftX('blade',x,z,h*.7,h*.9,leafCol([0x6a9a3a,0x7aa840],1.3,.02));tuftX('blade',x+rr(-.1,.1),z+rr(-.1,.1),h,h*.8,leafCol(P.blood,1.25,.02));}
+    const col=pick([0xf0a060,0xf8c090,0xf0b0c8,0xe8e0c8,0xf09050]),h=rr(1.4,2.4),px=rr(-1,1),pz=rr(-1,1);
+    tuftX('grass',px,pz,h*.8,h*.9,leafCol(P.meadow,1.25,.02));
+    for(let k=0,m=ri(3,6);k<m;k++){const a=rr(0,TAU),d=rr(0,.4);BIO.put('plume',[px+Math.cos(a)*d,h*.55,pz+Math.sin(a)*d],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[rr(.5,.8),rr(.9,1.5),rr(.5,.8)],bright(vary(C(col),.02,.06,.05),1.15),{c2:bright(C(0xfff4e8),1.05)});}});
+   addX('xa_box','Clipped box domes & garden flowers',2.6,v,()=>{
+    for(let k=0;k<3;k++){const a=k*2.1+rr(-.4,.4),d=k?rr(.8,1.7):rr(0,.3),R=rr(.5,1.3),hc=vary(C(pick([0x5a8a34,0x6a9a3a,0x4a7a30])),.02,.06,.05);
+     BIO.put('cushion',[Math.cos(a)*d,R*.35,Math.sin(a)*d],qEuler(0,rr(0,TAU),0),[R,R*rr(.65,.85),R],bright(hc,rr(1.05,1.25)));}
+    flowerDrift(rr(-.6,.6),rr(-.6,.6),ri(4,7),1.2,['bloom','star','ruffle']);});
+   addX('xa_fern','Xanadu forest ferns & baneberry',2.6,v,()=>{
+    BIO.put('mossmat',[0,.04,0],qEuler(0,rr(0,TAU),0),[rr(1.3,2.0),1,rr(1.3,2.0)],moss());
+    for(let k=0;k<3;k++){const a=k*2.1+rr(-.4,.4),d=k?rr(.7,1.8):rr(0,.4),hc=vary(C(pick(P.fern)),.06,.14,.07);
+     frondCrown(Math.cos(a)*d,-.1,Math.sin(a)*d,rr(1.6,3.0),ri(5,7),.08,.45,bright(hc,1.7));}
+    for(let k=0;k<2;k++){const a=rr(0,TAU),d=rr(.5,1.5),h=rr(.4,.8);BIO.put('baneberry',[Math.cos(a)*d,h,Math.sin(a)*d],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),rr(.25,.4),bright(C(0xf4f0e8),1.05),{c2:bright(C(0x1a1418),1.0)});}});
+   addX('xa_moss','Moss garden & mushrooms',2.4,v,()=>{
+    for(let k=0;k<3;k++){const a=k*2.1+rr(-.4,.4),d=k?rr(.6,1.5):0,R=rr(.9,1.6);BIO.put('mossmat',[Math.cos(a)*d,.05,Math.sin(a)*d],qEuler(rr(-.05,.05),rr(0,TAU),rr(-.05,.05)),[R,1,R],moss());}
+    for(let k=0,m=ri(5,9);k<m;k++){const a=rr(0,TAU),d=rr(.2,1.6),s=rr(.12,.34);BIO.put('mushroom',[Math.cos(a)*d,0,Math.sin(a)*d],qEuler(rr(-.12,.12),rr(0,TAU),rr(-.12,.12)),[s,s*rr(.9,1.4),s],bright(C(pick(P.mush)),1.1));}
+    const sr=rr(.25,.5),sa=rr(0,TAU),sd=rr(.5,1.4);BIO.put('boulder',[Math.cos(sa)*sd,sr*.2,Math.sin(sa)*sd],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[sr*1.2,sr*.7,sr*1.1],rockCol(P.limestone));});
+   addX('xa_cobra','Cobra lilies in the damp',2.2,v,()=>{
+    for(let k=0,m=ri(4,7);k<m;k++){const a=rr(0,TAU),d=rr(.1,1.4),h=rr(.45,.95);BIO.put('cobra',[Math.cos(a)*d,0,Math.sin(a)*d],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),[h*.7,h,h*.7],bright(vary(C(pick([0x6a8a3a,0x7a6a3a,0x8a3a4a])),.03,.1,.06),1.15));}
+    BIO.put('mossmat',[0,.04,0],qEuler(0,rr(0,TAU),0),[rr(1.0,1.6),1,rr(1.0,1.6)],moss());});
+   addX('xa_reed','Shore reeds & iris',2.6,v,()=>{
+    for(let k=0,m=ri(5,8);k<m;k++){const a=rr(0,TAU),d=rr(.1,1.8),h=rr(1.2,2.2);tuftX('reed',Math.cos(a)*d,Math.sin(a)*d,h,h*.7,leafCol(P.reed||P.meadow,1.2,.02));}
+    for(let k=0,m=ri(2,4);k<m;k++){const a=rr(0,TAU),d=rr(.3,1.4),h=rr(.7,1.1);tuftX('blade',Math.cos(a)*d,Math.sin(a)*d,h,h*.75,leafCol([0x4a7a44,0x5a8a4a],1.2,.02));
+     BIO.put('bloom',[Math.cos(a)*d,h*.95,Math.sin(a)*d],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),rr(.18,.28),bright(C(pick([0x5a40d0,0x7a50e0,0xe8d040])),1.12),{c2:bright(C(0xf8f0e0),1.05)});}});
+   addX('xa_lotus','Lotus pads & flowers on the still water',3.0,v,()=>{
+    for(let k=0,m=ri(6,10);k<m;k++){const a=rr(0,TAU),d=rr(0,2.2),s=rr(.45,.9);BIO.put('lilypad',[Math.cos(a)*d,.02,Math.sin(a)*d],qEuler(0,rr(0,TAU),0),[s,1,s],leafCol([0x3a7a34,0x4a8a3a,0x2e6a30],1.15,.03));}
+    for(let k=0,m=ri(2,4);k<m;k++){const a=rr(0,TAU),d=rr(.2,1.8),x=Math.cos(a)*d,z=Math.sin(a)*d,h=rr(.3,.8);
+     BIO.beam('rod',[x,0,z],[x,h,z],.016,.01,shade(C(0x4a7a3a),-.3));
+     BIO.put(rng()<.75?'lotus':'lotuspod',[x,h,z],qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),rr(.3,.5),bright(C(pick([0xf8b8d0,0xf090b8,0xfff0f4,0xe8a0e0])),1.08),{c2:bright(C(0xf8e070),1.05)});}});
+   addX('xa_giantfern','Chasm giant ferns & orchids',3.4,v,()=>{
+    const hc=vary(C(pick(P.fern)),.05,.14,.07),R=rr(3,5.2);
+    frondCrown(0,-.1,0,R,ri(6,8),-.02,.4,bright(hc,1.6),'bigfrond');frondCrown(0,.3,0,R*.5,3,.6,1.0,bright(shade(hc,.1),1.6),'bigfrond');
+    BIO.put('mossmat',[0,.05,0],qEuler(0,rr(0,TAU),0),[R*.7,1,R*.7],moss());
+    flowerDrift(rr(-1,1),rr(-1,1),ri(3,6),1.4,['orchid','orchid','swirl']);});
+   addX('xa_garrigue','Garrigue: silver tufts, stars & limestone',2.6,v,()=>{
+    for(let k=0;k<4;k++){const a=k*1.57+rr(-.35,.35),d=rr(.3,1.7),h=rr(.3,.6);tuftX('grass',Math.cos(a)*d,Math.sin(a)*d,h,h*1.6,leafCol(k%2?P.silver:P.garrigue,1.15,.02));}
+    for(let k=0,m=ri(2,4);k<m;k++){const a=rr(0,TAU),d=rr(.3,1.5),x=Math.cos(a)*d,z=Math.sin(a)*d,sr=rr(.18,.42);
+     BIO.put('boulder',[x,sr*.18,z],qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[sr*1.2,sr*.6,sr*1.1],rockCol(P.limestone));
+     const pr=rng()<.5?[bright(C(0x7a1a2a),1.1),bright(C(0xe8c8a0),1.05)]:pair();BIO.put('star',[x+rr(-.2,.2),sr*.5,z+rr(-.2,.2)],qEuler(rr(-.1,.1),rr(0,TAU),rr(-.1,.1)),rr(.3,.55),pr[0],{c2:pr[1]});}});
+   addX('xa_boulder','Xanadu limestone boulder & moss',3.2,v,()=>{
+    const Rb=rr(1.0,1.7),hb=Rb*rr(.6,.9);
+    BIO.put('boulder',[0,hb*.22,0],qEuler(rr(-.2,.2),rr(0,TAU),rr(-.2,.2)),[Rb*rr(1.0,1.3),hb*.82,Rb*rr(.95,1.25)],rockCol(P.limestone));
+    BIO.put('mossmat',[rr(-.15,.15)*Rb,hb*.86,rr(-.15,.15)*Rb],qEuler(rr(-.15,.15),rr(0,TAU),rr(-.15,.15)),[Rb*1.1,1,Rb*1.1],moss());
+    for(let k=0;k<2;k++){const a=k*2.6+rr(-.4,.4),d=Rb*rr(.85,1.35),r2=Rb*rr(.35,.6),h2=r2*rr(.6,.88);
+     BIO.put('boulder',[Math.cos(a)*d,h2*.18,Math.sin(a)*d],qEuler(rr(-.25,.25),rr(0,TAU),rr(-.25,.25)),[r2*1.15,h2*.8,r2*1.05],rockCol(P.rock));}});}}
  if(typeof HRIFT!=='undefined'&&HRIFT&&HRIFT.PAL&&BIO.kits&&BIO.kits.highrift){
   const HP=HRIFT.PAL,HC=HRIFT.C;
   const pickHC=(a,j)=>{const c=HC(a[Math.floor(rng()*a.length)%a.length]);if(j)c.offsetHSL(rr(-j,j)*.3,rr(-j,j),rr(-j,j));return c;};
