@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.892,
+    0.824
+   ],
+   "seam_before": [
+    1.34,
+    1.514
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.35,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "metal",
+  "id": "metal.brass.burnished",
+  "metal": 1,
+  "roughness": 0.35,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "metal.brass.burnished.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a234ed-7847-768d-ab2b-f59b0b43efa8), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Burnished hammered naval and clockwork brass plate: warm golden-yellow brass (#c8a048) with fine spun-metal brushing, subtle hand-hammered micro-facets, and light tarnished olive-brown (#6e5828) patina settled in tiny pores and micro-scratches, no green verdigris blobs. Full colour.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Burnished hammered naval and clockwork brass plate: warm golden-yellow brass (#c8a048) with fine spun-metal brushing, subtle hand-hammered micro-facets, and light tarnished olive-brown (#6e5828) patina settled in tiny pores and micro-scratches, no green verdigris blobs. Full colour.",
+  "sha1": "aa1ce02c723ac9ec5a3c4764b73a086dde2c3fed"
+ }
+}

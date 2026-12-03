@@ -309,10 +309,14 @@ CITY_MAT = [os.path.join(ROOT, 'core', 'materials', 'record', f) for f in ('23-m
 CITY_EXPORT = [os.path.join(ROOT, 'core', 'export', f) for f in ('07-core-export.js', '09-core-export-adapters.js', '10-core-export-scene.js')] + [os.path.join(ROOT, 'core', 'biome', '44-core-stage.js')]   # KSTAGE: the stage section (light, fog, sky, the ground's look; standalone, needs only THREE)
 # core/simulation (P7b, PLAN.md section 9): every fragment, as Dhelv and Shade take it; the isle host is src/15 and 40-49
 CITY_SIM = [os.path.join(ROOT, 'core', 'simulation', f) for f in sorted(os.listdir(os.path.join(ROOT, 'core', 'simulation'))) if re.match(r'77-sim-.*\.js$', f)]
+# core/names (2026-11-30): the people's names on the sim (core/names/40-names-sim.js, after core/simulation), the records and the
+# generated lists of the tongues the isle speaks: the Islanders (east and west), the Hykkousoi of Nephtos, the Beast Riders' waa
+CITY_NAMES = [os.path.join(ROOT, 'core', 'names', f) for f in ('10-names-core.js', '20-gen-islanders.js', '20-gen-islanders_w.js', '20-gen-hykkousoi.js',
+              '20-gen-riders.js', '30-names-cultures.js', '32-names-cultures-thin.js', '34-names-more.js', '36-names-for.js', '40-names-sim.js')]
 CITY_DATA_JS = ['15-isle-tune.js', '20-isle-ground.js', '30-isle-programme.js', '32-isle-city.js', '33-isle-spurs.js', '34-isle-census.js', 'core/region/00-region-core.js', '39-isle-region.js',
                 'core/region/40-region-sim.js', 'core/region/41-region-nav.js', 'core/region/42-region-people.js', 'core/region/43-region-items.js', 'core/region/44-region-economy.js', 'core/region/45-region-sim-checks.js', 'core/region/46-region-stocks.js', '47-isle-trade.js', 'core/region/47b-region-build.js', 'core/region/47c-region-crime.js', 'core/region/47f-region-found.js', 'core/region/47h-region-hamlets.js', '47k-isle-colony.js', '47x-isle-expeditions.js', '47y-isle-houses.js', 'core/region/47n-region-herders.js', 'core/region/47m-region-money.js', 'core/region/47u-region-unrest.js', 'core/region/47r-region-refugees.js',
                 'core/region/47s-region-styles.js',   # the multi-kit styles (Stage 8 D8): inert until RH.simStyles is called
-                'core/region/48-region-week.js', 'core/region/49-region-govern.js', '50-isle-export.js']
+                'core/region/48-region-week.js', 'core/region/49-region-govern.js', '47z-isle-names.js', '50-isle-export.js']
 # the Construction kit (kits/construction, KCONS: a building site's gear) and core/city's build-up of a kit piece
 # (KCITY.constructMesh), read in place for the empty lots' works (60, 2026-11-04)
 CITY_CONSTRUCT = [os.path.join(ROOT, 'core', 'city', '54-city-host-construct.js'), os.path.join(ROOT, 'kits', 'construction', 'src', '10-cons-site.js')]
@@ -367,7 +371,7 @@ def city_page():
              matlib_pack.fragment(izp, 'iziz', exclude=[k for k in izfams if k.startswith(('fauna', 'city'))], side=side) +
              matlib_pack.fragment(HERE, 'isle', side=side))
     data = raw_fragment() + dims_fragment() + trades_fragment() + site_fragment()
-    core = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(p), NL, read(p), NL, NL) for p in CITY_CORE + CITY_SIM)
+    core = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(p), NL, read(p), NL, NL) for p in CITY_CORE + CITY_SIM + CITY_NAMES)
     mats = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(p), NL, read(p), NL, NL) for p in CITY_MAT + CITY_EXPORT) + packs
     # a name is this page's (src/); a path is read in place (core/region: the region host, lifted from src/40-49 in S0)
     own = lambda L: ''.join('/* ---- %s ---- */%s%s%s' % (f if '/' in f else 'settlements/isle-demo/src/' + f, NL,

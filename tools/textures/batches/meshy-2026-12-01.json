@@ -1,0 +1,221 @@
+[
+ {
+  "src": "rock.ironstone.banded.png",
+  "out": "core/materials/library/rock.ironstone.banded",
+  "record": {
+   "id": "rock.ironstone.banded",
+   "family": "rock",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-8a37-7128-9729-3cebd638b2ad), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on rock face filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a weathered outcrop of banded iron formation, the bands running roughly horizontally across the whole frame: dense iron-black magnetite and steel-grey specular hematite bands (#1c1d21, #2e3036, #44474e) with a faint metallic grain, alternating with blood-red to brick-red jasper and chert bands (#8a2a22, #a8402e) and thinner pale grey chert seams (#9a8e86), the bands from a few millimetres to several centimetres thick, gently wavy, pinching and swelling, with one or two small tight crumpled folds; a few hairline joints crossing the bands at right angles, rust-brown and ochre staining (#8a4a26, #a8742e) bleeding down from them, the surface rough-weathered rather than polished. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on rock face filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: weathered banded iron formation, bands horizontal across the frame: iron-black magnetite and steel-grey hematite (#1c1d21, #44474e) with metallic grain, alternating with brick-red jasper (#8a2a22) and thin pale grey chert; bands mm to cm thick, wavy, pinching and swelling, a tight fold or two; hairline joints across them bleeding rust (#8a4a26); rough, not polished. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.8,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "ground.cloudforest.litter.png",
+  "out": "core/materials/library/ground.cloudforest.litter",
+  "record": {
+   "id": "ground.cloudforest.litter",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.9,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-8f2e-7770-ba1d-3f340208b82d), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects standing up, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the sodden floor of a high cloud forest, a thick layer of wet fallen leaves, small twigs and fine hanging-lichen threads matted together with low cushions of grey-green and moss-green moss (#4e6a3e, #7c8a70), the leaves dark brown and grey-brown and half rotted (#5a4a36, #6a5a40), scattered among them small fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some fresh and some wilted brown, tiny clear water droplets beaded on the moss and the fins, dark wet soil (#2e2a22) showing in a few gaps. Damp, cool, matte. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, upright objects, text or border. Edges wrap. Material: sodden cloud-forest floor: wet fallen leaves, twigs and fine lichen threads matted with low grey-green moss cushions (#4e6a3e), half-rotted dark brown leaves (#5a4a36); scattered fallen fins, long narrow translucent pale glass-green blades (#a8e0c0) with fringed edges, some wilted brown; water droplets beaded on moss and fins; dark wet soil in gaps. Matte. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.12,
+   "rough": 0.9,
+   "rough_var": 0.15
+  }
+ },
+ {
+  "src": "bark.mangrove.tealsap.png",
+  "out": "core/materials/library/bark.mangrove.tealsap",
+  "record": {
+   "id": "bark.mangrove.tealsap",
+   "family": "bark",
+   "colour": "#ffffff",
+   "roughness": 0.8,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-9103-777f-844f-947642864e62), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: the bark of a mangrove prop-root, dark grey-brown (#3a3430, #4a423a) and fairly smooth with fine lengthwise fissures and small raised corky lenticels, dusted in patches with dry white salt crust (#d8d6cc); crossing it on the diagonal, several narrow storm-checks and chafe scars where the bark has split open, and from each one a bright opaque turquoise-teal latex (#1fb3a8, #2fc8b8, darker #137a72 where it has dried) has wept and run down in thick beads and drips, pooling and drying into glossy crusts in the fissures below the scar. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: mangrove prop-root bark, dark grey-brown (#3a3430), fairly smooth with fine lengthwise fissures and small raised corky lenticels, patches of dry white salt crust; crossing it diagonally, narrow storm-checks and chafe scars where the bark split, each weeping bright opaque turquoise-teal latex (#1fb3a8, dried #137a72) in thick beads and drips, drying into glossy crusts in the fissures below. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.8,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "tile.dome.bannai.png",
+  "out": "core/materials/library/tile.dome.bannai",
+  "record": {
+   "id": "tile.dome.bannai",
+   "family": "tile",
+   "colour": "#ffffff",
+   "roughness": 0.45,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-92b5-7458-8f9d-9bc24dbe3989), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic view of a flat, front-on wall filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: a Persian banna'i wall of small fired bricks laid in running bond with thin pale mortar joints, about a third of the bricks glazed in deep turquoise and cobalt blue and the rest left plain warm buff, the glazed bricks set to form a repeating angular geometric pattern of interlocking squares and stepped diamonds; the glaze slightly uneven with fine crazing and a few chipped corners showing the buff body beneath, the plain bricks a little rough and sandy. Full colour: turquoise #2aa3a0, cobalt #1f3f8a, buff brick #c9a77a, mortar #d8cdb8.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Orthographic view of a flat, front-on wall filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Persian banna'i wall: small fired bricks in running bond, thin pale mortar, a third glazed deep turquoise and cobalt, the rest plain buff, glazed ones forming a repeating angular pattern of interlocking squares and stepped diamonds; glaze slightly uneven and crazed, chipped corners showing buff body, plain bricks a little rough. Full colour: turquoise #2aa3a0, cobalt #1f3f8a, buff #c9a77a."
+   }
+  },
+  "options": {
+   "pattern": true,
+   "lift": 0.06,
+   "rough": 0.45,
+   "rough_var": 0.3
+  }
+ },
+ {
+  "src": "patterns/jimjam/astral-silk-brocade.png",
+  "out": "core/materials/patterns/jimjam/astral-silk-brocade",
+  "record": {
+   "id": "jimjam/astral-silk-brocade",
+   "family": "cloth",
+   "colour": "#ffffff",
+   "roughness": 0.7,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-955c-70cf-9c23-dfd2a96ecfec), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative Indian-astral woven silk brocade panel: deep vermilion-crimson (#9a1e22) and saffron-gold (#d89c28) silk ground woven with repeating geometric astrolabe medallions, eight-pointed lotus stars, and delicate golden orbital arcs in metallic gold thread (#e2be58) and alabaster cream (#ece6d4), fine silk weft sheen throughout. Full colour.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. A flat, front-on decorative panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Flat, front-on decorative Indian-astral woven silk brocade panel: deep vermilion-crimson (#9a1e22) and saffron-gold (#d89c28) silk ground woven with repeating geometric astrolabe medallions, eight-pointed lotus stars, and delicate golden orbital arcs in metallic gold thread (#e2be58) and alabaster cream (#ece6d4), fine silk weft sheen throughout. Full colour."
+   }
+  },
+  "options": {
+   "pattern": true,
+   "lift": 0.06,
+   "rough": 0.7,
+   "rough_var": 0.2
+  }
+ },
+ {
+  "src": "cyber.plate.bronze.png",
+  "out": "core/materials/library/cyber.plate.bronze",
+  "record": {
+   "id": "cyber.plate.bronze",
+   "family": "metal",
+   "colour": "#ffffff",
+   "roughness": 0.4,
+   "metal": 1,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-97b7-74fb-bb69-8673c25fbf6e), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: fine close-up of machined bronze armour plate (#b08d57), the whole image about 25 cm across, a satin finish with fine circular machining marks, thin engraved panel lines in a loose grid about 6 to 8 cm apart, a few small countersunk screw heads about 4 mm across, dark brown oxidation (#4a3318) settled in the panel lines, and edge wear along the panel lines showing brighter polished bronze (#d2ad72). Metal. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: fine close-up of machined bronze armour plate (#b08d57), the whole image about 25 cm across, a satin finish with fine circular machining marks, thin engraved panel lines in a loose grid about 6 to 8 cm apart, a few small countersunk screw heads about 4 mm across, dark brown oxidation (#4a3318) settled in the panel lines, and edge wear along the panel lines showing brighter polished bronze (#d2ad72). Metal. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.4,
+   "rough_var": 0.25
+  }
+ },
+ {
+  "src": "plaster.voth.ochre.png",
+  "out": "core/materials/library/plaster.voth.ochre",
+  "record": {
+   "id": "plaster.voth.ochre",
+   "family": "plaster",
+   "colour": "#ffffff",
+   "roughness": 0.92,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": true,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-997b-7777-8157-7b96f899ae76), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: an interior wall of thick hand-trowelled lime plaster over stone, broad soft trowel sweeps, faint hairline cracks, a few shallow chips showing coarse plaster beneath, a light bloom of grey volcanic ash settled in the hollows; a pale warm grey with no strong hue. Keep colours natural but slightly muted and even, so the texture can be tinted to different palettes without looking stained.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: an interior wall of thick hand-trowelled lime plaster over stone, broad soft trowel sweeps, faint hairline cracks, a few shallow chips showing coarse plaster beneath, a light bloom of grey volcanic ash settled in the hollows; a pale warm grey with no strong hue. Muted, even colour so it can be tinted."
+   }
+  },
+  "options": {
+   "lift": 0.1,
+   "rough": 0.92,
+   "rough_var": 0.12
+  }
+ },
+ {
+  "src": "ground.glass.trinitite.png",
+  "out": "core/materials/library/ground.glass.trinitite",
+  "record": {
+   "id": "ground.glass.trinitite",
+   "family": "ground",
+   "colour": "#ffffff",
+   "roughness": 0.3,
+   "metal": 0,
+   "scale": [
+    1,
+    1
+   ],
+   "tint": false,
+   "_source": {
+    "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-9b0b-73db-8232-ab779c882c33), 2026-12-01, by tools/textures/gen_meshy.py",
+    "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: ground fused into glass by an enormous heat, like trinitite: a continuous glassy crust of dark green-black melt glass (#1e2a22) with deeper bottle-green (#2f4a34) and olive (#4c5a3a) swirls where it flowed, its glossy surface pocked with small round gas bubbles and burst blisters from 2 mm to 2 cm across, fine crazing over the whole surface, and the crust cracked into irregular flat plates 20 to 60 cm across by thin dark fissures, the plate edges a little paler and frostier grey-green (#7e8f7a) where the glass has spalled, a few half-melted pale sand grains and dark slag inclusions. No plants. Full colour: not tinted.",
+    "licence": "generated for this project by its owner (Meshy text-to-image)",
+    "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, no reflections of sky or objects, no text, no border, no watermark. Edges wrap. Material: ground fused to glass, like trinitite: glassy dark green-black melt crust (#1e2a22) with bottle-green (#2f4a34) flow swirls, pocked with gas bubbles and burst blisters 2 mm to 2 cm, fine crazing, cracked into flat plates 20 to 60 cm by thin dark fissures, plate edges frostier grey-green; pale sand grains, slag bits. No plants. Full colour."
+   }
+  },
+  "options": {
+   "lift": 0.05,
+   "rough": 0.3,
+   "rough_var": 0.3,
+   "dark_gloss": 0.15
+  }
+ }
+]

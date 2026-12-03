@@ -1,0 +1,9007 @@
+{
+ "about": "KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)",
+ "cases": [
+  {
+   "culture": "ashnomads",
+   "world": 1,
+   "id": "ashnomads:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Meldu-sēbdu sini Rukku",
+    "typed": "Meldu-sēbdu sini Rukku",
+    "key": "meldusebdu sini rukku",
+    "gloss": "wild + saved + son (of) + father: rock",
+    "sex": "m",
+    "given": "Meldu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 2,
+   "id": "ashnomads:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mili-sēbdu dātaru Mālu",
+    "typed": "Mili-sēbdu dātaru Mālu",
+    "key": "milisebdu dataru malu",
+    "gloss": "mill + saved + daughter (of) + father: wall",
+    "sex": "f",
+    "given": "Mili"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 3,
+   "id": "ashnomads:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Māru-ḫiddu dātaru Tēdu",
+    "typed": "Māru-khiddu dātaru Tēdu",
+    "key": "marukhiddu dataru tedu",
+    "gloss": "war (w > m) + hid + daughter (of) + father: tide",
+    "sex": "f",
+    "given": "Māru"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 1,
+   "id": "ashnomads:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Saltu-gēbdu sini Šundaru",
+    "typed": "Saltu-gēbdu sini Shundaru",
+    "key": "saltugebdu sini shundaru",
+    "gloss": "salt + gave + son (of) + father: thunder",
+    "sex": "m",
+    "given": "Saltu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 2,
+   "id": "ashnomads:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ašu-gēbdu",
+    "typed": "Ashu-gēbdu",
+    "key": "ashugebdu",
+    "gloss": "ash + gave",
+    "sex": "m",
+    "given": "Ašu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 3,
+   "id": "ashnomads:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Melu-kīpdu dātaru Springi",
+    "typed": "Melu-kīpdu dātaru Springi",
+    "key": "melukipdu dataru springi",
+    "gloss": "well + kept + daughter (of) + father: spring",
+    "sex": "f",
+    "given": "Melu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 1,
+   "id": "ashnomads:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pūmu-ḫiddu",
+    "typed": "Pūmu-khiddu",
+    "key": "pumukhiddu",
+    "gloss": "foam + hid",
+    "sex": "m",
+    "given": "Pūmu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 2,
+   "id": "ashnomads:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Šelu-gēbdu dātaru Uldu",
+    "typed": "Shelu-gēbdu dātaru Uldu",
+    "key": "shelugebdu dataru uldu",
+    "gloss": "shell + gave + daughter (of) + father: old",
+    "sex": "f",
+    "given": "Šelu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 3,
+   "id": "ashnomads:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Tēdu-māktu sini Peter",
+    "typed": "Tēdu-māktu sini Peter",
+    "key": "tedumaktu sini peter",
+    "gloss": "tide + walked (w > m) + son (of) + father's name",
+    "sex": "m",
+    "given": "Tēdu"
+   }
+  },
+  {
+   "culture": "ashnomads",
+   "world": 1,
+   "id": "ashnomads:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Brētu-māktu dātaru Snū",
+    "typed": "Brētu-māktu dātaru Snū",
+    "key": "bretumaktu dataru snu",
+    "gloss": "bright + walked (w > m) + daughter (of) + father: snow",
+    "sex": "f",
+    "given": "Brētu"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 1,
+   "id": "borunsa:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Şadusutron Hopini",
+    "typed": "Shadusutron Hopini",
+    "key": "shadusutron hopini",
+    "gloss": "shadow + strong + kopje + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Şadusutron"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 2,
+   "id": "borunsa:1",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Kin Tus Hopini",
+    "typed": "Kin Tus Hopini",
+    "key": "kin tus hopini",
+    "gloss": "a war leader (king) + tooth + kopje + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Kin"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 3,
+   "id": "borunsa:2",
+   "opt": {
+    "rank": "headman"
+   },
+   "expect": {
+    "name": "Şif Bon Hopini",
+    "typed": "Shif Bon Hopini",
+    "key": "shif bon hopini",
+    "gloss": "a headman Voth appoints (shiv) + bone + kopje + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Şif"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 1,
+   "id": "borunsa:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Velsuton Hopini",
+    "typed": "Velsuton Hopini",
+    "key": "velsuton hopini",
+    "gloss": "whale + stone + kopje + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Velsuton"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 2,
+   "id": "borunsa:4",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Kin Sipir Sansunnı",
+    "typed": "Kin Sipir Sansunnı",
+    "key": "kin sipir sansunni",
+    "gloss": "a war leader (king) + spear + Sun (under Voth) + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Kin"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 3,
+   "id": "borunsa:5",
+   "opt": {
+    "rank": "headman"
+   },
+   "expect": {
+    "name": "Şif Lon Gırasnı",
+    "typed": "Shif Lon Gırasnı",
+    "key": "shif lon girasni",
+    "gloss": "a headman Voth appoints (shiv) + long + grass + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Şif"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 1,
+   "id": "borunsa:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Embirbırayt Aşnı",
+    "typed": "Embirbırayt Ashnı",
+    "key": "embirbirayt ashni",
+    "gloss": "ember + bright + ash + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Embirbırayt"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 2,
+   "id": "borunsa:7",
+   "opt": {
+    "rank": "chief",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Kin Silvir Gırasnı",
+    "typed": "Kin Silvir Gırasnı",
+    "key": "kin silvir girasni",
+    "gloss": "a war leader (king) + silver + grass + own, of (-nı / -ni, by harmony)",
+    "sex": "f",
+    "given": "Kin"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 3,
+   "id": "borunsa:8",
+   "opt": {
+    "rank": "headman",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Şif Vin Gırasnı",
+    "typed": "Shif Vin Gırasnı",
+    "key": "shif vin girasni",
+    "gloss": "a headman Voth appoints (shiv) + wind + grass + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Şif"
+   }
+  },
+  {
+   "culture": "borunsa",
+   "world": 1,
+   "id": "borunsa:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Viluhopur Hopini",
+    "typed": "Viluhopur Hopini",
+    "key": "viluhopur hopini",
+    "gloss": "willow + copper + kopje + own, of (-nı / -ni, by harmony)",
+    "sex": null,
+    "given": "Viluhopur"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 1,
+   "id": "chichani:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Greshliv dha Thon",
+    "typed": "Greshliv dha Thon",
+    "key": "greshliv dha thon",
+    "gloss": "grace + leaf + the Thorn (clan)",
+    "sex": "m",
+    "given": "Greshliv"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 2,
+   "id": "chichani:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Hartvrost dotrh Chhongsil Almuatzan",
+    "typed": "Hartvrost dotrh Chhongsil Almuatzan",
+    "key": "hartvrost dotrh chhongsil almuatzan",
+    "gloss": "heart + frost + daughter of + father: strong-shield + Almua's realm",
+    "sex": "f",
+    "given": "Hartvrost"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 3,
+   "id": "chichani:2",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Irh hlev dha Thon",
+    "typed": "Irh hlev dha Thon",
+    "key": "irh hlev dha thon",
+    "gloss": "Ear + slave (from slave) + the Thorn (clan)",
+    "sex": "f",
+    "given": "Irh"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 1,
+   "id": "chichani:3",
+   "opt": {
+    "rank": "outsider"
+   },
+   "expect": {
+    "name": "Chi Auhlandarh",
+    "typed": "Chi Auhlandarh",
+    "key": "chi auhlandarh",
+    "gloss": "Tree + outlander (said in full: a plain fact)",
+    "sex": "f",
+    "given": "Chi"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 2,
+   "id": "chichani:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Vendi dha Tzhon",
+    "typed": "Vendi dha Tzhon",
+    "key": "vendi dha tzhon",
+    "gloss": "Wendy + the Stone (clan)",
+    "sex": "f",
+    "given": "Vendi"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 3,
+   "id": "chichani:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Vïrtvlint dotrh Vorhthon Shimtzan",
+    "typed": "Vïrtvlint dotrh Vorhthon Shimtzan",
+    "key": "virtvlint dotrh vorhthon shimtzan",
+    "gloss": "word + flint + daughter of + father: war-thorn + Shim's realm: a house seated at Shim",
+    "sex": "f",
+    "given": "Vïrtvlint"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 1,
+   "id": "chichani:6",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Hlip hlev dha Khul",
+    "typed": "Hlip hlev dha Khul",
+    "key": "hlip hlev dha khul",
+    "gloss": "Sleep + slave (from slave) + the Skull (clan)",
+    "sex": "f",
+    "given": "Hlip"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 2,
+   "id": "chichani:7",
+   "opt": {
+    "rank": "outsider",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Sip Auhlandarh",
+    "typed": "Sip Auhlandarh",
+    "key": "sip auhlandarh",
+    "gloss": "Ship + outlander (said in full: a plain fact)",
+    "sex": "f",
+    "given": "Sip"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 3,
+   "id": "chichani:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Sadogol dha Mun",
+    "typed": "Sadogol dha Mun",
+    "key": "sadogol dha mun",
+    "gloss": "shadow + gold + the Moon (clan)",
+    "sex": "f",
+    "given": "Sadogol"
+   }
+  },
+  {
+   "culture": "chichani",
+   "world": 1,
+   "id": "chichani:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Tzharvint dotrh Khaitzhar Temoratzan",
+    "typed": "Tzharvint dotrh Khaitzhar Temoratzan",
+    "key": "tzharvint dotrh khaitzhar temoratzan",
+    "gloss": "star + wind + daughter of + father: sky-star + Temora's realm",
+    "sex": "f",
+    "given": "Tzharvint"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 1,
+   "id": "coyote:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mi-len Kām-Hau",
+    "typed": "Mi-len Kām-Hau",
+    "key": "milen kamhau",
+    "gloss": "mill + rain + a nation",
+    "sex": null,
+    "given": "Mi"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 2,
+   "id": "coyote:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ai-kǒ Kām-Hau",
+    "typed": "Ai-kǒ Kām-Hau",
+    "key": "aiko kamhau",
+    "gloss": "iron + gold + a nation",
+    "sex": null,
+    "given": "Ai"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 3,
+   "id": "coyote:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mi-sai Lōk-Hau",
+    "typed": "Mi-sai Lōk-Hau",
+    "key": "misai lokhau",
+    "gloss": "mill + the giant + a nation",
+    "sex": null,
+    "given": "Mi"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 1,
+   "id": "coyote:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ǔ-ǐ Hām-Hau",
+    "typed": "Ǔ-ǐ Hām-Hau",
+    "key": "ui hamhau",
+    "gloss": "earth + eagle + a nation",
+    "sex": null,
+    "given": "Ǔ"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 2,
+   "id": "coyote:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kí-kō Tōng-Hau",
+    "typed": "Kí-kō Tōng-Hau",
+    "key": "kiko tonghau",
+    "gloss": "cliff + coral + a nation",
+    "sex": null,
+    "given": "Kí"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 3,
+   "id": "coyote:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kē-kà Sī-Hau",
+    "typed": "Kē-kà Sī-Hau",
+    "key": "keka sihau",
+    "gloss": "clay + grass + a nation",
+    "sex": null,
+    "given": "Kē"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 1,
+   "id": "coyote:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sān-ǐ Tōng-Hau",
+    "typed": "Sān-ǐ Tōng-Hau",
+    "key": "sani tonghau",
+    "gloss": "sun + eagle + a nation",
+    "sex": null,
+    "given": "Sān"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 2,
+   "id": "coyote:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mun-ko Lōk-Hau",
+    "typed": "Mun-ko Lōk-Hau",
+    "key": "munko lokhau",
+    "gloss": "moon + glory + a nation",
+    "sex": "f",
+    "given": "Mun"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 3,
+   "id": "coyote:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Kē-ǐ Sī-Hau",
+    "typed": "Kē-ǐ Sī-Hau",
+    "key": "kei sihau",
+    "gloss": "clay + eagle + a nation",
+    "sex": null,
+    "given": "Kē"
+   }
+  },
+  {
+   "culture": "coyote",
+   "world": 1,
+   "id": "coyote:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hōm-tái Tōng-Hau",
+    "typed": "Hōm-tái Tōng-Hau",
+    "key": "homtai tonghau",
+    "gloss": "home + tide + a nation",
+    "sex": null,
+    "given": "Hōm"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 1,
+   "id": "dalab:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Edwin Damoundman",
+    "typed": "Edwin Damoundman",
+    "key": "edwin damoundman",
+    "gloss": "Edwin + the mound-man",
+    "sex": "m",
+    "given": "Edwin"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 2,
+   "id": "dalab:1",
+   "opt": {
+    "rank": "priest"
+   },
+   "expect": {
+    "name": "Director Clarence",
+    "typed": "Director Clarence",
+    "key": "director clarence",
+    "gloss": "a lab title: the High Priest's office + Clarence",
+    "sex": "m",
+    "given": "Director"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 3,
+   "id": "dalab:2",
+   "opt": {
+    "rank": "giant"
+   },
+   "expect": {
+    "name": "Batch Tri-Wan",
+    "typed": "Batch Tri-Wan",
+    "key": "batch triwan",
+    "gloss": "three + one",
+    "sex": "m",
+    "given": "Batch"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 1,
+   "id": "dalab:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Joi Damoundman",
+    "typed": "Joi Damoundman",
+    "key": "joi damoundman",
+    "gloss": "Joy + the mound-man",
+    "sex": "f",
+    "given": "Joi"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 2,
+   "id": "dalab:4",
+   "opt": {
+    "rank": "priest"
+   },
+   "expect": {
+    "name": "Geneticist Raymond",
+    "typed": "Geneticist Raymond",
+    "key": "geneticist raymond",
+    "gloss": "a lab title: of the Halls of Reformation + Raymond",
+    "sex": "m",
+    "given": "Geneticist"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 3,
+   "id": "dalab:5",
+   "opt": {
+    "rank": "giant"
+   },
+   "expect": {
+    "name": "Batch Faib-Siks",
+    "typed": "Batch Faib-Siks",
+    "key": "batch faibsiks",
+    "gloss": "five + six",
+    "sex": "m",
+    "given": "Batch"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 1,
+   "id": "dalab:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sera Datrada",
+    "typed": "Sera Datrada",
+    "key": "sera datrada",
+    "gloss": "Sarah + the trader",
+    "sex": "f",
+    "given": "Sera"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 2,
+   "id": "dalab:7",
+   "opt": {
+    "rank": "priest",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Doctor Rebecca",
+    "typed": "Doctor Rebecca",
+    "key": "doctor rebecca",
+    "gloss": "a lab title: the senior priests + Rebecca",
+    "sex": "f",
+    "given": "Doctor"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 3,
+   "id": "dalab:8",
+   "opt": {
+    "rank": "giant",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Batch Faib-Tu",
+    "typed": "Batch Faib-Tu",
+    "key": "batch faibtu",
+    "gloss": "five + two",
+    "sex": "m",
+    "given": "Batch"
+   }
+  },
+  {
+   "culture": "dalab",
+   "world": 1,
+   "id": "dalab:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Goden Damoundman",
+    "typed": "Goden Damoundman",
+    "key": "goden damoundman",
+    "gloss": "Gordon + the mound-man",
+    "sex": "m",
+    "given": "Goden"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 1,
+   "id": "dasri:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mārtha dawṭar Jilbart",
+    "typed": "Mārtha dawtar Jilbart",
+    "key": "martha dawtar jilbart",
+    "gloss": "Martha + daughter of + father: Gilbert",
+    "sex": "f",
+    "given": "Mārtha"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 2,
+   "id": "dasri:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ṣūzan dawṭar Lāyanal",
+    "typed": "Sūzan dawtar Lāyanal",
+    "key": "suzan dawtar layanal",
+    "gloss": "Susan + daughter of + father: Lionel",
+    "sex": "f",
+    "given": "Ṣūzan"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 3,
+   "id": "dasri:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ambar dawṭar Filib",
+    "typed": "Ambar dawtar Filib",
+    "key": "ambar dawtar filib",
+    "gloss": "Amber + daughter of + father: Philip",
+    "sex": "f",
+    "given": "Ambar"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 1,
+   "id": "dasri:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jun ṣan Maylz",
+    "typed": "Jun san Maylz",
+    "key": "jun san maylz",
+    "gloss": "John + son of (English son; it sounds like ṣan, the sun) + father: Miles",
+    "sex": "m",
+    "given": "Jun"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 2,
+   "id": "dasri:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Balinda dawṭar Ārthar",
+    "typed": "Balinda dawtar Ārthar",
+    "key": "balinda dawtar arthar",
+    "gloss": "Belinda + daughter of + father: Arthur",
+    "sex": "f",
+    "given": "Balinda"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 3,
+   "id": "dasri:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dāfid ṣan Jāqab",
+    "typed": "Dāfid san Jāqab",
+    "key": "dafid san jaqab",
+    "gloss": "David (v > f) + son of (English son; it sounds like ṣan, the sun) + father: Jacob",
+    "sex": "m",
+    "given": "Dāfid"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 1,
+   "id": "dasri:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḥūb dawṭar Danyal aš-Šaydī",
+    "typed": "Hūb dawtar Danyal ash-Shaydī",
+    "key": "hub dawtar danyal ashshaydi",
+    "gloss": "Hope + daughter of + father: Daniel + of Shade",
+    "sex": "f",
+    "given": "Ḥūb"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 2,
+   "id": "dasri:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ṣalī dawṭar Alijzandar",
+    "typed": "Salī dawtar Alijzandar",
+    "key": "sali dawtar alijzandar",
+    "gloss": "Sally + daughter of + father: Alexander",
+    "sex": "f",
+    "given": "Ṣalī"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 3,
+   "id": "dasri:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ṭūbī ṣan Peter al-Qamalī",
+    "typed": "Tūbī san Peter al-Qamalī",
+    "key": "tubi san peter alqamali",
+    "gloss": "Toby + son of (English son; it sounds like ṣan, the sun) + father's name + the cameleer",
+    "sex": "m",
+    "given": "Ṭūbī"
+   }
+  },
+  {
+   "culture": "dasri",
+   "world": 1,
+   "id": "dasri:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Thiyadur ṣan Ḥanrī",
+    "typed": "Thiyadur san Hanrī",
+    "key": "thiyadur san hanri",
+    "gloss": "Theodore + son of (English son; it sounds like ṣan, the sun) + father: Henry",
+    "sex": "m",
+    "given": "Thiyadur"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 1,
+   "id": "dilihan:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Olivar Mazon Ṭen Sanḍē",
+    "typed": "Olivar Mazon Ten Sandē",
+    "key": "olivar mazon ten sande",
+    "gloss": "Oliver + mason (s between vowels > z, uh > o) + 10 + Sunday",
+    "sex": "m",
+    "given": "Olivar"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 2,
+   "id": "dilihan:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Komandar Jun Tirī Ṭyūsḍē",
+    "typed": "Komandar Jun Tirī Tyūsdē",
+    "key": "komandar jun tiri tyusde",
+    "gloss": "commander: the old form (the court says kmandar) + June + 3 + Tuesday",
+    "sex": "f",
+    "given": "Jun"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 3,
+   "id": "dilihan:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Laronsa Farmar Van Sanḍē",
+    "typed": "Laronsa Farmar Van Sandē",
+    "key": "laronsa farmar van sande",
+    "gloss": "Lawrence + farmer + 1 + Sunday",
+    "sex": "m",
+    "given": "Laronsa"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 1,
+   "id": "dilihan:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Komandar Megon Nain Vensḍē",
+    "typed": "Komandar Megon Nain Vensdē",
+    "key": "komandar megon nain vensde",
+    "gloss": "commander: the old form (the court says kmandar) + Megan + 9 + Wednesday",
+    "sex": "f",
+    "given": "Megon"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 2,
+   "id": "dilihan:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mrando Ondar Ēṭṭu Vensḍē",
+    "typed": "Mrando Ondar Ēttu Vensdē",
+    "key": "mrando ondar ettu vensde",
+    "gloss": "Miranda + hunter + 8 + Wednesday",
+    "sex": "f",
+    "given": "Mrando"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 3,
+   "id": "dilihan:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Komandar Edrion Fōr Firaiḍē",
+    "typed": "Komandar Edrion Fōr Firaidē",
+    "key": "komandar edrion for firaide",
+    "gloss": "commander: the old form (the court says kmandar) + Adrian + 4 + Friday",
+    "sex": "m",
+    "given": "Edrion"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 1,
+   "id": "dilihan:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tiodor Ondar Tarṭīn Tarsḍē",
+    "typed": "Tiodor Ondar Tartīn Tarsdē",
+    "key": "tiodor ondar tartin tarsde",
+    "gloss": "Theodore + hunter + 13 + Thursday",
+    "sex": "m",
+    "given": "Tiodor"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 2,
+   "id": "dilihan:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Komandar Joi Ṭuvelvu Manḍē",
+    "typed": "Komandar Joi Tuvelvu Mandē",
+    "key": "komandar joi tuvelvu mande",
+    "gloss": "commander: the old form (the court says kmandar) + Joy + 12 + Monday",
+    "sex": "f",
+    "given": "Joi"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 3,
+   "id": "dilihan:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Torizo Ismita Siksu Firaiḍē",
+    "typed": "Torizo Ismita Siksu Firaidē",
+    "key": "torizo ismita siksu firaide",
+    "gloss": "Teresa + smith + 6 + Friday",
+    "sex": "f",
+    "given": "Torizo"
+   }
+  },
+  {
+   "culture": "dilihan",
+   "world": 1,
+   "id": "dilihan:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Komandar Olivio Tarṭīn Tarsḍē",
+    "typed": "Komandar Olivio Tartīn Tarsdē",
+    "key": "komandar olivio tartin tarsde",
+    "gloss": "commander: the old form (the court says kmandar) + Olivia + 13 + Thursday",
+    "sex": "f",
+    "given": "Olivio"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 1,
+   "id": "drumtorus:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barbra Dekmann of the Vinvolk",
+    "typed": "Barbra Dekmann of the Vinvolk",
+    "key": "barbra dekmann of the vinvolk",
+    "gloss": "Barbara + deck-man: a house of the Drum + of Drum",
+    "sex": "f",
+    "given": "Barbra"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 2,
+   "id": "drumtorus:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Holli Vintmann of the Rinkvolk",
+    "typed": "Holli Vintmann of the Rinkvolk",
+    "key": "holli vintmann of the rinkvolk",
+    "gloss": "Holly + wind-man + of Torus",
+    "sex": "f",
+    "given": "Holli"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 3,
+   "id": "drumtorus:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nel Tendermann of the Vinvolk",
+    "typed": "Nel Tendermann of the Vinvolk",
+    "key": "nel tendermann of the vinvolk",
+    "gloss": "Neil + tender-man: the house that keeps the Tenders niche + of Drum",
+    "sex": "m",
+    "given": "Nel"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 1,
+   "id": "drumtorus:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Alvret Vintmann of the Vinvolk",
+    "typed": "Alvret Vintmann of the Vinvolk",
+    "key": "alvret vintmann of the vinvolk",
+    "gloss": "Alfred + wind-man + of Drum",
+    "sex": "m",
+    "given": "Alvret"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 2,
+   "id": "drumtorus:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mef Rinkmann of the Vinvolk",
+    "typed": "Mef Rinkmann of the Vinvolk",
+    "key": "mef rinkmann of the vinvolk",
+    "gloss": "Maeve + ring-man: a house of the Torus + of Drum",
+    "sex": "f",
+    "given": "Mef"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 3,
+   "id": "drumtorus:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Olliver Dekmann of the Rinkvolk",
+    "typed": "Olliver Dekmann of the Rinkvolk",
+    "key": "olliver dekmann of the rinkvolk",
+    "gloss": "Oliver + deck-man: a house of the Drum + of Torus",
+    "sex": "m",
+    "given": "Olliver"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 1,
+   "id": "drumtorus:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Errik Tendermann of the Rinkvolk",
+    "typed": "Errik Tendermann of the Rinkvolk",
+    "key": "errik tendermann of the rinkvolk",
+    "gloss": "Eric + tender-man: the house that keeps the Tenders niche + of Torus",
+    "sex": "m",
+    "given": "Errik"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 2,
+   "id": "drumtorus:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Davni Vintmann of the Rinkvolk",
+    "typed": "Davni Vintmann of the Rinkvolk",
+    "key": "davni vintmann of the rinkvolk",
+    "gloss": "Daphne + wind-man + of Torus",
+    "sex": "f",
+    "given": "Davni"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 3,
+   "id": "drumtorus:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Leienel Rinkmann of the Vinvolk",
+    "typed": "Leienel Rinkmann of the Vinvolk",
+    "key": "leienel rinkmann of the vinvolk",
+    "gloss": "Lionel + ring-man: a house of the Torus + of Drum",
+    "sex": "m",
+    "given": "Leienel"
+   }
+  },
+  {
+   "culture": "drumtorus",
+   "world": 1,
+   "id": "drumtorus:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Albert Vintmann of the Vinvolk",
+    "typed": "Albert Vintmann of the Vinvolk",
+    "key": "albert vintmann of the vinvolk",
+    "gloss": "Albert + wind-man + of Drum",
+    "sex": "m",
+    "given": "Albert"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 1,
+   "id": "dzagh:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Izabeli Khōpr-tsoni",
+    "typed": "Izabeli Khōpr-tsoni",
+    "key": "izabeli khoprtsoni",
+    "gloss": "Isabel + of the Copper house",
+    "sex": "f",
+    "given": "Izabeli"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 2,
+   "id": "dzagh:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
+    "typed": "Dzagh-Mep'e Alfradi Khōpr-tsoni",
+    "key": "dzaghmepe alfradi khoprtsoni",
+    "gloss": "valley king + Alfred + of the Copper house",
+    "sex": "m",
+    "given": "Alfradi"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 3,
+   "id": "dzagh:2",
+   "opt": {
+    "rank": "bard"
+   },
+   "expect": {
+    "name": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
+    "typed": "T'rist'ani Khōpr-tsoni Ashugh-Gmiri",
+    "key": "tristani khoprtsoni ashughgmiri",
+    "gloss": "Tristan + of the Copper house + a hero-troubadour",
+    "sex": "m",
+    "given": "T'rist'ani"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 1,
+   "id": "dzagh:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lūisi Dzēd-tsoni",
+    "typed": "Lūisi Dzēd-tsoni",
+    "key": "luisi dzedtsoni",
+    "gloss": "Lewis + of the Jade house",
+    "sex": "m",
+    "given": "Lūisi"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 2,
+   "id": "dzagh:4",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Dzagh-Mep'e Balinda Rōz-tsoni",
+    "typed": "Dzagh-Mep'e Balinda Rōz-tsoni",
+    "key": "dzaghmepe balinda roztsoni",
+    "gloss": "valley king + Belinda + of the Rose house",
+    "sex": "f",
+    "given": "Balinda"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 3,
+   "id": "dzagh:5",
+   "opt": {
+    "rank": "bard"
+   },
+   "expect": {
+    "name": "P'erli Rōz-tsoni Ashugh-Gmiri",
+    "typed": "P'erli Rōz-tsoni Ashugh-Gmiri",
+    "key": "perli roztsoni ashughgmiri",
+    "gloss": "Pearl + of the Rose house + a hero-troubadour",
+    "sex": "f",
+    "given": "P'erli"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 1,
+   "id": "dzagh:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lenerdi Āirn-tsoni",
+    "typed": "Lenerdi Āirn-tsoni",
+    "key": "lenerdi airntsoni",
+    "gloss": "Leonard + son of the Iron house (-tsoni, from son)",
+    "sex": "m",
+    "given": "Lenerdi"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 2,
+   "id": "dzagh:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Dzagh-Mep'e Dorati Āirn-tsoni",
+    "typed": "Dzagh-Mep'e Dorati Āirn-tsoni",
+    "key": "dzaghmepe dorati airntsoni",
+    "gloss": "valley king + Dorothy + son of the Iron house (-tsoni, from son)",
+    "sex": "f",
+    "given": "Dorati"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 3,
+   "id": "dzagh:8",
+   "opt": {
+    "rank": "bard",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
+    "typed": "Dzasp'eri Dzēd-tsoni Ashugh-Gmiri",
+    "key": "dzasperi dzedtsoni ashughgmiri",
+    "gloss": "Jasper + of the Jade house + a hero-troubadour",
+    "sex": "m",
+    "given": "Dzasp'eri"
+   }
+  },
+  {
+   "culture": "dzagh",
+   "world": 1,
+   "id": "dzagh:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Khlaransi Āirn-tsoni",
+    "typed": "Khlaransi Āirn-tsoni",
+    "key": "khlaransi airntsoni",
+    "gloss": "Clarence + son of the Iron house (-tsoni, from son)",
+    "sex": "m",
+    "given": "Khlaransi"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 1,
+   "id": "eternian:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Same Babre",
+    "typed": "Same Babre",
+    "key": "same babre",
+    "gloss": "Chapman + Barbara",
+    "sex": "f",
+    "given": "Babre"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 2,
+   "id": "eternian:1",
+   "opt": {
+    "rank": "heir"
+   },
+   "expect": {
+    "name": "Lumino Evelyn Strand",
+    "typed": "Lumino Evelyn Strand",
+    "key": "lumino evelyn strand",
+    "gloss": "the Luminous (the court title) + an Ancient name",
+    "sex": "f",
+    "given": "Lumino"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 3,
+   "id": "eternian:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pame Kau",
+    "typed": "Pame Kau",
+    "key": "pame kau",
+    "gloss": "Palmer + Carl",
+    "sex": "m",
+    "given": "Kau"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 1,
+   "id": "eternian:3",
+   "opt": {
+    "rank": "heir"
+   },
+   "expect": {
+    "name": "Lumino Celeste Okonkwo-Hale",
+    "typed": "Lumino Celeste Okonkwo-Hale",
+    "key": "lumino celeste okonkwohale",
+    "gloss": "the Luminous (the court title) + an Ancient name",
+    "sex": "f",
+    "given": "Lumino"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 2,
+   "id": "eternian:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mòre Pòle",
+    "typed": "Mòre Pòle",
+    "key": "more pole",
+    "gloss": "Morris + Polly",
+    "sex": "f",
+    "given": "Pòle"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 3,
+   "id": "eternian:5",
+   "opt": {
+    "rank": "heir"
+   },
+   "expect": {
+    "name": "Lumino Marcus Ilyin",
+    "typed": "Lumino Marcus Ilyin",
+    "key": "lumino marcus ilyin",
+    "gloss": "the Luminous (the court title) + an Ancient name",
+    "sex": "m",
+    "given": "Lumino"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 1,
+   "id": "eternian:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hòge Ize",
+    "typed": "Hòge Ize",
+    "key": "hoge ize",
+    "gloss": "Hogan + Isabel",
+    "sex": "f",
+    "given": "Ize"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 2,
+   "id": "eternian:7",
+   "opt": {
+    "rank": "heir",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Lumino Celeste Okonkwo-Hale",
+    "typed": "Lumino Celeste Okonkwo-Hale",
+    "key": "lumino celeste okonkwohale",
+    "gloss": "the Luminous (the court title) + an Ancient name",
+    "sex": "f",
+    "given": "Lumino"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 3,
+   "id": "eternian:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Na Mò",
+    "typed": "Na Mò",
+    "key": "na mo",
+    "gloss": "Knight + Maud",
+    "sex": "f",
+    "given": "Mò"
+   }
+  },
+  {
+   "culture": "eternian",
+   "world": 1,
+   "id": "eternian:9",
+   "opt": {
+    "rank": "heir"
+   },
+   "expect": {
+    "name": "Lumino Adrian Vance",
+    "typed": "Lumino Adrian Vance",
+    "key": "lumino adrian vance",
+    "gloss": "the Luminous (the court title) + an Ancient name, unworn: the Heirs speak English",
+    "sex": "m",
+    "given": "Lumino"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 1,
+   "id": "farside:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hõce Ɗèbe",
+    "typed": "Hõce Dèbe",
+    "key": "hoce debe",
+    "gloss": "Hunter + Deborah",
+    "sex": "f",
+    "given": "Ɗèbe"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 2,
+   "id": "farside:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Grè Ɗève",
+    "typed": "Grè Dève",
+    "key": "gre deve",
+    "gloss": "Gray + David",
+    "sex": "m",
+    "given": "Ɗève"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 3,
+   "id": "farside:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Zase Wèzle",
+    "typed": "Zase Wèzle",
+    "key": "zase wezle",
+    "gloss": "Jackson + Wesley",
+    "sex": "m",
+    "given": "Wèzle"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 1,
+   "id": "farside:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hòle Mève",
+    "typed": "Hòle Mève",
+    "key": "hole meve",
+    "gloss": "Holloway + Maeve",
+    "sex": "f",
+    "given": "Mève"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 2,
+   "id": "farside:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Gise Ròze",
+    "typed": "Gise Ròze",
+    "key": "gise roze",
+    "gloss": "Gibson + Rose",
+    "sex": "f",
+    "given": "Ròze"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 3,
+   "id": "farside:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hawe Zile",
+    "typed": "Hawe Zile",
+    "key": "hawe zile",
+    "gloss": "Haworth + Gillian",
+    "sex": "f",
+    "given": "Zile"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 1,
+   "id": "farside:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Aqre Ècu",
+    "typed": "Aqre Ècu",
+    "key": "aqre ecu",
+    "gloss": "Ackroyd + Stuart",
+    "sex": "m",
+    "given": "Ècu"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 2,
+   "id": "farside:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Cène Nèu",
+    "typed": "Cène Nèu",
+    "key": "cene neu",
+    "gloss": "Turner + Nell",
+    "sex": "f",
+    "given": "Nèu"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 3,
+   "id": "farside:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Pise Ècãle",
+    "typed": "Pise Ècãle",
+    "key": "pise ecale",
+    "gloss": "Pearson + Stanley",
+    "sex": "m",
+    "given": "Ècãle"
+   }
+  },
+  {
+   "culture": "farside",
+   "world": 1,
+   "id": "farside:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lu La",
+    "typed": "Lu La",
+    "key": "lu la",
+    "gloss": "Lewis + Lionel",
+    "sex": "m",
+    "given": "La"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 1,
+   "id": "fellgang:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Gurtrood o' Androo's",
+    "typed": "Gurtrood o' Androo's",
+    "key": "gurtrood o androos",
+    "gloss": "Gertrude + of (the father's: Northern 'Ellen o' Jack's') + father: Andrew + 's",
+    "sex": "f",
+    "given": "Gurtrood"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 2,
+   "id": "fellgang:1",
+   "opt": {
+    "rank": "traveller"
+   },
+   "expect": {
+    "name": "Feth Kradz",
+    "typed": "Feth Kradz",
+    "key": "feth kradz",
+    "gloss": "Faith + the Kradz: dark said backwards",
+    "sex": "f",
+    "given": "Feth"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 3,
+   "id": "fellgang:2",
+   "opt": {
+    "rank": "raider"
+   },
+   "expect": {
+    "name": "Gladdis Helg",
+    "typed": "Gladdis Helg",
+    "key": "gladdis helg",
+    "gloss": "Gladys + elk-swift: Kimr Helg",
+    "sex": "f",
+    "given": "Gladdis"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 1,
+   "id": "fellgang:3",
+   "opt": {
+    "rank": "hero"
+   },
+   "expect": {
+    "name": "Irra Bil Helg",
+    "typed": "Irra Bil Helg",
+    "key": "irra bil helg",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (irras) + Billy + elk-swift: Kimr Helg",
+    "sex": "m",
+    "given": "Bil"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 2,
+   "id": "fellgang:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Meggon o' Bran's",
+    "typed": "Meggon o' Bran's",
+    "key": "meggon o brans",
+    "gloss": "Megan + of (the father's: Northern 'Ellen o' Jack's') + father: Bryan + 's",
+    "sex": "f",
+    "given": "Meggon"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 3,
+   "id": "fellgang:5",
+   "opt": {
+    "rank": "traveller"
+   },
+   "expect": {
+    "name": "Triston Kradz",
+    "typed": "Triston Kradz",
+    "key": "triston kradz",
+    "gloss": "Tristan + the Kradz: dark said backwards",
+    "sex": "m",
+    "given": "Triston"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 1,
+   "id": "fellgang:6",
+   "opt": {
+    "rank": "raider"
+   },
+   "expect": {
+    "name": "Purl Thair",
+    "typed": "Purl Thair",
+    "key": "purl thair",
+    "gloss": "Pearl + wolf-true: Kimr Ddair, dd as th",
+    "sex": "f",
+    "given": "Purl"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 2,
+   "id": "fellgang:7",
+   "opt": {
+    "rank": "hero",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Irra Ilizzabath Rainu",
+    "typed": "Irra Ilizzabath Rainu",
+    "key": "irra ilizzabath rainu",
+    "gloss": "a hero of the Deeds: Kimr Hirw, the h lost (irras) + Elizabeth + the charge: Kimr Rainw",
+    "sex": "f",
+    "given": "Ilizzabath"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 3,
+   "id": "fellgang:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Jor o' Peter's",
+    "typed": "Jor o' Peter's",
+    "key": "jor o peters",
+    "gloss": "George + of (the father's: Northern 'Ellen o' Jack's') + father's name + 's",
+    "sex": "m",
+    "given": "Jor"
+   }
+  },
+  {
+   "culture": "fellgang",
+   "world": 1,
+   "id": "fellgang:9",
+   "opt": {
+    "rank": "traveller"
+   },
+   "expect": {
+    "name": "Kollin Sarb",
+    "typed": "Kollin Sarb",
+    "key": "kollin sarb",
+    "gloss": "Colin + brass, backwards",
+    "sex": "m",
+    "given": "Kollin"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 1,
+   "id": "freeclans:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Anžl Patrkdotr Čin Torgo-Vulf",
+    "typed": "Anzhl Patrkdotr Chin Torgo-Vulf",
+    "key": "anzhl patrkdotr chin torgovulf",
+    "gloss": "Angela + father: Patrick + daughter + a clan of the nine",
+    "sex": "f",
+    "given": "Anžl"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 2,
+   "id": "freeclans:1",
+   "opt": {
+    "rank": "outlaw"
+   },
+   "expect": {
+    "name": "Rusl Brøkn-Čin",
+    "typed": "Rusl Broekn-Chin",
+    "key": "rusl broeknchin",
+    "gloss": "Russell + Broken-Kin: an outlawed band the clan denies",
+    "sex": "m",
+    "given": "Rusl"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 3,
+   "id": "freeclans:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Gari Timtsn Čin Jern-Hors",
+    "typed": "Gari Timtsn Chin Jern-Hors",
+    "key": "gari timtsn chin jernhors",
+    "gloss": "Gary + father: Timothy + son + kin of the iron horse",
+    "sex": "m",
+    "given": "Gari"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 1,
+   "id": "freeclans:3",
+   "opt": {
+    "rank": "outlaw"
+   },
+   "expect": {
+    "name": "Toni Brøkn-Čin",
+    "typed": "Toni Broekn-Chin",
+    "key": "toni broeknchin",
+    "gloss": "Tony + Broken-Kin: an outlawed band the clan denies",
+    "sex": "m",
+    "given": "Toni"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 2,
+   "id": "freeclans:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sofi Rjedžnltdotr Čin Klip-Čip",
+    "typed": "Sofi Rjedzhnltdotr Chin Klip-Chip",
+    "key": "sofi rjedzhnltdotr chin klipchip",
+    "gloss": "Sophie + father: Reginald + daughter + kin of the cliff-keep",
+    "sex": "f",
+    "given": "Sofi"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 3,
+   "id": "freeclans:5",
+   "opt": {
+    "rank": "outlaw"
+   },
+   "expect": {
+    "name": "Rit Brøkn-Čin",
+    "typed": "Rit Broekn-Chin",
+    "key": "rit broeknchin",
+    "gloss": "Rita + Broken-Kin: an outlawed band the clan denies",
+    "sex": "f",
+    "given": "Rit"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 1,
+   "id": "freeclans:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lio Majlssn Čin Bjelsmidt",
+    "typed": "Lio Majlssn Chin Bjelsmidt",
+    "key": "lio majlssn chin bjelsmidt",
+    "gloss": "Leo + father: Miles + son + kin of the bell-smith",
+    "sex": "m",
+    "given": "Lio"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 2,
+   "id": "freeclans:7",
+   "opt": {
+    "rank": "outlaw",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Anžl Brøkn-Čin",
+    "typed": "Anzhl Broekn-Chin",
+    "key": "anzhl broeknchin",
+    "gloss": "Angela + Broken-Kin: an outlawed band the clan denies",
+    "sex": "f",
+    "given": "Anžl"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 3,
+   "id": "freeclans:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Hak Petersn Čin Sjelk-Vač",
+    "typed": "Hak Petersn Chin Sjelk-Vach",
+    "key": "hak petersn chin sjelkvach",
+    "gloss": "hawk + father's name + son + kin of the silk-watch",
+    "sex": "f",
+    "given": "Hak"
+   }
+  },
+  {
+   "culture": "freeclans",
+   "world": 1,
+   "id": "freeclans:9",
+   "opt": {
+    "rank": "outlaw"
+   },
+   "expect": {
+    "name": "Frans Brøkn-Čin",
+    "typed": "Frans Broekn-Chin",
+    "key": "frans broeknchin",
+    "gloss": "Francis + Broken-Kin: an outlawed band the clan denies",
+    "sex": "m",
+    "given": "Frans"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 1,
+   "id": "frogmen:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trrmiah",
+    "typed": "Trrmiah",
+    "key": "trrmiah",
+    "gloss": "pillar + the great one",
+    "sex": null,
+    "given": "Trrmiah"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 2,
+   "id": "frogmen:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Brrmiah",
+    "typed": "Brrmiah",
+    "key": "brrmiah",
+    "gloss": "low + the great one",
+    "sex": null,
+    "given": "Brrmiah"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 3,
+   "id": "frogmen:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jrrmk",
+    "typed": "Jrrmk",
+    "key": "jrrmk",
+    "gloss": "great chorus + wash",
+    "sex": null,
+    "given": "Jrrmk"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 1,
+   "id": "frogmen:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Krrml",
+    "typed": "Krrml",
+    "key": "krrml",
+    "gloss": "east chorus + silk",
+    "sex": null,
+    "given": "Krrml"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 2,
+   "id": "frogmen:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trrmt",
+    "typed": "Trrmt",
+    "key": "trrmt",
+    "gloss": "pillar + small",
+    "sex": null,
+    "given": "Trrmt"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 3,
+   "id": "frogmen:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Grrmk",
+    "typed": "Grrmk",
+    "key": "grrmk",
+    "gloss": "deep + wash",
+    "sex": null,
+    "given": "Grrmk"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 1,
+   "id": "frogmen:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Grrmk",
+    "typed": "Grrmk",
+    "key": "grrmk",
+    "gloss": "deep + wash",
+    "sex": null,
+    "given": "Grrmk"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 2,
+   "id": "frogmen:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Krrmt",
+    "typed": "Krrmt",
+    "key": "krrmt",
+    "gloss": "east chorus + small",
+    "sex": "f",
+    "given": "Krrmt"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 3,
+   "id": "frogmen:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Vrrmiah",
+    "typed": "Vrrmiah",
+    "key": "vrrmiah",
+    "gloss": "reed + the great one",
+    "sex": null,
+    "given": "Vrrmiah"
+   }
+  },
+  {
+   "culture": "frogmen",
+   "world": 1,
+   "id": "frogmen:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jrrml",
+    "typed": "Jrrml",
+    "key": "jrrml",
+    "gloss": "great chorus + silk",
+    "sex": null,
+    "given": "Jrrml"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 1,
+   "id": "glaziers:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sāmõ Ḍerik-ab",
+    "typed": "Sāmõ Derik-ab",
+    "key": "samo derikab",
+    "gloss": "Simon + father: Derek + of (the father)",
+    "sex": "m",
+    "given": "Sāmõ"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 2,
+   "id": "glaziers:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jākab Mālj-ab",
+    "typed": "Jākab Mālj-ab",
+    "key": "jakab maljab",
+    "gloss": "Jacob + father: Miles + of (the father)",
+    "sex": "m",
+    "given": "Jākab"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 3,
+   "id": "glaziers:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Marṭĩ Ḍangkõ-ab",
+    "typed": "Martĩ Dangkõ-ab",
+    "key": "marti dangkoab",
+    "gloss": "Martin + father: Duncan + of (the father)",
+    "sex": "m",
+    "given": "Marṭĩ"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 1,
+   "id": "glaziers:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Īwā Maṭhyū-ab Lampā",
+    "typed": "Īwā Mathyū-ab Lampā",
+    "key": "iwa mathyuab lampa",
+    "gloss": "Eva + father: Matthew + of (the father) + lamp-man",
+    "sex": "f",
+    "given": "Īwā"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 2,
+   "id": "glaziers:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Elõ Ḍominik-ab Lampā",
+    "typed": "Elõ Dominik-ab Lampā",
+    "key": "elo dominikab lampa",
+    "gloss": "Ellen + father: Dominic + of (the father) + lamp-man",
+    "sex": "f",
+    "given": "Elõ"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 3,
+   "id": "glaziers:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Norā Gorḍõ-ab",
+    "typed": "Norā Gordõ-ab",
+    "key": "nora gordoab",
+    "gloss": "Nora + father: Gordon + of (the father)",
+    "sex": "f",
+    "given": "Norā"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 1,
+   "id": "glaziers:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ūḍ Brã-ab Lampā",
+    "typed": "Ūd Brã-ab Lampā",
+    "key": "ud braab lampa",
+    "gloss": "Howard + father: Bryan + of (the father) + lamp-man",
+    "sex": "m",
+    "given": "Ūḍ"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 2,
+   "id": "glaziers:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Kler Ḍerik-ab",
+    "typed": "Kler Derik-ab",
+    "key": "kler derikab",
+    "gloss": "Claire + father: Derek + of (the father)",
+    "sex": "f",
+    "given": "Kler"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 3,
+   "id": "glaziers:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Elõ Peter-ab Lampā",
+    "typed": "Elõ Peter-ab Lampā",
+    "key": "elo peterab lampa",
+    "gloss": "Ellen + father's name + of (the father) + lamp-man",
+    "sex": "f",
+    "given": "Elõ"
+   }
+  },
+  {
+   "culture": "glaziers",
+   "world": 1,
+   "id": "glaziers:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mābel Kolĩ-ab",
+    "typed": "Mābel Kolĩ-ab",
+    "key": "mabel koliab",
+    "gloss": "Mabel + father: Colin + of (the father)",
+    "sex": "f",
+    "given": "Mābel"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 1,
+   "id": "hayrant:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ren-sato Kep-kuran",
+    "typed": "Ren-sato Kep-kuran",
+    "key": "rensato kepkuran",
+    "gloss": "rain + shadow + Kep-Kotan + clan",
+    "sex": null,
+    "given": "Ren"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 2,
+   "id": "hayrant:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kopar-ripa Sheritu-kuran",
+    "typed": "Kopar-ripa Sheritu-kuran",
+    "key": "koparripa sheritukuran",
+    "gloss": "copper + river + Sheritu + clan",
+    "sex": null,
+    "given": "Kopar"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 3,
+   "id": "hayrant:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kuras-si Kep-kuran",
+    "typed": "Kuras-si Kep-kuran",
+    "key": "kurassi kepkuran",
+    "gloss": "grass + sea + Kep-Kotan + clan",
+    "sex": null,
+    "given": "Kuras"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 1,
+   "id": "hayrant:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sirupa-hay Timpar-kuran",
+    "typed": "Sirupa-hay Timpar-kuran",
+    "key": "sirupahay timparkuran",
+    "gloss": "silver + high + timber + clan",
+    "sex": null,
+    "given": "Sirupa"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 2,
+   "id": "hayrant:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Purin-wiro Timpar-kuran",
+    "typed": "Purin-wiro Timpar-kuran",
+    "key": "purinwiro timparkuran",
+    "gloss": "spring + willow + timber + clan",
+    "sex": null,
+    "given": "Purin"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 3,
+   "id": "hayrant:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sant-sutak Kep-kuran",
+    "typed": "Sant-sutak Kep-kuran",
+    "key": "santsutak kepkuran",
+    "gloss": "sand + stag + Kep-Kotan + clan",
+    "sex": null,
+    "given": "Sant"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 1,
+   "id": "hayrant:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Koraru Kep-kuran",
+    "typed": "Koraru Kep-kuran",
+    "key": "koraru kepkuran",
+    "gloss": "coral + Kep-Kotan + clan",
+    "sex": null,
+    "given": "Koraru"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 2,
+   "id": "hayrant:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Tasuk Kep-kuran",
+    "typed": "Tasuk Kep-kuran",
+    "key": "tasuk kepkuran",
+    "gloss": "dusk + Kep-Kotan + clan",
+    "sex": "f",
+    "given": "Tasuk"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 3,
+   "id": "hayrant:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Wayrut-porut Cink-kuran",
+    "typed": "Wayrut-porut Cink-kuran",
+    "key": "wayrutporut cinkkuran",
+    "gloss": "wild + bold + Cink-Kotan + clan",
+    "sex": null,
+    "given": "Wayrut"
+   }
+  },
+  {
+   "culture": "hayrant",
+   "world": 1,
+   "id": "hayrant:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rek-nait Timpar-kuran",
+    "typed": "Rek-nait Timpar-kuran",
+    "key": "reknait timparkuran",
+    "gloss": "lake + night + timber + clan",
+    "sex": null,
+    "given": "Rek"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 1,
+   "id": "highria:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ālhwalada Ani-Sinēka",
+    "typed": "Ālhwalada Ani-Sinēka",
+    "key": "alhwalada anisineka",
+    "gloss": "Alfred + the Serpent people",
+    "sex": "m",
+    "given": "Ālhwalada"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 2,
+   "id": "highria:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wīko Īyana Ani-Ākwala",
+    "typed": "Wīko Īyana Ani-Ākwala",
+    "key": "wiko iyana aniakwala",
+    "gloss": "high-king (Low Mīko, m > w) + Ian + the Amber people (Low Āmpala)",
+    "sex": "m",
+    "given": "Īyana"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 3,
+   "id": "highria:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Khāna Ani-Sinēka",
+    "typed": "Khāna Ani-Sinēka",
+    "key": "khana anisineka",
+    "gloss": "Hannah: h > kh (Low Hāna) + the Serpent people",
+    "sex": "f",
+    "given": "Khāna"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 1,
+   "id": "highria:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wīko Khyū Ani-Wīna",
+    "typed": "Wīko Khyū Ani-Wīna",
+    "key": "wiko khyu aniwina",
+    "gloss": "high-king (Low Mīko, m > w) + Hugh + the Wind people (Low Kulāną Wīną)",
+    "sex": "m",
+    "given": "Khyū"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 2,
+   "id": "highria:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nēla Ani-Ākwala",
+    "typed": "Nēla Ani-Ākwala",
+    "key": "nela aniakwala",
+    "gloss": "Nell + the Amber people (Low Āmpala)",
+    "sex": "f",
+    "given": "Nēla"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 3,
+   "id": "highria:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wīko Kālana Ani-Dīla",
+    "typed": "Wīko Kālana Ani-Dīla",
+    "key": "wiko kalana anidila",
+    "gloss": "high-king (Low Mīko, m > w) + Karen + the Deer people (Low Dīra)",
+    "sex": "f",
+    "given": "Kālana"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 1,
+   "id": "highria:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Hwilikwa Ani-Gwēla",
+    "typed": "Hwilikwa Ani-Gwēla",
+    "key": "hwilikwa anigwela",
+    "gloss": "Philip + the Bear people (Low Bēra)",
+    "sex": "m",
+    "given": "Hwilikwa"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 2,
+   "id": "highria:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Wīko Awīliya Ani-Ākwala",
+    "typed": "Wīko Awīliya Ani-Ākwala",
+    "key": "wiko awiliya aniakwala",
+    "gloss": "high-king (Low Mīko, m > w) + Amelia + the Amber people (Low Āmpala)",
+    "sex": "f",
+    "given": "Awīliya"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 3,
+   "id": "highria:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Gālahla Ani-Gwāda",
+    "typed": "Gālahla Ani-Gwāda",
+    "key": "galahla anigwada",
+    "gloss": "Gareth + the Bird people (Low Bāda)",
+    "sex": "m",
+    "given": "Gālahla"
+   }
+  },
+  {
+   "culture": "highria",
+   "world": 1,
+   "id": "highria:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wīko Hwalānsisa Ani-Dīla",
+    "typed": "Wīko Hwalānsisa Ani-Dīla",
+    "key": "wiko hwalansisa anidila",
+    "gloss": "high-king (Low Mīko, m > w) + Francis + the Deer people (Low Dīra)",
+    "sex": "m",
+    "given": "Hwalānsisa"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 1,
+   "id": "historians:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sister Pepys of Longsong",
+    "typed": "Sister Pepys of Longsong",
+    "key": "sister pepys of longsong",
+    "gloss": "a diarist + the mother house",
+    "sex": "f",
+    "given": "Sister Pepys"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 2,
+   "id": "historians:1",
+   "opt": {
+    "rank": "oidong"
+   },
+   "expect": {
+    "name": "Sar Brother Sima of Locus",
+    "typed": "Sar Brother Sima of Locus",
+    "key": "sar brother sima of locus",
+    "gloss": "Sima Qian + a chapterhouse",
+    "sex": "m",
+    "given": "Brother Sima"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 3,
+   "id": "historians:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sister Anna of Locus",
+    "typed": "Sister Anna of Locus",
+    "key": "sister anna of locus",
+    "gloss": "Anna Komnene + a chapterhouse",
+    "sex": "f",
+    "given": "Sister Anna"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 1,
+   "id": "historians:3",
+   "opt": {
+    "rank": "oidong"
+   },
+   "expect": {
+    "name": "Sar Brother Froissart of Longsong",
+    "typed": "Sar Brother Froissart of Longsong",
+    "key": "sar brother froissart of longsong",
+    "gloss": "a chronicler + the mother house",
+    "sex": "m",
+    "given": "Brother Froissart"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 2,
+   "id": "historians:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Brother Basho of Locus",
+    "typed": "Brother Basho of Locus",
+    "key": "brother basho of locus",
+    "gloss": "a far-eastern poet and traveller + a chapterhouse",
+    "sex": "m",
+    "given": "Brother Basho"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 3,
+   "id": "historians:5",
+   "opt": {
+    "rank": "oidong"
+   },
+   "expect": {
+    "name": "Sar Brother Bede of Keepwell",
+    "typed": "Sar Brother Bede of Keepwell",
+    "key": "sar brother bede of keepwell",
+    "gloss": "name in religion: a chronicler of the Ancient record + the field house",
+    "sex": "m",
+    "given": "Brother Bede"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 1,
+   "id": "historians:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sister Murasaki of the Dalab chapter",
+    "typed": "Sister Murasaki of the Dalab chapter",
+    "key": "sister murasaki of the dalab chapter",
+    "gloss": "a chronicler of a court + a chapterhouse",
+    "sex": "f",
+    "given": "Sister Murasaki"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 2,
+   "id": "historians:7",
+   "opt": {
+    "rank": "oidong",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Sar Sister Pepys of the Dalab chapter",
+    "typed": "Sar Sister Pepys of the Dalab chapter",
+    "key": "sar sister pepys of the dalab chapter",
+    "gloss": "a diarist + a chapterhouse",
+    "sex": "f",
+    "given": "Sister Pepys"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 3,
+   "id": "historians:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Brother Bede of Keepwell",
+    "typed": "Brother Bede of Keepwell",
+    "key": "brother bede of keepwell",
+    "gloss": "name in religion: a chronicler of the Ancient record + the field house",
+    "sex": "m",
+    "given": "Brother Bede"
+   }
+  },
+  {
+   "culture": "historians",
+   "world": 1,
+   "id": "historians:9",
+   "opt": {
+    "rank": "oidong"
+   },
+   "expect": {
+    "name": "Sar Brother Zhuangzi of Locus",
+    "typed": "Sar Brother Zhuangzi of Locus",
+    "key": "sar brother zhuangzi of locus",
+    "gloss": "a far-eastern sage + a chapterhouse",
+    "sex": "m",
+    "given": "Brother Zhuangzi"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 1,
+   "id": "hum:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wǔ",
+    "typed": "Wǔ",
+    "key": "wu",
+    "gloss": "wolf",
+    "sex": null,
+    "given": "Wǔ"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 2,
+   "id": "hum:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mǒ-lě",
+    "typed": "Mǒ-lě",
+    "key": "mole",
+    "gloss": "smoke + lake",
+    "sex": null,
+    "given": "Mǒ"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 3,
+   "id": "hum:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lǔ-lě",
+    "typed": "Lǔ-lě",
+    "key": "lule",
+    "gloss": "root + lake",
+    "sex": null,
+    "given": "Lǔ"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 1,
+   "id": "hum:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wo-kāi",
+    "typed": "Wo-kāi",
+    "key": "wokai",
+    "gloss": "wall + sky",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 2,
+   "id": "hum:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Em-no",
+    "typed": "Em-no",
+    "key": "emno",
+    "gloss": "ember + snow",
+    "sex": null,
+    "given": "Em"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 3,
+   "id": "hum:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pì-kè",
+    "typed": "Pì-kè",
+    "key": "pike",
+    "gloss": "bridge + grace",
+    "sex": null,
+    "given": "Pì"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 1,
+   "id": "hum:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tā-pì",
+    "typed": "Tā-pì",
+    "key": "tapi",
+    "gloss": "star + bridge",
+    "sex": null,
+    "given": "Tā"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 2,
+   "id": "hum:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Tú-hī",
+    "typed": "Tú-hī",
+    "key": "tuhi",
+    "gloss": "truth + hill",
+    "sex": "f",
+    "given": "Tú"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 3,
+   "id": "hum:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Wo-li",
+    "typed": "Wo-li",
+    "key": "woli",
+    "gloss": "wall + river",
+    "sex": null,
+    "given": "Wo"
+   }
+  },
+  {
+   "culture": "hum",
+   "world": 1,
+   "id": "hum:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mun",
+    "typed": "Mun",
+    "key": "mun",
+    "gloss": "moon",
+    "sex": null,
+    "given": "Mun"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 1,
+   "id": "hushkin:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Brushes-Brow",
+    "typed": "Brushes-Brow",
+    "key": "brushesbrow",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Brushes-Brow"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 2,
+   "id": "hushkin:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Taps-Twice",
+    "typed": "Taps-Twice",
+    "key": "tapstwice",
+    "gloss": "a sign name: two taps of the fingers",
+    "sex": null,
+    "given": "Taps-Twice"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 3,
+   "id": "hushkin:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fist-Opens",
+    "typed": "Fist-Opens",
+    "key": "fistopens",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Fist-Opens"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 1,
+   "id": "hushkin:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Bell-Under-Hand (Sutiru-Kuran)",
+    "typed": "Bell-Under-Hand (Sutiru-Kuran)",
+    "key": "bellunderhand sutirukuran",
+    "gloss": "a sign name: the 440 bell + the Still-Clan: what the Utari-Kuran call them",
+    "sex": null,
+    "given": "Bell-Under-Hand"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 2,
+   "id": "hushkin:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fist-Opens",
+    "typed": "Fist-Opens",
+    "key": "fistopens",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Fist-Opens"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 3,
+   "id": "hushkin:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Two-Rising",
+    "typed": "Two-Rising",
+    "key": "tworising",
+    "gloss": "a sign name: two fingers lifted",
+    "sex": null,
+    "given": "Two-Rising"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 1,
+   "id": "hushkin:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Thumb-Over-Heart",
+    "typed": "Thumb-Over-Heart",
+    "key": "thumboverheart",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Thumb-Over-Heart"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 2,
+   "id": "hushkin:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Taps-Twice",
+    "typed": "Taps-Twice",
+    "key": "tapstwice",
+    "gloss": "a sign name: two taps of the fingers",
+    "sex": "f",
+    "given": "Taps-Twice"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 3,
+   "id": "hushkin:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Thumb-Over-Heart",
+    "typed": "Thumb-Over-Heart",
+    "key": "thumboverheart",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Thumb-Over-Heart"
+   }
+  },
+  {
+   "culture": "hushkin",
+   "world": 1,
+   "id": "hushkin:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Quiet-Palm",
+    "typed": "Quiet-Palm",
+    "key": "quietpalm",
+    "gloss": "a sign name",
+    "sex": null,
+    "given": "Quiet-Palm"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 1,
+   "id": "hykkousoi:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Trevar Zephris of Kous, Ys",
+    "typed": "Trevar Zephris of Kous, Ys",
+    "key": "trevar zephris of kous ys",
+    "gloss": "Trevor + father: Geoffrey + the father's: genitive -is, -s after a vowel (from 's) + the Coast deme of Ys",
+    "sex": "m",
+    "given": "Trevar"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 2,
+   "id": "hykkousoi:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Lora Androus of Tour, Ys",
+    "typed": "Lora Androus of Tour, Ys",
+    "key": "lora androus of tour ys",
+    "gloss": "Laura + father: Andrew + the father's: genitive -is, -s after a vowel (from 's) + the Tower deme of Ys",
+    "sex": "f",
+    "given": "Lora"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 3,
+   "id": "hykkousoi:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sakkeri Kithis of Phlatt, Trigōn",
+    "typed": "Sakkeri Kithis of Phlatt, Trigōn",
+    "key": "sakkeri kithis of phlatt trigon",
+    "gloss": "Zachary + father: Keith + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "sex": "m",
+    "given": "Sakkeri"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 1,
+   "id": "hykkousoi:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Myls Ouinis of Mēr, Trigōn",
+    "typed": "Myls Ouinis of Mēr, Trigōn",
+    "key": "myls ouinis of mer trigon",
+    "gloss": "Miles + father: Owen + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "sex": "m",
+    "given": "Myls"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 2,
+   "id": "hykkousoi:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Klēr Phredrikis of Mēr, Trigōn",
+    "typed": "Klēr Phredrikis of Mēr, Trigōn",
+    "key": "kler phredrikis of mer trigon",
+    "gloss": "Claire + father: Frederick + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "sex": "f",
+    "given": "Klēr"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 3,
+   "id": "hykkousoi:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Addem Phredrikis of Phlatt, Trigōn",
+    "typed": "Addem Phredrikis of Phlatt, Trigōn",
+    "key": "addem phredrikis of phlatt trigon",
+    "gloss": "Adam + father: Frederick + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "sex": "m",
+    "given": "Addem"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 1,
+   "id": "hykkousoi:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Biatris Astanlis of Phlatt, Trigōn",
+    "typed": "Biatris Astanlis of Phlatt, Trigōn",
+    "key": "biatris astanlis of phlatt trigon",
+    "gloss": "Beatrice + father: Stanley + the father's: genitive -is, -s after a vowel (from 's) + the Flats deme of Trigon",
+    "sex": "f",
+    "given": "Biatris"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 2,
+   "id": "hykkousoi:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mēriē Douytis of Mēr, Trigōn",
+    "typed": "Mēriē Douytis of Mēr, Trigōn",
+    "key": "merie douytis of mer trigon",
+    "gloss": "Mary + father: Dwight + the father's: genitive -is, -s after a vowel (from 's) + the Mere deme of Trigon",
+    "sex": "f",
+    "given": "Mēriē"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 3,
+   "id": "hykkousoi:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Zēms Peteris of Pēr, Ys",
+    "typed": "Zēms Peteris of Pēr, Ys",
+    "key": "zems peteris of per ys",
+    "gloss": "James + father's name + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
+    "sex": "m",
+    "given": "Zēms"
+   }
+  },
+  {
+   "culture": "hykkousoi",
+   "world": 1,
+   "id": "hykkousoi:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Nēoumiē Timothis of Pēr, Ys",
+    "typed": "Nēoumiē Timothis of Pēr, Ys",
+    "key": "neoumie timothis of per ys",
+    "gloss": "Naomi + father: Timothy + the father's: genitive -is, -s after a vowel (from 's) + the Pier deme of Ys",
+    "sex": "f",
+    "given": "Nēoumiē"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 1,
+   "id": "islanders:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kaileivana o Te Tono",
+    "typed": "Kaileivana o Te Tono",
+    "key": "kaileivana o te tono",
+    "gloss": "sky + raven + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "sex": null,
+    "given": "Kaileivana"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 2,
+   "id": "islanders:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Paikau o Ailana Tai",
+    "typed": "Paikau o Ailana Tai",
+    "key": "paikau o ailana tai",
+    "gloss": "bright + cloud + of (what one belongs to: kin, island, ship) + Tide Island",
+    "sex": null,
+    "given": "Paikau"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 3,
+   "id": "islanders:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sāvoa",
+    "typed": "Sāvoa",
+    "key": "savoa",
+    "gloss": "shark + warm",
+    "sex": null,
+    "given": "Sāvoa"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 1,
+   "id": "islanders:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Paita o Tū",
+    "typed": "Paita o Tū",
+    "key": "paita o tu",
+    "gloss": "grandparent: spider + of (what one belongs to: kin, island, ship) + father: true",
+    "sex": null,
+    "given": "Paita"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 2,
+   "id": "islanders:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fāna o Māsi",
+    "typed": "Fāna o Māsi",
+    "key": "fana o masi",
+    "gloss": "fern + of (what one belongs to: kin, island, ship) + father: mercy",
+    "sex": null,
+    "given": "Fāna"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 3,
+   "id": "islanders:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sītisā",
+    "typed": "Sītisā",
+    "key": "sitisa",
+    "gloss": "sweet + shark",
+    "sex": null,
+    "given": "Sītisā"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 1,
+   "id": "islanders:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Finitaʻa o Te Tono",
+    "typed": "Finita'a o Te Tono",
+    "key": "finitaa o te tono",
+    "gloss": "flint + dusk + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "sex": null,
+    "given": "Finitaʻa"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 2,
+   "id": "islanders:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mitivini o Te Tono",
+    "typed": "Mitivini o Te Tono",
+    "key": "mitivini o te tono",
+    "gloss": "mist + wind + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "sex": "f",
+    "given": "Mitivini"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 3,
+   "id": "islanders:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Oʻosīti",
+    "typed": "O'osīti",
+    "key": "oositi",
+    "gloss": "hawk + sweet",
+    "sex": null,
+    "given": "Oʻosīti"
+   }
+  },
+  {
+   "culture": "islanders",
+   "world": 1,
+   "id": "islanders:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Naiau o Te Tono",
+    "typed": "Naiau o Te Tono",
+    "key": "naiau o te tono",
+    "gloss": "night + owl + of (what one belongs to: kin, island, ship) + the Throne (east name)",
+    "sex": null,
+    "given": "Naiau"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 1,
+   "id": "islanders_w:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nai o Hīti",
+    "typed": "Nai o Hīti",
+    "key": "nai o hiti",
+    "gloss": "grandparent: night + of + father: sweet",
+    "sex": null,
+    "given": "Nai"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 2,
+   "id": "islanders_w:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Paitū o Heitanini",
+    "typed": "Paitū o Heitanini",
+    "key": "paitu o heitanini",
+    "gloss": "bright + true + of + Zey'danin",
+    "sex": null,
+    "given": "Paitū"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 3,
+   "id": "islanders_w:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Retu o Fomo",
+    "typed": "Retu o Fomo",
+    "key": "retu o fomo",
+    "gloss": "grandparent: lamp (Zeijani lētum) + of + father: foam",
+    "sex": null,
+    "given": "Retu"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 1,
+   "id": "islanders_w:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rono o Vei",
+    "typed": "Rono o Vei",
+    "key": "rono o vei",
+    "gloss": "grandparent: long + of + father: wave",
+    "sex": null,
+    "given": "Rono"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 2,
+   "id": "islanders_w:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Vini o Reivana",
+    "typed": "Vini o Reivana",
+    "key": "vini o reivana",
+    "gloss": "wind + of + father: raven",
+    "sex": null,
+    "given": "Vini"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 3,
+   "id": "islanders_w:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Keitīpi o Te Hī Rini",
+    "typed": "Keitīpi o Te Hī Rini",
+    "key": "keitipi o te hi rini",
+    "gloss": "clay + deep + of + the Ring Sea",
+    "sex": null,
+    "given": "Keitīpi"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 1,
+   "id": "islanders_w:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tūmu o Horo",
+    "typed": "Tūmu o Horo",
+    "key": "tumu o horo",
+    "gloss": "grandparent: storm + of + father: salt",
+    "sex": null,
+    "given": "Tūmu"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 2,
+   "id": "islanders_w:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Aha o Koai",
+    "typed": "Aha o Koai",
+    "key": "aha o koai",
+    "gloss": "grandparent: ash + of + father: glory",
+    "sex": "f",
+    "given": "Aha"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 3,
+   "id": "islanders_w:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Pere o Peter",
+    "typed": "Pere o Peter",
+    "key": "pere o peter",
+    "gloss": "pearl + of + father's name",
+    "sex": null,
+    "given": "Pere"
+   }
+  },
+  {
+   "culture": "islanders_w",
+   "world": 1,
+   "id": "islanders_w:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rīfifaua o Huruna",
+    "typed": "Rīfifaua o Huruna",
+    "key": "rififaua o huruna",
+    "gloss": "reef + flower + of + the Throne (west name, from Zeijani)",
+    "sex": null,
+    "given": "Rīfifaua"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 1,
+   "id": "izani:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Anjolo de Uga",
+    "typed": "Anjolo de Uga",
+    "key": "anjolo de uga",
+    "gloss": "Angela + of Hook",
+    "sex": "f",
+    "given": "Anjolo"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 2,
+   "id": "izani:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Klaro Loñdraivar",
+    "typed": "Klaro Lonydraivar",
+    "key": "klaro lonydraivar",
+    "gloss": "Clara + long driver",
+    "sex": "f",
+    "given": "Klaro"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 3,
+   "id": "izani:2",
+   "opt": {
+    "rank": "freed"
+   },
+   "expect": {
+    "name": "Arolda Goldandaani",
+    "typed": "Arolda Goldandaani",
+    "key": "arolda goldandaani",
+    "gloss": "Harold + gold hand + of (the people-suffix)",
+    "sex": "m",
+    "given": "Arolda"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 1,
+   "id": "izani:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Oli Farmar",
+    "typed": "Oli Farmar",
+    "key": "oli farmar",
+    "gloss": "Holly + farmer",
+    "sex": "f",
+    "given": "Oli"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 2,
+   "id": "izani:4",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Fransis Silkaus",
+    "typed": "Fransis Silkaus",
+    "key": "fransis silkaus",
+    "gloss": "Francis + silk house",
+    "sex": "m",
+    "given": "Fransis"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 3,
+   "id": "izani:5",
+   "opt": {
+    "rank": "freed"
+   },
+   "expect": {
+    "name": "Trezi Istarkibarani",
+    "typed": "Trezi Istarkibarani",
+    "key": "trezi istarkibarani",
+    "gloss": "Tracy + star keeper + of (the people-suffix)",
+    "sex": "f",
+    "given": "Trezi"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 1,
+   "id": "izani:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Blindo de Porta Tobin",
+    "typed": "Blindo de Porta Tobin",
+    "key": "blindo de porta tobin",
+    "gloss": "Belinda + of Port Tobin",
+    "sex": "f",
+    "given": "Blindo"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 2,
+   "id": "izani:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Parla Saltroda",
+    "typed": "Parla Saltroda",
+    "key": "parla saltroda",
+    "gloss": "Pearl + salt road",
+    "sex": "f",
+    "given": "Parla"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 3,
+   "id": "izani:8",
+   "opt": {
+    "rank": "freed",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Floro Farguilani",
+    "typed": "Floro Farguilani",
+    "key": "floro farguilani",
+    "gloss": "Flora + far wheel + of (the people-suffix)",
+    "sex": "f",
+    "given": "Floro"
+   }
+  },
+  {
+   "culture": "izani",
+   "world": 1,
+   "id": "izani:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Judita de Dilihan",
+    "typed": "Judita de Dilihan",
+    "key": "judita de dilihan",
+    "gloss": "Judith + of Dilihan",
+    "sex": "f",
+    "given": "Judita"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 1,
+   "id": "jimjam:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ix Rūbi Faivu Firaiḍē",
+    "typed": "Ix Rūbi Faivu Firaidē",
+    "key": "ix rubi faivu firaide",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Ruby + 5 + Friday",
+    "sex": "f",
+    "given": "Rūbi"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 2,
+   "id": "jimjam:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Ix Fōr Sanḍē Aul-Bōn",
+    "typed": "Ix Fōr Sandē Aul-Bōn",
+    "key": "ix for sande aulbon",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Sunday + owl + bone",
+    "sex": "f",
+    "given": "Ix"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 3,
+   "id": "jimjam:2",
+   "opt": {
+    "rank": "daykeeper"
+   },
+   "expect": {
+    "name": "Ah Harbarṭṭu Faivu Manḍē kaunṭavan",
+    "typed": "Ah Harbarttu Faivu Mandē kauntavan",
+    "key": "ah harbarttu faivu mande kauntavan",
+    "gloss": "he: the man's mark before his name  + Herbert + 5 + Monday + count-man: a day-keeper",
+    "sex": "m",
+    "given": "Harbarṭṭu"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 1,
+   "id": "jimjam:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ah Biraiyan Faivu Ṭyūsḍē",
+    "typed": "Ah Biraiyan Faivu Tyūsdē",
+    "key": "ah biraiyan faivu tyusde",
+    "gloss": "he: the man's mark before his name  + Brian + 5 + Tuesday",
+    "sex": "m",
+    "given": "Biraiyan"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 2,
+   "id": "jimjam:4",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Ix Fōr Vensḍē Bēr-Sipīr",
+    "typed": "Ix Fōr Vensdē Bēr-Sipīr",
+    "key": "ix for vensde bersipir",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Wednesday + bear + spear",
+    "sex": "f",
+    "given": "Ix"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 3,
+   "id": "jimjam:5",
+   "opt": {
+    "rank": "daykeeper"
+   },
+   "expect": {
+    "name": "Ah Ḍaṅkan Ilevan Firaiḍē kaunṭavan",
+    "typed": "Ah Dangkan Ilevan Firaidē kauntavan",
+    "key": "ah dangkan ilevan firaide kauntavan",
+    "gloss": "he: the man's mark before his name  + Duncan + 11 + Friday + count-man: a day-keeper",
+    "sex": "m",
+    "given": "Ḍaṅkan"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 1,
+   "id": "jimjam:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ah Geregari Ṭuvelvu Firaiḍē",
+    "typed": "Ah Geregari Tuvelvu Firaidē",
+    "key": "ah geregari tuvelvu firaide",
+    "gloss": "he: the man's mark before his name  + Gregory + 12 + Friday",
+    "sex": "m",
+    "given": "Geregari"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 2,
+   "id": "jimjam:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ix Fōr Tarsḍē Saṭār-Bōn",
+    "typed": "Ix Fōr Tharsdē Satār-Bōn",
+    "key": "ix for tharsde satarbon",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + 4 + Thursday + star + bone",
+    "sex": "f",
+    "given": "Ix"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 3,
+   "id": "jimjam:8",
+   "opt": {
+    "rank": "daykeeper",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ix Lōri Ṭuvelvu Vensḍē kaunṭavan",
+    "typed": "Ix Lōri Tuvelvu Vensdē kauntavan",
+    "key": "ix lori tuvelvu vensde kauntavan",
+    "gloss": "she, said ish (written x, as the Maya wrote it): the woman's mark before her name  + Lori + 12 + Wednesday + count-man: a day-keeper",
+    "sex": "f",
+    "given": "Lōri"
+   }
+  },
+  {
+   "culture": "jimjam",
+   "world": 1,
+   "id": "jimjam:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ah Jesi Sevan Tarsḍē",
+    "typed": "Ah Jesi Sevan Tharsdē",
+    "key": "ah jesi sevan tharsde",
+    "gloss": "he: the man's mark before his name  + Jesse + 7 + Thursday",
+    "sex": "m",
+    "given": "Jesi"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 1,
+   "id": "khaayken:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Beer Paayarken",
+    "typed": "Beer Paayarken",
+    "key": "beer paayarken",
+    "gloss": "bear + the Fire (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Beer"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 2,
+   "id": "khaayken:1",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Khaay Chiip Saan Ïstoonken",
+    "typed": "Khaay Chiip Saan Ïstoonken",
+    "key": "khaay chiip saan istoonken",
+    "gloss": "High Chief + sand + the Stone (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Khaay Chiip"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 3,
+   "id": "khaayken:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Boor-bool Qaribuuken",
+    "typed": "Boor-bool Qaribuuken",
+    "key": "boorbool qaribuuken",
+    "gloss": "war + wall + the Caribou (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Boor"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 1,
+   "id": "khaayken:3",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Khaay Chiip Khaard Lheekken",
+    "typed": "Khaay Chiip Khaard Lheekken",
+    "key": "khaay chiip khaard lheekken",
+    "gloss": "High Chief + hard + the Lake (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Khaay Chiip"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 2,
+   "id": "khaayken:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Poqïs-diip Ïstoonken",
+    "typed": "Poqïs-diip Ïstoonken",
+    "key": "poqisdiip istoonken",
+    "gloss": "fox + deep + the Stone (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Poqïs"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 3,
+   "id": "khaayken:5",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Khaay Chiip Beeb Lheekken",
+    "typed": "Khaay Chiip Beeb Lheekken",
+    "key": "khaay chiip beeb lheekken",
+    "gloss": "High Chief + wave + the Lake (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Khaay Chiip"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 1,
+   "id": "khaayken:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Daark Lheekken",
+    "typed": "Daark Lheekken",
+    "key": "daark lheekken",
+    "gloss": "dark + the Lake (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Daark"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 2,
+   "id": "khaayken:7",
+   "opt": {
+    "rank": "chief",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Khaay Chiip Khooq Ïstoonken",
+    "typed": "Khaay Chiip Khooq Ïstoonken",
+    "key": "khaay chiip khooq istoonken",
+    "gloss": "High Chief + hawk + the Stone (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": "f",
+    "given": "Khaay Chiip"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 3,
+   "id": "khaayken:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Miis-ïstroŋ Beerken",
+    "typed": "Miis-ïstrong Beerken",
+    "key": "miisistrong beerken",
+    "gloss": "mist + strong + the Bear (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Miis"
+   }
+  },
+  {
+   "culture": "khaayken",
+   "world": 1,
+   "id": "khaayken:9",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Khaay Chiip Geet Ïstoonken",
+    "typed": "Khaay Chiip Geet Ïstoonken",
+    "key": "khaay chiip geet istoonken",
+    "gloss": "High Chief + gate + the Stone (clan) + of: -ken after every vowel, outside the harmony",
+    "sex": null,
+    "given": "Khaay Chiip"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 1,
+   "id": "kimr:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dwsg Llan Mamth",
+    "typed": "Dwsg Llan Mamth",
+    "key": "dwsg llan mamth",
+    "gloss": "dusk + clan + the Mammoth",
+    "sex": null,
+    "given": "Dwsg"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 2,
+   "id": "kimr:1",
+   "opt": {
+    "rank": "king"
+   },
+   "expect": {
+    "name": "Sold Hawrog Hemr",
+    "typed": "Sold Hawrog Hemr",
+    "key": "sold hawrog hemr",
+    "gloss": "salt + the Aurochs: kingship + sabre-tooth: ferocity",
+    "sex": null,
+    "given": "Sold"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 3,
+   "id": "kimr:2",
+   "opt": {
+    "rank": "hero"
+   },
+   "expect": {
+    "name": "Hirw Sbring Hemr Helg",
+    "typed": "Hirw Sbring Hemr Helg",
+    "key": "hirw sbring hemr helg",
+    "gloss": "hero: the dead, carried + spring + sabre-tooth: ferocity + elk: swiftness",
+    "sex": null,
+    "given": "Hirw"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 1,
+   "id": "kimr:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sdar Ddair Llan Krag",
+    "typed": "Sdar Ddair Llan Krag",
+    "key": "sdar ddair llan krag",
+    "gloss": "star + dire wolf: loyalty + clan + Krag (a founding hero)",
+    "sex": null,
+    "given": "Sdar"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 2,
+   "id": "kimr:4",
+   "opt": {
+    "rank": "king"
+   },
+   "expect": {
+    "name": "Liff Hawrog Fer",
+    "typed": "Liff Hawrog Fer",
+    "key": "liff hawrog fer",
+    "gloss": "leaf + the Aurochs: kingship + bear: boldness",
+    "sex": null,
+    "given": "Liff"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 3,
+   "id": "kimr:5",
+   "opt": {
+    "rank": "hero"
+   },
+   "expect": {
+    "name": "Hirw Rog Helg Hemr",
+    "typed": "Hirw Rog Helg Hemr",
+    "key": "hirw rog helg hemr",
+    "gloss": "hero: the dead, carried + rock + elk: swiftness + sabre-tooth: ferocity",
+    "sex": null,
+    "given": "Hirw"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 1,
+   "id": "kimr:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rwd Rainw Rainw Llan Elg",
+    "typed": "Rwd Rainw Rainw Llan Elg",
+    "key": "rwd rainw rainw llan elg",
+    "gloss": "root + woolly rhino: the charge + woolly rhino: the charge + clan + the Elk",
+    "sex": null,
+    "given": "Rwd"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 2,
+   "id": "kimr:7",
+   "opt": {
+    "rank": "king",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Misd Hawrog Fwl",
+    "typed": "Misd Hawrog Fwl",
+    "key": "misd hawrog fwl",
+    "gloss": "mist + the Aurochs: kingship + bull: a bull's strength",
+    "sex": "f",
+    "given": "Misd"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 3,
+   "id": "kimr:8",
+   "opt": {
+    "rank": "hero",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Hirw Dwsd Hemr Helg",
+    "typed": "Hirw Dwsd Hemr Helg",
+    "key": "hirw dwsd hemr helg",
+    "gloss": "hero: the dead, carried + dust + sabre-tooth: ferocity + elk: swiftness",
+    "sex": null,
+    "given": "Hirw"
+   }
+  },
+  {
+   "culture": "kimr",
+   "world": 1,
+   "id": "kimr:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ffyrn Helg Llan Lloth",
+    "typed": "Ffyrn Helg Llan Lloth",
+    "key": "ffyrn helg llan lloth",
+    "gloss": "fern + elk: swiftness + clan + the Sloth",
+    "sex": null,
+    "given": "Ffyrn"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 1,
+   "id": "kulaneva:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kaaran Millilä",
+    "typed": "Kaaran Millilä",
+    "key": "kaaran millila",
+    "gloss": "Karen + mill + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Kaaran"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 2,
+   "id": "kulaneva:1",
+   "opt": {
+    "rank": "merchant"
+   },
+   "expect": {
+    "name": "Raasali Tastila of the Reet-Kilti",
+    "typed": "Raasali Tastila of the Reet-Kilti",
+    "key": "raasali tastila of the reetkilti",
+    "gloss": "Russell + dust + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
+    "sex": "m",
+    "given": "Raasali"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 3,
+   "id": "kulaneva:2",
+   "opt": {
+    "rank": "zealot"
+   },
+   "expect": {
+    "name": "Suonki Reelä",
+    "typed": "Suonki Reelä",
+    "key": "suonki reela",
+    "gloss": "song + tree + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Suonki"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 1,
+   "id": "kulaneva:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Peela Ruukila",
+    "typed": "Peela Ruukila",
+    "key": "peela ruukila",
+    "gloss": "Bella + brook (br- > r) + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Peela"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 2,
+   "id": "kulaneva:4",
+   "opt": {
+    "rank": "merchant"
+   },
+   "expect": {
+    "name": "Juuni Tauerila of the Reet-Kilti",
+    "typed": "Juuni Tauerila of the Reet-Kilti",
+    "key": "juuni tauerila of the reetkilti",
+    "gloss": "June + tower + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
+    "sex": "f",
+    "given": "Juuni"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 3,
+   "id": "kulaneva:5",
+   "opt": {
+    "rank": "zealot"
+   },
+   "expect": {
+    "name": "Konstansi Rokkila",
+    "typed": "Konstansi Rokkila",
+    "key": "konstansi rokkila",
+    "gloss": "Constance + rock + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Konstansi"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 1,
+   "id": "kulaneva:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Patriisa Seelilä",
+    "typed": "Patriisa Seelilä",
+    "key": "patriisa seelila",
+    "gloss": "Patricia + sail + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Patriisa"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 2,
+   "id": "kulaneva:7",
+   "opt": {
+    "rank": "merchant",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Liisu Suoltila of the Reet-Kilti",
+    "typed": "Liisu Suoltila of the Reet-Kilti",
+    "key": "liisu suoltila of the reetkilti",
+    "gloss": "Lizzie + salt + land: a farmstead house name, -la / -lä by harmony + great guild, worn Finnic (gr- > r, g > k, a final d > t + i): re-derived from the kit's Estonian Suurgild",
+    "sex": "f",
+    "given": "Liisu"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 3,
+   "id": "kulaneva:8",
+   "opt": {
+    "rank": "zealot",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Mersi Vuolila",
+    "typed": "Mersi Vuolila",
+    "key": "mersi vuolila",
+    "gloss": "Mercy + wall + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "f",
+    "given": "Mersi"
+   }
+  },
+  {
+   "culture": "kulaneva",
+   "world": 1,
+   "id": "kulaneva:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Joonatan Ertilä",
+    "typed": "Joonatan Ertilä",
+    "key": "joonatan ertila",
+    "gloss": "Jonathan + earth + land: a farmstead house name, -la / -lä by harmony",
+    "sex": "m",
+    "given": "Joonatan"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 1,
+   "id": "lizardmen:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Cold-Sun, Morning caste, eleventh body",
+    "typed": "Cold-Sun, Morning caste, eleventh body",
+    "key": "coldsun morning caste eleventh body",
+    "gloss": "a thought-sign + the Makers + an old mind",
+    "sex": null,
+    "given": "Cold-Sun,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 2,
+   "id": "lizardmen:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Slow-Ember, Dusk caste, second body",
+    "typed": "Slow-Ember, Dusk caste, second body",
+    "key": "slowember dusk caste second body",
+    "gloss": "a thought-sign + the Interpreters, between minds + reborn once",
+    "sex": null,
+    "given": "Slow-Ember,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 3,
+   "id": "lizardmen:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ash-Scale, Low-Sun caste, third body",
+    "typed": "Ash-Scale, Low-Sun caste, third body",
+    "key": "ashscale lowsun caste third body",
+    "gloss": "a thought-sign + the Drovers + reborn twice",
+    "sex": null,
+    "given": "Ash-Scale,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 1,
+   "id": "lizardmen:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Cold-Sun, Low-Sun caste, fourth body",
+    "typed": "Cold-Sun, Low-Sun caste, fourth body",
+    "key": "coldsun lowsun caste fourth body",
+    "gloss": "a thought-sign + the Drovers",
+    "sex": null,
+    "given": "Cold-Sun,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 2,
+   "id": "lizardmen:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Warm-Stone, Low-Sun caste, third body",
+    "typed": "Warm-Stone, Low-Sun caste, third body",
+    "key": "warmstone lowsun caste third body",
+    "gloss": "a thought-sign + the Drovers + reborn twice",
+    "sex": null,
+    "given": "Warm-Stone,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 3,
+   "id": "lizardmen:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Long-Hiss, Midnight caste, fourth body",
+    "typed": "Long-Hiss, Midnight caste, fourth body",
+    "key": "longhiss midnight caste fourth body",
+    "gloss": "a thought-sign + the Bulwarks, the wall at the darkest hour",
+    "sex": null,
+    "given": "Long-Hiss,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 1,
+   "id": "lizardmen:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Coiled-Root, Dusk caste, third body",
+    "typed": "Coiled-Root, Dusk caste, third body",
+    "key": "coiledroot dusk caste third body",
+    "gloss": "a thought-sign + the Interpreters, between minds + reborn twice",
+    "sex": null,
+    "given": "Coiled-Root,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 2,
+   "id": "lizardmen:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Inward-Spiral, Low-Sun caste, fifth body",
+    "typed": "Inward-Spiral, Low-Sun caste, fifth body",
+    "key": "inwardspiral lowsun caste fifth body",
+    "gloss": "a thought-sign, as their script reads + the Drovers",
+    "sex": "f",
+    "given": "Inward-Spiral,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 3,
+   "id": "lizardmen:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "First-Shed, Morning caste, seventh body",
+    "typed": "First-Shed, Morning caste, seventh body",
+    "key": "firstshed morning caste seventh body",
+    "gloss": "a thought-sign + the Makers",
+    "sex": null,
+    "given": "First-Shed,"
+   }
+  },
+  {
+   "culture": "lizardmen",
+   "world": 1,
+   "id": "lizardmen:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Coiled-Root, Dawn caste, second body",
+    "typed": "Coiled-Root, Dawn caste, second body",
+    "key": "coiledroot dawn caste second body",
+    "gloss": "a thought-sign + the Tenders, of the hatchlings + reborn once",
+    "sex": null,
+    "given": "Coiled-Root,"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 1,
+   "id": "lowria:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Turēsi Kulāną Wīną",
+    "typed": "Turēsi Kulāną Wīną",
+    "key": "turesi kulana wina",
+    "gloss": "Tracy + clan (cl- broken, the n a nasal) + Wind",
+    "sex": "f",
+    "given": "Turēsi"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 2,
+   "id": "lowria:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Mīko Ānčala Kulāną Wīną",
+    "typed": "Mīko Ānčala Kulāną Wīną",
+    "key": "miko ancala kulana wina",
+    "gloss": "high-king + Angela + clan (cl- broken, the n a nasal) + Wind",
+    "sex": "f",
+    "given": "Ānčala"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 3,
+   "id": "lowria:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kulāranusa Kulāną Bāda",
+    "typed": "Kulāranusa Kulāną Bāda",
+    "key": "kularanusa kulana bada",
+    "gloss": "Clarence + clan (cl- broken, the n a nasal) + Bird",
+    "sex": "m",
+    "given": "Kulāranusa"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 1,
+   "id": "lowria:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Mīko Dēwida Kulāną Dīra",
+    "typed": "Mīko Dēwida Kulāną Dīra",
+    "key": "miko dewida kulana dira",
+    "gloss": "high-king + David + clan (cl- broken, the n a nasal) + Deer",
+    "sex": "m",
+    "given": "Dēwida"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 2,
+   "id": "lowria:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Bīyaturisa Kulāną Āmpala",
+    "typed": "Bīyaturisa Kulāną Āmpala",
+    "key": "biyaturisa kulana ampala",
+    "gloss": "Beatrice + clan (cl- broken, the n a nasal) + Amber",
+    "sex": "f",
+    "given": "Bīyaturisa"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 3,
+   "id": "lowria:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Mīko Timałi Kulāną Bāda",
+    "typed": "Mīko Timalhi Kulāną Bāda",
+    "key": "miko timalhi kulana bada",
+    "gloss": "high-king + Timothy + clan (cl- broken, the n a nasal) + Bird",
+    "sex": "m",
+    "given": "Timałi"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 1,
+   "id": "lowria:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sasīliya Kulāną Sinēka",
+    "typed": "Sasīliya Kulāną Sinēka",
+    "key": "sasiliya kulana sineka",
+    "gloss": "Cecilia + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "sex": "f",
+    "given": "Sasīliya"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 2,
+   "id": "lowria:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mīko Čēną Kulāną Sinēka",
+    "typed": "Mīko Čēną Kulāną Sinēka",
+    "key": "miko cena kulana sineka",
+    "gloss": "high-king + Jane + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "sex": "f",
+    "given": "Čēną"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 3,
+   "id": "lowria:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Kāla Kulāną Sinēka",
+    "typed": "Kāla Kulāną Sinēka",
+    "key": "kala kulana sineka",
+    "gloss": "Carl + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "sex": "m",
+    "given": "Kāla"
+   }
+  },
+  {
+   "culture": "lowria",
+   "world": 1,
+   "id": "lowria:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Mīko Hāriyata Kulāną Sinēka",
+    "typed": "Mīko Hāriyata Kulāną Sinēka",
+    "key": "miko hariyata kulana sineka",
+    "gloss": "high-king + Harriet + clan (cl- broken, the n a nasal) + Serpent (the Uktena)",
+    "sex": "f",
+    "given": "Hāriyata"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 1,
+   "id": "matok:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Jen Roda",
+    "typed": "Jen Roda",
+    "key": "jen roda",
+    "gloss": "Jane + Road",
+    "sex": "f",
+    "given": "Jen"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 2,
+   "id": "matok:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Xarlata Toku",
+    "typed": "Xarlata Toku",
+    "key": "xarlata toku",
+    "gloss": "Charlotte + the Talker: a bargainer",
+    "sex": "f",
+    "given": "Xarlata"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 3,
+   "id": "matok:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dankan Machu",
+    "typed": "Dankan Machu",
+    "key": "dankan machu",
+    "gloss": "Duncan + the Price",
+    "sex": "m",
+    "given": "Dankan"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 1,
+   "id": "matok:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kita Toku",
+    "typed": "Kita Toku",
+    "key": "kita toku",
+    "gloss": "Keith + the Talker: a bargainer",
+    "sex": "m",
+    "given": "Kita"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 2,
+   "id": "matok:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Nil Roda",
+    "typed": "Nil Roda",
+    "key": "nil roda",
+    "gloss": "Neil + Road",
+    "sex": "m",
+    "given": "Nil"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 3,
+   "id": "matok:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dorisa Golda",
+    "typed": "Dorisa Golda",
+    "key": "dorisa golda",
+    "gloss": "Doris + Gold",
+    "sex": "f",
+    "given": "Dorisa"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 1,
+   "id": "matok:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Laransa Pepa",
+    "typed": "Laransa Pepa",
+    "key": "laransa pepa",
+    "gloss": "Lawrence + Paper: a permit-man",
+    "sex": "m",
+    "given": "Laransa"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 2,
+   "id": "matok:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Natali Raida",
+    "typed": "Natali Raida",
+    "key": "natali raida",
+    "gloss": "Natalie + the Raider",
+    "sex": "f",
+    "given": "Natali"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 3,
+   "id": "matok:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Kerega Toku",
+    "typed": "Kerega Toku",
+    "key": "kerega toku",
+    "gloss": "Craig + the Talker: a bargainer",
+    "sex": "m",
+    "given": "Kerega"
+   }
+  },
+  {
+   "culture": "matok",
+   "world": 1,
+   "id": "matok:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Margirita Pepa",
+    "typed": "Margirita Pepa",
+    "key": "margirita pepa",
+    "gloss": "Margaret + Paper: a permit-man",
+    "sex": "f",
+    "given": "Margirita"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 1,
+   "id": "moluche:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Büraitümōlü [pung-pung · tik]",
+    "typed": "Büraitümōlü [pung-pung · tik]",
+    "key": "buraitumolu pungpung tik",
+    "gloss": "bright + mole: the lineage + the Mole lineage figure + a tap",
+    "sex": null,
+    "given": "Büraitümōlü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 2,
+   "id": "moluche:1",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Lōdü Bitülūmü [tik-pung · tik-tik]",
+    "typed": "Lōdü Bitülūmü [tik-pung · tik-tik]",
+    "key": "lodu bitulumu tikpung tiktik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + bitter + loam + the Loam lineage figure + two taps",
+    "sex": null,
+    "given": "Lōdü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 3,
+   "id": "moluche:2",
+   "opt": {
+    "rank": "keeper"
+   },
+   "expect": {
+    "name": "Purisila Wātü [tik-tik · rrr]",
+    "typed": "Purisila Wātü [tik-tik · rrr]",
+    "key": "purisila watu tiktik rrr",
+    "gloss": "Priscilla + water: re-derived from the kit's Mapudungun kō + the Water lineage figure + a roll",
+    "sex": null,
+    "given": "Purisila"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 1,
+   "id": "moluche:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dīpütōnü [pung-tik · rrr · pung]",
+    "typed": "Dīpütōnü [pung-tik · rrr · pung]",
+    "key": "diputonu pungtik rrr pung",
+    "gloss": "deep (a final consonant takes ü) + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp",
+    "sex": null,
+    "given": "Dīpütōnü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 2,
+   "id": "moluche:4",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Lōdü Süwifütüōrü [pung-pung-pung · tik]",
+    "typed": "Lōdü Süwifütüōrü [pung-pung-pung · tik]",
+    "key": "lodu suwifutuoru pungpungpung tik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + swift + ore + the Ore lineage figure + a tap",
+    "sex": null,
+    "given": "Lōdü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 3,
+   "id": "moluche:5",
+   "opt": {
+    "rank": "keeper"
+   },
+   "expect": {
+    "name": "Duwīta Rūtü [pung-rrr · pung]",
+    "typed": "Duwīta Rūtü [pung-rrr · pung]",
+    "key": "duwita rutu pungrrr pung",
+    "gloss": "Dwight + root + the Root lineage figure + a stamp",
+    "sex": null,
+    "given": "Duwīta"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 1,
+   "id": "moluche:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Longütōnü [pung-tik · rrr · pung]",
+    "typed": "Longütōnü [pung-tik · rrr · pung]",
+    "key": "longutonu pungtik rrr pung",
+    "gloss": "long + stone (st- > t) + the Stone lineage figure + a roll, a beat, a stamp",
+    "sex": null,
+    "given": "Longütōnü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 2,
+   "id": "moluche:7",
+   "opt": {
+    "rank": "chief",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Lōdü Redükalü [rrr-tik · tik-tik]",
+    "typed": "Lōdü Redükalü [rrr-tik · tik-tik]",
+    "key": "lodu redukalu rrrtik tiktik",
+    "gloss": "lord: a clan head, re-derived from the kit's Mapudungun lonko + red + claw (cl- broken) + the Claw lineage figure + two taps",
+    "sex": "f",
+    "given": "Lōdü"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 3,
+   "id": "moluche:8",
+   "opt": {
+    "rank": "keeper",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Tamāra Lūmü [tik-pung · rrr · pung]",
+    "typed": "Tamāra Lūmü [tik-pung · rrr · pung]",
+    "key": "tamara lumu tikpung rrr pung",
+    "gloss": "Tamara + loam + the Loam lineage figure + a roll, a beat, a stamp",
+    "sex": null,
+    "given": "Tamāra"
+   }
+  },
+  {
+   "culture": "moluche",
+   "world": 1,
+   "id": "moluche:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Waildütōnü [pung-tik · tik-tik]",
+    "typed": "Waildütōnü [pung-tik · tik-tik]",
+    "key": "waildutonu pungtik tiktik",
+    "gloss": "wild + stone (st- > t) + the Stone lineage figure + two taps",
+    "sex": null,
+    "given": "Waildütōnü"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 1,
+   "id": "monsters:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "the Seven-Mask Chorus",
+    "typed": "the Seven-Mask Chorus",
+    "key": "the sevenmask chorus",
+    "gloss": "what it is",
+    "sex": null,
+    "given": "the Seven-Mask Chorus"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 2,
+   "id": "monsters:1",
+   "opt": {
+    "rank": "revenant"
+   },
+   "expect": {
+    "name": "the Revenant Heir, once Marcus Ilyin",
+    "typed": "the Revenant Heir, once Marcus Ilyin",
+    "key": "the revenant heir once marcus ilyin",
+    "gloss": "a dead Heir walking + the Ancient name it bore",
+    "sex": null,
+    "given": "the Revenant Heir,"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 3,
+   "id": "monsters:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "a Smoke-Plume Revenant",
+    "typed": "a Smoke-Plume Revenant",
+    "key": "a smokeplume revenant",
+    "gloss": "what it is",
+    "sex": null,
+    "given": "a Smoke-Plume Revenant"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 1,
+   "id": "monsters:3",
+   "opt": {
+    "rank": "revenant"
+   },
+   "expect": {
+    "name": "the Voltaic Arc-Lich, once Evelyn Strand",
+    "typed": "the Voltaic Arc-Lich, once Evelyn Strand",
+    "key": "the voltaic arclich once evelyn strand",
+    "gloss": "a lich + the Ancient name it bore",
+    "sex": null,
+    "given": "the Voltaic Arc-Lich,"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 2,
+   "id": "monsters:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "a Crusher-Thrall",
+    "typed": "a Crusher-Thrall",
+    "key": "a crusherthrall",
+    "gloss": "what it is",
+    "sex": null,
+    "given": "a Crusher-Thrall"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 3,
+   "id": "monsters:5",
+   "opt": {
+    "rank": "revenant"
+   },
+   "expect": {
+    "name": "the Pharaonic Reliquary-Lich, once Adrian Vance",
+    "typed": "the Pharaonic Reliquary-Lich, once Adrian Vance",
+    "key": "the pharaonic reliquarylich once adrian vance",
+    "gloss": "a lich + the Ancient name it bore",
+    "sex": null,
+    "given": "the Pharaonic Reliquary-Lich,"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 1,
+   "id": "monsters:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "an Astral Archon",
+    "typed": "an Astral Archon",
+    "key": "an astral archon",
+    "gloss": "what it is",
+    "sex": null,
+    "given": "an Astral Archon"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 2,
+   "id": "monsters:7",
+   "opt": {
+    "rank": "revenant",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "the Voltaic Arc-Lich, once Marcus Ilyin",
+    "typed": "the Voltaic Arc-Lich, once Marcus Ilyin",
+    "key": "the voltaic arclich once marcus ilyin",
+    "gloss": "a lich + the Ancient name it bore",
+    "sex": "f",
+    "given": "the Voltaic Arc-Lich,"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 3,
+   "id": "monsters:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "an Astral Archon",
+    "typed": "an Astral Archon",
+    "key": "an astral archon",
+    "gloss": "what it is",
+    "sex": null,
+    "given": "an Astral Archon"
+   }
+  },
+  {
+   "culture": "monsters",
+   "world": 1,
+   "id": "monsters:9",
+   "opt": {
+    "rank": "revenant"
+   },
+   "expect": {
+    "name": "the Voltaic Arc-Lich, once Marcus Ilyin",
+    "typed": "the Voltaic Arc-Lich, once Marcus Ilyin",
+    "key": "the voltaic arclich once marcus ilyin",
+    "gloss": "a lich + the Ancient name it bore",
+    "sex": null,
+    "given": "the Voltaic Arc-Lich,"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 1,
+   "id": "nazari:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ēlanu Nazāru",
+    "typed": "Ēlanu Nazāru",
+    "key": "elanu nazaru",
+    "gloss": "Ellen + a Nazari",
+    "sex": "f",
+    "given": "Ēlanu"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 2,
+   "id": "nazari:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dūnaldu Nazāru",
+    "typed": "Dūnaldu Nazāru",
+    "key": "dunaldu nazaru",
+    "gloss": "Donald + a Nazari",
+    "sex": "m",
+    "given": "Dūnaldu"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 3,
+   "id": "nazari:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḫāri Nazāru",
+    "typed": "Ḫāri Nazāru",
+    "key": "hari nazaru",
+    "gloss": "Harry + a Nazari",
+    "sex": "m",
+    "given": "Ḫāri"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 1,
+   "id": "nazari:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ēmali Nazāru",
+    "typed": "Ēmali Nazāru",
+    "key": "emali nazaru",
+    "gloss": "Emily + a Nazari",
+    "sex": "f",
+    "given": "Ēmali"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 2,
+   "id": "nazari:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Parsi Nazāru",
+    "typed": "Parsi Nazāru",
+    "key": "parsi nazaru",
+    "gloss": "Percy + a Nazari",
+    "sex": "m",
+    "given": "Parsi"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 3,
+   "id": "nazari:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Edgaru Nazāru",
+    "typed": "Edgaru Nazāru",
+    "key": "edgaru nazaru",
+    "gloss": "Edgar + a Nazari",
+    "sex": "m",
+    "given": "Edgaru"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 1,
+   "id": "nazari:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Edmandu Nazāru",
+    "typed": "Edmandu Nazāru",
+    "key": "edmandu nazaru",
+    "gloss": "Edmund + a Nazari",
+    "sex": "m",
+    "given": "Edmandu"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 2,
+   "id": "nazari:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ānabelu Nazāru",
+    "typed": "Ānabelu Nazāru",
+    "key": "anabelu nazaru",
+    "gloss": "Annabel + a Nazari",
+    "sex": "f",
+    "given": "Ānabelu"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 3,
+   "id": "nazari:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Mēbu Nazāru",
+    "typed": "Mēbu Nazāru",
+    "key": "mebu nazaru",
+    "gloss": "Maeve + a Nazari",
+    "sex": "f",
+    "given": "Mēbu"
+   }
+  },
+  {
+   "culture": "nazari",
+   "world": 1,
+   "id": "nazari:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Klāra Nazāru",
+    "typed": "Klāra Nazāru",
+    "key": "klara nazaru",
+    "gloss": "Clara + a Nazari",
+    "sex": "f",
+    "given": "Klāra"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 1,
+   "id": "orders:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Bho, of the Violet Storm",
+    "typed": "Barādhar Bho, of the Violet Storm",
+    "key": "baradhar bho of the violet storm",
+    "gloss": "brother (br- broken, th > d) + bow + the martial Order",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 2,
+   "id": "orders:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Phethar, of the Iridescent",
+    "typed": "Barādhar Phethar, of the Iridescent",
+    "key": "baradhar phethar of the iridescent",
+    "gloss": "brother (br- broken, th > d) + feather + the Order of colour",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 3,
+   "id": "orders:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sisaṭar Qoppar, of the Iridescent",
+    "typed": "Sisatar Qoppar, of the Iridescent",
+    "key": "sisatar qoppar of the iridescent",
+    "gloss": "sister (st broken) + copper + the Order of colour",
+    "sex": "f",
+    "given": "Sisaṭar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 1,
+   "id": "orders:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Ṭarī, of the Viridian Thought",
+    "typed": "Barādhar Tarī, of the Viridian Thought",
+    "key": "baradhar tari of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + tree + the Order of the tea and the mind",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 2,
+   "id": "orders:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Roj, of the White Lily",
+    "typed": "Barādhar Roj, of the White Lily",
+    "key": "baradhar roj of the white lily",
+    "gloss": "brother (br- broken, th > d) + rose + the Order of mercy",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 3,
+   "id": "orders:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Sawīṭ, of the White Lily",
+    "typed": "Barādhar Sawīt, of the White Lily",
+    "key": "baradhar sawit of the white lily",
+    "gloss": "brother (br- broken, th > d) + sweet + the Order of mercy",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 1,
+   "id": "orders:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sisaṭar Parl, of the Iridescent",
+    "typed": "Sisatar Parl, of the Iridescent",
+    "key": "sisatar parl of the iridescent",
+    "gloss": "sister (st broken) + pearl + the Order of colour",
+    "sex": "f",
+    "given": "Sisaṭar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 2,
+   "id": "orders:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Sisaṭar Līph, of the Viridian Thought",
+    "typed": "Sisatar Līph, of the Viridian Thought",
+    "key": "sisatar liph of the viridian thought",
+    "gloss": "sister (st broken) + leaf (f > ph) + the Order of the tea and the mind",
+    "sex": "f",
+    "given": "Sisaṭar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 3,
+   "id": "orders:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Barādar Sīḍ, of the Viridian Thought",
+    "typed": "Barādhar Sīd, of the Viridian Thought",
+    "key": "baradhar sid of the viridian thought",
+    "gloss": "brother (br- broken, th > d) + seed + the Order of the tea and the mind",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "orders",
+   "world": 1,
+   "id": "orders:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Barādar Śel, of the Iridescent",
+    "typed": "Barādhar Shel, of the Iridescent",
+    "key": "baradhar shel of the iridescent",
+    "gloss": "brother (br- broken, th > d) + shell + the Order of colour",
+    "sex": "m",
+    "given": "Barādar"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 1,
+   "id": "paintedmen:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
+    "typed": "Rriipa-tjiwiita Rrita-Kulipa-ngka",
+    "key": "rriipatjiwiita rritakulipangka",
+    "gloss": "reef + sweet + at Red Cliff hold",
+    "sex": null,
+    "given": "Rriipa"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 2,
+   "id": "paintedmen:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Yuka-wiyla Tjarlta-Liyka-ngka",
+    "typed": "Yuka-wiyla Tjarlta-Liyka-ngka",
+    "key": "yukawiyla tjarltaliykangka",
+    "gloss": "hawk + whale + at Salt Lake",
+    "sex": null,
+    "given": "Yuka"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 3,
+   "id": "paintedmen:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Yanta Rrita-Kulipa-ngka",
+    "typed": "Yanta Rrita-Kulipa-ngka",
+    "key": "yanta rritakulipangka",
+    "gloss": "hand + at Red Cliff hold",
+    "sex": null,
+    "given": "Yanta"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 1,
+   "id": "paintedmen:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Rriywana Tjũna-Rringka-ngka",
+    "typed": "Rriywana Tjũna-Rringka-ngka",
+    "key": "rriywana tjunarringkangka",
+    "gloss": "raven + at the Stone Ring",
+    "sex": null,
+    "given": "Rriywana"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 2,
+   "id": "paintedmen:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Yay Tjũna-Rringka-ngka",
+    "typed": "Yay Tjũna-Rringka-ngka",
+    "key": "yay tjunarringkangka",
+    "gloss": "high + at the Stone Ring",
+    "sex": null,
+    "given": "Yay"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 3,
+   "id": "paintedmen:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Aytja-liyka Rrita-Kulipa-ngka",
+    "typed": "Aytja-liyka Rrita-Kulipa-ngka",
+    "key": "aytjaliyka rritakulipangka",
+    "gloss": "ice + lake + at Red Cliff hold",
+    "sex": null,
+    "given": "Aytja"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 1,
+   "id": "paintedmen:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pulata-tjiwiita Tjũna-Rringka-ngka",
+    "typed": "Pulata-tjiwiita Tjũna-Rringka-ngka",
+    "key": "pulatatjiwiita tjunarringkangka",
+    "gloss": "blood + sweet + at the Stone Ring",
+    "sex": null,
+    "given": "Pulata"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 2,
+   "id": "paintedmen:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Tatjka Tjũna-Rringka-ngka",
+    "typed": "Tatjka Tjũna-Rringka-ngka",
+    "key": "tatjka tjunarringkangka",
+    "gloss": "dusk + at the Stone Ring",
+    "sex": "f",
+    "given": "Tatjka"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 3,
+   "id": "paintedmen:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Liipa-pulaka Tjũna-Rringka-ngka",
+    "typed": "Liipa-pulaka Tjũna-Rringka-ngka",
+    "key": "liipapulaka tjunarringkangka",
+    "gloss": "leaf + black + at the Stone Ring",
+    "sex": null,
+    "given": "Liipa"
+   }
+  },
+  {
+   "culture": "paintedmen",
+   "world": 1,
+   "id": "paintedmen:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tjatu Tjarlta-Liyka-ngka",
+    "typed": "Tjatu Tjarlta-Liyka-ngka",
+    "key": "tjatu tjarltaliykangka",
+    "gloss": "shadow + at Salt Lake",
+    "sex": null,
+    "given": "Tjatu"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 1,
+   "id": "republic:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Džerm Rjemntsn",
+    "typed": "Dzherm Rjemntsn",
+    "key": "dzherm rjemntsn",
+    "gloss": "Jeremy + father: Raymond + son (-son)",
+    "sex": "m",
+    "given": "Džerm"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 2,
+   "id": "republic:1",
+   "opt": {
+    "rank": "officer"
+   },
+   "expect": {
+    "name": "Edguarda Terdan",
+    "typed": "Edguarda Terdan",
+    "key": "edguarda terdan",
+    "gloss": "Edward (Izani) + of the Third (Legion)",
+    "sex": "m",
+    "given": "Edguarda"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 3,
+   "id": "republic:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Don Ruprtdotr",
+    "typed": "Don Ruprtdotr",
+    "key": "don ruprtdotr",
+    "gloss": "Donna + father: Rupert + daughter",
+    "sex": "f",
+    "given": "Don"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 1,
+   "id": "republic:3",
+   "opt": {
+    "rank": "officer"
+   },
+   "expect": {
+    "name": "Margreda Aigeta",
+    "typed": "Margreda Aigeta",
+    "key": "margreda aigeta",
+    "gloss": "Margaret (Izani) + high gate",
+    "sex": "f",
+    "given": "Margreda"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 2,
+   "id": "republic:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mjark Duglssn",
+    "typed": "Mjark Duglssn",
+    "key": "mjark duglssn",
+    "gloss": "Mark + father: Douglas + son (-son)",
+    "sex": "m",
+    "given": "Mjark"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 3,
+   "id": "republic:5",
+   "opt": {
+    "rank": "officer"
+   },
+   "expect": {
+    "name": "Gualtar Marxal",
+    "typed": "Gualtar Marxal",
+    "key": "gualtar marxal",
+    "gloss": "Walter (Izani) + the marshal's house",
+    "sex": "m",
+    "given": "Gualtar"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 1,
+   "id": "republic:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ajrs Mjarkdotr",
+    "typed": "Ajrs Mjarkdotr",
+    "key": "ajrs mjarkdotr",
+    "gloss": "Iris + father: Mark + daughter",
+    "sex": "f",
+    "given": "Ajrs"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 2,
+   "id": "republic:7",
+   "opt": {
+    "rank": "officer",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Margreda Marxal",
+    "typed": "Margreda Marxal",
+    "key": "margreda marxal",
+    "gloss": "Margaret (Izani) + the marshal's house",
+    "sex": "f",
+    "given": "Margreda"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 3,
+   "id": "republic:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Alsn Peterdotr Guar'tjen",
+    "typed": "Alsn Peterdotr Guar'tjen",
+    "key": "alsn peterdotr guartjen",
+    "gloss": "Alison + father's name + daughter + a tour in the wars (cant)",
+    "sex": "f",
+    "given": "Alsn"
+   }
+  },
+  {
+   "culture": "republic",
+   "world": 1,
+   "id": "republic:9",
+   "opt": {
+    "rank": "officer"
+   },
+   "expect": {
+    "name": "Gualtar Terdan",
+    "typed": "Gualtar Terdan",
+    "key": "gualtar terdan",
+    "gloss": "Walter (Izani) + of the Third (Legion)",
+    "sex": "m",
+    "given": "Gualtar"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 1,
+   "id": "riders:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Eredaas K'etsaalin",
+    "typed": "Eredaas K'etsaalin",
+    "key": "eredaas ketsaalin",
+    "gloss": "red + ice + the Quetzal (reigning) + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Eredaas"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 2,
+   "id": "riders:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Gualtar Maabin",
+    "typed": "Gualtar Maabin",
+    "key": "gualtar maabin",
+    "gloss": "Walter (Izani) + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Gualtar"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 3,
+   "id": "riders:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kałį Taagarin",
+    "typed": "Kalhį Taagarin",
+    "key": "kalhi taagarin",
+    "gloss": "Catherine + the Tiger + of (-in / -ün, by harmony)",
+    "sex": "f",
+    "given": "Kałį"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 1,
+   "id": "riders:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Mav Maabin",
+    "typed": "Mav Maabin",
+    "key": "mav maabin",
+    "gloss": "Maeve (Izani) + of (-in / -ün, by harmony)",
+    "sex": "f",
+    "given": "Mav"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 2,
+   "id": "riders:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Shadonyuu Taagarin",
+    "typed": "Shadonyuu Taagarin",
+    "key": "shadonyuu taagarin",
+    "gloss": "shadow + new + the Tiger + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Shadonyuu"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 3,
+   "id": "riders:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Edguarda Maabin",
+    "typed": "Edguarda Maabin",
+    "key": "edguarda maabin",
+    "gloss": "Edward (Izani) + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Edguarda"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 1,
+   "id": "riders:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Erite Taagarin",
+    "typed": "Erite Taagarin",
+    "key": "erite taagarin",
+    "gloss": "Rita + the Tiger + of (-in / -ün, by harmony)",
+    "sex": "f",
+    "given": "Erite"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 2,
+   "id": "riders:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Rroza Maabin",
+    "typed": "Rroza Maabin",
+    "key": "rroza maabin",
+    "gloss": "Rose (Izani) + of (-in / -ün, by harmony)",
+    "sex": "f",
+    "given": "Rroza"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 3,
+   "id": "riders:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Albart' Naatbįin",
+    "typed": "Albart' Naatbįin",
+    "key": "albart naatbiin",
+    "gloss": "Albert + the Nightwing + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Albart'"
+   }
+  },
+  {
+   "culture": "riders",
+   "world": 1,
+   "id": "riders:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Edguarda Maabin",
+    "typed": "Edguarda Maabin",
+    "key": "edguarda maabin",
+    "gloss": "Edward (Izani) + of (-in / -ün, by harmony)",
+    "sex": "m",
+    "given": "Edguarda"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 1,
+   "id": "sasquatch:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Long-Stride",
+    "typed": "Long-Stride",
+    "key": "longstride",
+    "gloss": "",
+    "sex": null,
+    "given": "Long-Stride"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 2,
+   "id": "sasquatch:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ïsnoo-Beer",
+    "typed": "Ïsnoo-Beer",
+    "key": "isnoobeer",
+    "gloss": "snow-bear: what the Khaayken call one",
+    "sex": null,
+    "given": "Ïsnoo-Beer"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 3,
+   "id": "sasquatch:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Long-Stride",
+    "typed": "Long-Stride",
+    "key": "longstride",
+    "gloss": "",
+    "sex": null,
+    "given": "Long-Stride"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 1,
+   "id": "sasquatch:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Grey-Back",
+    "typed": "Grey-Back",
+    "key": "greyback",
+    "gloss": "what traders at the Silent Moot call one",
+    "sex": null,
+    "given": "Grey-Back"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 2,
+   "id": "sasquatch:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Quartz-Hand",
+    "typed": "Quartz-Hand",
+    "key": "quartzhand",
+    "gloss": "for the quartz tallies it brings to the Moot",
+    "sex": null,
+    "given": "Quartz-Hand"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 3,
+   "id": "sasquatch:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Quartz-Hand",
+    "typed": "Quartz-Hand",
+    "key": "quartzhand",
+    "gloss": "for the quartz tallies it brings to the Moot",
+    "sex": null,
+    "given": "Quartz-Hand"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 1,
+   "id": "sasquatch:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Quartz-Hand",
+    "typed": "Quartz-Hand",
+    "key": "quartzhand",
+    "gloss": "for the quartz tallies it brings to the Moot",
+    "sex": null,
+    "given": "Quartz-Hand"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 2,
+   "id": "sasquatch:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ïsnoo-Beer",
+    "typed": "Ïsnoo-Beer",
+    "key": "isnoobeer",
+    "gloss": "snow-bear: what the Khaayken call one",
+    "sex": "f",
+    "given": "Ïsnoo-Beer"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 3,
+   "id": "sasquatch:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Long-Stride",
+    "typed": "Long-Stride",
+    "key": "longstride",
+    "gloss": "",
+    "sex": null,
+    "given": "Long-Stride"
+   }
+  },
+  {
+   "culture": "sasquatch",
+   "world": 1,
+   "id": "sasquatch:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Biiŋ-Beer",
+    "typed": "Biiŋ-Beer",
+    "key": "biingbeer",
+    "gloss": "wind-bear (Khaayken)",
+    "sex": null,
+    "given": "Biiŋ-Beer"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 1,
+   "id": "screamers:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kassandra of the Howl-Culm brood",
+    "typed": "Kassandra of the Howl-Culm brood",
+    "key": "kassandra of the howlculm brood",
+    "gloss": "the old name (Yonni) + a brood",
+    "sex": null,
+    "given": "Kassandra"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 2,
+   "id": "screamers:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḥarī ṣan Awin of the Howl-Culm brood",
+    "typed": "Ḥarī ṣan Awin of the Howl-Culm brood",
+    "key": "hari san awin of the howlculm brood",
+    "gloss": "the old name (Dasrī) + a brood",
+    "sex": null,
+    "given": "Ḥarī ṣan Awin"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 3,
+   "id": "screamers:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pitr Valtrsn of the Rust-Skull brood",
+    "typed": "Pitr Valtrsn of the Rust-Skull brood",
+    "key": "pitr valtrsn of the rustskull brood",
+    "gloss": "the old name (Republic) + a brood",
+    "sex": null,
+    "given": "Pitr Valtrsn"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 1,
+   "id": "screamers:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kassandra of the Rust-Skull brood",
+    "typed": "Kassandra of the Rust-Skull brood",
+    "key": "kassandra of the rustskull brood",
+    "gloss": "the old name (Yonni) + a brood",
+    "sex": null,
+    "given": "Kassandra"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 2,
+   "id": "screamers:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "key": "hari san awin of the rustskull brood",
+    "gloss": "the old name (Dasrī) + a brood",
+    "sex": null,
+    "given": "Ḥarī ṣan Awin"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 3,
+   "id": "screamers:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ix Mēri of the Rust-Skull brood",
+    "typed": "Ix Mēri of the Rust-Skull brood",
+    "key": "ix meri of the rustskull brood",
+    "gloss": "the old name (Jimjam) + a brood",
+    "sex": null,
+    "given": "Ix Mēri"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 1,
+   "id": "screamers:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḥarī ṣan Awin of the Scald-Mist brood",
+    "typed": "Ḥarī ṣan Awin of the Scald-Mist brood",
+    "key": "hari san awin of the scaldmist brood",
+    "gloss": "the old name (Dasrī) + a brood",
+    "sex": null,
+    "given": "Ḥarī ṣan Awin"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 2,
+   "id": "screamers:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Kassandra of the Scald-Mist brood",
+    "typed": "Kassandra of the Scald-Mist brood",
+    "key": "kassandra of the scaldmist brood",
+    "gloss": "the old name (Yonni) + a brood",
+    "sex": "f",
+    "given": "Kassandra"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 3,
+   "id": "screamers:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "key": "hari san awin of the rustskull brood",
+    "gloss": "the old name (Dasrī) + a brood",
+    "sex": null,
+    "given": "Ḥarī ṣan Awin"
+   }
+  },
+  {
+   "culture": "screamers",
+   "world": 1,
+   "id": "screamers:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "typed": "Ḥarī ṣan Awin of the Rust-Skull brood",
+    "key": "hari san awin of the rustskull brood",
+    "gloss": "the old name (Dasrī) + a brood",
+    "sex": null,
+    "given": "Ḥarī ṣan Awin"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 1,
+   "id": "shumari:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dēn Guregari-ra",
+    "typed": "Dēn Guregari-ra",
+    "key": "den guregarira",
+    "gloss": "day + Gregory + Hearth-Caste (from lot / folk)",
+    "sex": "m",
+    "given": "Guregari-ra"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 2,
+   "id": "shumari:1",
+   "opt": {
+    "rank": "sword"
+   },
+   "expect": {
+    "name": "Bōrudun Šomassu-šu",
+    "typed": "Bōrudun Shomassu-shu",
+    "key": "borudun shomassushu",
+    "gloss": "bold + Thomas (geminate ss) + Sword-Caste (from sir)",
+    "sex": "m",
+    "given": "Šomassu-šu"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 3,
+   "id": "shumari:2",
+   "opt": {
+    "rank": "cadet"
+   },
+   "expect": {
+    "name": "Nazāru-ko Pirippu",
+    "typed": "Nazāru-ko Pirippu",
+    "key": "nazaruko pirippu",
+    "gloss": "a Nazari + Ordeal-Cadet (from kid) + Philip",
+    "sex": "m",
+    "given": "Pirippu"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 1,
+   "id": "shumari:3",
+   "opt": {
+    "rank": "outsider"
+   },
+   "expect": {
+    "name": "Guregari-no",
+    "typed": "Guregari-no",
+    "key": "guregarino",
+    "gloss": "Gregory + Outlander (from none)",
+    "sex": "m",
+    "given": "Guregari-no"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 2,
+   "id": "shumari:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sutirun Mairussu-ra",
+    "typed": "Sutirun Mairussu-ra",
+    "key": "sutirun mairussura",
+    "gloss": "still + Miles + Hearth-Caste (from lot / folk)",
+    "sex": "m",
+    "given": "Mairussu-ra"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 3,
+   "id": "shumari:5",
+   "opt": {
+    "rank": "sword"
+   },
+   "expect": {
+    "name": "Mūnun Nanši-šu",
+    "typed": "Mūnun Nanshi-shu",
+    "key": "munun nanshishu",
+    "gloss": "moon + Nancy + Sword-Caste (from sir)",
+    "sex": "f",
+    "given": "Nanši-šu"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 1,
+   "id": "shumari:6",
+   "opt": {
+    "rank": "cadet"
+   },
+   "expect": {
+    "name": "Īon-ko",
+    "typed": "Īon-ko",
+    "key": "ionko",
+    "gloss": "Ian + Ordeal-Cadet (from kid)",
+    "sex": "m",
+    "given": "Īon-ko"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 2,
+   "id": "shumari:7",
+   "opt": {
+    "rank": "outsider",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Qararain-no",
+    "typed": "Qararain-no",
+    "key": "qararainno",
+    "gloss": "Caroline + Outlander (from none)",
+    "sex": "f",
+    "given": "Qararain-no"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 3,
+   "id": "shumari:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Gēṭun Šīra-ra",
+    "typed": "Gētun Shīra-ra",
+    "key": "getun shirara",
+    "gloss": "gate + Sheila + Hearth-Caste (from lot / folk)",
+    "sex": "f",
+    "given": "Šīra-ra"
+   }
+  },
+  {
+   "culture": "shumari",
+   "world": 1,
+   "id": "shumari:9",
+   "opt": {
+    "rank": "sword"
+   },
+   "expect": {
+    "name": "Gēdu-šu Anšani",
+    "typed": "Gēdu-shu Anshani",
+    "key": "gedushu anshani",
+    "gloss": "a Giant (Free Giant) + Sword-Caste (from sir) + Anthony",
+    "sex": "m",
+    "given": "Anšani"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 1,
+   "id": "sumitoka:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Gēburiyala Taitila",
+    "typed": "Gēburiyala Taitila",
+    "key": "geburiyala taitila",
+    "gloss": "Gabriel + tide",
+    "sex": "m",
+    "given": "Gēburiyala"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 2,
+   "id": "sumitoka:1",
+   "opt": {
+    "rank": "skeleton"
+   },
+   "expect": {
+    "name": "Veeti Pelila",
+    "typed": "Veeti Pelila",
+    "key": "veeti pelila",
+    "gloss": "Faith + pearl",
+    "sex": "f",
+    "given": "Veeti"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 3,
+   "id": "sumitoka:2",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Toka-Eltari Ela Koralila",
+    "typed": "Toka-Eltari Ela Koralila",
+    "key": "tokaeltari ela koralila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Ellen + coral",
+    "sex": "f",
+    "given": "Ela"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 1,
+   "id": "sumitoka:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Čēmusa Taitila",
+    "typed": "Čēmusa Taitila",
+    "key": "cemusa taitila",
+    "gloss": "James + tide",
+    "sex": "m",
+    "given": "Čēmusa"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 2,
+   "id": "sumitoka:4",
+   "opt": {
+    "rank": "skeleton"
+   },
+   "expect": {
+    "name": "Āmba Womila Kulāną Sinēka",
+    "typed": "Āmba Womila Kulāną Sinēka",
+    "key": "amba womila kulana sineka",
+    "gloss": "Amber + foam + clan + Serpent",
+    "sex": "f",
+    "given": "Āmba"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 3,
+   "id": "sumitoka:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Toka-Eltari Līyama Ketila",
+    "typed": "Toka-Eltari Līyama Ketila",
+    "key": "tokaeltari liyama ketila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Liam + gate",
+    "sex": "m",
+    "given": "Līyama"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 1,
+   "id": "sumitoka:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Mori Silwerila",
+    "typed": "Mori Silwerila",
+    "key": "mori silwerila",
+    "gloss": "Maurice + silver",
+    "sex": "m",
+    "given": "Mori"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 2,
+   "id": "sumitoka:7",
+   "opt": {
+    "rank": "skeleton",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Aapikeli Rotila",
+    "typed": "Aapikeli Rotila",
+    "key": "aapikeli rotila",
+    "gloss": "Abigail + road",
+    "sex": "f",
+    "given": "Aapikeli"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 3,
+   "id": "sumitoka:8",
+   "opt": {
+    "rank": "noble",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Toka-Eltari Maku Koperila",
+    "typed": "Toka-Eltari Maku Koperila",
+    "key": "tokaeltari maku koperila",
+    "gloss": "talk-elder: a bilingual patrician (Rian tōka + elder, Külaneva elteri said Rian; re-derived from the kit's tooka-vanemad) + Mark + copper",
+    "sex": "m",
+    "given": "Maku"
+   }
+  },
+  {
+   "culture": "sumitoka",
+   "world": 1,
+   "id": "sumitoka:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Katri Selila",
+    "typed": "Katri Selila",
+    "key": "katri selila",
+    "gloss": "Catherine + shell",
+    "sex": "f",
+    "given": "Katri"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 1,
+   "id": "tabist:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Taybit tadawṭt Aqalbin",
+    "typed": "Taybit tadawtt Aqalbin",
+    "key": "taybit tadawtt aqalbin",
+    "gloss": "Ivy + daughter of (feminine t-...-t) + father: Calvin",
+    "sex": "f",
+    "given": "Taybit"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 2,
+   "id": "tabist:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Abili aṣan Astanli",
+    "typed": "Abili asan Astanli",
+    "key": "abili asan astanli",
+    "gloss": "Billy + son of (masculine a-) + father: Stanley",
+    "sex": "m",
+    "given": "Abili"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 3,
+   "id": "tabist:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Taqaralaynt tadawṭt Adaglas",
+    "typed": "Taqaralaynt tadawtt Adaglas",
+    "key": "taqaralaynt tadawtt adaglas",
+    "gloss": "Caroline + daughter of (feminine t-...-t) + father: Douglas",
+    "sex": "f",
+    "given": "Taqaralaynt"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 1,
+   "id": "tabist:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tamegant tadawṭt Atiyadur",
+    "typed": "Tamegant tadawtt Atiyadur",
+    "key": "tamegant tadawtt atiyadur",
+    "gloss": "Megan + daughter of (feminine t-...-t) + father: Theodore",
+    "sex": "f",
+    "given": "Tamegant"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 2,
+   "id": "tabist:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Edgar aṣan Amuris",
+    "typed": "Edgar asan Amuris",
+    "key": "edgar asan amuris",
+    "gloss": "Edgar + son of (masculine a-) + father: Maurice",
+    "sex": "m",
+    "given": "Edgar"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 3,
+   "id": "tabist:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Tafluranst tadawṭt Aniqalas di Aleṭṭar",
+    "typed": "Tafluranst tadawtt Aniqalas di Alettar",
+    "key": "tafluranst tadawtt aniqalas di alettar",
+    "gloss": "Florence + daughter of (feminine t-...-t) + father: Nicholas + at the Altar",
+    "sex": "f",
+    "given": "Tafluranst"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 1,
+   "id": "tabist:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Adaglas aṣan Adaran",
+    "typed": "Adaglas asan Adaran",
+    "key": "adaglas asan adaran",
+    "gloss": "Douglas + son of (masculine a-) + father: Darren",
+    "sex": "m",
+    "given": "Adaglas"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 2,
+   "id": "tabist:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Taklart tadawṭt Erik",
+    "typed": "Taklart tadawtt Erik",
+    "key": "taklart tadawtt erik",
+    "gloss": "Claire + daughter of (feminine t-...-t) + father: Eric",
+    "sex": "f",
+    "given": "Taklart"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 3,
+   "id": "tabist:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Astiban aṣan Peter di Tašayt",
+    "typed": "Astiban asan Peter di Tashayt",
+    "key": "astiban asan peter di tashayt",
+    "gloss": "Stephen + son of (masculine a-) + father's name + at Shade",
+    "sex": "m",
+    "given": "Astiban"
+   }
+  },
+  {
+   "culture": "tabist",
+   "world": 1,
+   "id": "tabist:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Adriyan aṣan Ajurj di Tašayt",
+    "typed": "Adriyan asan Ajurj di Tashayt",
+    "key": "adriyan asan ajurj di tashayt",
+    "gloss": "Adrian + son of (masculine a-) + father: George + at Shade",
+    "sex": "m",
+    "given": "Adriyan"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 1,
+   "id": "talovolci:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Darca",
+    "typed": "Darca",
+    "key": "darca",
+    "gloss": "dark + -a: a woman",
+    "sex": "f",
+    "given": "a"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 2,
+   "id": "talovolci:1",
+   "opt": {
+    "rank": "vrivolci"
+   },
+   "expect": {
+    "name": "Edda Aporixa",
+    "typed": "Edda Aporixa",
+    "key": "edda aporixa",
+    "gloss": "Heather (Dalab low) + hope + queen",
+    "sex": "f",
+    "given": "orixa"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 3,
+   "id": "talovolci:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Darcouarorix sunos Stagorix",
+    "typed": "Darcouarorix sunos Stagorix",
+    "key": "darcouarorix sunos stagorix",
+    "gloss": "dark + war + king (from right): a man + son (of) + father: stag",
+    "sex": "m",
+    "given": "orix"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 1,
+   "id": "talovolci:3",
+   "opt": {
+    "rank": "vrivolci"
+   },
+   "expect": {
+    "name": "Edda Silda",
+    "typed": "Edda Silda",
+    "key": "edda silda",
+    "gloss": "Heather (Dalab low) + shield + -a: a woman",
+    "sex": "f",
+    "given": "a"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 2,
+   "id": "talovolci:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Munovirorix sunos Urđos",
+    "typed": "Munovirorix sunos Urthos",
+    "key": "munovirorix sunos urthos",
+    "gloss": "moon + fire + king (from right): a man + son (of) + father: earth",
+    "sex": "m",
+    "given": "orix"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 3,
+   "id": "talovolci:5",
+   "opt": {
+    "rank": "vrivolci"
+   },
+   "expect": {
+    "name": "Rozi Virorix",
+    "typed": "Rozi Virorix",
+    "key": "rozi virorix",
+    "gloss": "Rosie (Dalab low) + fire + king (from right): a man",
+    "sex": "m",
+    "given": "orix"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 1,
+   "id": "talovolci:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Caldorix",
+    "typed": "Caldorix",
+    "key": "caldorix",
+    "gloss": "cold + king (from right): a man",
+    "sex": "m",
+    "given": "orix"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 2,
+   "id": "talovolci:7",
+   "opt": {
+    "rank": "vrivolci",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Teben Sia",
+    "typed": "Teben Sia",
+    "key": "teben sia",
+    "gloss": "Steven (Dalab low) + sea + -a: a woman",
+    "sex": "f",
+    "given": "a"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 3,
+   "id": "talovolci:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Amorix",
+    "typed": "Amorix",
+    "key": "amorix",
+    "gloss": "home + king (from right): a man",
+    "sex": "m",
+    "given": "orix"
+   }
+  },
+  {
+   "culture": "talovolci",
+   "world": 1,
+   "id": "talovolci:9",
+   "opt": {
+    "rank": "vrivolci"
+   },
+   "expect": {
+    "name": "Piita Uaterorixa",
+    "typed": "Piita Uaterorixa",
+    "key": "piita uaterorixa",
+    "gloss": "Peter (Dalab low) + water + queen",
+    "sex": "f",
+    "given": "orixa"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 1,
+   "id": "tiguantin:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Miranta of Chakipunku",
+    "typed": "Miranta of Chakipunku",
+    "key": "miranta of chakipunku",
+    "gloss": "Miranda + a highland place",
+    "sex": "f",
+    "given": "Miranta"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 2,
+   "id": "tiguantin:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Liama of Chakipunku",
+    "typed": "Liama of Chakipunku",
+    "key": "liama of chakipunku",
+    "gloss": "Liam + a highland place",
+    "sex": "m",
+    "given": "Liama"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 3,
+   "id": "tiguantin:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kiti of Umapampa",
+    "typed": "Kiti of Umapampa",
+    "key": "kiti of umapampa",
+    "gloss": "Kate + a highland place",
+    "sex": "f",
+    "given": "Kiti"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 1,
+   "id": "tiguantin:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sitiwan of Qoripata",
+    "typed": "Sitiwan of Qoripata",
+    "key": "sitiwan of qoripata",
+    "gloss": "Stephen + a highland place",
+    "sex": "m",
+    "given": "Sitiwan"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 2,
+   "id": "tiguantin:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pilipi of Chakipunku",
+    "typed": "Pilipi of Chakipunku",
+    "key": "pilipi of chakipunku",
+    "gloss": "Philip + a highland place",
+    "sex": "m",
+    "given": "Pilipi"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 3,
+   "id": "tiguantin:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Marian of Qoripata",
+    "typed": "Marian of Qoripata",
+    "key": "marian of qoripata",
+    "gloss": "Marian + a highland place",
+    "sex": "f",
+    "given": "Marian"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 1,
+   "id": "tiguantin:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Iliata of Umapampa",
+    "typed": "Iliata of Umapampa",
+    "key": "iliata of umapampa",
+    "gloss": "Elliot + a highland place",
+    "sex": "m",
+    "given": "Iliata"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 2,
+   "id": "tiguantin:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Pilura of Umapampa",
+    "typed": "Pilura of Umapampa",
+    "key": "pilura of umapampa",
+    "gloss": "Flora + a highland place",
+    "sex": "f",
+    "given": "Pilura"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 3,
+   "id": "tiguantin:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Wuran of Umapampa",
+    "typed": "Wuran of Umapampa",
+    "key": "wuran of umapampa",
+    "gloss": "Warren + a highland place",
+    "sex": "m",
+    "given": "Wuran"
+   }
+  },
+  {
+   "culture": "tiguantin",
+   "world": 1,
+   "id": "tiguantin:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sapastiyan of Kallpamarca",
+    "typed": "Sapastiyan of Kallpamarca",
+    "key": "sapastiyan of kallpamarca",
+    "gloss": "Sebastian + a highland place",
+    "sex": "m",
+    "given": "Sapastiyan"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 1,
+   "id": "timpar:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Sato-payar of Repen-K'uran",
+    "typed": "Sato-payar of Repen-K'uran",
+    "key": "satopayar of repenkuran",
+    "gloss": "shadow + fire + the raven clan",
+    "sex": null,
+    "given": "Sato"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 2,
+   "id": "timpar:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Sato of Repen-K'uran holder of the Pea-K'urest",
+    "typed": "Sato of Repen-K'uran holder of the Pea-K'urest",
+    "key": "sato of repenkuran holder of the peakurest",
+    "gloss": "shadow + the raven clan + the Bear Crest (b > p)",
+    "sex": null,
+    "given": "Sato"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 3,
+   "id": "timpar:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Purait-puraua of Sida-K'uran",
+    "typed": "Purait-puraua of Sida-K'uran",
+    "key": "puraitpuraua of sidakuran",
+    "gloss": "bright + flower + the cedar clan",
+    "sex": null,
+    "given": "Purait"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 1,
+   "id": "timpar:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Sutar of Sida-K'uran holder of the Pea-K'urest",
+    "typed": "Sutar of Sida-K'uran holder of the Pea-K'urest",
+    "key": "sutar of sidakuran holder of the peakurest",
+    "gloss": "star + the cedar clan + the Bear Crest (b > p)",
+    "sex": null,
+    "given": "Sutar"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 2,
+   "id": "timpar:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Santar-supaitar of Repen-K'uran",
+    "typed": "Santar-supaitar of Repen-K'uran",
+    "key": "santarsupaitar of repenkuran",
+    "gloss": "thunder + spider + the raven clan",
+    "sex": null,
+    "given": "Santar"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 3,
+   "id": "timpar:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Si of Repen-K'uran holder of the Pea-K'urest",
+    "typed": "Si of Repen-K'uran holder of the Pea-K'urest",
+    "key": "si of repenkuran holder of the peakurest",
+    "gloss": "sea + the raven clan + the Bear Crest (b > p)",
+    "sex": null,
+    "given": "Si"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 1,
+   "id": "timpar:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Senek-paru of the Timpar-K'uran",
+    "typed": "Senek-paru of the Timpar-K'uran",
+    "key": "senekparu of the timparkuran",
+    "gloss": "snake + pearl + the timber-clans",
+    "sex": null,
+    "given": "Senek"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 2,
+   "id": "timpar:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
+    "typed": "Ayan of the Timpar-K'uran holder of the Urup-K'urest",
+    "key": "ayan of the timparkuran holder of the urupkurest",
+    "gloss": "iron + the timber-clans + the Wolf Crest",
+    "sex": "f",
+    "given": "Ayan"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 3,
+   "id": "timpar:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Hok-tasuk of the Timpar-K'uran",
+    "typed": "Hok-tasuk of the Timpar-K'uran",
+    "key": "hoktasuk of the timparkuran",
+    "gloss": "hawk + dusk + the timber-clans",
+    "sex": null,
+    "given": "Hok"
+   }
+  },
+  {
+   "culture": "timpar",
+   "world": 1,
+   "id": "timpar:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
+    "typed": "Wom of the Timpar-K'uran holder of the Urup-K'urest",
+    "key": "wom of the timparkuran holder of the urupkurest",
+    "gloss": "warm + the timber-clans + the Wolf Crest",
+    "sex": null,
+    "given": "Wom"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 1,
+   "id": "tungang:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Normon Argreevz",
+    "typed": "Normon Argreevz",
+    "key": "normon argreevz",
+    "gloss": "Norman + Hargreaves",
+    "sex": "m",
+    "given": "Normon"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 2,
+   "id": "tungang:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fillip Kelly o Loj Leven",
+    "typed": "Fillip Kelly o Loj Leven",
+    "key": "fillip kelly o loj leven",
+    "gloss": "Philip + Kelly + of + Lodge Eleven",
+    "sex": "m",
+    "given": "Fillip"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 3,
+   "id": "tungang:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Styoo' Wud o Loj Sicks",
+    "typed": "Styoo' Wud o Loj Sicks",
+    "key": "styoo wud o loj sicks",
+    "gloss": "Stuart + Wood + of + Lodge Six",
+    "sex": "m",
+    "given": "Styoo'"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 1,
+   "id": "tungang:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Morris Allon o Loj Thurty-Wun",
+    "typed": "Morris Allon o Loj Thurty-Wun",
+    "key": "morris allon o loj thurtywun",
+    "gloss": "Maurice + Allen + of + Lodge Thirty-One",
+    "sex": "m",
+    "given": "Morris"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 2,
+   "id": "tungang:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Briji' Wilson o Loj Twenny",
+    "typed": "Briji' Wilson o Loj Twenny",
+    "key": "briji wilson o loj twenny",
+    "gloss": "Bridget + Wilson + of + Lodge Twenty",
+    "sex": "f",
+    "given": "Briji'"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 3,
+   "id": "tungang:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Leem Robbinson",
+    "typed": "Leem Robbinson",
+    "key": "leem robbinson",
+    "gloss": "Liam + Robinson",
+    "sex": "m",
+    "given": "Leem"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 1,
+   "id": "tungang:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Gres Wee' o Loj Sicks",
+    "typed": "Gres Wee' o Loj Sicks",
+    "key": "gres wee o loj sicks",
+    "gloss": "Grace + White + of + Lodge Six",
+    "sex": "f",
+    "given": "Gres"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 2,
+   "id": "tungang:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Gladdis Uagon o Loj Fower",
+    "typed": "Gladdis Uagon o Loj Fower",
+    "key": "gladdis uagon o loj fower",
+    "gloss": "Gladys + Hogan + of + Lodge Four (Ledge)",
+    "sex": "f",
+    "given": "Gladdis"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 3,
+   "id": "tungang:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Robbe' Robbats o Loj Leven",
+    "typed": "Robbe' Robbats o Loj Leven",
+    "key": "robbe robbats o loj leven",
+    "gloss": "Robert + Roberts + of + Lodge Eleven",
+    "sex": "m",
+    "given": "Robbe'"
+   }
+  },
+  {
+   "culture": "tungang",
+   "world": 1,
+   "id": "tungang:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Beetris Fisha o Loj Leven",
+    "typed": "Beetris Fisha o Loj Leven",
+    "key": "beetris fisha o loj leven",
+    "gloss": "Beatrice + Fisher + of + Lodge Eleven",
+    "sex": "f",
+    "given": "Beetris"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 1,
+   "id": "xanadu:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Beṭṭī Satorm",
+    "typed": "Bettī Satorm",
+    "key": "betti satorm",
+    "gloss": "Betty + storm",
+    "sex": "f",
+    "given": "Beṭṭī"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 2,
+   "id": "xanadu:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Sar-Kalāiw Roj",
+    "typed": "Sar-Kalāiw Roj",
+    "key": "sarkalaiw roj",
+    "gloss": "the honorific (from sir) + Clive + rose",
+    "sex": "m",
+    "given": "Kalāiw"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 3,
+   "id": "xanadu:2",
+   "opt": {
+    "rank": "merchant"
+   },
+   "expect": {
+    "name": "Jiliyã Śaḍḍo Ṭū Xorn-āl-ab",
+    "typed": "Jiliyã Shaddo Tū Xorn-āl-ab",
+    "key": "jiliya shaddo tu xornalab",
+    "gloss": "Gillian + shadow + of the Two Horns (house; two > ṭū)",
+    "sex": "f",
+    "given": "Jiliyã"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 1,
+   "id": "xanadu:3",
+   "opt": {
+    "rank": "royal"
+   },
+   "expect": {
+    "name": "Sar-Pīṭar Rishtowar-āl",
+    "typed": "Sar-Pītar Rishtowar-āl",
+    "key": "sarpitar rishtowaral",
+    "gloss": "the honorific (from sir) + Peter + of Rishtowar's line (the Sultans)",
+    "sex": "m",
+    "given": "Pīṭar"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 2,
+   "id": "xanadu:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Benjamĩ Ḍarīm",
+    "typed": "Benjamĩ Darīm",
+    "key": "benjami darim",
+    "gloss": "Benjamin + dream",
+    "sex": "m",
+    "given": "Benjamĩ"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 3,
+   "id": "xanadu:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Sar-Xariyaṭ Lõ",
+    "typed": "Sar-Xariyat Lõ",
+    "key": "sarxariyat lo",
+    "gloss": "the honorific (from sir) + Harriet + long",
+    "sex": "f",
+    "given": "Xariyaṭ"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 1,
+   "id": "xanadu:6",
+   "opt": {
+    "rank": "merchant"
+   },
+   "expect": {
+    "name": "Jũ Kale Ghol Ṭiyar-āl",
+    "typed": "Jũ Kale Ghol Tiyar-āl",
+    "key": "ju kale ghol tiyaral",
+    "gloss": "June + clay + the Golden Tears (a merchant house)",
+    "sex": "f",
+    "given": "Jũ"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 2,
+   "id": "xanadu:7",
+   "opt": {
+    "rank": "royal",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Sar-Lorī Rishtowar-āl",
+    "typed": "Sar-Lorī Rishtowar-āl",
+    "key": "sarlori rishtowaral",
+    "gloss": "the honorific (from sir) + Lori + of Rishtowar's line (the Sultans)",
+    "sex": "f",
+    "given": "Lorī"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 3,
+   "id": "xanadu:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Pharānsis Āyarn",
+    "typed": "Pharānsis Āyarn",
+    "key": "pharansis ayarn",
+    "gloss": "Francis + iron",
+    "sex": "m",
+    "given": "Pharānsis"
+   }
+  },
+  {
+   "culture": "xanadu",
+   "world": 1,
+   "id": "xanadu:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Sar-Arsiyalā Xārḍ",
+    "typed": "Sar-Arsiyalā Xārd",
+    "key": "sararsiyala xard",
+    "gloss": "the honorific (from sir) + Ursula + hard",
+    "sex": "f",
+    "given": "Arsiyalā"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 1,
+   "id": "yonni:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Lennard Jemma-sōnna",
+    "typed": "Lennard Jemma-sōnna",
+    "key": "lennard jemmasonna",
+    "gloss": "Leonard + Gemma + son (of): from son, the n doubled (nn)",
+    "sex": "m",
+    "given": "Lennard"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 2,
+   "id": "yonni:1",
+   "opt": {
+    "rank": "queen"
+   },
+   "expect": {
+    "name": "Khārth-Kandē Miranda Ainan-Khāt",
+    "typed": "Khārth-Kandē Miranda Ainan-Khāt",
+    "key": "kharthkande miranda ainankhat",
+    "gloss": "Hearth-Queen + Miranda + the elder twin (-a; her sister takes -ē) + Iron-Heart",
+    "sex": "f",
+    "given": "Khārth-Kandē"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 3,
+   "id": "yonni:2",
+   "opt": {
+    "rank": "seer"
+   },
+   "expect": {
+    "name": "Sōfa Lōni-Bōrna",
+    "typed": "Sōfa Lōni-Bōrna",
+    "key": "sofa loniborna",
+    "gloss": "Sophie + Lone-Born: a seer, not born a twin",
+    "sex": "f",
+    "given": "Sōfa"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 1,
+   "id": "yonni:3",
+   "opt": {
+    "rank": "rian"
+   },
+   "expect": {
+    "name": "Mātį of the Khōra-Tāmga",
+    "typed": "Mātį of the Khōra-Tāmga",
+    "key": "mati of the khoratamga",
+    "gloss": "Martin + the river brand",
+    "sex": "m",
+    "given": "Mātį"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 2,
+   "id": "yonni:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Amīla of the Khōra-Tāmga",
+    "typed": "Amīla of the Khōra-Tāmga",
+    "key": "amila of the khoratamga",
+    "gloss": "Amelia + the elder twin (-a; her sister takes -ē) + the river brand",
+    "sex": "f",
+    "given": "Amīla"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 3,
+   "id": "yonni:5",
+   "opt": {
+    "rank": "queen"
+   },
+   "expect": {
+    "name": "Jon Vīyalata-sōnna",
+    "typed": "Jon Vīyalata-sōnna",
+    "key": "jon viyalatasonna",
+    "gloss": "John + Violet + son (of): from son, the n doubled (nn)",
+    "sex": "m",
+    "given": "Jon"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 1,
+   "id": "yonni:6",
+   "opt": {
+    "rank": "seer"
+   },
+   "expect": {
+    "name": "Nōa Brenda-sōnna",
+    "typed": "Nōa Brenda-sōnna",
+    "key": "noa brendasonna",
+    "gloss": "Noah + Brenda + son (of): from son, the n doubled (nn)",
+    "sex": "m",
+    "given": "Nōa"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 2,
+   "id": "yonni:7",
+   "opt": {
+    "rank": "rian",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Burēnda of the Khōra-Tāmga",
+    "typed": "Burēnda of the Khōra-Tāmga",
+    "key": "burenda of the khoratamga",
+    "gloss": "Brenda + the river brand",
+    "sex": "f",
+    "given": "Burēnda"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 3,
+   "id": "yonni:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Garrath Ailīna-sōnna",
+    "typed": "Garrath Ailīna-sōnna",
+    "key": "garrath ailinasonna",
+    "gloss": "Gareth + Eileen + son (of): from son, the n doubled (nn)",
+    "sex": "m",
+    "given": "Garrath"
+   }
+  },
+  {
+   "culture": "yonni",
+   "world": 1,
+   "id": "yonni:9",
+   "opt": {
+    "rank": "queen"
+   },
+   "expect": {
+    "name": "Nēthan Daina-sōnna",
+    "typed": "Nēthan Daina-sōnna",
+    "key": "nethan dainasonna",
+    "gloss": "Nathan + Dinah + son (of): from son, the n doubled (nn)",
+    "sex": "m",
+    "given": "Nēthan"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 1,
+   "id": "yuni:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Josho Holo",
+    "typed": "Josho Holo",
+    "key": "josho holo",
+    "gloss": "Joshua + Hall",
+    "sex": "m",
+    "given": "Josho"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 2,
+   "id": "yuni:1",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Julo of the Regi",
+    "typed": "Julo of the Regi",
+    "key": "julo of the regi",
+    "gloss": "Julian + the Registrar family: an oligarch line named for its office door",
+    "sex": "m",
+    "given": "Julo"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 3,
+   "id": "yuni:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Aimi Baiko",
+    "typed": "Aimi Baiko",
+    "key": "aimi baiko",
+    "gloss": "Amy + Baker",
+    "sex": "f",
+    "given": "Aimi"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 1,
+   "id": "yuni:3",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Pollo of the Regi",
+    "typed": "Pollo of the Regi",
+    "key": "pollo of the regi",
+    "gloss": "Polly + the Registrar family: an oligarch line named for its office door",
+    "sex": "f",
+    "given": "Pollo"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 2,
+   "id": "yuni:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Moilo Smitho",
+    "typed": "Moilo Smitho",
+    "key": "moilo smitho",
+    "gloss": "Miles + Smith, clipped",
+    "sex": "m",
+    "given": "Moilo"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 3,
+   "id": "yuni:5",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Aggo of the Vetti",
+    "typed": "Aggo of the Vetti",
+    "key": "aggo of the vetti",
+    "gloss": "Agnes + the Veterinary family",
+    "sex": "f",
+    "given": "Aggo"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 1,
+   "id": "yuni:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Daffo Stivo",
+    "typed": "Daffo Stivo",
+    "key": "daffo stivo",
+    "gloss": "Daphne + Stevens",
+    "sex": "f",
+    "given": "Daffo"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 2,
+   "id": "yuni:7",
+   "opt": {
+    "rank": "noble",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Izzi of the Vetti",
+    "typed": "Izzi of the Vetti",
+    "key": "izzi of the vetti",
+    "gloss": "Isabel + the Veterinary family",
+    "sex": "f",
+    "given": "Izzi"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 3,
+   "id": "yuni:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Peggi Dikko",
+    "typed": "Peggi Dikko",
+    "key": "peggi dikko",
+    "gloss": "Peggy + Dixon",
+    "sex": "f",
+    "given": "Peggi"
+   }
+  },
+  {
+   "culture": "yuni",
+   "world": 1,
+   "id": "yuni:9",
+   "opt": {
+    "rank": "noble"
+   },
+   "expect": {
+    "name": "Wainno of the Regi",
+    "typed": "Wainno of the Regi",
+    "key": "wainno of the regi",
+    "gloss": "Wayne (ay > ai) + the Registrar family: an oligarch line named for its office door",
+    "sex": "m",
+    "given": "Wainno"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 1,
+   "id": "yusar:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pach",
+    "typed": "Pach",
+    "key": "pach",
+    "gloss": "Patch, a nickname",
+    "sex": null,
+    "given": "Pach"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 2,
+   "id": "yusar:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wapas Rit",
+    "typed": "Wapas Rit",
+    "key": "wapas rit",
+    "gloss": "password > wordpass, worn + Wright",
+    "sex": null,
+    "given": "Wapas"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 3,
+   "id": "yusar:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Glich Like",
+    "typed": "Glich Like",
+    "key": "glich like",
+    "gloss": "Glitch, a nickname + Kelly",
+    "sex": null,
+    "given": "Glich"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 1,
+   "id": "yusar:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Pach Hil",
+    "typed": "Pach Hil",
+    "key": "pach hil",
+    "gloss": "Patch, a nickname + Hill",
+    "sex": null,
+    "given": "Pach"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 2,
+   "id": "yusar:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Bodki (Nian Wehol)",
+    "typed": "Bodki (Nian Wehol)",
+    "key": "bodki nian wehol",
+    "gloss": "keyboard > boardkey, worn + Anthony + Holloway",
+    "sex": null,
+    "given": "Bodki"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 3,
+   "id": "yusar:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wapas Vizde of Henge",
+    "typed": "Wapas Vizde of Henge",
+    "key": "wapas vizde of henge",
+    "gloss": "password > wordpass, worn + Davies + the segment that speaks through the nose",
+    "sex": null,
+    "given": "Wapas"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 1,
+   "id": "yusar:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ziro Wor",
+    "typed": "Ziro Wor",
+    "key": "ziro wor",
+    "gloss": "Zero, a nickname + Ward",
+    "sex": null,
+    "given": "Ziro"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 2,
+   "id": "yusar:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Yusup Rid of Henge",
+    "typed": "Yusup Rid of Henge",
+    "key": "yusup rid of henge",
+    "gloss": "superuser > usersuper, worn: the name the Yusar took for themselves + Reid + the segment that speaks through the nose",
+    "sex": "f",
+    "given": "Yusup"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 3,
+   "id": "yusar:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Aulnai Perku",
+    "typed": "Aulnai Perku",
+    "key": "aulnai perku",
+    "gloss": "night owl > owlnight, worn + Cooper",
+    "sex": null,
+    "given": "Aulnai"
+   }
+  },
+  {
+   "culture": "yusar",
+   "world": 1,
+   "id": "yusar:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Fyuz",
+    "typed": "Fyuz",
+    "key": "fyuz",
+    "gloss": "Fuse, a nickname",
+    "sex": null,
+    "given": "Fyuz"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 1,
+   "id": "zeijani:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Klēm-mēddu ṣinim Quldum",
+    "typed": "Klēm-mēddu sinim Quldum",
+    "key": "klemmeddu sinim quldum",
+    "gloss": "clay + made + son (of) + father: cold",
+    "sex": "m",
+    "given": "Klēm"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 2,
+   "id": "zeijani:1",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dānum-gēbdu ṣinim Buldum",
+    "typed": "Dānum-gēbdu sinim Buldum",
+    "key": "danumgebdu sinim buldum",
+    "gloss": "dawn + gave + son (of) + father: bold",
+    "sex": "m",
+    "given": "Dānum"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 3,
+   "id": "zeijani:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ṣtilim-gēbdu ṣinim Uršum",
+    "typed": "Stilim-gēbdu sinim Urshum",
+    "key": "stilimgebdu sinim urshum",
+    "gloss": "still + gave + son (of) + father: earth",
+    "sex": "m",
+    "given": "Ṣtilim"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 1,
+   "id": "zeijani:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Klēm-ḫiddu ṣinim Šāqum",
+    "typed": "Klēm-khiddu sinim Shāqum",
+    "key": "klemkhiddu sinim shaqum",
+    "gloss": "clay + hid (him / her) + son (of) + father: shark",
+    "sex": "m",
+    "given": "Klēm"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 2,
+   "id": "zeijani:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Bēlum-mēddu",
+    "typed": "Bēlum-mēddu",
+    "key": "belummeddu",
+    "gloss": "vale + made",
+    "sex": "f",
+    "given": "Bēlum"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 3,
+   "id": "zeijani:5",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ḫayum-ṣēbdu dāṭarum Qupparum",
+    "typed": "Khayum-sēbdu dātarum Qupparum",
+    "key": "khayumsebdu datarum qupparum",
+    "gloss": "high + saved + daughter (of) + father: copper",
+    "sex": "f",
+    "given": "Ḫayum"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 1,
+   "id": "zeijani:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ṣqayum-ḫiddu dāṭarum Bēlum",
+    "typed": "Sqayum-khiddu dātarum Bēlum",
+    "key": "sqayumkhiddu datarum belum",
+    "gloss": "sky + hid (him / her) + daughter (of) + father: vale",
+    "sex": "f",
+    "given": "Ṣqayum"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 2,
+   "id": "zeijani:7",
+   "opt": {
+    "rank": "common",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Ṣtilim-lītdu",
+    "typed": "Stilim-lītdu",
+    "key": "stilimlitdu",
+    "gloss": "still + lit",
+    "sex": "f",
+    "given": "Ṣtilim"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 3,
+   "id": "zeijani:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Lizardum-lītdu dāṭarum Peter",
+    "typed": "Lizardum-lītdu dātarum Peter",
+    "key": "lizardumlitdu datarum peter",
+    "gloss": "lizard + lit + daughter (of) + father's name",
+    "sex": "f",
+    "given": "Lizardum"
+   }
+  },
+  {
+   "culture": "zeijani",
+   "world": 1,
+   "id": "zeijani:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Wulpum-lītdu ṣinim Pērum",
+    "typed": "Wulpum-lītdu sinim Pērum",
+    "key": "wulpumlitdu sinim perum",
+    "gloss": "wolf + lit + son (of) + father: the fire",
+    "sex": "m",
+    "given": "Wulpum"
+   }
+  }
+ ],
+ "forCulture": [
+  [
+   "ancient",
+   ""
+  ],
+  [
+   "ancients_valley",
+   "monsters"
+  ],
+  [
+   "ashnomad",
+   "ashnomads"
+  ],
+  [
+   "ashnomads",
+   "ashnomads"
+  ],
+  [
+   "bandits",
+   "matok"
+  ],
+  [
+   "beast-rider",
+   "riders"
+  ],
+  [
+   "beast_riders",
+   "riders"
+  ],
+  [
+   "borunsa",
+   "borunsa"
+  ],
+  [
+   "captives_and_arena",
+   "nazari"
+  ],
+  [
+   "catch_twins_caravaneers",
+   "dasri"
+  ],
+  [
+   "chichani",
+   "chichani"
+  ],
+  [
+   "coyote",
+   "coyote"
+  ],
+  [
+   "coyote_men",
+   "coyote"
+  ],
+  [
+   "cyber_liches",
+   "monsters"
+  ],
+  [
+   "cyberliches",
+   "monsters"
+  ],
+  [
+   "dalab",
+   "dalab"
+  ],
+  [
+   "dalabites",
+   "dalab"
+  ],
+  [
+   "dasri",
+   "dasri"
+  ],
+  [
+   "dilihan",
+   "dilihan"
+  ],
+  [
+   "dilihan-handu",
+   "dilihan"
+  ],
+  [
+   "drumtorus",
+   "drumtorus"
+  ],
+  [
+   "dzagh",
+   "dzagh"
+  ],
+  [
+   "dzagh-vardzi",
+   "dzagh"
+  ],
+  [
+   "eternian",
+   "eternian"
+  ],
+  [
+   "extraplanar",
+   "monsters"
+  ],
+  [
+   "farside",
+   "farside"
+  ],
+  [
+   "fellgang",
+   "fellgang"
+  ],
+  [
+   "fellgangs",
+   "fellgang"
+  ],
+  [
+   "free_giants",
+   "talovolci"
+  ],
+  [
+   "freeclans",
+   "freeclans"
+  ],
+  [
+   "frogmen",
+   "frogmen"
+  ],
+  [
+   "generic",
+   ""
+  ],
+  [
+   "geomancers",
+   "yuni"
+  ],
+  [
+   "giants",
+   "dalab"
+  ],
+  [
+   "glazier",
+   "glaziers"
+  ],
+  [
+   "glaziers",
+   "glaziers"
+  ],
+  [
+   "hayrant",
+   "hayrant"
+  ],
+  [
+   "high-ria",
+   "highria"
+  ],
+  [
+   "highland-",
+   ""
+  ],
+  [
+   "highria",
+   "highria"
+  ],
+  [
+   "historians",
+   "historians"
+  ],
+  [
+   "hum",
+   "hum"
+  ],
+  [
+   "hush_kin",
+   "hushkin"
+  ],
+  [
+   "hushkin",
+   "hushkin"
+  ],
+  [
+   "hykkousoi",
+   "hykkousoi"
+  ],
+  [
+   "ikki",
+   "kulaneva"
+  ],
+  [
+   "iron_republic",
+   "republic"
+  ],
+  [
+   "islander",
+   "islanders"
+  ],
+  [
+   "islander_east",
+   "islanders"
+  ],
+  [
+   "islander_west",
+   "islanders_w"
+  ],
+  [
+   "islanders",
+   "islanders"
+  ],
+  [
+   "islanders_w",
+   "islanders_w"
+  ],
+  [
+   "izani",
+   "izani"
+  ],
+  [
+   "iziz",
+   "izani"
+  ],
+  [
+   "iziz-old",
+   "izani"
+  ],
+  [
+   "iziz-vernacular",
+   "izani"
+  ],
+  [
+   "jimjam",
+   "jimjam"
+  ],
+  [
+   "khaayken",
+   "khaayken"
+  ],
+  [
+   "kimr",
+   "kimr"
+  ],
+  [
+   "kulaneva",
+   "kulaneva"
+  ],
+  [
+   "kulanewa",
+   "kulaneva"
+  ],
+  [
+   "lizardmen",
+   "lizardmen"
+  ],
+  [
+   "locus",
+   "yuni"
+  ],
+  [
+   "low-ria",
+   "lowria"
+  ],
+  [
+   "lowria",
+   "lowria"
+  ],
+  [
+   "marr",
+   "izani"
+  ],
+  [
+   "matok",
+   "matok"
+  ],
+  [
+   "mo-veche",
+   "sumitoka"
+  ],
+  [
+   "molu",
+   "moluche"
+  ],
+  [
+   "moluche",
+   "moluche"
+  ],
+  [
+   "monsters",
+   "monsters"
+  ],
+  [
+   "moveche",
+   "sumitoka"
+  ],
+  [
+   "nazari",
+   "nazari"
+  ],
+  [
+   "order",
+   "orders"
+  ],
+  [
+   "orders",
+   "orders"
+  ],
+  [
+   "painted",
+   "paintedmen"
+  ],
+  [
+   "painted_men",
+   "paintedmen"
+  ],
+  [
+   "paintedmen",
+   "paintedmen"
+  ],
+  [
+   "post-apoc",
+   ""
+  ],
+  [
+   "qiblai",
+   "xanadu"
+  ],
+  [
+   "qiblai-estate",
+   "xanadu"
+  ],
+  [
+   "republic",
+   "republic"
+  ],
+  [
+   "republican",
+   "republic"
+  ],
+  [
+   "ria",
+   "lowria"
+  ],
+  [
+   "riders",
+   "riders"
+  ],
+  [
+   "rinkvolk",
+   "drumtorus"
+  ],
+  [
+   "rustic",
+   "freeclans"
+  ],
+  [
+   "rustic_clansmen",
+   "freeclans"
+  ],
+  [
+   "sasquatch",
+   "sasquatch"
+  ],
+  [
+   "screamer",
+   "screamers"
+  ],
+  [
+   "screamers",
+   "screamers"
+  ],
+  [
+   "scyvoi",
+   "borunsa"
+  ],
+  [
+   "shumari",
+   "shumari"
+  ],
+  [
+   "sumitoka",
+   "sumitoka"
+  ],
+  [
+   "tabist",
+   "tabist"
+  ],
+  [
+   "tabisti",
+   "tabist"
+  ],
+  [
+   "talei",
+   "izani"
+  ],
+  [
+   "talia",
+   "izani"
+  ],
+  [
+   "talovolci",
+   "talovolci"
+  ],
+  [
+   "tears",
+   "xanadu"
+  ],
+  [
+   "tiguantin",
+   "tiguantin"
+  ],
+  [
+   "timpar",
+   "timpar"
+  ],
+  [
+   "timpar_kuran",
+   "timpar"
+  ],
+  [
+   "tungang",
+   "tungang"
+  ],
+  [
+   "valley_mutants",
+   "monsters"
+  ],
+  [
+   "vinvolk",
+   "drumtorus"
+  ],
+  [
+   "voth",
+   "chichani"
+  ],
+  [
+   "voth_arcologies",
+   "drumtorus"
+  ],
+  [
+   "vothic",
+   "chichani"
+  ],
+  [
+   "wildcat",
+   "fellgang"
+  ],
+  [
+   "xanadu",
+   "xanadu"
+  ],
+  [
+   "xanadu-row",
+   "xanadu"
+  ],
+  [
+   "yeti",
+   "khaayken"
+  ],
+  [
+   "yonni",
+   "yonni"
+  ],
+  [
+   "yuni",
+   "yuni"
+  ],
+  [
+   "yuni-court",
+   "yuni"
+  ],
+  [
+   "yusar",
+   "yusar"
+  ],
+  [
+   "zeijani",
+   "zeijani"
+  ]
+ ]
+}

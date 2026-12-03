@@ -1,0 +1,44 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "choke": 2,
+   "key": "#ff00ff",
+   "key_hi": 170,
+   "key_lo": 60,
+   "pad": 0.02,
+   "size": 1024,
+   "spill": "all"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "leaf",
+  "id": "card.shrub.compassleaf",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.75,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.shrub.compassleaf.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23138-8c00-7100-b11a-652d1fd6470b), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine sprigs of a Mediterranean sclerophyll shrub seen from the side, each a short woody grey twig carrying stiff, leathery, narrow lance-shaped leaves 4 to 9 cm long that all stand upright and all lie in one flat plane, edge-on to each other, like the teeth of a comb or the vanes of a fan, every leaf on the sprig turned to the same direction; the leaves felted with a fine silvery down, matte, with a single pale midrib, a few small dry leaves at the base of each twig. Keep colours natural but slightly muted and even, so the sheet can be tinted to different palettes without looking stained. No text, no border, no watermark.",
+  "prompt_sent": "Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin, square, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple in the subject; no grey or white background; no shadows. Flat shadowless light. Subject: nine sclerophyll shrub sprigs, side view: short grey woody twig, stiff leathery lance leaves 4 to 9 cm, all upright in one flat plane, edge-on like comb teeth, all facing one way; silvery felted down, matte, pale midrib, small dry leaves at base. Muted, even colour so it can be tinted. No text.",
+  "sha1": "6044c3714c215e9503bb0bc8929e250f606480f7"
+ }
+}

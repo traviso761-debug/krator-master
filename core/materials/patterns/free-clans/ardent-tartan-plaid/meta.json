@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1014,
+    824
+   ],
+   "seam_after": [
+    0.793,
+    2.369
+   ],
+   "seam_before": [
+    2.446,
+    0.926
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.1,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "cloth",
+  "id": "free-clans/ardent-tartan-plaid",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ardent-tartan-plaid.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23136-66d7-77ad-9049-7f0f6f63a7c1), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, a flat, front-on decorative panel filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: Flat, front-on decorative heavy fulled Highland wool tartan twill: bold intersecting sett of deep madder-crimson (#882420), highland bog-moss green (#2c4430), dark peat charcoal (#202224), and thin overcheck stripes of gorse-ochre (#cfa034), crisp diagonal 2/2 wool twill weave texture throughout. Full colour.",
+  "prompt_sent": "Seamless tileable texture, square. A flat, front-on decorative panel filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: Flat, front-on decorative heavy fulled Highland wool tartan twill: bold intersecting sett of deep madder-crimson (#882420), highland bog-moss green (#2c4430), dark peat charcoal (#202224), and thin overcheck stripes of gorse-ochre (#cfa034), crisp diagonal 2/2 wool twill weave texture throughout. Full colour.",
+  "sha1": "00b083083eb7aaf793263f815f74416fcd172143"
+ }
+}

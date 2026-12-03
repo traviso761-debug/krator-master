@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.996,
+    1.109
+   ],
+   "seam_before": [
+    1.349,
+    1.342
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.15,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.05,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.3,
+   "rough_var": 0.3,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.glass.trinitite",
+  "metal": 0,
+  "roughness": 0.3,
+  "scale": [
+   1,
+   1
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "ground.glass.trinitite.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a23115-9b0b-73db-8232-ab779c882c33), 2026-12-01, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner (Meshy text-to-image)",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Top-down orthographic view of flat ground filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no reflections of sky or objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: ground fused into glass by an enormous heat, like trinitite: a continuous glassy crust of dark green-black melt glass (#1e2a22) with deeper bottle-green (#2f4a34) and olive (#4c5a3a) swirls where it flowed, its glossy surface pocked with small round gas bubbles and burst blisters from 2 mm to 2 cm across, fine crazing over the whole surface, and the crust cracked into irregular flat plates 20 to 60 cm across by thin dark fissures, the plate edges a little paler and frostier grey-green (#7e8f7a) where the glass has spalled, a few half-melted pale sand grains and dark slag inclusions. No plants. Full colour: not tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down flat ground filling the frame. Flat shadowless scan light. No perspective, no reflections of sky or objects, no text, no border, no watermark. Edges wrap. Material: ground fused to glass, like trinitite: glassy dark green-black melt crust (#1e2a22) with bottle-green (#2f4a34) flow swirls, pocked with gas bubbles and burst blisters 2 mm to 2 cm, fine crazing, cracked into flat plates 20 to 60 cm by thin dark fissures, plate edges frostier grey-green; pale sand grains, slag bits. No plants. Full colour.",
+  "sha1": "a33ec1fbb08a36567f5422c5f871d37f20e6a728"
+ }
+}
