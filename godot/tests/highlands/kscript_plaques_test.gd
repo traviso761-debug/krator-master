@@ -36,6 +36,16 @@ func _init() -> void:
 	_ok("the Qori material has its albedo and normal map", m.albedo_texture != null and m.normal_enabled and m.normal_texture != null, "")
 	var m2: StandardMaterial3D = KScript.talei_plaque_mat("Ausari")
 	_ok("the Hill Talei material has its albedo and normal map", m2.albedo_texture != null and m2.normal_texture != null, "")
+	var vt: Array = KScript.parse_vothic("Tzintzuntzan, Tzin dha Tzun.")
+	_ok("Vothic digraphs tz, dh parse as single letters and c/f/q/w/x have no letter", vt[0][0] == "tz" and vt[2][0] == "dh", str(vt))
+	var vi: Image = KScript.vothic_plaque_image("Voth, Tzintzuntzan. Tzin dha Tzun.")
+	_ok("the Vothic plaque renders ash-white letters and gold thon/diamond marks on Blitrit purple", _ink(vi, KScript.VOTHIC_ASH_WHITE) > 400 and _ink(vi, KScript.VOTHIC_GOLD) > 25, "%d ash-white, %d gold" % [_ink(vi, KScript.VOTHIC_ASH_WHITE), _ink(vi, KScript.VOTHIC_GOLD)])
+	var m3: StandardMaterial3D = KScript.vothic_plaque_mat("Tzintzuntzan")
+	_ok("the Vothic material has its albedo and normal map", m3.albedo_texture != null and m3.normal_texture != null, "")
+	var ei: Image = KScript.eternian_plaque_image(["office:coin", "house:mushroom", "#12"], "h", "office")
+	_ok("the 72-sign Eternian office plaque renders black signs and vermilion frame on porcelain", _ink(ei, KScript.ET_INK_BLACK) > 250 and _ink(ei, KScript.ET_SEAL_VERM) > 100, "%d black, %d vermilion" % [_ink(ei, KScript.ET_INK_BLACK), _ink(ei, KScript.ET_SEAL_VERM)])
+	var m4: StandardMaterial3D = KScript.eternian_plaque_mat(["!gold", "power", "house:hide"], "v", "heir")
+	_ok("the Eternian Heir lacquer plaque has its albedo and normal map", m4.albedo_texture != null and m4.normal_texture != null, "")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			var d := a.substr(6)

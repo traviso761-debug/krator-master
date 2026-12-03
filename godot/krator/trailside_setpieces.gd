@@ -23,6 +23,8 @@ const KIT_GLBS := [
 	"res://data/korona/cluster3_trailside_kit.glb",
 	"res://data/korona/korona_carnivore_traps.glb",
 	"res://data/props/andaru_dzagh_kulanewa_trailside_kit.glb",
+	"res://data/props/voth_sw_trailside_kit.glb",
+	"res://data/props/eternia_nw_valley_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -800,6 +802,141 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Kulanewa Suudme Lapis-Glazed Tide & Clearing Pylon",
 		"lore": "Octagonal Babylonian lapis-and-turquoise glazed brick beacon banded in paktong collars with an ampala-kiri estuary tide-dial.",
 	},
+	# --- Voth Empire, Shim, Driyan, Azoth, Drum, Torus, Nazar, Almua & Zeydanin (10) ---
+	"Voth_DiamondCausewayMilestone": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.76, 0.34), "prompt": "Read Vothic Causeway Milestone",
+		"title": "Voth Imperial Diamond Causeway Milestone",
+		"lore": "Obsidian and crimson-porphyry obelisk crowned by the gilded Vothic Diamond, marking imperial canton stages in thirty-three-letter script.",
+	},
+	"Voth_RoadsideAncestorUrnShrine": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.22), "prompt": "Tend Ancestor Urn Coals",
+		"title": "Voth Wayside Ancestor-Urn Shrine",
+		"lore": "Ash-glazed lineage urns sheltered beneath a black-lacquer roof where travellers leave pinch-offerings of salt and incense.",
+	},
+	"Shim_BlitritChinampaMooringAndVat": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Blitrit Chinampa Vat",
+		"title": "Shim Chinampa Mooring Bollard & Blitrit Vat",
+		"lore": "Copper-rimmed lakeside steeping vat and wringing rail hung with royal Blitrit-purple skeins beside a reed-skiff bollard.",
+	},
+	"Driyan_SutonQappuBilingualTruceStele": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Decipher Bilingual Truce Stele",
+		"title": "Driyan Suton-Qappu Bilingual Truce Stele",
+		"lore": "Split porphyry-and-basalt treaty stone incised above in thirty-three-letter Vothic and below in twenty-eight-letter Shumari blade-script.",
+	},
+	"Azoth_RunawaySlaveManaclePost": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Azoth Manacle Post",
+		"title": "Azoth March Fugitive-Warden Manacle Post",
+		"lore": "Iron-banded basalt post hung with forged shackle chains and Vothic fugitive edicts along the Azoth plantation marches.",
+	},
+	"Drum_WreckPalisadeAndTyreWatchpost": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Vinvolk Watchpost",
+		"title": "Drum Salvage-Plate Palisade & Tyre Watchpost",
+		"lore": "Angled hull-plate abatis, stacked haul-truck tyres, and a riveted steel lookout drum guarding the Vinvolk approaches to The Drum.",
+	},
+	"Torus_RingTerraceTitheGranaryMarker": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Rinkvolk Terrace Marker",
+		"title": "Torus Forest-Ring Terrace & Tithe Marker",
+		"lore": "Sunlit white Ancient-ceramic boundary stone crowned by a ruby-fruitvine torus halo and amber-oak bushel measure.",
+	},
+	"Nazar_OrdinatorAntiHistorianWarningPylon": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.96, 0.38, 0.18), "prompt": "Read Ordinator Prohibition Pylon",
+		"title": "Nazar Ordinator Anti-Historian Warning Pylon",
+		"lore": "Verdigris-capped obsidian pylon suspending seized Historian scroll-cylinders in an iron cage as a warning against unlicensed inquiry.",
+	},
+	"Almua_DipLagoonSaltPanWindlass": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Salt-Pan Brine Windlass",
+		"title": "Almua Dip-Lagoon Evaporite Salt-Pan Windlass",
+		"lore": "Walnut A-frame windlass drawing dense lagoon brine onto crusted coral-limestone pans beside conical white salt-loaves.",
+	},
+	"Zeydanin_FourLayerHarbourBoundaryStone": {
+		"glb": "res://data/props/voth_sw_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Four-Layer Harbour Stone",
+		"title": "Zeydanin Four-Layer Harbour Boundary Stone",
+		"lore": "Stratified basalt, coral-limestone, crimson-porphyry, and gilt-ceramic stele marking tariff jurisdiction across Zeydanin's four harbour tiers.",
+	},
+
+	# --- Eternal State, Hayrant, Veil, Blast Valley, Yusar & Battered Isle (12) ---
+	"Eternia_ClosedEyeCanalLockMilestone": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Canal-Lock Milestone",
+		"title": "Eternal State Closed-Eye Canal Milestone",
+		"lore": "Dressed ashlar and onyx lock marker crowned with a sealed horizontal-lidded bronze ancestor medallion and incised canal reach distances.",
+	},
+	"Eternia_PneumaticBridgePipeSupportAndValve": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Pneumatic Line Valve",
+		"title": "Ministry Pneumatic Bridge Conduit & Bleed Valve",
+		"lore": "Twin brass message tubes and a thermal U-loop cross the canal pier above a vermilion-framed office:letter Censorate seal.",
+	},
+	"Eternia_HouseholdDoorMaskRoadShrine": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.72, 0.36), "prompt": "Pay Respects at Door-Mask Shrine",
+		"title": "Wayside Household Door-Mask Shrine",
+		"lore": "Under a celadon hip-cap, a serene closed-eyed terracotta ancestor face receives oil-lamp flames from passing canal boatmen.",
+	},
+	"Farside_SprayCoralLimeKilnAndWrackRack": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.0, 0.56, 0.24), "prompt": "Inspect Coral-Lime Kiln & Wrack",
+		"title": "Farside Coral-Lime Flare Kiln & Kelp Rack",
+		"lore": "Calcined reef coral and salt-heavy bull-kelp wrack cure side by side under Farside click-sa-ma coastal tallies.",
+	},
+	"Farport_MaGeQuarantineBoundaryStele": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Ma-Ge Quarantine Stele",
+		"title": "Farport Ma-Ge Quarantine Boundary Stele",
+		"lore": "Flanked by iron barrier chains, the vermilion office:market and no:go glyph bars foreign factors from stepping inland of the treaty quay.",
+	},
+	"Matok_GroundedShipHullTollCistern": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Draw Water at Ship-Hull Cistern",
+		"title": "Matok Grounded Ship-Hull Toll Cistern",
+		"lore": "A riveted steel bow section left stranded when the basin drained, chocked on basalt blocks to store rainwater along the toll road.",
+	},
+	"Hayrant_SutarPiraRoadsideCyberTotem": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.44, 0.95, 1.0), "prompt": "Inspect Sutar-Pira Cyber-Totem",
+		"title": "Hayrant Sutar-Pira Wayside Cyber-Totem",
+		"lore": "Two stacked closed-eye ancestor faces, shaved-willow inau wands, and Mirabilis high-voltage celadon insulators guard the Outer Wall pass.",
+	},
+	"Hayrant_PuMushroomBaffleStiltCache": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Stilted Pu Cache",
+		"title": "Hayrant Mushroom-Baffle Stilted Pu Cache",
+		"lore": "Raised on four fur-larch stilts with overhanging basalt rat-baffle caps and marked house:mushroom for snowbound pass couriers.",
+	},
+	"Veil_DangerGateAntiTaintArchAndTally": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Veil Anti-Taint Warning Arch",
+		"title": "Veil Danger-Gate Anti-Taint Arch & Tally",
+		"lore": "Lead-banded onyx piers bear the vermilion beware:danger and no:home edict; bronze wind-slats chime if spore-laden gusts blow outward.",
+	},
+	"Valley_VitrifiedBlastRimWarningPylon": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "slope", "light": Color(1.0, 0.50, 0.20), "prompt": "Read Blast-Rim Warning Pylon",
+		"title": "Vitrified Blast-Rim Censorate Warning Pylon",
+		"lore": "Driven into fused black impact glass beside a sheared Ancient girder, the vermilion beware:danger pylon forbids salvage inside the crater.",
+	},
+	"Yusar_CarcosaHVConduitLianaShrine": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.44, 0.95, 1.0), "prompt": "Inspect Faraday Liana Shrine",
+		"title": "Carcosa High-Voltage Conduit & Faraday Shrine",
+		"lore": "Liana-wrapped porcelain insulators and a grounded copper-mesh reliquary hum beneath the Yusar avoidance warning ISNESLAY STILSTA.",
+	},
+	"BatteredIsle_ChiselledLintelAndDrawdownGongWell": {
+		"glb": "res://data/props/eternia_nw_valley_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Chiselled Lintel & Tsunami Gong",
+		"title": "Battered Isle Chiselled-Lintel Well & Drawdown Gong",
+		"lore": "Every State medallion has been gouged flat from the basalt lintel; a wide-open-eyed Nine-Hull figurehead and 90-second tsunami gong watch the surf.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1168,6 +1305,52 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "shrine" or role == "bell":
 			return "Kulanewa_IkkiUncrownedBellPost"
 		return "Kulanewa_KarumAmpalaBoundaryStone"
+	if culture.contains("rinkvolk") or culture.contains("torus") or reg.contains("torus") or reg.contains("rinkvolk"):
+		return "Torus_RingTerraceTitheGranaryMarker"
+	if culture.contains("vinvolk") or culture.contains("drum") or reg.contains("drum") or reg.contains("vinvolk"):
+		return "Drum_WreckPalisadeAndTyreWatchpost"
+	if culture.contains("shim") or reg.contains("shim"):
+		return "Shim_BlitritChinampaMooringAndVat"
+	if culture.contains("driyan") or culture.contains("shumar") or reg.contains("driyan") or reg.contains("shumar") or reg.contains("suton"):
+		return "Driyan_SutonQappuBilingualTruceStele"
+	if culture.contains("azoth") or reg.contains("azoth"):
+		return "Azoth_RunawaySlaveManaclePost"
+	if culture.contains("nazar") or reg.contains("nazar"):
+		return "Nazar_OrdinatorAntiHistorianWarningPylon"
+	if culture.contains("zeydanin") or reg.contains("zeydanin"):
+		return "Zeydanin_FourLayerHarbourBoundaryStone"
+	if culture.contains("almua") or reg.contains("almua"):
+		return "Almua_DipLagoonSaltPanWindlass"
+	if culture.contains("voth") or reg.contains("voth"):
+		if kind == "shrine" or role == "shrine":
+			return "Voth_RoadsideAncestorUrnShrine"
+		if kind == "toll-gate" or role == "warning":
+			return "Nazar_OrdinatorAntiHistorianWarningPylon"
+		return "Voth_DiamondCausewayMilestone"
+	if culture.contains("battered") or reg.contains("battered"):
+		return "BatteredIsle_ChiselledLintelAndDrawdownGongWell"
+	if culture.contains("yusar") or reg.contains("yusar") or reg.contains("carcosa") or reg.contains("wheel"):
+		return "Yusar_CarcosaHVConduitLianaShrine"
+	if reg.contains("veil"):
+		return "Veil_DangerGateAntiTaintArchAndTally"
+	if reg.contains("valley") or reg.contains("blast"):
+		return "Valley_VitrifiedBlastRimWarningPylon"
+	if culture.contains("hayrant") or culture.contains("utari") or reg.contains("hayrant") or reg.contains("mirabilis") or reg.contains("sheritu"):
+		if kind == "waystation-oasis" or role == "cache" or role == "store":
+			return "Hayrant_PuMushroomBaffleStiltCache"
+		return "Hayrant_SutarPiraRoadsideCyberTotem"
+	if reg.contains("farport"):
+		return "Farport_MaGeQuarantineBoundaryStele"
+	if reg.contains("farside"):
+		return "Farside_SprayCoralLimeKilnAndWrackRack"
+	if reg.contains("matok"):
+		return "Matok_GroundedShipHullTollCistern"
+	if culture.contains("eternian") or reg.contains("eternia") or reg.contains("anker") or reg.contains("lux") or reg.contains("tone"):
+		if kind == "shrine" or role == "shrine":
+			return "Eternia_HouseholdDoorMaskRoadShrine"
+		if kind == "toll-gate" or role == "pipe":
+			return "Eternia_PneumaticBridgePipeSupportAndValve"
+		return "Eternia_ClosedEyeCanalLockMilestone"
 	return "Oidong_ZenGraniteTriadAndManiWall" if kind == "cairn" else "Oidong_CourierRelayStele"
 
 
@@ -1312,6 +1495,44 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 			pool = ["Dzagh_SkyBridgeDuelStela", "Dzagh_AblaqNephriteCrossSpring", "Dzagh_KoshkiRopewayPost"]
 		elif rlow.contains("kulanewa") or rlow.contains("kuruneva"):
 			pool = ["Kulanewa_KarumAmpalaBoundaryStone", "Kulanewa_IkkiUncrownedBellPost", "Kulanewa_SuudmeGlazedTidePylon"]
+		elif rlow.contains("torus") or rlow.contains("rinkvolk"):
+			pool = ["Torus_RingTerraceTitheGranaryMarker"]
+		elif rlow.contains("drum") or rlow.contains("vinvolk"):
+			pool = ["Drum_WreckPalisadeAndTyreWatchpost", "Voth_DiamondCausewayMilestone"]
+		elif rlow.contains("shim"):
+			pool = ["Shim_BlitritChinampaMooringAndVat", "Voth_DiamondCausewayMilestone", "Voth_RoadsideAncestorUrnShrine"]
+		elif rlow.contains("driyan") or rlow.contains("shumar"):
+			pool = ["Driyan_SutonQappuBilingualTruceStele"]
+		elif rlow.contains("almua") or rlow.contains("zeydanin"):
+			pool = ["Almua_DipLagoonSaltPanWindlass", "Zeydanin_FourLayerHarbourBoundaryStone", "Voth_DiamondCausewayMilestone"]
+		elif rlow.contains("voth") or rlow.contains("nazar") or rlow.contains("azoth"):
+			pool = [
+				"Voth_DiamondCausewayMilestone",
+				"Voth_RoadsideAncestorUrnShrine",
+				"Nazar_OrdinatorAntiHistorianWarningPylon",
+				"Azoth_RunawaySlaveManaclePost",
+				"Shim_BlitritChinampaMooringAndVat",
+			]
+		elif rlow.contains("battered"):
+			pool = ["BatteredIsle_ChiselledLintelAndDrawdownGongWell"]
+		elif rlow.contains("yusar") or rlow.contains("carcosa") or rlow.contains("wheel"):
+			pool = ["Yusar_CarcosaHVConduitLianaShrine", "Valley_VitrifiedBlastRimWarningPylon"]
+		elif rlow.contains("veil"):
+			pool = ["Veil_DangerGateAntiTaintArchAndTally", "Hayrant_SutarPiraRoadsideCyberTotem"]
+		elif rlow.contains("valley") or rlow.contains("blast"):
+			pool = ["Valley_VitrifiedBlastRimWarningPylon", "Veil_DangerGateAntiTaintArchAndTally"]
+		elif rlow.contains("hayrant") or rlow.contains("mirabilis") or rlow.contains("sheritu"):
+			pool = ["Hayrant_SutarPiraRoadsideCyberTotem", "Hayrant_PuMushroomBaffleStiltCache"]
+		elif rlow.contains("farport") or rlow.contains("farside"):
+			pool = ["Farport_MaGeQuarantineBoundaryStele", "Farside_SprayCoralLimeKilnAndWrackRack", "Eternia_ClosedEyeCanalLockMilestone"]
+		elif rlow.contains("matok"):
+			pool = ["Matok_GroundedShipHullTollCistern", "Eternia_ClosedEyeCanalLockMilestone"]
+		elif rlow.contains("eternia") or rlow.contains("eternian") or rlow.contains("anker") or rlow.contains("lux") or rlow.contains("tone"):
+			pool = [
+				"Eternia_ClosedEyeCanalLockMilestone",
+				"Eternia_PneumaticBridgePipeSupportAndValve",
+				"Eternia_HouseholdDoorMaskRoadShrine",
+			]
 		else:
 			pool = ["Godsgate_FourTongueRimeShrine", "Frontier_RangersLastCairnAndSillStones"]
 

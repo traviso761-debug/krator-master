@@ -719,6 +719,13 @@ section.tongue .word{flex-wrap:wrap;max-width:100%}
 :is(#zeijani,[data-tongue="zeijani"]) td.g .word svg{width:20px;height:24px}
 :is(#zeijani,[data-tongue="zeijani"]) .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px}
 :is(#zeijani,[data-tongue="zeijani"]) .cols>div{min-width:0}
+.clk path{fill:none;stroke:var(--ink,currentColor);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.clk .dt{fill:var(--ink,currentColor)} .clk .ab{stroke-width:1.1}
+#yuni .scribe.clerk textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);background:var(--panel,#fff);color:inherit}
+#yuni .scribe.clerk .out div{margin:4px 0}
+#yuni .ckxs{display:grid;gap:10px;margin-top:12px}
+#yuni .ckx{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+#yuni .ckx span{font-size:.85rem;color:var(--muted)}
 :root :is(#desert,[data-tongue="desert"]){
   --bg:#efe7da; --panel:#e6dccb; --ink:#3a2a1c; --muted:#76685a; --brass:#a77818; --abyss:#2f7f86; --line:#d3c6b0;
   --display:"Reem Kufi", "Trebuchet MS", sans-serif;
@@ -748,6 +755,7 @@ section.tongue .word{flex-wrap:wrap;max-width:100%}
 :is(#desert,[data-tongue="desert"]) .side .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 :is(#desert,[data-tongue="desert"]) .dz{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 :is(#desert,[data-tongue="desert"]) .dd{fill:var(--brass)}
+:is(#desert,[data-tongue="desert"]) .mv{fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round}
 :is(#desert,[data-tongue="desert"]) .ab{fill:none;stroke:var(--abyss);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 :is(#desert,[data-tongue="desert"]) .abf{fill:var(--abyss)}
 :is(#desert,[data-tongue="desert"]) .line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end}
@@ -1226,6 +1234,28 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 #eternian .sgn .rd{font-family:var(--mono);font-size:.78rem}
 #eternian .sgn .rd .c{color:var(--cobalt)} #eternian .sgn .rd .k{color:var(--gold)}
 #eternian .sgn span.o{font-size:.74rem;color:var(--muted);line-height:1.3}
+#eternian #et-signs h3{margin:22px 0 10px}
+#eternian .frames{display:grid;gap:14px}
+#eternian .frm .fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#eternian .frm .sgn svg{height:64px}
+.esgx{display:inline-block;vertical-align:middle;overflow:visible}
+#eternian .rules{margin:0 0 16px;padding-left:1.1em;display:grid;gap:6px}
+#eternian .boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-items:start}
+#eternian .bd{margin:0;padding:14px 10px;display:grid;justify-items:center;gap:8px;border:1px solid var(--line)}
+#eternian .bd svg{max-width:100%;height:auto;max-height:240px}
+#eternian .bd.banner svg{width:96px}
+#eternian .bd:not(.banner) svg{height:88px;width:auto}
+#eternian .bd figcaption{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.35}
+#eternian .bd.banner{background:#1f3f7a;--ink:#f4f1e8;--seal:#f4f1e8}
+#eternian .bd.banner figcaption{color:#cdd8ec}
+#eternian .bd.lintel{background:#f1ede2;--ink:#1a1a1a}
+#eternian .bd.plaque{background:#f7f8f9;--ink:#1f4c9c;--seal:#b0352a;border-color:#c9d0d7}
+#eternian .bd.lacquer{background:#111;--gold:#e0c066;--ink:#e0c066}
+#eternian .bd.lacquer figcaption{color:#bbb}
+#eternian .bd.warn{background:#fbfaf7;--ink:#1a1a1a;--seal:#b0352a}
+#eternian .bd.stone{background:#8d8a82;--ink:#2b2a27}
+#eternian .bd.stone figcaption{color:#f0ede6}
+#eternian .bd.lintel figcaption,#eternian .bd.plaque figcaption,#eternian .bd.warn figcaption{color:#555}
 #eternian .marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 #eternian .mk{border:1px solid var(--line);padding:6px 4px;display:grid;justify-items:center;gap:2px}
 #eternian .mk svg{height:44px}
@@ -1346,6 +1376,20 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 :is(#shumari,[data-tongue="shumari"]) .thorn{fill:none;stroke:var(--gold);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 :is(#shumari,[data-tongue="shumari"]) .bar{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:square}
 :is(#shumari,[data-tongue="shumari"]) .gem{fill:var(--accent);stroke:none}
+:root :is(#ria,[data-tongue="ria"]){--bg:#eef0e6;--panel:#f6f7ef;--ink:#1d2418;--muted:#59624f;--line:#c7ccb6;--accent:#8a5a12;--cobalt:#8a5a12}
+:is(#ria,[data-tongue="ria"]){background:var(--bg);color:var(--ink)}
+:root :is(#kulaneva,[data-tongue="kulaneva"]){--bg:#eaeff2;--panel:#f4f7f9;--ink:#16202a;--muted:#536170;--line:#c3ced8;--accent:#2f6b8f;--cobalt:#2f6b8f}
+:is(#kulaneva,[data-tongue="kulaneva"]){background:var(--bg);color:var(--ink)}
+:root :is(#molu,[data-tongue="molu"]){--bg:#ece6dc;--panel:#f5f0e7;--ink:#221c15;--muted:#655a4c;--line:#cfc3b1;--accent:#7a4a1f;--cobalt:#7a4a1f}
+:is(#molu,[data-tongue="molu"]){background:var(--bg);color:var(--ink)}
+:root :is(#yonni,[data-tongue="yonni"]){--bg:#f1e9e4;--panel:#f8f2ee;--ink:#231816;--muted:#6b5650;--line:#d7c4bb;--accent:#9a2f24;--cobalt:#9a2f24}
+:is(#yonni,[data-tongue="yonni"]){background:var(--bg);color:var(--ink)}
+:root :is(#kimr,[data-tongue="kimr"]){--bg:#ebe5d9;--panel:#f5f0e6;--ink:#1f1a14;--muted:#605646;--line:#cdbfa9;--accent:#8c3b1e;--cobalt:#8c3b1e}
+:is(#kimr,[data-tongue="kimr"]){background:var(--bg);color:var(--ink)}
+:root :is(#crook,[data-tongue="crook"]){--bg:#e6edef;--panel:#f2f6f7;--ink:#152126;--muted:#4f636b;--line:#bccbd0;--accent:#1f6f78;--cobalt:#1f6f78}
+:is(#crook,[data-tongue="crook"]){background:var(--bg);color:var(--ink)}
+:root :is(#beyond,[data-tongue="beyond"]){--bg:#e9ece5;--panel:#f3f5ef;--ink:#1a1e17;--muted:#5a6253;--line:#c6ccbd;--accent:#4f6a2e;--cobalt:#4f6a2e}
+:is(#beyond,[data-tongue="beyond"]){background:var(--bg);color:var(--ink)}
 :root :is(#painted,[data-tongue="painted"]){--bg:#ede6d8;--panel:#f6f0e4;--ink:#181614;--muted:#5e5549;--line:#cbbda8;--red:#b53324;--ochre:#c98724;--cream:#f7f1e3;--teal:#267974;--accent:#b53324;--accent-soft:#ead5ce;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--serif:"Source Serif 4","Spectral",Georgia,serif;--display:"Fraunces","Spectral SC",Georgia,serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#painted,[data-tongue="painted"]){--bg:#181614;--panel:#221f1c;--ink:#efe8dc;--muted:#a89e90;--line:#3b352e;--red:#de4f3c;--ochre:#e2a23b;--cream:#efe8dc;--teal:#46b0aa;--accent:#de4f3c;--accent-soft:#36231f;color-scheme:dark}}
 :root[data-theme="dark"] :is(#painted,[data-tongue="painted"]){--bg:#181614;--panel:#221f1c;--ink:#efe8dc;--muted:#a89e90;--accent:#de4f3c;--line:#3b352e;--red:#de4f3c;--ochre:#e2a23b;--cream:#efe8dc;--teal:#46b0aa;--accent-soft:#36231f;color-scheme:dark}
@@ -1433,6 +1477,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div><b>Strokes along an edge</b><span>The Talovolci count the Latin letters into groups of one to five strokes cut along the edge of a stone or a stave, as Ireland's Ogham was made, and open and close every inscription with a spiral turning the forest's way.</span></div>
       <div><b>Latin cut with a knife</b><span>The Khaayken of the High Country cut the Latin capitals in straight strokes on bone, antler, wood and ice, and made their vowels one wedge turned four ways, holed for the front vowels, as the Inuit syllabics turn theirs.</span></div>
       <div><b>Latin, kept for the Book</b><span>The Tungangs of the Rift line read English for the sake of the Book, the old agreement with the Ancients: its letters and spelling as they were, read aloud in their own sounds. Along the tunnels they talk in the line's bell codes and red-lamp signals, and copy the Ancients' stencilled signs as holy marks; their Fellgang kin on the fells read nothing and keep only the bells.</span></div>
+      <div><b>The Amber-Seal syllabary</b><span>The two Rian dynasties write one syllabary of sixty-four signs, pressed into amber seals and clay; because it writes the syllable, not its sound, Low-Ria and High-Ria read each other's seals at sight. The Külaneva keep their ledgers in it too (<i>ampala-kiri</i>, the sealed tablets).</span></div>
       <div><b>Brands, not letters</b><span>The Scyvoi write nothing. Each clan burns its brand, a tamga, into its lizards' hides and cuts it into the granite; the tribes under Voth have Vothic scribes count their tribute.</span></div>
       <div><b>Knotted cords</b><span>The Guari of Tiguantin tie a cord for every syllable and hang them in order from a main cord, khipu-fashion: the knots the consonant, the dye the vowel. The runners carry them coiled; the platforms' friezes and the burned gourds draw them.</span></div>
       <div><b>The Talei's capitals, turned</b><span>The Talei cut the same capitals as the Empire before they gave up their tongue; the hill clans kept them, turned to face the left and read from the right, the words parted by two dots.</span></div>
@@ -1441,10 +1486,10 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   </div>
 
   <div>
-    <h2>One word, thirty roads</h2>
+    <h2>One word, thirty-nine roads</h2>
     <p>In order of how far each tongue drifted from English.</p>
     <div class="tbl"><table>
-      <thead><tr><th>English</th><th>Dalab high</th><th>Historians'</th><th>Yuni</th><th>Tungang</th><th>Dalab low</th><th>Fell speech</th><th>Hajlandsk</th><th>Hayrant</th><th>Talovolci</th><th>Tł'aai</th><th>Boruntun</th><th>Khaayken</th><th>Izani</th><th>Matok</th><th>Jamṭōkku</th><th>Hykkousik</th><th>Vothic</th><th>Ash nomad</th><th>Zeijani</th><th>Shumari</th><th>Dasrī</th><th>Tabist</th><th>Payntja-Tuka</th><th>Sikau</th><th>Hām</th><th>Eternian</th><th>Farside</th><th>Xanadui</th><th>Qori</th><th>Hill Talei</th></tr></thead>
+      <thead><tr><th>English</th><th>Dalab high</th><th>Historians'</th><th>Yuni</th><th>Tungang</th><th>Dalab low</th><th>Fell speech</th><th>Hajlandsk</th><th>Vinvolk</th><th>Yonni-Zāg</th><th>Hayrant</th><th>Kimr tog</th><th>Talovolci</th><th>Vardzi-Ena</th><th>Tł'aai</th><th>Külaneva-Tooki</th><th>Sumi-Tōka</th><th>Qori</th><th>Boruntun</th><th>Mōlü-Tōkü</th><th>Khaayken</th><th>Izani</th><th>Rīwa-Tōka</th><th>Līwa-Tōga</th><th>Matok</th><th>Jamṭōkku</th><th>Hykkousik</th><th>Vothic</th><th>Ash nomad</th><th>Zeijani</th><th>Shumari</th><th>Dasrī</th><th>Tabist</th><th>Payntja-Tuka</th><th>Sikau</th><th>Hām</th><th>Eternian</th><th>Farside</th><th>Xanadui</th><th>Hill Talei</th></tr></thead>
       <tbody id="fam"></tbody>
     </table></div>
   <div>
@@ -1467,7 +1512,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="eyebrow">Tzintzuntzan · the script of the Realm of the Son of the Sun</div>
   <h1>Vothic Script</h1>
   <div class="hero-glyphs plain" id="vothic-hero" aria-label="Tzintzuntzan written in Vothic script"></div>
-  <p>Thirty-three letters, one for each sound of the tongue spoken from Shim to Zey'danin. Its letter skeletons and order come from the Izani capitals, bent into Georgian bowls and loops, while its hooked Daedric blades, cross-bars, syllable-cut hooks, diamond full stops, and raised gold <b>thorn</b> (<i>thon</i>) were taken from the older <button type="button" class="lnk" data-go="shumari" style="font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Shumari alphabet</button> of the conquered south-west lakeshore cities such as Driyan (formerly Shumari <i>Doriyan</i>). Vowels are round. Consonants end in a cut.</p>
+  <p>Thirty-three letters, one for each sound of the tongue spoken from Shim to Zey'danin. Every one of them is a <b>Latin letter</b>: the lowercase the Empire's clerks wrote under the Izani capitals, which Voth learned from its conquerors' ledgers and then made its own. The bowls were bent into Georgian rounds and loops, and every stroke was given an edge: a flag on each ascender, a spur at each foot, a hook on each descender, a spike on the <i>o</i>. Those blades, the cross-bars, the syllable-cut hooks, the diamond full stops and the raised gold <b>thorn</b> (<i>thon</i>) were taken from the older <button type="button" class="lnk" data-go="shumari" style="font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Shumari alphabet</button> of the conquered south-west lakeshore cities such as Driyan (formerly Shumari <i>Doriyan</i>). A sound written with two Latin letters became one letter by joining them (<i>ch</i>, <i>tz</i>) or by taking an older form (the long <i>ſ</i> for <i>sh</i>). Vowels are round. Consonants end in a cut. Anyone who reads Latin can find the letter in each, given time; nobody reads Vothic at a glance.</p>
 </header>
 
 <section class="scribe" aria-labelledby="vothic-scribe-h">
@@ -1485,7 +1530,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="vothic-chart-h">
   <h2 id="vothic-chart-h">The thirty-three</h2>
-  <p>In the order of the English letters they descend from, as the Daedric list keeps the Latin order. Each letter is named for a word that begins with it, and every name is an English word worn down by the sound changes below. Click a letter to write it in the scribe.</p>
+  <p>In the order of the English letters they descend from, as the Daedric list keeps the Latin order; under each, the Latin letter it was bent from. Each letter is named for a word that begins with it, and every name is an English word worn down by the sound changes below. Click a letter to write it in the scribe.</p>
   <div class="legend"><span><b>Gold</b> strokes are the added marks: the thorn (breath), the bar, the root (tail).</span></div>
   <div class="chart" id="vothic-chart" style="margin-top:14px"></div>
 </section>
@@ -1519,7 +1564,22 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="tbl"><table>
     <thead><tr><th>Name</th><th>Script</th><th>Meaning, origin</th></tr></thead>
     <tbody id="vothic-names"></tbody>
+  </table>
+<section aria-labelledby="vothic-ar-h">
+  <h2 id="vothic-ar-h">The arcologies: Vinvolk and Rinkvolk</h2>
+  <p>In <b>Drum</b> and <b>Torus</b>, the Vothic arcologies, English went a German road. <i>W</i> and <i>f</i> became <i>v</i>, a voiced consonant at the end of a word lost its voice, and the vowels are spelled as German spells them: <i>wind</i> became <i>Vint-</i>, <i>ring</i> <i>Rink-</i>, <i>folk</i> <i>-volk</i>. The people of Drum are the <b>Vinvolk</b>, the wind-folk; the people of Torus the <b>Rinkvolk</b>, the ring-folk.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Vinvolk, Rinkvolk</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">w, f</td><td class="m">v</td><td>Walter → <i>Valter</i>, Freda → <i>Vreda</i>, war → <i>vor</i>, fire → <i>veier</i></td></tr>
+      <tr><td class="m">th; sh</td><td class="m">d; sch</td><td>thing → <i>dink</i>, ship → <i>schip</i></td></tr>
+      <tr><td class="m">a final b d g v z, ng</td><td class="m">p t k f s, nk</td><td>gold → <i>golt</i>, the lab → <i>lap</i>, ring → <i>Rink</i></td></tr>
+      <tr><td class="m">a consonant after a short stressed vowel</td><td class="m">doubled</td><td>Robert → <i>Robbert</i>, Terence → <i>Terrens</i></td></tr>
+    </tbody>
   </table></div>
+  <p><b>Names</b>: a given name, the house in <i>-mann</i>, and the people: <i>Terrens Vintmann of the Rinkvolk</i>; <i>Harriet Tendermann</i>, of the house that keeps the Tenders' niche.</p>
+</section>
+</div>
 </section>
 </div>
 
@@ -1586,7 +1646,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="izani-names-h">
   <h2 id="izani-names-h">Names on the record</h2>
-  <p>Names already in the lore, in Izani spelling. Where no English source fits, I've left the name as older than the tongue and haven't forced an etymology.</p>
+  <p>Names already in the lore, in Izani spelling. Where no English source fits, the name is older than the tongue.</p>
   <div class="tbl"><table>
     <thead><tr><th>Name</th><th>Script</th><th>Origin</th></tr></thead>
     <tbody id="izani-names"></tbody>
@@ -1865,6 +1925,18 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="abc" id="yuni-abc"></div>
 </section>
 
+<section aria-labelledby="yuni-ck-h">
+  <h2 id="yuni-ck-h">The clerk hand</h2>
+  <p>The gate capitals are for doors, signs and the Emmo's decrees; nobody writes a receipt in them. What Yuni writes every day, in ledgers, letters and bills and on the market's slates, is the <b>clerk hand</b>: the college's own joined-up lowercase, which the Ancients wrote on their boards and in their notebooks, copied by the first clerks and run on ever since. The pen enters and leaves every letter on the line, so it never lifts inside a word, and the dots of <i>i</i> and <i>j</i> go on after. It keeps the walls' spelling, every vowel in place, and Yuni reads it aloud the new way; a word that speech has clipped may be written short, with a stroke over it.</p>
+  <p>The desert learned it from Yuni's clerks. The caravaneers ran it faster, on the move, until it became the <b>caravan hand</b>, and the abyssal people took the caravan hand and gave it back its vowels: the <b>marsh hand</b> (Desert &amp; Abyss). A Yuni clerk can puzzle out a caravan ledger; a caravaneer reads a marsh hand at sight.</p>
+  <div class="scribe clerk">
+    <label for="yuni-clerk-src">Write in the clerk hand</label>
+    <textarea id="yuni-clerk-src" rows="2" autocomplete="off" spellcheck="false">gdai mai. awyagoi?</textarea>
+    <div class="out" id="yuni-clerk"></div>
+  </div>
+  <div class="ckxs" id="yuni-clerk-ex"></div>
+</section>
+
 <section aria-labelledby="yuni-sp-h">
   <h2 id="yuni-sp-h">Yuni speech</h2>
   <div class="cols">
@@ -1874,13 +1946,15 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div class="ex-y"><div class="y1">“Gdai, mai. Awyagoi?” · “Doi. Wiyof da Vol disarvo.”</div><div class="y2">“G'day, mate. How are you going?” · “Fine. We're off to the Vault this afternoon.”</div></div>
     </div>
     <div>
-      <p>Several Yuni titles are campus words that kept their prestige after their meaning was lost. The ruler is the <b>Emmo</b>, from <i>Emeritus</i>, the title on the oldest office doors, which the old families now pass among themselves. Outsiders know the title in the desert nomads' mouths: the caravaneers say <i>Emīr</i>. Land-working valley folk are <b>Aggis</b>, from the college's Aggies. Where the <b>Geomancers</b> come from is your call; a geomatics or geomechanics department would fit.</p>
+      <p>Several Yuni titles are campus words that kept their prestige after their meaning was lost. The ruler is the <b>Emmo</b>, from <i>Emeritus</i>, the title on the oldest office doors, which the old families now pass among themselves. Outsiders know the title in the desert nomads' mouths: the caravaneers say <i>Emīr</i>. Land-working valley folk are <b>Aggis</b>, from the college's Aggies.</p>
     </div>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>On the wall</th><th>Said now</th><th>Meaning now</th></tr></thead>
     <tbody id="yuni-clip"></tbody>
   </table></div>
+  <h3>Clipped names</h3>
+  <p>Every given name is clipped the same way: the syllable kept (a weak unstressed first one is passed over), the consonant after it, and an ending <b>by the sound, not the sex</b>: <i>-i</i> after a front vowel, <i>-o</i> after any other, <i>-zza</i> where an r follows: <i>Kevvi</i>, <i>Kaidi</i>, <i>Nikki</i>; <i>Robbo</i>, <i>Dommo</i>; <i>Gazza</i>, <i>Shazza</i>. Everyone has a clipped Ancient surname in <i>-o</i> (<i>Smitho</i>, <i>Wilko</i>), except the oligarch families who choose the Emmo, named for the office doors their founders held (<i>of the Libbo</i>, <i>of the Regi</i>).</p>
 </section>
 
 <section aria-labelledby="yuni-hi-h">
@@ -1964,7 +2038,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td class="m">th</td><td class="m">t, d</td><td>thing → <i>ting</i>, this → <i>dis</i>, them → <i>dem</i></td></tr>
       <tr><td class="m">s + stop at the start</td><td class="m">s lost</td><td>stone → <i>tone</i>, star → <i>tar</i>, sky → <i>kai</i></td></tr>
       <tr><td class="m">final clusters</td><td class="m">simplified</td><td>gold → <i>gol</i>, hand → <i>han</i>, plant → <i>plan</i></td></tr>
-      <tr><td class="m">h</td><td class="m">lost</td><td>harvest → <i>arves</i>, haven → <i>eben</i></td></tr>
+      <tr><td class="m">h</td><td class="m">lost, but kept at the start of a word of one syllable</td><td>harvest → <i>arves</i>, haven → <i>eben</i>; hand → <i>han</i></td></tr>
       <tr><td class="m">v between vowels</td><td class="m">b</td><td>haven → <i>eben</i>, river → <i>riba</i></td></tr>
       <tr><td class="m">final -r, -er</td><td class="m">-a</td><td>fire → <i>faya</i>, water → <i>wata</i>, river → <i>riba</i></td></tr>
       <tr><td class="m">plural -s</td><td class="m">-dem</td><td>lizards → <i>lizadem</i>, priests → <i>priisdem</i></td></tr>
@@ -2310,7 +2384,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 </section>
 
 <section aria-labelledby="desert-ab-h">
-  <h2 id="desert-ab-h">Two hands from Yuni's letters</h2>
+  <h2 id="desert-ab-h">One running hand, and two for walls</h2>
+  <p>Both peoples learned their letters at Yuni, from its clerks, and both write every day in the same family of hands that grew from Yuni's <b>clerk hand</b>: the caravaneers' <b>caravan hand</b>, and the <b>marsh hand</b> the abyssal people made from it. For walls, sails, banners and anything painted large, each keeps a hand of its own, as Yuni keeps its stencilled gate capitals: the desert writes the caravan hand big and square on tent cloth and caravanserai walls; the marsh paints the <b>salt marks</b>.</p>
   <div class="pair">
     <div class="side d">
       <span class="k">the caravan hand · Dasrī</span>
@@ -2323,6 +2398,19 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div class="chart" id="desert-chartA"></div>
     </div>
   </div>
+  <h3>The marsh hand: Tabist on paper</h3>
+  <p>The salt marks are a brush script for lime-wash, too slow for a ledger. On tin, bark and paper the abyssal people write the <b>caravan hand</b>, which their traders learned on the road, but Tabist is packed with consonants and a word means nothing without its vowels. So they put the vowels back, as small marks taken from the salt marks' own vowels: a caret over the letter for <i>a</i>, a bar over it for <i>e</i>, a ring for <i>o</i>, a dot under it for <i>i</i>, a bar under it for <i>u</i>. A doubled consonant is written once with a small wave over it. A vowel that opens a word sits on the long stroke the caravan hand uses for <i>ā</i>.</p>
+  <div class="scribe">
+    <label for="desert-marsh-src">Write Tabist in the marsh hand</label>
+    <input id="desert-marsh-src" value="Idarnaq iqamalen awaṭar di Tašayt" autocomplete="off" spellcheck="false">
+    <div class="out" id="desert-marsh"></div>
+  </div>
+  <h3>One word, three hands</h3>
+  <p>Yuni's own words, as each people took them and writes them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Meaning</th><th>Yuni · clerk hand</th><th>Dasrī · caravan hand</th><th>Tabist · marsh hand</th></tr></thead>
+    <tbody id="desert-hands"></tbody>
+  </table></div>
 </section>
 
 <section aria-labelledby="desert-co-h">
@@ -2516,7 +2604,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <h2 id="jimjam-snd-h">From English</h2>
   <div class="tbl"><table>
     <thead><tr><th>English</th><th>Jamṭōkku</th><th>Examples</th></tr></thead>
-    <tbody><tr><td class="m">t, d</td><td class="m">ṭ, ḍ (retroflex)</td><td>ten → <i>ṭen</i>, day → <i>ḍē</i>, Tuesday → <i>Ṭyūsḍē</i></td></tr><tr><td class="m">th (θ / ð)</td><td class="m">t, d (dental)</td><td>three → <i>tirī</i>, the → <i>da</i>, Thursday → <i>Tarsḍē</i>; so tree <i>ṭirī</i> and three <i>tirī</i> differ</td></tr><tr><td class="m">t between vowels, before an unstressed one</td><td class="m">' (glottal stop)</td><td>water → <i>va'ar</i>, little → <i>li'il</i>, beetle → <i>bī'al</i>, Saturday → <i>Sa'arḍē</i></td></tr><tr><td class="m">a cluster at the start</td><td class="m">split by an echo of the next vowel</td><td>brick → <i>birikku</i>, Friday → <i>Firaiḍē</i>, flood → <i>falaḍu</i>, three → <i>tirī</i></td></tr><tr><td class="m">a final consonant (but n, m, l, r)</td><td class="m">+ u; a stop doubles</td><td>brick → <i>birikku</i>, week → <i>vīkku</i>, eight → <i>ēṭṭu</i>, much → <i>macchu</i>, five → <i>faivu</i></td></tr><tr><td class="m">l before a consonant or at the end</td><td class="m">ḷ</td><td>kiln → <i>kiḷnu</i>, gold → <i>goḷḍu</i></td></tr><tr><td class="m">w</td><td class="m">v</td><td>week → <i>vīkku</i>, war → <i>vār</i>, Wednesday → <i>Vensḍē</i></td></tr><tr><td class="m">uh (ʌ)</td><td class="m">a</td><td>Sunday → <i>Sanḍē</i>, Monday → <i>Manḍē</i>, flood → <i>falaḍu</i></td></tr><tr><td class="m">long vowels</td><td class="m">ā ē ī ō ū</td><td>moon → <i>mūn</i>, talk → <i>ṭōkku</i>, year → <i>yēr</i></td></tr><tr><td class="m">-man</td><td class="m">-van</td><td>count-man → <i>kaunṭavan</i>, a day-keeper; kiln-man → <i>kiḷnavan</i></td></tr></tbody>
+    <tbody><tr><td class="m">t, d</td><td class="m">ṭ, ḍ (retroflex)</td><td>ten → <i>ṭen</i>, day → <i>ḍē</i>, Tuesday → <i>Ṭyūsḍē</i></td></tr><tr><td class="m">th (θ / ð)</td><td class="m">t, d (dental)</td><td>three → <i>tirī</i>, the → <i>da</i>, Thursday → <i>Tarsḍē</i>; so tree <i>ṭirī</i> and three <i>tirī</i> differ</td></tr><tr><td class="m">t between vowels, before an unstressed one</td><td class="m">' (glottal stop)</td><td>water → <i>va'ar</i>, little → <i>li'il</i>, beetle → <i>bī'al</i>, Saturday → <i>Sa'arḍē</i></td></tr><tr><td class="m">a cluster at the start</td><td class="m">split by an echo of the next vowel</td><td>brick → <i>birikku</i>, Friday → <i>Firaiḍē</i>, flood → <i>falaḍu</i>, three → <i>tirī</i></td></tr><tr><td class="m">a final consonant (but n, m, l, r)</td><td class="m">+ u; a stop doubles</td><td>brick → <i>birikku</i>, week → <i>vīkku</i>, eight → <i>ēṭṭu</i>, much → <i>macchu</i>, five → <i>faivu</i></td></tr><tr><td class="m">l before a consonant or at the end</td><td class="m">ḷ</td><td>kiln → <i>kiḷnu</i>, gold → <i>goḷḍu</i></td></tr><tr><td class="m">w</td><td class="m">v</td><td>week → <i>vīkku</i>, war → <i>vār</i>, Wednesday → <i>Vensḍē</i></td></tr><tr><td class="m">uh (ʌ)</td><td class="m">a</td><td>Sunday → <i>Sanḍē</i>, Monday → <i>Manḍē</i>, flood → <i>falaḍu</i></td></tr><tr><td class="m">long vowels</td><td class="m">ā ē ī ō ū</td><td>moon → <i>mūn</i>, talk → <i>ṭōkku</i>, year → <i>yēr</i></td></tr><tr><td class="m">-man</td><td class="m">-van</td><td>count-man → <i>kaunṭavan</i>, a day-keeper; kiln-man → <i>kiḷnavan</i></td></tr><tr><td class="m">z, ts closing a syllable</td><td class="m">tz' (the Maya ejective)</td><td>Lizzie → <i>Litz'i</i>, Betsy → <i>Betz'i</i></td></tr><tr><td class="m">the echo in a split cluster</td><td class="m">copies the next vowel</td><td>Grace → <i>Girēsu</i>, Brian → <i>Biraiyan</i>, Patrick → <i>Paṭirikku</i></td></tr></tbody>
   </table></div>
 </section>
 
@@ -2589,6 +2677,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
     <thead><tr><th>Name</th><th>Origin</th></tr></thead>
     <tbody><tr><td class="j">Jimjam</td><td>an echo word: <i>jam</i> with its <i>i</i>-echo before it, “the Jam and all round it”. The Jam is the old city, built on the bank of wreckage the Flood left.</td></tr><tr><td class="j">Jamṭōkku</td><td>Jam talk: the tongue.</td></tr><tr><td class="j">the Raja</td><td>the oldest title, older than the tongue: English <i>rajah</i>, kept unchanged.</td></tr><tr><td class="j">Falaḍu</td><td>the Flood: the day the Ancients' dams burst and the waters came. Year one of the Long Count.</td></tr><tr><td class="j">kaunṭavan</td><td>count-man: a day-keeper, who reads a birth-day for what a person is fit for.</td></tr><tr><td class="j">Vīkku, Tarṭīn</td><td>the Week and the Thirteen: the two moons, named for what they count.</td></tr></tbody>
   </table></div>
+  <h3>How people are named</h3>
+  <p>A hair more Maya than the rest of the tongue: every name opens with a mark, <b><i>Ix</i></b> for a woman (from <i>she</i>, said <i>ish</i> and written with the Maya <i>x</i>) and <b><i>Ah</i></b> for a man (from <i>he</i>). Then the given name, an Ancient name worn by the changes above, and the <b>birth-day as a byname</b>, the Thirteen's number and the Week's name: <i>Ix Mēri Siksu Firaiḍē</i>, Mary Six Friday. Every noble bears a <b>calendar name</b> instead, Mixtec and Maya fashion, the birth-day and a beast-name: <i>Ah Siksu Sa'arḍē Sumōkku-Ṭūttu</i>, Lord Six Saturday Smoke-Tooth. A day-keeper adds <i>kaunṭavan</i>.</p>
 </section>
 </div>
 
@@ -2680,7 +2770,12 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="tbl"><table>
     <thead><tr><th>English</th><th>Hām</th><th>Carved</th><th>Origin</th></tr></thead>
     <tbody><tr><td>Korona</td><td class="h">Lo</td><td class="g" data-h="Lo"></td><td>the stressed syllable, the r made l: <i>Lo</i>, the whole land.</td></tr><tr><td>the Hum</td><td class="h">Hām</td><td class="g" data-h="Hām"></td><td><i>hum</i>: what any throat can do with it.</td></tr><tr><td>a tepui</td><td class="h">té</td><td class="g" data-h="té"></td><td><i>table</i>, as in table mountain: the mesas each people lives on.</td></tr><tr><td>a flytrap</td><td class="h">pāi-tá</td><td class="g" data-h="pāi-tá"></td><td><i>fly</i> + <i>trap</i>. <i>Pāi</i> is also fire, so the plants are fire-traps too, and the joke is old.</td></tr><tr><td>the giant</td><td class="h">sai</td><td class="g" data-h="sai"></td><td>the gas giant hanging over Korona.</td></tr><tr><td>huh?</td><td class="h">há</td><td class="g" data-h="há"></td><td>the question word.</td></tr></tbody>
-  </table></div>
+  </table>
+<section aria-labelledby="hum-cy-h">
+  <h2 id="hum-cy-h">The Coyote nations</h2>
+  <p>The Coyote Men speak Hām, and their names are its syllables: two of them, tone and all, and the nation, which ends in <i>-Hau</i>, the howl. <i>Tá-kō Tōng-Hau</i>, stag and coral, of the Tōng nation; <i>Hô-pái Lōk-Hau</i>, horse and spider, of the Lōk. The five nations are the <i>Lōk-Hau</i>, <i>Hām-Hau</i>, <i>Kām-Hau</i>, <i>Tōng-Hau</i> and <i>Sī-Hau</i>.</p>
+</section>
+</div>
 </section>
 </div>
 
@@ -2700,7 +2795,6 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <p>The <b>Tungangs</b> are the crews the Ancients bred to run their tunnels under the Outer Wall: the Rift line, its stations, its lifts. When the Ancients fell the crews stayed on the line, and they are still there, a thousand years on, in holds in the warm caverns. Their name is <i>the tunnel gangs</i>, worn down in their own mouths: <i>t'tunnel gangs</i> &gt; <i>tunnlgangs</i> &gt; <b>tungangs</b>.</p>
   <p>Their English was the English of the <b>north of England</b>: Yorkshire, Lancashire, the north-east's pit country. A thousand years in the dark wore it past following. The definite article fused onto its nouns, the <i>h</i> went, a <i>t</i> between vowels turned to <i>r</i>, and whole phrases ran together into single words. What held it in place was <b>the union</b>, or what was left of it: a thousand years in the dark, the bosses gone and their world destroyed, and the Tungangs still keep the union's <b>forms</b> (the lojes, the stewards, the President, the Book, the meeting, the strike) without clearly remembering what most of them meant. A Tungang steward and a Yorkshire miner would recognise each other's words for perhaps one sentence in five.</p>
   <p>The Tungangs' <b>Fellgang</b> kin left the tunnels for the fells, the rim's high moorland, centuries ago. Their <b>fell speech</b> has gone further still, and lost the union to gain the land.</p>
-  <p class="note">The names and every form on this page are proposals (the owner's brief, 2026-10-23: Northern English worn down to the point of unintelligibility, a unionised culture whose forms outlived their meanings, syndicalist communes that slide toward big-man rule, a name evolved out of <i>tunnel gangs</i>, underground and highland branches that may have diverged).</p>
 </header>
 
 <section aria-labelledby="tungang-snd-h">
@@ -2715,7 +2809,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td class="m">any other final t</td><td class="m">a catch, or nothing</td><td>out → <i>oo'</i>, light → <i>lee'</i>, street → <i>stree'</i></td></tr>
       <tr><td class="m">-ing</td><td class="m">-in</td><td>meeting → <i>meetin</i>, going → <i>gannin</i>, morning → <i>mornin</i></td></tr>
       <tr><td class="m">ow, ou (house, out, down)</td><td class="m">oo</td><td>house → <i>oos</i>, out → <i>oot</i>, down → <i>doon</i>, now → <i>noo</i></td></tr>
-      <tr><td class="m">i before -ght (night, light, right)</td><td class="m">ee</td><td>night → <i>neet</i>, light → <i>leet</i>, right → <i>reet</i></td></tr>
+      <tr><td class="m">i before -ght (night, light, right)</td><td class="m">ee, and the t a catch</td><td>night → <i>nee'</i>, light → <i>lee'</i>, right → <i>ree'</i>: the final t is the catch here too</td></tr>
       <tr><td class="m">i before r, and in -ine</td><td class="m">ah</td><td>fire → <i>fah</i>, line → <i>lahn</i>, mine → <i>mahn</i>, time → <i>tahm</i></td></tr>
       <tr><td class="m">long o (home, stone, coal)</td><td class="m">ua</td><td>stone → <i>stuan</i>, coal → <i>kual</i>, home → <i>uam</i>, road → <i>ruad</i></td></tr>
       <tr><td class="m">-old</td><td class="m">-owd</td><td>old → <i>owd</i>, cold → <i>kowd</i>, gold → <i>gowd</i></td></tr>
@@ -2872,6 +2966,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td>The fell folk are lapsed members.</td><td class="lo">Fellz iz lapst, nobbut skabz.</td><td class="fe">—</td></tr>
     </tbody>
   </table></div>
+  <h3>Kimr names among the raiders</h3>
+  <p>The raiding bands have lived beside the Kimr for centuries, and Wildcat is half Kimr by descent. A raider <i>taygs</i>, takes a beast's strength by a kill, and carries a <b>taken name</b> as the Kimr do; in fell mouths the mutation is only a form, kept as a byname and worn by fell speech: <i>Hemma</i> (Kimr <i>Hemr</i>, the berserk), <i>Duska</i> (<i>Dwsgr</i>), <i>Thair</i> (<i>Ddair</i>, the dd said th), <i>Fam</i> (<i>Famth</i>, its end fallen). A band's leader who has earned the aurochs-horn helm is <i>Awrog</i>, never by inheritance; a raider dead in the Deeds is <i>Irra</i> (Kimr <i>Hirw</i>, the h lost). Children of Kimr mothers often keep a Kimr small name: <i>Krag</i>, <i>Fern</i>, <i>Ros</i>.</p>
 </section>
 
 <section aria-labelledby="tungang-gz-h">
@@ -2916,7 +3012,6 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td>the monks</td><td>—</td><td class="m">bukmanāl (the book-men)</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Proposed (the owner, 2026-11-10: the Glaziers live in Opal Valley and their tongue is half Xanadui; every form here is a proposal).</p>
 </section>
 
 <section aria-labelledby="tungang-tc-h">
@@ -2938,7 +3033,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
     <div class="ex"><span class="s">Nim the Bal.</span><span class="gl">mind · the · Lab(ber)</span><span class="tr">Watch the Labber.</span></div>
     <div class="ex"><span class="s">Arram, nag wi uz ter Riaf.</span><span class="gl">friend · go · with · us · to · the Fair</span><span class="tr">Friend, come with us to the Fair.</span></div>
   </div>
-  <p class="note">The owner, 2026-11-11: the Travellers, with some cultural similarities to the Irish Travellers; their cant, agreed as written. The dark clan of the Travellers, who go down the shafts and into the unexplored caverns, are the <b>Kradz</b>, <i>dark</i> said backwards.</p>
+  <p class="note">The Travellers live much as the Irish Travellers do, on the road between the lojes, with their own cant. The dark clan of the Travellers, who go down the shafts and into the unexplored caverns, are the <b>Kradz</b>, <i>dark</i> said backwards.</p>
 </section>
 
 <section aria-labelledby="tungang-nm-h">
@@ -2998,7 +3093,6 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   </div>
   <p>The lowlanders call them <b>Yetis</b>: the cold-modified, thick-furred people of the Outer Wall above Farside, who breathe air no Eternian can live on and raid the lowlands when their pycrete walls can stand. They call themselves the <b>Khaayken</b>, “of the high”, and their kingdom <b>Khaay Qantïr</b>, the High Country. The lowlanders' word comes back to them through their own sounds as <b>Seti</b>, and they say it as a joke.</p>
   <p>Their speech is English, a thousand years on and gone in a <b>Siberian</b> direction: it sounds like Chukchi, Koryak, Nenets and Sakha. The <i>h</i> hardened to <i>kh</i>, every diphthong became a long vowel, a <i>k</i> before a back vowel moved back in the throat to <i>q</i>, and every word keeps one set of vowels, back or front, with its endings following them.</p>
-  <p class="note">Every form on this page is a proposal on the owner's settled points (2026-10-23): English evolved in a Siberian direction, the kingdom called the High Country, a High Chief chosen by a council of the clans, and an angular script derived from the Latin letters that looks a little like Inuit syllabics.</p>
 </header>
 
 <section aria-labelledby="khaay-snd-h">
@@ -3017,7 +3111,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td class="m">f</td><td class="m">p</td><td>Chukchi, Sakha</td><td>frozen → <i>pïroozïn</i>, fire → <i>paayar</i>, chief → <i>chiip</i></td></tr>
       <tr><td class="m">w</td><td class="m">b</td><td>Sakha</td><td>water → <i>baa'ar</i>, war → <i>boor</i>, where → <i>beer</i></td></tr>
       <tr><td class="m">th</td><td class="m">t</td><td>all four</td><td>three → <i>tiri</i>, thank → <i>taŋ</i>, thing → <i>tiŋ</i></td></tr>
-      <tr><td class="m">final -ng, -n</td><td class="m">ŋ</td><td>Chukchi, Nenets</td><td>ring → <i>riŋ</i>, clan → <i>kileŋ</i>, sun → <i>suŋ</i></td></tr>
+      <tr><td class="m">final -ng, -n</td><td class="m">ŋ after a short vowel; n after a long one</td><td>Chukchi, Nenets</td><td>ring → <i>riŋ</i>, clan → <i>kileŋ</i>, sun → <i>suŋ</i>; stone → <i>ïstoon</i>, moon → <i>muun</i></td></tr>
       <tr><td class="m">t between vowels</td><td class="m">a catch (')</td><td>Nenets</td><td>water → <i>baa'ar</i>, potato → <i>pa'a</i></td></tr>
     </tbody>
   </table></div>
@@ -3100,12 +3194,11 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <p>The <b>Talovolci</b>, the tall folk, are Krator's own giants: two-armed, a third to a half again as tall as anyone else, the people the lowlanders once called the Crag Men and travellers call <b>the Cloud Giants</b>. They farm and gather in small villages and hamlets on the southern highlands, revere the spiral, and remember Dalab's skinchangers, who stole their people for the genes that made Dalab's own Giants. They tend to have <b>black hair</b> and <b>bluish-white skin</b>.</p>
   <p>They were part of the <b>Empire of Iziz</b> in law, under a light hand: what the Empire wanted from them was <b>people</b>, and many of them went into the <b>Legion</b>. The legionaries came home with Izani words and Izani ways, and made their people more martial and more settled. Since the Empire fell they are independent in all but name, and the Empire leaves them alone, because a fair number still come down to join the Legion.</p>
   <p>Their English went the way of <b>Gaulish</b>. Nouns took endings (<i>-os</i> for one, <i>-oi</i> for many), the <i>f</i> softened to <i>v</i>, the old throaty <i>gh</i> of <i>high</i> and <i>night</i> came back as an <i>x</i>, and the <i>th</i> became the sound Gaulish wrote with its own letter, the <b>tau gallicum</b> (<i>đ</i>). They build words the way the Gauls did, in long compounds: <i>Ver-</i> “over, great”, <i>-rix</i> “king”, <i>-dunon</i> “fort”.</p>
-  <p class="note">Every form on this page is a proposal on the owner's brief (2026-10-23): Gaulish and ancient Celtic in tongue and civilization; the spiral revered; the name settled as <i>Talovolci</i>; black hair and bluish-white skin; part of the Empire, lightly held, with its legionaries' words.</p>
 </header>
 
 <section aria-labelledby="ged-name-h">
   <h2 id="ged-name-h">The name</h2>
-  <p><b>Talovolci</b>, the tall folk (the owner, 2026-10-23): <i>tall</i> &gt; <i>talos</i>, and <i>folk</i> &gt; <i>volcos</i> by the change of <i>f</i> to <i>v</i>; one of them is a <b>talovolcos</b>. The Volcae were a real Gaulish people, and the same word. The other names that were weighed, by the same changes: <i>Gedorix</i> (giant-kings), <i>Talorix</i> (tall kings), <i>Ixovolci</i> (high folk), <i>Clodovolci</i> (cloud folk).</p>
+  <p><b>Talovolci</b>, the tall folk: <i>tall</i> &gt; <i>talos</i>, and <i>folk</i> &gt; <i>volcos</i> by the change of <i>f</i> to <i>v</i>; one of them is a <b>talovolcos</b>. The Volcae were a real Gaulish people, and the same word. The other names that were weighed, by the same changes: <i>Gedorix</i> (giant-kings), <i>Talorix</i> (tall kings), <i>Ixovolci</i> (high folk), <i>Clodovolci</i> (cloud folk).</p>
 </section>
 
 <section aria-labelledby="ged-snd-h">
@@ -3183,6 +3276,21 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   </table></div>
   <p class="note" style="margin-top:10px">The full comparison is on the Overview tab.</p>
 </section>
+
+<section aria-labelledby="talovolci-tg-h">
+  <h2 id="talovolci-tg-h">Tiguantin, the Guari highlanders</h2>
+  <p>Above the Talovolci, the Guari highlanders speak <b>Tiguantin</b>, English worn into the shape of Quechua: three vowels, <i>a i u</i>; no voiced stops; no <i>h</i>; a cluster broken by <i>i</i>; and a final consonant that echoes the vowel before it.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Tiguantin</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">e, o; ee, ay; oo, oh</td><td class="m">i, u; i; u</td><td>Peter → <i>Pitir</i>, Polly → <i>Puli</i>, Kate → <i>Kiti</i></td></tr>
+      <tr><td class="m">b d g; f; v; h</td><td class="m">p t k; p; w; lost</td><td>gold → <i>kuliti</i>, fire → <i>payir</i>, Henry → <i>Inri</i></td></tr>
+      <tr><td class="m">a cluster</td><td class="m">broken by i</td><td>Clara → <i>Kilara</i>, Frank → <i>Pirank</i>, star → <i>sitar</i></td></tr>
+      <tr><td class="m">a final consonant (not n r s k y w)</td><td class="m">echoes the vowel</td><td>Kate → <i>Kiti</i>, Timothy → <i>Timati</i></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Names</b>: a given name and the home: <i>Timati of Chakipunku</i>, <i>Tiriwir of Qoripata</i>, <i>Pipi of Umapampa</i>.</p>
+</section>
 </div>
 </section>
 <section id="eternian" class="tongue" data-label="Eternian" hidden>
@@ -3198,9 +3306,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <div class="gl">TẼ-TÈ · eternal · state, written with the signs for “again” and “paper”: the Eternal State is, on paper, the endless paper</div>
     </div>
   </div>
-  <p>The Eternal State speaks three ways at once. The <b>True Heirs</b> speak English, the Ancients' own, hardly changed: they live for centuries, and a few remember the Cataclysm, so their speech has had no forty generations to wear it down. The people they rule have had them. Their English has been <b>worn to the bone</b>, as the spoken Chinese tongues wore down under one script: every word cut to a single syllable, so many of them sounding alike that they are said in pairs. Between the two stands the <b>Paper speech</b> of the State's examined officials, the dialects' grammar dressed in words borrowed back from the court, with levels for rank.</p>
+  <p>The Eternal State speaks three ways at once. The <b>True Heirs</b> speak English, the Ancients' own, hardly changed: they live for centuries, and a few remember the Cataclysm, so their speech has had no forty generations to wear it down. The people they rule have had them. Their English has worn down <b>as Latin wore to French</b>, under one script that kept the meaning while the sound went: every word cut to one or two syllables, and in quick speech to one, so that many sound alike and are said in pairs. Between the two stands the <b>Paper speech</b> of the State's examined officials, the dialects' grammar dressed in words borrowed back from the court, with levels for rank.</p>
   <p>There are <b>five main dialects</b>, and they have drifted far enough apart that a Farport docker and a capital clerk do not follow each other's speech. What holds the State together is that they <b>write the same signs</b>, which carry meaning, not sound, and are read in every dialect. Two went their own way: the <b>Outer Wall</b>, whose speech has come to sound like Ainu, and <b>Farside</b>, on the ocean shore, which took clicks and other strange sounds. And one hides: the <b>cybernetics tribe</b>, whose everyday speech is bent, word by word, so that the Ancient machines that still listen for English cannot follow it.</p>
-  <p class="note">Every form on this page is a proposal on the owner's brief (2026-10-23): the Heirs speak English; the lowland dialects worn to single syllables without tones, as Chinese went; levels for rank in the Paper speech, as Korean and Japanese have them; more than one script, as Japanese has; the highlands like Ainu; clicks on Farside; the cybernetics tribe's avoidance speech.</p>
 </header>
 
 <section aria-labelledby="et-three-h">
@@ -3208,7 +3315,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
   <div class="tbl"><table>
     <thead><tr><th>Speech</th><th>Signs</th><th>Its name</th><th>Who</th></tr></thead>
     <tbody>
-      <tr><td>The Heirs' English</td><td class="sg" data-sign="power word"></td><td class="lo">Po-wè</td><td>“power-speech”: the True Heirs, about 1,500 of them, among themselves and to their machines. It keeps the Ancients' technical words, and the Call is spoken in it. They write it in the Latin letters, which no subject is taught: the <b>forbidden letters</b> [the owner, 2026-10-23].</td></tr>
+      <tr><td>The Heirs' English</td><td class="sg" data-sign="power word"></td><td class="lo">Po-wè</td><td>“power-speech”: the True Heirs, about 1,500 of them, among themselves and to their machines. It keeps the Ancients' technical words, and the Call is spoken in it. They write it in the Latin letters, which no subject is taught: the <b>forbidden letters</b>.</td></tr>
       <tr><td>Paper speech</td><td class="sg" data-sign="paper word"></td><td class="lo">Pè-wè</td><td>the examined officials, the courts and the ministries; any subject who addresses an office. The dialects' grammar with the court's words, and levels for rank. Learned for the examinations, as Mandarin was.</td></tr>
       <tr><td>The dialects</td><td class="sg" data-sign="man word"></td><td class="lo">Mã-wè</td><td>“people-speech”: everyone else, at home and in the market. Five main dialects, below.</td></tr>
     </tbody>
@@ -3227,30 +3334,33 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td class="lo">Yusar</td><td>the cybernetics tribe: its core in the ruin of Carcosa (px 123,482), a large segment at Henge (px 185,405)</td><td>an <b>avoidance speech</b>: compounds with their halves swapped, command words breathed (at Henge, said through the nose), old words replaced by new compounds, so that the Ancient systems that still listen for English cannot follow it. Below.</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The dam basins speak no dialect of their own but mostly the <b>northern traders' argot</b>, <i>Matok</i> [the owner, 2026-10-23], a mix of capital speech, Jimjam's Jamṭōkku and Izani: <button type="button" class="lnk" data-go="argot">its own tab</button>. Paper speech is not a dialect but a register over all five.</p>
+  <p class="note">The dam basins speak no dialect of their own but mostly the <b>northern traders' argot</b>, <i>Matok</i>, a mix of capital speech, Jimjam's Jamṭōkku and Izani: <button type="button" class="lnk" data-go="argot">its own tab</button>. Paper speech is not a dialect but a register over all five.</p>
 </section>
 
 <section aria-labelledby="et-snd-h">
-  <h2 id="et-snd-h">Worn to the bone</h2>
-  <p>The changes that made the lowland dialects. They are the changes that made French from Latin, run further: the sound wore away because the signs kept the meaning, and nobody had to spell.</p>
+  <h2 id="et-snd-h">Worn as Latin wore to French</h2>
+  <p>The changes that made the lowland dialects. They wore English down as Latin wore down to French: the sound wore away because the signs kept the meaning, and nobody had to spell. A word keeps <b>one or two syllables</b>.</p>
   <div class="tbl"><table>
     <thead><tr><th>English</th><th>Mã-wè</th><th>Examples</th></tr></thead>
     <tbody>
-      <tr><td class="m">unstressed syllables</td><td class="m">gone</td><td>market → <i>ma</i>, water → <i>wò</i>, paper → <i>pè</i>, elder → <i>èu</i>, welcome → <i>wèu-kõ</i></td></tr>
-      <tr><td class="m">final consonants</td><td class="m">gone; n, m, ng leave a nasal vowel</td><td>man → <i>mã</i>, sun → <i>sõ</i>, sing → <i>sĩ</i>, ten → <i>tẽ</i>, ship → <i>si</i>, good → <i>gu</i></td></tr>
-      <tr><td class="m">final l</td><td class="m">u</td><td>gold → <i>gou</i>, well → <i>wèu</i>, sail → <i>sèu</i>, elder → <i>èu</i></td></tr>
-      <tr><td class="m">r after a vowel</td><td class="m">gone</td><td>star → <i>ta</i>, war → <i>wò</i>, door → <i>dò</i></td></tr>
-      <tr><td class="m">clusters</td><td class="m">one consonant</td><td>s before a stop goes: star → <i>ta</i>, stone → <i>tõ</i>, State → <i>tè</i>, sky → <i>ka</i>; l and r after one go: place → <i>pè</i>, free → <i>fi</i>, true → <i>tu</i>, bread → <i>bè</i></td></tr>
-      <tr><td class="m">th; sh, ch; j</td><td class="m">t, d; s; z</td><td>thing → <i>tĩ</i>, the → <i>da</i>, ship → <i>si</i>, chief → <i>si</i>, giant → <i>za</i></td></tr>
+      <tr><td class="m">the stressed syllable</td><td class="m">stays; a syllable before it is lost</td><td>Elizabeth → <i>Lize</i>, eleven → <i>lève</i></td></tr>
+      <tr><td class="m">one syllable after the stress</td><td class="m">stays, as a quiet <i>-e</i></td><td>Margaret → <i>Magre</i>, water → <i>wòte</i>, paper → <i>pèpe</i>, Thomas → <i>Tòme</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">gone, but one before the quiet <i>-e</i> stays</td><td>market → <i>make</i>, Parker → <i>Pake</i>, Carter → <i>Kate</i></td></tr>
+      <tr><td class="m">s + consonant at the start</td><td class="m">è-, as Latin <i>status</i> became <i>état</i></td><td>State → <i>ètè</i>, star → <i>èta</i>, Smith → <i>Èmi</i></td></tr>
+      <tr><td class="m">final l</td><td class="m">u</td><td>gold → <i>gou</i>, Hall → <i>Hòu</i>, well → <i>wèu</i></td></tr>
+      <tr><td class="m">final n, m, ng</td><td class="m">a nasal vowel</td><td>sun → <i>sõ</i>, man → <i>mã</i>, sing → <i>sĩ</i></td></tr>
+      <tr><td class="m">clusters with l or r</td><td class="m">kept</td><td>Brown → <i>Brã</i>, Green → <i>Grĩ</i>, free → <i>fri</i></td></tr>
+      <tr><td class="m">th; sh, ch; j</td><td class="m">t, d; s; z</td><td>thing → <i>tĩ</i>, the → <i>da</i>, ship → <i>si</i>, Joseph → <i>Zòze</i></td></tr>
       <tr><td class="m">the vowels</td><td class="m">six, and five nasal</td><td>day, bed, word, where → <i>è</i>; sky, high, eye, I → <i>a</i>; sun, son, some → <i>o</i>; go, home, all, war → <i>ò</i>; see, sit → <i>i</i>; you, good → <i>u</i></td></tr>
       <tr><td class="m">tones</td><td class="m">none</td><td>where Chinese made tones of its lost endings, the Eternians let the words fall together and pair them up (the Hum has the crater's tones)</td></tr>
     </tbody>
   </table></div>
+  <p><b>Names</b> follow the same wear: the family name first, an Ancient surname (<i>Wu</i> Wood, <i>Èmi</i> Smith, <i>Pake</i> Parker), then the given name (<i>Magre</i>, <i>Lize</i>, <i>Tòme</i>): <i>Wòke Lize</i>.</p>
 </section>
 
 <section aria-labelledby="et-hom-h">
   <h2 id="et-hom-h">Too many sõ</h2>
-  <p>So many words fell together that a lone syllable says little. Speech pairs them, a word with a word that shares its meaning and not its sound, as Chinese did; the signs keep them apart on paper.</p>
+  <p>Quick speech clips a word to its first syllable (<i>wòte</i>, water, is <i>wò</i>; <i>pèpe</i>, paper, is <i>pè</i>), and so many words fall together that a lone syllable says little. Speech pairs them, a word with a word that shares its meaning and not its sound, as Chinese did; the signs keep them apart on paper.</p>
   <div class="tbl"><table>
     <thead><tr><th>Sound</th><th>Could be</th><th>Said in pairs</th></tr></thead>
     <tbody>
@@ -3266,9 +3376,35 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="et-sg-h">
   <h2 id="et-sg-h">The signs</h2>
-  <p>The State's script is the only one on Krator that writes <b>meaning</b>, not sound. It grew from the Ancients' own <b>icons</b> (<i>proposed</i>): the figures on doors, the drop on a water point, the flame and the triangle on hazard labels, the switch, the arrow, the document, read off the ruins as words and drawn with a brush until they became signs. A thousand years of brushing carried them far from the icons (<i>proposed</i>): circles became boxes, curves single strokes, a figure's head a dot, and every stroke took the brush's shape, pressed at its ends, tapering where it sweeps. The early cut forms survive on old stones and in the Valley's licences; a clerk reads them as a scholar reads seal script. Here and there the brush arrived where China's did: the fire sign looks very like 火. Every sign has two readings: the dialect's worn word (blue), and the <b>court reading</b> (gold), the word as the Heirs say it, fitted to Eternian mouths, which the Paper speech uses, as Japanese reads its characters both ways. A few compounds are read by custom, not by their signs.</p>
-  <p class="note">Each sign: the Ancients' icon → the early cut form → the brush form in use today.</p>
-  <div class="signs" id="et-signs"></div>
+  <p>The State's script is the only one on Krator that writes <b>meaning</b>, not sound. It grew from the Ancients' own <b>icons</b>: the figures on doors, the drop on a water point, the flame and the triangle on hazard labels, the switch, the arrow, the document, read off the ruins as words and drawn with a brush until they became signs. A thousand years of brushing carried them far from the icons: circles became boxes, curves single strokes, a figure's head a dot, and every stroke took the brush's shape, pressed at its ends, tapering where it sweeps. The early cut forms survive on old stones and in the Valley's licences; a clerk reads them as a scholar reads seal script. Here and there the brush arrived where China's did: the fire sign looks very like 火. Every sign has two readings: the dialect's worn word (blue), and the <b>court reading</b> (gold), the word as the Heirs say it, fitted to Eternian mouths, which the Paper speech uses, as Japanese reads its characters both ways. A few compounds are read by custom, not by their signs.</p>
+  <p class="note">Each sign: the Ancients' icon → the early cut form → the brush form in use today. Blue is the dialect reading, gold the court reading.</p>
+  <div id="et-signs"></div>
+</section>
+
+<section aria-labelledby="et-num-h">
+  <h2 id="et-num-h">The numerals</h2>
+  <p>The numerals come from the seven bars of the Ancients' clocks and meters, which the State's first clerks read off the ruins along with their meanings. Each bar is one stroke of the brush. They are written in place, as the Ancients wrote them: the last figure counts ones, the one before it tens, so <i>12</i> is a one and a two, read <i>wõ tu</i> in the market and <i>wane tu</i> at court. A count of things puts its measure word after the number, in sound-marks: <i>12 mau</i>, twelve miles; <i>3 pi</i>, three pieces.</p>
+  <div class="signs" id="et-nums"></div>
+</section>
+
+<section aria-labelledby="et-fr-h">
+  <h2 id="et-fr-h">Frames</h2>
+  <p>Most signs on a street are a sign drawn small inside another. Four frames do almost all the work, so a new trade or office needs no new sign: the frame says what kind of place or rule it is, the sign inside says what for. In speech the frame's word joins the sign's as a pair.</p>
+  <div class="frames" id="et-frames"></div>
+</section>
+
+<section aria-labelledby="et-st-h">
+  <h2 id="et-st-h">Signs on the street</h2>
+  <p>Who put a sign up shows in what it is made of and what colours it carries, before anyone reads it.</p>
+  <ul class="rules">
+    <li><b>Shops and workshops</b> hang a <b>banner of cobalt cloth</b> from a bracket, the house-framed sign of the trade resist-dyed in white and read top to bottom, the family's name in sound-marks beneath it. Over the door, a whitewashed lintel board repeats the sign in black.</li>
+    <li><b>The State's offices</b> fix <b>porcelain plaques</b> beside the door: white glaze, the sign in cobalt, the office frame in the vermilion of a ministry seal. Nothing else may be vermilion and white together.</li>
+    <li><b>What belongs to an Heir</b> carries <b>gold on black lacquer</b>, and the power sign stands first. Gold signs anywhere else are a crime.</li>
+    <li><b>Warnings and rules</b> are the State's too: the ring or the triangle in vermilion on white, painted on walls, posts and hulls.</li>
+    <li><b>Way stones</b> and boundary stones are <b>carved</b>, so they keep the old cut forms: an arrow, the place, the distance and its measure word. A ward's number is cut on its gate posts.</li>
+    <li>A board reads <b>left to right</b>, as the Ancients' labels did; a banner reads <b>top to bottom</b>. Names of people and of places beyond the State go in sound-marks, small, after the signs.</li>
+  </ul>
+  <div class="boards" id="et-boards"></div>
 </section>
 
 <section aria-labelledby="et-mk-h">
@@ -3295,7 +3431,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="et-hl-h">
   <h2 id="et-hl-h">The Outer Wall &amp; the Utari-Kuran chain</h2>
-  <p>On the State's march of the <b>Outer Wall</b> [the owner, 2026-10-23; expanded 2026-11-27], the words were never worn down to one syllable. They lost their voiced stops and their <i>l</i>, broke their clusters with a vowel, put the verb last with the person fastened to it, and came out sounding like <b>Ainu</b>. The Eternal State's conquered highlanders call their speech <b>Hayrant</b> (from <i>highland</i>: the same word as the Republic's <i>Hajlandsk</i>, by another road) — yet Hayrant is only the eastern third of a single <b>mutually intelligible dialect chain</b>, <b>Utari-Tuka</b> (“Kin-Speech”), shared by all three peoples descended from the destroyed arcology of <b>Kanopi</b> (<i>Canopy</i>) in the <b>Veiled Mountains</b>:</p>
+  <p>On the State's march of the <b>Outer Wall</b>, the words were never worn down to one syllable. They lost their voiced stops and their <i>l</i>, broke their clusters with a vowel, put the verb last with the person fastened to it, and came out sounding like <b>Ainu</b>. The Eternal State's conquered highlanders call their speech <b>Hayrant</b> (from <i>highland</i>: the same word as the Republic's <i>Hajlandsk</i>, by another road) — yet Hayrant is only the eastern third of a single <b>mutually intelligible dialect chain</b>, <b>Utari-Tuka</b> (“Kin-Speech”), shared by all three peoples descended from the destroyed arcology of <b>Kanopi</b> (<i>Canopy</i>) in the <b>Veiled Mountains</b>:</p>
   <div class="tbl"><table>
     <thead><tr><th>Branch</th><th>Where &amp; polity</th><th>Dialect habit &amp; how it is marked</th><th>“Clan timber-house”</th></tr></thead>
     <tbody>
@@ -3317,7 +3453,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
     </tbody>
   </table></div>
   <h3>Small marks for the closing consonants (Hayrant)</h3>
-  <p>The sound-marks write a syllable at a time, and Hayrant ends many syllables on a consonant. The conquered eastern benches write that consonant as a <b>small mark</b> after the syllable, as Ainu is written in Japanese katakana with small kana for its closing consonants (<i>proposed</i>: the capital's clerks find it rustic and cannot read it aloud).</p>
+  <p>The sound-marks write a syllable at a time, and Hayrant ends many syllables on a consonant. The conquered eastern benches write that consonant as a <b>small mark</b> after the syllable, as Ainu is written in Japanese katakana with small kana for its closing consonants (the capital's clerks find it rustic and cannot read it aloud).</p>
   <div class="tbl"><table>
     <thead><tr><th>Hayrant</th><th>Sound-marks</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -3330,7 +3466,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 <section aria-labelledby="et-fs-h">
   <h2 id="et-fs-h">Farside</h2>
   <p>The dialects of Farside, the one true ocean shore of the crater, are lowland speech with sounds no other tongue on Krator has. Where a word began with <i>t</i> or <i>th</i>, Farside clicks the tongue off the teeth (ǀ, written <i>c</i>); with <i>k</i>, it pops the tongue off the palate (ǃ, written <i>q</i>); with the old <i>cl</i> or <i>tl</i>, it clicks at the side of the mouth (ǁ, written <i>x</i>). Its <i>b</i> and <i>d</i> are drawn inward, not pushed out (<i>ɓ</i>, <i>ɗ</i>), and <i>yes</i> is said on an indrawn breath. The sound-marks took three new marks for the clicks; the inward <i>b</i> and <i>d</i> are written as the plain ones.</p>
-  <p>The sounds came <b>over the sea</b> [the owner, 2026-10-23]. The mysterious traders who put in at Farport have been heard for centuries on its docks, and the clicks in their speech went into Farside's the way the Khoisan clicks went into Zulu and Xhosa.</p>
+  <p>The sounds came <b>over the sea</b>. The mysterious traders who put in at Farport have been heard for centuries on its docks, and the clicks in their speech went into Farside's the way the Khoisan clicks went into Zulu and Xhosa.</p>
   <div class="tbl"><table>
     <thead><tr><th>English</th><th>Lowland</th><th>Farside</th><th>Sound-marks</th></tr></thead>
     <tbody>
@@ -3346,7 +3482,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="et-yu-h">
   <h2 id="et-yu-h">The Yusar's speech</h2>
-  <p>The cybernetics tribe call themselves the <b>Yusar</b>, the users. Their core lives in the ruin of <b>Carcosa</b>, and a large segment at <b>Henge</b> [the owner, 2026-10-23]. They live among Ancient systems that still <b>listen</b> for English and act on what they hear: a word said whole near one of them can open a door, stop a lift or wake a warden. So they learned to talk past them, in an <b>avoidance speech</b> [the owner, 2026-10-23]. A great many ways were tried over the centuries; the easy ones stuck, and the rest left a few fossils.</p>
+  <p>The cybernetics tribe call themselves the <b>Yusar</b>, the users. Their core lives in the ruin of <b>Carcosa</b>, and a large segment at <b>Henge</b>. They live among Ancient systems that still <b>listen</b> for English and act on what they hear: a word said whole near one of them can open a door, stop a lift or wake a warden. So they learned to talk past them, in an <b>avoidance speech</b>. A great many ways were tried over the centuries; the easy ones stuck, and the rest left a few fossils.</p>
   <h3>What was tried</h3>
   <div class="tbl"><table>
     <thead><tr><th>Way</th><th>What became of it</th><th>Examples</th></tr></thead>
@@ -3374,6 +3510,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
     </tbody>
   </table></div>
   <p class="note">ʰ marks a word said on a breath (Carcosa), ⁿ one said through the nose (Henge).</p>
+  <h3>Names: worn down, and handles</h3>
+  <p>A swapped compound wears like any word, its second half cut short: Elizabeth → <i>Bethliza</i> → <i>Betliz</i>, Blacksmith → <i>Smithblack</i> → <i>Smitblak</i>. Most Yusar go by a <b>handle</b>: an Ancient system word or a nickname, swapped where it has two halves and worn the same way (<i>Yusup</i>, superuser, the users' word for one of their own; <i>Walfa</i>, firewall; <i>Dorbak</i>, backdoor; <i>Fremen</i>, mainframe; and plain <i>Glich</i>, <i>Spak</i>, <i>Ziro</i>). Behind the handle sits a swapped family name, and at home a swapped kin name: <i>Kihot (Betliz Wudhol)</i>. No name holds a command word whole (<i>go, stop, open, on, off, yes, no</i>), for a Listener might act on it.</p>
 </section>
 
 <section aria-labelledby="et-nm-h">
@@ -3418,9 +3556,8 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
     <div class="mtk big" data-mtk="Pepa no lai, man lai"></div>
     <div class="gl">PEPA NO LAI, MAN LAI · paper · not · lie · person · lie · “Paper does not lie; people lie”: <i>paper</i>, <i>not</i> and <i>person</i> written with the State's signs, the rest in Izani letters</div>
   </div>
-  <p>The north's traders talk to each other in an argot of their own, <b>Matok</b>, “market-talk”, and in the dry dam basins it is most people's everyday speech [the owner, 2026-10-23]. It is made of three tongues: the State's <b>capital speech</b>, Jimjam's <b>Jamṭōkku</b> and the Empire's <b>Izani</b>. It is a trade tongue, as the Mediterranean's Lingua Franca and the Pacific's Tok Pisin were: a vocabulary taken where it was handiest, sounds every mouth on the road can say, and almost no grammar to learn.</p>
-  <p>It is written in the <b>Izani letters</b>, which the caravans took from the Empire's roads, with some <b>Eternian signs</b> mixed in where every trader knows the sign on sight: market, paper, water, danger, gate, person, no, and the power sign for an Heir [the owner, 2026-10-23].</p>
-  <p class="note">The mix of tongues, the Izani letters and the Eternian signs are the owner's (2026-10-23); the words and rules below are proposals.</p>
+  <p>The north's traders talk to each other in an argot of their own, <b>Matok</b>, “market-talk”, and in the dry dam basins it is most people's everyday speech. It is made of three tongues: the State's <b>capital speech</b>, Jimjam's <b>Jamṭōkku</b> and the Empire's <b>Izani</b>. It is a trade tongue, as the Mediterranean's Lingua Franca and the Pacific's Tok Pisin were: a vocabulary taken where it was handiest, sounds every mouth on the road can say, and almost no grammar to learn.</p>
+  <p>It is written in the <b>Izani letters</b>, which the caravans took from the Empire's roads, with some <b>Eternian signs</b> mixed in where every trader knows the sign on sight: market, paper, water, danger, gate, person, no, and the power sign for an Heir.</p>
 </header>
 
 <section aria-labelledby="mt-src-h">
@@ -3438,7 +3575,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 
 <section aria-labelledby="mt-snd-h">
   <h2 id="mt-snd-h">What two tongues share</h2>
-  <p>A sound that at least two of the three tongues have survives in Matok; a sound only one of them has is worn away, because two of every three mouths on the road could not say it [the owner, 2026-10-23].</p>
+  <p>A sound that at least two of the three tongues have survives in Matok; a sound only one of them has is worn away, because two of every three mouths on the road could not say it.</p>
   <div class="tbl"><table>
     <thead><tr><th>Sound</th><th>Capital</th><th>Jamṭōkku</th><th>Izani</th><th>In Matok</th></tr></thead>
     <tbody>
@@ -3454,7 +3591,7 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
       <tr><td class="m">a word ending on n, r, l</td><td class="m">no</td><td class="m">yes</td><td class="m">yes</td><td><b>kept</b>: <i>man</i>, <i>kamandar</i>, <i>wan</i></td></tr>
       <tr><td class="m">sh, ch</td><td class="m">no (s)</td><td class="m">yes</td><td class="m">yes (x, ch)</td><td><b>kept</b>: <i>xipa</i>, ship; <i>machu</i></td></tr>
       <tr><td class="m">h</td><td class="m">yes</td><td class="m">yes</td><td class="m">silent</td><td><b>kept</b>: <i>hau</i>, how; <i>hedu</i>, head</td></tr>
-      <tr><td class="m">five vowels</td><td class="m">six and five nasal</td><td class="m">five, long and short</td><td class="m">five</td><td><b>a e i o u</b>, plain</td></tr>
+      <tr><td class="m">five vowels</td><td class="m">six and five nasal</td><td class="m">five, long and short</td><td class="m">five</td><td><b>a e i o u</b>, plain; the vowel of <i>sun</i> is <i>a</i>: <i>wan</i>, <i>barada</i>, <i>san</i></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -3726,6 +3863,76 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 </div>
 </section>
 
+<section id="ria" class="tongue" data-label="Ria" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Rian dynasties · the Western and Eastern Dynasties · the north-east river</div>
+  <h1>Rīwa-Tōka &amp; Līwa-Tōga</h1>
+  <p>One river English, two dynastic tongues, as close as <b>Castilian and Catalan</b>. <b>Low-Ria</b> (<i>Rīwa-Tōka</i>, River-Talk, the Western Dynasty) is the conservative one. <b>High-Ria</b> (<i>Līwa-Tōga</i>, the Eastern Dynasty) is the same words with regular differences (<i>Rīwa / Līwa</i>, <i>Wāta / Wāda</i>, <i>āmpala / ākwala</i>, <i>malewa / walewa</i>). A Low-Rian hears High-Rian as a lisping cousin with no lips, and understands it at once.</p>
+  <p>Both write the <b>Amber-Seal syllabary</b>, sixty-four signs pressed into amber seals and clay. It writes the syllable, not its sound, so a seal reads the same up and down the river.</p>
+</header>
+
+<section aria-labelledby="ria-snd-h">
+  <h2 id="ria-snd-h">From English: the shared road</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Both tongues</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">r after a vowel, before a consonant</td><td class="m">lost</td><td>Martha → <i>Māła</i>, bird → <i>bāda</i></td></tr>
+      <tr><td class="m">a cluster inside a syllable</td><td class="m">broken by an echo vowel (<i>u</i>; <i>i</i> after s)</td><td>Flora → <i>Fulōra</i>, clan → <i>kulāną</i>, snake → <i>sinēka</i></td></tr>
+      <tr><td class="m">stressed vowels</td><td class="m">long: ā ē ī ō ū</td><td>Peter → <i>Pīta</i>, crown → <i>kurūną</i>, Noah → <i>Nōwa</i></td></tr>
+      <tr><td class="m">unstressed vowels, -er</td><td class="m">short; the schwa and -er are <i>a</i></td><td>Peter → <i>Pīta</i>, water → <i>wōta</i>, river → <i>riwa</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">takes <i>-a</i></td><td>Robert → <i>Rōbata</i>, gold → <i>gōluda</i>, war → <i>wōra</i></td></tr>
+      <tr><td class="m">a final n</td><td class="m">a nasal vowel</td><td>clan → <i>kulāną</i>, Simon → <i>Simą</i>, sun → <i>sāną</i></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="ria-pair-h">
+  <h2 id="ria-pair-h">Low and High: the regular differences</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Low-Ria</th><th>High-Ria</th><th>Canon pair</th><th>A name, a word</th></tr></thead>
+    <tbody>
+      <tr><td class="m">p, b; mp</td><td class="m">kw, gw; kw</td><td><i>āmpala / ākwala</i> (amber)</td><td><i>Pīta / Kwīda</i> (Peter)</td></tr>
+      <tr><td class="m">m</td><td class="m">w</td><td><i>malewa / walewa</i>; <i>Mīko / Wīko</i> (the high-king)</td><td><i>Māri / Wāli</i> (Mary)</td></tr>
+      <tr><td class="m">f, v</td><td class="m">hw, w</td><td><i>Fulōtį / Hwalōdi</i></td><td><i>Fulōra / Hwalōla</i>; fire → <i>fiya / hwiya</i></td></tr>
+      <tr><td class="m">r</td><td class="m">l</td><td><i>Rīwa / Līwa</i> (river)</td><td><i>Rōbata / Lōgwada</i> (Robert)</td></tr>
+      <tr><td class="m">t, k between vowels</td><td class="m">d, g</td><td><i>Wāta / Wāda</i>, <i>Tōka / Tōga</i> (talk)</td><td>water → <i>wōta / wōda</i></td></tr>
+      <tr><td class="m">th → ł</td><td class="m">th → hl</td><td></td><td><i>Māła / Wāhla</i> (Martha); thing → <i>łīną / hlīna</i></td></tr>
+      <tr><td class="m">ch, j → č</td><td class="m">ts</td><td><i>bāča / gwātsa</i>, <i>loca / lotsa</i></td><td></td></tr>
+      <tr><td class="m">h</td><td class="m">kh</td><td><i>Hāna / Khāna</i></td><td><i>Hyū / Khyū</i> (Hugh)</td></tr>
+      <tr><td class="m">a final nasal <i>-ą</i></td><td class="m"><i>-na</i></td><td><i>kulūną / kwalūna</i> (crown)</td><td><i>Simą / Siwana</i> (Simon); sun → <i>sāną / sāna</i></td></tr>
+      <tr><td class="m">(none)</td><td class="m"><i>-yi</i>, the place of</td><td><i>Wipi-wali / Wikwi-waliyi</i></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The echo vowel after a labial is <i>a</i> in High-Ria, and after k or g it is <i>wa</i>: ship → <i>sīpa / sīkwa</i>, star → <i>sitāra / sidāla</i>, the lab → <i>lāba / lāgwa</i>.</p>
+</section>
+
+<section aria-labelledby="ria-nm-h">
+  <h2 id="ria-nm-h">Names</h2>
+  <p>An Ancient given name in each tongue's form, so the same person is <i>Pīta</i> downriver and <i>Kwīda</i> upriver. Then comes the <b>mother's clan</b>: one set of clans, named in both tongues, passed through the mother as the Muskogean and Cherokee clans are. Low-Ria says <i>Kulāną Wīną</i> (clan of the Wind) and High-Ria <i>Ani-Wīna</i> (the Wind people); the other clans are the Bear, Deer, Bird, Serpent, Amber and Swan. The high-king is <i>Mīko</i> downriver and <i>Wīko</i> upriver, and the title goes before the name.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Built from</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><i>Turēsi Kulāną Wīną</i></td><td>Tracy + clan + Wind</td><td>Low-Ria, woman</td></tr>
+      <tr><td><i>Čēłro Kulāną Wīną</i></td><td>Jethro + clan + Wind</td><td>Low-Ria, man</td></tr>
+      <tr><td><i>Sasīliya Kulāną Sinēka</i></td><td>Cecilia + clan + Serpent</td><td>Low-Ria, woman</td></tr>
+      <tr><td><i>Mīko Ēłala Kulāną Wīną</i></td><td>high-king + Ethel + clan + Wind</td><td>Low-Ria, queen</td></tr>
+      <tr><td><i>Kōlina Ani-Gwēla</i></td><td>Colin + the Bear people (Low <i>Bēra</i>)</td><td>High-Ria, man</td></tr>
+      <tr><td><i>Hwilikwa Ani-Gwēla</i></td><td>Philip + the Bear people</td><td>High-Ria, man</td></tr>
+      <tr><td><i>Sūsana Ani-Dīla</i></td><td>Susan + the Deer people (Low <i>Dīra</i>)</td><td>High-Ria, woman</td></tr>
+      <tr><td><i>Wīko Khyū Ani-Gwāda</i></td><td>high-king + Hugh + the Bird people (Low <i>Bāda</i>)</td><td>High-Ria, king</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Typed with a digraph: <i>ł</i> as <i>lh</i>; the marks (<i>č</i>, the long vowels, the nasal hook) are ignored in search (<i>Čēłro</i> is found as <i>celhro</i>).</p>
+</section>
+
+<section aria-labelledby="ria-fam-h">
+  <h2 id="ria-fam-h">Their mark on the neighbours</h2>
+  <p>Both dynasties have marked the coast. The Shore-kin build their names on Low-Ria stems. Külaneva took <i>kuluuna</i> (crown), <i>sitoona</i> and <i>ampala-kiri</i> from Ria, and gave back <i>laha</i> (money) and <i>walaga-wasa</i> (white brass). Mo-Veche speaks a mixed Low-Ria tongue, Sumi-Tōka. The bond-vault keepers of the Mōlü-che and the trade towns of Yonni take Rian given names (<i>Pīta Ōrü</i>, <i>Khāna of the Sfīra-Tāmga</i>). The Hill People and the Arch Tribes do not.</p>
+</section>
+</div>
+</section>
+
 <section id="talei" class="tongue" data-label="Hill Talei" hidden>
 <div class="wrap">
 <header>
@@ -3767,57 +3974,383 @@ section.tongue .wrap{grid-template-columns:minmax(0,1fr)}
 </div>
 </section>
 
+<section id="kulaneva" class="tongue" data-label="Külaneva" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Külaneva · the merchant republic of Arc Head, the zealous Ikki, Mo-Veche and the Skeleton Ikki</div>
+  <h1>Külaneva-Tooki</h1>
+  <p>English worn <b>the way Finnish takes in loans</b>: a cluster at the start is cut down to its last consonant, every word ends in a vowel, and long vowels and doubled consonants carry the rhythm. Several names come out as real Finnish or Estonian ones (<i>Viljami</i>, <i>Markku</i>, <i>Roopertti</i>), which is the point: the two tongues took the same road. It is still strong among the zealous Ikki and in Arc Head. In the Mo-Veche Republic and the Skeleton Ikki it has faded into a Low-Ria mixed tongue, <b>Sumi-Tōka</b> (below). The tongue's own name is <i>Külaneva-Tooki</i>: talk, its long vowel doubled and the k doubled before the <i>-i</i>, as Rian says <i>tōka</i>.</p>
+</header>
+
+<section aria-labelledby="kulaneva-snd-h">
+  <h2 id="kulaneva-snd-h">From English</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Külaneva-Tooki</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">a cluster at the start</td><td class="m">keeps its last consonant</td><td>Grace → <i>Reesi</i>, Frank → <i>Ranki</i>, Clara → <i>Laara</i>, star → <i>taari</i></td></tr>
+      <tr><td class="m">b d g</td><td class="m">p t k</td><td>gold → <i>koolti</i>, the lab → <i>lapi</i>, David → <i>Teeviti</i></td></tr>
+      <tr><td class="m">f, w; th</td><td class="m">v; t</td><td>war → <i>voori</i>, Faith → <i>Veeti</i>, thing → <i>tinki</i></td></tr>
+      <tr><td class="m">sh, ch, z; j inside a word; y</td><td class="m">s; s; j</td><td>ship → <i>sippi</i>, bridge → <i>Rissi</i>; John → <i>Jonni</i></td></tr>
+      <tr><td class="m">a stressed vowel</td><td class="m">long in an open syllable, doubled</td><td>Peter → <i>Peeteri</i>, Kate → <i>Keetti</i>, Rose → <i>Roosi</i>, Thomas → <i>Toomas</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">takes <i>-i</i>; a stop doubles before it</td><td>Robert → <i>Roopertti</i>, Hope → <i>Hooppi</i>, bell → <i>Pelli</i>, sun → <i>sanni</i></td></tr>
+      <tr><td class="m">a doubled kk</td><td class="m">takes <i>-u</i> in a back-vowel word</td><td>Mark → <i>Markku</i></td></tr>
+      <tr><td class="m">suffixes</td><td class="m">vowel harmony: a o u back, ä ö y front, i e neutral</td><td><i>Toonila</i> but <i>Hillilä</i></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="kulaneva-nm-h">
+  <h2 id="kulaneva-nm-h">Names</h2>
+  <p>A given name and a <b>farmstead house</b> in <i>-la / -lä</i>, from English <i>land</i>, as Finnish farm surnames are: <i>Toonila</i> (stone-land), <i>Millilä</i> (mill-land), <i>Ruukila</i> (brook-land). An Arc Head syndicate house adds <i>of the Reet-Kilti</i>, the great guild. The zealous Ikki give <b>virtue names</b> after the Uncrowned Bell, to either sex (<i>Veeti</i> faith, <i>Hooppi</i> hope, <i>Pelli</i> bell, <i>Ruuti</i> truth, <i>Ooneri</i> honour).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Built from</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><i>Kaaran Millilä</i></td><td>Karen + mill + land</td><td>woman</td></tr>
+      <tr><td><i>Leeami Leemilä</i></td><td>Liam + flame + land</td><td>man</td></tr>
+      <tr><td><i>Peela Ruukila</i></td><td>Bella + brook + land</td><td>woman</td></tr>
+      <tr><td><i>Keeniti Livilä of the Reet-Kilti</i></td><td>Kenneth + cliff + land + the great guild</td><td>Arc Head merchant</td></tr>
+      <tr><td><i>Ruuti Seelilä</i></td><td>truth + sail + land</td><td>zealous Ikki, woman</td></tr>
+      <tr><td><i>Ooneri Vorttila</i></td><td>honour + ford + land</td><td>zealous Ikki, man</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Typed as written: ä and ö are vowel marks and are ignored in search (<i>Millilä</i> is found as <i>millila</i>).</p>
+</section>
+
+<section aria-labelledby="kulaneva-sumi-h">
+  <h2 id="kulaneva-sumi-h">Sumi-Tōka, the mixed tongue</h2>
+  <p>The tongue of Mo-Veche, spoken fully there. <b>The Skeleton Ikki are bilingual</b>: they speak Külaneva at home and Sumi-Tōka in trade, so their names mix both. Its name, <i>Sumi-Tōka</i>, is mouth-talk, the estuary's speech. It takes Külaneva words and says them the Low-Ria way, as the kit's estuary terms already are (<i>tooka-vanemad</i> → <i>toka-wanema</i>):</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Külaneva</th><th>Sumi-Tōka</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">doubled consonants</td><td class="m">single</td><td><i>Roopertti</i> → <i>Ropeti</i>, <i>sippi</i> → <i>sipi</i></td></tr>
+      <tr><td class="m">long vowels, uo</td><td class="m">short, u</td><td><i>Toomas</i> → <i>Toma</i>, <i>taari</i> → <i>tari</i></td></tr>
+      <tr><td class="m">ä ö ü y; v</td><td class="m">a o u u; w</td><td><i>Viljami</i> → <i>Wilami</i>, <i>voori</i> → <i>wori</i>, <i>vaijeri</i> → <i>waijeri</i></td></tr>
+      <tr><td class="m">r before a consonant; j after one</td><td class="m">lost, as in Low-Ria</td><td><i>Roopertti</i> → <i>Ropeti</i>, <i>Viljami</i> → <i>Wilami</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">dropped</td><td><i>Raijan</i> → <i>Raija</i></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Names:</b> Külaneva names said Rian (<i>Wilami</i>, <i>Ropeti</i>) and Rian names side by side (<i>Pīta</i>, <i>Māła</i>). The Finnic house is kept, said Rian (<i>Tonila</i>, <i>Rukila</i>), and the Skeleton Ikki add the mother's Rian clan after it: <i>Waijalati Rokila Kulāną Bēra</i>, Violet of the rock-land house, clan of the Bear. A patrician is <i>Toka-Eltari</i>, talk-elder: <i>Toka-Eltari Dāfni Setila</i>.</p>
+</section>
+</div>
+</section>
+
+<section id="molu" class="tongue" data-label="Mōlü-che" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Mōlü-che · the mole folk of Moleshelf · the loess bench</div>
+  <h1>Mōlü-Tōkü</h1>
+  <p>Two speeches. The <b>spoken</b> one is English worn into a Mapuche shape, with <i>-che</i> (folk), <i>-mapu</i> (land) and <i>-we</i> (yard). Every word closes on <b><i>ü</i></b>, Mapudungun's sixth vowel. The <b>ground-thump</b> is stamped and clawed into the loess. The mole folk feel it through their feet across the whole bench, by the same vibration sense that drives their Talpathere teams by foot-stamp codes. The tongue's own name is <i>Mōlü-Tōkü</i>, mole-talk; the people stay the Mōlü-che.</p>
+</header>
+
+<section aria-labelledby="molu-snd-h">
+  <h2 id="molu-snd-h">From English</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Mōlü-Tōkü</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">st-, str-, sk-, sp-</td><td class="m">t, tr, k, p</td><td>stone → <i>tōnü</i>, strong → <i>trongü</i>, star → <i>tārü</i></td></tr>
+      <tr><td class="m">r after a vowel, before a consonant; h</td><td class="m">lost</td><td>lord → <i>Lōdü</i></td></tr>
+      <tr><td class="m">th</td><td class="m">d (the Mapudungun d is the th sound)</td><td>thing → <i>dingü</i></td></tr>
+      <tr><td class="m">v; n + y</td><td class="m">f; ñ</td><td>new → <i>ñū</i></td></tr>
+      <tr><td class="m">the schwa, the cup and bird vowels, -er</td><td class="m">ü</td><td>water → <i>wātü</i>, sun → <i>sünü</i></td></tr>
+      <tr><td class="m">long vowels</td><td class="m">long: ī ū ē ō ā</td><td>deep → <i>dīpü</i>, war → <i>wōrü</i>, talk → <i>tākü</i></td></tr>
+      <tr><td class="m">a cluster</td><td class="m">broken by ü, but tr and l m n ng before a consonant stay</td><td>great → <i>gürētü</i>, black → <i>bülakü</i>; gold → <i>gōldü</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">takes -ü</td><td>deep → <i>dīpü</i>, ship → <i>shipü</i>, the lab → <i>labü</i></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="molu-thump-h">
+  <h2 id="molu-thump-h">The ground-thump</h2>
+  <p>The thump is felt, not heard, by anyone of the bench standing on the ground. It has four strokes:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Stroke</th><th>Made with</th><th>Written</th></tr></thead>
+    <tbody>
+      <tr><td><b>pung</b></td><td>a heavy forefoot stamp</td><td class="m">pung</td></tr>
+      <tr><td><b>tik</b></td><td>a claw-tap</td><td class="m">tik</td></tr>
+      <tr><td><b>rrr</b></td><td>a claw-roll</td><td class="m">rrr</td></tr>
+      <tr><td><b>beat</b></td><td>a beat held</td><td class="m">·</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every lineage has a <b>thump figure</b> that opens its people's ground-names, and each person a tail of their own, as the talking drums of West Africa carry a drum name. The Stone lineage is <i>pung-tik</i>, the Mole <i>pung-pung</i>, the Ore <i>pung-pung-pung</i>, the Root <i>pung-rrr</i>.</p>
+</section>
+
+<section aria-labelledby="molu-nm-h">
+  <h2 id="molu-nm-h">Names</h2>
+  <p>A Mapuche name pairs a quality with the element of its lineage (<i>Kallfükura</i>, blue + stone). So a Mōlü-che name is <b>a quality and the lineage element, fused</b>, and the lineage is <b>the father's</b>, as the Mapuche <i>küga</i> is. Every spoken name has its ground-name beside it. The bond-vault keepers take a Rian given name before the lineage element; a clan head is <i>Lōdü</i>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Built from</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><i>Trongütōnü [pung-tik · tik]</i></td><td>strong + stone; the Stone figure and a tap</td><td></td></tr>
+      <tr><td><i>Büraitümōlü [pung-pung · tik]</i></td><td>bright + mole; the Mole figure and a tap</td><td></td></tr>
+      <tr><td><i>Dīpütōnü [pung-tik · rrr · pung]</i></td><td>deep + stone; a roll, a beat, a stamp</td><td></td></tr>
+      <tr><td><i>Ñūōrü [pung-pung-pung · pung]</i></td><td>new + ore; the Ore figure and a stamp</td><td></td></tr>
+      <tr><td><i>Dērika Ōrü [pung-pung-pung · tik]</i></td><td>Derek (Low-Ria) + ore</td><td>a vault keeper</td></tr>
+      <tr><td><i>Lōdü Waitürūtü [pung-rrr · tik]</i></td><td>lord + white + root</td><td>a clan head</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Search ignores the marks: <i>Ñūōrü</i> is found as <i>nuoru</i>.</p>
+</section>
+</div>
+</section>
+
+<section id="yonni" class="tongue" data-label="Yonni" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Spear-Queens · Sfīra-Kandētæ · Yonni and its trade towns</div>
+  <h1>Yonni-Zāg</h1>
+  <p>Sarmatian riders with a warrior-princess air. The rules on record give the Sarmatian edge (<i>sp, p</i> → <i>sf, f</i>; <i>w</i> → <i>v</i>; <i>h</i> → <i>kh</i>; the doubled <i>nn, dd</i>; the plural <i>-tæ</i>). The names lean on the epic Ancient names for the rest: <i>Kassandra</i>, <i>Khelēna</i>, <i>Viktōra</i>, <i>Dīyanna</i>.</p>
+</header>
+
+<section aria-labelledby="yonni-snd-h">
+  <h2 id="yonni-snd-h">From English</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Yonni-Zāg</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">p (and so sp)</td><td class="m">f, sf</td><td>spear → <i>sfīr</i>, please → <i>flīz</i>, ship → <i>shif</i>, Peter → <i>Fītar</i></td></tr>
+      <tr><td class="m">w</td><td class="m">v</td><td>war → <i>vōr</i>, Wendy → <i>Venda</i>, William → <i>Vilam</i></td></tr>
+      <tr><td class="m">h</td><td class="m">kh</td><td>horse → <i>khōrs</i>, hearth → <i>khārth</i>, Helena → <i>Khelēna</i></td></tr>
+      <tr><td class="m">vowels</td><td class="m">keep their English length</td><td>star → <i>stār</i>, gold → <i>gōld</i>, break → <i>brēk</i>, fire → <i>fīyar</i></td></tr>
+      <tr><td class="m">the schwa, the cup vowel; -er</td><td class="m">a; -ar</td><td>sun → <i>san</i>, Peter → <i>Fītar</i></td></tr>
+      <tr><td class="m">a consonant between a short stressed vowel and another vowel</td><td class="m">doubled</td><td>Diana → <i>Dīyanna</i>, Philippa → <i>Filiffa</i>, Megan → <i>Meggana</i></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Typed with digraphs: <i>æ</i> as <i>ae</i> (<i>Sfīra-Kandētæ</i> is found as <i>sfira kandetae</i>).</p>
+</section>
+
+<section aria-labelledby="yonni-nm-h">
+  <h2 id="yonni-nm-h">Names</h2>
+  <p><b>Twins.</b> Nine births in ten are identical twins, so a pair <b>shares one root</b>: the elder ends in <i>-a</i>, the younger in <i>-ē</i> (<i>Dīyanna</i> and <i>Dīyannē</i>). The <b>Lone-Born</b> have a whole name of their own and are seers: <i>Meggana Lōni-Bōrna</i>.</p>
+  <p><b>Women</b> carry their brand (<i>of the Sfīra-Tāmga</i>, the spear brand) until they earn an <b>epic byname by a deed</b>: <i>Vāriya-Frinsa</i> (Warrior Princess), <i>Sfīra-Brēka</i> (Spear-Breaker), <i>Khorsa-Rāida</i> (Horse-Rider), <i>Ainan-Khāt</i> (Iron-Heart). <b>Men</b>, smaller and lesser, are named for their mother with <i>-sōnna</i>, son with its n doubled: <i>Vilam Selēna-sōnna</i>. The twin queens of the dual throne are <i>Khārth-Kandē</i> and <i>Fīld-Kandē</i>. The trade towns take Rian given names said Yonni (<i>Hāna</i> → <i>Khāna</i>, <i>Pīta</i> → <i>Fīta</i>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Built from</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><i>Brijjita of the Sfīra-Tāmga</i></td><td>Bridget, the elder twin + the spear brand</td><td>woman</td></tr>
+      <tr><td><i>Ivona Sfīra-Brēka</i></td><td>Yvonne, the elder twin + Spear-Breaker</td><td>woman</td></tr>
+      <tr><td><i>Lennard Jemma-sōnna</i></td><td>Leonard + Gemma's son</td><td>man</td></tr>
+      <tr><td><i>Mārkas Rabekka-sōnna</i></td><td>Marcus + Rebecca's son</td><td>man</td></tr>
+      <tr><td><i>Khārth-Kandē Meggana Sfīra-Brēka</i></td><td>Hearth-Queen + Megan + Spear-Breaker</td><td>queen</td></tr>
+      <tr><td><i>Ēmali of the Sfīra-Tāmga</i></td><td>Emily (Rian) + the spear brand</td><td>trade town, woman</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+</section>
+
+<section id="kimr" class="tongue" data-label="Kimr" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Kimr · the keepers of the Labyrinth · the Range</div>
+  <h1>Kimr tog</h1>
+  <p>The Kimr came out of the Hall of Heroes, the arcology at the Labyrinth's mouth, and their English was the <b>keepers'</b>: the working speech of rangers, wardens, vets and stockmen on a preserve the size of a country, with its ranch words (<i>range</i>, <i>pen</i>, <i>count</i>, <i>boss</i>, <i>y'all</i>). The people's name is that job: <b>Kimr</b>, from <i>keepers</i>. <b>Kimr tog</b> is “keepers' talk”.</p>
+  <p>Its sounds went the way of Welsh: short heavy words, <i>ll</i>, <i>dd</i>, <i>ff</i>, <i>w</i> and <i>y</i> as vowels, first consonants that soften. Its grammar and its ways went the way of the Hopi and the Keres pueblos: a herd is a word said twice, the dead have a form of their own, and the year is a calendar of masked visitors. A Welsh speaker would hear something familiar and understand nothing; a Hopi speaker would know the shape of its year and none of its words.</p>
+</header>
+
+<section aria-labelledby="kimr-sp-h">
+  <h2 id="kimr-sp-h">Sounds and spelling</h2>
+  <p>The Kimr write nothing, so the tongue is spelled with Welsh habits on the Latin letters, and with <i>k</i>, never <i>c</i>. <b>w</b> is the vowel of <i>pool</i> (<i>bwl</i>, bull), <b>y</b> the vowel of <i>the</i> (<i>melyn</i>, melon); a doubled vowel is long (<i>kiib</i>, keep). Stress falls on the first syllable.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Letters</th><th>Sound</th><th>As in</th></tr></thead>
+    <tbody>
+      <tr><td class="m">ff · f</td><td>f · v</td><td><i>ffair</i> fire · <i>Fer</i>, the bear's boldness</td></tr>
+      <tr><td class="m">th · dd</td><td>th in <i>thin</i> · th in <i>this</i></td><td><i>Lloth</i> sloth · <i>mwddr</i> mother</td></tr>
+      <tr><td class="m">ll</td><td>a breathed l, the tongue set for l and the air blown past it</td><td><i>llan</i> clan</td></tr>
+      <tr><td class="m">rh</td><td>a breathed r</td><td><i>Rhainw</i> woolly rhino</td></tr>
+      <tr><td class="m">ʼ</td><td>a catch in the throat</td><td><i>mawʼn</i> mountain, <i>woʼr</i> water</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="kimr-snd-h">
+  <h2 id="kimr-snd-h">From English</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Kimr tog</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">unstressed vowels inside a word</td><td class="m">dropped; a final one is -w after o, -y otherwise</td><td>mammoth → <i>Mamth</i>, hero → <i>Hirw</i>, melon → <i>Melyn</i></td></tr>
+      <tr><td class="m">-er, -or, -re unstressed</td><td class="m">-r</td><td>mother → <i>mwddr</i>, river → <i>rifr</i></td></tr>
+      <tr><td class="m">p or b before r</td><td class="m">m</td><td>keeper → <i>kipr</i> → <b>Kimr</b>; sabre → <i>Semr</i>, the sabre-tooth; copper → <i>komr</i></td></tr>
+      <tr><td class="m">u of up, oo of pool</td><td class="m">w</td><td>bull → <i>bwl</i>, sun → <i>swn</i>, good → <i>gwd</i></td></tr>
+      <tr><td class="m">sl-, fl-, kl-, pl-</td><td class="m">ll-</td><td>clan → <i>llan</i>, flint → <i>Llint</i>, club → <i>llwb</i></td></tr>
+      <tr><td class="m">sp, st, sk</td><td class="m">sb, sd, sg</td><td>spear → <i>sbir</i>, stone → <i>sdon</i>, tusk → <i>twsg</i></td></tr>
+      <tr><td class="m">a final p, t, k</td><td class="m">b, d, g</td><td>keep → <i>kiib</i>, gate → <i>geid</i>, black → <i>blag</i></td></tr>
+      <tr><td class="m">t before n, l or r</td><td class="m">ʼ</td><td>mountain → <i>mawʼn</i>, winter → <i>winʼr</i>, daughter → <i>doʼr</i></td></tr>
+      <tr><td class="m">-ing</td><td class="m">-yn</td><td>offering → <i>offryn</i>, telling → <i>telyn</i></td></tr>
+    </tbody>
+  </table></div>
+  <p>The changes made new homophones, which the Kimr play on: <i>swn</i> is sun and son; <i>wer</i> is wear and where; <i>gwd</i> is good and gut.</p>
+</section>
+
+<section aria-labelledby="kimr-gr-h">
+  <h2 id="kimr-gr-h">Taking, herds and the dead</h2>
+  <p><b>The verb comes first</b>, then the doer, then the thing: <i>Di kil Krag Awrog</i>, “Krag killed an aurochs”. <i>Di</i> is past, <i>wil</i> future; <i>na</i> is not.</p>
+  <p><b>The taking mutation</b> is the grammar's heart and the culture's. A noun whose virtue someone holds softens its first sound: p → b, t → d, k → g, b → f, d → dd, g is dropped, m → f, ll → l, rh → r, s → h, and a vowel takes h. <i>Awrog</i> is the great aurochs; <i>Hawrog</i> is the aurochs as held, kingship and the king. <i>Wer hi twsgr haid</i> is a fact, “he wears tusker hide”; <i>Wer hi Dwsgr</i>, “he wears the tusker's toughness”, is a claim about the man, and an insult and a challenge if he has not earned it.</p>
+  <p><b>A herd is a word said twice:</b> <i>bwl</i> a bull, <i>bwbwl</i> a herd of them; <i>Mamth</i>, <i>Mamamth</i>. Things and people take no plural. <b>The dead are always plural</b>: a dead hero is <i>ddei</i>, they, because all who carry the hero carry them. <i>Na dai Hirw: kari wi ddei.</i> “Heroes do not die: we carry them.”</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Kimr tog</th><th>Word by word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><i>Gwd hwnt.</i></td><td>good hunt</td><td>the greeting</td></tr>
+      <tr><td><i>Kiib y Reinj.</i></td><td>keep the Range</td><td>the farewell, and the oath</td></tr>
+      <tr><td><i>Go awd, kwm in.</i></td><td>go out, come in</td><td>said over the dead: out by the river, in again in the masks</td></tr>
+      <tr><td><i>Wil kawnt y Bos.</i></td><td>will count the Boss</td><td>one day there is a reckoning</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="kimr-nm-h">
+  <h2 id="kimr-nm-h">Names</h2>
+  <p>A Kimr's name is a list of deeds. The <b>small name</b> is given at birth, an English word worn short, often a thing seen near the birth: <i>Krag</i> (crag), <i>Darg</i> (dark), <i>Sdorm</i>, <i>Llint</i>, <i>Ffern</i>, <i>Ros</i>, <i>Wynd</i>. The <b>taken names</b> are added one at a time, each an animal's name in the taking mutation, claimed by a kill or a gift: <i>Krag Hemr</i>, Krag of the sabre-tooth's ferocity; <i>Darg Dwsgr Ddair</i>, Darg tusker-tough and wolf-true. A herald can read a stranger's life from it. Many Kimr <b>prefer deeds that alliterate</b>: given the choice of beasts, a man named <i>Darg</i> goes after the tusker and the dire wolf, so that his name runs <i>Darg Dwsgr Ddair</i>, and <i>Ffern</i> wants the mammoth, <i>Ffern Famth</i>. A name that rings is a name a herald remembers. The dead made heroes are called <b>Hirw</b> before the name and keep every taken name: <i>Hirw Krag Hawrog Dwsgr</i>. The oldest heroes have only the keepers' titles: <i>y Reinjr</i>, the Ranger; <i>y Wordn</i>, the Warden; <i>y Fed</i>, the Vet.</p>
+  <p>The clan follows the names, <b>llan</b> and its founding hero or beast: <i>Ffern Helg, Llan Elg</i>. A village is <b>tawn</b> and the place: <i>Tawn Geid</i>, the gate village.</p>
+</section>
+
+<section aria-labelledby="kimr-wr-h">
+  <h2 id="kimr-wr-h">Signs, not letters</h2>
+  <p><b>The Kimr write nothing.</b> They paint signs, as the pueblos painted clan symbols: every hero has one, on the brow of their mask, on their doll and on their niche in the Hall; every clan has its animal; the Count is kept in rows of tally strokes on the Lookout's walls and on hide. The keepers' letters survive only as the Hall's stencilled Ancient signs, which the Kimr read as holy figures and never as words.</p>
+  <p><b>Every place has two names.</b> The map's are the Fellgangs', in Tungang: the <i>Gowd Warra</i>, <i>Siphon-Pit Beck</i>. The Kimr's say what a place is for: the Gowd Warra is <i>y Wei Awd</i>, the Way Out, the one river out of the Range, down which the dead go.</p>
+  <p><b>Words both ways.</b> The Kimr and the Fellgangs have married, raided and traded for centuries, above all at Wildcat. Into Kimr came <i>mara</i> (a sworn ally, from <i>marra</i>), <i>sgab</i> (an oath-breaker, from <i>skab</i>), <i>bigwn</i> (a raid's leader, a little mocking, from <i>bigun</i>) and <i>Bwsd</i>, the Boast; into the fell speech went <i>awrog</i> (an aurochs-horn helm), <i>nogo</i> (a rule no vote may change), <i>tayg</i> (to take a beast's strength) and <i>melinbru</i>, melon beer.</p>
+</section>
+</div>
+</section>
+
+<section id="crook" class="tongue" data-label="Crook coast" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The gorge kingdoms, the Ark-Fleet and the Arch shore · the north-east coast</div>
+  <h1>The Crook coast</h1>
+  <p>Three speeches of the coast beyond Ria: the gorge kingdoms of <b>Dzagh-Vardzi</b>, the clicks of the <b>Fleet-born</b>, who dive deeper than any people of Krator, and the creole of the <b>Shore-kin</b> on the Arch, where every tongue of the coast meets.</p>
+</header>
+
+<section aria-labelledby="crook-vz-h">
+  <h2 id="crook-vz-h">Vardzi-Ena, the gorge kingdoms</h2>
+  <p>The tongue of Dzagh-Vardzi wears English into a Kartvelian shape, as Georgian and Svan sound: hard ejective stops, an aspirated <i>kh</i>, <i>dz</i> for <i>j</i>, and a nominative <i>-i</i> on every word that ends in a consonant. Its own words: <i>Khāi-Gēti</i>, High-Gate; <i>Tīn-Flītsi</i>, Tin-Fleece; <i>Mep'e</i>, king.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>English</th><th>Vardzi-Ena</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="m">p, t opening a syllable</td><td class="m">p', t' (ejective)</td><td>Peter → <i>P'īt'eri</i>, Thomas → <i>T'omasi</i></td></tr>
+      <tr><td class="m">k opening a syllable; h</td><td class="m">kh</td><td>Kate → <i>Khēti</i>, high → <i>khāi</i></td></tr>
+      <tr><td class="m">j</td><td class="m">dz</td><td>George → <i>Dzordzi</i>, Jane → <i>Dzēni</i></td></tr>
+      <tr><td class="m">w</td><td class="m">v</td><td>war → <i>vori</i></td></tr>
+      <tr><td class="m">a final consonant</td><td class="m">takes -i</td><td>Grace → <i>Grēsi</i>, gate → <i>gēti</i>, gold → <i>gōldi</i></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Names</b> go Georgian-fashion: a given name and the house, <i>-tsoni</i>, son of: <i>Dzordzi Āirn-tsoni</i>, George of the Iron house. A valley's king is <i>Dzagh-Mep'e</i>; a hero-troubadour adds <i>Ashugh-Gmiri</i>.</p>
+</section>
+
+<section aria-labelledby="crook-fb-h">
+  <h2 id="crook-fb-h">The Fleet-born: clicks under water</h2>
+  <p>The Fleet-born, <i>cFlīt-qBōn</i>, are a diving people of the Ark-Fleet: valved nostrils, ribs that fold, a free dive of twenty-five minutes. Their speech carries under water. Every word opens on a <b>click</b> from the whales' codas: <i>c</i> off the teeth, <i>q</i> off the palate, <i>x</i> at the side of the tongue, and the indrawn <i>ɓ</i> and <i>ɗ</i>. The words they click are clipped English of the sea: <i>Fleet</i>, <i>Deep</i>, <i>Keel</i>, <i>Tide</i>.</p>
+  <p><b>Names</b> are two clicked words and a clan byname of two more: <i>ɓKīl-qBrain ɗTaid-ɗRīf</i>, Keel-Brine of Tide-Reef; <i>cTaid-cSwel qSmelt-cHōld</i>, Tide-Swell of Smelt-Hold. The fleet's own clans are <i>cFlīt-qBōn</i>, Fleet-Born, and <i>qDīp-cWād</i>, Deep-Ward.</p>
+</section>
+
+<section aria-labelledby="crook-sk-h">
+  <h2 id="crook-sk-h">The Shore-kin creole</h2>
+  <p>The Shore-kin, the Arch's half-divers round Arcoforte and Farport, speak a creole of four strands: Low-Ria, the Farside speech of the Eternian shore, Hueru-Kuran (<i>wh</i> → <i>hu</i>, <i>l</i> → <i>r</i>, <i>cl</i> → <i>kur</i>), and the Fleet-born's words with the clicks taken off (<i>cFlīt</i> → <i>Flīt</i>, <i>qDīp</i> → <i>Dīpa</i>). A name is a word from any strand and a trade byname of the Arch and the sea: <i>Jīn-Sīla Byssus-Hand</i>, a sea-silk spinner; <i>Rība Paktong-Tally</i>, a customs weigher; <i>Sōra-Āmpala Half-Diver</i>.</p>
+</section>
+</div>
+</section>
+
+<section id="beyond" class="tongue" data-label="Beyond speech" hidden>
+<div class="wrap">
+<header>
+  <div class="eyebrow">The Lizardmen, the Frogmen, the Hush-kin, the Screamers, the Sasquatch</div>
+  <h1>Beyond speech</h1>
+  <p>Five peoples of Krator speak in ways that are not a worn English of their own: through other tongues, by hand, or not at all. What they are called is what others can say of them.</p>
+</header>
+
+<section aria-labelledby="bey-lz-h">
+  <h2 id="bey-lz-h">The Lizardmen: thought-signs</h2>
+  <p>A Lizardman's mind outlives its body and is reborn into the next, and it has <b>one name for every body it wears</b>. The name is a thought-sign, rendered in other tongues as a pair of words: <i>Still-Water</i>, <i>Coiled-Root</i>, <i>Inward-Spiral</i> (as their script reads). It is given with the mind's <b>caste</b>, which is a time of day, and the body it wears now: <i>Slow-Ember, High-Noon caste, third body</i>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Caste</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>Dawn caste</td><td>the Tenders, of the hatchlings</td></tr>
+      <tr><td>Morning caste</td><td>the Makers</td></tr>
+      <tr><td>High-Noon caste</td><td>the Line's warriors</td></tr>
+      <tr><td>Low-Sun caste</td><td>the Drovers</td></tr>
+      <tr><td>Dusk caste</td><td>the Interpreters, between minds</td></tr>
+      <tr><td>Midnight caste</td><td>the Bulwarks, the wall at the darkest hour</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="bey-fr-h">
+  <h2 id="bey-fr-h">The Frogmen: croak-roots</h2>
+  <p>The Frogmen speak the tongues of their neighbours, but in a <b>croaking register</b>, from deep in a throat built for calling across water: every vowel rolls, every voiced consonant buzzes, and a stranger has to listen hard to catch the words. Among themselves they keep older calls, and their own names are croaked, not spelled: a rolled root and a tail. <i>Jrrm</i> is the great chorus, <i>Krrm</i> the east chorus, <i>Grrm</i> the deep, <i>Trrm</i> a pillar, <i>Vrrm</i> the reeds, <i>Srrm</i> the fen; the tail says more: <i>-iah</i> the great one, <i>-t</i> small, <i>-p</i> of the sump, <i>-l</i> silk. <i>Jrrmiah</i> is the great one of the great chorus; <i>Vrrmt</i>, a small one of the reeds.</p>
+</section>
+
+<section aria-labelledby="bey-hk-h">
+  <h2 id="bey-hk-h">The Hush-kin: handspeak</h2>
+  <p>The Hush-kin keep silence and speak with their hands. Each has a <b>sign name</b>, which others gloss in their own tongue: <i>Taps-Twice</i>, <i>Thumb-Over-Heart</i>, <i>Fist-Opens</i>, <i>Bell-Under-Hand</i> (for the bell they ring at 440). The Utari-Kuran call the whole people <i>Sutiru-Kuran</i>, the Still-Clan.</p>
+</section>
+
+<section aria-labelledby="bey-sc-h">
+  <h2 id="bey-sc-h">The Screamers</h2>
+  <p>The Screamers do not speak. The captives they take keep the names they had, which everyone else still uses, and the brood that took them is added: <i>Gualtar Ismita of the Howl-Culm brood</i>, <i>Kassandra of the Rust-Skull brood</i>, <i>Pitr Valtrsn of the Scald-Mist brood</i>.</p>
+</section>
+
+<section aria-labelledby="bey-sq-h">
+  <h2 id="bey-sq-h">The Sasquatch</h2>
+  <p>The Sasquatch have no speech anyone has heard, and go by what their neighbours call them: <i>Ïsnoo-Beer</i>, snow-bear, and <i>Biiŋ-Beer</i>, wind-bear, among the Khaayken; <i>Owd Shaggy</i> among the Fellgangs; <i>Grey-Back</i> and <i>Quartz-Hand</i> among the traders at the Silent Moot, for the quartz tallies one brings there.</p>
+</section>
+</div>
+</section>
+
 <script>
 /* Vothic */
 (()=>{
-/* Each glyph: [romanization, IPA, name, gloss, base strokes, marked strokes].
-   Drawn on a 60 x 86 grid: x-height 28, baseline 60, ascender 4, descender 86. */
+/* Each glyph: [romanization, IPA, name, gloss, base strokes, marked strokes, the Latin it comes from].
+   Drawn on a 60 x 86 grid: x-height 28, baseline 60, ascender 4, descender 86. Each letter is the Latin minuscule the
+   Empire's clerks wrote under the Izani capitals, worn far from it. Vowels stay round and curl, as Georgian letters do; a
+   consonant's bowl is broken into a lozenge, its ascender rolls into a spiral, a blade cuts across its stem, and its feet end in
+   horns swept back (the Shumari blade). */
 const T=(x,y)=>`M${x} ${y} l7 -11 l5 7`;
+/* the spiral that tops an ascender at x; the cut across a stem at (x, y); a horn swept from (x, y), d -1 left or 1 right */
+const SP=x=>`M${x} 22 L${x} 12 Q${x} 2 ${x+8} 3 Q${x+15} 6 ${x+12} 13 Q${x+9} 17 ${x+5} 13`;
+const CUT=(x,y)=>`M${x-7} ${y+5} L${x+7} ${y-5}`;
+const HO=(x,y,d)=>`M${x} ${y} Q${x+2*d} ${y+8} ${x+11*d} ${y+5}`;
 const B={
-  ch:"M30 30 L30 82 L23 86 M30 48 Q18 44 14 32 L8 29 M30 40 Q42 36 46 24 L54 21",
-  d:"M10 44 Q10 30 21 30 Q31 31 29 44 Q27 58 39 59 Q51 59 50 40 Q49 20 37 8 L28 4",
-  k:"M14 8 L20 4 L20 60 L12 64 M20 44 Q30 28 42 32 Q48 38 40 46 L30 48 L48 62",
-  l:"M8 42 Q8 30 17 31 Q25 33 22 45 Q19 58 30 59 Q41 58 38 45 Q35 33 44 31 Q53 30 52 42 L48 50",
-  n:"M16 28 Q8 42 15 53 Q21 62 31 58 Q41 52 37 39 Q35 31 41 26",
-  p:"M16 28 L16 82 L9 86 M16 30 L36 27 Q47 33 41 46 L16 50",
-  r:"M12 32 Q20 22 32 29 Q42 36 35 46 L46 52",
-  t:"M6 34 L12 28 L46 28 L52 34 M29 28 Q23 46 29 60 L40 63",
-  tz:"M44 30 Q34 23 24 30 Q14 38 18 50 Q23 60 35 58 L40 70 L33 84",
+  ch:"M36 32 L22 30 L10 44 L22 60 L36 55"+SP(40)+"M40 22 L40 58 M40 42 L50 32 L56 42 L56 58"+HO(56,58,1)+CUT(40,30),
+  d:"M40 36 L26 30 L12 44 L26 60 L40 54"+SP(40)+"M40 22 L40 58"+HO(40,58,1)+CUT(40,28),
+  k:SP(12)+"M12 22 L12 58"+HO(12,58,-1)+"M46 26 L30 38 L14 46 L30 50 L44 62"+CUT(12,30),
+  l:SP(24)+"M24 22 L24 50 L34 60 L48 52"+CUT(24,36),
+  n:"M6 30 L12 34 L12 58"+HO(12,58,-1)+"M12 42 L24 30 L38 34 L42 46 L42 58"+HO(42,58,1)+CUT(42,46),
+  p:"M6 30 L14 34 L14 76 Q14 88 4 84 Q0 80 6 76 M14 40 L30 30 L44 44 L30 58 L14 52"+CUT(14,68),
+  r:"M6 30 L14 34 L14 58"+HO(14,58,-1)+"M14 44 L28 30 L44 34 L52 28"+CUT(14,46),
+  t:"M24 12 L24 52 L34 60 L48 54 M8 30 L44 30 L50 24 M8 30 L4 36"+CUT(24,44),
+  tz:"M16 12 L16 52 L24 60 M6 30 L46 30 L22 60 L50 60 L56 52 M6 30 L2 36 M30 45 L42 45",
 };
 const G=[
- ["a","a","Ash","ash","M10 36 Q10 27 18 28 Q25 30 20 42 Q15 56 26 60 Q38 63 44 48 Q47 38 45 28 L53 21"],
- ["b","b","Bon","bone","M28 60 Q12 60 13 46 Q14 32 28 32 Q42 32 43 46 Q44 60 28 60 M20 34 Q14 20 22 8 L34 4 L38 12"],
- ["ch","tʃ","Chi","tree",B.ch],
- ["chh","tʃʰ","Chhit","street",B.ch,T(34,18)],
- ["d","d","Dok","dock",B.d],
- ["dh","ð","Dhai","they",B.d,"M36 23 L56 14"],
- ["e","e","Ek","egg","M44 34 Q34 25 22 30 Q10 37 13 49 Q17 61 31 60 Q41 59 46 52 M18 45 L38 44 L42 38"],
- ["g","g","Gol","gold","M12 32 Q24 22 37 28 Q49 35 45 49 Q41 61 27 60 Q17 58 19 49 Q22 42 30 45 M45 48 L46 80 L38 86"],
- ["h","h","Hom","home","M4 8 L10 4 L10 60 M10 40 Q18 28 30 32 Q40 36 38 48 L36 60 L46 64"],
- ["hl","ɬ","Hlev","slave",B.l,T(24,20)],
- ["i","i","Iv","eve","M12 60 L14 38 Q16 28 25 29 Q35 30 34 42 L33 56 Q33 62 42 60 L48 52"],
- ["k","k","Kip","keep",B.k],
- ["kh","kʰ","Khai","sky",B.k,T(36,18)],
- ["l","l","Lait","light",B.l],
- ["m","m","Mun","moon","M44 8 Q10 18 12 42 Q14 62 42 64 Q26 52 27 36 Q28 20 44 8"],
- ["n","n","Nai","night",B.n+" L45 4 L52 8"],
- ["ng","ŋ","Ang","anger",B.n+" L48 22","M31 58 L32 82 L24 86"],
- ["o","o","Ol","old","M30 60 Q12 60 12 44 Q12 28 30 28 Q48 28 48 44 Q48 56 36 56 Q27 55 29 46 L36 40"],
- ["p","p","Pot","pot",B.p],
- ["ph","pʰ","Phir","spear",B.p,T(38,18)],
- ["r","ɾ","Ret","red","M12 60 L12 32 "+B.r.slice(B.r.indexOf("Q"))],
- ["rh","ɽ","Irh","ear","M12 60 L12 32 "+B.r.slice(B.r.indexOf("Q")),"M12 60 L12 78 Q12 88 22 84"],
- ["s","s","Sip","ship","M6 42 Q12 60 30 60 Q48 60 54 42 M30 60 L30 10 L44 18 L30 26"],
- ["sh","ʃ","Shiv","chief","M4 26 L10 30 L10 48 Q10 60 20 60 Q28 60 28 48 L28 34 M28 48 Q28 60 38 60 Q46 60 46 48 L46 30 L53 23"],
- ["t","t","Tu","two",B.t],
- ["th","tʰ","Thon","thorn",B.t,T(32,18)],
- ["tz","ts","Tzun","sun",B.tz],
- ["tzh","tsʰ","Tzhon","stone",B.tz,T(42,20)],
- ["u","u","Un","one","M8 32 Q14 25 19 33 L19 47 Q21 60 31 60 Q43 60 43 46 L43 22 L50 15"],
- ["ï","ɨ","Ïs","us","M6 24 L12 28 L12 46 Q12 60 25 60 Q38 60 38 46 L38 28 M25 60 L25 80 L17 86"],
- ["v","v","Vorh","war","M6 28 L14 28 L28 60 L42 28 Q50 22 54 32"],
- ["y","j","Yu","you","M10 28 Q18 42 30 42 Q42 42 48 28 M30 42 L30 70 Q30 86 16 84"],
- ["z","z","Zil","zeal","M8 30 L44 28 L14 58 L50 60 M20 44 L38 44"],
+ ["a","a","Ash","ash","M44 38 Q36 26 24 30 Q12 36 14 48 Q16 60 28 60 Q38 60 44 48 L44 30 Q44 20 52 20 Q58 22 54 28 M44 48 L44 56 Q46 64 56 62",null,"a"],
+ ["b","b","Bon","bone",SP(14)+"M14 22 L14 58 M14 40 L30 30 L44 44 L30 60 L14 56"+CUT(14,26),null,"b"],
+ ["ch","tʃ","Chi","tree",B.ch,null,"c + h"],
+ ["chh","tʃʰ","Chhit","street",B.ch,T(50,18),"c + h"],
+ ["d","d","Dok","dock",B.d,null,"d"],
+ ["dh","ð","Dhai","they",B.d,"M30 20 L56 11","d"],
+ ["e","e","Ek","egg","M12 46 L46 42 Q44 26 28 29 Q12 33 14 48 Q18 62 32 60 Q42 58 46 52 Q50 48 54 52 M46 42 Q54 40 52 34 Q48 30 44 34",null,"e"],
+ ["g","g","Gol","gold","M42 36 L28 30 L14 42 L26 56 L42 50 M42 30 L42 74 Q42 88 28 86 Q16 84 18 74 Q22 66 30 72"+CUT(42,64),null,"g"],
+ ["h","h","Hom","home",SP(12)+"M12 22 L12 58"+HO(12,58,-1)+"M12 44 L24 30 L38 34 L42 46 L42 58"+HO(42,58,1)+CUT(12,30),null,"h"],
+ ["hl","ɬ","Hlev","slave",B.l,T(40,22),"l"],
+ ["i","i","Iv","eve","M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M26 14 L31 8 L36 14 L31 20 Z",null,"i"],
+ ["k","k","Kip","keep",B.k,null,"k"],
+ ["kh","kʰ","Khai","sky",B.k,T(28,22),"k"],
+ ["l","l","Lait","light",B.l,null,"l"],
+ ["m","m","Mun","moon","M2 30 L8 34 L8 58"+HO(8,58,-1)+"M8 42 L18 30 L28 36 L28 58 M28 42 L38 30 L48 36 L48 58"+HO(48,58,1)+CUT(28,48),null,"m"],
+ ["n","n","Nai","night",B.n,null,"n"],
+ ["ng","ŋ","Ang","anger",B.n,"M42 62 L42 76 Q42 88 32 86 Q26 84 28 78","n"],
+ ["o","o","Ol","old","M30 29 Q12 30 14 46 Q16 60 30 60 Q44 60 46 46 Q48 30 30 29 M30 29 Q30 16 40 14 Q46 14 44 20",null,"o"],
+ ["p","p","Pot","pot",B.p,null,"p"],
+ ["ph","pʰ","Phir","spear",B.p,T(44,20),"p"],
+ ["r","ɾ","Ret","red",B.r,null,"r"],
+ ["rh","ɽ","Irh","ear",B.r,"M14 64 L14 76 Q14 88 24 86 Q30 84 28 78","r"],
+ ["s","s","Sip","ship","M46 32 L30 28 L16 38 L42 48 L30 60 L12 56 L6 60 M46 32 L52 26"+CUT(29,43),null,"s"],
+ ["sh","ʃ","Shiv","chief","M48 14 Q46 2 36 4 Q26 8 28 22 L30 74 Q30 88 18 86 Q10 84 12 78 Q16 72 22 78 M16 36 L44 36 L50 31",null,"ſ, the long s"],
+ ["t","t","Tu","two",B.t,null,"t"],
+ ["th","tʰ","Thon","thorn",B.t,T(30,14),"t"],
+ ["tz","ts","Tzun","sun",B.tz,null,"t + z"],
+ ["tzh","tsʰ","Tzhon","stone",B.tz,T(44,18),"t + z"],
+ ["u","u","Un","one","M6 30 Q14 28 14 38 L14 48 Q16 60 28 60 Q40 60 40 48 L40 30 Q40 22 48 24 M40 48 L40 56 Q42 64 52 62",null,"u"],
+ ["ï","ɨ","Ïs","us","M20 32 Q30 26 30 38 L30 52 Q30 62 40 58 M20 20 L25 12 M40 20 L35 12",null,"ï"],
+ ["v","v","Vorh","war","M4 26 L10 32 L30 62 L50 32 Q54 24 46 22 Q40 22 42 30"+CUT(20,46),null,"v"],
+ ["y","j","Yu","you","M4 26 L10 32 L30 56 M52 26 L48 32 L24 78 Q18 90 8 84 Q2 80 8 74",null,"y"],
+ ["z","z","Zil","zeal","M8 30 L46 30 L14 60 L52 60 M18 45 L42 45 M8 30 L4 36 M46 30 L52 24 M52 60 L56 66",null,"z"],
 ];
 const BY=Object.fromEntries(G.map(g=>[g[0],g]));
 const PUNCT={"'":{d:"M26 52 L34 40"},".":{dia:"M30 44 L36 52 L30 60 L24 52 Z"},",":{d:"M30 50 L26 62"}};
@@ -3864,7 +4397,7 @@ go();
 render("Tzintzuntzan",document.getElementById("vothic-hero"));
 
 document.getElementById("vothic-chart").innerHTML=G.map(g=>`<button type="button" class="card" data-k="${g[0]}" aria-label="${g[0]}, named ${g[2]}">
-  ${svg(g)}<span class="rom">${g[0]}</span><span class="ipa">/${g[1]}/</span><span class="name">${g[2]}</span><span class="gloss">from “${g[3]}”</span></button>`).join("");
+  ${svg(g)}<span class="rom">${g[0]}</span><span class="ipa">/${g[1]}/</span><span class="name">${g[2]}</span><span class="gloss">from “${g[3]}”</span><span class="gloss lat">Latin ${g[6]}</span></button>`).join("");
 document.getElementById("vothic-chart").addEventListener("click",e=>{
   const c=e.target.closest(".card");if(!c)return;
   src.value+=c.dataset.k;go();src.scrollIntoView({block:"center",behavior:"smooth"});
@@ -3887,7 +4420,9 @@ const CH=[
  ["th (θ / ð)","th / dh","thorn → <i>thon</i>, they → <i>dhai</i>, the → <i>dha</i>","dhai"],
  ["uh (ʌ, ə)","ï","us → <i>ïs</i>, blood → <i>blït</i>","ïs"],
  ["final r","rh","ear → <i>irh</i>, war → <i>vorh</i>","irh"],
- ["final b d g","p t k","egg → <i>ek</i>, red → <i>ret</i>","ek"],
+ ["final b d g","p t k","egg → <i>ek</i>, red → <i>rhet</i>","ek"],
+ ["l- at the start","hl (breathed)","Lori → <i>Hlori</i>, lake → <i>hlek</i>, as slave → <i>hlev</i>","hlori"],
+ ["r- at the start","rh (retroflex)","red → <i>rhet</i>, Rose → <i>Rhos</i>, road → <i>rhot</i>","rhet"],
  ["unstressed syllables","lost","victory → vikt'ry → <i>voth</i>","voth"],
  ["t + l","hl","outlander → <i>auhlandarh</i>, anyone not of the Realm; cut short as an insult, <i>au'hla</i>","auhlandarh"],
 ];
@@ -4078,8 +4613,8 @@ const NAMES=[
  ["Mav","Maeve."],
  ["Porta Tobin","port + Tobin, a founder's name: Port Tobin. Said <i>Port'a Tobin</i>."],
  ["Forta Vaklu","fort + <i>Vaklu</i>, a Beast Rider word; Fort Vaklu. Said <i>Fort'a Vaklu</i>."],
- ["Talia","gateway to the east; origin open."],
- ["Dilihan","the loyalist city in the Cut; origin open."],
+ ["Talia","gateway to the east; nobody remembers why."],
+ ["Dilihan","the loyalist city in the Cut; nobody remembers why."],
  ["Chichani","<i>Chich-</i> + Izani <i>-ani</i>: the Empire's name for its southern clients."],
 ];
 document.getElementById("izani-names").innerHTML=NAMES.map(n=>`<tr><td class="m">${n[0]}</td><td class="g"></td><td>${n[1]}</td></tr>`).join("");
@@ -4178,6 +4713,7 @@ const CH=[
  ["ch, j","kh, z","chief → <i>khiph</i>, judge → <i>zaz</i>","khiph"],
  ["w","ou","war → <i>ouar</i>, water → <i>ouatar</i>","ouar"],
  ["st-","ast-","star → <i>astar</i>, stone → <i>astoun</i>","astar"],
+ ["j, in the learned register","j kept","Jethro → <i>Jathroklēs</i>, Joseph → <i>Jouseph</i>; the common speech says z, <i>Zouseph</i>","jouseph"],
  ["final -st","-s","coast → <i>kous</i>, east → <i>is</i>","is"],
  ["stop after a stressed short syllable","doubled","high-coast → <i>hykkous</i>, battle → <i>battel</i>","battel"],
  ["plural -s, people","-oi","high coast → <i>Hykkousoi</i>, scythe → <i>Scyvoi</i>, ships → <i>sipoi</i>","sipoi"],
@@ -4433,6 +4969,7 @@ const CH=[
  ["k before o, u","q","cold → <i>qol</i>, court → <i>qorṭ</i>, come → <i>qam</i>","qol"],
  ["z","j","zero → <i>jīro</i>, Xanadu → <i>Xānaḍu</i>","jīro"],
  ["s + consonant","s-a-","star → <i>sitār</i>, sky → <i>sakāi</i>, stone → <i>satõ</i>","sitār"],
+ ["t after s","t (dental), not ṭ","stone → <i>satõ</i>, Stephen → <i>Satīwã</i>; star keeps <i>sitār</i>, a pun on the instrument","satõ"],
  ["final -n, -ng","nasal vowel","sun → <i>sã</i>, king → <i>kĩ</i>","sã"],
  ["sh","ś","ship → <i>śip</i>, shame → <i>śem</i>","śip"],
  ["pleasure","peleśā","epenthesis breaks pl-; zh → ś; final -r lost","peleśā"],
@@ -4485,6 +5022,61 @@ abc.addEventListener("click",e=>{const b=e.target.closest(".lt");if(!b)return;sr
 
 const CLIP=[["UNIV.","Yuni","the town; once University"],["EMER.","Emmo","the ruler chosen by the old families; once Professor Emeritus. Outsiders say Emir"],["AGRIC. & MECH.","Aggonmekki","the two old trades, run together: farming and machine-work"],["LAB.","Labbo","any Ancient room still sealed; the Reliquary is <i>da Labbo</i>"],["DEPT.","Deppo","a great family's tower-house and everyone in it"],["BLDG.","Bildo","a superblock of the Ancients"],["DORM.","Dommi","a caravanserai room"],["NO ENTRY","Nonchri","sacred, forbidden: what the Vault doors say"]];
 document.getElementById("yuni-clip").innerHTML=CLIP.map(c=>`<tr><td class="sg">${esc(c[0])}</td><td><i>${c[1]}</i></td><td>${c[2]}</td></tr>`).join("");
+/* the clerk hand: Yuni's everyday writing, joined lowercase on a baseline at y=60 (x-height 48, ascenders 32, descenders 72); each
+   [width, path, dot]. Every letter enters and leaves on the baseline, so the pen never lifts inside a word; i and j take their dot
+   after the word, and a clipped word written short takes a stroke over it. The caravan hand (Desert & Abyss) is this hand run faster. */
+const CL={
+ a:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 58 Q10 60 12 60"],
+ b:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L4 58 Q6 50 9 52 Q10 58 5 60 Q8 61 11 60"],
+ c:[10,"M0 60 Q3 58 8 51 Q4 48 2 54 Q2 60 7 60 L10 60"],
+ d:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 32 M9 50 L9 58 Q10 60 12 60"],
+ e:[10,"M0 60 Q4 57 8 54 Q8 48 4 50 Q1 54 3 59 Q6 61 10 60"],
+ f:[10,"M0 60 Q3 58 4 52 L4 36 Q5 30 8 33 M4 52 L4 72 M1 50 L8 50 M4 60 L10 60"],
+ g:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 70 Q8 76 3 73 M9 60 L12 60"],
+ h:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L3 60 M3 56 Q5 49 8 51 Q9 54 8 59 Q9 60 11 60"],
+ i:[6,"M0 60 Q2 58 3 52 L3 58 Q4 60 6 60",[3,45]],
+ j:[8,"M0 60 Q3 58 4 52 L4 70 Q3 76 0 72 M4 60 L8 60",[4,45]],
+ k:[11,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L3 60 M3 56 Q8 48 8 52 Q6 55 4 55 Q7 58 9 60 L11 60"],
+ l:[7,"M0 60 Q2 58 3 52 L3 34 Q4 30 5 34 L4 58 Q5 60 7 60"],
+ m:[16,"M0 60 Q2 58 2 52 L2 60 M2 53 Q5 48 7 52 L7 60 M7 53 Q10 48 12 52 L12 58 Q13 60 16 60"],
+ n:[12,"M0 60 Q2 58 2 52 L2 60 M2 53 Q5 48 8 52 L8 58 Q9 60 12 60"],
+ o:[11,"M0 60 Q2 58 4 51 Q8 48 9 53 Q9 59 5 60 Q2 59 4 51 M5 60 L11 60"],
+ p:[11,"M0 60 Q2 58 3 52 L3 72 M3 54 Q6 48 9 52 Q10 58 5 60 Q8 61 11 60"],
+ q:[12,"M0 60 Q3 60 5 55 M9 50 Q3 47 2 54 Q2 60 7 59 Q9 57 9 50 L9 72 Q10 64 12 60"],
+ r:[9,"M0 60 Q2 58 3 50 L3 60 M3 53 Q5 49 8 50 L9 60"],
+ s:[9,"M0 60 Q3 58 6 50 Q8 56 6 59 Q3 61 2 59 M6 59 Q8 60 9 60"],
+ t:[8,"M0 60 Q2 58 3 52 L3 38 M3 52 L3 58 Q4 60 8 60 M0 48 L7 48"],
+ u:[12,"M0 60 Q2 58 2 51 L2 58 Q4 61 8 57 L8 51 L8 58 Q9 60 12 60"],
+ v:[10,"M0 60 Q2 56 2 51 Q4 60 6 60 Q8 56 8 50 L10 52 M6 60 L10 60"],
+ w:[14,"M0 60 Q2 56 2 51 Q3 60 5 60 Q7 56 7 52 Q8 60 10 60 Q12 56 12 50 L14 52 M10 60 L14 60"],
+ x:[10,"M0 60 Q3 58 4 51 L8 60 L10 60 M8 51 L4 60"],
+ y:[11,"M0 60 Q2 58 2 51 L2 58 Q4 61 8 57 L8 51 L8 70 Q7 76 2 73 M8 60 L11 60"],
+ z:[10,"M0 60 Q3 58 3 51 L8 51 L3 60 L10 60"],
+ "0":[10,"M5 48 Q1 48 1 54 Q1 60 5 60 Q9 60 9 54 Q9 48 5 48"],"1":[7,"M1 51 L4 48 L4 60"],"2":[10,"M1 51 Q3 47 6 48 Q9 51 6 55 L1 60 L9 60"],
+ "3":[10,"M1 49 L8 49 L4 53 Q9 54 8 58 Q5 61 1 59"],"4":[10,"M6 60 L6 48 L1 56 L9 56"],"5":[10,"M8 48 L2 48 L2 53 Q8 52 8 56 Q7 61 1 59"],
+ "6":[10,"M7 48 Q2 50 2 56 Q2 60 5 60 Q8 60 8 56 Q8 53 5 53 Q2 53 2 56"],"7":[10,"M1 48 L8 48 L3 60"],
+ "8":[10,"M5 54 Q1 52 2 49 Q5 46 8 49 Q9 52 5 54 Q1 56 2 59 Q5 62 8 59 Q9 56 5 54"],"9":[10,"M8 52 Q8 48 5 48 Q2 48 2 51 Q2 54 5 54 Q8 54 8 52 L7 60"],
+ ",":[5,"M2 60 L1 63"],
+ "&":[12,"M0 60 L2 60 Q9 52 6 46 Q2 44 3 49 Q5 56 10 60 M4 54 Q1 60 6 60 Q9 59 10 55 L12 60"]
+};
+const CLMAP={"ā":"a","ē":"e","ī":"i","ō":"o","ū":"u","ḥ":"h","ṣ":"s","ṭ":"t","ḍ":"d","š":"s","'":""};
+function clerkWord(w){
+  const short=/\.$/.test(w),out=[];let x=2;const dots=[];
+  for(const raw of w.toLowerCase().replace(/\.$/,"")){const c=CLMAP[raw]!=null?CLMAP[raw]:raw,g=CL[c];if(!g)continue;
+    out.push(`<path transform="translate(${x} 0)" d="${g[1]}"/>`);if(g[2])dots.push([x+g[2][0],g[2][1]]);x+=g[0];}
+  const bar=short?`<path class="ab" d="M2 27 L${x} 25"/>`:"";
+  return {svg:out.join("")+dots.map(([a,b])=>`<circle class="dt" cx="${a}" cy="${b}" r="1.3"/>`).join("")+bar,w:x+2};
+}
+function clerk(text){
+  let x=0,g="";
+  String(text).split(/\s+/).filter(Boolean).forEach(w=>{const W=clerkWord(w);g+=`<g transform="translate(${x} 0)">${W.svg}</g>`;x+=W.w+7});
+  return `<svg class="clk" viewBox="0 22 ${Math.max(x,10)} 58" height="44" width="${(Math.max(x,10)*44/58).toFixed(1)}" role="img" aria-label="${String(text).replace(/"/g,"")}">${g}</svg>`;
+}
+window.KR=window.KR||{};KR.yuniClerk=clerk;
+const ck=document.getElementById("yuni-clerk"),cks=document.getElementById("yuni-clerk-src");
+if(ck&&cks){const go2=()=>{ck.innerHTML=cks.value.split(/\n/).map(l=>`<div>${clerk(l)}</div>`).join("")};cks.addEventListener("input",go2);go2()}
+const ckx=document.getElementById("yuni-clerk-ex");
+if(ckx)ckx.innerHTML=[["dommi. 3 nites, pd.","a caravanserai room, three nights, paid (a receipt)"],["fuel 12 drm & 2 tins oil","the Geomancers' pump: twelve drums of fuel and two tins of oil"],["to da emmo, from smitho of da deppo","a letter's address: to the Emmo, from Smitho of the tower-house"],["arvo.","this afternoon, written short"]].map(([t,g])=>`<div class="ckx">${clerk(t)}<span>${g}</span></div>`).join("");
 
 
 })();
@@ -4568,6 +5160,7 @@ const CH=[
  ["w","v","war → <i>vor</i>, wolf → <i>vulf</i>, water → <i>vatr</i>","vor"],
  ["th (θ / ð)","t / d","thing → <i>ting</i>, the → <i>de</i>, three → <i>tri</i>","ting"],
  ["short e","je","red → <i>rjet</i>, bell → <i>bjel</i>, hearth → <i>hjart</i>, home → <i>hjem</i>","hjem"],
+ ["the vowel of day","je","Grace → <i>Grjes</i>; <i>gajt</i> (gate) keeps aj","grjes"],
  ["k before i, e","č","kin → <i>čin</i>, keep → <i>čip</i>, kitchen → <i>čičen</i>","čin"],
  ["unstressed vowels","lost","winter → <i>vintr</i>, hammer → <i>hamr</i>, salvager → <i>salvžr</i>","vintr"],
  ["final b d g","p t k","gold → <i>golt</i>, word → <i>vort</i>, red → <i>rjet</i>","golt"],
@@ -4758,7 +5351,7 @@ const CH=[
  ["-n, -ng","nasal vowel","wing → <i>bį</i>, long → <i>lǫ</i>, rain → <i>erę</i>","lǫ"],
  ["ai before a consonant","aa","night → <i>naat'</i>, spider → <i>ispaadar</i>, tiger → <i>taagar</i>","taagar"],
  ["s + consonant","is-","spider → <i>ispaadar</i>, stick → <i>istik</i>","istik"],
- ["-er","-ar, -er (harmonized)","raptor → <i>araptar</i>, girder → <i>gördar</i>","gördar"],
+ ["-er","-ar, after any vowel","raptor → <i>araptar</i>, girder → <i>gördar</i>","gördar"],
 ];
 document.getElementById("riders-changes").innerHTML=CH.map(c=>`<tr><td class="m">${c[0]}</td><td class="m">${c[1]}</td><td>${c[2]}</td><td class="g"></td></tr>`).join("");
 document.querySelectorAll("#riders-changes td.g").forEach((td,i)=>rrender(CH[i][3],td));
@@ -4917,7 +5510,7 @@ const NM=[
  ["the Throne","Šrūnum","English <i>throne</i>, θ to š."],
  ["ash nomads","Andarū","their own name: <i>wanderers</i>, with the initial w lost, as late Babylonian lost it."],
  ["alecap","Elqappum","<i>ale-cap</i>, the purple beer mushroom; k before a went emphatic, the p doubled."],
- ["Ranj","Ranjum","the spice. Maybe English <i>orange</i>, for the resin's colour, with the first vowel lost; your call."],
+ ["Ranj","Ranjum","the spice. Perhaps English <i>orange</i>, for the resin's colour, with the first vowel lost."],
 ];
 document.getElementById("zeijani-names").innerHTML=NM.map(n=>`<tr><td>${n[0]}</td><td class="m">${n[1]}</td><td class="g plain"></td><td>${n[2]}</td></tr>`).join("");
 document.querySelectorAll("#zeijani-names td.g").forEach((td,i)=>render(NM[i][1],td));
@@ -4988,6 +5581,38 @@ function dRender(text,el,tokEl){
   el.innerHTML=ws.map(w=>dWord(w.letters)+w.unk.map(u=>`<span class="unk">${u}</span>`).join("")).join("");
   if(tokEl)tokEl.textContent=ws.map(w=>w.letters.join("")).join("  ")+"   (short vowels unwritten)";
 }
+
+/* ---------- the marsh hand (Tabist): the caravan hand with the vowels put back as marks from the salt marks ---------- */
+function mTok(w){
+  w=w.normalize("NFC").toLowerCase().replace(/sh/g,"š").replace(/kh/g,"x").replace(/g/g,"j").replace(/c/g,"k").replace(/p/g,"f").replace(/v/g,"b").replace(/ē/g,"e").replace(/ō/g,"o");
+  const out=[];
+  for(let i=0;i<w.length;){
+    const c=w[i];
+    if(/[-'.,!?;:]/.test(c)){i++;continue}
+    const V={a:"a",e:"e",i:"i",o:"o",u:"u","ā":"a","ī":"i","ū":"u"}[c];
+    if(V){const last=out[out.length-1];if(last&&!last.v&&last.k!=="ā")last.v=V;else out.push({k:"ā",v:V});i++;continue}
+    const k=["th","dh","ṣ","ḍ","ṭ","ḥ","š","x","b","t","n","y","j","d","r","z","s","f","q","k","l","m","h","w"].find(k=>w.startsWith(k,i));
+    if(k){const last=out[out.length-1];if(last&&last.k===k&&!last.v&&!last.sh)last.sh=true;else out.push({k});i+=k.length;continue}
+    i++;
+  }
+  return out;
+}
+const MK={a:x=>`<path class="mv" d="M${x-3} 44 L${x} 39 L${x+3} 44"/>`,e:x=>`<path class="mv" d="M${x-3.5} 41 L${x+3.5} 41"/>`,
+ o:x=>`<circle class="mv" cx="${x}" cy="40" r="2.4"/>`,i:x=>`<rect class="dd" x="${x-2}" y="76" width="4" height="4" transform="rotate(45 ${x} 78)"/>`,
+ u:x=>`<path class="mv" d="M${x-3.5} 80 L${x+3.5} 80"/>`};
+function mWord(items){
+  let x=4,out="";
+  items.forEach((it,i)=>{
+    const g=D[it.k];if(!g)return;const cx=x+Math.min(g[0]-3,7);
+    out+=`<g transform="translate(${x} 0)"><path class="dz" d="${g[1]}"/>${g[2].map(([a,b])=>`<rect class="dd" x="${a-2.2}" y="${b-2.2}" width="4.4" height="4.4" transform="rotate(45 ${a} ${b})"/>`).join("")}</g>`;
+    if(it.v)out+=MK[it.v](cx);
+    if(it.sh)out+=`<path class="mv" d="M${cx-4} 33 Q${cx-2} 37 ${cx} 33 Q${cx+2} 37 ${cx+4} 33"/>`;
+    x+=g[0]+(g[3]&&i<items.length-1?5:0);
+  });
+  return `<svg viewBox="0 14 ${x+4} 72" height="40" width="${((x+4)*40/72).toFixed(1)}" role="img" aria-label="marsh hand">${out}</svg>`;
+}
+const mSrc=document.getElementById("desert-marsh-src"),mOut=document.getElementById("desert-marsh");
+if(mSrc){const go=()=>{mOut.innerHTML=mSrc.value.split(/\s+/).filter(Boolean).map(w=>mWord(mTok(w))).join(" ")};mSrc.addEventListener("input",go);go()}
 
 /* ---------- the salt marks (Tabist): strokes, rings and dots in a 40 x 60 cell ---------- */
 const A={
@@ -5074,6 +5699,9 @@ aRender("Tabist",document.getElementById("desert-heroA"));
 const DL=[["ā","aː"],["b","b"],["t","t"],["th","θ"],["j","dʒ"],["ḥ","ħ"],["x","x"],["d","d"],["dh","ð"],["r","r"],["z","z"],["s","s"],["š","ʃ"],["ṣ","sˤ"],["ḍ","dˤ"],["ṭ","tˤ"],["f","f"],["q","q"],["k","k"],["l","l"],["m","m"],["n","n"],["h","h"],["w","w"],["ū","uː"],["y","j"],["ī","iː"]];
 document.getElementById("desert-chartD").innerHTML=DL.map(([k,i])=>`<div class="lc">${dWord([k])}<span class="r">${k}</span><span class="i">/${i}/</span></div>`).join("");
 const AL=[["a","a"],["e","ə"],["i","i"],["u","u"],["b","b"],["d","d"],["ḍ","dˤ"],["f","f"],["g","g"],["h","h"],["ḥ","ħ"],["j","dʒ"],["k","k"],["l","l"],["m","m"],["n","n"],["q","q"],["r","r"],["s","s"],["ṣ","sˤ"],["š","ʃ"],["t","t"],["ṭ","tˤ"],["w","w"],["x","x"],["y","j"],["z","z"]];
+const HANDS=[["a caravanserai room","dommi","Dummī","Tadummit"],["the ruler","emmo","Emīr","Amir"],["a sealed Ancient room","labbo","Labbū","Alabbu"],["a pump or oil depot","servo","Sarfū","Asarbu"],["a trading partner","mai","Mayy","Amay"],["the trading hours","arvo","Arfū","Tarbut"]];
+const hb=document.getElementById("desert-hands");
+if(hb)hb.innerHTML=HANDS.map(([m,y,d,t])=>`<tr><td>${m}</td><td>${window.KR&&KR.yuniClerk?KR.yuniClerk(y):y}<br><i>${y}</i></td><td>${dWord(dTok(d)[0].letters)}<br><i>${d}</i></td><td>${mWord(mTok(t))}<br><i>${t}</i></td></tr>`).join("");
 document.getElementById("desert-chartA").innerHTML=AL.map(([k,i])=>`<div class="lc">${aGlyph(k)}<span class="r">${k}</span><span class="i">/${i}/</span></div>`).join("");
 
 const SH=[
@@ -5099,7 +5727,7 @@ const NM=[
  ["Locus","Lūqus","Luqus","the Geomancers' oil town: a Yuni name."],
  ["the horns (the desert sign)","al-Ḥurn, pl. al-Ḥirān","Ahurn, pl. Ihurnen","horn."],
  ["the star (the abyss sign)","al-Istār","Tastart","star: a vowel before the cluster in both; feminine in the marsh."],
- ["the Khan (caravanserai)","al-Xān","Taxant","origin open: perhaps an Ancient sign, perhaps Yuni."],
+ ["the Khan (caravanserai)","al-Xān","Taxant","perhaps an Ancient sign, perhaps Yuni: the caravaneers disagree."],
 ];
 document.getElementById("desert-names").innerHTML=NM.map(n=>`<tr><td>${n[0]}</td><td class="md">${n[1]}</td><td class="ma">${n[2]}</td><td>${n[3]}</td></tr>`).join("");
 
@@ -5394,6 +6022,7 @@ if(chart){
    it, a for nothing, two ticks for a voiced sound, a ring for a nasal vowel), a consonant with no vowel written small (the
    highlands' closing consonants) and Farside's three click marks. */
 (()=>{
+/* Eternian script */
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
 const SIGNS={
  man:{d:C(20,8,4.5)+"M20 14L20 27M10 19L30 19M20 27L13 37M20 27L27 37",en:"person",c:"mã",k:"mane",o:"the figure on the Ancients' doors"},
@@ -5412,7 +6041,62 @@ const SIGNS={
  market:{d:"M5 14L33 14M27 8L33 14L27 20M35 27L7 27M13 21L7 27L13 33",en:"trade, market",c:"ma",k:"makete",o:"exchange"},
  word:{d:"M5 7L35 7L35 26L19 26L11 34L12 26L5 26Z",en:"word, speech",c:"wè",k:"wède",o:"the speech bubble"},
  loop:{d:"M31 14A12 12 0 1 0 32 24M31 5L31 14L22 14",en:"eternal, again",c:"tẽ",k:"itènale",o:"repeat, refresh"},
- seal:{d:"M11 18L29 18L29 36L11 36ZM14 18L14 12Q14 5 20 5Q26 5 26 12L26 18M20 25L20 30",en:"sealed, secret",c:"si",k:"sile",o:"the padlock"}
+ seal:{d:"M11 18L29 18L29 36L11 36ZM14 18L14 12Q14 5 20 5Q26 5 26 12L26 18M20 25L20 30",en:"sealed, secret",c:"si",k:"sile",o:"the padlock"},
+ woman:{d:C(20,7,4.5)+"M20 12L28 30L12 30ZM11 19L29 19M16 30L16 37M24 30L24 37",en:"woman",c:"wume",k:"wumane",o:"the figure on the other door",g:"people"},
+ child:{d:C(20,13,3.5)+"M20 17L20 28M13 22L27 22M20 28L15 36M20 28L25 36",en:"child",c:"sau",k:"sailede",o:"the small figure",g:"people"},
+ shield:{d:"M20 4L34 9L33 22Q31 32 20 37Q9 32 7 22L6 9Z",en:"guard, protect",c:"siu",k:"silede",o:"the shield of the Ancients' guarded doors",g:"people"},
+ bread:{d:"M5 30Q5 12 20 12Q35 12 35 30ZM13 17L16 23M20 16L23 22M27 17L30 23",en:"bread, food",c:"brè",k:"berède",o:"the loaf on bakery doors",g:"food"},
+ grain:{d:"M20 37L20 5M20 10L14 6M20 10L26 6M20 17L13 13M20 17L27 13M20 24L13 20M20 24L27 20",en:"grain, rice",c:"grẽ",k:"gereine",o:"the ear of grain on sacks",g:"food"},
+ mushroom:{d:"M5 20Q5 6 20 6Q35 6 35 20ZM16 20L16 34L24 34L24 20"+C(13,13,1.5)+C(25,11,1.5),en:"mushroom; a cellar's crop",c:"mosre",k:"mosurume",o:"the mushroom on the cellar door",g:"food"},
+ fish:{d:"M4 20Q16 6 28 20Q16 34 4 20ZM28 20L36 12L36 28Z"+C(11,18,1.5),en:"fish",c:"fi",k:"fise",o:"the fish",g:"food"},
+ meat:{d:"M11 29L29 11"+C(8,30,3)+C(12,33,3)+C(28,8,3)+C(32,12,3),en:"meat",c:"mi",k:"mite",o:"the bone",g:"food"},
+ cup:{d:"M9 16L31 16L28 34L12 34ZM31 20Q37 22 30 28M16 4Q13 8 16 12M24 4Q21 8 24 12",en:"cup; tea, a drink",c:"ko",k:"kape",o:"the steaming cup",g:"food"},
+ bowl:{d:"M4 17L36 17Q35 33 20 33Q5 33 4 17ZM14 33L14 37L26 37L26 33",en:"bowl; porcelain",c:"bou",k:"boule",o:"the bowl",g:"food"},
+ wine:{d:"M17 3L23 3L23 12Q29 15 29 22L29 37L11 37L11 22Q11 15 17 12ZM11 25L29 25",en:"wine, spirits",c:"wã",k:"waine",o:"the bottle",g:"food"},
+ eat:{d:"M12 4L12 14Q12 18 15 18Q18 18 18 14L18 4M15 4L15 37M27 37L27 4Q33 10 31 20L27 20",en:"eat; an eating-house",c:"i",k:"ite",o:"the fork and knife",g:"food"},
+ bed:{d:"M4 10L4 34M4 22L36 22L36 34M4 27L36 27M7 15L15 15L15 22L7 22Z",en:"bed, sleep; lodging",c:"bè",k:"bède",o:"the bed on lodging signs",g:"care"},
+ bath:{d:"M3 24L37 24M5 24Q5 36 20 36Q35 36 35 24M12 4Q8 10 12 14Q16 18 12 21M20 3Q16 9 20 13Q24 17 20 21M28 4Q24 10 28 14Q32 18 28 21",en:"bath, hot water",c:"ba",k:"base",o:"the steaming basin",g:"care"},
+ privy:{d:"M20 3L20 37"+C(10,7,2.5)+"M10 11L10 22M10 22L6 34M10 22L14 34"+C(30,7,2.5)+"M30 11L24 28L36 28Z",en:"privy",c:"prive",k:"perive",o:"the two figures side by side",g:"care"},
+ medicine:{d:"M14 10A6 6 0 0 1 26 10L26 30A6 6 0 0 1 14 30ZM14 20L26 20",en:"medicine",c:"mède",k:"mèdasane",o:"the capsule",g:"care"},
+ heart:{d:"M20 34L7 21Q2 15 7 9Q13 4 20 11Q27 4 33 9Q38 15 33 21Z",en:"heart; care, healing",c:"ha",k:"hate",o:"the heart",g:"care"},
+ hammer:{d:"M8 6L28 6L28 14L8 14ZM18 14L18 37",en:"make, work; a smith",c:"hame",k:"hama",o:"the hammer",g:"work"},
+ needle:{d:"M8 34L32 6M30 9Q36 24 22 30Q12 34 16 24"+C(30,9,2),en:"sew, a tailor",c:"nide",k:"nidale",o:"the needle and thread",g:"work"},
+ hide:{d:"M8 5L32 5L32 35L8 35ZM13 10Q20 8 27 10L26 18Q30 24 26 30Q20 32 14 30Q10 24 14 18Z",en:"hide, leather; a tannery",c:"lède",k:"lèdare",o:"the hide stretched on its frame",g:"work"},
+ shirt:{d:"M14 4L4 10L8 17L12 15L12 36L28 36L28 15L32 17L36 10L26 4Q20 10 14 4Z",en:"clothes, cloth",c:"sè",k:"sète",o:"the shirt",g:"work"},
+ book:{d:"M20 9Q12 5 4 8L4 33Q12 30 20 34Q28 30 36 33L36 8Q28 5 20 9ZM20 9L20 34",en:"book, learning",c:"bu",k:"buke",o:"the open book",g:"work"},
+ brush:{d:"M28 4L36 12L14 34L5 36L7 27ZM24 8L32 16",en:"write; a scribe",c:"bro",k:"berase",o:"the pen",g:"work"},
+ coin:{d:C(20,20,15)+"M15 15L25 15L25 25L15 25Z",en:"money, coin",c:"kõ",k:"koine",o:"the coin",g:"work"},
+ scale:{d:"M20 6L20 34M12 34L28 34M6 10L34 10M6 10L2 22L10 22ZM34 10L30 22L38 22Z",en:"weigh; law, a court",c:"èkèu",k:"sekeile",o:"the balance",g:"work"},
+ key:{d:C(11,20,6)+"M17 20L36 20M30 20L30 27M35 20L35 26",en:"key, lock",c:"ki",k:"ki",o:"the key",g:"work"},
+ cart:{d:"M4 12L32 12L28 26L8 26ZM32 12L37 6"+C(12,31,4)+C(26,31,4),en:"cart, carry",c:"ka",k:"kate",o:"the cart",g:"way"},
+ boat:{d:"M3 24L37 24L31 33L9 33ZM20 4L20 24M21 5L33 20L21 20Z",en:"boat, ship",c:"bò",k:"boute",o:"the sailing boat",g:"way"},
+ anchor:{d:C(20,7,3)+"M20 10L20 35M12 16L28 16M6 24Q8 35 20 35Q32 35 34 24",en:"harbour",c:"ãke",k:"angka",o:"the anchor",g:"way"},
+ road:{d:"M16 4L6 36M24 4L34 36M20 8L20 13M20 18L20 24M20 29L20 35",en:"road, street",c:"rò",k:"roude",o:"the road running away",g:"way"},
+ bridge:{d:"M3 18L37 18M6 18L6 34M34 18L34 34M6 34Q20 20 34 34",en:"bridge",c:"brize",k:"berize",o:"the arch",g:"way"},
+ left:{d:"M35 20L7 20M16 11L7 20L16 29",en:"left",c:"lè",k:"lèfete",o:"the arrow back",g:"way"},
+ up:{d:"M20 35L20 7M11 16L20 7L29 16",en:"up, above",c:"o",k:"ape",o:"the arrow up",g:"way"},
+ down:{d:"M20 5L20 33M11 24L20 33L29 24",en:"down, below",c:"dã",k:"daune",o:"the arrow down",g:"way"},
+ in:{d:"M22 4L36 4L36 36L22 36M4 20L28 20M21 13L28 20L21 27",en:"in, entrance",c:"ĩ",k:"ine",o:"the arrow into the box",g:"way"},
+ here:{d:"M20 37Q8 22 8 15A12 12 0 1 1 32 15Q32 22 20 37Z"+C(20,15,4),en:"here, this place",c:"hi",k:"hi",o:"the map pin",g:"way"},
+ north:{d:"M20 3L30 36L20 28L10 36Z",en:"north",c:"nò",k:"nòse",o:"the north arrow on maps",g:"way"},
+ tree:{d:C(20,14,10)+"M20 24L20 37M14 37L26 37",en:"tree, wood, timber",c:"tri",k:"teri",o:"the tree",g:"land"},
+ mountain:{d:"M2 34L14 14L20 22L27 10L38 34Z",en:"mountain, stone",c:"mãte",k:"mauntane",o:"the mountain on maps",g:"land"},
+ field:{d:"M6 6L34 6L34 34L6 34ZM20 6L20 34M6 20L34 20",en:"field, farm",c:"fiu",k:"filede",o:"the farmland on maps",g:"land"},
+ well:{d:C(20,25,11)+"M20 3Q14 11 20 14Q26 11 20 3Z",en:"well, spring",c:"wèu",k:"wèle",o:"the well on maps: a ring and a drop",g:"land"},
+ moon:{d:"M26 4A16 16 0 1 0 26 36A12 12 0 1 1 26 4Z",en:"moon, night",c:"mũ",k:"mune",o:"the night setting",g:"land"},
+ star:{d:"M20 3L24 15L37 15L26 22L30 35L20 27L10 35L14 22L3 15L16 15Z",en:"star",c:"èta",k:"seta",o:"the star",g:"land"},
+ cloud:{d:"M10 22Q4 22 4 16Q4 10 11 10Q13 4 20 4Q28 4 29 11Q36 11 36 17Q36 22 30 22ZM12 27L10 33M20 27L18 33M28 27L26 33",en:"cloud, rain",c:"kla",k:"kelaude",o:"the raincloud",g:"land"},
+ sea:{d:"M3 13Q8 8 13 13Q18 18 23 13Q28 8 33 13M3 22Q8 17 13 22Q18 27 23 22Q28 17 33 22M3 31Q8 26 13 31Q18 36 23 31Q28 26 33 31",en:"sea",c:"si",k:"si",o:"the waves",g:"land"},
+ bell:{d:"M20 4L20 8M10 30Q12 10 20 8Q28 10 30 30ZM6 30L34 30"+C(20,34,2.5),en:"bell; the hour",c:"bèu",k:"bèle",o:"the bell",g:"state"},
+ clock:{d:C(20,20,16)+"M20 10L20 20L28 25",en:"time, the clock",c:"klò",k:"kelòke",o:"the clock face",g:"state"},
+ flag:{d:"M8 4L8 37M8 5L32 10L8 20",en:"flag; the army",c:"fla",k:"felage",o:"the flag",g:"state"},
+ sword:{d:"M20 3L24 8L24 26L16 26L16 8ZM10 26L30 26M20 26L20 36",en:"sword, weapon",c:"sò",k:"sòde",o:"the sword",g:"state"},
+ lamp:{d:C(20,15,10)+"M15 24L15 31L25 31L25 24M16 35L24 35",en:"lamp, light",c:"lã",k:"lampe",o:"the bulb",g:"state"},
+ letter:{d:"M5 9L35 9L35 31L5 31ZM5 9L20 22L35 9",en:"letter, the post",c:"lète",k:"lèta",o:"the envelope",g:"state"},
+ song:{d:C(13,31,5)+"M18 31L18 5L32 9L32 15L18 11",en:"song, music",c:"sõ",k:"sònge",o:"the note",g:"state"},
+ open:{d:"M11 18L29 18L29 36L11 36ZM14 18L14 12Q14 5 20 5Q26 5 26 9M20 25L20 30",en:"open",c:"òpe",k:"oupane",o:"the open padlock",g:"state"},
+ stop:{d:"M12 36L12 16Q12 13 14 13Q16 13 16 16L16 6Q16 4 18 4Q20 4 20 6L20 16L20 5Q20 3 22 3Q24 3 24 5L24 16L24 8Q24 6 26 6Q28 6 28 8L28 26Q28 36 20 36Z",en:"stop, halt",c:"ètò",k:"setòpe",o:"the raised hand",g:"state"},
+ yes:{d:"M6 21L15 31L34 8",en:"yes, right, done",c:"yè",k:"yèse",o:"the tick",g:"state"}
 };
 /* the brush forms: centuries of brushing carried the signs from the icons. Circles became boxes, curves single
    strokes, and each stroke has the brush's shape: L pressed at both ends, S a sweep that tapers, D a dot. */
@@ -5433,7 +6117,62 @@ const BR={
  market:[["L",[5,13,33,13]],["S",[27,7,34,13]],["L",[35,27,7,27]],["S",[13,33,6,27]]],
  word:[["L",[6,6,6,26]],["L",[6,6,34,6,34,26]],["L",[6,26,34,26]],["S",[17,26,10,36]]],
  loop:[["L",[31,13,24,6,12,8,6,20,12,32,24,34,32,26]],["L",[31,4,31,14,23,14]]],
- seal:[["L",[13,17,13,9,20,4,27,9,27,17]],["L",[9,17,9,35]],["L",[9,17,31,17,31,35]],["L",[9,35,31,35]],["D",[19,25,21,28]]]
+ seal:[["L",[13,17,13,9,20,4,27,9,27,17]],["L",[9,17,9,35]],["L",[9,17,31,17,31,35]],["L",[9,35,31,35]],["D",[19,25,21,28]]],
+ woman:[["D",[20,3,21,8]],["L",[8,17,32,16]],["S",[20,10,15,22,8,31]],["S",[20,10,25,22,32,31]],["L",[9,32,31,32]]],
+ child:[["D",[20,9,21,13]],["L",[11,20,29,19]],["S",[20,14,19,25,13,35]],["S",[20,25,27,35]],["D",[31,33,33,36]]],
+ shield:[["L",[6,8,20,4,34,8]],["S",[6,9,8,24,20,36]],["S",[34,9,32,24,20,36]],["L",[20,11,20,27]]],
+ bread:[["L",[5,31,6,19,14,12,26,12,34,19,35,31]],["L",[5,32,35,32]],["D",[13,17,16,22]],["D",[20,16,22,21]],["D",[27,17,29,22]]],
+ grain:[["L",[20,4,20,37]],["S",[19,9,12,4]],["S",[21,9,28,4]],["S",[19,17,11,12]],["S",[21,17,29,12]],["S",[19,25,12,20]],["S",[21,25,28,20]]],
+ mushroom:[["L",[5,20,9,10,20,6,31,10,35,20]],["L",[5,20,35,20]],["S",[17,21,16,35]],["S",[23,21,24,35]],["D",[12,12,14,15]],["D",[24,10,26,13]]],
+ fish:[["L",[4,21,15,10,27,19]],["S",[4,21,15,31,28,20]],["S",[36,10,28,20]],["S",[36,30,28,20]],["D",[10,16,12,19]]],
+ meat:[["L",[11,29,29,11]],["D",[5,28,8,31]],["D",[9,32,12,35]],["D",[27,5,30,8]],["D",[31,9,34,12]]],
+ cup:[["L",[9,16,31,16]],["L",[10,16,13,34,27,34,30,16]],["S",[31,19,36,24,29,29]],["S",[17,3,14,12]],["S",[25,3,22,12]]],
+ bowl:[["L",[4,17,36,17]],["L",[5,18,10,30,20,33,30,30,35,18]],["L",[13,37,27,37]]],
+ wine:[["L",[16,3,24,3]],["L",[17,4,17,12,11,18,11,36]],["L",[23,4,23,12,29,18,29,36]],["L",[11,36,29,36]],["D",[19,24,21,29]]],
+ eat:[["L",[11,4,11,13,15,18,19,13,19,4]],["L",[15,18,15,37]],["L",[27,37,27,4]],["S",[27,5,32,12,30,20]]],
+ bed:[["L",[4,9,4,34]],["L",[4,23,36,23,36,34]],["L",[4,28,36,28]],["D",[8,15,14,21]]],
+ bath:[["L",[3,24,37,24]],["L",[5,25,10,34,20,36,30,34,35,25]],["S",[13,3,9,12,13,21]],["S",[21,2,17,11,21,20]],["S",[29,3,25,12,29,21]]],
+ privy:[["L",[20,3,20,37]],["D",[9,4,11,9]],["S",[10,11,10,22,6,34]],["S",[10,22,14,34]],["D",[29,4,31,9]],["S",[30,11,24,28]],["S",[30,11,36,28]],["L",[24,29,36,29]]],
+ medicine:[["L",[14,5,14,35]],["L",[14,5,26,5,26,35]],["L",[14,35,26,35]],["L",[14,20,26,20]]],
+ heart:[["L",[20,12,14,6,6,9,6,18,20,34]],["S",[20,12,26,6,34,9,34,18,21,33]]],
+ hammer:[["L",[8,5,8,14]],["L",[8,5,28,5,28,14]],["L",[8,14,28,14]],["S",[18,14,18,37]]],
+ needle:[["L",[8,35,31,6]],["D",[29,8,31,11]],["S",[31,9,34,22,22,30,15,26]]],
+ hide:[["L",[8,5,32,5]],["L",[8,5,8,35]],["L",[32,5,32,35]],["S",[14,11,11,22,14,30]],["S",[26,11,29,22,26,30]],["L",[14,31,26,31]]],
+ shirt:[["L",[4,10,14,4]],["L",[26,4,36,10]],["S",[14,4,20,9,26,4]],["L",[12,15,12,36,28,36,28,15]]],
+ book:[["L",[20,8,20,35]],["L",[19,9,5,8,5,33,19,34]],["L",[21,9,35,8,35,33,21,34]]],
+ brush:[["L",[30,5,35,10]],["S",[32,8,8,33]],["D",[6,33,8,36]]],
+ coin:[["L",[6,6,6,34]],["L",[6,6,34,6,34,34]],["L",[6,34,34,34]],["L",[15,15,15,25]],["L",[15,15,25,15,25,25]],["L",[15,25,25,25]]],
+ scale:[["L",[5,9,35,9]],["L",[20,4,20,34]],["L",[11,34,29,34]],["S",[6,10,3,22]],["S",[34,10,37,22]],["L",[2,23,10,23]],["L",[30,23,38,23]]],
+ key:[["L",[5,14,5,26]],["L",[5,14,16,14,16,26]],["L",[5,26,16,26]],["L",[16,20,36,20]],["L",[30,20,30,27]],["L",[35,20,35,26]]],
+ cart:[["L",[4,12,32,12]],["L",[5,12,9,25,28,25,31,12]],["D",[11,29,13,33]],["D",[25,29,27,33]],["S",[32,12,37,5]]],
+ boat:[["L",[3,24,37,24]],["L",[4,25,10,33,30,33,36,25]],["L",[20,3,20,24]],["S",[21,5,33,19,21,19]]],
+ anchor:[["D",[19,4,21,8]],["L",[11,15,29,15]],["L",[20,9,20,35]],["S",[6,23,10,33,20,35]],["S",[34,23,30,33,20,35]]],
+ road:[["S",[16,4,6,36]],["S",[24,4,34,36]],["D",[19,8,21,12]],["D",[19,18,21,23]],["D",[19,29,21,34]]],
+ bridge:[["L",[3,17,37,17]],["L",[6,17,6,35]],["L",[34,17,34,35]],["L",[6,34,10,28,15,25,20,24,25,25,30,28,34,34]]],
+ left:[["L",[35,20,8,20]],["L",[16,10,6,20,16,30]]],
+ up:[["L",[20,35,20,8]],["L",[10,16,20,6,30,16]]],
+ down:[["L",[20,5,20,32]],["L",[10,24,20,34,30,24]]],
+ in:[["L",[22,4,35,4,35,36,22,36]],["L",[4,20,27,20]],["L",[20,12,29,20,20,28]]],
+ here:[["L",[20,37,9,22,8,13,14,5,20,4,26,5,32,13,31,22,20,37]],["D",[19,13,21,17]]],
+ north:[["S",[20,3,10,36]],["S",[20,3,30,36]],["L",[11,35,20,28,29,35]]],
+ tree:[["L",[6,15,34,15]],["L",[20,3,20,37]],["S",[20,15,7,30]],["S",[20,15,33,30]]],
+ mountain:[["L",[4,34,36,34]],["L",[20,6,20,34]],["L",[7,14,7,34]],["L",[33,14,33,34]]],
+ field:[["L",[6,6,6,34]],["L",[6,6,34,6,34,34]],["L",[6,34,34,34]],["L",[20,6,20,34]],["L",[6,20,34,20]]],
+ well:[["L",[9,14,9,35]],["L",[9,14,31,14,31,35]],["L",[9,35,31,35]],["D",[19,3,21,9]]],
+ moon:[["L",[26,4,14,7,8,20,14,33,26,36]],["S",[26,5,20,12,19,22,24,33]]],
+ star:[["L",[4,15,36,15]],["S",[20,3,9,35]],["S",[20,3,31,35]]],
+ cloud:[["L",[10,22,4,16,11,10,20,4,29,11,36,17,30,22,10,22]],["S",[13,27,10,34]],["S",[21,27,18,34]],["S",[29,27,26,34]]],
+ sea:[["S",[3,13,9,9,15,14,21,10,27,14,35,10]],["S",[3,22,9,18,15,23,21,19,27,23,35,19]],["S",[3,31,9,27,15,32,21,28,27,32,35,28]]],
+ bell:[["D",[19,3,21,7]],["L",[8,30,12,13,20,9,28,13,32,30]],["L",[5,30,35,30]],["D",[19,33,21,37]]],
+ clock:[["L",[5,5,5,35]],["L",[5,5,35,5,35,35]],["L",[5,35,35,35]],["L",[20,11,20,21,28,25]]],
+ flag:[["L",[8,3,8,37]],["L",[8,5,32,10,9,19]]],
+ sword:[["L",[20,3,20,26]],["L",[9,26,31,26]],["L",[20,26,20,36]],["D",[18,35,22,38]]],
+ lamp:[["L",[12,6,12,22]],["L",[12,6,28,6,28,22]],["L",[12,22,28,22]],["L",[15,28,25,28]],["L",[16,34,24,34]],["D",[19,12,21,16]]],
+ letter:[["L",[5,9,5,31]],["L",[5,9,35,9,35,31]],["L",[5,31,35,31]],["L",[6,10,20,22,34,10]]],
+ song:[["D",[10,28,15,34]],["L",[18,30,18,5]],["L",[18,5,31,9,31,15]]],
+ open:[["L",[13,17,13,9,20,4,27,8]],["L",[9,17,9,35]],["L",[9,17,31,17,31,35]],["L",[9,35,31,35]],["D",[19,25,21,28]]],
+ stop:[["L",[16,5,16,18]],["L",[20,3,20,18]],["L",[24,5,24,18]],["L",[28,8,28,24]],["S",[11,15,11,27,20,36]],["L",[14,36,26,36]]],
+ yes:[["L",[6,20,15,31]],["S",[15,31,34,7]]]
 };
 function stroke(kind,a,w){
   const P=[];for(let i=0;i<a.length;i+=2)P.push([a[i],a[i+1]]);
@@ -5450,6 +6189,100 @@ function stroke(kind,a,w){
 }
 const brushD=k=>BR[k].map(([kind,a])=>stroke(kind,a,3.2)).join("");
 const sign=(k,cls)=>`<svg class="esg${cls?" "+cls:" br"}" viewBox="-2 -2 44 44" role="img" aria-label="${SIGNS[k].en}"><path d="${cls?SIGNS[k].d:brushD(k)}"/></svg>`;
+/* the numerals: the Ancients' seven-bar figures off their clocks and meters, brushed one bar a stroke */
+const SEG={A:[15,5,28,5],B:[28,5,26,20],C:[26,20,24,35],D:[11,35,24,35],E:[13,20,11,35],F:[15,5,13,20],G:[13,20,26,20]};
+const NUM={"0":["ABCDEF","zero","zire","zirou"],"1":["BC","one","wõ","wane"],"2":["ABGED","two","tu","tu"],"3":["ABGCD","three","tri","seri"],
+ "4":["FGBC","four","fò","fò"],"5":["AFGCD","five","fave","faive"],"6":["AFGEDC","six","si","sikese"],"7":["ABC","seven","sève","sèvane"],
+ "8":["ABCDEFG","eight","è","eite"],"9":["ABCDFG","nine","nã","naine"]};
+Object.keys(NUM).forEach(n=>{const [s,en,c,k]=NUM[n],cut=(a)=>{const dx=a[2]-a[0],dy=a[3]-a[1],l=Math.hypot(dx,dy),e=2/l;return [a[0]+dx*e,a[1]+dy*e,a[2]-dx*e,a[3]-dy*e]};
+ SIGNS["n"+n]={d:[...s].map(q=>{const a=cut(SEG[q]);return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${a[2].toFixed(1)} ${a[3].toFixed(1)}`}).join(""),en,c,k,o:"the seven-bar figure",g:"number"};
+ BR["n"+n]=[...s].map(q=>["L",cut(SEG[q])])});
+/* the first seventeen signs' groups (the signs added later carry theirs) */
+const G0={man:"people",eye:"people",water:"land",fire:"land",sun:"land",gate:"way",go:"way",high:"state",danger:"state",power:"state",
+ no:"state",loop:"state",seal:"state",home:"care",paper:"work",market:"work",word:"work"};
+Object.keys(G0).forEach(k=>{if(SIGNS[k])SIGNS[k].g=G0[k]});
+/* the frames: a sign drawn small inside another makes the sign of a place or a rule. The house of X is where X is made or sold;
+   the ministry's box round X is the State's office for X; the ring struck through X forbids it; the triangle round X warns of it.
+   a frame: strokes (brush), d (the cut form), the core's box [x, y, scale], ink ('seal' or 'ink'), the reading (X stands for the core's) */
+const FRAMES={
+ house:{en:"the house of",read:"X-sò",ink:"ink",box:[9,15,.55],d:"M2 13L20 3L38 13M6 13L6 38M34 13L34 38",
+  br:[["L",[2,14,20,3,38,14]],["L",[6,14,6,38]],["L",[34,14,34,38]]]},
+ office:{en:"the State's office of",read:"X-òfe",ink:"seal",box:[6.8,6.8,.66],d:"M3 3L37 3L37 37L3 37Z",
+  br:[["L",[3,3,3,37]],["L",[3,3,37,3,37,37]],["L",[3,37,37,37]]]},
+ no:{en:"no",read:"nò X",ink:"seal",box:[7.6,7.6,.62],over:true,d:SIGNS.no.d,br:BR.no},
+ beware:{en:"beware",read:"dẽze X",ink:"seal",box:[11.6,17,.42],d:"M20 3L37 36L3 36Z",
+  br:[["S",[20,2,3,36]],["S",[20,3,37,36]],["L",[3,37,37,37]]]}
+};
+const tfPts=(a,b)=>a.map((v,i)=>i%2?b[1]+v*b[2]:b[0]+v*b[2]);
+/* drawing operations: {d, fill (a brush outline) | stroke width, ink ('ink' | 'seal' | 'gold' | 'muted'), tf [tx, ty, s]} in a 40 x 40 cell */
+function signOps(k,form,ink,box){
+  const S=SIGNS[k];if(!S)return [];
+  if(form==="ico"||form==="cut")return [{d:S.d,stroke:form==="cut"?3.4:1.6,ink:ink||"ink",tf:box||[0,0,1],cut:form==="cut"}];
+  const B=BR[k].map(([kind,a])=>stroke(kind,box?tfPts(a,box):a,box?3.2*Math.max(.62,box[2]):3.2)).join("");
+  return [{d:B,fill:true,ink:ink||"ink",tf:[0,0,1]}];
+}
+function composeOps(frame,k,form){
+  const F=FRAMES[frame];if(!F)return signOps(k,form);
+  const core=form==="ico"||form==="cut"?signOps(k,form,"ink",F.box):signOps(k,"","ink",F.box);
+  const fr=form==="ico"||form==="cut"?[{d:F.d,stroke:form==="cut"?3.4:1.6,ink:F.ink,tf:[0,0,1],cut:form==="cut"}]
+    :[{d:F.br.map(([kind,a])=>stroke(kind,a,3.2)).join(""),fill:true,ink:F.ink,tf:[0,0,1]}];
+  return F.over?core.concat(fr):fr.concat(core);
+}
+/* the svg of a list of ops in one cell (the chart's view); ink as a CSS variable */
+const INKV={ink:"var(--ink,currentColor)",seal:"var(--seal,#b0352a)",gold:"var(--gold,#9a7a22)",muted:"var(--muted,#5b6672)"};
+function opsSVG(ops,cls,label){
+  return `<svg class="esgx ${cls||"brx"}" viewBox="-2 -2 44 44" role="img" aria-label="${label||""}">`+ops.map(o=>{
+    const t=o.tf&&(o.tf[0]||o.tf[1]||o.tf[2]!==1)?` transform="translate(${o.tf[0]} ${o.tf[1]}) scale(${o.tf[2]})"`:"";
+    const st=o.fill?`fill="${INKV[o.ink]}" stroke="none"`:`fill="none" stroke="${INKV[o.ink]}" stroke-width="${(o.stroke/(o.tf?o.tf[2]:1)).toFixed(2)}" stroke-linecap="${o.cut?"square":"round"}" stroke-linejoin="${o.cut?"miter":"round"}"`;
+    return `<path${t} d="${o.d}" ${st}/>`}).join("")+`</svg>`;
+}
+/* the readings of a sign or a framed sign: [worn, court, English] */
+function reading(frame,k){
+  const S=SIGNS[k];if(!S)return ["","",""];
+  if(!frame)return [S.c,S.k,S.en];
+  const F=FRAMES[frame],r=(x,y)=>F.read.replace("X",x).replace("-sò",y?"-sòpe":"-sò").replace("-òfe",y?"-òfese":"-òfe").replace("nò ",y?"nòu ":"nò ").replace("dẽze ",y?"deinza ":"dẽze ");
+  return [r(S.c,false),r(S.k,true),F.en+" "+S.en.split(/[;,]/)[0]];
+}
+/* a board: a sign as people put one up. spec: {dir 'v' (top to bottom, a hanging banner) | 'h' (left to right, a lintel or a
+   way stone), form '' (brushed) | 'cut' (carved), items: ['bread', 'house:bread', '#12' (a number), '~wòke' (sound-marks, small),
+   '!gold' (the next item in gold, as the Heirs' things are)]} -> {w, h, ops: [{d, fill|stroke, ink, tf}]}: a cell is 44 units */
+function marksOps(text,ink){
+  const svg=render(text,false),out=[],st=[[0,0,1]];
+  const re=/<(\/?)(g|path|circle)\b([^>]*?)(\/?)>/g;let m;
+  const tfOf=(a)=>{const t=[0,0,1],r=/(translate|scale)\(([^)]*)\)/g;let q;while((q=r.exec(a||""))){const n=q[2].trim().split(/[\s,]+/).map(Number);
+    if(q[1]==="translate"){t[0]+=t[2]*n[0];t[1]+=t[2]*(n[1]||0)}else t[2]*=n[0]}return t};
+  const comp=(p,c)=>[p[0]+p[2]*c[0],p[1]+p[2]*c[1],p[2]*c[2]];
+  while((m=re.exec(svg))){
+    const [,close,tag,attrs,self]=m,at={};attrs.replace(/([\w-]+)="([^"]*)"/g,(_,k,v)=>{at[k]=v;return ""});
+    if(tag==="g"){if(close)st.pop();else st.push(comp(st[st.length-1],tfOf(at.transform)));continue}
+    const tf=comp(st[st.length-1],tfOf(at.transform)),mk=/mk2/.test(at.class||""),dot=/dt/.test(at.class||"");
+    const d=tag==="path"?at.d:`M${+at.cx-+at.r} ${at.cy}a${at.r} ${at.r} 0 1 0 ${2*at.r} 0a${at.r} ${at.r} 0 1 0 ${-2*at.r} 0`;
+    out.push(dot?{d,fill:true,ink:mk?"seal":ink,tf}:{d,stroke:2.4,ink:mk?"seal":ink,tf});
+  }
+  const w=+/viewBox="[^ ]+ [^ ]+ ([^ ]+)/.exec(svg)[1];
+  return {ops:out,w:w,h:48};
+}
+function board(spec){
+  const dir=spec.dir||"v",form=spec.form||"",ops=[];let x=0,y=0,W=0,H=0,gold=false;
+  const put=(cellOps,cw,ch,scale)=>{const s=scale||1;
+    cellOps.forEach(o=>ops.push(Object.assign({},o,{tf:[(dir==="v"?(44-cw*s)/2:x)+o.tf[0]*s,(dir==="v"?y:(44-ch*s)/2)+o.tf[1]*s,o.tf[2]*s]})));
+    if(dir==="v"){y+=ch*s+4;W=Math.max(W,44);H=y}else{x+=cw*s+4;H=Math.max(H,44);W=x}};
+  (spec.items||[]).forEach(it=>{
+    if(it==="!gold"){gold=true;return}
+    const ink=gold?"gold":"ink";gold=false;
+    if(it[0]==="~"){const M=marksOps(it.slice(1),ink),s=dir==="v"?Math.min(.5,40/M.w):.5;put(M.ops,M.w,M.h,s);return}
+    if(it[0]==="#"){[...it.slice(1)].forEach(dg=>{if(NUM[dg])put(signOps("n"+dg,form,ink).map(o=>Object.assign(o,{tf:[2,2,o.tf[2]]})),40,40,dir==="v"?.8:.8)});return}
+    const [a,b]=it.includes(":")?it.split(":"):[null,it];
+    put((a?composeOps(a,b,form):signOps(b,form,ink)).map(o=>Object.assign({},o,{ink:o.ink==="ink"?ink:o.ink,tf:[o.tf[0]+2,o.tf[1]+2,o.tf[2]]})),44,44,1);
+  });
+  return {w:Math.max(W-(dir==="h"?4:0),1),h:Math.max(H-(dir==="v"?4:0),1),ops};
+}
+function boardSVG(B,label){
+  return `<svg class="eboard" viewBox="-4 -4 ${B.w+8} ${B.h+8}" role="img" aria-label="${label||""}">`+B.ops.map(o=>{
+    const t=` transform="translate(${o.tf[0].toFixed(2)} ${o.tf[1].toFixed(2)}) scale(${o.tf[2].toFixed(3)})"`;
+    const st=o.fill?`fill="${INKV[o.ink]}" stroke="none"`:`fill="none" stroke="${INKV[o.ink]}" stroke-width="${(o.stroke/o.tf[2]*Math.min(1,o.tf[2]*1.6)).toFixed(2)}" stroke-linecap="${o.cut?"square":"round"}" stroke-linejoin="${o.cut?"miter":"round"}"`;
+    return `<path${t} d="${o.d}" ${st}/>`}).join("")+`</svg>`;
+}
 /* the sound-marks: consonant parts drawn in 0..20 x 0..28 */
 const CP={"":"M10 2L10 26",p:"M2 4L18 4M6 4L6 27",t:"M2 9L18 9M10 2L10 27",k:"M3 4L17 4L8 27",m:"M3 5L3 25L17 25L17 5",
  n:"M4 3Q16 8 7 27",s:"M16 3L5 14L17 26",f:"M3 5L17 5M11 5Q3 16 11 27",l:"M9 2L9 21Q9 27 17 25",r:"M3 8Q11 1 16 9Q12 17 4 17L17 27",
@@ -5502,14 +6335,42 @@ function render(text,alpha){
   const W=Math.max(x,10);
   return `<svg class="ets" viewBox="-2 -2 ${W+4} 48" role="img" aria-label="${String(text).replace(/"/g,"")}">${g}</svg>`;
 }
+/* Eternian script end */
 window.KR=window.KR||{};
 KR.eternian=(t,el)=>{el.innerHTML=render(t,false)};
+KR.etBoard=(spec,label)=>boardSVG(board(spec),label);
 KR.etSign=k=>sign(k,"");
 const root=document.getElementById("eternian");if(!root)return;
 root.querySelectorAll("[data-sign]").forEach(el=>{el.innerHTML=el.dataset.sign.split(/\s+/).map(k=>sign(k,el.dataset.cls||"")).join("")});
 root.querySelectorAll("[data-marks]").forEach(el=>{el.innerHTML=render(el.dataset.marks,false)});
 const sg=document.getElementById("et-signs");
-if(sg)sg.innerHTML=Object.keys(SIGNS).map(k=>{const s=SIGNS[k];return `<div class="sgn"><div class="pr">${sign(k,"ico")}<i>→</i>${sign(k,"cut")}<i>→</i>${sign(k,"")}</div><b>${s.en}</b><div class="rd"><span class="c">${s.c}</span> · <span class="k">${s.k}</span></div><span class="o">${s.o}</span></div>`}).join("");
+const cardOf=k=>{const s=SIGNS[k];return `<div class="sgn"><div class="pr">${sign(k,"ico")}<i>→</i>${sign(k,"cut")}<i>→</i>${sign(k,"")}</div><b>${s.en}</b><div class="rd"><span class="c">${s.c}</span> · <span class="k">${s.k}</span></div><span class="o">${s.o}</span></div>`};
+const GROUPS=[["people","People"],["food","Food and drink"],["care","Lodging and care"],["work","Trades and things"],["way","Roads and ways"],["land","Land, sea and sky"],["state","The State and the day"]];
+if(sg)sg.innerHTML=GROUPS.map(([g,t])=>`<h3>${t}</h3><div class="signs">${Object.keys(SIGNS).filter(k=>SIGNS[k].g===g).map(cardOf).join("")}</div>`).join("");
+const nm=document.getElementById("et-nums");
+if(nm)nm.innerHTML=Object.keys(NUM).map(n=>cardOf("n"+n)).join("");
+const fr=document.getElementById("et-frames");
+const FX={house:[["bread","a bakery"],["bed","an inn"],["bath","a bathhouse"],["hammer","a smithy"],["eat","an eating-house"],["book","a school"],["heart","a hospital"]],office:[["paper","the Records Office"],["coin","the Treasury"],["anchor","the harbour office"],["scale","a court"],["letter","the post office"]],no:[["fire","no fires"],["sword","no weapons"],["in","no entry"]],beware:[["fire","fire risk"],["sea","deep water"],["cart","carts crossing"]]};
+if(fr)fr.innerHTML=Object.keys(FRAMES).map(f=>`<div class="frm"><h3>${FRAMES[f].en} …</h3><div class="fx">${FX[f].map(([k,cap])=>{const r=reading(f,k);
+  return `<div class="sgn">${opsSVG(composeOps(f,k,""),"brx",cap)}<b>${cap}</b><div class="rd"><span class="c">${r[0]}</span> · <span class="k">${r[1]}</span></div></div>`}).join("")}</div></div>`).join("");
+const bd=document.getElementById("et-boards");
+const BOARDS=[
+ ["banner","A bakery's banner: the house of bread, the Wòke family",{dir:"v",items:["house:bread","~wòke"]}],
+ ["banner","An eating-house that serves wine",{dir:"v",items:["house:eat","house:wine"]}],
+ ["lintel","A lodging house's lintel: beds and a bath",{dir:"h",items:["house:bed","house:bath"]}],
+ ["plaque","The Records Office",{dir:"h",items:["office:paper"]}],
+ ["plaque","The harbour office",{dir:"h",items:["office:anchor","~fapò"]}],
+ ["plaque","A district court",{dir:"h",items:["office:scale"]}],
+ ["lacquer","An Heir's house",{dir:"h",items:["!gold","power","!gold","home"]}],
+ ["warn","No fires",{dir:"h",items:["no:fire"]}],
+ ["warn","No weapons past this gate",{dir:"h",items:["no:sword","gate"]}],
+ ["warn","Beware: deep water",{dir:"h",items:["beware:sea"]}],
+ ["stone","A way stone: the harbour, 12 miles that way",{dir:"h",form:"cut",items:["go","anchor","#12","~mau"]}],
+ ["stone","A ward's gate post: the seventh ward",{dir:"v",form:"cut",items:["#7","home"]}],
+ ["lintel","A fishmonger's price board: three fish for two coins",{dir:"h",items:["fish","#3","coin","#2"]}],
+ ["lintel","Open by day; closed",{dir:"h",items:["open","sun","seal"]}]
+];
+if(bd)bd.innerHTML=BOARDS.map(([cls,cap,spec])=>`<figure class="bd ${cls}">${boardSVG(board(spec),cap)}<figcaption>${cap}</figcaption></figure>`).join("");
 const mk=document.getElementById("et-marks");
 if(mk){
   const cell=(t,lab,sub,alpha)=>`<div class="mk">${render(t,alpha)}<b>${lab}</b><span>${sub||""}</span></div>`;
@@ -6005,11 +6866,18 @@ window.KR=window.KR||{};KR.talei=(t,el)=>render(t,el);
    ["eternian","Eternian","the Eternal State & the Utari-Kuran chain (Hayrant, Hueru-Kuran, Timpar-Kuran)","Lowland English worn to single syllables under icon-signs; on the Western Wall, Ainu-like Hayrant — mutually intelligible with coastal Hueru-Kuran and the raiding Timpar-Kuran of the Veiled Mountains; clicks on Farside; Yusar avoidance speech in Carcosa.","Tẽ-tè"],
    ["argot","Matok","the northern traders and the dam basins","A trade argot of capital Eternian, Jamṭōkku and Izani: Jimjam's numbers and measure words, the Empire's road and gold, the State's market and paper. Written in Izani letters, with the Eternian signs every trader knows dropped in.","Matok"],
    ["zeijani","Zeijani","the Zeijani of Dhelv and the ash nomads","Brother tongues, cousins of Chichani, gone Babylonian and Cappadocian. Latin letters chiselled into tuff until every stroke became a wedge.","Zeijanī"],
+   ["ria","Rīwa-Tōka & Līwa-Tōga","the two Rian dynasties of the north-east river","Two dynastic tongues as close as Castilian and Catalan: the same words with regular differences (Low <i>Pīta</i>, High <i>Kwīda</i>). One 64-sign Amber-Seal syllabary for both.","Rīwa"],
+   ["kulaneva","Külaneva-Tooki","the free towns of Arc Head and the Ikki","English worn the way Finnish takes in loans: <i>Viljami</i>, <i>Riitta</i>, farmstead houses in <i>-la</i>. Faded into Sumi-Tōka in Mo-Veche.","Külaneva"],
+   ["molu","Mōlü-Tōkü","the Mōlü-che of Moleshelf","Mapuche-shaped, every word closing on <i>ü</i>; and a ground-thump speech stamped through the loess for the mole folk's vibration sense.","Mōlü"],
+   ["yonni","Yonni-Zāg","the Spear-Queens of Yonni","Sarmatian riders with an epic air: <i>sp, p &gt; sf, f</i>, <i>h &gt; kh</i>; twins share one name-root, and the spear-women earn their bynames.","Sfīra"],
+   ["kimr","Kimr tog","the Kimr, keepers of the Labyrinth","The keepers' English worn Welsh-shaped (<i>ll</i>, <i>dd</i>, <i>ff</i>) with a Hopi grammar: a herd is a word said twice, the dead are always plural, and a held virtue softens its noun.","Kimr"],
+   ["crook","Vardzi-Ena & the coast","the gorge kingdoms, the Fleet-born and the Shore-kin","Kartvelian ejectives in the gorges, whale-coda clicks among the divers of the Ark-Fleet, and the Arch's four-strand creole.","Khāi-Gēti"],
+   ["beyond","Beyond speech","the Lizardmen, Frogmen, Hush-kin, Screamers and Sasquatch","Thought-signs that outlive the body, neighbours' tongues in a croak, sign names, the captives' old names, and what the neighbours call the silent ones.","Still-Water"],
    ["shumari","Shumari","the Mamluk highland refuge of Shumar","Near-cousin of Nazari and Zeijani, evolved to sound like Akkadian and Japanese. Slave-soldiers inverted into a ruling Sword-Caste (-šu) recruited through the Ordeal; mandatory grammatical caste; an invented 28-letter blade alphabet that helped shape Vothic.","Šumārum"],
   ];
   const cards=document.getElementById("cards");
   cards.innerHTML=CARDS.map(c=>`<button type="button" class="cardx" data-go="${c[0]}"><span class="nm">${c[1]}</span><span class="who">${c[2]}</span><span class="d">${c[3]}</span><span class="go">Open ${c[1]} →</span></button>`).join("");
-  const FAM=[["sun", "sun", "sun", "san", "sun", "sun", "sun", "sun", "san", "sunos", "są", "san", "suŋ", "son", "son", "san", "san", "tzun", "sunu", "ṣunum", "ṣunun", "ṣan", "aṣan", "tjun", "sana", "sān", "sõ", "sõ", "sã", "san", "san"], ["star", "star", "star", "sta", "star", "tar", "stur", "stjar", "sutar", "starros", "istar", "sıtar", "ïstaar", "istar", "satar", "saṭār", "astar", "tzhar", "stāru", "ṣṭārum", "suṭāru", "istār", "tastart", "tjarra", "tā", "tā", "ta", "ca", "sitār", "tar", "estar"], ["ship", "ship", "ship", "shippo", "ship", "ship", "ship", "šip", "sip", "sipos", "ship", "şip", "sip", "xipa", "xipa", "shippu", "sip", "sip", "šippu", "šippum", "šippu", "šib", "ašif", "tjipa", "sipi", "sí", "si", "si", "śip", "sipa", "xip"], ["war", "war", "war", "wo", "waar", "wa", "wor", "vor", "wor", "uaros", "baar", "vor", "boor", "guar", "war", "vār", "ouar", "vorh", "māru", "wārum", "wārun", "wār", "awar", "warra", "vā", "wo", "wò", "wò", "wār", "wur", "uur"], ["gold", "gold", "gold", "gol'", "gowd", "gol", "gow", "golt", "korut", "goldos", "gol", "golt", "goold", "golda", "golda", "goḷḍu", "gould", "gol", "guldu", "guldum", "gurudun", "jūld", "aguld", "kurlta", "kolo", "kǒ", "gou", "gou", "ghol", "qolta", "kult"], ["fire", "fire", "fire", "foya", "fah", "faya", "fa", "fajr", "payar", "viros", "paar", "fayır", "paayar", "fira", "faia", "faiyar", "phyr", "vairh", "pēru", "pērum", "pāyaru", "fāyar", "afayar", "payarra", "faia", "pāi", "fa", "fa", "phāyar", "payar", "faiar"], ["thing", "thing", "thing (dental th)", "ting", "thing", "ting", "theng", "ting", "sin", "đingos", "łį", "sin", "tiŋ", "tiñ", "tin", "tiṅ", "thing", "thing", "šingi", "šingim", "šingun", "thinj", "atin", "tjinga", "tiñi", "tīn", "tĩ", "cĩ", "thĩ", "tin", "zin"], ["the lab", "the lab", "the lab", "da labbo", "Tlab", "Dalab", "lab", "labet", "rap", "Labos", "", "lap", "lhab", "de laba", "Laba", "da labbu", "", "", "ze-labbu", "ze-labbum", "ze-rabun", "al-Labbū", "alabbu", "ta lapa", "te lapa", "lǎ", "La", "La", "", "ta lapa", "ze lap"]];
+  const FAM=[["sun", "sun", "sun", "san", "sun", "sun", "sun", "sun", "sun", "san", "san", "swn", "sunos", "sani", "są", "sanni", "sani", "san", "san", "sünü", "suŋ", "son", "sāną", "sāna", "son", "san", "san", "tzun", "sunu", "ṣunum", "ṣunun", "ṣan", "aṣan", "tjun", "sana", "sān", "sõ", "sõ", "sã", "san"], ["star", "star", "star", "sta", "star", "tar", "stur", "stjar", "star", "stār", "sutar", "sdar", "starros", "stāri", "istar", "taari", "tari", "tar", "sıtar", "tārü", "ïstaar", "istar", "sitāra", "sidāla", "satar", "saṭār", "astar", "tzhar", "stāru", "ṣṭārum", "suṭāru", "istār", "tastart", "tjarra", "tā", "tā", "ta", "ca", "sitār", "estar"], ["ship", "ship", "ship", "shippo", "ship", "ship", "ship", "šip", "schip", "shif", "sip", "shib", "sipos", "shipi", "ship", "sippi", "sipi", "sipa", "şip", "shipü", "sip", "xipa", "sīpa", "sīkwa", "xipa", "shippu", "sip", "sip", "šippu", "šippum", "šippu", "šib", "ašif", "tjipa", "sipi", "sí", "si", "si", "śip", "xip"], ["war", "war", "war", "wo", "waar", "wa", "wor", "vor", "vor", "vōr", "wor", "wor", "uaros", "vori", "baar", "voori", "wori", "wur", "vor", "wōrü", "boor", "guar", "wōra", "wōla", "war", "vār", "ouar", "vorh", "māru", "wārum", "wārun", "wār", "awar", "warra", "vā", "wo", "wò", "wò", "wār", "uur"], ["gold", "gold", "gold", "gol'", "gowd", "gol", "gow", "golt", "golt", "gōld", "korut", "gowld", "goldos", "gōldi", "gol", "koolti", "kolti", "qolta", "golt", "gōldü", "goold", "golda", "gōluda", "gōluda", "golda", "goḷḍu", "gould", "gol", "guldu", "guldum", "gurudun", "jūld", "aguld", "kurlta", "kolo", "kǒ", "gou", "gou", "ghol", "kult"], ["fire", "fire", "fire", "foya", "fah", "faya", "fa", "fajr", "veier", "fīyar", "payar", "ffair", "viros", "fāieri", "paar", "vaijeri", "waijeri", "payar", "fayır", "faiü", "paayar", "fira", "fiya", "hwiya", "faia", "faiyar", "phyr", "vairh", "pēru", "pērum", "pāyaru", "fāyar", "afayar", "payarra", "faia", "pāi", "fa", "fa", "phāyar", "faiar"], ["thing", "thing", "thing (dental th)", "ting", "thing", "ting", "theng", "ting", "dink", "thing", "sin", "thing", "đingos", "tingi", "łį", "tinki", "tinki", "tin", "sin", "dingü", "tiŋ", "tiñ", "łīną", "hlīna", "tin", "tiṅ", "thing", "thing", "šingi", "šingim", "šingun", "thinj", "atin", "tjinga", "tiñi", "tīn", "tĩ", "cĩ", "thĩ", "zin"], ["the lab", "the lab", "the lab", "da labbo", "Tlab", "Dalab", "lab", "labet", "lap", "lab", "rap", "lab", "Labos", "labi", "", "lapi", "lapi", "ta lapa", "lap", "labü", "lhab", "de laba", "lāba", "lāgwa", "Laba", "da labbu", "", "", "ze-labbu", "ze-labbum", "ze-rabun", "al-Labbū", "alabbu", "ta lapa", "te lapa", "lǎ", "La", "La", "", "ze lap"]];
   document.getElementById("fam").innerHTML=FAM.map(r=>`<tr>${r.map((c,i)=>i?`<td class="m">${c||"—"}</td>`:`<td>${c}</td>`).join("")}</tr>`).join("");
 
   const secs=[...document.querySelectorAll("section.tongue")];
