@@ -1741,6 +1741,42 @@ not the three summit cells inside its oval that it left alone, so edit 45 left a
 - The model key `edit_545b` marks the edit. test_smodel section 35 checks the three cells and the summit, and the lake
   check reads the volcano at 856,1532.
 
+## Repair (2026-12-03): edit 44 and the South Rim benches back after the godot-unity merge
+
+The merge of `origin/godot-unity` into main (`2d5c038d0`, on `claude/merge-godot-unity`) took integration-4's side for
+every raster but `z.png`, and for the one-line `defRegs` and `defSetts`. It kept edits 45/45b and lost edit 44 (the Oidong
+Valley) and the South Rim benches (`bf0ddb260`, its author's "edit 45", key 5.1e45: three benches, Kraghoul and the five
+Warden towns). `3adc14964` merges them back cell by cell and record by record; no cell or record was changed by both
+sides except Guari's notes, which keep integration-4's. The benches' model key is now `edit_545_benches`, since edit 45
+holds `edit_545`. Lesson: a binary or one-line file in a merge takes one side whole; check every raster against both
+parents (`git rev-parse <rev>:<path>` per side) after any merge that crosses a model edit.
+
+## 5.1 edit 46 (2026-12-03): Mount Abora, the long isle's island cone (key 5.1e46)
+
+The owner, 2026-12-03 (D11a of `openworld/xanadu-sphere/handoffs/00-MASTER.md`): Mount Abora moves in to about 15-19 km
+north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle from the Lake Gate quays, an Atitlan-style
+cone about 3,000 m over the lake. That spot is Grēṭ-Āil, the long isle, and the owner chose "Do A": the isle becomes
+Abora's island cone, with the Azure Dream's cove on its south flank and Grēṭ-Āil's seats kept.
+
+Abora had never been on the model. It stood only in `settlements/xanadu/tools/bake_erehwon_station.py`'s `CONES`, on the
+north shore 34.5 km out; that copy is dropped, and the station bake follows the model.
+
+`edit_546_abora.py`:
+- Centre: Antigravity's point (-1,500, -19,000) in Erehwon's station frame, px **840.25,1498.4**, 19.1 km from the pin,
+  4.5 degrees west of north.
+- Profile: ground = max(model, -520 + 3,000 (1 - r/R)^2.15) inside R = 8.5 km, the station bake's cone, so it only
+  raises. The summit cell 840,1498 takes the full rise: **2,480 m**.
+- 43 cells raised, 23 of them lake cells that turn dry. The isle grows from 88 to 111 cells (x 834-856, y 1495-1503).
+- The cone's foot stops short of every Azure Dream seat: the cove head 845.075,1502.493 (12.7 km), the summit station
+  844.545,1499.98 (9.2 km), the west-end village (11.1 km), the north-shore and east-end villages. The script refuses
+  to run if any of them would move.
+- The rasters follow through edit 32's `finish`. A landform record `lf_abora` (kind `stratovolcano`) carries the cone's
+  centre, radius and crest for the bakes.
+- test_smodel section 36 checks the summit, the distance and the seats' ground.
+- Owed downstream: re-cut `openworld/xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift` and
+  `settlements/azure-dream`'s region; then the Erehwon station bake (`godot/data/erehwon-vale`) and any sight line that
+  crosses the isle westward (the Azure Dream summit station's lamp, Erehwon's views, Phēr's).
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

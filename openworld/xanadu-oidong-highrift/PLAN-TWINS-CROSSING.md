@@ -156,7 +156,7 @@ Catch. Build open world caverns now"*:
 
 The questions as they were put:
 
-1. **Where is the Hermitage:** the White pipe field at about 1015,1430 (the gills plan and the lore), or the map pin at 1035,1535? If the pipe field, the pin moves through the scale-model session's queue and the sim's record follows.
+1. **Where is the Hermitage:** the White pipe field at about 1015,1430 (the gills plan and the lore), or the map pin at 1035,1535? If the pipe field, the pin moves through the scale-model session's queue and the sim's record follows. Answered: the model's pin is 1015,1430 (scale-model session, 2026-12-03).
 2. **How many monks:** two or three (the gills plan, the owner's 2026-11-02 words), with the Catch sim's 15 (a guess of mine) brought down to match? Or a larger house now that it is a caravan stop?
 3. **Route A's start:** the Vale's portal at the Alph's chasm (938,1496, the Twins plan), with the Strongbow feeder as a branch, or Strongbow only? The sim's rounds follow the answer.
 4. **The region:** a new `openworld/twins-crossing` (this plan), or grow `xanadu-oidong-highrift` north over the Twins?

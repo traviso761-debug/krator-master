@@ -70,7 +70,7 @@ polity polygon covers the Catch (`TRADE-SCOPE.md:68`, "no polity polygon").
 | `sfgtxw10kr` (pin) | **Strongbow** | arcology | 1001,1596 | cliff arcology in the Xanadu-Oidong scarp; top ~1,400 m, foot ~3,100 m lower; "its elevator is the way between the two" (pin note, 5.1e5). The Sultan's royal lift and toll gate (`core/simulation/PROPOSAL-XANADU.md` section 9, Q4) |
 | `sl758m2396` (pin) | Kirstabal | village | 989,1600 | Xanadu Sultanate; the Xanadu floor below Strongbow (-1,661 m) |
 | `gem_twins_pass` (pin) | **The Twins** (fort) | fort | 1042,1525 | Gemini's "Twins Pass Wardenry": "Geothermal steam-vent pass fort between Stair and Strongbow"; pop 420 in Gemini's model (`gemini_trade_model.py:375, 1007-1019`). No lore |
-| `sttkxo9ndy` (pin) | **White Gills Hermitage** | outpost | 1035,1535 | Order of Historians; the Monks' hermitage in the White pipe field "doubles as a caravan stop ... passing news and rumors from travelers to Longsong" (the owner, `biomes/gills/PLAN.md:34-36`) |
+| `sttkxo9ndy` (pin) | **White Gills Hermitage** | outpost | 1015,1430 | Order of Historians; the Monks' hermitage in the White pipe field "doubles as a caravan stop ... passing news and rumors from travelers to Longsong" (the owner, `biomes/gills/PLAN.md:34-36`) |
 | `T.horns` | Brotherhood guild house, Strongbow | house | 1001,1597 | 300 people (`core/region/data/xan-tune.js:159`) |
 | `T.horns` | Brotherhood house at the Stair gate | house | 1106,1442 | "off the map; its table is Stair's", 0 people (`xan-tune.js:160`) |
 | `T.horns` | factor houses | | Erehwon 806,1515 (40), Qiblai 922,1594 (40), Theodiga 908,1534 (20), Kirstabal 989,1599 (20), Phēr 810,1482 (20), Thalaba 839,1463 (20) | `xan-tune.js:161-163` |
@@ -139,7 +139,7 @@ Stair 1.35 atm (`openworld/RESOURCES-SETTLEMENTS.md:281`).
 | Trap F1 / F2 | 968,1442 / 1068,1528 | 4,720 / 4,571 | -2 / -1 | 251 | ET | | |
 | Trap L1 / L2 | 992,1465 / 1035,1493 | 4,890 / 5,633 | 7 / 3 | 235 / 220 | ET / EF | volcanic | |
 | The Twins fort | 1042,1525 | 4,449 | -1 | 251 | ET | granite | |
-| White Gills Hermitage | 1035,1535 | 3,438 | 5 | 282 | Dsc | sedimentary | |
+| White Gills Hermitage | 1015,1430 | 3,746 | 5 | 282 | Dsc | sedimentary | |
 | Lasso pass | 1040,1566 | 4,207 | -1 | 251 | ET | granite | |
 | **Strongbow** | 1001,1596 | 1,400 | 14 | 800 | Cfb | rift | Keb Riwā (r107) 4 km, 750-780 m³/s (the cataract river) |
 | Kirstabal | 989,1600 | -1,661 | 33 | 1,255 | Af | rift | Keb Riwā 5 km |
