@@ -415,17 +415,62 @@ through their domain session's brief.
 
 ---
 
-## 10. Where things stand, 2026-12-03
+## 10. Rules added 2026-12-03 (owner-approved)
 
-- **Stage 8:** signed off, `origin/claude/stage8` at `6f814a7dd`, `main` untouched. Gallery republish (D32) waits
-  on the owner.
+These came from what went wrong while coordinating Stage 8. They apply to every session from now on.
+
+1. **Git-ignored build output lives in one shared store.** Character pieces, Godot kit packs and gen bundles are
+   written to one store outside the worktrees, filed by content hash, and every worktree hard-links from it (or the
+   output goes into LFS, decided per kind). Removing a worktree must never lose work. Until the store exists, a
+   session that makes such output names where it is in its hand-off, and the coordinator checks for outputs held in
+   only one worktree before any cleanup. (2026-12-03's cleanup deleted 1.9 GB of pieces held only in
+   `zealous-wiles`.)
+2. **Integrate in small, frequent waves on one trunk.** `main` is the only trunk. Side lines (`godot-unity`, a
+   stage branch) merge into it at the next wave and don't live on for weeks; Stage 8 ended 1,500 commits ahead,
+   which made its merge a project of its own. Waves run every week or two. An all-builds rebuild is kept for changes
+   to `core/`, the catalog or a vendored kit.
+3. **Closing a session is part of finishing it.** A session is archived at hand-off, once its branch is merged
+   (with the owner's agreement as standing practice). A registry file, `SESSIONS.md` at the repo root, kept by the
+   coordinator, lists what is running: session, branch, worktree, the files it owns, its state. The coordinator
+   prunes against it every week. (2026-12-03 found 314 open sessions and 181 worktrees.)
+4. **Long jobs outlive their session.** Verifies, rebuilds and cloud runs start as their own processes, writing a log
+   and a heartbeat file (`harness.py` lanes already do). A watchdog script, not a session, stops a cloud machine after
+   a set idle time. An app restart can then neither kill nor hide a job. (Integration 2 once sat dead mid-turn for
+   7 h while a cloud machine billed.)
+5. **Contracts are data, and checks enforce them.** The measurement table (section 5), the one event vocabulary
+   shared by animation, sim and audio, and the sim's parameter table and tuning ledger (2c) are each one registry
+   file. `test_all` fails on: an action with no clip; a clip event with no cue; a prop or seat with no socket; a
+   settlement off its peers without a ledger entry. A **parity test** checks that three.js and Godot, reading the
+   same records, give the same results.
+6. **Standing approvals for low-risk steps.** The owner may grant standing approval for named low-risk steps (for
+   example, "merge into godot-unity once its tests pass"), written down in this file with the date. `main`, the
+   gallery, pushes, and anything that costs money stay one yes at a time, given in the session that acts.
+7. **State lives in files; models fit the work.** A long-lived master keeps a short **State** section at the top of
+   its `PLAN.md` (what's done, what's in flight, the next three steps, open decisions), updated at every milestone,
+   because its conversation will be summarised and lose detail. Mechanical work (archiving, rebuild triage, verify
+   sorting, inventories) runs on a smaller model; design and integration stay on the strongest one.
+8. **Sign-off has a deadline.** The Sim master (and any master asked to sign off) answers by its next turn. If it
+   hasn't, the build goes ahead with the mechanic behind a switch, and the master settles it at integration.
+
+---
+
+## 11. Where things stand, 2026-12-03
+
+- **Stage 8:** on `origin/main` at `af55b100f` (merged with main's 26 Menagerie commits). The gallery is republished
+  from it as 22 parts (`gallery/README.md` on `claude/stage8`, `51ae8d856`).
+- **The machine, cut to four jobs on the owner's word:** Antigravity on Oidong/Xanadu, Gemini's garments folding into
+  `godot-unity`, Integration 2, and the Battered Isle open-world port. 305 sessions archived.
+- **Next goal: the Xanadu sphere,** fully playable in Godot. Its master and sub-session handouts are in
+  `openworld/xanadu-sphere/handoffs/`.
 - **Left open for the next all-builds rebuild:**
   - the hamlet test's ~40 new wood-use words (the fix would reach 609 pages);
   - the missing biome fragments on 206 pages (MINSET);
   - `check_cells --strict`;
   - the 64 dependencies between builds listed in `MODULARITY-PLAN.md`.
-- **godot-unity:** on origin at `a7942a014`, carrying the mech seats, the crater fire, and carry-the-fallen and
-  captives. Captives aren't wired into Esper yet.
+- **godot-unity:** carries the mech seats, the crater fire, carry-the-fallen and captives (wired into Esper), the
+  kilt fixes and the Bus Wizard. The owner asked on 2026-12-03 for it to be merged into `main`; that merge is
+  Integration's (about 106 conflicts, 66 of them generated pages and builds' records, plus the scale model's twelve
+  rasters and `model.json`, which re-run rather than merge).
 - **Unpushed branches to merge next** (on the owner's word):
   - Fits' kilt hem fix, `c8d214e30`;
   - combat and mocap, `claude/zealous-wiles-500c7d`;

@@ -1,0 +1,148 @@
+# The Xanadu sphere: master handout
+
+Written 2026-12-03 by the build coordinator, from the owner's brief of that day. Read
+`HANDOFF-SESSION-ARCHITECTURE.md` (repo root) first: this session is a **region master** (its section 3) and follows
+its rules (sections 7, 8 and 10). The sub-session handouts are the other files in this folder.
+
+## State (keep this current at every milestone: rule 10.7)
+
+- Done: nothing yet under this plan. A coarse Godot sphere exists (below).
+- In flight: none.
+- Next three steps: settle the decisions in section 3 with the owner; start sub-sessions 01 and 06; write the town
+  table (01) and the dev/game toggle (06).
+- Open decisions: section 3.
+
+## 1. The goal
+
+Bring **the Xanadu sphere** up to a fully playable, fully fleshed-out Godot open world:
+- **Terrain and map** at the level of the Oidong / High Rift valley (`godot/oidong.gd`) and the Eastern Highlands open
+  world (`godot/ehighlands_open.gd`): ring-streamed ground, water, trails, towns mounted as you approach.
+- **An embodied sim** at the level of Skywatch (`godot/skywatch.gd`, `skywatch/sw_sim_layer.gd`): named, persistent
+  citizens with homes, work, meals and beds, porters and carts, caravans, a closed ledger, every good a physical prop.
+- **Combat and party mechanics** like Esper and the Party Yard (`godot/krator/party/`, `krator/combat/`,
+  `esper/es_fight.gd`), with a **dev mode / game mode toggle**: in game mode the player controls the party.
+- **Society and politics, all running:** trade, governance (the Sultanate, the Prismarchy and its eight orders, the
+  provinces' dues), crime and law, raids both ways against semi-abstracted lizardmen, pilgrimages, the History Monks,
+  mercenaries, and the guilds and merchant houses at work.
+- **Basic ruin and dungeon exploration.**
+- **Fauna and an ecosystem** on the open world, the Stalkers of the Catch among them, and **weather** with effects.
+- **Audio, graphics, props, animations and furniture** enough that it feels lived in.
+
+**Out of scope for this stage:** the mid-rift and the rest of the Catch-bowl corridor (the next stages, once the sphere
+is done). The lizardmen are semi-abstracted: their towns aren't built; their war bands, raids, trade and diplomacy are.
+
+## 2. What exists (read before planning)
+
+**The sphere in Godot, coarse:** `openworld/xanadu-sphere/tools/export_godot.py` joins seven scale-model polygons
+(xanadu, opal valley, Oidong, twins, godshearth, the catch, High Rift) at 2 km/px into `godot/data/xanadu-sphere/`;
+`godot/xanadu_sphere.gd` (+ `krator/xanadu_sphere_populator.gd`) draws ArrayMesh terrain with a heightfield collider,
+KCOAST shores, MultiMesh flora, a live [T] tuner, `KSimWorldPolities` + `KSimPolityHud`, setpiece GLBs per subregion,
+caravan and watercraft splines; tests `tests/xanadu_sphere_test.gd`, `xanadu_sphere_perf_probe.gd`. It links into 1:1
+scenes that exist: erewhon, qiblai, gihon, strongbow, lightwall, oidong, xanadu_lake_town, xanadu_march_post,
+catch_bowl. It has **no settlement-grade ground, no baked hydrology or trails, no embodied sim, no towns at 1:1 in the
+world**. A second overworld, `godot/xanadu_rift.gd`, reads `data/sim/south_integration_sim.json`.
+
+**Plans already written, which this one takes over or builds on:**
+- `settlements/xanadu/BUILD-PLAN.md` (phase A mostly built 2026-11-23; A6 life and interiors partly; A10 not) and
+  `settlements/xanadu/STACK-PLAN.md` (XS0-XS2 done or open; **XP1-XP6, the after-Stage-8 sessions, are now
+  unblocked**: Stage 8 is on `main`).
+- Regions in `openworld/SITES.json`: `xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift`,
+  `oidong-highrift`; six provinces have no region yet (Bhēl, Qāṭarāq, Gōlḍ-Mārch, Siqārp, Ōpal-Bhālī, Mārchiz).
+- The society: `core/region/data/xan-tune.js` (`XAN_TUNE`, built and tested: Treasury, provinces' dues, the Sultan's
+  Fifth, Qiblai's fealty; phases X0-X2), `core/simulation/PROPOSAL-XANADU.md` (X3-X5 planned),
+  `PROPOSAL-SOUTH-INTEGRATION.md`, `LIZARDMEN-CENSUS.md`, `PLAN-POLITICS.md` (a draft, not built), the master scopes
+  in `core/region/*-SCOPE.md` (mercenaries, monastery network, relics, espionage, contraband and law, bandits,
+  convoys, the west rift, the continental census), `LORE.md` (the Prismarchy, l. 587-618; the guilds, l. 560).
+- Godot society code: `krator/sim/ksim_world_polities.gd`, `ksim_governance.gd` (a `PRISMARCHY_SEAT` archetype,
+  defined but attached to nothing), `ksim_polity_hud.gd`, `krator/news.gd` (KNews, wired only to Skywatch),
+  `krator/crime.gd`, `krator/unrest.gd`. **The Godot layer does not read `XAN_TUNE` yet.**
+
+**Who else works here.** Antigravity is fixing Oidong and Xanadu and doing region-master work there now. Before
+starting, agree with the owner who holds what (section 3, D0), so two masters never edit the same files.
+
+## 3. Decisions to settle with the owner first
+
+Proposed defaults in brackets; the master takes them if the owner doesn't say otherwise.
+
+- **D0. Who is master:** this session, Antigravity, or this session with Antigravity as the Oidong sub-session?
+  [This session masters the sphere; Antigravity keeps Oidong/High Rift and the Longsong monastery as its own area
+  and hands in through integration.]
+- **D1. The sphere's extent for this stage:** the 7-polygon export includes the Catch and High Rift. [Build to full
+  depth: Xanadu, the Opal valley, the lake, the provinces, Oidong (already deep), Godshearth and the Twins. Keep the
+  Catch and High Rift at today's coarse level as the border with the next stages.]
+- **D2. Population:** 152,000 (`CONTINENTAL-SCOPE.md:177`) or ~350,000 (`XAN_TUNE`, 348,710 fed in X0). [`XAN_TUNE`:
+  it is built and tested; fix the continental figure.]
+- **D3. Lizardmen:** 92,500 (continental, "LOCKED") or 74,500 (`LIZARDMEN-CENSUS.md:41`). [The census, which has the
+  war bands.]
+- **D4. Strongbow:** 3,500 / 4,000 / 7,000, and Godot's `TRIBAL_CONFEDERACY` against the docs' "the Sultan's".
+  [4,000, the Sultan's, with its own muster court.]
+- **D5. Theodiga:** a separate "Conclave" country in Godot or the Sultanate's Vale seat (P2) in the docs. [The Vale
+  seat.]
+- **D6. Esper, Solta, Mantis:** Godot puts them under the Sultanate; the census puts Solta in Jabal and Mantis with
+  Iziz. [Follow the census; they are outside the sphere.]
+- **D7. The Mint:** Erehwon's citadel (`PROPOSAL-XANADU.md` §3a) or Gihon (SITES, the contraband scope). [Gihon.]
+- **D8. Pins:** Erehwon 841,1517 / 841,1507.9 / 805,1516; West Watch Fort 818,1531 / 818,1554; Grēṭ-Āil 852,1492 /
+  845,1504 / 846,1508.7; White Gills 1015,1430 (stale 1035,1535 in places). [The scale model's current pins win;
+  the map-edit session lists the mismatches and fixes the docs.]
+- **D9. The polity's name:** "Sultanate of the Two Horns" (`CONTINENTAL-SCOPE.md:415`) while the Two Horns are a
+  merchant house elsewhere. [The Sultanate of Xanadu; the Two Horns stay a house.]
+- **D10. Ground pipeline:** the export pipeline (`world_stream.gd`, STACK-PLAN's XP1/XP4/XP5) or the Godot-native ring
+  lineage (`eh_region_ground.gd`, as the Eastern Highlands). [Native rings for the ground, with `world_stream`'s
+  floating origin added (the sphere is over 1,000 km across); towns and kit packs as exported places.]
+
+Record each answer in this section, dated.
+
+## 4. The sub-sessions
+
+Each has a handout in this folder. Start them in the order of section 5; brief each from its handout plus the
+design docs it lists (the architecture doc's section 2 rule). Each hands back to this master, never straight to
+integration.
+
+| # | Handout | Owns | Main dependency |
+|---|---|---|---|
+| 01 | `01-TERRAIN-WORLD.md` | The ground, water, trails, the town table, streaming, the floating origin | the map-edit session for model edits |
+| 02 | `02-SETTLEMENTS.md` | The towns at 1:1 in the world: Erehwon, the lake towns, Qiblai, Gihon, the provinces' places; interiors | 01's town table |
+| 03 | `03-EMBODIED-SIM.md` | Skywatch-grade embodiment across the sphere, with level of detail by distance | the Sim master's shared sim |
+| 04 | `04-SOCIETY-POLITICS.md` | Xanadu's governance, guilds and houses, crime and law, news, diplomacy, mercenaries, pilgrimages, the History Monks, as data on the shared sim | the Sim master (rules), 03 |
+| 05 | `05-LIZARDMEN-RAIDS.md` | The semi-abstract lizardmen polity, war bands, the Marches' forts, raids both ways | 04, 06 |
+| 06 | `06-PARTY-COMBAT-MODES.md` | The dev/game toggle, the party in the open world, combat and hazards, ventures | the Sim master's combat sub-session |
+| 07 | `07-RUINS-DUNGEONS.md` | Basic ruin and dungeon exploration, relics | 06 |
+| 08 | `08-ECOLOGY-WEATHER.md` | Fauna and the ecosystem, the Stalkers of the Catch, weather and its effects | the Sim master's hazards sub-session |
+| 09 | `09-CONTENT-ASKS.md` | Not a sub-session: the master's running list of asks to the domain sessions (audio, props, furniture, outfits, animations, textures, model edits) | |
+
+Two **domain sessions** the sphere depends on have first handouts here too, though they serve every region and are not
+under this master: `10-SIM-MASTER.md` and `11-AUDIO-DESIGN.md`.
+
+**The domain sessions are not under this master.** Sim rules belong to the Sim master; clips to animations; cues to
+audio; pieces and seats to props; the scale model to the map-edit session (architecture doc, section 2). This master
+and its sub-sessions *propose* to them and *wire in* what they hand back. A mechanic a sub-session invents while
+exploring goes ahead on its branch and is handed to the Sim master as a proposed mechanic (section 2c there).
+
+## 5. Order of work (milestones)
+
+| Milestone | What | Sub-sessions | Done when |
+|---|---|---|---|
+| **X1. Ground** | The sphere streams at settlement grade from Erehwon to the Opal valley; the lake and rivers; trails; the floating origin | 01 | `xanadu_sphere_open_test.gd` green (no seam steps, water falls all the way, collision under every town, at most N chunks held); GPU perf probe ≥ 50 fps on the RTX lane at the four route stops; shots inspected |
+| **X2. Towns** | Erehwon, the 20 lake towns, Qiblai, Theodiga, Gihon, Strongbow, Kirstabal, Lāiṭwāl, Thalaba, Phēr, Strongwall, the Marches' forts mounted as you approach; the citadel's interiors (STACK-PLAN XP2) | 02 | every town in the town table mounts within its radius; Gate 5 for the citadel; no untextured surface (GODOT-LOOK) |
+| **X3. Game mode** | The dev/game toggle; the party walks, rides and fights anywhere in the sphere | 06 | `xanadu_party_test.gd`; switching modes keeps the world and the sim untouched |
+| **X4. Life** | The embodied sim near the player, abstract far away; caravans and barges on the roads and the lake; pilgrims | 03 | ledger residual 0 after a replayed week; 0 box NPCs; the peer check (the Sim master's) passes for every Xanadu settlement |
+| **X5. Society** | Governance, dues and the Treasury, guilds and houses, crime and law, news and diplomacy, mercenaries, the History Monks | 04 | `XAN_TUNE` read by Godot (one table, both runtimes: the parity test); a replayed season with decrees, a crime and its trial, a news item that travels |
+| **X6. Frontier** | Lizardmen war bands; raids on the Marches and back; captives, ransoms, bounties | 05, 06 | a sim-rolled raid hands to the party when the player is near (Esper's pattern); raids recorded both ways in the ledger |
+| **X7. Wild** | Fauna and food webs, the Stalkers on the Catch's rim, weather with effects on travel, crops and fights; ruins and dungeons | 07, 08 | the ecology test (populations stay in their bands over a replayed year); a dungeon run in the Party Yard and one in the world |
+| **X8. Fleshed out** | Audio wired throughout, props and furniture in every interior that matters, animations for every action, the last textures | 09's asks landed | the content checks of rule 10.5 green for the sphere; the owner's walk-through |
+
+X1-X3 come first and in that order. X4-X7 can overlap once X3 is in.
+
+## 6. How this master works
+
+- **One branch line.** Sub-sessions branch from the current `main` (after the godot-unity merge), each in its own
+  worktree, and hand back to the master; the master hands finished milestones to integration in small waves (rule
+  10.2).
+- **Tests first-class.** Every mechanic gets a headless test with a negative; every look gets GPU shots on a lane,
+  inspected (`godot-worldbuilding` skill, its verification loop). Never call a look done from a headless run.
+- **Knowledge sweep at each hand-off** (architecture doc, section 8): tips, pitfalls and bugs into
+  `.claude/skills/godot-worldbuilding/` (and its `.agents/` and `.codex/` copies), the area's `KNOWN_ISSUES.md`.
+- **Report to the coordinator** one line per milestone, plus any decision for the owner as one question.
+- **Read first, every session:** `godot/CLAUDE.md`, `.claude/skills/godot-worldbuilding/SKILL.md` and
+  `references/pitfalls.md` (sections 9, 14, 17, 18, 19 especially), `GODOT-PLAN.md` (Phase 5, Phase 7, M7-M9, section
+  6 rules), `godot/CHECKLIST.md`, `GODOT-LOOK-PLAN.md`, `VISUAL-BAR.md`.
