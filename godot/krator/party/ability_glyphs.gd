@@ -179,6 +179,10 @@ static func draw(ci: CanvasItem, glyph: String, c: Vector2, r: float, col: Color
 		"heal":
 			L.call([Vector2(-0.25, -0.75), Vector2(0.25, -0.75), Vector2(0.25, -0.25), Vector2(0.75, -0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.25),
 				Vector2(0.25, 0.75), Vector2(-0.25, 0.75), Vector2(-0.25, 0.25), Vector2(-0.75, 0.25), Vector2(-0.75, -0.25), Vector2(-0.25, -0.25), Vector2(-0.25, -0.75)])
+		"hourglass":
+			# two cones point to point, sand in the lower
+			L.call([Vector2(-0.55, -0.8), Vector2(0.55, -0.8), Vector2(0.06, 0.0), Vector2(0.55, 0.8), Vector2(-0.55, 0.8), Vector2(-0.06, 0.0), Vector2(-0.55, -0.8)])
+			L.call([Vector2(-0.3, 0.6), Vector2(0.3, 0.6)])
 		"pulse":
 			# a heart's trace across the tile
 			L.call([Vector2(-0.9, 0.1), Vector2(-0.45, 0.1), Vector2(-0.3, -0.25), Vector2(-0.1, 0.55), Vector2(0.15, -0.75), Vector2(0.35, 0.1), Vector2(0.9, 0.1)])

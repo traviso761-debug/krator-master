@@ -31,14 +31,14 @@ const SUPPLIES := {
 const USES := {
 	"tend": {"label": "Tend wounds", "glyph": "bandage", "do": "tend", "skill": "medicine", "cool": 3.0, "reach": 2.5,
 		"needs": {"item": ["bandage", "medkit"]},
-		"tip": "Bind the worst-hurt one near (or yourself): bleeding slowed or stopped, a little blood and the worst limb back.\nUses a bandage (or a medkit); better with medicine"},
+		"tip": "Bind the worst-hurt one near (or yourself): its worst open wounds dressed (they stop festering and heal three times as fast), bleeding slowed or stopped, a little blood and the worst limb back. A medkit also cleans out infection.\nUses a bandage (or a medkit); better with medicine"},
 	"revive": {"label": "Revive", "glyph": "pulse", "do": "revive", "skill": "medicine", "cool": 4.0, "reach": 2.5,
 		"needs": {"item": ["bandage", "medkit"]},
 		"tip": "Kneel by one of your own who is down and still breathing: the bleeding stopped, blood and a little ease given; the dying are stabilised, and one with blood enough comes to.
 Uses a bandage (a medkit does more); better with medicine"},
 	"splint": {"label": "Splint a limb", "glyph": "splint", "do": "splint", "skill": "medicine", "cool": 6.0, "reach": 2.5,
 		"needs": {"item": ["medkit"]},
-		"tip": "Set a crippled limb (not a severed one) so it bears weight again.\nUses a medkit"},
+		"tip": "Set a broken bone or a crippled limb (not a severed one) so it bears weight again and the bone knits.\nUses a medkit"},
 	"repair": {"label": "Repair", "glyph": "wrench", "do": "repair", "skill": "mechanics", "cool": 5.0, "reach": 2.5,
 		"needs": {"item": ["repair_kit"]},
 		"tip": "Mend what is near: armour plate back, a prosthetic or a machine's limbs, a shield recharged, EMP and corrosion cleared.\nUses a repair kit; better with mechanics"},
@@ -142,6 +142,7 @@ static func wound_need(st: KCombatStats) -> float:
 			continue
 		need += float(l["bleed_rate"]) * 2.0 + (1.0 - float(l["hp"]) / maxf(float(l["max_hp"]), 1.0)) * 0.5
 	need += (1.0 - st.blood_pool / maxf(st.max_blood_pool, 1.0))
+	need += 0.5 * KCombatWounds.open_untreated(st) + KCombatWounds.worst_infection(st)
 	return need if need > 0.02 else 0.0
 
 

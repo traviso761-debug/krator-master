@@ -22,6 +22,7 @@ built yet unless the "Now" column says so.
 | Needs, happiness, efficiency, loyalty | `core/simulation/77-sim-6-needs.js` | settlement citizens only: hunger, thirst, rest and the rest as meters; not on party members |
 | Stance | `KCombatBrain.Stance` | aggressive, balanced, guard |
 | Stamina (built 2026-12-02) | `KCombatStats.stamina`, `tick_stamina`, `fatigue_mult` | swings, blocks, parries, dodges and closing in spend it; it comes back after a breath, slower under a load; winded under 30% (down to 65% speed and harm), spent at none (no dodge) |
+| Wounds (built 2026-12-02) | `KCombatStats.wounds`, `scars`; `KCombatWounds`; `kparty_combat.pass_hours` | a hit of 6 or more leaves a record `{limb, kind, size, treated, infected, healed}` (cut, puncture, laceration, burn, bruise; a crippling blow a fracture); a second of a kind deepens the open one; open wounds hold a floor under the pain. Over hours open untreated ones fester: a fever past 30% infection, the blood poisoned past 70% (a day and more of it kills). Tend dresses the worst (a medkit cleans), Splint sets a fracture (unset, the limb stays crippled); dressed ones heal in days, the big ones into scars. The status window lists each wound, the limb rows say fractured or splinted, the details keep the scars |
 | Pain and consciousness (built 2026-12-02) | `KCombatStats.pain`, `knocked_out`, `can_wake`, `dying`; `kparty_combat._step_ko`, `_wake`, `consciousness` | wounds add pain (the head most, metal none); a head blow or a broken guard dazes; past 100 pain or under 45% blood it is knocked out; under 25% blood it is dying (a count to bleeding out); it comes to after 6 s once pain is under 55 and blood over 45%. Revive (bandages or a medkit) stabilises the dying and can bring one round |
 
 ## Proposed, by how fast they change
@@ -90,7 +91,7 @@ built yet unless the "Now" column says so.
 ## Suggested order
 
 1. ~~Stamina and consciousness~~: built 2026-12-02 (`tests/states_test.gd`).
-2. Wounds as records, with infection and scars. This makes Tend and Splint specific.
+2. ~~Wounds as records, with infection and scars~~: built 2026-12-02 (`tests/wounds_test.gd`).
 3. Morale, with leadership as its skill. NPC bands routing changes how raids end.
 4. The sim's needs on the party. These come from code that already exists.
 5. Proficiency and technique mastery. This is where the bar's "higher skill opens new icons" grows.

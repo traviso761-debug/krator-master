@@ -298,6 +298,8 @@ var stamina := 100.0
 var burden := 0.0                         # 0..1+: what it carries against what it can (KInventory.burden), set by the host
 var _stamina_quiet := 0.0
 var pain := 0.0
+var wounds: Array = []                    # KCombatWounds records: {limb, kind, size, treated, infected, healed}
+var scars: Array = []                     # what healed wounds left: {limb, kind}
 const PAIN_K := {"head": 1.4, "chest": 1.0, "stomach": 1.1, "left_arm": 0.6, "right_arm": 0.6, "left_leg": 0.7, "right_leg": 0.7}
 const KO_PAIN := 100.0
 const WAKE_PAIN := 55.0
@@ -353,7 +355,8 @@ func pain_felt() -> float:
 
 func tick_pain(dt: float) -> void:
 	if dt > 0.0 and pain > 0.0:
-		pain = maxf(0.0, pain - (2.5 + toughness * 0.02) * dt)
+		# (it eases, but not below what its wounds keep under it)
+		pain = maxf(minf(pain, KCombatWounds.pain_floor(self)), pain - (2.5 + toughness * 0.02) * dt)
 
 
 ## it passes out: the pain too much, or too little blood
@@ -517,6 +520,8 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 			if not is_robotic:
 				st["bleed_rate"] = float(st["bleed_rate"]) + 0.85
 
+	if not is_robotic and not status.is_machine:
+		KCombatWounds.record(self, zone, final_dmg, dmg_type, now_crippled and not was_crippled)
 	limb_damaged.emit(zone, float(st["hp"]), max_hp, final_dmg)
 	if now_crippled and not was_crippled:
 		limb_crippled.emit(zone)

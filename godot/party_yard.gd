@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -168,6 +168,8 @@ func _on_selection_tools() -> void:
 			"call": func() -> String: return "%d raiders at the gate" % raid(3).size()},
 		{"id": "host:stalker", "label": "Bring a Stalker", "glyph": "stalker", "tip": "A plated Stalker walks in: swords barely mark it; try AP rounds, the arc caster, a blast",
 			"call": _bring_stalker},
+		{"id": "host:hours", "label": "Pass six hours", "glyph": "hourglass", "tip": "Six hours go by for the party: open wounds fester (fever, then the blood poisoned), dressed ones heal, the healed scar",
+			"call": _pass_hours},
 		{"id": "host:heal", "label": "Make the party whole", "glyph": "heal", "tip": "Every limb, the blood and the poise back, every status gone",
 			"call": _heal_party},
 	])
@@ -196,7 +198,25 @@ func _heal_party() -> String:
 		st.blood_pool = st.max_blood_pool
 		st.poise = st.max_poise
 		st.status.clear()
+		st.wounds.clear()
+		st.scars.clear()
+		st.pain = 0.0
 	return "The party is whole"
+
+
+func _pass_hours() -> String:
+	for m_v: Variant in party.get("members"):
+		combat.call("ready_member", m_v)
+	var r: Dictionary = combat.call("pass_hours", 6.0)
+	var bits := PackedStringArray()
+	for m_v: Variant in r:
+		var x: Dictionary = r[m_v]
+		var who := String((m_v as Node3D).get("who"))
+		if float(x["fever"]) > 0.0:
+			bits.append("%s fevered%s" % [who, " (septic)" if bool(x["septic"]) else ""])
+		if not (x["scarred"] as Array).is_empty():
+			bits.append("%s scarred" % who)
+	return "Six hours pass" + ((": " + ", ".join(bits)) if not bits.is_empty() else "")
 
 
 static func ground(_x: float, _z: float) -> float:
@@ -849,6 +869,30 @@ func _run_demo(dt: float) -> void:
 				(jf["stats"] as KCombatStats).stamina = 0.18 * (jf["stats"] as KCombatStats).max_stamina
 				party.call("select", kira)
 				_shot_at = _t + maxf(_blast_t, 1.5)
+		"wounds":
+			# Kira after a fight: a cut arm, a stab, a burn, a broken leg; a day untended (the fever, a wound infected), one
+			# dressed; selected, so the status window lists her wounds, the fractured leg and a scar from an old one
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				cam_dist = 7.0
+				cam_yaw = 0.6
+				cam_pitch = -0.35
+				var wf: Dictionary = combat.call("ready_member", kira)
+				var wst := wf["stats"] as KCombatStats
+				for z: String in KCombatStats.LIMBS:
+					for key: String in ["armor_cut", "armor_blunt", "armor_pierce"]:
+						wst.limbs[z][key] = 0.0
+				wst.apply_limb_damage("left_arm", 16.0, "cut", true)
+				wst.apply_limb_damage("chest", 14.0, "pierce", true)
+				wst.apply_limb_damage("right_leg", 12.0, "fire", true)
+				wst.limbs["left_leg"]["hp"] = 5.0
+				wst.apply_limb_damage("left_leg", 30.0, "blunt", true)
+				wst.scars.append({"limb": "head", "kind": "cut"})
+				combat.call("pass_hours", 14.0)
+				KCombatWounds.treat(wst, 1)
+				wst.pain = minf(wst.pain, 50.0)
+				party.call("select", kira)
+				_shot_at = _t + 1.5
 		"uses":
 			# the test wizard before any fight: its bar shown all the same, scrolled to its uses (tend, splint, repair,
 			# throws, gene shots, cyber mods), and the status window's Crafts and Can rows once a tend joins it to the yard

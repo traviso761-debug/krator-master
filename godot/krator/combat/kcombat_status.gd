@@ -51,6 +51,8 @@ const DEFS := {
 	"overheated": {"cap": 1.0, "decay": 0.02, "dmg": 0.6, "dmg_type": "heat", "limbs": ["chest", "head"], "slow": 0.35, "poise": 0.45, "colour": Color(1.0, 0.75, 0.4)},
 	"breathless": {"cap": 1.0, "decay": 0.05, "dmg": 1.2, "dmg_type": "toxic", "limbs": ["chest"], "slow": 0.3, "poise": 0.4, "colour": Color(0.75, 0.7, 0.6)},
 	"chilled": {"cap": 1.0, "decay": 0.02, "dmg": 0.5, "dmg_type": "cold", "limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "slow": 0.4, "poise": 0.6, "colour": Color(0.8, 0.9, 1.0)},
+	# an infected wound's fever (KCombatWounds sets its level as time passes; it does not drain by itself)
+	"fevered": {"cap": 1.0, "decay": 0.0, "slow": 0.25, "poise": 0.6, "roll_own": 0.12, "colour": Color(0.95, 0.55, 0.35)},
 	# a blow to the head, a guard broken: the world swims a moment
 	"dazed": {"cap": 1.0, "decay": 0.35, "slow": 0.25, "roll_own": 0.2, "poise": 0.6, "colour": Color(0.95, 0.85, 0.5)},
 	# boons: what a gene shot or a cyber mod puts on (KCombatUses). `boon` marks them good; `heal` hp a second spread over

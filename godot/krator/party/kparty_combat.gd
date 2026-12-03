@@ -905,10 +905,14 @@ func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 		var wl: Dictionary = ts.limbs[worst]
 		wl["hp"] = minf(float(wl["max_hp"]), float(wl["hp"]) + float(wl["max_hp"]) * 0.25 * q)
 	ts.blood_pool = minf(ts.max_blood_pool, ts.blood_pool + 12.0 * q)
+	# its wounds dressed: one, or more as the tender knows more; a medkit cleans them too
+	var dressed := KCombatWounds.treat(ts, 1 + int(q * 2.0), 0.35 if used == "medkit" else 0.0)
+	ts.pain = maxf(KCombatWounds.pain_floor(ts), ts.pain - 10.0 * q)
 	_face_to(f, o)
 	if fx != null:
 		fx.spark((o["member"] as Node3D).call("feet") + Vector3(0.0, 1.0, 0.0), Color(0.5, 1.0, 0.6))
-	return {"ok": true, "why": "%s tends %s (%s, %d%% well)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0)]}
+	return {"ok": true, "dressed": dressed.size(), "why": "%s tends %s (%s, %d%% well%s)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0),
+		(", %d wound%s dressed" % [dressed.size(), "" if dressed.size() == 1 else "s"]) if not dressed.is_empty() else ""]}
 
 
 func _do_splint(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
@@ -918,6 +922,9 @@ func _do_splint(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 			var l: Dictionary = (x["stats"] as KCombatStats).limbs[z]
 			if bool(l.get("crippled", false)) and not bool(l.get("severed", false)):
 				n += 1.0
+		for w_v: Variant in (x["stats"] as KCombatStats).wounds:
+			if String(w_v["kind"]) == "fracture" and not bool(w_v["treated"]) and not bool((x["stats"] as KCombatStats).limbs[w_v["limb"]].get("crippled", false)):
+				n += 1.0
 		return n
 	var o := _near(f, float(row["reach"]), crippled)
 	if o.is_empty():
@@ -926,7 +933,8 @@ func _do_splint(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 	var ts := o["stats"] as KCombatStats
 	for z: String in KCombatStats.LIMBS:
 		var l: Dictionary = ts.limbs[z]
-		if bool(l.get("crippled", false)) and not bool(l.get("severed", false)):
+		var broke := KCombatWounds.set_fracture(ts, z)
+		if (broke or bool(l.get("crippled", false))) and not bool(l.get("severed", false)):
 			l["crippled"] = false
 			l["hp"] = maxf(float(l["hp"]), float(l["max_hp"]) * (0.3 + 0.3 * q))
 			_face_to(f, o)
@@ -1124,6 +1132,10 @@ func status_of(m: Node3D) -> Dictionary:
 			notes.append("crippled")
 		if float(ld.get("bleed_rate", 0.0)) > 0.01:
 			notes.append("bleeding")
+		for w_v: Variant in st.wounds:
+			if String(w_v["limb"]) == lp[0] and String(w_v["kind"]) == "fracture":
+				notes.append("splinted" if bool(w_v["treated"]) else "fractured")
+				break
 		if String(ld.get("prosthetic_id", "")) != "":
 			notes.append("prosthetic")
 		var plate := maxf(float(ld.get("armor_cut", 0.0)), maxf(float(ld.get("armor_pierce", 0.0)), float(ld.get("armor_blunt", 0.0))))
@@ -1161,6 +1173,13 @@ func status_of(m: Node3D) -> Dictionary:
 		effects.append({"label": "Spent", "harmful": true, "color": Color(0.55, 0.86, 0.36), "tip": "No wind left: slow and weak, it cannot dodge. It comes back after a breath"})
 	elif st.winded():
 		effects.append({"label": "Winded", "harmful": true, "color": Color(0.55, 0.86, 0.36), "tip": "Under 30%% of its wind: %d%% slower and weaker" % int((1.0 - st.fatigue_mult()) * 100.0)})
+	# its wounds, worst first (KCombatWounds)
+	var ws: Array = st.wounds.duplicate()
+	ws.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["size"]) + float(a["infected"]) + (0.0 if bool(a["treated"]) else 1.0) > float(b["size"]) + float(b["infected"]) + (0.0 if bool(b["treated"]) else 1.0))
+	for w_v: Variant in ws:
+		var wd := KCombatWounds.describe(st, w_v)
+		effects.append({"label": wd["label"], "harmful": wd["harmful"], "color": wd["color"], "tip": wd["tip"], "wound": true})
 	var wits := consciousness(m)
 	if wits in ["knocked out", "dying", "stable", "dead"]:
 		var wtip := {"knocked out": "Out cold: it comes to when the pain is under %d and its blood over %d%%" % [int(KCombatStats.WAKE_PAIN), int(KCombatStats.KO_BLOOD * 100.0)],
@@ -1206,6 +1225,12 @@ func status_of(m: Node3D) -> Dictionary:
 		int(st.dodge), int(st.ranged), int(st.perception)]])
 	dets.append(["Body", "toughness %d · strength %d · dexterity %d" % [int(st.toughness), int(st.strength), int(st.dexterity)]])
 	dets.append(["Crafts", "medicine %d · mechanics %d" % [int(st.medicine), int(st.mechanics)]])
+	if not st.scars.is_empty():
+		var sc := {}
+		for s_v: Variant in st.scars:
+			var key := "%s %s" % [String(s_v["limb"]).replace("_", " "), String(KCombatWounds.KINDS.get(String(s_v["kind"]), {}).get("label", s_v["kind"])).to_lower()]
+			sc[key] = int(sc.get(key, 0)) + 1
+		dets.append(["Scars", ", ".join(sc.keys().map(func(k): return k + ((" ×%d" % sc[k]) if int(sc[k]) > 1 else "")))])
 	var uses := KCombatUses.open_to(f["member"], st).map(func(u: Dictionary) -> String:
 		return String((u["row"] as Dictionary)["label"]) + ((" ×%d" % int(u["left"])) if int(u["left"]) > 0 else ""))
 	if not uses.is_empty():
@@ -2123,6 +2148,26 @@ func consciousness(m: Node3D) -> String:
 		"dying":
 			return "stable" if bool(f.get("stable", false)) else "dying"
 	return "dead"
+
+
+## time passes for everyone enlisted: `hours` of it (KCombatWounds.advance): wounds fester or heal, fevers rise and fall,
+## the healed scar. Their wind back, and the clock's poise. Returns {member: what happened}
+func pass_hours(hours: float) -> Dictionary:
+	var out := {}
+	for m_v: Variant in by_member.keys():
+		var f: Dictionary = by_member[m_v]
+		if bool(f.get("dead", false)):
+			continue
+		var st := f["stats"] as KCombatStats
+		if st.status.is_machine:
+			continue
+		var r := KCombatWounds.advance(st, hours)
+		st.stamina = st.max_stamina
+		st.poise = st.max_poise
+		if st.blood_pool <= 0.0 or float(st.limbs["chest"]["hp"]) <= 0.0:
+			_down(f, {}, "chest", "dead")
+		out[m_v] = r
+	return out
 
 
 ## its brain poses it: a fight is on and it is neither down nor busy with a load
