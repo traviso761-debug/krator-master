@@ -744982,7 +744982,8 @@
    "face:ear-shape-pointed-triangle:negative",
    "face:ear-shape-pointed-triangle:positive",
    "face:measure-neck-circ-decr-incr:negative",
-   "face:measure-neck-circ-decr-incr:positive"
+   "face:measure-neck-circ-decr-incr:positive",
+   "expr:grin:positive"
   ],
   "morphs": [
    {
@@ -745272,6 +745273,12 @@
     "group": "Face",
     "minus": 83,
     "plus": 84
+   },
+   {
+    "id": "grin",
+    "label": "Grin",
+    "group": "Expression",
+    "plus": 85
    }
   ],
   "ancestry": {

@@ -365,6 +365,8 @@ var KCHAR = (function(){
     rec.morph = {};
     var bias = P.morph || {};
     kit.morph.morphs.forEach(function(s){
+      // an expression (the grin) is worn only when a people's or a record's morph names it: no draw, so no crowd changes
+      if(s.group === 'Expression' && !bias[s.id]) return;
       var v = bias[s.id] ? range(bias[s.id]) : s.id === 'age' ? range(AGE) : (r() * 2 - 1) * spread * (s.group === 'Face' ? 1 : 0.8);
       v = Math.round(v * 100) / 100; if(v) rec.morph[s.id] = v;
     });

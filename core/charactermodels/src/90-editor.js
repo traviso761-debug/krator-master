@@ -2174,6 +2174,15 @@
         sliderRow(page, s, s.minus === undefined ? 0 : -1, function(){ return +(vals()[s.id] || 0); },
                   function(v){ if(v) vals()[s.id] = v; else delete vals()[s.id]; });
       });
+      // the expressions (tools/bake_expressions.py: the grin) under the face targets; a stranger never draws them
+      var ex = M.morphs.filter(function(s){ return s.group === 'Expression'; });
+      if(group === 'Face' && ex.length){
+        var h3 = document.createElement('h3'); h3.textContent = 'Expression'; page.appendChild(h3);
+        ex.forEach(function(s){
+          sliderRow(page, s, 0, function(){ return +(vals()[s.id] || 0); },
+                    function(v){ if(v) vals()[s.id] = v; else delete vals()[s.id]; });
+        });
+      }
     });
     syncPanel();
   }

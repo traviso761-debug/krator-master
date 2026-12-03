@@ -29,7 +29,8 @@ quarter larger than the body's, so the head's pieces are placed from the body's 
   - Head: a close wound turban of its own (not the legacy turban model: the owner, 2026-12-02, "do NOT use the
     original legacy turban"; then "wound turban"), blue with silver-white swirled stripes, broad winds crossing at the
     brow (just above the glasses), over a cap that shows at the crown and runs down to the nape; rectangular
-    amber glasses in a heavy dark frame; a full, thick, curly black beard to the upper chest; a broad grin.
+    amber glasses in a heavy dark frame; a full, thick, curly black beard to the upper chest; a broad grin (the body
+    kit's Grin expression, tools/bake_expressions.py).
 """
 from __future__ import annotations
 
@@ -1110,24 +1111,45 @@ def build_head(px: str) -> List[Part]:
                 "metallic": np.full((sh_h, W), 0.55, np.float32), "height": np.full((sh_h, W), 0.5, np.float32),
                 "ao": np.ones((sh_h, W), np.float32)}
 
+    # each lens column sits 10 mm in front of the most forward skin behind it and its frame (brow, lid, cheek; the
+    # nose left out): from a single ray at the eye's centre, which passes through the skin's eye opening, the lenses
+    # sat 2 cm deep and the eyes and lashes came through them (the owner, 2026-12-03)
+    xs_l = np.linspace(-hw, hw, 6)
+    y_of: Dict[str, Callable[[float], float]] = {}
+
+    def front_y(x0: float) -> float:
+        ys = []
+        for zz in np.linspace(-hh - 0.007, hh + 0.007, 7):
+            xq = x0 if abs(x0) >= 0.018 else math.copysign(0.018, x0 if x0 != 0 else 1.0)
+            o_ = np.array([xq, float(a[1]) - 0.30, z_eye + zz])
+            h_ = first_hit(o_, np.array([0.0, 1.0, 0.0]), maxd=0.40, bvh=core.BVH)
+            if h_ is not None:
+                ys.append(o_[1] + float(h_))
+        return (min(ys) if ys else float(a[1]) - 0.11) - 0.010
+
     for sgn, tag in ((1.0, "L"), (-1.0, "R")):
         ex = sgn * float(abs(x_eye)) * 1.10
-        o = np.array([ex, float(a[1]) - 0.30, z_eye])
-        hit = first_hit(o, np.array([0.0, 1.0, 0.0]), maxd=0.40, bvh=core.BVH)
-        cy = o[1] + (float(hit) if hit is not None else 0.20) - 0.030
+        raw = np.array([front_y(ex + xx) for xx in xs_l])
+        sm = np.convolve(np.pad(raw, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+        ycol = np.minimum(raw, sm)
+        y_at = (lambda xs_, ys_: (lambda xq: float(np.interp(xq, xs_, ys_))))(ex + xs_l, ycol)
+        y_of[tag] = y_at
+        cy = float(ycol.mean())
         rows = []
         for zz in np.linspace(hh, -hh, 4):
-            rows.append([np.array([ex + xx, cy + 0.012 * ((xx * sgn + hw) / (2 * hw)) ** 2, z_eye + zz]) for xx in np.linspace(-hw, hw, 6)])
+            rows.append([np.array([ex + xx, y_at(ex + xx), z_eye + zz]) for xx in xs_l])
         lens = pf.solidify_plate_grid(f"{px}_lens_{tag}", np.array(rows), p_lens, ref_origin=np.array([ex, cy + 0.05, z_eye]), thick=0.0030, rim_lip=0.0008, rigid_joint="Head", no_conform=True)
         lens.paint = p_lens
         lens.custom_pbr_fn = lens_pbr
         parts.append(lens)
-        corners = [np.array([ex + xx, cy + 0.012 * ((xx * sgn + hw) / (2 * hw)) ** 2 - 0.0015, z_eye + zz]) for xx, zz in ((-hw, hh), (hw, hh), (hw, -hh), (-hw, -hh))]
+        corners = [np.array([ex + xx, y_at(ex + xx) - 0.0015, z_eye + zz]) for xx, zz in ((-hw, hh), (hw, hh), (hw, -hh), (-hw, -hh))]
         rim_pts = []
         for k in range(4):
             a_, b_ = corners[k], corners[(k + 1) % 4]
             for t in np.linspace(0.0, 1.0, 5, endpoint=False):
-                rim_pts.append(a_ + (b_ - a_) * t)
+                q_ = a_ + (b_ - a_) * t
+                q_[1] = y_at(float(q_[0])) - 0.0015
+                rim_pts.append(q_)
         parts.append(ring_tube(f"{px}_frame_{tag}", np.array(rim_pts), 0.0058, p_frame, n=8, rigid_joint="Head"))
         outer = (corners[1] if sgn > 0 else corners[0]) + np.array([0.0, 0.004, -0.002])
         ear = np.array([sgn * 0.076, float(a[1]) + 0.012, z_eye - 0.006])
@@ -1136,9 +1158,11 @@ def build_head(px: str) -> List[Part]:
     o = np.array([0.0, float(a[1]) - 0.30, z_eye])
     hit_n = first_hit(o, np.array([0.0, 1.0, 0.0]), maxd=0.40, bvh=core.BVH)
     y_n = o[1] + (float(hit_n) if hit_n is not None else 0.19) - 0.012
-    bl = np.array([-float(abs(x_eye)) * 1.10 + hw, y_n - 0.012, z_eye + 0.006])
-    br = np.array([float(abs(x_eye)) * 1.10 - hw, y_n - 0.012, z_eye + 0.006])
-    parts.append(ring_tube(f"{px}_bridge", np.array([bl, np.array([0.0, y_n - 0.008, z_eye + 0.004]), br]), 0.0045, p_frame, n=6, rigid_joint="Head", closed_loop=False))
+    x_in = float(abs(x_eye)) * 1.10 - hw
+    bl = np.array([-x_in, y_of["R"](-x_in) - 0.0015, z_eye + 0.006])
+    br = np.array([x_in, y_of["L"](x_in) - 0.0015, z_eye + 0.006])
+    y_mid = min(y_n - 0.008, 0.5 * (bl[1] + br[1]))
+    parts.append(ring_tube(f"{px}_bridge", np.array([bl, np.array([0.0, y_mid, z_eye + 0.004]), br]), 0.0045, p_frame, n=6, rigid_joint="Head", closed_loop=False))
     parts += build_beard(px)
     return parts
 
@@ -1195,7 +1219,7 @@ def outfit(s: str) -> Dict[str, Any]:
         "hair_colors": ["#16110e"],
         "eye_colors": ["#2a1a12"],
         "morph": {"weight": 0.34, "muscle": 0.30, "age": 0.06, "proportions": 0.10,
-                  "mouth-angles-down-up": 1.8, "mouth-scale-horiz-decr-incr": 0.9, "cheek-volume-decr-incr": 0.8, "cheek-bones-decr-incr": 0.5, "mouth-lowerlip-volume-decr-incr": -0.4, "mouth-upperlip-volume-decr-incr": -0.3},
+                  "mouth-angles-down-up": 1.0, "mouth-scale-horiz-decr-incr": 0.30, "cheek-volume-decr-incr": 0.35, "grin": 1.0},
     }
     if s == "m":
         out["beard"] = os.environ.get("BWZ_BEARD", "grinsegold_full_beard")    # (worn under the head piece's curls)

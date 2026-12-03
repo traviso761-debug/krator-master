@@ -813,7 +813,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"eye_color": "#2a1a12",
 		"ancestry": {"african": 0.86, "asian": 0.06, "caucasian": 0.08},
 		"morph": {"height": 0.0, "muscle": 0.30, "weight": 0.34, "age": 0.06, "proportions": 0.10,
-				"mouth-angles-down-up": 1.8, "mouth-scale-horiz-decr-incr": 0.9, "cheek-volume-decr-incr": 0.8, "cheek-bones-decr-incr": 0.5, "mouth-lowerlip-volume-decr-incr": -0.4, "mouth-upperlip-volume-decr-incr": -0.3},
+				"mouth-angles-down-up": 1.0, "mouth-scale-horiz-decr-incr": 0.30, "cheek-volume-decr-incr": 0.35, "grin": 1.0},
 		"hold": {},
 		"seed": 1128,
 	},

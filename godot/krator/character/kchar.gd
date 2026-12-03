@@ -372,6 +372,9 @@ static func stranger(sd: int, kit: Dictionary, people = null, spread := 0.45, re
 	rec["morph"] = {}
 	var bias: Dictionary = P.get("morph", {})
 	for s in kit["morph"]["morphs"]:
+		# an expression (the grin) is worn only when a people's or a record's morph names it: no draw, no crowd changes
+		if s.get("group", "") == "Expression" and not bias.has(s["id"]):
+			continue
 		var v: float
 		if bias.has(s["id"]):
 			var lr: Array = bias[s["id"]]
