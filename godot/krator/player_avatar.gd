@@ -796,6 +796,27 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"hold": {"R": "kor_obsidian_macuahuitl_club", "L": "kor_lacefan_glow_globe"},
 		"seed": 1127,
 	},
+	{
+		"id": "pc_bus_wizard",
+		"name": "The Bus Wizard",
+		"subtitle": "Bus Wizard · Hook",
+		"preset_kind": "pc",
+		"culture": "islanders",
+		"tier": "pc_bus_wizard",
+		"gender": "male",
+		"show_headgear": true,
+		"idle_clip": "idle_9",
+		"skin": "#6e4532",
+		"hair": "",
+		"beard": "grinsegold_full_beard",
+		"hair_color": "#16110e",
+		"eye_color": "#2a1a12",
+		"ancestry": {"african": 0.86, "asian": 0.06, "caucasian": 0.08},
+		"morph": {"height": 0.0, "muscle": 0.30, "weight": 0.34, "age": 0.06, "proportions": 0.10,
+				"mouth-angles-down-up": 1.0, "mouth-scale-horiz-decr-incr": 0.30, "cheek-volume-decr-incr": 0.35, "grin": 1.0},
+		"hold": {},
+		"seed": 1128,
+	},
 ]
 
 const OUTFIT_SLOTS := ["head", "torso", "gloves", "legs", "feet", "back"]
