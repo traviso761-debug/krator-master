@@ -14,6 +14,22 @@ extends RefCounted
 
 const HeroStationRig := preload("res://krator/hero_station_rig.gd")
 const TrailsideSetpieces := preload("res://krator/trailside_setpieces.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const ECON_GLB := "res://data/oidong/longsong_econ_kit.glb"
+## [root, page position, yaw]: the econ kit at the sites ov_monastery_econ.gd books (its DEPOTS table)
+const ECON_DRESSING := [
+	# Restoration Halls & Artisans' Bench (-118, -112): the chrono-artisans' benches before the hall
+	["ChronoArtisanWorkbench", Vector3(-112.0, -7.5, -114.0), PI * 0.5],
+	["ChronoArtisanWorkbench", Vector3(-112.0, -7.5, -118.0), PI * 0.5],
+	# Caravanserai dock (bay 140, -162): the customs tally desk; the cart yard's shelter bay beyond it
+	["CartYard_CustomsTallyDesk", Vector3(144.0, -7.5, -160.0), -PI * 0.5],
+	["CartYard_Bay", Vector3(132.0, -7.5, -194.0), 0.0],
+	# Diplomatic Pavilion (36, -162): banners of fealty and esteem at its front corners, the tribute chests under it
+	["Banner_GiftsOfFealty", Vector3(31.6, -7.5, -157.6), PI],
+	["Banner_GiftsOfEsteem", Vector3(40.4, -7.5, -157.6), PI],
+	["Chest_FealtyTribute", Vector3(34.6, -7.5, -160.2), PI],
+	["Chest_EsteemTribute", Vector3(37.4, -7.5, -160.2), PI],
+]
 
 var root: Node3D = null
 var hero_stations: Array = []
@@ -28,6 +44,7 @@ func build(monastery_node: Node3D, height_fn: Callable = Callable()) -> Dictiona
 	root = Node3D.new()
 	root.name = "MonasteryProps"
 	monastery_node.add_child(root)
+	KitPiece.clear()
 
 	# 1. Hero stations from WORLD_STATION_PLACEMENTS["longsong"] (already in page frame!)
 	var hero_holder := Node3D.new()
@@ -41,6 +58,22 @@ func build(monastery_node: Node3D, height_fn: Callable = Callable()) -> Dictiona
 			col_cnt += int(st.call("get_collider_count"))
 	stats["hero_stations"] = hero_stations.size()
 	stats["colliders"] = col_cnt
+	# the stations are seated at fixed heights; they drop onto the floor under them once the colliders are live
+	for st_v: Variant in hero_stations:
+		var st2 := st_v as Node3D
+		if st2 != null:
+			KitPiece.placed.append({"node": st2, "seat": st2.position, "snap": true})
+
+	# 1b. Economy dressing from longsong_econ_kit.glb at the Order's workshops, customs and tribute pavilion
+	var econ_holder := Node3D.new()
+	econ_holder.name = "EconKitDressing"
+	root.add_child(econ_holder)
+	var kit_n := 0
+	for d_v: Variant in ECON_DRESSING:
+		var d: Array = d_v
+		if KitPiece.place(econ_holder, ECON_GLB, str(d[0]), d[1] as Vector3, float(d[2]), false) != null:
+			kit_n += 1
+	stats["econ_kit"] = kit_n
 
 	# 2. Trailside setpieces from xanadu_oidong_trailside_kit.glb (in page frame)
 	trailside = TrailsideSetpieces.new()

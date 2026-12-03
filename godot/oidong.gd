@@ -62,6 +62,8 @@ var monastery_polities: RefCounted = null # krator/sim/ksim_world_polities.gd: S
 var monastery_governance: RefCounted = null # krator/sim/ksim_governance.gd: Longsong's MONASTIC_COUNCIL governance instance
 var monastery_views := false          # --monastery-views: the shot list is the monastery's own views
 var _keep_out: Array = []          # hamlet_keep_out(), made once
+var _tree_clear: Array = []        # [x, z, ry, half_x, half_z, margin]: no wild tree in a box grown by margin (the monastery's walls)
+const MONASTERY_TREE_CLEAR := 30.0
 var cataract: Node3D = null
 var shrines: Array = []       # the shrines drawn (oidong/ov_shrine.gd): Node3D, each with meta "at"
 var hamlets: Array = []       # the hamlets' plans (oidong/ov_village.gd plan()), each with "node" where the kit's pack drew it
@@ -424,6 +426,9 @@ func hamlet_keep_out() -> Array:
 			var mhalf := Vector2(float(mbox[3]), float(mbox[4])).length() + 8.0
 			boxes.append(mbox)
 			near.append([cw.x, cw.z, mhalf, 0.0, ValleyVillage.mask([mbox], Vector2(cw.x, cw.z), mhalf, 2.0)])
+			# and a clear zone round the walls: no wild tree within MONASTERY_TREE_CLEAR m of the box (ov_flora tree_clear;
+			# the sward and the ground clusters stay)
+			_tree_clear = [[cw.x, cw.z, float(mbox[2]), float(mbox[3]), float(mbox[4]), MONASTERY_TREE_CLEAR]]
 	_keep_out = [boxes, near]
 	return _keep_out
 
@@ -504,6 +509,7 @@ func _setup_desert() -> void:
 		var ko := hamlet_keep_out()
 		flora.set("keep_out", ko[0])
 		flora.set("keep_out_near", ko[1])
+		flora.set("tree_clear", _tree_clear)
 		# the kits' stand-in plants are hidden (ov_village.gd swap_standins): the valley's own stand where they stood
 		var hn: Node = get_meta("hamlets_node") if has_meta("hamlets_node") else null
 		flora.set("planted", hn.get_meta("planted", []) if hn != null else [])

@@ -1,0 +1,252 @@
+{
+ "format": "krator-valley-places",
+ "version": 1,
+ "from": "settlements/xanadu/tools/bake_erehwon_station.py places()",
+ "status": "PROPOSED: sites the baked ground offers, nothing in the scale model moved",
+ "station": "erehwon-vale/erehwon",
+ "frame": "metres east (x) and south (z) of Erehwon's seat (px 841,1507.9); y metres above sea level; Godot -Z is north",
+ "apart_m": 1700.0,
+ "hamlets": [
+  {
+   "id": "ev.lake.0",
+   "name": "Sitaq",
+   "kind": "lake",
+   "x": 2176.0,
+   "z": 1472.0,
+   "m": -504.8,
+   "over_lake_m": 15.2,
+   "from_seat_km": 2.63,
+   "px": [
+    842.088,
+    1508.636
+   ],
+   "water": [
+    2176.0,
+    1216.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.lake.1",
+   "name": "Phish-Markit",
+   "kind": "lake",
+   "x": -2368.0,
+   "z": -1152.0,
+   "m": -516.3,
+   "over_lake_m": 3.7,
+   "from_seat_km": 2.63,
+   "px": [
+    839.816,
+    1507.324
+   ],
+   "water": [
+    -2304.0,
+    -1216.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.lake.2",
+   "name": "Pāṭari",
+   "kind": "lake",
+   "x": 5856.0,
+   "z": -5952.0,
+   "m": -493.7,
+   "over_lake_m": 26.3,
+   "from_seat_km": 8.35,
+   "px": [
+    843.928,
+    1504.924
+   ],
+   "water": [
+    5856.0,
+    -5696.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.lake.3",
+   "name": "Qōqō",
+   "kind": "lake",
+   "x": -3840.0,
+   "z": -2176.0,
+   "m": -503.5,
+   "over_lake_m": 16.5,
+   "from_seat_km": 4.41,
+   "px": [
+    839.08,
+    1506.812
+   ],
+   "water": [
+    -3744.0,
+    -2368.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.lake.4",
+   "name": "Hāibh",
+   "kind": "lake",
+   "x": 3872.0,
+   "z": 1248.0,
+   "m": -516.5,
+   "over_lake_m": 3.5,
+   "from_seat_km": 4.07,
+   "px": [
+    842.936,
+    1508.524
+   ],
+   "water": [
+    3872.0,
+    1184.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.lake.5",
+   "name": "Nēṭ",
+   "kind": "lake",
+   "x": -5440.0,
+   "z": -2752.0,
+   "m": -516.2,
+   "over_lake_m": 3.8,
+   "from_seat_km": 6.1,
+   "px": [
+    838.28,
+    1506.524
+   ],
+   "water": [
+    -5440.0,
+    -2816.0
+   ],
+   "water_level": -520.0
+  },
+  {
+   "id": "ev.terrace.0",
+   "name": "Kōkō-Bāgh",
+   "kind": "terrace",
+   "x": -2464.0,
+   "z": 1088.0,
+   "m": -431.9,
+   "over_lake_m": 88.1,
+   "from_seat_km": 2.69,
+   "px": [
+    839.768,
+    1508.444
+   ]
+  },
+  {
+   "id": "ev.terrace.1",
+   "name": "Malbērī",
+   "kind": "terrace",
+   "x": 768.0,
+   "z": 3040.0,
+   "m": -419.1,
+   "over_lake_m": 100.9,
+   "from_seat_km": 3.14,
+   "px": [
+    841.384,
+    1509.42
+   ]
+  },
+  {
+   "id": "ev.terrace.2",
+   "name": "Hāiv",
+   "kind": "terrace",
+   "x": -3968.0,
+   "z": -256.0,
+   "m": -437.9,
+   "over_lake_m": 82.1,
+   "from_seat_km": 3.98,
+   "px": [
+    839.016,
+    1507.772
+   ]
+  },
+  {
+   "id": "ev.terrace.3",
+   "name": "Ṭī-Ṭeras",
+   "kind": "terrace",
+   "x": -896.0,
+   "z": 2592.0,
+   "m": -394.7,
+   "over_lake_m": 125.3,
+   "from_seat_km": 2.74,
+   "px": [
+    840.552,
+    1509.196
+   ]
+  },
+  {
+   "id": "ev.terrace.4",
+   "name": "Grēp-Hil",
+   "kind": "terrace",
+   "x": 6016.0,
+   "z": 2848.0,
+   "m": -372.2,
+   "over_lake_m": 147.8,
+   "from_seat_km": 6.66,
+   "px": [
+    844.008,
+    1509.324
+   ]
+  },
+  {
+   "id": "ev.balcony.0",
+   "name": "Kubla's Lūk",
+   "kind": "balcony",
+   "x": -2080.0,
+   "z": 7040.0,
+   "m": 255.7,
+   "over_lake_m": 775.7,
+   "from_seat_km": 7.34,
+   "px": [
+    839.96,
+    1511.42
+   ]
+  },
+  {
+   "id": "ev.balcony.1",
+   "name": "Twin-Bālkanī",
+   "kind": "balcony",
+   "x": 800.0,
+   "z": 6688.0,
+   "m": 218.1,
+   "over_lake_m": 738.1,
+   "from_seat_km": 6.74,
+   "px": [
+    841.4,
+    1511.244
+   ]
+  },
+  {
+   "id": "ev.foot.0",
+   "name": "Bek-Mil",
+   "kind": "foot",
+   "x": -6976.0,
+   "z": -1984.0,
+   "m": -415.2,
+   "over_lake_m": 104.8,
+   "from_seat_km": 7.25,
+   "px": [
+    837.512,
+    1506.908
+   ]
+  },
+  {
+   "id": "ev.foot.1",
+   "name": "Rīd-Ford",
+   "kind": "foot",
+   "x": 8256.0,
+   "z": 3552.0,
+   "m": -384.0,
+   "over_lake_m": 136.0,
+   "from_seat_km": 8.99,
+   "px": [
+    845.128,
+    1509.676
+   ]
+  }
+ ],
+ "shrines": []
+}

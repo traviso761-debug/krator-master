@@ -18,6 +18,14 @@ const ROOM_FLOOR_Y := 49.0
 const MAP_TABLE_POS := Vector3(72.0, 49.0, 124.5)
 const MAST_POS := Vector3(96.0, 73.2, 118.0)
 const SHINGKHA_WORLD_XZ := Vector2(96.0, 896.0) # closest hamlet to Longsong (901 m, outside monastery walls)
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const OPS_GLB := "res://data/oidong/longsong_ops_kit.glb"
+const MAP_TABLE_GLB := "res://data/oidong/longsong_krator_map_table.glb"
+const LODGE_GLB := "res://data/oidong/shingkha_geomancers_lodge.glb"
+const CONSOLE_YAW := 0.0         # consoles on the east wall face west, into the room (the kit's dials are on its -x side)
+const CIPHER_YAW := 0.0          # cipher desks on the west wall face east
+const KIT_MAST_POS := Vector3(80.0, 49.0, 124.0)   # over the Radio Room: dropped onto its roof from 70 m up (the feed runs straight down)
+const METER_POS := Vector3(76.0, 49.0, 136.5)      # the Lizardmen anomaly meter at the room's north end, facing the table
 
 const WORLD_REGIONS := [
 	{"id": "keepwell", "name": "Keepwell at Talia (Operational Command)", "pin": Vector2(-0.8, 0.2), "chapterhouse": "Keepwell Command"},
@@ -343,7 +351,67 @@ func get_ops_report() -> Dictionary:
 # and Shingkha Hamlet Yuni Geomancers' Lodge (outside monastery walls)
 # ---------------------------------------------------------------------------
 
+## the Radio Room furnished from the delivered kits (longsong_krator_map_table.glb, longsong_ops_kit.glb):
+## the world-map table with its live region pins, four radio consoles on the east wall, three cipher desks on the west,
+## and the copper-cage aerial mast with the Lizardmen anomaly meter on the Eastern Watch roof. 0 if the kits are missing.
+func _build_radio_room_kit() -> int:
+	if not KitPiece.has_root(MAP_TABLE_GLB, "KratorWorldMapTable") or not KitPiece.has_root(OPS_GLB, "RadioConsole"):
+		return 0
+	var n := 0
+	var tbl := KitPiece.place(root, MAP_TABLE_GLB, "KratorWorldMapTable", MAP_TABLE_POS, 0.0, true)
+	if tbl != null:
+		n += 1
+		# each region's pin glows by its expedition state (_refresh_map_pins): an own emissive copy per pin
+		for reg_v: Variant in WORLD_REGIONS:
+			var rid := str((reg_v as Dictionary)["id"])
+			var pin := tbl.find_child("Pin_" + rid, true, false) as MeshInstance3D
+			if pin == null or pin.mesh == null:
+				continue
+			var base_m := pin.mesh.surface_get_material(0) as StandardMaterial3D
+			var pm := (base_m.duplicate() as StandardMaterial3D) if base_m != null else StandardMaterial3D.new()
+			pm.emission_enabled = true
+			pin.material_override = pm
+			_pin_mats[rid] = pm
+	for i in range(4):
+		var con := KitPiece.place(root, OPS_GLB, "RadioConsole", Vector3(81.2, ROOM_FLOOR_Y, 115.0 + float(i) * 6.0), CONSOLE_YAW, true)
+		if con == null:
+			continue
+		con.name = "RadioConsole_%d" % i
+		n += 1
+		var tube := con.find_child("SignalVacuumTube", true, false) as MeshInstance3D
+		if tube != null and tube.mesh != null:
+			var tm := (tube.mesh.surface_get_material(0) as StandardMaterial3D)
+			var tc := (tm.duplicate() as StandardMaterial3D) if tm != null else StandardMaterial3D.new()
+			tc.emission_enabled = true
+			tc.emission = Color(0.35, 0.92, 1.0) if i % 2 == 0 else Color(1.0, 0.72, 0.22)
+			tube.material_override = tc
+			_signal_mats.append(tc)
+	for i in range(3):
+		var cd := KitPiece.place(root, OPS_GLB, "CipherTriageDesk", Vector3(63.4, ROOM_FLOOR_Y, 117.5 + float(i) * 7.0), CIPHER_YAW, true)
+		if cd != null:
+			cd.name = "CipherDesk_%d" % i
+			n += 1
+	var mast := KitPiece.place(root, OPS_GLB, "RadioAerialMast", KIT_MAST_POS, 0.0, false, true, 70.0)
+	if mast != null:
+		n += 1
+		var bulb := mast.find_child("AerialBeaconBulb", true, false) as MeshInstance3D
+		if bulb != null and bulb.mesh != null:
+			var bm := bulb.mesh.surface_get_material(0) as StandardMaterial3D
+			var bc := (bm.duplicate() as StandardMaterial3D) if bm != null else StandardMaterial3D.new()
+			bc.emission_enabled = true
+			bc.emission = Color(1.0, 0.48, 0.12)
+			bulb.material_override = bc
+			_signal_mats.append(bc)
+	if KitPiece.place(root, OPS_GLB, "LizardmenAnomalyMeter", METER_POS, PI, true) != null:
+		n += 1
+	metrics["radio_room_kit"] = true
+	return n
+
+
 func _build_radio_room() -> int:
+	var kit_n := _build_radio_room_kit()
+	if kit_n > 0:
+		return kit_n
 	var n := 0
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.28, 0.14, 0.09); wood.roughness = 0.55
@@ -468,6 +536,17 @@ func _build_shingkha_geomancer_lodge(world_root: Node3D, height_fn: Callable) ->
 	lodge.set_meta("faction", "yuni_geomancers")
 	lodge.set_meta("hamlet", "shingkha")
 	lodge.set_meta("outside_monastery_walls", true)
+
+	# the delivered lodge (shingkha_geomancers_lodge.glb: ochre hall, Yuni-blue frieze, astrolabe finial) where the kit is in
+	# the checkout; the boxes below only when it is not
+	var kit_lodge := KitPiece.piece(LODGE_GLB, "ShingkhaGeomancersLodge")
+	if kit_lodge != null:
+		lodge.add_child(kit_lodge)
+		world_root.add_child(lodge)
+		geomancer_lodge = lodge
+		metrics["geomancer_lodge_kit"] = true
+		metrics["geomancer_lodge_outside_walls"] = float(monastery.call("inside", SHINGKHA_WORLD_XZ.x, SHINGKHA_WORLD_XZ.y)) < 0.0
+		return 1
 
 	# Yuni-style ochre plinth + blue mosaic frieze + brass geomantic astrolabe finial (0 English text)
 	var ochre := StandardMaterial3D.new()
