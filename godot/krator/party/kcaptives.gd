@@ -83,12 +83,15 @@ func set_combat(c: Node) -> void:
 			if is_instance_valid(m_v):
 				_take_from_fight(m_v as Node3D)
 	if combat != null and is_instance_valid(combat):
+		if combat.get("keeper") == self:
+			combat.set("keeper", null)
 		if combat.is_connected("fighter_down", _on_down):
 			combat.disconnect("fighter_down", _on_down)
 		if combat.is_connected("fight_over", _on_fight_over):
 			combat.disconnect("fight_over", _on_fight_over)
 	combat = c
 	if combat != null:
+		combat.set("keeper", self)            # (once a fight is over, the knocked out come to on our clock, not the fight's)
 		combat.connect("fighter_down", _on_down)
 		combat.connect("fight_over", _on_fight_over)
 

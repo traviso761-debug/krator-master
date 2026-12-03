@@ -26,7 +26,7 @@ const SUPPLIES := {
 	"gene_regen": {"n": "Regenerative gene shot", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
 	"gene_adrenal": {"n": "Adrenal gene shot", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
 	"purgative": {"n": "Purgative", "kg": 0.1, "cat": "gear", "mat": "glass", "stack": 5},
-	"ration": {"n": "Trail ration", "kg": 0.4, "cat": "food", "kind": "food", "mat": "food", "stack": 6},
+	"ration": {"n": "Trail ration", "kg": 0.4, "cat": "food", "kind": "food", "mat": "food", "stack": 6, "goods": true},     # (goods: eaten, not wielded; it has no prop)
 	"waterskin": {"n": "Waterskin", "kg": 1.6, "cat": "gear", "mat": "cloth", "stack": 1},
 }
 ## a full waterskin's draughts (the member's meta "skin_draughts": a camp by water fills it again)

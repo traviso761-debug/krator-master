@@ -2588,6 +2588,7 @@ func _step_status(dt: float) -> void:
 # consciousness: knocked out, dying, dead; coming to (KCombatStats knocked_out, can_wake, dying)
 # ---------------------------------------------------------------------------
 
+var keeper: Node = null             # what keeps the fallen after a fight (KCaptives sets itself), or null
 const KO_MIN_S := 6.0               # the least it lies out before it can come to
 const DYING_BLEED := 0.6            # blood a second a dying body loses past its wounds' own, until it is stabilised
 const WAKE_BLEED := 0.3             # it does not come to while it bleeds faster than this
@@ -2613,6 +2614,10 @@ func _step_ko(f: Dictionary, dt: float) -> void:
 	if st.dying() and String(f["ko"]) != "dying" and not bool(f.get("stable", false)):
 		f["ko"] = "dying"
 		said.emit("%s is dying: about %d s to bleed out" % [str(m.get("who")), int(bleed_out_s(f))])
+	# (once the fight is over, a keeper of the fallen, KCaptives, has those not of the party's side: they come to on its
+	# clock and run, or are taken, not back into a fight here. The party's own come to as ever: tended, stabilised)
+	if keeper != null and is_instance_valid(keeper) and not fighting and String(f["side"]) != "party":
+		return
 	if float(f["ko_t"]) >= KO_MIN_S and st.can_wake() and _bleeding(st) < WAKE_BLEED:
 		_wake(f)
 
