@@ -1,4 +1,4 @@
-# South Rim Warm Benches, Western Raider Pueblo & Cliff People — Scope (`openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md`)
+# South Rim Warm Benches, Western Raider Pueblo & the Warden Tribe — Scope (`openworld/SOUTH-RIM-CLIFF-PEOPLE-SCOPE.md`)
 
 Published `2026-12-02` on Scale Model `5.1` (`1 px = 2.0 km`). Pairs with `core/region/WEST-RIFT-SCOPE.md`, `openworld/LEY-LINES-SCOPE.md`, and the Benchhold / Chimes Shelf model (`px 476, 1389`, `+932 m`, `~32 × 20 km`).
 
@@ -31,16 +31,16 @@ Completes a **three-pueblo western Fellgang–Kimr raider arc** bridging `Wildca
 3. **`Kraghoul` (*Crag-Hold*, NEW)** (`px 372, 1514`, **`+2,450 m`** on the SW labyrinth-rim saddle, **~500 souls**):
    - **Position**: `66 km` WSW of `Skalphorn`, `115 km` WSW of `Wildcat`, and `128 km` E of Kimr `K2 Tawn Shwfl (308, 1514, +1,815 m)`.
    - **Role & Culture**: Mixed Fellgang–Kimr scrap-and-basalt tiered pueblo built around a fortified notch guarding the southern bypass between the Labyrinth and the SW Rim. More Kimr-leaning in blood and megafauna-hunting gear than Wildcat, but fiercely independent of the Hall of Heroes' elders.
+   - **Dalab Refugees & Giants**: Like `Wildcat` and `Skalphorn`, the western raider tribes are known to **accept Dalab refugees** fleeing Nulab's frontier or Genepriest servitude — **including the occasional Giant** (`mpfb_giant`), who often serves as a famed gate-breaker, forge-hammerer, or war-leader at the pueblo's fire.
    - **Economy & Raids**: Raids Kimr winter-herd trails toward `K2`, collects obsidian & pelts from the SW Labyrinth edge, and runs seasonal droves down to **Sunstep Bench (`482, 1474`)** for winter grain and `melinbru` (melon beer).
-   - **Kit / Godot Reuse**: Built on the existing `kits/tungang` Fellgang pueblo + `godot/kimr/km_arch.gd` raised stone-plinth hybrid (`fg-wc-greathouse` + `km_clan_house` / `km_tusk_pen`).
+   - **Kit / Godot Reuse**: Built on the existing `kits/tungang` Fellgang pueblo + `godot/kimr/km_arch.gd` raised stone-plinth hybrid (`fg-wc-greathouse` + `km_clan_house` / `km_tusk_pen`), with `mpfb_giant` refugee characters in the raider crowd roster.
 
 ---
 
-## 3. South Rim Cliff People — True Cliff Towns on the South Rim Wall
+## 3. The Warden Tribe — South Rim Cliff Towns
 
-*(Working ethnonym: **The Wall-Folk / Sillers** — placeholder until the owner assigns their canonical name & tongue.)*
-
-### 3.1 Core Concept & Multi-Bench Bridging Niche
+### 3.1 Identity, Lineage & Multi-Bench Bridging Niche
+- **Canonical identity**: **The Warden Tribe**, descended from the **Hall of Heroes** (`px 376.5, 1473.5`). An eastward-migrating offshoot of the Hall's ancient keepers who settled the stepped South Rim wall, carrying their circular kiva heritage and ancestor-warding traditions into vertical cliff-bridging cities.
 - **Where they live**: **True vertical cliff towns** built directly into the **sheer risers bridging 2–3 stacked narrow benches** along the South Rim wall (`~+750 m` to `+2,050 m`), above the `-2,400 m` Rift floor and below the `+5,500..+12,000 m` polar wall.
 - **Why they build on the cliff face (convenience, land economy & water — not defense alone)**:
   - **Every flat meter stays arable**: The South Rim's stepped strata form **stacked narrow benches** at multiple elevations — a **lower warm bench** (`+750..+1,050 m`) for figs, olives, and terraced barley; a **mid-wall bench** (`+1,250..+1,500 m`) at the bedding-plane spring-seep line for gardens and trade yards; and an **upper cool bench** (`+1,700..+2,050 m`) for goat/sheep pasture, timber, and the lateral rim-road. Putting houses on flat soil wastes precious farmland, so settlements grow directly on the vertical rock risers **bridging the benches**.
@@ -59,18 +59,18 @@ Completes a **three-pueblo western Fellgang–Kimr raider arc** bridging `Wildca
 | **`st_cliff_pile_watch`** | **Spire-Ledge** *(East Trade Gallery)* | `708, 1594` | `+1,050..+1,420 m` | `900` | Easternmost bench-bridging market & hoist-station linking the South Rim cliff-road down to `Iguana (713, 1569)` and `The Pile / Loj Nahn (720, 1567)`. |
 
 ### 3.3 Architecture, Materials & Godot Build Plan
-- **Architectural grammar** *(distinct from Xanadu domes, Kimr raised pueblos, and Tungang arcology warrens)*:
-  - **Bench-bridging stepped masonry**: 2–5 story stacked cliff-stone & pale ochre-plastered dwellings clinging to the vertical riser between stacked narrow benches — combining recessed bedding-plane alcoves with stepped terrace roofs that double as the street/plaza for the tier above.
-  - **Cantilevered timber galleries**: Heavy cedar/pine corbel beams socketed into drilled cliff-face holes, carrying plank market-walks, drying racks, and painted wooden lattice screens between stair flights.
-  - **Everyday vertical streets**: Counterweight basket-hoists & timber A-frame derricks (`KratorCliffLift` rope/timber preset — zero trimesh, carries `CharacterBody3D` walker vertically between lower, mid, and upper benches!), wide stone stair-streets with parapet walls, and gravity-fed stone aqueduct channels tapping mid-wall springs into tiered cisterns.
-  - **Visual signature**: Warm terracotta/ochre limewash bands and dark-basalt lintels contrasting against the cold blue-grey South Rim cliff wall; fluttering vertical wind-streamers and hanging clay bee-hives (cliff apiaries) under the eaves.
+- **Architectural grammar** *(distinct three-way synthesis locked by owner reference board)*:
+  1. **Indian rock-cut cave & chaitya facades** *(Ajanta / Bhaja / Karle feel)*: Deep pointed/horseshoe *chaitya* arch portals cut straight into the cliff riser, flanked by carved sandstone balcony friezes with miniature blind-arch (`gavaksa`) galleries and pillared cave-hall thresholds leading into cool interior rock chambers.
+  2. **Southwestern / Mesa Verde cliff-pueblo dwellings + Hall-of-Heroes circular kivas**: Stacked warm ochre-sandstone masonry rooms and **circular kiva drums** (directly echoing their **Hall of Heroes / Kimr** ancestry via `godot/kimr/km_arch.gd` `round_kiva`) tucked beneath sweeping stratified overhangs, stepped so lower terrace roofs serve as walkways for the tier above.
+  3. **Signature Warden Ochre-Roofed Octagonal (8-Sided) Covered Platforms**: The tribe's unmistakable civic landmark — Chinese-esque **8-sided (octagonal) covered platforms** crowned with brilliant **ochre / saffron ribbed glazed-tile swept eaves**, upturned corners with verdigris/blue-green ridge finials, carved red-terracotta timber columns, double-tiered lantern cupolas, and pale carved-stone balustrades. Built on cantilevered cliff piers, bench-lip overlooks, waterfall bridgeheads, and assembly plazas as Warden watch-decks, markets, and council pavilions.
+  4. **Waterfall-stepped vertical bridges & suspension walkways**: Heavy timber-stilt galleries clinging to cliff pinnacles and risers, bridged across cascades and fissures by plank suspension walkways, stone stair-streets, and counterweight basket-hoists (`KratorCliffLift` rope/timber preset — zero trimesh, carries `CharacterBody3D` walker vertically between stacked benches).
 - **Reused Godot systems**:
-  - `godot/krator/cliff_lift.gd` (`KratorCliffLift`) for bench-to-cliff-town vertical hoists.
-  - `godot/xanadu/xa_interior_builder.gd` / `KBuild` volumetric-only colliders (`0` trimesh) for walkable alcove interiors, rock-cut cistern halls, and cantilevered galleries.
-  - `godot/krator/kmegalith.gd` for any South Rim wall wayside eye-stones (`LEY-4` / `LEY-5` sightlines across the Rift).
-- **Net-new assets owed (if promoted to full kit)**:
-  - `kits/south-rim-cliff/` (new modular kit: alcove-box tiers, cantilevered corbel galleries, rope-hoist crane headframes, rock-cut stair flights, hanging apiary cylinders, painted ochre-plaster + drilled-basalt PBR materials).
-  - 2–3 new tileable material prompts in `core/materials/PROMPTS-NEEDED.md` (`wall.cliff.ochre_plaster`, `rock.southrim.stratified_basalt`, `wood.cliff.weathered_cedar_corbel`).
+  - `godot/krator/cliff_lift.gd` (`KratorCliffLift`) for bench-to-bench vertical hoists.
+  - `godot/kimr/km_arch.gd` (`round_kiva`) & `godot/xanadu/xa_interior_builder.gd` / `KBuild` volumetric-only colliders (`0` trimesh) for walkable alcove rooms, rock-cut chaitya halls, kivas, and open-sided 8-sided ochre-roofed platforms.
+  - `godot/krator/kmegalith.gd` for South Rim wall wayside eye-stones (`LEY-4` / `LEY-5` sightlines across the Rift).
+- **Net-new assets owed (when promoted to full kit)**:
+  - `kits/warden-cliff/` (new modular kit: `wd_octagonal_platform` [1- & 2-tier ochre-roofed 8-sided covered platforms], `wd_chaitya_portal` [rock-cut horseshoe arch + carved balcony frieze], `wd_alcove_pueblo` [stacked Southwestern cliff rooms], `wd_cliff_kiva` [Hall-of-Heroes circular kiva], `wd_stilt_gallery` [cantilevered timber cliff-walk], `wd_suspension_bridge`, `wd_hoist_derrick`).
+  - 3 new tileable material prompts in `core/materials/PROMPTS-NEEDED.md`: `roof.warden.ochre_glazed_tile`, `wall.warden.carved_chaitya_sandstone`, `wood.warden.lacquer_cedar_eave`.
 
 ### 3.4 Economy, Trade & Regional Couplings (`SOUTH_JOIN`)
 - **Exports**: Terrace barley & dried figs (from the two warm benches), wild cliff-honey & beeswax, mineral ochre/cobalt pigments mined from wall strata, braided hemp/sinew cliff-rope, and high-altitude swift/falcon feathers.
@@ -83,6 +83,6 @@ Completes a **three-pueblo western Fellgang–Kimr raider arc** bridging `Wildca
 ---
 
 ## 4. Open Decisions for Owner
-1. **Canonical name & language family** for the South Rim Cliff People (distinct isolate, or distant mountain-refugee cousin of Tungang / Dalab / Xanadui?).
-2. **Scale Model `5.1` bake**: Ready to run `edit_545_south_rim_benches.py` to carve `bench_wildcat_east (482, 1474)`, `bench_srim_west (568, 1564)`, and `bench_srim_east (672, 1592)` into `h.png` and register `st_kraghoul` + the 5 cliff towns in `60-settlements.js` whenever you want the map updated.
-3. **Hero vertical slice**: Recommend **`High-Eave (568, 1572)` + `Draco-Wall Bench (568, 1564)`** as the flagship playable Godot cliff-town scene (showcasing a live bench-to-alcove `KratorCliffLift` rope-hoist ascent and multi-tier cantilevered cliff galleries overlooking the Rift).
+1. **Warden tongue & relationship to the Hall of Heroes**: Confirm whether the Warden tribe still sends elders or dead back west to the `Hall of Heroes (376.5, 1473.5)` (like Wildcat's Kimr half) or keeps its own rock-cut chaitya hero-vaults along the South Rim.
+2. **Scale Model `5.1` bake**: Ready to run `edit_545_south_rim_benches.py` to carve `bench_wildcat_east (482, 1474)`, `bench_srim_west (568, 1564)`, and `bench_srim_east (672, 1592)` into `h.png` and register `st_kraghoul` + the 5 Warden cliff towns in `60-settlements.js` whenever you want the map updated.
+3. **Hero vertical slice**: Recommend **`High-Eave (568, 1572)` + `Draco-Wall Bench (568, 1564)`** as the flagship playable Godot Warden cliff-town scene (rock-cut chaitya portal + Mesa Verde cliff-pueblo & circular kiva + ochre-roofed 8-sided covered platforms overlooking cascading waterfalls and a live bench-to-bench `KratorCliffLift` hoist).
