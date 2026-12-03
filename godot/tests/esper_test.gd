@@ -214,6 +214,9 @@ func _check_sim() -> void:
 	var min_sep := 1e9
 	var sleep_check := {}
 	var day_out := {}
+	var seat_peak := 0
+	var seat_bad: Array = []
+	var seat_acts := {}
 	for hstep in range(1, 50):
 		var tgt: float = (d0 + 1.0) * 1440.0 + float(hstep) * 60.0
 		sim.call("step_minutes", tgt - float(sim.get("clock_min")))
@@ -237,6 +240,12 @@ func _check_sim() -> void:
 				if str((c_v as Dictionary)["act"]) == "WORK":
 					working += 1
 			day_out = {"out": outd, "work": working, "stacked": int(sim.call("stacked_pairs", 0.6))}
+		var sr: Dictionary = sim.call("seat_report")
+		if int(sr.get("sat", 0)) > seat_peak:
+			seat_peak = int(sr.get("sat", 0))
+			seat_acts = sr.get("by_act", {})
+		seat_bad.append_array(sr.get("audit", []) as Array)
+		seat_bad.append_array(sr.get("wrong", []) as Array)
 	var ms := Time.get_ticks_msec() - t0
 	sm = sim.get("metrics")
 	var rep: Dictionary = sim.call("get_ledger_report")
@@ -245,6 +254,10 @@ func _check_sim() -> void:
 		int(sleep_check.get("asleep", 0)) > int(cits.size() * 0.75) and int(sleep_check.get("off_bed", 1)) == 0)
 	ok("at 10 in the morning the town works (%d at work, %d outdoors)" % [int(day_out.get("work", 0)), int(day_out.get("out", 0))],
 		int(day_out.get("work", 0)) > 200 and int(day_out.get("out", 0)) > 30)
+	var srep: Dictionary = sim.call("seat_report")
+	ok("the furnished rooms' seats: %d (%d at a table, %d tables, %d hearths); at most %d sat at once %s; no seat held twice %s" % [int(srep.get("seats", 0)),
+		int(srep.get("at_tables", 0)), int(srep.get("tables", 0)), int(srep.get("hearths", 0)), seat_peak, str(seat_acts), str(seat_bad.slice(0, 4))],
+		int(srep.get("seats", 0)) >= 8 and seat_peak >= 3 and seat_bad.is_empty())
 	ok("nobody stands inside anybody: %d pairs of people outdoors closer than 0.6 m" % int(day_out.get("stacked", -1)), int(day_out.get("stacked", 1)) == 0)
 	ok("the people eat, drink and buy (%d meals, %d drinks; %.0f units bought in %d purchases, %.0f from the granary's dole; %d went hungry; wage %.2f), and the works make (%.0f units)" % [
 		int(sm["meals"]), int(sm["drinks"]), float(sm.get("bought_units", 0.0)), int(sm["purchases"]), float(sm.get("dole_units", 0.0)), int(sm.get("hungry", 0)),

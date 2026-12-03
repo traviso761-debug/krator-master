@@ -27,6 +27,7 @@ const BODY_KG := Vector2(58.0, 92.0)      # a body's weight, by its build (and w
 const RANSOM_S := 40.0                    # seconds from word sent to the messenger at the gate
 const RANSOM_ITEM := "silver"             # what a ransom is paid in (KItems goods: a hundredth of a kilo each)
 const VITAL := ["head", "chest", "stomach"]
+const HAND_M := 2.4                       # walked by hand: a body this near is picked up, a restraint this far past its reach dealt with
 const KNEEL_CLIP := "guari_captive_kneel_bound"
 const SIT_CLIP := "sit_floor"
 const GETUP_CLIP := "ual_get_up"
@@ -49,6 +50,8 @@ var exit_at := Vector3(0.0, 0.0, 30.0)
 var time_scale := 1.0
 var intel: Callable = Callable()
 var allies_take_captives := true          # an allied NPC, the fight over, carries the out-cold foes to a free place
+var party_takes_captives := false         # ... and so do the party's own not walked by hand (a host where no one gives them orders)
+var recruit_fn: Callable = Callable()     # (m) -> Node3D: a host's own making of a recruit into a party member (else KParty.adopt)
 var t := 0.0
 var fallen: Dictionary = {}               # member -> {m, as ("dead" | "out"), t_down, wake_at, thing, lying: {bones, xf}}
 var restraints: Dictionary = {}           # thing id -> {id, kind, node, at, yaw, held: [member or null per place]}
@@ -65,13 +68,29 @@ func setup(p_party: Node3D, p_combat: Node, p_law: Node = null) -> void:
 	name = "Captives"
 	if not KItems.has_item(RANSOM_ITEM):
 		KItems.register_goods({RANSOM_ITEM: {"label": "Silver", "unit_kg": 0.01, "stack": 2000}})
-	if combat != null:
-		combat.connect("fighter_down", _on_down)
-		combat.connect("fight_over", _on_fight_over)
+	set_combat(p_combat)
 	party.set("body_hooks", {"order": Callable(self, "carry_order"), "text": Callable(self, "carry_text")})
 	var hooks: Dictionary = party.get("kind_hooks")
 	hooks["restraint"] = {"order": Callable(self, "restraint_order"), "text": Callable(self, "restraint_text"), "arrive": Callable(self, "_arrive_restraint")}
 	party.connect("thing_changed", _on_thing_changed)
+
+
+## the fight followed (a host whose fights come and go, Esper's raids: each new one given here, null before it is freed)
+func set_combat(c: Node) -> void:
+	if combat != null and is_instance_valid(combat) and c != combat:
+		# (the fallen out of the old one's hands first: its ragdolls stopped, each pose kept as it lies)
+		for m_v: Variant in fallen.keys():
+			if is_instance_valid(m_v):
+				_take_from_fight(m_v as Node3D)
+	if combat != null and is_instance_valid(combat):
+		if combat.is_connected("fighter_down", _on_down):
+			combat.disconnect("fighter_down", _on_down)
+		if combat.is_connected("fight_over", _on_fight_over):
+			combat.disconnect("fight_over", _on_fight_over)
+	combat = c
+	if combat != null:
+		combat.connect("fighter_down", _on_down)
+		combat.connect("fight_over", _on_fight_over)
 
 
 static func h01(a: String, b: String, k: int = 0) -> float:
@@ -200,6 +219,12 @@ func carry_order(id: String, who: Array) -> Dictionary:
 		if who.size() < 2:
 			return {"ok": false, "why": "%s is too heavy for %s alone: %.0f kg. Send two." % [str(m.get("who")), str((who[0] as Node3D).get("who")), kg]}
 		carriers = [who[0], who[1]]
+	var hand := _by_hand(carriers)
+	if hand != null:
+		var hf: Vector3 = hand.call("feet")
+		var bp: Vector3 = tb["pos"]
+		if Vector2(hf.x - bp.x, hf.z - bp.z).length() > HAND_M:
+			return {"ok": false, "why": "Go nearer %s to pick him up." % str(m.get("who"))}
 	return _carry(m, id, carriers, "")
 
 
@@ -426,15 +451,39 @@ func restraint_order(id: String, who: Array, _haul_flag: bool) -> Dictionary:
 		if free_place(id) < 0:
 			return {"ok": false, "why": "The %s is full." % str((KINDS[str(r["kind"])] as Dictionary)["label"])}
 		var bid := body_thing(body)
-		(carries[bid] as Dictionary)["to"] = id
 		var h := _haul(bid)
+		var hand := _by_hand(h["members"] as Array)
+		if hand != null and not _within_hand(hand, id):
+			return {"ok": false, "why": "Carry %s nearer the %s." % [str(body.get("who")), str((KINDS[str(r["kind"])] as Dictionary)["label"])]}
+		(carries[bid] as Dictionary)["to"] = id
 		h["path"] = [_stand_at(id, free_place(id))]
 		return {"ok": true, "why": ""}
 	var m: Node3D = who[0]
+	if bool(m.get("manual")):
+		# (walked by hand: dealt with from where she stands, if she is near enough)
+		if not _within_hand(m, id):
+			return {"ok": false, "why": "Go nearer the %s." % str((KINDS[str(r["kind"])] as Dictionary)["label"])}
+		_arrive_restraint(m, id)
+		return {"ok": true, "why": ""}
 	var stand := _stand_at(id, 0) + Basis(Vector3.UP, float(r["yaw"])) * Vector3(0.0, 0.0, 1.1)
 	m.call("go_to", [stand], {"do": "hook", "id": id, "yaw": float(r["yaw"]) + PI})
 	m.set("activity", "Going to the %s" % str((KINDS[str(r["kind"])] as Dictionary)["label"]))
 	return {"ok": true, "why": ""}
+
+
+## the one of these walked by hand (the player, first person), or null
+static func _by_hand(who: Array) -> Node3D:
+	for m_v: Variant in who:
+		if bool((m_v as Node3D).get("manual")):
+			return m_v
+	return null
+
+
+## one walked by hand near enough to a restraint to deal with it where she stands
+func _within_hand(m: Node3D, rid: String) -> bool:
+	var r: Dictionary = restraints[rid]
+	var f: Vector3 = m.call("feet")
+	return Vector2(f.x - (r["at"] as Vector3).x, f.z - (r["at"] as Vector3).z).length() <= float((KINDS[str(r["kind"])] as Dictionary)["r"]) + HAND_M
 
 
 ## where a carrier stops to put a captive in place i: before it
@@ -486,9 +535,15 @@ func bind(m: Node3D, rid: String) -> bool:
 
 
 func _faction(m: Node3D) -> String:
+	var f := str(law.call("faction_of", m)) if law != null else str(m.get_meta("faction", ""))
+	return f if f != "" else str(m.get_meta("band", ""))
+
+
+## a people's name as it is said ("fellgang": the law's, or the band's own words)
+func people_name(fac: String) -> String:
 	if law != null:
-		return str(law.call("faction_of", m))
-	return str(m.get_meta("faction", ""))
+		return str(law.call("people_name", fac))
+	return fac.capitalize()
 
 
 ## what his people would pay for him: more for the skilled and the well armed
@@ -593,7 +648,7 @@ func facts(rec: Dictionary) -> Array:
 			var o: Node3D = f["member"]
 			if o != m and _faction(o) == fac and not (f["ai"] as KCombatAI).out:
 				standing_n += 1
-	out.append("%d more of the %s are about" % [standing_n, fac] if standing_n > 0 else "None of the %s are left about here" % fac)
+	out.append("%d more of the %s are about" % [standing_n, people_name(fac)] if standing_n > 0 else "None of the %s are left about here" % people_name(fac))
 	if law != null:
 		var owned: Array = []
 		for id: String in party.get("things") as Dictionary:
@@ -603,7 +658,7 @@ func facts(rec: Dictionary) -> Array:
 		for th_v: Variant in owned:
 			var th2: Dictionary = th_v
 			var p: Vector3 = th2["pos"]
-			out.append("The %s's %s, at %.0f, %.0f" % [fac, str(th2["label"]).to_lower(), p.x, p.z])
+			out.append("The %s's %s, at %.0f, %.0f" % [people_name(fac), str(th2["label"]).to_lower(), p.x, p.z])
 	var ransom: Dictionary = rec["ransom"]
 	out.append("His people would pay %d silver for him" % int(ransom["amount"]))
 	return out
@@ -657,12 +712,12 @@ func ask_ransom(m: Node3D, by: Node3D) -> Dictionary:
 	var fac := str(rec["faction"])
 	if law != null and float(law.call("standing", fac)) <= float(law.get("HOSTILE_AT")):
 		rs["state"] = "refused"
-		said.emit("The %s will pay nothing to the party: they would rather come for him" % fac)
+		said.emit("The %s will pay nothing to the party: they would rather come for him" % people_name(fac))
 		return {"ok": false, "why": "They will not pay."}
 	rs["state"] = "sent"
 	rs["due"] = t + RANSOM_S
 	rs["to"] = by
-	said.emit("Word goes to the %s: %d silver for %s" % [fac, int(rs["amount"]), str(rec["who"])])
+	said.emit("Word goes to the %s: %d silver for %s" % [people_name(fac), int(rs["amount"]), str(rec["who"])])
 	return {"ok": true, "why": ""}
 
 
@@ -688,7 +743,9 @@ func recruit(m: Node3D, by: Node3D) -> Dictionary:
 			party.call("remove_thing", bid)
 		if law != null:
 			(law.get("bodies") as Dictionary).erase(m)
-		if combat != null:
+		if recruit_fn.is_valid():
+			recruit_fn.call(m)
+		elif combat != null:
 			combat.call("set_stance", m, "player")
 		else:
 			party.call("adopt", m)
@@ -756,7 +813,15 @@ func _walk_off(m: Node3D) -> void:
 
 func step(dt: float) -> void:
 	t += dt * time_scale
+	_purge()
 	_step_carries()
+	# (a body in someone's arms: his clothes hang to the ground as he is carried, his limbs held as he is shaped)
+	for id: String in carries:
+		var c: Dictionary = carries[id]
+		if bool(c.get("lifted", false)) and is_instance_valid(c["m"]):
+			var cf := (c["m"] as Node3D).get("fig") as KCharFigure
+			if cf != null:
+				cf.settle_cloth(clampf(dt, 0.0, 0.05))
 	_step_wakes()
 	_step_ransoms()
 	_step_walkers(dt)
@@ -916,6 +981,26 @@ func _thing_of(m: Node3D) -> String:
 	return body_thing(m)
 
 
+## the fallen and the held whose figures are gone (a host's fight freed them: Esper's raids give back all but those it
+## keeps for us) dropped, and their body things with them
+func _purge() -> void:
+	for m_v: Variant in fallen.keys():
+		if not is_instance_valid(m_v):
+			var tid := str((fallen[m_v] as Dictionary).get("thing", ""))
+			fallen.erase(m_v)
+			if tid != "" and (party.get("things") as Dictionary).has(tid) and not carries.has(tid):
+				party.call("remove_thing", tid)
+	for m_v2: Variant in captives.keys():
+		if not is_instance_valid(m_v2):
+			captives.erase(m_v2)
+	# (a body freed while in someone's arms: the carry ends, its carriers' hands empty)
+	for id: String in carries.keys():
+		if not is_instance_valid((carries[id] as Dictionary).get("m")):
+			carries.erase(id)
+			party.call("remove_thing", id)
+			party.call("put_down", id)
+
+
 ## those out cold come to: bound, they wake where they are held; carried, they are put down first; lying free, one of
 ## the party gets up and is hers again, anyone else gets up and runs
 func _step_wakes() -> void:
@@ -986,13 +1071,14 @@ func _step_ransoms() -> void:
 			var r: Dictionary = restraints[str(rec["restraint"])]
 			mess.call("go_to", [_stand_at(str(rec["restraint"]), int(rec["place"])) + Basis(Vector3.UP, float(r["yaw"])) * Vector3(0.6, 0.0, 0.3)], {})
 			walkers.append({"m": mess, "then": "pay", "rec": rec})
-			said.emit("A messenger of the %s comes with the silver for %s" % [str(rec["faction"]), str(rec["who"])])
+			said.emit("A messenger of the %s comes with the silver for %s" % [people_name(str(rec["faction"])), str(rec["who"])])
 
 
 ## the ransom's bearer: one of his people, in at the exit
 func _messenger(rec: Dictionary) -> Node3D:
 	var fac := str(rec["faction"])
-	var preset := PlayerAvatar.roll_random_preset(9100 + int(rec["asked"]) + absi(hash(str(rec["who"]))) % 997, fac if fac != "" else "jimjam", "male", "messenger_%s" % str(rec["who"]))
+	var ppl := str((rec["m"] as Node3D).get_meta("people", fac)) if is_instance_valid(rec["m"]) else fac
+	var preset := PlayerAvatar.roll_random_preset(9100 + int(rec["asked"]) + absi(hash(str(rec["who"]))) % 997, ppl if ppl != "" else "jimjam", "male", "messenger_%s" % str(rec["who"]))
 	if preset.is_empty():
 		return null
 	var m := Member.new()
@@ -1049,15 +1135,18 @@ func _step_walkers(dt: float) -> void:
 
 ## the fight over and won: an ally with nothing to do carries an out-cold foe to a free place
 func _on_fight_over(winner: String) -> void:
-	if not allies_take_captives or winner != "party" or combat == null:
+	if not (allies_take_captives or party_takes_captives) or winner != "party" or combat == null:
 		return
+	_purge()
 	var taken: Array = []
 	for id: String in carries:
 		taken.append((carries[id] as Dictionary)["m"])
 	for f_v: Variant in combat.get("fighters") as Array:
 		var f: Dictionary = f_v
 		var a: Node3D = f["member"]
-		if (f["ai"] as KCombatAI).out or str(combat.call("stance_of", a)) != "ally" or not _haul_of(a).is_empty():
+		var mine := party_takes_captives and (party.get("members") as Array).has(a) and not bool(a.get("manual"))
+		var ally := allies_take_captives and str(combat.call("stance_of", a)) == "ally"
+		if (f["ai"] as KCombatAI).out or not (ally or mine) or not _haul_of(a).is_empty():
 			continue
 		var best: Node3D = null
 		var bd := 1e9
@@ -1167,6 +1256,9 @@ static func _set_pose(sk: Skeleton3D, pose: Array) -> void:
 static func _still_clip(fig: KCharFigure, clip: String, at: float) -> void:
 	if not fig.player.has_animation(clip):
 		return
+	# (stopped first: play() fades from the clip before over a quarter second, and a still figure is never advanced
+	# through it, so it would be left in that one, a knocked down body lying flat at the pole)
+	fig.player.stop()
 	fig.play(clip)
 	var len := fig.player.get_animation(clip).length
 	fig.player.seek(len * clampf(at, 0.0, 1.0), true)

@@ -51,6 +51,14 @@ var _t := 0.0
 var _scan := 0.0
 var _settle := 0.0
 var _raid_id := ""
+## the out cold kept for whoever deals with the fallen (krator/party/kcaptives.gd, the party on the town's side): a raider
+## out cold is not made a body at the end of the fight, his figure stays where he lies, pinned to its crowd slot, until
+## release_kept (he is let go, ransomed, recruited, or wakes and runs)
+var keep_out: Callable = Callable()       # (KFightBody) -> bool: kept, not laid out
+var kept := {}                            # KFightBody -> {id, slot}
+
+signal combat_opened(combat: Node)
+signal combat_closing(combat: Node)
 
 
 func _init(p_sim: Node = null) -> void:
@@ -143,6 +151,7 @@ func _open() -> void:
 	add_child(combat)
 	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", _say)
+	combat_opened.emit(combat)
 	# the player's party is in it from the start, on the town's side (the lancers and raiders come in by add_body,
 	# which does not muster it)
 	if party != null:
@@ -222,6 +231,9 @@ func _enlist_drawn() -> void:
 		holder.visible = true
 		pinned[slot] = id
 		var b := KFightBody.new().take(holder, fig, who, gy)
+		if grp == "raider":
+			b.set_meta("band", "bani_qaht")          # (whose he is, should he be taken: his ransom is theirs)
+			b.set_meta("people", "dasri")
 		add_child(b)
 		bodies[id] = b
 		if FileAccess.file_exists("res://data/characters/pieces/props/%s.glb" % str(hold.get("R", ""))):
@@ -271,7 +283,12 @@ func _finish(ours: int, theirs: int) -> void:
 		var b := bodies[id] as KFightBody
 		var f: Dictionary = combat.call("fighter", b)
 		var out := not f.is_empty() and (f["ai"] as KCombatAI).out
-		if out and id.contains(".rider."):
+		if out and id.contains(".rider.") and keep_out.is_valid() and bool(keep_out.call(b)):
+			# out cold, and someone to deal with him: he lies where he fell (out of the band's strength all the same)
+			down[int(id.get_slice(".", 4))] = true
+			killed += 1
+			_keep(id, b)
+		elif out and id.contains(".rider."):
 			down[int(id.get_slice(".", 4))] = true
 			killed += 1
 			_lay_out(id, b, "enemy")
@@ -303,10 +320,38 @@ func _finish(ours: int, theirs: int) -> void:
 	active = false
 	forming = false
 	fought += 1
+	_close()
+	sim.call("fight_result", outcome, killed, fell)
+
+
+func _close() -> void:
 	if combat != null:
+		combat_closing.emit(combat)
 		combat.queue_free()
 		combat = null
-	sim.call("fight_result", outcome, killed, fell)
+
+
+## a fallen raider kept as he lies: out of the fight's list, his crowd slot still held for him
+func _keep(id: String, b: KFightBody) -> void:
+	var slot := -1
+	for s_v: Variant in pinned.keys():
+		if str(pinned[s_v]) == id:
+			slot = int(s_v)
+	bodies.erase(id)
+	kept[b] = {"id": id, "slot": slot}
+
+
+## one kept is done with (gone, or made one of the party): his figure goes back to the crowd's pool
+func release_kept(b: Node3D) -> void:
+	if not kept.has(b):
+		return
+	var k: Dictionary = kept[b]
+	kept.erase(b)
+	if is_instance_valid(b):
+		(b as KFightBody).give_back()
+		if not b.is_queued_for_deletion():
+			b.queue_free()
+	_free_slot(int(k["slot"]))
 
 
 ## a fighter taken out of the fight. `lie`: it fell, and is left as it lies (its slot still its own) until _get_up;
@@ -367,6 +412,4 @@ func _release_all() -> void:
 	_get_up("")
 	active = false
 	forming = false
-	if combat != null:
-		combat.queue_free()
-		combat = null
+	_close()
