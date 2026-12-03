@@ -1,0 +1,28 @@
+{
+ "region": "erehwon-vale",
+ "from": "settlements/xanadu/tools/bake_erehwon_station.py",
+ "note": "the Vale & Lake of Erehwon with its cones, 500 m a sample; the far ring of the station",
+ "box_px": [
+  791.0,
+  1457.9,
+  891.0,
+  1557.9
+ ],
+ "m_per_sample": 500.0,
+ "size": [
+  401,
+  401
+ ],
+ "origin_px": [
+  841.0,
+  1507.9
+ ],
+ "height": {
+  "lo": -566.1,
+  "hi": 5545.5
+ },
+ "f32": {
+  "file": "height.f32",
+  "dtype": "float32le"
+ }
+}

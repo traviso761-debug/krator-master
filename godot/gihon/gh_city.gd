@@ -85,10 +85,15 @@ func build(host: Node3D) -> void:
 		var ca := a + PI * 0.25
 		add_lot.call("xanadu-citadel", "xa_slate_tower", sin(ca) * in_r * 1.38, cz + cos(ca) * in_r * 1.38, a, 12.0, 12.0, 14.0, true)
 
-	add_lot.call("xanadu-citadel", "xa_cit_treasurer", 0.0, -14.0, 0.0, 24.0, 18.0, 12.0, true)
-	add_lot.call("xanadu-citadel", "xa_cit_barracks", -54.0, 10.0, PI * 0.5, 22.0, 16.0, 9.0, true)
-	add_lot.call("xanadu-citadel", "xa_cit_temple", 54.0, 10.0, -PI * 0.5, 22.0, 18.0, 13.0, true)
-	add_lot.call("xanadu-citadel", "xa_cit_mines", 54.0, 74.0, -PI * 0.5, 18.0, 16.0, 9.0, true)
+	# The citadel pack's courtyard buildings (xa_cit_treasurer, xa_cit_barracks, xa_cit_mines, xa_cit_temple in
+	# xanadu-citadel.glb) are hollow: their walls come from KratorInteriors' room plan (78n-xa-citadel.js xcItem), which the
+	# pack's export did not have, so only the parapet rings (and the temple's dome) were baked and stood floating over an
+	# empty lot. Whole Xanadu buildings stand in their lots until that pack is re-exported with the interiors bundle
+	# (tools/kit_surface_probe.gd shows the gap).
+	add_lot.call("xanadu", "xa_governor", 0.0, -14.0, 0.0, 30.0, 26.0, 14.0, true)
+	add_lot.call("xanadu", "xa_serai", -54.0, 10.0, PI * 0.5, 46.0, 46.0, 12.0, true)
+	add_lot.call("xanadu", "xa_temple", 54.0, 10.0, -PI * 0.5, 34.0, 32.0, 19.0, true)
+	add_lot.call("xanadu", "xa_rich_b", 54.0, 74.0, -PI * 0.5, 32.0, 26.0, 21.0, true)
 
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "GihonCity")
 

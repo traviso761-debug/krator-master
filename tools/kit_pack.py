@@ -277,7 +277,7 @@ def _seal_core_engine(spec):
 
     fs = {}
     extra_core = ('space', 'tags') if (spec.get('needs_pueblo') or spec.get('needs_water') or spec.get('needs_door_tags')) else ()
-    base_dirs = ('shader', 'rand', 'materials/record', 'door') + extra_core + (('sockets',) if fork else ())
+    base_dirs = ('shader', 'rand', 'materials/record', 'door') + extra_core + (('walk', 'sockets') if fork else ())
     for d in base_dirs:
         cd = os.path.join(ROOT, 'core', *d.split('/'))
         if os.path.isdir(cd):
@@ -363,6 +363,8 @@ def _seal_core_engine(spec):
         ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
         extra_head += '/* ---- kits/interiors ---- */' + NL + ix_bundle.bundle(spec['interiors']) + NL + 'var KratorInteriors = _KP_WIN.KratorInteriors || KratorInteriors;' + NL
         sources.append('kits/interiors/kit_bundle.py')
+    if fork:
+        extra_head += 'var KWALK = _KP_WIN.KWALK;' + NL
     if kit_id == 'tents':
         fb_mod = _load_mod('_tn_furn_bundle', os.path.join(ROOT, 'kits', 'catalog', 'furniture_bundle.py'))
         ix_bundle = _load_mod('_ix_kit_bundle', os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py'))
@@ -386,6 +388,7 @@ def _seal_core_engine(spec):
         'var SVF = { WEALTH: {}, missing: {}, placed: [] };' + NL +
         'function svfNewBatch() {} function FURNISH() { return null; } function FURNISH_HANG() { return null; }' + NL +
         'function svfH(key, v, dflt) { return dflt; }' + NL +
+        'function zjItem(key) { var S = (typeof KratorInteriors !== "undefined" && KratorInteriors && KratorInteriors.sets && KratorInteriors.sets.byName && KratorInteriors.sets.byName.zeijani) || null; var it = S && S.byKey && S.byKey[key]; return it && !it.skip ? it : null; }' + NL +
         'var KratorFurniture = { FURN_BY_KEY: {}, has: function () { return false; }, entryDims: function () { return { w: 1, d: 1, h: 1 }; }, setDetail: function () {} };' + NL
     )
     head = (
@@ -458,6 +461,9 @@ def _seal_core_engine(spec):
         '  if (typeof saReset === "function") saReset();' + NL +
         '  if (typeof IE_MILLS !== "undefined") IE_MILLS.length = 0;' + NL +
         '  if (typeof svOpenReset === "function") svOpenReset();' + NL +
+        '  if (typeof KWALK !== "undefined" && KWALK && KWALK.clear) KWALK.clear();' + NL +
+        '  if (typeof cvNew === "function") { if (typeof CV_OPTS !== "undefined") CV_OPTS.skipMass = true; cvNew(); }' + NL +
+        '  if (typeof CULT !== "undefined" && CULT && CULT.packs && CULT.packs.zeijani) CULT.cur = CULT.packs.zeijani;' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
         '  if (typeof SV_OPEN !== "undefined" && SV_OPEN && SV_OPEN.leaves) SV_OPEN.leaves.length = 0;' + NL +
         '  var furnishTent = (typeof _TN_DRESS_PROTOS !== "undefined") && !/^tn-camp-/.test(bkey);' + NL +

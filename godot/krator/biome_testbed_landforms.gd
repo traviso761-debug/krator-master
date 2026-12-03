@@ -193,8 +193,10 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var cl_n := SamplerScript.vnoise2(wx * 0.065, wz * 0.065, 2423)
 			# Concentrate talus boulders near slope toes, steep scree chutes, rocky patches, and river/lake boulder bars
 			var p_b := (0.06 + 0.56 * sl + 0.22 * moist) * smoothstep(0.34, 0.74, cl_n)
-			if bid in ["copperglacier", "godthrone", "eastabyss", "seouterwall", "stalker-gate", "ebadlands"]:
+			if bid in ["copperglacier", "godthrone", "throne", "rheolith", "eastabyss", "seouterwall", "stalker-gate", "ebadlands"]:
 				p_b *= 1.65
+			elif bid == "ringisles":
+				p_b *= 1.25
 			if SamplerScript.hash01(i, j, 2467) > p_b:
 				continue
 
@@ -243,10 +245,28 @@ static func _min_perimeter_h(smp: RefCounted, wx: float, wz: float, rad: float, 
 static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
 	if lkind == "copper_glacier" or bid == "copperglacier":
 		return "ice_serac" if r < 0.56 else "breccia_crag"
+	if bid == "throne":
+		if r < 0.50:
+			return "basalt_column"
+		elif r < 0.78:
+			return "gills_pipe" # volcanic fumarole sulfur chimney
+		return "breccia_crag"
+	if bid == "rheolith":
+		if r < 0.48:
+			return "hoodoo"
+		elif r < 0.84:
+			return "mesa_rib" # welded rheomorphic ignimbrite rib
+		return "sinter_bench"
+	if bid == "ringisles":
+		if r < 0.48:
+			return "karst_spire" # weathered coastal coral-limestone pinnacle
+		elif r < 0.80:
+			return "basalt_column" # island sea-stack basalt
+		return "breccia_crag"
 	if lkind == "gills":
 		return "gills_pipe" if r < 0.72 else "karst_spire"
 	if lkind == "hydrothermal":
-		return "sinter_bench" if r < 0.65 else ("basalt_column" if bid in ["godshearth", "highrift", "godstep"] else "karst_spire")
+		return "sinter_bench" if r < 0.65 else ("basalt_column" if bid in ["godshearth", "highrift", "godstep", "throne"] else "karst_spire")
 	if lkind == "basalt":
 		return "basalt_column" if r < 0.68 else "breccia_crag"
 	if lkind == "hoodoo":
@@ -271,11 +291,27 @@ static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb:
 			return Color(0.56, 0.30, 0.24, 1.0) # cuprite / chalcopyrite gossan
 		return Color(0.46, 0.48, 0.52, 1.0)
 	if key == "gills_pipe":
-		if bid == "godthrone":
-			return Color(0.84, 0.78, 0.38, 1.0) # sulphur chimney
+		if bid in ["godthrone", "throne"]:
+			return Color(0.84, 0.78, 0.38, 1.0) # sulphur fumarole chimney
 		return Color(0.88, 0.87, 0.82, 1.0)     # brucite-aragonite White Gill
 	if key == "sinter_bench":
 		return Color(0.84, 0.80, 0.72, 1.0).lerp(Color(0.82, 0.62, 0.38, 1.0), r * 0.35)
+	if bid == "throne":
+		if r < 0.62:
+			return Color(0.22 + 0.07 * r, 0.21 + 0.06 * r, 0.23 + 0.06 * r, 1.0) # dark titanium basalt
+		elif r < 0.84:
+			return Color(0.58, 0.28, 0.20, 1.0) # red iron-oxide scoria
+		return Color(0.82, 0.76, 0.58, 1.0)     # cream fumarole-altered tuff
+	if bid == "rheolith":
+		if r < 0.46:
+			return Color(0.86, 0.79, 0.66, 1.0) # welded cream tuff
+		elif r < 0.82:
+			return Color(0.74, 0.42, 0.30, 1.0) # rose-cinnabar rheomorphic tuff
+		return Color(0.18, 0.17, 0.19, 1.0)     # glassy obsidian flow band
+	if bid == "ringisles":
+		if key == "karst_spire" or r > 0.52:
+			return Color(0.84, 0.80, 0.70, 1.0).lerp(gcol_srgb, 0.25) # sun-bleached coral limestone
+		return Color(0.28 + 0.08 * r, 0.28 + 0.07 * r, 0.30 + 0.07 * r, 1.0) # island basalt
 	if bid in ["godthrone", "godstep", "highrift"] and key == "basalt_column":
 		return Color(0.26 + 0.08 * r, 0.26 + 0.07 * r, 0.28 + 0.07 * r, 1.0)
 	if bid in ["ebadlands", "bowl-sedesert"]:
