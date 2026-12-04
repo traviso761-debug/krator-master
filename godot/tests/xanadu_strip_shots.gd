@@ -186,6 +186,8 @@ func _next_entry() -> void:
 		for i in range(0, nx - 1, CHUNK):
 			todo.append([i, j])
 	_water(e)
+	if e.get("far") is Dictionary:
+		_far(e["far"] as Dictionary)
 	if e.get("road") is Array:
 		_road(e["road"] as Array)
 	var fa: Dictionary = (e["footprints"] as Array)[0]
@@ -203,6 +205,71 @@ func _next_entry() -> void:
 	vi = -1
 	wait = 0
 	print("%s: %d x %d cells, %d chunks" % [holder.name, nx, nz, todo.size()])
+
+
+## the far land (bake_strip.py FAR_*: the owner's "another mountain in the distance on the left"): a coarse skirt round the patch,
+## cast from the scale model through the same drawn -> real map. Quads wholly inside the patch are skipped; the skirt's corners
+## inside it sink 20 m, so where the two overlap at the patch's edge the patch's own ground is the one drawn
+func _far(f: Dictionary) -> void:
+	var fnx := int(f["nx"])
+	var fnz := int(f["nz"])
+	var fc := float(f["cell_m"])
+	var fs0 := float(f["s0"])
+	var ft0 := float(f["t0"])
+	var FH := FileAccess.get_file_as_bytes(STRIP + str(f["file"])).to_float32_array()
+	if FH.size() != fnx * fnz:
+		push_error("xanadu_strip_shots: %s holds %d heights, wants %d" % [f["file"], FH.size(), fnx * fnz])
+		fails += 1
+		return
+	var ps1 := s0 + (nx - 1) * cell
+	var pt1 := t0 + (nz - 1) * cell
+	var inside := func(s: float, t: float) -> bool:
+		return s > s0 and s < ps1 and t > t0 and t < pt1
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var col := PackedColorArray()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for j in range(fnz):
+		for i in range(fnx):
+			var s := fs0 + i * fc
+			var t := ft0 + j * fc
+			var h := FH[j * fnx + i] - (20.0 if inside.call(s, t) else 0.0)
+			var hx := (FH[j * fnx + mini(i + 1, fnx - 1)] - FH[j * fnx + maxi(i - 1, 0)]) / ((mini(i + 1, fnx - 1) - maxi(i - 1, 0)) * fc)
+			var ht := (FH[mini(j + 1, fnz - 1) * fnx + i] - FH[maxi(j - 1, 0) * fnx + i]) / ((mini(j + 1, fnz - 1) - maxi(j - 1, 0)) * fc)
+			v.append(_p(s, t, h))
+			n.append(Vector3(-hx, 1.0, ht).normalized())
+			col.append(Color(0.0, 0.0, 0.0, 1.0))
+			uv.append(clim_uv)
+	for j in range(fnz - 1):
+		for i in range(fnx - 1):
+			var sa := fs0 + i * fc
+			var ta := ft0 + j * fc
+			if inside.call(sa, ta) and inside.call(sa + fc, ta) and inside.call(sa, ta + fc) and inside.call(sa + fc, ta + fc):
+				continue
+			var a := j * fnx + i
+			idx.append_array([a, a + fnx, a + 1, a + 1, a + fnx, a + fnx + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.name = "FarLand"
+	mi.mesh = am
+	mi.material_override = mat_ground
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+	# the lake reaches the skirt's edge too
+	var lake := holder.get_node("LakeErehwon") as MeshInstance3D
+	var w := (fnx - 1) * fc
+	var d := (fnz - 1) * fc
+	(lake.mesh as PlaneMesh).size = Vector2(w, d)
+	lake.position = _p(fs0 + w * 0.5, ft0 + d * 0.5, base)
 
 
 func _water(_e: Dictionary) -> void:

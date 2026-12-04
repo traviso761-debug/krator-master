@@ -40,7 +40,7 @@ ER = np.array([T['s57bkv9741']['x'], T['s57bkv9741']['z']])
 FORT = np.array([T['smarchw0001']['x'], T['smarchw0001']['z']])
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 R_ER, R_FORT = 2400.0, 400.0
-VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c'), ('k20L95', 20.0, 'c'), ('k20L95k5', 20.0, 'c'), ('k20L95k4', 20.0, 'c'), ('k30c', 30.0, 'c'), ('k30d', 30.0, 'd'), ('k30L95', 30.0, 'c'), ('k30L95k4', 30.0, 'c')]   # 1:30: the Sim master's travel.compress after the owner's one pace (2026-12-04)   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L, k20L95: 1:20 c with Abora's lens (2026-12-04)
+VERSIONS = [('k7a', 7.0, 'a'), ('k7b', 7.0, 'b'), ('k7c', 7.0, 'c'), ('k7d', 7.0, 'd'), ('k13c', 13.0, 'c'), ('k13d', 13.0, 'd'), ('k20c', 20.0, 'c'), ('k20d', 20.0, 'd'), ('k20L', 20.0, 'c'), ('k20L95', 20.0, 'c'), ('k20L95k5', 20.0, 'c'), ('k20L95k4', 20.0, 'c'), ('k30c', 30.0, 'c'), ('k30cg', 30.0, 'c'), ('k30cb', 30.0, 'c'), ('k30cbg', 30.0, 'c'), ('k30ch', 30.0, 'c'), ('k30chg', 30.0, 'c'), ('k30d', 30.0, 'd'), ('k30L95', 30.0, 'c'), ('k30L95k4', 30.0, 'c')]   # 1:30: the Sim master's travel.compress after the owner's one pace (2026-12-04)   # 1:20: the Sim master's proposal; k20d, k13d: the owner's hybrid; k20L, k20L95: 1:20 c with Abora's lens (2026-12-04)
 # THE LANDMARK LENSES (hscale.Lensed): each lens set draws its landmarks at their own k and height version. k20L: Abora's 6 km;
 # k20L95: 9.5 km (the owner's pick, "widen the lens to 9-10 km", 2026-12-04: at 6 km its flanks past the lens were squeezed
 # to 1:20 and it read as a spire)
@@ -53,6 +53,26 @@ LENSES = {'k20L': [{'name': 'Abora', 'X': ABORA, 'R': 6000.0, 'k': 7.0, 'ver': '
           'k30L95k4': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1600.0}],   # the 1:4 lens in the 1:30 world
           'k20L95k4': [{'name': 'Abora', 'X': ABORA, 'R': 9500.0, 'k': 4.0, 'ver': 'd', 'bw': 1600.0}]}   # 1.6 km: at 1.2 the 1:4 to 1:20 hand-over bends 3.3x   # its hand-over 1.2 km drawn: at 0.8 the wider lens bends 3.7x the town band
 LENS_SETS = tuple(LENSES)
+GRADE_CAPPED = ('k30cg', 'k30cbg', 'k30chg')   # k30c with limit_grade: an option for the owner beside k30c (2026-12-04)
+# THE WIDE HAND-OVER (the owner, 2026-12-04: "this circular depression also looks unnatural and creates an unnatural looking
+# cliff"): across the 800 m band the real ground from 2.4 to 15 km out is drawn in 800 m, so the caldera wall piles into a
+# ring round Erehwon's footprint, and the footprint's 1:1 relief inside the scaled land outside makes a bowl. A set here
+# takes its own band (drawn metres)
+BANDS = {'k30cb': 2400.0, 'k30cbg': 2400.0}
+# THE RELIEF CORE (the same note; the wide band above made it worse: heights near 1:1 on squeezed ground): a footprint keeps
+# its 1:1 relief only in its core (FRACTION of its radius), its heights fading to the set's version by its edge, so the scaled
+# land outside meets ground already scaled when the squeeze begins; the horizontal map is unchanged (still 1:1 to the edge)
+RELIEF_CORE = {'k30ch': 0.55, 'k30chg': 0.55}
+
+
+def relief_weight(W, S, Tt, fps, frac):
+    """the height version's weight: W outside the footprints, and inside each footprint (r > 0) rising from 0 at frac * r
+    to 1 at its edge"""
+    inner = np.ones_like(W)
+    for _n, s, t, r in fps:
+        if r > 0:
+            inner = np.minimum(inner, HS.smoothstep(frac * r, r, np.hypot(S - s, Tt - t)))
+    return np.maximum(W, inner)
 LANDMARKS = LENSES['k20L']
 # a lake town's footprint for the spacing table (the built quarter of a 4,000-person shore town)
 R_LAKE_TOWN = 500.0
@@ -80,17 +100,102 @@ def real_h(xs, zs):
     return h
 
 
+AA_N, AA_W = 4, 1.5     # the anti-alias: AA_N x AA_N samples over AA_W drawn cells (k30c, 2026-12-04)
+
+
+def drawn_real_h(M, S, Tt, n=None, wcells=None):
+    """the real ground under each drawn cell, averaged over the cell's footprint in the real world: at 1:30 a 10 m drawn cell
+    stands on about 250 m of real ground, and one point sample of the 16 m tiles aliased (the sawtooth on the far ridge, the
+    needle cells on the open ground; the owner's k30c, 2026-12-04). The samples are spread in drawn space, so the map's own
+    scale sets the real footprint: at 1:1 (the footprints) the average stays inside 15 m. --no-aa: one point, as before"""
+    n = AA_N if n is None else n
+    wcells = AA_W if wcells is None else wcells
+    if n <= 1 or '--no-aa' in sys.argv:
+        x, z, _ = M.u_to_x(S, Tt)
+        return real_h(x, z).reshape(S.shape)
+    offs = ((np.arange(n) + 0.5) / n - 0.5) * wcells * CELL
+    acc = np.zeros(S.shape)
+    for a in offs:
+        for b in offs:
+            x, z, _ = M.u_to_x(S + a, Tt + b)
+            acc += real_h(x, z).reshape(S.shape)
+    return acc / float(n * n)
+
+
+CREST_SIGMA, CREST_FROM_K, CREST_PIN_M = 1.0, 20.0, 40.0
+
+
+def round_crests(H, W, SEAT, k, S, Tt, pin=None):
+    """a crest one or two cells wide, running across the grid on a slant, draws as a row of teeth one cell apart (the mesh's
+    diagonals; the far ridge's skyline at 1:30, 2026-12-04): a Gaussian of CREST_SIGMA cells on the open, compressed ground
+    rounds it. Footprints (W < 1), the seats and PIN (Abora's summit, held at its height version's value) are kept; the
+    water keeps its level (a cell under the base stays under it). From k CREST_FROM_K (the sets in play); --no-crest: off"""
+    if k < CREST_FROM_K or CREST_SIGMA <= 0 or '--no-crest' in sys.argv:
+        return H
+    m = np.clip(W, 0.0, 1.0) * (1.0 - np.clip(SEAT, 0.0, 1.0))
+    if pin is not None:
+        r = np.hypot(S - pin[0], Tt - pin[1])
+        m = m * np.clip((r - CREST_PIN_M) / CREST_PIN_M, 0.0, 1.0)
+    G = ndimage.gaussian_filter(H.astype(np.float64), CREST_SIGMA, mode='nearest')
+    out = H + m * (G - H)
+    wet = H <= BASE
+    # the shore stays where it was: water never rises, land never sinks under the water
+    out = np.where(wet, np.minimum(out, H), np.maximum(out, BASE + 0.31))
+    return out.astype(np.float32)
+
+
+GRADE_CAP, GRADE_ITERS, GRADE_KEEP_ABORA_M = 0.7, 400, 900.0   # 0.7 a cell edge: the octagonal cone lets 1.4x that on a slant, so the grade stays near 1
+
+
+SHORE_CELLS = 8
+
+
+def limit_grade(H, W, SEAT, S, Tt, pin=None, cap=GRADE_CAP, iters=GRADE_ITERS, shore_only=False):
+    """THE GRADE CAP (k30cg, an option beside the owner's k30c, 2026-12-04): at 1:30 height version c draws slopes 5.5x the
+    real ones, so the caldera walls and ridges stand as cliffs (9% of k30c's open cells over 45 degrees). The highest
+    surface under H whose grade stays under CAP (lo: H eroded by a cone, ITERS 3x3 passes) and the lowest over it (hi: dilated)
+    are averaged; the mean of two CAP-limited surfaces is CAP-limited, so a cliff becomes a CAP ramp centred on it, a peak
+    narrower than its height is blunted and a pit filled by half. Applied to the open ground only: footprints and seats
+    (W < 1) and Abora's cone (within GRADE_KEEP_ABORA_M of PIN) keep H. The lake bed is capped too, so the shore is no wall
+    under the water (the white comb along k30c's shores), but the shoreline stays: land stays over the water, bed under it.
+    SHORE_ONLY (every set from 1:20, k30c included): only the cells within SHORE_CELLS of the shoreline"""
+    # a weight, not a mask: every edge of the capped ground fades over a band, so no step stands where it meets the held
+    # ground (a hard edge at Abora's cone left a 27-grade wall where a capped shore met it, 2026-12-04)
+    m = HS.smoothstep(0.85, 0.99, np.clip(W, 0.0, 1.0)) * (1.0 - np.clip(SEAT, 0.0, 1.0))
+    if pin is not None:
+        m = m * HS.smoothstep(GRADE_KEEP_ABORA_M, 2.0 * GRADE_KEEP_ABORA_M, np.hypot(S - pin[0], Tt - pin[1]))
+    wet = H <= BASE
+    if shore_only:
+        dist = np.where(wet, ndimage.distance_transform_edt(wet), ndimage.distance_transform_edt(~wet))   # cells to the shoreline
+        m = m * (1.0 - HS.smoothstep(SHORE_CELLS, 2.0 * SHORE_CELLS, dist))
+    d = cap * CELL
+    cone = -np.array([[d * math.sqrt(2.0), d, d * math.sqrt(2.0)], [d, 0.0, d], [d * math.sqrt(2.0), d, d * math.sqrt(2.0)]])
+    lo = H.astype(np.float64)
+    hi = lo.copy()
+    for _ in range(iters):
+        lo2 = ndimage.grey_erosion(lo, structure=cone, mode='nearest')
+        hi2 = ndimage.grey_dilation(hi, structure=cone, mode='nearest')
+        done = np.array_equal(lo2, lo) and np.array_equal(hi2, hi)
+        lo, hi = lo2, hi2
+        if done:
+            break
+    v = 0.5 * (lo + hi)
+    v = np.where(wet, np.minimum(v, BASE - 0.3), np.maximum(v, BASE + 0.31))
+    h = H + m * (v - H)      # both sides of the shore agree on which side they are, so the blend keeps the shoreline
+    return h.astype(np.float32)
+
+
 def grid(s0, s1, t0, t1, cell=CELL):
     S, Tt = np.meshgrid(np.arange(s0, s1 + 1e-6, cell), np.arange(t0, t1 + 1e-6, cell))
     return S, Tt
 
 
-def patch_maps(name, k, lens=None):
-    """lens: the landmark list of a lens set (LENSES), or None"""
+def patch_maps(name, k, lens=None, bw=HS.BLEND):
+    """lens: the landmark list of a lens set (LENSES), or None; bw: the footprints' hand-over band (drawn metres)"""
     if name == 'fort':
-        P = HS.Pair(ER, FORT, R_ER, R_FORT, {'kind': 'uniform', 'k': k})
+        P = HS.Pair(ER, FORT, R_ER, R_FORT, {'kind': 'uniform', 'k': k}, bw=bw)
         return P, (-3000.0, P.Dc + 3000.0, -4000.0, 4000.0), [('Erehwon', 0.0, 0.0, R_ER), ('the west watch fort', P.Dc, 0.0, R_FORT)]
-    O = HS.Lensed(ER, R_ER, ABORA, k, lens) if lens else HS.One(ER, R_ER, ABORA, k)
+    O = HS.Lensed(ER, R_ER, ABORA, k, lens, bw=bw) if lens else HS.One(ER, R_ER, ABORA, k, bw=bw)
     sa, ta = O.x_to_u(ABORA)
     # past the summit as far again as the lens and its hand-over reach (the far shore and the massifs behind)
     reach = (O.L[0]['r'] + O.lens_bw + O.hand) if lens else 4000.0
@@ -98,7 +203,7 @@ def patch_maps(name, k, lens=None):
     return O, (-3000.0, sa + max(4000.0, reach), -side, side), [('Erehwon', 0.0, 0.0, R_ER), ('Abora (summit)', sa, ta, 0.0)]
 
 
-PHER = np.array([(843.0 - 960.0) * 2000.0, (1491.0 - 1540.0) * 2000.0])   # Phēr's seat (map edit 49's HOLD_SEATS), real metres
+PHER = next(np.array([t['x'], t['z']]) for t in TOWNS if t.get('sim_id') == 'xan.pher')   # Phēr's seat from the town table (its pin: 843,1489 since map edit 50)
 
 
 def strait(H, S, Tt, M, sa, ta):
@@ -245,6 +350,56 @@ def seats(M):
     return np.full(M.last_shape, seat_of(M.XA))
 
 
+# THE ADOPTED LENS (the owner, 2026-12-04: "1:4 looks good, but add another mountain in the distance on the left", on
+# ring-abora-k30L95k4-eye.png): the 9.5 km lens drawing Abora at 1:4 in the 1:30 world. The other lens sets stay for comparison.
+ADOPTED_LENS = 'k30L95k4'
+
+# THE FAR LAND (the same note: "another mountain in the distance on the left"): the patch is 10 km across, so past its sides
+# nothing was drawn, while the scale model holds the north-west massifs (6-7 km at 190-200 km on bearings 295-305 from
+# Erehwon, 15-18 km at 220-300 km on 310-335). A coarse skirt round the patch, cast from the scale model's own heights (no
+# clamp: the X1 wide layer stops at XG.H_HI) through the same drawn -> real map, at the version's far heights (c for a lens set).
+FAR_CELL, FAR_REACH = 250.0, 25000.0      # drawn metres: the skirt's cells and its reach past Erehwon on every side
+
+
+_MODEL = {}
+
+
+def model_base(xs, zs):
+    """the X1 bake's base (XG.Land.base: the scale model bicubic, the regional rasters over it) without loading the rest of
+    the Land (Erehwon's station, the climate): only the heights, for the far land"""
+    if 'E' not in _MODEL:
+        D = XG.P.load()
+        _MODEL['E'] = XG.P.heights(D)[0]
+        _MODEL['ras'] = [r for r in (XG.load_raster('xanadu-oidong-highrift'), XG.load_raster('xanadu-north-shore'),
+                                     XG.load_raster('xanadu-lake-shore')) if r is not None]
+        del D
+    E = _MODEL['E']
+    px, py = XG.ORIGIN_PX[0] + np.asarray(xs) / XG.M, XG.ORIGIN_PX[1] + np.asarray(zs) / XG.M
+    h = XG.EB.bicubic(E, np.clip(px, 2, E.shape[1] - 3), np.clip(py, 2, E.shape[0] - 3))
+    for r in _MODEL['ras']:
+        h = XG.sample_raster(r, px, py, h)
+    return h
+
+
+def far_land(M, k, ver, lens):
+    """the skirt's drawn extent, its heights (rows along t) and the real base heights under it"""
+    ext = (-FAR_REACH, FAR_REACH + 10000.0, -FAR_REACH, FAR_REACH)
+    s = np.arange(ext[0], ext[1] + 0.5 * FAR_CELL, FAR_CELL)
+    t = np.arange(ext[2], ext[3] + 0.5 * FAR_CELL, FAR_CELL)
+    S, Tt = np.meshgrid(s, t)
+    x, z, _ = M.u_to_x(S.ravel(), Tt.ravel())
+    x, z = np.asarray(x), np.asarray(z)
+    # the patch's own ground (the X1 tiles, the wide layer) so the two meet at the patch's edge without a wall; the scale
+    # model's base only where the wide layer stands at its ceiling (the massifs over XG.H_HI)
+    real = real_h(x, z)
+    top = real >= XG.H_HI - 1.0
+    if top.any():
+        real[top] = np.maximum(real[top], model_base(x[top], z[top]))
+    real = real.reshape(S.shape)
+    H = BASE + HS.height_version(real - BASE, 'c' if lens else ver, k)
+    return ext, S, Tt, H.astype(np.float32), real
+
+
 def bake():
     os.makedirs(OUT, exist_ok=True)
     doc = {'format': 'krator-xanadu-strip', 'version': 1, 'from': 'openworld/xanadu-sphere/tools/bake_strip.py',
@@ -262,19 +417,26 @@ def bake():
                 continue
             if lens and patch == 'fort':
                 continue          # the lens is round Abora: the fort patch is k20c's
-            ck = (k, name if lens else None)
+            bw = BANDS.get(name, HS.BLEND)
+            ck = (k, name if lens else None, bw)
             if ck not in cache:
-                M, ext, fps = patch_maps(patch, k, LENSES[name] if lens else None)
+                M, ext, fps = patch_maps(patch, k, LENSES[name] if lens else None, bw)
                 S, Tt = grid(*ext)
                 x, z, w = M.u_to_x(S, Tt)
                 LW = [a.reshape(S.shape) for a in M.lens_w] if lens else []
-                cache[ck] = (M, ext, fps, S, Tt, real_h(x, z).reshape(S.shape), w.reshape(S.shape), seats(M).reshape(S.shape), LW)
+                cache[ck] = (M, ext, fps, S, Tt, drawn_real_h(M, S, Tt), w.reshape(S.shape), seats(M).reshape(S.shape), LW)
                 print('  %s k %g%s: %d x %d cells, real heights %.0f..%.0f m' % (patch, k, ' lens' if lens else '', S.shape[1], S.shape[0], cache[ck][5].min(), cache[ck][5].max()), flush=True)
             M, ext, fps, S, Tt, Hr, W, SEAT, LW = cache[ck]
+            WH = relief_weight(W, S, Tt, fps, RELIEF_CORE[name]) if name in RELIEF_CORE else W
             if lens:
-                H = HS.lens_heights(Hr, BASE, W, k, ver, M.L, LW, SEAT).astype(np.float32)
+                H = HS.lens_heights(Hr, BASE, WH, k, ver, M.L, LW, SEAT).astype(np.float32)
             else:
-                H = HS.heights(Hr, BASE, W, ver, k, SEAT).astype(np.float32)
+                H = HS.heights(Hr, BASE, WH, ver, k, SEAT).astype(np.float32)
+            H = round_crests(H, W, SEAT, k, S, Tt, fps[1][1:3] if patch == 'abora' else None)
+            if name in GRADE_CAPPED:
+                H = limit_grade(H, W, SEAT, S, Tt, fps[1][1:3] if patch == 'abora' else None)
+            elif k >= CREST_FROM_K and '--no-shore' not in sys.argv:
+                H = limit_grade(H, W, SEAT, S, Tt, fps[1][1:3] if patch == 'abora' else None, shore_only=True)
             H.tofile(os.path.join(OUT, '%s-%s.f32' % (patch, name)))
             land = (H > BASE + 0.3) & (W > 0.99)
             g = grades(H, CELL, land)
@@ -309,6 +471,14 @@ def bake():
                 e['to_summit_min_4_4ms'] = round((float(math.hypot(sa, ta)) - R_ER) / 4.4 / 60.0, 1)   # the owner's one pace (a run)
                 e['peninsula_drawn_m'] = None if pc is None else round(pc, 0)
                 e['peninsula_min_6ms'] = None if pc is None else round(pc / 6.0 / 60.0, 1)
+                fk = ('far', k, name if lens else ver)
+                if fk not in cache:
+                    cache[fk] = far_land(M, k, ver, lens)
+                fext, FS, _FT, FH, FR = cache[fk]
+                FH.tofile(os.path.join(OUT, '%s-%s-far.f32' % (patch, name)))
+                e['far'] = {'file': '%s-%s-far.f32' % (patch, name), 'cell_m': FAR_CELL, 'nx': int(FS.shape[1]), 'nz': int(FS.shape[0]),
+                            's0': fext[0], 't0': fext[2], 'real_max_m': round(float(FR.max()), 0), 'drawn_max_m': round(float(FH.max()), 0)}
+                e['adopted'] = name == ADOPTED_LENS
             doc['entries'].append(e)
             print('  %s %s: open max %.2f p99 %.2f%s' % (patch, name, e['open_max_grade'], e['open_p99_grade'],
                   ('; road max %.3f p95 %.3f over %.0f m' % (e['road_max_grade'], e['road_p95_grade'], e['road_len_m'])) if e.get('road') else
@@ -520,6 +690,26 @@ def check():
             Mk = HS.Lensed(ER, R_ER, ABORA, e['k'], LENSES[e['version']])
             sf = strait(Hf, S, Tt, Mk, sa, ta)
             ok('negative: the strait\'s water filled in joins the isle to Phēr\'s shore (the check catches it)', bool(sf) and not sf['open'], str(sf))
+    # 7. THE ADOPTED LENS AND THE FAR LAND (the owner, 2026-12-04: "1:4 looks good, but add another mountain in the distance
+    # on the left"): the adopted set is baked, and in the left third of the eye's frame (15-46 degrees left of the summit,
+    # from Erehwon) the far skirt draws the north-west massif at its real height's c version (over 2,500 m over the lake);
+    # negative: the same land capped at the X1 wide layer's ceiling (XG.H_HI) stays under it
+    ad = [e for e in doc['entries'] if e.get('adopted')]
+    ok('the adopted lens %s is baked, with its far land' % ADOPTED_LENS, len(ad) == 1 and ad[0]['version'] == ADOPTED_LENS and 'far' in ad[0],
+       ', '.join(e['version'] for e in ad) or 'none')
+    if ad and 'far' in ad[0]:
+        e, f = ad[0], ad[0]['far']
+        FH = np.fromfile(os.path.join(OUT, f['file']), np.float32).reshape(f['nz'], f['nx']).astype(float)
+        FS, FT = np.meshgrid(f['s0'] + np.arange(f['nx']) * f['cell_m'], f['t0'] + np.arange(f['nz']) * f['cell_m'])
+        sa, ta = e['footprints'][1]['s'], e['footprints'][1]['t']
+        rel = np.degrees(np.arctan2(FT, FS) - math.atan2(ta, sa))
+        left = (rel >= 15.0) & (rel <= 46.0) & (np.hypot(FS, FT) > 6000.0)
+        top = float(FH[left].max()) - BASE
+        ok('%s: the far land in the frame\'s left third reaches over 2,500 m over the lake (the north-west massif)' % ADOPTED_LENS,
+           top > 2500.0, '%.0f m drawn (real up to %.0f m)' % (top, (top) * math.sqrt(e['k']) + BASE))
+        capped = np.minimum((FH - BASE) * math.sqrt(e['k']) + BASE, XG.H_HI)
+        topc = float((BASE + HS.height_version(capped - BASE, 'c', e['k']))[left].max()) - BASE
+        ok('negative: capped at the wide layer\'s %.0f m the same land stays under it (the check catches it)' % XG.H_HI, topc <= 2500.0, '%.0f m' % topc)
     print('bake_strip --check: %s' % ('all pass' if fails[0] == 0 else '%d failed' % fails[0]))
     return 1 if fails[0] else 0
 
