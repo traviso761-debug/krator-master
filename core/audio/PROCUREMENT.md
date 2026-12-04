@@ -21,6 +21,7 @@ track names; the entries below say what replaces them.
 | P-TEMPLE-1 | **Temple bells and gongs**: a large hung bell struck (near and across water), hand bells, a bronze gong; an alarm bell rung fast | `sfx.temple.bell`, `gong`, `sfx.alarm.bell`; Erehwon's lake (dawn and dusk) | 6 bells, 4 gongs, 2 alarm runs | `mixkit-meditation-bell-chime-3109`, `lotsofsounds-fs-173932`, `soundopedia-metal-thali-wooden-rod` |
 | P-TEMPLE-2 | **Ritual instruments**: dungchen long horns, conch, rolmo cymbals, damaru, a fort's horn | the cham (CHAM, CHAM_DANCE), the kora's hours, `sfx.alarm.horn` | 4 each | none |
 | P-TEMPLE-3 | **Prayer wheels and censers**: a hand wheel's whirr and bell, a wall of wheels turned in passing, a censer's chain | KORA_WHEEL, PRIEST | 6 each | none |
+| P-TEMPLE-4 | **The city's public signal** (owner, 2026-12-03: Xanadu has no voiced call to prayer, "bells or horns instead"): a great bell's single strokes with their full decay, recorded near and far (across water, across roofs), and long horns (dungchen or a fort's horn) sounding a call; dry and reverberant takes | `world.hours.signal`, `sfx.city.signal`, Erehwon's `xanadu.erehwon.city` signals (dawn, noon, dusk, night watch) | 6 bell strokes (near, far), 4 horn calls | small bells (`soundopedia-metal-thali-wooden-rod`, `lotsofsounds-fs-173932`, `mixkit-meditation-bell-chime-3109`) |
 | P-FOLEY-1 | **Body foley**: footsteps on stone, wood, sand, snow, wet ground and in shallow water; cloth (robes, a cape); sitting on wood and cushions; lying down; ladder rungs; a bandage torn and wound, a splint lashed | `sfx.foot.step`, `cloth.move`, `seat.sit`, `bed.lie`, `ladder.rung`, HEAL, `wound.dress` | 8+ variants each | dirt steps only (`lotsofsounds-fs-353799`, `676462`-`676464`) |
 | P-FOLEY-2 | **Hooves and pads**: camel and yak on stone and sand, a pack train passing | `sfx.foot.hoof`, caravans | 8 variants | `lotsofsounds-fs-845090` |
 | P-FOLEY-3 | **Boats**: a barge under way (water along a hull, a pole), boarding a plank, a net cast and hauled, swim strokes | `barge.move`, `sfx.boat.board`, `sfx.tool.net`, `sfx.swim.stroke` | 4 beds, 10 one-shots | `adobe-ambience-loading-boat-01`, `sfxmint-rowing-oar-stroke-01` |
@@ -39,6 +40,5 @@ track names; the entries below say what replaces them.
 
 ## Cultural fit
 
-Xanadu is Tibetan in mass with Indian, Turkish and Persian detail (`kits/xanadu/README.md`). The catalogue's call to prayer
-(`freesound-alexandria-mosque-adhan-echo`, CC BY 3.0) is not used in Erehwon: whether the Sultanate has one is the owner's
-call, not a sound choice.
+Xanadu is Tibetan in mass with Indian, Turkish and Persian detail (`kits/xanadu/README.md`). The owner's answer (2026-12-03): Xanadu has no voiced call to prayer;
+its public signal at set hours is bells or horns (P-TEMPLE-4). The catalogue's adhan (`freesound-alexandria-mosque-adhan-echo`) is not used there.

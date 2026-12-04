@@ -1,13 +1,15 @@
 # KCombatAudio: Godot 4 3D Combat SFX controller driven by data/combat-cues.json and CC0 MP3 clips
 # in res://data/sfx/combat/fs-*.mp3. Pools 8 AudioStreamPlayer3D voices, connects to KCombatDirector
-# signals (exchange_started, exchange_reaction, exchange_contact), applies deterministic variant
-# non-repeating selection + pitch_scale + volume_db + start_offset trimming, and records
-# last_played_cue / cue_history for headless verification.
+# signals (exchange_started, exchange_reaction, exchange_contact), picks each play with KCue (core/audio's KCUE twin,
+# res://tests/audio/kcue.gd: the same variant, pitch and gain the Audio Lab picks from the same record and seed; owner,
+# 2026-12-03), applies pitch_scale + volume_db + start_offset trimming, and records last_played_cue / cue_history for
+# headless verification. A voice counts against the cue's maxVoices until its clip has played out.
 class_name KCombatAudio
 extends Node
 
 signal cue_played(cue_key: String, info: Dictionary)
 
+const KCue := preload("res://tests/audio/kcue.gd")
 const POOL_SIZE := 8
 const SFX_DIR := "res://data/sfx/combat"
 
@@ -15,7 +17,8 @@ const SFX_DIR := "res://data/sfx/combat"
 @export var seed_value: int = 0x4B524154
 
 var source_path: String = ""
-var cues: Dictionary = {}                    # cue_key -> normalized cue Dictionary
+var cues: Dictionary = {}                    # cue_key -> normalized cue Dictionary (short ids, streams)
+var kcues: Dictionary = {}                   # cue_key -> KCue.clean(record): what picks each play
 var streams: Dictionary = {}                 # short_clip_id ("fs-72191") -> AudioStreamMP3
 var director: KCombatDirector = null
 
@@ -23,7 +26,7 @@ var last_played_cue: String = ""
 var last_played_info: Dictionary = {}
 var cue_history: Array[String] = []
 
-var _cue_states: Dictionary = {}             # cue_key -> {n, recent, last}
+var _cue_states: Dictionary = {}             # cue_key -> KCue.state() plus "ends": when each live voice has played out
 var _players: Array[AudioStreamPlayer3D] = []
 var _pool_cursor: int = 0
 var _clock: float = 0.0
@@ -80,6 +83,7 @@ static func candidate_cues_paths(preferred_path: String = "") -> Array[String]:
 
 func load_cues_and_streams(preferred_path: String = "") -> bool:
 	cues.clear()
+	kcues.clear()
 	streams.clear()
 	_cue_states.clear()
 	source_path = ""
@@ -104,7 +108,10 @@ func load_cues_and_streams(preferred_path: String = "") -> bool:
 			continue
 		var norm := _normalize_cue(String(cue_key), raw_cue as Dictionary)
 		cues[String(cue_key)] = norm
-		_cue_states[String(cue_key)] = {"n": 0, "recent": [], "last": -1e9}
+		kcues[String(cue_key)] = KCue.clean(raw_cue)
+		var st0 := KCue.state()
+		st0["ends"] = []
+		_cue_states[String(cue_key)] = st0
 		for v in norm["variants"]:
 			var short_id := String(v["short_id"])
 			if short_id != "" and not streams.has(short_id):
@@ -394,14 +401,6 @@ func _on_exchange_contact(ex: Dictionary, report: Dictionary) -> void:
 
 # ---- Cue Playback & Deterministic Variant / Pitch / Gain Selection ----
 
-static func _fnv_id_hash(s: String) -> int:
-	var h: int = 2166136261
-	for i in s.length():
-		h = (h ^ s.unicode_at(i)) & 0xFFFFFFFF
-		h = (h * 16777619) & 0xFFFFFFFF
-	return h
-
-
 static func _unit_hash(seed_in: int, id_h: int, play_n: int, salt: int) -> float:
 	var x: int = (seed_in ^ (id_h * 0x9E3779B1) ^ (play_n * 0x85EBCA6B) ^ (salt * 0xC2B2AE35)) & 0xFFFFFFFF
 	x = ((x ^ (x >> 16)) * 0x7FEB352D) & 0xFFFFFFFF
@@ -431,64 +430,31 @@ func play_cue(cue_key: String, world_pos: Variant = null) -> Dictionary:
 		return {}
 
 	var st: Dictionary = _cue_states[cue_key]
-	var cooldown := float(cue["cooldown"])
-	if (_clock - float(st["last"])) < cooldown:
+	# voices whose clip has played out free their slot (KCue.done), as the lab's host does when a voice ends
+	var ends: Array = st["ends"]
+	for i in range(ends.size() - 1, -1, -1):
+		if float(ends[i]) <= _clock:
+			ends.remove_at(i)
+			KCue.done(st)
+	var f := KCue.fire(kcues[cue_key], st, _clock, seed_value)
+	if f.is_empty():
 		return {}
-
-	var v_len := variants.size()
-	var avoid := mini(int(cue["no_repeat"]), v_len - 1)
-	var recent: Array = st["recent"]
-	var blocked: Array = recent.slice(maxi(0, recent.size() - avoid)) if avoid > 0 else []
-
-	var id_h := _fnv_id_hash(String(cue["id"]))
-	var n_play := int(st["n"])
-	var u1 := _unit_hash(seed_value, id_h, n_play, 1)
-	var u2 := _unit_hash(seed_value, id_h, n_play, 2)
-	var u3 := _unit_hash(seed_value, id_h, n_play, 3)
-
-	var total_weight := 0.0
-	for i in v_len:
-		if not blocked.has(i):
-			total_weight += float(variants[i]["weight"])
-
-	var r := u1 * total_weight
-	var pick := -1
-	for i in v_len:
-		if blocked.has(i):
-			continue
-		r -= float(variants[i]["weight"])
-		if r <= 0.0:
-			pick = i
-			break
-	if pick < 0:
-		for i in range(v_len - 1, -1, -1):
-			if not blocked.has(i):
-				pick = i
-				break
-	if pick < 0:
-		pick = 0
-
+	var pick := int(f["variant"])
 	var v: Dictionary = variants[pick]
-	var fx: Dictionary = v["fx"]
-	var pitch_range: Array = cue["pitch"]
-	var gain_range: Array = cue["gain_db"]
-	var semitones := lerpf(float(pitch_range[0]), float(pitch_range[1]), u2) + float(fx.get("pitch", 0.0))
+	var fx: Dictionary = f["fx"]
+	var semitones := float(f["pitch"])
 	var fx_speed := float(fx.get("speed", 1.0)) if fx.has("speed") else 1.0
 	var pitch_scale := clampf(pow(2.0, semitones / 12.0) * fx_speed, 0.25, 3.0)
-	var vol_db := lerpf(float(gain_range[0]), float(gain_range[1]), u3)
-	if fx.has("vol") and float(fx["vol"]) > 0.0:
-		vol_db += linear_to_db(float(fx["vol"]))
-	var start_offset := maxf(0.0, float(v["start"]))
+	var vol_db := linear_to_db(float(f["gain"]))
+	var start_offset := maxf(0.0, float(f["start"]))
 	var short_id := String(v["short_id"])
-
-	st["n"] = n_play + 1
-	st["last"] = _clock
-	recent.append(pick)
-	if recent.size() > 8:
-		recent.pop_front()
 
 	var player := _acquire_player()
 	var stream: AudioStreamMP3 = streams.get(short_id) as AudioStreamMP3
+	var length := maxf(0.0, (stream.get_length() if stream != null else 0.0) - start_offset)
+	if float(f["end"]) > start_offset:
+		length = minf(length, float(f["end"]) - start_offset)
+	ends.append(_clock + length / pitch_scale)
 	if stream != null:
 		var bus_name := String(cue["bus"])
 		player.bus = bus_name if AudioServer.get_bus_index(bus_name) >= 0 else &"Master"
@@ -510,6 +476,8 @@ func play_cue(cue_key: String, world_pos: Variant = null) -> Dictionary:
 		"id": String(cue["id"]),
 		"clip": short_id,
 		"variant": pick,
+		"semitones": semitones,
+		"gain": float(f["gain"]),
 		"pitch_scale": pitch_scale,
 		"volume_db": vol_db,
 		"start_offset": start_offset,

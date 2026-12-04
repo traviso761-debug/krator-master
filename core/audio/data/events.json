@@ -1,7 +1,7 @@
 {
  "_doc": "The one event vocabulary (HANDOFF-SESSION-ARCHITECTURE.md rule 10.5) shared by animation, the sim and audio. DRAFT 1 (audio design session, 2026-12-03): the Sim master and the animation side co-own it; nothing here is final until they have answered. Every event has a 'cue' (KCUE ids: sfx.combat.* are wired in godot/data/sfx/combat/combat-cues.json; the others are planned, listed in 'cues' with their catalogue candidates) or a 'none' naming one of 'reasons'. A reason 'gap-event' with a cue means the cue is chosen but the emitter does not send the event yet ('ask' says who). 'actions' gives every activity in activities.json its cue and the event it fires on (its clip's contact mark): a sound hangs on an event, never on a timing guess. core/audio/test-events.js checks it.",
  "status": "draft",
- "version": "draft-1 2026-12-03",
+ "version": "draft-1.1 2026-12-03",
  "co_owners": {
   "audio": "audio design session (cues, reasons)",
   "sim": "the Sim master (fight, morale, raid, needs, hazard events)",
@@ -734,6 +734,16 @@
    "clips": [
     "adobe-technology-controller-button-clicking-02"
    ]
+  },
+  "sfx.city.signal": {
+   "status": "candidate",
+   "clips": [
+    "soundopedia-metal-thali-wooden-rod",
+    "lotsofsounds-fs-173932",
+    "mixkit-meditation-bell-chime-3109"
+   ],
+   "gap": "P-TEMPLE-4",
+   "notes": "the city's public signal at set hours (owner, 2026-12-03: no voiced call to prayer in Xanadu, 'bells or horns instead'): great bell strokes and long horns, one cue fired per stroke from the tower's position, heard across the city (distance max large). The stand-ins are small bells"
   }
  },
  "events": [
@@ -1547,6 +1557,17 @@
    "input": "KMUSIC inputs.region (arrival stinger)"
   },
   {
+   "id": "world.hours.signal",
+   "kind": "world",
+   "source": "the world clock crosses one of a town's set hours (a soundscape's 'signals': Erehwon dawn 6, noon 12, dusk 18, night watch 21; draft hours)",
+   "cue": [
+    "sfx.city.signal"
+   ],
+   "rule": "one cue per stroke, the strokes paced by the bell's own decay (the cue's clip length), from the signal's tower; heard across the city's zone",
+   "ask": "sim: whether the schedule is the sim's (per town, per order, feast days); the owner set the signal, not the hours",
+   "notes": "replaces a voiced call to prayer (owner, 2026-12-03)"
+  },
+  {
    "id": "zone.erehwon.lake",
    "kind": "zone",
    "source": "the listener near Erehwon's shore and quays: weight 0..1 by distance to the waterline",
@@ -1559,6 +1580,13 @@
    "source": "the listener in Erehwon's bazaar rows: weight 0..1 by distance into the market",
    "none": "soundscape",
    "soundscape": "xanadu.erehwon.bazaar"
+  },
+  {
+   "id": "zone.erehwon.city",
+   "kind": "zone",
+   "source": "the listener anywhere in Erehwon: weight 1 inside the walls and on the quays, falling outside",
+   "none": "soundscape",
+   "soundscape": "xanadu.erehwon.city"
   },
   {
    "id": "raid.spotted",

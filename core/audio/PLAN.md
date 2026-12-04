@@ -252,7 +252,7 @@ masters.
 | A4 | Soundscapes with hour, weather and biome blending | the hyperjungle day scene crossfades into a savannah scene on the blend slider |
 | A5 | The music director (ambient and combat), with the lab's simulator | node test of the director's decisions over a simulated day, seeded |
 | A6 | First world: `openworld/isle-demo` plays its biomes' soundscapes as the player walks, with rain and the clock | verified in the page; baselined |
-| A7 | Godot: export the data; the director's GDScript twin; a test scene | the Godot test passes on 4.7.2. **Twins and parity test done 2026-12-03** (`kcue.gd`, `ksoundscape.gd`, `kmusic.gd`, `kaudio_test.gd`); a playing host (players, buses, the soundscape and music in a world) is next |
+| A7 | Godot: export the data; the director's GDScript twin; a test scene | the Godot test passes on 4.7.2. **Twins and parity test done 2026-12-03** (`kcue.gd`, `ksoundscape.gd`, `kmusic.gd`, `kaudio_test.gd`); `kcombat_audio.gd` picks through `KCue` (check 7f in the combat suite); a playing host (players, buses, the soundscape, its public signals and music in a world) is next |
 
 ## 8. Questions for the owner
 

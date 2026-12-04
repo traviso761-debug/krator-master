@@ -59,6 +59,11 @@ function scapeProblems(list, r) {
     c.tracks.forEach(t => { if (clips[t.clip] && !shippable(t.clip)) p.push(s.id + '/' + t.id + ': ' + t.clip + ' may not ship'); });
     (s.listens || []).forEach(e => { if (!ids.has(e)) p.push(s.id + ': listens to ' + e + ', not in events.json'); });
     if (!r.events.some(e => e.soundscape === s.id)) p.push(s.id + ': no zone event weights it');
+    (s.signals || []).forEach(g => {
+      if (!r.cues[g.cue]) p.push(s.id + '/' + g.id + ': signal cue ' + g.cue + ' is not in cues');
+      if (!(g.hour >= 0 && g.hour < 24)) p.push(s.id + '/' + g.id + ': signal hour ' + g.hour);
+      if (!(s.listens || []).includes('world.hours.signal')) p.push(s.id + ': has signals but does not listen to world.hours.signal');
+    });
   });
   return p;
 }
@@ -80,6 +85,10 @@ p = scapeProblems(scapes, reg);
 T.ok('the soundscapes use catalogue clips the game may ship, and listen only to registered events', !p.length, show(p));
 T.neg('a soundscape on an unknown clip is caught', l => !scapeProblems(l, reg).length, (() => { const l = clone(scapes); l[0].tracks[0].clip = 'no-such-clip'; return l; })(), scapes);
 T.neg('a soundscape listening to an unregistered event is caught', l => !scapeProblems(l, reg).length, (() => { const l = clone(scapes); l[1].listens.push('zone.nowhere'); return l; })(), scapes);
+T.neg('a public signal on an unknown cue is caught', l => !scapeProblems(l, reg).length, (() => { const l = clone(scapes); l[2].signals[0].cue = 'sfx.city.adhan'; return l; })(), scapes);
+const sig = (scapes.find(s => s.id === 'xanadu.erehwon.city') || {}).signals || [];
+T.ok('Erehwon sounds its public signal (bells or horns, no voiced call) at set hours', sig.length >= 3 && sig.every(g => /^sfx\.city\./.test(g.cue)) &&
+  reg.events.some(e => e.id === 'world.hours.signal' && (e.cue || []).includes('sfx.city.signal')));
 // Erehwon over a day: the lake's dawn reeds, the bazaar's midday crowd, the night beds, rain swelling its bed
 const map = {}; scapes.map(KSOUNDSCAPE.clean).forEach(s => { map[s.biome] = s; });
 const on = (w, h, a, id) => KSOUNDSCAPE.blend(map, w, h, a).tracks.some(t => t.track.id === id);

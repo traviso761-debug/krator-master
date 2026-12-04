@@ -11,22 +11,31 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
   - **The directors in Godot** (step A7): `core/audio/kcue.gd`, `ksoundscape.gd`, `kmusic.gd` read the same records as the JS
     (combat-cues.json, `data/soundscapes.json`, `data/music.json`) and match it bit for bit. `kaudio_test.gd` (headless, silent,
     about 2 s, in `tools/test_all.py`'s Godot list) checks 78 cue runs, 128 blends, 39 call sequences and 6 seeded music days
-    against `golden-audio.json` (written by `export-godot.js`), each part with a negative. `kcombat_audio.gd` is untouched and its
-    suite passes (112/112).
-  - **The event vocabulary, draft 1** (`core/audio/data/events.json`): 106 events (fight, contact, hazard, weather, raid, zone,
-    world) and all 165 activities, each with a cue or a named reason; 26 wired combat cues and 93 planned ones with catalogue
-    candidates or a gap. `test-events.js` enforces it. **Co-owned: waiting on the Sim master and the animation side.**
-  - **Erehwon's first soundscape** (`xanadu.erehwon.lake`, `xanadu.erehwon.bazaar` in `data/soundscapes.json`), catalogue clips
-    only, by hour, rain and wind; listens to `zone.erehwon.lake` / `zone.erehwon.bazaar`, `world.hour`, `weather.*`.
-  - **Procurement list** (`core/audio/PROCUREMENT.md`): 23 gaps (crowds, voices, chant, temple, foley, beasts, weather, Xanadu
-    music). Nothing bought.
+    against `golden-audio.json` (written by `export-godot.js`), each part with a negative.
+  - **`kcombat_audio.gd` on `KCue`** (owner, 2026-12-03): the game picks variants, pitch, gain and voice caps through
+    `KCue.fire`, so the lab and the game choose the same. New check 7f in `test_combat_headless.gd` holds it to the golden
+    (26 cues x 24 plays, 0 off); the suite passes 113/113. Variant choices changed: 289 of 520 picks (20 plays a cue) differ
+    from the old hash; one-variant cues are unchanged, except that voice-capped long clips (`energy_burst_charge`: 11 of 20)
+    now refuse a play over their record's `maxVoices`.
+  - **The event vocabulary, draft 1.1** (`core/audio/data/events.json`): 108 events and all 165 activities, each with a cue or a
+    named reason; 26 wired combat cues and the planned ones with catalogue candidates or a gap. `test-events.js` (15 checks)
+    enforces it. **Co-owned: waiting on the Sim master and the animation side.**
+  - **Erehwon's soundscape** (`data/soundscapes.json`): the lake, the bazaar, and `xanadu.erehwon.city`, the city's **public
+    signal** (owner: no voiced call, "bells or horns instead"): `world.hours.signal` fires `sfx.city.signal` at dawn (6, seven
+    strokes), noon (12, three), dusk (18, seven) and the night watch (21, one), heard across the city.
+  - **Procurement list** (`core/audio/PROCUREMENT.md`): 24 gaps (P-TEMPLE-4 is the signal's great bell and horns). Free clips
+    (CC0 / CC BY) found for most of them and held in the intake folder, **not ingested**: the list for the owner is
+    `krator-audio/intake/2026-12-03-claude-audio-design/FINDS.md`.
+- **Known failures, not this branch's:** `node core/audio/test-audio.js` "source page and creator" (five clips without them)
+  fails on origin/main too; its "known category" check fails here only until origin/main's 2ba46901d (the owner's category
+  mapping) is merged. `morale_test` and `combat_status_test` stop on script errors on this branch's base as well.
+  `kparty_combat.gd` plays `punch_heavy`, a key combat-cues.json lacks (silent).
 - **In flight:** nothing.
-- **Next three:** (1) the animation side's answers on contact marks (foot plant, tool strike, grip/release), the Sim master's on
-  fight/raid/morale signals; (2) a Godot audio host (players and buses for KCue, the soundscape mixer, the music commands) and
-  wiring Erehwon's soundscape into 02's build with the clips it names; (3) procurement with the owner (P-CROWD-1, P-VOICE-2,
-  P-TEMPLE-1, P-MUSIC-1 first).
-- **Open decisions (owner):** procurement and licences; whether `kcombat_audio.gd` moves onto `KCue` (its own hash and a
-  `r <= 0` pick give different variants from the JS on the same records); whether Xanadu has a call to prayer.
+- **Next three:** (1) the owner's yes on the finds, then intake and wiring them into the records (clips enter the repo only then);
+  (2) the Sim master's answers (routing, raid alarm and gate, armour in the hit report, KDoor, who schedules the hours signal)
+  and the animation side's (contact marks; no animation session exists yet); (3) a Godot audio host (players and buses for KCue,
+  the soundscape mixer and signals, the music commands) and wiring Erehwon's soundscape into 02's build.
+- **Open decisions (owner):** which finds go in.
 
 ## First work
 

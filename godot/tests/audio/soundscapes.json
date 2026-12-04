@@ -1,5 +1,5 @@
 {
-  "_doc": "Soundscapes as KSOUNDSCAPE records (24-core-audio-soundscape.js; its Godot twin ksoundscape.gd). Each is blended by weight: the host sets one weight per soundscape from where the listener is (events.json, 'zone.*'), and the hour and weather (world.hour, weather.rain/wind/fog) shape every track. Clips are catalogue ids only; a clip goes into the repo when a build wires the soundscape (core/audio/README.md, 'The rule'). Gaps are named in core/audio/PROCUREMENT.md.",
+  "_doc": "Soundscapes as KSOUNDSCAPE records (24-core-audio-soundscape.js; its Godot twin ksoundscape.gd). Each is blended by weight: the host sets one weight per soundscape from where the listener is (events.json, 'zone.*'), and the hour and weather (world.hour, weather.rain/wind/fog) shape every track. A soundscape's 'signals' are cues the host fires when world.hour crosses their hour (the event world.hours.signal), heard across the soundscape's zone: a scheduled event, not a random call. Clips are catalogue ids only; a clip goes into the repo when a build wires the soundscape (core/audio/README.md, 'The rule'). Gaps are named in core/audio/PROCUREMENT.md.",
   "soundscapes": [
     {
       "id": "xanadu.erehwon.lake",
@@ -21,8 +21,6 @@
         { "id": "moorings", "name": "Barges creaking at their moorings", "clip": "lotsofsounds-fs-145786", "mode": "events", "vol": 0.35, "first": 3, "every": 18, "jitter": 8, "chance": 0.7, "maxLen": 5, "rPitch": 1.5, "rVol": 0.3, "rPan": 0.6,
           "weatherCurve": { "wind": [[0, 0.5], [1.5, 1.0]] } },
         { "id": "splash", "name": "An oar or a fish", "clip": "lotsofsounds-fs-9508", "mode": "events", "vol": 0.3, "first": 11, "every": 24, "jitter": 12, "chance": 0.55, "rPitch": 2, "rVol": 0.4, "rPan": 1 },
-        { "id": "far-bell", "name": "A monastery bell across the water (stand-in)", "clip": "mixkit-meditation-bell-chime-3109", "mode": "events", "vol": 0.25, "speed": 0.8, "first": 30, "every": 150, "jitter": 40, "chance": 0.7, "rPan": 0.4,
-          "hourCurve": [[4.5, 0.0], [5.5, 1.0], [7, 0.0], [17.5, 0.0], [18.5, 1.0], [19.5, 0.0]] },
         { "id": "night-shore", "name": "Crickets and frogs on the night shore", "clip": "fs-466955", "mode": "bed", "vol": 0.5, "loopXf": 3,
           "hourCurve": [[5, 0.0], [19, 0.0], [21, 1.0], [4, 1.0]], "weatherCurve": { "rain": [[0, 1.0], [0.6, 0.3]], "wind": [[0, 1.0], [2, 0.4]] } },
         { "id": "owl", "name": "An owl in the shore trees", "clip": "fs-486390", "mode": "events", "vol": 0.3, "first": 45, "every": 120, "jitter": 50, "chance": 0.5, "maxLen": 8, "rPan": 1,
@@ -58,6 +56,23 @@
           "hourCurve": [[6, 0.0], [18.5, 0.0], [20, 1.0], [24, 0.7], [4, 0.4]], "weatherCurve": { "rain": [[0, 1.0], [0.5, 0.0]] } },
         { "id": "night", "name": "Crickets in the empty rows", "clip": "nps-crickets", "mode": "bed", "vol": 0.35, "loopXf": 1,
           "hourCurve": [[5, 0.0], [20.5, 0.0], [22, 1.0], [4, 1.0]] }
+      ]
+    },
+    {
+      "id": "xanadu.erehwon.city",
+      "name": "Erehwon: the whole city (its public signals)",
+      "biome": "erehwon-city",
+      "space": 4.0,
+      "listens": ["zone.erehwon.city", "world.hour", "world.hours.signal", "weather.wind"],
+      "signals": [
+        { "id": "dawn", "hour": 6, "cue": "sfx.city.signal", "strokes": 7, "from": "the citadel's bell tower and the Lake Gate's horns" },
+        { "id": "noon", "hour": 12, "cue": "sfx.city.signal", "strokes": 3, "from": "the citadel's bell tower" },
+        { "id": "dusk", "hour": 18, "cue": "sfx.city.signal", "strokes": 7, "from": "the citadel's bell tower and the Lake Gate's horns" },
+        { "id": "night-watch", "hour": 21, "cue": "sfx.city.signal", "strokes": 1, "from": "the Lake Gate's horn" }
+      ],
+      "tracks": [
+        { "id": "far-bells", "name": "Monastery bells across the water between the hours (stand-in)", "clip": "mixkit-meditation-bell-chime-3109", "mode": "events", "vol": 0.2, "speed": 0.8, "first": 40, "every": 240, "jitter": 90, "chance": 0.5, "rPan": 0.6,
+          "hourCurve": [[5, 0.0], [7, 0.8], [11, 0.3], [16, 0.3], [19, 0.8], [21, 0.0]], "weatherCurve": { "wind": [[0, 1.0], [2.5, 0.5]] } }
       ]
     }
   ]
