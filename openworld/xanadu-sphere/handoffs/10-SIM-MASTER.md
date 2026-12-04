@@ -82,6 +82,14 @@ The `xan.*` ids that already exist stay (`xan.citadel`, `xan.gihon`, `xan.pher`,
 - For combat: RUN 4.4 (KPartyMember) against 4.2 (KFightBody), and AGGRO_M against SEE_M.
 - Sub-sessions: not started (ask the coordinator).
 
+**Signed off for audio (2026-12-04, events.json on `claude/audio-design-398b7e`; nothing emits yet)**
+- `morale.routed`: once per band, at kparty_combat's `_band_broken` point. Payload: {band, side, pos, size}.
+- `raid.alarm`: on the state's change into alarm, once per raid. Payload: {settlement, raid, pos}.
+- `raid.gate.shut`: fired by a gate record's own close.
+- The hit report's `armour` (metal | scale | leather | cloth | none): the struck zone's outer item. Its family table goes in params, with the harm model (step 5).
+- `door.opened` / `door.closed`: on the edge, emitted from KDoor.pose. KDoor is the worldbuilding line's.
+- `world.hours.signal`: the sim owns the hours (`clock.signals`, per polity with a town override); the soundscape owns the cue. soundscapes.json `signals` is a mirror until it moves.
+
 ## First work
 
 1. **One parameter table** for every quantity (needs rates, output per worker, yield per resource grade, prices,
