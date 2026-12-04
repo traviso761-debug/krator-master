@@ -471,6 +471,135 @@ static var _packaging_loaded: bool = false
 static var _packaging_parts: Dictionary = {}   # node_name ("Emblem_jimjam", etc.) -> Array[Dictionary {mesh, xform, mat}]
 static var _shared_default: KratorItemCatalog = null
 
+# The trade goods, by their canonical ids (openworld/trade-gemini.json `per_good`, 118; and the sim's own `cookingoil` and
+# `petroleum`), each to the cargo prop that carries it (res://data/props/trade/<prop>.glb). `fallback` is the generic
+# container drawn while a good's own prop is not built yet (the scope: MASTER-SCOPE-INDEX.md, "Unimplemented Trade Goods").
+# The oils are two goods: petroleum (the table's `oil`, "crude oil & petrol", a fuel) is the riveted naphtha drum,
+# cooking oil (a food: the sim split `oil` into `cookingoil` and `petroleum`, claude/sim-master-1203 7ac2954e4) the glazed
+# jar crate. godot/tools/build_trade_goods_wave.py builds the goods it lists; godot/tests/trade_goods_map_test.gd checks this.
+const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
+	"cordage": {"prop": "spinner_cord_cable_reel"},
+	"paper": {"prop": "palm_paper_ream"},
+	"cloth": {"prop": "kalamkari_cloth_bolt"},
+	"cotton": {"prop": "cotton_bale"},
+	"dried-fruit": {"prop": "date_dragonblood_fardel"},
+	"reagent": {"prop": "korona_reagent_herb_bale"},
+	"tea": {"prop": "tea_chest"},
+	"cacao": {"prop": "throne_clove_cacao_fardel"},
+	"incense": {"prop": "frankincense_resin_sack"},
+	"spice-tropical": {"prop": "throne_clove_cacao_fardel"},
+	"dye-tropical": {"prop": "bay_murex_royal_dye_amphora"},
+	"spice-highland": {"prop": "saffron_lichen_dye_bale"},
+	"dye-temperate": {"prop": "blitrit_purple_dye_vat_cask"},
+	"pearls": {"prop": "pearl_nacre_ambergris_strongbox"},
+	"wine": {"prop": "mepe_qvevri_wax_amphora"},
+	"silk": {"prop": "spider_silk_hawser_reel"},
+	"ria-amber": {"prop": "north_rim_amber_strongbox"},
+	"frost-coral": {"prop": "frost_coral_brine_carboy"},
+	"ranjrum": {"prop": "port_mira_ranjrum_cask_pallet"},
+	"champagne": {"prop": "tone_champagne_urushi_case"},
+	"qiviut": {"prop": "qiviut_fleece_bale"},
+	"archaeotech": {"prop": "theodiga_deviser_artifact_crate"},
+	"iron": {"prop": "iron_bloom_tally_bundle"},
+	"bronze": {"prop": "bronze_ingot_stack"},
+	"paktong": {"prop": "paktong_ingot_nephrite_cradle"},
+	"magnets": {"prop": "lodestone_cushioned_basket"},
+	"nickel": {"prop": "pycnandra_nickel_bioash_cask"},
+	"rare-earth": {"prop": "rare_earth_carboy_crate"},
+	"sulfur": {"prop": "sulfur_block_stack"},
+	"salt": {"prop": "salt_block"},
+	"saltpeter": {"prop": "mirabilis_hv_insulator_saltpeter_crate"},
+	"pitch-tar": {"prop": "bitumen_pitch_keg"},
+	"potash": {"prop": "farside_kelp_potash_coral_lime_barrel"},
+	"machine-wax": {"prop": "machine_wax_ingot_crate"},
+	"silver": {"prop": "zeijani_silbaru_silver_tuff_coffer"},
+	"gold": {"prop": "placer_gold_pouch"},
+	"gems": {"prop": "emerald_turquoise_ore_box"},
+	"scrap": {"prop": "ancient_salvage_crate"},
+	"isle-spice": {"prop": "throne_wild_ranj_resin_fardel"},
+	"electrics": {"prop": "electrics_dynamo_crate"},
+	"fungal": {"prop": "zeijani_alecap_fungal_crock_rack"},
+	"porcelain": {"prop": "lux_celadon_porcelain_jar_crate"},
+	"superconductors": {"prop": "superconductor_cryo_case"},
+	"energy-cells": {"prop": "yusar_cybernetics_energy_cell_rack"},
+	"cybernetics": {"prop": "yusar_cybernetics_energy_cell_rack"},
+	"books": {"prop": "chapterhouse_sutra_crate"},
+	"lenses": {"prop": "crown_flint_lens_case"},
+	"lung-salt": {"prop": "goldroot_bundle"},
+	"food": {"prop": "rice_sack"},
+	"marble": {"prop": "voth_obsidian_marble_slab_cradle"},
+	"alabaster": {"prop": "jimjam_alabaster_onyx_tracery_crate"},
+	"nephrite-jade": {"prop": "nephrite_weregild_crate"},
+	"mounts": {"prop": "ironwood_arena_beast_cage"},
+	"oil": {"prop": "petroleum_naphtha_drum"},
+	"petroleum": {"prop": "petroleum_naphtha_drum"},
+	"cookingoil": {"prop": "cookingoil_jar_crate"},
+	"ship-timber": {"prop": "naval_spar_ship_timber_cradle"},
+	"coal": {"prop": "coal_hopper_barge_basket"},
+	"fireclay": {"prop": "refractory_fireclay_crucible_crate"},
+	"alkali": {"prop": "catch_alkali_natron_keg"},
+	"timber": {"prop": "joinery_timber_plank_stack"},
+	"peat": {"prop": "footfall_malting_peat_bale"},
+	"copper": {"prop": "copper_ingot_oxhide_stack"},
+	"zinc": {"prop": "zinc_brass_spelter_bar_crate"},
+	"gunpowder": {"prop": "corned_gunpowder_hazard_keg"},
+	"silica-sand": {"prop": "washed_silica_cullet_sack"},
+	"clay": {"prop": "potters_clay_pug_bale"},
+	"brick": {"prop": "jimjam_silt_brick_pallet"},
+	"tin": {"prop": "stamped_tin_pig_bundle"},
+	"sugar": {"prop": "cane_sugarloaf_manna_crate", "fallback": "container_slatted_crate"},
+	"whiskey": {"prop": "charred_oak_whiskey_cask", "fallback": "container_banded_barrel"},
+	"coffee": {"prop": "roasted_coffee_burlap_sack", "fallback": "container_corded_bale"},
+	"rum": {"prop": "naval_molasses_rum_puncheon", "fallback": "container_banded_barrel"},
+	"wool": {"prop": "highland_wool_fleece_bale", "fallback": "container_corded_bale"},
+	"tobacco": {"prop": "cured_tobacco_leaf_hogshead", "fallback": "container_banded_barrel"},
+	"scotch": {"prop": "footfall_peat_scotch_case", "fallback": "container_slatted_crate"},
+	"hashish": {"prop": "dalab_pressed_hashish_box", "fallback": "container_treasury_coffer"},
+	"beer": {"prop": "hopped_ale_pitched_tun", "fallback": "container_banded_barrel"},
+	"tequila": {"prop": "blue_agave_tequila_garrafon", "fallback": "container_slatted_crate"},
+	"fruit": {"prop": "orchard_citrus_fruit_crate", "fallback": "container_larder_chest"},
+	"sake": {"prop": "abyssal_saltrice_sake_cask", "fallback": "container_banded_barrel"},
+	"cigars": {"prop": "lacquered_cigar_humidor_chest", "fallback": "container_treasury_coffer"},
+	"rubber": {"prop": "east_abyss_rubber_crepe_bale", "fallback": "container_corded_bale"},
+	"mezcal": {"prop": "dasri_desert_mezcal_rack", "fallback": "container_slatted_crate"},
+	"eggs": {"prop": "marsh_bird_egg_straw_crate", "fallback": "container_larder_chest"},
+	"milk": {"prop": "sealed_dairy_milk_churns", "fallback": "container_banded_barrel"},
+	"medicine": {"prop": "apothecary_antiscurvy_chest", "fallback": "container_optic_strongbox"},
+	"almanacs": {"prop": "jimjam_long_count_almanac_chest", "fallback": "container_optic_strongbox"},
+	"fine-ceramics": {"prop": "jimjam_painted_kilnware_crate", "fallback": "container_slatted_crate"},
+	"cheese": {"prop": "waxed_highland_cheese_rack", "fallback": "container_larder_chest"},
+	"wormwick": {"prop": "wormwick_fungus_lacquer_caddy", "fallback": "container_optic_strongbox"},
+	"goldwork": {"prop": "xanadu_goldwork_prayer_chest", "fallback": "container_treasury_coffer"},
+	"furniture": {"prop": "knockdown_lacquered_joinery_crate", "fallback": "container_slatted_crate"},
+	"glass": {"prop": "crown_glass_pane_and_bottle_crate", "fallback": "container_slatted_crate"},
+	"plaid": {"prop": "talovolci_checked_plaid_bale", "fallback": "container_corded_bale"},
+	"weapons": {"prop": "forged_arms_rack_crate", "fallback": "container_slatted_crate"},
+	"clothes": {"prop": "tailored_garment_wardrobe_trunk", "fallback": "container_larder_chest"},
+	"opium": {"prop": "xanadu_skypoppy_opium_chest", "fallback": "container_treasury_coffer"},
+	"armor": {"prop": "cuirass_and_helm_armory_crate", "fallback": "container_slatted_crate"},
+	"cushion-wool": {"prop": "tiguantin_cushion_wool_bale", "fallback": "container_corded_bale"},
+	"ivory": {"prop": "kimr_mammoth_ivory_horn_cradle", "fallback": "container_slatted_crate"},
+	"abyss-lac": {"prop": "east_abyss_lac_amber_crate", "fallback": "container_optic_strongbox"},
+	"ship-hulls": {"prop": "shipyard_hull_rib_keel_bundle", "fallback": "container_slatted_crate"},
+	"oversea-luxuries": {"prop": "farport_pelagic_monopoly_strongbox", "fallback": "container_treasury_coffer"},
+	"firearms": {"prop": "roketstad_rifled_musket_chest", "fallback": "container_slatted_crate"},
+	"scrapgoods": {"prop": "arcology_recycled_hardware_bin", "fallback": "container_slatted_crate"},
+	"relics": {"prop": "ancient_relic_numbered_crate", "fallback": "container_optic_strongbox"},
+	"ancient-alloys": {"prop": "ancient_memory_alloy_bar_case", "fallback": "container_optic_strongbox"},
+	"servomotors": {"prop": "rebuilt_high_torque_servo_crate", "fallback": "container_optic_strongbox"},
+	"power-relays": {"prop": "hv_power_relay_switch_rack", "fallback": "container_optic_strongbox"},
+	"circuits": {"prop": "etched_logic_circuit_board_case", "fallback": "container_optic_strongbox"},
+	"ancient-biogel": {"prop": "cryo_vault_ancient_biogel_crate", "fallback": "container_optic_strongbox"},
+	"photonic-opals": {"prop": "photonic_bandgap_opal_case", "fallback": "container_treasury_coffer"},
+	"mech-parts": {"prop": "forgemaster_mech_joint_pallet", "fallback": "container_slatted_crate"},
+	"ancient-sensors": {"prop": "ancient_lidar_sensor_head_case", "fallback": "container_optic_strongbox"},
+	"microchips": {"prop": "ancient_ic_wafer_cassette_box", "fallback": "container_optic_strongbox"},
+	"rockets": {"prop": "roketstad_spin_rocket_crate", "fallback": "container_slatted_crate"},
+	"inferior-biogel": {"prop": "dalab_vat_biogel_carboy_crate", "fallback": "container_banded_barrel"},
+	"processor-cores": {"prop": "assembled_processor_core_case", "fallback": "container_optic_strongbox"},
+	"genecraft": {"prop": "dalab_genecraft_coldchain_chest", "fallback": "container_optic_strongbox"},
+}
+
 var vehicles_loader: RefCounted = null
 var mat_lib: RefCounted = null
 var default_culture: String = ""
@@ -747,6 +876,41 @@ func instantiate_item_prop(id: String, scale_f: float = 1.0, culture: String = "
 	if eff_cult != "" and eff_cult != "none":
 		apply_cultural_packaging(root, eff_cult)
 	return root
+
+
+## the cargo prop a trade good is drawn as: its own when it is built, else its fallback container ("" for an id that is
+## not a trade good). A good's own prop that is not on disk yet falls back, so a caller never draws the grey placeholder
+static func good_prop_id(good: String) -> String:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	if e.is_empty():
+		return ""
+	var own := str(e["prop"])
+	if has_trade_glb(own):
+		return own
+	return str(e.get("fallback", own))
+
+
+## a trade prop's .glb is on disk and not a Git LFS pointer (the catalog reads it with GLTFDocument, not the importer)
+static func has_trade_glb(prop: String) -> bool:
+	var p := "%s/%s.glb" % [TRADE_PROPS_DIR, prop]
+	return FileAccess.file_exists(p) and not KratorGalleryNav.is_lfs_pointer(p)
+
+
+## true when the good's own prop is built (not drawn by its fallback container)
+static func good_has_own_prop(good: String) -> bool:
+	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(good, {}) as Dictionary
+	return not e.is_empty() and good_prop_id(good) == str(e["prop"])
+
+
+## a trade good's cargo prop, by its canonical id ("coal", "cookingoil", "petroleum", "ship-timber"), branded for
+## `culture` as instantiate_item_prop brands any parcel; null for an id that is not a trade good
+func instantiate_good(good: String, culture: String = "", scale_f: float = 1.0) -> Node3D:
+	var pid := good_prop_id(good)
+	if pid == "":
+		return null
+	var n := instantiate_item_prop(pid, scale_f, culture)
+	n.set_meta("krator_good", good)
+	return n
 
 
 # Dynamically attaches or swaps modular cultural emblems, seals, and cordage flourishes onto any socketed parcel or container!
