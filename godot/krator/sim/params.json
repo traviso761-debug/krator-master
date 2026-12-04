@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "about": "[G data] The Sim master's parameter table (HANDOFF-SESSION-ARCHITECTURE.md 2c; core/simulation/params/README.md). One entry per quantity, the field names SIM.needs and the Godot game systems share. status: moved (the reader takes it from here), mirrored (the code keeps an equal copy, test-params.js checks it), proposed (a build's default, not yet in code on this line). A per-place difference is never here: it is a ledger.json entry with its reason.",
+  "params": {
+    "needs.list": {
+      "value": ["eat", "drink", "sleep", "warmth"],
+      "unit": "need names", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "godot/krator/combat/kcombat_needs.gd LIST (2026-12-03)",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "note": "the party's needs; a settlement's list is its world's SIM.needs({list}) (Voth: seven, Blakhed: five)"
+    },
+    "needs.rate": {
+      "value": {"eat": 4.0, "drink": 5.0, "sleep": 4.2, "warmth": 3.4},
+      "unit": "meter points per world hour", "domain": "needs", "owner": "needs", "status": "moved", "range": [0, 20],
+      "source": "Voth TUNE.sim.needs.rate (eat, drink, sleep); Blakhed B.NEEDS.rate.warmth",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.rate", "keys": ["eat", "drink", "sleep"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.rate", "keys": ["warmth"]}
+      ],
+      "note": "warmth here is the rate at 4 degrees C under COMFORT_C (needs.warmth.*): the party's cold follows the air; Blakhed's flat 3.4 is its rim's cold as a constant (ledger bk-warmth-flat)"
+    },
+    "needs.work": {
+      "value": {"eat": 1.5, "drink": 4.0, "sleep": 0.7, "warmth": 0.0},
+      "unit": "meter points per world hour at labour 1", "domain": "needs", "owner": "needs", "status": "moved", "range": [0, 10],
+      "source": "Voth TUNE.sim.needs.work (eat, drink); Blakhed B.NEEDS.work.sleep",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.work", "keys": ["eat", "drink"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.work", "keys": ["sleep"]}
+      ]
+    },
+    "needs.fill": {
+      "value": {"SLEEP": {"sleep": 14.0, "eat": 2.0, "drink": 3.0}, "REST": {"sleep": 6.0, "drink": 0.0}, "ROAD": {}, "IDLE": {}},
+      "unit": "meter points off per world hour of the activity", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.fill.SLEEP and REST.sleep",
+      "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.fill.SLEEP", "at": "SLEEP", "keys": ["sleep", "eat", "drink"], "stub": {"SL": {}}},
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.fill.REST", "at": "REST", "keys": ["sleep"], "stub": {"SL": {}}}
+      ],
+      "note": "REST drink 0 on the road against Voth's 8 at home: an input (no water at hand; a waterskin is a fill), not a rate difference"
+    },
+    "needs.warmth.fire": {
+      "value": 65.0, "unit": "cold meter points off per world hour by a fire", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Blakhed B.NEEDS.fill.WARM.warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.fill.WARM.warmth"}]
+    },
+    "needs.warmth.comfort_c": {
+      "value": 16.0, "unit": "degrees C: warmer, the cold meter falls", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd COMFORT_C", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.warmth.back": {
+      "value": 20.0, "unit": "cold meter points off per world hour above comfort", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd WARM_BACK", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.weight": {
+      "value": {"eat": 1.5, "drink": 1.5, "sleep": 1.3, "warmth": 1.35},
+      "unit": "happiness weight", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.weight; Blakhed's warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.weight", "keys": ["eat", "drink", "sleep"], "stub": {"SL": {}}},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.weight", "keys": ["warmth"]}
+      ]
+    },
+    "needs.vital": {
+      "value": {"eat": 60.0, "drink": 60.0, "warmth": 72.0},
+      "unit": "meter line past which a need caps happiness", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "the isle demo's eat and drink; Blakhed's warmth", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [
+        {"file": "settlements/isle-demo/src/15-isle-tune.js", "expr": "ISLE_TUNE_NEEDS_VITAL", "keys": ["eat", "drink"], "grep": "vital:\\s*\\{\\s*eat:\\s*([\\d.]+),\\s*drink:\\s*([\\d.]+)"},
+        {"file": "settlements/blakhed/src/78-bk-sim.js", "expr": "BK_SIM.NEEDS.vital", "keys": ["warmth"]}
+      ],
+      "note": "Blakhed's vital eat is 68 against the isle demo's 60: ledger bk-vital-eat (review)"
+    },
+    "needs.pain": {
+      "value": 1.5, "unit": "exponent: pain = 100 (m/100)^pain", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "77-sim-6-needs.js default; Voth TUNE.sim.needs.pain", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.pain", "stub": {"SL": {}}}]
+    },
+    "needs.bands": {
+      "value": [{"label": "content", "min": 70, "eff": 1}, {"label": "uneasy", "min": 50, "eff": 0.92}, {"label": "unhappy", "min": 30, "eff": 0.8}, {"label": "restless", "min": 0, "eff": 0.65}],
+      "unit": "happiness bands, SIM.needs shape", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "Voth TUNE.sim.needs.bands", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.bands", "stub": {"SL": {}}}]
+    },
+    "needs.traits": {
+      "value": {"glutton": {"eat": 1.33}, "ascetic": {"eat": 0.67}, "restless": {"sleep": 0.8}, "steady": {"sleep": 1.1}},
+      "unit": "need weight multiplier by trait", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd TRAITS; glutton and ascetic Voth's", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "mirrors": [{"file": "settlements/voth/targets/voth-city/15-vc-tune.js", "expr": "TUNE.sim.needs.traits.glutton", "at": "glutton", "keys": ["eat"], "stub": {"SL": {}}}],
+      "note": "OPEN (needs): restless and steady weigh sleep in the party (0.8, 1.1) but relax in Voth (1.33, 0.67): one trait, two meanings. Settle when the party takes Voth's relax need"
+    },
+    "needs.init": {
+      "value": {"eat": 25.0, "drink": 25.0, "sleep": 10.0, "warmth": 0.0},
+      "unit": "meter at the start", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd INIT (77-sim-6-needs.js default 25)", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "needs.lines": {
+      "value": {"eat": [{"label": "hungry", "at": 60}, {"label": "starving", "at": 90}], "drink": [{"label": "thirsty", "at": 60}, {"label": "parched", "at": 90}],
+                "sleep": [{"label": "weary", "at": 60}, {"label": "exhausted", "at": 90}], "warmth": [{"label": "cold", "at": 60}, {"label": "hypothermic", "at": 90}]},
+      "unit": "status at a meter line, worst last", "domain": "needs", "owner": "needs", "status": "moved",
+      "source": "kcombat_needs.gd LINES", "readers": ["godot/krator/combat/kcombat_needs.gd"]
+    },
+    "harm.want": {
+      "value": {"eat": {"limbs": ["stomach", "chest"], "hp_per_h": 1.5, "type": "starve"}, "drink": {"limbs": ["chest", "head"], "hp_per_h": 4.0, "type": "thirst"},
+                "warmth": {"limbs": ["left_arm", "right_arm", "left_leg", "right_leg"], "hp_per_h": 3.0, "type": "cold"}},
+      "unit": "limb hp per world hour at a full meter, shared over the limbs", "domain": "harm", "owner": "master", "status": "moved",
+      "source": "kcombat_needs.gd HARM", "readers": ["godot/krator/combat/kcombat_needs.gd"],
+      "note": "the first rows of the shared harm model (State, step 5): want, on the same limb hp as a cut or a burn"
+    },
+
+    "clock.day_real_min": {
+      "value": 48, "unit": "real minutes a game day at 1x", "domain": "clock", "owner": "needs", "status": "proposed",
+      "source": "owner 2026-12-03 (Kenshi's pacing); coordinator's proposal", "readers": ["godot/xsphere/xs_world_sim.gd (06: rate)"],
+      "derived": {"clock.game_min_per_real_s": "1440 / (day_real_min * 60) = 0.5", "sim.secPerMinute": "day_real_min * 60 / 1440 = 2 real s a game minute"},
+      "note": "today: xs_world_sim rate 1 (24-min day), Catch Bowl 60x of game seconds (24-min day), sky.gd and breath.gd 4320 s (72-min day), KPartyLaw a held day 6 s. One day length, read from here, is the parity-test row (State, step 4)"
+    },
+    "clock.steps": {
+      "value": [0, 1, 2, 5], "unit": "clock speed steps (pause, 1x, 2x, 5x)", "domain": "clock", "owner": "needs", "status": "proposed",
+      "source": "owner 2026-12-03; coordinator", "readers": ["godot/xsphere (06)", "godot/krator/host_ui.gd ([0,1,60,300] today)"],
+      "note": "a step multiplies game time only: needs, wounds and encounter rolls run on game hours, so a 5x run costs the same food as a 1x one"
+    },
+    "travel.walk_ms": {
+      "value": 1.35, "unit": "m/s overland walk, unladen", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "06's sphere walk", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "the Party Yard's KPartyMember.WALK is 1.9 and KFightBody.WALK 1.9: fight and yard pace, not travel (ledger none: a mode, not a place)"
+    },
+    "travel.run_ms": {
+      "value": {"base": 6.0, "athletics_span": 0.25, "load_k": 0.25, "min": 4.5, "max": 7.5},
+      "unit": "m/s overland run = base x (1 + span x (athletics-50)/50) x (1 - load_k x burden), clamped", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "owner 2026-12-03 (Kenshi top speed ~7.3 m/s); coordinator's 4.5-7.5",
+      "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "travel only. The fight's RUN stays KPartyMember 4.4 / KFightBody 4.2 (two values today: one to settle, combat). athletics 0 unladen gives 4.5, 50 gives 6.0, 100 gives 7.5; a full load at 50 gives 4.5 (the floor); athletics 0 fully laden 3.4, under min: it walks"
+    },
+    "travel.compress": {
+      "value": {"far": 20, "near": 1, "near_km": 0.5},
+      "unit": "world metres per ground metre between towns (far), inside near_km of a town (near)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "coordinator's proposal (55 km about 10 real min at 1x); 01 testing 1:7 and 1:13", "readers": ["godot/xsphere (01's ground)"],
+      "note": "needs and encounters run on game hours, never on compressed metres; a radius in an encounter rule is in ground metres and says so. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
+    },
+    "travel.labour": {
+      "value": {"walk": 0.3, "run": 0.6},
+      "unit": "the labour (0..1) KCombatNeeds.advance takes on the march", "domain": "needs", "owner": "needs", "status": "proposed",
+      "source": "Sim master 2026-12-03", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little"
+    },
+    "encounter.road_per_h": {
+      "value": 0.06, "unit": "chance per game hour on a road a band works", "domain": "encounter", "owner": "combat", "status": "proposed",
+      "source": "Sim master 2026-12-03 against 06's stand-in 0.12 (xs_world_sim.gd standin)", "readers": ["godot/xsphere/xs_encounters.gd (06)"],
+      "note": "a 55 km gap (KPARAMS.gap): 0.12 gives 48% at the median 6 m/s run (5.1 game h), 0.06 gives 27% (22% at 7.5 m/s, 35% at 4.5, 76% walking it laden). The rate is the band's (its strength and range: an input), never the road's or the town's"
+    }
+  }
+}

@@ -3,12 +3,81 @@
 A **domain session**, not under the Xanadu sphere master: it serves every region (architecture doc, section 2c, which
 is its charter; read that first). It is here because the Xanadu sphere is its first big customer.
 
-## State
+## State (2026-12-03, session `claude/sim-master-1203`, worktree `krator-sim-master`)
 
-- Done: nothing under this charter yet. Built before it: `core/simulation` (Voth's stocks proof, `test-sim.js`, the isle
-  demo as the tuning bed), `XAN_TUNE` and `lz-tune.js` with the south joins, the Godot game systems (items, party,
-  hauling, carts, captives, KNews, crime, unrest, governance archetypes), combat and hazards in `godot/krator/`.
-- Next three steps: the parameter table and tuning ledger as one registry; the peer check; start the four sub-sessions.
+**Done**
+- **Steps 1-2, the registry**: `core/simulation/params/` (`params.json` the table, `ledger.json` the tuning ledger,
+  `kparams.js` and `godot/krator/sim/kparams.gd` the readers, `test-params.js` the checks with a negative each,
+  `README.md` the rules, `INVENTORY.md` where every number lived and the order they move in). `sync_core.py` copies
+  the table into `godot/krator/sim/`.
+- **The worked example**: KCombatNeeds (the party's needs) reads all fourteen of its tables from the registry
+  (`needs.*`, `harm.want`). Its Voth, Blakhed and isle-demo sources are mirrors that the test checks are equal.
+  Proof (headless): the old constants and the new tables are equal in value and type (15 of 15), and 120 cases give
+  one digest before and after. The cases are four activities × five temperatures × three labours × a fire, 30 hours
+  each, covering meters, limbs, harm, happiness, band, need_k, morale_shift and describe. The new
+  `godot/tests/params_test.gd` keeps that digest, with a negative. The Party Yard tests (`needs_test`, `morale_test`,
+  `party_test`, `party_combat_test`) **could not run in this skip-smudge worktree**: they need LFS models and the
+  git-ignored kit packs. Run them at integration.
+- **The ledger's first 16 entries**, from the tunes: 3 accepted (Blakhed's flat cold, the road's REST without water,
+  the giant's diet) and 13 under review (none accepted as a bare multiplier).
+- **Travel pacing**, for 06: the entries `clock.*`, `travel.*` and `encounter.road_per_h` are proposed, and
+  `KPARAMS.gap` checks them. Compression at 1:13 with a 0.5 km 1:1 apron at each end gives 14.3 real minutes for a
+  55 km gap, so I propose **1:20** (10.3 real minutes, 5.1 game hours at the median 6 m/s run). The run is
+  6.0 m/s × (1 ± 0.25 for athletics) × (1 − 0.25 × burden), clamped to 4.5-7.5. Encounters: **0.06 an hour** (27% a gap) against
+  06's stand-in 0.12 (48%).
+- **The 13 sim ids**: ruled (the table below). Grēṭ-Āil's seat in `XAN_TUNE.islands` moved to 845.075,1502.493.
+
+**The 13 ids from 01's town table.** The rule: a town has one id, the one the sim's valley spec already gives it.
+01's `xan.*` aliases are refused wherever the sim has an id; one is adopted.
+
+| 01 proposed | Ruling | Sim id |
+|---|---|---|
+| xan.qiblai | rename | `skm4jjo2vl` |
+| xan.theodiga | rename | `s4zvgepuru` |
+| xan.strongbow | rename | `sfgtxw10kr` |
+| xan.kirstabal | rename | `sl758m2396` |
+| xan.laitwal | rename | `slaitwal0001` |
+| xan.strongwall | rename | `sxan7r1sln` |
+| xan.great-isle | rename | `lk.great-isle` |
+| xan.march.w / xan.march.s | rename | `march.w` / `march.s` |
+| xan.viridian | rename | `qb.viridian` |
+| xan.landing | rename | `ll.landing` |
+| xan.lake.<key> | rename | `lk.<key>` (all 21, Ōlḍ-Thalaba included) |
+| xan.iridescent | **adopt** as `qb.iridescent` (the Orders' family, beside `qb.viridian`) | not in `XAN_TUNE.valley` yet: 01 shows it unsimulated until the tune adds it (economy sub-session) |
+
+The `xan.*` ids that already exist stay (`xan.citadel`, `xan.gihon`, `xan.pher`, `xan.thalaba`, `xan.tempest`,
+`xan.beacon`, `xan.flashingeye`).
+
+**In flight:** nothing running.
+
+**Next three steps**
+1. **The peer check** (step 3). `tools/peer_check.js` runs each region's valley spec headless (`XAN_TUNE.valley`,
+   `LZ`, Bowl, Catch, East Highlands, Free Clans, Jimjam, Shumar, Stalker, West Rift, Longsong) for 120 days. For each
+   settlement it reports, per head: energy eaten (grain-equivalent, through fc's and pinnacle-rock's `food` scales made
+   into one table), output, needs met, surplus and shortage. It groups the settlements by kind (hamlet, town, city,
+   arcology, camp) and flags any outside its kind's band (its median ± 2 MAD) that no ledger entry names. A ratchet file
+   (`tools/peer_ratchet.json`, as `ratchet.py`) fails only on new flags. It goes in `test_all --nightly`. Negative: a
+   tune given a bare ×1.4 on one town's output is flagged. The isle demo, Voth's stocks proof and `test-sim.js` stay the
+   benchmarks and are never flagged against.
+2. **The parity test** (step 4). Fixed records (a party of three, a week of needs, a fight's wounds, a crime and its
+   arrest, a day of unrest) go through the JS (`77-sim-6-needs.js`, `-crime`, `-unrest`) and the Godot
+   (`kcombat_needs.gd`, `crime.gd`, `unrest.gd`) and must give the same numbers. Golden vectors go in
+   `core/simulation/params/golden-parity.json`, synced like the other twins. Rows that differ today (crime: seen base
+   .05 vs .1, arrest .6 vs .7, reach 300 vs 400) are listed first and settled, not hidden.
+3. **The harm model** (step 5). One `harm.*` block: limb hp, wound kinds (cut, puncture, burn, bruise, fracture, want,
+   cold, smoke), bleed and clot, pain to consciousness (KO 100, wake 55, blood .45 / .25), healing and infection, and
+   the morale shock of a wound. The zealous-wiles mechanics (now on `godot-unity` cdd953abb and `main`) are reviewed as
+   proposed mechanics and moved in table by table, as KCombatNeeds was. `KHazardWorld` and `kburnable` then write
+   wounds through it, so a burn and a cut sit on one scale. Negative: a hazard that deals hp outside the model is caught.
+
+**Open decisions**
+- For the coordinator and owner: compression **1:20** (my figure, for about 10 minutes a gap) or 1:13 (14 minutes);
+  encounters 0.06 an hour; what a party laden past the run floor does: walk (1.35 m/s, 46 real minutes a gap) or
+  trudge at a set pace.
+- For the needs sub-session: one need vocabulary (eat/hunger, sleep/rest, socialize/company); the `restless`/`steady`
+  traits; the isle demo's thirst rate of 3.
+- For combat: RUN 4.4 (KPartyMember) against 4.2 (KFightBody), and AGGRO_M against SEE_M.
+- Sub-sessions: not started (ask the coordinator).
 
 ## First work
 

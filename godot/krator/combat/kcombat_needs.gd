@@ -17,38 +17,49 @@ extends RefCounted
 ##   KCombatNeeds.fill(stats, "eat", 40.0)                                                           a meal, a drink
 ##   KCombatNeeds.happiness(stats), band(h), need_k(stats), morale_shift(stats), sync(stats)
 
-const LIST: Array[String] = ["eat", "drink", "sleep", "warmth"]
+## Every number below is the Sim master's parameter table (core/simulation/params/params.json, synced beside
+## godot/krator/sim/kparams.gd): the same ids and field names SIM.needs reads; the shapes this file has always used are
+## built from them here, so nothing else changes. To tune a need, change the table, not this file.
+const KParams := preload("res://krator/sim/kparams.gd")
+
+static var LIST: Array[String] = Array(KParams.value("needs.list"), TYPE_STRING, &"", null)
 const LABEL := {"eat": "Hunger", "drink": "Thirst", "sleep": "Weariness", "warmth": "Cold"}
 ## a world hour's rise (Voth's eat, drink, sleep; Blakhed's warmth at the rim's cold: see warmth_rate)
-const RATE := {"eat": 4.0, "drink": 5.0, "sleep": 4.2, "warmth": 3.4}
+static var RATE: Dictionary = KParams.value("needs.rate")
 ## heavy labour's extra an hour (Voth's work: thirst, some hunger; Blakhed's weariness): times the labour 0..1
-const WORK := {"eat": 1.5, "drink": 4.0, "sleep": 0.7, "warmth": 0.0}
+static var WORK: Dictionary = KParams.value("needs.work")
 ## what an activity takes off a meter an hour (Voth's SLEEP and REST; Blakhed's fire, WARM)
-const FILL := {
-	"SLEEP": {"sleep": 14.0, "eat": 2.0, "drink": 3.0},
-	"REST": {"sleep": 6.0, "drink": 0.0},
-	"ROAD": {},
-	"IDLE": {},
-}
-const FIRE := 65.0                 # a fire's warmth an hour (Blakhed's WARM)
-const WEIGHT := {"eat": 1.5, "drink": 1.5, "sleep": 1.3, "warmth": 1.35}
-const VITAL := {"eat": 60.0, "drink": 60.0, "warmth": 72.0}   # the isle demo's eat and drink; Blakhed's warmth
-const PAIN := 1.5
-const BANDS := [[70.0, "content"], [50.0, "uneasy"], [30.0, "unhappy"], [0.0, "restless"]]
-## the sim's traits that touch these (Voth's): a need weighed more or less
-const TRAITS := {"glutton": {"eat": 1.33}, "ascetic": {"eat": 0.67}, "restless": {"sleep": 0.8}, "steady": {"sleep": 1.1}}
-const INIT := {"eat": 25.0, "drink": 25.0, "sleep": 10.0, "warmth": 0.0}
-const COMFORT_C := 16.0            # warmer than this the cold meter falls (WARM_BACK an hour); colder it rises
-const WARM_BACK := 20.0
-## the status at each line, worst last
-const LINES := {
-	"eat": [["hungry", 60.0], ["starving", 90.0]],
-	"drink": [["thirsty", 60.0], ["parched", 90.0]],
-	"sleep": [["weary", 60.0], ["exhausted", 90.0]],
-	"warmth": [["cold", 60.0], ["hypothermic", 90.0]],
-}
-## the body's price an hour at a full meter: [limbs, hp an hour, type]
-const HARM := {"eat": [["stomach", "chest"], 1.5, "starve"], "drink": [["chest", "head"], 4.0, "thirst"], "warmth": [["left_arm", "right_arm", "left_leg", "right_leg"], 3.0, "cold"]}
+static var FILL: Dictionary = KParams.value("needs.fill")
+static var FIRE: float = KParams.value("needs.warmth.fire")          # a fire's warmth an hour (Blakhed's WARM)
+static var WEIGHT: Dictionary = KParams.value("needs.weight")
+static var VITAL: Dictionary = KParams.value("needs.vital")          # the isle demo's eat and drink; Blakhed's warmth
+static var PAIN: float = KParams.value("needs.pain")
+## [min, label] from the table's SIM.needs bands [{label, min, eff}]
+static var BANDS: Array = (KParams.value("needs.bands") as Array).map(func(b: Dictionary) -> Array: return [float(b["min"]), String(b["label"])])
+## the sim's traits that touch these: a need weighed more or less
+static var TRAITS: Dictionary = KParams.value("needs.traits")
+static var INIT: Dictionary = KParams.value("needs.init")
+static var COMFORT_C: float = KParams.value("needs.warmth.comfort_c")   # warmer than this the cold meter falls (WARM_BACK an hour); colder it rises
+static var WARM_BACK: float = KParams.value("needs.warmth.back")
+## the status at each line, worst last: {need: [[label, at], ...]} from the table's [{label, at}]
+static var LINES: Dictionary = _lines(KParams.value("needs.lines"))
+## the body's price an hour at a full meter: [limbs, hp an hour, type] from the table's harm.want {limbs, hp_per_h, type}
+static var HARM: Dictionary = _harm(KParams.value("harm.want"))
+
+
+static func _lines(d: Dictionary) -> Dictionary:
+	var out := {}
+	for n: String in d:
+		out[n] = (d[n] as Array).map(func(e: Dictionary) -> Array: return [String(e["label"]), float(e["at"])])
+	return out
+
+
+static func _harm(d: Dictionary) -> Dictionary:
+	var out := {}
+	for n: String in d:
+		var e: Dictionary = d[n]
+		out[n] = [e["limbs"], float(e["hp_per_h"]), String(e["type"])]
+	return out
 
 
 static func ensure(st: KCombatStats) -> Dictionary:
