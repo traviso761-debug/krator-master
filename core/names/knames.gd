@@ -100,6 +100,12 @@ func _op(op: String, w: String, rec: Dictionary) -> String:
 		"elide":
 			var re := RegEx.create_from_string("(?i)[aeiouy]$")
 			return re.sub(w, "")
+		"def":
+			if w == "" or "aeiouyëAEIOUYË".contains(w.substr(w.length() - 1)):
+				return w
+			if w.ends_with("ër"):
+				return w.substr(0, w.length() - 2) + "ri"
+			return w + ("u" if "kgh".contains(w.substr(w.length() - 1)) else "i")
 	return w
 
 

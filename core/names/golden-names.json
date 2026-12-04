@@ -2,6 +2,170 @@
  "about": "KNAMES.person vectors (core/names/export.js; knames_test.gd checks them)",
  "cases": [
   {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Netan Jesi of the Pel-lain",
+    "typed": "Netan Jesi of the Pel-lain",
+    "key": "netan jesi of the pellain",
+    "gloss": "Nathan + father: Jesse + pearl",
+    "sex": "m",
+    "given": "Netan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:1",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Galandis Sitorong-pela of the Kele-lain",
+    "typed": "Galandis Sitorong-pela of the Kele-lain",
+    "key": "galandis sitorongpela of the kelelain",
+    "gloss": "Gladys + strong + clay",
+    "sex": "f",
+    "given": "Galandis"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dona Jasitin of the Sipainda-lain",
+    "typed": "Dona Jasitin of the Sipainda-lain",
+    "key": "dona jasitin of the sipaindalain",
+    "gloss": "Donna + father: Justin + spider",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:3",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Dona Gerenggari of the Sita-lain",
+    "typed": "Dona Gerenggari of the Sita-lain",
+    "key": "dona gerenggari of the sitalain",
+    "gloss": "Donna + father: Gregory + star",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Alisan Kalbin of the Aul-lain",
+    "typed": "Alisan Kalbin of the Aul-lain",
+    "key": "alisan kalbin of the aullain",
+    "gloss": "Alison + father: Calvin + owl",
+    "sex": "f",
+    "given": "Alisan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:5",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Olip Benat of the Ton-lain",
+    "typed": "Olip Benat of the Ton-lain",
+    "key": "olip benat of the tonlain",
+    "gloss": "Olive + father: Bernard + thorn",
+    "sex": "f",
+    "given": "Olip"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Alisan Son of the Hok-lain",
+    "typed": "Alisan Son of the Hok-lain",
+    "key": "alisan son of the hoklain",
+    "gloss": "Alison + father: Sean + hawk",
+    "sex": "f",
+    "given": "Alisan"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 2,
+   "id": "archtribes:7",
+   "opt": {
+    "rank": "bigman",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Jun Garat of the Koral-lain",
+    "typed": "Jun Garat of the Koral-lain",
+    "key": "jun garat of the korallain",
+    "gloss": "June + father: Gareth + coral",
+    "sex": "f",
+    "given": "Jun"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 3,
+   "id": "archtribes:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Josua Peter of the Sando-lain",
+    "typed": "Josua Peter of the Sando-lain",
+    "key": "josua peter of the sandolain",
+    "gloss": "Joshua + father's name + shadow",
+    "sex": "m",
+    "given": "Josua"
+   }
+  },
+  {
+   "culture": "archtribes",
+   "world": 1,
+   "id": "archtribes:9",
+   "opt": {
+    "rank": "bigman"
+   },
+   "expect": {
+    "name": "Bikman Jasapa Pita of the Kele-lain",
+    "typed": "Bikman Jasapa Pita of the Kele-lain",
+    "key": "bikman jasapa pita of the kelelain",
+    "gloss": "Jasper + father: Peter + clay",
+    "sex": "m",
+    "given": "Jasapa"
+   }
+  },
+  {
    "culture": "ashnomads",
    "world": 1,
    "id": "ashnomads:0",
@@ -2787,6 +2951,170 @@
     "gloss": "high-king (Low Mīko, m > w) + Francis + the Deer people (Low Dīra)",
     "sex": "m",
     "given": "Hwalānsisa"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ljenërd Frangku Olivraj, of the Grasi banner",
+    "typed": "Ljenërd Frangku Olivraj, of the Grasi banner",
+    "key": "ljenerd frangku olivraj of the grasi banner",
+    "gloss": "Leonard + father: Frank + Oliver + grass",
+    "sex": "m",
+    "given": "Ljenërd"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:1",
+   "opt": {
+    "rank": "sworn"
+   },
+   "expect": {
+    "name": "Shvorna Holija Allfrëdi Rrajënaj",
+    "typed": "Shvorna Holija Allfrëdi Rrajënaj",
+    "key": "shvorna holija allfredi rrajenaj",
+    "gloss": "Holly + father: Alfred + Ryan",
+    "sex": "f",
+    "given": "Holija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:2",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Mjegëna Vjezli Martinaj, of the Ashu banner",
+    "typed": "Mjegëna Vjezli Martinaj, of the Ashu banner",
+    "key": "mjegena vjezli martinaj of the ashu banner",
+    "gloss": "Megan + father: Wesley + Martin + ash",
+    "sex": "f",
+    "given": "Mjegëna"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:3",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Neomija Trevri Lykaj",
+    "typed": "Neomija Trevri Lykaj",
+    "key": "neomija trevri lykaj",
+    "gloss": "Naomi + father: Trevor + Luke",
+    "sex": "f",
+    "given": "Neomija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:4",
+   "opt": {
+    "rank": "sworn"
+   },
+   "expect": {
+    "name": "Nethën Thiëdri Xherëldaj",
+    "typed": "Nethën Thiëdri Xherëldaj",
+    "key": "nethen thiedri xhereldaj",
+    "gloss": "Nathan + father: Theodore + Gerald",
+    "sex": "m",
+    "given": "Nethën"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:5",
+   "opt": {
+    "rank": "chief"
+   },
+   "expect": {
+    "name": "Polija Edriëni Përsaj",
+    "typed": "Polija Edriëni Përsaj",
+    "key": "polija edrieni persaj",
+    "gloss": "Polly + father: Adrian + Percy",
+    "sex": "f",
+    "given": "Polija"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Filip Edriëni Xhonëthënaj",
+    "typed": "Filip Edriëni Xhonëthënaj",
+    "key": "filip edrieni xhonethenaj",
+    "gloss": "Philip + father: Adrian + Jonathan",
+    "sex": "m",
+    "given": "Filip"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 2,
+   "id": "hillmen:7",
+   "opt": {
+    "rank": "sworn",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Shvorna Dona Kolini Rrajënaj",
+    "typed": "Shvorna Dona Kolini Rrajënaj",
+    "key": "shvorna dona kolini rrajenaj",
+    "gloss": "Donna + father: Colin + Ryan",
+    "sex": "f",
+    "given": "Dona"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 3,
+   "id": "hillmen:8",
+   "opt": {
+    "rank": "chief",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Vira Peteri Volltraj",
+    "typed": "Vira Peteri Volltraj",
+    "key": "vira peteri volltraj",
+    "gloss": "Vera + father's name + Walter",
+    "sex": "f",
+    "given": "Vira"
+   }
+  },
+  {
+   "culture": "hillmen",
+   "world": 1,
+   "id": "hillmen:9",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kolin Garëthu Rrallfaj",
+    "typed": "Kolin Garëthu Rrallfaj",
+    "key": "kolin garethu rrallfaj",
+    "gloss": "Colin + father: Gareth + Ralph",
+    "sex": "m",
+    "given": "Kolin"
    }
   },
   {
@@ -9360,6 +9688,22 @@
    "monsters"
   ],
   [
+   "arch",
+   "archtribes"
+  ],
+  [
+   "arch-tribes",
+   "archtribes"
+  ],
+  [
+   "arch_tribes",
+   "archtribes"
+  ],
+  [
+   "archtribes",
+   "archtribes"
+  ],
+  [
    "ash-nomads",
    "ashnomads"
   ],
@@ -9568,16 +9912,40 @@
    "highria"
   ],
   [
+   "hill-people",
+   "hillmen"
+  ],
+  [
    "hill-talei",
    "hilltalei"
+  ],
+  [
+   "hill_people",
+   "hillmen"
   ],
   [
    "hill_talei",
    "hilltalei"
   ],
   [
+   "hillmen",
+   "hillmen"
+  ],
+  [
    "hilltalei",
    "hilltalei"
+  ],
+  [
+   "hilmane",
+   "hillmen"
+  ],
+  [
+   "hilmanisht",
+   "hillmen"
+  ],
+  [
+   "hilmanë",
+   "hillmen"
   ],
   [
    "historians",
@@ -9772,6 +10140,14 @@
    "dasri"
   ],
   [
+   "ol-asi",
+   "archtribes"
+  ],
+  [
+   "olasi",
+   "archtribes"
+  ],
+  [
    "order",
    "orders"
   ],
@@ -9942,6 +10318,10 @@
   [
    "toadmen",
    "hum_toad"
+  ],
+  [
+   "tokasi",
+   "archtribes"
   ],
   [
    "tungang",

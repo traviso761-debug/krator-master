@@ -114,6 +114,38 @@ KNAMES.def({ id: 'hilltalei', tongue: 'Hill Talei', peoples: ['hill_talei'], giv
     house: KNAMES.gen('hilltalei', 'house', [])
   },
   patterns: [{ w: 1, p: 'given house', note: 'a worn Ancient name and the stone house' }] });
+/* ---------- The Arch Tribes and the Hill People (the owner approved, 2026-12-04: core/names/PROPOSAL-HILL-ARCH.md) ---------- */
+/* The Arch Tribes (Ol Asi): Tok Asi (tools/names/tongues/tokasi.py): English worn as Tok Pisin wore it, with a Highland mouth (Enga, Huli):
+   f > p, v > b, sh ch z > s, an r before a consonant lost, final stops unvoiced, mb nd ngg between vowels, clusters broken by an echo vowel.
+   A person is a given name, the father's (as Huli names), and the clan in -lain; a big-man adds Bikman, earned at the exchange festival;
+   others give an epithet in -pela. The river clans (Ol Rimba) and the crest clans (Ol Ontop) speak it alike. */
+KNAMES.def({ id: 'archtribes', tongue: 'Tok Asi', peoples: ['arch_tribes'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('archtribes', 'given', []),
+    clan: KNAMES.gen('archtribes', 'clan', [['Rimba-lain', 'river (the river clans, Ol Rimba)'], ['Siton-lain', 'stone'], ['Inggal-lain', 'eagle']]),
+    epithet: KNAMES.gen('archtribes', 'epithet', [])
+  },
+  patterns: [
+    { w: 4, p: "given =father 'of the' clan", note: "a worn Ancient name, the father's, and the clan" },
+    { w: 1, p: "given epithet 'of the' clan", note: 'a given name, the epithet others gave, and the clan' },
+    { w: 1, rank: 'bigman', sex: 'm', p: "'Bikman' given =father 'of the' clan", note: 'a big-man, made at the exchange festival' }
+  ] });
+/* The Hill People (the Hilmanë): Hilmanisht (tools/names/tongues/hilmanisht.py): English worn as Albanian wore Latin, Gheg: k g > q gj
+   before i e, s > sh before a consonant, unstressed vowels ë, stressed e > je, rr and ll, a woman's -a. A person is a given name, the
+   father's in the definite (=father:def, as Marku, Pitri), and the house in -aj from its founder; the banner a word in the definite.
+   The sworn maidens (Shvorna) take a man's place; the Banër-qipër keeps the banner (the Albanian bajraktar). */
+KNAMES.def({ id: 'hillmen', typed: { 'ç': 'ch' }, tongue: 'Hilmanisht', peoples: ['hill_people'], givenSlot: 'given',
+  lists: {
+    given: KNAMES.gen('hillmen', 'given', []),
+    house: KNAMES.gen('hillmen', 'house', []),
+    banner: KNAMES.gen('hillmen', 'banner', [])
+  },
+  patterns: [
+    { w: 3, p: 'given =father:def house', note: "a worn Ancient name, the father's in the definite, and the house" },
+    { w: 1, p: "given =father:def house +', of the' banner 'banner'", note: 'the name and the banner the house turns out under' },
+    { w: 1, rank: 'sworn', sex: 'f', p: "'Shvorna' given =father:def house", note: "a sworn maiden, in a man's place at the head of the house" },
+    { w: 1, rank: 'chief', sex: 'm', p: "given =father:def house +', Banër-qipër of the' banner", note: 'the banner-keeper' }
+  ] });
 /* The Timpar-Kuran (the Veiled Mountains): Hayrant's chain with the mountain ejective k', and the crest titles their houses feud over */
 KNAMES.def({ id: 'timpar', tongue: 'Timpar-Kuran', peoples: ['timpar_kuran'], gendered: false,
   lists: {

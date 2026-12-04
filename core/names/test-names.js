@@ -20,7 +20,7 @@ const SHOW = {
   eternian: [['heir', 1]], shumari: [['sword', 2], ['cadet', 2], ['outsider', 1]], kimr: [['king', 1], ['hero', 1]],
   fellgang: [['traveller', 1], ['raider', 3], ['hero', 1]], jimjam: [['noble', 2], ['daykeeper', 1]],
   lowria: [['noble', 1]], highria: [['noble', 1]], kulaneva: [['merchant', 2], ['zealot', 2]], sumitoka: [['skeleton', 3], ['noble', 1]], moluche: [['keeper', 2], ['chief', 1]],
-  yonni: [['rian', 1, 'f'], ['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], monsters: [['revenant', 3]]
+  yonni: [['rian', 1, 'f'], ['queen', 1, 'f'], ['seer', 1, 'f']], timpar: [['noble', 2]], archtribes: [['bigman', 2, 'm']], hillmen: [['sworn', 1, 'f'], ['chief', 1, 'm']], monsters: [['revenant', 3]]
 };
 const N = 8, WORLD = 1;
 
@@ -83,7 +83,7 @@ const LABEL = {
   hayrant: 'The Hayrant', matok: 'The northern traders (Matok)', shumari: 'The Shumari', paintedmen: 'The Painted Men', kimr: 'The Kimr',
   lowria: 'Low-Ria (the Western Dynasty)', highria: 'High-Ria (the Eastern Dynasty)', kulaneva: 'Külaneva (Arc Head and the zealous Ikki)', moluche: 'The Mōlü-che',
   dilihan: 'Dilihan (Izani and the Count)', orders: "Xanadu's colour Orders", lizardmen: 'The Lizardmen', screamers: 'The Screamers', hushkin: 'The Hush-Kin', sasquatch: 'The Sasquatch',
-  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin, the Guari (Qori)', hilltalei: 'The Hill Talei (Hill Talei)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
+  drumtorus: 'Drum and Torus (thin)', tiguantin: 'Tiguantin, the Guari (Qori)', hilltalei: 'The Hill Talei (Hill Talei)', archtribes: 'The Arch Tribes (Ol Asi)', hillmen: 'The Hill People (the Hilmanë)', timpar: 'The Timpar-Kuran (thin)', nazari: 'The Nazari (thin)', monsters: 'Monsters and revenants', yonni: 'The Yonni spear-queens', sumitoka: 'Mo-Veche and the Skeleton Ikki (Sumi-Tōka)', dzagh: 'Dzagh-Vardzi (thin rules)', frogmen: 'The Frogmen (thin rules)', coyote: 'The Coyote Men'
 };
 const lines = [];
 Object.keys(all).forEach(c => {

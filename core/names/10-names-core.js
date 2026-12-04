@@ -55,7 +55,13 @@ KNAMES.ops = {
     return w;
   },
   /* the Legion cant (Hajlandsk): the first word's final vowel drops at the join */
-  elide: function (w) { return w.replace(/[aeiouy]$/i, ''); }
+  elide: function (w) { return w.replace(/[aeiouy]$/i, ''); },
+  /* the Hill People's definite (Hilmanisht): a father's name as Marku, Pitri: -ër > -ri, -u after k g h, -i after another consonant */
+  def: function (w) {
+    if (!w || /[aeiouyë]$/i.test(w)) return w;
+    if (/ër$/.test(w)) return w.slice(0, -2) + 'ri';
+    return w + (/[kgh]$/.test(w) ? 'u' : 'i');
+  }
 };
 
 KNAMES.vclass = function (w, rec) {   /* 'b' or 'f': the last harmony vowel of w, by the culture's harmony sets; neutral vowels
