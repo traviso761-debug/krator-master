@@ -70,3 +70,48 @@ spoke, The broken crown.
 - Seen from below, the soffit's diamond lattice and dot lamps read as a
   ceiling grid rather than as the underside of a landscape.
 - The fallen sector's pieces are tidy rectangular slabs.
+
+## As a settlement (design brief, owner 2026-10-27)
+For when the Wheel becomes a settlement. Not built yet; the kit's two decays
+stay as they are until then.
+
+### Population, intact
+Measured from this fragment's dimensions (storeys of 4.2 m, 70% of gross usable,
+40-80 m2 a person): **about 0.8 million** (0.5-1.2 M).
+| | gross floor area |
+|---|---|
+| eight rim towers | 28.9 km2 (3.6 each) |
+| central tower | 14.6 km2 (foot 230 000 m2) |
+| the plate (band, spokes, hub; 3.3 km2) | **service and infrastructure** (owner): cisterns, plant, transit, structure. Lived in only in a rim round each light well, ~3 km2 |
+| lower city | ~9-11 km2 (~5 500 blocks, 4-7 storeys) |
+| deck pavilions and hill terraces | ~1 km2 |
+The towers hold about 60% of it; they are the only lever on the number that
+would change the silhouette.
+
+### Playable, ruined
+The footprint (3.7 km across, an 8 km loop on the band) is a region, not a
+level. Play in the ruin; a few thousand to ~20 000 living there.
+- **The wells are the settlement.** Light, rain and gardens gather at the 87
+  wells, so the people do: shacks and terraces on the well rims, rope and
+  ladder runs down the shafts, gardens on the well floors below. The deck ties
+  them together.
+- **The plate between wells is the underworld:** dark service decks, cisterns
+  flooded or foul, nests. Enterable in a few places only.
+- **Towers are kept and closed.** Gut most of them (floors pancaked into the
+  core, windows showing sky or rubble a few metres in); open one or two as real
+  places (a lobby, the sky ring).
+- **Ruin it further** than decay 1: more fracture sections on the plate, the
+  towers' dark cores showing, dressing for the well-rim settlement.
+
+### Why so much is closed: a visible reason at every threshold
+Never a door that looks openable and is not. Mix the reasons:
+1. collapsed: floors pancaked, the shell hollow;
+2. still sealed: the Ancients' bulkheads closed at the Cataclysm. The one that is
+   gameplay (power, a key, a faction's leave); a few doors at most;
+3. flooded or poisoned: the plate's cisterns and sumps;
+4. stripped: scavenged centuries ago, empty concrete you can see into (most of
+   the space);
+5. held: a squatter clan, a fauna nest, a defence still running (local stories,
+   a handful of enterable places);
+6. out of reach: stairs and lifts gone above some height; climbers and flyers
+   only (the Beast Riders' rookeries), so height is progression.

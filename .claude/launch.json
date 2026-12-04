@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "sound-board",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8797",
+        "--directory",
+        "../krator-audio/lab"
+      ],
+      "port": 8797
+    },
+    {
       "name": "edit-queue",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -88,6 +100,325 @@
         "biomes/korona/dist"
       ],
       "port": 8813
+    },
+    {
+      "name": "throne-flora",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8843",
+        "--directory",
+        "../krator-islander-mat"
+      ],
+      "port": 8843
+    },
+    {
+      "name": "nhl-flora",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8844",
+        "--directory",
+        "../krator-nhl-flora/biomes/nhighlands/dist"
+      ],
+      "port": 8844
+    },
+    {
+      "name": "pylon-kit",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8797",
+        "--directory",
+        "C:/Users/travi/Documents/krator-vassals/kits/pylon"
+      ],
+      "port": 8797
+    },
+    {
+      "name": "talia-kit",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8798",
+        "--directory",
+        "C:/Users/travi/Documents/krator-vassals/kits/talia"
+      ],
+      "port": 8798
+    },
+    {
+      "name": "crops",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8838",
+        "--directory",
+        "kits/crops/dist"
+      ],
+      "port": 8838
+    },
+    {
+      "name": "isle-site-planner",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "settlements/isle-demo/serve.py",
+        "8817"
+      ],
+      "port": 8817
+    },
+    {
+      "name": "isle-world",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8819",
+        "--directory",
+        "openworld/isle-demo/dist"
+      ],
+      "port": 8819
+    },
+    {
+      "name": "pinnacle-p2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8851",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-pinnacle/settlements/pinnacle-rock/dist"
+      ],
+      "port": 8851
+    },
+    {
+      "name": "hook-p2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8812",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-hook/settlements/hook/dist"
+      ],
+      "port": 8812,
+      "autoPort": false
+    },
+    {
+      "name": "iziz-ix",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8861",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-iziz-ix/settlements/iziz/dist"
+      ],
+      "port": 8861,
+      "autoPort": false
+    },
+    {
+      "name": "eternian",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8872",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-eternian/kits/eternian/dist"
+      ],
+      "port": 8872,
+      "autoPort": false
+    },
+    {
+      "name": "coil",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8871",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-eternian/kits/ancients/dist"
+      ],
+      "port": 8871,
+      "autoPort": false
+    },
+    {
+      "name": "iziz-ix-anc",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8853",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-iziz-ix/settlements/iziz/dist"
+      ],
+      "port": 8853,
+      "autoPort": false
+    },
+    {
+      "name": "girder",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8830",
+        "--directory",
+        "settlements/girder"
+      ],
+      "port": 8830
+    },
+    {
+      "name": "biome-plans-lore",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8881",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-biome-plans/lore"
+      ],
+      "port": 8881,
+      "autoPort": false
+    },
+    {
+      "name": "biome-plans-mechs",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8882",
+        "--directory",
+        "../krator-biome-plans/kits/mechs"
+      ],
+      "port": 8882
+    },
+    {
+      "name": "biome-rebuild",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8799",
+        "--directory",
+        "C:/Users/travi/Documents/krator-biome-rebuild"
+      ],
+      "port": 8799
+    },
+    {
+      "name": "pair4-lowlands",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8895",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-master/.claude/worktrees/quizzical-kapitsa-45d16c/biomes"
+      ],
+      "port": 8895,
+      "autoPort": false
+    },
+    {
+      "name": "pair5-ebadlands",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8896",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-master/.claude/worktrees/rebuild-ebadlands-959fe6/biomes"
+      ],
+      "port": 8896,
+      "autoPort": false
+    },
+    {
+      "name": "pair5-throne",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8897",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-master/.claude/worktrees/rebuild-throne-84f84f/biomes"
+      ],
+      "port": 8897,
+      "autoPort": false
+    },
+    {
+      "name": "scale-model-split",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8898",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-biome-rebuild/tools/scale-model/model/dist/split"
+      ],
+      "port": 8898,
+      "autoPort": false
+    },
+    {
+      "name": "yeti-kit",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8891",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/travi/Documents/krator-yeti/kits/yeti/dist"
+      ],
+      "port": 8891
+    },
+    {
+      "name": "camp-isle",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8893",
+        "--directory",
+        "C:/Users/travi/Documents/krator-camp/openworld/isle-demo/dist"
+      ],
+      "port": 8893
+    },
+    {
+      "name": "cosmetic-lab",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8799",
+        "--directory",
+        "../krator-garments/core/charactermodels/dist"
+      ],
+      "port": 8799
     }
   ]
 }
