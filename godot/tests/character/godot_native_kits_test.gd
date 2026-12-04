@@ -34,7 +34,7 @@ func _init() -> void:
 		root.add_child(f)
 		figs[b_id] = f
 
-	var expected_tiers := {"scyvoi": 12, "zeijani": 15, "shumari": 22}
+	var expected_tiers := {"scyvoi": 12, "zeijani": 17, "shumari": 22}    # zeijani +2 zero-iron hero/PC tiers (385681d6a)
 	var total_dressed := 0
 	var pbr_push_surfaces := 0
 	var pbr_rigid_surfaces := 0
@@ -124,7 +124,7 @@ func _init() -> void:
 				if not String(ck).ends_with("/base.glb") and not String(ck).contains("/mod_"):
 					KCharFigure._cache.erase(ck)
 
-	check(total_dressed == 98, "Dressed, armed & walk-stepped all %d/98 M/F outfits across Scyvoi, Zeijani & Shumari" % total_dressed)
+	check(total_dressed == 102, "Dressed, armed & walk-stepped all %d/102 M/F outfits across Scyvoi, Zeijani & Shumari" % total_dressed)
 	check(pbr_push_surfaces + pbr_rigid_surfaces >= 500 and pbr_push_surfaces >= 500,
 		"Verified 1K Normal + Per-Pixel ORM active on %d ShaderMaterial garment/armor surfaces (+ %d BaseMaterial3D)" % [
 			pbr_push_surfaces, pbr_rigid_surfaces,

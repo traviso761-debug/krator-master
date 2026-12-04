@@ -429,6 +429,12 @@ These came from what went wrong while coordinating Stage 8. They apply to every 
    session that makes such output names where it is in its hand-off, and the coordinator checks for outputs held in
    only one worktree before any cleanup. (2026-12-03's cleanup deleted 1.9 GB of pieces held only in
    `zealous-wiles`.)
+   A reader of git-ignored output falls back to tracked data when it is missing, never to nothing; a test that needs
+   the output says so in its first failure. Example: Esper's furniture subset `godot/data/esper/props/` (rebuild with
+   `python tools/vehicles_pack.py --export-glb catalog-props --only <keys> --out godot/data/esper/props`, keys in
+   settlements/esper/PLAN.md) is optional; `es_interiors.gd` and `party_yard.gd` read the tracked
+   `godot/data/vehicles/catalog-props.glb` without it. (Before 2026-12-04 `party_yard.gd` had no fallback: a fresh
+   checkout's eating corner was empty, and seats_test and captives_test failed and hung.)
 2. **Integrate in small, frequent waves on one trunk.** `main` is the only trunk. Side lines (`godot-unity`, a
    stage branch) merge into it at the next wave and don't live on for weeks; Stage 8 ended 1,500 commits ahead,
    which made its merge a project of its own. Waves run every week or two. An all-builds rebuild is kept for changes

@@ -6,6 +6,7 @@ extends SceneTree
 ## Kira got up by an order to walk (the seat given back). Headless:
 ##   <godot> --headless --path godot --script res://tests/seats_test.gd
 const KSeats := preload("res://krator/kseats.gd")
+const KPartySeats := preload("res://krator/party/kparty_seats.gd")
 
 var yard: Node3D = null
 var party: Node3D = null
@@ -128,6 +129,16 @@ func _process(_dt: float) -> bool:
 		"bench %.2f, diwan %.2f" % [bench_h, diwan_h])
 	# Kira, two loaves in her pack, to the table
 	var inv: RefCounted = kira.get("inv")
+	# (the yard's packs carry trail rations since the needs, a77ffdca2: both emptied of food, so the bread is Kira's meal
+	# and Kiri, with nothing to eat, talks)
+	for who_v: Variant in [kira, kiri]:
+		var who := who_v as Node3D
+		var fiv: RefCounted = who.get("inv")
+		for _i in 20:
+			var f := KPartySeats.food_of(who)
+			if f == "":
+				break
+			fiv.call("remove", f, int(fiv.call("count", f)))
 	inv.call("add", "bread", 2)
 	var bread0: int = inv.call("count", "bread")
 	kira.call("place", Vector3(12.0, 0.0, -8.0), PI)

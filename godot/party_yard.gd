@@ -366,10 +366,13 @@ const CORNER := [["yuni_common_tavern_table", Vector3(15.0, 0.0, -12.0), 0.0], [
 func _furnish() -> void:
 	seats = KSeats.new()
 	var col := "catalog-props"
-	var loader := KratorVehiclesLoader.new("res://data/esper/props")
+	# Esper's subset pack (git-ignored, settlements/esper/PLAN.md) when it is there, else the full tracked pack, as
+	# es_interiors.gd does: a fresh checkout has no esper/props, and the corner came up empty (seats_test failed and hung)
+	var dir := "res://data/esper/props" if FileAccess.file_exists("res://data/esper/props/catalog-props.glb") else "res://data/vehicles"
+	var loader := KratorVehiclesLoader.new(dir)
 	for p: Array in CORNER:
 		loader.only_protos["%s:%s#0" % [col, str(p[0])]] = true
-	var have := FileAccess.file_exists("res://data/esper/props/catalog-props.glb") and loader.ensure_collection(col)
+	var have := FileAccess.file_exists(dir + "/catalog-props.glb") and loader.ensure_collection(col)
 	var body := StaticBody3D.new()
 	body.name = "Corner"
 	add_child(body)
