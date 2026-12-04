@@ -35,6 +35,11 @@ its section 11 is the state of the project. This note is the state of the sessio
   (`MASTER-SCOPE-INDEX.md`).
 - **Animation posture adjustments** (`local_282077e5`): pinned; the owner unpins it to archive it.
 
+## Knowledge sweep
+
+`SWEEP-2026-12-03.md` holds the tips, bugs and pitfalls of the seven sessions closed at this wrap-up, with the short
+list of open bugs at its top. Folding them into the skills and docs (its table says where) is owed.
+
 ## Not yet decided by the owner
 
 - No Sim master or audio design session exists yet (architecture doc 2c, 2e). Their first handouts:
