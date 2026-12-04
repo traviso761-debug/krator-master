@@ -62,6 +62,31 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 - A ground or pin change the scale model needs is sent to the map-edit session as a proposal (coordinates, reason),
   never edited here (rasters don't merge).
 
+## Settled
+
+- **The compressed ground and Abora's lens** (the owner, 2026-12-04, relayed by the coordinator: "Abora looks good, we
+  can proceed to next step of terrain build", judged on `far-abora-k30L95k4-eye-nozigzag.png`, commit 789996fba).
+  - The overland ground is drawn at 1:30 under height version c. Each town's footprint stays 1:1 and rides with its seat
+    (`hscale.py`).
+  - Mount Abora is drawn through the lens set `k30L95k4`: a 9.5 km lens at 1:4 under version d, with a 1.6 km
+    hand-over (`bake_strip.py` `ADOPTED_LENS`).
+  - The far land round the patch is cast from the scale model's real heights through the same drawn-to-real map, at
+    250 m (`bake_strip.py` `far_land`; check 7 and its negative). It is real terrain, not a painted backdrop.
+  - The far skirt draws with `slope_soft` 6.
+- **Next step: the compressed world in the open world (X1-C).** The bake, the town table, the rings, the trails, the
+  floating origin and the far land all move to drawn metres:
+  1. **The map.** A 2D drawn-to-real map for every place in the town table: each footprint 1:1, the gaps at 1:30, and
+     Abora's lens. Checks, each with a negative: footprints exact, no fold or overlap, smooth seams.
+  2. **The town table.** Each place gets its drawn x and z; the seats are unchanged.
+  3. **The ground.** The drawn ground is baked through the map from the real bake, with water and rivers kept
+     continuous.
+  4. **The open scene.** `xanadu_open` streams the drawn ground; the floating origin and the far land are in drawn
+     metres.
+  5. **The trails.** The trails (step 4 above) are laid on the drawn ground.
+  - **Done when:** `tests/xanadu_open_test.gd` is green on the drawn world (seams, rivers, collision under every town,
+    rebase, held chunks). The Erehwon-to-Abora eye view in the open scene matches the strip's adopted shot. Shots at
+    the four perf stops pass the ≥ 50 fps gate, taken on the RTX lane and inspected.
+
 ## Open follow-ups
 
 - **The wide layer's 9,000 m cap** (coordinator, 2026-12-04; not yet done). `bake_xanadu_ground.py` clamps the X1 wide
