@@ -115,7 +115,12 @@ No combat, morale or needs number of KPartyCombat was changed.
   aboard, idle standing at 0), in game hours; none in a fight; `travel_needs` the switch. A member not yet enlisted keeps
   its meters on a stand-in (`needs_stats`), handed to its fighting stats when enlisted (begin_fight, the ability bar):
   enlisting outside a fight would hand its pace to its stance. Thirst a game hour: idle 5.0, ride 5.4, walk 6.2, run
-  7.4, trudge 9.0. Wounds, stamina and poise stay `pass_hours`' (camp). The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
+  7.4, trudge 9.0. Wounds, stamina and poise stay `pass_hours`' (camp).
+  OARSMEN (the owner: "give it some oarmen"; props-longtail 35eb82627, cherry-picked): three Xanadu scullers on the
+  sweep's `rowers` seats (`XsParty._seat_rowers`), held at the hull's row clock every frame in `_place_ship`. The party
+  stands on the mid-deck clear of them (the RTX bow shot). Its standing pose is the shared `idle` clip (a lean, a hand on
+  the hip), the same ashore; `sit_floor` aboard was tried and dropped (its hips half a metre over the deck). GAP: a
+  cleaner standing idle (the animation owner), or bench seats in the hull for a seated party (props). The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
   (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`), the interim hull. **The owner (2026-12-04): the real thing uses
   Xanadui watercraft**, never another culture's. Still wanted: a crew (figures) and the ferry's cue (engine or sweep,
   hull, the call at a quay).

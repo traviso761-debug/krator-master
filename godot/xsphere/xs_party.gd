@@ -1098,7 +1098,43 @@ func use_ride(r: XsRide) -> void:
 	ship = body
 	ship_hull = hull
 	_hull_t = -1.0
+	_seat_rowers(body, str(r.S["cars"][0].get("hull", XsRide.HULL)))
 	_place_ship()
+
+
+## the ferry's oarsmen (the owner, 2026-12-04: "give it some oarmen"; the props session 35eb82627): a Xanadu stranger
+## on each of its spec's "rowers" seats (the body's frame, the hull's), playing `row`, held at the hull's row clock
+## every frame (_place_ship: XaLongtailFerry.row_clip_time) so the hands keep to the oars; at a stop the oars rest
+const ROWER_DIR := "res://data/characters"
+const ROWER_CAST := [["mpfb_male", 31], ["mpfb_male", 44], ["mpfb_female", 52]]
+var ship_rowers: Array = []
+
+
+func _seat_rowers(body: Node3D, hull_id: String) -> void:
+	ship_rowers = []
+	var spec: Dictionary = RideCars.WATERCRAFT_SPECS.get(hull_id, {})
+	var seats: Array = spec.get("rowers", [])
+	if seats.is_empty():
+		return
+	var people: Dictionary = {}
+	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROWER_DIR + "/peoples.json"))
+	if pj is Dictionary:
+		for p_v: Variant in (pj as Dictionary).get("peoples", []):
+			if str((p_v as Dictionary).get("id", "")) == "xanadu":
+				people = p_v
+	for k in seats.size():
+		var r: Dictionary = seats[k]
+		var c: Array = ROWER_CAST[k % ROWER_CAST.size()]
+		var fig := KCharFigure.new()
+		fig.name = "Rower_%d" % k
+		fig.load_body(ROWER_DIR, str(c[0]))
+		body.add_child(fig)
+		fig.position = r["seat"]
+		fig.rotation.y = float(r["yaw"])
+		if not people.is_empty():
+			fig.apply(KChar.stranger(int(c[1]), fig.kit, people))
+		fig.play(str(r.get("clip", "row")))
+		ship_rowers.append(fig)
 
 
 ## the ride's clock: seconds of the world's time (the sim's world_s: what the ship, like the walkers, moves in)
@@ -1120,6 +1156,9 @@ func _place_ship() -> void:
 		var t := _ride_t()
 		RideCars._step_watercraft_hull(ship_hull, t, 0.0 if _hull_t < 0.0 else maxf(t - _hull_t, 0.0), ride.dwell_at(t).is_empty())
 		_hull_t = t
+		for fig_v: Variant in ship_rowers:
+			if is_instance_valid(fig_v) and (fig_v as KCharFigure).player != null:
+				(fig_v as KCharFigure).player.seek(RideCars.XaLongtailFerry.row_clip_time(ship_hull), true)
 
 
 ## the quay of the town the party is in, or {}: a stop of the ride's within its town's mount radius (or 3 km of its pier)

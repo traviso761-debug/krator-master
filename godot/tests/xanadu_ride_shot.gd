@@ -7,6 +7,7 @@ extends SceneTree
 ##   <stem>-2-aboard.png    aboard at the quay (the boarding dropped the clock back to normal)
 ##   <stem>-3-under-way.png under way on Lake Erehwon, the party on the deck
 ##   <stem>-4-wide.png      the same, wider: the ship on the lake
+##   <stem>-5-bow.png       from the bow, looking aft along the deck: the party, the oarsmen, the oars
 ## Exits 1 if the party is not aboard in 10 minutes.
 
 const XsTowns := preload("res://xsphere/xs_towns.gd")
@@ -123,6 +124,15 @@ func _process(dt: float) -> bool:
 			_ship_view(60.0, -0.30)
 			if t > 4.0:
 				_shot("4-wide")
+				phase = 7
+				t = 0.0
+		7:
+			# from the bow, looking aft along the deck: the party, the oarsmen and the oars (the coordinator's check)
+			var st: Transform3D = xp.get("_ship_t")
+			var bow := st.basis.z + st.basis.x * 0.12
+			xp.call("frame_shot", atan2(bow.x, bow.z), -0.06, 5.5)   # (low, under the canopy, from the fore deck)
+			if t > 3.0:
+				_shot("5-bow")
 				print("xanadu_ride_shot: aboard %s, bound for %s" % [str((xp.get("ride") as XsRide).S["name"]), str((xp.get("riding") as Dictionary).get("to", ""))])
 				quit(0)
 				return true

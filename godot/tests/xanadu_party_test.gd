@@ -46,6 +46,7 @@ func _run() -> void:
 	_mode()
 	_travel()
 	_needs()
+	_rowers()
 	await _encounters()
 	_hooks()
 	print("xanadu_party_test: %d passed, %d failed" % [passes, fails])
@@ -284,6 +285,25 @@ func _needs() -> void:
 	ok("negative: a fresh KCombatStats starts at the meters' INIT, not the way's", not is_equal_approx(KCombatNeeds.meter(KCombatStats.new("human", 100.0), "drink"), d_before))
 	combat.call("discharge", m0)
 	m0.set("pace", 1.0)
+
+
+## the ferry's oarsmen (the owner: "give it some oarmen"): a figure on each of the sweep's rower seats, playing row
+func _rowers() -> void:
+	var xp := _xp()
+	var ship: Node3D = xp.get("ship")
+	var rw: Array = xp.get("ship_rowers")
+	var seats: Array = (RideCars.WATERCRAFT_SPECS[XsRide.HULL] as Dictionary).get("rowers", [])
+	var on := ship != null and rw.size() == seats.size() and seats.size() == 3
+	for k in rw.size():
+		var fig := rw[k] as KCharFigure
+		on = on and fig.get_parent() == ship and (fig.position as Vector3).distance_to((seats[k] as Dictionary)["seat"]) < 0.001 and is_equal_approx(fig.rotation.y, float((seats[k] as Dictionary)["yaw"]))
+	ok("three oarsmen aboard the ferry, on the sweep's seats, facing aft (%d)" % rw.size(), on)
+	var probe := Node3D.new()
+	xp.add_child(probe)
+	xp.call("_seat_rowers", probe, "xanadu_longtail_ferry")
+	ok("negative: the engine build (no rowers in its spec) seats none", (xp.get("ship_rowers") as Array).is_empty() and probe.get_child_count() == 0)
+	probe.queue_free()
+	xp.set("ship_rowers", rw)
 
 
 func _encounters() -> void:

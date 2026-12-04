@@ -9,6 +9,7 @@
 extends SceneTree
 
 const RideCarsScript := preload("res://krator/ride_cars.gd")
+const B := preload("res://krator/xa_longtail_ferry.gd")
 const DIR := "res://data/characters"
 
 var cam: Camera3D
@@ -16,10 +17,12 @@ var ferry: AnimatableBody3D
 var hull: Node3D
 var sweep_body: AnimatableBody3D
 var water_root: Node3D
+var rowers: Array = []   # the sweep ferry's oarsmen, held at its row clock
 var out_dir := ""
 var t := 0.0
 
-## [file, camera position, look at, gangway down (at a stop), show the sweep variant instead]
+## [file, camera position, look at, gangway down (at a stop), show the sweep variant instead, the oarsmen's clip time to
+## hold for the shot (-1: wherever the stroke has run to)]
 const SHOTS := [
 	["1-side", Vector3(21.0, 2.4, -1.2), Vector3(0.0, 1.1, -1.2), false, false],
 	["2-bow-three-quarter", Vector3(9.5, 3.2, 15.5), Vector3(0.0, 1.3, 2.6), false, false],
@@ -27,7 +30,11 @@ const SHOTS := [
 	["4-bow-post", Vector3(2.9, 2.7, 11.2), Vector3(0.0, 2.55, 7.9), false, false],
 	["5-drive", Vector3(3.6, 1.9, -10.6), Vector3(0.0, 0.7, -8.4), false, false],
 	["6-at-the-quay", Vector3(10.5, 4.6, 6.5), Vector3(0.0, 0.8, -0.5), true, false],
-	["7-sweep-variant", Vector3(19.0, 3.0, -6.0), Vector3(0.0, 1.0, -2.5), false, true],
+	["7-sweep-variant", Vector3(19.0, 3.0, -6.0), Vector3(0.0, 1.0, -2.5), false, true, 0.85],
+	["8-oarsmen", Vector3(4.2, 2.7, -8.6), Vector3(0.0, 1.1, -3.6), false, true, 0.55],
+	["9-oars-at-the-finish", Vector3(7.5, 0.9, -1.2), Vector3(1.8, 0.5, -4.0), false, true, 0.95],
+	["10-oarsmen-from-the-bow", Vector3(-0.6, 2.25, 1.6), Vector3(0.0, 1.0, -4.5), false, true, 1.6],
+	["11-at-the-quay-resting", Vector3(10.5, 4.6, 6.5), Vector3(0.0, 0.8, -1.5), true, true, -1.0],
 ]
 
 
@@ -41,6 +48,7 @@ func _initialize() -> void:
 	sweep_body = _craft("xanadu_longtail_ferry_sweep", Vector3(0.0, 0.0, 0.0))
 	sweep_body.visible = false
 	_figures()
+	_oarsmen()
 	_run()
 
 
@@ -126,10 +134,50 @@ func _figures() -> void:
 		fig.play(str(c[3]))
 
 
+func _oarsmen() -> void:
+	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(DIR + "/pieces/mpfb_male")):
+		return
+	var peoples := {}
+	for p in JSON.parse_string(FileAccess.get_file_as_string(DIR + "/peoples.json"))["peoples"]:
+		peoples[p["id"]] = p
+	var spec: Dictionary = RideCarsScript.WATERCRAFT_SPECS["xanadu_longtail_ferry_sweep"]
+	var cast := [["mpfb_male", 31], ["mpfb_male", 44], ["mpfb_female", 52]]
+	var k := 0
+	for r_v: Variant in spec["rowers"]:
+		var r: Dictionary = r_v
+		var fig := KCharFigure.new()
+		fig.load_body(DIR, str(cast[k][0]))
+		sweep_body.add_child(fig)
+		fig.position = r["seat"]
+		fig.rotation.y = float(r["yaw"])
+		fig.apply(KChar.stranger(int(cast[k][1]), fig.kit, peoples["xanadu"]))
+		fig.play(str(r["clip"]))
+		rowers.append(fig)
+		k += 1
+	# the helmsman at the sweep's loom, passengers on the mid-deck
+	var pax: Array = spec["passenger_offsets"]
+	for c: Array in [[spec["helm_offset"] + Vector3(0.0, 0.0, 0.1), "mpfb_male", 61, 0.0], [pax[1], "mpfb_female", 63, PI * 0.9],
+			[pax[4], "mpfb_male", 67, 0.6], [pax[7], "mpfb_female", 71, -2.6]]:
+		var fig := KCharFigure.new()
+		fig.load_body(DIR, str(c[1]))
+		sweep_body.add_child(fig)
+		fig.position = c[0]
+		fig.rotation.y = float(c[3])
+		fig.apply(KChar.stranger(int(c[2]), fig.kit, peoples["xanadu"]))
+		fig.play("idle")
+
+
+func _hold_rowers() -> void:
+	var sh := sweep_body.get_child(0) as Node3D
+	for fig: KCharFigure in rowers:
+		fig.player.seek(B.row_clip_time(sh), true)
+
+
 func _pose(moving: bool, dt: float) -> void:
 	t += dt
 	RideCarsScript._step_watercraft_hull(hull, t, dt, moving)
 	RideCarsScript._step_watercraft_hull(sweep_body.get_child(0) as Node3D, t, dt, moving)
+	_hold_rowers()
 
 
 func _run() -> void:
@@ -141,6 +189,14 @@ func _run() -> void:
 		cam.look_at(s[2], Vector3.UP)
 		for k in 40:   # the gangway swings over the frames; the figures settle into their clip
 			_pose(not bool(s[3]), 0.1)
+			await process_frame
+		if s.size() > 5 and float(s[5]) >= 0.0:   # hold the stroke where the shot wants it
+			var sh := sweep_body.get_child(0) as Node3D
+			sh.set_meta("row_t", float(s[5]))
+			RideCarsScript._step_watercraft_hull(sh, t, 0.0, true)
+			_hold_rowers()
+			await process_frame
+			_hold_rowers()
 			await process_frame
 		var img := root.get_viewport().get_texture().get_image()
 		var path := out_dir + "/" + str(s[0]) + ".png"

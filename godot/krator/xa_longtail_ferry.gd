@@ -12,7 +12,8 @@ extends RefCounted
 ## under a gilt wale. A flat striped canopy on lacquered posts over most of the length (headroom 2.45 m over the floor),
 ## cross benches either side of an aisle, fore and aft of an open mid-deck where the party stands and fights, with a
 ## hinged gangway on the starboard (+x) side of it. At the stern the long-tail drive on its pivot: an engine-keeper's
-## salvaged engine with a long trailing shaft and a propeller, or, in the sweep variant, a long sculling sweep.
+## salvaged engine with a long trailing shaft and a propeller, or, in the sweep variant (the owner's pick, 2026-12-04), a
+## long sculling sweep with three oarsmen aft, each pulling a pair of oars from a raised thwart.
 ##
 ## THE FRAME (RideCars's watercraft frame): metres, +z the bow, +x starboard, y 0 the waterline, the keel at -DRAFT.
 ## Faces are wound clockwise seen from outside (Godot's front: cross(v1 - v0, v2 - v0) . n < 0, `inverted()` counts
@@ -25,7 +26,8 @@ extends RefCounted
 ##   B.deck_half_width(z, y)           the inner half-breadth of the hull at (z, y): what the deck colliders follow
 ## Pivots (RideCars._step_watercraft_hull drives them from set_time): Pivot_LongtailDrive (yaw: steering, or sculling for
 ## the sweep), Pivot_Propeller (spins about the shaft, engine only), Pivot_Garland_0..2 and Pivot_Ribbons (sway),
-## Pivot_Gangway (lowered at a stop, raised under way).
+## Pivot_Gangway (lowered at a stop, raised under way), and in the sweep variant Pivot_Oar_<0..2>_<P|S> (the oarsmen's oars,
+## posed from the `row` clip's palm path at the hull's row_t; SPEC_SWEEP["rowers"] seats their figures: see ROW_Z).
 
 const SHADER := preload("res://shaders/vessel_triplanar.gdshader")
 const SHADER_2S := preload("res://shaders/vessel_triplanar_2s.gdshader")
@@ -43,7 +45,7 @@ const MID_Z := 2.25          # the open mid-deck: |z| < MID_Z, no benches
 const AISLE := 0.40          # half the aisle between the bench halves
 const BENCH_Z := [-2.7, -3.5, -4.3, -5.1, 2.7, 3.5]
 const SEAT_Y := 0.44         # the bench's top over the floor
-const POSTS_Z := [-5.9, -3.95, -2.0, 2.0, 3.95]
+const POSTS_Z := [-5.9, -4.32, -2.0, 2.0, 3.95]   # the aft middle post between the second and third rowers' tholes
 const CANOPY_Z0 := -6.15
 const CANOPY_Z1 := 4.65
 const CANOPY_HALF := 1.33
@@ -56,6 +58,39 @@ const RAIL_H := 1.15         # the side colliders over the floor (the gunwale is
 const DRIVE_Z := -7.15
 const SHAFT_END := Vector3(0.0, -1.40, -4.55)   # the propeller, in the drive pivot's frame
 const SWEEP_END := Vector3(0.0, -1.45, -4.6)
+
+## THE OARSMEN (the sweep variant; the owner, 2026-12-04: "give it some oarmen"). Three scullers aft of the mid-deck, each
+## on a centreline thwart over a raised footboard, facing aft, pulling a pair of oars on thole pins in rowlock blocks on the
+## gunwale. They play the character rig's `row` clip (core/charactermodels/tools/trade_clips.py `row`: 2.2 s a stroke);
+## the oars are posed from that clip's palm path, so the hands stay on the handles when the figure's clip is held at the
+## hull's `row_t` (row_clip_time). The footboard is raised (row_up) so the clip's hands, low over the lap, sit above the
+## thole by what the oar's outboard needs to put the blade under water at the finish.
+const ROW_Z := [-2.75, -3.75, -4.75]   # the rowers' origins (their feet's floor) along the centreline; they face aft (-z)
+const ROW_CYCLE := 2.2                # the clip's stroke
+const ROW_REST_T := 1.47              # held here at a stop: the recovery, the hands low, the blades clear of the water
+const THOLE_BACK := 0.135             # the thole is this far aft of the rower's origin: the middle of the hands' travel
+const OAR_RATIO := 2.5                # outboard (thole to the blade's middle) over inboard (palm to thole)
+const BLADE_DEEP := -0.12             # the blade's middle at the finish, under the waterline (the blade 0.15 m wide)
+const SEAT_TOP := 0.47                # the thwart's top over the rower's origin (the clip's hips 0.52-0.62 over it)
+const PALM_YMAX_R := 0.746            # the right palm's highest over the origin (the tables' highest)
+const PALM_YMAX_L := 0.801            # the left palm's: the clip holds it 5 cm higher
+## the palms (between the wrist and the middle knuckle) of the `row` clip in the figure's frame (it faces +z), 24 samples
+## over the stroke, the mean of mpfb_male and mpfb_female (each within 4.4 cm of it). Re-probe if the clip is rebaked.
+const PALM_R := [Vector3(-0.206, 0.658, 0.302), Vector3(-0.206, 0.658, 0.297), Vector3(-0.208, 0.657, 0.284),
+	Vector3(-0.210, 0.658, 0.260), Vector3(-0.213, 0.665, 0.223), Vector3(-0.216, 0.673, 0.182), Vector3(-0.217, 0.688, 0.131),
+	Vector3(-0.217, 0.708, 0.077), Vector3(-0.217, 0.726, 0.031), Vector3(-0.217, 0.739, -0.004), Vector3(-0.217, 0.746, -0.025),
+	Vector3(-0.217, 0.746, -0.030), Vector3(-0.217, 0.698, -0.030), Vector3(-0.217, 0.651, -0.030), Vector3(-0.217, 0.648, -0.025),
+	Vector3(-0.217, 0.645, -0.004), Vector3(-0.217, 0.641, 0.031), Vector3(-0.217, 0.636, 0.077), Vector3(-0.216, 0.637, 0.125),
+	Vector3(-0.213, 0.640, 0.172), Vector3(-0.211, 0.643, 0.217), Vector3(-0.209, 0.647, 0.254), Vector3(-0.207, 0.653, 0.280),
+	Vector3(-0.206, 0.657, 0.296)]
+const PALM_L := [Vector3(0.205, 0.693, 0.343), Vector3(0.206, 0.693, 0.339), Vector3(0.208, 0.695, 0.324),
+	Vector3(0.209, 0.701, 0.296), Vector3(0.212, 0.709, 0.261), Vector3(0.214, 0.723, 0.215), Vector3(0.214, 0.744, 0.158),
+	Vector3(0.214, 0.763, 0.105), Vector3(0.214, 0.781, 0.058), Vector3(0.214, 0.794, 0.024), Vector3(0.214, 0.801, 0.003),
+	Vector3(0.214, 0.801, -0.002), Vector3(0.214, 0.754, -0.003), Vector3(0.214, 0.706, -0.002), Vector3(0.214, 0.703, 0.003),
+	Vector3(0.214, 0.700, 0.024), Vector3(0.214, 0.696, 0.058), Vector3(0.214, 0.691, 0.105), Vector3(0.214, 0.685, 0.158),
+	Vector3(0.213, 0.683, 0.210), Vector3(0.210, 0.686, 0.254), Vector3(0.209, 0.687, 0.293), Vector3(0.207, 0.689, 0.322),
+	Vector3(0.206, 0.692, 0.338)]
+const OAR_PIVOTS := ["Pivot_Oar_0_P", "Pivot_Oar_0_S", "Pivot_Oar_1_P", "Pivot_Oar_1_S", "Pivot_Oar_2_P", "Pivot_Oar_2_S"]
 
 const NZ := 64               # stations along the hull
 const TS := [0.0, 0.15, 0.30, 0.45, 0.62, 0.67, 0.72, 0.76, 0.80, 0.84, 0.88, 0.94, 1.0]
@@ -113,7 +148,7 @@ const SPEC_ENGINE := {
 const SPEC_SWEEP := {
 	"native": "xa_longtail_ferry", "variant": "sweep", "culture": "xanadu",
 	"factions": ["xanadu", "erewhon"],
-	"bounds_whd": [2.905, 4.801, 20.199], "draft_m": DRAFT, "deck_y": DECK_Y,
+	"bounds_whd": [7.566, 4.801, 20.199], "draft_m": DRAFT, "deck_y": DECK_Y,
 	"hull_len_m": 15.0, "beam_m": BEAM,
 	"helm_offset": Vector3(0.0, DECK_Y, -6.3),
 	"passenger_offsets": PAX,
@@ -121,7 +156,14 @@ const SPEC_SWEEP := {
 	"gangway": {"side": 1.0, "z": 0.0, "half": GANG_HALF},
 	"speed_mps": 3.0, "turn_rate_rad_s": 0.35,
 	"slots": [], "default_slots": [],
-	"pivots": ["Pivot_LongtailDrive", "Pivot_Garland_0", "Pivot_Garland_1", "Pivot_Garland_2", "Pivot_Ribbons", "Pivot_Gangway"],
+	"pivots": ["Pivot_LongtailDrive", "Pivot_Garland_0", "Pivot_Garland_1", "Pivot_Garland_2", "Pivot_Ribbons", "Pivot_Gangway",
+		"Pivot_Oar_0_P", "Pivot_Oar_0_S", "Pivot_Oar_1_P", "Pivot_Oar_1_S", "Pivot_Oar_2_P", "Pivot_Oar_2_S"],
+	## the oarsmen (seat = seat(k), checked by tests/xa_longtail_oars_test.gd): a figure stands its origin on `seat`, turned `yaw` (aft), plays `clip`, held each frame at
+	## row_clip_time(hull) (`fig.player.seek(t, true)`) so its hands stay on the oars
+	"rowers": [{"seat": Vector3(0.0, 0.4643, -2.75), "yaw": PI, "clip": "row"},
+		{"seat": Vector3(0.0, 0.5152, -3.75), "yaw": PI, "clip": "row"},
+		{"seat": Vector3(0.0, 0.5837, -4.75), "yaw": PI, "clip": "row"}],
+	"row_cycle_s": ROW_CYCLE,
 }
 
 static var _mats := {}
@@ -478,8 +520,13 @@ static func _decks(g: Dictionary) -> void:
 	_tube(g, "bronze", [Vector3(0.0, yt + 0.03, DRIVE_Z), Vector3(0.0, yt + 0.11, DRIVE_Z)], 0.07, 10, true)
 
 
-static func _benches(g: Dictionary) -> void:
-	for z: float in BENCH_Z:
+## the benches' rows: the sweep variant's oarsmen take the aft ones' place
+static func bench_rows(variant: String) -> Array:
+	return BENCH_Z.filter(func(z: float) -> bool: return z > 0.0) if variant == "sweep" else BENCH_Z
+
+
+static func _benches(g: Dictionary, variant: String) -> void:
+	for z: float in bench_rows(variant):
 		for s: float in [-1.0, 1.0]:
 			var yt := DECK_Y + SEAT_Y
 			var w := deck_half_width(z, yt) - 0.01
@@ -489,6 +536,117 @@ static func _benches(g: Dictionary) -> void:
 			# the leg board at the aisle end, and the cleat it rests on at the side
 			_box(g, "maroon", Vector3(x0 + s * 0.03, DECK_Y + (SEAT_Y - 0.05) * 0.5, z), Vector3(0.04, SEAT_Y - 0.05, 0.28))
 			_box(g, "rail", Vector3(x1 - s * 0.03, yt - 0.08, z), Vector3(0.05, 0.06, 0.34))
+
+
+# ---------------------------------------------------------------------------------------------------------- the oarsmen
+## how far rower k's footboard is raised over the floor: the palms' highest (their mean) then sit over a thole on the
+## gunwale (its loom resting 0.094 m over the sheer) by what puts the blade's middle at BLADE_DEEP through an oar of OAR_RATIO
+static func row_up(k: int) -> float:
+	var zt: float = float(ROW_Z[k]) - THOLE_BACK
+	var yt := sheer(zt) + 0.094
+	return yt + (yt - BLADE_DEEP) / OAR_RATIO - (PALM_YMAX_R + PALM_YMAX_L) * 0.5 - DECK_Y
+
+
+## the thole (the oar's rest point) for rower k on side s (+1 starboard, -1 port): on the gunwale, its height set from that
+## side's palm so both blades reach BLADE_DEEP at the finish (the rowlock blocks differ by 2 cm a side)
+static func thole(k: int, s: float) -> Vector3:
+	var zt: float = float(ROW_Z[k]) - THOLE_BACK
+	var yh := DECK_Y + row_up(k) + (PALM_YMAX_R if s > 0.0 else PALM_YMAX_L)
+	return Vector3(s * (half_beam(zt) - 0.05), (BLADE_DEEP + OAR_RATIO * yh) / (1.0 + OAR_RATIO), zt)
+
+
+## rower k's origin (the footboard's top, under the feet), the figure turned to face aft
+static func seat(k: int) -> Vector3:
+	return Vector3(0.0, DECK_Y + row_up(k), float(ROW_Z[k]))
+
+
+## the clip's palm on side s at clip time t, in the figure's frame (the right hand pulls the starboard oar, facing aft)
+static func palm(s: float, t: float) -> Vector3:
+	var tab: Array = PALM_R if s > 0.0 else PALM_L
+	var n := tab.size()
+	var u := fposmod(t, ROW_CYCLE) / ROW_CYCLE * float(n)
+	var i := int(floor(u)) % n
+	return (tab[i] as Vector3).lerp(tab[(i + 1) % n], u - floor(u))
+
+
+## the palm of rower k on side s at clip time t, in the hull's frame
+static func hand(k: int, s: float, t: float) -> Vector3:
+	var l := palm(s, t)
+	return seat(k) + Vector3(-l.x, l.y, -l.z)
+
+
+## the oar's inboard: the mean distance from the palm to the thole over the stroke (the grip slides 2 cm either way)
+static func oar_inboard(k: int, s: float) -> float:
+	var T := thole(k, s)
+	var sum := 0.0
+	for i in 24:
+		sum += (T - hand(k, s, ROW_CYCLE * float(i) / 24.0)).length()
+	return sum / 24.0
+
+
+## the blade's roll about the loom: square through the drive, feathered flat over the recovery
+static func feather(t: float) -> float:
+	var u := fposmod(t, ROW_CYCLE)
+	return PI * 0.5 * smoothstep(1.05, 1.3, u) * (1.0 - smoothstep(1.8, ROW_CYCLE - 0.25, u))
+
+
+## an oar pivot (at its thole, meta xa_oar = [k, s]) posed for clip time t: the loom from the palm through the thole
+static func pose_oar(pn: Node3D, t: float) -> void:
+	var ks: Array = pn.get_meta("xa_oar")
+	var s := float(ks[1])
+	var d := (pn.position - hand(int(ks[0]), s, t)).normalized()
+	pn.basis = Basis.looking_at(d, Vector3.UP) * Basis(Vector3(0, 0, 1), feather(t) * s)
+
+
+## the oarsmen's clock, kept on the hull (meta row_t) by RideCars._step_watercraft_hull: the stroke runs under way; at a
+## stop it runs on to ROW_REST_T and holds there
+static func row_step(hull: Node3D, dt: float, moving: bool) -> void:
+	var rt := float(hull.get_meta("row_t"))
+	if moving:
+		rt = fposmod(rt + dt, ROW_CYCLE)
+	elif fposmod(ROW_REST_T - rt, ROW_CYCLE) <= dt:
+		rt = ROW_REST_T
+	elif not is_equal_approx(rt, ROW_REST_T):
+		rt = fposmod(rt + dt, ROW_CYCLE)
+	hull.set_meta("row_t", rt)
+
+
+## the clip time the oarsmen's figures are held at (fig.player.seek(row_clip_time(hull), true) each frame)
+static func row_clip_time(hull: Node3D) -> float:
+	return float(hull.get_meta("row_t", ROW_REST_T))
+
+
+## the rowing stations in the hull's mesh: the raised footboard with a foot-bar, the thwart on its pedestal, and the
+## rowlock blocks with their bronze thole pins on the gunwale
+static func _rowing(g: Dictionary) -> void:
+	for k in ROW_Z.size():
+		var zr: float = ROW_Z[k]
+		var up := row_up(k)
+		var O := seat(k)
+		_box(g, "inner", Vector3(0.0, DECK_Y + up * 0.5, zr - 0.14), Vector3(0.60, up, 0.52))
+		_box(g, "rail", Vector3(0.0, O.y + 0.04, zr - 0.37), Vector3(0.56, 0.08, 0.05))
+		_box(g, "maroon", Vector3(0.0, DECK_Y + (up + SEAT_TOP - 0.03) * 0.5, zr + 0.28), Vector3(0.34, up + SEAT_TOP - 0.03, 0.24))
+		_box(g, "saffron", Vector3(0.0, O.y + SEAT_TOP - 0.025, zr + 0.28), Vector3(0.58, 0.05, 0.34))
+		for s: float in [-1.0, 1.0]:
+			var T := thole(k, s)
+			var ys := T.y - 0.094   # the block's top 0.05 under the loom's rest
+			_box(g, "maroon", Vector3(T.x, (sheer(T.z) - 0.01 + ys + 0.05) * 0.5, T.z), Vector3(0.12, ys + 0.06 - sheer(T.z), 0.24))
+			for e: float in [-1.0, 1.0]:
+				_tube(g, "bronze", [Vector3(T.x, ys + 0.05, T.z + e * 0.062), Vector3(T.x, ys + 0.21, T.z + e * 0.062)], 0.013, 6, true)
+				_ball(g, "gilt", Vector3(T.x, ys + 0.215, T.z + e * 0.062), 0.02, 6, 4)
+
+
+## an oar in its pivot's frame (the pivot at the thole): the loom along -z, the palm's grip at +inboard, the blade's
+## middle at -inboard * OAR_RATIO, square (wide along y); a lacquered grip, a bronze button where it rests on the thole,
+## the blade maroon with a saffron tip and a gilt band at its throat
+static func _oar(g: Dictionary, inboard: float) -> void:
+	var lo := inboard * OAR_RATIO
+	_tube(g, "rail", [Vector3(0, 0, inboard + 0.08), Vector3(0, 0, inboard - 0.11)], 0.021, 8, true)
+	_tube(g, "oar", [Vector3(0, 0, inboard - 0.11), Vector3(0, 0, 0.0), Vector3(0, 0, -lo + 0.29)], [0.033, 0.035, 0.026], 8, true)
+	_tube(g, "bronze", [Vector3(0, 0, 0.07), Vector3(0, 0, -0.07)], 0.044, 10, true)
+	_tube(g, "gilt", [Vector3(0, 0, -lo + 0.31), Vector3(0, 0, -lo + 0.26)], 0.031, 8, true)
+	_box(g, "maroon", Vector3(0, 0, -lo + 0.06), Vector3(0.022, 0.15, 0.42))
+	_box(g, "saffron", Vector3(0, 0, -lo - 0.22), Vector3(0.022, 0.15, 0.14))
 
 
 static func _canopy_y(x: float) -> float:
@@ -793,13 +951,19 @@ static func _mi(parent: Node3D, nm: String, g: Dictionary) -> MeshInstance3D:
 
 
 ## the pieces' geometry by part (the test counts inverted faces in each)
-static func gather(part: String) -> Dictionary:
+static func gather(part: String, variant: String = "engine") -> Dictionary:
 	var g := {}
+	if part.begins_with("oar_"):   # oar_<k>_<P|S>
+		var bits := part.split("_")
+		_oar(g, oar_inboard(int(bits[1]), 1.0 if bits[2] == "S" else -1.0))
+		return g
 	match part:
 		"hull":
 			_hull(g)
 			_decks(g)
-			_benches(g)
+			_benches(g, variant)
+			if variant == "sweep":
+				_rowing(g)
 		"canopy":
 			_canopy(g)
 		"post":
@@ -823,7 +987,8 @@ static func gather(part: String) -> Dictionary:
 	return g
 
 
-const PARTS := ["hull", "canopy", "post", "garland_0", "garland_1", "garland_2", "ribbons", "gangway", "engine", "propeller", "sweep"]
+const PARTS := ["hull", "canopy", "post", "garland_0", "garland_1", "garland_2", "ribbons", "gangway", "engine", "propeller", "sweep",
+	"oar_0_P", "oar_0_S", "oar_1_P", "oar_1_S", "oar_2_P", "oar_2_S"]
 
 
 static func inverted_in(g: Dictionary) -> int:
@@ -842,7 +1007,7 @@ static func inverted() -> int:
 	var bad := 0
 	for p: String in PARTS:
 		bad += inverted_in(gather(p))
-	return bad
+	return bad + inverted_in(gather("hull", "sweep"))
 
 
 # ---------------------------------------------------------------------------------------------------------- the craft
@@ -857,7 +1022,7 @@ static func _hang(parent: Node3D, nm: String, pos: Vector3, part: String) -> Nod
 
 ## the deck's colliders in the hull's frame: the floor (out to the rail), the side rails with the gangway's gap on the
 ## starboard side, the end walls and the benches. Boxes only (volumetric: godot/CLAUDE.md rule 3)
-static func deck_shapes() -> Array:
+static func deck_shapes(variant: String = "engine") -> Array:
 	var out: Array = []
 	var add := func(c: Vector3, sz: Vector3) -> void:
 		var b := BoxShape3D.new()
@@ -880,11 +1045,17 @@ static func deck_shapes() -> Array:
 	add.call(Vector3(0.0, DECK_Y + RAIL_H * 0.5, FLOOR_Z0 - 0.05), Vector3(2.0 * ws + 0.2, RAIL_H, 0.1))
 	var wf := deck_half_width(FLOOR_Z1, DECK_Y + 0.45)
 	add.call(Vector3(0.0, DECK_Y + RAIL_H * 0.5, FLOOR_Z1 + 0.05), Vector3(2.0 * wf + 0.2, RAIL_H, 0.1))
-	for bz: float in BENCH_Z:
+	for bz: float in bench_rows(variant):
 		for s: float in [-1.0, 1.0]:
 			var yt := DECK_Y + SEAT_Y
 			var wb := deck_half_width(bz, yt)
 			add.call(Vector3(s * (AISLE + wb) * 0.5, DECK_Y + SEAT_Y * 0.5, bz), Vector3(wb - AISLE, SEAT_Y, 0.32))
+	if variant == "sweep":   # the rowing stations: the footboard, and the thwart on its pedestal (one box to its top)
+		for k in ROW_Z.size():
+			var zr: float = ROW_Z[k]
+			var up := row_up(k)
+			add.call(Vector3(0.0, DECK_Y + up * 0.5, zr - 0.14), Vector3(0.60, up, 0.52))
+			add.call(Vector3(0.0, DECK_Y + (up + SEAT_TOP) * 0.5, zr + 0.28), Vector3(0.58, up + SEAT_TOP, 0.34))
 	return out
 
 
@@ -893,7 +1064,7 @@ static func build(variant: String = "engine") -> Dictionary:
 	var root := Node3D.new()
 	root.name = "XaLongtailFerry_" + variant
 	root.set_meta("drive", variant)
-	_mi(root, "Hull", gather("hull"))
+	_mi(root, "Hull", gather("hull", variant))
 	_mi(root, "Canopy", gather("canopy"))
 	_mi(root, "BowPost", gather("post"))
 	for k in 3:
@@ -914,6 +1085,17 @@ static func build(variant: String = "engine") -> Dictionary:
 	root.add_child(drv)
 	if variant == "sweep":
 		_mi(drv, "Sweep", gather("sweep"))
+		root.set_meta("row_t", ROW_REST_T)
+		for k in ROW_Z.size():
+			for s: float in [-1.0, 1.0]:
+				var side := "S" if s > 0.0 else "P"
+				var op := Node3D.new()
+				op.name = "Pivot_Oar_%d_%s" % [k, side]
+				op.position = thole(k, s)
+				op.set_meta("xa_oar", [k, s])
+				root.add_child(op)
+				_mi(op, "Oar", gather("oar_%d_%s" % [k, side]))
+				pose_oar(op, ROW_REST_T)
 	else:
 		_mi(drv, "Engine", gather("engine"))
 		var tipn := Node3D.new()
@@ -925,7 +1107,7 @@ static func build(variant: String = "engine") -> Dictionary:
 		pp.name = "Pivot_Propeller"
 		tipn.add_child(pp)
 		_mi(pp, "Propeller", gather("propeller"))
-	return {"proto": root, "shapes": deck_shapes()}
+	return {"proto": root, "shapes": deck_shapes(variant)}
 
 
 ## the hull's measured extent: {lo, hi} over every mesh (the drive included) and over the hull alone
