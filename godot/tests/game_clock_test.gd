@@ -77,6 +77,14 @@ func _run() -> void:
 		ce.advance(0.05, func(d: float) -> void: walk.call(e, d))
 	ok("negative: one big step a frame (no sub-steps) is not the same walk", absf(float(a["x"]) - float(e["x"])) > 1e-6, "%.6f" % float(e["x"]))
 
+	# a slow frame slows the world, never a spiral of sub-steps: a frame advances at most max_frame of real time
+	var cf := KGameClock.attach(host, {"hud": false})
+	cf.set_level(cf.levels.size() - 1)
+	var got_f := cf.advance(2.0, func(_d: float) -> void: pass)
+	ok("a 2 s frame advances max_frame of real time at the speed set, no more", absf(got_f - cf.max_frame * float(cf.levels[-1])) < 1e-6, "%.3f s of world" % got_f)
+	var cg := KGameClock.attach(host, {"hud": false, "max_frame": 10.0})
+	cg.set_level(cg.levels.size() - 1)
+	ok("negative: with no such cap the 2 s frame runs it all", absf(cg.advance(2.0, func(_d: float) -> void: pass) - 2.0 * float(cg.levels[-1])) < 1e-6)
 	# the drop-back: an event of note brings the speed back to normal, or pauses (the player's option)
 	c.set_level(c.levels.size() - 1)
 	c.event("encounter")

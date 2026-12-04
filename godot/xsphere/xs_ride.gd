@@ -197,7 +197,8 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 			"doors": [{"id": "gang", "side": 0, "at": [0.0, float(DECK["y"]), 0.0]}],
 			"seats": [], "stand": [[-0.6, float(DECK["y"]), -1.8], [0.6, float(DECK["y"]), -1.8], [0.0, float(DECK["y"]), -0.6],
 				[-0.6, float(DECK["y"]), 0.6], [0.6, float(DECK["y"]), 0.6], [0.0, float(DECK["y"]), 1.8]]}],
-		"stops": stops_d, "doorLag": 30.0, "doorClose": 60.0}
+		"stops": stops_d,
+		"doorLag": KGamePace.world_s(DWELL_GAME_S) * 0.1, "doorClose": KGamePace.world_s(DWELL_GAME_S) * 0.1}   # (the gangway: down a tenth into the dwell, up a tenth before it ends; fixed seconds outlasted a shorter dwell and the ship never opened)
 	return R
 
 

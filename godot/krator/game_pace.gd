@@ -6,8 +6,9 @@ extends RefCounted
 ## merged the reader is absent and the FALLBACK beside each id (06's values) stands. Nothing else holds a copy.
 ##   clock.day_real_min    the base clock: real (world) minutes a game day takes at 1x; the sim's clock runs on it
 ##   clock.steps           the player's clock (KGameClock): pause, then the multiples of the base clock
-##   travel.run_ms         the overland run (base, athletics_span, load_k, min, max); in a town and at close range a walk
-##   travel.walk_ms        the walk (informational here: a figure keeps KPartyMember.WALK, and below min the run walks)
+##   travel.run_ms         the run (base, athletics_span, load_k, min, max): the party's pace everywhere by default (the
+##                         owner, 2026-12-04: "Yes run by default"); walking is the player's toggle
+##   travel.walk_ms        the walk: the player's toggle (xs_party R / the HUD's Walk), and under the run's min
 ##   travel.trudge_ms      over its limit (burden > 1) a party trudges, slow but moving, below the walk (the owner,
 ##                         2026-12-03; the id is 06's guess until the registry names it; needs drawn faster: not here yet)
 ##   encounter.road_per_h  a STAND-IN only: the owner wants odds by region danger (the Sim master's rule, a source's roll_fn)

@@ -125,35 +125,65 @@ func _pace() -> void:
 	ca.max_sub = 0.05
 	var qib := XsTowns.find(A.get("towns"), "Qiblai")
 	var lead: Node3D = (xp.get("party") as Node3D).call("leader")
-	# out on the road: the run
-	_stand_at(xp, A.call("px_to_world", 930.0, 1598.0))
+	var inv: RefCounted = lead.get("inv")
+	# the owner, 2026-12-04: "Yes run by default": in a town too
+	var ere: Dictionary = XsTowns.find(A.get("towns"), "Erehwon")
+	_stand_at(xp, ere["pin"])
 	xp.call("travel_to", qib)
-	_frames(A, 40)
-	var p0: Vector3 = xp.call("leader_world")
-	_frames(A, 40)
-	var v := (xp.call("leader_world") as Vector3 - p0) * Vector3(1, 0, 1)
-	var want := KGamePace.overland_mps(float(lead.get("athletics")), float((lead.get("inv") as RefCounted).call("burden")))
-	ok("on the road between towns the party runs at the overland pace", absf(v.length() / 2.0 - want) < 0.35 and v.length() / 2.0 >= 4.5 and v.length() / 2.0 <= 7.5,
-		"%.2f m/s, KGamePace %.2f" % [v.length() / 2.0, want])
-	# negative: the switch off, the member's own run
+	var lw0: Vector3 = xp.call("leader_world")
+	var in_town := not XsTowns.at(A.get("towns"), Vector2(lw0.x, lw0.z)).is_empty()
+	var want := KGamePace.overland_mps(float(lead.get("athletics")), float(inv.call("burden")))
+	var v_run := _speed(A, xp)
+	ok("run by default, in a town too, at the registry's run", in_town and absf(v_run - want) < 0.35, "%.2f m/s, KGamePace %.2f, in town %s" % [v_run, want, str(in_town)])
+	# negative: the switch off, the member's own pace
 	xp.set("overland", false)
-	_frames(A, 10)
-	p0 = xp.call("leader_world")
-	_frames(A, 40)
-	var v_off := ((xp.call("leader_world") as Vector3) - p0) * Vector3(1, 0, 1)
-	ok("negative: overland off, the member's own run (KPartyMember.RUN, unchanged)", absf(v_off.length() / 2.0 - want) > 0.5 and float(lead.get("pace")) == 1.0,
-		"%.2f m/s" % [v_off.length() / 2.0])
+	var v_off := _speed(A, xp)
+	ok("negative: overland off, the member's own pace (KPartyMember's, unchanged)", absf(v_off - want) > 0.5 and float(lead.get("pace")) == 1.0, "%.2f m/s" % v_off)
 	xp.set("overland", true)
-	# negative: in a town, no run at the overland pace
-	_stand_at(xp, (XsTowns.find(A.get("towns"), "Erehwon") as Dictionary)["pin"])
+	# the player's toggle: the whole party walks (the HUD button), then runs again
+	xp.call("toggle_walk", true)
+	var v_walk := _speed(A, xp)
+	ok("the toggle (HUD): the whole party walks, at the registry's walk", absf(v_walk - KGamePace.WALK_MPS) < 0.2 and bool(xp.call("is_walking", lead)), "%.2f m/s" % v_walk)
+	xp.call("toggle_walk", true)
+	ok("... and runs again", absf(_speed(A, xp) - want) < 0.35 and not bool(xp.call("is_walking", lead)))
+	# per character (R on the selected): the leader walks, the others run
+	var ms: Array = (xp.get("party") as Node3D).get("members")
+	(xp.get("party") as Node3D).set("selected", [lead])
+	xp.call("toggle_walk", false)
+	var other: Node3D = ms[1] if ms[0] == lead else ms[0]
+	ok("R: the selected walks, the rest run", float(xp.call("travel_mps", lead)) == KGamePace.WALK_MPS and float(xp.call("travel_mps", other)) > KGamePace.WALK_MPS,
+		"%.2f / %.2f" % [float(xp.call("travel_mps", lead)), float(xp.call("travel_mps", other))])
+	xp.call("toggle_walk", false)
+	ok("negative: R again, the selected runs again", float(xp.call("travel_mps", lead)) > KGamePace.WALK_MPS)
+	(xp.get("party") as Node3D).set("selected", [])
+	# overload: a trudge whatever the toggle says
+	while float(inv.call("burden")) < 1.2:
+		inv.call("add_bulk", "ration", 50.0)
 	xp.call("travel_to", qib)
-	_frames(A, 40)
-	var raised := false
-	for m_v: Variant in (xp.get("party") as Node3D).get("members") as Array:
-		raised = raised or float((m_v as Node3D).get("pace")) != 1.0
-	ok("negative: in a town the overland pace is not applied", not raised)
+	var trudge_run := float(xp.call("travel_mps", lead))
+	xp.call("toggle_walk", true)
+	var trudge_walk := float(xp.call("travel_mps", lead))
+	var v_tr := _speed(A, xp)
+	ok("past its limit it trudges, running or walking (below the walk, still moving)", float(inv.call("burden")) > 1.0 and trudge_run == KGamePace.TRUDGE_MPS and trudge_walk == KGamePace.TRUDGE_MPS and v_tr > 0.0 and v_tr < KGamePace.WALK_MPS,
+		"burden %.2f, %.2f m/s" % [float(inv.call("burden")), v_tr])
+	xp.call("toggle_walk", true)
+	inv.call("remove_bulk", "ration")
+	ok("negative: unloaded, it runs again", absf(float(xp.call("travel_mps", lead)) - want) < 0.1, "%.2f" % float(xp.call("travel_mps", lead)))
+	# in a fight the combat code's own speeds
+	xp.set("fight", {"id": "test"})
+	ok("negative: in a fight, no travel pace (the combat code's speeds)", float(xp.call("travel_mps", lead)) < 0.0)
+	xp.set("fight", {})
 	(xp.get("march") as Array).clear()
 	xp.set("march_to", {})
+
+
+## the leader's ground speed over 2 s at 1x (after half a second to settle into the pace)
+func _speed(s: Node3D, xp: Node3D) -> float:
+	_frames(s, 10)
+	var p0: Vector3 = xp.call("leader_world")
+	_frames(s, 40)
+	var d := ((xp.call("leader_world") as Vector3) - p0) * Vector3(1, 0, 1)
+	return d.length() / 2.0
 
 # ------------------------------------------------------------------------------------------------------- the drop-back
 func _drop_back() -> void:
@@ -199,6 +229,18 @@ func _ride() -> void:
 	var P := R.pose(1234.0)
 	ok("posed by KRide.car_pose on the drawn water", absf(float(P["y"]) - float(A.call("water_y_at", float(P["x"]), float(P["z"])))) < 0.5,
 		"%.2f vs %.2f" % [float(P["y"]), float(A.call("water_y_at", float(P["x"]), float(P["z"])))])
+	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
+	var opened := 0
+	for g in R.stops.size() * 2:
+		var d0 := R.dwell_at(float(R.next_call(str((R.stops[g % R.stops.size()] as Dictionary)["id"]), R.period * float(g / R.stops.size()))) + 1.0)
+		var mid := (float(d0.get("o0", 0.0)) + float(d0.get("o1", 0.0))) * 0.5
+		opened += 1 if bool(R.dwell_at(mid).get("open", false)) else 0
+	ok("the ship opens its gangway at every stop", opened == R.stops.size() * 2, "%d of %d" % [opened, R.stops.size() * 2])
+	var shut := (R.S as Dictionary).duplicate(true)
+	shut["doorLag"] = 600.0
+	shut["doorClose"] = 600.0
+	var d_shut := KRide.dwell_at(shut, R.next_call(str((R.stops[0] as Dictionary)["id"]), 0.0) + 1.0)
+	ok("negative: door seconds longer than the dwell never open", not d_shut.is_empty() and not bool(KRide.dwell_at(shut, (float(d_shut["t0"]) + float(d_shut["t1"])) * 0.5).get("open", true)))
 	var ere := XsTowns.find(towns, "Erehwon")
 	var qib := XsTowns.find(towns, "Qiblai")
 	ok("Erehwon has a quay, Qiblai none", R.stop_of(ere) != "" and R.stop_of(qib) == "")
@@ -231,7 +273,7 @@ func _ride() -> void:
 	ok("waited at the quay and went aboard when the ship stood in", str((xp.get("riding") as Dictionary).get("phase", "")) == "aboard",
 		"%d frames, %.1f game hours" % [n, (float(_sim(A).get("clock_min")) - c0) / 60.0])
 	var whys: Array = ca.drops.map(func(d: Dictionary) -> String: return str(d["why"]))
-	ok("boarding drops the clock back (an event of note)", whys.has("aboard") and ca.scale() == 1.0, str(whys))
+	ok("boarding leaves the clock at normal (an event of note: dropped by it, or by the arrival at the quay the same moment)", ca.scale() == 1.0 and (whys.has("aboard") or whys[-1] == "arrived"), str(whys))
 	_check_deck(xp, "on the deck as the ship stands at the quay")
 	# under way: on the deck as it sails
 	ca.set_level(ca.levels.size() - 1)

@@ -29,6 +29,7 @@ var level := 1
 var on_event := "normal"           # "normal": an event drops the speed to 1x; "pause": it stops the clock
 var fight_cap := 2.0               # the most a fight may run at (cap_fn's usual answer while one is on)
 var max_sub := 0.25                # the longest sub-step, seconds of the world's time
+var max_frame := 0.1               # the most real time one frame advances (a frame slower than this slows the world)
 var cap_fn: Callable = Callable()  # () -> the most the scale may be now (INF: no cap)
 var pause_key := KEY_SPACE
 var faster_keys: Array = [KEY_EQUAL, KEY_KP_ADD]
@@ -50,6 +51,7 @@ static func attach(host: Node, o: Dictionary = {}) -> KGameClock:
 	c.on_event = str(o.get("on_event", c.on_event))
 	c.fight_cap = float(o.get("fight_cap", c.fight_cap))
 	c.max_sub = float(o.get("max_sub", c.max_sub))
+	c.max_frame = float(o.get("max_frame", c.max_frame))
 	c.pause_key = int(o.get("pause_key", KEY_SPACE))
 	if o.get("cap_fn") is Callable:
 		c.cap_fn = o["cap_fn"]
@@ -128,7 +130,7 @@ func _normal() -> int:
 ## -> the world's time advanced
 func advance(dt: float, step: Callable) -> float:
 	var total := 0.0
-	var real_left := maxf(dt, 0.0)
+	var real_left := clampf(dt, 0.0, max_frame)   # (a slow frame slows the world: never more sub-steps, a slower frame, a spiral)
 	var guard := 0
 	while real_left > 1e-9 and guard < 4096:
 		var s := scale()                 # (asked each sub-step: a fight or a drop inside the frame holds the rest of it)

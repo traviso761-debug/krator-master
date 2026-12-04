@@ -70,7 +70,7 @@ func _towns() -> void:
 		fields = fields and e.has(k)
 	ok("rows carry 01's fields (id, pin, seat height, mount radius, scene, sim id)", fields, str(e.keys()))
 	ok("Erehwon on its pin (841, 1507.9)", (e["pin"] as Vector2).distance_to(sp.call("px_to_world", 841.0, 1507.9)) < 1.0)
-	ok("Erehwon keyed in the sim", str(e["sim_id"]) == ("xan.citadel" if src == "01" else "erewhon"), str(e["sim_id"]))
+	ok("Erehwon keyed by its own id (01's final table: sim_id, never tune_id)", str(e["sim_id"]) == "s57bkv9741" and (src != "01" or (e["parts"] as Array).has("xan.citadel")), "%s %s" % [str(e["sim_id"]), str(e["parts"])])
 	ok("find by id and by name agree", XsTowns.find(towns, "s57bkv9741") == e)
 	ok("at(): within the mount radius, not outside it", not XsTowns.at(towns, e["pin"]).is_empty() and XsTowns.at(towns, (e["pin"] as Vector2) + Vector2(e["mount_r"] * 1.5, 0.0)).is_empty())
 	if src == "01":

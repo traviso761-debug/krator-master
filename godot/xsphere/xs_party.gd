@@ -123,6 +123,19 @@ func setup(p_sphere: Node3D, p_sim: Node, p_towns: Array) -> void:
 	world_lbl.add_theme_constant_override("outline_size", 5)
 	world_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(world_lbl)
+	# run or walk (D12: the party runs by default; the button walks the whole party, R the selected)
+	walk_btn = Button.new()
+	walk_btn.name = "WalkButton"
+	walk_btn.text = "Walk"
+	walk_btn.tooltip_text = "The whole party walks, or runs again (R: the selected only)"
+	walk_btn.focus_mode = Control.FOCUS_NONE
+	walk_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	walk_btn.offset_left = -84.0
+	walk_btn.offset_right = -14.0
+	walk_btn.offset_top = 50.0
+	walk_btn.offset_bottom = 80.0
+	walk_btn.pressed.connect(func() -> void: toggle_walk(true))
+	hud.add_child(walk_btn)
 
 
 func _say(t: String) -> void:
@@ -504,35 +517,82 @@ func _set_party_at(c: Vector2) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------- the frame step
-## the overland pace (KGamePace, D12): on the march between towns, out of any town and out of a fight, a member that
-## runs (a long way to go) runs at KGamePace.overland_mps(its athletics, its load); in a town, at close range, in a fight
-## or aboard it keeps its own pace. Through the member's pace factor: KPartyMember's and KPartyCombat's numbers stand
+## THE PARTY'S PACE (KGamePace, D12; the owner, 2026-12-04: "Yes run by default"): a member on the move runs, in a town
+## too, at KGamePace.overland_mps(its athletics, its burden) (travel.run_ms); walking is the player's toggle (R: the
+## selected, or the whole party from the HUD's Walk button) at travel.walk_ms; past its load limit it trudges
+## (travel.trudge_ms) whatever the toggle says. In a fight the combat code's own speeds apply; aboard, pulling a cart or
+## sneaking a member keeps its own pace. Through the member's pace factor: KPartyMember's and KPartyCombat's numbers stand.
+## `overland` off: every member at its own pace (the switch)
 var overland := true
+var walk_all := false                       # the HUD's Walk button: the whole party walks
+var _walking := {}                          # members the player set to walk (R)
 var _paced := {}
+var walk_btn: Button = null
 
 
-func _pace_overland() -> void:
-	var lw := leader_world()
-	var on_road := overland and not march.is_empty() and fight.is_empty() and riding.is_empty() \
-			and XsTowns.at(towns, Vector2(lw.x, lw.z)).is_empty()
+## metres a world second the member moves at now (its toggle, its load, its athletics), or -1: its own pace
+func travel_mps(m: Node3D) -> float:
+	if not overland or not fight.is_empty() or str(riding.get("phase", "")) == "aboard" \
+			or bool(m.get("pull_clip")) or bool(m.get("sneaking")):
+		return -1.0
+	var burden := float((m.get("inv") as RefCounted).call("burden"))
+	if burden > 1.0:
+		return KGamePace.TRUDGE_MPS
+	if walk_all or _walking.has(m):
+		return KGamePace.WALK_MPS
+	return KGamePace.overland_mps(float(m.get("athletics")), burden)
+
+
+func is_walking(m: Node3D) -> bool:
+	return walk_all or _walking.has(m)
+
+
+## R: the selected walk (or run again); the HUD button and `all`: the whole party
+func toggle_walk(all: bool = false) -> void:
+	if all:
+		walk_all = not walk_all
+		_walking.clear()
+		_say("The party %s" % ("walks" if walk_all else "runs"))
+	else:
+		var sel: Array = party.get("selected") if party.get("selected") is Array else []
+		if sel.is_empty():
+			sel = party.get("members")
+		var to_walk := false
+		for m_v: Variant in sel:
+			to_walk = to_walk or not is_walking(m_v as Node3D)
+		if walk_all and not to_walk:
+			walk_all = false
+			for m_v: Variant in party.get("members") as Array:
+				if not sel.has(m_v):
+					_walking[m_v] = true
+		for m_v: Variant in sel:
+			if to_walk:
+				_walking[m_v] = true
+			else:
+				_walking.erase(m_v)
+		_say("%s %s" % ["They walk" if to_walk else "They run", "(R)"])
+	if walk_btn != null:
+		walk_btn.text = "Run" if walk_all else "Walk"
+
+
+func _pace_party() -> void:
 	for m_v: Variant in party.get("members") as Array:
 		var m: Node3D = m_v
-		if on_road and bool(m.get("_run")) and not bool(m.get("pull_clip")):
-			var load := float((m.get("inv") as RefCounted).call("speed"))
-			var own: float = KMember.RUN * load * float(m.call("gait"))
-			var burden := float((m.get("inv") as RefCounted).call("burden"))
-			m.set("pace", KGamePace.overland_mps(float(m.get("athletics")), burden) / maxf(own, 0.01))
+		var v := travel_mps(m)
+		if v > 0.0:
+			var base: float = KMember.RUN if bool(m.get("_run")) else KMember.WALK
+			var own: float = base * float((m.get("inv") as RefCounted).call("speed")) * float(m.call("gait"))
+			m.set("pace", v / maxf(own, 0.01))
 			_paced[m] = true
 		elif _paced.has(m):                   # (only a pace this set is given back: a cart's and a fight's are theirs)
 			m.set("pace", 1.0)
 			_paced.erase(m)
 
-
 func step(dt: float) -> void:
 	if not spawned:
 		return
 	var vel := Vector3.ZERO
-	_pace_overland()
+	_pace_party()
 	party.call("step", dt, vel)
 	combat.call("step", dt)
 	law.call("step", dt)
@@ -914,6 +974,9 @@ func handle_input(ev: InputEvent) -> bool:
 					best = r
 			if not best.is_empty():
 				travel_to(best)
+		KEY_R:
+			toggle_walk(false)
+			return true
 		KEY_ESCAPE:
 			hud.call("close_all")
 		_:

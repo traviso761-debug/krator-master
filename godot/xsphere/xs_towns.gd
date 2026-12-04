@@ -6,15 +6,13 @@ extends RefCounted
 ##   {id, name, kind, pin: Vector2 (the sphere's world x, z, metres: from the row's pin_px through the host's
 ##    px_to_world, so the frame is the drawing's), seat_y (01's seat_m: PROVISIONAL until 01's bake; feet stand on
 ##    the drawn ground, never on this), mount_r (metres: within this the town is "here"), scene, scene_args,
-##    sim_id (a KEY: where sim_id_src is "proposed" it waits on the Sim master), polity (01's polity_node), src}
+##    sim_id (THE town's key for encounters, news and burial: 01's final table, f4a8ebbfb, gives each town its own id,
+##    Erehwon s57bkv9741; never tune_id), parts (the sim ids it holds: Erehwon [xan.citadel, xan.dome], Gihon
+##    [xan.gihon.fort]), polity (01's polity_node), src}
 ## and, from 01's table, drop_r, kit, sim_id_src, in_sultanate, xz01 (01's own x, z, for checking the frame).
 
 const MOUNT_R := {"city": 2500.0, "arcology": 1500.0, "town": 1200.0, "monastery": 900.0, "fort": 700.0,
 	"village": 600.0, "inhabited ruin": 500.0, "outpost": 300.0}
-## the sim's own ids for the sites it governs (xanadu_sphere.gd POLITY_IDS; KSimWorldPolities)
-const SIM_IDS := {"s57bkv9741": "erewhon", "sgihon00001": "gihon", "s4zvgepuru": "theodiga_city", "sfgtxw10kr": "strongbow",
-	"slaitwal0001": "lightwall", "sq80bzd7ep": "longsong_monastery"}
-
 
 const TABLE := "res://data/xanadu-sphere/towns.json"
 const FORMAT := "krator-xanadu-town-table"
@@ -51,7 +49,7 @@ static func from_table(d: Dictionary, px_to_world: Callable) -> Array:
 			"pin": px_to_world.call(float(pp[0]), float(pp[1])), "seat_y": float(t.get("seat_m", 0.0)),
 			"mount_r": float(t.get("mount_r", 1000.0)), "drop_r": float(t.get("drop_r", 0.0)), "scene": str(t.get("scene", "")),
 			"scene_args": str(t.get("scene_args", "")), "kit": str(t.get("kit", "")), "sim_id": str(t.get("sim_id", id)),
-			"sim_id_src": str(t.get("sim_id_src", "")), "polity": str(t.get("polity_node", "")),
+			"sim_id_src": str(t.get("sim_id_src", "")), "parts": (t["parts"] as Array).duplicate() if t.get("parts") is Array else [], "polity": str(t.get("polity_node", "")),
 			"in_sultanate": bool(t.get("in_sultanate", false)), "xz01": Vector2(float(t.get("x", 0.0)), float(t.get("z", 0.0))),
 			"src": "01"})
 	return rows
@@ -68,7 +66,7 @@ static func from_sphere(sphere: Node) -> Array:
 		var id := str(s.get("id", ""))
 		rows.append({"id": id, "name": str(s.get("name", id)), "kind": kind, "pin": pin,
 			"seat_y": float(sphere.call("drawn_height_at", pin.x, pin.y)), "mount_r": float(MOUNT_R.get(kind, 400.0)),
-			"scene": str(s.get("scene", "")), "sim_id": str(SIM_IDS.get(id, id)), "polity": str(s.get("polity", "")), "src": "standin"})
+			"scene": str(s.get("scene", "")), "sim_id": id, "parts": [], "polity": str(s.get("polity", "")), "src": "standin"})
 	return rows
 
 

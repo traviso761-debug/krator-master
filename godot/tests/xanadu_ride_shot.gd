@@ -81,7 +81,9 @@ func _process(dt: float) -> bool:
 			if t > 3.0 and t < 3.2:
 				_shot("1-quay")
 				_clock().levels.append(600.0)   # (SHOT STAGING: a step past the player's top, so the wait is a minute, not hours)
+				_clock().max_sub = 3.0          # (... in longer sub-steps, as the travel test waits)
 			if _phase() == "aboard":
+				_clock().max_sub = 0.25
 				phase = 3
 				t = 0.0
 			elif t > 3.2 and _clock().scale() < float(_clock().levels[-1]):
