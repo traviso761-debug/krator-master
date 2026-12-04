@@ -52,18 +52,18 @@ Erehwon's soundscapes (the bazaar crowd, the city's bells). What each gap still 
 | P-CROWD-1 | four bazaar walks (Fez, Ramallah, two Greek) | an early-morning take; check each for intelligible English |
 | P-CROWD-2 | nothing kept | the whole entry |
 | P-CROWD-3 | one dinner murmur | a second bed; check for English |
-| P-VOICE-1 | vendor shouts (Spanish market take), a crowd cheer, a snore, 15 grunts and groans | vendor one-shots cut from the take; talk; a band routing |
+| P-VOICE-1 | ten vendor calls cut from a Spanish market take (crowd under them), a crowd cheer, a snore, 15 grunts and groans | dry vendor calls; talk; a band routing |
 | P-VOICE-2 | Tibetan chant, kargyraa throat singing | the debate, prayer murmur, mourning, a work song |
 | P-TEMPLE-1 | a temple bell, a 32" gong, the Daitokuji bell | an alarm bell rung fast |
 | P-TEMPLE-4 | the toll bell's single stroke, a bonsho, a 1200 lb temple bell | far takes across water and roofs; a dungchen |
 | P-TEMPLE-2 | five snailhorn (dungkar) calls, two cow-horn notes, a damaru beat | dungchen, rolmo cymbals, a fort's horn |
 | P-TEMPLE-3 | a hand prayer wheel, a pair of wheels | a wall of wheels; a censer's chain |
-| P-FOLEY-1 | boot steps on stone, ladder rungs, a chair, cloth; walking takes on wood, sand, snow | the walking takes cut into steps; bed, bandage |
+| P-FOLEY-1 | steps on stone (5), wood (10), sand (8), snow (11), cut from walking takes; ladder rungs, a chair, cloth | shallow water, wet ground; bed, bandage |
 | P-FOLEY-2 | a horse and carriage, pavement then cobbles | camel and yak pads |
 | P-FOLEY-3 | rowing, a rowing boat's wake, a splash | a barge under way, a net, swim strokes |
 | P-FOLEY-4 | a medieval door's open and close, a wooden gate | shutters; a town gate on its posts |
 | P-FOLEY-5 | a bite, a sip and swallow, tea poured | a cup set down, a spoon on a bowl |
-| P-FOLEY-6 | axe strokes, a hand saw, spade strokes, a sickle, a loom's shuttle, a broom, a quill | bellows, a salt rake, a hoe, a spindle, a seal |
+| P-FOLEY-6 | axe strokes, a hand saw, spade strokes, a sickle, nine loom-shuttle strokes, a broom, a quill | bellows, a salt rake, a hoe, a spindle, a seal |
 | P-FOLEY-7 | a horse and cart, flour sacks dropped | a handcart, crates, a ball |
 | P-CREATURE-1 | camel groans, goats, eight sheep bleats | yak |
 | P-WEATHER-1 | a near strike, a distant roll, a sandstorm bed | hail; more thunder |

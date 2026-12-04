@@ -29,13 +29,14 @@ charter; read that first). The Xanadu sphere is its first big customer; its asks
   - **The owner's audition (2026-12-04):** 59 of 63 kept, 105 catalogue clips after cutting multi-sound takes into their
     sounds and levelling every clip to -20 LUFS; wired as candidates in 32 cues and in Erehwon's soundscapes (the bazaar's
     crowd, the city's bells; `sfx.city.signal` now the great bells). `PROCUREMENT.md`, "Kept 2026-12-04", says what each gap
-    still owes. Intake allows cuts of one take to share its source page (`cutFrom`, `cut` in `catalog.js`).
+    still owes. Intake allows cuts of one take to share its source page (`cutFrom`, `cut` in `catalog.js`). The walking,
+    shuttle and vendor takes are cut too (48 one-shots by onset, the cleanest kept, parts needing over +28 dB dropped).
 - **Known failures, not this branch's:** `node core/audio/test-audio.js` "source page and creator" (five clips without them)
   fails on origin/main too; its "known category" check fails here only until origin/main's 2ba46901d (the owner's category
   mapping) is merged. `morale_test` and `combat_status_test` stop on script errors on this branch's base as well.
   `kparty_combat.gd` plays `punch_heavy`, a key combat-cues.json lacks (silent).
 - **In flight:** nothing.
-- **Next three:** (1) cut the walking takes (wood, sand, snow) and the vendor take into one-shots, as the grunts were;
+- **Next three:** (1) the owner's ear on the boosted, hissy clips (PROCUREMENT.md) and on the cut one-shots;
   (2) the emitters: the Sim master agreed all five (2026-12-04, in `events.json` draft 1.2 with payloads: `morale.routed` once per
   band, `raid.alarm`, `raid.gate.shut` on the gate's own close, `armour` on the hit report with the harm model, `door.opened` /
   `door.closed` from KDoor on the Godot worldbuilding line; the sim owns the hours signal's schedule, the soundscape its sound),

@@ -5105,6 +5105,276 @@
    "attribution": "\"footstep on wood foley.wav\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "fs-19292-01",
+   "title": "footstep on wood foley.wav (wood step 1)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 1.44-2.02 s (one of the 10 cleanest of 27 wood steps); levelled from -38.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: fb104ed43cf471552ee276107144b3a96d53c3a8949386a9ed0c7db45005caf5",
+   "duration": 0.58,
+   "file": "library/fs-19292-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    1.44,
+    2.02
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 1)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-02",
+   "title": "footstep on wood foley.wav (wood step 2)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 4.31-4.89 s (one of the 10 cleanest of 27 wood steps); levelled from -31.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: da9a6f462920540f8ac02bcdc401944cf37308fda4c3fdd2ca4be044837faa78",
+   "duration": 0.58,
+   "file": "library/fs-19292-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    4.31,
+    4.89
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 2)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-03",
+   "title": "footstep on wood foley.wav (wood step 3)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 8.81-9.39 s (one of the 10 cleanest of 27 wood steps); levelled from -36.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: da56ee13bc557d3a18c20782dd7750ca435671d7edd79a3358b638d4735d3230",
+   "duration": 0.58,
+   "file": "library/fs-19292-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    8.81,
+    9.39
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 3)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-04",
+   "title": "footstep on wood foley.wav (wood step 4)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 9.51-10.04 s (one of the 10 cleanest of 27 wood steps); levelled from -39.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 6eedfaffb50dd36a3d58674c9931360fc67fe7aa2e9e2592e1f35dd38b11ff03",
+   "duration": 0.53,
+   "file": "library/fs-19292-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    9.51,
+    10.04
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 4)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-05",
+   "title": "footstep on wood foley.wav (wood step 5)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 10.03-10.58 s (one of the 10 cleanest of 27 wood steps); levelled from -36.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: d5f6757d0da17fb40bcf4e093ad194850494fe40180129e7d719f87d491bb5a8",
+   "duration": 0.55,
+   "file": "library/fs-19292-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    10.03,
+    10.58
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 5)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-06",
+   "title": "footstep on wood foley.wav (wood step 6)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 10.57-11.15 s (one of the 10 cleanest of 27 wood steps); levelled from -31.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: dbcaa43a0e653b5e46cc7f2b71c9a93d4cf98fe624103a6ea0694e6860d34aba",
+   "duration": 0.58,
+   "file": "library/fs-19292-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    10.57,
+    11.15
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 6)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-07",
+   "title": "footstep on wood foley.wav (wood step 7)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 12.29-12.87 s (one of the 10 cleanest of 27 wood steps); levelled from -35.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cc28ef301d4432c98678a7d0b8d71fcce198d741f5a9fd0003e078cfa3bf1550",
+   "duration": 0.58,
+   "file": "library/fs-19292-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    12.29,
+    12.87
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 7)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-08",
+   "title": "footstep on wood foley.wav (wood step 8)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 13.53-14.11 s (one of the 10 cleanest of 27 wood steps); levelled from -37.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 51aefe30f3e0b1a1fbf1df712fff8b10a8ac879515ad85efa48fe27f99bc2347",
+   "duration": 0.58,
+   "file": "library/fs-19292-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    13.53,
+    14.11
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 8)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-09",
+   "title": "footstep on wood foley.wav (wood step 9)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 14.16-14.74 s (one of the 10 cleanest of 27 wood steps); levelled from -36.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 28cb66671f85c25445f3f0ae96a8bb1f9232c91192d25dd6b4a1c66c0fd43288",
+   "duration": 0.58,
+   "file": "library/fs-19292-09.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    14.16,
+    14.74
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 9)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-19292-10",
+   "title": "footstep on wood foley.wav (wood step 10)",
+   "creator": "martian",
+   "source": "https://freesound.org/s/19292/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "foley",
+    "footstep",
+    "heels",
+    "walking",
+    "wood"
+   ],
+   "notes": "sfx.foot.step wood [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-19292 at 16.07-16.56 s (one of the 10 cleanest of 27 wood steps); levelled from -36.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 53fbc5f2ded61c7477054164b5db56da4db06b518a110ab8743828bf8baa59ad",
+   "duration": 0.49,
+   "file": "library/fs-19292-10.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-19292",
+   "cut": [
+    16.07,
+    16.56
+   ],
+   "attribution": "\"footstep on wood foley.wav (wood step 10)\" by martian, https://freesound.org/s/19292/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-19433",
    "file": "library/fs-19433.mp3",
    "title": "Snare Drum Roll",
@@ -5154,6 +5424,306 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"Spanish market with shouting market vendor.aif\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-01",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 1)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 7.58-10.58 s (one of the 10 cleanest of 10 vendor calls); levelled from -14.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 0dee6232aa851370345645becf3d0ebdf1cfba4f56db285c99b4b3727b578809",
+   "duration": 3,
+   "file": "library/fs-200294-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    7.58,
+    10.58
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 1)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-02",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 2)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 12.77-14.42 s (one of the 10 cleanest of 10 vendor calls); levelled from -17.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: ca6c510f88e0e116be93ed4b266dc4f3b180b1e88efd3af116d7ec78e27778d1",
+   "duration": 1.65,
+   "file": "library/fs-200294-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    12.77,
+    14.42
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 2)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-03",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 3)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 17.71-20.28 s (one of the 10 cleanest of 10 vendor calls); levelled from -15.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: e06834723e7e2d9fb59750817d2f2417d93a308412b9c97144b736c72e01ad22",
+   "duration": 2.57,
+   "file": "library/fs-200294-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    17.71,
+    20.28
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 3)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-04",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 4)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 34.24-34.86 s (one of the 10 cleanest of 10 vendor calls); levelled from -20.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: b61194ece20d2b0081e2caa2bd6b4c99411a612228fa8828b75f3c74c1d7973e",
+   "duration": 0.62,
+   "file": "library/fs-200294-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    34.24,
+    34.86
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 4)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-05",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 5)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 38.15-39.25 s (one of the 10 cleanest of 10 vendor calls); levelled from -19.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2b19dc5756576832688f00960190e8ebd3c885eb5de27bc0324348a005e254cd",
+   "duration": 1.1,
+   "file": "library/fs-200294-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    38.15,
+    39.25
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 5)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-06",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 6)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 40.52-41.23 s (one of the 10 cleanest of 10 vendor calls); levelled from -22.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: f7d3f55a08e351e1b2f73b59efb45da3952930f302175cb0abd994a8f5aabce1",
+   "duration": 0.71,
+   "file": "library/fs-200294-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    40.52,
+    41.23
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 6)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-07",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 7)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 48.95-51.95 s (one of the 10 cleanest of 10 vendor calls); levelled from -18.5 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 05af74b690f200be6da1a060dc2d3dd26d9c596f6450d1f8355e13722ed027e7",
+   "duration": 3,
+   "file": "library/fs-200294-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    48.95,
+    51.95
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 7)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-08",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 8)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 62.37-64.59 s (one of the 10 cleanest of 10 vendor calls); levelled from -14.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: ab600bc1a8f89f4d5e66eff5ef3b9cbed06ec08fd8ccd8598c305832ca71896d",
+   "duration": 2.22,
+   "file": "library/fs-200294-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    62.37,
+    64.59
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 8)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-09",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 9)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 83.83-85.11 s (one of the 10 cleanest of 10 vendor calls); levelled from -21.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a83749879917b08403f557964dedef81c923379a490c8e72d8cb799abcec8837",
+   "duration": 1.28,
+   "file": "library/fs-200294-09.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    83.83,
+    85.11
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 9)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-200294-10",
+   "title": "Spanish market with shouting market vendor.aif (vendor call 10)",
+   "creator": "ikbenraar",
+   "source": "https://freesound.org/s/200294/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.creature",
+   "tags": [
+    "416",
+    "442",
+    "dr100-mkii",
+    "sennheiser",
+    "shout",
+    "sounddevices",
+    "spain",
+    "vendor"
+   ],
+   "notes": "vendor calls (non-English) [P-VOICE-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-200294 at 85.26-87.87 s (one of the 10 cleanest of 10 vendor calls); levelled from -17.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: db66577b204b66684750b3b24b653bcebb144078e88ed435bf1a98175108f013",
+   "duration": 2.61,
+   "file": "library/fs-200294-10.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-200294",
+   "cut": [
+    85.26,
+    87.87
+   ],
+   "attribution": "\"Spanish market with shouting market vendor.aif (vendor call 10)\" by ikbenraar, https://freesound.org/s/200294/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-201502",
@@ -5978,6 +6548,238 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"walking slow, walking fast and running on sand\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-02",
+   "title": "walking slow, walking fast and running on sand (sand step 2)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 57.92-58.26 s (one of the 12 cleanest of 211 sand steps); levelled from -42.2 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a08fdb16b44407dc3ca75be5233f80077e1ba1e8eb375d1e55331c2c1860f75c",
+   "duration": 0.341,
+   "file": "library/fs-249933-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    57.92,
+    58.26
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 2)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-04",
+   "title": "walking slow, walking fast and running on sand (sand step 4)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 75.04-75.54 s (one of the 12 cleanest of 211 sand steps); levelled from -43.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 291b8750aa15d352af70bd251c52e0a1786b7bba6f979f6c286bedec9464d9fe",
+   "duration": 0.5,
+   "file": "library/fs-249933-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    75.04,
+    75.54
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 4)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-05",
+   "title": "walking slow, walking fast and running on sand (sand step 5)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 76.05-76.66 s (one of the 12 cleanest of 211 sand steps); levelled from -44.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 9ca53ec5b9e5bc87293a2875f16b80ceeadade84358e81003c0e779ada2b1e18",
+   "duration": 0.61,
+   "file": "library/fs-249933-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    76.05,
+    76.66
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 5)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-06",
+   "title": "walking slow, walking fast and running on sand (sand step 6)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 80.59-81.07 s (one of the 12 cleanest of 211 sand steps); levelled from -46.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: dc3f6f749b3df3f4b8d8ddaa4e219a7afdaa050f58d56db7999bd14ce21ecd18",
+   "duration": 0.48,
+   "file": "library/fs-249933-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    80.59,
+    81.07
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 6)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-07",
+   "title": "walking slow, walking fast and running on sand (sand step 7)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 95.97-96.58 s (one of the 12 cleanest of 211 sand steps); levelled from -40.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 08d23a42bfab9c446f722935272bf9cd3db919fa79d8e2c5d6268bf6048bffbe",
+   "duration": 0.61,
+   "file": "library/fs-249933-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    95.97,
+    96.58
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 7)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-09",
+   "title": "walking slow, walking fast and running on sand (sand step 9)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 96.98-97.61 s (one of the 12 cleanest of 211 sand steps); levelled from -43.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5b78ff5f84441911976adb122f70fa79d2a9a534b770413b53f8d5ca7ef0ac9a",
+   "duration": 0.63,
+   "file": "library/fs-249933-09.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    96.98,
+    97.61
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 9)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-11",
+   "title": "walking slow, walking fast and running on sand (sand step 11)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 126.38-126.74 s (one of the 12 cleanest of 211 sand steps); levelled from -33.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: edb1d61922ac33ed3b1ad855b8573931d9d347851e49fc1cefe162c089fd7d59",
+   "duration": 0.36,
+   "file": "library/fs-249933-11.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    126.38,
+    126.74
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 11)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-249933-12",
+   "title": "walking slow, walking fast and running on sand (sand step 12)",
+   "creator": "launemax",
+   "source": "https://freesound.org/s/249933/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "fast",
+    "footstep",
+    "gravel",
+    "rocks",
+    "run",
+    "sand",
+    "slow"
+   ],
+   "notes": "sfx.foot.step sand [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-249933 at 135.85-136.25 s (one of the 12 cleanest of 211 sand steps); levelled from -41.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a5918ee962f200e1decb9c5e943d2f98005b8cb5abf18e47b56f2e305156b34d",
+   "duration": 0.4,
+   "file": "library/fs-249933-12.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-249933",
+   "cut": [
+    135.85,
+    136.25
+   ],
+   "attribution": "\"walking slow, walking fast and running on sand (sand step 12)\" by launemax, https://freesound.org/s/249933/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-256128",
@@ -7732,6 +8534,240 @@
    "attribution": "\"navette de métier à tisser.wav\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
+   "id": "fs-510266-01",
+   "title": "navette de métier à tisser.wav (shuttle 1)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 7.34-8.27 s (one of the 10 cleanest of 65 shuttles); levelled from -32.0 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 270bac5ce73f5724780b86a3af08d9fe1fe3077da6bf54176af7f5d12b09af40",
+   "duration": 0.93,
+   "file": "library/fs-510266-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    7.34,
+    8.27
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 1)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-02",
+   "title": "navette de métier à tisser.wav (shuttle 2)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 10.06-10.99 s (one of the 10 cleanest of 65 shuttles); levelled from -31.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 98be5fc00e8e907561382501d26328650815ef82875a5cb949762fc7716df634",
+   "duration": 0.93,
+   "file": "library/fs-510266-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    10.06,
+    10.99
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 2)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-03",
+   "title": "navette de métier à tisser.wav (shuttle 3)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 17.25-18.18 s (one of the 10 cleanest of 65 shuttles); levelled from -35.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a1b59ded22039f5bcdc4df27374024dbbcc7db79c9880cda907b02441f6c3904",
+   "duration": 0.93,
+   "file": "library/fs-510266-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    17.25,
+    18.18
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 3)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-04",
+   "title": "navette de métier à tisser.wav (shuttle 4)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 28.68-28.94 s (one of the 10 cleanest of 65 shuttles); levelled from -43.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 2c0811ba01251e0d727628b630dc3cd13eee87c53d7f78652122dc129b592b17",
+   "duration": 0.26,
+   "file": "library/fs-510266-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    28.68,
+    28.94
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 4)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-06",
+   "title": "navette de métier à tisser.wav (shuttle 6)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 35.00-35.61 s (one of the 10 cleanest of 65 shuttles); levelled from -34.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 8440efa84b1e1822ed13dc52f4d9368d01f2f023e29aef4014da9ae445f6ad2c",
+   "duration": 0.61,
+   "file": "library/fs-510266-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    35,
+    35.61
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 6)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-07",
+   "title": "navette de métier à tisser.wav (shuttle 7)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 35.60-36.19 s (one of the 10 cleanest of 65 shuttles); levelled from -30.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 23f88d3a9ba67b9e1e32d64c905451e511606deef7e59cc1a596dbd537ac24da",
+   "duration": 0.59,
+   "file": "library/fs-510266-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    35.6,
+    36.19
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 7)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-08",
+   "title": "navette de métier à tisser.wav (shuttle 8)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 36.18-36.82 s (one of the 10 cleanest of 65 shuttles); levelled from -21.9 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 5e211e10ed28b4a2eb047099bf4d03e900dddfe85af779064437a8cbff621f92",
+   "duration": 0.64,
+   "file": "library/fs-510266-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    36.18,
+    36.82
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 8)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-09",
+   "title": "navette de métier à tisser.wav (shuttle 9)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 36.81-37.05 s (one of the 10 cleanest of 65 shuttles); levelled from -17.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: cf6d418966e8e36afe8bba00ab70b08a0bc820acb97e4f869977fdf218e3ed2f",
+   "duration": 0.24,
+   "file": "library/fs-510266-09.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    36.81,
+    37.05
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 9)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-510266-10",
+   "title": "navette de métier à tisser.wav (shuttle 10)",
+   "creator": "Na%C3%AFma",
+   "source": "https://freesound.org/s/510266/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.tool",
+   "tags": [
+    "craft",
+    "handcraft",
+    "loom",
+    "weaving"
+   ],
+   "notes": "loom beater / shuttle [P-FOLEY-6] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-510266 at 41.25-41.63 s (one of the 10 cleanest of 65 shuttles); levelled from -41.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 27b8f85f834e3356c215c7ecf249e74a0a97fd00bfba214059f849fa3ab79d17",
+   "duration": 0.38,
+   "file": "library/fs-510266-10.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-510266",
+   "cut": [
+    41.25,
+    41.63
+   ],
+   "attribution": "\"navette de métier à tisser.wav (shuttle 10)\" by Na%C3%AFma, https://freesound.org/s/510266/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
    "id": "fs-513290",
    "legacy": "513290",
    "title": "jungle-creature call",
@@ -8167,6 +9203,325 @@
    "share": true,
    "status": "candidate",
    "attribution": "\"Footsteps or Walking in Hard Crunchy Snow\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-01",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 1)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 2.84-3.33 s (one of the 12 cleanest of 192 snow steps); levelled from -28.1 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 7f6df796a07445f8c6d8d22d8efd9c38de0a327b80dd1ee607ef1ec2dc596fe6",
+   "duration": 0.49,
+   "file": "library/fs-559459-01.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    2.84,
+    3.33
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 1)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-02",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 2)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 4.57-5.01 s (one of the 12 cleanest of 192 snow steps); levelled from -25.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 496a8cb51f2080b3dd5443d34483af255b0247f21c873103a21f6ab807fc641b",
+   "duration": 0.44,
+   "file": "library/fs-559459-02.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    4.57,
+    5.01
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 2)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-03",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 3)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 19.62-20.14 s (one of the 12 cleanest of 192 snow steps); levelled from -31.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: b86bd87546762821e0d485e3b2db0c5535d12de290375e2307e58487f582ef1b",
+   "duration": 0.52,
+   "file": "library/fs-559459-03.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    19.62,
+    20.14
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 3)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-04",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 4)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 25.19-25.82 s (one of the 12 cleanest of 192 snow steps); levelled from -28.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 34f8de99908e463465c857dc81f52fed89992cec19ed8b075326e36c08331ef6",
+   "duration": 0.63,
+   "file": "library/fs-559459-04.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    25.19,
+    25.82
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 4)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-05",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 5)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 25.92-26.29 s (one of the 12 cleanest of 192 snow steps); levelled from -26.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 656b1736b1216d3ff6af92b9e5d23dd1eecebadf71865b4ef567da481b092810",
+   "duration": 0.37,
+   "file": "library/fs-559459-05.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    25.92,
+    26.29
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 5)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-06",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 6)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 26.71-27.11 s (one of the 12 cleanest of 192 snow steps); levelled from -29.6 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 03f57a4868849850341faa86a6e0434e9124b972b46a35c60891f415521d64e1",
+   "duration": 0.4,
+   "file": "library/fs-559459-06.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    26.71,
+    27.11
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 6)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-07",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 7)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 52.93-53.49 s (one of the 12 cleanest of 192 snow steps); levelled from -33.4 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 9f23c86f5d2e774ad3ac2a531e79013ef3a75ca1f25337b9fdb4398a0475838c",
+   "duration": 0.56,
+   "file": "library/fs-559459-07.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    52.93,
+    53.49
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 7)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-08",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 8)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 55.09-55.72 s (one of the 12 cleanest of 192 snow steps); levelled from -40.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: fc36e82dd37a90d00675475dcd42c3de41a951166519a67948565c9627b17a0e",
+   "duration": 0.63,
+   "file": "library/fs-559459-08.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    55.09,
+    55.72
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 8)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-10",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 10)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 69.42-70.05 s (one of the 12 cleanest of 192 snow steps); levelled from -39.8 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 231398c2cdc566c293033a4d1a4747e434a996d0b17246d908183f2e8a1fbf8e",
+   "duration": 0.63,
+   "file": "library/fs-559459-10.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    69.42,
+    70.05
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 10)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-11",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 11)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 72.65-73.28 s (one of the 12 cleanest of 192 snow steps); levelled from -34.3 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: 49c59e52aa78f32acbe3767d8b7a9e910128680b723c82f711f73a370b61105b",
+   "duration": 0.63,
+   "file": "library/fs-559459-11.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    72.65,
+    73.28
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 11)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
+  },
+  {
+   "id": "fs-559459-12",
+   "title": "Footsteps or Walking in Hard Crunchy Snow (snow step 12)",
+   "creator": "mshahen",
+   "source": "https://freesound.org/s/559459/",
+   "license": "cc0",
+   "licenseText": "Creative Commons 0 (CC0 1.0 Universal)",
+   "category": "sfx.move",
+   "tags": [
+    "crunchy",
+    "footstep",
+    "footsteps",
+    "hard",
+    "snow",
+    "snow",
+    "walking"
+   ],
+   "notes": "sfx.foot.step snow [P-FOLEY-1] Freesound HQ preview (mp3); licence read on the sound's page at download. Not auditioned. cut from fs-559459 at 73.35-73.98 s (one of the 12 cleanest of 192 snow steps); levelled from -45.7 to -20 LUFS, peaks under -1 dBTP. Kept by the owner after audition (2026-12-04). SHA256: a8195b00127e9aa806a86c70c863f95a903ac96cf876f23b95eea1c1073a9277",
+   "duration": 0.63,
+   "file": "library/fs-559459-12.mp3",
+   "share": true,
+   "status": "candidate",
+   "cutFrom": "fs-559459",
+   "cut": [
+    73.35,
+    73.98
+   ],
+   "attribution": "\"Footsteps or Walking in Hard Crunchy Snow (snow step 12)\" by mshahen, https://freesound.org/s/559459/, CC0 1.0 Universal (public-domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   {
    "id": "fs-566037",
