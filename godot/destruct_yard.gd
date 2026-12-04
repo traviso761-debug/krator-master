@@ -3,8 +3,13 @@ extends Node3D
 ## thatch long shelter (islanders), a canvas ridge tent beside it (tents), a mud house (yuni) and a rendered stone house
 ## of two storeys (highlands-rustic), each a KDestructible on one KDestructWorld; and an Iziz centurion (vehicles/mechs).
 ##
-##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram|door|post] [--t=<s>] [--until=falling]
-##                                                  [--view=row|shelter|mud|stone|ram|door|post] [--shot=<png>]
+##   godot --path godot res://destruct_yard.tscn -- [--scene=before|fire|blast|ram|door|post|rocket] [--t=<s>] [--until=falling]
+##                                                  [--view=row|shelter|mud|stone|ram|door|post|launcher|holes] [--shot=<png>]
+## rocket: a launch tube on a tripod 24 m off the stone house fires a rocket every 1.4 s at six points across its wall,
+## both storeys and the gable (KDestructRockets: a 320 kPa warhead over 2 m where it strikes). The house is cut finer for
+## it (1.25 m cells, 1.5 m bands), so each rocket holes the wall where it strikes and the stone over the hole spans it
+## (KDestructParams.SPAN_M); one into a hole flies through to what stands behind. Live, a left click fires at the spot
+## clicked (any building, or the ground), V switches between the launcher's view and the wall's, R builds the yard again.
 ## door: a charge at the stone house's front door; the wall chunk it stands in goes, and the kit door falls with it onto
 ## the steps. post: the shelter's corner frame (posts and rails) thrown out of it, resting on its real points.
 ## fire: a torch to the shelter's thatch at 0 s; blast: an Ancient charge (400 kPa, 4 m) at the stone house's front and a
@@ -35,6 +40,15 @@ var door_ents: Dictionary = {}   # building id -> its door entries
 var _args := {}
 var _shot_frames := -1
 var _post: Array = []            # the post scene's [building, chunk index, its way out]
+var rockets: KDestructRockets = null
+var launcher: Node3D = null
+var _aims: Array = []            # the rocket scene's marks on the wall (world), fired in turn
+var _next_fire := 0.0
+var _clicked := false            # a click takes over from the volley
+var _rview := "launcher"
+const ROCKET_EVERY := 1.4
+const ROCKET_CUT := {"cell": 1.25, "band": 1.5}
+const ROCKET_MARKS := [Vector2(-2.7, 2.2), Vector2(-0.2, 2.2), Vector2(2.3, 2.2), Vector2(-1.5, 5.2), Vector2(1.0, 5.2), Vector2(-0.2, 8.2)]
 
 
 func _arg(k: String, d: String = "") -> String:
@@ -68,7 +82,11 @@ func _ready() -> void:
 		var b := KDestructible.new()
 		b.name = String(r[2])
 		dw.add_child(b)
-		b.take(String(r[0]), city.protos[String(r[0])], {"id": String(r[2]), "xf": Transform3D(Basis(), r[1]), "collide": true}, hazards)
+		var o := {"id": String(r[2]), "xf": Transform3D(Basis(), r[1]), "collide": true}
+		if _arg("scene") == "rocket" and String(r[2]) == "stone":
+			# the rockets' target cut finer (1.25 m cells, 1.5 m bands): a hole the size of a window, not a 2.5 m panel
+			o["cut"] = ROCKET_CUT
+		b.take(String(r[0]), city.protos[String(r[0])], o, hazards)
 		dw.buildings.append(b)
 		# its kit doors, tied to the wall chunks they stand in (they fall with them)
 		var ents := KratorKitDoors.add_building_doors(doors, {"id": b.id, "transform": b.transform, "lighting": (b.cut["meta"] as Dictionary).get("lighting", {}),
@@ -117,6 +135,8 @@ func _ready() -> void:
 					var out := Vector3(c.x, 0.0, c.z).normalized()
 					sp._break(i, "shot", out * 2.6 + Vector3(0.0, 1.5, 0.0))
 					_post = [sp, i, out]
+		"rocket":
+			_rockets()
 	var T := float(_arg("t", "0"))
 	# (fast-forwarded with no frames: the landing dust would all hang in the picture at once)
 	for b: KDestructible in dw.buildings:
@@ -135,7 +155,11 @@ func _ready() -> void:
 		# a moment into the fall
 		for k in 4:
 			_tick(0.1)
-	_view(_arg("view", "row"))
+	_view(_arg("view", "launcher" if scene == "rocket" else "row"))
+	if rockets != null:
+		print("destruct_yard: %d rockets fired, %d struck: %s" % [rockets.fired, rockets.strikes.size(), str(rockets.strikes.map(func(s): return "%s %s %d broke" % [s["building"] if s["building"] != "" else "ground", str((s["at"] as Vector3).snappedf(0.1)), (s["broke"] as Array).size()]))])
+		if not _args.has("shot"):
+			_hud()
 	print("destruct_yard: scene %s at %.1f s; %s" % [scene, t, str(dw.buildings.map(func(b): return "%s %d/%d standing, %d burning%s" % [b.id, b.standing_count(), b.chunks.size(), b.burning_count(), " DOWN" if b.down else ""]))])
 	for e_v: Variant in door_ents.get("stone", []):
 		var dn := (e_v as Dictionary)["node"] as Node3D
@@ -178,8 +202,69 @@ func _mech() -> void:
 	print("destruct_yard: the centurion, %.1f x %.1f x %.1f m, %.0f kg (by its box), at %.1f m/s" % [mech_size.x, mech_size.y, mech_size.z, mech_mass, mech_speed])
 
 
+## the rocket scene: the launcher 24 m off the stone house's -z wall, a little to one side, and the marks across the
+## wall's two storeys (aimed through the wall, so a rocket into a hole goes on in)
+func _rockets() -> void:
+	var sb := dw.by_id("stone")
+	if sb == null:
+		return
+	rockets = KDestructRockets.new()
+	rockets.name = "Rockets"
+	add_child(rockets)
+	rockets.dw = dw
+	rockets.fx = fx
+	rockets.struck.connect(func(at: Vector3, bid: String, broke: Array) -> void:
+		print("destruct_yard: %.1f s a rocket strikes %s at %s, %d pieces broken" % [t, bid if bid != "" else ("the ground" if at.y < 0.3 else "nothing (an air burst at its range)"), str(at.snappedf(0.1)), broke.size()]))
+	var fz := _front_z(sb)
+	# three low, two high between them, one in the gable, each in the middle of a cell of the cut with a cell standing
+	# between it and the next, so each makes a hole of its own
+	var centre := sb.to_global(Vector3(0.0, 2.6, fz))
+	launcher = KDestructRockets.make_launcher(centre + Vector3(6.0, -centre.y, -24.0), centre)
+	add_child(launcher)
+	var pivot := launcher.position + Vector3(0.0, 1.15, 0.0)
+	var cs := float(sb.cut.get("cell", KDestructCut.CELL))
+	for a: Vector2 in ROCKET_MARKS:
+		# a mark the launcher's line meets the wall at (not a window's opening): the cell, else one beside it
+		for k: int in [0, -1, 1, -2, 2]:
+			var m := _cell_middle(sb, a + Vector2(k * cs, 0.0))
+			var mark := sb.to_global(Vector3(m.x, m.y, fz + 0.5))
+			var h := sb.ray(pivot, mark + (mark - pivot).normalized() * 0.5)
+			if bool(h["hit"]) and absf(sb.to_local(h["at"]).z - fz) < 0.6:
+				_aims.append(mark)
+				break
+	_next_fire = 0.5
+
+
+## the middle of the cut's cell (x across the wall, y up) that holds `a` (local)
+static func _cell_middle(b: KDestructible, a: Vector2) -> Vector2:
+	var org: Vector2 = b.cut.get("org", Vector2.ZERO)
+	var cs := float(b.cut.get("cell", KDestructCut.CELL))
+	var bd := float(ROCKET_CUT["band"])
+	return Vector2(org.x + (floor((a.x - org.x) / cs) + 0.5) * cs, (floor(a.y / bd) + 0.5) * bd)
+
+
+## the tube turned to `mark`; returns its mouth
+func _aim(mark: Vector3) -> Vector3:
+	var a := launcher.get_node("Aim") as Node3D
+	var pivot := launcher.position + a.position
+	var dir := (mark - pivot).normalized()
+	a.basis = Basis.looking_at(dir, Vector3.UP)
+	return pivot + dir * 1.0
+
+
+func _fire_at(mark: Vector3) -> void:
+	var mouth := _aim(mark)
+	rockets.fire(mouth, mark)
+	fx.spark(mouth, Color(1.0, 0.7, 0.35))
+
+
 func _tick(dt: float) -> void:
 	t += dt
+	if rockets != null:
+		if not _clicked and not _aims.is_empty() and rockets.fired < _aims.size() and t >= _next_fire:
+			_fire_at(_aims[rockets.fired % _aims.size()])
+			_next_fire += ROCKET_EVERY
+		rockets.step(dt)
 	if mech != null and mech_speed > 0.0 and mech.position.z < mech_goal_z:
 		var r := dw.ram(mech.position, Vector3(0.0, 0.0, 1.0), mech_mass, mech_speed, mech_size.x * 0.5, mech_size.y, mech_speed * dt + 0.3)
 		if bool(r["hit"]) and not (r["broke"] as Array).is_empty():
@@ -268,9 +353,71 @@ func _view(v: String) -> void:
 				cam.position = at + out * 4.2 + Vector3(out.z, 0.0, -out.x) * 2.4 + Vector3(0.0, 2.6, 0.0)
 				cam.look_at(at + Vector3(0.0, 0.3, 0.0))
 				print("destruct_yard: the frame lies at %s, its pivot turned %s" % [str(at.snappedf(0.01)), str(pv.basis.get_euler().snappedf(0.01))])
+		"launcher":
+			# over the launcher's shoulder, the wall it is aimed at down the line of fire
+			if launcher != null:
+				var lp := launcher.position
+				var to_wall := (dw.by_id("stone").position + Vector3(0.0, 0.0, _front_z(dw.by_id("stone")))) - lp
+				to_wall.y = 0.0
+				to_wall = to_wall.normalized()
+				var right := Vector3(-to_wall.z, 0.0, to_wall.x)
+				cam.position = lp - to_wall * 7.0 + right * 4.5 + Vector3(0.0, 4.2, 0.0)
+				cam.look_at(lp + to_wall * 15.0 + Vector3(0.0, 1.6, 0.0))
+				_rview = "launcher"
+		"holes":
+			# the struck wall from 13 m off and to one side
+			if not _aims.is_empty():
+				var sb := dw.by_id("stone")
+				var wc := sb.to_global(Vector3(0.0, 2.6, _front_z(sb)))
+				cam.position = wc + Vector3(-7.0, 2.2, -11.0)
+				cam.look_at(wc + Vector3(0.0, 0.2, 0.0))
+				_rview = "holes"
 		_:
 			cam.position = Vector3(2.0, 22.0, -46.0)
 			cam.look_at(Vector3(3.0, 2.0, 0.0))
+
+
+func _hud() -> void:
+	var cl := CanvasLayer.new()
+	add_child(cl)
+	var lb := Label.new()
+	lb.text = "Left click: fire a rocket at that spot    V: switch view    R: build the yard again"
+	lb.position = Vector2(16, 12)
+	lb.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	lb.add_theme_constant_override("shadow_offset_x", 1)
+	lb.add_theme_constant_override("shadow_offset_y", 1)
+	cl.add_child(lb)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if rockets == null or _shot_frames >= 0:
+		return
+	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mp := (e as InputEventMouseButton).position
+		var a := cam.project_ray_origin(mp)
+		var b := a + cam.project_ray_normal(mp) * 300.0
+		var best := {"hit": false, "t": INF}
+		for bd: KDestructible in dw.buildings:
+			var h := bd.ray(a, b)
+			if bool(h["hit"]) and float(h["t"]) < float(best["t"]):
+				best = h
+		var mark: Vector3
+		if bool(best["hit"]):
+			mark = best["at"]
+		else:
+			var g: Variant = Plane(Vector3.UP, 0.0).intersects_segment(a, b)
+			if g == null:
+				return
+			mark = g
+		_clicked = true
+		# aimed a little past the spot, so it strikes the face there and not short of it
+		_fire_at(mark + (mark - launcher.position).normalized() * 0.3)
+	elif e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo:
+		match (e as InputEventKey).keycode:
+			KEY_V:
+				_view("holes" if _rview == "launcher" else "launcher")
+			KEY_R:
+				get_tree().reload_current_scene()
 
 
 func _process(dt: float) -> void:

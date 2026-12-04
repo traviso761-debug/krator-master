@@ -83,7 +83,7 @@ func take(p_pid: String, proto: Dictionary, o: Dictionary = {}, hz: KHazardSet =
 	collide = bool(o.get("collide", false))
 	if o.has("xf"):
 		transform = o["xf"]
-	cut = KDestructCut.cut(pid, proto)
+	cut = KDestructCut.cut(pid, proto, true, o.get("cut", {}))
 	chunks = cut["chunks"]
 	var meta: Dictionary = cut["meta"]
 	w = float(meta.get("w", 6.0))
@@ -230,6 +230,36 @@ func blast(at: Vector3, radius: float, force: float) -> Array:
 			out.append(chunks[i]["id"])
 	_settle()
 	return out
+
+
+## the first standing piece along the segment from -> to (world), on its own triangles (its box only narrows the search):
+## {hit, at (world), t (0..1 along the segment), chunk (index), normal (world, facing back along the segment)}
+func ray(from: Vector3, to: Vector3) -> Dictionary:
+	var best := {"hit": false, "t": INF}
+	var xf := _world_xf()
+	var xi := xf.affine_inverse()
+	var a := xi * from
+	var b := xi * to
+	var L := a.distance_to(b)
+	if L < 1e-5:
+		return best
+	for i in chunks.size():
+		if String(st[i]["state"]) != "standing":
+			continue
+		if (chunks[i]["aabb"] as AABB).grow(0.05).intersects_segment(a, b) == null:
+			continue
+		var T := KDestructCut.tris(chunks[i])
+		for k in range(0, T.size() - 2, 3):
+			var hp: Variant = Geometry3D.segment_intersects_triangle(a, b, T[k], T[k + 1], T[k + 2])
+			if hp == null:
+				continue
+			var tt := a.distance_to(hp as Vector3) / L
+			if tt < float(best["t"]):
+				var n := (T[k + 1] - T[k]).cross(T[k + 2] - T[k]).normalized()
+				if n.dot(b - a) > 0.0:
+					n = -n
+				best = {"hit": true, "t": tt, "at": xf * (hp as Vector3), "chunk": i, "normal": (xf.basis * n).normalized()}
+	return best
 
 
 static func _dist_to_box(p: Vector3, ab: AABB) -> float:
@@ -629,7 +659,7 @@ func _settle() -> void:
 		for i in chunks.size():
 			if alive[i] == 0 or int(chunks[i]["cost0"]) < 0:
 				continue
-			var slack := int(KDestructParams.mat(String(chunks[i]["cls"]))["slack"])
+			var slack := KDestructParams.span_hops(String(chunks[i]["cls"]), float(cut.get("cell", KDestructCut.CELL)))
 			if cost[i] < 0 or cost[i] > int(chunks[i]["cost0"]) + slack:
 				_break(i, "support", Vector3.ZERO)
 				fell = true

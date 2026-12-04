@@ -10,6 +10,8 @@ extends RefCounted
 ## materials' slack that decides what still stands is KDestructParams'.
 ##
 ##   var cut := KDestructCut.cut(pid, proto)    cached by pid
+##   KDestructCut.cut(pid, proto, true, {"cell": 1.25, "band": 1.5})   a finer cut (a rocket's hole the size of a window,
+##                                              not a 2.5 m panel); cached apart; cut.cell is the cell it was cut to
 ##   cut.chunks[i] = {id, phase ("foot" | "wall" | "roof"), aabb, area, mass, cls, burn_cls, mix, mesh, under, beside,
 ##                    ground, cost0, tris}
 
@@ -21,6 +23,13 @@ const GROW := 0.3
 const OVERLAP := 0.25           # plans overlapping this much (or half the thinner one) bear one on the other
 
 static var _cache := {}
+# the cell, band and longest edge of the cut being made (CELL, BAND, MAX_EDGE but for a finer cut's)
+static var _cell := CELL
+static var _band := BAND
+static var _max_edge := MAX_EDGE
+# where the wall cells start (x, z): 0 for the default cut; a finer cut starts at the building's own corner, so a wall
+# on its edge lies whole inside its first cell and is not sliced into a skin and a core
+static var _org := Vector2.ZERO
 
 
 ## a surface's vertex pool: its own arrays and every split's midpoints (members, so appends happen in place: a packed
@@ -80,17 +89,52 @@ class Pool:
 		return m
 
 
-static func cut(pid: String, proto: Dictionary, caps: bool = true) -> Dictionary:
+static func cut(pid: String, proto: Dictionary, caps: bool = true, fine: Dictionary = {}) -> Dictionary:
+	var cell := float(fine.get("cell", CELL))
+	var band := float(fine.get("band", BAND))
 	var ckey := pid if caps else pid + "#open"
+	if cell != CELL or band != BAND:
+		ckey += "#%.2fx%.2f" % [cell, band]
 	if _cache.has(ckey):
 		return _cache[ckey]
+	_cell = cell
+	_band = band
+	_max_edge = MAX_EDGE
+	_org = Vector2.ZERO
+	if cell != CELL or band != BAND:
+		_max_edge = minf(MAX_EDGE, cell * 0.6)
+		_org = Vector2(INF, INF)
+		for s_v: Variant in proto.get("surfaces", []):
+			var s: Dictionary = s_v
+			var arrays: Array = s.get("arrays", [])
+			if arrays.is_empty() and s.get("mesh") is Mesh:
+				arrays = (s["mesh"] as Mesh).surface_get_arrays(int(s.get("surface_index", 0)))
+			if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+				continue
+			for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				_org = Vector2(minf(_org.x, v.x), minf(_org.y, v.z))
+		if _org.x == INF:
+			_org = Vector2.ZERO
+		_org -= Vector2(0.01, 0.01)
+	var out := _cut(pid, proto, caps)
+	out["cell"] = cell
+	out["org"] = _org
+	_cell = CELL
+	_band = BAND
+	_max_edge = MAX_EDGE
+	_org = Vector2.ZERO
+	_cache[ckey] = out
+	return out
+
+
+static func _cut(pid: String, proto: Dictionary, caps: bool) -> Dictionary:
 	var meta: Dictionary = proto.get("meta", {})
 	var msurfs: Array = meta.get("surfaces", [])
 	var surfaces: Array = proto.get("surfaces", [])
 	var buckets := {}        # chunk key -> {phase, surf: {si: Array of pool indices}}
 	var pools: Array = []    # [Pool] per surface
 	var tri_total := 0
-	var lim := MAX_EDGE * MAX_EDGE
+	var lim := _max_edge * _max_edge
 	for si in surfaces.size():
 		var s: Dictionary = surfaces[si]
 		var arrays: Array = s.get("arrays", [])
@@ -161,9 +205,7 @@ static func cut(pid: String, proto: Dictionary, caps: bool = true) -> Dictionary
 		chunks.append(_chunk(pid, key, buckets[key], surfaces, msurfs, pools, edges_all, caps))
 	_backing(chunks)
 	_supports(chunks)
-	var out := {"pid": pid, "chunks": chunks, "tris": tri_total, "meta": meta, "caps": caps}
-	_cache[ckey] = out
-	return out
+	return {"pid": pid, "chunks": chunks, "tris": tri_total, "meta": meta, "caps": caps}
 
 
 ## an edge by its two ends' places (to the millimetre), either way round: the pair in order as a Basis's first two rows
@@ -207,7 +249,7 @@ static func _key(phase: String, c: Vector3) -> String:
 		"roof":
 			return "roof:%d:%d" % [floori(c.x / ROOF_CELL), floori(c.z / ROOF_CELL)]
 		_:
-			return "wall:%d:%d:%d" % [floori(c.x / CELL), floori(c.z / CELL), floori(c.y / BAND)]
+			return "wall:%d:%d:%d" % [floori((c.x - _org.x) / _cell), floori((c.z - _org.y) / _cell), floori(c.y / _band)]
 
 static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msurfs: Array, pools: Array, edges_all: Dictionary = {}, caps: bool = true) -> Dictionary:
 	var mesh := ArrayMesh.new()
@@ -355,8 +397,9 @@ static func _chunk(pid: String, key: String, b: Dictionary, surfaces: Array, msu
 	var plan := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 	var kp := key.split(":")
 	if kp.size() >= 3:
-		var cs := ROOF_CELL if kp[0] == "roof" else CELL
-		var cell := Rect2(float(kp[1]) * cs, float(kp[2]) * cs, cs, cs)
+		var cs := ROOF_CELL if kp[0] == "roof" else _cell
+		var o := Vector2.ZERO if kp[0] == "roof" else _org
+		var cell := Rect2(o.x + float(kp[1]) * cs, o.y + float(kp[2]) * cs, cs, cs)
 		var clip := cell.intersection(plan)
 		if clip.size.x > 0.0 or clip.size.y > 0.0:
 			plan = clip

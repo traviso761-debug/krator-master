@@ -192,7 +192,41 @@ Then (2026-12-04, the three known issues, owner's yes):
   `13_door_on_step` (the stone house's door leaning on its steps in the heap), `14_heap_path` (`party_yard --demo=heap`:
   a raider's path, in yellow, goes round the stone house's heap and its blocks, in red).
 
+Then (2026-12-04, the owner: "a demo where a rocket launcher blows holes in a building"):
+- **`KDestructRockets`** (`kdestruct_rockets.gd`): a rocket flies from its launcher toward its mark and on past it.
+  Each step's flight is tested against every building's standing pieces by `KDestructible.ray` (their own triangles,
+  so a window or door opening is open) and the ground. Where it strikes, its warhead is a blast on the world: 320 kPa
+  over 1.2 m, through the same `blast` every cause uses. Stone breaks within about 0.47 m of the strike, earth 0.68 m,
+  timber 0.86 m. Its look: a body, a motor flame and light, a soft smoke trail laid by distance flown, and
+  `KCombatFx.blast` at the strike. `make_launcher(at, mark)` is a tube on a tripod.
+- **A finer cut** for a building that is to take holes: `take(..., {"cut": {"cell": 1.25, "band": 1.5}})`
+  (`KDestructCut.cut`'s `fine`, cached apart). Its wall cells start at the building's own corner, so a wall on the edge
+  is not sliced into a skin and a core. The stone house cuts to 297 pieces in about 0.63 s; the default cut (73) is
+  unchanged.
+- **A material's span in metres** (`KDestructParams.SPAN_M`, PROPOSED to the Sim master): stone, brick, earth and
+  paving 1.3 m (masonry arches over an opening a metre and a bit wide). Everything else spans its slack x 2.5 m, and
+  the support pass turns a span into hops of the cut's own cell (`span_hops`). At the default cut every material spans
+  exactly its slack, so nothing cut the default way stands or falls differently. Cut fine, stone spans a one-cell hole.
+- `destruct_yard.tscn --scene=rocket`: the stone house, cut fine, takes a six-rocket volley from 24 m. The marks are
+  three low, two high and one in the gable, each at a cell's middle, and each checked by a ray from the launcher (a mark
+  whose line goes through a window moves a cell). Live, a left click fires at the spot clicked, V switches between
+  the launcher's view and the wall's, and R builds the yard again.
+- Test `tests/destruct/rocket_test.gd` (17 checks):
+  - The ray meets the wall's face; past the side it meets nothing (negative).
+  - A rocket holes the wall within its reach and the house stands.
+  - One aimed past the house breaks nothing of it (negative).
+  - A second rocket at the hole flies on through it.
+  - The same warhead holes earth wider than stone.
+  - The default cut spans every material's slack and keeps its 73 pieces and 11735 triangles, as before.
+  - Cut fine, a hole is one cell and the wall over it stands; with no span the wall over it falls (negative).
+- GPU shots, inspected: `15_rocket_flight` (the launcher, the trail, a rocket striking the wall) and `16_rocket_holes`
+  (the house standing after the volley: a hole through the gable, holes into the ground floor, the wall over each spanning
+  it).
+
 Known, not fixed:
+- A rocket's hole is a whole cell of the cut (1.25 m by 1.5 m at its finest), not the warhead's own round hole.
+- A building cut fine has four times the pieces: its cut costs about 0.6 s at first use, and a full collapse of it will
+  cost more than the default's.
 - Settling costs time: the stone house's worst frame at full collapse is about 300 ms (about 160 ms before).
 - The centre of mass is the faces' centroid (a hollow shell's), not a solid's.
 - A piece rests on the ground and the standing footing only, never on other debris, so pieces can overlap in a heap.

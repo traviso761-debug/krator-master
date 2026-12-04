@@ -77,6 +77,21 @@ static func mat(cls: String) -> Dictionary:
 	return MATS.get(cls, MATS["plain"])
 
 
+## PROPOSED (2026-12-04, to the Sim master): how far a material spans over a gap below it, in metres. Masonry arches over
+## an opening about a metre and a bit wide (a window's, a rocket's hole), so the wall over a small hole stands. A material
+## not here spans its slack in cells of the default cut (slack x KDestructCut.CELL). At the default cut (2.5 m cells)
+## 1.3 m is no hop at all, so every building cut the default way stands and falls exactly as before; at a finer cut
+## (KDestructCut.cut's `fine`) it is one hop of 1.25 m.
+static var SPAN_M := {"stone": 1.3, "brick": 1.3, "earth": 1.3, "paving": 1.3}
+
+
+## the sideways hops of support a chunk of `cls` spans in a cut of `cell` metres
+static func span_hops(cls: String, cell: float) -> int:
+	var m := mat(cls)
+	var span := float(SPAN_M.get(cls, float(m["slack"]) * KDestructCut.CELL))
+	return int(floor(span / maxf(cell, 0.01) + 1e-6))
+
+
 const SKINS := ["canvas", "hide", "felt", "rope", "fibre", "leather", "silk", "cloth", "rug", "carpet"]
 
 
@@ -99,6 +114,7 @@ static func adopt(d: Dictionary) -> void:
 		rec.merge(d["MATS"][cls], true)
 		MATS[cls] = rec
 	FIRE.merge(d.get("FIRE", {}), true)
+	SPAN_M.merge(d.get("SPAN_M", {}), true)
 	BODY_FILL = float(d.get("BODY_FILL", BODY_FILL))
 	CRUSH_K = float(d.get("CRUSH_K", CRUSH_K))
 
