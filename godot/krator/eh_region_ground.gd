@@ -14,8 +14,9 @@
 ##     5-8  128..1024 m   to 262 km      the 128 m layer over the whole region (to the horizon)
 ## Each ring is the chunks (64 x 64 cells) within two of its parent's chunks of its centre (snapped to the parent's chunk), less
 ## the finer ring's square, so a chunk is a pure function of (level, i, j): built once on a worker, kept while it is in reach.
-## The rings meet under skirts (es_ground's), the coarser a little lower. A coarse chunk stays drawn until all four finer ones
-## over it are built, and a fine chunk leaving its ring until its parent is, so the ground never shows a hole while it streams.
+## The rings meet under skirts (es_ground's), the coarser a little lower. A coarse chunk stays drawn until every finer chunk
+## over its area is built (to level 0), and a fine chunk leaving its ring until its parent is; the level-5 chunks under ring 4
+## are built first as a fallback (_plan_fallback), so the ground never shows a hole while it streams, even after a jump.
 ## Round each settlement its own bake (godot/data/<site>/ground.json: the basin its town is laid in, its spring, its streets)
 ## is blended in over its mid ring's outer 1.6 km, so the towns stand on the ground they were laid on.
 ## The scene's frame is a settlement's (Guari's seat by default: metres east and south of its px), so Guari's town, trails and
@@ -32,7 +33,9 @@ const LAKE_R := 14000.0              # lagunas drawn within this of the eye
 const MODEL_LAKE_R := 60000.0        # a model lake's rows (the Xanadu sphere's), from their boxes
 const STREAM_R := 6000.0             # streams drawn within this
 const MAX_TASKS := 10                # chunks building on workers at once
+const WIDE_TASKS := 5                # of them, kept for the wide layer's chunks while the tile levels are busy
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
+const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
 var idx_dir := IDX_DIR               # the bake's folder (krator/xa_region_ground.gd points it at the Xanadu sphere's)
@@ -69,8 +72,12 @@ var chunks := {}                     # key -> {"node": MeshInstance3D or null, "
 var _results: Array = []             # finished worker builds, waiting for the main thread
 var _rmutex := Mutex.new()
 var _tasks := 0
-var _queue: Array = []               # keys to build, nearest first
+var _queue: Array = []               # keys to build on the 16 m tiles (levels 0-4), nearest first
+var _queue_wide: Array = []          # keys to build on the wide layer (levels 5-8, the fallback first): quick, so they never wait
+var _tasks_wide := 0                 # behind the tiles' slow reads (WIDE_TASKS workers are theirs)
 var _want := {}                      # the chunks the rings want this update: key -> true
+var _fallback := {}                  # level-5 chunks under ring 4, drawn while the finer ground over them streams in
+var fallback_on := true              # off only for the hole test's negative (tests/ground_holes_test.gd)
 var _rings: Array = []               # per level: [centre Vector2, half-extent]
 var _last_cam := Vector3(INF, INF, INF)
 var _lake_nodes := {}
@@ -676,7 +683,7 @@ func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
 	if root == null:
 		return
 	_update_sites(cam.x, cam.z)
-	if Vector2(cam.x - _last_cam.x, cam.z - _last_cam.z).length() > 24.0 or _queue.is_empty() and _tasks == 0 and not ready_once:
+	if Vector2(cam.x - _last_cam.x, cam.z - _last_cam.z).length() > 24.0 or _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0 and not ready_once:
 		_last_cam = cam
 		_plan(cam)
 	_kick()
@@ -747,8 +754,72 @@ func _plan(cam: Vector3) -> void:
 					add.append([float(lv) * 0.25 + d * 0.2 + float(lv), k])
 	add.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for a_v: Variant in add:
-		_queue.append((a_v as Array)[1])
+		var ak: int = (a_v as Array)[1]
+		if int((chunks[ak] as Dictionary)["lv"]) >= FALLBACK_LV:
+			_queue_wide.append(ak)
+		else:
+			_queue.append(ak)
+	_plan_fallback(cp)
 	_visibility()
+
+
+## the fallback (the owner, 2026-12-04: "far terrain loads a second or two before medium-far terrain and leaves hollow spots"):
+## levels 0 to 4 read the 16 m tiles and come slowly, levels 5 up the wide layer and come at once, so after a jump (or the
+## first frame) the mid rings were holes until their tiles were read. The level-5 chunks under ring 4's square are built first
+## (cheap), and each stays drawn, a little lower, until every finer chunk over its area is (_area_drawn, checked to level 0)
+func _plan_fallback(cp: Vector2) -> void:
+	_fallback.clear()
+	if not fallback_on:
+		return
+	var cm := chunk_m(FALLBACK_LV)
+	var box: Rect2 = _ring_box(FALLBACK_LV - 1)
+	var fb_add: Array = []
+	for j in range(int(round(box.position.y / cm)), int(round(box.end.y / cm))):
+		for i in range(int(round(box.position.x / cm)), int(round(box.end.x / cm))):
+			var k := _key(FALLBACK_LV, i, j)
+			if _want.has(k):
+				continue
+			var c: Variant = chunks.get(k)
+			if c != null:
+				_fallback[k] = true           # built, or on its way: kept while _visibility says its area needs it
+				continue
+			if _area_drawn(FALLBACK_LV, i, j):
+				continue
+			_fallback[k] = true
+			chunks[k] = {"node": null, "lv": FALLBACK_LV, "i": i, "j": j, "state": 0}
+			var d := Vector2(i * cm + cm * 0.5 - cp.x, j * cm + cm * 0.5 - cp.y).length()
+			fb_add.append([d, k])
+	fb_add.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for a_v: Variant in fb_add:
+		_queue_wide.push_front((a_v as Array)[1])   # farthest pushed first, so the nearest builds first
+
+
+## ring lv's square (its chunks, and the finer rings' inside it)
+func _ring_box(lv: int) -> Rect2:
+	var c: Vector2 = _rings[lv][0]
+	var e: float = _rings[lv][1]
+	return Rect2(c.x - e, c.y - e, 2.0 * e, 2.0 * e)
+
+
+## is the area of chunk (lv, i, j) drawn by finer chunks? Each of its four children is drawn if the rings want it, or, if it is in
+## the finer ring's square, its own area is drawn, down to level 0. A child outside every finer ring is nobody's to draw (true)
+func _area_drawn(lv: int, i: int, j: int) -> bool:
+	if lv == 0:
+		return true
+	var cm := chunk_m(lv - 1)
+	for dj in range(2):
+		for di in range(2):
+			var ci := i * 2 + di
+			var cj := j * 2 + dj
+			var ck := _key(lv - 1, ci, cj)
+			if _want.has(ck):
+				var cc: Variant = chunks.get(ck)
+				if cc == null or (cc as Dictionary)["node"] == null:
+					return false
+			elif lv - 1 > 0 and _ring_box(lv - 2).has_point(Vector2(ci * cm + cm * 0.5, cj * cm + cm * 0.5)):
+				if not _area_drawn(lv - 1, ci, cj):
+					return false
+	return true
 
 
 ## a drawn chunk is shown while wanted; one not wanted any more stays until what replaces it is drawn, then goes
@@ -763,27 +834,20 @@ func _visibility() -> void:
 			if node != null:
 				node.visible = true
 			continue
-		# not wanted: either under the finer ring (shown until its four children are drawn) or out past its ring
-		var covered := false
+		# not wanted: either under the finer ring (shown until every finer chunk over its area is drawn, to level 0: a fallback
+		# chunk is one of these) or out past its ring
 		var i: int = c["i"]
 		var j: int = c["j"]
 		if lv > 0:
-			var all_built := true
-			var any_wanted := false
-			for dj in range(2):
-				for di in range(2):
-					var ck := _key(lv - 1, i * 2 + di, j * 2 + dj)
-					if _want.has(ck):
-						any_wanted = true
-						var cc: Variant = chunks.get(ck)
-						if cc == null or int((cc as Dictionary)["state"]) != 1 or (cc as Dictionary)["node"] == null:
-							all_built = false
-			if any_wanted:
-				covered = all_built
+			var cm := chunk_m(lv)
+			if _ring_box(lv - 1).has_point(Vector2(i * cm + cm * 0.5, j * cm + cm * 0.5)):
+				var drawn := _area_drawn(lv, i, j)
 				if node != null:
-					node.visible = not all_built
-				if all_built:
+					node.visible = not drawn
+				if drawn:
 					drop.append(k)
+				elif not _fallback.has(k) and node == null:
+					drop.append(k)            # queued once, not drawn, and nobody's fallback now: let it go
 				continue
 		# out past its ring: kept while its parent is not yet drawn
 		if lv + 1 < LEVEL_CELLS.size():
@@ -805,15 +869,23 @@ func _visibility() -> void:
 
 
 func _kick() -> void:
-	while _tasks < MAX_TASKS and not _queue.is_empty():
-		var k: int = _queue.pop_front()
+	while _tasks < MAX_TASKS:
+		var k := -1
+		if not _queue_wide.is_empty() and (_tasks_wide < WIDE_TASKS or _queue.is_empty()):
+			k = _queue_wide.pop_front()
+		elif not _queue.is_empty():
+			k = _queue.pop_front()
+		else:
+			break
 		var c: Variant = chunks.get(k)
-		if c == null or not _want.has(k):
+		if c == null or not _want.has(k) and not _fallback.has(k):
 			if c != null and int((c as Dictionary)["state"]) == 0 and (c as Dictionary)["node"] == null:
 				chunks.erase(k)
 			continue
 		_tasks += 1
 		var lv: int = (c as Dictionary)["lv"]
+		if lv >= FALLBACK_LV:
+			_tasks_wide += 1
 		var i: int = (c as Dictionary)["i"]
 		var j: int = (c as Dictionary)["j"]
 		WorkerThreadPool.add_task(_build_chunk_task.bind(k, lv, i, j), true, "eh ground chunk")
@@ -823,7 +895,7 @@ func _build_chunk_task(k: int, lv: int, i: int, j: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	var arr: Array = _chunk_arrays(lv, i, j)
 	_rmutex.lock()
-	_results.append([k, arr])
+	_results.append([k, arr, lv])
 	stats["chunk_us"] = int(stats.get("chunk_us", 0)) + (Time.get_ticks_usec() - t0)
 	_rmutex.unlock()
 
@@ -841,6 +913,8 @@ func _drain_results() -> void:
 	for r_v: Variant in take:
 		var r: Array = r_v
 		_tasks -= 1
+		if int(r[2]) >= FALLBACK_LV:
+			_tasks_wide -= 1
 		var k: int = r[0]
 		var c: Variant = chunks.get(k)
 		if c == null:
@@ -865,7 +939,7 @@ func _drain_results() -> void:
 		stats["ground_tris"] = int(stats.get("ground_tris", 0)) + int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
 	stats["ground_chunks"] = chunks.size()
 	_visibility()
-	if not ready_once and _queue.is_empty() and _tasks == 0:
+	if not ready_once and _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0:
 		ready_once = true
 
 
@@ -1299,7 +1373,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 
 ## every wanted chunk built (the loading screen and the tests wait on it)
 func is_settled() -> bool:
-	return ready_once and _queue.is_empty() and _tasks == 0
+	return ready_once and _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0
 
 
 # ---------------------------------------------------------------------------------------------------------- collision
