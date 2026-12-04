@@ -73,6 +73,27 @@ KNAMES.def({ id: 'drumtorus', tongue: 'Vinvolk / Rinkvolk', peoples: ['voth_arco
     volk: [['of the Vinvolk', 'of Drum'], ['of the Rinkvolk', 'of Torus']]
   },
   patterns: [{ w: 1, p: 'given house volk', note: 'given name, house, and the people (thin rules)' }] });
+/* Voth's vassals (the SW arcologies' levy, kits/sw-arcology's `voth-vassal` pack): Komm, the vassals' Common (tools/names/tongues/komm.py).
+   The owner, 2026-12-04: "English but sort of worn down in a Star Wars flavour". Unstressed vowels fall out (Benjmin, Kristfer, Mshel),
+   long vowels go short, c is k; every name has a barracks clip (Robbs, Duggs, Redge, Jyn), and a family is a worn English surname
+   (Tompsan, Kuper, Woker) or a two-word deed-name the levy gives (Darklyter, Stormryder), as Wedge Antilles and Biggs Darklighter are
+   English made strange. A Chichani master calls his slave by the clip and hlev. */
+KNAMES.def({ id: 'vothvassal', tongue: 'Komm', peoples: ['voth_vassal'], givenSlot: 'given', sexed: ['short'],
+  lists: {
+    given: KNAMES.gen('vothvassal', 'given', []),
+    short: KNAMES.gen('vothvassal', 'short', []),
+    sur: KNAMES.gen('vothvassal', 'sur', []),
+    root: KNAMES.gen('vothvassal', 'root', []),
+    agent: [['Lyter', 'lighter'], ['Ryder', 'rider'], ['Runer', 'runner'], ['Breker', 'breaker'], ['Siker', 'seeker'], ['Kaster', 'caster'],
+      ['Meker', 'maker'], ['Holer', 'hauler'], ['Kiper', 'keeper'], ['Bynder', 'binder'], ['Kuter', 'cutter'], ['Word', 'ward']],
+    hlev: [['hlev', 'slave (the Chichani word)']]
+  },
+  patterns: [
+    { w: 4, p: 'short sur', note: 'the barracks clip and the family' },
+    { w: 2, p: 'given sur', note: 'the full worn name and the family' },
+    { w: 2, p: 'short root +agent:lower', note: 'the clip and a deed-name the levy gave (Darklyter)' },
+    { w: 1, rank: 'slave', p: 'short hlev', note: "a slave: the clip, and the Chichani's hlev" }
+  ] });
 /* ---------- Written since (2026-12-03, the names session): tongues with a tab on the tongues page ---------- */
 /* Tiguantin (the Guari highlanders): Qori, the Qori tab of the tongues page (tools/names/tongues/qori.py on tools/names/qori.py's rules;
    the thin Quechua-shaped rules it replaces were PROPOSAL-NAMES.md section 3.6's): voiced stops unvoiced, three vowels, the uvular q, no

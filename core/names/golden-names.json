@@ -8366,6 +8366,170 @@
    }
   },
   {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:0",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ema Ford",
+    "typed": "Ema Ford",
+    "key": "ema ford",
+    "gloss": "Emma + Ford",
+    "sex": "f",
+    "given": "Ema"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:1",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Gladda hlev",
+    "typed": "Gladda hlev",
+    "key": "gladda hlev",
+    "gloss": "Gladys + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Gladda"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:2",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Kar Grin",
+    "typed": "Kar Grin",
+    "key": "kar grin",
+    "gloss": "Caroline + Green",
+    "sex": "f",
+    "given": "Kar"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:3",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Ester hlev",
+    "typed": "Ester hlev",
+    "key": "ester hlev",
+    "gloss": "Esther + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Ester"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:4",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Ralf Hunt",
+    "typed": "Ralf Hunt",
+    "key": "ralf hunt",
+    "gloss": "Ralph + Hunt",
+    "sex": "m",
+    "given": "Ralf"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:5",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Ruba hlev",
+    "typed": "Ruba hlev",
+    "key": "ruba hlev",
+    "gloss": "Ruby + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Ruba"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:6",
+   "opt": {
+    "rank": "common"
+   },
+   "expect": {
+    "name": "Dyna Smit",
+    "typed": "Dyna Smit",
+    "key": "dyna smit",
+    "gloss": "Dinah + Smith",
+    "sex": "f",
+    "given": "Dyna"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 2,
+   "id": "vothvassal:7",
+   "opt": {
+    "rank": "slave",
+    "sex": "f"
+   },
+   "expect": {
+    "name": "Mol hlev",
+    "typed": "Mol hlev",
+    "key": "mol hlev",
+    "gloss": "Molly + slave (the Chichani word)",
+    "sex": "f",
+    "given": "Mol"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 3,
+   "id": "vothvassal:8",
+   "opt": {
+    "rank": "common",
+    "kin": {
+     "father": "Peter"
+    }
+   },
+   "expect": {
+    "name": "Gurta Brijwter",
+    "typed": "Gurta Brijwter",
+    "key": "gurta brijwter",
+    "gloss": "Gertrude + Bridgewater",
+    "sex": "f",
+    "given": "Gurta"
+   }
+  },
+  {
+   "culture": "vothvassal",
+   "world": 1,
+   "id": "vothvassal:9",
+   "opt": {
+    "rank": "slave"
+   },
+   "expect": {
+    "name": "Burn hlev",
+    "typed": "Burn hlev",
+    "key": "burn hlev",
+    "gloss": "Bernard + slave (the Chichani word)",
+    "sex": "m",
+    "given": "Burn"
+   }
+  },
+  {
    "culture": "xanadu",
    "world": 1,
    "id": "xanadu:0",
@@ -9796,12 +9960,32 @@
    "chichani"
   ],
   [
+   "voth-vassal",
+   "vothvassal"
+  ],
+  [
+   "voth-vassals",
+   "vothvassal"
+  ],
+  [
    "voth_arcologies",
    "drumtorus"
   ],
   [
+   "voth_vassal",
+   "vothvassal"
+  ],
+  [
+   "voth_vassals",
+   "vothvassal"
+  ],
+  [
    "vothic",
    "chichani"
+  ],
+  [
+   "vothvassal",
+   "vothvassal"
   ],
   [
    "wildcat",
