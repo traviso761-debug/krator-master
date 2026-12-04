@@ -83,13 +83,15 @@ The `xan.*` ids that already exist stay (`xan.citadel`, `xan.gihon`, `xan.pher`,
 - **Trudge.** `travel.trudge_ms` 1.1 m/s at labour 1. Thirst reaches 60 in 3.9 game hours (4.7 running). A 55 km gap
   laden is 56 real minutes and 28 game hours: a camp. An 8 km gap is 20.5 real minutes and 10.2 game hours, with one
   drink from the packs.
-- **Ledger**: 21 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
+- **Run by default** (the owner, 2026-12-04: "Yes run by default"; no town clock). `travel.default_gait`: run, walk as a
+  player toggle (06 builds it), trudge when overloaded; ledger `gait-run-default`. Checked: a game day of running about
+  a town (16 h awake) costs 4 skin draughts of 6 and 3 rations, the night's sleep undoes it, a party is first thirsty
+  4.7 game hours after a full drink, and a 1 km town is 1.4 game hours across (`KPARAMS.day`, `KPARAMS.crossKm`).
+- **Ledger**: 22 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
 **Open decisions**
-- Owner: compression, picked from 01's shots (1:7, 1:13, 1:20); `test-params.js` holds its band at 1:20. Also: at 48 real
-  minutes a day, a walk is dear in game time (1 km at 1.35 m/s is 6.2 game hours). That is fine for travel, but in a 1:1
-  town crossing it at a walk costs hours. Is that wanted, as in Kenshi, or is in-town movement on its own clock?
+- Owner: compression, picked from 01's shots (1:7, 1:13, 1:20); `test-params.js` holds its band at 1:20.
 - The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
 - For the needs sub-session: one need vocabulary; the traits (ledger `traits-two-meanings`); the isle demo's thirst; the
   four day lengths (`godot-four-days`).

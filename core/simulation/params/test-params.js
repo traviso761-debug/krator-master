@@ -52,7 +52,7 @@ T.neg('a reader keeping its own constant is caught', t => movedProblems(P, t).le
 /* ---- 3. mirrors: the JS tunes that still keep a copy ---- */
 function evalExpr(m) {
   const src = read(m.file);
-  if (m.grep) { const g = new RegExp(m.grep).exec(src); const o = {}; (m.keys || []).forEach((k, i) => { o[k] = g ? +g[i + 1] : undefined; }); return o; }
+  if (m.grep) { const g = new RegExp(m.grep).exec(src); const o = {}; (m.keys || []).forEach((k, i) => { o[k] = g ? +g[i + 1] : undefined; }); return m.single ? o[m.keys[0]] : o; }
   const c = Object.assign({ console: { log() {}, warn() {} } }, clone(m.stub || {}));
   vm.createContext(c); vm.runInContext(src, c, { filename: m.file });
   return vm.runInContext('JSON.parse(JSON.stringify(' + m.expr + '))', c);
@@ -62,7 +62,7 @@ function mirrorProblems(doc, ev) {
   for (const [id, e] of Object.entries(doc.params)) for (const m of e.mirrors || []) {
     let got; try { got = ev(m); } catch (err) { out.push(id + ' ' + m.file + ': ' + err.message); continue; }
     const base = m.at ? m.at.split('.').reduce((o, k) => o == null ? o : o[k], e.value) : e.value;   /* `at`: the mirror is a part of the value */
-    if (m.keys) { for (const k of m.keys) { const want = base == null ? undefined : base[k];
+    if (m.keys && !m.single) { for (const k of m.keys) { const want = base == null ? undefined : base[k];
       if (JSON.stringify(got[k]) !== JSON.stringify(want) && +got[k] !== +want) out.push(id + '.' + k + ': ' + m.file + ' has ' + JSON.stringify(got[k]) + ', table ' + JSON.stringify(want)); } }
     else if (JSON.stringify(got) !== JSON.stringify(base) && +got !== +base) out.push(id + ': ' + m.file + ' has ' + JSON.stringify(got));
   }
@@ -117,12 +117,22 @@ function pacingProblems(doc) {
   if (!(tr.pace < wk && tr.pace >= 0.5)) out.push('the trudge ' + tr.pace + ' m/s is not between 0.5 and the walk ' + wk);
   if (!(K.hoursTo(60, K.get('travel.labour').trudge) < K.hoursTo(60, K.get('travel.labour').run))) out.push('a trudge does not draw needs faster than a run');
   if (K.gap(8, { athletics: 0, burden: 1 }).game_h > 12) out.push('an 8 km gap trudged takes over 12 game h');
+  /* a game day running about a town (the owner, 2026-12-04: run by default, no town clock): awake 16 h, asleep 8 */
+  const day = K.day({ gait: 'run' }), walkDay = K.day({ gait: 'walk' });
+  if (day.draughts > K.get('items.skin_draughts')) out.push('a day running about a town takes ' + day.draughts + ' draughts, more than a waterskin');
+  if (day.rations > 3) out.push('a day running about a town takes ' + day.rations + ' rations');
+  if (day.sleep_net > 0) out.push('a night does not undo a day of running (sleep ' + day.sleep_net.toFixed(0) + ')');
+  if (!(day.first60_h >= 4)) out.push('a running party is thirsty or hungry ' + day.first60_h.toFixed(1) + ' game h after a full meter');
+  if (!(day.draughts - walkDay.draughts <= 1)) out.push('running costs ' + (day.draughts - walkDay.draughts) + ' more draughts a day than walking');
+  if (K.crossKm(1, 'run') > 2) out.push('a 1 km town is ' + K.crossKm(1, 'run').toFixed(1) + ' game h across at the run');
   return out;
 }
 const PAC = pacingProblems(P);
 T.ok('a 55 km gap is inside the owner\'s band (10 real min, 4-6 game h, sane needs, a trudge that moves)', PAC.length === 0, PAC.join('; '));
 T.neg('1:13 with 3 km aprons is caught (27 real min)', d => pacingProblems(d).length === 0,
   (() => { const d = clone(P); d.params['travel.compress'].value = { far: 13, near: 1, near_km: 3 }; return d; })(), clone(P));
+T.neg('a run that thirsts a waterskin dry before nightfall is caught', d => pacingProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['travel.labour'].value.run = 1.0; d.params['needs.work'].value.drink = 12; return d; })(), clone(P));
 T.neg('a trudge faster than the walk is caught', d => pacingProblems(d).length === 0,
   (() => { const d = clone(P); d.params['travel.trudge_ms'].value = 2.0; return d; })(), clone(P));
 

@@ -337,6 +337,22 @@
    "source": "params.json needs.traits; 15-vc-tune.js and 15-isle-tune.js traits",
    "by": "sim-master",
    "date": "2026-12-04"
+  },
+  {
+   "id": "gait-run-default",
+   "scope": {
+    "kind": "mode",
+    "ref": "every party, town and road"
+   },
+   "param": "travel.default_gait",
+   "value": "run by default (6 m/s at athletics 50); walk a player toggle (1.35); trudge when overloaded (1.1)",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "master",
+   "reason": "the owner, 2026-12-04: \"Yes run by default\", no separate town clock. At a 48-minute day a walk costs 6.2 game h a km, a run 1.4. The gait is the player's choice, so a party's needs follow it as an input (travel.labour). A day running about a town costs 4 skin draughts of 6, 3 rations, and a night's sleep undoes it (KPARAMS.day; test-params.js)",
+   "source": "coordinator relay of the owner's answer, 2026-12-04; 06 builds the toggle",
+   "by": "sim-master",
+   "date": "2026-12-04"
   }
  ]
 }

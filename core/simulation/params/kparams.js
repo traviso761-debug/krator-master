@@ -11,6 +11,7 @@
 //                                o {athletics, burden, step (the clock step, 1 = 1x), walk, sources (danger.json's), party, hidden, hour}
 //   KPARAMS.encounterRate(src, c)  encounters a game hour with one source (encounter.rule), c {hour, party, hidden, kmh (world km a game hour)}
 //   KPARAMS.lengthKm(along)      a stretch's length, km (scale-model px, 2 km a px)
+//   KPARAMS.crossKm(km, gait)    game hours to cross km of 1:1 ground; KPARAMS.day({gait, awake}) a game day's needs and provisions
 (function (root) {
   'use strict';
   var K = {}, DOC = null;
@@ -53,6 +54,23 @@
       if (s > 0) best = Math.min(best, (line - init[n]) / s);
     });
     return best;
+  };
+
+  /* game hours to cross `km` of 1:1 ground (a town) at a gait */
+  K.crossKm = function (km, gait, o) {
+    var pace = gait === 'walk' ? K.get('travel.walk_ms') : gait === 'trudge' ? K.get('travel.trudge_ms') : K.runMs(o);
+    return km * 1000 / pace * (1440 / (K.get('clock.day_real_min') * 60)) / 60;
+  };
+  /* a game day about a town: awake `awake` hours moving at a gait (labour travel.labour[gait]), asleep the rest (needs.fill.SLEEP).
+     -> {drink, eat (meter points to make up), sleep_net (the day's sleep rise less the night's fall), draughts, rations, first60_h} */
+  K.day = function (o) {
+    o = o || {};
+    var gait = o.gait || K.get('travel.default_gait')['default'], awake = o.awake == null ? 16 : o.awake, night = 24 - awake;
+    var rate = K.get('needs.rate'), work = K.get('needs.work'), F = K.get('needs.fill').SLEEP, lab = Math.min(1, K.get('travel.labour')[gait]);
+    var up = function (n) { return (rate[n] + work[n] * lab) * awake; }, down = function (n) { return (rate[n] - (F[n] || 0)) * night; };
+    var PF = K.get('items.provision_fill'), drink = up('drink') + down('drink'), eat = up('eat') + down('eat');
+    return { drink: drink, eat: eat, sleep_net: up('sleep') + down('sleep'), draughts: Math.ceil(drink / PF.skin),
+             rations: Math.ceil(eat / PF.ration), first60_h: K.hoursTo(60, lab) };
   };
 
   K.lengthKm = function (along) {
