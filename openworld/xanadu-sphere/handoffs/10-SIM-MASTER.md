@@ -134,12 +134,12 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   gap 14 real minutes, with the slowest runner's needs at 94. **1:30** gives 10.6 real minutes and 5.3 game hours (8.5 for
   the top runner, 14.1 for the slowest, needs at most 77), 24.6 walking and 42 trudging. A 1 km town is 1.9 game hours
   across at the run. The encounter odds are unchanged (7.7% on the trunk from 08:00). `movement.fight_run` became
-  `movement.run_over` (6 m). `test-params.js` 26/0, and the old 1:20 is now a negative.
+  `movement.run_over` (6 m). **Approved by the owner on 01's k30c cut** (2026-12-04, 01's 19366e218): k30d is refused, and k30c's
+  sawtooth skyline, edge rectangles, cliff cells and the 230 m strait at Abora-Phēr are 01's to fix. 06 wired one pace (cdf4c4674). `test-params.js` 26/0, and the old 1:20 is now a negative.
 - **Ledger**: 27 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
   Godot against JS crime defaults, the traits) are review entries.
 
 **Open decisions**
-- 01: the ground at 1:30 (no shot of it yet; the owner picked from 1:7, 1:13, 1:20 before the pace changed).
 - The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
 - The rulings land in their builds' files by those files' owners (the ledger names each); the JS ones at each build's rebuild.
 - Sub-sessions: on hold (the owner, 2026-12-04).
