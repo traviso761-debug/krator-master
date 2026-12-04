@@ -17,8 +17,7 @@ extends RefCounted
 ## lake's frame holds; each quay the nearest of its cells within QUAY_M of the town's pin; the stops in a round from
 ## the city, each way between them the shortest by the cells (8-way), straightened where the water allows.
 ## PROPOSED to the Sim master (HANDOFF-06): SPEED_MPS, DWELL_GAME_S, ACCEL_S. Missing (content gaps, 09): a lake ferry's hull (the
-## Xanadu Bullion Carrack stands in, the owner's pick 2026-12-04; the real one a Godot-native Xanadu long-tail ferry, the
-## props session's first job), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
+## Godot-native Xanadu long-tail ferry, after the owner's Thai long-tail references; the carrack stood in before it), its crew, its quays and piers, its cue; the Lake Gihon ferry; caravans and the Ancient
 ## Transit as rides (their routes exist: the sphere's caravans, KTRANSIT; not wired as rides in this pass).
 class_name XsRide
 
@@ -29,10 +28,11 @@ const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, an
 const CELL_M := 1000.0
 const WET_C := -150.0           # a cell is open water where the coast field is this far out (metres, negative: water)
 const QUAY_M := 4000.0          # a town with open water this near its pin has a quay
-const HULL := "xanaduCarrack"
-## the deck the party stands on (metres in the ship's frame: x across, z along; y its floor): the carrack's waist between
-## its castles, probed by rays onto the mesh (2.80 m amidships, 2.92 at z +-4: the sheer; clear to +-5 m across)
-const DECK := {"x": 4.0, "z": 4.0, "y": 2.86}
+const HULL := "xanadu_longtail_ferry"
+## the deck the party stands on (metres in the ship's frame: x across, z along; y its floor): the long-tail's open
+## mid-deck between its benches (krator/xa_longtail_ferry.gd, the props session 2f1a51067). The carrack, the stand-in
+## before it: "xanaduCarrack", {"x": 4.0, "z": 4.0, "y": 2.86}
+const DECK := {"x": 0.95, "z": 2.25, "y": 0.10}
 
 ## the lakes a ferry plies (the sphere's scale-model px): their frame, and their name
 const LAKES := {
@@ -196,7 +196,7 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 		"track": {"pts": tpts, "cum": cum, "len": total},
 		"timeline": {"period": R.period, "phase": 0.0, "segments": segs},
 		"cars": [{"k": 0, "off": 0.0, "b": 4.0, "cap": {"seats": 8, "stand": 12}, "sealed": false, "hull": HULL,
-			"doors": [{"id": "gang", "side": 0, "at": [0.0, float(DECK["y"]), 0.0]}],
+			"doors": [{"id": "gang", "side": 1, "at": [0.0, float(DECK["y"]), 0.0]}],   # (starboard: the long-tail's gangway and its gap in the rail, |z| < 0.5)
 			"seats": [], "stand": [[-0.6, float(DECK["y"]), -1.8], [0.6, float(DECK["y"]), -1.8], [0.0, float(DECK["y"]), -0.6],
 				[-0.6, float(DECK["y"]), 0.6], [0.6, float(DECK["y"]), 0.6], [0.0, float(DECK["y"]), 1.8]]}],
 		"stops": stops_d,

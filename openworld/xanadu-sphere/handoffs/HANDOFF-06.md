@@ -100,16 +100,14 @@ No combat, morale or needs number of KPartyCombat was changed.
 - Town bearers as figures (records only now: 03's).
 - Samyu's talk lines for the road (the `said` hook prints plain lines).
 - Tin-Skull camp props for their sub-camp on the Qiblai road.
-- A lake ferry: **the Xanadu Bullion Carrack (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`) stands in** (the owner's
-  pick, 2026-12-04), the party on its waist deck (`XsRide.DECK`, probed by rays onto the mesh: y 2.80-2.92, z -4..4,
-  x +-4); the sphere's lake traffic on Erehwon and Gihon too. The real one: a Godot-native Xanadu long-tail ferry
-  (the owner's Thai long-tail references), the props session `props-longtail`'s first job; it swaps in by
-  `XsRide.HULL` and `DECK`. The party stands among the carrack's deck cargo. **The owner (2026-12-04): the real thing
-  uses Xanadui watercraft**, never another culture's. The Ring Sea pack's three Xanadu hulls (`ringsea.glb`:
-  `xanaduSwan`, the Sultan's 50 m progress barge with 50 paddlers and a throne; `xanaduDragon`, an 18 m festival racer;
-  `xanaduCarrack`, a 42 m seagoing bullion carrack, 3.4 m draft, 34 m masts) are none of them a lake ferry, and none is
-  bound in `RideCars.WATERCRAFT_SPECS` yet. Wanted: a Xanadu lake ferry hull (a working passenger and cargo boat in the
-  Sultanate's dress, a deck for a party and its foes), a crew (figures), and its cue (sail, hull, the call at a quay).
+- A lake ferry: **the Xanadu long-tail ferry (`xanadu_longtail_ferry`, Godot-native, `krator/xa_longtail_ferry.gd`, the props
+  session `props-longtail`'s 2f1a51067, after the owner's Thai long-tail references) is the party's ride**: `XsRide.HULL`, its
+  deck `XsRide.DECK` (x +-0.95, z +-2.25, y 0.10), the gangway on side +1, the hull's pivots stepped by
+  `RideCars._step_watercraft_hull` from `XsParty._place_ship`. The drive (the salvaged engine, the default, or the stern
+  sweep) waits on the owner. The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
+  (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`), the interim hull. **The owner (2026-12-04): the real thing uses
+  Xanadui watercraft**, never another culture's. Still wanted: a crew (figures) and the ferry's cue (engine or sweep,
+  hull, the call at a quay).
 - Quays, piers and a gangway at the lake towns: boarding places the party on the deck from the shore.
 - The lake's raiders: a `"water"` encounter source with its band, outfits and boats (03's band, 09's look).
 - More rides: a Lake Gihon ferry, caravans (KCAMP's land carriers) and the Ancient Transit as ride sources of the same

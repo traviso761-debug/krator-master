@@ -86,6 +86,8 @@ var clock: KGameClock = null      # the scene's shared clock control: its events
 var ride: XsRide = null           # the transport the party may hitch (the lake ferry: xsphere/xs_ride.gd), or null
 var riding: Dictionary = {}       # {phase: "to_quay" | "waiting" | "aboard", from, to, quay: Vector2}; {} not riding
 var ship: Node3D = null           # the ride's vessel, drawn in the party's frame near it
+var ship_hull: Node3D = null      # its hull (RideCars): its pivots stepped as it is posed (the drive, the garlands, the gangway)
+var _hull_t := -1.0
 var _ship_t := Transform3D.IDENTITY
 var _ship_called := ""            # the stop the ship last stood at, for its arrival's notice
 ## THE ONLY TELEPORT (D12: "there is no instant teleport travel except maybe a high level relic"): off, and not built
@@ -1024,6 +1026,8 @@ func use_ride(r: XsRide) -> void:
 		stand.position.y = float(XsRide.DECK["y"]) - 0.25
 		body.add_child(stand)
 	ship = body
+	ship_hull = hull
+	_hull_t = -1.0
 	_place_ship()
 
 
@@ -1040,6 +1044,12 @@ func _place_ship() -> void:
 	_ship_t = Transform3D(Basis(Vector3.UP, float(P["yaw"])), at)
 	ship.transform = _ship_t
 	ship.visible = drawn and at.length() < 30000.0
+	# the hull's own motion (RideCars.set_time does this for its cars; here the body is posed by hand): the drive and
+	# the propeller under way, the garlands' sway, the gangway out at a stop and stowed when the ship moves
+	if ship_hull != null and is_instance_valid(ship_hull):
+		var t := _ride_t()
+		RideCars._step_watercraft_hull(ship_hull, t, 0.0 if _hull_t < 0.0 else maxf(t - _hull_t, 0.0), ride.dwell_at(t).is_empty())
+		_hull_t = t
 
 
 ## the quay of the town the party is in, or {}: a stop of the ride's within its town's mount radius (or 3 km of its pier)
