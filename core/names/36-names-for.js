@@ -47,8 +47,6 @@
     eastabyss: 'tabist', 'eastern-abyssal': 'tabist', eastern_abyssal: 'tabist', reedlake: 'tabist', 'reed-lake': 'tabist', reed_lake: 'tabist',
     'port-mira': 'izani', port_mira: 'izani', mira: 'izani', hookfleet: 'izani', pirates: 'izani', pirate: 'izani',
     mantis: 'izani', 'mantis-bowl': 'izani',
-    /* the owner, 2026-12-04: Voth's vassals speak Komm (kits/sw-arcology's pack; Drum's vothic_sector builds in it) */
-    'voth-vassal': 'vothvassal', voth_vassal: 'vothvassal', 'voth-vassals': 'vothvassal', voth_vassals: 'vothvassal',
     /* the owner, 2026-12-04: Korona speaks the Hum in three speeches. `korona` alone (the kit's buildings, a stranger) stays the base Hum */
     'korona-human': 'hum_human', korona_human: 'hum_human',
     'korona-toad': 'hum_toad', korona_toad: 'hum_toad', toadmen: 'hum_toad', 'toad-men': 'hum_toad', toadman: 'hum_toad',
