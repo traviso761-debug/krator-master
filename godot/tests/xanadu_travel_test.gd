@@ -257,6 +257,20 @@ func _ride() -> void:
 			"ship %.2f, drawn water %.2f" % [float(P["y"]), hit_y])
 		ok("negative: the unscaled level is not the drawn water (where the ferry flew)", not is_nan(hit_y) and absf(float(A.call("_water_level_at", float(P["x"]), float(P["z"]))) - hit_y) > 1.0)
 		ok("the drawn water is above the drawn ground under the ship", not is_nan(hit_y) and hit_y > float(A.call("drawn_height_at", float(P["x"]), float(P["z"]))))
+	# the drive: the owner's pick (2026-12-04) is the stern sweep
+	ok("the ferry is the long-tail with the stern sweep (the owner's pick)", XsRide.HULL == "xanadu_longtail_ferry_sweep" and str(R.S["cars"][0]["hull"]) == XsRide.HULL
+		and str((RideCars.WATERCRAFT_SPECS[XsRide.HULL] as Dictionary).get("variant", "")) == "sweep")
+	ok("negative: not the engine build", str((RideCars.WATERCRAFT_SPECS["xanadu_longtail_ferry"] as Dictionary).get("variant", "")) == "engine" and XsRide.HULL != "xanadu_longtail_ferry")
+	# the hull_speed switch (proposed, off): the run at the hull's own speed
+	ok("hull_speed is off: the run at SPEED_MPS", not XsRide.hull_speed and XsRide.speed_mps() == XsRide.SPEED_MPS)
+	XsRide.hull_speed = true
+	var R_hs := XsRide.lake_ferry(A, towns)
+	XsRide.hull_speed = false
+	var hv := float((RideCars.WATERCRAFT_SPECS[XsRide.HULL] as Dictionary)["speed_mps"])
+	ok("hull_speed on: the sweep's %.1f m/s makes the round longer (%.0f s vs %.0f s)" % [hv, R_hs.period if R_hs != null else 0.0, R.period],
+		R_hs != null and hv < XsRide.SPEED_MPS and R_hs.period > R.period * 1.2)
+	var R_off := XsRide.lake_ferry(A, towns)
+	ok("negative: switched off again, the round is as it was", R_off != null and is_equal_approx(R_off.period, R.period))
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:

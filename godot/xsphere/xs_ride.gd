@@ -23,12 +23,17 @@ class_name XsRide
 
 ## the ride's times are the WORLD's seconds (what the walkers move in; KGamePace), the dwell given in game time
 const SPEED_MPS := 7.0          # the ferry's way through the water, metres a world second
+## PROPOSED to the Sim master (a switch, off): the ferry runs at its hull's own speed_mps (RideCars.WATERCRAFT_SPECS;
+## the sculled long-tail 3 m/s, the engine 7) instead of SPEED_MPS
+static var hull_speed := false
 const DWELL_GAME_S := 1800.0     # half a game hour at each stop (60 world seconds at a day in 48 minutes)
 const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, and to take it off coming in
 const CELL_M := 1000.0
 const WET_C := -150.0           # a cell is open water where the coast field is this far out (metres, negative: water)
 const QUAY_M := 4000.0          # a town with open water this near its pin has a quay
-const HULL := "xanadu_longtail_ferry"
+## the owner (2026-12-04): the long-tail's drive is the stern sweep (sculled), not the salvaged engine
+## ("xanadu_longtail_ferry", the props session's default build)
+const HULL := "xanadu_longtail_ferry_sweep"
 ## the deck the party stands on (metres in the ship's frame: x across, z along; y its floor): the long-tail's open
 ## mid-deck between its benches (krator/xa_longtail_ferry.gd, the props session 2f1a51067). The carrack, the stand-in
 ## before it: "xanaduCarrack", {"x": 4.0, "z": 4.0, "y": 2.86}
@@ -173,6 +178,7 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 		tpts.append([p.x, float(sphere.call("water_y_at", p.x, p.y)), p.y])
 	var segs: Array = []
 	var stops_d := {}
+	var v := speed_mps()
 	for k in order.size():
 		var q: Dictionary = order[k]
 		var s0: float = cum[int(stop_pt[k])]
@@ -180,13 +186,13 @@ static func lake_ferry(sphere: Node, towns: Array, lake_id: String = "erehwon") 
 		segs.append({"dur": KGamePace.world_s(DWELL_GAME_S), "from": s0, "to": s0, "ease": "smooth", "name": "stop:" + str(q["id"])})
 		# under way: a minute gathering way ("in", ending at the run's speed), the run at a steady speed, a minute taking
 		# it off ("out"); a single "smooth" over the whole leg had the ship creep for its first quarter hour
-		var acc := SPEED_MPS * ACCEL_S * 0.5
+		var acc := v * ACCEL_S * 0.5
 		if s1 - s0 > acc * 3.0:
 			segs.append({"dur": ACCEL_S, "from": s0, "to": s0 + acc, "ease": "in", "name": "run"})
-			segs.append({"dur": (s1 - s0 - acc * 2.0) / SPEED_MPS, "from": s0 + acc, "to": s1 - acc, "ease": "linear", "name": "run"})
+			segs.append({"dur": (s1 - s0 - acc * 2.0) / v, "from": s0 + acc, "to": s1 - acc, "ease": "linear", "name": "run"})
 			segs.append({"dur": ACCEL_S, "from": s1 - acc, "to": s1, "ease": "out", "name": "run"})
 		else:
-			segs.append({"dur": maxf((s1 - s0) / SPEED_MPS, 1.0), "from": s0, "to": s1, "ease": "smooth", "name": "run"})
+			segs.append({"dur": maxf((s1 - s0) / v, 1.0), "from": s0, "to": s1, "ease": "smooth", "name": "run"})
 		stops_d[str(q["id"])] = {"place": str(q["id"]), "side": 0, "gap": 0.5, "wait": [[(q["pier"] as Vector2).x, 0.0, (q["pier"] as Vector2).y]]}
 		R.stops.append({"id": str(q["id"]), "name": str(q["name"]), "row": q["row"], "pier": q["pier"], "s": s0})
 	R.period = 0.0
@@ -266,6 +272,13 @@ static func _open(a: Vector2, b: Vector2, sphere: Node) -> bool:
 		if float(sphere.call("coast_c_at", p.x, p.y)) >= WET_C * 0.5:
 			return false
 	return true
+
+
+## the ferry's way through the water (m per world second): SPEED_MPS, or its hull's own with hull_speed on
+static func speed_mps() -> float:
+	if hull_speed and RideCars.WATERCRAFT_SPECS.has(HULL):
+		return float((RideCars.WATERCRAFT_SPECS[HULL] as Dictionary).get("speed_mps", SPEED_MPS))
+	return SPEED_MPS
 
 
 func stop_of(row: Dictionary) -> String:

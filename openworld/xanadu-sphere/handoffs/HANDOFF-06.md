@@ -103,8 +103,9 @@ No combat, morale or needs number of KPartyCombat was changed.
 - A lake ferry: **the Xanadu long-tail ferry (`xanadu_longtail_ferry`, Godot-native, `krator/xa_longtail_ferry.gd`, the props
   session `props-longtail`'s 2f1a51067, after the owner's Thai long-tail references) is the party's ride**: `XsRide.HULL`, its
   deck `XsRide.DECK` (x +-0.95, z +-2.25, y 0.10), the gangway on side +1, the hull's pivots stepped by
-  `RideCars._step_watercraft_hull` from `XsParty._place_ship`. The drive (the salvaged engine, the default, or the stern
-  sweep) waits on the owner. The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
+  `RideCars._step_watercraft_hull` from `XsParty._place_ship`. **The drive is the stern sweep** (the owner, 2026-12-04):
+  `XsRide.HULL` is `xanadu_longtail_ferry_sweep`, the engine build (`xanadu_longtail_ferry`) kept for others. PROPOSED to
+  the Sim master: `XsRide.hull_speed` (off), the ferry at its hull's own speed_mps (the sweep's 3 m/s; SPEED_MPS 7 now). The sphere's lake traffic on Erehwon and Gihon still runs the Xanadu Bullion Carrack
   (`xanaduCarrack`, bound in `RideCars.WATERCRAFT_SPECS`), the interim hull. **The owner (2026-12-04): the real thing uses
   Xanadui watercraft**, never another culture's. Still wanted: a crew (figures) and the ferry's cue (engine or sweep,
   hull, the call at a quay).
