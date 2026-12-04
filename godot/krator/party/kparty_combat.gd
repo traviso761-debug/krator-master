@@ -199,7 +199,8 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 		var ext := maxf(r.w, r.d) * 0.5 + 6.0
 		lo = lo.min(Vector2(rp.x - ext, rp.z - ext))
 		hi = hi.max(Vector2(rp.x + ext, rp.z + ext))
-		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000)
+		# (its walls too: a kit building's broken wall is a new doorway, krator/destruct; a KRuin's walls never change)
+		standing += r.pieces.filter(func(q): return String(q["state"]) == "intact").size() + (0 if r.down else 1000) + r.walls.size() * 7
 	lo -= Vector2(NAV_PAD, NAV_PAD)
 	hi += Vector2(NAV_PAD, NAV_PAD)
 	lo = (lo / 10.0).floor() * 10.0

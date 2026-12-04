@@ -522,6 +522,7 @@ static func tick(rig: Dictionary, dt: float) -> int:
 					cur = tgt
 				else:
 					cur += step if tgt > cur else -step
+				_cross(rig, ent, float(ent.get("open", 0.0)), cur)
 				ent["open"] = cur
 				_pose_entry(ent)
 				moving += 1
@@ -540,11 +541,35 @@ static func tick(rig: Dictionary, dt: float) -> int:
 		var cur2 := float(ent2.get("open", 0.0))
 		var tgt2 := float(ent2.get("target", 0.0))
 		if absf(tgt2 - cur2) > 1e-4:
+			var was2 := cur2
 			cur2 = tgt2 if absf(tgt2 - cur2) <= step_fb else (cur2 + (step_fb if tgt2 > cur2 else -step_fb))
+			_cross(rig, ent2, was2, cur2)
 			ent2["open"] = cur2
 			_pose_entry(ent2)
 			moving_fb += 1
 	return moving_fb
+
+
+## the audio events (the audio design's vocabulary): `door.opened` as a door leaves shut, `door.closed` as it comes to
+## shut; sent to rig["on_event"], a Callable(name: String, door_id: String, at: Vector3), when a host sets one (off else)
+const SHUT := 0.001
+
+
+static func _cross(rig: Dictionary, ent: Dictionary, was: float, now: float) -> void:
+	var cb: Variant = rig.get("on_event")
+	if not (cb is Callable) or not (cb as Callable).is_valid():
+		return
+	var ev := ""
+	if was <= SHUT and now > SHUT:
+		ev = "door.opened"
+	elif was > SHUT and now <= SHUT:
+		ev = "door.closed"
+	if ev == "":
+		return
+	# (the doorway's place in the world, as the record has it)
+	var a: Array = (ent.get("rec", {}) as Dictionary).get("at", [0.0, 0.0, 0.0])
+	var at := Vector3(float(a[0]), float(a[1]), float(a[2]))
+	(cb as Callable).call(ev, String(ent.get("id", "")), at)
 
 
 static func count_open(rig: Dictionary) -> int:
