@@ -328,10 +328,10 @@ function phBoats(){const B={moored:[],out:[],runs:[]},S=KRAND.stream(KRAND.child
  const run=(id,kind,why,pts,key,count)=>{const boats=[];for(let i=0;i<count;i++)boats.push({key,v:0,phase:(i+.5)/count});B.runs.push({id,kind,why,pts:wet(pts),boats,speed:PH.FLEET.speed});};
  run('lake.cross','cross','the cross-lake run to Erehwon: lake.cross, six carriers',[[190,at(190,30)],[130,420],[90,1300],[-2400,5200],[-9000,7600]],'xa_launch',PH.FLEET.cross);   /* round the island's west end */
  run('round.north-west','round','the north-west market round (Qōqō, Nēt, Malbari, Hāibh)',[[-150,at(-150,30)],[-110,520],[-120,1600],[-9000,1800]],'xa_lake_barge',PH.FLEET.rounds);
- run('round.north-east','round','the north-east market round (Māuth, Ōlḍ-Thalaba, Dāiyar)',[[-150,at(-150,30)],[-40,620],[700,1000],[9000,1100]],'xa_lake_barge',PH.FLEET.rounds);
+ run('round.north-east','round','the north-east market round (Māuth, Ōld-Thalaba, Dāiyar)',[[-150,at(-150,30)],[-40,620],[700,1000],[9000,1100]],'xa_lake_barge',PH.FLEET.rounds);
  /* the fair's launches (T.loops fair-west, fair-east): on the fair's days the north shore's towns come in by launch, two each way */
  run('loop.pher.fair-west','fair','the fair\'s launches from the west (Qōqō, Nēt, Malbari, Hāibh)',[[10,at(10,30)],[-30,700],[-160,1650],[-9000,1800]],'xa_launch',2);
- run('loop.pher.fair-east','fair','the fair\'s launches from the east (Māuth, Ōlḍ-Thalaba, Dāiyar)',[[28,at(28,30)],[200,700],[900,1150],[9000,1250]],'xa_launch',2);
+ run('loop.pher.fair-east','fair','the fair\'s launches from the east (Māuth, Ōld-Thalaba, Dāiyar)',[[28,at(28,30)],[200,700],[900,1150],[9000,1250]],'xa_launch',2);
  run('loop.pher.pilgrims','pilgrims','the pilgrims\' launch to Grēt-Āil (the Azure Dream)',[[10,at(10,30)],[60,600],[220,1500],[1600,9000]],'xa_launch',PH.FLEET.pilgrims);
  return B;}
 // a run's loop: out along its points and back on a lane 30 m to the right; returns its stations and their lengths

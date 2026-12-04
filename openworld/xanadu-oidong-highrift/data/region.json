@@ -111,7 +111,7 @@
     "area_km2": 1936
    },
    {
-    "name": "site Lāiṭwāl (slaitwal0001)",
+    "name": "site Lāitwāl (slaitwal0001)",
     "points_px": [
      [
       1018.0,
@@ -46908,7 +46908,7 @@
    "notes": "The History Monks' monastery on the south bank of the Bīruk al-Ghaym (r105, about 550 m3/s, 112 m wide) where it runs west-north-west down the Oidong Valley: the rock 356 m south of the river's centre as the open world draws it, the Great Gate's bridge crossing it. Moved 2026-11-11 (the owner, openworld/PLAN-SETTLEMENTS.md answer 10: 'Move the pin onto the 550 m3/s river') from 1226,1626, 11.7 km south-east; settlements/longsong (its frame turned 28.6 degrees so the river runs along its x axis), openworld/oidong-highrift."
   },
   {
-   "name": "Lāiṭwāl",
+   "name": "Lāitwāl",
    "type": "town",
    "doc": "slaitwal0001",
    "px": 1028,
@@ -46919,7 +46919,7 @@
    "notes": "The Light Wall: a town of 5,000 on the north shore of Opal Valley's great lake, under the valley's north boundary fault. Half Glaziers in carved fronts up the wall (the eastern loj's main hold, kits/tungang PLAN 1.4), half Xanadui on the bench. The seat of Ōpal-Bhālī (P6). The Great Potch Line (Rift Black Opal) runs along the wall's foot. settlements/lightwall/PLAN.md (step L0; the owner, 2026-11-16)."
   },
   {
-   "name": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+   "name": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
    "type": "village",
    "doc": "sviridian001",
    "px": 962,
@@ -46927,7 +46927,7 @@
    "x": -458000.0,
    "z": -14000.0,
    "biome": "xanadu",
-   "notes": "The head monastery of the Order of Viridian Thought (about 150) and the Sultanate's tea estate, on a bench cut into the Xanadu scarp's hillside (~792 m; the cell reads 813 m). A monastery: the map has no such type, so a village. Misṭ-Gārḍan (the Mist Garden) is a working name. The owner, 2026-11-16 (\"keep going and ask for reshape\"). settlements/viridian/PLAN.md (V1)."
+   "notes": "The head monastery of the Order of Viridian Thought (about 150) and the Sultanate's tea estate, on a bench cut into the Xanadu scarp's hillside (~792 m; the cell reads 813 m). A monastery: the map has no such type, so a village. Mist-Gārdan (the Mist Garden) is a working name. The owner, 2026-11-16 (\"keep going and ask for reshape\"). settlements/viridian/PLAN.md (V1)."
   },
   {
    "name": "Opal Valley Mines",
@@ -46938,7 +46938,7 @@
    "x": -306000.0,
    "z": 186000.0,
    "biome": "opal valley",
-   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāiṭwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
+   "notes": "From Gemini's trade model (openworld/world-pins-gemini.json, 2026-11-14). The owner, 2026-11-16: one of Lāitwāl's works villages, across Opal Valley's lake; no longer the province's seat (settlements/lightwall/PLAN.md)."
   },
   {
    "name": "Phēr",
@@ -47128,7 +47128,7 @@
    "notes": "One of Strongwall's watch posts (362 m). The Rift line's last post, toward the Rift's rising roads; sees the Golden Tears' camp (a marginal line to R2: a tall mast). settlements/strongwall/PLAN.md W0 (asked 2026-11-16; the owner, 2026-11-23, yes to asking); scale model 5.1 edit 9."
   },
   {
-   "name": "The cloud hermitages (Misṭ-Gārḍan)",
+   "name": "The cloud hermitages (Mist-Gārdan)",
    "type": "outpost",
    "doc": "sviridhermt1",
    "px": 964,
@@ -47139,7 +47139,7 @@
    "notes": "The Viridian Order's cloud hermitages, cells on ledges of the scarp's face in the cloud bank at 1,445-1,495 m (the cell reads 1,471 m), above the head house (asked at 963.98,1562). The owner, 2026-11-16 (\"keep going and ask for reshape\"). settlements/viridian/PLAN.md (V1)."
   },
   {
-   "name": "The dry garden's grange (Misṭ-Gārḍan)",
+   "name": "The dry garden's grange (Mist-Gārdan)",
    "type": "outpost",
    "doc": "sviridgrang1",
    "px": 959,
@@ -47161,7 +47161,7 @@
    "notes": ""
   },
   {
-   "name": "Ōlḍ-Thalaba",
+   "name": "Ōld-Thalaba",
    "type": "village",
    "doc": "soldthalaba1",
    "px": 860,
@@ -48054,7 +48054,7 @@
    "level_m": 792,
    "batter_deg": 33.7,
    "skirt_m": 30,
-   "note": "Misṭ-Gārḍan's bench: cut into the scarp's hillside on the uphill (east) side, filled with batter slopes on the downhill (west) side, like a dzong's terrace. settlements/viridian/PLAN.md V1; core/world 41l's bench kind (d9c56527a).",
+   "note": "Mist-Gārdan's bench: cut into the scarp's hillside on the uphill (east) side, filled with batter slopes on the downhill (west) side, like a dzong's terrace. settlements/viridian/PLAN.md V1; core/world 41l's bench kind (d9c56527a).",
    "x": -457936.0,
    "z": -14000.0
   }
@@ -48125,7 +48125,7 @@
   },
   {
    "id": "slaitwal0001",
-   "name": "Lāiṭwāl",
+   "name": "Lāitwāl",
    "type": "town",
    "culture": "xanadu",
    "px": 1028,
@@ -48235,7 +48235,7 @@
     "ref": "shvo49k0y2"
    },
    {
-    "name": "site Lāiṭwāl (slaitwal0001)",
+    "name": "site Lāitwāl (slaitwal0001)",
     "kind": "site",
     "ref": "slaitwal0001"
    },

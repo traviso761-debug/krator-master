@@ -26,8 +26,8 @@
    "area_km2": 7104,
    "cells": 444,
    "settlements": [
-    "Šadū-Qarnu",
-    "Ṣunu-Ašru"
+    "Shadū-Qarnu",
+    "Sunu-Ashru"
    ],
    "nodes": {
     "iron": {
@@ -185,7 +185,7 @@
     "ok": false,
     "missing": [
      {
-      "settlement": "Šadū-Qarnu",
+      "settlement": "Shadū-Qarnu",
       "lack": [
        "salt"
       ]
@@ -4622,7 +4622,7 @@
     "Furrow",
     "Rifar al-Dhahab",
     "Shade",
-    "Wāḥat al-Shamal"
+    "Wāhat al-Shamal"
    ],
    "nodes": {
     "iron": {
@@ -7452,7 +7452,7 @@
     "Erehwon",
     "Gihon",
     "Kirstabal",
-    "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+    "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
     "Phēr",
     "Qiblai",
     "Red Monastery (Flashing Eye)",
@@ -7468,10 +7468,10 @@
     "The Landing",
     "The Mist Garden's valley village",
     "The Rift post (R3)",
-    "The cloud hermitages (Misṭ-Gārḍan)",
-    "The dry garden's grange (Misṭ-Gārḍan)",
+    "The cloud hermitages (Mist-Gārdan)",
+    "The dry garden's grange (Mist-Gārdan)",
     "Theodiga",
-    "Ōlḍ-Thalaba"
+    "Ōld-Thalaba"
    ],
    "nodes": {
     "iron": {
@@ -7652,7 +7652,7 @@
       ]
      },
      {
-      "settlement": "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)",
+      "settlement": "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)",
       "lack": [
        "clay",
        "salt"
@@ -7755,14 +7755,14 @@
       ]
      },
      {
-      "settlement": "The cloud hermitages (Misṭ-Gārḍan)",
+      "settlement": "The cloud hermitages (Mist-Gārdan)",
       "lack": [
        "clay",
        "salt"
       ]
      },
      {
-      "settlement": "The dry garden's grange (Misṭ-Gārḍan)",
+      "settlement": "The dry garden's grange (Mist-Gārdan)",
       "lack": [
        "clay",
        "salt"
@@ -7775,7 +7775,7 @@
       ]
      },
      {
-      "settlement": "Ōlḍ-Thalaba",
+      "settlement": "Ōld-Thalaba",
       "lack": [
        "salt"
       ]
@@ -8772,9 +8772,9 @@
    "cells": 1800,
    "settlements": [
     "Dhelv",
-    "Nūru-Šaplu",
+    "Nūru-Shaplu",
     "Qarnu-Tūbu",
-    "Šurpu-Dhelv"
+    "Shurpu-Dhelv"
    ],
    "nodes": {
     "iron": {
@@ -8933,7 +8933,7 @@
     "ok": false,
     "missing": [
      {
-      "settlement": "Nūru-Šaplu",
+      "settlement": "Nūru-Shaplu",
       "lack": [
        "clay",
        "salt"
@@ -12358,7 +12358,7 @@
    },
    "ok": true
   },
-  "Kōlḍ-Lōḍ": {
+  "Kōld-Lōd": {
    "polity": null,
    "px": 911,
    "py": 1665,
@@ -12710,7 +12710,7 @@
    },
    "ok": true
   },
-  "Lāiṭwāl": {
+  "Lāitwāl": {
    "polity": null,
    "px": 1028,
    "py": 1653,
@@ -12903,7 +12903,7 @@
    },
    "ok": true
   },
-  "Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate)": {
+  "Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate)": {
    "polity": "Xanadu Sultanate",
    "px": 962,
    "py": 1562,
@@ -13175,7 +13175,7 @@
    },
    "ok": false
   },
-  "Nūru-Šaplu": {
+  "Nūru-Shaplu": {
    "polity": "Zeijani",
    "px": 876,
    "py": 802,
@@ -15582,7 +15582,7 @@
    },
    "ok": false
   },
-  "The cloud hermitages (Misṭ-Gārḍan)": {
+  "The cloud hermitages (Mist-Gārdan)": {
    "polity": "Xanadu Sultanate",
    "px": 964,
    "py": 1562,
@@ -15609,7 +15609,7 @@
    },
    "ok": false
   },
-  "The dry garden's grange (Misṭ-Gārḍan)": {
+  "The dry garden's grange (Mist-Gārdan)": {
    "polity": "Xanadu Sultanate",
    "px": 959,
    "py": 1565,
@@ -16212,7 +16212,7 @@
    },
    "ok": false
   },
-  "Wāḥat al-Shamal": {
+  "Wāhat al-Shamal": {
    "polity": "Nomad Country",
    "px": 1165,
    "py": 652,
@@ -16450,7 +16450,7 @@
    },
    "ok": false
   },
-  "Ōlḍ-Thalaba": {
+  "Ōld-Thalaba": {
    "polity": "Xanadu Sultanate",
    "px": 860,
    "py": 1496,
@@ -16476,7 +16476,7 @@
    },
    "ok": false
   },
-  "Šadū-Qarnu": {
+  "Shadū-Qarnu": {
    "polity": "Andaru",
    "px": 895,
    "py": 825,
@@ -16504,7 +16504,7 @@
    },
    "ok": false
   },
-  "Šurpu-Dhelv": {
+  "Shurpu-Dhelv": {
    "polity": "Zeijani",
    "px": 806,
    "py": 818,
@@ -16530,7 +16530,7 @@
    },
    "ok": true
   },
-  "Ṣunu-Ašru": {
+  "Sunu-Ashru": {
    "polity": "Andaru",
    "px": 892,
    "py": 852,
@@ -16583,7 +16583,7 @@
  "audit": {
   "ok": false,
   "failures": [
-   "Andaru: Šadū-Qarnu lacks salt within 30 km",
+   "Andaru: Shadū-Qarnu lacks salt within 30 km",
    "Compass Hills Cantons: Lodestone lacks stone within 30 km",
    "Coyote Kingdom: Coyote Canyon lacks salt within 30 km",
    "Coyote Kingdom: Coyote village (to be named) lacks salt within 30 km",
@@ -16616,7 +16616,7 @@
    "Xanadu Sultanate: Erehwon lacks salt within 30 km",
    "Xanadu Sultanate: Gihon lacks salt within 30 km",
    "Xanadu Sultanate: Kirstabal lacks salt within 30 km",
-   "Xanadu Sultanate: Misṭ-Gārḍan (the Order of Viridian Thought's head monastery and tea estate) lacks clay, salt within 30 km",
+   "Xanadu Sultanate: Mist-Gārdan (the Order of Viridian Thought's head monastery and tea estate) lacks clay, salt within 30 km",
    "Xanadu Sultanate: Phēr lacks salt within 30 km",
    "Xanadu Sultanate: Qiblai lacks salt within 30 km",
    "Xanadu Sultanate: Red Monastery (Flashing Eye) lacks salt within 30 km",
@@ -16632,17 +16632,17 @@
    "Xanadu Sultanate: The Landing lacks salt within 30 km",
    "Xanadu Sultanate: The Mist Garden's valley village lacks clay, salt within 30 km",
    "Xanadu Sultanate: The Rift post (R3) lacks salt within 30 km",
-   "Xanadu Sultanate: The cloud hermitages (Misṭ-Gārḍan) lacks clay, salt within 30 km",
-   "Xanadu Sultanate: The dry garden's grange (Misṭ-Gārḍan) lacks clay, salt within 30 km",
+   "Xanadu Sultanate: The cloud hermitages (Mist-Gārdan) lacks clay, salt within 30 km",
+   "Xanadu Sultanate: The dry garden's grange (Mist-Gārdan) lacks clay, salt within 30 km",
    "Xanadu Sultanate: Theodiga lacks salt within 30 km",
-   "Xanadu Sultanate: Ōlḍ-Thalaba lacks salt within 30 km",
+   "Xanadu Sultanate: Ōld-Thalaba lacks salt within 30 km",
    "Yeti Kingdom: Leng lacks wood within 30 km",
    "Yeti Kingdom: Qoold Lheek lacks wood, salt within 30 km",
    "Yuni Emirate: Darling lacks stone, wood within 30 km",
    "Yuni Emirate: Ostrukh-on-Water lacks wood within 30 km",
    "Yuni Emirate: Ranger HQ lacks wood within 30 km",
    "Yuni Emirate: Spindle Fan lacks wood within 30 km",
-   "Zeijani: Nūru-Šaplu lacks clay, salt within 30 km",
+   "Zeijani: Nūru-Shaplu lacks clay, salt within 30 km",
    "Zeijani: Qarnu-Tūbu lacks salt within 30 km",
    "sasquatch tribes: Hoar-Wind Camp lacks clay, wood, salt within 30 km"
   ]

@@ -15,5 +15,5 @@ const O=M.frame.origin_px;(M.landforms||[]).forEach(L=>{if(L.px==null)return;con
 const F=by('Phēr');
 return{built:{'Phēr':'openworld/xanadu-north-shore (its farming ring and the Thalaba road); the town is settlements/pher',
   'Thalaba':'openworld/xanadu-north-shore (the road\'s end); no page yet (settlements/thalaba/PLAN.md)'},
- goOrder:['Phēr','Thalaba','The Qol ford','The Qol head','Māuth','Ōlḍ-Thalaba','Dāiyar'],goViews:views,
+ goOrder:['Phēr','Thalaba','The Qol ford','The Qol head','Māuth','Ōld-Thalaba','Dāiyar'],goViews:views,
  start:{view:[F.x+600,F.z+3200,260,.15,-.08],look:[F.x,F.z,80]}};})();

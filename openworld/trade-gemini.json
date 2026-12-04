@@ -3510,8 +3510,8 @@
       "settlement_count": 2,
       "population": 9500,
       "settlements": [
-        "\u1e62unu-A\u0161ru",
-        "\u0160ad\u016b-Qarnu"
+        "Sunu-Ashru",
+        "Shad\u016b-Qarnu"
       ],
       "top_exports": [
         {
@@ -10019,9 +10019,9 @@
       "population": 38000,
       "settlements": [
         "Dhelv",
-        "\u0160urpu-Dhelv",
+        "Shurpu-Dhelv",
         "Qarnu-T\u016bbu",
-        "N\u016bru-\u0160aplu"
+        "N\u016bru-Shaplu"
       ],
       "top_exports": [
         {
@@ -10619,7 +10619,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -25360,7 +25360,7 @@
         },
         {
           "id": "szjsurpu01",
-          "name": "\u0160urpu-Dhelv",
+          "name": "Shurpu-Dhelv",
           "polity": "Zeijani",
           "pos": [
             806,
@@ -30790,7 +30790,7 @@
         },
         {
           "id": "szjnuru03",
-          "name": "N\u016bru-\u0160aplu",
+          "name": "N\u016bru-Shaplu",
           "polity": "Zeijani",
           "pos": [
             876,
@@ -51407,7 +51407,7 @@
         },
         {
           "id": "szjnuru03",
-          "name": "N\u016bru-\u0160aplu",
+          "name": "N\u016bru-Shaplu",
           "polity": "Zeijani",
           "pos": [
             876,
@@ -51427,7 +51427,7 @@
         },
         {
           "id": "szjsurpu01",
-          "name": "\u0160urpu-Dhelv",
+          "name": "Shurpu-Dhelv",
           "polity": "Zeijani",
           "pos": [
             806,
@@ -51447,7 +51447,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -51457,7 +51457,7 @@
         },
         {
           "id": "syhyn9me05",
-          "name": "\u0160ad\u016b-Qarnu",
+          "name": "Shad\u016b-Qarnu",
           "polity": "Andaru",
           "pos": [
             895,
@@ -53291,7 +53291,7 @@
         },
         {
           "from_id": "szjnuru03",
-          "from": "N\u016bru-\u0160aplu",
+          "from": "N\u016bru-Shaplu",
           "from_polity": "Zeijani",
           "from_pos": [
             876,
@@ -55478,7 +55478,7 @@
         },
         {
           "from_id": "szjsurpu01",
-          "from": "\u0160urpu-Dhelv",
+          "from": "Shurpu-Dhelv",
           "from_polity": "Zeijani",
           "from_pos": [
             806,
@@ -185794,7 +185794,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -228633,7 +228633,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -239328,7 +239328,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -292366,7 +292366,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -324303,7 +324303,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -324323,7 +324323,7 @@
         },
         {
           "id": "syhyn9me05",
-          "name": "\u0160ad\u016b-Qarnu",
+          "name": "Shad\u016b-Qarnu",
           "polity": "Andaru",
           "pos": [
             895,
@@ -403695,7 +403695,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -408178,7 +408178,7 @@
         },
         {
           "from_id": "smjbumc1tr",
-          "from": "\u1e62unu-A\u0161ru",
+          "from": "Sunu-Ashru",
           "from_polity": "Andaru",
           "from_pos": [
             892,
@@ -408930,7 +408930,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -408940,7 +408940,7 @@
         },
         {
           "id": "syhyn9me05",
-          "name": "\u0160ad\u016b-Qarnu",
+          "name": "Shad\u016b-Qarnu",
           "polity": "Andaru",
           "pos": [
             895,
@@ -408970,7 +408970,7 @@
         },
         {
           "id": "szjsurpu01",
-          "name": "\u0160urpu-Dhelv",
+          "name": "Shurpu-Dhelv",
           "polity": "Zeijani",
           "pos": [
             806,
@@ -408980,7 +408980,7 @@
         },
         {
           "id": "szjnuru03",
-          "name": "N\u016bru-\u0160aplu",
+          "name": "N\u016bru-Shaplu",
           "polity": "Zeijani",
           "pos": [
             876,
@@ -410527,7 +410527,7 @@
         },
         {
           "from_id": "smjbumc1tr",
-          "from": "\u1e62unu-A\u0161ru",
+          "from": "Sunu-Ashru",
           "from_polity": "Andaru",
           "from_pos": [
             892,
@@ -411573,7 +411573,7 @@
         },
         {
           "from_id": "smjbumc1tr",
-          "from": "\u1e62unu-A\u0161ru",
+          "from": "Sunu-Ashru",
           "from_polity": "Andaru",
           "from_pos": [
             892,
@@ -412217,7 +412217,7 @@
         },
         {
           "from_id": "smjbumc1tr",
-          "from": "\u1e62unu-A\u0161ru",
+          "from": "Sunu-Ashru",
           "from_polity": "Andaru",
           "from_pos": [
             892,
@@ -413026,7 +413026,7 @@
         },
         {
           "from_id": "syhyn9me05",
-          "from": "\u0160ad\u016b-Qarnu",
+          "from": "Shad\u016b-Qarnu",
           "from_polity": "Andaru",
           "from_pos": [
             895,
@@ -413378,7 +413378,7 @@
         },
         {
           "from_id": "smjbumc1tr",
-          "from": "\u1e62unu-A\u0161ru",
+          "from": "Sunu-Ashru",
           "from_polity": "Andaru",
           "from_pos": [
             892,
@@ -590494,7 +590494,7 @@
         },
         {
           "id": "smjbumc1tr",
-          "name": "\u1e62unu-A\u0161ru",
+          "name": "Sunu-Ashru",
           "polity": "Andaru",
           "pos": [
             892,
@@ -590524,7 +590524,7 @@
         },
         {
           "id": "syhyn9me05",
-          "name": "\u0160ad\u016b-Qarnu",
+          "name": "Shad\u016b-Qarnu",
           "polity": "Andaru",
           "pos": [
             895,
@@ -590534,7 +590534,7 @@
         },
         {
           "id": "szjsurpu01",
-          "name": "\u0160urpu-Dhelv",
+          "name": "Shurpu-Dhelv",
           "polity": "Zeijani",
           "pos": [
             806,
@@ -590554,7 +590554,7 @@
         },
         {
           "id": "szjnuru03",
-          "name": "N\u016bru-\u0160aplu",
+          "name": "N\u016bru-Shaplu",
           "polity": "Zeijani",
           "pos": [
             876,
@@ -594589,7 +594589,7 @@
             985
           ],
           "to_id": "smjbumc1tr",
-          "to": "\u1e62unu-A\u0161ru",
+          "to": "Sunu-Ashru",
           "to_polity": "Andaru",
           "to_pos": [
             892,

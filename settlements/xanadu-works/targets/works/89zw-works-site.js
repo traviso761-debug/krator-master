@@ -1,5 +1,5 @@
 // ================================================================= XANADU'S WORKS — the plan: four camps from two tune records
-// [G data] settlements/xanadu/WORKS-PLAN.md sections 1, 2 and 7 (W3). The records are the tune's (XAN_TUNE.valley: Kōlḍ-Lōḍ,
+// [G data] settlements/xanadu/WORKS-PLAN.md sections 1, 2 and 7 (W3). The records are the tune's (XAN_TUNE.valley: Kōld-Lōd,
 // smgxtultfq, 950 people; Opal Valley Mines, sjuarjbku0, 850), read from core/region/data/xan-tune.js in place (gen/69w-works-
 // core.js seals it at every build; never a copy of its numbers). Each record is laid as two camps on core/hamlet's Xanadu row in
 // its camp form (KHAMLET.xanaduRow({camp: true, mineHead: true, shrine: true})) with core/hamlet/camp's census: spec.share deals
@@ -19,9 +19,9 @@
 const xwD=(x,d)=>x==null?d:x;   /* a numeric default: 0 is a value */
 const XW={SEED:34900,LAKE:-1.2,
  CAMPS:[
-  {id:'kold-lod.adit',rec:'smgxtultfq',i:0,parts:[500,450],focus:'mine',name:'Kōlḍ-Lōḍ: the adit camp on the lode',
+  {id:'kold-lod.adit',rec:'smgxtultfq',i:0,parts:[500,450],focus:'mine',name:'Kōld-Lōd: the adit camp on the lode',
    site:[-900,-640],link:[-900,640],resource:[-1160,-900],box:[-1500,-1300,-300,-120]},
-  {id:'kold-lod.mill',rec:'smgxtultfq',i:1,parts:[500,450],focus:'mill',name:'Kōlḍ-Lōḍ: the mill camp down the valley',
+  {id:'kold-lod.mill',rec:'smgxtultfq',i:1,parts:[500,450],focus:'mill',name:'Kōld-Lōd: the mill camp down the valley',
    site:[-900,640],link:[-900,-640],resource:[-660,900],box:[-1500,120,-300,1300],stream:-640},
   {id:'opal.diggings',rec:'sjuarjbku0',i:0,parts:[500,350],focus:'diggings',name:'Opal Valley Mines: the diggings on the potch line',
    site:[900,-640],link:[900,600],resource:[1160,-900],box:[300,-1300,1500,-120],glazier:.2},
@@ -33,7 +33,7 @@ const XW_PLACE=[],XW_HEAPS=[];let XW_PLAN=null,XW_ERR=null;
 const xwKit=key=>VERN.defs[key]?'xanadu':(typeof TG!=='undefined'&&TG.gz&&TG.gz.BOX&&TG.gz.BOX[key])?'glazier':null;
 const xwDims=key=>{const D=VERN.defs[key];if(D)return{w:D.w,d:D.d,h:xwD(D.h,8)};
  if(xwKit(key)==='glazier'){const B=TG.gz.dims(key);return{w:B.w,d:B.d,h:B.h};}return null;};
-/* the Glaziers' houses among the diggers' (Lāiṭwāl mixes them so: the owner's plan, settlements/lightwall): the camp's houses
+/* the Glaziers' houses among the diggers' (Lāitwāl mixes them so: the owner's plan, settlements/lightwall): the camp's houses
    with gz-front and gz-cell beside the bunkhouses, by weight so about `glazier` of the houses are theirs */
 function xwCampHouses(g){const w=Math.round(4*g/(1-g)*10)/10;   /* bunkhouses 4 : Glaziers' w */
  return{poor:[['xa_poor_b',3,2],['xa_mid_c',4,2],['gz-front',2,w*.6],['gz-cell',1,w*.4]],middling:[['xa_mid_c',4,1]],head:[['xa_rich_a',1,1]],middlingShare:0};}
@@ -57,7 +57,7 @@ try{
    let vv=nv>1?KRAND.hash(XW.SEED,KHAMLET.idHash(r.id),7)%nv:0;if(r.key==='xa_mine_head')vv=C.focus==='diggings'?1:0;
    XW_PLACE.push({id:r.id,camp:C.id,key:r.key,role:r.role,x:r.x,z:r.z,ry:r.ry,w:r.w,d:r.d,h:r.h,head:!!r.head,kit,o:{v:vv,y:0,drop:0},
     out:kit==='glazier'?TG.gz.dims(r.key).out:0});}}
- /* the lake craft at the landing's quay: the cargo barge (the ferry to Lāiṭwāl, 27 km over the middle terrace's lake) and a
+ /* the lake craft at the landing's quay: the cargo barge (the ferry to Lāitwāl, 27 km over the middle terrace's lake) and a
     launch, moored off its face, broadside to it */
  const vessels=[];const L=camps.find(c=>c.landing);
  if(L){const q=L.landing,sx=q.seaward[0],sz=q.seaward[1],ax=-sz,az=sx,ry=Math.atan2(ax,az);

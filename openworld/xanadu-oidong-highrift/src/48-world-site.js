@@ -86,7 +86,7 @@ var SITE_SPEC={region:'xanadu-oidong-highrift',world:1191569,bridges:{culture:'x
      farthest, at the forest's edge (the sacraments are milk and honey). Each owes its Order; farm-1 keeps its old spot
      (north, 7 km), where the world's checks stand */
   skm4jjo2vl:{culture:'qiblai-estate',road:{r:1500,hw:3,join:true},hamlets:QIBLAI_ESTATES},
-  /* Lāiṭwāl, the Light Wall (settlements/lightwall/PLAN.md, step L5; its own page is the town, the wall and the bench): the
+  /* Lāitwāl, the Light Wall (settlements/lightwall/PLAN.md, step L5; its own page is the town, the wall and the bench): the
      north boundary fault's wall straight behind it, the great lake at its feet, so its villages stand east and west along
      the shore's bench terraces, the herders on the bench's western end */
   slaitwal0001:{culture:'xanadu',road:{r:900,hw:3,join:true},hamlets:[

@@ -9,7 +9,7 @@ Reference Image #2 (`media_1796034236183_f2eeb549.jpg`), and `LORE.md` §6.13:
   - **6 Godot-Native v2 1K PBR + `UV2` Beveled Garment Slots (`xnv_{m,f}_vizier_*`)**:
       1. `head`   (`xnv_{s}_vizier_plumed_turban`): Tall coiled deep aubergine-mulberry & obsidian silk turban seated
                   cleanly above the brows (`0` hidden brow/forehead triangles!), ornate 24k gold diamond *jiqa* brooch
-                  set with a Lāiṭwāl moonglass-opal cabochon, and sweeping midnight-indigo/black night-heron plume.
+                  set with a Lāitwāl moonglass-opal cabochon, and sweeping midnight-indigo/black night-heron plume.
       2. `torso`  (`xnv_{s}_vizier_chancery_kaftan`): Deep jet-black cut-velvet bodice traced with fine calligraphic
                   pale-antique-gold arabesque filigree (`#2`); unified smooth double-layered crimson-damask & black-velvet
                   V-lapels flaring out to razor-sharp vampyric Chancery shoulder-wings (`#1` + `#2`); dramatic high flared
@@ -91,7 +91,7 @@ VIZIER_HEX: Dict[str, str] = {
     "xnv_gold_hi":        "#e4c67c",  # Gleaming 24k Xanadu gold highlight & *jiqa* metalwork (Ref #1/#2)
     "xnv_gold_bronze":    "#8c6b2d",  # Burnished chancery brass/gold shadow recess
     "xnv_plume_night":    "#101426",  # Iridescent midnight-indigo & jet-black night-heron plume (Ref #1)
-    "xnv_opal_moon":      "#ccebe7",  # Lāiṭwāl precious moonglass-opal cabochon (Ref #1 turban brooch + Lore)
+    "xnv_opal_moon":      "#ccebe7",  # Lāitwāl precious moonglass-opal cabochon (Ref #1 turban brooch + Lore)
     "xnv_ruby_gem":       "#a81124",  # Crimson ruby cabochon eye & Diwan signet stone
     "xnv_ivory_qud":      "#dfd4bc",  # Carved ivory Qud-ledger scroll cylinder at left hip (Lore §6.13)
 }
@@ -582,7 +582,7 @@ def _build_vizier_head(s: str) -> Dict[str, Any]:
 
     turb_pt.custom_pbr_fn = _turban_pbr
 
-    # 2. Ornate 24k Gold Filigree Diamond Sarpech (*Jiqa*) Brooch with Lāiṭwāl Moonglass-Opal Cabochon (`Ref #1`!)
+    # 2. Ornate 24k Gold Filigree Diamond Sarpech (*Jiqa*) Brooch with Lāitwāl Moonglass-Opal Cabochon (`Ref #1`!)
     front_col = n_cols_t // 2
     p_brooch_c = Q_turb[13, front_col].copy() + fwd_hd * 0.005 + up_hd * 0.010
     lat_x = np.array([1.0, 0.0, 0.0], dtype=np.float64)

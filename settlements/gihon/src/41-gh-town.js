@@ -7,7 +7,7 @@
 // THE FRAME   the shore frame of 40-gh-ground.js: u along the shore (east), v inland (south). The outer square is core/city's
 //             irregular square (KCITY.grid), its inner street 1,060 m a side, the slate wall 16 m outside it, eight cells a side,
 //             Chiang Mai's moat; four gates: the Lake Gate (north, the harbour), the Gorge Gate (south, the Opal River's road up
-//             to Lāiṭwāl), the Strongwall Gate (west, the bullion road), the River Gate (east, the river front and the bridge).
+//             to Lāitwāl), the Strongwall Gate (west, the bullion road), the River Gate (east, the river front and the bridge).
 // THE FORBIDDEN CITY   the outer grid's four south-east cells (i, j = 6, 7), on the rise above the river: a second KCITY.grid
 //             square inside them, levelled on a terrace (40's setTerrace), its own moat, its wall the Xanadui fort asset's
 //             (kits/xanadu 80f XFORT.plan: a ward on the square's four corners, flanking towers, raised to a royal wall), two
@@ -315,7 +315,7 @@ var GH_TOWN=(function(){
   const rgOut=uvOf(GR.ways.find(w=>w.role==='avenue'&&w.line==='u').pts.slice(-1)[0]);
   const roads=[{id:'gh.road.river',cls:'road',w:7,tag:'the river road (east, over the bridge)',pts:[rgOut,[BR.u0-10,BR.v],[BR.u1+10,BR.v],[BR.u1+600,BR.v+80],[BR.u1+2400,BR.v+300]].map(xz)},
    {id:'gh.road.strongwall',cls:'road',w:7,tag:'the Strongwall road (the bullion road)',pts:[[-1100,760],[-1800,900],[-3200,1300],[-5200,1900]].map(xz)},
-   {id:'gh.road.gorge',cls:'road',w:7,tag:'the gorge road (up the Opal River to Lāiṭwāl)',pts:[[GORGE_GATE[0]-40,1480],[200,2100],[900,2900],[1700,3900],[2700,4800]].map(xz)}];
+   {id:'gh.road.gorge',cls:'road',w:7,tag:'the gorge road (up the Opal River to Lāitwāl)',pts:[[GORGE_GATE[0]-40,1480],[200,2100],[900,2900],[1700,3900],[2700,4800]].map(xz)}];
   /* ---- THE QUARTERS OUTSIDE THE WALLS: a second core/city instance over three zones (Kirstabal's), the roads they grow along */
   const OQ=(function(){const T0=tune(),Lb=KCITY.lib,OCC2=Lb.OCC,uvb=([u0,v0,u1,v1])=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(xz),
    road={strongwall:(PL.ways.find(w=>w.tag==='the Strongwall road')||{pts:[]}).pts,gorge:(PL.ways.find(w=>w.tag==='the gorge road')||{pts:[]}).pts};

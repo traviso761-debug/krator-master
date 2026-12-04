@@ -1,12 +1,12 @@
 /* ================================================================= XANADU — the mines' works: the stamp mill and the sorting shed
    In src/ and FILES since Stage 8 B9 (2026-11-24); before that OPT-IN in extra/ (kits/xanadu/README.md, "Opt-in pieces"; settlements/xanadu/WORKS-PLAN.md step
-   W1, 2026-11-23): the two pieces the plan named missing for Kōlḍ-Lōḍ's mill camp and Opal Valley Mines' diggings. A page takes
+   W1, 2026-11-23): the two pieces the plan named missing for Kōld-Lōd's mill camp and Opal Valley Mines' diggings. A page takes
    it through its kit.json "external" (settlements/xanadu-works), so no other page changes; it joins src/ with the ride-along
    rebuild. core/hamlet's Xanadu row names these keys (core/hamlet/xanadu/23-hamlet-xanadu-row.js: the `mill` and `diggings`
    foci, their pending boxes the same as the defs' here): keep them. Drawn as 88g's are: its own frame, front +z, its ground at
    local y 0, opening with its own reseed, on the kit's vocabulary and 88g's shared helpers (xwHeap, xwLine, xwTable, xwFlags:
    a page that takes this file takes 88g too). Seeds 34851-34862.
-     xa_stamp_mill     Kōlḍ-Lōḍ's mill camp: the ore bins on the bank behind (the ore tipped from the carts on its top), the
+     xa_stamp_mill     Kōld-Lōd's mill camp: the ore bins on the bank behind (the ore tipped from the carts on its top), the
                        batteries of stamps in their timber frame (v 0 two batteries of five, v 1 one, the mill house's rubble
                        walls round it), the cam shaft to the overshot wheel on the east side and its flume on trestles from the
                        head race, the tail race; below, the sloped tables with their copper plates where the gold is caught,

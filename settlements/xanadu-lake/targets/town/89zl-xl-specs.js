@@ -15,7 +15,7 @@
 //   works      [{key, n, at}]: the trade's pieces
 //   craft      {dugouts, launches, barges}
 //   wealth     [poor, mid, rich] shares of the houses; andean: the share in the Andean set (87b)
-//   ruins      null | {...} (Ōlḍ-Thalaba's old quarter)
+//   ruins      null | {...} (Ōld-Thalaba's old quarter)
 //   layout     the town's frame (page metres from the landing: x along the shore, d inland of the waterline): the shore road and
 //              the contour rows (d), the terrace stairs (x), the market square, the benches ([d0, d1] and their half-length),
 //              the stream ({x, drift, to}: its line x + drift * d, up to d = to), the core (the town's own ground: |x| < x,

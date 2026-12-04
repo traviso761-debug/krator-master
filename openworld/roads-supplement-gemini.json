@@ -7841,7 +7841,7 @@
     },
     {
       "id": "supp.szjsurpu01",
-      "settlement": "\u0160urpu-Dhelv",
+      "settlement": "Shurpu-Dhelv",
       "polity": "Zeijani",
       "class": "dirt_road",
       "km": 20.0,
@@ -8053,7 +8053,7 @@
     },
     {
       "id": "supp.smjbumc1tr",
-      "settlement": "\u1e62unu-A\u0161ru",
+      "settlement": "Sunu-Ashru",
       "polity": "Andaru",
       "class": "dirt_road",
       "km": 28.0,
@@ -8201,7 +8201,7 @@
     },
     {
       "id": "supp.syhyn9me05",
-      "settlement": "\u0160ad\u016b-Qarnu",
+      "settlement": "Shad\u016b-Qarnu",
       "polity": "Andaru",
       "class": "dirt_road",
       "km": 56.0,
@@ -8271,7 +8271,7 @@
     },
     {
       "id": "supp.szjnuru03",
-      "settlement": "N\u016bru-\u0160aplu",
+      "settlement": "N\u016bru-Shaplu",
       "polity": "Zeijani",
       "class": "dirt_road",
       "km": 44.0,

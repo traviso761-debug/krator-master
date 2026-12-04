@@ -75,7 +75,7 @@ T.ok('the largest remainder: 950 over [500, 450] is 500 and 450; 951 over [1, 1]
 const camps = (pop, parts, focus) => parts.map((w, i) => H.census(base(focus[i], { camp: true, share: { pop, parts, i } }), row));
 const adds = (pop, Cs) => sum(Cs.map(C => C.pop)) === pop && Cs.every(C => campOf(C) && !C.capped);
 const gold = camps(950, [500, 450], ['mine', 'mill']), opal = camps(850, [500, 350], ['diggings', 'landing']);
-T.ok('Kōlḍ-Lōḍ\'s 950 as the adit camp and the mill camp (' + gold.map(C => C.pop).join(' + ') + '), Opal Valley\'s 850 as the diggings and the landing (' +
+T.ok('Kōld-Lōd\'s 950 as the adit camp and the mill camp (' + gold.map(C => C.pop).join(' + ') + '), Opal Valley\'s 850 as the diggings and the landing (' +
   opal.map(C => C.pop).join(' + ') + ')', adds(950, gold) && adds(850, opal));
 T.neg('the parts add up to the record (a camp laid twice as part 0 is caught)', Cs => adds(950, Cs),
   [0, 0].map(i => H.census(base('mine', { camp: true, share: { pop: 950, parts: [500, 450], i } }), row)), gold);

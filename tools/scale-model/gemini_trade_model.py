@@ -285,8 +285,8 @@ NEW_SETTLEMENTS = [
     # Hookfleet (rump Hook navy on SE Throne — pirate & smuggling haven with 50-kil truce waters!)
     {"id": "sgre336q61", "name": "Port Mira", "px": 865, "py": 895, "type": "town", "population": 1800, "polity": "Hookfleet", "reach_km": 18},
     # Andaru (Throne ash-nomads & vent-shoulder villagers; kin of Zeijani, raid colonizers, export plume fungal goods & Ranj)
-    {"name": "Ṣunu-Ašru", "px": 892, "py": 852, "type": "town", "population": 1400, "polity": "Andaru", "reach_km": 18},
-    {"name": "Šadū-Qarnu", "px": 895, "py": 825, "type": "village", "population": 900, "polity": "Andaru", "reach_km": 15},
+    {"name": "Sunu-Ashru", "px": 892, "py": 852, "type": "town", "population": 1400, "polity": "Andaru", "reach_km": 18},
+    {"name": "Shadū-Qarnu", "px": 895, "py": 825, "type": "village", "population": 900, "polity": "Andaru", "reach_km": 15},
     # Frogmen (SW Highlands natives, peace treaty with Dalab; dives Grrmp-Sump for ancient-biogel)
     {"id": "sks1pzfrfg", "name": "Krrmt", "px": 643, "py": 1023, "type": "village", "population": 800, "polity": "Frogmen", "reach_km": 15},
     {"id": "sfuf85wred", "name": "Jrrmiah", "px": 555, "py": 957, "type": "village", "population": 650, "polity": "Frogmen", "reach_km": 15},
@@ -1093,12 +1093,12 @@ def populate_supply_demand(world, setts):
             sup["fungal"] = 100.0      # Cavern-grown Zeijani fungal spirits & alchemical distillates
         if pol == "Andaru":
             # Throne ash-nomads & vent-shoulder villagers (brother people of Zeijani; LORE.md:585, biomes/throne/NOTES.md:380-390)
-            sup["fungal"] = 44.0 if nm == "Ṣunu-Ašru" else 28.0      # Ash-tube & plume-shoulder fungal cultures & tonics
-            sup["isle-spice"] = 18.0 if nm == "Ṣunu-Ašru" else 12.0  # Wild plume-edge Ranj harvests
-            sup["sulfur"] = 22.0 if nm == "Ṣunu-Ašru" else 14.0      # Fumarole sulfur
-            sup["medicine"] = 6.5 if nm == "Ṣunu-Ašru" else 4.0      # Pyre-thistle surgical anaesthetic
-            sup["reagent"] = 4.5 if nm == "Ṣunu-Ašru" else 2.8       # Plume-adapted volcanic botanicals
-            sup["mounts"] = 32.0 if nm == "Ṣunu-Ašru" else 18.0      # Ash-adapted pack beasts
+            sup["fungal"] = 44.0 if nm == "Sunu-Ashru" else 28.0      # Ash-tube & plume-shoulder fungal cultures & tonics
+            sup["isle-spice"] = 18.0 if nm == "Sunu-Ashru" else 12.0  # Wild plume-edge Ranj harvests
+            sup["sulfur"] = 22.0 if nm == "Sunu-Ashru" else 14.0      # Fumarole sulfur
+            sup["medicine"] = 6.5 if nm == "Sunu-Ashru" else 4.0      # Pyre-thistle surgical anaesthetic
+            sup["reagent"] = 4.5 if nm == "Sunu-Ashru" else 2.8       # Plume-adapted volcanic botanicals
+            sup["mounts"] = 32.0 if nm == "Sunu-Ashru" else 18.0      # Ash-adapted pack beasts
             sup["food"] = max(sup.get("food", 0.0), dem.get("food", 0.0) * 1.04)
             sup["timber"] = max(sup.get("timber", 0.0), dem.get("timber", 0.0) * 1.05)
 
@@ -1450,7 +1450,7 @@ def populate_supply_demand(world, setts):
 
         SULFUR_HUBS = {
             "Kautoa": 36.0, "Valapo": 14.0,
-            "Dhelv": 34.0, "Ṣunu-Ašru": 28.0, "Šadū-Qarnu": 16.0,
+            "Dhelv": 34.0, "Sunu-Ashru": 28.0, "Shadū-Qarnu": 16.0,
             "Port Mira": 26.0, "Zey'danin": 24.0, "Temora": 16.0,
             "Guari": 24.0,        # Lesser Throne fumaroles (tributary to Iziz!)
             "Thalaba": 24.0,      # Godshearth caldera fumarole expeditions
@@ -1572,7 +1572,7 @@ def populate_supply_demand(world, setts):
                 # Genuine rebaked hydrothermal/epithermal/placer gold provinces (Throne Dhelv/Zey'danin, Verge, Kautoa, Singing Gjar)
                 THRONE_AND_RIFT_GOLD = {
                     "Dhelv": 48.0,           # Zeijani Silbaru Au-Ag veins (TRADE-SCOPE s2.6)
-                    "Šurpu-Dhelv": 18.0,
+                    "Shurpu-Dhelv": 18.0,
                     "Qarnu-Tūbu": 18.0,
                     "Zey'danin": 48.0,       # Vothic Throne gold mines
                     "Port Mira": 16.0,
@@ -1908,7 +1908,7 @@ def populate_supply_demand(world, setts):
         RANJ_BOOST = {
             "Port Mira": 102.0, "Ybera": 88.0, "Zey'danin": 48.0, "Temora": 38.0,
             "Taikoro": 54.0, "Kautono": 48.0,
-            "Ṣunu-Ašru": 22.0, "Šadū-Qarnu": 14.0,
+            "Sunu-Ashru": 22.0, "Shadū-Qarnu": 14.0,
         }
         if nm in RANJ_BOOST:
             sup["isle-spice"] = RANJ_BOOST[nm]
@@ -2074,7 +2074,7 @@ def populate_supply_demand(world, setts):
             "Zey'danin": 15.5,          # Vothic Throne outpost stills
             "Temora": 9.5,
             "Nephtos": 11.0,            # League: Tethys Throne-strait island (imports raw Ranj & sugar!)
-            "Ṣunu-Ašru": 6.5,           # Andaru volcanic pot-stills (traders come to buy)
+            "Sunu-Ashru": 6.5,           # Andaru volcanic pot-stills (traders come to buy)
             "Taikoro": 8.5,             # West Ring Islanders Ranj-cane reserve
         }
         sup["ranjrum"] = RANJRUM_STILLS.get(nm, 0.0)
@@ -2301,7 +2301,7 @@ def populate_supply_demand(world, setts):
             "Jimjam": 18.0, "Serai": 14.0, "Skywatch": 12.0,
             "Ledge": 14.0, "Nulab": 12.0,
             "Drum": 22.0, "Torus": 16.0, "Driyan": 14.0,
-            "Ṣunu-Ašru": 14.0, "Šadū-Qarnu": 10.0, "Qarnu-Tūbu": 8.0,
+            "Sunu-Ashru": 14.0, "Shadū-Qarnu": 10.0, "Qarnu-Tūbu": 8.0,
             "Coyote Lake Village": 14.0, "Gate Tarn Mires": 12.0,
             "Qoold Lheek": 10.0, "Leng": 6.0,
             "Frost-Jaw Camp": 7.5, "Hoar-Wind Camp": 5.5,
@@ -2343,7 +2343,7 @@ def populate_supply_demand(world, setts):
             "Strongbow": 16.0, "Theodiga": 12.0,
             "Jabal": 16.0,
             "Upper Baelu Kraal": 18.0, "Mid-Baelu Ford": 14.0, "South Baelu Kraal": 10.0,
-            "Ṣunu-Ašru": 12.0,
+            "Sunu-Ashru": 12.0,
             "Qoold Lheek": 8.0, "Frost-Jaw Camp": 5.5, "Hoar-Wind Camp": 4.0,
         }
         sup["cheese"] = CHEESE_DAIRIES.get(nm, 0.0)
@@ -5632,7 +5632,7 @@ def analyze_pair_path(world, graph, setts, sid_src, sid_dst, tier):
         "Ledge", "Nulab", "The Gate", "The Sill (Sam-Lok)", "Ranger HQ", "Darling",
         "Spider Lake Weirs", "Hook", "Port Mira", "Port Tobin", "Port Goto", "Port Koron", "Marr", "Ys", "Tethis", "Nephtos",
         "Trigon", "Almua", "Zey'danin", "Dhelv", "Kautoa", "Bipo", "Farport", "Fulcrum", "Boatmurder",
-        "Dapor", "Silkhead", "Jabal", "Hall of Heroes", "Shim", "Amaro", "Guari", "Ṣunu-Ašru",
+        "Dapor", "Silkhead", "Jabal", "Hall of Heroes", "Shim", "Amaro", "Guari", "Sunu-Ashru",
         "Ria Sound", "Heartland", "Weeping Fort", "Upper Ria", "Springhollows", "Pak-Veche", "Mo-Veche",
         "Dipu-Yaduwe", "Lodestone", "Ham-Tsek Silk Post", "Battered Isle", "Yonni",
         "Kopa-Hueru", "Kaskedi-Kuran", "Deep-Ward Anchorage", "Flumi-Bridzi", "Silent Vales", "Copper Tarn",
@@ -6740,7 +6740,7 @@ def render_trade_map(world, setts, graph, results, out_jpg):
         "Farport", "Palewharf", "Fulcrum", "Lux", "Corpus", "Mirabilis", "Sheritu", "Carcosa", "Qoold Lheek", "Leng",
         "Frost-Jaw Camp", "Hoar-Wind Camp", "Jimjam", "Skywatch", "Boatmurder", "Silkhead", "Port Koron",
         "Dilihan", "Port Visas", "Ardent", "Roketstad", "Urverkstad", "Slussport", "Sideros", "Ys", "Ybera", "Tethis", "Trigon", "Nephtos", "Hook", "Port Mira",
-        "Ṣunu-Ašru", "Dhelv", "Port Tobin", "Port Goto", "Shell", "Almua", "Zey'danin", "Voth", "Shim", "Driyan", "Dayshun", "Amaro",
+        "Sunu-Ashru", "Dhelv", "Port Tobin", "Port Goto", "Shell", "Almua", "Zey'danin", "Voth", "Shim", "Driyan", "Dayshun", "Amaro",
         "Dalab", "Dapor", "Daranch", "Span", "Ledge", "Nulab", "Wildcat", "Tallwalls", "Hall of Heroes",
         "Spirladunon", "Iziz", "Marr", "Talia", "Guari", "Verge", "Sista Riba Village", "Arcbeam", "Parabola", "Bab al-Hawa (Godsgate)",
         "Kolli Oasis", "Arfwai Oasis", "Jabal", "Locus", "Mungo", "Reed",

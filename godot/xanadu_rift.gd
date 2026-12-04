@@ -1,7 +1,7 @@
 extends "res://xanadu/xa_scene_base.gd"
 ## East Rift & Xanadu Province Overworld (`res://xanadu_rift.tscn`, R2).
 ## Modeled on `catch_bowl.gd`: macro terrain spanning Lake Erehwon (-520 m), Qiblai Vale (-1,900 m),
-## Lower Xanadu Lake & Gihon (-1,685 m), Opal Valley & Lāiṭwāl (+1,330 m), Strongbow Scarp (+1,400 m),
+## Lower Xanadu Lake & Gihon (-1,685 m), Opal Valley & Lāitwāl (+1,330 m), Strongbow Scarp (+1,400 m),
 ## the Marches watch forts, and the Catch-Bowl Gateway linking directly into `res://catch_bowl.tscn`.
 ## Live moving pack-glyptodont Great Caravans + balanced regional toll/Fifth accounting.
 
@@ -15,7 +15,7 @@ const SETTLEMENTS := [
 	{"key": "great-isle", "title": "Grēt-Āil (Great Isle, -520 m)", "px": Vector2(852.0, 1492.0), "elev": -512.0, "kind": "monastery", "scene": "res://xanadu_lake_town.tscn"},
 	{"key": "qiblai", "title": "Qiblai (Mandala of Decree, -1,900 m)", "px": Vector2(922.0, 1595.0), "elev": -1900.0, "kind": "mandala", "scene": "res://qiblai.tscn"},
 	{"key": "strongbow", "title": "Strongbow (Scarp Arcology, 760..1,400 m)", "px": Vector2(1001.0, 1596.0), "elev": 1220.0, "kind": "arcology", "scene": "res://strongbow.tscn"},
-	{"key": "lightwall", "title": "Lāiṭwāl (Opal Valley Light Wall, 1,330 m)", "px": Vector2(1028.0, 1653.0), "elev": 1330.0, "kind": "lightwall", "scene": "res://lightwall.tscn"},
+	{"key": "lightwall", "title": "Lāitwāl (Opal Valley Light Wall, 1,330 m)", "px": Vector2(1028.0, 1653.0), "elev": 1330.0, "kind": "lightwall", "scene": "res://lightwall.tscn"},
 	{"key": "gihon", "title": "Gihon (Lower Lake Mint, -1,685 m)", "px": Vector2(955.0, 1607.0), "elev": -1658.0, "kind": "fortress", "scene": "res://gihon.tscn"},
 	{"key": "march-west", "title": "West Watch Fort (Marches, 1,120 m)", "px": Vector2(818.0, 1554.0), "elev": 1120.0, "kind": "fort", "scene": "res://xanadu_march_post.tscn", "post": "march-west"},
 	{"key": "march-south", "title": "South Watch Fort (Gold March, 680 m)", "px": Vector2(920.0, 1665.0), "elev": 680.0, "kind": "fort", "scene": "res://xanadu_march_post.tscn", "post": "march-south"},

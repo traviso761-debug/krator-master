@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Xanadu's works: the two mines' camps on a sheet (settlements/xanadu/WORKS-PLAN.md, step W3; BUILD-PLAN.md step A7).
 
-Kōlḍ-Lōḍ, the Cold Lode (smgxtultfq: the adit camp of 500 and the mill camp of 450) and Opal Valley Mines (sjuarjbku0: the
+Kōld-Lōd, the Cold Lode (smgxtultfq: the adit camp of 500 and the mill camp of 450) and Opal Valley Mines (sjuarjbku0: the
 diggings of 500, a fifth of their houses the Glaziers', and the factor's landing of 350), each a camp on core/hamlet's Xanadu
 row in its camp form (KHAMLET.xanaduRow({camp: true, mineHead: true, shrine: true}), core/hamlet/camp's census: one tune
 record shared by two camps), their records read from XAN_TUNE (core/region/data/xan-tune.js, read in place at every build).

@@ -198,7 +198,7 @@ H_ST = [(U0 + D, U0 + D + 6, V1 - D - 8, V1 - D - 2), (U1 - D - 6, U1 - D, V0 + 
 HOUSE = dict(R=48, rect=(U0 - 4, U1 + 4, V0 - 4, V1 + 4), axisnote='u -> up the river (right); v north-east (up); the gate on the south-west face, from the Way of the Colours')
 FLOORS.append(dict(HOUSE, id='H1', tier=0,
   title='Sheet H1: the house of studies, ground floor (80 x 80 m round its debate court)',
-  sub='The Order\'s novitiate and school (the owner, 2026-11-23: "House of studies"): the novices come down to it from Qiblai\'s Turquoise spoke and from Lāiṭwāl, five years under the Novice-master before their vows at Rēnbō-Phāl. '
+  sub='The Order\'s novitiate and school (the owner, 2026-11-23: "House of studies"): the novices come down to it from Qiblai\'s Turquoise spoke and from Lāitwāl, five years under the Novice-master before their vows at Rēnbō-Phāl. '
       'The school of the divided light (optics, the colours, the reading of the bow), the Song and the Decree. Ranges of two storeys, 12 m deep, round the debate court; the gate on the south-west face.',
   rooms=[
     R(1, 'Gate of the Novices', 'road_gate', -116, -104, V0, V0 + D, 2),
@@ -275,7 +275,7 @@ FLOORS.append(dict(R=140, rect=(-282, 4, 96, 256), id='G', tier=0,
     R(13, 'Granary', 'granary', -62, -36, 172, 196, 0, 'the house\'s rice from the town\'s paddies (its tithe)'),
     R(14, 'Stores', 'store', -36, -12, 172, 196, 0),
     R(15, 'Laundry and Dye House', 'laundry', -12, 2, 172, 196, 1, 'the robes dyed turquoise, the silks in the eight colours'),
-    R(16, 'The Prism Workshop (the Glaziers\' lodge)', 'prism_workshop', -62, -38, 200, 232, 2, 'two Glaziers from Lāiṭwāl: the moonglass mended, the prisms ground and polished'),
+    R(16, 'The Prism Workshop (the Glaziers\' lodge)', 'prism_workshop', -62, -38, 200, 232, 2, 'two Glaziers from Lāitwāl: the moonglass mended, the prisms ground and polished'),
     R(17, 'Glass Store', 'glaze_store', -38, -26, 200, 232, 1, 'moonglass panes packed in straw from the wall\'s kilns'),
     beds(R(18, 'Lay Servants\' Houses', 'lay_dorm', -150, -70, 230, 252, 1, 'the house\'s 60 lay servants and their households (more in the town)'), 60),
     R(19, 'Tank', 'cistern', -60, -20, 100, 124, 0),

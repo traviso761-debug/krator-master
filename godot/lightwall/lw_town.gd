@@ -1,5 +1,5 @@
 extends RefCounted
-## Lāiṭwāl ("The Light Wall") — Opal Valley Scarp, Glazier Glowing Moonglass Facades,
+## Lāitwāl ("The Light Wall") — Opal Valley Scarp, Glazier Glowing Moonglass Facades,
 ## Xanadui Bench, Sinter Lake Ferries, Great Potch Opal Adit & Assay Hall (`godot/lightwall/lw_town.gd`).
 ## Canonical `settlements/lightwall/PLAN.md` (`px 1028, 1653`, pop 5,000, Sinter Lake 1,290 m).
 
@@ -160,7 +160,7 @@ func build(host: Node3D) -> void:
 	]
 	metrics["props"] = int(host.call("place_catalog_props", interiors_root, prop_recs, pkeys, ibody))
 
-	# Wire built Lāiṭwāl hero trailside benches + Opal Valley trade cargo crates inside Assay Hall & Great Potch Adit
+	# Wire built Lāitwāl hero trailside benches + Opal Valley trade cargo crates inside Assay Hall & Great Potch Adit
 	host.call("place_runtime_glb_node", interiors_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
 		"Laitwal_VeinRegisterAndMoonglassLamp", "AssayVeinRegister", Vector3(hall_x - 6.8, hall_y + 0.03, hall_z - 2.2), 0.35, 1.0, Vector3(2.0, 2.2, 1.6), ibody)
 	host.call("place_runtime_glb_node", town_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",

@@ -908,7 +908,7 @@ check('intermediate centres classified as town; Port Tobin at 956,944 (s06eu913k
       all(by_nm_21.get(nm, {}).get('type') == 'town' for nm in (
           'Spirladunon', 'Tallwalls', 'Pinnacle Rock', "Mav's Refuge", 'Nulab', 'Furrow', 'Pontus',
           'Mantis', 'Serai', 'Locus', 'Mungo', 'Mirabilis', 'Glaive', 'Longsong', 'Port Tobin', 'Port Goto',
-          'Port Mira', 'Nephtos', 'Ybera', 'Ṣunu-Ašru', 'Sethas', 'Dapor', 'Daridel',
+          'Port Mira', 'Nephtos', 'Ybera', 'Sunu-Ashru', 'Sethas', 'Dapor', 'Daridel',
           'Kirstabal', 'Stahlborn', 'Silkhead', 'Skywatch', 'Qoold Lheek', 'Ostrukh-on-Water',
           'Spider Lake Weirs', 'Peak Coyote Plume-Camp', 'Thalaba'))
       and by_nm_21['Amaro']['type'] == 'city' and by_id_21['s5p5j083tj']['type'] == 'town'
@@ -924,10 +924,10 @@ REQ_REGS_21 = [
 ]
 check('the 10 reconciled political & geographic regions present once each',
       all(reg_names_lower.count(rn) == 1 for rn in REQ_REGS_21))
-check('Dhelv and Šurpu-Dhelv (Zeijani caverns) stand on dry inland Throne land, not water',
+check('Dhelv and Shurpu-Dhelv (Zeijani caverns) stand on dry inland Throne land, not water',
       by_nm_21['Dhelv']['type'] == 'cavern'
       and not bool(whas[by_nm_21['Dhelv']['py'], by_nm_21['Dhelv']['px']])
-      and not bool(whas[by_nm_21['Šurpu-Dhelv']['py'], by_nm_21['Šurpu-Dhelv']['px']]))
+      and not bool(whas[by_nm_21['Shurpu-Dhelv']['py'], by_nm_21['Shurpu-Dhelv']['px']]))
 rr_21 = {r['id']: r for r in R}
 check('Ria Valley & Crook 20-region breakdown (%d regions, the six coarse ones gone) and notes on the dome, compass hills, weeping valley' % len(R),
       len(R) >= 149   # 149 after 5.1e14; continental-scope's political regions since (5.1e24)
@@ -1042,9 +1042,9 @@ for ir_sname, ir_xy in (
 ):
     check('5.1e20 v2 Iron Republic pin %s stands on dry bench at %s' % (ir_sname, ir_xy),
           not bool(whas[ir_xy[1], ir_xy[0]]) and float(E[ir_xy[1], ir_xy[0]]) >= 2200.0)
-# ---- 26. 5.1 edit 27 (edit_527_lightwall.py, 2026-11-23): Lāiṭwāl's bay and wall (settlements/lightwall/PLAN.md
+# ---- 26. 5.1 edit 27 (edit_527_lightwall.py, 2026-11-23): Lāitwāl's bay and wall (settlements/lightwall/PLAN.md
 #          section 10; the owner, "change the world"): the lake a cell south of the pin, the fault's face a cell north
-check('Lāiṭwāl (1028,1653) on its bench (%.0f m, dry): the lake on 1028,1654 and its wall 1,000 m higher on 1028,1652 (%.0f m)'
+check('Lāitwāl (1028,1653) on its bench (%.0f m, dry): the lake on 1028,1654 and its wall 1,000 m higher on 1028,1652 (%.0f m)'
       % (float(E[1653, 1028]), float(E[1652, 1028])),
       not bool(whas[1653, 1028]) and bool(whas[1654, 1028]) and abs(float(wlev[1654, 1028]) - 1315.05) <= 1.0
       and float(E[1652, 1028]) - float(E[1653, 1028]) >= 1000.0

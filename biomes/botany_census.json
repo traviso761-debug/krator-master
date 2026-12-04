@@ -2793,12 +2793,12 @@
     "biome": "clivobredos",
     "file": "biomes/clivobredos/src/50-biome-lung-species.js",
     "key": "bell",
-    "name": "Intake bell (Andemou\u0111os)",
+    "name": "Intake bell (Andemouthos)",
     "harvest": {
       "wood": "none",
       "edible": "[]",
       "medicinal": false,
-      "notes": "Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemou\u0111os).",
+      "notes": "Weathered basal rim chitin boiled for tough hide-glue and waterproof pack covers (Andemouthos).",
       "fruit": "",
       "reagent": "none"
     },
@@ -2999,7 +2999,7 @@
     "biome": "clivobredos",
     "file": "biomes/clivobredos/src/50-biome-lung-species.js",
     "key": "lung",
-    "name": "Cliff lung (Clivobre\u0111os)",
+    "name": "Cliff lung (Clivobrethos)",
     "harvest": {
       "wood": "none",
       "edible": "[]",
@@ -3042,7 +3042,7 @@
     "biome": "clivobredos",
     "file": "biomes/clivobredos/src/50-biome-lung-species.js",
     "key": "mouth",
-    "name": "Mouth (Uxomou\u0111os)",
+    "name": "Mouth (Uxomouthos)",
     "harvest": {
       "wood": "none",
       "edible": "['warm distilled collar condensate (Clivodeuos)']",

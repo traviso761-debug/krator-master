@@ -4381,7 +4381,7 @@ FURN({
 });
 
 /* ======================================================================
-   Misṭ-Gārḍan, the Order of Viridian Thought (settlements/viridian PLAN.md section 8, 6 pieces; Wave 4).
+   Mist-Gārdan, the Order of Viridian Thought (settlements/viridian PLAN.md section 8, 6 pieces; Wave 4).
    ====================================================================== */
 FURN({
   key: 'xanadu_works_tea_rolling_table', name: 'Ribbed tea rolling table and leaf basket', culture: 'xanadu', tier: 'common', type: 'workstation', setting: 'indoor',

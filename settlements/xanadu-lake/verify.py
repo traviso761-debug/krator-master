@@ -16,7 +16,7 @@ default the page's, mouth).
   xl-world      the page's ground at the footprint's edge and the band within 1.5 % of the band of the region's (the fit's samples; the
                 bake's own check is core/world/bake_towns.py <key> --check)
   xl-water      the lake (core/water WATER.open) and the stream (WATER.flow) drawn (a town with no stream: the lake)
-  xl-ruins      a town with ruins (Ōlḍ-Thalaba): the spec's count of ruined houses within 10 %, every ruin chunk watched by
+  xl-ruins      a town with ruins (Ōld-Thalaba): the spec's count of ruined houses within 10 %, every ruin chunk watched by
                 core/ruins (KRUINS.watch: the harness's own assert then holds nothing floating, every wreck seated)
 
 The plan's own checks (no overlap, nothing on a way, in the lake or on the stream, the same twice) are the node tests':

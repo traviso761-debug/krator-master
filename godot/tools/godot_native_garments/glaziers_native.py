@@ -8,7 +8,7 @@ directly into `godot/data/characters/`:
   - Zero files written or modified in `core/charactermodels/`!
 
 Canonical Lore & Material Culture (`kits/tungang/PLAN.md` §1.4–1.5, `settlements/lightwall/PLAN.md`, `LORE.md` §6.13):
-  - Orientalized Tungang–Xanadu diaspora of `Lāiṭwāl` (`Lightwall`), `Opal-Ford`, & `Iridescent`:
+  - Orientalized Tungang–Xanadu diaspora of `Lāitwāl` (`Lightwall`), `Opal-Ford`, & `Iridescent`:
     compact `0.94`-scale nocturnal-eyed (`eye-scale-decr-incr: [0.75, 1.0]`) opal-miners, potch-delvers,
     leaded moonglass cutters, molten glassblowers (*gāphars*), crystal-opal lens-grinders, and *Mara* *loj*
     stewards with pale colourless skin, cropped brow-clearing hair (`beard: 0`), and **long bare tactile

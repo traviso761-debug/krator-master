@@ -283,11 +283,11 @@ const ksRoads=Rs=>{const q=Rs.find(r=>r.id==='road.qb-ks'),s=Rs.find(r=>r.id==='
   Y.V.roads.filter(r=>r.id==='road.qb-ks'||r.id==='road.ks-sb').map(r=>r.id+' '+(r.minutes/1440).toFixed(2)+' days').join(', '));
  T.neg('a barge road timed by the lake alone is caught',ksRoads,Y.V.roads.map(r=>r.id==='road.qb-ks'?Object.assign({},r,{minutes:Math.round(XAN_TUNE.portage.lake/60*1440)}):r),Y.V.roads);}
 // 29. Strongwall's W1 (settlements/strongwall/PLAN.md; the owner's answers, 2026-11-16): the opal no longer by Strongwall but
-//     by Lāiṭwāl's ferry (the owner, 2026-11-16: "Ferry to laitwal") and on inward; powder in by the gateways to the fort; the hired musketeers paid by the Treasury; the beacon fort's
+//     by Lāitwāl's ferry (the owner, 2026-11-16: "Ferry to laitwal") and on inward; powder in by the gateways to the fort; the hired musketeers paid by the Treasury; the beacon fort's
 //     generator; the House of the Tempest fed through Strongwall and its terraces; the Golden Tears' house inside the fort
 const swCheck=(Bk,Tr,X)=>{const bad=[],op=(((Tr['mine.opal']||{}).landed||{})['sjuarjbku0>slaitwal0001']||{}).opal||0,
   inward=(Bk.skm4jjo2vl.imported.opal||0)+(Bk[E].imported.opal||0),tp=Bk['xan.tempest']||{made:{},imported:{},eaten:{}},pay=X['pay.muskets.sxan7r1sln']||{sent:{},owed:{}},th=XAN_TUNE.tears.houses[0];
- if(!(op>0))bad.push('no opal ferried to Lāiṭwāl');if(Bk.sxan7r1sln.imported.opal)bad.push('opal still at Strongwall');if(!(inward>0))bad.push('no opal at Qiblai or the capital');
+ if(!(op>0))bad.push('no opal ferried to Lāitwāl');if(Bk.sxan7r1sln.imported.opal)bad.push('opal still at Strongwall');if(!(inward>0))bad.push('no opal at Qiblai or the capital');
  if(!((Bk.sxan7r1sln.eaten.powder||0)>0))bad.push('no powder at Strongwall');
  if(!(((pay.sent||{}).coin||0)+((pay.owed||{}).coin||0)>0))bad.push('the musketeers unpaid and not owed');
  if(!((Bk['march.e'].eaten.power||0)>0))bad.push('the beacon fort dark');
@@ -299,13 +299,13 @@ const swCheck=(Bk,Tr,X)=>{const bad=[],op=(((Tr['mine.opal']||{}).landed||{})['s
  if(th[2]!=='xan.gihon')bad.push('the Tears\' head house not at Gihon');
  return{ok:!bad.length,bad,op,inward,tp,pay};};
 {const C=swCheck(B,Y.trade,Y.xfer);
- T.ok('Strongwall\'s W1: the mines\' opal by Lāiṭwāl\'s ferry and inward, never by Strongwall; powder at the fort, the musketeers paid, the beacon fort lit, the House of the Tempest fed, the Tears\' court inside the fort and their head house at Gihon',C.ok,
-  C.bad.join(', ')||('the mines\' opal ferried to Lāiṭwāl '+Math.round(C.op*1000)/1000+' kg, at Qiblai and the capital '+Math.round(C.inward*1000)/1000+' kg; Strongbow imported opal '+Math.round((B.sfgtxw10kr.imported.opal||0)*1000)/1000+
+ T.ok('Strongwall\'s W1: the mines\' opal by Lāitwāl\'s ferry and inward, never by Strongwall; powder at the fort, the musketeers paid, the beacon fort lit, the House of the Tempest fed, the Tears\' court inside the fort and their head house at Gihon',C.ok,
+  C.bad.join(', ')||('the mines\' opal ferried to Lāitwāl '+Math.round(C.op*1000)/1000+' kg, at Qiblai and the capital '+Math.round(C.inward*1000)/1000+' kg; Strongbow imported opal '+Math.round((B.sfgtxw10kr.imported.opal||0)*1000)/1000+
   ', Kirstabal '+Math.round((B.sl758m2396.imported.opal||0)*1000)/1000+'; powder eaten at Strongwall '+Math.round(B.sxan7r1sln.eaten.powder||0)+' kg; pay sent '+((C.pay.sent||{}).coin||0)+', owed '+((C.pay.owed||{}).coin||0)+
   '; the Tempest made grain '+t(C.tp.made.grain||0)+' of the '+t(C.tp.eaten.grain||0)+' it ate, hay '+t(C.tp.made.fodder||0)+' and its horses ate '+t(C.tp.eaten.fodder||0)));
  T.neg('a House of the Tempest whose horses went hungry is caught',x=>swCheck(x,Y.trade,Y.xfer).ok,Object.assign({},B,{'xan.tempest':Object.assign({},B['xan.tempest'],{hungry:Object.assign({},B['xan.tempest'].hungry||{},{fodder:1e5})})}),B);
  T.neg('opal that never reached Qiblai or the capital is caught',x=>swCheck(x,Y.trade,Y.xfer).ok,Object.assign({},B,{skm4jjo2vl:Object.assign({},B.skm4jjo2vl,{imported:Object.assign({},B.skm4jjo2vl.imported,{opal:0})}),[E]:Object.assign({},B[E],{imported:Object.assign({},B[E].imported,{opal:0})})}),B);}
-// 30. L1 (settlements/lightwall/PLAN.md 4; the owner, 2026-11-16): Lāiṭwāl, the seat of Ōpal-Bhālī, fed all year; the Great
+// 30. L1 (settlements/lightwall/PLAN.md 4; the owner, 2026-11-16): Lāitwāl, the seat of Ōpal-Bhālī, fed all year; the Great
 //     Potch Line's opal and the glass shops' moonglass made; the Sultan's mines across the lake fed by its ferry; the Line a
 //     field of veins. G1 (settlements/gihon/PLAN.md): the opal and moonglass down the gorge to Gihon, where the assessors take
 //     the Fifth in opals (a fifth of what lands there), and on to Qiblai
@@ -318,11 +318,11 @@ const lwCheck=(Bk,Tr,Cu)=>{const L=Bk['slaitwal0001'],M=Bk.sjuarjbku0,Q=Bk.skm4j
  return{ok:lwFed(L)&&lwFed(M)&&made>W.make.opal*.8&&op>W.make.opal*.5&&mg>W.make.moonglass*.8&&Math.abs(r-XAN_TUNE.fifth)<.03&&mf>0&&qo>50&&qm>1000&&fieldCheck(F),
   op:made,landed:op,mg,tith,r,qo,qm,mf,fedL:lwFed(L),fedM:lwFed(M),veins:F.veins.length};};
 {const C=lwCheck(B,Y.trade,Y.cuts);
- T.ok('Lāiṭwāl: the seat of Ōpal-Bhālī fed, the Great Potch Line\'s opal and the moonglass made, the mines fed over the lake; the opal down the gorge to Gihon, the assessors\' Fifth taken there, the opal and moonglass on to Qiblai',C.ok,
+ T.ok('Lāitwāl: the seat of Ōpal-Bhālī fed, the Great Potch Line\'s opal and the moonglass made, the mines fed over the lake; the opal down the gorge to Gihon, the assessors\' Fifth taken there, the opal and moonglass on to Qiblai',C.ok,
   'opal '+Math.round(C.op)+' kg, moonglass '+t(C.mg)+'; landed at Gihon '+Math.round(C.landed||0)+' kg, the Fifth '+(C.tith||0).toFixed(1)+' kg ('+(100*(C.r||0)).toFixed(1)+' %); fed: the town '+C.fedL+', the mines '+C.fedM+' (grain over the lake '+t(C.mf||0)+'); into Qiblai: opal '+Math.round(C.qo||0)+' kg, moonglass '+t(C.qm||0)+'; the Line '+C.veins+' veins');
  T.neg('assessors who took two fifths of the opal at Gihon are caught',Cu=>lwCheck(B,Y.trade,Cu).ok,
   Object.assign({},Y.cuts,{'road.lw-gh':{taken:Object.fromEntries(Object.entries((Y.cuts['road.lw-gh']||{taken:{}}).taken).map(([k,n])=>[k,n*2]))}}),Y.cuts);
- T.neg('a Lāiṭwāl that went hungry is caught',Bk=>lwCheck(Bk,Y.trade,Y.cuts).ok,Object.assign({},B,{'slaitwal0001':Object.assign({},B['slaitwal0001'],{hungry:{grain:1e6},eaten:{grain:1}})}),B);}
+ T.neg('a Lāitwāl that went hungry is caught',Bk=>lwCheck(Bk,Y.trade,Y.cuts).ok,Object.assign({},B,{'slaitwal0001':Object.assign({},B['slaitwal0001'],{hungry:{grain:1e6},eaten:{grain:1}})}),B);}
 // 31. B4 (settlements/beacon/PLAN.md; the owner, 2026-11-16): the Order of the Beacon's head house beside the beacon fort,
 //     its terraces' grain and the capital's road landed, its monks taking no arms and no powder, the fort's lamp still lit
 const bcCheck=(Bk,Tr,Ss)=>{const bad=[],Bc=XAN_TUNE.beacon,h=Bk[Bc.id],f=Ss.find(s=>s.id===Bc.fort),me=Ss.find(s=>s.id===Bc.id);
@@ -340,7 +340,7 @@ const bcCheck=(Bk,Tr,Ss)=>{const bad=[],Bc=XAN_TUNE.beacon,h=Bk[Bc.id],f=Ss.find
  T.neg('a head house drawn off to another place is caught',Ss=>bcCheck(B,Y.trade,Ss).ok,Y.V.settlements.map(s=>s.id===XAN_TUNE.beacon.id?Object.assign({},s,{x:s.x+5000}):s),Y.V.settlements);}
 // 32. the records the tune lacked (the owner, 2026-11-16: "give economy Sim records"): the Order of the Flashing Eye's head
 //     house on the east volcano's south flank, fed by its terraces and the capital's road, its tea from Ṭī-Ṭeras, no arms or
-//     powder; Thalaba's and Lāiṭwāl's ring hamlets tithing to their towns; Grēṭ-Āil's three villages declared and fed
+//     powder; Thalaba's and Lāitwāl's ring hamlets tithing to their towns; Grēṭ-Āil's three villages declared and fed
 const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k)=>Object.values(((Tr[r]||{}).landed||{})[k]||{}).reduce((n,v)=>n+v,0);
  if(!h)return{ok:false,bad:['no Flashing Eye'],rings:{}};
  if(!(Math.hypot(Fe.px[0]-881,Fe.px[1]-1526)<=1.5&&Fe.px[1]>1526))bad.push('the house is not on the cone\'s south flank');
@@ -358,13 +358,13 @@ const recCheck=(Bk,Tr,Tn)=>{const bad=[],Fe=Tn.flashingeye,h=Bk[Fe.id],land=(r,k
   else if(starved(id))bad.push(id+' went hungry');});
  return{ok:!bad.length,bad,h,lc,lt,rings};};
 {const C=recCheck(B,Y.trade,XAN_TUNE);
- T.ok('the records the tune lacked: the Flashing Eye fed on its south flank with its tea, Thalaba\'s and Lāiṭwāl\'s rings tithing, Grēt-Āil\'s villages fed',C.ok,
+ T.ok('the records the tune lacked: the Flashing Eye fed on its south flank with its tea, Thalaba\'s and Lāitwāl\'s rings tithing, Grēt-Āil\'s villages fed',C.ok,
   C.bad.join(', ')||('the Eye made grain '+t(C.h.made.grain||0)+', landed from the capital '+t(C.lc)+', tea '+t(C.lt)+'; rings '+JSON.stringify(C.rings)));
  T.neg('a tea road that landed nothing is caught',Tr=>recCheck(B,Tr,XAN_TUNE).ok,Object.assign({},Y.trade,{'road.eye-tea':{landed:{}}}),Y.trade);
  T.neg('a house moved to the cone\'s north flank is caught',Tn=>recCheck(B,Y.trade,Tn).ok,Object.assign({},XAN_TUNE,{flashingeye:Object.assign({},XAN_TUNE.flashingeye,{px:[881,1525]})}),XAN_TUNE);}
 // ---- G1 (settlements/gihon/PLAN.md; the owner, 2026-11-17 and 22): Gihon, the Lower Lake's garrison town at the Opal River's mouth
 // 33. Gihon (8,500 with its forbidden city and houses) fed by its ring and Qiblai's barges; the bullion landed from Strongwall
-//     and the opal from Lāiṭwāl; the assessors' Fifth taken of both into the forbidden city; the qud struck there and sent to
+//     and the opal from Lāitwāl; the assessors' Fifth taken of both into the forbidden city; the qud struck there and sent to
 //     the Treasury with the opal Fifth; the garrison's musketeers paid; the Golden Tears' head house at Gihon (their court at
 //     Strongwall still the camp's home); the White's and the Violet's houses fed; Ōpal-Māuṭh gone from the lake, the Landing
 //     at 2,500 and on the south round; the ring and the Alph's hamlets tithing
@@ -374,7 +374,7 @@ const ghCheck=(Bk,Tr,Cu,X,Vs)=>{const bad=[],G=XAN_TUNE.gihon,land=(r,k,g)=>{con
  if(people!==8500)bad.push('Gihon holds '+people+', not 8,500');
  [GH,GF].concat(G.houses.map(h=>h[0]),['tears.gihon']).forEach(s=>{if(starved(s))bad.push(s+' went hungry');});
  const gold=land('road.sw-gh','sxan7r1sln>'+GH,'gold'),opal=land('road.lw-gh','slaitwal0001>'+GH,'opal');
- if(!(gold>100))bad.push('no bullion landed from Strongwall');if(!(opal>100))bad.push('no opal landed from Lāiṭwāl');
+ if(!(gold>100))bad.push('no bullion landed from Strongwall');if(!(opal>100))bad.push('no opal landed from Lāitwāl');
  const tg=((Cu['road.sw-gh']||{taken:{}}).taken[GF+':gold'])||0,to=((Cu['road.lw-gh']||{taken:{}}).taken[GF+':opal'])||0;
  if(Math.abs(fifthOf(gold,tg)-XAN_TUNE.fifth)>.03)bad.push('the gold Fifth '+(100*fifthOf(gold,tg)).toFixed(1)+' %');
  if(Math.abs(fifthOf(opal,to)-XAN_TUNE.fifth)>.03)bad.push('the opal Fifth '+(100*fifthOf(opal,to)).toFixed(1)+' %');

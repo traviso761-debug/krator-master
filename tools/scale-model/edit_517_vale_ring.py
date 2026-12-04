@@ -12,7 +12,7 @@ the lake now to continue and continue to slope upward to the edge of the vale...
 valleys that slope to the lake, but will also have mountains that come closer to the lake". Asked: the south shore comes
 in (Erehwon moves with it), the lake reaches west, the island stays (narrower), the edge is the lake basin's rim.
 
-1. **Thinner** (a warp, column by column): the north shore stays where it is (Phēr, Māuṭh, Ōlḍ-Thalaba, Ḍāiyar, the
+1. **Thinner** (a warp, column by column): the north shore stays where it is (Phēr, Māuṭh, Ōld-Thalaba, Ḍāiyar, the
    cove and the headland untouched); the lake between it and the south shore is pressed north to K (0.62) of its width,
    the island and the bed with it; the south shore's rim (its bench, Erehwon's, the volcanoes' foot) moves north by the
    same amount, whole, for R1 cells; then the ground eases back to where it was over R2 cells, before the drop to the
@@ -75,7 +75,7 @@ PROTECT = {'Phēr': (1.0, 2.0)}
 BOX = (770, 1440, 915, 1560)
 # the settlements and sites in the basin (scale model pins and openworld/SITES.json's north-shore sites); Erehwon's is
 # taken at its warped place
-KEEP = [('Erehwon', 841, 1517), ('Ōlḍ-Thalaba', 860, 1496), ('Phēr', 843, 1491), ('Māuṭh', 852, 1494),
+KEEP = [('Erehwon', 841, 1517), ('Ōld-Thalaba', 860, 1496), ('Phēr', 843, 1491), ('Māuṭh', 852, 1494),
         ('Ḍāiyar', 870, 1500), ('the Qol ford', 822.7, 1480), ('the Qol head', 826.7, 1464), ('Thalaba', 840, 1463)]
 L_KEYS = ('p', 'c', 'z', 'tm', 'th', 'tl', 'tw', 'tc')     # one channel
 CAT_KEYS = ('c', 'z')                                      # categories: nearest, never blended

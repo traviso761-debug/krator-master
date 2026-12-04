@@ -13,7 +13,7 @@
                     forecourt (dressed stone below, whitewash above, the twig band and gilt corners), the audience portico at
                     its door, the gate with the guard, the office wing on the court's east side, the Sultan's flag; v 1
                     earth-washed and plainer (no gilt)
-     xa_ruin_s, xa_ruin_m, xa_ruin_l   a house stripped of its roof and timber (Ōlḍ-Thalaba's old town, step L1: the beams and
+     xa_ruin_s, xa_ruin_m, xa_ruin_l   a house stripped of its roof and timber (Ōld-Thalaba's old town, step L1: the beams and
                     the roofs carried up to the new Thalaba), the size of the kit's small, middling and large houses: its walls
                     broken to uneven heights, the doorway and the windows' gaps, an inner wall in the large, rubble heaps and a
                     fallen lintel inside; v 0-3 the breaks. THE GROUND FOLLOWED: each wall section stands on the ground under it

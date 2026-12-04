@@ -84,7 +84,7 @@ T.lake=[
  ['stack','Sitāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
  ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēt',233,828.2,1487.9,1400,{},'p7'],
  ['cocoa','Qōqō',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1491,6000,{},'p7'],
- ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōlḍ-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
+ ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
  ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
 /* the isles: Grēṭ-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
@@ -185,17 +185,17 @@ T.rounds=[['round.south-east','s57bkv9741',['boatyard','weaver','saffron','potte
    its place"): up from the shore to the bench where Godshearth's spillway gorge opens (biomes/godshearth/PLAN.md: the
    basin "runs south to px 845,1451, the spillway"; the bench at 1,450-1,700 m, about 12 C, px 834-850 by 1462-1470). The
    town of the summer road into the basin (no longer a caravan terminus: Yuni's caravans end at Qiblai); its terraces on
-   the bench grow half its grain, Phēr sends the rest. Ōlḍ-Thalaba, a fishing village of 600, keeps the shore.
+   the bench grow half its grain, Phēr sends the rest. Ōld-Thalaba, a fishing village of 600, keeps the shore.
    Its own sulfur (the owner, 2026-11-16, settlements/thalaba/PLAN.md): "its own small sulfur node but most of its sulfur
    would come by expedition", a steady works, then "30 t from the deposit"; the crew halved with the make (`sulfurCrew`, a
    share of the town), so a digger's year is what it was */
-/* L1 (settlements/lightwall/PLAN.md section 4; the owner, 2026-11-16: Lāiṭwāl is the seat of Ōpal-Bhālī, not the Sultan's
-   mines, which become one of its works villages across the lake): Lāiṭwāl, the Light Wall, on the north shore of the middle
+/* L1 (settlements/lightwall/PLAN.md section 4; the owner, 2026-11-16: Lāitwāl is the seat of Ōpal-Bhālī, not the Sultan's
+   mines, which become one of its works villages across the lake): Lāitwāl, the Light Wall, on the north shore of the middle
    terrace's great lake, half Glaziers in the wall (the eastern loj's main hold) and half Xanadui on the bench. The Great Potch
    Line's adits (a field of veins, about 600 miners), the glass shops (potch to moonglass), the lake's dugouts, the bench
    terraces (a quarter of its grain; the rest bought down the valley with opal, by Kirstabal). The Glaziers pay the Fifth in
    opals at the assay house on the bench; the mines' opal comes over by the ferry (27 km) and goes on with the town's */
-T.laitwal={id:'slaitwal0001',name:'Lāiṭwāl (the Light Wall: the Glaziers\' hold and the seat of Ōpal-Bhālī)',px:[1028,1653],people:5000,
+T.laitwal={id:'slaitwal0001',name:'Lāitwāl (the Light Wall: the Glaziers\' hold and the seat of Ōpal-Bhālī)',px:[1028,1653],people:5000,
  make:{opal:300,moonglass:6000},adits:600,glass:80,terraces:.25,fishK:1.2,ferryKm:27};   /* G1: its road down the gorge goes to Gihon (T.gihon.laitwalKm), no longer to Kirstabal */
 /* Ōpal-Phōrḍ (settlements/opal-ford/PLAN.md section 2; the owner, 2026-11-23: "Opal-road river town", its record with its build,
    BUILD-PLAN A11): the opal road's ford over the Sitār Ḍrāi at the valley's mouth, a town of 1,500 in the Scarp (P5). Its paddies
@@ -300,7 +300,7 @@ T.beacon={id:'xan.beacon',name:'The Order of the Beacon\'s head house (the Yello
    no diet eats sulfur yet, and the council's other houses are an open question (the plan's question 11) */
 T.flashingeye={id:'xan.flashingeye',name:'The Order of the Flashing Eye\'s head house (the Red Monastery, on the east volcano\'s south flank)',
  px:[881,1527],people:320,terraces:.3,lakeKm:62,roadKm:45};
-/* the rings of Thalaba and Lāiṭwāl (the owner, 2026-11-16: "give economy Sim records"): their hamlets in the region's plan
+/* the rings of Thalaba and Lāitwāl (the owner, 2026-11-16: "give economy Sim records"): their hamlets in the region's plan
    (openworld/xanadu-oidong-highrift/plan/sites.json, sites shvo49k0y2 and slaitwal0001), tithing to their towns as Erehwon's
    and Qiblai's rings do. Salphar, Thalaba's diggers' hamlet, is left out: its sulfur is the town's own diggings (tb.sulfur) */
 T.ringSites={'xan.thalaba':{site:'shvo49k0y2',prov:'p7',y:1.5},slaitwal0001:{site:'slaitwal0001',prov:'p6',y:.9}};
@@ -438,9 +438,9 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
    {id:'tb.terraces',kind:'terraces',name:'the terraces on the bench',crew:tc,out:['grain'],rate:rate(eatYr('town',Tb.people)*Tb.terraces,tc,win('harvest')),season:'harvest'}],{parent:'xan.pher',feeder:'xan.pher'});}
  /* the work camps on the March */
  const mine=(id,name,px,py,people,parent,out,kgYr)=>{const p=at(px,py);seats[id]=add({id,name,faction:'xanadu',parent,people,x:p.x,z:p.z,eats:eats('camp'),keepDays:10,
-  start:{grain:Math.round(eatYr('camp',people)*T.startDays/yr),salt:people*2,tea:people*.3,tools:people*.4},works:[{id:id+'.works',kind:'adit',name,crew:Math.round(people*.8),out:[out],rate:rate(kgYr,Math.round(people*.8)),site:T.field(out==='goldore'?'lode':'opal-diggings',kgYr,T.fieldYears)}]});bump(parent,eatYr('camp',people));};   /* the camps' grain counts on their parent's (L1: the opal mines on Lāiṭwāl's) */
- mine('smgxtultfq','Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)',911,1665,950,'sxan7r1sln','goldore',T.mine.goldore);   /* the name: the owner, 2026-11-22 (settlements/xanadu/WORKS-PLAN.md W5; the pin's rename waits for the scale model's queue) */
- mine('sjuarjbku0','Opal Valley Mines (the Sultan\'s factor)',1038,1662,850,'slaitwal0001','opal',T.mine.opal);   /* Lāiṭwāl's works village across the lake (L1); its opal ferried to Lāiṭwāl (the owner, 2026-11-16: "Ferry to laitwal", over W1's "opal goes to Strongbow first") */
+  start:{grain:Math.round(eatYr('camp',people)*T.startDays/yr),salt:people*2,tea:people*.3,tools:people*.4},works:[{id:id+'.works',kind:'adit',name,crew:Math.round(people*.8),out:[out],rate:rate(kgYr,Math.round(people*.8)),site:T.field(out==='goldore'?'lode':'opal-diggings',kgYr,T.fieldYears)}]});bump(parent,eatYr('camp',people));};   /* the camps' grain counts on their parent's (L1: the opal mines on Lāitwāl's) */
+ mine('smgxtultfq','Kōld-Lōd (the Cold Lode: the gold mines on the lode)',911,1665,950,'sxan7r1sln','goldore',T.mine.goldore);   /* the name: the owner, 2026-11-22 (settlements/xanadu/WORKS-PLAN.md W5; the pin's rename waits for the scale model's queue) */
+ mine('sjuarjbku0','Opal Valley Mines (the Sultan\'s factor)',1038,1662,850,'slaitwal0001','opal',T.mine.opal);   /* Lāitwāl's works village across the lake (L1); its opal ferried to Lāitwāl (the owner, 2026-11-16: "Ferry to laitwal", over W1's "opal goes to Strongbow first") */
  /* the forts of the Marches */
  [['march.w','The west watch fort',818,1531],['march.s','The south watch fort',843,1546],['march.e','The beacon fort over the Rift (the refurbished Ancient beacon, kept by the Yellow Monastery)',853,1540]]   /* march.w moved with Erehwon (+35,+1 px), on dry ground; march.s on the scarp at 843,1546, where it sees the beacon's lamp and Tuatara (the owner, 2026-11-16: "Move to 843,1546"; it had been moved to 847,1549, at -1,319 m under the scarp, which sees neither); march.e on the east shoulder's knoll, the Order of the Beacon's head house below it (the owner, 2026-11-16: the site, then "Restore the knoll" when edit 7's re-run lowered it; settlements/beacon/PLAN.md) */.forEach(([id,name,px,py])=>{const p=at(px,py);
   add({id,name,faction:'xanadu',parent:'s57bkv9741',people:150,state:'kept',x:p.x,z:p.z,eats:eats('fort'),keepDays:30,start:{grain:Math.round(eatYr('fort',150)*.4),salt:300,tea:60,tools:40,arms:20,powder:100},
@@ -570,12 +570,12 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  road('road.sw-gold','sxan7r1sln','smgxtultfq',50,'road',{sxan7r1sln:['grain','salt','tea','tools']},{carriers:2});
  road('road.sw-tempest','sxan7r1sln',T.tempest.id,T.tempest.km,'road',{sxan7r1sln:['grain','salt','tea','tools','arms']},{carriers:2});
  R.push({id:'mine.gold',from:'smgxtultfq',to:'sxan7r1sln',minutes:Math.round(50/25*1440),cap:20000,carriers:2,share:{smgxtultfq:{goldore:1}},goods:{sxan7r1sln:['grain','salt','tea','tools']}});
- /* L1 (the owner, 2026-11-16: "Ferry to laitwal"): the mines' opal over the lake to Lāiṭwāl by its ferry (27 km), the mines'
-    bread back; from Lāiṭwāl it goes down the valley with the town's own. G1: all of it, down the gorge to Gihon (road.lw-gh),
+ /* L1 (the owner, 2026-11-16: "Ferry to laitwal"): the mines' opal over the lake to Lāitwāl by its ferry (27 km), the mines'
+    bread back; from Lāitwāl it goes down the valley with the town's own. G1: all of it, down the gorge to Gihon (road.lw-gh),
     where the assessors take the Fifth (no Fifth at the mines or on the bench any more) */
  R.push({id:'mine.opal',from:'sjuarjbku0',to:'slaitwal0001',minutes:Math.round(T.laitwal.ferryKm/60*1440),cap:20000,carriers:2,want:30,share:{sjuarjbku0:{opal:1}},
   goods:{'slaitwal0001':['grain','salt','tea','tools']},expect:{sjuarjbku0:{grain:eatYr('camp',850)/yr,salt:850*2/yr,tea:60/yr,tools:120/yr}}});
- /* G1 (settlements/gihon/PLAN.md section 4; the owner, 2026-11-17: "Assay at Strongwall, mint at Gihon"): Lāiṭwāl's opal (the
+ /* G1 (settlements/gihon/PLAN.md section 4; the owner, 2026-11-17: "Assay at Strongwall, mint at Gihon"): Lāitwāl's opal (the
     Glaziers' and the mines') and moonglass down Opal Valley and the gorge to Gihon (its grain up the same road); the bullion,
     all of the assay's gold, down from Strongwall to Gihon. Where each lands the assessors take the Sultan's Fifth into the
     forbidden city (a cut); the Mint strikes the gold Fifth into qud, and the coin and the opal Fifth go to the Treasury in
@@ -617,7 +617,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  /* a seat whose provinces cannot feed what it feeds passes the rest up its road (the March's camps to Qiblai, the capital's
     lake to the Vale and the Cataracts); the road between expects it, a floor on the hungry end's want */
  const NEED={};Object.keys(need).forEach(s=>{NEED[s]=need[s]*1.15+dueGrain(s);});
- const moved=[],passTo={'slaitwal0001':'xan.gihon','xan.gihon':'skm4jjo2vl',sxan7r1sln:'skm4jjo2vl',sl758m2396:'skm4jjo2vl','xan.pher':'s57bkv9741'};   /* G1: Lāiṭwāl's road comes down to Gihon, and Gihon's to Qiblai */
+ const moved=[],passTo={'slaitwal0001':'xan.gihon','xan.gihon':'skm4jjo2vl',sxan7r1sln:'skm4jjo2vl',sl758m2396:'skm4jjo2vl','xan.pher':'s57bkv9741'};   /* G1: Lāitwāl's road comes down to Gihon, and Gihon's to Qiblai */
  ['slaitwal0001','xan.gihon','sxan7r1sln','sl758m2396','xan.pher'].forEach(s=>{const d=(NEED[s]||0)-(cap[s]||0);if(d>0&&passTo[s]){NEED[passTo[s]]=(NEED[passTo[s]]||0)+d;NEED[s]-=d;moved.push([passTo[s],s,d]);}});
  {const d=(NEED[E.id]||0)-(cap[E.id]||0);if(d>0){const spare=s=>Math.max(0,(cap[s]||0)-(NEED[s]||0)),sv=['s4zvgepuru','skm4jjo2vl'],tot=sv.reduce((n,s)=>n+spare(s),0);
   sv.forEach(s=>{const k=tot>0?d*spare(s)/tot:d/2;NEED[s]=(NEED[s]||0)+k;moved.push([s,E.id,k]);});NEED[E.id]-=d;}}

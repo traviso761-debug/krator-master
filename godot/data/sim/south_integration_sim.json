@@ -270,7 +270,7 @@
     },
     {
       "id": "slaitwal0001",
-      "name": "Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)",
+      "name": "Lāitwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)",
       "faction": "xanadu",
       "pop": 5000,
       "x": -326000,
@@ -286,7 +286,7 @@
     },
     {
       "id": "smgxtultfq",
-      "name": "Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)",
+      "name": "Kōld-Lōd (the Cold Lode: the gold mines on the lode)",
       "faction": "xanadu",
       "pop": 950,
       "x": -560000,
@@ -486,7 +486,7 @@
     },
     {
       "id": "lk.old-thalaba",
-      "name": "Ōlḍ-Thalaba (the fishing village left on Thalaba's shore)",
+      "name": "Ōld-Thalaba (the fishing village left on Thalaba's shore)",
       "faction": "xanadu",
       "pop": 600,
       "x": -662000,
@@ -1782,7 +1782,7 @@
     },
     {
       "id": "slaitwal0001.hamlet.farm-1",
-      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "name": "farming village (Lāitwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
       "faction": "xanadu",
       "pop": 240,
       "x": -319572.83,
@@ -1790,7 +1790,7 @@
     },
     {
       "id": "slaitwal0001.hamlet.farm-2",
-      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "name": "farming village (Lāitwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
       "faction": "xanadu",
       "pop": 240,
       "x": -331512.17,
@@ -1798,7 +1798,7 @@
     },
     {
       "id": "slaitwal0001.hamlet.farm-3",
-      "name": "farming village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "name": "farming village (Lāitwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
       "faction": "xanadu",
       "pop": 220,
       "x": -315663.38,
@@ -1806,7 +1806,7 @@
     },
     {
       "id": "slaitwal0001.hamlet.ranch-1",
-      "name": "ranch village (Lāiṭwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
+      "name": "ranch village (Lāitwāl (the Light Wall: the Glaziers' hold and the seat of Ōpal-Bhālī)'s ring)",
       "faction": "xanadu",
       "pop": 145,
       "x": -337591.11,

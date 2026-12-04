@@ -1418,7 +1418,7 @@ ZEIJANI_TIER_LABELS: Dict[str, str] = {
     "zeij_tuff_mason":        "Dhelv Gallery-Hewn Tuff Quarryman & Rolling-Stone Door Wright",
     "zeij_alecap_grower":     "Dark-Bed Alecap & Bioluminescent Spore Cultivator",
     "zeij_lampwright":        "Bioluminescent Glow-Fungus Lampwright & Light-Well Tender",
-    "zeij_alecap_distiller":  "Nūru-Šaplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
+    "zeij_alecap_distiller":  "Nūru-Shaplu Purple-Dyed Alecap Brewer & Cave-Alchemist",
     "zeij_silbaru_smith":     "Silbaru Silver/Bronze Cupellator & Obsidian Knapper",
     "zeij_stone_door_guard":  "Dhelv Rolling-Stone Gate & Hub-Square Heavy Guard",
     "zeij_tube_scout":        "Braided Lava-Tube Pathfinder & CO2-Hollow Canary Sentinel",
