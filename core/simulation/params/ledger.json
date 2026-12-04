@@ -282,7 +282,7 @@
    "kind": "exception",
    "status": "refused",
    "owner": "needs",
-   "reason": "one game day, four lengths: needs, wounds, crime sentences and the sky drift apart in one scene. All read clock.day_real_min and the step; each scene's own session makes the change in its file, the needs sub-session (the time scale) rules. Settled 2026-12-04: one day, clock.day_real_min (48 real minutes at 1x), and the step. xs_world_sim, catch_bowl, ehighlands_world, sky.gd and breath.gd read it; a held day passes by the clock (the step, or a skip), never a 6 s day of its own. Each scene's session changes its own file",
+   "reason": "one game day, four lengths: needs, wounds, crime sentences and the sky drift apart in one scene. All read clock.day_real_min and the step; each scene's own session makes the change in its file, the needs sub-session (the time scale) rules. Settled 2026-12-04: one day, clock.day_real_min (48 real minutes at 1x), and the step. xs_world_sim, catch_bowl, ehighlands_world, sky.gd and breath.gd read it; a held day passes by the clock (the step, or a skip), never a 6 s day of its own. Each scene's session changes its own file. Done in xs_world_sim.gd on 06's branch (b92f4b0d9: KGamePace.game_min_per_s from clock.day_real_min through kparams.gd, 48 as the fallback); the other scenes remain",
    "source": "INVENTORY.md 2; catch_bowl.gd:1701, ehighlands_world.gd:856, sky.gd:18, breath.gd:25, kparty_law.gd:35",
    "by": "sim-master",
    "date": "2026-12-04",
