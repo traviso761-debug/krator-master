@@ -212,6 +212,15 @@ Once the other collected sessions are merged into `main` and Stage 8's all-build
 
 ## Ride along with the next all-builds rebuild
 
+- **The Sim master's settled JS rulings** (2026-12-04; the registry on `claude/sim-master-1203`: the ledger 9b719d949, the
+  crime table 4459d14c1). Merge that branch with the rebuild that applies them; each changes pages' sims, so it rides along:
+  - Blakhed: vital eat 60; salt makes a meal happier, not fuller.
+  - Isle demo: thirst 5 (a deliberate re-cut of the benchmark).
+  - Drum and Torus: site yields become a resource grade or the dome's climate; crime odds go to the table (crime.seen,
+    crime.arrest, crime.jail).
+  - Umapampa: pilgrim renown replaces the x3.5.
+  - Every page: secPerMinute from the one clock (a day is 48 real minutes at 1x).
+  - Crops kit: lt-meal's fungus fill moves onto the fungus foods.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems
