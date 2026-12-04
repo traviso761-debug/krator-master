@@ -208,14 +208,14 @@
       "note": "Fire runs on the game clock like needs and wounds: the session's seconds at the 1x step became game minutes (1 real s at 1x = 0.5 game min; burn per s x 2), so the look at 1x is unchanged and a 5x step burns a town 5x faster in real time. Brick rupture 90 -> 70 kPa (unreinforced brick panels fail at about 50-70 kPa, Glasstone's 7-10 psi); the rest adopted as sent. plaster and painted are a skin: a chunk takes its backing class's numbers. break_j is spent by the body's kinetic energy (1/2 m v^2) over its cross-section."
     },
     "destruct.fire": {
-      "value": {"touch": 0.6, "radiant_m": 14.0, "radiant": 0.6, "ground_burning": 1.0, "ground_smoulder": 0.25, "ground_h": 2.0, "cool": 0.2},
+      "value": {"touch": 0.6, "radiant_m": 14.0, "radiant": 0.6, "ground_burning": 1.0, "ground_smoulder": 0.25, "ground_h": 2.0, "cool": 0.2, "hazard_burn": 3.0},
       "unit": "heat 0..1 on a chunk: touch (from a burning chunk touching it), radiant x (1 - d/radiant_m)^2 within radiant_m metres of another building's burning chunk, ground_burning and ground_smoulder from ground fire under a chunk whose foot is within ground_h m, cool the heat a chunk loses a game minute out of the heat", "domain": "hazard", "owner": "hazards", "status": "proposed",
       "source": "building destruction session, claude/building-destruction-b558c7 a10808b86, godot/krator/destruct/kdestruct_params.gd (KDestructParams), proposed 2026-12-04; ruled by the Sim master 2026-12-04",
       "readers": ["godot/krator/destruct/kdestruct_params.gd (claude/building-destruction-b558c7; adopt() until it reads KParams at integration)"],
       "mirrors": [
         {"file": "godot/krator/fire/kburnable.gd", "keys": ["radiant_m"], "grep": "const RADIANT_M := ([0-9.]+)"}
       ],
-      "note": "cool 0.1 a real s at 1x = 0.2 a game minute. radiant_m and the ground's 1.0 / 0.25 are KBurnable's (godot/krator/fire/kburnable.gd), checked equal"
+      "note": "hazard_burn (2026-12-04): a KHazard heat, fire or lava record heats a chunk at its foot (+0.5 m) by its burn dose / hazard_burn, at most 1. An incendiary's burning ground (dose 3) gives 1.0, the same as ground_burning. Weather is not a fire: the ambient `hot` field (dose 0.5) never counts, or a hot day would light thatch and canvas. cool 0.1 a real s at 1x = 0.2 a game minute. radiant_m and the ground's 1.0 / 0.25 are KBurnable's (godot/krator/fire/kburnable.gd), checked equal"
     },
     "destruct.body_fill": {
       "value": 450.0,
