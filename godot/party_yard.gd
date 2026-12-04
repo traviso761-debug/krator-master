@@ -3,7 +3,7 @@ extends Node3D
 ## inventory and equipment screens, strength, and hauling (krator/items). The twin Spear-Queen sisters Kira and Kiri in
 ## a walled yard with things to pick up, chests to open and loads to lift.
 ##   <godot> --path godot res://party_yard.tscn
-##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats> --shot=<png>     a staged view, pictured, then quit (GPU lane)
+##   ... -- --demo=<select|inventory|haul|heavy|first|body|fight|aim|guard|spawn|loot|blast|hazards|storm|ruin|valley|cracks|artifacts|reach|abilities|uses|ko|wounds|stealth|wizard|morale|needs|wave|carry|pair|captive|seats|train> --shot=<png>     a staged view, pictured, then quit (GPU lane)
 ## Left click a sister to select her (shift adds; Tab the next; the portraits at the foot of the screen do the same).
 ## Right click the ground to send the selected there. Left click a thing to send them to it (the tooltip says what they
 ## will do); right click a crate, a barrel or a chest to haul it, and again to put it down. F: walk the selected by
@@ -39,6 +39,8 @@ const KCaptives := preload("res://krator/party/kcaptives.gd")
 const CaptivePanel := preload("res://krator/party/captive_panel.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KPartySeats := preload("res://krator/party/kparty_seats.gd")
+const KTraining := preload("res://krator/ktraining.gd")
+const KProgress := preload("res://krator/kprogress.gd")
 const TRADE := "res://data/props/trade/"
 const BUS_WIZARD_COAT := "res://data/characters/pieces/mpfb_male/bwz_m_star_coat.glb"
 const SISTERS := ["pc_kira", "pc_kiri"]
@@ -62,6 +64,7 @@ var spawned: Array = []
 var captives: Node                         # the fallen dead or out cold, carried, and held (kcaptives.gd)
 var captive_ui: PanelContainer
 var seats: RefCounted                      # the yard's seats (krator/kseats.gd): an eating corner in the north east
+var training: Node                         # the training ground along the north wall (krator/ktraining.gd): a station for each skill
 var party_seats: Node                      # ... sat on by the party (kparty_seats.gd): to rest, to eat at the table
 var waves: Array = []                      # [{members: [Node3D], band: bool, stance}]: each wave brought in at once (spawn, count > 1)
 var _press_at := Vector2(-1.0, -1.0)       # where the left button went down (x < 0: it is up)
@@ -183,6 +186,7 @@ func _ready() -> void:
 	hud.add_child(captive_ui)
 	captives.connect("captive_opened", Callable(captive_ui, "open"))
 	_furnish()
+	_training_ground()
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.near = 0.08
@@ -432,6 +436,25 @@ func _furnish() -> void:
 
 
 ## a trade prop's model (data/props/trade), a fresh copy
+## the training ground: a station for each skill a character grows (krator/ktraining.gd), along the north wall,
+## the two lanes before them and the archery butt by the cell, shot at from its mark 8 m south
+const TRAIN_GROUND := [["lifting_stones", Vector3(-19.0, 0, -19.4)], ["conditioning_post", Vector3(-16.2, 0, -19.4)],
+	["wooden_man", Vector3(-13.6, 0, -19.4)], ["pell", Vector3(-11.0, 0, -19.4)], ["quintain", Vector3(-8.2, 0, -19.4)],
+	["speed_bag", Vector3(-5.4, 0, -19.4)], ["drill_gong", Vector3(-2.4, 0, -19.4)],
+	["swing_bags", Vector3(-17.6, 0, -15.0)], ["sand_table", Vector3(-13.8, 0, -15.0)], ["practice_cot", Vector3(-10.6, 0, -15.0)],
+	["mechanism_bench", Vector3(-7.2, 0, -15.0)], ["running_lane", Vector3(-13.0, 0, -11.2)], ["gravel_walk", Vector3(-3.4, 0, -11.2)],
+	["archery_butt", Vector3(6.0, 0, -20.4)]]
+
+
+func _training_ground() -> void:
+	training = KTraining.new()
+	add_child(training)
+	training.call("setup", party, self)
+	training.connect("said", func(text: String): hud.call("say", text))
+	for st: Array in TRAIN_GROUND:
+		ids["train_" + str(st[0])] = training.call("add", str(st[0]), st[1] as Vector3, 0.0)
+
+
 static func trade_model(key: String) -> Node3D:
 	if not _trade_cache.has(key):
 		var node: Node3D = null
@@ -1019,6 +1042,7 @@ func _process(dt: float) -> void:
 			combat.call("step", d)
 			law.call("step", d)
 			captives.call("step", d)
+			training.call("step", d)
 			if party_seats != null:
 				party_seats.call("step", d, vel)
 		if game_mode != null and game_mode.clock != null:
@@ -1694,6 +1718,29 @@ func _run_demo(dt: float) -> void:
 					_shot_at = _t + 0.5
 				if _step == 1 and _t > 30.0:
 					get_tree().quit(1)
+		"train":
+			# the training ground worked: Kira at the wooden man, Kiri dodging the swinging bags, the wizard on the
+			# running lane, each sent as the player sends them (a click on the station)
+			if _step == 0 and _t > 0.5:
+				_step = 1
+				var wiz: Node3D = ms[2] if ms.size() > 2 else null
+				# (the sisters are past what a dummy teaches: put back to novices for the picture)
+				for who: Node3D in ms:
+					for k: String in ["martial_arts", "dodge", "athletics"]:
+						(KProgress.of(who).get("skills") as Dictionary)[k] = 15.0
+				party.call("order_interact", str(ids["train_wooden_man"]), [kira])
+				party.call("order_interact", str(ids["train_swing_bags"]), [kiri])
+				if wiz != null:
+					party.call("order_interact", str(ids["train_running_lane"]), [wiz])
+				party.call("select", kira)
+			if _step == 1 and _t > 14.0:
+				_step = 2
+				focus = Vector3(-11.0, 1.0, -15.0)
+				cam_yaw = 0.35
+				cam_pitch = -0.5
+				cam_dist = 15.0
+				_shot_at = _t + 4.0
+				print("party_yard train: ", (kira.get_meta("progress") as RefCounted).call("skill", "martial_arts") if kira.has_meta("progress") else -1.0, " ", kira.get("activity"), " / ", kiri.get("activity"))
 		_:
 			if _step == 0 and _t > 0.5:
 				_step = 1

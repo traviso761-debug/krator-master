@@ -220,6 +220,11 @@ func _session_checks() -> void:
 	ok("... low stats on the member (strength 40)", float(s.member.get("strength")) == 40.0)
 	ok("... a full waterskin", int(s.member.get_meta("skin_draughts", 0)) == 6)
 	ok("... the opening text shown, the objective in the corner", s.intro != null and s.obj_lbl.text.contains("Talk to Brother Tenzin"))
+	var prog: RefCounted = s.get("progress")
+	ok("... her growth from the origin's stats (martial arts 32), on her for the fight", prog != null and float(prog.call("skill", "martial_arts")) == 32.0
+		and float((s.member.get_meta("combat_stats") as Dictionary).get("martial_arts", 0.0)) == 32.0)
+	prog.call("add", "martial_arts", 2.5)
+	prog.call("apply", s.member)
 	inv.call("remove", "bread", 2)
 	s.close_intro()
 	ok("Begin closes the text, and saves", s.intro == null)
@@ -237,6 +242,10 @@ func _session_checks() -> void:
 	var inv2: RefCounted = s2.member.get("inv")
 	ok("loaded: the saved inventory (no bread), not a fresh kit", int(inv2.call("count", "bread")) == 0 and int(inv2.call("count", "bandage")) == 4)
 	ok("... no opening text again", s2.intro == null)
+	var prog2: RefCounted = s2.get("progress")
+	ok("loaded: her growth as saved (martial arts 34.5, what she gained), on her", absf(float(prog2.call("skill", "martial_arts")) - 34.5) < 1e-3
+		and absf(float(prog2.get("total")) - 2.5) < 1e-3 and absf(float((s2.member.get_meta("combat_stats") as Dictionary)["martial_arts"]) - 34.5) < 1e-3)
+	ok("negative: this host has no monastery, so no dojo", s2.get("dojo") == null)
 	host2.queue_free()
 
 

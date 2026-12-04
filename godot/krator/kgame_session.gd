@@ -22,6 +22,10 @@ const Member := preload("res://krator/party/kparty_member.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const TALK_REACH := 3.5
 const KPhil := preload("res://krator/kphil.gd")
+const KProgress := preload("res://krator/kprogress.gd")
+const KProgressPanel := preload("res://krator/kprogress_panel.gd")
+const KDojo := preload("res://krator/kdojo.gd")
+const KGamePace := preload("res://krator/game_pace.gd")
 const PHIL_FILE := "res://data/game/phil.json"
 const BG := Color(0.088, 0.076, 0.056, 0.95)
 const EDGE := Color(0.86, 0.66, 0.28, 0.95)
@@ -44,6 +48,10 @@ var phil_entry: Dictionary = {}
 var phil_rows: Array = []
 var phil_roads: Array = []
 var day_fn: Callable = Callable()      # the game day (a test's clock); else the host's sky
+var progress: RefCounted = null        # the character's growth (krator/kprogress.gd): kept in the save
+var progress_panel: PanelContainer = null
+var dojo: CanvasLayer = null           # the place's dojo, where it has one (krator/kdojo.gd: Longsong's drill hall)
+var _last_feet := Vector3(INF, INF, INF)
 
 
 func setup(p_host: Node, p_rec: Dictionary) -> bool:
@@ -71,9 +79,19 @@ func setup(p_host: Node, p_rec: Dictionary) -> bool:
 	for k: Variant in meta:
 		member.set_meta(str(k), meta[k])
 	member.set_meta("origin", str(rec.get("origin", "")))
+	# her growth: made from her preset's skills the first time, the save's after; on her for the fight, the carry, the pace
+	progress = KProgress.of(member)
+	if rec.get("progress") is Dictionary:
+		progress.call("from_dict", rec["progress"])
+	progress.call("apply", member)
+	progress.connect("levelled", _on_levelled)
+	progress_panel = KProgressPanel.new()
+	progress_panel.name = "ProgressPanel"
+	add_child(progress_panel)
 	_build_objective()
 	_place_people()
 	_start_phil()
+	_start_dojo()
 	if not bool(rec.get("intro_seen", false)):
 		_build_intro()
 	return true
@@ -138,6 +156,44 @@ func _figure(preset: Dictionary, at: Vector3, yw: float) -> Node3D:
 	m.call("setup", preset, Callable(host, "height_at") if host.has_method("height_at") else Callable())
 	m.call("place", at, yw)
 	return m
+
+
+## the place's dojo (Longsong's: the White Palace's drill hall), where the host has the monastery it stands in
+func _start_dojo() -> void:
+	var mo: Variant = host.get("monastery")
+	if mo == null or not bool(KGamePace.read("dojo", {"on": true}).get("on", true)) or KDojo.data(str(rec.get("location", {}).get("station", "longsong"))).is_empty():
+		return
+	dojo = KDojo.new()
+	add_child(dojo)
+	if not bool(dojo.call("setup", host, member, mo, str(rec.get("location", {}).get("station", "longsong")))):
+		dojo.queue_free()
+		dojo = null
+
+
+func _on_levelled(lv: int) -> void:
+	var ph: Node = host.get("party_hud")
+	if ph == null:
+		return
+	var fp := int(progress.call("feat_points"))
+	ph.call("say", "Level %d%s" % [lv, (": a feat to choose (K)" if fp > 0 else "")])
+
+
+## the road's teaching: the metres she moved this frame (a jump of more than 6 m is a placing, not a walk)
+func _step_progress(dt: float) -> void:
+	if progress == null or member == null:
+		return
+	var f: Vector3 = member.call("feet")
+	if _last_feet.x != INF:
+		var d := Vector2(f.x - _last_feet.x, f.z - _last_feet.z).length()
+		if d > 0.0 and d < 6.0:
+			var inv: RefCounted = member.get("inv")
+			var cap := float(inv.call("cap_kg")) if inv != null else 0.0
+			var ratio := float(inv.call("load_kg")) / cap if cap > 0.0 else 0.0
+			var before := float(progress.get("total"))
+			progress.call("travel", d, d / maxf(dt, 1e-3) > 3.2, bool(member.get("sneaking")), ratio)
+			if float(progress.get("total")) > before:
+				progress.call("apply", member)
+	_last_feet = f
 
 
 ## the game day: the test's clock, else the host's sky (its day and hour), else 0
@@ -322,6 +378,7 @@ func talk_nearest(at: Vector3) -> bool:
 
 func _process(dt: float) -> void:
 	_step_phil(dt)
+	_step_progress(dt)
 	for p_v: Variant in people:
 		var pp: Dictionary = p_v
 		var m: Node3D = pp["member"]
@@ -432,6 +489,8 @@ func save() -> bool:
 	rec["meta"] = meta
 	if phil != null:
 		rec["phil"] = phil.call("to_dict")
+	if progress != null:
+		rec["progress"] = progress.call("to_dict")
 	var feet: Vector3 = member.call("feet")
 	var loc: Dictionary = rec.get("location", {})
 	loc["pos"] = [snappedf(feet.x, 0.01), snappedf(feet.y, 0.01), snappedf(feet.z, 0.01)]
@@ -458,5 +517,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif intro != null and k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 			close_intro()
 			get_viewport().set_input_as_handled()
+		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and dojo != null and bool(dojo.call("interact", member.call("feet"))):
+			get_viewport().set_input_as_handled()
 		elif k == KEY_E and intro == null and member != null and host.get("walk_mode") != false and talk_nearest(member.call("feet")):
+			get_viewport().set_input_as_handled()
+		elif k == KEY_K and intro == null and progress_panel != null:
+			if progress_panel.visible:
+				progress_panel.visible = false
+			else:
+				progress_panel.call("show_for", member)
 			get_viewport().set_input_as_handled()

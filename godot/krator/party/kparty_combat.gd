@@ -329,6 +329,12 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	br.drive_figure = false
 	if m.has_meta("status"):
 		apply_status(st, m.get_meta("status") as Array)
+	# one that grows (meta "progress": krator/kprogress.gd, a game's character) keeps what the fight teaches it
+	if m.has_meta("progress"):
+		var prog: RefCounted = m.get_meta("progress")
+		st.xp_gained.connect(func(sk: String, pts: float, _v: float) -> void:
+			prog.call("add", sk, pts)
+			prog.call("apply", m))
 	director.register_fighter(br)
 	var ai := KCombatAI.new().setup(br, m, side, style, str(m.get("who")))
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)

@@ -270,3 +270,65 @@ HUD's button and the status panel take it when it is made (`portrait_made`). A n
 id (`game_<slot>`), so its portrait is drawn in the origin's clothes. Headless nothing is drawn (the silhouette card).
 The talk window now says when a talk closes and whether its last line was shown (`closed(entry, heard_to_end)`): the
 session moves an objective on from that (a talk pressed through in one frame was missed before; shot d13-7 showed it).
+
+## Growth with use, levels, feats; training equipment; Longsong's dojo (the owner, 2026-12-04)
+
+The owner: "stats and skills increase with use similar to Kenshi, with a level system unlocking feats on an occasional
+basis. Make some training equipment for each stat and test it in the party yard; then, add a dojo room to Longsong in
+the main monastery, close to an exterior entrance and marked with a sign: a sparring floor with ongoing sparring
+contest that player can participate in, and a nearby gym with the training equipment".
+
+What there was before: `KCombatStats` already had Kenshi's stronger-opponent XP (`xp_multiplier`, `grant_combat_xp`), the
+fight director granting it for the fighting skills, but a fight's stats were built fresh from the preset at `enlist` and
+thrown away after: nothing was kept. Strength, athletics and stealth never grew; there were no levels or feats.
+
+- **`krator/kprogress.gd`** (a plain record on the member, meta `progress`; in the game's save `rec.progress`): the
+  fourteen skills of the fight spec, from the preset the first time (an origin's stats). `use(skill, base, opp, cap)` is
+  any use at `KCombatStats.skill_gain` (the fight's own rule, now one static: more against the stronger, less as the
+  skill rises), none past a cap; `add` takes a gain already worked out (a fight's: `KPartyCombat.enlist` connects
+  `xp_gained` for one that grows, so the fight's gains are kept). `travel(metres, running, sneaking, load)`: the road's
+  teaching (athletics by moving, more running; strength carrying over half the load; stealth sneaking), a use every
+  40 m (15 m sneaking). The level from the points gained (one per 5), a feat point every 3 levels; `apply` puts the skills
+  (feats counted) on the member: meta `combat_stats` (what `enlist` reads), strength, athletics, stealth, the carry.
+  `data/game/feats.json`: fifteen feats (a level, skill needs, a bonus the fight reads, an `effect` nothing reads yet).
+  **K** in a game opens the progress window (`krator/kprogress_panel.gd`): level, skills and gains, feats to take.
+- **`krator/ktraining.gd`**, `data/game/training.json`: a station per skill, Godot-native from library sets on the
+  vessel triplanar shader (lifting stones, running lane, conditioning post, wooden man, pell, quintain with a turning
+  arm, swinging bags, speed bag, gravel walk hung with bells, sand table, practice cot, mechanism bench, drill gong,
+  archery butt with its mark at 8 m). A party thing of kind `train`: a click sends one; she works it a rep at a time
+  (`rep_s`, its clips in turn), each rep a `use` to its `cap` (40; she is told when it has nothing left to teach and an
+  order past the cap is refused); a lane is run or walked sneaking end to end; any other order takes her off it. In
+  the party yard along the north wall (`--demo=train`).
+- **`krator/kdojo.gd`**, `data/game/dojo.json`: Longsong's dojo is the White Palace's drill hall (`wp.k0.drill`, the
+  page's "drill hall (mats, the wall of forms, staves)", 36.4 x 7.4 m on the front range's ground storey), whose door
+  opens straight onto the Debate Court's gallery. The Order's door tablet over it outside and in (`KScript.order_sign_mat`,
+  a port of Longsong's `63-ls-signs.js` `sign()`: its sigil and seeded seal-script glyphs, no English). The floor in the
+  middle (straw mat, red felt border, two marks); the gym's fourteen stations west and east of it (the archery butt on
+  the west wall, shooting from the middle of the west half; the running lane down the west half's middle). The room's
+  box takes in the Lower Gate's west drum (`64-ls-monastery.js`: centre about page (-46.6, 25), R 3.6): nothing stands
+  east of x -50.5, and `dojo_test` fails a piece or a stand inside it. Four oil lamps hung down the hall
+  (`dojo.json` `lamps`) light the pieces warm on the indoor layer; without them they read blue-grey from the sky. The
+  contest: Sister Pema, master of the floor, and four monks (`historians`, the novice's clothes); winner stays on, the
+  two at the head of the line spar to 3 points, an exchange every 1.7 s, strike / guard / evade resolved on their skills
+  and a seeded roll; nobody is hurt (a touch is a point); every exchange a `use` of what it used against the other's
+  skill, no cap (the floor teaches past the dummies). E by the floor joins the line (again: leave it, or yield a bout);
+  at her turn she is stood on her mark facing her opponent and each exchange waits up to 3 s for 1 strike, 2 guard,
+  3 evade. E at a station works it (a lane walks her along it; a move key stops it). The panel on the right while she is
+  in the hall: the line with wins and losses, the bout's score, the last calls.
+
+**Proposals for the Sim master** (each behind its switch; the numbers read through `KGamePace.read` with these
+fallbacks):
+- `progress.on` (true); `progress.level_gain` 5 skill points a level, `feat_every` 3, `max_level` 60; the road:
+  `travel_m` 40, `walk_base` 0.06, `run_base` 0.18, `carry_from` 0.5 of the carry, `carry_base` 0.3, `sneak_m` 15,
+  `sneak_base` 0.18.
+- `training.*` per station (training.json): `cap` 40 (the gong 35), `base` 0.4-0.6, `rep_s` 2.4-4.
+- `dojo.on` (true); `dojo.to_win` 3, `exchange_s` 1.7, `choose_s` 3, `rest_s` 4, `base` 0.35, `guard_bonus` 10,
+  `evade_bonus` 5, `counter_margin` 12, `spread` 22.
+- The feats' `effect`s (limb damage, carry, stamina regen, recovery, hit chance, poise, aim, sneak pace, notice range,
+  heal, repair, morale, focus) are written for a later piece to read: none is wired.
+- A fight's gains are now kept for one with a `progress` record (the game's character); the party yard's sisters and
+  the sphere's party get a record the first time a station or the floor sees them.
+- Open: the hall's south wall is 1.7 m thick (rays: inner face z 29.15, outer 30.84), and from the gallery the wall under
+  the outside tablet reads solid in the GPU shot (d20-9d-sign): the case's door to the Debate Court's gallery
+  (`wp.k0.drill`, x -61, w 2) may not be cut through the drawn wall, or a closed leaf stands in it. The dojo works from
+  inside either way; the door is the monastery's to open.

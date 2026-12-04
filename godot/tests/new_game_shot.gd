@@ -10,6 +10,10 @@ extends SceneTree
 ##   <stem>-6-tenzin.png     E beside Brother Tenzin on the ward's avenue: his welcome in the talk window
 ##   <stem>-7-objective.png  his talk heard to its end: the objective now the dawn lesson
 ##   <stem>-8-phil.png       Traveling Phil by the gatehouse, talking (krator/kphil.gd)
+##   <stem>-9a-dojo.png      the dojo (the White Palace's drill hall, krator/kdojo.gd): from its door on the Debate Court's
+##                           gallery, the sparring floor and its bout; 9b the west gym, 9c the east gym, 9d its sign,
+##                           9e the player on the floor in a bout (the exchange waiting on 1, 2 or 3)
+## NG_FROM=dojo: straight from the start to the dojo's pictures.
 ## A shot preset store and save folder (the owner's are not touched). Exits 1 if the game does not start in 6 minutes.
 
 const KGame := preload("res://krator/kgame.gd")
@@ -20,10 +24,13 @@ var phase := 0
 var t := 0.0
 var creator: Node3D = null
 var place: Node3D = null
+var from := ""
+var _entered := -1   # the phase whose set-up ran (a frame at 6 fps is longer than any t < x test)
 
 
 func _initialize() -> void:
 	out = OS.get_environment("NG_OUT")
+	from = OS.get_environment("NG_FROM")
 	if out == "":
 		out = "user://new_game"
 	PlayerAvatar.set_store_path_override("user://new_game_shot_store.json")
@@ -91,7 +98,7 @@ func _process(dt: float) -> bool:
 			if place.get("game_session") != null and t > 25.0:
 				_shot("3-intro")
 				(place.get("game_session") as Node).call("close_intro")
-				phase = 3
+				phase = 3 if from != "dojo" else 8
 				t = 0.0
 			elif t > 360.0:
 				print("new_game_shot: no game at Longsong in 6 minutes")
@@ -144,6 +151,52 @@ func _process(dt: float) -> bool:
 		7:
 			if t > 3.0:
 				_shot("8-phil")
-				quit(0)
-				return true
+				phase = 8
+				t = 0.0
+		8, 9, 10, 11, 12:
+			# the dojo's pictures: page points in the case's frame, through the monastery's own seat; the eye held each frame
+			# (the walk camera takes it back otherwise). 9e: the player put at the head of the line, her bout under way
+			var V := [["9a-dojo", Vector3(-61.0, 42.3, 28.6), Vector3(-61.0, 40.7, 22.4)],
+				["9b-gym-west", Vector3(-62.0, 42.6, 27.8), Vector3(-75.0, 40.4, 23.8)],
+				["9c-gym-east", Vector3(-59.6, 42.6, 28.4), Vector3(-50.5, 40.4, 23.6)],
+				["9d-sign", Vector3(-61.0, 41.5, 35.6), Vector3(-61.0, 41.9, 30.8)],
+				["9e-bout", Vector3(-57.6, 41.9, 28.2), Vector3(-61.0, 41.0, 25.0)]]
+			var gs2: Node = place.get("game_session")
+			var mo: RefCounted = place.get("monastery")
+			var dj: Node = gs2.get("dojo")
+			var v: Array = V[phase - 8]
+			var first := _entered != phase
+			_entered = phase
+			if first and phase == 8:
+				print("new_game_shot: dojo ", dj != null)
+				var m2: Node3D = gs2.get("member")
+				m2.call("place", mo.call("to_world", Vector3(-62.4, 40.0, 28.2)))
+			if first and phase == 11:
+				# where the hall's south wall is, measured: rays in from the gallery and out from the hall, at the door and beside it
+				var ss := root.get_world_3d().direct_space_state
+				for xy: Vector2 in [Vector2(-61.0, 41.0), Vector2(-61.0, 42.75), Vector2(-62.6, 41.0), Vector2(-61.0, 43.6)]:
+					for dir: float in [1.0, -1.0]:
+						var a: Vector3 = mo.call("to_world", Vector3(xy.x, xy.y, 28.9 if dir > 0.0 else 36.0))
+						var b: Vector3 = mo.call("to_world", Vector3(xy.x, xy.y, 36.0 if dir > 0.0 else 28.9))
+						var hit := ss.intersect_ray(PhysicsRayQueryParameters3D.create(a, b))
+						var hz := "none"
+						if not hit.is_empty():
+							hz = "%.2f" % float((mo.call("to_page", hit["position"]) as Vector3).z)
+						print("new_game_shot: south wall at x %.1f y %.2f, ray %s: z %s" % [xy.x, xy.y, "out" if dir > 0.0 else "in", hz])
+			if first and phase == 12 and dj != null:
+				var pi := int(dj.call("player_index"))
+				var q: Array = dj.get("queue")
+				q.erase(pi)
+				q.insert(1, pi)
+				dj.set("bout", {})
+				dj.set("_rest", 0.0)
+			place.set("walk_mode", false)
+			place.call("_look_from", mo.call("to_world", v[1]), mo.call("to_world", v[2]))
+			if t > (12.0 if phase == 12 else 4.0):
+				_shot(str(v[0]))
+				phase += 1
+				t = 0.0
+				if phase == 13:
+					quit(0)
+					return true
 	return false
