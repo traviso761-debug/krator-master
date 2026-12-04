@@ -1,71 +1,342 @@
 {
-  "schema": 1,
-  "about": "[G data] The tuning ledger (HANDOFF-SESSION-ARCHITECTURE.md 2c): every place a build differs from the shared table, with its reason. kind: input (the difference is an input the place has: its body, its ground, its water), proxy (a constant standing in for an input not yet modelled: to be derived), culture (a people's way, priced in the same units), exception (a real difference that is none of those, the master's call). status: accepted, review (found in the 2026-12-03 inventory, not yet ruled), refused (the build comes back to the table). A bare multiplier with no input behind it is never accepted.",
-  "entries": [
-    {"id": "bk-warmth-flat", "scope": {"kind": "settlement", "ref": "blakhed"}, "param": "needs.rate.warmth",
-     "value": "3.4 flat, at every hour", "kind": "proxy", "status": "accepted",
-     "reason": "Blakhed's 3,653 m subpolar rim: the cold as a constant. The party's cold follows the air (needs.warmth.*); when Blakhed reads the hour's temperature it takes that rule and this entry goes",
-     "source": "settlements/blakhed/src/78-bk-sim.js B.NEEDS.rate", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "bk-vital-eat", "scope": {"kind": "settlement", "ref": "blakhed"}, "param": "needs.vital.eat",
-     "value": 68, "kind": "exception", "status": "review",
-     "reason": "none written: the isle demo and the party use 60. A starving Blakhedi is consoled longer than anyone else; either a cultural endurance (say so) or 60",
-     "source": "settlements/blakhed/src/78-bk-sim.js B.NEEDS.vital", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "party-rest-drink", "scope": {"kind": "mode", "ref": "party on the road"}, "param": "needs.fill.REST.drink",
-     "value": 0, "kind": "input", "status": "accepted",
-     "reason": "Voth's REST is at home, where there is water (8); on the road there is none unless a waterskin is drunk (a fill, from the pack)",
-     "source": "godot/krator/combat/kcombat_needs.gd (now params.json needs.fill)", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "isle-drink-rate", "scope": {"kind": "settlement", "ref": "isle-demo"}, "param": "needs.rate.drink",
-     "value": 3, "kind": "exception", "status": "review",
-     "reason": "none written: Voth and the party thirst at 5. The isle demo is the economy's tuning bed, so this is settled with the needs sub-session against its benchmark, not changed here",
-     "source": "settlements/isle-demo/src/15-isle-tune.js needs.rate", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "secperminute-per-town", "scope": {"kind": "settlements", "ref": "isle-demo, pinnacle-rock, theodiga (18); blakhed (3); voth, loj-twenny (timeScale 6); 77-sim default 60"},
-     "param": "clock.day_real_min (sim.secPerMinute derived)", "value": "18 / 3 / 60 / timeScale 6", "kind": "exception", "status": "review",
-     "reason": "a page's clock is the page's choice of pace, not a place difference, but needs and items read secPerMinute to turn motion seconds into world minutes: a town on 3 and a town on 18 live the same day at different paces. One clock (clock.day_real_min) with the step as the only knob, at the all-builds rebuild",
-     "source": "inventory 2026-12-03 (INVENTORY.md section 3b)", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "diet-grain-by-tune", "scope": {"kind": "regions", "ref": "xan, lz, bowl, catch, ehighlands, fc, jj, shumar, stalker, wr, longsong, pinnacle-rock"},
-     "param": "diet.<kind>.grain", "value": "115-233 kg a head a year (town-like kinds)", "kind": "culture", "status": "review",
-     "reason": "each people's grain is made up by its other foods (fish in Xanadu, potato in the Free Clans and the West Rift, meat and dairy in the Bowl). Accepted in kind once the peer check shows every diet within one band of energy a head; fc's and pinnacle-rock's T.food grain-equivalents are the start of that scale",
-     "source": "inventory 2026-12-03 (INVENTORY.md section 1b)", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "shumar-giant-diet", "scope": {"kind": "people", "ref": "Shumar's giants (shumar-tune diet.giant)"}, "param": "diet.giant",
-     "value": "grain 360, cheese 45, salt 14 kg a year (about 2.4x a human)", "kind": "input", "status": "accepted",
-     "reason": "a giant's body: its intake follows its mass (T.giantCaloricRatio is derived, not set). The same ratio must hold for every giant (the Dalab's, the Free Giants): a body input, not Shumar's",
-     "source": "core/region/data/shumar-tune.js diet.giant", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "xan-terraces-fishk", "scope": {"kind": "settlements", "ref": "xan lake towns, Opalford, Thalaba, Tempest, Beacon, Flashing Eye"},
-     "param": "share of grain grown at home (terraces), fish catch factor (fishK)", "value": "terraces .25-.6 (lakeTerraces .6 default); fishK .25-1.2",
-     "kind": "proxy", "status": "review",
-     "reason": "each stands for an input (terrace area on the place's ground, its shore and water) that the tune does not yet read. Derive from the ground (core/world, KCOAST) and the fishery's water; until then each value needs its one-line reason in xan-tune",
-     "source": "core/region/data/xan-tune.js (lines about 173-302)", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "xan-province-yield", "scope": {"kind": "provinces", "ref": "XAN_TUNE.provinces p1-p8"}, "param": "farm yield t/ha",
-     "value": "0.9-2.2", "kind": "proxy", "status": "review",
-     "reason": "a province's soil, water and climate as one number. Derive from CROPS.at and the land when the crops kit reads the province; the spread itself is plausible (the Vale 2.2, Opal Valley 0.9)",
-     "source": "core/region/data/xan-tune.js T.provinces[].y", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "lz-place-make", "scope": {"kind": "settlements", "ref": "the Lizardmen towns (lz-tune places)"}, "param": "output per worker",
-     "value": "absolute kg a year per place (make, extra)", "kind": "proxy", "status": "review",
-     "reason": "output set as a total, not workers x rate x resource grade: the peer check cannot see whether a town is skewed. Rewrite as crews and rates when the economy sub-session takes the south",
-     "source": "core/region/data/lz-tune.js places", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "drum-site-yield", "scope": {"kind": "settlement", "ref": "drum"}, "param": "SIM.site yield",
-     "value": "quarry 1.35, salvage 1.15", "kind": "exception", "status": "review",
-     "reason": "none written: a per-site multiplier. Allowed only as a resource grade (kits/resources' three grades) or the site's tools; say which, or 1",
-     "source": "settlements/drum/src/78-drum-sim.js", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "torus-site-yield", "scope": {"kind": "settlement", "ref": "torus"}, "param": "SIM.site yield",
-     "value": "orchard 1.45, terraces 1.35, botanical 1.25", "kind": "exception", "status": "review",
-     "reason": "none written: as drum-site-yield. An Ancient arcology's managed climate may be the input (say so: CROPS.at under the dome's air)",
-     "source": "settlements/torus/src/78-torus-sim.js", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "bk-season-salt", "scope": {"kind": "settlement", "ref": "blakhed"}, "param": "items meal (seasoning)",
-     "value": "salt seasons a meal x1.15", "kind": "exception", "status": "review",
-     "reason": "a rule every kitchen could have (a seasoned meal fills more): generalise into 77-sim-6-items with salt as the input, or refuse",
-     "source": "settlements/blakhed/src/78-bk-sim.js season", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "lt-meal", "scope": {"kind": "settlement", "ref": "loj-twenny"}, "param": "items meal mult/single",
-     "value": "2.5 / 1.6 (default 3 / 1)", "kind": "culture", "status": "review",
-     "reason": "a fungus diet's meal (MEALS.diet fungus .75): plausible as a food's worth, which then belongs to the food (the fungus crop's fill), not the town",
-     "source": "settlements/loj-twenny/src/40-lt-sim.js MEALS", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "um-circuit-boost", "scope": {"kind": "settlement", "ref": "umapampa"}, "param": "pilgrims circuitBoost",
-     "value": "jj_observatory x3.5", "kind": "exception", "status": "review",
-     "reason": "a pilgrim draw multiplier on one building kind. Should follow the site's renown (an input in 77-sim-6p-pilgrims) rather than a factor",
-     "source": "settlements/umapampa/src/44-um-sim.js", "by": "sim-master", "date": "2026-12-03"},
-    {"id": "er-caravan-keep", "scope": {"kind": "route", "ref": "east-rift (Longsong to Strongbow)"}, "param": "caravan days of own use kept",
-     "value": "20 (Longsong's own 60)", "kind": "exception", "status": "review",
-     "reason": "a stock policy: one keep rule for every caravan town, the days set by the route's length (19 days) and its risk",
-     "source": "core/region/data/east-rift.js caravanKeep", "by": "sim-master", "date": "2026-12-03"}
-  ]
+ "schema": 1,
+ "about": "[G data] The tuning ledger (HANDOFF-SESSION-ARCHITECTURE.md 2c): every place a build differs from the shared table, with its reason. kind: input (the difference is an input the place has: its body, its ground, its water), proxy (a constant standing in for an input not yet modelled: to be derived), culture (a people's way, priced in the same units), exception (a real difference that is none of those, the master's call). owner: who settles it (master, or the sub-session: needs, economy, combat, hazards). status: accepted, review (found in the 2026-12-03 inventory, not yet ruled), refused (the build comes back to the table). A bare multiplier with no input behind it is never accepted.",
+ "entries": [
+  {
+   "id": "bk-warmth-flat",
+   "scope": {
+    "kind": "settlement",
+    "ref": "blakhed"
+   },
+   "param": "needs.rate.warmth",
+   "value": "3.4 flat, at every hour",
+   "kind": "proxy",
+   "status": "accepted",
+   "reason": "Blakhed's 3,653 m subpolar rim: the cold as a constant. The party's cold follows the air (needs.warmth.*); when Blakhed reads the hour's temperature it takes that rule and this entry goes",
+   "source": "settlements/blakhed/src/78-bk-sim.js B.NEEDS.rate",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "bk-vital-eat",
+   "scope": {
+    "kind": "settlement",
+    "ref": "blakhed"
+   },
+   "param": "needs.vital.eat",
+   "value": 68,
+   "kind": "exception",
+   "status": "review",
+   "reason": "none written: the isle demo and the party use 60. A starving Blakhedi is consoled longer than anyone else; either a cultural endurance (say so) or 60",
+   "source": "settlements/blakhed/src/78-bk-sim.js B.NEEDS.vital",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "party-rest-drink",
+   "scope": {
+    "kind": "mode",
+    "ref": "party on the road"
+   },
+   "param": "needs.fill.REST.drink",
+   "value": 0,
+   "kind": "input",
+   "status": "accepted",
+   "reason": "Voth's REST is at home, where there is water (8); on the road there is none unless a waterskin is drunk (a fill, from the pack)",
+   "source": "godot/krator/combat/kcombat_needs.gd (now params.json needs.fill)",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "isle-drink-rate",
+   "scope": {
+    "kind": "settlement",
+    "ref": "isle-demo"
+   },
+   "param": "needs.rate.drink",
+   "value": 3,
+   "kind": "exception",
+   "status": "review",
+   "reason": "none written: Voth and the party thirst at 5. The isle demo is the economy's tuning bed, so this is settled with the needs sub-session against its benchmark, not changed here",
+   "source": "settlements/isle-demo/src/15-isle-tune.js needs.rate",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "secperminute-per-town",
+   "scope": {
+    "kind": "settlements",
+    "ref": "isle-demo, pinnacle-rock, theodiga (18); blakhed (3); voth, loj-twenny (timeScale 6); 77-sim default 60"
+   },
+   "param": "clock.day_real_min (sim.secPerMinute derived)",
+   "value": "18 / 3 / 60 / timeScale 6",
+   "kind": "exception",
+   "status": "review",
+   "reason": "a page's clock is the page's choice of pace, not a place difference, but needs and items read secPerMinute to turn motion seconds into world minutes: a town on 3 and a town on 18 live the same day at different paces. One clock (clock.day_real_min) with the step as the only knob, at the all-builds rebuild",
+   "source": "inventory 2026-12-03 (INVENTORY.md section 3b)",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "diet-grain-by-tune",
+   "scope": {
+    "kind": "regions",
+    "ref": "xan, lz, bowl, catch, ehighlands, fc, jj, shumar, stalker, wr, longsong, pinnacle-rock"
+   },
+   "param": "diet.<kind>.grain",
+   "value": "115-233 kg a head a year (town-like kinds)",
+   "kind": "culture",
+   "status": "review",
+   "reason": "each people's grain is made up by its other foods (fish in Xanadu, potato in the Free Clans and the West Rift, meat and dairy in the Bowl). Accepted in kind once the peer check shows every diet within one band of energy a head; fc's and pinnacle-rock's T.food grain-equivalents are the start of that scale",
+   "source": "inventory 2026-12-03 (INVENTORY.md section 1b)",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "shumar-giant-diet",
+   "scope": {
+    "kind": "people",
+    "ref": "Shumar's giants (shumar-tune diet.giant)"
+   },
+   "param": "diet.giant",
+   "value": "grain 360, cheese 45, salt 14 kg a year (about 2.4x a human)",
+   "kind": "input",
+   "status": "accepted",
+   "reason": "a giant's body: its intake follows its mass (T.giantCaloricRatio is derived, not set). The same ratio must hold for every giant (the Dalab's, the Free Giants): a body input, not Shumar's",
+   "source": "core/region/data/shumar-tune.js diet.giant",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "xan-terraces-fishk",
+   "scope": {
+    "kind": "settlements",
+    "ref": "xan lake towns, Opalford, Thalaba, Tempest, Beacon, Flashing Eye"
+   },
+   "param": "share of grain grown at home (terraces), fish catch factor (fishK)",
+   "value": "terraces .25-.6 (lakeTerraces .6 default); fishK .25-1.2",
+   "kind": "proxy",
+   "status": "review",
+   "reason": "each stands for an input (terrace area on the place's ground, its shore and water) that the tune does not yet read. Derive from the ground (core/world, KCOAST) and the fishery's water; until then each value needs its one-line reason in xan-tune",
+   "source": "core/region/data/xan-tune.js (lines about 173-302)",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "xan-province-yield",
+   "scope": {
+    "kind": "provinces",
+    "ref": "XAN_TUNE.provinces p1-p8"
+   },
+   "param": "farm yield t/ha",
+   "value": "0.9-2.2",
+   "kind": "proxy",
+   "status": "review",
+   "reason": "a province's soil, water and climate as one number. Derive from CROPS.at and the land when the crops kit reads the province; the spread itself is plausible (the Vale 2.2, Opal Valley 0.9)",
+   "source": "core/region/data/xan-tune.js T.provinces[].y",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "lz-place-make",
+   "scope": {
+    "kind": "settlements",
+    "ref": "the Lizardmen towns (lz-tune places)"
+   },
+   "param": "output per worker",
+   "value": "absolute kg a year per place (make, extra)",
+   "kind": "proxy",
+   "status": "review",
+   "reason": "output set as a total, not workers x rate x resource grade: the peer check cannot see whether a town is skewed. Rewrite as crews and rates when the economy sub-session takes the south",
+   "source": "core/region/data/lz-tune.js places",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "drum-site-yield",
+   "scope": {
+    "kind": "settlement",
+    "ref": "drum"
+   },
+   "param": "SIM.site yield",
+   "value": "quarry 1.35, salvage 1.15",
+   "kind": "exception",
+   "status": "review",
+   "reason": "none written: a per-site multiplier. Allowed only as a resource grade (kits/resources' three grades) or the site's tools; say which, or 1",
+   "source": "settlements/drum/src/78-drum-sim.js",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "torus-site-yield",
+   "scope": {
+    "kind": "settlement",
+    "ref": "torus"
+   },
+   "param": "SIM.site yield",
+   "value": "orchard 1.45, terraces 1.35, botanical 1.25",
+   "kind": "exception",
+   "status": "review",
+   "reason": "none written: as drum-site-yield. An Ancient arcology's managed climate may be the input (say so: CROPS.at under the dome's air)",
+   "source": "settlements/torus/src/78-torus-sim.js",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "bk-season-salt",
+   "scope": {
+    "kind": "settlement",
+    "ref": "blakhed"
+   },
+   "param": "items meal (seasoning)",
+   "value": "salt seasons a meal x1.15",
+   "kind": "exception",
+   "status": "review",
+   "reason": "a rule every kitchen could have (a seasoned meal fills more): generalise into 77-sim-6-items with salt as the input, or refuse",
+   "source": "settlements/blakhed/src/78-bk-sim.js season",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "lt-meal",
+   "scope": {
+    "kind": "settlement",
+    "ref": "loj-twenny"
+   },
+   "param": "items meal mult/single",
+   "value": "2.5 / 1.6 (default 3 / 1)",
+   "kind": "culture",
+   "status": "review",
+   "reason": "a fungus diet's meal (MEALS.diet fungus .75): plausible as a food's worth, which then belongs to the food (the fungus crop's fill), not the town",
+   "source": "settlements/loj-twenny/src/40-lt-sim.js MEALS",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "needs"
+  },
+  {
+   "id": "um-circuit-boost",
+   "scope": {
+    "kind": "settlement",
+    "ref": "umapampa"
+   },
+   "param": "pilgrims circuitBoost",
+   "value": "jj_observatory x3.5",
+   "kind": "exception",
+   "status": "review",
+   "reason": "a pilgrim draw multiplier on one building kind. Should follow the site's renown (an input in 77-sim-6p-pilgrims) rather than a factor",
+   "source": "settlements/umapampa/src/44-um-sim.js",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "er-caravan-keep",
+   "scope": {
+    "kind": "route",
+    "ref": "east-rift (Longsong to Strongbow)"
+   },
+   "param": "caravan days of own use kept",
+   "value": "20 (Longsong's own 60)",
+   "kind": "exception",
+   "status": "review",
+   "reason": "a stock policy: one keep rule for every caravan town, the days set by the route's length (19 days) and its risk",
+   "source": "core/region/data/east-rift.js caravanKeep",
+   "by": "sim-master",
+   "date": "2026-12-03",
+   "owner": "economy"
+  },
+  {
+   "id": "godot-four-days",
+   "scope": {
+    "kind": "code",
+    "ref": "godot: xs_world_sim.gd, catch_bowl.gd, ehighlands_world.gd, sky.gd, hazard/states/breath.gd, party/kparty_law.gd"
+   },
+   "param": "clock.day_real_min",
+   "value": "24 min (xs_world_sim rate 1; catch_bowl clock_rate 60 of game seconds); ehighlands_world adds clock_rate as game minutes (60x the Catch Bowl's at one value); 72 min (sky.gd, breath.gd DAY_SECONDS 4320); a held day 6 s (kparty_law DAY_S)",
+   "kind": "exception",
+   "status": "review",
+   "owner": "needs",
+   "reason": "one game day, four lengths: needs, wounds, crime sentences and the sky drift apart in one scene. All read clock.day_real_min and the step; each scene's own session makes the change in its file, the needs sub-session (the time scale) rules",
+   "source": "INVENTORY.md 2; catch_bowl.gd:1701, ehighlands_world.gd:856, sky.gd:18, breath.gd:25, kparty_law.gd:35",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "godot-run-speed",
+   "scope": {
+    "kind": "code",
+    "ref": "godot/krator/party/kparty_member.gd, godot/krator/combat/kfight_body.gd"
+   },
+   "param": "movement: the fight's run (RUN, RUN_OVER)",
+   "value": "RUN 4.4 / RUN_OVER 9 m (KPartyMember) against RUN 4.2 / RUN_OVER 6 m (KFightBody)",
+   "kind": "exception",
+   "status": "review",
+   "owner": "combat",
+   "reason": "one body, two run speeds by which script steps it. One pair of values in params (movement.fight_run), both read it",
+   "source": "kparty_member.gd:10-12, kfight_body.gd:13-15",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "godot-notice-14m",
+   "scope": {
+    "kind": "code",
+    "ref": "godot/krator/combat/kcombat_ai.gd, godot/krator/party/kparty_law.gd"
+   },
+   "param": "detection: notice radius",
+   "value": "AGGRO_M 14 (a foe notices) and SEE_M 14 (a witness sees), set apart",
+   "kind": "exception",
+   "status": "review",
+   "owner": "combat",
+   "reason": "one quantity (how far a person notices another at a given light and stealth) kept as two constants that agree by chance: one entry, both read it, so a change to sight moves fights and crime together",
+   "source": "kcombat_ai.gd:18, kparty_law.gd:27",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "godot-js-crime",
+   "scope": {
+    "kind": "code",
+    "ref": "godot/krator/crime.gd against core/simulation/77-sim-6-crime.js"
+   },
+   "param": "crime: seen.base, arrest.base, arrest.reach",
+   "value": "Godot .1 / .7 / 400 against JS .05 / .6 / 300",
+   "kind": "exception",
+   "status": "review",
+   "owner": "master",
+   "reason": "the same crime in a page and in Godot is seen and arrested at different odds. The parity test's first rows (State, step 4): one value each, both runtimes read it",
+   "source": "crime.gd:24-28, 77-sim-6-crime.js:93-102",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "traits-two-meanings",
+   "scope": {
+    "kind": "code",
+    "ref": "godot/krator/combat/kcombat_needs.gd (params needs.traits) against Voth and the isle demo"
+   },
+   "param": "needs.traits.restless, needs.traits.steady",
+   "value": "sleep x0.8 / x1.1 (the party) against relax x1.33 / x0.67 (Voth, the isle demo)",
+   "kind": "exception",
+   "status": "review",
+   "owner": "needs",
+   "reason": "one trait with two effects. Settle when the party takes the relax need (the needs vocabulary)",
+   "source": "params.json needs.traits; 15-vc-tune.js and 15-isle-tune.js traits",
+   "by": "sim-master",
+   "date": "2026-12-04"
+  }
+ ]
 }

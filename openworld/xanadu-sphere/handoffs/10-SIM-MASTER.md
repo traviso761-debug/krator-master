@@ -18,7 +18,7 @@ is its charter; read that first). It is here because the Xanadu sphere is its fi
   `godot/tests/params_test.gd` keeps that digest, with a negative. The Party Yard tests (`needs_test`, `morale_test`,
   `party_test`, `party_combat_test`) **could not run in this skip-smudge worktree**: they need LFS models and the
   git-ignored kit packs. Run them at integration.
-- **The ledger's first 16 entries**, from the tunes: 3 accepted (Blakhed's flat cold, the road's REST without water,
+- **The ledger's first 16 entries** (21 with the 2026-12-04 findings), from the tunes: 3 accepted (Blakhed's flat cold, the road's REST without water,
   the giant's diet) and 13 under review (none accepted as a bare multiplier).
 - **Travel pacing**, for 06: the entries `clock.*`, `travel.*` and `encounter.road_per_h` are proposed, and
   `KPARAMS.gap` checks them. Compression at 1:13 with a 0.5 km 1:1 apron at each end gives 14.3 real minutes for a
@@ -73,14 +73,28 @@ The `xan.*` ids that already exist stay (`xan.citadel`, `xan.gihon`, `xan.pher`,
    proposed mechanics and moved in table by table, as KCombatNeeds was. `KHazardWorld` and `kburnable` then write
    wounds through it, so a burn and a cut sit on one scale. Negative: a hazard that deals hp outside the model is caught.
 
+**The owner's answers (2026-12-04), done**
+- **Encounters by region danger.** The rule (`encounter.rule`, `encounter.kinds`, `encounter.party`; `KPARAMS.encounterRate`)
+  is a meeting rate. Its inputs per region are in `core/simulation/params/danger.json`: kind, groups out, size and ground,
+  never a factor, and the test refuses a `mult`. First source: the Tin-Skulls, with my group counts as a guess. A 55 km
+  gap on their trunk comes out at 8% leaving at 08:00 and 15% at dusk; it is 0 where no threat lives. Sneaking lowers it,
+  more groups raise it, the clock step does not touch it. 06 writes the GDScript twin as each source's `roll_fn`, and its
+  stand-in is `encounter.standin_per_h` until the sources exist.
+- **Trudge.** `travel.trudge_ms` 1.1 m/s at labour 1. Thirst reaches 60 in 3.9 game hours (4.7 running). A 55 km gap
+  laden is 56 real minutes and 28 game hours: a camp. An 8 km gap is 20.5 real minutes and 10.2 game hours, with one
+  drink from the packs.
+- **Ledger**: 21 entries, each with its owner. The findings (four day lengths, two fight run speeds, AGGRO_M/SEE_M,
+  Godot against JS crime defaults, the traits) are review entries.
+
 **Open decisions**
-- For the coordinator and owner: compression **1:20** (my figure, for about 10 minutes a gap) or 1:13 (14 minutes);
-  encounters 0.06 an hour; what a party laden past the run floor does: walk (1.35 m/s, 46 real minutes a gap) or
-  trudge at a set pace.
-- For the needs sub-session: one need vocabulary (eat/hunger, sleep/rest, socialize/company); the `restless`/`steady`
-  traits; the isle demo's thirst rate of 3.
-- For combat: RUN 4.4 (KPartyMember) against 4.2 (KFightBody), and AGGRO_M against SEE_M.
-- Sub-sessions: not started (ask the coordinator).
+- Owner: compression, picked from 01's shots (1:7, 1:13, 1:20); `test-params.js` holds its band at 1:20. Also: at 48 real
+  minutes a day, a walk is dear in game time (1 km at 1.35 m/s is 6.2 game hours). That is fine for travel, but in a 1:1
+  town crossing it at a walk costs hours. Is that wanted, as in Kenshi, or is in-town movement on its own clock?
+- The groups out per source (danger.json): mine until 05, 08 and 04 give their own.
+- For the needs sub-session: one need vocabulary; the traits (ledger `traits-two-meanings`); the isle demo's thirst; the
+  four day lengths (`godot-four-days`).
+- For combat: `godot-run-speed`, `godot-notice-14m`. For the master: `godot-js-crime` (the parity test's first rows).
+- Sub-sessions: on hold (the owner, 2026-12-04).
 
 **Signed off for audio (2026-12-04, events.json on `claude/audio-design-398b7e`; nothing emits yet)**
 - `morale.routed`: once per band, at kparty_combat's `_band_broken` point. Payload: {band, side, pos, size}.

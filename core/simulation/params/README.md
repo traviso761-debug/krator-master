@@ -7,7 +7,8 @@ a ledger entry with a reason.
 | File | What |
 |---|---|
 | `params.json` | the **parameter table**: one entry per quantity (`needs.rate`, `travel.run_ms`, ...) |
-| `ledger.json` | the **tuning ledger**: every place a build differs from the table, with its kind and reason |
+| `ledger.json` | the **tuning ledger**: every place a build differs from the table, with its kind, reason and owner |
+| `danger.json` | **region danger**: per region, the threats that live and travel there (kind, groups out, size, ground), the encounter rule's inputs |
 | `kparams.js` | the JS reader, `KPARAMS` (pure; node or a page), and `KPARAMS.gap`, the travel pacing arithmetic |
 | `../../../godot/krator/sim/kparams.gd` | the Godot reader (`preload`, `KParams.value(id)`), over `godot/krator/sim/params.json` |
 | `test-params.js` | the checks (run by `test_all`: every `core/**/test-*.js`) |
@@ -39,7 +40,7 @@ a ledger entry with a reason.
 
 ## The ledger
 
-Each entry: `id`, `scope {kind, ref}`, `param`, `value`, `kind`, `status`, `reason`, `source`, `by`, `date`.
+Each entry: `id`, `scope {kind, ref}`, `param`, `value`, `kind`, `status`, `owner` (master, needs, economy, combat, hazards: who settles it), `reason`, `source`, `by`, `date`.
 
 - **input**: the difference is an input the place has (a giant's body, no water on the road). Accepted.
 - **proxy**: a constant that stands for an input not yet modelled (a province's yield for its soil and climate). Accepted
@@ -71,12 +72,27 @@ in value and type. Found on the
 way, in the ledger or the table's notes: the traits `restless` and `steady` mean sleep in the party and relax in Voth;
 the isle demo thirsts at 3 where Voth and the party thirst at 5; Blakhed's vital hunger line is 68 against 60.
 
-## Travel pacing (the owner, 2026-12-03)
+## Travel pacing (the owner, 2026-12-03 and 04)
 
 Fast travel speeds up the clock (steps pause / 1x / 2x / 5x), and a party can ride; there is no teleport. Numbers:
-`clock.day_real_min`, `clock.steps`, `travel.walk_ms`, `travel.run_ms`, `travel.compress`, `travel.labour`,
-`encounter.road_per_h`, all `proposed` for 06. `KPARAMS.gap(km, {athletics, burden, step, walk, perH})` gives a trip's
-ground metres, real seconds, game hours, needs at the end and the chance of an encounter. `test-params.js` holds a 55 km
-gap (the median between major Xanadu towns) to the owner's band: 8-12 real minutes and 4-6 game hours at the median run,
-no need at its second line for the slowest runner, an encounter chance of 0.15-0.40, and a 5x step that changes real
-time only.
+`clock.day_real_min`, `clock.steps`, `travel.walk_ms`, `travel.run_ms`, `travel.trudge_ms`, `travel.compress`,
+`travel.labour`, all `proposed` for 06. A party laden past the run's floor **trudges** (the owner): 1.1 m/s, below the
+walk, at full labour, so its needs rise faster. `KPARAMS.gap(km, {athletics, burden, step, walk, sources, party,
+hidden, hour})` gives a trip's ground metres, real seconds, game hours, mode, needs at the end and the chance of an
+encounter. `test-params.js` holds a 55 km gap (the median between major Xanadu towns) to the owner's band: 8-12 real
+minutes and 4-6 game hours at the median run, no need at its second line for the slowest runner, a trudge below the
+walk that draws needs faster, and a 5x step that changes real time only. Compression is the owner's pick from 01's
+shots (1:7, 1:13, 1:20); the test's band holds at 1:20.
+
+## Encounters by region danger (the owner, 2026-12-04)
+
+Not a flat rate. A region's odds come from its own threats, in `danger.json`: each source a kind (bandits, predators,
+patrols, raids), how many groups are out, their size, and the ground they work. The rule (`encounter.rule`, in
+`KPARAMS.encounterRate`) is a meeting rate: groups / area × 2 × sighting width × relative speed × the kind's activity at
+the hour × its readiness to fight × min(1, its numbers against the party's). A bigger party is seen further, a sneaking
+one less far; a faster party meets more an hour but spends fewer hours, so a road's odds per trip follow its threats,
+not the pace. No source, no encounter; a region is more dangerous only because more, bigger or nearer groups are in it.
+`danger.json` refuses any field that is not an input (a `mult` fails the test). 06's `xs_encounters.gd` takes the rule
+as each source's `roll_fn` (its GDScript twin is 06's to write; the parity test checks it); the stand-in rate
+(`encounter.standin_per_h`) stays only until the sources exist. Owners of the sources: 05 (raids), 08 (predators,
+Stalkers), 04 (patrols), the bandit scope.

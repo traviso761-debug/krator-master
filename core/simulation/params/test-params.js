@@ -88,6 +88,7 @@ function ledgerProblems(led) {
     for (const f of ['id', 'param', 'reason', 'source', 'by', 'date']) if (typeof e[f] !== 'string' || !e[f].trim()) out.push(e.id + ': no ' + f);
     if (!e.scope || !e.scope.kind || !e.scope.ref) out.push(e.id + ': no scope');
     if (!KINDS.includes(e.kind)) out.push(e.id + ': kind ' + e.kind);
+    if (!OWNERS.includes(e.owner)) out.push(e.id + ': no owner named (' + e.owner + ')');
     if (!LSTAT.includes(e.status)) out.push(e.id + ': status ' + e.status);
     if (e.status === 'accepted' && (e.kind === 'exception' || /^none written/.test(e.reason))) out.push(e.id + ': accepted without an input behind it');
   }
@@ -97,7 +98,9 @@ T.ok('every ledger entry well formed', ledgerProblems(L).length === 0, ledgerPro
 T.neg('an accepted bare multiplier is caught', l => ledgerProblems(l).length === 0,
   (() => { const l = clone(L); const e = l.entries.find(x => x.id === 'drum-site-yield'); e.status = 'accepted'; return l; })(), clone(L));
 
-/* ---- 6. the pacing (the owner's travel rule, 2026-12-03): one 55 km gap between major towns ---- */
+/* ---- 6. the pacing (the owner's travel rule, 2026-12-03 and 04): one 55 km gap between major towns ---- */
+const DANGER = JSON.parse(read('core/simulation/params/danger.json'));
+const TRUNK = DANGER.regions['xanadu-sphere'].sources.filter(s => s.id === 'bf07.trunk');
 function pacingProblems(doc) {
   K.load(doc);
   const out = [], mid = K.gap(55, {}), slow = K.gap(55, { athletics: 0 }), fast = K.gap(55, { athletics: 100 }), x5 = K.gap(55, { step: 5 });
@@ -106,17 +109,57 @@ function pacingProblems(doc) {
   if (mid.game_h < 4 || mid.game_h > 6) out.push('median run ' + mid.game_h.toFixed(1) + ' game h (band 4-6)');
   if (fast.real_s / 60 < 6) out.push('a top runner crosses in ' + (fast.real_s / 60).toFixed(1) + ' min');
   for (const [n, v] of Object.entries(slow.needs)) if (v >= 90) out.push('the slowest runner reaches ' + n + ' ' + v.toFixed(0) + ' in one gap');
-  if (mid.p_encounter < 0.15 || mid.p_encounter > 0.4) out.push('encounter ' + mid.p_encounter.toFixed(2) + ' a gap (band 0.15-0.40)');
   if (Math.abs(x5.game_h - mid.game_h) > 1e-9 || JSON.stringify(x5.needs) !== JSON.stringify(mid.needs)) out.push('the 5x step changes game time or needs');
   if (Math.abs(x5.real_s * 5 - mid.real_s) > 1e-6) out.push('the 5x step is not 5x');
+  /* the trudge (the owner, 2026-12-04): overloaded is slow but moving, below the walk, needs drawn faster */
+  const tr = K.gap(55, { athletics: 0, burden: 1 }), wk = K.get('travel.walk_ms');
+  if (tr.mode !== 'trudge') out.push('a party laden past the floor is not trudging (' + tr.mode + ')');
+  if (!(tr.pace < wk && tr.pace >= 0.5)) out.push('the trudge ' + tr.pace + ' m/s is not between 0.5 and the walk ' + wk);
+  if (!(K.hoursTo(60, K.get('travel.labour').trudge) < K.hoursTo(60, K.get('travel.labour').run))) out.push('a trudge does not draw needs faster than a run');
+  if (K.gap(8, { athletics: 0, burden: 1 }).game_h > 12) out.push('an 8 km gap trudged takes over 12 game h');
   return out;
 }
 const PAC = pacingProblems(P);
-T.ok('a 55 km gap is inside the owner\'s band (10 real min, 4-6 game h, sane needs and odds)', PAC.length === 0, PAC.join('; '));
+T.ok('a 55 km gap is inside the owner\'s band (10 real min, 4-6 game h, sane needs, a trudge that moves)', PAC.length === 0, PAC.join('; '));
 T.neg('1:13 with 3 km aprons is caught (27 real min)', d => pacingProblems(d).length === 0,
   (() => { const d = clone(P); d.params['travel.compress'].value = { far: 13, near: 1, near_km: 3 }; return d; })(), clone(P));
-T.neg('the stand-in 0.12 encounters an hour are caught (48% a gap)', d => pacingProblems(d).length === 0,
-  (() => { const d = clone(P); d.params['encounter.road_per_h'].value = 0.12; return d; })(), clone(P));
+T.neg('a trudge faster than the walk is caught', d => pacingProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['travel.trudge_ms'].value = 2.0; return d; })(), clone(P));
+
+/* ---- 7. encounters by region danger (the owner, 2026-12-04): the odds follow from the region's threats ---- */
+const SRC_FIELDS = ['id', 'kind', 'band', 'label', 'groups', 'size', 'along', 'reach_km', 'area_km2', 'status', 'source'];
+function dangerProblems(dz, doc) {
+  K.load(doc);
+  const out = [], kinds = K.get('encounter.kinds');
+  for (const [r, R] of Object.entries(dz.regions)) for (const s of R.sources) {
+    for (const f of Object.keys(s)) if (!SRC_FIELDS.includes(f)) out.push(r + ' ' + s.id + ': field ' + f + ' (a region differs by its threats, never by a factor)');
+    if (!kinds[s.kind]) out.push(s.id + ': kind ' + s.kind);
+    if (!(s.groups > 0) || !Array.isArray(s.size) || s.size.length !== 2) out.push(s.id + ': groups or size');
+    if (!(s.area_km2 > 0) && !(Array.isArray(s.along) && s.along.length >= 1 && s.reach_km > 0)) out.push(s.id + ': no ground');
+    if (typeof s.source !== 'string' || !s.source.trim()) out.push(s.id + ': no source');
+  }
+  return out;
+}
+T.ok('every danger source is inputs only', dangerProblems(DANGER, P).length === 0, dangerProblems(DANGER, P).join('; '));
+T.neg('a region multiplier in danger.json is refused', d => dangerProblems(d, P).length === 0,
+  (() => { const d = clone(DANGER); d.regions['xanadu-sphere'].sources[0].mult = 1.4; return d; })(), clone(DANGER));
+function ruleProblems(doc, srcs) {
+  K.load(doc);
+  const out = [], p = o => K.gap(55, Object.assign({ sources: srcs }, o)).p_encounter;
+  const base = p({}), twice = K.gap(55, { sources: srcs.map(s => Object.assign({}, s, { groups: s.groups * 2 })) }).p_encounter;
+  if (K.gap(55, {}).p_encounter !== 0) out.push('a road with no threat has encounters');
+  if (!(base > 0.02 && base < 0.6)) out.push('the Tin-Skulls\' trunk gives ' + base.toFixed(3) + ' a gap (sanity 0.02-0.6)');
+  if (!(twice > base)) out.push('twice the groups out do not raise the odds');
+  if (!(p({ hidden: 0.6 }) < base)) out.push('sneaking does not lower the odds');
+  if (!(p({ hour: 18 }) > p({ hour: 8 }))) out.push('bandits at dusk are no likelier than in the morning');
+  if (Math.abs(p({ step: 5 }) - base) > 1e-12) out.push('the clock step changes the odds');
+  if (!(p({ athletics: 0, burden: 1 }) > base)) out.push('a trudging party (longer on the road) is no likelier to be met');
+  return out;
+}
+const RULE = ruleProblems(P, TRUNK);
+T.ok('the encounter rule follows its inputs (none without a threat, more groups more, sneaking less, dusk more, the step none)', RULE.length === 0, RULE.join('; '));
+T.neg('a rule blind to the hour is caught', d => ruleProblems(d, TRUNK).length === 0,
+  (() => { const d = clone(P); d.params['encounter.kinds'].value.bandits.activity = Array(24).fill(0.6); return d; })(), clone(P));
 K.load(P);
 T.ok('an unknown id throws, never a silent default', (() => { try { K.get('needs.rates'); return false; } catch (e) { return true; } })());
 T.done();

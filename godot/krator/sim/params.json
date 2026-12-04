@@ -131,7 +131,7 @@
       "unit": "m/s overland run = base x (1 + span x (athletics-50)/50) x (1 - load_k x burden), clamped", "domain": "movement", "owner": "master", "status": "proposed",
       "source": "owner 2026-12-03 (Kenshi top speed ~7.3 m/s); coordinator's 4.5-7.5",
       "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "travel only. The fight's RUN stays KPartyMember 4.4 / KFightBody 4.2 (two values today: one to settle, combat). athletics 0 unladen gives 4.5, 50 gives 6.0, 100 gives 7.5; a full load at 50 gives 4.5 (the floor); athletics 0 fully laden 3.4, under min: it walks"
+      "note": "travel only. The fight's RUN stays KPartyMember 4.4 / KFightBody 4.2 (two values today: one to settle, combat). athletics 0 unladen gives 4.5, 50 gives 6.0, 100 gives 7.5; a full load at 50 gives 4.5 (the floor); athletics 0 fully laden 3.4, under min: it trudges (travel.trudge_ms)"
     },
     "travel.compress": {
       "value": {"far": 20, "near": 1, "near_km": 0.5},
@@ -140,15 +140,47 @@
       "note": "needs and encounters run on game hours, never on compressed metres; a radius in an encounter rule is in ground metres and says so. near_km is each end's 1:1 apron: at 3 km (two aprons, 6 km at 1:1) a 55 km gap takes 27 real min at 6 m/s, so the apron is a town's own footprint (0.5 km). far 1:13 with the aprons gave 14.3 real min and 7.2 game h at 6 m/s (10 min only at 7.3 m/s and no apron); 1:20 gives 10.3 min and 5.1 game h, inside the owner's Kenshi band"
     },
     "travel.labour": {
-      "value": {"walk": 0.3, "run": 0.6},
+      "value": {"walk": 0.3, "run": 0.6, "trudge": 1.0},
       "unit": "the labour (0..1) KCombatNeeds.advance takes on the march", "domain": "needs", "owner": "needs", "status": "proposed",
       "source": "Sim master 2026-12-03", "readers": ["godot/xsphere/xs_party.gd (06)"],
-      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little"
+      "note": "work adds needs.work x labour: a run thirsts (drink +2.4 an hour) and tires a little; a trudge under a load is full labour (drink +4)"
     },
-    "encounter.road_per_h": {
-      "value": 0.06, "unit": "chance per game hour on a road a band works", "domain": "encounter", "owner": "combat", "status": "proposed",
-      "source": "Sim master 2026-12-03 against 06's stand-in 0.12 (xs_world_sim.gd standin)", "readers": ["godot/xsphere/xs_encounters.gd (06)"],
-      "note": "a 55 km gap (KPARAMS.gap): 0.12 gives 48% at the median 6 m/s run (5.1 game h), 0.06 gives 27% (22% at 7.5 m/s, 35% at 4.5, 76% walking it laden). The rate is the band's (its strength and range: an input), never the road's or the town's"
+    "travel.trudge_ms": {
+      "value": 1.1, "unit": "m/s overland, a party laden past the run's floor (run_ms below min)", "domain": "movement", "owner": "master", "status": "proposed",
+      "source": "the owner, 2026-12-04: overloaded is a trudge, slow but moving, below walking pace, needs drawn faster", "readers": ["godot/xsphere/xs_party.gd (06)"],
+      "note": "below travel.walk_ms (1.35) and at labour 1 (travel.labour.trudge): thirst reaches its first line (60) in 3.9 game hours against 4.7 running, so a laden party drinks from its packs every few hours and a 55 km gap (28 game h) needs a camp. At 48 real minutes a day any walking pace is dear in game time (1 km at 1.35 m/s is 6.2 game h): an 8 km gap trudged is 10 game h (KPARAMS.gap). 0.9 m/s made it 12.5"
+    },
+    "encounter.standin_per_h": {
+      "value": 0.12, "unit": "chance per game hour within reach of the stand-in source", "domain": "encounter", "owner": "combat", "status": "proposed",
+      "source": "06's stand-in (xs_encounters.gd tin_skulls per_hour)", "readers": ["godot/xsphere/xs_encounters.gd (06)"],
+      "note": "06 keeps it only until danger.json's sources feed its roll_fn. The owner, 2026-12-04: encounters come from region danger, not a flat rate. 0.12 gives 48% a 55 km gap; the rule below gives what the region's own threats give"
+    },
+    "encounter.kinds": {
+      "value": {
+        "bandits":   {"sight_km": 1.0, "roam_kmh": 1.5, "engage": 0.8, "nerve": 1.0,
+                      "activity": [0.6,0.5,0.4,0.4,0.5,0.7,0.8,0.7,0.5,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.6,0.8,1.0,1.0,0.9,0.8,0.7,0.7]},
+        "predators": {"sight_km": 0.4, "roam_kmh": 2.5, "engage": 0.5, "nerve": 0.5,
+                      "activity": [0.6,0.5,0.4,0.5,0.8,1.0,1.0,0.7,0.4,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.5,0.8,1.0,1.0,0.9,0.8,0.7,0.6]},
+        "patrols":   {"sight_km": 0.8, "roam_kmh": 4.0, "engage": 0.1, "nerve": 0.5,
+                      "activity": [0.2,0.2,0.2,0.2,0.3,0.6,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.7,0.5,0.3,0.2,0.2]},
+        "raids":     {"sight_km": 1.5, "roam_kmh": 5.0, "engage": 0.9, "nerve": 0.7,
+                      "activity": [0.8,0.8,0.8,0.9,1.0,1.0,0.8,0.6,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.7,0.8,0.9,1.0,1.0,0.9]}
+      },
+      "unit": "per kind of threat: sight_km (how far it sees a party of size_ref), roam_kmh (world km a game hour it moves), engage (chance a meeting turns to a fight when it has the numbers), nerve (the party size, per its own head, it will take on), activity (0..1 by game hour, 0-23)",
+      "domain": "encounter", "owner": "combat", "status": "proposed",
+      "source": "Sim master 2026-12-04 (the owner's rule: region danger)", "readers": ["godot/xsphere/xs_encounters.gd roll_fn (06)"],
+      "note": "kinds are rules, not places: a region differs only in which sources live there and how many (danger.json). Patrols mostly meet without a fight (engage 0.1): the rest is a stop, a toll or a question, for 04's law"
+    },
+    "encounter.party": {
+      "value": {"size_ref": 4, "size_exp": 0.5, "sneak_k": 0.6},
+      "unit": "a party's sighting width = kind sight_km x (party size / size_ref)^size_exp x (1 - sneak_k x hidden); hidden 0..0.95 is its stealth while sneaking (KCombatStats.hidden_k)",
+      "domain": "encounter", "owner": "combat", "status": "proposed", "source": "Sim master 2026-12-04", "readers": ["godot/xsphere/xs_encounters.gd roll_fn (06)"]
+    },
+    "encounter.rule": {
+      "value": {"model": "meet", "rate": "groups / area x 2 x width x sqrt(v_party^2 + v_group^2) x activity[hour] x engage x min(1, size / (party x nerve))", "area": "2 x reach_km x length of along (km), or area_km2", "p": "1 - exp(-rate x hours)"},
+      "unit": "encounters per game hour for a party in a source's range (the ideal-gas meeting rate), summed over the sources whose range it is in",
+      "domain": "encounter", "owner": "combat", "status": "proposed", "source": "Sim master 2026-12-04", "readers": ["core/simulation/params/kparams.js KPARAMS.encounterRate", "godot/xsphere/xs_encounters.gd roll_fn (06: its twin)"],
+      "note": "every term is an input: how many groups are out (danger.json), the ground they work, how far each side sees, how fast both move (the party's world speed: a faster party meets more an hour but spends fewer hours), the hour, the numbers. Never a region's multiplier"
     }
   }
 }

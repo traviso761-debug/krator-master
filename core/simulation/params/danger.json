@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "about": "[G data] Region danger (the owner, 2026-12-04: encounters by region danger, not a flat rate). Per region, the threats that live and travel there, as inputs: kind (a rule in params.json encounter.kinds), how many groups are out at once, their size, the ground they work (along: a stretch in scale-model px, 2 km a px, with reach_km either side; or area_km2), and where they come from. The odds follow from these through encounter.rule (KPARAMS.encounterRate); a region is more dangerous only because more, bigger or nearer groups are in it. Never a per-region multiplier. Owners: 05 (raids), 08 (predators, Stalkers), 04 (patrols), the bandit scope (core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md).",
+  "regions": {
+    "xanadu-sphere": {
+      "sources": [
+        {"id": "bf07.trunk", "kind": "bandits", "band": "bf07", "label": "Tin-Skulls (the Qiblai road's sub-camp)", "groups": 2, "size": [3, 5],
+         "along": [[955, 1608], [922, 1595], [964, 1596]], "reach_km": 3, "status": "proposed",
+         "source": "06's stand-in (xs_encounters.gd tin_skulls: the stretch, reach and band size); groups out the Sim master's figure (one camp, two parties working the trunk) until the bandit scope gives the band's strength"},
+        {"id": "bf07.rim", "kind": "bandits", "band": "bf07", "label": "Tin-Skulls (Lasso to Stair on the Catch's rim)", "groups": 1, "size": [3, 5],
+         "along": [[1083, 1474], [1106, 1442]], "reach_km": 3, "status": "proposed",
+         "source": "06's stand-in rim; groups the Sim master's figure (the HQ's own patrol)"}
+      ]
+    }
+  }
+}
