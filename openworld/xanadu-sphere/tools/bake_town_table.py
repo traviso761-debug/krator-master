@@ -22,7 +22,8 @@ pixel, so the table, the coarse sphere and the streamed ground agree. Godot -Z i
 Ids: `id` is the scale model's pin id (the lake towns, which have none, take `xl.<tune key>`). `sim_id` is the shared sim's
 id (XAN_TUNE's `xan.<key>` where the tune has one; else proposed in the same pattern, `sim_id_src: "proposed"`, for the Sim
 master to confirm). The Sim master's settled ids (claude/sim-master-1203 cd357969c, 2026-12-04) replace them where it named one:
-SIM_IDS below and every lake town's `lk.<key>`, `sim_id_src: "sim"`; the tune's key stays in `tune_id`. `polity_node` is the Godot polity graph's id (krator/sim/ksim_world_polities.gd), where one exists.
+SIM_IDS below (Erehwon is s57bkv9741: xan.citadel is the Citadel inside it), every lake town's `lk.<key>` and the xan. ids
+that are the sim's own (SIM_KEEP), all `sim_id_src: "sim"`; the sim's separate settlements inside a town are its `parts`; the tune's key stays in `tune_id`. `polity_node` is the Godot polity graph's id (krator/sim/ksim_world_polities.gd), where one exists.
 """
 from __future__ import annotations
 
@@ -117,13 +118,21 @@ def bilinear(A, px, py):
 SIM_IDS = {"xan.qiblai": "skm4jjo2vl", "xan.theodiga": "s4zvgepuru", "xan.strongbow": "sfgtxw10kr", "xan.kirstabal": "sl758m2396",
            "xan.laitwal": "slaitwal0001", "xan.strongwall": "sxan7r1sln", "xan.great-isle": "lk.great-isle",
            "xan.march.w": "march.w", "xan.march.s": "march.s", "xan.viridian": "qb.viridian", "xan.landing": "ll.landing",
-           "xan.iridescent": "qb.iridescent"}   # qb.iridescent: adopted, not simulated yet
+           "xan.iridescent": "qb.iridescent",   # qb.iridescent: adopted, not simulated yet
+           # Erehwon the city is s57bkv9741 in XAN_TUNE.valley; xan.citadel is the Citadel inside it (the Sim master, 2026-12-04)
+           "xan.citadel": "s57bkv9741"}
+# the xan. ids that are the sim's own (XAN_TUNE.valley on claude/sim-master-1203; the Sim master, 2026-12-04)
+SIM_KEEP = {"xan.gihon", "xan.thalaba", "xan.pher", "xan.beacon", "xan.flashingeye", "xan.tempest"}
+# the sim's separate settlements inside a town of the table (by the town's sim id)
+SIM_PARTS = {"s57bkv9741": ["xan.citadel", "xan.dome"], "xan.gihon": ["xan.gihon.fort"]}
 
 
 def settled_sim(sim, src):
     """(sim id, its source): the Sim master's where it settled one"""
     if sim in SIM_IDS:
         return SIM_IDS[sim], "sim"
+    if sim in SIM_KEEP:
+        return sim, "sim"
     if sim.startswith("xan.lake."):
         return "lk." + sim[len("xan.lake."):], "sim"
     return sim, src
@@ -180,7 +189,7 @@ def build():
         sim, sim_src = settled_sim(sim, sim_src)
         rec = {"id": rid, "name": name, "kind": kind, "pin_px": [px, py], "x": x, "z": z,
                "seat_m": round(seat, 2), "seat_src": seat_src, "mount_r": r, "drop_r": round(r * DROP_K),
-               "scene": scene, "scene_args": args, "kit": kit, "sim_id": sim, "sim_id_src": sim_src, "tune_id": tune_id,
+               "scene": scene, "scene_args": args, "kit": kit, "sim_id": sim, "sim_id_src": sim_src, "tune_id": tune_id, "parts": SIM_PARTS.get(sim, []),
                "polity_node": pnode, "in_sultanate": bool(sult[iy, ix]), "note": note}
         if extra:
             rec.update(extra)
@@ -309,11 +318,16 @@ def checks(tab, ctx):
         """every id the Sim master settled is the sim's (a lake town's lk.<key>), marked "sim"; none left as a proposed xan. id"""
         bad = []
         for r in rs:
-            want = SIM_IDS.get(r["tune_id"]) or ("lk." + r["tune_id"][9:] if r["tune_id"].startswith("xan.lake.") else None)
+            want = SIM_IDS.get(r["tune_id"]) or ("lk." + r["tune_id"][9:] if r["tune_id"].startswith("xan.lake.") else None) \
+                or (r["tune_id"] if r["tune_id"] in SIM_KEEP else None)
             if want and (r["sim_id"] != want or r["sim_id_src"] != "sim"):
                 bad.append(r["id"])
-            if r["sim_id_src"] == "sim" and r["sim_id"].startswith("xan."):
+            if r["sim_id_src"] != "sim":
+                bad.append(r["id"] + " not settled")
+            if r["sim_id"].startswith("xan.") and r["sim_id"] not in SIM_KEEP:
                 bad.append(r["id"] + " xan.")
+            if r.get("parts", []) != SIM_PARTS.get(r["sim_id"], []):
+                bad.append(r["id"] + " parts")
         return bad
 
     def check(name, ok, neg_ok):
@@ -352,6 +366,8 @@ def checks(tab, ctx):
     for r in neg:
         if r["tune_id"] == "xan.qiblai":
             r["sim_id"], r["sim_id_src"] = "xan.qiblai", "proposed"
+        if r["tune_id"] == "xan.citadel":
+            r["sim_id"] = "xan.citadel"   # Erehwon named by the Citadel inside it
     bad = c_sim(rows)
     if bad:
         print("  sim ids not the Sim master's:", bad)
