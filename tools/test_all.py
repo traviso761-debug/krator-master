@@ -343,6 +343,9 @@ def steps(nightly, build):
                      else ('report: export sizes (tools/export_report.py)', cmd))
         else:
             s.append(('report: export sizes (tools/export_report.py)', [PY, 'tools/export_report.py']))
+        # the peer check's run (core/simulation/params/README.md, "The peer check"): every region's valley run 120 days, each
+        # town's met share against its peers; ratcheted in tools/peer_ratchet.json (the static check is test-peer.js)
+        s.append(('peer check, the 120-day run (tools/peer_check.js --run)', [n, 'tools/peer_check.js', '--run'] if n else None))
         g = os.environ.get('GODOT') or shutil.which('godot')
         for t in GODOT_TESTS:
             t, targs = (t[0], list(t[1:])) if isinstance(t, tuple) else (t, [])

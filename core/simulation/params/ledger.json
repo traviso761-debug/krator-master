@@ -150,7 +150,13 @@
    "by": "sim-master",
    "date": "2026-12-03",
    "owner": "economy",
-   "settled": "2026-12-04"
+   "settled": "2026-12-04",
+   "peer": {
+    "checks": [
+     "work"
+    ],
+    "ids": "^prov\\.p\\d+\\."
+   }
   },
   {
    "id": "lz-place-make",
@@ -455,6 +461,97 @@
    "by": "sim-master",
    "date": "2026-12-04",
    "settled": "2026-12-04"
+  },
+  {
+   "id": "fields-by-land",
+   "scope": {
+    "kind": "works",
+    "ref": "every farm-like works: fields, terraces, produce, fodder, pasture, orchards, gardens, vineyards, herds"
+   },
+   "param": "output a person-hour (an animal-hour for a herd)",
+   "value": "each works its own rate",
+   "kind": "proxy",
+   "status": "accepted",
+   "owner": "economy",
+   "reason": "Accepted 2026-12-04 as a proxy: a farm's rate stands for its land (soil, water, climate, the field's area a worker), which no tune reads yet. Marked to be derived: from CROPS.at and the ground (core/world) when the crops kit reads each place, as xan-province-yield. The peer check reports these works, never flags them; a works that makes goods from goods (a smithy, a kiln, a weaver, a foundry, a still, a dynamo) has no land in its rate and is always compared",
+   "source": "tools/peer_check.js, 2026-12-04 (80 fields, 22 byres and their kin outside their peers)",
+   "by": "sim-master",
+   "date": "2026-12-04",
+   "peer": {
+    "checks": [
+     "work"
+    ],
+    "kinds": [
+     "apricot-orchard",
+     "byre",
+     "cacao-works",
+     "driedfruit-works",
+     "farm",
+     "farmstead",
+     "fields",
+     "fodder-yard",
+     "folds",
+     "fruit-works",
+     "garden",
+     "grain",
+     "grove",
+     "herders",
+     "honey-works",
+     "hunting",
+     "meat_hide",
+     "orchard",
+     "paddy",
+     "pasture",
+     "produce",
+     "produce-works",
+     "saffron-works",
+     "shearing",
+     "tea-garden",
+     "tea-works",
+     "terraces",
+     "vineyard"
+    ]
+   }
+  },
+  {
+   "id": "extraction-by-resource",
+   "scope": {
+    "kind": "works",
+    "ref": "every extraction works: mines, pans, wells, fisheries, lumber, quarries, peat, reed beds, divers"
+   },
+   "param": "output a person-hour",
+   "value": "each works its own rate",
+   "kind": "proxy",
+   "status": "accepted",
+   "owner": "economy",
+   "reason": "Accepted 2026-12-04 as a proxy: an extraction's rate stands for its resource (the lode, the brine, the water table, the fishery, the stand), which only some tunes name as a site with a grade. Marked to be derived: kits/resources' grades (low .5, medium 1, high 2) on a site record, and the fishery's water (KCOAST), when each tune names its sites. The peer check reports these works, never flags them; a site's bare yield factor is still flagged",
+   "source": "tools/peer_check.js, 2026-12-04 (mines 2.2-89x, pans 2.4-67x, wells 9.6x, fishing 3.1x across their middle halves)",
+   "by": "sim-master",
+   "date": "2026-12-04",
+   "peer": {
+    "checks": [
+     "work"
+    ],
+    "kinds": [
+     "mine",
+     "pans",
+     "salt-pans",
+     "salt",
+     "well",
+     "fishing",
+     "fishery",
+     "fish",
+     "lake-jetty",
+     "lumber",
+     "timber-works",
+     "woodcutters",
+     "peat-bank",
+     "quarry",
+     "reed-bed",
+     "divers",
+     "veins"
+    ]
+   }
   }
  ]
 }

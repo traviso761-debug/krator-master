@@ -56,14 +56,12 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
 **In flight:** nothing running.
 
 **Next three steps**
-1. **The peer check** (step 3). `tools/peer_check.js` runs each region's valley spec headless (`XAN_TUNE.valley`,
-   `LZ`, Bowl, Catch, East Highlands, Free Clans, Jimjam, Shumar, Stalker, West Rift, Longsong) for 120 days. For each
-   settlement it reports, per head: energy eaten (grain-equivalent, through fc's and pinnacle-rock's `food` scales made
-   into one table), output, needs met, surplus and shortage. It groups the settlements by kind (hamlet, town, city,
-   arcology, camp) and flags any outside its kind's band (its median ± 2 MAD) that no ledger entry names. A ratchet file
-   (`tools/peer_ratchet.json`, as `ratchet.py`) fails only on new flags. It goes in `test_all --nightly`. Negative: a
-   tune given a bare ×1.4 on one town's output is flagged. The isle demo, Voth's stocks proof and `test-sim.js` stay the
-   benchmarks and are never flagged against.
+1. **The peer check** (step 3): **done 2026-12-04.** `tools/peer_check.js` (core/simulation/params/README.md, "The peer
+   check"): work a person-hour by kind and good, diet energy a head-day (`economy.food_energy`), and the 120-day run's
+   met share (nightly). Excused only by a ledger entry's `peer` field (`fields-by-land`, `extraction-by-resource`,
+   `xan-province-yield`); the rest ratcheted in `tools/peer_ratchet.json`. `test-peer.js` 6/0 with its negatives (a bare
+   x1.4 on one works flagged; a mill flagged where a farm is excused). Findings held for the economy owner: 87 diets off
+   the band (the Tempest 1.76x), 17 crafts with no common rate (smiths' tools 9.7x), 9 works off a shared rate.
 2. **The parity test** (step 4). Fixed records (a party of three, a week of needs, a fight's wounds, a crime and its
    arrest, a day of unrest) go through the JS (`77-sim-6-needs.js`, `-crime`, `-unrest`) and the Godot
    (`kcombat_needs.gd`, `crime.gd`, `unrest.gd`) and must give the same numbers. Golden vectors go in

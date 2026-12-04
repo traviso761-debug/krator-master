@@ -101,3 +101,28 @@ takes the rule as each source's `roll_fn`; it gives all 28 golden rows within 1e
 (scale-model) km: on compressed ground a twin multiplies by the local ratio first; the stand-in rate
 (`encounter.standin_per_h`) stays only until the sources exist. Owners of the sources: 05 (raids), 08 (predators,
 Stalkers), 04 (patrols), the bandit scope.
+
+## The peer check (step 3, 2026-12-04)
+
+`tools/peer_check.js` runs every region's valley spec headless (south, fc, jj, shumar, ehighlands: `REGIONS`) and
+holds each settlement against its peers, never against a target. Three checks:
+
+- **work**: every works' output a person-hour (a herd's a head-hour), grouped by kind and good. A group whose middle half
+  is more than 1.5x apart has no common rate: one `spread:` flag, and its members are not judged one by one. In a group
+  that does share a rate, a works off the median by more than 25% and beyond 2 MAD is flagged. A works whose site names
+  a grade is a NOTE (the grade is an input).
+- **diet**: energy eaten a head a day, `eats` x `economy.food_energy` (grain-equivalent by kcal, 3,400 a kg), off the
+  median by more than 15%.
+- **run** (`--run [days]`, 120 by default; nightly): each town's share of its needs met, off its region's by more than 5 points.
+
+A flag is excused only by a ledger entry with a `peer` field naming its check and the works' kinds or ids
+(`fields-by-land`, `extraction-by-resource`, `xan-province-yield`): an entry's reason never excuses anything. What is
+left is held in `tools/peer_ratchet.json` (`--write`), keyed static and run, and only a new flag fails: an input, a
+ledger entry, or a fix. `test-peer.js` runs the static check and its negatives (a bare x1.4 on one works of a group with
+a common rate is flagged; a mill off its peers is flagged where a farm is excused by its land). `test_all --nightly`
+runs `--run`.
+
+What it found on 2026-12-04, for the economy owner (held, not fixed): 87 diets off the band (the Tempest 1.76x; several
+places at 0.42-0.46x; many Shumar towns), 17 crafts with no common rate (the smiths' tools 9.7x, smelters' iron 6.3x,
+silk, bronze, cheese, dynamos 2.1-2.7x), and 9 works off a shared rate. Land and extraction (36 spreads, 115 works) are
+reported under their entries, to be derived when each tune names its sites and grades.
