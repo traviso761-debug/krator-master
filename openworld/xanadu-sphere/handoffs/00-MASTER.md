@@ -9,6 +9,11 @@ its rules (sections 7, 8 and 10). The sub-session handouts are the other files i
 *Updated 2026-12-03 by the master (Claude session "Xanadu sphere master", branch
 `claude/xanadu-sphere-master-599cdb`, worktree `.claude/worktrees/eager-mccarthy-2c25e0`).*
 
+**Paused, 2026-12-03, on the owner's word:** "Fold all the work back upstairs, I'm starting a new coordination session
+when I'm home." Everything below is current. The hand-over note is `xanadu-sphere-master-handover-2026-12-03.md` in the
+coordinator's shared notes folder. A new master, or the new coordinator, picks up from this State and the briefs in
+`handoffs/briefs/`.
+
 - **Done:** the master is up. Antigravity's footprint on Oidong, High Rift and Xanadu surveyed (section 2a): nothing
   of it is uncommitted or unmerged; its Erehwon plan is copied to `openworld/xanadu-sphere/ref/` and becomes D11.
   A coarse Godot sphere exists (section 2).
