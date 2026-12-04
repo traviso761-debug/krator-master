@@ -47,7 +47,10 @@ python3 verify.py dist/cosmetic-lab.html --assert
 node tests/make-golden.js          # the golden records both runtimes must match
 
 # Godot twin (repo root)
-python3 godot/tools/sync_core.py   # copies data/ files the twin reads (add new data files to its list)
+python3 godot/tools/sync_core.py   # copies the vendored core files; add new data files to its TWINS list
+# data/*.json is edited on BOTH sides (Godot's Character Lab saves to godot/data/characters): it is never copied by a
+# plain run, which fails while a pair differs. Edit both, or take one side on purpose:
+python3 godot/tools/sync_core.py --take core combat-cues   # or --take godot <name>
 godot --headless --path godot --script res://tests/character/kchar_test.gd
 ```
 

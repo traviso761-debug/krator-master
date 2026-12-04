@@ -3,6 +3,10 @@
 
     python3 godot/tools/sync_core.py           # copy core -> godot
     python3 godot/tools/sync_core.py --check   # exit 1 and name the files that drifted
+    python3 godot/tools/sync_core.py --take core|godot [names...]   # the character data twins: one side over the other
+
+The character data (core/charactermodels/data <-> godot/data/characters) is edited on both sides, so it is never copied
+by a plain run: a difference fails both the run and --check until it is taken on purpose (see TWINS below).
 """
 import filecmp, os, shutil, sys
 
@@ -41,18 +45,23 @@ PAIRS += [("kits/kits-manifest.json", "godot/data/kits/kits-manifest.json")]
 PAIRS += [(f"core/water/tide/{f}", f"godot/tests/water/{f}") for f in ("ktide.gd", "ktide_test.gd", "golden-tide.json")]
 # core/water/ext: KratorTsunami (WATER.tsunami) GDScript 4.7.2 twin, headless test and golden vectors
 PAIRS += [(f"core/water/ext/{f}", f"godot/tests/water/{f}") for f in ("ktsunami.gd", "ktsunami_test.gd", "golden-tsunami.json")]
-# Character data: godot/data/characters/ is now the SINGLE CANONICAL HOME (HTML character viewers are phasing out
-# in favor of res://character_lab.tscn). Sync character JSONs ONE-WAY from godot/data/characters -> core/charactermodels/data
-# so legacy scripts stay in step without ever overwriting Godot-saved peoples/props/posture/comments/kits.
+# Character data: TWINS, written on both sides and never copied by a plain run. Godot's Character Lab saves to
+# godot/data/characters; the Python tools, the browser labs' builds and the sessions (audio's combat-cues, the Sim's
+# activities, props) write core/charactermodels/data. A one-way copy (godot -> core, 2026-11-29 to 2026-12-04) overwrote
+# core-side edits twice. Now a plain run and --check both fail while a pair differs, naming the side changed last; the
+# editor brings the other side in step on purpose:
+#     python3 godot/tools/sync_core.py --take core  [names...]    # core/charactermodels/data -> godot/data/characters
+#     python3 godot/tools/sync_core.py --take godot [names...]    # godot/data/characters -> core/charactermodels/data
+# (names: a file's base name, e.g. combat-cues; none = every differing pair). test_all runs --check.
 _CH = "core/charactermodels"
 _GCH = "godot/data/characters"
 _BODIES = sorted(b for b in os.listdir(os.path.join(REPO, _GCH)) if b.startswith("mpfb_") and os.path.isdir(os.path.join(REPO, _GCH, b)))
-PAIRS += [(f"{_GCH}/{b}/{f}.json", f"{_CH}/data/{b}/{f}.json") for b in _BODIES for f in ("skeleton", "kit")]
-PAIRS += [(f"{_GCH}/{f}.json", f"{_CH}/data/{f}.json")
+TWINS = [(f"{_CH}/data/{b}/{f}.json", f"{_GCH}/{b}/{f}.json") for b in _BODIES for f in ("skeleton", "kit")]
+TWINS += [(f"{_CH}/data/{f}.json", f"{_GCH}/{f}.json")
           for f in ("peoples", "clips", "props", "posture", "fur", "activities", "combat-links",
                     "sliders", "comments", "anim_reviews", "combat-cues", "donors")
-          if os.path.exists(os.path.join(REPO, _GCH, f"{f}.json"))]
-PAIRS += [(f"{_GCH}/golden-mpfb.json", f"{_CH}/tests/golden-mpfb.json")]
+          if os.path.exists(os.path.join(REPO, _GCH, f"{f}.json")) or os.path.exists(os.path.join(REPO, _CH, "data", f"{f}.json"))]
+TWINS += [(f"{_CH}/tests/golden-mpfb.json", f"{_GCH}/golden-mpfb.json")]
 # Piece GLBs & GSH1 shapes (gitignored): seed missing legacy pieces into godot/data/characters/pieces/ ONLY when
 # not yet present in godot/data/characters/pieces/, so Godot-native 1K PBR re-bakes are never overwritten by 512px WebGL pieces!
 _PP = os.path.join(REPO, _CH, "pieces", "props")
@@ -72,14 +81,55 @@ for _src, _dst in ((f"{_CH}/pieces/phil.glb", f"{_GCH}/phil.glb"),
     if os.path.exists(os.path.join(REPO, _src)) and not os.path.exists(os.path.join(REPO, _dst)):
         PAIRS.append((_src, _dst))
 
+def _same(a, b):
+    pa, pb = os.path.join(REPO, a), os.path.join(REPO, b)
+    return os.path.exists(pa) and os.path.exists(pb) and filecmp.cmp(pa, pb, shallow=False)
+
+
+def _changed(path):
+    """when a file last changed: 'uncommitted' if the working tree differs from HEAD, else its last commit's date"""
+    import subprocess
+    run = lambda *a: subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    if not os.path.exists(os.path.join(REPO, path)):
+        return (0, "missing")
+    if run("status", "--porcelain", "--", path):
+        return (9e12, "uncommitted")
+    t = run("log", "-1", "--format=%ct %h %cs", "--", path)
+    return (int(t.split()[0]), t.split(None, 1)[1]) if t else (0, "never committed")
+
+
+twin_drift = [(c, g) for c, g in TWINS if not _same(c, g)]
+if "--take" in sys.argv:
+    k = sys.argv.index("--take")
+    side = sys.argv[k + 1] if k + 1 < len(sys.argv) else ""
+    if side not in ("core", "godot"):
+        sys.exit("sync_core: --take core|godot [names...]")
+    names = [n for n in sys.argv[k + 2:] if not n.startswith("--")]
+    for c, g in twin_drift:
+        if names and os.path.splitext(os.path.basename(c))[0] not in names:
+            continue
+        a, b = (c, g) if side == "core" else (g, c)
+        os.makedirs(os.path.dirname(os.path.join(REPO, b)), exist_ok=True)
+        shutil.copyfile(os.path.join(REPO, a), os.path.join(REPO, b))
+        print(f"took {a} -> {b}")
+    sys.exit(0)
+for c, g in twin_drift:
+    tc, tg = _changed(c), _changed(g)
+    newer = "core" if tc[0] > tg[0] else "godot" if tg[0] > tc[0] else "?"
+    print(f"twin drift: {c} ({tc[1]}) and {g} ({tg[1]}) differ; changed last: {newer}. "
+          f"Bring the other side in step: --take {newer if newer != '?' else 'core|godot'} "
+          f"{os.path.splitext(os.path.basename(c))[0]} (or merge by hand)")
+
 drift = [(a, b) for a, b in PAIRS if not os.path.exists(os.path.join(REPO, b))
          or not filecmp.cmp(os.path.join(REPO, a), os.path.join(REPO, b), shallow=False)]
 if "--check" in sys.argv:
     for a, b in drift:
         print(f"drift: {b} differs from {a}")
-    sys.exit(1 if drift else 0)
+    sys.exit(1 if drift or twin_drift else 0)
 for a, b in drift:
     os.makedirs(os.path.dirname(os.path.join(REPO, b)), exist_ok=True)
     shutil.copyfile(os.path.join(REPO, a), os.path.join(REPO, b))
     print(f"copied {a} -> {b}")
 print("in step" if not drift else f"{len(drift)} copied")
+if twin_drift:
+    sys.exit(f"sync_core: {len(twin_drift)} character data twin(s) differ (above); not copied")

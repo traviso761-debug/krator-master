@@ -510,7 +510,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 				if hit:
 					fx.spark(b, Color(1.0, 0.8, 0.4) if float(R["pen"]) < 0.5 else Color(1.0, 0.95, 0.85))
 			if audio != null:
-				audio.play_cue("punch_heavy", a)
+				audio.play_cue("gun_shot", a)
 			fired.emit(m, tm, String(w["id"]), hit, dmg)
 			if hit and ts.is_incapacitated():
 				_down(tf, f, zone)
@@ -575,7 +575,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			if fx != null:
 				fx.lob(a, land2, float(row["flight"]))
 			if audio != null:
-				audio.play_cue("punch_heavy", a)
+				audio.play_cue("gun_shot", a)
 			fired.emit(m, tm, String(w["id"]), true, 0.0)
 		"chain":
 			# lightning: the mark, then the nearest foe of its side not yet struck within `jump` m of the last, weaker each jump

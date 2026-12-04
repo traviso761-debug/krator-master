@@ -131,6 +131,11 @@ func bare() -> void:
 
 func _initialize() -> void:
 	bare()
+	# the yard's party is dressed from the git-ignored character pieces: without them it fails on script errors, not checks
+	if not DirAccess.dir_exists_absolute("res://data/characters/pieces/mpfb_male"):
+		ok("the character pieces are here (git-ignored: python godot/tools/link_pieces.py --from <a checkout that has them>)", false)
+		quit(1)
+		return
 	yard = (load("res://party_yard.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(yard)
 
