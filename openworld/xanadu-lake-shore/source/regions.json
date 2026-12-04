@@ -1361,11 +1361,19 @@
 1508
 ],
 [
+818,
+1535
+],
+[
 837,
 1537
+],
+[
+840,
+1551
 ]
 ],
-"notes": "",
+"notes": "Edit 47 (2026-12-03): vertex 818,1535 added so the west watch fort (818,1531) stands inside, Tuatara (818,1554) outside. Edit 48 (2026-12-03): vertex 840,1551 added, the south watch fort (843,1546) inside.",
 "kind": "political",
 "createdAt": "2026-09-24T09:43:35.973Z"
 },
@@ -1407,6 +1415,10 @@
 1553
 ],
 [
+840,
+1551
+],
+[
 751,
 1516
 ],
@@ -1423,7 +1435,7 @@
 1430
 ]
 ],
-"notes": "",
+"notes": "Edit 48 (2026-12-03): vertex 840,1551 added, the south watch fort (843,1546) outside, the South-Rim Muster (820,1546) kept.",
 "kind": "political",
 "createdAt": "2026-09-24T19:08:01.161Z"
 },
@@ -1689,7 +1701,7 @@
 1584
 ]
 ],
-"notes": "",
+"notes": "The Oidong Valley: a high walled rift valley with a Himalayan valley's floor, the seat of Longsong and its fifteen villages. Its walls spend their rise early (edit 44, 2026-12-01, from the Godot-native valley: a point at a fraction f of the local rim's height stands at 1 - (1 - f)^2 of it), with foothills at their feet and two fault benches in their first 2.3 km; the floor, the lakes and the rims are as they were. A walled valley's rain: 700-1,200 mm on the floor, a cloud belt of up to +900 mm centred 1,300 m over it, dry above 3.5 km: meadow and paddy on the floor, forest on the lower walls. Four ways out: the Cataract's stair and the Twins' col at the west end, Strongbow's lift, the High Rift pass; small passes to the Ricochet Peaks.",
 "kind": "biome",
 "createdAt": "2026-09-28T02:02:31.286Z"
 },

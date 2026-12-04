@@ -1977,12 +1977,12 @@
    "sha256": "17ca24c396f115ea9ca9bf26e68e56fb95c505a6d86d81123498587b4d7a5dff"
   },
   "openworld/xanadu-lake-shore/dist/xanadu-lake-shore.html": {
-   "bytes": 14393601,
-   "sha256": "40ba7c6acfd28dfda03fbfcd67fd7a3aa53b7761f561aa729b45efe0139fe217"
+   "bytes": 14592635,
+   "sha256": "cdb36a5413cdbe1a066d8f186bf7b5e77fcd6490c7d1702a76db753559fdbbb0"
   },
   "openworld/xanadu-north-shore/dist/xanadu-north-shore.html": {
-   "bytes": 9383059,
-   "sha256": "7fed782ef186e2385921b11350cb08c56cb1c610dc8e45255eceabc28ae196e9"
+   "bytes": 9381302,
+   "sha256": "33ff94d30709d4c654e60d44f3fc72fc2f6c6d3b28f4447b57f81ab1f1d11d2b"
   },
   "openworld/xanadu-oidong-highrift/dist/xanadu-oidong-highrift.html": {
    "bytes": 11980377,
@@ -1997,24 +1997,24 @@
    "sha256": "8dd755f3f60ebb48ff0989ef4fe24b60c0f6236b82f2ff7aef0ff7afa43b8968"
   },
   "settlements/azure-dream/dist/azure-dream-east-end.html": {
-   "bytes": 15389794,
-   "sha256": "5b82991523d777f15371a188e849a76aeb437aa4e7940feefaad65d528f1a547"
+   "bytes": 15390659,
+   "sha256": "577d94e5124caa200c6ae0c50dfe40c08e21f1f9cca2e15ca625b21be63284fb"
   },
   "settlements/azure-dream/dist/azure-dream-north-shore.html": {
-   "bytes": 15389641,
-   "sha256": "c9e364dde4b4965675cab937a24bfffefb27fe1fe96635ac7f2d83612706acc7"
+   "bytes": 15390506,
+   "sha256": "d25a7ec1e52b2f645a4f101e2177138a17283bb2283722fb99aba91a1d54570b"
   },
   "settlements/azure-dream/dist/azure-dream-summit.html": {
-   "bytes": 15393728,
-   "sha256": "da092b13d2e0230e9fe01609cc9ffe51e88c6799ee37748313e439d6709b4b00"
+   "bytes": 15394593,
+   "sha256": "9044358c40161c5143033ae50979f3ada589fcb3dcb03aa7af78aff26109a5bb"
   },
   "settlements/azure-dream/dist/azure-dream-west-end.html": {
-   "bytes": 15389651,
-   "sha256": "1375660a144c68c34742ea1af0ee586f0de165357275d731c81bebc1071c16ac"
+   "bytes": 15390516,
+   "sha256": "908dcbc59ff993743844f110e1aa5b6eafae63e0d97ce1426c21f8128e336454"
   },
   "settlements/azure-dream/dist/azure-dream.html": {
-   "bytes": 9678704,
-   "sha256": "406078b5ee9fcf7b8849513ce57b6c3db076acae44d5f257895644438ff2735a"
+   "bytes": 9679569,
+   "sha256": "d27c7a568e0ab62d455a4d0dbde27f743a49bf98b2e01d6088322b6e027e1121"
   },
   "settlements/basilisk/dist/basilisk.html": {
    "bytes": 3927589,

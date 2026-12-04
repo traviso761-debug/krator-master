@@ -2413,7 +2413,7 @@
     [
      -5800.0,
      22000.0,
-     -277.0,
+     -276.9,
      1.79
     ],
     [
@@ -2425,7 +2425,7 @@
     [
      -5500.0,
      25100.0,
-     -550.8,
+     -552.9,
      2.0
     ]
    ],
@@ -2994,6 +2994,20 @@
    "note": "The low point east of Phēr's cove, closing it to about 1 km across. settlements/pher/PLAN.md section 1.2, edit_517_pher.py.",
    "x": -4500.0,
    "z": 26300.0
+  },
+  {
+   "id": "lf_abora",
+   "kind": "stratovolcano",
+   "px": 840.25,
+   "py": 1498.4,
+   "r_m": 8500.0,
+   "rx_m": 8500.0,
+   "rz_m": 8500.0,
+   "crest_m": 2480.0,
+   "water_m": -520.0,
+   "note": "Mount Abora, the long isle's island cone (scale model 5.1 edit 46, the owner 2026-12-03: \"Do A\"): an Atitlan-style stratovolcano 3,000 m over Erehwon's lake, profile -520 + 3000 (1 - r/R)^2.15 inside R 8.5 km, 19.1 km north of Erehwon on the Sultan's Boulevard axis, behind the Pleasure Dome's isle. Grēṭ-Āil's cove, summit station and villages stand outside its foot.",
+   "x": -9500.0,
+   "z": 38800.0
   }
  ],
  "sites": [
