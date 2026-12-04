@@ -187,10 +187,13 @@
  //                     On the trial's pages: 12 of 14 stepped shores caught, 3 false of 15 (every lake drawn from a mask of 4-10 m cells
  //                     read stepped). o.junctions.shore: false leaves it out. (WATER.edgeRoughness, one parabola over the edge, is kept
  //                     as a measure, not a rule: it scored small round pools over stepped shores.)
+ //   junction-mask     the cause behind most stepped shores, read from the record alone: a flow meets an open surface drawn from a
+ //                     mask whose cells are tol.maskCell (4 m) or coarser (by: the cell, m). Remake the mask finer (2 m or under)
+ //                     round the mouth. On the trial: 11 of 14 stepped shores were at such masks, 2 of 15 smooth ones
  // o.junctions.filter(S): which surfaces take part (a page passes the ones it draws: a hidden flood is no junction). o.junctions.step: the
  // sampling along a flow (2 m). WATER.junctions(o) -> the junction records themselves [{flow, other, kind, at, s, x, z, y, w, dir, level,
  // inside, gap?}] (flow and other are the surfaces), for a tool that frames or lists them.
- const JTOL={reach:30,step:1,overrun:4,overrunMin:4,shore:.3,shoreWindow:8,shoreR:30,fallNear:10};
+ const JTOL={reach:30,step:1,overrun:4,overrunMin:4,shore:.3,shoreWindow:8,shoreR:30,maskCell:4,fallNear:10};
  const jLevel=(S,x,z)=>S.kind==='flow'?S.heightAt(x,z):S.kind==='open'?S.levelAt(0):S.level;
  const jBox=S=>{if(S._jbox)return S._jbox;let b=null;
   if(S.kind==='flow'){const mw=Math.max(...S.pts.map(p=>p.w||0));b=[1e18,1e18,-1e18,-1e18];for(const p of S.pts){b[0]=Math.min(b[0],p.x-mw);b[1]=Math.min(b[1],p.z-mw);b[2]=Math.max(b[2],p.x+mw);b[3]=Math.max(b[3],p.z+mw);}}
@@ -288,6 +291,7 @@
    for(let s=s0;s<s1;s+=1){const p=Q.at(Math.min(s1,s+.5));if(!C.allowed(F,B,p.x,p.z))len+=Math.min(1,s1-s);}
    const bw=B.kind==='flow'?Math.max(...B.pts.map(p=>p.w||0)):0,lim=Math.max(tol.overrunMin,tol.overrun*Math.max(j.w,bw/2+j.w/2));
    if(len>lim)add('junction-overrun',len);
+   if(B.kind==='open'&&B.mask){const c=Math.max(B.mask.cell,B.mask.cellZ==null?B.mask.cell:B.mask.cellZ);if(c>=tol.maskCell)add('junction-mask',c);}
    if(J.shore!==false&&(B.kind==='still'||B.kind==='open')){const r=W.shoreSteps(B,F,j.x,j.z,j.w,ground,{window:tol.shoreWindow,R:Math.max(2*j.w,tol.shoreR)});
     if(r&&r.max>tol.shore)add('junction-shore',r.max);}}};
  W.auditSummary=F=>{const M=new Map();for(const f of F){const k=f.rule+'|'+f.surface;let m=M.get(k);if(!m){m={rule:f.rule,surface:f.surface,n:0,by:-1e18,x:0,z:0};M.set(k,m);}m.n++;if(f.by>m.by){m.by=f.by;m.x=f.x;m.z=f.z;}}

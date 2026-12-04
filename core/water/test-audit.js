@@ -158,6 +158,10 @@ const good=()=>{reset();return W.flow({name:'river',pts:line([0,20,40,60,80]),wi
  reset();W.still({name:'pool',level:9.6,poly:stairs(4)});chan(131);const f4=J(),sh=f4.find(f=>f.rule==='junction-shore');
  reset();W.still({name:'pool',level:9.6,poly:[[105,-40],[145,40],[200,40],[200,-40]]});chan(131);const f4b=J();
  ok('junction-shore: a shore of 4 m steps at the mouth (by '+(sh&&sh.by.toFixed(2))+' m); drawn straight it passes ('+jr(f4b)+')',sh&&!has(f4b,'junction-shore'),false);
+ /* the mask behind the steps: a lake drawn from 8 m cells is flagged at the mouth, from 2 m cells it is not */
+ const mk8=c=>{const nx=Math.round(300/c),nz=Math.round(400/c);return{x0:100,z0:-200,cell:c,nx,nz,data:new Uint8Array(nx*nz).fill(255)};};
+ reset();lake(mk8(8));chan(104);const f6m=J();reset();lake(mk8(2));chan(104);const f6n=J();
+ ok('junction-mask: a lake masked in 8 m cells at the mouth ('+jr(f6m)+'); 2 m cells pass ('+jr(f6n)+')',has(f6m,'junction-mask')&&!has(f6n,'junction-mask'),false);
  /* a curve is no step: a small round pool (the old one-parabola measure scored it over the stepped shores) and a big one pass */
  const round=(r,cx)=>Array.from({length:96},(_,k)=>[cx+r*Math.cos(k/96*TAU),r*Math.sin(k/96*TAU)]);
  reset();W.still({name:'pool',level:9.6,poly:round(8,112)});chan(108);const f5=J();
